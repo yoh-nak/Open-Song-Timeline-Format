@@ -425,6 +425,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — External preset recovery and replay
 
+Added a native raw Windows ETL decoder and bounded thread selection before callback attribution. An MSVC build decoded 1,342 thread lifecycle facts from a public QPC ETL, the partial trace was rejected, and 37 Python checks passed. Windows denied live system capture in this account.
+
 SDK 1.1.21 was published. The ten public downloads match the verified release candidate. [Official release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.21) · [Distributed by](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/49956295107) · [Publication receipt](../../../releases/receipts/SDK-1.1.21.json) · [External asset acceptance evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-external-asset-acceptance.json) · [Offline preset recovery fixtures](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-offline-preset-acceptance.zip) · [Cross-host native recall fixture](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/sdk-v1.1.21/OSTFP-cross-host-native-recall.zip)
 
 Prepared SDK 1.1.21 with independent two-host recall and offline PCM comparison after required preset recovery, Windows wait diagnostics, and standalone Portable DSP effects. Distribution CI checks the exact candidate on three platforms against SDK 1.1.20.

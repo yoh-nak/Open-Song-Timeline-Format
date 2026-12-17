@@ -1931,6 +1931,35 @@ python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
 ```
 
+<a id="read-an-existing-windows-etl-on-its-original-qpc-clock"></a>
+###### 既存のWindows ETLを元のQPCクロックで読む
+
+Windowsの参照デコーダーは既存ETLを生のタイムスタンプで読み、スレッドの所属、待機と実行可能への遷移、読み込み要求と完了を出力します。要求IDは出力内の通し番号です。ファイルパスやカーネルのポインター値は出力しません。
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py RAW_KERNEL.json --selection SELECTION.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
+```json
+{
+  "format": "OSTF-Windows-Kernel-Selection-1",
+  "captureId": "capture-example",
+  "startQpc": 1000000,
+  "endQpc": 1800000,
+  "threads": [
+    {"processId": 1200, "threadId": 3400},
+    {"processId": 1200, "threadId": 3500}
+  ]
+}
+```
+
+正の対照試験の採取IDを指定します。例のQPC tick、プロセスID、スレッドIDを実測値に置き換え、コールバックと対照試験の両方のスレッドを指定します。変換時にスレッドの所属を照合し、終了のない区間、必要な種別の不足、記録の欠損があれば拒否します。既存の照合では引き続き、両方の正の対照と各コールバック全体の記録が必要です。
+
+Windowsで公開ETLを使い、生の時刻とスレッド所属の読み出しを確認しました。そのサンプルには必要なスケジューラと読み込みイベントがなく、選択処理が拒否しました。試験用に作成したデータではイベントの対合せからコールバックとの照合まで検証しました。実DAWのシステム記録は引き続き検証が必要です。
+
 WindowsのETW試験例をビルドして実行し、収集から照合までを確認できます。専用の試験アプリは実際の待機とファイル読込の前後にイベントを記録します。ETWの生のQPC時刻を使い、アプリが別に計測した対照区間と照合します。期待結果はコールバックスレッド上の待機1件と読込1件、および別スレッドで同時に起きた読込1件です。検証範囲は計測を組み込んだ試験例です。実DAWの検証には独立したシステムトレースが必要です。
 
 ```sh

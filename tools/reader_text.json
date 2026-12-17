@@ -1,4 +1,34 @@
 {
+  "Read an existing Windows ETL on its original QPC clock": {
+    "en": "Read an existing Windows ETL on its original QPC clock",
+    "ja": "既存のWindows ETLを元のQPCクロックで読む",
+    "es": "Leer un ETL de Windows con su reloj QPC original",
+    "zh": "按原始 QPC 时钟读取现有 Windows ETL"
+  },
+  "The Windows reference decoder reads an existing ETL with the native raw timestamp option. It exports thread ownership, scheduler waiting and ready transitions, and file read request and completion facts. The exported request IDs are local ordinals. Source paths and kernel pointer values are excluded.": {
+    "en": "The Windows reference decoder reads an existing ETL with the native raw timestamp option. It exports thread ownership, scheduler waiting and ready transitions, and file read request and completion facts. The exported request IDs are local ordinals. Source paths and kernel pointer values are excluded.",
+    "ja": "Windowsの参照デコーダーは既存ETLを生のタイムスタンプで読み、スレッドの所属、待機と実行可能への遷移、読み込み要求と完了を出力します。要求IDは出力内の通し番号です。ファイルパスやカーネルのポインター値は出力しません。",
+    "es": "El decodificador de referencia de Windows lee un ETL existente con marcas de tiempo nativas sin convertir. Exporta la pertenencia de los hilos, las transiciones de espera y disponibilidad, y las solicitudes y finalizaciones de lectura. Los ID de solicitud son ordinales locales. Se excluyen las rutas de origen y los punteros del núcleo.",
+    "zh": "Windows 参考解码器使用原始时间戳读取现有 ETL，并导出线程归属、等待及就绪转换、文件读取请求及完成信息。请求 ID 是输出内的序号。输出排除源路径和内核指针值。"
+  },
+  "Use the capture ID from the positive controls. Replace the example QPC ticks and process and thread IDs with the measured selection, including the callback threads and the control threads. The adapter checks thread ownership and refuses unfinished intervals, incomplete stream coverage and recorded loss. The existing checker still requires both positive controls and complete coverage of each callback.": {
+    "en": "Use the capture ID from the positive controls. Replace the example QPC ticks and process and thread IDs with the measured selection, including the callback threads and the control threads. The adapter checks thread ownership and refuses unfinished intervals, incomplete stream coverage and recorded loss. The existing checker still requires both positive controls and complete coverage of each callback.",
+    "ja": "正の対照試験の採取IDを指定します。例のQPC tick、プロセスID、スレッドIDを実測値に置き換え、コールバックと対照試験の両方のスレッドを指定します。変換時にスレッドの所属を照合し、終了のない区間、必要な種別の不足、記録の欠損があれば拒否します。既存の照合では引き続き、両方の正の対照と各コールバック全体の記録が必要です。",
+    "es": "Usa el ID de captura de los controles positivos. Sustituye los ticks QPC y los ID de procesos e hilos del ejemplo por los valores medidos, incluidos los hilos de callback y de control. El adaptador comprueba la pertenencia de los hilos y rechaza intervalos incompletos, flujos sin cobertura y pérdidas registradas. La verificación sigue requiriendo ambos controles positivos y la cobertura completa de cada callback.",
+    "zh": "使用正向对照的采集 ID。将示例中的 QPC tick、进程 ID 和线程 ID 换成实测值，并包含回调及对照线程。适配器核验线程归属，并拒绝未结束的区间、必要事件流缺失和记录丢失。现有校验仍要求两个正向对照以及完整覆盖每次回调。"
+  },
+  "A public ETL sample verified raw timestamps and thread ownership decoding on Windows. It lacked the required scheduler and read events and was refused by the selection step. An authored test covers the entire pairing and callback matching path. A live DAW system capture still needs verification.": {
+    "en": "A public ETL sample verified raw timestamps and thread ownership decoding on Windows. It lacked the required scheduler and read events and was refused by the selection step. An authored test covers the entire pairing and callback matching path. A live DAW system capture still needs verification.",
+    "ja": "Windowsで公開ETLを使い、生の時刻とスレッド所属の読み出しを確認しました。そのサンプルには必要なスケジューラと読み込みイベントがなく、選択処理が拒否しました。試験用に作成したデータではイベントの対合せからコールバックとの照合まで検証しました。実DAWのシステム記録は引き続き検証が必要です。",
+    "es": "Una traza ETL pública permitió comprobar las marcas crudas y la pertenencia de hilos en Windows. Carecía de los eventos de planificación y lectura requeridos, por lo que la selección la rechazó. Una prueba construida cubre el emparejamiento y la atribución a callbacks. Sigue pendiente verificar una captura del sistema con un DAW en ejecución.",
+    "zh": "Windows 上的公开 ETL 验证了原始时间戳和线程归属的解码。该样本缺少所需的调度和读取事件，因此选择步骤拒绝了它。人工构造的测试覆盖从事件配对到回调匹配的整个流程。真实 DAW 的系统采集仍待验证。"
+  },
+  "WindowsのETLから生のQPCを読み、選択したスレッドの記録をコールバック照合へ渡せるようにした。MSVCビルドで公開ETLのスレッド情報1,342件を読み取り、必要な種別がない記録を拒否した。Pythonの37件を確認した。この環境ではWindowsのシステム記録を開始できなかった。": {
+    "en": "Added a native raw Windows ETL decoder and bounded thread selection before callback attribution. An MSVC build decoded 1,342 thread lifecycle facts from a public QPC ETL, the partial trace was rejected, and 37 Python checks passed. Windows denied live system capture in this account.",
+    "ja": "WindowsのETLから生のQPCを読み、選択したスレッドの記録をコールバック照合へ渡せるようにした。MSVCビルドで公開ETLのスレッド情報1,342件を読み取り、必要な種別がない記録を拒否した。Pythonの37件を確認した。この環境ではWindowsのシステム記録を開始できなかった。",
+    "es": "Se añadió un decodificador ETL nativo y una selección acotada de hilos antes de atribuir callbacks. MSVC decodificó 1.342 eventos del ciclo de vida de hilos en un ETL QPC público, la traza parcial se rechazó y pasaron 37 pruebas Python. Windows denegó la captura en vivo del sistema en esta cuenta.",
+    "zh": "新增 Windows 原始 ETL 解码和限定线程选择，再进行回调归属分析。MSVC 从公开 QPC ETL 解码了 1,342 条线程生命周期记录，拒绝了不完整的跟踪，37 项 Python 检查通过。Windows 拒绝此账户进行实时系统采集。"
+  },
   "Portable DSP に Ducker を追加した。音符の切れ目でも12 dBの減衰を保ち、フレーズ後に元の音量に戻った。Windows で関連テスト46件に合格した。": {
     "en": "The Portable DSP Ducker held a 12 dB cut between notes and recovered to unity. All 46 related Windows tests passed.",
     "ja": "Portable DSP に Ducker を追加した。音符の切れ目でも12 dBの減衰を保ち、フレーズ後に元の音量に戻った。Windows で関連テスト46件に合格した。",

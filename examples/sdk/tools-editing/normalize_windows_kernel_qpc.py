@@ -105,14 +105,114 @@ def normalize(document):
             ], "events": spans}
 
 
+def select_raw_kernel(raw, selection):
+    """Derive a bounded replay from native ETL facts and explicit thread selection."""
+    if raw.get("format") != "OSTF-Windows-Raw-Kernel-QPC-1" or raw.get("clock") != "windows-qpc":
+        raise ValueError("Expected the native raw QPC kernel export.")
+    if selection.get("format") != "OSTF-Windows-Kernel-Selection-1":
+        raise ValueError("Expected a kernel selection with explicit process and thread IDs.")
+    if any(type(raw.get(field)) is not int or raw[field] != 0 for field in ("lostEvents", "lostBuffers")):
+        raise ValueError("The raw ETL export must have zero recorded loss.")
+    start, end = bounds(selection)
+    first, last = raw["firstQpc"], raw["lastQpc"]
+    if any(type(tick) is not int for tick in (first, last)) or not 0 < first <= start < end <= last < 2**63:
+        raise ValueError("The selected interval extends outside the observed raw timestamps.")
+
+    selected = {}
+    for row in records(selection, "threads", MAX_THREADS):
+        pid, tid = thread_key(row)
+        if tid in selected:
+            raise ValueError("Select each thread once.")
+        selected[tid] = pid
+    if not selected:
+        raise ValueError("Select at least one thread.")
+
+    ownership = {tid: [] for tid in selected}
+    pending = {}
+    events = []
+    observed = set()
+    previous = first
+    lifetime_kinds = {"thread-start", "thread-end", "thread-rundown-start", "thread-rundown-end"}
+    for row in records(raw, "events", 100_000):
+        tick, kind = row["qpc"], row["kind"]
+        if type(tick) is not int or not previous <= tick <= last:
+            raise ValueError("Raw kernel events are outside the observed interval or out of order.")
+        previous = tick
+        if kind in lifetime_kinds:
+            pid, tid = thread_key(row)
+            if tid in selected:
+                ownership[tid].append((pid, kind, tick))
+            continue
+        if kind in ("thread-waiting", "thread-ready"):
+            tid = key(row["threadId"], 2**32, "scheduler thread ID")
+            marker = "scheduler", tid
+            observed.add(kind)
+            if tid not in selected:
+                continue
+        elif kind in ("read-start", "read-complete"):
+            marker = "file-read", key(row["requestId"], 2**64, "I/O request ID")
+            observed.add(kind)
+            if kind == "read-start" and key(row["threadId"], 2**32, "read thread ID") not in selected:
+                if marker in pending:
+                    raise ValueError("A pending request ID was reused by a different thread.")
+                continue
+        else:
+            raise ValueError("Unknown raw kernel event.")
+        if kind in ("thread-waiting", "read-start"):
+            if marker in pending and pending[marker]["qpc"] < end and tick >= start:
+                raise ValueError("A selected interval start is duplicated.")
+            pending[marker] = row
+        else:
+            begin_row = pending.pop(marker, None)
+            if begin_row is None:
+                if kind == "thread-ready" and start <= tick < end:
+                    raise ValueError("A selected scheduler transition has no waiting event.")
+                continue
+            if begin_row["qpc"] < end and start < tick:
+                if not start <= begin_row["qpc"] < tick < end:
+                    raise ValueError("A selected wait or read crosses the selection boundary.")
+                events.extend((begin_row, row))
+    if any(row["qpc"] < end for row in pending.values()):
+        raise ValueError("A selected wait or read lacks an end event.")
+    if observed != {"thread-waiting", "thread-ready", "read-start", "read-complete"}:
+        raise ValueError("The raw trace does not contain both scheduler transitions and file read records.")
+
+    threads = []
+    for tid, pid in selected.items():
+        rows = ownership[tid]
+        starts = [tick for _, kind, tick in rows if kind == "thread-start"]
+        ends = [tick for _, kind, tick in rows if kind == "thread-end"]
+        opening = [tick for _, kind, tick in rows if kind in ("thread-start", "thread-rundown-start")]
+        closing = [tick for _, kind, tick in rows if kind in ("thread-end", "thread-rundown-end")]
+        if any(owner != pid for owner, _, _ in rows) or len(starts) > 1 or len(ends) > 1 or not opening or not closing:
+            raise ValueError("Selected thread ownership is missing or ambiguous.")
+        left = max(start, starts[0] if starts else min(opening))
+        right = min(end, ends[0] if ends else max(closing))
+        if left >= right:
+            raise ValueError("Selected thread ownership does not overlap the interval.")
+        threads.append({"processId": pid, "threadId": tid, "startQpc": left, "endQpc": right})
+    return {"format": KERNEL_FORMAT, "clock": raw["clock"], "frequencyHz": raw["frequencyHz"],
+            "captureId": selection["captureId"], "startQpc": start, "endQpc": end,
+            "lostEvents": raw["lostEvents"], "lostBuffers": raw["lostBuffers"],
+            "streams": ["scheduler", "file-read"], "threads": threads,
+            "events": sorted(events, key=lambda row: row["qpc"])}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kernel_export", type=Path, help="Bounded JSON export of decoded events and thread lifetimes.")
+    parser.add_argument("--selection", type=Path, help="Select bounded threads from the native raw kernel export.")
     args = parser.parse_args()
     try:
-        document = json.loads(bounded_file(args.kernel_export, 4 * 1024 * 1024))
+        limit = (16 if args.selection else 4) * 1024 * 1024
+        document = json.loads(bounded_file(args.kernel_export, limit))
         if not isinstance(document, dict):
             raise ValueError("Expected a kernel export object.")
+        if args.selection:
+            selection = json.loads(bounded_file(args.selection, 128 * 1024))
+            if not isinstance(selection, dict):
+                raise ValueError("Expected a kernel selection object.")
+            document = select_raw_kernel(document, selection)
         print(json.dumps(normalize(document), indent=2, allow_nan=False))
     except (KeyError, OSError, TypeError, ValueError) as error:
         parser.exit(1, f"Could not normalize the Windows kernel events: {error}\n")

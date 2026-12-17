@@ -1,4 +1,22 @@
 {
+  "nativeWindowsKernelEtlRead": {
+    "branch": "develop",
+    "baseCommit": "aca761586ea1093e9b8511f2ddde68a359161982",
+    "source": [
+      "examples/sdk/tools-editing/windows_kernel_etl.cpp",
+      "examples/sdk/tools-editing/normalize_windows_kernel_qpc.py"
+    ],
+    "verified": "Windows x64 MSVC /W4 /WX. Decoded 1342 lifecycle facts from a public QPC ETL at 10000000 Hz and refused missing scheduler/read coverage. The controlled user-provider ETL verified the raw QPC need. Python matched authored waits and reads with separate controls and rejected loss, incomplete coverage, ownership mismatches and crossed boundaries. 37 tests passed.",
+    "publicInput": {
+      "repository": "https://github.com/microsoft/perfview",
+      "commit": "60db56b23ebf8995fcd202012c5ff070f1fb52ef",
+      "file": "src/TraceEvent/TraceEvent.Tests/inputs/net.4.5.2.x64.etl.zip",
+      "etlSha256": "50da7f725f80f88a7622b37f9826844a790cb0c4f64e351fa1f38cf24916889a"
+    },
+    "artifactCleanup": {"drive": "E:", "bytesRemoved": 53933397, "filesRemoved": 8, "kind": "Exploratory duplicate ETL samples and regenerable compiler probes"},
+    "pending": "WPR CPU and FileIO failed to enable system profiling (0xc5585011). No actual live DAW scheduler/read stream or continuous real-time safety was verified. The public ETL probes were stored on E:.",
+    "next": "Use a separately authorized Windows recording of the existing DAW callback fixture with real CSwitch, ReadyThread, Read and OperationEnd records and both controls. Decode with windows-kernel-etl and replay using normalize_windows_kernel_qpc.py --selection, then check_sidechain_wait_trace.py."
+  },
   "portableDspDucker": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "f839b0f68293d0d7542d0b76abb804b1c2d339cb",

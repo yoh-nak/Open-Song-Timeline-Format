@@ -1931,6 +1931,35 @@ python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py DECODED_KERNEL
 python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
 ```
 
+<a id="read-an-existing-windows-etl-on-its-original-qpc-clock"></a>
+###### 按原始 QPC 时钟读取现有 Windows ETL
+
+Windows 参考解码器使用原始时间戳读取现有 ETL，并导出线程归属、等待及就绪转换、文件读取请求及完成信息。请求 ID 是输出内的序号。输出排除源路径和内核指针值。
+
+```cmd
+cl /std:c++17 /EHsc /W4 /WX examples/sdk/tools-editing/windows_kernel_etl.cpp /Fe:windows-kernel-etl.exe advapi32.lib tdh.lib
+windows-kernel-etl.exe CAPTURE.etl > RAW_KERNEL.json
+python examples/sdk/tools-editing/normalize_windows_kernel_qpc.py RAW_KERNEL.json --selection SELECTION.json > EXTERNAL.json
+python examples/sdk/tools-editing/check_sidechain_wait_trace.py CALLBACK.json EXTERNAL.json CONTROLS.json
+```
+
+```json
+{
+  "format": "OSTF-Windows-Kernel-Selection-1",
+  "captureId": "capture-example",
+  "startQpc": 1000000,
+  "endQpc": 1800000,
+  "threads": [
+    {"processId": 1200, "threadId": 3400},
+    {"processId": 1200, "threadId": 3500}
+  ]
+}
+```
+
+使用正向对照的采集 ID。将示例中的 QPC tick、进程 ID 和线程 ID 换成实测值，并包含回调及对照线程。适配器核验线程归属，并拒绝未结束的区间、必要事件流缺失和记录丢失。现有校验仍要求两个正向对照以及完整覆盖每次回调。
+
+Windows 上的公开 ETL 验证了原始时间戳和线程归属的解码。该样本缺少所需的调度和读取事件，因此选择步骤拒绝了它。人工构造的测试覆盖从事件配对到回调匹配的整个流程。真实 DAW 的系统采集仍待验证。
+
 编译并运行 Windows 的受控 ETW 示例，验证从采集到重放的流程。测试程序在实际等待和文件读取前后发出应用标记。ETW 消费者使用原始 QPC 时间戳，重放时与应用单独测得的对照区间核对。预期结果是回调线程上的一次等待和一次读取，以及另一线程上的一次并发读取。结果覆盖加入观测代码的测试程序，实际 DAW 验证需要独立的系统跟踪。
 
 ```sh

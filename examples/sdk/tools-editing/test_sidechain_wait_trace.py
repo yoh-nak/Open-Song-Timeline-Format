@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from check_sidechain_wait_trace import CONTROL_FORMAT, TRACE_FORMAT, match, match_gain, match_playback_observation, playback
 from check_windows_wait_etw_control import verify as verify_etw_control
-from normalize_windows_kernel_qpc import KERNEL_FORMAT, normalize
+from normalize_windows_kernel_qpc import KERNEL_FORMAT, normalize, select_raw_kernel
 
 
 def event(kind, pid, tid, start, end):
@@ -90,6 +90,46 @@ class SidechainWaitTraceTests(TestCase):
                 {"kind": "read-complete", "qpc": 46, "threadId": 24, "requestId": 8},
             ],
         }
+
+    def raw_kernel_capture(self):
+        capture = self.kernel_capture()
+        ownership = [
+            {"kind": kind, "qpc": row[field], "processId": row["processId"], "threadId": row["threadId"]}
+            for row in capture["threads"]
+            for kind, field in (("thread-rundown-start", "startQpc"), ("thread-rundown-end", "endQpc"))
+        ]
+        raw = {"format": "OSTF-Windows-Raw-Kernel-QPC-1", "clock": "windows-qpc",
+               "frequencyHz": capture["frequencyHz"], "firstQpc": 1, "lastQpc": 91,
+               "lostEvents": 0, "lostBuffers": 0,
+               "events": sorted(ownership + capture["events"], key=lambda row: row["qpc"])}
+        scope = {"format": "OSTF-Windows-Kernel-Selection-1", "captureId": capture["captureId"],
+                 "startQpc": 1, "endQpc": capture["endQpc"], "threads": [
+                     {"processId": row["processId"], "threadId": row["threadId"]} for row in capture["threads"]
+                 ]}
+        return raw, scope
+
+    def test_native_raw_selection_replays_wait_reads_and_controls(self):
+        raw, scope = self.raw_kernel_capture()
+        converted = normalize(select_raw_kernel(raw, scope))
+        expected = normalize(self.kernel_capture() | {"startQpc": 1})
+        self.assertEqual(converted, expected)
+        self.assertEqual(match(self.plugin, converted, self.controls)["affectedProjectFrames"],
+                         {"wait": [0], "file-io": [48]})
+
+    def test_native_raw_selection_refuses_incomplete_and_misattributed_input(self):
+        raw, scope = self.raw_kernel_capture()
+        for changes, detail in (
+            ({"lostEvents": 1}, "zero recorded loss"),
+            ({"lastQpc": scope["endQpc"] - 1}, "outside the observed"),
+            ({"events": [row for row in raw["events"] if row["kind"] != "read-start"]}, "does not contain both"),
+            ({"events": [row for row in raw["events"] if row["kind"] != "thread-rundown-end"]}, "ownership is missing"),
+            ({"events": [row | {"processId": 99} if row["kind"] == "thread-rundown-end"
+                         and row["threadId"] == 22 else row for row in raw["events"]]}, "ownership is missing"),
+        ):
+            with self.subTest(detail=detail), self.assertRaisesRegex(ValueError, detail):
+                select_raw_kernel(raw | changes, scope)
+        with self.assertRaisesRegex(ValueError, "crosses the selection boundary"):
+            select_raw_kernel(raw, scope | {"endQpc": 45})
 
     def test_decoded_kernel_events_use_initiator_identity_and_ready_time(self):
         trace = normalize(self.kernel_capture())
