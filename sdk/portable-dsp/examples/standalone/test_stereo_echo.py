@@ -321,19 +321,54 @@ def check_reverb(executable, directory):
             return next(i for i, e in enumerate(energy) if e <= threshold)
         return 3 * (crossing(-25) - crossing(-5)) / 48000
 
+    def early_windows(pcm, pre):
+        # Count 1 ms windows reaching -60 dBFS in either channel after pre-delay.
+        return sum(max(map(abs, pcm[i:i+96])) >= 33
+                   for i in range(2*pre, 2*pre + 50*96, 96))
+
     estimates = []
+    counts = []
     for mode, pre, spacing, tail in (("room", 384, 73, 67200), ("hall", 1680, 197, 168000)):
         ir = render(mode + "-ir", mode + "-ir", tail)
         if any(ir[:2*pre]) or ir[2*pre] != 5243 or ir[2*(pre+2*spacing)+1] != 3441:
             raise ValueError("Wrong pre-delay or early reflection")
         estimate = decay(ir)
         estimates.append(estimate)
+        counts.append(early_windows(ir, pre))
         phrase = render(mode, mode, 288000 + tail)
         if not any(phrase[2*192000:2*201600]):
             raise ValueError("Missing reverberation after the last note")
         print(mode, "first return", pre, "frames, estimated decay", estimate, "s")
     if not 0 < estimates[0] < estimates[1]:
         raise ValueError(estimates)
+    plate = render("plate-ir", "plate-ir", 129600)
+    pre = 720
+    if any(plate[:2*pre]):
+        raise ValueError("Unexpected plate signal before pre-delay")
+    # Compare the first 743 frames before feedback-line returns with a
+    # convolution of the six all-pass impulse responses on each side.
+    for ch, lengths in enumerate(((17, 31, 53, 83, 137, 211), (19, 37, 59, 97, 149, 223))):
+        response = [16384 * (0.8 if ch == 0 else 0.2) * 0.45] + [0.0] * 742
+        for delay in lengths:
+            result = [-0.65 * v for v in response]
+            for offset in range(delay, len(response), delay):
+                gain = (1 - 0.65**2) * 0.65**(offset // delay - 1)
+                for j in range(offset, len(response)):
+                    result[j] += gain * response[j-offset]
+            response = result
+        if max(abs(x - plate[2*(pre+j)+ch]) for j, x in enumerate(response)) > 0.51:
+            raise ValueError("Plate diffuser impulse mismatch")
+    counts.append(early_windows(plate, pre))
+    seconds = decay(plate)
+    print("room/hall/plate active windows", counts, "plate estimated decay", seconds, "s")
+    if counts[2] <= max(counts[:2]) or not 0.5 < seconds < 3:
+        raise ValueError("Unexpected plate density or decay")
+    phrase = render("plate", "plate", 288000 + 129600)
+    if not any(phrase[2*192000:2*201600]):
+        raise ValueError("Missing plate tail")
+    narrow = render("narrow-plate", "plate-ir", 129600, 0, 220, 12, 0, 100)
+    if narrow[::2] != narrow[1::2] or not narrow[0]:
+        raise ValueError("Plate width or zero pre-delay mismatch")
     dark = render("dark-ir", "room-ir", 67200, 8, 90, 1, 100, 100)
     bright = render("bright-ir", "room-ir", 67200, 8, 90, 20, 100, 100)
     longer = render("long-ir", "room-ir", 120000, 8, 200, 9, 100, 100)

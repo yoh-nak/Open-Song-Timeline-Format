@@ -17,6 +17,7 @@ namespace {
 constexpr std::size_t rate = 48000, capacity = 512;
 using Frame = std::array<float, 2>;
 using Audio = std::vector<Frame>;
+using reverb_example::Space;
 enum class Mode { stereo, ping_pong };
 
 // Parse decimal quarter notes per minute without locale or floating-point rounding.
@@ -73,7 +74,7 @@ int usage() {
                "       portable_dsp_stereo_echo tremolo|auto-pan NEW.wav [sine|triangle DEPTH_PERCENT RATE_CENTIHZ]\n"
                "       portable_dsp_stereo_echo tremolo|auto-pan NEW.wav sine|triangle DEPTH_PERCENT BPM NOTE\n"
                "Depth 0..100, rate 1..999. Defaults: sine 75 400 (tremolo), sine 100 50 (auto-pan).\n"
-               "       portable_dsp_stereo_echo room|hall|room-ir|hall-ir NEW.wav [PRE_MS DECAY_CS CUTOFF_KHZ WIDTH WET]\n"
+               "       portable_dsp_stereo_echo room|hall|plate|room-ir|hall-ir|plate-ir NEW.wav [PRE_MS DECAY_CS CUTOFF_KHZ WIDTH WET]\n"
                "Reverb: 0..200, 20..600, 1..20, 0..100, 0..100. IR uses a left impulse, default 100% wet.\n"
                "BPM 20..400, up to 3 decimal places. NOTE: 1/4, 1/8, 1/16; append . or t.\n"
                "Only stereo accepts RIGHT. Dry takes no timing arguments.\n", stderr);
@@ -377,16 +378,18 @@ bool run(Processor& echo, Audio& audio, std::size_t block) {
 }
 
 bool check_reverb() {
-    for (bool hall : {false, true}) {
+    for (auto mode : {Space::room, Space::hall, Space::plate}) {
         reverb_example::Reverb fx;
         Audio a(rate * 2);
         a[0][0] = 1;
         Audio b = a;
-        if (!fx.prepare(hall, 10, 150, 6, 100, 100) || !run(fx, a, 37) ||
-            !fx.prepare(hall, 10, 150, 6, 100, 100) || !run(fx, b, 512) || a != b) return false;
+        if (!fx.prepare(mode, 10, 150, 6, 100, 100) || !run(fx, a, 37) ||
+            !fx.prepare(mode, 10, 150, 6, 100, 100) || !run(fx, b, 512) || a != b) return false;
         for (std::size_t i = 0; i < 480; ++i)
             if (a[i] != Frame{}) return false;
-        if (a[480] != Frame{0.32f, 0} || a[480 + 2 * (hall ? 197 : 73)][1] != 0.21f)
+        if (mode == Space::plate) {
+            if (!(a[480][0] > a[480][1] && a[480][1] > 0)) return false;
+        } else if (a[480] != Frame{0.32f, 0} || a[480 + 2 * (mode == Space::hall ? 197 : 73)][1] != 0.21f)
             return false;
     }
     return true;
@@ -605,15 +608,19 @@ int main(int argc, char** argv) {
                check_chorus() && check_flanger() && check_phaser() && check_modulation() && check_reverb() ? 0 : 1;
     if (argc < 3) return usage();
     const std::string_view name(argv[1]);
-    if (name == "room" || name == "hall" || name == "room-ir" || name == "hall-ir") {
+    const bool impulse = name.size() >= 3 && name.substr(name.size() - 3) == "-ir";
+    const auto space = impulse ? name.substr(0, name.size() - 3) : name;
+    if (space == "room" || space == "hall" || space == "plate") {
         if (argc != 3 && argc != 8) return usage();
-        const bool hall = name == "hall" || name == "hall-ir";
-        const bool impulse = name == "room-ir" || name == "hall-ir";
+        struct Defaults { Space mode; int pre_ms, decay_cs, cutoff_khz; };
+        const auto preset = space == "plate" ? Defaults{Space::plate, 15, 220, 12}
+                          : space == "hall" ? Defaults{Space::hall, 35, 300, 6}
+                                            : Defaults{Space::room, 8, 90, 9};
         reverb_example::Reverb fx;
-        const int decay = argc == 8 ? unsigned_setting(argv[4]) : (hall ? 300 : 90);
+        const int decay = argc == 8 ? unsigned_setting(argv[4]) : preset.decay_cs;
         const bool ok = argc == 3
-            ? fx.prepare(hall, hall ? 35 : 8, decay, hall ? 6 : 9, 100, impulse ? 100 : 40)
-            : fx.prepare(hall, unsigned_setting(argv[3]), decay, unsigned_setting(argv[5]),
+            ? fx.prepare(preset.mode, preset.pre_ms, decay, preset.cutoff_khz, 100, impulse ? 100 : 40)
+            : fx.prepare(preset.mode, unsigned_setting(argv[3]), decay, unsigned_setting(argv[5]),
                          unsigned_setting(argv[6]), unsigned_setting(argv[7]));
         if (!ok) return usage();
         Audio audio = impulse ? Audio(1, Frame{0.5f, 0}) : phrase();
