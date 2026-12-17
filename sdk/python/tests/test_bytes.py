@@ -5039,6 +5039,36 @@ class HostInventoryPrecisionTests(unittest.TestCase):
 
 
 class NotationMelodyTests(unittest.TestCase):
+    def test_notation_melody_beams(self):
+        beam = ostf_sdk.stage_notation_beams
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/beams.ostf").read_bytes()
+        auto = beam(file).copy_bytes()
+        self.assertEqual(beam(auto, ["event:n2:0"]).copy_bytes(), file)
+        changed = json.loads(file)
+        self.assertEqual(changed["notation"]["spans"][5]["beamHook"], "backward")
+        changed["notation"]["spans"][5]["beamHook"] = "forward"
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            beam(json.dumps(changed, separators=(",", ":")).encode())
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        for ids in (["bad"], ["event:n0:0"], ["event:n2:0"] * 2):
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                beam(file, ids)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        transpose = ostf_sdk.stage_notation_transposition
+        self.assertEqual(transpose(transpose(file, -1, -2).copy_bytes(), 0, 0).copy_bytes(), file)
+
+    def test_notation_melody_beam_voices(self):
+        note = ostf_sdk.CoreNotePlacement
+        upper = [note("a", 0, 240, 60), note("b", 0, 240, 64), note("c", 240, 480, 60),
+                 note("d", 480, 600, 60), note("e", 720, 960, 60)]
+        lower = [note(f"l{i}", i * 96, (i + 1) * 96, 60) for i in range(5)]
+        piano = ostf_sdk.stage_piano_score
+        base = piano(1, upper, lower, cross_staff_note_ids=["b"], dotted=True, tuplets=[("lower", 0, 5)])
+        result = ostf_sdk.stage_notation_beams(base.copy_bytes()).copy_bytes()
+        spans = json.loads(result)["notation"]["spans"]
+        self.assertEqual([len(s["eventIds"]) for s in spans if "beamLevel" in s], [3, 5, 5])
+        self.assertEqual(piano(1, upper, lower, ["b"], result).copy_bytes(), result)
+
     def test_notation_melody_transposition(self):
         transpose = ostf_sdk.stage_notation_transposition
         file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/transpose.ostf").read_bytes()

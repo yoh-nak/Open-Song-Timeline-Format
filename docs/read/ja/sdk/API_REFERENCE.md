@@ -2385,6 +2385,38 @@ node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
 ~~~
 
+<a id="beams-by-beat"></a>
+## 拍ごとの連桁
+
+SDKで生成した4/4拍子のスコアで、8分音符と16分音符を四分音符1拍ごとにまとめます。休符と声部の境界で連桁を切り、和音は一つの位置として扱います。分割したい位置の先頭の記譜イベントIDを重複なく指定します。空のリストで自動生成に戻せます。Coreの演奏ノートは変わりません。
+
+[`stageNotationBeams`](../../../../examples/sdk/notation-melody/beams.mjs) · [`stage_notation_beams`](../../../../examples/sdk/notation-melody/beams.py)
+
+~~~javascript
+const split = stageNotationBeams(source, ["event:n2:0"]).copyBytes();
+const auto = stageNotationBeams(split).copyBytes();
+~~~
+
+~~~python
+split = stage_notation_beams(source, ["event:n2:0"]).copy_bytes()
+auto = stage_notation_beams(split).copy_bytes()
+~~~
+
+~~~text
+beams.ostf      0    120  240  360     480   840   (PPQ 480)
+auto            [n0   n1   n2   n3]    [n4    n5]
+event:n2:0      [n0   n1] [n2   n3]    [n4    n5]
+beamLevel 2     [n0   n1] [n2   n3]          ←n5
+
+source = exact SDK notation score bytes
+breakBefore / break_before = 0..4096 distinct event IDs inside automatic groups
+result = ByteSequence, OSTF 6.0.0, Notation 1.0.0
+SDK.INVALID_ARGUMENT = unknown, duplicate or redundant break
+SDK.UNSUPPORTED_FORMAT = noncanonical notation
+node examples/sdk/notation-melody/beams.mjs
+python examples/sdk/notation-melody/beams.py
+~~~
+
 <a id="transposing-instruments"></a>
 ## 移調楽器の記譜音と実音
 

@@ -2397,6 +2397,38 @@ node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
 ~~~
 
+<a id="beams-by-beat"></a>
+## 按拍分组的符杠
+
+在 SDK 生成的 4/4 拍乐谱中，每四分音符一拍，连接八分音符和十六分音符。休止符或声部变化会断开符杠。和弦算一个位置。指定不重复的记谱事件 ID，在这些位置前断开。空列表恢复自动分组。Core 演奏音符保持不变。
+
+[`stageNotationBeams`](../../../../examples/sdk/notation-melody/beams.mjs) · [`stage_notation_beams`](../../../../examples/sdk/notation-melody/beams.py)
+
+~~~javascript
+const split = stageNotationBeams(source, ["event:n2:0"]).copyBytes();
+const auto = stageNotationBeams(split).copyBytes();
+~~~
+
+~~~python
+split = stage_notation_beams(source, ["event:n2:0"]).copy_bytes()
+auto = stage_notation_beams(split).copy_bytes()
+~~~
+
+~~~text
+beams.ostf      0    120  240  360     480   840   (PPQ 480)
+auto            [n0   n1   n2   n3]    [n4    n5]
+event:n2:0      [n0   n1] [n2   n3]    [n4    n5]
+beamLevel 2     [n0   n1] [n2   n3]          ←n5
+
+source = exact SDK notation score bytes
+breakBefore / break_before = 0..4096 distinct event IDs inside automatic groups
+result = ByteSequence, OSTF 6.0.0, Notation 1.0.0
+SDK.INVALID_ARGUMENT = unknown, duplicate or redundant break
+SDK.UNSUPPORTED_FORMAT = noncanonical notation
+node examples/sdk/notation-melody/beams.mjs
+python examples/sdk/notation-melody/beams.py
+~~~
+
 <a id="transposing-instruments"></a>
 ## 移调乐器
 

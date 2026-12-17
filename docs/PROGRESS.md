@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+両SDKで16分音符4つを2つずつに分けた。アーカイブを開き、自動生成に戻してから再分割すると元のスコアとバイト単位で一致した。
+
 実音、B♭管、E♭管の表記を両SDKで切り替えた。演奏ノート7音は変わらず、B♭管に戻すと元のバイト列に一致した。
 
 調号変更をまたぐタイ付きのド♯をレ♭に書き換え、両SDKで演奏ノート9音が変わらないことを確認した。

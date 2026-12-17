@@ -149,7 +149,71 @@ def _write_voice(count, notes, allow_chords, ids, voice_id, dotted, beats, stem=
     return playback, events, spans
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None):
+
+def _add_beams(events, spans, beams):
+    # A dict replays saved primary membership. A set requests automatic grouping with cuts.
+    groups = beams if isinstance(beams, dict) else None
+    cuts = set() if groups is not None else set(beams)
+    run = []
+
+    def emit(group, level, hook=None):
+        ids = [e["id"] for chord in group for e in chord]
+        span = {"id": f"beam:{level}:{len(spans)}", "kind": "beam",
+                "start": {"eventId": ids[0], "edge": "start"}, "end": {"eventId": ids[-1], "edge": "end"},
+                "eventIds": ids, "beamLevel": level}
+        if hook:
+            span["beamHook"] = hook
+        spans.append(span)
+
+    def flush():
+        if len(run) >= 2:
+            emit(run, 1)
+            i = 0
+            while i < len(run):
+                if run[i][0]["value"]["type"] != "16th":
+                    i += 1
+                    continue
+                j = i + 1
+                while j < len(run) and run[j][0]["value"]["type"] == "16th":
+                    j += 1
+                emit(run[i:j], 2, None if j > i + 1 else "backward" if i else "forward")
+                i = j
+        run.clear()
+
+    last_beat = None
+    i = 0
+    while i < len(events):
+        e = events[i]
+        i += 1
+        chord = [e]
+        while e.get("chordGroup") and i < len(events) and events[i].get("chordGroup") == e["chordGroup"]:
+            chord.append(events[i])
+            i += 1
+        if e["kind"] != "note" or e["value"]["type"] not in ("eighth", "16th"):
+            flush()
+            continue
+        q = e["offsetQuarter"]
+        beat = e["voiceId"], e["measureId"], q["numerator"] // q["denominator"]
+        if beat != last_beat:
+            flush()
+        last_beat = beat
+        if run:
+            if groups is not None:
+                group = groups.get(e["id"])
+                if not group or group != groups.get(run[-1][0]["id"]):
+                    flush()
+            else:
+                cut = next((n["id"] for n in chord if n["id"] in cuts), None)
+                if cut:
+                    cuts.remove(cut)
+                    flush()
+        run.append(chord)
+    flush()
+    if cuts:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.")
+
+
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None):
     piano = cross is not None
     dual = lower_voice is not None
     grids = _tuplet_grid(count, dual, tuplets)
@@ -195,6 +259,8 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
     }
     if plan is not None:
         _apply_spelling(notation, count, [*notes, *(lower_voice or ())], plan)
+    if beams is not None:
+        _add_beams(events, spans, beams)
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -372,10 +438,12 @@ def _review(source, dual, piano, allow_chords):
                 _, track_id, tick = span["id"].split(":")
                 previous.append((track_id, int(tick), int(span["tuplet"]["actual"])))
         plan = _read_spelling(score["notation"])
+        beams = {i: s["id"] for s in score["notation"]["spans"]
+                 if s["kind"] == "beam" and s["beamLevel"] == 1 for i in s["eventIds"]}
         if _build(len(score["notation"]["measures"]), prior[0], allow_chords,
-                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan) != data:
+                  prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams) != data:
             raise ValueError
-        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan
+        return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, SdkError):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
 
@@ -386,8 +454,9 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
     if type(allow_chords) is not bool:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.")
     plan = None
+    beams = None
     if source is not None:
-        _, prior, _, prior_dots, previous, saved = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        _, prior, _, prior_dots, previous, saved, beams = _review(source, lower_voice is not None, cross is not None, allow_chords)
         if dotted is None:
             dotted = prior_dots
         if tuplets is None:
@@ -399,7 +468,7 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
             keep = {n.id for n in (*notes, *(lower_voice or ())) if isinstance(n, CoreNotePlacement)
                     and isinstance(n.id, str) and pitches.get(n.id) == n.pitch}
             plan = [(m, f) for m, f in keys if m < measure_count], [(i, s) for i, s in names if i in keep], interval
-    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan), _LIMIT)
+    return ByteSequence.capture(_build(measure_count, notes, allow_chords, lower_voice, cross, dotted, tuplets, plan, beams), _LIMIT)
 
 
 def stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement],
@@ -426,15 +495,15 @@ def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], le
 def stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int]],
                             names: Sequence[tuple[str, str]]) -> ByteSequence:
     """Replace printed key signatures and pitch spellings without changing any playback note."""
-    count, prior, cross, dotted, groups, saved = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None)), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams), _LIMIT)
 
 
 def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic: int,
                                  octave_change: int = 0) -> ByteSequence:
     """Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged."""
-    count, prior, cross, dotted, groups, saved = _review(source, True, True, True)
+    count, prior, cross, dotted, groups, saved, beams = _review(source, True, True, True)
     interval = diatonic, chromatic, octave_change
     previous = saved[2] if saved else None
     shift = _fifth_shift(previous) - _fifth_shift(interval)
@@ -444,4 +513,15 @@ def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chrom
     names = [(i, _LETTERS[(_LETTERS.index(step) + delta) % 7]) for i, step in prior_names]
     plan = (keys, names, interval) if any(interval) else (keys, names, None) if keys else None
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan), _LIMIT)
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams), _LIMIT)
+
+
+def stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str] = ()) -> ByteSequence:
+    """Regroup by quarter beat, optionally breaking before the specified notation events."""
+    if (not isinstance(break_before, Sequence) or isinstance(break_before, (str, bytes, bytearray))
+            or len(break_before) > 4096 or any(not isinstance(i, str) for i in break_before)
+            or len(set(break_before)) != len(break_before)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique notation event IDs.")
+    count, prior, cross, dotted, groups, plan, _ = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, set(break_before)), _LIMIT)

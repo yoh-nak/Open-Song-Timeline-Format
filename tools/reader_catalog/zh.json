@@ -1,4 +1,9 @@
 {
+  "Beams by beat": "按拍分组的符杠",
+  "Group eighths and sixteenths by quarter-note beat in an exact SDK 4/4 score. Rests and voice changes end a group. Chords share one stem position. Supply unique notation event IDs to split before those positions. An empty list restores automatic grouping. Core notes stay unchanged.": "在 SDK 生成的 4/4 拍乐谱中，每四分音符一拍，连接八分音符和十六分音符。休止符或声部变化会断开符杠。和弦算一个位置。指定不重复的记谱事件 ID，在这些位置前断开。空列表恢复自动分组。Core 演奏音符保持不变。",
+  "両SDKで16分音符4つを2つずつに分けた。アーカイブを開き、自動生成に戻してから再分割すると元のスコアとバイト単位で一致した。": "两个 SDK 均将四个十六分音符分成两对。打开归档、恢复自动分组并再次拆分后，乐谱字节与原始数据一致。",
+  "`stageNotationBeams`": "`stageNotationBeams`",
+  "`stage_notation_beams`": "`stage_notation_beams`",
   "Transposing instruments": "移调乐器",
   "Set the interval from written to sounding pitch for the whole part. The new interval replaces the previous one. Add diatonic steps and semitones separately from octaves. Existing signatures and tied notes follow the new spelling. No signature is inferred. Core playback stays fixed. Subsequent spelling edits use written names and keys. Zero resets concert pitch. Explicit spellings support double sharps and double flats. Reject keys beyond seven sharps or flats and pitches requiring more than two alterations.": "为整个声部设置从记谱音到实音的音程，新设置替换旧设置。音级数和半音数均不含另行指定的八度。已有调号与延音线连接的音符会一并更新，不推断缺失的调号，Core 演奏音符不变。后续音名编辑使用记谱音名和调号。全部设为零可恢复实音记谱。支持指定重升和重降。调号超过七个升号或降号，或需要三重及以上变音记号时会拒绝操作。",
   "`stageNotationTransposition`": "`stageNotationTransposition`",

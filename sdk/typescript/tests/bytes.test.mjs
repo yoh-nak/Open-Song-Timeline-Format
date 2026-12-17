@@ -7289,3 +7289,31 @@ test("notation melody double accidentals and unkeyed piano transposition", async
   assert.ok(score.notation.staves.every(s => !s.initialAttributes.key));
   assert.deepEqual(Buffer.from(sdk.stageNotationTransposition(part, 0, 0).copyBytes()), file);
 });
+
+test("notation melody beams split, restore, and validate exact membership", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/beams.ostf", import.meta.url));
+  const beam = sdk.stageNotationBeams;
+  const auto = beam(file).copyBytes();
+  assert.deepEqual(Buffer.from(beam(auto, ["event:n2:0"]).copyBytes()), file);
+  const changed = JSON.parse(file);
+  assert.equal(changed.notation.spans[5].beamHook, "backward");
+  changed.notation.spans[5].beamHook = "forward";
+  assert.throws(() => beam(Buffer.from(JSON.stringify(changed))), errorCode("SDK.UNSUPPORTED_FORMAT"));
+  for (const ids of [["bad"], ["event:n0:0"], ["event:n2:0", "event:n2:0"]]) {
+    assert.throws(() => beam(file, ids), errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  const part = sdk.stageNotationTransposition(file, -1, -2).copyBytes();
+  assert.deepEqual(Buffer.from(sdk.stageNotationTransposition(part, 0, 0).copyBytes()), file);
+});
+
+test("notation melody beams group chords, rests and independent tuplets", () => {
+  const note = (id, startTick, duration, pitch = 60) => ({ id, startTick, endTickExclusive: startTick + duration, pitch });
+  const upper = [note("a", 0, 240), note("b", 0, 240, 64), note("c", 240, 240),
+    note("d", 480, 120), note("e", 720, 240)];
+  const lower = Array.from({length: 5}, (_, i) => note("l" + i, i * 96, 96));
+  const base = sdk.stagePianoScore(1, upper, lower, ["b"], undefined, true, [["lower", 0, 5]]).copyBytes();
+  const result = sdk.stageNotationBeams(base).copyBytes();
+  const spans = JSON.parse(new TextDecoder().decode(result)).notation.spans;
+  assert.deepEqual(spans.filter(s => s.beamLevel).map(s => s.eventIds.length), [3, 5, 5]);
+  assert.deepEqual(sdk.stagePianoScore(1, upper, lower, ["b"], result).copyBytes(), result);
+});

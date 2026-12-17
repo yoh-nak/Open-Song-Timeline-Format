@@ -2292,6 +2292,37 @@ node examples/sdk/notation-melody/spelling.mjs
 python examples/sdk/notation-melody/spelling.py
 ~~~
 
+## Beams by beat
+
+Group eighths and sixteenths by quarter-note beat in an exact SDK 4/4 score. Rests and voice changes end a group. Chords share one stem position. Supply unique notation event IDs to split before those positions. An empty list restores automatic grouping. Core notes stay unchanged.
+
+[`stageNotationBeams`](../../../../examples/sdk/notation-melody/beams.mjs) · [`stage_notation_beams`](../../../../examples/sdk/notation-melody/beams.py)
+
+~~~javascript
+const split = stageNotationBeams(source, ["event:n2:0"]).copyBytes();
+const auto = stageNotationBeams(split).copyBytes();
+~~~
+
+~~~python
+split = stage_notation_beams(source, ["event:n2:0"]).copy_bytes()
+auto = stage_notation_beams(split).copy_bytes()
+~~~
+
+~~~text
+beams.ostf      0    120  240  360     480   840   (PPQ 480)
+auto            [n0   n1   n2   n3]    [n4    n5]
+event:n2:0      [n0   n1] [n2   n3]    [n4    n5]
+beamLevel 2     [n0   n1] [n2   n3]          ←n5
+
+source = exact SDK notation score bytes
+breakBefore / break_before = 0..4096 distinct event IDs inside automatic groups
+result = ByteSequence, OSTF 6.0.0, Notation 1.0.0
+SDK.INVALID_ARGUMENT = unknown, duplicate or redundant break
+SDK.UNSUPPORTED_FORMAT = noncanonical notation
+node examples/sdk/notation-melody/beams.mjs
+python examples/sdk/notation-melody/beams.py
+~~~
+
 ## Transposing instruments
 
 Set the interval from written to sounding pitch for the whole part. The new interval replaces the previous one. Add diatonic steps and semitones separately from octaves. Existing signatures and tied notes follow the new spelling. No signature is inferred. Core playback stays fixed. Subsequent spelling edits use written names and keys. Zero resets concert pitch. Explicit spellings support double sharps and double flats. Reject keys beyond seven sharps or flats and pitches requiring more than two alterations.

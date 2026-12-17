@@ -1,4 +1,19 @@
 {
+  "notationBeams": {
+    "branch": "develop",
+    "base": "62760db4a207aadfe45ad35b89a154e6adc4b122",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Generate level 1 and 2 beam spans and hooks by quarter beat and voice. Split by notation event ID. Rebuild surviving primary groups on later edits. No migration or change to Core notes.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/beams.ostf",
+      "examples/sdk/notation-melody/beams.mjs",
+      "examples/sdk/notation-melody/beams.py"
+    ],
+    "verification": "TypeScript build, 12 focused tests per SDK, JavaScript archive opened and split reproduced byte-for-byte in Python. JavaScript automatic grouping repeated on nine scores and 256 rest patterns. Four reader editions checked. Public API guides regenerated and checked.",
+    "limits": "Exact SDK 4/4 notation outputs only. No joining across beats, separate secondary cuts, rendering, DAW host test or full suite.",
+    "next": "node examples/sdk/notation-melody/beams.mjs after compiling sdk/typescript. Extend grouping to compound meter."
+  },
   "notationTransposition": {
     "verifiedCommit": "a4481a9ac31f8cc5027925ab0c559439518aed02",
     "branch": "develop",

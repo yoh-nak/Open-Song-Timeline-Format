@@ -127,8 +127,57 @@ function writeVoice(count: number, notes: readonly CoreNotePlacement[], allowCho
   return { playback, events, spans };
 }
 
+
+type BeamEvent = WrittenEvent & { offsetQuarter: ReturnType<typeof rational>; chordGroup?: string };
+type BeamPlan = { breaks: readonly string[] } | { groups: Map<string, string> };
+
+// Rebuild from primary membership on review. Exact byte comparison also checks hooks and ordering.
+function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan) {
+  const cuts = new Set("breaks" in plan ? plan.breaks : []);
+  let run: BeamEvent[][] = [];
+  function emit(group: BeamEvent[][], level: number, hook?: string) {
+    const eventIds = group.flat().map(e => e.id);
+    spans.push({ id: "beam:" + level + ":" + spans.length, kind: "beam",
+      start: { eventId: eventIds[0], edge: "start" }, end: { eventId: eventIds.at(-1), edge: "end" },
+      eventIds, beamLevel: level, ...(hook ? { beamHook: hook } : {}) });
+  }
+  function flush() {
+    if (run.length >= 2) {
+      emit(run, 1);
+      for (let i = 0; i < run.length;) {
+        if (run[i]![0]!.value.type !== "16th") { i++; continue; }
+        let j = i + 1;
+        while (run[j]?.[0]!.value.type === "16th") j++;
+        emit(run.slice(i, j), 2, j > i + 1 ? undefined : i ? "backward" : "forward");
+        i = j;
+      }
+    }
+    run = [];
+  }
+  let lastBeat = "";
+  for (let i = 0; i < events.length;) {
+    const e = events[i++]!;
+    const chord = [e];
+    while (e.chordGroup && events[i]?.chordGroup === e.chordGroup) chord.push(events[i++]!);
+    if (e.kind !== "note" || !["eighth", "16th"].includes(e.value.type)) { flush(); continue; }
+    const q = e.offsetQuarter;
+    const beat = e.voiceId + "/" + e.measureId + "/" + Math.floor(q.numerator / q.denominator);
+    if (beat !== lastBeat) flush();
+    lastBeat = beat;
+    if (run.length) {
+      if ("groups" in plan) {
+        const id = plan.groups.get(e.id);
+        if (!id || id !== plan.groups.get(run.at(-1)![0]!.id)) flush();
+      } else if (chord.some(n => cuts.delete(n.id))) flush();
+    }
+    run.push(chord);
+  }
+  flush();
+  if (cuts.size) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.");
+}
+
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const grids = tupletGrid(count, dual, tuplets);
@@ -167,6 +216,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
     tracks,
     soundSlots: [], lyrics: { documents: [], phrases: [], units: [], alignments: [] }, resources: [], notation };
   if (plan) applySpelling(notation as unknown as WrittenScore, count, [...notes, ...(lowerVoice ?? [])], plan);
+  if (beams) addBeams(events as BeamEvent[], spans, beams);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -309,7 +359,7 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
 
 function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: boolean) {
   const bytes = ByteSequence.capture(source, limit).copyBytes();
-  const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { measures: unknown[]; staves: unknown[]; spans: { id: string; kind: string; tuplet: { actual: 3 | 5 } }[] } };
+  const score = parseJson(bytes) as { tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { measures: unknown[]; staves: unknown[]; spans: { id: string; kind: string; beamLevel?: number; eventIds: string[]; tuplet: { actual: 3 | 5 } }[] } };
   try {
     if (!Array.isArray(score.tracks) || score.tracks.length > (dual ? 2 : 1)) throw new Error();
     const prior = score.tracks.map(track => {
@@ -335,9 +385,14 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
       return [track, Number(start), s.tuplet.actual] as const;
     });
     const plan = readSpelling(score.notation);
-    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan);
+    const groups = new Map<string, string>();
+    for (const s of score.notation.spans) if (s.kind === "beam" && s.beamLevel === 1) {
+      for (const id of s.eventIds) groups.set(id, s.id);
+    }
+    const beams = { groups };
+    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams);
     if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
-    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan };
+    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams };
   } catch {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
   }
@@ -349,8 +404,10 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
   if (dotted !== undefined && typeof dotted !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean dotted option.");
   if (typeof allowChords !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean chord option.");
   let plan: SpellingPlan | undefined;
+  let beams: BeamPlan | undefined;
   if (source !== undefined) {
     const old = review(source, lowerVoice !== undefined, cross !== undefined, allowChords);
+    beams = old.beams;
     tuplets ??= old.previous;
     dotted ??= old.priorDots;
     if (old.plan && Number.isInteger(measureCount) && Array.isArray(notes) && notes.length <= 512 &&
@@ -360,7 +417,7 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
       plan = { interval: old.plan.interval, keys: old.plan.keys.filter(([m]) => m < measureCount), names: old.plan.names.filter(([id]) => keep.has(id)) };
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan, beams), limit);
 }
 
 /** Create a 4/4 melody or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets. */
@@ -387,7 +444,7 @@ export function stageNotationSpelling(source: Uint8Array,
   names: readonly (readonly [noteId: string, step: string])[]): ByteSequence {
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }), limit);
+    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }, old.beams), limit);
 }
 
 /** Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged. */
@@ -403,5 +460,15 @@ export function stageNotationTransposition(source: Uint8Array, diatonic: number,
   const transposed = diatonic !== 0 || chromatic !== 0 || octaveChange !== 0;
   const plan = transposed ? { keys, names, interval } : keys.length ? { keys, names } : undefined;
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, plan), limit);
+    old.priorDots, old.previous, plan, old.beams), limit);
+}
+
+/** Regroup by quarter beat, optionally breaking before the specified notation events. */
+export function stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): ByteSequence {
+  if (!Array.isArray(breakBefore) || breakBefore.length > 4096 || new Set(breakBefore).size !== breakBefore.length) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique notation event IDs.");
+  }
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, { breaks: breakBefore }), limit);
 }
