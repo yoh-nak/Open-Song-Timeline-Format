@@ -17,7 +17,7 @@ int main() {
         pair[2*i+1] = -mono[i];
     }
     CHECK(!meter.read() && !meter.push(mono.data(), 1));
-    CHECK(!meter.reset(44100, 1, n) && !meter.reset(48000, 3, n) && !meter.reset(48000, 1, 0));
+    CHECK(!meter.reset(32000, 1, n) && !meter.reset(48000, 3, n) && !meter.reset(48000, 1, 0));
     CHECK(meter.reset(48000, 1, n) && meter.push(mono.data(), n));
     auto ref = *meter.read();
     CHECK(ref.frames == n && ref.loudness_end_frame == n && ref.blocks == 27 && ref.gated_blocks == 27);
@@ -133,6 +133,68 @@ int main() {
     CHECK(spread.windows == 11 && spread.gated_windows == 11);
     CHECK(spread.low_lufs == windows[1] && spread.high_lufs == windows[10]);
     CHECK(meter.read_range().range_lu == spread.range_lu);
+
+    // Compare steady-state K weighting at equal physical frequencies.
+    for (unsigned hz : {40u, 997u, 1682u, 10000u}) {
+        double reference = 0;
+        for (unsigned rate : {48000u, 44100u}) {
+            std::vector<float> tone(rate*4);
+            for (unsigned i = 0; i < tone.size(); ++i)
+                tone[i] = static_cast<float>(0.1*std::sin(tau*hz*i/rate));
+            CHECK(meter.reset(rate, 1, rate*4));
+            CHECK(meter.push(tone.data(), rate*3-1));
+            CHECK(!meter.read()->short_term_lufs && !meter.read_range().windows);
+            CHECK(!meter.reset(22050, 1, 1));
+            CHECK(meter.push(tone.data()+rate*3-1, rate+1));
+            const auto r = *meter.read();
+            CHECK(r.short_term_lufs && r.blocks == 37 && meter.read_range().windows == 11);
+            if (rate == 48000) reference = *r.short_term_lufs;
+            else {
+                std::printf("%u Hz: 44.1 kHz %.6f, 48 kHz %.6f LUFS\n", hz, *r.short_term_lufs, reference);
+                CHECK(std::abs(*r.short_term_lufs-reference) < 0.01);
+            }
+        }
+    }
+
+    // Analytic peak of a faded sine at Fs/4, between adjacent samples.
+    constexpr unsigned rate = 44100;
+    std::vector<float> burst(rate);
+    for (unsigned i = 0; i < rate; ++i) {
+        const double fade = std::min({1.0, i/441.0, (rate-1-i)/441.0});
+        burst[i] = static_cast<float>(fade * std::sin(tau*(0.25*i + 0.125)));
+    }
+    CHECK(meter.reset(rate, 1, rate) && meter.push(burst.data(), rate));
+    const auto tp = *meter.read();
+    CHECK(tp.true_peak_dbtp && std::abs(*tp.true_peak_dbtp) < 0.1);
+    CHECK(std::abs(tp.sample_peak-std::sqrt(0.5)) < 1e-7);
+    std::printf("11025 Hz: %.6f dBTP\n", *tp.true_peak_dbtp);
+    CHECK(meter.reset(rate, 1, rate));
+    for (unsigned i = 0; i < rate; i += 317)
+        CHECK(meter.push(burst.data()+i, std::min(317u, rate-i)));
+    CHECK(meter.read()->true_peak == tp.true_peak && meter.read()->integrated_lufs == tp.integrated_lufs);
+
+    // At 44.1 kHz, two ten-second stereo plateaus 10 LU apart.
+    // Check the 400 ms boundary, both gates and the percentile span.
+    std::array<float, 8820> stereo_tick{};
+    CHECK(meter.reset(rate, 2, 20*rate));
+    for (unsigned j = 0; j < 200; ++j) {
+        for (unsigned i = 0; i < rate/10; ++i)
+            stereo_tick[2*i] = stereo_tick[2*i+1] = static_cast<float>(
+                (j < 100 ? 0.1 : std::sqrt(0.001)) * std::sin(tau*1000*i/rate));
+        if (j == 3) {
+            CHECK(meter.push(stereo_tick.data(), 4409));
+            CHECK(!meter.read()->momentary_lufs && !meter.read()->max_momentary_lufs);
+            CHECK(meter.push(stereo_tick.data()+8818, 1));
+            CHECK(meter.read()->momentary_lufs && meter.read()->max_momentary_start_frame == 0);
+        } else {
+            CHECK(meter.push(stereo_tick.data(), rate/10));
+        }
+    }
+    const auto dual = meter.read_range();
+    CHECK(dual.range_lu && std::abs(*dual.range_lu - 10.0) < 0.01);
+    CHECK(dual.windows == 171 && dual.gated_windows == 171);
+    CHECK(meter.read()->integrated_lufs && meter.read()->gated_blocks == 197);
+    CHECK(std::abs(*meter.read()->integrated_lufs + 22.5964) < 0.03);
 
     // Last-frame impulse exercises the FIR tail without inventing a loudness block.
     float impulse[] = {0, -1.25f};

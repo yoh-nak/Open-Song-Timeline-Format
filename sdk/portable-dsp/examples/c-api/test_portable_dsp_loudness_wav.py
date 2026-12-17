@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import json
 import math
 import os
 from pathlib import Path
@@ -51,8 +52,33 @@ class LoudnessWavTest(unittest.TestCase):
         self.assertIsNone(result["maxMomentaryStartFrame"])
         self.assertIsNone(result["maxShortTermLufs"])
 
+    def test_44100_preserves_source_clock(self):
+        rate = 44100
+        offset = 3 * 441
+        frames = offset + 3 * rate + 37
+        write(self.path, (0.1 * math.sin(math.tau * 997 * i / rate)
+                          if offset <= i < frames-37 else 0 for i in range(frames)), rate=rate)
+        result = measure_wav(self.path, self.exe)
+        self.assertEqual(result["sampleRateHz"], rate)
+        self.assertEqual(result["frames"], frames)
+        self.assertEqual(result["loudnessEndFrame"], 3 * rate)
+        self.assertEqual(result["maxShortTermStartFrame"], offset)
+        self.assertAlmostEqual(result["maxShortTermLufs"], -23.01, delta=0.02)
+        self.assertEqual(result["lraWindows"], 1)
+
+    def test_rate_argument_and_trace(self):
+        for rate in ("44100", "48000"):
+            frames = int(rate) // 10
+            result = subprocess.run([self.exe, "--trace", "1", str(frames), rate],
+                                    input=bytes(4*frames), capture_output=True, check=True)
+            self.assertEqual(json.loads(result.stdout)["trace"], [[None]*4])
+        result = subprocess.run([self.exe, "--native-float", "1", "1", "44100x"],
+                                input=bytes(4), capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(result.stdout)
+
     def test_no_implicit_resampling(self):
-        write(self.path, [0]*100, rate=44100)
+        write(self.path, [0]*100, rate=32000)
         with self.assertRaises(ValueError):
             measure_wav(self.path, self.exe)
 

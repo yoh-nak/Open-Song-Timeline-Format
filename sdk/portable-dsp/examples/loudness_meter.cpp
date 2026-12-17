@@ -18,32 +18,33 @@ void field(const char* name, std::optional<double> value) {
 }
 
 // Native float pipe for the companion WAV reader on this machine.
-int from_pipe(const char* channels, const char* frames, bool trace) {
+int from_pipe(const char* channels, const char* frames, bool trace, unsigned rate) {
+    const unsigned step = rate / 10;
     if (std::strcmp(channels, "1") && std::strcmp(channels, "2")) return 2;
     const unsigned count = channels[0] - '0';
     std::uint32_t length{};
     const char* end = frames + std::strlen(frames);
     const auto parsed = std::from_chars(frames, end, length);
     portable_dsp::LoudnessMeter meter;
-    if (parsed.ec != std::errc{} || parsed.ptr != end || !meter.reset(48000, count, length)) return 2;
+    if (parsed.ec != std::errc{} || parsed.ptr != end || !meter.reset(rate, count, length)) return 2;
 #ifdef _WIN32
     if (_setmode(_fileno(stdin), _O_BINARY) == -1) return 2;
 #endif
     std::array<float, 8192> buffer{};
     std::vector<portable_dsp::LoudnessMeter::Reading> history;
-    if (trace && length > 120 * 48000) return 2;
+    if (trace && length > 120 * rate) return 2;
     for (std::uint32_t left = length; left;) {
         auto n = std::min<std::uint32_t>(4096, left);
-        if (trace) n = std::min(n, 4800 - (length-left) % 4800);
+        if (trace) n = std::min(n, step - (length-left) % step);
         if (std::fread(buffer.data(), sizeof(float), n*count, stdin) != n*count ||
             !meter.push(buffer.data(), n)) return 2;
         left -= n;
-        if (trace && (length-left) % 4800 == 0) history.push_back(*meter.read());
+        if (trace && (length-left) % step == 0) history.push_back(*meter.read());
     }
     if (std::fgetc(stdin) != EOF || std::ferror(stdin)) return 2;
     const auto r = meter.read();
     if (!r) return 2;
-    std::cout << std::setprecision(17) << "{\"sampleRateHz\":48000,\"channels\":" << count
+    std::cout << std::setprecision(17) << "{\"sampleRateHz\":" << rate << ",\"channels\":" << count
               << ",\"frames\":" << r->frames << ",\"loudnessEndFrame\":" << r->loudness_end_frame
               << ",\"blocks\":" << r->blocks << ",\"gatedBlocks\":" << r->gated_blocks
               << ",\"samplePeak\":" << r->sample_peak << ",\"truePeak\":" << r->true_peak;
@@ -83,8 +84,14 @@ int from_pipe(const char* channels, const char* frames, bool trace) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 4 && std::strcmp(argv[1], "--native-float") == 0) return from_pipe(argv[2], argv[3], false);
-    if (argc == 4 && std::strcmp(argv[1], "--trace") == 0) return from_pipe(argv[2], argv[3], true);
+    if (argc == 4 || argc == 5) {
+        const bool trace = std::strcmp(argv[1], "--trace") == 0;
+        if (!trace && std::strcmp(argv[1], "--native-float") != 0) return 2;
+        // Legacy calls without an explicit rate always mean 48 kHz.
+        const char* rate = argc == 5 ? argv[4] : "48000";
+        if (std::strcmp(rate, "44100") && std::strcmp(rate, "48000")) return 2;
+        return from_pipe(argv[2], argv[3], trace, std::strcmp(rate, "44100") == 0 ? 44100 : 48000);
+    }
     if (argc != 1) return 2;
     portable_dsp::LoudnessMeter meter;
     constexpr double tau = 6.2831853071795864769;

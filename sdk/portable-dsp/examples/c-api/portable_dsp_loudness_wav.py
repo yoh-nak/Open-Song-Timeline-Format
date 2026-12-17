@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Measure a 48 kHz WAV using the locally compiled loudness_meter example."""
+"""Measure a 44.1 or 48 kHz WAV using the locally compiled loudness_meter example."""
 
 import argparse
 import json
@@ -13,9 +13,11 @@ from pcm16_wav import _open_pcm_wav, _read_pcm_blocks
 def measure_wav(source, executable):
     with _open_pcm_wav(source, (2, 3)) as (wav, width, channels, rate):
         frames = wav.getnframes()
-        if rate != 48000 or not frames:
-            raise ValueError("Expected a nonempty 48 kHz mono or stereo PCM16/24 WAV.")
+        if rate not in (44100, 48000) or not frames:
+            raise ValueError("Expected a nonempty 44.1 or 48 kHz mono or stereo PCM16/24 WAV.")
         command = [str(Path(executable).resolve(strict=True)), "--native-float", str(channels), str(frames)]
+        if rate != 48000:
+            command.append(str(rate))
         with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
             # The worker writes one small report only after end of input.
             with process.stdin:

@@ -10,7 +10,7 @@
 
 namespace portable_dsp {
 
-// 48 kHz mono/stereo preview. ITU-R BS.1770-5, Annexes 1 and 2.
+// 44.1 and 48 kHz mono/stereo preview. ITU-R BS.1770-5, Annexes 1 and 2.
 // Prepare outside playback. read() scans the whole programme on the calling thread.
 class LoudnessMeter {
 public:
@@ -63,8 +63,11 @@ public:
 
     // Preallocate one power value per 100 ms. Allocation failure propagates.
     [[nodiscard]] bool reset(std::uint32_t rate_hz, unsigned channels, std::uint32_t max_frames) {
-        if (rate_hz != 48000 || (channels != 1 && channels != 2) || !max_frames) return false;
-        powers_.assign(max_frames / step, 0.0);
+        if ((rate_hz != 44100 && rate_hz != 48000) || (channels != 1 && channels != 2) || !max_frames) return false;
+        powers_.assign(max_frames / (rate_hz / 10), 0.0);
+        step = rate_hz / 10;
+        tick = step / 10;
+        coefficients_ = rate_hz == 44100 ? k44100 : k48000;
         channels_ = channels;
         limit_ = max_frames;
         frames_ = 0;
@@ -88,7 +91,7 @@ public:
                 sample_peak_ = std::max(sample_peak_, std::abs(x));
                 auto& state = states_[ch];
                 state.interpolate(x);
-                const double weighted = state.weight(x);
+                const double weighted = state.weight(x, coefficients_);
                 energy_ += weighted * weighted;
                 tick_energy_ += weighted * weighted;
             }
@@ -146,8 +149,21 @@ public:
     }
 
 private:
-    static constexpr std::uint32_t step = 4800;
-    static constexpr std::uint32_t tick = step / 10;
+    std::uint32_t step = 4800, tick = 480;
+    struct Weighting {
+        double b0, b1, b2, a1, a2, hp1, hp2;
+    };
+    static constexpr Weighting k48000{
+        1.53512485958697, -2.69169618940638, 1.19839281085285,
+        -1.69065929318241, 0.73248077421585, -1.99004745483398, 0.99007225036621
+    };
+    // Prewarped K shelf (1681.97445 Hz) and RLB high-pass (38.13547 Hz).
+    // As in the 48 kHz reference, the high-pass numerator is [1, -2, 1].
+    static constexpr Weighting k44100{
+        1.5308412300503478, -2.6509799951547297, 1.169079079921587,
+        -1.6636551132560204, 0.7125954280732254, -1.989169673629796, 0.9891990357870393
+    };
+    Weighting coefficients_ = k48000;
     std::array<double, 300> ticks_{};
     double tick_energy_{}, max_m_{}, max_s_{};
     std::uint32_t max_m_start_{}, max_s_start_{};
@@ -188,10 +204,9 @@ private:
         std::array<double, 12> history{};
         double peak{};
 
-        double weight(double x) noexcept {
-            const double y = shelf.apply(x, 1.53512485958697, -2.69169618940638, 1.19839281085285,
-                                         -1.69065929318241, 0.73248077421585);
-            return high_pass.apply(y, 1, -2, 1, -1.99004745483398, 0.99007225036621);
+        double weight(double x, const Weighting& k) noexcept {
+            const double y = shelf.apply(x, k.b0, k.b1, k.b2, k.a1, k.a2);
+            return high_pass.apply(y, 1, -2, 1, k.hp1, k.hp2);
         }
 
         void interpolate(double x) noexcept {
