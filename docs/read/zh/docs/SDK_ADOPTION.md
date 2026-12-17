@@ -2790,6 +2790,14 @@ python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-
 python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 4096
 ```
 
+若要验证播放中向后跳转，请将经过审查的 48 kHz 工程 `reviewed.rpp` 放在新的采集目录中。将恢复的主输入和检测器输入放在工程第 0 帧，并使用已验证的 CLAP 预设和旁链路由。在隔离的 48 kHz WASAPI 宿主中，将 `OSTF_SIDECHAIN_PEER` 设为采集目录，`OSTF_CLAP_NOTE_TRACE_DIR` 设为其跟踪子目录，并设置 `OSTF_CLAP_CALLBACK_PCM=1` 和 `OSTF_CLAP_CALLBACK_TIMING=1`。运行链接中的 Lua 脚本，将生成的 `transport.txt` 与处理器跟踪一起传给验证器。验证器要求跳转前后均在播放、采集时钟中的两段回调相邻，并核对跳转前后的 PCM。
+
+[宿主走带 Lua 脚本](../../../../examples/sdk/tools-editing/reaper-restored-sidechain-live-seek.lua)
+
+```sh
+python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 0 --live-seek-log TRANSPORT_LOG
+```
+
 另一个独立的 Windows x64 宿主使用 WASAPI，将素材放在工程第零帧。重启后 48,000 帧参考音频全部匹配。停止前记录了 164 次回调，重启后记录了 374 次。未记录 CLAP 重置调用，实测回放期间分配和 I/O 计数均无增加。阻塞和物理输出不在采集范围内。
 
 对比输出时，将两个片段都放在工程的第 4,096 帧，以便在信号前留出静音。启用 `OSTF_CLAP_CALLBACK_QPC_SPANS=1`，分别采集隔离的 WASAPI 进程回环和数字端点回环，同时记录数据包时钟和播放音量。首次播放执行以下命令，再用新的宿主进程打开保存后的工程并重复。进程输出须与参考 PCM 逐字节一致。数字端点按实测设备音量比较，并记录捕获区间两端的 QPC 坐标。

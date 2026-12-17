@@ -2790,6 +2790,14 @@ python examples/sdk/replay-restored-sidechain-bundle.py CAPTURES_ZIP --expected-
 python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 4096
 ```
 
+再生中に先頭へ戻るシークを確認するには、検証済みの48 kHzプロジェクト `reviewed.rpp` を新しい計測用ディレクトリに置きます。復旧した主入力と検出器入力をプロジェクトのフレーム0に置き、照合済みのCLAPプリセットとサイドチェイン配線を使います。隔離した48 kHzのWASAPIホストで `OSTF_SIDECHAIN_PEER` に計測ディレクトリ、`OSTF_CLAP_NOTE_TRACE_DIR` にそのトレース用ディレクトリを指定し、`OSTF_CLAP_CALLBACK_PCM=1` と `OSTF_CLAP_CALLBACK_TIMING=1` を設定します。リンク先のLuaスクリプトを実行し、生成された `transport.txt` をプロセッサーのトレースと一緒に渡します。検証器はシーク前後の再生状態、計測時刻上で隣り合うコールバック、シーク前後のPCM一致を確認します。
+
+[ホスト操作用のLuaスクリプト](../../../../examples/sdk/tools-editing/reaper-restored-sidechain-live-seek.lua)
+
+```sh
+python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 0 --live-seek-log TRANSPORT_LOG
+```
+
 WASAPIを使う別のWindows x64ホストでも、素材をプロジェクトの先頭に置き、先頭から再開した後の48,000フレームすべてが参照と一致しました。コールバックは停止前164回、再開後374回でした。CLAPのリセット呼び出しと、演奏中に計測したメモリ確保・I/Oのカウンター増加はありませんでした。ブロッキングと物理出力は未計測です。
 
 出力を照合するときは、冒頭に無音を確保するため両方のクリップをプロジェクトのフレーム4,096に置きます。`OSTF_CLAP_CALLBACK_QPC_SPANS=1` を有効にし、WASAPIで対象プロセスとデジタル出力を個別に取得します。パケットの時計情報と音量の観測値も記録します。保存前後の結果を比較できるよう、初回の再生と、保存したプロジェクトを別プロセスで開き直した後の再生で、以下をそれぞれ実行します。プロセス出力は参照PCMとバイト単位で照合します。デジタル出力は観測されたデバイス音量を反映して比較し、両端のQPC時刻を記録します。

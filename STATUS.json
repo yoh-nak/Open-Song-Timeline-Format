@@ -1,4 +1,14 @@
 {
+  "sdkRestoredSidechainLiveSeek": {
+    "baseCommit": "5d966e169bed2b16ac8d68cc3f19c67d0e8ba260",
+    "status": "verified-one-live-host",
+    "source": "examples/sdk/check-restored-sidechain-restart.py",
+    "traceSha256": "c8618e883bc0f108505adfdbce479427d3cbfe19db2ef0cd54572039cd6334e1",
+    "verification": "REAPER 7.86 Windows x64 WASAPI at 48000 Hz sought from 0.585 s to zero without stopping. 200 callbacks before and 370 callbacks after the seek were adjacent on the capture clock and within block deadlines. The 28800-frame prefix and 48000-frame replay matched the reference byte for byte. The verifier refused the live trace without its host log and the stopped trace in live mode; the earlier stopped trace still passed in restart mode.",
+    "scope": "Processor PCM, one live host. No explicit CLAP reset observed, and allocation, blocking and physical device output were not measured. Forced shutdown followed trace emission.",
+    "storage": "The previous milestone archived seven regenerable VST3 debug-symbol files to E after hash comparison, freeing 27332608 source bytes. This capture reused installed host, plug-in and fixture on E.",
+    "next": "Run the same uninterrupted seek and replay in an independent second host. Check explicit CLAP reset in the distribution run 50182281884 separately."
+  },
   "sdkRestoredSidechainExplicitReset": {
     "baseCommit": "51f10828238e14350c02815dd6b30de4cf71282a",
     "status": "verified-offline-windows-x64",

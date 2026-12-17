@@ -2790,6 +2790,14 @@ La comprobación de reinicio de cadena lateral restaurada separa dos fases de re
 python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 4096
 ```
 
+Para comprobar un salto hacia atrás durante la reproducción, coloca un proyecto revisado de 48 kHz llamado `reviewed.rpp` en un directorio de captura nuevo. Sitúa las entradas recuperadas de programa y detector en el fotograma cero y conserva el preset CLAP y el ruteo lateral verificados. En el host WASAPI aislado a 48 kHz, apunta `OSTF_SIDECHAIN_PEER` a ese directorio y `OSTF_CLAP_NOTE_TRACE_DIR` al subdirectorio de trazas. Configura `OSTF_CLAP_CALLBACK_PCM=1` y `OSTF_CLAP_CALLBACK_TIMING=1`. Ejecuta el script Lua enlazado y entrega su `transport.txt` junto con la traza del procesador. El verificador exige reproducción activa alrededor del salto, callbacks contiguos en el reloj de captura y coincidencia del PCM antes y después del salto.
+
+[Script Lua de transporte del host](../../../../examples/sdk/tools-editing/reaper-restored-sidechain-live-seek.lua)
+
+```sh
+python examples/sdk/check-restored-sidechain-restart.py TRACE_JSON REFERENCE_PCM --rate 48000 --start 0 --live-seek-log TRANSPORT_LOG
+```
+
 Un segundo host independiente de Windows x64 con WASAPI también coincidió con los 48 000 cuadros de referencia al reiniciar, con el material situado en el cuadro cero del proyecto. Registró 164 callbacks antes de detenerse y 374 tras reiniciar. No hubo llamadas de reinicio de CLAP ni incrementos de los contadores de asignación o E/S medidos durante la reproducción. El bloqueo y la salida física quedaron fuera de la captura.
 
 Para comparar la salida, coloca ambos clips en el fotograma 4 096 del proyecto para dejar silencio antes de la señal. Activa `OSTF_CLAP_CALLBACK_QPC_SPANS=1` y captura por separado el proceso y la salida digital de WASAPI, con los relojes de los paquetes y los niveles de reproducción. Ejecuta el comando en la reproducción inicial y tras abrir el proyecto guardado en otro proceso del host. La salida del proceso debe coincidir byte a byte con la referencia. La comparación de la salida digital usa el volumen observado y registra los puntos de referencia QPC en ambos extremos.

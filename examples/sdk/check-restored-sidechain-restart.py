@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
-"""Verify a restored sidechain after stopping and replaying from frame zero."""
+"""Verify restored sidechain playback after a stop or live seek to frame zero."""
 
 from argparse import ArgumentParser
 from hashlib import sha256
 from importlib import import_module
 import json
+from math import isfinite
 from pathlib import Path
 from struct import iter_unpack
 
@@ -31,7 +32,29 @@ def phases(trace, pcm, rate):
     return first, restart
 
 
-def verify(trace_path, reference_path, rate, start):
+def read_live_seek(path, rate):
+    data = CAPTURE.PACKETS.read_bounded(path, 4096)
+    lines = data.decode("utf-8").splitlines()
+    pairs = [line.split("=", 1) for line in lines]
+    if any(len(pair) != 2 for pair in pairs):
+        raise ValueError("Expected key=value entries in the host transport log.")
+    fields = dict(pairs)
+    required = {"host", "backend", "deviceClock", "seekBefore", "seekAfter",
+                "stateBefore", "stateAfter", "endPosition"}
+    if (len(fields) != len(pairs) or fields.keys() != required or not fields["host"] or not fields["backend"]
+            or float(fields["deviceClock"]) != rate
+            or fields["stateBefore"] != "1" or fields["stateAfter"] != "1"
+            or float(fields["seekAfter"]) != 0):
+        raise ValueError("Expected a host seek to frame zero while playback remained active.")
+    before, end = float(fields["seekBefore"]), float(fields["endPosition"])
+    if not (isfinite(before) and isfinite(end) and 0 < before < end):
+        raise ValueError("Invalid host transport positions.")
+    return {"host": fields["host"], "backend": fields["backend"],
+            "fromSeconds": before, "toSeconds": 0, "endSeconds": end,
+            "logSha256": sha256(data).hexdigest()}
+
+
+def verify(trace_path, reference_path, rate, start, live_seek_log=None):
     packet_io = CAPTURE.PACKETS
     trace = json.loads(packet_io.read_bounded(trace_path, 2_000_000))
     name = trace["callbackPcm"]["file"]
@@ -47,12 +70,24 @@ def verify(trace_path, reference_path, rate, start):
     restart_end = restart[-1][0] + restart[-1][2]
     if not start < first_end < end <= restart_end:
         raise ValueError("Expected a stop inside the reference window followed by a complete replay.")
+    gap = restart[0][1] - (first[-1][1] + first[-1][2])
+    transport = None
+    if live_seek_log is None:
+        if gap == 0:
+            raise ValueError("Adjacent playing callbacks need a live-seek host log.")
+    else:
+        transport = read_live_seek(live_seek_log, rate)
+        if (gap != 0 or not start < transport["fromSeconds"] * rate < end
+                or transport["endSeconds"] * rate < end):
+            raise ValueError("The host seek log does not describe the contiguous playback capture.")
+        transport["captureFrame"] = restart[0][1]
     reset = trace["resetTrace"]
     reset_frames = reset["frames"]
     if reset["omitted"] or any(type(frame) is not int or not 0 <= frame <= len(pcm) // 8 for frame in reset_frames):
         raise ValueError("Expected a complete processor reset observation.")
     result = {}
-    for label, rows, comparison_end in (("interrupted", first, first_end), ("restarted", restart, end)):
+    labels = ("interrupted", "restarted") if transport is None else ("beforeSeek", "afterSeek")
+    for label, rows, comparison_end in zip(labels, (first, restart), (first_end, end), strict=True):
         if any(status != 1 or duration * rate > size * 1_000_000_000
                for _, _, size, duration, status in rows):
             raise ValueError(f"The processor returned an error or missed a block deadline: {label}.")
@@ -69,8 +104,11 @@ def verify(trace_path, reference_path, rate, start):
             "pcmSha256": sha256(captured).hexdigest(),
             "resources": CAPTURE.CALLBACK.callback_resources(trace, rows),
         }
-    return {"scope": "restored-sidechain-transport-restart", "sampleRateHz": rate,
-            "processorResetFrames": reset_frames, "phases": result}
+    scope = "restored-sidechain-transport-restart" if transport is None else "restored-sidechain-live-seek"
+    report = {"scope": scope, "sampleRateHz": rate, "processorResetFrames": reset_frames, "phases": result}
+    if transport is not None:
+        report["liveSeek"] = transport
+    return report
 
 
 def main():
@@ -79,11 +117,12 @@ def main():
     parser.add_argument("reference", type=Path)
     parser.add_argument("--rate", type=int, required=True)
     parser.add_argument("--start", type=int, required=True, help="Project frame of the reference audio")
+    parser.add_argument("--live-seek-log", type=Path, help="Host transport log for a live seek")
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.trace, args.reference, args.rate, args.start), indent=2, allow_nan=False))
+        print(json.dumps(verify(args.trace, args.reference, args.rate, args.start, args.live_seek_log), indent=2, allow_nan=False))
     except (KeyError, OSError, TypeError, ValueError) as error:
-        parser.exit(1, f"Could not verify restarted sidechain playback: {error}\n")
+        parser.exit(1, f"Could not verify sidechain transport: {error}\n")
 
 
 if __name__ == "__main__":
