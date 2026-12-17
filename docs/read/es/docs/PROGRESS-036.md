@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El punto de control SQLite de reproducción guarda las identidades de los recursos externos verificados al abrir. Se comprobaron los mismos recursos después de reabrir y deshacer. Los recursos ausentes o diferentes dejaron intactos la selección, el PCM y la revisión del proyecto.
+
 JavaScript comprueba nuevamente el OSTFP capturado y los recursos en el SDK antes de escribir audio conservado o estado nativo revisado en Python. Un preajuste obligatorio ausente o incorrecto se señala en el Manifest. La evaluación aprobada y los bytes del WAV guardado se conservaron íntegros.
 
 C, Python y JavaScript informan ahora del ID, la ubicación en el Manifest, el resumen y el tamaño en bytes de los recursos verificados. En Windows se cotejaron con el mismo OSTFP el preajuste ausente, incorrecto y recuperado, el origen obsoleto y los daños. Tras recuperar los recursos siguen aplicándose las comprobaciones por operación.

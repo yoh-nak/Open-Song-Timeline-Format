@@ -1,4 +1,16 @@
 {
+  "The checkpoint also preserves the opening API identities of checked external assets. To recheck the source after reopening or Undo, supply the authorized local assets under their Manifest IDs. This read-only check compares the latest opening result with the saved review. A missing or changed asset leaves the saved selection, PCM and revision intact. A checkpoint without the saved asset identities needs a new review for source rechecks.": {
+    "en": "The checkpoint also preserves the opening API identities of checked external assets. To recheck the source after reopening or Undo, supply the authorized local assets under their Manifest IDs. This read-only check compares the latest opening result with the saved review. A missing or changed asset leaves the saved selection, PCM and revision intact. A checkpoint without the saved asset identities needs a new review for source rechecks.",
+    "ja": "チェックポイントには、開封時にSDKが照合した外部素材の識別情報も保存します。再読込やUndoの後に原本を再確認するには、利用を許可した手元の素材をManifestのIDで指定します。再照合は読み取り専用で、最新の開封結果を保存済みの確認結果と突き合わせます。素材が欠けている場合や内容が変わった場合も、試聴の選択、PCM、改訂番号は保持されます。素材の識別情報を保存する前のチェックポイントで再照合するには、試聴設定の再確認が必要です。",
+    "es": "El punto de control conserva también las identidades de los recursos externos comprobados durante la apertura. Para volver a comprobar el origen tras reabrir o deshacer, proporciona los recursos locales autorizados con sus ID del Manifest. La comprobación de solo lectura compara el informe de apertura con la revisión guardada. Un recurso ausente o distinto deja intactos la selección, el PCM y la revisión. Si el punto de control carece de identidades de recursos guardadas, se requiere una revisión nueva para volver a comprobar el origen.",
+    "zh": "检查点也会保存打开 API 已核验的外部素材标识。重新打开或撤销后，如需复核来源，请按 Manifest 中的 ID 提供已授权的本地素材。此操作只读，会将最新的打开结果与保存的审核记录比对。素材缺失或变化时，已保存的试听选择、PCM 和修订号仍保持一致。旧检查点缺少素材标识时，需要重新审核后才能复核来源。"
+  },
+  "SQLiteの試聴設定に開封時の外部素材の識別情報を保存した。再読込とUndo後に同じ素材を照合でき、欠落または不一致を拒否しても試聴設定・PCM・改訂番号が保持されることを確認した。": {
+    "en": "The SQLite playback checkpoint now saves external asset identities verified at opening. The same assets were rechecked after reopen and Undo. Missing or mismatched inputs left the selection, PCM and project revision intact.",
+    "ja": "SQLiteの試聴設定に開封時の外部素材の識別情報を保存した。再読込とUndo後に同じ素材を照合でき、欠落または不一致を拒否しても試聴設定・PCM・改訂番号が保持されることを確認した。",
+    "es": "El punto de control SQLite de reproducción guarda las identidades de los recursos externos verificados al abrir. Se comprobaron los mismos recursos después de reabrir y deshacer. Los recursos ausentes o diferentes dejaron intactos la selección, el PCM y la revisión del proyecto.",
+    "zh": "SQLite 试听检查点现在保存打开时核验的外部素材标识。重新打开和撤销后可再次核验同一素材；缺失或不匹配时，试听选择、PCM 和工程修订号保持一致。"
+  },
   "WindowsでC++試験5件とWAV試験4件を通過した。EBU Loudness test set v05 © EBUのステレオ60ファイルで絶対値312件がすべてTech 3341の許容範囲に収まった。最大絶対誤差は0.04645 LUと0.29540 dBだった。": {
     "en": "Windows passed five C++ and four WAV tests. All 312 absolute readings across 60 stereo files from EBU Loudness test set v05 © EBU met the selected Tech 3341 limits. Maximum absolute errors were 0.04645 LU and 0.29540 dB.",
     "ja": "WindowsでC++試験5件とWAV試験4件を通過した。EBU Loudness test set v05 © EBUのステレオ60ファイルで絶対値312件がすべてTech 3341の許容範囲に収まった。最大絶対誤差は0.04645 LUと0.29540 dBだった。",

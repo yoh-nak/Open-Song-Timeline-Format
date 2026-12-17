@@ -5770,6 +5770,12 @@ Windowsの実測素材には、受信DAWのマスターコールバックで取�
 
 参照ホストは保存済み音声の再生選択を保存する際、元のOSTFP、承認済みの受け渡し、スコア、制作文書、DSP、入力、設定、保存済みWAVの識別情報を記録します。再読込ではアーカイブ・再生経路・音声バイトを記録と照合します。識別情報を持たない旧チェックポイントも、従来の検査で再生できます。
 
+チェックポイントには、開封時にSDKが照合した外部素材の識別情報も保存します。再読込やUndoの後に原本を再確認するには、利用を許可した手元の素材をManifestのIDで指定します。再照合は読み取り専用で、最新の開封結果を保存済みの確認結果と突き合わせます。素材が欠けている場合や内容が変わった場合も、試聴の選択、PCM、改訂番号は保持されます。素材の識別情報を保存する前のチェックポイントで再照合するには、試聴設定の再確認が必要です。
+
+```sh
+python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

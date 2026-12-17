@@ -1,4 +1,15 @@
 {
+  "sdkSavedPlaybackExternalAssetProof": {
+    "baseCommit": "bc5520554502840981a32b599263b0633d2e682c",
+    "status": "verified-reference-preview",
+    "verification": [
+      "Windows: four focused playback checkpoint tests passed against the development SDK. The new asset recheck also passed in a fresh Python CLI process. Prior checkpoint behavior passed against the published Python SDK 1.1.21.",
+      "The required preset and exact archive verified after reopen and Undo. Missing or different preset bytes were refused without changing the selected WAV or SQLite revision. A contradictory proof was refused even when the route digest was recomputed."
+    ],
+    "compatibility": "The checkpoint format and exact retained WAV stay in place. Older selections remain readable. Source rechecks need a saved verified opening asset list.",
+    "pending": "Hosted cross-platform distribution validation for this source change has not been observed.",
+    "next": "Exercise fresh recovery receipts and verified asset rechecks in neutral consumer applications outside the reference host."
+  },
   "portableDspLoudnessMaxima": {
     "branch": "develop",
     "verifiedCommit": "76dfe0f443863ae1c2fd2bd24fb2ba9242438c4f",

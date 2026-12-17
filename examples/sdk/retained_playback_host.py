@@ -9,10 +9,12 @@ from importlib import import_module
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 from uuid import uuid4
 import wave
 
 from ostf_sdk import ByteSequence, SqliteEfficientCheckpointStorage
+from ostf_sdk.validation import preflight_edition_ostfp
 from ostfp_handoff_preview import mono_pcm16
 
 receiver = import_module("receive-retained-effect")
@@ -33,6 +35,42 @@ def refuse(code, target, pointer, cause):
 
 def byte_identity(data):
     return {"sha256": receiver.digest(data), "byteLength": len(data)}
+
+
+def check_saved_asset_proof(proof, assessment, target):
+    checked_ids = set()
+    explicit_assets = assessment.get("externalAssets")
+    separate_preset = assessment.get("preset")
+    pointer = "/project/playback/verifiedOpeningAssets"
+
+    def invalid():
+        refuse("SDK.INVALID_STRUCTURE", target, pointer, "The saved asset proof does not match the reviewed delivery.")
+
+    if not isinstance(explicit_assets, dict) or not isinstance(proof, list) or not proof:
+        invalid()
+    for row in proof:
+        if (not isinstance(row, dict) or row.keys() != {"id", "pointer", "identity"}
+                or not isinstance(row["id"], str) or not row["id"] or row["id"] in checked_ids
+                or not isinstance(row["pointer"], str)
+                or re.fullmatch(r"/externalAssets/[0-9]+", row["pointer"]) is None
+                or not isinstance(row["identity"], dict)):
+            invalid()
+        identity = row["identity"]
+        if (identity.keys() != {"sha256", "byteLength"} or not isinstance(identity["sha256"], str)
+                or re.fullmatch(r"[0-9a-f]{64}", identity["sha256"]) is None
+                or type(identity["byteLength"]) is not int or identity["byteLength"] < 0):
+            invalid()
+        asset_id = row["id"]
+        checked_ids.add(asset_id)
+        if asset_id in explicit_assets:
+            if identity != explicit_assets[asset_id]:
+                invalid()
+        else:
+            if identity != separate_preset:
+                invalid()
+            separate_preset = None
+    if explicit_assets.keys() - checked_ids:
+        invalid()
 
 
 def route_digest(route):
@@ -141,7 +179,8 @@ class RetainedPlaybackHost:
             refuse("SDK.INVALID_STRUCTURE", target, "/project/playback",
                    "The saved playback bytes differ from the selected route.")
         # Legacy selections have no versioned binding and retain their existing checks.
-        if "format" in playback or "routeSha256" in playback or "reviewedDelivery" in route:
+        if ("format" in playback or "routeSha256" in playback or "reviewedDelivery" in route
+                or "verifiedOpeningAssets" in route):
             assessment = route.get("reviewedDelivery")
             if playback.get("format") != PLAYBACK_FORMAT or not isinstance(assessment, dict):
                 refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/reviewedDelivery",
@@ -152,10 +191,34 @@ class RetainedPlaybackHost:
             if (assessment.get("payload") != payload_identity or playback.get("routeSha256") != route_digest(route)):
                 refuse("SDK.INVALID_STRUCTURE", target, "/project/playback/reviewedDelivery",
                        "The saved playback review, route or payload changed after approval.")
+            if "verifiedOpeningAssets" in route:
+                check_saved_asset_proof(route["verifiedOpeningAssets"], assessment, target)
         return route, payload
 
     def copy_playback(self, expected_revision):
         return self._read_playback(expected_revision)[1]
+
+    def recheck_external_assets(self, expected_revision, assets):
+        """Compare newly authorized source assets with the saved review without changing playback."""
+        revision, state = self._read()
+        self._require_revision(expected_revision, revision, state)
+        archive = b64decode(state["archive"], validate=True)
+        archive_identity = byte_identity(archive)
+        route, _ = self._validated_playback(state["playback"], archive_identity)
+        if route is None or "verifiedOpeningAssets" not in route:
+            refuse("HANDOFF_SOURCE_REVIEW_REQUIRED", "project", "/project/playback/verifiedOpeningAssets",
+                   "Review the playback route with verified external assets first.")
+        opening = preflight_edition_ostfp(archive, receiver.LIMITS, external_assets=assets,
+                                         expected_archive_sha256=archive_identity["sha256"])
+        if opening["operations"]["preview"]["status"] == "blocked":
+            raise PlaybackRefused({"status": "refused", "code": "HANDOFF_PREVIEW_BLOCKED",
+                                   "findings": opening["findings"], "previewAssessment": opening["operations"]["preview"]})
+        if opening.get("verifiedExternalAssets") != route["verifiedOpeningAssets"]:
+            refuse("SDK.STALE_ARTIFACT", route["targetId"], "/project/playback/verifiedOpeningAssets",
+                   "The supplied asset identities differ from the saved playback review.")
+        return {"revision": expected_revision, "archiveIdentity": archive_identity,
+                "targetId": route["targetId"], "previewAssessment": opening["operations"]["preview"],
+                "verifiedExternalAssets": opening["verifiedExternalAssets"]}
 
     def prepare_timeline(self, expected_revision, sample_rate_hz):
         if type(sample_rate_hz) is not int or not 1 <= sample_rate_hz <= 384_000:
@@ -230,6 +293,9 @@ class RetainedPlaybackHost:
             }
         route["reviewedDelivery"] = assessment
         route["retainedRenderSubjects"] = report["retainedRenderSubjects"]
+        if "verifiedOpeningAssets" in report:
+            check_saved_asset_proof(report["verifiedOpeningAssets"], assessment, route["targetId"])
+            route["verifiedOpeningAssets"] = report["verifiedOpeningAssets"]
         if state["playback"] and state["playback"]["route"] == route:
             refuse("SDK.INVALID_ARGUMENT", approval.target_id, "/project/playback",
                    "The approved playback is already selected.")
@@ -252,10 +318,23 @@ class RetainedPlaybackHost:
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("database", type=Path, help="Reopen and report the current host checkpoint")
+    parser.add_argument("--recheck-assets", action="store_true", help="Recheck supplied local source assets")
+    parser.add_argument("--external-asset", action="append", nargs=2, default=[], metavar=("ID", "FILE"))
     args = parser.parse_args()
     if not args.database.is_file():
         parser.error("Pass an existing reference host checkpoint.")
+    if args.external_asset and not args.recheck_assets:
+        parser.error("--external-asset requires --recheck-assets.")
+    paths = receiver.external_asset_paths(parser, args.external_asset)
     try:
-        print(json.dumps(RetainedPlaybackHost(args.database).read(), indent=2))
+        host = RetainedPlaybackHost(args.database)
+        report = host.read()
+        if args.recheck_assets:
+            report = host.recheck_external_assets(report["revision"], receiver.read_external_assets(paths))
+        print(json.dumps(report, indent=2))
     except PlaybackRefused as error:
         parser.exit(1, json.dumps(error.report) + "\n")
+    except receiver.ExternalAssetInputError as error:
+        report = {"status": "refused", "code": error.diagnostic.code, "targetId": error.target_id,
+                  "pointer": error.pointer, "cause": "The selected source asset could not be read within the host limit."}
+        parser.exit(1, json.dumps(report) + "\n")

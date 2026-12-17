@@ -824,11 +824,68 @@ class RetainedPreviewTests(unittest.TestCase):
         selection = legacy["playback"]
         for key in ("format", "routeSha256"):
             del selection[key]
-        for key in ("reviewedDelivery", "retainedRenderSubjects"):
-            del selection["route"][key]
+        for key in ("reviewedDelivery", "retainedRenderSubjects", "verifiedOpeningAssets"):
+            selection["route"].pop(key, None)
         legacy_token = reopened._save(raw, legacy)
         self.assertEqual(reopened.copy_playback(legacy_token), wav)
         self.assertNotIn("reviewedDelivery", reopened.read()["playback"])
+
+    def test_checkpoint_rechecks_saved_external_assets_across_undo(self):
+        from copy import deepcopy
+        from ostf_sdk.validation import preflight_edition_ostfp
+        from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver, route_digest
+
+        source = self.fixtures / "portable-linear-required-preset.ostfp"
+        archive = source.read_bytes()
+        receipt = source.with_name(f"{source.stem}-report.json").read_bytes()
+        pin = sha256(receipt).hexdigest()
+        preset = (self.fixtures / "external-preset.bin").read_bytes()
+        assets = {"required-preset": preset}
+        opening = preflight_edition_ostfp(archive, receiver.LIMITS, external_assets=assets)
+        expected = opening["verifiedExternalAssets"]
+        self.assertEqual([asset["id"] for asset in expected], ["required-preset"])
+        scan = {"format": receiver.inventory_contract.INVENTORY_FORMAT, "rendererKind": "clap", "rendererIds": []}
+        inventory = json.dumps(scan).encode()
+        other_inventory = json.dumps(scan, indent=2).encode()
+        database = self.root / "retained-external-recheck.sqlite"
+        host = RetainedPlaybackHost(database)
+        host.open(archive)
+        first = host.apply(host.review(receipt, pin, inventory, preset=preset), receipt, pin, inventory, preset=preset)
+        wav = host.copy_playback(first)
+        later = host.apply(host.review(receipt, pin, other_inventory, assets=assets),
+                           receipt, pin, other_inventory, assets=assets)
+        reopened = RetainedPlaybackHost(database)
+        self.assertEqual(reopened.read()["playback"]["verifiedOpeningAssets"], expected)
+        self.assertEqual(reopened.recheck_external_assets(later, assets)["verifiedExternalAssets"], expected)
+        for provided, code in (({}, "SDK.UNRESOLVED_RESOURCE"), ({"required-preset": b"wrong"}, "SDK.STALE_ARTIFACT")):
+            with self.subTest(code=code), self.assertRaises(PlaybackRefused) as refusal:
+                reopened.recheck_external_assets(later, provided)
+            finding = refusal.exception.report["findings"][0]
+            self.assertEqual((finding["targetId"], finding["code"]), ("required-preset", code))
+            self.assertEqual(reopened.read()["revision"], later)
+            self.assertEqual(reopened.copy_playback(later), wav)
+        undone = reopened.undo(later)
+        restored = RetainedPlaybackHost(database)
+        checked = restored.recheck_external_assets(undone, assets)
+        self.assertEqual(checked["verifiedExternalAssets"], expected)
+        self.assertEqual(checked["previewAssessment"]["status"], "requires-check")
+        self.assertEqual(restored.copy_playback(undone), wav)
+        cmd = [sys.executable, "-B", str(HERE / "retained_playback_host.py"), str(database),
+               "--recheck-assets", "--external-asset", "required-preset", str(self.fixtures / "external-preset.bin")]
+        process = subprocess.run(cmd, check=True, capture_output=True, timeout=30)
+        self.assertEqual(json.loads(process.stdout), checked)
+        self.assertEqual(restored.read()["revision"], undone)
+
+        revision, snapshot = restored._read()
+        changed = deepcopy(snapshot)
+        selection = changed["playback"]
+        selection["route"]["verifiedOpeningAssets"][0]["identity"]["sha256"] = "0" * 64
+        selection["routeSha256"] = route_digest(selection["route"])
+        invalid = restored._save(revision, changed)
+        with self.assertRaises(PlaybackRefused) as refusal:
+            restored.copy_playback(invalid)
+        self.assertEqual(refusal.exception.report["pointer"], "/project/playback/verifiedOpeningAssets")
+        self.assertEqual(source.read_bytes(), archive)
 
     def test_required_receipt_handoff_survives_checkpoint_reload_and_undo(self):
         from ostfp_handoff_preview import REFERENCE_RECEIPT_FAMILY

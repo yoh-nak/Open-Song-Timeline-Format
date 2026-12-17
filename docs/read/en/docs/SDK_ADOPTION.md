@@ -5569,6 +5569,12 @@ The replay reconstructs the approved OSTFP route with the installed SDK and comp
 
 When the reference host saves a retained playback selection, it records the OSTFP and approved delivery identities with the score, production, DSP, input, settings and retained WAV identities. Reopening checks that the current archive, selected route and playback bytes still match the saved review. Existing checkpoints without this information can still play using their earlier checks.
 
+The checkpoint also preserves the opening API identities of checked external assets. To recheck the source after reopening or Undo, supply the authorized local assets under their Manifest IDs. This read-only check compares the latest opening result with the saved review. A missing or changed asset leaves the saved selection, PCM and revision intact. A checkpoint without the saved asset identities needs a new review for source rechecks.
+
+```sh
+python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

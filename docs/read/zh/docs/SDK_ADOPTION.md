@@ -5770,6 +5770,12 @@ Windows 实测样本包含从接收 DAW 主通道回调采集的 48 kHz、43000 
 
 参考宿主保存留存音频的播放选择时，会记录 OSTFP、已批准交付以及乐曲、制作文档、DSP、输入、设置和留存 WAV 的标识。重新打开时会核对归档、播放路径及音频字节。缺少这些信息的旧检查点仍可通过原有检查继续播放。
 
+检查点也会保存打开 API 已核验的外部素材标识。重新打开或撤销后，如需复核来源，请按 Manifest 中的 ID 提供已授权的本地素材。此操作只读，会将最新的打开结果与保存的审核记录比对。素材缺失或变化时，已保存的试听选择、PCM 和修订号仍保持一致。旧检查点缺少素材标识时，需要重新审核后才能复核来源。
+
+```sh
+python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

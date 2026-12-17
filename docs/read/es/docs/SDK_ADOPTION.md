@@ -5770,6 +5770,12 @@ La reproducción reconstruye la ruta OSTFP aprobada con el SDK instalado y compa
 
 Al guardar una selección de audio conservado, el host de referencia registra las identidades del OSTFP y de la entrega aprobada, junto con las de la partitura, la producción, el DSP, la entrada, los ajustes y el WAV conservado. Al reabrir, comprueba el archivo, la ruta y los bytes de audio frente a la revisión guardada. Los puntos anteriores siguen siendo reproducibles con sus comprobaciones originales.
 
+El punto de control conserva también las identidades de los recursos externos comprobados durante la apertura. Para volver a comprobar el origen tras reabrir o deshacer, proporciona los recursos locales autorizados con sus ID del Manifest. La comprobación de solo lectura compara el informe de apertura con la revisión guardada. Un recurso ausente o distinto deja intactos la selección, el PCM y la revisión. Si el punto de control carece de identidades de recursos guardadas, se requiere una revisión nueva para volver a comprobar el origen.
+
+```sh
+python -B examples/sdk/retained_playback_host.py PLAYBACK.sqlite --recheck-assets --external-asset required-preset PRESET.bin
+```
+
 ```sh
 python -B examples/sdk/replay-retained-revision-host.py
 ```

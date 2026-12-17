@@ -488,7 +488,10 @@ def inspect_preview(source, receipt, request, *, external_preset=None, external_
     if payload is None:
         return {**result, **measured}, None, None
 
-    opening_assets = {row["id"]: row["identity"] for row in opening.get("verifiedExternalAssets", ())}
+    opening_proof = opening.get("verifiedExternalAssets", ())
+    opening_assets = {row["id"]: row["identity"] for row in opening_proof}
+    if opening_proof:
+        measured["verifiedOpeningAssets"] = opening_proof
     if external_preset is not None:
         if preset_id is None or "sha256" not in declaration:
             return {**result, "status": "refused", "code": "HANDOFF_PRESET_DIGEST_MISSING",
