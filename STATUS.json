@@ -1,4 +1,21 @@
 {
+  "sdkReferenceOstfpAtomicOutput": {
+    "status": "windows-exfat-and-ntfs-reference-publishing-verified",
+    "branch": "develop",
+    "baseCommit": "11fe6471c12d83c7ed437a96a96031330c6a7a86",
+    "source": [
+      "examples/sdk/atomic-reference-output.mjs",
+      "examples/sdk/check-ostfp-handoff.mjs",
+      "examples/sdk/commit-retained-delivery.mjs",
+      "examples/sdk/test_ostfp_handoff_preview.py",
+      "tools/package_adoption_acceptance.py",
+      "docs/SDK_ADOPTION.md"
+    ],
+    "verification": "With the isolated SDK 1.1.21 npm and wheel, four Windows exFAT tests used explicit Python publishing. Two Windows NTFS tests used the default hard-link path. Both covered rejected destinations and existing output, and concurrent delivery accepted exactly one publisher without changing the OSTFP. The default exFAT path gave HANDOFF_OUTPUT_UNAVAILABLE and left no output or staging file. The new helper and both commands are included in the detached acceptance member set.",
+    "pending": "The uncertain-reply diagnostic is conservative; no ambiguous operating-system completion was reproduced. The change is to reference scripts, with no SDK API or ABI change.",
+    "next": "Collect independent host evidence for the new retained render provenance record and its project save, reload and Undo sequence.",
+    "cleanup": "Removed 353 obsolete Rust incremental-compiler cache files (59162093 bytes) from sdk-native-detached-api-surface/rust-target/debug/incremental. Linked executables and verification evidence remain."
+  },
   "portableDspShimmerReverb": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "8beda48b75908677fbf6b2e59feef69650f1a9ac",

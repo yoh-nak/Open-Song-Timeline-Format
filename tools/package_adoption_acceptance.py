@@ -20,6 +20,7 @@ EXAMPLE_FILES = (
     "check-midi-expression-preflight.py", "stacked-notes.ostf", "check-clap-note-adoption.py",
     "check-instrument-preset-transfer.py", "check-mpe-adoption.py", "check-midi2-note-rotation.py",
     "check-sdk-adoption.py", "check-ostfp-handoff.mjs", "check_host_external_asset.mjs",
+    "atomic-reference-output.mjs", "commit-retained-delivery.mjs",
     "read-ostfp-preflight.mjs", "read-ostfp-preflight.py",
     "check-two-region-native.py", "check-basic-graph-callback.py", "check-basic-graph-host-playback.py",
     "check-held-note-loop-capture.py", "check-held-note-seek-capture.py", "check-instrument-preset-map-audio.py",

@@ -23,6 +23,11 @@ HERE = Path(__file__).resolve().parent
 BASELINE = HERE.parents[1] / "reference/ostf-5.4.0/examples/05-dsp-fallback.ostfp"
 
 
+def windows_publication_args(flag):
+    publisher = os.environ.get("OSTF_TEST_WINDOWS_PUBLISHER")
+    return [flag, publisher] if os.name == "nt" and publisher else []
+
+
 def replace_reviewed_automation(project, receipt, changed, edit):
     witness = json.loads(receipt.read_bytes())
     with ZipFile(project) as source, ZipFile(changed, "w") as destination:
@@ -265,11 +270,12 @@ class RetainedPreviewTests(unittest.TestCase):
         code, expected = self.replay(project, python_wav, receipt_sha256=receipt_sha, archive_sha256=archive_sha)
         self.assertEqual(code, 0, expected)
 
-        def reopen(pin, reviewed_receipt=receipt_sha):
+        def reopen(pin, reviewed_receipt=receipt_sha, destination=javascript_wav):
             process = subprocess.run([
                 "node", str(HERE / "check-ostfp-handoff.mjs"), str(self.fixtures),
                 "--reviewed-companion-archive", str(project), "--expected-archive-sha256", pin,
-                "--receipt-sha256", reviewed_receipt, "--export-reviewed-companion-preview", str(javascript_wav),
+                "--receipt-sha256", reviewed_receipt, "--export-reviewed-companion-preview", str(destination),
+                *windows_publication_args("--python-reader"),
             ], check=False, capture_output=True)
             self.assertTrue(process.stdout, process.stderr)
             return process.returncode, json.loads(process.stdout)
@@ -277,6 +283,13 @@ class RetainedPreviewTests(unittest.TestCase):
         code, refused = reopen(archive_sha, "0" * 64)
         self.assertEqual((code, refused["code"]), (2, "HANDOFF_RECEIPT_MISMATCH"))
         self.assertFalse(javascript_wav.exists())
+        unavailable = self.root / "missing-output-directory" / "preview.wav"
+        code, refused = reopen(archive_sha, destination=unavailable)
+        self.assertEqual((code, refused["code"], refused["targetId"], refused["pointer"]),
+                         (2, "HANDOFF_OUTPUT_UNAVAILABLE", "delivery", "/output"))
+        self.assertEqual(refused["archiveIdentity"], expected["archiveIdentity"])
+        self.assertFalse(unavailable.exists())
+        self.assertEqual(project.read_bytes(), archive)
         code, actual = reopen(archive_sha)
         self.assertEqual(code, 0, actual)
         for field in ("archiveIdentity", "receiptSha256", "reviewedRequiredCompanions",
@@ -525,7 +538,8 @@ class RetainedPreviewTests(unittest.TestCase):
             original_audio = prepared.read_bytes()
             saved = {path: path.read_bytes() for path in (project, receipt, preset)}
             js = ["node", str(HERE / "commit-retained-delivery.mjs"), str(project), str(receipt),
-                  str(prepared), "--inventory", str(inventory), "--output", str(destination), *pin]
+                  str(prepared), "--inventory", str(inventory), "--output", str(destination), *pin,
+                  *windows_publication_args("--python-publisher")]
 
             def run(*flags):
                 result = subprocess.run(js + list(flags), check=False, capture_output=True)
@@ -572,6 +586,14 @@ class RetainedPreviewTests(unittest.TestCase):
 
             relocated = folder / "relocated-preset.bin"
             relocated.write_bytes(saved[preset])
+            unavailable = folder / "missing-output-directory" / "adopted.wav"
+            destination_arg = js.index(str(destination))
+            js[destination_arg] = str(unavailable)
+            code, refused = run("--external-preset", str(relocated))
+            self.assertEqual((code, refused["code"], refused["targetId"], refused["pointer"]),
+                             (1, "HANDOFF_OUTPUT_UNAVAILABLE", "delivery", "/output"))
+            self.assertFalse(unavailable.exists())
+            js[destination_arg] = str(destination)
             code, delivered = run("--external-preset", str(relocated))
             self.assertEqual(code, 0, delivered)
             self.assertEqual(delivered["assessment"], reviewed)
@@ -587,7 +609,7 @@ class RetainedPreviewTests(unittest.TestCase):
             self.assertEqual(sorted(code for code, _ in outcomes), [0, 1])
             self.assertEqual([report["code"] for code, report in outcomes if code], ["HANDOFF_OUTPUT_EXISTS"])
             self.assertEqual(concurrent.read_bytes(), original_audio)
-            self.assertEqual(list(folder.glob(".ostf-delivery-*")), [])
+            self.assertEqual(list(folder.glob(".ostf-output-*")), [])
 
     def test_javascript_host_binds_native_automation_map_bytes(self):
         receiver = import_module("receive-retained-effect")
@@ -615,7 +637,8 @@ class RetainedPreviewTests(unittest.TestCase):
             pin = ["--expected-assessment-sha256", reviewed["assessment"]["sha256"]]
             subprocess.run(py + pin + ["--native-state-output", str(staged)], check=True, capture_output=True)
             js = ["node", str(HERE / "commit-retained-delivery.mjs"), *common, str(staged), *pin,
-                  "--operation", "native-state", "--output", str(destination)]
+                  "--operation", "native-state", "--output", str(destination),
+                  *windows_publication_args("--python-publisher")]
             mapping.write_bytes(original_mapping + b"\n")
             refused = subprocess.run(js, check=False, capture_output=True)
             self.assertEqual(refused.returncode, 1, refused.stderr)
@@ -1007,7 +1030,7 @@ class RetainedPreviewTests(unittest.TestCase):
             peer = ["node", str(HERE / "commit-retained-delivery.mjs"), str(project), str(receipt), str(staged),
                     "--inventory", str(inventory), "--external-preset", str(preset),
                     "--expected-archive-sha256", pin, "--expected-assessment-sha256", reviewed["sha256"],
-                    "--output", str(published)]
+                    "--output", str(published), *windows_publication_args("--python-publisher")]
             failure["archiveSha256"] = "0" * 64
             inventory.write_text(json.dumps(listed_inventory), encoding="utf-8")
             stale = json.loads(subprocess.check_output(command + allowed, timeout=30))["routes"]
