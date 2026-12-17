@@ -5617,3 +5617,27 @@ PCM16/24   1–2 ch   16–96 kHz   18 × 1/3 octave   125–6350 Hz
 0.30–0.40 s   500 Hz →   0.1676     0.0323
 0.80–0.90 s  2000 Hz →   0.0319     0.1661
 ```
+
+## Granular Delay
+
+dry.wav を基準に、fixed.wav（300 msの固定ディレイ）、scatter.wav（粒ごとに最大140 msの遅れを追加）、reverse.wav（さらに粒ごとに逆再生）を聴き比べます。100 msの粒を半分ずつ重ね、左右で同じ乱数シードから決めたタイミングを使います。逆再生では遅延を粒の長さ以上に設定してください。最大遅延分まで書き出すため、末尾に無音が残る場合があります。出力には新しいパスを指定します。
+
+[granular_delay_demo.py](../../../../../sdk/portable-dsp/examples/c-api/granular_delay_demo.py) · [portable_dsp_granular_delay_wav.py](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_granular_delay_wav.py)
+
+```sh
+cd sdk/portable-dsp/examples/c-api
+python granular_delay_demo.py granular
+python portable_dsp_granular_delay_wav.py granular/dry.wav check.wav --reverse --scatter-ms 140 --seed 42 --mix .65
+```
+
+48 kHzのPCM24で遅延300 ms、粒の長さ100 ms、遅れのばらつきなし、処理音100%に設定し、パルスの位置をフレーム単位で測りました。
+
+```text
+PCM16/24   1–2 ch   16–96 kHz   --seed 0…4294967295    --mix 0…1
+--delay-ms 0…3000    --grain-ms 5…500    --scatter-ms 0…1000
+             frame    amplitude
+dry           1200      0.50000
+fixed        15600      0.50000
+reverse      13199      0.24984
+             17999      0.25016
+```

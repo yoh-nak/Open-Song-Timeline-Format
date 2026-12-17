@@ -2727,3 +2727,5 @@ Offline Python Ring Modulator supports a sine or synchronized WAV carrier with d
 The offline Python Frequency Shifter uses C ABI 1 FIR and delay to translate mono or stereo WAV components by a fixed Hz offset.
 
 Offline Python Vocoder transfers 18 linked band envelopes between synchronized WAVs using C ABI 1 biquads.
+
+Offline Python Granular Delay overlaps forward or reversed grains with stereo-linked random delays and a bounded tail. No C ABI change.

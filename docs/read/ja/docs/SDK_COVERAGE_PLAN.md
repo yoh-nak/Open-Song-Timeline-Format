@@ -2752,3 +2752,5 @@ Python のオフライン Ring Modulator は正弦波または同期したWAVで
 Python のオフライン Frequency Shifter は C ABI 1 の FIR とディレイを使い、モノラルまたはステレオのWAVの各成分を一定のHz数だけ移動する。
 
 Python のオフライン Vocoder は C ABI 1 のバイクアッドで、同期したWAV間で18帯域の音量変化を左右連動で移す。
+
+Python のオフライン Granular Delay は順方向または逆方向の粒を重ね、遅れのばらつきを左右で共有し、最大遅延分の余韻を書き出す。C ABI の変更はない。

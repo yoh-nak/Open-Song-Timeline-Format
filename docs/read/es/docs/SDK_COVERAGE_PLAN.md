@@ -2776,3 +2776,5 @@ Ring Modulator en Python admite una portadora sinusoidal o WAV sincronizada y me
 Frequency Shifter en Python usa FIR y retardo de C ABI 1 para desplazar los componentes de WAV mono o estéreo una cantidad fija de Hz.
 
 Vocoder en Python transfiere las envolventes enlazadas de 18 bandas entre WAV sincronizados con filtros bicuadráticos de C ABI 1.
+
+Granular Delay en Python solapa granos hacia delante o atrás con retardos aleatorios enlazados en estéreo y cola limitada. Sin cambios en la ABI de C.
