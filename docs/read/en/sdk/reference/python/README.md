@@ -60,7 +60,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 106 |
 | [Open packages and resolve resources](archive.md) | 164 |
-| [Read scores, notes, timing and history](score.md) | 60 |
+| [Read scores, notes, timing and history](score.md) | 61 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
 
@@ -288,6 +288,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stage_notation_beams](score.md#stage_notation_beams) | Group beams by beat and split them before selected notes | Records beams and partial beams per voice and returns a score candidate with playback preserved. |
 | [stage_notation_ending](score.md#stage_notation_ending) | Shorten the last measure to complement a pickup and add a final barline | Return a candidate with the final measure, right barline, clip ends and song end updated while keeping playback notes intact. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stage_notation_repeats](score.md#stage_notation_repeats) | Write repeats and first and second endings and play them in order | Return a score candidate with updated repeats and finite playback order without duplicating the source notes. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Edit the key signature and note spelling in each measure while preserving playback | Calculates accidentals for each staff from the key signature and requested pitch spellings, and returns an editable score candidate. |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | Create a part for a transposing instrument while preserving the sounding pitches in playback | Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes. |
 | [stage_piano_score](score.md#stage_piano_score) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets. |
@@ -1549,6 +1550,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stage_notation_beams](score.md#stage_notation_beams) | Group beams by beat and split them before selected notes | Records beams and partial beams per voice and returns a score candidate with playback preserved. |
 | [stage_notation_ending](score.md#stage_notation_ending) | Shorten the last measure to complement a pickup and add a final barline | Return a candidate with the final measure, right barline, clip ends and song end updated while keeping playback notes intact. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stage_notation_repeats](score.md#stage_notation_repeats) | Write repeats and first and second endings and play them in order | Return a score candidate with updated repeats and finite playback order without duplicating the source notes. |
 | [stage_notation_spelling](score.md#stage_notation_spelling) | Edit the key signature and note spelling in each measure while preserving playback | Calculates accidentals for each staff from the key signature and requested pitch spellings, and returns an editable score candidate. |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | Create a part for a transposing instrument while preserving the sounding pitches in playback | Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes. |
 | [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) | Use another take or silence for one repeat of a section | Stage a candidate that saves one Visit's Comp choice and keeps the Take Group default and other Visit choices. |

@@ -12,6 +12,21 @@
     "pending": "The tested second host is the independent JavaScript reader. Native DAW playback after resaving and the multi-asset portable-save path were not run. The Windows Package C consumer from the native-reader evidence failed to start with 0xC0000135 because the evidence archive does not contain its runtime DLLs.",
     "next": "Use the same new archive in the native Package C replay, including independently supplied audio and preset."
   },
+  "notationRepeats": {
+    "branch": "develop",
+    "base": "c52ddda5eb923adb313645529871533eeb464ccd",
+    "scope": "Development only. OSTF 6.0.0 / Notation 1.0.0. Replace disjoint measure repeats and paired endings with resolved navigation and a linked orderedFinite notation-repeat plan. Recompute visits at jumps from actual bar extents. Original Core notes remain unchanged.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/repeats.ostf",
+      "examples/sdk/notation-melody/repeats.mjs",
+      "examples/sdk/notation-melody/repeats.py"
+    ],
+    "verification": "TypeScript build and 20 focused tests per SDK. JavaScript archive opened and recreated in Python. 98 mixed-meter pickup cases matched expected attack order, identical score bytes and exact repeat removal. Public API index and four reader editions checked.",
+    "limits": "Exact SDK melody and piano scores only. Two to eight passes, two passes for paired endings. No nesting, other jumps, DAW host playback, rendering or full suite.",
+    "next": "node examples/sdk/notation-melody/repeats.mjs after compiling sdk/typescript. Consider more pass selectors."
+  },
   "notationEnding": {
     "verifiedCommit": "63a358f2c15f3dfdc72bf9208f1248875527b947",
     "branch": "develop",

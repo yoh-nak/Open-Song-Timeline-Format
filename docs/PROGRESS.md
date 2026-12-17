@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+両SDKで1番・2番括弧を含む5音のスコアから1、2、3、2、4、5の順に6回の発音を取得した。反復を解除すると元のバイト列に戻った。
+
 両SDKで5/8拍子の弱起480 tickと終止小節720 tickを組み合わせた。終止小節を元に戻すとスコアのバイト列が一致した。
 
 両SDKで8分音符2個の弱起と、2＋3、3＋2＋2の連桁を含む3360 tickのスコアを再現した。

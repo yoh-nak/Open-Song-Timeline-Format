@@ -41,6 +41,10 @@ Reemplaza las armaduras y los nombres de notas en un archivo exacto del editor d
 
 Para melodía y piano, indica ternas ordenadas de índice de compás, numerador y denominador desde el compás cero. Sin meters, se usa 4/4 al crear o se conserva el mapa anterior al editar. Las notas mantienen sus ticks absolutos. Se rechaza acortar la partitura si queda alguna nota fuera. Los grupos irregulares requieren pulsos de negra en 3/4 o 4/4. Vuelve a generar las barras tras cambiar el compás.
 
+Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera desde cero y excluye el compás de fin. Ordena los intervalos sin solaparlos y elige de dos a ocho pasadas. Con casillas, la primera pasada incluye la primera casilla y la segunda salta de la parte común a la segunda casilla.
+
+Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. Una lista vacía elimina las marcas y el plan. No se admiten repeticiones anidadas ni otros saltos.
+
 Acorta el último compás de una melodía o partitura de piano creada por el SDK desde su primer pulso. Indica un múltiplo positivo de 240 ticks inferior al compás completo o cero para restaurarlo. La anacrusa y el compás final deben ser distintos. Por defecto se dibuja una barra final. Los clips y la línea de tiempo terminan en el nuevo punto. Las notas conservan sus ticks.
 
 Coloca los grupos irregulares en pulsos completos de compás simple. Se rechaza el cambio si una nota o un grupo irregular sobrepasa el nuevo final. Las ediciones posteriores conservan la duración y la barra final. No hace falta migrar partituras existentes.

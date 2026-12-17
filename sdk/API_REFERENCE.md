@@ -2331,6 +2331,40 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Repeats and alternate endings
+
+Replace all repeats in an exact SDK melody or piano score. Use zero-based measure indices and exclusive stops. List disjoint ranges in order, with two to eight total passes. For two endings, pass one plays through the first ending. Pass two skips from the common section to the second ending.
+
+Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. An empty list removes the markers and plan. Nested repeats and other jumps are unsupported.
+
+[`stageNotationRepeats`](../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../examples/sdk/notation-melody/repeats.py)
+
+~~~javascript
+const part = stageNotationRepeats(source, [[1, 3, 2, 2, 4]]).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 11520, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_repeats(source, [(1, 3, 2, 2, 4)]).copy_bytes()
+gates = read_core_visit_note_window(part, "notation-repeat", 0, 11520, 200000, 10000)
+~~~
+
+~~~text
+repeats.ostf       1  |: 2  [1. 3 :| [2. 4 ] 5
+source index       0     1      2        3   4
+notation-repeat    1 → 2 → 3 → 2 → 4 → 5
+performance tick   0  1920 3840 5760 7680 9600
+
+source = exact SDK notation bytes
+repeats = [(start, stop, passes), ...] | [(start, stop, 2, first, after), ...]
+common [start, first)   1. [first, stop)   2. [stop, after)
+result = ByteSequence   64 measures × 8 passes maximum
+SDK.INVALID_ARGUMENT = overlap, invalid bounds or pass count
+SDK.UNSUPPORTED_FORMAT = noncanonical score, inconsistent navigation or plan
+node examples/sdk/notation-melody/repeats.mjs
+python examples/sdk/notation-melody/repeats.py
+~~~
+
 ## Closing measures and barlines
 
 Shorten the final measure of an exact SDK melody or piano score from its first beat. Enter a positive multiple of 240 ticks below the full measure length, or zero for the full meter. The pickup and closing measure must be separate. The default draws a final barline. Both clips and the timeline follow the new end. Notes keep their original ticks.

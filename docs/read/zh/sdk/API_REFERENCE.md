@@ -2455,6 +2455,41 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="repeats-and-alternate-endings"></a>
+## 反复记号与第一、第二结尾
+
+替换 SDK 旋律或钢琴谱中的全部反复段。小节从零编号，不包含结束索引对应的小节。按顺序指定互不重叠的区间，共演奏两至八遍。使用两个结尾时，第一遍演奏至第一结尾，第二遍从共同部分跳到第二结尾。
+
+使用有限演奏计划播放反复段。源音符按谱面顺序保留。连续小节共用一次 Visit。跳转会截断延音，不会重新触发跳转目标之前的起音。空列表移除反复记号和计划。不支持嵌套反复和其他跳转。
+
+[`stageNotationRepeats`](../../../../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../../../../examples/sdk/notation-melody/repeats.py)
+
+~~~javascript
+const part = stageNotationRepeats(source, [[1, 3, 2, 2, 4]]).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 11520, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_repeats(source, [(1, 3, 2, 2, 4)]).copy_bytes()
+gates = read_core_visit_note_window(part, "notation-repeat", 0, 11520, 200000, 10000)
+~~~
+
+~~~text
+repeats.ostf       1  |: 2  [1. 3 :| [2. 4 ] 5
+source index       0     1      2        3   4
+notation-repeat    1 → 2 → 3 → 2 → 4 → 5
+performance tick   0  1920 3840 5760 7680 9600
+
+source = exact SDK notation bytes
+repeats = [(start, stop, passes), ...] | [(start, stop, 2, first, after), ...]
+common [start, first)   1. [first, stop)   2. [stop, after)
+result = ByteSequence   64 measures × 8 passes maximum
+SDK.INVALID_ARGUMENT = overlap, invalid bounds or pass count
+SDK.UNSUPPORTED_FORMAT = noncanonical score, inconsistent navigation or plan
+node examples/sdk/notation-melody/repeats.mjs
+python examples/sdk/notation-melody/repeats.py
+~~~
+
 <a id="closing-measures-and-barlines"></a>
 ## 末小节与小节线
 

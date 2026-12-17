@@ -41,6 +41,10 @@ Replace printed signatures and note names in an exact SDK notation score. Start 
 
 For melody and piano, pass ordered triples of measure index, numerator and denominator starting at measure zero. Omit meters to create in 4/4 or retain the previous map. Notes keep their absolute ticks. Shortening the score past a note fails. Tuplets require a quarter beat in 3/4 or 4/4. Run automatic beaming again after changing meter.
 
+Replace all repeats in an exact SDK melody or piano score. Use zero-based measure indices and exclusive stops. List disjoint ranges in order, with two to eight total passes. For two endings, pass one plays through the first ending. Pass two skips from the common section to the second ending.
+
+Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. An empty list removes the markers and plan. Nested repeats and other jumps are unsupported.
+
 Shorten the final measure of an exact SDK melody or piano score from its first beat. Enter a positive multiple of 240 ticks below the full measure length, or zero for the full meter. The pickup and closing measure must be separate. The default draws a final barline. Both clips and the timeline follow the new end. Notes keep their original ticks.
 
 Use a complete simple beat for each tuplet. A note or tuplet extending beyond the new end rejects the edit. Later edits retain the closing length and barline. Existing scores require no migration.

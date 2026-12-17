@@ -239,8 +239,73 @@ function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Me
   if (cuts.size) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.");
 }
 
+type Repeats = readonly (readonly [number, number, number] | readonly [number, number, 2, number, number])[];
+type NavigationMark = { kind: string; anchor: { measureId: string }; repeatCount: number; end: { measureId: string } };
+
+// Reconstruct only the inputs. Exact re-encoding also checks targets, pass selectors and the entire plan.
+function readRepeats(marks: NavigationMark[] = []): Repeats {
+  if (!Array.isArray(marks) || marks.length > 256) throw new Error();
+  const rows: Array<Repeats[number]> = [];
+  for (let i = 0; i < marks.length;) {
+    const start = Number(marks[i++]!.anchor.measureId.slice(4));
+    const back = marks[i++]!;
+    const stop = Number(back.anchor.measureId.slice(4)) + 1;
+    if (marks[i]?.kind === "ending") {
+      const first = Number(marks[i++]!.anchor.measureId.slice(4));
+      const after = Number(marks[i++]!.end.measureId.slice(4)) + 1;
+      rows.push([start, stop, 2, first, after]);
+    } else rows.push([start, stop, back.repeatCount]);
+  }
+  return rows;
+}
+
+function applyRepeats(score: { notation: object }, bars: Measure[], repeats: Repeats) {
+  function invalid(): never {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint repeat ranges, 2–8 passes and optional paired endings.");
+  }
+  if (!Array.isArray(repeats) || repeats.length > bars.length) invalid();
+  if (!repeats.length) return;
+  const navigation: object[] = [], visits: object[] = [];
+  const anchor = (m: number, end = false) => ({ measureId: "bar:" + m,
+    offsetQuarter: quarters(end ? bars[m]!.end - bars[m]!.start : 0) });
+  // Start a new Visit only at a jump. Ordinary barlines must not cut sustained notes.
+  function visit(from: number, to: number) {
+    const start = bars[from]!.start;
+    visits.push({ id: "visit:" + visits.length, ordinal: visits.length,
+      sourceRange: { start, duration: bars[to - 1]!.end - start }, parts: [] });
+  }
+  let cursor = 0, occupied = 0;
+  for (const row of repeats) {
+    if (!Array.isArray(row) || (row.length !== 3 && row.length !== 5) || !Array.from(row).every(Number.isSafeInteger)) invalid();
+    const [start, stop, count, first, after] = row;
+    if (start < occupied || start >= stop || stop > bars.length || count < 2 || count > 8 ||
+        (row.length === 5 && (count !== 2 || first <= start || first >= stop || after <= stop || after > bars.length))) invalid();
+    const id = "repeat:" + start;
+    navigation.push({ id, kind: "repeat-start", anchor: anchor(start), status: "resolved" },
+      { id: id + ":back", kind: "repeat-end", anchor: anchor(stop - 1, true), targetId: id,
+        repeatCount: count, status: "resolved" });
+    visit(cursor, stop);
+    for (let pass = 2; pass < count; pass++) visit(start, stop);
+    cursor = start;
+    occupied = stop;
+    if (row.length === 5) {
+      for (const pass of [1, 2]) {
+        navigation.push({ id: id + ":ending:" + pass, kind: "ending", anchor: anchor(pass === 1 ? first : stop),
+          end: anchor((pass === 1 ? stop : after) - 1, true), passes: [pass], text: pass + ".",
+          endingType: pass === 1 ? "closed" : "open", status: "resolved" });
+      }
+      visit(start, first);
+      cursor = stop;
+      occupied = after;
+    }
+  }
+  visit(cursor, bars.length);
+  Object.assign(score.notation, { navigation, performancePlanRefs: [{ domain: "core", type: "performancePlan", id: "notation-repeat" }] });
+  Object.assign(score, { performancePlans: [{ id: "notation-repeat", mode: "orderedFinite", defaultRealization: "fixed", visits }] });
+}
+
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = []) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const { bars, timeline } = meterMap(count, meters, pickupTicks, ending);
@@ -288,6 +353,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
       partId: "part", measureId: "bar:" + m, offsetQuarter: rational(0), attributes: { meter: printedMeter(n, d, groups) } });
   }
   if (beams) addBeams(events as BeamEvent[], spans, beams, bars);
+  applyRepeats(score, bars, repeats);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -430,7 +496,7 @@ function applySpelling(n: WrittenScore, count: number, notes: readonly CoreNoteP
 
 function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: boolean) {
   const bytes = ByteSequence.capture(source, limit).copyBytes();
-  const score = parseJson(bytes) as { timeline: { barOrigin: number; meterChanges: { numerator: number; denominator: number }[] }; tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { measures: { durationQuarter: ReturnType<typeof rational>; rightBarline?: string }[]; staves: unknown[]; spans: { id: string; kind: string; beamLevel?: number; eventIds: string[]; tuplet: { actual: 3 | 5 } }[] } };
+  const score = parseJson(bytes) as { timeline: { barOrigin: number; meterChanges: { numerator: number; denominator: number }[] }; tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { navigation?: NavigationMark[]; measures: { durationQuarter: ReturnType<typeof rational>; rightBarline?: string }[]; staves: unknown[]; spans: { id: string; kind: string; beamLevel?: number; eventIds: string[]; tuplet: { actual: 3 | 5 } }[] } };
   try {
     if (!Array.isArray(score.tracks) || score.tracks.length > (dual ? 2 : 1)) throw new Error();
     const prior = score.tracks.map(track => {
@@ -475,9 +541,10 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     const [, n, d] = meters.at(-1)!;
     const ending = { ticks: ticks === n * 1920 / d || (pickupTicks && score.notation.measures.length === 1) ? 0 : ticks,
       barline: last.rightBarline ?? "regular" };
-    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending);
+    const repeats = readRepeats(score.notation.navigation);
+    const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats);
     if (expected.length !== bytes.length || !expected.every((b, i) => b === bytes[i])) throw new Error();
-    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending };
+    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats };
   } catch {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
   }
@@ -491,10 +558,12 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
   let plan: SpellingPlan | undefined;
   let beams: BeamPlan | undefined;
   let ending: Ending | undefined;
+  let repeats: Repeats | undefined;
   if (source !== undefined) {
     const old = review(source, lowerVoice !== undefined, cross !== undefined, allowChords);
     beams = old.beams;
     ending = old.ending;
+    repeats = old.repeats;
     tuplets ??= old.previous;
     if (pickupTicks === undefined) pickupTicks = old.pickupTicks;
     if (meters === undefined) meters = old.meters.filter(([m]) => m < measureCount);
@@ -506,7 +575,7 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
       plan = { interval: old.plan.interval, keys: old.plan.keys.filter(([m]) => m < measureCount), names: old.plan.names.filter(([id]) => keep.has(id)) };
     }
   }
-  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan, beams, meters, pickupTicks, ending), limit);
+  return ByteSequence.capture(build(measureCount, notes, allowChords, lowerVoice, cross, dotted, tuplets, plan, beams, meters, pickupTicks, ending, repeats), limit);
 }
 
 /** Create a melody with optional measure-indexed meters or replace its full note list in an exact prior output. PPQ 480, eighth grid or dotted sixteenth grid. Optional chords, a lower voice and beat-local triplets or quintuplets. */
@@ -537,7 +606,7 @@ export function stageNotationSpelling(source: Uint8Array,
   names: readonly (readonly [noteId: string, step: string])[]): ByteSequence {
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }, old.beams, old.meters, old.pickupTicks, old.ending), limit);
+    old.priorDots, old.previous, { keys, names, interval: old.plan?.interval }, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats), limit);
 }
 
 /** Set the absolute written-to-sounding interval. Core pitches and note timing remain unchanged. */
@@ -553,7 +622,7 @@ export function stageNotationTransposition(source: Uint8Array, diatonic: number,
   const transposed = diatonic !== 0 || chromatic !== 0 || octaveChange !== 0;
   const plan = transposed ? { keys, names, interval } : keys.length ? { keys, names } : undefined;
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, plan, old.beams, old.meters, old.pickupTicks, old.ending), limit);
+    old.priorDots, old.previous, plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats), limit);
 }
 
 /** Regroup by quarter or dotted-quarter beat, optionally breaking before the specified notation events. */
@@ -563,7 +632,7 @@ export function stageNotationBeams(source: Uint8Array, breakBefore: readonly str
   }
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, old.plan, { breaks: breakBefore }, old.meters, old.pickupTicks, old.ending), limit);
+    old.priorDots, old.previous, old.plan, { breaks: breakBefore }, old.meters, old.pickupTicks, old.ending, old.repeats), limit);
 }
 
 /** Set the final measure length and right barline. Zero restores the active meter length. */
@@ -572,5 +641,15 @@ export function stageNotationEnding(source: Uint8Array, finalBarTicks: number,
   const old = review(source, true, true, true);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks,
-    { ticks: finalBarTicks, barline: rightBarline }), limit);
+    { ticks: finalBarTicks, barline: rightBarline }, old.repeats), limit);
+}
+
+/** Replace written repeats and their finite playback plan. An empty list restores linear playback. */
+export function stageNotationRepeats(source: Uint8Array,
+  repeats: readonly (readonly [start: number, stop: number, passes: number] |
+    readonly [start: number, stop: number, passes: 2, first: number, after: number])[]): ByteSequence {
+  if (!Array.isArray(repeats)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a repeat list.");
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, repeats), limit);
 }

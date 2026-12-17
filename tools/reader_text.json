@@ -11,6 +11,30 @@
     "es": "El ejemplo verifica un preset externo y reconstruye el OSTFP. Con SDK 1.1.23, Python guardó diez miembros con los bytes originales y JavaScript devolvió el mismo diagnóstico con la nueva huella. Se comprobó el rechazo de la huella anterior, los recursos ausentes o incorrectos y el destino ocupado. Se retiraron cuatro archivos intermedios de Rust de 69 233 450 bytes en total y el espacio libre en C aumentó 51 748 864 bytes.",
     "zh": "参考示例核验外部预设并重新打包 OSTFP。使用 SDK 1.1.23 时，Python 保存的十个成员与原件字节一致，JavaScript 使用新哈希后返回相同的打开诊断。测试确认拒绝旧哈希、缺失或不匹配的素材以及已占用的保存路径。删除四个共 69,233,450 字节的旧 Rust 中间文件后，C 盘可用空间增加了 51,748,864 字节。"
   },
+  "反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい": {
+    "ja": "反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい",
+    "en": "Write repeats and first and second endings and play them in order",
+    "es": "Escribir repeticiones y casillas y reproducirlas en orden",
+    "zh": "写入反复记号及第一、第二结尾并按指定顺序演奏"
+  },
+  "反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい。": {
+    "ja": "反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい。",
+    "en": "Write repeats and first and second endings and play them in order.",
+    "es": "Escribir repeticiones y casillas y reproducirlas en orden.",
+    "zh": "写入反复记号及第一、第二结尾并按指定顺序演奏。"
+  },
+  "元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。": {
+    "ja": "元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。",
+    "en": "Return a score candidate with updated repeats and finite playback order without duplicating the source notes.",
+    "es": "Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas.",
+    "zh": "返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。"
+  },
+  "Replace written repeats and their finite playback plan. An empty list restores linear playback.": {
+    "en": "Replace written repeats and their finite playback plan. An empty list restores linear playback.",
+    "ja": "反復記号と有限の演奏プランを置き換えます。空のリストで楽譜の順に戻します。",
+    "es": "Sustituye las repeticiones y el plan de reproducción finito. Una lista vacía restaura el orden lineal.",
+    "zh": "替换反复记号和有限演奏计划。空列表恢复线性播放。"
+  },
   "弱起に合わせて最後の小節を短くし、終止線を引きたい": {
     "ja": "弱起に合わせて最後の小節を短くし、終止線を引きたい",
     "en": "Shorten the last measure to complement a pickup and add a final barline",

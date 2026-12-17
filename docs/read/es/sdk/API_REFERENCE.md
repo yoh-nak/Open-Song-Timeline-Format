@@ -2455,6 +2455,41 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="repeats-and-alternate-endings"></a>
+## Repeticiones y casillas de primera y segunda vez
+
+Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera desde cero y excluye el compás de fin. Ordena los intervalos sin solaparlos y elige de dos a ocho pasadas. Con casillas, la primera pasada incluye la primera casilla y la segunda salta de la parte común a la segunda casilla.
+
+Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. Una lista vacía elimina las marcas y el plan. No se admiten repeticiones anidadas ni otros saltos.
+
+[`stageNotationRepeats`](../../../../examples/sdk/notation-melody/repeats.mjs) · [`stage_notation_repeats`](../../../../examples/sdk/notation-melody/repeats.py)
+
+~~~javascript
+const part = stageNotationRepeats(source, [[1, 3, 2, 2, 4]]).copyBytes();
+const gates = readCoreVisitNoteWindow(part, "notation-repeat", 0, 11520, 200000, 10000);
+~~~
+
+~~~python
+part = stage_notation_repeats(source, [(1, 3, 2, 2, 4)]).copy_bytes()
+gates = read_core_visit_note_window(part, "notation-repeat", 0, 11520, 200000, 10000)
+~~~
+
+~~~text
+repeats.ostf       1  |: 2  [1. 3 :| [2. 4 ] 5
+source index       0     1      2        3   4
+notation-repeat    1 → 2 → 3 → 2 → 4 → 5
+performance tick   0  1920 3840 5760 7680 9600
+
+source = exact SDK notation bytes
+repeats = [(start, stop, passes), ...] | [(start, stop, 2, first, after), ...]
+common [start, first)   1. [first, stop)   2. [stop, after)
+result = ByteSequence   64 measures × 8 passes maximum
+SDK.INVALID_ARGUMENT = overlap, invalid bounds or pass count
+SDK.UNSUPPORTED_FORMAT = noncanonical score, inconsistent navigation or plan
+node examples/sdk/notation-melody/repeats.mjs
+python examples/sdk/notation-melody/repeats.py
+~~~
+
 <a id="closing-measures-and-barlines"></a>
 ## Compases finales y barras de compás
 

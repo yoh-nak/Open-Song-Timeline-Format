@@ -5054,6 +5054,45 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual([len(s["eventIds"]) for s in custom["notation"]["spans"]], [2, 3, 2, 3, 2])
         self.assertEqual(custom["notation"]["attributeChanges"][0]["attributes"]["meter"]["groups"][0]["beats"], [2, 3, 2])
 
+    def test_notation_melody_repeats(self):
+        repeat = ostf_sdk.stage_notation_repeats
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/repeats.ostf").read_bytes()
+        original = repeat(file, []).copy_bytes()
+        self.assertEqual(repeat(original, [(1, 3, 2, 2, 4)]).copy_bytes(), file)
+        gates = ostf_sdk.read_core_visit_note_window(file, "notation-repeat", 0, 11520, 200000, 10000)
+        self.assertEqual([g.note.id for g in gates], ["n0", "n1", "n2", "n1", "n3", "n4"])
+        score = json.loads(file)
+        nav = score["notation"]["navigation"]
+        self.assertEqual([m["passes"] for m in nav[2:]], [[1], [2]])
+        self.assertEqual(nav[1]["targetId"], nav[0]["id"])
+        score["performancePlans"][0]["visits"][0]["sourceRange"]["duration"] -= 1
+        with self.assertRaises(ostf_sdk.SdkError) as caught:
+            repeat(json.dumps(score, separators=(",", ":")).encode(), [])
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        for rows in [[(0, 2, 1)], [(0, 2, 9)], [(0, 6, 2)], [(0, 3, 2), (2, 4, 2)],
+                     [(0, 3, 2, 0, 4)], [(0, 3, 3, 1, 4)], [(0, 3, 2, 2, 3)], [(0, 3, 2, 2, 5), (4, 5, 2)]]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                repeat(file, rows)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
+    def test_notation_melody_repeat_gates(self):
+        held = [ostf_sdk.CoreNotePlacement("held", 1680, 4080, 60)]
+        piano = ostf_sdk.stage_piano_score
+        base = piano(4, held, [], []).copy_bytes()
+        part = ostf_sdk.stage_notation_repeats(base, [(0, 2, 3), (2, 4, 2)]).copy_bytes()
+        gates = ostf_sdk.read_core_visit_note_window(part, "notation-repeat", 0, 19200, 200000, 10000)
+        self.assertEqual([(g.performance_start_tick, g.performance_end_tick) for g in gates],
+                         [(1680, 3840), (5520, 7680), (9360, 11760)])
+        self.assertEqual(piano(4, held, [], [], part).copy_bytes(), part)
+        end = ostf_sdk.stage_notation_ending
+        short = end(part, 960).copy_bytes()
+        score = json.loads(short)
+        self.assertEqual(score["performancePlans"][0]["visits"][-1]["sourceRange"]["duration"], 2880)
+        self.assertEqual(score["notation"]["navigation"][-1]["anchor"]["offsetQuarter"]["numerator"], 2)
+        self.assertEqual(end(short, 0, "regular").copy_bytes(), part)
+        with self.assertRaises(ostf_sdk.SdkError):
+            piano(3, held, [], [], part)
+
     def test_notation_melody_ending(self):
         notes = [ostf_sdk.CoreNotePlacement("held", 1680, 2640, 61)]
         piano = ostf_sdk.stage_piano_score
