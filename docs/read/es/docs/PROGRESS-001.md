@@ -1137,3 +1137,5 @@ En Windows x64 se comprobó la respuesta fija a 1 kHz y cuatro versiones modulad
 En Windows x64 se verificaron el trémolo y la panoramización predeterminados y con corchea con puntillo a 123,456 BPM. La profundidad cero conservó el PCM original.
 
 En Windows x64 se estimaron caídas de 60 dB en 0,58 s y 1,75 s. Se verificaron retardo inicial, amortiguación, anchura y señal original.
+
+En Windows x64 la placa alcanzó −60 dBFS en las 50 ventanas iniciales. Los WAV de sala y auditorio conservaron todos sus bytes.

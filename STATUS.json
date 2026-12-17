@@ -1,4 +1,12 @@
 {
+  "portableDspPlateReverb": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "14e452184e9c6a62884779c2ecad29e6306a5fbd",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_reverb.hpp",
+    "verified": "Windows x64 48 kHz CTest 3/3. test_stereo_echo.py compared the first 743 plate frames to independent convolution. Plate decay estimate 1.5075625 s. Active 1 ms windows after pre-delay: room 24, hall 7, plate 50 of 50. Prior room and hall WAV hashes matched.",
+    "pending": "Generated phrase and impulse only. External input, physical plate matching and hardware playback unverified. No ABI change.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "portableDspReverb": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "77959f8e97eafadf3a397431c876da2d630e1340",

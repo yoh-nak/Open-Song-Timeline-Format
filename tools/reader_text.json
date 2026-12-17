@@ -1,4 +1,16 @@
 {
+  "Windows x64でプレートリバーブの初期50区間すべてが−60 dBFSに達しました。ルームとホールのWAVは変更前とバイト単位で一致しました。": {
+    "en": "Plate reverb reached −60 dBFS in all 50 early windows on Windows x64. The room and hall WAV exports remained byte-identical.",
+    "ja": "Windows x64でプレートリバーブの初期50区間すべてが−60 dBFSに達しました。ルームとホールのWAVは変更前とバイト単位で一致しました。",
+    "es": "En Windows x64 la placa alcanzó −60 dBFS en las 50 ventanas iniciales. Los WAV de sala y auditorio conservaron todos sus bytes.",
+    "zh": "Windows x64 上板式混响最初的 50 个区间均达到 −60 dBFS。房间与大厅的 WAV 输出与原来逐字节一致。"
+  },
+  "The 48 kHz C++ plate example uses stereo all-pass diffusion on a generated phrase or impulse. External input and physical plate matching are outside this example.": {
+    "en": "The 48 kHz C++ plate example uses stereo all-pass diffusion on a generated phrase or impulse. External input and physical plate matching are outside this example.",
+    "ja": "48 kHzのC++プレート例は生成したフレーズとインパルスを左右のオールパスフィルターで拡散します。外部入力と実機の再現は対象外です。",
+    "es": "El ejemplo de placa en C++ a 48 kHz difunde una frase o un impulso con filtros pasa todo estéreo. No incluye entrada externa ni reproducción de una placa física.",
+    "zh": "48 kHz C++ 板式混响示例通过立体声全通滤波器扩散生成的乐句或脉冲。不含外部输入和实体板复现。"
+  },
   "Windows x64でインパルス応答から推定した60 dB減衰時間はルーム0.58秒、ホール1.75秒でした。プリディレイ、高域減衰、幅、原音の保持を検証しました。": {
     "en": "Windows x64 impulse checks estimated 60 dB decay at 0.58 s for room and 1.75 s for hall. Pre-delay, damping, width and bypass passed.",
     "ja": "Windows x64でインパルス応答から推定した60 dB減衰時間はルーム0.58秒、ホール1.75秒でした。プリディレイ、高域減衰、幅、原音の保持を検証しました。",

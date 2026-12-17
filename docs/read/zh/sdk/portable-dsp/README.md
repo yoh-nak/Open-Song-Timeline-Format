@@ -5178,3 +5178,23 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
 ./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
 ```
+
+<a id="plate-reverb"></a>
+## 板式混响
+
+用同一段六秒乐句与房间、大厅混响对比。左右声道各经过六级全通滤波器扩散，再进入八条延迟线组成的网络。默认预延迟为 15 毫秒，标称低频衰减时间为 2.2 秒，截止频率为 12 kHz，宽度为 100%，湿声为 40%。脉冲响应默认仅输出湿声。
+
+左声道输入振幅 0.5 的脉冲，将预延迟后的 50 毫秒按每毫秒分段。下图统计任一声道达到 −60 dBFS 的区间数。根据能量从 −5 dB 降至 −25 dB 的时间估算，衰减 60 dB 需要 1.51 秒。未使用实体金属板的测量数据。
+
+```text
+Room    24/50  ████████████████████████
+Hall     7/50  ███████
+Plate   50/50  ██████████████████████████████████████████████████
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo plate plate.wav
+./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
+./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
+```

@@ -2719,3 +2719,5 @@ The standalone C++ phaser processes generated chords through two, four, six or e
 Tremolo and auto-pan render generated chords with sine or triangle modulation at a fixed rate or tempo. No host clock or external WAV input.
 
 The 48 kHz C++ room and hall examples render a generated phrase or impulse with adjustable early timing and feedback decay. No external WAV input or host integration.
+
+The 48 kHz C++ plate example uses stereo all-pass diffusion on a generated phrase or impulse. External input and physical plate matching are outside this example.

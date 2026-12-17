@@ -5178,3 +5178,23 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
 ./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
 ```
+
+<a id="plate-reverb"></a>
+## Reverberación de placa
+
+Compara la misma frase de seis segundos con sala y auditorio. Seis etapas pasa todo por canal difunden la señal antes de la red de ocho retardos. Los valores iniciales son 15 ms de retardo, 2,2 s de caída nominal, corte a 12 kHz, anchura del 100 % y efecto al 40 %. El impulso se exporta por defecto solo con efecto.
+
+Con un impulso izquierdo de amplitud 0,5, se cuentan ventanas de 1 ms que alcanzan −60 dBFS en algún canal durante los primeros 50 ms tras el retardo inicial. Las barras muestran cantidades. El intervalo de −5 a −25 dB de energía da una caída estimada de 60 dB en 1,51 s. No se usaron mediciones de una placa física.
+
+```text
+Room    24/50  ████████████████████████
+Hall     7/50  ███████
+Plate   50/50  ██████████████████████████████████████████████████
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo plate plate.wav
+./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
+./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
+```

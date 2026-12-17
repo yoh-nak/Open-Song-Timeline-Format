@@ -1137,3 +1137,5 @@ Windows x64 phaser tests checked the static 1 kHz response and four modulated re
 Windows x64 tremolo and auto-pan passed default and dotted-eighth checks at 123.456 BPM. Zero depth preserved dry PCM.
 
 Windows x64 impulse checks estimated 60 dB decay at 0.58 s for room and 1.75 s for hall. Pre-delay, damping, width and bypass passed.
+
+Plate reverb reached −60 dBFS in all 50 early windows on Windows x64. The room and hall WAV exports remained byte-identical.

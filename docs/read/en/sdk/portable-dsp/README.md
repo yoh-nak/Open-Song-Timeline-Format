@@ -4988,3 +4988,22 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
 ./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
 ```
+
+## Plate reverb
+
+Compare the same six-second phrase with room and hall. Six all-pass stages per side spread the first return before the eight-line network. The default pre-delay is 15 ms, nominal decay 2.2 s, cutoff 12 kHz, width 100% and wet mix 40%. The impulse export defaults to fully wet.
+
+For the left impulse at half scale, count 1 ms windows reaching −60 dBFS on either side in the first 50 ms after pre-delay. The bars show counts, not timing. The estimated 60 dB decay from the −5 to −25 dB energy interval is 1.51 s. This is an algorithmic effect without a measured physical plate model.
+
+```text
+Room    24/50  ████████████████████████
+Hall     7/50  ███████
+Plate   50/50  ██████████████████████████████████████████████████
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo plate plate.wav
+./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
+./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
+```

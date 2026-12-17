@@ -5178,3 +5178,23 @@ cmake --build example-build --target portable_dsp_stereo_echo
 ./example-build/portable_dsp_stereo_echo hall-ir hall-ir.wav
 ./example-build/portable_dsp_stereo_echo room-ir mono-ir.wav 0 90 9 0 100
 ```
+
+<a id="plate-reverb"></a>
+## プレートリバーブ
+
+ルーム、ホールと同じ6秒のフレーズで聴き比べます。左右それぞれ6段のオールパスフィルターで音を拡散し、8本の遅延線に送ります。標準設定はプリディレイ15ミリ秒、低域の減衰時間2.2秒、カットオフ12 kHz、幅100%、残響の割合40%です。インパルス応答は標準で残響だけを書き出します。
+
+左だけに振幅0.5のインパルスを入れ、プリディレイ後の50ミリ秒を1ミリ秒ずつ区切りました。下図は左右どちらかが−60 dBFSに達した区間数です。エネルギーが−5 dBから−25 dBに下がる時間から推定した60 dB減衰時間は1.51秒でした。特定の金属板の実測データは使用していません。
+
+```text
+Room    24/50  ████████████████████████
+Hall     7/50  ███████
+Plate   50/50  ██████████████████████████████████████████████████
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+./example-build/portable_dsp_stereo_echo plate plate.wav
+./example-build/portable_dsp_stereo_echo plate-ir plate-ir.wav
+./example-build/portable_dsp_stereo_echo plate-ir narrow-plate.wav 0 220 12 0 100
+```
