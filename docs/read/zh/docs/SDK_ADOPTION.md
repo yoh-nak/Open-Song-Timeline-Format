@@ -6515,6 +6515,8 @@ python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected
 python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --dawproject RECEIVED.dawproject
 ```
 
+Windows x64 上的 Transit 0.7.6 直接打开了同一 DAWproject。移动后撤销操作恢复了第 12,000 至 23,999 帧的位置。首次与新进程重新打开后的 Float32 混音，在全部 36,000 帧上完全一致。计入宿主声像规律后，每个声道与预期混音的最大误差为 2.5e-8。
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 比较接收 DAW 导出的 WAV
 

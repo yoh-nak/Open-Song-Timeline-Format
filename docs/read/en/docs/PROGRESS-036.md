@@ -449,6 +449,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+In Transit 0.7.6 on Windows x64, the same DAWproject opened directly. Move and Undo restored frames 12000 through 23999. The first and fresh-process reopened Float32 mixes matched across all 36000 frames. The maximum per-channel error against the expected mix with the host pan law was 2.5e-8.
+
 External audio from the rebuilt OSTFP was exported as DAWproject, saved in REAPER 7.86 and reopened in a fresh process. Both exports matched all 36,000 mono PCM16 frames at 48 kHz, including the audio from frame 12,000 to 24,000 and silence on either side. All 31 reference tests passed.
 
 The reference saver now combines Package C with scripting validation. For an OSTFP requiring external audio and a preset, Python and Package C agreed on the new ZIP hash and both assets. Retrying without audio kept the previous save intact. Six old Rust libraries were copied and hash-verified on E, increasing free space on C by 49,319,936 bytes.

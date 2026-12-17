@@ -6515,6 +6515,8 @@ python examples/sdk/repack-reviewed-ostfp.py SOURCE.ostfp SAVED.ostfp --expected
 python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --dawproject RECEIVED.dawproject
 ```
 
+Windows x64のTransit 0.7.6は同じDAWprojectを直接開けました。移動後のUndoでフレーム12,000から23,999の配置が戻りました。初回と別プロセスで開き直したFloat32出力は全36,000フレームで一致しました。パン則を考慮した期待値との差は各チャンネルで最大2.5e-8でした。
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### 受け側DAWで書き出したWAVを照合
 

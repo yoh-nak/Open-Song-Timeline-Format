@@ -1,4 +1,12 @@
 {
+  "sdkExternalAudioTransitDirectReopen": {
+    "baseCommit": "a074afdbac71d75b5d7d7fb2f3f223549b934aae",
+    "status": "verified-second-independent-daw-offline",
+    "verification": "In Transit 0.7.6 on Windows x64, the same DAWproject opened directly. Move and Undo restored frames 12000 through 23999. The first and fresh-process reopened Float32 mixes matched across all 36000 frames. The maximum per-channel error against the expected mix with the host pan law was 2.5e-8.",
+    "dawprojectSha256": "1918e007e243d7166f76f3bd09f400772ccb6dc9a586189adb756fab058f2ab1",
+    "reopenedFloat32Sha256": "fd158655a540b24b07544ad72b676d74f34773beff0bf2ea524a0f6a7a0beea5",
+    "next": "Relocate the saved native media and compare again. Evaluate the separate live path with the restored assets."
+  },
   "sdkExternalAudioDawprojectReopen": {
     "baseCommit": "7f76690f8bf20a2de59d8175ae0b3bdc1d7c3656",
     "status": "verified-reference-real-daw-offline",

@@ -6515,6 +6515,8 @@ Usa --dawproject para exportar la región de audio externo verificada a un proye
 python examples/sdk/place-external-ostfp-audio.py SAVED.ostfp ARCHIVE_SHA256 SOURCE.wav PRESET.bin --dawproject RECEIVED.dawproject
 ```
 
+Transit 0.7.6 en Windows x64 abrió directamente el mismo DAWproject. Al mover y deshacer se restauraron los cuadros 12 000 a 23 999. Las mezclas Float32 inicial y reabierta coincidieron en los 36 000 cuadros. Tras aplicar la ley de panorama, el error máximo por canal frente a la mezcla esperada fue de 2,5e-8.
+
 <a id="compare-a-wav-export-from-a-receiving-daw"></a>
 #### Comparar un WAV exportado por el DAW receptor
 
