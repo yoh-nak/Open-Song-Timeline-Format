@@ -2703,3 +2703,5 @@ The existing Audio Comp choices for the candidate OSTFP can be saved in TypeScri
 [Offline parametric EQ](../sdk/portable-dsp/README.md#parametric-eq-wav) · Mono or stereo PCM16 and PCM24. The 24-in-32 input becomes packed PCM24. No metadata copy or real-time automation.
 
 The standalone C++ EQ example crossfades two fixed eight-band settings at 48 kHz. The public SDK and C ABI are unchanged.
+
+The standalone C++ delay example uses fixed stereo or ping-pong feedback at 48 kHz. It does not implement tempo automation or a plug-in.

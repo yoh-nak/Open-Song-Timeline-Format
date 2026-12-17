@@ -1121,3 +1121,5 @@ Do not automatically make it possible to add only dates or successful results, b
 [Offline parametric EQ](../sdk/portable-dsp/README.md#parametric-eq-wav) · Windows x64 passed three tests. The 37- and 512-frame renders matched byte for byte.
 
 The C++ EQ crossfade matched across 37- and 512-frame blocks for 192,000 stereo frames on Windows x64. Hardware playback remains untested.
+
+Stereo and ping-pong delay passed impulse and PCM16 checks on Windows x64. Both six-second exports had a maximum residual of 0.75 PCM16 units.

@@ -4991,3 +4991,26 @@ A ── EQ × 8 ── × (1 − mix) ──┐
 B ── EQ × 8 ── × mix ─────────┘
 mix   0 → 1 → 0.75 → 1 → 0
 ```
+
+<a id="stereo-and-ping-pong-delay"></a>
+## ステレオディレイとピンポンディレイ
+
+同じフレーズを6秒ずつ聴き比べます。ステレオでは左が250ミリ秒、右が375ミリ秒の間隔で独立して響きます。ピンポンでは250ミリ秒ごとに反対側へ音が移ります。原音と反響を半分ずつ混ぜ、反響の振幅は繰り返すたびに半分になります。保存先には新しいファイル名を指定してください。図は左だけに振幅1の信号を1フレーム入れたときの出力です。
+
+[`stereo_echo.cpp`](../../../../../sdk/portable-dsp/examples/standalone/stereo_echo.cpp) · 48 kHz · PCM16
+
+```text
+ms                0       250       500       750
+Stereo     L    0.500    0.500     0.250     0.125
+           R    0        0         0         0
+Ping-pong  L    0.500    0         0.250     0
+           R    0        0.500     0         0.125
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+ctest --test-dir example-build -R stereo_echo --output-on-failure
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo stereo stereo.wav
+./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
+```

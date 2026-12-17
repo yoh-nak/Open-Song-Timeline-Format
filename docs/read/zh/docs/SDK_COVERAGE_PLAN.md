@@ -2723,3 +2723,5 @@ TypeScript 与 Python 的 Core 引用检查覆盖 5.4.0、6.0.0-draft.1 和候�
 [离线参数均衡器](../sdk/portable-dsp/README.md#parametric-eq-wav) · 支持单声道及立体声 PCM16 和 PCM24。32 位容器内的 24 位输入按三字节保存。不复制元数据，不支持实时自动化。
 
 独立 C++ 示例以 48 kHz 在两组固定八段均衡设置间交叉淡化。公开 SDK 和 C ABI 保持不变。
+
+独立 C++ 示例以 48 kHz 实现固定参数的立体声和乒乓延迟。尚未实现速度自动化或插件。

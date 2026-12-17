@@ -1,4 +1,16 @@
 {
+  "ステレオディレイとピンポンディレイのインパルス応答とPCM16出力をWindows x64で検証しました。6秒間の出力と計算値の差はどちらも最大0.75 PCM16単位でした。": {
+    "en": "Stereo and ping-pong delay passed impulse and PCM16 checks on Windows x64. Both six-second exports had a maximum residual of 0.75 PCM16 units.",
+    "ja": "ステレオディレイとピンポンディレイのインパルス応答とPCM16出力をWindows x64で検証しました。6秒間の出力と計算値の差はどちらも最大0.75 PCM16単位でした。",
+    "es": "Los retardos estéreo y ping-pong superaron las pruebas de impulso y PCM16 en Windows x64. El error máximo fue de 0,75 unidades PCM16 en ambas versiones de seis segundos.",
+    "zh": "立体声和乒乓延迟通过 Windows x64 的脉冲及 PCM16 检查。两个六秒输出的最大残差均为 0.75 个 PCM16 单位。"
+  },
+  "The standalone C++ delay example uses fixed stereo or ping-pong feedback at 48 kHz. It does not implement tempo automation or a plug-in.": {
+    "en": "The standalone C++ delay example uses fixed stereo or ping-pong feedback at 48 kHz. It does not implement tempo automation or a plug-in.",
+    "ja": "単体C++例は48 kHzで固定設定のステレオディレイとピンポンディレイを処理します。テンポの自動追従とプラグイン化は対象外です。",
+    "es": "El ejemplo de C++ usa retardos fijos en estéreo o ping-pong a 48 kHz. No incluye automatización de tempo ni complemento.",
+    "zh": "独立 C++ 示例以 48 kHz 实现固定参数的立体声和乒乓延迟。尚未实现速度自动化或插件。"
+  },
   "Pass `THREAD_ID` after the process ID and duration to sample only the callback thread identified in that same running host. The observer checks thread ownership and liveness. Replay checks `targetThreadId` against the selected callbacks and refuses sample rows from a different thread. The native control below creates a real blocked thread in a dedicated process and checks both observer modes.": {
     "en": "Pass `THREAD_ID` after the process ID and duration to sample only the callback thread identified in that same running host. The observer checks thread ownership and liveness. Replay checks `targetThreadId` against the selected callbacks and refuses sample rows from a different thread. The native control below creates a real blocked thread in a dedicated process and checks both observer modes.",
     "ja": "同じ実行中のホストで特定したコールバックスレッドだけを観測するには、プロセスIDと観測時間の後に `THREAD_ID` を渡します。観測側はスレッドの所属と生存を確認します。再検査では `targetThreadId` を対象コールバックと照合し、別スレッドの観測行を拒否します。以下のネイティブ試験では専用のプロセスで実際に待機するスレッドを作り、2つの観測モードを確認します。",

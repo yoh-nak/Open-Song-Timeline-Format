@@ -4847,3 +4847,25 @@ A ── EQ × 8 ── × (1 − mix) ──┐
 B ── EQ × 8 ── × mix ─────────┘
 mix   0 → 1 → 0.75 → 1 → 0
 ```
+
+## Stereo and ping-pong delay
+
+Compare three six-second renders of the same phrase. Stereo repeats each side independently at 250 ms left and 375 ms right. Ping-pong sends each repeat to the opposite side every 250 ms. The mix is half dry and half wet. Each repeat halves in amplitude. Use new file names. The diagram shows a unit impulse on the left.
+
+[`stereo_echo.cpp`](examples/standalone/stereo_echo.cpp) · 48 kHz · PCM16
+
+```text
+ms                0       250       500       750
+Stereo     L    0.500    0.500     0.250     0.125
+           R    0        0         0         0
+Ping-pong  L    0.500    0         0.250     0
+           R    0        0.500     0         0.125
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+ctest --test-dir example-build -R stereo_echo --output-on-failure
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo stereo stereo.wav
+./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
+```

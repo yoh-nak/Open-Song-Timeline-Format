@@ -4991,3 +4991,26 @@ A ── EQ × 8 ── × (1 − mix) ──┐
 B ── EQ × 8 ── × mix ─────────┘
 mix   0 → 1 → 0.75 → 1 → 0
 ```
+
+<a id="stereo-and-ping-pong-delay"></a>
+## Retardo estéreo y ping-pong
+
+Compara tres versiones de seis segundos de la misma frase. En estéreo cada canal repite por separado, el izquierdo cada 250 ms y el derecho cada 375 ms. En ping-pong el eco cambia de lado cada 250 ms. La mezcla tiene partes iguales de señal original y eco. La amplitud de cada repetición se reduce a la mitad. Usa nombres de archivo nuevos. El diagrama muestra un impulso unitario a la izquierda.
+
+[`stereo_echo.cpp`](../../../../../sdk/portable-dsp/examples/standalone/stereo_echo.cpp) · 48 kHz · PCM16
+
+```text
+ms                0       250       500       750
+Stereo     L    0.500    0.500     0.250     0.125
+           R    0        0         0         0
+Ping-pong  L    0.500    0         0.250     0
+           R    0        0.500     0         0.125
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+ctest --test-dir example-build -R stereo_echo --output-on-failure
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo stereo stereo.wav
+./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
+```

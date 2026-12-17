@@ -1,4 +1,12 @@
 {
+  "portableDspStereoEcho": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "3840fbc06912d363fd2b65b492491cf68336753c",
+    "source": "sdk/portable-dsp/examples/standalone/stereo_echo.cpp",
+    "verified": "Windows x64 C++17 installed library. Both input channels and 37/512-frame blocks matched impulses. Six-second 48 kHz PCM16 exports had maximum residual 0.75 codes in test_stereo_echo.py. EQ morph regression passed.",
+    "pending": "Hardware timing, other platforms and tempo automation unverified. No public ABI changes.",
+    "next": "ctest --test-dir example-build -R stereo_echo --output-on-failure"
+  },
   "targetedWindowsWaitObserver": {
     "branch": "develop",
     "baseCommit": "3d7279986bb5552d9b5a1c19f7b1c4ce9214c468",

@@ -2724,3 +2724,5 @@ Las opciones de audio comp existentes para el candidato OSTFP se pueden almacena
 [Ecualizador paramétrico sin conexión](../sdk/portable-dsp/README.md#parametric-eq-wav) · PCM16 y PCM24 mono o estéreo. La entrada de 24 bits en 32 se guarda en tres bytes. Sin copia de metadatos ni automatización en tiempo real.
 
 El ejemplo independiente de C++ mezcla dos ajustes fijos de ocho bandas a 48 kHz. El SDK público y la ABI de C no cambian.
+
+El ejemplo de C++ usa retardos fijos en estéreo o ping-pong a 48 kHz. No incluye automatización de tempo ni complemento.

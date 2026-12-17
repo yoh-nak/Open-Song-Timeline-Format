@@ -4991,3 +4991,26 @@ A ── EQ × 8 ── × (1 − mix) ──┐
 B ── EQ × 8 ── × mix ─────────┘
 mix   0 → 1 → 0.75 → 1 → 0
 ```
+
+<a id="stereo-and-ping-pong-delay"></a>
+## 立体声延迟与乒乓延迟
+
+对比同一乐句的三个六秒版本。立体声模式下左右声道分别每隔 250 和 375 毫秒独立重复。乒乓模式下回声每隔 250 毫秒移到另一侧。原声与回声各占一半，每次重复的振幅减半。请使用新文件名。下图显示仅在左声道输入单位脉冲时的输出。
+
+[`stereo_echo.cpp`](../../../../../sdk/portable-dsp/examples/standalone/stereo_echo.cpp) · 48 kHz · PCM16
+
+```text
+ms                0       250       500       750
+Stereo     L    0.500    0.500     0.250     0.125
+           R    0        0         0         0
+Ping-pong  L    0.500    0         0.250     0
+           R    0        0.500     0         0.125
+```
+
+```sh
+cmake --build example-build --target portable_dsp_stereo_echo
+ctest --test-dir example-build -R stereo_echo --output-on-failure
+./example-build/portable_dsp_stereo_echo dry dry.wav
+./example-build/portable_dsp_stereo_echo stereo stereo.wav
+./example-build/portable_dsp_stereo_echo ping-pong ping-pong.wav
+```
