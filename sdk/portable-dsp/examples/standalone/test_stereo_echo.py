@@ -4,6 +4,7 @@
 from array import array
 from fractions import Fraction
 from pathlib import Path
+import math
 import subprocess
 import sys
 import tempfile
@@ -52,10 +53,24 @@ def check(executable, directory):
         if index < 2 and path.read_bytes() != (directory / (mode + ".wav")).read_bytes():
             raise ValueError("Equivalent note values changed the default export")
 
+    tape_path = directory / "tape.wav"
+    subprocess.run([executable, "tape", tape_path, "120", "1/8"], check=True)
+    verify_tape(dry, read(tape_path), 12000, 0.5, 0.5)
+    custom = directory / "custom.wav"
+    subprocess.run([executable, "tape", custom, "97.5", "1/8.", "65", "100"], check=True)
+    verify_tape(dry, read(custom), frames("97.5", "1/8."), 0.65, 1)
+    bypass = directory / "bypass.wav"
+    subprocess.run([executable, "tape", bypass, "120", "1/8", "95", "0"], check=True)
+    if read(bypass) != dry:
+        raise ValueError("Zero wet mix changed the dry phrase")
+
     invalid = [("stereo", bpm, "1/8") for bpm in
                ("", "19.999", "400.001", "120.", "120.0001", "NaN", "1e2", "-120", "9" * 30)]
     invalid += [("dry", "120", "1/8"), ("ping-pong", "120", "1/8", "1/4"),
                 ("stereo", "120", "1/8", "1/8.t"), ("stereo", "120", "1/0")]
+    invalid += [("tape",), ("tape", "120", "1/8", "40"),
+                ("tape", "120", "1/8", "96", "50"), ("tape", "120", "1/8", "20", "101"),
+                ("tape", "120", "1/8", "-1", "50"), ("tape", "120", "1/8", "20", "0x")]
     path = directory / "invalid.wav"
     for mode, *args in invalid:
         result = subprocess.run([executable, mode, path, *args], capture_output=True)
@@ -88,6 +103,37 @@ def verify(dry, wet, mode, intervals):
     if worst > 1.125:
         raise ValueError("Echo timing, routing or level mismatch")
 
+
+
+def verify_tape(dry, output, center, feedback, wet):
+    # Direct time indexing and double precision, using quantized source PCM
+    # instead of the C++ generator, circular buffer and native processors.
+    cutoff = 2 * math.pi * 3200 / 48000
+    k = 1 - math.cos(cutoff)
+    alpha = math.sqrt(k * k + 2 * k) - k
+    history = [0.0] * len(dry)
+    state = [0.0, 0.0]
+    worst = 0
+    for frame in range(len(dry) // 2):
+        t = frame / 48000
+        position = frame - center - 48 * math.sin(math.tau * 0.7 * t) - 4 * math.sin(math.tau * 6.1 * t)
+        index = math.floor(position)
+        blend = position - index
+        for ch in (0, 1):
+            j = 2 * index + ch
+            a = history[j] if j >= 0 else 0
+            b = history[j + 2] if j >= -2 else 0
+            saturated = 0.24 * math.tanh((a + blend * (b - a)) / 0.24)
+            state[ch] += alpha * (saturated - state[ch])
+            i = 2 * frame + ch
+            history[i] = dry[i] / 32768 + feedback * state[ch]
+            predicted = (1 - wet) * dry[i] + wet * 32768 * state[ch]
+            worst = max(worst, abs(output[i] - predicted))
+    print("tape", center, "maximum PCM16 residual", worst)
+    # Half a code of input quantization accumulates through a contracting
+    # feedback loop. Allow output rounding and a small Float32 margin.
+    if worst > 0.55 + 0.5 * ((1 - wet) + wet / (1 - feedback)):
+        raise ValueError("Tape delay reference mismatch")
 
 
 if __name__ == "__main__":

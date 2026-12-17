@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/delay.hpp>
+#include <portable_dsp/one_pole_low_pass.hpp>
+#include <portable_dsp/tanh_saturator.hpp>
 #include "wave_output.hpp"
 
 #include <algorithm>
@@ -50,6 +52,8 @@ std::size_t interval(unsigned tempo, std::string_view note) {
 
 int usage() {
     std::fputs("Usage: portable_dsp_stereo_echo dry|stereo|ping-pong NEW.wav [BPM NOTE [RIGHT]]\n"
+               "       portable_dsp_stereo_echo tape NEW.wav BPM NOTE [FEEDBACK_PERCENT WET_PERCENT]\n"
+               "Feedback 0..95, wet 0..100 (integer percentages, default 50 each).\n"
                "BPM 20..400, up to 3 decimal places. NOTE: 1/4, 1/8, 1/16; append . or t.\n"
                "Only stereo accepts RIGHT. Dry takes no timing arguments.\n", stderr);
     return 2;
@@ -106,10 +110,90 @@ struct Echo {
     }
 };
 
-bool run(Echo& echo, Audio& audio, std::size_t block) {
+// Percentages are whole numbers. Do not accept partial parses or signs.
+int percent(std::string_view text) {
+    if (text.empty() || text.size() > 3) return -1;
+    int value = 0;
+    for (char c : text) {
+        if (c < '0' || c > '9') return -1;
+        value = value * 10 + (c - '0');
+    }
+    return value;
+}
+
+struct Tape {
+    Audio history;
+    portable_dsp::OnePoleLowPass tone;
+    std::size_t cursor = 0, phase = 0, center = 0;
+    float feedback = 0, wet = 0;
+
+    bool prepare(std::size_t frames, int gain, int mix) {
+        if (frames < 64 || frames > 5 * rate || gain < 0 || gain > 95 || mix < 0 || mix > 100)
+            return false;
+        Audio buffer(frames + 64);
+        if (!tone.prepare({rate, 1, 2}, 3200)) return false;
+        history.swap(buffer);
+        center = frames;
+        cursor = phase = 0;
+        feedback = gain / 100.0f;
+        wet = mix / 100.0f;
+        return true;
+    }
+
+    bool process(Frame* audio, std::size_t frames) noexcept {
+        if (history.empty() || frames > capacity || (!audio && frames)) return false;
+        for (std::size_t i = 0; i < frames; ++i)
+            for (float x : audio[i])
+                if (!(std::abs(x) <= 1)) return false;
+
+        for (std::size_t i = 0; i < frames; ++i) {
+            // Common transport, independent channels. Both LFOs repeat after 10 seconds.
+            const double angle = 6.283185307179586 * phase / rate;
+            const double delay = center + 48 * std::sin(0.7 * angle) + 4 * std::sin(6.1 * angle);
+            const auto whole = static_cast<std::size_t>(delay);
+            const double fraction = delay - whole;
+            const auto newer = (cursor + history.size() - whole) % history.size();
+            const auto older = newer ? newer - 1 : history.size() - 1;
+            Frame echo{};
+            for (std::size_t ch = 0; ch < 2; ++ch)
+                echo[ch] = static_cast<float>((1 - fraction) * history[newer][ch] +
+                                              fraction * history[older][ch]);
+            // Unity small-signal gain keeps the loop stable. Only repeats are coloured.
+            if (!portable_dsp::process_tanh_saturation(echo.data(), 2, {1, 0.24f, 1}) ||
+                !tone.process(echo.data(), 1)) return false;
+            for (std::size_t ch = 0; ch < 2; ++ch) {
+                const float dry = audio[i][ch];
+                history[cursor][ch] = dry + feedback * echo[ch];
+                audio[i][ch] = (1 - wet) * dry + wet * echo[ch];
+            }
+            if (++cursor == history.size()) cursor = 0;
+            if (++phase == 10 * rate) phase = 0;
+        }
+        return true;
+    }
+};
+
+template <typename Processor>
+bool run(Processor& echo, Audio& audio, std::size_t block) {
     for (std::size_t i = 0; i < audio.size(); i += block)
         if (!echo.process(audio.data() + i, std::min(block, audio.size() - i))) return false;
     return true;
+}
+
+bool check_tape() {
+    Tape tape;
+    Audio input(10 * rate + 5000);
+    for (std::size_t i = 0; i < input.size(); i += 421) input[i][0] = 0.8f;
+    Audio a = input, b = input;
+    if (!tape.prepare(12000, 65, 100) || !run(tape, a, 37) ||
+        !tape.prepare(12000, 65, 100) || !run(tape, b, 512) || a != b) return false;
+    bool audible = false;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        if (a[i][1] != 0 || !(std::abs(a[i][0]) <= 0.24f)) return false;
+        if (i < 12000 - 52 && a[i][0] != 0) return false;
+        if (i >= 10 * rate && a[i][0] > 0.01f) audible = true;
+    }
+    return audible;
 }
 
 bool check(Mode mode) {
@@ -182,10 +266,16 @@ void write(const char* path, const Audio& audio) {
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 1) return check(Mode::stereo) && check(Mode::ping_pong) ? 0 : 1;
-    if (argc != 3 && argc != 5 && argc != 6) return usage();
+    if (argc == 1) return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() ? 0 : 1;
+    if (argc < 3) return usage();
     const std::string_view name(argv[1]);
-    if (name != "dry" && name != "stereo" && name != "ping-pong") return usage();
+    const bool tape_mode = name == "tape";
+    if (tape_mode) {
+        if (argc != 5 && argc != 7) return usage();
+    } else {
+        if (name != "dry" && name != "stereo" && name != "ping-pong") return usage();
+        if (argc != 3 && argc != 5 && argc != 6) return usage();
+    }
     const bool ping = name == "ping-pong";
     std::size_t left = 12000, right = ping ? 12000 : 18000;
     if (argc > 3) {
@@ -197,7 +287,12 @@ int main(int argc, char** argv) {
         std::printf("48 kHz delay frames: L=%zu R=%zu\n", left, right);
     }
     Audio audio = phrase();
-    if (name != "dry") {
+    if (tape_mode) {
+        Tape tape;
+        if (!tape.prepare(left, argc == 7 ? percent(argv[5]) : 50,
+                          argc == 7 ? percent(argv[6]) : 50)) return usage();
+        if (!run(tape, audio, 256)) return 1;
+    } else if (name != "dry") {
         Echo echo;
         if (!echo.prepare(ping ? Mode::ping_pong : Mode::stereo, left, right,
                           0.5f, 0.5f) || !run(echo, audio, 256)) return 1;
