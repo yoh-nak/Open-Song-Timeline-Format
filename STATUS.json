@@ -8,6 +8,19 @@
     "notes": "docs/releases/SDK-1.1.24.md",
     "previousReleaseReceipt": "docs/releases/receipts/SDK-1.1.23.json",
     "localBaselineVerification": "TypeScript build passed and 26 targeted Notation tests passed in each SDK. Two independent Windows x64 host callback comparisons and six CLI checks passed.",
+    "initialCiRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50168251607",
+    "initialCiFailure": "Linux and Windows distribution jobs reported five reference pages with stale version declarations. Regenerated all five references and their four reader editions. The local API index check now passes.",
+    "localCandidatePackages": {
+      "ostf-sdk-development-1.1.24.tgz": {
+        "byteLength": 719318,
+        "sha256": "b67b4ab0be89b810aa48fb667e36f83708af662f4db0816f14ca322a4276fd6a"
+      },
+      "ostf_sdk_development-1.1.24-py3-none-any.whl": {
+        "byteLength": 445143,
+        "sha256": "80f31b4ba99b7f23cb700b33cb8a3259126f7de400827b2bb15d725a100b48b7"
+      }
+    },
+    "localCandidatePackageVerification": "Windows npm and wheel both reported 1.1.24 and exposed the notation phrasing preview after isolated loading.",
     "pending": "Build and verify the committed distribution candidate on Windows, macOS and Linux. Publish and verify the artifacts only after the candidate matrix passes."
   },
   "sdkRepackedCallbackComparison": {
