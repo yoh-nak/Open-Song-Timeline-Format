@@ -64,6 +64,8 @@ def check(executable, directory):
     if read(bypass) != dry:
         raise ValueError("Zero wet mix changed the dry phrase")
 
+    check_chorus(executable, directory)
+
     invalid = [("stereo", bpm, "1/8") for bpm in
                ("", "19.999", "400.001", "120.", "120.0001", "NaN", "1e2", "-120", "9" * 30)]
     invalid += [("dry", "120", "1/8"), ("ping-pong", "120", "1/8", "1/4"),
@@ -71,6 +73,9 @@ def check(executable, directory):
     invalid += [("tape",), ("tape", "120", "1/8", "40"),
                 ("tape", "120", "1/8", "96", "50"), ("tape", "120", "1/8", "20", "101"),
                 ("tape", "120", "1/8", "-1", "50"), ("tape", "120", "1/8", "20", "0x")]
+    invalid += [("chorus", *args.split()) for args in (
+        "0 3 90 40", "501 3 90 40", "40 11 90 40", "40 3 181 40",
+        "40 3 90 101", "40 3 90", "-1 0 0 0", "0.4 3 90 40")]
     path = directory / "invalid.wav"
     for mode, *args in invalid:
         result = subprocess.run([executable, mode, path, *args], capture_output=True)
@@ -134,6 +139,41 @@ def verify_tape(dry, output, center, feedback, wet):
     # feedback loop. Allow output rounding and a small Float32 margin.
     if worst > 0.55 + 0.5 * ((1 - wet) + wet / (1 - feedback)):
         raise ValueError("Tape delay reference mismatch")
+
+
+def check_chorus(executable, directory):
+    def render(name, *settings):
+        path = directory / (name + ".wav")
+        subprocess.run([executable, "chorus", path, *map(str, settings)], check=True)
+        return read(path)
+
+    dry = render("chords", 40, 3, 90, 0)
+    if dry[::2] != dry[1::2]:
+        raise ValueError("Expected a centered dry phrase")
+    for name, speed, depth, phase, wet in (("chorus", 40, 3, 90, 40),
+                                          ("wide", 65, 5, 180, 45),
+                                          ("center", 40, 3, 0, 40)):
+        pcm = render(name) if name == "chorus" else render(name, speed, depth, phase, wet)
+        worst = mid = side = 0
+        for i in range(0, len(dry), 2):
+            mid += ((pcm[i] + pcm[i+1]) / 2) ** 2
+            side += ((pcm[i] - pcm[i+1]) / 2) ** 2
+            for ch in (0, 1):
+                # Direct lookup in the original PCM, independent of the C++ ring buffer.
+                angle = math.tau * speed / 100 * (i // 2) / 48000 + math.radians(ch * phase)
+                position = i // 2 - 720 - 48 * depth * math.sin(angle)
+                start = math.floor(position)
+                fraction = position - start
+                a = dry[2 * start + ch] if start >= 0 else 0
+                b = dry[2 * (start + 1) + ch] if start >= -1 else 0
+                voice = a + fraction * (b - a)
+                expected = dry[i+ch] + wet / 100 * (voice - dry[i+ch])
+                worst = max(worst, abs(pcm[i+ch] - expected))
+        # Input and output quantization each contribute half a code, plus Float32 rounding.
+        if worst > 1.01 or (phase == 0) != (side == 0) or not mid:
+            raise ValueError((name, worst, mid, side))
+        print(name, "max PCM16 residual", worst, "side/mid RMS", math.sqrt(side / mid),
+              "mono dB vs stereo RMS", 10 * math.log10(mid / (mid + side)))
 
 
 if __name__ == "__main__":

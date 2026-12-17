@@ -54,6 +54,8 @@ int usage() {
     std::fputs("Usage: portable_dsp_stereo_echo dry|stereo|ping-pong NEW.wav [BPM NOTE [RIGHT]]\n"
                "       portable_dsp_stereo_echo tape NEW.wav BPM NOTE [FEEDBACK_PERCENT WET_PERCENT]\n"
                "Feedback 0..95, wet 0..100 (integer percentages, default 50 each).\n"
+               "       portable_dsp_stereo_echo chorus NEW.wav [RATE_CENTIHZ DEPTH_MS PHASE_DEG WET_PERCENT]\n"
+               "Chorus: 1..500, 0..10, 0..180, 0..100 (integers; defaults 40 3 90 40).\n"
                "BPM 20..400, up to 3 decimal places. NOTE: 1/4, 1/8, 1/16; append . or t.\n"
                "Only stereo accepts RIGHT. Dry takes no timing arguments.\n", stderr);
     return 2;
@@ -110,8 +112,8 @@ struct Echo {
     }
 };
 
-// Percentages are whole numbers. Do not accept partial parses or signs.
-int percent(std::string_view text) {
+// Control values are whole numbers. Do not accept partial parses or signs.
+int unsigned_setting(std::string_view text) {
     if (text.empty() || text.size() > 3) return -1;
     int value = 0;
     for (char c : text) {
@@ -120,6 +122,56 @@ int percent(std::string_view text) {
     }
     return value;
 }
+
+// Both processors reserve at least one frame beyond the longest tap.
+float tap(const Audio& history, std::size_t cursor, std::size_t ch, double delay) noexcept {
+    const auto whole = static_cast<std::size_t>(delay);
+    const double fraction = delay - whole;
+    const auto newer = (cursor + history.size() - whole) % history.size();
+    const auto older = newer ? newer - 1 : history.size() - 1;
+    return static_cast<float>((1 - fraction) * history[newer][ch] + fraction * history[older][ch]);
+}
+
+struct Chorus {
+    Audio history;
+    std::size_t cursor = 0, phase = 0, speed = 0;
+    double depth = 0, offset = 0;
+    float wet = 0;
+
+    bool prepare(int centihz, int depth_ms, int degrees, int mix) {
+        if (centihz < 1 || centihz > 500 || depth_ms < 0 || depth_ms > 10 ||
+            degrees < 0 || degrees > 180 || mix < 0 || mix > 100) return false;
+        history.assign(25 * rate / 1000 + 2, Frame{});
+        cursor = phase = 0;
+        speed = static_cast<std::size_t>(centihz);
+        depth = depth_ms * rate / 1000.0;
+        offset = degrees * 3.141592653589793 / 180;
+        wet = mix / 100.0f;
+        return true;
+    }
+
+    bool process(Frame* audio, std::size_t frames) noexcept {
+        if (history.empty() || frames > capacity || (!audio && frames)) return false;
+        for (std::size_t i = 0; i < frames; ++i)
+            for (float x : audio[i])
+                if (!(std::abs(x) <= 1)) return false;
+
+        // Integer phase units avoid drift. Only the dry input enters the delay.
+        constexpr std::size_t cycle = 100 * rate;
+        for (std::size_t i = 0; i < frames; ++i) {
+            const double angle = 6.283185307179586 * phase / cycle;
+            history[cursor] = audio[i];
+            for (std::size_t ch = 0; ch < 2; ++ch) {
+                const double delay = 0.015 * rate + depth * std::sin(angle + ch * offset);
+                const float voice = tap(history, cursor, ch, delay);
+                audio[i][ch] = (1 - wet) * audio[i][ch] + wet * voice;
+            }
+            if (++cursor == history.size()) cursor = 0;
+            phase = (phase + speed) % cycle;
+        }
+        return true;
+    }
+};
 
 struct Tape {
     Audio history;
@@ -150,14 +202,9 @@ struct Tape {
             // Common transport, independent channels. Both LFOs repeat after 10 seconds.
             const double angle = 6.283185307179586 * phase / rate;
             const double delay = center + 48 * std::sin(0.7 * angle) + 4 * std::sin(6.1 * angle);
-            const auto whole = static_cast<std::size_t>(delay);
-            const double fraction = delay - whole;
-            const auto newer = (cursor + history.size() - whole) % history.size();
-            const auto older = newer ? newer - 1 : history.size() - 1;
             Frame echo{};
             for (std::size_t ch = 0; ch < 2; ++ch)
-                echo[ch] = static_cast<float>((1 - fraction) * history[newer][ch] +
-                                              fraction * history[older][ch]);
+                echo[ch] = tap(history, cursor, ch, delay);
             // Unity small-signal gain keeps the loop stable. Only repeats are coloured.
             if (!portable_dsp::process_tanh_saturation(echo.data(), 2, {1, 0.24f, 1}) ||
                 !tone.process(echo.data(), 1)) return false;
@@ -178,6 +225,42 @@ bool run(Processor& echo, Audio& audio, std::size_t block) {
     for (std::size_t i = 0; i < audio.size(); i += block)
         if (!echo.process(audio.data() + i, std::min(block, audio.size() - i))) return false;
     return true;
+}
+
+bool check_chorus() {
+    Audio source(rate * 3);
+    for (std::size_t i = 0; i < source.size(); i += 173) source[i][0] = 0.75f;
+    Audio a = source, b = source;
+    Chorus chorus;
+    if (!chorus.prepare(500, 10, 180, 100) || !run(chorus, a, 37) ||
+        !chorus.prepare(500, 10, 180, 100) || !run(chorus, b, 512) || a != b) return false;
+    bool audible = false;
+    for (const auto& frame : a) {
+        if (frame[1] != 0 || !(std::abs(frame[0]) <= 0.75f)) return false;
+        if (frame[0] > 0.25f) audible = true;
+    }
+    if (!audible || !chorus.prepare(1, 0, 0, 100) || !run(chorus, source, 256)) return false;
+    for (std::size_t i = 0; i < source.size(); ++i)
+        if (source[i][0] != (i >= 720 && (i - 720) % 173 == 0 ? 0.75f : 0.0f)) return false;
+    return true;
+}
+
+// Identical input on both sides makes the effect of phase offset audible.
+Audio chords() {
+    constexpr int notes[][3] = {{57, 60, 64}, {53, 57, 60}, {55, 59, 62}, {52, 55, 60}};
+    constexpr std::size_t length = rate * 3 / 2;
+    Audio audio(length * 4);
+    for (std::size_t i = 0; i < audio.size(); ++i) {
+        const double t = double(i % length) / rate;
+        const double envelope = std::clamp(std::min(t * 20, (1.45 - t) * 4), 0.0, 1.0);
+        double sum = 0;
+        for (int note : notes[i / length]) {
+            const double angle = 6.283185307179586 * 440 * std::exp2((note - 69) / 12.0) * t;
+            sum += std::sin(angle) + 0.35 * std::sin(2 * angle) + 0.15 * std::sin(3 * angle);
+        }
+        audio[i].fill(static_cast<float>(0.12 * envelope * sum));
+    }
+    return audio;
 }
 
 bool check_tape() {
@@ -263,12 +346,32 @@ void write(const char* path, const Audio& audio) {
         return true;
     });
 }
+
+int save(const char* path, const Audio& audio) {
+    try {
+        write(path, audio);
+    } catch (const wave_output::WaveError& e) {
+        std::fprintf(stderr, "%s\n", e.message);
+        return 3;
+    }
+    return 0;
+}
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 1) return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() ? 0 : 1;
+    if (argc == 1) return check(Mode::stereo) && check(Mode::ping_pong) && check_tape() && check_chorus() ? 0 : 1;
     if (argc < 3) return usage();
     const std::string_view name(argv[1]);
+    if (name == "chorus") {
+        if (argc != 3 && argc != 7) return usage();
+        Chorus chorus;
+        if (!(argc == 3 ? chorus.prepare(40, 3, 90, 40)
+                        : chorus.prepare(unsigned_setting(argv[3]), unsigned_setting(argv[4]),
+                                         unsigned_setting(argv[5]), unsigned_setting(argv[6])))) return usage();
+        Audio audio = chords();
+        if (!run(chorus, audio, 256)) return 1;
+        return save(argv[2], audio);
+    }
     const bool tape_mode = name == "tape";
     if (tape_mode) {
         if (argc != 5 && argc != 7) return usage();
@@ -289,18 +392,13 @@ int main(int argc, char** argv) {
     Audio audio = phrase();
     if (tape_mode) {
         Tape tape;
-        if (!tape.prepare(left, argc == 7 ? percent(argv[5]) : 50,
-                          argc == 7 ? percent(argv[6]) : 50)) return usage();
+        if (!tape.prepare(left, argc == 7 ? unsigned_setting(argv[5]) : 50,
+                          argc == 7 ? unsigned_setting(argv[6]) : 50)) return usage();
         if (!run(tape, audio, 256)) return 1;
     } else if (name != "dry") {
         Echo echo;
         if (!echo.prepare(ping ? Mode::ping_pong : Mode::stereo, left, right,
                           0.5f, 0.5f) || !run(echo, audio, 256)) return 1;
     }
-    try {
-        write(argv[2], audio);
-    } catch (const wave_output::WaveError& e) {
-        std::fprintf(stderr, "%s\n", e.message);
-        return 3;
-    }
+    return save(argv[2], audio);
 }
