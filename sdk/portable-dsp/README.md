@@ -4828,3 +4828,22 @@ python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --ba
 ![Measured gain at 20 frequencies](examples/c-api/eq-response.svg)
 
 250 Hz → −5.975 dB · 3 kHz → +4.956 dB
+
+## Crossfade two EQ settings
+
+Run the installed C++ example with a new WAV path. Both eight-band banks process every stereo frame. The mix moves from dark to bright over 500 ms and reverses direction twice around 2.25 s. A new ramp starts at the current mix. Only the mix changes, with no per-band edits or host integration.
+
+[`eq_morph.cpp`](examples/standalone/eq_morph.cpp)
+
+```sh
+cmake --build example-build --target portable_dsp_eq_morph
+ctest --test-dir example-build -R eq_morph --output-on-failure
+./example-build/portable_dsp_eq_morph morph.wav
+```
+
+```text
+A ── EQ × 8 ── × (1 − mix) ──┐
+                              + ── morph.wav
+B ── EQ × 8 ── × mix ─────────┘
+mix   0 → 1 → 0.75 → 1 → 0
+```

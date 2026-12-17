@@ -1,4 +1,16 @@
 {
+  "C++のEQ切り替えをWindows x64で検証し、37フレームと512フレームの分割でステレオ192,000フレームの出力が一致しました。実機再生は未検証です。": {
+    "en": "The C++ EQ crossfade matched across 37- and 512-frame blocks for 192,000 stereo frames on Windows x64. Hardware playback remains untested.",
+    "ja": "C++のEQ切り替えをWindows x64で検証し、37フレームと512フレームの分割でステレオ192,000フレームの出力が一致しました。実機再生は未検証です。",
+    "es": "El fundido de EQ en C++ produjo 192 000 tramas estéreo idénticas con bloques de 37 y 512 en Windows x64. No se probó la reproducción física.",
+    "zh": "在 Windows x64 上，C++ 均衡交叉淡化以 37 帧和 512 帧分块时，192,000 帧立体声输出一致。尚未验证硬件播放。"
+  },
+  "The standalone C++ EQ example crossfades two fixed eight-band settings at 48 kHz. The public SDK and C ABI are unchanged.": {
+    "en": "The standalone C++ EQ example crossfades two fixed eight-band settings at 48 kHz. The public SDK and C ABI are unchanged.",
+    "ja": "単体C++例は48 kHzで2組の固定8バンドEQをクロスフェードします。公開SDKとC ABIに変更はありません。",
+    "es": "El ejemplo independiente de C++ mezcla dos ajustes fijos de ocho bandas a 48 kHz. El SDK público y la ABI de C no cambian.",
+    "zh": "独立 C++ 示例以 48 kHz 在两组固定八段均衡设置间交叉淡化。公开 SDK 和 C ABI 保持不变。"
+  },
   "SDK 1.1.19 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.": {
     "en": "SDK 1.1.19 is a compatible SDK release for OSTF 6.0.0. The nine stable SDK 1.0 operations and existing native ABI revisions carry forward.",
     "ja": "SDK 1.1.19はOSTF 6.0.0に対応する正式リリースです。SDK 1.0の安定した9操作と既存のネイティブABIの版を引き継ぎます。",

@@ -2698,3 +2698,5 @@ TypeScript・PythonのCore参照検査は5.4.0、6.0.0-draft.1、候補6.0.0の�
 候補OSTFPの既存Audio Comp選択はTypeScriptとPythonで保存できる。選択解除、既存出力のミュート、Productionハッシュの更新をソースSDKで確認済み。付随文書を持つパッケージの編集とRender生成は未対応。
 
 [オフラインのパラメトリックEQ](../sdk/portable-dsp/README.md#parametric-eq-wav) · モノラルとステレオのPCM16・PCM24に対応。32ビット容器の24ビット音声は3バイト詰めで保存します。メタデータの複製とリアルタイム制御は対象外です。
+
+単体C++例は48 kHzで2組の固定8バンドEQをクロスフェードします。公開SDKとC ABIに変更はありません。

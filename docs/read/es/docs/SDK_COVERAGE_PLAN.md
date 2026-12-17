@@ -2722,3 +2722,5 @@ La inspección de Core en TypeScript y Python cubre referencias locales de letra
 Las opciones de audio comp existentes para el candidato OSTFP se pueden almacenar en TypeScript y Python. Desactivar la opción, mutir la salida existente y actualizar el hash de producción se ha confirmado con SDK de fuente. La edición de los paquetes y la generación de Render con documentos acompañados no son compatibles.
 
 [Ecualizador paramétrico sin conexión](../sdk/portable-dsp/README.md#parametric-eq-wav) · PCM16 y PCM24 mono o estéreo. La entrada de 24 bits en 32 se guarda en tres bytes. Sin copia de metadatos ni automatización en tiempo real.
+
+El ejemplo independiente de C++ mezcla dos ajustes fijos de ocho bandas a 48 kHz. El SDK público y la ABI de C no cambian.

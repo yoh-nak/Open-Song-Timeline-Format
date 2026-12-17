@@ -1,4 +1,12 @@
 {
+  "portableDspEqMorph": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "21d2a7012051711b51048217d4f4090c32c96cf8",
+    "source": "sdk/portable-dsp/examples/standalone/eq_morph.cpp",
+    "verified": "Windows x64 Clang 23.1.6 Release, installed C++ library, CTest passed with 192000 stereo frames at 48 kHz and absolute error <= 1e-7 against separately filtered paths. PCM16 demo and three offline EQ regression tests passed with the fresh build.",
+    "pending": "Device timing, other platforms and individual band automation unverified.",
+    "next": "ctest --test-dir example-build -R eq_morph --output-on-failure"
+  },
   "sdk1120Candidate": {
     "baseCommit": "7078dbbaba9b4607b6b528a401161adf8a6ad191",
     "status": "candidate",

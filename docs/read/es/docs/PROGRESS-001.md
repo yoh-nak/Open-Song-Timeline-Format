@@ -1119,3 +1119,5 @@ En cada trabajo se añaden las siguientes,`STATUS.json` A continuación, se actu
 No te preocupes por agregar automaticamente las fechas o los resultados de éxito, sino por registrar el contenido real del trabajo.
 
 [Ecualizador paramétrico sin conexión](../sdk/portable-dsp/README.md#parametric-eq-wav) · Se superaron tres pruebas en Windows x64. Los bloques de 37 y 512 fotogramas produjeron archivos idénticos byte a byte.
+
+El fundido de EQ en C++ produjo 192 000 tramas estéreo idénticas con bloques de 37 y 512 en Windows x64. No se probó la reproducción física.

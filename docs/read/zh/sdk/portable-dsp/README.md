@@ -4971,3 +4971,22 @@ python portable_dsp_parametric_eq_wav.py LIBRARY eq-demo/dry.wav result.wav --ba
 ![20 个频率的实测增益](../../../../../sdk/portable-dsp/examples/c-api/eq-response.svg)
 
 250 Hz → −5.975 dB · 3 kHz → +4.956 dB
+
+## 在两组均衡设置之间交叉淡化
+
+使用新 WAV 路径运行链接已安装库的 C++ 示例。两组八段均衡器持续处理每一帧立体声。音色在 500 毫秒内从暗变亮，在约 2.25 秒处两次改变方向，每次从当前混合比例继续。只改变混合比例，不涉及单段参数编辑或宿主集成。
+
+[`eq_morph.cpp`](../../../../../sdk/portable-dsp/examples/standalone/eq_morph.cpp)
+
+```sh
+cmake --build example-build --target portable_dsp_eq_morph
+ctest --test-dir example-build -R eq_morph --output-on-failure
+./example-build/portable_dsp_eq_morph morph.wav
+```
+
+```text
+A ── EQ × 8 ── × (1 − mix) ──┐
+                              + ── morph.wav
+B ── EQ × 8 ── × mix ─────────┘
+mix   0 → 1 → 0.75 → 1 → 0
+```
