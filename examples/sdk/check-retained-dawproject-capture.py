@@ -24,7 +24,7 @@ FLOAT_WAVE_SUBTYPE = bytes.fromhex("0300000000001000800000aa00389b71")
 
 
 class ReceivingHandoffError(ValueError):
-    def __init__(self, code, cause, project_digest, *, member_path=None, target_id=None, pointer=None):
+    def __init__(self, code, cause, project_digest, *, member_path=None, target_id=None, pointer=None, timeline_frame=None):
         super().__init__(cause)
         finding = {"code": code, "cause": cause}
         if member_path is not None:
@@ -33,6 +33,8 @@ class ReceivingHandoffError(ValueError):
             finding["targetId"] = target_id
         if pointer is not None:
             finding["pointer"] = pointer
+        if timeline_frame is not None:
+            finding["timelineFrame"] = timeline_frame
         self.report = {"status": "refused", "dawprojectSha256": project_digest, "findings": [finding]}
 
 
@@ -144,12 +146,21 @@ def check_host_timeline(receipt, report):
     if not isinstance(stages, list) or len(stages) != len(expected_stages):
         names = ", ".join(stage for stage, _ in expected_stages)
         raise ValueError(f"Provide the receiving host's observations in order: {names}.")
-    for row, (stage, expected) in zip(stages, expected_stages, strict=True):
+    for index, (row, (stage, expected)) in enumerate(zip(stages, expected_stages, strict=True)):
         if not isinstance(row, dict) or row.get("stage") != stage:
             raise ValueError(f"Expected the {stage} stage in the receiving timeline receipt.")
         actual = row.get("clipFrameRange")
         if (not isinstance(actual, list) or any(type(value) is not int for value in actual)
                 or actual != expected):
+            if input_mode == "native-resave":
+                valid_range = (isinstance(actual, list) and len(actual) == 2
+                               and all(type(value) is int for value in actual) and 0 <= actual[0] < actual[1])
+                raise ReceivingHandoffError(
+                    "HANDOFF_CLIP_RANGE_CHANGED" if valid_range else "SDK.INVALID_STRUCTURE",
+                    f"The receiving host's {stage} stage has a different clip range.",
+                    report["dawprojectSha256"], member_path="receiving-timeline.json", target_id="retained-clip",
+                    pointer=f"/stages/{index}/clipFrameRange",
+                )
             raise ValueError(f"The receiving host's {stage} stage has a different clip range.")
     return {"format": HOST_TIMELINE_FORMAT, "inputMode": input_mode, "stages": [row["stage"] for row in stages],
             "basis": "declared-host-timeline-observations", **transition}

@@ -124,8 +124,15 @@ class RetainedReceivingTimelineTests(unittest.TestCase):
                 receiver.check_host_timeline({**receipt, "previousSavedHostProjectSha256": invalid}, REPORT)
             self.assertEqual(error.exception.report["findings"][0]["pointer"], "/previousSavedHostProjectSha256")
         bad_stages = [stages[0], {**stages[1], "clipFrameRange": [first + 1, end + 1]}, stages[-1]]
-        with self.assertRaisesRegex(ValueError, "edit stage has a different clip range"):
+        with self.assertRaises(receiver.ReceivingHandoffError) as moved:
             receiver.check_host_timeline({**receipt, "stages": bad_stages}, REPORT)
+        diagnostic = moved.exception.report["findings"][0]
+        self.assertEqual(diagnostic["code"], "HANDOFF_CLIP_RANGE_CHANGED")
+        self.assertEqual(diagnostic["pointer"], "/stages/1/clipFrameRange")
+        bad_stages[1]["clipFrameRange"] = [True, end]
+        with self.assertRaises(receiver.ReceivingHandoffError) as malformed:
+            receiver.check_host_timeline({**receipt, "stages": bad_stages}, REPORT)
+        self.assertEqual(malformed.exception.report["findings"][0]["code"], "SDK.INVALID_STRUCTURE")
 
     def test_evidence_reuses_only_the_saved_exporter_version(self):
         payload = exporter.dawproject_payload(b"fixture", 12000, 30000, application_version="1.0.0")

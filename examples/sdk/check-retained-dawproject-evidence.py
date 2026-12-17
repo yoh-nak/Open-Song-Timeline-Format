@@ -138,7 +138,12 @@ def verify(directory, *, expected_archive_sha256=None, expected_receipt_sha256=N
             verified_render_subjects=expected_export.get("retainedRenderSubjects"),
         )
         if not result["matches"]:
-            raise ValueError(f"The reopened {channel} channel differs at frame {result['firstDifferentTimelineFrame']}.")
+            frame = result["firstDifferentTimelineFrame"]
+            raise CAPTURE.ReceivingHandoffError(
+                "HANDOFF_RENDER_CHANGED", f"The reopened {channel} channel differs at frame {frame}.",
+                result["dawprojectSha256"], member_path="reopened.wav", target_id="retained-clip",
+                timeline_frame=frame,
+            )
         results[channel] = result
 
     report = {"scope": "direct-dawproject-retained-pcm-evidence-replay", "targetFrameRange": [first, end],

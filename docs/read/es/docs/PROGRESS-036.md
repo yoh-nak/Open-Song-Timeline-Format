@@ -425,6 +425,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-17--外部プリセットの復旧再検査"></a>
 ## 2026-12-17 — Recuperación y repetición con presets externos
 
+El receptor rechazó un guardado de Transit tras mover el clip del fotograma 12 000 al 24 000. Cambiar solo la posición declarada tampoco pasó la comprobación de la mezcla en el fotograma 12 005. Tras Deshacer y volver a guardar, coincidieron los 96 000 fotogramas estéreo a 48 kHz y el vínculo se verificó en otro proceso.
+
 En Transit 0.7.6 se agregó una pista MIDI vacía, se guardó como otro proyecto y se reabrió en un proceso independiente. Se conservó la pista nueva y coincidieron los 96 000 fotogramas PCM estéreo a 48 kHz y la posición del clip. El vínculo nuevo requirió el guardado anterior y su vínculo. Se rechazó un guardado previo que no coincidía.
 
 El receptor escribe el vínculo de sustitución tras comprobar ambos guardados nativos y el vínculo anterior. Se verificó la transferencia con dos capturas de DAW archivadas y se rechazaron vínculos de otro guardado o de un archivo de origen distinto.

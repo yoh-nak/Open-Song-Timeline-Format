@@ -1,4 +1,69 @@
 {
+  "sdkRetainedDawprojectMoveUndo": {
+    "baseCommit": "9b8989ee771cd5838edf3c8b7e87e7661c8bc053",
+    "status": "verified-reference-preview",
+    "sdkBaseline": "1.1.21",
+    "verification": [
+      "Windows: 25 receiving timeline tests.",
+      "Live Transit 0.7.6 Windows x64, clip moved from [12000,42000) to [24000,54000), then Undo. Both native files reopened in separate processes.",
+      "The replacement check refused the moved capture. When only its declared range was restored in a test copy, the render differed at frame 12005. The Undo capture matched all 96000 stereo Float32 frames and yielded a binding for the new native save."
+    ],
+    "measurement": {
+      "previousSave": "deeccdc0b80da8787da01c796697954f8ea0ea0636349a0f858f966b64b5d546",
+      "sourceWavPcmSha256": "be5d4d50c7e43a9607dd9755620efbd9324e95983ca6183e5fcecdbd1321271d",
+      "sampleRateHz": 48000,
+      "hostBinarySha256": "5c5ef774bb759d7184a4ec29b06e80f137ece55dc7285eb35fc2b5b15c9bce48",
+      "movedRange": [
+        24000,
+        54000
+      ],
+      "restoredRange": [
+        12000,
+        42000
+      ],
+      "moved": {
+        "projectSha256": "4682333c96148496071219d2643d3e334317ae8b39309f33534c8f2679fc46f5",
+        "pcmSha256": "aec7281249192eb04d23712b435c9a3bef1878c68681aee8728b4954d9acaf9d"
+      },
+      "recovered": {
+        "projectSha256": "1a2c5531f2b4a76fe8b62b6a1e9a11a783430be6933ed297d11e01c65810ab36",
+        "pcmSha256": "be5d4d50c7e43a9607dd9755620efbd9324e95983ca6183e5fcecdbd1321271d"
+      }
+    },
+    "diagnostics": {
+      "moved": {
+        "code": "HANDOFF_CLIP_RANGE_CHANGED",
+        "cause": "The receiving host's edit stage has a different clip range.",
+        "memberPath": "receiving-timeline.json",
+        "targetId": "retained-clip",
+        "pointer": "/stages/1/clipFrameRange"
+      },
+      "falseTimeline": {
+        "code": "HANDOFF_RENDER_CHANGED",
+        "cause": "The reopened left channel differs at frame 12005.",
+        "memberPath": "reopened.wav",
+        "targetId": "retained-clip",
+        "timelineFrame": 12005
+      },
+      "afterUndo": {
+        "status": "verified",
+        "savedProject": {
+          "sha256": "1a2c5531f2b4a76fe8b62b6a1e9a11a783430be6933ed297d11e01c65810ab36",
+          "byteLength": 8159
+        }
+      },
+      "sourceSaveUnchanged": true
+    },
+    "cleanup": {
+      "removed": "Nine regenerable PDBs under artifacts/rust-detached-crate-c9ad705b63044a2382486073f5636aa7/target/debug/{deps,examples}",
+      "removedFileBytes": 60600320,
+      "freeBytesBefore": 205111296,
+      "freeBytesAfter": 258686976,
+      "note": "Kept native evidence, crate, binaries and logs. Test outputs written on E."
+    },
+    "pending": "Undo and clip-move measurements cover one live host. A second independent host and verified acceptance of an intentionally changed render remain open.",
+    "next": "Verify the same move and Undo in an independent host, and separate a stale binding from a newly authorized changed arrangement."
+  },
   "sdkRetainedDawprojectNativeResave": {
     "baseCommit": "abf0cc99d3492c491edda88b0f8703e35aec8044",
     "status": "verified-reference-preview",
