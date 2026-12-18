@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMelisma": {
+    "branch": "develop",
+    "verifiedCommit": "3def8e1f9bc68220a7216db8b9e76e69096ab957",
+    "scope": "Optional ipa-choice/3 multi-note ownership on unchanged standalone Core 6.0.0 and offline-singing/0.2",
+    "guide": "examples/sdk/offline-singing/melisma.md",
+    "checks": "Windows Python check_melisma.py, check_timing.py, check_choices.py, check_mapping.py, strict CLI WAV comparison and relative guide links",
+    "result": "D4, F4+50 cents and A4-25 cents measured at 293.67, 359.46 and 433.69 Hz. Three equal gates matched a held note byte for byte. Incremental and full WAVs matched for both voices.",
+    "unverified": "Naturalness, external engine continuity, real time and language coverage",
+    "next": "Run python examples/sdk/offline-singing/check_melisma.py with sdk/python/src on PYTHONPATH. Test explicit multi-note holds with a single timed vowel lacking per-note event IDs."
+  },
   "offlineSingingTiming": {
     "branch": "develop",
     "verifiedCommit": "415018cf866bfc0d7cefc1e4c0ce42c41c243735",
