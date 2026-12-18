@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingZBlend": {
+    "branch": "develop",
+    "verifiedCommit": "a6a94798dab3550dc76472430c593369e35fd854",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --fricative-z --z-blend",
+    "guide": "examples/sdk/offline-singing/z-blend.md",
+    "checks": "check_z_blend.py, check_z_slide.py, localized links, anchors and eight measured pairs against measurements.json passed",
+    "result": "48 kHz かぜのこえ: aligned adjacent 5 ms peak RMS differences (dB) up 5.41→2.55 and 2.40→1.99, down 5.41→2.57 and 5.10→1.75. Also improved across 1 ms strides. Exact central 71 ms of z, following vowel, lower PCM, resumes and incremental mix. Compact 200-frame timing retained.",
+    "unverified": "Perceived naturalness, broader languages, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_z_blend.py. Compare sustained vowels across pitches and singers for periodic level pumping and excessive vibrato."
+  },
   "offlineSingingZSlide": {
     "branch": "develop",
     "verifiedCommit": "31f8932b11702628b1593aa39ee567733b523036",
