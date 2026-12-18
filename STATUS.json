@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMoraStop": {
+    "branch": "develop",
+    "verifiedCommit": "e7915a1dc650d1136d846171981c91588a58b3c5",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --mora-nasal --velar-g --mora-stop",
+    "guide": "examples/sdk/offline-singing/mora-stop.md",
+    "checks": "check_mora_stop.py, check_velar_g.py and check_mora_release.py passed. Checked guide links, gates, audio paths and rounded measurements.",
+    "result": "おんがくを ɴ to ɡ at frame 102000, 48 kHz. Boundary sample delta 8155 to 521, first 5 ms RMS 9405 to 8063. Two profiles, source phase probes, pitch curve guards, exact resumes and partial mix. New optional +mora-stop/1 state.",
+    "unverified": "Listening, general language support, real time and external engines. Explicit k u for both singers. d and b tested for source pitch only. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_mora_stop.py. Compare author-specified k ɯ across singer inventories and retain source IPA and diagnostics."
+  },
   "offlineSingingMoraRelease": {
     "branch": "develop",
     "verifiedCommit": "c96d5b67fd05029dd1aac956b34671efeed81d7b",
