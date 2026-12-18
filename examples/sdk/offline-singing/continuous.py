@@ -43,9 +43,11 @@ def coefficients(frequencies):
     return result
 
 
-def glottal_pulse(phase, air):
+def glottal_pulse(phase, air, softness=0.):
     """Derivative of a raised-cosine opening and a faster closure, then a closed phase."""
-    opening, closing = .53, .135
+    # Lengthen closure while keeping the centre of the closing pulse fixed.
+    # This reduces its high harmonics without moving the strongest pulse.
+    opening, closing = .53 - .055*softness, .135 + .11*softness
     if phase < opening:
         angle = math.pi * phase / opening
         flow = .5 * (1 - math.cos(angle))
@@ -57,7 +59,7 @@ def glottal_pulse(phase, air):
     else:
         return 0.
     # Balance the signed areas and gate aspiration by the instantaneous airflow.
-    return .30 * pulse + .045 * flow * air
+    return .30 * pulse + (.045 + .15*softness) * flow * air
 
 
 # Resonance centers and attenuation of the three oral resonators.
@@ -165,6 +167,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ɸ"}.intersection(caps["supportedIPA"])
     dynamics = caps["range"].get("stateFormat") == "glottal-phrase-state-le/1"
+    soft_end = "-softend" in caps["engineId"]
     if dynamics:
         codec = PHRASE_STATE
         initial = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0, 0)
@@ -273,6 +276,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             release = min(864, (stop-start)//2)
             if dynamics:
                 ending = min(PHRASE_END, (stop-start)//2)
+        soften = soft_end and ending and symbol in vowels and ending >= RATE//20
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
@@ -312,7 +316,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 gain = min(gain, remaining * remaining * (3 - 2 * remaining))
             if glottal:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
-                drive = glottal_pulse(phase, seed / 2**31 - 1)
+                softness = _ease(1 - (stop-frame)/ending) if soften and frame > stop-ending else 0.
+                drive = glottal_pulse(phase, seed / 2**31 - 1, softness)
             else:
                 drive = 2*phase - 1
                 if phase < step:
@@ -427,7 +432,11 @@ if __name__ == "__main__":
                         help="add timed IPA ɸ with lip friction and breath release")
     parser.add_argument("--phrase-dynamics", action="store_true",
                         help="shape contiguous singing, held vowels and phrase endings")
+    parser.add_argument("--soft-ending", action="store_true",
+                        help="soften vocal fold closure and add air on phrase-final vowels")
     args = parser.parse_args()
+    if args.soft_ending and not args.phrase_dynamics:
+        parser.error("--soft-ending requires --phrase-dynamics")
     if args.phrase_dynamics and not args.glottal:
         parser.error("--phrase-dynamics requires --glottal")
     if args.bilabial and not args.glottal:
@@ -481,6 +490,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrase/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(PHRASE_END, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat="glottal-phrase-state-le/1"))
+    if args.soft_ending:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:
