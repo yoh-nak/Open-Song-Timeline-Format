@@ -1,4 +1,32 @@
 {
+  "sdkInstalledRestoreRecovery": {
+    "status": "verified-installed-reference-recovery",
+    "baseCommit": "f0296c155b94737d416e759f3b23a23a3fcff786",
+    "branch": "develop",
+    "source": "examples/sdk/replay-retained-opening-acceptance.py",
+    "operatingSystem": "Windows x64",
+    "receiptSha256": "a9b219316335722f5b5b23216082764da9964af2166ce7672b1c6693bf5c41e7",
+    "bundleSha256": "3ce50bca11140f5db2fb7843081f3ca6187e07bf2efc6f052d0fc32c9ecf70ee",
+    "published125CompatibilitySha256": "be196670f8d37829f2221701ca7064cf671b3af38c09f54afbe21d138447ad0e",
+    "wavSha256": "51f5b9e70e59f2c8c56a56fa8594c466d5447ac0b88312530d948fa3b16db8d8",
+    "verification": "Installed development npm and wheel passed 14 restore conditions, malformed pin refusal, and the same acceptance ZIP review across Python, JavaScript and Package C. The operation preserves the original input and an occupied output, and restored PCM matches after reopen and Undo.",
+    "scope": "Reference host and preview assessment. Does not declare native plug-in loading or real-time execution.",
+    "next": "Keep the 1.1.26 release commit 0159bf643 fixed and wait for explicit approval of the stable patch. Archive evidence and compatibility reports before any later independent implementation."
+  },
+  "sdkNativeRestorePreflight": {
+    "status": "verified-preview-two-language-native-restore-preflight",
+    "baseCommit": "f0296c155b94737d416e759f3b23a23a3fcff786",
+    "branch": "develop",
+    "source": [
+      "sdk/python/src/ostf_sdk/_ostfp_native_restore.py",
+      "sdk/typescript/src/ostfp-native-restore.ts",
+      "examples/sdk/check-native-restore-preflight.py",
+      "examples/sdk/check-native-restore-preflight.mjs"
+    ],
+    "verification": "TypeScript compiled. Python and JavaScript Plugin entry points reported equal decisions, diagnostics, original archive identity and any bound state identity across 14 fixture conditions including namespace, plus malformed pin refusal. No native loading, audio playback or retained-route equivalence is asserted by this preview.",
+    "next": "Connect the shared assessment to the receipt-bound native restore and retained-audio example using an independent host scan and device readback. The fixed 1.1.26 candidate remains 0159bf643 and does not include this API.",
+    "receiptSha256": "3fbd50b2169f69ba039ee4985e6678a6cdf300034cc8254821fbed875c2cf56c"
+  },
   "sdkRetainedOpeningPortableReplay": {
     "status": "verified-independent-distribution-replay",
     "baseCommit": "0159bf6434014490d4cf7cf827162986665b831e",

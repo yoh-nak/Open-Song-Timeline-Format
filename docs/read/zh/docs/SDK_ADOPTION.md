@@ -277,6 +277,8 @@ python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip -
 
 报告核验原始 ZIP、诊断字段和已核验的乐谱概览。它还在临时播放检查点测试预设缺失、字节不符及恢复，并核验重新打开及撤销后得到相同的 WAV。验收 ZIP 和源工程只读。
 
+安装带原生恢复预检的开发版后，可加上 `--check-native-restore`。参考宿主对比渲染器缺失、匹配及归档过期。提供正确预设后，重新打开和撤销时均可再现同一个保留 WAV。目标文件已存在时返回 `HANDOFF_OUTPUT_EXISTS` 并保留原字节。
+
 <a id="compare-portable-captures-across-operating-systems"></a>
 ### 跨操作系统比较可移植的验收记录
 
@@ -289,6 +291,17 @@ python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip -
 ```sh
 python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT \
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
+```
+
+<a id="check-native-restore-before-loading-a-plug-in"></a>
+### 加载插件前检查原生状态恢复
+
+将已检查的 OSTFP、已核验的归档哈希、通道 ID、设备 ID 及接收宿主观察到的渲染器传给 `assessOstfpNativeRestore` 或 `assess_ostfp_native_restore`。扫描完成却无匹配时传入 `renderer: null`。结果把已保存状态的哈希和字节长度绑定到设备，拒绝时返回稳定的代码和请求位置。
+
+渲染器匹配时返回 `requires-check` 和 `apply-and-verify-native-state`。如果保存了版本，但宿主未提供版本或版本不同，则返回 `renderer-version-review-required`。宿主据此决定是否尝试恢复，并随后核验状态回读或试听。保留音频需单独核验渲染和输入之间的对应关系。
+
+```sh
+python examples/sdk/check-native-restore-preflight.py
 ```
 
 <a id="capability-and-diagnostic-contract"></a>

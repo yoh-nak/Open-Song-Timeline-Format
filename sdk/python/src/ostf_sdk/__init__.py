@@ -375,6 +375,7 @@ from ._tool_scale_host import DraftOstfpScaleHost, DraftOstfpScaleSelection, Dra
 __all__ += ["DraftOstfpScaleHost", "DraftOstfpScaleSelection", "DraftOstfpScaleSnapshot"]
 from ._dsp_fallback_replacement import DraftDspFallbackReplacement, verify_draft_dsp_fallback_replacement
 __all__ += ["DraftDspFallbackReplacement", "verify_draft_dsp_fallback_replacement"]
+from ._ostfp_native_restore import assess_ostfp_native_restore
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory, inspect_supplied_ostfp_external_asset
 from ._expression import interpret_expression_velocity, sample_expression_source_lane
 from ._implementation_profile import record_packaged_equality_observation
@@ -419,7 +420,7 @@ __all__.extend(("PhraseCandidate", "PhraseCoreOutput", "PhraseGenerationRequest"
                 "materialize_phrase_candidate"))
 __all__.append("record_packaged_equality_observation")
 __all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
-__all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]
+__all__ += ["assess_ostfp_native_restore", "inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]
 from ._package import (OstfpProductionHostExtension, add_candidate_production_host_extension, remove_candidate_production_host_extension,
                        CandidateAudioCompRenderReference, CandidateAudioCompSelectionInspection, inspect_candidate_audio_comp_selection, inspect_ostfp_audio_comp_selection, write_candidate_audio_comp_selection, write_ostfp_audio_comp_selection, inspect_ostfp_production_host_extension, replace_candidate_production_host_extension, transfer_reviewed_production_host_extension,
                        OstfpVelocityEditReview, OstfpVelocityEditReviewError, OstfpVelocityEditScope,

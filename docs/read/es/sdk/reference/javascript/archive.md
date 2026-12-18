@@ -16,6 +16,7 @@ Abrir proyectos y resolver recursos
 | [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
 | [addOstfpScoreSubtitle](#addostfpscoresubtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
 | [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [assessOstfpNativeRestore](#assessostfpnativerestore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
 | [bindOstfpProductionWave](#bindostfpproductionwave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
@@ -153,6 +154,26 @@ await appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId
 **Devuelve** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L3564) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assessOstfpNativeRestore
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#assessostfpnativerestore) · [JA](../../../../ja/sdk/reference/javascript/archive.md#assessostfpnativerestore) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#assessostfpnativerestore)
+
+**Cuándo usarla**　Comprueba los requisitos antes de restaurar el estado de un complemento en otro host.
+
+**Qué se obtiene**　Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Vincula el motor observado por el host con un dispositivo guardado activo y un archivo exacto.
+
+~~~js
+await assessOstfpNativeRestore(project, request)
+~~~
+
+**Devuelve** `Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...`
+
+[Declaración](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L18) · [Ejemplo de uso](../../../../../../examples/sdk/check-native-restore-preflight.mjs#L17)
 
 ## attachDraftPackageEvidence
 

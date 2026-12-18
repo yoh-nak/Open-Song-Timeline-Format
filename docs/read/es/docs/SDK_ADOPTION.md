@@ -277,6 +277,8 @@ python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip -
 
 El informe verifica el ZIP original, los campos de diagnóstico y la vista de partitura verificada. También prueba un preset ausente, incorrecto y recuperado en un punto de control temporal y comprueba que se obtiene el mismo WAV al reabrir y deshacer. El ZIP de aceptación y los proyectos originales son de solo lectura.
 
+Para una compilación de desarrollo instalada que incluya la comprobación previa de restauración nativa, añade `--check-native-restore`. El host compara un renderizador ausente, uno coincidente y un archivo obsoleto. Con el preset correcto se reproduce el mismo WAV conservado al reabrir y tras deshacer. Un destino ocupado devuelve `HANDOFF_OUTPUT_EXISTS` y conserva sus bytes.
+
 <a id="compare-portable-captures-across-operating-systems"></a>
 ### Comparar capturas portátiles entre sistemas operativos
 
@@ -289,6 +291,17 @@ Para una distribución de CI, usa `--distribution` con el directorio que contien
 ```sh
 python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT \
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
+```
+
+<a id="check-native-restore-before-loading-a-plug-in"></a>
+### Comprobar la restauración nativa antes de cargar un complemento
+
+Usa `assessOstfpNativeRestore` o `assess_ostfp_native_restore` con un OSTFP inspeccionado, su hash revisado, los ID de canal y dispositivo, y el motor observado por el host receptor. Usa `renderer: null` cuando la búsqueda termine sin coincidencias. El resultado vincula el hash y la longitud del estado guardado al dispositivo, e indica un código estable y la ubicación en la solicitud si se rechaza.
+
+Un motor coincidente da `requires-check` con `apply-and-verify-native-state`. Si se guardó una versión y la observada falta o difiere, se devuelve `renderer-version-review-required`. El host usa el resultado para decidir si intenta restaurar, y comprueba después la relectura del estado o la audición. El audio conservado se revisa por separado junto con las entradas de su renderizado.
+
+```sh
+python examples/sdk/check-native-restore-preflight.py
 ```
 
 <a id="capability-and-diagnostic-contract"></a>

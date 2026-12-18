@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [演奏表現と信号処理を扱う](audio.md) | 9 |
 | [対応能力・根拠・再現性を確かめる](evidence.md) | 28 |
 | [Liteファイルを読み、版や形式を変換する](migrate.md) | 83 |
-| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 146 |
+| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 148 |
 | [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 61 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 7 |
 
@@ -326,6 +326,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) | 確認した生成候補をプロジェクトに採用したい。 | 採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。 |
 | [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
 | [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence) | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい。 | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
 | [attachDraftPackageEvidence](archive.md#attachdraftpackageevidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [authorBaselineProjectionProvenance](migrate.md#authorbaselineprojectionprovenance) | 5.4へ投影した資料の由来を第三者に示したい。 | 投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。 |
@@ -400,6 +401,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 |
+| [OstfpNativeRestoreRequest](archive.md#ostfpnativerestorerequest) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | 反復やジャンプのある再生で、出力フレームが元の曲のどこか知りたい | Visitと区間を特定し、丸めていないSource Tickを得られる。 |
@@ -493,6 +495,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 |---|---|---|
 | [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) | 既存の制作セッションにホストの拡張設定を新規保存したい。 | 対応するProduction文書に拡張を追加したパッケージを得られる。 |
 | [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) | 古いレンダーを検査済み候補に差し替えたい。 | 対応するレンダー交換の採用状態を得られる。 |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [BaselineAudioRenderReplayOptions](migrate.md#baselineaudiorenderreplayoptions) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
@@ -530,6 +533,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpLiveAudioOptions](archive.md#ostfpliveaudiooptions) | 演奏時に手動指定や起動順などの条件でテイクを選びたい。 | ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。 |
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。 | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 |
+| [OstfpNativeRestoreRequest](archive.md#ostfpnativerestorerequest) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | 保存済みのプラグイン状態を復元するのに必要な素材を探したい。 | デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。 |
@@ -918,6 +922,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence) | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
 | [ArtifactIdentity](bytes.md#artifactidentity) | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 |
 | [assembleEfficientBlob](exchange.md#assembleefficientblob) | 分割転送した素材を受信側で復元したい。 | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい。 | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
 | [attachDraftPackageEvidence](archive.md#attachdraftpackageevidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [attachDraftSessionSnapshot](sessions.md#attachdraftsessionsnapshot) | 複数の演奏者が同じ資料で始められるようにしたい。 | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
@@ -1201,6 +1206,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。 | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 |
+| [OstfpNativeRestoreRequest](archive.md#ostfpnativerestorerequest) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | 保存済みのプラグイン状態を復元するのに必要な素材を探したい。 | デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。 |

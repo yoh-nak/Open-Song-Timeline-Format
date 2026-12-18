@@ -67,3 +67,4 @@ identifyBytes ArtifactIdentity | sdk | 別の保存時点や転送先のデー�
 Diagnostic DiagnosticCode SdkError ByteError | sdk | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。
 SDK_VERSION | sdk | 配布パッケージを正しく導入できたか確認したい | 実行中のSDKの版を表示できる。対応するOSTF文書の版は能力宣言から確認する。
 sha256 | sdk | 素材の原本をRustで照合するため、ダイジェストだけを計算したい | 指定したバイト列のSHA-256を32バイトで得る。既知のダイジェストと比較して、素材が一致するかを判定できる。
+assessOstfpNativeRestore OstfpNativeRestoreRequest | project production | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。

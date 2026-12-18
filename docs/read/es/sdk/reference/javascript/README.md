@@ -59,7 +59,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 21 |
 | [Leer Lite y convertir formatos](migrate.md) | 57 |
-| [Abrir proyectos y resolver recursos](archive.md) | 80 |
+| [Abrir proyectos y resolver recursos](archive.md) | 81 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 47 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 4 |
 
@@ -236,6 +236,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) | Incorpora al proyecto un candidato de generación ya revisado. | Verifica las condiciones de adopción y obtén el estado resultante. Para solo inspeccionar el candidato, usa la validación. |
 | [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
 | [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
 | [attachDraftPackageEvidence](archive.md#attachdraftpackageevidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [authorBaselineProjectionProvenance](migrate.md#authorbaselineprojectionprovenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
@@ -355,6 +356,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 |---|---|---|
 | [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
 | [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) | Sustituye un render antiguo por un candidato verificado. | Obtén el estado de adopción del intercambio de render compatible. |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
 | [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
 | [clearOstfpAudioVisitCompSelection](archive.md#clearostfpaudiovisitcompselection) | Volver al Comp predeterminado del Take Group en una Visit | Prepara un candidato que quita la selección de una Visit y conserva las otras selecciones. |
@@ -650,6 +652,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
 | [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
 | [assembleEfficientBlob](exchange.md#assembleefficientblob) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
 | [attachDraftPackageEvidence](archive.md#attachdraftpackageevidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [attachDraftSessionSnapshot](sessions.md#attachdraftsessionsnapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |

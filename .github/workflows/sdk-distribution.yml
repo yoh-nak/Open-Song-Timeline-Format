@@ -2260,6 +2260,9 @@ jobs:
             OSTF_TEST_INSTALLED_NPM="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development" \
             python -B examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight --native "$library" \
             > "$SDK_DISTRIBUTION_DIR/dsp-parameter-contract.json"
+          PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" \
+            OSTF_TEST_INSTALLED_NPM="$SDK_DISTRIBUTION_DIR/npm-consumer/node_modules/ostf-sdk-development" \
+            python -B examples/sdk/check-native-restore-preflight.py > "$SDK_DISTRIBUTION_DIR/native-restore-preflight.json"
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B examples/sdk/test_sdk_adoption_matrix.py
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" python -B -m unittest discover -s examples/sdk -p 'test_basic_graph*.py'
           PYTHONPATH="$SDK_DISTRIBUTION_DIR/python-site" \
@@ -2406,6 +2409,7 @@ jobs:
             ${{ steps.distribution-evidence.outputs.directory }}/installed-audio-model.log
             ${{ steps.distribution-evidence.outputs.directory }}/installed-session-checkpoint.json
             ${{ steps.distribution-evidence.outputs.directory }}/dsp-parameter-contract.json
+            ${{ steps.distribution-evidence.outputs.directory }}/native-restore-preflight.json
             ${{ steps.distribution-evidence.outputs.directory }}/lite-outcomes-*.json
             ${{ steps.distribution-evidence.outputs.directory }}/musicxml-tempo-conversion-cases.json
             ${{ steps.distribution-evidence.outputs.directory }}/musicxml-repeat-conversion-cases.json

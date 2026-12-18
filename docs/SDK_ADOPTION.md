@@ -264,6 +264,8 @@ python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip -
 
 The report checks the original ZIP, the diagnostic fields and the verified Score overview. It also checks a missing preset, incorrect preset bytes and successful recovery in a temporary playback checkpoint and verifies the same WAV after reopening and after Undo. The acceptance ZIP and its input projects are read-only.
 
+For an installed development build that exposes the native restore preflight, add `--check-native-restore`. The receiving host compares an unavailable renderer, a matching renderer and a stale archive. Supplying the correct preset then reproduces the same retained WAV at reopen and after Undo. An occupied export path returns `HANDOFF_OUTPUT_EXISTS` and keeps its previous bytes.
+
 ### Compare portable captures across operating systems
 
 The distribution workflow uses installed SDK packages and a locally built C ABI library on Linux, macOS and Windows. It retains each capture and compares six portable groups covering capability findings, exact PCM, MIDI, OSTFP handoff and transport. Each capture keeps its own OS, architecture and library identity. The workflow also requires the independent JavaScript and Python Tools hosts to pass discovery, preview, Apply, save, Undo and reopen with those installed packages. The native CLAP, VST3 and AU checks retain separate evidence.
@@ -275,6 +277,16 @@ For a CI distribution, pass `--distribution` with the directory containing the d
 ```sh
 python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT \
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
+```
+
+### Check native restore before loading a plug-in
+
+Use the Plugin API `assessOstfpNativeRestore` or `assess_ostfp_native_restore` with an inspected OSTFP, its reviewed archive hash, a channel ID, a device ID and the renderer observed by the receiving host. Use `renderer: null` for a completed scan with no match. The result ties the saved state hash and byte length to that device and reports a stable code and request pointer for a refusal.
+
+A matching renderer gives `requires-check` with `apply-and-verify-native-state`. An absent or different version, when a version was saved, gives `renderer-version-review-required`. The host uses that result to choose whether to attempt restoration and then checks state readback or an audition. Retained audio uses its separate review of the render and input subjects.
+
+```sh
+python examples/sdk/check-native-restore-preflight.py
 ```
 
 ## Capability and diagnostic contract

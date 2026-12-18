@@ -1,4 +1,88 @@
 {
+  "For an installed development build that exposes the native restore preflight, add `--check-native-restore`. The receiving host compares an unavailable renderer, a matching renderer and a stale archive. Supplying the correct preset then reproduces the same retained WAV at reopen and after Undo. An occupied export path returns `HANDOFF_OUTPUT_EXISTS` and keeps its previous bytes.": {
+    "en": "For an installed development build that exposes the native restore preflight, add `--check-native-restore`. The receiving host compares an unavailable renderer, a matching renderer and a stale archive. Supplying the correct preset then reproduces the same retained WAV at reopen and after Undo. An occupied export path returns `HANDOFF_OUTPUT_EXISTS` and keeps its previous bytes.",
+    "ja": "ネイティブ復元の事前判定APIを含む開発版をインストールした場合は `--check-native-restore` を加えます。参照ホストはレンダラー不在、一致、古いOSTFPを照合します。正しいプリセットを指定すると、再オープンとUndo後に同じ保存済みWAVを再現します。使用済みの保存先には `HANDOFF_OUTPUT_EXISTS` を返し、元のバイトを保持します。",
+    "es": "Para una compilación de desarrollo instalada que incluya la comprobación previa de restauración nativa, añade `--check-native-restore`. El host compara un renderizador ausente, uno coincidente y un archivo obsoleto. Con el preset correcto se reproduce el mismo WAV conservado al reabrir y tras deshacer. Un destino ocupado devuelve `HANDOFF_OUTPUT_EXISTS` y conserva sus bytes.",
+    "zh": "安装带原生恢复预检的开发版后，可加上 `--check-native-restore`。参考宿主对比渲染器缺失、匹配及归档过期。提供正确预设后，重新打开和撤销时均可再现同一个保留 WAV。目标文件已存在时返回 `HANDOFF_OUTPUT_EXISTS` 并保留原字节。"
+  },
+  "2026-12-18 受入ZIPで復元判定からUndoまで検証": {
+    "ja": "2026-12-18 受入ZIPで復元判定からUndoまで検証",
+    "en": "2026-12-18 Verify restore assessment through Undo from the acceptance ZIP",
+    "es": "2026-12-18 Verificar la restauración y deshacer desde el ZIP de aceptación",
+    "zh": "2026-12-18 从验收 ZIP 验证恢复预检和撤销"
+  },
+  "隔離インストールした開発版で復元前判定14条件を再実行しました。同じ受入ZIPでPython・JavaScript・Package Cの異常入力7件、プリセット再指定、再オープン、Undoを照合しました。原本と既存の保存先を保持し、復旧後のWAVが一致しました。": {
+    "ja": "隔離インストールした開発版で復元前判定14条件を再実行しました。同じ受入ZIPでPython・JavaScript・Package Cの異常入力7件、プリセット再指定、再オープン、Undoを照合しました。原本と既存の保存先を保持し、復旧後のWAVが一致しました。",
+    "en": "The isolated development build replayed fourteen native restore conditions. The same acceptance ZIP verified seven malformed inputs with Python, JavaScript and Package C, preset recovery, reopening and Undo. The original and existing output stayed intact, and the recovered WAV matched.",
+    "es": "La compilación aislada reprodujo catorce condiciones de restauración. El mismo ZIP verificó siete entradas incorrectas con Python, JavaScript y Package C, la recuperación del preset, la reapertura y deshacer. El original y la salida existente se conservaron y el WAV recuperado coincidió.",
+    "zh": "隔离安装的开发版重放了十四种恢复场景。使用同一验收 ZIP，通过 Python、JavaScript 和 Package C 核验了七项错误输入、预设恢复、重新打开与撤销。原始归档和既有输出均保留，恢复后的 WAV 一致。"
+  },
+  "Bind a host's renderer observation to an active saved device and an exact archive.": {
+    "en": "Bind a host's renderer observation to an active saved device and an exact archive.",
+    "ja": "ホストが観測したレンダラーを、有効な保存済みデバイスと照合済みのアーカイブに結び付けます。",
+    "es": "Vincula el motor observado por el host con un dispositivo guardado activo y un archivo exacto.",
+    "zh": "将宿主观察到的渲染器与已保存的活动设备和精确归档绑定。"
+  },
+  "Native restore preflight": {
+    "en": "Native restore preflight",
+    "ja": "ネイティブ復元の事前判定",
+    "es": "Comprobación previa a la restauración nativa",
+    "zh": "原生状态恢复预检"
+  },
+  "The Plugin API native restore preview binds an observed renderer to a reviewed OSTFP, selected active device and saved state identity. If the project records a namespace, the observation must match it. A separate host check establishes version compatibility and actual state restoration.": {
+    "en": "The Plugin API native restore preview binds an observed renderer to a reviewed OSTFP, selected active device and saved state identity. If the project records a namespace, the observation must match it. A separate host check establishes version compatibility and actual state restoration.",
+    "ja": "Plugin APIの復元プレビューは、観測したレンダラーを照合済みのOSTFP、選択中の有効なデバイス、保存状態の識別情報と結び付けます。保存された名前空間があれば観測値との一致を要求します。版の互換性と復元結果はホストが別途検証します。",
+    "es": "La vista previa de restauración de la API Plugin vincula el motor observado con un OSTFP revisado, un dispositivo activo seleccionado y la identidad del estado guardado. Si el proyecto guarda un espacio de nombres, la observación debe coincidir. El host comprueba por separado la compatibilidad de versiones y la restauración efectiva.",
+    "zh": "Plugin API 的原生恢复预览将观察到的渲染器与已核验的 OSTFP、选中的活动设备和保存状态的标识绑定。如果项目记录了命名空间，则观察结果必须与之匹配。宿主另行检查版本兼容性并验证实际恢复。"
+  },
+  "元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。": {
+    "ja": "元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。",
+    "en": "Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check.",
+    "es": "Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación.",
+    "zh": "检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。"
+  },
+  "別ホストでプラグインの保存状態を復元する前に条件を調べたい": {
+    "ja": "別ホストでプラグインの保存状態を復元する前に条件を調べたい",
+    "en": "Check the requirements before restoring saved plug-in state in another host",
+    "es": "Comprobar los requisitos antes de restaurar el estado de un complemento en otro host",
+    "zh": "在另一宿主恢复插件保存状态前检查条件"
+  },
+  "別ホストでプラグインの保存状態を復元する前に条件を調べたい。": {
+    "ja": "別ホストでプラグインの保存状態を復元する前に条件を調べたい。",
+    "en": "Check the requirements before restoring saved plug-in state in another host.",
+    "es": "Comprueba los requisitos antes de restaurar el estado de un complemento en otro host.",
+    "zh": "在另一宿主恢复插件保存状态前检查条件。"
+  },
+  "Check native restore before loading a plug-in": {
+    "en": "Check native restore before loading a plug-in",
+    "ja": "プラグインを読み込む前に復元条件を確認する",
+    "es": "Comprobar la restauración nativa antes de cargar un complemento",
+    "zh": "加载插件前检查原生状态恢复"
+  },
+  "Use the Plugin API `assessOstfpNativeRestore` or `assess_ostfp_native_restore` with an inspected OSTFP, its reviewed archive hash, a channel ID, a device ID and the renderer observed by the receiving host. Use `renderer: null` for a completed scan with no match. The result ties the saved state hash and byte length to that device and reports a stable code and request pointer for a refusal.": {
+    "en": "Use the Plugin API `assessOstfpNativeRestore` or `assess_ostfp_native_restore` with an inspected OSTFP, its reviewed archive hash, a channel ID, a device ID and the renderer observed by the receiving host. Use `renderer: null` for a completed scan with no match. The result ties the saved state hash and byte length to that device and reports a stable code and request pointer for a refusal.",
+    "ja": "Plugin APIの `assessOstfpNativeRestore` または `assess_ostfp_native_restore` に、照合済みのOSTFPとそのハッシュ、チャンネルID、デバイスID、受信ホストが確認したレンダラーを渡します。スキャンが完了して該当がなければ `renderer: null` を指定します。保存状態のハッシュとバイト長をデバイスに結び付け、拒否時は安定したコードとリクエスト上の位置を返します。",
+    "es": "Usa `assessOstfpNativeRestore` o `assess_ostfp_native_restore` con un OSTFP inspeccionado, su hash revisado, los ID de canal y dispositivo, y el motor observado por el host receptor. Usa `renderer: null` cuando la búsqueda termine sin coincidencias. El resultado vincula el hash y la longitud del estado guardado al dispositivo, e indica un código estable y la ubicación en la solicitud si se rechaza.",
+    "zh": "将已检查的 OSTFP、已核验的归档哈希、通道 ID、设备 ID 及接收宿主观察到的渲染器传给 `assessOstfpNativeRestore` 或 `assess_ostfp_native_restore`。扫描完成却无匹配时传入 `renderer: null`。结果把已保存状态的哈希和字节长度绑定到设备，拒绝时返回稳定的代码和请求位置。"
+  },
+  "A matching renderer gives `requires-check` with `apply-and-verify-native-state`. An absent or different version, when a version was saved, gives `renderer-version-review-required`. The host uses that result to choose whether to attempt restoration and then checks state readback or an audition. Retained audio uses its separate review of the render and input subjects.": {
+    "en": "A matching renderer gives `requires-check` with `apply-and-verify-native-state`. An absent or different version, when a version was saved, gives `renderer-version-review-required`. The host uses that result to choose whether to attempt restoration and then checks state readback or an audition. Retained audio uses its separate review of the render and input subjects.",
+    "ja": "レンダラーが一致したときは `requires-check` と `apply-and-verify-native-state` を返します。保存時の版があり、受信側の版が不明または異なるときは `renderer-version-review-required` を返します。ホストはこの結果から復元を試みるか判断し、状態の再取得や試聴で結果を確認します。保存済み音声はレンダーと入力の対応を別途照合します。",
+    "es": "Un motor coincidente da `requires-check` con `apply-and-verify-native-state`. Si se guardó una versión y la observada falta o difiere, se devuelve `renderer-version-review-required`. El host usa el resultado para decidir si intenta restaurar, y comprueba después la relectura del estado o la audición. El audio conservado se revisa por separado junto con las entradas de su renderizado.",
+    "zh": "渲染器匹配时返回 `requires-check` 和 `apply-and-verify-native-state`。如果保存了版本，但宿主未提供版本或版本不同，则返回 `renderer-version-review-required`。宿主据此决定是否尝试恢复，并随后核验状态回读或试听。保留音频需单独核验渲染和输入之间的对应关系。"
+  },
+  "2026-12-18 ネイティブ状態の復元を事前判定": {
+    "ja": "2026-12-18 ネイティブ状態の復元を事前判定",
+    "en": "2026-12-18 Assess native state restoration before loading",
+    "es": "2026-12-18 Evaluar la restauración del estado nativo antes de cargar",
+    "zh": "2026-12-18 加载前评估原生状态恢复"
+  },
+  "PythonとJavaScriptのPlugin APIで、プラグインの不在、形式やID・版の違い、有効状態、状態素材の欠落、古いZIP、名前空間など14条件の結果が一致しました。元のOSTFPと保存状態の識別情報を維持しました。": {
+    "ja": "PythonとJavaScriptのPlugin APIで、プラグインの不在、形式やID・版の違い、有効状態、状態素材の欠落、古いZIP、名前空間など14条件の結果が一致しました。元のOSTFPと保存状態の識別情報を維持しました。",
+    "en": "The Python and JavaScript Plugin APIs agreed on fourteen native restore cases including an absent renderer, changed format, ID or version, bypass, missing saved state and a stale archive. The checks retained the original OSTFP and the saved-state identity.",
+    "es": "Las API Plugin de Python y JavaScript coincidieron en catorce casos, como motor ausente, formato, ID o versión distintos, bypass, estado guardado ausente y ZIP obsoleto. Las comprobaciones conservaron el OSTFP original y la identidad del estado guardado.",
+    "zh": "Python 和 JavaScript Plugin API 在十四种恢复场景中一致，包括渲染器缺失、格式、ID 或版本变化、旁路、缺失保存状态和归档过期。检查保留了原始 OSTFP 和保存状态的标识。"
+  },
   "Replay the retained-audio opening bundle": {
     "en": "Replay the retained-audio opening bundle",
     "ja": "保存済み代替音声の開封試験を再現",

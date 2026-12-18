@@ -277,6 +277,8 @@ python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip -
 
 レポートは元のZIP、診断項目、照合済みのスコア概要を検証します。さらに一時的な再生チェックポイントでプリセットの欠落、不一致、復旧を再現し、再読込後とUndo後に同じWAVが得られることを確認します。受入試験ZIPと元のプロジェクトは読み取り専用です。
 
+ネイティブ復元の事前判定APIを含む開発版をインストールした場合は `--check-native-restore` を加えます。参照ホストはレンダラー不在、一致、古いOSTFPを照合します。正しいプリセットを指定すると、再オープンとUndo後に同じ保存済みWAVを再現します。使用済みの保存先には `HANDOFF_OUTPUT_EXISTS` を返し、元のバイトを保持します。
+
 <a id="compare-portable-captures-across-operating-systems"></a>
 ### OS間で移植可能な試験結果を比較する
 
@@ -289,6 +291,17 @@ CIの配布物を使う場合は、 `--distribution` に配布記録、npmアー
 ```sh
 python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT \
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
+```
+
+<a id="check-native-restore-before-loading-a-plug-in"></a>
+### プラグインを読み込む前に復元条件を確認する
+
+Plugin APIの `assessOstfpNativeRestore` または `assess_ostfp_native_restore` に、照合済みのOSTFPとそのハッシュ、チャンネルID、デバイスID、受信ホストが確認したレンダラーを渡します。スキャンが完了して該当がなければ `renderer: null` を指定します。保存状態のハッシュとバイト長をデバイスに結び付け、拒否時は安定したコードとリクエスト上の位置を返します。
+
+レンダラーが一致したときは `requires-check` と `apply-and-verify-native-state` を返します。保存時の版があり、受信側の版が不明または異なるときは `renderer-version-review-required` を返します。ホストはこの結果から復元を試みるか判断し、状態の再取得や試聴で結果を確認します。保存済み音声はレンダーと入力の対応を別途照合します。
+
+```sh
+python examples/sdk/check-native-restore-preflight.py
 ```
 
 <a id="capability-and-diagnostic-contract"></a>

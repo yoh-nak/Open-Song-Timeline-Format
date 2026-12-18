@@ -177,6 +177,7 @@
 | `OstfpMidiEntryWarning` | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L333) |
 | `OstfpNativeAudioRegionPlacement` | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1556) |
 | `OstfpNativePhase` | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。 | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L213) |
+| `OstfpNativeRestoreRequest` | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 | [ostfp-native-restore.ts](../../../../sdk/typescript/src/ostfp-native-restore.ts#L5) |
 | `OstfpNativeSidechainBindingStatus` | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L459) |
 | `OstfpNativeSidechainPort` | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L451) |
 | `OstfpNativeStateInspection` | 保存済みのプラグイン状態を復元するのに必要な素材を探したい。 | デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L180) |
@@ -244,6 +245,7 @@
 | `appendCandidateHistorySnapshot` | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L369) |
 | `appendCandidateHistorySnapshotAndReissueEvidence` | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3564) |
 | `assembleEfficientBlob` | 分割転送した素材を受信側で復元したい。 | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L430) |
+| `assessOstfpNativeRestore` | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 | [ostfp-native-restore.ts](../../../../sdk/typescript/src/ostfp-native-restore.ts#L18) |
 | `attachBaselineGenerationContext` | 作成した5.4生成Contextをプロジェクトと一緒に渡したい。 | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L287) |
 | `attachDraftPackageEvidence` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3519) |
 | `attachDraftSessionSnapshot` | 複数の演奏者が同じ資料で始められるようにしたい。 | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L266) |
@@ -885,6 +887,7 @@
 | `append_candidate_history_snapshot` | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L484) |
 | `append_candidate_history_snapshot_and_reissue_evidence` | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3898) |
 | `assemble_efficient_blob` | 分割転送した素材を受信側で復元したい。 | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) |
+| `assess_ostfp_native_restore` | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 | [_ostfp_native_restore.py](../../../../sdk/python/src/ostf_sdk/_ostfp_native_restore.py#L10) |
 | `attach_baseline_generation_context` | 作成した5.4生成Contextをプロジェクトと一緒に渡したい。 | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L428) |
 | `attach_draft_package_evidence` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3865) |
 | `attach_draft_session_snapshot` | 複数の演奏者が同じ資料で始められるようにしたい。 | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L324) |

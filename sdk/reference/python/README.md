@@ -52,7 +52,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 6 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 106 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 164 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 165 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 70 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -324,6 +324,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | 確認した生成候補をプロジェクトに採用したい | 採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。 |
 | [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
 | [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
+| [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
 | [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | 5.4へ投影した資料の由来を第三者に示したい | 投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。 |
@@ -533,6 +534,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 |---|---|---|
 | [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 |
 | [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | 古いレンダーを検査済み候補に差し替えたい | 対応するレンダー交換の採用状態を得られる。 |
+| [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
@@ -1019,6 +1021,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
 | [ArtifactIdentity](bytes.md#artifactidentity) | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 |
 | [assemble_efficient_blob](exchange.md#assemble_efficient_blob) | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 |
+| [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
 | [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |

@@ -468,7 +468,17 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3527
+[Todos los registros](PROGRESS.md) · 3501–3529
+
+<a id="2026-12-18-受入zipで復元判定からundoまで検証"></a>
+## 2026-12-18 Verificar la restauración y deshacer desde el ZIP de aceptación
+
+La compilación aislada reprodujo catorce condiciones de restauración. El mismo ZIP verificó siete entradas incorrectas con Python, JavaScript y Package C, la recuperación del preset, la reapertura y deshacer. El original y la salida existente se conservaron y el WAV recuperado coincidió.
+
+<a id="2026-12-18-ネイティブ状態の復元を事前判定"></a>
+## 2026-12-18 Evaluar la restauración del estado nativo antes de cargar
+
+Las API Plugin de Python y JavaScript coincidieron en catorce casos, como motor ausente, formato, ID o versión distintos, bypass, estado guardado ausente y ZIP obsoleto. Las comprobaciones conservaron el OSTFP original y la identidad del estado guardado.
 
 <a id="2026-12-18-配布zipからostfp試験を再現"></a>
 ## 2026-12-18 Reproducir pruebas OSTFP desde el ZIP de distribución

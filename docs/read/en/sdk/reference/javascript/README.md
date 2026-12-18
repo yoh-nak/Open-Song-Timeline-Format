@@ -58,7 +58,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 21 |
 | [Read Lite and convert formats](migrate.md) | 57 |
-| [Open packages and resolve resources](archive.md) | 80 |
+| [Open packages and resolve resources](archive.md) | 81 |
 | [Read scores, notes, timing and history](score.md) | 47 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 4 |
 
@@ -234,6 +234,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) | Adopt a reviewed generation candidate into a project. | Check adoption conditions and obtain the resulting state. Use validation for inspection alone. |
 | [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
 | [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | Check the requirements before restoring saved plug-in state in another host | Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check. |
 | [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
 | [attachDraftPackageEvidence](archive.md#attachdraftpackageevidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
 | [authorBaselineProjectionProvenance](migrate.md#authorbaselineprojectionprovenance) | Show a third party where a 5.4 projection came from. | Reproduce the projection and create an external report linking it to the source bytes. |
@@ -353,6 +354,7 @@ You can find in the documents and interoperability contracts that the API deals 
 |---|---|---|
 | [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) | Save new host-extension settings in an existing production session. | Get a package with the extension added to a supported Production document. |
 | [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) | Replace an older render with a verified candidate. | Get the adoption state of the supported render exchange. |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | Check the requirements before restoring saved plug-in state in another host | Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check. |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
 | [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
 | [clearOstfpAudioVisitCompSelection](archive.md#clearostfpaudiovisitcompselection) | Return a Visit to the default Take Group Comp | Stage a candidate that removes one Visit override and keeps the selections for other Visits. |
@@ -641,6 +643,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
 | [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
 | [assembleEfficientBlob](exchange.md#assembleefficientblob) | Reconstruct an asset received in fragments. | Recover verified asset bytes from the fragments or their reconstruction recipe. |
+| [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) | Check the requirements before restoring saved plug-in state in another host | Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check. |
 | [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
 | [attachDraftPackageEvidence](archive.md#attachdraftpackageevidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
 | [attachDraftSessionSnapshot](sessions.md#attachdraftsessionsnapshot) | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. |

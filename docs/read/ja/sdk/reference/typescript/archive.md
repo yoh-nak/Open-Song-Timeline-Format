@@ -16,6 +16,7 @@
 | [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | 既存の制作セッションにホストの拡張設定を新規保存したい。 | 対応するProduction文書に拡張を追加したパッケージを得られる。 |
 | [addOstfpScoreSubtitle](#addostfpscoresubtitle) | 副題が未設定の譜面に副題を付けたい。 | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 |
 | [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
+| [assessOstfpNativeRestore](#assessostfpnativerestore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [bindOstfpProductionWave](#bindostfpproductionwave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
@@ -75,6 +76,7 @@
 | [OstfpMidiEntryWarning](#ostfpmidientrywarning) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpNativeAudioRegionPlacement](#ostfpnativeaudioregionplacement) | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 |
 | [OstfpNativePhase](#ostfpnativephase) | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。 | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 |
+| [OstfpNativeRestoreRequest](#ostfpnativerestorerequest) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [OstfpNativeSidechainBindingStatus](#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeStateInspection](#ostfpnativestateinspection) | 保存済みのプラグイン状態を復元するのに必要な素材を探したい。 | デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。 |
@@ -225,6 +227,28 @@ appendCandidateHistorySnapshotAndReissueEvidence(source: Uint8Array, limits: Ost
 **戻り値** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L3564) · [操作の契約](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assessOstfpNativeRestore
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#assessostfpnativerestore) · [ES](../../../../es/sdk/reference/typescript/archive.md#assessostfpnativerestore) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#assessostfpnativerestore)
+
+**使う場面**　別ホストでプラグインの保存状態を復元する前に条件を調べたい。
+
+**得られるもの**　元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+ホストが観測したレンダラーを、有効な保存済みデバイスと照合済みのアーカイブに結び付けます。
+
+~~~typescript
+assessOstfpNativeRestore(project: OstfpInspection<CoreReadVersion>, request: OstfpNativeRestoreRequest): Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...
+~~~
+
+**呼び出し方** `await assessOstfpNativeRestore(project, request)`
+
+**戻り値** `Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...`
+
+[宣言](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L18) · [実際の呼び出し](../../../../../../examples/sdk/check-native-restore-preflight.mjs#L17)
 
 ## attachDraftPackageEvidence
 
@@ -1489,7 +1513,7 @@ OstfpInspection
 | `readMember(path: string): ByteSequence` | パッケージ内のファイルを指定パスで読み出す。 |
 | `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` | 文書が参照する素材を特定して利用する。 |
 
-**この型を使う操作** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot) · [inspectEditionGenerationContext](generation.md#inspecteditiongenerationcontext) · [inspectOstfpHostInventory](archive.md#inspectostfphostinventory)
+**この型を使う操作** [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot) · [inspectEditionGenerationContext](generation.md#inspecteditiongenerationcontext)
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L394) · [操作の契約](../../API_REFERENCE.md#open-a-score-or-project)
 
@@ -1726,6 +1750,33 @@ type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sou
 ~~~
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L213)
+
+## OstfpNativeRestoreRequest
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#ostfpnativerestorerequest) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpnativerestorerequest) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpnativerestorerequest)
+
+**使う場面**　別ホストでプラグインの保存状態を復元する前に条件を調べたい。
+
+**得られるもの**　元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+~~~typescript
+OstfpNativeRestoreRequest
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `channelId: string` | — |
+| `deviceId: string` | — |
+| `expectedArchiveSha256: string` | — |
+| `renderer: { readonly format: string; readonly pluginId: string; readonly version?: string; readonly namespace?: string; } \| null` | — |
+
+**この型を使う操作** [assessOstfpNativeRestore](archive.md#assessostfpnativerestore)
+
+[宣言](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L5)
 
 ## OstfpNativeSidechainBindingStatus
 

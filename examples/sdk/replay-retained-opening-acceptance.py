@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile
 
@@ -66,7 +67,66 @@ def compare_opening(name, report, expected):
         raise ValueError(f"The verified Score overview is missing for {name}.")
 
 
-def replay(source, pin, javascript_sdk, native_consumer=None):
+def compare_native_restore(original, preset, javascript_sdk, project_path, preset_path):
+    from ostf_sdk import inspect_edition_ostfp
+    from ostf_sdk.plugin import assess_ostfp_native_restore
+
+    project = inspect_edition_ostfp(original, LIMITS, external_assets={"required-preset": preset})
+    slot, = project.inspect_production_device_chain("source")
+    renderer = {key: slot.plugin[key] for key in ("format", "pluginId", "namespace", "version") if key in slot.plugin}
+    most_recent = {"channelId": "source", "deviceId": slot.device_id,
+                   "expectedArchiveSha256": identity(original)["sha256"]}
+    requests = {
+        "unavailable": {**most_recent, "renderer": None},
+        "matched": {**most_recent, "renderer": renderer},
+        "stale": {**most_recent, "renderer": renderer, "expectedArchiveSha256": "0" * 64},
+    }
+    reports = {case: assess_ostfp_native_restore(project, request) for case, request in requests.items()}
+    script = r'''
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [entry, path, presetPath, json] = process.argv.slice(1);
+const sdk = await import(pathToFileURL(entry));
+const limits = { maxArchiveBytes: 2000000, maxExpandedBytes: 2000000, maxMembers: 32 };
+const project = await sdk.inspectEditionOstfp(await readFile(path), limits,
+  new Map([["required-preset", await readFile(presetPath)]]));
+const reports = await Promise.all(Object.entries(JSON.parse(json)).map(async ([key, request]) =>
+  [key, await sdk.assessOstfpNativeRestore(project, request)]));
+console.log(JSON.stringify(Object.fromEntries(reports)));
+'''
+    peer = json.loads(subprocess.check_output(
+        ["node", "--input-type=module", "-e", script, javascript_sdk, project_path, preset_path, json.dumps(requests)],
+        timeout=60,
+    ))
+    expected = {"unavailable": ("blocked", "renderer-unavailable"),
+                "matched": ("requires-check", "apply-and-verify-native-state"),
+                "stale": ("blocked", "archive-review-required")}
+    if (reports != peer or {case: (row["status"], row["reason"]) for case, row in reports.items()} != expected
+            or reports["matched"]["savedState"] != reports["unavailable"]["savedState"]
+            or project.original.copy_bytes() != original):
+        raise ValueError("The installed SDKs disagreed about restoration or original preservation.")
+    return reports
+
+
+def check_existing_output(root, project, preset, receipt):
+    reviewed = root / "reviewed-preview.json"
+    reviewed.write_bytes(receipt)
+    destination = root / "already-saved.wav"
+    saved = b"Previous output must remain intact."
+    destination.write_bytes(saved)
+    window = json.loads(receipt)["subjects"]["coverage"]
+    args = [sys.executable, "-B", HERE / "ostfp_handoff_preview.py", project, reviewed, destination,
+            "--expected-archive-sha256", identity(project.read_bytes())["sha256"], "--receipt-sha256",
+            identity(receipt)["sha256"], "--channel", window["sourceChannelId"], "--start-tick", str(window["startTick"]),
+            "--duration-ticks", str(window["durationTicks"]), "--external-preset", preset, "--check-portable-render"]
+    attempt = subprocess.run(args, capture_output=True, timeout=60)
+    outcome = json.loads(attempt.stdout)
+    if attempt.returncode != 2 or outcome.get("code") != "HANDOFF_OUTPUT_EXISTS" or destination.read_bytes() != saved:
+        raise ValueError(f"Unexpected existing-output result ({attempt.returncode}): {outcome.get('code')}.")
+    return outcome["code"]
+
+
+def replay(source, pin, javascript_sdk, native_consumer=None, *, check_native_restore=False):
     source_identity, files, expected = load_bundle(source, pin)
     preset = files[PRESET]
     original = files[PROJECT]
@@ -106,6 +166,13 @@ def replay(source, pin, javascript_sdk, native_consumer=None):
                 if native["scoreOverview"] != report["scoreOverview"] or candidate_path.read_bytes() != package:
                     raise ValueError(f"Native opening changed the project or Score identity for {name}.")
 
+        restore = (compare_native_restore(original, preset, javascript_sdk, project_path, preset_path)
+                   if check_native_restore else None)
+        output_protection = (check_existing_output(root, project_path, preset_path,
+                             files["portable-linear-required-preset-report.json"]) if check_native_restore else None)
+        if project_path.read_bytes() != original or preset_path.read_bytes() != preset:
+            raise ValueError("The acceptance replay modified an input.")
+
     if (peer["missing"]["operations"]["preview"]["status"], peer["recovered"]["operations"]["preview"]["status"]) != (
         "blocked", "requires-check"
     ):
@@ -114,7 +181,8 @@ def replay(source, pin, javascript_sdk, native_consumer=None):
     playback = check_playback_recovery(original, files["portable-linear-required-preset-report.json"], preset, wrong, peer)
     return {"pythonSdkVersion": SDK_VERSION, "bundle": source_identity,
             "readers": ["Python", "JavaScript", *(["Package C"] if native_consumer is not None else [])],
-            "retainedRenderCases": list(expected), "playbackRecovery": playback}
+            "retainedRenderCases": list(expected), "playbackRecovery": playback,
+            **({"nativeRestorePreflight": restore, "existingOutput": output_protection} if restore is not None else {})}
 
 
 def main():
@@ -123,12 +191,15 @@ def main():
     parser.add_argument("--sha256", required=True, help="Published SHA-256 of the acceptance ZIP")
     parser.add_argument("--javascript-sdk", type=Path, default=HERE / "../../sdk/typescript/dist/index.js")
     parser.add_argument("--native-consumer", type=Path, help="Optional check_ostfp_package_c executable")
+    parser.add_argument("--check-native-restore", action="store_true",
+                        help="Also check the develop Plugin API against the same verified archive.")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run the playback acceptance check without Python optimization.")
     try:
         report = replay(args.bundle, args.sha256, args.javascript_sdk.resolve(strict=True),
-                        args.native_consumer.resolve(strict=True) if args.native_consumer else None)
+                        args.native_consumer.resolve(strict=True) if args.native_consumer else None,
+                        check_native_restore=args.check_native_restore)
     except (AssertionError, BadZipFile, KeyError, OSError, TypeError, ValueError, SdkError,
             subprocess.SubprocessError) as error:
         parser.exit(1, f"Retained opening replay failed: {error}\n")

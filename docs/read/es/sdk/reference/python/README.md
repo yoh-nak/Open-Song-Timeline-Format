@@ -60,7 +60,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 106 |
-| [Abrir proyectos y resolver recursos](archive.md) | 164 |
+| [Abrir proyectos y resolver recursos](archive.md) | 165 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 70 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
@@ -333,6 +333,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | Incorpora al proyecto un candidato de generación ya revisado. | Verifica las condiciones de adopción y obtén el estado resultante. Para solo inspeccionar el candidato, usa la validación. |
 | [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
 | [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
 | [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
@@ -542,6 +543,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 |---|---|---|
 | [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
 | [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | Sustituye un render antiguo por un candidato verificado. | Obtén el estado de adopción del intercambio de render compatible. |
+| [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
 | [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
 | [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
@@ -1036,6 +1038,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
 | [ArtifactIdentity](bytes.md#artifactidentity) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
 | [assemble_efficient_blob](exchange.md#assemble_efficient_blob) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
 | [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |

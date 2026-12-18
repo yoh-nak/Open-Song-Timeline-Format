@@ -226,6 +226,7 @@ export type { DraftClipVelocityEdit, DraftOwnedVelocityChange, DraftToolTake, Dr
 export { encodeDraftScaleContext, parseDraftScaleAdditions, readDraftScaleContext, stageDraftScaleAdditions, writeDraftCoreScaleAdditions } from "./tool-scale.js";
 export { DraftOstfpScaleHost } from "./tool-scale-host.js";
 export { verifyDraftDspFallbackReplacement } from "./dsp-fallback-replacement.js";
+export { type OstfpNativeRestoreRequest, assessOstfpNativeRestore } from "./ostfp-native-restore.js";
 export { inspectOstfpHostInventory, inspectSuppliedOstfpExternalAsset } from "./ostfp-host-inventory.js";
 export { parseDraftNoteSplits, stageDraftNoteSplits, writeDraftCoreNoteSplits } from "./tool-note-split.js";
 export type { DraftNoteSplit, DraftSplitNote } from "./tool-note-split.js";

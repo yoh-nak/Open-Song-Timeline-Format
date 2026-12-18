@@ -16,6 +16,7 @@
 | [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
 | [addOstfpScoreSubtitle](#addostfpscoresubtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
 | [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [assessOstfpNativeRestore](#assessostfpnativerestore) | 在另一宿主恢复插件保存状态前检查条件 | 检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。 |
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
 | [bindOstfpProductionWave](#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
@@ -75,6 +76,7 @@
 | [OstfpMidiEntryWarning](#ostfpmidientrywarning) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
 | [OstfpNativeAudioRegionPlacement](#ostfpnativeaudioregionplacement) | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 |
 | [OstfpNativePhase](#ostfpnativephase) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpNativeRestoreRequest](#ostfpnativerestorerequest) | 在另一宿主恢复插件保存状态前检查条件 | 检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。 |
 | [OstfpNativeSidechainBindingStatus](#ostfpnativesidechainbindingstatus) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpNativeSidechainPort](#ostfpnativesidechainport) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpNativeStateInspection](#ostfpnativestateinspection) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
@@ -225,6 +227,28 @@ appendCandidateHistorySnapshotAndReissueEvidence(source: Uint8Array, limits: Ost
 **返回值** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
 [声明](../../../../../../sdk/typescript/src/package.ts#L3564) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assessOstfpNativeRestore
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#assessostfpnativerestore) · [JA](../../../../ja/sdk/reference/typescript/archive.md#assessostfpnativerestore) · [ES](../../../../es/sdk/reference/typescript/archive.md#assessostfpnativerestore)
+
+**使用场景**　在另一宿主恢复插件保存状态前检查条件。
+
+**可以获得什么**　检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+将宿主观察到的渲染器与已保存的活动设备和精确归档绑定。
+
+~~~typescript
+assessOstfpNativeRestore(project: OstfpInspection<CoreReadVersion>, request: OstfpNativeRestoreRequest): Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...
+~~~
+
+**调用方式** `await assessOstfpNativeRestore(project, request)`
+
+**返回值** `Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...`
+
+[声明](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L18) · [调用示例](../../../../../../examples/sdk/check-native-restore-preflight.mjs#L17)
 
 ## attachDraftPackageEvidence
 
@@ -1489,7 +1513,7 @@ OstfpInspection
 | `readMember(path: string): ByteSequence` | 将包中的文件列入指定的路径。 |
 | `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` | 使用文档参考的资产。 |
 
-**使用的** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot) · [inspectEditionGenerationContext](generation.md#inspecteditiongenerationcontext) · [inspectOstfpHostInventory](archive.md#inspectostfphostinventory)
+**使用的** [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot) · [inspectEditionGenerationContext](generation.md#inspecteditiongenerationcontext)
 
 [声明](../../../../../../sdk/typescript/src/package.ts#L394) · [操作约定](../../API_REFERENCE.md#open-a-score-or-project)
 
@@ -1726,6 +1750,33 @@ type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sou
 ~~~
 
 [声明](../../../../../../sdk/typescript/src/package.ts#L213)
+
+## OstfpNativeRestoreRequest
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#ostfpnativerestorerequest) · [JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpnativerestorerequest) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpnativerestorerequest)
+
+**使用场景**　在另一宿主恢复插件保存状态前检查条件。
+
+**可以获得什么**　检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+~~~typescript
+OstfpNativeRestoreRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `channelId: string` | — |
+| `deviceId: string` | — |
+| `expectedArchiveSha256: string` | — |
+| `renderer: { readonly format: string; readonly pluginId: string; readonly version?: string; readonly namespace?: string; } \| null` | — |
+
+**使用的** [assessOstfpNativeRestore](archive.md#assessostfpnativerestore)
+
+[声明](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L5)
 
 ## OstfpNativeSidechainBindingStatus
 

@@ -16,6 +16,7 @@
 | [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
 | [addOstfpScoreSubtitle](#addostfpscoresubtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
 | [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [assessOstfpNativeRestore](#assessostfpnativerestore) | 在另一宿主恢复插件保存状态前检查条件 | 检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。 |
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
 | [bindOstfpProductionWave](#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
@@ -153,6 +154,26 @@ await appendCandidateHistorySnapshotAndReissueEvidence(source, limits, historyId
 **返回值** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
 [声明](../../../../../../sdk/typescript/src/package.ts#L3564) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assessOstfpNativeRestore
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#assessostfpnativerestore) · [JA](../../../../ja/sdk/reference/javascript/archive.md#assessostfpnativerestore) · [ES](../../../../es/sdk/reference/javascript/archive.md#assessostfpnativerestore)
+
+**使用场景**　在另一宿主恢复插件保存状态前检查条件。
+
+**可以获得什么**　检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+将宿主观察到的渲染器与已保存的活动设备和精确归档绑定。
+
+~~~js
+await assessOstfpNativeRestore(project, request)
+~~~
+
+**返回值** `Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...`
+
+[声明](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L18) · [调用示例](../../../../../../examples/sdk/check-native-restore-preflight.mjs#L17)
 
 ## attachDraftPackageEvidence
 

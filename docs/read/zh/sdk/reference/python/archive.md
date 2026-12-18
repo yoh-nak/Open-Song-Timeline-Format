@@ -16,6 +16,7 @@
 | [add_candidate_production_host_extension](#add_candidate_production_host_extension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
 | [add_ostfp_score_subtitle](#add_ostfp_score_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
 | [append_candidate_history_snapshot_and_reissue_evidence](#append_candidate_history_snapshot_and_reissue_evidence) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [assess_ostfp_native_restore](#assess_ostfp_native_restore) | 在另一宿主恢复插件保存状态前检查条件 | 检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。 |
 | [attach_draft_package_evidence](#attach_draft_package_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
 | [bind_ostfp_production_wave](#bind_ostfp_production_wave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
@@ -241,6 +242,28 @@ append_candidate_history_snapshot_and_reissue_evidence(source: bytes | bytearray
 **调用方式** `append_candidate_history_snapshot_and_reissue_evidence(source, limits, history_id, path, new_ids, max_document_bytes)`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3898) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assess_ostfp_native_restore
+
+[EN](../../../../en/sdk/reference/python/archive.md#assess_ostfp_native_restore) · [JA](../../../../ja/sdk/reference/python/archive.md#assess_ostfp_native_restore) · [ES](../../../../es/sdk/reference/python/archive.md#assess_ostfp_native_restore)
+
+**使用场景**　在另一宿主恢复插件保存状态前检查条件。
+
+**可以获得什么**　检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+将宿主观察到的渲染器与已保存的活动设备和精确归档绑定。
+
+~~~python
+assess_ostfp_native_restore(project: OstfpInspection, request: Mapping[str, object]) -> dict[str, object]
+~~~
+
+**调用方式** `assess_ostfp_native_restore(project, request)`
+
+**返回值** `dict[str, object]`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_ostfp_native_restore.py#L10) · [调用示例](../../../../../../examples/sdk/check-native-restore-preflight.py#L77)
 
 ## attach_draft_package_evidence
 
@@ -1699,7 +1722,7 @@ OstfpInspection
 | `read_member(self, path: str) -> ByteSequence` | 将包中的文件列入指定的路径。 |
 | `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` | 使用文档参考的资产。 |
 
-**使用的** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
+**使用的** [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) · [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L629) · [操作约定](../../API_REFERENCE.md#open-a-score-or-project)
 

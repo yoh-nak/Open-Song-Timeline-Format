@@ -16,6 +16,7 @@ Abrir proyectos y resolver recursos
 | [add_candidate_production_host_extension](#add_candidate_production_host_extension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
 | [add_ostfp_score_subtitle](#add_ostfp_score_subtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
 | [append_candidate_history_snapshot_and_reissue_evidence](#append_candidate_history_snapshot_and_reissue_evidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [assess_ostfp_native_restore](#assess_ostfp_native_restore) | Comprobar los requisitos antes de restaurar el estado de un complemento en otro host | Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación. |
 | [attach_draft_package_evidence](#attach_draft_package_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
 | [bind_ostfp_production_wave](#bind_ostfp_production_wave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
@@ -241,6 +242,28 @@ append_candidate_history_snapshot_and_reissue_evidence(source: bytes | bytearray
 **Llamada** `append_candidate_history_snapshot_and_reissue_evidence(source, limits, history_id, path, new_ids, max_document_bytes)`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3898) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assess_ostfp_native_restore
+
+[EN](../../../../en/sdk/reference/python/archive.md#assess_ostfp_native_restore) · [JA](../../../../ja/sdk/reference/python/archive.md#assess_ostfp_native_restore) · [ZH](../../../../zh/sdk/reference/python/archive.md#assess_ostfp_native_restore)
+
+**Cuándo usarla**　Comprueba los requisitos antes de restaurar el estado de un complemento en otro host.
+
+**Qué se obtiene**　Comprueba el OSTFP original, el dispositivo, el motor y el estado guardado, y comunica el motivo de rechazo o la próxima comprobación.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Vincula el motor observado por el host con un dispositivo guardado activo y un archivo exacto.
+
+~~~python
+assess_ostfp_native_restore(project: OstfpInspection, request: Mapping[str, object]) -> dict[str, object]
+~~~
+
+**Llamada** `assess_ostfp_native_restore(project, request)`
+
+**Devuelve** `dict[str, object]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp_native_restore.py#L10) · [Ejemplo de uso](../../../../../../examples/sdk/check-native-restore-preflight.py#L77)
 
 ## attach_draft_package_evidence
 
@@ -1699,7 +1722,7 @@ OstfpInspection
 | `read_member(self, path: str) -> ByteSequence` | Lea los archivos dentro del paquete en el paso especificado. |
 | `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` | Identificar y utilizar los activos que se refieren a los documentos. |
 
-**Usado por** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
+**Usado por** [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) · [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L629) · [Contrato de la operación](../../API_REFERENCE.md#open-a-score-or-project)
 

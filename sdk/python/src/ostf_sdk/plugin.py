@@ -1,6 +1,7 @@
-"""Public entry point for host-supplied plug-in parameter catalogs."""
+"""Public entry point for host plug-in interoperability."""
 
 from . import (
+    assess_ostfp_native_restore,
     DraftToolParameter,
     DraftToolParameterBlock,
     DraftToolParameterCatalog,
@@ -10,6 +11,7 @@ from . import (
 )
 
 __all__ = [
+    "assess_ostfp_native_restore",
     "DraftToolParameter",
     "DraftToolParameterBlock",
     "DraftToolParameterCatalog",

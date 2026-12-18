@@ -15,6 +15,7 @@ Open packages and resolve resources
 | [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | Save new host-extension settings in an existing production session. | Get a package with the extension added to a supported Production document. |
 | [addOstfpScoreSubtitle](#addostfpscoresubtitle) | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. |
 | [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
+| [assessOstfpNativeRestore](#assessostfpnativerestore) | Check the requirements before restoring saved plug-in state in another host | Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check. |
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
 | [bindOstfpProductionWave](#bindostfpproductionwave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
@@ -74,6 +75,7 @@ Open packages and resolve resources
 | [OstfpMidiEntryWarning](#ostfpmidientrywarning) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
 | [OstfpNativeAudioRegionPlacement](#ostfpnativeaudioregionplacement) | Place a saved Region using its original audio and exact timing | Read the referenced audio, crop window, sample rate and exact start and end positions. |
 | [OstfpNativePhase](#ostfpnativephase) | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. |
+| [OstfpNativeRestoreRequest](#ostfpnativerestorerequest) | Check the requirements before restoring saved plug-in state in another host | Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check. |
 | [OstfpNativeSidechainBindingStatus](#ostfpnativesidechainbindingstatus) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeSidechainPort](#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeStateInspection](#ostfpnativestateinspection) | Find the asset needed to restore a saved plug-in state. | Match the state asset to its device and check availability before handing it to the host. |
@@ -224,6 +226,28 @@ appendCandidateHistorySnapshotAndReissueEvidence(source: Uint8Array, limits: Ost
 **Returns** `Promise<Readonly<{ historyId: string; original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L3564) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assessOstfpNativeRestore
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#assessostfpnativerestore) · [ES](../../../../es/sdk/reference/typescript/archive.md#assessostfpnativerestore) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#assessostfpnativerestore)
+
+**When to use**　Check the requirements before restoring saved plug-in state in another host.
+
+**What you get**　Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Bind a host's renderer observation to an active saved device and an exact archive.
+
+~~~typescript
+assessOstfpNativeRestore(project: OstfpInspection<CoreReadVersion>, request: OstfpNativeRestoreRequest): Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...
+~~~
+
+**Call** `await assessOstfpNativeRestore(project, request)`
+
+**Returns** `Promise<{ status: "blocked"; reason: string; findings: { code: string; pointer: string; targetId: string; cause: string; }[]; channelId: string; deviceId: string; archiveIdentity: Readonly<ArtifactIdentity>; onUnavailable?: string | null; savedRenderer?: Record<string, unknown>; savedState?: { assetId: string; sha25...`
+
+[Declaration](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L18) · [Usage example](../../../../../../examples/sdk/check-native-restore-preflight.mjs#L17)
 
 ## attachDraftPackageEvidence
 
@@ -1488,7 +1512,7 @@ OstfpInspection
 | `readMember(path: string): ByteSequence` | Read the files in the package in the specified path. |
 | `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` | Identify and use the asset referred to in the document. |
 
-**Used by** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot) · [inspectEditionGenerationContext](generation.md#inspecteditiongenerationcontext) · [inspectOstfpHostInventory](archive.md#inspectostfphostinventory)
+**Used by** [assessOstfpNativeRestore](archive.md#assessostfpnativerestore) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot) · [inspectEditionGenerationContext](generation.md#inspecteditiongenerationcontext)
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L394) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
 
@@ -1725,6 +1749,33 @@ type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sou
 ~~~
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L213)
+
+## OstfpNativeRestoreRequest
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#ostfpnativerestorerequest) · [ES](../../../../es/sdk/reference/typescript/archive.md#ostfpnativerestorerequest) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#ostfpnativerestorerequest)
+
+**When to use**　Check the requirements before restoring saved plug-in state in another host.
+
+**What you get**　Checks the original OSTFP, device, renderer and saved state, then reports a refusal reason or the next required check.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~typescript
+OstfpNativeRestoreRequest
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `channelId: string` | — |
+| `deviceId: string` | — |
+| `expectedArchiveSha256: string` | — |
+| `renderer: { readonly format: string; readonly pluginId: string; readonly version?: string; readonly namespace?: string; } \| null` | — |
+
+**Used by** [assessOstfpNativeRestore](archive.md#assessostfpnativerestore)
+
+[Declaration](../../../../../../sdk/typescript/src/ostfp-native-restore.ts#L5)
 
 ## OstfpNativeSidechainBindingStatus
 

@@ -11,6 +11,7 @@
 | [add_candidate_production_host_extension](#add_candidate_production_host_extension) | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 |
 | [add_ostfp_score_subtitle](#add_ostfp_score_subtitle) | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 |
 | [append_candidate_history_snapshot_and_reissue_evidence](#append_candidate_history_snapshot_and_reissue_evidence) | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
+| [assess_ostfp_native_restore](#assess_ostfp_native_restore) | 別ホストでプラグインの保存状態を復元する前に条件を調べたい | 元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。 |
 | [attach_draft_package_evidence](#attach_draft_package_evidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [bind_ostfp_production_wave](#bind_ostfp_production_wave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
@@ -230,6 +231,26 @@ append_candidate_history_snapshot_and_reissue_evidence(source: bytes | bytearray
 **呼び出し方 / Call** `append_candidate_history_snapshot_and_reissue_evidence(source, limits, history_id, path, new_ids, max_document_bytes)`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3898) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-history-snapshot)
+
+## assess_ostfp_native_restore
+
+**使う場面 / When to use**　別ホストでプラグインの保存状態を復元する前に条件を調べたい。
+
+**得られるもの / Outcome**　元のOSTFP・デバイス・レンダラー・保存状態を照合し、拒否理由や次に必要な確認を返す。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+Bind a host's renderer observation to an active saved device and an exact archive.
+
+~~~python
+assess_ostfp_native_restore(project: OstfpInspection, request: Mapping[str, object]) -> dict[str, object]
+~~~
+
+**呼び出し方 / Call** `assess_ostfp_native_restore(project, request)`
+
+**戻り値 / Returns** `dict[str, object]`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_ostfp_native_restore.py#L10) · [実際の呼び出し / Example](../../../examples/sdk/check-native-restore-preflight.py#L77)
 
 ## attach_draft_package_evidence
 
@@ -1572,7 +1593,7 @@ OstfpInspection
 | `read_member(self, path: str) -> ByteSequence` | パッケージ内のファイルを指定パスで読み出す。 |
 | `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` | 文書が参照する素材を特定して利用する。 |
 
-**この型を使う操作 / Used by** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
+**この型を使う操作 / Used by** [assess_ostfp_native_restore](archive.md#assess_ostfp_native_restore) · [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L629) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#open-a-score-or-project)
 

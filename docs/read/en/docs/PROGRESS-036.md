@@ -468,7 +468,17 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3527
+[All entries](PROGRESS.md) · 3501–3529
+
+<a id="2026-12-18-受入zipで復元判定からundoまで検証"></a>
+## 2026-12-18 Verify restore assessment through Undo from the acceptance ZIP
+
+The isolated development build replayed fourteen native restore conditions. The same acceptance ZIP verified seven malformed inputs with Python, JavaScript and Package C, preset recovery, reopening and Undo. The original and existing output stayed intact, and the recovered WAV matched.
+
+<a id="2026-12-18-ネイティブ状態の復元を事前判定"></a>
+## 2026-12-18 Assess native state restoration before loading
+
+The Python and JavaScript Plugin APIs agreed on fourteen native restore cases including an absent renderer, changed format, ID or version, bypass, missing saved state and a stale archive. The checks retained the original OSTFP and the saved-state identity.
 
 <a id="2026-12-18-配布zipからostfp試験を再現"></a>
 ## 2026-12-18 Replay OSTFP tests from the distribution ZIP

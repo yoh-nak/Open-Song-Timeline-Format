@@ -1,4 +1,6 @@
 export {
+  type OstfpNativeRestoreRequest,
+  assessOstfpNativeRestore,
   type DraftToolParameter,
   type DraftToolParameterBlock,
   type DraftToolParameterCatalog,

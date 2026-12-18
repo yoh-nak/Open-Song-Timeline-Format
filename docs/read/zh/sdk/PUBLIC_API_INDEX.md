@@ -177,6 +177,7 @@
 | `OstfpMidiEntryWarning` | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 | [package.ts](../../../../sdk/typescript/src/package.ts#L333) |
 | `OstfpNativeAudioRegionPlacement` | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 | [package.ts](../../../../sdk/typescript/src/package.ts#L1556) |
 | `OstfpNativePhase` | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L213) |
+| `OstfpNativeRestoreRequest` | 在另一宿主恢复插件保存状态前检查条件 | 检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。 | [ostfp-native-restore.ts](../../../../sdk/typescript/src/ostfp-native-restore.ts#L5) |
 | `OstfpNativeSidechainBindingStatus` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L459) |
 | `OstfpNativeSidechainPort` | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L451) |
 | `OstfpNativeStateInspection` | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 | [package.ts](../../../../sdk/typescript/src/package.ts#L180) |
@@ -244,6 +245,7 @@
 | `appendCandidateHistorySnapshot` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L369) |
 | `appendCandidateHistorySnapshotAndReissueEvidence` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3564) |
 | `assembleEfficientBlob` | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L430) |
+| `assessOstfpNativeRestore` | 在另一宿主恢复插件保存状态前检查条件 | 检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。 | [ostfp-native-restore.ts](../../../../sdk/typescript/src/ostfp-native-restore.ts#L18) |
 | `attachBaselineGenerationContext` | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L287) |
 | `attachDraftPackageEvidence` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3519) |
 | `attachDraftSessionSnapshot` | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L266) |
@@ -884,6 +886,7 @@
 | `append_candidate_history_snapshot` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L484) |
 | `append_candidate_history_snapshot_and_reissue_evidence` | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3898) |
 | `assemble_efficient_blob` | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) |
+| `assess_ostfp_native_restore` | 在另一宿主恢复插件保存状态前检查条件 | 检查原始 OSTFP、设备、渲染器和保存状态，返回拒绝原因或下一项所需检查。 | [_ostfp_native_restore.py](../../../../sdk/python/src/ostf_sdk/_ostfp_native_restore.py#L10) |
 | `attach_baseline_generation_context` | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L428) |
 | `attach_draft_package_evidence` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3865) |
 | `attach_draft_session_snapshot` | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L324) |

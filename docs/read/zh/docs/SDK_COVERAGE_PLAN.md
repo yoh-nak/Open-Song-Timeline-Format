@@ -11,6 +11,8 @@
 
 当已授权的素材字节与 Manifest 匹配时，C、Python 和 TypeScript 的打开报告返回 verifiedExternalAssets。试听保留音频还需要检查所选渲染及解码器。
 
+Plugin API 的原生恢复预览将观察到的渲染器与已核验的 OSTFP、选中的活动设备和保存状态的标识绑定。如果项目记录了命名空间，则观察结果必须与之匹配。宿主另行检查版本兼容性并验证实际恢复。 [原生状态恢复预检](SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in)
+
 Portable DSP 的 C++17 频谱分析器以 1024 个样本为窗口、256 个样本为步长处理单声道连续音频。尚未验证宿主内的处理时间及多声道同步。
 
 C++17 频谱配置记录各频点平均和最大功率，比较所选片段的频带差异。暂不自动分类或去除噪声。
