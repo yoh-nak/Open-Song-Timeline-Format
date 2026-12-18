@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalClosure": {
+    "branch": "develop",
+    "verifiedCommit": "d1ff2de71b7370e9049f8f9657f513973eb35bc7",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --nasal-closure in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/nasal-closure.md",
+    "checks": "check_nasal_closure.py, check_nasal_blend.py, check_nasal_slide.py, previous lead SHA-256, relative guide links and anchors passed",
+    "result": "48 kHz name.ostf peak PCM period estimate difference from source (-35 to +15 ms every 5 ms) e→n 9.77 to 5.24 Hz and a→m 31.31 to 1.25 Hz. Ten vowel probes, unchanged lower PCM. Shared lyric edit correctly rerendered both voices partially, exact checkpoints and mix vs fresh.",
+    "unverified": "Perceived pitch and naturalness, broader language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "Run python examples/sdk/offline-singing/check_nasal_closure.py with sdk/python/src on PYTHONPATH. Add timed unvoiced k closure, burst and vowel release, checking timing and intelligibility fixtures."
+  },
   "offlineSingingNasalBlend": {
     "branch": "develop",
     "verifiedCommit": "7d29918bdc7fb58001cb8c8697842662e3f46193",
