@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingDuet": {
+    "branch": "develop",
+    "verifiedCommit": "f7bc32d032ac8ea9c3ccf66d942916ef6b222ce2",
+    "scope": "Experimental offline-singing/0.2 --mix, offline-mix/1 sidecar in examples/sdk/offline-singing/negotiate.py for OSTF 6.0.0",
+    "guide": "examples/sdk/offline-singing/held-duet.md",
+    "checks": "Windows: check_duet.py, check_negotiation.py, check_switch.py, check_sustain.py, check_range.py, two-extended CLI render, local links passed.",
+    "result": "Host mix start 21000 at 48 kHz. Lower onset 30000 after 256-frame latency correction. All 135960 mono samples matched, final 480 peak 1953. Explicit stems and mix identical. Incremental lower edit matched fresh mix.",
+    "unverified": "Two voices tested. No commercial DAW, naturalness or real-time evaluation. No blocker in tested subset.",
+    "next": "Run python examples/sdk/offline-singing/check_duet.py with sdk/python/src on PYTHONPATH. Verify three voices and reordered routes."
+  },
   "offlineSingingSwitch": {
     "branch": "develop",
     "verifiedCommit": "d022beb0126006e4a26509319e6ad87ad6ec6ec1",
