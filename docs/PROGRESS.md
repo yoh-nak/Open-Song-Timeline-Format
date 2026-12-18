@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[有声破裂音 d](../examples/sdk/offline-singing/alveolar-d.md) を develop の 60e4068b2 で検証。「かた／かだ」の閉鎖中の実効値は0／1948.72、後続母音は349.23 Hz。「まどのそと」の2歌手、未対応診断、200フレームの発音、再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_alveolar_d.py を実行して、軟口蓋の有声破裂音 ɡ の開放音を d・k と比較する。
+
 [短い母音の響き](../examples/sdk/offline-singing/short-vowels.md) を develop の f8e2e785f で検証。i → y で1フレームの編集によるPCM16差分の実効値は前の母音60 msで2217.90→2.51、後の母音30 msで2773.50→0.12。25 msの母音、休符、再開、下声部、差分ミックスと従来版を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_short_vowels.py を実行し、日本語の有声破裂音 d の閉鎖と開放を t と比較する。
 
 [異なる母音の響き](../examples/sdk/offline-singing/vowel-blend.md) を develop の 06df5d51f で検証。i → y の声量変動のうち両端の差を除く部分は下行5.33→0.29 dB、上行3.74→0.00 dB。y → ɛ、音程、4か所の再開、下声部、差分ミックス、既存2試験も確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_vowel_blend.py を実行して、短い母音での処理切り替えを1フレーム単位で調べる。
