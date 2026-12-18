@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[ラ行の直前の母音 / Vowel before ɾ / Vocal antes de ɾ / ɾ 前的元音](tap-carry.md)
+
 [ラ行のはじき音 / Voiced tap / Vibrante simple / 浊闪音](tap-r.md)
 
 [休符とフレーズの強弱 / Dynamics across rests / Dinámica entre pausas / 停顿与乐句力度](rest-dynamics.md)
