@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRecovery": {
+    "branch": "develop",
+    "verifiedCommit": "9ba4af0d5503616c269c1a3974b91b647d1e0596",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 host offline-selection-recovery/1 in sdk/python/src/ostf_sdk/_singing_preflight.py and examples/sdk/offline-singing/negotiate.py",
+    "guide": "examples/sdk/offline-singing/selection.md#recovery",
+    "checks": "Windows check_selection_routes.py, check_selection.py, check_preflight.py and check_negotiation.py passed. Guide links checked.",
+    "result": "1 reusable lead row, 2 lower conflicts and 2 unselected units. Retry built from one failure and explicit choices. Pending groups matched independent inspection. All 231960 frames checked, fresh and restored WAV exact.",
+    "unverified": "Test engines only. No real-time, language accuracy, listening quality or third-party DAW verification.",
+    "next": "Run python examples/sdk/offline-singing/check_selection_routes.py with sdk/python/src on PYTHONPATH. Exercise recovery with no alternatives and mixed phoneme timing policies."
+  },
   "offlineSingingSelectionRoutes": {
     "branch": "develop",
     "verifiedCommit": "5c7593f093d48bd0f1af51ee7cf08e1f23bb5ef8",
