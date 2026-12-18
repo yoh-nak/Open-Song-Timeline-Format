@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWindSlide": {
+    "branch": "develop",
+    "verifiedCommit": "24c6d60399c9ec06d4faf90aca31e70f1bb3dcbc",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/wind_song.py lead --nasal-slide",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_wind_song.py, check_nasal_slide.py and check_nasal_curve.py passed. 3 lead profiles, 20 resumes, partial versus fresh mix, voice reuse and IPA choices. Guide links and WAV names checked.",
+    "result": "Peak absolute adjacent 10 ms pitch estimates over six transitions fell from 1.65–1.80 to 0.59–0.73 semitones. Onset RMS differences within 1.14 dB. Shared nasal support in slide A/B.",
+    "unverified": "Listening, general language coverage, external engine and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_wind_song.py wind-demo and inspect voiced z transitions in both languages."
+  },
   "offlineSingingWindNasal": {
     "branch": "develop",
     "verifiedCommit": "91aaba9ee918aaa3253348500f8d4afdf616f61d",
