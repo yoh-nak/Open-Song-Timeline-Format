@@ -1268,6 +1268,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 span = min(duration, max(1, (stop-start)//2))
             burst_span = span
             burst_at = stop-span
+            velar_lift = 0.
+            if symbol == "ɡ" and caps.get("velarSupport"):
+                velar_lift = .75*_ease((burst_at-start-RATE*.010)/(RATE*.014))
             timed_affricate = affricate and caps.get("affricateClock")
             if timed_voiced:
                 voiced_frames = []
@@ -2068,6 +2071,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= 1-.30*narrow
             if voiced_stop and frame < stop:
                 sample *= 1-.81*seal
+                if velar_lift:
+                    # Above the low velar resonance, keep the voice audible
+                    # through the seal. Ease out before the vowel. The burst
+                    # is mixed separately and keeps its authored clock.
+                    sample *= 1+velar_lift*_ease((hz-G_TRACT[0]-40.)/120.)*seal**3
             if lip or palatal_h or plosive or sh:
                 sample += friction
             if balance_jet and frame < measure_until:
@@ -2768,7 +2776,7 @@ if __name__ == "__main__":
                     supportedIPA=[*caps["supportedIPA"], "d"],
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+alveolar-d/1"))
     if args.velar_g:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-velar-g/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-velar-g2/1", velarSupport=True,
                     supportedIPA=[*caps["supportedIPA"], "ɡ"],
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+velar-g/1"))
     if args.bilabial_b:

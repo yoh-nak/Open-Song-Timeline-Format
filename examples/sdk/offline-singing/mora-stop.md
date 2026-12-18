@@ -50,8 +50,8 @@ step       369.99 → 392.00    392.00     392.00     392.00 Hz
 mora-stop  369.99 → 369.99    380.84     392.00     392.00 Hz
 
 s16le RMS   −5…0 ms    0…5 ms    |PCM[102000] − PCM[101999]|
-step           7780      9405        8155
-mora-stop      7780      8063         521
+step           7780      9409        8155
+mora-stop      7780      8065         521
 
 extended-step.wav → extended.wav    extended/mix.wav
 compact-step.wav  → compact.wav     compact/mix.wav

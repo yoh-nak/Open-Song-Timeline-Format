@@ -4,7 +4,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Engine](continuous.py) · [Test](check_velar_g.py) · [IPA d](alveolar-d.md) · [Index](README.md)
+[Engine](continuous.py) · [Test](check_velar_g.py) · [IPA d](alveolar-d.md) · [Index](README.md) · [風の歌 / Wind song / Canción del viento / 风之歌](wind-song.md)
 
 <a id="ja"></a>
 ## 日本語

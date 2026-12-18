@@ -51,8 +51,17 @@ fr    Oh, tu es ma mu sique
 | compact-wide-release-ab.wav | 3.73 → 2.80 | 4.39 → 3.34 | 5.62 → 4.37 | 6.55 → 5.14 | 7.05 → 5.76 |
 | lower-release-ab.wav | 2.37 → 2.21 | 3.98 → 3.79 | 3.44 → 3.34 | 4.32 → 4.13 | 4.49 → 4.37 |
 
+| が · A → B | ɡ · 93120 + 15–40 ms · dBFS | Δ at 95184 · dB |
+|---|---:|---:|
+| extended-velar-ab.wav | -32.62 → -28.02 | 12.49 → 8.37 |
+| compact-velar-ab.wav | -31.85 → -27.25 | 11.98 → 7.95 |
+| compact-wide-velar-ab.wav | -31.85 → -27.25 | 11.98 → 7.95 |
+| lower | -24.66 → -24.66 | 4.38 → 4.38 |
+
 <a id="ja"></a>
 ## 日本語
+
+「が」の比較音源は velar-ab.wav で終わる3ファイルです。主旋律全体の RMS を揃え、旧版、0.5 秒の無音、新版の順です。--velar-g の新版 velar-g2 は 350 Hz を超える音で、閉鎖が 10 ms より長いときに有声成分を最大 1.75 倍にします。旧キャッシュは再生成してください。表は閉鎖開始後 15～40 ms の RMS と、破裂前後各 4 ms の RMS の差です。下声と後続の母音は旧版と一致しました。
 
 「ぜ」の強弱は release-ab.wav で終わる4ファイルで比較できます。全長の RMS を揃え、旧版、0.5 秒の無音、新版の順です。--z-blend の新版 zblend2 は母音直前の最大 32 ms を検査し、最初と最後の 8 ms で 6.5 dB を超えて強まり、中間の音量が直線的な上昇より低いときだけ最大 ±2 dB 補正します。旧キャッシュは再生成してください。表は隣り合う区間の RMS 上昇の最大値です。測定位置を 1 ms ずつ動かしました。この曲で変わったのは「ぜ」の子音の最後の 30 ms の範囲だけです。
 
@@ -71,6 +80,8 @@ wind.ostf の歌詞と発音は共通です。lead.json で主旋律に限り第
 <a id="en"></a>
 ## English
 
+The three files ending in velar-ab.wav play RMS-matched whole leads, old then new with a 0.5 s gap. Rebuild old caches. With --velar-g, velar-g2 lifts the voiced component by up to 1.75× above 350 Hz for closures longer than 10 ms. The table measures RMS 15–40 ms into closure and the RMS jump across the burst using adjacent 4 ms windows. The lower part and following vowel matched the previous render.
+
 The four files ending in release-ab.wav compare whole-part RMS matched takes with 0.5 s of silence between old and new. Rebuild old caches. With --z-blend, zblend2 checks up to 32 ms before the vowel. It applies at most ±2 dB when the first and last 8 ms differ by a rise over 6.5 dB and the midpoint trails a linear dB ramp. The table shows peak adjacent RMS increases at 1 ms hops. Only samples within the last 30 ms of Japanese /z/ changed in this score.
 
 The /z/ lasts 60 ms in かぜ and 75 ms in musique. Both parts use --z-slide. Each comparison matches whole-part RMS and plays A, a 0.5 s gap, then B. Listen for pitch continuity and audible friction. The /z/ table gives peak adjacent pitch change every 10 ms from −20 to +90 ms around onset, and the 4–12 kHz power share at +20 to +40 ms. Two 31-sample moving averages apply only to period estimation. Band share cannot establish intelligibility.
@@ -88,6 +99,8 @@ Checks covered 31 phone intervals per voice, unchanged backing reuse, resuming a
 <a id="es"></a>
 ## Español
 
+Los tres archivos terminados en velar-ab.wav comparan la melodía anterior y la nueva con RMS global igualado y 0,5 s de silencio. Regenere la caché. Con --velar-g, velar-g2 amplifica hasta 1,75 veces la parte sonora por encima de 350 Hz en cierres de más de 10 ms. La tabla indica el RMS entre 15 y 40 ms desde el inicio del cierre y el salto entre ventanas de 4 ms a ambos lados de la explosión. La voz grave y la vocal siguiente se conservaron.
+
 Los cuatro archivos terminados en release-ab.wav comparan la versión anterior y la nueva con RMS global igualado y 0,5 s de silencio. Regenere la caché. Con --z-blend, zblend2 analiza hasta 32 ms antes de la vocal. Corrige como máximo ±2 dB si el nivel sube más de 6,5 dB entre los primeros y últimos 8 ms y el centro queda por debajo de una rampa lineal en dB. La tabla indica la subida máxima entre ventanas RMS contiguas desplazadas cada 1 ms. Solo cambiaron muestras dentro de los últimos 30 ms de la /z/ japonesa.
 
 La /z/ dura 60 ms en かぜ y 75 ms en musique. Ambas voces usan --z-slide. Cada comparación iguala el RMS de toda la voz y reproduce A, una pausa de 0,5 s y B. Escuche la continuidad tonal y la fricción. La tabla de /z/ muestra el máximo salto entre estimaciones cada 10 ms de −20 a +90 ms respecto al inicio y la proporción de potencia entre 4 y 12 kHz de +20 a +40 ms. Dos medias móviles de 31 muestras se aplican solo al estimar el período. La proporción no garantiza la inteligibilidad.
@@ -104,6 +117,8 @@ Se verificaron 31 intervalos por voz, la reutilización de la segunda voz, la re
 
 <a id="zh"></a>
 ## 简体中文
+
+三个以 velar-ab.wav 结尾的文件按整段主旋律 RMS 匹配，先播放旧版，静音 0.5 秒后播放新版。请重新生成旧缓存。启用 --velar-g 时，若音高超过 350 Hz 且闭塞超过 10 毫秒，velar-g2 将有声分量最多增强至 1.75 倍。表中为闭塞开始后 15 至 40 毫秒的 RMS，以及爆破前后各 4 毫秒的 RMS 差值。低声部和后续元音与旧版一致。
 
 四个以 release-ab.wav 结尾的文件按全段 RMS 匹配，先播放旧版，静音 0.5 秒后播放新版。请重新生成旧缓存。启用 --z-blend 时，zblend2 检查元音前最多 32 毫秒。仅在首尾各 8 毫秒之间上升超过 6.5 dB，且中点低于线性分贝斜坡时，才进行最多 ±2 dB 的调整。表中为每次移动 1 毫秒测得的相邻窗口最大 RMS 增幅。此曲只有日语 /z/ 最后 30 毫秒内的采样发生了变化。
 

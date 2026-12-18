@@ -12,7 +12,8 @@ from check_sibilant import band_share
 from check_mixed_entries import frequency
 from check_nasal_n import amplitude
 from check_palatal_flow import compare, samples
-from continuous import PROFILES, render
+from continuous import G_RELEASE, PROFILES, render
+from check_fricative_z import fundamental
 from check_long_breath import db
 from negotiate import UnsupportedPhonemes, run
 from reuse import previous
@@ -141,6 +142,42 @@ def check_release(root, name, i, job, states, x):
     return rows
 
 
+def check_velar(root, name, i, job, states, x):
+    caps = dict(job["capabilities"])
+    assert caps.pop("velarSupport") and "-velar-g2" in caps["engineId"]
+    caps["engineId"] = caps["engineId"].replace("-velar-g2", "-velar-g")
+    old = render(job, caps, PROFILES[name])
+    assert old["checkpoints"] == states
+    plain = samples(base64.b64decode(old["audio"]))
+    event = job["phonemes"][12]
+    assert (event["symbol"], event["startFrame"], event["endFrame"]) == ("ɡ", 93120, 96000)
+    end = event["endFrame"]-job["pcm"]["startFrame"]
+    start, burst = end-2880, end-G_RELEASE
+    assert x[:start] == plain[:start] and x[end:] == plain[end:]
+    if i:
+        assert x == plain
+    else:
+        compare(root / (name+"-velar-ab.wav"), [plain, x])
+
+    def measure(audio):
+        # Middle 25 ms, half a semitone above the departing note.
+        core = audio[start+720:start+1920]
+        hz = 440*2**(((60 if i else 69)+.5-69)/12)
+        return dict(closureDb=db(audio, start+720, 1200),
+                    voiceRatio=fundamental(core, hz)/rms(core),
+                    burstDb=db(audio, burst, 192),
+                    jumpDb=db(audio, burst, 192)-db(audio, burst-192, 192))
+
+    a, b = measure(plain), measure(x)
+    assert b["voiceRatio"] > .9 and abs(a["voiceRatio"]-b["voiceRatio"]) < .01
+    assert abs(b["burstDb"]-a["burstDb"]) < 1
+    if not i:
+        assert 4 < b["closureDb"]-a["closureDb"] < 5
+        assert 5 < b["jumpDb"] < a["jumpDb"]-3
+    print(name, i, "velar", a, b, flush=True)
+    return dict(before=a, after=b)
+
+
 def verify(root):
     source = wind()
     try:
@@ -205,6 +242,7 @@ def verify(root):
         key = "lower" if i else label
         tracks[key] = x
         metrics[key] = dict(maxErrorHz=max(errors), highToLowDb=ratios)
+        metrics[key]["velar"] = check_velar(root, name, i, job, states, x)
         metrics[key]["release"] = check_release(root, name, i, job, states, x)
         metrics[key]["z"] = check_z(root, source, label, name, i, job, x)
         if not i:
@@ -234,7 +272,7 @@ def verify(root):
             metrics[key]["nasalDbfs"] = rows
         print(key, errors, ratios, flush=True)
         assert max(errors) < .5
-        for k in (10, 11, 20, 22, 24, 26, 28, 29, 30):
+        for k in (10, 11, 12, 13, 20, 22, 24, 26, 28, 29, 30):
             first = states[k]["frame"]
             offset = first-origin
             shape = dict(job["pcm"], startFrame=first, frameCount=job["pcm"]["frameCount"]-offset)

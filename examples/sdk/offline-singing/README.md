@@ -106,7 +106,7 @@
 
 [長音の音程移行 / Long vowels / Vocales largas / 长元音](long-vowel.md)
 
-[風の歌・/m/ と /z/ の音程と強弱 / Wind song, /m/ and /z/ pitch and level / Canción del viento, tono y nivel de /m/ y /z/ / 风之歌与 /m/、/z/ 音高及音量](wind-song.md)
+[風の歌・音程と強弱 / Wind song, pitch and level / Canción del viento, tono y nivel / 风之歌与音高及音量 · /m/ /z/ /ɡ/](wind-song.md)
 
 [拗音の息と声 / Palatal airflow / Aire y voz / 气流与发声](palatal-flow.md)
 
