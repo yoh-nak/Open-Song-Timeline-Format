@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUnroundedKu": {
+    "branch": "develop",
+    "verifiedCommit": "823f6e735222a483f59cbe47ed9dce6113d1de26",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --singer compact-unrounded",
+    "guide": "examples/sdk/offline-singing/unrounded-ku.md",
+    "checks": "check_unrounded_ku.py, check_mapping.py and check_switch.py passed. Checked guide links, audio paths and rounded measurements.",
+    "result": "おんがくを authored ɯ retained at [156000,204000), 48 kHz. Compact u approximation vs direct ɯ at 369.99 Hz, H4/H2 -17.35 vs +14.60 dB. Mixed fixture approximations 4 to 3, lower reuse, exact singer round trip, resumes and partial mix.",
+    "unverified": "Listening, general language support, real time and external engines. Mixed fixture retains explicit approximations for ɑ, y and ɛ. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_unrounded_ku.py. Compare direct ɑ, y and ɛ with explicit approximations on the same mixed score while preserving the compact scale and checking transitions."
+  },
   "offlineSingingMoraStop": {
     "branch": "develop",
     "verifiedCommit": "e7915a1dc650d1136d846171981c91588a58b3c5",
