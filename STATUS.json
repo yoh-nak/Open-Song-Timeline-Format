@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingStaggeredPreview": {
+    "branch": "develop",
+    "verifiedCommit": "bd032606239bab73e2655c648fc14094cd52f3dc",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --phrase-ends",
+    "guide": "examples/sdk/offline-singing/staggered-preview.md",
+    "checks": "check_staggered_preview.py prepare and verify, CLI, check_vowel_preview.py verify, no-rest G4 comparison, guide links, RMS pair 442560 frames.",
+    "result": "JA/ES onsets +25, -30 and -37.5 ms. Two 90 ms rests retained preceding 120 ms exactly. Prior 20 ms windows reached +3.48 and -1.71 dB. Lower tap edit reused lead and fully rendered lower. Fixed-time vowel edit partially rendered both. Both matched fresh PCM, checkpoints, mix and preview.",
+    "unverified": "Listening, other languages, external engines, conversions and real time. Optional two-stem preview only. No default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_staggered_preview.py staggered-demo. Measure the lower tap closure and release after timing edits."
+  },
   "offlineSingingVowelPreview": {
     "branch": "develop",
     "verifiedCommit": "ad9134383e256ba47571e388f9f40faaa49aceab",
