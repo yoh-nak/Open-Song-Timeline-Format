@@ -36,7 +36,7 @@ def turn():
     return encode(score)
 
 
-def sing(data, folder, name, enabled, prior=None, *, rise=False, rising=False):
+def sing(data, folder, name, enabled, prior=None, *, rise=False, rising=False, high=False):
     lead = command(name, "lead", True) + [
         "--upper-carry", "--deep-carry", "--carry-resonance", "--carry-detail",
         "--carry-balance", "--carry-focus", "--falling-carry",
@@ -47,6 +47,8 @@ def sing(data, folder, name, enabled, prior=None, *, rise=False, rising=False):
         lead.append("--palatal-rise")
     if rising:
         lead.append("--rising-carry")
+    if high:
+        lead.append("--high-vowel-level")
     return run(data, folder, command("compact-wide", "lower", True),
                routes={"voice.lead": lead}, voice_choices={"voice.lead": lead_choices(data)},
                strict=True, mix=True, reuse=prior)

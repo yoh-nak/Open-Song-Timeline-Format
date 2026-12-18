@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · JA + ES · E4 → E5 → F4
 
+[高音の音量と響き / Upper vowel levels / Intensidad en agudos / 高音元音电平](high-vowel-level.md)
+
 [1オクターブの上行 / Octave rise / Ascenso de octava / 八度上行](rising-carry.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

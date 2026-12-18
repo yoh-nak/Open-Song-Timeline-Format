@@ -902,6 +902,36 @@ def _balance_carry(audio, end, length):
             struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
 
 
+def _smooth_rise(audio, end, length, strength):
+    """Ease residual short peaks and dips without flattening the overall crescendo."""
+    ms = RATE//1000
+    if length < 32*ms or strength <= 0:
+        return
+    start = end-length
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    # Sample a tapered energy envelope every millisecond. A rectangular
+    # window counts partial cycles differently as the pitch moves.
+    width = 10*ms
+    window = [1-math.cos(math.tau*k/width) for k in range(width)]
+    steps = (length-width)//ms
+    def level(i):
+        at = round(i*(length-width)/steps)
+        return 10*math.log10(1+sum(v*v*w for v,w in zip(x[at:at+width], window))/width)
+    levels = [level(i) for i in range(steps+1)]
+    if min(levels) < 40:
+        return
+    ceiling = min(1., 20*math.log10(32767/max(map(abs, x))))
+    gains = []
+    for i, value in enumerate(levels):
+        trend = levels[0]+(levels[-1]-levels[0])*i/steps
+        gains.append(max(-1., min(ceiling, trend-value)))
+    for i in range(width//2, length-width//2):
+        t = (i-width//2)*steps/(length-width)
+        k = int(t)
+        gain = gains[k]+(gains[k+1]-gains[k])*(t-k)
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
+
+
 def _tame_overlap(audio, end, length, amount):
     """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
     start = end-length
@@ -1860,6 +1890,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             return_frames = min(ramp_frames, RATE*18//1000)
             base_low = coefficients((source[0],))[0]
             ceiling = min(2.25*source[0], .8*source[1], 760.)
+            # Avoid losing the fundamental above the old F1 ceiling, while
+            # keeping separation from F2 on both sides of a checkpoint.
+            if caps.get("riseLevel") and symbol in ("ɯ", "u"):
+                ceiling = min(2.65*source[0], .8*source[1], 900.)
             focus = carry_detail and caps.get("carryFocus")
             if focus:
                 # A rising slide may pass through F2/2 and settle well above it.
@@ -2467,6 +2501,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
                 _balance_carry(audio, stop-origin, glide)
+                if (caps.get("riseLevel") and symbol in ("ɯ", "u")
+                        and interval > 800 and glide > LEGATO_FRAMES):
+                    strength = _ease((peak_hz-680)/90)*_ease((interval-800)/200)
+                    _smooth_rise(audio, stop-origin, glide, strength)
         if open_h and caps.get("palatalFlow"):
             _support_air_tail(audio, stop-origin, stop-start)
         if caps.get("releaseBridge") and symbol in ("t", "p") and air_out:
@@ -2613,6 +2651,8 @@ if __name__ == "__main__":
                         help="smooth short level excursions within a detailed vowel carry")
     parser.add_argument("--carry-arrival", action="store_true",
                         help="join marked vowels to an explicit linear pitch at the next gate")
+    parser.add_argument("--high-vowel-level", action="store_true",
+                        help="balance high marked ɯ and u glides and extend F1 tracking")
     parser.add_argument("--rising-carry", action="store_true",
                         help="lengthen marked vowel rises above eight semitones")
     parser.add_argument("--falling-carry", action="store_true",
@@ -2886,6 +2926,8 @@ if __name__ == "__main__":
         parser.error("--carry-balance requires --carry-detail")
     if args.carry_arrival and not args.carry_vowel:
         parser.error("--carry-arrival requires --carry-vowel")
+    if args.high_vowel_level and not (args.rising_carry and args.carry_balance):
+        parser.error("--high-vowel-level requires --rising-carry and --carry-balance")
     if args.rising_carry and not args.carry_vowel:
         parser.error("--rising-carry requires --carry-vowel")
     if args.falling_carry and not args.carry_vowel:
@@ -3213,6 +3255,9 @@ if __name__ == "__main__":
     if args.carry_arrival:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-carryarrival/1",
                     carryArrival=True)
+    if args.high_vowel_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highvowellevel/1",
+                    riseLevel=True)
     if args.rising_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-risingcarry/1",
                     risingCarry=True)

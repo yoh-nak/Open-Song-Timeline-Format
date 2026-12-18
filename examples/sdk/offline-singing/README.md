@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音の音量と響き / Upper vowel levels / Intensidad en agudos / 高音元音电平](high-vowel-level.md)
+
 [1オクターブの上行 / Octave rise / Ascenso de octava / 八度上行](rising-carry.md)
 
 [歌声のブラインド試聴 / Blind listening / Escucha a ciegas / 歌声盲听](blind-turn.md)
