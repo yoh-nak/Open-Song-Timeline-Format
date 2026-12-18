@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[有声破裂音 d / Voiced stop d / Oclusiva sonora d / 浊塞音 d](alveolar-d.md)
+
 [短い母音の響き / Short vowel transitions / Vocales breves / 短元音过渡](short-vowels.md)
 
 [異なる母音の響き / Vowel resonance / Resonancia vocálica / 元音共鸣](vowel-blend.md)

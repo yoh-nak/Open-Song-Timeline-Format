@@ -332,6 +332,8 @@ def _friction_band(center, width):
 
 K_RELEASE = RATE * 32 // 1000
 T_RELEASE = RATE * 22 // 1000
+D_RELEASE = RATE * 12 // 1000
+D_TRACT = (340, 1650, 2700)
 TS_RELEASE = RATE * 76 // 1000
 LIP_BAND = _friction_band(3200, 4100)
 Z_TRACT = (360, 1750, 2800)
@@ -363,6 +365,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    alveolar_d = state_format.endswith("+alveolar-d/1")
+    state_format = state_format.removesuffix("+alveolar-d/1")
     short_vowels = state_format.endswith("+short-vowels/1")
     state_format = state_format.removesuffix("+short-vowels/1")
     vowel_blend = state_format.endswith("+vowel-blend/1")
@@ -402,6 +406,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         slide_phones.add("z")
     if tap_r:
         slide_phones.add("ɾ")
+    if alveolar_d:
+        slide_phones.add("d")
     base_format = state_format.removesuffix("+nasal-slide/1")
     palatal = base_format.endswith("+palatal/1")
     base_format = base_format.removesuffix("+palatal/1")
@@ -614,7 +620,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         palatal_stop = symbol == "t͡ɕ"
         fronted = symbol == "kʲ" or palatal_stop
         affricate = symbol == "t͡s" or palatal_stop
-        alveolar = symbol == "t" or affricate
+        voiced_d = symbol == "d"
+        alveolar = symbol == "t" or voiced_d or affricate
         plosive = symbol == "k" or fronted or alveolar
         opening_frames = 0
         if palatal and history[palatal_index] and symbol in vowels and symbol != "i":
@@ -636,10 +643,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     target = vowels.get(following["symbol"])
                     if target:
                         air_out = transition
-        if tap or voiced_z:
+        if tap or voiced_z or voiced_d:
             # Retain glottal phase through the constriction. Open the tract
             # only for an adjacent vowel inside the existing 18 ms lookahead.
-            source = TAP_TRACT if tap else Z_TRACT
+            source = D_TRACT if voiced_d else (TAP_TRACT if tap else Z_TRACT)
             transition = min(864, (stop-start)//2)
             if ordinal + 1 < len(events):
                 following = events[ordinal+1]
@@ -656,7 +663,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         tap_from = _tap_boundary(tap_from, stop-start)
                     contact_start = contact_end-contact_span
                     closing_span = min(RATE*32//1000, contact_start-start)
-            elif z_blend:
+            elif voiced_z and z_blend:
                 attack_level = .27/.66 * history[z_index] / (255 if voiced_smooth else 1)
                 z_ramp = min(RATE*22//1000, (stop-start)/2)
                 opening_span = min(RATE*32//1000, (stop-start)/2) if target else fall
@@ -671,6 +678,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 low1 = low2 = high1 = high2 = 0.
             else:
                 span = min(T_RELEASE if alveolar else K_RELEASE, max(1, (stop-start)//2))
+            if voiced_d:
+                span = min(D_RELEASE, max(1, (stop-start)//2))
+                transition = span
+                close_frames = min(RATE*14//1000, max(1, (stop-start)//2))
+            burst_span = span
             burst_at = stop-span
             center = 2100 if not target else min(3400, 950 + target[1])
             if fronted:
@@ -684,13 +696,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             width = 2150 if palatal_stop else (3400 if alveolar else 1550)
             ka, kb, kc = _friction_band(center, width)
             burst_decay = min(108. if alveolar else 165., span*.22)
-            burst_level = 1.7 if alveolar else 2.1
+            burst_level = .88 if voiced_d else (1.7 if alveolar else 2.1)
             k1 = k2 = in1 = in2 = 0.
             air_out = min(air_out, RATE*(8 if alveolar else 12)//1000)
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if slide_phones and not nasal:
-                smooth = tap_smooth if following["symbol"] == "ɾ" else voiced_smooth
+                smooth = tap_smooth if following["symbol"] == "ɾ" else (voiced_smooth or following["symbol"] == "d")
                 carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
@@ -717,6 +729,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             into_z = round(255*_ease((duration-.020*RATE)/(.032*RATE)))/255
                         else:
                             into_z = duration >= RATE*36//1000
+                elif next_symbol == "d" and alveolar_d:
+                    transition = min(864, (stop-start)//2)
+                    target = D_TRACT
                 elif next_symbol == "ɾ" and tap_r:
                     transition = min(864, (stop-start)//2)
                     duration = following["endFrame"]-stop
@@ -764,7 +779,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         ending = 0
         end_weight = 1.
         rest_blend = 0.
-        if glottal and (symbol in vowels or nasal or voiced_z or tap) and (
+        if glottal and (symbol in vowels or nasal or voiced_z or voiced_d or tap) and (
                 last_gate + 1 == len(events) or events[last_gate+1]["startFrame"] > swell_end):
             # The final breath can start before a short last note.
             release = min(864, (swell_end-swell_start)//2)
@@ -892,33 +907,34 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 pulse = voiced*pulse + onset_level*_ease(t/.21)*(1-voiced)*air
             friction = 0.
             if plosive and frame < stop:
-                pulse = 0.
+                if not voiced_d:
+                    pulse = 0.
                 if frame >= burst_at:
                     elapsed = frame-burst_at
                     white = seed / 2**31 - 1
                     difference = white-in2
                     k1, k2 = ka*k1 - kb*k2 + kc*difference, k1
                     in2, in1 = in1, white
-                    burst_attack = _ease((elapsed+1)/min(24., span*.12))
+                    burst_attack = _ease((elapsed+1)/min(24., burst_span*.12))
                     decay = math.exp(-elapsed/burst_decay)
-                    burst_tail = _ease((stop-frame)/min(96., span*.25))
+                    burst_tail = _ease((stop-frame)/min(96., burst_span*.25))
                     friction = burst_level*k1*burst_attack*decay*burst_tail
                     # A short turbulent release then feeds the vowel tract.
-                    flow = _ease((elapsed+1)/min(240., span*.5))
-                    air_level = .29 + .19*_ease((elapsed+1)/span)
+                    flow = _ease((elapsed+1)/min(240., burst_span*.5))
+                    air_level = .29 + .19*_ease((elapsed+1)/burst_span)
                     if affricate:
                         # One continuous noise clock from the burst through
                         # the sibilant constriction into the vowel release.
                         low1, low2 = la*low1 - lb*low2 + lc*difference, low1
                         high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
-                        hiss = _ease((elapsed+1)/min(192., span*.23))
-                        hiss *= _ease((stop-frame)/min(576., span*.35))
+                        hiss = _ease((elapsed+1)/min(192., burst_span*.23))
+                        hiss *= _ease((stop-frame)/min(576., burst_span*.35))
                         if palatal_stop:
                             friction += .46 * (low1 + .54*high1) * hiss
                         else:
                             friction += .36 * (low1 + .72*high1) * hiss
-                        flow *= _ease(1 - (stop-frame-1)/min(720., span*.45))
-                    pulse = air_level*white*flow*(1. if air_out else burst_tail)
+                        flow *= _ease(1 - (stop-frame-1)/min(720., burst_span*.45))
+                    pulse += (.22 if voiced_d else 1.)*air_level*white*flow*(1. if air_out else burst_tail)
             elif sh and frame < stop:
                 # Continuous palatal turbulence, with neither a stop nor a burst.
                 white = seed / 2**31 - 1
@@ -960,7 +976,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
-            if tap and contact_end-contact_span <= frame < contact_end:
+            if voiced_d and frame < stop:
+                # Preserve a low periodic voice bar while the tongue seals the tract.
+                seal = _ease(min((frame-start+1)/close_frames, (stop-frame)/burst_span))
+                sample = 3.4*(y1 + (1-.95*seal)*(.7*z1 + .4*w1))
+            elif tap and contact_end-contact_span <= frame < contact_end:
                 distance = min(contact_end-frame-.5, frame+.5-contact_end+contact_span)
                 contact = _ease(3*distance/contact_span)
                 # Tongue contact damps upper resonances more than the low voice bar.
@@ -1045,6 +1065,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     weight = _ease(min((frame-motion[0])/(.18*RATE),
                                        (motion[1]-1-frame)/(.11*RATE)))
                     sample *= 10**(weight*correction/20)
+            if voiced_d and frame < stop:
+                sample *= 1-.81*seal
             if lip or plosive or sh:
                 sample += friction
             if into_z and frame >= stop-transition:
@@ -1176,6 +1198,7 @@ if __name__ == "__main__":
                         help="add timed IPA k with closure, burst and vowel-conditioned release")
     parser.add_argument("--palatal-k", action="store_true",
                         help="support explicit IPA kʲ with a fronted release")
+    parser.add_argument("--alveolar-d", action="store_true", help="voice timed IPA d through tongue closure")
     parser.add_argument("--alveolar-t", action="store_true",
                         help="add timed IPA t with a short high-frequency release")
     parser.add_argument("--affricate-ts", action="store_true",
@@ -1254,6 +1277,8 @@ if __name__ == "__main__":
         parser.error("--affricate-tch requires --glottal")
     if args.affricate_ts and not args.glottal:
         parser.error("--affricate-ts requires --glottal")
+    if args.alveolar_d and not args.glottal:
+        parser.error("--alveolar-d requires --glottal")
     if args.alveolar_t and not args.glottal:
         parser.error("--alveolar-t requires --glottal")
     if args.palatal_k and not args.velar_k:
@@ -1436,6 +1461,10 @@ if __name__ == "__main__":
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))
+    if args.alveolar_d:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-alveolar-d/1",
+                    supportedIPA=[*caps["supportedIPA"], "d"],
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+alveolar-d/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
