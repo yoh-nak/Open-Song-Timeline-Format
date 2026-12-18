@@ -1,4 +1,28 @@
 {
+  "sdkNativeMatrixScopedBindingFindings": {
+    "baseCommit": "42a59e33a553b0600c33e31ab6e7de9e96c9b131",
+    "status": "verified-hosted-windows-and-ubuntu-macos-pending",
+    "source": [
+      "tools/verify_native_reader_matrix.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows local Release evidence satisfied the opt-in checks for remaining local binding findings, identical archive and recovered asset identities, and the two document-scoped fixture variants. Seven changed-or-missing evidence controls were refused. Archived SDK 1.1.24 runner evidence from Linux x64, Darwin arm64 and Windows x64 verified with its original flags and was refused under the new opt-in. Regenerated all four localized public API indexes identified by Ubuntu distribution job 154783804743.",
+    "scope": "Hosted matrix adds the opt-in; local replay of historical receipts does not retroactively require new fields.",
+    "next": "Verify the current native-reader and documentation jobs. Address any platform runner discrepancy before preparing the next formal candidate.",
+    "hosted": {
+      "run": 50191553617,
+      "jobIds": [
+        154789915785,
+        154789915965
+      ],
+      "scopedReportSha256": {
+        "windows": "9d21507f16903b33a2bfc90bb3af9439b0760bcff0d26599368d4928728b4cc5",
+        "ubuntu": "9d21507f16903b33a2bfc90bb3af9439b0760bcff0d26599368d4928728b4cc5"
+      },
+      "result": "Both native jobs passed the relocated installation step. Their reviewed asset identities and the unchanged scoped diagnostics are identical after independent aggregation."
+    },
+    "documentation": "Full local regeneration check and link validation passed on 792 reader pages and 107735 local links."
+  },
   "sdkPackageCRelocatedBindingDiagnostic": {
     "baseCommit": "bfad79df1a7193afe0423f4eb9908c39efdfc148",
     "status": "local-relocated-replay-verified-hosted-pending",

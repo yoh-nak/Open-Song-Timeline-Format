@@ -449,11 +449,52 @@ def verify_package_c_local_recovery(package_c, runner):
     return recovery
 
 
+def verify_scoped_binding_findings(local_recovery, opening, runner):
+    """Bind the retained local findings to the cross-language replay for the same archive."""
+    production_finding = {
+        "code": "unbound-resource", "memberPath": "production.json", "targetId": "external-wave",
+    }
+    expected_local = [{**production_finding, "cause": "The document resource has no local package binding."}]
+    recovered = opening.get("multipleAssets", {}).get("recovered", {})
+    if (local_recovery.get("remainingFindings") != expected_local
+            or recovered.get("nativeFindings") != expected_local
+            or recovered.get("findings") != [production_finding]
+            or recovered.get("originalIdentity") != local_recovery.get("archiveIdentity")
+            or recovered.get("verifiedExternalAssets") != local_recovery.get("verifiedAssets")):
+        raise ValueError(f"{runner}: local recovery and reviewed opening disagree on the remaining resource binding.")
+
+    parity = opening.get("crossLanguage", {})
+    baseline = parity.get("cases", {}).get("recovered", {})
+    cases = opening.get("sharedResourceIds", {})
+    expected_paths = {
+        "all-unbound": ["score.ostf", "dsp.json", "expression.json"],
+        "dsp-bound": ["score.ostf", "expression.json"],
+    }
+    if parity.get("runtimes") != ["C", "Python", "JavaScript"] or set(cases) != set(expected_paths):
+        raise ValueError(f"{runner}: missing cross-language document-scoped resource fixtures.")
+    archives = {opening["matchedArchive"]["sha256"]}
+    for name, paths in expected_paths.items():
+        case = cases[name]
+        identity = case.get("originalIdentity", {})
+        digest = identity.get("sha256")
+        expected = [{"code": "unbound-resource", "memberPath": path, "targetId": "shared-state"} for path in paths]
+        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest) or digest in archives
+                or type(identity.get("byteLength")) is not int or identity["byteLength"] <= 0
+                or case.get("findings") != expected
+                or case.get("verifiedExternalAssets") != baseline.get("verifiedExternalAssets")
+                or case.get("declaredVersions") != baseline.get("declaredVersions")
+                or case.get("operations") != baseline.get("operations")):
+            raise ValueError(f"{runner}: unexpected document-scoped resource findings or archive identity: {name}.")
+        archives.add(digest)
+
+
 def verify_matrix(directory, commit, *, require_package_c=False, require_package_c_overlap=False,
                   require_tools_recovery=False, require_retained_preview=False, require_javascript_preview=False,
                   require_member_opening=False, require_opening_boundaries=False, require_portable_recovery=False,
                   require_reviewed_opening=False, require_saved_comp_opening=False,
-                  require_package_c_local_recovery=False):
+                  require_package_c_local_recovery=False, require_scoped_binding_findings=False):
+    require_package_c_local_recovery |= require_scoped_binding_findings
+    require_reviewed_opening |= require_scoped_binding_findings
     require_retained_preview = (
         require_retained_preview or require_javascript_preview or require_member_opening or require_opening_boundaries
         or require_saved_comp_opening
@@ -534,6 +575,8 @@ def verify_matrix(directory, commit, *, require_package_c=False, require_package
             opening = report.get("packageCReviewedOpening")
             if opening is None or "crossLanguage" not in opening:
                 raise ValueError(f"{runner}: missing the cross-language Package C reviewed opening report.")
+            if require_scoped_binding_findings:
+                verify_scoped_binding_findings(verified_recovery, opening, runner)
             if reviewed_opening is None:
                 reviewed_opening = opening
             elif opening != reviewed_opening:
@@ -559,6 +602,8 @@ def main():
                         help="require both Package C output overlap controls on each runner")
     parser.add_argument("--require-package-c-local-recovery", action="store_true",
                         help="require identical guarded external asset recovery in every runner's Package C receipt")
+    parser.add_argument("--require-scoped-binding-findings", action="store_true",
+                        help="require document-scoped bindings and matching remaining recovery findings")
     parser.add_argument("--require-tools-recovery", action="store_true",
                         help="compare the Package C and Tools recovery results across runners")
     parser.add_argument("--require-retained-preview", action="store_true",
@@ -592,7 +637,8 @@ def main():
                            require_portable_recovery=args.require_portable_recovery,
                            require_reviewed_opening=args.require_reviewed_opening,
                            require_saved_comp_opening=args.require_saved_comp_opening,
-                           require_package_c_local_recovery=args.require_package_c_local_recovery)
+                           require_package_c_local_recovery=args.require_package_c_local_recovery,
+                           require_scoped_binding_findings=args.require_scoped_binding_findings)
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

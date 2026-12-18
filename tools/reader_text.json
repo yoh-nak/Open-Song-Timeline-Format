@@ -1,4 +1,10 @@
 {
+  "ネイティブ読取のOS間照合で、移設後の復旧診断と三言語の開封診断が同じ原本・外部素材を指すこと、同じ素材IDを使う文書間で紐付けが混同されていないことを必須にした。以前の配布記録は従来の条件で再検証できる。Ubuntuの資料検査で古いと報告された公開API索引を4言語で再生成した。": {
+    "ja": "ネイティブ読取のOS間照合で、移設後の復旧診断と三言語の開封診断が同じ原本・外部素材を指すこと、同じ素材IDを使う文書間で紐付けが混同されていないことを必須にした。以前の配布記録は従来の条件で再検証できる。Ubuntuの資料検査で古いと報告された公開API索引を4言語で再生成した。",
+    "en": "The native-reader matrix now requires relocated recovery and the three-language opening report to identify the same archive and verified external files. It checks that a binding for one document does not affect another document with the same resource ID. Earlier release evidence still verifies with its existing criteria. The four API indexes reported stale by the Ubuntu documentation job were regenerated.",
+    "es": "La matriz de lectores nativos exige que la recuperación trasladada y la apertura en tres lenguajes identifiquen el mismo archivo y los mismos recursos externos verificados. Comprueba que un vínculo no afecte a otro documento con el mismo ID. La evidencia de publicaciones anteriores conserva sus criterios originales. Se regeneraron los cuatro índices de API que la comprobación de Ubuntu marcó como obsoletos.",
+    "zh": "原生读取器的跨平台汇总现要求移设恢复与三种语言的打开报告指向同一原件和已验证的外部文件，并检查同一素材 ID 在不同文档中的绑定不会相互干扰。旧版发布证据仍可按原有条件复验。Ubuntu 文档检查报告过期的四种语言 API 索引已重新生成。"
+  },
   "移設したPackage Cの受入試験で、外部素材の復旧後に残る紐付け診断もスクリプト版と比較するよう修正した。Windows x64で5ケース、入力の対照2件、出力バッファ重複の対照2件、ローカルファイルの再検査が通った。": {
     "ja": "移設したPackage Cの受入試験で、外部素材の復旧後に残る紐付け診断もスクリプト版と比較するよう修正した。Windows x64で5ケース、入力の対照2件、出力バッファ重複の対照2件、ローカルファイルの再検査が通った。",
     "en": "The relocated Package C replay now compares remaining local binding findings with the scripting fixture after external recovery. On Windows x64, five cases, two input controls, two buffer-overlap controls and local-file rechecks passed.",
