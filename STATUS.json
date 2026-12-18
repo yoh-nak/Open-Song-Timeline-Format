@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelGaps": {
+    "branch": "develop",
+    "verifiedCommit": "41892d495feba4a1aaf1a10307b88c771f97201a",
+    "scope": "OSTF 6.0.0 experimental offline-vowel-gaps/1 and offline-pitch-comparison/1 in examples/sdk/offline-singing/vowel_gaps.py and compare_pitch.py",
+    "guide": "examples/sdk/offline-singing/vowel-gaps.md",
+    "checks": "Windows check_vowel_gaps.py, check_pitch_confidence.py, check_pitch_comparison.py and check_selection_routes.py passed. Both CLI readers, guide links and anchors checked.",
+    "result": "Injected 96/96/480 frames detected, 95 ignored. One run across two notes. 2 pitch estimates withheld, unaffected estimate unchanged. Unsupported vowels excluded.",
+    "unverified": "Exact PCM zeros only. No near-silence, audibility, naturalness, language, third-party or real-time assessment.",
+    "next": "Run python examples/sdk/offline-singing/check_vowel_gaps.py with sdk/python/src on PYTHONPATH. Evaluate near-silence separately from exact zeros using controlled attenuation."
+  },
   "offlineSingingPitchConfidence": {
     "branch": "develop",
     "verifiedCommit": "331f4e0475cc9bb0ff7203887a1f0b3e6991733d",
