@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingOnset": {
+    "branch": "develop",
+    "verifiedCommit": "53f9f5496977209ac932983e905bca4daa1e6efa",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 example engine examples/sdk/offline-singing/continuous.py --soft-onset",
+    "guide": "examples/sdk/offline-singing/onset.md",
+    "checks": "Windows: check_onset.py, check_join.py, check_continuous.py, check_coda.py, check_switch.py, check_lookahead.py, CLI render and local links passed.",
+    "result": "200, 1200 and 6000 frame s preserved. Following u measured 349.23 Hz. First millisecond RMS after 6000-frame s changed from 1785.36 to 42.09. Resuming at 78000 matched fresh PCM and checkpoints. Gap and short vowel tested.",
+    "unverified": "Other consonants, language accuracy, naturalness and real-time operation untested. No blocker in the tested subset.",
+    "next": "Run python examples/sdk/offline-singing/check_onset.py with sdk/python/src on PYTHONPATH. Compare combined release and onset across singer changes and different vowels."
+  },
   "offlineSingingJoin": {
     "branch": "develop",
     "verifiedCommit": "d52d8f785f18417d702069c0bfb564c5b9f4f241",
