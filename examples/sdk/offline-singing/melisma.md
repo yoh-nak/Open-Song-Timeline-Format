@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Melisma
 
+[ピッチ区間と実測 / Pitch plan / Plan de tono / 音高区间](pitch-plan.md)
+
 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [長い母音の展開 / Held vowel / Vocal sostenida / 延长元音](sustain.md)

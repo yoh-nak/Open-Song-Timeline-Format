@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[ピッチ区間と実測 / Pitch plan / Plan de tono / 音高区间](pitch-plan.md)
+
 [複数ノートの母音再選択 / Reselect a held vowel / Cambiar la vocal sostenida / 重选延长元音](melisma.md#reselect)
 
 [候補がない場合 / Empty alternatives / Sin alternativas / 无候选发音](preflight.md#timing-recovery)

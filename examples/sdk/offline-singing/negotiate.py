@@ -94,9 +94,43 @@ def _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pit
     return job, details
 
 
+def _pitch_plan(job):
+    """Report in-note pitch targets, independent of voicing, latency and release."""
+    curves = {}
+    for curve in job["pitchCurves"]:
+        key = curve["targetNoteId"]
+        if key in curves:
+            raise ValueError("pitch plan requires a single curve per note: " + key)
+        curves[key] = curve
+    notes = []
+    for note in job["notes"]:
+        curve = curves.get(note["id"])
+        points = curve["points"] if curve else []
+        start, end = note["startFrame"], note["endFrame"]
+        edges = [start] + [p["frame"] for p in points if start < p["frame"] < end] + [end]
+        index = 0
+        segments = []
+        for left, right in zip(edges, edges[1:]):
+            while index + 1 < len(points) and points[index + 1]["frame"] <= left:
+                index += 1
+            first = last = points[index]["value"] if points else 0
+            if (curve and curve["interpolation"] == "linear" and index + 1 < len(points)
+                    and left >= points[index]["frame"]):
+                p, q = points[index:index + 2]
+                slope = (q["value"] - p["value"]) / (q["frame"] - p["frame"])
+                first = p["value"] + slope * (left - p["frame"])
+                last = p["value"] + slope * (right - 1 - p["frame"])
+            segments.append(dict(startFrame=left, endFrame=right, firstCents=first, lastCents=last))
+        notes.append(dict(note, curveId=curve["id"] if curve else None, segments=segments))
+    phones = [dict(eventId=e["id"], unitId=e["unit_id"], noteId=e["resolvedNoteId"],
+                   alphabet=e["alphabet"], symbol=e["symbol"],
+                   startFrame=e["startFrame"], endFrame=e["endFrame"]) for e in job["phonemes"]]
+    return dict(format="offline-pitch-plan/1", notes=notes, pitchCurves=job["pitchCurves"], phonemes=phones)
+
+
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
         ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False, hold_end_pitch=False,
-        voice_choices=None, apply_ipa=None):
+        voice_choices=None, apply_ipa=None, pitch_plan=False):
     requests, expansions = _project_score(source, holds, start_frame, voice_ends)
     routes = routes or {}
     voice_ids = {r["voice"]["id"] for r in requests}
@@ -144,6 +178,9 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             details["appliedAlternatives"] = applied
             jobs[i] = command, job
             decisions[i] = details
+    if pitch_plan:
+        for (_, job), details in zip(jobs, decisions, strict=True):
+            details["pitchPlan"] = _pitch_plan(job)
     mix_plan = _mix_plan(jobs, voice_ends) if mix else None
     blocked = strict and any(job["unsupported"] for _, job in jobs)
     if inspect_only or blocked:
@@ -203,6 +240,7 @@ if __name__ == "__main__":
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory, matched by voice ID")
     parser.add_argument("--mix", action="store_true", help="write aligned mix.wav and mix.json")
+    parser.add_argument("--pitch-plan", action="store_true", help="report in-note pitch segments and phoneme frames")
     parser.add_argument("--inspect", action="store_true")
     parser.add_argument("--route", action="append", nargs=2, default=[], metavar=("VOICE", "COMMAND_JSON"))
     parser.add_argument("score", type=Path)
@@ -227,7 +265,7 @@ if __name__ == "__main__":
         result = run(args.score.read_bytes(), args.output, default, routes, args.strict,
                      args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame,
                      args.voice_ends, args.hold_end_pitch, per_voice or None,
-                     args.apply_ipa.read_bytes() if args.apply_ipa is not None else None)
+                     args.apply_ipa.read_bytes() if args.apply_ipa is not None else None, args.pitch_plan)
     except _SelectionError as exc:
         print(json.dumps(exc.report))
         sys.exit(3)
