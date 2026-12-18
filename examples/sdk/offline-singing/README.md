@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[切り替え後の再選択 / Recovery / Recuperación / 重新选择](selection.md#recovery)
+
 [代替発音の適用 / Apply selections / Aplicar selección / 应用发音选择](selection.md)
 
 [全声部の事前診断 / Preflight / Diagnóstico previo / 合成前检查](preflight.md)

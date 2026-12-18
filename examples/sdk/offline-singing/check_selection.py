@@ -55,24 +55,29 @@ def verify(root):
         with patch("negotiate.exchange", wraps=exchange) as calls:
             try:
                 save("bad", selection, **options)
-            except _SelectionError:
-                pass
+            except _SelectionError as exc:
+                report = exc.report
             else:
                 raise AssertionError("invalid batch accepted")
             assert all(c.args[1]["operation"] == "capabilities" for c in calls.call_args_list)
             assert not (root / "bad").exists()
+            return report
 
     reject(source=data + b"\n")
     changed = json.loads(data)
     changed["timeline"]["tempoChanges"][1]["bpm"] = 80
-    reject(source=encode(changed))
+    fresh = reject(source=encode(changed))["recovery"]
+    assert not fresh["reusableSelections"]
+    assert sum(len(g["events"]) for v in fresh["voices"] for g in v["phonemeIssues"]) == 5
+    assert all(g["selectionStatus"] == "conflict" for v in fresh["voices"] for g in v["phonemeIssues"])
     reject(engine=EXTENDED)
     reject(engine=COMPACT + ["--soft-onset"])
     reject(start_frame=0)
     reject(ipa_map=MAP)
-    reject(files=POLICIES)
-    reject(dict(selected, selections=[]))
-    reject(dict(selected, selections=rows + rows[:1]))
+    resolved = reject(files=POLICIES)["recovery"]
+    assert resolved["voices"] == [] and resolved["reusableSelections"] == []
+    assert "recovery" not in reject(dict(selected, selections=[]))
+    assert "recovery" not in reject(dict(selected, selections=rows + rows[:1]))
     for change in (dict(symbols=["a"]), dict(selectionId="0"*64), dict(voiceId="voice.lead"),
                    dict(unitId="unknown"), dict(command="ignored")):
         bad = deepcopy(selected)

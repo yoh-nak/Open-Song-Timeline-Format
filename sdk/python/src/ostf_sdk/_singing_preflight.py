@@ -77,7 +77,26 @@ class _SelectionError(ValueError):
             self.report["conflicts"] = conflicts
 
 
-def _resolve_selections(data, requests, expansions, decisions):
+def _selection_recovery(jobs, decisions, submitted, conflicts):
+    """Describe the current preflight without applying any part of a rejected batch."""
+    invalid = {(c["voiceId"], c["unitId"]) for c in conflicts}
+    reusable = {k: row for k, row in submitted.items() if k not in invalid}
+    voices = []
+    for (_, job), details in zip(jobs, decisions, strict=True):
+        voice = job["voice"]["id"]
+        pending = []
+        for issue in details.get("phonemeIssues", []):
+            key = voice, issue["unitId"]
+            if key not in reusable:
+                pending.append(dict(issue, selectionStatus="conflict" if key in invalid else "unselected"))
+        if pending:
+            voices.append(dict(voiceId=voice, engineId=job["capabilities"]["engineId"],
+                               ppq=job["ppq"], pcm=job["pcm"], phonemeIssues=pending))
+    return dict(format="offline-selection-recovery/1", sourceSha256=jobs[0][1]["sourceSha256"],
+                reusableSelections=list(reusable.values()), voices=voices)
+
+
+def _resolve_selections(data, requests, expansions, decisions, jobs):
     """Validate the entire batch against fresh issues before changing any jobs."""
     try:
         config = _read_policy(data)
@@ -112,7 +131,9 @@ def _resolve_selections(data, requests, expansions, decisions):
                              eventIds=issue["sourceEventIds"], sourceSymbols=issue["sourceSymbols"],
                              symbols=item["symbols"]))
         if conflicts:
-            raise _SelectionError("stale or unavailable selections", conflicts)
+            error = _SelectionError("stale or unavailable selections", conflicts)
+            error.report["recovery"] = _selection_recovery(jobs, decisions, accepted, conflicts)
+            raise error
         overrides = _resolve_choices(requests, dict(format="ipa-choice/4", choices=rows), expansions)
         return overrides, accepted
     except _SelectionError:

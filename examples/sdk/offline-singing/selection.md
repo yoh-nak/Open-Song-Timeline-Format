@@ -7,7 +7,7 @@
 <a id="ja"></a>
 ## 日本語
 
-コーラスの接続先を変えた場合、conflicts は保存済みの選択のうち再利用できないものを示します。例では2件が該当します。--apply-ipa を外して --inspect で再診断すると、新たに未対応になった2件を含めて4件の選択が必要です。主旋律の選択を残し、コーラスの4件を選び直します。下図の数値は曲頭からのフレームです。コーラスの遅延256フレームを補正し、主旋律の先行子音と長い方の余韻を保持しました。試験用の母音 a は発音の推奨例ではありません。
+コーラスの接続先を変えた場合、conflicts は保存済みの選択のうち再利用できないものを示します。例では2件が該当します。同じ応答の recovery に、主旋律で再利用できる選択1件と、コーラスで選び直す4件が入ります。内訳は競合2件と、保存した一覧にない未選択2件です。reusableSelections に選び直した行を加え、offline-selection/1 として再送してください。候補が空の場合は発音設定や接続先を見直します。下図の数値は曲頭からのフレームです。コーラスの遅延256フレームを補正し、主旋律の先行子音と長い方の余韻を保持しました。試験用の母音 a は発音の推奨例ではありません。
 
 DAWで歌詞ごとに発音を選び、元のスコアと声部別設定を残したまま試聴できます。診断の phonemeIssues から voiceId（親の声部）、unitId、selectionId を転記し、alternatives の配列を一つ選んで symbols に入れます。下の例では主旋律の「su」を一度選ぶと、伸ばした3音すべてに母音が反映されます。
 
@@ -16,7 +16,7 @@ DAWで歌詞ごとに発音を選び、元のスコアと声部別設定を残�
 <a id="en"></a>
 ## English
 
-After rerouting the lower voice, conflicts lists only invalid saved rows. Rerun --inspect without --apply-ipa to discover new issues too. Keep the lead row and choose four lower rows, including two newly unsupported units. The figure gives absolute frames after compensating 256 frames of latency. The early consonant and longer tail survive. The synthetic a variants are timing fixtures only.
+After rerouting the lower voice, conflicts lists only invalid saved rows. The same response includes recovery. Keep the lead row from reusableSelections and choose four lower rows (two conflicts and two unselected units). Submit the combined list as offline-selection/1. If alternatives is empty, review the policy or engine. The figure gives absolute frames after compensating 256 frames of latency. The early consonant and longer tail survive. The synthetic a variants are timing fixtures only.
 
 Audition a pronunciation per lyric unit without editing the score or voice policies. Copy voiceId from the parent voice and unitId and selectionId from phonemeIssues. Copy one complete alternatives entry into symbols. A single lead choice supplies the vowel across three held notes.
 
@@ -25,7 +25,7 @@ The host rechecks the whole file before rendering. Stale or duplicate choices re
 <a id="es"></a>
 ## Español
 
-Al cambiar el motor del coro, conflicts identifica dos selecciones guardadas que ya no sirven. Repita --inspect sin --apply-ipa para detectar también dos incidencias nuevas. Conserve la elección principal y elija las cuatro del coro. El diagrama muestra posiciones absolutas tras compensar 256 muestras de latencia. Se mantienen la consonante anticipada y la cola más larga. La vocal a solo sirve para medir tiempos.
+Al cambiar el motor del coro, conflicts identifica dos selecciones guardadas que ya no sirven. En la misma respuesta, recovery incluye una elección reutilizable de la voz principal y cuatro pendientes del coro (dos conflictos y dos sin seleccionar). Añada las cuatro a reusableSelections y envíe la lista como offline-selection/1. Si alternatives está vacío, revise los ajustes o el motor. El diagrama muestra posiciones absolutas tras compensar 256 muestras de latencia. Se mantienen la consonante anticipada y la cola más larga. La vocal a solo sirve para medir tiempos.
 
 Para probar una pronunciación sin modificar la canción ni los ajustes, copie voiceId de la voz y unitId y selectionId de phonemeIssues. Copie una opción completa de alternatives en symbols. Una sola elección prolonga la vocal de «su» durante tres notas.
 
@@ -34,7 +34,7 @@ El anfitrión comprueba la lista antes de sintetizar. Si alguna selección ha ca
 <a id="zh"></a>
 ## 简体中文
 
-更换和声引擎后，conflicts 只列出两条失效的已保存选择。去掉 --apply-ipa 并重新运行 --inspect，还会发现两个新增问题。保留主旋律的选择，重新选择和声的四项发音。下图为补偿 256 帧延迟后的绝对帧位置，保留了先行辅音和较长的尾音。测试元音 a 只用于验证时序。
+更换和声引擎后，conflicts 只列出两条失效的已保存选择。同一响应的 recovery 中有一条可复用的主旋律选择和四项待处理的和声发音（两项冲突、两项未选择）。将这四项选择与 reusableSelections 合并，以 offline-selection/1 重新提交。如果 alternatives 为空，请检查发音设置或更换引擎。下图为补偿 256 帧延迟后的绝对帧位置，保留了先行辅音和较长的尾音。测试元音 a 只用于验证时序。
 
 可按歌词单元试听发音，原文件和声部设置保持不变。从声部复制 voiceId，从 phonemeIssues 复制 unitId 和 selectionId，再将 alternatives 中的一个完整数组复制到 symbols。主旋律的「su」只需选择一次，元音就会延续到三个音符。
 
@@ -86,4 +86,20 @@ Use a new directory. Compare before.json, conflicts.json and after.json. For str
 | selection-changed | The current group has a different selectionId or no available alternative. |
 | symbols-unavailable | The ID matches but the requested sequence was not offered. |
 
-Malformed or repeated rows can stop validation without conflicts. The list only covers submitted rows. Reinspect before retrying with --strict. The two processes are local test engines. No third-party compatibility or pronunciation quality is implied.
+<a id="recovery"></a>
+### offline-selection-recovery/1
+
+```text
+before.json   →   conflicts.json                         →   after.json
+lead  u.2         reusableSelections  u.2                     1
+lower u.3 u.4     conflict            u.3 u.4                 2
+                  unselected          unit.sa u.2             2
+```
+
+- Read recovery only when present. Malformed or duplicate rows may fail before comparison. Existing clients can continue using code, message and conflicts.
+- sourceSha256 covers the input bytes. reusableSelections contains matching rows in submitted order. No selections have been applied. The retry checks freshness again.
+- voices contains only pending groups, with voiceId, engineId, ppq, request pcm (before tail) and [phonemeIssues](preflight.md). Event frames are absolute. Match by voiceId and unitId together. A missing current issue stays in conflicts only.
+- selectionStatus is conflict for a rejected row with a current issue, or unselected for an issue absent from the submitted file. A partial file cannot establish when an issue first appeared. Do not infer a replacement from an empty alternatives list.
+- Retry with --strict. If there are no rows to send, omit --apply-ipa. The route test builds after.json from the failed response and explicit fixture choices, then compares the pending issues against a separate inspection after rendering.
+
+The two processes are local test engines. No third-party compatibility or pronunciation quality is implied.

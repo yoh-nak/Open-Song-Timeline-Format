@@ -1,4 +1,5 @@
 """Reconfirm only affected lyric units when a DAW reroutes the lower voice."""
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -60,25 +61,41 @@ def verify(root):
     assert report["conflicts"] == [dict(voiceId=LOWER, unitId=u, reason="selection-changed")
                                     for u in ("u.3", "u.4")]
     (root / "conflicts.json").write_bytes(encode(report))
-    current, new_lower = save("dry", NODE)
-    # The new lower tail changes the mix window, not the lead job.
-    assert current["mixPcm"]["frameCount"] == lead["mixPcm"]["frameCount"] + 480
-    assert current == dict(lead, mixPcm=current["mixPcm"])
-    new = kept + choose(new_lower, {u: ["a"] for u in ("unit.sa", "u.2", "u.3", "u.4")})
+    recovery = report["recovery"]
+    assert recovery["format"] == "offline-selection-recovery/1"
+    assert recovery["sourceSha256"] == hashlib.sha256(data).hexdigest()
+    assert recovery["reusableSelections"] == kept
+    pending, = recovery["voices"]
+    assert pending["voiceId"] == LOWER and pending["engineId"] == "harmonic/1"
+    assert [(g["unitId"], g["selectionStatus"]) for g in pending["phonemeIssues"]] == [
+        ("unit.sa", "unselected"), ("u.2", "unselected"), ("u.3", "conflict"), ("u.4", "conflict")]
+    # Prepare the retry from the failure alone. The fixture explicitly chooses each vowel.
+    new = recovery["reusableSelections"] + choose(pending, {
+        u: ["a"] for u in ("unit.sa", "u.2", "u.3", "u.4")})
     assert len(new) == 5
     (root / "after.json").write_bytes(batch(new))
     with patch("negotiate.exchange", wraps=exchange) as calls:
         try:
             save("bad", NODE, [dict(kept[0], symbols=["x"]), dict(old[1], unitId="absent")])
         except _SelectionError as exc:
+            exc_report = exc.report["recovery"]
             assert [c["reason"] for c in exc.report["conflicts"]] == [
                 "symbols-unavailable", "no-current-issue"]
         else:
             raise AssertionError("invalid group accepted")
-        assert all(c.args[1]["operation"] == "capabilities" for c in calls.call_args_list)
+        assert [c.args[1]["operation"] for c in calls.call_args_list] == ["capabilities"] * 2
+        assert [v["voiceId"] for v in exc_report["voices"]] == ["voice.lead", LOWER]
+        assert not exc_report["reusableSelections"]
         reports = save("after", NODE, new, "before")
         assert [list(c.args[0]) for c in calls.call_args_list if c.args[1]["operation"] == "render"] == [NODE]
     assert [r["mode"] for r in reports] == ["reused", "full"]
+    # Independently compare the recovery contents with a clean inspection after the retry.
+    current, new_lower = save("dry", NODE)
+    assert current["mixPcm"]["frameCount"] == lead["mixPcm"]["frameCount"] + 480
+    assert current == dict(lead, mixPcm=current["mixPcm"])
+    assert pending["pcm"] == new_lower["pcm"] and pending["ppq"] == new_lower["ppq"]
+    assert [{k: v for k, v in g.items() if k != "selectionStatus"}
+            for g in pending["phonemeIssues"]] == new_lower["phonemeIssues"]
     save("fresh", NODE, new)
     folder = root / "after"
     assert previous(folder, 0) == previous(root / "before", 0)

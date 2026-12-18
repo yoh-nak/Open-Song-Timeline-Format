@@ -126,7 +126,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         decisions.append(details)
         jobs.append((command, job))
     if apply_ipa is not None:
-        overrides, accepted = _resolve_selections(apply_ipa, requests, expansions, decisions)
+        overrides, accepted = _resolve_selections(apply_ipa, requests, expansions, decisions, jobs)
         choices.update(overrides)
         for i, request in enumerate(requests):
             voice = request["voice"]["id"]
