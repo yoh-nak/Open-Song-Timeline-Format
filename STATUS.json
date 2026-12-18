@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelChain": {
+    "branch": "develop",
+    "verifiedCommit": "5c2d7eff57572fa307a3d00c8d9d3e10b908b005",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-join, +close-join/2",
+    "guide": "examples/sdk/offline-singing/vowel-chain.md",
+    "checks": "check_vowel_chain.py and check_short_vibrato.py passed. Guide links and two measurement runs matched.",
+    "result": "Japanese mi, extended and compact, 120 to 60 BPM. Three 25 ms gates within five equal notes matched one sustained note. Eight score resumes, 36 renderer edge resumes, unchanged harmony and partial mixes verified. Rebuild old engine caches.",
+    "unverified": "Listening, other languages, authored curve continuity, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vowel_chain.py. Measure high vowel continuity across matching authored pitch curves."
+  },
   "offlineSingingShortVibrato": {
     "branch": "develop",
     "verifiedCommit": "5393a3dcc0cfa4ba0a9140818cd1b27c095eba77",
