@@ -210,9 +210,9 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False):
     return offset*weight if abs(offset) <= 1200 else 0.
 
 
-def _tap_bend(left, right, notes, curves, phones):
-    """Offsets relative to the receiving note, only for a voiced pre-note tap."""
-    if right["symbol"] != "ɾ":
+def _pre_note_bend(left, right, notes, curves, phones):
+    """Offsets relative to the receiving note, for an enabled pre-note consonant."""
+    if right["symbol"] not in phones:
         return 0., 0.
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     outgoing, incoming = curves.get(a["id"]), curves.get(b["id"])
@@ -649,6 +649,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+friction-clock/1")
     voiced_smooth = state_format.endswith("+voiced-smooth/1")
     state_format = state_format.removesuffix("+voiced-smooth/1")
+    nasal_curve = state_format.endswith("+nasal-curve/1")
+    state_format = state_format.removesuffix("+nasal-curve/1")
     tap_curve = state_format.endswith("+tap-curve/1")
     state_format = state_format.removesuffix("+tap-curve/1")
     tap_smooth = state_format.endswith("+tap-smooth/1")
@@ -776,8 +778,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if entry:
             reset += bytes(1)
         tap_vowels = tuple(sorted(vowels))
-    if tap_curve:
-        tap_pitch_index = len(codec.unpack(initial)) - 10
+    curved_phones = ({"ɾ"} if tap_curve else set()) | ({"m", "n"} if nasal_curve else set())
+    if curved_phones:
+        arrival_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "d")
         initial += bytes(8)
         if entry:
@@ -876,7 +879,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         tap = symbol == "ɾ"
         tap_from = None
         tap_out = 0
-        tap_arrival = 0.
+        bend_arrival = 0.
         into_z = False
         if sh or voiced_z or (shaped_s and symbol == "s"):
             # Local filters start and end inside the consonant. Checkpoints
@@ -1106,8 +1109,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 smooth = tap_smooth if phone == "ɾ" else (
                     voiced_smooth or phone in voiced_tracts or phone in semivowels)
                 carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth)
-                if tap_curve and phone == "ɾ" and (curve or following["resolvedNoteId"] in curves):
-                    carry, tap_arrival = _tap_bend(event, following, notes, curves, slide_phones)
+                if phone in curved_phones and (curve or following["resolvedNoteId"] in curves):
+                    carry, bend_arrival = _pre_note_bend(event, following, notes, curves, slide_phones)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
                 if reentry_slide and repeat_out and curve is None:
@@ -1380,8 +1383,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 cents += outgoing*_ease(.5+(frame-stop)/(2*REENTRY_HALF))
             if incoming_cents and frame < start+REENTRY_HALF:
                 cents -= incoming_cents*(1-_ease(.5+(frame-start)/(2*REENTRY_HALF)))
-            if tap_curve and tap and frame < note["startFrame"]:
-                cents += history[tap_pitch_index]
+            if symbol in curved_phones and frame < note["startFrame"]:
+                cents += history[arrival_index]
             if approach and frame < start + approach:
                 cents += history[-1] * (1 - _ease((frame-start)/approach))
             if motion:
@@ -1795,8 +1798,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
         if tap_carry:
             history[tap_index] = tap_out
-        if tap_curve:
-            history[tap_pitch_index] = tap_arrival
+        if curved_phones:
+            history[arrival_index] = bend_arrival
         if reentry_slide:
             history[reentry_index] = outgoing
         if mora_link:
@@ -1877,6 +1880,7 @@ if __name__ == "__main__":
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
                         help="ease pitch between distinct adjacent uncurved vowels or sung nasals")
+    parser.add_argument("--nasal-curve", action="store_true", help="join authored pitches through pre-note m or n")
     parser.add_argument("--nasal-slide", action="store_true",
                         help="move from the preceding pitch to the next note during IPA m or n")
     parser.add_argument("--mora-stop", action="store_true",
@@ -1976,6 +1980,8 @@ if __name__ == "__main__":
         parser.error("--high-vowels requires --glottal")
     if args.vibrato_level and not args.vibrato:
         parser.error("--vibrato-level requires --vibrato")
+    if args.nasal_curve and not (args.nasal_slide and (args.nasal_m or args.nasal_n)):
+        parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
     if args.tap_curve and not args.tap_smooth:
         parser.error("--tap-curve requires --tap-smooth")
     if args.tap_smooth and not args.tap_r:
@@ -2241,6 +2247,9 @@ if __name__ == "__main__":
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
+    if args.nasal_curve:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/1"))
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+voiced-smooth/1"))

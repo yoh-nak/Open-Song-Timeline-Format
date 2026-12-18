@@ -16,12 +16,12 @@ from negotiate import run
 from reuse import previous
 
 
-def stream():
+def stream(texts="さらさらと", readings="サラサラト", phones=("sa", "ɾa", "sa", "ɾa", "to"),
+           lead=(56, 24, 48, 32, 48, 0)):
     song = json.loads(shadow())
     lyrics = song["lyrics"]
-    song["song"]["title"] = lyrics["phrases"][0]["text"] = "さらさらと"
-    phones = ("sa", "ɾa", "sa", "ɾa", "to")
-    for unit, text, reading, ipa in zip(lyrics["units"], "さらさらと", "サラサラト", phones, strict=True):
+    song["song"]["title"] = lyrics["phrases"][0]["text"] = texts
+    for unit, text, reading, ipa in zip(lyrics["units"], texts, readings, phones, strict=True):
         unit.update(text=text, pronunciation=reading,
                     phonetics=[dict(alphabet="ipa", language="ja", symbols=list(ipa))])
     for index, track in enumerate(song["tracks"]):
@@ -30,7 +30,7 @@ def stream():
         perf["pitchCurves"] = []
         vowels = perf["phonemeEvents"][1::2] if not index else perf["phonemeEvents"]
         events = perf["phonemeEvents"] = []
-        advances = (56, 24, 48, 32, 48, 0) if not index else (0,)*6
+        advances = lead if not index else (0,)*6
         for i, (note, vowel, ipa, midi) in enumerate(zip(clip["notes"], vowels, phones,
                                                          (64, 69, 69, 64, 62), strict=True)):
             at = (0, 480, 600, 720, 840)[i]

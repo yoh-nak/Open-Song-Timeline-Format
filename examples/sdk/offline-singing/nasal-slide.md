@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --nasal-slide
 
+[鼻音の音程 / Nasal pitch / Afinación nasal / 鼻音音高](nasal-curve.md)
+
 [鼻音から母音へ / Nasal release / Apertura nasal / 鼻音到元音](nasal-blend.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
