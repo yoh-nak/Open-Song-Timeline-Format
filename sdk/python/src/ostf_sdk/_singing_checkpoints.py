@@ -1,4 +1,4 @@
-"""Opt-in causal offline engines. State blobs are opaque data to the host."""
+"""Opt-in stateful offline engines. State blobs are opaque data to the host."""
 import base64
 
 from ._offline_singing import _require
@@ -6,9 +6,10 @@ from ._singing_range import _affected
 from ._singing_transport import _prepare, _wire
 
 
-def _causal(job):
+def _stateful(job):
     policy = job["capabilities"].get("range")
-    return isinstance(policy, dict) and policy.get("mode") == "causal-checkpoints/1"
+    return isinstance(policy, dict) and policy.get("mode") in (
+        "causal-checkpoints/1", "bounded-lookahead/1")
 
 
 def _checkpoints(job, points):
@@ -34,7 +35,9 @@ def _resume(old, job, points):
     """Render through the end: a pitch change can alter every subsequent cycle."""
     policy = job["capabilities"]["range"]
     timing = job["capabilities"]["timing"]
-    if (timing["lookaheadFrames"] or not isinstance(policy.get("stateFormat"), str)
+    ahead = timing["lookaheadFrames"]
+    if (not _stateful(job) or (ahead and policy["mode"] != "bounded-lookahead/1")
+            or not isinstance(policy.get("stateFormat"), str)
             or not policy["stateFormat"] or not points):
         return None
     affected = _affected(old, job)
@@ -42,14 +45,28 @@ def _resume(old, job, points):
         return None
     if not affected:
         return ()
-    start = affected[0]["startFrame"]
     shape = job["pcm"]
     end = shape["startFrame"] + shape["frameCount"]
-    if start == shape["startFrame"]:
-        return None
+    # Output at t can depend on input through t + ahead. A snapshot taken
+    # before sample t may therefore depend on input through t - 1 + ahead.
+    left = affected[0]["startFrame"] - ahead
     events = job["phonemes"]
-    index = events.index(affected[0])
+    index = next((i for i in range(len(events)-1, -1, -1)
+                  if events[i]["startFrame"] <= left), None)
+    if index is None or events[index]["startFrame"] == shape["startFrame"]:
+        return None
+    start = events[index]["startFrame"]
     pcm = dict(shape, startFrame=start, frameCount=end-start)
     context = _prepare(dict(job, resume=points[index], pcm=pcm, phonemes=events[index:]),
                        job["capabilities"])
-    return context, start, end + timing["tailFrames"]
+    return context, left, end + timing["tailFrames"]
+
+
+def _verify_overlap(job, plan, prior, rendered):
+    """Refuse any change in the rerendered prefix outside the declared influence."""
+    context, left, _ = plan
+    begin = context["pcm"]["startFrame"]
+    offset = 2 * (begin - job["pcm"]["startFrame"])
+    size = 2 * (left - begin)
+    _require(0 <= size <= len(rendered) and rendered[:size] == prior[offset:offset+size],
+             "checkpoint overlap differs before declared lookahead")

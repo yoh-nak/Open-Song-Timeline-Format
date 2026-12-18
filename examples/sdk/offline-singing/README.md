@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音の先読み / Vowel lookahead / Anticipación vocálica / 元音前瞻](lookahead.md)
+
 [状態を引き継ぐ部分合成 / Causal checkpoints / Síntesis con estado / 有状态的局部合成](continuous.md)
 
 [部分合成 / Partial renders / Síntesis parcial / 局部合成](range.md)

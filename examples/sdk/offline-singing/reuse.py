@@ -5,7 +5,7 @@ import json
 import wave
 
 from ostf_sdk._offline_singing import _accept
-from ostf_sdk._singing_checkpoints import _causal, _checkpoints, _resume
+from ostf_sdk._singing_checkpoints import _checkpoints, _resume, _stateful, _verify_overlap
 from ostf_sdk._singing_range import _digest, _splice, _window
 from ostf_sdk._singing_transport import _place, _wire
 
@@ -30,16 +30,16 @@ def previous(folder, index):
         if f.getparams()[:4] != (1, 2, 48000, size):
             raise ValueError("stale singing WAV format")
         pcm = f.readframes(size)
-    points = _checkpoints(old, report.get("checkpoints")) if _causal(old) else None
+    points = _checkpoints(old, report.get("checkpoints")) if _stateful(old) else None
     if len(pcm) != 2 * size or report.get("renderSha256") != receipt(old, pcm, points):
         raise ValueError("stale singing PCM")
     return old, pcm, points
 
 
 def render(command, job, prior, exchange):
-    causal = _causal(job)
-    points = prior[2] if prior and causal else None
-    if causal:
+    stateful = _stateful(job)
+    points = prior[2] if prior and stateful else None
+    if stateful:
         plan = _resume(prior[0], job, points) if prior else None
     else:
         plan = _window(prior[0], job) if prior else None
@@ -48,7 +48,7 @@ def render(command, job, prior, exchange):
         placed = _place(job, reply)
         del reply["audio"]
         reply["mode"] = "full"
-        if causal:
+        if stateful:
             points = _checkpoints(job, reply.get("checkpoints"))
     else:
         caps = job["capabilities"]
@@ -62,16 +62,18 @@ def render(command, job, prior, exchange):
             context, start, end = plan
             answer = exchange(command, context)
             rendered = _place(context, answer)
-            if causal:
+            if stateful:
                 suffix = _checkpoints(context, answer.get("checkpoints"))
                 points = points[:-len(suffix)] + suffix
-                reply["resumedAt"] = start
+                _verify_overlap(job, plan, placed, rendered)
+                reply["resumedAt"] = context["pcm"]["startFrame"]
+                reply["verifiedOverlapFrames"] = start - reply["resumedAt"]
             placed = _splice(job, placed, plan, rendered)
             reply.update(mode="partial", contextPcm=context["pcm"], contextRequestId=context["requestId"],
                          replacedFrames=[start, end])
         body = placed[:job["pcm"]["frameCount"] * 2]
         _accept(job, dict(reply, audio=base64.b64encode(body).decode()))
-    if causal:
+    if stateful:
         reply["checkpoints"] = _checkpoints(job, points)
     reply["renderSha256"] = receipt(job, placed, points)
     reply["outputPcm"] = dict(job["pcm"], frameCount=len(placed)//2)

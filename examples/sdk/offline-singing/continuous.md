@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Causal checkpoints
 
+[母音の先読み / Vowel lookahead / Anticipación vocálica / 元音前瞻](lookahead.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 
 [Host](negotiate.py) · [Engine](continuous.py) · [SDK](../../../sdk/python/src/ostf_sdk/_singing_checkpoints.py) · [Checks](check_continuous.py) · [Base score](phrase.ostf) · [Independent events](range.md)

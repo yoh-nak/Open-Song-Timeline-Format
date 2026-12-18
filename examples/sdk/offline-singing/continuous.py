@@ -1,4 +1,4 @@
-"""Small standalone formant engine for the causal checkpoint example."""
+"""Standalone formant engine with optional anticipatory vowel transitions."""
 import base64
 import json
 import math
@@ -15,20 +15,25 @@ CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="
             range=dict(mode="causal-checkpoints/1", stateFormat="formant-state-le/1"))
 
 
-def coefficients(symbol):
+ANTICIPATE = dict(CAPS, engineId="anticipatory-formants/1",
+                  timing=dict(CAPS["timing"], lookaheadFrames=1440),
+                  range=dict(CAPS["range"], mode="bounded-lookahead/1"))
+
+
+def coefficients(frequencies):
     result = []
-    for frequency, width in zip(VOWELS.get(symbol, VOWELS["a"]), (115, 155, 200)):
+    for frequency, width in zip(frequencies, (115, 155, 200)):
         radius = math.exp(-math.pi * width / RATE)
         angle = math.tau * frequency / RATE
         result.append((2 * radius * math.cos(angle), radius**2, (1-radius)*math.sin(angle)))
     return result
 
 
-def render(job):
+def render(job, caps=CAPS):
     shape = job["pcm"]
     origin = shape["startFrame"]
     end = origin + shape["frameCount"]
-    tail = CAPS["timing"]["tailFrames"]
+    tail = caps["timing"]["tailFrames"]
     audio = bytearray(2 * (shape["frameCount"] + tail))
     notes = {n["id"]: n for n in job["notes"]}
     curves = {c["targetNoteId"]: c for c in job["pitchCurves"]}
@@ -41,7 +46,9 @@ def render(job):
             raise ValueError("wrong resume point")
         state = base64.b64decode(resume["state"], validate=True)
     previous = origin
-    for event in job["phonemes"]:
+    ahead = caps["timing"]["lookaheadFrames"]
+    events = job["phonemes"]
+    for ordinal, event in enumerate(events):
         start, stop = event["startFrame"], event["endFrame"]
         if start > previous:
             state = initial
@@ -49,7 +56,7 @@ def render(job):
         phase, gain, noise, y1, y2, z1, z2, w1, w2, seed = STATE.unpack(state)
         checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(state).decode()))
         symbol = event["symbol"]
-        if event["alphabet"] != "ipa" or symbol not in CAPS["supportedIPA"]:
+        if event["alphabet"] != "ipa" or symbol not in caps["supportedIPA"]:
             diagnostics.append(dict(eventId=event["id"], code="unsupported-phoneme", action="silence",
                                     symbol=symbol, alphabet=event["alphabet"]))
             state = initial
@@ -57,8 +64,20 @@ def render(job):
         note = notes[event["resolvedNoteId"]]
         curve = curves.get(note["id"])
         index = 0
-        (a, b, c), (d, e, f), (g, h, k) = coefficients(symbol)
+        source = VOWELS.get(symbol, VOWELS["a"])
+        target = None
+        if ahead and symbol in VOWELS and ordinal + 1 < len(events):
+            following = events[ordinal+1]
+            if following["startFrame"] == stop and following["alphabet"] == "ipa":
+                target = VOWELS.get(following["symbol"])
+        (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         for frame in range(start, stop + (tail if stop == end else 0)):
+            if target and target != source and frame >= stop - ahead:
+                # Move the three resonances without resetting the glottal phase.
+                t = (frame - max(start, stop-ahead) + 1) / min(stop-start, ahead)
+                blend = t*t*(3-2*t)
+                frequencies = [x + blend*(y-x) for x, y in zip(source, target)]
+                (a, b, c), (d, e, f), (g, h, k) = coefficients(frequencies)
             cents = 0
             if curve and note["startFrame"] <= frame < note["endFrame"]:
                 points = curve["points"]
@@ -93,19 +112,22 @@ def render(job):
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         state = STATE.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed)
-    return dict(protocol=CAPS["protocol"], engineId=CAPS["engineId"], timing=CAPS["timing"],
-                supportedIPA=CAPS["supportedIPA"], voiceId=job["voice"]["id"], requestId=job["requestId"],
+    return dict(protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
+                supportedIPA=caps["supportedIPA"], voiceId=job["voice"]["id"], requestId=job["requestId"],
                 pcm=shape, audio=base64.b64encode(audio).decode(), diagnostics=diagnostics,
                 checkpoints=checkpoints)
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in ([], ["--anticipate"]):
+        raise ValueError("expected optional --anticipate")
+    caps = ANTICIPATE if sys.argv[1:] else CAPS
     job = json.load(sys.stdin)
-    if job["protocol"] != CAPS["protocol"]:
+    if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
     if job["operation"] == "capabilities":
-        print(json.dumps(CAPS))
-    elif job["operation"] == "render" and job["capabilities"] == CAPS:
-        print(json.dumps(render(job)))
+        print(json.dumps(caps))
+    elif job["operation"] == "render" and job["capabilities"] == caps:
+        print(json.dumps(render(job, caps)))
     else:
         raise ValueError("unsupported operation or capabilities")
