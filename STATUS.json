@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingReleaseBridge": {
+    "branch": "develop",
+    "verifiedCommit": "440d0f24b514ab3c7dd12ece58341abc426d7861",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --release-bridge",
+    "guide": "examples/sdk/offline-singing/release-bridge.md",
+    "checks": "check_release_bridge.py, check_alveolar_t.py and check_lip_stops.py passed. Verified four-second ABAB order and matched RMS, guide links, audio paths and measured values.",
+    "result": "ぱたぱたと, five releases per singer. Mean interior dip extended 3.68 to 1.88 dB and compact-wide 3.87 to 2.23 dB. Exact release endpoints, following vowels, gap and short controls, checkpoints, resumes and partial mix.",
+    "unverified": "Human listening, general language support, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_release_bridge.py. Integrate the verified onset and release options in a longer sung Japanese phrase across tempo changes, with matched listening excerpts and separate articulation and pitch checks."
+  },
   "offlineSingingAirLevel": {
     "branch": "develop",
     "verifiedCommit": "808dce06cca9b51f455433d1c8a862f66a13adc2",
