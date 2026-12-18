@@ -19,6 +19,11 @@ def exchange(command, message):
     return json.loads(result.stdout)
 
 
+def _output_pcm(job):
+    body = job["pcm"]
+    return dict(body, frameCount=body["frameCount"] + job["capabilities"]["timing"]["tailFrames"])
+
+
 def _mix_plan(jobs):
     """All 0.2 voices share the body window. Only the retained tails can differ."""
     body = jobs[0][1]["pcm"]
@@ -27,7 +32,7 @@ def _mix_plan(jobs):
         if job["pcm"] != body:
             raise ValueError("mix requires the same PCM body and clock for every voice")
         caps = job["capabilities"]
-        length = body["frameCount"] + caps["timing"]["tailFrames"]
+        length = _output_pcm(job)["frameCount"]
         stems.append(dict(file=f"{i}.wav", voiceId=job["voice"]["id"], requestId=job["requestId"],
                           engineId=caps["engineId"], frameCount=length, timing=caps["timing"]))
     output = dict(body, frameCount=max(s["frameCount"] for s in stems))
@@ -49,8 +54,8 @@ def _mix_pcm(plan, results):
 
 
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
-        ipa_choices=None, holds=(), mix=False):
-    requests, expansions = _project_score(source, holds)
+        ipa_choices=None, holds=(), mix=False, start_frame=None):
+    requests, expansions = _project_score(source, holds, start_frame)
     routes = routes or {}
     voice_ids = {r["voice"]["id"] for r in requests}
     if len(voice_ids) != len(requests):
@@ -84,8 +89,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         jobs.append((command, job))
     mix_plan = _mix_plan(jobs) if mix else None
     if inspect_only:
-        plans = [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"],
-                      unsupported=j["unsupported"]) for _, j in jobs]
+        plans = [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"], pcm=j["pcm"],
+                      outputPcm=_output_pcm(j), unsupported=j["unsupported"]) for _, j in jobs]
         for plan, audit in zip(plans, decisions):
             plan.update(audit)
         for plan in plans:
@@ -120,6 +125,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--start-frame", type=int, help="absolute 48 kHz WAV origin at or before all notes and phones")
     parser.add_argument("--hold", action="append", nargs=2, default=[], metavar=("VOICE", "EVENT"),
                         help="expand one unassigned IPA vowel across its aligned notes")
     parser.add_argument("--ipa-choices", type=Path, help="select authored IPA per voice and unit")
@@ -143,4 +149,4 @@ if __name__ == "__main__":
     mapping = args.ipa_map.read_bytes() if args.ipa_map is not None else None
     choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
     print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
-                         args.inspect, args.reuse, mapping, choices, args.hold, args.mix), indent=2))
+                         args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame), indent=2))

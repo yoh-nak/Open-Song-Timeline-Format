@@ -82,7 +82,7 @@ def _requests(source):
     return _project_score(source)[0]
 
 
-def _project_score(source, holds=()):
+def _project_score(source, holds=(), start_frame=None):
     pending = set()
     for voice_id, event_id in holds:
         _require(isinstance(voice_id, str) and voice_id and isinstance(event_id, str) and event_id
@@ -184,7 +184,11 @@ def _project_score(source, holds=()):
                              notes=notes, alignments=[asdict(a) for a in links],
                              units=[units[k] for k in sorted({u for a in links for u in a.unit_ids})],
                              phonemes=phones, pitchCurves=curves))
-    first, count = min(bounds), max(bounds) - min(bounds)
+    earliest = min(bounds)
+    first = earliest if start_frame is None else start_frame
+    _require(type(first) is int and 0 <= first <= earliest,
+             f"start frame must be an integer from 0 to {earliest} to preserve all notes and phonemes")
+    count = max(bounds) - first
     _require(first + count <= 2**53 - 1 and count <= 30 * _RATE, "30 second preview limit")
     for request in requests:
         request["pcm"] = dict(startFrame=first, frameCount=count, rateHz=_RATE, channels=1, format="s16le")

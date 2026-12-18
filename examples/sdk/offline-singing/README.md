@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[WAV開始位置の固定 / Fixed WAV start / Inicio fijo / 固定起点](origin.md)
+
 [三声の並べ替え / Three voices / Tres voces / 三声部](trio.md)
 
 [二声の同期とミックス / Aligned mix / Mezcla sincronizada / 双声部混音](held-duet.md)

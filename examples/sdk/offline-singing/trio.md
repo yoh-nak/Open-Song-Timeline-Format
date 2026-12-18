@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Three voices
 
+[WAV開始位置の固定 / Fixed WAV start / Inicio fijo / 固定起点](origin.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example and tests](check_trio.py) · [Host](negotiate.py) · [Receipts](reuse.py) · [Base score](held-duet.ostf) · [IPA](duet.json) · [Mix](held-duet.md) · [Index](README.md)
