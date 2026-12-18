@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFrictionClock": {
+    "branch": "develop",
+    "verifiedCommit": "0d83c8350e6162660816d3e86c08e7c551afe18c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --friction-clock",
+    "guide": "examples/sdk/offline-singing/friction-clock.md",
+    "checks": "examples/sdk/offline-singing/check_friction_clock.py, check_sibilant.py and check_voiced_smooth.py passed. Verified guide links, anchors and figure against measurements.json.",
+    "result": "One-frame s/z extension at fixed pitch reduced 200–300 ms vowel waveform RMS differences from 38.27/38.19 to zero PCM16. Verified spectrum, negative frame seek, two resumes, stable harmony and exact partial mix.",
+    "unverified": "Listening, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_friction_clock.py. Measure repeated aspiration after rests and vary identical breath noise reproducibly."
+  },
   "offlineSingingVoicedSmooth": {
     "branch": "develop",
     "verifiedCommit": "ff4eac02230192966b2700522a65548795445f4c",
