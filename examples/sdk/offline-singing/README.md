@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音の歌い直し / Rearticulation / Rearticulación / 元音再起音](reattack.md)
+
 [母音の歌い出し / Vowel entry / Ataque vocal / 元音起唱](vowel-entry.md)
 
 [語尾の声と息 / Soft ending / Final suave / 柔和收尾](soft-ending.md)

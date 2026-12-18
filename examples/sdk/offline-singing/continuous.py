@@ -1,6 +1,7 @@
 """Standalone formant engine with optional anticipatory vowel transitions."""
 import argparse
 import base64
+import hashlib
 import json
 import math
 import struct
@@ -93,6 +94,18 @@ def _legato(event, following, notes, curves):
     return length, delta
 
 
+def _can_repeat(left, right, notes):
+    """A selected second syllable must start on a new, contiguous note."""
+    boundary = left["endFrame"]
+    return (right["startFrame"] == boundary and left["unit_id"] != right["unit_id"]
+            and right["alphabet"] == "ipa" and right["symbol"] == left["symbol"]
+            and left.get("namespace") is None and right.get("namespace") is None
+            and boundary - left["startFrame"] >= RATE//10
+            and right["endFrame"] - boundary >= RATE//10
+            and notes[left["resolvedNoteId"]]["endFrame"] == boundary
+            and notes[right["resolvedNoteId"]]["startFrame"] == boundary)
+
+
 def _ease(t):
     t = min(1., max(0., t))
     return t*t*(3-2*t)
@@ -167,7 +180,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ɸ"}.intersection(caps["supportedIPA"])
-    entry = caps["range"].get("stateFormat") == "glottal-entry-state-le/1"
+    repeat_ids = set(caps.get("reattackEvents", ()))
+    entry = caps["range"].get("stateFormat") in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1")
     dynamics = entry or caps["range"].get("stateFormat") == "glottal-phrase-state-le/1"
     soft_end = "-softend" in caps["engineId"]
     if entry:
@@ -228,7 +242,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
         air_out = 0
         onset = 0
-        if entry and history[4] and symbol in vowels and stop-start >= RATE//10:
+        # Entry byte: 0 connected, 1 after silence, 2 selected rearticulation.
+        repeat_in = entry and history[4] == 2
+        repeat_out = False
+        if entry and history[4] == 1 and symbol in vowels and stop-start >= RATE//10:
             onset = min(RATE*42//1000, (stop-start)//3)
         entry_gain = gain
         curve = curves.get(note["id"])
@@ -260,6 +277,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         air_out = transition
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
+            if not nasal and following["id"] in repeat_ids:
+                repeat_out = _can_repeat(event, following, notes)
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 glide, interval = _legato(event, following, notes, curves)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
@@ -407,6 +426,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if dynamics:
                 sample *= _phrase_level(history[3]+frame-start, frame-start, stop-start,
                                         symbol in vowels, ending)
+            # Ease the sound down and back without restarting the oscillator,
+            # resonators or power follower. The low point is still voiced.
+            if repeat_out and frame >= stop-1152:
+                sample *= 1 - .66*_ease((frame-stop+1152)/1152)
+            if repeat_in and frame < start+1536:
+                sample *= .34 + .66*_ease((frame-start)/1536)
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if attack_limit or shaped_s:
@@ -414,7 +439,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if air_phones:
             history[2] = air_out
         if entry:
-            history[4] = 0
+            history[4] = 2 if repeat_out else 0
         if dynamics:
             history[3] += stop-start
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -456,7 +481,11 @@ if __name__ == "__main__":
                         help="soften vocal fold closure and add air on phrase-final vowels")
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
+    parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
+                        help="mark an incoming repeated vowel on a separate lyric and note")
     args = parser.parse_args()
+    if args.reattack and (not args.vowel_entry or not all(args.reattack)):
+        parser.error("--reattack needs a nonempty event ID and --vowel-entry")
     if args.vowel_entry and not args.phrase_dynamics:
         parser.error("--vowel-entry requires --phrase-dynamics")
     if args.soft_ending and not args.phrase_dynamics:
@@ -517,6 +546,11 @@ if __name__ == "__main__":
     if args.vowel_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-entry/1",
                     range=dict(caps["range"], stateFormat="glottal-entry-state-le/1"))
+    if args.reattack:
+        ids = sorted(set(args.reattack))
+        digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-repeat-{digest}/1",
+                    reattackEvents=ids, range=dict(caps["range"], stateFormat="glottal-repeat-state-le/1"))
     if args.soft_ending:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
     if args.vibrato:

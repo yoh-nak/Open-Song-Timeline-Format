@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --phrase-dynamics --vowel-entry
 
+[母音の歌い直し / Rearticulation / Rearticulación / 元音再起音](reattack.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_vowel_entry.py) · [Dynamics](dynamics.md) · [Index](README.md)
