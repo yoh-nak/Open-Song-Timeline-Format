@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBriefEntry": {
+    "branch": "develop",
+    "verifiedCommit": "c785e39f870f9ee8336608b0c9bee200a73d9020",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --brief-entry",
+    "guide": "examples/sdk/offline-singing/brief-entry.md",
+    "checks": "check_brief_entry.py prepare and verify, check_settle_entry.py, four-pair offline browser playback and response export, guide links and measured table passed. Three voice settings, six resumes, nine guards, duration boundaries and edited To partial mix verified.",
+    "result": "90 ms /o/ attack minus body decreased from 1.40–2.11 to 1.10–1.21 dB. Only the first 40 ms of two vowels per stem changed. Estimated pitch delta under 0.01 Hz. Explicit JA and ES phones.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines, conversion and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_brief_entry.py brief-demo. Inspect the /k/ burst into the second vowel of Toca."
+  },
   "offlineSingingUpperResonance": {
     "branch": "develop",
     "verifiedCommit": "0818147218554315d0426022bff05e60daa1754e",
