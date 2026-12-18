@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortVowels": {
+    "branch": "develop",
+    "verifiedCommit": "f8e2e785f412e67e4ea45fb105fd87b6c59b9852",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --vowel-blend --short-vowels",
+    "guide": "examples/sdk/offline-singing/short-vowels.md",
+    "checks": "examples/sdk/offline-singing/check_short_vowels.py and check_vowel_blend.py passed. Guide links, anchors and figure checked against measurements.json.",
+    "result": "One-frame edits in i to y reduced pre-boundary PCM16 RMS differences from 2217.90 to 2.51 at 60 ms left and 2773.50 to 0.12 at 30 ms right. Verified endpoint identity, 25 ms gate, rest, exact resume, unchanged harmony and partial mix.",
+    "unverified": "Listening, intelligibility, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_short_vowels.py. Develop voiced IPA d with closure voicing and timed release, comparing t and d in Japanese phrases."
+  },
   "offlineSingingVowelBlend": {
     "branch": "develop",
     "verifiedCommit": "06df5d51fcd23f9cd61a20f4448c04824a93a503",
