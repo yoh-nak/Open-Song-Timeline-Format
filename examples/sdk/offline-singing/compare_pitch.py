@@ -17,15 +17,31 @@ def _estimate(pcm, offset, target):
     samples = struct.unpack_from(f"<{4800+hi}h", pcm, start * 2)
     if max(samples) == min(samples):
         return dict(status="flat")
-    errors = {lag: sum((samples[i] - samples[i+lag])**2 for i in range(4800))
-              for lag in range(lo, hi + 1)}
+
+    def difference(lag):
+        return sum((samples[i] - samples[i+lag])**2 for i in range(4800))
+
+    errors = {lag: difference(lag) for lag in range(lo, hi + 1)}
     best = min(errors, key=errors.get)
     if best in (lo, hi):
         return dict(status="outside-search")
     a, b, c = (errors[i] for i in (best-1, best, best+1))
-    if a + c <= 2*b or b > .2 * sum(x*x for x in samples[:4800]):
-        return dict(status="uncertain")
-    hz = 48000 / (best + .5*(a-c)/(a-2*b+c))
+    # Subtract the mean from the reference energy. A constant offset cancels
+    # in the differences and must not make an aperiodic signal look periodic.
+    window = samples[:4800]
+    energy = sum(x*x for x in window) - sum(window)**2 / len(window)
+    if not energy or b > .2 * energy:
+        return dict(status="uncertain", reason="weak-periodicity")
+    if a + c <= 2*b or list(errors.values()).count(b) > 1:
+        return dict(status="uncertain", reason="ambiguous-minimum")
+    lag = best + .5*(a-c)/(a-2*b+c)
+    # A tone at twice or three times the target also repeats at the target
+    # period. Check adjacent integer delays without declaring a new pitch.
+    for divisor in (2, 3):
+        short = lag / divisor
+        if min(difference(math.floor(short)), difference(math.ceil(short))) <= b + .02 * energy:
+            return dict(status="uncertain", reason="shorter-period", periodDivisor=divisor)
+    hz = 48000 / lag
     return dict(status="estimated", measuredHz=hz, errorCents=1200*math.log2(hz/target))
 
 
