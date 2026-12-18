@@ -70,6 +70,12 @@ def _phoneme_issues(request, job, choices, holds):
 class _SelectionError(ValueError):
     """A saved choice cannot be applied to the current preflight."""
 
+    def __init__(self, message, conflicts=None):
+        super().__init__(message)
+        self.report = dict(code="invalid-ipa-selection", message=message)
+        if conflicts:
+            self.report["conflicts"] = conflicts
+
 
 def _resolve_selections(data, requests, expansions, decisions):
     """Validate the entire batch against fresh issues before changing any jobs."""
@@ -82,7 +88,7 @@ def _resolve_selections(data, requests, expansions, decisions):
         current = {(req["voice"]["id"], issue["unitId"]): issue
                    for req, details in zip(requests, decisions, strict=True)
                    for issue in details.get("phonemeIssues", [])}
-        rows, accepted = [], {}
+        rows, accepted, conflicts = [], {}, []
         for item in config["selections"]:
             _require(isinstance(item, dict) and set(item) == {"voiceId", "unitId", "selectionId", "symbols"}
                      and all(isinstance(item[k], str) and item[k] for k in ("voiceId", "unitId", "selectionId")),
@@ -90,14 +96,26 @@ def _resolve_selections(data, requests, expansions, decisions):
             key = item["voiceId"], item["unitId"]
             issue = current.get(key)
             _require(key not in accepted, "duplicate selection: " + "/".join(key))
-            _require(issue is not None and issue.get("selectionId") == item["selectionId"]
-                     and item["symbols"] in issue["alternatives"],
-                     "stale or unavailable selection: " + "/".join(key))
+            accepted[key] = item
+            if issue is None:
+                reason = "no-current-issue"
+            elif issue.get("selectionId") != item["selectionId"]:
+                reason = "selection-changed"
+            elif item["symbols"] not in issue["alternatives"]:
+                reason = "symbols-unavailable"
+            else:
+                reason = None
+            if reason:
+                conflicts.append(dict(voiceId=key[0], unitId=key[1], reason=reason))
+                continue
             rows.append(dict(voiceId=key[0], unitId=key[1], language=issue["language"],
                              eventIds=issue["sourceEventIds"], sourceSymbols=issue["sourceSymbols"],
                              symbols=item["symbols"]))
-            accepted[key] = item
+        if conflicts:
+            raise _SelectionError("stale or unavailable selections", conflicts)
         overrides = _resolve_choices(requests, dict(format="ipa-choice/4", choices=rows), expansions)
         return overrides, accepted
+    except _SelectionError:
+        raise
     except ValueError as exc:
         raise _SelectionError(str(exc)) from exc

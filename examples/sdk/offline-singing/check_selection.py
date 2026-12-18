@@ -16,10 +16,7 @@ from reuse import previous
 HERE = Path(__file__).resolve().parent
 
 
-def verify(root):
-    data = example()
-    score = root / "voices.ostf"
-    score.write_bytes(data)
+def limited_policies(root):
     policies = {}
     args = []
     for voice, raw in POLICIES.items():
@@ -30,6 +27,14 @@ def verify(root):
         path = root / (voice + ".json")
         path.write_bytes(policies[voice])
         args.extend(["--voice-choices", voice, str(path)])
+    return policies, args
+
+
+def verify(root):
+    data = example()
+    score = root / "voices.ostf"
+    score.write_bytes(data)
+    policies, args = limited_policies(root)
 
     def save(name, selections=None, source=data, engine=COMPACT, files=policies, **kwargs):
         return run(source, root / name, engine, holds=HOLD, voice_choices=files, mix=True,

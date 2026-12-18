@@ -229,7 +229,7 @@ if __name__ == "__main__":
                      args.voice_ends, args.hold_end_pitch, per_voice or None,
                      args.apply_ipa.read_bytes() if args.apply_ipa is not None else None)
     except _SelectionError as exc:
-        print(json.dumps(dict(code="invalid-ipa-selection", message=str(exc))))
+        print(json.dumps(exc.report))
         sys.exit(3)
     except UnsupportedPhonemes as exc:
         print(json.dumps(exc.report, indent=2))
