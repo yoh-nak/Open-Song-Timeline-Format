@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortClose": {
+    "branch": "develop",
+    "verifiedCommit": "00ebd8dfe691f582cbfc3312b76ee0a07352b016",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --short-close-support",
+    "guide": "examples/sdk/offline-singing/short-close.md",
+    "checks": "check_short_close.py, check_close_support.py, check_mixed_nasal.py passed. Direct 100/150 ms comparison, guide anchors and measured table checked.",
+    "result": "Timed ja/es/zh/fr IPA. Fifty ms i and y or mapped i in two singers. Fundamental relative to strongest H2-H7 increased in all 24 probes at MIDI 72/74/76/79/81/83. Worst estimated error 0.65 cents. MIDI 64/69 and 100/150 ms controls identical. Eight resumes and partial mix exact.",
+    "unverified": "Listening, automatic pronunciation, tones, external engines and real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_short_close.py. Check short high vowels under moving pitch curves and held notes."
+  },
   "offlineSingingMixedNasal": {
     "branch": "develop",
     "verifiedCommit": "f159f8a191f247014850f1a4a7d7f71cdf58855c",
