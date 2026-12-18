@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingJetBalance": {
+    "branch": "develop",
+    "verifiedCommit": "2ca240b5e9160aabd6b5bf57201370551353fb1e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --jet-balance",
+    "guide": "examples/sdk/offline-singing/jet-balance.md",
+    "checks": "check_jet_balance.py and check_phrase_air.py passed. Six connected and six long suffix controls, guide table, links and WAV lengths checked.",
+    "result": "At 12 placements per consonant and voice all six RMS ranges fell below 0.85 dB. Lower-part repetition differences increased in the song. Vowel PCM, checkpoints, six resumes and partial mix exact.",
+    "unverified": "Listening, other languages, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_jet_balance.py. Compare consonant-to-vowel balance for lower and upper voices in the repeated phrase."
+  },
   "offlineSingingPhraseAir": {
     "branch": "develop",
     "verifiedCommit": "a3cc0b9a8e30f02a77861d5fb0ccc0721e5c942c",
