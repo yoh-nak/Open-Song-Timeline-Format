@@ -2,6 +2,7 @@
   "portableDspOfflineReverb": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "08254fd79a669de83e7f778ac105868cf236af5f",
+    "standaloneSource": "c733fa901591ec9b982d74743147dd519971bc73, SHA256 634015e51ad147abf03d4d0af82e38b1d7d792dcf8354fdbee1e37d8d3649542, clean install 6/6 and three identical WAV files",
     "source": "sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp",
     "example": "sdk/portable-dsp/examples/reverb-consumer",
     "verified": "Windows Clang Release, six consumer checks, stereo echo and ten WAV tests. Legacy demo error <= 1 PCM24 step.",

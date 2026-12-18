@@ -11,6 +11,7 @@ Usa Portable DSP como biblioteca independiente de procesamiento de sonido e inst
 Desde el repositorio OSTF, `python tools/package_source.py --portable-dsp` prepara un ZIP independiente con el código confirmado. Extrae el ZIP y sigue las instrucciones desde su carpeta raíz. `SOURCE.json` identifica el commit y `SHA256SUMS.txt` registra las sumas de los archivos.
 
 <a id="offline-reverb"></a>
+<a id="reproduce-hall-and-reverse-reverb-offline"></a>
 ## Reproducir Hall y Reverse Reverb sin conexión
 
 Desde el ZIP de desarrollo extraído, use Ninja y un destino nuevo. El ejemplo enlaza solo Core instalado. La última orden opcional usa Python 3 para crear dry.wav, hall.wav y reverse.wav en una carpeta nueva. En Windows añada .exe a reverb_check.
@@ -35,14 +36,17 @@ bool save_reverb_plan(const ReverbPlan&, std::string&);
 bool restore_reverb_plan(std::string_view, ReverbPlan&);
 ```
 
+<a id="input-and-output"></a>
 ### Entrada y salida
 
 Pase audio completo mono o estéreo intercalado en float a 48 kHz en [−1,1]. Solo interviene el intervalo precargado [first, first+count). El mono se duplica. La salida estéreo no se satura. Una selección vacía o inválida, muestras incorrectas o conexiones incompatibles devuelven false sin modificar el destino. Las excepciones de memoria se propagan.
 
+<a id="sidechain"></a>
 ### Cadena lateral
 
 Solo con duck_wet aporte una señal mono o estéreo de igual frecuencia y longitud total. Sigue el reloj original en ambas direcciones. Se comprime solo la reverberación seleccionada (−24 dBFS, 4:1, ataque y relajación nulos). A plena escala baja 18 dB y el sonido directo se mantiene en 0.0875.
 
+<a id="latency-and-dry-placement"></a>
 ### Latencia y posición del sonido directo
 
 Precargue todo el intervalo. Solo se invierte la ruta del efecto. Sitúe la salida en first − dry_offset_frames con signo. Permita inicios negativos o recorte con keep_length. La latencia alineada es cero. El reflejo queda a 25 ms. Se midió [97,9698) con impulso en 4897.
@@ -54,10 +58,12 @@ Reverse                   78030   82830        81630             0
 Reverse keep_length           0    4800         3600             0
 ```
 
+<a id="tail-length"></a>
 ### Duración
 
 B = decay_cs × 480 + pre_ms × 48 + 4830 fotogramas al final para Hall o al principio en sentido inverso. Con keep_length o mezcla cero, B vale cero. Con 150/25/650 salen 87631 fotogramas. El RMS izquierdo del efecto en ventanas de 100 ms pasa de 0.00354002 a 0.000000505 en el extremo. El límite de exportación no garantiza silencio ni RT60 exacto.
 
+<a id="save-and-restore"></a>
 ### Guardar y restaurar
 
 El formato ASCII portable-dsp.offline-hall/1 guarda first, count, reverse, keep, duck, decay_cs (20–600), pre_ms (0–200) y mix_permille (0–1000) como enteros separados por espacios. Vuelva a aportar audio y señal lateral. No se guarda el estado en curso. Dos procesos de la misma compilación reprodujeron 701048 bytes idénticos por dirección.
