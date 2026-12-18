@@ -2460,7 +2460,7 @@ python examples/sdk/notation-melody/pickup.py
 
 将所有声部均为全小节休止符的两个或更多完整小节合并显示。范围从零开始，含起点、不含终点，按顺序排列且不能重叠。调号、拍号或反复跳转位置需分组，不含弱起或缩短的末小节。加入音符或手动休止符前先取消分组。
 
-SDK 可选扩展按顺序保存用于显示的小节 ID。原小节、休止符和播放位置均保留。未支持此扩展的读取器可逐小节显示休止符。旧版 SDK 编辑器可能拒绝含分组的乐谱。空列表移除扩展并恢复单独显示。
+D6-113 将每组长休止符保存为标准记谱区间。只读旧版乐谱会保留原始字节，下次编辑时将验证过的分组转换为标准区间。空列表清除分组。旧版读取器可逐小节显示休止符，但旧版 SDK 可能拒绝编辑。
 
 [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
@@ -2475,15 +2475,17 @@ groups = read_notation_multi_measure_rests(part)
 ~~~
 
 ~~~text
-multi-rests.ostf   0  | 1    2    3    4 | 5
+native-multi-rests.ostf
+                   0  | 1    2    3    4 | 5
                    C4 |        4         | G4
                       |  ├────────────┤  |
 source = exact SDK notation melody or piano score bytes
 ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
 stage → ByteSequence     read → ordered ranges (empty when absent)
-notation.extensions.io.github.yoh-nak.ostf.multimeasure-rests   version 1.0.0
-data.groups = [["bar:1","bar:2","bar:3","bar:4"]]
+notation.spans[]   kind = other    code = ostf:multi-measure-rest
+start = bar:1 @ 0/1   end = bar:4 @ 4/1
+multi-rests.ostf (legacy) → native-multi-rests.ostf (D6-113)
 SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
 SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension
 node examples/sdk/notation-melody/multi-rests.mjs

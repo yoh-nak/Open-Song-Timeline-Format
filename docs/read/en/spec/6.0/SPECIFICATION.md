@@ -13,6 +13,57 @@ Core 6.0.0 · OSTFP Manifest 2.0.0
 
 This edition incorporates the written OSTF 5.4.0 release and the changes identified below. A reader may resolve every schema locally. An SDK or host declares support for the particular family, version and operation it implements. The edition number identifies the interchange contract independently of any SDK version.
 
+<a id="multi-measure-rest"></a>
+
+<a id="長休符の標準表現d6-113developで採用"></a>
+## Standard multi-measure rests (D6-113, adopted on develop)
+
+D6-113 adds a standard span code for multi-measure rests to Notation 1.0.0. This development amendment follows the published 6.0.0 edition. Apply the structural constraints below alongside the notation schema. Existing enumeration values and version identifiers remain unchanged.
+
+[JSON Schema](../../../../../spec/6.0/notation-multi-measure-rest.schema.json) · [OSTF](../../../../../examples/sdk/notation-melody/native-multi-rests.ostf)
+
+~~~text
+notation.spans[]    kind = other    code = ostf:multi-measure-rest
+start.measureId = first.id     start.offsetQuarter = 0/1
+end.measureId = last.id        end.offsetQuarter = last.durationQuarter
+eventIds = absent
+~~~
+
+A multi-measure rest MUST cover at least two consecutive complete measures in written order within one part. Start at zero in the first measure and end at the actual duration of the last. Resolve measure IDs and count by measure order, never by parsing IDs, printed numbers or playback visits. Groups in a part MUST NOT overlap.
+
+Each measure MUST retain a full-measure rest in every voice and contain no notes, grace notes, divided rests or tuplets. Exclude pickups and shortened bars. Split at internal key, meter or clef changes and repeat or jump boundaries. Show individual measures if grouping would hide required symbols. Grouping MUST NOT alter measures, rests, the timeline, playback order or attacks.
+
+~~~json
+{
+  "id": "multi-rest:1",
+  "kind": "other",
+  "code": "ostf:multi-measure-rest",
+  "start": {
+    "measureId": "bar:1",
+    "offsetQuarter": {
+      "numerator": 0,
+      "denominator": 1
+    }
+  },
+  "end": {
+    "measureId": "bar:4",
+    "offsetQuarter": {
+      "numerator": 4,
+      "denominator": 1
+    }
+  }
+}
+~~~
+
+The former SDK extension stored arrays of measure IDs. Preserve original bytes and verify version, order, contiguity and silence before replacing each group with an equivalent standard span. The two encodings MUST NOT coexist. Preserve unknown versions or inconsistent data and refuse the edit. Unsupported viewers can show individual rests. Clearing removes only the grouping.
+
+~~~text
+io.github.yoh-nak.ostf.multimeasure-rests 1.0.0
+data.groups = [["bar:1", "bar:2", "bar:3", "bar:4"]]
+multi-rests.ostf → native-multi-rests.ostf
+node examples/sdk/notation-melody/check-multi-rests.mjs AJV_2020_MODULE_PATH
+~~~
+
 <a id="lite-filename"></a>
 
 <a id="単体liteの拡張子developで採用した改訂"></a>

@@ -519,17 +519,20 @@ function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
   }
 }
 
+const multiRestCode = "ostf:multi-measure-rest";
 const multiRestKey = "io.github.yoh-nak.ostf.multimeasure-rests";
 type MultiRestRows = readonly (readonly [startMeasure: number, endMeasureExclusive: number])[];
 type MultiRestExtension = { version: string; data: { groups: string[][] } };
 type RestDisplaySource = {
+  measures: { durationQuarter: ReturnType<typeof rational> }[];
+  spans: object[];
   events: { measureId: string; fullMeasureRest?: boolean }[];
   attributeChanges?: { measureId: string }[];
   navigation?: { anchor: RestBoundary; end?: RestBoundary }[];
 };
 type RestBoundary = { measureId: string; offsetQuarter: ReturnType<typeof rational> };
 
-function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: number, pickup: number, closing: number) {
+function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: number, pickup: number, closing: number, legacyEncoding: boolean) {
   function invalid(): never {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint ranges of complete silent measures without internal changes or navigation.");
   }
@@ -554,10 +557,16 @@ function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: num
       if (blocked.has("bar:" + m) || (m > start && boundaries.has(m))) invalid();
       ids.push("bar:" + m);
     }
-    groups.push(ids);
+    if (legacyEncoding) groups.push(ids);
+    else n.spans.push({
+      id: "multi-rest:" + start, kind: "other", code: multiRestCode,
+      start: { measureId: ids[0], offsetQuarter: quarters(0) },
+      end: { measureId: ids.at(-1), offsetQuarter: n.measures[stop - 1]!.durationQuarter }
+    });
     previous = stop;
   }
-  Object.assign(n, { extensions: { [multiRestKey]: { version: "1.0.0", data: { groups } } } });
+  // Legacy output is used only for byte-exact input verification.
+  if (legacyEncoding) Object.assign(n, { extensions: { [multiRestKey]: { version: "1.0.0", data: { groups } } } });
 }
 
 type Directions = {
@@ -572,16 +581,17 @@ type Directions = {
   hairpins: readonly (readonly [string, string, string])[];
 };
 type MarkSource = { extensions?: Record<string, MultiRestExtension>; marks?: { kind: string; anchor: { eventId: string }; code: string }[];
-  spans: { id: string; placement: string; kind: string; start: { eventId: string }; end: { eventId: string }; hairpinType: string }[] };
+  spans: { id: string; placement: string; kind: string; code?: string; start: { eventId: string; measureId: string }; end: { eventId: string; measureId: string }; hairpinType: string }[] };
 
 function readDirections(n: MarkSource, graces: GraceRows, courtesy: CourtesyRows, rests: RestRows): Directions {
   const noteId = (event: string) => event.slice(6, event.lastIndexOf(":"));
   return {
     graces, courtesy, rests,
-    multiRests: (n.extensions?.[multiRestKey]?.data.groups ?? []).map(ids => {
+    multiRests: n.extensions?.[multiRestKey] ? n.extensions[multiRestKey].data.groups.map(ids => {
       const start = Number(ids[0]!.slice(4));
       return [start, start + ids.length] as const;
-    }),
+    }) : n.spans.filter(s => s.kind === "other" && s.code === multiRestCode).map(s =>
+      [Number(s.start.measureId.slice(4)), Number(s.end.measureId.slice(4)) + 1] as const),
     splits: n.spans.filter(s => s.kind === "tie" && /^splitd?:/.test(s.id))
       .map(s => [noteId(s.end.eventId), Number(s.id.split(":")[1])]),
     marks: (n.marks ?? []).filter(m => ["dynamic", "articulation"].includes(m.kind))
@@ -679,7 +689,7 @@ function applyDirections(n: { events: object[]; spans: object[] }, notes: readon
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = [], jump?: Jump, directions?: Directions, legacy = false) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = [], jump?: Jump, directions?: Directions, legacy = false, legacyRests = false) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const { bars, timeline } = meterMap(count, meters, pickupTicks, ending);
@@ -737,7 +747,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
     applyAccidentals(events as WrittenEvent[], allNotes, fifths ?? Array<number>(count).fill(0), legacy);
   }
   if (directions) applyCourtesy(events as WrittenEvent[], directions.courtesy);
-  if (directions) applyMultiRests(notation as unknown as RestDisplaySource, directions.multiRests, count, pickupTicks, ending.ticks);
+  if (directions) applyMultiRests(notation as unknown as RestDisplaySource, directions.multiRests, count, pickupTicks, ending.ticks, legacyRests);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -966,9 +976,10 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     if (!Array.isArray(marks) || marks.length > 260) throw new Error();
     const jump = readJump(marks);
     const repeats = readRepeats(marks.filter(m => ["repeat-start", "repeat-end", "ending"].includes(m.kind)));
-    const directions = readDirections(score.notation as unknown as MarkSource, graces, courtesy, rests);
+    const sourceMarks = score.notation as unknown as MarkSource;
+    const directions = readDirections(sourceMarks, graces, courtesy, rests);
     const matches = (legacy: boolean) => {
-      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions, legacy);
+      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions, legacy, !!sourceMarks.extensions?.[multiRestKey]);
       return expected.length === bytes.length && expected.every((b, i) => b === bytes[i]);
     };
     // Earlier grace scores omitted grace accidentals. Accept only an exact reconstruction.

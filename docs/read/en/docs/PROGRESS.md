@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Multi-measure rests now use a standard span. Both SDKs read the legacy extension and produced identical migrated scores.
+
 Both SDKs grouped four silent measures between two notes and restored the original six-measure score byte for byte.
 
 Both SDKs divided the lower voice of a 6/8 measure into two dotted quarter rests with no change to playback.

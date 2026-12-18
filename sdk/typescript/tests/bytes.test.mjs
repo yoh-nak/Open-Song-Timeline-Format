@@ -7792,7 +7792,25 @@ test("notation melody multi-measure rests retain events and reject stale display
   assert.deepEqual(ext.data.groups,[["bar:1","bar:2","bar:3","bar:4"]]);
   delete grouped.notation.extensions;
   assert.deepEqual(grouped,plain);
-  assert.deepEqual(Buffer.from(set(base,[[1,5]]).copyBytes()),file);
+  const native = await readFile(new URL("../../../examples/sdk/notation-melody/native-multi-rests.ostf", import.meta.url));
+  assert.deepEqual(Buffer.from(set(base,[[1,5]]).copyBytes()),native);
+  assert.deepEqual(Buffer.from(set(file,read(file)).copyBytes()),native);
+  assert.deepEqual(read(native),[[1,5]]);
+  assert.deepEqual(set(native,[]).copyBytes(),base);
+  const updated = JSON.parse(native);
+  assert.equal(updated.notation.extensions,undefined);
+  assert.deepEqual(updated.notation.spans,[{id:"multi-rest:1",kind:"other",code:"ostf:multi-measure-rest",
+    start:{measureId:"bar:1",offsetQuarter:{numerator:0,denominator:1}},
+    end:{measureId:"bar:4",offsetQuarter:{numerator:4,denominator:1}}}]);
+  for (const mutate of [n => n.extensions = JSON.parse(file).notation.extensions,
+    n => n.spans[0].end.offsetQuarter.numerator = 3, n => n.spans[0].start.measureId = "bar:0",
+    n => n.spans[0].code = "unknown:rest", n => n.spans.push(n.spans[0])]) {
+    const copy = JSON.parse(native);
+    mutate(copy.notation);
+    assert.throws(() => read(Buffer.from(JSON.stringify(copy))),errorCode("SDK.UNSUPPORTED_FORMAT"));
+  }
+  updated.notation.spans = [];
+  assert.deepEqual(updated,plain);
   const marked = sdk.stageNotationMarks(file,[["return","p"]],[]).copyBytes();
   assert.deepEqual(read(marked),[[1,5]]);
   for (const rows of [[[0,2]],[[4,6]],[[1,2]],[[1,4],[3,5]],[[3,5],[1,3]],[[1,3.5]],[[1,7]]]) {

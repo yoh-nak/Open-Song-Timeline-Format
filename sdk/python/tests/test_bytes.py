@@ -5090,7 +5090,29 @@ class NotationMelodyTests(unittest.TestCase):
         ext = grouped["notation"].pop("extensions")["io.github.yoh-nak.ostf.multimeasure-rests"]
         self.assertEqual(ext["data"]["groups"], [["bar:1", "bar:2", "bar:3", "bar:4"]])
         self.assertEqual(grouped, json.loads(base))
-        self.assertEqual(apply(base, [(1, 5)]).copy_bytes(), file)
+        native = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/native-multi-rests.ostf").read_bytes()
+        self.assertEqual(apply(base, [(1, 5)]).copy_bytes(), native)
+        self.assertEqual(apply(file, read(file)).copy_bytes(), native)
+        self.assertEqual(read(native), ((1, 5),))
+        self.assertEqual(apply(native, []).copy_bytes(), base)
+        updated = json.loads(native)
+        self.assertNotIn("extensions", updated["notation"])
+        self.assertEqual(updated["notation"]["spans"], [{
+            "id": "multi-rest:1", "kind": "other", "code": "ostf:multi-measure-rest",
+            "start": {"measureId": "bar:1", "offsetQuarter": {"numerator": 0, "denominator": 1}},
+            "end": {"measureId": "bar:4", "offsetQuarter": {"numerator": 4, "denominator": 1}}}])
+        for mutate in [lambda n: n.update(extensions=json.loads(file)["notation"]["extensions"]),
+                       lambda n: n["spans"][0]["end"]["offsetQuarter"].update(numerator=3),
+                       lambda n: n["spans"][0]["start"].update(measureId="bar:0"),
+                       lambda n: n["spans"][0].update(code="unknown:rest"),
+                       lambda n: n["spans"].append(n["spans"][0])]:
+            copy = json.loads(native)
+            mutate(copy["notation"])
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                read(json.dumps(copy, separators=(",", ":")).encode())
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        updated["notation"]["spans"] = []
+        self.assertEqual(updated, json.loads(base))
         marked = ostf_sdk.stage_notation_marks(file, [("return", "p")], []).copy_bytes()
         self.assertEqual(read(marked), ((1, 5),))
         for rows in [[(0, 2)], [(4, 6)], [(1, 2)], [(1, 4), (3, 5)], [(3, 5), (1, 3)], [(1, 3.5)], [(1, 7)]]:

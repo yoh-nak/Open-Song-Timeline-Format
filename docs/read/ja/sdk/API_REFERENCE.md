@@ -2448,7 +2448,7 @@ python examples/sdk/notation-melody/pickup.py
 
 全声部が全小節休符の小節を2小節以上まとめます。先頭を0と数え、開始位置と終了小節の次の位置を指定します。範囲は重ねず記譜順に並べ、調号や拍子の変更、反復や跳躍の位置で区切ります。弱起と短縮した最終小節は対象外です。範囲内に音符や休符を手動で配置する前に長休符を解除します。
 
-SDKの任意拡張に表示対象の小節IDを順番に保存します。スコアには元の小節、休符、再生位置が残ります。拡張に未対応のリーダーは小節ごとに休符を表示できます。旧版のSDKでは長休符付きのスコアを編集できない場合があります。空のリストで拡張を外し、個別の休符に戻します。
+D6-113では長休符ごとに標準の記譜範囲を保存します。旧SDKのスコアは読み込むだけなら元のバイト列を維持し、次の楽譜編集で検証済みの長休符を標準表現に移します。空のリストで解除できます。旧リーダーでも各小節の休符を表示できますが、旧版のSDKでは編集できない場合があります。
 
 [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
@@ -2463,15 +2463,17 @@ groups = read_notation_multi_measure_rests(part)
 ~~~
 
 ~~~text
-multi-rests.ostf   0  | 1    2    3    4 | 5
+native-multi-rests.ostf
+                   0  | 1    2    3    4 | 5
                    C4 |        4         | G4
                       |  ├────────────┤  |
 source = exact SDK notation melody or piano score bytes
 ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
 stage → ByteSequence     read → ordered ranges (empty when absent)
-notation.extensions.io.github.yoh-nak.ostf.multimeasure-rests   version 1.0.0
-data.groups = [["bar:1","bar:2","bar:3","bar:4"]]
+notation.spans[]   kind = other    code = ostf:multi-measure-rest
+start = bar:1 @ 0/1   end = bar:4 @ 4/1
+multi-rests.ostf (legacy) → native-multi-rests.ostf (D6-113)
 SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
 SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension
 node examples/sdk/notation-melody/multi-rests.mjs

@@ -34,6 +34,7 @@
 | D6-110 | 6.0 に適用 | 入力検査・適合判定・原本保存・変換 | 結果には実際の検査範囲、原本、変換損失を対応付ける |
 | D6-111 | 6.0 に適用 | パッケージ読み取りと互換性 | Unicode 15.0.0の比較キーと物理ZIPの対応範囲を明記する |
 | D6-112 | `adopted-on-develop` | `.ostfl` | [D6-112](SPECIFICATION.md#lite-filename) |
+| D6-113 | `adopted-on-develop` | `ostf:multi-measure-rest` | [D6-113](SPECIFICATION.md#multi-measure-rest) |
 
 ## 3. D6-001 — 並行開発
 

@@ -12,6 +12,18 @@
     "reference": "examples/sdk/check-instrument-preset-map.py",
     "guide": "docs/SDK_ADOPTION.md#instrument-preset-map-draft-v1"
   },
+  "multiMeasureRest": {
+    "decision": "D6-113",
+    "status": "adopted-on-develop",
+    "specification": "spec/6.0/SPECIFICATION.md#multi-measure-rest",
+    "profile": "Notation 1.0.0",
+    "supplementalSchema": "spec/6.0/notation-multi-measure-rest.schema.json",
+    "code": "ostf:multi-measure-rest",
+    "legacyExtension": "io.github.yoh-nak.ostf.multimeasure-rests",
+    "example": "examples/sdk/notation-melody/native-multi-rests.ostf",
+    "legacyExample": "examples/sdk/notation-melody/multi-rests.ostf",
+    "check": "examples/sdk/notation-melody/check-multi-rests.mjs"
+  },
   "standaloneLiteFileNaming": {
     "status": "adopted-on-develop",
     "specification": "spec/6.0/SPECIFICATION.md#lite-filename",

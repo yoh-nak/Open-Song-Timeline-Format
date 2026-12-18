@@ -429,7 +429,7 @@
 | `readDraftScaleContext` | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L21) |
 | `readGenerationProviderSubmission` | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2393) |
 | `readLiteNoteWindow` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L14) |
-| `readNotationMultiMeasureRests` | 获取多小节休止符显示范围 | 按记谱顺序返回各多小节休止符的起点和不包含在范围内的终点。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1163) |
+| `readNotationMultiMeasureRests` | 获取多小节休止符显示范围 | 按记谱顺序返回各多小节休止符的起点和不包含在范围内的终点。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1174) |
 | `readOstfpDocumentBytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L4820) |
 | `recomputeImplementationObservationEquality` | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L890) |
 | `recomputeImplementationObservationPcm` | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1232) |
@@ -488,24 +488,24 @@
 | `stageMusicXmlInitialTempo` | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 | [musicxml-tempo-stage.ts](../../../../sdk/typescript/src/musicxml-tempo-stage.ts#L191) |
 | `stageMusicXmlOstfpRepeat` | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 | [musicxml-repeat-package.ts](../../../../sdk/typescript/src/musicxml-repeat-package.ts#L195) |
 | `stageMusicXmlRepeat` | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 | [musicxml-repeat-stage.ts](../../../../sdk/typescript/src/musicxml-repeat-stage.ts#L186) |
-| `stageNotationBeams` | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1062) |
-| `stageNotationCourtesyAccidentals` | 为主音或倚音添加提示性临时记号 | 返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1128) |
-| `stageNotationEnding` | 缩短末小节以补足弱起，并添加终止线 | 更新末小节、右侧小节线、片段和歌曲终点，保留演奏音符并返回候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1072) |
-| `stageNotationGraceNotes` | 在主音前后排列倚音并指定斜线和显示时值 | 返回包含有序倚音的候选乐谱，保留主音的演奏位置和时长。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1119) |
-| `stageNotationJump` | 返回曲首或 Segno，再于 Fine 结束或跳至 Coda | 返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1091) |
-| `stageNotationMarks` | 为音符添加力度记号和演奏法，并标示力度变化 | 更新音符记号和渐强渐弱线，返回保留演奏音符的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1101) |
-| `stageNotationMelody` | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1015) |
-| `stageNotationMultiMeasureRests` | 将连续休止小节合并为多小节休止符 | 返回含休止符显示范围的候选乐谱，保留小节和播放位置。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1155) |
-| `stageNotationPhrasing` | 用连奏线标示乐句，并添加颤音或延长记号 | 更新连奏线、装饰音和停顿记号，返回保留力度记号与演奏音符的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1110) |
-| `stageNotationRepeats` | 写入反复记号及第一、第二结尾并按指定顺序演奏 | 返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1081) |
-| `stageNotationRests` | 按声部拆分或合并休止符 | 返回按指定位置和时值放置休止符的候选乐谱，保留播放音符。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1147) |
-| `stageNotationSpelling` | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1037) |
-| `stageNotationSplits` | 保持播放不变，将记谱音符拆分并用延音线连接 | 返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1139) |
-| `stageNotationTransposition` | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1046) |
+| `stageNotationBeams` | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1073) |
+| `stageNotationCourtesyAccidentals` | 为主音或倚音添加提示性临时记号 | 返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1139) |
+| `stageNotationEnding` | 缩短末小节以补足弱起，并添加终止线 | 更新末小节、右侧小节线、片段和歌曲终点，保留演奏音符并返回候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1083) |
+| `stageNotationGraceNotes` | 在主音前后排列倚音并指定斜线和显示时值 | 返回包含有序倚音的候选乐谱，保留主音的演奏位置和时长。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1130) |
+| `stageNotationJump` | 返回曲首或 Segno，再于 Fine 结束或跳至 Coda | 返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1102) |
+| `stageNotationMarks` | 为音符添加力度记号和演奏法，并标示力度变化 | 更新音符记号和渐强渐弱线，返回保留演奏音符的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1112) |
+| `stageNotationMelody` | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1026) |
+| `stageNotationMultiMeasureRests` | 将连续休止小节合并为多小节休止符 | 返回含休止符显示范围的候选乐谱，保留小节和播放位置。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1166) |
+| `stageNotationPhrasing` | 用连奏线标示乐句，并添加颤音或延长记号 | 更新连奏线、装饰音和停顿记号，返回保留力度记号与演奏音符的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1121) |
+| `stageNotationRepeats` | 写入反复记号及第一、第二结尾并按指定顺序演奏 | 返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1092) |
+| `stageNotationRests` | 按声部拆分或合并休止符 | 返回按指定位置和时值放置休止符的候选乐谱，保留播放音符。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1158) |
+| `stageNotationSpelling` | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1048) |
+| `stageNotationSplits` | 保持播放不变，将记谱音符拆分并用延音线连接 | 返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1150) |
+| `stageNotationTransposition` | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1057) |
 | `stageOstfpAudioVisitCompSelection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L149) |
 | `stageOstfpNativeAudioRegionCrop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L126) |
 | `stageOstfpNativeAudioRegionMove` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L138) |
-| `stagePianoScore` | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1024) |
+| `stagePianoScore` | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 | [notation-melody.ts](../../../../sdk/typescript/src/notation-melody.ts#L1035) |
 | `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6828) |
 | `validateBaselineActiveGenerationContext` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
@@ -1066,7 +1066,7 @@
 | `read_draft_scale_context` | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) |
 | `read_generation_provider_submission` | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2861) |
 | `read_lite_note_window` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L17) |
-| `read_notation_multi_measure_rests` | 获取多小节休止符显示范围 | 按记谱顺序返回各多小节休止符的起点和不包含在范围内的终点。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1281) |
+| `read_notation_multi_measure_rests` | 获取多小节休止符显示范围 | 按记谱顺序返回各多小节休止符的起点和不包含在范围内的终点。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1295) |
 | `read_ostfp_document_bytes` | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5277) |
 | `recompute_implementation_observation_equality` | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L941) |
 | `recompute_implementation_observation_pcm` | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1279) |
@@ -1125,24 +1125,24 @@
 | `stage_musicxml_initial_tempo` | 从已审阅的 MusicXML 生成包含起始速度的 Core 候选 | 核对两个输入，并根据省略策略返回候选和转换报告。 | [_musicxml_tempo.py](../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L249) |
 | `stage_musicxml_ostfp_repeat` | 将已审查的 MusicXML 反复应用到 OSTFP | 记录获批输入和输出的 SHA-256，并返回保留素材的候选文件。 | [_musicxml_repeat_package.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat_package.py#L126) |
 | `stage_musicxml_repeat` | 将已审核的 MusicXML 反复应用到 Core 播放顺序 | 核对三项输入，返回包含反复计划并保留原有乐曲内容的保存候选。 | [_musicxml_repeat.py](../../../../sdk/python/src/ostf_sdk/_musicxml_repeat.py#L196) |
-| `stage_notation_beams` | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1179) |
-| `stage_notation_courtesy_accidentals` | 为主音或倚音添加提示性临时记号 | 返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1247) |
-| `stage_notation_ending` | 缩短末小节以补足弱起，并添加终止线 | 更新末小节、右侧小节线、片段和歌曲终点，保留演奏音符并返回候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1190) |
-| `stage_notation_grace_notes` | 在主音前后排列倚音并指定斜线和显示时值 | 返回包含有序倚音的候选乐谱，保留主音的演奏位置和时长。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1238) |
-| `stage_notation_jump` | 返回曲首或 Segno，再于 Fine 结束或跳至 Coda | 返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1208) |
-| `stage_notation_marks` | 为音符添加力度记号和演奏法，并标示力度变化 | 更新音符记号和渐强渐弱线，返回保留演奏音符的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1220) |
-| `stage_notation_melody` | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1130) |
-| `stage_notation_multi_measure_rests` | 将连续休止小节合并为多小节休止符 | 返回含休止符显示范围的候选乐谱，保留小节和播放位置。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1273) |
-| `stage_notation_phrasing` | 用连奏线标示乐句，并添加颤音或延长记号 | 更新连奏线、装饰音和停顿记号，返回保留力度记号与演奏音符的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1229) |
-| `stage_notation_repeats` | 写入反复记号及第一、第二结尾并按指定顺序演奏 | 返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1199) |
-| `stage_notation_rests` | 按声部拆分或合并休止符 | 返回按指定位置和时值放置休止符的候选乐谱，保留播放音符。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1265) |
-| `stage_notation_spelling` | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1155) |
-| `stage_notation_splits` | 保持播放不变，将记谱音符拆分并用延音线连接 | 返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1257) |
-| `stage_notation_transposition` | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1163) |
+| `stage_notation_beams` | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1193) |
+| `stage_notation_courtesy_accidentals` | 为主音或倚音添加提示性临时记号 | 返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1261) |
+| `stage_notation_ending` | 缩短末小节以补足弱起，并添加终止线 | 更新末小节、右侧小节线、片段和歌曲终点，保留演奏音符并返回候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1204) |
+| `stage_notation_grace_notes` | 在主音前后排列倚音并指定斜线和显示时值 | 返回包含有序倚音的候选乐谱，保留主音的演奏位置和时长。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1252) |
+| `stage_notation_jump` | 返回曲首或 Segno，再于 Fine 结束或跳至 Coda | 返回包含 D.C. 或 D.S. 标记、目标及更新后有限反复演奏顺序的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1222) |
+| `stage_notation_marks` | 为音符添加力度记号和演奏法，并标示力度变化 | 更新音符记号和渐强渐弱线，返回保留演奏音符的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1234) |
+| `stage_notation_melody` | 输入跨小节的旋律并保存演奏与乐谱 | 按声部补全休止符和延音线，将同一谱表的上下声部分别记录在不同轨道。每个声部支持最多八音和弦、单附点和双附点，以及逐拍三连音或五连音。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1144) |
+| `stage_notation_multi_measure_rests` | 将连续休止小节合并为多小节休止符 | 返回含休止符显示范围的候选乐谱，保留小节和播放位置。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1287) |
+| `stage_notation_phrasing` | 用连奏线标示乐句，并添加颤音或延长记号 | 更新连奏线、装饰音和停顿记号，返回保留力度记号与演奏音符的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1243) |
+| `stage_notation_repeats` | 写入反复记号及第一、第二结尾并按指定顺序演奏 | 返回同步更新反复记号和有限演奏顺序的候选乐谱，不复制源音符。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1213) |
+| `stage_notation_rests` | 按声部拆分或合并休止符 | 返回按指定位置和时值放置休止符的候选乐谱，保留播放音符。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1279) |
+| `stage_notation_spelling` | 在保持播放不变的情况下按小节编辑调号和音名拼写 | 根据调号和指定的音高拼写计算各谱表的临时变音记号，并返回可继续编辑的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1169) |
+| `stage_notation_splits` | 保持播放不变，将记谱音符拆分并用延音线连接 | 返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1271) |
+| `stage_notation_transposition` | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1177) |
 | `stage_ostfp_audio_visit_comp_selection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L148) |
 | `stage_ostfp_native_audio_region_crop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L125) |
 | `stage_ostfp_native_audio_region_move` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L138) |
-| `stage_piano_score` | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1140) |
+| `stage_piano_score` | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 | [_notation_melody.py](../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1154) |
 | `transfer_reviewed_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L7130) |
 | `validate_baseline_active_generation_context` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |

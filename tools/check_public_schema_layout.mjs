@@ -32,7 +32,7 @@ async function verifyFileMembership(directory, paths) {
 export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchCheckout = false } = {}) {
   const catalog = JSON.parse(catalogBytes ?? await readFile(join(directory, "public-schema-catalog.json")));
   assert.equal(catalog.kind, "OSTF Candidate Public Schema Layout");
-  if (matchCheckout) assert.ok([2, 3, 4, 5, 6, 7].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
+  if (matchCheckout) assert.ok([2, 3, 4, 5, 6, 7, 8].includes(catalog.catalogVersion), "Checkout comparison requires normative sources");
   const registry = JSON.parse(await readFile(new URL("../registry/native-migration-draft-1.json", import.meta.url)));
   const { publicSchemaNamespaceProposal: current, releaseCandidateWireVersions: wire,
     companionVersionTransitions: transitions, target } = registry;
@@ -52,7 +52,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
     assert.equal(catalog.wireVersions, undefined, "Unversioned public catalog wire metadata");
     assert.equal(catalog.inheritedBaseline, undefined, "Unversioned public catalog baseline metadata");
   } else {
-    assert.ok([1, 2, 3, 4, 5, 6, 7].includes(catalog.catalogVersion), "Public catalog version");
+    assert.ok([1, 2, 3, 4, 5, 6, 7, 8].includes(catalog.catalogVersion), "Public catalog version");
     assert.deepEqual(catalog.wireVersions, wire, "Public catalog wire versions");
     assert.deepEqual(catalog.inheritedBaseline,
       { version: lock.sourceRelease, byteLength: lock.byteLength, sha256: lock.sha256 }, "Public catalog baseline identity");
@@ -138,6 +138,7 @@ export async function verifyPublicSchemaLayout(directory, catalogBytes, { matchC
         assert.equal(plan.decisions.find(decision => decision.id === "D6-101")?.status,
           packagedCombinationDefined ? "adopted-for-6.0" : "proposed", "Packaged identifier decision");
         const expected = JSON.parse(await readFile(new URL("../registry/specification-plan.json", import.meta.url)));
+        if (catalog.catalogVersion >= 8) assert.deepEqual(plan.multiMeasureRest, expected.multiMeasureRest, "D6-113 binding");
         assert.deepEqual(plan.fixedExchangeEntryPoints, expected.fixedExchangeEntryPoints, "Packaged fixed exchange entry points");
         assert.deepEqual(plan.baseline, expected.baseline, "Packaged specification baseline");
         const schemas = rows => rows.map(({ key, baselineVersion, baselineSchema }) => ({ key, baselineVersion, baselineSchema }));
@@ -330,6 +331,17 @@ async function compilePublicSchemaLayout(directory, ajvPath) {
   const validator = new Ajv2020({ strict: false, validateFormats: false });
   for (const { schema } of schemas.values()) validator.addSchema(schema);
   for (const id of schemas.keys()) assert.ok(validator.getSchema(id), `Compile ${id}`);
+  const catalog = JSON.parse(await readFile(join(directory, "public-schema-catalog.json")));
+  if (catalog.catalogVersion >= 8) {
+    const normative = async path => JSON.parse(await readFile(join(directory, "normative", path)));
+    const binding = (await normative("registry/specification-plan.json")).multiMeasureRest;
+    const example = await normative(binding.example);
+    const core = validator.getSchema(new URL("core.schema.json", catalog.namespace).href);
+    assert.ok(core(example), validator.errorsText(core.errors));
+    const check = validator.compile(await normative(binding.supplementalSchema));
+    assert.ok(check(example.notation), validator.errorsText(check.errors));
+    assert.ok(example.notation.spans.some(span => span.code === binding.code), "D6-113 example");
+  }
   return schemas.size;
 }
 

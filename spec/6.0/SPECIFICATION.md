@@ -8,6 +8,56 @@ Core 6.0.0 · OSTFP Manifest 2.0.0
 
 This edition incorporates the written OSTF 5.4.0 release and the changes identified below. A reader may resolve every schema locally. An SDK or host declares support for the particular family, version and operation it implements. The edition number identifies the interchange contract independently of any SDK version.
 
+<a id="multi-measure-rest"></a>
+
+## 長休符の標準表現（D6-113、developで採用）
+
+D6-113はNotation 1.0.0の範囲記号に長休符の標準コードを追加する。公開済みの6.0.0に対する開発版の改訂である。下記の構造制約を既存の記譜スキーマと併用する。既存の列挙値と版識別子は維持する。
+
+[JSON Schema](notation-multi-measure-rest.schema.json) · [OSTF](../../examples/sdk/notation-melody/native-multi-rests.ostf)
+
+~~~text
+notation.spans[]    kind = other    code = ostf:multi-measure-rest
+start.measureId = first.id     start.offsetQuarter = 0/1
+end.measureId = last.id        end.offsetQuarter = last.durationQuarter
+eventIds = absent
+~~~
+
+長休符は同一パートで記譜順に連続する完全な小節を2つ以上含む。開始点は最初の小節の先頭、終了点は最後の小節の実際の長さとする。小節IDを解決し、小節の順序から表示数を求める。IDの文字列、印刷用小節番号、反復後の演奏回数から数を推測してはならない。範囲は同じパート内で重ねてはならない。
+
+各小節では全声部の全小節休符を残し、音符、装飾音、個別に分割した休符、連符を含めてはならない。弱起と短縮小節を除く。内部に調号、拍子、音部記号の変更、反復や跳躍の境界があれば範囲を分ける。表示で必要な記号を隠す場合は個別の小節を表示する。長休符によって小節、休符、時間軸、再生順、発音を変更してはならない。
+
+~~~json
+{
+  "id": "multi-rest:1",
+  "kind": "other",
+  "code": "ostf:multi-measure-rest",
+  "start": {
+    "measureId": "bar:1",
+    "offsetQuarter": {
+      "numerator": 0,
+      "denominator": 1
+    }
+  },
+  "end": {
+    "measureId": "bar:4",
+    "offsetQuarter": {
+      "numerator": 4,
+      "denominator": 1
+    }
+  }
+}
+~~~
+
+旧SDKの任意拡張では小節IDの配列を保存していた。移行時は元のバイト列を保持し、版、順序、連続性、休止条件を検証してから同じ範囲を標準記号に置き換える。両表現の併記は禁止する。未知の版や不整合は保持して編集を拒否する。非対応の表示系は各小節の休符を表示できる。解除時は長休符だけを取り除く。
+
+~~~text
+io.github.yoh-nak.ostf.multimeasure-rests 1.0.0
+data.groups = [["bar:1", "bar:2", "bar:3", "bar:4"]]
+multi-rests.ostf → native-multi-rests.ostf
+node examples/sdk/notation-melody/check-multi-rests.mjs AJV_2020_MODULE_PATH
+~~~
+
 <a id="lite-filename"></a>
 
 ## 単体Liteの拡張子（developで採用した改訂）
