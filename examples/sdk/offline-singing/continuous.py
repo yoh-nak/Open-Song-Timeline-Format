@@ -83,6 +83,16 @@ def _legato(event, following, notes, curves):
     return length, delta
 
 
+def _friction_band(center, width):
+    """Band-pass with a zero at DC and at Nyquist, normalized at its center."""
+    angle = math.tau * center / RATE
+    alpha = math.sin(angle) * width / (2 * center)
+    return 2 * math.cos(angle) / (1 + alpha), (1 - alpha) / (1 + alpha), alpha / (1 + alpha)
+
+
+S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
+
+
 def render(job, caps=CAPS, vowels=VOWELS):
     if "endPitch" in job and job["endPitch"] not in caps["endPitchModes"]:
         raise ValueError("unsupported end pitch mode")
@@ -97,6 +107,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     attack_limit = caps.get("postSAttackFrames", 0)
     codec = ONSET_STATE if attack_limit else STATE
     glottal = caps["engineId"].startswith("glottal-")
+    shaped_s = caps["engineId"].endswith("-sibilant/1")
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     if glottal:
         codec = GLOTTAL_STATE
@@ -131,6 +142,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
         attack = 0
         if attack_limit and symbol in vowels and start == note["startFrame"]:
             attack = min(attack_limit, history[0] // 2, (stop - start) // 2)
+        breath = 0
+        if shaped_s and symbol in vowels:
+            breath = min(576, history[0] // 2, (stop - start) // 2)
+        if shaped_s and symbol == "s":
+            # Local filters start and end inside the consonant. Checkpoints
+            # always resume on a phoneme boundary, never within this filter.
+            low1 = low2 = high1 = high2 = white1 = white2 = 0.
+            (la, lb, lc), (ha, hb, hc) = S_BANDS
+            rise = min(336, (stop - start) / 2)
+            fall = min(288, (stop - start) / 2)
         entry_gain = gain
         curve = curves.get(note["id"])
         index = 0
@@ -202,6 +223,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame - start + 1) / attack
                 excitation = entry_gain + (gain - entry_gain) * t*t*(3 - 2*t)
             pulse = drive * excitation if frame < end else 0
+            if frame < start + breath:
+                # Excite the incoming vowel resonances as voicing builds.
+                t = (frame - start + 1) / breath
+                rise_in = min(1., (frame - start) / min(24., breath / 2))
+                envelope = rise_in**2 * (3 - 2*rise_in) * (1 - t*t*(3 - 2*t))
+                pulse += .15 * (seed / 2**31 - 1) * envelope
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
@@ -216,12 +243,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if symbol == "s" and frame < end:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
                 white = seed / 2**31 - 1
-                sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
-                noise = white
+                if shaped_s:
+                    difference = white - white2
+                    white2, white1 = white1, white
+                    low1, low2 = la*low1 - lb*low2 + lc*difference, low1
+                    high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
+                    t = min(1., (frame-start+1)/rise, (stop-frame)/fall)
+                    sample += .31 * (low1 + .72*high1) * t*t*(3 - 2*t)
+                else:
+                    sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
+                    noise = white
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
-        if attack_limit:
-            history[0] = stop - start if symbol == "s" and stop == note["startFrame"] else 0
+        if attack_limit or shaped_s:
+            history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
     return dict(**({"endPitch": job["endPitch"]} if "endPitch" in job else {}),
                 protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
@@ -243,7 +278,11 @@ if __name__ == "__main__":
                         help="use asymmetric glottal pulses, airflow noise and eased phrase edges")
     parser.add_argument("--legato", action="store_true",
                         help="ease pitch between contiguous notes on the same vowel with --glottal")
+    parser.add_argument("--sibilant", action="store_true",
+                        help="shape s friction and blend airflow into the next vowel with --glottal")
     args = parser.parse_args()
+    if args.sibilant and not args.glottal:
+        parser.error("--sibilant requires --glottal")
     if args.legato and not args.glottal:
         parser.error("--legato requires --glottal")
     vowels = VOWELS
@@ -268,6 +307,8 @@ if __name__ == "__main__":
     if args.legato:
         caps = dict(caps, engineId="glottal-legato-" + caps["engineId"].removeprefix("glottal-"),
                     timing=dict(caps["timing"], lookaheadFrames=LEGATO_FRAMES))
+    if args.sibilant:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

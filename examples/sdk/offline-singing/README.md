@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[子音 s と母音の接続 / Sibilant onset / Fricción de la s / 擦音衔接](sibilant.md)
+
 [母音の音程移行 / Legato / Transiciones de tono / 音高衔接](legato.md)
 
 [声帯音源の試聴 / Glottal excitation / Fuente glótica / 声门激励](glottal.md)

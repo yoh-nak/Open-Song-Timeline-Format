@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal
 
+[子音 s と母音の接続 / Sibilant onset / Fricción de la s / 擦音衔接](sibilant.md)
+
 [母音の音程移行 / Legato / Transiciones de tono / 音高衔接](legato.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
