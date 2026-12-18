@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingChoices": {
+    "branch": "develop",
+    "verifiedCommit": "2e6eeead7813d02f2859a3bcefa921d1f1b3c56e",
+    "scope": "Optional host-side ipa-choice/1 before ipa-map/1, unchanged Core 6.0.0 and offline-singing/0.2",
+    "guide": "examples/sdk/offline-singing/choices.md",
+    "checks": "Windows Python and Node: check_choices.py, check_mapping.py, check_lookahead.py, check_continuous.py, check_range.py, check_negotiation.py, check.py, CLI inspection and strict render, local relative links",
+    "result": "Upper stem partially rendered, lower reused; both matched fresh WAVs. Removing choices restored mix byte for byte. Stale, ambiguous and length-mismatched choices refused.",
+    "unverified": "Automatic reading, tones, naturalness, external engines and real time",
+    "next": "Run python examples/sdk/offline-singing/check_choices.py with sdk/python/src on PYTHONPATH. Explore explicit replacement timings when IPA alternatives have unequal token counts."
+  },
   "offlineSingingMapping": {
     "branch": "develop",
     "verifiedCommit": "fed0565bf863c22997aedc0b005b08bcdb47191f",
