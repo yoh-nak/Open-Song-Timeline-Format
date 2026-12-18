@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[鼻音から母音へ / Nasal release / Apertura nasal / 鼻音到元音](nasal-blend.md)
+
 [鼻音の音程移行 / Nasal slides / Transición nasal / 鼻音音高过渡](nasal-slide.md)
 
 [母音間の音程移行 / Vowel transitions / Transición vocálica / 元音间音高过渡](syllable-slide.md)

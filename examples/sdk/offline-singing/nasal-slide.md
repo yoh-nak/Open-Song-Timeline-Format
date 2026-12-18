@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --nasal-slide
 
+[鼻音から母音へ / Nasal release / Apertura nasal / 鼻音到元音](nasal-blend.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_nasal_slide.py) · [IPA m / n](nasal-n.md) · [Index](README.md)

@@ -364,10 +364,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 ending = min(PHRASE_END, (stop-start)//2)
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
+        parallel = (caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
+                    and transition >= RATE//100)
+        if parallel:
+            # Drive two fixed tracts with one source. Retune neither bank
+            # across the harmonics of the departing nasal.
+            (va, vb, vc), (vd, ve, vf), (vg, vh, vk) = coefficients(target)
+            vy1 = vy2 = vz1 = vz2 = vw1 = vw2 = 0.
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
-            if transition and target and target != source and frame >= stop - transition:
+            if not parallel and transition and target and target != source and frame >= stop - transition:
                 # Move the three resonances without resetting the glottal phase.
                 t = (frame - max(start, stop-transition) + 1) / min(stop-start, transition)
                 blend = t*t*(3-2*t)
@@ -459,6 +466,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 + (.4 - reduction[2])*w1)
             else:
                 sample = 3.4 * (y1 + .7*z1 + .4*w1)
+            if parallel and frame >= stop-transition:
+                vy1, vy2 = va*vy1 - vb*vy2 + vc*pulse, vy1
+                vz1, vz2 = vd*vz1 - ve*vz2 + vf*pulse, vz1
+                vw1, vw2 = vg*vw1 - vh*vw2 + vk*pulse, vw1
+                weight = _ease((frame-stop+transition+1)/transition)
+                opened = 3.4 * (vy1 + .7*vz1 + .4*vw1)
+                sample = ((1-weight)*sample + weight*opened) / math.hypot(1-weight, weight)
+                if frame == stop-1:
+                    y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
             if glottal:
                 # Track vocal energy smoothly without boosting a quiet release indefinitely.
                 power = history[1]
@@ -547,7 +563,11 @@ if __name__ == "__main__":
                         help="ease pitch between distinct adjacent uncurved vowels")
     parser.add_argument("--nasal-slide", action="store_true",
                         help="move from the preceding pitch to the next note during IPA m or n")
+    parser.add_argument("--nasal-blend", action="store_true",
+                        help="crossfade fixed nasal and vowel resonances on release")
     args = parser.parse_args()
+    if args.nasal_blend and not (args.nasal_m or args.nasal_n):
+        parser.error("--nasal-blend requires --nasal-m or --nasal-n")
     if args.nasal_slide and not (args.nasal_m or args.nasal_n):
         parser.error("--nasal-slide requires --nasal-m or --nasal-n")
     if args.syllable_slide and not args.glottal:
@@ -628,6 +648,9 @@ if __name__ == "__main__":
     if args.nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-slide/1"))
+    if args.nasal_blend:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend/1",
+                    nasalBlend=True)
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:
