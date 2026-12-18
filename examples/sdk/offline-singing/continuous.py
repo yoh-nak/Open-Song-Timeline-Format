@@ -1451,6 +1451,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             run_frames = close_end-close_start
             entry_support = (air_weight*_ease((source[1]-1200)/500.)
                              if onset and caps.get("voicedEntry") else 0.)
+            if breath and caps.get("sEntry"):
+                # The saved /s/ duration also drives the incoming noise.
+                # Keep the release intact and bring the vowel forward gradually.
+                entry_support = .70*_ease(breath/576.)*_ease((source[1]-1200)/500.)
             normal_depth = _ease((run_frames-RATE*.060)/(RATE*.040))
             short_close = caps.get("shortCloseSupport") and run_frames < RATE//10
             if short_close:
@@ -2620,6 +2624,8 @@ if __name__ == "__main__":
     # the legacy standalone identifier and checkpoint layout.
     if args.sibilant and not caps["engineId"].endswith("-sibilant/1"):
         caps = dict(caps, shapedS=True, engineId=caps["engineId"].replace("-sibilant-", "-sibilant2-"))
+    if args.sibilant and args.close_support:
+        caps = dict(caps, sEntry=True, engineId=caps["engineId"].removesuffix("/1") + "-sentry/1")
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

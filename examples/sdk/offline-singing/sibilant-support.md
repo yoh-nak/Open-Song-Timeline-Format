@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --sibilant + --close-support
 
+[摩擦音後の母音 / Vowels after /s/ / Vocales tras /s/ / 摩擦音后的元音](s-entry.md)
+
 [弱い母音への移行 / Quiet vowel onsets / Inicio suave / 轻起音](s-balance.md)
 
 [s の末尾 / End of s / Final de s / s 的尾部](s-release.md)

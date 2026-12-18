@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[摩擦音後の母音 / Vowels after /s/ / Vocales tras /s/ / 摩擦音后的元音](s-entry.md)
+
 [高音の立ち上がり / High vowel entries / Ataques agudos / 高音起音](voiced-entry.md)
 
 [母音の気流音 / Vowel airflow / Aire en las vocales / 元音气流声](glottal-air.md)

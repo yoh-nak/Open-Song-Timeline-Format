@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --rest-entry + --close-support
 
+[摩擦音後の母音 / Vowels after /s/ / Vocales tras /s/ / 摩擦音后的元音](s-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_voiced_entry.py) · [Engine](continuous.py) · [Index](README.md)
