@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPlainVowel": {
+    "branch": "develop",
+    "verifiedCommit": "e785be9f66769c768acdc4273322c9319675b8fe",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-join closejoin4",
+    "guide": "examples/sdk/offline-singing/plain-vowel.md",
+    "checks": "check_plain_vowel.py, check_close_join.py and check_vowel_hold.py passed. Both measured tables and guide links checked.",
+    "result": "Equal MIDI 79 i to y at frame 156000. F0 -28.06 to -13.10 and -30.76 to -13.12 dBFS. Two boundary resumes, zero-curve probes and a partial mix exact. Mapped i to i reattack lowers center RMS by 8.68 dB while preserving levels at +/-50 ms.",
+    "unverified": "Listening, automatic pronunciation, tones, external engines and real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_plain_vowel.py. Check one-frame duration changes near the 100 ms close-vowel handoff threshold."
+  },
   "offlineSingingVowelHold": {
     "branch": "develop",
     "verifiedCommit": "a914e595cb65ab50e6fa5407be752d81978e2f3a",
