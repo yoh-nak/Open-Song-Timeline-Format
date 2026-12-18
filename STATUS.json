@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPhraseAir": {
+    "branch": "develop",
+    "verifiedCommit": "a3cc0b9a8e30f02a77861d5fb0ccc0721e5c942c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-air",
+    "guide": "examples/sdk/offline-singing/phrase-air.md",
+    "checks": "check_phrase_air.py, check_breath_variation.py and check_rest_dynamics.py passed. Guide links, table and WAV lengths checked.",
+    "result": "Two voices repeated h, ç and ɸ with correlation magnitude below 0.14. Same-frame probes at 50 ms were 1.89–1.92 dB lighter than at 20 or 100 ms. Twelve exact resumes and partial pitch mix.",
+    "unverified": "Listening, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_phrase_air.py. Assess attack level consistency across different placements and pitches."
+  },
   "offlineSingingGradualRelease": {
     "branch": "develop",
     "verifiedCommit": "cc22f7a7cd7b09c5630ff9b49fbf25ed9cd567d8",
