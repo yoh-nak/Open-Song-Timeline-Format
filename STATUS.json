@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFricativeLevel": {
+    "branch": "develop",
+    "verifiedCommit": "2aac8b21c275d9e6e3692b4fa732daa8f2ad61ba",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --fricative-level",
+    "guide": "examples/sdk/offline-singing/fricative-level.md",
+    "checks": "check_fricative_level.py passed. Two single-fricative configurations, four invalid CLI combinations and guide links checked.",
+    "result": "24 high /si/ and /ɕi/ duration pairs with 0, 37.5 and 75 ms gaps. Maximum onset-to-body variation fell from 1.07 to 0.16 dB. 12 MIDI 69 pairs unchanged. Exact checkpoints, resumes and partial mixes. Extended rising pair retained 1.00 dB difference.",
+    "unverified": "Opt-in example only. No listening, general language coverage, external engine or real-time evaluation. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_fricative_level.py. Check repeated /ɕ/ after silence for identical turbulence and compare with /s/."
+  },
   "offlineSingingShiEntry": {
     "branch": "develop",
     "verifiedCommit": "5a8637b2c9fdca5acfd1f8da6b7d8b3a5cca69bb",
