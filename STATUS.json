@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingHighVowels": {
+    "branch": "develop",
+    "verifiedCommit": "2c838d3f02cc3f11ed48b9afbfebd246489252c3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --high-vowels",
+    "guide": "examples/sdk/offline-singing/high-vowels.md",
+    "checks": "check_high_vowels.py, check_vibrato_level.py, check_palatal_k.py, localized links and anchors, four measured H3 minus H1 values passed",
+    "result": "48 kHz ねえ、きみに MIDI 79 /i/ third harmonic relative to fundamental extended +20.64→−2.09 dB and compact +25.79→+1.00 dB. Four notes per profile, max fitted pitch difference <0.21 cents. Isolated a/u/e/o unchanged at MIDI 79, harmony and resumed PCM exact. Partial mix matched fresh.",
+    "unverified": "Perceptual quality and intelligibility, broader language coverage, external engines and real time. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_high_vowels.py. Measure fundamental dips at high sustained vowels split across contiguous notes and preserve resonance through tied boundaries."
+  },
   "offlineSingingVibratoLevel": {
     "branch": "develop",
     "verifiedCommit": "3cba2bc58325fa302d92f50009e67fdb0e446e28",
