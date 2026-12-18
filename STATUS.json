@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLipStops": {
+    "branch": "develop",
+    "verifiedCommit": "34571c0cf1a4044fcc0cc030f29f2623b015012f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --bilabial-p --bilabial-b",
+    "guide": "examples/sdk/offline-singing/lip-stops.md",
+    "checks": "examples/sdk/offline-singing/check_lip_stops.py, check_bilabial.py and check_velar_g.py passed. Verified guide links, anchors and figure against measurements.json.",
+    "result": "かぱ/かば closure RMS 0/1800.06 and 349.23 Hz vowels. Verified independent diagnostics, two 200-frame gates, four resumes, unchanged harmony, exact partial mix and two singer profiles with one explicit ɯ to u substitution on パパとぼく.",
+    "unverified": "Listening, intelligibility, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_lip_stops.py. Develop timed IPA j and w glides and measure vowel formant movement in a Japanese phrase."
+  },
   "offlineSingingVelarG": {
     "branch": "develop",
     "verifiedCommit": "edfa4db723dd11857418241adb02f378ca918329",
