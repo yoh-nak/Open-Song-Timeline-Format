@@ -371,6 +371,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    glide_balance = state_format.endswith("+glide-balance/1")
+    state_format = state_format.removesuffix("+glide-balance/1")
     state_format = state_format.removesuffix("+semivowels/1")
     bilabial_b = state_format.endswith("+bilabial-b/1")
     state_format = state_format.removesuffix("+bilabial-b/1")
@@ -680,6 +682,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if (right["startFrame"] == stop and right["alphabet"] == "ipa"
                         and event.get("namespace") is None and right.get("namespace") is None):
                     target = vowels.get(right["symbol"])
+                    if glide_balance and target:
+                        # Retain the sweep for very short openings. Bring in the
+                        # two fixed resonances only when both have time to settle.
+                        room = min(transition, right["endFrame"]-stop)
+                        blend_amount = _ease((room-.008*RATE)/(.020*RATE))
+                        if blend_amount:
+                            blend_vowels = True
+                            next_attenuation = (0., 0., 0.)
+                            left_power = right_power = cross_power = 0.
         if tap or voiced_z or voiced_stop:
             # Retain glottal phase through the constriction. Open the tract
             # only for an adjacent vowel inside the existing 18 ms lookahead.
@@ -1263,6 +1274,7 @@ if __name__ == "__main__":
                         help="add timed IPA k with closure, burst and vowel-conditioned release")
     parser.add_argument("--palatal-k", action="store_true",
                         help="support explicit IPA kʲ with a fronted release")
+    parser.add_argument("--glide-balance", action="store_true", help="balance j and w openings into vowels")
     parser.add_argument("--glide-j", action="store_true", help="render timed IPA j toward an adjacent vowel")
     parser.add_argument("--glide-w", action="store_true", help="render timed IPA w toward an adjacent vowel")
     parser.add_argument("--bilabial-p", action="store_true", help="render timed IPA p with lip closure")
@@ -1347,6 +1359,8 @@ if __name__ == "__main__":
         parser.error("--affricate-tch requires --glottal")
     if args.affricate_ts and not args.glottal:
         parser.error("--affricate-ts requires --glottal")
+    if args.glide_balance and not (args.glide_j or args.glide_w):
+        parser.error("--glide-balance requires --glide-j or --glide-w")
     if (args.glide_j or args.glide_w) and not args.glottal:
         parser.error("--glide-j and --glide-w require --glottal")
     if (args.bilabial_p or args.bilabial_b) and not args.glottal:
@@ -1556,6 +1570,9 @@ if __name__ == "__main__":
                     supportedIPA=[*caps["supportedIPA"], *phones],
                     timing=dict(caps["timing"], lookaheadFrames=max(SEMIVOWEL_FRAMES, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+semivowels/1"))
+    if args.glide_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-glidebalance/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+glide-balance/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[半母音の声量 / Glide level / Nivel de las semivocales / 半元音电平](glide-balance.md)
+
 [半母音 j・w / Semivowels / Semivocales / 半元音](semivowels.md)
 
 [両唇破裂音 p・b / Bilabial stops / Oclusivas bilabiales / 双唇塞音](lip-stops.md)
