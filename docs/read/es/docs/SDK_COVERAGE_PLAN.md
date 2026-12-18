@@ -47,7 +47,7 @@ Usa el plan finito para escuchar las repeticiones. Las notas originales conserva
 
 Agrupe al menos dos compases completos con silencios de compás en todas las voces. Use intervalos ordenados sin solapamiento, desde cero y con fin exclusivo. Separe los cambios de armadura, compás y navegación. Excluya anacrusas y compases finales abreviados. Quite la agrupación antes de insertar notas o silencios manuales.
 
-La extensión opcional del SDK guarda los ID de compás en orden. La partitura conserva los compases, silencios y posiciones de reproducción. Los lectores sin la extensión pueden mostrar silencios individuales. Los editores anteriores pueden rechazar las agrupaciones. Una lista vacía quita la extensión y restaura los silencios individuales.
+D6-113 guarda cada grupo como un intervalo de notación estándar. Leer una partitura anterior conserva los bytes originales. La siguiente edición convierte los grupos validados en intervalos. Una lista vacía elimina los grupos. Los lectores anteriores pueden mostrar silencios individuales, aunque los editores antiguos pueden rechazar la partitura.
 
 Elija una voz y un compás contado desde cero. Indique la posición dentro del compás y la duración en ticks. Cada fila escribe un silencio. Use filas contiguas para dividirlo o una fila más larga para unir varios. En compases con denominador ocho cada silencio debe caber en un grupo de pulsos.
 

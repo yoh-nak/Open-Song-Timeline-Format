@@ -13,6 +13,57 @@ Core 6.0.0 · OSTFP Manifest 2.0.0
 
 Esta edición incorpora la especificación escrita OSTF 5.4.0 y los cambios indicados a continuación. Todos los esquemas se pueden resolver localmente. Cada SDK o anfitrión declara las familias, versiones y operaciones concretas que implementa. La versión de la edición identifica el contrato de intercambio y es independiente de la versión del SDK.
 
+<a id="multi-measure-rest"></a>
+
+<a id="長休符の標準表現d6-113developで採用"></a>
+## Silencios de varios compases (D6-113, adoptado en develop)
+
+D6-113 añade un código estándar de intervalo para silencios de varios compases a Notation 1.0.0. Es una revisión en desarrollo posterior a la edición publicada 6.0.0. Aplique las restricciones siguientes junto con el esquema de notación. Se conservan las enumeraciones y los identificadores de versión.
+
+[JSON Schema](../../../../../spec/6.0/notation-multi-measure-rest.schema.json) · [OSTF](../../../../../examples/sdk/notation-melody/native-multi-rests.ostf)
+
+~~~text
+notation.spans[]    kind = other    code = ostf:multi-measure-rest
+start.measureId = first.id     start.offsetQuarter = 0/1
+end.measureId = last.id        end.offsetQuarter = last.durationQuarter
+eventIds = absent
+~~~
+
+El silencio DEBE abarcar al menos dos compases completos consecutivos de una parte en orden escrito. Empieza en cero en el primero y termina en la duración real del último. Resuelva los ID y cuente por orden de compás, nunca a partir del texto del ID, números impresos o visitas de reproducción. Los grupos de una parte no deben solaparse.
+
+Cada compás DEBE conservar un silencio de compás en cada voz, sin notas, adornos, silencios divididos ni grupos irregulares. Excluya anacrusas y compases abreviados. Separe los cambios internos de armadura, compás o clave y los límites de repeticiones o saltos. Muestre los compases individuales si se ocultarían signos necesarios. La agrupación no debe modificar compases, silencios, tiempo, orden ni ataques.
+
+~~~json
+{
+  "id": "multi-rest:1",
+  "kind": "other",
+  "code": "ostf:multi-measure-rest",
+  "start": {
+    "measureId": "bar:1",
+    "offsetQuarter": {
+      "numerator": 0,
+      "denominator": 1
+    }
+  },
+  "end": {
+    "measureId": "bar:4",
+    "offsetQuarter": {
+      "numerator": 4,
+      "denominator": 1
+    }
+  }
+}
+~~~
+
+La extensión anterior guardaba listas de ID de compás. Conserve los bytes originales y verifique versión, orden, continuidad y silencio antes de sustituir cada grupo por el intervalo estándar equivalente. Las dos codificaciones no deben coexistir. Conserve versiones desconocidas o datos incoherentes y rechace la edición. Los visores sin soporte pueden mostrar silencios individuales. Al desagrupar solo se quita la agrupación.
+
+~~~text
+io.github.yoh-nak.ostf.multimeasure-rests 1.0.0
+data.groups = [["bar:1", "bar:2", "bar:3", "bar:4"]]
+multi-rests.ostf → native-multi-rests.ostf
+node examples/sdk/notation-melody/check-multi-rests.mjs AJV_2020_MODULE_PATH
+~~~
+
 <a id="lite-filename"></a>
 
 <a id="単体liteの拡張子developで採用した改訂"></a>

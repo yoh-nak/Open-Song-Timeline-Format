@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+長休符をSDK独自の拡張から標準の範囲記号へ移行し、両SDKで旧スコアの読み込みと新しいスコアの一致を確認しました。
+
 両SDKで2音の間の4小節を長休符にまとめ、解除すると元の6小節のスコアとバイト単位で一致しました。
 
 両SDKで6/8拍子の下声部を付点四分休符2つに分け、再生音符を維持しました。

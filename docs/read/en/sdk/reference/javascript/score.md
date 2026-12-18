@@ -442,7 +442,7 @@ readNotationMultiMeasureRests(source)
 
 **Returns** `readonly (readonly [startMeasure: number, endMeasureExclusive: number])[]`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1163) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L12)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1174) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L12)
 
 ## removeCoreSubtitle
 
@@ -582,7 +582,7 @@ stageNotationBeams(source, breakBefore)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1062) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1073) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationCourtesyAccidentals
 
@@ -602,7 +602,7 @@ stageNotationCourtesyAccidentals(source, courtesy)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1128) · [Operation contract](../../API_REFERENCE.md#courtesy-accidentals) · [Usage example](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1139) · [Operation contract](../../API_REFERENCE.md#courtesy-accidentals) · [Usage example](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
 
 ## stageNotationEnding
 
@@ -622,7 +622,7 @@ stageNotationEnding(source, finalBarTicks, rightBarline)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1072) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1083) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationGraceNotes
 
@@ -642,7 +642,7 @@ stageNotationGraceNotes(source, graces)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1119) · [Operation contract](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Usage example](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1130) · [Operation contract](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Usage example](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
 
 ## stageNotationJump
 
@@ -662,7 +662,7 @@ stageNotationJump(source, jumpAfter, returnStop, segno, coda)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1091) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1102) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMarks
 
@@ -682,7 +682,7 @@ stageNotationMarks(source, marks, hairpins)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1101) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1112) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
 
 ## stageNotationMelody
 
@@ -702,7 +702,7 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1015) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1026) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationMultiMeasureRests
 
@@ -722,7 +722,7 @@ stageNotationMultiMeasureRests(source, ranges)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1155) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L11)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1166) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L11)
 
 ## stageNotationPhrasing
 
@@ -742,7 +742,7 @@ stageNotationPhrasing(source, symbols, slurs)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1110) · [Operation contract](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Usage example](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1121) · [Operation contract](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Usage example](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -762,7 +762,7 @@ stageNotationRepeats(source, repeats)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1081) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1092) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
 
 ## stageNotationRests
 
@@ -782,7 +782,7 @@ stageNotationRests(source, rests)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1147) · [Operation contract](../../API_REFERENCE.md#split-and-combine-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1158) · [Operation contract](../../API_REFERENCE.md#split-and-combine-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -802,7 +802,7 @@ stageNotationSpelling(source, keys, names)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1037) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1048) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationSplits
 
@@ -822,7 +822,7 @@ stageNotationSplits(source, splits)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1139) · [Operation contract](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Usage example](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1150) · [Operation contract](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Usage example](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
 
 ## stageNotationTransposition
 
@@ -842,7 +842,7 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1046) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1057) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -862,7 +862,7 @@ stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tu
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1024) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1035) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

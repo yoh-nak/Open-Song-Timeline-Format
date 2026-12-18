@@ -1,4 +1,5 @@
 {
+  "長休符をSDK独自の拡張から標準の範囲記号へ移行し、両SDKで旧スコアの読み込みと新しいスコアの一致を確認しました。": "Multi-measure rests now use a standard span. Both SDKs read the legacy extension and produced identical migrated scores.",
   "両SDKで2音の間の4小節を長休符にまとめ、解除すると元の6小節のスコアとバイト単位で一致しました。": "Both SDKs grouped four silent measures between two notes and restored the original six-measure score byte for byte.",
   "`stageNotationMultiMeasureRests`": "`stageNotationMultiMeasureRests`",
   "`readNotationMultiMeasureRests`": "`readNotationMultiMeasureRests`",

@@ -58,15 +58,22 @@ const catalogV3SourcePaths = Object.freeze([
 ].sort());
 
 export const specificationSourcePath = "spec/6.0/SPECIFICATION.md";
-export const candidateNormativeSourcePaths = Object.freeze([
+const catalogV4Through7SourcePaths = Object.freeze([
   ...catalogV3SourcePaths, specificationSourcePath, "registry/conformance-inventory.json",
   "spec/6.0/INSPECTION_AND_CONVERSION.md", "spec/6.0/OSTF_TOOLS_DRAFT.ja.md",
+].sort());
+
+export const candidateNormativeSourcePaths = Object.freeze([
+  ...catalogV4Through7SourcePaths,
+  "spec/6.0/notation-multi-measure-rest.schema.json",
+  "examples/sdk/notation-melody/native-multi-rests.ostf",
 ].sort());
 
 export function normativeSourcePathsForCatalog(version) {
   if (version === 2) return catalogV2SourcePaths;
   if (version === 3) return catalogV3SourcePaths;
-  if ([4, 5, 6, 7].includes(version)) return candidateNormativeSourcePaths;
+  if ([4, 5, 6, 7].includes(version)) return catalogV4Through7SourcePaths;
+  if (version === 8) return candidateNormativeSourcePaths;
   throw new Error(`Unknown normative source catalog version: ${version}`);
 }
 

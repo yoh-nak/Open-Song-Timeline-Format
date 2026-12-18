@@ -1,4 +1,34 @@
 {
+  "長休符の標準表現（D6-113、developで採用）": {
+    "ja": "長休符の標準表現（D6-113、developで採用）",
+    "en": "Standard multi-measure rests (D6-113, adopted on develop)",
+    "es": "Silencios de varios compases (D6-113, adoptado en develop)",
+    "zh": "多小节休止符的标准表示（D6-113，已在 develop 采用）"
+  },
+  "D6-113はNotation 1.0.0の範囲記号に長休符の標準コードを追加する。公開済みの6.0.0に対する開発版の改訂である。下記の構造制約を既存の記譜スキーマと併用する。既存の列挙値と版識別子は維持する。": {
+    "ja": "D6-113はNotation 1.0.0の範囲記号に長休符の標準コードを追加する。公開済みの6.0.0に対する開発版の改訂である。下記の構造制約を既存の記譜スキーマと併用する。既存の列挙値と版識別子は維持する。",
+    "en": "D6-113 adds a standard span code for multi-measure rests to Notation 1.0.0. This development amendment follows the published 6.0.0 edition. Apply the structural constraints below alongside the notation schema. Existing enumeration values and version identifiers remain unchanged.",
+    "es": "D6-113 añade un código estándar de intervalo para silencios de varios compases a Notation 1.0.0. Es una revisión en desarrollo posterior a la edición publicada 6.0.0. Aplique las restricciones siguientes junto con el esquema de notación. Se conservan las enumeraciones y los identificadores de versión.",
+    "zh": "D6-113 为 Notation 1.0.0 增加多小节休止符的标准区间代码。这是已发布的 6.0.0 之后的开发版修订。以下结构约束须与记谱模式一起应用，枚举值和版本标识保持不变。"
+  },
+  "長休符は同一パートで記譜順に連続する完全な小節を2つ以上含む。開始点は最初の小節の先頭、終了点は最後の小節の実際の長さとする。小節IDを解決し、小節の順序から表示数を求める。IDの文字列、印刷用小節番号、反復後の演奏回数から数を推測してはならない。範囲は同じパート内で重ねてはならない。": {
+    "ja": "長休符は同一パートで記譜順に連続する完全な小節を2つ以上含む。開始点は最初の小節の先頭、終了点は最後の小節の実際の長さとする。小節IDを解決し、小節の順序から表示数を求める。IDの文字列、印刷用小節番号、反復後の演奏回数から数を推測してはならない。範囲は同じパート内で重ねてはならない。",
+    "en": "A multi-measure rest MUST cover at least two consecutive complete measures in written order within one part. Start at zero in the first measure and end at the actual duration of the last. Resolve measure IDs and count by measure order, never by parsing IDs, printed numbers or playback visits. Groups in a part MUST NOT overlap.",
+    "es": "El silencio DEBE abarcar al menos dos compases completos consecutivos de una parte en orden escrito. Empieza en cero en el primero y termina en la duración real del último. Resuelva los ID y cuente por orden de compás, nunca a partir del texto del ID, números impresos o visitas de reproducción. Los grupos de una parte no deben solaparse.",
+    "zh": "长休止符必须覆盖同一声部组内按记谱顺序连续的至少两个完整小节。起点为首小节的零位置，终点为末小节的实际时长。须解析小节 ID 并按小节顺序计数，不得从 ID 字符串、印刷编号或播放次数推断。同一分谱内的范围不得重叠。"
+  },
+  "各小節では全声部の全小節休符を残し、音符、装飾音、個別に分割した休符、連符を含めてはならない。弱起と短縮小節を除く。内部に調号、拍子、音部記号の変更、反復や跳躍の境界があれば範囲を分ける。表示で必要な記号を隠す場合は個別の小節を表示する。長休符によって小節、休符、時間軸、再生順、発音を変更してはならない。": {
+    "ja": "各小節では全声部の全小節休符を残し、音符、装飾音、個別に分割した休符、連符を含めてはならない。弱起と短縮小節を除く。内部に調号、拍子、音部記号の変更、反復や跳躍の境界があれば範囲を分ける。表示で必要な記号を隠す場合は個別の小節を表示する。長休符によって小節、休符、時間軸、再生順、発音を変更してはならない。",
+    "en": "Each measure MUST retain a full-measure rest in every voice and contain no notes, grace notes, divided rests or tuplets. Exclude pickups and shortened bars. Split at internal key, meter or clef changes and repeat or jump boundaries. Show individual measures if grouping would hide required symbols. Grouping MUST NOT alter measures, rests, the timeline, playback order or attacks.",
+    "es": "Cada compás DEBE conservar un silencio de compás en cada voz, sin notas, adornos, silencios divididos ni grupos irregulares. Excluya anacrusas y compases abreviados. Separe los cambios internos de armadura, compás o clave y los límites de repeticiones o saltos. Muestre los compases individuales si se ocultarían signos necesarios. La agrupación no debe modificar compases, silencios, tiempo, orden ni ataques.",
+    "zh": "每个小节的所有声部必须保留全小节休止符，不得含音符、倚音、拆分休止符或连音组。排除弱起和缩短小节。在内部调号、拍号、谱号变化及反复或跳转边界处分组。若会隐藏必要记号，应逐小节显示。分组不得改变小节、休止符、时间轴、播放顺序或起音。"
+  },
+  "旧SDKの任意拡張では小節IDの配列を保存していた。移行時は元のバイト列を保持し、版、順序、連続性、休止条件を検証してから同じ範囲を標準記号に置き換える。両表現の併記は禁止する。未知の版や不整合は保持して編集を拒否する。非対応の表示系は各小節の休符を表示できる。解除時は長休符だけを取り除く。": {
+    "ja": "旧SDKの任意拡張では小節IDの配列を保存していた。移行時は元のバイト列を保持し、版、順序、連続性、休止条件を検証してから同じ範囲を標準記号に置き換える。両表現の併記は禁止する。未知の版や不整合は保持して編集を拒否する。非対応の表示系は各小節の休符を表示できる。解除時は長休符だけを取り除く。",
+    "en": "The former SDK extension stored arrays of measure IDs. Preserve original bytes and verify version, order, contiguity and silence before replacing each group with an equivalent standard span. The two encodings MUST NOT coexist. Preserve unknown versions or inconsistent data and refuse the edit. Unsupported viewers can show individual rests. Clearing removes only the grouping.",
+    "es": "La extensión anterior guardaba listas de ID de compás. Conserve los bytes originales y verifique versión, orden, continuidad y silencio antes de sustituir cada grupo por el intervalo estándar equivalente. Las dos codificaciones no deben coexistir. Conserve versiones desconocidas o datos incoherentes y rechace la edición. Los visores sin soporte pueden mostrar silencios individuales. Al desagrupar solo se quita la agrupación.",
+    "zh": "旧 SDK 扩展保存小节 ID 数组。迁移时保留原始字节，验证版本、顺序、连续性及休止条件后将每组替换为等效的标准区间。两种编码不得共存。遇到未知版本或不一致的数据，应保留原文并拒绝编辑。未支持的查看器可逐小节显示。取消时仅移除分组。"
+  },
   "A local binding belongs to a specific document and resource kind. The reviewed Package C opening report also checks declared Core resources and the recognized Portable DSP and Musical Expression companion resources in the current package edition. When the same resource ID appears in all three, a binding to the DSP resource clears only the DSP finding. The report still identifies the outstanding document paths for Core and Musical Expression.": {
     "en": "A local binding belongs to a specific document and resource kind. The reviewed Package C opening report also checks declared Core resources and the recognized Portable DSP and Musical Expression companion resources in the current package edition. When the same resource ID appears in all three, a binding to the DSP resource clears only the DSP finding. The report still identifies the outstanding document paths for Core and Musical Expression.",
     "ja": "ローカルの紐付けには、文書のパスと素材の種別が含まれます。Package Cの開封評価は、Coreの素材宣言と、現行パッケージ版で認識するPortable DSP・Musical Expressionの素材宣言も確認します。3文書に同じ素材IDがあり、DSPだけを紐付けた場合、DSPの診断だけが解消します。CoreとMusical Expressionには、それぞれの文書パスを伴う診断が残ります。",

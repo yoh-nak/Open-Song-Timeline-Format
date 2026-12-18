@@ -1,6 +1,6 @@
 // Compile sdk/typescript first. Optional output paths must be new.
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { stageNotationMelody, stageNotationMultiMeasureRests, readNotationMultiMeasureRests, readCoreNoteWindow,
   packageScore, openProject } from "../../../sdk/typescript/dist/core-entry.js";
 
@@ -10,6 +10,11 @@ const base = stageNotationMelody(6, [
 ]).copyBytes();
 const part = stageNotationMultiMeasureRests(base, [[1,5]]).copyBytes();
 assert.deepEqual(readNotationMultiMeasureRests(part), [[1,5]]);
+const legacy = readFileSync(new URL("./multi-rests.ostf", import.meta.url));
+assert.deepEqual(stageNotationMultiMeasureRests(legacy, readNotationMultiMeasureRests(legacy)).copyBytes(), part);
+const notation = JSON.parse(Buffer.from(part)).notation;
+assert.equal(notation.spans[0].code, "ostf:multi-measure-rest");
+assert.equal(notation.extensions, undefined);
 const play = b => readCoreNoteWindow(b, 0, 11520, 200000, 10000);
 assert.deepEqual(play(part), play(base));
 assert.deepEqual(stageNotationMultiMeasureRests(part, []).copyBytes(), base);

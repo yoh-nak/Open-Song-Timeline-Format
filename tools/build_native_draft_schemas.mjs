@@ -282,7 +282,7 @@ if (mode === "--candidate-public-layout") {
   await mkdir(dirname(join(directory, archivePath)), { recursive: true });
   await writeFile(join(directory, archivePath), baselineArchive, { flag: "wx" });
   await writeFile(join(directory, "public-schema-catalog.json"), JSON.stringify({
-    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 7, namespace: proposal.base,
+    kind: "OSTF Candidate Public Schema Layout", catalogVersion: 8, namespace: proposal.base,
     specificationEntryPoint: "normative/" + specificationSourcePath,
     referenceEntryPoint, referenceFiles,
     wireVersions: registry.releaseCandidateWireVersions,

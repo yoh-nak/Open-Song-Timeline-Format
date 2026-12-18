@@ -2460,7 +2460,7 @@ python examples/sdk/notation-melody/pickup.py
 
 Agrupe al menos dos compases completos con silencios de compás en todas las voces. Use intervalos ordenados sin solapamiento, desde cero y con fin exclusivo. Separe los cambios de armadura, compás y navegación. Excluya anacrusas y compases finales abreviados. Quite la agrupación antes de insertar notas o silencios manuales.
 
-La extensión opcional del SDK guarda los ID de compás en orden. La partitura conserva los compases, silencios y posiciones de reproducción. Los lectores sin la extensión pueden mostrar silencios individuales. Los editores anteriores pueden rechazar las agrupaciones. Una lista vacía quita la extensión y restaura los silencios individuales.
+D6-113 guarda cada grupo como un intervalo de notación estándar. Leer una partitura anterior conserva los bytes originales. La siguiente edición convierte los grupos validados en intervalos. Una lista vacía elimina los grupos. Los lectores anteriores pueden mostrar silencios individuales, aunque los editores antiguos pueden rechazar la partitura.
 
 [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
@@ -2475,15 +2475,17 @@ groups = read_notation_multi_measure_rests(part)
 ~~~
 
 ~~~text
-multi-rests.ostf   0  | 1    2    3    4 | 5
+native-multi-rests.ostf
+                   0  | 1    2    3    4 | 5
                    C4 |        4         | G4
                       |  ├────────────┤  |
 source = exact SDK notation melody or piano score bytes
 ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
 stage → ByteSequence     read → ordered ranges (empty when absent)
-notation.extensions.io.github.yoh-nak.ostf.multimeasure-rests   version 1.0.0
-data.groups = [["bar:1","bar:2","bar:3","bar:4"]]
+notation.spans[]   kind = other    code = ostf:multi-measure-rest
+start = bar:1 @ 0/1   end = bar:4 @ 4/1
+multi-rests.ostf (legacy) → native-multi-rests.ostf (D6-113)
 SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
 SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension
 node examples/sdk/notation-melody/multi-rests.mjs

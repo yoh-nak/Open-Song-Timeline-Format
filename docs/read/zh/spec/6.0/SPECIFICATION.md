@@ -13,6 +13,57 @@ Core 6.0.0 · OSTFP Manifest 2.0.0
 
 本版继承 OSTF 5.4.0 的书面规范，并纳入下述变更。所有模式均可在本地解析。SDK 或宿主分别声明所实现的文档系列、版本与操作。规范版本标识交换约定，独立于 SDK 版本。
 
+<a id="multi-measure-rest"></a>
+
+<a id="長休符の標準表現d6-113developで採用"></a>
+## 多小节休止符的标准表示（D6-113，已在 develop 采用）
+
+D6-113 为 Notation 1.0.0 增加多小节休止符的标准区间代码。这是已发布的 6.0.0 之后的开发版修订。以下结构约束须与记谱模式一起应用，枚举值和版本标识保持不变。
+
+[JSON Schema](../../../../../spec/6.0/notation-multi-measure-rest.schema.json) · [OSTF](../../../../../examples/sdk/notation-melody/native-multi-rests.ostf)
+
+~~~text
+notation.spans[]    kind = other    code = ostf:multi-measure-rest
+start.measureId = first.id     start.offsetQuarter = 0/1
+end.measureId = last.id        end.offsetQuarter = last.durationQuarter
+eventIds = absent
+~~~
+
+长休止符必须覆盖同一声部组内按记谱顺序连续的至少两个完整小节。起点为首小节的零位置，终点为末小节的实际时长。须解析小节 ID 并按小节顺序计数，不得从 ID 字符串、印刷编号或播放次数推断。同一分谱内的范围不得重叠。
+
+每个小节的所有声部必须保留全小节休止符，不得含音符、倚音、拆分休止符或连音组。排除弱起和缩短小节。在内部调号、拍号、谱号变化及反复或跳转边界处分组。若会隐藏必要记号，应逐小节显示。分组不得改变小节、休止符、时间轴、播放顺序或起音。
+
+~~~json
+{
+  "id": "multi-rest:1",
+  "kind": "other",
+  "code": "ostf:multi-measure-rest",
+  "start": {
+    "measureId": "bar:1",
+    "offsetQuarter": {
+      "numerator": 0,
+      "denominator": 1
+    }
+  },
+  "end": {
+    "measureId": "bar:4",
+    "offsetQuarter": {
+      "numerator": 4,
+      "denominator": 1
+    }
+  }
+}
+~~~
+
+旧 SDK 扩展保存小节 ID 数组。迁移时保留原始字节，验证版本、顺序、连续性及休止条件后将每组替换为等效的标准区间。两种编码不得共存。遇到未知版本或不一致的数据，应保留原文并拒绝编辑。未支持的查看器可逐小节显示。取消时仅移除分组。
+
+~~~text
+io.github.yoh-nak.ostf.multimeasure-rests 1.0.0
+data.groups = [["bar:1", "bar:2", "bar:3", "bar:4"]]
+multi-rests.ostf → native-multi-rests.ostf
+node examples/sdk/notation-melody/check-multi-rests.mjs AJV_2020_MODULE_PATH
+~~~
+
 <a id="lite-filename"></a>
 
 <a id="単体liteの拡張子developで採用した改訂"></a>

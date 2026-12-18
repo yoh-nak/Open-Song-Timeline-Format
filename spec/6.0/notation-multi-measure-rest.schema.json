@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF D6-113 multi-measure rest constraints for Notation 1.0.0",
+  "description": "Apply alongside the bound Notation schema. Measure order, actual duration, silence and boundary checks are semantic.",
+  "type": "object",
+  "$defs": {
+    "selected": {
+      "type": "object",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "const": "ostf:multi-measure-rest"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "required": [
+        "measureId",
+        "offsetQuarter"
+      ],
+      "properties": {
+        "measureId": {
+          "type": "string"
+        },
+        "offsetQuarter": {
+          "type": "object",
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "integer"
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "spans": {
+      "type": "array",
+      "items": {
+        "if": {
+          "$ref": "#/$defs/selected"
+        },
+        "then": {
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "kind": {
+              "const": "other"
+            },
+            "start": {
+              "$ref": "#/$defs/boundary",
+              "properties": {
+                "offsetQuarter": {
+                  "properties": {
+                    "numerator": {
+                      "const": 0
+                    },
+                    "denominator": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/boundary",
+              "properties": {
+                "offsetQuarter": {
+                  "properties": {
+                    "numerator": {
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            },
+            "eventIds": false
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "spans"
+    ],
+    "properties": {
+      "spans": {
+        "contains": {
+          "$ref": "#/$defs/selected"
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "extensions": {
+        "properties": {
+          "io.github.yoh-nak.ostf.multimeasure-rests": false
+        }
+      }
+    }
+  }
+}

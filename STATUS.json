@@ -1,4 +1,30 @@
 {
+  "notationD6113": {
+    "branch": "develop",
+    "base": "bfad79df1a7193afe0423f4eb9908c39efdfc148",
+    "status": "adopted-on-develop, not published",
+    "scope": "D6-113 standard Notation 1.0.0 Span code ostf:multi-measure-rest in OSTF 6.0.0 development amendment. Retain every full-measure rest. Prior 1.0.0 extension read without mutation and migrated on staged edits. No SDK signature or wire version change. Catalog 8 adds the supplemental constraints and example.",
+    "audit": "TypeScript and Python notation and MusicXML source audit identified only the previous multi-measure rest writer using notation.extensions. Of 25 notation-melody OSTF fixtures, only the preserved legacy example contains extensions. Manual splits and rest groups use standard ties and rest events with SDK-specific ID conventions.",
+    "source": [
+      "spec/6.0/SPECIFICATION.md",
+      "spec/6.0/DECISIONS.md",
+      "registry/specification-plan.json",
+      "spec/6.0/notation-multi-measure-rest.schema.json",
+      "tools/build_native_draft_schemas.mjs",
+      "tools/schema_bundle_references.mjs",
+      "tools/check_public_schema_layout.mjs",
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/multi-rests.ostf",
+      "examples/sdk/notation-melody/native-multi-rests.ostf",
+      "examples/sdk/notation-melody/multi-rests.mjs",
+      "examples/sdk/notation-melody/multi-rests.py",
+      "examples/sdk/notation-melody/check-multi-rests.mjs"
+    ],
+    "verification": "TypeScript built. 38 Node and 38 Python notation tests passed. JS and Python legacy conversion and fresh writing matched byte for byte and opened the same OSTFP. Both fixtures passed inherited Notation validation and six invalid representations were rejected by the overlay. Staged catalog 8 matched checkout, 18 bound schemas compiled, new example passed Core and supplemental validation. Historical catalog 7 verified. Public API and four-language reader checks passed (188 pages, 195 figures).",
+    "limits": "Exact SDK notation authoring subset. No DAW rendering, MusicXML shorthand conversion, complete semantic conformance or full SDK suite verified. No release published.",
+    "next": "node examples/sdk/notation-melody/check-multi-rests.mjs AJV_2020_MODULE_PATH. Consider automatic silent-range discovery."
+  },
   "sdkPackageCScopedResourceRegistryDiagnostics": {
     "baseCommit": "adea6deaf51e8fa7441700c6a4bf9502fc4f19be",
     "status": "verified-windows-three-language-scoped-binding",
