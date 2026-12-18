@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --syllable-slide
 
+[短いスライド / Short slides / Deslizamientos breves / 短滑音](brief-slide.md)
+
 [下降と上昇 / Falling and rising / Descenso y ascenso / 下行与上行](slide-close.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

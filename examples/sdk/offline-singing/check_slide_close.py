@@ -64,8 +64,12 @@ def measure(x, y, cut, a, b):
     return result
 
 
-def check(root):
-    data = phrase()
+def long_result(job, profile, old, x, y, cuts):
+    return [measure(x, y, cut, a, b) for cut, a, b in zip(cuts, (81, 79), (79, 81), strict=True)]
+
+
+def check(root, source_phrase=phrase, analyze=long_result, baseline="slide"):
+    data = source_phrase()
     (root / "slide.ostf").write_bytes(data)
     results = {}
     for name in ("extended", "compact-wide"):
@@ -81,16 +85,19 @@ def check(root):
         caps = job["capabilities"]
         profile = PROFILES[name]
         old = deepcopy(caps)
-        assert old.pop("slideHandoff")
-        old["engineId"] = old["engineId"].replace("-slide2", "-slide")
+        if baseline == "slide":
+            assert old.pop("slideHandoff")
+        assert old.pop("briefSlide")
+        assert old.pop("gradedCloseBlend")
+        old["engineId"] = old["engineId"].replace("-slide3", "-"+baseline)
         raw = base64.b64decode(render(job, old, profile)["audio"])
         x, y = samples(raw), samples(pcm)
         assert max(map(abs, y)) < 32767
         compare(root / (name+"-ab.wav"), (x, y))
         origin = job["pcm"]["startFrame"]
         assert x[:states[4]["frame"]-origin] == y[:states[4]["frame"]-origin]
-        results[name] = [measure(x, y, states[i]["frame"]-origin, a, b)
-                         for i, a, b in ((5, 81, 79), (6, 79, 81))]
+        cuts = [states[i]["frame"]-origin for i in (5, 6)]
+        results[name] = analyze(job, profile, old, x, y, cuts)
         for i in (4, 5, 6):
             start = states[i]["frame"]
             offset = start-origin
@@ -101,7 +108,7 @@ def check(root):
             assert reply["checkpoints"] == states[i:]
         for opt in (dict(syllableSlide=False), dict(reattackEvents=[p["id"] for p in job["phonemes"][5:]])):
             assert render(job, dict(caps, **opt), profile)["audio"] == render(job, dict(old, **opt), profile)["audio"]
-        edited = phrase(1)
+        edited = source_phrase(1)
         modes = save(name+"-partial", edited, name)
         assert [r["mode"] for r in modes] == ["partial", "reused"]
         save(name+"-fresh", edited)

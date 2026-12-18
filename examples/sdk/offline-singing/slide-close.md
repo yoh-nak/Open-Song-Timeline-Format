@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --syllable-slide + --close-join + --vowel-blend
 
+[短いスライド / Short slides / Deslizamientos breves / 短滑音](brief-slide.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_slide_close.py) · [Engine](continuous.py) · [Pitch](syllable-slide.md) · [Equal notes](plain-vowel.md) · [Index](README.md)
@@ -14,8 +16,8 @@ slide.ostf             su            い            ou
 IPA                     u             i             u
 MIDI                   81    ↘       79     ↗      81
 48 kHz frame         79200          88800         98400
-extended-ab.wav        A slide → 500 ms → B slide2
-compact-wide-ab.wav    A slide → 500 ms → B slide2
+extended-ab.wav        A slide → 500 ms → B slide3
+compact-wide-ab.wav    A slide → 500 ms → B slide3
 extended/mix.wav       B + harmony
 ```
 

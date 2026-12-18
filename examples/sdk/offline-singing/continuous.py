@@ -170,7 +170,11 @@ REENTRY_HALF = RATE * 24 // 1000
 SLIDE_FRAMES = RATE * 72 // 1000
 
 
-def _syllable_slide(left, right, notes, curves, vowels):
+def _brief_fraction(frames):
+    return _ease((frames-.040*RATE)/(.045*RATE))
+
+
+def _syllable_slide(left, right, notes, curves, vowels, *, brief=False):
     """Approach the next pitch only across different contiguous vowels or a sung nasal."""
     stop = left["endFrame"]
     if (right["startFrame"] != stop or left["unit_id"] == right["unit_id"]
@@ -185,10 +189,15 @@ def _syllable_slide(left, right, notes, curves, vowels):
     delta = b["midi"] - a["midi"]
     available = min(stop-max(left["startFrame"], a["startFrame"]),
                     min(right["endFrame"], b["endFrame"])-stop)
-    if not 0 < abs(delta) <= 12 or available < RATE//10:
+    if not 0 < abs(delta) <= 12 or (not brief and available < RATE//10):
         return 0, 0
     # A short step takes less time than a leap. Keep most of both vowels steady.
     length = min(available//3, SLIDE_FRAMES, round(RATE*(.036+.006*abs(delta))))
+    if brief:
+        # Shorten the approach rather than leaving a pitch step at its end.
+        length = round(length*_brief_fraction(available))
+        if length <= 0:
+            return 0, 0
     return length, 100*delta
 
 
@@ -1162,7 +1171,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 glide, interval = _legato(event, following, notes, curves, carry=marked)
                 tune_out = tune_carry and marked and bool(glide)
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
-                glide, interval = _syllable_slide(event, following, notes, curves, sung_phones)
+                brief = (caps.get("briefSlide") and symbol in vowels and following["symbol"] in vowels
+                         and following["id"] not in repeat_ids)
+                glide, interval = _syllable_slide(event, following, notes, curves, sung_phones, brief=brief)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
@@ -1287,8 +1298,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Ease into the full handoff as both vowels gain room. The
                 # old 100 ms gate remains available for earlier engine IDs.
                 room = min(stop-start, right["endFrame"]-stop)
-                handoff = (_ease((room-.040*RATE)/(.045*RATE)) if caps.get("shortHandoff")
-                           else float(room >= RATE//10))
+                graded = caps.get("shortHandoff") or (caps.get("briefSlide") and glide)
+                handoff = _brief_fraction(room) if graded else float(room >= RATE//10)
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
                             and right["alphabet"] == "ipa" and right["id"] not in repeat_ids
@@ -2317,8 +2328,8 @@ if __name__ == "__main__":
     if args.syllable_slide:
         suffix = "-slide/1"
         if args.close_join and args.vowel_blend:
-            suffix = "-slide2/1"
-            caps = dict(caps, slideHandoff=True)
+            suffix = "-slide3/1"
+            caps = dict(caps, slideHandoff=True, briefSlide=True, gradedCloseBlend=True)
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     syllableSlide=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, caps["timing"]["lookaheadFrames"])))
