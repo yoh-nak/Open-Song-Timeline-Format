@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[IPA z をまたぐ音程移行](../examples/sdk/offline-singing/z-slide.md) を develop の 31f8932b1 で検証。check_z_slide.py で「かぜのこえ」の子音開始14〜96 msの推定音程は上行332.33→369.83 Hz、下行329.00→293.75 Hz。再開、下声部、差分ミックス、カーブ指定時の一致を確認。check_nasal_slide.py と check_fricative_z.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_z_slide.py を実行し、母音と z の境界で音量の変動を測る。
+
 [IPA z の有声摩擦音](../examples/sdk/offline-singing/fricative-z.md) を develop の 4da852fc4 で検証。check_fricative_z.py で「かさ・かざ」の後続母音はともに349.22 Hz。「かぜのこえ」の下声部、再開、差分ミックスの一致を確認。check_fricative_sh.py と check_sibilant.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_fricative_z.py を実行し、有声子音をまたぐ上行と下行の音程変化を測る。
 
 [IPA ɕ の摩擦音](../examples/sdk/offline-singing/fricative-sh.md) を develop の 99f181f90 で検証。check_fricative_sh.py で「さ・しゃ・ちゃ」の違い、短音、母音からの再開、差分ミックス、回帰試験3件を確認。5言語例の「し」と「sí」の高域比は extended 41.21/87.38%、compact 41.16/87.38%。3母音は明示的な近似。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_fricative_sh.py を実行し、IPA z の有声摩擦と s を比較する。
