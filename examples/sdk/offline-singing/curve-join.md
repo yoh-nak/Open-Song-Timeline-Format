@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_curve_join.py) · [Engine](continuous.py) · [Legato](close-join.md) · [Marked lyric boundaries](mixed-curve.md) · [Index](README.md)
+[Example](check_curve_join.py) · [Engine](continuous.py) · [Legato](close-join.md) · [Marked lyric boundaries](mixed-curve.md) · [i → y](native-curve.md) · [Index](README.md)
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[異なる高音母音 / Distinct high vowels / Vocales distintas / 不同高音元音](native-curve.md)
+
 [歌声切替と再発音 / Singer switch / Cambio de voz / 切换歌声](mixed-curve.md)
 
 [ピッチカーブの接続 / Pitch curves / Curvas de afinación / 音高曲线](curve-join.md)

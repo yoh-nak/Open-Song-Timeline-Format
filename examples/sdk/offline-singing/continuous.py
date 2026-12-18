@@ -1158,6 +1158,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
                          and not (tune_carry or high_vowels))
         close_elapsed = 0
+        close_f1 = None
         close_start, close_end = start, stop
         join_curves = caps.get("curveJoin", False)
         if close_join and close_support and (curve is None or join_curves) and stop <= note["endFrame"]:
@@ -1172,11 +1173,24 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # A separate lyric with a marked reattack has its own voiced dip.
             # Keep the resonator running underneath it, without carrying the
             # syllable envelope, pitch motion or vibrato into the next lyric.
-            if join_curves and repeat_out and curve is not None:
+            if join_curves and curve is not None and ordinal+1 < len(events):
                 right = events[ordinal+1]
-                next_note = notes[right["resolvedNoteId"]]
-                if right["endFrame"] <= next_note["endFrame"] and _matching_pitch(note, next_note, curves):
-                    close_end = right["endFrame"]
+                incoming = vowels.get(right["symbol"])
+                # Distinct close vowels can share the low resonance while the
+                # upper formants move. Both must allow the full 820 Hz ceiling.
+                distinct = (incoming and incoming != source and incoming[0] < 400
+                            and min(source[1], incoming[1])*.8 >= 820
+                            and right["alphabet"] == "ipa" and right["id"] not in repeat_ids
+                            and event.get("namespace") is None and right.get("namespace") is None
+                            and right["startFrame"] == stop == note["endFrame"]
+                            and stop-start >= RATE//10 and right["endFrame"]-stop >= RATE//10)
+                if repeat_out or distinct:
+                    next_note = notes[right["resolvedNoteId"]]
+                    if (next_note["startFrame"] == stop and right["endFrame"] <= next_note["endFrame"]
+                            and _matching_pitch(note, next_note, curves)):
+                        close_end = right["endFrame"]
+                        if distinct:
+                            close_f1 = incoming[0]
         ending = 0
         end_weight = 1.
         rest_blend = 0.
@@ -1526,8 +1540,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 center = min(hz+50, .8*source[1], 820.)
                 (close_la, close_lb, close_lc), = coefficients((center,))
                 close_low1, close_low2 = close_la*close_low1-close_lb*close_low2+close_lc*pulse, close_low1
-                lift = _ease((hz-source[0]-35)/220.)*_ease((center-hz+90)/140.)
                 ramp = RATE*.030
+                f1 = source[0]
+                if close_f1 is not None:
+                    f1 += (close_f1-f1)*_ease(1-(stop-1-frame)/ramp)
+                lift = _ease((hz-f1-35)/220.)*_ease((center-hz+90)/140.)
                 envelope = _ease(min(frame-close_start, close_end-1-frame)/ramp)
                 # Retain the upper resonances as the power follower reacts to F0.
                 sample += 3.4*depth*lift*envelope*(.42*close_low1 + .30*(.7*z1 + .4*w1))
@@ -2197,7 +2214,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport/1",
                     closeSupport=True)
     if args.curve_join:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-curvejoin2/1", curveJoin=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-curvejoin3/1", curveJoin=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
