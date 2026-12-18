@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · /i/ → /y/
 
+[母音を変えて音高を保つ / Holding pitch across vowels / Mantener el tono entre vocales / 换元音时保持音高](vowel-hold.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_native_curve.py) · [Engine](continuous.py) · [Pitch curves](curve-join.md) · [Mapped IPA](mixed-curve.md) · [H2–H5](harmonic-blend.md) · [i ↔ u](rounded-bend.md) · [Index](README.md)
@@ -37,12 +39,12 @@ compact-wide | 18.24 | 1.03 | -0.90 | 12.82 | 1.00
 
 Compare the RMS-matched leads for a break or loss of vowel contrast. The table uses unmatched audio and a local pitch search in 2-cent steps. H2−H4 is the second harmonic level minus the fourth. It measures a spectral difference. Perceptual identity and naturalness await listening.
 
-With --curve-join, contiguous distinct IPA vowels at a note boundary can share the low resonator if both last at least 100 ms, F1 is below 400 Hz and either --vowel-blend is active or 0.8 × F2 reaches 820 Hz for each. Both pitch curves must meet exactly. Namespace overrides and marked reattacks exclude this transition. The low resonance gain follows the new F1 over the final 30 ms. Upper resonances still move independently. Regenerate caches for curvejoin4. Checkpoint layout is unchanged.
+With --curve-join, contiguous distinct IPA vowels at a note boundary can share the low resonator if both last at least 100 ms, F1 is below 400 Hz and either --vowel-blend is active or 0.8 × F2 reaches 820 Hz for each. The pitches must meet exactly. At least one curve must be present. An uncurved note contributes zero cents. Namespace overrides and marked reattacks exclude this transition. The low resonance gain follows the new F1 over the final 30 ms. Upper resonances still move independently. Regenerate caches for curvejoin5. Checkpoint layout is unchanged.
 
 <a id="es"></a>
 ## Español
 
-Compare las voces principales con el mismo nivel RMS. Ambas mantienen /i/ e /y/. Si las curvas coinciden, B mantiene la resonancia baja mientras cambian las superiores. La tabla muestra el recorrido del nivel de la fundamental y la diferencia entre el segundo y el cuarto armónico. Falta evaluar de oído la pronunciación y la naturalidad.
+Compare las voces principales con el mismo nivel RMS. Ambas mantienen /i/ e /y/. Si coinciden las alturas absolutas, B mantiene la resonancia baja mientras cambian las superiores. La tabla muestra el recorrido del nivel de la fundamental y la diferencia entre el segundo y el cuarto armónico. Falta evaluar de oído la pronunciación y la naturalidad.
 
 <a id="zh"></a>
 ## 简体中文

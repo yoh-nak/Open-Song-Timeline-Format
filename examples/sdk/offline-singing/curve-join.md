@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --curve-join
 
+[母音を変えて音高を保つ / Holding pitch across vowels / Mantener el tono entre vocales / 换元音时保持音高](vowel-hold.md)
+
 [音程を保つ区間 / Held pitch / Altura sostenida / 保持音高](bend-hold.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
@@ -42,7 +44,7 @@ compact | 108000 | -33.39 | -12.08
 <a id="en"></a>
 ## English
 
-Compare RMS-matched leads for a dip at either boundary. B requires --close-join. Each supplied curve must start at note-on with all points inside the note or at its end. On a held close vowel in one lyric unit, a missing curve on one side contributes zero cents. Compare MIDI × 100 plus cents exactly, using the left limit for a step at note-off. Unequal endpoints and same-unit reattacks remain separate. A marked reattack across distinct lyric units can retain resonance under the dip. The engine ID changes for cache invalidation. Checkpoints retain +close-join/2.
+Compare RMS-matched leads for a dip at either boundary. B requires --close-join. Each supplied curve must start at note-on with all points inside the note or at its end. For a held close vowel or an eligible change of close vowel, an uncurved note contributes zero cents. Compare MIDI × 100 plus cents exactly, using the left limit for a step at note-off. Unequal endpoints and same-unit reattacks remain separate. A marked reattack across distinct lyric units can retain resonance under the dip. The engine ID changes for cache invalidation. Checkpoints retain +close-join/2.
 
 Both leads matched single.ostf sample for sample. At frames 30000, 36000, 48000, 60000, 84000, 108000, 132000 and 144000, the 5-cent search returned 7750, 7800, 7850, 7900, 7850, 7800, 7900 and 7950 for both voices. Listening is pending.
 

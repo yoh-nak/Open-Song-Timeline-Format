@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --curve-join
 
+[母音を変えて音高を保つ / Holding pitch across vowels / Mantener el tono entre vocales / 换元音时保持音高](vowel-hold.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_bend_hold.py) · [Engine](continuous.py) · [Bends](curve-join.md) · [Index](README.md)
@@ -17,9 +19,9 @@ brief · frame           24000  25200          27000  28500
 split.ostf              bend   —              bend
 flat.ostf               bend   0 cents        bend
 single.ostf             one continuous curve
-extended-ab.wav         curvejoin3 → 500 ms → curvejoin4
-compact-ab.wav          curvejoin3 → 500 ms → curvejoin4
-extendedsplit/mix.wav   curvejoin4 + harmony
+extended-ab.wav         curvejoin3 → 500 ms → curvejoin5
+compact-ab.wav          curvejoin3 → 500 ms → curvejoin5
+extendedsplit/mix.wav   curvejoin5 + harmony
 ```
 
 measurements.json · 48 kHz · F0 · 20 ms Hann · dBFS
@@ -45,7 +47,7 @@ compact | 27000 | -26.47 | -12.64
 <a id="en"></a>
 ## English
 
-On the same held close vowel within one lyric unit, a missing curve now means zero cents when the absolute pitches meet. The old renderer broke support at a one-sided bend. Use the left limit at note-off. Gaps, reattacks and pitch mismatches exclude this join. Rebuild caches for curvejoin4 or curveblend4 without changing the score. The table precedes RMS matching. Both singers produced identical leads and mixes for all three spellings. Listening is pending.
+On the same held close vowel within one lyric unit, a missing curve now means zero cents when the absolute pitches meet. The old renderer broke support at a one-sided bend. Use the left limit at note-off. Gaps, reattacks and pitch mismatches exclude this join. Rebuild caches for curvejoin5 or curveblend5 without changing the score. The table precedes RMS matching. Both singers produced identical leads and mixes for all three spellings. Listening is pending.
 
 <a id="es"></a>
 ## Español

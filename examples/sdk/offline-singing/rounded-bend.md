@@ -41,7 +41,7 @@ compact-wide | 81 | 3.74 | 3.79 | 21.15 | 2.38
 <a id="en"></a>
 ## English
 
-Compare the RMS-matched leads at sí → où. Both modes raise the support ceiling smoothly above 790 Hz, up to 1050 Hz and at most 80% of the second formant. B moves the resonator between the two allowed centers over the last 30 ms of an eligible close vowel. Matching authored pitches and the two-bank vowel blend permit a lower second formant. Regenerate caches for closesupport2 and curveblend4.
+Compare the RMS-matched leads at sí → où. Both modes raise the support ceiling smoothly above 790 Hz, up to 1050 Hz and at most 80% of the second formant. B moves the resonator between the two allowed centers over the last 30 ms of an eligible close vowel. Matching authored pitches and the two-bank vowel blend permit a lower second formant. Regenerate caches for closesupport2 and curveblend5.
 
 Only forward MIDI 76 uses the full score. Other pitches use short renderer probes and reverse rows swap IPA only in the renderer. Some forward ranges grew by up to 0.22 dB. Exploratory MIDI 83–84 probes still showed dips. Listening is pending.
 

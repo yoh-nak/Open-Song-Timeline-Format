@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音を変えて音高を保つ / Holding pitch across vowels / Mantener el tono entre vocales / 换元音时保持音高](vowel-hold.md)
+
 [音程を保つ区間 / Held pitch / Altura sostenida / 保持音高](bend-hold.md)
 
 [短い高音の母音 / Short high vowels / Vocales agudas breves / 短高音元音](short-close.md)

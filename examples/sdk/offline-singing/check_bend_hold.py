@@ -71,7 +71,8 @@ def check(root, ticks):
         old = deepcopy(job)
         caps = old["capabilities"]
         assert caps.pop("plainHold")
-        caps["engineId"] = caps["engineId"].replace("curvejoin4/", "curvejoin3/")
+        assert caps.pop("plainVowel")
+        caps["engineId"] = caps["engineId"].replace("curvejoin5/", "curvejoin3/")
         profile = PROFILES[name]
         raw = base64.b64decode(render(old, caps, profile)["audio"])
         x, y = samples(raw), samples(pcm)

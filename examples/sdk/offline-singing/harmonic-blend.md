@@ -36,7 +36,7 @@ compact-wide-reverse | 7.10 | 1.93 | 1.85
 <a id="en"></a>
 ## English
 
-Compare RMS-matched leads for a thinning sound between /i/ and /y/. A sweeps resonances. B blends two vocal tracts and applies the same weights and energy correction to the extra upper resonances. Reverse rows swap the phones only in the renderer. The F0 column uses the seven [pitch windows](native-curve.md). The curveblend4 engine ID invalidates old renders. No new checkpoint fields. Listening is pending.
+Compare RMS-matched leads for a thinning sound between /i/ and /y/. A sweeps resonances. B blends two vocal tracts and applies the same weights and energy correction to the extra upper resonances. Reverse rows swap the phones only in the renderer. The F0 column uses the seven [pitch windows](native-curve.md). The curveblend5 engine ID invalidates old renders. No new checkpoint fields. Listening is pending.
 
 <a id="es"></a>
 ## Español

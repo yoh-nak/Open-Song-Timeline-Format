@@ -36,7 +36,7 @@ B | -13.58 | -13.81 | -22.02 | -14.00 | -13.95 | 8.25
 <a id="en"></a>
 ## English
 
-Listen for two syllables without a dropout. The host selects a reattack after explicit IPA approximation. B retains only resonance across different lyric units when the same rendered close vowel spans two contiguous gates of at least 100 ms each, the second is marked and both authored curves meet. The articulation dip remains. Unmarked units and a one-cent mismatch stayed separate. The curvejoin4 engine ID invalidates old renders. Dip is the mean of the two outer dB levels minus the center level. Switching back reproduced the original mix exactly. Language accuracy and naturalness await listening.
+Listen for two syllables without a dropout. The host selects a reattack after explicit IPA approximation. B retains only resonance across different lyric units when the same rendered close vowel spans two contiguous gates of at least 100 ms each, the second is marked and both authored curves meet. The articulation dip remains. Unmarked units and a one-cent mismatch stayed separate. The curvejoin5 engine ID invalidates old renders. Dip is the mean of the two outer dB levels minus the center level. Switching back reproduced the original mix exactly. Language accuracy and naturalness await listening.
 
 <a id="es"></a>
 ## Español

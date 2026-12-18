@@ -1273,7 +1273,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # A separate lyric with a marked reattack has its own voiced dip.
             # Keep the resonator running underneath it, without carrying the
             # syllable envelope, pitch motion or vibrato into the next lyric.
-            if join_curves and curve is not None and ordinal+1 < len(events):
+            plain_vowel = caps.get("plainVowel", False)
+            if join_curves and (curve is not None or plain_vowel) and ordinal+1 < len(events):
                 right = events[ordinal+1]
                 incoming = vowels.get(right["symbol"])
                 # For a low second formant, move the support ceiling with
@@ -1287,7 +1288,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if repeat_out or distinct:
                     next_note = notes[right["resolvedNoteId"]]
                     if (next_note["startFrame"] == stop and right["endFrame"] <= next_note["endFrame"]
-                            and _matching_pitch(note, next_note, curves)):
+                            and _matching_pitch(note, next_note, curves, plain_vowel and distinct)):
                         close_end = right["endFrame"]
                         if distinct:
                             close_target = incoming
@@ -1379,8 +1380,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and min(source[1], close_target[1])*.8 < 820)
             if dual:
                 # Spread the phase rotation over more cycles at high pitches.
-                right_curve = curves[next_note["id"]]
-                boundary_hz = 440*2**((next_note["midi"]-69+right_curve["points"][0]["value"]/100)/12)
+                right_curve = curves.get(next_note["id"])
+                onset = right_curve["points"][0]["value"] if right_curve else 0
+                boundary_hz = 440*2**((next_note["midi"]-69+onset/100)/12)
                 width = min(RATE*60//1000, (stop-start)//2)
                 transition += round(max(0, width-transition)*_ease((boundary_hz-900)/80.))
         support = 0.
@@ -2033,7 +2035,7 @@ if __name__ == "__main__":
     parser.add_argument("--vibrato-level", action="store_true",
                         help="reduce excess amplitude modulation on sustained vibrato")
     parser.add_argument("--curve-join", action="store_true",
-                        help="carry --close-join resonance at matching authored pitch endpoints")
+                        help="carry --close-join resonance at matching bend and note pitches")
     parser.add_argument("--close-join", action="store_true",
                         help="carry --close-support through held vowels with --legato")
     parser.add_argument("--short-close-support", action="store_true",
@@ -2454,9 +2456,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortclose/1",
                     shortCloseSupport=True)
     if args.curve_join:
-        suffix = "-curveblend4/1" if args.vowel_blend else "-curvejoin4/1"
+        suffix = "-curveblend5/1" if args.vowel_blend else "-curvejoin5/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
-                    curveJoin=True, plainHold=True)
+                    curveJoin=True, plainHold=True, plainVowel=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
