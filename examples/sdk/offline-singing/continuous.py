@@ -1452,8 +1452,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if dual:
                 # Spread the phase rotation over more cycles at high pitches.
                 right_curve = curves.get(next_note["id"])
-                onset = right_curve["points"][0]["value"] if right_curve else 0
-                boundary_hz = 440*2**((next_note["midi"]-69+onset/100)/12)
+                # Pitch offsets are cents. The current breath onset above
+                # is a frame count and must survive until the pulse loop.
+                arrival_cents = right_curve["points"][0]["value"] if right_curve else 0
+                boundary_hz = 440*2**((next_note["midi"]-69+arrival_cents/100)/12)
                 width = min(RATE*60//1000, (stop-start)//2)
                 transition += round(carry_fraction*blend_amount*max(0, width-transition)*_ease((boundary_hz-900)/80.))
         support = 0.
@@ -2480,7 +2482,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
     if args.vowel_blend:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
+        suffix = "-vowelblend2/1" if args.close_join else "-vowelblend/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
     if args.palatal_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-opening/1",
