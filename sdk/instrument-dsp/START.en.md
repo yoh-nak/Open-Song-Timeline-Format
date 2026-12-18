@@ -1,0 +1,16 @@
+# Keys 0.24.0 · Play a two-part keyboard arrangement
+
+[English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
+
+Machine-assisted · [日本語 API](README.md) · [C++17](demo.cpp) · [MIT](LICENSE)
+
+Build in a fresh copy of this folder using the Visual Studio 2022 x64 developer prompt. The demo overwrites WAV and generated setup files. Compare keys.wav with sustain.wav to hear how the pedal carries notes across a chord.
+
+```bat
+cl /nologo /EHsc /std:c++17 /W4 /O2 tests.cpp && tests.exe
+cl /nologo /EHsc /std:c++17 /W4 /O2 demo.cpp && demo.exe
+```
+
+Cmaj7 → Am7 → Fmaj7 → G7 · 48 kHz · PCM16 · 10 s
+
+Two parts share three tracks with up to 16 voices per part. The setup stores settings. Replay the events to reproduce the performance. No GM/GM2 support or guaranteed audio deadlines.

@@ -6,6 +6,8 @@
 
 
 
+[Keys 0.24.0 · 演奏双声部键盘编曲](../../../../sdk/instrument-dsp/START.zh.md)
+
 [离线分离持续音和打击音](source-separation/README.md)
 
 可从 GitHub Releases 安装正式版 SDK 1.1.25。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。

@@ -468,7 +468,11 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3527
+[Todos los registros](PROGRESS.md) · 3501–3528
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.
 
 <a id="2026-12-18-配布zipからostfp試験を再現"></a>
 ## 2026-12-18 Reproducir pruebas OSTFP desde el ZIP de distribución

@@ -6,6 +6,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+[Keys 0.24.0 · Play a two-part keyboard arrangement](../../../../sdk/instrument-dsp/START.en.md)
+
 [Separate sustained sounds and attacks offline](source-separation/README.md)
 
 Install the stable SDK 1.1.25 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.

@@ -73,7 +73,14 @@ def put(p, data):
 
 HANDWRITTEN = SIBLING_EDITIONS | JAPANESE_DRAFTS | AUTHORED_MANUALS
 AUTHORED = {edition(src, lang) for src in HANDWRITTEN for lang in LANGUAGES}
-SHARED_WALKTHROUGHS = {Path("examples/sdk/daw-extensions/README.md")}
+# Keys ships its own linked language editions in the standalone archive.
+SHARED_WALKTHROUGHS = {
+    Path("examples/sdk/daw-extensions/README.md"),
+    *(Path("sdk/instrument-dsp") / name for name in (
+        "README.md", "BENCHMARK.ja.md", "MULTITIMBRAL_PLAN.ja.md",
+        "START.en.md", "START.ja.md", "START.es.md", "START.zh.md",
+    )),
+}
 
 CATALOG_TITLE = {
     "en": "Documentation directory",

@@ -1,4 +1,22 @@
 {
+  "2026-12-18 Keys 0.24.0": {
+    "ja": "2026-12-18 Keys 0.24.0",
+    "es": "2026-12-18 Keys 0.24.0",
+    "zh": "2026-12-18 Keys 0.24.0",
+    "en": "2026-12-18 Keys 0.24.0"
+  },
+  "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.": {
+    "en": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.",
+    "ja": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · テスト合格。WAV 30件が一致。負荷計測18条件の一部で処理期限を超過。次はCPU時間を分けて測定します。",
+    "es": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.",
+    "zh": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · 测试通过，30 个 WAV 完全一致。18 种负载条件中部分出现超时。下一步将单独测量 CPU 时间。"
+  },
+  "[Keys 0.24.0 · Play a two-part keyboard arrangement](instrument-dsp/START.en.md)": {
+    "en": "[Keys 0.24.0 · Play a two-part keyboard arrangement](instrument-dsp/START.en.md)",
+    "ja": "[Keys 0.24.0 · 2パートの鍵盤音源を鳴らす](instrument-dsp/START.ja.md)",
+    "es": "[Keys 0.24.0 · Tocar un arreglo para teclado a dos partes](instrument-dsp/START.es.md)",
+    "zh": "[Keys 0.24.0 · 演奏双声部键盘编曲](instrument-dsp/START.zh.md)"
+  },
   "Replay the retained-audio opening bundle": {
     "en": "Replay the retained-audio opening bundle",
     "ja": "保存済み代替音声の開封試験を再現",

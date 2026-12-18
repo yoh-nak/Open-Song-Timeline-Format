@@ -1,4 +1,13 @@
 {
+  "instrumentDSP": {
+    "version": "0.24.0",
+    "source": "0ccdf7db86663f567d023a04f9964524be1d069d",
+    "path": "sdk/instrument-dsp",
+    "base": "sdk-v1.1.25",
+    "checks": "VS 2022 x64 tests, 30 identical WAVs, 18 benchmark cases",
+    "limits": "Windows only verified, audio deadlines exceeded",
+    "next": "Measure CPU time separately from wall time"
+  },
   "sdkRetainedOpeningPortableReplay": {
     "status": "verified-independent-distribution-replay",
     "baseCommit": "0159bf6434014490d4cf7cf827162986665b831e",

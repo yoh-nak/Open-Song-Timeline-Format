@@ -2,6 +2,8 @@
 
 [![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/README.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/README.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/README.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/README.md)
 
+[Keys 0.24.0 · Play a two-part keyboard arrangement](instrument-dsp/START.en.md)
+
 [Separate sustained sounds and attacks offline](source-separation/README.md)
 
 正式版のSDK 1.1.25はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。

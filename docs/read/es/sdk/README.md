@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+[Keys 0.24.0 · Tocar un arreglo para teclado a dos partes](../../../../sdk/instrument-dsp/START.es.md)
+
 [Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)
 
 Instala la versión estable SDK 1.1.25 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.

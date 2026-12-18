@@ -2868,3 +2868,7 @@ Spectral Delay combina C++17 y WAV en Python para aplicar retardos independiente
 Shimmer Reverb usa la sala estéreo existente a 48 kHz con envío una octava arriba, C++17 y WAV en Python. Sin cambios en la ABI.
 
 Reverse Reverb reutiliza la sala y el envío de octava a 48 kHz. Informa de las tramas añadidas al inicio o conserva la duración original. Sin cambios en la ABI.
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.

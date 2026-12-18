@@ -2844,3 +2844,7 @@ Python のオフライン Granular Delay は順方向または逆方向の粒を
 オフラインの Shimmer Reverb は既存の48 kHzステレオホールに1オクターブ上げた音を送り、C++17 と Python でWAVを処理する。ABI の変更はない。
 
 オフラインの Reverse Reverb は48 kHzのホールと Shimmer を再利用する。追加した先頭フレーム数を返し、元の長さを保つ設定にも対応する。ABI の変更はない。
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · テスト合格。WAV 30件が一致。負荷計測18条件の一部で処理期限を超過。次はCPU時間を分けて測定します。
