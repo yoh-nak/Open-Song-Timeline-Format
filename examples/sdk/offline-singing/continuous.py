@@ -122,10 +122,21 @@ def _held_pair(event, following, notes):
             and notes[following["resolvedNoteId"]]["startFrame"] == stop)
 
 
-def _legato(event, following, notes, curves):
+def _legato(event, following, notes, curves, carry=False):
     """Anticipate the next gate only for one uninterrupted, explicitly timed vowel."""
     stop = event["endFrame"]
-    if not _held_pair(event, following, notes):
+    if carry:
+        # The host identifies both events. Never infer a long vowel just
+        # because a singer's fallback happened to collapse two symbols.
+        if (event["unit_id"] == following["unit_id"] or event["alphabet"] != "ipa"
+                or following["alphabet"] != "ipa" or event["symbol"] != following["symbol"]
+                or event.get("namespace") is not None or following.get("namespace") is not None
+                or following["startFrame"] != stop or following["endFrame"]-stop < RATE//40
+                or notes[event["resolvedNoteId"]]["endFrame"] != stop
+                or notes[following["resolvedNoteId"]]["startFrame"] != stop
+                or any(e["resolvedNoteId"] in curves for e in (event, following))):
+            return 0, 0
+    elif not _held_pair(event, following, notes):
         return 0, 0
     left, right = (notes[e["resolvedNoteId"]] for e in (event, following))
     pitches = []
@@ -461,6 +472,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ç", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
+    long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
     mora_link = state_format.endswith("+mora-stop/1")
     state_format = state_format.removesuffix("+mora-stop/1")
@@ -916,7 +928,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             and right_note["endFrame"] >= stop+REENTRY_HALF):
                         outgoing = 100*delta
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
-                glide, interval = _legato(event, following, notes, curves)
+                marked = ((event["id"], following["id"]) in long_vowels
+                          and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
+                glide, interval = _legato(event, following, notes, curves, carry=marked)
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
                 glide, interval = _syllable_slide(event, following, notes, curves, sung_phones)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
@@ -1477,6 +1491,8 @@ if __name__ == "__main__":
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
+    parser.add_argument("--carry-vowel", action="append", nargs=2, default=[], metavar=("LEFT", "RIGHT"),
+                        help="connect a timed vowel across two specified lyric units by event ID")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
@@ -1659,6 +1675,9 @@ if __name__ == "__main__":
         parser.error("--nasal-m requires --glottal")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
+    if args.carry_vowel and (not args.legato or any(
+            not a or not b or a == b or b in args.reattack for a, b in args.carry_vowel)):
+        parser.error("--carry-vowel requires --legato and distinct IDs without a conflicting reattack")
     if args.legato and not args.glottal:
         parser.error("--legato requires --glottal")
     vowels = VOWELS
@@ -1718,6 +1737,11 @@ if __name__ == "__main__":
     if args.vowel_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-entry/1",
                     range=dict(caps["range"], stateFormat="glottal-entry-state-le/1"))
+    if args.carry_vowel:
+        pairs = [list(pair) for pair in sorted(set(map(tuple, args.carry_vowel)))]
+        digest = hashlib.sha256(json.dumps(pairs).encode()).hexdigest()
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-carry-{digest}/1",
+                    longVowelPairs=pairs)
     if args.reattack:
         ids = sorted(set(args.reattack))
         digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
