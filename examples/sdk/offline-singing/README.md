@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[IPA t · 歯茎破裂音 / Alveolar stop / Oclusiva alveolar / 齿龈塞音](alveolar-t.md)
+
 [IPA kʲ · 口蓋化 / Palatalization / Palatalización / 腭化](palatal-k.md)
 
 [IPA k · 破裂音 / Velar stop / Oclusiva velar / 软腭塞音](velar-k.md)
