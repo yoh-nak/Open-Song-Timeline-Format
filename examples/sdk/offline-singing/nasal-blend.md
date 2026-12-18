@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --nasal-blend
 
+[4言語の鼻音 / Mixed-language nasals / Nasales en cuatro idiomas / 四种语言的鼻音](mixed-nasal.md)
+
 [そのままに / Fast nasals / Nasales rápidas / 快速鼻音](nasal-flow.md)
 
 [母音から鼻音へ / Nasal closure / Cierre nasal / 元音到鼻音](nasal-closure.md)

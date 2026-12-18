@@ -1341,6 +1341,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         nasal_mix = nasal_mix or (closing and next_symbol in ("m", "n") and caps.get("nasalEntry"))
         support_nasal = symbol in supported_nasals
         into_nasal = target is not None and next_symbol in supported_nasals
+        balance_release = nasal_mix and opening and caps.get("nasalBalance")
+        if balance_release:
+            # Track the two banks only over this release. No envelope or
+            # covariance state crosses the next phoneme checkpoint.
+            left_power = right_power = cross_power = 0.
         if nasal_mix:
             blend_amount = _ease((transition-.005*RATE)/(.005*RATE))
             parallel = blend_amount > 0
@@ -1639,16 +1644,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 weight = _ease((frame-stop+transition+1)/transition)
                 incoming = 3.4 * ((1 - next_attenuation[0])*vy1 + (.7 - next_attenuation[1])*vz1
                                   + (.4 - next_attenuation[2])*vw1)
-                if blend_vowels:
+                if blend_vowels or balance_release:
                     # Both banks share one pulse. Account for correlated harmonics
                     # instead of assuming an equal-power mix of independent signals.
-                    alpha = 1/(RATE*.004)
+                    alpha = 1/(RATE*(.002 if balance_release else .004))
                     left_power += alpha*(sample*sample-left_power)
                     right_power += alpha*(incoming*incoming-right_power)
                     cross_power += alpha*(sample*incoming-cross_power)
                     goal = (1-weight)*left_power + weight*right_power
                     actual = goal-weight*(1-weight)*(left_power+right_power-2*cross_power)
-                    scale = min(1.65, math.sqrt((goal+1e-8)/(max(0., actual)+1e-8)))
+                    limit = 2.25 if balance_release else 1.65
+                    scale = min(limit, math.sqrt((goal+1e-8)/(max(0., actual)+1e-8)))
                     sample = ((1-weight)*sample + weight*incoming)*scale
                 else:
                     sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
@@ -1953,6 +1959,7 @@ if __name__ == "__main__":
                         help="balance shared energy as a sung nasal opens into a vowel")
     parser.add_argument("--nasal-n-support", action="store_true", help="support high sung n with a pitch-dependent low resonance")
     parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
+    parser.add_argument("--nasal-balance", action="store_true", help="balance shared energy as m or n opens into a vowel")
     parser.add_argument("--nasal-blend", action="store_true",
                         help="crossfade fixed nasal and vowel resonances on release")
     parser.add_argument("--nasal-closure", action="store_true",
@@ -2108,6 +2115,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n-support requires --nasal-n, --nasal-blend and --nasal-closure")
     if args.nasal_support and not (args.nasal_m and args.nasal_blend and args.nasal_closure):
         parser.error("--nasal-support requires --nasal-m, --nasal-blend and --nasal-closure")
+    if args.nasal_balance and not (args.nasal_blend and (args.nasal_m or args.nasal_n)):
+        parser.error("--nasal-balance requires --nasal-blend and --nasal-m or --nasal-n")
     if args.nasal_blend and not (args.nasal_m or args.nasal_n or args.mora_nasal):
         parser.error("--nasal-blend requires --nasal-m, --nasal-n or --mora-nasal")
     if args.nasal_slide and not (args.nasal_m or args.nasal_n or args.mora_nasal):
@@ -2280,6 +2289,9 @@ if __name__ == "__main__":
     if args.mora_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morarelease/1",
                     moraRelease=True)
+    if args.nasal_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalbalance/1",
+                    nasalBalance=True)
     if args.nasal_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend2/1",
                     nasalBlend=True, nasalFlow=True)

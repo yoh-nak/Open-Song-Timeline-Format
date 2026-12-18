@@ -1,5 +1,7 @@
 # Offline singing 0.2 · mixed_entries.py
 
+[4言語の鼻音 / Mixed-language nasals / Nasales en cuatro idiomas / 四种语言的鼻音](mixed-nasal.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Host](mixed_entries.py) · [Test](check_mixed_entries.py) · [Score](mixed.ostf) · [IPA](compact.json) · [Index](README.md)
