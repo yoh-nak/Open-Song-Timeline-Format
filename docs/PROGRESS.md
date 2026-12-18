@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[子音後の短母音](../examples/sdk/offline-singing/quick-voicing.md) を develop の 433b7e6f4 で検証。「かくすかげ」の6例で周期性の指標を満たす窓が1～3 ms早まり、冒頭10 msの実効値も増加。二声の整列、途中再開、差分ミックスと反復試聴音源を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_quick_voicing.py を実行し、k の後の音量上昇を抑えつつ周期性を維持できるか比較する。
+
 [短母音の響き](../examples/sdk/offline-singing/vowel-core.md) を develop の 6b51fd70f で検証。25・35・40 ms の30条件で中央の倍音が合成した基準の y に近づき、50 ms の10条件は波形不変。休符、指定カーブ、短い後続音、途中再開、差分合成を確認。聞き取りは未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_core.py を実行し、速い日本語フレーズで子音に続く短母音の立ち上がりを比較する。
 
 [短母音の重なり](../examples/sdk/offline-singing/brief-overlap.md) を develop の dab113b18 で検証。50 ms の y → ɛ は休符後と連続発声の両歌手で音量変動が減少。短い試験片では20条件のうち15件減少、4件不変、1件増加。途中再開と音程編集後の差分ミックスが一致。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_brief_overlap.py を実行し、MIDI 65 を含め母音中央の倍音を前後の i と ɛ で比較する。
