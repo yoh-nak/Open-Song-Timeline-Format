@@ -12,9 +12,10 @@ from check_mixed_entries import frequency
 from check_nasal_n import amplitude
 from check_palatal_flow import compare, samples
 from continuous import PROFILES, render
-from negotiate import UnsupportedPhonemes
+from check_long_breath import db
+from negotiate import UnsupportedPhonemes, run
 from reuse import previous
-from wind_song import IPA, SUBSTITUTES, demo, encode, sing, wind
+from wind_song import IPA, SUBSTITUTES, demo, encode, lead_choices, sing, singer, wind
 
 
 def contrast(x, edge, hz):
@@ -89,9 +90,33 @@ def verify(root):
         key = "lower" if i else label
         tracks[key] = x
         metrics[key] = dict(maxErrorHz=max(errors), highToLowDb=ratios)
-        print(key, metrics[key], flush=True)
+        if not i:
+            baseline = root / ("plain-"+name)
+            run(source, baseline, singer("compact-wide"), routes={"voice.lead": singer(name)},
+                voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True,
+                reuse=root / label)
+            old, raw, _ = previous(baseline, 0)
+            assert old["phonemes"] == events and old["pcm"] == job["pcm"]
+            assert previous(baseline, 1) == backing
+            plain = samples(raw)
+            assert plain[:events[23]["startFrame"]-origin] == x[:events[23]["startFrame"]-origin]
+            compare(root / (name+"-nasal-ab.wav"), [plain, x])
+            rows = []
+            for k in (24, 26):
+                assert events[k]["symbol"] == "m"
+                at = events[k]["startFrame"]-origin
+                # Adjacent 10 ms windows and the sustained nasal, before release.
+                def levels(audio):
+                    return [db(audio, at+offset, 480) for offset in (-480, 0, 1920)]
+                a, b = levels(plain), levels(x)
+                rows.append(dict(frame=at+origin, plain=a, supported=b))
+                print(name, k, a, b, flush=True)
+                assert abs(b[1]-b[0]) < abs(a[1]-a[0])
+                assert b[2] > a[2]+3
+            metrics[key]["nasalDbfs"] = rows
+        print(key, errors, ratios, flush=True)
         assert max(errors) < .5
-        for k in (20, 22, 30):
+        for k in (20, 22, 24, 26, 30):
             first = states[k]["frame"]
             offset = first-origin
             shape = dict(job["pcm"], startFrame=first, frameCount=job["pcm"]["frameCount"]-offset)

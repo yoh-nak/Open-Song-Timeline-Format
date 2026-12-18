@@ -70,7 +70,9 @@ def singer(profile):
 
 
 def sing(source, folder, lead, prior=None, choices=True, inspect=False):
-    return run(source, folder, singer("compact-wide"), routes={"voice.lead": singer(lead)},
+    # The high melody loses /m/ energy. The lower line already carries it.
+    melody = singer(lead)+["--nasal-closure", "--nasal-support", "--nasal-balance"]
+    return run(source, folder, singer("compact-wide"), routes={"voice.lead": melody},
                voice_choices={"voice.lead": lead_choices(source)} if choices else None,
                strict=True, mix=True, reuse=prior, inspect_only=inspect)
 
