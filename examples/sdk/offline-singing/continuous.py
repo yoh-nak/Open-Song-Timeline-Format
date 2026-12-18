@@ -165,13 +165,20 @@ def _ease(t):
     return t*t*(3-2*t)
 
 
-def _phrase_level(age, position, duration, vowel, ending):
+SWELL_FRAMES = RATE * 3 // 2
+
+
+def _phrase_level(age, position, duration, vowel, ending, joined=False):
     """Gain after vocal energy control. Age runs through contiguous phones."""
     # Let the first syllable grow, then gradually settle across the breath.
     db = -2.8 + 3.6*_ease(age/(.52*RATE)) - 2.1*_ease((age-.65*RATE)/(3.2*RATE))
     if vowel and duration >= RATE//3:
         # Smooth at both boundaries, including a repeated vowel across notes.
-        progress = min(1., position/duration)
+        if joined and duration > SWELL_FRAMES:
+            # Bound each shoulder to 750 ms, even for an arbitrarily long hold.
+            progress = max(0., min(.5, min(position, duration-position)/SWELL_FRAMES))
+        else:
+            progress = min(1., position/duration)
         db += 1.45 * _ease((duration-RATE/3)/(.42*RATE)) * math.sin(math.pi*progress)**2
     if ending:
         db -= 9 * _ease(1 - (duration-position)/ending)
@@ -193,6 +200,25 @@ def _vibrato_window(event, note, curve, voice):
     return start + RATE * 260 // 1000, end, rate, phase
 
 
+def _held_end(events, index, notes, curves, repeats, limit):
+    event = events[index]
+    end = min(event["endFrame"], notes[event["resolvedNoteId"]]["endFrame"])
+    left = event
+    last = index
+    for i in range(index+1, len(events)):
+        right = events[i]
+        if (end >= limit or not _held_pair(left, right, notes)
+                or right["id"] in repeats or right["resolvedNoteId"] in curves):
+            break
+        next_note = notes[right["resolvedNoteId"]]
+        if (notes[left["resolvedNoteId"]]["midi"] != next_note["midi"]
+                and not _legato(left, right, notes, curves)[0]):
+            break
+        end = min(right["endFrame"], next_note["endFrame"])
+        left, last = right, i
+    return end, last
+
+
 def _held_vibrato(events, index, notes, curves, repeats, voice, saved):
     """Look through short gates only as far as the onset and fade require."""
     event = events[index]
@@ -205,18 +231,7 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved):
     limit = end + RATE*110//1000
     if not saved[0]:
         limit = max(limit, start + RATE*600//1000)
-    left = event
-    for i in range(index+1, len(events)):
-        right = events[i]
-        if (end >= limit or not _held_pair(left, right, notes)
-                or right["id"] in repeats or right["resolvedNoteId"] in curves):
-            break
-        next_note = notes[right["resolvedNoteId"]]
-        if (notes[left["resolvedNoteId"]]["midi"] != next_note["midi"]
-                and not _legato(left, right, notes, curves)[0]):
-            break
-        end = min(right["endFrame"], next_note["endFrame"])
-        left = right
+    end, _ = _held_end(events, index, notes, curves, repeats, limit)
     if saved[0]:
         motion = (saved[1], end, saved[2], saved[3])
     else:
@@ -274,6 +289,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    phrase_join = state_format.endswith("+phrase-join/1")
+    state_format = state_format.removesuffix("+phrase-join/1")
     vibrato_join = state_format.endswith("+vibrato-join/1")
     state_format = state_format.removesuffix("+vibrato-join/1")
     high_join = state_format.endswith("+high-join/1")
@@ -338,6 +355,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += empty
         if entry:
             reset += empty
+    if phrase_join:
+        # Elapsed vowel frames are independent of phrase age and vibrato.
+        swell_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "Q")
+        initial += bytes(8)
+        if entry:
+            reset += bytes(8)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -518,12 +542,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and stop < notes[following["resolvedNoteId"]]["startFrame"]):
                     # Never borrow from an earlier phone or attenuate the whole vowel.
                     release = min(ahead, caps["preSReleaseFrames"], (stop-start)//2)
+        swell_start, swell_end, last_gate = start, stop, ordinal
+        shape_hold = (phrase_join and symbol in vowels and curve is None
+                      and event.get("namespace") is None and stop <= note["endFrame"])
+        if shape_hold:
+            swell_start -= history[swell_index]
+            # Only the first 1.5 s and the last 750 ms affect the swell.
+            limit = max(swell_start+SWELL_FRAMES, stop+SWELL_FRAMES//2)
+            swell_end, last_gate = _held_end(events, ordinal, notes, curves, repeat_ids, limit)
         ending = 0
         if glottal and (symbol in vowels or nasal or voiced_z) and (
-                ordinal + 1 == len(events) or events[ordinal+1]["startFrame"] > stop):
-            release = min(864, (stop-start)//2)
+                last_gate + 1 == len(events) or events[last_gate+1]["startFrame"] > swell_end):
+            # The final breath can start before a short last note.
+            release = min(864, (swell_end-swell_start)//2)
             if dynamics:
-                ending = min(PHRASE_END, (stop-start)//2)
+                ending = min(PHRASE_END, (swell_end-swell_start)//2)
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
@@ -589,13 +622,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             step = hz / RATE
             phase = (phase + step) % 1
             gain += ((0 if symbol == "s" or symbol in air_phones or frame >= end else 1) - gain) * (.004 if glottal else .012)
-            if release and frame >= stop - release:
+            if release and frame >= swell_end - release:
                 # Ease the voiced excitation down. Leave the resonators and noise clock running.
-                remaining = (stop - frame - 1) / release
+                remaining = (swell_end - frame - 1) / release
                 gain = min(gain, remaining * remaining * (3 - 2 * remaining))
             if glottal:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
-                softness = _ease(1 - (stop-frame)/ending) if soften and frame > stop-ending else 0.
+                softness = _ease(1 - (swell_end-frame)/ending) if soften and frame > swell_end-ending else 0.
                 if frame < start + onset:
                     softness = .85 * (1 - _ease((frame-start+1)/onset))
                 drive = glottal_pulse(phase, seed / 2**31 - 1, softness)
@@ -766,8 +799,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
             if dynamics:
-                sample *= _phrase_level(history[3]+frame-start, frame-start, stop-start,
-                                        symbol in vowels, ending)
+                sample *= _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
+                                        symbol in vowels, ending, shape_hold)
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
             if repeat_out and frame >= stop-1152:
@@ -788,6 +821,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[palatal_index] = int((fronted or sh) and air_out > 0)
         if z_blend:
             history[z_index] = int(into_z)
+        if phrase_join:
+            history[swell_index] = stop-swell_start if swell_end > stop else 0
         if vibrato_join:
             history[motion_index:motion_index+7] = (
                 (1, motion[0], motion[2], motion[3], fast_power, smooth_power, mean_power)
@@ -871,7 +906,11 @@ if __name__ == "__main__":
                         help="carry high vowel resonance across uncurved notes in one lyric unit")
     parser.add_argument("--vibrato-join", action="store_true",
                         help="continue vibrato across uncurved held notes of one lyric unit")
+    parser.add_argument("--phrase-join", action="store_true",
+                        help="shape a held vowel as one swell across connected notes")
     args = parser.parse_args()
+    if args.phrase_join and not (args.phrase_dynamics and args.legato):
+        parser.error("--phrase-join requires --phrase-dynamics and --legato")
     if args.vibrato_join and not (args.vibrato and args.legato):
         parser.error("--vibrato-join requires --vibrato and --legato")
     if args.high_join and not (args.high_vowels and args.legato):
@@ -1025,6 +1064,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
+    if args.phrase_join:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrasejoin/1",
+                    timing=dict(caps["timing"], lookaheadFrames=max(SWELL_FRAMES, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+phrase-join/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

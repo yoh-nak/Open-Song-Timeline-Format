@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[持続音の強弱 / Held vowel dynamics / Dinámica de vocales sostenidas / 持续元音力度](phrase-join.md)
+
 [持続音のビブラート / Continuous vibrato / Vibrato continuo / 连续颤音](vibrato-join.md)
 
 [高音の連続性 / Held high notes / Agudos sostenidos / 高音连唱](high-join.md)
