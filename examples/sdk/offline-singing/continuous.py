@@ -87,6 +87,32 @@ def _legato(event, following, notes, curves):
     return length, delta
 
 
+def _vibrato_window(event, note, curve, voice):
+    """Derive motion from the vowel and score clocks, never from the render origin."""
+    if curve is not None or event.get("namespace") is not None:
+        return None
+    start = max(event["startFrame"], note["startFrame"])
+    end = min(event["endFrame"], note["endFrame"])
+    if end - start < RATE * 600 // 1000:
+        return None
+    # Slightly different rates and initial phases keep separate voices independent.
+    key = zlib.crc32(voice.encode("utf8"))
+    rate = 5.1 + .4 * (key & 65535) / 65535
+    phase = math.tau * zlib.crc32(event["id"].encode("utf8"), key) / 2**32
+    return start + RATE * 260 // 1000, end, rate, phase
+
+
+def _vibrato_cents(frame, onset, end, rate, phase):
+    if frame <= onset or frame >= end - 1:
+        return 0.
+    elapsed = (frame - onset) / RATE
+    remaining = (end - 1 - frame) / RATE
+    t = min(1., elapsed / .22, remaining / .11)
+    depth = 23 * t*t*(3 - 2*t)
+    # Gradual rate variation, without discontinuities or per-sample random pitch.
+    return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed))
+
+
 def _friction_band(center, width):
     """Band-pass with a zero at DC and at Nyquist, normalized at its center."""
     angle = math.tau * center / RATE
@@ -111,6 +137,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     attack_limit = caps.get("postSAttackFrames", 0)
     codec = ONSET_STATE if attack_limit else STATE
     glottal = caps["engineId"].startswith("glottal-")
+    vibrato = "-vibrato-" in caps["engineId"] or caps["engineId"].endswith("-vibrato/1")
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
@@ -159,6 +186,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             fall = min(288, (stop - start) / 2)
         entry_gain = gain
         curve = curves.get(note["id"])
+        motion = (_vibrato_window(event, note, curve, job["voice"]["id"])
+                  if vibrato and symbol in vowels else None)
         index = 0
         nasal = symbol in nasals
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
@@ -220,6 +249,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Smoothstep in cents, ending at the next pitch with zero slope.
                 progress = (frame - (stop - glide)) / glide
                 cents += interval * progress**2 * (3 - 2 * progress)
+            if motion:
+                cents += _vibrato_cents(frame, *motion)
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             step = hz / RATE
             phase = (phase + step) % 1
@@ -308,7 +339,11 @@ if __name__ == "__main__":
                         help="support voiced IPA m with eased lip closure and opening")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--vibrato", action="store_true",
+                        help="gradually introduce vibrato on long vowels without a pitch curve")
     args = parser.parse_args()
+    if args.vibrato and not args.glottal:
+        parser.error("--vibrato requires --glottal")
     if args.nasal_n and not args.glottal:
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
@@ -344,6 +379,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasal-" + "".join(enabled) + "/1",
                     supportedIPA=[*caps["supportedIPA"], *enabled],
                     timing=dict(caps["timing"], lookaheadFrames=max(NASAL_FRAMES, caps["timing"]["lookaheadFrames"])))
+    if args.vibrato:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     job = json.load(sys.stdin)
