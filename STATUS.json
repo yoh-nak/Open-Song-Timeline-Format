@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBlindTurn": {
+    "branch": "develop",
+    "verifiedCommit": "01f0a984805bc464628207745f86f5a20f99ca7d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/blind_turn.py and blind-turn.html",
+    "guide": "examples/sdk/offline-singing/blind-turn.md",
+    "checks": "check_blind_turn.py and check_blind_phrase.py passed. Three profiles x four configurations, lead and lower timing, 9 resumes, incremental mix, 6 anonymous pairs, 12 embedded PCM clips and blank response templates. Offline headless browser playback, 4 languages, widths 375/1024 and test JSON download passed. Guide links and table checked.",
+    "result": "E4 to E5 to F4 onset excess 1.72–2.30 to 0.66–0.83 dB. F4 level span 6.51–14.05 to 0.97–1.83 dB. Attack and arrival PCM differences were additive on this phrase.",
+    "unverified": "No listening ratings. General language coverage, external engines, conversion and real time untested. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_blind_turn.py turn-listening. Inspect octave rise velocity and resonance around E5."
+  },
   "offlineSingingPalatalRise": {
     "branch": "develop",
     "verifiedCommit": "a5ec2a0d1c90b0a8581fbdb0b8139508aa7073d9",
