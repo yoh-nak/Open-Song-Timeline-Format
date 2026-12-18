@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingStopAir": {
+    "branch": "develop",
+    "verifiedCommit": "00a5d66716259dc3175d9da5579eb4dd742a834d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --soft-ending softend3",
+    "guide": "examples/sdk/offline-singing/stop-air.md",
+    "checks": "check_stop_air.py and check_stop_ending.py passed. 72 direct gate probes. Matched RMS, 500 ms silence, byte-identical second A/B generation, local links, table, resumes and partial mix checked.",
+    "result": "Duet /k/ last 4 ms down 6.26 dB plain and 7.68 dB with --friction-clock. First 10 ms of the release unchanged. /p t/ via direct substitutions.",
+    "unverified": "Listening, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_stop_air.py air-demo. Measure breath recovery across the Japanese to French phrase boundary."
+  },
   "offlineSingingStopEnding": {
     "branch": "develop",
     "verifiedCommit": "8121ea6a7a43dd8326f29e159d32f7b1163f7417",
