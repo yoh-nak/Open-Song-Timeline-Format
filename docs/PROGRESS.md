@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[歌い直しの音程](../examples/sdk/offline-singing/reentry-slide.md) を develop の a9d578381 で検証。「sí 雨」下行の境界前後9 msと中央は517.06、508.54、500.29 Hz。上行、両側のカーブ優先、再開、差分ミックス、従来2試験とCLI再生成のハッシュ一致を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_reentry_slide.py を実行して、代替なしの i → y で声量と共鳴の移行を調べる。
+
 [混在言語と歌い直し](../examples/sdk/offline-singing/mixed-entries.md) を develop の 1064590ef で検証。5言語タグ、未対応4音の診断と明示代替、120→60 BPM、125 ms休符、下声部、再開と差分ミックスを確認。「sí 雨」の後の母音の冒頭4 msは−8.62 dB。CP932の表示を修正し元スコアでも実行。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_mixed_entries.py を実行して歌い直し時の音程軌跡を調べる。
 
 [繰り返す母音の息遣い](../examples/sdk/offline-singing/breath-variation.md) を develop の 0cfac96f6 で検証。「ああ、あまい」の2・3音目の冒頭5 msの正規化内積は1から0.436に変化。冒頭3音は329.63 Hz。200 msの母音でビブラートの影響を分離し、休符、再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_breath_variation.py を実行し、混在言語のフレーズで最近の発音と息の処理を組み合わせ、IPA代替と2歌手の切り替えを確認する。
