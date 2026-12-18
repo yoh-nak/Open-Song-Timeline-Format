@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingReattack": {
+    "branch": "develop",
+    "verifiedCommit": "8b6de7024d39a5539031f84b9a0b181373f049d8",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --reattack EVENT_ID in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/reattack.md",
+    "checks": "check_reattack.py, check_vowel_entry.py, check_legato.py, guide links and anchors passed",
+    "result": "48 kHz amai.ostf frame 60000 first 4 ms delta -8.28 dB. Exact PCM outside -24/+32 ms, unchanged lower voice, held melisma, boundary resume and exact incremental mix.",
+    "unverified": "Listening, automated syllable inference, wider language coverage, third-party engines, real time and conversions. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_reattack.py with sdk/python/src on PYTHONPATH. Smooth pitch between adjacent voiced syllables while protecting explicit curves, repeated attacks and gaps."
+  },
   "offlineSingingVowelEntry": {
     "branch": "develop",
     "verifiedCommit": "75dc52e0520a72a5313af386d8eedce5c4046fe7",
