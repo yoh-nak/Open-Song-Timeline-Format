@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[ピッチ区間と実測](../examples/sdk/offline-singing/pitch-plan.md) を develop の df33a1b45 で検証。Windows で check_pitch_plan.py と関連4件が通過。120から60 BPMに変わる36,000フレームで100セント。母音の6か所で目標との差が0.1 Hz未満。カーブ編集後も差分合成と全体合成が一致。実機DAW・言語品質・リアルタイムは未検証。次は異なる実装で同じカーブを測る。
+
 [複数ノートの母音再選択](../examples/sdk/offline-singing/melisma.md#reselect) を develop の e80bdb01d で検証。Windows で check_melisma_selection.py と関連5件が通過。3音は293.67、359.46、433.69 Hz、中央音の編集後は403.48 Hz。下声を再利用し、比較用全体合成とWAVが一致。実機DAW・発音品質・リアルタイムは未検証。次はノート内で変化するピッチカーブを検証する。
 
 [代替候補がない場合の診断](../examples/sdk/offline-singing/preflight.md#timing-recovery) を develop の 28b69cc90 で検証。Windows で check_timing_recovery.py と関連4件が通過。分割境界を36,000から39,000フレームへ移し、結合開始21,000を保持。6イベントの未解決時に停止し、設定後は差分・全体・CLIのWAVが一致。実機DAW、発音品質、リアルタイムは未検証。次は複数ノートにまたがる明示的な分割を検証する。

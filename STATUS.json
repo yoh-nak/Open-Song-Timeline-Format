@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPitchPlan": {
+    "branch": "develop",
+    "verifiedCommit": "df33a1b4592c182e6a766fc1be65d25afb8839f4",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 host --pitch-plan offline-pitch-plan/1 in examples/sdk/offline-singing/negotiate.py",
+    "guide": "examples/sdk/offline-singing/pitch-plan.md",
+    "checks": "Windows check_pitch_plan.py including CLI, check_melisma_selection.py, check_negotiation.py, check_coda.py and check_selection_routes.py passed. Local links and anchors checked.",
+    "result": "120 to 60 BPM, 100 cents at frame 36000. Six measured compact singer windows within 0.1 Hz of targets. Stale curve selection rejected and edited partial mix identical to full render.",
+    "unverified": "Synthetic lead vowel only. No naturalness, general language, commercial DAW or real-time tests.",
+    "next": "Run python examples/sdk/offline-singing/check_pitch_plan.py with sdk/python/src on PYTHONPATH. Compare the same ramp across independent engine implementations."
+  },
   "offlineSingingMelismaSelection": {
     "branch": "develop",
     "verifiedCommit": "e80bdb01d20fc1267d1326a425bec5ae92d35591",
