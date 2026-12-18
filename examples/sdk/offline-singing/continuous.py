@@ -363,6 +363,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    short_vowels = state_format.endswith("+short-vowels/1")
+    state_format = state_format.removesuffix("+short-vowels/1")
     vowel_blend = state_format.endswith("+vowel-blend/1")
     state_format = state_format.removesuffix("+vowel-blend/1")
     reentry_slide = state_format.endswith("+reentry-slide/1")
@@ -605,6 +607,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         transition = vowel_ahead
         next_attenuation = None
         blend_vowels = False
+        blend_amount = 1.
         target = None
         release = 0
         glide, interval = 0, 0
@@ -737,11 +740,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 elif vowel_ahead and not nasal:
                     target = vowels.get(following["symbol"])
                     if (vowel_blend and target and target != source and transition >= RATE//100
-                            and stop-start >= 2*transition and following["endFrame"]-stop >= transition
                             and event.get("namespace") is None and following.get("namespace") is None):
-                        blend_vowels = True
-                        next_attenuation = (0., 0., 0.)
-                        left_power = right_power = cross_power = 0.
+                        room = min((stop-start)/(2*transition), (following["endFrame"]-stop)/transition)
+                        blend_amount = _ease(2*room-1) if short_vowels else float(room >= 1)
+                        if blend_amount:
+                            blend_vowels = True
+                            next_attenuation = (0., 0., 0.)
+                            left_power = right_power = cross_power = 0.
                 if (caps.get("preSReleaseFrames") and following["symbol"] == "s"
                         and following["resolvedNoteId"] != note["id"]
                         and following["unit_id"] != event["unit_id"]
@@ -950,6 +955,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 rise_in = min(1., (frame - start) / min(24., breath / 2))
                 envelope = rise_in**2 * (3 - 2*rise_in) * (1 - t*t*(3 - 2*t))
                 pulse += .15 * (seed / 2**31 - 1) * envelope
+            if blend_vowels and blend_amount < 1 and frame == stop-transition:
+                sy1, sy2, sz1, sz2, sw1, sw2 = y1, y2, z1, z2, w1, w2
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
@@ -971,6 +978,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = _ease((frame-start+1)/opening_frames)
                 sample = ((1-t)*front + t*sample) / math.hypot(1-t, t)
             if parallel and frame >= stop-transition:
+                if blend_amount < 1:
+                    # Keep a swept copy only in the overlap region. Both paths
+                    # reach the target coefficients before the checkpoint.
+                    t = _ease((frame-stop+transition+1)/transition)
+                    centers = [x+t*(y-x) for x, y in zip(source, target)]
+                    (sa, sb, sc), (sd, se, sf), (sg, sh_coef, sk) = coefficients(centers)
+                    sy1, sy2 = sa*sy1 - sb*sy2 + sc*pulse, sy1
+                    sz1, sz2 = sd*sz1 - se*sz2 + sf*pulse, sz1
+                    sw1, sw2 = sg*sw1 - sh_coef*sw2 + sk*pulse, sw1
                 vy1, vy2 = va*vy1 - vb*vy2 + vc*pulse, vy1
                 vz1, vz2 = vd*vz1 - ve*vz2 + vf*pulse, vz1
                 vw1, vw2 = vg*vw1 - vh*vw2 + vk*pulse, vw1
@@ -990,7 +1006,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     sample = ((1-weight)*sample + weight*incoming)*scale
                 else:
                     sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
-                if frame == stop-1:
+                if blend_amount < 1:
+                    swept = 3.4*(sy1 + .7*sz1 + .4*sw1)
+                    sample = swept + blend_amount*(sample-swept)
+                    if frame == stop-1:
+                        y1, y2, z1, z2, w1, w2 = (
+                            x+blend_amount*(y-x) for x, y in zip(
+                                (sy1, sy2, sz1, sz2, sw1, sw2), (vy1, vy2, vz1, vz2, vw1, vw2)))
+                elif frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
             if support and frame < stop:
                 strength = support
@@ -1136,6 +1159,7 @@ if __name__ == "__main__":
                         help="soften vocal fold closure and add air on phrase-final vowels")
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
+    parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
@@ -1244,6 +1268,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m or --nasal-n")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.short_vowels and not args.vowel_blend:
+        parser.error("--short-vowels requires --vowel-blend")
     if args.vowel_blend and not args.glottal:
         parser.error("--vowel-blend requires --glottal")
     if args.reentry_slide and not args.reattack:
@@ -1407,6 +1433,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.short_vowels:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
