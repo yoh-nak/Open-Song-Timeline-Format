@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 const r = JSON.parse(readFileSync(0, "utf8"));
 const caps = { protocol: "offline-singing/0.2", operation: "capabilities", engineId: "harmonic/1",
   range: { mode: "independent-phonemes/1", tailHistoryFrames: 256 },
-  supportedIPA: ["a"], formats: [{ rateHz: 48000, channels: 1, format: "s16le" }],
+  endPitchModes: ["hold-last-frame/1"], supportedIPA: ["a"], formats: [{ rateHz: 48000, channels: 1, format: "s16le" }],
   timing: { latencyFrames: 256, lookaheadFrames: 64, tailFrames: 960 } };
 const negotiated = r.protocol === caps.protocol;
 if (negotiated && r.operation === "capabilities") {
@@ -17,6 +17,8 @@ if (negotiated && r.operation === "capabilities") {
 
 function render() {
   const { pcm, protocol, requestId } = r;
+  if ("endPitch" in r && (!negotiated || !caps.endPitchModes.includes(r.endPitch)))
+    throw Error("unsupported end pitch mode");
   const samples = Buffer.alloc(2 * pcm.frameCount);
   const diagnostics = [];
   for (const e of r.phonemes) {
@@ -27,9 +29,10 @@ function render() {
     }
     const note = r.notes.find(n => n.id === e.resolvedNoteId);
     const curve = r.pitchCurves.find(c => c.targetNoteId === note.id);
-    let phase = 0, index = 0;
+    const hold = r.endPitch === "hold-last-frame/1" && e.startFrame < note.endFrame && note.endFrame < e.endFrame;
+    let phase = 0, index = 0, cents = 0;
     for (let f = e.startFrame; f < e.endFrame; ++f) {
-      let cents = 0;
+      if (!hold) cents = 0;
       if (curve && f >= note.startFrame && f < note.endFrame) {
         const points = curve.points;
         while (points[index + 1]?.frame <= f) ++index;
@@ -44,6 +47,7 @@ function render() {
     }
   }
   const reply = { protocol, requestId, pcm, voiceId: r.voice.id, supportedIPA: ["a"], diagnostics };
+  if ("endPitch" in r) reply.endPitch = r.endPitch;
   let output = samples;
   if (negotiated) {
     const { latencyFrames, lookaheadFrames, tailFrames } = caps.timing;

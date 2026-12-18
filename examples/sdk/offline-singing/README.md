@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[語尾の音高 / Pitch after note-off / Altura al final / 尾音音高](coda.md)
+
 [声部別の終端と余韻 / Voice endings / Final de cada voz / 分声部尾音](voice-ends.md)
 
 [WAV開始位置の固定 / Fixed WAV start / Inicio fijo / 固定起点](origin.md)

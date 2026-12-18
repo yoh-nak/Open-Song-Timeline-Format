@@ -6,6 +6,18 @@ import json
 from ._offline_singing import _accept, _require
 
 _VERSION = "offline-singing/0.2"
+_END_PITCH = "hold-last-frame/1"
+
+
+def _end_pitch_request(request):
+    """Only negotiate for a curved note crossed by one timed phoneme."""
+    curves = {c["targetNoteId"] for c in request["pitchCurves"]}
+    ends = {n["id"]: n["endFrame"] for n in request["notes"] if n["id"] in curves}
+    for event in request["phonemes"]:
+        end = ends.get(event["resolvedNoteId"])
+        if end is not None and event["startFrame"] < end < event["endFrame"]:
+            return dict(request, endPitch=_END_PITCH)
+    return request
 
 
 def _wire(value):
@@ -15,6 +27,10 @@ def _wire(value):
 def _prepare(request, caps, strict=False):
     _require(caps["protocol"] == _VERSION and caps["operation"] == "capabilities", "protocol mismatch")
     _require(isinstance(caps["engineId"], str) and caps["engineId"], "missing engine ID")
+    if "endPitch" in request:
+        modes = caps.get("endPitchModes")
+        _require(request["endPitch"] == _END_PITCH and isinstance(modes, list) and _END_PITCH in modes,
+                 f'{request["voice"]["id"]}: engine does not support {_END_PITCH}')
     shape = request["pcm"]
     expected = {k: shape[k] for k in ("rateHz", "channels", "format")}
     _require(any(_wire(fmt) == _wire(expected) for fmt in caps["formats"]), "incompatible PCM")
@@ -43,6 +59,7 @@ def _place(job, reply):
     _require(reply["engineId"] == caps["engineId"] and reply["supportedIPA"] == caps["supportedIPA"]
              and _wire(reply["timing"]) == _wire(timing) and _wire(reply["pcm"]) == _wire(job["pcm"]),
              "engine contract changed")
+    _require(reply.get("endPitch") == job.get("endPitch"), "end pitch acknowledgement mismatch")
     raw = base64.b64decode(reply["audio"], validate=True)
     start = 2 * timing["latencyFrames"]
     stop = start + 2 * job["pcm"]["frameCount"]

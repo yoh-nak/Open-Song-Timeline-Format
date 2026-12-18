@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Voice endings · offline-mix/2
 
+[語尾の音高 / Pitch after note-off / Altura al final / 尾音音高](coda.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_voice_ends.py) · [Host](negotiate.py) · [Projection](../../../sdk/python/src/ostf_sdk/_offline_singing.py) · [Reuse](reuse.py) · [Fixed origin](origin.md) · [Index](README.md)

@@ -1,5 +1,7 @@
 # Offline singing 0.2 · One vowel across several notes
 
+[語尾の音高 / Pitch after note-off / Altura al final / 尾音音高](coda.md)
+
 [二声の同期とミックス / Aligned mix / Mezcla sincronizada / 双声部混音](held-duet.md)
 
 [歌手切替と持続母音 / Singer switching / Cambio de voz / 切换歌手](switch.md)

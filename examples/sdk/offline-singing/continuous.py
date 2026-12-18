@@ -10,6 +10,7 @@ VOWELS = {"a": (770, 1230, 2650), "i": (300, 2250, 3050), "u": (330, 860, 2300),
           "e": (490, 1960, 2800), "o": (500, 940, 2490), "ɯ": (350, 1300, 2350)}
 STATE = struct.Struct("<9dI")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
+            endPitchModes=["hold-last-frame/1"],
             supportedIPA=[*VOWELS, "s"], formats=[dict(rateHz=RATE, channels=1, format="s16le")],
             timing=dict(latencyFrames=0, lookaheadFrames=0, tailFrames=480),
             range=dict(mode="causal-checkpoints/1", stateFormat="formant-state-le/1"))
@@ -36,6 +37,8 @@ def coefficients(frequencies):
 
 
 def render(job, caps=CAPS, vowels=VOWELS):
+    if "endPitch" in job and job["endPitch"] not in caps["endPitchModes"]:
+        raise ValueError("unsupported end pitch mode")
     shape = job["pcm"]
     origin = shape["startFrame"]
     end = origin + shape["frameCount"]
@@ -77,6 +80,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 target = vowels.get(following["symbol"])
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
+        hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
+        cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
             if target and target != source and frame >= stop - ahead:
                 # Move the three resonances without resetting the glottal phase.
@@ -84,7 +89,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 blend = t*t*(3-2*t)
                 frequencies = [x + blend*(y-x) for x, y in zip(source, target)]
                 (a, b, c), (d, e, f), (g, h, k) = coefficients(frequencies)
-            cents = 0
+            if not hold or frame >= stop:
+                cents = 0
             if curve and note["startFrame"] <= frame < note["endFrame"]:
                 points = curve["points"]
                 while index+1 < len(points) and points[index+1]["frame"] <= frame:
@@ -118,7 +124,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         state = STATE.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed)
-    return dict(protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
+    return dict(**({"endPitch": job["endPitch"]} if "endPitch" in job else {}),
+                protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
                 supportedIPA=caps["supportedIPA"], voiceId=job["voice"]["id"], requestId=job["requestId"],
                 pcm=shape, audio=base64.b64encode(audio).decode(), diagnostics=diagnostics,
                 checkpoints=checkpoints)

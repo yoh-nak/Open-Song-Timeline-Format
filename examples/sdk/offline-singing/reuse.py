@@ -25,6 +25,7 @@ def previous(folder, index):
     size = old["pcm"]["frameCount"] + old["capabilities"]["timing"]["tailFrames"]
     if (not 0 < size <= 32 * 48000 or old["requestId"] != _digest(old)
             or report["requestId"] != old["requestId"]
+            or report.get("endPitch") != old.get("endPitch")
             or report.get("voiceId") != old["voice"]["id"]
             or report.get("engineId") != old["capabilities"]["engineId"]
             or report["outputPcm"] != dict(old["pcm"], frameCount=size)):
@@ -96,6 +97,8 @@ def render(command, job, prior, exchange):
                      supportedIPA=caps["supportedIPA"], previousRequestId=prior[0]["requestId"],
                      diagnostics=[dict(e, code="unsupported-phoneme", action="silence")
                                   for e in job["unsupported"]], mode="reused")
+        if "endPitch" in job:
+            reply["endPitch"] = job["endPitch"]
         if plan:
             context, start, end = plan
             answer = exchange(command, context)

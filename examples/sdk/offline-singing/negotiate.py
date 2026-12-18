@@ -10,7 +10,7 @@ import wave
 
 from ostf_sdk._offline_singing import _project_score
 from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map
-from ostf_sdk._singing_transport import _VERSION, _prepare, _wire
+from ostf_sdk._singing_transport import _VERSION, _end_pitch_request, _prepare, _wire
 from reuse import previous_by_voice, render, validate_bodies
 
 
@@ -57,7 +57,7 @@ def _mix_pcm(plan, results):
 
 
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
-        ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False):
+        ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False, hold_end_pitch=False):
     requests, expansions = _project_score(source, holds, start_frame, voice_ends)
     routes = routes or {}
     voice_ids = {r["voice"]["id"] for r in requests}
@@ -79,8 +79,9 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             engines[command] = exchange(command, dict(protocol=_VERSION, operation="capabilities"))
         caps = engines[command]
         # Validate the advertised format and inventory before consulting any rule.
-        job = _prepare(request, caps, strict and not project)
+        projected = request
         if project:
+            _prepare(request, caps)
             projected, audit = _map_phones(request, caps, rules, choices)
             details = {"ipaDecisions": audit}
             changes = [choice.audit for (voice, _), choice in choices.items()
@@ -88,15 +89,18 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             if changes:
                 details["timingChanges"] = changes
             decisions.append(details)
-            job = _prepare(projected, caps, strict)
-        jobs.append((command, job))
+        if hold_end_pitch:
+            projected = _end_pitch_request(projected)
+        jobs.append((command, _prepare(projected, caps, strict)))
     mix_plan = _mix_plan(jobs, voice_ends) if mix else None
     if inspect_only:
         plans = [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"], pcm=j["pcm"],
                       outputPcm=_output_pcm(j), unsupported=j["unsupported"]) for _, j in jobs]
         for plan, audit in zip(plans, decisions):
             plan.update(audit)
-        for plan in plans:
+        for plan, (_, job) in zip(plans, jobs, strict=True):
+            if "endPitch" in job:
+                plan["endPitch"] = job["endPitch"]
             if mix:
                 plan["mixPcm"] = mix_plan["pcm"]
             if plan["voiceId"] in expansions:
@@ -128,6 +132,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--hold-end-pitch", action="store_true",
+                        help="keep the last in-note pitch through a phoneme crossing the note end")
     parser.add_argument("--voice-ends", action="store_true",
                         help="end each voice at its last note or phoneme before appending its own tail")
     parser.add_argument("--start-frame", type=int, help="absolute 48 kHz WAV origin at or before all notes and phones")
@@ -155,4 +161,4 @@ if __name__ == "__main__":
     choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
     print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
                          args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame,
-                         args.voice_ends), indent=2))
+                         args.voice_ends, args.hold_end_pitch), indent=2))
