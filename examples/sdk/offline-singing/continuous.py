@@ -942,6 +942,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             breath = min(576, history[0] // 2, (stop - start) // 2)
         sh = symbol == "ɕ"
         voiced_z = symbol == "z"
+        # A rest resets the vocal tract, but repeated vowels must not replay
+        # the same turbulence. Seek a separate stream at the absolute frame.
+        timed_air = caps.get("glottalAirClock") and symbol in vowels
+        if timed_air:
+            flow_seed = _friction_seed(initial_seed ^ 0x7183BA25, start)
         if friction_clock and (voiced_z or symbol == "s"):
             friction_seed = _friction_seed(initial_seed, start)
         tap = symbol == "ɾ"
@@ -1571,7 +1576,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     softness = release_weight*end_weight*_ease(1 - (swell_end-frame)/ending)
                 if frame < start + onset:
                     softness = .85 * air_weight * (1 - _ease((frame-start+1)/onset))
-                drive = glottal_pulse(phase, seed / 2**31 - 1, softness)
+                if timed_air:
+                    flow_seed = (22695477*flow_seed + 1) & 0xffffffff
+                drive = glottal_pulse(phase, (flow_seed if timed_air else seed) / 2**31 - 1, softness)
             else:
                 drive = 2*phase - 1
                 if phase < step:
@@ -2486,7 +2493,10 @@ if __name__ == "__main__":
     if args.phrase_air:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phraseair/1", phraseAir=True)
     if args.breath_variation:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathvariation/1",
+        suffix = "-breathvariation2/1" if args.long_breath else "-breathvariation/1"
+        if args.long_breath:
+            caps = dict(caps, glottalAirClock=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+breath-variation/1"))
     if args.reentry_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-reentryslide/1",

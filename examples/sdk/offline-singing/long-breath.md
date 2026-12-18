@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --long-breath
 
+[母音の気流音 / Vowel airflow / Aire en las vocales / 元音气流声](glottal-air.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_long_breath.py) · [Engine](continuous.py) · [Short rests](rest-dynamics.md) · [Index](README.md)
