@@ -1095,6 +1095,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
         rest_taper = min(144, (swell_end-swell_start)//2) if rest_blend else 0
         taper_depth = _ease(2*rest_blend)
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
+        exhale = 0
+        if (caps.get("breathRelease") and symbol in vowels and ending and last_gate == ordinal
+                and stop == swell_end and ordinal+1 < len(events)):
+            gap = events[ordinal+1]["startFrame"]-stop
+            if gap > 0:
+                # The rest resets the tract. Bring the residual oscillation to
+                # zero inside this vowel, without adding samples in the gap.
+                rest_taper = min(RATE//200, max(1, (stop-start)//2))
+                taper_depth = 1.
+                if soften:
+                    exhale = min(RATE*60//1000, ending, (stop-start)//2)
+                    air_share = _ease((gap-ENTRY_DRY)/(RATE*.13))*_ease(exhale/(RATE*.05))
+                    release_seed = _friction_seed(initial_seed, stop-exhale)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(tap_from or source)
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
         closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
@@ -1231,6 +1244,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if air_weight < 1:
                     voiced += (1-voiced)*(1-air_weight)
                 pulse = voiced*pulse + onset_level*_ease(t/.21)*(1-voiced)*air
+            if exhale and stop-exhale <= frame < stop:
+                # As closure weakens, a small continuous air component remains
+                # through the closed phase. It follows the vowel's own tract.
+                release_seed = (1664525*release_seed + 1013904223) & 0xffffffff
+                amount = air_share*_ease((frame-stop+exhale+1)/exhale)
+                pulse = (1-.42*amount)*pulse + .16*amount*excitation*(release_seed/2**31-1)
             friction = 0.
             if plosive and frame < stop:
                 if not voiced_stop:
@@ -1553,6 +1572,8 @@ if __name__ == "__main__":
                         help="add timed IPA ɸ with lip friction and breath release")
     parser.add_argument("--phrase-dynamics", action="store_true",
                         help="shape contiguous singing, held vowels and phrase endings")
+    parser.add_argument("--breath-release", action="store_true",
+                        help="let phrase-final vowels turn to air inside the gate before rests")
     parser.add_argument("--soft-ending", action="store_true",
                         help="soften vocal fold closure and add air on phrase-final vowels")
     parser.add_argument("--vowel-entry", action="store_true",
@@ -1740,6 +1761,8 @@ if __name__ == "__main__":
         parser.error("--reattack needs a nonempty event ID and --vowel-entry")
     if args.vowel_entry and not args.phrase_dynamics:
         parser.error("--vowel-entry requires --phrase-dynamics")
+    if args.breath_release and not args.soft_ending:
+        parser.error("--breath-release requires --soft-ending")
     if args.soft_ending and not args.phrase_dynamics:
         parser.error("--soft-ending requires --phrase-dynamics")
     if args.phrase_dynamics and not args.glottal:
@@ -1844,6 +1867,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(
                         PHRASE_END+FULL_REST, caps["timing"]["lookaheadFrames"])))
+    if args.breath_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathrelease/1",
+                    breathRelease=True)
     if args.soft_ending:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
     if args.syllable_slide:
