@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[母音の急な減衰](../examples/sdk/offline-singing/vowel-gaps.md#levels) を develop の c6c97aac5 で検証。Windows で check_level_dips.py と関連3件が通過。24、30 dBの減衰を22.97、29.87 dBと測定。12 dBと緩やかなフェードは対象外。完全無音との重複なし。聴感、実機DAW、リアルタイムは未検証。次は5ミリ秒の測定枠からずれた区間の検出精度を検証する。
+
 [母音の無音区間](../examples/sdk/offline-singing/vowel-gaps.md) を develop の 41892d495 で検証。Windows で check_vowel_gaps.py と関連3件が通過。人工的な96、96、480フレームの無音を検出し、95フレームは除外。ノート境界をまたぐ1件を含む。音程推定2件を保留。微小音量、聴感、実機DAW・リアルタイムは未検証。次は微小音量と完全無音を分けて検証する。
 
 [音程判定の保留](../examples/sdk/offline-singing/compare-pitch.md#confidence) を develop の 331f4e047 で検証。Windows で check_pitch_confidence.py と関連2件が通過。目標純音8件を測定し、2倍・3倍の周波数16件と雑音2件は判定保留。未対応母音3イベントの6か所で音程差を省略。任意の雑音、歌唱品質、実機DAW、リアルタイムは未検証。次は持続母音内の短い音切れを検証する。

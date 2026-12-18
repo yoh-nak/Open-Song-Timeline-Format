@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLevelDips": {
+    "branch": "develop",
+    "verifiedCommit": "c6c97aac5bae209098dc52d768a3455c0a279cb8",
+    "scope": "OSTF 6.0.0 experimental offline-vowel-gaps/1 --level-dips in examples/sdk/offline-singing/vowel_gaps.py",
+    "guide": "examples/sdk/offline-singing/vowel-gaps.md#levels",
+    "checks": "Windows check_level_dips.py, check_vowel_gaps.py, check_pitch_comparison.py and check_pitch_confidence.py passed. CLI output, local links and anchors checked.",
+    "result": "Applied 24 and 30 dB attenuation measured as 22.97 and 29.87 dB, including a note join. 12 dB, low reference and fade excluded. Exact zeros take priority. Default report unchanged.",
+    "unverified": "5 ms block alignment can miss changes. No audibility, automatic repair, language quality, commercial DAW or real-time assessment.",
+    "next": "Run python examples/sdk/offline-singing/check_level_dips.py with sdk/python/src on PYTHONPATH. Evaluate sensitivity to off-grid attenuation and boundary precision."
+  },
   "offlineSingingVowelGaps": {
     "branch": "develop",
     "verifiedCommit": "41892d495feba4a1aaf1a10307b88c771f97201a",
