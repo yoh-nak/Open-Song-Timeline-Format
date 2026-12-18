@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[鼻音 m と n の比較 / Contrast m and n / Contraste m y n / 对比鼻音 m 与 n](nasal-n.md)
+
 [鼻音 m / Voiced m / Nasal m / 鼻音 m](nasal.md)
 
 [子音 s と母音の接続 / Sibilant onset / Fricción de la s / 擦音衔接](sibilant.md)

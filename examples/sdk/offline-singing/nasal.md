@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --nasal-m
 
+[鼻音 m と n の比較 / Contrast m and n / Contraste m y n / 对比鼻音 m 与 n](nasal-n.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_nasal.py) · [Glottal source](glottal.md) · [Index](README.md)
