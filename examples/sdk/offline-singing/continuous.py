@@ -298,6 +298,7 @@ T_RELEASE = RATE * 22 // 1000
 TS_RELEASE = RATE * 76 // 1000
 LIP_BAND = _friction_band(3200, 4100)
 Z_TRACT = (360, 1750, 2800)
+TAP_TRACT = (470, 1550, 2600)
 S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
 PALATAL_BANDS = (_friction_band(3350, 1600), _friction_band(5400, 2250))
 
@@ -325,6 +326,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    tap_r = state_format.endswith("+tap-r/1")
+    state_format = state_format.removesuffix("+tap-r/1")
     rest_dynamics = state_format.endswith("+rest-dynamics/1")
     state_format = state_format.removesuffix("+rest-dynamics/1")
     phrase_ids = {u["id"]: u.get("phraseId") for u in job["units"]} if rest_dynamics else {}
@@ -344,6 +347,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     slide_phones = set(nasals) if nasal_slide else set()
     if z_slide:
         slide_phones.add("z")
+    if tap_r:
+        slide_phones.add("ɾ")
     base_format = state_format.removesuffix("+nasal-slide/1")
     palatal = base_format.endswith("+palatal/1")
     base_format = base_format.removesuffix("+palatal/1")
@@ -478,6 +483,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             breath = min(576, history[0] // 2, (stop - start) // 2)
         sh = symbol == "ɕ"
         voiced_z = symbol == "z"
+        tap = symbol == "ɾ"
         into_z = False
         if sh or voiced_z or (shaped_s and symbol == "s"):
             # Local filters start and end inside the consonant. Checkpoints
@@ -552,16 +558,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     target = vowels.get(following["symbol"])
                     if target:
                         air_out = transition
-        if voiced_z:
+        if tap or voiced_z:
             # Retain glottal phase through the constriction. Open the tract
             # only for an adjacent vowel inside the existing 18 ms lookahead.
-            source = Z_TRACT
+            source = TAP_TRACT if tap else Z_TRACT
             transition = min(864, (stop-start)//2)
             if ordinal + 1 < len(events):
                 following = events[ordinal+1]
                 if following["startFrame"] == stop and following["alphabet"] == "ipa":
                     target = vowels.get(following["symbol"])
-            if z_blend:
+            if tap:
+                # One tongue contact near the following vowel. Compress both
+                # sides together on short gates, leaving the pulse clock intact.
+                contact_span = min(RATE*22//1000, stop-start)
+                contact_end = stop-min(RATE*6//1000, (stop-start-contact_span)//2)
+            elif z_blend:
                 attack_level = .27/.66 if history[z_index] else 0.
                 z_ramp = min(RATE*22//1000, (stop-start)/2)
                 opening_span = min(RATE*32//1000, (stop-start)/2) if target else fall
@@ -609,6 +620,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     target = Z_TRACT
                     into_z = (z_blend and not nasal and transition >= RATE//100
                               and following["endFrame"]-stop >= RATE*36//1000)
+                elif next_symbol == "ɾ" and tap_r:
+                    transition = min(864, (stop-start)//2)
+                    target = TAP_TRACT
                 elif next_symbol in air_phones:
                     release = min(720, (stop-start)//2)
                 elif next_symbol in nasals or (nasal and next_symbol in vowels):
@@ -637,7 +651,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         ending = 0
         end_weight = 1.
         rest_blend = 0.
-        if glottal and (symbol in vowels or nasal or voiced_z) and (
+        if glottal and (symbol in vowels or nasal or voiced_z or tap) and (
                 last_gate + 1 == len(events) or events[last_gate+1]["startFrame"] > swell_end):
             # The final breath can start before a short last note.
             release = min(864, (swell_end-swell_start)//2)
@@ -816,7 +830,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
-            if nasal or next_attenuation is not None:
+            if tap and contact_end-contact_span <= frame < contact_end:
+                distance = min(contact_end-frame-.5, frame+.5-contact_end+contact_span)
+                contact = _ease(3*distance/contact_span)
+                # Tongue contact damps upper resonances more than the low voice bar.
+                sample = 3.4*((1-.74*contact)*y1 + (1-.96*contact)*(.7*z1 + .4*w1))
+            elif nasal or next_attenuation is not None:
                 sample = 3.4 * ((1 - reduction[0])*y1 + (.7 - reduction[1])*z1
                                 + (.4 - reduction[2])*w1)
             else:
@@ -998,6 +1017,7 @@ if __name__ == "__main__":
                         help="render timed IPA ɕ with continuous palatal friction")
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
+    parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
@@ -1035,6 +1055,8 @@ if __name__ == "__main__":
         parser.error("--high-vowels requires --glottal")
     if args.vibrato_level and not args.vibrato:
         parser.error("--vibrato-level requires --vibrato")
+    if args.tap_r and not args.glottal:
+        parser.error("--tap-r requires --glottal")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
     if args.z_slide and not args.fricative_z:
@@ -1194,6 +1216,10 @@ if __name__ == "__main__":
     if args.rest_dynamics:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restdynamics/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-dynamics/1"))
+    if args.tap_r:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tap-r/1",
+                    supportedIPA=[*caps["supportedIPA"], "ɾ"],
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-r/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

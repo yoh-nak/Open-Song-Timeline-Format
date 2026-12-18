@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[ラ行のはじき音 / Voiced tap / Vibrante simple / 浊闪音](tap-r.md)
+
 [休符とフレーズの強弱 / Dynamics across rests / Dinámica entre pausas / 停顿与乐句力度](rest-dynamics.md)
 
 [休符後の母音 / Vowel entry after rests / Vocal tras una pausa / 停顿后元音起音](rest-entry.md)
