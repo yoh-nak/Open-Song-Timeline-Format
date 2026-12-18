@@ -39,7 +39,29 @@ def vowel_mask(job, size):
     return mask
 
 
-def preview(left, right, *, masks=None):
+def protect_rests(job, mask):
+    """Reserve the release before each internal gap, independently per voice."""
+    origin = job["pcm"]["startFrame"]
+    end = origin
+    releases = []
+    phrase_start = origin
+    for phone in sorted(job["phonemes"], key=lambda p: p["startFrame"]):
+        gap = phone["startFrame"]-end
+        if end > origin and gap > 0:
+            # Leave at least the final 40 ms dry. Longer spaces allow a
+            # gentler release, up to 120 ms. Never extend the note itself.
+            span = min(RATE*120//1000, max(RATE*40//1000, gap+RATE*30//1000))
+            stop = end-origin
+            start = max(phrase_start-origin, stop-span)
+            mask[start:stop] = bytes(stop-start)
+            releases.append(start)
+        if gap > 0:
+            phrase_start = phone["startFrame"]
+        end = max(end, phone["endFrame"])
+    return releases
+
+
+def preview(left, right, *, masks=None, releases=()):
     if not left or len(left) != len(right):
         raise ValueError("expected two nonempty aligned stems of equal length")
     # Estimate interference in a centred 40 ms window every 5 ms. The
@@ -53,6 +75,13 @@ def preview(left, right, *, masks=None):
     release = n
     if masks is not None:
         release = min(mask.rfind(b"\1")+1 for mask in masks)
+    # Ease out over 80 ms before the protected region. Overlapping
+    # releases use the earliest fade without multiplying attenuation.
+    tapers = {}
+    fade_frames = RATE*80//1000
+    for stop in releases:
+        for k in range(max(0, (stop-fade_frames)//hop-1), stop//hop+1):
+            tapers[k] = min(tapers.get(k, 1.), max(0., (stop-k*hop-hop)/fade_frames))
     gains = []
     valid = []
     for center in range(0, n+hop, hop):
@@ -90,7 +119,7 @@ def preview(left, right, *, masks=None):
                 end += 1
             mean = sum(gains[first:end])/(end-first)
             for k in range(first, end):
-                fade = min(1., (k-first)/4, (end-1-k)/4,
+                fade = min(tapers.get(k, 1.), (k-first)/4, (end-1-k)/4,
                            (release-k*hop-hop-RATE*.22)/(RATE*.1))
                 gains[k] = max(-1.8, min(3.5, gains[k]-mean))*fade**2*(3-2*fade)
             first = end
@@ -118,7 +147,7 @@ def preview(left, right, *, masks=None):
     return [round(v*scale) for v in out]
 
 
-def save(folder, *, vowels_only=False):
+def save(folder, *, vowels_only=False, phrase_ends=False):
     plan = json.loads((folder / "mix.json").read_bytes())
     n = plan["pcm"]["frameCount"]
     if (plan["format"] != "offline-mix/1" or plan["divisor"] != 2
@@ -127,7 +156,8 @@ def save(folder, *, vowels_only=False):
             or plan["pcm"]["format"] != "s16le"):
         raise ValueError("expected an aligned two-voice offline-mix/1")
     masks = None
-    if vowels_only:
+    releases = []
+    if vowels_only or phrase_ends:
         from reuse import previous
         stems, masks = [], []
         for i, stem in enumerate(plan["stems"]):
@@ -139,14 +169,19 @@ def save(folder, *, vowels_only=False):
                     or len(pcm) != 2*n):
                 raise ValueError("preview stem does not match mix plan")
             stems.append(struct.unpack(f"<{n}h", pcm))
-            masks.append(vowel_mask(job, n))
+            mask = vowel_mask(job, n)
+            if phrase_ends:
+                releases.extend(protect_rests(job, mask))
+            masks.append(mask)
         left, right = stems
     else:
         left, right = [read_stem(folder / f"{i}.wav") for i in range(2)]
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
-    result = preview(left, right, masks=masks)
+    result = preview(left, right, masks=masks, releases=releases)
     name = "vowels.wav" if vowels_only else "preview.wav"
+    if phrase_ends:
+        name = "phrases.wav"
     with wave.open(str(folder / name), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "NONE"))
         stream.writeframes(struct.pack(f"<{len(result)}h", *result))
@@ -158,5 +193,7 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--vowels-only", action="store_true",
                         help="protect consonants using both verified render receipts")
+    parser.add_argument("--phrase-ends", action="store_true",
+                        help="include vowel protection and preserve releases before internal rests")
     args = parser.parse_args()
-    save(args.folder, vowels_only=args.vowels_only)
+    save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends)

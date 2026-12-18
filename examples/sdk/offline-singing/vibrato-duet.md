@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --vibrato-rate
 
+[休符前の語尾 / Pre-rest releases / Finales antes de pausas / 休止前的尾音](staggered-preview.md)
+
 [子音と語尾の保護 / Vowel-only preview / Solo vocales / 仅处理元音](vowel-preview.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

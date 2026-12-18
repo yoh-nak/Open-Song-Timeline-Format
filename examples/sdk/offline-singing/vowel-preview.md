@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --vowels-only
 
+[休符前の語尾 / Pre-rest releases / Finales antes de pausas / 休止前的尾音](staggered-preview.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Preview](duet_preview.py) · [JA/ES test](check_vowel_preview.py) · [G4 test](check_vibrato_duet.py) · [Duet](vibrato-duet.md) · [Index](README.md)
