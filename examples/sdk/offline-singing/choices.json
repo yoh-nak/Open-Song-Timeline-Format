@@ -1,0 +1,40 @@
+{
+  "format": "ipa-choice/1",
+  "choices": [
+    {
+      "voiceId": "voice.lead",
+      "unitId": "u.1",
+      "language": "es",
+      "eventIds": [
+        "a.lead.1"
+      ],
+      "sourceSymbols": [
+        "ɑ"
+      ]
+    },
+    {
+      "voiceId": "voice.lower",
+      "unitId": "u.1",
+      "language": "en",
+      "eventIds": [
+        "a.lower.1"
+      ],
+      "sourceSymbols": [
+        "ɑ"
+      ]
+    },
+    {
+      "voiceId": "voice.lead",
+      "unitId": "u.2",
+      "language": "ja",
+      "eventIds": [
+        "s.lead.2",
+        "a.lead.2"
+      ],
+      "sourceSymbols": [
+        "s",
+        "u"
+      ]
+    }
+  ]
+}

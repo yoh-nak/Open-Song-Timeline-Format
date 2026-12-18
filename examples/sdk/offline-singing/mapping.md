@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Singer switching
 
+[声部別の発音選択 / IPA alternatives / Variantes de pronunciación / 分声部选择发音](choices.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 
 [Score](mixed.ostf) · [Rules](compact.json) · [Host](negotiate.py) · [Projection](../../../sdk/python/src/ostf_sdk/_singing_mapping.py) · [Engine](continuous.py) · [Checks](check_mapping.py)

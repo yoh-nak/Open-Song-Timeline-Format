@@ -7,7 +7,7 @@ import sys
 import wave
 
 from ostf_sdk._offline_singing import _requests
-from ostf_sdk._singing_mapping import _map_phones, _read_map
+from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map
 from ostf_sdk._singing_transport import _VERSION, _prepare, _wire
 from reuse import previous, render
 
@@ -17,12 +17,15 @@ def exchange(command, message):
     return json.loads(result.stdout)
 
 
-def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None):
+def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
+        ipa_choices=None):
     requests = _requests(source)
     routes = routes or {}
     if set(routes) - {r["voice"]["id"] for r in requests}:
         raise ValueError("unknown voice route")
     rules = _read_map(ipa_map) if ipa_map is not None else {}
+    choices = _choices(requests, ipa_choices) if ipa_choices is not None else {}
+    project = ipa_map is not None or ipa_choices is not None
     decisions = []
     engines = {}
     jobs = []
@@ -34,9 +37,9 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             engines[command] = exchange(command, dict(protocol=_VERSION, operation="capabilities"))
         caps = engines[command]
         # Validate the advertised format and inventory before consulting any rule.
-        job = _prepare(request, caps, strict and ipa_map is None)
-        if ipa_map is not None:
-            projected, audit = _map_phones(request, caps, rules)
+        job = _prepare(request, caps, strict and not project)
+        if project:
+            projected, audit = _map_phones(request, caps, rules, choices)
             decisions.append(audit)
             job = _prepare(projected, caps, strict)
         jobs.append((command, job))
@@ -50,7 +53,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
     results = [render(cmd, job, old, exchange) for (cmd, job), old in zip(jobs, prior)]
     dest.mkdir(parents=True, exist_ok=False)
     for index, (job, report, placed) in enumerate(results):
-        if ipa_map is not None:
+        if project:
             report["ipaDecisions"] = decisions[index]
         for name, data in (("request", job), ("report", report)):
             (dest / f"{index}.{name}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False),
@@ -63,6 +66,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--ipa-choices", type=Path, help="select authored IPA per voice and unit")
     parser.add_argument("--ipa-map", type=Path, help="trusted ipa-map/1 rules for this render")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory with receipts")
@@ -80,5 +84,6 @@ if __name__ == "__main__":
         routes[voice] = argv
     default = args.engine or [sys.executable, str(Path(__file__).with_name("tone.py"))]
     mapping = args.ipa_map.read_bytes() if args.ipa_map is not None else None
+    choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
     print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
-                         args.inspect, args.reuse, mapping), indent=2))
+                         args.inspect, args.reuse, mapping, choices), indent=2))
