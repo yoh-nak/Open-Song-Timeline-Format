@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --syllable-slide + --close-join + --vowel-blend
 
+[s と母音の共鳴 / s and vowel resonance / s y resonancia / s 与元音共鸣](sibilant-support.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_brief_slide.py) · [Engine](continuous.py) · [200 ms](slide-close.md) · [Index](README.md)

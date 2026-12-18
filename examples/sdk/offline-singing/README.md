@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[s と母音の共鳴 / s and vowel resonance / s y resonancia / s 与元音共鸣](sibilant-support.md)
+
 [短いスライド / Short slides / Deslizamientos breves / 短滑音](brief-slide.md)
 
 [下降と上昇 / Falling and rising / Descenso y ascenso / 下行与上行](slide-close.md)

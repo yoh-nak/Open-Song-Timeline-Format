@@ -654,7 +654,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     vibrato = "-vibrato-" in caps["engineId"] or caps["engineId"].endswith("-vibrato/1")
     high_vowels = "-highvowels" in caps["engineId"]
     level_vibrato = "-viblevel" in caps["engineId"]
-    shaped_s = caps["engineId"].endswith("-sibilant/1")
+    shaped_s = caps.get("shapedS", caps["engineId"].endswith("-sibilant/1"))
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     supported_nasals = {s for s, flag in (("m", "nasalSupport"), ("n", "nasalNSupport"))
                         if s in nasals and caps.get(flag)}
@@ -2515,6 +2515,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-syllablelevel/1",
                     syllableBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*200//1000))
+    # Earlier combined engines lost the s filter whenever another option
+    # followed its ID suffix. Keep their cached PCM distinct and preserve
+    # the legacy standalone identifier and checkpoint layout.
+    if args.sibilant and not caps["engineId"].endswith("-sibilant/1"):
+        caps = dict(caps, shapedS=True, engineId=caps["engineId"].replace("-sibilant-", "-sibilant2-"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
