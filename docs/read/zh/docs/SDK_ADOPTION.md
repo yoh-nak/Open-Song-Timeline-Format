@@ -572,6 +572,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_
 
 已知的文档资源表也会拒绝资源类型错误的绑定。例如，DSP 文档需要 DSP 资源绑定。报告指出清单中的行和资源 ID，宿主可据此区分错误声明与资源缺少绑定。
 
+素材声明缺失、文档资源表缺失和重复绑定会在清单相应行报告不同原因。仍可查看已验证的乐谱概览。编辑或渲染前须修正包并重新执行预检。
+
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。

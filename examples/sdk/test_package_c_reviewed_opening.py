@@ -55,7 +55,7 @@ def with_opaque_companion(archive, role, required, *, family="org.example.layout
 
 
 
-def with_shared_resource_id(archive, *, bind_dsp, dsp_metadata=None, binding_kind="dspResource"):
+def with_shared_resource_id(archive, *, bind_dsp, dsp_metadata=None, binding_override=None, duplicate_binding=False):
     """Keep the same resource ID in distinct local document namespaces."""
     output = BytesIO()
     with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
@@ -93,8 +93,11 @@ def with_shared_resource_id(archive, *, bind_dsp, dsp_metadata=None, binding_kin
             "sha256": sha256(expression_bytes).hexdigest(), "required": False,
         })
         if bind_dsp:
-            manifest["bindings"].append({"documentPath": dsp_descriptor["path"], "resourceKind": binding_kind,
-                                         "resourceId": resource["id"], "assetId": state["id"]})
+            binding = {"documentPath": dsp_descriptor["path"], "resourceKind": "dspResource",
+                       "resourceId": resource["id"], "assetId": state["id"], **(binding_override or {})}
+            manifest["bindings"].append(binding)
+            if duplicate_binding:
+                manifest["bindings"].append(binding)
         changed = {"manifest.json": json.dumps(manifest).encode(), score_descriptor["path"]: score_bytes,
                    production_descriptor["path"]: production_bytes, dsp_descriptor["path"]: dsp_bytes}
         for entry in incoming.infolist():
@@ -179,6 +182,9 @@ def main():
     unpinned = lib.ostf_package_preflight_opening_v1
     unpinned.argtypes = [*prefix, *outputs]
     unpinned.restype = c.c_int32
+    strict_assets = lib.ostf_package_preflight_external_assets_v1
+    strict_assets.argtypes = [*prefix, *outputs]
+    strict_assets.restype = c.c_int32
 
     archive = args.archive.read_bytes()
     preset = args.preset.read_bytes()
@@ -369,8 +375,21 @@ def main():
         for field, bad_value in (("sha256", "0" * 64), ("mediaType", "application/json"), ("byteLength", 13))
     }
     invalid_bindings["binding-resource-kind"] = (
-        with_shared_resource_id(archive, bind_dsp=True, binding_kind="expressionResource"),
+        with_shared_resource_id(archive, bind_dsp=True, binding_override={"resourceKind": "expressionResource"}),
         {**expected_binding_finding, "cause": "Binding resource kind disagrees with the document registry."},
+    )
+    for case, override, cause in (
+        ("binding-asset-missing", {"assetId": "missing-asset"}, "Binding asset ID is not declared."),
+        ("binding-document-missing", {"documentPath": "absent.json"}, "Binding document has no declared resource registry."),
+    ):
+        invalid_bindings[case] = (
+            with_shared_resource_id(archive, bind_dsp=True, binding_override=override),
+            {**expected_binding_finding, "cause": cause},
+        )
+    invalid_bindings["binding-duplicate"] = (
+        with_shared_resource_id(archive, bind_dsp=True, duplicate_binding=True),
+        {**expected_binding_finding, "pointer": f"/bindings/{binding_index + 1}",
+         "cause": "Binding resource is declared more than once for this document and kind."},
     )
     for case, (changed, expected_finding) in invalid_bindings.items():
         changed_pin = sha256(changed).hexdigest()
@@ -385,6 +404,13 @@ def main():
             assert report["operations"]["readScore"]["status"] == "ready"
             assert all(report["operations"][op]["status"] == "blocked"
                        for op in ("read", "edit", "preview", "offlineRender", "realTime"))
+        if case in ("binding-asset-missing", "binding-document-missing", "binding-duplicate"):
+            guard = c.create_string_buffer(b"guard")
+            initial = guard.raw
+            size = c.c_uint64()
+            code = strict_assets(changed, len(changed), c.byref(verified), 1, c.byref(limit),
+                                 guard, len(guard), c.byref(size))
+            assert code == 6 and guard.raw == initial, (case, code)
         mismatched_bindings[case] = (changed, changed_pin, native_report, script_report)
 
     encoded_archives = {kind: [b64encode(blob).decode("ascii"), pin]

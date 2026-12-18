@@ -91,7 +91,7 @@ void rejectDuplicateKeys(const std::string& source, const jsoncons::json_options
     }
 }
 
-void decodeBindings(const Json& root, OstfpManifestProjection& manifest) {
+void decodeBindings(const Json& root, OstfpManifestProjection& manifest, detail::OpeningAssetContext* opening) {
     const auto& rows = required(root, "bindings");
     if (!rows.is_array()) invalid();
     std::unordered_set<std::string_view> documents{manifest.score.path};
@@ -102,10 +102,18 @@ void decodeBindings(const Json& root, OstfpManifestProjection& manifest) {
     for (const auto& row : rows.array_range()) {
         OstfpResourceBinding binding{text(row, "documentPath"), text(row, "resourceKind"),
             text(row, "resourceId"), text(row, "assetId")};
-        if (!documents.count(binding.documentPath) || !assets.count(binding.assetId) ||
-            binding.resourceKind.empty() || binding.resourceId.empty() ||
-            !keys.emplace(binding.documentPath, binding.resourceKind, binding.resourceId).second) invalid();
+        if (binding.resourceKind.empty() || binding.resourceId.empty()) invalid();
+        const char* cause = nullptr;
+        if (!assets.count(binding.assetId)) cause = "Binding asset ID is not declared.";
+        else if (!documents.count(binding.documentPath)) cause = "Binding document has no declared resource registry.";
+        else if (!keys.emplace(binding.documentPath, binding.resourceKind, binding.resourceId).second)
+            cause = "Binding resource is declared more than once for this document and kind.";
+        if (cause) {
+            if (!opening) invalid();
+            opening->invalidBinding.emplace(manifest.bindings.size(), cause);
+        }
         manifest.bindings.push_back(std::move(binding));
+        if (cause) break;
     }
 }
 
@@ -248,12 +256,12 @@ ByteSequence readAsset(const OstfpStoredZipInspection& archive, SelectAsset sele
 }
 
 namespace {
-OstfpManifestProjection projectManifest(const Json& root) {
+OstfpManifestProjection projectManifest(const Json& root, detail::OpeningAssetContext* opening = nullptr) {
     const auto& score = required(root, "score");
     OstfpManifestProjection manifest{text(root, "packageFormat"), text(root, "packageVersion"), text(score, "format"),
         text(score, "version"), member(score, nullptr), members(root, "documents", nullptr),
         members(root, "assets", "sizeBytes", false, true), members(root, "history", "byteLength", true)};
-    decodeBindings(root, manifest);
+    decodeBindings(root, manifest, opening);
     return manifest;
 }
 
@@ -285,7 +293,7 @@ OstfpDeclaredVersions declaredVersions(const Json& root) {
 }
 
 OstfpManifestProjection decodeOstfpManifestJson(const ByteSequence& manifest) {
-    return readManifestJson(manifest, projectManifest);
+    return readManifestJson(manifest, [](const Json& root) { return projectManifest(root); });
 }
 
 OstfpExternalAssetAssessment preflightOstfpExternalAssets(const OstfpStoredZipInspection& archive,
@@ -319,7 +327,7 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     std::unordered_set<std::string> declaredIds;
     auto score = detail::verifyManifestMembers(archive, [&](const ByteSequence& manifest) {
         return readManifestJson(manifest, [&](const Json& root) {
-            auto local = projectManifest(root);
+            auto local = projectManifest(root, opening);
             if (opening) {
                 opening->scorePath = local.score.path;
                 opening->scoreSha256 = local.score.sha256;
@@ -501,6 +509,12 @@ void inspectOpeningBindings(detail::OpeningAssetContext& opening, const Json& ro
 std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, OpeningAssetContext& opening,
     const std::string& scoreVersion, std::uint64_t maxMemberBytes) {
+    const auto bindingFinding = [&]() {
+        const auto [index, cause] = *opening.invalidBinding;
+        return OpeningCompanionFinding{"manifest.json", "/bindings/" + std::to_string(index),
+            cause, opening.bindings[index].resourceId};
+    };
+    if (opening.invalidBinding) return bindingFinding();
     struct RetainedRegionReference {
         std::string documentPath;
         std::string pointer;
@@ -822,11 +836,7 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return OpeningCompanionFinding{document.path, {}, "Expected a companion JSON object."};
         }
     }
-    if (opening.invalidBinding) {
-        const auto [index, cause] = *opening.invalidBinding;
-        return OpeningCompanionFinding{"manifest.json", "/bindings/" + std::to_string(index),
-            cause, opening.bindings[index].resourceId};
-    }
+    if (opening.invalidBinding) return bindingFinding();
     for (const auto& binding : renderRegions) {
         const auto unresolved = [&](const char* cause) {
             return OpeningCompanionFinding{binding.documentPath, binding.pointer,

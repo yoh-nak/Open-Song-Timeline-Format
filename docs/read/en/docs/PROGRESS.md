@@ -470,7 +470,7 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [3501–3518](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 OSTFP resource kind diagnostics |
+| [3501–3519](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 Diagnose missing and repeated OSTFP bindings |
 | [3401–3500](PROGRESS-035.md) | — | Use the reviewed OSTFP identity before reading retained delivery files |
 | [3301–3400](PROGRESS-034.md) | — | Reverify the same OSTF-derived Tuning state in two DAWs |
 | [3201–3300](PROGRESS-033.md) | — | Verify saved gain steps and filter/delay processing order |

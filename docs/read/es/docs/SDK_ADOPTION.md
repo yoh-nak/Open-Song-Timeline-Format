@@ -572,6 +572,8 @@ Puede existir una vinculación local aunque la declaración del recurso y el arc
 
 Un registro de documento conocido también rechaza una vinculación con un tipo de recurso incorrecto. Por ejemplo, un documento DSP requiere una vinculación de recursos DSP. El informe identifica la fila del manifiesto y el ID del recurso para distinguir una declaración incorrecta de un recurso sin vincular.
 
+La ausencia de una declaración de recurso, la falta de un registro de documento y una vinculación repetida se señalan con causas distintas en la fila correspondiente del manifiesto. La vista de la partitura verificada sigue disponible. Editar o renderizar requiere corregir el paquete y ejecutar una nueva comprobación previa.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.

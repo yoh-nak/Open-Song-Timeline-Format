@@ -4595,8 +4595,12 @@ def _inspect_ostfp_members(
         asset = assets.get(_identifier(binding.get("assetId")))
         registry = registries.get(document_path)
         key = (document_path, resource_kind, resource_id)
-        if asset is None or registry is None or key in bindings:
-            raise _invalid("Missing or ambiguous Manifest binding target.")
+        if asset is None:
+            raise _ManifestBindingError(resource_id, index, "Binding asset ID is not declared.")
+        if registry is None:
+            raise _ManifestBindingError(resource_id, index, "Binding document has no declared resource registry.")
+        if key in bindings:
+            raise _ManifestBindingError(resource_id, index, "Binding resource is declared more than once for this document and kind.")
         if registry[0] != resource_kind:
             raise _ManifestBindingError(resource_id, index, "Binding resource kind disagrees with the document registry.")
         resource = registry[1].get(resource_id)

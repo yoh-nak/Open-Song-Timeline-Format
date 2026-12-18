@@ -468,7 +468,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3518
+[All entries](PROGRESS.md) · 3501–3519
+
+<a id="2026-12-18-ostfp紐付けの欠落と重複を診断"></a>
+## 2026-12-18 Diagnose missing and repeated OSTFP bindings
+
+The Windows x64 C ABI, Python and JavaScript distinguished undeclared asset IDs, absent target documents and repeated resource bindings. All three agreed on the Manifest row, resource ID and rejection reason and retained access to the archive and Score overview. The existing strict C ABI rejected all three without writing output.
 
 <a id="2026-12-18-ostfp素材種別の診断"></a>
 ## 2026-12-18 OSTFP resource kind diagnostics

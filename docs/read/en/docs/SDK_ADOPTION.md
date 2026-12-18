@@ -558,6 +558,8 @@ A local binding can exist while the resource declaration and embedded asset disa
 
 A known document registry also rejects a binding with the wrong resource kind. For example, a DSP document requires a DSP resource binding. The report identifies the Manifest row and the resource ID so the host can distinguish a broken declaration from a resource that has no binding.
 
+A missing asset declaration, a missing document registry and a repeated binding report distinct causes at the affected Manifest row. The report keeps the verified Score overview available. Editing and rendering require a corrected package and a fresh preflight.
+
 [Acceptance replay](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.

@@ -1,4 +1,18 @@
 {
+  "sdkBindingTargetOpeningDiagnostic": {
+    "baseCommit": "f83657ed27d3ee053808cdb50ee1d26814669cb5",
+    "status": "verified-local-three-language-binding-target-refusal",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/python/src/ostf_sdk/_package.py",
+      "sdk/typescript/src/package.ts",
+      "examples/sdk/test_package_c_reviewed_opening.py"
+    ],
+    "verification": "Windows x64 Package C ABI 1, Python and compiled JavaScript agreed on SDK.INVALID_MANIFEST, the Manifest row and shared-state for an undeclared asset, an undeclared document and the second duplicate binding. Old native opening returned only a status and no report for the malformed target. Current reviewed opening still exposes the verified Score and original identity. The strict external-assets C function refused all three without writing to the output buffer. The existing external asset recovery and retained audio replay also passed. Two focused Python byte tests and four JavaScript byte tests passed.",
+    "reportSha256": "49bb3646231326bbc0ac98e47f7e60c797fbc190c9aeb9a036e9e31bd2d0d5f9",
+    "scope": "Malformed declarations in the reviewed opening contract. The raw accessor and strict external-assets API retain refusal behavior.",
+    "next": "Verify the Windows, Linux and macOS distribution and native evidence on this revision. Evaluate preserving optional opaque companions with bindings without claiming to interpret their unknown registries."
+  },
   "sdkBindingRegistryKindDiagnostic": {
     "baseCommit": "de8d12427660e7689b4ad172d58efb34c2a898f4",
     "status": "verified-local-three-language-binding-kind-refusal",

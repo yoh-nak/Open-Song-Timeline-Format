@@ -4187,7 +4187,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     const asset = assets.get(identifier(binding.assetId));
     const registry = registries.get(documentPath);
     const key = bindingKey(documentPath, resourceKind, resourceId);
-    if (asset === undefined || registry === undefined || bindings.has(key)) invalid("Missing or ambiguous Manifest binding target.");
+    if (asset === undefined) throw new ManifestBindingError(resourceId, index, "Binding asset ID is not declared.");
+    if (registry === undefined) throw new ManifestBindingError(resourceId, index, "Binding document has no declared resource registry.");
+    if (bindings.has(key)) throw new ManifestBindingError(resourceId, index, "Binding resource is declared more than once for this document and kind.");
     if (registry.kind !== resourceKind) throw new ManifestBindingError(resourceId, index, "Binding resource kind disagrees with the document registry.");
     const resource = registry.resources.get(resourceId);
     if (resource === undefined || !matchesAssetDeclaration(resource, asset.descriptor, asset.data.byteLength)) {
