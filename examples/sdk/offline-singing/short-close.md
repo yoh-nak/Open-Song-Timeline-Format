@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --short-close-support
 
+[短い母音の連結 / Brief vowel joins / Enlaces breves / 短元音衔接](brief-vowel-join.md)
+
 [音程を保つ区間 / Held pitch / Altura sostenida / 保持音高](bend-hold.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

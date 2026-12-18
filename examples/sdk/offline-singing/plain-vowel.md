@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --close-join
 
+[短い母音の連結 / Brief vowel joins / Enlaces breves / 短元音衔接](brief-vowel-join.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_plain_vowel.py) · [Engine](continuous.py) · [One-sided bend](vowel-hold.md) · [IPA policy](compact.json) · [Index](README.md)

@@ -1258,6 +1258,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                          and not (tune_carry or high_vowels))
         close_elapsed = 0
         close_target = None
+        carry_fraction = 1.
         close_start, close_end = start, stop
         join_curves = caps.get("curveJoin", False)
         if close_join and close_support and (curve is None or join_curves) and stop <= note["endFrame"]:
@@ -1280,12 +1281,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 incoming = vowels.get(right["symbol"])
                 # For a low second formant, move the support ceiling with
                 # the parallel vowel banks to avoid an abrupt retuning.
+                # Ease into the full handoff as both vowels gain room. The
+                # old 100 ms gate remains available for earlier engine IDs.
+                room = min(stop-start, right["endFrame"]-stop)
+                handoff = (_ease((room-.040*RATE)/(.045*RATE)) if caps.get("shortHandoff")
+                           else float(room >= RATE//10))
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
                             and right["alphabet"] == "ipa" and right["id"] not in repeat_ids
                             and event.get("namespace") is None and right.get("namespace") is None
                             and right["startFrame"] == stop == note["endFrame"]
-                            and stop-start >= RATE//10 and right["endFrame"]-stop >= RATE//10)
+                            and handoff > 0)
                 if repeat_out or distinct:
                     next_note = notes[right["resolvedNoteId"]]
                     # Plain notes can share resonance across a change of vowel,
@@ -1297,7 +1303,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 note, next_note, curves, plain_vowel and distinct)))):
                         close_end = right["endFrame"]
                         if distinct:
+                            carry_fraction = handoff
                             close_target = incoming
+                            if handoff < 1:
+                                # Extend only the support envelope, never the
+                                # note, the phoneme gate or the PCM interval.
+                                close_end = stop+round(handoff*min(RATE//10, close_end-stop))
         ending = 0
         end_weight = 1.
         rest_blend = 0.
@@ -1390,7 +1401,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 onset = right_curve["points"][0]["value"] if right_curve else 0
                 boundary_hz = 440*2**((next_note["midi"]-69+onset/100)/12)
                 width = min(RATE*60//1000, (stop-start)//2)
-                transition += round(max(0, width-transition)*_ease((boundary_hz-900)/80.))
+                transition += round(carry_fraction*max(0, width-transition)*_ease((boundary_hz-900)/80.))
         support = 0.
         join_out = False
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
@@ -1722,7 +1733,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     (ia, ib, ic), = coefficients((in_center,))
                     arriving1, arriving2 = ia*arriving1-ib*arriving2+ic*pulse, arriving1
                 if close_target is not None:
-                    t = _ease(1-(stop-1-frame)/ramp)
+                    t = carry_fraction*_ease(1-(stop-1-frame)/ramp)
                     f1 += (close_target[0]-f1)*t
                     destination = min(hz+50, .8*close_target[1], ceiling)
                     center += (destination-center)*t
@@ -1746,10 +1757,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         if blend_amount < 1:
                             swept_upper = .7*sz1 + .4*sw1
                             mixed = swept_upper + blend_amount*(mixed-swept_upper)
-                        upper = mixed
+                        upper = mixed if carry_fraction == 1 else upper+carry_fraction*(mixed-upper)
                 correction = 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
                 if overlap and hz > 900:
-                    mix = _ease((hz-900)/80.)
+                    mix = carry_fraction*_ease((hz-900)/80.)
                     left = _ease((out_center-hz+90)/140.)*(.42*outgoing1 + .30*upper)
                     right = _ease((in_center-hz+90)/140.)*(.42*arriving1 + .30*upper)
                     correction += mix*(3.4*depth*envelope*((1-weight)*left+weight*right)-correction)
@@ -1892,8 +1903,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 (1, motion[0], motion[2], motion[3], fast_power, smooth_power, mean_power)
                 if continue_motion else (0, 0, 0., 0., 0., 0., 0.))
         if close_join:
-            history[high_index:high_index+3] = (
-                (min(RATE//10, stop-close_start), close_low1, close_low2) if close_end > stop else (0, 0., 0.))
+            if close_end > stop:
+                carried = round(carry_fraction*min(RATE//10, stop-close_start))
+                history[high_index:high_index+3] = (carried, carry_fraction*close_low1, carry_fraction*close_low2)
+            else:
+                history[high_index:high_index+3] = (0, 0., 0.)
         if high_join:
             history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
         if tap_carry:
@@ -2459,8 +2473,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport2/1",
                     closeSupport=True)
     if args.short_close_support:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortclose/1",
+        suffix = "-shortclose2/1" if args.close_join else "-shortclose/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     shortCloseSupport=True)
+        if args.close_join:
+            caps["shortHandoff"] = True
     if args.curve_join:
         suffix = "-curveblend5/1" if args.vowel_blend else "-curvejoin5/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
