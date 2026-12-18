@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · み
 
+[同じ高さで母音を変える / Equal-pitch vowels / Vocales a la misma altura / 同音高换元音](plain-vowel.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_close_join.py) · [Engine](continuous.py) · [Close vowels](close-support.md) · [50 ms + vibrato](short-vibrato.md) · [25 ms](vowel-chain.md) · [--curve-join](curve-join.md) · [Index](README.md)

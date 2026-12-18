@@ -41,7 +41,7 @@ compact | 24.84 | 44.58
 
 Compare RMS-matched leads for dips in the middle of み. B uses the uninterrupted same-unit vowel duration. Support rises between 60 and 100 ms of total duration with 30 ms outer ramps. Reattacks, explicit pitch curves and steps ineligible for legato break the chain. The table measures the middle note in a 20 ms Hann window before matching and vibrato 10–250 ms into the final note. Five equal gates matched one sustained lead exactly. Listening is pending.
 
-The closejoin3 engine requires fresh renders. The +close-join/2 extension replaces the previous flag with elapsed frames capped at 4800 and retains two filter samples (little-endian Hdd, 18 bytes). Lookahead is at least 100 ms. The renderer-only edge probes split the first and last samples into individual gates and resume at three offsets per duration.
+The closejoin4 engine requires fresh renders. The +close-join/2 extension replaces the previous flag with elapsed frames capped at 4800 and retains two filter samples (little-endian Hdd, 18 bytes). Lookahead is at least 100 ms. The renderer-only edge probes split the first and last samples into individual gates and resume at three offsets per duration.
 
 <a id="es"></a>
 ## Español

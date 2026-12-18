@@ -1274,7 +1274,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Keep the resonator running underneath it, without carrying the
             # syllable envelope, pitch motion or vibrato into the next lyric.
             plain_vowel = caps.get("plainVowel", False)
-            if join_curves and (curve is not None or plain_vowel) and ordinal+1 < len(events):
+            plain_pair = caps.get("plainPair") and curve is None
+            if (plain_pair or (join_curves and (curve is not None or plain_vowel))) and ordinal+1 < len(events):
                 right = events[ordinal+1]
                 incoming = vowels.get(right["symbol"])
                 # For a low second formant, move the support ceiling with
@@ -1287,8 +1288,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             and stop-start >= RATE//10 and right["endFrame"]-stop >= RATE//10)
                 if repeat_out or distinct:
                     next_note = notes[right["resolvedNoteId"]]
+                    # Plain notes can share resonance across a change of vowel,
+                    # but never infer a held lyric from a repeated IPA symbol.
+                    match = (plain_pair and distinct and next_note["id"] not in curves
+                             and note["midi"] == next_note["midi"])
                     if (next_note["startFrame"] == stop and right["endFrame"] <= next_note["endFrame"]
-                            and _matching_pitch(note, next_note, curves, plain_vowel and distinct)):
+                            and (match or (join_curves and _matching_pitch(
+                                note, next_note, curves, plain_vowel and distinct)))):
                         close_end = right["endFrame"]
                         if distinct:
                             close_target = incoming
@@ -2037,7 +2043,7 @@ if __name__ == "__main__":
     parser.add_argument("--curve-join", action="store_true",
                         help="carry --close-join resonance at matching bend and note pitches")
     parser.add_argument("--close-join", action="store_true",
-                        help="carry --close-support through held vowels with --legato")
+                        help="carry --close-support through held vowels and equal-pitch close vowel changes")
     parser.add_argument("--short-close-support", action="store_true",
                         help="scale high close-vowel support to short sung vowel runs")
     parser.add_argument("--close-support", action="store_true",
@@ -2308,7 +2314,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))
     if args.close_join:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closejoin3/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closejoin4/1", plainPair=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+close-join/2"))
     if args.high_join:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highjoin/1",
