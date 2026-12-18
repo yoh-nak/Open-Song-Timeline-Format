@@ -28,11 +28,15 @@ def difference(job, name, i, width):
     return compare_windows(*windows)
 
 
-def check(root):
+def phrase():
     song = json.loads(stream("そのままに", "ソノママニ", ("so", "no", "ma", "ma", "ni"),
                              (56, 48, 78, 78, 78, 0)))
     song["timeline"]["tempoChanges"][1]["bpm"] = 150
-    verify(root, encode(song), difference, (3, 5, 7), 960, "nasalEntry", "nasalclose")
+    return encode(song)
+
+
+def check(root):
+    verify(root, phrase(), difference, (3, 5, 7), 960, "nasalEntry", "nasalclose")
 
 
 if __name__ == "__main__":

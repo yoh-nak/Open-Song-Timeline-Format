@@ -105,6 +105,16 @@ NASAL_FRAMES = 1152  # Up to 24 ms of closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
 
+def _lip_resonance(hz):
+    """Raise the low m resonance above the middle register, below the second pole."""
+    base = NASALS["m"][0][0]
+    rise = max(0., hz-base-75.)
+    # Keep more separation from F0 at the top of the range so the
+    # nasal does not overpower the opening vowel.
+    rise_scale = 1-.28*_ease((hz-400.)/240.)
+    return base + min(475., rise*rise_scale)*_ease(rise/90.)
+
+
 def _high_support(midi, source):
     fundamental = 440 * 2**((midi-69)/12)
     threshold = max(480., 1.6*source[0])
@@ -961,6 +971,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         blend_vowels = False
         blend_amount = 1.
         target = None
+        next_symbol = None
         release = 0
         glide, interval = 0, 0
         tune_out = False
@@ -1322,6 +1333,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Preserve the swept bank and its nasal damping for the shortest joins.
         nasal_mix = opening and symbol in ("m", "n") and caps.get("nasalFlow")
         nasal_mix = nasal_mix or (closing and next_symbol in ("m", "n") and caps.get("nasalEntry"))
+        support_m = caps.get("nasalSupport") and symbol == "m"
+        into_m = caps.get("nasalSupport") and target is not None and next_symbol == "m"
         if nasal_mix:
             blend_amount = _ease((transition-.005*RATE)/(.005*RATE))
             parallel = blend_amount > 0
@@ -1412,6 +1425,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if motion:
                 cents += _vibrato_cents(frame, *motion)
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
+            if support_m or into_m:
+                # Both the crossfade and swept paths must reach the same pole
+                # at the boundary, including when resuming on the consonant.
+                low = _lip_resonance(hz)
+                if support_m:
+                    a, b, c = coefficients((low,))[0]
+                if target and transition and frame >= stop-transition:
+                    if parallel and into_m:
+                        va, vb, vc = coefficients((low,))[0]
+                    if not parallel or blend_amount < 1:
+                        u = _ease((frame-stop+transition+1)/transition)
+                        left_low = low if support_m else source[0]
+                        right_low = low if into_m else target[0]
+                        swept_low = left_low + u*(right_low-left_low)
+                        if not parallel:
+                            a, b, c = coefficients((swept_low,))[0]
             detail = 0.
             if (tune_in or tune_out) and frame < tune_stop:
                 # Let F1 rise toward high fundamentals while keeping the upper
@@ -1594,6 +1623,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # reach the target coefficients before the checkpoint.
                     t = _ease((frame-stop+transition+1)/transition)
                     centers = [x+t*(y-x) for x, y in zip(source, target)]
+                    if support_m or into_m:
+                        centers[0] = swept_low
                     (sa, sb, sc), (sd, se, sf), (sg, sh_coef, sk) = coefficients(centers)
                     sy1, sy2 = sa*sy1 - sb*sy2 + sc*pulse, sy1
                     sz1, sz2 = sd*sz1 - se*sz2 + sf*pulse, sz1
@@ -1916,6 +1947,7 @@ if __name__ == "__main__":
                         help="connect a sung nasal to a voiced stop before the next note")
     parser.add_argument("--mora-release", action="store_true",
                         help="balance shared energy as a sung nasal opens into a vowel")
+    parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
     parser.add_argument("--nasal-blend", action="store_true",
                         help="crossfade fixed nasal and vowel resonances on release")
     parser.add_argument("--nasal-closure", action="store_true",
@@ -2067,6 +2099,8 @@ if __name__ == "__main__":
         parser.error("--velar-k requires --glottal")
     if args.nasal_closure and not (args.nasal_m or args.nasal_n or args.mora_nasal):
         parser.error("--nasal-closure requires --nasal-m, --nasal-n or --mora-nasal")
+    if args.nasal_support and not (args.nasal_m and args.nasal_blend and args.nasal_closure):
+        parser.error("--nasal-support requires --nasal-m, --nasal-blend and --nasal-closure")
     if args.nasal_blend and not (args.nasal_m or args.nasal_n or args.mora_nasal):
         parser.error("--nasal-blend requires --nasal-m, --nasal-n or --mora-nasal")
     if args.nasal_slide and not (args.nasal_m or args.nasal_n or args.mora_nasal):
@@ -2242,6 +2276,9 @@ if __name__ == "__main__":
     if args.nasal_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend2/1",
                     nasalBlend=True, nasalFlow=True)
+    if args.nasal_support:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalsupport/1",
+                    nasalSupport=True)
     if args.nasal_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose2/1",
                     nasalClosure=True, nasalEntry=True)

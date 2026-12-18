@@ -84,6 +84,11 @@ def verify(root, data, measure, indices, boundary, feature, engine):
             left, center, right = [measure(job, name, indices[-2], w) for w in (width-1, width, width+1)]
             assert center["relative"] < 1.5*max(left["relative"], right["relative"])
             assert center["db"] < .10
+    verify_edits(root, data, save)
+    (root / "measurements.json").write_bytes(encode(results))
+
+
+def verify_edits(root, data, save):
     changed = json.loads(data)
     events = changed["tracks"][0]["clips"][0]["vocalPerformances"][0]["phonemeEvents"]
     events[5]["duration"] -= 2
@@ -103,7 +108,6 @@ def verify(root, data, measure, indices, boundary, feature, engine):
     assert previous(root / "partial", 0)[1] != previous(root / "after", 0)[1]
     assert previous(root / "partial", 0) == previous(root / "fresh", 0)
     assert (root / "partial/mix.wav").read_bytes() == (root / "fresh/mix.wav").read_bytes()
-    (root / "measurements.json").write_bytes(encode(results))
 
 
 if __name__ == "__main__":
