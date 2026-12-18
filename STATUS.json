@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalM": {
+    "branch": "develop",
+    "verifiedCommit": "322cee4daaf6382a69a49a89977c5f9ef773232d",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --nasal-m in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/nasal.md",
+    "checks": "Windows check_nasal.py, check_sibilant.py, check_legato.py, check_melisma.py and check_glottal.py passed. CLI WAV and local links checked.",
+    "result": "Voiced m measured at 391.99 Hz in 60 ms window. Two profiles, 200-frame short m, gap reset, unsupported refusal, vowel and nasal resume, exact partial mix and lower reuse verified. RMS-matched previews generated.",
+    "unverified": "Listening, intelligibility, text conversion, general language and real-time performance not verified.",
+    "next": "Run python examples/sdk/offline-singing/check_nasal.py with sdk/python/src on PYTHONPATH. Develop distinct alveolar n with vowel transitions and matched m/n comparisons."
+  },
   "offlineSingingSibilant": {
     "branch": "develop",
     "verifiedCommit": "6090b802e355682e75132fd77d76ac6ad2aa377a",
