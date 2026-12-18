@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingStopClock": {
+    "branch": "develop",
+    "verifiedCommit": "8a75b12f5b99b9edbdb4c579393b905ee31a3efe",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --friction-clock with p, t or k",
+    "guide": "examples/sdk/offline-singing/stop-clock.md",
+    "checks": "check_stop_clock.py, check_friction_clock.py, check_release_bridge.py and check_affricate_clock.py passed. Guide links and anchors checked.",
+    "result": "Two profiles, four repetitions per stop. Maximum absolute normalized dot products below 0.47 in 4 ms burst and 0.70 in last 8 ms. RMS changes under 0.91 dB. Exact final sample and subsequent vowel for 54 gate cases. Resume and partial mix matched.",
+    "unverified": "Listening, general language coverage, external engine and real-time evaluation. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_stop_clock.py. Check /b d g/ for repeated bursts while preserving periodic closure and pitch."
+  },
   "offlineSingingAffricateClock": {
     "branch": "develop",
     "verifiedCommit": "708d6b56960aa542155ef3f371c407aade9eb4cc",
