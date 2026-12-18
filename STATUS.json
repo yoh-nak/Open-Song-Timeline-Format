@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVoiceChoices": {
+    "branch": "develop",
+    "verifiedCommit": "8d3876a55326f4e18d4af2844119a9d2b4e2626d",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --voice-choices and ipaCandidates in examples/sdk/offline-singing/negotiate.py and sdk/python/src/ostf_sdk/_singing_mapping.py",
+    "guide": "examples/sdk/offline-singing/voice-choices.md",
+    "checks": "Windows: check_voice_choices.py, check_ranked.py, check_choices.py, check_switch.py, check_mapping.py, check_melisma.py, CLI inspection and local links passed.",
+    "result": "Five language tags on two voices. Lead switched to all second choices on compact, lower PCM and decisions unchanged. Lower-only preference edit matched fresh rendering. Restored mix matched original. Shared and split file inspections identical.",
+    "unverified": "Real language accuracy, naturalness, commercial DAWs and real-time performance not evaluated. No blocker for this example.",
+    "next": "Run python examples/sdk/offline-singing/check_voice_choices.py with sdk/python/src on PYTHONPATH. Check strict preflight diagnostics across multiple voices with no usable candidate."
+  },
   "offlineSingingRanked": {
     "branch": "develop",
     "verifiedCommit": "120b4be9f1a231a666a1f107a7465184a084747c",
