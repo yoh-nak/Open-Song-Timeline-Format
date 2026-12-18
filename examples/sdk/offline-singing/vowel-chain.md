@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_vowel_chain.py) · [Engine](continuous.py) · [50 ms](short-vibrato.md) · [Index](README.md)
+[Example](check_vowel_chain.py) · [Engine](continuous.py) · [50 ms](short-vibrato.md) · [--curve-join](curve-join.md) · [Index](README.md)
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"

@@ -290,19 +290,37 @@ def _vibrato_window(event, note, curve, voice):
     return start + RATE * 260 // 1000, end, rate, phase
 
 
-def _held_end(events, index, notes, curves, repeats, limit):
+def _matching_pitch(left, right, curves):
+    """Compare the left limit and right onset in absolute cents."""
+    a, b = curves.get(left["id"]), curves.get(right["id"])
+    if not a or not b:
+        return False
+    for note, curve in ((left, a), (right, b)):
+        points = curve["points"]
+        if points[0]["frame"] != note["startFrame"] or points[-1]["frame"] > note["endFrame"]:
+            return False
+    last = a["points"][-1]
+    # A step exactly at note-off is outside the half-open gate.
+    if a["interpolation"] == "step" and last["frame"] == left["endFrame"]:
+        last = a["points"][-2]
+    return 100*left["midi"] + last["value"] == 100*right["midi"] + b["points"][0]["value"]
+
+
+def _held_end(events, index, notes, curves, repeats, limit, join_curves=False):
     event = events[index]
     end = min(event["endFrame"], notes[event["resolvedNoteId"]]["endFrame"])
     left = event
     last = index
     for i in range(index+1, len(events)):
         right = events[i]
-        if (end >= limit or not _held_pair(left, right, notes)
-                or right["id"] in repeats or right["resolvedNoteId"] in curves):
+        if end >= limit or not _held_pair(left, right, notes) or right["id"] in repeats:
             break
-        next_note = notes[right["resolvedNoteId"]]
-        if (notes[left["resolvedNoteId"]]["midi"] != next_note["midi"]
-                and not _legato(left, right, notes, curves)[0]):
+        prev_note, next_note = notes[left["resolvedNoteId"]], notes[right["resolvedNoteId"]]
+        if prev_note["id"] in curves or next_note["id"] in curves:
+            if not join_curves or not _matching_pitch(prev_note, next_note, curves):
+                break
+        elif (prev_note["midi"] != next_note["midi"]
+              and not _legato(left, right, notes, curves)[0]):
             break
         end = min(right["endFrame"], next_note["endFrame"])
         left, last = right, i
@@ -1141,13 +1159,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                          and not (tune_carry or high_vowels))
         close_elapsed = 0
         close_start, close_end = start, stop
-        if close_join and close_support and curve is None and stop <= note["endFrame"]:
+        join_curves = caps.get("curveJoin", False)
+        if close_join and close_support and (curve is None or join_curves) and stop <= note["endFrame"]:
             # A run needs only its first 100 ms for depth and its last 30 ms
             # for release. Preserve filter memory even through very short gates.
             close_elapsed = history[high_index]
             close_start -= close_elapsed
             limit = max(close_start+RATE//10, stop+RATE*30//1000)
-            close_end, close_last = _held_end(events, ordinal, notes, curves, repeat_ids, limit)
+            close_end, close_last = _held_end(events, ordinal, notes, curves, repeat_ids, limit, join_curves)
             if not dynamics and not phrase_join:
                 swell_start, swell_end, last_gate = close_start, close_end, close_last
         ending = 0
@@ -1780,6 +1799,8 @@ if __name__ == "__main__":
                         help="smooth voiced level through vowel and z transitions")
     parser.add_argument("--vibrato-level", action="store_true",
                         help="reduce excess amplitude modulation on sustained vibrato")
+    parser.add_argument("--curve-join", action="store_true",
+                        help="carry --close-join resonance at matching authored pitch endpoints")
     parser.add_argument("--close-join", action="store_true",
                         help="carry --close-support through held vowels with --legato")
     parser.add_argument("--close-support", action="store_true",
@@ -1809,6 +1830,8 @@ if __name__ == "__main__":
         parser.error("--phrase-join requires --phrase-dynamics and --legato")
     if args.vibrato_join and not (args.vibrato and args.legato):
         parser.error("--vibrato-join requires --vibrato and --legato")
+    if args.curve_join and not args.close_join:
+        parser.error("--curve-join requires --close-join")
     if args.close_join and not (args.close_support and args.legato):
         parser.error("--close-join requires --close-support and --legato")
     if args.high_join and not (args.high_vowels and args.legato):
@@ -2165,6 +2188,8 @@ if __name__ == "__main__":
     if args.close_support:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport/1",
                     closeSupport=True)
+    if args.curve_join:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-curvejoin/1", curveJoin=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),

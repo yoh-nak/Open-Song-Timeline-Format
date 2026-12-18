@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[ピッチカーブの接続 / Pitch curves / Curvas de afinación / 音高曲线](curve-join.md)
+
 [連続する短音 / Short note chains / Notas cortas consecutivas / 连续短音](vowel-chain.md)
 
 [短い経過音 / Passing notes / Notas de paso / 经过音](short-vibrato.md)
