@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCompactWide": {
+    "branch": "develop",
+    "verifiedCommit": "81bf77d7f447c8d65b916c5b5311d83e613a0762",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --singer compact-wide --vowel-blend",
+    "guide": "examples/sdk/offline-singing/compact-wide.md",
+    "checks": "check_compact_wide.py and check_unrounded_ku.py passed. Checked guide links, audio paths and rounded measurements.",
+    "result": "mixed.ostf direct ɑ, y, ɛ on both voices without IPA mapping. Existing blending reduces level reversal from 6.15, 3.00, 9.71 dB to 0.20, 0.42, 1.96 dB. Exact map-free mix, checkpoint resumes, lower-only switch and partial edit.",
+    "unverified": "Perceived naturalness, general language support, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_compact_wide.py. Investigate residual level reversal on y to ɛ across transpositions, singer scales and short gates."
+  },
   "offlineSingingUnroundedKu": {
     "branch": "develop",
     "verifiedCommit": "823f6e735222a483f59cbe47ed9dce6113d1de26",
