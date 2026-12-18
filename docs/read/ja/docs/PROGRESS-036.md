@@ -491,6 +491,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 [公開チェックリスト](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
 
+[HPSS + Portable DSP 2026.12.18-rc.1](../../../releases/receipts/Independent-2026.12.18-rc.1.json) · GitHubプレリリース · 5c1cc1f30 · Windows x64 · C 1/1 · C++ 6/6 · SHA-256一致 · 1,460ファイルを整理し、318,184,008バイトを確保。
+
 ## 2026-12-18 Keys 0.24.0
 
 [Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · テスト合格。WAV 30件が一致。負荷計測18条件の一部で処理期限を超過。次はCPU時間を分けて測定します。

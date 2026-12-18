@@ -490,7 +490,9 @@ Los SHA-256 coincidieron para los seis archivos. El npm y la wheel publicados re
 <a id="2026-12-18-independent-distributions"></a>
 ## 2026-12-18 Distribuciones independientes
 
-[Lista de publicación](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 muestras · energía 113.58265251 · 2/2 ZIP.
+[Lista de publicación](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
+[HPSS + Portable DSP 2026.12.18-rc.1](../../../releases/receipts/Independent-2026.12.18-rc.1.json) · Prelanzamiento de GitHub · 5c1cc1f30 · Windows x64 · C 1/1 · C++ 6/6 · SHA-256 verificado · limpieza de 1.460 archivos y 318.184.008 bytes.
 
 ## 2026-12-18 Keys 0.24.0
 

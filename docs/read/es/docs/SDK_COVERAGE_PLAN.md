@@ -164,9 +164,13 @@ El host puede pasar el SHA-256 registrado al revisar el OSTFP con expectedArchiv
 
 Los anfitriones de referencia de JavaScript y Python pueden volver a evaluar el mismo archivo cuando reciben archivos locales autorizados. Ambos verifican la identidad del archivo seleccionado y devuelven la decisión actual por operación. [Recuperación y reevaluación](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
 
+<a id="sdk-10-proposed-stable-operations"></a>
+## 2026-12-18 Distribuciones independientes
+
+[Lista de publicación](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
 <a id="sdk-1-0-stability-scope"></a>
 
-<a id="sdk-10-proposed-stable-operations"></a>
 ## Operaciones candidatas a estabilidad en el SDK 1.0
 
 Cada fila describe las entradas y el comportamiento comprobados para la estabilidad propuesta. Los enlaces abren la referencia de la API pública correspondiente. Los puntos de entrada TypeScript también funcionan en JavaScript.

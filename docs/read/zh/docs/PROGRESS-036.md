@@ -490,7 +490,9 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-18-independent-distributions"></a>
 ## 2026-12-18 独立分发
 
-[发布清单](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 采样 · 能量 113.58265251 · 2/2 ZIP。
+[发布清单](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
+[HPSS + Portable DSP 2026.12.18-rc.1](../../../releases/receipts/Independent-2026.12.18-rc.1.json) · GitHub 预发布 · 5c1cc1f30 · Windows x64 · C 1/1 · C++ 6/6 · SHA-256 一致 · 清理 1,460 个文件，释放 318,184,008 字节。
 
 ## 2026-12-18 Keys 0.24.0
 

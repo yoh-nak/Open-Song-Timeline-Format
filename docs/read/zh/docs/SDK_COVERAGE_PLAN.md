@@ -164,9 +164,13 @@ TypeScript 和 Python 开发版提供版本 1 的 OSTFP 打开预检。它区分
 
 JavaScript 和 Python 参考宿主接收经授权的本地文件后可以重新评估同一归档。两者都会核对所选归档的身份，并返回每项操作的当前判定。 [恢复与重新评估](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
 
+<a id="sdk-10-proposed-stable-operations"></a>
+## 2026-12-18 独立分发
+
+[发布清单](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
 <a id="sdk-1-0-stability-scope"></a>
 
-<a id="sdk-10-proposed-stable-operations"></a>
 ## SDK 1.0 稳定性候选操作
 
 每行说明建议纳入稳定范围且已经测试的输入和行为。链接指向相应公开 API 的参考文档。TypeScript 入口也可用于 JavaScript。

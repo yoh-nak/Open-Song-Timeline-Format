@@ -167,11 +167,11 @@ A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchi
 
 The JavaScript and Python reference host commands can reassess the same archive after receiving authorized local files. Both verify the selected archive identity and return the current decision for each operation. [Recovery and reassessment](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
 
-<a id="sdk-1-0-stability-scope"></a>
-
 ## 2026-12-18 Independent distributions
 
 [Release checklist](releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
+<a id="sdk-1-0-stability-scope"></a>
 
 ## SDK 1.0 proposed stable operations
 
