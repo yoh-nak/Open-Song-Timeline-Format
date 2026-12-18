@@ -135,6 +135,7 @@ def _legato(event, following, notes, curves):
     return length, delta
 
 
+REENTRY_HALF = RATE * 24 // 1000
 SLIDE_FRAMES = RATE * 72 // 1000
 
 
@@ -362,6 +363,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    reentry_slide = state_format.endswith("+reentry-slide/1")
+    state_format = state_format.removesuffix("+reentry-slide/1")
     breath_variation = state_format.endswith("+breath-variation/1")
     state_format = state_format.removesuffix("+breath-variation/1")
     friction_clock = state_format.endswith("+friction-clock/1")
@@ -470,6 +473,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if entry:
             reset += bytes(1)
         tap_vowels = tuple(sorted(vowels))
+    if reentry_slide:
+        # Signed cents spanning the marked boundary, including a suffix resume.
+        reentry_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "h")
+        initial += bytes(2)
+        reset += bytes(2)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -557,6 +566,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Entry byte: 0 connected, 1 after silence, 2 selected rearticulation.
         repeat_in = entry and history[4] == 2
         repeat_out = False
+        incoming_cents = history[reentry_index] if reentry_slide and repeat_in else 0
+        outgoing = 0
         if entry and history[4] == 1 and symbol in vowels:
             if rest_entry:
                 # Very short vowels need a voiced core. Ease both the gap and
@@ -677,6 +688,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
+                if reentry_slide and repeat_out and curve is None:
+                    right_note = notes[following["resolvedNoteId"]]
+                    delta = right_note["midi"]-note["midi"]
+                    if (right_note["id"] not in curves and 0 < abs(delta) <= 12
+                            and note["startFrame"] <= stop-REENTRY_HALF
+                            and right_note["endFrame"] >= stop+REENTRY_HALF):
+                        outgoing = 100*delta
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 glide, interval = _legato(event, following, notes, curves)
             if caps.get("syllableSlide") and not (glide or repeat_out or nasal):
@@ -811,6 +829,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Smoothstep in cents, ending at the next pitch with zero slope.
                 progress = (frame - (stop - glide)) / glide
                 cents += interval * progress**2 * (3 - 2 * progress)
+            # One smooth cents trajectory through the voiced amplitude minimum.
+            if outgoing and stop-REENTRY_HALF <= frame < stop:
+                cents += outgoing*_ease(.5+(frame-stop)/(2*REENTRY_HALF))
+            if incoming_cents and frame < start+REENTRY_HALF:
+                cents -= incoming_cents*(1-_ease(.5+(frame-start)/(2*REENTRY_HALF)))
             if approach and frame < start + approach:
                 cents += history[-1] * (1 - _ease((frame-start)/approach))
             if motion:
@@ -1049,6 +1072,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
         if tap_carry:
             history[tap_index] = tap_out
+        if reentry_slide:
+            history[reentry_index] = outgoing
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -1090,6 +1115,7 @@ if __name__ == "__main__":
                         help="soften vocal fold closure and add air on phrase-final vowels")
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
+    parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
@@ -1196,6 +1222,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m or --nasal-n")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.reentry_slide and not args.reattack:
+        parser.error("--reentry-slide requires --reattack")
     if args.reattack and (not args.vowel_entry or not all(args.reattack)):
         parser.error("--reattack needs a nonempty event ID and --vowel-entry")
     if args.vowel_entry and not args.phrase_dynamics:
@@ -1348,6 +1376,10 @@ if __name__ == "__main__":
     if args.breath_variation:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathvariation/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+breath-variation/1"))
+    if args.reentry_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-reentryslide/1",
+                    timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

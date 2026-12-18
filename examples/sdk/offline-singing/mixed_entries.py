@@ -40,7 +40,7 @@ def entries(request, caps, policy):
     return ids
 
 
-def sing(source, folder, prior=None, separate=True):
+def sing(source, folder, prior=None, separate=True, slide=False):
     lead = next(r for r in _requests(source) if r["voice"]["id"] == "voice.lead")
     caps, policy = mapping(SMALL)
     command = SMALL.copy()
@@ -48,6 +48,8 @@ def sing(source, folder, prior=None, separate=True):
         for event_id in entries(lead, caps, policy):
             command.append("--reattack="+event_id)
         if command != SMALL:
+            if slide:
+                command.append("--reentry-slide")
             # Articulation is part of engine identity. Bind the same four
             # explicit rules to the final negotiated engine, never a wildcard.
             caps, policy = mapping(command)
@@ -58,7 +60,7 @@ def sing(source, folder, prior=None, separate=True):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit("mixed_entries.py SCORE.ostf OUTPUT_FOLDER")
-    reports = sing(Path(sys.argv[1]).read_bytes(), Path(sys.argv[2]))
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "--reentry-slide"):
+        raise SystemExit("mixed_entries.py SCORE.ostf OUTPUT_FOLDER [--reentry-slide]")
+    reports = sing(Path(sys.argv[1]).read_bytes(), Path(sys.argv[2]), slide=len(sys.argv) == 4)
     print(json.dumps(reports[0]["ipaDecisions"], ensure_ascii=True, indent=2))
