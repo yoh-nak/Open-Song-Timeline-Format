@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[PDF楽譜の確認と修正](../examples/sdk/score-recognition/README.md) を develop で実装。Windows で python examples/sdk/score-recognition/verify.py を実行し、ベクターと模擬スキャンで2小節の7音と1休符、臨時記号、未読・競合の拒否、修正後のCore候補のバイト一致を確認。実機スキャンと外部製エンジンは未検証。次は権利確認済みの実機画像で検証する。
+
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
 [オフライン歌声接続例](../examples/sdk/offline-singing/README.md) を Windows で検証。Python と Node.js の2系統で先行子音、テンポ変更、2声のPCM配置と音高変化を確認。検査音を使用し、歌唱品質・多言語の読み・実時間処理は未評価。次は遅延補正を検証する。

@@ -1,4 +1,14 @@
 {
+  "scoreRecognition": {
+    "branch": "develop",
+    "base": "b6772ecbc",
+    "profile": "ostf.score-recognition/0.1",
+    "source": "sdk/score-recognition/bridge.py",
+    "check": "python examples/sdk/score-recognition/verify.py",
+    "result": "Windows pass, two original PDF fixtures, 7 pitches, one rest, 3840 ticks, ambiguity and missing beat blocked, identical reviewed Core 6.0.0 bytes",
+    "remaining": "Physical scans, independent vendor reader and other rhythms untested. No release.",
+    "next": "Run the same review against a rights-cleared physical scan."
+  },
   "scopedOfflineGeneration": {
     "branch": "develop",
     "verifiedCommit": "0a3cea3c003192d18c535ca8f0b22506f016afc9",
