@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTapLevel": {
+    "branch": "develop",
+    "verifiedCommit": "d46a9f2083376d79e5dbfbfb8350cf2541bf7673",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-smooth",
+    "guide": "examples/sdk/offline-singing/tap-level.md",
+    "checks": "check_tap_level.py, check_tap_smooth.py, check_tap_curve.py, check_blue_sky.py passed. Wind control matched 211680 samples and checkpoints per voice.",
+    "result": "Lead pre-contact rise 5.46 to 3.11 dB, unchanged harmony. 24 probes, six resumes, partial pitch edit matched fresh mix.",
+    "unverified": "Listening, general language coverage, external engine and real-time evaluation. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_tap_level.py. Measure nasal entry in wind_song.py."
+  },
   "offlineSingingVoicedStopClock": {
     "branch": "develop",
     "verifiedCommit": "70bbb2194a26bff4a872f4a6c34f82b912c7b268",

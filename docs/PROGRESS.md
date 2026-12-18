@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[はじき音の強弱](../examples/sdk/offline-singing/tap-level.md) を develop の d46a9f208 で検証。「ひろ」の接触前の上昇は 5.46 → 3.11 dB。24条件、6点再開、差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_level.py を実行し、wind_song.py の鼻音入口を測定。
+
 [「ばだが」の反復](../examples/sdk/offline-singing/voiced-stop-clock.md) を develop の 70bbb2194 で検証。check_voiced_stop_clock.py、check_lip_stops.py、check_alveolar_d.py、check_velar_g.py、check_stop_clock.py が通過。破裂直後4 msのRMS差は0.41 dB未満。閉鎖・母音、54条件の境界、再開、差分ミックス一致。「おんがくを」の鼻音からの移行で位相由来の音程5地点が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_voiced_stop_clock.py を実行し、長い歌詞での声の途切れと急な音量変化を測る。
 
 [「ぱたか」の反復](../examples/sdk/offline-singing/stop-clock.md) を develop の 8a75b12f5 で検証。check_stop_clock.py、check_friction_clock.py、check_release_bridge.py、check_affricate_clock.py が通過。破裂と息の測定区間の音量差は0.91 dB未満。54条件で母音直前からPCM一致。再開と差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_stop_clock.py を実行し、/b d g/ の破裂と閉鎖区間の声帯振動を調べる。
