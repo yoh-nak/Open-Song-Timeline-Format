@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingHighJoin": {
+    "branch": "develop",
+    "verifiedCommit": "dd3f968edd40ec7cd5f1f5452dbd64b7a58e9ecf",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --legato --high-vowels --high-join",
+    "guide": "examples/sdk/offline-singing/high-join.md",
+    "checks": "check_high_join.py, check_high_vowels.py, check_legato.py, check_melisma.py, localized links and anchors, eight measured pairs passed",
+    "result": "48 kHz み at MIDI 79 across 120→60 BPM. Both synthetic profiles matched a single held lead sample for sample without vibrato. 75→79→75 incoming fundamental gained 7.06–22.98 dB at joins. Exact resumes, lower PCM and incremental mix. Separate unit, pitch curve and reattack controls matched non-joined reference.",
+    "unverified": "Perceived quality, continuous vibrato across notes, languages, external engines and real time. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_high_join.py. Carry vibrato phase and depth across adjacent held notes while preserving curve and reattack guards."
+  },
   "offlineSingingHighVowels": {
     "branch": "develop",
     "verifiedCommit": "2c838d3f02cc3f11ed48b9afbfebd246489252c3",
