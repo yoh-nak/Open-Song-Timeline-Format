@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelCore": {
+    "branch": "develop",
+    "verifiedCommit": "6b51fd70ffbf03eb65d68766fe32943f712fb9eb",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --brief-overlap --vowel-core",
+    "guide": "examples/sdk/offline-singing/vowel-core.md",
+    "checks": "check_vowel_core.py passed. Checked guide links, audio paths and rounded measurements.",
+    "result": "25 ms connected y distance to normalized eight-harmonic reference extended 0.598 to 0.043, compact-wide 0.571 to 0.055. All 30 isolated 25/35/40 ms cases closer to y than i or ɛ. Ten 50 ms controls exact. Curve, gap and tiny next gate, resumes and partial mix checked.",
+    "unverified": "Synthetic references only. Human identification, naturalness, general language support, real time and external engines unverified. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vowel_core.py. Compare short vowels in a fast Japanese lyric phrase, including preceding consonants and voiced vowel onset, with matched excerpts for listening."
+  },
   "offlineSingingBriefOverlap": {
     "branch": "develop",
     "verifiedCommit": "dab113b18a755dd4e4aeb25b2407bf4a8cae3140",
