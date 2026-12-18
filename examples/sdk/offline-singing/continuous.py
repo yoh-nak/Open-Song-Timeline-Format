@@ -490,6 +490,39 @@ def _support_air_tail(audio, end, length):
         struct.pack_into("<h", audio, 2*(start+i), round(sample*(1+(gain-1)*weight)))
 
 
+def _ease_tap_rise(audio, start, length):
+    """Limit resonance buildup while the tongue approaches a voiced tap."""
+    window = RATE*8//1000
+    if length <= window:
+        return
+    # Use only the lead-in, so neither a silent contact nor the following
+    # vowel can drive the gain. Limit memory even on a long authored gate.
+    size = min(length, RATE*32//1000)
+    start += length-size
+    x = struct.unpack_from(f"<{size}h", audio, start*2)
+    energy = [0]
+    for v in x:
+        energy.append(energy[-1]+v*v)
+    reference = energy[window]
+    if not reference:
+        return
+    amount = _ease((size-window)/window)
+    cuts = [0.]
+    for i in range(size):
+        left = min(size-window, max(0, i-window//2))
+        power = energy[left+window]-energy[left]
+        excess = max(0., 10*math.log10(max(1, power)/reference)-1.5)
+        cuts.append(cuts[-1]+min(4., .85*excess)*_ease(excess))
+    # Smooth the correction across glottal cycles before tapering both edges.
+    radius = window//4
+    for i in range(size):
+        lo, hi = max(0, i-radius), min(size, i+radius)
+        cut = (cuts[hi]-cuts[lo])/(hi-lo)
+        if cut:
+            weight = amount*_ease(min(i, size-1-i)/(window*.65))
+            struct.pack_into("<h", audio, (start+i)*2, round(x[i]*10**(-weight*cut/20)))
+
+
 def _mix_voiced_burst(audio, start, frames):
     """Match the first 4 ms by scaling only the new noise, never the voice."""
     # Solve ||voice + gain*noise||² = ||voice + original||² before
@@ -2079,6 +2112,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if timed_stop and burst_at <= frame < stop:
                 stop_reference.append(24000*math.tanh(dry_stop*(phrase_gain if dynamics else 1.))*fade)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if tap_from and caps.get("tapLevel"):
+            _ease_tap_rise(audio, start-origin, contact_start-start)
         if timed_voiced:
             _mix_voiced_burst(audio, burst_at-origin, voiced_frames)
         if timed_stop:
@@ -2623,7 +2658,7 @@ if __name__ == "__main__":
                     supportedIPA=[*caps["supportedIPA"], "ɾ"],
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-r/1"))
     if args.tap_smooth:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapsmooth2/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapsmooth3/1", tapLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-smooth/1"))
     if args.tap_curve:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcurve/1",

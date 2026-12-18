@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[「ひろ」の音量 / Tap level / Nivel de la vibrante simple / 闪音音量](tap-level.md)
+
 [「ばだが」の反復 / Voiced stops / Oclusivas sonoras / 浊塞音](voiced-stop-clock.md)
 
 [「ぱたか」の反復 / Repeated stops / Oclusivas repetidas / 重复塞音](stop-clock.md)

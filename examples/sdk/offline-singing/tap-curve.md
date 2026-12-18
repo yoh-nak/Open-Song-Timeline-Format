@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --tap-curve
 
+[「ひろ」の音量 / Tap level / Nivel de la vibrante simple / 闪音音量](tap-level.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_tap_curve.py) · [Engine](continuous.py) · [Short taps](short-tap.md) · [Index](README.md)

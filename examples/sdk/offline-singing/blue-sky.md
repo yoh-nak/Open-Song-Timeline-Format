@@ -1,5 +1,7 @@
 # Offline singing 0.2 · あおいそらへ · OSTF 6.0.0
 
+[「ひろ」の音量 / Tap level / Nivel de la vibrante simple / 闪音音量](tap-level.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Score generator and host](blue_sky.py) · [Test](check_blue_sky.py) · [Engine](continuous.py) · [Release measurement](release-bridge.md) · [Index](README.md)
