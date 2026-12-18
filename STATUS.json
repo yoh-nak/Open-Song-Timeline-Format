@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVelarSupport": {
+    "branch": "develop",
+    "verifiedCommit": "a632107ae09ee55796061a967be33e1c5e9bcb32",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --velar-g velar-g2",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_wind_song.py, check_velar_g.py, check_voiced_stop_clock.py and check_mora_stop.py passed. 44 resumes in Wind, partial mix and unchanged checkpoints. Local links and WAV names checked.",
+    "result": "Extended closure -32.62 to -28.02 dBFS. Burst step 12.49 to 8.37 dB. Lower voice and samples outside ɡ matched. Repeated ɡa max absolute 4 ms correlation increased to 0.635 and 0.655.",
+    "unverified": "Listening, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_voiced_stop_clock.py voiced-demo and separate periodic voice from noise in repeated bursts."
+  },
   "offlineSingingZRelease": {
     "branch": "develop",
     "verifiedCommit": "bb61422bbde05888df65d89bda4f8b117c8da867",
