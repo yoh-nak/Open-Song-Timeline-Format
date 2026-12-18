@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --tap-smooth
 
+[弾き音の開放 / Tap release / Apertura de la vibrante simple / 闪音释放](tap-release.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [check_tap_level.py](check_tap_level.py) · [continuous.py](continuous.py) · [Blue sky](blue-sky.md)

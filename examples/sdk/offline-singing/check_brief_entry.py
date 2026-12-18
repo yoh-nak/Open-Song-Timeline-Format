@@ -25,7 +25,7 @@ from wind_song import lead_choices
 CASES = (("extended", "lead"), ("compact", "lead"),
          ("compact-wide", "lower"), ("extended", "duet"))
 HANDOFF_CASES = tuple((name, part) for name in ("extended", "compact") for part in ("lead", "duet"))
-STAGES = ("--brief-entry", "--k-burst-balance", "--air-handoff", "--low-air-flow")
+STAGES = ("--brief-entry", "--k-burst-balance", "--air-handoff", "--low-air-flow", "--tap-release")
 
 
 def sing(data, folder, profile, enabled, prior=None, *, trial="--brief-entry"):

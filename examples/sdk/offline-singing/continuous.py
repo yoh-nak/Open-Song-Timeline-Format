@@ -534,6 +534,32 @@ def _ease_z_release(audio, end, span):
         struct.pack_into("<h", audio, 2*(end-span+i), round(sample*10**(gain/20)))
 
 
+def _ease_tap_release(audio, edge, duration, tap_frames):
+    """Tame a voiced release only when it exceeds both vowel onset and body."""
+    ms = RATE//1000
+    weight = _ease((duration-50*ms)/(20*ms))*_ease((tap_frames-34*ms)/(10*ms))
+    if not weight:
+        return
+
+    def power(offset, length):
+        x = struct.unpack_from(f"<{length*ms}h", audio, 2*(edge+offset*ms))
+        return sum(v*v for v in x)/len(x)
+
+    release = power(-6, 6)
+    reference = max(power(0, 12), power(20, 30))
+    if reference < 100**2 or release <= reference:
+        return
+    excess = 10*math.log10(release/reference)-.55
+    if excess <= 0:
+        return
+    cut = weight*min(2.5, excess)*_ease(excess/.6)
+    for i in range(10*ms):
+        at = 2*(edge-10*ms+i)
+        value, = struct.unpack_from("<h", audio, at)
+        envelope = _ease(min(i/(4*ms), (10*ms-1-i)/(2*ms)))
+        struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
+
+
 def _ease_tap_rise(audio, start, length):
     """Limit resonance buildup while the tongue approaches a voiced tap."""
     window = RATE*8//1000
@@ -1267,9 +1293,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
     vowel_ahead = caps.get("vowelLookaheadFrames", ahead)
     events = job["phonemes"]
     pending_jet = None
+    pending_tap = None
     pending_s = None
     for ordinal, event in enumerate(events):
         preceding_jet, pending_jet = pending_jet, None
+        preceding_tap, pending_tap = pending_tap, None
         preceding_s, pending_s = pending_s, None
         start, stop = event["startFrame"], event["endFrame"]
         prior = None
@@ -2539,6 +2567,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _ease_z_release(audio, stop-origin, int(opening_span))
         if tap_from and caps.get("tapLevel"):
             _ease_tap_rise(audio, start-origin, contact_start-start)
+        if (tap_from and caps.get("tapRelease") and target and stop-start >= RATE*34//1000
+                and event.get("namespace") is None and curve is None):
+            pending_tap = (stop, stop-start)
         if timed_voiced:
             _mix_voiced_burst(audio, burst_at-origin, voiced_frames)
         if timed_stop:
@@ -2612,6 +2643,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Do not feed the lift back into the preceding onset measurement.
             apply = _deep_lift if gain_db < -2.75 else _apply_lift
             apply(audio, stop-origin-glide, glide, -gain_db, True)
+        if (preceding_tap and preceding_tap[0] == start and symbol in vowels and curve is None
+                and event.get("namespace") is None):
+            _ease_tap_release(audio, start-origin, stop-start, preceding_tap[1])
         if preceding_jet and symbol in vowels:
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
@@ -2805,6 +2839,8 @@ if __name__ == "__main__":
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
     tap_mode = parser.add_mutually_exclusive_group()
+    parser.add_argument("--tap-release", action="store_true",
+                        help="ease out of a voiced tap into the adjacent vowel")
     parser.add_argument("--tap-curve", action="store_true", help="join authored pitches through a pre-note tap")
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
@@ -2889,6 +2925,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-level requires --vibrato")
     if args.nasal_curve and not (args.nasal_slide and (args.nasal_m or args.nasal_n)):
         parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
+    if args.tap_release and not args.tap_smooth:
+        parser.error("--tap-release requires --tap-smooth")
     if args.tap_curve and not args.tap_smooth:
         parser.error("--tap-curve requires --tap-smooth")
     if args.tap_smooth and not args.tap_r:
@@ -3412,6 +3450,12 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*9//1000))
+    if args.tap_release:
+        # The earliest corrected sample precedes the body reference end by 60 ms.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-taprelease/1",
+                    tapRelease=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*60//1000))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.
