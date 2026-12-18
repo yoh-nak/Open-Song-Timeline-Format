@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[長いフレーズの強弱 / Long phrase dynamics / Dinámica de frases largas / 长乐句的强弱](long-breath.md)
+
 [息継ぎと音程 / Breath and pitch / Aire y altura / 换气与音高](breath-curve.md)
 
 [連続する s / Repeated s / Serie de s / 连续的 s](s-chain.md)

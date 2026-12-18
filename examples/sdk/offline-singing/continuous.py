@@ -302,26 +302,30 @@ def _ease(t):
 SWELL_FRAMES = RATE * 3 // 2
 
 
-def _breath_db(age):
-    return -2.8 + 3.6*_ease(age/(.52*RATE)) - 2.1*_ease((age-.65*RATE)/(3.2*RATE))
-
-
-# After 3.85 s the breath level is constant. Older contributions can be
+# Beyond the selected horizon the level is constant. Older contributions can be
 # combined, and each new contribution requires a gap longer than 20 ms.
 BREATH_LIMIT = RATE*385//100
+LONG_BREATH_LIMIT = 8*RATE
 BREATH_POINT = struct.Struct("<Id")
 
 
-def _carry_breath(age, gap, prior):
+def _breath_db(age, limit=BREATH_LIMIT):
+    level = -2.8 + 3.6*_ease(age/(.52*RATE)) - 2.1*_ease((age-.65*RATE)/(3.2*RATE))
+    if limit > BREATH_LIMIT and age > BREATH_LIMIT:
+        level -= 2.*_ease((age-BREATH_LIMIT)/(limit-BREATH_LIMIT))
+    return level
+
+
+def _carry_breath(age, gap, prior, limit=BREATH_LIMIT):
     if not age or gap >= FULL_REST:
         return 0, ()
     if gap <= ENTRY_DRY:
         return age+gap, prior
     keep = 1-_ease((gap-ENTRY_DRY)/(FULL_REST-ENTRY_DRY))
     elapsed = age+gap
-    points = [(min(elapsed, BREATH_LIMIT), keep*max(0., 1-sum(w for _, w in prior)))]
+    points = [(min(elapsed, limit), keep*max(0., 1-sum(w for _, w in prior)))]
     for offset, weight in prior:
-        offset = min(offset+elapsed, BREATH_LIMIT)
+        offset = min(offset+elapsed, limit)
         if points[-1][0] == offset:
             points[-1] = (offset, points[-1][1]+keep*weight)
         else:
@@ -330,13 +334,13 @@ def _carry_breath(age, gap, prior):
 
 
 def _phrase_level(age, position, duration, vowel, ending, joined=False, end_weight=1.,
-                  prior=()):
+                  prior=(), limit=BREATH_LIMIT):
     """Mix continuing and fresh breath levels in dB, before syllable shaping."""
-    db = _breath_db(age)
+    db = _breath_db(age, limit)
     if prior:
         fresh = db
         for offset, weight in prior:
-            db += weight*(_breath_db(age+offset)-fresh)
+            db += weight*(_breath_db(age+offset, limit)-fresh)
     if vowel and duration >= RATE//3:
         # Smooth at both boundaries, including a repeated vowel across notes.
         if joined and duration > SWELL_FRAMES:
@@ -720,6 +724,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+tap-carry/1")
     tap_r = state_format.endswith("+tap-r/1")
     state_format = state_format.removesuffix("+tap-r/1")
+    breath_limit = LONG_BREATH_LIMIT if caps.get("longBreath") else BREATH_LIMIT
     rest_dynamics = state_format.endswith("+rest-dynamics/1")
     state_format = state_format.removesuffix("+rest-dynamics/1")
     phrase_ids = {u["id"]: u.get("phraseId") for u in job["units"]} if rest_dynamics else {}
@@ -882,8 +887,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if rest_dynamics:
             state, extra = state[:codec.size], state[codec.size:]
             breath_mix = tuple(BREATH_POINT.iter_unpack(extra))
-            if (len(breath_mix) > 1+BREATH_LIMIT//ENTRY_DRY
-                    or any(not 0 < t <= BREATH_LIMIT or not 0 <= w <= 1 for t, w in breath_mix)
+            if (len(breath_mix) > 1+breath_limit//ENTRY_DRY
+                    or any(not 0 < t <= breath_limit or not 0 <= w <= 1 for t, w in breath_mix)
                     or sum(w for _, w in breath_mix) > 1.0000001):
                 raise ValueError("invalid breath checkpoint")
     previous = origin
@@ -914,7 +919,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         previous = stop
         phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history = codec.unpack(state)
         if prior is not None:
-            history[3], breath_mix = _carry_breath(prior[3], gap, breath_mix)
+            history[3], breath_mix = _carry_breath(prior[3], gap, breath_mix, breath_limit)
             state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
         checkpoint = state
         if breath_mix:
@@ -1911,7 +1916,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     noise = white
             if dynamics:
                 sample *= _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
-                                        sustained, ending, shape_hold, end_weight, breath_mix)
+                                        sustained, ending, shape_hold, end_weight, breath_mix, breath_limit)
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
             if repeat_out and frame >= stop-1152:
@@ -2146,9 +2151,13 @@ if __name__ == "__main__":
                         help="scale the phrase release before gaps shorter than 250 ms")
     parser.add_argument("--rest-entry", action="store_true",
                         help="blend direct and aspirated vowel attacks across 20–100 ms rests")
+    parser.add_argument("--long-breath", action="store_true",
+                        help="ease breath level through eight seconds with --rest-dynamics")
     parser.add_argument("--rest-dynamics", action="store_true",
                         help="carry phrase dynamics across short rests in the same lyric phrase")
     args = parser.parse_args()
+    if args.long_breath and not args.rest_dynamics:
+        parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
     if args.rest_entry and not args.vowel_entry:
@@ -2445,6 +2454,8 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.long_breath:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-longbreath/1", longBreath=True)
     if args.rest_dynamics:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restdynamics/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-dynamics/1"))

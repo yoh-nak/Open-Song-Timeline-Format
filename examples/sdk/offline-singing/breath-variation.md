@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --rest-entry --breath-variation
 
+[長いフレーズの強弱 / Long phrase dynamics / Dinámica de frases largas / 长乐句的强弱](long-breath.md)
+
 [息継ぎと音程 / Breath and pitch / Aire y altura / 换气与音高](breath-curve.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
