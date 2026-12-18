@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[子音長と歌い出し / Consonant length and attack / Duración consonántica y ataque / 辅音时长与起音](fricative-level.md)
+
 [し と sí / Comparing し and sí / Comparar し y sí / 对比 し 和 sí](shi-entry.md)
 
 [共鳴と音程変化 / Resonance and bends / Resonancia y afinación / 共鸣与滑音](s-resonance.md)

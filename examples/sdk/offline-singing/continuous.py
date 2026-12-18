@@ -1445,6 +1445,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # across the harmonics of the departing phone.
             (va, vb, vc), (vd, ve, vf), (vg, vh, vk) = coefficients(target)
             vy1 = vy2 = vz1 = vz2 = vw1 = vw2 = 0.
+        match_frames = 0
         # Above the first resonance, the upper harmonics can mask the
         # fundamental. Mix a second low resonance from the same glottal pulse.
         if close_support:
@@ -1459,6 +1460,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # The saved /s/ duration also drives the incoming noise.
                 # Keep the release intact and bring the vowel forward gradually.
                 entry_support = .70*_ease(breath/576.)*_ease((source[1]-1200)/500.)
+            if caps.get("fricativeLevel") and symbol == "i" and (after_sh or breath):
+                # A longer unvoiced lead-in lets the power follower decay
+                # further. Crossfade a reference follower for the attack only.
+                match_frames = min(stop-start, RATE*75//1000)
+                reference_power = .06*math.exp(-.050/.065)
             normal_depth = _ease((run_frames-RATE*.060)/(RATE*.040))
             short_close = caps.get("shortCloseSupport") and run_frames < RATE//10
             if short_close:
@@ -1874,6 +1880,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 tau = .018 if sample*sample > power else .065
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
+                if match_frames and frame-start < match_frames:
+                    instantaneous = sample*sample
+                    decay = .018 if instantaneous > reference_power else .065
+                    reference_power += (instantaneous-reference_power)/(decay*RATE)
+                    extent = min((frame-start)/384., (start+match_frames-1-frame)/2400.)
+                    blend_power = _ease(extent)*_ease((hz-600.)/200.)
+                    # Bound the correction to ±1.5 dB even after a loud legato note.
+                    ratio = (.0225+reference_power)/(.0225+power)
+                    ratio = max(10**(-.15), min(10**.15, ratio))
+                    power += blend_power*(.0225+power)*(ratio-1)
                 sample *= .48 / math.sqrt(.0225 + power)
             if balance and frame < motion[1]:
                 # Track the envelope before phrase dynamics. Two cascaded poles
@@ -2168,6 +2184,8 @@ if __name__ == "__main__":
                         help="carry --close-support through held vowels and equal-pitch close vowel changes")
     parser.add_argument("--short-close-support", action="store_true",
                         help="scale high close-vowel support to short sung vowel runs")
+    parser.add_argument("--fricative-level", action="store_true",
+                        help="reduce high i attack level changes caused by the length of s or ɕ")
     parser.add_argument("--close-support", action="store_true",
                         help="reinforce high notes on close vowels with a pitch-following resonance")
     parser.add_argument("--high-vowels", action="store_true",
@@ -2205,6 +2223,8 @@ if __name__ == "__main__":
         parser.error("--close-join requires --close-support and --legato")
     if args.high_join and not (args.high_vowels and args.legato):
         parser.error("--high-join requires --high-vowels and --legato")
+    if args.fricative_level and not (args.close_support and (args.sibilant or args.fricative_sh)):
+        parser.error("--fricative-level requires --close-support and either --sibilant or --fricative-sh")
     if args.short_close_support and not args.close_support:
         parser.error("--short-close-support requires --close-support")
     if args.close_support and (not args.glottal or args.high_vowels or args.carry_resonance):
@@ -2643,6 +2663,9 @@ if __name__ == "__main__":
                     engineId=caps["engineId"].removesuffix("/1") + "-sentry2/1")
     if args.fricative_sh and args.close_support:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shentry/1")
+    if args.fricative_level:
+        caps = dict(caps, fricativeLevel=True,
+                    engineId=caps["engineId"].removesuffix("/1") + "-friclevel/1")
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
