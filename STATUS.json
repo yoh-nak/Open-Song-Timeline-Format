@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCarryResonance": {
+    "branch": "develop",
+    "verifiedCommit": "593ec3a838555f2669856639839ee6f0bd2a18df",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --carry-resonance with --carry-vowel",
+    "guide": "examples/sdk/offline-singing/carry-resonance.md",
+    "checks": "check_carry_resonance.py passed. check_high_join.py and check_long_vowel.py passed on unchanged default paths. Guide links, table and four comparison WAV lengths checked.",
+    "result": "Extended F4 to C5 RMS range 10.15 to 1.90 dB. 39 direct probes across 3 profiles, 28 ranges reduced and 11 PCM identical. Resumes and second-pair partial mix exact. First-pair destination edit falls back to full render.",
+    "unverified": "Vowel identity by ear, naturalness, other languages, external engines and real time. No public API or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_carry_resonance.py. Compare high-vowel spectral separation and prepare blinded listening samples."
+  },
   "offlineSingingLongVowel": {
     "branch": "develop",
     "verifiedCommit": "165fe9c94fab3485e01bdc0ad3891ed48204f956",
