@@ -82,6 +82,37 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 
 En el ejemplo de 48 kHz los 300 ms centrales pasaron de 440,02 a 523,28 Hz. Los primeros y últimos 100 ms conservaron cada muestra. El objetivo JSON es una predicción. Mide la salida por separado.
 
+<a id="pitch-range-v1"></a>
+### pitch-shift v1 — Previsualizar y aplicar un cambio de tono
+
+Ejecuta `pitch_range.py` sin conexión con la ruta WAV y un objeto JSON UTF-8 por entrada estándar (4096 bytes, claves únicas). Para aplicar añade una ruta de salida nueva, cambia `action` a `apply` y añade el `previewId` recibido. Conserva los demás campos. `sourceSha256` es el SHA-256 hexadecimal en minúsculas del archivo entero. Cada llamada procesa la misma copia privada que verifica. Comprueba el vínculo del clip antes de adoptar el resultado. El ID vincula mediciones, edición y PCM sin otorgar permisos.
+
+Los enteros `[startFrame, startFrame + frameCount)` cuentan desde cero. PCM16 mono, R de 16000 a 48000 Hz. Selecciona de W = 4 × ceil(R/80) a R fotogramas dentro del archivo. `cents` admite números finitos entre −600 y 600 con razón 2^(cents/1200). Cero también requiere análisis. Se conservan frecuencia de muestreo, duración, PCM exterior y las dos muestras extremas. La mezcla procesada es min(1, distancia al extremo más cercano / (2P)), con P el período mediano en muestras. No se conservan formantes ni bloques auxiliares.
+
+`analyze_pcm_window` mide el canal 0 con ventanas W repartidas de inicio a fin a intervalos ≤ W/2. Se rechazan RMS centrado < 0,001, falta de período, F0 fuera de 80–1000 Hz, periodicidad < 0,95 o desvío > 15 cents respecto a R/P. `windows` contiene las mediciones originales. `targetPitchHz` es una predicción. La vista previa devuelve metadatos y `pcm16leBase64` de la selección por salida estándar. Al aplicar se recalcula el audio y se comprueba el ID antes de crear el WAV completo. Los errores devuelven código 2 y JSON por stderr con `stale-source`, `stale-preview`, `destination-exists` o la causa y `window`.
+
+```python
+import hashlib, json, pathlib, subprocess, sys
+source = pathlib.Path("examples/sdk/anchored-sustain/source.wav")
+command = [sys.executable, "sdk/portable-dsp/examples/c-api/pitch_range.py", str(source)]
+request = dict(operation="pitch-shift", version=1, action="preview",
+               sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+               startFrame=4800, frameCount=14400, cents=300)
+preview = json.loads(subprocess.check_output(command, input=json.dumps(request).encode()))
+print(preview["sourcePitchHz"], preview["targetPitchHz"])
+if input("Apply? [y/N] ") == "y":
+    request.update(action="apply", previewId=preview["previewId"])
+    subprocess.run(command + ["reviewed.wav"], input=json.dumps(request).encode(), check=True)
+```
+
+Cuatro tomas de un cantante, 7728 muestras cada selección a 44,1 kHz y ±200 cents. Error absoluto medio de 0,792 cents y máximo de 3,489 en 16 ventanas interiores. Los ocho saltos de unión no cambiaron. Razón máxima entre picos de diferencias adyacentes de los fundidos de 1,08. Sin evaluación auditiva. Usa los cuatro archivos de `sourceDirectory` del JSON para repetir la prueba.
+
+[PCM / JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_range_voice.json) · [Human Voice Dataset](https://github.com/vocobox/human-voice-dataset/tree/77248fc69fd93c40a69d49c0cade4144c5d7a9f4)
+
+```sh
+python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
+```
+
 <a id="build-and-run"></a>
 ## Compilar y ejecutar
 

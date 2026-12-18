@@ -71,6 +71,37 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 
 In the 48 kHz example the middle 300 ms rose from 440.02 Hz to 523.28 Hz. The first and last 100 ms remained sample-identical. The JSON target is a prediction. Measure the output separately.
 
+<a id="pitch-range-v1"></a>
+### pitch-shift v1 — Preview and apply a vocal range
+
+Use `pitch_range.py` as an offline subprocess. Send one UTF-8 JSON object (≤4096 bytes, unique keys) on stdin. Supply the original WAV path for preview. For apply, add a new destination path, change `action` to `apply` and add the returned `previewId`. Keep all other fields unchanged. `sourceSha256` is lowercase SHA-256 of the entire original file. Each call hashes and reads the same private snapshot. Check the current clip binding before adopting the result. The ID binds the measurements, edit and rendered PCM. It is not authorization.
+
+Source coordinates are zero-based frames `[startFrame, startFrame + frameCount)`. Both integers are required. For mono PCM16 at rate R = 16000–48000 Hz, select W = 4 × ceil(R/80) through R frames inside the file. Signed finite `cents` in [−600,600] gives ratio 2^(cents/1200). Zero still validates pitch. Rate, total frames, exterior PCM and both endpoint samples stay exact. Linear dry/wet weight is min(1, distance to nearest selected endpoint / (2P)), with P the median period in frames. No ancillary chunk or formant preservation.
+
+Shared `analyze_pcm_window` measures channel 0 over W-frame windows evenly spaced from first to last with hop ≤ W/2. Reject any centered RMS < 0.001, missing periodic candidate, F0 outside 80–1000 Hz, periodicity < 0.95 or deviation > 15 cents from R/P. `windows` contains unchanged measurements. `targetPitchHz` is predicted. Preview returns only the edited interval as `pcm16leBase64` alongside metadata on stdout. Apply recomputes it, checks the ID and writes a fresh full WAV. Errors return exit 2 and JSON on stderr, including `stale-source`, `stale-preview`, `destination-exists` or an analysis reason with `window`.
+
+```python
+import hashlib, json, pathlib, subprocess, sys
+source = pathlib.Path("examples/sdk/anchored-sustain/source.wav")
+command = [sys.executable, "sdk/portable-dsp/examples/c-api/pitch_range.py", str(source)]
+request = dict(operation="pitch-shift", version=1, action="preview",
+               sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+               startFrame=4800, frameCount=14400, cents=300)
+preview = json.loads(subprocess.check_output(command, input=json.dumps(request).encode()))
+print(preview["sourcePitchHz"], preview["targetPitchHz"])
+if input("Apply? [y/N] ") == "y":
+    request.update(action="apply", previewId=preview["previewId"])
+    subprocess.run(command + ["reviewed.wav"], input=json.dumps(request).encode(), check=True)
+```
+
+Four selected 7,728-frame passages from one singer at 44.1 kHz, ±200 cents. Across 16 interior windows the mean absolute shift error was 0.792 cents and the maximum 3.489. All eight seam steps were unchanged. The largest fade peak step ratio was 1.08. Waveform checks cannot establish inaudibility. Run the replay with the four files from `sourceDirectory` in the evidence JSON.
+
+[PCM / JSON](examples/c-api/pitch_range_voice.json) · [Human Voice Dataset](https://github.com/vocobox/human-voice-dataset/tree/77248fc69fd93c40a69d49c0cade4144c5d7a9f4)
+
+```sh
+python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
+```
+
 ## Build and run
 
 Use this directory as the working directory. Build, run the unit test, and install to a local prefix.

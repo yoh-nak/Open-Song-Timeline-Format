@@ -82,6 +82,37 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 
 在 48 kHz 示例中，中间 300 毫秒从 440.02 Hz 升至 523.28 Hz。首尾各 100 毫秒的采样值完全相同。JSON 目标值是预测值，请单独测量输出。
 
+<a id="pitch-range-v1"></a>
+### pitch-shift v1 — 预听并应用单音歌唱选区移调
+
+离线启动 `pitch_range.py`，传入原始 WAV 路径，从标准输入读取一个 UTF-8 JSON 对象（最多 4096 字节，键不可重复）。应用时追加新的输出路径，将 `action` 改为 `apply` 并添加返回的 `previewId`，其他字段保持不变。`sourceSha256` 是整个原文件的 SHA-256 小写十六进制值。每次调用都对同一份私有副本计算哈希并处理。采纳前应核对片段绑定。ID 绑定测量值、编辑条件和 PCM，不授予权限。
+
+从零开始以整数帧指定 `[startFrame, startFrame + frameCount)`。单声道 PCM16，采样率 R 为 16000–48000 Hz。在文件内选取 W = 4 × ceil(R/80) 至 R 帧。`cents` 是 −600 至 600 的有限数，频率比为 2^(cents/1200)。零音分也检查音高。保留采样率、总帧数、选区外 PCM 及两端样本。处理信号权重为 min(1, 距最近端点的帧数 / (2P))，P 为周期帧数中位数。不保留附加块或共振峰。
+
+共用 `analyze_pcm_window` 对声道 0 测量，宽度 W 的窗口从头到尾均匀分布，步长不超过 W/2。去均值 RMS < 0.001、无周期、基频超出 80–1000 Hz、周期性 < 0.95 或偏离 R/P 超过 15 音分均拒绝。`windows` 保留原测量值，`targetPitchHz` 是预测值。预听通过标准输出返回元数据和选区 `pcm16leBase64`。应用时重新计算并核对 ID 后新建完整 WAV。失败时退出码 2，标准错误 JSON 返回 `stale-source`、`stale-preview`、`destination-exists` 或分析原因及 `window`。
+
+```python
+import hashlib, json, pathlib, subprocess, sys
+source = pathlib.Path("examples/sdk/anchored-sustain/source.wav")
+command = [sys.executable, "sdk/portable-dsp/examples/c-api/pitch_range.py", str(source)]
+request = dict(operation="pitch-shift", version=1, action="preview",
+               sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+               startFrame=4800, frameCount=14400, cents=300)
+preview = json.loads(subprocess.check_output(command, input=json.dumps(request).encode()))
+print(preview["sourcePitchHz"], preview["targetPitchHz"])
+if input("Apply? [y/N] ") == "y":
+    request.update(action="apply", previewId=preview["previewId"])
+    subprocess.run(command + ["reviewed.wav"], input=json.dumps(request).encode(), check=True)
+```
+
+一位歌手的四次录音，每段 7728 帧，44.1 kHz，移调 ±200 音分。16 个内部窗口的平均绝对误差为 0.792 音分，最大 3.489。8 处接缝的阶跃均无变化。淡入淡出区相邻差峰值比最高为 1.08。未做听感评估。可用验证 JSON 中 `sourceDirectory` 的四个文件重测。
+
+[PCM / JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_range_voice.json) · [Human Voice Dataset](https://github.com/vocobox/human-voice-dataset/tree/77248fc69fd93c40a69d49c0cade4144c5d7a9f4)
+
+```sh
+python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
+```
+
 <a id="build-and-run"></a>
 ## 构建与运行
 

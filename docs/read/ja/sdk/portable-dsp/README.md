@@ -82,6 +82,37 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 
 48 kHzの例では中央の300ミリ秒が440.02 Hzから523.28 Hzに上がりました。前後各100ミリ秒は全サンプルが一致しました。JSONの目標値は予測値です。出力を別途測定してください。
 
+<a id="pitch-range-v1"></a>
+### pitch-shift v1 — 単音歌唱の範囲編集をプレビューして適用する
+
+DAWから `pitch_range.py` をオフラインで起動し、標準入力にUTF-8のJSONオブジェクトを1個渡します。上限4096バイトでキーの重複は拒否します。プレビューでは原音WAVのパスだけを指定します。適用時は新しい出力先を追加し、`action` を `apply` に変え、返された `previewId` を追加します。他の項目は固定です。`sourceSha256` は原音ファイル全体のSHA-256の小文字16進表記です。毎回同じ作業用コピーからハッシュと音声を読みます。DAWは採用直前にクリップと原音の対応を再確認してください。IDは測定値、編集条件、出力PCMの一致確認に使い、権限を付与しません。
+
+原音の先頭を0とし、整数で `[startFrame, startFrame + frameCount)` を指定します。モノラルPCM16、標本化周波数 R は16000〜48000 Hz。ファイル内で W = 4 × ceil(R/80) 以上 R 以下のフレームを選びます。有限の `cents` は−600〜600で、周波数比は 2^(cents/1200) です。0でも音程を検査します。標本化周波数、総フレーム数、区間外のPCM、区間両端のサンプルを保持します。周期の中央値を P フレームとして、加工音の混合比は min(1, 近い側の端からの距離 / (2P)) です。付加チャンクとフォルマントは保持しません。
+
+共通の `analyze_pcm_window` でチャンネル0を測定します。先頭から末尾まで幅Wの窓を間隔W/2以下で均等配置します。平均を引いたRMSが0.001未満、周期候補なし、80〜1000 Hzの範囲外、周期性0.95未満、R/Pからの偏差が15セント超のいずれかで拒否します。`windows` は共通測定値、`targetPitchHz` は予測値です。プレビューは標準出力にメタデータと選択範囲の `pcm16leBase64` を返します。適用は再計算とID照合後に全長WAVを新規作成します。失敗時は終了値2で標準エラーにJSONを返します。`stale-source`、`stale-preview`、`destination-exists`、または解析理由と `window` を確認できます。
+
+```python
+import hashlib, json, pathlib, subprocess, sys
+source = pathlib.Path("examples/sdk/anchored-sustain/source.wav")
+command = [sys.executable, "sdk/portable-dsp/examples/c-api/pitch_range.py", str(source)]
+request = dict(operation="pitch-shift", version=1, action="preview",
+               sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+               startFrame=4800, frameCount=14400, cents=300)
+preview = json.loads(subprocess.check_output(command, input=json.dumps(request).encode()))
+print(preview["sourcePitchHz"], preview["targetPitchHz"])
+if input("Apply? [y/N] ") == "y":
+    request.update(action="apply", previewId=preview["previewId"])
+    subprocess.run(command + ["reviewed.wav"], input=json.dumps(request).encode(), check=True)
+```
+
+歌手1名の4テイクから各7728フレームを選び、44.1 kHzで±200セント移調しました。内部16窓の移調誤差は絶対値平均0.792セント、最大3.489セントでした。境界8か所の段差は変化せず、フェード中の最大隣接差の前後比は最大1.08倍でした。聴感上のクリックの有無は未評価です。検証JSONの `sourceDirectory` から4ファイルを用意して再測定できます。
+
+[PCM / JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_range_voice.json) · [Human Voice Dataset](https://github.com/vocobox/human-voice-dataset/tree/77248fc69fd93c40a69d49c0cade4144c5d7a9f4)
+
+```sh
+python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
+```
+
 <a id="build-and-run"></a>
 ## ビルドと実行
 
