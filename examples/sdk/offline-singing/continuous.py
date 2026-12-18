@@ -2220,6 +2220,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if opening_frames and caps.get("palatalFlow"):
                     # Turbulence and periodic excitation are largely uncorrelated.
                     pulse /= math.hypot(voiced, 1-voiced)
+                elif (caps.get("lowAirFlow") and not opening_frames and curve is None
+                      and event.get("namespace") is None and stop <= note["endFrame"]):
+                    # At low F0 the first glottal cycle can span most of the
+                    # crossfade. Compensate power before the tract responds.
+                    depth = _ease((300.-hz)/80.)*_ease((air_in-432)/144.)
+                    pulse *= 1 + depth*_ease((.55-t)/.30)*(1/math.hypot(voiced, 1-voiced)-1)
             if frame < start + breath:
                 # Excite the incoming vowel resonances as voicing builds.
                 t = (frame - start + 1) / breath
@@ -2696,6 +2702,8 @@ if __name__ == "__main__":
                         help="ease excessive initial t bursts into the following air")
     parser.add_argument("--release-bridge", action="store_true",
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
+    parser.add_argument("--low-air-flow", action="store_true",
+                        help="balance low-register breath and periodic excitation")
     parser.add_argument("--air-handoff", action="store_true",
                         help="ease a brief dip as residual air gives way to voicing")
     parser.add_argument("--brief-entry", action="store_true",
@@ -2940,6 +2948,8 @@ if __name__ == "__main__":
         parser.error("--t-burst-balance requires --release-bridge and --alveolar-t")
     if args.release_bridge and not (args.alveolar_t or args.bilabial_p):
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
+    if args.low_air_flow and not args.air_handoff:
+        parser.error("--low-air-flow requires --air-handoff")
     if args.air_handoff and not args.settle_entry:
         parser.error("--air-handoff requires --settle-entry")
     if args.brief_entry and not args.settle_entry:
@@ -3349,6 +3359,9 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, ahead)))
+    if args.low_air_flow:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-lowairflow/1",
+                    lowAirFlow=True)
     if args.air_handoff:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airhandoff/1",
                     airHandoff=True)

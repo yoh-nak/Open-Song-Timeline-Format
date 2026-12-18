@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · para /pa/
 
+[低音の発声 / Low notes / Notas graves / 低音起声](low-air-flow.md)
+
 [母音編集と子音の再合成 / Vowel edits / Edición de vocales / 元音编辑](vowel-context.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
