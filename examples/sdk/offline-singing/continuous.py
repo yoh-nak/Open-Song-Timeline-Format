@@ -855,6 +855,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # A diffuse jet near the hard palate, shaped by this singer's front vowel.
             ch1 = ch2 = 0.
             ca, cb, cc = _friction_band(vowels["i"][2]+700, 2700)
+        phrase_air = caps.get("phraseAir") and symbol in ("h", "ç", "ɸ")
+        if phrase_air:
+            # Use a separate timeline clock, including on re-entry after a reset.
+            jet_seed = _friction_seed(initial_seed ^ 0x3D6958AB, start)
+            gap = history[gap_index]
+            # Keep connected attacks and fully recovered breaths at full level.
+            lightness = _ease((gap-ENTRY_DRY)/(.025*RATE))*_ease((ENTRY_AIR-gap)/(.045*RATE))
         if symbol in air_phones:
             # Only the last 18 ms depend on the next event.
             source = vowels["i"] if palatal_h else (550, 1450, 2600)
@@ -1303,7 +1310,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = min(1., (frame-start+1) / min(720., (stop-start)/2))
                 if not air_out:
                     t = min(t, (stop-frame-1) / min(576., (stop-start)/2))
-                white = seed / 2**31 - 1
+                if phrase_air:
+                    jet_seed = (22695477*jet_seed + 1) & 0xffffffff
+                    white = jet_seed / 2**31 - 1
+                    # Recover full airflow before the vowel handoff.
+                    white *= 1-.20*lightness*_ease((stop-frame-1)/min(864., (stop-start)/2))
+                else:
+                    white = seed / 2**31 - 1
                 pulse = .48 * white * t*t*(3-2*t)
                 if lip:
                     # Turbulence at the lips bypasses the vocal tract. As the
@@ -1654,6 +1667,8 @@ if __name__ == "__main__":
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
+    parser.add_argument("--phrase-air", action="store_true",
+                        help="vary h, ç and ɸ turbulence by voice and time, easing short-rest attacks")
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor s and z noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
@@ -1702,6 +1717,8 @@ if __name__ == "__main__":
         parser.error("--tap-r requires --glottal")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
+    if args.phrase_air and not (args.rest_entry and (args.aspirate or args.palatal_h or args.bilabial)):
+        parser.error("--phrase-air requires --rest-entry and --aspirate, --palatal-h or --bilabial")
     if args.breath_variation and not args.rest_entry:
         parser.error("--breath-variation requires --rest-entry")
     if args.friction_clock and not args.glottal:
@@ -1951,6 +1968,8 @@ if __name__ == "__main__":
     if args.friction_clock:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-frictionclock/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
+    if args.phrase_air:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phraseair/1", phraseAir=True)
     if args.breath_variation:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathvariation/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+breath-variation/1"))
