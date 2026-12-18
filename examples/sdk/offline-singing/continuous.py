@@ -614,23 +614,44 @@ def _balance_t_burst(audio, end, length):
     if excess <= 0:
         return
     depth = strength*min(2., .65*excess)*_ease(excess/1.5)
-    # Recover the removed energy in the following air, with a smooth taper
-    # before the vowel. Never raise the final 2 ms or exceed peak headroom.
+    _spread_burst(audio, start, x, depth, 4*ms, length-2*ms, 10**.15)
+
+
+def _balance_k_burst(audio, end, length):
+    """Keep the initial velar release distinct from the following air."""
+    ms = RATE//1000
+    strength = _ease((length-20*ms)/(8*ms))
+    if not strength:
+        return
+    start = end-length
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    attack = sum(v*v for v in x[:3*ms])/(3*ms)
+    air = sum(v*v for v in x[6*ms:18*ms])/(12*ms)
+    if air < 100**2 or attack <= air:
+        return
+    excess = 10*math.log10(attack/air)-8.
+    if excess > 0:
+        depth = strength*min(2., .55*excess)*_ease(excess/1.5)
+        _spread_burst(audio, start, x, depth, 5*ms, length-5*ms, 10**.25)
+
+
+def _spread_burst(audio, start, x, depth, split, stop, limit):
+    """Return removed burst energy to the air within the available peak headroom."""
+    ms = RATE//1000
     lost = 0.
-    for i in range(4*ms):
-        weight = _ease(min(i/(ms*.25), (4*ms-1-i)/(2*ms)))
+    for i in range(split):
+        weight = _ease(min(i/(ms*.25), (split-1-i)/(2*ms)))
         value = round(x[i]*10**(-depth*weight/20))
         lost += x[i]**2-value**2
         struct.pack_into("<h", audio, 2*(start+i), value)
-    stop = length-2*ms
-    weights = [_ease(min(i-4*ms, stop-1-i)/(3*ms)) for i in range(4*ms, stop)]
-    body = x[4*ms:stop]
+    weights = [_ease(min(i-split, stop-1-i)/(3*ms)) for i in range(split, stop)]
+    body = x[split:stop]
     power = sum(w*v*v for w, v in zip(weights, body))
     if not power:
         return
-    boost = min(10**.15, 1+lost/power, (32767/max(map(abs, body)))**2)
+    boost = min(limit, 1+lost/power, (32767/max(map(abs, body)))**2)
     if boost > 1:
-        for i, (w, v) in enumerate(zip(weights, body), 4*ms):
+        for i, (w, v) in enumerate(zip(weights, body), split):
             struct.pack_into("<h", audio, 2*(start+i), round(v*math.sqrt(1+w*(boost-1))))
 
 
@@ -2524,6 +2545,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _smooth_rise(audio, stop-origin, glide, strength)
         if open_h and caps.get("palatalFlow"):
             _support_air_tail(audio, stop-origin, stop-start)
+        if (caps.get("kBurstBalance") and symbol == "k" and air_out
+                and event.get("namespace") is None and following.get("namespace") is None):
+            _balance_k_burst(audio, stop-origin, burst_span)
         if caps.get("releaseBridge") and symbol in ("t", "p") and air_out:
             _bridge_release(audio, stop-origin, burst_span)
             if symbol == "t" and caps.get("tBurstBalance"):
@@ -2641,6 +2665,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--k-burst-balance", action="store_true",
+                        help="spread an oversized velar burst into the following air")
     parser.add_argument("--t-burst-balance", action="store_true",
                         help="ease excessive initial t bursts into the following air")
     parser.add_argument("--release-bridge", action="store_true",
@@ -2881,6 +2907,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.k_burst_balance and not args.velar_k:
+        parser.error("--k-burst-balance requires --velar-k")
     if args.t_burst_balance and not (args.release_bridge and args.alveolar_t):
         parser.error("--t-burst-balance requires --release-bridge and --alveolar-t")
     if args.release_bridge and not (args.alveolar_t or args.bilabial_p):
@@ -3175,6 +3203,9 @@ if __name__ == "__main__":
     if args.linked_palatal:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedpalatal/1",
                     linkedPalatal=True)
+    if args.k_burst_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-kburstbalance/1",
+                    kBurstBalance=True)
     if args.t_burst_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tburstbalance/1",
                     tBurstBalance=True)

@@ -26,21 +26,23 @@ CASES = (("extended", "lead"), ("compact", "lead"),
          ("compact-wide", "lower"), ("extended", "duet"))
 
 
-def sing(data, folder, profile, enabled, prior=None):
-    flags = ["--brief-entry"] if enabled else []
+def sing(data, folder, profile, enabled, prior=None, *, k_trial=False):
+    flags = ["--brief-entry"] if enabled or k_trial else []
+    if k_trial and enabled:
+        flags.append("--k-burst-balance")
     return run(data, folder, command("compact-wide", "lower", True)+flags,
                routes={"voice.lead": command(profile, "lead", True)+flags},
                voice_choices={"voice.lead": lead_choices(data)}, strict=True, mix=True, reuse=prior)
 
 
-def prepare(root, seed=None):
+def prepare(root, seed=None, *, k_trial=False):
     data = song()
     (root / "short.ostf").write_bytes(data)
     for mode in ("base", "revised"):
         prior = None
         for profile in ("extended", "compact"):
             dest = root / f"{profile}-{mode}"
-            reports = sing(data, dest, profile, mode=="revised", prior)
+            reports = sing(data, dest, profile, mode=="revised", prior, k_trial=k_trial)
             if prior:
                 assert [r["mode"] for r in reports] == ["full", "reused"]
                 assert previous(dest, 1) == previous(prior, 1)

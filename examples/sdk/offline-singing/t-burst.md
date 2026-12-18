@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · と / た / tu
 
+[/k/ の破裂と息 / Velar release / Explosión velar / 软腭塞音释放](k-burst.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Wind song](wind-song.md) · [Release](release-bridge.md) · [Engine](continuous.py) · [Comparison](check_t_burst.py) · [Index](README.md)

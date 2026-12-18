@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[/k/ の破裂と息 / Velar release / Explosión velar / 软腭塞音释放](k-burst.md)
+
 [短い母音の出だし / Short vowel attacks / Ataques breves / 短元音起音](brief-entry.md)
 
 [高音の音量と響き / Upper vowel levels / Intensidad en agudos / 高音元音电平](high-vowel-level.md)
