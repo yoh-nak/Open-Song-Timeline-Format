@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLinkedPalatal": {
+    "branch": "develop",
+    "verifiedCommit": "74aad2f65411b452c9dfd933e65d0911ba27a6b0",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --linked-palatal",
+    "guide": "examples/sdk/offline-singing/linked-palatal.md",
+    "checks": "check_linked_palatal.py, check_wind_sustain.py and check_palatal_flow.py passed. Guide links and table checked. Matched duet and solo comparisons generated.",
+    "result": "Initial vs body 2–8 kHz contrast changed from -20.27 to -5.45 dB and -23.09 to -6.54 dB. Three profiles and four seeds each. Identical PCM outside first 15 ms of second ç, identical checkpoints and suffixes.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_linked_palatal.py linked-demo. Inspect vowel-to-stop closure and burst at と after the second sustained vowel."
+  },
   "offlineSingingLowCarry": {
     "branch": "develop",
     "verifiedCommit": "51fb381281840d13f350644a1faad911d3e1b239",
