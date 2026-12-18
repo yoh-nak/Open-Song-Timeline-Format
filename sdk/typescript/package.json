@@ -52,6 +52,7 @@
     "./storage/sqlite": "./storage/sqlite.mjs"
   },
   "files": [
+    "FEATURES.tsv",
     "dist",
     "bin",
     "storage",

@@ -475,6 +475,10 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 48 kHzで同じ再生のVST3出力とWASAPIプロセスループバックを照合した。Transitでは32,765フレームの左右のサンプル値が一致し、右のバイト差はゼロの符号だけだった。REAPERではマスター出力の左右のサンプル値がVST3出力に一致したが、ループバックは先行の測定で信号範囲が928フレーム短く、マスターも収録した再測定では先頭512フレームの線形ゲインに一致した。どちらも照合区間にパケット異常フラグはなかった。45ファイルのZIPを別の場所へ展開して照合結果を再現し、厳格な照合ではREAPERを不合格とした。プロセスIDと収録準備時刻の改変も拒否した。
 
+## 2026-12-18 Independent distributions
+
+[Release checklist](releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
 ## 2026-12-18 Keys 0.24.0
 
 [Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.

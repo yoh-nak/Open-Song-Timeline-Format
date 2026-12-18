@@ -1,4 +1,5 @@
 {
+  "releaseUnits": {"policy":"docs/releases/APPROVAL.txt","stage":"tools/release_units.py","state":"staging only; approval required per immutable asset"},
   "hpssInstalledBlocks": {
     "branch": "develop",
     "verifiedBase": "b6772ecbc525dd65d906af3ceaec498e6b088ccf",

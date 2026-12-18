@@ -163,3 +163,4 @@ configure_package_config_file(cmake/PortableDSPConfig.cmake.in "${CMAKE_CURRENT_
 install(EXPORT PortableDSPTargets NAMESPACE PortableDSP:: DESTINATION "${portable_dsp_config_dir}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/PortableDSPConfig.cmake" DESTINATION "${portable_dsp_config_dir}")
 install(FILES LICENSE loudness-v1.json DESTINATION "${CMAKE_INSTALL_DATADIR}/portable-dsp")
+install(FILES FEATURES.tsv DESTINATION "${CMAKE_INSTALL_DATADIR}/portable-dsp")

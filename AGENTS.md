@@ -54,6 +54,10 @@ Ship the illustrated manual, API reference and runnable examples with each featu
 
 Never convert authored expectations into measured observations. Distinguish implemented-unverified from verified and incomplete. Match claims to actual supported module/action/version combinations. A schema parser is not a complete semantic validator.
 
+## Distribution and approval
+
+For each independently usable unit, stage a candidate as soon as its scoped checks pass. Do not wait for unrelated streams. Include FEATURES.tsv with public API/ABI, OS evidence, actual host coverage and maturity for each feature. Separate independent packages, SDK exports and reference examples. Follow tools/release_units.py and docs/releases/APPROVAL.txt. Present version, full commit, exact assets and SHA-256 for explicit approval before publishing. A changed candidate requires new approval. After publication, verify public downloads and minimal consumers in clean environments. Retain active and approval-pending inputs. Record bytes reclaimed from disposable outputs.
+
 ## Completion and continuity
 
 During an owner-authorized continuous development run, record the branch, verified commit, checks, blockers and next command at each milestone. Push the milestone to develop and verify the remote. After each authorized release, record the public evidence, select the next scope and start implementation or verification in the same session.

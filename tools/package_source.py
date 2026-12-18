@@ -107,6 +107,15 @@ def package_edition() -> int:
              f"[Specification]({specification}) · [SDK manual](sdk/DEVELOPER_GUIDE.ja.md) · "
              "[Songs and projects](examples/README.md) · [SDK examples](examples/sdk/) · [License scopes](LICENSE-POLICY.md)", "",
              "Run `python tools/bootstrap_baseline.py` to open links into the pinned 5.4 edition.", ""]
+    index.extend(["## Feature inventories", "",
+                  "Public interfaces, OS scope, host evidence and maturity by distribution.", ""])
+    for directory in ("", "python/src/ostf_sdk/", "typescript/", "instrument-dsp/",
+                      "portable-dsp/", "source-separation/"):
+        inventory = "sdk/" + directory + "FEATURES.tsv"
+        if inventory not in members:
+            raise ValueError(f"Missing {inventory}")
+        index.extend([f"[{inventory}]({inventory})", ""])
+    index.extend(["", "## Contents", ""])
     if "docs/SDK_ADOPTION.md" in members:
         index.extend(["[Replay the SDK adoption tests](docs/SDK_ADOPTION.md#replay-from-an-edition-source-zip)", ""])
     index.extend(f"- [{name}]({quote(name)})" for name in names)
@@ -135,7 +144,7 @@ def package_portable_dsp() -> int:
     tree, tracked_modes = committed_sources(commit, prefix)
     members = {name.removeprefix(prefix): data for name, data in tree.items()}
     modes = {name.removeprefix(prefix): mode for name, mode in tracked_modes.items()}
-    required = {"CMakeLists.txt", "README.md", "LICENSE", "cmake/PortableDSPConfig.cmake.in", "cmake/portable-dsp-c.pc.in",
+    required = {"CMakeLists.txt", "README.md", "LICENSE", "FEATURES.tsv", "cmake/PortableDSPConfig.cmake.in", "cmake/portable-dsp-c.pc.in",
                 "examples/standalone/CMakeLists.txt", "examples/c-api/CMakeLists.txt", "examples/clap/CMakeLists.txt"}
     if not required <= members.keys():
         raise ValueError("Missing standalone Portable DSP source files")

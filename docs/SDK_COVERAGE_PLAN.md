@@ -167,6 +167,10 @@ The JavaScript and Python reference host commands can reassess the same archive 
 
 <a id="sdk-1-0-stability-scope"></a>
 
+## 2026-12-18 Independent distributions
+
+[Release checklist](releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
 ## SDK 1.0 proposed stable operations
 
 Each row describes the input and behavior tested for the proposed stability scope. The links open the reference for the corresponding public API. TypeScript entry points also run in JavaScript.
