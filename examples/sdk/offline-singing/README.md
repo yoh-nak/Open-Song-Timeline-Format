@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音から先行子音へ / Vowel to leading s / Vocal a s / 元音到先行辅音](join.md)
+
 [語尾の音高 / Pitch after note-off / Altura al final / 尾音音高](coda.md)
 
 [声部別の終端と余韻 / Voice endings / Final de cada voz / 分声部尾音](voice-ends.md)

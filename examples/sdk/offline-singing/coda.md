@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Pitch after note-off
 
+[母音から先行子音へ / Vowel to leading s / Vocal a s / 元音到先行辅音](join.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Score](coda.ostf) · [Host](negotiate.py) · [Transport](../../../sdk/python/src/ostf_sdk/_singing_transport.py) · [Python](continuous.py) · [Node](harmonic.mjs) · [Comparison](check_coda.py) · [Index](README.md)

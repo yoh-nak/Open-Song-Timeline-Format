@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Bounded lookahead
 
+[母音から先行子音へ / Vowel to leading s / Vocal a s / 元音到先行辅音](join.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 
 [Host](negotiate.py) · [Engine](continuous.py) · [Adapter](../../../sdk/python/src/ostf_sdk/_singing_checkpoints.py) · [Tests](check_lookahead.py) · [Checkpoint format](continuous.md)

@@ -1,4 +1,5 @@
 """Standalone formant engine with optional anticipatory vowel transitions."""
+import argparse
 import base64
 import json
 import math
@@ -56,6 +57,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         state = base64.b64decode(resume["state"], validate=True)
     previous = origin
     ahead = caps["timing"]["lookaheadFrames"]
+    vowel_ahead = caps.get("vowelLookaheadFrames", ahead)
     events = job["phonemes"]
     for ordinal, event in enumerate(events):
         start, stop = event["startFrame"], event["endFrame"]
@@ -75,17 +77,25 @@ def render(job, caps=CAPS, vowels=VOWELS):
         index = 0
         source = vowels.get(symbol, vowels["a"])
         target = None
+        release = 0
         if ahead and symbol in vowels and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
-                target = vowels.get(following["symbol"])
+                if vowel_ahead:
+                    target = vowels.get(following["symbol"])
+                if (caps.get("preSReleaseFrames") and following["symbol"] == "s"
+                        and following["resolvedNoteId"] != note["id"]
+                        and following["unit_id"] != event["unit_id"]
+                        and stop < notes[following["resolvedNoteId"]]["startFrame"]):
+                    # Never borrow from an earlier phone or attenuate the whole vowel.
+                    release = min(ahead, caps["preSReleaseFrames"], (stop-start)//2)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
-            if target and target != source and frame >= stop - ahead:
+            if target and target != source and frame >= stop - vowel_ahead:
                 # Move the three resonances without resetting the glottal phase.
-                t = (frame - max(start, stop-ahead) + 1) / min(stop-start, ahead)
+                t = (frame - max(start, stop-vowel_ahead) + 1) / min(stop-start, vowel_ahead)
                 blend = t*t*(3-2*t)
                 frequencies = [x + blend*(y-x) for x, y in zip(source, target)]
                 (a, b, c), (d, e, f), (g, h, k) = coefficients(frequencies)
@@ -104,6 +114,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             step = hz / RATE
             phase = (phase + step) % 1
             gain += ((0 if symbol == "s" or frame >= end else 1) - gain) * .012
+            if release and frame >= stop - release:
+                # Ease the voiced excitation down. Leave the resonators and noise clock running.
+                remaining = (stop - frame - 1) / release
+                gain = min(gain, remaining * remaining * (3 - 2 * remaining))
             # A sawtooth source drives three resonances. Keep filter
             # history and oscillator phase across adjacent events, even at note changes.
             saw = 2*phase - 1
@@ -132,15 +146,24 @@ def render(job, caps=CAPS, vowels=VOWELS):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--singer", choices=PROFILES)
+    profile.add_argument("--anticipate", action="store_true")
+    parser.add_argument("--soft-s", action="store_true",
+                        help="ease voiced excitation before the next lyric's leading IPA s")
+    args = parser.parse_args()
     vowels = VOWELS
-    if len(sys.argv) == 3 and sys.argv[1] == "--singer" and sys.argv[2] in PROFILES:
-        name = sys.argv[2]
-        vowels = PROFILES[name]
-        caps = dict(ANTICIPATE, engineId=f"formants-{name}/1", supportedIPA=[*vowels, "s"])
-    elif sys.argv[1:] in ([], ["--anticipate"]):
-        caps = ANTICIPATE if sys.argv[1:] else CAPS
+    if args.singer:
+        vowels = PROFILES[args.singer]
+        caps = dict(ANTICIPATE, engineId=f"formants-{args.singer}/1", supportedIPA=[*vowels, "s"])
     else:
-        raise ValueError("expected --anticipate or --singer extended|compact")
+        caps = ANTICIPATE if args.anticipate else CAPS
+    if args.soft_s:
+        frames = RATE * 12 // 1000
+        caps = dict(caps, preSReleaseFrames=frames, vowelLookaheadFrames=caps["timing"]["lookaheadFrames"],
+                    timing=dict(caps["timing"], lookaheadFrames=max(frames, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], mode="bounded-lookahead/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
