@@ -9,6 +9,60 @@ Use the standalone Portable DSP library for signal processing and sine instrumen
 
 From the OSTF checkout, `python tools/package_source.py --portable-dsp` stages the committed Portable DSP sources as a separate ZIP. Extract it, enter its enclosing directory, and use the build instructions below. `SOURCE.json` identifies the source commit. `SHA256SUMS.txt` records the member checksums.
 
+<a id="offline-reverb"></a>
+## Reproduce Hall and Reverse Reverb offline
+
+From the extracted development ZIP, use a fresh prefix and Ninja. The independent consumer links only the installed Core. The optional final command writes dry.wav, hall.wav and reverse.wav to a new directory with Python 3. On Windows append .exe to reverb_check.
+
+[offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)
+
+```sh
+cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix "$PWD/install"
+cmake -G Ninja -S examples/reverb-consumer -B check -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build check
+ctest --test-dir check -V
+python examples/reverb-consumer/listen.py check/reverb_check listen
+```
+
+```cpp
+#include <portable_dsp/offline_reverb.hpp>
+// namespace portable_dsp
+bool render_offline_reverb(const ReverbPlan&, ReverbInput, ReverbOutput&, ReverbInput key = {});
+bool save_reverb_plan(const ReverbPlan&, std::string&);
+bool restore_reverb_plan(std::string_view, ReverbPlan&);
+```
+
+### Input and output
+
+Supply complete interleaved 48 kHz mono or stereo float buffers in [−1,1]. Only the preloaded selection [first, first+count) participates. Mono feeds both channels. Output is unclipped stereo. Invalid or empty ranges, invalid samples or mismatched routing return false without replacing the destination. Allocation exceptions propagate.
+
+### Sidechain
+
+With duck_wet provide a mono or stereo key with the same rate and full frame count. Otherwise omit it. Key time runs forward even in reverse. Only selected wet audio is ducked (−24 dBFS, 4:1, zero attack and release). A full-scale key cuts wet by 18 dB and leaves dry at 0.0875.
+
+### Latency and dry placement
+
+Both renders require the entire interval in advance. Reverse flips only the wet path. Place output at first − dry_offset_frames using signed time. Allow negative starts or use keep_length to crop to the selection. Aligned latency is zero. The 25 ms reflection gap is separate. Measurements use [97,9698) with a hit at 4897.
+
+```text
+48 kHz        dry_offset_frames   dry    nearest wet   tail_frames
+Hall                          0    4800         6000         78030
+Reverse                   78030   82830        81630             0
+Reverse keep_length           0    4800         3600             0
+```
+
+### Tail length
+
+B = decay_cs × 480 + pre_ms × 48 + 4830 frames. Append B for Hall or prepend B for Reverse. B is zero with keep_length or zero mix. At 150/25/650 the output has 87631 frames. Left wet RMS in 100 ms windows falls from 0.00354002 to 0.000000505 towards the far edge. The export limit does not imply silence or exact RT60.
+
+### Save and restore
+
+ASCII portable-dsp.offline-hall/1 stores first, count, reverse, keep, duck, decay_cs (20–600), pre_ms (0–200), mix_permille (0–1000) as space-separated integers. Resupply the same audio and key. No live state is stored. Separate processes reproduced 701048 identical bytes per direction in the same build.
+
+**Offline only. Real-time support would require separate actual host tests for block partitions, automation, reset, seek and deadlines. None were run.**
+
 ## Shift a steady note in a WAV
 
 The offline Python example shifts a steady mono PCM16 selection by up to ±600 cents at 16–48 kHz. Select 50 ms to one second with a stable 80–1000 Hz fundamental. It rejects unreliable windows and variation above 15 cents from the median. It preserves frame count and unselected PCM samples. It does not copy ancillary chunks, preserve formants or execute Audio Model plans.

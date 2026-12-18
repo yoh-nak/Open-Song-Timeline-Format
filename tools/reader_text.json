@@ -23,6 +23,18 @@
     "es": "Exporta silencios de varios compases para la edición elegida e informa de la pérdida visual.",
     "zh": "为所选版本导出多小节休止符并报告显示损失。"
   },
+  "Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの独立試験6件が通過した。オフラインの通常リバーブとReverse Reverbは別プロセスで復元後のPCMが一致し、旧デモとの差は最大でPCM24の1段階だった。リアルタイムの実ホスト試験は未実施。": {
+    "en": "Portable DSP 08254fd79 passed six installed C++ consumer checks on Windows. Both offline reverbs restored identical PCM in a second process. Legacy demo differences were at most one PCM24 step. No real-time host tests.",
+    "ja": "Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの独立試験6件が通過した。オフラインの通常リバーブとReverse Reverbは別プロセスで復元後のPCMが一致し、旧デモとの差は最大でPCM24の1段階だった。リアルタイムの実ホスト試験は未実施。",
+    "es": "Portable DSP 08254fd79 superó seis pruebas con la biblioteca C++ instalada en Windows. Ambos efectos sin conexión reprodujeron el mismo PCM en otro proceso. La diferencia con el ejemplo anterior fue de un paso PCM24 como máximo. Sin pruebas en anfitrión en tiempo real.",
+    "zh": "Portable DSP 08254fd79 在 Windows 通过六项已安装 C++ 库的独立测试。两种离线混响在另一进程恢复后 PCM 完全一致，与原示例相差最多一个 PCM24 量化单位。未进行实时宿主测试。"
+  },
+  "Portable DSP offline_reverb.hpp supports offline 48 kHz Hall and Reverse Reverb, optional wet ducking and v1 plan replay. After configuring examples/reverb-consumer into check, run ctest --test-dir check -V. Live host coverage remains open.": {
+    "en": "Portable DSP offline_reverb.hpp supports offline 48 kHz Hall and Reverse Reverb, optional wet ducking and v1 plan replay. After configuring examples/reverb-consumer into check, run ctest --test-dir check -V. Live host coverage remains open.",
+    "ja": "Portable DSPのoffline_reverb.hppは48 kHzの通常リバーブとReverse Reverb、残響のダッキング、v1設定の復元をオフラインで扱う。examples/reverb-consumerの構成後にctest --test-dir check -Vを実行する。実ホストは未検証。",
+    "es": "Portable DSP offline_reverb.hpp admite Hall y Reverse Reverb sin conexión a 48 kHz, atenuación lateral y restauración del plan v1. Tras configurar examples/reverb-consumer ejecute ctest --test-dir check -V. Falta verificar el anfitrión real.",
+    "zh": "Portable DSP 的 offline_reverb.hpp 支持离线 48 kHz 普通与反向混响、侧链压低混响及 v1 方案恢复。配置 examples/reverb-consumer 后运行 ctest --test-dir check -V。真实宿主尚未验证。"
+  },
   "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。": {
     "en": "Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses.",
     "ja": "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。",

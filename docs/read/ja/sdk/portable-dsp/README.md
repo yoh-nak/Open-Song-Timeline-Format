@@ -10,6 +10,66 @@ Portable DSPのライブラリをC++アプリに組み込むと、音声処理�
 
 OSTFリポジトリのルートで `python tools/package_source.py --portable-dsp` を実行すると、現在のコミットのPortable DSPソースを単独ZIPにまとめられます。展開先から下記の手順でビルドできます。`SOURCE.json` は元コミット、`SHA256SUMS.txt` は収録ファイルのチェックサムです。
 
+<a id="offline-reverb"></a>
+<a id="reproduce-hall-and-reverse-reverb-offline"></a>
+## 通常リバーブとReverse Reverbをオフラインで再現する
+
+開発版ZIPの展開先で、空のインストール先とNinjaを使います。独立した例はインストール済みのCoreだけをリンクします。任意の最終行はPython 3で新しいフォルダーにdry.wav、hall.wav、reverse.wavを作ります。Windowsではreverb_checkに.exeを付けます。
+
+[offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)
+
+```sh
+cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix "$PWD/install"
+cmake -G Ninja -S examples/reverb-consumer -B check -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build check
+ctest --test-dir check -V
+python examples/reverb-consumer/listen.py check/reverb_check listen
+```
+
+```cpp
+#include <portable_dsp/offline_reverb.hpp>
+// namespace portable_dsp
+bool render_offline_reverb(const ReverbPlan&, ReverbInput, ReverbOutput&, ReverbInput key = {});
+bool save_reverb_plan(const ReverbPlan&, std::string&);
+bool restore_reverb_plan(std::string_view, ReverbPlan&);
+```
+
+<a id="input-and-output"></a>
+### 入出力
+
+48 kHzのモノラルまたはステレオを交互配置のfloatで渡します。全体のうち事前に読み込んだ区間 [first, first+count) だけを使い、値域は [−1,1] です。モノラルは左右に複製し、出力はクリップせずステレオで返します。空区間、範囲外、不正な値や接続では出力を変えずfalseを返します。メモリ確保の例外は呼び出し側に伝わります。
+
+<a id="sidechain"></a>
+### サイドチェーン
+
+duck_wetが有効なときだけ、入力と同じレート・総フレーム数のモノラルまたはステレオのキーを渡します。逆方向でもキーは原音の時間軸で進みます。選択区間の残響だけを圧縮します（−24 dBFS、4対1、アタックとリリースはゼロ）。最大振幅のキーで残響は18 dB下がり、原音成分は0.0875のままです。
+
+<a id="latency-and-dry-placement"></a>
+### レイテンシーと原音位置
+
+どちらも入力区間全体を先に確保します。Reverse Reverbは残響経路だけを反転します。出力開始位置は符号付きで first − dry_offset_frames とし、負の開始位置を確保できない場合はkeep_lengthで選択区間に切り詰めます。配置後の原音の遅れはゼロです。反射音との距離は25 msです。下表は [97,9698) の4897に打音を置いた実測値です。
+
+```text
+48 kHz        dry_offset_frames   dry    nearest wet   tail_frames
+Hall                          0    4800         6000         78030
+Reverse                   78030   82830        81630             0
+Reverse keep_length           0    4800         3600             0
+```
+
+<a id="tail-length"></a>
+### 残響の長さ
+
+B = decay_cs × 480 + pre_ms × 48 + 4830 フレームを通常は末尾、逆方向は先頭に加えます。keep_length指定時またはミックスがゼロならBはゼロです。150/25/650で出力は87631フレームです。左の残響の100 msごとの実効値は反射の始まりで0.00354002、遠端で0.000000505でした。書き出し範囲の端にわずかな音が残るため、無音になる時刻や厳密なRT60は示しません。
+
+<a id="save-and-restore"></a>
+### 保存と復元
+
+ASCIIのportable-dsp.offline-hall/1にfirst、count、reverse、keep、duck、decay_cs（20〜600）、pre_ms（0〜200）、mix_permille（0〜1000）を空白区切りの整数で保存します。原音とキーは再度渡します。処理途中の状態は保存しません。同じビルドの別プロセスで復元し、各方向701048バイトが一致しました。
+
+**両方ともオフライン専用です。リアルタイム対応を示すにはブロック分割、オートメーション、リセット、シーク、処理期限の実ホスト試験が別途必要です。これらは未実施です。**
+
 <a id="shift-a-steady-note-in-a-wav"></a>
 ## WAVの持続音を移調する
 

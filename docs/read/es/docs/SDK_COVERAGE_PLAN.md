@@ -2879,3 +2879,5 @@ Reverse Reverb reutiliza la sala y el envío de octava a 48 kHz. Informa de las 
 ## 2026-12-18 Keys 0.24.0
 
 [Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.
+
+Portable DSP offline_reverb.hpp admite Hall y Reverse Reverb sin conexión a 48 kHz, atenuación lateral y restauración del plan v1. Tras configurar examples/reverb-consumer ejecute ctest --test-dir check -V. Falta verificar el anfitrión real.

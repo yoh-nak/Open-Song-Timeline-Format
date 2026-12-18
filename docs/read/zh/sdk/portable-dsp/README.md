@@ -10,6 +10,66 @@
 
 在 OSTF 仓库根目录执行 `python tools/package_source.py --portable-dsp`，可将已提交的 Portable DSP 源码打包为独立 ZIP。解压后从其根目录按下文构建。`SOURCE.json` 记录源提交，`SHA256SUMS.txt` 记录成员文件的校验值。
 
+<a id="offline-reverb"></a>
+<a id="reproduce-hall-and-reverse-reverb-offline"></a>
+## 离线复现普通混响与 Reverse Reverb
+
+解压开发版 ZIP 后使用 Ninja 和新的安装目录。独立示例仅链接已安装的 Core。最后一行可选，用 Python 3 在新目录中生成 dry.wav、hall.wav 和 reverse.wav。Windows 下请给 reverb_check 加上 .exe。
+
+[offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)
+
+```sh
+cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix "$PWD/install"
+cmake -G Ninja -S examples/reverb-consumer -B check -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build check
+ctest --test-dir check -V
+python examples/reverb-consumer/listen.py check/reverb_check listen
+```
+
+```cpp
+#include <portable_dsp/offline_reverb.hpp>
+// namespace portable_dsp
+bool render_offline_reverb(const ReverbPlan&, ReverbInput, ReverbOutput&, ReverbInput key = {});
+bool save_reverb_plan(const ReverbPlan&, std::string&);
+bool restore_reverb_plan(std::string_view, ReverbPlan&);
+```
+
+<a id="input-and-output"></a>
+### 输入与输出
+
+提供完整的 48 kHz 单声道或立体声交错 float 缓冲区，取值 [−1,1]。只处理预先读取的区间 [first, first+count)。单声道复制到左右声道，输出为不限幅的立体声。空区间、越界、非法采样或接线错误返回 false 并保留原输出。内存分配异常会向上传递。
+
+<a id="sidechain"></a>
+### 侧链
+
+仅在启用 duck_wet 时传入采样率和总帧数相同的单声道或立体声控制信号。反向处理时控制信号仍沿原时间轴前进。仅压低选区内的混响（−24 dBFS，4 比 1，启动和释放均为零）。满幅控制信号使混响降低 18 dB，干声保持 0.0875。
+
+<a id="latency-and-dry-placement"></a>
+### 延迟和干声位置
+
+两种模式均需预先取得完整区间。仅反转混响路径。用有符号时间把输出放在 first − dry_offset_frames。允许负起点，或用 keep_length 裁剪至选区。对齐后干声延迟为零，反射相距 25 ms。下表在 [97,9698) 的 4897 帧放置脉冲测得。
+
+```text
+48 kHz        dry_offset_frames   dry    nearest wet   tail_frames
+Hall                          0    4800         6000         78030
+Reverse                   78030   82830        81630             0
+Reverse keep_length           0    4800         3600             0
+```
+
+<a id="tail-length"></a>
+### 混响长度
+
+B = decay_cs × 480 + pre_ms × 48 + 4830 帧。普通模式加在末尾，反向模式加在开头。启用 keep_length 或混合量为零时 B 为零。150/25/650 时输出 87631 帧。左侧混响在 100 ms 窗口内的均方根从 0.00354002 降至远端的 0.000000505。导出范围不保证完全静音或精确的 RT60。
+
+<a id="save-and-restore"></a>
+### 保存与恢复
+
+ASCII 格式 portable-dsp.offline-hall/1 用空格分隔整数 first、count、reverse、keep、duck、decay_cs（20–600）、pre_ms（0–200）、mix_permille（0–1000）。请重新提供音频与侧链。未保存运行中的状态。同一构建的独立进程在每个方向均复现了完全相同的 701048 字节。
+
+**仅支持离线处理。实时支持需要另行在真实宿主中测试分块、自动化、重置、跳转和处理期限。这些测试尚未进行。**
+
 <a id="shift-a-steady-note-in-a-wav"></a>
 ## 移调 WAV 中的持续音
 
