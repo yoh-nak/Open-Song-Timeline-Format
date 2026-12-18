@@ -137,20 +137,34 @@ def _syllable_slide(left, right, notes, curves, vowels):
     return length, 100*delta
 
 
-def _consonant_offset(left, right, notes, curves, phones):
+def _consonant_offset(left, right, notes, curves, phones, smooth_tap=False):
     """Carry the departing vowel pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
+    smooth = smooth_tap and right["symbol"] == "ɾ"
+    minimum = RATE*(20 if smooth else 36)//1000
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
             or right["symbol"] not in phones or left["unit_id"] == right["unit_id"]
             or left.get("namespace") is not None or right.get("namespace") is not None
-            or not RATE*36//1000 <= end-start <= RATE//4):
+            or not minimum <= end-start <= RATE//4):
         return 0.
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     if (a["id"] in curves or b["id"] in curves or a["endFrame"] != end
             or b["startFrame"] != end or start <= a["startFrame"]):
         return 0.
     offset = 100*(a["midi"]-b["midi"])
-    return offset if abs(offset) <= 1200 else 0.
+    if abs(offset) > 1200:
+        return 0.
+    if smooth:
+        offset *= _ease((end-start-minimum)/(.032*RATE))*_ease((RATE//4-end+start)/(.030*RATE))
+    return offset
+
+
+def _tap_boundary(vowel, frames):
+    """Match the last vowel frame to the initial tract of the tap."""
+    weight = _ease((frames-.028*RATE)/(.032*RATE))
+    if weight == 1:
+        return vowel
+    return tuple(x+weight*(y-x) for x, y in zip(TAP_TRACT, vowel))
 
 
 def _can_repeat(left, right, notes):
@@ -326,7 +340,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
-    tap_carry = state_format.endswith("+tap-carry/1")
+    tap_smooth = state_format.endswith("+tap-smooth/1")
+    state_format = state_format.removesuffix("+tap-smooth/1")
+    tap_carry = tap_smooth or state_format.endswith("+tap-carry/1")
     state_format = state_format.removesuffix("+tap-carry/1")
     tap_r = state_format.endswith("+tap-r/1")
     state_format = state_format.removesuffix("+tap-r/1")
@@ -586,6 +602,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 contact_end = stop-min(RATE*6//1000, (stop-start-contact_span)//2)
                 if tap_carry and history[tap_index]:
                     tap_from = vowels[tap_vowels[history[tap_index]-1]]
+                    if tap_smooth:
+                        tap_from = _tap_boundary(tap_from, stop-start)
                     contact_start = contact_end-contact_span
                     closing_span = min(RATE*32//1000, contact_start-start)
             elif z_blend:
@@ -622,7 +640,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if slide_phones and not nasal:
-                carry = _consonant_offset(event, following, notes, curves, slide_phones)
+                carry = _consonant_offset(event, following, notes, curves, slide_phones, tap_smooth)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
@@ -638,9 +656,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                               and following["endFrame"]-stop >= RATE*36//1000)
                 elif next_symbol == "ɾ" and tap_r:
                     transition = min(864, (stop-start)//2)
-                    if (tap_carry and not nasal and following["endFrame"]-stop >= RATE*46//1000
+                    duration = following["endFrame"]-stop
+                    eligible = duration > RATE*28//1000 if tap_smooth else duration >= RATE*46//1000
+                    if (tap_carry and not nasal and eligible
                             and event.get("namespace") is None and following.get("namespace") is None):
                         tap_out = tap_vowels.index(symbol)+1
+                        if tap_smooth:
+                            target = _tap_boundary(source, duration)
                     else:
                         target = TAP_TRACT
                 elif next_symbol in air_phones:
@@ -1044,7 +1066,9 @@ if __name__ == "__main__":
                         help="render timed IPA ɕ with continuous palatal friction")
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
-    parser.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
+    tap_mode = parser.add_mutually_exclusive_group()
+    tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
+    tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
@@ -1083,6 +1107,8 @@ if __name__ == "__main__":
         parser.error("--high-vowels requires --glottal")
     if args.vibrato_level and not args.vibrato:
         parser.error("--vibrato-level requires --vibrato")
+    if args.tap_smooth and not args.tap_r:
+        parser.error("--tap-smooth requires --tap-r")
     if args.tap_carry and not args.tap_r:
         parser.error("--tap-carry requires --tap-r")
     if args.tap_r and not args.glottal:
@@ -1250,6 +1276,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tap-r/1",
                     supportedIPA=[*caps["supportedIPA"], "ɾ"],
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-r/1"))
+    if args.tap_smooth:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapsmooth/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-smooth/1"))
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
