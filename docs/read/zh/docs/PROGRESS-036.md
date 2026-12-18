@@ -471,6 +471,8 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — 重新打开已保存的音频
 
+移设后的 Package C 回放会在恢复外部素材后，将剩余的本地绑定诊断与脚本版样例比较。Windows x64 上通过了五个案例、两项输入对照、两项缓冲区重叠对照和本地文件复检。
+
 Package C 现在也会报告 Core、Portable DSP 和 Musical Expression 资源缺少本地绑定的情况。共用 ID 的测试中，完全未绑定时报告三项，只绑定 DSP 后仍报告 Core 和 Expression 两项。C ABI 1、Python 与 JavaScript 的结果一致。旧 DLL 未通过新增验收检查。
 
 Package C 打开评估在验证外部预设和音频后，也会报告尚未绑定的 Production 素材。对同一 OSTFP，Windows x64 C ABI 1、Python 与 JavaScript 的诊断代码、成员路径和素材 ID 一致。原件标识以及已验证的外部素材标识仍可查询。重新打开和撤销检查通过。

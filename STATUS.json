@@ -1,4 +1,17 @@
 {
+  "sdkPackageCRelocatedBindingDiagnostic": {
+    "baseCommit": "bfad79df1a7193afe0423f4eb9908c39efdfc148",
+    "status": "local-relocated-replay-verified-hosted-pending",
+    "source": "examples/sdk/replay-package-c-adoption.py",
+    "failedJobs": [
+      154783804614,
+      154783804717
+    ],
+    "verification": "Windows x64 independent C consumer built against relocated Package C ABI 1 with dependency package discovery disabled. Reproduced the old assertion that rejected remaining findings after successful external recovery. Updated replay passed five shared cases, two input controls, two overlap controls, guarded local recovery and matching remaining unbound-resource for production.json / external-wave.",
+    "reportSha256": "4abfcc1ec5028cbd52902aa99c7e632836c0ea3f218c4749fb291f663380f3f9",
+    "scope": "New consumer replays compare the remaining findings to the script fixture; previously published bundled consumers can replay legacy empty findings.",
+    "next": "Confirm the relocated replay step on GitHub and compare the native-reader reports across operating systems."
+  },
   "sdkPackageCScopedResourceRegistryDiagnostics": {
     "baseCommit": "adea6deaf51e8fa7441700c6a4bf9502fc4f19be",
     "status": "verified-windows-three-language-scoped-binding",

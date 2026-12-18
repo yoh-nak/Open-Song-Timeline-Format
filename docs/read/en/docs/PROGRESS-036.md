@@ -471,6 +471,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+The relocated Package C replay now compares remaining local binding findings with the scripting fixture after external recovery. On Windows x64, five cases, two input controls, two buffer-overlap controls and local-file rechecks passed.
+
 Package C now diagnoses missing local bindings for Core, Portable DSP and Musical Expression resources. The shared ID fixture returned three findings with no bindings, and two for Core and Expression after adding only the DSP binding. C ABI 1, Python and JavaScript agreed. The previous DLL failed this new acceptance check.
 
 Package C opening now reports an unbound Production asset after verifying the external preset and audio. For one OSTFP, Windows x64 C ABI 1, Python and JavaScript agreed on the diagnostic code, member path and asset ID. Original identity and verified external identities remained available. Reopen and Undo checks passed.

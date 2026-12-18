@@ -463,6 +463,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 ## 2026-12-18 — 保存した音声の再読込
 
+移設したPackage Cの受入試験で、外部素材の復旧後に残る紐付け診断もスクリプト版と比較するよう修正した。Windows x64で5ケース、入力の対照2件、出力バッファ重複の対照2件、ローカルファイルの再検査が通った。
+
 Package Cの素材診断をCore・Portable DSP・Musical Expressionにも広げた。3文書が同じ素材IDを使う場合、どれも未紐付けなら3件、DSPだけを紐付けるとCoreとExpressionの2件を報告した。C ABI 1、Python、JavaScriptで一致し、旧DLLはこの受入試験で拒否された。
 
 Package Cの開封評価で、外部プリセットと音声を照合したあとに、Productionの未紐付け素材を報告するようにした。同じOSTFPを使い、Windows x64のC ABI 1、Python、JavaScriptで診断コード、メンバーパス、素材IDが一致した。原本ハッシュと照合済み素材の識別情報を維持し、再読込とUndoの回帰も通過した。

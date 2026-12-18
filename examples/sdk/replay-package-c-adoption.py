@@ -45,10 +45,11 @@ def replay(scope, *, execute=False, require_overlap=False, require_local_recover
 
     return {**result, **check_consumer(scope / "bin/check_ostfp_package_c.exe", scope / "fixtures",
                                        require_overlap=require_overlap,
-                                       require_local_recovery=require_local_recovery)}
+                                       require_local_recovery=require_local_recovery,
+                                       allow_legacy_recovery=True)}
 
 
-def check_local_recovery(program, archive, preset, audio, original):
+def check_local_recovery(program, archive, preset, audio, original, expected_findings, *, allow_legacy=False):
     """Replay local-file loss and recovery without changing the pinned package or inputs."""
     operations = ("read", "edit", "preview", "offlineRender", "realTime")
 
@@ -91,9 +92,12 @@ def check_local_recovery(program, archive, preset, audio, original):
 
     identities = {"required-preset": file_identity(preset), "required-audio": file_identity(audio)}
     verified = recovered["verifiedExternalAssets"]
+    findings = recovered["findings"]
+    if findings != expected_findings and not (allow_legacy and findings == []):
+        raise ValueError("Relocated recovery has different remaining local binding findings.")
     if (len(verified) != len(identities)
             or {row["id"]: row["identity"] for row in verified} != identities
-            or recovered["findings"] or recovered["originalIdentity"] != original
+            or recovered["originalIdentity"] != original
             or recovered["scoreOverview"] != initial["scoreOverview"]
             or any(recovered["operations"][operation]["status"] != "requires-check" for operation in operations)
             or recovered["operations"]["preserve"] != initial["operations"]["preserve"]
@@ -102,10 +106,12 @@ def check_local_recovery(program, archive, preset, audio, original):
         raise ValueError("Relocating both authorized assets must recheck the same package and leave operation checks explicit.")
     return {"status": "matched", "archiveIdentity": original, "verifiedAssets": verified,
             "operationsBefore": initial["operations"], "operationsAfter": recovered["operations"],
-            "staleArchiveRefusedBeforeAssetRead": True}
+            "staleArchiveRefusedBeforeAssetRead": True,
+            **({"remainingFindings": findings} if findings else {})}
 
 
-def check_consumer(program, fixtures, *, require_overlap=False, require_local_recovery=False):
+def check_consumer(program, fixtures, *, require_overlap=False, require_local_recovery=False,
+                   allow_legacy_recovery=False):
     program = program.resolve(strict=True)
     fixtures = fixtures.resolve(strict=True)
     preset = fixtures / "external-preset.bin"
@@ -162,7 +168,10 @@ def check_consumer(program, fixtures, *, require_overlap=False, require_local_re
     if require_overlap:
         result["overlapControls"] = overlap_controls
     if require_local_recovery:
-        result["localRecovery"] = check_local_recovery(program, archive, preset, audio, original)
+        expected_findings = [row for row in expected["authorized"]["findings"] if row["code"] == "unbound-resource"]
+        result["localRecovery"] = check_local_recovery(
+            program, archive, preset, audio, original, expected_findings, allow_legacy=allow_legacy_recovery,
+        )
     return result
 
 
