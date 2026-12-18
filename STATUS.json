@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPitchConfidence": {
+    "branch": "develop",
+    "verifiedCommit": "331f4e0475cc9bb0ff7203887a1f0b3e6991733d",
+    "scope": "OSTF 6.0.0 experimental offline-pitch-comparison/1 in examples/sdk/offline-singing/compare_pitch.py",
+    "guide": "examples/sdk/offline-singing/compare-pitch.md#confidence",
+    "checks": "Windows check_pitch_confidence.py, check_pitch_comparison.py and check_pitch_plan.py passed. CLI reversal, local links and anchors verified.",
+    "result": "8 matching tones within 0.01 Hz. Withheld 16 double/triple frequency probes and two seeded noise windows. Compact reported 3 unsupported vowel events and omitted pitch differences at all 6 positions. Previous two-engine results reproduced.",
+    "unverified": "Heuristics for 250–500 Hz targets only. No general octave recognition, language quality, real-time or third-party tests.",
+    "next": "Run python examples/sdk/offline-singing/check_pitch_confidence.py with sdk/python/src on PYTHONPATH. Test time-localized dropouts within otherwise periodic vowels."
+  },
   "offlineSingingPitchComparison": {
     "branch": "develop",
     "verifiedCommit": "add9a96fe7a8deeb0d90fc6590e1d2d802f86d7e",
