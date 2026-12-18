@@ -30,6 +30,10 @@ def probe(job, name, i, width):
 
 def difference(job, name, i, width):
     a, b = [probe(job, name, i, w) for w in (width-1, width)]
+    return compare_windows(a, b)
+
+
+def compare_windows(a, b):
     def level(x):
         return 20*log10(rms(x[120:360])/rms(x[600:840]))
     return dict(relative=rms([p-q for p, q in zip(a, b)])/rms(a), db=abs(level(a)-level(b)))
@@ -38,6 +42,10 @@ def difference(job, name, i, width):
 def check(root):
     data = stream("そのままに", "ソノママニ", ("so", "no", "ma", "ma", "ni"),
                   (56, 30, 14, 14, 14, 0))
+    verify(root, data, difference, (2, 4, 6, 8), 800, "nasalFlow", "nasalblend")
+
+
+def verify(root, data, measure, indices, boundary, feature, engine):
     (root / "flow.ostf").write_bytes(data)
     def save(label, name, source=data, prior=None):
         cmd = [name if arg == "extended" else arg for arg in BENT + ["--nasal-curve"]]
@@ -51,14 +59,14 @@ def check(root):
         assert previous(root / label, 1)[1] == previous(root / "after", 1)[1]
         old = deepcopy(job)
         caps = old["capabilities"]
-        assert caps.pop("nasalFlow")
-        caps["engineId"] = caps["engineId"].replace("-nasalblend2-", "-nasalblend-")
+        assert caps.pop(feature)
+        caps["engineId"] = caps["engineId"].replace(f"-{engine}2-", f"-{engine}-")
         raw = base64.b64decode(render(old, caps, PROFILES[name])["audio"])
         assert raw != pcm
         compare(root / (name+"-ab.wav"), (samples(raw), samples(pcm)))
         results[name] = []
-        for i in (2, 4, 6, 8):
-            before, after = [difference(j, name, i, 800) for j in (old, job)]
+        for i in indices:
+            before, after = [measure(j, name, i, boundary) for j in (old, job)]
             print(name, i, before, after, flush=True)
             assert after["relative"] < .015 and after["relative"] < before["relative"]/10
             assert after["db"] < .10
@@ -71,9 +79,9 @@ def check(root):
                 reply = render(part, job["capabilities"], PROFILES[name])
                 assert base64.b64decode(reply["audio"]) == pcm[2*offset:]
                 assert reply["checkpoints"] == states[index:]
-        for width in (400, 600):
+        for width in (boundary//2, 3*boundary//4):
             # Compare against neighboring one-frame shifts of the same note.
-            left, center, right = [difference(job, name, 6, w) for w in (width-1, width, width+1)]
+            left, center, right = [measure(job, name, indices[-2], w) for w in (width-1, width, width+1)]
             assert center["relative"] < 1.5*max(left["relative"], right["relative"])
             assert center["db"] < .10
     changed = json.loads(data)

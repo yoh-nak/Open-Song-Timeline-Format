@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --nasal-closure
 
+[鼻音への移行 / Nasal entry / Entrada nasal / 进入鼻音](nasal-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_nasal_closure.py) · [Nasal release](nasal-blend.md) · [Index](README.md)

@@ -1321,6 +1321,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Avoid switching tracts in one frame at the 10 ms release boundary.
         # Preserve the swept bank and its nasal damping for the shortest joins.
         nasal_mix = opening and symbol in ("m", "n") and caps.get("nasalFlow")
+        nasal_mix = nasal_mix or (closing and next_symbol in ("m", "n") and caps.get("nasalEntry"))
         if nasal_mix:
             blend_amount = _ease((transition-.005*RATE)/(.005*RATE))
             parallel = blend_amount > 0
@@ -1618,8 +1619,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
                 if blend_amount < 1:
                     if nasal_mix:
-                        x, y, z = attenuation
-                        swept = 3.4*((1-(1-t)*x)*sy1 + (.7-(1-t)*y)*sz1 + (.4-(1-t)*z)*sw1)
+                        # Restore oral energy on release and damp it in the
+                        # opposite direction when the lips or tongue close.
+                        x, y, z = attenuation if opening else next_attenuation
+                        amount = 1-t if opening else t
+                        swept = 3.4*((1-amount*x)*sy1 + (.7-amount*y)*sz1 + (.4-amount*z)*sw1)
                     else:
                         swept = 3.4*(sy1 + .7*sz1 + .4*sw1)
                     sample = swept + blend_amount*(sample-swept)
@@ -2239,8 +2243,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend2/1",
                     nasalBlend=True, nasalFlow=True)
     if args.nasal_closure:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose/1",
-                    nasalClosure=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose2/1",
+                    nasalClosure=True, nasalEntry=True)
     if args.high_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:

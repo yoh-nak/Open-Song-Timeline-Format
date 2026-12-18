@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[鼻音への移行 / Nasal entry / Entrada nasal / 进入鼻音](nasal-entry.md)
+
 [そのままに / Fast nasals / Nasales rápidas / 快速鼻音](nasal-flow.md)
 
 [短い鼻音 / Short nasals / Nasales breves / 短鼻音](short-nasal.md)
