@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSResonance": {
+    "branch": "develop",
+    "verifiedCommit": "0f7ad41658b671eae87b918d6e803134d565c7a2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-support with --sibilant, sentry2",
+    "guide": "examples/sdk/offline-singing/s-resonance.md",
+    "checks": "check_s_entry.py and check_s_resonance.py passed. Guide links and anchors checked.",
+    "result": "At fixed MIDI 78 and 85, extended attack vs sustain gaps narrowed. Compact-wide MIDI 79 absolute gap grew by 0.02 dB vs sentry/1. Eight sweeps fitted within 2 cents using requested 1600-frame spans, superseding incorrect trial windows. Consonant PCM matched, exact resume and partial vs fresh mixes.",
+    "unverified": "No listening, instantaneous pitch, language coverage, external engine or real-time evaluation. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_s_resonance.py. Measure onset consistency for /ɕi/ and /si/ under matching curves."
+  },
   "offlineSingingSEntry": {
     "branch": "develop",
     "verifiedCommit": "0f0635594f012c58518fdfcd548c436f87436d65",
