@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPalatalFlow": {
+    "branch": "develop",
+    "verifiedCommit": "25155ea73d510f532bbf798314f859a5c74f8f43",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --glottal --palatal-h --palatal-opening --palatal-flow",
+    "guide": "examples/sdk/offline-singing/palatal-flow.md",
+    "checks": "check_palatal_flow.py and check_opening.py passed. Guide links and table verified.",
+    "result": "12 host cases plus 108 direct renderer cases. Long ç o dip 2.46 to 1.67 dB and ç a 2.26 to 1.04 dB. Peak pitch error under 0.24 Hz. Resumes and partial mix exact.",
+    "unverified": "Listening, other languages, other palatal consonants with flow, external engines and real time. No public API or spec change.",
+    "next": "Set PYTHONPATH to sdk/python/src and run python examples/sdk/offline-singing/check_palatal_flow.py. Exercise palatal onsets in a mixed-language melodic phrase with singer changes."
+  },
   "offlineSingingOpening": {
     "branch": "develop",
     "verifiedCommit": "c34eac5f41538cf5f4dd217799fb20d97e2fbecd",
