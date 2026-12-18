@@ -1,5 +1,7 @@
 # Offline singing 0.2 · ipa-choice/5
 
+[声部別の発音設定 / Per-voice IPA / IPA por voz / 分声部发音](voice-choices.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Policy](ranked.json) · [Example](check_ranked.py) · [Base score](join.ostf) · [Host](negotiate.py) · [Mapping](../../../sdk/python/src/ostf_sdk/_singing_mapping.py) · [Index](README.md)

@@ -1,0 +1,97 @@
+{
+  "format": "ipa-choice/5",
+  "choices": [
+    {
+      "voiceId": "voice.lower",
+      "unitId": "unit.sa",
+      "language": "ja",
+      "eventIds": [
+        "a.lower"
+      ],
+      "sourceSymbols": [
+        "ɯ"
+      ],
+      "candidates": [
+        [
+          "u"
+        ],
+        [
+          "ɯ"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lower",
+      "unitId": "u.1",
+      "language": "en",
+      "eventIds": [
+        "a.lower.1"
+      ],
+      "sourceSymbols": [
+        "ɑ"
+      ],
+      "candidates": [
+        [
+          "a"
+        ],
+        [
+          "ɑ"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lower",
+      "unitId": "u.2",
+      "language": "es",
+      "eventIds": [
+        "a.lower.2"
+      ],
+      "sourceSymbols": [
+        "u"
+      ],
+      "candidates": [
+        [
+          "u"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lower",
+      "unitId": "u.3",
+      "language": "zh",
+      "eventIds": [
+        "a.lower.3"
+      ],
+      "sourceSymbols": [
+        "y"
+      ],
+      "candidates": [
+        [
+          "y"
+        ],
+        [
+          "i"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lower",
+      "unitId": "u.4",
+      "language": "fr",
+      "eventIds": [
+        "a.lower.4"
+      ],
+      "sourceSymbols": [
+        "ɛ"
+      ],
+      "candidates": [
+        [
+          "ɛ"
+        ],
+        [
+          "e"
+        ]
+      ]
+    }
+  ]
+}

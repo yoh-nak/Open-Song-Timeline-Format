@@ -151,7 +151,10 @@ def _retime(request, group, row, symbols, used, method, version):
 
 def _choices(requests, data, expansions=None):
     """Resolve a voice/unit to an authored IPA sequence before contacting engines."""
-    config = _read_policy(data)
+    return _resolve_choices(requests, _read_policy(data), expansions)
+
+
+def _resolve_choices(requests, config, expansions):
     _require(isinstance(config, dict) and set(config) == {"format", "choices"}
              and config["format"] in ("ipa-choice/1", "ipa-choice/2", "ipa-choice/3", "ipa-choice/4", "ipa-choice/5")
              and isinstance(config["choices"], list), "expected ipa-choice/1 through /5")
@@ -233,6 +236,21 @@ def _choices(requests, data, expansions=None):
     return resolved
 
 
+def _voice_choices(requests, policies, expansions):
+    """Bind one ranked policy to each named voice before contacting any engine."""
+    voices = {r["voice"]["id"] for r in requests}
+    resolved = {}
+    for voice, data in policies.items():
+        _require(voice in voices, "unknown IPA policy voice: " + voice)
+        config = _read_policy(data)
+        _require(isinstance(config, dict) and config.get("format") == "ipa-choice/5"
+                 and isinstance(config.get("choices"), list) and config["choices"]
+                 and all(isinstance(row, dict) and row.get("voiceId") == voice for row in config["choices"]),
+                 "expected nonempty ipa-choice/5 for voice: " + voice)
+        resolved.update(_resolve_choices(requests, config, expansions))
+    return resolved
+
+
 def _selected_events(request, choices):
     emitted = set()
     for event in request["phonemes"]:
@@ -247,17 +265,28 @@ def _selected_events(request, choices):
             yield event, selection
 
 
-def _map_phones(request, caps, rules, choices=None):
+def _map_phones(request, caps, rules, choices=None, candidate_audit=None):
     """Project explicit timed events without editing units or inferring a language."""
     engine = caps["engineId"]
     inventory = set(caps["supportedIPA"])
     units = {u["id"]: u for u in request["units"]}
     # Resolve once per voice/unit. Never splice tokens from different candidates.
     choices = choices or {}
-    ranks = {unit: next((i for i, seq in enumerate(choice.candidates, 1)
-                         if inventory.issuperset(seq)), None)
-             for (voice, unit), choice in choices.items()
-             if voice == request["voice"]["id"] and choice.candidates}
+    ranks = {}
+    for (voice, unit), choice in choices.items():
+        if voice != request["voice"]["id"] or not choice.candidates:
+            continue
+        options = []
+        for rank, seq in enumerate(choice.candidates, 1):
+            missing = list(dict.fromkeys(s for s in seq if s not in inventory))
+            if not missing:
+                ranks.setdefault(unit, rank)
+            if candidate_audit is not None:
+                options.append(dict(rank=rank, symbols=list(seq), missingIPA=missing))
+        ranks.setdefault(unit, None)
+        if candidate_audit is not None:
+            candidate_audit.append(dict(unitId=unit, language=choice.language,
+                                        candidateRank=ranks[unit], candidates=options))
     mapped, decisions = [], []
     for event, selection in _selected_events(request, choices):
         src = selection.symbols[event["id"]] if selection else event["symbol"]

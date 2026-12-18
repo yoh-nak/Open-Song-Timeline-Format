@@ -1,5 +1,7 @@
 # Offline singing 0.2 · IPA alternatives
 
+[声部別の発音設定 / Per-voice IPA / IPA por voz / 分声部发音](voice-choices.md)
+
 [歌手別の発音候補 / Ranked IPA / Opciones IPA / 发音候选](ranked.md)
 
 [歌手切替と持続母音 / Singer switching / Cambio de voz / 切换歌手](switch.md)

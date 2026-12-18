@@ -1,5 +1,7 @@
 # Offline singing 0.2 · ipa-choice/4
 
+[声部別の発音設定 / Per-voice IPA / IPA por voz / 分声部发音](voice-choices.md)
+
 [歌手別の発音候補 / Ranked IPA / Opciones IPA / 发音候选](ranked.md)
 
 [三声の並べ替え / Three voices / Tres voces / 三声部](trio.md)

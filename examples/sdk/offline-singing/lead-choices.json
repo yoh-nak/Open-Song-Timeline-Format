@@ -1,0 +1,108 @@
+{
+  "format": "ipa-choice/5",
+  "choices": [
+    {
+      "voiceId": "voice.lead",
+      "unitId": "unit.sa",
+      "language": "ja",
+      "eventIds": [
+        "s.lead",
+        "a.lead"
+      ],
+      "sourceSymbols": [
+        "s",
+        "ɯ"
+      ],
+      "candidates": [
+        [
+          "s",
+          "ɯ"
+        ],
+        [
+          "s",
+          "u"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lead",
+      "unitId": "u.1",
+      "language": "en",
+      "eventIds": [
+        "a.lead.1"
+      ],
+      "sourceSymbols": [
+        "ɑ"
+      ],
+      "candidates": [
+        [
+          "ɑ"
+        ],
+        [
+          "a"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lead",
+      "unitId": "u.2",
+      "language": "ja",
+      "eventIds": [
+        "s.lead.2",
+        "a.lead.2"
+      ],
+      "sourceSymbols": [
+        "s",
+        "u"
+      ],
+      "candidates": [
+        [
+          "s",
+          "ɯ"
+        ],
+        [
+          "s",
+          "u"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lead",
+      "unitId": "u.3",
+      "language": "zh",
+      "eventIds": [
+        "a.lead.3"
+      ],
+      "sourceSymbols": [
+        "y"
+      ],
+      "candidates": [
+        [
+          "y"
+        ],
+        [
+          "i"
+        ]
+      ]
+    },
+    {
+      "voiceId": "voice.lead",
+      "unitId": "u.4",
+      "language": "fr",
+      "eventIds": [
+        "a.lead.4"
+      ],
+      "sourceSymbols": [
+        "ɛ"
+      ],
+      "candidates": [
+        [
+          "ɛ"
+        ],
+        [
+          "e"
+        ]
+      ]
+    }
+  ]
+}

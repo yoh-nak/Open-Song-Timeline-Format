@@ -9,7 +9,7 @@ import sys
 import wave
 
 from ostf_sdk._offline_singing import _project_score
-from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map
+from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map, _voice_choices
 from ostf_sdk._singing_transport import _VERSION, _end_pitch_request, _prepare, _wire
 from reuse import previous_by_voice, render, validate_bodies
 
@@ -57,7 +57,8 @@ def _mix_pcm(plan, results):
 
 
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
-        ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False, hold_end_pitch=False):
+        ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False, hold_end_pitch=False,
+        voice_choices=None):
     requests, expansions = _project_score(source, holds, start_frame, voice_ends)
     routes = routes or {}
     voice_ids = {r["voice"]["id"] for r in requests}
@@ -66,8 +67,13 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
     if set(routes) - voice_ids:
         raise ValueError("unknown voice route")
     rules = _read_map(ipa_map) if ipa_map is not None else {}
-    choices = _choices(requests, ipa_choices, expansions) if ipa_choices is not None else {}
-    project = ipa_map is not None or ipa_choices is not None
+    if voice_choices is not None and ipa_choices is not None:
+        raise ValueError("choose either a shared IPA policy or per-voice policies")
+    if voice_choices is not None:
+        choices = _voice_choices(requests, voice_choices, expansions)
+    else:
+        choices = _choices(requests, ipa_choices, expansions) if ipa_choices is not None else {}
+    project = ipa_map is not None or ipa_choices is not None or bool(voice_choices)
     decisions = []
     engines = {}
     jobs = []
@@ -82,8 +88,11 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         projected = request
         if project:
             _prepare(request, caps)
-            projected, audit = _map_phones(request, caps, rules, choices)
+            candidates = []
+            projected, audit = _map_phones(request, caps, rules, choices, candidates)
             details = {"ipaDecisions": audit}
+            if candidates:
+                details["ipaCandidates"] = candidates
             changes = [choice.audit for (voice, _), choice in choices.items()
                        if voice == request["voice"]["id"] and choice.audit]
             if changes:
@@ -139,7 +148,10 @@ if __name__ == "__main__":
     parser.add_argument("--start-frame", type=int, help="absolute 48 kHz WAV origin at or before all notes and phones")
     parser.add_argument("--hold", action="append", nargs=2, default=[], metavar=("VOICE", "EVENT"),
                         help="expand one unassigned IPA vowel across its aligned notes")
-    parser.add_argument("--ipa-choices", type=Path, help="select authored IPA per voice and unit")
+    policies = parser.add_mutually_exclusive_group()
+    policies.add_argument("--ipa-choices", type=Path, help="select authored IPA per voice and unit")
+    policies.add_argument("--voice-choices", action="append", nargs=2, metavar=("VOICE", "FILE"),
+                          help="bind an ipa-choice/5 file to one voice, repeat for other voices")
     parser.add_argument("--ipa-map", type=Path, help="trusted ipa-map/1 rules for this render")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory, matched by voice ID")
@@ -158,7 +170,12 @@ if __name__ == "__main__":
         routes[voice] = argv
     default = args.engine or [sys.executable, str(Path(__file__).with_name("tone.py"))]
     mapping = args.ipa_map.read_bytes() if args.ipa_map is not None else None
+    per_voice = {}
+    for voice, path in args.voice_choices or []:
+        if voice in per_voice:
+            parser.error("supply at most one IPA policy per voice")
+        per_voice[voice] = Path(path).read_bytes()
     choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
     print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
                          args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame,
-                         args.voice_ends, args.hold_end_pitch), indent=2))
+                         args.voice_ends, args.hold_end_pitch, per_voice or None), indent=2))
