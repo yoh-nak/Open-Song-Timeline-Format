@@ -1,4 +1,14 @@
 {
+  "sdkRetainedOpeningPortableReplay": {
+    "status": "verified-independent-distribution-replay",
+    "baseCommit": "0159bf6434014490d4cf7cf827162986665b831e",
+    "branch": "develop",
+    "source": "examples/sdk/replay-retained-opening-acceptance.py",
+    "verification": "The actual Ubuntu-candidate npm and wheel 1.1.26 matched the Windows x64 Package C ABI 1 on seven documented cases. Preset recovery produced the same WAV after reopen and Undo. A wrong outer SHA-256 and a modified OSTFP in a repinned outer ZIP were refused.",
+    "receiptSha256": "325b435add82e79559d23fc2f14366bdb1d2d61d824355ff6fec5621ce97846b",
+    "candidateCi": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50211221543",
+    "next": "Recheck the frozen 1.1.26 candidate CI and its macOS artifacts. Use the replay command with the independently pinned acceptance ZIP; the candidate branch stays fixed."
+  },
   "sdk1126Candidate": {
     "sdkVersion": "1.1.26",
     "status": "candidate-prepared",

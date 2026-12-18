@@ -266,6 +266,17 @@ Extrae el ZIP de fuentes de la edición, comprueba sus sumas y prepara la versi�
 
 Pasar `--edition-source ZIP RECEIPT` junto con `--distribution` tanto al capturar como al reproducir. Antes de las pruebas, el ejecutor compara los archivos extraídos con el ZIP y registra los hashes del ZIP y del recibo en la matriz de aceptación. La tarea agregada verifica el ZIP de fuentes y coteja esos hashes, el archivo npm, la wheel de Python y los resultados de las pruebas.
 
+<a id="replay-the-retained-audio-opening-bundle"></a>
+### Reproducir el paquete de apertura de audio conservado
+
+Usa el ZIP de aceptación OSTFP del SDK 1.1.26 o posterior si contiene `expected-retained-render-opening.json`. Obtén el hash de `SHA256SUMS.txt` en la publicación. Ejecuta el script de esta copia del código con el SDK de Python instalado y proporciona el punto de entrada de JavaScript. Añade `--native-consumer` con el ejecutable de referencia de Package C para comparar los tres lectores.
+
+```sh
+python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip --sha256 ZIP_SHA256 --javascript-sdk NPM_PACKAGE/dist/index.js
+```
+
+El informe verifica el ZIP original, los campos de diagnóstico y la vista de partitura verificada. También prueba un preset ausente, incorrecto y recuperado en un punto de control temporal y comprueba que se obtiene el mismo WAV al reabrir y deshacer. El ZIP de aceptación y los proyectos originales son de solo lectura.
+
 <a id="compare-portable-captures-across-operating-systems"></a>
 ### Comparar capturas portátiles entre sistemas operativos
 

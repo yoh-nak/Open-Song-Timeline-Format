@@ -266,6 +266,17 @@ python examples/sdk/check-sdk-adoption.py MATRIX --verify --python-site PYTHON_S
 
 渡す `--edition-source ZIP RECEIPT` と `--distribution` を受入試験の実行時と再検証時に指定します。試験前に、展開したファイルをZIPと照合し、ZIPと配布記録のハッシュを受入マトリクスに保存します。集約ジョブはソースZIPを検証したうえで、これらのハッシュ、npmアーカイブ、Python wheel、試験結果を照合します。
 
+<a id="replay-the-retained-audio-opening-bundle"></a>
+### 保存済み代替音声の開封試験を再現
+
+`expected-retained-render-opening.json` を含むSDK 1.1.26以降のOSTFP受入試験ZIPを使います。ZIPのハッシュはリリースの `SHA256SUMS.txt` から取得します。このソースツリーから、インストール済みPython SDKで再現スクリプトを実行し、JavaScript SDKのエントリーポイントを指定します。Package Cの参照実行ファイルを `--native-consumer` で指定すると3つの読み取り実装を照合できます。
+
+```sh
+python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip --sha256 ZIP_SHA256 --javascript-sdk NPM_PACKAGE/dist/index.js
+```
+
+レポートは元のZIP、診断項目、照合済みのスコア概要を検証します。さらに一時的な再生チェックポイントでプリセットの欠落、不一致、復旧を再現し、再読込後とUndo後に同じWAVが得られることを確認します。受入試験ZIPと元のプロジェクトは読み取り専用です。
+
 <a id="compare-portable-captures-across-operating-systems"></a>
 ### OS間で移植可能な試験結果を比較する
 

@@ -1,4 +1,34 @@
 {
+  "Replay the retained-audio opening bundle": {
+    "en": "Replay the retained-audio opening bundle",
+    "ja": "保存済み代替音声の開封試験を再現",
+    "es": "Reproducir el paquete de apertura de audio conservado",
+    "zh": "重放保留音频打开测试包"
+  },
+  "Use the OSTFP acceptance ZIP from SDK 1.1.26 or later if it contains `expected-retained-render-opening.json`. Read the ZIP hash from the release's `SHA256SUMS.txt`. Run the replay script from this source tree with the installed Python SDK and pass the installed JavaScript SDK entry point. Add `--native-consumer` with the Package C reference executable to compare all three readers.": {
+    "en": "Use the OSTFP acceptance ZIP from SDK 1.1.26 or later if it contains `expected-retained-render-opening.json`. Read the ZIP hash from the release's `SHA256SUMS.txt`. Run the replay script from this source tree with the installed Python SDK and pass the installed JavaScript SDK entry point. Add `--native-consumer` with the Package C reference executable to compare all three readers.",
+    "ja": "`expected-retained-render-opening.json` を含むSDK 1.1.26以降のOSTFP受入試験ZIPを使います。ZIPのハッシュはリリースの `SHA256SUMS.txt` から取得します。このソースツリーから、インストール済みPython SDKで再現スクリプトを実行し、JavaScript SDKのエントリーポイントを指定します。Package Cの参照実行ファイルを `--native-consumer` で指定すると3つの読み取り実装を照合できます。",
+    "es": "Usa el ZIP de aceptación OSTFP del SDK 1.1.26 o posterior si contiene `expected-retained-render-opening.json`. Obtén el hash de `SHA256SUMS.txt` en la publicación. Ejecuta el script de esta copia del código con el SDK de Python instalado y proporciona el punto de entrada de JavaScript. Añade `--native-consumer` con el ejecutable de referencia de Package C para comparar los tres lectores.",
+    "zh": "使用 SDK 1.1.26 或后续发行版中包含 `expected-retained-render-opening.json` 的 OSTFP 验收 ZIP。从发行版的 `SHA256SUMS.txt` 读取 ZIP 哈希。在此源码树中使用已安装的 Python SDK 运行重放脚本，并指定已安装的 JavaScript SDK 入口。通过 `--native-consumer` 传入 Package C 参考可执行文件，即可对比三个读取实现。"
+  },
+  "The report checks the original ZIP, the diagnostic fields and the verified Score overview. It also checks a missing preset, incorrect preset bytes and successful recovery in a temporary playback checkpoint and verifies the same WAV after reopening and after Undo. The acceptance ZIP and its input projects are read-only.": {
+    "en": "The report checks the original ZIP, the diagnostic fields and the verified Score overview. It also checks a missing preset, incorrect preset bytes and successful recovery in a temporary playback checkpoint and verifies the same WAV after reopening and after Undo. The acceptance ZIP and its input projects are read-only.",
+    "ja": "レポートは元のZIP、診断項目、照合済みのスコア概要を検証します。さらに一時的な再生チェックポイントでプリセットの欠落、不一致、復旧を再現し、再読込後とUndo後に同じWAVが得られることを確認します。受入試験ZIPと元のプロジェクトは読み取り専用です。",
+    "es": "El informe verifica el ZIP original, los campos de diagnóstico y la vista de partitura verificada. También prueba un preset ausente, incorrecto y recuperado en un punto de control temporal y comprueba que se obtiene el mismo WAV al reabrir y deshacer. El ZIP de aceptación y los proyectos originales son de solo lectura.",
+    "zh": "报告核验原始 ZIP、诊断字段和已核验的乐谱概览。它还在临时播放检查点测试预设缺失、字节不符及恢复，并核验重新打开及撤销后得到相同的 WAV。验收 ZIP 和源工程只读。"
+  },
+  "2026-12-18 配布ZIPからOSTFP試験を再現": {
+    "ja": "2026-12-18 配布ZIPからOSTFP試験を再現",
+    "en": "2026-12-18 Replay OSTFP tests from the distribution ZIP",
+    "es": "2026-12-18 Reproducir pruebas OSTFP desde el ZIP de distribución",
+    "zh": "2026-12-18 从分发 ZIP 重放 OSTFP 测试"
+  },
+  "1.1.26の配布候補と同じnpm・wheelを使い、7件の保存済み代替音声の診断をPackage Cと照合しました。プリセット復旧後のWAVは再読込とUndo後に一致し、ZIPの誤ったハッシュと改変したOSTFPを拒否しました。": {
+    "ja": "1.1.26の配布候補と同じnpm・wheelを使い、7件の保存済み代替音声の診断をPackage Cと照合しました。プリセット復旧後のWAVは再読込とUndo後に一致し、ZIPの誤ったハッシュと改変したOSTFPを拒否しました。",
+    "en": "With the 1.1.26 candidate npm archive and wheel, seven retained-audio diagnostics matched Package C. The restored WAV matched after opening and after Undo. The replay refused an incorrect ZIP hash and a modified project.",
+    "es": "Con el npm y la wheel candidatos 1.1.26, siete diagnósticos de audio conservado coincidieron con Package C. El WAV recuperado coincidió al reabrir y tras deshacer. La prueba rechazó un hash ZIP incorrecto y un proyecto modificado.",
+    "zh": "使用 1.1.26 候选 npm 和 wheel，七项保留音频诊断与 Package C 一致。恢复的 WAV 在重新打开及撤销后均一致。重放拒绝了错误的 ZIP 哈希和已修改的工程。"
+  },
   "SDK 1.1.26 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
     "en": "SDK 1.1.26 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
     "ja": "SDK 1.1.26はOSTF 6.0.0向けの配布候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。",

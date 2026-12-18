@@ -254,6 +254,16 @@ Extract the edition source ZIP, verify its checksums and run the baseline bootst
 
 Pass `--edition-source ZIP RECEIPT` together with `--distribution` for both capture and replay. The runner checks the extracted bytes against the ZIP before testing, then records the ZIP and receipt hashes in the acceptance matrix. The aggregate job verifies the source ZIP and matches those hashes, the npm archive, the Python wheel and the recorded trial results.
 
+### Replay the retained-audio opening bundle
+
+Use the OSTFP acceptance ZIP from SDK 1.1.26 or later if it contains `expected-retained-render-opening.json`. Read the ZIP hash from the release's `SHA256SUMS.txt`. Run the replay script from this source tree with the installed Python SDK and pass the installed JavaScript SDK entry point. Add `--native-consumer` with the Package C reference executable to compare all three readers.
+
+```sh
+python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip --sha256 ZIP_SHA256 --javascript-sdk NPM_PACKAGE/dist/index.js
+```
+
+The report checks the original ZIP, the diagnostic fields and the verified Score overview. It also checks a missing preset, incorrect preset bytes and successful recovery in a temporary playback checkpoint and verifies the same WAV after reopening and after Undo. The acceptance ZIP and its input projects are read-only.
+
 ### Compare portable captures across operating systems
 
 The distribution workflow uses installed SDK packages and a locally built C ABI library on Linux, macOS and Windows. It retains each capture and compares six portable groups covering capability findings, exact PCM, MIDI, OSTFP handoff and transport. Each capture keeps its own OS, architecture and library identity. The workflow also requires the independent JavaScript and Python Tools hosts to pass discovery, preview, Apply, save, Undo and reopen with those installed packages. The native CLAP, VST3 and AU checks retain separate evidence.

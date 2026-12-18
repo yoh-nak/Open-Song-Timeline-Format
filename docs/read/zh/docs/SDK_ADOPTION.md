@@ -266,6 +266,17 @@ python examples/sdk/check-sdk-adoption.py MATRIX --verify --python-site PYTHON_S
 
 传入 `--edition-source ZIP RECEIPT` 以及 `--distribution` 用于采集和重放。测试前，运行器将解压后的文件与 ZIP 核对，并将 ZIP 和回执的哈希写入验收矩阵。汇总作业验证源码 ZIP，并核对这些哈希、npm 归档、Python wheel 和已记录的测试结果。
 
+<a id="replay-the-retained-audio-opening-bundle"></a>
+### 重放保留音频打开测试包
+
+使用 SDK 1.1.26 或后续发行版中包含 `expected-retained-render-opening.json` 的 OSTFP 验收 ZIP。从发行版的 `SHA256SUMS.txt` 读取 ZIP 哈希。在此源码树中使用已安装的 Python SDK 运行重放脚本，并指定已安装的 JavaScript SDK 入口。通过 `--native-consumer` 传入 Package C 参考可执行文件，即可对比三个读取实现。
+
+```sh
+python examples/sdk/replay-retained-opening-acceptance.py OSTFP-ACCEPTANCE.zip --sha256 ZIP_SHA256 --javascript-sdk NPM_PACKAGE/dist/index.js
+```
+
+报告核验原始 ZIP、诊断字段和已核验的乐谱概览。它还在临时播放检查点测试预设缺失、字节不符及恢复，并核验重新打开及撤销后得到相同的 WAV。验收 ZIP 和源工程只读。
+
 <a id="compare-portable-captures-across-operating-systems"></a>
 ### 跨操作系统比较可移植的验收记录
 

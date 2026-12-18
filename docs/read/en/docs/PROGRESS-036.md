@@ -468,7 +468,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3526
+[All entries](PROGRESS.md) · 3501–3527
+
+<a id="2026-12-18-配布zipからostfp試験を再現"></a>
+## 2026-12-18 Replay OSTFP tests from the distribution ZIP
+
+With the 1.1.26 candidate npm archive and wheel, seven retained-audio diagnostics matched Package C. The restored WAV matched after opening and after Undo. The replay refused an incorrect ZIP hash and a modified project.
 
 <a id="2026-12-18-sdk-1126-配布候補"></a>
 ## 2026-12-18 SDK 1.1.26 distribution candidate
