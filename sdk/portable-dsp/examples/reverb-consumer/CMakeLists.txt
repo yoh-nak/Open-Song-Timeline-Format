@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(OfflineHallConsumer LANGUAGES CXX)
+find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core)
+add_executable(reverb_check main.cpp)
+target_link_libraries(reverb_check PRIVATE PortableDSP::portable_dsp)
+enable_testing()
+foreach(case io sidechain timing tail save restore)
+    add_test(NAME reverb_${case} COMMAND reverb_check ${case})
+endforeach()
+set_tests_properties(reverb_save PROPERTIES FIXTURES_SETUP saved)
+set_tests_properties(reverb_restore PROPERTIES FIXTURES_REQUIRED saved)
