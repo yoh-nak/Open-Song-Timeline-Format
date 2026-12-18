@@ -163,7 +163,7 @@ def _syllable_slide(left, right, notes, curves, vowels):
 
 
 def _consonant_offset(left, right, notes, curves, phones, smooth=False):
-    """Carry the departing vowel pitch only into a contiguous pre-note consonant."""
+    """Carry the departing voiced pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
     minimum = RATE*(20 if smooth else 36)//1000
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
@@ -372,6 +372,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    mora_link = state_format.endswith("+mora-stop/1")
+    state_format = state_format.removesuffix("+mora-stop/1")
     glide_balance = state_format.endswith("+glide-balance/1")
     state_format = state_format.removesuffix("+glide-balance/1")
     state_format = state_format.removesuffix("+semivowels/1")
@@ -520,6 +522,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         codec = struct.Struct(codec.format + "h")
         initial += bytes(2)
         reset += bytes(2)
+    if mora_link:
+        # Restore nasal damping even if the request starts at the stop.
+        mora_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -638,6 +647,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         index = 0
         nasal = symbol in nasals
         carry = 0.
+        nasal_out = False
         approach = min(stop-start, RATE*90//1000) if symbol in slide_phones and history[-1] else 0
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
@@ -768,7 +778,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             air_out = min(air_out, RATE*(8 if alveolar else 12)//1000)
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
-            if slide_phones and not nasal:
+            # A sung nasal can carry pitch into a voiced stop just like a
+            # vowel. The existing offset checkpoint also covers this pair.
+            mora_stop = (mora_link and symbol == "ɴ" and nasal
+                         and following["symbol"] in voiced_tracts)
+            if slide_phones and (not nasal or mora_stop):
                 phone = following["symbol"]
                 smooth = tap_smooth if phone == "ɾ" else (
                     voiced_smooth or phone in voiced_tracts or phone in semivowels)
@@ -805,6 +819,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 elif next_symbol in voiced_tracts:
                     transition = min(864, (stop-start)//2)
                     target = voiced_tracts[next_symbol]
+                    if (mora_stop and transition >= RATE//100
+                            and following["endFrame"]-stop >= RATE//50
+                            and event.get("namespace") is None and following.get("namespace") is None):
+                        nasal_out = True
                 elif next_symbol == "ɾ" and tap_r:
                     transition = min(864, (stop-start)//2)
                     duration = following["endFrame"]-stop
@@ -1062,7 +1080,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if voiced_stop and frame < stop:
                 # Preserve a low periodic voice bar through the closure.
                 seal = _ease(min((frame-start+1)/close_frames, (stop-frame)/burst_span))
-                sample = 3.4*(y1 + (1-.95*seal)*(.7*z1 + .4*w1))
+                if mora_link and history[mora_index] and frame < start+close_frames:
+                    # Open the nasal damping only as the oral closure takes over.
+                    x, y, z = NASALS["ɴ"][1]
+                    sample = 3.4*((1-x*(1-seal))*y1 + (1-.95*seal)*(
+                        (.7-y*(1-seal))*z1 + (.4-z*(1-seal))*w1))
+                else:
+                    sample = 3.4*(y1 + (1-.95*seal)*(.7*z1 + .4*w1))
             elif tap and contact_end-contact_span <= frame < contact_end:
                 distance = min(contact_end-frame-.5, frame+.5-contact_end+contact_span)
                 contact = _ease(3*distance/contact_span)
@@ -1228,6 +1252,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[tap_index] = tap_out
         if reentry_slide:
             history[reentry_index] = outgoing
+        if mora_link:
+            history[mora_index] = int(nasal_out)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -1280,6 +1306,8 @@ if __name__ == "__main__":
                         help="ease pitch between distinct adjacent uncurved vowels or sung nasals")
     parser.add_argument("--nasal-slide", action="store_true",
                         help="move from the preceding pitch to the next note during IPA m or n")
+    parser.add_argument("--mora-stop", action="store_true",
+                        help="connect a sung nasal to a voiced stop before the next note")
     parser.add_argument("--mora-release", action="store_true",
                         help="balance shared energy as a sung nasal opens into a vowel")
     parser.add_argument("--nasal-blend", action="store_true",
@@ -1419,6 +1447,8 @@ if __name__ == "__main__":
         parser.error("--aspirate requires --glottal")
     if args.vibrato and not args.glottal:
         parser.error("--vibrato requires --glottal")
+    if args.mora_stop and not (args.mora_nasal and (args.velar_g or args.alveolar_d or args.bilabial_b)):
+        parser.error("--mora-stop requires --mora-nasal and a voiced stop inventory")
     if args.mora_release and not args.mora_nasal:
         parser.error("--mora-release requires --mora-nasal")
     if args.mora_nasal and not args.glottal:
@@ -1598,6 +1628,9 @@ if __name__ == "__main__":
     if args.glide_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-glidebalance/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+glide-balance/1"))
+    if args.mora_stop:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morastop/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+mora-stop/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
