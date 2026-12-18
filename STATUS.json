@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTapR": {
+    "branch": "develop",
+    "verifiedCommit": "cdc54d055299752d07f3008b219911902ad80494",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --tap-r",
+    "guide": "examples/sdk/offline-singing/tap-r.md",
+    "checks": "examples/sdk/offline-singing/check_tap_r.py, check_z_slide.py, check_nasal_slide.py passed. Verified guide anchors, links and rounded levels.",
+    "result": "から contact RMS 1964/1791 for extended/compact, vowel 349.23 Hz. 200-frame compact gate voiced. そらのこえ RMS-matched leads, tap/vowel resumes at 54000/60000, unchanged harmony and exact partial mix.",
+    "unverified": "Listening, general language coverage, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_tap_r.py. Preserve more of the preceding vowel before late contact on long tap gates and compare voiced renders."
+  },
   "offlineSingingRestDynamics": {
     "branch": "develop",
     "verifiedCommit": "1a472f6c7fbddbc39d12526f62b91253fb813f32",
