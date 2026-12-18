@@ -1,4 +1,16 @@
 {
+  "2026-12-18 Keys 0.24.0": {
+    "ja": "2026-12-18 Keys 0.24.0",
+    "es": "2026-12-18 Keys 0.24.0",
+    "zh": "2026-12-18 Keys 0.24.0",
+    "en": "2026-12-18 Keys 0.24.0"
+  },
+  "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.": {
+    "en": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.",
+    "ja": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · テスト合格。WAV 30件が一致。負荷計測18条件の一部で処理期限を超過。次はCPU時間を分けて測定します。",
+    "es": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.",
+    "zh": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · 测试通过，30 个 WAV 完全一致。18 种负载条件中部分出现超时。下一步将单独测量 CPU 时间。"
+  },
   "SDK 1.1.25 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
     "en": "SDK 1.1.25 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
     "ja": "SDK 1.1.25はOSTF 6.0.0向けの配布候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。",
@@ -36514,6 +36526,12 @@
     "ja": "Pythonでチャンネル別の音声を扱うときは `gain.supports_planar` を確認し、`gain.process_planar(inputs, outputs, events=events)` を使います。チャンネルごとに、同じフレーム数の書き込み可能で連続したネイティブFloat32バッファーを渡します。`outputs` を省くと入力へ書き戻します。Pythonはバッファーを借用し、Cの処理側が重複を検査します。インターリーブとチャンネル別の処理で、同じハンドルとランプ状態を共有できます。 [チャンネル別の試験](examples/c-api/test_portable_dsp_gain_smoother.py)",
     "es": "Para audio separado por canal en Python, compruebe `gain.supports_planar` y llame a `gain.process_planar(inputs, outputs, events=events)`. Pase un búfer Float32 nativo, contiguo y escribible por canal, todos con el mismo número de cuadros. Omita `outputs` para escribir en las entradas. Python toma prestados los búferes y el procesador C comprueba los solapamientos. Las llamadas entrelazadas y planares pueden compartir el objeto y el estado de la rampa. [Pruebas planares](examples/c-api/test_portable_dsp_gain_smoother.py)",
     "zh": "Python 按声道处理时，先检查 `gain.supports_planar`，再调用 `gain.process_planar(inputs, outputs, events=events)`。每个声道提供连续且可写的原生 Float32 缓冲区，各声道帧数相同。省略 `outputs` 会写回输入平面。Python 借用缓冲区，由 C 处理器检查重叠。交错和分声道调用可共享句柄及渐变状态。 [分声道测试](examples/c-api/test_portable_dsp_gain_smoother.py)"
+  },
+  "[Keys 0.24.0 · Play a two-part keyboard arrangement](instrument-dsp/START.en.md)": {
+    "en": "[Keys 0.24.0 · Play a two-part keyboard arrangement](instrument-dsp/START.en.md)",
+    "ja": "[Keys 0.24.0 · 2パートの鍵盤音源を鳴らす](instrument-dsp/START.ja.md)",
+    "es": "[Keys 0.24.0 · Tocar un arreglo para teclado a dos partes](instrument-dsp/START.es.md)",
+    "zh": "[Keys 0.24.0 · 演奏双声部键盘编曲](instrument-dsp/START.zh.md)"
   },
   "[Separate sustained sounds and attacks offline](source-separation/README.md)": {
     "en": "[Separate sustained sounds and attacks offline](source-separation/README.md)",

@@ -2847,3 +2847,7 @@ Offline Spectral Delay uses a C++17 helper and Python WAV handling for three ind
 Offline Shimmer Reverb uses the existing 48 kHz stereo hall with a single octave-up send, C++17 and Python WAV handling. No ABI change.
 
 Offline Reverse Reverb reuses the 48 kHz hall and shimmer send. It reports the added lead or preserves the original timeline. No ABI change.
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.

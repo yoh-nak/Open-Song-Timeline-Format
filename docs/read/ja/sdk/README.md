@@ -6,6 +6,8 @@
 
 
 
+[Keys 0.24.0 · 2パートの鍵盤音源を鳴らす](../../../../sdk/instrument-dsp/START.ja.md)
+
 [持続音と打音をオフラインで分ける](source-separation/README.md)
 
 正式版のSDK 1.1.24はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。

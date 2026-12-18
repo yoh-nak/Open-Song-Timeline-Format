@@ -2867,3 +2867,7 @@ Python 离线 Granular Delay 叠加正向或反向颗粒，双声道共享随机
 离线 Shimmer Reverb 通过 C++17 和 Python 处理 WAV，将升高一个八度的信号送入现有的 48 kHz 立体声大厅混响。ABI 未更改。
 
 离线 Reverse Reverb 复用 48 kHz 大厅和升八度发送，可报告开头新增帧数或保留原始时间线。ABI 未更改。
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · 测试通过，30 个 WAV 完全一致。18 种负载条件中部分出现超时。下一步将单独测量 CPU 时间。
