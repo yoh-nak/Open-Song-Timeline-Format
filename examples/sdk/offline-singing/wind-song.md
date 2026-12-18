@@ -21,20 +21,28 @@ fr    Oh, tu es ma mu sique
 
 | Lead | ɯ → u | y → u | ɛ → e | tu · dB | mu · dB |
 |---|---:|---:|---:|---:|---:|
-| before · extended | 0 | 0 | 0 | +6.54 | +14.82 |
-| after · compact | 6 | 2 | 1 | −19.00 | −17.27 |
-| wide · compact-wide | 0 | 0 | 0 | +8.19 | +15.40 |
+| before · extended | 0 | 0 | 0 | +6.54 | +14.78 |
+| after · compact | 6 | 2 | 1 | −19.00 | −17.32 |
+| wide · compact-wide | 0 | 0 | 0 | +8.19 | +15.38 |
 
 | /m/ · Δ dB · A → B | es → ma · 166200 | ma → mu · 184200 |
 |---|---:|---:|
-| extended | −11.12 → −0.54 | −7.09 → +2.52 |
-| compact | −9.68 → −1.05 | −7.84 → +2.50 |
-| compact-wide | −11.56 → −0.42 | −7.84 → +2.50 |
+| extended | −11.12 → +0.90 | −7.09 → +1.14 |
+| compact | −9.68 → +0.41 | −7.84 → +1.14 |
+| compact-wide | −11.56 → +1.00 | −7.84 → +1.14 |
+
+| max · semitones / 10 ms · A → B | es → ma · A4 → C5 | ma → mu · C5 → A4 |
+|---|---:|---:|
+| extended | 1.66 → 0.73 | 1.77 → 0.59 |
+| compact | 1.71 → 0.73 | 1.80 → 0.59 |
+| compact-wide | 1.65 → 0.73 | 1.80 → 0.59 |
 
 <a id="ja"></a>
 ## 日本語
 
-extended-nasal-ab.wav、compact-nasal-ab.wav、compact-wide-nasal-ab.wav はそれぞれ同じ歌手の主旋律です。全長の RMS を揃え、従来版、0.5 秒の無音、改善版の順に収録しました。この曲の高い主旋律だけに --nasal-closure、--nasal-support、--nasal-balance を適用しました。表は /m/ の開始直後 10 ms の RMS から直前 10 ms の RMS を dB で引いた値です。2回目は少し強くなります。
+音程だけを比べるには extended-slide-ab.wav、compact-slide-ab.wav、compact-wide-slide-ab.wav を使います。両方とも鼻音の音量を補い、後半だけ --nasal-slide で 75 ms の /m/ の間に音程を移します。全体の RMS を揃え、間に 0.5 秒の無音を入れました。最後の表は /m/ 開始の 20 ms 前から 90 ms 後まで、波形の周期から 10 ms ごとに推定した音程の隣り合う値の最大差です。共鳴が変わる区間では推定に偏りが生じます。
+
+extended-nasal-ab.wav、compact-nasal-ab.wav、compact-wide-nasal-ab.wav はそれぞれ同じ歌手の主旋律です。全長の RMS を揃え、従来版、0.5 秒の無音、改善版の順に収録しました。この曲の高い主旋律だけに --nasal-closure、--nasal-support、--nasal-balance、--nasal-slide を適用しました。表は /m/ の開始直後 10 ms の RMS から直前 10 ms の RMS を dB で引いた値です。2回目は少し強くなります。
 
 「ひゅうひゅうと かぜがうたうよ。ああ、きみはぼくの音楽」。duet-ab.wav は主旋律を extended から compact に替えた二声の比較です。inventory-ab.wav は同じ声質の compact、compact-wide の順で主旋律だけを聴けます。各組は全長の実効値をそろえました。元の発音で二声を聴くには wide/mix.wav を使います。
 
@@ -45,7 +53,9 @@ wind.ostf の歌詞と発音は共通です。lead.json で主旋律に限り第
 <a id="en"></a>
 ## English
 
-In each of extended-nasal-ab.wav, compact-nasal-ab.wav and compact-wide-nasal-ab.wav, listen to the same singer before and after a 0.5 s gap, matched for whole-lead RMS. B enables --nasal-closure, --nasal-support and --nasal-balance on this high melody alone. The table subtracts RMS in dB just before each /m/ onset from that just after it (10 ms windows). The second onset now rises slightly.
+In extended-slide-ab.wav, compact-slide-ab.wav and compact-wide-slide-ab.wav both takes use nasal support. Only B adds --nasal-slide across the 75 ms /m/. Whole-lead RMS is matched with a 0.5 s gap. The last table gives the largest adjacent change in period-based pitch estimates every 10 ms from −20 to +90 ms around /m/ onset. Changing resonances can bias the estimate.
+
+In each of extended-nasal-ab.wav, compact-nasal-ab.wav and compact-wide-nasal-ab.wav, listen to the same singer before and after a 0.5 s gap, matched for whole-lead RMS. B enables --nasal-closure, --nasal-support, --nasal-balance and --nasal-slide on this high melody alone. The table subtracts RMS in dB just before each /m/ onset from that just after it (10 ms windows). The second onset now rises slightly.
 
 “The wind whistles and sings. Oh, you are my music.” duet-ab.wav switches the lead from extended to compact. inventory-ab.wav isolates the lead using compact then compact-wide with shared timbre. Each pair is RMS matched over the full performance. wide/mix.wav keeps the original phones in both voices.
 
@@ -56,7 +66,9 @@ Checks covered 31 phone intervals per voice, unchanged backing reuse, resuming a
 <a id="es"></a>
 ## Español
 
-Cada archivo extended-nasal-ab.wav, compact-nasal-ab.wav y compact-wide-nasal-ab.wav compara la misma voz con RMS igualado en toda la melodía y una pausa de 0,5 s. B activa --nasal-closure, --nasal-support y --nasal-balance solo en la melodía aguda. La tabla resta el RMS en dB de los 10 ms previos al inicio de /m/ del de los 10 ms posteriores. La segunda entrada ahora sube ligeramente.
+En extended-slide-ab.wav, compact-slide-ab.wav y compact-wide-slide-ab.wav ambas tomas refuerzan la nasal. Solo B añade --nasal-slide durante los 75 ms de /m/. Se igualó el RMS total con una pausa de 0,5 s. La última tabla muestra el mayor salto entre estimaciones de tono por período cada 10 ms, de −20 a +90 ms respecto al inicio de /m/. Los cambios de resonancia pueden sesgar la medida.
+
+Cada archivo extended-nasal-ab.wav, compact-nasal-ab.wav y compact-wide-nasal-ab.wav compara la misma voz con RMS igualado en toda la melodía y una pausa de 0,5 s. B activa --nasal-closure, --nasal-support, --nasal-balance y --nasal-slide solo en la melodía aguda. La tabla resta el RMS en dB de los 10 ms previos al inicio de /m/ del de los 10 ms posteriores. La segunda entrada ahora sube ligeramente.
 
 «El viento silba y canta. Tú eres mi música». duet-ab.wav cambia la voz principal de extended a compact. inventory-ab.wav aísla esa voz con compact y compact-wide, de igual timbre. Se igualó el RMS de cada par sobre la interpretación completa. wide/mix.wav conserva la pronunciación original.
 
@@ -67,7 +79,9 @@ Se verificaron 31 intervalos por voz, la reutilización de la segunda voz, la re
 <a id="zh"></a>
 ## 简体中文
 
-extended-nasal-ab.wav、compact-nasal-ab.wav 和 compact-wide-nasal-ab.wav 各自对比同一歌手的主旋律，按整段 RMS 匹配，中间静音 0.5 秒。B 仅在这首歌的高声部启用 --nasal-closure、--nasal-support 和 --nasal-balance。表中用 /m/ 起点后 10 毫秒的 RMS 分贝值减去前 10 毫秒的值。第二处现在略有上升。
+extended-slide-ab.wav、compact-slide-ab.wav 和 compact-wide-slide-ab.wav 两段均增强鼻音，仅后段启用 --nasal-slide，在 75 毫秒的 /m/ 内过渡音高。整段 RMS 已匹配，中间静音 0.5 秒。末表为 /m/ 开始前 20 毫秒至开始后 90 毫秒之间，每 10 毫秒根据波形周期估算音高所得的最大相邻差值。共鸣变化可能影响估算。
+
+extended-nasal-ab.wav、compact-nasal-ab.wav 和 compact-wide-nasal-ab.wav 各自对比同一歌手的主旋律，按整段 RMS 匹配，中间静音 0.5 秒。B 仅在这首歌的高声部启用 --nasal-closure、--nasal-support、--nasal-balance 和 --nasal-slide。表中用 /m/ 起点后 10 毫秒的 RMS 分贝值减去前 10 毫秒的值。第二处现在略有上升。
 
 「风呼呼地唱着。啊，你是我的音乐。」duet-ab.wav 将主旋律从 extended 切换为 compact。inventory-ab.wav 仅播放主旋律，依次为音色相同的 compact 和 compact-wide。每组按全长匹配均方根电平。wide/mix.wav 保留两个声部的原始发音。
 

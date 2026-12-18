@@ -15,7 +15,7 @@ from continuous import PROFILES, render
 from check_long_breath import db
 from negotiate import UnsupportedPhonemes, run
 from reuse import previous
-from wind_song import IPA, SUBSTITUTES, demo, encode, lead_choices, sing, singer, wind
+from wind_song import IPA, SUBSTITUTES, demo, encode, lead_choices, sing, singer, supported_lead, wind
 
 
 def contrast(x, edge, hz):
@@ -24,6 +24,49 @@ def contrast(x, edge, hz):
     def power(center):
         return sum(amplitude(segment, hz*k)**2 for k in range(1, 9) if abs(hz*k-center) < 350)
     return 10*math.log10(power(1860)/power(930))
+
+
+def trace(x, onset):
+    # Local period fit for the A4–C5 lead only. Keep the search within
+    # one cycle. A changing resonance can bias short-window estimates.
+    def estimate(t):
+        def error(lag):
+            return sum((x[i]-x[i+lag])**2 for i in range(t-300, t+180))
+        k = min(range(80, 140), key=error)
+        assert 80 < k < 139
+        a, b, c = [error(j) for j in (k-1, k, k+1)]
+        period = k+.5*(a-c)/(a-2*b+c)
+        return 69+12*math.log2(48000/period/440)
+
+    return [estimate(onset+ms*48) for ms in range(-20, 91, 10)]
+
+
+def check_slide(root, source, label, name, job, backing, x):
+    folder = root / ("step-"+name)
+    modes = run(source, folder, singer("compact-wide"), routes={"voice.lead": supported_lead(name)},
+                voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True,
+                reuse=root / label)
+    assert [r["mode"] for r in modes] == ["full", "reused"]
+    control, raw, _ = previous(folder, 0)
+    assert previous(folder, 1) == backing
+    for field in ("notes", "phonemes", "tempos", "pitchCurves", "pcm"):
+        assert control[field] == job[field]
+    step = samples(raw)
+    compare(root / (name+"-slide-ab.wav"), [step, x])
+    rows = []
+    for k, start, end in ((24, 69, 72), (26, 72, 69)):
+        event = job["phonemes"][k]
+        onset = event["startFrame"]-job["pcm"]["startFrame"]
+        assert event["endFrame"]-event["startFrame"] == 3600
+        old, new = trace(step, onset), trace(x, onset)
+        peaks = [max(abs(b-a) for a, b in zip(y, y[1:])) for y in (old, new)]
+        assert peaks[0] > 1.4 and peaks[1] < .9
+        assert abs(new[0]-start) < .1 and abs(new[10]-end) < .1
+        assert all((b-a)*(end-start) > 0 for a, b in zip(new[3:8], new[4:9]))
+        assert abs(db(x, onset, 480)-db(x, onset-480, 480)) < 1.5
+        rows.append(dict(frame=event["startFrame"], stepMidi=old, slideMidi=new, peakStep=peaks))
+        print(name, k, peaks, flush=True)
+    return rows
 
 
 def verify(root):
@@ -91,6 +134,7 @@ def verify(root):
         tracks[key] = x
         metrics[key] = dict(maxErrorHz=max(errors), highToLowDb=ratios)
         if not i:
+            metrics[key]["slide"] = check_slide(root, source, label, name, job, backing, x)
             baseline = root / ("plain-"+name)
             run(source, baseline, singer("compact-wide"), routes={"voice.lead": singer(name)},
                 voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True,
