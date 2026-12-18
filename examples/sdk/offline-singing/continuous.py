@@ -222,6 +222,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     codec = ONSET_STATE if attack_limit else STATE
     glottal = caps["engineId"].startswith("glottal-")
     vibrato = "-vibrato-" in caps["engineId"] or caps["engineId"].endswith("-vibrato/1")
+    high_vowels = "-highvowels" in caps["engineId"]
     level_vibrato = "-viblevel" in caps["engineId"]
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
@@ -465,6 +466,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # across the harmonics of the departing nasal.
             (va, vb, vc), (vd, ve, vf), (vg, vh, vk) = coefficients(target)
             vy1 = vy2 = vz1 = vz2 = vw1 = vw2 = 0.
+        # Above the first resonance, the upper harmonics can mask the
+        # fundamental. Mix a second low resonance from the same glottal pulse.
+        support = 0.
+        if high_vowels and symbol in vowels and stop-start >= RATE//10:
+            fundamental = 440 * 2**((note["midi"]-69)/12)
+            threshold = max(480., 1.6*source[0])
+            # A nearby second resonance already carries the fundamental.
+            separation = _ease((source[1]/fundamental-1.5)/.5)
+            support = .30*separation*_ease((fundamental-threshold)/200)
+            if support:
+                (ra, rb, rc), = coefficients((fundamental+40,))
+                r1 = r2 = 0.
+                ramp = min(RATE*55//1000, (stop-start)//2)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
@@ -616,6 +630,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
                 if frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
+            if support and frame < stop:
+                # Fade at phone boundaries so a resumed vowel needs no new state.
+                r1, r2 = ra*r1 - rb*r2 + rc*pulse, r1
+                weight = _ease(min(frame-start, stop-1-frame)/ramp)
+                sample += 3.4*support*weight*(r1-y1)
             if glottal:
                 # Track vocal energy smoothly without boosting a quiet release indefinitely.
                 power = history[1]
@@ -758,7 +777,11 @@ if __name__ == "__main__":
                         help="smooth voiced level through vowel and z transitions")
     parser.add_argument("--vibrato-level", action="store_true",
                         help="reduce excess amplitude modulation on sustained vibrato")
+    parser.add_argument("--high-vowels", action="store_true",
+                        help="support the fundamental above the first vowel resonance")
     args = parser.parse_args()
+    if args.high_vowels and not args.glottal:
+        parser.error("--high-vowels requires --glottal")
     if args.vibrato_level and not args.vibrato:
         parser.error("--vibrato-level requires --vibrato")
     if args.z_blend and not args.fricative_z:
@@ -894,6 +917,8 @@ if __name__ == "__main__":
     if args.nasal_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose/1",
                     nasalClosure=True)
+    if args.high_vowels:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.vibrato_level:

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音域の母音 / High vowels / Vocales agudas / 高音区元音](high-vowels.md)
+
 [ビブラートと音量 / Vibrato level / Nivel del vibrato / 颤音电平](vibrato-level.md)
 
 [IPA z · 音量の変化 / Level transitions / Cambios de nivel / 电平过渡](z-blend.md)
