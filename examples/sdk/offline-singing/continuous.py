@@ -877,6 +877,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             and event.get("namespace") is None and following.get("namespace") is None):
                         room = min((stop-start)/(2*transition), (following["endFrame"]-stop)/transition)
                         blend_amount = _ease(2*room-1) if short_vowels else float(room >= 1)
+                        if (caps.get("briefOverlap") and .5 < room < 1 and curve is None
+                                and following["resolvedNoteId"] not in curves):
+                            # Leave a longer steady nucleus on brief gates. Ease back to
+                            # the original path if half the overlap has too few cycles.
+                            midi = min(note["midi"], notes[following["resolvedNoteId"]]["midi"])
+                            cycles = .5*transition*440*2**((midi-69)/12)/RATE
+                            strength = _ease((cycles-3.5)/.5)
+                            fast = _ease(3*room-1.5)
+                            blend_amount += strength*(fast-blend_amount)
+                            transition -= round(.5*transition*strength*fast*_ease(6*(1-room)))
                         if blend_amount:
                             blend_vowels = True
                             next_attenuation = (0., 0., 0.)
@@ -1331,6 +1341,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--brief-overlap", action="store_true",
+                        help="shorten vowel overlap when the gate leaves enough voiced cycles")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
@@ -1462,6 +1474,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.brief_overlap and not args.short_vowels:
+        parser.error("--brief-overlap requires --short-vowels")
     if args.vowel_level and not args.vowel_blend:
         parser.error("--vowel-level requires --vowel-blend")
     if args.short_vowels and not args.vowel_blend:
@@ -1641,6 +1655,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.brief_overlap:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefoverlap/1",
+                    briefOverlap=True)
     if args.vowel_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowellevel/1",
                     vowelLevel=True)

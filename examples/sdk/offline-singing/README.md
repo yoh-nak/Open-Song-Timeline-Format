@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短母音の重なり / Brief vowel overlap / Solapamiento breve / 短元音重叠](brief-overlap.md)
+
 [母音の重なりと声量 / Vowel level / Nivel de las vocales / 元音电平](vowel-level.md)
 
 [混在歌詞の母音 / Mixed vowels / Vocales multilingües / 多语言元音](compact-wide.md)
