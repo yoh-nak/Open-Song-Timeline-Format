@@ -1358,7 +1358,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # fundamental. Mix a second low resonance from the same glottal pulse.
         if close_support:
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
-            depth = _ease((close_end-close_start-RATE*.060)/(RATE*.040))
+            run_frames = close_end-close_start
+            normal_depth = _ease((run_frames-RATE*.060)/(RATE*.040))
+            short_close = caps.get("shortCloseSupport") and run_frames < RATE//10
+            if short_close:
+                # Fit both edges inside the vowel and meet the long-vowel
+                # response at 100 ms, even when a held run spans notes.
+                brief_depth = _ease((run_frames-RATE*.012)/(RATE*.038))
+                brief_ramp = run_frames*.30
             dual = (close_target is not None and blend_vowels and blend_amount == 1
                     and min(source[1], close_target[1])*.8 < 820)
             if dual:
@@ -1705,7 +1712,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 (close_la, close_lb, close_lc), = coefficients((center,))
                 close_low1, close_low2 = close_la*close_low1-close_lb*close_low2+close_lc*pulse, close_low1
                 lift = _ease((hz-f1-35)/220.)*_ease((center-hz+90)/140.)
-                envelope = _ease(min(frame-close_start, close_end-1-frame)/ramp)
+                depth, support_ramp = normal_depth, ramp
+                if short_close and hz > 440:
+                    # Follow bends without changing the response at or below A4.
+                    strength = _ease((hz-440.)/140.)
+                    depth += strength*(brief_depth-depth)
+                    support_ramp += strength*(brief_ramp-ramp)
+                envelope = _ease(min(frame-close_start, close_end-1-frame)/support_ramp)
                 # Retain the upper resonances as the power follower reacts to F0.
                 upper = .7*z1 + .4*w1
                 if close_target is not None and blend_vowels and frame >= stop-transition:
@@ -2014,6 +2027,8 @@ if __name__ == "__main__":
                         help="carry --close-join resonance at matching authored pitch endpoints")
     parser.add_argument("--close-join", action="store_true",
                         help="carry --close-support through held vowels with --legato")
+    parser.add_argument("--short-close-support", action="store_true",
+                        help="scale high close-vowel support to short sung vowel runs")
     parser.add_argument("--close-support", action="store_true",
                         help="reinforce high notes on close vowels with a pitch-following resonance")
     parser.add_argument("--high-vowels", action="store_true",
@@ -2047,6 +2062,8 @@ if __name__ == "__main__":
         parser.error("--close-join requires --close-support and --legato")
     if args.high_join and not (args.high_vowels and args.legato):
         parser.error("--high-join requires --high-vowels and --legato")
+    if args.short_close_support and not args.close_support:
+        parser.error("--short-close-support requires --close-support")
     if args.close_support and (not args.glottal or args.high_vowels or args.carry_resonance):
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
@@ -2424,6 +2441,9 @@ if __name__ == "__main__":
     if args.close_support:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport2/1",
                     closeSupport=True)
+    if args.short_close_support:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortclose/1",
+                    shortCloseSupport=True)
     if args.curve_join:
         suffix = "-curveblend3/1" if args.vowel_blend else "-curvejoin3/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, curveJoin=True)

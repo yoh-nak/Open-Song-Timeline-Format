@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短い高音の母音 / Short high vowels / Vocales agudas breves / 短高音元音](short-close.md)
+
 [4言語の鼻音 / Mixed-language nasals / Nasales en cuatro idiomas / 四种语言的鼻音](mixed-nasal.md)
 
 [高音の n / High n / n aguda / 高音 n](nasal-n-support.md)

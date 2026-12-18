@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --nasal-balance
 
+[短い高音の母音 / Short high vowels / Vocales agudas breves / 短高音元音](short-close.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_mixed_nasal.py) · [Engine](continuous.py) · [IPA policy](compact.json) · [Index](README.md)
