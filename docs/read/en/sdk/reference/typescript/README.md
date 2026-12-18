@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Check capabilities and reproducibility](evidence.md) | 28 |
 | [Read Lite and convert formats](migrate.md) | 83 |
 | [Open packages and resolve resources](archive.md) | 146 |
-| [Read scores, notes, timing and history](score.md) | 59 |
+| [Read scores, notes, timing and history](score.md) | 61 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
 
@@ -246,6 +246,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [readCoreSourceTickPositions](archive.md#readcoresourcetickpositions) | Place WAV note candidates on the score from the WAV origin | Convert audio frame positions to reduced Source Tick fractions through tempo changes. |
 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [readNotationMultiMeasureRests](score.md#readnotationmultimeasurerests) | Get multi-measure rest ranges for display | Return the start and exclusive end of each multi-measure rest in written order. |
 | [removeCoreSubtitle](score.md#removecoresubtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
 | [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
 | [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
@@ -286,6 +287,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageNotationJump](score.md#stagenotationjump) | Return to the beginning or Segno, then stop at Fine or continue to the Coda | Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats. |
 | [stageNotationMarks](score.md#stagenotationmarks) | Attach dynamics and articulations to notes and show changes in intensity | Return a candidate with updated note markings and hairpins while preserving playback notes. |
 | [stageNotationMelody](score.md#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stageNotationMultiMeasureRests](score.md#stagenotationmultimeasurerests) | Group consecutive silent measures into one multi-measure rest | Return a candidate score with rest display ranges, preserving measures and playback positions. |
 | [stageNotationPhrasing](score.md#stagenotationphrasing) | Shape phrases with slurs and add trills or fermatas | Return a candidate with updated slurs, ornaments and pauses while preserving dynamics and playback notes. |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | Write repeats and first and second endings and play them in order | Return a score candidate with updated repeats and finite playback order without duplicating the source notes. |
 | [stageNotationRests](score.md#stagenotationrests) | Split or combine rests in each voice | Return a candidate score with rests at the chosen positions and durations while preserving playback notes. |
@@ -1281,6 +1283,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [readGenerationProviderSubmission](generation.md#readgenerationprovidersubmission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
 | [readLiteNoteWindow](migrate.md#readlitenotewindow) | Show the notes in the visible bars of a Lite melody. | Get original start and end ticks at 960 PPQ, pitch and any authored velocity. |
+| [readNotationMultiMeasureRests](score.md#readnotationmultimeasurerests) | Get multi-measure rest ranges for display | Return the start and exclusive end of each multi-measure rest in written order. |
 | [readOstfpDocumentBytes](archive.md#readostfpdocumentbytes) | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. |
 | [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. |
 | [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) | Measure the difference between recordings of different bit depths | Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error. |
@@ -1359,6 +1362,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stageNotationJump](score.md#stagenotationjump) | Return to the beginning or Segno, then stop at Fine or continue to the Coda | Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats. |
 | [stageNotationMarks](score.md#stagenotationmarks) | Attach dynamics and articulations to notes and show changes in intensity | Return a candidate with updated note markings and hairpins while preserving playback notes. |
 | [stageNotationMelody](score.md#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stageNotationMultiMeasureRests](score.md#stagenotationmultimeasurerests) | Group consecutive silent measures into one multi-measure rest | Return a candidate score with rest display ranges, preserving measures and playback positions. |
 | [stageNotationPhrasing](score.md#stagenotationphrasing) | Shape phrases with slurs and add trills or fermatas | Return a candidate with updated slurs, ornaments and pauses while preserving dynamics and playback notes. |
 | [stageNotationRepeats](score.md#stagenotationrepeats) | Write repeats and first and second endings and play them in order | Return a score candidate with updated repeats and finite playback order without duplicating the source notes. |
 | [stageNotationRests](score.md#stagenotationrests) | Split or combine rests in each voice | Return a candidate score with rests at the chosen positions and durations while preserving playback notes. |

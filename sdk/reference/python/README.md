@@ -53,7 +53,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 106 |
 | [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 164 |
-| [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 68 |
+| [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 70 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
 
@@ -243,6 +243,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [read_core_source_tick_positions](archive.md#read_core_source_tick_positions) | WAVの開始位置からノート候補をスコア上の時刻に合わせたい | 音声フレームの位置をテンポ変更に沿ってSource Tickの既約分数に変換する。 |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
+| [read_notation_multi_measure_rests](score.md#read_notation_multi_measure_rests) | 楽譜に表示する長休符の範囲を取得したい | 長休符の開始小節と終了小節の次の位置を記譜順に返す。 |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 |
 | [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 |
 | [replace_candidate_core_title](score.md#replace_candidate_core_title) | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
@@ -285,6 +286,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_notation_jump](score.md#stage_notation_jump) | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 |
 | [stage_notation_marks](score.md#stage_notation_marks) | 強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい | 演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。 |
 | [stage_notation_melody](score.md#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 |
+| [stage_notation_multi_measure_rests](score.md#stage_notation_multi_measure_rests) | 連続する休止小節を長休符にまとめたい | 各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。 |
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 |
 | [stage_notation_rests](score.md#stage_notation_rests) | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 |
@@ -1475,6 +1477,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [read_generation_provider_submission](generation.md#read_generation_provider_submission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
 | [read_lite_note_window](migrate.md#read_lite_note_window) | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 |
+| [read_notation_multi_measure_rests](score.md#read_notation_multi_measure_rests) | 楽譜に表示する長休符の範囲を取得したい | 長休符の開始小節と終了小節の次の位置を記譜順に返す。 |
 | [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 |
 | [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) | 再現性レポートの一致判定を実データで追試したい | 検証した参照先を使い、対象の一致条件を評価できる。 |
 | [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) | 異なるビット深度の録音にどれだけ差があるか調べたい | 16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。 |
@@ -1553,6 +1556,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_notation_jump](score.md#stage_notation_jump) | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 |
 | [stage_notation_marks](score.md#stage_notation_marks) | 強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい | 演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。 |
 | [stage_notation_melody](score.md#stage_notation_melody) | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 |
+| [stage_notation_multi_measure_rests](score.md#stage_notation_multi_measure_rests) | 連続する休止小節を長休符にまとめたい | 各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。 |
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 |
 | [stage_notation_rests](score.md#stage_notation_rests) | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 |

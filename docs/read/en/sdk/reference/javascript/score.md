@@ -29,6 +29,7 @@ Read scores, notes, timing and history
 | [readCoreNoteWindow](#readcorenotewindow) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [readCorePhonemeWindow](#readcorephonemewindow) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
 | [readCoreVisitNoteWindow](#readcorevisitnotewindow) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
+| [readNotationMultiMeasureRests](#readnotationmultimeasurerests) | Get multi-measure rest ranges for display | Return the start and exclusive end of each multi-measure rest in written order. |
 | [removeCoreSubtitle](#removecoresubtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
 | [replaceCandidateCoreTitle](#replacecandidatecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [replaceCoreSubtitle](#replacecoresubtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
@@ -42,6 +43,7 @@ Read scores, notes, timing and history
 | [stageNotationJump](#stagenotationjump) | Return to the beginning or Segno, then stop at Fine or continue to the Coda | Return a candidate with D.C. or D.S. directions, targets and an updated finite order including repeats. |
 | [stageNotationMarks](#stagenotationmarks) | Attach dynamics and articulations to notes and show changes in intensity | Return a candidate with updated note markings and hairpins while preserving playback notes. |
 | [stageNotationMelody](#stagenotationmelody) | Enter a melody that crosses barlines and save both its performance and notation | Adds rests and ties per voice and records the upper and lower voices on the same staff in separate tracks. Each voice can specify chords of up to eight notes, single and double dots, and triplets or quintuplets per beat. |
+| [stageNotationMultiMeasureRests](#stagenotationmultimeasurerests) | Group consecutive silent measures into one multi-measure rest | Return a candidate score with rest display ranges, preserving measures and playback positions. |
 | [stageNotationPhrasing](#stagenotationphrasing) | Shape phrases with slurs and add trills or fermatas | Return a candidate with updated slurs, ornaments and pauses while preserving dynamics and playback notes. |
 | [stageNotationRepeats](#stagenotationrepeats) | Write repeats and first and second endings and play them in order | Return a score candidate with updated repeats and finite playback order without duplicating the source notes. |
 | [stageNotationRests](#stagenotationrests) | Split or combine rests in each voice | Return a candidate score with rests at the chosen positions and durations while preserving playback notes. |
@@ -422,6 +424,26 @@ readCoreVisitNoteWindow(source, planId, startTick, endTick, maxInputBytes, maxCh
 
 [Declaration](../../../../../../sdk/typescript/src/validation.ts#L1715) · [Operation contract](../../API_REFERENCE.md#read-a-finite-visit-note-window) · [Usage example](../../../../../../examples/sdk/check-instrument-adoption.mjs#L22)
 
+## readNotationMultiMeasureRests
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#readnotationmultimeasurerests) · [ES](../../../../es/sdk/reference/javascript/score.md#readnotationmultimeasurerests) · [ZH](../../../../zh/sdk/reference/javascript/score.md#readnotationmultimeasurerests)
+
+**When to use**　Get multi-measure rest ranges for display.
+
+**What you get**　Return the start and exclusive end of each multi-measure rest in written order.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Read the validated multi-measure rest ranges for display in written order.
+
+~~~js
+readNotationMultiMeasureRests(source)
+~~~
+
+**Returns** `readonly (readonly [startMeasure: number, endMeasureExclusive: number])[]`
+
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1163) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L12)
+
 ## removeCoreSubtitle
 
 [JA](../../../../ja/sdk/reference/javascript/score.md#removecoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#removecoresubtitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#removecoresubtitle)
@@ -560,7 +582,7 @@ stageNotationBeams(source, breakBefore)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1015) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1062) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationCourtesyAccidentals
 
@@ -580,7 +602,7 @@ stageNotationCourtesyAccidentals(source, courtesy)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1081) · [Operation contract](../../API_REFERENCE.md#courtesy-accidentals) · [Usage example](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1128) · [Operation contract](../../API_REFERENCE.md#courtesy-accidentals) · [Usage example](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
 
 ## stageNotationEnding
 
@@ -600,7 +622,7 @@ stageNotationEnding(source, finalBarTicks, rightBarline)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1025) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1072) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationGraceNotes
 
@@ -620,7 +642,7 @@ stageNotationGraceNotes(source, graces)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1072) · [Operation contract](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Usage example](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1119) · [Operation contract](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Usage example](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
 
 ## stageNotationJump
 
@@ -640,7 +662,7 @@ stageNotationJump(source, jumpAfter, returnStop, segno, coda)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1044) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1091) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMarks
 
@@ -660,7 +682,7 @@ stageNotationMarks(source, marks, hairpins)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1054) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1101) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
 
 ## stageNotationMelody
 
@@ -680,7 +702,27 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L968) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1015) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+
+## stageNotationMultiMeasureRests
+
+[JA](../../../../ja/sdk/reference/javascript/score.md#stagenotationmultimeasurerests) · [ES](../../../../es/sdk/reference/javascript/score.md#stagenotationmultimeasurerests) · [ZH](../../../../zh/sdk/reference/javascript/score.md#stagenotationmultimeasurerests)
+
+**When to use**　Group consecutive silent measures into one multi-measure rest.
+
+**What you get**　Return a candidate score with rest display ranges, preserving measures and playback positions.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Replace multi-measure rest display ranges without removing measures or changing playback.
+
+~~~js
+stageNotationMultiMeasureRests(source, ranges)
+~~~
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1155) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L11)
 
 ## stageNotationPhrasing
 
@@ -700,7 +742,7 @@ stageNotationPhrasing(source, symbols, slurs)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1063) · [Operation contract](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Usage example](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1110) · [Operation contract](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Usage example](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -720,7 +762,7 @@ stageNotationRepeats(source, repeats)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1034) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1081) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
 
 ## stageNotationRests
 
@@ -740,7 +782,7 @@ stageNotationRests(source, rests)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1100) · [Operation contract](../../API_REFERENCE.md#split-and-combine-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1147) · [Operation contract](../../API_REFERENCE.md#split-and-combine-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -760,7 +802,7 @@ stageNotationSpelling(source, keys, names)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L990) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1037) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationSplits
 
@@ -780,7 +822,7 @@ stageNotationSplits(source, splits)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1092) · [Operation contract](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Usage example](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1139) · [Operation contract](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Usage example](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
 
 ## stageNotationTransposition
 
@@ -800,7 +842,7 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L999) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1046) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -820,7 +862,7 @@ stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tu
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L977) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaration](../../../../../../sdk/typescript/src/notation-melody.ts#L1024) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

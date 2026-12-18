@@ -519,7 +519,49 @@ function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
   }
 }
 
+const multiRestKey = "io.github.yoh-nak.ostf.multimeasure-rests";
+type MultiRestRows = readonly (readonly [startMeasure: number, endMeasureExclusive: number])[];
+type MultiRestExtension = { version: string; data: { groups: string[][] } };
+type RestDisplaySource = {
+  events: { measureId: string; fullMeasureRest?: boolean }[];
+  attributeChanges?: { measureId: string }[];
+  navigation?: { anchor: RestBoundary; end?: RestBoundary }[];
+};
+type RestBoundary = { measureId: string; offsetQuarter: ReturnType<typeof rational> };
+
+function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: number, pickup: number, closing: number) {
+  function invalid(): never {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint ranges of complete silent measures without internal changes or navigation.");
+  }
+  if (!Array.isArray(ranges) || ranges.length > 32) invalid();
+  if (!ranges.length) return;
+  // Full-measure rests must cover every voice. Never hide a manual rest, note or tuplet.
+  const blocked = new Set(n.events.filter(e => !e.fullMeasureRest).map(e => e.measureId));
+  const boundaries = new Set((n.attributeChanges ?? []).map(c => Number(c.measureId.slice(4))));
+  for (const mark of n.navigation ?? []) {
+    for (const point of [mark.anchor, mark.end]) {
+      if (point) boundaries.add(Number(point.measureId.slice(4)) + (point.offsetQuarter.numerator ? 1 : 0));
+    }
+  }
+  const groups: string[][] = [];
+  let previous = 0;
+  for (const range of ranges) {
+    if (!Array.isArray(range) || range.length !== 2 || !Array.from(range).every(Number.isSafeInteger)) invalid();
+    const [start, stop] = range;
+    if (start < previous || stop > count || stop - start < 2 || (pickup && !start) || (closing && stop === count)) invalid();
+    const ids: string[] = [];
+    for (let m = start; m < stop; m++) {
+      if (blocked.has("bar:" + m) || (m > start && boundaries.has(m))) invalid();
+      ids.push("bar:" + m);
+    }
+    groups.push(ids);
+    previous = stop;
+  }
+  Object.assign(n, { extensions: { [multiRestKey]: { version: "1.0.0", data: { groups } } } });
+}
+
 type Directions = {
+  multiRests: MultiRestRows;
   rests: RestRows;
   splits: SplitRows;
   courtesy: CourtesyRows;
@@ -529,13 +571,17 @@ type Directions = {
   marks: readonly (readonly [string, string])[];
   hairpins: readonly (readonly [string, string, string])[];
 };
-type MarkSource = { marks?: { kind: string; anchor: { eventId: string }; code: string }[];
+type MarkSource = { extensions?: Record<string, MultiRestExtension>; marks?: { kind: string; anchor: { eventId: string }; code: string }[];
   spans: { id: string; placement: string; kind: string; start: { eventId: string }; end: { eventId: string }; hairpinType: string }[] };
 
 function readDirections(n: MarkSource, graces: GraceRows, courtesy: CourtesyRows, rests: RestRows): Directions {
   const noteId = (event: string) => event.slice(6, event.lastIndexOf(":"));
   return {
     graces, courtesy, rests,
+    multiRests: (n.extensions?.[multiRestKey]?.data.groups ?? []).map(ids => {
+      const start = Number(ids[0]!.slice(4));
+      return [start, start + ids.length] as const;
+    }),
     splits: n.spans.filter(s => s.kind === "tie" && /^splitd?:/.test(s.id))
       .map(s => [noteId(s.end.eventId), Number(s.id.split(":")[1])]),
     marks: (n.marks ?? []).filter(m => ["dynamic", "articulation"].includes(m.kind))
@@ -691,6 +737,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
     applyAccidentals(events as WrittenEvent[], allNotes, fifths ?? Array<number>(count).fill(0), legacy);
   }
   if (directions) applyCourtesy(events as WrittenEvent[], directions.courtesy);
+  if (directions) applyMultiRests(notation as unknown as RestDisplaySource, directions.multiRests, count, pickupTicks, ending.ticks);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -1102,4 +1149,17 @@ export function stageNotationRests(source: Uint8Array, rests: readonly (readonly
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
     old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
     { ...old.directions, rests }), limit);
+}
+
+/** Replace multi-measure rest display ranges without removing measures or changing playback. */
+export function stageNotationMultiMeasureRests(source: Uint8Array, ranges: readonly (readonly [startMeasure: number, endMeasureExclusive: number])[]): ByteSequence {
+  const old = review(source, true, true, true);
+  return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
+    { ...old.directions, multiRests: ranges }), limit);
+}
+
+/** Read the validated multi-measure rest ranges for display in written order. */
+export function readNotationMultiMeasureRests(source: Uint8Array): readonly (readonly [startMeasure: number, endMeasureExclusive: number])[] {
+  return review(source, true, true, true).directions.multiRests;
 }

@@ -1,0 +1,21 @@
+// Compile sdk/typescript first. Optional output paths must be new.
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { stageNotationMelody, stageNotationMultiMeasureRests, readNotationMultiMeasureRests, readCoreNoteWindow,
+  packageScore, openProject } from "../../../sdk/typescript/dist/core-entry.js";
+
+const base = stageNotationMelody(6, [
+  {id:"opening", startTick:0, endTickExclusive:480, pitch:60},
+  {id:"return", startTick:9600, endTickExclusive:10080, pitch:67}
+]).copyBytes();
+const part = stageNotationMultiMeasureRests(base, [[1,5]]).copyBytes();
+assert.deepEqual(readNotationMultiMeasureRests(part), [[1,5]]);
+const play = b => readCoreNoteWindow(b, 0, 11520, 200000, 10000);
+assert.deepEqual(play(part), play(base));
+assert.deepEqual(stageNotationMultiMeasureRests(part, []).copyBytes(), base);
+const limits = { maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 3 };
+const archive = (await packageScore(part, limits, "multi-rests", "Four silent bars")).original.copyBytes();
+assert.deepEqual((await openProject(archive, limits)).score.original.copyBytes(), part);
+if (process.argv[2]) writeFileSync(process.argv[2], part, { flag: "wx" });
+if (process.argv[3]) writeFileSync(process.argv[3], archive, { flag: "wx" });
+console.log("Six measures, four-bar rest, two playback notes");

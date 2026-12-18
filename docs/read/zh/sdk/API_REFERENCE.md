@@ -2455,6 +2455,41 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+<a id="multi-measure-rests"></a>
+## 多小节休止符
+
+将所有声部均为全小节休止符的两个或更多完整小节合并显示。范围从零开始，含起点、不含终点，按顺序排列且不能重叠。调号、拍号或反复跳转位置需分组，不含弱起或缩短的末小节。加入音符或手动休止符前先取消分组。
+
+SDK 可选扩展按顺序保存用于显示的小节 ID。原小节、休止符和播放位置均保留。未支持此扩展的读取器可逐小节显示休止符。旧版 SDK 编辑器可能拒绝含分组的乐谱。空列表移除扩展并恢复单独显示。
+
+[`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
+
+~~~javascript
+const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
+const groups = readNotationMultiMeasureRests(part);
+~~~
+
+~~~python
+part = stage_notation_multi_measure_rests(source, [(1, 5)]).copy_bytes()
+groups = read_notation_multi_measure_rests(part)
+~~~
+
+~~~text
+multi-rests.ostf   0  | 1    2    3    4 | 5
+                   C4 |        4         | G4
+                      |  ├────────────┤  |
+source = exact SDK notation melody or piano score bytes
+ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
+0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
+stage → ByteSequence     read → ordered ranges (empty when absent)
+notation.extensions.io.github.yoh-nak.ostf.multimeasure-rests   version 1.0.0
+data.groups = [["bar:1","bar:2","bar:3","bar:4"]]
+SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
+SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension
+node examples/sdk/notation-melody/multi-rests.mjs
+python examples/sdk/notation-melody/multi-rests.py
+~~~
+
 <a id="split-and-combine-rests"></a>
 ## 拆分与合并休止符
 

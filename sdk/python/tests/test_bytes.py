@@ -5079,6 +5079,49 @@ class NotationMelodyTests(unittest.TestCase):
             grace(json.dumps(bad, separators=(",", ":")).encode(), [])
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_multi_measure_rests(self):
+        file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/multi-rests.ostf").read_bytes()
+        apply = ostf_sdk.stage_notation_multi_measure_rests
+        read = ostf_sdk.read_notation_multi_measure_rests
+        base = apply(file, []).copy_bytes()
+        self.assertEqual(read(base), ())
+        self.assertEqual(read(file), ((1, 5),))
+        grouped = json.loads(file)
+        ext = grouped["notation"].pop("extensions")["io.github.yoh-nak.ostf.multimeasure-rests"]
+        self.assertEqual(ext["data"]["groups"], [["bar:1", "bar:2", "bar:3", "bar:4"]])
+        self.assertEqual(grouped, json.loads(base))
+        self.assertEqual(apply(base, [(1, 5)]).copy_bytes(), file)
+        marked = ostf_sdk.stage_notation_marks(file, [("return", "p")], []).copy_bytes()
+        self.assertEqual(read(marked), ((1, 5),))
+        for rows in [[(0, 2)], [(4, 6)], [(1, 2)], [(1, 4), (3, 5)], [(3, 5), (1, 3)], [(1, 3.5)], [(1, 7)]]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                apply(base, rows)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        for bad in [file.replace(b'"bar:2","bar:3"', b'"bar:4","bar:3"'),
+                    file.replace(b'"version":"1.0.0","data"', b'"version":"2.0.0","data"')]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                read(bad)
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
+    def test_notation_melody_multi_measure_boundaries(self):
+        apply = ostf_sdk.stage_notation_multi_measure_rests
+        read = ostf_sdk.read_notation_multi_measure_rests
+        piano = ostf_sdk.stage_piano_score(4, [], [], []).copy_bytes()
+        part = apply(piano, [(0, 4)]).copy_bytes()
+        low = ostf_sdk.CoreNotePlacement("low", 1920, 2400, 48)
+        bars = ostf_sdk.stage_notation_melody(5, [], meters=[(0, 4, 4), (3, 3, 4)], pickup_ticks=480).copy_bytes()
+        for action in [lambda: ostf_sdk.stage_piano_score(4, [], [low], [], part),
+                       lambda: ostf_sdk.stage_notation_rests(part, [("lower", 2, 0, 480)]),
+                       lambda: ostf_sdk.stage_notation_spelling(part, [(0, 0), (2, 1)], []),
+                       lambda: ostf_sdk.stage_notation_repeats(part, [(1, 3, 2)]),
+                       lambda: ostf_sdk.stage_notation_ending(part, 480),
+                       lambda: apply(bars, [(0, 3)]), lambda: apply(bars, [(1, 5)])]:
+            with self.assertRaises(ostf_sdk.SdkError) as caught:
+                action()
+            self.assertEqual(caught.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        self.assertEqual(read(ostf_sdk.stage_notation_repeats(part, [(0, 4, 2)]).copy_bytes()), ((0, 4),))
+        self.assertEqual(read(apply(bars, [(1, 3), (3, 5)]).copy_bytes()), ((1, 3), (3, 5)))
+
     def test_notation_melody_rests(self):
         file = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/rests.ostf").read_bytes()
         rests = ostf_sdk.stage_notation_rests

@@ -1,4 +1,9 @@
 {
+  "両SDKで2音の間の4小節を長休符にまとめ、解除すると元の6小節のスコアとバイト単位で一致しました。": "Both SDKs grouped four silent measures between two notes and restored the original six-measure score byte for byte.",
+  "`stageNotationMultiMeasureRests`": "`stageNotationMultiMeasureRests`",
+  "`readNotationMultiMeasureRests`": "`readNotationMultiMeasureRests`",
+  "`stage_notation_multi_measure_rests`": "`stage_notation_multi_measure_rests`",
+  "`read_notation_multi_measure_rests`": "`read_notation_multi_measure_rests`",
   "両SDKで6/8拍子の下声部を付点四分休符2つに分け、再生音符を維持しました。": "Both SDKs divided the lower voice of a 6/8 measure into two dotted quarter rests with no change to playback.",
   "`stageNotationRests`": "`stageNotationRests`",
   "`stage_notation_rests`": "`stage_notation_rests`",

@@ -61,7 +61,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 106 |
 | [Abrir proyectos y resolver recursos](archive.md) | 164 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 68 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 70 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
 
@@ -252,6 +252,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [read_core_source_tick_positions](archive.md#read_core_source_tick_positions) | Situar las notas WAV en el score desde el origen del audio | Convierte las posiciones de audio en fracciones reducidas de ticks de origen a través de cambios de tempo. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Mostrar las notas elegidas en cada pasada por un compás repetido. | Para las notas solapadas, lee el ID de Visit, posición original, altura o ranura de percusión y ticks de inicio y fin de ejecución tras aplicar Parts fijas o silenciosas y sus cortes por pista. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [read_notation_multi_measure_rests](score.md#read_notation_multi_measure_rests) | Obtener los intervalos de silencios de varios compases | Devuelve el inicio y el fin exclusivo de cada intervalo en orden de escritura. |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
 | [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
 | [replace_candidate_core_title](score.md#replace_candidate_core_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
@@ -294,6 +295,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_notation_jump](score.md#stage_notation_jump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |
 | [stage_notation_marks](score.md#stage_notation_marks) | Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad | Devuelve una partitura candidata con marcas y reguladores actualizados sin cambiar las notas de reproducción. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
+| [stage_notation_multi_measure_rests](score.md#stage_notation_multi_measure_rests) | Agrupar compases consecutivos de silencio | Devuelve una partitura candidata con las agrupaciones y conserva los compases y las posiciones de reproducción. |
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | Marcar el fraseo con ligaduras y añadir trinos o calderones | Devuelve una partitura candidata con ligaduras, adornos y pausas actualizados sin cambiar las dinámicas ni las notas de reproducción. |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stage_notation_rests](score.md#stage_notation_rests) | Dividir o unir silencios en cada voz | Devuelve una partitura candidata con silencios en las posiciones y duraciones elegidas y conserva las notas de reproducción. |
@@ -1492,6 +1494,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
 | [read_generation_provider_submission](generation.md#read_generation_provider_submission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
 | [read_lite_note_window](migrate.md#read_lite_note_window) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [read_notation_multi_measure_rests](score.md#read_notation_multi_measure_rests) | Obtener los intervalos de silencios de varios compases | Devuelve el inicio y el fin exclusivo de cada intervalo en orden de escritura. |
 | [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
 | [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) | Contrasta un informe de reproducibilidad con datos reales. | Evalúa las condiciones de coincidencia con las referencias verificadas. |
 | [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) | Medir la diferencia entre grabaciones de distinta profundidad de bits | Compara archivos WAVE de 16 y 24 bits en una misma escala de amplitud para calcular el error máximo o RMS. |
@@ -1570,6 +1573,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stage_notation_jump](score.md#stage_notation_jump) | Volver al inicio o al Segno y terminar en Fine o continuar en la Coda | Devuelve una partitura candidata con las indicaciones y destinos de D.C. o D.S. y el orden finito de reproducción con repeticiones. |
 | [stage_notation_marks](score.md#stage_notation_marks) | Añadir dinámicas y articulaciones a las notas y mostrar cambios de intensidad | Devuelve una partitura candidata con marcas y reguladores actualizados sin cambiar las notas de reproducción. |
 | [stage_notation_melody](score.md#stage_notation_melody) | Introducir una melodía que cruza barras de compás y guardar tanto su interpretación como su notación | Añade silencios y ligaduras por voz y guarda las voces superior e inferior del mismo pentagrama en pistas separadas. Cada voz admite acordes de hasta ocho notas, puntillos simples o dobles y tresillos o quintillos por tiempo. |
+| [stage_notation_multi_measure_rests](score.md#stage_notation_multi_measure_rests) | Agrupar compases consecutivos de silencio | Devuelve una partitura candidata con las agrupaciones y conserva los compases y las posiciones de reproducción. |
 | [stage_notation_phrasing](score.md#stage_notation_phrasing) | Marcar el fraseo con ligaduras y añadir trinos o calderones | Devuelve una partitura candidata con ligaduras, adornos y pausas actualizados sin cambiar las dinámicas ni las notas de reproducción. |
 | [stage_notation_repeats](score.md#stage_notation_repeats) | Escribir repeticiones y casillas y reproducirlas en orden | Devuelve una partitura candidata con las repeticiones y el orden finito actualizados sin duplicar las notas. |
 | [stage_notation_rests](score.md#stage_notation_rests) | Dividir o unir silencios en cada voz | Devuelve una partitura candidata con silencios en las posiciones y duraciones elegidas y conserva las notas de reproducción. |

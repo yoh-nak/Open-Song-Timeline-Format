@@ -7780,3 +7780,43 @@ test("notation melody rest positions reject notes and tuplets and respect pickup
   const stale = Buffer.from(Buffer.from(part).toString().replace("rest-group:120","rest-group:121"));
   assert.throws(() => rests(stale,[]),errorCode("SDK.UNSUPPORTED_FORMAT"));
 });
+
+test("notation melody multi-measure rests retain events and reject stale display ranges", async () => {
+  const file = await readFile(new URL("../../../examples/sdk/notation-melody/multi-rests.ostf", import.meta.url));
+  const set = sdk.stageNotationMultiMeasureRests, read = sdk.readNotationMultiMeasureRests;
+  const base = set(file,[]).copyBytes();
+  assert.deepEqual(read(base),[]);
+  assert.deepEqual(read(file),[[1,5]]);
+  const plain = JSON.parse(Buffer.from(base)), grouped = JSON.parse(file);
+  const ext = grouped.notation.extensions["io.github.yoh-nak.ostf.multimeasure-rests"];
+  assert.deepEqual(ext.data.groups,[["bar:1","bar:2","bar:3","bar:4"]]);
+  delete grouped.notation.extensions;
+  assert.deepEqual(grouped,plain);
+  assert.deepEqual(Buffer.from(set(base,[[1,5]]).copyBytes()),file);
+  const marked = sdk.stageNotationMarks(file,[["return","p"]],[]).copyBytes();
+  assert.deepEqual(read(marked),[[1,5]]);
+  for (const rows of [[[0,2]],[[4,6]],[[1,2]],[[1,4],[3,5]],[[3,5],[1,3]],[[1,3.5]],[[1,7]]]) {
+    assert.throws(() => set(base,rows),errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  for (const bad of [file.toString().replace('"bar:2","bar:3"','"bar:4","bar:3"'),
+    file.toString().replace('"version":"1.0.0","data"','"version":"2.0.0","data"')]) {
+    assert.throws(() => read(Buffer.from(bad)),errorCode("SDK.UNSUPPORTED_FORMAT"));
+  }
+});
+
+test("notation melody multi-measure rests respect both hands, changes and navigation", () => {
+  const set = sdk.stageNotationMultiMeasureRests, read = sdk.readNotationMultiMeasureRests;
+  const piano = sdk.stagePianoScore(4,[],[],[]).copyBytes();
+  const part = set(piano,[[0,4]]).copyBytes();
+  const bad = fn => assert.throws(fn,errorCode("SDK.INVALID_ARGUMENT"));
+  bad(() => sdk.stagePianoScore(4,[],[{id:"low",startTick:1920,endTickExclusive:2400,pitch:48}],[],part));
+  bad(() => sdk.stageNotationRests(part,[["lower",2,0,480]]));
+  bad(() => sdk.stageNotationSpelling(part,[[0,0],[2,1]],[]));
+  bad(() => sdk.stageNotationRepeats(part,[[1,3,2]]));
+  bad(() => sdk.stageNotationEnding(part,480));
+  assert.deepEqual(read(sdk.stageNotationRepeats(part,[[0,4,2]]).copyBytes()),[[0,4]]);
+  const bars = sdk.stageNotationMelody(5,[],undefined,false,undefined,false,[],[[0,4,4],[3,3,4]],480).copyBytes();
+  bad(() => set(bars,[[0,3]]));
+  bad(() => set(bars,[[1,5]]));
+  assert.deepEqual(read(set(bars,[[1,3],[3,5]]).copyBytes()),[[1,3],[3,5]]);
+});

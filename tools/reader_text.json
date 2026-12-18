@@ -11,6 +11,54 @@
     "es": "La evaluación de apertura de Package C informa de un recurso de Production sin vínculo tras verificar el preset y el audio externos. Para un OSTFP, C ABI 1 en Windows x64, Python y JavaScript coincidieron en el código de diagnóstico, la ruta y el ID del recurso. Se mantuvieron las identidades del original y de los recursos externos verificados. Pasaron las comprobaciones de reapertura y de deshacer.",
     "zh": "Package C 打开评估在验证外部预设和音频后，也会报告尚未绑定的 Production 素材。对同一 OSTFP，Windows x64 C ABI 1、Python 与 JavaScript 的诊断代码、成员路径和素材 ID 一致。原件标识以及已验证的外部素材标识仍可查询。重新打开和撤销检查通过。"
   },
+  "連続する休止小節を長休符にまとめたい": {
+    "ja": "連続する休止小節を長休符にまとめたい",
+    "en": "Group consecutive silent measures into one multi-measure rest",
+    "es": "Agrupar compases consecutivos de silencio",
+    "zh": "将连续休止小节合并为多小节休止符"
+  },
+  "連続する休止小節を長休符にまとめたい。": {
+    "ja": "連続する休止小節を長休符にまとめたい。",
+    "en": "Group consecutive silent measures into one multi-measure rest.",
+    "es": "Agrupar compases consecutivos de silencio.",
+    "zh": "将连续休止小节合并为多小节休止符。"
+  },
+  "楽譜に表示する長休符の範囲を取得したい": {
+    "ja": "楽譜に表示する長休符の範囲を取得したい",
+    "en": "Get multi-measure rest ranges for display",
+    "es": "Obtener los intervalos de silencios de varios compases",
+    "zh": "获取多小节休止符显示范围"
+  },
+  "楽譜に表示する長休符の範囲を取得したい。": {
+    "ja": "楽譜に表示する長休符の範囲を取得したい。",
+    "en": "Get multi-measure rest ranges for display.",
+    "es": "Obtener los intervalos de silencios de varios compases.",
+    "zh": "获取多小节休止符显示范围。"
+  },
+  "各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。": {
+    "ja": "各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。",
+    "en": "Return a candidate score with rest display ranges, preserving measures and playback positions.",
+    "es": "Devuelve una partitura candidata con las agrupaciones y conserva los compases y las posiciones de reproducción.",
+    "zh": "返回含休止符显示范围的候选乐谱，保留小节和播放位置。"
+  },
+  "長休符の開始小節と終了小節の次の位置を記譜順に返す。": {
+    "ja": "長休符の開始小節と終了小節の次の位置を記譜順に返す。",
+    "en": "Return the start and exclusive end of each multi-measure rest in written order.",
+    "es": "Devuelve el inicio y el fin exclusivo de cada intervalo en orden de escritura.",
+    "zh": "按记谱顺序返回各多小节休止符的起点和不包含在范围内的终点。"
+  },
+  "Replace multi-measure rest display ranges without removing measures or changing playback.": {
+    "en": "Replace multi-measure rest display ranges without removing measures or changing playback.",
+    "ja": "小節と再生内容を保ち、長休符の表示範囲を置き換えます。",
+    "es": "Sustituye las agrupaciones sin eliminar compases ni modificar la reproducción.",
+    "zh": "替换多小节休止符显示范围，保留小节和播放内容。"
+  },
+  "Read the validated multi-measure rest ranges for display in written order.": {
+    "en": "Read the validated multi-measure rest ranges for display in written order.",
+    "ja": "検証した長休符の表示範囲を記譜順に読み取ります。",
+    "es": "Lee en orden de escritura los intervalos validados de silencios de varios compases.",
+    "zh": "按记谱顺序读取已验证的多小节休止符显示范围。"
+  },
   "To sample a particular callback thread, identify it from a rehearsal trace in the same running host and pass its ID as the optional third argument to `callback-wct`. The checker verifies that the target appears in the measured playback. A phase on a different thread has no samples from the observer. With targeted sampling, the shortest query was about 29 ms and the longest measured callback was about 0.30 ms. The report exposes both durations and the number of queries short enough to fit a callback. Scheduler waits still require a finer-grained capture.": {
     "en": "To sample a particular callback thread, identify it from a rehearsal trace in the same running host and pass its ID as the optional third argument to `callback-wct`. The checker verifies that the target appears in the measured playback. A phase on a different thread has no samples from the observer. With targeted sampling, the shortest query was about 29 ms and the longest measured callback was about 0.30 ms. The report exposes both durations and the number of queries short enough to fit a callback. Scheduler waits still require a finer-grained capture.",
     "ja": "特定のコールバックスレッドを観測するときは、同じ起動中のホストで行ったリハーサルのトレースからスレッドIDを特定し、`callback-wct` の第3引数に指定します。検証器は計測した再生に対象スレッドが含まれることを確認します。別のスレッドで処理された区間は観測対象外です。スレッドを絞った試験では、最短の問い合わせは約29 ms、最長のコールバックは約0.30 msでした。検証結果には両方の時間と、コールバックに収まり得る長さの問い合わせ件数を出します。スケジューラーの待機を確認するには、より細かい時刻での計測が必要です。",

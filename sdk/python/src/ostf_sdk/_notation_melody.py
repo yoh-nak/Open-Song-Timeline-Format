@@ -615,6 +615,42 @@ def _apply_courtesy(events, rows):
             event["accidental"][enclosure] = True
 
 
+_MULTI_REST_KEY = "io.github.yoh-nak.ostf.multimeasure-rests"
+
+
+def _apply_multi_rests(notation, ranges, count, pickup, closing):
+    def invalid():
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint ranges of complete silent measures without internal changes or navigation.")
+
+    if not isinstance(ranges, (tuple, list)) or len(ranges) > 32:
+        invalid()
+    if not ranges:
+        return
+    blocked = {e["measureId"] for e in notation["events"] if not e.get("fullMeasureRest")}
+    boundaries = {int(c["measureId"][4:]) for c in notation.get("attributeChanges", [])}
+    for mark in notation.get("navigation", []):
+        for point in (mark["anchor"], mark.get("end")):
+            if point:
+                boundaries.add(int(point["measureId"][4:]) + bool(point["offsetQuarter"]["numerator"]))
+    groups = []
+    previous = 0
+    for row in ranges:
+        if not isinstance(row, (tuple, list)) or len(row) != 2 or any(type(x) is not int for x in row):
+            invalid()
+        start, stop = row
+        if (start < previous or stop > count or stop - start < 2 or (pickup and not start)
+                or (closing and stop == count)):
+            invalid()
+        ids = []
+        for m in range(start, stop):
+            if f"bar:{m}" in blocked or (m > start and m in boundaries):
+                invalid()
+            ids.append(f"bar:{m}")
+        groups.append(ids)
+        previous = stop
+    notation["extensions"] = {_MULTI_REST_KEY: {"version": "1.0.0", "data": {"groups": groups}}}
+
+
 def _read_directions(notation, graces, courtesy, rests):
     def note_id(anchor):
         return anchor["eventId"][6:].rsplit(":", 1)[0]
@@ -629,7 +665,12 @@ def _read_directions(notation, graces, courtesy, rests):
                 for s in notation["spans"] if s["kind"] == "hairpin"]
     splits = [(s["end"]["eventId"][6:].rsplit(":", 1)[0], int(s["id"].split(":")[1]))
               for s in notation["spans"] if s["kind"] == "tie" and s["id"].startswith(("split:", "splitd:"))]
-    return marks, hairpins, symbols, slurs, graces, courtesy, splits, rests
+    groups = notation.get("extensions", {}).get(_MULTI_REST_KEY, {}).get("data", {}).get("groups", [])
+    multi_rests = []
+    for ids in groups:
+        start = int(ids[0][4:])
+        multi_rests.append((start, start + len(ids)))
+    return marks, hairpins, symbols, slurs, graces, courtesy, splits, rests, multi_rests
 
 
 def _apply_directions(notation, notes, directions, plan):
@@ -639,7 +680,7 @@ def _apply_directions(notation, notes, directions, plan):
     def invalid_phrase():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique symbols and named forward slurs between notes in the same voice.")
 
-    marks, hairpins, symbols, slurs, graces, _, _, _ = directions
+    marks, hairpins, symbols, slurs, graces, _, _, _, _ = directions
     if not isinstance(graces, (tuple, list)) or len(graces) > 512:
         _invalid_grace()
     if (not isinstance(symbols, (tuple, list)) or len(symbols) > 2048
@@ -797,6 +838,7 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         _apply_accidentals(events, all_notes, fifths or [0] * count, legacy)
     if directions is not None:
         _apply_courtesy(events, directions[5])
+        _apply_multi_rests(notation, directions[8], count, pickup_ticks, ending[0])
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -1217,7 +1259,7 @@ def stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str,
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:6], splits, directions[7])), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:6], splits, *directions[7:])), _LIMIT)
 
 
 def stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, int, int]]) -> ByteSequence:
@@ -1225,4 +1267,17 @@ def stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, i
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:7], rests)), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:7], rests, directions[8])), _LIMIT)
+
+
+def stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequence[tuple[int, int]]) -> ByteSequence:
+    """Replace multi-measure rest display ranges without removing measures or changing playback."""
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump, (*directions[:8], ranges)), _LIMIT)
+
+
+def read_notation_multi_measure_rests(source: bytes | bytearray) -> tuple[tuple[int, int], ...]:
+    """Read the validated multi-measure rest ranges for display in written order."""
+    return tuple(_review(source, True, True, True)[-1][8])
