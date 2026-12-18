@@ -10,6 +10,7 @@ RATE = 48000
 VOWELS = {"a": (770, 1230, 2650), "i": (300, 2250, 3050), "u": (330, 860, 2300),
           "e": (490, 1960, 2800), "o": (500, 940, 2490), "ɯ": (350, 1300, 2350)}
 STATE = struct.Struct("<9dI")
+ONSET_STATE = struct.Struct("<9dII")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
             endPitchModes=["hold-last-frame/1"],
             supportedIPA=[*VOWELS, "s"], formats=[dict(rateHz=RATE, channels=1, format="s16le")],
@@ -48,7 +49,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     notes = {n["id"]: n for n in job["notes"]}
     curves = {c["targetNoteId"]: c for c in job["pitchCurves"]}
     diagnostics, checkpoints = [], []
-    initial = STATE.pack(*([0.0]*9), 1977)
+    attack_limit = caps.get("postSAttackFrames", 0)
+    codec = ONSET_STATE if attack_limit else STATE
+    initial = codec.pack(*([0.0]*9), 1977, *([0] if attack_limit else []))
     state = initial
     if "resume" in job:
         resume = job["resume"]
@@ -64,7 +67,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if start > previous:
             state = initial
         previous = stop
-        phase, gain, noise, y1, y2, z1, z2, w1, w2, seed = STATE.unpack(state)
+        phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history = codec.unpack(state)
         checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(state).decode()))
         symbol = event["symbol"]
         if event["alphabet"] != "ipa" or symbol not in caps["supportedIPA"]:
@@ -73,6 +76,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             state = initial
             continue
         note = notes[event["resolvedNoteId"]]
+        # The preceding s may be outside a resumed request. Its duration is in the checkpoint.
+        attack = 0
+        if attack_limit and symbol in vowels and start == note["startFrame"]:
+            attack = min(attack_limit, history[0] // 2, (stop - start) // 2)
+        entry_gain = gain
         curve = curves.get(note["id"])
         index = 0
         source = vowels.get(symbol, vowels["a"])
@@ -125,7 +133,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 saw += (1 - phase/step)**2
             elif phase > 1 - step:
                 saw -= (1 + (phase-1)/step)**2
-            pulse = saw * gain if frame < end else 0
+            excitation = gain
+            if frame < start + attack:
+                # Ease only the new voiced component, preserving residual energy and phase.
+                t = (frame - start + 1) / attack
+                excitation = entry_gain + (gain - entry_gain) * t*t*(3 - 2*t)
+            pulse = saw * excitation if frame < end else 0
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
@@ -137,7 +150,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 noise = white
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
-        state = STATE.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed)
+        if attack_limit:
+            history[0] = stop - start if symbol == "s" and stop == note["startFrame"] else 0
+        state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
     return dict(**({"endPitch": job["endPitch"]} if "endPitch" in job else {}),
                 protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
                 supportedIPA=caps["supportedIPA"], voiceId=job["voice"]["id"], requestId=job["requestId"],
@@ -152,6 +167,8 @@ if __name__ == "__main__":
     profile.add_argument("--anticipate", action="store_true")
     parser.add_argument("--soft-s", action="store_true",
                         help="ease voiced excitation before the next lyric's leading IPA s")
+    parser.add_argument("--soft-onset", action="store_true",
+                        help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
     args = parser.parse_args()
     vowels = VOWELS
     if args.singer:
@@ -164,6 +181,9 @@ if __name__ == "__main__":
         caps = dict(caps, preSReleaseFrames=frames, vowelLookaheadFrames=caps["timing"]["lookaheadFrames"],
                     timing=dict(caps["timing"], lookaheadFrames=max(frames, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], mode="bounded-lookahead/1"))
+    if args.soft_onset:
+        caps = dict(caps, postSAttackFrames=RATE * 6 // 1000,
+                    range=dict(caps["range"], stateFormat="formant-onset-state-le/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

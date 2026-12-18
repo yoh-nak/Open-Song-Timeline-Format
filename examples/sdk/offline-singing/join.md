@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Vowel to leading s
 
+[母音の立ち上がり / Vowel onset / Inicio de la vocal / 元音起音](onset.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Score](join.ostf) · [Engine](continuous.py) · [Comparison](check_join.py) · [Pitch after note-off](coda.md) · [Index](README.md)

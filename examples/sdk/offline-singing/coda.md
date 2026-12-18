@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Pitch after note-off
 
+[母音の立ち上がり / Vowel onset / Inicio de la vocal / 元音起音](onset.md)
+
 [母音から先行子音へ / Vowel to leading s / Vocal a s / 元音到先行辅音](join.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
