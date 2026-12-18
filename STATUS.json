@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAirLevel": {
+    "branch": "develop",
+    "verifiedCommit": "808dce06cca9b51f455433d1c8a862f66a13adc2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --quick-voicing --air-level",
+    "guide": "examples/sdk/offline-singing/air-level.md",
+    "checks": "check_air_level.py and check_quick_voicing.py passed. Verified four-second ABAB order and matched RMS, guide links, audio paths and measured values.",
+    "result": "かくすかげ, 41.67 ms vowels after k. First 10 ms RMS reduced 2.75–2.78 dB from quick voicing while retaining the same early periodicity window in four cases. Unchanged consonants, s syllable, 10/90/150 ms controls, checkpoints, resumes and partial mix.",
+    "unverified": "Human listening, general language support, other consonant classes, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_air_level.py. Compare the residual air after other unvoiced consonants such as t and p in a rapid lyric phrase and check that initial bursts remain distinct."
+  },
   "offlineSingingQuickVoicing": {
     "branch": "develop",
     "verifiedCommit": "433b7e6f4c1ef8366ee0ca5832b16a43dc042390",
