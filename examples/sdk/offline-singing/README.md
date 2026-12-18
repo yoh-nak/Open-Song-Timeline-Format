@@ -1,0 +1,79 @@
+# Offline singing I/O · offline-singing/0.1
+
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
+
+[Core 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [Input](duet.ostf) · [Host](host.py) · [Adapter](../../../sdk/python/src/ostf_sdk/_offline_singing.py) · [Python probe](tone.py) · [Node probe](harmonic.mjs) · [Checks](check.py)
+
+<a id="ja"></a>
+## 日本語
+
+DAWが同じスコアを異なるオフラインエンジンに渡すための実験的な接続案です。OSTF 6.0.0 の規格、製品のプラグインABI、SDKの安定版APIには追加していません。下記のコマンドはリポジトリ直下から実行します。出力先には新しいディレクトリを指定してください。音声は時刻を測る検査信号です。再生音量にご注意ください。
+
+- ホストは声部ごとにUTF-8 JSONを標準入力へ1件送り、標準出力のJSONを1件受け取ります。任意の信頼できるエンジンのコマンドを出力先の後に指定できます。スコアからコマンドを選びません。
+- units の text、pronunciation、phonetics を別々に保持します。alignments の unit_ids と note_ids を voice_id ごとに解決します。母音や子音の発音は明示された phonemes を使います。音素に note_id がなければ、対応するノートが一つのときだけ resolvedNoteId を設定します。別表記から発音を推測しません。
+- クリップ先頭に音素の符号付きオフセット、またはピッチ点の at を加えると曲頭からのTickになります。音高はノートに対するセント値です。直線補間はTick上で行い、テンポ境界に補間点を追加します。step は次の点まで直前値を保ちます。
+- 全声部の音符と音素の最初から最後までを共通範囲にします。PCMは48 kHz・モノラル・符号付き16 bitリトルエンディアン。WAVの先頭を報告書の startFrame に配置し、frameCount だけ再生します。終了位置は含みません。未対応音素は該当区間を無音にし、ID・音素体系・記号と理由を返します。
+- 試験は日本語「さ」のIPA指定、2声、2種類の検査信号に限定しています。発音の自然さ、多言語の読み、実製品、リアルタイム処理は未検証です。
+
+<a id="en"></a>
+## English
+
+Experimental portable process contract for a host and a trusted offline engine. It adds no normative OSTF fields, stable SDK symbols or plug-in ABI. These probes generate test tones, not intelligible vocals. Start at low volume. Run from the repository root with a fresh output path.
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/offline-singing/host.py examples/sdk/offline-singing/duet.ostf out-tone
+python examples/sdk/offline-singing/host.py examples/sdk/offline-singing/duet.ostf out-harmonic node examples/sdk/offline-singing/harmonic.mjs
+python examples/sdk/offline-singing/check.py
+```
+
+### OSTF source and adapter boundary
+
+The published 6.0.0 edition incorporates the 5.4.0 Core definitions. See baseline schema `schema/ostf-5.4.0.schema.json` under `reference/ostf-5.4.0` after bootstrap, specifically $defs/lyricUnit, lyricAlignment, lyricVoice, vocalPerformance, vocalPhonemeEvent and vocalPitchCurve. See also docs/SDK_CONTRACT.md and docs/IMPLEMENTATION_PROFILES.md in that release. Score ownership, signed clip offsets and pitch units come from those definitions. The following wire names, frame arithmetic, limits and silence policy are local to this draft.
+
+**Transport.** One invocation per voice. Append a trusted executable and arguments to host.py after the destination. Read one UTF-8 JSON request until EOF. Write one JSON object to stdout, diagnostics logs to stderr. Nonzero exit, timeout (30 s here), malformed result or failed validation aborts the batch before file output. No executable paths from scores. Output index follows lyrics.voices order. Each N.request.json pairs with N.report.json and N.wav. The report omits only the audio string.
+
+| Request field | Meaning |
+|---|---|
+| protocol, requestId, sourceSha256 | Literal offline-singing/0.1, opaque correlation token to echo, SHA-256 of original score bytes. Keep the score for full fidelity. |
+| voice, clipId, clipStartTick, performanceId | Original lyric Voice including trackId and documentId, containing clip and performance. |
+| units, alignments | Unmodified lyric units including text, optional pronunciation and all phonetics variants (alphabet, language, symbols, namespace, preferred when authored). Alignment id, voice_id, unit_ids and note_ids retain the original lists. |
+| notes | id, midi, absolute startTick/endTick and startFrame/endFrame. |
+| phonemes | Explicit timed events prevail over unit spellings. id, unit_id, nullable note_id, resolvedNoteId, alphabet, symbol, nullable namespace/order, signed clip_offset_tick, absolute start_tick/end_tick and startFrame/endFrame. Only a unique aligned target may resolve an omitted note. |
+| pitchCurves | id, targetNoteId, unit cents, interpolation step/linear, points with clip-relative at, value and absolute frame. Extra linear points at tempo boundaries carry derived=true. |
+| ppq, tempos, pcm | Source PPQ, ordered step tempos from tick zero, common output placement. |
+
+**Clock.** Intervals are half-open. At each absolute tick T sum segment lengths up to T times 48000 × 60 / (ppq × bpm) as rationals. Round once to nearest frame, ties to even. Never round durations separately. The common startFrame is the earliest note or event across voices. frameCount is the latest exclusive end minus that start. Local sample i belongs at startFrame + i. Zero-fill gaps without trimming, latency or tails. Add clipStartTick to signed event offsets and curve at. Split linear ramps in tick space before interpolating between rounded frame points. Step changes apply at the point. Hold endpoint values within the targeted note, zero cents outside. Probe frequency is 440 × 2^((midi − 69 + cents/100)/12) Hz for vowels.
+
+**Reply.** Echo protocol, requestId and pcm exactly, set voiceId to voice.id. pcm has integer startFrame, frameCount, rateHz=48000, channels=1 and format=s16le. audio is standard base64 of exactly 2 × frameCount raw bytes without a header. supportedIPA is an array of accepted IPA tokens. diagnostics is an array with exactly one entry per unsupported event, including all non-IPA events in this revision. Silence that interval without moving later audio. Resolve eventId in the request for unit, namespace, note and timing. Example entry:
+
+```json
+{"code":"unsupported-phoneme","eventId":"s.lead","alphabet":"ipa","symbol":"s","action":"silence"}
+```
+
+**Boundaries.** Standalone Core source timeline, ≤1 MiB, 1–8 lyric voices, one clip per vocal track, one performance per voice, explicit voice links, deterministic monophonic gates with timed events, no overlapping phones. At most 256 constant tempo segments (1–1000 BPM), ±2400 cents, ≤30 seconds of output. Ambiguous links, missing timing, collapsed intervals, techniques, breaths and expression curves are refused. This is a projection of the named controls. It does not render other score data, DAW routing or effects. No language inference. The example host buffers trusted replies in memory.
+
+### Measured fixture
+
+```text
+score tick         840       960          1440                    1920
+absolute frame   21000     24000         36000                   60000
+WAV frame            0      3000         15000                   39000 (end)
+tempo                 120 BPM             | 60 BPM
+lead               [ s     )[ a  0 cents → 50 cents →           100 )
+lower              [ silence)[ a  0 cents | +100 cents              )
+```
+
+The lower part has only an explicit vowel despite sharing the same lyric. Python marks s with a 3500 Hz tone. Node declares only a and mutes s. Both return 39000 frames per part. The checks compare the two request sets, onsets, PCM lengths and zero-crossing frequencies, and reject stale IDs, wrong placement, short buffers, missing diagnostics and a non-silent unsupported span. Quality, multilingual pronunciation, commercial hosts and real-time deadlines were not evaluated.
+
+<a id="es"></a>
+## Español
+
+Contrato experimental de proceso externo. Ejecute los comandos anteriores desde la raíz con un directorio nuevo. Cada voz recibe por JSON la letra, pronunciación, variantes AFI, notas, tiempos y curvas en cents. El ejemplo usa la sílaba japonesa さ. El cambio de 120 a 60 BPM cae en el fotograma 36000. Coloque cada WAV mono de 48000 Hz en el fotograma 21000 durante 39000 fotogramas. Node informa de la s no admitida y conserva 3000 fotogramas de silencio. Ambas vocales comienzan en 24000. Solo se midieron señales de prueba. No se evaluaron la calidad vocal, otros idiomas ni el tiempo real.
+
+<a id="zh"></a>
+## 简体中文
+
+这是实验性的离线进程接口。请从仓库根目录运行上述命令并指定新目录。每个声部通过 JSON 接收歌词、读音、国际音标、音符、音素时间和以音分为单位的音高曲线。日语「さ」示例在第 36000 帧从 120 BPM 变为 60 BPM。将两个 48000 Hz 单声道 WAV 都放在第 21000 帧，长度为 39000 帧。Node 报告不支持的 s 并保留 3000 帧静音。两个元音都从第 24000 帧开始。仅测量了测试信号，未评估歌声质量、多语言发音或实时性能。
+
+Machine-assisted text · 機械支援による記述 · Texto asistido por máquina · 机器辅助编写
