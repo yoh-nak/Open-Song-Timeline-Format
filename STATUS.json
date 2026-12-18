@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingGlottal": {
+    "branch": "develop",
+    "verifiedCommit": "32ca8f8a269c8a31f1c981e43a7682eb47f7eaef",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/glottal.md",
+    "checks": "Windows check_glottal.py, check_continuous.py, check_join.py, check_onset.py, check_melisma.py and check_pitch_plan.py passed. CLI WAV, previous 0cd6b67a6 baseline and local links checked. Two mixed-language stems rendered.",
+    "result": "Five-mora lead RMS spread 12.72 to 4.58 dB. Final 5 ms RMS 13340 to 1468. Three held pitches 293.67/359.46/433.68 Hz. Partial/full mix and checkpoints identical.",
+    "unverified": "No listening assessment, language accuracy, commercial or real-time verification.",
+    "next": "Run python examples/sdk/offline-singing/check_glottal.py with sdk/python/src on PYTHONPATH. Develop optional smooth pitch joins for contiguous held vowels, preserving explicit pitch controls and incremental equality."
+  },
   "offlineSingingLevelDips": {
     "branch": "develop",
     "verifiedCommit": "c6c97aac5bae209098dc52d768a3455c0a279cb8",
