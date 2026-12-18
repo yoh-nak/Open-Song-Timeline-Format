@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Check capabilities and reproducibility](evidence.md) | 28 |
 | [Read Lite and convert formats](migrate.md) | 83 |
 | [Open packages and resolve resources](archive.md) | 146 |
-| [Read scores, notes, timing and history](score.md) | 61 |
+| [Read scores, notes, timing and history](score.md) | 62 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
 
@@ -147,6 +147,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [expandLite](migrate.md#expandlite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [expandLiteBytes](migrate.md#expandlitebytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [exportNotationMultiMeasureRests](score.md#exportnotationmultimeasurerests) | Check rest grouping before export | Return a migrated score and withhold lossy output until approved. |
 | [ExpressionVelocityReview](audio.md#expressionvelocityreview) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
 | [generateBass](generation.md#generatebass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generateHarmony](generation.md#generateharmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
@@ -1039,6 +1040,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [expandLite](migrate.md#expandlite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [expandLiteBytes](migrate.md#expandlitebytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [exportNotationMultiMeasureRests](score.md#exportnotationmultimeasurerests) | Check rest grouping before export | Return a migrated score and withhold lossy output until approved. |
 | [ExpressionVelocityReview](audio.md#expressionvelocityreview) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
 | [ExternalOstfSession](sessions.md#externalostfsession) | Share a song among several extensions in a DAW without OSTF integration. | Use one manager for scoped views, revision-checked edits, Undo and conditional saving. |
 | [extractDraftOstfpBaselineBlockedCompanions](migrate.md#extractdraftostfpbaselineblockedcompanions) | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. |

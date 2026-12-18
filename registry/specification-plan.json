@@ -22,7 +22,8 @@
     "legacyExtension": "io.github.yoh-nak.ostf.multimeasure-rests",
     "example": "examples/sdk/notation-melody/native-multi-rests.ostf",
     "legacyExample": "examples/sdk/notation-melody/multi-rests.ostf",
-    "check": "examples/sdk/notation-melody/check-multi-rests.mjs"
+    "check": "examples/sdk/notation-melody/check-multi-rests.mjs",
+    "compatibilityEvidence": "examples/sdk/notation-melody/compatibility.json"
   },
   "standaloneLiteFileNaming": {
     "status": "adopted-on-develop",

@@ -25,6 +25,7 @@
 | [DraftTimeCoordinate](#drafttimecoordinate) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
 | [evaluateDraftCoreTimeMap](#evaluatedraftcoretimemap) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
 | [evaluateDraftOstfpTimeMap](#evaluatedraftostfptimemap) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [exportNotationMultiMeasureRests](#exportnotationmultimeasurerests) | 長休符の表示を保てるか確認して書き出したい | 移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。 |
 | [inspectCore](#inspectcore) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
 | [inspectCoreMigrationSource](#inspectcoremigrationsource) | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。 |
 | [inspectNativeCoreCandidate](#inspectnativecorecandidate) | 6.0.0の単体Scoreを版指定で読みたい | 6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。 |
@@ -507,6 +508,26 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 [宣言 / Source](../../../sdk/typescript/src/native-time-map.ts#L57) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4408)
 
+## exportNotationMultiMeasureRests
+
+**使う場面 / When to use**　長休符の表示を保てるか確認して書き出したい。
+
+**得られるもの / Outcome**　移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Export multi-measure rests for a selected edition and report display loss.
+
+~~~typescript
+exportNotationMultiMeasureRests(source: Uint8Array, target: "d6-113" | "ostf-6.0.0", allowDisplayLoss = false): readonly [ByteSequence | null, readonly string[]]
+~~~
+
+**呼び出し方 / Call** `exportNotationMultiMeasureRests(source, target, allowDisplayLoss)`
+
+**戻り値 / Returns** `readonly [ByteSequence | null, readonly string[]]`
+
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1181) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/multi-rests.mjs#L15)
+
 ## inspectCore
 
 **使う場面 / When to use**　単体譜面の基本情報を表示し、読み込んだ原本も保持したい。
@@ -829,7 +850,7 @@ readNotationMultiMeasureRests(source: Uint8Array): readonly (readonly [startMeas
 
 **戻り値 / Returns** `readonly (readonly [startMeasure: number, endMeasureExclusive: number])[]`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1174) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/multi-rests.mjs#L12)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1176) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.mjs#L21)
 
 ## removeCoreSubtitle
 
@@ -969,7 +990,7 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1073) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L11)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1075) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationCourtesyAccidentals
 
@@ -989,7 +1010,7 @@ stageNotationCourtesyAccidentals(source: Uint8Array, courtesy: readonly ( readon
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1139) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/courtesy.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1141) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/courtesy.mjs#L9)
 
 ## stageNotationEnding
 
@@ -1009,7 +1030,7 @@ stageNotationEnding(source: Uint8Array, finalBarTicks: number, rightBarline: "re
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1083) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/ending.mjs#L13)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1085) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationGraceNotes
 
@@ -1029,7 +1050,7 @@ stageNotationGraceNotes(source: Uint8Array, graces: readonly (readonly [id: stri
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1130) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/grace.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1132) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/grace.mjs#L10)
 
 ## stageNotationJump
 
@@ -1049,7 +1070,7 @@ stageNotationJump(source: Uint8Array, jumpAfter: number, returnStop = 0, segno: 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1102) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/jump.mjs#L12)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1104) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMarks
 
@@ -1069,7 +1090,7 @@ stageNotationMarks(source: Uint8Array, marks: readonly (readonly [noteId: string
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1112) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/marks.mjs#L13)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1114) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.mjs#L22)
 
 ## stageNotationMelody
 
@@ -1089,7 +1110,7 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1026) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1028) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationMultiMeasureRests
 
@@ -1109,7 +1130,7 @@ stageNotationMultiMeasureRests(source: Uint8Array, ranges: readonly (readonly [s
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1166) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/multi-rests.mjs#L11)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1168) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.mjs#L12)
 
 ## stageNotationPhrasing
 
@@ -1129,7 +1150,7 @@ stageNotationPhrasing(source: Uint8Array, symbols: readonly (readonly [noteId: s
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1121) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/phrasing.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1123) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/phrasing.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -1149,7 +1170,7 @@ stageNotationRepeats(source: Uint8Array, repeats: readonly (readonly [start: num
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1092) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/repeats.mjs#L12)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1094) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.mjs#L11)
 
 ## stageNotationRests
 
@@ -1169,7 +1190,7 @@ stageNotationRests(source: Uint8Array, rests: readonly (readonly [track: "melody
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1158) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#split-and-combine-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/rests.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1160) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#split-and-combine-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/rests.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -1189,7 +1210,7 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1048) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1050) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationSplits
 
@@ -1209,7 +1230,7 @@ stageNotationSplits(source: Uint8Array, splits: readonly (readonly [noteId: stri
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1150) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#split-a-written-note-without-another-attack) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/splits.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1152) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#split-a-written-note-without-another-attack) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/splits.mjs#L9)
 
 ## stageNotationTransposition
 
@@ -1229,7 +1250,7 @@ stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: numb
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1057) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1059) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1249,7 +1270,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1035) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.mjs#L18)
+[宣言 / Source](../../../sdk/typescript/src/notation-melody.ts#L1037) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

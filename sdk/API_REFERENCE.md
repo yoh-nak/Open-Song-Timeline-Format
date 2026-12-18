@@ -2335,9 +2335,9 @@ python examples/sdk/notation-melody/pickup.py
 
 Group at least two complete measures with full-measure rests in every voice. Use ordered, disjoint ranges with a zero-based start and an exclusive end. Split the range at key, meter and navigation changes. Exclude pickups and shortened final measures. Clear the group before adding notes or manual rests inside it.
 
-D6-113 stores a standard notation span for each group. Reading an earlier SDK score leaves the original bytes intact. The next staged notation edit converts its validated display groups to spans. An empty list clears the groups. Older readers can display individual rests. Older SDK editors may reject the new score.
+OSTF 6.0.0 does not guarantee grouped rest display. Released SDK 1.1.25 reads development amendment D6-113 and migrates legacy groups on edit. The SDK 1.1.26 working tree preserves legacy encoding until explicit migration. Export to published semantics restores individual rests only with consent to display loss.
 
-[`stageNotationMultiMeasureRests`](../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../examples/sdk/notation-melody/multi-rests.py)
+[`exportNotationMultiMeasureRests`](../examples/sdk/notation-melody/multi-rests.mjs) · [`export_notation_multi_measure_rests`](../examples/sdk/notation-melody/multi-rests.py) · [`stageNotationMultiMeasureRests`](../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../examples/sdk/notation-melody/multi-rests.py)
 
 ~~~javascript
 const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
@@ -2360,6 +2360,12 @@ ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 stage → ByteSequence     read → ordered ranges (empty when absent)
 notation.spans[]   kind = other    code = ostf:multi-measure-rest
 start = bar:1 @ 0/1   end = bar:4 @ 4/1
+exportNotationMultiMeasureRests(source, target, allowDisplayLoss = false)
+export_notation_multi_measure_rests(source, target, allow_display_loss = False)
+target = "d6-113" (explicit migration) | "ostf-6.0.0" (ungroup)
+result = [ByteSequence | null (Python None), diagnostics]
+diagnostics = [] | ["OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS"] even when approved
+SDK.INVALID_ARGUMENT = unknown target or non-boolean consent
 multi-rests.ostf (legacy) → native-multi-rests.ostf (D6-113)
 SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
 SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension

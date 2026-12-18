@@ -2448,9 +2448,9 @@ python examples/sdk/notation-melody/pickup.py
 
 全声部が全小節休符の小節を2小節以上まとめます。先頭を0と数え、開始位置と終了小節の次の位置を指定します。範囲は重ねず記譜順に並べ、調号や拍子の変更、反復や跳躍の位置で区切ります。弱起と短縮した最終小節は対象外です。範囲内に音符や休符を手動で配置する前に長休符を解除します。
 
-D6-113では長休符ごとに標準の記譜範囲を保存します。旧SDKのスコアは読み込むだけなら元のバイト列を維持し、次の楽譜編集で検証済みの長休符を標準表現に移します。空のリストで解除できます。旧リーダーでも各小節の休符を表示できますが、旧版のSDKでは編集できない場合があります。
+公開仕様 OSTF 6.0.0 は長休符の表示を保証しません。公開 SDK 1.1.25 は開発仕様 D6-113 を読み、旧拡張を再編集時に移行します。SDK 1.1.26 の開発作業版では旧形式を保ち、移行を明示します。公開仕様向けの書き出しでは、表示の損失を許可した場合だけ各小節の休符に戻します。
 
-[`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
+[`exportNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`export_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
 ~~~javascript
 const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
@@ -2473,6 +2473,12 @@ ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 stage → ByteSequence     read → ordered ranges (empty when absent)
 notation.spans[]   kind = other    code = ostf:multi-measure-rest
 start = bar:1 @ 0/1   end = bar:4 @ 4/1
+exportNotationMultiMeasureRests(source, target, allowDisplayLoss = false)
+export_notation_multi_measure_rests(source, target, allow_display_loss = False)
+target = "d6-113" (explicit migration) | "ostf-6.0.0" (ungroup)
+result = [ByteSequence | null (Python None), diagnostics]
+diagnostics = [] | ["OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS"] even when approved
+SDK.INVALID_ARGUMENT = unknown target or non-boolean consent
 multi-rests.ostf (legacy) → native-multi-rests.ostf (D6-113)
 SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
 SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension

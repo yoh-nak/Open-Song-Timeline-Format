@@ -2,6 +2,8 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+公開仕様 OSTF 6.0.0 と開発仕様 D6-113 を同じ8ファイルで検証しました。公開 SDK 1.1.25 と開発版で再オープンし、2声、8小節、拍子変更、反復後の発音位置を確認しました。開発版は旧拡張を保持し、明示的な移行と表示損失の診断に対応します。
+
 長休符をSDK独自の拡張から標準の範囲記号へ移行し、両SDKで旧スコアの読み込みと新しいスコアの一致を確認しました。
 
 両SDKで2音の間の4小節を長休符にまとめ、解除すると元の6小節のスコアとバイト単位で一致しました。

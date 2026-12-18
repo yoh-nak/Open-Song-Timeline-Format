@@ -2460,9 +2460,9 @@ python examples/sdk/notation-melody/pickup.py
 
 Agrupe al menos dos compases completos con silencios de compás en todas las voces. Use intervalos ordenados sin solapamiento, desde cero y con fin exclusivo. Separe los cambios de armadura, compás y navegación. Excluya anacrusas y compases finales abreviados. Quite la agrupación antes de insertar notas o silencios manuales.
 
-D6-113 guarda cada grupo como un intervalo de notación estándar. Leer una partitura anterior conserva los bytes originales. La siguiente edición convierte los grupos validados en intervalos. Una lista vacía elimina los grupos. Los lectores anteriores pueden mostrar silencios individuales, aunque los editores antiguos pueden rechazar la partitura.
+OSTF 6.0.0 no garantiza la agrupación de silencios. El SDK publicado 1.1.25 lee D6-113 en desarrollo y migra los grupos antiguos al editar. La copia de desarrollo del SDK 1.1.26 conserva la codificación hasta la migración explícita. La exportación a la edición publicada exige permiso para perder la agrupación visual.
 
-[`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
+[`exportNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`export_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
 ~~~javascript
 const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
@@ -2485,6 +2485,12 @@ ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 stage → ByteSequence     read → ordered ranges (empty when absent)
 notation.spans[]   kind = other    code = ostf:multi-measure-rest
 start = bar:1 @ 0/1   end = bar:4 @ 4/1
+exportNotationMultiMeasureRests(source, target, allowDisplayLoss = false)
+export_notation_multi_measure_rests(source, target, allow_display_loss = False)
+target = "d6-113" (explicit migration) | "ostf-6.0.0" (ungroup)
+result = [ByteSequence | null (Python None), diagnostics]
+diagnostics = [] | ["OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS"] even when approved
+SDK.INVALID_ARGUMENT = unknown target or non-boolean consent
 multi-rests.ostf (legacy) → native-multi-rests.ostf (D6-113)
 SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
 SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension

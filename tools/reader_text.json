@@ -1,4 +1,28 @@
 {
+  "長休符の表示を保てるか確認して書き出したい": {
+    "ja": "長休符の表示を保てるか確認して書き出したい",
+    "en": "Check rest grouping before export",
+    "es": "Comprobar los grupos de silencios antes de exportar",
+    "zh": "导出前检查多小节休止符"
+  },
+  "長休符の表示を保てるか確認して書き出したい。": {
+    "ja": "長休符の表示を保てるか確認して書き出したい。",
+    "en": "Check rest grouping before export.",
+    "es": "Comprobar los grupos de silencios antes de exportar.",
+    "zh": "导出前检查多小节休止符。"
+  },
+  "移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。": {
+    "ja": "移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。",
+    "en": "Return a migrated score and withhold lossy output until approved.",
+    "es": "Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice.",
+    "zh": "返回迁移后的候选乐谱，未经许可不输出会丢失显示信息的版本。"
+  },
+  "Export multi-measure rests for a selected edition and report display loss.": {
+    "ja": "対象版を指定して長休符を書き出し、表示の損失を報告します。",
+    "en": "Export multi-measure rests for a selected edition and report display loss.",
+    "es": "Exporta silencios de varios compases para la edición elegida e informa de la pérdida visual.",
+    "zh": "为所选版本导出多小节休止符并报告显示损失。"
+  },
   "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。": {
     "en": "Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses.",
     "ja": "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。",

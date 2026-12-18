@@ -60,7 +60,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 83 |
 | [Abrir proyectos y resolver recursos](archive.md) | 146 |
-| [Consultar partituras, notas, tiempos e historial](score.md) | 61 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 62 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
 
@@ -149,6 +149,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
 | [expandLite](migrate.md#expandlite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
 | [expandLiteBytes](migrate.md#expandlitebytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [exportNotationMultiMeasureRests](score.md#exportnotationmultimeasurerests) | Comprobar los grupos de silencios antes de exportar | Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice. |
 | [ExpressionVelocityReview](audio.md#expressionvelocityreview) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
 | [generateBass](generation.md#generatebass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generateHarmony](generation.md#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
@@ -1048,6 +1049,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
 | [expandLite](migrate.md#expandlite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
 | [expandLiteBytes](migrate.md#expandlitebytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [exportNotationMultiMeasureRests](score.md#exportnotationmultimeasurerests) | Comprobar los grupos de silencios antes de exportar | Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice. |
 | [ExpressionVelocityReview](audio.md#expressionvelocityreview) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
 | [ExternalOstfSession](sessions.md#externalostfsession) | Compartir una canción entre varias extensiones de un DAW sin integración OSTF. | Usar un gestor para las vistas acotadas, las ediciones con control de revisión, deshacer y guardar con condición. |
 | [extractDraftOstfpBaselineBlockedCompanions](migrate.md#extractdraftostfpbaselineblockedcompanions) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |

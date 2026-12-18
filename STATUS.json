@@ -1,4 +1,24 @@
 {
+  "notationD6113Compatibility": {
+    "branch": "develop",
+    "base": "eaca6d7da0442d48fe6a3105b5b524f4093e0aa8",
+    "evidence": "examples/sdk/notation-melody/compatibility.json",
+    "spec": "OSTF 6.0.0 published catalog 7, D6-113 develop only",
+    "sdk": "1.1.25 published Python wheel vs 1.1.26 TypeScript and Python working tree preview",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py"
+    ],
+    "verified": [
+      "tsc",
+      "38 notation melody tests per language",
+      "multi-rests.mjs and multi-rests.py",
+      "8 scores, release Core + development overlay, independent reopen, explicit migration, display loss and repeat attacks",
+      "public API index generation and check"
+    ],
+    "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
+    "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
+  },
   "portableDspLoudnessContractV1": {
     "branch": "develop",
     "verifiedCommit": "079c400c98c293c6f332c83a9f0f4d90cf3cb7c4",

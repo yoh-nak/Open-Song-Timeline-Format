@@ -5092,7 +5092,20 @@ class NotationMelodyTests(unittest.TestCase):
         self.assertEqual(grouped, json.loads(base))
         native = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/native-multi-rests.ostf").read_bytes()
         self.assertEqual(apply(base, [(1, 5)]).copy_bytes(), native)
-        self.assertEqual(apply(file, read(file)).copy_bytes(), native)
+        self.assertEqual(apply(file, read(file)).copy_bytes(), file)
+        convert = ostf_sdk.export_notation_multi_measure_rests
+        self.assertEqual(convert(file, "d6-113")[0].copy_bytes(), native)
+        for score in (file, native):
+            warning = ("OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS",)
+            self.assertEqual(convert(score, "ostf-6.0.0"), (None, warning))
+            flat, diagnostics = convert(score, "ostf-6.0.0", True)
+            self.assertEqual(diagnostics, warning)
+            self.assertEqual(flat.copy_bytes(), base)
+        self.assertEqual(convert(base, "ostf-6.0.0")[1], ())
+        with self.assertRaises(ostf_sdk.SdkError):
+            convert(file, "unknown")
+        with self.assertRaises(ostf_sdk.SdkError):
+            convert(file, "ostf-6.0.0", 1)
         self.assertEqual(read(native), ((1, 5),))
         self.assertEqual(apply(native, []).copy_bytes(), base)
         updated = json.loads(native)

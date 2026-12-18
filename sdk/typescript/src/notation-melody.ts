@@ -565,11 +565,12 @@ function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: num
     });
     previous = stop;
   }
-  // Legacy output is used only for byte-exact input verification.
+  // Preserve existing legacy groups until explicit migration.
   if (legacyEncoding) Object.assign(n, { extensions: { [multiRestKey]: { version: "1.0.0", data: { groups } } } });
 }
 
 type Directions = {
+  legacyRests: boolean;
   multiRests: MultiRestRows;
   rests: RestRows;
   splits: SplitRows;
@@ -587,6 +588,7 @@ function readDirections(n: MarkSource, graces: GraceRows, courtesy: CourtesyRows
   const noteId = (event: string) => event.slice(6, event.lastIndexOf(":"));
   return {
     graces, courtesy, rests,
+    legacyRests: !!n.extensions?.[multiRestKey],
     multiRests: n.extensions?.[multiRestKey] ? n.extensions[multiRestKey].data.groups.map(ids => {
       const start = Number(ids[0]!.slice(4));
       return [start, start + ids.length] as const;
@@ -689,7 +691,7 @@ function applyDirections(n: { events: object[]; spans: object[] }, notes: readon
 }
 
 function build(count: number, notes: readonly CoreNotePlacement[], allowChords: boolean,
-  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = [], jump?: Jump, directions?: Directions, legacy = false, legacyRests = false) {
+  lowerVoice?: readonly CoreNotePlacement[], cross?: ReadonlySet<string>, dotted = false, tuplets: Tuplets = [], plan?: SpellingPlan, beams?: BeamPlan, meters: Meters = [[0, 4, 4]], pickupTicks = 0, ending: Ending = { ticks: 0, barline: "regular" }, repeats: Repeats = [], jump?: Jump, directions?: Directions, legacy = false) {
   const piano = cross !== undefined;
   const dual = lowerVoice !== undefined;
   const { bars, timeline } = meterMap(count, meters, pickupTicks, ending);
@@ -747,7 +749,7 @@ function build(count: number, notes: readonly CoreNotePlacement[], allowChords: 
     applyAccidentals(events as WrittenEvent[], allNotes, fifths ?? Array<number>(count).fill(0), legacy);
   }
   if (directions) applyCourtesy(events as WrittenEvent[], directions.courtesy);
-  if (directions) applyMultiRests(notation as unknown as RestDisplaySource, directions.multiRests, count, pickupTicks, ending.ticks, legacyRests);
+  if (directions) applyMultiRests(notation as unknown as RestDisplaySource, directions.multiRests, count, pickupTicks, ending.ticks, directions.legacyRests);
   inspectNotation(score);
   return new TextEncoder().encode(JSON.stringify(score));
 }
@@ -979,7 +981,7 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     const sourceMarks = score.notation as unknown as MarkSource;
     const directions = readDirections(sourceMarks, graces, courtesy, rests);
     const matches = (legacy: boolean) => {
-      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions, legacy, !!sourceMarks.extensions?.[multiRestKey]);
+      const expected = build(score.notation.measures.length, prior[0]!, allowChords, prior[1], previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions, legacy);
       return expected.length === bytes.length && expected.every((b, i) => b === bytes[i]);
     };
     // Earlier grace scores omitted grace accidentals. Accept only an exact reconstruction.
@@ -1173,4 +1175,19 @@ export function stageNotationMultiMeasureRests(source: Uint8Array, ranges: reado
 /** Read the validated multi-measure rest ranges for display in written order. */
 export function readNotationMultiMeasureRests(source: Uint8Array): readonly (readonly [startMeasure: number, endMeasureExclusive: number])[] {
   return review(source, true, true, true).directions.multiRests;
+}
+
+/** Export multi-measure rests for a selected edition and report display loss. */
+export function exportNotationMultiMeasureRests(source: Uint8Array, target: "d6-113" | "ostf-6.0.0",
+  allowDisplayLoss = false): readonly [ByteSequence | null, readonly string[]] {
+  if ((target !== "d6-113" && target !== "ostf-6.0.0") || typeof allowDisplayLoss !== "boolean")
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a rest display target and boolean loss consent.");
+  const old = review(source, true, true, true);
+  if (!old.directions.multiRests.length || (target === "d6-113" && !old.directions.legacyRests))
+    return [ByteSequence.capture(source, limit), []];
+  if (target === "ostf-6.0.0")
+    return [allowDisplayLoss ? stageNotationMultiMeasureRests(source, []) : null, ["OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS"]];
+  return [ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
+    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
+    { ...old.directions, legacyRests: false }), limit), []];
 }

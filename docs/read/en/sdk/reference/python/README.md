@@ -60,7 +60,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 106 |
 | [Open packages and resolve resources](archive.md) | 164 |
-| [Read scores, notes, timing and history](score.md) | 70 |
+| [Read scores, notes, timing and history](score.md) | 71 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
 
@@ -150,6 +150,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [expand_lite](migrate.md#expand_lite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [export_notation_multi_measure_rests](score.md#export_notation_multi_measure_rests) | Check rest grouping before export | Return a migrated score and withhold lossy output until approved. |
 | [generate_bass](generation.md#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](generation.md#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
@@ -1193,6 +1194,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [expand_lite](migrate.md#expand_lite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [export_notation_multi_measure_rests](score.md#export_notation_multi_measure_rests) | Check rest grouping before export | Return a migrated score and withhold lossy output until approved. |
 | [ExternalOstfSession](sessions.md#externalostfsession) | Share a song among several extensions in a DAW without OSTF integration. | Use one manager for scoped views, revision-checked edits, Undo and conditional saving. |
 | [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. |
 | [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. |

@@ -49,7 +49,14 @@ Usa el plan finito para escuchar las repeticiones. Las notas originales conserva
 
 Agrupe al menos dos compases completos con silencios de compás en todas las voces. Use intervalos ordenados sin solapamiento, desde cero y con fin exclusivo. Separe los cambios de armadura, compás y navegación. Excluya anacrusas y compases finales abreviados. Quite la agrupación antes de insertar notas o silencios manuales.
 
-D6-113 guarda cada grupo como un intervalo de notación estándar. Leer una partitura anterior conserva los bytes originales. La siguiente edición convierte los grupos validados en intervalos. Una lista vacía elimina los grupos. Los lectores anteriores pueden mostrar silencios individuales, aunque los editores antiguos pueden rechazar la partitura.
+OSTF 6.0.0 no garantiza la agrupación de silencios. El SDK publicado 1.1.25 lee D6-113 en desarrollo y migra los grupos antiguos al editar. La copia de desarrollo del SDK 1.1.26 conserva la codificación hasta la migración explícita. La exportación a la edición publicada exige permiso para perder la agrupación visual.
+
+~~~text
+examples/sdk/notation-melody/compatibility.py
+PPQ 480    | 4/4 × 5 (twice) | 3/4 × 3 |
+written      0 480 9600 12480
+performed    0 480 9600 10080 19200 22080     end 23520
+~~~
 
 Elija una voz y un compás contado desde cero. Indique la posición dentro del compás y la duración en ticks. Cada fila escribe un silencio. Use filas contiguas para dividirlo o una fila más larga para unir varios. En compases con denominador ocho cada silencio debe caber en un grupo de pulsos.
 
