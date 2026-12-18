@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWindBreath": {
+    "branch": "develop",
+    "verifiedCommit": "d3bac95f2ae965b2e4131b481630870f385e4906",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/wind_song.py both voices",
+    "guide": "examples/sdk/offline-singing/wind-breath.md",
+    "checks": "check_wind_breath.py, check_wind_song.py, check_stop_ending.py and check_stop_air.py passed. Eight boundary resumes, pitch edit, reused harmony and fresh mix matched. Verified WAV pairs, table and links.",
+    "result": "Silent 90 and 150 ms rests. Last pre-rest samples zero in both voices. Oh 20–40 ms +0.83 dB lead and +0.81 dB lower. Unmatched A and B mixes identical to previous and revised default renders respectively.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_wind_breath.py breath-demo. Measure the early /a/ peak after the short-rest /k/."
+  },
   "offlineSingingStopAir": {
     "branch": "develop",
     "verifiedCommit": "00a5d66716259dc3175d9da5579eb4dd742a834d",
