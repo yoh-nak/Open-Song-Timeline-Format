@@ -14,6 +14,7 @@ STATE = struct.Struct("<9dI")
 ONSET_STATE = struct.Struct("<9dII")
 GLOTTAL_STATE = struct.Struct("<9dIId")
 PHRASE_STATE = struct.Struct("<9dIIdIQ")
+ENTRY_STATE = struct.Struct("<9dIIdIQB")
 PHRASE_END = RATE * 260 // 1000
 AIR_STATE = struct.Struct("<9dIIdI")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
@@ -166,9 +167,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ɸ"}.intersection(caps["supportedIPA"])
-    dynamics = caps["range"].get("stateFormat") == "glottal-phrase-state-le/1"
+    entry = caps["range"].get("stateFormat") == "glottal-entry-state-le/1"
+    dynamics = entry or caps["range"].get("stateFormat") == "glottal-phrase-state-le/1"
     soft_end = "-softend" in caps["engineId"]
-    if dynamics:
+    if entry:
+        codec = ENTRY_STATE
+        initial = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0, 0, 1)
+        # A short gap or an unsupported event resets the filters, but should
+        # not introduce a new aspirated attack. Preserve this across resumes.
+        reset = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0, 0, 0)
+    elif dynamics:
         codec = PHRASE_STATE
         initial = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0, 0)
     elif air_phones:
@@ -192,7 +200,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     for ordinal, event in enumerate(events):
         start, stop = event["startFrame"], event["endFrame"]
         if start > previous:
-            state = initial
+            state = reset if entry and ordinal and start-previous < RATE//20 else initial
         previous = stop
         phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history = codec.unpack(state)
         checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(state).decode()))
@@ -200,7 +208,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if event["alphabet"] != "ipa" or symbol not in caps["supportedIPA"]:
             diagnostics.append(dict(eventId=event["id"], code="unsupported-phoneme", action="silence",
                                     symbol=symbol, alphabet=event["alphabet"]))
-            state = initial
+            state = reset if entry else initial
             continue
         note = notes[event["resolvedNoteId"]]
         # The preceding s may be outside a resumed request. Its duration is in the checkpoint.
@@ -219,6 +227,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             fall = min(288, (stop - start) / 2)
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
         air_out = 0
+        onset = 0
+        if entry and history[4] and symbol in vowels and stop-start >= RATE//10:
+            onset = min(RATE*42//1000, (stop-start)//3)
         entry_gain = gain
         curve = curves.get(note["id"])
         motion = (_vibrato_window(event, note, curve, job["voice"]["id"])
@@ -317,6 +328,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if glottal:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
                 softness = _ease(1 - (stop-frame)/ending) if soften and frame > stop-ending else 0.
+                if frame < start + onset:
+                    softness = .85 * (1 - _ease((frame-start+1)/onset))
                 drive = glottal_pulse(phase, seed / 2**31 - 1, softness)
             else:
                 drive = 2*phase - 1
@@ -330,6 +343,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame - start + 1) / attack
                 excitation = entry_gain + (gain - entry_gain) * t*t*(3 - 2*t)
             pulse = drive * excitation if frame < end else 0
+            if frame < start + onset:
+                # Air and periodic flow use the same vowel resonators and clock.
+                t = (frame-start+1)/onset
+                voiced = _ease(t/.78)
+                pulse = voiced*pulse + .17*_ease(t/.21)*(1-voiced)*(seed / 2**31 - 1)
             friction = 0.
             if symbol in air_phones and frame < stop:
                 t = min(1., (frame-start+1) / min(720., (stop-start)/2))
@@ -395,6 +413,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
             history[2] = air_out
+        if entry:
+            history[4] = 0
         if dynamics:
             history[3] += stop-start
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -434,7 +454,11 @@ if __name__ == "__main__":
                         help="shape contiguous singing, held vowels and phrase endings")
     parser.add_argument("--soft-ending", action="store_true",
                         help="soften vocal fold closure and add air on phrase-final vowels")
+    parser.add_argument("--vowel-entry", action="store_true",
+                        help="ease into a bare vowel at phrase start or after a rest")
     args = parser.parse_args()
+    if args.vowel_entry and not args.phrase_dynamics:
+        parser.error("--vowel-entry requires --phrase-dynamics")
     if args.soft_ending and not args.phrase_dynamics:
         parser.error("--soft-ending requires --phrase-dynamics")
     if args.phrase_dynamics and not args.glottal:
@@ -490,6 +514,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrase/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(PHRASE_END, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat="glottal-phrase-state-le/1"))
+    if args.vowel_entry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-entry/1",
+                    range=dict(caps["range"], stateFormat="glottal-entry-state-le/1"))
     if args.soft_ending:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
     if args.vibrato:
