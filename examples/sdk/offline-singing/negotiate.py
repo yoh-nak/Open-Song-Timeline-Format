@@ -40,21 +40,26 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         job = _prepare(request, caps, strict and not project)
         if project:
             projected, audit = _map_phones(request, caps, rules, choices)
-            decisions.append(audit)
+            details = {"ipaDecisions": audit}
+            changes = [choice.audit for (voice, _), choice in choices.items()
+                       if voice == request["voice"]["id"] and choice.audit]
+            if changes:
+                details["timingChanges"] = changes
+            decisions.append(details)
             job = _prepare(projected, caps, strict)
         jobs.append((command, job))
     if inspect_only:
         plans = [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"],
                       unsupported=j["unsupported"]) for _, j in jobs]
         for plan, audit in zip(plans, decisions):
-            plan["ipaDecisions"] = audit
+            plan.update(audit)
         return plans
     prior = [previous(reuse, i) if reuse else None for i in range(len(jobs))]
     results = [render(cmd, job, old, exchange) for (cmd, job), old in zip(jobs, prior)]
     dest.mkdir(parents=True, exist_ok=False)
     for index, (job, report, placed) in enumerate(results):
         if project:
-            report["ipaDecisions"] = decisions[index]
+            report.update(decisions[index])
         for name, data in (("request", job), ("report", report)):
             (dest / f"{index}.{name}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False),
                                                        encoding="utf8")

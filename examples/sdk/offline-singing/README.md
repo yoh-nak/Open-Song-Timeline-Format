@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[音素の分割と統合 / Explicit timing / Duración de fonemas / 音素时间分配](timing.md)
+
 [声部別の発音選択 / IPA alternatives / Variantes de pronunciación / 分声部选择发音](choices.md)
 
 [シンガー切り替え / Singer switching / Cambio de cantante / 切换歌手](mapping.md)

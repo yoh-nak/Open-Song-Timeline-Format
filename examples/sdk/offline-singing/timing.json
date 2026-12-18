@@ -1,0 +1,29 @@
+{
+  "format": "ipa-choice/2",
+  "choices": [
+    {
+      "voiceId": "voice.lower",
+      "unitId": "unit.sa",
+      "language": "ja",
+      "eventIds": ["a.lower"],
+      "sourceSymbols": ["ɯ"],
+      "timing": {
+        "sourceTicks": [960, 1920],
+        "ticks": [960, 1080, 1920],
+        "eventIds": ["lower.first.s", "lower.first.vowel"]
+      }
+    },
+    {
+      "voiceId": "voice.lower",
+      "unitId": "u.2",
+      "language": "es",
+      "eventIds": ["a.lower.2"],
+      "sourceSymbols": ["u"],
+      "timing": {
+        "sourceTicks": [2880, 3840],
+        "ticks": [2880, 2940, 3840],
+        "eventIds": ["lower.third.s", "lower.third.vowel"]
+      }
+    }
+  ]
+}
