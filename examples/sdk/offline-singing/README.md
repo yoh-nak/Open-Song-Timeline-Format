@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[拗音の息と声 / Palatal airflow / Aire y voz / 气流与发声](palatal-flow.md)
+
 [ひゃ・ひゅ・ひょ / Palatal opening / Apertura palatal / 硬腭音过渡](opening.md)
 
 [ひの摩擦音 / Palatal friction / Fricción palatal / 硬腭擦音](palatal-h.md)

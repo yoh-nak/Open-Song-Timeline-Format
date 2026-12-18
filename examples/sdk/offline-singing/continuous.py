@@ -354,6 +354,26 @@ S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
 PALATAL_BANDS = (_friction_band(3350, 1600), _friction_band(5400, 2250))
 
 
+def _support_air_tail(audio, end, length):
+    """Lift a fading last 5 ms only inside the consonant's PCM."""
+    span = RATE//200
+    if length < 2*span:
+        return
+    start = end-span
+    x = struct.unpack_from(f"<{2*span}h", audio, 2*(start-span))
+    before = sum(v*v for v in x[:span])
+    tail = sum(v*v for v in x[span:])
+    if not tail or tail >= before:
+        return
+    # Cap the correction at 3 dB and taper both edges over 1 ms.
+    gain = min(10**(.15), math.sqrt(before/tail), 32767/max(map(abs, x[span:])))
+    if gain <= 1:
+        return
+    for i, sample in enumerate(x[span:]):
+        weight = _ease(min(i, span-1-i)/(RATE//1000))
+        struct.pack_into("<h", audio, 2*(start+i), round(sample*(1+(gain-1)*weight)))
+
+
 def _bridge_release(audio, end, length):
     """Fill a dip after the burst, leaving its first 5 ms and both gates intact."""
     span = RATE//200
@@ -1195,6 +1215,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame-start+1) / air_in
                 voiced = t*t*(3-2*t)
                 pulse = voiced*pulse + (1-voiced)*.48*(seed / 2**31 - 1)
+                if opening_frames and caps.get("palatalFlow"):
+                    # Turbulence and periodic excitation are largely uncorrelated.
+                    pulse /= math.hypot(voiced, 1-voiced)
             if frame < start + breath:
                 # Excite the incoming vowel resonances as voicing builds.
                 t = (frame - start + 1) / breath
@@ -1359,6 +1382,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame-start)/(balance_span-1)
                 fade *= 10**(-air_balance*_ease(min(4*t, 2*(1-t)))/20)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if open_h and caps.get("palatalFlow"):
+            _support_air_tail(audio, stop-origin, stop-start)
         if caps.get("releaseBridge") and symbol in ("t", "p") and air_out:
             _bridge_release(audio, stop-origin, burst_span)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
@@ -1483,6 +1508,8 @@ if __name__ == "__main__":
                         help="render a single timed IPA t͡s with closure and sustained friction")
     parser.add_argument("--affricate-tch", action="store_true",
                         help="render a single timed IPA t͡ɕ with palatal release")
+    parser.add_argument("--palatal-flow", action="store_true",
+                        help="balance aspiration and voicing during a palatal opening")
     parser.add_argument("--palatal-opening", action="store_true",
                         help="shorten the palatal glide and keep ç fronted until voicing")
     parser.add_argument("--palatal-h", action="store_true", help="render explicitly timed IPA ç")
@@ -1552,6 +1579,8 @@ if __name__ == "__main__":
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
         parser.error("--fricative-z requires --glottal")
+    if args.palatal_flow and not args.palatal_opening:
+        parser.error("--palatal-flow requires --palatal-opening")
     if args.palatal_opening and not (args.palatal_h or args.palatal_k or args.affricate_tch or args.fricative_sh):
         parser.error("--palatal-opening requires a palatal consonant")
     if args.palatal_h and not args.glottal:
@@ -1778,6 +1807,9 @@ if __name__ == "__main__":
     if args.palatal_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-opening/1",
                     palatalOpening=True)
+    if args.palatal_flow:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-flow/1",
+                    palatalFlow=True)
     if args.release_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-releasebridge/1",
                     releaseBridge=True)
