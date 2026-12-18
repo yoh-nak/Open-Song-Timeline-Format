@@ -198,6 +198,7 @@ def _friction_band(center, width):
     return 2 * math.cos(angle) / (1 + alpha), (1 - alpha) / (1 + alpha), alpha / (1 + alpha)
 
 
+K_RELEASE = RATE * 32 // 1000
 LIP_BAND = _friction_band(3200, 4100)
 S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
 
@@ -220,7 +221,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
-    air_phones = {"h", "ɸ"}.intersection(caps["supportedIPA"])
+    air_phones = {"h", "ɸ", "k"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
     nasal_slide = state_format.endswith("+nasal-slide/1")
@@ -313,6 +314,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         target = None
         release = 0
         glide, interval = 0, 0
+        velar = symbol == "k"
         lip = symbol == "ɸ"
         if lip:
             lip1 = lip2 = input1 = input2 = 0.
@@ -327,6 +329,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     target = vowels.get(following["symbol"])
                     if target:
                         air_out = transition
+        if velar:
+            # Keep closure and burst inside the authored gate. Only the last
+            # 32 ms may depend on the incoming vowel.
+            span = min(K_RELEASE, max(1, (stop-start)//2))
+            burst_at = stop-span
+            center = 2100 if not target else min(3400, 950 + target[1])
+            ka, kb, kc = _friction_band(center, 1550)
+            k1 = k2 = in1 = in2 = 0.
+            air_out = min(air_out, RATE*12//1000)
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if nasal_slide and not nasal:
@@ -406,7 +417,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             step = hz / RATE
             phase = (phase + step) % 1
-            gain += ((0 if symbol in ("s", "h", "ɸ") or frame >= end else 1) - gain) * (.004 if glottal else .012)
+            gain += ((0 if symbol in ("s", "h", "ɸ", "k") or frame >= end else 1) - gain) * (.004 if glottal else .012)
             if release and frame >= stop - release:
                 # Ease the voiced excitation down. Leave the resonators and noise clock running.
                 remaining = (stop - frame - 1) / release
@@ -435,7 +446,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 voiced = _ease(t/.78)
                 pulse = voiced*pulse + .17*_ease(t/.21)*(1-voiced)*(seed / 2**31 - 1)
             friction = 0.
-            if symbol in air_phones and frame < stop:
+            if velar and frame < stop:
+                pulse = 0.
+                if frame >= burst_at:
+                    elapsed = frame-burst_at
+                    white = seed / 2**31 - 1
+                    k1, k2 = ka*k1 - kb*k2 + kc*(white-in2), k1
+                    in2, in1 = in1, white
+                    attack_k = _ease((elapsed+1)/min(24., span*.12))
+                    decay = math.exp(-elapsed/min(165., span*.22))
+                    tail_k = _ease((stop-frame)/min(96., span*.25))
+                    friction = 2.1*k1*attack_k*decay*tail_k
+                    # A short turbulent release then feeds the vowel tract.
+                    flow = _ease((elapsed+1)/min(240., span*.5))
+                    air_level = .29 + .19*_ease((elapsed+1)/span)
+                    pulse = air_level*white*flow*(1. if air_out else tail_k)
+            elif symbol in air_phones and frame < stop:
                 t = min(1., (frame-start+1) / min(720., (stop-start)/2))
                 if not air_out:
                     t = min(t, (stop-frame-1) / min(576., (stop-start)/2))
@@ -485,7 +511,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
                 sample *= .48 / math.sqrt(.0225 + power)
-            if lip:
+            if lip or velar:
                 sample += friction
             if symbol == "s" and frame < end:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
@@ -570,7 +596,11 @@ if __name__ == "__main__":
                         help="crossfade fixed nasal and vowel resonances on release")
     parser.add_argument("--nasal-closure", action="store_true",
                         help="crossfade into fixed nasal resonances before m or n")
+    parser.add_argument("--velar-k", action="store_true",
+                        help="add timed IPA k with closure, burst and vowel-conditioned release")
     args = parser.parse_args()
+    if args.velar_k and not args.glottal:
+        parser.error("--velar-k requires --glottal")
     if args.nasal_closure and not (args.nasal_m or args.nasal_n):
         parser.error("--nasal-closure requires --nasal-m or --nasal-n")
     if args.nasal_blend and not (args.nasal_m or args.nasal_n):
@@ -633,6 +663,11 @@ if __name__ == "__main__":
             continue
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-{name}/1",
                     supportedIPA=[*caps["supportedIPA"], phone],
+                    range=dict(caps["range"], stateFormat="glottal-air-state-le/1"))
+    if args.velar_k:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-velar-k/1",
+                    supportedIPA=[*caps["supportedIPA"], "k"],
+                    timing=dict(caps["timing"], lookaheadFrames=max(K_RELEASE, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat="glottal-air-state-le/1"))
     if args.phrase_dynamics:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrase/1",
