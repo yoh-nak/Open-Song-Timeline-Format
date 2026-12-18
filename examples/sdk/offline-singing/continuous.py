@@ -427,6 +427,31 @@ def _bridge_release(audio, end, length):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(amount*boost*weight/20)))
 
 
+# Nominal noise levels after tract filtering, before phrase dynamics.
+# Keep the diffuse and lip jets quieter than the aspirated onset.
+JET_RMS = {"h": .110, "ç": .100, "ɸ": .086}
+
+
+def _balance_jet(audio, start, length, power, reference):
+    """Apply a bounded correction within a fresh consonant, never to its vowel."""
+    if not power or not reference:
+        return
+    strength = _ease((length-RATE*.030)/(RATE*.025))
+    db = strength*max(-2., min(2., 10*math.log10(reference/power)))
+    if abs(db) < .01:
+        return
+    # Ease out in the final 18 ms, and limit the correction to the attack.
+    count = min(length, RATE//10)
+    x = struct.unpack_from(f"<{count}h", audio, 2*start)
+    peak = max(map(abs, x))
+    if not peak:
+        return
+    db = min(db, 20*math.log10(32767/peak))
+    for i, v in enumerate(x):
+        weight = _ease(min(i, count-1-i)/(RATE*.005)) * _ease((count-1-i)/(RATE*.018))
+        struct.pack_into("<h", audio, 2*(start+i), round(v*10**(db*weight/20)))
+
+
 def _balance_carry(audio, end, length):
     """Reduce short excursions inside a marked glide, preserving its level trend."""
     span = RATE*8//1000
@@ -856,6 +881,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             ch1 = ch2 = 0.
             ca, cb, cc = _friction_band(vowels["i"][2]+700, 2700)
         phrase_air = caps.get("phraseAir") and symbol in ("h", "ç", "ɸ")
+        # A connected onset can contain the prior vowel's filter tail.
+        balance_jet = (phrase_air and caps.get("jetBalance") and stop-start > RATE*.030
+                       and not (y1 or y2 or z1 or z2 or w1 or w2))
+        if balance_jet:
+            jet_power = jet_reference = 0.
+            measure_until = min(start+RATE*80//1000, stop-864)
         if phrase_air:
             # Use a separate timeline clock, including on re-entry after a reset.
             jet_seed = _friction_seed(initial_seed ^ 0x3D6958AB, start)
@@ -1461,6 +1492,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= 1-.81*seal
             if lip or palatal_h or plosive or sh:
                 sample += friction
+            if balance_jet and frame < measure_until:
+                # Match the intended pressure envelope before any phrase gain.
+                level = JET_RMS[symbol]*(1-.27*lightness)*_ease((frame-start+1)/720.)
+                jet_reference += level*level
+                jet_power += sample*sample
             if into_z and frame >= stop-transition:
                 # Start closing the tract during the final vowel resonance change.
                 sample *= 1 - .27*into_z*_ease((frame-stop+transition+1)/transition)
@@ -1510,6 +1546,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame-start)/(balance_span-1)
                 fade *= 10**(-air_balance*_ease(min(4*t, 2*(1-t)))/20)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if balance_jet:
+            _balance_jet(audio, start-origin, stop-start, jet_power, jet_reference)
         if tune_out and caps.get("carryBalance"):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
@@ -1667,6 +1705,8 @@ if __name__ == "__main__":
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
+    parser.add_argument("--jet-balance", action="store_true",
+                        help="limit noise level variation on fresh h, ç and ɸ attacks")
     parser.add_argument("--phrase-air", action="store_true",
                         help="vary h, ç and ɸ turbulence by voice and time, easing short-rest attacks")
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
@@ -1717,6 +1757,8 @@ if __name__ == "__main__":
         parser.error("--tap-r requires --glottal")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
+    if args.jet_balance and not args.phrase_air:
+        parser.error("--jet-balance requires --phrase-air")
     if args.phrase_air and not (args.rest_entry and (args.aspirate or args.palatal_h or args.bilabial)):
         parser.error("--phrase-air requires --rest-entry and --aspirate, --palatal-h or --bilabial")
     if args.breath_variation and not args.rest_entry:
@@ -1968,6 +2010,8 @@ if __name__ == "__main__":
     if args.friction_clock:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-frictionclock/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
+    if args.jet_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-jetbalance/1", jetBalance=True)
     if args.phrase_air:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phraseair/1", phraseAir=True)
     if args.breath_variation:
