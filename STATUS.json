@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTapCarry": {
+    "branch": "develop",
+    "verifiedCommit": "97108c0b463f8378a9ec1310567d2cb4394a85a3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --tap-r --tap-carry",
+    "guide": "examples/sdk/offline-singing/tap-carry.md",
+    "checks": "examples/sdk/offline-singing/check_tap_carry.py and check_tap_r.py passed. Verified guide links, anchors and figure against measurements.json.",
+    "result": "First PCM16 divergence from sustained o in level そらのこえ moved from -854 to +3132 frames relative to ɾ onset. Verified two voiced RMS-matched comparisons, 200-frame compact control, exact tap/vowel resumes, harmony and partial mix.",
+    "unverified": "Listening, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_tap_carry.py. Sweep durations near 46 ms and smooth any abrupt change in preceding vowel resonance."
+  },
   "offlineSingingTapR": {
     "branch": "develop",
     "verifiedCommit": "cdc54d055299752d07f3008b219911902ad80494",
