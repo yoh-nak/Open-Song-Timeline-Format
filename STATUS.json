@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShClock": {
+    "branch": "develop",
+    "verifiedCommit": "32a98ca33117dce52a3f0b7aeee59fe17c3f2c2a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --fricative-sh with --friction-clock",
+    "guide": "examples/sdk/offline-singing/sh-clock.md",
+    "checks": "check_sh_clock.py and check_friction_clock.py passed. Guide links and anchors checked.",
+    "result": "Four /ɕ/ onsets per profile, two profiles. Center 20 ms normalized dot product fell from at least 0.99997 to absolute max 0.07211. Unchanged vowels and checkpoints, exact resumes and pitch-edit partial mixes. Retiming rerendered lead with harmony reuse.",
+    "unverified": "No listening, general language coverage, external engine or real-time evaluation. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_sh_clock.py. Compare repeated /t͡ɕ/ and /t͡s/ closure, burst and friction after rests."
+  },
   "offlineSingingFricativeLevel": {
     "branch": "develop",
     "verifiedCommit": "2aac8b21c275d9e6e3692b4fa732daa8f2ad61ba",
