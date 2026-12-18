@@ -754,7 +754,7 @@ def _balance_syllable(audio, start, edge, end, symbol):
     _balance_jet(audio, start, length, 1., 10**(.8*weight*correction/10))
 
 
-def _carry_lift(audio, end, midi, interval, first, *, upper=False):
+def _carry_lift(audio, end, midi, interval, first, *, upper=False, deep=False):
     """Compare three cycles at each end of an explicit 48 ms glide."""
     left = 440*2**((midi-69)/12)
     right = left*2**(interval/1200)
@@ -779,7 +779,14 @@ def _carry_lift(audio, end, midi, interval, first, *, upper=False):
         return 0.
     drop = 10*math.log10(before/after)
     if upper:
-        return weight*min(2.75, .85*max(0., drop-.35))*_ease((drop-.8)/.8)
+        base = weight*min(2.75, .85*max(0., drop-.35))*_ease((drop-.8)/.8)
+        if deep and drop > 4:
+            # Restrict the extra support to crossings of the first resonance.
+            crossing = _ease((first*1.85-right)/80)*_ease((first*1.25-left)/60)
+            crossing *= _ease((left-first*.72)/70)*_ease((right-first-40)/50)
+            extra = .9*(drop-4)*_ease((drop-4)/1.5)
+            return min(8.5, base+crossing*extra*_ease(weight/.55))
+        return base
     return weight*min(1.25, .85*max(0., drop-.25))*_ease((drop-.4)/.5)
 
 
@@ -795,6 +802,34 @@ def _apply_lift(audio, start, length, gain, rising):
         headroom = _ease((32767-abs(value))/knee)
         scale = 10**(gain*headroom*_ease(t if rising else 1-t)/20)
         struct.pack_into("<h", audio, offset, round(value*scale))
+
+
+def _deep_lift(audio, start, length, gain, rising):
+    """Hold extra support through the arrival and follow the slower recovery."""
+    if length < 2:
+        return
+    amount = _ease((gain-2.75)/2.5)
+    fade = min(length//3, RATE*35//1000)
+    sustained = _ease((length-RATE*.075)/(RATE*.075))
+    for i in range(length):
+        if rising:
+            plain = _ease(i/(length-1))
+            shaped = _ease((i-384)/1728)
+        else:
+            plain = 1-_ease(i/max(1, min(length*4//5, RATE*66//1000)-1))
+            shaped = (1-.35*_ease(i/(RATE*.060)))*_ease((length-1-i)/max(1, fade))
+            # A held note has no imminent closure to mask a fast gain return.
+            shaped += sustained*(1-_ease(i/(length-1))-shaped)
+        offset = 2*(start+i)
+        value, = struct.unpack_from("<h", audio, offset)
+        boost = gain*(plain+amount*(shaped-plain))
+        # Limit only the added signal, preserving the unmodified sample.
+        extra = abs(value)*(10**(boost/20)-1)
+        room = max(0, 32767-abs(value))
+        if room and extra > .7*room:
+            extra = room*(.7+.3*math.tanh((extra/room-.7)/.3))
+        delta = round(extra) if room else 0
+        struct.pack_into("<h", audio, offset, value+(delta if value > 0 else -delta))
 
 
 def _balance_carry(audio, end, length):
@@ -889,7 +924,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
     carry_detail = caps.get("carryDetail", False)
-    upper_carry = state_format.endswith("+upper-carry/1")
+    deep_carry = state_format.endswith("+upper-carry/2")
+    state_format = state_format.removesuffix("+upper-carry/2")
+    upper_carry = deep_carry or state_format.endswith("+upper-carry/1")
     state_format = state_format.removesuffix("+upper-carry/1")
     low_carry = state_format.endswith("+low-carry/1")
     state_format = state_format.removesuffix("+low-carry/1")
@@ -2340,19 +2377,24 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if low_carry or upper_carry:
             # A negative checkpoint tags an upper-register lift, never attenuation.
             lift = history[lift_index]
-            if not (-2.75 if upper_carry else 0.) <= lift <= (1.25 if low_carry else 0.):
+            maximum = 8.5 if deep_carry else 2.75
+            if not (-maximum if upper_carry else 0.) <= lift <= (1.25 if low_carry else 0.):
                 raise ValueError("invalid carry gain")
             decay = min(RATE*40//1000, (stop-start)//2)
             if lift < 0:
                 decay = min(RATE*66//1000, (stop-start)*4//5)
                 if lift_out:
                     decay = min(decay, stop-start-glide)
-            _apply_lift(audio, start-origin, decay, abs(lift), False)
+            if lift < -2.75:
+                span = min(RATE*180//1000, stop-start-(glide if lift_out else 0))
+                _deep_lift(audio, start-origin, span, -lift, False)
+            else:
+                _apply_lift(audio, start-origin, decay, abs(lift), False)
             gain_db = 0.
             if lift_out:
                 params = (audio, stop-origin, note["midi"], interval, source[0])
                 if upper_carry:
-                    gain_db = -_carry_lift(*params, upper=True)
+                    gain_db = -_carry_lift(*params, upper=True, deep=deep_carry)
                 if low_carry and not gain_db:
                     gain_db = _carry_lift(*params)
                 if gain_db > 0:
@@ -2384,7 +2426,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _settle_entry(audio, start-origin, stop-start)
         if upper_carry and gain_db < 0:
             # Do not feed the lift back into the preceding onset measurement.
-            _apply_lift(audio, stop-origin-glide, glide, -gain_db, True)
+            apply = _deep_lift if gain_db < -2.75 else _apply_lift
+            apply(audio, stop-origin-glide, glide, -gain_db, True)
         if preceding_jet and symbol in vowels:
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
@@ -2498,6 +2541,8 @@ if __name__ == "__main__":
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
+    parser.add_argument("--deep-carry", action="store_true",
+                        help="extend upper vowel support across deep resonance dips")
     parser.add_argument("--upper-carry", action="store_true",
                         help="support rising close vowels without retuning their resonances")
     parser.add_argument("--low-carry", action="store_true", help="ease low-register dips across marked long vowels")
@@ -2756,6 +2801,8 @@ if __name__ == "__main__":
         parser.error("--s-release requires --sibilant")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
+    if args.deep_carry and not args.upper_carry:
+        parser.error("--deep-carry requires --upper-carry")
     if args.upper_carry and not args.carry_vowel:
         parser.error("--upper-carry requires --carry-vowel")
     if args.low_carry and not args.carry_vowel:
@@ -3034,8 +3081,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-lowcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+low-carry/1"))
     if args.upper_carry:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-uppercarry/1",
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+upper-carry/1"))
+        version = "2" if args.deep_carry else "1"
+        suffix = "-uppercarry2/1" if args.deep_carry else "-uppercarry/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+upper-carry/"+version))
     if args.carry_detail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-detail/1", carryDetail=True)
     if args.carry_balance:

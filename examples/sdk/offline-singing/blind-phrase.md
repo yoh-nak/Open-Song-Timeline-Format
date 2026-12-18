@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · JA + ES
 
+[C5への上行 / Rise to C5 / Ascenso a C5 / 上行至 C5](deep-carry.md)
+
 [高い長母音 / Upper sustains / Vocales agudas sostenidas / 高音延音](upper-carry.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

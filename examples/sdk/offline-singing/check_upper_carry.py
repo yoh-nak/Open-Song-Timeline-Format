@@ -19,9 +19,12 @@ from check_stop_ending import suffix
 from wind_song import lead_choices
 
 
-def supported(data, dest, name, prior=None):
+def supported(data, dest, name, prior=None, *, deep=False):
+    lead = command(name, "lead", True)+["--upper-carry"]
+    if deep:
+        lead.append("--deep-carry")
     return run(data, dest, command("compact-wide", "lower", True),
-               routes={"voice.lead": command(name, "lead", True)+["--upper-carry"]},
+               routes={"voice.lead": lead},
                voice_choices={"voice.lead": lead_choices(data)}, strict=True, mix=True, reuse=prior)
 
 
@@ -37,9 +40,9 @@ def prepare(root):
         compare(root / (name+"-duet-ab.wav"), [take(p, "duet") for p in (before, after)])
 
 
-def harmonics(x, edge):
+def harmonics(x, edge, hz=440):
     segment = x[edge+480:edge+2400]
-    power = [amplitude(segment, 440*k)**2 for k in range(1, 9)]
+    power = [amplitude(segment, hz*k)**2 for k in range(1, 9)]
     return 10*math.log10(sum(power[1:])/power[0])
 
 
@@ -48,13 +51,13 @@ def span(x, edge, a, b):
     return max(values)-min(values)
 
 
-def normalized_track(x, edge):
+def normalized_track(x, edge, arrival=69):
     """Remove slow amplitude changes before comparing the same local periods."""
     y = list(x)
     for i in range(edge-3600, edge+2160):
         energy = sum(v*v for v in x[i-120:i+120])
         y[i] = x[i]/math.sqrt(max(1, energy))
-    return track(y, edge, 65, 69)
+    return track(y, edge, 65, arrival)
 
 
 def sweep(job, old, name):

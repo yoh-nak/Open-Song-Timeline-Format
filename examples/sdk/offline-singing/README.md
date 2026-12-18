@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[C5への上行 / Rise to C5 / Ascenso a C5 / 上行至 C5](deep-carry.md)
+
 [高い長母音 / Upper sustains / Vocales agudas sostenidas / 高音延音](upper-carry.md)
 
 [日西混在のブラインド試聴 / Blind phrase comparison / Comparación a ciegas / 混合语言盲听](blind-phrase.md)
