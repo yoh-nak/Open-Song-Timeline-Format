@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingGlideBalance": {
+    "branch": "develop",
+    "verifiedCommit": "0695c8881dc3537e06e154e63ab6f1c2f0c30575",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glide-j --glide-w --glide-balance",
+    "guide": "examples/sdk/offline-singing/glide-balance.md",
+    "checks": "examples/sdk/offline-singing/check_glide_balance.py, check_semivowels.py and check_short_vowels.py passed. Verified guide links, anchors and figure against measurements.json.",
+    "result": "Excess RMS variation かや 11.88 to 1.89 dB and かわ 11.20 to 4.19 dB. Verified six transitions including two profiles on よわいかぜ, initial harmonic contrast, short and gapped controls, exact resumes, unchanged harmony and partial mix.",
+    "unverified": "Some level fluctuation remains. Listening, intelligibility, general language support, real time and third-party engines unverified. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_glide_balance.py. Develop a sustained moraic nasal for Japanese ん with explicit timed IPA and measure pitch, resonance and adjacent transitions."
+  },
   "offlineSingingSemivowels": {
     "branch": "develop",
     "verifiedCommit": "93377c2ab20f9140c0c78fd33d7d9a273b474f25",
