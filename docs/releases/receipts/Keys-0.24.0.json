@@ -1,0 +1,27 @@
+{
+  "releaseId": 487354473,
+  "sourceCommit": "7784d056743ea5f94765bd8013eec00fa836824e",
+  "publishedAt": "2026-12-18T03:33:37Z",
+  "sdkVersion": "1.1.25",
+  "integrationCommit": "ec0184652596fc4e54ab09af11ccc8803c41e7f4",
+  "specificationVersion": "6.0.0",
+  "tag": "instrument-dsp-v0.24.0",
+  "assets": {
+    "Open-Song-Timeline-Format-6.0.0-source-7784d056743e.zip": {
+      "byteLength": 49963302,
+      "assetId": 899162358,
+      "sha256": "a9da4990ec4d41dc61e65626f5fd251a3c7699502a38649522e16711d9195f40"
+    },
+    "SHA256SUMS.txt": {
+      "byteLength": 219,
+      "assetId": 899162708,
+      "sha256": "b529771a9b52e651aa1f04aecd909004cb54bdc6fdb8e3dd40408d024f21b9e0"
+    },
+    "Instrument-DSP-Keys-0.24.0.zip": {
+      "byteLength": 66562,
+      "assetId": 899162650,
+      "sha256": "c3567528fef55df210b70b1c3fcf3ae345cfcbaf1bd8de87e7d2b00aeb3611a8"
+    }
+  },
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.24.0"
+}

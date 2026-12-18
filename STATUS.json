@@ -1,5 +1,6 @@
 {
   "instrumentDSP": {
+    "receipt": "docs/releases/receipts/Keys-0.24.0.json",
     "version": "0.24.0",
     "source": "0ccdf7db86663f567d023a04f9964524be1d069d",
     "path": "sdk/instrument-dsp",
