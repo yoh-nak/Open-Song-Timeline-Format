@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBriefOverlap": {
+    "branch": "develop",
+    "verifiedCommit": "dab113b18a755dd4e4aeb25b2407bf4a8cae3140",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --short-vowels --brief-overlap",
+    "guide": "examples/sdk/offline-singing/brief-overlap.md",
+    "checks": "check_brief_overlap.py and check_vowel_level.py passed. Checked guide links, audio paths and rounded measurements.",
+    "result": "50 ms y to ɛ, two singers, isolated and connected. All four score pairs had lower reversal. 20 local probes gave 15 reductions, four ties, one increase. One-frame edits, curve and gap guards, exact resumes and partial pitch mix checked. Changing preceding duration regenerated lead and reused lower PCM.",
+    "unverified": "Listening, general language support, real time and external engines. Connected compact-wide MIDI 65 increased 2.58 to 2.64 dB. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_brief_overlap.py. Check short-vowel identity using the central harmonic spectrum and surrounding i and ɛ across singers, including MIDI 65."
+  },
   "offlineSingingVowelLevel": {
     "branch": "develop",
     "verifiedCommit": "c267cfc401f840c65a5df713e5695f5e237fb5be",

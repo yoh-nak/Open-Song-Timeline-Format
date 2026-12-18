@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[短母音の重なり](../examples/sdk/offline-singing/brief-overlap.md) を develop の dab113b18 で検証。50 ms の y → ɛ は休符後と連続発声の両歌手で音量変動が減少。短い試験片では20条件のうち15件減少、4件不変、1件増加。途中再開と音程編集後の差分ミックスが一致。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_brief_overlap.py を実行し、MIDI 65 を含め母音中央の倍音を前後の i と ɛ で比較する。
+
 [母音の重なりと声量](../examples/sdk/offline-singing/vowel-level.md) を develop の c267cfc40 で検証。y → ɛ の音量の行き戻りは20条件中12件で減少、8件で変化なし。1フレーム編集、指定カーブと休符の保護、再開、差分合成を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_level.py を実行し、50 msの母音で単独発声と前の音からつなげた場合を比較する。
 
 [混在歌詞の母音](../examples/sdk/offline-singing/compact-wide.md) を develop の 81bf77d7f で検証。mixed.ostf の両声部で ɑ・y・ɛ を含む全指定音素を近似なしで合成。母音の接続3か所、下声のみの切り替え、途中再開、差分合成を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_compact_wide.py を実行し、移調や音の長さによる y → ɛ の音量変化を比較する。
