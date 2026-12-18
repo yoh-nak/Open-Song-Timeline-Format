@@ -1169,6 +1169,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
             close_end, close_last = _held_end(events, ordinal, notes, curves, repeat_ids, limit, join_curves)
             if not dynamics and not phrase_join:
                 swell_start, swell_end, last_gate = close_start, close_end, close_last
+            # A separate lyric with a marked reattack has its own voiced dip.
+            # Keep the resonator running underneath it, without carrying the
+            # syllable envelope, pitch motion or vibrato into the next lyric.
+            if join_curves and repeat_out and curve is not None:
+                right = events[ordinal+1]
+                next_note = notes[right["resolvedNoteId"]]
+                if right["endFrame"] <= next_note["endFrame"] and _matching_pitch(note, next_note, curves):
+                    close_end = right["endFrame"]
         ending = 0
         end_weight = 1.
         rest_blend = 0.
@@ -2189,7 +2197,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport/1",
                     closeSupport=True)
     if args.curve_join:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-curvejoin/1", curveJoin=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-curvejoin2/1", curveJoin=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),

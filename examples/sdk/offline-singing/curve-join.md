@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_curve_join.py) · [Engine](continuous.py) · [Legato](close-join.md) · [Index](README.md)
+[Example](check_curve_join.py) · [Engine](continuous.py) · [Legato](close-join.md) · [Marked lyric boundaries](mixed-curve.md) · [Index](README.md)
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"
@@ -35,21 +35,21 @@ compact | 108000 | -33.39 | -12.08
 <a id="ja"></a>
 ## 日本語
 
-「み」を3音に伸ばし、主旋律の実効値をそろえて聴き比べます。B は同じ歌詞単位の同じ母音で、両側の指定カーブがノートの高さを加味して同じ音高につながるときに共鳴を保ちます。段階変化では終了時刻の直前の値を使います。1セントの段差や歌い直しは接続しません。指定したカーブは変更せず、1音にまとめた場合と全サンプルが一致しました。自然さは未試聴です。
+「み」を3音に伸ばし、主旋律の実効値をそろえて聴き比べます。B は同じ歌詞単位の同じ母音で、両側の指定カーブがノートの高さを加味して同じ音高につながるときに共鳴を保ちます。段階変化では終了時刻の直前の値を使います。同じ歌詞単位内では1セントの段差や歌い直しを接続しません。指定したカーブは変更せず、1音にまとめた場合と全サンプルが一致しました。自然さは未試聴です。
 
 <a id="en"></a>
 ## English
 
-Compare RMS-matched leads for a dip at either boundary. B requires --close-join. Both adjacent notes must carry curves starting at note-on with all points inside the note or at its end. Compare MIDI × 100 plus cents exactly, using the left limit for a step at note-off. One-sided curves, reattacks, distinct lyric units and unequal endpoints remain separate. The engine ID changes for cache invalidation. Checkpoints retain +close-join/2.
+Compare RMS-matched leads for a dip at either boundary. B requires --close-join. Both adjacent notes must carry curves starting at note-on with all points inside the note or at its end. Compare MIDI × 100 plus cents exactly, using the left limit for a step at note-off. One-sided curves, unequal endpoints and same-unit reattacks remain separate. A marked reattack across distinct lyric units can retain resonance under the dip. The engine ID changes for cache invalidation. Checkpoints retain +close-join/2.
 
 Both leads matched single.ostf sample for sample. At frames 30000, 36000, 48000, 60000, 84000, 108000, 132000 and 144000, the 5-cent search returned 7750, 7800, 7850, 7900, 7850, 7800, 7900 and 7950 for both voices. Listening is pending.
 
 <a id="es"></a>
 ## Español
 
-Compare las voces principales al mismo nivel RMS. B mantiene la resonancia de la misma vocal en una unidad de letra cuando coinciden las alturas absolutas de ambas curvas. Para un salto al final de la nota se usa el valor inmediatamente anterior. Un nuevo ataque o un desnivel de un cent impiden la unión. Las muestras coincidieron con una sola nota de curva equivalente. Falta la evaluación auditiva.
+Compare las voces principales al mismo nivel RMS. B mantiene la resonancia de la misma vocal en una unidad de letra cuando coinciden las alturas absolutas de ambas curvas. Para un salto al final de la nota se usa el valor inmediatamente anterior. Dentro de esa unidad, un nuevo ataque o un desnivel de un cent impiden la unión. Las muestras coincidieron con una sola nota de curva equivalente. Falta la evaluación auditiva.
 
 <a id="zh"></a>
 ## 简体中文
 
-比较均方根电平匹配的主唱，留意两个边界处是否变弱。B 在同一歌词单元的相同元音上，仅当两侧指定曲线加上音符本身的音高后完全相等时延续共鸣。阶梯曲线取音符结束前的值。重新起音或相差一音分时不连接。三音与等效单音的采样完全一致。尚未试听评估。
+比较均方根电平匹配的主唱，留意两个边界处是否变弱。B 在同一歌词单元的相同元音上，仅当两侧指定曲线加上音符本身的音高后完全相等时延续共鸣。阶梯曲线取音符结束前的值。同一歌词单元内重新起音或相差一音分时不连接。三音与等效单音的采样完全一致。尚未试听评估。

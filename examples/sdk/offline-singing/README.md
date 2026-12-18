@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[歌声切替と再発音 / Singer switch / Cambio de voz / 切换歌声](mixed-curve.md)
+
 [ピッチカーブの接続 / Pitch curves / Curvas de afinación / 音高曲线](curve-join.md)
 
 [連続する短音 / Short note chains / Notas cortas consecutivas / 连续短音](vowel-chain.md)
