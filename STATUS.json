@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAffricateTch": {
+    "branch": "develop",
+    "verifiedCommit": "242dba087bea736dcab467133e4f56ffa827b39c",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --affricate-tch in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/affricate-tch.md",
+    "checks": "check_affricate_tch.py, check_affricate_ts.py, check_palatal_k.py, check_alveolar_t.py, relative guide links and anchors passed",
+    "result": "48 kHz katsa/kacha high-band shares 84.67/55.85%, both vowels frame 78000 and 349.23 Hz. Strict diagnostics, compact short gate, exact vowel resumes and partial mix. Unchanged mixed.ostf five-language fixture stems and mix when enabled.",
+    "unverified": "Listening, kana inference, wider language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "Run python examples/sdk/offline-singing/check_affricate_tch.py with sdk/python/src on PYTHONPATH. Add timed IPA ɕ and contrast with t͡ɕ and s before identical vowels."
+  },
   "offlineSingingAffricateTs": {
     "branch": "develop",
     "verifiedCommit": "a7e9681233d8d12b762c264a5e2d2e28220bd78a",
