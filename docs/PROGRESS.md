@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[弾き音の開放](../examples/sdk/offline-singing/tap-release.md) を develop の e18e85807 で検証。Pira の開放音が後続母音を上回る幅は主旋律2.36→0.84 dB、下声1.49→0.63 dB。10条件中4件に作用。Piro への母音編集で両声部の部分合成、再開状態、ミックスが全体合成と一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_release.py tap-demo を実行し、音高の変わる短い連続した弾き音を検証。
+
 [休符前の語尾](../examples/sdk/offline-singing/staggered-preview.md) を develop の bd0326062 で検証。日西混在の二声で発音開始を+25、−30、−37.5 msずらし、90 msの空白前120 msと子音を保持。時刻編集では下声全体、母音編集では両声部の一部を再合成し、全体合成と一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_staggered_preview.py staggered-demo を実行し、下声の弾き音の閉鎖と開放を測定。
 
 [子音と語尾の保護](../examples/sdk/offline-singing/vowel-preview.md) を develop の ad9134383 で検証。日西混在の和声とユニゾンで子音と末尾220 ms を保持。母音編集の差分と全体の試聴ミックスが一致。別の G4 の音量変動幅は7.56→4.18 dB。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_preview.py protected-demo を実行し、声部間でずれる音節と途中の語尾を検証。

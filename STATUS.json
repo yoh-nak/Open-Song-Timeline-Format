@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTapRelease": {
+    "branch": "develop",
+    "verifiedCommit": "e18e8580779ec01746448335ae604c29f064054c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-release",
+    "guide": "examples/sdk/offline-singing/tap-release.md",
+    "checks": "check_tap_release.py end to end, 10 vowel probes, curve, namespace, short vowel and duration controls, two restarts per voice, three RMS pairs, guide links.",
+    "result": "Pira tap excess 2.36 to 0.84 dB lead, 1.49 to 0.63 lower. Only last 10 ms eligible, 4/10 probes changed. Piro partial matched fresh PCM, states and mix with 10200 and 8400 verified overlap frames.",
+    "unverified": "Listening, general language coverage, external engines, conversions and real time. Optional example with 2880 additional lookahead frames. No default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_tap_release.py tap-demo. Check rapid repeated taps across different pitches for timing and level continuity."
+  },
   "offlineSingingStaggeredPreview": {
     "branch": "develop",
     "verifiedCommit": "bd032606239bab73e2655c648fc14094cd52f3dc",
