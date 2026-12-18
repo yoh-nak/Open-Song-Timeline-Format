@@ -57,6 +57,32 @@ def glottal_pulse(phase, air):
     return .30 * pulse + .045 * flow * air
 
 
+LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
+
+
+def _legato(event, following, notes, curves):
+    """Anticipate the next gate only for one uninterrupted, explicitly timed vowel."""
+    stop = event["endFrame"]
+    if (following["startFrame"] != stop or following["unit_id"] != event["unit_id"]
+            or following["symbol"] != event["symbol"] or following["alphabet"] != "ipa"
+            or event.get("namespace") is not None or following.get("namespace") is not None):
+        return 0, 0
+    left, right = (notes[e["resolvedNoteId"]] for e in (event, following))
+    if left["endFrame"] != stop or right["startFrame"] != stop:
+        return 0, 0
+    pitches = []
+    for note in (left, right):
+        curve = curves.get(note["id"])
+        if curve and len(curve["points"]) != 1:
+            return 0, 0
+        pitches.append(100 * note["midi"] + (curve["points"][0]["value"] if curve else 0))
+    delta = pitches[1] - pitches[0]
+    length = min(LEGATO_FRAMES, (stop - max(left["startFrame"], event["startFrame"])) // 2)
+    if not 0 < abs(delta) <= 1200 or length < RATE // 100:
+        return 0, 0
+    return length, delta
+
+
 def render(job, caps=CAPS, vowels=VOWELS):
     if "endPitch" in job and job["endPitch"] not in caps["endPitchModes"]:
         raise ValueError("unsupported end pitch mode")
@@ -111,8 +137,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         source = vowels.get(symbol, vowels["a"])
         target = None
         release = 0
+        glide, interval = 0, 0
         if ahead and symbol in vowels and ordinal + 1 < len(events):
             following = events[ordinal+1]
+            if caps["engineId"].startswith("glottal-legato-"):
+                glide, interval = _legato(event, following, notes, curves)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 if vowel_ahead:
                     target = vowels.get(following["symbol"])
@@ -146,6 +175,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if curve["interpolation"] == "linear" and index+1 < len(points) and frame > p["frame"]:
                     q = points[index+1]
                     cents += (q["value"] - cents) * (frame-p["frame"]) / (q["frame"]-p["frame"])
+            if glide and stop - glide <= frame < stop:
+                # Smoothstep in cents, ending at the next pitch with zero slope.
+                progress = (frame - (stop - glide)) / glide
+                cents += interval * progress**2 * (3 - 2 * progress)
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             step = hz / RATE
             phase = (phase + step) % 1
@@ -208,7 +241,11 @@ if __name__ == "__main__":
                         help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
     parser.add_argument("--glottal", action="store_true",
                         help="use asymmetric glottal pulses, airflow noise and eased phrase edges")
+    parser.add_argument("--legato", action="store_true",
+                        help="ease pitch between contiguous notes on the same vowel with --glottal")
     args = parser.parse_args()
+    if args.legato and not args.glottal:
+        parser.error("--legato requires --glottal")
     vowels = VOWELS
     if args.singer:
         vowels = PROFILES[args.singer]
@@ -228,6 +265,9 @@ if __name__ == "__main__":
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames", caps["timing"]["lookaheadFrames"]),
                     timing=dict(caps["timing"], lookaheadFrames=max(864, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], mode="bounded-lookahead/1", stateFormat="glottal-state-le/1"))
+    if args.legato:
+        caps = dict(caps, engineId="glottal-legato-" + caps["engineId"].removeprefix("glottal-"),
+                    timing=dict(caps["timing"], lookaheadFrames=LEGATO_FRAMES))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

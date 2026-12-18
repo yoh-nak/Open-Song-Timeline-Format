@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Melisma
 
+[母音の音程移行 / Legato / Transiciones de tono / 音高衔接](legato.md)
+
 [声帯音源の試聴 / Glottal excitation / Fuente glótica / 声门激励](glottal.md)
 
 [ピッチ区間と実測 / Pitch plan / Plan de tono / 音高区间](pitch-plan.md)

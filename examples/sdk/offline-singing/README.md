@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音の音程移行 / Legato / Transiciones de tono / 音高衔接](legato.md)
+
 [声帯音源の試聴 / Glottal excitation / Fuente glótica / 声门激励](glottal.md)
 
 [母音の急な減衰 / Vowel level dips / Caídas de nivel / 母音音量骤降](vowel-gaps.md#levels)
