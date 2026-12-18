@@ -30,7 +30,7 @@ def song(step=0):
     return encode(score)
 
 
-def probe(job, profile, caps, a, b):
+def probe(job, profile, caps, a, b, midi=79):
     part = deepcopy(job)
     left, right = part["phonemes"][4:6]
     edge = right["startFrame"]
@@ -41,7 +41,7 @@ def probe(job, profile, caps, a, b):
     part["phonemes"] = [left, right]
     part["pcm"].update(startFrame=edge-a, frameCount=a+b)
     reply = render(part, caps, profile)
-    return level(samples(base64.b64decode(reply["audio"])), a, 79)
+    return level(samples(base64.b64decode(reply["audio"])), a, midi)
 
 
 def check(root):

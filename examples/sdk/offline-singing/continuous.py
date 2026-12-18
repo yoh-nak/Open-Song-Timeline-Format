@@ -1215,7 +1215,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     if (vowel_blend and target and target != source and transition >= RATE//100
                             and event.get("namespace") is None and following.get("namespace") is None):
                         room = min((stop-start)/(2*transition), (following["endFrame"]-stop)/transition)
-                        blend_amount = _ease(2*room-1) if short_vowels else float(room >= 1)
+                        # Keep the tract blend continuous where short close vowels
+                        # first have room for two parallel resonators.
+                        graded = (caps.get("gradedCloseBlend") and source[0] < 400 and target[0] < 400)
+                        blend_amount = _ease(2*room-1) if short_vowels or graded else float(room >= 1)
                         if (caps.get("briefOverlap") and .5 < room < 1 and curve is None
                                 and following["resolvedNoteId"] not in curves):
                             # Leave a longer steady nucleus on brief gates. Ease back to
@@ -1393,7 +1396,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # response at 100 ms, even when a held run spans notes.
                 brief_depth = _ease((run_frames-RATE*.012)/(RATE*.038))
                 brief_ramp = run_frames*.30
-            dual = (close_target is not None and blend_vowels and blend_amount == 1
+            dual = (close_target is not None and blend_vowels
+                    and (blend_amount == 1 or caps.get("gradedCloseBlend"))
                     and min(source[1], close_target[1])*.8 < 820)
             if dual:
                 # Spread the phase rotation over more cycles at high pitches.
@@ -1401,7 +1405,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 onset = right_curve["points"][0]["value"] if right_curve else 0
                 boundary_hz = 440*2**((next_note["midi"]-69+onset/100)/12)
                 width = min(RATE*60//1000, (stop-start)//2)
-                transition += round(carry_fraction*max(0, width-transition)*_ease((boundary_hz-900)/80.))
+                transition += round(carry_fraction*blend_amount*max(0, width-transition)*_ease((boundary_hz-900)/80.))
         support = 0.
         join_out = False
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
@@ -1760,7 +1764,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         upper = mixed if carry_fraction == 1 else upper+carry_fraction*(mixed-upper)
                 correction = 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
                 if overlap and hz > 900:
-                    mix = carry_fraction*_ease((hz-900)/80.)
+                    mix = carry_fraction*blend_amount*_ease((hz-900)/80.)
                     left = _ease((out_center-hz+90)/140.)*(.42*outgoing1 + .30*upper)
                     right = _ease((in_center-hz+90)/140.)*(.42*arriving1 + .30*upper)
                     correction += mix*(3.4*depth*envelope*((1-weight)*left+weight*right)-correction)
@@ -2474,6 +2478,9 @@ if __name__ == "__main__":
                     closeSupport=True)
     if args.short_close_support:
         suffix = "-shortclose2/1" if args.close_join else "-shortclose/1"
+        if args.close_join and args.vowel_blend:
+            suffix = "-shortclose3/1"
+            caps = dict(caps, gradedCloseBlend=True)
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     shortCloseSupport=True)
         if args.close_join:

@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --short-close-support + --close-join
 
+[短い i → u / Brief i → u / Transición breve i → u / 短元音 i → u](graded-close.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_brief_vowel_join.py) · [Engine](continuous.py) · [Long vowels](plain-vowel.md) · [Index](README.md)

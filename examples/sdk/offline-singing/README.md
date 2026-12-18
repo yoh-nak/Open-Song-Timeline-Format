@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短い i → u / Brief i → u / Transición breve i → u / 短元音 i → u](graded-close.md)
+
 [短い母音の連結 / Brief vowel joins / Enlaces breves / 短元音衔接](brief-vowel-join.md)
 
 [同じ高さで母音を変える / Equal-pitch vowels / Vocales a la misma altura / 同音高换元音](plain-vowel.md)
