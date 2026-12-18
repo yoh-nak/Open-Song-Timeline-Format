@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[Offline singing I/O draft](../examples/sdk/offline-singing/README.md) covers timed phonemes, pitch curves and placed PCM for two test engines. It leaves the earlier preview and its figures unchanged. No stable API or specification change.
+
 [Internal Python singing preview](../examples/sdk/singing/README.md) renders a bounded constant-tempo IPA subset to PCM and writes a lyric SMF example. Timed vocal performances, full language coverage, live switching and native project conversion remain open. Existing window diagrams still describe the unchanged SDK readers.
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)

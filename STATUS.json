@@ -20,6 +20,19 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingProbe": {
+    "branch": "codex/offline-singing-io -> develop",
+    "verifiedCommit": "da7fb155768513c38425aa539d60a83daeb6bd8f",
+    "scope": "offline-singing/0.1 experimental process contract, standalone Core 6.0.0",
+    "example": "examples/sdk/offline-singing/README.md",
+    "checks": [
+      "python examples/sdk/offline-singing/check.py",
+      "python examples/sdk/singing/check.py"
+    ],
+    "observed": "Windows, Python and Node probes. Two mono s16le stems each at [21000,60000) frames at 48000 Hz. Vowel onset 24000. Unsupported s muted by Node and IPA ʕ by both.",
+    "unverified": "Singing quality, multilingual pronunciation, external DAWs, real time",
+    "next": "Run python examples/sdk/offline-singing/check.py with sdk/python/src on PYTHONPATH, then test independent engine latency compensation."
+  },
   "portableDspOfflineReverb": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "08254fd79a669de83e7f778ac105868cf236af5f",
