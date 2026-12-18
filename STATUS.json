@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPalatalRise": {
+    "branch": "develop",
+    "verifiedCommit": "a5ec2a0d1c90b0a8581fbdb0b8139508aa7073d9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --palatal-rise",
+    "guide": "examples/sdk/offline-singing/palatal-rise.md",
+    "checks": "check_palatal_rise.py prepare and verify passed. 33 pitch/profile probes, 12 additional guard cases, six resumes, lower reuse and partial mix versus fresh. Six matched WAV lengths, silence, levels, guide links and table checked.",
+    "result": "C4 initial peak above vowel body fell from 2.42–2.68 dB to 0.47–0.64 dB. Only first 32 ms of the vowel changed. All twelve A4 and higher probes identical.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines, conversion and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_palatal_rise.py opening-demo. Combine the recent attack, turn and pitch-curve controls in a blind phrase comparison."
+  },
   "offlineSingingCarryArrival": {
     "branch": "develop",
     "verifiedCommit": "ab1b716eca4c34c716c08c26960d80d6800cd2c7",
