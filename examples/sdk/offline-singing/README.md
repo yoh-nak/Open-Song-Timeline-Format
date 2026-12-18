@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[ビブラートと音量 / Vibrato level / Nivel del vibrato / 颤音电平](vibrato-level.md)
+
 [IPA z · 音量の変化 / Level transitions / Cambios de nivel / 电平过渡](z-blend.md)
 
 [IPA z · 音程移行 / Pitch glide / Transición de tono / 音高过渡](z-slide.md)

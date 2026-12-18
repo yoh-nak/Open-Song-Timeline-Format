@@ -222,6 +222,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     codec = ONSET_STATE if attack_limit else STATE
     glottal = caps["engineId"].startswith("glottal-")
     vibrato = "-vibrato-" in caps["engineId"] or caps["engineId"].endswith("-vibrato/1")
+    level_vibrato = "-viblevel" in caps["engineId"]
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
@@ -332,6 +333,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         curve = curves.get(note["id"])
         motion = (_vibrato_window(event, note, curve, job["voice"]["id"])
                   if vibrato and symbol in vowels else None)
+        # Local followers are primed during the straight part of this vowel.
+        # Resumes always begin at phone boundaries, so no extra state is needed.
+        balance = level_vibrato and motion is not None
+        fast_power = smooth_power = mean_power = 0.
         index = 0
         nasal = symbol in nasals
         carry = 0.
@@ -618,6 +623,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
                 sample *= .48 / math.sqrt(.0225 + power)
+            if balance and frame < motion[1]:
+                # Track the envelope before phrase dynamics. Two cascaded poles
+                # reject glottal cycles while following the slower vibrato.
+                fast_power += (sample*sample-fast_power) / (.005*RATE)
+                smooth_power += (fast_power-smooth_power) / (.005*RATE)
+                mean_power += (smooth_power-mean_power) / (.060*RATE)
+                if frame > motion[0]:
+                    db = 10*math.log10((mean_power+.0001)/(smooth_power+.0001))
+                    correction = math.copysign(min(1.4, .72*max(0., abs(db)-.22)), db)
+                    weight = _ease(min((frame-motion[0])/(.18*RATE),
+                                       (motion[1]-1-frame)/(.11*RATE)))
+                    sample *= 10**(weight*correction/20)
             if lip or plosive or sh:
                 sample += friction
             if into_z and frame >= stop-transition:
@@ -739,7 +756,11 @@ if __name__ == "__main__":
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
                         help="smooth voiced level through vowel and z transitions")
+    parser.add_argument("--vibrato-level", action="store_true",
+                        help="reduce excess amplitude modulation on sustained vibrato")
     args = parser.parse_args()
+    if args.vibrato_level and not args.vibrato:
+        parser.error("--vibrato-level requires --vibrato")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
     if args.z_slide and not args.fricative_z:
@@ -875,6 +896,8 @@ if __name__ == "__main__":
                     nasalClosure=True)
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
+    if args.vibrato_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     job = json.load(sys.stdin)
