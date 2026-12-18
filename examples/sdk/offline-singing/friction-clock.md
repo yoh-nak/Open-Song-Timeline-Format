@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --friction-clock
 
+[「し」の反復 / Repeated し / Repetición de し / 重复的 し](sh-clock.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_friction_clock.py) · [z / n / m](voiced-smooth.md) · [Index](README.md)

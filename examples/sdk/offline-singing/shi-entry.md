@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --fricative-sh + --close-support
 
+[「し」の反復 / Repeated し / Repetición de し / 重复的 し](sh-clock.md)
+
 [子音長と歌い出し / Consonant length and attack / Duración consonántica y ataque / 辅音时长与起音](fricative-level.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

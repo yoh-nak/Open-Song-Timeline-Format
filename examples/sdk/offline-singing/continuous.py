@@ -948,7 +948,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         timed_air = caps.get("glottalAirClock") and symbol in vowels
         if timed_air:
             flow_seed = _friction_seed(initial_seed ^ 0x7183BA25, start)
-        if friction_clock and (voiced_z or symbol == "s"):
+        timed_sh = sh and caps.get("shFrictionClock")
+        if timed_sh:
+            friction_seed = _friction_seed(initial_seed ^ 0x59C3BD17, start)
+        elif friction_clock and (voiced_z or symbol == "s"):
             friction_seed = _friction_seed(initial_seed, start)
         tap = symbol == "ɾ"
         tap_from = None
@@ -1657,8 +1660,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         flow *= _ease(1 - (stop-frame-1)/min(720., burst_span*.45))
                     pulse += (.22 if voiced_stop else 1.)*air_level*white*flow*(1. if air_out else burst_tail)
             elif sh and frame < stop:
-                # Continuous palatal turbulence, with neither a stop nor a burst.
-                white = seed / 2**31 - 1
+                # Only the hiss follows the absolute clock. The release into
+                # the vowel keeps its original glottal noise and filter state.
+                if timed_sh:
+                    friction_seed = (22695477*friction_seed + 1) & 0xffffffff
+                white = (friction_seed if timed_sh else seed) / 2**31 - 1
                 difference = white - white2
                 white2, white1 = white1, white
                 low1, low2 = la*low1 - lb*low2 + lc*difference, low1
@@ -1666,7 +1672,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 envelope = _ease(min((frame-start+1)/rise, (stop-frame)/fall))
                 friction = .42*(low1 + .54*high1)*envelope
                 flow = _ease(1 - (stop-frame-1)/fall) if air_out else 0.
-                pulse = .48*white*flow
+                pulse = .48*(seed / 2**31 - 1)*flow
             elif symbol in air_phones and frame < stop:
                 t = min(1., (frame-start+1) / min(720., (stop-start)/2))
                 if not air_out:
@@ -2170,7 +2176,7 @@ if __name__ == "__main__":
     parser.add_argument("--phrase-air", action="store_true",
                         help="vary h, ç and ɸ turbulence by voice and time, easing short-rest attacks")
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
-    parser.add_argument("--friction-clock", action="store_true", help="anchor s and z noise to voice and frame")
+    parser.add_argument("--friction-clock", action="store_true", help="anchor s, z and ɕ friction to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
@@ -2531,7 +2537,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+voiced-smooth/1"))
     if args.friction_clock:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-frictionclock/1",
+        suffix = "-frictionclock2/1" if args.fricative_sh else "-frictionclock/1"
+        if args.fricative_sh:
+            caps = dict(caps, shFrictionClock=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
     if args.jet_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-jetbalance/1", jetBalance=True)

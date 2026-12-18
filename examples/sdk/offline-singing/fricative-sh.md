@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --fricative-sh
 
+[「し」の反復 / Repeated し / Repetición de し / 重复的 し](sh-clock.md)
+
 [し と sí / Comparing し and sí / Comparar し y sí / 对比 し 和 sí](shi-entry.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
