@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMapping": {
+    "branch": "develop",
+    "verifiedCommit": "fed0565bf863c22997aedc0b005b08bcdb47191f",
+    "scope": "Optional host-side ipa-map/1 for offline-singing/0.2, unchanged Core 6.0.0",
+    "guide": "examples/sdk/offline-singing/mapping.md",
+    "checks": "Windows Python and Node: check_mapping.py, check_lookahead.py, check_continuous.py, check_range.py, check_negotiation.py, check.py, --inspect and --strict --ipa-map CLI, local guide links",
+    "result": "12 timed events with ja/en/es/zh/fr tags. Four explicit substitutions per part on compact. Restored original mix byte-exact. Two partial mapping edits matched fresh WAVs.",
+    "unverified": "Automatic reading, lexical tone, intelligibility, language coverage, external engines, real time",
+    "next": "Run python examples/sdk/offline-singing/check_mapping.py with sdk/python/src on PYTHONPATH. Test explicit alternatives for ambiguous IPA languages without inferring a reading."
+  },
   "offlineSingingLookahead": {
     "branch": "develop",
     "verifiedCommit": "76d6556695af18d928a598a6f9b1178aa4709a59",
