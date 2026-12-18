@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFricativeZ": {
+    "branch": "develop",
+    "verifiedCommit": "4da852fc46c82972ab1cf55af26626a42161dbca",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --fricative-z",
+    "guide": "examples/sdk/offline-singing/fricative-z.md",
+    "checks": "check_fricative_z.py, check_fricative_sh.py, check_sibilant.py, localized guide links and anchors passed",
+    "result": "48 kHz kasa/kaza 349.23 Hz component 4.02/3337.42 PCM16 RMS with 86.69/16.26% high-band power. Vowel 349.22 Hz. Compact 200 frames, unsupported diagnostic, vowel resumes and partial mix verified. Same wind.ostf retained timing and exact lower PCM.",
+    "unverified": "Perceptual naturalness, text pronunciation, external engines and real time. No SDK API or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_fricative_z.py. Measure voiced transition across ascending and descending intervals and smooth abrupt F0 steps."
+  },
   "offlineSingingFricativeSh": {
     "branch": "develop",
     "verifiedCommit": "99f181f90ee358537978518233dcb58d46944faf",
