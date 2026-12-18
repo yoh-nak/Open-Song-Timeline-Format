@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRestEntry": {
+    "branch": "develop",
+    "verifiedCommit": "221f990016cec489d4ec6628f08771b1ac8cebab",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --phrase-dynamics --vowel-entry --rest-entry",
+    "guide": "examples/sdk/offline-singing/rest-entry.md",
+    "checks": "check_rest_entry.py, check_vowel_entry.py, check_reattack.py, check_short_rest.py, four language anchors, links and six measured pairs passed",
+    "result": "48 kHz ああ、あまい 47→48 ticks: 10 ms onset difference 17.48→0.20 dB. Direct 2399→2400 frame gap 17.48→0.004 dB, 4799→4800 frame vowel 14.56→0.010 dB. Five IPA vowels across two synthetic profiles <0.009 dB range over 2399–2401 frames. Exact silence, resumes, harmony and incremental mix.",
+    "unverified": "Listening, general language coverage, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_rest_entry.py. Measure phrase age resets over very short rests and preserve musical dynamics while retaining silence."
+  },
   "offlineSingingShortRest": {
     "branch": "develop",
     "verifiedCommit": "2609758b6574486033317753eb36c55d3799f1e3",
