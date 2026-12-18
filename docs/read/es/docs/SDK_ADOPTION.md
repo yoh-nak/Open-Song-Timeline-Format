@@ -580,6 +580,8 @@ La cobertura de un renderizado conservado requiere un tick de inicio entero y un
 
 Si falta el objeto de cobertura o tiene un tipo JSON incorrecto, el informe señala la misma alternativa y el campo de cobertura con un diagnóstico de manifiesto inválido. La preescucha queda bloqueada y el host puede seguir mostrando la vista de partitura verificada.
 
+Si la lista `renderAlternatives` o una de sus entradas tiene un tipo incorrecto, se devuelve `SDK.INVALID_MANIFEST` con el ID del documento DSP. El JSON Pointer identifica la lista o la posición exacta de la entrada, incluso después de entradas válidas.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.

@@ -1,4 +1,19 @@
 {
+  "sdkRetainedAlternativeListDiagnostics": {
+    "status": "verified-local-three-language-retained-list-refusal",
+    "baseCommit": "e9a35ddde11c8f402bdc499c9f79552d9f10b6f3",
+    "branch": "develop",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/python/src/ostf_sdk/_package.py",
+      "sdk/typescript/src/package.ts",
+      "examples/sdk/tools-editing/check_native_asset_edit_recovery.py"
+    ],
+    "verification": "Windows x64 Package C ABI 1, Python and JavaScript returned SDK.INVALID_MANIFEST for an object instead of the array, a text entry, and a null entry after a valid one. Each finding includes the DSP document ID and the appropriate JSON Pointer. All 31 retained render controls and verified/withdrawn/restored preset replay passed; the recovered WAV was 60044 bytes.",
+    "receiptSha256": "3881a476c2d0b988678913bf5a7d1895e8230415f58613ea9860632a289b2ad4",
+    "scope": "Current OSTFP opening contract, with byte-preserving refusal and independently available verified Score overview. Hosted platform checks pending.",
+    "next": "Review develop distribution conformance and aggregate the OSTFP opening changes into a candidate. Compare independently implemented playback when the live instrument or effect is missing using the same verified OSTFP."
+  },
   "sdkRetainedCoverageShapeDiagnostics": {
     "status": "verified-local-three-language-retained-coverage-shape-refusal",
     "baseCommit": "948955f1936c608e44fee4fe5f7f97d0a4087ef1",

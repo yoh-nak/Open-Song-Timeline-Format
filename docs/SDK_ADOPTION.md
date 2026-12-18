@@ -562,6 +562,8 @@ Retained render coverage requires an integer start Tick and a positive integer d
 
 When the coverage object itself is missing or has the wrong JSON type, the opening report identifies the same alternative and coverage field with an invalid Manifest diagnostic. Preview stays blocked, and the host can still show the verified Score overview.
 
+A malformed `renderAlternatives` list or entry reports `SDK.INVALID_MANIFEST` with the DSP companion ID. The JSON Pointer identifies the list or the exact entry, including entries after valid alternatives.
+
 [Acceptance replay](../examples/sdk/test_package_c_reviewed_opening.py)
 
 The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.

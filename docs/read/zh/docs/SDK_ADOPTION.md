@@ -580,6 +580,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_
 
 如果覆盖范围对象缺失或 JSON 类型错误，打开报告会以清单无效诊断指出同一替代音频 ID 和覆盖范围字段。试听被阻止，宿主仍可显示经过核验的乐谱概览。
 
+如果 `renderAlternatives` 列表或其中一项的类型有误，则返回 `SDK.INVALID_MANIFEST` 和 DSP 文档 ID。JSON Pointer 会指出列表或具体项的位置，即使该项位于有效项之后。
+
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。

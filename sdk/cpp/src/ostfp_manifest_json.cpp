@@ -598,19 +598,23 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 if (document.role == dspProfile.role) ++dspCount;
                 if (document.role == dspProfile.role && root.contains("renderAlternatives")) {
                     const auto& alternatives = root.at("renderAlternatives");
-                    if (alternatives.is_array() && !alternatives.empty() && !root.contains("productionSha256"))
+                    if (!alternatives.is_array())
+                        return OpeningCompanionFinding{document.path, "/renderAlternatives",
+                            "Expected a retained render alternatives array.", companion.id};
+                    for (std::size_t index = 0; index < alternatives.size(); ++index) {
+                        if (!alternatives.at(index).is_object())
+                            return OpeningCompanionFinding{document.path, "/renderAlternatives/" + std::to_string(index),
+                                "Expected a retained render alternative object.", companion.id};
+                    }
+                    if (!alternatives.empty() && !root.contains("productionSha256"))
                         return OpeningCompanionFinding{document.path, "/productionSha256",
                             "Draft retained-render association requires separate review.", companion.id,
                             "SDK.UNRESOLVED_RESOURCE"};
-                    if (!alternatives.is_array()) {
-                        opening.mayHaveRetainedRender = true;
-                        candidateListKnown = false;
-                    }
-                    if (alternatives.is_array() && !alternatives.empty()) {
+                    if (!alternatives.empty()) {
                         const auto graphs = declaredIds(root, "graphs");
                         for (std::size_t index = 0; index < alternatives.size(); ++index) {
                             const auto& alternative = alternatives.at(index);
-                            const auto* regions = alternative.is_object() && alternative.contains("regionIds") &&
+                            const auto* regions = alternative.contains("regionIds") &&
                                 alternative.at("regionIds").is_array() ? &alternative.at("regionIds") : nullptr;
                             const auto assetId = stringField(alternative, "audioAssetId");
                             const auto id = stringField(alternative, "id");

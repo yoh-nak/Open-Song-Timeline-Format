@@ -4423,6 +4423,15 @@ def _inspect_ostfp_members(
             raise _CompanionProfileError("Companion profile disagrees with Manifest.", path, "/profile", identifier)
         if role != "distributedSession" and doc.get("profileVersion") != version:
             raise _CompanionProfileError("Companion version disagrees with Manifest.", path, "/profileVersion", identifier)
+        if native and role == "dsp":
+            alternatives = doc.get("renderAlternatives", [])
+            if not isinstance(alternatives, list):
+                raise _CompanionProfileError("Expected a retained render alternatives array.", path,
+                                             "/renderAlternatives", identifier)
+            for index, alternative in enumerate(alternatives):
+                if not isinstance(alternative, dict):
+                    raise _CompanionProfileError("Expected a retained render alternative object.", path,
+                                                 f"/renderAlternatives/{index}", identifier)
         if full:
             try:
                 _check_edition_companion(role, doc, score_sha)

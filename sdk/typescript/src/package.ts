@@ -4010,6 +4010,18 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     if (role !== "distributedSession" && doc.profileVersion !== version) {
       throw new CompanionProfileError("Companion version disagrees with Manifest.", path, "/profileVersion", id);
     }
+    if (native && role === "dsp" && doc.renderAlternatives !== undefined) {
+      const alternatives = doc.renderAlternatives;
+      if (!Array.isArray(alternatives)) {
+        throw new CompanionProfileError("Expected a retained render alternatives array.", path, "/renderAlternatives", id);
+      }
+      for (const [index, alternative] of alternatives.entries()) {
+        if (typeof alternative !== "object" || alternative === null || Array.isArray(alternative)) {
+          throw new CompanionProfileError("Expected a retained render alternative object.", path,
+            `/renderAlternatives/${index}`, id);
+        }
+      }
+    }
     if (full) {
       try {
         checkEditionCompanion(role, doc, scoreMember.sha256);

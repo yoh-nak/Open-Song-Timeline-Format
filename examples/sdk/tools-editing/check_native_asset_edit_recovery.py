@@ -1431,6 +1431,12 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             "SDK.INVALID_MANIFEST", None, "retained-region",
             "Saved audio Region requires a boolean mute flag.",
         )
+    malformed_alternatives = {
+        "objectAlternativeList": ({}, "/renderAlternatives", "Expected a retained render alternatives array."),
+        "textAlternativeRow": (["audio"], "/renderAlternatives/0", "Expected a retained render alternative object."),
+        "nullAfterValidAlternative": (None, "/renderAlternatives/1", "Expected a retained render alternative object."),
+    }
+    cases += tuple((name, {}, None, None) for name in malformed_alternatives)
     for name, updates, pointer_suffix, cause in cases:
         project = directory / f"retained-render-{name}.ostfp"
         with ZipFile(handoff / "required-preset.ostfp") as source, ZipFile(project, "x") as output:
@@ -1499,6 +1505,9 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                 alternative.update(updates)
                 if name == "coverageMissingObject":
                     del alternative["coverage"]
+                if name in malformed_alternatives:
+                    value, _, _ = malformed_alternatives[name]
+                    dsp["renderAlternatives"] = [alternative, None] if value is None else value
                 data = json.dumps(dsp).encode("utf-8")
                 declaration["sha256"] = sha256(data).hexdigest()
                 if "byteLength" in declaration:
@@ -1508,6 +1517,13 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             for member in source.infolist():
                 payload = replacements.get(member.filename)
                 output.writestr(copy(member), source.read(member) if payload is None else payload)
+        if name in malformed_alternatives:
+            _, pointer, cause = malformed_alternatives[name]
+            results[name] = compare_retained_render_refusal(
+                consumer, project, preset, limits, reference_node, declaration["path"],
+                pointer, declaration["id"], native_cause=cause, code="SDK.INVALID_MANIFEST",
+            )
+            continue
         if pointer_suffix is None:
             original = read_bounded(project, limits.max_archive_bytes)
             files = {"required-preset": preset}

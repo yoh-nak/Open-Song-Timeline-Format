@@ -1,4 +1,22 @@
 {
+  "A malformed `renderAlternatives` list or entry reports `SDK.INVALID_MANIFEST` with the DSP companion ID. The JSON Pointer identifies the list or the exact entry, including entries after valid alternatives.": {
+    "en": "A malformed `renderAlternatives` list or entry reports `SDK.INVALID_MANIFEST` with the DSP companion ID. The JSON Pointer identifies the list or the exact entry, including entries after valid alternatives.",
+    "ja": "`renderAlternatives` の一覧や項目の型が不正な場合は、DSP文書のIDと `SDK.INVALID_MANIFEST` を返します。JSON Pointerには一覧そのものか、正常な項目の後にある場合も含めて該当項目の位置が入ります。",
+    "es": "Si la lista `renderAlternatives` o una de sus entradas tiene un tipo incorrecto, se devuelve `SDK.INVALID_MANIFEST` con el ID del documento DSP. El JSON Pointer identifica la lista o la posición exacta de la entrada, incluso después de entradas válidas.",
+    "zh": "如果 `renderAlternatives` 列表或其中一项的类型有误，则返回 `SDK.INVALID_MANIFEST` 和 DSP 文档 ID。JSON Pointer 会指出列表或具体项的位置，即使该项位于有效项之后。"
+  },
+  "2026-12-18 代替音声一覧の型違いを診断": {
+    "ja": "2026-12-18 代替音声一覧の型違いを診断",
+    "en": "2026-12-18 Diagnose malformed retained audio lists",
+    "es": "2026-12-18 Diagnóstico de listas de audio conservado",
+    "zh": "2026-12-18 诊断保留音频列表的类型错误"
+  },
+  "Windows x64のC ABI、Python、JavaScriptで、代替音声一覧の型違いと不正な項目の位置を照合しました。保存済み音声に関する31ケースと、プリセット復旧後に同じWAVを再現する試験が通過しました。": {
+    "ja": "Windows x64のC ABI、Python、JavaScriptで、代替音声一覧の型違いと不正な項目の位置を照合しました。保存済み音声に関する31ケースと、プリセット復旧後に同じWAVを再現する試験が通過しました。",
+    "en": "On Windows x64, the C ABI, Python and JavaScript agreed on the location of a malformed alternative list or entry. All 31 retained audio cases and the replay of the same WAV after preset recovery passed.",
+    "es": "En Windows x64, la ABI de C, Python y JavaScript coincidieron en la ubicación de listas o entradas incorrectas. Pasaron los 31 casos de audio conservado y la reproducción del mismo WAV tras recuperar el preset.",
+    "zh": "在 Windows x64 上，C ABI、Python 和 JavaScript 对类型有误的列表或项报告了相同的位置。31 个保留音频用例全部通过，恢复预设后也再现了同一 WAV。"
+  },
   "When the coverage object itself is missing or has the wrong JSON type, the opening report identifies the same alternative and coverage field with an invalid Manifest diagnostic. Preview stays blocked, and the host can still show the verified Score overview.": {
     "en": "When the coverage object itself is missing or has the wrong JSON type, the opening report identifies the same alternative and coverage field with an invalid Manifest diagnostic. Preview stays blocked, and the host can still show the verified Score overview.",
     "ja": "試聴範囲のオブジェクト自体が欠落している場合やJSONの型が違う場合は、同じ代替音声IDと範囲のフィールドを示し、Manifestの不正として報告します。試聴は拒否されますが、照合済みのスコア概要は表示できます。",
