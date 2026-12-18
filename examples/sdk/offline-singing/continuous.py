@@ -119,6 +119,22 @@ def _syllable_slide(left, right, notes, curves, vowels):
     return length, 100*delta
 
 
+def _nasal_offset(left, right, notes, curves, nasals):
+    """Carry the departing vowel pitch only into a contiguous pre-note nasal."""
+    start, end = right["startFrame"], right["endFrame"]
+    if (left["endFrame"] != start or right["alphabet"] != "ipa"
+            or right["symbol"] not in nasals or left["unit_id"] == right["unit_id"]
+            or left.get("namespace") is not None or right.get("namespace") is not None
+            or not RATE*36//1000 <= end-start <= RATE//4):
+        return 0.
+    a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
+    if (a["id"] in curves or b["id"] in curves or a["endFrame"] != end
+            or b["startFrame"] != end or start <= a["startFrame"]):
+        return 0.
+    offset = 100*(a["midi"]-b["midi"])
+    return offset if abs(offset) <= 1200 else 0.
+
+
 def _can_repeat(left, right, notes):
     """A selected second syllable must start on a new, contiguous note."""
     boundary = left["endFrame"]
@@ -206,8 +222,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ɸ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
-    entry = caps["range"].get("stateFormat") in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1")
-    dynamics = entry or caps["range"].get("stateFormat") == "glottal-phrase-state-le/1"
+    state_format = caps["range"].get("stateFormat", "")
+    nasal_slide = state_format.endswith("+nasal-slide/1")
+    base_format = state_format.removesuffix("+nasal-slide/1")
+    entry = base_format in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1")
+    dynamics = entry or base_format == "glottal-phrase-state-le/1"
     soft_end = "-softend" in caps["engineId"]
     if entry:
         codec = ENTRY_STATE
@@ -226,6 +245,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial = codec.pack(*([0.0]*9), initial_seed, 0, .06)
     else:
         initial = codec.pack(*([0.0]*9), initial_seed, *([0] if attack_limit else []))
+    if nasal_slide:
+        # The preceding vowel may be absent from a resumed request.
+        codec = struct.Struct(codec.format + "d")
+        initial += struct.pack("<d", 0.)
+        if entry:
+            reset += struct.pack("<d", 0.)
     state = initial
     if "resume" in job:
         resume = job["resume"]
@@ -278,6 +303,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                   if vibrato and symbol in vowels else None)
         index = 0
         nasal = symbol in nasals
+        carry = 0.
+        approach = min(stop-start, RATE*90//1000) if nasal_slide and nasal and history[-1] else 0
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
@@ -302,6 +329,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         air_out = transition
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
+            if nasal_slide and not nasal:
+                carry = _nasal_offset(event, following, notes, curves, nasals)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
@@ -361,6 +390,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Smoothstep in cents, ending at the next pitch with zero slope.
                 progress = (frame - (stop - glide)) / glide
                 cents += interval * progress**2 * (3 - 2 * progress)
+            if approach and frame < start + approach:
+                cents += history[-1] * (1 - _ease((frame-start)/approach))
             if motion:
                 cents += _vibrato_cents(frame, *motion)
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
@@ -469,6 +500,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[4] = 2 if repeat_out else 0
         if dynamics:
             history[3] += stop-start
+        if nasal_slide:
+            history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
     return dict(**({"endPitch": job["endPitch"]} if "endPitch" in job else {}),
                 protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
@@ -512,7 +545,11 @@ if __name__ == "__main__":
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
                         help="ease pitch between distinct adjacent uncurved vowels")
+    parser.add_argument("--nasal-slide", action="store_true",
+                        help="move from the preceding pitch to the next note during IPA m or n")
     args = parser.parse_args()
+    if args.nasal_slide and not (args.nasal_m or args.nasal_n):
+        parser.error("--nasal-slide requires --nasal-m or --nasal-n")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
     if args.reattack and (not args.vowel_entry or not all(args.reattack)):
@@ -588,6 +625,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-slide/1",
                     syllableSlide=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, caps["timing"]["lookaheadFrames"])))
+    if args.nasal_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-slide/1"))
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:

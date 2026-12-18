@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --nasal-n
 
+[鼻音の音程移行 / Nasal slides / Transición nasal / 鼻音音高过渡](nasal-slide.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_nasal_n.py) · [Voiced m](nasal.md) · [Index](README.md)
