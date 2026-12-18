@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --friction-clock
 
+[「ばだが」の反復 / Voiced stops / Oclusivas sonoras / 浊塞音](voiced-stop-clock.md)
+
 [「ぱたか」の反復 / Repeated stops / Oclusivas repetidas / 重复塞音](stop-clock.md)
 
 [「ち」「つ」の反復 / Repeated affricates / Africadas repetidas / 重复塞擦音](affricate-clock.md)

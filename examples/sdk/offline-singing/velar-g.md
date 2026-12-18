@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --velar-g
 
+[「ばだが」の反復 / Voiced stops / Oclusivas sonoras / 浊塞音](voiced-stop-clock.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_velar_g.py) · [IPA d](alveolar-d.md) · [Index](README.md)

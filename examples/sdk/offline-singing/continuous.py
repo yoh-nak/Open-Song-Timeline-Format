@@ -490,6 +490,22 @@ def _support_air_tail(audio, end, length):
         struct.pack_into("<h", audio, 2*(start+i), round(sample*(1+(gain-1)*weight)))
 
 
+def _mix_voiced_burst(audio, start, frames):
+    """Match the first 4 ms by scaling only the new noise, never the voice."""
+    # Solve ||voice + gain*noise||² = ||voice + original||² before
+    # saturation. Include the cross term for low bursts near a harmonic.
+    energy = cross = delta = 0.
+    for voice, noise, original, _ in frames[:RATE//250]:
+        energy += noise*noise
+        cross += voice*noise
+        delta += original*(2*voice+original)
+    gain = (math.sqrt(max(0., cross*cross+energy*delta))-cross)/energy if energy > 1e-12 else 1.
+    gain = max(.3, min(1.6, gain))
+    for i, (voice, noise, _, fade) in enumerate(frames):
+        value = round(24000*math.tanh(voice+gain*noise)*fade)
+        struct.pack_into("<h", audio, 2*(start+i), value)
+
+
 def _match_stop_power(audio, start, reference):
     """Ease local level differences without carrying new state into the vowel."""
     length = len(reference)
@@ -1173,6 +1189,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             target = vowels["i"]
             air_out = min(air_out, RATE*12//1000)
         timed_stop = symbol in ("p", "t", "k") and caps.get("stopClock")
+        timed_voiced = voiced_stop and caps.get("voicedBurstClock")
         if plosive:
             # Keep closure, burst and friction inside the authored gate.
             if affricate:
@@ -1190,7 +1207,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             burst_span = span
             burst_at = stop-span
             timed_affricate = affricate and caps.get("affricateClock")
-            if timed_stop:
+            if timed_voiced:
+                voiced_frames = []
+                salt = {"b": 0xEB4A3679, "d": 0x6F3C1905, "ɡ": 0x8A476B13}[symbol]
+                burst_seed = _friction_seed(initial_seed ^ salt, burst_at)
+                dry_k1 = dry_k2 = dry_in1 = dry_in2 = 0.
+            elif timed_stop:
                 salt = {"p": 0x5A1CE39B, "t": 0x2684AF71, "k": 0xCE713B45}[symbol]
                 burst_seed = _friction_seed(initial_seed ^ salt, burst_at)
                 jet_y1 = jet_y2 = jet_z1 = jet_z2 = jet_w1 = jet_w2 = 0.
@@ -1670,7 +1692,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if frame >= burst_at:
                     elapsed = frame-burst_at
                     release_air = seed / 2**31 - 1
-                    if timed_affricate or timed_stop:
+                    if timed_affricate or timed_stop or timed_voiced:
                         burst_seed = (22695477*burst_seed + 1) & 0xffffffff
                         white = burst_seed / 2**31 - 1
                     else:
@@ -1699,9 +1721,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             friction += .36 * (low1 + .72*high1) * hiss
                         flow *= _ease(1 - (stop-frame-1)/min(720., burst_span*.45))
                     pulse += (.22 if voiced_stop else 1.)*air_level*release_air*flow*(1. if air_out else burst_tail)
-                    if timed_stop:
-                        # Follow the same moving resonances with the burst's
-                        # airflow, without replacing the vowel's filter memory.
+                    if timed_stop or timed_voiced:
+                        # Keep an unmodified reference for the closure and vowel edges.
                         dry_diff = .5*(release_air+dry_in1) if lip_stop else release_air-dry_in2
                         dry_k1, dry_k2 = ka*dry_k1-kb*dry_k2+kc*dry_diff, dry_k1
                         dry_in2, dry_in1 = dry_in1, release_air
@@ -1709,7 +1730,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         # An abbreviated release may still have burst energy
                         # on its last sample. Return to the original boundary.
                         burst_mix = _ease(min((stop-1-frame)/48., burst_span/96.))
-                        friction = dry_burst+burst_mix*(friction-dry_burst)
+                        if timed_voiced:
+                            # The untouched edge is part of the fixed signal.
+                            new_noise = burst_mix*friction
+                            old_noise = burst_mix*dry_burst
+                            friction = dry_burst-old_noise
+                        else:
+                            friction = dry_burst+burst_mix*(friction-dry_burst)
+                    if timed_stop:
+                        # Only voiceless stops replace the turbulent airflow.
                         jet = air_level*white*flow*(1. if air_out else burst_tail)
                         jet_y1, jet_y2 = a*jet_y1-b*jet_y2+c*jet, jet_y1
                         jet_z1, jet_z2 = d*jet_z1-e*jet_z2+f*jet, jet_z1
@@ -2043,9 +2072,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Work after the power follower to keep the following body exact.
                 t = (frame-start)/(balance_span-1)
                 fade *= 10**(-air_balance*_ease(min(4*t, 2*(1-t)))/20)
+            if timed_voiced and burst_at <= frame < stop:
+                scale = phrase_gain if dynamics else 1.
+                voiced_frames.append((sample, scale*new_noise, scale*old_noise, fade))
+                continue
             if timed_stop and burst_at <= frame < stop:
                 stop_reference.append(24000*math.tanh(dry_stop*(phrase_gain if dynamics else 1.))*fade)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if timed_voiced:
+            _mix_voiced_burst(audio, burst_at-origin, voiced_frames)
         if timed_stop:
             _match_stop_power(audio, burst_at-origin, stop_reference)
         if balance_jet:
@@ -2242,7 +2277,7 @@ if __name__ == "__main__":
     parser.add_argument("--phrase-air", action="store_true",
                         help="vary h, ç and ɸ turbulence by voice and time, easing short-rest attacks")
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
-    parser.add_argument("--friction-clock", action="store_true", help="anchor s, z, ɕ, affricate and p/t/k noise to voice and frame")
+    parser.add_argument("--friction-clock", action="store_true", help="anchor fricative, affricate and stop noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
@@ -2612,6 +2647,9 @@ if __name__ == "__main__":
         if args.bilabial_p or args.alveolar_t or args.velar_k:
             caps = dict(caps, stopClock=True)
             suffix = suffix.removesuffix("/1") + "-stopclock/1"
+        if args.bilabial_b or args.alveolar_d or args.velar_g:
+            caps = dict(caps, voicedBurstClock=True)
+            suffix = suffix.removesuffix("/1") + "-vburst/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
     if args.jet_balance:
