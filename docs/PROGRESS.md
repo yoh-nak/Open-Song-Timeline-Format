@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[語中の撥音](../examples/sdk/offline-singing/mora-release.md) を develop の c96d5b67f で検証。「えいえんを」の ɴ → o の音量の行き戻りが extended で 7.50 → 3.48 dB、compact で 6.46 → 2.94 dB。下声の再利用、再開と差分ミックスの一致を確認。自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mora_release.py を実行し、「おんがく」の撥音から有声破裂音への移行を比較する。
+
 [撥音](../examples/sdk/offline-singing/mora-nasal.md) を develop の 5b53e0e90 で検証。「あおいほん」の ɴ は二声とも 48 kHz の [204000,252000) に収まり、主旋律は 329.63 Hz。未対応診断、再開、差分ミックスの一致を確認。自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mora_nasal.py を実行し、語中の撥音から母音への移行を歌手別に比較する。
 
 [半母音の声量](../examples/sdk/offline-singing/glide-balance.md) を develop の 0695c8881 で検証。声量の往復変動は「かや」で11.88→1.89 dB、「かわ」で11.20→4.19 dB。「よわいかぜ」の2歌手を含む6か所、倍音差、短い発音、休符、再開、下声部、差分ミックスと既存2試験を確認。揺れは残り未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_glide_balance.py を実行し、時刻付きIPAで日本語の「ん」を持続する際の音程と共鳴を測定する。

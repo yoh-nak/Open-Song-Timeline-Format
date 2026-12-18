@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMoraRelease": {
+    "branch": "develop",
+    "verifiedCommit": "c96d5b67fd05029dd1aac956b34671efeed81d7b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --mora-nasal --mora-release",
+    "guide": "examples/sdk/offline-singing/mora-release.md",
+    "checks": "check_mora_release.py and check_mora_nasal.py passed. Checked guide links, audio paths and rounded measurements.",
+    "result": "えいえんを ɴ to o at frame 204000, 48 kHz. RMS reversal extended 7.50 to 3.48 dB and compact 6.46 to 2.94 dB. Five vowel probes per singer, exact i/u, short and gapped controls, lower reuse, resume and partial mix.",
+    "unverified": "Listening, other languages, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_mora_release.py. Measure continuity from the nasal into a following voiced stop in おんがく and compare two singers."
+  },
   "offlineSingingMoraNasal": {
     "branch": "develop",
     "verifiedCommit": "5b53e0e90d566435e288ab9a4f3c4f32263d0373",
