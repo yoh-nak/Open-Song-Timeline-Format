@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVoicedAir": {
+    "branch": "develop",
+    "verifiedCommit": "39c27d408ea7fbb426f6592ba27644f943f15881",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --friction-clock vburst2",
+    "guide": "examples/sdk/offline-singing/voiced-stop-clock.md",
+    "checks": "check_voiced_stop_clock.py passed. Separate 36-case short gate probe passed for extended. Verified guide links and comparison filenames.",
+    "result": "Two profiles, b d ɡ repeated four times at MIDI 69. Isolated airflow comparison preserved first 4 ms, closure, vowel and states. Maximum later RMS change 0.164 dB. Peak absolute waveform correlations still 0.99588–0.99841.",
+    "unverified": "Listening, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_wind_song.py wind-demo. Compare full phrase onset timing and dynamics with clocked friction."
+  },
   "offlineSingingVelarSupport": {
     "branch": "develop",
     "verifiedCommit": "a632107ae09ee55796061a967be33e1c5e9bcb32",
