@@ -1,0 +1,60 @@
+"""Local, trusted render receipts. A failed integrity check never enables reuse."""
+import base64
+import hashlib
+import json
+import wave
+
+from ostf_sdk._offline_singing import _accept
+from ostf_sdk._singing_range import _digest, _splice, _window
+from ostf_sdk._singing_transport import _place, _wire
+
+
+def receipt(job, samples):
+    h = hashlib.sha256(_wire(job))
+    h.update(samples)
+    return h.hexdigest()
+
+
+def previous(folder, index):
+    old = json.loads((folder / f"{index}.request.json").read_bytes())
+    report = json.loads((folder / f"{index}.report.json").read_bytes())
+    size = old["pcm"]["frameCount"] + old["capabilities"]["timing"]["tailFrames"]
+    if (not 0 < size <= 32 * 48000 or old["requestId"] != _digest(old)
+            or report["requestId"] != old["requestId"]
+            or report["outputPcm"] != dict(old["pcm"], frameCount=size)):
+        raise ValueError("stale singing receipt")
+    with wave.open(str(folder / f"{index}.wav"), "rb") as f:
+        if f.getparams()[:4] != (1, 2, 48000, size):
+            raise ValueError("stale singing WAV format")
+        pcm = f.readframes(size)
+    if len(pcm) != 2 * size or report.get("renderSha256") != receipt(old, pcm):
+        raise ValueError("stale singing PCM")
+    return old, pcm
+
+
+def render(command, job, prior, exchange):
+    plan = _window(prior[0], job) if prior else None
+    if plan is None:
+        reply = exchange(command, job)
+        placed = _place(job, reply)
+        del reply["audio"]
+        reply["mode"] = "full"
+    else:
+        caps = job["capabilities"]
+        placed = prior[1]
+        reply = dict(protocol=job["protocol"], requestId=job["requestId"], pcm=job["pcm"],
+                     engineId=caps["engineId"], voiceId=job["voice"]["id"], timing=caps["timing"],
+                     supportedIPA=caps["supportedIPA"], previousRequestId=prior[0]["requestId"],
+                     diagnostics=[dict(e, code="unsupported-phoneme", action="silence")
+                                  for e in job["unsupported"]], mode="reused")
+        if plan:
+            context, start, end = plan
+            rendered = _place(context, exchange(command, context))
+            placed = _splice(job, placed, plan, rendered)
+            reply.update(mode="partial", contextPcm=context["pcm"], contextRequestId=context["requestId"],
+                         replacedFrames=[start, end])
+        body = placed[:job["pcm"]["frameCount"] * 2]
+        _accept(job, dict(reply, audio=base64.b64encode(body).decode()))
+    reply["renderSha256"] = receipt(job, placed)
+    reply["outputPcm"] = dict(job["pcm"], frameCount=len(placed)//2)
+    return job, reply, placed

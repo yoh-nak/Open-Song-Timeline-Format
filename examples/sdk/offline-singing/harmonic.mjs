@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 const r = JSON.parse(readFileSync(0, "utf8"));
 const caps = { protocol: "offline-singing/0.2", operation: "capabilities", engineId: "harmonic/1",
+  range: { mode: "independent-phonemes/1", tailHistoryFrames: 256 },
   supportedIPA: ["a"], formats: [{ rateHz: 48000, channels: 1, format: "s16le" }],
   timing: { latencyFrames: 256, lookaheadFrames: 64, tailFrames: 960 } };
 const negotiated = r.protocol === caps.protocol;

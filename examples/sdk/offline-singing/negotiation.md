@@ -1,5 +1,7 @@
 # Offline singing I/O · 0.2 draft
 
+[部分合成 / Partial renders / Síntesis parcial / 局部合成](range.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 
 [0.1](README.md) · [OSTF](duet.ostf) · [Host](negotiate.py) · [SDK adapter](../../../sdk/python/src/ostf_sdk/_singing_transport.py) · [Python](tone.py) · [Node](harmonic.mjs) · [Checks](check_negotiation.py)

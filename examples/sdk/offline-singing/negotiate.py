@@ -7,7 +7,8 @@ import sys
 import wave
 
 from ostf_sdk._offline_singing import _requests
-from ostf_sdk._singing_transport import _VERSION, _place, _prepare, _wire
+from ostf_sdk._singing_transport import _VERSION, _prepare, _wire
+from reuse import previous, render
 
 
 def exchange(command, message):
@@ -15,7 +16,7 @@ def exchange(command, message):
     return json.loads(result.stdout)
 
 
-def run(source, dest, default, routes=None, strict=False, inspect_only=False):
+def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None):
     requests = _requests(source)
     routes = routes or {}
     if set(routes) - {r["voice"]["id"] for r in requests}:
@@ -32,13 +33,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False):
     if inspect_only:
         return [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"],
                      unsupported=j["unsupported"]) for _, j in jobs]
-    results = []
-    for command, job in jobs:
-        reply = exchange(command, job)
-        placed = _place(job, reply)
-        del reply["audio"]
-        reply["outputPcm"] = dict(job["pcm"], frameCount=len(placed)//2)
-        results.append((job, reply, placed))
+    prior = [previous(reuse, i) if reuse else None for i in range(len(jobs))]
+    results = [render(cmd, job, old, exchange) for (cmd, job), old in zip(jobs, prior)]
     dest.mkdir(parents=True, exist_ok=False)
     for index, (job, report, placed) in enumerate(results):
         for name, data in (("request", job), ("report", report)):
@@ -53,6 +49,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory with receipts")
     parser.add_argument("--inspect", action="store_true")
     parser.add_argument("--route", action="append", nargs=2, default=[], metavar=("VOICE", "COMMAND_JSON"))
     parser.add_argument("score", type=Path)
@@ -66,5 +63,5 @@ if __name__ == "__main__":
             parser.error("supply one JSON argument array per voice")
         routes[voice] = argv
     default = args.engine or [sys.executable, str(Path(__file__).with_name("tone.py"))]
-    print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict, args.inspect),
+    print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict, args.inspect, args.reuse),
                      indent=2))

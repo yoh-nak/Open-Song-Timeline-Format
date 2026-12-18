@@ -46,6 +46,7 @@ def render(r):
 if __name__ == "__main__":
     request = json.load(sys.stdin)
     caps = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="tone/1",
+                range=dict(mode="independent-phonemes/1", tailHistoryFrames=0),
                 supportedIPA=["s", "a"], formats=[dict(rateHz=48000, channels=1, format="s16le")],
                 timing=dict(latencyFrames=0, lookaheadFrames=0, tailFrames=0))
     if request["protocol"] == "offline-singing/0.1":
