@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVibrato": {
+    "branch": "develop",
+    "verifiedCommit": "1ad1c651fb98c995e8ab2e06a397062311fa37c4",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --vibrato in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/vibrato.md",
+    "checks": "check_vibrato.py, check_nasal_n.py, check_legato.py, check_glottal.py, check_pitch_plan.py, two-voice negotiate.py preview, local links and language anchors passed",
+    "result": "48 kHz matched lead comparison. First change at frame 72616. Last e 100–230 ms absolute delta <=0.24 cents, 490–880 ms -22.32 to +22.11 cents. Origin shift, lower reuse and exact partial/full PCM, checkpoints and mix confirmed.",
+    "unverified": "Listening, broader language coverage, third-party engines, realtime and conversions were not evaluated. No public API or specification change.",
+    "next": "Run python examples/sdk/offline-singing/check_vibrato.py with sdk/python/src on PYTHONPATH. Develop timed IPA h with a breath transition into the next vowel and compare matched renders."
+  },
   "offlineSingingNasalN": {
     "branch": "develop",
     "verifiedCommit": "29a4e65be452502afe5052abb17ec45f5cdafeeb",
