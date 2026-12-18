@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVelarBurst": {
+    "branch": "develop",
+    "verifiedCommit": "593856baf0684e1f6d8261584d58999be26cb060",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --k-burst-balance",
+    "guide": "examples/sdk/offline-singing/k-burst.md",
+    "checks": "check_k_burst.py prepare and verify, repeated probes, check_t_burst.py, disabled parity with previous brief entry renders, four-pair offline browser playback and response export, guide links and table passed. 15 vowel probes, 21 event guards, three PCM controls, six resumes and edited ca partial mix.",
+    "result": "Toca /k/ burst-to-air contrast on three stems fell from 9.83–11.20 to 7.38–7.82 dB. Release RMS changed under 0.001 dB per stem, about -0.20 dB in the duet. Last 5 ms and vowel identical.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines, conversion and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_k_burst.py velar-demo. Compare the release and voicing of /pa/ in para across parts."
+  },
   "offlineSingingBriefEntry": {
     "branch": "develop",
     "verifiedCommit": "c785e39f870f9ee8336608b0c9bee200a73d9020",
