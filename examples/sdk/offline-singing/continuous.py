@@ -1164,6 +1164,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 span = min(duration, max(1, (stop-start)//2))
             burst_span = span
             burst_at = stop-span
+            timed_affricate = affricate and caps.get("affricateClock")
+            if timed_affricate:
+                salt = 0x5D93A087 if palatal_stop else 0xAC613F25
+                burst_seed = _friction_seed(initial_seed ^ salt, burst_at)
             center = 2100 if not target else min(3400, 950 + target[1])
             if fronted:
                 # Keep the constriction near this singer's i until voicing.
@@ -1634,7 +1638,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     pulse = 0.
                 if frame >= burst_at:
                     elapsed = frame-burst_at
-                    white = seed / 2**31 - 1
+                    release_air = seed / 2**31 - 1
+                    if timed_affricate:
+                        burst_seed = (22695477*burst_seed + 1) & 0xffffffff
+                        white = burst_seed / 2**31 - 1
+                    else:
+                        white = release_air
                     # Avoid the high-frequency emphasis of tongue releases.
                     difference = .5*(white+in1) if lip_stop else white-in2
                     k1, k2 = ka*k1 - kb*k2 + kc*difference, k1
@@ -1647,8 +1656,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     flow = _ease((elapsed+1)/min(240., burst_span*.5))
                     air_level = .29 + .19*_ease((elapsed+1)/burst_span)
                     if affricate:
-                        # One continuous noise clock from the burst through
-                        # the sibilant constriction into the vowel release.
+                        # Burst and hiss share the same excitation. Keep the
+                        # vowel release on its original airflow clock.
                         low1, low2 = la*low1 - lb*low2 + lc*difference, low1
                         high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
                         hiss = _ease((elapsed+1)/min(192., burst_span*.23))
@@ -1658,7 +1667,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         else:
                             friction += .36 * (low1 + .72*high1) * hiss
                         flow *= _ease(1 - (stop-frame-1)/min(720., burst_span*.45))
-                    pulse += (.22 if voiced_stop else 1.)*air_level*white*flow*(1. if air_out else burst_tail)
+                    pulse += (.22 if voiced_stop else 1.)*air_level*release_air*flow*(1. if air_out else burst_tail)
             elif sh and frame < stop:
                 # Only the hiss follows the absolute clock. The release into
                 # the vowel keeps its original glottal noise and filter state.
@@ -2176,7 +2185,7 @@ if __name__ == "__main__":
     parser.add_argument("--phrase-air", action="store_true",
                         help="vary h, ç and ɸ turbulence by voice and time, easing short-rest attacks")
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
-    parser.add_argument("--friction-clock", action="store_true", help="anchor s, z and ɕ friction to voice and frame")
+    parser.add_argument("--friction-clock", action="store_true", help="anchor s, z, ɕ and affricate noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
@@ -2540,6 +2549,9 @@ if __name__ == "__main__":
         suffix = "-frictionclock2/1" if args.fricative_sh else "-frictionclock/1"
         if args.fricative_sh:
             caps = dict(caps, shFrictionClock=True)
+        if args.affricate_ts or args.affricate_tch:
+            caps = dict(caps, affricateClock=True)
+            suffix = suffix.removesuffix("/1") + "-affclock/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
     if args.jet_balance:

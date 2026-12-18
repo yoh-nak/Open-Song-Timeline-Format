@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --affricate-ts
 
+[「ち」「つ」の反復 / Repeated affricates / Africadas repetidas / 重复塞擦音](affricate-clock.md)
+
 [IPA t͡ɕ · ち / Palatal affricate / Africada palatal / 龈腭塞擦音](affricate-tch.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

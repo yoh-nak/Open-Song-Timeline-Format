@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[「ち」「つ」の反復 / Repeated affricates / Africadas repetidas / 重复塞擦音](affricate-clock.md)
+
 [「し」の反復 / Repeated し / Repetición de し / 重复的 し](sh-clock.md)
 
 [子音長と歌い出し / Consonant length and attack / Duración consonántica y ataque / 辅音时长与起音](fricative-level.md)
