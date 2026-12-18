@@ -136,7 +136,7 @@ def _held_pair(event, following, notes):
             and notes[following["resolvedNoteId"]]["startFrame"] == stop)
 
 
-def _legato(event, following, notes, curves, carry=False):
+def _legato(event, following, notes, curves, carry=False, arrival=False):
     """Anticipate the next gate only for one uninterrupted, explicitly timed vowel."""
     stop = event["endFrame"]
     if carry:
@@ -148,7 +148,13 @@ def _legato(event, following, notes, curves, carry=False):
                 or following["startFrame"] != stop or following["endFrame"]-stop < RATE//40
                 or notes[event["resolvedNoteId"]]["endFrame"] != stop
                 or notes[following["resolvedNoteId"]]["startFrame"] != stop
-                or any(e["resolvedNoteId"] in curves for e in (event, following))):
+                or event["resolvedNoteId"] in curves):
+            return 0, 0
+        incoming = curves.get(following["resolvedNoteId"])
+        # Only anticipate an explicit pitch at the gate. The incoming note
+        # still evaluates its complete authored curve, including on resume.
+        if incoming and not (arrival and incoming["interpolation"] == "linear"
+                             and incoming["points"][0]["frame"] == stop):
             return 0, 0
     elif not _held_pair(event, following, notes):
         return 0, 0
@@ -156,7 +162,7 @@ def _legato(event, following, notes, curves, carry=False):
     pitches = []
     for note in (left, right):
         curve = curves.get(note["id"])
-        if curve and len(curve["points"]) != 1:
+        if curve and not carry and len(curve["points"]) != 1:
             return 0, 0
         pitches.append(100 * note["midi"] + (curve["points"][0]["value"] if curve else 0))
     delta = pitches[1] - pitches[0]
@@ -1509,7 +1515,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 marked = ((event["id"], following["id"]) in long_vowels
                           and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
-                glide, interval = _legato(event, following, notes, curves, carry=marked)
+                glide, interval = _legato(event, following, notes, curves, carry=marked,
+                                           arrival=caps.get("carryArrival", False))
                 if caps.get("fallingCarry") and marked and glide and interval < -400:
                     # Reserve at least half the sung gate at the written pitch.
                     available = stop-max(start, note["startFrame"])
@@ -2575,6 +2582,8 @@ if __name__ == "__main__":
     parser.add_argument("--low-carry", action="store_true", help="ease low-register dips across marked long vowels")
     parser.add_argument("--carry-balance", action="store_true",
                         help="smooth short level excursions within a detailed vowel carry")
+    parser.add_argument("--carry-arrival", action="store_true",
+                        help="join marked vowels to an explicit linear pitch at the next gate")
     parser.add_argument("--falling-carry", action="store_true",
                         help="lengthen wide descents on marked upper-register vowels")
     parser.add_argument("--carry-focus", action="store_true",
@@ -2840,6 +2849,8 @@ if __name__ == "__main__":
         parser.error("--low-carry requires --carry-vowel")
     if args.carry_balance and not args.carry_detail:
         parser.error("--carry-balance requires --carry-detail")
+    if args.carry_arrival and not args.carry_vowel:
+        parser.error("--carry-arrival requires --carry-vowel")
     if args.falling_carry and not args.carry_vowel:
         parser.error("--falling-carry requires --carry-vowel")
     if args.carry_focus and not args.carry_detail:
@@ -3159,6 +3170,9 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE//10, ahead)))
+    if args.carry_arrival:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-carryarrival/1",
+                    carryArrival=True)
     if args.falling_carry:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallingcarry/1",

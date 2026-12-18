@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · E5 → F4 · ひゅう
 
+[ピッチカーブへの連結 / Curve arrival / Llegada a una curva / 连接音高曲线](carry-arrival.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Phrase](blind-phrase.md) · [Rising](carry-focus.md) · [Engine](continuous.py) · [Test](check_falling_carry.py) · [Index](README.md)

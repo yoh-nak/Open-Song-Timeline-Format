@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · JA + ES
 
+[ピッチカーブへの連結 / Curve arrival / Llegada a una curva / 连接音高曲线](carry-arrival.md)
+
 [高音からの下行 / Falling sustains / Descenso sostenido / 高音下行](falling-carry.md)
 
 [E5の倍音 / Harmonics at E5 / Armónicos en E5 / E5 的谐波](carry-focus.md)
