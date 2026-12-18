@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[持続母音のビブラート](../examples/sdk/offline-singing/vibrato-join.md) を develop の 1da3c093a で検証。check_vibrato_join.py で2種類のシンガーの境界後10〜250 msの推定音程幅は0.19〜0.39から44.33〜44.58セント。最初の母音IDを合わせ、フレーズ強弱なしで単音と同音3分割のPCMが一致。短音、再開、下声部、差分ミックスと回帰試験3件も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vibrato_join.py を実行し、フレーズ強弱を有効にした持続音の音量変動を測る。
+
 [高い母音の連続合成](../examples/sdk/offline-singing/high-join.md) を develop の dd3f968ed で検証。check_high_join.py でテンポ120→60の「み」をビブラートなしで3音に分割し、2種類とも単音と全サンプル一致。上行・下行の境界の基音は7.06〜22.98 dB増加。再開、下声部、差分ミックスも一致。check_high_vowels.py、check_legato.py、check_melisma.py 通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_high_join.py を実行し、持続音のビブラート位相と深さの引き継ぎを検証する。
 
 [高音域の母音](../examples/sdk/offline-singing/high-vowels.md) を develop の 2c838d3f0 で検証。check_high_vowels.py で「ねえ、きみに」の MIDI 79 の /i/ の第3倍音と基音の差は extended +20.64→−2.09 dB、compact +25.79→+1.00 dB。単独の /a u e o/ と下声部、再開、差分ミックスの一致を確認。check_vibrato_level.py と check_palatal_k.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_high_vowels.py を実行し、高い持続母音を複数ノートに分けたときの基音の落ち込みを測る。

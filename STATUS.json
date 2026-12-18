@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVibratoJoin": {
+    "branch": "develop",
+    "verifiedCommit": "1da3c093ac655102bb5b86b9c4fa670a6fe07117",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --legato --vibrato --vibrato-join",
+    "guide": "examples/sdk/offline-singing/vibrato-join.md",
+    "checks": "check_vibrato_join.py, check_vibrato.py, check_vibrato_level.py, check_high_join.py, localized anchors, links and eight measured pairs passed",
+    "result": "48 kHz み, 120→60 BPM, two profiles. After boundaries at frames 60000 and 108000, estimated 10–250 ms pitch ranges changed from 0.19–0.39 to 44.33–44.58 cents. Matching first vowel event ID and no phrase dynamics: one note and three equal notes gave identical PCM. Verified 28799/28800/36000-frame short runs, exact resumes, harmony, partial mix and curve/reattack guards.",
+    "unverified": "Listening, broader languages, external engines and real time. No public API or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vibrato_join.py. Measure and smooth repeated phrase-dynamics swells on the same held vowel across note gates."
+  },
   "offlineSingingHighJoin": {
     "branch": "develop",
     "verifiedCommit": "dd3f968edd40ec7cd5f1f5452dbd64b7a58e9ecf",
