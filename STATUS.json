@@ -1,4 +1,18 @@
 {
+  "sdkPackageCUnboundProductionAssetAfterRecovery": {
+    "baseCommit": "7431c5bc07861eb515dc51c098e974c156a0f7db",
+    "status": "verified-windows-three-language-recovery-report",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/cpp/src/package_c.cpp",
+      "examples/sdk/test_package_c_reviewed_opening.py"
+    ],
+    "verification": "Built Release x64 Package C with MSVC 19.44. Package C ABI 1, Python and JavaScript agreed on unbound-resource for production.json / external-wave, after both external IDs were verified. The acceptance run also covered missing, partial, wrong-hash and stale recovery, missing embedded member integrity, opaque companions, and reopened retained playback before and after Undo. Verified original bytes and external identities remained available.",
+    "reportSha256": "e38695c35da1a4bf712f5c8898f39b4ab4111fbf845ad00504bdeb4a8460eca0",
+    "scope": "Production asset declarations and their local Manifest binding. This is additive report evidence; native full companion checks and preview/render qualification remain separate.",
+    "storage": "Archived 47 ignored VST3 debug symbols to E after per-file digest comparison, removing 100708352 source bytes from C. Build and report outputs were staged on E.",
+    "next": "Verify the updated reviewed opening acceptance in the hosted native-reader jobs. Evaluate further named companion resource types under their own bounded parsing contracts."
+  },
   "sdkRestoredSidechainSeekTargetedWait": {
     "baseCommit": "947adbb46b0b025e419d05ba94aa4d16207676f3",
     "status": "verified-target-thread-insufficient-time-resolution",

@@ -585,9 +585,12 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 }
                 if (document.role == productionProfile.role) {
                     ++productionCount;
+                    std::unordered_set<std::string_view> documentBindings;
                     for (const auto& binding : opening.productionAssetBindings) {
-                        if (binding.documentPath == document.path)
+                        if (binding.documentPath == document.path) {
+                            documentBindings.insert(binding.resourceId);
                             boundProductionAssets.insert(binding.resourceId);
+                        }
                     }
                     if (!root.contains("channels") || !root.at("channels").is_array())
                         return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};
@@ -608,6 +611,15 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             if (id.empty() || !productionAssets.emplace(id, stringField(asset, "purpose")).second) {
                                 assetsKnown = false;
                                 break;
+                            }
+                        }
+                    }
+                    if (assetsKnown && root.contains("assets")) {
+                        for (const auto& asset : root.at("assets").array_range()) {
+                            const auto id = stringField(asset, "id");
+                            if (!documentBindings.count(id)) {
+                                opening.unboundProductionAssets.push_back({document.path, {},
+                                    "The document resource has no local package binding.", id, "unbound-resource"});
                             }
                         }
                     }

@@ -564,6 +564,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_
 
 此测试使用相同的 OSTFP 比较 C、Python 和 JavaScript。测试覆盖预设恢复、预设缺失、大小相同但哈希不同、归档被替换以及 ZIP 损坏，并检查原始归档标识、乐谱概览、操作状态、诊断代码、目标 ID 和位置。恢复后，Package C 要求验证附属文档，才能读取完整版本。Python 和 JavaScript 报告其支持范围内的版本已可读取。
 
+提供两个必需的文件后，会核对各自声明的摘要。如果 Production 文档中的素材仍缺少本地清单绑定，Package C 打开评估与 Python、JavaScript 都返回 `unbound-resource`，并提供 Production 成员路径和素材 ID。报告同时保留已验证的外部素材标识，宿主可以分别处理授权和重新绑定。Package C 仍要求先验证配套文档，再将整套数据视为可读。
+
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。

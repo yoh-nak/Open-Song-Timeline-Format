@@ -564,6 +564,8 @@ La partitura integrada puede declarar una versión o un formato incompatible inc
 
 La prueba de apertura compara C, Python y JavaScript con el mismo OSTFP. Comprueba la identidad del archivo original, el resumen de la partitura, los estados de las operaciones, el código de diagnóstico, el ID del elemento y su ubicación tras recuperar u omitir el preset, suministrar un hash distinto con el mismo tamaño, sustituir el archivo y abrir un ZIP dañado. Tras la recuperación, Package C exige validar los documentos adjuntos para leer la edición. Python y JavaScript indican que la lectura dentro de su alcance está disponible.
 
+Al proporcionar los dos archivos obligatorios se comprueban sus hashes declarados. Si un recurso de Production sigue sin una vinculación local en el manifiesto, la evaluación de apertura de Package C, Python y JavaScript devuelve `unbound-resource` con la ruta del miembro Production y el ID del recurso. El informe conserva las identidades de los archivos externos verificados. El host puede gestionar por separado la autorización y la vinculación. Package C sigue requiriendo validar los documentos complementarios antes de considerar legible toda la edición.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.

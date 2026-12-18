@@ -274,6 +274,14 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             if (!companion.id.empty()) finding["targetId"] = companion.id;
             findings.push_back(std::move(finding));
         }
+        for (const auto& resource : opening.unboundProductionAssets) {
+            Json finding(jsoncons::json_object_arg);
+            finding["code"] = resource.code;
+            finding["cause"] = resource.cause;
+            finding["memberPath"] = resource.memberPath;
+            finding["targetId"] = resource.targetId;
+            findings.push_back(std::move(finding));
+        }
     }
     if (!blocked && !opening.verifiedExternalAssets.empty()) {
         Json assets(jsoncons::json_array_arg);

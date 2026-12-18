@@ -469,6 +469,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+La evaluación de apertura de Package C informa de un recurso de Production sin vínculo tras verificar el preset y el audio externos. Para un OSTFP, C ABI 1 en Windows x64, Python y JavaScript coincidieron en el código de diagnóstico, la ruta y el ID del recurso. Se mantuvieron las identidades del original y de los recursos externos verificados. Pasaron las comprobaciones de reapertura y de deshacer.
+
 En el mismo proceso de Transit se identificó el hilo de audio durante un ensayo y se limitó el muestreo de espera a ese hilo. Las 59 consultas duraron al menos 28,9852 ms, frente a un callback máximo de 0,2952 ms. Ninguna quedó dentro de un callback. El PCM posterior al salto coincidió con la referencia. Windows denegó el acceso al perfil WPR de mayor resolución.
 
 El verificador de saltos acepta una observación independiente de esperas de Windows. En Null Audio, el PCM posterior coincidió con la referencia. Ninguna de las 35 muestras quedó dentro de un callback seleccionado en su propio hilo. El informe muestra la cobertura y los motivos de las muestras sin atribuir. Falta verificar las esperas del planificador.

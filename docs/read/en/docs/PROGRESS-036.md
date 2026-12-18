@@ -469,6 +469,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+Package C opening now reports an unbound Production asset after verifying the external preset and audio. For one OSTFP, Windows x64 C ABI 1, Python and JavaScript agreed on the diagnostic code, member path and asset ID. Original identity and verified external identities remained available. Reopen and Undo checks passed.
+
 Targeted wait sampling used the audio thread identified in a rehearsal in the same Transit process. The 59 queries took at least 28.9852 ms each, against a longest measured callback of 0.2952 ms. None fit the callback windows. Post-seek PCM matched the reference. Windows denied access to the finer-grained WPR profile in this environment.
 
 The live-seek verifier accepts an independent Windows wait observation. Post-seek PCM matched the reference in the Null Audio run. None of the 35 samples fit inside a selected callback on its thread. The report exposes coverage and reasons for unassigned samples; scheduler waits remain unverified.

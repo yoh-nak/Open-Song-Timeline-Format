@@ -51,6 +51,7 @@ struct OpeningAssetContext {
     std::optional<std::vector<OpeningRetainedAudioCandidate>> retainedAudioCandidates;
     std::optional<OpeningCompanionFinding> retainedMembershipFinding;
     std::vector<OpeningCompanionDocument> companionDocuments;
+    std::vector<OpeningCompanionFinding> unboundProductionAssets;
     std::vector<OpeningOpaqueCompanion> requiredOpaqueCompanions;
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;

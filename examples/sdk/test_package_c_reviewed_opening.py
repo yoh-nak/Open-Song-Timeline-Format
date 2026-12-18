@@ -341,14 +341,11 @@ def main():
             }
             assert script_result["operations"]["read"] == {"status": "ready", "reason": "bounded-edition-read"}
             native_result["operations"] = {**native_result["operations"], "read": script_result["operations"]["read"]}
-            # The scripting readers inspect the Production resource links. C requires a separate
-            # companion pass and does not infer that external-wave has no local binding.
-            assert native_result["findings"] == []
-            assert script_report["findings"] == js_report["findings"] == [{
+            # The external authorization settles byte identity independently of local binding.
+            assert native_report["findings"] == script_report["findings"] == js_report["findings"] == [{
                 "code": "unbound-resource", "cause": "The document resource has no local package binding.",
                 "memberPath": "production.json", "targetId": "external-wave",
             }]
-            native_result["findings"] = script_result["findings"]
         else:
             expected_findings = {
                 "missingBoth": [
