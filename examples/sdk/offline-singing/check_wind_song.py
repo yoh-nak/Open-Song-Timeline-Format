@@ -8,6 +8,7 @@ import tempfile
 
 from check_blue_sky import frame, matched_mix
 from check_join import rms
+from check_sibilant import band_share
 from check_mixed_entries import frequency
 from check_nasal_n import amplitude
 from check_palatal_flow import compare, samples
@@ -15,7 +16,7 @@ from continuous import PROFILES, render
 from check_long_breath import db
 from negotiate import UnsupportedPhonemes, run
 from reuse import previous
-from wind_song import IPA, SUBSTITUTES, demo, encode, lead_choices, sing, singer, supported_lead, wind
+from wind_song import IPA, SUBSTITUTES, connected_singer, demo, encode, lead_choices, sing, singer, supported_lead, wind
 
 
 def contrast(x, edge, hz):
@@ -26,14 +27,14 @@ def contrast(x, edge, hz):
     return 10*math.log10(power(1860)/power(930))
 
 
-def trace(x, onset):
-    # Local period fit for the A4–C5 lead only. Keep the search within
+def trace(x, onset, lo=80, hi=140):
+    # Local period fit for this score. Keep the search within
     # one cycle. A changing resonance can bias short-window estimates.
     def estimate(t):
         def error(lag):
             return sum((x[i]-x[i+lag])**2 for i in range(t-300, t+180))
-        k = min(range(80, 140), key=error)
-        assert 80 < k < 139
+        k = min(range(lo, hi), key=error)
+        assert lo < k < hi-1
         a, b, c = [error(j) for j in (k-1, k, k+1)]
         period = k+.5*(a-c)/(a-2*b+c)
         return 69+12*math.log2(48000/period/440)
@@ -43,7 +44,7 @@ def trace(x, onset):
 
 def check_slide(root, source, label, name, job, backing, x):
     folder = root / ("step-"+name)
-    modes = run(source, folder, singer("compact-wide"), routes={"voice.lead": supported_lead(name)},
+    modes = run(source, folder, connected_singer("compact-wide"), routes={"voice.lead": supported_lead(name)},
                 voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True,
                 reuse=root / label)
     assert [r["mode"] for r in modes] == ["full", "reused"]
@@ -66,6 +67,50 @@ def check_slide(root, source, label, name, job, backing, x):
         assert abs(db(x, onset, 480)-db(x, onset-480, 480)) < 1.5
         rows.append(dict(frame=event["startFrame"], stepMidi=old, slideMidi=new, peakStep=peaks))
         print(name, k, peaks, flush=True)
+    return rows
+
+
+def fricative_trace(audio, at, lower, french):
+    # The 31-sample averages are centered. Only the estimator sees them.
+    y = audio[at-1600:at+5700]
+    for _ in range(2):
+        y = [sum(y[i-15:i+16])/31 for i in range(15, len(y)-15)]
+    # Period ranges for this score, including F3 in the lower part.
+    lo, hi = ((158, 310) if french else (135, 245)) if lower else (
+        (95, 181) if french else (92, 141))
+    return trace(y, 1570, lo, hi)
+
+
+def check_z(root, source, label, name, i, job, x):
+    folder = root / ("fixed-z-"+name)
+    if not i:
+        melody = supported_lead(name)+["--nasal-slide"]
+        melody.remove("--z-slide")
+        run(source, folder, singer("compact-wide"), routes={"voice.lead": melody},
+            voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True)
+    else:
+        folder = root / "fixed-z-extended"
+    control, raw, _ = previous(folder, i)
+    for field in ("sourceSha256", "notes", "phonemes", "tempos", "pitchCurves", "pcm"):
+        assert control[field] == job[field]
+    step = samples(raw)
+    compare(root / (("lower" if i else name)+"-z-ab.wav"), [step, x])
+    rows = []
+    for k, start, duration, target in ((10, 85920, 2880, 60 if i else 69),
+                                       (28, 193200, 3600, 53 if i else 62)):
+        event, vowel = job["phonemes"][k:k+2]
+        assert event["symbol"] == "z" and event["startFrame"] == start
+        assert event["endFrame"] == vowel["startFrame"] == start+duration
+        at = start-job["pcm"]["startFrame"]
+        if k == 10:
+            assert step[:at] == x[:at]
+        old, new = [fricative_trace(y, at, i, k == 28) for y in (step, x)]
+        peaks = [max(abs(b-a) for a, b in zip(y, y[1:])) for y in (old, new)]
+        share = [band_share(y[at+960:at+1920]) for y in (step, x)]
+        print(label, i, k, peaks, share, flush=True)
+        assert peaks[1] < .7*peaks[0] and abs(new[-1]-target) < .1
+        assert .7*share[0] < share[1] < 1.5*share[0] and share[1] > .08
+        rows.append(dict(frame=start, stepMidi=old, slideMidi=new, peakStep=peaks, bandShare=share))
     return rows
 
 
@@ -133,10 +178,11 @@ def verify(root):
         key = "lower" if i else label
         tracks[key] = x
         metrics[key] = dict(maxErrorHz=max(errors), highToLowDb=ratios)
+        metrics[key]["z"] = check_z(root, source, label, name, i, job, x)
         if not i:
             metrics[key]["slide"] = check_slide(root, source, label, name, job, backing, x)
             baseline = root / ("plain-"+name)
-            run(source, baseline, singer("compact-wide"), routes={"voice.lead": singer(name)},
+            run(source, baseline, connected_singer("compact-wide"), routes={"voice.lead": connected_singer(name)},
                 voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True,
                 reuse=root / label)
             old, raw, _ = previous(baseline, 0)
@@ -160,7 +206,7 @@ def verify(root):
             metrics[key]["nasalDbfs"] = rows
         print(key, errors, ratios, flush=True)
         assert max(errors) < .5
-        for k in (20, 22, 24, 26, 30):
+        for k in (10, 11, 20, 22, 24, 26, 28, 29, 30):
             first = states[k]["frame"]
             offset = first-origin
             shape = dict(job["pcm"], startFrame=first, frameCount=job["pcm"]["frameCount"]-offset)

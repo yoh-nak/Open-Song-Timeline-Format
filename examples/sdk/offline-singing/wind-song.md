@@ -37,10 +37,19 @@ fr    Oh, tu es ma mu sique
 | compact | 1.71 → 0.73 | 1.80 → 0.59 |
 | compact-wide | 1.65 → 0.73 | 1.80 → 0.59 |
 
+| /z/ · A → B | かぜ · semitones / 10 ms | musique · semitones / 10 ms | かぜ · 4–12 kHz (%) | musique · 4–12 kHz (%) |
+|---|---:|---:|---:|---:|
+| extended-z-ab.wav | 2.67 → 1.01 | 3.53 → 1.51 | 26.4 → 23.3 | 11.9 → 9.5 |
+| compact-z-ab.wav | 2.60 → 1.21 | 3.62 → 1.42 | 24.4 → 22.0 | 12.7 → 10.4 |
+| compact-wide-z-ab.wav | 2.60 → 1.21 | 3.63 → 1.42 | 24.4 → 22.0 | 11.9 → 9.6 |
+| lower-z-ab.wav | 1.88 → 1.00 | 6.11 → 1.44 | 17.9 → 18.5 | 12.2 → 16.4 |
+
 <a id="ja"></a>
 ## 日本語
 
-音程だけを比べるには extended-slide-ab.wav、compact-slide-ab.wav、compact-wide-slide-ab.wav を使います。両方とも鼻音の音量を補い、後半だけ --nasal-slide で 75 ms の /m/ の間に音程を移します。全体の RMS を揃え、間に 0.5 秒の無音を入れました。最後の表は /m/ 開始の 20 ms 前から 90 ms 後まで、波形の周期から 10 ms ごとに推定した音程の隣り合う値の最大差です。共鳴が変わる区間では推定に偏りが生じます。
+「かぜ」の /z/ は 60 ms、「musique」の /z/ は 75 ms です。両声部で --z-slide を有効にしました。表の比較音源では各声部の全長の RMS を揃え、旧版、0.5 秒の無音、新版の順に収録しています。音程が滑らかにつながるか、摩擦音が母音に埋もれないかを聴き比べます。/z/ の表は開始前 20 ms から開始後 90 ms までの 10 ms ごとの最大音程差と、開始後 20～40 ms の 4～12 kHz の電力比です。周期推定にだけ 31 サンプルの移動平均を2回使いました。高域の比率は子音の明瞭さを保証しません。
+
+音程だけを比べるには extended-slide-ab.wav、compact-slide-ab.wav、compact-wide-slide-ab.wav を使います。両方とも鼻音の音量を補い、後半だけ --nasal-slide で 75 ms の /m/ の間に音程を移します。全体の RMS を揃え、間に 0.5 秒の無音を入れました。/m/ の音程の表は /m/ 開始の 20 ms 前から 90 ms 後まで、波形の周期から 10 ms ごとに推定した音程の隣り合う値の最大差です。共鳴が変わる区間では推定に偏りが生じます。
 
 extended-nasal-ab.wav、compact-nasal-ab.wav、compact-wide-nasal-ab.wav はそれぞれ同じ歌手の主旋律です。全長の RMS を揃え、従来版、0.5 秒の無音、改善版の順に収録しました。この曲の高い主旋律だけに --nasal-closure、--nasal-support、--nasal-balance、--nasal-slide を適用しました。表は /m/ の開始直後 10 ms の RMS から直前 10 ms の RMS を dB で引いた値です。2回目は少し強くなります。
 
@@ -53,7 +62,9 @@ wind.ostf の歌詞と発音は共通です。lead.json で主旋律に限り第
 <a id="en"></a>
 ## English
 
-In extended-slide-ab.wav, compact-slide-ab.wav and compact-wide-slide-ab.wav both takes use nasal support. Only B adds --nasal-slide across the 75 ms /m/. Whole-lead RMS is matched with a 0.5 s gap. The last table gives the largest adjacent change in period-based pitch estimates every 10 ms from −20 to +90 ms around /m/ onset. Changing resonances can bias the estimate.
+The /z/ lasts 60 ms in かぜ and 75 ms in musique. Both parts use --z-slide. Each comparison matches whole-part RMS and plays A, a 0.5 s gap, then B. Listen for pitch continuity and audible friction. The /z/ table gives peak adjacent pitch change every 10 ms from −20 to +90 ms around onset, and the 4–12 kHz power share at +20 to +40 ms. Two 31-sample moving averages apply only to period estimation. Band share cannot establish intelligibility.
+
+In extended-slide-ab.wav, compact-slide-ab.wav and compact-wide-slide-ab.wav both takes use nasal support. Only B adds --nasal-slide across the 75 ms /m/. Whole-lead RMS is matched with a 0.5 s gap. The /m/ pitch table gives the largest adjacent change in period-based pitch estimates every 10 ms from −20 to +90 ms around /m/ onset. Changing resonances can bias the estimate.
 
 In each of extended-nasal-ab.wav, compact-nasal-ab.wav and compact-wide-nasal-ab.wav, listen to the same singer before and after a 0.5 s gap, matched for whole-lead RMS. B enables --nasal-closure, --nasal-support, --nasal-balance and --nasal-slide on this high melody alone. The table subtracts RMS in dB just before each /m/ onset from that just after it (10 ms windows). The second onset now rises slightly.
 
@@ -66,7 +77,9 @@ Checks covered 31 phone intervals per voice, unchanged backing reuse, resuming a
 <a id="es"></a>
 ## Español
 
-En extended-slide-ab.wav, compact-slide-ab.wav y compact-wide-slide-ab.wav ambas tomas refuerzan la nasal. Solo B añade --nasal-slide durante los 75 ms de /m/. Se igualó el RMS total con una pausa de 0,5 s. La última tabla muestra el mayor salto entre estimaciones de tono por período cada 10 ms, de −20 a +90 ms respecto al inicio de /m/. Los cambios de resonancia pueden sesgar la medida.
+La /z/ dura 60 ms en かぜ y 75 ms en musique. Ambas voces usan --z-slide. Cada comparación iguala el RMS de toda la voz y reproduce A, una pausa de 0,5 s y B. Escuche la continuidad tonal y la fricción. La tabla de /z/ muestra el máximo salto entre estimaciones cada 10 ms de −20 a +90 ms respecto al inicio y la proporción de potencia entre 4 y 12 kHz de +20 a +40 ms. Dos medias móviles de 31 muestras se aplican solo al estimar el período. La proporción no garantiza la inteligibilidad.
+
+En extended-slide-ab.wav, compact-slide-ab.wav y compact-wide-slide-ab.wav ambas tomas refuerzan la nasal. Solo B añade --nasal-slide durante los 75 ms de /m/. Se igualó el RMS total con una pausa de 0,5 s. La tabla de tono de /m/ muestra el mayor salto entre estimaciones de tono por período cada 10 ms, de −20 a +90 ms respecto al inicio de /m/. Los cambios de resonancia pueden sesgar la medida.
 
 Cada archivo extended-nasal-ab.wav, compact-nasal-ab.wav y compact-wide-nasal-ab.wav compara la misma voz con RMS igualado en toda la melodía y una pausa de 0,5 s. B activa --nasal-closure, --nasal-support, --nasal-balance y --nasal-slide solo en la melodía aguda. La tabla resta el RMS en dB de los 10 ms previos al inicio de /m/ del de los 10 ms posteriores. La segunda entrada ahora sube ligeramente.
 
@@ -79,7 +92,9 @@ Se verificaron 31 intervalos por voz, la reutilización de la segunda voz, la re
 <a id="zh"></a>
 ## 简体中文
 
-extended-slide-ab.wav、compact-slide-ab.wav 和 compact-wide-slide-ab.wav 两段均增强鼻音，仅后段启用 --nasal-slide，在 75 毫秒的 /m/ 内过渡音高。整段 RMS 已匹配，中间静音 0.5 秒。末表为 /m/ 开始前 20 毫秒至开始后 90 毫秒之间，每 10 毫秒根据波形周期估算音高所得的最大相邻差值。共鸣变化可能影响估算。
+「かぜ」和「musique」中的 /z/ 分别长 60 和 75 毫秒。两个声部均启用 --z-slide。各组按整个声部的 RMS 匹配，依次播放旧版、0.5 秒静音和新版。请听辨音高是否连贯、摩擦声是否清晰。/z/ 表列出起点前 20 毫秒到起点后 90 毫秒之间每隔 10 毫秒的最大相邻音高差，以及起点后 20 至 40 毫秒内 4～12 kHz 功率占比。仅估算周期时使用两次 31 个采样点的移动平均。高频占比无法证明发音清晰。
+
+extended-slide-ab.wav、compact-slide-ab.wav 和 compact-wide-slide-ab.wav 两段均增强鼻音，仅后段启用 --nasal-slide，在 75 毫秒的 /m/ 内过渡音高。整段 RMS 已匹配，中间静音 0.5 秒。/m/ 音高表为 /m/ 开始前 20 毫秒至开始后 90 毫秒之间，每 10 毫秒根据波形周期估算音高所得的最大相邻差值。共鸣变化可能影响估算。
 
 extended-nasal-ab.wav、compact-nasal-ab.wav 和 compact-wide-nasal-ab.wav 各自对比同一歌手的主旋律，按整段 RMS 匹配，中间静音 0.5 秒。B 仅在这首歌的高声部启用 --nasal-closure、--nasal-support、--nasal-balance 和 --nasal-slide。表中用 /m/ 起点后 10 毫秒的 RMS 分贝值减去前 10 毫秒的值。第二处现在略有上升。
 
