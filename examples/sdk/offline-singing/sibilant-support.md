@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --sibilant + --close-support
 
+[s の末尾 / End of s / Final de s / s 的尾部](s-release.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_sibilant_support.py) · [Engine](continuous.py) · [s](sibilant.md) · [75 ms](brief-slide.md) · [Index](README.md)

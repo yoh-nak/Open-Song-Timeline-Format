@@ -930,6 +930,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
             (la, lb, lc), (ha, hb, hc) = PALATAL_BANDS if sh else S_BANDS
             rise = min(480 if sh else 336, (stop - start) / 2)
             fall = min(576 if sh else 288, (stop - start) / 2)
+        s_release = 0
+        if (symbol == "s" and caps.get("sRelease") and ordinal+1 < len(events)
+                and event.get("namespace") is None):
+            right = events[ordinal+1]
+            if (right["startFrame"] == stop and right["alphabet"] == "ipa"
+                    and right.get("namespace") is None and right["symbol"] in vowels):
+                # A local breath through the opening tract. The vowel itself
+                # resumes from the same filter state and random clocks.
+                s_release = min(RATE*6//1000, (stop-start)//2)
+                release_fall = min(fall, 128)
+                (sa1, sb1, sc1), (sa2, sb2, sc2), (sa3, sb3, sc3) = coefficients(vowels[right["symbol"]])
+                ry1 = ry2 = rz1 = rz2 = rw1 = rw2 = 0.
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
         air_balance = 0.
         if caps.get("quickVoicing") and (air_in or breath):
@@ -1854,8 +1866,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     low1, low2 = la*low1 - lb*low2 + lc*difference, low1
                     high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
                     t = min(1., (frame-start+1)/rise, (stop-frame)/fall)
+                    if s_release and frame >= stop-s_release:
+                        # Open later but land on the original last sample.
+                        t = max(t, min(1., (frame-start+1)/rise, (stop-frame-1)/release_fall))
                     level = .21 * (1 + .25*drive) if voiced_z else .31
                     sample += level * (low1 + .72*high1) * t*t*(3 - 2*t)
+                    if s_release and frame >= stop-s_release:
+                        ry1, ry2 = sa1*ry1-sb1*ry2+sc1*white, ry1
+                        rz1, rz2 = sa2*rz1-sb2*rz2+sc2*white, rz1
+                        rw1, rw2 = sa3*rw1-sb3*rw2+sc3*white, rw1
+                        opening = _ease((frame-stop+s_release+1)/s_release)
+                        taper = _ease((stop-1-frame)/24)
+                        sample += .51*opening*taper*(ry1+.7*rz1+.4*rw1)
                 else:
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
@@ -1961,6 +1983,8 @@ if __name__ == "__main__":
                         help="ease pitch between contiguous notes on the same vowel with --glottal")
     parser.add_argument("--sibilant", action="store_true",
                         help="shape s friction and blend airflow into the next vowel with --glottal")
+    parser.add_argument("--s-release", action="store_true",
+                        help="open shaped s into an adjacent IPA vowel over the final 6 ms")
     parser.add_argument("--nasal-m", action="store_true",
                         help="support voiced IPA m with eased lip closure and opening")
     parser.add_argument("--mora-nasal", action="store_true",
@@ -2233,6 +2257,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
         parser.error("--nasal-m requires --glottal")
+    if args.s_release and not args.sibilant:
+        parser.error("--s-release requires --sibilant")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
     if args.carry_balance and not args.carry_detail:
@@ -2487,6 +2513,8 @@ if __name__ == "__main__":
                     carryBalance=True)
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
+    if args.s_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-srelease/1", sRelease=True)
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     if args.close_support:
