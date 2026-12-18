@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · ひゅうー · C4 → G4 → F4
 
+[歌声のブラインド試聴 / Blind listening / Escucha a ciegas / 歌声盲听](blind-turn.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Phrase](carry-arrival.md) · [Palatal flow](palatal-flow.md) · [Entry](settle-entry.md) · [Engine](continuous.py) · [Test](check_palatal_rise.py) · [Index](README.md)

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>OSTF · A / B</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(16px,4vw,42px);max-width:880px;background:#f5f5ef;color:#142f33;font:16px/1.5 system-ui,sans-serif}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{letter-spacing:.12em}h1{font-size:clamp(23px,4vw,34px);margin:.9em 0 .3em}p{color:#435c5e;margin:0 0 20px}
+button,select,textarea{background:white;color:inherit;border:1px solid #9caead;border-radius:9px;padding:9px;font:inherit}
+button{cursor:pointer;min-width:46px;font-weight:600}button[aria-current=true],#save{background:#075857;color:white;border-color:#075857}
+nav{justify-content:flex-start;gap:7px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:18px 0}
+section{background:white;border:1px solid #d9dfd9;border-radius:16px;padding:18px}h2{margin:0 0 10px;color:#075857}
+audio,textarea{width:100%;display:block}textarea{margin:6px 0 12px;resize:vertical}label{display:block;margin-top:12px}select{max-width:100%}
+footer{margin-top:18px}small{max-width:480px;color:#435c5e}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #cd8028}
+</style>
+<header><strong>OSTF　/　A · B</strong><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="zh">简体中文</option></select></header>
+<h1 id="title"></h1><p id="hint"></p><nav></nav>
+<main></main>
+<label><span id="pick"></span> <select id="preference"><option value="">—</option><option>A</option><option>B</option><option value="tie" id="tie"></option></select></label>
+<label><span id="noteLabel"></span><textarea id="notes" rows="2"></textarea></label>
+<footer><small id="warning"></small><button id="save"></button></footer>
+<script type="application/json" id="trials">__TRIALS__</script>
+<script>
+const data=JSON.parse(document.getElementById('trials').textContent);
+const words={
+ja:['歌声を聴き比べる','各組の A と B を聴き、聞こえた歌詞と自然さを記録します。1 はとても不自然、5 はとても自然です。','聞こえた歌詞','自然さ','どちらが自然ですか','同程度','発音・音のつながり・息遣いのメモ','回答は送信されません。ページを閉じる前に保存してください。','回答を保存 (.json)'],
+en:['Compare the voices','Play A and B in each pair. Write down what you hear and rate naturalness from 1 (very unnatural) to 5 (very natural).','Lyrics heard','Naturalness','Which sounds more natural?','Tie','Notes on pronunciation, transitions and breath','Nothing is sent. Save before closing the page.','Save responses (.json)'],
+es:['Compara las voces','Escucha A y B de cada par. Anota la letra que oyes y valora la naturalidad de 1 (muy artificial) a 5 (muy natural).','Letra escuchada','Naturalidad','¿Cuál suena más natural?','Iguales','Notas sobre pronunciación, enlaces y respiración','No se envía nada. Guarda antes de cerrar la página.','Guardar respuestas (.json)'],
+zh:['比较歌声','逐组试听 A 和 B，写下听到的歌词并评价自然度。1 表示很不自然，5 表示非常自然。','听到的歌词','自然度','哪段更自然？','相同','发音、衔接和呼吸的备注','不会发送回答。请在关闭页面前保存。','保存回答 (.json)']};
+const byId=id=>document.getElementById(id);
+let current=0;
+for(const [i,item] of data.entries()){
+  const button=document.createElement('button');
+  button.textContent=String(i+1).padStart(2,'0');
+  button.onclick=()=>show(i);
+  document.querySelector('nav').append(button);
+}
+function show(i){
+  current=i;
+  const lang=byId('lang').value, text=words[lang];
+  document.documentElement.lang=lang;
+  ['title','hint',null,null,'pick','tie','noteLabel','warning','save'].forEach((id,k)=>{if(id)byId(id).textContent=text[k]});
+  document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-current',String(k===i)));
+  document.querySelectorAll('audio').forEach(a=>a.pause());
+  const main=document.querySelector('main'), row=data[i].response;
+  main.replaceChildren();
+  for(const side of ['A','B']){
+    const card=document.createElement('section');
+    card.innerHTML='<h2></h2><audio controls preload="metadata"></audio><label><span></span><textarea rows="2"></textarea></label><label><span></span> <select><option value="">—</option></select></label>';
+    card.querySelector('h2').textContent=side;
+    const audio=card.querySelector('audio');
+    audio.src='data:audio/wav;base64,'+data[i][side];
+    audio.onplay=()=>document.querySelectorAll('audio').forEach(a=>{if(a!==audio)a.pause()});
+    card.querySelectorAll('span').forEach((s,k)=>s.textContent=text[k+2]);
+    const heard=card.querySelector('textarea'), rating=card.querySelector('select');
+    for(let n=1;n<=5;n++)rating.add(new Option(String(n)));
+    heard.value=row['heard'+side]??'';
+    heard.oninput=()=>row['heard'+side]=heard.value||null;
+    rating.value=row['naturalness'+side]??'';
+    rating.onchange=()=>row['naturalness'+side]=Number(rating.value)||null;
+    main.append(card);
+  }
+  for(const key of ['preference','notes']){
+    const input=byId(key);
+    input.value=row[key]??'';
+    input.oninput=()=>row[key]=input.value||null;
+  }
+}
+byId('lang').onchange=()=>show(current);
+byId('save').onclick=()=>{
+  const blob=new Blob([JSON.stringify(data.map(t=>t.response),null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='responses.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+show(0);
+</script>
+</html>

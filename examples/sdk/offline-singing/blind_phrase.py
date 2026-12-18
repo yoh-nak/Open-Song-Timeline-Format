@@ -95,12 +95,15 @@ def take(folder, part):
     return samples(previous(folder, int(part == "lower"))[1])
 
 
-def blind(root, seed):
+def blind(root, seed, *, cases=None):
     rng = random.Random(seed)
-    cases = [("extended", "lead"), ("compact", "lead"),
-             ("extended", "lower"), ("extended", "duet")]
+    cases = list(cases) if cases is not None else [
+        ("extended", "lead"), ("compact", "lead"),
+        ("extended", "lower"), ("extended", "duet")]
+    if not cases or len(cases) % 2:
+        raise ValueError("balanced listening requires an even number of pairs")
     rng.shuffle(cases)
-    swaps = [False, True, False, True]
+    swaps = [False, True] * (len(cases)//2)
     rng.shuffle(swaps)
     folder = root / "listen"
     folder.mkdir()

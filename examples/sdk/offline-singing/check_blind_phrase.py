@@ -18,15 +18,18 @@ from continuous import PROFILES, render
 from reuse import previous
 
 
-def check_pack(root):
+def check_pack(root, cases=None):
     listen = root / "listen"
     key = json.loads((root / "key.json").read_bytes())["pairs"]
     sheet = json.loads((listen / "responses.json").read_bytes())
-    assert {p.name for p in listen.iterdir()} == {"responses.json", "01.wav", "02.wav", "03.wav", "04.wav"}
-    assert len(sheet) == len(key) == 4
-    assert sum(row["order"][0] == "base" for row in key) == 2
-    assert {(r["profile"], r["part"]) for r in key} == {
-        ("extended", "lead"), ("compact", "lead"), ("compact-wide", "lower"), ("extended", "duet")}
+    if cases is None:
+        cases = (("extended", "lead"), ("compact", "lead"),
+                 ("compact-wide", "lower"), ("extended", "duet"))
+    n = len(cases)
+    assert {p.name for p in listen.iterdir()} == {"responses.json"} | {f"{i+1:02}.wav" for i in range(n)}
+    assert len(sheet) == len(key) == n
+    assert sum(row["order"][0] == "base" for row in key) == n//2
+    assert {(r["profile"], r["part"]) for r in key} == set(cases)
     for i, (row, response) in enumerate(zip(key, sheet), 1):
         name = f"{i:02}.wav"
         assert response["file"] == row["file"] == name
