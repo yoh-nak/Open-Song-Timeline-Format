@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCurveJoin": {
+    "branch": "develop",
+    "verifiedCommit": "d0290666f779efaf86d80b2f1831951a62894e70",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-join",
+    "guide": "examples/sdk/offline-singing/curve-join.md",
+    "checks": "check_curve_join.py and check_vowel_chain.py passed. Measured table and guide links checked.",
+    "result": "Japanese mi, extended and compact, 120 to 60 BPM. Three matching linear bends reproduced single-note PCM. Eight pitch samples per profile on a 5-cent grid. Step endpoints, 1-cent discontinuity, reattacks, four resumes and edited partial mixes checked.",
+    "unverified": "Listening, multilingual phrasing, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_curve_join.py. Check connected bends and rearticulation across mixed-language lyrics and singer switches."
+  },
   "offlineSingingVowelChain": {
     "branch": "develop",
     "verifiedCommit": "5c2d7eff57572fa307a3d00c8d9d3e10b908b005",
