@@ -7,16 +7,24 @@ from ._singing_mapping import _read_policy, _resolve_choices
 from ._singing_transport import _wire
 
 
-def _alternatives(variants, language, source, inventory):
+def _alternatives(variants, language, source, inventory, choice):
     """Suggest only unambiguous complete IPA rows compatible with the source timing."""
-    if not language or any(e["alphabet"] != "ipa" or e.get("namespace") is not None for e in source):
-        return []
+    if choice and choice.replacement:
+        # Keep all boundaries even when just one replacement event is unsupported.
+        return dict(alternatives=[], noAlternativeReason="explicit-timing", timingChange=choice.audit)
+    if any(e["alphabet"] != "ipa" or e.get("namespace") is not None for e in source):
+        return dict(alternatives=[], noAlternativeReason="unsupported-source")
+    if not language:
+        return dict(alternatives=[], noAlternativeReason="unresolved-language")
     counts = Counter(tuple(v["symbols"]) for v in variants if v.get("language") == language)
     original = [e["symbol"] for e in source]
-    return [list(seq) for seq, count in counts.items()
+    rows = [list(seq) for seq, count in counts.items()
             if count == 1 and len(seq) == len(original) and inventory.issuperset(seq)
             and all(a == b or (a in _HOLD_VOWELS and b in _HOLD_VOWELS)
                     for a, b in zip(original, seq))]
+    if not rows:
+        return dict(alternatives=[], noAlternativeReason="no-compatible-variant")
+    return dict(alternatives=rows)
 
 
 def _phoneme_issues(request, job, choices, holds):
@@ -49,8 +57,7 @@ def _phoneme_issues(request, job, choices, holds):
             groups[key] = dict(unitId=key, text=unit.get("text"), pronunciation=unit.get("pronunciation"),
                                language=language, sourceEventIds=list(sources[key]),
                                sourceSymbols=[e["symbol"] for e in source],
-                               alternatives=[] if retimed else _alternatives(variants, language, source, inventory),
-                               events=[])
+                               events=[], **_alternatives(variants, language, source, inventory, choice))
         groups[key]["events"].append(dict(
             eventId=event["id"], sourceEventId=None if retimed else origins.get(event["id"], event["id"]),
             noteId=event["resolvedNoteId"], alphabet=event["alphabet"], symbol=event["symbol"],

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[候補がない場合 / Empty alternatives / Sin alternativas / 无候选发音](preflight.md#timing-recovery)
+
 [切り替え後の再選択 / Recovery / Recuperación / 重新选择](selection.md#recovery)
 
 [代替発音の適用 / Apply selections / Aplicar selección / 应用发音选择](selection.md)

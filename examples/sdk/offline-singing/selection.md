@@ -1,5 +1,7 @@
 # Offline singing 0.2 · offline-selection/1
 
+[候補がない場合 / Empty alternatives / Sin alternativas / 无候选发音](preflight.md#timing-recovery)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Preflight](preflight.md) · [Host](negotiate.py) · [Test](check_selection.py) · [Index](README.md)
