@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSRelease": {
+    "branch": "develop",
+    "verifiedCommit": "e2e523db4bb4abac330b5f75ca44fa54f39b33a6",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --s-release with --glottal --sibilant",
+    "guide": "examples/sdk/offline-singing/s-release.md",
+    "checks": "check_s_release.py, check_sibilant.py and check_sibilant_support.py passed. Missing --sibilant rejected (exit 2). Checked links, anchors and measurements.json.",
+    "result": "IPA s before ɯ and u in two profiles. Maximum adjacent 1 ms RMS difference in full phrase 18.42 to 5.46 dB. 12 isolated probes and gap controls. Last sample, vowel PCM and checkpoints unchanged. Restart, partial edit and harmony reuse matched fresh render.",
+    "unverified": "Listening quality, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_s_release.py. Measure s release across more vowel targets and noise seeds."
+  },
   "offlineSingingSibilantSupport": {
     "branch": "develop",
     "verifiedCommit": "1e784f926c9df8d5ecbf7767ed62ced6b97a2593",
