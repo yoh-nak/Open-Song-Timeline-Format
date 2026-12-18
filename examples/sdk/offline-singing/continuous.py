@@ -17,6 +17,7 @@ GLOTTAL_STATE = struct.Struct("<9dIId")
 PHRASE_STATE = struct.Struct("<9dIIdIQ")
 ENTRY_STATE = struct.Struct("<9dIIdIQB")
 PHRASE_END = RATE * 260 // 1000
+FULL_REST = RATE // 4
 AIR_STATE = struct.Struct("<9dIIdI")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
             endPitchModes=["hold-last-frame/1"],
@@ -168,7 +169,7 @@ def _ease(t):
 SWELL_FRAMES = RATE * 3 // 2
 
 
-def _phrase_level(age, position, duration, vowel, ending, joined=False):
+def _phrase_level(age, position, duration, vowel, ending, joined=False, end_weight=1.):
     """Gain after vocal energy control. Age runs through contiguous phones."""
     # Let the first syllable grow, then gradually settle across the breath.
     db = -2.8 + 3.6*_ease(age/(.52*RATE)) - 2.1*_ease((age-.65*RATE)/(3.2*RATE))
@@ -181,7 +182,7 @@ def _phrase_level(age, position, duration, vowel, ending, joined=False):
             progress = min(1., position/duration)
         db += 1.45 * _ease((duration-RATE/3)/(.42*RATE)) * math.sin(math.pi*progress)**2
     if ending:
-        db -= 9 * _ease(1 - (duration-position)/ending)
+        db -= 9 * end_weight * _ease(1 - (duration-position)/ending)
     return 10**(db/20)
 
 
@@ -309,6 +310,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     entry = base_format in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1")
     dynamics = entry or base_format == "glottal-phrase-state-le/1"
     soft_end = "-softend" in caps["engineId"]
+    short_rest = "-shortrest" in caps["engineId"]
     if entry:
         codec = ENTRY_STATE
         initial = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0, 0, 1)
@@ -551,12 +553,25 @@ def render(job, caps=CAPS, vowels=VOWELS):
             limit = max(swell_start+SWELL_FRAMES, stop+SWELL_FRAMES//2)
             swell_end, last_gate = _held_end(events, ordinal, notes, curves, repeat_ids, limit)
         ending = 0
+        end_weight = 1.
+        rest_blend = 0.
         if glottal and (symbol in vowels or nasal or voiced_z) and (
                 last_gate + 1 == len(events) or events[last_gate+1]["startFrame"] > swell_end):
             # The final breath can start before a short last note.
             release = min(864, (swell_end-swell_start)//2)
             if dynamics:
-                ending = min(PHRASE_END, (swell_end-swell_start)//2)
+                span = PHRASE_END
+                if short_rest and last_gate+1 < len(events):
+                    upcoming = events[last_gate+1]
+                    if upcoming["alphabet"] == "ipa" and upcoming["symbol"] in caps["supportedIPA"]:
+                        # A brief articulation gap need not sound like a full breath.
+                        gap = upcoming["startFrame"] - swell_end
+                        rest_blend = 1 - _ease(gap/FULL_REST)
+                        span -= round(rest_blend*(PHRASE_END-RATE*55//1000))
+                        end_weight -= .78*rest_blend
+                ending = min(span, (swell_end-swell_start)//2)
+        rest_taper = min(144, (swell_end-swell_start)//2) if rest_blend else 0
+        taper_depth = _ease(2*rest_blend)
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
@@ -628,7 +643,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 gain = min(gain, remaining * remaining * (3 - 2 * remaining))
             if glottal:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
-                softness = _ease(1 - (swell_end-frame)/ending) if soften and frame > swell_end-ending else 0.
+                softness = end_weight*_ease(1 - (swell_end-frame)/ending) if soften and frame > swell_end-ending else 0.
                 if frame < start + onset:
                     softness = .85 * (1 - _ease((frame-start+1)/onset))
                 drive = glottal_pulse(phase, seed / 2**31 - 1, softness)
@@ -800,13 +815,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     noise = white
             if dynamics:
                 sample *= _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
-                                        symbol in vowels, ending, shape_hold)
+                                        symbol in vowels, ending, shape_hold, end_weight)
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
             if repeat_out and frame >= stop-1152:
                 sample *= 1 - .66*_ease((frame-stop+1152)/1152)
             if repeat_in and frame < start+1536:
                 sample *= .34 + .66*_ease((frame-start)/1536)
+            if rest_taper and frame >= swell_end-rest_taper:
+                # Taper residual filter energy inside the gate, never into the rest.
+                sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if attack_limit or shaped_s:
@@ -908,7 +926,11 @@ if __name__ == "__main__":
                         help="continue vibrato across uncurved held notes of one lyric unit")
     parser.add_argument("--phrase-join", action="store_true",
                         help="shape a held vowel as one swell across connected notes")
+    parser.add_argument("--short-rest", action="store_true",
+                        help="scale the phrase release before gaps shorter than 250 ms")
     args = parser.parse_args()
+    if args.short_rest and not args.phrase_dynamics:
+        parser.error("--short-rest requires --phrase-dynamics")
     if args.phrase_join and not (args.phrase_dynamics and args.legato):
         parser.error("--phrase-join requires --phrase-dynamics and --legato")
     if args.vibrato_join and not (args.vibrato and args.legato):
@@ -1026,6 +1048,10 @@ if __name__ == "__main__":
         digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-repeat-{digest}/1",
                     reattackEvents=ids, range=dict(caps["range"], stateFormat="glottal-repeat-state-le/1"))
+    if args.short_rest:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest/1",
+                    timing=dict(caps["timing"], lookaheadFrames=max(
+                        PHRASE_END+FULL_REST, caps["timing"]["lookaheadFrames"])))
     if args.soft_ending:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
     if args.syllable_slide:
