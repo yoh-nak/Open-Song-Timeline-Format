@@ -1890,6 +1890,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             return_frames = min(ramp_frames, RATE*18//1000)
             base_low = coefficients((source[0],))[0]
             ceiling = min(2.25*source[0], .8*source[1], 760.)
+            original_ceiling = ceiling
             # Avoid losing the fundamental above the old F1 ceiling, while
             # keeping separation from F2 on both sides of a checkpoint.
             if caps.get("riseLevel") and symbol in ("ɯ", "u"):
@@ -1982,6 +1983,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             move = _ease((frame-stop+glide)/glide)
                             strength = initial_weight+(arrival_weight-initial_weight)*move
                         detail *= 1-.78*proximity*_ease((crossing-500)/110.)*strength
+                    if caps.get("riseDetail") and ceiling > original_ceiling:
+                        # Restore part of the upper resonance lost as the stronger
+                        # fundamental drives the level follower. Fade past F1 tracking.
+                        extension = max(0., min(ceiling, hz-35)-original_ceiling)
+                        tracking = _ease((ceiling+85-hz)/50.)
+                        detail *= 1+.30*_ease(weight*extension/85.)*tracking
             step = hz / RATE
             phase = (phase + step) % 1
             gain += ((0 if symbol == "s" or symbol in air_phones or frame >= end else 1) - gain) * (.004 if glottal else .012)
@@ -3256,8 +3263,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-carryarrival/1",
                     carryArrival=True)
     if args.high_vowel_level:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highvowellevel/1",
-                    riseLevel=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highvowellevel2/1",
+                    riseLevel=True, riseDetail=True)
     if args.rising_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-risingcarry/1",
                     risingCarry=True)

@@ -13,6 +13,7 @@ from blind_turn import CASES, NAMES, page, song
 from check_blind_phrase import check_pack
 from check_blind_turn import check_page
 from check_carry_arrival import sing
+from check_nasal_n import amplitude
 from check_palatal_flow import samples
 from check_stop_ending import suffix
 from check_upper_carry import harmonics
@@ -93,7 +94,52 @@ def controls(job, states, name):
         assert x["audio"] == y["audio"] and x["checkpoints"] == y["checkpoints"], guard
 
 
-def verify(root):
+def spectrum(x, midi):
+    """Peak dBFS of H1–H4 using the coherent gain of a symmetric Hann window."""
+    segment = x[18480:20400]
+    hz = 440*2**((midi-69)/12)
+    return [20*math.log10(4*amplitude(segment, hz*k)/(len(segment)-1)/32768)
+            for k in range(1, 5)]
+
+
+def compare_detail(root, seed=None):
+    # Keep the previous F1 extension active. Isolate only the extra upper band.
+    dest = root / "detail"
+    dest.mkdir()
+    cases = (("extended", "lead"), ("compact-wide", "lead"))
+    clips, metrics = {}, {}
+    for label, midi in TONES.items():
+        metrics[label] = {}
+        for name in NAMES:
+            job, pcm, _ = previous(root / label / (name+"-revised"), 0)
+            assert job["capabilities"]["riseDetail"]
+            prior = render(job, dict(job["capabilities"], riseDetail=False), PROFILES[name])
+            older = base64.b64decode(prior["audio"])
+            if label == "G5" or name == "compact":
+                assert older == pcm
+                continue
+            raw = previous(root / label / (name+"-base"), 0)[1]
+            x, y, z = [samples(data) for data in (raw, older, pcm)]
+            clips[name+"-base"], clips[name+"-revised"] = y, z
+            a, b, c = [spectrum(s, midi) for s in (x, y, z)]
+            assert abs(c[0]-b[0]) < .5 and c[0]-a[0] > 7
+            for k in (1, 2, 3):
+                assert b[k] < c[k] and abs(c[k]-a[k]) < abs(b[k]-a[k])
+            rows = [measure(s, 18000, midi) for s in (y, z)]
+            assert rows[1]["span"] < rows[0]["span"]
+            metrics[label][name] = dict(withoutExtension=a, previous=b, revised=c, measures=rows)
+    def reader(folder, part):
+        assert part == "lead"
+        return clips[folder.name]
+    blind(dest, secrets.randbits(63) if seed is None else seed, cases=cases, reader=reader)
+    page(dest, cases)
+    check_pack(dest, cases, reader=reader)
+    check_page(dest, cases)
+    (dest / "spectrum.json").write_bytes(encode(metrics))
+
+
+def verify(root, seed=None):
+    compare_detail(root, seed)
     metrics = {}
     for label, midi in TONES.items():
         dest = root / label
@@ -151,4 +197,4 @@ if __name__ == "__main__":
     else:
         with tempfile.TemporaryDirectory() as folder:
             prepare(Path(folder), 731)
-            verify(Path(folder))
+            verify(Path(folder), 732)

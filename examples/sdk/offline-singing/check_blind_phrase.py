@@ -18,7 +18,7 @@ from continuous import PROFILES, render
 from reuse import previous
 
 
-def check_pack(root, cases=None):
+def check_pack(root, cases=None, *, reader=take):
     listen = root / "listen"
     key = json.loads((root / "key.json").read_bytes())["pairs"]
     sheet = json.loads((listen / "responses.json").read_bytes())
@@ -47,7 +47,7 @@ def check_pack(root, cases=None):
         profile = "extended" if row["part"] == "lower" else row["profile"]
         for pcm, mode, digest in zip((a, b), row["order"], row["pcmSha256"], strict=True):
             assert hashlib.sha256(pcm).hexdigest() == digest
-            raw = take(root / f"{profile}-{mode}", row["part"])
+            raw = reader(root / f"{profile}-{mode}", row["part"])
             scale = row["rms"]/rms(raw)
             assert 0 < scale <= 1 and samples(pcm) == tuple(round(v*scale) for v in raw)
 

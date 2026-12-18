@@ -95,7 +95,7 @@ def take(folder, part):
     return samples(previous(folder, int(part == "lower"))[1])
 
 
-def blind(root, seed, *, cases=None):
+def blind(root, seed, *, cases=None, reader=take):
     rng = random.Random(seed)
     cases = list(cases) if cases is not None else [
         ("extended", "lead"), ("compact", "lead"),
@@ -112,7 +112,7 @@ def blind(root, seed, *, cases=None):
         modes = ["base", "revised"]
         if swap:
             modes.reverse()
-        pair = [take(root / f"{profile}-{mode}", part) for mode in modes]
+        pair = [reader(root / f"{profile}-{mode}", part) for mode in modes]
         target = min(map(rms, pair))
         clips = []
         for x in pair:

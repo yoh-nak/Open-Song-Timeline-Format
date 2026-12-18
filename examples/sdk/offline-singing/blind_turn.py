@@ -39,10 +39,10 @@ def render_all(root):
             print(dest.name, flush=True)
 
 
-def page(root):
+def page(root, cases=CASES):
     # Embed only anonymous clips. Never copy the key or a listener's answers.
     trials = []
-    for i in range(1, len(CASES)+1):
+    for i in range(1, len(cases)+1):
         path = root / "listen" / f"{i:02}.wav"
         response = dict(file=path.name, wavSha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                         heardA=None, heardB=None, naturalnessA=None, naturalnessB=None,

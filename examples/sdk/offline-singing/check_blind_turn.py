@@ -19,11 +19,11 @@ from continuous import PROFILES, render
 from reuse import previous
 
 
-def check_page(root):
+def check_page(root, cases=CASES):
     html = (root / "compare.html").read_text(encoding="utf-8")
     data = json.loads(html.split('id="trials">', 1)[1].split("</script>", 1)[0])
     sheet = json.loads((root / "listen/responses.json").read_bytes())
-    assert len(data) == len(CASES)
+    assert len(data) == len(cases)
     for item, response in zip(data, sheet, strict=True):
         assert set(item) == {"A", "B", "response"} and item["response"] == response
         with wave.open(str(root / "listen" / response["file"]), "rb") as pair:
