@@ -1251,3 +1251,5 @@ En Windows pasaron cinco pruebas C++ y cuatro WAV. Las 312 lecturas absolutas de
 Las seis pruebas de Tech 3342 con EBU Loudness test set v05 © EBU cumplieron la tolerancia de ±1 LU. Los dos programas midieron 4,97822 y 15,01113 LU. En Windows pasaron cinco pruebas C++ y cuatro WAV.
 
 La diferencia de sonoridad a corto plazo entre 44,1 y 48 kHz fue inferior a 0,004 LU en cuatro tonos. A 44,1 kHz el seno de 0 dBTP dio +0,0453 dBTP. En Windows pasaron cinco pruebas C++ y seis WAV. Las 40 comparaciones con el programa anterior a 48 kHz dieron JSON idéntico byte a byte.
+
+Portable DSP 08254fd79 superó seis pruebas con la biblioteca C++ instalada en Windows. Ambos efectos sin conexión reprodujeron el mismo PCM en otro proceso. La diferencia con el ejemplo anterior fue de un paso PCM24 como máximo. Sin pruebas en anfitrión en tiempo real.

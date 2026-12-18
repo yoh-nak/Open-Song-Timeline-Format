@@ -1,4 +1,13 @@
 {
+  "portableDspOfflineReverb": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "08254fd79a669de83e7f778ac105868cf236af5f",
+    "source": "sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp",
+    "example": "sdk/portable-dsp/examples/reverb-consumer",
+    "verified": "Windows Clang Release, six consumer checks, stereo echo and ten WAV tests. Legacy demo error <= 1 PCM24 step.",
+    "pending": "Offline only. No actual host block, automation, reset, seek or deadline tests.",
+    "next": "ctest --test-dir check -V"
+  },
   "instrumentDSP": {
     "receipt": "docs/releases/receipts/Keys-0.24.0.json",
     "version": "0.24.0",
