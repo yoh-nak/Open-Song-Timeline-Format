@@ -1,5 +1,7 @@
 # Offline singing 0.2 · 風の歌 / Chanson du vent · OSTF 6.0.0
 
+[「と」の破裂音 / Burst in と / Explosión de と /「と」的爆破音](t-burst.md)
+
 [「う」から「ひゅ」へ / Connected friction / Fricción enlazada / 连读摩擦音](linked-palatal.md)
 
 [「ひゅう」の長母音 / Sustained vowels / Vocales sostenidas / 长元音](wind-sustain.md)

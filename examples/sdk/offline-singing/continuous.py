@@ -592,6 +592,42 @@ def _match_stop_power(audio, start, reference):
         struct.pack_into("<h", audio, 2*(start+i), round(value*gain))
 
 
+def _balance_t_burst(audio, end, length):
+    """Redistribute an oversized /t/ attack within its 22 ms release."""
+    ms = RATE//1000
+    strength = _ease((length-20*ms)/(2*ms))
+    if not strength:
+        return
+    start = end-length
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    attack = sum(v*v for v in x[:2*ms])/(2*ms)
+    air = sum(v*v for v in x[5*ms:16*ms])/(11*ms)
+    if air < 100**2 or attack <= air:
+        return
+    excess = 10*math.log10(attack/air)-7.5
+    if excess <= 0:
+        return
+    depth = strength*min(2., .65*excess)*_ease(excess/1.5)
+    # Recover the removed energy in the following air, with a smooth taper
+    # before the vowel. Never raise the final 2 ms or exceed peak headroom.
+    lost = 0.
+    for i in range(4*ms):
+        weight = _ease(min(i/(ms*.25), (4*ms-1-i)/(2*ms)))
+        value = round(x[i]*10**(-depth*weight/20))
+        lost += x[i]**2-value**2
+        struct.pack_into("<h", audio, 2*(start+i), value)
+    stop = length-2*ms
+    weights = [_ease(min(i-4*ms, stop-1-i)/(3*ms)) for i in range(4*ms, stop)]
+    body = x[4*ms:stop]
+    power = sum(w*v*v for w, v in zip(weights, body))
+    if not power:
+        return
+    boost = min(10**.15, 1+lost/power, (32767/max(map(abs, body)))**2)
+    if boost > 1:
+        for i, (w, v) in enumerate(zip(weights, body), 4*ms):
+            struct.pack_into("<h", audio, 2*(start+i), round(v*math.sqrt(1+w*(boost-1))))
+
+
 def _bridge_release(audio, end, length):
     """Fill a dip after the burst, leaving its first 5 ms and both gates intact."""
     span = RATE//200
@@ -2306,6 +2342,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _support_air_tail(audio, stop-origin, stop-start)
         if caps.get("releaseBridge") and symbol in ("t", "p") and air_out:
             _bridge_release(audio, stop-origin, burst_span)
+            if symbol == "t" and caps.get("tBurstBalance"):
+                _balance_t_burst(audio, stop-origin, burst_span)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -2413,6 +2451,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--t-burst-balance", action="store_true",
+                        help="ease excessive initial t bursts into the following air")
     parser.add_argument("--release-bridge", action="store_true",
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
     parser.add_argument("--settle-entry", action="store_true",
@@ -2631,6 +2671,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.t_burst_balance and not (args.release_bridge and args.alveolar_t):
+        parser.error("--t-burst-balance requires --release-bridge and --alveolar-t")
     if args.release_bridge and not (args.alveolar_t or args.bilabial_p):
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
     if args.settle_entry and not args.air_level:
@@ -2904,6 +2946,9 @@ if __name__ == "__main__":
     if args.linked_palatal:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedpalatal/1",
                     linkedPalatal=True)
+    if args.t_burst_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tburstbalance/1",
+                    tBurstBalance=True)
     if args.release_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-releasebridge/1",
                     releaseBridge=True)

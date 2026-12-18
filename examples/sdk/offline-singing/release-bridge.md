@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --alveolar-t --bilabial-p --release-bridge
 
+[「と」の破裂音 / Burst in と / Explosión de と /「と」的爆破音](t-burst.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_release_bridge.py) · [Score source](check_quick_voicing.py) · [Index](README.md)

@@ -73,7 +73,7 @@ BREATH = ["--short-rest", "--rest-dynamics", "--breath-release", "--gradual-rele
 
 
 def connected_singer(profile):
-    return singer(profile)+["--z-slide", "--settle-entry"]+BREATH
+    return singer(profile)+["--z-slide", "--settle-entry", "--t-burst-balance"]+BREATH
 
 
 def supported_lead(profile):
