@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNegotiation": {
+    "branch": "develop",
+    "verifiedCommit": "e0c75f71e6a6eb624edba5b9c253f151935f8690",
+    "contract": "examples/sdk/offline-singing/negotiation.md",
+    "scope": "Experimental offline-singing/0.2 with unchanged Core 6.0.0 and legacy 0.1",
+    "checks": "Windows Python and Node: check_negotiation.py, check.py, --inspect, --strict --route voice.lower; local relative links",
+    "result": "48 kHz mono. Synthetic latency 256 removed, lookahead 64, tail 960 retained. Both vowels at 24000; exclusive ends 60000 and 60960.",
+    "unverified": "Commercial engines, measured hardware latency, quality, language coverage, real time",
+    "next": "Run python examples/sdk/offline-singing/check_negotiation.py with sdk/python/src on PYTHONPATH; add range render context tests."
+  },
   "offlineSingingProbe": {
     "branch": "codex/offline-singing-io -> develop",
     "verifiedCommit": "da7fb155768513c38425aa539d60a83daeb6bd8f",
