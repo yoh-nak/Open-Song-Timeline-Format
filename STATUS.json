@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBreathCurve": {
+    "branch": "develop",
+    "verifiedCommit": "a74ce01714d250d26840c2babc0a51568dcf985c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vowel-blend --close-join --curve-join",
+    "guide": "examples/sdk/offline-singing/breath-curve.md",
+    "checks": "check_breath_curve.py with 4bc372783 baseline, check_breath_variation.py and check_rounded_bend.py passed. Verified guide links, anchors and measurements.json.",
+    "result": "Separated arrival cents from aspiration frames. Reproduced an uninitialized air seed on connected notes before the fix. Two profiles passed positive bends without a gap and three equivalent pitch spellings after a 125 ms rest. First 10 ms RMS after rest changed from -24.19/-22.82 to -38.73/-38.83 dBFS. Resume and partial mix matched fresh renders.",
+    "unverified": "Listening, language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_breath_curve.py. Measure long phrase levels and breath recovery after more than four seconds."
+  },
   "offlineSingingSChain": {
     "branch": "develop",
     "verifiedCommit": "4a2fa81c7da36033ba5517c20cd6efbcd9d52d32",
