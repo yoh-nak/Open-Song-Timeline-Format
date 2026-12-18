@@ -1776,7 +1776,7 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 **戻り値** `CoreVocalReferenceInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3421)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../examples/sdk/singing/check.py#L12)
 
 ## validate_native_ostfp_history
 
