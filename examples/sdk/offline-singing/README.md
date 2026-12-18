@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[下降と上昇 / Falling and rising / Descenso y ascenso / 下行与上行](slide-close.md)
+
 [短い i → u / Brief i → u / Transición breve i → u / 短元音 i → u](graded-close.md)
 
 [短い母音の連結 / Brief vowel joins / Enlaces breves / 短元音衔接](brief-vowel-join.md)

@@ -1300,7 +1300,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Plain notes can share resonance across a change of vowel,
                     # but never infer a held lyric from a repeated IPA symbol.
                     match = (plain_pair and distinct and next_note["id"] not in curves
-                             and note["midi"] == next_note["midi"])
+                             and (note["midi"] == next_note["midi"] or (
+                                 caps.get("slideHandoff") and glide)))
                     if (next_note["startFrame"] == stop and right["endFrame"] <= next_note["endFrame"]
                             and (match or (join_curves and _matching_pitch(
                                 note, next_note, curves, plain_vowel and distinct)))):
@@ -2314,7 +2315,11 @@ if __name__ == "__main__":
     if args.soft_ending:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
     if args.syllable_slide:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-slide/1",
+        suffix = "-slide/1"
+        if args.close_join and args.vowel_blend:
+            suffix = "-slide2/1"
+            caps = dict(caps, slideHandoff=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     syllableSlide=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, caps["timing"]["lookaheadFrames"])))
     if args.palatal_k:
