@@ -440,13 +440,22 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved):
     return motion, bool(motion and end > event["endFrame"])
 
 
-def _vibrato_cents(frame, onset, end, rate, phase):
+def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False):
     if frame <= onset or frame >= end - 1:
         return 0.
     elapsed = (frame - onset) / RATE
     remaining = (end - 1 - frame) / RATE
     t = min(1., elapsed / .22, remaining / .11)
     depth = 23 * t*t*(3 - 2*t)
+    if evolving:
+        # Use the held vowel clock, not note age or remaining phrase length.
+        # Build depth over the first few cycles. The two slow modulations
+        # avoid replaying the same excursion on each glottal pitch sweep.
+        grow = _ease(elapsed/1.15)
+        swell = math.sin(phase + math.tau*.71*elapsed)
+        shade = math.sin(2*phase + math.tau*.39*elapsed)
+        depth *= .66 + .34*grow + .11*swell + .06*shade
+        phase += .18*(swell-math.sin(phase)) + .15*(shade-math.sin(2*phase))
     # Gradual rate variation, without discontinuities or per-sample random pitch.
     return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed))
 
@@ -1999,7 +2008,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if approach and frame < start + approach:
                 cents += history[-1] * (1 - _ease((frame-start)/approach))
             if motion:
-                cents += _vibrato_cents(frame, *motion)
+                cents += _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
@@ -2811,6 +2820,8 @@ if __name__ == "__main__":
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
                         help="smooth voiced level through vowel and z transitions")
+    parser.add_argument("--evolving-vibrato", action="store_true",
+                        help="vary vibrato depth and rate over a held vowel")
     parser.add_argument("--vibrato-level", action="store_true",
                         help="reduce excess amplitude modulation on sustained vibrato")
     parser.add_argument("--curve-join", action="store_true",
@@ -2866,6 +2877,8 @@ if __name__ == "__main__":
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
+    if args.evolving_vibrato and not args.vibrato:
+        parser.error("--evolving-vibrato requires --vibrato")
     if args.vibrato_level and not args.vibrato:
         parser.error("--vibrato-level requires --vibrato")
     if args.nasal_curve and not (args.nasal_slide and (args.nasal_m or args.nasal_n)):
@@ -3162,6 +3175,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
+    if args.evolving_vibrato:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-evolvingvib/1",
+                    evolvingVibrato=True)
     if args.vibrato_join:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),

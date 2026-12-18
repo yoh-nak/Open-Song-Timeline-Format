@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --legato --vibrato --vibrato-join
 
+[長母音の揺れ / Evolving vibrato / Vibrato variable / 长元音颤音](evolving-vibrato.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_vibrato_join.py) · [High notes](high-join.md) · [Level](vibrato-level.md) · [Index](README.md)
