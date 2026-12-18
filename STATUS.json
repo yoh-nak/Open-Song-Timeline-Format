@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCoda": {
+    "branch": "develop",
+    "verifiedCommit": "728ec91811503e737b8af7498fbb79595d351aa1",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 hold-last-frame/1 in sdk/python/src/ostf_sdk/_singing_transport.py and examples/sdk/offline-singing/{negotiate.py,reuse.py,continuous.py,harmonic.mjs}",
+    "guide": "examples/sdk/offline-singing/coda.md",
+    "checks": "Windows: check_coda.py, check.py, check_negotiation.py, check_range.py, check_switch.py, check_voice_ends.py, check_lookahead.py, CLI inspection and local links passed.",
+    "result": "After note-off Python linear 440.00 to 466.16 Hz and Node step 349.23 to 369.99 Hz. Final s 6000 frames active on Python and diagnosed silent on Node. Bound mode to capability, reply and reuse. Lower PCM matched extended gate reference.",
+    "unverified": "General pronunciation, naturalness, commercial DAWs and real time untested. No blocker in this subset.",
+    "next": "Run python examples/sdk/offline-singing/check_coda.py with sdk/python/src on PYTHONPATH. Check the transition from a late vowel into the following note's early consonant."
+  },
   "offlineSingingVoiceEnds": {
     "branch": "develop",
     "verifiedCommit": "faf60e9518ce24a966bab3a621778104a09c55b3",
