@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRanked": {
+    "branch": "develop",
+    "verifiedCommit": "120b4be9f1a231a666a1f107a7465184a084747c",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 ipa-choice/5 in sdk/python/src/ostf_sdk/_singing_mapping.py and examples/sdk/offline-singing/ranked.json",
+    "guide": "examples/sdk/offline-singing/ranked.md",
+    "checks": "Windows: check_ranked.py, check_choices.py, check_timing.py, check_melisma.py, check_switch.py, check_mapping.py, check_onset.py, CLI inspection and local links passed.",
+    "result": "Extended chose ja s ɯ and compact ja s u. Both measured 349.23 Hz. Singer restoration mix matched. Vowel-only edit preserved preceding PCM and matched fresh lead. Held vowels, unavailable whole sequences and mapping fallback checked by inspection.",
+    "unverified": "General language accuracy, naturalness, commercial DAWs and real-time operation untested. No blocker in this subset.",
+    "next": "Run python examples/sdk/offline-singing/check_ranked.py with sdk/python/src on PYTHONPATH. Verify ranked pronunciation switching on a mixed-language score with independent voice preferences."
+  },
   "offlineSingingOnset": {
     "branch": "develop",
     "verifiedCommit": "53f9f5496977209ac932983e905bca4daa1e6efa",
