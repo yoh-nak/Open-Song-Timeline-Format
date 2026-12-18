@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAspirate": {
+    "branch": "develop",
+    "verifiedCommit": "ebed26b10ba26149af6f76d00c18d8ccd2da1575",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --aspirate in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/aspirate.md",
+    "checks": "check_aspirate.py, check_vibrato.py, check_nasal_n.py, check_sibilant.py and relative guide links and anchors passed",
+    "result": "48 kHz haha.ostf h onset frames 21000/72000, vowel frames 24000/78000. Vowel 2 measured 349.23 Hz. Two exact vowel checkpoint resumes, strict rejection without h, compact/extended placement, lower reuse, 18 ms anticipation bound and exact incremental mix. RMS-matched hana.wav vs unsupported silence in legacy.wav.",
+    "unverified": "Listening, automatic Japanese allophones, broader multilingual use, third-party engines, real time and conversions. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_aspirate.py with sdk/python/src on PYTHONPATH. Develop timed IPA ɸ for ふ and contrast with h using matched vowel gates."
+  },
   "offlineSingingVibrato": {
     "branch": "develop",
     "verifiedCommit": "1ad1c651fb98c995e8ab2e06a397062311fa37c4",
