@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingGradualRelease": {
+    "branch": "develop",
+    "verifiedCommit": "cc22f7a7cd7b09c5630ff9b49fbf25ed9cd567d8",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --gradual-release",
+    "guide": "examples/sdk/offline-singing/gradual-release.md",
+    "checks": "check_gradual_release.py and check_breath_release.py passed. Links, measured ranges and both 48 kHz WAV lengths verified.",
+    "result": "99.5 to 100 ms edit, six vowels in two voices. Relative waveform difference fell from 6.40–12.62% to 0.95–1.66%. All 72 fixed-gap probes improved, 12 gapless controls unchanged. Four exact resumes and partial pitch mix.",
+    "unverified": "Listening, automatic language handling, external engines and real time. No SDK API or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_gradual_release.py. Assess connected lyrics and repeated short phrases with rest-dependent expression."
+  },
   "offlineSingingBreathRelease": {
     "branch": "develop",
     "verifiedCommit": "48a680eb2f71251cb5ff236c46be27c8fa9ff613",
