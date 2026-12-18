@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_close_join.py) · [Engine](continuous.py) · [Close vowels](close-support.md) · [50 ms + vibrato](short-vibrato.md) · [Index](README.md)
+[Example](check_close_join.py) · [Engine](continuous.py) · [Close vowels](close-support.md) · [50 ms + vibrato](short-vibrato.md) · [25 ms](vowel-chain.md) · [Index](README.md)
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"
@@ -34,19 +34,19 @@ compact | 79 → 75 | 8.50 | 0.44 | 7900, 7835, 7700, 7565, 7500
 <a id="ja"></a>
 ## 日本語
 
-「み」を伸ばし、同音の分割と音程の上げ下げを比べます。各組で主旋律の実効値をそろえました。B は同じ歌詞単位の母音が両側で50 ms以上続き、同音かレガートでつながる場合に共鳴を保ちます。歌い直しやピッチカーブを指定した境界は対象外です。同じ高さで3音に分けた主旋律は1音で伸ばした場合と全サンプルが一致しました。表は上行・下行の5地点で測った基音の音量幅と音程です。自然さは未試聴です。
+「み」を伸ばし、同音の分割と音程の上げ下げを比べます。各組で主旋律の実効値をそろえました。B は同じ歌詞単位の母音が連続し、同音かレガートでつながる場合に共鳴を保ちます。歌い直しやピッチカーブを指定した境界は対象外です。同じ高さで3音に分けた主旋律は1音で伸ばした場合と全サンプルが一致しました。表は上行・下行の5地点で測った基音の音量幅と音程です。自然さは未試聴です。
 
 <a id="en"></a>
 ## English
 
-Compare the RMS-matched lead pairs for breaks while holding み. B carries two filter samples across contiguous instances of the same close vowel in one lyric unit, at equal pitch or during a legato glide. Both sides must last at least 50 ms. Reattacks and authored pitch curves stay separate. The new +close-join/1 checkpoint suffix adds 17 bytes. A single held note and three equal notes produced identical lead PCM. The table measures the fundamental at five points around each glide, before loudness matching. The search covers MIDI 74–80. Listening is pending.
+Compare the RMS-matched lead pairs for breaks while holding み. B carries two filter samples across contiguous instances of the same close vowel in one lyric unit, at equal pitch or during a legato glide. Depth follows the combined duration. Reattacks and authored pitch curves stay separate. The +close-join/2 checkpoint suffix adds 18 bytes. A single held note and three equal notes produced identical lead PCM. The table measures the fundamental at five points around each glide, before loudness matching. The search covers MIDI 74–80. Listening is pending.
 
 <a id="es"></a>
 ## Español
 
-Compare las voces principales con el mismo nivel RMS. B mantiene la resonancia de una misma vocal dentro de una unidad de letra si cada tramo dura al menos 50 ms, al unísono o en legato. Excluye los nuevos ataques y las curvas de afinación explícitas. Una nota y tres notas iguales dieron muestras idénticas. La tabla muestra la variación del nivel de la fundamental y la afinación en cinco puntos. Falta la evaluación auditiva.
+Compare las voces principales con el mismo nivel RMS. B mantiene la resonancia de una misma vocal dentro de una unidad de letra, al unísono o en legato. Excluye los nuevos ataques y las curvas de afinación explícitas. Una nota y tres notas iguales dieron muestras idénticas. La tabla muestra la variación del nivel de la fundamental y la afinación en cinco puntos. Falta la evaluación auditiva.
 
 <a id="zh"></a>
 ## 简体中文
 
-比较均方根电平匹配的主唱，留意延长「み」时是否出现断音。B 在同一歌词单元、同一元音、两侧各至少 50 ms 的同音或连唱处延续共鸣。重新起音和指定音高曲线的边界除外。单音与三个同音的主唱采样完全一致。表中列出上行和下行五个位置的基频电平变化范围与音高。尚未试听评估。
+比较均方根电平匹配的主唱，留意延长「み」时是否出现断音。B 在同一歌词单元、同一元音 的同音或连唱处延续共鸣。重新起音和指定音高曲线的边界除外。单音与三个同音的主唱采样完全一致。表中列出上行和下行五个位置的基频电平变化范围与音高。尚未试听评估。
