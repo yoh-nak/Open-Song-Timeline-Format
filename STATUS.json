@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSlideClose": {
+    "branch": "develop",
+    "verifiedCommit": "e3e27c43e41b29f53806fbca8c09550333eae29b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --syllable-slide --close-join --vowel-blend",
+    "guide": "examples/sdk/offline-singing/slide-close.md",
+    "checks": "check_slide_close.py, check_syllable_slide.py and check_graded_close.py passed. Checked guide links, anchors and table against measurements.json.",
+    "result": "u i u, MIDI 81/79/81, 2 profiles. Descending boundary 10 ms RMS rose 4.72 and 3.77 dB. Local peak within 12 cents at 20 samples of the pitch trajectory. Restart PCM and checkpoints matched. Partial edit and reused harmony matched fresh mix.",
+    "unverified": "Listening, language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_slide_close.py. Probe the 100 ms slide duration threshold."
+  },
   "offlineSingingGradedClose": {
     "branch": "develop",
     "verifiedCommit": "ddd0cde07ae45b879d427f60ceb509d37ece7dd5",
