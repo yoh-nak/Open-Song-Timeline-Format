@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAffricateClock": {
+    "branch": "develop",
+    "verifiedCommit": "708d6b56960aa542155ef3f371c407aade9eb4cc",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --friction-clock with --affricate-ts or --affricate-tch",
+    "guide": "examples/sdk/offline-singing/affricate-clock.md",
+    "checks": "check_affricate_clock.py, check_friction_clock.py, check_affricate_ts.py and check_affricate_tch.py passed. Guide links and anchors checked.",
+    "result": "Two profiles, four repetitions per affricate. Absolute normalized dot product max 0.30523 in first 4 ms and 0.09096 in hiss vs above 0.9999 before. Unchanged closure, vowel PCM and checkpoints. Negative preroll, resumes, harmony reuse and exact partial mixes verified.",
+    "unverified": "Listening, general language coverage, external engine and real-time evaluation. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_affricate_clock.py. Check repeated unvoiced stops /p t k/ for burst variation and preservation of release airflow."
+  },
   "offlineSingingShClock": {
     "branch": "develop",
     "verifiedCommit": "32a98ca33117dce52a3f0b7aeee59fe17c3f2c2a",
