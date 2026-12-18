@@ -82,6 +82,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 
 En el ejemplo de 48 kHz los 300 ms centrales pasaron de 440,02 a 523,28 Hz. Los primeros y últimos 100 ms conservaron cada muestra. El objetivo JSON es una predicción. Mide la salida por separado.
 
+<a id="pitch-shift-v1--preview-and-apply-a-vocal-range"></a>
 <a id="pitch-range-v1"></a>
 ### pitch-shift v1 — Previsualizar y aplicar un cambio de tono
 

@@ -1,4 +1,14 @@
 {
+  "pitchRangeV1": {
+    "branch": "develop",
+    "verifiedCommit": "a74088f097168d8adf92cc244b3c2a1fe846d25a",
+    "scope": "Offline pitch-shift v1 JSON subprocess for steady mono PCM16. No SDK public export, format or release change.",
+    "entry": "sdk/portable-dsp/examples/c-api/pitch_range.py",
+    "evidence": "sdk/portable-dsp/examples/c-api/pitch_range_voice.json",
+    "checks": "Windows Python 3.12.14. Six shift and thirteen pitch tests passed. Four recorded takes, 16 interior windows, mean absolute shift error 0.792 cents, max 3.489. All eight seam step changes zero, duration, preview and outside PCM exact. Unstable excerpt rejected. Host example produced the expected output extent and exterior samples.",
+    "limitations": "One singer, no listening panel or third-party DAW integration test. Neither vibrato nor formant preservation added. Existing diagrams still illustrate the same PCM frame axis.",
+    "next": "Repeat on more independent singers and listen to blind boundary comparisons. python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1"
+  },
   "scoreRecognition": {
     "branch": "develop",
     "base": "b6772ecbc",

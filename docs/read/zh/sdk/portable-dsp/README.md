@@ -82,6 +82,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 
 在 48 kHz 示例中，中间 300 毫秒从 440.02 Hz 升至 523.28 Hz。首尾各 100 毫秒的采样值完全相同。JSON 目标值是预测值，请单独测量输出。
 
+<a id="pitch-shift-v1--preview-and-apply-a-vocal-range"></a>
 <a id="pitch-range-v1"></a>
 ### pitch-shift v1 — 预听并应用单音歌唱选区移调
 
