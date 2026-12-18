@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBilabial": {
+    "branch": "develop",
+    "verifiedCommit": "43add5755c492c76b060be74d77953ca11d687a0",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --bilabial in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/bilabial.md",
+    "checks": "check_bilabial.py, check_aspirate.py, check_sibilant.py, check_vibrato.py, relative guide links and anchors passed",
+    "result": "48 kHz fufu.ostf 4–12 kHz share 31.82/53.48% vs h 0.18/0.68%. Vowel checkpoint resumes, legacy h PCM, strict diagnostics, explicit compact mapping, exact partial mix and winter.ostf lower PCM equality verified.",
+    "unverified": "Listening, automatic pronunciation, broader multilingual use, third-party engines, real time and conversions. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_bilabial.py with sdk/python/src on PYTHONPATH. Shape phrase dynamics on winter.ostf and compare sustained vowel level, pitch and ending against the matched control."
+  },
   "offlineSingingAspirate": {
     "branch": "develop",
     "verifiedCommit": "ebed26b10ba26149af6f76d00c18d8ccd2da1575",
