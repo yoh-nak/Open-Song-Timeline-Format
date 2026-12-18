@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelHold": {
+    "branch": "develop",
+    "verifiedCommit": "a914e595cb65ab50e6fa5407be752d81978e2f3a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-join curvejoin5/curveblend5",
+    "guide": "examples/sdk/offline-singing/vowel-hold.md",
+    "checks": "check_vowel_hold.py, check_bend_hold.py and check_native_curve.py passed. Guide links and measured table checked.",
+    "result": "Spanish i to Mandarin y at frame 156000. F0 -28.39 to -13.32 and -30.48 to -12.92 dBFS. Exact zero-curve equivalence, boundary resumes and partial mixes in two singers. Renderer probes on both sides of i/y and i/u retained gap, namespace, reattack and one-cent guards.",
+    "unverified": "Listening, language accuracy, tones, external engines and real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vowel_hold.py. Examine close vowel changes on consecutive plain notes with equal pitches."
+  },
   "offlineSingingBendHold": {
     "branch": "develop",
     "verifiedCommit": "cb61854074a5c346d1246540deddae60409145f6",
