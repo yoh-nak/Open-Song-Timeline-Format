@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMoraNasal": {
+    "branch": "develop",
+    "verifiedCommit": "5b53e0e90d566435e288ab9a4f3c4f32263d0373",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --mora-nasal",
+    "guide": "examples/sdk/offline-singing/mora-nasal.md",
+    "checks": "check_mora_nasal.py, check_nasal_n.py, check_nasal_blend.py, check_syllable_slide.py, guide links and measured values passed locally.",
+    "result": "あおいほん explicit IPA ɴ, 48 kHz both voices [204000,252000), lead 329.63 Hz at 100–150 ms. Unsupported event rejected, matched leads, exact saved-state resumes and partial mix. Last 10 ms before nasal RMS close 5568 vs sweep 7716.",
+    "unverified": "Listening, general language coverage, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_mora_nasal.py. Test a medial nasal opening into a vowel across singers and measure the release."
+  },
   "offlineSingingGlideBalance": {
     "branch": "develop",
     "verifiedCommit": "0695c8881dc3537e06e154e63ab6f1c2f0c30575",
