@@ -37,6 +37,7 @@ Consultar partituras, notas, tiempos e historial
 | [DraftTimeMapEvaluation](#drafttimemapevaluation) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
 | [evaluate_draft_core_time_map](#evaluate_draft_core_time_map) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
 | [evaluate_draft_ostfp_time_map](#evaluate_draft_ostfp_time_map) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [export_notation_multi_measure_rests](#export_notation_multi_measure_rests) | Comprobar los grupos de silencios antes de exportar | Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice. |
 | [inspect_core](#inspect_core) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
 | [inspect_core_migration_source](#inspect_core_migration_source) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
 | [inspect_native_core_candidate](#inspect_native_core_candidate) | Abre una partitura suelta específicamente como Core 6.0.0. | Examina la cabecera y el alcance compatible y recupera los bytes originales y la información básica. |
@@ -756,6 +757,28 @@ evaluate_draft_ostfp_time_map(source: bytes | bytearray, limits: OstfpLimits, ma
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
+## export_notation_multi_measure_rests
+
+[EN](../../../../en/sdk/reference/python/score.md#export_notation_multi_measure_rests) · [JA](../../../../ja/sdk/reference/python/score.md#export_notation_multi_measure_rests) · [ZH](../../../../zh/sdk/reference/python/score.md#export_notation_multi_measure_rests)
+
+**Cuándo usarla**　Comprobar los grupos de silencios antes de exportar.
+
+**Qué se obtiene**　Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Exporta silencios de varios compases para la edición elegida e informa de la pérdida visual.
+
+~~~python
+export_notation_multi_measure_rests(source: bytes | bytearray, target: str, allow_display_loss: bool=False) -> tuple[ByteSequence | None, tuple[str, ...]]
+~~~
+
+**Llamada** `export_notation_multi_measure_rests(source, target, allow_display_loss)`
+
+**Devuelve** `tuple[ByteSequence | None, tuple[str, ...]]`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1299) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/multi-rests.py#L22)
+
 ## inspect_core
 
 [EN](../../../../en/sdk/reference/python/score.md#inspect_core) · [JA](../../../../ja/sdk/reference/python/score.md#inspect_core) · [ZH](../../../../zh/sdk/reference/python/score.md#inspect_core)
@@ -1160,7 +1183,7 @@ read_notation_multi_measure_rests(source: bytes | bytearray) -> tuple[tuple[int,
 
 **Devuelve** `tuple[tuple[int, int], ...]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1295) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/multi-rests.py#L20)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1294) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/compatibility.py#L83)
 
 ## remove_core_subtitle
 
@@ -1314,7 +1337,7 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1193) · [Contrato de la operación](../../API_REFERENCE.md#beams-by-beat) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.py#L14)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1192) · [Contrato de la operación](../../API_REFERENCE.md#beams-by-beat) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.py#L14)
 
 ## stage_notation_courtesy_accidentals
 
@@ -1336,7 +1359,7 @@ stage_notation_courtesy_accidentals(source: bytes | bytearray, courtesy: Sequenc
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1261) · [Contrato de la operación](../../API_REFERENCE.md#courtesy-accidentals) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1260) · [Contrato de la operación](../../API_REFERENCE.md#courtesy-accidentals) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
 
 ## stage_notation_ending
 
@@ -1358,7 +1381,7 @@ stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int, right_bar
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1204) · [Contrato de la operación](../../API_REFERENCE.md#closing-measures-and-barlines) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/ending.py#L18)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1203) · [Contrato de la operación](../../API_REFERENCE.md#closing-measures-and-barlines) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/ending.py#L18)
 
 ## stage_notation_grace_notes
 
@@ -1380,7 +1403,7 @@ stage_notation_grace_notes(source: bytes | bytearray, graces: Sequence[tuple[str
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1252) · [Contrato de la operación](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/grace.py#L18)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1251) · [Contrato de la operación](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/grace.py#L18)
 
 ## stage_notation_jump
 
@@ -1402,7 +1425,7 @@ stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1222) · [Contrato de la operación](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/jump.py#L17)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1221) · [Contrato de la operación](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/jump.py#L17)
 
 ## stage_notation_marks
 
@@ -1424,7 +1447,7 @@ stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]]
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1234) · [Contrato de la operación](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/marks.py#L19)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1233) · [Contrato de la operación](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/compatibility.py#L86)
 
 ## stage_notation_melody
 
@@ -1446,7 +1469,7 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1144) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1143) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_notation_multi_measure_rests
 
@@ -1468,7 +1491,7 @@ stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequence[t
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1287) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/multi-rests.py#L19)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1286) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/compatibility.py#L85)
 
 ## stage_notation_phrasing
 
@@ -1490,7 +1513,7 @@ stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[str, 
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1243) · [Contrato de la operación](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1242) · [Contrato de la operación](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
 
 ## stage_notation_repeats
 
@@ -1512,7 +1535,7 @@ stage_notation_repeats(source: bytes | bytearray, repeats: Sequence[tuple[int, i
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1213) · [Contrato de la operación](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1212) · [Contrato de la operación](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
 
 ## stage_notation_rests
 
@@ -1534,7 +1557,7 @@ stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, 
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1279) · [Contrato de la operación](../../API_REFERENCE.md#split-and-combine-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/rests.py#L17)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1278) · [Contrato de la operación](../../API_REFERENCE.md#split-and-combine-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/rests.py#L17)
 
 ## stage_notation_spelling
 
@@ -1556,7 +1579,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1169) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.py#L15)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1168) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.py#L15)
 
 ## stage_notation_splits
 
@@ -1578,7 +1601,7 @@ stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str, int
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1271) · [Contrato de la operación](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/splits.py#L16)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1270) · [Contrato de la operación](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/splits.py#L16)
 
 ## stage_notation_transposition
 
@@ -1600,7 +1623,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1177) · [Contrato de la operación](../../API_REFERENCE.md#transposing-instruments) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/transpose.py#L14)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1176) · [Contrato de la operación](../../API_REFERENCE.md#transposing-instruments) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/transpose.py#L14)
 
 ## stage_piano_score
 
@@ -1622,7 +1645,7 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1154) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.py#L22)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1153) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.py#L22)
 
 ## validate_candidate_core_take_groups
 

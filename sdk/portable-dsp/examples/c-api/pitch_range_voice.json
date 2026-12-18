@@ -1,0 +1,158 @@
+{
+  "sourceDirectory": "https://raw.githubusercontent.com/vocobox/human-voice-dataset/77248fc69fd93c40a69d49c0cade4144c5d7a9f4/data/voices/martin/notes/exports/mono/",
+  "description": "One singer, four recorded takes. Selected steady windows only. Boundary tests are waveform checks, not listening results.",
+  "results": [
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "015bd7c8e36f62301886faed572073bff0aae3330ad92471b168bc9b70d076e1",
+      "startFrame": 17646,
+      "frameCount": 7728,
+      "cents": 200,
+      "file": "A3.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 52022,
+      "outputFrames": 52022,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 109.802,
+      "pitchErrorsCents": [
+        0.352,
+        -0.83,
+        0.082,
+        0.129
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 804,
+      "fadePeakStepsBeforeAfter": [
+        [
+          410,
+          400
+        ],
+        [
+          372,
+          400
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "6380ade77803daf4355cc088c7d64dccef08d32c689a8686a1ff1bb7cf2a213c",
+      "startFrame": 16542,
+      "frameCount": 7728,
+      "cents": -200,
+      "file": "A3-2.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 47936,
+      "outputFrames": 47936,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 109.753,
+      "pitchErrorsCents": [
+        2.067,
+        -0.59,
+        -0.018,
+        -3.489
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 804,
+      "fadePeakStepsBeforeAfter": [
+        [
+          365,
+          214
+        ],
+        [
+          336,
+          269
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "b8e4edd886d077cb69e6bbb41637d6ab25763c9d950f8cccf589c4f63c178da6",
+      "startFrame": 13230,
+      "frameCount": 7728,
+      "cents": 200,
+      "file": "A3-3.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 45657,
+      "outputFrames": 45657,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 109.575,
+      "pitchErrorsCents": [
+        0.077,
+        0.32,
+        1.377,
+        0.605
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 805,
+      "fadePeakStepsBeforeAfter": [
+        [
+          414,
+          365
+        ],
+        [
+          370,
+          291
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "f2a55affdd66a7a23abd8c06079b56089ca6e5925f3012204430c73965810057",
+      "startFrame": 24270,
+      "frameCount": 7728,
+      "cents": -200,
+      "file": "A3-4.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 44557,
+      "outputFrames": 44557,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 108.91,
+      "pitchErrorsCents": [
+        -1.106,
+        -0.087,
+        0.535,
+        1.015
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 810,
+      "fadePeakStepsBeforeAfter": [
+        [
+          348,
+          334
+        ],
+        [
+          267,
+          198
+        ]
+      ]
+    }
+  ]
+}

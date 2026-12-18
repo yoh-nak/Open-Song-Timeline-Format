@@ -10,6 +10,66 @@
 
 在 OSTF 仓库根目录执行 `python tools/package_source.py --portable-dsp`，可将已提交的 Portable DSP 源码打包为独立 ZIP。解压后从其根目录按下文构建。`SOURCE.json` 记录源提交，`SHA256SUMS.txt` 记录成员文件的校验值。
 
+<a id="offline-reverb"></a>
+<a id="reproduce-hall-and-reverse-reverb-offline"></a>
+## 离线复现普通混响与 Reverse Reverb
+
+解压开发版 ZIP 后使用 Ninja 和新的安装目录。独立示例仅链接已安装的 Core。最后一行可选，用 Python 3 在新目录中生成 dry.wav、hall.wav 和 reverse.wav。Windows 下请给 reverb_check 加上 .exe。
+
+[offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)
+
+```sh
+cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix "$PWD/install"
+cmake -G Ninja -S examples/reverb-consumer -B check -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build check
+ctest --test-dir check -V
+python examples/reverb-consumer/listen.py check/reverb_check listen
+```
+
+```cpp
+#include <portable_dsp/offline_reverb.hpp>
+// namespace portable_dsp
+bool render_offline_reverb(const ReverbPlan&, ReverbInput, ReverbOutput&, ReverbInput key = {});
+bool save_reverb_plan(const ReverbPlan&, std::string&);
+bool restore_reverb_plan(std::string_view, ReverbPlan&);
+```
+
+<a id="input-and-output"></a>
+### 输入与输出
+
+提供完整的 48 kHz 单声道或立体声交错 float 缓冲区，取值 [−1,1]。只处理预先读取的区间 [first, first+count)。单声道复制到左右声道，输出为不限幅的立体声。空区间、越界、非法采样或接线错误返回 false 并保留原输出。内存分配异常会向上传递。
+
+<a id="sidechain"></a>
+### 侧链
+
+仅在启用 duck_wet 时传入采样率和总帧数相同的单声道或立体声控制信号。反向处理时控制信号仍沿原时间轴前进。仅压低选区内的混响（−24 dBFS，4 比 1，启动和释放均为零）。满幅控制信号使混响降低 18 dB，干声保持 0.0875。
+
+<a id="latency-and-dry-placement"></a>
+### 延迟和干声位置
+
+两种模式均需预先取得完整区间。仅反转混响路径。用有符号时间把输出放在 first − dry_offset_frames。允许负起点，或用 keep_length 裁剪至选区。对齐后干声延迟为零，反射相距 25 ms。下表在 [97,9698) 的 4897 帧放置脉冲测得。
+
+```text
+48 kHz        dry_offset_frames   dry    nearest wet   tail_frames
+Hall                          0    4800         6000         78030
+Reverse                   78030   82830        81630             0
+Reverse keep_length           0    4800         3600             0
+```
+
+<a id="tail-length"></a>
+### 混响长度
+
+B = decay_cs × 480 + pre_ms × 48 + 4830 帧。普通模式加在末尾，反向模式加在开头。启用 keep_length 或混合量为零时 B 为零。150/25/650 时输出 87631 帧。左侧混响在 100 ms 窗口内的均方根从 0.00354002 降至远端的 0.000000505。导出范围不保证完全静音或精确的 RT60。
+
+<a id="save-and-restore"></a>
+### 保存与恢复
+
+ASCII 格式 portable-dsp.offline-hall/1 用空格分隔整数 first、count、reverse、keep、duck、decay_cs（20–600）、pre_ms（0–200）、mix_permille（0–1000）。请重新提供音频与侧链。未保存运行中的状态。同一构建的独立进程在每个方向均复现了完全相同的 701048 字节。
+
+**仅支持离线处理。实时支持需要另行在真实宿主中测试分块、自动化、重置、跳转和处理期限。这些测试尚未进行。**
+
 <a id="shift-a-steady-note-in-a-wav"></a>
 ## 移调 WAV 中的持续音
 
@@ -21,6 +81,38 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 ```
 
 在 48 kHz 示例中，中间 300 毫秒从 440.02 Hz 升至 523.28 Hz。首尾各 100 毫秒的采样值完全相同。JSON 目标值是预测值，请单独测量输出。
+
+<a id="pitch-shift-v1--preview-and-apply-a-vocal-range"></a>
+<a id="pitch-range-v1"></a>
+### pitch-shift v1 — 预听并应用单音歌唱选区移调
+
+离线启动 `pitch_range.py`，传入原始 WAV 路径，从标准输入读取一个 UTF-8 JSON 对象（最多 4096 字节，键不可重复）。应用时追加新的输出路径，将 `action` 改为 `apply` 并添加返回的 `previewId`，其他字段保持不变。`sourceSha256` 是整个原文件的 SHA-256 小写十六进制值。每次调用都对同一份私有副本计算哈希并处理。采纳前应核对片段绑定。ID 绑定测量值、编辑条件和 PCM，不授予权限。
+
+从零开始以整数帧指定 `[startFrame, startFrame + frameCount)`。单声道 PCM16，采样率 R 为 16000–48000 Hz。在文件内选取 W = 4 × ceil(R/80) 至 R 帧。`cents` 是 −600 至 600 的有限数，频率比为 2^(cents/1200)。零音分也检查音高。保留采样率、总帧数、选区外 PCM 及两端样本。处理信号权重为 min(1, 距最近端点的帧数 / (2P))，P 为周期帧数中位数。不保留附加块或共振峰。
+
+共用 `analyze_pcm_window` 对声道 0 测量，宽度 W 的窗口从头到尾均匀分布，步长不超过 W/2。去均值 RMS < 0.001、无周期、基频超出 80–1000 Hz、周期性 < 0.95 或偏离 R/P 超过 15 音分均拒绝。`windows` 保留原测量值，`targetPitchHz` 是预测值。预听通过标准输出返回元数据和选区 `pcm16leBase64`。应用时重新计算并核对 ID 后新建完整 WAV。失败时退出码 2，标准错误 JSON 返回 `stale-source`、`stale-preview`、`destination-exists` 或分析原因及 `window`。
+
+```python
+import hashlib, json, pathlib, subprocess, sys
+source = pathlib.Path("examples/sdk/anchored-sustain/source.wav")
+command = [sys.executable, "sdk/portable-dsp/examples/c-api/pitch_range.py", str(source)]
+request = dict(operation="pitch-shift", version=1, action="preview",
+               sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+               startFrame=4800, frameCount=14400, cents=300)
+preview = json.loads(subprocess.check_output(command, input=json.dumps(request).encode()))
+print(preview["sourcePitchHz"], preview["targetPitchHz"])
+if input("Apply? [y/N] ") == "y":
+    request.update(action="apply", previewId=preview["previewId"])
+    subprocess.run(command + ["reviewed.wav"], input=json.dumps(request).encode(), check=True)
+```
+
+一位歌手的四次录音，每段 7728 帧，44.1 kHz，移调 ±200 音分。16 个内部窗口的平均绝对误差为 0.792 音分，最大 3.489。8 处接缝的阶跃均无变化。淡入淡出区相邻差峰值比最高为 1.08。未做听感评估。可用验证 JSON 中 `sourceDirectory` 的四个文件重测。
+
+[PCM / JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_range_voice.json) · [Human Voice Dataset](https://github.com/vocobox/human-voice-dataset/tree/77248fc69fd93c40a69d49c0cade4144c5d7a9f4)
+
+```sh
+python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
+```
 
 <a id="build-and-run"></a>
 ## 构建与运行
@@ -4934,6 +5026,48 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 ```
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
+
+<a id="compare-loudness-reports-between-hosts"></a>
+## 在不同工作站之间比较响度报告
+
+使用相同的单声道或左右立体声 PCM，在 44100 或 48000 Hz 下选择相同的源帧区间。区间起点重置滤波器，不重采样或混合声道。--report 添加测量条件和所选交错小端 float32 PCM 的 SHA-256。比较完整报告时音频、时钟、区间和单位必须一致。示例输出候选值减去参考值。仅允许双方同时缺失，不自动判定合格。
+
+重新编译后从 sdk/portable-dsp 运行。第一条命令测量一秒，第二条测量整段录音。峰值检查使用 NumPy 2.3.5。录音需另行获取。
+
+```sh
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report --start-frame 441 --frame-count 44100
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report > candidate.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json candidate.json
+python examples/c-api/check_peak_44100.py ./loudness_meter timp_snare.wav
+python examples/c-api/check_legacy_loudness.py ./previous_meter ./loudness_meter
+```
+
+```text
+portable-dsp.loudness/1    loudness-v1.json
+portable_dsp::LoudnessMeter
+  static capabilities(uint32_t hz, unsigned channels) -> Capabilities { playback, offline }
+  reset_selection(uint32_t rate_hz, unsigned channels, uint64_t start_frame, uint32_t max_frames) -> bool
+  progress() const -> optional<Progress>
+  read_live() const -> optional<Reading>
+  read() const -> optional<Reading>
+  read_range() const -> Range
+
+bit    1 M    2 S    4 maxima    8 sample_peak    16 true_peak    32 I    64 LRA
+       |------------ playback 31 ---------------------------|
+       |---------------------- offline 127 ---------------------------------|
+
+timp_snare.wav     44100 Hz   LR   [0,101788)
+[0 ------------------------ 101430)       100 ms / 10 ms
+[0 -------------------------------- 101788) PCM
+M -94.3993 LUFS    I -19.5549 LUFS    S null    LRA null
+sample 0.798859 linearFS    true 0.800568 linearFS    -1.932035 dBTP
+```
+
+[VSCO-2-CE · timp_snare.wav](https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Miscellania%20Raw/Misc%201/timp_snare.wav) · [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+
+不支持的采样率或声道数返回两个零掩码。播放前完成准备，同一线程依次调用不分配内存的 push 和 read_live。快照将当前位置视作末尾，在滤波器副本上补零计算峰值。播放中不提供整体响度及通过门限的块数。离线使用 read 获取整体响度，read_range 获取 LRA。未验证宿主的实时期限。
+
+Progress 以源帧表示从 start_frame 到 limit_end（指定上限）和 processed_end（已接收末尾）的左闭右开区间。拒绝输入不推进位置。loudness_end 和 maxima_end 表示完成的 100 和 10 毫秒步长末尾。Reading 仍使用选区相对位置。输入前无读数，空 WAV 选区报错。静音时线性峰值为零，dBTP 为空。静音或不足一窗时响度及对应位置为空。M 和 I 至少需要 400 毫秒，S 和 LRA 至少需要 3 秒。没有窗口通过门限时汇总值为空，只有一个有效窗口时 LRA 为 0 LU。与独立的 64 倍 FFT 插值相比，录音差值为 0.005879 dB，五个偏移脉冲的最大差值为 0.137762 dB。
 
 <a id="measure-at-the-source-sample-rate"></a>
 ## 按原始采样率测量

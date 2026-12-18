@@ -1,6 +1,18 @@
 # 開発引き継ぎ記録
 
+[HPSSの持続音・打楽器成分](../sdk/source-separation/README.md) を Windows x64 の移設済み共有・静的ライブラリで検証。独立Cホストで16 kHzのステレオ2,880,037フレームを44分割し、両出力が一括処理とビット一致。3地点のキャンセル、読取不足、書込拒否を確認。合成打音から持続音側への漏れは−3.69 dB。実録音と他OSは未検証。 develop で次は Linux と macOS の ctest --test-dir build-client -C Release -V を実施する。
+
+[単音歌唱の範囲編集](../sdk/portable-dsp/README.md#pitch-range-v1) を develop の a74088f09 で検証。Windows で編集6件と解析13件が通過。歌手1名の4テイクで平均絶対誤差0.792セント、最大3.489セント。境界8か所で段差の変化はなく、全長と区間外PCMが一致した。聴感と各DAWでの実機確認は未実施。次は複数歌手で境界のブラインド試聴を行う。
+
+[PDF楽譜の確認と修正](../examples/sdk/score-recognition/README.md) を develop で実装。Windows で python examples/sdk/score-recognition/verify.py を実行し、ベクターと模擬スキャンで2小節の7音と1休符、臨時記号、未読・競合の拒否、修正後のCore候補のバイト一致を確認。実機スキャンと外部製エンジンは未検証。次は権利確認済みの実機画像で検証する。
+
+[範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
+
+[オフライン歌声接続例](../examples/sdk/offline-singing/README.md) を Windows で検証。Python と Node.js の2系統で先行子音、テンポ変更、2声のPCM配置と音高変化を確認。検査音を使用し、歌唱品質・多言語の読み・実時間処理は未評価。次は遅延補正を検証する。
+
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
+
+公開仕様 OSTF 6.0.0 と開発仕様 D6-113 を同じ8ファイルで検証しました。公開 SDK 1.1.25 と開発版で再オープンし、2声、8小節、拍子変更、反復後の発音位置を確認しました。開発版は旧拡張を保持し、明示的な移行と表示損失の診断に対応します。
 
 長休符をSDK独自の拡張から標準の範囲記号へ移行し、両SDKで旧スコアの読み込みと新しいスコアの一致を確認しました。
 
@@ -462,6 +474,18 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 左右出力を同じコールバック境界で採取できるようにした。48 kHzのデバイス再生では、REAPERとTransitで先頭から32,765フレームの左右PCMが参照にバイト一致した。処理本体の最長時間はREAPERが4.4マイクロ秒、Transitが3.7マイクロ秒だった。44.1 kHzのソフトウェア再生でも共通28,669フレームの左右が一致した。49ファイルの受入ZIPを別の場所で再検証し、右出力の改変・切り詰めとデバイス記録欠落を拒否した。今回の測定地点はプラグイン出力で、物理出力とDAW全体の処理期限は未検証。
 
 48 kHzで同じ再生のVST3出力とWASAPIプロセスループバックを照合した。Transitでは32,765フレームの左右のサンプル値が一致し、右のバイト差はゼロの符号だけだった。REAPERではマスター出力の左右のサンプル値がVST3出力に一致したが、ループバックは先行の測定で信号範囲が928フレーム短く、マスターも収録した再測定では先頭512フレームの線形ゲインに一致した。どちらも照合区間にパケット異常フラグはなかった。45ファイルのZIPを別の場所へ展開して照合結果を再現し、厳格な照合ではREAPERを不合格とした。プロセスIDと収録準備時刻の改変も拒否した。
+
+## 2026-12-18 SDK 1.1.26を正式公開
+
+配布物6点のSHA-256が一致しました。公開済みnpmとwheelを使い、受入ZIPで再オープンとUndo後のWAV一致を確認しました。
+
+## 2026-12-18 Independent distributions
+
+[Release checklist](releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.
 
 ## 2026-12-18 受入ZIPで復元判定からUndoまで検証
 
@@ -17442,3 +17466,7 @@ WindowsでC++試験5件とWAV試験4件を通過した。EBU Loudness test set v
 EBU Loudness test set v05 © EBUを使ったTech 3342の全6件が許容差±1 LUに収まった。実番組の2音源は4.97822 LUと15.01113 LUだった。WindowsでC++試験5件とWAV試験4件を通過した。
 
 44.1 kHzと48 kHzで4種類の正弦波を比較し、短時間ラウドネスの差はすべて0.004 LU未満だった。44.1 kHzで理論値0 dBTPの正弦波は+0.0453 dBTPだった。WindowsでC++試験5件とWAV試験6件を通過し、従来の48 kHzワーカーと比較した40件でJSONがバイト単位で一致した。
+
+WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。
+
+Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの独立試験6件が通過した。オフラインの通常リバーブとReverse Reverbは別プロセスで復元後のPCMが一致し、旧デモとの差は最大でPCM24の1段階だった。リアルタイムの実ホスト試験は未実施。

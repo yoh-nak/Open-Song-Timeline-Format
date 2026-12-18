@@ -6,6 +6,60 @@ Use the standalone Portable DSP library for signal processing and sine instrumen
 
 From the OSTF checkout, `python tools/package_source.py --portable-dsp` stages the committed Portable DSP sources as a separate ZIP. Extract it, enter its enclosing directory, and use the build instructions below. `SOURCE.json` identifies the source commit. `SHA256SUMS.txt` records the member checksums.
 
+<a id="offline-reverb"></a>
+## Reproduce Hall and Reverse Reverb offline
+
+From the extracted development ZIP, use a fresh prefix and Ninja. The independent consumer links only the installed Core. The optional final command writes dry.wav, hall.wav and reverse.wav to a new directory with Python 3. On Windows append .exe to reverb_check.
+
+[offline_reverb.hpp](include/portable_dsp/offline_reverb.hpp) · [main.cpp](examples/reverb-consumer/main.cpp) · [listen.py](examples/reverb-consumer/listen.py)
+
+```sh
+cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix "$PWD/install"
+cmake -G Ninja -S examples/reverb-consumer -B check -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build check
+ctest --test-dir check -V
+python examples/reverb-consumer/listen.py check/reverb_check listen
+```
+
+```cpp
+#include <portable_dsp/offline_reverb.hpp>
+// namespace portable_dsp
+bool render_offline_reverb(const ReverbPlan&, ReverbInput, ReverbOutput&, ReverbInput key = {});
+bool save_reverb_plan(const ReverbPlan&, std::string&);
+bool restore_reverb_plan(std::string_view, ReverbPlan&);
+```
+
+### Input and output
+
+Supply complete interleaved 48 kHz mono or stereo float buffers in [−1,1]. Only the preloaded selection [first, first+count) participates. Mono feeds both channels. Output is unclipped stereo. Invalid or empty ranges, invalid samples or mismatched routing return false without replacing the destination. Allocation exceptions propagate.
+
+### Sidechain
+
+With duck_wet provide a mono or stereo key with the same rate and full frame count. Otherwise omit it. Key time runs forward even in reverse. Only selected wet audio is ducked (−24 dBFS, 4:1, zero attack and release). A full-scale key cuts wet by 18 dB and leaves dry at 0.0875.
+
+### Latency and dry placement
+
+Both renders require the entire interval in advance. Reverse flips only the wet path. Place output at first − dry_offset_frames using signed time. Allow negative starts or use keep_length to crop to the selection. Aligned latency is zero. The 25 ms reflection gap is separate. Measurements use [97,9698) with a hit at 4897.
+
+```text
+48 kHz        dry_offset_frames   dry    nearest wet   tail_frames
+Hall                          0    4800         6000         78030
+Reverse                   78030   82830        81630             0
+Reverse keep_length           0    4800         3600             0
+```
+
+### Tail length
+
+B = decay_cs × 480 + pre_ms × 48 + 4830 frames. Append B for Hall or prepend B for Reverse. B is zero with keep_length or zero mix. At 150/25/650 the output has 87631 frames. Left wet RMS in 100 ms windows falls from 0.00354002 to 0.000000505 towards the far edge. The export limit does not imply silence or exact RT60.
+
+### Save and restore
+
+ASCII portable-dsp.offline-hall/1 stores first, count, reverse, keep, duck, decay_cs (20–600), pre_ms (0–200), mix_permille (0–1000) as space-separated integers. Resupply the same audio and key. No live state is stored. Separate processes reproduced 701048 identical bytes per direction in the same build.
+
+**Offline only. Real-time support would require separate actual host tests for block partitions, automation, reset, seek and deadlines. None were run.**
+
 ## Shift a steady note in a WAV
 
 The offline Python example shifts a steady mono PCM16 selection by up to ±600 cents at 16–48 kHz. Select 50 ms to one second with a stable 80–1000 Hz fundamental. It rejects unreliable windows and variation above 15 cents from the median. It preserves frame count and unselected PCM samples. It does not copy ancillary chunks, preserve formants or execute Audio Model plans.
@@ -16,6 +70,37 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 ```
 
 In the 48 kHz example the middle 300 ms rose from 440.02 Hz to 523.28 Hz. The first and last 100 ms remained sample-identical. The JSON target is a prediction. Measure the output separately.
+
+<a id="pitch-range-v1"></a>
+### pitch-shift v1 — Preview and apply a vocal range
+
+Use `pitch_range.py` as an offline subprocess. Send one UTF-8 JSON object (≤4096 bytes, unique keys) on stdin. Supply the original WAV path for preview. For apply, add a new destination path, change `action` to `apply` and add the returned `previewId`. Keep all other fields unchanged. `sourceSha256` is lowercase SHA-256 of the entire original file. Each call hashes and reads the same private snapshot. Check the current clip binding before adopting the result. The ID binds the measurements, edit and rendered PCM. It is not authorization.
+
+Source coordinates are zero-based frames `[startFrame, startFrame + frameCount)`. Both integers are required. For mono PCM16 at rate R = 16000–48000 Hz, select W = 4 × ceil(R/80) through R frames inside the file. Signed finite `cents` in [−600,600] gives ratio 2^(cents/1200). Zero still validates pitch. Rate, total frames, exterior PCM and both endpoint samples stay exact. Linear dry/wet weight is min(1, distance to nearest selected endpoint / (2P)), with P the median period in frames. No ancillary chunk or formant preservation.
+
+Shared `analyze_pcm_window` measures channel 0 over W-frame windows evenly spaced from first to last with hop ≤ W/2. Reject any centered RMS < 0.001, missing periodic candidate, F0 outside 80–1000 Hz, periodicity < 0.95 or deviation > 15 cents from R/P. `windows` contains unchanged measurements. `targetPitchHz` is predicted. Preview returns only the edited interval as `pcm16leBase64` alongside metadata on stdout. Apply recomputes it, checks the ID and writes a fresh full WAV. Errors return exit 2 and JSON on stderr, including `stale-source`, `stale-preview`, `destination-exists` or an analysis reason with `window`.
+
+```python
+import hashlib, json, pathlib, subprocess, sys
+source = pathlib.Path("examples/sdk/anchored-sustain/source.wav")
+command = [sys.executable, "sdk/portable-dsp/examples/c-api/pitch_range.py", str(source)]
+request = dict(operation="pitch-shift", version=1, action="preview",
+               sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+               startFrame=4800, frameCount=14400, cents=300)
+preview = json.loads(subprocess.check_output(command, input=json.dumps(request).encode()))
+print(preview["sourcePitchHz"], preview["targetPitchHz"])
+if input("Apply? [y/N] ") == "y":
+    request.update(action="apply", previewId=preview["previewId"])
+    subprocess.run(command + ["reviewed.wav"], input=json.dumps(request).encode(), check=True)
+```
+
+Four selected 7,728-frame passages from one singer at 44.1 kHz, ±200 cents. Across 16 interior windows the mean absolute shift error was 0.792 cents and the maximum 3.489. All eight seam steps were unchanged. The largest fade peak step ratio was 1.08. Waveform checks cannot establish inaudibility. Run the replay with the four files from `sourceDirectory` in the evidence JSON.
+
+[PCM / JSON](examples/c-api/pitch_range_voice.json) · [Human Voice Dataset](https://github.com/vocobox/human-voice-dataset/tree/77248fc69fd93c40a69d49c0cade4144c5d7a9f4)
+
+```sh
+python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
+```
 
 ## Build and run
 
@@ -4782,6 +4867,47 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 ```
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
+
+## Compare loudness reports between hosts
+
+Use the same mono or L/R stereo PCM and select the same source frames at 44100 or 48000 Hz. Start with fresh filters, no resampling or downmix. The optional --report flag adds contract metadata and a SHA-256 of the selected interleaved little-endian float32 samples. Compare complete reports with matching clocks, intervals, audio and units. The example prints candidate minus reference. A missing value only matches another missing value. There is no automatic pass threshold.
+
+After rebuilding, run from sdk/portable-dsp. The first command measures a one-second selection. For the full recording use the second command. The peak check uses NumPy 2.3.5. The recording is supplied separately.
+
+```sh
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report --start-frame 441 --frame-count 44100
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report > candidate.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json candidate.json
+python examples/c-api/check_peak_44100.py ./loudness_meter timp_snare.wav
+python examples/c-api/check_legacy_loudness.py ./previous_meter ./loudness_meter
+```
+
+```text
+portable-dsp.loudness/1    loudness-v1.json
+portable_dsp::LoudnessMeter
+  static capabilities(uint32_t hz, unsigned channels) -> Capabilities { playback, offline }
+  reset_selection(uint32_t rate_hz, unsigned channels, uint64_t start_frame, uint32_t max_frames) -> bool
+  progress() const -> optional<Progress>
+  read_live() const -> optional<Reading>
+  read() const -> optional<Reading>
+  read_range() const -> Range
+
+bit    1 M    2 S    4 maxima    8 sample_peak    16 true_peak    32 I    64 LRA
+       |------------ playback 31 ---------------------------|
+       |---------------------- offline 127 ---------------------------------|
+
+timp_snare.wav     44100 Hz   LR   [0,101788)
+[0 ------------------------ 101430)       100 ms / 10 ms
+[0 -------------------------------- 101788) PCM
+M -94.3993 LUFS    I -19.5549 LUFS    S null    LRA null
+sample 0.798859 linearFS    true 0.800568 linearFS    -1.932035 dBTP
+```
+
+[VSCO-2-CE · timp_snare.wav](https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Miscellania%20Raw/Misc%201/timp_snare.wav) · [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+
+Unsupported rates or layouts return two zero masks. Prepare outside playback. After reset, push and read_live use no allocation. A snapshot covers the prefix as if it ended now, flushing a copy of the peak filter. Integrated loudness and gated block count are unavailable live. Use read for integrated loudness and read_range for LRA offline. Serialize access on one thread. No host deadline guarantee.
+
+Progress reports absolute half-open frame intervals from start_frame to limit_end (requested capacity) and processed_end (accepted PCM). A rejected block advances nothing. loudness_end and maxima_end mark complete 100 and 10 ms hops. Legacy Reading offsets are relative to the selection. Empty input gives no reading and empty WAV selections are rejected. Silence gives zero linear peaks and null dBTP. Missing or silent windows yield null loudness and positions. M and I require 400 ms, S and LRA require 3 s. No surviving gate gives null aggregate. One retained LRA window gives 0 LU. The 64× FFT estimate differed by 0.005879 dB on this recording and at most 0.137762 dB on five shifted pulses.
 
 ## Measure at the source sample rate
 

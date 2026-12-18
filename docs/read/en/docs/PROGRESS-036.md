@@ -6,6 +6,18 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
 
+[HPSS sustained and percussive components](../sdk/source-separation/README.md) passed on relocated Windows x64 shared and static libraries. An independent C host processed 2,880,037 stereo frames at 16 kHz in 44 blocks, with both outputs bit-identical to whole-clip processing. Three cancellation points, short reads and refused writes passed. Synthetic-hit leakage into sustained output was −3.69 dB. Recordings and other OSs remain untested. Next, run ctest --test-dir build-client -C Release -V on Linux and macOS.
+
+[Monophonic vocal range editing](../sdk/portable-dsp/README.md#pitch-range-v1) was verified on develop at a74088f09. Six edits and thirteen analyses passed on Windows. Four takes by one singer gave a mean absolute error of 0.792 cents and a maximum of 3.489. All eight boundaries kept the same step size, and duration and exterior PCM matched. Listening and DAW tests remain pending. Next is blind boundary listening with multiple singers.
+
+[Review and correct a PDF score](../examples/sdk/score-recognition/README.md) was implemented on develop. Windows verification with python examples/sdk/score-recognition/verify.py checked seven notes, one rest, accidentals and refusal of unread or conflicting data in two bars of vector and simulated scans. Corrected Core candidates matched byte for byte. Physical scans and external engines remain untested. Next, verify a rights-cleared physical scan.
+
+[Scoped generation acceptance test](../examples/sdk/scoped-generation/README.md) was run for develop at 0a3cea3c0. The SDK 1.1.26 TypeScript build and four tests passed. Python and JavaScript matched two proposals for each of six selections, applied proposal B in one transaction and restored bytes with Undo. Tests covered 3/4 into 6/8, a held F and preservation of surrounding notes and unselected material. DAW and full-suite testing remain pending. Next, define 5/4 beat grouping and rerun.
+
+[Offline singing integration example](../examples/sdk/offline-singing/README.md) was verified on Windows with Python and Node.js. Both checked consonant anticipation, tempo changes, two-voice PCM placement and pitch changes using probe tones. Singing quality, multilingual pronunciation and real-time processing remain unverified. Delay compensation is next.
+
+
+Eight scores were checked against published OSTF 6.0.0 and development amendment D6-113. Reopening with released SDK 1.1.25 and the working tree preserved two voices, eight bars, the meter change and repeated attack positions. The working tree retains legacy groups and supports explicit migration and display loss diagnostics.
 
 Multi-measure rests now use a standard span. Both SDKs read the legacy extension and produced identical migrated scores.
 
@@ -468,7 +480,20 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3529
+[All entries](PROGRESS.md) · 3501–3532
+
+<a id="2026-12-18-sdk-1126を正式公開"></a>
+## 2026-12-18 Publish SDK 1.1.26
+
+SHA-256 matched for all six assets. The published npm and wheel passed the acceptance ZIP replay with identical WAV after reopen and Undo.
+
+## 2026-12-18 Independent distributions
+
+[Release checklist](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.
 
 <a id="2026-12-18-受入zipで復元判定からundoまで検証"></a>
 ## 2026-12-18 Verify restore assessment through Undo from the acceptance ZIP

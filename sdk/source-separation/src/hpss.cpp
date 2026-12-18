@@ -6,6 +6,7 @@
 #include <complex>
 #include <functional>
 #include <memory>
+#include <cstring>
 
 namespace {
 constexpr int n = 1024, hop = n / 4, bins = n / 2 + 1;
@@ -126,6 +127,59 @@ extern "C" int ostf_hpss_v1(const float* input, size_t frames, unsigned channels
         if (!(input[i] >= -1 && input[i] <= 1)) return OSTF_HPSS_INVALID;
     try {
         std::make_unique<Analyzer>()->run(input, frames, channels, h, p);
+        return OSTF_HPSS_OK;
+    } catch (const std::bad_alloc&) {
+        return OSTF_HPSS_NO_MEMORY;
+    }
+}
+
+extern "C" const char* ostf_separation_method_v1(size_t index) {
+    return index == 0 ? "hpss" : nullptr;
+}
+
+extern "C" const char* ostf_separation_role_v1(const char* method, size_t output) {
+    if (!method || std::strcmp(method, "hpss") != 0) return nullptr;
+    return output == 0 ? "harmonic" : output == 1 ? "percussive" : nullptr;
+}
+
+extern "C" int ostf_hpss_blocks_v1(uint64_t frames, unsigned channels, unsigned rate,
+                                    size_t block, void* user, ostf_hpss_read_v1 read_pcm,
+                                    ostf_hpss_write_v1 write_pcm, ostf_hpss_cancel_v1 cancel,
+                                    uint64_t* written) {
+    if (!written) return OSTF_HPSS_INVALID;
+    *written = 0;
+    if (!frames || (channels != 1 && channels != 2) || !rate || !block ||
+        block > 65536 || !read_pcm || !write_pcm) return OSTF_HPSS_INVALID;
+
+    // An output sample depends on all touching windows plus the median
+    // neighborhood. Align the local FFT grid with the original clip.
+    constexpr uint64_t context = n + radius * hop;
+    const size_t capacity = (block + 2 * context + hop) * channels;
+    const auto stopped = [&] { return cancel && cancel(user); };
+    if (stopped()) return OSTF_HPSS_CANCELLED;
+    try {
+        auto scratch = std::make_unique<float[]>(3 * capacity);
+        auto analyzer = std::make_unique<Analyzer>();
+        float* x = scratch.get();
+        float* h = x + capacity;
+        float* p = h + capacity;
+        while (*written < frames) {
+            const uint64_t start = *written;
+            const size_t take = size_t(std::min<uint64_t>(block, frames - start));
+            const uint64_t left = start > context ? (start - context) / hop * hop : 0;
+            const size_t skip = size_t(start - left);
+            const size_t length = skip + take + size_t(std::min(context, frames - start - take));
+            if (stopped()) return OSTF_HPSS_CANCELLED;
+            if (read_pcm(user, left, length, x) != length) return OSTF_HPSS_IO_ERROR;
+            if (stopped()) return OSTF_HPSS_CANCELLED;
+            for (size_t i = 0; i < length * channels; ++i)
+                if (!(x[i] >= -1 && x[i] <= 1)) return OSTF_HPSS_INVALID;
+            analyzer->run(x, length, channels, h, p);
+            if (stopped()) return OSTF_HPSS_CANCELLED;
+            if (write_pcm(user, start, take, h + skip * channels, p + skip * channels))
+                return OSTF_HPSS_IO_ERROR;
+            *written = start + take;
+        }
         return OSTF_HPSS_OK;
     } catch (const std::bad_alloc&) {
         return OSTF_HPSS_NO_MEMORY;

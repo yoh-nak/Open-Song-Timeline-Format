@@ -30,6 +30,7 @@ Consultar partituras, notas, tiempos e historial
 | [DraftTimeCoordinate](#drafttimecoordinate) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
 | [evaluateDraftCoreTimeMap](#evaluatedraftcoretimemap) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
 | [evaluateDraftOstfpTimeMap](#evaluatedraftostfptimemap) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [exportNotationMultiMeasureRests](#exportnotationmultimeasurerests) | Comprobar los grupos de silencios antes de exportar | Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice. |
 | [inspectCore](#inspectcore) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
 | [inspectCoreMigrationSource](#inspectcoremigrationsource) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
 | [inspectNativeCoreCandidate](#inspectnativecorecandidate) | Abre una partitura suelta específicamente como Core 6.0.0. | Examina la cabecera y el alcance compatible y recupera los bytes originales y la información básica. |
@@ -546,6 +547,28 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 [Declaración](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4408)
 
+## exportNotationMultiMeasureRests
+
+[EN](../../../../en/sdk/reference/typescript/score.md#exportnotationmultimeasurerests) · [JA](../../../../ja/sdk/reference/typescript/score.md#exportnotationmultimeasurerests) · [ZH](../../../../zh/sdk/reference/typescript/score.md#exportnotationmultimeasurerests)
+
+**Cuándo usarla**　Comprobar los grupos de silencios antes de exportar.
+
+**Qué se obtiene**　Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice.
+
+**Área de OSTF**　[Core](../../../../../OVERVIEW.es.md#core)
+
+Exporta silencios de varios compases para la edición elegida e informa de la pérdida visual.
+
+~~~typescript
+exportNotationMultiMeasureRests(source: Uint8Array, target: "d6-113" | "ostf-6.0.0", allowDisplayLoss = false): readonly [ByteSequence | null, readonly string[]]
+~~~
+
+**Llamada** `exportNotationMultiMeasureRests(source, target, allowDisplayLoss)`
+
+**Devuelve** `readonly [ByteSequence | null, readonly string[]]`
+
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1181) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L15)
+
 ## inspectCore
 
 [EN](../../../../en/sdk/reference/typescript/score.md#inspectcore) · [JA](../../../../ja/sdk/reference/typescript/score.md#inspectcore) · [ZH](../../../../zh/sdk/reference/typescript/score.md#inspectcore)
@@ -898,7 +921,7 @@ readNotationMultiMeasureRests(source: Uint8Array): readonly (readonly [startMeas
 
 **Devuelve** `readonly (readonly [startMeasure: number, endMeasureExclusive: number])[]`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1174) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L12)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1176) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L21)
 
 ## removeCoreSubtitle
 
@@ -1052,7 +1075,7 @@ stageNotationBeams(source: Uint8Array, breakBefore: readonly string[] = []): Byt
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1073) · [Contrato de la operación](../../API_REFERENCE.md#beams-by-beat) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1075) · [Contrato de la operación](../../API_REFERENCE.md#beams-by-beat) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationCourtesyAccidentals
 
@@ -1074,7 +1097,7 @@ stageNotationCourtesyAccidentals(source: Uint8Array, courtesy: readonly ( readon
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1139) · [Contrato de la operación](../../API_REFERENCE.md#courtesy-accidentals) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1141) · [Contrato de la operación](../../API_REFERENCE.md#courtesy-accidentals) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
 
 ## stageNotationEnding
 
@@ -1096,7 +1119,7 @@ stageNotationEnding(source: Uint8Array, finalBarTicks: number, rightBarline: "re
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1083) · [Contrato de la operación](../../API_REFERENCE.md#closing-measures-and-barlines) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1085) · [Contrato de la operación](../../API_REFERENCE.md#closing-measures-and-barlines) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationGraceNotes
 
@@ -1118,7 +1141,7 @@ stageNotationGraceNotes(source: Uint8Array, graces: readonly (readonly [id: stri
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1130) · [Contrato de la operación](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1132) · [Contrato de la operación](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
 
 ## stageNotationJump
 
@@ -1140,7 +1163,7 @@ stageNotationJump(source: Uint8Array, jumpAfter: number, returnStop = 0, segno: 
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1102) · [Contrato de la operación](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1104) · [Contrato de la operación](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMarks
 
@@ -1162,7 +1185,7 @@ stageNotationMarks(source: Uint8Array, marks: readonly (readonly [noteId: string
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1112) · [Contrato de la operación](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/marks.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1114) · [Contrato de la operación](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L22)
 
 ## stageNotationMelody
 
@@ -1184,7 +1207,7 @@ stageNotationMelody(measureCount: number, notes: readonly CoreNotePlacement[], s
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1026) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1028) · [Contrato de la operación](../../API_REFERENCE.md#native-melody-editing) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationMultiMeasureRests
 
@@ -1206,7 +1229,7 @@ stageNotationMultiMeasureRests(source: Uint8Array, ranges: readonly (readonly [s
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1166) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L11)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1168) · [Contrato de la operación](../../API_REFERENCE.md#multi-measure-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L12)
 
 ## stageNotationPhrasing
 
@@ -1228,7 +1251,7 @@ stageNotationPhrasing(source: Uint8Array, symbols: readonly (readonly [noteId: s
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1121) · [Contrato de la operación](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1123) · [Contrato de la operación](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -1250,7 +1273,7 @@ stageNotationRepeats(source: Uint8Array, repeats: readonly (readonly [start: num
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1092) · [Contrato de la operación](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/repeats.mjs#L12)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1094) · [Contrato de la operación](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L11)
 
 ## stageNotationRests
 
@@ -1272,7 +1295,7 @@ stageNotationRests(source: Uint8Array, rests: readonly (readonly [track: "melody
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1158) · [Contrato de la operación](../../API_REFERENCE.md#split-and-combine-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1160) · [Contrato de la operación](../../API_REFERENCE.md#split-and-combine-rests) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -1294,7 +1317,7 @@ stageNotationSpelling(source: Uint8Array, keys: readonly (readonly [measure: num
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1048) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1050) · [Contrato de la operación](../../API_REFERENCE.md#key-signatures-and-spelling) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationSplits
 
@@ -1316,7 +1339,7 @@ stageNotationSplits(source: Uint8Array, splits: readonly (readonly [noteId: stri
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1150) · [Contrato de la operación](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1152) · [Contrato de la operación](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
 
 ## stageNotationTransposition
 
@@ -1338,7 +1361,7 @@ stageNotationTransposition(source: Uint8Array, diatonic: number, chromatic: numb
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1057) · [Contrato de la operación](../../API_REFERENCE.md#transposing-instruments) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1059) · [Contrato de la operación](../../API_REFERENCE.md#transposing-instruments) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -1360,7 +1383,7 @@ stagePianoScore(measureCount: number, right: readonly CoreNotePlacement[], left:
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1035) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/notation-melody.ts#L1037) · [Contrato de la operación](../../API_REFERENCE.md#piano-grand-staff) · [Ejemplo de uso](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 

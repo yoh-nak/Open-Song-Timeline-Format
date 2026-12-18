@@ -7,6 +7,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+Eight scores were checked against published OSTF 6.0.0 and development amendment D6-113. Reopening with released SDK 1.1.25 and the working tree preserved two voices, eight bars, the meter change and repeated attack positions. The working tree retains legacy groups and supports explicit migration and display loss diagnostics.
+
 Multi-measure rests now use a standard span. Both SDKs read the legacy extension and produced identical migrated scores.
 
 Both SDKs grouped four silent measures between two notes and restored the original six-measure score byte for byte.

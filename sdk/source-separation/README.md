@@ -30,6 +30,37 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
+HPSS returns exactly two estimates in order: harmonic (sustained sound), then percussive (attacks and residual). Enumerate methods from zero to NULL and query each output the same way. Unknown methods return NULL. Only hpss is available. Older libraries without these symbols still support the original whole-clip call.
+
+```c
+const char *ostf_separation_method_v1(size_t index);
+const char *ostf_separation_role_v1(const char *method, size_t output);
+int ostf_hpss_blocks_v1(uint64_t frames, unsigned channels, unsigned sample_rate_hz,
+    size_t block_frames, void *user, ostf_hpss_read_v1 read_pcm,
+    ostf_hpss_write_v1 write_pcm, ostf_hpss_cancel_v1 cancel, uint64_t *written_frames);
+```
+
+Use a worker with a stable seekable source. Supply 1–65536 output frames per block and the same PCM layout as above. Offsets start at frame zero. Reads overlap by design and require the exact requested count. The writer accepts both temporary buffers together with zero on success. Keep the accepted frame count separate from user data.
+
+Cancellation is optional. Return nonzero before a read, after a read or before a write to stop with code 3. A short read or rejected write returns 4. The required written_frames counts only accepted pairs. Discard the partial job on failure. A completed job emits exactly the input frame count on both outputs.
+
+```text
+read    [context | 65521 frames | context]
+write            [H + P aligned] [next ...]
+```
+
+The MIT example synthesizes its own chord and eight decaying strikes at 48 kHz. Solo leakage is energy in the wrong output relative to the input. Mixture error compares each estimate with its clean reference. Measure peak change from −5 to +20 ms around each onset and energy change in the first 10 ms.
+
+```sh
+python examples/measure_hpss.py install/lib/libostf_separation.so
+```
+
+In the Windows x64 synthetic test, leakage was −12.20 dB into percussive and −3.69 dB into harmonic. All eight peak positions were unchanged, but peaks fell by 2.33–2.94 dB and initial energy by 4.88–5.81 dB. These measurements do not characterize recordings.
+
+Future model methods require separate IDs, ordered source roles, licensed references and per-role leakage, distortion and transient measurements. HPSS results do not measure vocal, drum or bass isolation.
+
+[C](examples/installed-c/main.c) · [Python](examples/measure_hpss.py) · [JSON](tests/quality.json)
+
 ## Install for an external C project
 
 Build and install the preview into a prefix, then configure the separate C example against that prefix. A static consumer must enable C++ for linking. On Windows the shared example copies the DLL alongside the executable.

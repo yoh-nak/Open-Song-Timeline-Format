@@ -1,0 +1,102 @@
+{
+  "publishedSpecification": {
+    "tag": "ostf-v6.0.0",
+    "edition": "6.0.0",
+    "catalogVersion": 7,
+    "notation": "1.0.0",
+    "asset": "artifacts/official-6.0.0/OSTF-6.0.0-specification.zip",
+    "sha256": "0e30431efa2cbbb1e53c256480edfe028d1983b94bede6c2351d0ae08c663e60",
+    "scope": "Structure accepts both encodings. Grouped display is not guaranteed."
+  },
+  "developmentSpecification": {
+    "decision": "D6-113",
+    "status": "adopted on develop only",
+    "wireVersion": "6.0.0",
+    "code": "ostf:multi-measure-rest"
+  },
+  "publishedSDK": {
+    "tag": "sdk-v1.1.25",
+    "asset": "ostf_sdk_development-1.1.25-py3-none-any.whl",
+    "localPath": "artifacts/d6113-sdk125.whl",
+    "sha256": "770b1431b3e99755700c6c64befd2c9e754d1e9efc802464e8c8acea30dad17a",
+    "observed": "Reads both. Reapplying empty marks migrates the legacy group. No dedicated export API."
+  },
+  "workingTreeSDK": {
+    "version": "1.1.26",
+    "status": "development preview only, no change to the nine stable operations or release commitment",
+    "languages": [
+      "TypeScript",
+      "Python"
+    ],
+    "legacy": "Read and retain across mark edits. Explicit d6-113 output equals added.",
+    "publishedSemantics": "ostf-6.0.0 exports individual rests. No bytes before consent. Same diagnostic before and after consent.",
+    "diagnostic": "OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS"
+  },
+  "checks": {
+    "schema": "Ajv 8.17.1 draft 2020-12, eight Core and eight overlay checks. No URI or date-time format checks.",
+    "reopen": "Independent Python standard library and both Python SDKs. Each SDK reproduced all three TypeScript edits byte for byte.",
+    "rangesZeroBasedExclusive": {
+      "added": [
+        1,
+        5
+      ],
+      "resized": [
+        2,
+        5
+      ],
+      "cleared": []
+    },
+    "voices": [
+      "voice",
+      "lower-voice"
+    ],
+    "bars": 8,
+    "meter": [
+      [
+        0,
+        4,
+        4
+      ],
+      [
+        9600,
+        3,
+        4
+      ]
+    ],
+    "repeatFirstFiveBars": 2,
+    "ppq": 480,
+    "writtenAttacks": [
+      0,
+      480,
+      9600,
+      12480
+    ],
+    "performedAttacks": [
+      0,
+      480,
+      9600,
+      10080,
+      19200,
+      22080
+    ],
+    "endTickExclusive": 23520,
+    "sha256": {
+      "base": "a74ffd3f351fb42b5589f6f9c9896e2c971b2d66955e4816b9b08c714d6c4335",
+      "legacy": "30746181a93bbddeda8f4b398304a66ab4024678ef6772a34bf98782baa657ab",
+      "preserved": "30746181a93bbddeda8f4b398304a66ab4024678ef6772a34bf98782baa657ab",
+      "migrated": "bfd71ed2415ac41694a5e9a6a9d2109761ac8bfecd128695b69bbc9c7de70782",
+      "added": "bfd71ed2415ac41694a5e9a6a9d2109761ac8bfecd128695b69bbc9c7de70782",
+      "resized": "5949e38b7c61410fe8032446ebb7d85e417e38ae91631a2883f45fbb6b82b792",
+      "cleared": "a74ffd3f351fb42b5589f6f9c9896e2c971b2d66955e4816b9b08c714d6c4335",
+      "released": "a74ffd3f351fb42b5589f6f9c9896e2c971b2d66955e4816b9b08c714d6c4335"
+    }
+  },
+  "commands": [
+    "node sdk/typescript/node_modules/typescript/bin/tsc -p sdk/typescript/tsconfig.json",
+    "node examples/sdk/notation-melody/compatibility.mjs",
+    "python -I examples/sdk/notation-melody/compatibility.py",
+    "python -I examples/sdk/notation-melody/compatibility.py published",
+    "node examples/sdk/notation-melody/compatibility-schema.mjs artifacts/ostf-route-schema-tools/node_modules/ajv/dist/2020.js"
+  ],
+  "limits": "Exact SDK melody and piano output only. No drawing, audio rendering, automatic detection or general validator."
+}

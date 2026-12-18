@@ -10,6 +10,66 @@ Portable DSPのライブラリをC++アプリに組み込むと、音声処理�
 
 OSTFリポジトリのルートで `python tools/package_source.py --portable-dsp` を実行すると、現在のコミットのPortable DSPソースを単独ZIPにまとめられます。展開先から下記の手順でビルドできます。`SOURCE.json` は元コミット、`SHA256SUMS.txt` は収録ファイルのチェックサムです。
 
+<a id="offline-reverb"></a>
+<a id="reproduce-hall-and-reverse-reverb-offline"></a>
+## 通常リバーブとReverse Reverbをオフラインで再現する
+
+開発版ZIPの展開先で、空のインストール先とNinjaを使います。独立した例はインストール済みのCoreだけをリンクします。任意の最終行はPython 3で新しいフォルダーにdry.wav、hall.wav、reverse.wavを作ります。Windowsではreverb_checkに.exeを付けます。
+
+[offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)
+
+```sh
+cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix "$PWD/install"
+cmake -G Ninja -S examples/reverb-consumer -B check -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build check
+ctest --test-dir check -V
+python examples/reverb-consumer/listen.py check/reverb_check listen
+```
+
+```cpp
+#include <portable_dsp/offline_reverb.hpp>
+// namespace portable_dsp
+bool render_offline_reverb(const ReverbPlan&, ReverbInput, ReverbOutput&, ReverbInput key = {});
+bool save_reverb_plan(const ReverbPlan&, std::string&);
+bool restore_reverb_plan(std::string_view, ReverbPlan&);
+```
+
+<a id="input-and-output"></a>
+### 入出力
+
+48 kHzのモノラルまたはステレオを交互配置のfloatで渡します。全体のうち事前に読み込んだ区間 [first, first+count) だけを使い、値域は [−1,1] です。モノラルは左右に複製し、出力はクリップせずステレオで返します。空区間、範囲外、不正な値や接続では出力を変えずfalseを返します。メモリ確保の例外は呼び出し側に伝わります。
+
+<a id="sidechain"></a>
+### サイドチェーン
+
+duck_wetが有効なときだけ、入力と同じレート・総フレーム数のモノラルまたはステレオのキーを渡します。逆方向でもキーは原音の時間軸で進みます。選択区間の残響だけを圧縮します（−24 dBFS、4対1、アタックとリリースはゼロ）。最大振幅のキーで残響は18 dB下がり、原音成分は0.0875のままです。
+
+<a id="latency-and-dry-placement"></a>
+### レイテンシーと原音位置
+
+どちらも入力区間全体を先に確保します。Reverse Reverbは残響経路だけを反転します。出力開始位置は符号付きで first − dry_offset_frames とし、負の開始位置を確保できない場合はkeep_lengthで選択区間に切り詰めます。配置後の原音の遅れはゼロです。反射音との距離は25 msです。下表は [97,9698) の4897に打音を置いた実測値です。
+
+```text
+48 kHz        dry_offset_frames   dry    nearest wet   tail_frames
+Hall                          0    4800         6000         78030
+Reverse                   78030   82830        81630             0
+Reverse keep_length           0    4800         3600             0
+```
+
+<a id="tail-length"></a>
+### 残響の長さ
+
+B = decay_cs × 480 + pre_ms × 48 + 4830 フレームを通常は末尾、逆方向は先頭に加えます。keep_length指定時またはミックスがゼロならBはゼロです。150/25/650で出力は87631フレームです。左の残響の100 msごとの実効値は反射の始まりで0.00354002、遠端で0.000000505でした。書き出し範囲の端にわずかな音が残るため、無音になる時刻や厳密なRT60は示しません。
+
+<a id="save-and-restore"></a>
+### 保存と復元
+
+ASCIIのportable-dsp.offline-hall/1にfirst、count、reverse、keep、duck、decay_cs（20〜600）、pre_ms（0〜200）、mix_permille（0〜1000）を空白区切りの整数で保存します。原音とキーは再度渡します。処理途中の状態は保存しません。同じビルドの別プロセスで復元し、各方向701048バイトが一致しました。
+
+**両方ともオフライン専用です。リアルタイム対応を示すにはブロック分割、オートメーション、リセット、シーク、処理期限の実ホスト試験が別途必要です。これらは未実施です。**
+
 <a id="shift-a-steady-note-in-a-wav"></a>
 ## WAVの持続音を移調する
 
@@ -21,6 +81,38 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_pitch_wav.py shifted.wav --s
 ```
 
 48 kHzの例では中央の300ミリ秒が440.02 Hzから523.28 Hzに上がりました。前後各100ミリ秒は全サンプルが一致しました。JSONの目標値は予測値です。出力を別途測定してください。
+
+<a id="pitch-shift-v1--preview-and-apply-a-vocal-range"></a>
+<a id="pitch-range-v1"></a>
+### pitch-shift v1 — 単音歌唱の範囲編集をプレビューして適用する
+
+DAWから `pitch_range.py` をオフラインで起動し、標準入力にUTF-8のJSONオブジェクトを1個渡します。上限4096バイトでキーの重複は拒否します。プレビューでは原音WAVのパスだけを指定します。適用時は新しい出力先を追加し、`action` を `apply` に変え、返された `previewId` を追加します。他の項目は固定です。`sourceSha256` は原音ファイル全体のSHA-256の小文字16進表記です。毎回同じ作業用コピーからハッシュと音声を読みます。DAWは採用直前にクリップと原音の対応を再確認してください。IDは測定値、編集条件、出力PCMの一致確認に使い、権限を付与しません。
+
+原音の先頭を0とし、整数で `[startFrame, startFrame + frameCount)` を指定します。モノラルPCM16、標本化周波数 R は16000〜48000 Hz。ファイル内で W = 4 × ceil(R/80) 以上 R 以下のフレームを選びます。有限の `cents` は−600〜600で、周波数比は 2^(cents/1200) です。0でも音程を検査します。標本化周波数、総フレーム数、区間外のPCM、区間両端のサンプルを保持します。周期の中央値を P フレームとして、加工音の混合比は min(1, 近い側の端からの距離 / (2P)) です。付加チャンクとフォルマントは保持しません。
+
+共通の `analyze_pcm_window` でチャンネル0を測定します。先頭から末尾まで幅Wの窓を間隔W/2以下で均等配置します。平均を引いたRMSが0.001未満、周期候補なし、80〜1000 Hzの範囲外、周期性0.95未満、R/Pからの偏差が15セント超のいずれかで拒否します。`windows` は共通測定値、`targetPitchHz` は予測値です。プレビューは標準出力にメタデータと選択範囲の `pcm16leBase64` を返します。適用は再計算とID照合後に全長WAVを新規作成します。失敗時は終了値2で標準エラーにJSONを返します。`stale-source`、`stale-preview`、`destination-exists`、または解析理由と `window` を確認できます。
+
+```python
+import hashlib, json, pathlib, subprocess, sys
+source = pathlib.Path("examples/sdk/anchored-sustain/source.wav")
+command = [sys.executable, "sdk/portable-dsp/examples/c-api/pitch_range.py", str(source)]
+request = dict(operation="pitch-shift", version=1, action="preview",
+               sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+               startFrame=4800, frameCount=14400, cents=300)
+preview = json.loads(subprocess.check_output(command, input=json.dumps(request).encode()))
+print(preview["sourcePitchHz"], preview["targetPitchHz"])
+if input("Apply? [y/N] ") == "y":
+    request.update(action="apply", previewId=preview["previewId"])
+    subprocess.run(command + ["reviewed.wav"], input=json.dumps(request).encode(), check=True)
+```
+
+歌手1名の4テイクから各7728フレームを選び、44.1 kHzで±200セント移調しました。内部16窓の移調誤差は絶対値平均0.792セント、最大3.489セントでした。境界8か所の段差は変化せず、フェード中の最大隣接差の前後比は最大1.08倍でした。聴感上のクリックの有無は未評価です。検証JSONの `sourceDirectory` から4ファイルを用意して再測定できます。
+
+[PCM / JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_range_voice.json) · [Human Voice Dataset](https://github.com/vocobox/human-voice-dataset/tree/77248fc69fd93c40a69d49c0cade4144c5d7a9f4)
+
+```sh
+python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
+```
 
 <a id="build-and-run"></a>
 ## ビルドと実行
@@ -4934,6 +5026,48 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 ```
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
+
+<a id="compare-loudness-reports-between-hosts"></a>
+## DAW間でラウドネスの測定結果を比較する
+
+同じモノまたは左右ステレオのPCMを使い、44100または48000 Hzで同じ区間を指定します。区間の先頭でフィルターを初期化し、レート変換やダウンミックスは行いません。--reportを付けると測定条件と、選択したPCMをチャンネル交互のリトルエンディアンfloat32にしたSHA-256が加わります。音声、時間軸、区間、単位が一致する処理済みレポート同士で、比較対象から基準値を引いた差を表示します。欠測は両方が欠測の場合だけ比較でき、合否のしきい値は設けません。
+
+再ビルド後、sdk/portable-dspから実行します。最初の例では1秒分を、次の例では録音全体を測定します。ピーク検証にはNumPy 2.3.5を使いました。録音は配布元から別途取得します。
+
+```sh
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report --start-frame 441 --frame-count 44100
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report > candidate.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json candidate.json
+python examples/c-api/check_peak_44100.py ./loudness_meter timp_snare.wav
+python examples/c-api/check_legacy_loudness.py ./previous_meter ./loudness_meter
+```
+
+```text
+portable-dsp.loudness/1    loudness-v1.json
+portable_dsp::LoudnessMeter
+  static capabilities(uint32_t hz, unsigned channels) -> Capabilities { playback, offline }
+  reset_selection(uint32_t rate_hz, unsigned channels, uint64_t start_frame, uint32_t max_frames) -> bool
+  progress() const -> optional<Progress>
+  read_live() const -> optional<Reading>
+  read() const -> optional<Reading>
+  read_range() const -> Range
+
+bit    1 M    2 S    4 maxima    8 sample_peak    16 true_peak    32 I    64 LRA
+       |------------ playback 31 ---------------------------|
+       |---------------------- offline 127 ---------------------------------|
+
+timp_snare.wav     44100 Hz   LR   [0,101788)
+[0 ------------------------ 101430)       100 ms / 10 ms
+[0 -------------------------------- 101788) PCM
+M -94.3993 LUFS    I -19.5549 LUFS    S null    LRA null
+sample 0.798859 linearFS    true 0.800568 linearFS    -1.932035 dBTP
+```
+
+[VSCO-2-CE · timp_snare.wav](https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Miscellania%20Raw/Misc%201/timp_snare.wav) · [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+
+未対応のレートやチャンネル数では両マスクが0になります。再生前に準備し、再生中はメモリを確保しないpushとread_liveを同じスレッドで順番に呼びます。ピークはフィルターのコピーで末尾を処理し、現時点で区間が終わった場合の値を示します。再生中の統合値とゲート通過数は取得できません。統合値はread、LRAはread_rangeでオフライン集計します。各DAWの処理期限は未検証です。
+
+Progressは元の音源のフレーム単位で、開始位置start_frameから指定上限limit_endまでと、受理済みの末尾processed_endまでを返します。末尾は含みません。拒否したブロックでは進みません。loudness_endとmaxima_endは100ミリ秒と10ミリ秒の完了位置です。従来のReadingの位置は選択区間の先頭から数えます。入力前は読み値なし、空のWAV区間はエラーです。無音の線形ピークは0、dBTPはnullです。無音または長さ不足の窓では音量と該当位置がnullです。MとIは400ミリ秒、SとLRAは3秒必要です。ゲート通過なしなら集計値はnull、LRAの対象が1窓なら0 LUです。独立した64倍FFT補間との差は、この録音で0.005879 dB、位置をずらしたパルス5件で最大0.137762 dBでした。
 
 <a id="measure-at-the-source-sample-rate"></a>
 ## 音源のサンプルレートで測る

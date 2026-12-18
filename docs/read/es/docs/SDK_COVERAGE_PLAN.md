@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
+[Las salidas armónica y percusiva de HPSS](../sdk/source-separation/README.md) coincidieron bit a bit con el proceso completo en un cliente C independiente con instalaciones dinámica y estática trasladadas en Windows x64. Conservó 2 880 037 cuadros estéreo a 16 kHz en 44 bloques. Se probaron tres cancelaciones, lectura corta y escritura rechazada. La fuga de golpes sintéticos al componente armónico fue de −3,69 dB. Faltan grabaciones y otros sistemas.
+
 
 [Vista previa interna de síntesis vocal en Python](../examples/sdk/singing/README.md) genera PCM a partir de un subconjunto limitado del AFI a tempo constante y exporta un ejemplo de SMF con letra. Quedan pendientes las interpretaciones vocales temporizadas, la cobertura lingüística completa, los cambios en vivo y la conversión de proyectos nativos. Los diagramas existentes siguen describiendo los lectores del SDK.
 
@@ -27,7 +29,7 @@ El analizador estéreo C++17 recibe pares sincronizados y mide correlación sin 
 
 El medidor C++17 suma potencias de celdas contiguas en mono, Mid, Side o estéreo. Ajusta ataque, caída y retención del máximo eficaz cada 256 muestras.
 
-El medidor C++17 y el lector WAV PCM16/24 miden sonoridad, máximos, rango y pico verdadero estimado en mono y estéreo a 44,1 y 48 kHz. Se usaron referencias oficiales estéreo a 48 kHz y tonos sintéticos a 44,1 kHz.
+El contrato portable-dsp.loudness/1 cubre mono y estéreo a 44,1 y 48 kHz, selección, fotogramas procesados, unidades y ausencias. En directo ofrece picos, M, S y máximos. La integrada y LRA se calculan fuera de línea. El informe WAV incluye el SHA-256 del PCM seleccionado.
 
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.
 
@@ -51,7 +53,14 @@ Usa el plan finito para escuchar las repeticiones. Las notas originales conserva
 
 Agrupe al menos dos compases completos con silencios de compás en todas las voces. Use intervalos ordenados sin solapamiento, desde cero y con fin exclusivo. Separe los cambios de armadura, compás y navegación. Excluya anacrusas y compases finales abreviados. Quite la agrupación antes de insertar notas o silencios manuales.
 
-D6-113 guarda cada grupo como un intervalo de notación estándar. Leer una partitura anterior conserva los bytes originales. La siguiente edición convierte los grupos validados en intervalos. Una lista vacía elimina los grupos. Los lectores anteriores pueden mostrar silencios individuales, aunque los editores antiguos pueden rechazar la partitura.
+OSTF 6.0.0 no garantiza la agrupación de silencios. El SDK publicado 1.1.25 lee D6-113 en desarrollo y migra los grupos antiguos al editar. La copia de desarrollo del SDK 1.1.26 conserva la codificación hasta la migración explícita. La exportación a la edición publicada exige permiso para perder la agrupación visual.
+
+~~~text
+examples/sdk/notation-melody/compatibility.py
+PPQ 480    | 4/4 × 5 (twice) | 3/4 × 3 |
+written      0 480 9600 12480
+performed    0 480 9600 10080 19200 22080     end 23520
+~~~
 
 Elija una voz y un compás contado desde cero. Indique la posición dentro del compás y la duración en ticks. Cada fila escribe un silencio. Use filas contiguas para dividirlo o una fila más larga para unir varios. En compases con denominador ocho cada silencio debe caber en un grupo de pulsos.
 
@@ -2870,3 +2879,9 @@ Spectral Delay combina C++17 y WAV en Python para aplicar retardos independiente
 Shimmer Reverb usa la sala estéreo existente a 48 kHz con envío una octava arriba, C++17 y WAV en Python. Sin cambios en la ABI.
 
 Reverse Reverb reutiliza la sala y el envío de octava a 48 kHz. Informa de las tramas añadidas al inicio o conserva la duración original. Sin cambios en la ABI.
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.
+
+Portable DSP offline_reverb.hpp admite Hall y Reverse Reverb sin conexión a 48 kHz, atenuación lateral y restauración del plan v1. Tras configurar examples/reverb-consumer ejecute ctest --test-dir check -V. Falta verificar el anfitrión real.

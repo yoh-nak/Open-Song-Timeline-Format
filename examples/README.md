@@ -1,5 +1,7 @@
 # Songs and example files / デモ曲とサンプルファイル
 
+[PDF楽譜の確認・修正とCore候補の出力 / Review PDF recognition before staging Core](sdk/score-recognition/README.md)
+
 [![English](../docs/images/nav/lang-en.svg)](../docs/read/en/examples/README.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/examples/README.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/examples/README.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/examples/README.md)
 
 [Read the consonant before a note](../docs/guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../docs/guides/en/score.md#lyric-window)

@@ -1,0 +1,47 @@
+{
+  "platform": "Windows x64, LLVM-MinGW Clang 23.1.6 Release, installed shared library",
+  "fixture": "examples/measure_hpss.py, original synthesized sources, MIT",
+  "method": "hpss",
+  "roles": [
+    "harmonic",
+    "percussive"
+  ],
+  "rate_hz": 48000,
+  "frames": 192017,
+  "transients": 8,
+  "peak_reconstruction_error": 1.4901161193847656e-8,
+  "solo_harmonic_into_percussive_db": -12.196815872218743,
+  "solo_percussive_into_harmonic_db": -3.690913527474236,
+  "mix_harmonic_error_db": -10.412761417814204,
+  "mix_percussive_error_db": 0.2748021742438278,
+  "peak_shift_frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "peak_change_db": [
+    -2.7138029525495426,
+    -2.9402655571241,
+    -2.6855646363754984,
+    -2.3294210019192887,
+    -2.429036870042451,
+    -2.7141439466887194,
+    -2.8453551363048213,
+    -2.767032887481366
+  ],
+  "first_10ms_energy_change_db": [
+    -4.882909592666945,
+    -5.6030372889196665,
+    -5.756111595562868,
+    -5.558905063445792,
+    -4.875772390358289,
+    -5.6140748436118475,
+    -5.807857435086059,
+    -5.589743718464567
+  ]
+}

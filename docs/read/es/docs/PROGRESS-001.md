@@ -7,6 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+Se comprobaron ocho archivos con OSTF 6.0.0 publicado y D6-113 en desarrollo. Al reabrirlos con el SDK publicado 1.1.25 y la versión de desarrollo se conservaron dos voces, ocho compases, el cambio de compás y los ataques tras la repetición. La versión de desarrollo conserva los grupos antiguos y permite migrarlos explícitamente y diagnosticar la pérdida visual.
+
 Los silencios de varios compases ahora usan un intervalo estándar. Ambos SDK leyeron la extensión anterior y generaron partituras migradas idénticas.
 
 Ambos SDK agruparon cuatro compases de silencio entre dos notas y recuperaron los bytes originales de los seis compases.
@@ -1251,3 +1253,7 @@ En Windows pasaron cinco pruebas C++ y cuatro WAV. Las 312 lecturas absolutas de
 Las seis pruebas de Tech 3342 con EBU Loudness test set v05 © EBU cumplieron la tolerancia de ±1 LU. Los dos programas midieron 4,97822 y 15,01113 LU. En Windows pasaron cinco pruebas C++ y cuatro WAV.
 
 La diferencia de sonoridad a corto plazo entre 44,1 y 48 kHz fue inferior a 0,004 LU en cuatro tonos. A 44,1 kHz el seno de 0 dBTP dio +0,0453 dBTP. En Windows pasaron cinco pruebas C++ y seis WAV. Las 40 comparaciones con el programa anterior a 48 kHz dieron JSON idéntico byte a byte.
+
+En Windows pasaron cinco pruebas C++, nueve de WAV e informes y 40 comparaciones exactas a 48 kHz. A 44,1 kHz la diferencia absoluta con FFT 64× fue 0,005879 dB en la grabación CC0 y hasta 0,137762 dB en cinco pulsos.
+
+Portable DSP 08254fd79 superó seis pruebas con la biblioteca C++ instalada en Windows. Ambos efectos sin conexión reprodujeron el mismo PCM en otro proceso. La diferencia con el ejemplo anterior fue de un paso PCM24 como máximo. Sin pruebas en anfitrión en tiempo real.

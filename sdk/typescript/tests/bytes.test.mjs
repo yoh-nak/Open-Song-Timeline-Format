@@ -7794,7 +7794,19 @@ test("notation melody multi-measure rests retain events and reject stale display
   assert.deepEqual(grouped,plain);
   const native = await readFile(new URL("../../../examples/sdk/notation-melody/native-multi-rests.ostf", import.meta.url));
   assert.deepEqual(Buffer.from(set(base,[[1,5]]).copyBytes()),native);
-  assert.deepEqual(Buffer.from(set(file,read(file)).copyBytes()),native);
+  assert.deepEqual(Buffer.from(set(file,read(file)).copyBytes()),file);
+  const convert = sdk.exportNotationMultiMeasureRests;
+  assert.deepEqual(Buffer.from(convert(file,"d6-113")[0].copyBytes()),native);
+  for (const score of [file,native]) {
+    const warning = ["OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS"];
+    assert.deepEqual(convert(score,"ostf-6.0.0"),[null,warning]);
+    const [flat, diagnostics] = convert(score,"ostf-6.0.0",true);
+    assert.deepEqual(diagnostics,warning);
+    assert.deepEqual(flat.copyBytes(),base);
+  }
+  assert.deepEqual(convert(base,"ostf-6.0.0")[1],[]);
+  assert.throws(() => convert(file,"unknown"));
+  assert.throws(() => convert(file,"ostf-6.0.0",1));
   assert.deepEqual(read(native),[[1,5]]);
   assert.deepEqual(set(native,[]).copyBytes(),base);
   const updated = JSON.parse(native);

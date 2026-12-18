@@ -1,5 +1,15 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[HPSS harmonic and percussive outputs](../sdk/source-separation/README.md) matched whole-clip processing bit for bit in a separate C host using relocated Windows x64 shared and static installs. Both outputs retained all 2,880,037 stereo frames at 16 kHz across 44 blocks. Three cancellation points, short reads and write rejection passed. Synthetic strike leakage into harmonic was −3.69 dB. Recordings and other systems remain untested.
+
+[Offline pitch-shift v1](../sdk/portable-dsp/README.md#pitch-range-v1) binds a mono PCM16 selection and shared Audio Analysis windows to a WAV digest. Preview returns audition PCM. Apply checks the reviewed result before writing. [Four recorded takes](../sdk/portable-dsp/examples/c-api/pitch_range_voice.json) cover waveform boundaries and pitch accuracy. Host integration and listening tests remain open.
+
+[Score recognition 0.1](../sdk/score-recognition/README.md) · Experimental JSON bridge for one monophonic 4/4 page of quarter beats. Two fixed-layout readers agree on reviewed Core 6.0.0 output. No general OMR, physical scan validation or Notation export. Existing SDK diagrams and public declarations are unchanged.
+
+[Scoped offline generation](../examples/sdk/scoped-generation/README.md) is a development example for Core 6.0.0. Two reference hosts checked chord-only, single, paired and three-part proposals against revision, score bytes and role bindings. Existing SDK diagrams still apply because the adapter composes unchanged public generation and Tools calls. Selected odd meters and real DAW Undo remain open.
+
+[Offline singing I/O draft](../examples/sdk/offline-singing/README.md) covers timed phonemes, pitch curves and placed PCM for two test engines. It leaves the earlier preview and its figures unchanged. No stable API or specification change.
+
 [Internal Python singing preview](../examples/sdk/singing/README.md) renders a bounded constant-tempo IPA subset to PCM and writes a lyric SMF example. Timed vocal performances, full language coverage, live switching and native project conversion remain open. Existing window diagrams still describe the unchanged SDK readers.
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
@@ -22,7 +32,7 @@ The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correla
 
 The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.
 
-The C++17 meter and PCM16/24 WAV reader measure mono and stereo loudness, maxima, range and estimated true peak at 44.1 and 48 kHz. Official stereo reference checks cover 48 kHz. The 44.1 kHz checks use synthetic signals.
+The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.
 
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
 
@@ -46,7 +56,14 @@ Use the finite plan to hear repeats. The source notes stay in written order. Con
 
 Group at least two complete measures with full-measure rests in every voice. Use ordered, disjoint ranges with a zero-based start and an exclusive end. Split the range at key, meter and navigation changes. Exclude pickups and shortened final measures. Clear the group before adding notes or manual rests inside it.
 
-D6-113 stores a standard notation span for each group. Reading an earlier SDK score leaves the original bytes intact. The next staged notation edit converts its validated display groups to spans. An empty list clears the groups. Older readers can display individual rests. Older SDK editors may reject the new score.
+OSTF 6.0.0 does not guarantee grouped rest display. Released SDK 1.1.25 reads development amendment D6-113 and migrates legacy groups on edit. The SDK 1.1.26 working tree preserves legacy encoding until explicit migration. Export to published semantics restores individual rests only with consent to display loss.
+
+~~~text
+examples/sdk/notation-melody/compatibility.py
+PPQ 480    | 4/4 × 5 (twice) | 3/4 × 3 |
+written      0 480 9600 12480
+performed    0 480 9600 10080 19200 22080     end 23520
+~~~
 
 Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.
 
@@ -151,6 +168,10 @@ A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchi
 The JavaScript and Python reference host commands can reassess the same archive after receiving authorized local files. Both verify the selected archive identity and return the current decision for each operation. [Recovery and reassessment](SDK_ADOPTION.md#reassess-the-same-ostfp-after-locating-required-files)
 
 <a id="sdk-1-0-stability-scope"></a>
+
+## 2026-12-18 Independent distributions
+
+[Release checklist](releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
 
 ## SDK 1.0 proposed stable operations
 
@@ -2821,3 +2842,9 @@ Offline Spectral Delay uses a C++17 helper and Python WAV handling for three ind
 Offline Shimmer Reverb uses the existing 48 kHz stereo hall with a single octave-up send, C++17 and Python WAV handling. No ABI change.
 
 Offline Reverse Reverb reuses the 48 kHz hall and shimmer send. It reports the added lead or preserves the original timeline. No ABI change.
+
+## 2026-12-18 Keys 0.24.0
+
+[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.
+
+Portable DSP offline_reverb.hpp supports offline 48 kHz Hall and Reverse Reverb, optional wet ducking and v1 plan replay. After configuring examples/reverb-consumer into check, run ctest --test-dir check -V. Live host coverage remains open.

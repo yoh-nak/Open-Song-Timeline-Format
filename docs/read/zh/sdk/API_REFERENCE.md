@@ -2460,9 +2460,9 @@ python examples/sdk/notation-melody/pickup.py
 
 将所有声部均为全小节休止符的两个或更多完整小节合并显示。范围从零开始，含起点、不含终点，按顺序排列且不能重叠。调号、拍号或反复跳转位置需分组，不含弱起或缩短的末小节。加入音符或手动休止符前先取消分组。
 
-D6-113 将每组长休止符保存为标准记谱区间。只读旧版乐谱会保留原始字节，下次编辑时将验证过的分组转换为标准区间。空列表清除分组。旧版读取器可逐小节显示休止符，但旧版 SDK 可能拒绝编辑。
+OSTF 6.0.0 不保证多小节休止符的显示。已发布的 SDK 1.1.25 可读取开发规范 D6-113，编辑时会迁移旧扩展。SDK 1.1.26 开发工作版保留旧编码，直到显式迁移。按公开规范导出时，只有允许丢失分组显示才会恢复逐小节休止符。
 
-[`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
+[`exportNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`export_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
 ~~~javascript
 const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
@@ -2485,6 +2485,12 @@ ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 stage → ByteSequence     read → ordered ranges (empty when absent)
 notation.spans[]   kind = other    code = ostf:multi-measure-rest
 start = bar:1 @ 0/1   end = bar:4 @ 4/1
+exportNotationMultiMeasureRests(source, target, allowDisplayLoss = false)
+export_notation_multi_measure_rests(source, target, allow_display_loss = False)
+target = "d6-113" (explicit migration) | "ostf-6.0.0" (ungroup)
+result = [ByteSequence | null (Python None), diagnostics]
+diagnostics = [] | ["OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS"] even when approved
+SDK.INVALID_ARGUMENT = unknown target or non-boolean consent
 multi-rests.ostf (legacy) → native-multi-rests.ostf (D6-113)
 SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
 SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension

@@ -1,4 +1,7 @@
 {
+  "`exportNotationMultiMeasureRests`": "`exportNotationMultiMeasureRests`",
+  "`export_notation_multi_measure_rests`": "`export_notation_multi_measure_rests`",
+  "OSTF 6.0.0 does not guarantee grouped rest display. Released SDK 1.1.25 reads development amendment D6-113 and migrates legacy groups on edit. The SDK 1.1.26 working tree preserves legacy encoding until explicit migration. Export to published semantics restores individual rests only with consent to display loss.": "公開仕様 OSTF 6.0.0 は長休符の表示を保証しません。公開 SDK 1.1.25 は開発仕様 D6-113 を読み、旧拡張を再編集時に移行します。SDK 1.1.26 の開発作業版では旧形式を保ち、移行を明示します。公開仕様向けの書き出しでは、表示の損失を許可した場合だけ各小節の休符に戻します。",
   "JSON Schema": "JSON Schema",
   "D6-113 stores a standard notation span for each group. Reading an earlier SDK score leaves the original bytes intact. The next staged notation edit converts its validated display groups to spans. An empty list clears the groups. Older readers can display individual rests. Older SDK editors may reject the new score.": "D6-113では長休符ごとに標準の記譜範囲を保存します。旧SDKのスコアは読み込むだけなら元のバイト列を維持し、次の楽譜編集で検証済みの長休符を標準表現に移します。空のリストで解除できます。旧リーダーでも各小節の休符を表示できますが、旧版のSDKでは編集できない場合があります。",
   "Multi-measure rests": "長休符（多小節休符）",

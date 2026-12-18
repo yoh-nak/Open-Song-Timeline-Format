@@ -1,0 +1,3 @@
+Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Keys 0.24.0	Independent source	C++17 instrument::Keys prepare/start/stop/render; no binary ABI	Windows x64	MSVC console, 30 WAV comparisons, no DAW	Released; deadline overruns measured	keys.hpp
+Two-part keyboard	Independent source	C++17 SharedKeys, SharedSetup; no binary ABI	Windows x64	demo.cpp setup recall and MIDI, no hardware	Released; no GM/GM2 guarantee	shared_keys.hpp

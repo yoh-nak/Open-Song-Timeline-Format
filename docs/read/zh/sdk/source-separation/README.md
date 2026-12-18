@@ -34,6 +34,37 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
+HPSS 按顺序返回两路估计结果，即 harmonic（持续音）和 percussive（打击音及残差）。从零开始枚举方法和各路输出，直到返回 NULL。未知方法返回 NULL。目前只有 hpss。缺少新符号的旧版仍可整段处理。
+
+```c
+const char *ostf_separation_method_v1(size_t index);
+const char *ostf_separation_role_v1(const char *method, size_t output);
+int ostf_hpss_blocks_v1(uint64_t frames, unsigned channels, unsigned sample_rate_hz,
+    size_t block_frames, void *user, ostf_hpss_read_v1 read_pcm,
+    ostf_hpss_write_v1 write_pcm, ostf_hpss_cancel_v1 cancel, uint64_t *written_frames);
+```
+
+在工作线程中使用可随机访问且不变的音源。PCM 布局同上，每块输出 1 到 65536 帧，位置从零开始。读取区间会重叠，必须返回所请求的帧数。写入方同时接收两个临时缓冲区，成功返回零。已接收帧数与用户数据分开存放。
+
+取消回调可选。在读取前后或写入前返回非零值以代码 3 停止。短读或拒绝写入返回 4。必需的 written_frames 只统计已接收的成对帧。失败时丢弃部分结果。成功时两路输出与输入等长。
+
+```text
+read    [context | 65521 frames | context]
+write            [H + P aligned] [next ...]
+```
+
+MIT 示例以 48 kHz 自行合成和弦和八个衰减打击音。单独输入时以错误输出能量与输入能量之比衡量泄漏。混合时将各估计与干净参考比较。测量起音前 5 ms 至后 20 ms 的峰值变化及前 10 ms 能量变化。
+
+```sh
+python examples/measure_hpss.py install/lib/libostf_separation.so
+```
+
+Windows x64 合成测试中，漏入打击音为 −12.20 dB，漏入持续音为 −3.69 dB。八个峰值位置均未改变，但峰值降低 2.33 至 2.94 dB，初始能量降低 4.88 至 5.81 dB。尚未评估实际录音。
+
+将来的模型须单独定义方法 ID、输出角色顺序和授权参考音源，逐角色测量泄漏、失真及瞬态。HPSS 结果不能代表人声、鼓或贝斯分离质量。
+
+[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
+
 <a id="install-for-an-external-c-project"></a>
 ## 为外部 C 项目安装
 

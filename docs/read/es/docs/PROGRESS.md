@@ -6,6 +6,18 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
 
+[Componentes sostenidos y percusivos de HPSS](../sdk/source-separation/README.md) se verificó en Windows x64 con bibliotecas compartidas y estáticas reubicadas. Un host C independiente procesó 2.880.037 cuadros estéreo a 16 kHz en 44 bloques. Ambas salidas coincidieron bit a bit con el clip completo. Se verificaron tres puntos de cancelación, lecturas cortas y escrituras rechazadas. La fuga de golpes sintéticos a la salida sostenida fue −3,69 dB. Faltan grabaciones y otros sistemas. Sigue ctest --test-dir build-client -C Release -V en Linux y macOS.
+
+[Edición por intervalo de una voz monofónica](../sdk/portable-dsp/README.md#pitch-range-v1) se verificó en develop en a74088f09. Pasaron seis ediciones y trece análisis en Windows. Cuatro tomas de un cantante dieron un error absoluto medio de 0,792 cents y máximo de 3,489. Los ocho límites conservaron su salto. La duración y el PCM exterior coincidieron. Faltan pruebas de escucha y en DAW. Sigue una prueba ciega con varios cantantes.
+
+[Revisar y corregir una partitura PDF](../examples/sdk/score-recognition/README.md) se implementó en develop. En Windows, python examples/sdk/score-recognition/verify.py comprobó siete notas, un silencio, alteraciones y rechazo de datos ilegibles o incompatibles en dos compases vectoriales y de escaneo simulado. Los candidatos Core corregidos coincidieron byte a byte. Quedan por probar escaneos físicos y motores externos. Sigue un escaneo físico con derechos comprobados.
+
+[Prueba de aceptación de generación por selección](../examples/sdk/scoped-generation/README.md) se ejecutó para develop en 0a3cea3c0. Pasaron la compilación TypeScript de SDK 1.1.26 y cuatro pruebas. Python y JavaScript cotejaron dos propuestas para seis selecciones, aplicaron B de forma atómica y restauraron los bytes al deshacer. Se comprobó el paso de 3/4 a 6/8, un fa mantenido y la conservación de la melodía vecina y el material fuera de la selección. Faltan los DAW y la suite completa. Sigue definir la agrupación de 5/4 y repetir.
+
+[Ejemplo de integración vocal sin conexión](../examples/sdk/offline-singing/README.md) se verificó en Windows con Python y Node.js. Se probaron consonantes anticipadas, cambios de tempo, posición PCM de dos voces y cambios de altura con tonos de prueba. Quedan pendientes la calidad vocal, la pronunciación multilingüe y el tiempo real. Sigue la compensación de retraso.
+
+
+Se comprobaron ocho archivos con OSTF 6.0.0 publicado y D6-113 en desarrollo. Al reabrirlos con el SDK publicado 1.1.25 y la versión de desarrollo se conservaron dos voces, ocho compases, el cambio de compás y los ataques tras la repetición. La versión de desarrollo conserva los grupos antiguos y permite migrarlos explícitamente y diagnosticar la pérdida visual.
 
 Los silencios de varios compases ahora usan un intervalo estándar. Ambos SDK leyeron la extensión anterior y generaron partituras migradas idénticas.
 
@@ -470,7 +482,7 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [3501–3529](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 Verificar la restauración y deshacer desde el ZIP de aceptación |
+| [3501–3532](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 Publicar SDK 1.1.26 |
 | [3401–3500](PROGRESS-035.md) | — | Comprobar el OSTFP revisado antes de abrir los archivos de entrega |
 | [3301–3400](PROGRESS-034.md) | — | Reverificar el mismo Tuning derivado de OSTF en dos DAW |
 | [3201–3300](PROGRESS-033.md) | — | Verificar los cambios de ganancia y el orden del filtro y el retardo |

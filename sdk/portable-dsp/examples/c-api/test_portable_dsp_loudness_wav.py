@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
+import hashlib
 import json
+import struct
 import math
 import os
 from pathlib import Path
@@ -7,6 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
+from compare_loudness import compare
 from drive_demo import write
 from portable_dsp_loudness_wav import measure_wav
 
@@ -40,6 +43,56 @@ class LoudnessWavTest(unittest.TestCase):
         self.assertEqual(report["lraHighLufs"], report["shortTermLufs"])
         self.assertEqual(report["lraLowLufs"], report["shortTermLufs"])
         self.assertEqual(original, self.path.read_bytes())
+
+    def test_contract_selection_and_identity(self):
+        spec = json.loads((Path(__file__).resolve().parents[2] / "loudness-v1.json").read_text())
+        for hz in spec["sampleRatesHz"]:
+            path = self.path.with_name(f"{hz}.wav")
+            n = hz*3 + hz//100 + 7
+            # Loud samples outside the selection must never reach the filters.
+            write(path, [0.75]*10 + [0.0, -0.25]*n + [0.75]*2, rate=hz, channels=2, width=3)
+            r = measure_wav(path, self.exe, report=True, start_frame=5, frame_count=n)
+            for key in ("contract", "units", "playbackMask", "offlineMask"):
+                self.assertEqual(r[key], spec[key])
+            self.assertEqual(r["layout"], "LR")
+            self.assertEqual(r["requested"], [5, 5+n])
+            self.assertEqual(r["processed"], r["requested"])
+            self.assertEqual(r["grid100msEnd"], 5+3*hz)
+            self.assertEqual(r["grid10msEnd"], 5+n-7)
+            self.assertEqual(r["samplePeak"], 0.25)
+            self.assertEqual(r["pcmF32LeSha256"], hashlib.sha256(struct.pack("<ff", 0, -0.25)*n).hexdigest())
+            for start, count in ((-1, 1), (0, 0), (5, n+2), (n+6, None)):
+                with self.assertRaises(ValueError):
+                    measure_wav(path, self.exe, report=True, start_frame=start, frame_count=count)
+
+    def test_contract_silence_and_short_tail(self):
+        write(self.path, [0]*144000 + [0.5])
+        silent = measure_wav(self.path, self.exe, report=True, frame_count=144000)
+        self.assertEqual(silent["layout"], "M")
+        self.assertEqual((silent["samplePeak"], silent["truePeak"]), (0, 0))
+        self.assertEqual((silent["blocks"], silent["lraWindows"]), (27, 1))
+        for k, v in silent.items():
+            if k.endswith(("Lufs", "Dbtp", "StartFrame", "RangeLu")):
+                self.assertIsNone(v)
+        short = measure_wav(self.path, self.exe, report=True, start_frame=144000)
+        self.assertEqual(short["processed"], [144000, 144001])
+        self.assertEqual(short["grid100msEnd"], 144000)
+        self.assertEqual(short["samplePeak"], 0.5)
+        self.assertIsNotNone(short["truePeakDbtp"])
+        self.assertIsNone(short["momentaryLufs"])
+        self.assertEqual(short["blocks"], 0)
+
+    def test_compare_reports(self):
+        write(self.path, [0.25]*44100, rate=44100)
+        r = measure_wav(self.path, self.exe, report=True)
+        delta = compare(r, dict(r, truePeakDbtp=r["truePeakDbtp"]+1))
+        self.assertEqual(delta["truePeakDbtp"], 1)
+        self.assertIsNone(delta["shortTermLufs"])
+        for patch in (dict(contract="other"), dict(units={}), dict(layout="LR"),
+                      dict(pcmF32LeSha256="a"*64), dict(processed=[1, 44100]),
+                      dict(grid10msEnd=0), dict(shortTermLufs=0), dict(offlineMask=31)):
+            with self.assertRaises(ValueError):
+                compare(r, dict(r, **patch))
 
     def test_pcm16_silence(self):
         write(self.path, [0]*19200)

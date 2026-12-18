@@ -655,7 +655,7 @@ def _apply_multi_rests(notation, ranges, count, pickup, closing, legacy_encoding
                 "start": {"measureId": ids[0], "offsetQuarter": _quarters(0)},
                 "end": {"measureId": ids[-1], "offsetQuarter": notation["measures"][stop - 1]["durationQuarter"]}})
         previous = stop
-    # Only reconstruct legacy output for byte-exact input verification.
+    # Preserve existing legacy groups until explicit migration.
     if legacy_encoding:
         notation["extensions"] = {_MULTI_REST_KEY: {"version": "1.0.0", "data": {"groups": groups}}}
 
@@ -682,7 +682,7 @@ def _read_directions(notation, graces, courtesy, rests):
     if not groups:
         multi_rests = [(int(s["start"]["measureId"][4:]), int(s["end"]["measureId"][4:]) + 1)
                        for s in notation["spans"] if s["kind"] == "other" and s.get("code") == _MULTI_REST_CODE]
-    return marks, hairpins, symbols, slurs, graces, courtesy, splits, rests, multi_rests
+    return marks, hairpins, symbols, slurs, graces, courtesy, splits, rests, multi_rests, _MULTI_REST_KEY in notation.get("extensions", {})
 
 
 def _apply_directions(notation, notes, directions, plan):
@@ -692,7 +692,7 @@ def _apply_directions(notation, notes, directions, plan):
     def invalid_phrase():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique symbols and named forward slurs between notes in the same voice.")
 
-    marks, hairpins, symbols, slurs, graces, _, _, _, _ = directions
+    marks, hairpins, symbols, slurs, graces, *_ = directions
     if not isinstance(graces, (tuple, list)) or len(graces) > 512:
         _invalid_grace()
     if (not isinstance(symbols, (tuple, list)) or len(symbols) > 2048
@@ -781,7 +781,7 @@ def _apply_directions(notation, notes, directions, plan):
                                   "end": {"eventId": b["id"], "edge": "end"}, "placement": placement})
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None, legacy=False, legacy_rests=False):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None, legacy=False):
     piano = cross is not None
     dual = lower_voice is not None
     if meters is None:
@@ -850,7 +850,7 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
         _apply_accidentals(events, all_notes, fifths or [0] * count, legacy)
     if directions is not None:
         _apply_courtesy(events, directions[5])
-        _apply_multi_rests(notation, directions[8], count, pickup_ticks, ending[0], legacy_rests)
+        _apply_multi_rests(notation, directions[8], count, pickup_ticks, ending[0], directions[9])
     data = json.dumps(score, separators=(",", ":")).encode()
     _inspect_notation(parse_json(data))
     return data
@@ -1099,9 +1099,8 @@ def _review(source, dual, piano, allow_chords):
         args = (len(score["notation"]["measures"]), prior[0], allow_chords,
                   prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions)
         # Only accept earlier grace scores if their original encoding matches exactly.
-        legacy_rests = _MULTI_REST_KEY in score["notation"].get("extensions", {})
-        if _build(*args, legacy_rests=legacy_rests) != data and not (
-                graces and not courtesy and _build(*args, legacy=True, legacy_rests=legacy_rests) == data):
+        if _build(*args) != data and not (
+                graces and not courtesy and _build(*args, legacy=True) == data):
             raise ValueError
         return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, ZeroDivisionError, SdkError):
@@ -1281,7 +1280,7 @@ def stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, i
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:7], rests, directions[8])), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:7], rests, *directions[8:])), _LIMIT)
 
 
 def stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequence[tuple[int, int]]) -> ByteSequence:
@@ -1289,9 +1288,25 @@ def stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequen
     count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
     return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
-                                       meters, pickup, ending, repeats, jump, (*directions[:8], ranges)), _LIMIT)
+                                       meters, pickup, ending, repeats, jump, (*directions[:8], ranges, directions[9])), _LIMIT)
 
 
 def read_notation_multi_measure_rests(source: bytes | bytearray) -> tuple[tuple[int, int], ...]:
     """Read the validated multi-measure rest ranges for display in written order."""
     return tuple(_review(source, True, True, True)[-1][8])
+
+
+def export_notation_multi_measure_rests(source: bytes | bytearray, target: str,
+                                       allow_display_loss: bool = False) -> tuple[ByteSequence | None, tuple[str, ...]]:
+    """Export multi-measure rests for a selected edition and report display loss."""
+    if target not in ("d6-113", "ostf-6.0.0") or not isinstance(allow_display_loss, bool):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a rest display target and boolean loss consent.")
+    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
+    if not directions[8] or (target == "d6-113" and not directions[9]):
+        return ByteSequence.capture(source, _LIMIT), ()
+    if target == "ostf-6.0.0":
+        result = stage_notation_multi_measure_rests(source, []) if allow_display_loss else None
+        return result, ("OSTF.MULTI_MEASURE_REST_DISPLAY_LOSS",)
+    lower = prior[1] if len(prior) == 2 else None
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+                                       meters, pickup, ending, repeats, jump, (*directions[:9], False)), _LIMIT), ()

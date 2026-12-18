@@ -283,6 +283,7 @@
 | `evaluateDraftOstfpTimeMap` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [native-time-map.ts](typescript/src/native-time-map.ts#L57) |
 | `expandLite` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [lite.ts](typescript/src/lite.ts#L415) |
 | `expandLiteBytes` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [lite.ts](typescript/src/lite.ts#L8) |
+| `exportNotationMultiMeasureRests` | 長休符の表示を保てるか確認して書き出したい | 移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1181) |
 | `extractDraftOstfpBaselineBlockedCompanions` | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 | [conversion.ts](typescript/src/conversion.ts#L820) |
 | `extractOstfpInterchangeOriginal` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [package.ts](typescript/src/package.ts#L3208) |
 | `extractOstfpMigrationEvidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [conversion.ts](typescript/src/conversion.ts#L47) |
@@ -425,7 +426,7 @@
 | `readDraftScaleContext` | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L21) |
 | `readGenerationProviderSubmission` | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2393) |
 | `readLiteNoteWindow` | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 | [lite-note-window.ts](typescript/src/lite-note-window.ts#L14) |
-| `readNotationMultiMeasureRests` | 楽譜に表示する長休符の範囲を取得したい | 長休符の開始小節と終了小節の次の位置を記譜順に返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1174) |
+| `readNotationMultiMeasureRests` | 楽譜に表示する長休符の範囲を取得したい | 長休符の開始小節と終了小節の次の位置を記譜順に返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1176) |
 | `readOstfpDocumentBytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [package.ts](typescript/src/package.ts#L4847) |
 | `recomputeImplementationObservationEquality` | 再現性レポートの一致判定を実データで追試したい | 検証した参照先を使い、対象の一致条件を評価できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L890) |
 | `recomputeImplementationObservationPcm` | 異なるビット深度の録音にどれだけ差があるか調べたい | 16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1232) |
@@ -484,24 +485,24 @@
 | `stageMusicXmlInitialTempo` | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 | [musicxml-tempo-stage.ts](typescript/src/musicxml-tempo-stage.ts#L191) |
 | `stageMusicXmlOstfpRepeat` | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 | [musicxml-repeat-package.ts](typescript/src/musicxml-repeat-package.ts#L195) |
 | `stageMusicXmlRepeat` | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 | [musicxml-repeat-stage.ts](typescript/src/musicxml-repeat-stage.ts#L186) |
-| `stageNotationBeams` | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1073) |
-| `stageNotationCourtesyAccidentals` | 主音や装飾音に注意喚起の臨時記号を付けたい | 音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1139) |
-| `stageNotationEnding` | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1083) |
-| `stageNotationGraceNotes` | 主音の前後に装飾音を並べ、斜線と表示音価を指定したい | 主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1130) |
-| `stageNotationJump` | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1102) |
-| `stageNotationMarks` | 強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい | 演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1112) |
-| `stageNotationMelody` | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1026) |
-| `stageNotationMultiMeasureRests` | 連続する休止小節を長休符にまとめたい | 各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1166) |
-| `stageNotationPhrasing` | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1121) |
-| `stageNotationRepeats` | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1092) |
-| `stageNotationRests` | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1158) |
-| `stageNotationSpelling` | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1048) |
-| `stageNotationSplits` | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1150) |
-| `stageNotationTransposition` | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1057) |
+| `stageNotationBeams` | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1075) |
+| `stageNotationCourtesyAccidentals` | 主音や装飾音に注意喚起の臨時記号を付けたい | 音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1141) |
+| `stageNotationEnding` | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1085) |
+| `stageNotationGraceNotes` | 主音の前後に装飾音を並べ、斜線と表示音価を指定したい | 主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1132) |
+| `stageNotationJump` | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1104) |
+| `stageNotationMarks` | 強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい | 演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1114) |
+| `stageNotationMelody` | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1028) |
+| `stageNotationMultiMeasureRests` | 連続する休止小節を長休符にまとめたい | 各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1168) |
+| `stageNotationPhrasing` | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1123) |
+| `stageNotationRepeats` | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1094) |
+| `stageNotationRests` | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1160) |
+| `stageNotationSpelling` | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1050) |
+| `stageNotationSplits` | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1152) |
+| `stageNotationTransposition` | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1059) |
 | `stageOstfpAudioVisitCompSelection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L149) |
 | `stageOstfpNativeAudioRegionCrop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [production-audio.ts](typescript/src/production-audio.ts#L126) |
 | `stageOstfpNativeAudioRegionMove` | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L138) |
-| `stagePianoScore` | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1035) |
+| `stagePianoScore` | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 | [notation-melody.ts](typescript/src/notation-melody.ts#L1037) |
 | `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L6855) |
 | `validateBaselineActiveGenerationContext` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1110) |
@@ -923,6 +924,7 @@
 | `evaluate_draft_ostfp_time_map` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [_native_time_map.py](python/src/ostf_sdk/_native_time_map.py#L72) |
 | `expand_lite` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [_lite.py](python/src/ostf_sdk/_lite.py#L355) |
 | `expand_lite_bytes` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [_lite.py](python/src/ostf_sdk/_lite.py#L21) |
+| `export_notation_multi_measure_rests` | 長休符の表示を保てるか確認して書き出したい | 移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1299) |
 | `extract_draft_ostfp_baseline_blocked_companions` | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1447) |
 | `extract_ostfp_interchange_original` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [_package.py](python/src/ostf_sdk/_package.py#L3560) |
 | `extract_ostfp_migration_evidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L107) |
@@ -1063,7 +1065,7 @@
 | `read_draft_scale_context` | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L29) |
 | `read_generation_provider_submission` | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2861) |
 | `read_lite_note_window` | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 | [_lite_note_window.py](python/src/ostf_sdk/_lite_note_window.py#L17) |
-| `read_notation_multi_measure_rests` | 楽譜に表示する長休符の範囲を取得したい | 長休符の開始小節と終了小節の次の位置を記譜順に返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1295) |
+| `read_notation_multi_measure_rests` | 楽譜に表示する長休符の範囲を取得したい | 長休符の開始小節と終了小節の次の位置を記譜順に返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1294) |
 | `read_ostfp_document_bytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [_package.py](python/src/ostf_sdk/_package.py#L5302) |
 | `recompute_implementation_observation_equality` | 再現性レポートの一致判定を実データで追試したい | 検証した参照先を使い、対象の一致条件を評価できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L941) |
 | `recompute_implementation_observation_pcm` | 異なるビット深度の録音にどれだけ差があるか調べたい | 16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1279) |
@@ -1122,24 +1124,24 @@
 | `stage_musicxml_initial_tempo` | 確認済みのMusicXMLから冒頭テンポを反映したCore候補を作りたい | 2つの入力を照合し、省略の許可に従って候補と変換報告を返す。 | [_musicxml_tempo.py](python/src/ostf_sdk/_musicxml_tempo.py#L249) |
 | `stage_musicxml_ostfp_repeat` | 確認済みのMusicXMLの反復をOSTFPに反映したい | 承認した入力と保存候補のSHA-256を記録し、素材を保持した候補を返す。 | [_musicxml_repeat_package.py](python/src/ostf_sdk/_musicxml_repeat_package.py#L126) |
 | `stage_musicxml_repeat` | 確認済みのMusicXMLの反復をCoreの再生順に反映したい | 3つの入力を照合し、反復プランと元のスコアを保持した保存候補を返す。 | [_musicxml_repeat.py](python/src/ostf_sdk/_musicxml_repeat.py#L196) |
-| `stage_notation_beams` | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1193) |
-| `stage_notation_courtesy_accidentals` | 主音や装飾音に注意喚起の臨時記号を付けたい | 音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1261) |
-| `stage_notation_ending` | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1204) |
-| `stage_notation_grace_notes` | 主音の前後に装飾音を並べ、斜線と表示音価を指定したい | 主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1252) |
-| `stage_notation_jump` | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1222) |
-| `stage_notation_marks` | 強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい | 演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1234) |
-| `stage_notation_melody` | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1144) |
-| `stage_notation_multi_measure_rests` | 連続する休止小節を長休符にまとめたい | 各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1287) |
-| `stage_notation_phrasing` | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1243) |
-| `stage_notation_repeats` | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1213) |
-| `stage_notation_rests` | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1279) |
-| `stage_notation_spelling` | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1169) |
-| `stage_notation_splits` | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1271) |
-| `stage_notation_transposition` | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1177) |
+| `stage_notation_beams` | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1192) |
+| `stage_notation_courtesy_accidentals` | 主音や装飾音に注意喚起の臨時記号を付けたい | 音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1260) |
+| `stage_notation_ending` | 弱起に合わせて最後の小節を短くし、終止線を引きたい | 演奏ノートを保ち、最後の小節の長さと右側の小節線、クリップと曲の終端を更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1203) |
+| `stage_notation_grace_notes` | 主音の前後に装飾音を並べ、斜線と表示音価を指定したい | 主音の演奏位置や長さを保ち、順序付きの装飾音を記録したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1251) |
+| `stage_notation_jump` | 曲頭やセーニョに戻り、フィーネで終えるかコーダへ進みたい | D.C.またはD.S.の記号と戻り先を記録し、反復を含む有限の演奏順序を更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1221) |
+| `stage_notation_marks` | 強弱記号やアーティキュレーションを音符に付け、強弱の変化を示したい | 演奏ノートを保ち、音符に結び付けた記号とヘアピンを更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1233) |
+| `stage_notation_melody` | 小節をまたぐ旋律を入力して演奏と楽譜を保存したい | 声部別に休符とタイを補い、同じ五線の上下声を別トラックに記録する。各声部で最大8音の和音、付点・複付点、拍ごとの三連符・五連符を指定できる。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1143) |
+| `stage_notation_multi_measure_rests` | 連続する休止小節を長休符にまとめたい | 各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1286) |
+| `stage_notation_phrasing` | スラーでフレーズを示し、トリルやフェルマータを付けたい | 音符のまとまりと装飾・休止記号を更新し、強弱記号や演奏ノートを保ったスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1242) |
+| `stage_notation_repeats` | 反復記号と1番・2番括弧を楽譜に書き、指定した順で演奏したい | 元の音符を複製せず、反復記号と有限の演奏順序を同時に更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1212) |
+| `stage_notation_rests` | 声部ごとに休符を分割したり、まとめたりしたい | 再生音符を保ち、指定した位置と音価で休符を配置したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1278) |
+| `stage_notation_spelling` | 演奏を変えずに小節ごとの調号と音名を編集したい | 調号と指定した音名に合わせて五線ごとの臨時記号を計算し、再編集できるスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1168) |
+| `stage_notation_splits` | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1270) |
+| `stage_notation_transposition` | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1176) |
 | `stage_ostfp_audio_visit_comp_selection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L148) |
 | `stage_ostfp_native_audio_region_crop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L125) |
 | `stage_ostfp_native_audio_region_move` | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L138) |
-| `stage_piano_score` | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1154) |
+| `stage_piano_score` | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 | [_notation_melody.py](python/src/ostf_sdk/_notation_melody.py#L1153) |
 | `transfer_reviewed_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L7155) |
 | `validate_baseline_active_generation_context` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1662) |

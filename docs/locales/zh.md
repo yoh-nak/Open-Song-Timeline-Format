@@ -18,9 +18,9 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 
 [![.ostf · A path into the chorus](../images/nav/scorefile-zh.svg)](../../examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](../images/nav/projectfile-zh.svg)](../../examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 1.1.25 已在 GitHub Releases 正式发布。**
+**OSTF 6.0.0 和 TypeScript／JavaScript、Python SDK 1.1.26 已在 GitHub Releases 正式发布。**
 
-[![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.25) [![发行说明](../images/nav/notes-zh.svg)](../read/zh/docs/releases/SDK-1.1.25.md)
+[![下载](../images/nav/download-zh.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.26) [![发行说明](../images/nav/notes-zh.svg)](../read/zh/docs/releases/SDK-1.1.26.md)
 
 [读取提前进入的辅音](../guides/zh/score.md#phoneme-window)
 

@@ -6,6 +6,18 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
 
+[HPSS sustained and percussive components](../sdk/source-separation/README.md) passed on relocated Windows x64 shared and static libraries. An independent C host processed 2,880,037 stereo frames at 16 kHz in 44 blocks, with both outputs bit-identical to whole-clip processing. Three cancellation points, short reads and refused writes passed. Synthetic-hit leakage into sustained output was −3.69 dB. Recordings and other OSs remain untested. Next, run ctest --test-dir build-client -C Release -V on Linux and macOS.
+
+[Monophonic vocal range editing](../sdk/portable-dsp/README.md#pitch-range-v1) was verified on develop at a74088f09. Six edits and thirteen analyses passed on Windows. Four takes by one singer gave a mean absolute error of 0.792 cents and a maximum of 3.489. All eight boundaries kept the same step size, and duration and exterior PCM matched. Listening and DAW tests remain pending. Next is blind boundary listening with multiple singers.
+
+[Review and correct a PDF score](../examples/sdk/score-recognition/README.md) was implemented on develop. Windows verification with python examples/sdk/score-recognition/verify.py checked seven notes, one rest, accidentals and refusal of unread or conflicting data in two bars of vector and simulated scans. Corrected Core candidates matched byte for byte. Physical scans and external engines remain untested. Next, verify a rights-cleared physical scan.
+
+[Scoped generation acceptance test](../examples/sdk/scoped-generation/README.md) was run for develop at 0a3cea3c0. The SDK 1.1.26 TypeScript build and four tests passed. Python and JavaScript matched two proposals for each of six selections, applied proposal B in one transaction and restored bytes with Undo. Tests covered 3/4 into 6/8, a held F and preservation of surrounding notes and unselected material. DAW and full-suite testing remain pending. Next, define 5/4 beat grouping and rerun.
+
+[Offline singing integration example](../examples/sdk/offline-singing/README.md) was verified on Windows with Python and Node.js. Both checked consonant anticipation, tempo changes, two-voice PCM placement and pitch changes using probe tones. Singing quality, multilingual pronunciation and real-time processing remain unverified. Delay compensation is next.
+
+
+Eight scores were checked against published OSTF 6.0.0 and development amendment D6-113. Reopening with released SDK 1.1.25 and the working tree preserved two voices, eight bars, the meter change and repeated attack positions. The working tree retains legacy groups and supports explicit migration and display loss diagnostics.
 
 Multi-measure rests now use a standard span. Both SDKs read the legacy extension and produced identical migrated scores.
 
@@ -470,7 +482,7 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [3501–3529](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 Verify restore assessment through Undo from the acceptance ZIP |
+| [3501–3532](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 Publish SDK 1.1.26 |
 | [3401–3500](PROGRESS-035.md) | — | Use the reviewed OSTFP identity before reading retained delivery files |
 | [3301–3400](PROGRESS-034.md) | — | Reverify the same OSTF-derived Tuning state in two DAWs |
 | [3201–3300](PROGRESS-033.md) | — | Verify saved gain steps and filter/delay processing order |

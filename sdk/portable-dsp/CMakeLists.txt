@@ -5,7 +5,7 @@ project(PortableDSP LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-add_library(portable_dsp STATIC src/gain.cpp src/delay.cpp src/gain_timeline.cpp src/one_pole_low_pass.cpp src/biquad.cpp src/fir.cpp src/compressor.cpp src/sample_peak_limiter.cpp src/sine_voice.cpp src/sine_voice_pool.cpp src/saturation.cpp)
+add_library(portable_dsp STATIC src/offline_reverb.cpp src/gain.cpp src/delay.cpp src/gain_timeline.cpp src/one_pole_low_pass.cpp src/biquad.cpp src/fir.cpp src/compressor.cpp src/sample_peak_limiter.cpp src/sine_voice.cpp src/sine_voice_pool.cpp src/saturation.cpp)
 add_library(PortableDSP::portable_dsp ALIAS portable_dsp)
 target_compile_features(portable_dsp PUBLIC cxx_std_17)
 target_include_directories(portable_dsp PUBLIC
@@ -162,4 +162,5 @@ configure_package_config_file(cmake/PortableDSPConfig.cmake.in "${CMAKE_CURRENT_
     INSTALL_DESTINATION "${portable_dsp_config_dir}")
 install(EXPORT PortableDSPTargets NAMESPACE PortableDSP:: DESTINATION "${portable_dsp_config_dir}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/PortableDSPConfig.cmake" DESTINATION "${portable_dsp_config_dir}")
-install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/portable-dsp")
+install(FILES LICENSE loudness-v1.json DESTINATION "${CMAKE_INSTALL_DATADIR}/portable-dsp")
+install(FILES FEATURES.tsv DESTINATION "${CMAKE_INSTALL_DATADIR}/portable-dsp")

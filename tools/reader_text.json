@@ -1,4 +1,118 @@
 {
+  "2026-12-18 Independent distributions": {
+    "ja": "2026-12-18 独立配布",
+    "en": "2026-12-18 Independent distributions",
+    "es": "2026-12-18 Distribuciones independientes",
+    "zh": "2026-12-18 独立分发"
+  },
+  "HPSSの持続音・打楽器成分": {
+    "ja": "HPSSの持続音・打楽器成分",
+    "en": "HPSS sustained and percussive components",
+    "es": "Componentes sostenidos y percusivos de HPSS",
+    "zh": "HPSS 持续声和打击成分"
+  },
+  "PDF楽譜の確認と修正": {
+    "ja": "PDF楽譜の確認と修正",
+    "en": "Review and correct a PDF score",
+    "es": "Revisar y corregir una partitura PDF",
+    "zh": "核查并修正 PDF 乐谱"
+  },
+  "Release checklist": {
+    "ja": "公開チェックリスト",
+    "en": "Release checklist",
+    "es": "Lista de publicación",
+    "zh": "发布清单"
+  },
+  "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.": {
+    "ja": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.",
+    "en": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.",
+    "es": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 muestras · energía 113.58265251 · 2/2 ZIP.",
+    "zh": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 采样 · 能量 113.58265251 · 2/2 ZIP。"
+  },
+  "を Windows x64 の移設済み共有・静的ライブラリで検証。独立Cホストで16 kHzのステレオ2,880,037フレームを44分割し、両出力が一括処理とビット一致。3地点のキャンセル、読取不足、書込拒否を確認。合成打音から持続音側への漏れは−3.69 dB。実録音と他OSは未検証。 develop で次は Linux と macOS の ctest --test-dir build-client -C Release -V を実施する。": {
+    "ja": "を Windows x64 の移設済み共有・静的ライブラリで検証。独立Cホストで16 kHzのステレオ2,880,037フレームを44分割し、両出力が一括処理とビット一致。3地点のキャンセル、読取不足、書込拒否を確認。合成打音から持続音側への漏れは−3.69 dB。実録音と他OSは未検証。 develop で次は Linux と macOS の ctest --test-dir build-client -C Release -V を実施する。",
+    "en": "passed on relocated Windows x64 shared and static libraries. An independent C host processed 2,880,037 stereo frames at 16 kHz in 44 blocks, with both outputs bit-identical to whole-clip processing. Three cancellation points, short reads and refused writes passed. Synthetic-hit leakage into sustained output was −3.69 dB. Recordings and other OSs remain untested. Next, run ctest --test-dir build-client -C Release -V on Linux and macOS.",
+    "es": "se verificó en Windows x64 con bibliotecas compartidas y estáticas reubicadas. Un host C independiente procesó 2.880.037 cuadros estéreo a 16 kHz en 44 bloques. Ambas salidas coincidieron bit a bit con el clip completo. Se verificaron tres puntos de cancelación, lecturas cortas y escrituras rechazadas. La fuga de golpes sintéticos a la salida sostenida fue −3,69 dB. Faltan grabaciones y otros sistemas. Sigue ctest --test-dir build-client -C Release -V en Linux y macOS.",
+    "zh": "在 Windows x64 上验证了迁移后的共享库和静态库。独立 C 宿主将 16 kHz 的 2,880,037 个立体声帧分为 44 块，两路输出与整段处理逐位一致。验证了三个取消点、短读及拒绝写入。合成敲击泄漏到持续声的量为 −3.69 dB。真实录音与其他系统待验证。下一步在 Linux 和 macOS 上运行 ctest --test-dir build-client -C Release -V。"
+  },
+  "を Windows で検証。Python と Node.js の2系統で先行子音、テンポ変更、2声のPCM配置と音高変化を確認。検査音を使用し、歌唱品質・多言語の読み・実時間処理は未評価。次は遅延補正を検証する。": {
+    "ja": "を Windows で検証。Python と Node.js の2系統で先行子音、テンポ変更、2声のPCM配置と音高変化を確認。検査音を使用し、歌唱品質・多言語の読み・実時間処理は未評価。次は遅延補正を検証する。",
+    "en": "was verified on Windows with Python and Node.js. Both checked consonant anticipation, tempo changes, two-voice PCM placement and pitch changes using probe tones. Singing quality, multilingual pronunciation and real-time processing remain unverified. Delay compensation is next.",
+    "es": "se verificó en Windows con Python y Node.js. Se probaron consonantes anticipadas, cambios de tempo, posición PCM de dos voces y cambios de altura con tonos de prueba. Quedan pendientes la calidad vocal, la pronunciación multilingüe y el tiempo real. Sigue la compensación de retraso.",
+    "zh": "在 Windows 上用 Python 和 Node.js 验证了辅音提前、速度变化、两声部 PCM 位置及音高变化。使用了测试音。歌唱质量、多语种发音与实时处理尚未评估。下一步验证延迟补偿。"
+  },
+  "を develop で実装。Windows で python examples/sdk/score-recognition/verify.py を実行し、ベクターと模擬スキャンで2小節の7音と1休符、臨時記号、未読・競合の拒否、修正後のCore候補のバイト一致を確認。実機スキャンと外部製エンジンは未検証。次は権利確認済みの実機画像で検証する。": {
+    "ja": "を develop で実装。Windows で python examples/sdk/score-recognition/verify.py を実行し、ベクターと模擬スキャンで2小節の7音と1休符、臨時記号、未読・競合の拒否、修正後のCore候補のバイト一致を確認。実機スキャンと外部製エンジンは未検証。次は権利確認済みの実機画像で検証する。",
+    "en": "was implemented on develop. Windows verification with python examples/sdk/score-recognition/verify.py checked seven notes, one rest, accidentals and refusal of unread or conflicting data in two bars of vector and simulated scans. Corrected Core candidates matched byte for byte. Physical scans and external engines remain untested. Next, verify a rights-cleared physical scan.",
+    "es": "se implementó en develop. En Windows, python examples/sdk/score-recognition/verify.py comprobó siete notas, un silencio, alteraciones y rechazo de datos ilegibles o incompatibles en dos compases vectoriales y de escaneo simulado. Los candidatos Core corregidos coincidieron byte a byte. Quedan por probar escaneos físicos y motores externos. Sigue un escaneo físico con derechos comprobados.",
+    "zh": "已在 develop 实现。在 Windows 上运行 python examples/sdk/score-recognition/verify.py，核对了矢量与模拟扫描中两小节的七个音符、一个休止符、临时记号以及拒绝无法读取或冲突的数据。修正后的 Core 候选逐字节一致。实际扫描和外部引擎待验证。下一步使用授权明确的实际扫描件。"
+  },
+  "を develop の a74088f09 で検証。Windows で編集6件と解析13件が通過。歌手1名の4テイクで平均絶対誤差0.792セント、最大3.489セント。境界8か所で段差の変化はなく、全長と区間外PCMが一致した。聴感と各DAWでの実機確認は未実施。次は複数歌手で境界のブラインド試聴を行う。": {
+    "ja": "を develop の a74088f09 で検証。Windows で編集6件と解析13件が通過。歌手1名の4テイクで平均絶対誤差0.792セント、最大3.489セント。境界8か所で段差の変化はなく、全長と区間外PCMが一致した。聴感と各DAWでの実機確認は未実施。次は複数歌手で境界のブラインド試聴を行う。",
+    "en": "was verified on develop at a74088f09. Six edits and thirteen analyses passed on Windows. Four takes by one singer gave a mean absolute error of 0.792 cents and a maximum of 3.489. All eight boundaries kept the same step size, and duration and exterior PCM matched. Listening and DAW tests remain pending. Next is blind boundary listening with multiple singers.",
+    "es": "se verificó en develop en a74088f09. Pasaron seis ediciones y trece análisis en Windows. Cuatro tomas de un cantante dieron un error absoluto medio de 0,792 cents y máximo de 3,489. Los ocho límites conservaron su salto. La duración y el PCM exterior coincidieron. Faltan pruebas de escucha y en DAW. Sigue una prueba ciega con varios cantantes.",
+    "zh": "已在 develop 的 a74088f09 上验证。Windows 通过六项编辑和十三项分析测试。一位歌手的四次录音平均绝对误差为 0.792 音分，最大 3.489。八处边界均无跳变变化，全长和区间外 PCM 一致。尚未进行听感与 DAW 测试。下一步用多位歌手录音做边界盲听。"
+  },
+  "を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。": {
+    "ja": "を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。",
+    "en": "was run for develop at 0a3cea3c0. The SDK 1.1.26 TypeScript build and four tests passed. Python and JavaScript matched two proposals for each of six selections, applied proposal B in one transaction and restored bytes with Undo. Tests covered 3/4 into 6/8, a held F and preservation of surrounding notes and unselected material. DAW and full-suite testing remain pending. Next, define 5/4 beat grouping and rerun.",
+    "es": "se ejecutó para develop en 0a3cea3c0. Pasaron la compilación TypeScript de SDK 1.1.26 y cuatro pruebas. Python y JavaScript cotejaron dos propuestas para seis selecciones, aplicaron B de forma atómica y restauraron los bytes al deshacer. Se comprobó el paso de 3/4 a 6/8, un fa mantenido y la conservación de la melodía vecina y el material fuera de la selección. Faltan los DAW y la suite completa. Sigue definir la agrupación de 5/4 y repetir.",
+    "zh": "已在 develop 的 0a3cea3c0 验证。SDK 1.1.26 TypeScript 构建及四项测试通过。Python 和 JavaScript 核对六种选区各两个方案、一次性应用方案 B，并通过撤销恢复原字节。验证了 3/4 到 6/8、持续的 F 音以及周围旋律和选区外数据的保留。实际 DAW 与全套测试待运行。下一步定义 5/4 拍组后重测。"
+  },
+  "オフライン歌声接続例": {
+    "ja": "オフライン歌声接続例",
+    "en": "Offline singing integration example",
+    "es": "Ejemplo de integración vocal sin conexión",
+    "zh": "离线歌声接入示例"
+  },
+  "単音歌唱の範囲編集": {
+    "ja": "単音歌唱の範囲編集",
+    "en": "Monophonic vocal range editing",
+    "es": "Edición por intervalo de una voz monofónica",
+    "zh": "单音歌声区间编辑"
+  },
+  "範囲指定生成の受入試験": {
+    "ja": "範囲指定生成の受入試験",
+    "en": "Scoped generation acceptance test",
+    "es": "Prueba de aceptación de generación por selección",
+    "zh": "选区生成验收测试"
+  },
+  "正式版のSDK 1.1.26はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.26 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.26はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.26 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.26。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
+  "SDK 1.1.26リリースノート": {
+    "en": "SDK 1.1.26 release notes",
+    "ja": "SDK 1.1.26リリースノート",
+    "es": "Notas de la versión SDK 1.1.26",
+    "zh": "SDK 1.1.26 发布说明"
+  },
+  "SDK 1.1.26 is available on GitHub Releases for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.26 is available on GitHub Releases for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "OSTF 6.0.0向けSDK 1.1.26をGitHub Releasesで正式公開しました。SDK 1.0の安定操作9件と既存のネイティブABIを維持します。",
+    "es": "SDK 1.1.26 para OSTF 6.0.0 está disponible en GitHub Releases. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones de ABI nativa.",
+    "zh": "面向 OSTF 6.0.0 的 SDK 1.1.26 已在 GitHub Releases 正式发布，保留 SDK 1.0 的九项稳定操作和现有原生 ABI 版本。"
+  },
+  "Distribution and native acceptance passed on Windows, Ubuntu and macOS for the tagged commit.": {
+    "en": "Distribution and native acceptance passed on Windows, Ubuntu and macOS for the tagged commit.",
+    "ja": "タグのコミットに対し、Windows、Ubuntu、macOSの配布試験とネイティブ受入試験が成功しました。",
+    "es": "La distribución y las pruebas nativas pasaron en Windows, Ubuntu y macOS para el commit etiquetado.",
+    "zh": "标签指向的提交已通过 Windows、Ubuntu 和 macOS 的分发与原生验收。"
+  },
+  "2026-12-18 SDK 1.1.26を正式公開": {
+    "ja": "2026-12-18 SDK 1.1.26を正式公開",
+    "en": "2026-12-18 Publish SDK 1.1.26",
+    "es": "2026-12-18 Publicar SDK 1.1.26",
+    "zh": "2026-12-18 正式发布 SDK 1.1.26"
+  },
+  "配布物6点のSHA-256が一致しました。公開済みnpmとwheelを使い、受入ZIPで再オープンとUndo後のWAV一致を確認しました。": {
+    "ja": "配布物6点のSHA-256が一致しました。公開済みnpmとwheelを使い、受入ZIPで再オープンとUndo後のWAV一致を確認しました。",
+    "en": "SHA-256 matched for all six assets. The published npm and wheel passed the acceptance ZIP replay with identical WAV after reopen and Undo.",
+    "es": "Los SHA-256 coincidieron para los seis archivos. El npm y la wheel publicados reprodujeron el ZIP de aceptación con WAV idéntico tras reabrir y deshacer.",
+    "zh": "六个发布文件的 SHA-256 均一致。已发布的 npm 和 wheel 通过验收 ZIP 复现，重新打开和撤销后 WAV 一致。"
+  },
   "For an installed development build that exposes the native restore preflight, add `--check-native-restore`. The receiving host compares an unavailable renderer, a matching renderer and a stale archive. Supplying the correct preset then reproduces the same retained WAV at reopen and after Undo. An occupied export path returns `HANDOFF_OUTPUT_EXISTS` and keeps its previous bytes.": {
     "en": "For an installed development build that exposes the native restore preflight, add `--check-native-restore`. The receiving host compares an unavailable renderer, a matching renderer and a stale archive. Supplying the correct preset then reproduces the same retained WAV at reopen and after Undo. An occupied export path returns `HANDOFF_OUTPUT_EXISTS` and keeps its previous bytes.",
     "ja": "ネイティブ復元の事前判定APIを含む開発版をインストールした場合は `--check-native-restore` を加えます。参照ホストはレンダラー不在、一致、古いOSTFPを照合します。正しいプリセットを指定すると、再オープンとUndo後に同じ保存済みWAVを再現します。使用済みの保存先には `HANDOFF_OUTPUT_EXISTS` を返し、元のバイトを保持します。",
@@ -82,6 +196,114 @@
     "en": "The Python and JavaScript Plugin APIs agreed on fourteen native restore cases including an absent renderer, changed format, ID or version, bypass, missing saved state and a stale archive. The checks retained the original OSTFP and the saved-state identity.",
     "es": "Las API Plugin de Python y JavaScript coincidieron en catorce casos, como motor ausente, formato, ID o versión distintos, bypass, estado guardado ausente y ZIP obsoleto. Las comprobaciones conservaron el OSTFP original y la identidad del estado guardado.",
     "zh": "Python 和 JavaScript Plugin API 在十四种恢复场景中一致，包括渲染器缺失、格式、ID 或版本变化、旁路、缺失保存状态和归档过期。检查保留了原始 OSTFP 和保存状态的标识。"
+  },
+  "HPSS returns exactly two estimates in order: harmonic (sustained sound), then percussive (attacks and residual). Enumerate methods from zero to NULL and query each output the same way. Unknown methods return NULL. Only hpss is available. Older libraries without these symbols still support the original whole-clip call.": {
+    "en": "HPSS returns exactly two estimates in order: harmonic (sustained sound), then percussive (attacks and residual). Enumerate methods from zero to NULL and query each output the same way. Unknown methods return NULL. Only hpss is available. Older libraries without these symbols still support the original whole-clip call.",
+    "ja": "HPSSの出力は順に harmonic（持続音成分）と percussive（打楽器成分。打音と残差を含む）の2つです。方式と各出力をそれぞれ0からNULLまで列挙します。未知の方式にはNULLを返します。現在は hpss のみです。新しい関数がない旧版では従来の一括処理を利用できます。",
+    "es": "HPSS devuelve dos estimaciones en orden: harmonic (sonido sostenido) y percussive (ataques y residuo). Enumere métodos y salidas desde cero hasta NULL. Un método desconocido devuelve NULL. Solo existe hpss. Las versiones anteriores conservan la llamada para el clip completo.",
+    "zh": "HPSS 按顺序返回两路估计结果，即 harmonic（持续音）和 percussive（打击音及残差）。从零开始枚举方法和各路输出，直到返回 NULL。未知方法返回 NULL。目前只有 hpss。缺少新符号的旧版仍可整段处理。"
+  },
+  "Use a worker with a stable seekable source. Supply 1–65536 output frames per block and the same PCM layout as above. Offsets start at frame zero. Reads overlap by design and require the exact requested count. The writer accepts both temporary buffers together with zero on success. Keep the accepted frame count separate from user data.": {
+    "en": "Use a worker with a stable seekable source. Supply 1–65536 output frames per block and the same PCM layout as above. Offsets start at frame zero. Reads overlap by design and require the exact requested count. The writer accepts both temporary buffers together with zero on success. Keep the accepted frame count separate from user data.",
+    "ja": "ワーカーから同じ位置を再読できる固定音源を使います。PCM配置は上記と同じで、出力単位は1～65536フレームです。位置は先頭を0とするフレーム数です。読み取り区間は前後で重なり、要求数を正確に返す必要があります。書き込み側は一時バッファ2本を同時に受け取り、成功時に0を返します。受理済みフレーム数の格納先はユーザーデータと分けます。",
+    "es": "Use un hilo de trabajo y una fuente estable con acceso aleatorio. Mantenga el formato PCM anterior y elija entre 1 y 65536 cuadros por bloque. Los índices parten de cero. Las lecturas se solapan y deben devolver la cantidad exacta. Acepte ambos búferes temporales juntos devolviendo cero. Separe el contador de los datos de usuario.",
+    "zh": "在工作线程中使用可随机访问且不变的音源。PCM 布局同上，每块输出 1 到 65536 帧，位置从零开始。读取区间会重叠，必须返回所请求的帧数。写入方同时接收两个临时缓冲区，成功返回零。已接收帧数与用户数据分开存放。"
+  },
+  "Cancellation is optional. Return nonzero before a read, after a read or before a write to stop with code 3. A short read or rejected write returns 4. The required written_frames counts only accepted pairs. Discard the partial job on failure. A completed job emits exactly the input frame count on both outputs.": {
+    "en": "Cancellation is optional. Return nonzero before a read, after a read or before a write to stop with code 3. A short read or rejected write returns 4. The required written_frames counts only accepted pairs. Discard the partial job on failure. A completed job emits exactly the input frame count on both outputs.",
+    "ja": "キャンセル関数は省略できます。読取前、読取後、書込前の照会で非ゼロを返すとコード3で停止します。読取不足や書込拒否は4です。必須の written_frames は受理済みの対だけを数えます。失敗時は途中の結果を破棄してください。完了時の両出力の長さは入力と一致します。",
+    "es": "La cancelación es opcional. Devuelva un valor distinto de cero antes o después de leer o antes de escribir para detenerse con código 3. Una lectura corta o escritura rechazada devuelve 4. El contador obligatorio written_frames cuenta solo pares aceptados. Descarte el trabajo parcial si falla. Al terminar ambas salidas tienen la longitud original.",
+    "zh": "取消回调可选。在读取前后或写入前返回非零值以代码 3 停止。短读或拒绝写入返回 4。必需的 written_frames 只统计已接收的成对帧。失败时丢弃部分结果。成功时两路输出与输入等长。"
+  },
+  "The MIT example synthesizes its own chord and eight decaying strikes at 48 kHz. Solo leakage is energy in the wrong output relative to the input. Mixture error compares each estimate with its clean reference. Measure peak change from −5 to +20 ms around each onset and energy change in the first 10 ms.": {
+    "en": "The MIT example synthesizes its own chord and eight decaying strikes at 48 kHz. Solo leakage is energy in the wrong output relative to the input. Mixture error compares each estimate with its clean reference. Measure peak change from −5 to +20 ms around each onset and energy change in the first 10 ms.",
+    "ja": "MITの測定例は48 kHzで和音と減衰する打音8回を自前で合成します。単独入力時の漏れは、反対側の出力エネルギーと入力エネルギーの比です。混合時の誤差は各推定と元の成分を比較します。各打音の開始5 ms前から20 ms後までのピーク変化と、開始10 msのエネルギー変化を測ります。",
+    "es": "El ejemplo MIT sintetiza un acorde y ocho golpes con decaimiento a 48 kHz. La fuga compara la energía de la salida incorrecta con la entrada aislada. En mezcla se mide el error respecto a cada fuente limpia. Se compara el pico entre −5 y +20 ms y la energía de los primeros 10 ms.",
+    "zh": "MIT 示例以 48 kHz 自行合成和弦和八个衰减打击音。单独输入时以错误输出能量与输入能量之比衡量泄漏。混合时将各估计与干净参考比较。测量起音前 5 ms 至后 20 ms 的峰值变化及前 10 ms 能量变化。"
+  },
+  "Future model methods require separate IDs, ordered source roles, licensed references and per-role leakage, distortion and transient measurements. HPSS results do not measure vocal, drum or bass isolation.": {
+    "en": "Future model methods require separate IDs, ordered source roles, licensed references and per-role leakage, distortion and transient measurements. HPSS results do not measure vocal, drum or bass isolation.",
+    "ja": "将来モデル方式を追加する場合は別ID、順序付きの出力役割、権利確認済みの参照音源、役割別の漏れ・歪み・過渡音評価を定義します。HPSSの結果からボーカル、ドラム、ベースの分離精度は判断できません。",
+    "es": "Cada modelo futuro requiere otro identificador, roles ordenados, referencias autorizadas y mediciones por rol de fuga, distorsión y transitorios. HPSS no mide aislamiento de voz, batería o bajo.",
+    "zh": "将来的模型须单独定义方法 ID、输出角色顺序和授权参考音源，逐角色测量泄漏、失真及瞬态。HPSS 结果不能代表人声、鼓或贝斯分离质量。"
+  },
+  "In the Windows x64 synthetic test, leakage was −12.20 dB into percussive and −3.69 dB into harmonic. All eight peak positions were unchanged, but peaks fell by 2.33–2.94 dB and initial energy by 4.88–5.81 dB. These measurements do not characterize recordings.": {
+    "en": "In the Windows x64 synthetic test, leakage was −12.20 dB into percussive and −3.69 dB into harmonic. All eight peak positions were unchanged, but peaks fell by 2.33–2.94 dB and initial energy by 4.88–5.81 dB. These measurements do not characterize recordings.",
+    "ja": "Windows x64の合成音試験では打楽器側への漏れが−12.20 dB、持続音側への漏れが−3.69 dBでした。8回ともピーク位置は一致しましたが、ピークは2.33～2.94 dB、初期エネルギーは4.88～5.81 dB低下しました。実録音の評価は未実施です。",
+    "es": "En la prueba sintética de Windows x64, la fuga hacia percusión fue de −12,20 dB y hacia sonidos sostenidos de −3,69 dB. Los ocho picos conservaron su posición pero bajaron de 2,33 a 2,94 dB y la energía inicial de 4,88 a 5,81 dB. No se evaluaron grabaciones.",
+    "zh": "Windows x64 合成测试中，漏入打击音为 −12.20 dB，漏入持续音为 −3.69 dB。八个峰值位置均未改变，但峰值降低 2.33 至 2.94 dB，初始能量降低 4.88 至 5.81 dB。尚未评估实际录音。"
+  },
+  "長休符の表示を保てるか確認して書き出したい": {
+    "ja": "長休符の表示を保てるか確認して書き出したい",
+    "en": "Check rest grouping before export",
+    "es": "Comprobar los grupos de silencios antes de exportar",
+    "zh": "导出前检查多小节休止符"
+  },
+  "長休符の表示を保てるか確認して書き出したい。": {
+    "ja": "長休符の表示を保てるか確認して書き出したい。",
+    "en": "Check rest grouping before export.",
+    "es": "Comprobar los grupos de silencios antes de exportar.",
+    "zh": "导出前检查多小节休止符。"
+  },
+  "移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。": {
+    "ja": "移行したスコア候補を返し、長休符の表示を失う場合は許可があるまで出力を保留する。",
+    "en": "Return a migrated score and withhold lossy output until approved.",
+    "es": "Devuelve la partitura migrada y bloquea la salida con pérdida hasta que se autorice.",
+    "zh": "返回迁移后的候选乐谱，未经许可不输出会丢失显示信息的版本。"
+  },
+  "Export multi-measure rests for a selected edition and report display loss.": {
+    "ja": "対象版を指定して長休符を書き出し、表示の損失を報告します。",
+    "en": "Export multi-measure rests for a selected edition and report display loss.",
+    "es": "Exporta silencios de varios compases para la edición elegida e informa de la pérdida visual.",
+    "zh": "为所选版本导出多小节休止符并报告显示损失。"
+  },
+  "Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの独立試験6件が通過した。オフラインの通常リバーブとReverse Reverbは別プロセスで復元後のPCMが一致し、旧デモとの差は最大でPCM24の1段階だった。リアルタイムの実ホスト試験は未実施。": {
+    "en": "Portable DSP 08254fd79 passed six installed C++ consumer checks on Windows. Both offline reverbs restored identical PCM in a second process. Legacy demo differences were at most one PCM24 step. No real-time host tests.",
+    "ja": "Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの独立試験6件が通過した。オフラインの通常リバーブとReverse Reverbは別プロセスで復元後のPCMが一致し、旧デモとの差は最大でPCM24の1段階だった。リアルタイムの実ホスト試験は未実施。",
+    "es": "Portable DSP 08254fd79 superó seis pruebas con la biblioteca C++ instalada en Windows. Ambos efectos sin conexión reprodujeron el mismo PCM en otro proceso. La diferencia con el ejemplo anterior fue de un paso PCM24 como máximo. Sin pruebas en anfitrión en tiempo real.",
+    "zh": "Portable DSP 08254fd79 在 Windows 通过六项已安装 C++ 库的独立测试。两种离线混响在另一进程恢复后 PCM 完全一致，与原示例相差最多一个 PCM24 量化单位。未进行实时宿主测试。"
+  },
+  "Portable DSP offline_reverb.hpp supports offline 48 kHz Hall and Reverse Reverb, optional wet ducking and v1 plan replay. After configuring examples/reverb-consumer into check, run ctest --test-dir check -V. Live host coverage remains open.": {
+    "en": "Portable DSP offline_reverb.hpp supports offline 48 kHz Hall and Reverse Reverb, optional wet ducking and v1 plan replay. After configuring examples/reverb-consumer into check, run ctest --test-dir check -V. Live host coverage remains open.",
+    "ja": "Portable DSPのoffline_reverb.hppは48 kHzの通常リバーブとReverse Reverb、残響のダッキング、v1設定の復元をオフラインで扱う。examples/reverb-consumerの構成後にctest --test-dir check -Vを実行する。実ホストは未検証。",
+    "es": "Portable DSP offline_reverb.hpp admite Hall y Reverse Reverb sin conexión a 48 kHz, atenuación lateral y restauración del plan v1. Tras configurar examples/reverb-consumer ejecute ctest --test-dir check -V. Falta verificar el anfitrión real.",
+    "zh": "Portable DSP 的 offline_reverb.hpp 支持离线 48 kHz 普通与反向混响、侧链压低混响及 v1 方案恢复。配置 examples/reverb-consumer 后运行 ctest --test-dir check -V。真实宿主尚未验证。"
+  },
+  "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。": {
+    "en": "Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses.",
+    "ja": "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。",
+    "es": "En Windows pasaron cinco pruebas C++, nueve de WAV e informes y 40 comparaciones exactas a 48 kHz. A 44,1 kHz la diferencia absoluta con FFT 64× fue 0,005879 dB en la grabación CC0 y hasta 0,137762 dB en cinco pulsos.",
+    "zh": "Windows 通过了 5 项 C++ 和 9 项 WAV 与报告测试，48 kHz 的 40 项旧版比较完全一致。44.1 kHz 下与独立的 64 倍 FFT 插值相比，CC0 录音绝对差为 0.005879 dB，五个脉冲的最大绝对差为 0.137762 dB。"
+  },
+  "The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.": {
+    "en": "The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.",
+    "ja": "portable-dsp.loudness/1は44.1 kHzと48 kHzのモノ・ステレオについて、指定区間、処理済みフレーム、単位、欠測を定めるSDK契約。再生中はピーク、M、Sと最大値を取得でき、統合値とLRAはオフラインで集計する。WAVレポートには選択したPCMのSHA-256が付く。",
+    "es": "El contrato portable-dsp.loudness/1 cubre mono y estéreo a 44,1 y 48 kHz, selección, fotogramas procesados, unidades y ausencias. En directo ofrece picos, M, S y máximos. La integrada y LRA se calculan fuera de línea. El informe WAV incluye el SHA-256 del PCM seleccionado.",
+    "zh": "portable-dsp.loudness/1 定义 44.1 和 48 kHz 单声道与立体声的选区、已处理帧、单位及缺失值。播放中可获取峰值、M、S 及最大值。整体响度和 LRA 离线计算。WAV 报告附所选 PCM 的 SHA-256。"
+  },
+  "モノ再生での打ち消しと平滑値を帯域別に調べる。独立した実装のv1レポートを照合し、再生中の負荷をブロックサイズ別に測定する。": {
+    "en": "Compare mono cancellation and smoothed levels by band. Compare v1 reports from independent implementations and measure playback cost at fixed block sizes.",
+    "ja": "モノ再生での打ち消しと平滑値を帯域別に調べる。独立した実装のv1レポートを照合し、再生中の負荷をブロックサイズ別に測定する。",
+    "es": "Comparar cancelación mono y niveles suavizados por banda. Comparar informes v1 independientes y medir el coste de reproducción por tamaño de bloque.",
+    "zh": "分频带比较单声道抵消与平滑电平。比较独立实现的 v1 报告，按块大小测量播放开销。"
+  },
+  "2026-12-18 Keys 0.24.0": {
+    "ja": "2026-12-18 Keys 0.24.0",
+    "es": "2026-12-18 Keys 0.24.0",
+    "zh": "2026-12-18 Keys 0.24.0",
+    "en": "2026-12-18 Keys 0.24.0"
+  },
+  "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.": {
+    "en": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.",
+    "ja": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · テスト合格。WAV 30件が一致。負荷計測18条件の一部で処理期限を超過。次はCPU時間を分けて測定します。",
+    "es": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.",
+    "zh": "[Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · 测试通过，30 个 WAV 完全一致。18 种负载条件中部分出现超时。下一步将单独测量 CPU 时间。"
+  },
+  "[Keys 0.24.0 · Play a two-part keyboard arrangement](instrument-dsp/START.en.md)": {
+    "en": "[Keys 0.24.0 · Play a two-part keyboard arrangement](instrument-dsp/START.en.md)",
+    "ja": "[Keys 0.24.0 · 2パートの鍵盤音源を鳴らす](instrument-dsp/START.ja.md)",
+    "es": "[Keys 0.24.0 · Tocar un arreglo para teclado a dos partes](instrument-dsp/START.es.md)",
+    "zh": "[Keys 0.24.0 · 演奏双声部键盘编曲](instrument-dsp/START.zh.md)"
   },
   "Replay the retained-audio opening bundle": {
     "en": "Replay the retained-audio opening bundle",

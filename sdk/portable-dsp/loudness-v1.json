@@ -1,0 +1,86 @@
+{
+  "contract": "portable-dsp.loudness/1",
+  "status": "SDK preview",
+  "sampleRatesHz": [
+    44100,
+    48000
+  ],
+  "layouts": {
+    "1": [
+      "M"
+    ],
+    "2": [
+      "L",
+      "R"
+    ]
+  },
+  "input": "finite interleaved binary32, unity full scale, headroom allowed, no resampling, no downmix, unit channel weights",
+  "pcmF32LeSha256": "WAV report: SHA-256 of selected interleaved binary32 little-endian PCM before weighting, normalize signed PCM by 2^(bits-1)",
+  "intervals": "source frames [start,end), integer 0..2^53-1 in JSON. Reset all filters at requested start. Submit contiguous frames in order.",
+  "requested": "selection or configured capacity",
+  "processed": "accepted prefix including incomplete hops. Rejected blocks advance nothing.",
+  "grid100msEnd": "absolute end of complete 100 ms hops",
+  "grid10msEnd": "absolute end of complete 10 ms hops",
+  "relativeToRequestedStart": [
+    "loudnessEndFrame",
+    "maxMomentaryStartFrame",
+    "maxShortTermStartFrame"
+  ],
+  "units": {
+    "time": "frame",
+    "loudness": "LUFS",
+    "range": "LU",
+    "peak": "linearFS",
+    "truePeakDbtp": "dBTP"
+  },
+  "metrics": {
+    "momentaryLufs": {
+      "bit": 1,
+      "windowMs": 400,
+      "hopMs": 100
+    },
+    "shortTermLufs": {
+      "bit": 2,
+      "windowMs": 3000,
+      "hopMs": 100
+    },
+    "maxMomentaryLufs": {
+      "bit": 4,
+      "windowMs": 400,
+      "hopMs": 10
+    },
+    "maxShortTermLufs": {
+      "bit": 4,
+      "windowMs": 3000,
+      "hopMs": 10
+    },
+    "samplePeak": {
+      "bit": 8,
+      "scope": "processed"
+    },
+    "truePeak": {
+      "bit": 16,
+      "scope": "processed",
+      "estimator": "4x BS.1770 Annex 2 FIR, 11 post-roll zeros on copy, max absolute channel, truePeakDbtp = 20 log10(truePeak)"
+    },
+    "integratedLufs": {
+      "bit": 32,
+      "windowMs": 400,
+      "hopMs": 100,
+      "gate": "strictly above -70 LUFS and -10 LU relative to absolute-gated power mean"
+    },
+    "loudnessRangeLu": {
+      "bit": 64,
+      "windowMs": 3000,
+      "hopMs": 100,
+      "gate": "at least -70 LUFS and -20 LU relative to absolute-gated power mean",
+      "calculation": "lraHighLufs - lraLowLufs, ascending ranks round((N-1)*p), p=0.95 and 0.10, halves up"
+    }
+  },
+  "weighting": "K per loudness_meter.hpp k44100 or k48000, -0.691 + 10log10(sum of channel mean squares)",
+  "playbackMask": 31,
+  "offlineMask": 127,
+  "missing": "no frames: no reading. No complete window or zero power: null level and corresponding start. No gated windows: null aggregate and percentiles. One retained LRA window: 0 LU. Silence: both linear peaks 0, dBTP null.",
+  "timing": "Complete windows only. Latest M/S end at grid100msEnd. Aggregates use every eligible window from requested start. Maxima use earliest exact tie. Never pad loudness.",
+  "comparison": "Match contract, mode, rate, channels, layout, PCM digest, intervals, grid ends and units first. Compare like metrics, null only equals null. No cross-rate equivalence or certification implied."
+}

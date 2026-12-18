@@ -6,12 +6,12 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-El SDK 1.1.26 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las versiones vigentes de la ABI nativa.
+SDK 1.1.26 para OSTF 6.0.0 está disponible en GitHub Releases. Conserva las nueve operaciones estables del SDK 1.0 y las revisiones de ABI nativa.
 
 Para un documento DSP reconocido, la ABI de C, Python y JavaScript identifican el documento o la alternativa y su JSON Pointer cuando una lista, entrada o cobertura de audio conservado es inválida. Package C también identifica vinculaciones dirigidas a suplementos o metadatos opacos.
 
 Los informes de apertura conservan el archivo original y mantienen disponible la vista de partitura verificada por separado. Una comprobación explícita tras suministrar el preset obligatorio puede reproducir el WAV revisado.
 
-La candidata se somete a pruebas de distribución y aceptación nativa del mismo commit en Windows, Ubuntu y macOS.
+La distribución y las pruebas nativas pasaron en Windows, Ubuntu y macOS para el commit etiquetado.
 
 [Guía de adopción](../SDK_ADOPTION.md) · [SDK alcance](../../../../../sdk/SCOPE.json) · [SDK 1.1.25](SDK-1.1.25.md)

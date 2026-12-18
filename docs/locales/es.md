@@ -18,9 +18,9 @@ Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre
 
 [![.ostf · A path into the chorus](../images/nav/scorefile-es.svg)](../../examples/6.0/a-path-into-the-chorus.ostf) [![.ostfp · A path into the chorus](../images/nav/projectfile-es.svg)](../../examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 1.1.25 ya están disponibles en GitHub Releases.**
+**OSTF 6.0.0 y los SDK de TypeScript/JavaScript y Python 1.1.26 ya están disponibles en GitHub Releases.**
 
-[![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.25) [![Notas de versión](../images/nav/notes-es.svg)](../read/es/docs/releases/SDK-1.1.25.md)
+[![Descargar](../images/nav/download-es.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.26) [![Notas de versión](../images/nav/notes-es.svg)](../read/es/docs/releases/SDK-1.1.26.md)
 
 [Leer la consonante que precede a una nota](../guides/es/score.md#phoneme-window)
 

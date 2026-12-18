@@ -1,4 +1,8 @@
 {
+  "`exportNotationMultiMeasureRests`": "`exportNotationMultiMeasureRests`",
+  "`export_notation_multi_measure_rests`": "`export_notation_multi_measure_rests`",
+  "公開仕様 OSTF 6.0.0 と開発仕様 D6-113 を同じ8ファイルで検証しました。公開 SDK 1.1.25 と開発版で再オープンし、2声、8小節、拍子変更、反復後の発音位置を確認しました。開発版は旧拡張を保持し、明示的な移行と表示損失の診断に対応します。": "使用同一组八个文件验证了已发布的 OSTF 6.0.0 和开发中的 D6-113。通过已发布的 SDK 1.1.25 和开发版重新打开，确认保留了两个声部、八个小节、拍号变化和反复后的发音位置。开发版保留旧扩展，支持显式迁移并报告显示损失。",
+  "OSTF 6.0.0 does not guarantee grouped rest display. Released SDK 1.1.25 reads development amendment D6-113 and migrates legacy groups on edit. The SDK 1.1.26 working tree preserves legacy encoding until explicit migration. Export to published semantics restores individual rests only with consent to display loss.": "OSTF 6.0.0 不保证多小节休止符的显示。已发布的 SDK 1.1.25 可读取开发规范 D6-113，编辑时会迁移旧扩展。SDK 1.1.26 开发工作版保留旧编码，直到显式迁移。按公开规范导出时，只有允许丢失分组显示才会恢复逐小节休止符。",
   "JSON Schema": "JSON Schema",
   "D6-113 stores a standard notation span for each group. Reading an earlier SDK score leaves the original bytes intact. The next staged notation edit converts its validated display groups to spans. An empty list clears the groups. Older readers can display individual rests. Older SDK editors may reject the new score.": "D6-113 将每组长休止符保存为标准记谱区间。只读旧版乐谱会保留原始字节，下次编辑时将验证过的分组转换为标准区间。空列表清除分组。旧版读取器可逐小节显示休止符，但旧版 SDK 可能拒绝编辑。",
   "長休符をSDK独自の拡張から標準の範囲記号へ移行し、両SDKで旧スコアの読み込みと新しいスコアの一致を確認しました。": "多小节休止符已改用标准区间。两个 SDK 均成功读取旧扩展并生成一致的迁移乐谱。",
