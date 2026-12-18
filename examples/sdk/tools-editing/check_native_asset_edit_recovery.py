@@ -1381,6 +1381,8 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
         ("coverageTextDuration", {"coverage": {"sourceChannelId": "source", "startTick": 0,
                                               "durationTicks": "960"}}, "/coverage",
          "Retained render coverage exceeds the supported Tick range."),
+        ("coverageMissingObject", {}, "/coverage", "Expected a retained render coverage object."),
+        ("coverageTextObject", {"coverage": "0-960"}, "/coverage", "Expected a retained render coverage object."),
         ("approximation", {"relationship": "approximation"}, "/relationship",
          "Retained render approximation requires separate review."),
         ("authorDeclaration", {"basis": "author-declaration"}, "/basis",
@@ -1495,6 +1497,8 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
                     raise ValueError("Expected one binding for the fixture's retained audio asset.")
             else:
                 alternative.update(updates)
+                if name == "coverageMissingObject":
+                    del alternative["coverage"]
                 data = json.dumps(dsp).encode("utf-8")
                 declaration["sha256"] = sha256(data).hexdigest()
                 if "byteLength" in declaration:
@@ -1571,12 +1575,15 @@ def check_retained_render_regions(consumer, handoff, directory, limits, referenc
             results[name] = compare_retained_render_refusal(
                 consumer, project, preset, limits, reference_node, declaration["path"],
                 "/renderAlternatives/0" + pointer_suffix, alternative["id"], native_cause=cause,
+                code="SDK.INVALID_MANIFEST" if name in ("coverageMissingObject", "coverageTextObject")
+                else "SDK.UNRESOLVED_RESOURCE",
             )
     return results
 
 
 def compare_retained_render_refusal(
     consumer, project, preset, limits, reference_node, member_path, pointer, target, *, native_cause=None,
+    code="SDK.UNRESOLVED_RESOURCE",
 ):
     original = read_bounded(project, limits.max_archive_bytes)
     identity = {"byteLength": len(original), "sha256": sha256(original).hexdigest()}
@@ -1586,7 +1593,7 @@ def compare_retained_render_refusal(
         [consumer, project, "--check-overlap", "--opening", "--external-assets", "required-preset", preset],
         cwd=consumer.parent, timeout=30,
     ))
-    expected = {"code": "SDK.UNRESOLVED_RESOURCE", "cause": "Draft retained-render association requires separate review."}
+    expected = {"code": code, "cause": "Draft retained-render association requires separate review."}
     expected_native = dict(expected, memberPath=member_path, pointer=pointer, targetId=target)
     if native_cause is not None:
         expected_native["cause"] = native_cause

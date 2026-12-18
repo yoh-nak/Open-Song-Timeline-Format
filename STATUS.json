@@ -1,4 +1,19 @@
 {
+  "sdkRetainedCoverageShapeDiagnostics": {
+    "status": "verified-local-three-language-retained-coverage-shape-refusal",
+    "baseCommit": "948955f1936c608e44fee4fe5f7f97d0a4087ef1",
+    "branch": "develop",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/python/src/ostf_sdk/_package.py",
+      "sdk/typescript/src/package.ts",
+      "examples/sdk/tools-editing/check_native_asset_edit_recovery.py"
+    ],
+    "verification": "Windows x64 Package C ABI 1, Python, and JavaScript reported SDK.INVALID_MANIFEST at dsp.json /renderAlternatives/0/coverage with target retained-alternative for missing and string coverage. All 28 retained render controls passed, preserving the archive and verified Score access on refusal. Replay after preset recovery yielded the same 60044-byte WAV.",
+    "receiptSha256": "497f571670963831860e88b64e3103a09fea60ae0a25cc3cc02e172c791b9c74",
+    "scope": "Bounded opening and saved-audio replay. Hosted three-platform results are pending for this change.",
+    "next": "Inspect malformed renderAlternatives entries in sdk/cpp/src/ostfp_manifest_json.cpp and the matching Python and JavaScript readers. Reuse check_retained_render_regions."
+  },
   "sdkRetainedCoverageTickDiagnostics": {
     "status": "verified-local-three-language-retained-coverage-refusal",
     "baseCommit": "e4034fdeae6463bb6f6729a59ec48bc6b151107d",

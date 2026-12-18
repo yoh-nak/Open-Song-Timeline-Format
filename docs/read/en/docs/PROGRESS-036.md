@@ -468,7 +468,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3523
+[All entries](PROGRESS.md) · 3501–3524
+
+<a id="2026-12-18-保存済み音声の範囲オブジェクトを検証"></a>
+## 2026-12-18 Validate retained audio coverage objects
+
+On Windows x64, the C ABI, Python and JavaScript identified the same alternative ID and coverage JSON Pointer when the coverage object was missing or was text. The 28 retained audio controls and the WAV replay after preset recovery passed.
 
 <a id="2026-12-18-保存済み音声の試聴範囲を検証"></a>
 ## 2026-12-18 Verify retained audio coverage for preview

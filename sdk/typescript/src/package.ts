@@ -1337,7 +1337,7 @@ function inspectPlayback(
 
 function inspectStoredRenderers(
   index: ProductionRoutingIndex, dsp: RecordValue | undefined, playback: OstfpPlaybackInspection,
-  assets: ReadonlyMap<string, RecordValue>, isBound: (id: string) => boolean,
+  assets: ReadonlyMap<string, RecordValue>, isBound: (id: string) => boolean, dspPath: string,
 ): OstfpStoredRenderersInspection {
   const nativeStates: OstfpNativeStateInspection[] = [];
   for (const [deviceId, device] of index.devices) {
@@ -1358,7 +1358,8 @@ function inspectStoredRenderers(
   const ids = new Set<string>();
   const graphs = new Set(records(dsp?.graphs ?? []).map((graph) => requiredString(graph.id)));
   const regions = new Map(playback.regions.map((region) => [region.id, region] as const));
-  for (const alternative of records(dsp === undefined || dsp.renderAlternatives === undefined ? [] : dsp.renderAlternatives)) {
+  for (const [alternativeIndex, alternative] of records(dsp === undefined || dsp.renderAlternatives === undefined
+    ? [] : dsp.renderAlternatives).entries()) {
     const id = requiredString(alternative.id);
     const { relationship, basis } = alternative;
     if (relationship !== "unassessed" && relationship !== "approximation" ||
@@ -1368,7 +1369,12 @@ function inspectStoredRenderers(
     const deviceId = requiredString(alternative.deviceId);
     const graphId = requiredString(alternative.graphId);
     const assetId = requiredString(alternative.audioAssetId);
-    const coverage = record(alternative.coverage);
+    const coverageValue = alternative.coverage;
+    if (coverageValue === null || typeof coverageValue !== "object" || Array.isArray(coverageValue)) {
+      throw new CompanionProfileError("Expected a retained render coverage object.", dspPath,
+        `/renderAlternatives/${alternativeIndex}/coverage`, id);
+    }
+    const coverage = coverageValue as RecordValue;
     const issues: string[] = [];
     if (dsp?.productionSha256 === undefined) issues.push("missing-production-pin");
     if (!index.devices.has(deviceId)) issues.push("unknown-device");
@@ -4258,7 +4264,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     const resources = registries.get(path)!.resources;
     const isBound = (id: string) => bindings.has(bindingKey(path, "productionAsset", id));
     playback = inspectPlayback(productionDocument, routingIndex.channels, resources, isBound, path);
-    storedRenderers = inspectStoredRenderers(routingIndex, dspDocument, playback, resources, isBound);
+    storedRenderers = inspectStoredRenderers(routingIndex, dspDocument, playback, resources, isBound, dspLocation?.path ?? "");
   }
   if (native && dspDocument && dspLocation && !hasSupportedDraftRenders(dspDocument, storedRenderers)) {
     rejectDraftRenderAssociation(dspDocument, storedRenderers, dspLocation.path, dspLocation.id);

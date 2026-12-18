@@ -1,4 +1,22 @@
 {
+  "When the coverage object itself is missing or has the wrong JSON type, the opening report identifies the same alternative and coverage field with an invalid Manifest diagnostic. Preview stays blocked, and the host can still show the verified Score overview.": {
+    "en": "When the coverage object itself is missing or has the wrong JSON type, the opening report identifies the same alternative and coverage field with an invalid Manifest diagnostic. Preview stays blocked, and the host can still show the verified Score overview.",
+    "ja": "試聴範囲のオブジェクト自体が欠落している場合やJSONの型が違う場合は、同じ代替音声IDと範囲のフィールドを示し、Manifestの不正として報告します。試聴は拒否されますが、照合済みのスコア概要は表示できます。",
+    "es": "Si falta el objeto de cobertura o tiene un tipo JSON incorrecto, el informe señala la misma alternativa y el campo de cobertura con un diagnóstico de manifiesto inválido. La preescucha queda bloqueada y el host puede seguir mostrando la vista de partitura verificada.",
+    "zh": "如果覆盖范围对象缺失或 JSON 类型错误，打开报告会以清单无效诊断指出同一替代音频 ID 和覆盖范围字段。试听被阻止，宿主仍可显示经过核验的乐谱概览。"
+  },
+  "2026-12-18 保存済み音声の範囲オブジェクトを検証": {
+    "ja": "2026-12-18 保存済み音声の範囲オブジェクトを検証",
+    "en": "2026-12-18 Validate retained audio coverage objects",
+    "es": "2026-12-18 Validación del objeto de cobertura del audio conservado",
+    "zh": "2026-12-18 验证保存音频的覆盖范围对象"
+  },
+  "試聴範囲が欠落または文字列の場合、Windows x64のC ABI、Python、JavaScriptで代替音声IDと範囲のJSON Pointerが一致しました。保存済み音声に関する28ケースと、プリセットの復旧後に同じWAVを得る試験が通過しました。": {
+    "ja": "試聴範囲が欠落または文字列の場合、Windows x64のC ABI、Python、JavaScriptで代替音声IDと範囲のJSON Pointerが一致しました。保存済み音声に関する28ケースと、プリセットの復旧後に同じWAVを得る試験が通過しました。",
+    "en": "On Windows x64, the C ABI, Python and JavaScript identified the same alternative ID and coverage JSON Pointer when the coverage object was missing or was text. The 28 retained audio controls and the WAV replay after preset recovery passed.",
+    "es": "En Windows x64, la ABI de C, Python y JavaScript indicaron el mismo ID de alternativa y el mismo JSON Pointer de cobertura cuando el objeto faltaba o era texto. Pasaron los 28 controles de audio conservado y la reproducción WAV tras recuperar el preset.",
+    "zh": "在 Windows x64 上，当覆盖范围对象缺失或为文本时，C ABI、Python 和 JavaScript 返回相同的替代音频 ID 和覆盖范围 JSON Pointer。保存音频的 28 项检查以及预设恢复后的 WAV 回放均通过。"
+  },
   "Retained render coverage requires an integer start Tick and a positive integer duration in the supported range. An absent Tick field or a text value blocks preview. The opening report points to the alternative's coverage and preserves the archive and verified Score overview.": {
     "en": "Retained render coverage requires an integer start Tick and a positive integer duration in the supported range. An absent Tick field or a text value blocks preview. The opening report points to the alternative's coverage and preserves the archive and verified Score overview.",
     "ja": "保存済みレンダーの範囲には、対応範囲内の整数の開始Tickと正の整数の長さが必要です。Tickの項目が欠けているか文字列の場合、試聴は拒否されます。開封診断は代替音声の範囲を指し、原本と照合済みスコア概要を保持します。",

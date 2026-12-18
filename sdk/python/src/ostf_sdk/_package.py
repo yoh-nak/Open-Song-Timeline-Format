@@ -1669,7 +1669,7 @@ def _stored_asset_status(asset: dict[str, object] | None, purpose: str, bound: b
 
 def _inspect_stored_renderers(
     routing: _ProductionRoutingIndex, dsp: dict[str, object] | None, playback: OstfpPlaybackInspection,
-    assets: dict[str, dict[str, object]], is_bound: Callable[[str], bool],
+    assets: dict[str, dict[str, object]], is_bound: Callable[[str], bool], dsp_path: str,
 ) -> OstfpStoredRenderersInspection:
     native_states: list[OstfpNativeStateInspection] = []
     for device_id, device in routing.devices.items():
@@ -1692,7 +1692,7 @@ def _inspect_stored_renderers(
     ids: set[str] = set()
     graphs = {_string(graph.get("id")) for graph in _records(dsp.get("graphs") if dsp is not None else [])}
     regions = {region.id: region for region in playback.regions}
-    for alternative in _records(dsp.get("renderAlternatives", []) if dsp is not None else []):
+    for index, alternative in enumerate(_records(dsp.get("renderAlternatives", []) if dsp is not None else [])):
         identifier = _string(alternative.get("id"))
         relationship, basis = alternative.get("relationship"), alternative.get("basis")
         if relationship not in ("unassessed", "approximation") or basis not in ("author-declaration", "authored-fixture"):
@@ -1703,7 +1703,10 @@ def _inspect_stored_renderers(
         device_id = _string(alternative.get("deviceId"))
         graph_id = _string(alternative.get("graphId"))
         asset_id = _string(alternative.get("audioAssetId"))
-        coverage = _record(alternative.get("coverage"))
+        coverage = alternative.get("coverage")
+        if not isinstance(coverage, dict):
+            raise _CompanionProfileError("Expected a retained render coverage object.", dsp_path,
+                                         f"/renderAlternatives/{index}/coverage", identifier)
         issues: list[str] = []
         if dsp is not None and "productionSha256" not in dsp:
             issues.append("missing-production-pin")
@@ -4671,7 +4674,8 @@ def _inspect_ostfp_members(
             return (path, "productionAsset", asset_id) in bindings
 
         playback = _inspect_playback(production_document, routing_index.channels, resources, is_bound, path)
-        stored_renderers = _inspect_stored_renderers(routing_index, dsp_document, playback, resources, is_bound)
+        stored_renderers = _inspect_stored_renderers(routing_index, dsp_document, playback, resources, is_bound,
+                                                    dsp_location[0] if dsp_location is not None else "")
     if native and dsp_document is not None and dsp_location is not None and not _has_supported_draft_renders(
         dsp_document, stored_renderers,
     ):

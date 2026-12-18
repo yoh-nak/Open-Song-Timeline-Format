@@ -576,7 +576,6 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         return ids;
     };
     const auto hasInvalidCoverage = [](const Json& coverage) {
-        if (!coverage.is_object()) return false;
         if (!coverage.contains("startTick") || !coverage.contains("durationTicks") ||
             !coverage.at("startTick").is_number() || !coverage.at("durationTicks").is_number()) return true;
         constexpr double maxSafeTick = 9007199254740991.0;
@@ -623,17 +622,20 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             }
                             const auto pointer = "/renderAlternatives/" + std::to_string(index);
                             const auto graph = stringField(alternative, "graphId");
-                            const auto* coverage = alternative.contains("coverage") ? &alternative.at("coverage") : nullptr;
+                            if (!alternative.contains("coverage") || !alternative.at("coverage").is_object())
+                                return OpeningCompanionFinding{document.path, pointer + "/coverage",
+                                    "Expected a retained render coverage object.", id};
+                            const auto& coverage = alternative.at("coverage");
                             renderReferences.push_back({document.path, pointer, id, assetId,
                                 stringField(alternative, "deviceId"), graph,
-                                coverage ? stringField(*coverage, "sourceChannelId") : std::string{},
-                                regions && graphs && coverage && coverage->is_object() &&
-                                    coverage->contains("startTick") && coverage->at("startTick").is_number() &&
-                                    coverage->contains("durationTicks") && coverage->at("durationTicks").is_number() &&
+                                stringField(coverage, "sourceChannelId"),
+                                regions && graphs &&
+                                    coverage.contains("startTick") && coverage.at("startTick").is_number() &&
+                                    coverage.contains("durationTicks") && coverage.at("durationTicks").is_number() &&
                                     stringField(alternative, "relationship") == "unassessed" &&
                                     stringField(alternative, "basis") == "authored-fixture",
                                 graphs && !graph.empty() && graphs->find(graph) == graphs->end(),
-                                coverage && hasInvalidCoverage(*coverage),
+                                hasInvalidCoverage(coverage),
                                 stringField(alternative, "basis") == "author-declaration",
                                 stringField(alternative, "relationship") == "approximation"});
                             if (!regions) continue;
