@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAirHandoff": {
+    "branch": "develop",
+    "verifiedCommit": "82e4f71f6c3fb1c0460f95f12a7f5db7cdf965dd",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --air-handoff",
+    "guide": "examples/sdk/offline-singing/air-handoff.md",
+    "checks": "check_air_handoff.py prepare and verify, check_k_burst.py, disabled parity, four-pair offline browser playback and export, guide links and table passed. Six resumes, edited pa partial mix and 75 fixed-checkpoint vowel and pitch probes.",
+    "result": "para lead dips 2.885 to 0.873 and 2.080 to 0.660 dB. Lower and /p/ PCM identical. Duets had no corresponding dip. Thirty probes reduced dips and 45 were exact. A4 /u/ retained a 4.45 dB dip with fixed preceding consonant state.",
+    "unverified": "Listening, full consonant resynthesis for the vowel sweep, general language coverage, external engines, conversion and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_air_handoff.py air-demo. Check A4 /pu/ with consonant and vowel synthesized together from explicit score events."
+  },
   "offlineSingingVelarBurst": {
     "branch": "develop",
     "verifiedCommit": "593856baf0684e1f6d8261584d58999be26cb060",
