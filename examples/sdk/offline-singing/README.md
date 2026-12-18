@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[IPA ɸ · ふ / Lip friction / Fricción labial / 双唇摩擦音](bilabial.md)
+
 [IPA h · 息から母音へ / Airflow / Aire / 气声](aspirate.md)
 
 [ビブラート / Vibrato / Vibrato / 颤音](vibrato.md)

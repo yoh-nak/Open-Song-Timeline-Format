@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --aspirate
 
+[IPA ɸ · ふ / Lip friction / Fricción labial / 双唇摩擦音](bilabial.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_aspirate.py) · [Index](README.md)
