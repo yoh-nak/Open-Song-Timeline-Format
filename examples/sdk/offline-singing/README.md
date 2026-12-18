@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[「く」の母音 ɯ / Unrounded vowel / Vocal no redondeada / 非圆唇元音](unrounded-ku.md)
+
 [撥音から有声破裂音へ / Nasal to stop / Nasal a oclusiva / 拨音到浊塞音](mora-stop.md)
 
 [撥音から母音へ / Nasal release / Apertura nasal / 拨音到元音](mora-release.md)

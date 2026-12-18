@@ -37,8 +37,11 @@ ANTICIPATE = dict(CAPS, engineId="anticipatory-formants/1",
 
 # Illustrative synthetic profiles. Each identity binds both timbre and inventory.
 EXTENDED = {**VOWELS, "ɑ": (735, 1090, 2440), "y": (310, 1720, 2230), "ɛ": (600, 1820, 2660)}
-COMPACT = {s: tuple(f * 1.08 for f in VOWELS[s]) for s in "aiueo"}
-PROFILES = {"extended": EXTENDED, "compact": COMPACT}
+# Keep the five-vowel inventory stable for hosts with explicit fallback maps.
+# The optional unrounded vowel uses the same resonance scaling as its neighbours.
+COMPACT_UNROUNDED = {s: tuple(f * 1.08 for f in VOWELS[s]) for s in "aiueoɯ"}
+COMPACT = {s: COMPACT_UNROUNDED[s] for s in "aiueo"}
+PROFILES = {"extended": EXTENDED, "compact": COMPACT, "compact-unrounded": COMPACT_UNROUNDED}
 
 
 def coefficients(frequencies):
