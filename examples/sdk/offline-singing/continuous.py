@@ -601,6 +601,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+phrase-join/1")
     vibrato_join = state_format.endswith("+vibrato-join/1")
     state_format = state_format.removesuffix("+vibrato-join/1")
+    close_join = state_format.endswith("+close-join/1")
+    state_format = state_format.removesuffix("+close-join/1")
     high_join = state_format.endswith("+high-join/1")
     state_format = state_format.removesuffix("+high-join/1")
     z_blend = state_format.endswith("+z-blend/1")
@@ -670,7 +672,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
-    if high_join:
+    if high_join or close_join:
         high_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "Bdd")
         initial += bytes(17)
@@ -1195,8 +1197,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # fundamental. Mix a second low resonance from the same glottal pulse.
         close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
                          and stop-start > RATE*.060 and not (tune_carry or high_vowels))
+        close_out = False
         if close_support:
             close_low1 = close_low2 = 0.
+            close_in = close_join and history[high_index]
+            if close_in:
+                close_low1, close_low2 = history[high_index+1:high_index+3]
+            if close_join and curve is None and stop-start >= RATE//10 and ordinal+1 < len(events):
+                right = events[ordinal+1]
+                close_out = (_held_pair(event, right, notes) and right["resolvedNoteId"] not in curves
+                             and right["endFrame"]-stop >= RATE//10 and right["id"] not in repeat_ids
+                             and (glide or notes[right["resolvedNoteId"]]["midi"] == note["midi"]))
             depth = _ease((stop-start-RATE*.060)/(RATE*.040))
         support = 0.
         join_out = False
@@ -1485,7 +1496,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 (close_la, close_lb, close_lc), = coefficients((center,))
                 close_low1, close_low2 = close_la*close_low1-close_lb*close_low2+close_lc*pulse, close_low1
                 lift = _ease((hz-source[0]-35)/220.)*_ease((center-hz+90)/140.)
-                envelope = _ease(min(frame-start, stop-1-frame)/(RATE*.030))
+                ramp = RATE*.030
+                envelope = _ease(min(ramp if close_in else frame-start,
+                                     ramp if close_out else stop-1-frame)/ramp)
                 # Retain the upper resonances as the power follower reacts to F0.
                 sample += 3.4*depth*lift*envelope*(.42*close_low1 + .30*(.7*z1 + .4*w1))
             if support and frame < stop:
@@ -1622,6 +1635,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[motion_index:motion_index+7] = (
                 (1, motion[0], motion[2], motion[3], fast_power, smooth_power, mean_power)
                 if continue_motion else (0, 0, 0., 0., 0., 0., 0.))
+        if close_join:
+            history[high_index:high_index+3] = (1, close_low1, close_low2) if close_out else (0, 0., 0.)
         if high_join:
             history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
         if tap_carry:
@@ -1761,6 +1776,8 @@ if __name__ == "__main__":
                         help="smooth voiced level through vowel and z transitions")
     parser.add_argument("--vibrato-level", action="store_true",
                         help="reduce excess amplitude modulation on sustained vibrato")
+    parser.add_argument("--close-join", action="store_true",
+                        help="carry --close-support through held vowels with --legato")
     parser.add_argument("--close-support", action="store_true",
                         help="reinforce high notes on close vowels with a pitch-following resonance")
     parser.add_argument("--high-vowels", action="store_true",
@@ -1788,6 +1805,8 @@ if __name__ == "__main__":
         parser.error("--phrase-join requires --phrase-dynamics and --legato")
     if args.vibrato_join and not (args.vibrato and args.legato):
         parser.error("--vibrato-join requires --vibrato and --legato")
+    if args.close_join and not (args.close_support and args.legato):
+        parser.error("--close-join requires --close-support and --legato")
     if args.high_join and not (args.high_vowels and args.legato):
         parser.error("--high-join requires --high-vowels and --legato")
     if args.close_support and (not args.glottal or args.high_vowels or args.carry_resonance):
@@ -2012,6 +2031,10 @@ if __name__ == "__main__":
     if args.z_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))
+    if args.close_join:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closejoin/1",
+                    timing=dict(caps["timing"], lookaheadFrames=max(RATE*30//1000, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+close-join/1"))
     if args.high_join:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*55//1000, caps["timing"]["lookaheadFrames"])),
