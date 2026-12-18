@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLowAirFlow": {
+    "branch": "develop",
+    "verifiedCommit": "9e0888f9ae3e98af1217577607a3f214abd3fb94",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --low-air-flow",
+    "guide": "examples/sdk/offline-singing/low-air-flow.md",
+    "checks": "check_low_air_flow.py prepare and verify, both matched WAVs, curve, namespace and A4 controls, checkpoints at /i/ and tap, guide links.",
+    "result": "First nominal cycle +0.244 dB B3 /ka/, +0.344 dB G3 /pi/. Whole vowel changes below 0.05 dB. Identical lead. Partial stems, checkpoints and mix matched fresh renders.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines, conversions and real time. Experimental example only, no default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_low_air_flow.py low-demo. Sweep low pitches across vowels and singers for onset overshoot."
+  },
   "offlineSingingVowelContext": {
     "branch": "develop",
     "verifiedCommit": "64db1e1c7bfe68369551198bf98fd51f24dc9b58",
