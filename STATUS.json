@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortNasal": {
+    "branch": "develop",
+    "verifiedCommit": "a599da48076e8547ccdd245efa7cdc0dee411abc",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py +nasal-curve/2",
+    "guide": "examples/sdk/offline-singing/short-nasal.md",
+    "checks": "check_short_nasal.py, check_nasal_curve.py, check_tap_curve.py passed. Guide links and measurements checked.",
+    "result": "18.75 ms m and 33.33 ms n. Extended equivalent note/cents rebasing changed 54145 samples before and 0 after. Four resumes, partial mix and both long nasal leads bit exact against respective references.",
+    "unverified": "Listening, other languages, external engines, real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_short_nasal.py. Measure release energy and articulation in fast repeated syllables."
+  },
   "offlineSingingNasalCurve": {
     "branch": "develop",
     "verifiedCommit": "7695379400ce44e4cd10b6e4b96daeab25865c81",
