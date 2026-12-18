@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalSupport": {
+    "branch": "develop",
+    "verifiedCommit": "15e6ee9e5c96babf93fb2d081598744b82c3f2bd",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-support",
+    "guide": "examples/sdk/offline-singing/nasal-support.md",
+    "checks": "check_nasal_support.py passed. Shared helpers exercised by check_nasal_entry.py and check_nasal_flow.py. Links and measured table checked.",
+    "result": "Two singers, nine pitches. A4 o to m drop 13.05 to 6.49 and 10.82 to 4.42 dB. Source phases exact, estimated 439.99 to 440.64 Hz. PCM unchanged at MIDI 55/60/64. Ten resumes and pitch edit partial mix matched fresh. Timing edit rebuilt lead and reused harmony.",
+    "unverified": "Listening, n support, other languages, external engines, real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_nasal_support.py. Compare m and n across the same pitches and vowels."
+  },
   "offlineSingingNasalEntry": {
     "branch": "develop",
     "verifiedCommit": "f8867816c52f1a66eee6420c71750d4aac856c50",
