@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --velar-k
 
+[「ぱたか」の反復 / Repeated stops / Oclusivas repetidas / 重复塞音](stop-clock.md)
+
 [IPA t · 歯茎破裂音 / Alveolar stop / Oclusiva alveolar / 齿龈塞音](alveolar-t.md)
 
 [IPA kʲ · 口蓋化 / Palatalization / Palatalización / 腭化](palatal-k.md)

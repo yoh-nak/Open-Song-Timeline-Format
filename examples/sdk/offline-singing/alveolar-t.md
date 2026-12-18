@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --alveolar-t
 
+[「ぱたか」の反復 / Repeated stops / Oclusivas repetidas / 重复塞音](stop-clock.md)
+
 [IPA t͡s · 破擦音 / Affricate / Africada / 塞擦音](affricate-ts.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

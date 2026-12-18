@@ -11,7 +11,7 @@ from check_melisma import pitch
 from check_sibilant import band_share
 from check_voice_choices import encode
 from check_voiced_smooth import SH, SMOOTH, wind
-from continuous import EXTENDED, _friction_seed, render
+from continuous import EXTENDED, K_RELEASE, _friction_seed, render
 from negotiate import run
 from reuse import previous
 
@@ -75,7 +75,15 @@ def verify(root):
         frame = states[i]["frame"]
         split = frame-job["pcm"]["startFrame"]
         if i == 2:
-            assert before[:split] == after[:split] and before[split:split+1750] != after[split:split+1750]
+            # The initial k now has its own timed burst. Its closure and
+            # the entire a before z must still agree sample for sample.
+            assert job["phonemes"][0]["symbol"] == "k"
+            vowel = states[1]["frame"]-job["pcm"]["startFrame"]
+            burst = vowel-min(K_RELEASE, vowel//2)
+            assert before[:burst] == after[:burst]
+            assert before[burst:vowel] != after[burst:vowel]
+            assert before[vowel:split] == after[vowel:split]
+            assert before[split:split+1750] != after[split:split+1750]
         else:
             assert abs(pitch(after, split+4800)-369.99) < 1
         shape = dict(job["pcm"], startFrame=frame, frameCount=job["pcm"]["frameCount"]-split)

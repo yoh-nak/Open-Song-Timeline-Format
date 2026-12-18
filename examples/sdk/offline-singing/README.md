@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[「ぱたか」の反復 / Repeated stops / Oclusivas repetidas / 重复塞音](stop-clock.md)
+
 [「ち」「つ」の反復 / Repeated affricates / Africadas repetidas / 重复塞擦音](affricate-clock.md)
 
 [「し」の反復 / Repeated し / Repetición de し / 重复的 し](sh-clock.md)

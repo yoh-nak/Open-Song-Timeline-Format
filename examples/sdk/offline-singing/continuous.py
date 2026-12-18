@@ -490,6 +490,30 @@ def _support_air_tail(audio, end, length):
         struct.pack_into("<h", audio, 2*(start+i), round(sample*(1+(gain-1)*weight)))
 
 
+def _match_stop_power(audio, start, reference):
+    """Ease local level differences without carrying new state into the vowel."""
+    length = len(reference)
+    if length < 96:
+        return
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    # Match energy over 5 ms, then smooth the gain over 2 ms.
+    dry, wet = [0.], [0.]
+    for a, b in zip(reference, x):
+        dry.append(dry[-1]+a*a)
+        wet.append(wet[-1]+b*b)
+    gains = [0.]
+    for i in range(length):
+        lo, hi = max(0, i-120), min(length, i+120)
+        ratio = (1+dry[hi]-dry[lo])/(1+wet[hi]-wet[lo])
+        gains.append(gains[-1]+max(-5., min(5., 10*math.log10(ratio))))
+    ceiling = 32767/max(1, max(map(abs, x)))
+    for i, value in enumerate(x):
+        lo, hi = max(0, i-48), min(length, i+48)
+        weight = _ease(min(i/24., (length-1-i)/48., (length-96)/96.))
+        gain = min(ceiling, 10**(weight*(gains[hi]-gains[lo])/(20*(hi-lo))))
+        struct.pack_into("<h", audio, 2*(start+i), round(value*gain))
+
+
 def _bridge_release(audio, end, length):
     """Fill a dip after the burst, leaving its first 5 ms and both gates intact."""
     span = RATE//200
@@ -1148,6 +1172,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if sh and target:
             target = vowels["i"]
             air_out = min(air_out, RATE*12//1000)
+        timed_stop = symbol in ("p", "t", "k") and caps.get("stopClock")
         if plosive:
             # Keep closure, burst and friction inside the authored gate.
             if affricate:
@@ -1165,7 +1190,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             burst_span = span
             burst_at = stop-span
             timed_affricate = affricate and caps.get("affricateClock")
-            if timed_affricate:
+            if timed_stop:
+                salt = {"p": 0x5A1CE39B, "t": 0x2684AF71, "k": 0xCE713B45}[symbol]
+                burst_seed = _friction_seed(initial_seed ^ salt, burst_at)
+                jet_y1 = jet_y2 = jet_z1 = jet_z2 = jet_w1 = jet_w2 = 0.
+                dry_k1 = dry_k2 = dry_in1 = dry_in2 = 0.
+                stop_reference = []
+            elif timed_affricate:
                 salt = 0x5D93A087 if palatal_stop else 0xAC613F25
                 burst_seed = _friction_seed(initial_seed ^ salt, burst_at)
             center = 2100 if not target else min(3400, 950 + target[1])
@@ -1639,7 +1670,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if frame >= burst_at:
                     elapsed = frame-burst_at
                     release_air = seed / 2**31 - 1
-                    if timed_affricate:
+                    if timed_affricate or timed_stop:
                         burst_seed = (22695477*burst_seed + 1) & 0xffffffff
                         white = burst_seed / 2**31 - 1
                     else:
@@ -1668,6 +1699,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             friction += .36 * (low1 + .72*high1) * hiss
                         flow *= _ease(1 - (stop-frame-1)/min(720., burst_span*.45))
                     pulse += (.22 if voiced_stop else 1.)*air_level*release_air*flow*(1. if air_out else burst_tail)
+                    if timed_stop:
+                        # Follow the same moving resonances with the burst's
+                        # airflow, without replacing the vowel's filter memory.
+                        dry_diff = .5*(release_air+dry_in1) if lip_stop else release_air-dry_in2
+                        dry_k1, dry_k2 = ka*dry_k1-kb*dry_k2+kc*dry_diff, dry_k1
+                        dry_in2, dry_in1 = dry_in1, release_air
+                        dry_burst = burst_level*dry_k1*burst_attack*decay*burst_tail
+                        # An abbreviated release may still have burst energy
+                        # on its last sample. Return to the original boundary.
+                        burst_mix = _ease(min((stop-1-frame)/48., burst_span/96.))
+                        friction = dry_burst+burst_mix*(friction-dry_burst)
+                        jet = air_level*white*flow*(1. if air_out else burst_tail)
+                        jet_y1, jet_y2 = a*jet_y1-b*jet_y2+c*jet, jet_y1
+                        jet_z1, jet_z2 = d*jet_z1-e*jet_z2+f*jet, jet_z1
+                        jet_w1, jet_w2 = g*jet_w1-h*jet_w2+k*jet, jet_w1
             elif sh and frame < stop:
                 # Only the hiss follows the absolute clock. The release into
                 # the vowel keeps its original glottal noise and filter state.
@@ -1895,6 +1941,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 tau = .018 if sample*sample > power else .065
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
+                if timed_stop and burst_at <= frame < stop:
+                    # Leave both ends and the checkpoint's gain follower intact.
+                    dry_stop = sample*.48/math.sqrt(.0225+power)+dry_burst
+                    mix_air = _ease(min((frame-burst_at)/48., (stop-1-frame)/168.))
+                    plume = 3.4*(jet_y1+.7*jet_z1+.4*jet_w1)
+                    sample = ((1-mix_air)*sample+mix_air*plume)/math.hypot(1-mix_air, mix_air)
                 if match_frames and frame-start < match_frames:
                     instantaneous = sample*sample
                     decay = .018 if instantaneous > reference_power else .065
@@ -1974,8 +2026,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
             if dynamics:
-                sample *= _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
-                                        sustained, ending, shape_hold, end_weight, breath_mix, breath_limit)
+                phrase_gain = _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
+                                            sustained, ending, shape_hold, end_weight, breath_mix, breath_limit)
+                sample *= phrase_gain
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
             if repeat_out and frame >= stop-1152:
@@ -1990,7 +2043,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Work after the power follower to keep the following body exact.
                 t = (frame-start)/(balance_span-1)
                 fade *= 10**(-air_balance*_ease(min(4*t, 2*(1-t)))/20)
+            if timed_stop and burst_at <= frame < stop:
+                stop_reference.append(24000*math.tanh(dry_stop*(phrase_gain if dynamics else 1.))*fade)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if timed_stop:
+            _match_stop_power(audio, burst_at-origin, stop_reference)
         if balance_jet:
             _balance_jet(audio, start-origin, stop-start, jet_power, jet_reference)
             if caps.get("syllableBalance") and stop-start < RATE//10:
@@ -2185,7 +2242,7 @@ if __name__ == "__main__":
     parser.add_argument("--phrase-air", action="store_true",
                         help="vary h, ç and ɸ turbulence by voice and time, easing short-rest attacks")
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
-    parser.add_argument("--friction-clock", action="store_true", help="anchor s, z, ɕ and affricate noise to voice and frame")
+    parser.add_argument("--friction-clock", action="store_true", help="anchor s, z, ɕ, affricate and p/t/k noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
@@ -2552,6 +2609,9 @@ if __name__ == "__main__":
         if args.affricate_ts or args.affricate_tch:
             caps = dict(caps, affricateClock=True)
             suffix = suffix.removesuffix("/1") + "-affclock/1"
+        if args.bilabial_p or args.alveolar_t or args.velar_k:
+            caps = dict(caps, stopClock=True)
+            suffix = suffix.removesuffix("/1") + "-stopclock/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
     if args.jet_balance:

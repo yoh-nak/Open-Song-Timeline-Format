@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --bilabial-p --bilabial-b
 
+[「ぱたか」の反復 / Repeated stops / Oclusivas repetidas / 重复塞音](stop-clock.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_lip_stops.py) · [IPA map](compact.json) · [Index](README.md)
