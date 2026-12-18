@@ -71,16 +71,29 @@ NASAL_FRAMES = 1152  # Up to 24 ms of closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
 
+def _high_support(midi, source):
+    fundamental = 440 * 2**((midi-69)/12)
+    threshold = max(480., 1.6*source[0])
+    # A nearby second resonance already carries the fundamental.
+    separation = _ease((source[1]/fundamental-1.5)/.5)
+    return fundamental, .30*separation*_ease((fundamental-threshold)/200)
+
+
+def _held_pair(event, following, notes):
+    stop = event["endFrame"]
+    return (following["startFrame"] == stop and following["unit_id"] == event["unit_id"]
+            and following["symbol"] == event["symbol"] and following["alphabet"] == "ipa"
+            and event.get("namespace") is None and following.get("namespace") is None
+            and notes[event["resolvedNoteId"]]["endFrame"] == stop
+            and notes[following["resolvedNoteId"]]["startFrame"] == stop)
+
+
 def _legato(event, following, notes, curves):
     """Anticipate the next gate only for one uninterrupted, explicitly timed vowel."""
     stop = event["endFrame"]
-    if (following["startFrame"] != stop or following["unit_id"] != event["unit_id"]
-            or following["symbol"] != event["symbol"] or following["alphabet"] != "ipa"
-            or event.get("namespace") is not None or following.get("namespace") is not None):
+    if not _held_pair(event, following, notes):
         return 0, 0
     left, right = (notes[e["resolvedNoteId"]] for e in (event, following))
-    if left["endFrame"] != stop or right["startFrame"] != stop:
-        return 0, 0
     pitches = []
     for note in (left, right):
         curve = curves.get(note["id"])
@@ -230,6 +243,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    high_join = state_format.endswith("+high-join/1")
+    state_format = state_format.removesuffix("+high-join/1")
     z_blend = state_format.endswith("+z-blend/1")
     state_format = state_format.removesuffix("+z-blend/1")
     z_slide = state_format.endswith("+z-slide/1")
@@ -275,6 +290,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
+    if high_join:
+        high_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "Bdd")
+        initial += bytes(17)
+        if entry:
+            reset += bytes(17)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -469,16 +490,23 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Above the first resonance, the upper harmonics can mask the
         # fundamental. Mix a second low resonance from the same glottal pulse.
         support = 0.
+        join_out = False
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
-            fundamental = 440 * 2**((note["midi"]-69)/12)
-            threshold = max(480., 1.6*source[0])
-            # A nearby second resonance already carries the fundamental.
-            separation = _ease((source[1]/fundamental-1.5)/.5)
-            support = .30*separation*_ease((fundamental-threshold)/200)
+            fundamental, support = _high_support(note["midi"], source)
             if support:
                 (ra, rb, rc), = coefficients((fundamental+40,))
                 r1 = r2 = 0.
                 ramp = min(RATE*55//1000, (stop-start)//2)
+                join_in = high_join and history[high_index]
+                if join_in:
+                    r1, r2 = history[high_index+1:high_index+3]
+                if high_join and curve is None and ordinal+1 < len(events):
+                    right = events[ordinal+1]
+                    if (_held_pair(event, right, notes) and right["resolvedNoteId"] not in curves
+                            and right["endFrame"]-stop >= RATE//10 and right["id"] not in repeat_ids):
+                        midi = notes[right["resolvedNoteId"]]["midi"]
+                        next_hz, next_support = _high_support(midi, source)
+                        join_out = bool(next_support and (glide or midi == note["midi"]))
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
@@ -631,10 +659,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
             if support and frame < stop:
-                # Fade at phone boundaries so a resumed vowel needs no new state.
+                strength = support
+                if join_out and glide and frame >= stop-glide:
+                    change = _ease((frame-stop+glide+1)/glide)
+                    center = fundamental + change*(next_hz-fundamental)
+                    (ra, rb, rc), = coefficients((center+40,))
+                    strength += change*(next_support-support)
                 r1, r2 = ra*r1 - rb*r2 + rc*pulse, r1
-                weight = _ease(min(frame-start, stop-1-frame)/ramp)
-                sample += 3.4*support*weight*(r1-y1)
+                weight = _ease(min(ramp if join_in else frame-start,
+                                   ramp if join_out else stop-1-frame)/ramp)
+                sample += 3.4*strength*weight*(r1-y1)
             if glottal:
                 # Track vocal energy smoothly without boosting a quiet release indefinitely.
                 power = history[1]
@@ -706,6 +740,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[palatal_index] = int((fronted or sh) and air_out > 0)
         if z_blend:
             history[z_index] = int(into_z)
+        if high_join:
+            history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -779,7 +815,11 @@ if __name__ == "__main__":
                         help="reduce excess amplitude modulation on sustained vibrato")
     parser.add_argument("--high-vowels", action="store_true",
                         help="support the fundamental above the first vowel resonance")
+    parser.add_argument("--high-join", action="store_true",
+                        help="carry high vowel resonance across uncurved notes in one lyric unit")
     args = parser.parse_args()
+    if args.high_join and not (args.high_vowels and args.legato):
+        parser.error("--high-join requires --high-vowels and --legato")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
     if args.vibrato_level and not args.vibrato:
@@ -911,6 +951,10 @@ if __name__ == "__main__":
     if args.z_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))
+    if args.high_join:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highjoin/1",
+                    timing=dict(caps["timing"], lookaheadFrames=max(RATE*55//1000, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+high-join/1"))
     if args.nasal_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend/1",
                     nasalBlend=True)

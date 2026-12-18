@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音の連続性 / Held high notes / Agudos sostenidos / 高音连唱](high-join.md)
+
 [高音域の母音 / High vowels / Vocales agudas / 高音区元音](high-vowels.md)
 
 [ビブラートと音量 / Vibrato level / Nivel del vibrato / 颤音电平](vibrato-level.md)
