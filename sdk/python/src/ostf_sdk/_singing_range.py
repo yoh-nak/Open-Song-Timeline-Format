@@ -1,4 +1,4 @@
-"""Optional reuse of placed stems from deterministic, event-local offline engines."""
+"""Optional reuse of placed stems from deterministic offline engines."""
 import hashlib
 
 from ._singing_transport import _prepare, _wire
@@ -8,15 +8,7 @@ def _digest(job):
     return hashlib.sha256(_wire({k: v for k, v in job.items() if k != "requestId"})).hexdigest()
 
 
-def _window(old, job):
-    """Return None for full render, () for reuse, or (context job, copy start, copy end)."""
-    caps = job["capabilities"]
-    policy = caps.get("range")
-    if not isinstance(policy, dict) or policy.get("mode") != "independent-phonemes/1":
-        return None
-    history = policy.get("tailHistoryFrames")
-    if type(history) is not int or not 0 <= history <= 96000:
-        return None
+def _affected(old, job):
     # All metadata except explicitly scoped controls must match. In particular a
     # tempo, alignment, capability, placement or engine change invalidates reuse.
     scoped = {"sourceSha256", "requestId", "unsupported", "units", "notes", "pitchCurves", "phonemes"}
@@ -42,6 +34,21 @@ def _window(old, job):
             return None
         if prior != event or event["unit_id"] in units or event["resolvedNoteId"] in notes:
             affected.append(event)
+    return affected
+
+
+def _window(old, job):
+    """Return None for full render, () for reuse, or (context job, copy start, copy end)."""
+    caps = job["capabilities"]
+    policy = caps.get("range")
+    if not isinstance(policy, dict) or policy.get("mode") != "independent-phonemes/1":
+        return None
+    history = policy.get("tailHistoryFrames")
+    if type(history) is not int or not 0 <= history <= 96000:
+        return None
+    affected = _affected(old, job)
+    if affected is None:
+        return None
     if not affected:
         return ()
     shape = job["pcm"]

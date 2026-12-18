@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[状態を引き継ぐ部分合成 / Causal checkpoints / Síntesis con estado / 有状态的局部合成](continuous.md)
+
 [部分合成 / Partial renders / Síntesis parcial / 局部合成](range.md)
 
 [0.2 · 能力照会と遅延補正 / Capabilities and latency / Capacidades y latencia / 能力与延迟](negotiation.md)

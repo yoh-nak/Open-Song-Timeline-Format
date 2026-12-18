@@ -5,13 +5,16 @@ import json
 import wave
 
 from ostf_sdk._offline_singing import _accept
+from ostf_sdk._singing_checkpoints import _causal, _checkpoints, _resume
 from ostf_sdk._singing_range import _digest, _splice, _window
 from ostf_sdk._singing_transport import _place, _wire
 
 
-def receipt(job, samples):
+def receipt(job, samples, points=None):
     h = hashlib.sha256(_wire(job))
     h.update(samples)
+    if points is not None:
+        h.update(_wire(points))
     return h.hexdigest()
 
 
@@ -27,18 +30,26 @@ def previous(folder, index):
         if f.getparams()[:4] != (1, 2, 48000, size):
             raise ValueError("stale singing WAV format")
         pcm = f.readframes(size)
-    if len(pcm) != 2 * size or report.get("renderSha256") != receipt(old, pcm):
+    points = _checkpoints(old, report.get("checkpoints")) if _causal(old) else None
+    if len(pcm) != 2 * size or report.get("renderSha256") != receipt(old, pcm, points):
         raise ValueError("stale singing PCM")
-    return old, pcm
+    return old, pcm, points
 
 
 def render(command, job, prior, exchange):
-    plan = _window(prior[0], job) if prior else None
+    causal = _causal(job)
+    points = prior[2] if prior and causal else None
+    if causal:
+        plan = _resume(prior[0], job, points) if prior else None
+    else:
+        plan = _window(prior[0], job) if prior else None
     if plan is None:
         reply = exchange(command, job)
         placed = _place(job, reply)
         del reply["audio"]
         reply["mode"] = "full"
+        if causal:
+            points = _checkpoints(job, reply.get("checkpoints"))
     else:
         caps = job["capabilities"]
         placed = prior[1]
@@ -49,12 +60,19 @@ def render(command, job, prior, exchange):
                                   for e in job["unsupported"]], mode="reused")
         if plan:
             context, start, end = plan
-            rendered = _place(context, exchange(command, context))
+            answer = exchange(command, context)
+            rendered = _place(context, answer)
+            if causal:
+                suffix = _checkpoints(context, answer.get("checkpoints"))
+                points = points[:-len(suffix)] + suffix
+                reply["resumedAt"] = start
             placed = _splice(job, placed, plan, rendered)
             reply.update(mode="partial", contextPcm=context["pcm"], contextRequestId=context["requestId"],
                          replacedFrames=[start, end])
         body = placed[:job["pcm"]["frameCount"] * 2]
         _accept(job, dict(reply, audio=base64.b64encode(body).decode()))
-    reply["renderSha256"] = receipt(job, placed)
+    if causal:
+        reply["checkpoints"] = _checkpoints(job, points)
+    reply["renderSha256"] = receipt(job, placed, points)
     reply["outputPcm"] = dict(job["pcm"], frameCount=len(placed)//2)
     return job, reply, placed

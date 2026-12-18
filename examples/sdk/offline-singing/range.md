@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Partial renders
 
+[状態を引き継ぐ部分合成 / Causal checkpoints / Síntesis con estado / 有状态的局部合成](continuous.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 
 [Contract](negotiation.md) · [Score](phrase.ostf) · [Host](negotiate.py) · [Receipt checks](reuse.py) · [SDK](../../../sdk/python/src/ostf_sdk/_singing_range.py) · [Tests](check_range.py)
