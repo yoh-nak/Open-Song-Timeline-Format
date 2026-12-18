@@ -33,6 +33,8 @@ def check(root):
         # Reconstruct the previous engine's initial state without reusing checkpoints.
         old = deepcopy(job)
         caps = old["capabilities"]
+        caps.pop("nasalFlow")
+        caps["engineId"] = caps["engineId"].replace("-nasalblend2-", "-nasalblend-")
         fmt = caps["range"]["stateFormat"]
         assert fmt.endswith("+nasal-curve/2")
         caps["range"]["stateFormat"] = fmt[:-1]+"1"

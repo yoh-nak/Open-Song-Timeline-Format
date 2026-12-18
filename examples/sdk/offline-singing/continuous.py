@@ -1318,6 +1318,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             blend_vowels = True
             left_power = right_power = cross_power = 0.
         parallel = blend_vowels or ((opening or closing) and transition >= RATE//100)
+        # Avoid switching tracts in one frame at the 10 ms release boundary.
+        # Preserve the swept bank and its nasal damping for the shortest joins.
+        nasal_mix = opening and symbol in ("m", "n") and caps.get("nasalFlow")
+        if nasal_mix:
+            blend_amount = _ease((transition-.005*RATE)/(.005*RATE))
+            parallel = blend_amount > 0
         if parallel:
             # Drive two fixed tracts with one source. Retune neither bank
             # across the harmonics of the departing phone.
@@ -1547,7 +1553,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 rise_in = min(1., (frame - start) / min(24., breath / 2))
                 envelope = rise_in**2 * (3 - 2*rise_in) * (1 - t*t*(3 - 2*t))
                 pulse += .15 * (seed / 2**31 - 1) * envelope
-            if blend_vowels and blend_amount < 1 and frame == stop-transition:
+            if parallel and blend_amount < 1 and frame == stop-transition:
                 sy1, sy2, sz1, sz2, sw1, sw2 = y1, y2, z1, z2, w1, w2
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
@@ -1611,7 +1617,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 else:
                     sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
                 if blend_amount < 1:
-                    swept = 3.4*(sy1 + .7*sz1 + .4*sw1)
+                    if nasal_mix:
+                        x, y, z = attenuation
+                        swept = 3.4*((1-(1-t)*x)*sy1 + (.7-(1-t)*y)*sz1 + (.4-(1-t)*z)*sw1)
+                    else:
+                        swept = 3.4*(sy1 + .7*sz1 + .4*sw1)
                     sample = swept + blend_amount*(sample-swept)
                     if frame == stop-1:
                         y1, y2, z1, z2, w1, w2 = (
@@ -2226,8 +2236,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morarelease/1",
                     moraRelease=True)
     if args.nasal_blend:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend/1",
-                    nasalBlend=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend2/1",
+                    nasalBlend=True, nasalFlow=True)
     if args.nasal_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose/1",
                     nasalClosure=True)
