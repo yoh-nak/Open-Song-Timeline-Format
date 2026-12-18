@@ -1,5 +1,7 @@
 # Offline singing 0.2 · a i ɯ e o u · OSTF 6.0.0
 
+[日西混在のブラインド試聴 / Blind phrase comparison / Comparación a ciegas / 混合语言盲听](blind-phrase.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Host](blind_vowels.py) · [Test](check_blind_vowels.py) · [Engine](continuous.py) · [Resonance](carry-resonance.md) · [Index](README.md)

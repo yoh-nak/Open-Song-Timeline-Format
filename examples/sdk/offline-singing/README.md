@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[日西混在のブラインド試聴 / Blind phrase comparison / Comparación a ciegas / 混合语言盲听](blind-phrase.md)
+
 [「と」の破裂音 / Burst in と / Explosión de と /「と」的爆破音](t-burst.md)
 
 [「う」から「ひゅ」へ / Connected friction / Fricción enlazada / 连读摩擦音](linked-palatal.md)
