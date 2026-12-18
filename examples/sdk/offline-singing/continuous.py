@@ -193,6 +193,37 @@ def _vibrato_window(event, note, curve, voice):
     return start + RATE * 260 // 1000, end, rate, phase
 
 
+def _held_vibrato(events, index, notes, curves, repeats, voice, saved):
+    """Look through short gates only as far as the onset and fade require."""
+    event = events[index]
+    note = notes[event["resolvedNoteId"]]
+    if note["id"] in curves or event.get("namespace") is not None:
+        return None, False
+    start = max(event["startFrame"], note["startFrame"])
+    end = min(event["endFrame"], note["endFrame"])
+    # An already active run only needs to see the final 110 ms fade.
+    limit = end + RATE*110//1000
+    if not saved[0]:
+        limit = max(limit, start + RATE*600//1000)
+    left = event
+    for i in range(index+1, len(events)):
+        right = events[i]
+        if (end >= limit or not _held_pair(left, right, notes)
+                or right["id"] in repeats or right["resolvedNoteId"] in curves):
+            break
+        next_note = notes[right["resolvedNoteId"]]
+        if (notes[left["resolvedNoteId"]]["midi"] != next_note["midi"]
+                and not _legato(left, right, notes, curves)[0]):
+            break
+        end = min(right["endFrame"], next_note["endFrame"])
+        left = right
+    if saved[0]:
+        motion = (saved[1], end, saved[2], saved[3])
+    else:
+        motion = _vibrato_window(dict(event, endFrame=end), dict(note, endFrame=end), None, voice)
+    return motion, bool(motion and end > event["endFrame"])
+
+
 def _vibrato_cents(frame, onset, end, rate, phase):
     if frame <= onset or frame >= end - 1:
         return 0.
@@ -243,6 +274,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    vibrato_join = state_format.endswith("+vibrato-join/1")
+    state_format = state_format.removesuffix("+vibrato-join/1")
     high_join = state_format.endswith("+high-join/1")
     state_format = state_format.removesuffix("+high-join/1")
     z_blend = state_format.endswith("+z-blend/1")
@@ -296,6 +329,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(17)
         if entry:
             reset += bytes(17)
+    if vibrato_join:
+        motion_index = len(codec.unpack(initial)) - 10
+        # Active, onset frame, rate, phase, and the three level followers.
+        fields = "Bq5d"
+        codec = struct.Struct(codec.format + fields)
+        empty = bytes(struct.calcsize("<"+fields))
+        initial += empty
+        if entry:
+            reset += empty
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -353,12 +395,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
             onset = min(RATE*42//1000, (stop-start)//3)
         entry_gain = gain
         curve = curves.get(note["id"])
-        motion = (_vibrato_window(event, note, curve, job["voice"]["id"])
-                  if vibrato and symbol in vowels else None)
-        # Local followers are primed during the straight part of this vowel.
-        # Resumes always begin at phone boundaries, so no extra state is needed.
-        balance = level_vibrato and motion is not None
+        motion = None
+        continue_motion = False
         fast_power = smooth_power = mean_power = 0.
+        if vibrato and symbol in vowels:
+            if vibrato_join:
+                saved = history[motion_index:motion_index+7]
+                motion, continue_motion = _held_vibrato(
+                    events, ordinal, notes, curves, repeat_ids, job["voice"]["id"], saved)
+                fast_power, smooth_power, mean_power = saved[4:]
+            else:
+                motion = _vibrato_window(event, note, curve, job["voice"]["id"])
+        balance = level_vibrato and motion is not None
         index = 0
         nasal = symbol in nasals
         carry = 0.
@@ -740,6 +788,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[palatal_index] = int((fronted or sh) and air_out > 0)
         if z_blend:
             history[z_index] = int(into_z)
+        if vibrato_join:
+            history[motion_index:motion_index+7] = (
+                (1, motion[0], motion[2], motion[3], fast_power, smooth_power, mean_power)
+                if continue_motion else (0, 0, 0., 0., 0., 0., 0.))
         if high_join:
             history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
         if slide_phones:
@@ -817,7 +869,11 @@ if __name__ == "__main__":
                         help="support the fundamental above the first vowel resonance")
     parser.add_argument("--high-join", action="store_true",
                         help="carry high vowel resonance across uncurved notes in one lyric unit")
+    parser.add_argument("--vibrato-join", action="store_true",
+                        help="continue vibrato across uncurved held notes of one lyric unit")
     args = parser.parse_args()
+    if args.vibrato_join and not (args.vibrato and args.legato):
+        parser.error("--vibrato-join requires --vibrato and --legato")
     if args.high_join and not (args.high_vowels and args.legato):
         parser.error("--high-join requires --high-vowels and --legato")
     if args.high_vowels and not args.glottal:
@@ -965,6 +1021,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
+    if args.vibrato_join:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
+                    timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
