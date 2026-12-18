@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[息から声への移行 / Air to voice / Del aire a la voz / 气声到发声](air-handoff.md)
+
 [/k/ の破裂と息 / Velar release / Explosión velar / 软腭塞音释放](k-burst.md)
 
 [短い母音の出だし / Short vowel attacks / Ataques breves / 短元音起音](brief-entry.md)

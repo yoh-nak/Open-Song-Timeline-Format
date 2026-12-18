@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · Toca /ka/
 
+[息から声への移行 / Air to voice / Del aire a la voz / 气声到发声](air-handoff.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Checks](check_k_burst.py) · [Entry](brief-entry.md) · [Release](release-bridge.md) · [Listening](blind-phrase.md) · [Index](README.md)

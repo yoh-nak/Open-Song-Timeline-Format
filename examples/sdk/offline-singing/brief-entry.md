@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · と / To
 
+[息から声への移行 / Air to voice / Del aire a la voz / 气声到发声](air-handoff.md)
+
 [/k/ の破裂と息 / Velar release / Explosión velar / 软腭塞音释放](k-burst.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

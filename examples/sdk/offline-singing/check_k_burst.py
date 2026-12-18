@@ -116,9 +116,9 @@ def verify(root):
     edited = json.loads(song())
     edited["tracks"][0]["clips"][0]["notes"][13]["pitch"] += 1
     data = encode(edited)
-    modes = sing(data, root / "partial", "extended", True, root / "extended-revised", k_trial=True)
+    modes = sing(data, root / "partial", "extended", True, root / "extended-revised", trial="--k-burst-balance")
     assert [r["mode"] for r in modes] == ["partial", "reused"]
-    sing(data, root / "fresh", "extended", True, k_trial=True)
+    sing(data, root / "fresh", "extended", True, trial="--k-burst-balance")
     assert previous(root / "partial", 0) == previous(root / "fresh", 0)
     assert (root / "partial/mix.wav").read_bytes() == (root / "fresh/mix.wav").read_bytes()
     (root / "measurements.json").write_bytes(encode(metrics))
@@ -128,9 +128,9 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         dest = Path(sys.argv[1])
         dest.mkdir(parents=True, exist_ok=False)
-        prepare(dest, k_trial=True)
+        prepare(dest, trial="--k-burst-balance")
         verify(dest)
     else:
         with tempfile.TemporaryDirectory() as folder:
-            prepare(Path(folder), 731, k_trial=True)
+            prepare(Path(folder), 731, trial="--k-burst-balance")
             verify(Path(folder))

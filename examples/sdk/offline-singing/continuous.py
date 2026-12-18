@@ -772,6 +772,29 @@ def _settle_entry(audio, start, duration, *, brief=False):
         struct.pack_into("<h", audio, 2*(start+i), value)
 
 
+def _ease_air_handoff(audio, start, air_frames):
+    """Fill a dip between residual air and the first voiced cycles."""
+    ms = RATE//1000
+    strength = _ease((air_frames-9*ms)/(3*ms))
+    if not strength:
+        return
+    span = 3*ms
+    x = struct.unpack_from(f"<{3*span}h", audio, 2*start)
+    first, middle, last = [sum(v*v for v in x[i:i+span])/span for i in range(0, len(x), span)]
+    floor = min(first, last)
+    if middle < 100**2 or middle >= floor:
+        return
+    dip = 10*math.log10(floor/middle)
+    gain = strength*_ease(dip-1.)*min(2.5, .85*dip, 20*math.log10(32767/max(map(abs, x))))
+    if gain <= 0:
+        return
+    # The vowel owns the whole envelope, including when resumed without
+    # the preceding consonant. Do not feed the gain back into the tract.
+    for i, v in enumerate(x):
+        weight = _ease((min(i, len(x)-1-i)-1.5*ms)/(2*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(v*10**(weight*gain/20)))
+
+
 def _palatal_rise(audio, start, duration):
     """Tame an early peak as the front resonance opens into a close vowel."""
     ms = RATE//1000
@@ -2564,6 +2587,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (air_in and caps.get("settleEntry") and curve is None
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             _settle_entry(audio, start-origin, stop-start, brief=caps.get("briefEntry", False))
+            if caps.get("airHandoff") and not opening_frames:
+                _ease_air_handoff(audio, start-origin, air_in)
             if opening_frames and caps.get("palatalRise") and symbol in ("ɯ", "u"):
                 _palatal_rise(audio, start-origin, stop-start)
         if upper_carry and gain_db < 0:
@@ -2671,6 +2696,8 @@ if __name__ == "__main__":
                         help="ease excessive initial t bursts into the following air")
     parser.add_argument("--release-bridge", action="store_true",
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
+    parser.add_argument("--air-handoff", action="store_true",
+                        help="ease a brief dip as residual air gives way to voicing")
     parser.add_argument("--brief-entry", action="store_true",
                         help="adapt the attack reference to short vowels after residual air")
     parser.add_argument("--settle-entry", action="store_true",
@@ -2913,6 +2940,8 @@ if __name__ == "__main__":
         parser.error("--t-burst-balance requires --release-bridge and --alveolar-t")
     if args.release_bridge and not (args.alveolar_t or args.bilabial_p):
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
+    if args.air_handoff and not args.settle_entry:
+        parser.error("--air-handoff requires --settle-entry")
     if args.brief_entry and not args.settle_entry:
         parser.error("--brief-entry requires --settle-entry")
     if args.settle_entry and not args.air_level:
@@ -3320,6 +3349,9 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, ahead)))
+    if args.air_handoff:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airhandoff/1",
+                    airHandoff=True)
     if args.brief_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefentry/1",
                     briefEntry=True)
