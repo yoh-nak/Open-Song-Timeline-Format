@@ -364,8 +364,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 ending = min(PHRASE_END, (stop-start)//2)
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
-        parallel = (caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
-                    and transition >= RATE//100)
+        opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
+        closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
+                   and next_symbol in nasals)
+        parallel = (opening or closing) and transition >= RATE//100
         if parallel:
             # Drive two fixed tracts with one source. Retune neither bank
             # across the harmonics of the departing nasal.
@@ -471,8 +473,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 vz1, vz2 = vd*vz1 - ve*vz2 + vf*pulse, vz1
                 vw1, vw2 = vg*vw1 - vh*vw2 + vk*pulse, vw1
                 weight = _ease((frame-stop+transition+1)/transition)
-                opened = 3.4 * (vy1 + .7*vz1 + .4*vw1)
-                sample = ((1-weight)*sample + weight*opened) / math.hypot(1-weight, weight)
+                incoming = 3.4 * ((1 - next_attenuation[0])*vy1 + (.7 - next_attenuation[1])*vz1
+                                  + (.4 - next_attenuation[2])*vw1)
+                sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
                 if frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
             if glottal:
@@ -565,7 +568,11 @@ if __name__ == "__main__":
                         help="move from the preceding pitch to the next note during IPA m or n")
     parser.add_argument("--nasal-blend", action="store_true",
                         help="crossfade fixed nasal and vowel resonances on release")
+    parser.add_argument("--nasal-closure", action="store_true",
+                        help="crossfade into fixed nasal resonances before m or n")
     args = parser.parse_args()
+    if args.nasal_closure and not (args.nasal_m or args.nasal_n):
+        parser.error("--nasal-closure requires --nasal-m or --nasal-n")
     if args.nasal_blend and not (args.nasal_m or args.nasal_n):
         parser.error("--nasal-blend requires --nasal-m or --nasal-n")
     if args.nasal_slide and not (args.nasal_m or args.nasal_n):
@@ -651,6 +658,9 @@ if __name__ == "__main__":
     if args.nasal_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend/1",
                     nasalBlend=True)
+    if args.nasal_closure:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose/1",
+                    nasalClosure=True)
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:
