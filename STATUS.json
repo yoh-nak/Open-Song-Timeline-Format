@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingJoin": {
+    "branch": "develop",
+    "verifiedCommit": "d52d8f785f18417d702069c0bfb564c5b9f4f241",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 example engine examples/sdk/offline-singing/continuous.py --soft-s",
+    "guide": "examples/sdk/offline-singing/join.md",
+    "checks": "Windows: check_join.py, check_coda.py, check_continuous.py, check_switch.py, check_lookahead.py, CLI render and local links passed.",
+    "result": "Lead s16le boundary delta 135 to 10. Last 96 vowel samples RMS 6936.85 to 365.68. Middle 2000 s samples unchanged. 466.16 Hz retained. Short vowel, gap, coda, vowel-only and incremental restoration checked.",
+    "unverified": "Other consonants, naturalness, language coverage and real-time operation untested. No blocker in this subset.",
+    "next": "Run python examples/sdk/offline-singing/check_join.py with sdk/python/src on PYTHONPATH. Measure the transition from s into the following vowel across different consonant lengths."
+  },
   "offlineSingingCoda": {
     "branch": "develop",
     "verifiedCommit": "728ec91811503e737b8af7498fbb79595d351aa1",
