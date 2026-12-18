@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelLevel": {
+    "branch": "develop",
+    "verifiedCommit": "c267cfc401f840c65a5df713e5695f5e237fb5be",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --vowel-blend --short-vowels --vowel-level",
+    "guide": "examples/sdk/offline-singing/vowel-level.md",
+    "checks": "check_vowel_level.py and check_short_vowels.py passed. Checked guide links, audio paths and rounded measurements.",
+    "result": "mixed.ostf y to ɛ level reversal extended 1.15 to 0.19 dB and compact-wide 1.96 to 1.31 dB. Two profiles, five pitches and two lengths, 12 reductions and 8 unchanged. One-frame edits, curve and gap guards, exact resumes and partial mix checked.",
+    "unverified": "Listening, general language support, real time and external engines. Residual reversal at 50 ms. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vowel_level.py. Separate the attack from the transition in 50 ms vowels by comparing continuous and isolated starts."
+  },
   "offlineSingingCompactWide": {
     "branch": "develop",
     "verifiedCommit": "81bf77d7f447c8d65b916c5b5311d83e613a0762",
