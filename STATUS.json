@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBlindVowels": {
+    "branch": "develop",
+    "verifiedCommit": "d890313267b85695b2f2b0e7595e527f095e0b70",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --carry-detail and blind_vowels.py",
+    "guide": "examples/sdk/offline-singing/blind-vowels.md",
+    "checks": "check_blind_vowels.py and check_carry_resonance.py passed. Guide links and 24 table values checked.",
+    "result": "72 keyed clips, two RMS-matched reels, four exact resumes and exact partial mix. Minimum harmonic distance increased versus tuned for both profiles at C5 and G5 but remained below original. G5 ɯ level range increased versus tuned.",
+    "unverified": "No listener responses, identification scores or naturalness ratings. Other languages, external engines and real time untested. No public SDK or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_blind_vowels.py. Reduce G5 level variation while preserving spectral separation."
+  },
   "offlineSingingCarryResonance": {
     "branch": "develop",
     "verifiedCommit": "593ec3a838555f2669856639839ee6f0bd2a18df",
