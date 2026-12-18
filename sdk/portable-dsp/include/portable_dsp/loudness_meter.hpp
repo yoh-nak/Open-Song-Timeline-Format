@@ -14,6 +14,33 @@ namespace portable_dsp {
 // Prepare outside playback. read() scans the whole programme on the calling thread.
 class LoudnessMeter {
 public:
+    // Public comparison contract. Bit masks describe available metrics, not
+    // whether the current prefix contains enough signal to measure them.
+    static constexpr const char* contract = "portable-dsp.loudness/1";
+    enum Metric : unsigned {
+        momentary = 1, short_term = 2, maxima = 4, sample_peak = 8,
+        true_peak = 16, integrated = 32, loudness_range = 64
+    };
+    struct Capabilities { unsigned playback, offline; };
+    [[nodiscard]] static constexpr Capabilities capabilities(std::uint32_t hz, unsigned channels) noexcept {
+        constexpr unsigned live = momentary | short_term | maxima | sample_peak | true_peak;
+        return (hz == 44100 || hz == 48000) && (channels == 1 || channels == 2)
+            ? Capabilities{live, live | integrated | loudness_range} : Capabilities{};
+    }
+
+    // All offsets here are absolute, exclusive ends on the input frame clock.
+    // Grid ends describe elapsed complete hops, even before the first full window.
+    struct Progress {
+        std::uint32_t rate_hz;
+        unsigned channels;
+        std::uint64_t start_frame, limit_end, processed_end, loudness_end, maxima_end;
+    };
+    [[nodiscard]] std::optional<Progress> progress() const noexcept {
+        if (!channels_ || powers_.size() != limit_ / step) return std::nullopt;
+        return Progress{step*10, channels_, start_, start_+limit_, start_+frames_,
+                        start_+frames_/step*step, start_+frames_/tick*tick};
+    }
+
     struct Reading {
         std::uint32_t frames{}, loudness_end_frame{}, blocks{}, gated_blocks{};
         std::optional<double> momentary_lufs, short_term_lufs, integrated_lufs;
@@ -63,8 +90,15 @@ public:
 
     // Preallocate one power value per 100 ms. Allocation failure propagates.
     [[nodiscard]] bool reset(std::uint32_t rate_hz, unsigned channels, std::uint32_t max_frames) {
-        if ((rate_hz != 44100 && rate_hz != 48000) || (channels != 1 && channels != 2) || !max_frames) return false;
+        return reset_selection(rate_hz, channels, 0, max_frames);
+    }
+
+    [[nodiscard]] bool reset_selection(std::uint32_t rate_hz, unsigned channels,
+                                       std::uint64_t start_frame, std::uint32_t max_frames) {
+        if (!capabilities(rate_hz, channels).offline || !max_frames ||
+            start_frame > UINT64_MAX - max_frames) return false;
         powers_.assign(max_frames / (rate_hz / 10), 0.0);
+        start_ = start_frame;
         step = rate_hz / 10;
         tick = step / 10;
         coefficients_ = rate_hz == 44100 ? k44100 : k48000;
@@ -106,7 +140,9 @@ public:
     }
 
     // The selected programme ends here. Flush only a copy of each FIR, never the K filters.
-    [[nodiscard]] std::optional<Reading> read() const noexcept {
+    // Bounded prefix snapshot. No history scan, allocation or integrated gate.
+    // Peaks include the hypothetical end of this prefix, never committed padding.
+    [[nodiscard]] std::optional<Reading> read_live() const noexcept {
         if (!frames_ || powers_.size() != limit_ / step) return std::nullopt;
         Reading result{};
         result.frames = frames_;
@@ -128,6 +164,13 @@ public:
         result.momentary_lufs = loudness(mean(count - 4, 4));
         if (count >= 30) result.short_term_lufs = loudness(mean(count - 30, 30));
 
+        return result;
+    }
+
+    [[nodiscard]] std::optional<Reading> read() const noexcept {
+        const auto live = read_live();
+        if (!live || !live->blocks) return live;
+        auto result = *live;
         // 400 ms blocks at 75% overlap. The relative gate is 10 LU below
         // the loudness of blocks strictly above the absolute -70 LUFS gate.
         const double absolute = std::pow(10.0, (-70.0 + 0.691) / 10);
@@ -237,6 +280,7 @@ private:
         return -0.691 + 10 * std::log10(power);
     }
 
+    std::uint64_t start_{};
     unsigned channels_{};
     std::uint32_t limit_{}, frames_{};
     std::vector<double> powers_;

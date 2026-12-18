@@ -8,7 +8,42 @@ constexpr double tau = 6.2831853071795864769;
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "failure at line %d: %s\n", __LINE__, #x); return 1; } } while (false)
 
 int main() {
+    static_assert(Meter::capabilities(44100, 2).playback == 31);
+    static_assert(Meter::capabilities(48000, 1).offline == 127);
+    static_assert(!Meter::capabilities(96000, 2).offline && !Meter::capabilities(44100, 3).playback);
     Meter meter;
+    CHECK(!meter.progress() && !meter.read_live());
+    for (unsigned hz : {44100u, 48000u}) {
+        const std::uint64_t start = (1ULL << 33) + 19;
+        const auto size = hz*4;
+        CHECK(meter.reset_selection(hz, 2, start, size));
+        CHECK(!meter.read_live() && meter.progress()->processed_end == start);
+        std::vector<float> data(2*size);
+        for (unsigned i = 0; i < size; ++i)
+            data[2*i+1] = static_cast<float>(0.25*std::sin(tau*997*i/hz));
+        const auto prefix = 3*hz + hz/100 + 7;
+        CHECK(meter.push(data.data(), prefix));
+        CHECK(!meter.reset_selection(hz, 2, UINT64_MAX-1, 2));
+        CHECK(!meter.push(data.data(), size-prefix+1));
+        const float invalid[] = {0, NAN};
+        CHECK(!meter.push(invalid, 1));
+        const auto pos = *meter.progress();
+        CHECK(pos.rate_hz == hz && pos.channels == 2 && pos.start_frame == start);
+        CHECK(pos.limit_end == start+size && pos.processed_end == start+prefix);
+        CHECK(pos.loudness_end == start+3*hz && pos.maxima_end == start+prefix-7);
+        const auto live = *meter.read_live();
+        const auto final = *meter.read();
+        CHECK(!live.integrated_lufs && !live.gated_blocks && final.integrated_lufs);
+        CHECK(live.momentary_lufs == final.momentary_lufs && live.short_term_lufs == final.short_term_lufs);
+        CHECK(live.true_peak == final.true_peak && live.max_momentary_lufs == final.max_momentary_lufs);
+        CHECK(meter.push(data.data()+2*prefix, size-prefix));
+        CHECK(meter.progress()->processed_end == start+size);
+        const auto split = *meter.read();
+        CHECK(meter.reset(hz, 2, size) && meter.push(data.data(), size));
+        CHECK(meter.progress()->start_frame == 0 && meter.read()->true_peak == split.true_peak);
+        CHECK(meter.read()->integrated_lufs == split.integrated_lufs);
+    }
+    meter = Meter{};
     constexpr unsigned n = 48000 * 3;
     std::vector<float> mono(n), pair(2*n);
     for (unsigned i = 0; i < n; ++i) {
