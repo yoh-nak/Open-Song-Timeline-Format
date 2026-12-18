@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[IPA kʲ · 口蓋化 / Palatalization / Palatalización / 腭化](palatal-k.md)
+
 [IPA k · 破裂音 / Velar stop / Oclusiva velar / 软腭塞音](velar-k.md)
 
 [母音から鼻音へ / Nasal closure / Cierre nasal / 元音到鼻音](nasal-closure.md)

@@ -221,11 +221,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
-    air_phones = {"h", "ɸ", "k"}.intersection(caps["supportedIPA"])
+    air_phones = {"h", "ɸ", "k", "kʲ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
     nasal_slide = state_format.endswith("+nasal-slide/1")
     base_format = state_format.removesuffix("+nasal-slide/1")
+    palatal = base_format.endswith("+palatal/1")
+    base_format = base_format.removesuffix("+palatal/1")
     entry = base_format in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1")
     dynamics = entry or base_format == "glottal-phrase-state-le/1"
     soft_end = "-softend" in caps["engineId"]
@@ -246,6 +248,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial = codec.pack(*([0.0]*9), initial_seed, 0, .06)
     else:
         initial = codec.pack(*([0.0]*9), initial_seed, *([0] if attack_limit else []))
+    if palatal:
+        # Store whether the vowel starts from a palatal constriction.
+        palatal_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if nasal_slide:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -314,7 +323,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         target = None
         release = 0
         glide, interval = 0, 0
-        velar = symbol == "k"
+        fronted = symbol == "kʲ"
+        velar = symbol == "k" or fronted
+        opening_frames = 0
+        if palatal and history[palatal_index] and symbol in vowels and symbol != "i":
+            opening_frames = min(RATE*56//1000, (stop-start)//2)
+            (pa, pb, pc), (pd, pe, pf), (pg, ph, pk) = coefficients(vowels["i"])
+            py1, py2, pz1, pz2, pw1, pw2 = y1, y2, z1, z2, w1, w2
+            y1 = y2 = z1 = z2 = w1 = w2 = 0.
         lip = symbol == "ɸ"
         if lip:
             lip1 = lip2 = input1 = input2 = 0.
@@ -335,6 +351,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             span = min(K_RELEASE, max(1, (stop-start)//2))
             burst_at = stop-span
             center = 2100 if not target else min(3400, 950 + target[1])
+            if fronted:
+                # Keep the constriction near this singer's i until voicing.
+                center = vowels["i"][1] + 1650
+                if target:
+                    target = vowels["i"]
             ka, kb, kc = _friction_band(center, 1550)
             k1 = k2 = in1 = in2 = 0.
             air_out = min(air_out, RATE*12//1000)
@@ -417,7 +438,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             step = hz / RATE
             phase = (phase + step) % 1
-            gain += ((0 if symbol in ("s", "h", "ɸ", "k") or frame >= end else 1) - gain) * (.004 if glottal else .012)
+            gain += ((0 if symbol in ("s", "h", "ɸ", "k", "kʲ") or frame >= end else 1) - gain) * (.004 if glottal else .012)
             if release and frame >= stop - release:
                 # Ease the voiced excitation down. Leave the resonators and noise clock running.
                 remaining = (stop - frame - 1) / release
@@ -494,6 +515,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 + (.4 - reduction[2])*w1)
             else:
                 sample = 3.4 * (y1 + .7*z1 + .4*w1)
+            if frame < start + opening_frames:
+                py1, py2 = pa*py1 - pb*py2 + pc*pulse, py1
+                pz1, pz2 = pd*pz1 - pe*pz2 + pf*pulse, pz1
+                pw1, pw2 = pg*pw1 - ph*pw2 + pk*pulse, pw1
+                front = 3.4 * (py1 + .7*pz1 + .4*pw1)
+                t = _ease((frame-start+1)/opening_frames)
+                sample = ((1-t)*front + t*sample) / math.hypot(1-t, t)
             if parallel and frame >= stop-transition:
                 vy1, vy2 = va*vy1 - vb*vy2 + vc*pulse, vy1
                 vz1, vz2 = vd*vz1 - ve*vz2 + vf*pulse, vz1
@@ -545,6 +573,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[4] = 2 if repeat_out else 0
         if dynamics:
             history[3] += stop-start
+        if palatal:
+            history[palatal_index] = int(fronted and air_out > 0)
         if nasal_slide:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -598,7 +628,11 @@ if __name__ == "__main__":
                         help="crossfade into fixed nasal resonances before m or n")
     parser.add_argument("--velar-k", action="store_true",
                         help="add timed IPA k with closure, burst and vowel-conditioned release")
+    parser.add_argument("--palatal-k", action="store_true",
+                        help="support explicit IPA kʲ with a fronted release")
     args = parser.parse_args()
+    if args.palatal_k and not args.velar_k:
+        parser.error("--palatal-k requires --velar-k")
     if args.velar_k and not args.glottal:
         parser.error("--velar-k requires --glottal")
     if args.nasal_closure and not (args.nasal_m or args.nasal_n):
@@ -687,6 +721,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-slide/1",
                     syllableSlide=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, caps["timing"]["lookaheadFrames"])))
+    if args.palatal_k:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-palatal/1",
+                    supportedIPA=[*caps["supportedIPA"], "kʲ"],
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+palatal/1"))
     if args.nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-slide/1"))

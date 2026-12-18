@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --velar-k
 
+[IPA kʲ · 口蓋化 / Palatalization / Palatalización / 腭化](palatal-k.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_velar_k.py) · [Index](README.md)
