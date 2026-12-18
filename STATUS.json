@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUpperCarry": {
+    "branch": "develop",
+    "verifiedCommit": "9fcf031cffcc6c9b5c3e8aad69603a97c9f99d2a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --upper-carry",
+    "guide": "examples/sdk/offline-singing/upper-carry.md",
+    "checks": "check_upper_carry.py passed including combined state, zero crossings, phase, resumes and partial mix. check_low_carry.py passed before signed-zero canonicalization. Invalid checkpoint probes rejected. Guide links, waveforms and tables checked.",
+    "result": "F4 to A4 ranges 3.84 to 1.50 and 3.87 to 1.58 dB. 21 smaller ranges and 9 unchanged PCM probes. Raw pitch fit exceeded initial 3 cents (4.23/4.07), normalized differences 0.074/0.038 cents. F4 to C5 still spans 7.93/5.59 dB.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_upper_carry.py upper-demo. Investigate stronger F4 to C5 dips and compare harmonic retention with resonance support."
+  },
   "offlineSingingBlindPhrase": {
     "branch": "develop",
     "verifiedCommit": "7cc41955eb38ac46d0834f00763a77e781f25d0d",
