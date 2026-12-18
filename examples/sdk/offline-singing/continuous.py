@@ -474,6 +474,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    carry_detail = caps.get("carryDetail", False)
     tune_carry = state_format.endswith("+carry-resonance/1")
     state_format = state_format.removesuffix("+carry-resonance/1")
     mora_link = state_format.endswith("+mora-stop/1")
@@ -1140,6 +1141,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if motion:
                 cents += _vibrato_cents(frame, *motion)
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
+            detail = 0.
             if (tune_in or tune_out) and frame < tune_stop:
                 # Let F1 rise toward high fundamentals while keeping the upper
                 # resonances and the singer's lower-register vowels unchanged.
@@ -1147,6 +1149,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 weight = _ease(min(1. if tune_in else (frame-start)/ramp_frames,
                                    1. if tune_out else (tune_stop-frame-1)/return_frames))
                 a, b, c = coefficients((source[0]+weight*rise,))[0] if rise else base_low
+                if carry_detail:
+                    # Preserve upper vowel resonances as F1 approaches the fundamental.
+                    detail = _ease(weight*rise/230.)
             step = hz / RATE
             phase = (phase + step) % 1
             gain += ((0 if symbol == "s" or symbol in air_phones or frame >= end else 1) - gain) * (.004 if glottal else .012)
@@ -1289,6 +1294,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 + (.4 - reduction[2])*w1)
             else:
                 sample = 3.4 * (y1 + .7*z1 + .4*w1)
+            if detail:
+                sample = (sample + 3.4*1.8*detail*(.7*z1 + .4*w1))/(1+.12*detail)
             if frame < start + opening_frames:
                 py1, py2 = pa*py1 - pb*py2 + pc*pulse, py1
                 pz1, pz2 = pd*pz1 - pe*pz2 + pf*pulse, pz1
@@ -1519,6 +1526,8 @@ if __name__ == "__main__":
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
+    parser.add_argument("--carry-detail", action="store_true",
+                        help="retain upper resonances as F1 rises during a marked carry")
     parser.add_argument("--carry-resonance", action="store_true",
                         help="raise the first resonance on high marked vowel carries")
     parser.add_argument("--carry-vowel", action="append", nargs=2, default=[], metavar=("LEFT", "RIGHT"),
@@ -1705,6 +1714,8 @@ if __name__ == "__main__":
         parser.error("--nasal-m requires --glottal")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
+    if args.carry_detail and not args.carry_resonance:
+        parser.error("--carry-detail requires --carry-resonance")
     if args.carry_resonance and not args.carry_vowel:
         parser.error("--carry-resonance requires --carry-vowel")
     if args.carry_vowel and (not args.legato or any(
@@ -1914,6 +1925,8 @@ if __name__ == "__main__":
     if args.carry_resonance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-carryres/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+carry-resonance/1"))
+    if args.carry_detail:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-detail/1", carryDetail=True)
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
