@@ -1,4 +1,40 @@
 {
+  "SDK 1.1.26 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.26 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "SDK 1.1.26はOSTF 6.0.0向けの配布候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。",
+    "es": "El SDK 1.1.26 es una versión candidata para OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las versiones vigentes de la ABI nativa.",
+    "zh": "SDK 1.1.26 是面向 OSTF 6.0.0 的分发候选版，保留 SDK 1.0 的九项稳定操作及现有原生 ABI 版本。"
+  },
+  "For a recognized DSP companion, C ABI, Python and JavaScript report the companion or alternative ID and its JSON Pointer when a retained-audio list, entry or coverage is invalid. Package C also identifies bindings that target opaque supplements and metadata.": {
+    "en": "For a recognized DSP companion, C ABI, Python and JavaScript report the companion or alternative ID and its JSON Pointer when a retained-audio list, entry or coverage is invalid. Package C also identifies bindings that target opaque supplements and metadata.",
+    "ja": "認識済みのDSP文書で代替音声の一覧、項目、範囲に不正がある場合、C ABI・Python・JavaScriptはDSP文書または代替音声のIDとJSON Pointerを返します。Package Cは内容を解釈しない補足文書やメタデータを参照する不正な紐付けも特定します。",
+    "es": "Para un documento DSP reconocido, la ABI de C, Python y JavaScript identifican el documento o la alternativa y su JSON Pointer cuando una lista, entrada o cobertura de audio conservado es inválida. Package C también identifica vinculaciones dirigidas a suplementos o metadatos opacos.",
+    "zh": "对于已识别的 DSP 文档，如果保留音频列表、条目或覆盖范围无效，C ABI、Python 和 JavaScript 会报告 DSP 文档或替代项 ID 及其 JSON Pointer。Package C 还会识别指向不透明补充文档和元数据的绑定。"
+  },
+  "The opening reports preserve the original archive and keep a separately verified Score overview available. An explicit recovery check after providing the required preset can reproduce the reviewed WAV.": {
+    "en": "The opening reports preserve the original archive and keep a separately verified Score overview available. An explicit recovery check after providing the required preset can reproduce the reviewed WAV.",
+    "ja": "開封診断では元のアーカイブを保持し、個別に照合済みのスコア概要を引き続き参照できます。必須プリセットを指定して再検査すると、照合対象のWAVを再現できます。",
+    "es": "Los informes de apertura conservan el archivo original y mantienen disponible la vista de partitura verificada por separado. Una comprobación explícita tras suministrar el preset obligatorio puede reproducir el WAV revisado.",
+    "zh": "打开报告会保留原始归档，并让单独核验的乐谱概览继续可用。提供所需预设后显式复查，可以再现已核验的 WAV。"
+  },
+  "Aligns OSTFP retained-audio and opaque binding diagnostics across SDK implementations.": {
+    "en": "Aligns OSTFP retained-audio and opaque binding diagnostics across SDK implementations.",
+    "ja": "SDK実装間で、OSTFPの保存済み代替音声と補足文書への紐付けの診断を揃えました。",
+    "es": "Unifica entre las implementaciones del SDK los diagnósticos de audio conservado y de vinculaciones opacas de OSTFP.",
+    "zh": "统一各 SDK 实现对 OSTFP 保留音频和不透明文档绑定的诊断。"
+  },
+  "2026-12-18 SDK 1.1.26 配布候補": {
+    "ja": "2026-12-18 SDK 1.1.26 配布候補",
+    "en": "2026-12-18 SDK 1.1.26 distribution candidate",
+    "es": "2026-12-18 Versión candidata de distribución del SDK 1.1.26",
+    "zh": "2026-12-18 SDK 1.1.26 分发候选版"
+  },
+  "SDK 1.1.26の候補は、保存済み代替音声と補足文書への紐付けの診断を揃えます。候補コミットで3 OSの配布物と互換性を検証します。": {
+    "ja": "SDK 1.1.26の候補は、保存済み代替音声と補足文書への紐付けの診断を揃えます。候補コミットで3 OSの配布物と互換性を検証します。",
+    "en": "SDK 1.1.26 aligns retained-audio and opaque binding diagnostics. Distribution and compatibility will be verified against the candidate commit on three operating systems.",
+    "es": "El SDK 1.1.26 unifica los diagnósticos de audio conservado y vinculaciones opacas. La distribución y compatibilidad se comprobarán con el commit candidato en tres sistemas operativos.",
+    "zh": "SDK 1.1.26 统一保留音频和不透明文档绑定的诊断。将基于候选提交在三个操作系统上验证分发产物和兼容性。"
+  },
   "A malformed `renderAlternatives` list or entry reports `SDK.INVALID_MANIFEST` with the DSP companion ID. The JSON Pointer identifies the list or the exact entry, including entries after valid alternatives.": {
     "en": "A malformed `renderAlternatives` list or entry reports `SDK.INVALID_MANIFEST` with the DSP companion ID. The JSON Pointer identifies the list or the exact entry, including entries after valid alternatives.",
     "ja": "`renderAlternatives` の一覧や項目の型が不正な場合は、DSP文書のIDと `SDK.INVALID_MANIFEST` を返します。JSON Pointerには一覧そのものか、正常な項目の後にある場合も含めて該当項目の位置が入ります。",

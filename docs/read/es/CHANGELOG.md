@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.26
+
+Unifica entre las implementaciones del SDK los diagnósticos de audio conservado y de vinculaciones opacas de OSTFP. [Liberación de notas](docs/releases/SDK-1.1.26.md)
+
 ## SDK 1.1.25
 
 Mejora el diagnóstico de apertura de OSTFP y añade vistas previas de Notation y pruebas de saltos CLAP en hosts independientes. [Liberación de notas](docs/releases/SDK-1.1.25.md)

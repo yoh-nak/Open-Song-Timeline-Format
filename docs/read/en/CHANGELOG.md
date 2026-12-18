@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.26
+
+Aligns OSTFP retained-audio and opaque binding diagnostics across SDK implementations. [Release notes](docs/releases/SDK-1.1.26.md)
+
 ## SDK 1.1.25
 
 Improves OSTFP opening diagnostics and adds Notation previews and independent CLAP seek evidence. [Release notes](docs/releases/SDK-1.1.25.md)

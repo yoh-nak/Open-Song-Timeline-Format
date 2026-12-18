@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.26
+
+统一各 SDK 实现对 OSTFP 保留音频和不透明文档绑定的诊断。 [释放笔记](docs/releases/SDK-1.1.26.md)
+
 ## SDK 1.1.25
 
 改善 OSTFP 打开诊断，增加记谱预览和独立宿主上的 CLAP 跳转验证。 [释放笔记](docs/releases/SDK-1.1.25.md)

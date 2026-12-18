@@ -1,4 +1,20 @@
 {
+  "sdk1126Candidate": {
+    "sdkVersion": "1.1.26",
+    "status": "candidate-prepared",
+    "baseCommit": "408fda05dd2d2645384db75b1b0329813aa748a5",
+    "releaseBranch": "codex/sdk-1.1.26-release",
+    "specificationEdition": "6.0.0",
+    "notes": "docs/releases/SDK-1.1.26.md",
+    "baselineReceipt": "docs/releases/receipts/SDK-1.1.25.json",
+    "scope": "OSTFP retained-audio opening, opaque companion binding diagnostics and byte-preserving recovery.",
+    "developVerification": "31 retained opening controls and preset replay passed on Windows x64 before the candidate version bump.",
+    "next": "Run SDK distribution conformance for the fixed candidate commit. Verify compatibility and release artifact identities on Windows, Ubuntu and macOS before tagging and publication.",
+    "localVerification": "Isolated Windows x64 npm and Python packages matched version 1.1.26. Together with Package C ABI 1 they passed all 31 retained-audio opening cases and produced the same WAV after explicit preset recovery. The four-language reader check and public API index generation passed.",
+    "localNpmSha256": "4daef67e9b89a723378d136dfdc542c855280c5ac00de8dec23ffa419b32e711",
+    "localWheelSha256": "8f494ae881681eceee094aa6706fa15b0c2379317750c6eaa7aa69ecb68086b4",
+    "localOpeningSha256": "3881a476c2d0b988678913bf5a7d1895e8230415f58613ea9860632a289b2ad4"
+  },
   "sdkRetainedAlternativeListDiagnostics": {
     "status": "verified-local-three-language-retained-list-refusal",
     "baseCommit": "e9a35ddde11c8f402bdc499c9f79552d9f10b6f3",

@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.25",
-  "pythonPackageVersion": "1.1.25",
+  "sdkVersion": "1.1.26",
+  "pythonPackageVersion": "1.1.26",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.25.md",
+    "notes": "docs/releases/SDK-1.1.26.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "OSTFP resource-binding diagnostics and reviewed recovery, Notation editing previews, and independent-host CLAP live-seek evidence"
+    "previewScope": "OSTFP retained-audio and opaque companion binding diagnostics and reviewed recovery"
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",
