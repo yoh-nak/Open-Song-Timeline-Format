@@ -1193,6 +1193,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             vy1 = vy2 = vz1 = vz2 = vw1 = vw2 = 0.
         # Above the first resonance, the upper harmonics can mask the
         # fundamental. Mix a second low resonance from the same glottal pulse.
+        close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
+                         and stop-start > RATE*.060 and not (tune_carry or high_vowels))
+        if close_support:
+            close_low1 = close_low2 = 0.
+            depth = _ease((stop-start-RATE*.060)/(RATE*.040))
         support = 0.
         join_out = False
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
@@ -1474,6 +1479,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 (sy1, sy2, sz1, sz2, sw1, sw2), (vy1, vy2, vz1, vz2, vw1, vw2)))
                 elif frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
+            if close_support and frame < stop:
+                # Follow the actual glottal frequency, including bends and vibrato.
+                center = min(hz+50, .8*source[1], 820.)
+                (close_la, close_lb, close_lc), = coefficients((center,))
+                close_low1, close_low2 = close_la*close_low1-close_lb*close_low2+close_lc*pulse, close_low1
+                lift = _ease((hz-source[0]-35)/220.)*_ease((center-hz+90)/140.)
+                envelope = _ease(min(frame-start, stop-1-frame)/(RATE*.030))
+                # Retain the upper resonances as the power follower reacts to F0.
+                sample += 3.4*depth*lift*envelope*(.42*close_low1 + .30*(.7*z1 + .4*w1))
             if support and frame < stop:
                 strength = support
                 if join_out and glide and frame >= stop-glide:
@@ -1747,6 +1761,8 @@ if __name__ == "__main__":
                         help="smooth voiced level through vowel and z transitions")
     parser.add_argument("--vibrato-level", action="store_true",
                         help="reduce excess amplitude modulation on sustained vibrato")
+    parser.add_argument("--close-support", action="store_true",
+                        help="reinforce high notes on close vowels with a pitch-following resonance")
     parser.add_argument("--high-vowels", action="store_true",
                         help="support the fundamental above the first vowel resonance")
     parser.add_argument("--high-join", action="store_true",
@@ -1774,6 +1790,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-join requires --vibrato and --legato")
     if args.high_join and not (args.high_vowels and args.legato):
         parser.error("--high-join requires --high-vowels and --legato")
+    if args.close_support and (not args.glottal or args.high_vowels or args.carry_resonance):
+        parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
     if args.vibrato_level and not args.vibrato:
@@ -2118,6 +2136,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
+    if args.close_support:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport/1",
+                    closeSupport=True)
     if args.syllable_balance:
         # Include the vowel's own dependencies without lengthening its glide.
         ahead = caps["timing"]["lookaheadFrames"]

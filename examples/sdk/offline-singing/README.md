@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音の母音 / High vowels / Vocales agudas / 高音元音](close-support.md)
+
 [子音と母音 / Breath and vowel / Aire y vocal / 气声与元音](syllable-balance.md)
 
 [息の音量 / Air levels / Nivel del aire / 气声电平](jet-balance.md)
