@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[低い長母音](../examples/sdk/offline-singing/low-carry.md) を develop の 51fb38128 で検証。check_low_carry.py と check_wind_sustain.py が通過。下声2か所の RMS の振れ幅が縮小。12組中10組の PCM は不変。両境界での再開と差分ミックスの一致を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_low_carry.py low-demo を実行し、2回目の「ひゅ」の摩擦音を確認する。
+
 [「ひゅう」の長母音](../examples/sdk/offline-singing/wind-sustain.md) を develop の f6127a5ec で検証。wind_song.py wind-held --sustain と check_wind_sustain.py held-ab が通過。主旋律3種、下声再利用、2境界での再開と差分ミックスを確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_sustain.py held-ab を実行し、下声の共鳴と音量変化を比較する。
 
 [母音の出だし](../examples/sdk/offline-singing/settle-entry.md) を develop の 0140c3fb9 で検証。check_settle_entry.py、check_wind_song.py、check_wind_breath.py、check_air_level.py が通過。冒頭の主旋律の差は 3.29 → 1.40 dB。二声の再開と差分ミックスが全体合成に一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_settle_entry.py entry-demo を実行し、連続する「ひゅう」の音程移行を調べる。

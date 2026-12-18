@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLowCarry": {
+    "branch": "develop",
+    "verifiedCommit": "51fb381281840d13f350644a1faad911d3e1b239",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --low-carry",
+    "guide": "examples/sdk/offline-singing/low-carry.md",
+    "checks": "check_low_carry.py and check_wind_sustain.py passed. Guide links and tables checked. Matched duet and lower stems generated.",
+    "result": "Three-cycle RMS range 1.56 to 0.67 dB and 1.13 to 0.68 dB. Two improved and ten unchanged pitch probes. Checkpoints at both joins reproduced PCM. Incremental mix matched.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_low_carry.py low-demo. Inspect consonant clarity at the repeated palatal onset."
+  },
   "offlineSingingWindSustain": {
     "branch": "develop",
     "verifiedCommit": "f6127a5ec9c388409428ff3ec9c3d8e2917f47db",
