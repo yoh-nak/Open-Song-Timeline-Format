@@ -1,0 +1,60 @@
+{
+  "format": "ipa-choice/3",
+  "choices": [
+    {
+      "voiceId": "voice.lead",
+      "unitId": "unit.sa",
+      "language": "ja",
+      "eventIds": [
+        "s.lead",
+        "vowel.0",
+        "vowel.1",
+        "vowel.2"
+      ],
+      "sourceSymbols": [
+        "s",
+        "a",
+        "a",
+        "a"
+      ],
+      "symbols": [
+        "s",
+        "a"
+      ],
+      "timing": {
+        "sourceTicks": [
+          840,
+          960,
+          1920,
+          2880,
+          3840
+        ],
+        "ticks": [
+          840,
+          960,
+          1920,
+          2880,
+          3840
+        ],
+        "eventIds": [
+          "attack",
+          "held.0",
+          "held.1",
+          "held.2"
+        ],
+        "noteIds": [
+          "lead.0",
+          "lead.0",
+          "lead.1",
+          "lead.2"
+        ],
+        "symbolIndices": [
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

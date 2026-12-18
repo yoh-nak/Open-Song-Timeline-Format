@@ -44,22 +44,67 @@ class _Choice:
     audit: dict | None = None
 
 
-def _retime(request, group, row, symbols, used, method):
-    """Partition one contiguous, single-note source span in absolute score ticks."""
+def _melisma(request, group, row, symbols):
+    """Keep every aligned note gate. Repeated token indices continue at a note edge."""
     timing = row["timing"]
-    _require(isinstance(timing, dict) and set(timing) == {"sourceTicks", "ticks", "eventIds"},
+    indices, owners = timing["symbolIndices"], timing["noteIds"]
+    links = [a for a in request["alignments"] if row["unitId"] in a["unit_ids"]]
+    _require(len(links) == 1 and len(links[0]["unit_ids"]) == 1, "expected one dedicated alignment")
+    path = list(links[0]["note_ids"])
+    notes = {n["id"]: n for n in request["notes"]}
+    _require(len(path) >= 2 and all(k in notes for k in path)
+             and all(notes[a]["endTick"] == notes[b]["startTick"] for a, b in zip(path, path[1:])),
+             "melisma requires successive gapless notes")
+    _require(isinstance(indices, list) and indices and all(type(i) is int for i in indices)
+             and indices[0] == 0 and indices[-1] == len(symbols)-1
+             and all(b-a in (0, 1) for a, b in zip(indices, indices[1:])),
+             "expected ordered coverage of the selected IPA sequence")
+    _require(isinstance(owners, list) and len(owners) == len(indices)
+             and all(isinstance(k, str) for k in owners), "invalid note ownership")
+    for i in range(1, len(indices)):
+        _require(indices[i] != indices[i-1] or owners[i] != owners[i-1],
+                 "a continuation must start on a new note")
+    _require(all(e["note_id"] == e["resolvedNoteId"] for e in group), "explicit source note IDs required")
+    return owners, indices, path, notes
+
+
+def _check_gates(owners, ticks, path, notes):
+    runs = [(owner, ticks[i]) for i, owner in enumerate(owners) if not i or owners[i-1] != owner]
+    _require([k for k, _ in runs] == path and ticks[0] <= notes[path[0]]["startTick"]
+             and ticks[-1] == notes[path[-1]]["endTick"]
+             and all(t == notes[k]["startTick"] for k, t in runs[1:]),
+             "phoneme ownership must preserve all aligned note boundaries")
+
+
+def _retime(request, group, row, symbols, used, method, version):
+    """Partition a contiguous source span in absolute score ticks."""
+    timing = row["timing"]
+    fields = {"sourceTicks", "ticks", "eventIds"}
+    multi = version == "ipa-choice/3" and isinstance(timing, dict) and "noteIds" in timing
+    if multi:
+        fields.update(("noteIds", "symbolIndices"))
+    _require(isinstance(timing, dict) and set(timing) == fields,
              "expected explicit source and replacement timing")
     source = [group[0]["start_tick"]] + [e["end_tick"] for e in group]
-    note = group[0]["resolvedNoteId"]
-    _require(all(e["resolvedNoteId"] == note and e["start_tick"] == t for e, t in zip(group, source)),
-             "timing needs contiguous events on one note")
+    _require(all(e["start_tick"] == t for e, t in zip(group, source)), "noncontiguous phonemes")
+    source_notes = [e["resolvedNoteId"] for e in group]
+    if multi:
+        owners, indices, path, notes = _melisma(request, group, row, symbols)
+        _check_gates(source_notes, source, path, notes)
+        emitted = [symbols[i] for i in indices]
+    else:
+        _require(len(set(source_notes)) == 1, "timing needs contiguous events on one note")
+        owners = [source_notes[0]] * len(symbols)
+        emitted = symbols
     _require(timing["sourceTicks"] == source and all(type(t) is int for t in timing["sourceTicks"]),
              "stale source timing")
     ticks, ids = timing["ticks"], timing["eventIds"]
-    _require(isinstance(ticks, list) and len(ticks) == len(symbols)+1
+    _require(isinstance(ticks, list) and len(ticks) == len(emitted)+1
              and all(type(t) is int for t in ticks) and ticks[0] == source[0] and ticks[-1] == source[-1]
              and all(a < b for a, b in zip(ticks, ticks[1:])), "invalid replacement boundaries")
-    _require(isinstance(ids, list) and len(ids) == len(symbols)
+    if multi:
+        _check_gates(owners, ticks, path, notes)
+    _require(isinstance(ids, list) and len(ids) == len(emitted)
              and all(isinstance(i, str) and i and i.strip() == i for i in ids)
              and len(set(ids)) == len(ids) and used.isdisjoint(ids), "expected fresh event IDs")
     used.update(ids)
@@ -67,23 +112,28 @@ def _retime(request, group, row, symbols, used, method):
     frames = [frame(t) for t in ticks]
     _require(all(a < b for a, b in zip(frames, frames[1:])), "replacement collapses at PCM rate")
     events = []
-    for i, symbol in enumerate(symbols):
-        events.append(dict(group[0], id=ids[i], symbol=symbol, note_id=note, order=None,
+    for i, symbol in enumerate(emitted):
+        events.append(dict(group[0], id=ids[i], symbol=symbol, note_id=owners[i],
+                           resolvedNoteId=owners[i], order=None,
                            clip_offset_tick=ticks[i]-request["clipStartTick"],
                            start_tick=ticks[i], end_tick=ticks[i+1],
                            startFrame=frames[i], endFrame=frames[i+1]))
-    audit = dict(unitId=row["unitId"], noteId=note, sourceEventIds=row["eventIds"],
+    audit = dict(unitId=row["unitId"], sourceEventIds=row["eventIds"],
                  sourceSymbols=row["sourceSymbols"], sourceTicks=source, eventIds=ids,
                  selectedSymbols=symbols, ticks=ticks, frames=frames)
-    return _Choice(row["language"], method, dict(zip(ids, symbols)), events, audit)
+    if multi:
+        audit.update(sourceNoteIds=source_notes, noteIds=owners, symbolIndices=indices)
+    else:
+        audit["noteId"] = owners[0]
+    return _Choice(row["language"], method, dict(zip(ids, emitted)), events, audit)
 
 
 def _choices(requests, data):
     """Resolve a voice/unit to an authored IPA sequence before contacting engines."""
     config = _read_policy(data)
     _require(isinstance(config, dict) and set(config) == {"format", "choices"}
-             and config["format"] in ("ipa-choice/1", "ipa-choice/2") and isinstance(config["choices"], list),
-             "expected ipa-choice/1 or ipa-choice/2")
+             and config["format"] in ("ipa-choice/1", "ipa-choice/2", "ipa-choice/3") and isinstance(config["choices"], list),
+             "expected ipa-choice/1, /2 or /3")
     by_voice = {r["voice"]["id"]: r for r in requests}
     used = {e["id"] for r in requests for e in r["phonemes"]}
     units, events = {}, {}
@@ -96,7 +146,7 @@ def _choices(requests, data):
     resolved = {}
     for row in config["choices"]:
         fields = {"voiceId", "unitId", "language", "eventIds", "sourceSymbols"}
-        if config["format"] == "ipa-choice/2" and isinstance(row, dict) and "timing" in row:
+        if config["format"] != "ipa-choice/1" and isinstance(row, dict) and "timing" in row:
             fields.add("timing")
         _require(isinstance(row, dict) and set(row) in (fields, fields | {"symbols"})
                  and all(isinstance(row[k], str) and row[k] for k in ("voiceId", "unitId", "language")),
@@ -127,7 +177,7 @@ def _choices(requests, data):
                  and all(isinstance(s, str) and s for s in symbols),
                  "IPA choice needs different timing: " + label)
         if "timing" in row:
-            resolved[key] = _retime(by_voice[key[0]], group, row, symbols, used, method)
+            resolved[key] = _retime(by_voice[key[0]], group, row, symbols, used, method, config["format"])
         else:
             resolved[key] = _Choice(row["language"], method, dict(zip(row["eventIds"], symbols)))
     return resolved
