@@ -1196,19 +1196,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Above the first resonance, the upper harmonics can mask the
         # fundamental. Mix a second low resonance from the same glottal pulse.
         close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
-                         and stop-start > RATE*.060 and not (tune_carry or high_vowels))
+                         and (stop-start > RATE*.060 or (close_join and stop-start >= RATE//20))
+                         and not (tune_carry or high_vowels))
         close_out = False
         if close_support:
             close_low1 = close_low2 = 0.
             close_in = close_join and history[high_index]
             if close_in:
                 close_low1, close_low2 = history[high_index+1:high_index+3]
-            if close_join and curve is None and stop-start >= RATE//10 and ordinal+1 < len(events):
+            # Two 50 ms gates already span the full 100 ms support threshold.
+            # Each side has room for the 30 ms outer ramp, including on resume.
+            if close_join and curve is None and stop-start >= RATE//20 and ordinal+1 < len(events):
                 right = events[ordinal+1]
                 close_out = (_held_pair(event, right, notes) and right["resolvedNoteId"] not in curves
-                             and right["endFrame"]-stop >= RATE//10 and right["id"] not in repeat_ids
+                             and right["endFrame"]-stop >= RATE//20 and right["id"] not in repeat_ids
                              and (glide or notes[right["resolvedNoteId"]]["midi"] == note["midi"]))
-            depth = _ease((stop-start-RATE*.060)/(RATE*.040))
+            depth = 1. if close_in or close_out else _ease((stop-start-RATE*.060)/(RATE*.040))
         support = 0.
         join_out = False
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
@@ -2032,7 +2035,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))
     if args.close_join:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closejoin/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closejoin2/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*30//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+close-join/1"))
     if args.high_join:

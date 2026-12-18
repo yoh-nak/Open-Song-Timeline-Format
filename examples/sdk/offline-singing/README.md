@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短い経過音 / Passing notes / Notas de paso / 经过音](short-vibrato.md)
+
 [高音をつなぐ / Connected high notes / Agudos ligados / 高音连唱](close-join.md)
 
 [高音の母音 / High vowels / Vocales agudas / 高音元音](close-support.md)
