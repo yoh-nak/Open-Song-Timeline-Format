@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingGradedClose": {
+    "branch": "develop",
+    "verifiedCommit": "ddd0cde07ae45b879d427f60ceb509d37ece7dd5",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --short-close-support --close-join --vowel-blend",
+    "guide": "examples/sdk/offline-singing/graded-close.md",
+    "checks": "check_graded_close.py and check_brief_vowel_join.py passed. Checked guide links, anchors and table against measurements.json.",
+    "result": "i to u, MIDI 79/83/84, 2 profiles, 12 one-sample edits at 30/60 ms. Maximum absolute fundamental level step 3.558 to 0.0082 dB. Restart PCM and checkpoints matched. Partial edit and harmony reuse matched fresh mix.",
+    "unverified": "Listening, language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_graded_close.py. Measure intensity and pitch across descending u to i."
+  },
   "offlineSingingBriefVowelJoin": {
     "branch": "develop",
     "verifiedCommit": "6235c6b3fb4e7a0f9bc04744937566a186631d06",
