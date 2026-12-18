@@ -1,5 +1,7 @@
 # Offline singing 0.2 · offline-pitch-plan/1
 
+[2エンジンの音程比較 / Compare pitch / Comparar tonos / 比较音高](compare-pitch.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Host](negotiate.py) · [Test](check_pitch_plan.py) · [Held vowel](melisma.md#reselect) · [Index](README.md)

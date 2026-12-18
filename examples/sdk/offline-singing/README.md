@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[2エンジンの音程比較 / Compare pitch / Comparar tonos / 比较音高](compare-pitch.md)
+
 [ピッチ区間と実測 / Pitch plan / Plan de tono / 音高区间](pitch-plan.md)
 
 [複数ノートの母音再選択 / Reselect a held vowel / Cambiar la vocal sostenida / 重选延长元音](melisma.md#reselect)

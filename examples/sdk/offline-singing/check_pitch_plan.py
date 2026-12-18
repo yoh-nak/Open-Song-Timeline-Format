@@ -15,11 +15,16 @@ from ostf_sdk._singing_preflight import _SelectionError
 from reuse import previous
 
 
-def verify(root):
+def ramp_score():
     score = json.loads(SOURCE)
     curves = score["tracks"][0]["clips"][0]["vocalPerformances"][0]["pitchCurves"]
     curves[0].update(interpolation="linear", points=[dict(at=0, value=0), dict(at=960, value=200)])
     curves[1].update(interpolation="linear", points=[dict(at=960, value=50), dict(at=1920, value=-50)])
+    return score
+
+
+def verify(root):
+    score = ramp_score()
     data = encode(score)
     alt = json.loads(POLICY)
     alt["choices"][0]["symbols"] = ["s", "ɑ"]
@@ -79,7 +84,7 @@ def verify(root):
         assert abs(hz - expected) < .25
     (root / "measured.json").write_bytes(encode(measured))
 
-    curves[1]["points"][1]["value"] = -100
+    score["tracks"][0]["clips"][0]["vocalPerformances"][0]["pitchCurves"][1]["points"][1]["value"] = -100
     edited = encode(score)
     try:
         save("bad", source=edited, apply_ipa=selected)
