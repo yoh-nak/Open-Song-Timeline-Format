@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSibilant": {
+    "branch": "develop",
+    "verifiedCommit": "6090b802e355682e75132fd77d76ac6ad2aa377a",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --sibilant in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/sibilant.md",
+    "checks": "Windows check_sibilant.py, check_onset.py, check_legato.py, check_glottal.py and check_join.py passed. CLI WAV and local links checked.",
+    "result": "Onsets stayed at 24000 and 108000. Central s 4–12 kHz power shares 21.31 to 87.50% and 18.36 to 85.44%. Vowel checkpoint, rest reset and partial/full equality verified. RMS-matched previews generated.",
+    "unverified": "Listening and intelligibility pending. No general language or real-time claims.",
+    "next": "Run python examples/sdk/offline-singing/check_sibilant.py with sdk/python/src on PYTHONPATH. Develop a pitched nasal m and its transition to a vowel, with explicit inventory and timing."
+  },
   "offlineSingingLegato": {
     "branch": "develop",
     "verifiedCommit": "138f45965bf5359f3030e9e88a6ba44aa2494043",
