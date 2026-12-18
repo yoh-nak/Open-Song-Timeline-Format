@@ -474,6 +474,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    tune_carry = state_format.endswith("+carry-resonance/1")
+    state_format = state_format.removesuffix("+carry-resonance/1")
     mora_link = state_format.endswith("+mora-stop/1")
     state_format = state_format.removesuffix("+mora-stop/1")
     glide_balance = state_format.endswith("+glide-balance/1")
@@ -631,6 +633,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
+    if tune_carry:
+        # The selected pair's first event may be absent from a suffix request.
+        tune_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -777,6 +786,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         target = None
         release = 0
         glide, interval = 0, 0
+        tune_out = False
         palatal_stop = symbol == "t͡ɕ"
         fronted = symbol == "kʲ" or palatal_stop
         affricate = symbol == "t͡s" or palatal_stop
@@ -931,6 +941,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 marked = ((event["id"], following["id"]) in long_vowels
                           and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
                 glide, interval = _legato(event, following, notes, curves, carry=marked)
+                tune_out = tune_carry and marked and bool(glide)
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
                 glide, interval = _syllable_slide(event, following, notes, curves, sung_phones)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
@@ -1080,6 +1091,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         midi = notes[right["resolvedNoteId"]]["midi"]
                         next_hz, next_support = _high_support(midi, source)
                         join_out = bool(next_support and (glide or midi == note["midi"]))
+        tune_in = tune_carry and history[tune_index] and symbol in vowels
+        if tune_in or tune_out:
+            ramp_frames = min(RATE*35//1000, (stop-start)//2)
+            tune_stop = stop if tune_out or not target else stop-transition
+            ramp_frames = max(1, min(ramp_frames, (tune_stop-start)//2))
+            return_frames = min(ramp_frames, RATE*18//1000)
+            base_low = coefficients((source[0],))[0]
+            ceiling = min(2.25*source[0], .8*source[1], 760.)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
@@ -1121,6 +1140,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if motion:
                 cents += _vibrato_cents(frame, *motion)
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
+            if (tune_in or tune_out) and frame < tune_stop:
+                # Let F1 rise toward high fundamentals while keeping the upper
+                # resonances and the singer's lower-register vowels unchanged.
+                rise = max(0., min(ceiling, hz-35)-source[0])
+                weight = _ease(min(1. if tune_in else (frame-start)/ramp_frames,
+                                   1. if tune_out else (tune_stop-frame-1)/return_frames))
+                a, b, c = coefficients((source[0]+weight*rise,))[0] if rise else base_low
             step = hz / RATE
             phase = (phase + step) % 1
             gain += ((0 if symbol == "s" or symbol in air_phones or frame >= end else 1) - gain) * (.004 if glottal else .012)
@@ -1433,6 +1459,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[reentry_index] = outgoing
         if mora_link:
             history[mora_index] = int(nasal_out)
+        if tune_carry:
+            history[tune_index] = int(tune_out)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -1491,6 +1519,8 @@ if __name__ == "__main__":
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
+    parser.add_argument("--carry-resonance", action="store_true",
+                        help="raise the first resonance on high marked vowel carries")
     parser.add_argument("--carry-vowel", action="append", nargs=2, default=[], metavar=("LEFT", "RIGHT"),
                         help="connect a timed vowel across two specified lyric units by event ID")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
@@ -1675,6 +1705,8 @@ if __name__ == "__main__":
         parser.error("--nasal-m requires --glottal")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
+    if args.carry_resonance and not args.carry_vowel:
+        parser.error("--carry-resonance requires --carry-vowel")
     if args.carry_vowel and (not args.legato or any(
             not a or not b or a == b or b in args.reattack for a, b in args.carry_vowel)):
         parser.error("--carry-vowel requires --legato and distinct IDs without a conflicting reattack")
@@ -1879,6 +1911,9 @@ if __name__ == "__main__":
     if args.mora_stop:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morastop/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+mora-stop/1"))
+    if args.carry_resonance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-carryres/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+carry-resonance/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

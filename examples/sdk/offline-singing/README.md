@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音の長音 / High sustained vowels / Vocales agudas sostenidas / 高音长元音](carry-resonance.md)
+
 [長音の音程移行 / Long vowels / Vocales largas / 长元音](long-vowel.md)
 
 [風の歌 / Wind song / Canción del viento / 风之歌](wind-song.md)
