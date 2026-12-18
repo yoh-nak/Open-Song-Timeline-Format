@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalFlow": {
+    "branch": "develop",
+    "verifiedCommit": "c3cddc04f09ac8f4cf2da5e0ecf11e04e1c5084f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-blend nasalblend2",
+    "guide": "examples/sdk/offline-singing/nasal-flow.md",
+    "checks": "check_nasal_flow.py, check_nasal_blend.py, check_short_nasal.py passed. Guide links and measured table checked.",
+    "result": "そのままに, two singers, four releases each. Peak change in release RMS ratio for 799 to 800 frames fell from 3.363 to 0.026 dB. 16 resumes exact. Pitch edit partial lead and mix matched fresh. Timing edit rebuilt lead, reused harmony.",
+    "unverified": "Listening, other languages, external engines, real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_nasal_flow.py. Probe rapid vowel to nasal closures."
+  },
   "offlineSingingShortNasal": {
     "branch": "develop",
     "verifiedCommit": "a599da48076e8547ccdd245efa7cdc0dee411abc",
