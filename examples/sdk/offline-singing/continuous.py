@@ -57,6 +57,8 @@ def glottal_pulse(phase, air):
     return .30 * pulse + .045 * flow * air
 
 
+NASAL_M = (275, 1040, 2480)
+NASAL_FRAMES = 1152  # Up to 24 ms of lip closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
 
@@ -155,16 +157,27 @@ def render(job, caps=CAPS, vowels=VOWELS):
         entry_gain = gain
         curve = curves.get(note["id"])
         index = 0
-        source = vowels.get(symbol, vowels["a"])
+        nasal = symbol == "m"
+        source = NASAL_M if nasal else vowels.get(symbol, vowels["a"])
+        nasal_mix = float(nasal)
+        transition = vowel_ahead
+        nasal_join = False
         target = None
         release = 0
         glide, interval = 0, 0
-        if ahead and symbol in vowels and ordinal + 1 < len(events):
+        if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
-            if caps["engineId"].startswith("glottal-legato-"):
+            if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 glide, interval = _legato(event, following, notes, curves)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
-                if vowel_ahead:
+                closing = not nasal and following["symbol"] == "m" and "m" in caps["supportedIPA"]
+                if closing or (nasal and following["symbol"] in vowels):
+                    # Keep a stable middle even on a short nasal. The same phase and
+                    # filter memory cross the boundary in both directions.
+                    nasal_join = True
+                    transition = min(NASAL_FRAMES, (stop - start)//2)
+                    target = NASAL_M if closing else vowels[following["symbol"]]
+                elif vowel_ahead and not nasal:
                     target = vowels.get(following["symbol"])
                 if (caps.get("preSReleaseFrames") and following["symbol"] == "s"
                         and following["resolvedNoteId"] != note["id"]
@@ -172,17 +185,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and stop < notes[following["resolvedNoteId"]]["startFrame"]):
                     # Never borrow from an earlier phone or attenuate the whole vowel.
                     release = min(ahead, caps["preSReleaseFrames"], (stop-start)//2)
-        if glottal and symbol in vowels and (
+        if glottal and (symbol in vowels or nasal) and (
                 ordinal + 1 == len(events) or events[ordinal+1]["startFrame"] > stop):
             release = min(864, (stop-start)//2)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
-            if target and target != source and frame >= stop - vowel_ahead:
+            if transition and target and target != source and frame >= stop - transition:
                 # Move the three resonances without resetting the glottal phase.
-                t = (frame - max(start, stop-vowel_ahead) + 1) / min(stop-start, vowel_ahead)
+                t = (frame - max(start, stop-transition) + 1) / min(stop-start, transition)
                 blend = t*t*(3-2*t)
+                if nasal_join:
+                    nasal_mix = 1 - blend if nasal else blend
                 frequencies = [x + blend*(y-x) for x, y in zip(source, target)]
                 (a, b, c), (d, e, f), (g, h, k) = coefficients(frequencies)
             if not hold or frame >= stop:
@@ -232,7 +247,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
-            sample = 3.4 * (y1 + .7*z1 + .4*w1)
+            # Closed lips reduce oral radiation, especially the upper resonances.
+            if nasal_mix:
+                sample = 3.4 * ((1 - .38*nasal_mix)*y1 + (.7 - .59*nasal_mix)*z1
+                                + (.4 - .36*nasal_mix)*w1)
+            else:
+                sample = 3.4 * (y1 + .7*z1 + .4*w1)
             if glottal:
                 # Track vocal energy smoothly without boosting a quiet release indefinitely.
                 power = history[1]
@@ -280,7 +300,11 @@ if __name__ == "__main__":
                         help="ease pitch between contiguous notes on the same vowel with --glottal")
     parser.add_argument("--sibilant", action="store_true",
                         help="shape s friction and blend airflow into the next vowel with --glottal")
+    parser.add_argument("--nasal-m", action="store_true",
+                        help="support voiced IPA m with eased lip closure and opening")
     args = parser.parse_args()
+    if args.nasal_m and not args.glottal:
+        parser.error("--nasal-m requires --glottal")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
     if args.legato and not args.glottal:
@@ -307,6 +331,10 @@ if __name__ == "__main__":
     if args.legato:
         caps = dict(caps, engineId="glottal-legato-" + caps["engineId"].removeprefix("glottal-"),
                     timing=dict(caps["timing"], lookaheadFrames=LEGATO_FRAMES))
+    if args.nasal_m:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasal-m/1",
+                    supportedIPA=[*caps["supportedIPA"], "m"],
+                    timing=dict(caps["timing"], lookaheadFrames=max(NASAL_FRAMES, caps["timing"]["lookaheadFrames"])))
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     job = json.load(sys.stdin)

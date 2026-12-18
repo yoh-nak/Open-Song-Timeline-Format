@@ -19,10 +19,10 @@ SOURCE = (HERE / "melisma.ostf").read_bytes()
 POLICY = (HERE / "melisma.json").read_bytes()
 
 
-def pitch(samples, start):
-    """Minimize period error over 100 ms, then interpolate at sub-sample precision."""
+def pitch(samples, start, frames=4800):
+    """Minimize period error over a window (default 100 ms), then interpolate."""
     def error(lag):
-        return sum((samples[i] - samples[i+lag])**2 for i in range(start, start+4800))
+        return sum((samples[i] - samples[i+lag])**2 for i in range(start, start+frames))
     values = {lag: error(lag) for lag in range(95, 191)}
     best = min(values, key=values.get)
     assert 95 < best < 190 and values[best] > 0

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[鼻音 m / Voiced m / Nasal m / 鼻音 m](nasal.md)
+
 [子音 s と母音の接続 / Sibilant onset / Fricción de la s / 擦音衔接](sibilant.md)
 
 [母音の音程移行 / Legato / Transiciones de tono / 音高衔接](legato.md)
