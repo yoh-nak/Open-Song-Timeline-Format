@@ -1,5 +1,7 @@
 # Offline singing 0.2 · ipa-choice/5
 
+[全声部の事前診断 / Preflight / Diagnóstico previo / 合成前检查](preflight.md)
+
 [声部別の発音設定 / Per-voice IPA / IPA por voz / 分声部发音](voice-choices.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

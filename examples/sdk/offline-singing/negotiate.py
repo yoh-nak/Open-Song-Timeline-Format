@@ -10,8 +10,22 @@ import wave
 
 from ostf_sdk._offline_singing import _project_score
 from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map, _voice_choices
+from ostf_sdk._singing_preflight import _phoneme_issues
 from ostf_sdk._singing_transport import _VERSION, _end_pitch_request, _prepare, _wire
 from reuse import previous_by_voice, render, validate_bodies
+
+
+class UnsupportedPhonemes(ValueError):
+    """Strict rendering was blocked after every voice had been checked."""
+
+    def __init__(self, plans, source_hash):
+        blocked = [p for p in plans if p["unsupported"]]
+        self.report = dict(format="offline-preflight/1", code="unsupported-phoneme",
+                           sourceSha256=source_hash, blockedVoiceCount=len(blocked),
+                           unsupportedEventCount=sum(len(p["unsupported"]) for p in blocked),
+                           voices=plans)
+        super().__init__("unsupported phonemes: " + ", ".join(
+            f'{p["voiceId"]} ({len(p["unsupported"])})' for p in blocked))
 
 
 def exchange(command, message):
@@ -86,6 +100,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         caps = engines[command]
         # Validate the advertised format and inventory before consulting any rule.
         projected = request
+        details = {}
         if project:
             _prepare(request, caps)
             candidates = []
@@ -97,13 +112,19 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
                        if voice == request["voice"]["id"] and choice.audit]
             if changes:
                 details["timingChanges"] = changes
-            decisions.append(details)
         if hold_end_pitch:
             projected = _end_pitch_request(projected)
-        jobs.append((command, _prepare(projected, caps, strict)))
+        job = _prepare(projected, caps)
+        if job["unsupported"]:
+            details["phonemeIssues"] = _phoneme_issues(
+                request, job, choices, expansions.get(job["voice"]["id"], []))
+        decisions.append(details)
+        jobs.append((command, job))
     mix_plan = _mix_plan(jobs, voice_ends) if mix else None
-    if inspect_only:
-        plans = [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"], pcm=j["pcm"],
+    blocked = strict and any(job["unsupported"] for _, job in jobs)
+    if inspect_only or blocked:
+        plans = [dict(voiceId=j["voice"]["id"], trackId=j["voice"]["trackId"], clipId=j["clipId"],
+                      ppq=j["ppq"], capabilities=j["capabilities"], pcm=j["pcm"],
                       outputPcm=_output_pcm(j), unsupported=j["unsupported"]) for _, j in jobs]
         for plan, audit in zip(plans, decisions):
             plan.update(audit)
@@ -114,6 +135,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
                 plan["mixPcm"] = mix_plan["pcm"]
             if plan["voiceId"] in expansions:
                 plan["holdExpansions"] = expansions[plan["voiceId"]]
+        if blocked:
+            raise UnsupportedPhonemes(plans, jobs[0][1]["sourceSha256"])
         return plans
     prior = previous_by_voice(reuse) if reuse else {}
     results = [render(cmd, job, prior.get(job["voice"]["id"]), exchange) for cmd, job in jobs]
@@ -121,8 +144,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         mixed = _mix_pcm(mix_plan, results)
     dest.mkdir(parents=True, exist_ok=False)
     for index, (job, report, placed) in enumerate(results):
-        if project:
-            report.update(decisions[index])
+        report.update(decisions[index])
         if report["voiceId"] in expansions:
             report["holdExpansions"] = expansions[report["voiceId"]]
         for name, data in (("request", job), ("report", report)):
@@ -176,6 +198,11 @@ if __name__ == "__main__":
             parser.error("supply at most one IPA policy per voice")
         per_voice[voice] = Path(path).read_bytes()
     choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
-    print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
-                         args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame,
-                         args.voice_ends, args.hold_end_pitch, per_voice or None), indent=2))
+    try:
+        result = run(args.score.read_bytes(), args.output, default, routes, args.strict,
+                     args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame,
+                     args.voice_ends, args.hold_end_pitch, per_voice or None)
+    except UnsupportedPhonemes as exc:
+        print(json.dumps(exc.report, indent=2))
+        sys.exit(2)
+    print(json.dumps(result, indent=2))

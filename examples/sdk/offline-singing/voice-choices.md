@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Per-voice pronunciation files
 
+[全声部の事前診断 / Preflight / Diagnóstico previo / 合成前检查](preflight.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Lead](lead-choices.json) · [Harmony](lower-choices.json) · [Base score](switch.ostf) · [Example](check_voice_choices.py) · [Host](negotiate.py) · [Mapping](../../../sdk/python/src/ostf_sdk/_singing_mapping.py) · [Ranked IPA](ranked.md) · [Index](README.md)
