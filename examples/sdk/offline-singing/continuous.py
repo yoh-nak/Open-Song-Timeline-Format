@@ -1824,7 +1824,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if entry_support and frame-close_start < support_ramp:
                     # Let the high fundamental emerge through the onset air.
                     # Preserve the breath clock and the release slope.
-                    attack_ramp *= 1-.60*entry_support*_ease((hz-600.)/200.)
+                    advance = .60*entry_support*_ease((hz-600.)/200.)
+                    if breath and caps.get("sResonance"):
+                        # A harmonic already near F2 supplies a strong attack.
+                        # Track the sounding pitch throughout a bend.
+                        distance = min(abs(2*hz-source[1]), abs(3*hz-source[1]))
+                        advance *= _ease((distance-35.)/100.)
+                    attack_ramp *= 1-advance
                 envelope = _ease(min((frame-close_start)/attack_ramp, (close_end-1-frame)/support_ramp))
                 # Retain the upper resonances as the power follower reacts to F0.
                 upper = .7*z1 + .4*w1
@@ -2625,7 +2631,8 @@ if __name__ == "__main__":
     if args.sibilant and not caps["engineId"].endswith("-sibilant/1"):
         caps = dict(caps, shapedS=True, engineId=caps["engineId"].replace("-sibilant-", "-sibilant2-"))
     if args.sibilant and args.close_support:
-        caps = dict(caps, sEntry=True, engineId=caps["engineId"].removesuffix("/1") + "-sentry/1")
+        caps = dict(caps, sEntry=True, sResonance=True,
+                    engineId=caps["engineId"].removesuffix("/1") + "-sentry2/1")
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

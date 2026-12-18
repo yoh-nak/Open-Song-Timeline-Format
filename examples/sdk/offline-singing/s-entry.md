@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --sibilant + --close-support
 
+[共鳴と音程変化 / Resonance and bends / Resonancia y afinación / 共鸣与滑音](s-resonance.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_s_entry.py) · [Engine](continuous.py) · [After rests](voiced-entry.md) · [Index](README.md)
@@ -15,20 +17,20 @@ si.ostf (48 kHz)   あ       sí       sí       sí       sí
 vowel frame        24000    36000    60000    84000    108000
 lead MIDI          64       69       76       79       81
 harmony MIDI       52       57       64       67       69
-*-ab.wav           A  |  500 ms  |  B (-sentry/1)
+*-ab.wav           A  |  500 ms  |  B (-sentry2/1)
 ```
 
 | si.ostf · RMS (10–20 ms) − RMS (100–140 ms) | MIDI | A (dB) | B (dB) |
 |---|---:|---:|---:|
-| extended | 79 | −0.30 | +1.25 |
+| extended | 79 | −0.30 | +0.89 |
 | extended | 81 | −3.21 | −0.19 |
-| compact-wide | 79 | −0.02 | +1.34 |
+| compact-wide | 79 | −0.02 | +0.50 |
 | compact-wide | 81 | −2.56 | +0.10 |
 
 | measurements.json · register · /s/ 50 ms + /i/ 300 ms · MIDI 72–86 | mean absolute gap A → B (dB) | larger absolute gap (MIDI) |
 |---|---:|---|
-| extended | 2.26 → 1.34 | 78, 85 |
-| compact-wide | 2.66 → 1.57 | — |
+| extended | 2.26 → 1.25 | — |
+| compact-wide | 2.66 → 1.56 | — |
 
 <a id="ja"></a>
 ## 日本語

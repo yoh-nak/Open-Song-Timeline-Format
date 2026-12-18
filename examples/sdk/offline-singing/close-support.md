@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · 高音の「ひ」「ふ」
 
+[共鳴と音程変化 / Resonance and bends / Resonancia y afinación / 共鸣与滑音](s-resonance.md)
+
 [高音の立ち上がり / High vowel entries / Ataques agudos / 高音起音](voiced-entry.md)
 
 [短い高音の母音 / Short high vowels / Vocales agudas breves / 短高音元音](short-close.md)
