@@ -495,8 +495,8 @@ export class ExternalAssetError extends SdkError {
 }
 
 export class ManifestBindingError extends SdkError {
-  constructor(readonly resourceId: string, index: number) {
-    super("SDK.INVALID_MANIFEST", "Binding resource disagrees with the packaged asset.", "/bindings/" + index);
+  constructor(readonly resourceId: string, index: number, cause: string) {
+    super("SDK.INVALID_MANIFEST", cause, "/bindings/" + index);
   }
 }
 
@@ -4187,10 +4187,11 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     const asset = assets.get(identifier(binding.assetId));
     const registry = registries.get(documentPath);
     const key = bindingKey(documentPath, resourceKind, resourceId);
-    if (asset === undefined || registry === undefined || registry.kind !== resourceKind || bindings.has(key)) invalid("Missing or ambiguous Manifest binding target.");
+    if (asset === undefined || registry === undefined || bindings.has(key)) invalid("Missing or ambiguous Manifest binding target.");
+    if (registry.kind !== resourceKind) throw new ManifestBindingError(resourceId, index, "Binding resource kind disagrees with the document registry.");
     const resource = registry.resources.get(resourceId);
     if (resource === undefined || !matchesAssetDeclaration(resource, asset.descriptor, asset.data.byteLength)) {
-      throw new ManifestBindingError(resourceId, index);
+      throw new ManifestBindingError(resourceId, index, "Binding resource disagrees with the packaged asset.");
     }
     bindings.set(key, asset.data);
   }

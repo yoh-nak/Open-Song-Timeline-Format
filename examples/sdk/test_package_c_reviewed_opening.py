@@ -55,7 +55,7 @@ def with_opaque_companion(archive, role, required, *, family="org.example.layout
 
 
 
-def with_shared_resource_id(archive, *, bind_dsp, dsp_metadata=None):
+def with_shared_resource_id(archive, *, bind_dsp, dsp_metadata=None, binding_kind="dspResource"):
     """Keep the same resource ID in distinct local document namespaces."""
     output = BytesIO()
     with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
@@ -93,7 +93,7 @@ def with_shared_resource_id(archive, *, bind_dsp, dsp_metadata=None):
             "sha256": sha256(expression_bytes).hexdigest(), "required": False,
         })
         if bind_dsp:
-            manifest["bindings"].append({"documentPath": dsp_descriptor["path"], "resourceKind": "dspResource",
+            manifest["bindings"].append({"documentPath": dsp_descriptor["path"], "resourceKind": binding_kind,
                                          "resourceId": resource["id"], "assetId": state["id"]})
         changed = {"manifest.json": json.dumps(manifest).encode(), score_descriptor["path"]: score_bytes,
                    production_descriptor["path"]: production_bytes, dsp_descriptor["path"]: dsp_bytes}
@@ -363,16 +363,23 @@ def main():
         "code": "SDK.INVALID_MANIFEST", "cause": "Binding resource disagrees with the packaged asset.",
         "memberPath": "manifest.json", "pointer": f"/bindings/{binding_index}", "targetId": "shared-state",
     }
-    for field, bad_value in (("sha256", "0" * 64), ("mediaType", "application/json"), ("byteLength", 13)):
-        case = f"binding-{field}"
-        changed = with_shared_resource_id(archive, bind_dsp=True, dsp_metadata={field: bad_value})
+    invalid_bindings = {
+        f"binding-{field}": (with_shared_resource_id(archive, bind_dsp=True, dsp_metadata={field: bad_value}),
+                            expected_binding_finding)
+        for field, bad_value in (("sha256", "0" * 64), ("mediaType", "application/json"), ("byteLength", 13))
+    }
+    invalid_bindings["binding-resource-kind"] = (
+        with_shared_resource_id(archive, bind_dsp=True, binding_kind="expressionResource"),
+        {**expected_binding_finding, "cause": "Binding resource kind disagrees with the document registry."},
+    )
+    for case, (changed, expected_finding) in invalid_bindings.items():
         changed_pin = sha256(changed).hexdigest()
         native_report = read(reviewed, (changed, len(changed), c.byref(verified), 1, c.byref(limit),
                                         changed_pin.encode("ascii"), 64))
         script_report = preflight_edition_ostfp(changed, script_limits, external_assets={"required-preset": preset},
                                                 include_score_overview=True, expected_archive_sha256=changed_pin)
         for report in (native_report, script_report):
-            assert report["findings"] == [expected_binding_finding], (case, report["findings"])
+            assert report["findings"] == [expected_finding], (case, report["findings"])
             assert report["originalIdentity"] == {"sha256": changed_pin, "byteLength": len(changed)}
             assert report["operations"]["preserve"]["status"] == "ready"
             assert report["operations"]["readScore"]["status"] == "ready"

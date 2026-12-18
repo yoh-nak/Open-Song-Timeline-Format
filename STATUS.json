@@ -1,4 +1,18 @@
 {
+  "sdkBindingRegistryKindDiagnostic": {
+    "baseCommit": "de8d12427660e7689b4ad172d58efb34c2a898f4",
+    "status": "verified-local-three-language-binding-kind-refusal",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/python/src/ostf_sdk/_package.py",
+      "sdk/typescript/src/package.ts",
+      "examples/sdk/test_package_c_reviewed_opening.py"
+    ],
+    "verification": "Windows x64 Package C ABI 1 clean Release build and compiled JavaScript. The old C library reported only unbound resources. The revised C, Python and JavaScript opening reports agreed on SDK.INVALID_MANIFEST, manifest.json /bindings/3, shared-state and the registry mismatch cause. Existing required-asset recovery, saved playback and wrong-archive controls passed in the same run. Two focused Python byte tests and five JavaScript byte tests passed.",
+    "reportSha256": "19408063b3d992009a9f04c991bff30301805c92c51252d2f909b1da09279edc",
+    "scope": "Checking known Core, Production, DSP and Expression registry paths in the bounded native reader. Other companion types and full edition conformance still require separate validation.",
+    "next": "Check the three-OS native acceptance and distribution jobs. Then compare diagnostics for missing binding asset, missing path and repeated binding rows."
+  },
   "sdkLocalBindingMetadataDiagnosticParity": {
     "baseCommit": "0c57743fe6dec895094ada5a0cda7703c2c813b0",
     "status": "verified-local-three-language-binding-refusal",

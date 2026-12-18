@@ -90,9 +90,8 @@ class _ExternalAssetError(SdkError):
 
 
 class _ManifestBindingError(SdkError):
-    def __init__(self, resource_id: str, index: int) -> None:
-        super().__init__("SDK.INVALID_MANIFEST", "Binding resource disagrees with the packaged asset.",
-                         pointer=f"/bindings/{index}")
+    def __init__(self, resource_id: str, index: int, cause: str) -> None:
+        super().__init__("SDK.INVALID_MANIFEST", cause, pointer=f"/bindings/{index}")
         self.resource_id = resource_id
 
 
@@ -4596,12 +4595,14 @@ def _inspect_ostfp_members(
         asset = assets.get(_identifier(binding.get("assetId")))
         registry = registries.get(document_path)
         key = (document_path, resource_kind, resource_id)
-        if asset is None or registry is None or registry[0] != resource_kind or key in bindings:
+        if asset is None or registry is None or key in bindings:
             raise _invalid("Missing or ambiguous Manifest binding target.")
+        if registry[0] != resource_kind:
+            raise _ManifestBindingError(resource_id, index, "Binding resource kind disagrees with the document registry.")
         resource = registry[1].get(resource_id)
         data, descriptor = asset
         if resource is None or not _matches_asset_declaration(resource, descriptor, data.byte_length):
-            raise _ManifestBindingError(resource_id, index)
+            raise _ManifestBindingError(resource_id, index, "Binding resource disagrees with the packaged asset.")
         bindings[key] = data
     if native:
         for identifier in inspect_interchange(score_root):

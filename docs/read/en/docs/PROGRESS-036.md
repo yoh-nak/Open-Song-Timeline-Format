@@ -468,7 +468,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3517
+[All entries](PROGRESS.md) · 3501–3518
+
+<a id="2026-12-18-ostfp素材種別の診断"></a>
+## 2026-12-18 OSTFP resource kind diagnostics
+
+On Windows x64, the C ABI, Python and JavaScript agreed on the Manifest binding location, resource ID and rejection reason when a DSP resource was assigned the Expression resource kind. The old DLL missed the mismatch. The archive and Score overview remained available and affected operations were blocked. Existing external asset reassessment and retained audio preview also passed.
 
 <a id="2026-12-18-歌声合成の内部プレビュー"></a>
 ## 2026-12-18 Internal singing synthesis preview

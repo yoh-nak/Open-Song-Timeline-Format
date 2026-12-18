@@ -6,6 +6,7 @@
 
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 
 namespace ostf::detail {
 
@@ -49,7 +50,7 @@ struct OpeningAssetContext {
     std::optional<std::string> productionSha256;
     std::vector<OstfpResourceBinding> bindings;
     std::unordered_map<std::string, OstfpMemberDeclaration> localAssets;
-    std::optional<std::size_t> invalidBindingIndex;
+    std::optional<std::pair<std::size_t, const char*>> invalidBinding;
     bool hasProductionAssetBindings = false;
     bool mayHaveRetainedRender = false;
     std::optional<std::vector<OpeningRetainedAudioCandidate>> retainedAudioCandidates;

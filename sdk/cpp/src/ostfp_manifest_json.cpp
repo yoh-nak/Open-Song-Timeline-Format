@@ -452,12 +452,19 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
 namespace {
 using OpeningBindingIndices = std::unordered_map<std::string, std::size_t>;
 
-OpeningBindingIndices openingBindingIndices(const detail::OpeningAssetContext& opening,
+void recordInvalidOpeningBinding(detail::OpeningAssetContext& opening, std::size_t index, const char* cause) {
+    if (!opening.invalidBinding || index < opening.invalidBinding->first)
+        opening.invalidBinding.emplace(index, cause);
+}
+
+OpeningBindingIndices openingBindingIndices(detail::OpeningAssetContext& opening,
     std::string_view path, std::string_view kind) {
     OpeningBindingIndices indices;
     for (std::size_t index = 0; index < opening.bindings.size(); ++index) {
         const auto& binding = opening.bindings[index];
-        if (binding.documentPath == path && binding.resourceKind == kind) indices.emplace(binding.resourceId, index);
+        if (binding.documentPath != path) continue;
+        if (binding.resourceKind == kind) indices.emplace(binding.resourceId, index);
+        else recordInvalidOpeningBinding(opening, index, "Binding resource kind disagrees with the document registry.");
     }
     return indices;
 }
@@ -476,12 +483,12 @@ void inspectOpeningBindings(detail::OpeningAssetContext& opening, const Json& ro
         }
     }
     for (const auto& [id, index] : bindings) {
-        if (opening.invalidBindingIndex && index >= *opening.invalidBindingIndex) continue;
+        if (opening.invalidBinding && index >= opening.invalidBinding->first) continue;
         const auto resource = resources.find(id);
         const auto asset = opening.localAssets.find(opening.bindings[index].assetId);
         if (resource == resources.end() ||
             (asset != opening.localAssets.end() && !matchesBindingMetadata(*resource->second, asset->second))) {
-            opening.invalidBindingIndex = index;
+            recordInvalidOpeningBinding(opening, index, "Binding resource disagrees with the packaged asset.");
         }
     }
     for (auto& id : unbound) {
@@ -815,10 +822,10 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
             return OpeningCompanionFinding{document.path, {}, "Expected a companion JSON object."};
         }
     }
-    if (opening.invalidBindingIndex) {
-        const auto index = *opening.invalidBindingIndex;
+    if (opening.invalidBinding) {
+        const auto [index, cause] = *opening.invalidBinding;
         return OpeningCompanionFinding{"manifest.json", "/bindings/" + std::to_string(index),
-            "Binding resource disagrees with the packaged asset.", opening.bindings[index].resourceId};
+            cause, opening.bindings[index].resourceId};
     }
     for (const auto& binding : renderRegions) {
         const auto unresolved = [&](const char* cause) {

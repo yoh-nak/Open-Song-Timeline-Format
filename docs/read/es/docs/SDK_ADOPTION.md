@@ -570,6 +570,8 @@ Una vinculación local pertenece a un documento y a un tipo de recurso específi
 
 Puede existir una vinculación local aunque la declaración del recurso y el archivo incluido discrepen. Si el hash, el tipo de medio, la finalidad o el tamaño en bytes del recurso verificado no coinciden, se devuelve `SDK.INVALID_MANIFEST` con el puntero `/bindings/{index}` en `manifest.json` y el ID del recurso del documento. Siguen disponibles el resumen de la partitura verificada y la identidad del archivo original. La lectura completa, la edición, la vista previa y el renderizado quedan bloqueados hasta revisar de nuevo el vínculo.
 
+Un registro de documento conocido también rechaza una vinculación con un tipo de recurso incorrecto. Por ejemplo, un documento DSP requiere una vinculación de recursos DSP. El informe identifica la fila del manifiesto y el ID del recurso para distinguir una declaración incorrecta de un recurso sin vincular.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.

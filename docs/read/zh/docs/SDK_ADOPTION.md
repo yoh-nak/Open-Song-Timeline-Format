@@ -570,6 +570,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_
 
 即使存在本地绑定，资源声明也可能与内嵌素材不一致。检查到摘要、媒体类型、用途或字节长度不符时，返回 `SDK.INVALID_MANIFEST`，并指出 `manifest.json` 中的 `/bindings/{index}` 与文档资源 ID。仍可查看已单独验证的乐谱概要和原件标识。在重新核查绑定之前，整个版本的读取、编辑、预览和渲染均被阻止。
 
+已知的文档资源表也会拒绝资源类型错误的绑定。例如，DSP 文档需要 DSP 资源绑定。报告指出清单中的行和资源 ID，宿主可据此区分错误声明与资源缺少绑定。
+
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。
