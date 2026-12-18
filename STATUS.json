@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSBalance": {
+    "branch": "develop",
+    "verifiedCommit": "5288eaf7d0ab3683b004aee1c8fcfcb3bf96c1c2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --s-release with --glottal --sibilant",
+    "guide": "examples/sdk/offline-singing/s-balance.md",
+    "checks": "check_s_balance.py including check_s_release.check passed. Checked links, anchors and balance.json. Lookahead +432 frames at 48 kHz.",
+    "result": "192 probes with IPA a e i o u y, two profiles, 16 voice clocks in two duration groups. Mean absolute adjacent 1 ms RMS difference 3.94 to 2.71 dB. 75 reduced, 117 unchanged. Vowel PCM, checkpoints, partial edit and harmony reuse verified.",
+    "unverified": "Listening quality, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_s_balance.py. Test a sung phrase with several consecutive s onsets and an edited vowel."
+  },
   "offlineSingingSRelease": {
     "branch": "develop",
     "verifiedCommit": "e2e523db4bb4abac330b5f75ca44fa54f39b33a6",
