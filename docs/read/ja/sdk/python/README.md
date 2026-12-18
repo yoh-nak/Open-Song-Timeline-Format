@@ -13,7 +13,7 @@
 
 [イラストされた言語参照](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/python/README.md)
 
-Python SDK について **1.1.24** はGitHub Releases向けのwheelに収録します。CoreスコアとOSTFPを読み取り、原本を保持し、対象を限定した編集、検証、変換を提供します。実行時はPython標準ライブラリを使用します。 [SDKのリリース一覧](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
+Python SDK について **1.1.25** はGitHub Releases向けのwheelに収録します。CoreスコアとOSTFPを読み取り、原本を保持し、対象を限定した編集、検証、変換を提供します。実行時はPython標準ライブラリを使用します。 [SDKのリリース一覧](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [スケジュールとSDK範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
 パフォーマンスの順序で繰り返しバーを表示するには、電話 `read_core_visit_note_window`」それぞれの結果は、そのソースノートを保持し、その通りにゲートが聞こえた。 [働いた例](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11/examples/sdk/visit-note-window) トラックは、一つのパスで明確に休むことができます。 [トラック例](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
 
@@ -23,7 +23,7 @@ Python SDK について **1.1.24** はGitHub Releases向けのwheelに収録し�
 Python 3.11 またはそれ以降のプロジェクト仮想環境を使用します。ダウンロードされた車輪をインストールします。
 
 ```sh
-python -m pip install --no-index ./ostf_sdk_development-1.1.24-py3-none-any.whl
+python -m pip install --no-index ./ostf_sdk_development-1.1.25-py3-none-any.whl
 ```
 
 開発ブランチから作ったパッケージを試す場合は、インストールコマンドに手元のファイル名を指定してください。導入したSDKの版と対応機能は下の例で確認できます。上のダウンロード先は公開版です。

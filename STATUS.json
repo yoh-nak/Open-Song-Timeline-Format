@@ -1,4 +1,17 @@
 {
+  "sdk1125Candidate": {
+    "sdkVersion": "1.1.25",
+    "status": "candidate-prepared",
+    "baseCommit": "bb6317f18b244edc92fdc9f838d3b8ba482e3906",
+    "releaseBranch": "codex/sdk-1.1.25-release",
+    "localVerification": "Windows x64 npm and wheel 1.1.25 built and loaded in isolated directories. The installed bindings and Package C ABI 1 agreed on seven malformed local binding cases, required external asset recovery, and retained playback. Four-language reader and API links also passed.",
+    "localReviewedOpeningSha256": "49bb3646231326bbc0ac98e47f7e60c797fbc190c9aeb9a036e9e31bd2d0d5f9",
+    "specificationEdition": "6.0.0",
+    "notes": "docs/releases/SDK-1.1.25.md",
+    "baselineReceipt": "docs/releases/receipts/SDK-1.1.24.json",
+    "scope": "OSTFP resource-binding diagnostics, Notation previews and independent-host CLAP seek evidence.",
+    "next": "Run SDK distribution conformance for the candidate ref. Verify artifacts and records on Windows, Ubuntu and macOS before tagging and publishing."
+  },
   "sdkBindingTargetOpeningDiagnostic": {
     "baseCommit": "f83657ed27d3ee053808cdb50ee1d26814669cb5",
     "status": "verified-local-three-language-binding-target-refusal",

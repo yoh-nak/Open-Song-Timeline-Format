@@ -2,6 +2,10 @@
 
 [![English](docs/images/nav/lang-en.svg)](docs/read/en/CHANGELOG.md) [![日本語](docs/images/nav/lang-ja.svg)](docs/read/ja/CHANGELOG.md) [![Español](docs/images/nav/lang-es.svg)](docs/read/es/CHANGELOG.md) [![简体中文](docs/images/nav/lang-zh.svg)](docs/read/zh/CHANGELOG.md)
 
+## SDK 1.1.25
+
+Improves OSTFP opening diagnostics and adds Notation previews and independent CLAP seek evidence. [Release notes](docs/releases/SDK-1.1.25.md)
+
 ## SDK 1.1.24
 
 Adds reviewed OSTFP repacking and relocated-audio checks, two-host CLAP callback verification, and expanded Notation editing previews. [Release notes](docs/releases/SDK-1.1.24.md)

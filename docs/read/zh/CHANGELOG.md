@@ -7,6 +7,10 @@
 
 
 
+## SDK 1.1.25
+
+改善 OSTFP 打开诊断，增加记谱预览和独立宿主上的 CLAP 跳转验证。 [释放笔记](docs/releases/SDK-1.1.25.md)
+
 ## SDK 1.1.24
 
 新增经校验的 OSTFP 重新打包、迁移音频核验、双宿主 CLAP 回调核验及记谱编辑预览。 [释放笔记](docs/releases/SDK-1.1.24.md)

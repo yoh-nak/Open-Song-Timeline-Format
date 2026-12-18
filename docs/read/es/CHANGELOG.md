@@ -7,6 +7,10 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
+## SDK 1.1.25
+
+Mejora el diagnóstico de apertura de OSTFP y añade vistas previas de Notation y pruebas de saltos CLAP en hosts independientes. [Liberación de notas](docs/releases/SDK-1.1.25.md)
+
 ## SDK 1.1.24
 
 Añade la reconstrucción verificada de OSTFP, la comprobación de audio trasladado, la comparación de callbacks CLAP en dos hosts y nuevas funciones de Notation en vista previa. [Liberación de notas](docs/releases/SDK-1.1.24.md)

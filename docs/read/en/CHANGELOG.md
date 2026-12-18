@@ -7,6 +7,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
+## SDK 1.1.25
+
+Improves OSTFP opening diagnostics and adds Notation previews and independent CLAP seek evidence. [Release notes](docs/releases/SDK-1.1.25.md)
+
 ## SDK 1.1.24
 
 Adds reviewed OSTFP repacking and relocated-audio checks, two-host CLAP callback verification, and expanded Notation editing previews. [Release notes](docs/releases/SDK-1.1.24.md)
