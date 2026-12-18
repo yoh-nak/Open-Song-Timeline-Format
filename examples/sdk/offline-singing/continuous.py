@@ -94,6 +94,31 @@ def _legato(event, following, notes, curves):
     return length, delta
 
 
+SLIDE_FRAMES = RATE * 72 // 1000
+
+
+def _syllable_slide(left, right, notes, curves, vowels):
+    """Approach the next pitch only across two different, contiguous vowels."""
+    stop = left["endFrame"]
+    if (right["startFrame"] != stop or left["unit_id"] == right["unit_id"]
+            or left["symbol"] == right["symbol"]
+            or any(p["alphabet"] != "ipa" or p["symbol"] not in vowels
+                   or p.get("namespace") is not None for p in (left, right))):
+        return 0, 0
+    a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
+    if (a["endFrame"] != stop or b["startFrame"] != stop
+            or a["id"] in curves or b["id"] in curves):
+        return 0, 0
+    delta = b["midi"] - a["midi"]
+    available = min(stop-max(left["startFrame"], a["startFrame"]),
+                    min(right["endFrame"], b["endFrame"])-stop)
+    if not 0 < abs(delta) <= 12 or available < RATE//10:
+        return 0, 0
+    # A short step takes less time than a leap. Keep most of both vowels steady.
+    length = min(available//3, SLIDE_FRAMES, round(RATE*(.036+.006*abs(delta))))
+    return length, 100*delta
+
+
 def _can_repeat(left, right, notes):
     """A selected second syllable must start on a new, contiguous note."""
     boundary = left["endFrame"]
@@ -281,6 +306,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 repeat_out = _can_repeat(event, following, notes)
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 glide, interval = _legato(event, following, notes, curves)
+            if caps.get("syllableSlide") and not (glide or repeat_out or nasal):
+                glide, interval = _syllable_slide(event, following, notes, curves, vowels)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol in air_phones:
@@ -483,7 +510,11 @@ if __name__ == "__main__":
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
+    parser.add_argument("--syllable-slide", action="store_true",
+                        help="ease pitch between distinct adjacent uncurved vowels")
     args = parser.parse_args()
+    if args.syllable_slide and not args.glottal:
+        parser.error("--syllable-slide requires --glottal")
     if args.reattack and (not args.vowel_entry or not all(args.reattack)):
         parser.error("--reattack needs a nonempty event ID and --vowel-entry")
     if args.vowel_entry and not args.phrase_dynamics:
@@ -553,6 +584,10 @@ if __name__ == "__main__":
                     reattackEvents=ids, range=dict(caps["range"], stateFormat="glottal-repeat-state-le/1"))
     if args.soft_ending:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
+    if args.syllable_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-slide/1",
+                    syllableSlide=True,
+                    timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, caps["timing"]["lookaheadFrames"])))
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:

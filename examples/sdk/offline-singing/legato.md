@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --legato
 
+[母音間の音程移行 / Vowel transitions / Transición vocálica / 元音间音高过渡](syllable-slide.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_legato.py) · [Score](melisma.ostf) · [Timing](melisma.json) · [Glottal source](glottal.md) · [Index](README.md)
