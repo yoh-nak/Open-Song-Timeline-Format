@@ -137,10 +137,9 @@ def _syllable_slide(left, right, notes, curves, vowels):
     return length, 100*delta
 
 
-def _consonant_offset(left, right, notes, curves, phones, smooth_tap=False):
+def _consonant_offset(left, right, notes, curves, phones, smooth=False):
     """Carry the departing vowel pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
-    smooth = smooth_tap and right["symbol"] == "ɾ"
     minimum = RATE*(20 if smooth else 36)//1000
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
             or right["symbol"] not in phones or left["unit_id"] == right["unit_id"]
@@ -340,6 +339,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    voiced_smooth = state_format.endswith("+voiced-smooth/1")
+    state_format = state_format.removesuffix("+voiced-smooth/1")
     tap_smooth = state_format.endswith("+tap-smooth/1")
     state_format = state_format.removesuffix("+tap-smooth/1")
     tap_carry = tap_smooth or state_format.endswith("+tap-carry/1")
@@ -607,7 +608,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     contact_start = contact_end-contact_span
                     closing_span = min(RATE*32//1000, contact_start-start)
             elif z_blend:
-                attack_level = .27/.66 if history[z_index] else 0.
+                attack_level = .27/.66 * history[z_index] / (255 if voiced_smooth else 1)
                 z_ramp = min(RATE*22//1000, (stop-start)/2)
                 opening_span = min(RATE*32//1000, (stop-start)/2) if target else fall
         if sh and target:
@@ -640,7 +641,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if slide_phones and not nasal:
-                carry = _consonant_offset(event, following, notes, curves, slide_phones, tap_smooth)
+                smooth = tap_smooth if following["symbol"] == "ɾ" else voiced_smooth
+                carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
@@ -652,8 +654,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
                     transition = min(864, (stop-start)//2)
                     target = Z_TRACT
-                    into_z = (z_blend and not nasal and transition >= RATE//100
-                              and following["endFrame"]-stop >= RATE*36//1000)
+                    if z_blend and not nasal and transition >= RATE//100:
+                        duration = following["endFrame"]-stop
+                        if voiced_smooth:
+                            # Quantize once so the onset uses the same gain after a resume.
+                            into_z = round(255*_ease((duration-.020*RATE)/(.032*RATE)))/255
+                        else:
+                            into_z = duration >= RATE*36//1000
                 elif next_symbol == "ɾ" and tap_r:
                     transition = min(864, (stop-start)//2)
                     duration = following["endFrame"]-stop
@@ -938,7 +945,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample += friction
             if into_z and frame >= stop-transition:
                 # Start closing the tract during the final vowel resonance change.
-                sample *= 1 - .27*_ease((frame-stop+transition+1)/transition)
+                sample *= 1 - .27*into_z*_ease((frame-stop+transition+1)/transition)
             if voiced_z and frame < stop:
                 # Ease only the periodic component. Friction keeps its own clock.
                 if z_blend:
@@ -988,7 +995,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if palatal:
             history[palatal_index] = int((fronted or sh) and air_out > 0)
         if z_blend:
-            history[z_index] = int(into_z)
+            history[z_index] = round(into_z*(255 if voiced_smooth else 1))
         if rest_entry:
             history[gap_index] = 0
         if phrase_join:
@@ -1070,6 +1077,7 @@ if __name__ == "__main__":
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
+    parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
@@ -1115,6 +1123,8 @@ if __name__ == "__main__":
         parser.error("--tap-r requires --glottal")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
+    if args.voiced_smooth and not (args.nasal_slide or args.z_slide):
+        parser.error("--voiced-smooth requires --nasal-slide or --z-slide")
     if args.z_slide and not args.fricative_z:
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
@@ -1282,6 +1292,9 @@ if __name__ == "__main__":
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
+    if args.voiced_smooth:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+voiced-smooth/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

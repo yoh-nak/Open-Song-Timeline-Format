@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[有声子音の音程移行 / Voiced consonant slides / Transiciones sonoras / 浊辅音滑音](voiced-smooth.md)
+
 [ラ行の長さと音の変化 / Tap duration / Duración de ɾ / 闪音时长](tap-smooth.md)
 
 [ラ行の直前の母音 / Vowel before ɾ / Vocal antes de ɾ / ɾ 前的元音](tap-carry.md)
