@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[カ行の母音の音量 / Vowel onset level / Nivel de inicio / 元音起音电平](air-level.md)
+
 [子音後の短母音 / Rapid voicing / Inicio de la voz / 短元音起声](quick-voicing.md)
 
 [短母音の響き / Short vowel spectra / Espectro vocálico / 短元音频谱](vowel-core.md)

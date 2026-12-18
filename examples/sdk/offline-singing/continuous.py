@@ -638,13 +638,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
             rise = min(480 if sh else 336, (stop - start) / 2)
             fall = min(576 if sh else 288, (stop - start) / 2)
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
+        air_balance = 0.
         if caps.get("quickVoicing") and (air_in or breath):
             # Shorten only the incoming air as the gate narrows. Keep a soft
             # release and leave the consonant, pulse clock and long vowels alone.
             duration = stop-start
             amount = _ease((duration-.012*RATE)/(.012*RATE))*_ease((.090*RATE-duration)/(.040*RATE))
             limit = max(.004*RATE, duration*.15)
-            air_in -= round(amount*max(0., air_in-limit))
+            removed = round(amount*max(0., air_in-limit))
+            if caps.get("airLevel") and removed:
+                # Offset the earlier periodic energy without delaying voicing.
+                # Only the air carried across the checkpoint is relevant here.
+                air_balance = min(3., 6*removed/air_in)
+                balance_span = min(RATE//50, duration//2)
+            air_in -= removed
             breath -= round(amount*max(0., breath-limit))
             attack -= round(amount*max(0., attack-.65*limit))
         air_out = 0
@@ -1282,6 +1289,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Taper residual filter energy inside the gate, never into the rest.
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
             fade = min(1, (end+tail-1-frame)/tail)
+            if air_balance and frame < start+balance_span:
+                # Work after the power follower to keep the following body exact.
+                t = (frame-start)/(balance_span-1)
+                fade *= 10**(-air_balance*_ease(min(4*t, 2*(1-t)))/20)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
@@ -1360,6 +1371,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--air-level", action="store_true",
+                        help="soften the start of a vowel when residual air is shortened")
     parser.add_argument("--quick-voicing", action="store_true",
                         help="shorten residual air after unvoiced consonants on brief vowels")
     parser.add_argument("--vowel-core", action="store_true",
@@ -1497,6 +1510,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.air_level and not args.quick_voicing:
+        parser.error("--air-level requires --quick-voicing")
     if args.quick_voicing and not args.glottal:
         parser.error("--quick-voicing requires --glottal")
     if args.vowel_core and not args.brief_overlap:
@@ -1682,6 +1697,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.air_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-airlevel/1",
+                    airLevel=True)
     if args.quick_voicing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-quickvoice/1",
                     quickVoicing=True)
