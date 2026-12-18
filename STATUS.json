@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortTap": {
+    "branch": "develop",
+    "verifiedCommit": "7467cd38303d1f0d8367df7a1a7feb9e89de9b98",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-smooth",
+    "guide": "examples/sdk/offline-singing/short-tap.md",
+    "checks": "check_short_tap.py and check_tap_smooth.py passed. Replayed b72136682 with matching settings. Guide links and measured table checked.",
+    "result": "Japanese さらさらと, two profiles, 12.5 and 33.33 ms taps. Estimated pitch at 10% of the tap 64.19 and 68.70 for 64 to 69 and 69 to 64. Four resumes and partial mix identical. Very short 200-frame control unchanged.",
+    "unverified": "Listening, intelligibility, other languages, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_short_tap.py. Measure pitch through voiced taps adjoining explicit pitch curves."
+  },
   "offlineSingingHighRound": {
     "branch": "develop",
     "verifiedCommit": "cf8655558712bd556aebb1f905ce1d5dc040289c",
