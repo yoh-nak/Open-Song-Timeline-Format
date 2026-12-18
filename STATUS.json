@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRange": {
+    "branch": "develop",
+    "verifiedCommit": "dcde755783c930ff6470ba76115e7a9754905ec3",
+    "scope": "Optional independent-phonemes/1 for offline-singing/0.2, Core 6.0.0",
+    "guide": "examples/sdk/offline-singing/range.md",
+    "checks": "Windows Python and Node: check_range.py, check_negotiation.py, check.py, negotiate.py --reuse, guide relative links",
+    "result": "Five edits, ten whole WAV comparisons byte-identical. Middle pitch edit: 144000 context frames, 48064 replaced; unchanged upper stem reused. Changed PCM rejected.",
+    "unverified": "Commercial engines, stateful synthesis, quality, languages, realtime and elapsed-time benefit",
+    "next": "Run python examples/sdk/offline-singing/check_range.py with sdk/python/src on PYTHONPATH. Test explicit state handoff for non-local engines."
+  },
   "offlineSingingNegotiation": {
     "branch": "develop",
     "verifiedCommit": "e0c75f71e6a6eb624edba5b9c253f151935f8690",
