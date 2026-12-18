@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVoicedEntry": {
+    "branch": "develop",
+    "verifiedCommit": "69a21ad53bdda0f36825bee402456eae20c667e9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-support with --rest-entry",
+    "guide": "examples/sdk/offline-singing/voiced-entry.md",
+    "checks": "check_voiced_entry.py and check_breath_curve.py passed. Guide links and anchors checked.",
+    "result": "72 probes, 64 unchanged, 8 high /i y/ entries with stronger early fundamental. Both singer profiles passed resume, harmony reuse and exact partial vs fresh mix checks.",
+    "unverified": "Listening, language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_voiced_entry.py. Compare high vowel entries after fricatives."
+  },
   "offlineSingingGlottalAir": {
     "branch": "develop",
     "verifiedCommit": "1261b8c7de2574fd2961cd193882037db926cbd3",
