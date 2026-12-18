@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRestDynamics": {
+    "branch": "develop",
+    "verifiedCommit": "1a472f6c7fbddbc39d12526f62b91253fb813f32",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --phrase-dynamics --rest-dynamics",
+    "guide": "examples/sdk/offline-singing/rest-dynamics.md",
+    "checks": "check_rest_dynamics.py, check_dynamics.py, check_rest_entry.py, four language anchors, links and four measured level pairs passed",
+    "result": "48 kHz ああ、あまい, extended lead. At 80–120 ms after onset the 25/125 ms rest levels rose 2.21/1.27 dB. Unchanged 0/250 ms and distinct phrase controls. Exact silence, suffix resumes including two rests, lower PCM and partial mix. Estimated pitch differences under 0.002 cents.",
+    "unverified": "Listening, real time, other languages and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_rest_dynamics.py. Develop timed IPA ɾ for Japanese lyrics, measuring brief contact and sustained voicing between vowels."
+  },
   "offlineSingingRestEntry": {
     "branch": "develop",
     "verifiedCommit": "221f990016cec489d4ec6628f08771b1ac8cebab",
