@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLongBreath": {
+    "branch": "develop",
+    "verifiedCommit": "87a5e13552888652c8e074b334240f7c8c8fc853",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --long-breath with --rest-dynamics",
+    "guide": "examples/sdk/offline-singing/long-breath.md",
+    "checks": "check_long_breath.py and check_rest_dynamics.py passed. Missing --rest-dynamics rejected. Checked 3.85 and 8 second envelope boundaries, 60 second level, links, anchors and measurements.json.",
+    "result": "Extended lead, 8.75 s. Delta at 7.2 s -1.57 dB. After 20/125/250 ms rests -1.82/-1.03/0 dB. Six pitch estimates differed by <0.1 cent. Matched rest silence, two restarts, harmony reuse and partial mix against fresh render.",
+    "unverified": "Listening, other profiles, language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_long_breath.py. Compare phrase endings and recovery across singer profiles and repeated short rests."
+  },
   "offlineSingingBreathCurve": {
     "branch": "develop",
     "verifiedCommit": "a74ce01714d250d26840c2babc0a51568dcf985c",
