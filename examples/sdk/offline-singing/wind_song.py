@@ -65,7 +65,7 @@ def lead_choices(source):
 
 
 def singer(profile):
-    return engine(profile)+["--palatal-h", "--palatal-opening", "--palatal-flow", "--velar-k",
+    return engine(profile)+["--palatal-h", "--palatal-opening", "--palatal-flow", "--linked-palatal", "--velar-k",
                             "--nasal-m", "--fricative-z", "--z-blend", "--glide-j", "--glide-balance"]
 
 

@@ -1239,6 +1239,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         palatal_h = symbol == "ç"
         if palatal_h:
             # A diffuse jet near the hard palate, shaped by this singer's front vowel.
+            # A resumed event retains the tract tail even after the voiced gate closes.
+            # Use only the current gate and saved tail. The next vowel can
+            # lie beyond the declared lookahead of a long fricative.
+            linked_h = caps.get("linkedPalatal") and any((y1, y2, z1, z2, w1, w2))
+            jet_rise = 720 - 528*_ease((stop-start-1440)/480) if linked_h else 720
             ch1 = ch2 = 0.
             ca, cb, cc = _friction_band(vowels["i"][2]+700, 2700)
         phrase_air = caps.get("phraseAir") and symbol in ("h", "ç", "ɸ")
@@ -1958,6 +1963,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     ch1, ch2 = ca*ch1 - cb*ch2 + cc*white, ch1
                     u = min(1., (stop-frame-1) / min(864., (stop-start)/2))
                     closure = u*u*(3-2*u)
+                    # Shorten only the jet rise from 15 to 4 ms across
+                    # 30–40 ms gates. Leave aspiration and decay unchanged.
+                    if jet_rise < 720 and frame-start < 720:
+                        t = min(1., (frame-start+1)/jet_rise)
                     friction = .20 * ch1 * closure * t*t*(3-2*t)
                     pulse *= 1 - .35*closure
                     if open_h:
@@ -2464,6 +2473,8 @@ if __name__ == "__main__":
                         help="render a single timed IPA t͡s with closure and sustained friction")
     parser.add_argument("--affricate-tch", action="store_true",
                         help="render a single timed IPA t͡ɕ with palatal release")
+    parser.add_argument("--linked-palatal", action="store_true",
+                        help="start palatal friction sooner after a resonating vowel")
     parser.add_argument("--palatal-flow", action="store_true",
                         help="balance aspiration and voicing during a palatal opening")
     parser.add_argument("--palatal-opening", action="store_true",
@@ -2576,6 +2587,8 @@ if __name__ == "__main__":
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
         parser.error("--fricative-z requires --glottal")
+    if args.linked_palatal and not (args.palatal_flow and args.palatal_h):
+        parser.error("--linked-palatal requires --palatal-flow and --palatal-h")
     if args.palatal_flow and not args.palatal_opening:
         parser.error("--palatal-flow requires --palatal-opening")
     if args.palatal_opening and not (args.palatal_h or args.palatal_k or args.affricate_tch or args.fricative_sh):
@@ -2888,6 +2901,9 @@ if __name__ == "__main__":
     if args.palatal_flow:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-flow/1",
                     palatalFlow=True)
+    if args.linked_palatal:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedpalatal/1",
+                    linkedPalatal=True)
     if args.release_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-releasebridge/1",
                     releaseBridge=True)

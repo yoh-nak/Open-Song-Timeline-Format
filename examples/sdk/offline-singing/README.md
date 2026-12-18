@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[「う」から「ひゅ」へ / Connected friction / Fricción enlazada / 连读摩擦音](linked-palatal.md)
+
 [低い長母音 / Low sustained vowels / Vocales graves sostenidas / 低音延音](low-carry.md)
 
 [「ひゅう」の長母音 / Sustained vowels / Vocales sostenidas / 长元音](wind-sustain.md)
