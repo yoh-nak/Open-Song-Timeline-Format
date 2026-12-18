@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUpperResonance": {
+    "branch": "develop",
+    "verifiedCommit": "0818147218554315d0426022bff05e60daa1754e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --high-vowel-level revised engine identity",
+    "guide": "examples/sdk/offline-singing/high-vowel-level.md",
+    "checks": "check_high_vowel_level.py prepare and verify passed. Two isolated blind pairs checked against saved previous renders and ten unaffected mixes identical. Fourteen blind pairs total, 18 controls, 18 resumes and incremental mix checked. Offline browser playback and JSON export tested for two-pair page. Four-language tables and links checked.",
+    "result": "A5 H3 recovered 0.96 and 0.97 dB with H1 within 0.36 dB of the previous version. Level span decreased in both. Compact-wide 5 ms peak step increased 0.31 to 0.42 dB.",
+    "unverified": "Listening and intelligibility, general language coverage, external engines, conversion and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_high_vowel_level.py high-demo. Examine the level and timing of voiced Spanish syllables after the Japanese phrase."
+  },
   "offlineSingingHighVowelLevel": {
     "branch": "develop",
     "verifiedCommit": "a47d609fae72a3ae345fe0799d4ef38ed88bf951",
