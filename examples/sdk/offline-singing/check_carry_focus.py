@@ -28,12 +28,14 @@ def high_song():
     return encode(score)
 
 
-def sing(data, folder, profile, mode, prior=None):
+def sing(data, folder, profile, mode, prior=None, *, falling=False):
     lead = command(profile, "lead", True)+["--upper-carry", "--deep-carry"]
     if mode in ("detail", "focus"):
         lead += ["--carry-resonance", "--carry-detail", "--carry-balance"]
     if mode == "focus":
         lead.append("--carry-focus")
+    if falling:
+        lead.append("--falling-carry")
     return run(data, folder, command("compact-wide", "lower", True),
                routes={"voice.lead": lead}, voice_choices={"voice.lead": lead_choices(data)},
                strict=True, mix=True, reuse=prior)

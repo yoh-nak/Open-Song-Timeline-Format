@@ -1298,6 +1298,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         next_symbol = None
         release = 0
         glide, interval = 0, 0
+        extended_fall = False
         lift_out = False
         tune_out = False
         palatal_stop = symbol == "t͡ɕ"
@@ -1509,6 +1510,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 marked = ((event["id"], following["id"]) in long_vowels
                           and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
                 glide, interval = _legato(event, following, notes, curves, carry=marked)
+                if caps.get("fallingCarry") and marked and glide and interval < -400:
+                    # Reserve at least half the sung gate at the written pitch.
+                    available = stop-max(start, note["startFrame"])
+                    depth = _ease((-interval-400)/600)*_ease((note["midi"]-67)/5)
+                    glide = min(available//2, glide+round((SLIDE_FRAMES-LEGATO_FRAMES)*depth))
+                    extended_fall = glide > LEGATO_FRAMES
                 tune_out = tune_carry and marked and bool(glide)
                 lift_out = (low_carry or upper_carry) and marked and glide == LEGATO_FRAMES
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
@@ -2403,10 +2410,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             decay = min(RATE*40//1000, (stop-start)//2)
             if lift < 0:
                 decay = min(RATE*66//1000, (stop-start)*4//5)
-                if lift_out:
+                if lift_out or extended_fall:
                     decay = min(decay, stop-start-glide)
             if lift < -2.75:
-                span = min(RATE*180//1000, stop-start-(glide if lift_out else 0))
+                span = min(RATE*180//1000, stop-start-(glide if lift_out or extended_fall else 0))
                 _deep_lift(audio, start-origin, span, -lift, False)
             else:
                 _apply_lift(audio, start-origin, decay, abs(lift), False)
@@ -2568,6 +2575,8 @@ if __name__ == "__main__":
     parser.add_argument("--low-carry", action="store_true", help="ease low-register dips across marked long vowels")
     parser.add_argument("--carry-balance", action="store_true",
                         help="smooth short level excursions within a detailed vowel carry")
+    parser.add_argument("--falling-carry", action="store_true",
+                        help="lengthen wide descents on marked upper-register vowels")
     parser.add_argument("--carry-focus", action="store_true",
                         help="ease added high harmonics when H2 crosses the second resonance")
     parser.add_argument("--carry-detail", action="store_true",
@@ -2831,6 +2840,8 @@ if __name__ == "__main__":
         parser.error("--low-carry requires --carry-vowel")
     if args.carry_balance and not args.carry_detail:
         parser.error("--carry-balance requires --carry-detail")
+    if args.falling_carry and not args.carry_vowel:
+        parser.error("--falling-carry requires --carry-vowel")
     if args.carry_focus and not args.carry_detail:
         parser.error("--carry-focus requires --carry-detail")
     if args.carry_detail and not args.carry_resonance:
@@ -3148,6 +3159,11 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE//10, ahead)))
+    if args.falling_carry:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallingcarry/1",
+                    fallingCarry=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, ahead)))
     if args.settle_entry:
         # The last body sample has its own forward dependencies.
         ahead = caps["timing"]["lookaheadFrames"]
