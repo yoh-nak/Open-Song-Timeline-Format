@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBendHold": {
+    "branch": "develop",
+    "verifiedCommit": "cb61854074a5c346d1246540deddae60409145f6",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-join curvejoin4/curveblend4",
+    "guide": "examples/sdk/offline-singing/bend-hold.md",
+    "checks": "check_bend_hold.py, check_curve_join.py, check_mixed_curve.py, check_native_curve.py passed. Step left limit, gap, different unit, namespace, vowel guards and measured table checked.",
+    "result": "Two singers, held i for 750 and 93.75 ms at 120 to 60 BPM. Matching bends and plain MIDI 79 gave identical lead and mix to one curve and explicit zero cents. Eight resumes and both partial mixes for a one-cent third-note onset edit matched fresh.",
+    "unverified": "Listening, external engines and real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_bend_hold.py. Check matching bends across distinct close vowels with a plain note."
+  },
   "offlineSingingShortClose": {
     "branch": "develop",
     "verifiedCommit": "00ebd8dfe691f582cbfc3312b76ee0a07352b016",
