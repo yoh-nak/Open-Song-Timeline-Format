@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWindSustain": {
+    "branch": "develop",
+    "verifiedCommit": "f6127a5ec9c388409428ff3ec9c3d8e2917f47db",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/wind_song.py --sustain",
+    "guide": "examples/sdk/offline-singing/wind-sustain.md",
+    "checks": "wind_song.py wind-held --sustain and check_wind_sustain.py held-ab passed. Matching demo and test mixes, guide links and table verified.",
+    "result": "First join peak semitones per 10 ms 1.91 to 0.85 and 2.98 to 1.10. Three leads, two voices, identical resumes and partial mix. One PCM16 count of pre-slide onset change.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_wind_sustain.py held-ab. Compare resonance and level through the lower sustained vowel."
+  },
   "offlineSingingSettleEntry": {
     "branch": "develop",
     "verifiedCommit": "0140c3fb92a3a921bb5560ee05ea429151faf64b",
