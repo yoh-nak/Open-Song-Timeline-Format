@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+develop の e5995aea7 を基に [Python 歌声合成例](../examples/sdk/singing/README.md) を追加。OSTF 6.0.0 の3声を Windows で check.py と preview.py により確認。各5秒、24 kHz、16 bit。先頭の単声 D4 は両音色で推定292.68 Hz。聴感と外部エディターへの取り込みは未確認。次は明示された子音の先行発音を扱う。規格・公開APIは変更なし。
+
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
 長休符をSDK独自の拡張から標準の範囲記号へ移行し、両SDKで旧スコアの読み込みと新しいスコアの一致を確認しました。

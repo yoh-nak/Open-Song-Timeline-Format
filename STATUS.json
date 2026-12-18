@@ -13,6 +13,17 @@
     "scope": "Verified local resource metadata for bounded native Core, Production, DSP and Expression inventories. This does not perform full companion validation.",
     "next": "Verify CI distribution on all runners. Evaluate diagnosis of unsupported companion roles and distinct cases of broken binding target declaration."
   },
+  "singingPreview": {
+    "verifiedCommit": "1561be15da41c449aeb34ada4ef3a6c29a724121",
+    "branch": "develop",
+    "base": "e5995aea7",
+    "scope": "OSTF 6.0.0 internal Python offline harmonic preview, no public API or schema change",
+    "implementation": "sdk/python/src/ostf_sdk/_singing.py",
+    "example": "examples/sdk/singing/preview.py",
+    "checked": "Windows Python examples/sdk/singing/check.py and preview.py, 24 gates, 120000 frames per mix, 24 MIDI lyrics",
+    "unverified": "External editor import, native formats and perceptual quality",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/singing/check.py, then add explicit timed phoneme support including consonant pre-roll."
+  },
   "sdkNativeMatrixScopedBindingFindings": {
     "baseCommit": "42a59e33a553b0600c33e31ab6e7de9e96c9b131",
     "status": "verified-hosted-windows-and-ubuntu-macos-pending",
