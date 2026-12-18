@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_native_curve.py) · [Engine](continuous.py) · [Pitch curves](curve-join.md) · [Mapped IPA](mixed-curve.md) · [Index](README.md)
+[Example](check_native_curve.py) · [Engine](continuous.py) · [Pitch curves](curve-join.md) · [Mapped IPA](mixed-curve.md) · [H2–H5](harmonic-blend.md) · [Index](README.md)
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"

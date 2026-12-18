@@ -1547,7 +1547,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 lift = _ease((hz-f1-35)/220.)*_ease((center-hz+90)/140.)
                 envelope = _ease(min(frame-close_start, close_end-1-frame)/ramp)
                 # Retain the upper resonances as the power follower reacts to F0.
-                sample += 3.4*depth*lift*envelope*(.42*close_low1 + .30*(.7*z1 + .4*w1))
+                upper = .7*z1 + .4*w1
+                if close_f1 is not None and blend_vowels and frame >= stop-transition:
+                    # Match the two-bank crossfade instead of switching the extra
+                    # upper harmonics on the last sample of the outgoing gate.
+                    if frame < stop-1:
+                        mixed = ((1-weight)*upper + weight*(.7*vz1 + .4*vw1))*scale
+                        if blend_amount < 1:
+                            swept_upper = .7*sz1 + .4*sw1
+                            mixed = swept_upper + blend_amount*(mixed-swept_upper)
+                        upper = mixed
+                sample += 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
             if support and frame < stop:
                 strength = support
                 if join_out and glide and frame >= stop-glide:
@@ -2214,7 +2224,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport/1",
                     closeSupport=True)
     if args.curve_join:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-curvejoin3/1", curveJoin=True)
+        suffix = "-curveblend/1" if args.vowel_blend else "-curvejoin3/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, curveJoin=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
