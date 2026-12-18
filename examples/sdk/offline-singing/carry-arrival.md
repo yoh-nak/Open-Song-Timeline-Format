@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · A4 → E5 → F4 · ひゅうー
 
+[「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Phrase](blind-phrase.md) · [Descent](falling-carry.md) · [Engine](continuous.py) · [Test](check_carry_arrival.py) · [Index](README.md)

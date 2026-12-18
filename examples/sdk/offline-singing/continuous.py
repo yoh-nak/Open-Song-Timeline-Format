@@ -741,6 +741,26 @@ def _settle_entry(audio, start, duration):
         struct.pack_into("<h", audio, 2*(start+i), value)
 
 
+def _palatal_rise(audio, start, duration):
+    """Tame an early peak as the front resonance opens into a close vowel."""
+    ms = RATE//1000
+    weight = _ease((duration-100*ms)/(25*ms))
+    if not weight:
+        return
+    x = struct.unpack_from(f"<{48*ms}h", audio, 2*start)
+    peak = sum(v*v for v in x[10*ms:22*ms])/(12*ms)
+    body = sum(v*v for v in x[32*ms:])/(16*ms)
+    if body <= 100**2 or peak <= body:
+        return
+    excess = 10*math.log10(peak/body)-.45
+    if excess <= 0:
+        return
+    depth = weight*min(3., excess)*_ease(excess/.6)
+    for i in range(32*ms):
+        shape = _ease(min(i/(10*ms), (32*ms-1-i)/(15*ms)))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*shape/20)))
+
+
 def _balance_syllable(audio, start, edge, end, symbol):
     """Match the breath to 30–80 ms of the vowel without feeding gain into state."""
     length = edge-start
@@ -2458,6 +2478,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (air_in and caps.get("settleEntry") and curve is None
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             _settle_entry(audio, start-origin, stop-start)
+            if opening_frames and caps.get("palatalRise") and symbol in ("ɯ", "u"):
+                _palatal_rise(audio, start-origin, stop-start)
         if upper_carry and gain_db < 0:
             # Do not feed the lift back into the preceding onset measurement.
             apply = _deep_lift if gain_db < -2.75 else _apply_lift
@@ -2631,6 +2653,8 @@ if __name__ == "__main__":
                         help="render a single timed IPA t͡ɕ with palatal release")
     parser.add_argument("--linked-palatal", action="store_true",
                         help="start palatal friction sooner after a resonating vowel")
+    parser.add_argument("--palatal-rise", action="store_true",
+                        help="ease excess attack as a palatal onset opens into ɯ or u")
     parser.add_argument("--palatal-flow", action="store_true",
                         help="balance aspiration and voicing during a palatal opening")
     parser.add_argument("--palatal-opening", action="store_true",
@@ -2745,6 +2769,8 @@ if __name__ == "__main__":
         parser.error("--fricative-z requires --glottal")
     if args.linked_palatal and not (args.palatal_flow and args.palatal_h):
         parser.error("--linked-palatal requires --palatal-flow and --palatal-h")
+    if args.palatal_rise and not (args.palatal_flow and args.settle_entry):
+        parser.error("--palatal-rise requires --palatal-flow and --settle-entry")
     if args.palatal_flow and not args.palatal_opening:
         parser.error("--palatal-flow requires --palatal-opening")
     if args.palatal_opening and not (args.palatal_h or args.palatal_k or args.affricate_tch or args.fricative_sh):
@@ -3069,6 +3095,9 @@ if __name__ == "__main__":
     if args.palatal_flow:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-flow/1",
                     palatalFlow=True)
+    if args.palatal_rise:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-palatalrise/1",
+                    palatalRise=True)
     if args.linked_palatal:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedpalatal/1",
                     linkedPalatal=True)

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)
+
 [ピッチカーブへの連結 / Curve arrival / Llegada a una curva / 连接音高曲线](carry-arrival.md)
 
 [高音からの下行 / Falling sustains / Descenso sostenido / 高音下行](falling-carry.md)
