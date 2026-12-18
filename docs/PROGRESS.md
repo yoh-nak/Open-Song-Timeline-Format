@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[異なる母音間の音程移行](../examples/sdk/offline-singing/syllable-slide.md) を develop の a6d56d528 で検証。check_syllable_slide.py で「あおい」の上行と下行を各5地点で測定。中央の音のカーブによる両境界の保護、歌い直し、下声と差分ミックスの一致を確認。歌い直しとレガートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_syllable_slide.py を実行し、先行鼻音への音程移行を改善する。
+
 [母音の歌い直し](../examples/sdk/offline-singing/reattack.md) を develop の 8b6de7024 で検証。check_reattack.py で「ああ、あまい」の境界直後4 msが−8.28 dB。前24 ms・後32 msの範囲外、下声、伸ばし音、境界からの再開、差分ミックスの一致を確認。母音開始とレガートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_reattack.py を実行し、別の音節へ移るときの音程を滑らかにする。
 
 [母音の歌い出し](../examples/sdk/offline-singing/vowel-entry.md) を develop の 75dc52e05 で検証。check_vowel_entry.py で冒頭と125 ms空白後の最初の10 msが−16.29/−17.48 dB。25 ms空白後、子音のある例、下声と差分ミックスの一致を確認。語尾と強弱の回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_entry.py を実行し、同じ母音を歌い直すときの明瞭度を改善する。

@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSyllableSlide": {
+    "branch": "develop",
+    "verifiedCommit": "a6d56d528e8173b65bc02eab6da5248004af1db5",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --syllable-slide in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/syllable-slide.md",
+    "checks": "check_syllable_slide.py, check_reattack.py, check_legato.py, guide links and anchors passed",
+    "result": "48 kHz aoi.ostf: five increasing F0 estimates (328.87–440.01 Hz) and five decreasing (438.29–349.30 Hz). Exact reattack prefix, unchanged lower voice, both joins protected by middle pitch curve, exact partial mix.",
+    "unverified": "Listening, wider language coverage, third-party engines, real time and conversions. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_syllable_slide.py with sdk/python/src on PYTHONPATH. Smooth pitch at the onset of voiced nasal consonants while preserving their lead time and explicit curves."
+  },
   "offlineSingingReattack": {
     "branch": "develop",
     "verifiedCommit": "8b6de7024d39a5539031f84b9a0b181373f049d8",
