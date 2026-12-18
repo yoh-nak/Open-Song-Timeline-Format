@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[子音と母音 / Breath and vowel / Aire y vocal / 气声与元音](syllable-balance.md)
+
 [息の音量 / Air levels / Nivel del aire / 气声电平](jet-balance.md)
 
 [はな、はな / Repeated words / Palabras repetidas / 重复歌词](phrase-air.md)

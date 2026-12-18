@@ -452,6 +452,25 @@ def _balance_jet(audio, start, length, power, reference):
         struct.pack_into("<h", audio, 2*(start+i), round(v*10**(db*weight/20)))
 
 
+def _balance_syllable(audio, start, edge, end, symbol):
+    """Match the breath to 30–80 ms of the vowel without feeding gain into state."""
+    length = edge-start
+    weight = _ease((RATE*.100-length)/(RATE*.020))*_ease((end-edge-RATE*.080)/(RATE*.020))
+    if not weight:
+        return
+    def power(offset, count):
+        values = struct.unpack_from(f"<{count}h", audio, 2*offset)
+        return sum(v*v for v in values)/count
+
+    jet = power(start, min(RATE*45//1000, length-RATE*15//1000))
+    body = power(edge+RATE*30//1000, RATE*50//1000)
+    if not jet or not body:
+        return
+    target = {"h": -12.8, "ç": -13., "ɸ": -14.7}[symbol]
+    correction = 1.5*math.tanh((target-10*math.log10(jet/body))/1.5)
+    _balance_jet(audio, start, length, 1., 10**(.8*weight*correction/10))
+
+
 def _balance_carry(audio, end, length):
     """Reduce short excursions inside a marked glide, preserving its level trend."""
     span = RATE*8//1000
@@ -732,7 +751,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     ahead = caps["timing"]["lookaheadFrames"]
     vowel_ahead = caps.get("vowelLookaheadFrames", ahead)
     events = job["phonemes"]
+    pending_jet = None
     for ordinal, event in enumerate(events):
+        preceding_jet, pending_jet = pending_jet, None
         start, stop = event["startFrame"], event["endFrame"]
         prior = None
         if start > previous:
@@ -1548,6 +1569,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if balance_jet:
             _balance_jet(audio, start-origin, stop-start, jet_power, jet_reference)
+            if caps.get("syllableBalance") and stop-start < RATE//10:
+                pending_jet = (start-origin, stop, symbol, event["resolvedNoteId"])
         if tune_out and caps.get("carryBalance"):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
@@ -1561,6 +1584,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Only touch samples owned by this event. No additional lookahead
             # or state is needed when the next vowel starts a resumed request.
             _tame_overlap(audio, stop-origin, transition, blend_amount)
+        if preceding_jet and symbol in vowels:
+            offset, boundary, jet_symbol, owner = preceding_jet
+            if start == boundary and event["resolvedNoteId"] == owner:
+                _balance_syllable(audio, offset, start-origin, stop-origin, jet_symbol)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -1705,6 +1732,8 @@ if __name__ == "__main__":
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
+    parser.add_argument("--syllable-balance", action="store_true",
+                        help="adjust a fresh h, ç or ɸ against its own vowel with --jet-balance")
     parser.add_argument("--jet-balance", action="store_true",
                         help="limit noise level variation on fresh h, ç and ɸ attacks")
     parser.add_argument("--phrase-air", action="store_true",
@@ -1757,6 +1786,8 @@ if __name__ == "__main__":
         parser.error("--tap-r requires --glottal")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
+    if args.syllable_balance and not args.jet_balance:
+        parser.error("--syllable-balance requires --jet-balance")
     if args.jet_balance and not args.phrase_air:
         parser.error("--jet-balance requires --phrase-air")
     if args.phrase_air and not (args.rest_entry and (args.aspirate or args.palatal_h or args.bilabial)):
@@ -2087,6 +2118,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
+    if args.syllable_balance:
+        # Include the vowel's own dependencies without lengthening its glide.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-syllablelevel/1",
+                    syllableBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*200//1000))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
