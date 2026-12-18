@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVoiceEnds": {
+    "branch": "develop",
+    "verifiedCommit": "faf60e9518ce24a966bab3a621778104a09c55b3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 --voice-ends, offline-mix/2 in examples/sdk/offline-singing/{negotiate,reuse}.py and sdk/python/src/ostf_sdk/_offline_singing.py",
+    "guide": "examples/sdk/offline-singing/voice-ends.md",
+    "checks": "Windows: check_voice_ends.py, check_duet.py, check_trio.py, check_origin.py, check_switch.py, check_range.py, extended CLI inspection and local links passed.",
+    "result": "At 48 kHz and start 18000, all 186480 frames matched. Only the fifth voice was rendered on addition and none on removal. In the 5-tick extension test the lower release remained alone for the final 230 frames.",
+    "unverified": "6–8 voices, commercial DAWs, naturalness and real-time operation untested. No blocker in this subset.",
+    "next": "Run python examples/sdk/offline-singing/check_voice_ends.py with sdk/python/src on PYTHONPATH. Verify a late phoneme beyond the final note using rendered PCM."
+  },
   "offlineSingingOrigin": {
     "branch": "develop",
     "verifiedCommit": "e026b9a4b871c4be1fd5e5fde09cfaaa4d387b37",
