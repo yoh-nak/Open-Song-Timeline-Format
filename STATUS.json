@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVelarK": {
+    "branch": "develop",
+    "verifiedCommit": "fc545944132e9d2bbaf6e2eaf4505f8117eee670",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --velar-k in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/velar-k.md",
+    "checks": "check_velar_k.py, check_aspirate.py, check_bilabial.py, check_nasal_closure.py, relative guide links and anchors passed",
+    "result": "48 kHz voice.ostf ki/ko burst frames 22500/154464, vowel frames 24000/156000. Two exact vowel resumes, strict diagnostics, 200/6000-frame k on compact, lower PCM and partial mix equality. RMS matched unsupported-silence comparison.",
+    "unverified": "Listening, kana inference, palatalized k, wider language coverage, third-party engines and real time. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_velar_k.py with sdk/python/src on PYTHONPATH. Develop explicit palatalized IPA kʲ and compare ki/ko transitions while preserving plain k and strict diagnostics."
+  },
   "offlineSingingNasalClosure": {
     "branch": "develop",
     "verifiedCommit": "d1ff2de71b7370e9049f8f9657f513973eb35bc7",

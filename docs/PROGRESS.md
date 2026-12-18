@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[IPA k の閉鎖と破裂](../examples/sdk/offline-singing/velar-k.md) を develop の fc5459441 で検証。check_velar_k.py で「きみのこえ」の破裂位置22500/154464、母音開始24000/156000フレーム。母音からの再開、未対応診断、短い子音、下声と差分ミックスの一致、h・ɸ・鼻音回帰試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_velar_k.py を実行し、明示した口蓋化音 kʲ と k を比較する。
+
 [母音から鼻音への移行](../examples/sdk/offline-singing/nasal-closure.md) を develop の d1ff2de71 で検証。check_nasal_closure.py で声帯音源と出力の推定音程の最大差が e→n で9.77→5.24 Hz、a→m で31.31→1.25 Hz。10通りの接続、共有歌詞を編集した両声部の差分合成と全合成の一致、鼻音の回帰試験2件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_closure.py を実行し、IPA k の閉鎖・破裂・母音への移行を追加する。
 
 [鼻音から母音への共振の切り替え](../examples/sdk/offline-singing/nasal-blend.md) を develop の 7d29918bd で検証。check_nasal_blend.py で声帯周期と出力の推定音程の最大差が n→a で15.13→0.54 Hz、m→a で24.77→3.07 Hz。母音長を保って10通りの音量、下声、差分ミックスを確認。鼻音回帰試験2件が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_blend.py を実行し、母音から鼻音への移行を測定する。
