@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalEntry": {
+    "branch": "develop",
+    "verifiedCommit": "f8867816c52f1a66eee6420c71750d4aac856c50",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-closure nasalclose2",
+    "guide": "examples/sdk/offline-singing/nasal-entry.md",
+    "checks": "check_nasal_entry.py, check_nasal_closure.py, check_short_nasal.py and check_nasal_flow.py passed. Guide links, table and both matched A/B files checked against saved PCM.",
+    "result": "そのままに, 120 to 150 BPM. Two singers, three joins each. Peak RMS ratio shift for 959 to 960 frames fell from 2.680 to 0.028 dB. 12 resumes exact. Pitch edit partial lead and mix matched fresh. Timing edit rebuilt lead, reused harmony.",
+    "unverified": "Listening, other languages, external engines, real time. Demo o to m still drops 13.05 and 10.82 dB. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_nasal_entry.py. Examine pitch-dependent nasal damping on o to m."
+  },
   "offlineSingingNasalFlow": {
     "branch": "develop",
     "verifiedCommit": "c3cddc04f09ac8f4cf2da5e0ecf11e04e1c5084f",
