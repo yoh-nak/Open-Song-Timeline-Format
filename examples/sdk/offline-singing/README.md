@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[長音の音量調整 / Glide levels / Nivel del enlace / 长音电平](carry-balance.md)
+
 [母音のブラインド試聴 / Blind vowels / Escucha a ciegas / 元音盲听](blind-vowels.md)
 
 [高音の長音 / High sustained vowels / Vocales agudas sostenidas / 高音长元音](carry-resonance.md)

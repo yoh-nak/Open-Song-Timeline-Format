@@ -427,6 +427,48 @@ def _bridge_release(audio, end, length):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(amount*boost*weight/20)))
 
 
+def _balance_carry(audio, end, length):
+    """Reduce short excursions inside a marked glide, preserving its level trend."""
+    span = RATE*8//1000
+    if length < 3*span:
+        return
+    start = end-length
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    energy = [0]
+    for v in x:
+        energy.append(energy[-1]+v*v)
+
+    def level(i):
+        return 10*math.log10(1+(energy[i+span]-energy[i])/span)
+
+    # Match the trend between the two ends in dB. Keep quiet gates quiet.
+    left, right = level(0), level(length-span)
+    if min(left, right) < 40:
+        return
+    ceiling = min(2., 20*math.log10(32767/max(map(abs, x))))
+    steps = length-span
+    gains = [0.]
+    excursion = 0.
+    for i in range(steps+1):
+        deviation = left+(right-left)*i/steps-level(i)
+        excursion = max(excursion, abs(deviation))
+        amount = math.copysign(max(0., abs(deviation)-.2), deviation)
+        gains.append(gains[-1]+max(-2., min(ceiling, amount)))
+    # Ignore sub-dB ripple and ease into correction for larger excursions.
+    strength = _ease((excursion-1.)/.6)
+    if not strength:
+        return
+    # Smooth the gain itself over 4 ms and return to unity before the checkpoint.
+    radius = span//4
+    for i in range(1, length-1):
+        center = i-span//2
+        lo, hi = max(0, center-radius), min(steps+1, center+radius+1)
+        if hi > lo:
+            weight = _ease(min(i, length-1-i)/span)
+            gain = strength*weight*(gains[hi]-gains[lo])/(hi-lo)
+            struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
+
+
 def _tame_overlap(audio, end, length, amount):
     """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
     start = end-length
@@ -1429,6 +1471,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame-start)/(balance_span-1)
                 fade *= 10**(-air_balance*_ease(min(4*t, 2*(1-t)))/20)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if tune_out and caps.get("carryBalance"):
+            peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
+            if peak_hz > source[0]+35:
+                _balance_carry(audio, stop-origin, glide)
         if open_h and caps.get("palatalFlow"):
             _support_air_tail(audio, stop-origin, stop-start)
         if caps.get("releaseBridge") and symbol in ("t", "p") and air_out:
@@ -1526,6 +1572,8 @@ if __name__ == "__main__":
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
+    parser.add_argument("--carry-balance", action="store_true",
+                        help="smooth short level excursions within a detailed vowel carry")
     parser.add_argument("--carry-detail", action="store_true",
                         help="retain upper resonances as F1 rises during a marked carry")
     parser.add_argument("--carry-resonance", action="store_true",
@@ -1714,6 +1762,8 @@ if __name__ == "__main__":
         parser.error("--nasal-m requires --glottal")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
+    if args.carry_balance and not args.carry_detail:
+        parser.error("--carry-balance requires --carry-detail")
     if args.carry_detail and not args.carry_resonance:
         parser.error("--carry-detail requires --carry-resonance")
     if args.carry_resonance and not args.carry_vowel:
@@ -1927,6 +1977,9 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+carry-resonance/1"))
     if args.carry_detail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-detail/1", carryDetail=True)
+    if args.carry_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-carrybalance/1",
+                    carryBalance=True)
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
