@@ -473,6 +473,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+La prueba trasladada de Package C compara ahora los diagnósticos de vínculos locales pendientes con el ejemplo de scripting tras la recuperación externa. En Windows x64 pasaron cinco casos, dos controles de entrada, dos controles de solapamiento de búfer y las comprobaciones de archivos locales.
+
 Package C ahora diagnostica las vinculaciones locales ausentes en recursos de Core, Portable DSP y Musical Expression. El caso con ID compartido devolvió tres diagnósticos sin vínculos y dos para Core y Expression tras añadir solo el vínculo de DSP. C ABI 1, Python y JavaScript coincidieron. La DLL anterior falló en esta nueva comprobación.
 
 La evaluación de apertura de Package C informa de un recurso de Production sin vínculo tras verificar el preset y el audio externos. Para un OSTFP, C ABI 1 en Windows x64, Python y JavaScript coincidieron en el código de diagnóstico, la ruta y el ID del recurso. Se mantuvieron las identidades del original y de los recursos externos verificados. Pasaron las comprobaciones de reapertura y de deshacer.

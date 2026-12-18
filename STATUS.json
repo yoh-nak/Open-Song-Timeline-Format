@@ -1,5 +1,6 @@
 {
   "notationD6113": {
+    "verifiedCommit": "3b5d7d64064be537496b386782ad27675e1fa99b",
     "branch": "develop",
     "base": "bfad79df1a7193afe0423f4eb9908c39efdfc148",
     "status": "adopted-on-develop, not published",
@@ -24,6 +25,19 @@
     "verification": "TypeScript built. 38 Node and 38 Python notation tests passed. JS and Python legacy conversion and fresh writing matched byte for byte and opened the same OSTFP. Both fixtures passed inherited Notation validation and six invalid representations were rejected by the overlay. Staged catalog 8 matched checkout, 18 bound schemas compiled, new example passed Core and supplemental validation. Historical catalog 7 verified. Public API and four-language reader checks passed (188 pages, 195 figures).",
     "limits": "Exact SDK notation authoring subset. No DAW rendering, MusicXML shorthand conversion, complete semantic conformance or full SDK suite verified. No release published.",
     "next": "node examples/sdk/notation-melody/check-multi-rests.mjs AJV_2020_MODULE_PATH. Consider automatic silent-range discovery."
+  },
+  "sdkPackageCRelocatedBindingDiagnostic": {
+    "baseCommit": "bfad79df1a7193afe0423f4eb9908c39efdfc148",
+    "status": "local-relocated-replay-verified-hosted-pending",
+    "source": "examples/sdk/replay-package-c-adoption.py",
+    "failedJobs": [
+      154783804614,
+      154783804717
+    ],
+    "verification": "Windows x64 independent C consumer built against relocated Package C ABI 1 with dependency package discovery disabled. Reproduced the old assertion that rejected remaining findings after successful external recovery. Updated replay passed five shared cases, two input controls, two overlap controls, guarded local recovery and matching remaining unbound-resource for production.json / external-wave.",
+    "reportSha256": "4abfcc1ec5028cbd52902aa99c7e632836c0ea3f218c4749fb291f663380f3f9",
+    "scope": "New consumer replays compare the remaining findings to the script fixture; previously published bundled consumers can replay legacy empty findings.",
+    "next": "Confirm the relocated replay step on GitHub and compare the native-reader reports across operating systems."
   },
   "sdkPackageCScopedResourceRegistryDiagnostics": {
     "baseCommit": "adea6deaf51e8fa7441700c6a4bf9502fc4f19be",
