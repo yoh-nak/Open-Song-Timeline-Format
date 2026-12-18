@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Leading s to vowel
 
+[歌手別の発音候補 / Ranked IPA / Opciones IPA / 发音候选](ranked.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Score](join.ostf) · [Engine](continuous.py) · [Comparison](check_onset.py) · [Vowel to s](join.md) · [Index](README.md)

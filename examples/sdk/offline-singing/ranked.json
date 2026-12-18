@@ -1,0 +1,28 @@
+{
+  "format": "ipa-choice/5",
+  "choices": [
+    {
+      "voiceId": "voice.lead",
+      "unitId": "unit.su",
+      "language": "ja",
+      "eventIds": [
+        "s.next",
+        "u.next"
+      ],
+      "sourceSymbols": [
+        "s",
+        "u"
+      ],
+      "candidates": [
+        [
+          "s",
+          "ɯ"
+        ],
+        [
+          "s",
+          "u"
+        ]
+      ]
+    }
+  ]
+}

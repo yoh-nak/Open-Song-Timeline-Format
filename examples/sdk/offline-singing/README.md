@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[歌手別の発音候補 / Ranked IPA / Opciones IPA / 发音候选](ranked.md)
+
 [母音の立ち上がり / Vowel onset / Inicio de la vocal / 元音起音](onset.md)
 
 [母音から先行子音へ / Vowel to leading s / Vocal a s / 元音到先行辅音](join.md)

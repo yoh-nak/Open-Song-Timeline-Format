@@ -1,5 +1,7 @@
 # Offline singing 0.2 · ipa-choice/4
 
+[歌手別の発音候補 / Ranked IPA / Opciones IPA / 发音候选](ranked.md)
+
 [三声の並べ替え / Three voices / Tres voces / 三声部](trio.md)
 
 [二声の同期とミックス / Aligned mix / Mezcla sincronizada / 双声部混音](held-duet.md)

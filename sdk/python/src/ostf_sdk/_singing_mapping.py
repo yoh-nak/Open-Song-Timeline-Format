@@ -43,6 +43,26 @@ class _Choice:
     replacement: list | None = None
     audit: dict | None = None
     held_origins: dict | None = None
+    candidates: tuple = ()
+    positions: dict | None = None
+
+
+def _ranked_candidates(row, variants, label):
+    """Accept only complete, explicitly authored, timing-compatible alternatives."""
+    rows = row["candidates"]
+    _require(isinstance(rows, list) and rows, "empty IPA candidates: " + label)
+    seen = set()
+    for symbols in rows:
+        _require(isinstance(symbols, list) and len(symbols) == len(row["sourceSymbols"])
+                 and all(isinstance(s, str) and s for s in symbols)
+                 and tuple(symbols) not in seen, "invalid or duplicate IPA candidate: " + label)
+        seen.add(tuple(symbols))
+        _require(sum(v["symbols"] == symbols for v in variants) == 1,
+                 "missing or ambiguous IPA candidate: " + label)
+        _require(all(a == b or (a in _HOLD_VOWELS and b in _HOLD_VOWELS)
+                     for a, b in zip(row["sourceSymbols"], symbols)),
+                 "candidate must preserve consonants and vowel positions: " + label)
+    return tuple(tuple(s) for s in rows)
 
 
 def _melisma(request, group, row, symbols):
@@ -133,11 +153,11 @@ def _choices(requests, data, expansions=None):
     """Resolve a voice/unit to an authored IPA sequence before contacting engines."""
     config = _read_policy(data)
     _require(isinstance(config, dict) and set(config) == {"format", "choices"}
-             and config["format"] in ("ipa-choice/1", "ipa-choice/2", "ipa-choice/3", "ipa-choice/4")
-             and isinstance(config["choices"], list), "expected ipa-choice/1, /2, /3 or /4")
-    # Version 4 addresses the authored sequence, before the host partitions vowels.
+             and config["format"] in ("ipa-choice/1", "ipa-choice/2", "ipa-choice/3", "ipa-choice/4", "ipa-choice/5")
+             and isinstance(config["choices"], list), "expected ipa-choice/1 through /5")
+    # Versions 4 and 5 address the authored sequence, before the host partitions vowels.
     origins = {}
-    if config["format"] == "ipa-choice/4":
+    if config["format"] in ("ipa-choice/4", "ipa-choice/5"):
         for voice, holds in (expansions or {}).items():
             for hold in holds:
                 for part in hold["eventIds"]:
@@ -156,7 +176,9 @@ def _choices(requests, data, expansions=None):
         fields = {"voiceId", "unitId", "language", "eventIds", "sourceSymbols"}
         if config["format"] in ("ipa-choice/2", "ipa-choice/3") and isinstance(row, dict) and "timing" in row:
             fields.add("timing")
-        _require(isinstance(row, dict) and set(row) in (fields, fields | {"symbols"})
+        ranked = config["format"] == "ipa-choice/5"
+        allowed = (fields | {"candidates"},) if ranked else (fields, fields | {"symbols"})
+        _require(isinstance(row, dict) and set(row) in allowed
                  and all(isinstance(row[k], str) and row[k] for k in ("voiceId", "unitId", "language")),
                  "invalid IPA choice")
         key = row["voiceId"], row["unitId"]
@@ -173,9 +195,13 @@ def _choices(requests, data, expansions=None):
                  "stale or non-IPA event sequence: " + label)
         variants = [v for v in units[key].get("phonetics", []) if v["alphabet"] == "ipa"
                     and v.get("language") == row["language"] and "namespace" not in v]
+        candidates = ()
         preferred = [v for v in variants if v.get("preferred") is True]
         _require(len(preferred) <= 1, "multiple preferred variants: " + label)
-        if "symbols" in row:
+        if ranked:
+            candidates = _ranked_candidates(row, variants, label)
+            method = "ranked"
+        elif "symbols" in row:
             variants = [v for v in variants if v["symbols"] == row["symbols"]]
             method = "explicit"
         elif preferred:
@@ -183,8 +209,8 @@ def _choices(requests, data, expansions=None):
             method = "preferred"
         else:
             method = "unique"
-        _require(len(variants) == 1, "missing or ambiguous IPA variant: " + label)
-        symbols = variants[0]["symbols"]
+        _require(ranked or len(variants) == 1, "missing or ambiguous IPA variant: " + label)
+        symbols = list(candidates[0]) if ranked else variants[0]["symbols"]
         _require(isinstance(symbols, list) and symbols and ("timing" in row or len(symbols) == len(source))
                  and all(isinstance(s, str) and s for s in symbols),
                  "IPA choice needs different timing: " + label)
@@ -193,13 +219,17 @@ def _choices(requests, data, expansions=None):
         else:
             selected = {}
             held = {}
-            for parts, symbol in zip(source.values(), symbols):
+            positions = {}
+            for index, (parts, symbol) in enumerate(zip(source.values(), symbols)):
                 _require(len(parts) == 1 or symbol in _HOLD_VOWELS, "invalid held vowel: " + label)
                 for part in parts:
                     selected[part["id"]] = symbol
+                    if ranked:
+                        positions[part["id"]] = index
                     if len(parts) > 1:
                         held[part["id"]] = origins[key[0], part["id"]]
-            resolved[key] = _Choice(row["language"], method, selected, held_origins=held)
+            resolved[key] = _Choice(row["language"], method, selected, held_origins=held,
+                                    candidates=candidates, positions=positions)
     return resolved
 
 
@@ -222,9 +252,19 @@ def _map_phones(request, caps, rules, choices=None):
     engine = caps["engineId"]
     inventory = set(caps["supportedIPA"])
     units = {u["id"]: u for u in request["units"]}
+    # Resolve once per voice/unit. Never splice tokens from different candidates.
+    choices = choices or {}
+    ranks = {unit: next((i for i, seq in enumerate(choice.candidates, 1)
+                         if inventory.issuperset(seq)), None)
+             for (voice, unit), choice in choices.items()
+             if voice == request["voice"]["id"] and choice.candidates}
     mapped, decisions = [], []
-    for event, selection in _selected_events(request, choices or {}):
+    for event, selection in _selected_events(request, choices):
         src = selection.symbols[event["id"]] if selection else event["symbol"]
+        if selection and selection.candidates:
+            rank = ranks[event["unit_id"]]
+            if rank is not None:
+                src = selection.candidates[rank - 1][selection.positions[event["id"]]]
         emitted = src
         language = None
         reason = "unsupported-alphabet"
@@ -257,6 +297,11 @@ def _map_phones(request, caps, rules, choices=None):
                               action=reason, startFrame=event["startFrame"], endFrame=event["endFrame"]))
         if selection:
             decisions[-1].update(selected=src, selection=selection.method)
+            if selection.candidates:
+                _require(src == emitted or (src in _HOLD_VOWELS and emitted in _HOLD_VOWELS),
+                         "ranked IPA rule must preserve consonants and vowel positions")
+                decisions[-1].update(firstChoice=selection.symbols[event["id"]], candidateRank=rank,
+                                     selection="ranked" if rank is not None else "fallback-primary")
             if selection.held_origins and event["id"] in selection.held_origins:
                 _require(emitted in _HOLD_VOWELS, "IPA rule must preserve a held vowel")
                 decisions[-1]["sourceEventId"] = selection.held_origins[event["id"]]
