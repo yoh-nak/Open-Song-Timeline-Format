@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVibratoDuet": {
+    "branch": "develop",
+    "verifiedCommit": "5f37986af14cacbf031522ff4994af6f25ae8a3c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vibrato-rate and duet_preview.py",
+    "guide": "examples/sdk/offline-singing/vibrato-duet.md",
+    "checks": "check_vibrato_duet.py prepare, arrange, edit_test and verify, eight duet renders, partial and fresh stems/mix/preview, four matched WAV pairs, five invalid CLI controls, guide links.",
+    "result": "G4 unison with evolving vibrato, 40 ms RMS range 7.56 to 3.80 dB in preview. Lower at 5.75 Hz reduced pitch anticorrelation but widened raw range to 11.38 dB, preview 7.64 dB. G4/E4 measured interval identical for all four preview comparisons.",
+    "unverified": "Listening, general language coverage, external engines, conversions and real time. Aligned two-stem offline preview only. No default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vibrato_duet.py duet-demo. Check consonant attacks and phrase ends on mixed-language duets."
+  },
   "offlineSingingEvolvingVibrato": {
     "branch": "develop",
     "verifiedCommit": "a1a40f944ce4baef7c01ef767b9e6be9fd1ba130",
