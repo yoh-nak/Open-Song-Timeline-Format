@@ -1,4 +1,18 @@
 {
+  "sdkLocalBindingMetadataDiagnosticParity": {
+    "baseCommit": "0c57743fe6dec895094ada5a0cda7703c2c813b0",
+    "status": "verified-local-three-language-binding-refusal",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/python/src/ostf_sdk/_package.py",
+      "sdk/typescript/src/package.ts",
+      "examples/sdk/test_package_c_reviewed_opening.py"
+    ],
+    "verification": "Windows x64 Package C ABI 1 clean Release build, Python and compiled JavaScript agreed on SDK.INVALID_MANIFEST, manifest.json /bindings/3, shared-state for three independent local DSP resource metadata mismatches. Exact archive retention and readScore readiness were asserted; dependent operations were blocked. The prior C library was refused by the new digest mismatch control. The broader reviewed recovery test, 114 Python byte-contract tests and 120 JavaScript byte-contract tests passed.",
+    "reportSha256": "13c71f75108adbcf5e95a5188f23d858131bbda883d4091088e2227993a6a609",
+    "scope": "Verified local resource metadata for bounded native Core, Production, DSP and Expression inventories. This does not perform full companion validation.",
+    "next": "Verify CI distribution on all runners. Evaluate diagnosis of unsupported companion roles and distinct cases of broken binding target declaration."
+  },
   "sdkNativeMatrixScopedBindingFindings": {
     "baseCommit": "42a59e33a553b0600c33e31ab6e7de9e96c9b131",
     "status": "verified-hosted-windows-and-ubuntu-macos-pending",

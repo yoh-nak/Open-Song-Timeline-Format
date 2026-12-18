@@ -568,6 +568,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_
 
 本地绑定按文档路径和资源类型区分。Package C 的审查式打开评估还会检查 Core 声明的素材，以及当前包版本识别的 Portable DSP 和 Musical Expression 配套文档资源。三个文档都使用相同资源 ID 时，只绑定 DSP 资源只会清除 DSP 的诊断。Core 和 Musical Expression 仍分别报告各自的文档路径。
 
+即使存在本地绑定，资源声明也可能与内嵌素材不一致。检查到摘要、媒体类型、用途或字节长度不符时，返回 `SDK.INVALID_MANIFEST`，并指出 `manifest.json` 中的 `/bindings/{index}` 与文档资源 ID。仍可查看已单独验证的乐谱概要和原件标识。在重新核查绑定之前，整个版本的读取、编辑、预览和渲染均被阻止。
+
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。

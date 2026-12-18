@@ -89,6 +89,13 @@ class _ExternalAssetError(SdkError):
         self.asset_id = asset_id
 
 
+class _ManifestBindingError(SdkError):
+    def __init__(self, resource_id: str, index: int) -> None:
+        super().__init__("SDK.INVALID_MANIFEST", "Binding resource disagrees with the packaged asset.",
+                         pointer=f"/bindings/{index}")
+        self.resource_id = resource_id
+
+
 class _MemberDeclarationError(SdkError):
     def __init__(self, path: str, pointer: str, target_id: str | None, *, duplicate: bool):
         cause = "is declared more than once" if duplicate else "is absent from the ZIP"
@@ -4581,7 +4588,7 @@ def _inspect_ostfp_members(
         return verified_external[asset_id]
 
     bindings: dict[tuple[str, str, str], ByteSequence] = {}
-    for binding in _records(manifest.get("bindings")):
+    for index, binding in enumerate(_records(manifest.get("bindings"))):
         _closed(binding, "Binding", "documentPath resourceId assetId resourceKind")
         document_path = _string(binding.get("documentPath"))
         resource_kind = _string(binding.get("resourceKind"))
@@ -4594,7 +4601,7 @@ def _inspect_ostfp_members(
         resource = registry[1].get(resource_id)
         data, descriptor = asset
         if resource is None or not _matches_asset_declaration(resource, descriptor, data.byte_length):
-            raise _invalid("Binding resource disagrees with the packaged asset.")
+            raise _ManifestBindingError(resource_id, index)
         bindings[key] = data
     if native:
         for identifier in inspect_interchange(score_root):

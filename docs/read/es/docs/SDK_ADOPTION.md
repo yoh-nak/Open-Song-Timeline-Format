@@ -568,6 +568,8 @@ Al proporcionar los dos archivos obligatorios se comprueban sus hashes declarado
 
 Una vinculación local pertenece a un documento y a un tipo de recurso específicos. La evaluación de apertura revisada de Package C comprueba también los recursos declarados de Core y los recursos reconocidos de Portable DSP y Musical Expression en la edición vigente del paquete. Cuando el mismo ID aparece en los tres documentos, vincular el recurso de DSP elimina únicamente el diagnóstico de DSP. El informe sigue indicando las rutas pendientes de Core y Musical Expression.
 
+Puede existir una vinculación local aunque la declaración del recurso y el archivo incluido discrepen. Si el hash, el tipo de medio, la finalidad o el tamaño en bytes del recurso verificado no coinciden, se devuelve `SDK.INVALID_MANIFEST` con el puntero `/bindings/{index}` en `manifest.json` y el ID del recurso del documento. Siguen disponibles el resumen de la partitura verificada y la identidad del archivo original. La lectura completa, la edición, la vista previa y el renderizado quedan bloqueados hasta revisar de nuevo el vínculo.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.

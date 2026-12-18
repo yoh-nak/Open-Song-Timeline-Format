@@ -494,6 +494,12 @@ export class ExternalAssetError extends SdkError {
   }
 }
 
+export class ManifestBindingError extends SdkError {
+  constructor(readonly resourceId: string, index: number) {
+    super("SDK.INVALID_MANIFEST", "Binding resource disagrees with the packaged asset.", "/bindings/" + index);
+  }
+}
+
 export class MemberDeclarationError extends SdkError {
   constructor(path: string, pointer: string, readonly targetId: string | undefined, duplicate: boolean) {
     const cause = duplicate ? "is declared more than once" : "is absent from the ZIP";
@@ -4173,7 +4179,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   if (firstExternalFinding !== undefined) throw firstExternalFinding;
 
   const bindings = new Map<string, ByteSequence>();
-  for (const binding of records(manifest.bindings)) {
+  for (const [index, binding] of records(manifest.bindings).entries()) {
     closed(binding, "Binding", "documentPath resourceId assetId resourceKind");
     const documentPath = requiredString(binding.documentPath);
     const resourceKind = requiredString(binding.resourceKind);
@@ -4184,7 +4190,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     if (asset === undefined || registry === undefined || registry.kind !== resourceKind || bindings.has(key)) invalid("Missing or ambiguous Manifest binding target.");
     const resource = registry.resources.get(resourceId);
     if (resource === undefined || !matchesAssetDeclaration(resource, asset.descriptor, asset.data.byteLength)) {
-      invalid("Binding resource disagrees with the packaged asset.");
+      throw new ManifestBindingError(resourceId, index);
     }
     bindings.set(key, asset.data);
   }

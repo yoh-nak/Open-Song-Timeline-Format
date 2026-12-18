@@ -554,6 +554,8 @@ Supplying both required files verifies their declared digests. If the Production
 
 A local binding belongs to a specific document and resource kind. The reviewed Package C opening report also checks declared Core resources and the recognized Portable DSP and Musical Expression companion resources in the current package edition. When the same resource ID appears in all three, a binding to the DSP resource clears only the DSP finding. The report still identifies the outstanding document paths for Core and Musical Expression.
 
+A local binding can exist while the resource declaration and embedded asset disagree. For a checked resource, an inconsistent digest, media type, purpose or byte length produces `SDK.INVALID_MANIFEST` with the binding's `/bindings/{index}` pointer in `manifest.json` and the document resource ID. A separately verified Score overview and the original archive identity remain available. Edition read, edit, preview and rendering stay blocked until the binding can be checked again.
+
 [Acceptance replay](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.

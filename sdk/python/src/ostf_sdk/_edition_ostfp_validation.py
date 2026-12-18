@@ -11,7 +11,7 @@ from ._implementation_profile import validate_reproducibility_graph
 from ._json import parse_json
 from ._package import (
     OstfpCoreResourceStructureDiagnostic, OstfpInspection, _CompanionProfileError, _ExternalAssetError,
-    _MemberDeclarationError, _MemberIdentityError, _inspect_edition_ostfp_for_validation,
+    _ManifestBindingError, _MemberDeclarationError, _MemberIdentityError, _inspect_edition_ostfp_for_validation,
 )
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory
 from ._validation import _inspect_core_take_groups
@@ -94,6 +94,8 @@ def _validate_edition_ostfp(
             member_path, target_id = "manifest.json", error.asset_id
         elif isinstance(error, _CompanionProfileError):
             member_path, target_id = error.member_path, error.document_id
+        elif isinstance(error, _ManifestBindingError):
+            member_path, target_id = "manifest.json", error.resource_id
         elif isinstance(error, _MemberDeclarationError):
             member_path, target_id = "manifest.json", error.target_id
         elif isinstance(error, _MemberIdentityError):

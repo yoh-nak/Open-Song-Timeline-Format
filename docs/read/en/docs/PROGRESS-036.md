@@ -473,6 +473,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+C ABI 1, Python and JavaScript returned the same code, resource ID and binding location for three local binding cases with a mismatched hash, media type or byte length. Exact source retention and the verified Score overview stayed available. Edition reading, editing, preview and rendering were blocked.
+
 The native-reader matrix now requires relocated recovery and the three-language opening report to identify the same archive and verified external files. It checks that a binding for one document does not affect another document with the same resource ID. Earlier release evidence still verifies with its existing criteria. The four API indexes reported stale by the Ubuntu documentation job were regenerated.
 
 The relocated Package C replay now compares remaining local binding findings with the scripting fixture after external recovery. On Windows x64, five cases, two input controls, two buffer-overlap controls and local-file rechecks passed.

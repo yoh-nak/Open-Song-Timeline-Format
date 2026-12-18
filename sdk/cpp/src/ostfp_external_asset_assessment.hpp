@@ -5,6 +5,7 @@
 #include "ostfp_manifest_verification.hpp"
 
 #include <string_view>
+#include <unordered_map>
 
 namespace ostf::detail {
 
@@ -47,6 +48,8 @@ struct OpeningAssetContext {
     std::string scoreSha256;
     std::optional<std::string> productionSha256;
     std::vector<OstfpResourceBinding> bindings;
+    std::unordered_map<std::string, OstfpMemberDeclaration> localAssets;
+    std::optional<std::size_t> invalidBindingIndex;
     bool hasProductionAssetBindings = false;
     bool mayHaveRetainedRender = false;
     std::optional<std::vector<OpeningRetainedAudioCandidate>> retainedAudioCandidates;

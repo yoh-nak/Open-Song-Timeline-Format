@@ -55,7 +55,7 @@ def with_opaque_companion(archive, role, required, *, family="org.example.layout
 
 
 
-def with_shared_resource_id(archive, *, bind_dsp):
+def with_shared_resource_id(archive, *, bind_dsp, dsp_metadata=None):
     """Keep the same resource ID in distinct local document namespaces."""
     output = BytesIO()
     with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
@@ -80,7 +80,7 @@ def with_shared_resource_id(archive, *, bind_dsp):
         dsp = json.loads(incoming.read(dsp_descriptor["path"]))
         dsp["score"].update(score_pin)
         dsp["productionSha256"] = production_descriptor["sha256"]
-        dsp["resources"].append(resource)
+        dsp["resources"].append({**resource, **(dsp_metadata or {})})
         dsp_bytes = json.dumps(dsp).encode()
         dsp_descriptor["sha256"] = sha256(dsp_bytes).hexdigest()
         expression_path = "expression.json"
@@ -356,8 +356,32 @@ def main():
             assert report["operations"]["preserve"]["status"] == "ready"
         shared_ids[case] = (changed, changed_pin, native_report, script_report)
 
+    mismatched_bindings = {}
+    with ZipFile(BytesIO(archive)) as packaged:
+        binding_index = len(json.loads(packaged.read("manifest.json"))["bindings"])
+    expected_binding_finding = {
+        "code": "SDK.INVALID_MANIFEST", "cause": "Binding resource disagrees with the packaged asset.",
+        "memberPath": "manifest.json", "pointer": f"/bindings/{binding_index}", "targetId": "shared-state",
+    }
+    for field, bad_value in (("sha256", "0" * 64), ("mediaType", "application/json"), ("byteLength", 13)):
+        case = f"binding-{field}"
+        changed = with_shared_resource_id(archive, bind_dsp=True, dsp_metadata={field: bad_value})
+        changed_pin = sha256(changed).hexdigest()
+        native_report = read(reviewed, (changed, len(changed), c.byref(verified), 1, c.byref(limit),
+                                        changed_pin.encode("ascii"), 64))
+        script_report = preflight_edition_ostfp(changed, script_limits, external_assets={"required-preset": preset},
+                                                include_score_overview=True, expected_archive_sha256=changed_pin)
+        for report in (native_report, script_report):
+            assert report["findings"] == [expected_binding_finding], (case, report["findings"])
+            assert report["originalIdentity"] == {"sha256": changed_pin, "byteLength": len(changed)}
+            assert report["operations"]["preserve"]["status"] == "ready"
+            assert report["operations"]["readScore"]["status"] == "ready"
+            assert all(report["operations"][op]["status"] == "blocked"
+                       for op in ("read", "edit", "preview", "offlineRender", "realTime"))
+        mismatched_bindings[case] = (changed, changed_pin, native_report, script_report)
+
     encoded_archives = {kind: [b64encode(blob).decode("ascii"), pin]
-                        for kind, (blob, pin, _, _) in (embedded | opaque | shared_ids).items()}
+                        for kind, (blob, pin, _, _) in (embedded | opaque | shared_ids | mismatched_bindings).items()}
     javascript = json.loads(subprocess.check_output([
         "node", str(Path(__file__).with_name("reviewed-opening-js.mjs")), str(args.javascript_sdk.resolve()),
         str(args.archive.resolve()), str(args.preset.resolve()), pin.decode("ascii"), replacement.hex(), *extra_inputs,
@@ -387,7 +411,7 @@ def main():
             expected["operations"] = {**expected["operations"], "read": first["operations"]["read"]}
         assert expected == first, (case, "C and script reports diverged", expected, first)
     assert stale["findings"] == python["stale"]["findings"] == javascript["stale"]["findings"]
-    for kind, (_, _, native_report, script_report) in embedded.items():
+    for kind, (_, _, native_report, script_report) in (embedded | mismatched_bindings).items():
         javascript_report = javascript["embedded"][kind]
         assert javascript_report["findings"] == script_report["findings"]
         assert shared(native_report) == shared(script_report) == shared(javascript_report), kind
@@ -478,6 +502,7 @@ def main():
         "embeddedDigestFailures": {kind: shared(embedded[kind][2]) for kind in ("score", "documents", "assets")},
         "opaqueCompanions": {case: shared(report) for case, (_, _, report, _) in opaque.items()},
         "sharedResourceIds": {case: shared(report) for case, (_, _, report, _) in shared_ids.items()},
+        "mismatchedBindings": {case: shared(report) for case, (_, _, report, _) in mismatched_bindings.items()},
         "embeddedSizeFailures": {case: shared(embedded[case][2]) for case in ("asset-size", "asset-size-and-digest")},
         **playback_evidence,
         **({"multipleAssets": multi_evidence} if multi_evidence else {}),

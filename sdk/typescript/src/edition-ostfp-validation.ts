@@ -7,7 +7,7 @@ import { inspectEditionGenerationContext } from "./generation_exchange.js";
 import { validateReproducibilityGraph } from "./implementation-profile.js";
 import { parseJson } from "./json.js";
 import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
-import { inspectEditionOstfpForValidation, CompanionProfileError, ExternalAssetError, MemberDeclarationError, MemberIdentityError } from "./package.js";
+import { inspectEditionOstfpForValidation, CompanionProfileError, ExternalAssetError, ManifestBindingError, MemberDeclarationError, MemberIdentityError } from "./package.js";
 import type { OstfpInspection } from "./package.js";
 import { inspectCoreTakeGroups } from "./validation.js";
 import type { OstfpLimits } from "./zip.js";
@@ -86,12 +86,13 @@ async function validateCapturedEditionOstfp(
     const rejected = externalFindings?.[0] ?? error;
     const external = rejected instanceof ExternalAssetError ? rejected : undefined;
     const companion = rejected instanceof CompanionProfileError ? rejected : undefined;
+    const binding = rejected instanceof ManifestBindingError ? rejected : undefined;
     const member = rejected instanceof MemberDeclarationError ? rejected : undefined;
     const identity = rejected instanceof MemberIdentityError ? rejected : undefined;
     return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: rejected.diagnostic,
-      errorMemberPath: external || member ? "manifest.json" : companion?.memberPath ?? memberPath,
+      errorMemberPath: external || binding || member ? "manifest.json" : companion?.memberPath ?? memberPath,
       errorPointer: rejected.pointer ?? null }),
-      targetId: external?.assetId ?? companion?.documentId ?? member?.targetId ?? identity?.targetId ?? null,
+      targetId: external?.assetId ?? binding?.resourceId ?? companion?.documentId ?? member?.targetId ?? identity?.targetId ?? null,
       ...(identity === undefined ? {} : { manifestPointer: identity.manifestPointer }) };
   }
   return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: null,
