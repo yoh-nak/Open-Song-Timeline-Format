@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalN": {
+    "branch": "develop",
+    "verifiedCommit": "29a4e65be452502afe5052abb17ec45f5cdafeeb",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --nasal-n in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/nasal-n.md",
+    "checks": "Windows check_nasal_n.py, check_nasal.py, check_sibilant.py, check_legato.py, check_glottal.py passed. CLI mix and links checked. m-only comparison with 2c6e10acf was byte-identical.",
+    "result": "Matched mame/mane lead examples. Second consonants 349.237/349.238 Hz. Fifth-to-third harmonic ratios -22.33/+15.70 dB. Strict refusal, partial/full equality and lower reuse verified.",
+    "unverified": "No listening, intelligibility, context-based text conversion, commercial engine or real-time claims.",
+    "next": "Run python examples/sdk/offline-singing/check_nasal_n.py with sdk/python/src on PYTHONPATH. Develop opt-in delayed vibrato for sustained vowels while preserving explicit pitch curves, short notes and checkpoint equality."
+  },
   "offlineSingingNasalM": {
     "branch": "develop",
     "verifiedCommit": "322cee4daaf6382a69a49a89977c5f9ef773232d",

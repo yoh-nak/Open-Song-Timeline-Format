@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[鼻音 m と n の比較](../examples/sdk/offline-singing/nasal-n.md) を develop の 29a4e65be で検証。Windows で check_nasal_n.py と関連4件が通過。「まめ」「まね」の2音目は349.237、349.238 Hz。第5倍音と第3倍音の比は−22.33、＋15.70 dB。下声再利用・差分合成を確認。旧版の m とWAV一致。聴感・明瞭度・リアルタイムは未検証。次は長い母音の途中から緩やかに入るビブラートを検証する。
+
 [鼻音 m と前後の母音](../examples/sdk/offline-singing/nasal.md) を develop の 322cee4da で検証。Windows で check_nasal.py と関連4件が通過。「さあ前へ」の m は中央60 msで391.99 Hz。2種類の歌声、短い先行音、休符、再開と差分合成を確認。音量を合わせた比較用WAVを生成。聴感・明瞭度・リアルタイムは未検証。次は歯茎鼻音 n と m の音色を分け、母音への接続を検証する。
 
 [子音 s と母音の接続](../examples/sdk/offline-singing/sibilant.md) を develop の 6090b802e で検証。Windows で check_sibilant.py と関連4件が通過。「さ」「せ」の母音開始を保持し、子音の帯域分布、休符、母音先頭からの再合成と差分合成を確認。主旋律の実効音量をそろえた試聴例を生成。自然さ・明瞭度・リアルタイムは未検証。次は有声の鼻音 m と母音への接続を実装する。
