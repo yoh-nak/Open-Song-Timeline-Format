@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPalatalK": {
+    "branch": "develop",
+    "verifiedCommit": "dfe74d9ee0bf62fb842af577cdabfc4a20650d72",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --velar-k --palatal-k in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/palatal-k.md",
+    "checks": "check_palatal_k.py, check_velar_k.py, check_nasal_closure.py, relative guide links and anchors passed",
+    "result": "48 kHz kaka/kakya second vowel frame 78000. Early H6+7/H2+3 power ratio -21.90/-5.95 dB. Peak kʲa period estimate error 0.953 Hz or less at 15–85 ms sampled every 5 ms. Plain k identity, compact pitch, strict diagnostics, checkpoint, exact partial mix and unchanged ko burst in voice.ostf.",
+    "unverified": "Listening, kana inference, broader languages, external engines and real time. No SDK API or specification change.",
+    "next": "Run python examples/sdk/offline-singing/check_palatal_k.py with sdk/python/src on PYTHONPATH. Develop timed IPA t and compare its burst with k on identical gates."
+  },
   "offlineSingingVelarK": {
     "branch": "develop",
     "verifiedCommit": "fc545944132e9d2bbaf6e2eaf4505f8117eee670",
