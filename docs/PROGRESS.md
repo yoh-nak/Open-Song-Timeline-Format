@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[語尾の声と息](../examples/sdk/offline-singing/soft-ending.md) を develop の 6570711e5 で検証。check_soft_ending.py で3母音6区間の音程差0.58セント未満、音量差0.64 dB未満。75 msの母音、下声と差分ミックスの一致を確認。声帯音源と強弱の回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_soft_ending.py を実行し、休符直後の母音の立ち上がりを改善する。
+
 [歌唱の強弱と語尾](../examples/sdk/offline-singing/dynamics.md) を develop の a66e3a3f3 で検証。check_dynamics.py で「ふう、さむい」の最後の母音が終わる75〜35 ms前に−8.67 dB、5地点で音程差0.26セント未満。休符後のリセット、下声、差分ミックス、原点変更と既存WAVの一致を確認。両唇摩擦音、ビブラート、レガートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_dynamics.py を実行し、語尾の声帯波形と息の配分を調整する。
 
 [「ふ」の摩擦音](../examples/sdk/offline-singing/bilabial.md) を develop の 43add5755 で検証。check_bilabial.py で「ふふ」の母音からの再開、差分ミックス、明示的な ɯ → u 近似、二声の「ふう、さむい」の下声一致を確認。h、s、ビブラートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_bilabial.py を実行し、winter.ostf で強弱と語尾を比較する。

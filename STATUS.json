@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSoftEnding": {
+    "branch": "develop",
+    "verifiedCommit": "6570711e5c450e969968f8e138bcb076732ef593",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --phrase-dynamics --soft-ending in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/soft-ending.md",
+    "checks": "check_soft_ending.py, check_glottal.py, check_dynamics.py, prior shaped WAV SHA-256 equality, guide links and anchors passed",
+    "result": "48 kHz winter.ostf and a/e variants. Six 40 ms windows: absolute pitch delta <0.58 cents, level delta <0.64 dB. Final i H4–12/H1–3 delta -14.62 dB at 75–35 ms before end. Unchanged 75 ms vowel, lower PCM, prefix and exact incremental mix.",
+    "unverified": "Listening, linguistic generalization, third-party engines, real time and conversions. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_soft_ending.py with sdk/python/src on PYTHONPATH. Improve the initial voiced attack after a rest, protecting timed consonants, curves and incremental equality."
+  },
   "offlineSingingDynamics": {
     "branch": "develop",
     "verifiedCommit": "a66e3a3f33d48a15174f485208f555a80ffcfdae",
