@@ -473,6 +473,8 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado
 
+La matriz de lectores nativos exige que la recuperación trasladada y la apertura en tres lenguajes identifiquen el mismo archivo y los mismos recursos externos verificados. Comprueba que un vínculo no afecte a otro documento con el mismo ID. La evidencia de publicaciones anteriores conserva sus criterios originales. Se regeneraron los cuatro índices de API que la comprobación de Ubuntu marcó como obsoletos.
+
 La prueba trasladada de Package C compara ahora los diagnósticos de vínculos locales pendientes con el ejemplo de scripting tras la recuperación externa. En Windows x64 pasaron cinco casos, dos controles de entrada, dos controles de solapamiento de búfer y las comprobaciones de archivos locales.
 
 Package C ahora diagnostica las vinculaciones locales ausentes en recursos de Core, Portable DSP y Musical Expression. El caso con ID compartido devolvió tres diagnósticos sin vínculos y dos para Core y Expression tras añadir solo el vínculo de DSP. C ABI 1, Python y JavaScript coincidieron. La DLL anterior falló en esta nueva comprobación.

@@ -1,5 +1,6 @@
 {
   "singingPreview": {
+    "verifiedCommit": "1561be15da41c449aeb34ada4ef3a6c29a724121",
     "branch": "develop",
     "base": "e5995aea7",
     "scope": "OSTF 6.0.0 internal Python offline harmonic preview, no public API or schema change",
@@ -8,6 +9,30 @@
     "checked": "Windows Python examples/sdk/singing/check.py and preview.py, 24 gates, 120000 frames per mix, 24 MIDI lyrics",
     "unverified": "External editor import, native formats and perceptual quality",
     "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/singing/check.py, then add explicit timed phoneme support including consonant pre-roll."
+  },
+  "sdkNativeMatrixScopedBindingFindings": {
+    "baseCommit": "42a59e33a553b0600c33e31ab6e7de9e96c9b131",
+    "status": "verified-hosted-windows-and-ubuntu-macos-pending",
+    "source": [
+      "tools/verify_native_reader_matrix.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows local Release evidence satisfied the opt-in checks for remaining local binding findings, identical archive and recovered asset identities, and the two document-scoped fixture variants. Seven changed-or-missing evidence controls were refused. Archived SDK 1.1.24 runner evidence from Linux x64, Darwin arm64 and Windows x64 verified with its original flags and was refused under the new opt-in. Regenerated all four localized public API indexes identified by Ubuntu distribution job 154783804743.",
+    "scope": "Hosted matrix adds the opt-in; local replay of historical receipts does not retroactively require new fields.",
+    "next": "Verify the current native-reader and documentation jobs. Address any platform runner discrepancy before preparing the next formal candidate.",
+    "hosted": {
+      "run": 50191553617,
+      "jobIds": [
+        154789915785,
+        154789915965
+      ],
+      "scopedReportSha256": {
+        "windows": "9d21507f16903b33a2bfc90bb3af9439b0760bcff0d26599368d4928728b4cc5",
+        "ubuntu": "9d21507f16903b33a2bfc90bb3af9439b0760bcff0d26599368d4928728b4cc5"
+      },
+      "result": "Both native jobs passed the relocated installation step. Their reviewed asset identities and the unchanged scoped diagnostics are identical after independent aggregation."
+    },
+    "documentation": "Full local regeneration check and link validation passed on 792 reader pages and 107735 local links."
   },
   "notationD6113": {
     "verifiedCommit": "3b5d7d64064be537496b386782ad27675e1fa99b",
