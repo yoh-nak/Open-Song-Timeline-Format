@@ -887,6 +887,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             fast = _ease(3*room-1.5)
                             blend_amount += strength*(fast-blend_amount)
                             transition -= round(.5*transition*strength*fast*_ease(6*(1-room)))
+                        if (caps.get("vowelCore") and curve is None
+                                and following["resolvedNoteId"] not in curves):
+                            duration = stop-start
+                            # Protect the middle of a short vowel from the next
+                            # resonance. Ease in at 10–20 ms and out at 40–50 ms.
+                            strength = (_ease((duration-.010*RATE)/(.010*RATE))
+                                        * _ease((.050*RATE-duration)/(.010*RATE))
+                                        * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
+                            transition -= round(strength*max(0., transition-.45*duration))
+                            blend_amount += strength*(1-blend_amount)
                         if blend_amount:
                             blend_vowels = True
                             next_attenuation = (0., 0., 0.)
@@ -1341,6 +1351,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--vowel-core", action="store_true",
+                        help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
     parser.add_argument("--vowel-level", action="store_true",
@@ -1474,6 +1486,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.vowel_core and not args.brief_overlap:
+        parser.error("--vowel-core requires --brief-overlap")
     if args.brief_overlap and not args.short_vowels:
         parser.error("--brief-overlap requires --short-vowels")
     if args.vowel_level and not args.vowel_blend:
@@ -1655,6 +1669,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.vowel_core:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelcore/1",
+                    vowelCore=True)
     if args.brief_overlap:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefoverlap/1",
                     briefOverlap=True)
