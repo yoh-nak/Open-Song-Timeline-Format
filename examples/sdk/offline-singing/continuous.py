@@ -5,12 +5,14 @@ import json
 import math
 import struct
 import sys
+import zlib
 
 RATE = 48000
 VOWELS = {"a": (770, 1230, 2650), "i": (300, 2250, 3050), "u": (330, 860, 2300),
           "e": (490, 1960, 2800), "o": (500, 940, 2490), "ɯ": (350, 1300, 2350)}
 STATE = struct.Struct("<9dI")
 ONSET_STATE = struct.Struct("<9dII")
+GLOTTAL_STATE = struct.Struct("<9dIId")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
             endPitchModes=["hold-last-frame/1"],
             supportedIPA=[*VOWELS, "s"], formats=[dict(rateHz=RATE, channels=1, format="s16le")],
@@ -38,6 +40,23 @@ def coefficients(frequencies):
     return result
 
 
+def glottal_pulse(phase, air):
+    """Derivative of a raised-cosine opening and a faster closure, then a closed phase."""
+    opening, closing = .53, .135
+    if phase < opening:
+        angle = math.pi * phase / opening
+        flow = .5 * (1 - math.cos(angle))
+        pulse = math.sin(angle)
+    elif phase < opening + closing:
+        angle = math.pi * (phase - opening) / closing
+        flow = .5 * (1 + math.cos(angle))
+        pulse = -(opening / closing) * math.sin(angle)
+    else:
+        return 0.
+    # Balance the signed areas and gate aspiration by the instantaneous airflow.
+    return .30 * pulse + .045 * flow * air
+
+
 def render(job, caps=CAPS, vowels=VOWELS):
     if "endPitch" in job and job["endPitch"] not in caps["endPitchModes"]:
         raise ValueError("unsupported end pitch mode")
@@ -51,7 +70,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     diagnostics, checkpoints = [], []
     attack_limit = caps.get("postSAttackFrames", 0)
     codec = ONSET_STATE if attack_limit else STATE
-    initial = codec.pack(*([0.0]*9), 1977, *([0] if attack_limit else []))
+    glottal = caps["engineId"].startswith("glottal-")
+    initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
+    if glottal:
+        codec = GLOTTAL_STATE
+        initial = codec.pack(*([0.0]*9), initial_seed, 0, .06)
+    else:
+        initial = codec.pack(*([0.0]*9), initial_seed, *([0] if attack_limit else []))
     state = initial
     if "resume" in job:
         resume = job["resume"]
@@ -97,6 +122,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and stop < notes[following["resolvedNoteId"]]["startFrame"]):
                     # Never borrow from an earlier phone or attenuate the whole vowel.
                     release = min(ahead, caps["preSReleaseFrames"], (stop-start)//2)
+        if glottal and symbol in vowels and (
+                ordinal + 1 == len(events) or events[ordinal+1]["startFrame"] > stop):
+            release = min(864, (stop-start)//2)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
@@ -121,28 +149,37 @@ def render(job, caps=CAPS, vowels=VOWELS):
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             step = hz / RATE
             phase = (phase + step) % 1
-            gain += ((0 if symbol == "s" or frame >= end else 1) - gain) * .012
+            gain += ((0 if symbol == "s" or frame >= end else 1) - gain) * (.004 if glottal else .012)
             if release and frame >= stop - release:
                 # Ease the voiced excitation down. Leave the resonators and noise clock running.
                 remaining = (stop - frame - 1) / release
                 gain = min(gain, remaining * remaining * (3 - 2 * remaining))
-            # A sawtooth source drives three resonances. Keep filter
-            # history and oscillator phase across adjacent events, even at note changes.
-            saw = 2*phase - 1
-            if phase < step:
-                saw += (1 - phase/step)**2
-            elif phase > 1 - step:
-                saw -= (1 + (phase-1)/step)**2
+            if glottal:
+                seed = (1664525*seed + 1013904223) & 0xffffffff
+                drive = glottal_pulse(phase, seed / 2**31 - 1)
+            else:
+                drive = 2*phase - 1
+                if phase < step:
+                    drive += (1 - phase/step)**2
+                elif phase > 1 - step:
+                    drive -= (1 + (phase-1)/step)**2
             excitation = gain
             if frame < start + attack:
                 # Ease only the new voiced component, preserving residual energy and phase.
                 t = (frame - start + 1) / attack
                 excitation = entry_gain + (gain - entry_gain) * t*t*(3 - 2*t)
-            pulse = saw * excitation if frame < end else 0
+            pulse = drive * excitation if frame < end else 0
             y1, y2 = a*y1 - b*y2 + c*pulse, y1
             z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
             sample = 3.4 * (y1 + .7*z1 + .4*w1)
+            if glottal:
+                # Track vocal energy smoothly without boosting a quiet release indefinitely.
+                power = history[1]
+                tau = .018 if sample*sample > power else .065
+                power += (sample*sample - power) / (tau * RATE)
+                history[1] = power
+                sample *= .48 / math.sqrt(.0225 + power)
             if symbol == "s" and frame < end:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
                 white = seed / 2**31 - 1
@@ -169,6 +206,8 @@ if __name__ == "__main__":
                         help="ease voiced excitation before the next lyric's leading IPA s")
     parser.add_argument("--soft-onset", action="store_true",
                         help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
+    parser.add_argument("--glottal", action="store_true",
+                        help="use asymmetric glottal pulses, airflow noise and eased phrase edges")
     args = parser.parse_args()
     vowels = VOWELS
     if args.singer:
@@ -184,6 +223,11 @@ if __name__ == "__main__":
     if args.soft_onset:
         caps = dict(caps, postSAttackFrames=RATE * 6 // 1000,
                     range=dict(caps["range"], stateFormat="formant-onset-state-le/1"))
+    if args.glottal:
+        caps = dict(caps, engineId="glottal-" + caps["engineId"],
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames", caps["timing"]["lookaheadFrames"]),
+                    timing=dict(caps["timing"], lookaheadFrames=max(864, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], mode="bounded-lookahead/1", stateFormat="glottal-state-le/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
