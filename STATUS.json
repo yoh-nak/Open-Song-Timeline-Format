@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelContext": {
+    "branch": "develop",
+    "verifiedCommit": "64db1e1c7bfe68369551198bf98fd51f24dc9b58",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_vowel_context.py",
+    "guide": "examples/sdk/offline-singing/vowel-context.md",
+    "checks": "check_vowel_context.py prepare, listen and verify, check_air_handoff.py regression, four matched WAV pairs, links and measured table checked.",
+    "result": "Partial stems, checkpoints and mix matched full renders. A4 /pu/ had no central 3 ms dip. The 4.45 dB result used stale F4 /pa/ state. From /p/ to phrase end, air handoff reduced 15 of 75 dips and left 60 unchanged. Largest remaining dip 1.52 dB at G3 /pi/.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines, conversion and real time. No engine, SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vowel_context.py context-demo. Check G3 /pi/ with pitch-period windows."
+  },
   "offlineSingingAirHandoff": {
     "branch": "develop",
     "verifiedCommit": "82e4f71f6c3fb1c0460f95f12a7f5db7cdf965dd",
