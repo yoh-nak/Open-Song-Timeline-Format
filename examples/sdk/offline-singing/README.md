@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[0.2 · 能力照会と遅延補正 / Capabilities and latency / Capacidades y latencia / 能力与延迟](negotiation.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 
 [Core 6.0.0](../../../spec/6.0/SPECIFICATION.md) · [Input](duet.ostf) · [Host](host.py) · [Adapter](../../../sdk/python/src/ostf_sdk/_offline_singing.py) · [Python probe](tone.py) · [Node probe](harmonic.mjs) · [Checks](check.py)

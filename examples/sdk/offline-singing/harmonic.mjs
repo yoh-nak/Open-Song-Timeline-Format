@@ -1,33 +1,70 @@
 // Independent process. Only IPA a is in this probe's inventory.
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 const r = JSON.parse(readFileSync(0, "utf8"));
-if (r.protocol !== "offline-singing/0.1") throw Error("protocol");
-const { pcm, protocol, requestId } = r;
-const samples = Buffer.alloc(2 * pcm.frameCount);
-const diagnostics = [];
-for (const e of r.phonemes) {
-  if (e.alphabet !== "ipa" || e.symbol !== "a") {
-    diagnostics.push({ code: "unsupported-phoneme", eventId: e.id, action: "silence",
-      alphabet: e.alphabet, symbol: e.symbol });
-    continue;
-  }
-  const note = r.notes.find(n => n.id === e.resolvedNoteId);
-  const curve = r.pitchCurves.find(c => c.targetNoteId === note.id);
-  let phase = 0, index = 0;
-  for (let f = e.startFrame; f < e.endFrame; ++f) {
-    let cents = 0;
-    if (curve && f >= note.startFrame && f < note.endFrame) {
-      const points = curve.points;
-      while (points[index + 1]?.frame <= f) ++index;
-      const a = points[index], b = points[index + 1];
-      cents = a.value;
-      if (b && f > a.frame && curve.interpolation === "linear")
-        cents += (b.value - a.value) * (f - a.frame) / (b.frame - a.frame);
-    }
-    phase += 2 * Math.PI * 440 * 2 ** ((note.midi - 69 + cents / 100) / 12) / pcm.rateHz;
-    const v = 8000 * Math.sin(phase) + 2000 * Math.sin(2 * phase);
-    samples.writeInt16LE(Math.round(v), 2 * (f - pcm.startFrame));
-  }
+const caps = { protocol: "offline-singing/0.2", operation: "capabilities", engineId: "harmonic/1",
+  supportedIPA: ["a"], formats: [{ rateHz: 48000, channels: 1, format: "s16le" }],
+  timing: { latencyFrames: 256, lookaheadFrames: 64, tailFrames: 960 } };
+const negotiated = r.protocol === caps.protocol;
+if (negotiated && r.operation === "capabilities") {
+  console.log(JSON.stringify(caps));
+} else {
+  if (negotiated ? r.operation !== "render" || !isDeepStrictEqual(r.capabilities, caps)
+                 : r.protocol !== "offline-singing/0.1") throw Error("protocol or capability mismatch");
+  render();
 }
-console.log(JSON.stringify({ protocol, requestId, pcm, voiceId: r.voice.id,
-  supportedIPA: ["a"], diagnostics, audio: samples.toString("base64") }));
+
+function render() {
+  const { pcm, protocol, requestId } = r;
+  const samples = Buffer.alloc(2 * pcm.frameCount);
+  const diagnostics = [];
+  for (const e of r.phonemes) {
+    if (e.alphabet !== "ipa" || e.symbol !== "a") {
+      diagnostics.push({ code: "unsupported-phoneme", eventId: e.id, action: "silence",
+        alphabet: e.alphabet, symbol: e.symbol });
+      continue;
+    }
+    const note = r.notes.find(n => n.id === e.resolvedNoteId);
+    const curve = r.pitchCurves.find(c => c.targetNoteId === note.id);
+    let phase = 0, index = 0;
+    for (let f = e.startFrame; f < e.endFrame; ++f) {
+      let cents = 0;
+      if (curve && f >= note.startFrame && f < note.endFrame) {
+        const points = curve.points;
+        while (points[index + 1]?.frame <= f) ++index;
+        const a = points[index], b = points[index + 1];
+        cents = a.value;
+        if (b && f > a.frame && curve.interpolation === "linear")
+          cents += (b.value - a.value) * (f - a.frame) / (b.frame - a.frame);
+      }
+      phase += 2 * Math.PI * 440 * 2 ** ((note.midi - 69 + cents / 100) / 12) / pcm.rateHz;
+      const v = 8000 * Math.sin(phase) + 2000 * Math.sin(2 * phase);
+      samples.writeInt16LE(Math.round(v), 2 * (f - pcm.startFrame));
+    }
+  }
+  const reply = { protocol, requestId, pcm, voiceId: r.voice.id, supportedIPA: ["a"], diagnostics };
+  let output = samples;
+  if (negotiated) {
+    const { latencyFrames, lookaheadFrames, tailFrames } = caps.timing;
+    const n = pcm.frameCount;
+    output = Buffer.alloc(2 * (latencyFrames + n + tailFrames));
+    // Synthetic delay and a fading replay of the final sample window.
+    // The preview limiter can inspect future body samples; it never shifts the clock.
+    for (let i = 0; i < n; ++i) {
+      let peak = 0;
+      for (let j = i; j <= Math.min(n - 1, i + lookaheadFrames); ++j)
+        peak = Math.max(peak, Math.abs(samples.readInt16LE(2 * j)));
+      const gain = peak > 8000 ? 8000 / peak : 1;
+      output.writeInt16LE(Math.round(samples.readInt16LE(2 * i) * gain), 2 * (latencyFrames + i));
+    }
+    const width = Math.min(n, 256);
+    if (samples.readInt16LE(2 * (n - 1)) !== 0) {
+      for (let i = 0; i < tailFrames; ++i) {
+        const sample = output.readInt16LE(2 * (latencyFrames + n - width + i % width));
+        output.writeInt16LE(Math.round(sample * (1 - (i + 1) / tailFrames)), 2 * (latencyFrames + n + i));
+      }
+    }
+    Object.assign(reply, { timing: caps.timing, engineId: caps.engineId });
+  }
+  console.log(JSON.stringify({ ...reply, audio: output.toString("base64") }));
+}

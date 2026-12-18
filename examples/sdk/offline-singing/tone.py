@@ -7,7 +7,7 @@ import sys
 
 
 def render(r):
-    if r["protocol"] != "offline-singing/0.1":
+    if r["protocol"] not in ("offline-singing/0.1", "offline-singing/0.2"):
         raise ValueError("protocol")
     shape = r["pcm"]
     audio = bytearray(shape["frameCount"] * 2)
@@ -44,4 +44,18 @@ def render(r):
 
 
 if __name__ == "__main__":
-    print(json.dumps(render(json.load(sys.stdin))))
+    request = json.load(sys.stdin)
+    caps = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="tone/1",
+                supportedIPA=["s", "a"], formats=[dict(rateHz=48000, channels=1, format="s16le")],
+                timing=dict(latencyFrames=0, lookaheadFrames=0, tailFrames=0))
+    if request["protocol"] == "offline-singing/0.1":
+        reply = render(request)
+    elif request["protocol"] != caps["protocol"]:
+        raise ValueError("unsupported protocol")
+    elif request["operation"] == "capabilities":
+        reply = caps
+    elif request["operation"] == "render" and request["capabilities"] == caps:
+        reply = dict(render(request), timing=caps["timing"], engineId=caps["engineId"])
+    else:
+        raise ValueError("stale negotiation")
+    print(json.dumps(reply))
