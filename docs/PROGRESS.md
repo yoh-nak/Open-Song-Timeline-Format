@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[歌声切替と再発音](../examples/sdk/offline-singing/mixed-curve.md) を develop の bad298b89 で検証。5言語スコアで「sí」から「雨」への近似後の基音低下が30.08→8.25 dB。3地点の再開、コーラス、差分合成、歌声を戻したミックス、check_curve_join.py も通過。発音・自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mixed_curve.py を実行し、近似しない i → y の高音移行を調べる。
+
 [ピッチカーブの接続](../examples/sdk/offline-singing/curve-join.md) を develop の d0290666f で検証。日本語「み」の3音と等価な1音が2種類の歌声で一致。各8地点で音高を測定。1セントの段差、歌い直し、4地点の再開、差分ミックス、check_vowel_chain.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_curve_join.py を実行し、混在言語と歌声切替での接続・再発音を調べる。
 
 [連続する短音](../examples/sdk/offline-singing/vowel-chain.md) を develop の 5c2d7eff5 で検証。25 msの音を3つ挟んだ「み」の同音5分割と1音が2種類の歌声で一致。スコア8地点と合成器36地点で再開、差分ミックス、check_short_vibrato.py も通過。旧キャッシュは再生成。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_chain.py を実行し、指定ピッチカーブの境界を測る。

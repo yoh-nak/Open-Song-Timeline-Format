@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMixedCurve": {
+    "branch": "develop",
+    "verifiedCommit": "bad298b8970d05aa84a80e7084aeffa108726d3b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-join with --reattack",
+    "guide": "examples/sdk/offline-singing/mixed-curve.md",
+    "checks": "check_mixed_curve.py and check_curve_join.py passed. Measured table and guide links checked.",
+    "result": "Five-language fixture, extended to compact and back. Mapped Spanish i and Mandarin y reattack dip 30.08 to 8.25 dB at matching pitch. Unmarked and one-cent controls, 3 resumes, unchanged harmony, partial and restored mixes exact.",
+    "unverified": "Listening, pronunciation accuracy, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_mixed_curve.py. Check native high i to y transition with distinct formants."
+  },
   "offlineSingingCurveJoin": {
     "branch": "develop",
     "verifiedCommit": "d0290666f779efaf86d80b2f1831951a62894e70",
