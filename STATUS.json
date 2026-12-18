@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingZRelease": {
+    "branch": "develop",
+    "verifiedCommit": "bb61422bbde05888df65d89bda4f8b117c8da867",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-blend zblend2",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_wind_song.py and check_z_blend.py passed. 36 resumes, fresh versus partial mix, 3 leads and lower part. Manual 14-span boundary probe, links and comparison names checked.",
+    "result": "Peak RMS rise decreased in 20 comparisons at 4, 5, 8, 10, 12 ms. Extended ze 4.02 to 3.07 dB at 5 ms, lower 3.98 to 3.79. PCM outside final 30 ms of Japanese z and all checkpoints identical to prior render.",
+    "unverified": "Listening, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_wind_song.py wind-demo and inspect the voiced closure in ze ga."
+  },
   "offlineSingingWindZ": {
     "branch": "develop",
     "verifiedCommit": "1cd774005c17313469a09808bd9ea6468e6524b0",
