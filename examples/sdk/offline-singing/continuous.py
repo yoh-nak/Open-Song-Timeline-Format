@@ -768,8 +768,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         semivowels["w"] = (.86*f1, .82*f2, .95*f3)
     slide_phones.update(semivowels)
     base_format = state_format.removesuffix("+nasal-slide/1")
-    palatal = base_format.endswith("+palatal/1")
-    base_format = base_format.removesuffix("+palatal/1")
+    sh_entry = base_format.endswith("+palatal/2")
+    palatal = sh_entry or base_format.endswith("+palatal/1")
+    base_format = base_format.removesuffix("+palatal/2" if sh_entry else "+palatal/1")
     entry = base_format in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1")
     dynamics = entry or base_format == "glottal-phrase-state-le/1"
     soft_end = "-softend" in caps["engineId"]
@@ -1451,7 +1452,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             run_frames = close_end-close_start
             entry_support = (air_weight*_ease((source[1]-1200)/500.)
                              if onset and caps.get("voicedEntry") else 0.)
-            if breath and caps.get("sEntry"):
+            after_sh = sh_entry and history[palatal_index] == 2 and symbol == "i"
+            if after_sh:
+                entry_support = .70*_ease(air_in/576.)
+            elif breath and caps.get("sEntry"):
                 # The saved /s/ duration also drives the incoming noise.
                 # Keep the release intact and bring the vowel forward gradually.
                 entry_support = .70*_ease(breath/576.)*_ease((source[1]-1200)/500.)
@@ -1825,7 +1829,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Let the high fundamental emerge through the onset air.
                     # Preserve the breath clock and the release slope.
                     advance = .60*entry_support*_ease((hz-600.)/200.)
-                    if breath and caps.get("sResonance"):
+                    if after_sh or (breath and caps.get("sResonance")):
                         # A harmonic already near F2 supplies a strong attack.
                         # Track the sounding pitch throughout a bend.
                         distance = min(abs(2*hz-source[1]), abs(3*hz-source[1]))
@@ -1991,6 +1995,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[3] += stop-start
         if palatal:
             history[palatal_index] = int((fronted or sh or palatal_h) and air_out > 0)
+            if sh_entry and sh and air_out:
+                # Version 2 distinguishes /ɕ/ from other palatal releases.
+                history[palatal_index] = 2
         if z_blend:
             history[z_index] = round(into_z*(255 if voiced_smooth else 1))
         if rest_entry:
@@ -2428,7 +2435,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-palatal/1",
                     supportedIPA=[*caps["supportedIPA"], "kʲ"])
     if args.palatal_k or args.affricate_tch or args.fricative_sh or args.palatal_h:
-        caps = dict(caps, range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+palatal/1"))
+        suffix = "+palatal/2" if args.fricative_sh and args.close_support else "+palatal/1"
+        caps = dict(caps, range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + suffix))
     if args.nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-slide/1"))
@@ -2633,6 +2641,8 @@ if __name__ == "__main__":
     if args.sibilant and args.close_support:
         caps = dict(caps, sEntry=True, sResonance=True,
                     engineId=caps["engineId"].removesuffix("/1") + "-sentry2/1")
+    if args.fricative_sh and args.close_support:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shentry/1")
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

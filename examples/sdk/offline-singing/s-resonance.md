@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --sibilant + --close-support
 
+[し と sí / Comparing し and sí / Comparar し y sí / 对比 し 和 sí](shi-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_s_resonance.py) · [Engine](continuous.py) · [Fixed pitch](s-entry.md) · [Index](README.md)
