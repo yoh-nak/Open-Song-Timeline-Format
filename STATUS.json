@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFallingCarry": {
+    "branch": "develop",
+    "verifiedCommit": "efcfb13177a54e1856740fedba5df677a1cfccdf",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --falling-carry",
+    "guide": "examples/sdk/offline-singing/falling-carry.md",
+    "checks": "check_falling_carry.py prepare and verify passed for 3 leads, 12 additional descents, 21 controls, six restarts, lower reuse and incremental mix. Minimal capabilities and six matched WAVs, guide links and table checked.",
+    "result": "E5 to F4 glide 48 to 62.5 ms. All three profiles reduced peak pitch step and level span. Five of twelve extra descents increased level span by up to 0.094 dB.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_falling_carry.py fall-demo. Inspect consecutive rising and falling sustained vowels."
+  },
   "offlineSingingCarryFocus": {
     "branch": "develop",
     "verifiedCommit": "7fa86d4ed8a068a6dbe9b4d3e3dd697a93185d97",
