@@ -178,7 +178,7 @@ def _syllable_slide(left, right, notes, curves, vowels):
     return length, 100*delta
 
 
-def _consonant_offset(left, right, notes, curves, phones, smooth=False):
+def _consonant_weight(left, right, notes, phones, smooth):
     """Carry the departing voiced pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
     # A short voiced tap can move between pitches without restarting the
@@ -191,16 +191,57 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False):
             or not minimum <= end-start <= RATE//4):
         return 0.
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
-    if (a["id"] in curves or b["id"] in curves or a["endFrame"] != end
-            or b["startFrame"] != end or start <= a["startFrame"]):
-        return 0.
-    offset = 100*(a["midi"]-b["midi"])
-    if abs(offset) > 1200:
+    if a["endFrame"] != end or b["startFrame"] != end or start <= a["startFrame"]:
         return 0.
     if smooth:
         ramp = .006 if short_tap else .032
-        offset *= _ease((end-start-minimum)/(ramp*RATE))*_ease((RATE//4-end+start)/(.030*RATE))
-    return offset
+        return _ease((end-start-minimum)/(ramp*RATE))*_ease((RATE//4-end+start)/(.030*RATE))
+    return 1.
+
+
+def _consonant_offset(left, right, notes, curves, phones, smooth=False):
+    if left["resolvedNoteId"] in curves or right["resolvedNoteId"] in curves:
+        return 0.
+    weight = _consonant_weight(left, right, notes, phones, smooth)
+    if not weight:
+        return 0.
+    a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
+    offset = 100*(a["midi"]-b["midi"])
+    return offset*weight if abs(offset) <= 1200 else 0.
+
+
+def _tap_bend(left, right, notes, curves, phones):
+    """Offsets relative to the receiving note, only for a voiced pre-note tap."""
+    if right["symbol"] != "ɾ":
+        return 0., 0.
+    a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
+    outgoing, incoming = curves.get(a["id"]), curves.get(b["id"])
+    if not (outgoing or incoming):
+        return 0., 0.
+    for note, curve in ((a, outgoing), (b, incoming)):
+        if curve and (curve["points"][0]["frame"] != note["startFrame"]
+                      or curve["points"][-1]["frame"] > note["endFrame"]):
+            return 0., 0.
+    cut = right["startFrame"]
+    departure = 0.
+    if outgoing:
+        # The last sounding sample is before cut. A step at cut belongs
+        # to the following interval. A linear segment reaches its limit.
+        points = outgoing["points"]
+        p = points[0]
+        departure = p["value"]
+        for q in points[1:]:
+            if q["frame"] >= cut:
+                if outgoing["interpolation"] == "linear":
+                    departure += (q["value"]-departure)*(cut-p["frame"])/(q["frame"]-p["frame"])
+                break
+            p, departure = q, q["value"]
+    arrival = incoming["points"][0]["value"] if incoming else 0.
+    interval = 100*(a["midi"]-b["midi"]) + departure-arrival
+    if abs(interval) > 1200:
+        return 0., 0.
+    weight = _consonant_weight(left, right, notes, phones, True)
+    return interval*weight, arrival*weight
 
 
 def _tap_boundary(vowel, frames):
@@ -608,6 +649,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+friction-clock/1")
     voiced_smooth = state_format.endswith("+voiced-smooth/1")
     state_format = state_format.removesuffix("+voiced-smooth/1")
+    tap_curve = state_format.endswith("+tap-curve/1")
+    state_format = state_format.removesuffix("+tap-curve/1")
     tap_smooth = state_format.endswith("+tap-smooth/1")
     state_format = state_format.removesuffix("+tap-smooth/1")
     tap_carry = tap_smooth or state_format.endswith("+tap-carry/1")
@@ -733,6 +776,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if entry:
             reset += bytes(1)
         tap_vowels = tuple(sorted(vowels))
+    if tap_curve:
+        tap_pitch_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "d")
+        initial += bytes(8)
+        if entry:
+            reset += bytes(8)
     if reentry_slide:
         # Signed cents spanning the marked boundary, including a suffix resume.
         reentry_index = len(codec.unpack(initial)) - 10
@@ -827,6 +876,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         tap = symbol == "ɾ"
         tap_from = None
         tap_out = 0
+        tap_arrival = 0.
         into_z = False
         if sh or voiced_z or (shaped_s and symbol == "s"):
             # Local filters start and end inside the consonant. Checkpoints
@@ -1056,6 +1106,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 smooth = tap_smooth if phone == "ɾ" else (
                     voiced_smooth or phone in voiced_tracts or phone in semivowels)
                 carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth)
+                if tap_curve and phone == "ɾ" and (curve or following["resolvedNoteId"] in curves):
+                    carry, tap_arrival = _tap_bend(event, following, notes, curves, slide_phones)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
                 if reentry_slide and repeat_out and curve is None:
@@ -1328,6 +1380,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 cents += outgoing*_ease(.5+(frame-stop)/(2*REENTRY_HALF))
             if incoming_cents and frame < start+REENTRY_HALF:
                 cents -= incoming_cents*(1-_ease(.5+(frame-start)/(2*REENTRY_HALF)))
+            if tap_curve and tap and frame < note["startFrame"]:
+                cents += history[tap_pitch_index]
             if approach and frame < start + approach:
                 cents += history[-1] * (1 - _ease((frame-start)/approach))
             if motion:
@@ -1741,6 +1795,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
         if tap_carry:
             history[tap_index] = tap_out
+        if tap_curve:
+            history[tap_pitch_index] = tap_arrival
         if reentry_slide:
             history[reentry_index] = outgoing
         if mora_link:
@@ -1858,6 +1914,7 @@ if __name__ == "__main__":
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
     tap_mode = parser.add_mutually_exclusive_group()
+    parser.add_argument("--tap-curve", action="store_true", help="join authored pitches through a pre-note tap")
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
@@ -1919,6 +1976,8 @@ if __name__ == "__main__":
         parser.error("--high-vowels requires --glottal")
     if args.vibrato_level and not args.vibrato:
         parser.error("--vibrato-level requires --vibrato")
+    if args.tap_curve and not args.tap_smooth:
+        parser.error("--tap-curve requires --tap-smooth")
     if args.tap_smooth and not args.tap_r:
         parser.error("--tap-smooth requires --tap-r")
     if args.tap_carry and not args.tap_r:
@@ -2176,6 +2235,9 @@ if __name__ == "__main__":
     if args.tap_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapsmooth2/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-smooth/1"))
+    if args.tap_curve:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcurve/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-curve/1"))
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))

@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_short_tap.py) · [Engine](continuous.py) · [Duration](tap-smooth.md) · [Index](README.md)
+[Example](check_short_tap.py) · [Engine](continuous.py) · [Duration](tap-smooth.md) · [--tap-curve](tap-curve.md) · [Index](README.md)
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"

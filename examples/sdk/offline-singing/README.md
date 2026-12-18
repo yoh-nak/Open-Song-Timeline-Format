@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[舌音の音程 / Tap pitch / Afinación de la vibrante / 闪音音高](tap-curve.md)
+
 [さらさらと / Short taps / Vibrantes breves / 短闪音](short-tap.md)
 
 [高音の移行 / Upper register / Registro agudo / 高音过渡](high-round.md)
