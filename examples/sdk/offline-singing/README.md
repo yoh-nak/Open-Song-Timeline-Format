@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[ひゃ・ひゅ・ひょ / Palatal opening / Apertura palatal / 硬腭音过渡](opening.md)
+
 [ひの摩擦音 / Palatal friction / Fricción palatal / 硬腭擦音](palatal-h.md)
 
 [あおいそらへ / Blue sky duet / Dúo bajo el cielo azul / 蓝天二重唱](blue-sky.md)

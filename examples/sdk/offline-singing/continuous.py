@@ -755,6 +755,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         opening_frames = 0
         if palatal and history[palatal_index] and symbol in vowels and symbol != "i":
             opening_frames = min(RATE*56//1000, (stop-start)//2)
+            if caps.get("palatalOpening"):
+                # Leave at least two thirds of a short nucleus at its own resonances.
+                opening_frames = min(RATE*36//1000, (stop-start)//3)
             (pa, pb, pc), (pd, pe, pf), (pg, ph, pk) = coefficients(vowels["i"])
             py1, py2, pz1, pz2, pw1, pw2 = y1, y2, z1, z2, w1, w2
             y1 = y2 = z1 = z2 = w1 = w2 = 0.
@@ -819,6 +822,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 attack_level = .27/.66 * history[z_index] / (255 if voiced_smooth else 1)
                 z_ramp = min(RATE*22//1000, (stop-start)/2)
                 opening_span = min(RATE*32//1000, (stop-start)/2) if target else fall
+        open_h = palatal_h and target is not None and caps.get("palatalOpening") and following["symbol"] != "i"
+        if open_h:
+            # The next vowel already starts at i. Avoid i -> nucleus -> i at the join.
+            target = source
+            air_out = min(air_out, RATE*6//1000)
         if sh and target:
             target = vowels["i"]
             air_out = min(air_out, RATE*12//1000)
@@ -1179,6 +1187,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     closure = u*u*(3-2*u)
                     friction = .20 * ch1 * closure * t*t*(3-2*t)
                     pulse *= 1 - .35*closure
+                    if open_h:
+                        # Support the last breath without crossing the checkpoint.
+                        span = min(RATE//200, stop-start)
+                        pulse *= 1 + .55*_ease(min(stop-1-frame, frame-stop+span)/(span*.35))
             elif frame < start + air_in:
                 t = (frame-start+1) / air_in
                 voiced = t*t*(3-2*t)
@@ -1471,6 +1483,8 @@ if __name__ == "__main__":
                         help="render a single timed IPA t͡s with closure and sustained friction")
     parser.add_argument("--affricate-tch", action="store_true",
                         help="render a single timed IPA t͡ɕ with palatal release")
+    parser.add_argument("--palatal-opening", action="store_true",
+                        help="shorten the palatal glide and keep ç fronted until voicing")
     parser.add_argument("--palatal-h", action="store_true", help="render explicitly timed IPA ç")
     parser.add_argument("--fricative-sh", action="store_true",
                         help="render timed IPA ɕ with continuous palatal friction")
@@ -1538,6 +1552,8 @@ if __name__ == "__main__":
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
         parser.error("--fricative-z requires --glottal")
+    if args.palatal_opening and not (args.palatal_h or args.palatal_k or args.affricate_tch or args.fricative_sh):
+        parser.error("--palatal-opening requires a palatal consonant")
     if args.palatal_h and not args.glottal:
         parser.error("--palatal-h requires --glottal")
     if args.fricative_sh and not args.glottal:
@@ -1759,6 +1775,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.palatal_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-opening/1",
+                    palatalOpening=True)
     if args.release_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-releasebridge/1",
                     releaseBridge=True)
