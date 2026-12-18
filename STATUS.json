@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMixedEntries": {
+    "branch": "develop",
+    "verifiedCommit": "1064590efee633b886f6f0048a5fbb0f64342c0e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/mixed_entries.py",
+    "guide": "examples/sdk/offline-singing/mixed-entries.md",
+    "checks": "examples/sdk/offline-singing/check_mixed_entries.py and mixed_entries.py with mixed.ostf passed after escaping console IPA for CP932. Guide links, anchors and figure checked against measurements.json.",
+    "result": "Five language tags, four strict unsupported diagnostics and explicit substitutions. Compact sí → 雨 entry RMS changed by -8.62 dB over 4 ms. Both vowels retained 523.25/493.88 Hz. Verified 120 to 60 bpm, silent gap, exact resume, unchanged lower voice and partial mix.",
+    "unverified": "Listening, lexical tone, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_mixed_entries.py. Measure the pitch path through marked vowel re-entry and smooth any remaining steps without overriding authored curves."
+  },
   "offlineSingingBreathVariation": {
     "branch": "develop",
     "verifiedCommit": "0cfac96f6176b5971f1c3bbfd9be1860d25d2ca2",
