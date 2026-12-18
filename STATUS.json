@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSEntry": {
+    "branch": "develop",
+    "verifiedCommit": "0f0635594f012c58518fdfcd548c436f87436d65",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-support with --sibilant",
+    "guide": "examples/sdk/offline-singing/s-entry.md",
+    "checks": "check_s_entry.py and check_sibilant_support.py passed. Score bytes matched after import cleanup. Guide links and anchors checked.",
+    "result": "72 consonant probes and 30 register probes. Mean absolute onset vs sustain difference in dB fell from 2.26 to 1.34 and 2.66 to 1.57. Extended MIDI 78 and 85 increased. Exact consonant PCM, resume, harmony reuse and partial vs fresh mix.",
+    "unverified": "No listening, general language coverage, external engine or real-time evaluation. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_s_entry.py. Investigate level overshoot near vowel resonances and pitch bends."
+  },
   "offlineSingingVoicedEntry": {
     "branch": "develop",
     "verifiedCommit": "69a21ad53bdda0f36825bee402456eae20c667e9",
