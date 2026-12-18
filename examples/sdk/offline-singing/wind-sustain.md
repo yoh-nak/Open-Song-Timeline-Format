@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · ひゅう ひゅう
 
+[低い長母音 / Low sustained vowels / Vocales graves sostenidas / 低音延音](low-carry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Wind song](wind-song.md) · [Host](wind_song.py) · [Comparison](check_wind_sustain.py) · [Vowel onset](settle-entry.md) · [Index](README.md)
@@ -26,8 +28,8 @@ A = separate · B = --sustain
 |---:|---|---:|---:|
 | 30000 | extended | 1.91 → 0.85 | 0.88 |
 | 42000 | extended | 0.67 → 0.30 | 0.12 |
-| 30000 | compact-wide | 2.98 → 1.10 | 1.13 |
-| 42000 | compact-wide | 1.65 → 0.63 | 0.83 |
+| 30000 | compact-wide | 2.98 → 1.12 | 0.85 |
+| 42000 | compact-wide | 1.65 → 0.64 | 0.29 |
 
 <a id="ja"></a>
 ## 日本語

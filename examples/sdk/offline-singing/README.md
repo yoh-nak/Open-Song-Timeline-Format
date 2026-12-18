@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[低い長母音 / Low sustained vowels / Vocales graves sostenidas / 低音延音](low-carry.md)
+
 [「ひゅう」の長母音 / Sustained vowels / Vocales sostenidas / 长元音](wind-sustain.md)
 
 [母音の出だし / Vowel onset / Ataque vocálico / 元音起音](settle-entry.md)

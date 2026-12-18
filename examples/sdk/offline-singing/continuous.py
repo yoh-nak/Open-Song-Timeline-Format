@@ -718,6 +718,40 @@ def _balance_syllable(audio, start, edge, end, symbol):
     _balance_jet(audio, start, length, 1., 10**(.8*weight*correction/10))
 
 
+def _carry_lift(audio, end, midi, interval, first):
+    """Compare three cycles at each end of an explicit 48 ms glide."""
+    left = 440*2**((midi-69)/12)
+    right = left*2**(interval/1200)
+    weight = _ease((first*.82-max(left, right))/60)*_ease((min(left, right)-100)/40)
+    if not weight:
+        return 0.
+
+    def energy(at, hz):
+        n = round(3*RATE/hz)
+        x = struct.unpack_from(f"<{n}h", audio, 2*at)
+        return sum(v*v*(1-math.cos(math.tau*i/n)) for i, v in enumerate(x))/n
+
+    before = energy(end-LEGATO_FRAMES, left)
+    after = energy(end-round(3*RATE/right), right)
+    if min(before, after) < 100**2:
+        return 0.
+    drop = 10*math.log10(before/after)
+    return weight*min(1.25, .85*max(0., drop-.25))*_ease((drop-.4)/.5)
+
+
+def _apply_lift(audio, start, length, gain, rising):
+    if not gain or length < 2:
+        return
+    for i in range(length):
+        t = i/(length-1)
+        offset = 2*(start+i)
+        value, = struct.unpack_from("<h", audio, offset)
+        # Leave headroom at peaks without changing the oscillator or its follower.
+        headroom = _ease((32767-abs(value))/5200)
+        scale = 10**(gain*headroom*_ease(t if rising else 1-t)/20)
+        struct.pack_into("<h", audio, offset, round(value*scale))
+
+
 def _balance_carry(audio, end, length):
     """Reduce short excursions inside a marked glide, preserving its level trend."""
     span = RATE*8//1000
@@ -810,6 +844,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
     carry_detail = caps.get("carryDetail", False)
+    low_carry = state_format.endswith("+low-carry/1")
+    state_format = state_format.removesuffix("+low-carry/1")
     tune_carry = state_format.endswith("+carry-resonance/1")
     state_format = state_format.removesuffix("+carry-resonance/1")
     mora_link = state_format.endswith("+mora-stop/1")
@@ -995,6 +1031,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
+    if low_carry:
+        lift_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "d")
+        initial += bytes(8)
+        if entry:
+            reset += bytes(8)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -1172,6 +1214,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         next_symbol = None
         release = 0
         glide, interval = 0, 0
+        lift_out = False
         tune_out = False
         palatal_stop = symbol == "t͡ɕ"
         fronted = symbol == "kʲ" or palatal_stop
@@ -1378,6 +1421,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                           and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
                 glide, interval = _legato(event, following, notes, curves, carry=marked)
                 tune_out = tune_carry and marked and bool(glide)
+                lift_out = low_carry and marked and glide == LEGATO_FRAMES
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
                 brief = (caps.get("briefSlide") and symbol in vowels and following["symbol"] in vowels
                          and following["id"] not in repeat_ids)
@@ -2237,6 +2281,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _balance_jet(audio, start-origin, stop-start, jet_power, jet_reference)
             if caps.get("syllableBalance") and stop-start < RATE//10:
                 pending_jet = (start-origin, stop, symbol, event["resolvedNoteId"])
+        if low_carry:
+            lift = history[lift_index]
+            if not 0 <= lift <= 1.25:
+                raise ValueError("invalid low carry gain")
+            _apply_lift(audio, start-origin, min(RATE*40//1000, (stop-start)//2), lift, False)
+            gain_db = _carry_lift(audio, stop-origin, note["midi"], interval, source[0]) if lift_out else 0.
+            _apply_lift(audio, stop-origin-RATE*26//1000, RATE*26//1000, gain_db, True)
+            history[lift_index] = gain_db
         if tune_out and caps.get("carryBalance"):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
@@ -2368,6 +2420,7 @@ if __name__ == "__main__":
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
+    parser.add_argument("--low-carry", action="store_true", help="ease low-register dips across marked long vowels")
     parser.add_argument("--carry-balance", action="store_true",
                         help="smooth short level excursions within a detailed vowel carry")
     parser.add_argument("--carry-detail", action="store_true",
@@ -2617,6 +2670,8 @@ if __name__ == "__main__":
         parser.error("--s-release requires --sibilant")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
+    if args.low_carry and not args.carry_vowel:
+        parser.error("--low-carry requires --carry-vowel")
     if args.carry_balance and not args.carry_detail:
         parser.error("--carry-balance requires --carry-detail")
     if args.carry_detail and not args.carry_resonance:
@@ -2881,6 +2936,9 @@ if __name__ == "__main__":
     if args.carry_resonance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-carryres/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+carry-resonance/1"))
+    if args.low_carry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-lowcarry/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+low-carry/1"))
     if args.carry_detail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-detail/1", carryDetail=True)
     if args.carry_balance:

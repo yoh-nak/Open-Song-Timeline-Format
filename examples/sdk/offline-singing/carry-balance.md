@@ -1,5 +1,7 @@
 # Offline singing 0.2 · C5 ↔ G5 · OSTF 6.0.0
 
+[低い長母音 / Low sustained vowels / Vocales graves sostenidas / 低音延音](low-carry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Host test](check_carry_balance.py) · [Sweep](check_carry_sweep.py) · [Engine](continuous.py) · [Blind vowels](blind-vowels.md) · [Index](README.md)

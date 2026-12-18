@@ -107,6 +107,8 @@ def sing(source, folder, lead, prior=None, choices=True, inspect=False, *, susta
     flags = wind_sustains(source) if sustain else {}
     melody = supported_lead(lead)+["--nasal-slide"]+flags.get("voice.lead", [])
     lower = connected_singer("compact-wide")+flags.get("voice.lower", [])
+    if flags.get("voice.lower"):
+        lower.append("--low-carry")
     return run(source, folder, lower, routes={"voice.lead": melody},
                voice_choices={"voice.lead": lead_choices(source)} if choices else None,
                strict=True, mix=True, reuse=prior, inspect_only=inspect)
