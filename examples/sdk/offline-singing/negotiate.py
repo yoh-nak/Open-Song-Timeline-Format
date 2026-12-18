@@ -11,7 +11,7 @@ import wave
 from ostf_sdk._offline_singing import _project_score
 from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map
 from ostf_sdk._singing_transport import _VERSION, _prepare, _wire
-from reuse import previous, render
+from reuse import previous_by_voice, render
 
 
 def exchange(command, message):
@@ -52,7 +52,10 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         ipa_choices=None, holds=(), mix=False):
     requests, expansions = _project_score(source, holds)
     routes = routes or {}
-    if set(routes) - {r["voice"]["id"] for r in requests}:
+    voice_ids = {r["voice"]["id"] for r in requests}
+    if len(voice_ids) != len(requests):
+        raise ValueError("duplicate current voice ID")
+    if set(routes) - voice_ids:
         raise ValueError("unknown voice route")
     rules = _read_map(ipa_map) if ipa_map is not None else {}
     choices = _choices(requests, ipa_choices, expansions) if ipa_choices is not None else {}
@@ -91,8 +94,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             if plan["voiceId"] in expansions:
                 plan["holdExpansions"] = expansions[plan["voiceId"]]
         return plans
-    prior = [previous(reuse, i) if reuse else None for i in range(len(jobs))]
-    results = [render(cmd, job, old, exchange) for (cmd, job), old in zip(jobs, prior)]
+    prior = previous_by_voice(reuse) if reuse else {}
+    results = [render(cmd, job, prior.get(job["voice"]["id"]), exchange) for cmd, job in jobs]
     if mix:
         mixed = _mix_pcm(mix_plan, results)
     dest.mkdir(parents=True, exist_ok=False)
@@ -122,7 +125,7 @@ if __name__ == "__main__":
     parser.add_argument("--ipa-choices", type=Path, help="select authored IPA per voice and unit")
     parser.add_argument("--ipa-map", type=Path, help="trusted ipa-map/1 rules for this render")
     parser.add_argument("--strict", action="store_true")
-    parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory with receipts")
+    parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory, matched by voice ID")
     parser.add_argument("--mix", action="store_true", help="write aligned mix.wav and mix.json")
     parser.add_argument("--inspect", action="store_true")
     parser.add_argument("--route", action="append", nargs=2, default=[], metavar=("VOICE", "COMMAND_JSON"))

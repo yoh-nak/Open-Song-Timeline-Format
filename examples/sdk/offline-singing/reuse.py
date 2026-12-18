@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import re
 import wave
 
 from ostf_sdk._offline_singing import _accept
@@ -24,6 +25,8 @@ def previous(folder, index):
     size = old["pcm"]["frameCount"] + old["capabilities"]["timing"]["tailFrames"]
     if (not 0 < size <= 32 * 48000 or old["requestId"] != _digest(old)
             or report["requestId"] != old["requestId"]
+            or report.get("voiceId") != old["voice"]["id"]
+            or report.get("engineId") != old["capabilities"]["engineId"]
             or report["outputPcm"] != dict(old["pcm"], frameCount=size)):
         raise ValueError("stale singing receipt")
     with wave.open(str(folder / f"{index}.wav"), "rb") as f:
@@ -34,6 +37,30 @@ def previous(folder, index):
     if len(pcm) != 2 * size or report.get("renderSha256") != receipt(old, pcm, points):
         raise ValueError("stale singing PCM")
     return old, pcm, points
+
+
+def previous_by_voice(folder):
+    """Read one bounded local render. Numeric positions belong to that render only."""
+    files = {p.name for p in folder.iterdir()
+             if re.fullmatch(r"[0-9]+\.(?:request\.json|report\.json|wav)", p.name)}
+    count = len(files) // 3
+    if not 1 <= count <= 8 or files != {
+            f"{i}.{suffix}" for i in range(count) for suffix in ("request.json", "report.json", "wav")}:
+        raise ValueError("expected 1–8 complete, consecutively numbered singing stems")
+    voices = {}
+    for index in range(count):
+        result = previous(folder, index)
+        job = result[0]
+        voice = job["voice"]["id"]
+        if not isinstance(voice, str) or not voice or voice in voices:
+            raise ValueError("invalid or duplicate prior voice ID")
+        if index == 0:
+            source = job["sourceSha256"]
+            body = job["pcm"]
+        elif job["sourceSha256"] != source or job["pcm"] != body:
+            raise ValueError("prior stems must share one source and PCM body")
+        voices[voice] = result
+    return voices
 
 
 def render(command, job, prior, exchange):

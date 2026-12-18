@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Two held vowels and offline-mix/1
 
+[三声の並べ替え / Three voices / Tres voces / 三声部](trio.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Score](held-duet.ostf) · [IPA choices](duet.json) · [Host](negotiate.py) · [Comparison](check_duet.py) · [Index](README.md)
