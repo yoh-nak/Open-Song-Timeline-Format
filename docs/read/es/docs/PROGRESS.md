@@ -470,7 +470,7 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [3501–3521](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 Publicación del SDK 1.1.25 |
+| [3501–3522](PROGRESS-036.md) | 2026-12-17 – 2026-12-18 | 2026-12-18 Diagnóstico de vinculaciones a documentos auxiliares |
 | [3401–3500](PROGRESS-035.md) | — | Comprobar el OSTFP revisado antes de abrir los archivos de entrega |
 | [3301–3400](PROGRESS-034.md) | — | Reverificar el mismo Tuning derivado de OSTF en dos DAW |
 | [3201–3300](PROGRESS-033.md) | — | Verificar los cambios de ganancia y el orden del filtro y el retardo |

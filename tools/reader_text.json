@@ -1,4 +1,22 @@
 {
+  "Opaque supplement and metadata documents can be carried as package members. Their contents do not provide a standard resource registry for local bindings. Opening reports identify the invalid Manifest binding while preserving the original archive and the independently verified Score overview.": {
+    "en": "Opaque supplement and metadata documents can be carried as package members. Their contents do not provide a standard resource registry for local bindings. Opening reports identify the invalid Manifest binding while preserving the original archive and the independently verified Score overview.",
+    "ja": "内容を解釈しない supplement と metadata の文書も、パッケージ内に保持できます。これらの内容はローカルの紐付けに使う標準の素材台帳にはなりません。開封診断は誤ったManifestの紐付けを特定し、原本と個別に照合したスコア概要を参照できるようにします。",
+    "es": "Los documentos opacos supplement y metadata se pueden conservar como miembros del paquete. Su contenido carece de un registro estándar de recursos para vinculaciones locales. El informe de apertura señala la vinculación no válida en el manifiesto y conserva el acceso al archivo original y a la vista de partitura verificada por separado.",
+    "zh": "不解析的 supplement 和 metadata 文档可以作为包成员保留。它们的内容无法提供本地绑定所需的标准资源表。打开报告标明清单中的无效绑定，并保留原始归档和独立核验的乐谱概览。"
+  },
+  "2026-12-18 付随文書の素材紐付けを診断": {
+    "ja": "2026-12-18 付随文書の素材紐付けを診断",
+    "en": "2026-12-18 Diagnose bindings to companion documents",
+    "es": "2026-12-18 Diagnóstico de vinculaciones a documentos auxiliares",
+    "zh": "2026-12-18 随附文档绑定诊断"
+  },
+  "Windows x64のC ABI、Python、JavaScriptで、必須と任意の supplement および metadata を対象にした4件の誤った紐付けを拒否しました。Manifestの行、素材ID、原本とスコア概要の参照可否が一致し、紐付けを持たない付随文書の既存動作も試験しました。": {
+    "ja": "Windows x64のC ABI、Python、JavaScriptで、必須と任意の supplement および metadata を対象にした4件の誤った紐付けを拒否しました。Manifestの行、素材ID、原本とスコア概要の参照可否が一致し、紐付けを持たない付随文書の既存動作も試験しました。",
+    "en": "The Windows x64 C ABI, Python and JavaScript rejected four invalid bindings targeting required or optional supplement and metadata documents. The Manifest row, resource ID, and availability of the original and Score overview matched. Existing handling of companions without bindings was also exercised.",
+    "es": "La ABI de C en Windows x64, Python y JavaScript rechazaron cuatro vinculaciones no válidas a documentos supplement y metadata obligatorios u opcionales. Coincidieron la fila del manifiesto, el ID del recurso y la disponibilidad del original y de la vista de partitura. También se probó el comportamiento existente sin vinculaciones.",
+    "zh": "Windows x64 C ABI、Python 和 JavaScript 拒绝了四种指向必需或可选 supplement 和 metadata 文档的无效绑定。清单行、资源 ID、原档及乐谱概览的可用性一致。也测试了无绑定的随附文档的现有行为。"
+  },
   "SDK 1.1.25 is a compatible SDK release for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
     "en": "SDK 1.1.25 is a compatible SDK release for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
     "ja": "SDK 1.1.25はOSTF 6.0.0に対応する正式版です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。",

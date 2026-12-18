@@ -28,7 +28,7 @@ class Asset(c.Structure):
     _fields_ = [("id", c.c_char_p), ("id_size", c.c_uint64), ("bytes", c.c_void_p), ("size", c.c_uint64)]
 
 
-def with_opaque_companion(archive, role, required, *, family="org.example.layout", data=None):
+def with_opaque_companion(archive, role, required, *, family="org.example.layout", data=None, binding=None):
     output = BytesIO()
     path = "supplements/consumer-layout.json"
     if data is None:
@@ -40,6 +40,8 @@ def with_opaque_companion(archive, role, required, *, family="org.example.layout
             "id": "test-layout", "path": path, "role": role, "family": family,
             "version": "1.0.0", "sha256": sha256(data).hexdigest(), "required": required,
         })
+        if binding is not None:
+            manifest["bindings"].append({"documentPath": path, **binding})
         for entry in incoming.infolist():
             payload = json.dumps(manifest).encode() if entry.filename == "manifest.json" else incoming.read(entry)
             outgoing.writestr(copy(entry), payload)
@@ -391,6 +393,19 @@ def main():
         {**expected_binding_finding, "pointer": f"/bindings/{binding_index + 1}",
          "cause": "Binding resource is declared more than once for this document and kind."},
     )
+    opaque_binding = {"resourceKind": "coreResource", "resourceId": "test-layout-media",
+                      "assetId": "packaged-native-state"}
+    opaque_registry_like_data = b'{"resources":[{"id":"test-layout-media","kind":"other","uri":"state/shared.bin"}]}'
+    for role in ("supplement", "metadata"):
+        for required in (False, True):
+            case = f"binding-{role}-{'required' if required else 'optional'}"
+            changed, _ = with_opaque_companion(archive, role, required, binding=opaque_binding,
+                                               data=opaque_registry_like_data)
+            invalid_bindings[case] = (
+                changed,
+                {**expected_binding_finding, "targetId": "test-layout-media",
+                 "cause": "Binding document has no declared resource registry."},
+            )
     for case, (changed, expected_finding) in invalid_bindings.items():
         changed_pin = sha256(changed).hexdigest()
         native_report = read(reviewed, (changed, len(changed), c.byref(verified), 1, c.byref(limit),

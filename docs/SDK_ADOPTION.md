@@ -556,6 +556,8 @@ A known document registry also rejects a binding with the wrong resource kind. F
 
 A missing asset declaration, a missing document registry and a repeated binding report distinct causes at the affected Manifest row. The report keeps the verified Score overview available. Editing and rendering require a corrected package and a fresh preflight.
 
+Opaque supplement and metadata documents can be carried as package members. Their contents do not provide a standard resource registry for local bindings. Opening reports identify the invalid Manifest binding while preserving the original archive and the independently verified Score overview.
+
 [Acceptance replay](../examples/sdk/test_package_c_reviewed_opening.py)
 
 The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.

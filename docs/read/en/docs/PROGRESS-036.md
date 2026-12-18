@@ -468,7 +468,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3521
+[All entries](PROGRESS.md) · 3501–3522
+
+<a id="2026-12-18-付随文書の素材紐付けを診断"></a>
+## 2026-12-18 Diagnose bindings to companion documents
+
+The Windows x64 C ABI, Python and JavaScript rejected four invalid bindings targeting required or optional supplement and metadata documents. The Manifest row, resource ID, and availability of the original and Score overview matched. Existing handling of companions without bindings was also exercised.
 
 <a id="2026-12-18-sdk-1125-正式公開"></a>
 ## 2026-12-18 SDK 1.1.25 published

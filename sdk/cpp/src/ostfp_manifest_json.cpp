@@ -94,8 +94,8 @@ void rejectDuplicateKeys(const std::string& source, const jsoncons::json_options
 void decodeBindings(const Json& root, OstfpManifestProjection& manifest, detail::OpeningAssetContext* opening) {
     const auto& rows = required(root, "bindings");
     if (!rows.is_array()) invalid();
-    std::unordered_set<std::string_view> documents{manifest.score.path};
-    for (const auto& document : manifest.documents) documents.insert(document.path);
+    std::unordered_map<std::string_view, std::string_view> documentRoles{{manifest.score.path, {}}};
+    for (const auto& document : manifest.documents) documentRoles.emplace(document.path, document.role);
     std::unordered_set<std::string_view> assets;
     for (const auto& asset : manifest.assets) assets.insert(asset.assetId);
     std::set<std::tuple<std::string, std::string, std::string>> keys;
@@ -104,8 +104,12 @@ void decodeBindings(const Json& root, OstfpManifestProjection& manifest, detail:
             text(row, "resourceId"), text(row, "assetId")};
         if (binding.resourceKind.empty() || binding.resourceId.empty()) invalid();
         const char* cause = nullptr;
+        const auto document = documentRoles.find(binding.documentPath);
+        // Opaque supplements and metadata may be carried intact, but provide no standard registry.
         if (!assets.count(binding.assetId)) cause = "Binding asset ID is not declared.";
-        else if (!documents.count(binding.documentPath)) cause = "Binding document has no declared resource registry.";
+        else if (document == documentRoles.end() ||
+                 (opening && (document->second == "supplement" || document->second == "metadata")))
+            cause = "Binding document has no declared resource registry.";
         else if (!keys.emplace(binding.documentPath, binding.resourceKind, binding.resourceId).second)
             cause = "Binding resource is declared more than once for this document and kind.";
         if (cause) {

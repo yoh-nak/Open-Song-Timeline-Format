@@ -1,4 +1,17 @@
 {
+  "sdkOpaqueBindingDiagnostics": {
+    "status": "verified-local-three-language-opaque-binding-refusal",
+    "baseCommit": "cf139814e08718c8d6262a7a29a88564e36f009b",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "examples/sdk/test_package_c_reviewed_opening.py"
+    ],
+    "verification": "The previous Package C DLL omitted the finding for an optional supplement. The updated Windows x64 C ABI 1 and published-compatible Python and JavaScript replay agreed on the Manifest row and resource ID for optional and required supplement and metadata bindings. Two roles and two required states were tested, including registry-like opaque JSON. All eleven malformed binding fixtures passed, with the original archive and verified Score overview available. Existing external asset recovery and saved audio preview also passed.",
+    "receiptSha256": "4fb5c0b516346f0630d9d6af8a369dad3782e85caae5558c0353023f58a60e81",
+    "storage": "Verified and relocated five legacy translation cache files to the E-drive artifact area. C-drive allocation reduced by 973391011 file bytes; individual lengths and SHA-256 values are retained in the relocation receipt.",
+    "scope": "OSTFP opening report for standard binding evaluation. Opaque companions without bindings keep their existing handling; older raw and external-only routes retain their existing contract.",
+    "next": "Check hosted replay, then examine missing bindings for declared score or companion resources needed by a reviewed render and compare readiness after explicit asset recovery."
+  },
   "sdk1125Candidate": {
     "sdkVersion": "1.1.25",
     "status": "published-and-download-verified",

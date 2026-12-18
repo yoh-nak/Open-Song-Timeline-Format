@@ -574,6 +574,8 @@ Un registro de documento conocido también rechaza una vinculación con un tipo 
 
 La ausencia de una declaración de recurso, la falta de un registro de documento y una vinculación repetida se señalan con causas distintas en la fila correspondiente del manifiesto. La vista de la partitura verificada sigue disponible. Editar o renderizar requiere corregir el paquete y ejecutar una nueva comprobación previa.
 
+Los documentos opacos supplement y metadata se pueden conservar como miembros del paquete. Su contenido carece de un registro estándar de recursos para vinculaciones locales. El informe de apertura señala la vinculación no válida en el manifiesto y conserva el acceso al archivo original y a la vista de partitura verificada por separado.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.
