@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPhraseJoin": {
+    "branch": "develop",
+    "verifiedCommit": "3295b5acceccf4284b854ac70a5a10e7c78d8e49",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --legato --phrase-dynamics --phrase-join",
+    "guide": "examples/sdk/offline-singing/phrase-join.md",
+    "checks": "check_phrase_join.py, check_dynamics.py, check_soft_ending.py, check_vibrato_join.py, localized anchors, links and eight measured pairs passed",
+    "result": "48 kHz み, 120→60 BPM, two profiles. With matching first vowel IDs, vibrato, dynamics and soft endings, three equal notes matched single-note lead PCM. Both boundary RMS values rose 1.21–1.30 dB across level and moving cases. Verified 200 ms final gates at 28800/72000/72001/144000 total frames, exact resumes, harmony, incremental mix and curve/reattack guards. Option uses 1.5 s lookahead and limits swell shoulders on long single notes to 750 ms.",
+    "unverified": "Listening, general language coverage, real time and external engines. No public API or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_phrase_join.py. Measure premature phrase-end fades around short rests and preserve authored silence."
+  },
   "offlineSingingVibratoJoin": {
     "branch": "develop",
     "verifiedCommit": "1da3c093ac655102bb5b86b9c4fa670a6fe07117",
