@@ -4760,6 +4760,48 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+<a id="compare-loudness-reports-between-hosts"></a>
+## Compare loudness reports between hosts
+
+Use the same mono or L/R stereo PCM and select the same source frames at 44100 or 48000 Hz. Start with fresh filters, no resampling or downmix. The optional --report flag adds contract metadata and a SHA-256 of the selected interleaved little-endian float32 samples. Compare complete reports with matching clocks, intervals, audio and units. The example prints candidate minus reference. A missing value only matches another missing value. There is no automatic pass threshold.
+
+After rebuilding, run from sdk/portable-dsp. The first command measures a one-second selection. For the full recording use the second command. The peak check uses NumPy 2.3.5. The recording is supplied separately.
+
+```sh
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report --start-frame 441 --frame-count 44100
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report > candidate.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json candidate.json
+python examples/c-api/check_peak_44100.py ./loudness_meter timp_snare.wav
+python examples/c-api/check_legacy_loudness.py ./previous_meter ./loudness_meter
+```
+
+```text
+portable-dsp.loudness/1    loudness-v1.json
+portable_dsp::LoudnessMeter
+  static capabilities(uint32_t hz, unsigned channels) -> Capabilities { playback, offline }
+  reset_selection(uint32_t rate_hz, unsigned channels, uint64_t start_frame, uint32_t max_frames) -> bool
+  progress() const -> optional<Progress>
+  read_live() const -> optional<Reading>
+  read() const -> optional<Reading>
+  read_range() const -> Range
+
+bit    1 M    2 S    4 maxima    8 sample_peak    16 true_peak    32 I    64 LRA
+       |------------ playback 31 ---------------------------|
+       |---------------------- offline 127 ---------------------------------|
+
+timp_snare.wav     44100 Hz   LR   [0,101788)
+[0 ------------------------ 101430)       100 ms / 10 ms
+[0 -------------------------------- 101788) PCM
+M -94.3993 LUFS    I -19.5549 LUFS    S null    LRA null
+sample 0.798859 linearFS    true 0.800568 linearFS    -1.932035 dBTP
+```
+
+[VSCO-2-CE · timp_snare.wav](https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Miscellania%20Raw/Misc%201/timp_snare.wav) · [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+
+Unsupported rates or layouts return two zero masks. Prepare outside playback. After reset, push and read_live use no allocation. A snapshot covers the prefix as if it ended now, flushing a copy of the peak filter. Integrated loudness and gated block count are unavailable live. Use read for integrated loudness and read_range for LRA offline. Serialize access on one thread. No host deadline guarantee.
+
+Progress reports absolute half-open frame intervals from start_frame to limit_end (requested capacity) and processed_end (accepted PCM). A rejected block advances nothing. loudness_end and maxima_end mark complete 100 and 10 ms hops. Legacy Reading offsets are relative to the selection. Empty input gives no reading and empty WAV selections are rejected. Silence gives zero linear peaks and null dBTP. Missing or silent windows yield null loudness and positions. M and I require 400 ms, S and LRA require 3 s. No surviving gate gives null aggregate. One retained LRA window gives 0 LU. The 64× FFT estimate differed by 0.005879 dB on this recording and at most 0.137762 dB on five shifted pulses.
+
 <a id="measure-at-the-source-sample-rate"></a>
 ## Measure at the source sample rate
 

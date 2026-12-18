@@ -1251,3 +1251,5 @@ Windows passed five C++ and four WAV tests. All 312 absolute readings across 60 
 All six Tech 3342 checks using EBU Loudness test set v05 © EBU passed within ±1 LU. The two programmes measured 4.97822 and 15.01113 LU. Windows passed five C++ and four WAV tests.
 
 At 44.1 and 48 kHz, short-term loudness differed by less than 0.004 LU across four tones. The 44.1 kHz peak probe measured +0.0453 dBTP for a 0 dBTP sine. Windows passed five C++ and six WAV tests. All 40 comparisons with the previous 48 kHz worker returned byte-identical JSON.
+
+Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses.

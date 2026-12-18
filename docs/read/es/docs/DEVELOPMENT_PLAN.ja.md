@@ -33,7 +33,7 @@ Conservar el canal y la capa originales de cada frase. Evaluar por separado la i
 
 Evaluar los ataques sobre fondos sostenidos aparte de los silencios. Comparar con marcas revisadas de percusión, respiración y consonantes antes de editar.
 
-Comparar cancelación mono y niveles suavizados por banda. Verificar el pico verdadero a 44,1 kHz con señales transitorias independientes.
+Comparar cancelación mono y niveles suavizados por banda. Comparar informes v1 independientes y medir el coste de reproducción por tamaño de bloque.
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 

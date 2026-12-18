@@ -1,4 +1,14 @@
 {
+  "portableDspLoudnessContractV1": {
+    "branch": "develop",
+    "verifiedCommit": "079c400c98c293c6f332c83a9f0f4d90cf3cb7c4",
+    "contract": "sdk/portable-dsp/loudness-v1.json",
+    "api": "sdk/portable-dsp/include/portable_dsp/loudness_meter.hpp",
+    "scope": "The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.",
+    "verified": "Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses. Clang Release, NumPy 2.3.5. Recording SHA-256 6b2859648225b8bfcaae5b25d92150863716f5bba7277cc3ba81d767b47ba2ff.",
+    "notRun": "External DAW comparison, host deadlines, new EBU run, full suite and other platforms. No OSTF file change.",
+    "next": "Compare v1 reports from independent implementations and measure playback cost at fixed block sizes. Run python sdk/portable-dsp/examples/c-api/compare_loudness.py reference.json candidate.json"
+  },
   "instrumentDSP": {
     "receipt": "docs/releases/receipts/Keys-0.24.0.json",
     "version": "0.24.0",

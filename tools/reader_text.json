@@ -1,4 +1,22 @@
 {
+  "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。": {
+    "en": "Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses.",
+    "ja": "WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。",
+    "es": "En Windows pasaron cinco pruebas C++, nueve de WAV e informes y 40 comparaciones exactas a 48 kHz. A 44,1 kHz la diferencia absoluta con FFT 64× fue 0,005879 dB en la grabación CC0 y hasta 0,137762 dB en cinco pulsos.",
+    "zh": "Windows 通过了 5 项 C++ 和 9 项 WAV 与报告测试，48 kHz 的 40 项旧版比较完全一致。44.1 kHz 下与独立的 64 倍 FFT 插值相比，CC0 录音绝对差为 0.005879 dB，五个脉冲的最大绝对差为 0.137762 dB。"
+  },
+  "The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.": {
+    "en": "The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.",
+    "ja": "portable-dsp.loudness/1は44.1 kHzと48 kHzのモノ・ステレオについて、指定区間、処理済みフレーム、単位、欠測を定めるSDK契約。再生中はピーク、M、Sと最大値を取得でき、統合値とLRAはオフラインで集計する。WAVレポートには選択したPCMのSHA-256が付く。",
+    "es": "El contrato portable-dsp.loudness/1 cubre mono y estéreo a 44,1 y 48 kHz, selección, fotogramas procesados, unidades y ausencias. En directo ofrece picos, M, S y máximos. La integrada y LRA se calculan fuera de línea. El informe WAV incluye el SHA-256 del PCM seleccionado.",
+    "zh": "portable-dsp.loudness/1 定义 44.1 和 48 kHz 单声道与立体声的选区、已处理帧、单位及缺失值。播放中可获取峰值、M、S 及最大值。整体响度和 LRA 离线计算。WAV 报告附所选 PCM 的 SHA-256。"
+  },
+  "モノ再生での打ち消しと平滑値を帯域別に調べる。独立した実装のv1レポートを照合し、再生中の負荷をブロックサイズ別に測定する。": {
+    "en": "Compare mono cancellation and smoothed levels by band. Compare v1 reports from independent implementations and measure playback cost at fixed block sizes.",
+    "ja": "モノ再生での打ち消しと平滑値を帯域別に調べる。独立した実装のv1レポートを照合し、再生中の負荷をブロックサイズ別に測定する。",
+    "es": "Comparar cancelación mono y niveles suavizados por banda. Comparar informes v1 independientes y medir el coste de reproducción por tamaño de bloque.",
+    "zh": "分频带比较单声道抵消与平滑电平。比较独立实现的 v1 报告，按块大小测量播放开销。"
+  },
   "2026-12-18 Keys 0.24.0": {
     "ja": "2026-12-18 Keys 0.24.0",
     "es": "2026-12-18 Keys 0.24.0",
