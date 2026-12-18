@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBlindPhrase": {
+    "branch": "develop",
+    "verifiedCommit": "7cc41955eb38ac46d0834f00763a77e781f25d0d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/blind_phrase.py",
+    "guide": "examples/sdk/offline-singing/blind-phrase.md",
+    "checks": "check_blind_phrase.py passed. Four 9.22 s pairs checked against source PCM, random order key and SHA-256. Two runs matched measurements. Local listener ZIP contents and guide links verified.",
+    "result": "30 phones per voice, Japanese and Spanish authored IPA, three tempos, two lead profiles, unchanged lower reuse and exact re-entry resumes and partial mix. Lower maximum pitch steps at all nine sampled joins. Lead ɯ drops 2.23 dB across F4 to A4.",
+    "unverified": "No listener responses. Combined effects only. Automatic reading, general language coverage, external engines and real time untested. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_blind_phrase.py ana-demo. Compare high vowel support at F4 to A4 without changing the listening control."
+  },
   "offlineSingingTBurst": {
     "branch": "develop",
     "verifiedCommit": "4d911a845b72026ca56c9277babbe0ad96a23db1",
