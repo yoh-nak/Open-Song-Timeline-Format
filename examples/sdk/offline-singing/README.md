@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[子音と語尾の保護 / Vowel-only preview / Solo vocales / 仅处理元音](vowel-preview.md)
+
 [二声の揺れと音量 / Duet vibrato / Vibrato a dúo / 二声部颤音](vibrato-duet.md)
 
 [長母音の揺れ / Evolving vibrato / Vibrato variable / 长元音颤音](evolving-vibrato.md)

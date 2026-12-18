@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --low-air-flow
 
+[子音と語尾の保護 / Vowel-only preview / Solo vocales / 仅处理元音](vowel-preview.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Sweep](check_low_vowels.py) · [Example](check_low_air_flow.py) · [Renderer](continuous.py) · [Vowel edits](vowel-context.md) · [Index](README.md)

@@ -124,6 +124,12 @@ def verify(root):
             else:
                 assert list(before[27000:123000]) == after[27000:123000]
             print(folder.name, row["rates"], row["mixRange"], row["previewRange"], flush=True)
+            if folder.name == "67-vary":
+                protected = save(folder, vowels_only=True)
+                levels = [db(protected, 3000+t*48, 1920) for t in range(500, 2461, 10)]
+                row["protectedRange"] = max(levels)-min(levels)
+                assert row["protectedRange"] < row["mixRange"]-2
+                assert list(before[-11040:]) == protected[-11040:]
             results[folder.name] = row
             if lower == 67 and mode in ("vary", "5.75"):
                 compare(root / f"unison-{mode}.wav", [before, after])

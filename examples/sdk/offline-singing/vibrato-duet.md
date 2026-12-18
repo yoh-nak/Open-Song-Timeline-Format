@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --vibrato-rate
 
+[子音と語尾の保護 / Vowel-only preview / Solo vocales / 仅处理元音](vowel-preview.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Renderer](continuous.py) · [Example](check_vibrato_duet.py) · [Preview](duet_preview.py) · [Vibrato](evolving-vibrato.md) · [Index](README.md)
