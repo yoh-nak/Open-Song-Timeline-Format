@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[4言語の鼻音](../examples/sdk/offline-singing/mixed-nasal.md) を develop の f159f8a19 で検証。指定IPAの3音を診断後、明示した近似で歌声を切替。mais の m 中央5 msは1.60/1.53 dB上昇。16地点の再開、切替復帰、音程変更の差分合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mixed_nasal.py を実行し、高く短い i と y を比較する。
+
 [高音の n](../examples/sdk/offline-singing/nasal-n-support.md) を develop の 83483dda0 で検証。2声種9音高。MIDI 71の o→n の低下は15.51→8.96 dB、14.65→7.87 dB。440 Hzの第4倍音と基本波の振幅比は n と m で約29.6 dB差。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_n_support.py を実行し、混在言語と歌声切替での鼻音を検証する。
 
 [高音の m](../examples/sdk/offline-singing/nasal-support.md) を develop の 15e6ee9e5 で検証。2声種9音高。A4の o→m の低下は13.05→6.49 dB、10.82→4.42 dB。声帯音源の位相、10地点からの再開と音程編集後の差分合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_support.py を実行し、同じ音域と母音で n を比較する。
