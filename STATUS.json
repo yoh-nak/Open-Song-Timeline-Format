@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVelarG": {
+    "branch": "develop",
+    "verifiedCommit": "edfa4db723dd11857418241adb02f378ca918329",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --velar-g",
+    "guide": "examples/sdk/offline-singing/velar-g.md",
+    "checks": "examples/sdk/offline-singing/check_velar_g.py, check_velar_k.py and check_alveolar_d.py passed. Verified guide links, anchors and figure against measurements.json.",
+    "result": "Timed IPA ɡ U+0261 only. かか/かだ/かが high share over first 5 ms of release 22.83/23.35/7.86 percent. Verified strict diagnostic, 200-frame gate, two resumes, unchanged harmony, exact partial mix and two singer profiles on かげのなか.",
+    "unverified": "Listening, intelligibility, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_velar_g.py. Develop timed bilabial p and b with distinct closure and release, comparing both in a sung phrase."
+  },
   "offlineSingingAlveolarD": {
     "branch": "develop",
     "verifiedCommit": "60e4068b2e69b4e2209f6b0ef8760f6d6c8a119e",
