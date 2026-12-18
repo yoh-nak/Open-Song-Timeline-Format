@@ -330,6 +330,7 @@ def _friction_band(center, width):
     return 2 * math.cos(angle) / (1 + alpha), (1 - alpha) / (1 + alpha), alpha / (1 + alpha)
 
 
+SEMIVOWEL_FRAMES = RATE * 70 // 1000
 P_RELEASE = RATE * 24 // 1000
 B_RELEASE = RATE * 11 // 1000
 B_TRACT = (300, 880, 2450)
@@ -370,6 +371,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    state_format = state_format.removesuffix("+semivowels/1")
     bilabial_b = state_format.endswith("+bilabial-b/1")
     state_format = state_format.removesuffix("+bilabial-b/1")
     velar_g = state_format.endswith("+velar-g/1")
@@ -423,6 +425,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
     if bilabial_b:
         voiced_tracts["b"] = B_TRACT
     slide_phones.update(voiced_tracts)
+    # Narrower than the singer's corresponding sustained vowel. Keep IPA y
+    # (a rounded front vowel) independent of the palatal approximant j.
+    semivowels = {}
+    if "j" in caps["supportedIPA"]:
+        f1, f2, f3 = vowels["i"]
+        semivowels["j"] = (.90*f1, 1.07*f2, f3)
+    if "w" in caps["supportedIPA"]:
+        f1, f2, f3 = vowels["u"]
+        semivowels["w"] = (.86*f1, .82*f2, .95*f3)
+    slide_phones.update(semivowels)
     base_format = state_format.removesuffix("+nasal-slide/1")
     palatal = base_format.endswith("+palatal/1")
     base_format = base_format.removesuffix("+palatal/1")
@@ -659,6 +671,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     target = vowels.get(following["symbol"])
                     if target:
                         air_out = transition
+        semivowel = symbol in semivowels
+        if semivowel:
+            source = semivowels[symbol]
+            transition = min(SEMIVOWEL_FRAMES, max(1, (stop-start)*3//4))
+            if ordinal+1 < len(events):
+                right = events[ordinal+1]
+                if (right["startFrame"] == stop and right["alphabet"] == "ipa"
+                        and event.get("namespace") is None and right.get("namespace") is None):
+                    target = vowels.get(right["symbol"])
         if tap or voiced_z or voiced_stop:
             # Retain glottal phase through the constriction. Open the tract
             # only for an adjacent vowel inside the existing 18 ms lookahead.
@@ -734,7 +755,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if slide_phones and not nasal:
-                smooth = tap_smooth if following["symbol"] == "ɾ" else (voiced_smooth or following["symbol"] in voiced_tracts)
+                phone = following["symbol"]
+                smooth = tap_smooth if phone == "ɾ" else (
+                    voiced_smooth or phone in voiced_tracts or phone in semivowels)
                 carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
@@ -761,6 +784,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             into_z = round(255*_ease((duration-.020*RATE)/(.032*RATE)))/255
                         else:
                             into_z = duration >= RATE*36//1000
+                elif (next_symbol in semivowels and event.get("namespace") is None
+                      and following.get("namespace") is None):
+                    transition = min(RATE*25//1000, (stop-start)//2)
+                    target = semivowels[next_symbol]
                 elif next_symbol in voiced_tracts:
                     transition = min(864, (stop-start)//2)
                     target = voiced_tracts[next_symbol]
@@ -811,7 +838,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         ending = 0
         end_weight = 1.
         rest_blend = 0.
-        if glottal and (symbol in vowels or nasal or voiced_z or voiced_stop or tap) and (
+        if glottal and (symbol in vowels or nasal or voiced_z or voiced_stop or tap or semivowel) and (
                 last_gate + 1 == len(events) or events[last_gate+1]["startFrame"] > swell_end):
             # The final breath can start before a short last note.
             release = min(864, (swell_end-swell_start)//2)
@@ -1098,6 +1125,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     weight = _ease(min((frame-motion[0])/(.18*RATE),
                                        (motion[1]-1-frame)/(.11*RATE)))
                     sample *= 10**(weight*correction/20)
+            if semivowel and frame < stop:
+                # Keep the narrowing voiced, opening smoothly into the nucleus.
+                narrow = _ease(min((frame-start+1)/min(576, max(1, stop-start-transition)),
+                                   (stop-frame)/transition))
+                sample *= 1-.30*narrow
             if voiced_stop and frame < stop:
                 sample *= 1-.81*seal
             if lip or plosive or sh:
@@ -1231,6 +1263,8 @@ if __name__ == "__main__":
                         help="add timed IPA k with closure, burst and vowel-conditioned release")
     parser.add_argument("--palatal-k", action="store_true",
                         help="support explicit IPA kʲ with a fronted release")
+    parser.add_argument("--glide-j", action="store_true", help="render timed IPA j toward an adjacent vowel")
+    parser.add_argument("--glide-w", action="store_true", help="render timed IPA w toward an adjacent vowel")
     parser.add_argument("--bilabial-p", action="store_true", help="render timed IPA p with lip closure")
     parser.add_argument("--bilabial-b", action="store_true", help="voice timed IPA b through lip closure")
     parser.add_argument("--velar-g", action="store_true", help="voice timed IPA ɡ through velar closure")
@@ -1313,6 +1347,8 @@ if __name__ == "__main__":
         parser.error("--affricate-tch requires --glottal")
     if args.affricate_ts and not args.glottal:
         parser.error("--affricate-ts requires --glottal")
+    if (args.glide_j or args.glide_w) and not args.glottal:
+        parser.error("--glide-j and --glide-w require --glottal")
     if (args.bilabial_p or args.bilabial_b) and not args.glottal:
         parser.error("--bilabial-p and --bilabial-b require --glottal")
     if args.velar_g and not args.glottal:
@@ -1514,6 +1550,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-bilabial-b/1",
                     supportedIPA=[*caps["supportedIPA"], "b"],
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+bilabial-b/1"))
+    if args.glide_j or args.glide_w:
+        phones = [s for s in "jw" if getattr(args, "glide_"+s)]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-glide-" + "".join(phones) + "/1",
+                    supportedIPA=[*caps["supportedIPA"], *phones],
+                    timing=dict(caps["timing"], lookaheadFrames=max(SEMIVOWEL_FRAMES, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+semivowels/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
