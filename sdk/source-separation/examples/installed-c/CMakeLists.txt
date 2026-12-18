@@ -8,6 +8,9 @@ if(separation_type STREQUAL "STATIC_LIBRARY")
 endif()
 add_executable(ostf_hpss_example main.c)
 target_link_libraries(ostf_hpss_example PRIVATE OSTFSeparation::ostf_separation)
+if(UNIX)
+    target_link_libraries(ostf_hpss_example PRIVATE m)
+endif()
 if(WIN32 AND separation_type STREQUAL "SHARED_LIBRARY")
     add_custom_command(TARGET ostf_hpss_example POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different

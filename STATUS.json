@@ -1,4 +1,18 @@
 {
+  "hpssInstalledBlocks": {
+    "branch": "develop",
+    "verifiedBase": "b6772ecbc525dd65d906af3ceaec498e6b088ccf",
+    "path": "sdk/source-separation/examples/installed-c/main.c",
+    "method": "hpss",
+    "roles": [
+      "harmonic",
+      "percussive"
+    ],
+    "checks": "Windows x64 LLVM-MinGW 23.1.6 Release, relocated shared and static install, 2880037 stereo frames at 16 kHz, 44 blocks bit-identical with whole clip, max error 2.98023224e-8. Cancellation before input, after read and after first write. Short read and rejected write tested.",
+    "quality": "sdk/source-separation/tests/quality.json",
+    "limits": "Synthetic MIT fixture only. No model or live processing. Linux and macOS untested.",
+    "next": "ctest --test-dir build-client -C Release -V on Linux and macOS. Compare transient leakage on licensed multitracks."
+  },
   "pitchRangeV1": {
     "branch": "develop",
     "verifiedCommit": "a74088f097168d8adf92cc244b3c2a1fe846d25a",

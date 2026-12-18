@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
+[Las salidas armónica y percusiva de HPSS](../sdk/source-separation/README.md) coincidieron bit a bit con el proceso completo en un cliente C independiente con instalaciones dinámica y estática trasladadas en Windows x64. Conservó 2 880 037 cuadros estéreo a 16 kHz en 44 bloques. Se probaron tres cancelaciones, lectura corta y escritura rechazada. La fuga de golpes sintéticos al componente armónico fue de −3,69 dB. Faltan grabaciones y otros sistemas.
+
 
 
 Se comprobaron ocho archivos con OSTF 6.0.0 publicado y D6-113 en desarrollo. Al reabrirlos con el SDK publicado 1.1.25 y la versión de desarrollo se conservaron dos voces, ocho compases, el cambio de compás y los ataques tras la repetición. La versión de desarrollo conserva los grupos antiguos y permite migrarlos explícitamente y diagnosticar la pérdida visual.

@@ -34,6 +34,37 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
+HPSSの出力は順に harmonic（持続音成分）と percussive（打楽器成分。打音と残差を含む）の2つです。方式と各出力をそれぞれ0からNULLまで列挙します。未知の方式にはNULLを返します。現在は hpss のみです。新しい関数がない旧版では従来の一括処理を利用できます。
+
+```c
+const char *ostf_separation_method_v1(size_t index);
+const char *ostf_separation_role_v1(const char *method, size_t output);
+int ostf_hpss_blocks_v1(uint64_t frames, unsigned channels, unsigned sample_rate_hz,
+    size_t block_frames, void *user, ostf_hpss_read_v1 read_pcm,
+    ostf_hpss_write_v1 write_pcm, ostf_hpss_cancel_v1 cancel, uint64_t *written_frames);
+```
+
+ワーカーから同じ位置を再読できる固定音源を使います。PCM配置は上記と同じで、出力単位は1～65536フレームです。位置は先頭を0とするフレーム数です。読み取り区間は前後で重なり、要求数を正確に返す必要があります。書き込み側は一時バッファ2本を同時に受け取り、成功時に0を返します。受理済みフレーム数の格納先はユーザーデータと分けます。
+
+キャンセル関数は省略できます。読取前、読取後、書込前の照会で非ゼロを返すとコード3で停止します。読取不足や書込拒否は4です。必須の written_frames は受理済みの対だけを数えます。失敗時は途中の結果を破棄してください。完了時の両出力の長さは入力と一致します。
+
+```text
+read    [context | 65521 frames | context]
+write            [H + P aligned] [next ...]
+```
+
+MITの測定例は48 kHzで和音と減衰する打音8回を自前で合成します。単独入力時の漏れは、反対側の出力エネルギーと入力エネルギーの比です。混合時の誤差は各推定と元の成分を比較します。各打音の開始5 ms前から20 ms後までのピーク変化と、開始10 msのエネルギー変化を測ります。
+
+```sh
+python examples/measure_hpss.py install/lib/libostf_separation.so
+```
+
+Windows x64の合成音試験では打楽器側への漏れが−12.20 dB、持続音側への漏れが−3.69 dBでした。8回ともピーク位置は一致しましたが、ピークは2.33～2.94 dB、初期エネルギーは4.88～5.81 dB低下しました。実録音の評価は未実施です。
+
+将来モデル方式を追加する場合は別ID、順序付きの出力役割、権利確認済みの参照音源、役割別の漏れ・歪み・過渡音評価を定義します。HPSSの結果からボーカル、ドラム、ベースの分離精度は判断できません。
+
+[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
+
 <a id="install-for-an-external-c-project"></a>
 ## 外部Cプロジェクトへの導入
 
