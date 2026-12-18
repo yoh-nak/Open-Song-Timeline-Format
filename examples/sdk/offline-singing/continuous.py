@@ -20,6 +20,12 @@ ANTICIPATE = dict(CAPS, engineId="anticipatory-formants/1",
                   range=dict(CAPS["range"], mode="bounded-lookahead/1"))
 
 
+# Illustrative synthetic profiles. Each identity binds both timbre and inventory.
+EXTENDED = {**VOWELS, "ɑ": (735, 1090, 2440), "y": (310, 1720, 2230), "ɛ": (600, 1820, 2660)}
+COMPACT = {s: tuple(f * 1.08 for f in VOWELS[s]) for s in "aiueo"}
+PROFILES = {"extended": EXTENDED, "compact": COMPACT}
+
+
 def coefficients(frequencies):
     result = []
     for frequency, width in zip(frequencies, (115, 155, 200)):
@@ -29,7 +35,7 @@ def coefficients(frequencies):
     return result
 
 
-def render(job, caps=CAPS):
+def render(job, caps=CAPS, vowels=VOWELS):
     shape = job["pcm"]
     origin = shape["startFrame"]
     end = origin + shape["frameCount"]
@@ -64,12 +70,12 @@ def render(job, caps=CAPS):
         note = notes[event["resolvedNoteId"]]
         curve = curves.get(note["id"])
         index = 0
-        source = VOWELS.get(symbol, VOWELS["a"])
+        source = vowels.get(symbol, vowels["a"])
         target = None
-        if ahead and symbol in VOWELS and ordinal + 1 < len(events):
+        if ahead and symbol in vowels and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
-                target = VOWELS.get(following["symbol"])
+                target = vowels.get(following["symbol"])
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         for frame in range(start, stop + (tail if stop == end else 0)):
             if target and target != source and frame >= stop - ahead:
@@ -119,15 +125,21 @@ def render(job, caps=CAPS):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["--anticipate"]):
-        raise ValueError("expected optional --anticipate")
-    caps = ANTICIPATE if sys.argv[1:] else CAPS
+    vowels = VOWELS
+    if len(sys.argv) == 3 and sys.argv[1] == "--singer" and sys.argv[2] in PROFILES:
+        name = sys.argv[2]
+        vowels = PROFILES[name]
+        caps = dict(ANTICIPATE, engineId=f"formants-{name}/1", supportedIPA=[*vowels, "s"])
+    elif sys.argv[1:] in ([], ["--anticipate"]):
+        caps = ANTICIPATE if sys.argv[1:] else CAPS
+    else:
+        raise ValueError("expected --anticipate or --singer extended|compact")
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
     if job["operation"] == "capabilities":
         print(json.dumps(caps))
     elif job["operation"] == "render" and job["capabilities"] == caps:
-        print(json.dumps(render(job, caps)))
+        print(json.dumps(render(job, caps, vowels)))
     else:
         raise ValueError("unsupported operation or capabilities")

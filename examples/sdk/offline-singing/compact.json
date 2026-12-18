@@ -1,0 +1,27 @@
+{
+  "format": "ipa-map/1",
+  "engines": {
+    "formants-compact/1": [
+      {
+        "language": "ja",
+        "from": "ɯ",
+        "to": "u"
+      },
+      {
+        "language": "en",
+        "from": "ɑ",
+        "to": "a"
+      },
+      {
+        "language": "zh",
+        "from": "y",
+        "to": "i"
+      },
+      {
+        "language": "fr",
+        "from": "ɛ",
+        "to": "e"
+      }
+    ]
+  }
+}

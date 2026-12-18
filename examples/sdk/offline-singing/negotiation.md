@@ -1,5 +1,7 @@
 # Offline singing I/O · 0.2 draft
 
+[シンガー切り替え / Singer switching / Cambio de cantante / 切换歌手](mapping.md)
+
 [部分合成 / Partial renders / Síntesis parcial / 局部合成](range.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[シンガー切り替え / Singer switching / Cambio de cantante / 切换歌手](mapping.md)
+
 [母音の先読み / Vowel lookahead / Anticipación vocálica / 元音前瞻](lookahead.md)
 
 [状態を引き継ぐ部分合成 / Causal checkpoints / Síntesis con estado / 有状态的局部合成](continuous.md)
