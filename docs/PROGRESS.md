@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[繰り返す母音の息遣い](../examples/sdk/offline-singing/breath-variation.md) を develop の 0cfac96f6 で検証。「ああ、あまい」の2・3音目の冒頭5 msの正規化内積は1から0.436に変化。冒頭3音は329.63 Hz。200 msの母音でビブラートの影響を分離し、休符、再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_breath_variation.py を実行し、混在言語のフレーズで最近の発音と息の処理を組み合わせ、IPA代替と2歌手の切り替えを確認する。
+
 [摩擦音と声帯の分離](../examples/sdk/offline-singing/friction-clock.md) を develop の 0d83c8350 で検証。一定音程で s・z を1フレーム延ばした際の母音開始後200〜300 msの波形差は実効値38.27・38.19からともにゼロに低下。高域比、負の開始位置の乱数、二声、再開、差分ミックス、既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_friction_clock.py を実行し、休符後に同じ息遣いが繰り返されるか測定する。
 
 [有声子音の音程移行](../examples/sdk/offline-singing/voiced-smooth.md) を develop の ff4eac022 で検証。「かぜのむき」の36 ms境界で1フレームの編集による位相差は z・n・m とも0.0001周期未満。z 直前6 msの実効値の変化は1882.40から22.96に低下。二声、再開、差分ミックス、既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_voiced_smooth.py を実行し、z の長さを変えた際の摩擦音と声帯の乱数の干渉を測定する。

@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBreathVariation": {
+    "branch": "develop",
+    "verifiedCommit": "0cfac96f6176b5971f1c3bbfd9be1860d25d2ca2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --rest-entry --breath-variation",
+    "guide": "examples/sdk/offline-singing/breath-variation.md",
+    "checks": "examples/sdk/offline-singing/check_breath_variation.py, check_friction_clock.py and check_rest_dynamics.py passed. Guide links, anchors and figure checked against measurements.json.",
+    "result": "ああ、あまい repeated a normalized dot product at 0–5 ms changed from 1 to 0.436. Three entries at 329.63 Hz. Dry-entry ID control uses 200 ms vowels to exclude independent vibrato. Silent rests, two resumes, unchanged harmony and exact partial mix verified.",
+    "unverified": "Listening, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_breath_variation.py. Integrate the recent articulation and breath changes in a mixed-language phrase and compare two singer profiles, including IPA fallback."
+  },
   "offlineSingingFrictionClock": {
     "branch": "develop",
     "verifiedCommit": "0d83c8350e6162660816d3e86c08e7c551afe18c",
