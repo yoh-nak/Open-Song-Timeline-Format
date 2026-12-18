@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · ひゅ / か / た / tu
 
+[短い母音の出だし / Short vowel attacks / Ataques breves / 短元音起音](brief-entry.md)
+
 [「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)
 
 [「ひゅう」の長母音 / Sustained vowels / Vocales sostenidas / 长元音](wind-sustain.md)

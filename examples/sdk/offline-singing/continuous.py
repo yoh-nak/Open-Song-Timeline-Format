@@ -720,23 +720,33 @@ def _balance_s_release(audio, edge, span, duration):
         struct.pack_into("<h", audio, offset, round(value*10**(-depth*gain/20)))
 
 
-def _settle_entry(audio, start, duration):
+def _settle_entry(audio, start, duration, *, brief=False):
     """Ease only an early excess above the following vowel body."""
-    weight = _ease((duration-.100*RATE)/(.025*RATE))
+    ms = RATE//1000
+    weight = _ease((duration-100*ms)/(25*ms))
+    # Move the reference window clear of the next closure on short nuclei.
+    # At 125 ms this is exactly the original 50–80 ms measurement.
+    if brief and duration < 125*ms:
+        blend = _ease((duration-90*ms)/(35*ms))
+        weight = _ease((duration-70*ms)/(20*ms))
+        body_start = 40*ms+round(10*ms*blend)
+        body_end = 62*ms+round(18*ms*blend)
+        end = 40*ms+round(20*ms*blend)
+    else:
+        body_start, body_end, end = 50*ms, 80*ms, 60*ms
     if not weight:
         return
-    ms = RATE//1000
-    x = struct.unpack_from(f"<{80*ms}h", audio, 2*start)
+    x = struct.unpack_from(f"<{body_end}h", audio, 2*start)
     early = sum(v*v for v in x[8*ms:28*ms])/(20*ms)
-    body = sum(v*v for v in x[50*ms:])/(30*ms)
+    body = sum(v*v for v in x[body_start:])/(body_end-body_start)
     if not body or early <= body:
         return
     excess = 10*math.log10(early/body)-1.
     if excess <= 0:
         return
     depth = weight*min(2.25, .85*excess)*_ease(excess/.5)
-    for i in range(60*ms):
-        envelope = _ease(min(i/(10*ms), (60*ms-1-i)/(40*ms)))
+    for i in range(end):
+        envelope = _ease(min(i/(10*ms), (end-1-i)/(end-20*ms)))
         value = round(x[i]*10**(-depth*envelope/20))
         struct.pack_into("<h", audio, 2*(start+i), value)
 
@@ -2529,7 +2539,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _balance_s_release(audio, start-origin, preceding_s[1], stop-start)
         if (air_in and caps.get("settleEntry") and curve is None
                 and event.get("namespace") is None and stop <= note["endFrame"]):
-            _settle_entry(audio, start-origin, stop-start)
+            _settle_entry(audio, start-origin, stop-start, brief=caps.get("briefEntry", False))
             if opening_frames and caps.get("palatalRise") and symbol in ("ɯ", "u"):
                 _palatal_rise(audio, start-origin, stop-start)
         if upper_carry and gain_db < 0:
@@ -2635,6 +2645,8 @@ if __name__ == "__main__":
                         help="ease excessive initial t bursts into the following air")
     parser.add_argument("--release-bridge", action="store_true",
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
+    parser.add_argument("--brief-entry", action="store_true",
+                        help="adapt the attack reference to short vowels after residual air")
     parser.add_argument("--settle-entry", action="store_true",
                         help="ease early level peaks in longer vowels after aspirated consonants")
     parser.add_argument("--air-level", action="store_true",
@@ -2873,6 +2885,8 @@ if __name__ == "__main__":
         parser.error("--t-burst-balance requires --release-bridge and --alveolar-t")
     if args.release_bridge and not (args.alveolar_t or args.bilabial_p):
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
+    if args.brief_entry and not args.settle_entry:
+        parser.error("--brief-entry requires --settle-entry")
     if args.settle_entry and not args.air_level:
         parser.error("--settle-entry requires --air-level")
     if args.air_level and not args.quick_voicing:
@@ -3275,6 +3289,9 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, ahead)))
+    if args.brief_entry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefentry/1",
+                    briefEntry=True)
     if args.settle_entry:
         # The last body sample has its own forward dependencies.
         ahead = caps["timing"]["lookaheadFrames"]
