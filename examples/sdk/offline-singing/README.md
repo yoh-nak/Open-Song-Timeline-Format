@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音の移行 / Upper register / Registro agudo / 高音过渡](high-round.md)
+
 [円唇母音への移行 / Rounded vowels / Vocales redondeadas / 圆唇元音](rounded-bend.md)
 
 [母音の倍音 / Vowel harmonics / Armónicos vocálicos / 元音谐波](harmonic-blend.md)

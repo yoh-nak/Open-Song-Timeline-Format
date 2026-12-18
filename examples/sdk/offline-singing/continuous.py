@@ -1254,6 +1254,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if close_support:
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             depth = _ease((close_end-close_start-RATE*.060)/(RATE*.040))
+            dual = (close_target is not None and blend_vowels and blend_amount == 1
+                    and min(source[1], close_target[1])*.8 < 820)
+            if dual:
+                # Spread the phase rotation over more cycles at high pitches.
+                right_curve = curves[next_note["id"]]
+                boundary_hz = 440*2**((next_note["midi"]-69+right_curve["points"][0]["value"]/100)/12)
+                width = min(RATE*60//1000, (stop-start)//2)
+                transition += round(max(0, width-transition)*_ease((boundary_hz-900)/80.))
         support = 0.
         join_out = False
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
@@ -1545,6 +1553,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 rise = max(0., hz-790.)
                 ceiling = min(1050., 820.+rise*_ease(rise/70.))
                 center = min(hz+50, .8*source[1], ceiling)
+                # Sweeping a single support resonance past a high F0 can
+                # suppress it midway. Run both banks only during the overlap.
+                overlap = dual and frame >= stop-transition
+                if overlap:
+                    if frame == max(start, stop-transition):
+                        outgoing1, outgoing2 = close_low1, close_low2
+                        arriving1 = arriving2 = 0.
+                    out_center = center
+                    (oa, ob, oc), = coefficients((out_center,))
+                    outgoing1, outgoing2 = oa*outgoing1-ob*outgoing2+oc*pulse, outgoing1
+                    in_center = min(hz+50, .8*close_target[1], ceiling)
+                    (ia, ib, ic), = coefficients((in_center,))
+                    arriving1, arriving2 = ia*arriving1-ib*arriving2+ic*pulse, arriving1
                 if close_target is not None:
                     t = _ease(1-(stop-1-frame)/ramp)
                     f1 += (close_target[0]-f1)*t
@@ -1565,7 +1586,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             swept_upper = .7*sz1 + .4*sw1
                             mixed = swept_upper + blend_amount*(mixed-swept_upper)
                         upper = mixed
-                sample += 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
+                correction = 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
+                if overlap and hz > 900:
+                    mix = _ease((hz-900)/80.)
+                    left = _ease((out_center-hz+90)/140.)*(.42*outgoing1 + .30*upper)
+                    right = _ease((in_center-hz+90)/140.)*(.42*arriving1 + .30*upper)
+                    correction += mix*(3.4*depth*envelope*((1-weight)*left+weight*right)-correction)
+                    if frame == stop-1:
+                        close_low1 += mix*(arriving1-close_low1)
+                        close_low2 += mix*(arriving2-close_low2)
+                sample += correction
             if support and frame < stop:
                 strength = support
                 if join_out and glide and frame >= stop-glide:
@@ -2232,7 +2262,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport2/1",
                     closeSupport=True)
     if args.curve_join:
-        suffix = "-curveblend2/1" if args.vowel_blend else "-curvejoin3/1"
+        suffix = "-curveblend3/1" if args.vowel_blend else "-curvejoin3/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, curveJoin=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
