@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalBlend": {
+    "branch": "develop",
+    "verifiedCommit": "7d29918bdc7fb58001cb8c8697842662e3f46193",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --nasal-blend in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/nasal-blend.md",
+    "checks": "check_nasal_blend.py, check_nasal_slide.py, check_nasal_n.py, prior lead SHA-256, relative guide links and anchors passed",
+    "result": "48 kHz name.ostf maximum absolute PCM period estimate vs source at 5 ms steps (90–140 ms): n→a 15.13 to 0.54 Hz, m→a 24.77 to 3.07 Hz. Stable source phase increments. Ten vowel probes, lower PCM and exact partial mix. Initial truncated probe changed phrase dynamics, corrected by retaining vowel duration.",
+    "unverified": "Perceived pitch and naturalness, broader multilingual use, external engines and real time. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_nasal_blend.py with sdk/python/src on PYTHONPATH. Measure and improve the opposite transition from vowel to nasal, keeping pitch and timing fixed."
+  },
   "offlineSingingNasalSlide": {
     "branch": "develop",
     "verifiedCommit": "a39f9a7376e64ae60525909466a3f9e46f3036e9",
