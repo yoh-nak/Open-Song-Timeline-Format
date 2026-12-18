@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[全声部の事前診断](../examples/sdk/offline-singing/preflight.md) を develop の ac0948612 で検証。Windows で check_preflight.py と関連7件が通過。二声の3歌詞単位・5音素イベントを一括報告。厳格モードは終了コード2、合成要求0件。明示した代替候補と近似規則のミックスが一致。実DAWと自然さは未評価。次はスコアやエンジンの変更後に古い選択結果を拒否する処理を検証する。
+
 [声部別の発音設定](../examples/sdk/offline-singing/voice-choices.md) を develop の 8d3876a55 で検証。Windows で check_voice_choices.py と関連5件が通過。5言語のタグを含む二声で主旋律の歌手だけを変更し、下声のPCMと選択結果を保持。下声のみの発音変更は全体再合成と一致。自然さと言語ごとの精度は未評価。次は複数声部に未解決の候補がある場合の一括診断を検証する。
 
 [歌手別の発音候補](../examples/sdk/offline-singing/ranked.md) を develop の 120b4be9f で検証。Windows で check_ranked.py と関連6件が通過。同じスコアから Extended は s ɯ、Compact は s u を選択。後続母音は共に349.23 Hz。歌手を戻すとミックスが一致し、母音だけの変更では先行子音を保持。多言語全般の精度と自然さは未評価。次は混在歌詞で声部ごとに候補順を変えて検証する。
