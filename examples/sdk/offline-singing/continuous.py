@@ -173,10 +173,41 @@ def _ease(t):
 SWELL_FRAMES = RATE * 3 // 2
 
 
-def _phrase_level(age, position, duration, vowel, ending, joined=False, end_weight=1.):
-    """Gain after vocal energy control. Age runs through contiguous phones."""
-    # Let the first syllable grow, then gradually settle across the breath.
-    db = -2.8 + 3.6*_ease(age/(.52*RATE)) - 2.1*_ease((age-.65*RATE)/(3.2*RATE))
+def _breath_db(age):
+    return -2.8 + 3.6*_ease(age/(.52*RATE)) - 2.1*_ease((age-.65*RATE)/(3.2*RATE))
+
+
+# After 3.85 s the breath level is constant. Older contributions can be
+# combined, and each new contribution requires a gap longer than 20 ms.
+BREATH_LIMIT = RATE*385//100
+BREATH_POINT = struct.Struct("<Id")
+
+
+def _carry_breath(age, gap, prior):
+    if not age or gap >= FULL_REST:
+        return 0, ()
+    if gap <= ENTRY_DRY:
+        return age+gap, prior
+    keep = 1-_ease((gap-ENTRY_DRY)/(FULL_REST-ENTRY_DRY))
+    elapsed = age+gap
+    points = [(min(elapsed, BREATH_LIMIT), keep*max(0., 1-sum(w for _, w in prior)))]
+    for offset, weight in prior:
+        offset = min(offset+elapsed, BREATH_LIMIT)
+        if points[-1][0] == offset:
+            points[-1] = (offset, points[-1][1]+keep*weight)
+        else:
+            points.append((offset, keep*weight))
+    return 0, tuple(points)
+
+
+def _phrase_level(age, position, duration, vowel, ending, joined=False, end_weight=1.,
+                  prior=()):
+    """Mix continuing and fresh breath levels in dB, before syllable shaping."""
+    db = _breath_db(age)
+    if prior:
+        fresh = db
+        for offset, weight in prior:
+            db += weight*(_breath_db(age+offset)-fresh)
     if vowel and duration >= RATE//3:
         # Smooth at both boundaries, including a repeated vowel across notes.
         if joined and duration > SWELL_FRAMES:
@@ -294,6 +325,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    rest_dynamics = state_format.endswith("+rest-dynamics/1")
+    state_format = state_format.removesuffix("+rest-dynamics/1")
+    phrase_ids = {u["id"]: u.get("phraseId") for u in job["units"]} if rest_dynamics else {}
     rest_entry = state_format.endswith("+rest-entry/1")
     state_format = state_format.removesuffix("+rest-entry/1")
     phrase_join = state_format.endswith("+phrase-join/1")
@@ -384,19 +418,34 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if entry:
             reset += struct.pack("<d", 0.)
     state = initial
+    breath_mix = ()
     if "resume" in job:
         resume = job["resume"]
         if resume["frame"] != origin or resume["eventId"] != job["phonemes"][0]["id"]:
             raise ValueError("wrong resume point")
         state = base64.b64decode(resume["state"], validate=True)
+        if rest_dynamics:
+            state, extra = state[:codec.size], state[codec.size:]
+            breath_mix = tuple(BREATH_POINT.iter_unpack(extra))
+            if (len(breath_mix) > 1+BREATH_LIMIT//ENTRY_DRY
+                    or any(not 0 < t <= BREATH_LIMIT or not 0 <= w <= 1 for t, w in breath_mix)
+                    or sum(w for _, w in breath_mix) > 1.0000001):
+                raise ValueError("invalid breath checkpoint")
     previous = origin
     ahead = caps["timing"]["lookaheadFrames"]
     vowel_ahead = caps.get("vowelLookaheadFrames", ahead)
     events = job["phonemes"]
     for ordinal, event in enumerate(events):
         start, stop = event["startFrame"], event["endFrame"]
+        prior = None
         if start > previous:
             gap = start-previous
+            if rest_dynamics and ordinal and gap < FULL_REST:
+                phrase = phrase_ids.get(event["unit_id"])
+                if phrase and phrase == phrase_ids.get(events[ordinal-1]["unit_id"]):
+                    prior = codec.unpack(state)[10:]
+            if prior is None:
+                breath_mix = ()
             if rest_entry and ordinal and ENTRY_DRY < gap < ENTRY_AIR:
                 state = bytearray(initial)
                 struct.pack_into("<H", state, gap_offset, gap)
@@ -405,12 +454,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 state = reset if entry and ordinal and gap < direct else initial
         previous = stop
         phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history = codec.unpack(state)
-        checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(state).decode()))
+        if prior is not None:
+            history[3], breath_mix = _carry_breath(prior[3], gap, breath_mix)
+            state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
+        checkpoint = state
+        if breath_mix:
+            checkpoint = bytes(state)+b"".join(BREATH_POINT.pack(*p) for p in breath_mix)
+        checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(checkpoint).decode()))
         symbol = event["symbol"]
         if event["alphabet"] != "ipa" or symbol not in caps["supportedIPA"]:
             diagnostics.append(dict(eventId=event["id"], code="unsupported-phoneme", action="silence",
                                     symbol=symbol, alphabet=event["alphabet"]))
             state = reset if entry else initial
+            breath_mix = ()
             continue
         note = notes[event["resolvedNoteId"]]
         # The preceding s may be outside a resumed request. Its duration is in the checkpoint.
@@ -843,7 +899,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     noise = white
             if dynamics:
                 sample *= _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
-                                        symbol in vowels, ending, shape_hold, end_weight)
+                                        symbol in vowels, ending, shape_hold, end_weight, breath_mix)
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
             if repeat_out and frame >= stop-1152:
@@ -960,7 +1016,11 @@ if __name__ == "__main__":
                         help="scale the phrase release before gaps shorter than 250 ms")
     parser.add_argument("--rest-entry", action="store_true",
                         help="blend direct and aspirated vowel attacks across 20–100 ms rests")
+    parser.add_argument("--rest-dynamics", action="store_true",
+                        help="carry phrase dynamics across short rests in the same lyric phrase")
     args = parser.parse_args()
+    if args.rest_dynamics and not args.phrase_dynamics:
+        parser.error("--rest-dynamics requires --phrase-dynamics")
     if args.rest_entry and not args.vowel_entry:
         parser.error("--rest-entry requires --vowel-entry")
     if args.short_rest and not args.phrase_dynamics:
@@ -1131,6 +1191,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.rest_dynamics:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restdynamics/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-dynamics/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
