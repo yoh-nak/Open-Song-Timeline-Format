@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelPreview": {
+    "branch": "develop",
+    "verifiedCommit": "ad9134383e256ba47571e388f9f40faaa49aceab",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --vowels-only",
+    "guide": "examples/sdk/offline-singing/vowel-preview.md",
+    "checks": "check_vowel_preview.py prepare and verify, CLI, overlap and namespace vetoes, clipping and stale request controls, two matched WAV pairs, check_vibrato_duet.py verify on eight prior renders, guide links.",
+    "result": "JA/ES consonants, gaps and final 220 ms plus tail preserved. Full and partial unison preview identical. G4 RMS range 7.56 dB dry, 3.80 original preview, 4.18 vowel-only.",
+    "unverified": "Listening, general language coverage, external engines, conversions and real time. Verified two-stem offline preview only. No default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vowel_preview.py protected-demo. Test staggered syllables and internal phrase releases."
+  },
   "offlineSingingVibratoDuet": {
     "branch": "develop",
     "verifiedCommit": "5f37986af14cacbf031522ff4994af6f25ae8a3c",
