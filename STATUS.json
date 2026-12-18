@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWindSong": {
+    "branch": "develop",
+    "verifiedCommit": "318d8d3a70017cdbd71487ec3a093429d640b754",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/wind_song.py using ipa-choice/5",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_wind_song.py passed. Verified links, harmonic ratios and 48 kHz WAV lengths.",
+    "result": "18 notes and 31 phones per voice. Japanese and French IPA. Nine diagnosed lead substitutions for compact, zero for compact-wide. Backing reused exactly. Peak pitch error under 0.17 Hz at nine probes per configuration. Resumes and partial mix exact.",
+    "unverified": "Listening, automatic pronunciation, general language coverage, external engines and real time. No SDK API or spec change.",
+    "next": "Set PYTHONPATH to sdk/python/src and run python examples/sdk/offline-singing/check_wind_song.py. Inspect the two sustained Japanese vowels across note changes."
+  },
   "offlineSingingPalatalFlow": {
     "branch": "develop",
     "verifiedCommit": "25155ea73d510f532bbf798314f859a5c74f8f43",
