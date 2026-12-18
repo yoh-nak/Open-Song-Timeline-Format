@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPitchComparison": {
+    "branch": "develop",
+    "verifiedCommit": "add9a96fe7a8deeb0d90fc6590e1d2d802f86d7e",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 receipts, offline-pitch-comparison/1 in examples/sdk/offline-singing/compare_pitch.py",
+    "guide": "examples/sdk/offline-singing/compare-pitch.md",
+    "checks": "Windows check_pitch_comparison.py including CLI, check_pitch_plan.py and check_negotiation.py passed. Local links and anchors checked.",
+    "result": "Six lead windows across Python and Node.js. Maximum observed difference about 0.38 cents. WAV origins 21000 and 0. Both Node stems sounded from frame 24000 after compensation. Mixed route matched independent stems.",
+    "unverified": "Target-relative 250–500 Hz probe. No octave, naturalness, general language, commercial engine or real-time validation.",
+    "next": "Run python examples/sdk/offline-singing/check_pitch_comparison.py with sdk/python/src on PYTHONPATH. Exercise unsupported vowels and low-confidence measurements on additional fixtures."
+  },
   "offlineSingingPitchPlan": {
     "branch": "develop",
     "verifiedCommit": "df33a1b4592c182e6a766fc1be65d25afb8839f4",
