@@ -320,10 +320,9 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
             if (opening) {
                 opening->scorePath = local.score.path;
                 opening->scoreSha256 = local.score.sha256;
-                for (const auto& binding : local.bindings) {
-                    if (binding.resourceKind == productionProfile.resourceKind)
-                        opening->productionAssetBindings.push_back(binding);
-                }
+                opening->bindings = local.bindings;
+                opening->hasProductionAssetBindings = std::any_of(local.bindings.begin(), local.bindings.end(),
+                    [](const auto& binding) { return binding.resourceKind == productionProfile.resourceKind; });
                 const auto& descriptors = root.at("documents");
                 documentIds.reserve(descriptors.size());
                 for (const auto& descriptor : descriptors.array_range()) {
@@ -445,6 +444,35 @@ OstfpExternalAssetAssessment detail::assessExternalAssets(const OstfpStoredZipIn
     }
     return result;
 }
+
+namespace {
+std::unordered_set<std::string_view> openingBindingIds(const detail::OpeningAssetContext& opening,
+    std::string_view path, std::string_view kind) {
+    std::unordered_set<std::string_view> ids;
+    for (const auto& binding : opening.bindings) {
+        if (binding.documentPath == path && binding.resourceKind == kind) ids.insert(binding.resourceId);
+    }
+    return ids;
+}
+
+void collectUnboundResources(detail::OpeningAssetContext& opening, const Json& root,
+    const std::string& path, const char* field, const std::unordered_set<std::string_view>& boundIds) {
+    if (!root.contains(field) || !root.at(field).is_array()) return;
+    // This inventory checks binding presence; resource semantics belong to the edition reader.
+    std::unordered_set<std::string> seen;
+    std::vector<std::string> missing;
+    for (const auto& row : root.at(field).array_range()) {
+        if (!row.is_object() || !row.contains("id") || !row.at("id").is_string()) return;
+        auto id = row.at("id").as<std::string>();
+        if (id.empty() || !seen.insert(id).second) return;
+        if (!boundIds.count(id)) missing.push_back(std::move(id));
+    }
+    for (auto& id : missing) {
+        opening.unboundResources.push_back({path, {}, "The document resource has no local package binding.",
+            std::move(id), "unbound-resource"});
+    }
+}
+} // namespace
 
 std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, OpeningAssetContext& opening,
@@ -585,13 +613,8 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                 }
                 if (document.role == productionProfile.role) {
                     ++productionCount;
-                    std::unordered_set<std::string_view> documentBindings;
-                    for (const auto& binding : opening.productionAssetBindings) {
-                        if (binding.documentPath == document.path) {
-                            documentBindings.insert(binding.resourceId);
-                            boundProductionAssets.insert(binding.resourceId);
-                        }
-                    }
+                    const auto documentBindings = openingBindingIds(opening, document.path, productionProfile.resourceKind);
+                    boundProductionAssets.insert(documentBindings.begin(), documentBindings.end());
                     if (!root.contains("channels") || !root.at("channels").is_array())
                         return OpeningCompanionFinding{document.path, "/channels", "Expected an array of objects."};
                     const auto& channels = root.at("channels");
@@ -614,15 +637,8 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                             }
                         }
                     }
-                    if (assetsKnown && root.contains("assets")) {
-                        for (const auto& asset : root.at("assets").array_range()) {
-                            const auto id = stringField(asset, "id");
-                            if (!documentBindings.count(id)) {
-                                opening.unboundProductionAssets.push_back({document.path, {},
-                                    "The document resource has no local package binding.", id, "unbound-resource"});
-                            }
-                        }
-                    }
+                    if (assetsKnown)
+                        collectUnboundResources(opening, root, document.path, productionProfile.field, documentBindings);
                     regionsKnown = !root.contains("audioRegions") || root.at("audioRegions").is_array();
                     if (regionsKnown && root.contains("audioRegions")) {
                         const auto& regions = root.at("audioRegions");
@@ -735,6 +751,11 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
                         // Visit overrides still require the edition reader before rendering.
                         candidateListKnown = checkSavedMembership();
                     }
+                }
+                if (document.role == dspProfile.role || document.role == expressionProfile.role) {
+                    const auto& profile = document.role == dspProfile.role ? dspProfile : expressionProfile;
+                    collectUnboundResources(opening, root, document.path, profile.field,
+                        openingBindingIds(opening, document.path, profile.resourceKind));
                 }
                 if (!root.contains("score") || !root.at("score").is_object())
                     return OpeningCompanionFinding{document.path, "/score", "Expected an object.", companion.id};
@@ -1461,7 +1482,7 @@ OstfScoreOverview inspectOstfScoreOverview(const ByteSequence& score) {
 }
 
 OstfScoreOverview detail::inspectOpeningScoreOverview(const ByteSequence& score, std::string_view expectedVersion,
-    const char*& unsupportedHeaderPointer) {
+    const char*& unsupportedHeaderPointer, OpeningAssetContext* opening) {
     unsupportedHeaderPointer = nullptr;
     try {
         return readManifestJson(score, [&](const Json& root) {
@@ -1909,6 +1930,10 @@ OstfScoreOverview detail::inspectOpeningScoreOverview(const ByteSequence& score,
             if (overview.primaryLyricDocumentId && !documentIds.count(*overview.primaryLyricDocumentId))
                 throw ByteError("SDK.UNRESOLVED_RESOURCE");
             overview.specialTracks = lyricAndSpecialTrackOverview(root, lyrics, documentIds, ids, entityIds, overview.tracks);
+            if (opening) {
+                collectUnboundResources(*opening, root, opening->scorePath, "resources",
+                    openingBindingIds(*opening, opening->scorePath, "coreResource"));
+            }
             return overview;
         });
     } catch (const ByteError& error) {

@@ -1,4 +1,17 @@
 {
+  "sdkPackageCScopedResourceRegistryDiagnostics": {
+    "baseCommit": "adea6deaf51e8fa7441700c6a4bf9502fc4f19be",
+    "status": "verified-windows-three-language-scoped-binding",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "sdk/cpp/src/package_c.cpp",
+      "examples/sdk/test_package_c_reviewed_opening.py"
+    ],
+    "verification": "Built Windows x64 Release Package C ABI 1 with MSVC 19.44. Core, DSP and Expression with the same resource ID yielded three matching unbound findings in C, Python and JavaScript. Binding DSP to an existing embedded asset cleared only the DSP finding. The previous DLL failed the new fixture. The reviewed opening acceptance also passed archive pin, damaged ZIP, embedded digest and length controls, opaque companions, multiple external-asset recovery, and retained playback reopen and Undo.",
+    "reportSha256": "3180481d94814edd8b921189e3e54c0bc73fbf019d7388673a336fb8308439e9",
+    "scope": "Core plus bounded Production, Portable DSP and Musical Expression resource declarations. Binding presence does not qualify full companion semantics, offline rendering, or real-time execution.",
+    "next": "Verify the result in hosted native-reader jobs. Extend resource coverage only to companion registries with a defined bounded parse and independent fixtures."
+  },
   "sdkPackageCUnboundProductionAssetAfterRecovery": {
     "baseCommit": "7431c5bc07861eb515dc51c098e974c156a0f7db",
     "status": "verified-windows-three-language-recovery-report",

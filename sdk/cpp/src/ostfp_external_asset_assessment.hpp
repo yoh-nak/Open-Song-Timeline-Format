@@ -46,12 +46,13 @@ struct OpeningAssetContext {
     std::string scorePath;
     std::string scoreSha256;
     std::optional<std::string> productionSha256;
-    std::vector<OstfpResourceBinding> productionAssetBindings;
+    std::vector<OstfpResourceBinding> bindings;
+    bool hasProductionAssetBindings = false;
     bool mayHaveRetainedRender = false;
     std::optional<std::vector<OpeningRetainedAudioCandidate>> retainedAudioCandidates;
     std::optional<OpeningCompanionFinding> retainedMembershipFinding;
     std::vector<OpeningCompanionDocument> companionDocuments;
-    std::vector<OpeningCompanionFinding> unboundProductionAssets;
+    std::vector<OpeningCompanionFinding> unboundResources;
     std::vector<OpeningOpaqueCompanion> requiredOpaqueCompanions;
     std::optional<ByteSequence> score;
     std::optional<MemberVerificationFailure> memberFailure;
@@ -74,7 +75,7 @@ OpeningVersionAssessment inspectOpeningVersions(const OstfpStoredZipInspection& 
 
 // Called with the verified Score member and its declared Core version.
 OstfScoreOverview inspectOpeningScoreOverview(const ByteSequence& score, std::string_view expectedVersion,
-    const char*& unsupportedHeaderPointer);
+    const char*& unsupportedHeaderPointer, OpeningAssetContext* opening = nullptr);
 
 std::optional<OpeningCompanionFinding> inspectOpeningCompanions(
     const OstfpStoredZipInspection& archive, OpeningAssetContext& opening,

@@ -566,6 +566,8 @@ Manifestのハッシュと一致する埋め込みスコアでも、版や形式
 
 必須の2ファイルを指定すると、宣言されたダイジェストを照合します。Production文書の素材にローカルManifestの紐付けがなければ、Package Cの開封評価、Python、JavaScriptはいずれもProductionのメンバーパスと素材IDを伴う `unbound-resource` を返します。照合済みの外部素材の識別情報も結果に残ります。ホストはこの2つを使い、素材の利用許可と再リンクを別々に扱えます。Package Cで版全体を読めると判断するには、付随文書の検証も必要です。
 
+ローカルの紐付けには、文書のパスと素材の種別が含まれます。Package Cの開封評価は、Coreの素材宣言と、現行パッケージ版で認識するPortable DSP・Musical Expressionの素材宣言も確認します。3文書に同じ素材IDがあり、DSPだけを紐付けた場合、DSPの診断だけが解消します。CoreとMusical Expressionには、それぞれの文書パスを伴う診断が残ります。
+
 [受入試験のスクリプト](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C・Python・JavaScriptの参照ホストでは、ローカル素材ファイルを開けないときやホストの読込上限に達したとき、素材IDと0から数えた入力位置を返す。ファイルを開く前に原本の識別情報を照合し、拒否時は原本を保持して開封判定の前に戻る。

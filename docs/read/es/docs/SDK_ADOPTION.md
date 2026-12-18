@@ -566,6 +566,8 @@ La prueba de apertura compara C, Python y JavaScript con el mismo OSTFP. Comprue
 
 Al proporcionar los dos archivos obligatorios se comprueban sus hashes declarados. Si un recurso de Production sigue sin una vinculación local en el manifiesto, la evaluación de apertura de Package C, Python y JavaScript devuelve `unbound-resource` con la ruta del miembro Production y el ID del recurso. El informe conserva las identidades de los archivos externos verificados. El host puede gestionar por separado la autorización y la vinculación. Package C sigue requiriendo validar los documentos complementarios antes de considerar legible toda la edición.
 
+Una vinculación local pertenece a un documento y a un tipo de recurso específicos. La evaluación de apertura revisada de Package C comprueba también los recursos declarados de Core y los recursos reconocidos de Portable DSP y Musical Expression en la edición vigente del paquete. Cuando el mismo ID aparece en los tres documentos, vincular el recurso de DSP elimina únicamente el diagnóstico de DSP. El informe sigue indicando las rutas pendientes de Core y Musical Expression.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.

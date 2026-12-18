@@ -206,7 +206,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
         const char* unsupportedHeaderPointer = nullptr;
         try {
             const auto score = ostf::detail::inspectOpeningScoreOverview(*scoreBytes, versions->scoreVersion,
-                unsupportedHeaderPointer);
+                unsupportedHeaderPointer, &opening);
             const auto identity = scoreBytes->identify();
             Json overview(jsoncons::json_object_arg), scoreIdentity(jsoncons::json_object_arg);
             scoreIdentity["byteLength"] = identity.byteLength;
@@ -248,7 +248,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
     }
     const bool blocked = !findings.empty();
     auto operations = openingOperations(blocked, scoreReady,
-        !opening.productionAssetBindings.empty() && opening.mayHaveRetainedRender,
+        opening.hasProductionAssetBindings && opening.mayHaveRetainedRender,
         "edition-unreadable", !opening.requiredOpaqueCompanions.empty());
     if (!blocked) {
         for (const auto& finding : opening.optionalFindings) {
@@ -274,7 +274,7 @@ jsoncons::json openingReport(const ostf::OstfpStoredZipInspection& archive,
             if (!companion.id.empty()) finding["targetId"] = companion.id;
             findings.push_back(std::move(finding));
         }
-        for (const auto& resource : opening.unboundProductionAssets) {
+        for (const auto& resource : opening.unboundResources) {
             Json finding(jsoncons::json_object_arg);
             finding["code"] = resource.code;
             finding["cause"] = resource.cause;

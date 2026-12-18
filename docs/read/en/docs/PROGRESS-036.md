@@ -471,6 +471,8 @@ At 48 kHz, VST3 output and WASAPI process loopback were compared from the same p
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio
 
+Package C now diagnoses missing local bindings for Core, Portable DSP and Musical Expression resources. The shared ID fixture returned three findings with no bindings, and two for Core and Expression after adding only the DSP binding. C ABI 1, Python and JavaScript agreed. The previous DLL failed this new acceptance check.
+
 Package C opening now reports an unbound Production asset after verifying the external preset and audio. For one OSTFP, Windows x64 C ABI 1, Python and JavaScript agreed on the diagnostic code, member path and asset ID. Original identity and verified external identities remained available. Reopen and Undo checks passed.
 
 Targeted wait sampling used the audio thread identified in a rehearsal in the same Transit process. The 59 queries took at least 28.9852 ms each, against a longest measured callback of 0.2952 ms. None fit the callback windows. Post-seek PCM matched the reference. Windows denied access to the finer-grained WPR profile in this environment.

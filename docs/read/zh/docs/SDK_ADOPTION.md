@@ -566,6 +566,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_
 
 提供两个必需的文件后，会核对各自声明的摘要。如果 Production 文档中的素材仍缺少本地清单绑定，Package C 打开评估与 Python、JavaScript 都返回 `unbound-resource`，并提供 Production 成员路径和素材 ID。报告同时保留已验证的外部素材标识，宿主可以分别处理授权和重新绑定。Package C 仍要求先验证配套文档，再将整套数据视为可读。
 
+本地绑定按文档路径和资源类型区分。Package C 的审查式打开评估还会检查 Core 声明的素材，以及当前包版本识别的 Portable DSP 和 Musical Expression 配套文档资源。三个文档都使用相同资源 ID 时，只绑定 DSP 资源只会清除 DSP 的诊断。Core 和 Musical Expression 仍分别报告各自的文档路径。
+
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。

@@ -55,6 +55,58 @@ def with_opaque_companion(archive, role, required, *, family="org.example.layout
 
 
 
+def with_shared_resource_id(archive, *, bind_dsp):
+    """Keep the same resource ID in distinct local document namespaces."""
+    output = BytesIO()
+    with ZipFile(BytesIO(archive)) as incoming, ZipFile(output, "w") as outgoing:
+        manifest = json.loads(incoming.read("manifest.json"))
+        score_descriptor = manifest["score"]
+        documents = {row["role"]: row for row in manifest["documents"]}
+        production_descriptor = documents["productionSession"]
+        dsp_descriptor = documents["dsp"]
+        state = next(asset for asset in manifest["assets"] if asset["id"] == "packaged-native-state")
+        resource = {"id": "shared-state", "kind": "other", "uri": "state/shared.bin",
+                    "sha256": state["sha256"], "byteLength": state["sizeBytes"], "mediaType": state["mediaType"]}
+
+        score = json.loads(incoming.read(score_descriptor["path"]))
+        score["resources"].append({key: resource[key] for key in ("id", "kind", "uri", "sha256")})
+        score_bytes = json.dumps(score).encode()
+        score_descriptor["sha256"] = sha256(score_bytes).hexdigest()
+        score_pin = {"formatVersion": score_descriptor["version"], "sha256": score_descriptor["sha256"]}
+        production = json.loads(incoming.read(production_descriptor["path"]))
+        production["score"].update(score_pin)
+        production_bytes = json.dumps(production).encode()
+        production_descriptor["sha256"] = sha256(production_bytes).hexdigest()
+        dsp = json.loads(incoming.read(dsp_descriptor["path"]))
+        dsp["score"].update(score_pin)
+        dsp["productionSha256"] = production_descriptor["sha256"]
+        dsp["resources"].append(resource)
+        dsp_bytes = json.dumps(dsp).encode()
+        dsp_descriptor["sha256"] = sha256(dsp_bytes).hexdigest()
+        expression_path = "expression.json"
+        expression = {"profile": "OSTF-Musical-Expression", "profileVersion": "1.1.0", "id": "expression-test",
+                      "score": score_pin, "resources": [resource], "vocabularies": [], "lanes": []}
+        expression_bytes = json.dumps(expression).encode()
+        manifest["documents"].append({
+            "id": "expression-test", "role": "expression", "path": expression_path,
+            "family": expression["profile"], "version": expression["profileVersion"],
+            "sha256": sha256(expression_bytes).hexdigest(), "required": False,
+        })
+        if bind_dsp:
+            manifest["bindings"].append({"documentPath": dsp_descriptor["path"], "resourceKind": "dspResource",
+                                         "resourceId": resource["id"], "assetId": state["id"]})
+        changed = {"manifest.json": json.dumps(manifest).encode(), score_descriptor["path"]: score_bytes,
+                   production_descriptor["path"]: production_bytes, dsp_descriptor["path"]: dsp_bytes}
+        for entry in incoming.infolist():
+            outgoing.writestr(copy(entry), changed[entry.filename] if entry.filename in changed
+                              else incoming.read(entry))
+        entry = ZipInfo(expression_path)
+        entry.create_system = 3
+        entry.external_attr = 0o100644 << 16
+        outgoing.writestr(entry, expression_bytes)
+    return output.getvalue()
+
+
 def check_playback_recovery(archive, receipt, preset, wrong_preset, native):
     from retained_playback_host import PlaybackRefused, RetainedPlaybackHost, receiver
 
@@ -286,8 +338,26 @@ def main():
             )
             multi[name] = (native_report, script_report)
 
+    shared_ids = {}
+    for bind_dsp in (False, True):
+        case = "dsp-bound" if bind_dsp else "all-unbound"
+        changed = with_shared_resource_id(archive, bind_dsp=bind_dsp)
+        changed_pin = sha256(changed).hexdigest()
+        native_report = read(reviewed, (changed, len(changed), c.byref(verified), 1, c.byref(limit),
+                                        changed_pin.encode("ascii"), 64))
+        script_report = preflight_edition_ostfp(changed, script_limits, external_assets={"required-preset": preset},
+                                                include_score_overview=True, expected_archive_sha256=changed_pin)
+        paths = ["score.ostf", "expression.json"] if bind_dsp else ["score.ostf", "dsp.json", "expression.json"]
+        expected_findings = [{"code": "unbound-resource", "cause": "The document resource has no local package binding.",
+                              "memberPath": path, "targetId": "shared-state"} for path in paths]
+        for report in (native_report, script_report):
+            assert report["findings"] == expected_findings, (case, report)
+            assert report["verifiedExternalAssets"] == verified_recovery
+            assert report["operations"]["preserve"]["status"] == "ready"
+        shared_ids[case] = (changed, changed_pin, native_report, script_report)
+
     encoded_archives = {kind: [b64encode(blob).decode("ascii"), pin]
-                        for kind, (blob, pin, _, _) in (embedded | opaque).items()}
+                        for kind, (blob, pin, _, _) in (embedded | opaque | shared_ids).items()}
     javascript = json.loads(subprocess.check_output([
         "node", str(Path(__file__).with_name("reviewed-opening-js.mjs")), str(args.javascript_sdk.resolve()),
         str(args.archive.resolve()), str(args.preset.resolve()), pin.decode("ascii"), replacement.hex(), *extra_inputs,
@@ -322,7 +392,7 @@ def main():
         assert javascript_report["findings"] == script_report["findings"]
         assert shared(native_report) == shared(script_report) == shared(javascript_report), kind
 
-    for case, (_, _, native_report, script_report) in opaque.items():
+    for case, (_, _, native_report, script_report) in (opaque | shared_ids).items():
         javascript_report = javascript["embedded"][case]
         assert javascript_report["findings"] == script_report["findings"]
         projected = shared(native_report)
@@ -407,6 +477,7 @@ def main():
                           "recoveredScriptRead": python["recovered"]["operations"]["read"]},
         "embeddedDigestFailures": {kind: shared(embedded[kind][2]) for kind in ("score", "documents", "assets")},
         "opaqueCompanions": {case: shared(report) for case, (_, _, report, _) in opaque.items()},
+        "sharedResourceIds": {case: shared(report) for case, (_, _, report, _) in shared_ids.items()},
         "embeddedSizeFailures": {case: shared(embedded[case][2]) for case in ("asset-size", "asset-size-and-digest")},
         **playback_evidence,
         **({"multipleAssets": multi_evidence} if multi_evidence else {}),

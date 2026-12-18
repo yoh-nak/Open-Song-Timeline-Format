@@ -552,6 +552,8 @@ The reviewed opening replay compares C, Python and JavaScript on the same OSTFP.
 
 Supplying both required files verifies their declared digests. If the Production document still has an asset without a local Manifest binding, the Package C opening assessment, Python and JavaScript all report `unbound-resource` with the Production member path and asset ID. Keep the verified external asset identities in the report. The host can use the two facts to guide authorization and relinking separately. Package C still calls for companion validation before treating the full edition as readable.
 
+A local binding belongs to a specific document and resource kind. The reviewed Package C opening report also checks declared Core resources and the recognized Portable DSP and Musical Expression companion resources in the current package edition. When the same resource ID appears in all three, a binding to the DSP resource clears only the DSP finding. The report still identifies the outstanding document paths for Core and Musical Expression.
+
 [Acceptance replay](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.
