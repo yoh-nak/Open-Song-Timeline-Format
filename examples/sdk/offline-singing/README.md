@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短母音の語尾 / Short vowel endings / Finales de vocales cortas / 短元音收尾](gradual-release.md)
+
 [休符前の息 / Breath before rests / Aire antes de la pausa / 休止前的气声](breath-release.md)
 
 [長音の音量調整 / Glide levels / Nivel del enlace / 长音电平](carry-balance.md)

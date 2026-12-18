@@ -1095,6 +1095,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         rest_taper = min(144, (swell_end-swell_start)//2) if rest_blend else 0
         taper_depth = _ease(2*rest_blend)
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
+        release_weight = 1. if soften else 0.
         exhale = 0
         if (caps.get("breathRelease") and symbol in vowels and ending and last_gate == ordinal
                 and stop == swell_end and ordinal+1 < len(events)):
@@ -1104,9 +1105,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # zero inside this vowel, without adding samples in the gap.
                 rest_taper = min(RATE//200, max(1, (stop-start)//2))
                 taper_depth = 1.
-                if soften:
+                if caps.get("gradualRelease") and swell_start == start:
+                    # Use the vowel duration, independent of any short-rest
+                    # adjustment to the length of the phrase envelope.
+                    release_weight = _ease((stop-start-RATE*.060)/(RATE*.080))
+                if release_weight:
                     exhale = min(RATE*60//1000, ending, (stop-start)//2)
-                    air_share = _ease((gap-ENTRY_DRY)/(RATE*.13))*_ease(exhale/(RATE*.05))
+                    air_share = release_weight*_ease((gap-ENTRY_DRY)/(RATE*.13))*_ease(exhale/(RATE*.05))
                     release_seed = _friction_seed(initial_seed, stop-exhale)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(tap_from or source)
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
@@ -1216,7 +1221,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 gain = min(gain, remaining * remaining * (3 - 2 * remaining))
             if glottal:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
-                softness = end_weight*_ease(1 - (swell_end-frame)/ending) if soften and frame > swell_end-ending else 0.
+                softness = 0.
+                if release_weight and frame > swell_end-ending:
+                    softness = release_weight*end_weight*_ease(1 - (swell_end-frame)/ending)
                 if frame < start + onset:
                     softness = .85 * air_weight * (1 - _ease((frame-start+1)/onset))
                 drive = glottal_pulse(phase, seed / 2**31 - 1, softness)
@@ -1572,6 +1579,8 @@ if __name__ == "__main__":
                         help="add timed IPA ɸ with lip friction and breath release")
     parser.add_argument("--phrase-dynamics", action="store_true",
                         help="shape contiguous singing, held vowels and phrase endings")
+    parser.add_argument("--gradual-release", action="store_true",
+                        help="ease pre-rest softening and aspiration over 60 to 140 ms vowels")
     parser.add_argument("--breath-release", action="store_true",
                         help="let phrase-final vowels turn to air inside the gate before rests")
     parser.add_argument("--soft-ending", action="store_true",
@@ -1761,6 +1770,8 @@ if __name__ == "__main__":
         parser.error("--reattack needs a nonempty event ID and --vowel-entry")
     if args.vowel_entry and not args.phrase_dynamics:
         parser.error("--vowel-entry requires --phrase-dynamics")
+    if args.gradual_release and not args.breath_release:
+        parser.error("--gradual-release requires --breath-release")
     if args.breath_release and not args.soft_ending:
         parser.error("--breath-release requires --soft-ending")
     if args.soft_ending and not args.phrase_dynamics:
@@ -1867,6 +1878,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(
                         PHRASE_END+FULL_REST, caps["timing"]["lookaheadFrames"])))
+    if args.gradual_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-gradualrelease/1",
+                    gradualRelease=True)
     if args.breath_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathrelease/1",
                     breathRelease=True)
