@@ -354,6 +354,29 @@ S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
 PALATAL_BANDS = (_friction_band(3350, 1600), _friction_band(5400, 2250))
 
 
+def _tame_overlap(audio, end, length, amount):
+    """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
+    start = end-length
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    span = length//4
+
+    def db(i):
+        return 10*math.log10(1+sum(v*v for v in x[i:i+span])/span)
+
+    # Compare the two interior quarters against a straight line in dB.
+    # Allow 0.3 dB of ripple, and never remove more than 3 dB.
+    first, last = db(0), db(length-span)
+    early = min(3., max(0., db(span)-(2*first+last)/3-.3))
+    late = min(3., max(0., db(2*span)-(first+2*last)/3-.3))
+    if not early and not late:
+        return
+    for i, sample in enumerate(x):
+        t = i/(length-1)
+        depth = max(early*_ease(min(t/.375, (1-t)/.625)),
+                    late*_ease(min(t/.625, (1-t)/.375)))
+        struct.pack_into("<h", audio, 2*(start+i), round(sample*10**(-amount*depth/20)))
+
+
 def render(job, caps=CAPS, vowels=VOWELS):
     if "endPitch" in job and job["endPitch"] not in caps["endPitchModes"]:
         raise ValueError("unsupported end pitch mode")
@@ -1231,6 +1254,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
+                and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
+            # Only touch samples owned by this event. No additional lookahead
+            # or state is needed when the next vowel starts a resumed request.
+            _tame_overlap(audio, stop-origin, transition, blend_amount)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -1303,6 +1331,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--vowel-level", action="store_true",
+                        help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
@@ -1432,6 +1462,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.vowel_level and not args.vowel_blend:
+        parser.error("--vowel-level requires --vowel-blend")
     if args.short_vowels and not args.vowel_blend:
         parser.error("--short-vowels requires --vowel-blend")
     if args.vowel_blend and not args.glottal:
@@ -1609,6 +1641,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.vowel_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowellevel/1",
+                    vowelLevel=True)
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))
