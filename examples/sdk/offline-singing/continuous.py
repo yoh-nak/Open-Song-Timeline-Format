@@ -200,6 +200,7 @@ def _friction_band(center, width):
 
 K_RELEASE = RATE * 32 // 1000
 T_RELEASE = RATE * 22 // 1000
+TS_RELEASE = RATE * 76 // 1000
 LIP_BAND = _friction_band(3200, 4100)
 S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
 
@@ -222,7 +223,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
-    air_phones = {"h", "ɸ", "k", "kʲ", "t"}.intersection(caps["supportedIPA"])
+    air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
     nasal_slide = state_format.endswith("+nasal-slide/1")
@@ -325,7 +326,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         release = 0
         glide, interval = 0, 0
         fronted = symbol == "kʲ"
-        alveolar = symbol == "t"
+        affricate = symbol == "t͡s"
+        alveolar = symbol == "t" or affricate
         plosive = symbol == "k" or fronted or alveolar
         opening_frames = 0
         if palatal and history[palatal_index] and symbol in vowels and symbol != "i":
@@ -348,9 +350,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     if target:
                         air_out = transition
         if plosive:
-            # Keep closure and burst inside the authored gate. Only the last
-            # 32 ms may depend on the incoming vowel.
-            span = min(T_RELEASE if alveolar else K_RELEASE, max(1, (stop-start)//2))
+            # Keep closure, burst and friction inside the authored gate.
+            if affricate:
+                span = min(TS_RELEASE, max(1, (stop-start)*2//3))
+                (la, lb, lc), (ha, hb, hc) = S_BANDS
+                low1 = low2 = high1 = high2 = 0.
+            else:
+                span = min(T_RELEASE if alveolar else K_RELEASE, max(1, (stop-start)//2))
             burst_at = stop-span
             center = 2100 if not target else min(3400, 950 + target[1])
             if fronted:
@@ -479,7 +485,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if frame >= burst_at:
                     elapsed = frame-burst_at
                     white = seed / 2**31 - 1
-                    k1, k2 = ka*k1 - kb*k2 + kc*(white-in2), k1
+                    difference = white-in2
+                    k1, k2 = ka*k1 - kb*k2 + kc*difference, k1
                     in2, in1 = in1, white
                     burst_attack = _ease((elapsed+1)/min(24., span*.12))
                     decay = math.exp(-elapsed/burst_decay)
@@ -488,6 +495,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # A short turbulent release then feeds the vowel tract.
                     flow = _ease((elapsed+1)/min(240., span*.5))
                     air_level = .29 + .19*_ease((elapsed+1)/span)
+                    if affricate:
+                        # One continuous noise clock from the burst through
+                        # the sibilant constriction into the vowel release.
+                        low1, low2 = la*low1 - lb*low2 + lc*difference, low1
+                        high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
+                        hiss = _ease((elapsed+1)/min(192., span*.23))
+                        hiss *= _ease((stop-frame)/min(576., span*.35))
+                        friction += .36 * (low1 + .72*high1) * hiss
+                        flow *= _ease(1 - (stop-frame-1)/min(720., span*.45))
                     pulse = air_level*white*flow*(1. if air_out else burst_tail)
             elif symbol in air_phones and frame < stop:
                 t = min(1., (frame-start+1) / min(720., (stop-start)/2))
@@ -639,7 +655,11 @@ if __name__ == "__main__":
                         help="support explicit IPA kʲ with a fronted release")
     parser.add_argument("--alveolar-t", action="store_true",
                         help="add timed IPA t with a short high-frequency release")
+    parser.add_argument("--affricate-ts", action="store_true",
+                        help="render a single timed IPA t͡s with closure and sustained friction")
     args = parser.parse_args()
+    if args.affricate_ts and not args.glottal:
+        parser.error("--affricate-ts requires --glottal")
     if args.alveolar_t and not args.glottal:
         parser.error("--alveolar-t requires --glottal")
     if args.palatal_k and not args.velar_k:
@@ -710,7 +730,8 @@ if __name__ == "__main__":
                     supportedIPA=[*caps["supportedIPA"], phone],
                     range=dict(caps["range"], stateFormat="glottal-air-state-le/1"))
     for enabled, name, phone, span in ((args.velar_k, "velar-k", "k", K_RELEASE),
-                                       (args.alveolar_t, "alveolar-t", "t", T_RELEASE)):
+                                       (args.alveolar_t, "alveolar-t", "t", T_RELEASE),
+                                       (args.affricate_ts, "affricate-ts", "t͡s", TS_RELEASE)):
         if not enabled:
             continue
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-{name}/1",

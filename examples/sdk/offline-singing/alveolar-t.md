@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --alveolar-t
 
+[IPA t͡s · 破擦音 / Affricate / Africada / 塞擦音](affricate-ts.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_alveolar_t.py) · [IPA k](velar-k.md) · [Index](README.md)
