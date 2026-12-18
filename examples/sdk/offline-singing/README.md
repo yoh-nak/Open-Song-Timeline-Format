@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[あおいそらへ / Blue sky duet / Dúo bajo el cielo azul / 蓝天二重唱](blue-sky.md)
+
 [破裂音から母音へ / Stop release / Apertura de oclusivas / 塞音释放](release-bridge.md)
 
 [カ行の母音の音量 / Vowel onset level / Nivel de inicio / 元音起音电平](air-level.md)
