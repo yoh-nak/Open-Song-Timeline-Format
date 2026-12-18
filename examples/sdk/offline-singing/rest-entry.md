@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --phrase-dynamics --vowel-entry --rest-entry
 
+[高音の立ち上がり / High vowel entries / Ataques agudos / 高音起音](voiced-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_rest_entry.py) · [Release](short-rest.md) · [Index](README.md)

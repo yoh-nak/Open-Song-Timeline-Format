@@ -1449,6 +1449,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if close_support:
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             run_frames = close_end-close_start
+            entry_support = (air_weight*_ease((source[1]-1200)/500.)
+                             if onset and caps.get("voicedEntry") else 0.)
             normal_depth = _ease((run_frames-RATE*.060)/(RATE*.040))
             short_close = caps.get("shortCloseSupport") and run_frames < RATE//10
             if short_close:
@@ -1814,7 +1816,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     strength = _ease((hz-440.)/140.)
                     depth += strength*(brief_depth-depth)
                     support_ramp += strength*(brief_ramp-ramp)
-                envelope = _ease(min(frame-close_start, close_end-1-frame)/support_ramp)
+                attack_ramp = support_ramp
+                if entry_support and frame-close_start < support_ramp:
+                    # Let the high fundamental emerge through the onset air.
+                    # Preserve the breath clock and the release slope.
+                    attack_ramp *= 1-.60*entry_support*_ease((hz-600.)/200.)
+                envelope = _ease(min((frame-close_start)/attack_ramp, (close_end-1-frame)/support_ramp))
                 # Retain the upper resonances as the power follower reacts to F0.
                 upper = .7*z1 + .4*w1
                 if close_target is not None and blend_vowels and frame >= stop-transition:
@@ -2575,8 +2582,10 @@ if __name__ == "__main__":
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     if args.close_support:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport2/1",
-                    closeSupport=True)
+        suffix = "-closesupport3/1" if args.rest_entry else "-closesupport2/1"
+        if args.rest_entry:
+            caps = dict(caps, voicedEntry=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, closeSupport=True)
     if args.short_close_support:
         suffix = "-shortclose2/1" if args.close_join else "-shortclose/1"
         if args.close_join and args.vowel_blend:

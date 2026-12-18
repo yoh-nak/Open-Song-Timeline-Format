@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音の立ち上がり / High vowel entries / Ataques agudos / 高音起音](voiced-entry.md)
+
 [母音の気流音 / Vowel airflow / Aire en las vocales / 元音气流声](glottal-air.md)
 
 [長いフレーズの強弱 / Long phrase dynamics / Dinámica de frases largas / 长乐句的强弱](long-breath.md)

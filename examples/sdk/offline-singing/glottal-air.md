@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --long-breath + --breath-variation
 
+[高音の立ち上がり / High vowel entries / Ataques agudos / 高音起音](voiced-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_glottal_air.py) · [Engine](continuous.py) · [Breath](long-breath.md) · [Entry](breath-variation.md) · [Index](README.md)
