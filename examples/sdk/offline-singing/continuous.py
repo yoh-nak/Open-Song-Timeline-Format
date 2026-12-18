@@ -1269,6 +1269,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 span = min(duration, max(1, (stop-start)//2))
             burst_span = span
             burst_at = stop-span
+            # At the end of a sung note there is no following vowel to
+            # sustain the air jet. Leave the initial burst alone, including
+            # the clocked stop's centered energy-matching window.
+            final_air = 0
+            if (caps.get("stopAir") and symbol in ("p", "t", "k")
+                    and event.get("namespace") is None and note["startFrame"] < start
+                    and stop == note["endFrame"] == end and ordinal+1 == len(events)):
+                final_air = max(0, min(RATE*16//1000, span-RATE*14//1000))
             velar_lift = 0.
             if symbol == "ɡ" and caps.get("velarSupport"):
                 velar_lift = .75*_ease((burst_at-start-RATE*.010)/(RATE*.014))
@@ -1798,6 +1806,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # A short turbulent release then feeds the vowel tract.
                     flow = _ease((elapsed+1)/min(240., burst_span*.5))
                     air_level = .29 + .19*_ease((elapsed+1)/burst_span)
+                    if final_air and stop-frame < final_air:
+                        strength = _ease(final_air/(RATE*.008))
+                        air_level *= 1-.65*strength*_ease(1-(stop-frame)/final_air)
                     if affricate:
                         # Burst and hiss share the same excitation. Keep the
                         # vowel release on its original airflow clock.
@@ -2667,7 +2678,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathrelease/1",
                     breathRelease=True)
     if args.soft_ending:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend2/1", stopEnding=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend3/1", stopEnding=True, stopAir=True)
     if args.syllable_slide:
         suffix = "-slide/1"
         if args.close_join and args.vowel_blend:

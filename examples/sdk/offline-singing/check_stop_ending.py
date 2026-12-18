@@ -54,7 +54,8 @@ def verify(root):
         caps = job["capabilities"]
         old = dict(caps)
         assert old.pop("stopEnding")
-        old["engineId"] = old["engineId"].replace("-softend2", "-softend")
+        # Isolate vowel shaping. Both takes keep the same stop airflow.
+        assert old["stopAir"]
         prior = render(job, old, profile)
         x, y = samples(base64.b64decode(prior["audio"])), samples(pcm)
         pairs.append((x, y))

@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --friction-clock
 
+[語末の気流 / Final airflow / Aire final / 词尾气流](stop-air.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Example](check_stop_clock.py) · [Other consonants](friction-clock.md) · [Index](README.md)
