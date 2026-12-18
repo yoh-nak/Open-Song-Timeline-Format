@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSyllableBalance": {
+    "branch": "develop",
+    "verifiedCommit": "50b66c48ed47d233363f265df1f82df8bed0cb4f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --syllable-balance",
+    "guide": "examples/sdk/offline-singing/syllable-balance.md",
+    "checks": "check_syllable_balance.py and check_jet_balance.py passed. Checked guide links and measured table.",
+    "result": "Japanese duet, six repeat contrast differences reduced from 1.51–2.19 to 0.58–1.32 dB. Twelve resumes, vowel bytes and checkpoints exact. Pitch edit changed anticipatory consonant, partial/reused mix matched fresh.",
+    "unverified": "Listening, other languages, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_syllable_balance.py. Investigate remaining 5.39 dB range on compact-wide çi."
+  },
   "offlineSingingJetBalance": {
     "branch": "develop",
     "verifiedCommit": "2ca240b5e9160aabd6b5bf57201370551353fb1e",
