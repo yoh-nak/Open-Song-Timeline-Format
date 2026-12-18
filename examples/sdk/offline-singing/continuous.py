@@ -439,7 +439,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
-    air_phones = {"h", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
+    air_phones = {"h", "ç", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
     mora_link = state_format.endswith("+mora-stop/1")
@@ -762,9 +762,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if lip:
             lip1 = lip2 = input1 = input2 = 0.
             la, lb, lc = LIP_BAND
+        palatal_h = symbol == "ç"
+        if palatal_h:
+            # A diffuse jet near the hard palate, shaped by this singer's front vowel.
+            ch1 = ch2 = 0.
+            ca, cb, cc = _friction_band(vowels["i"][2]+700, 2700)
         if symbol in air_phones:
-            # Start in a neutral tract. Only the last 18 ms depend on the next event.
-            source = (550, 1450, 2600)
+            # Only the last 18 ms depend on the next event.
+            source = vowels["i"] if palatal_h else (550, 1450, 2600)
             transition = min(864, (stop-start)//2)
             if ordinal + 1 < len(events):
                 following = events[ordinal+1]
@@ -1168,6 +1173,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     closure = u*u*(3-2*u)
                     friction = .32 * lip1 * closure * t*t*(3-2*t)
                     pulse *= 1 - .67*closure
+                elif palatal_h:
+                    ch1, ch2 = ca*ch1 - cb*ch2 + cc*white, ch1
+                    u = min(1., (stop-frame-1) / min(864., (stop-start)/2))
+                    closure = u*u*(3-2*u)
+                    friction = .20 * ch1 * closure * t*t*(3-2*t)
+                    pulse *= 1 - .35*closure
             elif frame < start + air_in:
                 t = (frame-start+1) / air_in
                 voiced = t*t*(3-2*t)
@@ -1285,7 +1296,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= 1-.30*narrow
             if voiced_stop and frame < stop:
                 sample *= 1-.81*seal
-            if lip or plosive or sh:
+            if lip or palatal_h or plosive or sh:
                 sample += friction
             if into_z and frame >= stop-transition:
                 # Start closing the tract during the final vowel resonance change.
@@ -1352,7 +1363,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if dynamics:
             history[3] += stop-start
         if palatal:
-            history[palatal_index] = int((fronted or sh) and air_out > 0)
+            history[palatal_index] = int((fronted or sh or palatal_h) and air_out > 0)
         if z_blend:
             history[z_index] = round(into_z*(255 if voiced_smooth else 1))
         if rest_entry:
@@ -1460,6 +1471,7 @@ if __name__ == "__main__":
                         help="render a single timed IPA t͡s with closure and sustained friction")
     parser.add_argument("--affricate-tch", action="store_true",
                         help="render a single timed IPA t͡ɕ with palatal release")
+    parser.add_argument("--palatal-h", action="store_true", help="render explicitly timed IPA ç")
     parser.add_argument("--fricative-sh", action="store_true",
                         help="render timed IPA ɕ with continuous palatal friction")
     parser.add_argument("--fricative-z", action="store_true",
@@ -1526,6 +1538,8 @@ if __name__ == "__main__":
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
         parser.error("--fricative-z requires --glottal")
+    if args.palatal_h and not args.glottal:
+        parser.error("--palatal-h requires --glottal")
     if args.fricative_sh and not args.glottal:
         parser.error("--fricative-sh requires --glottal")
     if args.affricate_tch and not args.glottal:
@@ -1635,7 +1649,7 @@ if __name__ == "__main__":
                     supportedIPA=[*caps["supportedIPA"], *enabled],
                     timing=dict(caps["timing"], lookaheadFrames=max(NASAL_FRAMES, caps["timing"]["lookaheadFrames"])))
     for enabled, name, phone in ((args.aspirate, "aspirate", "h"), (args.bilabial, "bilabial", "ɸ"),
-                                 (args.fricative_sh, "fricative-sh", "ɕ")):
+                                 (args.fricative_sh, "fricative-sh", "ɕ"), (args.palatal_h, "palatal-h", "ç")):
         if not enabled:
             continue
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-{name}/1",
@@ -1677,7 +1691,7 @@ if __name__ == "__main__":
     if args.palatal_k:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-palatal/1",
                     supportedIPA=[*caps["supportedIPA"], "kʲ"])
-    if args.palatal_k or args.affricate_tch or args.fricative_sh:
+    if args.palatal_k or args.affricate_tch or args.fricative_sh or args.palatal_h:
         caps = dict(caps, range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+palatal/1"))
     if args.nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",
