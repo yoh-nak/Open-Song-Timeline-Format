@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingStopEnding": {
+    "branch": "develop",
+    "verifiedCommit": "8121ea6a7a43dd8326f29e159d32f7b1163f7417",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --soft-ending softend2",
+    "guide": "examples/sdk/offline-singing/stop-ending.md",
+    "checks": "check_stop_ending.py, check_wind_song.py, check_soft_ending.py and check_breath_release.py passed. 16 vowel duration probes. Verified links, table, matched RMS and 500 ms silence. Timing edit fully rerendered lead, subsequent pitch edit resumed at 169800 and matched fresh mix.",
+    "result": "Wind /i/ before final /k/: matched duet last 160 ms -14.98 to -16.70 dBFS. Burst first 20 ms changed by <0.21 dB per stem. /p t/ direct phone substitutions only.",
+    "unverified": "Listening, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_stop_ending.py ending-demo. Compare full phrase with clocked friction and measure final stop balance."
+  },
   "offlineSingingVoicedAir": {
     "branch": "develop",
     "verifiedCommit": "39c27d408ea7fbb426f6592ba27644f943f15881",
