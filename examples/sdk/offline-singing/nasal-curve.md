@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --nasal-curve
 
+[短い鼻音 / Short nasals / Nasales breves / 短鼻音](short-nasal.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_nasal_curve.py) · [Engine](continuous.py) · [Nasal slide](nasal-slide.md) · [Tap pitch](tap-curve.md) · [Index](README.md)

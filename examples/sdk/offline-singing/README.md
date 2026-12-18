@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短い鼻音 / Short nasals / Nasales breves / 短鼻音](short-nasal.md)
+
 [鼻音の音程 / Nasal pitch / Afinación nasal / 鼻音音高](nasal-curve.md)
 
 [舌音の音程 / Tap pitch / Afinación de la vibrante / 闪音音高](tap-curve.md)

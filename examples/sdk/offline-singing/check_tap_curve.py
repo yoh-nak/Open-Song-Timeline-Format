@@ -86,6 +86,13 @@ def verify(root, data=None, control=SMOOTH, candidate=BENT, nasal=False):
         solo = previous(root / "nasal-only", 0)[1]
         stop = 2*(states[7]["frame"]-origin)
         assert solo[:stop] == pcm[:stop]
+    verify_edits(root, data, save, candidate)
+    (root / "measurements.json").write_bytes(encode(results))
+
+
+def verify_edits(root, data, save, candidate):
+    job, pcm, states = previous(root / "after", 0)
+    origin = job["pcm"]["startFrame"]
     for i in (2, 3, 6, 7):
         start = states[i]["frame"]
         offset = start-origin
@@ -116,7 +123,6 @@ def verify(root, data=None, control=SMOOTH, candidate=BENT, nasal=False):
     save("fresh", candidate, edited)
     assert previous(root / "partial", 0) == previous(root / "fresh", 0)
     assert (root / "partial/mix.wav").read_bytes() == (root / "fresh/mix.wav").read_bytes()
-    (root / "measurements.json").write_bytes(encode(results))
 
 
 if __name__ == "__main__":
