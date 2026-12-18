@@ -228,6 +228,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    z_blend = state_format.endswith("+z-blend/1")
+    state_format = state_format.removesuffix("+z-blend/1")
     z_slide = state_format.endswith("+z-slide/1")
     state_format = state_format.removesuffix("+z-slide/1")
     nasal_slide = state_format.endswith("+nasal-slide/1")
@@ -260,6 +262,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     if palatal:
         # Store whether the vowel starts from a palatal constriction.
         palatal_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
+    if z_blend:
+        # Carry the onset attenuation across a resume at the z boundary.
+        z_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "B")
         initial += bytes(1)
         if entry:
@@ -303,6 +312,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             breath = min(576, history[0] // 2, (stop - start) // 2)
         sh = symbol == "ɕ"
         voiced_z = symbol == "z"
+        into_z = False
         if sh or voiced_z or (shaped_s and symbol == "s"):
             # Local filters start and end inside the consonant. Checkpoints
             # always resume on a phoneme boundary, never within this filter.
@@ -368,6 +378,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 following = events[ordinal+1]
                 if following["startFrame"] == stop and following["alphabet"] == "ipa":
                     target = vowels.get(following["symbol"])
+            if z_blend:
+                attack_level = .27/.66 if history[z_index] else 0.
+                z_ramp = min(RATE*22//1000, (stop-start)/2)
+                opening_span = min(RATE*32//1000, (stop-start)/2) if target else fall
         if sh and target:
             target = vowels["i"]
             air_out = min(air_out, RATE*12//1000)
@@ -410,6 +424,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
                     transition = min(864, (stop-start)//2)
                     target = Z_TRACT
+                    into_z = (z_blend and not nasal and transition >= RATE//100
+                              and following["endFrame"]-stop >= RATE*36//1000)
                 elif next_symbol in air_phones:
                     release = min(720, (stop-start)//2)
                 elif next_symbol in nasals or (nasal and next_symbol in vowels):
@@ -604,9 +620,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= .48 / math.sqrt(.0225 + power)
             if lip or plosive or sh:
                 sample += friction
+            if into_z and frame >= stop-transition:
+                # Start closing the tract during the final vowel resonance change.
+                sample *= 1 - .27*_ease((frame-stop+transition+1)/transition)
             if voiced_z and frame < stop:
-                # Modulate turbulent flow with the same pulse as the voiced component.
-                closure = _ease(min((frame-start+1)/rise, (stop-frame)/fall))
+                # Ease only the periodic component. Friction keeps its own clock.
+                if z_blend:
+                    close = attack_level + (1-attack_level)*_ease((frame-start+1)/z_ramp)
+                    opening = _ease((stop-frame)/opening_span)
+                    # Interpolate attenuation in dB as vowel resonances return.
+                    closure = min(close, (1 - .34**opening)/.66 if opening < 1 else 1.)
+                else:
+                    closure = _ease(min((frame-start+1)/rise, (stop-frame)/fall))
                 sample *= 1 - .66*closure
             if (symbol == "s" or voiced_z) and frame < end:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
@@ -643,6 +668,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[3] += stop-start
         if palatal:
             history[palatal_index] = int((fronted or sh) and air_out > 0)
+        if z_blend:
+            history[z_index] = int(into_z)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -710,7 +737,11 @@ if __name__ == "__main__":
                         help="render timed IPA z with voiced alveolar friction")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
+    parser.add_argument("--z-blend", action="store_true",
+                        help="smooth voiced level through vowel and z transitions")
     args = parser.parse_args()
+    if args.z_blend and not args.fricative_z:
+        parser.error("--z-blend requires --fricative-z")
     if args.z_slide and not args.fricative_z:
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
@@ -833,6 +864,9 @@ if __name__ == "__main__":
     if args.z_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
+    if args.z_blend:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))
     if args.nasal_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend/1",
                     nasalBlend=True)

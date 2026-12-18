@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[IPA z · 音量の変化 / Level transitions / Cambios de nivel / 电平过渡](z-blend.md)
+
 [IPA z · 音程移行 / Pitch glide / Transición de tono / 音高过渡](z-slide.md)
 
 [IPA z · 有声摩擦音 / Voiced fricative / Fricativa sonora / 浊擦音](fricative-z.md)
