@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPalatalH": {
+    "branch": "develop",
+    "verifiedCommit": "6a63b3f428bf44f7eee8263685653f3c06aeefd9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --palatal-h",
+    "guide": "examples/sdk/offline-singing/palatal-h.md",
+    "checks": "check_palatal_h.py, check_fricative_sh.py, check_blue_sky.py passed. Guide links and rounded measurements checked.",
+    "result": "Both singers diagnose unsupported ç before explicit mapping. 60 ms advance, i at 440.01 and 261.67 Hz. Consonant/vowel resumes and edited duet match full render.",
+    "unverified": "Listening, general language coverage, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_palatal_h.py. Check ç before a, u and o."
+  },
   "offlineSingingBlueSky": {
     "branch": "develop",
     "verifiedCommit": "8ea726b9ded7a18224d1f04d4ba71aa5e48bf864",
