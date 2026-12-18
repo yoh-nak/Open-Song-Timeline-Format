@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[子音後の短母音 / Rapid voicing / Inicio de la voz / 短元音起声](quick-voicing.md)
+
 [短母音の響き / Short vowel spectra / Espectro vocálico / 短元音频谱](vowel-core.md)
 
 [短母音の重なり / Brief vowel overlap / Solapamiento breve / 短元音重叠](brief-overlap.md)

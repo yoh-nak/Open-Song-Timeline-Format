@@ -638,6 +638,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             rise = min(480 if sh else 336, (stop - start) / 2)
             fall = min(576 if sh else 288, (stop - start) / 2)
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
+        if caps.get("quickVoicing") and (air_in or breath):
+            # Shorten only the incoming air as the gate narrows. Keep a soft
+            # release and leave the consonant, pulse clock and long vowels alone.
+            duration = stop-start
+            amount = _ease((duration-.012*RATE)/(.012*RATE))*_ease((.090*RATE-duration)/(.040*RATE))
+            limit = max(.004*RATE, duration*.15)
+            air_in -= round(amount*max(0., air_in-limit))
+            breath -= round(amount*max(0., breath-limit))
+            attack -= round(amount*max(0., attack-.65*limit))
         air_out = 0
         onset = 0
         air_weight = 1.
@@ -1351,6 +1360,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--quick-voicing", action="store_true",
+                        help="shorten residual air after unvoiced consonants on brief vowels")
     parser.add_argument("--vowel-core", action="store_true",
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
@@ -1486,6 +1497,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.quick_voicing and not args.glottal:
+        parser.error("--quick-voicing requires --glottal")
     if args.vowel_core and not args.brief_overlap:
         parser.error("--vowel-core requires --brief-overlap")
     if args.brief_overlap and not args.short_vowels:
@@ -1669,6 +1682,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.quick_voicing:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-quickvoice/1",
+                    quickVoicing=True)
     if args.vowel_core:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelcore/1",
                     vowelCore=True)
