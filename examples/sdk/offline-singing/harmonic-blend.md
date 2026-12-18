@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_harmonic_blend.py) · [Engine](continuous.py) · [Pitch curves](native-curve.md) · [Index](README.md)
+[Example](check_harmonic_blend.py) · [Engine](continuous.py) · [Pitch curves](native-curve.md) · [i ↔ u](rounded-bend.md) · [Index](README.md)
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"
@@ -36,7 +36,7 @@ compact-wide-reverse | 7.10 | 1.93 | 1.85
 <a id="en"></a>
 ## English
 
-Compare RMS-matched leads for a thinning sound between /i/ and /y/. A sweeps resonances. B blends two vocal tracts and applies the same weights and energy correction to the extra upper resonances. Reverse rows swap the phones only in the renderer. The F0 column uses the seven [pitch windows](native-curve.md). The curveblend engine ID invalidates old renders. No new checkpoint fields. Listening is pending.
+Compare RMS-matched leads for a thinning sound between /i/ and /y/. A sweeps resonances. B blends two vocal tracts and applies the same weights and energy correction to the extra upper resonances. Reverse rows swap the phones only in the renderer. The F0 column uses the seven [pitch windows](native-curve.md). The curveblend2 engine ID invalidates old renders. No new checkpoint fields. Listening is pending.
 
 <a id="es"></a>
 ## Español

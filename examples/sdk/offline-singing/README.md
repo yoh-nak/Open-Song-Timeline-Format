@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[円唇母音への移行 / Rounded vowels / Vocales redondeadas / 圆唇元音](rounded-bend.md)
+
 [母音の倍音 / Vowel harmonics / Armónicos vocálicos / 元音谐波](harmonic-blend.md)
 
 [異なる高音母音 / Distinct high vowels / Vocales distintas / 不同高音元音](native-curve.md)

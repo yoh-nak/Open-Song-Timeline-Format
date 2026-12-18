@@ -1158,7 +1158,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
                          and not (tune_carry or high_vowels))
         close_elapsed = 0
-        close_f1 = None
+        close_target = None
         close_start, close_end = start, stop
         join_curves = caps.get("curveJoin", False)
         if close_join and close_support and (curve is None or join_curves) and stop <= note["endFrame"]:
@@ -1176,10 +1176,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if join_curves and curve is not None and ordinal+1 < len(events):
                 right = events[ordinal+1]
                 incoming = vowels.get(right["symbol"])
-                # Distinct close vowels can share the low resonance while the
-                # upper formants move. Both must allow the full 820 Hz ceiling.
+                # For a low second formant, move the support ceiling with
+                # the parallel vowel banks to avoid an abrupt retuning.
                 distinct = (incoming and incoming != source and incoming[0] < 400
-                            and min(source[1], incoming[1])*.8 >= 820
+                            and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
                             and right["alphabet"] == "ipa" and right["id"] not in repeat_ids
                             and event.get("namespace") is None and right.get("namespace") is None
                             and right["startFrame"] == stop == note["endFrame"]
@@ -1190,7 +1190,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             and _matching_pitch(note, next_note, curves)):
                         close_end = right["endFrame"]
                         if distinct:
-                            close_f1 = incoming[0]
+                            close_target = incoming
         ending = 0
         end_weight = 1.
         rest_blend = 0.
@@ -1537,18 +1537,26 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
             if close_support and frame < stop:
                 # Follow the actual glottal frequency, including bends and vibrato.
-                center = min(hz+50, .8*source[1], 820.)
-                (close_la, close_lb, close_lc), = coefficients((center,))
-                close_low1, close_low2 = close_la*close_low1-close_lb*close_low2+close_lc*pulse, close_low1
                 ramp = RATE*.030
                 f1 = source[0]
-                if close_f1 is not None:
-                    f1 += (close_f1-f1)*_ease(1-(stop-1-frame)/ramp)
+                # Above G5, follow the fundamental where F2 leaves room.
+                # Preserve the previous low-register response and ease in
+                # before the fixed 820 Hz resonance would lose the fundamental.
+                rise = max(0., hz-790.)
+                ceiling = min(1050., 820.+rise*_ease(rise/70.))
+                center = min(hz+50, .8*source[1], ceiling)
+                if close_target is not None:
+                    t = _ease(1-(stop-1-frame)/ramp)
+                    f1 += (close_target[0]-f1)*t
+                    destination = min(hz+50, .8*close_target[1], ceiling)
+                    center += (destination-center)*t
+                (close_la, close_lb, close_lc), = coefficients((center,))
+                close_low1, close_low2 = close_la*close_low1-close_lb*close_low2+close_lc*pulse, close_low1
                 lift = _ease((hz-f1-35)/220.)*_ease((center-hz+90)/140.)
                 envelope = _ease(min(frame-close_start, close_end-1-frame)/ramp)
                 # Retain the upper resonances as the power follower reacts to F0.
                 upper = .7*z1 + .4*w1
-                if close_f1 is not None and blend_vowels and frame >= stop-transition:
+                if close_target is not None and blend_vowels and frame >= stop-transition:
                     # Match the two-bank crossfade instead of switching the extra
                     # upper harmonics on the last sample of the outgoing gate.
                     if frame < stop-1:
@@ -2221,10 +2229,10 @@ if __name__ == "__main__":
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     if args.close_support:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closesupport2/1",
                     closeSupport=True)
     if args.curve_join:
-        suffix = "-curveblend/1" if args.vowel_blend else "-curvejoin3/1"
+        suffix = "-curveblend2/1" if args.vowel_blend else "-curvejoin3/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, curveJoin=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
