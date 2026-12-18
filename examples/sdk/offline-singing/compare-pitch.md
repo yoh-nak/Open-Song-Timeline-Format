@@ -1,5 +1,7 @@
 # Offline singing 0.2 · offline-pitch-comparison/1
 
+[母音の無音区間 / Vowel gaps / Silencios en vocales / 母音静音区间](vowel-gaps.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Compare](compare_pitch.py) · [Test](check_pitch_comparison.py) · [Pitch plan](pitch-plan.md) · [Index](README.md)
@@ -99,10 +101,11 @@ Compact lower          a ──────────────────�
 | status | reason | Interpretation |
 | --- | --- | --- |
 | unsupported | — | The engine does not advertise this event. No PCM estimate was attempted. |
+| uncertain | vowel-silence | The measurement overlaps a [silent vowel interval](vowel-gaps.md). See gaps for frame positions. |
 | uncertain | weak-periodicity | No reference variation or minimum squared difference above 20% of mean-centered reference energy. |
 | uncertain | ambiguous-minimum | Tied minima or no positive curvature for interpolation. |
 | uncertain | shorter-period | A half or third period fits within an extra 2% of reference energy. periodDivisor identifies the tested divisor. |
 
-A constant window remains flat. An edge minimum remains outside-search. Never fill an absent measuredHz, errorCents or rightMinusLeftCents with zero. Existing readers may ignore reason and periodDivisor. Some previously estimated windows now return uncertain.
+A constant window outside the vowel silence check remains flat. An edge minimum remains outside-search. Never fill an absent measuredHz, errorCents or rightMinusLeftCents with zero. Existing readers may ignore reason and periodDivisor. Some previously estimated windows now return uncertain.
 
 The test used four target frequencies (250, 300, 359.46 and 500 Hz) at two DC offsets (0 and 12000 signed PCM units). All eight matching tones were measured within 0.01 Hz. The probe withheld all 16 double/triple-frequency tones and both seeded noise windows. These heuristics do not identify the actual octave or guarantee that arbitrary noise will be rejected. The thresholds are local to this example.

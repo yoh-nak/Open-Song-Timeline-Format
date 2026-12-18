@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音の無音区間 / Vowel gaps / Silencios en vocales / 母音静音区间](vowel-gaps.md)
+
 [音程を判定できない場合 / Uncertain pitch / Tono incierto / 音高不确定](compare-pitch.md#confidence)
 
 [2エンジンの音程比較 / Compare pitch / Comparar tonos / 比较音高](compare-pitch.md)

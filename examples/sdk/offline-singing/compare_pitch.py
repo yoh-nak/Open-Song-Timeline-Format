@@ -7,13 +7,17 @@ import struct
 
 from negotiate import _pitch_plan
 from reuse import previous_by_voice
+from vowel_gaps import inspect_stem
+
+
+def _window(offset, target):
+    period = 48000 / target
+    return offset - 2400 - round(period / 2), math.floor(.9 * period), math.ceil(1.1 * period)
 
 
 def _estimate(pcm, offset, target):
     # Probe a narrow band around the expected period. Never search for another octave.
-    period = 48000 / target
-    start = offset - 2400 - round(period / 2)
-    lo, hi = math.floor(.9 * period), math.ceil(1.1 * period)
+    start, lo, hi = _window(offset, target)
     samples = struct.unpack_from(f"<{4800+hi}h", pcm, start * 2)
     if max(samples) == min(samples):
         return dict(status="flat")
@@ -62,6 +66,7 @@ def compare(left, right, voice, frames):
                     startFrame=j["pcm"]["startFrame"], frameCount=len(pcm)//2,
                     timing=j["capabilities"]["timing"], unsupported=j["unsupported"])
                for j, pcm, _ in stems]
+    gaps = [inspect_stem(j, pcm)["gaps"] for j, pcm, _ in stems]
     rows = []
     for frame in frames:
         event = next((p for p in plan["phonemes"] if p["startFrame"] <= frame < p["endFrame"]), None)
@@ -81,12 +86,18 @@ def compare(left, right, voice, frames):
         if frame - 2600 < max(a, event["startFrame"]) or frame + 2600 > min(b, event["endFrame"]):
             raise ValueError(f"measurement crosses a pitch or phoneme boundary at frame {frame}")
         results = []
-        for output, (_, pcm, _) in zip(outputs, stems, strict=True):
+        start, _, hi = _window(frame, target)
+        end = start + 4800 + hi
+        for output, (_, pcm, _), silent in zip(outputs, stems, gaps, strict=True):
             offset = frame - output["startFrame"]
             if any(u["eventId"] == event["eventId"] for u in output["unsupported"]):
                 result = dict(status="unsupported")
             else:
-                result = _estimate(pcm, offset, target)
+                overlaps = [g for g in silent if g["startFrame"] < end and start < g["endFrame"]]
+                if overlaps:
+                    result = dict(status="uncertain", reason="vowel-silence", gaps=overlaps)
+                else:
+                    result = _estimate(pcm, offset, target)
             results.append(dict(wavFrame=offset, **result))
         row = dict(frame=frame, noteId=note["id"], eventId=event["eventId"], targetHz=target,
                    left=results[0], right=results[1])
