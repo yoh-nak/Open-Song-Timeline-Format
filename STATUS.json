@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingEvolvingVibrato": {
+    "branch": "develop",
+    "verifiedCommit": "a1a40f944ce4baef7c01ef767b9e6be9fd1ba130",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --evolving-vibrato",
+    "guide": "examples/sdk/offline-singing/evolving-vibrato.md",
+    "checks": "check_evolving_vibrato.py prepare and verify, two RMS-matched WAVs, explicit curve controls, two resumes, single/split and partial/fresh mix, check_low_vowels.py 90 probes, guide links.",
+    "result": "G5 /mi/ across 120 to 60 BPM, 31.57–48.39 cents peak-to-peak across 250 ms windows in two revised takes. Absolute signed mean below 1 cent. Low vowel first-two-period gap narrowed in 58, widened in 17 and unchanged in 15.",
+    "unverified": "Listening, general language coverage, external engines, conversions and real time. Experimental example only, no default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_evolving_vibrato.py evolving-demo. Check independent pitch movement and relative intensity in two sustained voices."
+  },
   "offlineSingingLowAirFlow": {
     "branch": "develop",
     "verifiedCommit": "9e0888f9ae3e98af1217577607a3f214abd3fb94",
