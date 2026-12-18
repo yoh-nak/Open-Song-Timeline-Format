@@ -1819,6 +1819,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             return_frames = min(ramp_frames, RATE*18//1000)
             base_low = coefficients((source[0],))[0]
             ceiling = min(2.25*source[0], .8*source[1], 760.)
+            focus = carry_detail and caps.get("carryFocus")
+            if focus:
+                # A rising slide may pass through F2/2 and settle well above it.
+                arrival = note["midi"]+(interval/100 if tune_out else 0.)
+                above = 880*2**((arrival-69)/12)-source[1]
+                arrival_weight = _ease((160-above)/80.)
+                if tune_in and tune_out:
+                    initial_above = 880*2**((note["midi"]-69)/12)-source[1]
+                    initial_weight = _ease((160-initial_above)/80.)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
         for frame in range(start, stop + (tail if stop == end else 0)):
@@ -1887,6 +1896,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if carry_detail:
                     # Preserve upper vowel resonances as F1 approaches the fundamental.
                     detail = _ease(weight*rise/230.)
+                    if focus:
+                        # Ease the extra upper-band gain when H2 is already
+                        # reinforced by the second vowel resonance.
+                        proximity = _ease(1-abs(2*hz-source[1])/240.)
+                        crossing = min(hz, source[1]/2)
+                        strength = arrival_weight
+                        if tune_in and tune_out:
+                            # Join consecutive marked slides without a gain step.
+                            move = _ease((frame-stop+glide)/glide)
+                            strength = initial_weight+(arrival_weight-initial_weight)*move
+                        detail *= 1-.78*proximity*_ease((crossing-500)/110.)*strength
             step = hz / RATE
             phase = (phase + step) % 1
             gain += ((0 if symbol == "s" or symbol in air_phones or frame >= end else 1) - gain) * (.004 if glottal else .012)
@@ -2548,6 +2568,8 @@ if __name__ == "__main__":
     parser.add_argument("--low-carry", action="store_true", help="ease low-register dips across marked long vowels")
     parser.add_argument("--carry-balance", action="store_true",
                         help="smooth short level excursions within a detailed vowel carry")
+    parser.add_argument("--carry-focus", action="store_true",
+                        help="ease added high harmonics when H2 crosses the second resonance")
     parser.add_argument("--carry-detail", action="store_true",
                         help="retain upper resonances as F1 rises during a marked carry")
     parser.add_argument("--carry-resonance", action="store_true",
@@ -2809,6 +2831,8 @@ if __name__ == "__main__":
         parser.error("--low-carry requires --carry-vowel")
     if args.carry_balance and not args.carry_detail:
         parser.error("--carry-balance requires --carry-detail")
+    if args.carry_focus and not args.carry_detail:
+        parser.error("--carry-focus requires --carry-detail")
     if args.carry_detail and not args.carry_resonance:
         parser.error("--carry-detail requires --carry-resonance")
     if args.carry_resonance and not args.carry_vowel:
@@ -3087,6 +3111,9 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+upper-carry/"+version))
     if args.carry_detail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-detail/1", carryDetail=True)
+    if args.carry_focus:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-carryfocus/1",
+                    carryFocus=True)
     if args.carry_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-carrybalance/1",
                     carryBalance=True)

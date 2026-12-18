@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · F4 → C5 · ひゅう
 
+[E5の倍音 / Harmonics at E5 / Armónicos en E5 / E5 的谐波](carry-focus.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Source phrase](blind-phrase.md) · [Previous comparison](upper-carry.md) · [Engine](continuous.py) · [Test](check_deep_carry.py) · [Index](README.md)
