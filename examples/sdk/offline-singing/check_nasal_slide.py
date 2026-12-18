@@ -9,7 +9,7 @@ from check_melisma import pitch
 from check_nasal_n import longer_phrase
 from check_soft_ending import SOFT_END
 from check_voice_choices import encode
-from continuous import EXTENDED, _nasal_offset, render
+from continuous import EXTENDED, _consonant_offset, render
 from negotiate import run
 from reuse import previous
 
@@ -43,10 +43,10 @@ def verify(root):
         left, nasal, vowel = job["phonemes"][i-1:i+2]
         assert nasal["symbol"] == symbol and nasal["startFrame"] == start
         assert nasal["endFrame"] == vowel["startFrame"] == start+6000
-        assert _nasal_offset(left, nasal, notes, curves, {symbol}) == offset
+        assert _consonant_offset(left, nasal, notes, curves, {symbol}) == offset
         for fields in (dict(startFrame=start+1), dict(endFrame=start+1200),
                        dict(namespace="other"), dict(unit_id=left["unit_id"])):
-            assert not _nasal_offset(left, dict(nasal, **fields), notes, curves, {symbol})
+            assert not _consonant_offset(left, dict(nasal, **fields), notes, curves, {symbol})
         # From 101 ms the resonances move toward the vowel. A period fit
         # spanning that change is biased even in the fixed-pitch control.
         times = [12, 30, 45, 60, 80, 90, 100, 110, 120, 140, 160]

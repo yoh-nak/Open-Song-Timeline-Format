@@ -119,11 +119,11 @@ def _syllable_slide(left, right, notes, curves, vowels):
     return length, 100*delta
 
 
-def _nasal_offset(left, right, notes, curves, nasals):
-    """Carry the departing vowel pitch only into a contiguous pre-note nasal."""
+def _consonant_offset(left, right, notes, curves, phones):
+    """Carry the departing vowel pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
-            or right["symbol"] not in nasals or left["unit_id"] == right["unit_id"]
+            or right["symbol"] not in phones or left["unit_id"] == right["unit_id"]
             or left.get("namespace") is not None or right.get("namespace") is not None
             or not RATE*36//1000 <= end-start <= RATE//4):
         return 0.
@@ -228,7 +228,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    z_slide = state_format.endswith("+z-slide/1")
+    state_format = state_format.removesuffix("+z-slide/1")
     nasal_slide = state_format.endswith("+nasal-slide/1")
+    slide_phones = set(nasals) if nasal_slide else set()
+    if z_slide:
+        slide_phones.add("z")
     base_format = state_format.removesuffix("+nasal-slide/1")
     palatal = base_format.endswith("+palatal/1")
     base_format = base_format.removesuffix("+palatal/1")
@@ -259,7 +264,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
-    if nasal_slide:
+    if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
         initial += struct.pack("<d", 0.)
@@ -320,7 +325,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         index = 0
         nasal = symbol in nasals
         carry = 0.
-        approach = min(stop-start, RATE*90//1000) if nasal_slide and nasal and history[-1] else 0
+        approach = min(stop-start, RATE*90//1000) if symbol in slide_phones and history[-1] else 0
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
@@ -392,8 +397,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             air_out = min(air_out, RATE*(8 if alveolar else 12)//1000)
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
-            if nasal_slide and not nasal:
-                carry = _nasal_offset(event, following, notes, curves, nasals)
+            if slide_phones and not nasal:
+                carry = _consonant_offset(event, following, notes, curves, slide_phones)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
@@ -638,7 +643,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[3] += stop-start
         if palatal:
             history[palatal_index] = int((fronted or sh) and air_out > 0)
-        if nasal_slide:
+        if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
     return dict(**({"endPitch": job["endPitch"]} if "endPitch" in job else {}),
@@ -703,7 +708,11 @@ if __name__ == "__main__":
                         help="render timed IPA ɕ with continuous palatal friction")
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
+    parser.add_argument("--z-slide", action="store_true",
+                        help="connect uncurved pitches across a leading voiced z")
     args = parser.parse_args()
+    if args.z_slide and not args.fricative_z:
+        parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
         parser.error("--fricative-z requires --glottal")
     if args.fricative_sh and not args.glottal:
@@ -821,6 +830,9 @@ if __name__ == "__main__":
     if args.nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-slide/1"))
+    if args.z_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
     if args.nasal_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend/1",
                     nasalBlend=True)
