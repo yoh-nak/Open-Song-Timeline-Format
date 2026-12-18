@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[休符後の母音 / Vowel entry after rests / Vocal tras una pausa / 停顿后元音起音](rest-entry.md)
+
 [短い休符 / Short rests / Pausas breves / 短停顿](short-rest.md)
 
 [持続音の強弱 / Held vowel dynamics / Dinámica de vocales sostenidas / 持续元音力度](phrase-join.md)

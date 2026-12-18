@@ -18,6 +18,10 @@ PHRASE_STATE = struct.Struct("<9dIIdIQ")
 ENTRY_STATE = struct.Struct("<9dIIdIQB")
 PHRASE_END = RATE * 260 // 1000
 FULL_REST = RATE // 4
+ENTRY_DRY = RATE*20//1000
+ENTRY_AIR = RATE*100//1000
+VOWEL_DRY = RATE*50//1000
+VOWEL_AIR = RATE*125//1000
 AIR_STATE = struct.Struct("<9dIIdI")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
             endPitchModes=["hold-last-frame/1"],
@@ -290,6 +294,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    rest_entry = state_format.endswith("+rest-entry/1")
+    state_format = state_format.removesuffix("+rest-entry/1")
     phrase_join = state_format.endswith("+phrase-join/1")
     state_format = state_format.removesuffix("+phrase-join/1")
     vibrato_join = state_format.endswith("+vibrato-join/1")
@@ -364,6 +370,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(8)
         if entry:
             reset += bytes(8)
+    if rest_entry:
+        # The prior gate is absent when resuming directly at a vowel.
+        gap_index = len(codec.unpack(initial)) - 10
+        gap_offset = codec.size
+        codec = struct.Struct(codec.format + "H")
+        initial += struct.pack("<H", ENTRY_AIR)
+        reset += bytes(2)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -383,7 +396,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     for ordinal, event in enumerate(events):
         start, stop = event["startFrame"], event["endFrame"]
         if start > previous:
-            state = reset if entry and ordinal and start-previous < RATE//20 else initial
+            gap = start-previous
+            if rest_entry and ordinal and ENTRY_DRY < gap < ENTRY_AIR:
+                state = bytearray(initial)
+                struct.pack_into("<H", state, gap_offset, gap)
+            else:
+                direct = ENTRY_DRY+1 if rest_entry else RATE//20
+                state = reset if entry and ordinal and gap < direct else initial
         previous = stop
         phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history = codec.unpack(state)
         checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(state).decode()))
@@ -414,11 +433,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
         air_out = 0
         onset = 0
+        air_weight = 1.
         # Entry byte: 0 connected, 1 after silence, 2 selected rearticulation.
         repeat_in = entry and history[4] == 2
         repeat_out = False
-        if entry and history[4] == 1 and symbol in vowels and stop-start >= RATE//10:
-            onset = min(RATE*42//1000, (stop-start)//3)
+        if entry and history[4] == 1 and symbol in vowels:
+            if rest_entry:
+                # Very short vowels need a voiced core. Ease both the gap and
+                # the available vowel duration, keeping the same pulse clock.
+                air_weight = _ease((history[gap_index]-ENTRY_DRY)/(ENTRY_AIR-ENTRY_DRY))
+                air_weight *= _ease((stop-start-VOWEL_DRY)/(VOWEL_AIR-VOWEL_DRY))
+            if (rest_entry and air_weight) or (not rest_entry and stop-start >= RATE//10):
+                onset = min(RATE*42//1000, (stop-start)//3)
         entry_gain = gain
         curve = curves.get(note["id"])
         motion = None
@@ -645,7 +671,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 seed = (1664525*seed + 1013904223) & 0xffffffff
                 softness = end_weight*_ease(1 - (swell_end-frame)/ending) if soften and frame > swell_end-ending else 0.
                 if frame < start + onset:
-                    softness = .85 * (1 - _ease((frame-start+1)/onset))
+                    softness = .85 * air_weight * (1 - _ease((frame-start+1)/onset))
                 drive = glottal_pulse(phase, seed / 2**31 - 1, softness)
             else:
                 drive = 2*phase - 1
@@ -663,6 +689,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Air and periodic flow use the same vowel resonators and clock.
                 t = (frame-start+1)/onset
                 voiced = _ease(t/.78)
+                if air_weight < 1:
+                    voiced += (1-voiced)*(1-air_weight)
                 pulse = voiced*pulse + .17*_ease(t/.21)*(1-voiced)*(seed / 2**31 - 1)
             friction = 0.
             if plosive and frame < stop:
@@ -839,6 +867,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[palatal_index] = int((fronted or sh) and air_out > 0)
         if z_blend:
             history[z_index] = int(into_z)
+        if rest_entry:
+            history[gap_index] = 0
         if phrase_join:
             history[swell_index] = stop-swell_start if swell_end > stop else 0
         if vibrato_join:
@@ -928,7 +958,11 @@ if __name__ == "__main__":
                         help="shape a held vowel as one swell across connected notes")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--rest-entry", action="store_true",
+                        help="blend direct and aspirated vowel attacks across 20–100 ms rests")
     args = parser.parse_args()
+    if args.rest_entry and not args.vowel_entry:
+        parser.error("--rest-entry requires --vowel-entry")
     if args.short_rest and not args.phrase_dynamics:
         parser.error("--short-rest requires --phrase-dynamics")
     if args.phrase_join and not (args.phrase_dynamics and args.legato):
@@ -1094,6 +1128,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrasejoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(SWELL_FRAMES, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+phrase-join/1"))
+    if args.rest_entry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:
