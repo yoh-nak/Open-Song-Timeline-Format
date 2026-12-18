@@ -1,5 +1,5 @@
 {
-  "releaseUnits": {"policy":"docs/releases/APPROVAL.txt","stage":"tools/release_units.py","state":"staging only; approval required per immutable asset"},
+  "releaseUnits": {"policy":"docs/releases/APPROVAL.txt","stage":"tools/release_units.py","state":"HPSS and Portable DSP 2026.12.18-rc.1 approved, published and verified; separate approval required for other assets","receipt":"docs/releases/receipts/Independent-2026.12.18-rc.1.json","removedLogicalBytes":318184008},
   "hpssInstalledBlocks": {
     "branch": "develop",
     "verifiedBase": "b6772ecbc525dd65d906af3ceaec498e6b088ccf",

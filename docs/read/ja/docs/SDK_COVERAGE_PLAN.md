@@ -165,6 +165,10 @@ JavaScriptとPythonの参照ホストは、許可されたローカルファイ�
 <a id="sdk-1-0-stability-scope"></a>
 
 <a id="sdk-10-proposed-stable-operations"></a>
+## 2026-12-18 独立配布
+
+[公開チェックリスト](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
 ## SDK 1.0の安定化候補
 
 各行は、安定化候補として検証した入力と動作を示します。リンクから対応する公開APIのリファレンスを開けます。TypeScriptの入口はJavaScriptでも使えます。

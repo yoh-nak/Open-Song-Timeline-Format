@@ -1,0 +1,128 @@
+{
+  "units": [
+    {
+      "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.18-rc.1",
+      "assetId": 899697302,
+      "environment": "Windows x64, Clang 23.1.6, Ninja, CMake Release; no external DAW",
+      "postDownload": "SHA-256, all member hashes, fresh Release install and installed FEATURES.tsv matched",
+      "candidate": {
+        "unit": "source-separation",
+        "version": "2026.12.18-rc.1",
+        "sourceCommit": "5c1cc1f308a0d74d5ab3b4f46307db4a35794544",
+        "file": "source-separation-2026.12.18-rc.1-5c1cc1f308a0.zip",
+        "sha256": "6d40c97d5a2aedaa6c5e47026bdbb226f08ec9943f4705e4db17b247f34b5770",
+        "byteLength": 17524,
+        "status": "published-prerelease"
+      },
+      "installedConsumerTests": 1,
+      "releaseId": 487475235,
+      "publishedAt": "2026-12-18T06:24:22Z",
+      "preReleaseLibraryTests": 1
+    },
+    {
+      "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.18-rc.1",
+      "assetId": 899699207,
+      "environment": "Windows x64, Clang 23.1.6, Ninja, CMake Release; no external DAW",
+      "postDownload": "SHA-256, all member hashes, fresh Release install and installed FEATURES.tsv matched",
+      "candidate": {
+        "unit": "portable-dsp",
+        "version": "2026.12.18-rc.1",
+        "sourceCommit": "5c1cc1f308a0d74d5ab3b4f46307db4a35794544",
+        "file": "portable-dsp-2026.12.18-rc.1-5c1cc1f308a0.zip",
+        "sha256": "36bccead74d31505878281bbd4e4d95c3eeabfbd0c39ea913de28a49b243eed0",
+        "byteLength": 1220789,
+        "status": "published-prerelease"
+      },
+      "installedConsumerTests": 6,
+      "releaseId": 487475839,
+      "publishedAt": "2026-12-18T06:25:04Z",
+      "preReleaseLibraryTests": 21
+    }
+  ],
+  "keysCleanReplay": "Keys 0.24.0 standalone and edition ZIP, public hashes matched; Windows x64 MSVC C++17 play_a, 48000 samples, energy 113.58265251 for each",
+  "sdkPackageChecks": "Local inventory contents matched npm archive and wheel after newline normalization. Wheel smoke packaging used local setuptools 84.2.1, not pinned release build. Edition source 3894 members verified.",
+  "cleanup": [
+    {
+      "bytes": 50683005,
+      "path": "artifacts/keys-clean-c7916673",
+      "files": 23
+    },
+    {
+      "bytes": 51566968,
+      "path": "artifacts/parallel-release-audit",
+      "files": 6
+    },
+    {
+      "bytes": 34783,
+      "path": "artifacts/v-source-separation-5c1",
+      "files": 16
+    },
+    {
+      "bytes": 1479565,
+      "path": "artifacts/v-source-separation-5c2",
+      "files": 87
+    },
+    {
+      "bytes": 11626940,
+      "path": "artifacts/v-portable-dsp-5c2",
+      "files": 532
+    },
+    {
+      "bytes": 1482011,
+      "path": "artifacts/v-source-separation-public-5c1",
+      "files": 87
+    },
+    {
+      "bytes": 8602256,
+      "path": "artifacts/v-portable-dsp-public-5c1",
+      "files": 458
+    },
+    {
+      "bytes": 17524,
+      "path": "artifacts/download-source-separation-5c1",
+      "files": 1
+    },
+    {
+      "bytes": 1220789,
+      "path": "artifacts/download-portable-dsp-5c1",
+      "files": 1
+    },
+    {
+      "bytes": 6289843,
+      "path": "artifacts/unit-pack-5c1",
+      "files": 180
+    },
+    {
+      "bytes": 15503,
+      "path": "artifacts/unit-pending.json",
+      "files": 1
+    },
+    {
+      "bytes": 50149072,
+      "path": "artifacts/edition-source-x6o1_52a",
+      "files": 2
+    },
+    {
+      "bytes": 1221118,
+      "path": "artifacts/release-units/portable-dsp-2026.12.18-rc.1-5c1cc1f308a0-col61yze",
+      "files": 2
+    },
+    {
+      "bytes": 17861,
+      "path": "artifacts/release-units/source-separation-2026.12.18-rc.1-5c1cc1f308a0-9jt3g8vb",
+      "files": 2
+    },
+    {
+      "bytes": 83813066,
+      "path": "keys-024/artifacts/keys",
+      "files": 60
+    },
+    {
+      "bytes": 49963704,
+      "path": "keys-024/artifacts/edition-source-gdva80w3",
+      "files": 2
+    }
+  ],
+  "removedLogicalBytes": 318184008.0,
+  "removedFiles": 1460.0
+}

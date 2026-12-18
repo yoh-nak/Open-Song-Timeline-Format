@@ -479,6 +479,8 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 
 [Release checklist](releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
 
+[HPSS + Portable DSP 2026.12.18-rc.1](releases/receipts/Independent-2026.12.18-rc.1.json) · GitHub Pre-release · 5c1cc1f30 · Windows x64 · C 1/1 · C++ 6/6 · SHA-256 OK · cleanup 1,460 files / 318,184,008 bytes.
+
 ## 2026-12-18 Keys 0.24.0
 
 [Instrument DSP](../sdk/instrument-dsp/README.md) · C++17 · sdk-v1.1.25 + 0ccdf7d · codex/keys-024 → develop. Windows x64 MSVC tests passed. All 30 WAVs matched the original. In 18 benchmark cases, some buffers missed deadlines. Other platforms unverified. SDK API and reader diagrams unchanged. Next, separate CPU and elapsed time using `cl /EHsc /std:c++17 /O2 benchmark.cpp && benchmark.exe`.

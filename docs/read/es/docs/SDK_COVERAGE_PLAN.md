@@ -165,6 +165,10 @@ Los anfitriones de referencia de JavaScript y Python pueden volver a evaluar el 
 <a id="sdk-1-0-stability-scope"></a>
 
 <a id="sdk-10-proposed-stable-operations"></a>
+## 2026-12-18 Distribuciones independientes
+
+[Lista de publicación](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
 ## Operaciones candidatas a estabilidad en el SDK 1.0
 
 Cada fila describe las entradas y el comportamiento comprobados para la estabilidad propuesta. Los enlaces abren la referencia de la API pública correspondiente. Los puntos de entrada TypeScript también funcionan en JavaScript.

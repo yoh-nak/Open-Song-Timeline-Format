@@ -64,6 +64,11 @@ Envíe el manual ilustrado, la referencia API y los ejemplos corrientes con cada
 
 Nunca convierte las expectativas autorizadas en observaciones medidas. Distinguir entre unverificado e implementado y verificado. Match reclama combinaciones de módulo/acción/versión compatibles. Un parser de esquema no es un validador semántico completo.
 
+<a id="distribution-and-approval"></a>
+## Distribución y aprobación
+
+Prepara cada unidad al superar sus pruebas sin esperar a otras. En FEATURES.tsv distingue paquetes independientes, API del SDK y ejemplos. Indica API/ABI, sistemas, anfitriones verificados y madurez. Sigue tools/release_units.py y docs/releases/APPROVAL.txt. Solicita aprobación explícita de versión, commit completo, archivos y SHA-256 antes de publicar y tras cada cambio. Verifica descargas y ejemplos mínimos en entornos limpios. Conserva lo usado en pruebas o pendiente de aprobación y registra los bytes liberados.
+
 <a id="completion-and-continuity"></a>
 ## Complementos y continuidad
 

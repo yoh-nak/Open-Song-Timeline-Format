@@ -165,6 +165,10 @@ JavaScript 和 Python 参考宿主接收经授权的本地文件后可以重新�
 <a id="sdk-1-0-stability-scope"></a>
 
 <a id="sdk-10-proposed-stable-operations"></a>
+## 2026-12-18 独立分发
+
+[发布清单](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
 ## SDK 1.0 稳定性候选操作
 
 每行说明建议纳入稳定范围且已经测试的输入和行为。链接指向相应公开 API 的参考文档。TypeScript 入口也可用于 JavaScript。

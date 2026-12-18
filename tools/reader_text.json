@@ -1,4 +1,34 @@
 {
+  "2026-12-18 Independent distributions": {
+    "en": "2026-12-18 Independent distributions",
+    "ja": "2026-12-18 独立配布",
+    "es": "2026-12-18 Distribuciones independientes",
+    "zh": "2026-12-18 独立分发"
+  },
+  "Distribution and approval": {
+    "en": "Distribution and approval",
+    "ja": "配布と承認",
+    "es": "Distribución y aprobación",
+    "zh": "分发与审批"
+  },
+  "For each independently usable unit, stage a candidate as soon as its scoped checks pass. Do not wait for unrelated streams. Include FEATURES.tsv with public API/ABI, OS evidence, actual host coverage and maturity for each feature. Separate independent packages, SDK exports and reference examples. Follow tools/release_units.py and docs/releases/APPROVAL.txt. Present version, full commit, exact assets and SHA-256 for explicit approval before publishing. A changed candidate requires new approval. After publication, verify public downloads and minimal consumers in clean environments. Retain active and approval-pending inputs. Record bytes reclaimed from disposable outputs.": {
+    "en": "For each independently usable unit, stage a candidate as soon as its scoped checks pass. Do not wait for unrelated streams. Include FEATURES.tsv with public API/ABI, OS evidence, actual host coverage and maturity for each feature. Separate independent packages, SDK exports and reference examples. Follow tools/release_units.py and docs/releases/APPROVAL.txt. Present version, full commit, exact assets and SHA-256 for explicit approval before publishing. A changed candidate requires new approval. After publication, verify public downloads and minimal consumers in clean environments. Retain active and approval-pending inputs. Record bytes reclaimed from disposable outputs.",
+    "ja": "単独で利用できる単位ごとに検証が通り次第、他の開発を待たずに候補を作ります。FEATURES.tsv には機能別の公開 API・ABI、OS、実ホストの確認範囲、成熟度を記し、独立配布、SDK 公開機能、参考例を区別します。tools/release_units.py と docs/releases/APPROVAL.txt に従い、版、完全なコミット、成果物、SHA-256 を示し、公開前に明示承認を得ます。変更時は再承認が必要です。公開物をクリーン環境で取得し、ハッシュと最小例を検証します。検証中・承認待ちの入力を保持し、一時出力の整理で確保した容量を記録します。",
+    "es": "Prepara cada unidad al superar sus pruebas sin esperar a otras. En FEATURES.tsv distingue paquetes independientes, API del SDK y ejemplos. Indica API/ABI, sistemas, anfitriones verificados y madurez. Sigue tools/release_units.py y docs/releases/APPROVAL.txt. Solicita aprobación explícita de versión, commit completo, archivos y SHA-256 antes de publicar y tras cada cambio. Verifica descargas y ejemplos mínimos en entornos limpios. Conserva lo usado en pruebas o pendiente de aprobación y registra los bytes liberados.",
+    "zh": "独立单元通过验证后立即提交候选，无需等待其他项目。在 FEATURES.tsv 中区分独立包、SDK 公共接口和参考示例，逐项标明 API/ABI、系统、实测宿主和成熟度。按照 tools/release_units.py 和 docs/releases/APPROVAL.txt，列出版本、完整提交、文件和 SHA-256，获得明确批准后方可发布。变更须重新审批。在干净环境验证公开下载和最小示例。保留验证中和待审批的输入，记录清理临时输出释放的字节数。"
+  },
+  "Release checklist": {
+    "en": "Release checklist",
+    "ja": "公開チェックリスト",
+    "es": "Lista de publicación",
+    "zh": "发布清单"
+  },
+  "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.": {
+    "en": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.",
+    "ja": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.",
+    "es": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.",
+    "zh": "· FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP."
+  },
   "HPSS returns exactly two estimates in order: harmonic (sustained sound), then percussive (attacks and residual). Enumerate methods from zero to NULL and query each output the same way. Unknown methods return NULL. Only hpss is available. Older libraries without these symbols still support the original whole-clip call.": {
     "en": "HPSS returns exactly two estimates in order: harmonic (sustained sound), then percussive (attacks and residual). Enumerate methods from zero to NULL and query each output the same way. Unknown methods return NULL. Only hpss is available. Older libraries without these symbols still support the original whole-clip call.",
     "ja": "HPSSの出力は順に harmonic（持続音成分）と percussive（打楽器成分。打音と残差を含む）の2つです。方式と各出力をそれぞれ0からNULLまで列挙します。未知の方式にはNULLを返します。現在は hpss のみです。新しい関数がない旧版では従来の一括処理を利用できます。",

@@ -472,6 +472,12 @@ A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la mism
 
 [Todos los registros](PROGRESS.md) · 3501–3528
 
+## 2026-12-18 Distribuciones independientes
+
+[Lista de publicación](../../../releases/APPROVAL.txt) · FEATURES.tsv · Keys 0.24.0 · Windows x64 MSVC · 48000 samples · energy 113.58265251 · 2/2 ZIP.
+
+[HPSS + Portable DSP 2026.12.18-rc.1](../../../releases/receipts/Independent-2026.12.18-rc.1.json) · GitHub Pre-release · 5c1cc1f30 · Windows x64 · C 1/1 · C++ 6/6 · SHA-256 OK · cleanup 1,460 files / 318,184,008 bytes.
+
 ## 2026-12-18 Keys 0.24.0
 
 [Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · Pruebas superadas. Los 30 WAV coinciden. Hubo retrasos en algunas de las 18 condiciones. Sigue medir el tiempo de CPU por separado.
