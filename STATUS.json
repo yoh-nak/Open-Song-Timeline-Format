@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalNSupport": {
+    "branch": "develop",
+    "verifiedCommit": "83483dda0dedb19dffd231ab72a0eba1ca37b5b8",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-n-support",
+    "guide": "examples/sdk/offline-singing/nasal-n-support.md",
+    "checks": "check_nasal_n_support.py and check_nasal_support.py passed. Previous m PCM and measurements identical. Guide anchors and table checked.",
+    "result": "Two singers, nine pitches. At MIDI 71 o to n drop fell from 15.51 to 8.96 and 14.65 to 7.87 dB. A4 estimates 439.86 to 440.20 Hz. Fourth harmonic relative to fundamental differs by 29.6 dB for n vs m. Ten phrase and four synthetic adjacency resumes exact. Edited pitch partial mix matched fresh.",
+    "unverified": "Listening, other languages, external engines, real time. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_nasal_n_support.py. Probe nasal consonants across mixed-language lyric units and singer changes."
+  },
   "offlineSingingNasalSupport": {
     "branch": "develop",
     "verifiedCommit": "15e6ee9e5c96babf93fb2d081598744b82c3f2bd",
