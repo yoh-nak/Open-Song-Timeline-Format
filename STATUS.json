@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCheckpoints": {
+    "branch": "develop",
+    "verifiedCommit": "0cc3ca11f32b54c2c2d737f6d0c725ff63647a92",
+    "scope": "Optional causal-checkpoints/1 for offline-singing/0.2; standalone Core 6.0.0",
+    "guide": "examples/sdk/offline-singing/continuous.md",
+    "checks": "Windows Python and Node: check_continuous.py, check_range.py, check_negotiation.py, check.py, --strict --reuse CLI and relative guide links",
+    "result": "Three successive edits, six stem WAVs and checkpoint arrays identical to full synthesis. Invalid state and misplaced event checks passed. Explicit IPA s a i e o only.",
+    "unverified": "Intelligibility, other engines, language coverage, real time and speed",
+    "next": "Run python examples/sdk/offline-singing/check_continuous.py with sdk/python/src on PYTHONPATH. Test lookahead-dependent engines with explicit overlap and state boundaries."
+  },
   "offlineSingingRange": {
     "branch": "develop",
     "verifiedCommit": "dcde755783c930ff6470ba76115e7a9754905ec3",
