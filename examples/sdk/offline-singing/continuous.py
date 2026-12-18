@@ -224,7 +224,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
-    air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ"}.intersection(caps["supportedIPA"])
+    air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
     nasal_slide = state_format.endswith("+nasal-slide/1")
@@ -295,13 +295,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         breath = 0
         if shaped_s and symbol in vowels:
             breath = min(576, history[0] // 2, (stop - start) // 2)
-        if shaped_s and symbol == "s":
+        sh = symbol == "ɕ"
+        if sh or (shaped_s and symbol == "s"):
             # Local filters start and end inside the consonant. Checkpoints
             # always resume on a phoneme boundary, never within this filter.
             low1 = low2 = high1 = high2 = white1 = white2 = 0.
-            (la, lb, lc), (ha, hb, hc) = S_BANDS
-            rise = min(336, (stop - start) / 2)
-            fall = min(288, (stop - start) / 2)
+            (la, lb, lc), (ha, hb, hc) = PALATAL_BANDS if sh else S_BANDS
+            rise = min(480 if sh else 336, (stop - start) / 2)
+            fall = min(576 if sh else 288, (stop - start) / 2)
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
         air_out = 0
         onset = 0
@@ -351,6 +352,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     target = vowels.get(following["symbol"])
                     if target:
                         air_out = transition
+        if sh and target:
+            target = vowels["i"]
+            air_out = min(air_out, RATE*12//1000)
         if plosive:
             # Keep closure, burst and friction inside the authored gate.
             if affricate:
@@ -511,6 +515,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             friction += .36 * (low1 + .72*high1) * hiss
                         flow *= _ease(1 - (stop-frame-1)/min(720., span*.45))
                     pulse = air_level*white*flow*(1. if air_out else burst_tail)
+            elif sh and frame < stop:
+                # Continuous palatal turbulence, with neither a stop nor a burst.
+                white = seed / 2**31 - 1
+                difference = white - white2
+                white2, white1 = white1, white
+                low1, low2 = la*low1 - lb*low2 + lc*difference, low1
+                high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
+                envelope = _ease(min((frame-start+1)/rise, (stop-frame)/fall))
+                friction = .42*(low1 + .54*high1)*envelope
+                flow = _ease(1 - (stop-frame-1)/fall) if air_out else 0.
+                pulse = .48*white*flow
             elif symbol in air_phones and frame < stop:
                 t = min(1., (frame-start+1) / min(720., (stop-start)/2))
                 if not air_out:
@@ -568,7 +583,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
                 sample *= .48 / math.sqrt(.0225 + power)
-            if lip or plosive:
+            if lip or plosive or sh:
                 sample += friction
             if symbol == "s" and frame < end:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
@@ -603,7 +618,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if dynamics:
             history[3] += stop-start
         if palatal:
-            history[palatal_index] = int(fronted and air_out > 0)
+            history[palatal_index] = int((fronted or sh) and air_out > 0)
         if nasal_slide:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -665,7 +680,11 @@ if __name__ == "__main__":
                         help="render a single timed IPA t͡s with closure and sustained friction")
     parser.add_argument("--affricate-tch", action="store_true",
                         help="render a single timed IPA t͡ɕ with palatal release")
+    parser.add_argument("--fricative-sh", action="store_true",
+                        help="render timed IPA ɕ with continuous palatal friction")
     args = parser.parse_args()
+    if args.fricative_sh and not args.glottal:
+        parser.error("--fricative-sh requires --glottal")
     if args.affricate_tch and not args.glottal:
         parser.error("--affricate-tch requires --glottal")
     if args.affricate_ts and not args.glottal:
@@ -733,7 +752,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasal-" + "".join(enabled) + "/1",
                     supportedIPA=[*caps["supportedIPA"], *enabled],
                     timing=dict(caps["timing"], lookaheadFrames=max(NASAL_FRAMES, caps["timing"]["lookaheadFrames"])))
-    for enabled, name, phone in ((args.aspirate, "aspirate", "h"), (args.bilabial, "bilabial", "ɸ")):
+    for enabled, name, phone in ((args.aspirate, "aspirate", "h"), (args.bilabial, "bilabial", "ɸ"),
+                                 (args.fricative_sh, "fricative-sh", "ɕ")):
         if not enabled:
             continue
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-{name}/1",
@@ -770,7 +790,7 @@ if __name__ == "__main__":
     if args.palatal_k:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-palatal/1",
                     supportedIPA=[*caps["supportedIPA"], "kʲ"])
-    if args.palatal_k or args.affricate_tch:
+    if args.palatal_k or args.affricate_tch or args.fricative_sh:
         caps = dict(caps, range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+palatal/1"))
     if args.nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",

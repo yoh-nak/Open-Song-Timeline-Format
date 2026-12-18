@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --affricate-tch
 
+[IPA ɕ · し / Palatal fricative / Fricativa palatal / 龈腭擦音](fricative-sh.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_affricate_tch.py) · [IPA t͡s](affricate-ts.md) · [Index](README.md)
