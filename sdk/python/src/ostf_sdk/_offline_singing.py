@@ -40,10 +40,13 @@ def _clock(score):
     return frame
 
 
+_HOLD_VOWELS = frozenset(("a", "i", "u", "e", "o", "ɯ", "ɑ", "y", "ɛ"))
+
+
 def _expand_hold(event, links, notes, clip_start, reserved):
     """Project one explicitly selected whole-run IPA vowel into note-local events."""
     _require(event.note_id is None and event.alphabet == "ipa" and event.namespace is None
-             and event.symbol in ("a", "i", "u", "e", "o", "ɯ", "ɑ", "y", "ɛ"),
+             and event.symbol in _HOLD_VOWELS,
              "hold requires an unassigned supported IPA vowel: " + event.id)
     matches = [link for link in links if event.unit_id in link.unit_ids]
     _require(len(matches) == 1 and len(matches[0].unit_ids) == 1,

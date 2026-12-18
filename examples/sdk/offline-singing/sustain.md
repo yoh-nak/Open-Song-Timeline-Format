@@ -1,5 +1,7 @@
 # Offline singing 0.2 · One vowel across several notes
 
+[歌手切替と持続母音 / Singer switching / Cambio de voz / 切换歌手](switch.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 [Host](negotiate.py) · [Projection](../../../sdk/python/src/ostf_sdk/_offline_singing.py) · [One event](sustain.ostf) · [Three events](melisma.ostf) · [Comparison](check_sustain.py) · [Index](README.md)
@@ -46,7 +48,7 @@ python "$d/negotiate.py" --inspect --hold voice.lead sustain "$d/sustain.ostf" p
 python "$d/check_sustain.py" sustain-demo
 ```
 
-Use a new output directory. Compare `held/duet.wav` and `glide/duet.wav`. The second uses four explicit linear pitch points in `glide.ostf`. No glide is inferred. Inspection and the affected voice report expose `holdExpansions[]` with sourceEventId, symbol, unitId, alignmentId, noteIds, eventIds, ticks and frames. Boundaries are absolute and the last is exclusive. Generated IDs append `.hold.` and a zero-based index. Use these IDs for subsequent event-specific IPA choices. Per selection, repeated source event and unit IDs are limited to 1 MiB combined in UTF-8 across the notes.
+Use a new output directory. Compare `held/duet.wav` and `glide/duet.wav`. The second uses four explicit linear pitch points in `glide.ostf`. No glide is inferred. Inspection and the affected voice report expose `holdExpansions[]` with sourceEventId, symbol, unitId, alignmentId, noteIds, eventIds, ticks and frames. Boundaries are absolute and the last is exclusive. Generated IDs append `.hold.` and a zero-based index. Use these IDs for ipa-choice/1–3. Use the original IDs with ipa-choice/4. Per selection, repeated source event and unit IDs are limited to 1 MiB combined in UTF-8 across the notes.
 
 | Engine | Mono s16le frames including tail | s | WAV vs. three events, both voices |
 |---|---:|---|---|

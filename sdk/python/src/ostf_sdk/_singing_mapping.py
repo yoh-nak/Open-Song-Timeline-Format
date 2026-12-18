@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import json
 
-from ._offline_singing import _clock, _require
+from ._offline_singing import _HOLD_VOWELS, _clock, _require
 
 
 def _read_policy(data):
@@ -42,6 +42,7 @@ class _Choice:
     symbols: dict
     replacement: list | None = None
     audit: dict | None = None
+    held_origins: dict | None = None
 
 
 def _melisma(request, group, row, symbols):
@@ -128,12 +129,19 @@ def _retime(request, group, row, symbols, used, method, version):
     return _Choice(row["language"], method, dict(zip(ids, emitted)), events, audit)
 
 
-def _choices(requests, data):
+def _choices(requests, data, expansions=None):
     """Resolve a voice/unit to an authored IPA sequence before contacting engines."""
     config = _read_policy(data)
     _require(isinstance(config, dict) and set(config) == {"format", "choices"}
-             and config["format"] in ("ipa-choice/1", "ipa-choice/2", "ipa-choice/3") and isinstance(config["choices"], list),
-             "expected ipa-choice/1, /2 or /3")
+             and config["format"] in ("ipa-choice/1", "ipa-choice/2", "ipa-choice/3", "ipa-choice/4")
+             and isinstance(config["choices"], list), "expected ipa-choice/1, /2, /3 or /4")
+    # Version 4 addresses the authored sequence, before the host partitions vowels.
+    origins = {}
+    if config["format"] == "ipa-choice/4":
+        for voice, holds in (expansions or {}).items():
+            for hold in holds:
+                for part in hold["eventIds"]:
+                    origins[voice, part] = hold["sourceEventId"]
     by_voice = {r["voice"]["id"]: r for r in requests}
     used = {e["id"] for r in requests for e in r["phonemes"]}
     units, events = {}, {}
@@ -146,7 +154,7 @@ def _choices(requests, data):
     resolved = {}
     for row in config["choices"]:
         fields = {"voiceId", "unitId", "language", "eventIds", "sourceSymbols"}
-        if config["format"] != "ipa-choice/1" and isinstance(row, dict) and "timing" in row:
+        if config["format"] in ("ipa-choice/2", "ipa-choice/3") and isinstance(row, dict) and "timing" in row:
             fields.add("timing")
         _require(isinstance(row, dict) and set(row) in (fields, fields | {"symbols"})
                  and all(isinstance(row[k], str) and row[k] for k in ("voiceId", "unitId", "language")),
@@ -155,8 +163,12 @@ def _choices(requests, data):
         label = "/".join(key)
         _require(key in events and key not in resolved, "missing or duplicate voice/unit: " + label)
         group = events[key]
-        _require(row["eventIds"] == [e["id"] for e in group]
-                 and row["sourceSymbols"] == [e["symbol"] for e in group]
+        source = {}
+        for event in group:
+            origin = origins.get((key[0], event["id"]), event["id"])
+            source.setdefault(origin, []).append(event)
+        _require(row["eventIds"] == list(source)
+                 and row["sourceSymbols"] == [parts[0]["symbol"] for parts in source.values()]
                  and all(e["alphabet"] == "ipa" and e.get("namespace") is None for e in group),
                  "stale or non-IPA event sequence: " + label)
         variants = [v for v in units[key].get("phonetics", []) if v["alphabet"] == "ipa"
@@ -173,13 +185,21 @@ def _choices(requests, data):
             method = "unique"
         _require(len(variants) == 1, "missing or ambiguous IPA variant: " + label)
         symbols = variants[0]["symbols"]
-        _require(isinstance(symbols, list) and symbols and ("timing" in row or len(symbols) == len(group))
+        _require(isinstance(symbols, list) and symbols and ("timing" in row or len(symbols) == len(source))
                  and all(isinstance(s, str) and s for s in symbols),
                  "IPA choice needs different timing: " + label)
         if "timing" in row:
             resolved[key] = _retime(by_voice[key[0]], group, row, symbols, used, method, config["format"])
         else:
-            resolved[key] = _Choice(row["language"], method, dict(zip(row["eventIds"], symbols)))
+            selected = {}
+            held = {}
+            for parts, symbol in zip(source.values(), symbols):
+                _require(len(parts) == 1 or symbol in _HOLD_VOWELS, "invalid held vowel: " + label)
+                for part in parts:
+                    selected[part["id"]] = symbol
+                    if len(parts) > 1:
+                        held[part["id"]] = origins[key[0], part["id"]]
+            resolved[key] = _Choice(row["language"], method, selected, held_origins=held)
     return resolved
 
 
@@ -237,6 +257,9 @@ def _map_phones(request, caps, rules, choices=None):
                               action=reason, startFrame=event["startFrame"], endFrame=event["endFrame"]))
         if selection:
             decisions[-1].update(selected=src, selection=selection.method)
+            if selection.held_origins and event["id"] in selection.held_origins:
+                _require(emitted in _HOLD_VOWELS, "IPA rule must preserve a held vowel")
+                decisions[-1]["sourceEventId"] = selection.held_origins[event["id"]]
             if selection.replacement:
                 # A partition has no one-to-one source symbol. See timingChanges.
                 decisions[-1]["source"] = None

@@ -24,7 +24,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
     if set(routes) - {r["voice"]["id"] for r in requests}:
         raise ValueError("unknown voice route")
     rules = _read_map(ipa_map) if ipa_map is not None else {}
-    choices = _choices(requests, ipa_choices) if ipa_choices is not None else {}
+    choices = _choices(requests, ipa_choices, expansions) if ipa_choices is not None else {}
     project = ipa_map is not None or ipa_choices is not None
     decisions = []
     engines = {}

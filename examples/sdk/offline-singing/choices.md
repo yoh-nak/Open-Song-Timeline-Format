@@ -1,5 +1,7 @@
 # Offline singing 0.2 · IPA alternatives
 
+[歌手切替と持続母音 / Singer switching / Cambio de voz / 切换歌手](switch.md)
+
 [音素の分割と統合 / Explicit timing / Duración de fonemas / 音素时间分配](timing.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)

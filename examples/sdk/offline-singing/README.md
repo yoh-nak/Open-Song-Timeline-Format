@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[歌手切替と持続母音 / Singer switching / Cambio de voz / 切换歌手](switch.md)
+
 [長い母音の展開 / Held vowel / Vocal sostenida / 延长元音](sustain.md)
 
 [メリスマ / Melisma / Melisma en tres notas / 一字多音](melisma.md)
