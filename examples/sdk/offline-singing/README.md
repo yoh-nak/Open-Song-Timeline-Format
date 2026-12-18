@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[破裂音から母音へ / Stop release / Apertura de oclusivas / 塞音释放](release-bridge.md)
+
 [カ行の母音の音量 / Vowel onset level / Nivel de inicio / 元音起音电平](air-level.md)
 
 [子音後の短母音 / Rapid voicing / Inicio de la voz / 短元音起声](quick-voicing.md)

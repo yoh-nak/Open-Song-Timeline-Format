@@ -354,6 +354,48 @@ S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
 PALATAL_BANDS = (_friction_band(3350, 1600), _friction_band(5400, 2250))
 
 
+def _bridge_release(audio, end, length):
+    """Fill a dip after the burst, leaving its first 5 ms and both gates intact."""
+    span = RATE//200
+    if length <= 3*span:
+        return
+    start = end-length
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+
+    def power(i):
+        return sum(v*v for v in x[i:i+span])/span
+
+    # Use the quieter endpoint as the ceiling. Do not turn a quiet release
+    # into a second burst or increase the level of the following vowel.
+    floor = min(power(0), power(length-span))
+    peak = max(map(abs, x))
+    if not peak or not floor:
+        return
+    ceiling = min(3., 20*math.log10(32767/peak))
+    if ceiling <= 0:
+        return
+    # A centered 5 ms energy estimate follows the local dip. Smooth the
+    # correction over 2 ms so individual noise samples cannot modulate it.
+    half = span//2
+    sums = [0]
+    for v in x:
+        sums.append(sums[-1]+v*v)
+    gains = [0.]
+    for i in range(length):
+        if span <= i < length-span:
+            local = (sums[i+half]-sums[i-half])/span
+            gain = min(ceiling, max(0., 10*math.log10((floor+1)/(local+1))))
+        else:
+            gain = 0.
+        gains.append(gains[-1]+gain)
+    radius = RATE//1000
+    amount = _ease((length-3*span)/span)
+    for i in range(span, length-span):
+        weight = _ease(min(i-span, length-span-1-i)/(span*.6))
+        boost = (gains[i+radius]-gains[i-radius])/(2*radius)
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(amount*boost*weight/20)))
+
+
 def _tame_overlap(audio, end, length, amount):
     """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
     start = end-length
@@ -1294,6 +1336,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame-start)/(balance_span-1)
                 fade *= 10**(-air_balance*_ease(min(4*t, 2*(1-t)))/20)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if caps.get("releaseBridge") and symbol in ("t", "p") and air_out:
+            _bridge_release(audio, stop-origin, burst_span)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -1371,6 +1415,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
+    parser.add_argument("--release-bridge", action="store_true",
+                        help="reduce dips between timed t or p bursts and a contiguous vowel")
     parser.add_argument("--air-level", action="store_true",
                         help="soften the start of a vowel when residual air is shortened")
     parser.add_argument("--quick-voicing", action="store_true",
@@ -1510,6 +1556,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.release_bridge and not (args.alveolar_t or args.bilabial_p):
+        parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
     if args.air_level and not args.quick_voicing:
         parser.error("--air-level requires --quick-voicing")
     if args.quick_voicing and not args.glottal:
@@ -1697,6 +1745,9 @@ if __name__ == "__main__":
     if args.vowel_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
+    if args.release_bridge:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-releasebridge/1",
+                    releaseBridge=True)
     if args.air_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-airlevel/1",
                     airLevel=True)
