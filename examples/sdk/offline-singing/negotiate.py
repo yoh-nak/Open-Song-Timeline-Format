@@ -6,7 +6,7 @@ import subprocess
 import sys
 import wave
 
-from ostf_sdk._offline_singing import _requests
+from ostf_sdk._offline_singing import _project_score
 from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map
 from ostf_sdk._singing_transport import _VERSION, _prepare, _wire
 from reuse import previous, render
@@ -18,8 +18,8 @@ def exchange(command, message):
 
 
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
-        ipa_choices=None):
-    requests = _requests(source)
+        ipa_choices=None, holds=()):
+    requests, expansions = _project_score(source, holds)
     routes = routes or {}
     if set(routes) - {r["voice"]["id"] for r in requests}:
         raise ValueError("unknown voice route")
@@ -53,6 +53,9 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
                       unsupported=j["unsupported"]) for _, j in jobs]
         for plan, audit in zip(plans, decisions):
             plan.update(audit)
+        for plan in plans:
+            if plan["voiceId"] in expansions:
+                plan["holdExpansions"] = expansions[plan["voiceId"]]
         return plans
     prior = [previous(reuse, i) if reuse else None for i in range(len(jobs))]
     results = [render(cmd, job, old, exchange) for (cmd, job), old in zip(jobs, prior)]
@@ -60,6 +63,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
     for index, (job, report, placed) in enumerate(results):
         if project:
             report.update(decisions[index])
+        if report["voiceId"] in expansions:
+            report["holdExpansions"] = expansions[report["voiceId"]]
         for name, data in (("request", job), ("report", report)):
             (dest / f"{index}.{name}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False),
                                                        encoding="utf8")
@@ -71,6 +76,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--hold", action="append", nargs=2, default=[], metavar=("VOICE", "EVENT"),
+                        help="expand one unassigned IPA vowel across its aligned notes")
     parser.add_argument("--ipa-choices", type=Path, help="select authored IPA per voice and unit")
     parser.add_argument("--ipa-map", type=Path, help="trusted ipa-map/1 rules for this render")
     parser.add_argument("--strict", action="store_true")
@@ -91,4 +98,4 @@ if __name__ == "__main__":
     mapping = args.ipa_map.read_bytes() if args.ipa_map is not None else None
     choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
     print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
-                         args.inspect, args.reuse, mapping, choices), indent=2))
+                         args.inspect, args.reuse, mapping, choices, args.hold), indent=2))

@@ -1,7 +1,7 @@
 """Experimental wire adapter for a bounded OSTF 6.0.0 source-timeline subset."""
 import base64
 from bisect import bisect_right
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from fractions import Fraction
 import hashlib
 import json
@@ -40,7 +40,52 @@ def _clock(score):
     return frame
 
 
+def _expand_hold(event, links, notes, clip_start, reserved):
+    """Project one explicitly selected whole-run IPA vowel into note-local events."""
+    _require(event.note_id is None and event.alphabet == "ipa" and event.namespace is None
+             and event.symbol in ("a", "i", "u", "e", "o", "ɯ", "ɑ", "y", "ɛ"),
+             "hold requires an unassigned supported IPA vowel: " + event.id)
+    matches = [link for link in links if event.unit_id in link.unit_ids]
+    _require(len(matches) == 1 and len(matches[0].unit_ids) == 1,
+             "hold requires a dedicated lyric alignment: " + event.id)
+    link = matches[0]
+    by_id = {note["id"]: note for note in notes}
+    _require(len(link.note_ids) >= 2 and all(k in by_id for k in link.note_ids),
+             "hold requires multiple local notes: " + event.id)
+    # A short input can otherwise replicate a long source identifier thousands of times.
+    repeated_bytes = len((event.id + event.unit_id).encode("utf-8")) * len(link.note_ids)
+    _require(repeated_bytes <= 1048576, "hold identifier expansion exceeds preview limit")
+    path = [by_id[k] for k in link.note_ids]
+    _require(event.start_tick == path[0]["startTick"] and event.end_tick == path[-1]["endTick"]
+             and all(a["endTick"] == b["startTick"] for a, b in zip(path, path[1:])),
+             "hold boundaries must match contiguous notes: " + event.id)
+    projected = []
+    for i, note in enumerate(path):
+        identifier = f"{event.id}.hold.{i}"
+        _require(identifier not in reserved, "hold event ID collision: " + identifier)
+        reserved.add(identifier)
+        projected.append(replace(event, id=identifier, note_id=note["id"],
+                                 clip_offset_tick=note["startTick"] - clip_start,
+                                 start_tick=note["startTick"], end_tick=note["endTick"],
+                                 order=event.order if i == 0 else None))
+    audit = dict(sourceEventId=event.id, symbol=event.symbol, unitId=event.unit_id,
+                 alignmentId=link.id, noteIds=list(link.note_ids), eventIds=[e.id for e in projected],
+                 ticks=[event.start_tick] + [e.end_tick for e in projected],
+                 frames=[path[0]["startFrame"]] + [note["endFrame"] for note in path])
+    return projected, audit
+
+
 def _requests(source):
+    return _project_score(source)[0]
+
+
+def _project_score(source, holds=()):
+    pending = set()
+    for voice_id, event_id in holds:
+        _require(isinstance(voice_id, str) and voice_id and isinstance(event_id, str) and event_id
+                 and (voice_id, event_id) not in pending, "invalid or duplicate hold selection")
+        pending.add((voice_id, event_id))
+    expansions = {}
     _require(len(source) <= 1048576, "score too large")
     score = json.loads(source)
     _require(score["format"] == "OSTF" and score["version"] == "6.0.0", "expected Core 6.0.0")
@@ -106,6 +151,19 @@ def _requests(source):
             curve["points"] = samples
         phones = []
         _require(events and len(events) == len(perf["phonemeEvents"]), "explicit timing required")
+        if pending:
+            reserved = {e.id for e in events}
+            expanded = []
+            for event in events:
+                key = (vid, event.id)
+                if key not in pending:
+                    expanded.append(event)
+                    continue
+                pending.remove(key)
+                parts, audit = _expand_hold(event, links, notes, start, reserved)
+                expanded.extend(parts)
+                expansions.setdefault(vid, []).append(audit)
+            events = expanded
         for e in events:
             candidates = {n for link in links if e.unit_id in link.unit_ids for n in link.note_ids}
             if e.note_id is not None:
@@ -128,7 +186,8 @@ def _requests(source):
     for request in requests:
         request["pcm"] = dict(startFrame=first, frameCount=count, rateHz=_RATE, channels=1, format="s16le")
         request["requestId"] = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
-    return requests
+    _require(not pending, f"unknown hold selection: {sorted(pending)}")
+    return requests, expansions
 
 
 def _accept(request, reply):

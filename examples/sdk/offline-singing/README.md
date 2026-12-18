@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[長い母音の展開 / Held vowel / Vocal sostenida / 延长元音](sustain.md)
+
 [メリスマ / Melisma / Melisma en tres notas / 一字多音](melisma.md)
 
 [音素の分割と統合 / Explicit timing / Duración de fonemas / 音素时间分配](timing.md)

@@ -1,0 +1,312 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 960,
+  "song": {
+    "title": "One held vowel over three pitches",
+    "key": {
+      "state": "tonal",
+      "tonic": {
+        "step": "D",
+        "alter": 0
+      },
+      "mode": "minor",
+      "label": "Dm"
+    },
+    "primaryMelodyTrackId": "lead",
+    "melodyTrackIds": [
+      "lead"
+    ],
+    "primaryLyricDocumentId": "lite.lyrics"
+  },
+  "timeline": {
+    "sections": [
+      {
+        "id": "lite.section.1",
+        "name": "Intro",
+        "start": 0,
+        "duration": 3840
+      },
+      {
+        "id": "lite.section.2",
+        "name": "Chorus",
+        "start": 3840,
+        "duration": 3840
+      }
+    ],
+    "tempoChanges": [
+      {
+        "at": 0,
+        "bpm": 120
+      },
+      {
+        "at": 1440,
+        "bpm": 60
+      }
+    ],
+    "meterChanges": [
+      {
+        "at": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "duration": 7680,
+    "barOrigin": 0
+  },
+  "harmony": {
+    "chords": [
+      {
+        "id": "lite.chord.1.1",
+        "start": 0,
+        "duration": 3840,
+        "label": "Dm"
+      },
+      {
+        "id": "lite.chord.2.1",
+        "start": 3840,
+        "duration": 3840,
+        "label": "Dm"
+      }
+    ],
+    "scales": [
+      {
+        "id": "chorus.dorian",
+        "start": 3840,
+        "duration": 3840,
+        "tonic": {
+          "step": "D",
+          "alter": 0
+        },
+        "intervals": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          9,
+          10
+        ],
+        "label": "D Dorian"
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "id": "lead",
+      "name": "lead",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "clip.lead",
+          "start": 960,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "lead.0",
+              "pitch": 62,
+              "start": 0,
+              "duration": 960
+            },
+            {
+              "id": "lead.1",
+              "pitch": 65,
+              "start": 960,
+              "duration": 960
+            },
+            {
+              "id": "lead.2",
+              "pitch": 69,
+              "start": 1920,
+              "duration": 960
+            }
+          ],
+          "vocalPerformances": [
+            {
+              "id": "perf.lead",
+              "voiceId": "voice.lead",
+              "phonemeEvents": [
+                {
+                  "id": "s.lead",
+                  "unitId": "unit.sa",
+                  "alphabet": "ipa",
+                  "symbol": "s",
+                  "start": -120,
+                  "duration": 120,
+                  "noteId": "lead.0"
+                },
+                {
+                  "id": "sustain",
+                  "unitId": "unit.sa",
+                  "alphabet": "ipa",
+                  "symbol": "a",
+                  "start": 0,
+                  "duration": 2880
+                }
+              ],
+              "pitchCurves": [
+                {
+                  "id": "curve.0",
+                  "targetNoteId": "lead.0",
+                  "unit": "cents",
+                  "interpolation": "step",
+                  "points": [
+                    {
+                      "at": 0,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "curve.1",
+                  "targetNoteId": "lead.1",
+                  "unit": "cents",
+                  "interpolation": "step",
+                  "points": [
+                    {
+                      "at": 960,
+                      "value": 50
+                    }
+                  ]
+                },
+                {
+                  "id": "curve.2",
+                  "targetNoteId": "lead.2",
+                  "unit": "cents",
+                  "interpolation": "step",
+                  "points": [
+                    {
+                      "at": 1920,
+                      "value": -25
+                    }
+                  ]
+                }
+              ],
+              "noteIds": [
+                "lead.0",
+                "lead.1",
+                "lead.2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lower",
+      "name": "lower",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "clip.lower",
+          "start": 960,
+          "duration": 2880,
+          "notes": [
+            {
+              "id": "lower.a",
+              "start": 0,
+              "duration": 2880,
+              "pitch": 50
+            }
+          ],
+          "vocalPerformances": [
+            {
+              "id": "perf.lower",
+              "voiceId": "voice.lower",
+              "phonemeEvents": [
+                {
+                  "id": "a.lower",
+                  "unitId": "unit.sa",
+                  "noteId": "lower.a",
+                  "alphabet": "ipa",
+                  "symbol": "a",
+                  "start": 0,
+                  "duration": 2880
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "soundSlots": [],
+  "lyrics": {
+    "documents": [
+      {
+        "id": "lite.lyrics"
+      }
+    ],
+    "phrases": [
+      {
+        "id": "lite.lyric.phrase",
+        "documentId": "lite.lyrics",
+        "text": "さ"
+      }
+    ],
+    "units": [
+      {
+        "id": "unit.sa",
+        "phraseId": "lite.lyric.phrase",
+        "text": "さ",
+        "pronunciation": "サ",
+        "phonetics": [
+          {
+            "alphabet": "ipa",
+            "language": "ja",
+            "symbols": [
+              "s",
+              "a"
+            ],
+            "preferred": true
+          },
+          {
+            "alphabet": "ipa",
+            "language": "ja",
+            "symbols": [
+              "s",
+              "ɑ"
+            ]
+          }
+        ]
+      }
+    ],
+    "alignments": [
+      {
+        "id": "link.lead",
+        "voiceId": "voice.lead",
+        "noteIds": [
+          "lead.0",
+          "lead.1",
+          "lead.2"
+        ],
+        "unitIds": [
+          "unit.sa"
+        ]
+      },
+      {
+        "id": "link.lower",
+        "voiceId": "voice.lower",
+        "noteIds": [
+          "lower.a"
+        ],
+        "unitIds": [
+          "unit.sa"
+        ]
+      }
+    ],
+    "voices": [
+      {
+        "id": "voice.lead",
+        "trackId": "lead",
+        "documentId": "lite.lyrics"
+      },
+      {
+        "id": "voice.lower",
+        "trackId": "lower",
+        "documentId": "lite.lyrics"
+      }
+    ]
+  },
+  "resources": []
+}
