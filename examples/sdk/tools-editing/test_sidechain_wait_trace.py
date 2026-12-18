@@ -413,6 +413,29 @@ class PlaybackWaitTraceTests(TestCase):
             with self.subTest(thread=thread), self.assertRaisesRegex(ValueError, "selected callback thread"):
                 playback(self.raw, self.raw_pcm, samples | {"targetThreadId": thread}, sampled=True)
 
+    def test_live_seek_targeted_wait_observation_handles_a_thread_change(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        check = import_module("check-restored-sidechain-restart")
+        before = [(0, 0, 64, 100, 1)]
+        after = [(0, 64, 128, 100, 1)]
+        groups = {"beforeSeek": before, "seekBoundary": before + after, "afterSeek": after}
+        sample = {**self.samples, "targetThreadId": 22,
+                  "samples": [[22, 42, 44, "blocked"], [22, 55, 75, "running"]]}
+        with TemporaryDirectory() as directory:
+            path = Path(directory, "seek-samples.json")
+            path.write_text(json.dumps(sample), encoding="utf-8")
+            result = check.sampled_waits(self.raw, groups, path)
+            self.assertEqual(result["beforeSeek"]["status"], "no-attributed-samples")
+            self.assertEqual(result["beforeSeek"]["timing"]["shortestSameThreadQueryQpcTicks"], None)
+            self.assertEqual(result["seekBoundary"]["status"], "wait-observed")
+            self.assertEqual(result["afterSeek"]["timing"], {
+                "longestCallbackQpcTicks": 10, "shortestSameThreadQueryQpcTicks": 2,
+                "sameThreadQueriesShortEnough": 1,
+            })
+            path.write_text(json.dumps(sample | {"targetThreadId": 99}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "selected callback thread"):
+                check.sampled_waits(self.raw, groups, path)
+
     def test_pinned_independent_wct_trace_cannot_claim_wait_free_playback(self):
         fixture = Path(__file__).resolve().parents[1] / "fixtures" / "retained-preset-independent-wct.zip"
         self.assertEqual(sha256(fixture.read_bytes()).hexdigest(),
