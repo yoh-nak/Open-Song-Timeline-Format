@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --s-release
 
+[弱い母音への移行 / Quiet vowel onsets / Inicio suave / 轻起音](s-balance.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_s_release.py) · [Engine](continuous.py) · [s filter](sibilant-support.md) · [Index](README.md)
@@ -24,8 +26,8 @@ Singer | IPA | s [−1, 0) ms A → B | Vowel [0, 1) ms A = B
 ---|---|---:|---:
 extended | s → ɯ | −56.75 → −38.63 | −38.33
 compact-wide | s → ɯ | −56.75 → −39.72 | −38.36
-extended | s → u | −51.73 → −39.30 | −44.76
-compact-wide | s → u | −51.73 → −38.27 | −43.36
+extended | s → u | −51.73 → −41.71 | −44.76
+compact-wide | s → u | −51.73 → −40.33 | −43.36
 
 <a id="ja"></a>
 ## 日本語

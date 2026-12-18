@@ -66,7 +66,9 @@ def check(root):
         caps = job["capabilities"]
         old = deepcopy(caps)
         assert old.pop("sRelease")
-        old["engineId"] = old["engineId"].replace("-srelease-", "-")
+        assert old.pop("sReleaseBalance")
+        old["engineId"] = old["engineId"].replace("-srelease2-", "-")
+        old["timing"]["lookaheadFrames"] -= 432
         reply = render(job, old, profile)
         assert reply["checkpoints"] == states
         x, y = samples(base64.b64decode(reply["audio"])), samples(pcm)

@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --sibilant + --close-support
 
+[弱い母音への移行 / Quiet vowel onsets / Inicio suave / 轻起音](s-balance.md)
+
 [s の末尾 / End of s / Final de s / s 的尾部](s-release.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

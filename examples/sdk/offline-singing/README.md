@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[弱い母音への移行 / Quiet vowel onsets / Inicio suave / 轻起音](s-balance.md)
+
 [s の末尾 / End of s / Final de s / s 的尾部](s-release.md)
 
 [s と母音の共鳴 / s and vowel resonance / s y resonancia / s 与元音共鸣](sibilant-support.md)

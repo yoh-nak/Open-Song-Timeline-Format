@@ -553,6 +553,25 @@ def _balance_jet(audio, start, length, power, reference):
         struct.pack_into("<h", audio, 2*(start+i), round(v*10**(db*weight/20)))
 
 
+def _balance_s_release(audio, edge, span, duration):
+    """Soften excess friction over a quiet vowel onset, without changing the vowel."""
+    window = RATE//1000
+    weight = _ease((duration-window)/(2*window))*_ease((span-window)/(2*window))
+    if not weight:
+        return
+    left, right = (struct.unpack_from(f"<{window}h", audio, 2*i) for i in (edge-window, edge))
+    excess = 10*math.log10((1+sum(v*v for v in left))/(1+sum(v*v for v in right)))-3.
+    if excess <= 0:
+        return
+    # Cap attenuation and leave the final sample unchanged at the checkpoint.
+    depth = weight*10*math.tanh(excess/10)
+    for i in range(span-1):
+        gain = _ease(i/(span-window))*_ease((span-1-i)/6)
+        offset = 2*(edge-span+i)
+        value, = struct.unpack_from("<h", audio, offset)
+        struct.pack_into("<h", audio, offset, round(value*10**(-depth*gain/20)))
+
+
 def _balance_syllable(audio, start, edge, end, symbol):
     """Match the breath to 30–80 ms of the vowel without feeding gain into state."""
     length = edge-start
@@ -872,8 +891,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
     vowel_ahead = caps.get("vowelLookaheadFrames", ahead)
     events = job["phonemes"]
     pending_jet = None
+    pending_s = None
     for ordinal, event in enumerate(events):
         preceding_jet, pending_jet = pending_jet, None
+        preceding_s, pending_s = pending_s, None
         start, stop = event["startFrame"], event["endFrame"]
         prior = None
         if start > previous:
@@ -1916,6 +1937,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Only touch samples owned by this event. No additional lookahead
             # or state is needed when the next vowel starts a resumed request.
             _tame_overlap(audio, stop-origin, transition, blend_amount)
+        if s_release and caps.get("sReleaseBalance"):
+            pending_s = (stop, s_release)
+        if preceding_s and symbol in vowels and preceding_s[0] == start:
+            _balance_s_release(audio, start-origin, preceding_s[1], stop-start)
         if preceding_jet and symbol in vowels:
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
@@ -2514,7 +2539,8 @@ if __name__ == "__main__":
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.s_release:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-srelease/1", sRelease=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-srelease2/1",
+                    sRelease=True, sReleaseBalance=True)
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     if args.close_support:
@@ -2543,6 +2569,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-syllablelevel/1",
                     syllableBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*200//1000))
+    if args.s_release:
+        # The last 6 ms of s can depend on the next 3 ms and the incoming
+        # vowel's own lookahead. Keep the actual vowel blend length fixed.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*9//1000))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.
