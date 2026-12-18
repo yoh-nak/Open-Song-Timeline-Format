@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingOrigin": {
+    "branch": "develop",
+    "verifiedCommit": "e026b9a4b871c4be1fd5e5fde09cfaaa4d387b37",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 --start-frame and --inspect in examples/sdk/offline-singing/negotiate.py and sdk/python/src/ostf_sdk/_offline_singing.py",
+    "guide": "examples/sdk/offline-singing/origin.md",
+    "checks": "Windows: check_origin.py, check_negotiation.py, check_duet.py, check_trio.py, check_switch.py, check_range.py, extended CLI inspection and local links passed.",
+    "result": "Automatic start 21000 to 18000 to 21000. At fixed 18000, adding a fourth voice needed one render and removing it none. Four-voice mix matched full rendering across 138960 frames. Rejected clipped or overlong pre-roll.",
+    "unverified": "5–8 voices, real DAWs, naturalness and real-time performance untested. No blocker in this subset.",
+    "next": "Run python examples/sdk/offline-singing/check_origin.py with sdk/python/src on PYTHONPATH. Verify the common end when a later voice extends the body and engine tails."
+  },
   "offlineSingingTrio": {
     "branch": "develop",
     "verifiedCommit": "f58e52c2e5ade875f18a2c729d4b3c62ccea35cf",
