@@ -1252,6 +1252,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             air_out = min(air_out, RATE*12//1000)
         timed_stop = symbol in ("p", "t", "k") and caps.get("stopClock")
         timed_voiced = voiced_stop and caps.get("voicedBurstClock")
+        voiced_air = timed_voiced and caps.get("voicedAirClock")
         if plosive:
             # Keep closure, burst and friction inside the authored gate.
             if affricate:
@@ -1274,8 +1275,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             timed_affricate = affricate and caps.get("affricateClock")
             if timed_voiced:
                 voiced_frames = []
+                if voiced_air:
+                    air_y1 = air_y2 = air_z1 = air_z2 = air_w1 = air_w2 = 0.
                 salt = {"b": 0xEB4A3679, "d": 0x6F3C1905, "ɡ": 0x8A476B13}[symbol]
                 burst_seed = _friction_seed(initial_seed ^ salt, burst_at)
+                if voiced_air:
+                    plume_seed = _friction_seed(initial_seed ^ salt ^ 0xF771A4C3, burst_at)
                 dry_k1 = dry_k2 = dry_in1 = dry_in2 = 0.
             elif timed_stop:
                 salt = {"p": 0x5A1CE39B, "t": 0x2684AF71, "k": 0xCE713B45}[symbol]
@@ -1786,6 +1791,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             friction += .36 * (low1 + .72*high1) * hiss
                         flow *= _ease(1 - (stop-frame-1)/min(720., burst_span*.45))
                     pulse += (.22 if voiced_stop else 1.)*air_level*release_air*flow*(1. if air_out else burst_tail)
+                    if voiced_air:
+                        # Run only the airflow difference through a parallel tract.
+                        # The original excitation still feeds the checkpoint state.
+                        plume_seed = (22695477*plume_seed + 1) & 0xffffffff
+                        delta_air = .22*air_level*((plume_seed/2**31-1)-release_air)*flow
+                        if not air_out:
+                            delta_air *= burst_tail
+                        air_y1, air_y2 = a*air_y1-b*air_y2+c*delta_air, air_y1
+                        air_z1, air_z2 = d*air_z1-e*air_z2+f*delta_air, air_z1
+                        air_w1, air_w2 = g*air_w1-h*air_w2+k*delta_air, air_w1
                     if timed_stop or timed_voiced:
                         # Keep an unmodified reference for the closure and vowel edges.
                         dry_diff = .5*(release_air+dry_in1) if lip_stop else release_air-dry_in2
@@ -2070,6 +2085,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                    (stop-frame)/transition))
                 sample *= 1-.30*narrow
             if voiced_stop and frame < stop:
+                if voiced_air and frame >= burst_at+RATE//250:
+                    # Preserve the matched 4 ms attack and the vowel boundary.
+                    mix = _ease(min((frame-burst_at-RATE//250)/96., (stop-1-frame)/120.))
+                    air = air_y1+(1-.95*seal)*(.7*air_z1+.4*air_w1)
+                    sample += 3.4*mix*air*.48/math.sqrt(.0225+power)
                 sample *= 1-.81*seal
                 if velar_lift:
                     # Above the low velar resonance, keep the voice audible
@@ -2722,8 +2742,8 @@ if __name__ == "__main__":
             caps = dict(caps, stopClock=True)
             suffix = suffix.removesuffix("/1") + "-stopclock/1"
         if args.bilabial_b or args.alveolar_d or args.velar_g:
-            caps = dict(caps, voicedBurstClock=True)
-            suffix = suffix.removesuffix("/1") + "-vburst/1"
+            caps = dict(caps, voicedBurstClock=True, voicedAirClock=True)
+            suffix = suffix.removesuffix("/1") + "-vburst2/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
     if args.jet_balance:

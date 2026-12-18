@@ -2,7 +2,7 @@
 
 [「ひろ」の音量 / Tap level / Nivel de la vibrante simple / 闪音音量](tap-level.md)
 
-[「ばだが」の反復 / Voiced stops / Oclusivas sonoras / 浊塞音](voiced-stop-clock.md)
+[「ばだが」の反復と息 / Voiced stops and airflow / Oclusivas sonoras y aire / 浊塞音与气流](voiced-stop-clock.md)
 
 [「ぱたか」の反復 / Repeated stops / Oclusivas repetidas / 重复塞音](stop-clock.md)
 

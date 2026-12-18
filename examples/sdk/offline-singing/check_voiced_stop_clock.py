@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import sys
 import tempfile
+from unittest.mock import patch
 
 from check_alveolar_t import high_share
 from check_breath_variation import VARIED, correlation
@@ -17,7 +18,7 @@ from check_mora_stop import STOPS, clock, music
 from check_palatal_flow import compare, samples
 from check_stop_clock import short_gates, song as unvoiced
 from check_voice_choices import encode
-from continuous import B_RELEASE, D_RELEASE, G_RELEASE, PROFILES, render
+from continuous import B_RELEASE, D_RELEASE, G_RELEASE, PROFILES, _mix_voiced_burst, render
 from negotiate import run
 from reuse import previous
 
@@ -61,7 +62,43 @@ def metrics(x, starts, span):
                 voiceBar=[fundamental(v, 440) for v in closure])
 
 
-def probes(job, profile, old, starts):
+def air_probe(job, profile, starts, symbols):
+    caps = dict(job["capabilities"])
+    assert caps.pop("voicedAirClock")
+    caps["engineId"] = caps["engineId"].replace("-vburst2", "-vburst")
+    parts = []
+
+    def capture(audio, start, frames):
+        parts.append(frames)
+        _mix_voiced_burst(audio, start, frames)
+
+    # Observe the actual pre-limiter summands without changing the render.
+    with patch("continuous._mix_voiced_burst", capture):
+        prior = render(job, caps, profile)
+        current = render(job, job["capabilities"], profile)
+    assert prior["checkpoints"] == current["checkpoints"] and len(parts) == 8
+    a, b = [samples(base64.b64decode(r["audio"])) for r in (prior, current)]
+    end = 0
+    changes = []
+    tails = [[], []]
+    for i, (t, symbol) in enumerate(zip(starts, symbols, strict=True)):
+        at = t+3000-SPANS[symbol]+192
+        assert a[end:at] == b[end:at]
+        end = t+3000-1
+        assert a[at:end] != b[at:end]
+        for y, group in zip((a, b), tails):
+            group.append(y[at:end])
+        changes.append(20*math.log10(rms(b[at:end])/rms(a[at:end])))
+        assert [r[1:] for r in parts[i]] == [r[1:] for r in parts[i+4]]
+    assert a[end:] == b[end:] and max(map(abs, changes)) < 1.
+    return (a, b), parts[:4], tails, changes
+
+
+def peak_correlation(group):
+    return max(abs(correlation(u, v)) for u, v in combinations(group, 2))
+
+
+def probes(job, profile, old, starts, root, name):
     rows = {}
     part = deepcopy(job)
     part["pitchCurves"] = []
@@ -70,8 +107,13 @@ def probes(job, profile, old, starts):
     for symbol, duration in SPANS.items():
         for e in part["phonemes"][1::2]:
             e["symbol"] = symbol
-        pair = [samples(base64.b64decode(render(part, caps, profile)["audio"]))
-                for caps in (old, job["capabilities"])]
+        air, parts, tails, shifts = air_probe(part, profile, starts, symbol*4)
+        compare(root / (name+"-"+symbol+"-air-ab.wav"), air)
+        pair = [samples(base64.b64decode(render(part, old, profile)["audio"])), air[1]]
+        voice, noise = [peak_correlation([[r[k] for r in f[:192]] for f in parts]) for k in (0, 1)]
+        prior, current = map(peak_correlation, tails)
+        print(ascii(symbol), "voice/noise", voice, noise, "tails", prior, current, shifts, flush=True)
+        assert voice > .99 and noise < .65 and current < prior
         compare_gates(*pair, starts, symbol*4)
         a, b = [metrics(z, starts, duration) for z in pair]
         changes = [20*math.log10(v/u) for u, v in zip(a["rms"], b["rms"], strict=True)]
@@ -80,7 +122,8 @@ def probes(job, profile, old, starts):
         assert max(map(abs, changes)) < 1.5
         assert a["voiceBar"] == b["voiceBar"]
         assert all(f > .7*r > 100 for f, r in zip(b["voiceBar"], b["closureRms"], strict=True))
-        rows[symbol] = dict(before=a, after=b, changeDb=changes)
+        rows[symbol] = dict(before=a, after=b, changeDb=changes, voicePeak=voice, noisePeak=noise,
+                            tailPeak=[prior, current], tailDb=shifts)
     assert max(rows["b"]["after"]["highShare"]) < min(rows["d"]["after"]["highShare"])
     return rows
 
@@ -125,7 +168,8 @@ def check(root):
         caps = job["capabilities"]
         old = dict(caps)
         assert old.pop("voicedBurstClock")
-        old["engineId"] = old["engineId"].replace("-vburst", "")
+        assert old.pop("voicedAirClock")
+        old["engineId"] = old["engineId"].replace("-vburst2", "")
         prior = render(job, old, profile)
         assert prior["checkpoints"] == states
         x, y = samples(base64.b64decode(prior["audio"])), samples(pcm)
@@ -136,7 +180,10 @@ def check(root):
         assert all(v["frame"]-origin == t+3000 for v, t in zip(states[2::2], starts, strict=True))
         compare_gates(x, y, starts, "bdɡb")
         assert previous(root / name, 1)[1] == previous(root / "extended", 1)[1]
-        results[name] = probes(job, profile, old, starts)
+        results[name] = probes(job, profile, old, starts, root, name)
+        air, _, _, _ = air_probe(job, profile, starts, "bdɡb")
+        assert air[1] == y
+        compare(root / (name+"-air-ab.wav"), air)
         short_gates(job, profile, old)
         for i in (3, 6, 7, 8):
             start = states[i]["frame"]
