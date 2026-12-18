@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCarryBalance": {
+    "branch": "develop",
+    "verifiedCommit": "97274a6f335cf840d57f7f2a3451e5e8a38a43f7",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --carry-balance",
+    "guide": "examples/sdk/offline-singing/carry-balance.md",
+    "checks": "check_carry_balance.py and check_carry_sweep.py passed using prior check_carry_resonance.py inputs. Links, measured table and WAV lengths verified.",
+    "result": "G5 ɯ RMS range 3.49 to 1.48 and 3.45 to 1.50 dB. PCM outside glides and states unchanged. Partial mix exact. Direct sweep 37 lower, 12 equal, 2 increased under 0.0034 dB.",
+    "unverified": "Listening, vowel identification, external engines and real time. No public API or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_carry_balance.py. Check breath and phrase release before the next Japanese/French entry."
+  },
   "offlineSingingBlindVowels": {
     "branch": "develop",
     "verifiedCommit": "d890313267b85695b2f2b0e7595e527f095e0b70",
