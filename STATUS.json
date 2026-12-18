@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAffricateTs": {
+    "branch": "develop",
+    "verifiedCommit": "a7e9681233d8d12b762c264a5e2d2e28220bd78a",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --affricate-ts in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/affricate-ts.md",
+    "checks": "check_affricate_ts.py, check_alveolar_t.py, check_sibilant.py, check_velar_k.py, guide links and anchors passed",
+    "result": "48 kHz katsu.ostf t͡s closure/friction RMS 0/2701 and 84.67% high-band share in friction window. Vowel onset frame 78000. Strict diagnostics, compact 200-frame gate, explicit ɯ to u mapping, exact vowel resume, incremental mix and moon.ostf lower PCM verified.",
+    "unverified": "Listening, kana conversion, broader language coverage, external engines and real time. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_affricate_ts.py with sdk/python/src on PYTHONPATH. Develop timed IPA t͡ɕ and compare friction and vowel transitions with t͡s."
+  },
   "offlineSingingAlveolarT": {
     "branch": "develop",
     "verifiedCommit": "5e3f3787635e8f08aed7ff005285b9e5a96f0159",
