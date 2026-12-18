@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[母音の気流音](../examples/sdk/offline-singing/glottal-air.md) を develop の 1261b8c7d で検証。100 ms休符後の同音反復で、2声種の差分波形の相関が0.950以上から0.170未満に低下。修正前の保存音源から比較WAVを照合。途中再開と差分合成、check_glottal_air.py、check_breath_variation.py、check_long_breath.py が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_glottal_air.py を実行し、音高・休符長・声種を変えて反復時の発声を調べる。
+
 [長いフレーズの強弱](../examples/sdk/offline-singing/long-breath.md) を develop の 87a5e1355 で検証。Extendedの8.75秒の主旋律で、20、125、250 ms休符後の実効値差は−1.82、−1.03、0 dB。6地点の音程差は0.1セント未満。再開・差分合成、check_long_breath.py と check_rest_dynamics.py が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_long_breath.py を実行し、複数声種と連続する短い休符での回復を比較する。
 
 [息継ぎと音程](../examples/sdk/offline-singing/breath-curve.md) を develop の a74ce0171 で検証。次の音のセント値が息の長さを上書きし、正の補正で停止する問題を修正。125 ms休符後の3表記で主旋律PCMが一致。2声種の再開・差分合成、check_breath_curve.py、check_breath_variation.py、check_rounded_bend.py が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_breath_curve.py を実行し、4秒以上歌った後の強弱と回復を測る。

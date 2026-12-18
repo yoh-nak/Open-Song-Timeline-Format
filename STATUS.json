@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingGlottalAir": {
+    "branch": "develop",
+    "verifiedCommit": "1261b8c7de2574fd2961cd193882037db926cbd3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --long-breath with --breath-variation",
+    "guide": "examples/sdk/offline-singing/glottal-air.md",
+    "checks": "check_glottal_air.py, check_breath_variation.py and check_long_breath.py passed. Matched comparison WAVs against archived pre-change PCM. Verified links, anchors and measurements.json.",
+    "result": "Three A4 vowels following 100 ms rests in two profiles. Adjacent 25 ms difference signal correlation fell from 0.950–1.000 to 0.004–0.169. Level change <0.006 dB and pitch change <0.014 Hz. Three restarts per profile, reused harmony and partial mixes matched.",
+    "unverified": "Listening, language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_glottal_air.py. Examine repeated attacks across pitches, rest lengths and singers."
+  },
   "offlineSingingLongBreath": {
     "branch": "develop",
     "verifiedCommit": "87a5e13552888652c8e074b334240f7c8c8fc853",
