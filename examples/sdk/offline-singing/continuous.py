@@ -13,6 +13,7 @@ VOWELS = {"a": (770, 1230, 2650), "i": (300, 2250, 3050), "u": (330, 860, 2300),
 STATE = struct.Struct("<9dI")
 ONSET_STATE = struct.Struct("<9dII")
 GLOTTAL_STATE = struct.Struct("<9dIId")
+AIR_STATE = struct.Struct("<9dIIdI")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
             endPitchModes=["hold-last-frame/1"],
             supportedIPA=[*VOWELS, "s"], formats=[dict(rateHz=RATE, channels=1, format="s16le")],
@@ -141,7 +142,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
-    if glottal:
+    aspirate = "h" in caps["supportedIPA"]
+    if aspirate:
+        codec = AIR_STATE
+        initial = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0)
+    elif glottal:
         codec = GLOTTAL_STATE
         initial = codec.pack(*([0.0]*9), initial_seed, 0, .06)
     else:
@@ -184,6 +189,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             (la, lb, lc), (ha, hb, hc) = S_BANDS
             rise = min(336, (stop - start) / 2)
             fall = min(288, (stop - start) / 2)
+        air_in = min(history[2], (stop-start)//2) if aspirate and symbol in vowels else 0
+        air_out = 0
         entry_gain = gain
         curve = curves.get(note["id"])
         motion = (_vibrato_window(event, note, curve, job["voice"]["id"])
@@ -198,13 +205,25 @@ def render(job, caps=CAPS, vowels=VOWELS):
         target = None
         release = 0
         glide, interval = 0, 0
+        if symbol == "h":
+            # Start in a neutral tract. Only the last 18 ms depend on the next event.
+            source = (550, 1450, 2600)
+            transition = min(864, (stop-start)//2)
+            if ordinal + 1 < len(events):
+                following = events[ordinal+1]
+                if following["startFrame"] == stop and following["alphabet"] == "ipa":
+                    target = vowels.get(following["symbol"])
+                    if target:
+                        air_out = transition
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 glide, interval = _legato(event, following, notes, curves)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
-                if next_symbol in nasals or (nasal and next_symbol in vowels):
+                if aspirate and next_symbol == "h":
+                    release = min(720, (stop-start)//2)
+                elif next_symbol in nasals or (nasal and next_symbol in vowels):
                     # Coarticulate only with a supported, contiguous voiced segment.
                     transition = min(NASAL_FRAMES, (stop - start)//2)
                     if next_symbol in nasals:
@@ -254,7 +273,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             step = hz / RATE
             phase = (phase + step) % 1
-            gain += ((0 if symbol == "s" or frame >= end else 1) - gain) * (.004 if glottal else .012)
+            gain += ((0 if symbol in ("s", "h") or frame >= end else 1) - gain) * (.004 if glottal else .012)
             if release and frame >= stop - release:
                 # Ease the voiced excitation down. Leave the resonators and noise clock running.
                 remaining = (stop - frame - 1) / release
@@ -274,6 +293,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 t = (frame - start + 1) / attack
                 excitation = entry_gain + (gain - entry_gain) * t*t*(3 - 2*t)
             pulse = drive * excitation if frame < end else 0
+            if symbol == "h" and frame < stop:
+                t = min(1., (frame-start+1) / min(720., (stop-start)/2))
+                if not air_out:
+                    t = min(t, (stop-frame-1) / min(576., (stop-start)/2))
+                pulse = .48 * (seed / 2**31 - 1) * t*t*(3-2*t)
+            elif frame < start + air_in:
+                t = (frame-start+1) / air_in
+                voiced = t*t*(3-2*t)
+                pulse = voiced*pulse + (1-voiced)*.48*(seed / 2**31 - 1)
             if frame < start + breath:
                 # Excite the incoming vowel resonances as voicing builds.
                 t = (frame - start + 1) / breath
@@ -312,6 +340,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
+        if aspirate:
+            history[2] = air_out
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
     return dict(**({"endPitch": job["endPitch"]} if "endPitch" in job else {}),
                 protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
@@ -341,7 +371,11 @@ if __name__ == "__main__":
                         help="support voiced IPA n with distinct nasal resonance")
     parser.add_argument("--vibrato", action="store_true",
                         help="gradually introduce vibrato on long vowels without a pitch curve")
+    parser.add_argument("--aspirate", action="store_true",
+                        help="blend timed IPA h into the next vowel with --glottal")
     args = parser.parse_args()
+    if args.aspirate and not args.glottal:
+        parser.error("--aspirate requires --glottal")
     if args.vibrato and not args.glottal:
         parser.error("--vibrato requires --glottal")
     if args.nasal_n and not args.glottal:
@@ -379,6 +413,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasal-" + "".join(enabled) + "/1",
                     supportedIPA=[*caps["supportedIPA"], *enabled],
                     timing=dict(caps["timing"], lookaheadFrames=max(NASAL_FRAMES, caps["timing"]["lookaheadFrames"])))
+    if args.aspirate:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-aspirate/1",
+                    supportedIPA=[*caps["supportedIPA"], "h"],
+                    range=dict(caps["range"], stateFormat="glottal-air-state-le/1"))
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:

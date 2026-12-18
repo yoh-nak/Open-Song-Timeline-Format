@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal
 
+[IPA h · 息から母音へ / Airflow / Aire / 气声](aspirate.md)
+
 [ビブラート / Vibrato / Vibrato / 颤音](vibrato.md)
 
 [鼻音 m / Voiced m / Nasal m / 鼻音 m](nasal.md)

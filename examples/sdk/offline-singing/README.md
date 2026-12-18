@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[IPA h · 息から母音へ / Airflow / Aire / 气声](aspirate.md)
+
 [ビブラート / Vibrato / Vibrato / 颤音](vibrato.md)
 
 [鼻音 m と n の比較 / Contrast m and n / Contraste m y n / 对比鼻音 m 与 n](nasal-n.md)
