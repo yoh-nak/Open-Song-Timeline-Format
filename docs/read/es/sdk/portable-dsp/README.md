@@ -4989,6 +4989,48 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="compare-loudness-reports-between-hosts"></a>
+## Comparar informes de sonoridad entre aplicaciones
+
+Usa el mismo PCM mono o estéreo L/R y los mismos fotogramas a 44100 o 48000 Hz. Reinicia los filtros sin remuestrear ni mezclar canales. La opción --report añade los metadatos y el SHA-256 del PCM seleccionado en float32 entrelazado little-endian. Compara informes completos con el mismo audio, reloj, intervalo y unidades. El ejemplo resta la referencia al candidato. Solo se aceptan ausencias comunes. No se aplica un umbral de aprobación.
+
+Tras recompilar, ejecuta desde sdk/portable-dsp. El primer ejemplo mide un segundo y el segundo toda la grabación. La prueba de picos usa NumPy 2.3.5. Descarga la grabación por separado.
+
+```sh
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report --start-frame 441 --frame-count 44100
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report > candidate.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json candidate.json
+python examples/c-api/check_peak_44100.py ./loudness_meter timp_snare.wav
+python examples/c-api/check_legacy_loudness.py ./previous_meter ./loudness_meter
+```
+
+```text
+portable-dsp.loudness/1    loudness-v1.json
+portable_dsp::LoudnessMeter
+  static capabilities(uint32_t hz, unsigned channels) -> Capabilities { playback, offline }
+  reset_selection(uint32_t rate_hz, unsigned channels, uint64_t start_frame, uint32_t max_frames) -> bool
+  progress() const -> optional<Progress>
+  read_live() const -> optional<Reading>
+  read() const -> optional<Reading>
+  read_range() const -> Range
+
+bit    1 M    2 S    4 maxima    8 sample_peak    16 true_peak    32 I    64 LRA
+       |------------ playback 31 ---------------------------|
+       |---------------------- offline 127 ---------------------------------|
+
+timp_snare.wav     44100 Hz   LR   [0,101788)
+[0 ------------------------ 101430)       100 ms / 10 ms
+[0 -------------------------------- 101788) PCM
+M -94.3993 LUFS    I -19.5549 LUFS    S null    LRA null
+sample 0.798859 linearFS    true 0.800568 linearFS    -1.932035 dBTP
+```
+
+[VSCO-2-CE · timp_snare.wav](https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Miscellania%20Raw/Misc%201/timp_snare.wav) · [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+
+Una frecuencia o configuración no admitida devuelve dos máscaras cero. Prepara antes de reproducir. push y read_live no reservan memoria y se usan en serie en un hilo. Se calcula el pico como si el audio terminara ahora, vaciando una copia del filtro. La sonoridad integrada y su recuento filtrado no están disponibles en directo. Usa read para la integrada y read_range para LRA fuera de línea. No se garantizan plazos del anfitrión.
+
+Progress da intervalos absolutos desde start_frame hasta limit_end (capacidad) y processed_end (audio aceptado), sin incluir el final. Un bloque rechazado no avanza. loudness_end y maxima_end marcan pasos completos de 100 y 10 ms. Reading conserva posiciones relativas. Antes de recibir audio no hay lectura. El lector rechaza selecciones vacías. El silencio da picos lineales cero y dBTP nulo. Las ventanas silenciosas o incompletas dan niveles y posiciones nulos. M e I requieren 400 ms, S y LRA 3 s. Sin ventanas aceptadas el agregado es nulo. Una sola ventana da 0 LU de LRA. La diferencia con FFT 64× fue de 0,005879 dB en la grabación y como máximo 0,137762 dB en cinco pulsos desplazados.
+
 <a id="measure-at-the-source-sample-rate"></a>
 ## Medir a la frecuencia de muestreo original
 

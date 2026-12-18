@@ -4989,6 +4989,48 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
 
+<a id="compare-loudness-reports-between-hosts"></a>
+## 在不同工作站之间比较响度报告
+
+使用相同的单声道或左右立体声 PCM，在 44100 或 48000 Hz 下选择相同的源帧区间。区间起点重置滤波器，不重采样或混合声道。--report 添加测量条件和所选交错小端 float32 PCM 的 SHA-256。比较完整报告时音频、时钟、区间和单位必须一致。示例输出候选值减去参考值。仅允许双方同时缺失，不自动判定合格。
+
+重新编译后从 sdk/portable-dsp 运行。第一条命令测量一秒，第二条测量整段录音。峰值检查使用 NumPy 2.3.5。录音需另行获取。
+
+```sh
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report --start-frame 441 --frame-count 44100
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report > candidate.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json candidate.json
+python examples/c-api/check_peak_44100.py ./loudness_meter timp_snare.wav
+python examples/c-api/check_legacy_loudness.py ./previous_meter ./loudness_meter
+```
+
+```text
+portable-dsp.loudness/1    loudness-v1.json
+portable_dsp::LoudnessMeter
+  static capabilities(uint32_t hz, unsigned channels) -> Capabilities { playback, offline }
+  reset_selection(uint32_t rate_hz, unsigned channels, uint64_t start_frame, uint32_t max_frames) -> bool
+  progress() const -> optional<Progress>
+  read_live() const -> optional<Reading>
+  read() const -> optional<Reading>
+  read_range() const -> Range
+
+bit    1 M    2 S    4 maxima    8 sample_peak    16 true_peak    32 I    64 LRA
+       |------------ playback 31 ---------------------------|
+       |---------------------- offline 127 ---------------------------------|
+
+timp_snare.wav     44100 Hz   LR   [0,101788)
+[0 ------------------------ 101430)       100 ms / 10 ms
+[0 -------------------------------- 101788) PCM
+M -94.3993 LUFS    I -19.5549 LUFS    S null    LRA null
+sample 0.798859 linearFS    true 0.800568 linearFS    -1.932035 dBTP
+```
+
+[VSCO-2-CE · timp_snare.wav](https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Miscellania%20Raw/Misc%201/timp_snare.wav) · [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+
+不支持的采样率或声道数返回两个零掩码。播放前完成准备，同一线程依次调用不分配内存的 push 和 read_live。快照将当前位置视作末尾，在滤波器副本上补零计算峰值。播放中不提供整体响度及通过门限的块数。离线使用 read 获取整体响度，read_range 获取 LRA。未验证宿主的实时期限。
+
+Progress 以源帧表示从 start_frame 到 limit_end（指定上限）和 processed_end（已接收末尾）的左闭右开区间。拒绝输入不推进位置。loudness_end 和 maxima_end 表示完成的 100 和 10 毫秒步长末尾。Reading 仍使用选区相对位置。输入前无读数，空 WAV 选区报错。静音时线性峰值为零，dBTP 为空。静音或不足一窗时响度及对应位置为空。M 和 I 至少需要 400 毫秒，S 和 LRA 至少需要 3 秒。没有窗口通过门限时汇总值为空，只有一个有效窗口时 LRA 为 0 LU。与独立的 64 倍 FFT 插值相比，录音差值为 0.005879 dB，五个偏移脉冲的最大差值为 0.137762 dB。
+
 <a id="measure-at-the-source-sample-rate"></a>
 ## 按原始采样率测量
 

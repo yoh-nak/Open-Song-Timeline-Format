@@ -25,7 +25,7 @@ The C++17 stereo analyzer accepts synchronous pairs and reports zero-lag correla
 
 The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stereo, with independent attack, release and RMS peak hold. It uses the 256-frame hop clock.
 
-The C++17 meter and PCM16/24 WAV reader measure mono and stereo loudness, maxima, range and estimated true peak at 44.1 and 48 kHz. Official stereo reference checks cover 48 kHz. The 44.1 kHz checks use synthetic signals.
+The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.
 
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.
 

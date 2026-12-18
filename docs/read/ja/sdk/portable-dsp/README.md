@@ -4989,6 +4989,48 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
 
+<a id="compare-loudness-reports-between-hosts"></a>
+## DAW間でラウドネスの測定結果を比較する
+
+同じモノまたは左右ステレオのPCMを使い、44100または48000 Hzで同じ区間を指定します。区間の先頭でフィルターを初期化し、レート変換やダウンミックスは行いません。--reportを付けると測定条件と、選択したPCMをチャンネル交互のリトルエンディアンfloat32にしたSHA-256が加わります。音声、時間軸、区間、単位が一致する処理済みレポート同士で、比較対象から基準値を引いた差を表示します。欠測は両方が欠測の場合だけ比較でき、合否のしきい値は設けません。
+
+再ビルド後、sdk/portable-dspから実行します。最初の例では1秒分を、次の例では録音全体を測定します。ピーク検証にはNumPy 2.3.5を使いました。録音は配布元から別途取得します。
+
+```sh
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report --start-frame 441 --frame-count 44100
+python examples/c-api/portable_dsp_loudness_wav.py timp_snare.wav ./loudness_meter --report > candidate.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json candidate.json
+python examples/c-api/check_peak_44100.py ./loudness_meter timp_snare.wav
+python examples/c-api/check_legacy_loudness.py ./previous_meter ./loudness_meter
+```
+
+```text
+portable-dsp.loudness/1    loudness-v1.json
+portable_dsp::LoudnessMeter
+  static capabilities(uint32_t hz, unsigned channels) -> Capabilities { playback, offline }
+  reset_selection(uint32_t rate_hz, unsigned channels, uint64_t start_frame, uint32_t max_frames) -> bool
+  progress() const -> optional<Progress>
+  read_live() const -> optional<Reading>
+  read() const -> optional<Reading>
+  read_range() const -> Range
+
+bit    1 M    2 S    4 maxima    8 sample_peak    16 true_peak    32 I    64 LRA
+       |------------ playback 31 ---------------------------|
+       |---------------------- offline 127 ---------------------------------|
+
+timp_snare.wav     44100 Hz   LR   [0,101788)
+[0 ------------------------ 101430)       100 ms / 10 ms
+[0 -------------------------------- 101788) PCM
+M -94.3993 LUFS    I -19.5549 LUFS    S null    LRA null
+sample 0.798859 linearFS    true 0.800568 linearFS    -1.932035 dBTP
+```
+
+[VSCO-2-CE · timp_snare.wav](https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Miscellania%20Raw/Misc%201/timp_snare.wav) · [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE)
+
+未対応のレートやチャンネル数では両マスクが0になります。再生前に準備し、再生中はメモリを確保しないpushとread_liveを同じスレッドで順番に呼びます。ピークはフィルターのコピーで末尾を処理し、現時点で区間が終わった場合の値を示します。再生中の統合値とゲート通過数は取得できません。統合値はread、LRAはread_rangeでオフライン集計します。各DAWの処理期限は未検証です。
+
+Progressは元の音源のフレーム単位で、開始位置start_frameから指定上限limit_endまでと、受理済みの末尾processed_endまでを返します。末尾は含みません。拒否したブロックでは進みません。loudness_endとmaxima_endは100ミリ秒と10ミリ秒の完了位置です。従来のReadingの位置は選択区間の先頭から数えます。入力前は読み値なし、空のWAV区間はエラーです。無音の線形ピークは0、dBTPはnullです。無音または長さ不足の窓では音量と該当位置がnullです。MとIは400ミリ秒、SとLRAは3秒必要です。ゲート通過なしなら集計値はnull、LRAの対象が1窓なら0 LUです。独立した64倍FFT補間との差は、この録音で0.005879 dB、位置をずらしたパルス5件で最大0.137762 dBでした。
+
 <a id="measure-at-the-source-sample-rate"></a>
 ## 音源のサンプルレートで測る
 

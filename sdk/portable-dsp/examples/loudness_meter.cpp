@@ -18,7 +18,7 @@ void field(const char* name, std::optional<double> value) {
 }
 
 // Native float pipe for the companion WAV reader on this machine.
-int from_pipe(const char* channels, const char* frames, bool trace, unsigned rate) {
+int from_pipe(const char* channels, const char* frames, bool trace, unsigned rate, const char* origin) {
     const unsigned step = rate / 10;
     if (std::strcmp(channels, "1") && std::strcmp(channels, "2")) return 2;
     const unsigned count = channels[0] - '0';
@@ -26,7 +26,13 @@ int from_pipe(const char* channels, const char* frames, bool trace, unsigned rat
     const char* end = frames + std::strlen(frames);
     const auto parsed = std::from_chars(frames, end, length);
     portable_dsp::LoudnessMeter meter;
-    if (parsed.ec != std::errc{} || parsed.ptr != end || !meter.reset(rate, count, length)) return 2;
+    std::uint64_t start{};
+    if (origin) {
+        const auto last = origin + std::strlen(origin);
+        const auto value = std::from_chars(origin, last, start);
+        if (value.ec != std::errc{} || value.ptr != last || start > 9007199254740991ULL - length) return 2;
+    }
+    if (parsed.ec != std::errc{} || parsed.ptr != end || !meter.reset_selection(rate, count, start, length)) return 2;
 #ifdef _WIN32
     if (_setmode(_fileno(stdin), _O_BINARY) == -1) return 2;
 #endif
@@ -48,6 +54,16 @@ int from_pipe(const char* channels, const char* frames, bool trace, unsigned rat
               << ",\"frames\":" << r->frames << ",\"loudnessEndFrame\":" << r->loudness_end_frame
               << ",\"blocks\":" << r->blocks << ",\"gatedBlocks\":" << r->gated_blocks
               << ",\"samplePeak\":" << r->sample_peak << ",\"truePeak\":" << r->true_peak;
+    if (origin) {
+        const auto p = *meter.progress();
+        const auto caps = meter.capabilities(rate, count);
+        std::cout << R"(,"contract":")" << meter.contract << R"(","mode":"offline","layout":")"
+                  << (count == 1 ? "M" : "LR") << R"(","requested":[)" << start << ',' << p.limit_end
+                  << R"(],"processed":[)" << start << ',' << p.processed_end
+                  << R"(],"grid100msEnd":)" << p.loudness_end << R"(,"grid10msEnd":)" << p.maxima_end
+                  << R"(,"playbackMask":)" << caps.playback << R"(,"offlineMask":)" << caps.offline
+                  << R"(,"units":{"time":"frame","loudness":"LUFS","range":"LU","peak":"linearFS","truePeakDbtp":"dBTP"})";
+    }
     const auto range = meter.read_range();
     std::cout << R"(,"lraWindows":)" << range.windows << R"(,"lraGatedWindows":)" << range.gated_windows;
     field("lraLowLufs", range.low_lufs);
@@ -84,13 +100,14 @@ int from_pipe(const char* channels, const char* frames, bool trace, unsigned rat
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 4 || argc == 5) {
+    const bool report = argc == 6 && std::strcmp(argv[1], "--report") == 0;
+    if (report || argc == 4 || argc == 5) {
         const bool trace = std::strcmp(argv[1], "--trace") == 0;
-        if (!trace && std::strcmp(argv[1], "--native-float") != 0) return 2;
+        if (!report && !trace && std::strcmp(argv[1], "--native-float") != 0) return 2;
         // Legacy calls without an explicit rate always mean 48 kHz.
-        const char* rate = argc == 5 ? argv[4] : "48000";
+        const char* rate = argc >= 5 ? argv[4] : "48000";
         if (std::strcmp(rate, "44100") && std::strcmp(rate, "48000")) return 2;
-        return from_pipe(argv[2], argv[3], trace, std::strcmp(rate, "44100") == 0 ? 44100 : 48000);
+        return from_pipe(argv[2], argv[3], trace, std::strcmp(rate, "44100") == 0 ? 44100 : 48000, report ? argv[5] : nullptr);
     }
     if (argc != 1) return 2;
     portable_dsp::LoudnessMeter meter;

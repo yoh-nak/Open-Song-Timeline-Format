@@ -1,0 +1,46 @@
+{
+  "sampleRateHz": 44100,
+  "channels": 2,
+  "frames": 101788,
+  "loudnessEndFrame": 101430,
+  "blocks": 20,
+  "gatedBlocks": 4,
+  "samplePeak": 0.798858642578125,
+  "truePeak": 0.8005680702626705,
+  "contract": "portable-dsp.loudness/1",
+  "mode": "offline",
+  "layout": "LR",
+  "requested": [
+    0,
+    101788
+  ],
+  "processed": [
+    0,
+    101788
+  ],
+  "grid100msEnd": 101430,
+  "grid10msEnd": 101430,
+  "playbackMask": 31,
+  "offlineMask": 127,
+  "units": {
+    "time": "frame",
+    "loudness": "LUFS",
+    "range": "LU",
+    "peak": "linearFS",
+    "truePeakDbtp": "dBTP"
+  },
+  "lraWindows": 0,
+  "lraGatedWindows": 0,
+  "lraLowLufs": null,
+  "lraHighLufs": null,
+  "loudnessRangeLu": null,
+  "momentaryLufs": -94.39928489746268,
+  "shortTermLufs": null,
+  "integratedLufs": -19.554924245411705,
+  "maxMomentaryLufs": -16.219007239615934,
+  "maxMomentaryStartFrame": 2646,
+  "maxShortTermLufs": null,
+  "maxShortTermStartFrame": null,
+  "truePeakDbtp": -1.932034704434911,
+  "pcmF32LeSha256": "6e6e80b8dfbd93c8e4fdd5bb83aa8246f524be38e787e880f41ccd54269fad8b"
+}

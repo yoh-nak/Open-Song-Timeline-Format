@@ -1252,4 +1252,6 @@ All six Tech 3342 checks using EBU Loudness test set v05 © EBU passed within ±
 
 At 44.1 and 48 kHz, short-term loudness differed by less than 0.004 LU across four tones. The 44.1 kHz peak probe measured +0.0453 dBTP for a 0 dBTP sine. Windows passed five C++ and six WAV tests. All 40 comparisons with the previous 48 kHz worker returned byte-identical JSON.
 
+Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses.
+
 Portable DSP 08254fd79 passed six installed C++ consumer checks on Windows. Both offline reverbs restored identical PCM in a second process. Legacy demo differences were at most one PCM24 step. No real-time host tests.
