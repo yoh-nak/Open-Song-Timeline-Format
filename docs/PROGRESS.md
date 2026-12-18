@@ -1,7 +1,5 @@
 # 開発引き継ぎ記録
 
-develop の e5995aea7 を基に [Python 歌声合成例](../examples/sdk/singing/README.md) を追加。OSTF 6.0.0 の3声を Windows で check.py と preview.py により確認。各5秒、24 kHz、16 bit。先頭の単声 D4 は両音色で推定292.68 Hz。聴感と外部エディターへの取り込みは未確認。次は明示された子音の先行発音を扱う。規格・公開APIは変更なし。
-
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
 長休符をSDK独自の拡張から標準の範囲記号へ移行し、両SDKで旧スコアの読み込みと新しいスコアの一致を確認しました。
@@ -464,6 +462,10 @@ WindowsのVST3参照ホストで、48 kHzのモノラルと44.1 kHzのステレ�
 左右出力を同じコールバック境界で採取できるようにした。48 kHzのデバイス再生では、REAPERとTransitで先頭から32,765フレームの左右PCMが参照にバイト一致した。処理本体の最長時間はREAPERが4.4マイクロ秒、Transitが3.7マイクロ秒だった。44.1 kHzのソフトウェア再生でも共通28,669フレームの左右が一致した。49ファイルの受入ZIPを別の場所で再検証し、右出力の改変・切り詰めとデバイス記録欠落を拒否した。今回の測定地点はプラグイン出力で、物理出力とDAW全体の処理期限は未検証。
 
 48 kHzで同じ再生のVST3出力とWASAPIプロセスループバックを照合した。Transitでは32,765フレームの左右のサンプル値が一致し、右のバイト差はゼロの符号だけだった。REAPERではマスター出力の左右のサンプル値がVST3出力に一致したが、ループバックは先行の測定で信号範囲が928フレーム短く、マスターも収録した再測定では先頭512フレームの線形ゲインに一致した。どちらも照合区間にパケット異常フラグはなかった。45ファイルのZIPを別の場所へ展開して照合結果を再現し、厳格な照合ではREAPERを不合格とした。プロセスIDと収録準備時刻の改変も拒否した。
+
+## 2026-12-18 歌声合成の内部プレビュー
+
+develop の e5995aea7 を基に [Python 歌声合成例](../examples/sdk/singing/README.md) を追加。OSTF 6.0.0 の3声を Windows で check.py と preview.py により確認。各5秒、24 kHz、16 bit。先頭の単声 D4 は両音色で推定292.68 Hz。聴感と外部エディターへの取り込みは未確認。次は明示された子音の先行発音を扱う。規格・公開APIは変更なし。
 
 ## 2026-12-18 — 保存した音声の再読込
 

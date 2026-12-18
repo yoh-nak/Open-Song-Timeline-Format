@@ -19838,5 +19838,19 @@
   "同じOSTFPの必須プリセットについて、Package CとPythonが欠落・不一致・照合成功で一致することを確認した。照合後の試聴WAVはレビュー済みハッシュに一致し、古いレシートでは原本と既存のWAVを保持した。この試験を公開の受入コマンドと3 OSのネイティブCIに追加した。": "对于同一 OSTFP 的必需预设，Package C 和 Python 在缺失、不匹配及核验通过三种情况下得出相同结果。恢复后，试听 WAV 与已审核的哈希一致。过期凭据保留了原始归档和已有 WAV。公开验收命令和三个操作系统的原生 CI 均新增了此测试。",
   "Download SDK 1.1.6": "下载 SDK 1.1.6",
   "SDK 1.1.6リリースノート": "SDK 1.1.6 发布说明",
-  "正式版のSDK 1.1.6はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.6。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。"
+  "正式版のSDK 1.1.6はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装正式版 SDK 1.1.6。规范与 SDK 独立版本管理。此分支的支持范围表也列出了正在开发的功能。",
+  ". This example uses weighted harmonics and synthetic resonances. No sampled voices or model weights.": "。本示例使用加权谐波和合成共振，未使用采样人声或模型权重。",
+  "1–8 tracks, ≤1 MiB, ≤60 s, integer MIDI 36–84, gates ≥25 ms. One lyric unit per alignment. Further notes in that alignment sustain the vowel. IPA inventory: a i u e o ə ɯ ɑ, optionally preceded by one of m n s h l. Consonants are approximations. Without phonetics, single kana vowels and literal vowel symbols work. Ambiguous IPA variants, missing links and overlaps raise errors. Only note gates and syllables drive synthesis. Use the original for all other semantics. MIDI format 1 requires a single supported meter. Check UTF-8 interpretation and melismas in the receiving editor. No native project conversion or external editor test is claimed.": "支持 1–8 条音轨、≤1 MiB、≤60 秒、整数 MIDI 音高 36–84 和 ≥25 毫秒的发音时长。每个对齐关系包含一个歌词单元，后续音符延续元音。支持 a i u e o ə ɯ ɑ，之前可加一个 m n s h l。辅音为近似。无音素标记时支持单个元音假名或元音符号。含糊的国际音标、缺失的链接和重叠会报错。合成采用发音时长和音节，其他语义请查阅原件。MIDI 格式 1 需要单一受支持的拍号。请在接收编辑器中检查 UTF-8 和一字多音的解释。工程转换和外部编辑器测试不在范围内。",
+  "2026-12-18 歌声合成の内部プレビュー": "2026-12-18 内部歌声合成预览",
+  "Design background:": "设计参考",
+  "Internal Python preview only. Select constant-tempo monophonic tracks. Supply IPA per syllable. Unsupported syllables become ə. No language-specific reading, lexical tone, expression playback or live switching. Explicit vocal performances stop rendering.": "这是 Python 内部原型。请选择恒定速度的单旋律音轨，为每个音节提供国际音标。暂不支持的音节替换为 ə。暂不支持按语言注音、声调、演唱表情播放或实时切换。遇到显式演唱数据时会停止渲染。",
+  "Internal Python singing preview": "Python 内部歌声合成预览",
+  "Offline singing preview · OSTF 6.0.0": "离线歌声合成预览 · OSTF 6.0.0",
+  "Preview limits": "预览范围",
+  "Python 歌声合成例": "Python 歌声合成示例",
+  "The diagram shows three parts singing eight shared syllables. Choose a new output directory. Compare warm.wav and bright.wav over the same five seconds. source.ostf is byte-exact. voices.mid carries UTF-8 lyric events. Check plan.json for languages, substitutions and conversion losses. MIDI omits phonetics and timbre.": "图中三个声部共唱八个音节。请选择新目录，比较 warm.wav 和 bright.wav 的同一段五秒音频。source.ostf 保留原始字节。voices.mid 包含 UTF-8 歌词事件。可在 plan.json 查看语言、替代发音和转换损失。MIDI 省略音素和音色。",
+  "develop の e5995aea7 を基に": "基于 develop 的 e5995aea7 添加了",
+  "renders a bounded constant-tempo IPA subset to PCM and writes a lyric SMF example. Timed vocal performances, full language coverage, live switching and native project conversion remain open. Existing window diagrams still describe the unchanged SDK readers.": "将恒定速度下有限的国际音标子集渲染为 PCM，并导出带歌词的 SMF 示例。带时序的演唱表现、完整语言覆盖、实时切换和原生工程转换仍待实现。现有图示继续适用于 SDK 读取 API。",
+  "source and vocal tract filtering": "声源与声道滤波",
+  "を追加。OSTF 6.0.0 の3声を Windows で check.py と preview.py により確認。各5秒、24 kHz、16 bit。先頭の単声 D4 は両音色で推定292.68 Hz。聴感と外部エディターへの取り込みは未確認。次は明示された子音の先行発音を扱う。規格・公開APIは変更なし。": "。在 Windows 上使用 check.py 和 preview.py 验证了三个 OSTF 6.0.0 声部，每个五秒，24 kHz、16 位。两种音色的起始独唱 D4 均估算为 292.68 Hz。听感和外部编辑器导入尚未验证。下一步处理显式指定的辅音提前发音。规范和公共 API 保持原样。"
 }

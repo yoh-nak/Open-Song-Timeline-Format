@@ -6,6 +6,8 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
+[Python 内部歌声合成预览](../examples/sdk/singing/README.md) 将恒定速度下有限的国际音标子集渲染为 PCM，并导出带歌词的 SMF 示例。带时序的演唱表现、完整语言覆盖、实时切换和原生工程转换仍待实现。现有图示继续适用于 SDK 读取 API。
+
 
 当已授权的素材字节与 Manifest 匹配时，C、Python 和 TypeScript 的打开报告返回 verifiedExternalAssets。试听保留音频还需要检查所选渲染及解码器。
 

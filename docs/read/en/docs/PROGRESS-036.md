@@ -468,7 +468,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3516
+[All entries](PROGRESS.md) · 3501–3517
+
+<a id="2026-12-18-歌声合成の内部プレビュー"></a>
+## 2026-12-18 Internal singing synthesis preview
+
+Based on develop at e5995aea7, added the [Python singing synthesis example](../examples/sdk/singing/README.md) . On Windows, check.py and preview.py verified three OSTF 6.0.0 voices at 24 kHz and 16 bit, each five seconds long. Both timbres yielded an estimated 292.68 Hz for the opening solo D4. Listening and external editor import remain unverified. Next is explicit consonant anticipation. The specification and public APIs are unchanged.
 
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reopening saved audio

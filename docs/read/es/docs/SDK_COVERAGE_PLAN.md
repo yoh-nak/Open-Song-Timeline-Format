@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+[Vista previa interna de síntesis vocal en Python](../examples/sdk/singing/README.md) genera PCM a partir de un subconjunto limitado del AFI a tempo constante y exporta un ejemplo de SMF con letra. Quedan pendientes las interpretaciones vocales temporizadas, la cobertura lingüística completa, los cambios en vivo y la conversión de proyectos nativos. Los diagramas existentes siguen describiendo los lectores del SDK.
+
 
 Los informes de apertura de C, Python y TypeScript devuelven verifiedExternalAssets si los bytes autorizados coinciden con el Manifest. Para escuchar el audio conservado se comprueban también el render seleccionado y el decodificador.
 

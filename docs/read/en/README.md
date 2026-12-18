@@ -81,6 +81,7 @@
 - [Validate the Audio Model in an OSTFP project](examples/sdk/ostfp-audio-model.md)
 - [Production attachments in OSTFP 1.4](examples/sdk/ostfp-production-attachment.md)
 - [Update references after a title edit in OSTFP](examples/sdk/ostfp-title-rebinding.md)
+- [Offline singing preview · OSTF 6.0.0](examples/sdk/singing/README.md)
 - [Compare OSTF Tools edits in two hosts](examples/sdk/tools-editing/README.md)
 - [Inspect draft track freeze declarations](examples/sdk/track-freeze/README.md)
 - [Read OSTF and OSTFP validator diagnostics](examples/sdk/validator-diagnostics.ja.md)

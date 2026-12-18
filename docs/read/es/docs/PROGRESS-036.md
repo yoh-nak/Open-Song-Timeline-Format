@@ -468,7 +468,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3516
+[Todos los registros](PROGRESS.md) · 3501–3517
+
+<a id="2026-12-18-歌声合成の内部プレビュー"></a>
+## 2026-12-18 Vista previa interna de síntesis vocal
+
+A partir de develop en e5995aea7, se añadió el [Ejemplo de síntesis vocal en Python](../examples/sdk/singing/README.md) . En Windows, check.py y preview.py verificaron tres voces OSTF 6.0.0 de cinco segundos cada una, a 24 kHz y 16 bits. El Re4 inicial se estimó en 292,68 Hz con ambos timbres. Quedan por verificar la escucha y la importación en editores externos. El siguiente paso es la anticipación explícita de consonantes. La especificación y las API públicas se mantienen.
 
 <a id="2026-12-18--保存した音声の再読込"></a>
 ## 2026-12-18 — Reapertura del audio guardado

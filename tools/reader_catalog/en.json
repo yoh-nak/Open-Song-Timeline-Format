@@ -12799,5 +12799,9 @@
   "正式版のSDK 1.1.5はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 1.1.5 from GitHub Releases. The specification and SDK have independent versions. The scope table on this branch also lists features in development.",
   "同じOSTFPの必須プリセットについて、Package CとPythonが欠落・不一致・照合成功で一致することを確認した。照合後の試聴WAVはレビュー済みハッシュに一致し、古いレシートでは原本と既存のWAVを保持した。この試験を公開の受入コマンドと3 OSのネイティブCIに追加した。": "Package C and Python agreed on missing, mismatched and verified required preset bytes for the same OSTFP. The preview WAV matched the reviewed digest after recovery. A stale receipt left the original and existing WAV intact. The public acceptance command and the native CI on three operating systems now include this test.",
   "SDK 1.1.6リリースノート": "SDK 1.1.6 release notes",
-  "正式版のSDK 1.1.6はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 1.1.6 from GitHub Releases. The specification and SDK have independent versions. The scope table on this branch also lists features in development."
+  "正式版のSDK 1.1.6はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 1.1.6 from GitHub Releases. The specification and SDK have independent versions. The scope table on this branch also lists features in development.",
+  "2026-12-18 歌声合成の内部プレビュー": "2026-12-18 Internal singing synthesis preview",
+  "Python 歌声合成例": "Python singing synthesis example",
+  "develop の e5995aea7 を基に": "Based on develop at e5995aea7, added the",
+  "を追加。OSTF 6.0.0 の3声を Windows で check.py と preview.py により確認。各5秒、24 kHz、16 bit。先頭の単声 D4 は両音色で推定292.68 Hz。聴感と外部エディターへの取り込みは未確認。次は明示された子音の先行発音を扱う。規格・公開APIは変更なし。": ". On Windows, check.py and preview.py verified three OSTF 6.0.0 voices at 24 kHz and 16 bit, each five seconds long. Both timbres yielded an estimated 292.68 Hz for the opening solo D4. Listening and external editor import remain unverified. Next is explicit consonant anticipation. The specification and public APIs are unchanged."
 }
