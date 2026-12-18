@@ -1,4 +1,52 @@
 {
+  "連続する休止小節を長休符にまとめたい": {
+    "ja": "連続する休止小節を長休符にまとめたい",
+    "en": "Group consecutive silent measures into one multi-measure rest",
+    "es": "Agrupar compases consecutivos de silencio",
+    "zh": "将连续休止小节合并为多小节休止符"
+  },
+  "連続する休止小節を長休符にまとめたい。": {
+    "ja": "連続する休止小節を長休符にまとめたい。",
+    "en": "Group consecutive silent measures into one multi-measure rest.",
+    "es": "Agrupar compases consecutivos de silencio.",
+    "zh": "将连续休止小节合并为多小节休止符。"
+  },
+  "楽譜に表示する長休符の範囲を取得したい": {
+    "ja": "楽譜に表示する長休符の範囲を取得したい",
+    "en": "Get multi-measure rest ranges for display",
+    "es": "Obtener los intervalos de silencios de varios compases",
+    "zh": "获取多小节休止符显示范围"
+  },
+  "楽譜に表示する長休符の範囲を取得したい。": {
+    "ja": "楽譜に表示する長休符の範囲を取得したい。",
+    "en": "Get multi-measure rest ranges for display.",
+    "es": "Obtener los intervalos de silencios de varios compases.",
+    "zh": "获取多小节休止符显示范围。"
+  },
+  "各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。": {
+    "ja": "各小節と再生位置を保ち、長休符の表示範囲を記録したスコア候補を返す。",
+    "en": "Return a candidate score with rest display ranges, preserving measures and playback positions.",
+    "es": "Devuelve una partitura candidata con las agrupaciones y conserva los compases y las posiciones de reproducción.",
+    "zh": "返回含休止符显示范围的候选乐谱，保留小节和播放位置。"
+  },
+  "長休符の開始小節と終了小節の次の位置を記譜順に返す。": {
+    "ja": "長休符の開始小節と終了小節の次の位置を記譜順に返す。",
+    "en": "Return the start and exclusive end of each multi-measure rest in written order.",
+    "es": "Devuelve el inicio y el fin exclusivo de cada intervalo en orden de escritura.",
+    "zh": "按记谱顺序返回各多小节休止符的起点和不包含在范围内的终点。"
+  },
+  "Replace multi-measure rest display ranges without removing measures or changing playback.": {
+    "en": "Replace multi-measure rest display ranges without removing measures or changing playback.",
+    "ja": "小節と再生内容を保ち、長休符の表示範囲を置き換えます。",
+    "es": "Sustituye las agrupaciones sin eliminar compases ni modificar la reproducción.",
+    "zh": "替换多小节休止符显示范围，保留小节和播放内容。"
+  },
+  "Read the validated multi-measure rest ranges for display in written order.": {
+    "en": "Read the validated multi-measure rest ranges for display in written order.",
+    "ja": "検証した長休符の表示範囲を記譜順に読み取ります。",
+    "es": "Lee en orden de escritura los intervalos validados de silencios de varios compases.",
+    "zh": "按记谱顺序读取已验证的多小节休止符显示范围。"
+  },
   "To attribute independent Windows wait-chain samples, run `callback-wct HOST_PID DURATION_MS` during the seek and retain its JSON output. Pass that file as `--wait-samples WCT_JSON` with the live-seek log and callback QPC trace. The report counts only samples wholly inside a callback on the same thread and reports coverage separately for each phase and the two boundary callbacks. In the Null Audio seek test, the calibrated observer captured 35 samples. None fit a selected callback window, so scheduler waits remained unverified.": {
     "en": "To attribute independent Windows wait-chain samples, run `callback-wct HOST_PID DURATION_MS` during the seek and retain its JSON output. Pass that file as `--wait-samples WCT_JSON` with the live-seek log and callback QPC trace. The report counts only samples wholly inside a callback on the same thread and reports coverage separately for each phase and the two boundary callbacks. In the Null Audio seek test, the calibrated observer captured 35 samples. None fit a selected callback window, so scheduler waits remained unverified.",
     "ja": "独立したWindowsの待機サンプルを照合するには、シーク中に `callback-wct HOST_PID DURATION_MS` を実行してJSON出力を保存します。シークのホストログとコールバックのQPC記録に加えて、`--wait-samples WCT_JSON` を指定します。同一スレッドのコールバックに完全に収まるサンプルを数え、前後の区間と境界の2コールバックについて観測範囲を個別に返します。Null Audioの試験では校正済み観測器が35件を採取しました。対象コールバックに収まるサンプルがなく、スケジューラーの待機は未確認です。",

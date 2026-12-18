@@ -45,6 +45,10 @@ Sustituye las repeticiones de una melodía o partitura de piano del SDK. Numera 
 
 Usa el plan finito para escuchar las repeticiones. Las notas originales conservan el orden escrito. Los compases continuos comparten una Visit. Un salto corta las notas sostenidas sin repetir ataques anteriores. No se admiten repeticiones anidadas.
 
+Agrupe al menos dos compases completos con silencios de compás en todas las voces. Use intervalos ordenados sin solapamiento, desde cero y con fin exclusivo. Separe los cambios de armadura, compás y navegación. Excluya anacrusas y compases finales abreviados. Quite la agrupación antes de insertar notas o silencios manuales.
+
+La extensión opcional del SDK guarda los ID de compás en orden. La partitura conserva los compases, silencios y posiciones de reproducción. Los lectores sin la extensión pueden mostrar silencios individuales. Los editores anteriores pueden rechazar las agrupaciones. Una lista vacía quita la extensión y restaura los silencios individuales.
+
 Elija una voz y un compás contado desde cero. Indique la posición dentro del compás y la duración en ticks. Cada fila escribe un silencio. Use filas contiguas para dividirlo o una fila más larga para unir varios. En compases con denominador ocho cada silencio debe caber en un grupo de pulsos.
 
 Sustituya todos los silencios manuales a la vez. Una lista vacía restaura la agrupación automática y los silencios de compás completo. Quite las filas afectadas antes de insertar notas o grupos irregulares. No hace falta convertir las partituras existentes. Los editores anteriores pueden rechazar silencios manuales.

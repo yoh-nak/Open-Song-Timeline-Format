@@ -40,6 +40,10 @@ Replace all repeats in an exact SDK melody or piano score. Use zero-based measur
 
 Use the finite plan to hear repeats. The source notes stay in written order. Continuous bars share a Visit. A jump cuts held notes without replaying an earlier attack. Nested repeats are unsupported.
 
+Group at least two complete measures with full-measure rests in every voice. Use ordered, disjoint ranges with a zero-based start and an exclusive end. Split the range at key, meter and navigation changes. Exclude pickups and shortened final measures. Clear the group before adding notes or manual rests inside it.
+
+The optional SDK extension stores ordered measure IDs for display. All original measures, rests and playback positions remain in the score. Readers without this extension can show individual rests. Older SDK editors may reject grouped scores. An empty list removes the extension and restores separate rests.
+
 Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.
 
 Replace all manual rests together. An empty list restores automatic grouping and full-measure rests. Clear affected rows before inserting notes or tuplets into their space. Existing scores need no conversion. Older SDK editors may reject manual rest groups.

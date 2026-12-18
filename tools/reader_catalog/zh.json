@@ -1,4 +1,12 @@
 {
+  "Multi-measure rests": "多小节休止符",
+  "Group at least two complete measures with full-measure rests in every voice. Use ordered, disjoint ranges with a zero-based start and an exclusive end. Split the range at key, meter and navigation changes. Exclude pickups and shortened final measures. Clear the group before adding notes or manual rests inside it.": "将所有声部均为全小节休止符的两个或更多完整小节合并显示。范围从零开始，含起点、不含终点，按顺序排列且不能重叠。调号、拍号或反复跳转位置需分组，不含弱起或缩短的末小节。加入音符或手动休止符前先取消分组。",
+  "The optional SDK extension stores ordered measure IDs for display. All original measures, rests and playback positions remain in the score. Readers without this extension can show individual rests. Older SDK editors may reject grouped scores. An empty list removes the extension and restores separate rests.": "SDK 可选扩展按顺序保存用于显示的小节 ID。原小节、休止符和播放位置均保留。未支持此扩展的读取器可逐小节显示休止符。旧版 SDK 编辑器可能拒绝含分组的乐谱。空列表移除扩展并恢复单独显示。",
+  "両SDKで2音の間の4小節を長休符にまとめ、解除すると元の6小節のスコアとバイト単位で一致しました。": "两个 SDK 都将两个音符之间的四个小节合并为多小节休止符，并在取消后逐字节恢复原有六小节乐谱。",
+  "`stageNotationMultiMeasureRests`": "`stageNotationMultiMeasureRests`",
+  "`readNotationMultiMeasureRests`": "`readNotationMultiMeasureRests`",
+  "`stage_notation_multi_measure_rests`": "`stage_notation_multi_measure_rests`",
+  "`read_notation_multi_measure_rests`": "`read_notation_multi_measure_rests`",
   "Split and combine rests": "拆分与合并休止符",
   "Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.": "选择声部和从零开始的小节编号，再用 tick 指定小节内的起点和长度。每行写入一个休止符。用相邻的多行拆分休止符，或用较长的一行合并。分母为八的拍号要求每个休止符都位于同一拍组内。",
   "Replace all manual rests together. An empty list restores automatic grouping and full-measure rests. Clear affected rows before inserting notes or tuplets into their space. Existing scores need no conversion. Older SDK editors may reject manual rest groups.": "整体替换手动指定的休止符。空列表恢复自动分组和全小节休止符。插入音符或连音组前先清除相应区间的指定。已有乐谱无需转换。旧版 SDK 编辑器可能拒绝含手动休止符的乐谱。",

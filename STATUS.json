@@ -1,4 +1,19 @@
 {
+  "notationMultiMeasureRests": {
+    "branch": "develop",
+    "base": "947adbb46b0b025e419d05ba94aa4d16207676f3",
+    "scope": "OSTF 6.0.0 Notation 1.0.0. Read and replace display ranges over full-measure rests in every voice via optional io.github.yoh-nak.ostf.multimeasure-rests 1.0.0. Preserve measures, events and playback. No normative schema change.",
+    "source": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/multi-rests.mjs",
+      "examples/sdk/notation-melody/multi-rests.py",
+      "examples/sdk/notation-melody/multi-rests.ostf"
+    ],
+    "verification": "TypeScript compiled. 38 Node and 38 Python notation tests passed. Both SDK examples reproduced one four-bar rest and two playback attacks, restored ungrouped bytes and opened one OSTFP. Sample notation passed inherited Notation 1.0.0 schema validation with Ajv. Public API and four-language guide checks passed (180 pages, 195 figures).",
+    "limits": "Exact SDK melody and piano scores only. No MusicXML shorthand conversion, DAW rendering or full SDK suite tested. Older editors may reject this optional extension.",
+    "next": "node examples/sdk/notation-melody/multi-rests.mjs after compiling sdk/typescript. Consider automatic range discovery across silent measures."
+  },
   "sdkRestoredSidechainSeekWaitSamples": {
     "baseCommit": "0f008b532c0ff38efbe373bb024edee92b631e01",
     "status": "verified-attribution-no-in-window-samples",

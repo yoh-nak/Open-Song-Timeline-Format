@@ -2331,6 +2331,40 @@ node examples/sdk/notation-melody/pickup.mjs
 python examples/sdk/notation-melody/pickup.py
 ~~~
 
+## Multi-measure rests
+
+Group at least two complete measures with full-measure rests in every voice. Use ordered, disjoint ranges with a zero-based start and an exclusive end. Split the range at key, meter and navigation changes. Exclude pickups and shortened final measures. Clear the group before adding notes or manual rests inside it.
+
+The optional SDK extension stores ordered measure IDs for display. All original measures, rests and playback positions remain in the score. Readers without this extension can show individual rests. Older SDK editors may reject grouped scores. An empty list removes the extension and restores separate rests.
+
+[`stageNotationMultiMeasureRests`](../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../examples/sdk/notation-melody/multi-rests.py)
+
+~~~javascript
+const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
+const groups = readNotationMultiMeasureRests(part);
+~~~
+
+~~~python
+part = stage_notation_multi_measure_rests(source, [(1, 5)]).copy_bytes()
+groups = read_notation_multi_measure_rests(part)
+~~~
+
+~~~text
+multi-rests.ostf   0  | 1    2    3    4 | 5
+                   C4 |        4         | G4
+                      |  ├────────────┤  |
+source = exact SDK notation melody or piano score bytes
+ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
+0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
+stage → ByteSequence     read → ordered ranges (empty when absent)
+notation.extensions.io.github.yoh-nak.ostf.multimeasure-rests   version 1.0.0
+data.groups = [["bar:1","bar:2","bar:3","bar:4"]]
+SDK.INVALID_ARGUMENT = invalid range, nonempty or partial bar, hidden change or navigation
+SDK.UNSUPPORTED_FORMAT = noncanonical score or unsupported extension
+node examples/sdk/notation-melody/multi-rests.mjs
+python examples/sdk/notation-melody/multi-rests.py
+~~~
+
 ## Split and combine rests
 
 Select a voice and a zero-based measure, then give the start within that measure and the length in ticks. Each row writes one rest. Use adjacent rows to divide a silence or one longer row to combine rests. In eighth-note meters each rest must fit inside one beat group.

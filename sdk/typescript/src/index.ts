@@ -263,4 +263,4 @@ export { previewMusicXmlOstfpRepeat, stageMusicXmlOstfpRepeat, type MusicXmlOstf
 
 export { stageCoreNotePlacements, type CoreNotePlacement, type CoreNotePlacementOptions } from "./note-staging.js";
 
-export { stageNotationMelody, stagePianoScore, stageNotationSpelling, stageNotationBeams, stageNotationEnding, stageNotationRepeats, stageNotationJump, stageNotationMarks, stageNotationPhrasing, stageNotationGraceNotes, stageNotationCourtesyAccidentals, stageNotationSplits, stageNotationRests, stageNotationTransposition } from "./notation-melody.js";
+export { stageNotationMelody, stagePianoScore, stageNotationSpelling, stageNotationBeams, stageNotationEnding, stageNotationRepeats, stageNotationJump, stageNotationMarks, stageNotationPhrasing, stageNotationGraceNotes, stageNotationCourtesyAccidentals, stageNotationSplits, stageNotationRests, stageNotationMultiMeasureRests, readNotationMultiMeasureRests, stageNotationTransposition } from "./notation-melody.js";
