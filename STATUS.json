@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBriefVowelJoin": {
+    "branch": "develop",
+    "verifiedCommit": "6235c6b3fb4e7a0f9bc04744937566a186631d06",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --short-close-support with --close-join",
+    "guide": "examples/sdk/offline-singing/brief-vowel-join.md",
+    "checks": "check_brief_vowel_join.py, check_short_close.py, check_bend_hold.py passed. Checked guide links and anchors.",
+    "result": "75 ms i to y, MIDI 79. Extended and compact-wide resumed PCM and checkpoints matched. Partial edit and reused harmony matched fresh mix. 4799 to 4800 frames either side changed boundary fundamental by <0.001 dB.",
+    "unverified": "Listening, tones, other languages, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_brief_vowel_join.py. Probe high i to u."
+  },
   "offlineSingingPlainVowel": {
     "branch": "develop",
     "verifiedCommit": "e785be9f66769c768acdc4273322c9319675b8fe",
