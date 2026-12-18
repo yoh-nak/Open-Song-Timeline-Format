@@ -50,6 +50,13 @@ def coefficients(frequencies):
     return result
 
 
+def _breath_onset(voice_id, event_id):
+    """Stable aspiration texture, ±1 dB and a 72–84% voicing crossover."""
+    key = json.dumps([voice_id, event_id], ensure_ascii=False, separators=(",", ":"))
+    seed, level, duration = struct.unpack("<IHH", hashlib.sha256(key.encode("utf8")).digest()[:8])
+    return seed, .17*10**((2*level/65535-1)/20), .72+.12*duration/65535
+
+
 def _friction_seed(voice_seed, frame):
     """Seek the independent full-period 32-bit friction generator in O(log n)."""
     # Compose affine steps by squaring. Negative pre-roll wraps to the
@@ -355,6 +362,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    breath_variation = state_format.endswith("+breath-variation/1")
+    state_format = state_format.removesuffix("+breath-variation/1")
     friction_clock = state_format.endswith("+friction-clock/1")
     state_format = state_format.removesuffix("+friction-clock/1")
     voiced_smooth = state_format.endswith("+voiced-smooth/1")
@@ -556,6 +565,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 air_weight *= _ease((stop-start-VOWEL_DRY)/(VOWEL_AIR-VOWEL_DRY))
             if (rest_entry and air_weight) or (not rest_entry and stop-start >= RATE//10):
                 onset = min(RATE*42//1000, (stop-start)//3)
+        onset_level, crossover = .17, .78
+        if onset and breath_variation:
+            air_seed, onset_level, crossover = _breath_onset(job["voice"]["id"], event["id"])
         entry_gain = gain
         curve = curves.get(note["id"])
         motion = None
@@ -832,10 +844,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if frame < start + onset:
                 # Air and periodic flow use the same vowel resonators and clock.
                 t = (frame-start+1)/onset
-                voiced = _ease(t/.78)
+                voiced = _ease(t/crossover)
+                if breath_variation:
+                    air_seed = (1664525*air_seed + 1013904223) & 0xffffffff
+                    air = air_seed / 2**31 - 1
+                else:
+                    air = seed / 2**31 - 1
                 if air_weight < 1:
                     voiced += (1-voiced)*(1-air_weight)
-                pulse = voiced*pulse + .17*_ease(t/.21)*(1-voiced)*(seed / 2**31 - 1)
+                pulse = voiced*pulse + onset_level*_ease(t/.21)*(1-voiced)*air
             friction = 0.
             if plosive and frame < stop:
                 pulse = 0.
@@ -1101,6 +1118,7 @@ if __name__ == "__main__":
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
+    parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor s and z noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
     parser.add_argument("--z-slide", action="store_true",
@@ -1148,6 +1166,8 @@ if __name__ == "__main__":
         parser.error("--tap-r requires --glottal")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
+    if args.breath_variation and not args.rest_entry:
+        parser.error("--breath-variation requires --rest-entry")
     if args.friction_clock and not args.glottal:
         parser.error("--friction-clock requires --glottal")
     if args.voiced_smooth and not (args.nasal_slide or args.z_slide):
@@ -1325,6 +1345,9 @@ if __name__ == "__main__":
     if args.friction_clock:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-frictionclock/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
+    if args.breath_variation:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathvariation/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+breath-variation/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

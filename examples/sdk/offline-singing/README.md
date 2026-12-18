@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[繰り返す母音の息遣い / Repeated vowel attacks / Ataques de vocales repetidas / 重复元音的气声](breath-variation.md)
+
 [摩擦音と声帯の分離 / Independent friction / Fricción independiente / 独立摩擦音](friction-clock.md)
 
 [有声子音の音程移行 / Voiced consonant slides / Transiciones sonoras / 浊辅音滑音](voiced-smooth.md)
