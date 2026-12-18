@@ -363,6 +363,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    vowel_blend = state_format.endswith("+vowel-blend/1")
+    state_format = state_format.removesuffix("+vowel-blend/1")
     reentry_slide = state_format.endswith("+reentry-slide/1")
     state_format = state_format.removesuffix("+reentry-slide/1")
     breath_variation = state_format.endswith("+breath-variation/1")
@@ -602,6 +604,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         reduction = attenuation
         transition = vowel_ahead
         next_attenuation = None
+        blend_vowels = False
         target = None
         release = 0
         glide, interval = 0, 0
@@ -733,6 +736,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         target, next_attenuation = vowels[next_symbol], (0., 0., 0.)
                 elif vowel_ahead and not nasal:
                     target = vowels.get(following["symbol"])
+                    if (vowel_blend and target and target != source and transition >= RATE//100
+                            and stop-start >= 2*transition and following["endFrame"]-stop >= transition
+                            and event.get("namespace") is None and following.get("namespace") is None):
+                        blend_vowels = True
+                        next_attenuation = (0., 0., 0.)
+                        left_power = right_power = cross_power = 0.
                 if (caps.get("preSReleaseFrames") and following["symbol"] == "s"
                         and following["resolvedNoteId"] != note["id"]
                         and following["unit_id"] != event["unit_id"]
@@ -772,10 +781,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
         closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
                    and next_symbol in nasals)
-        parallel = (opening or closing) and transition >= RATE//100
+        parallel = blend_vowels or ((opening or closing) and transition >= RATE//100)
         if parallel:
             # Drive two fixed tracts with one source. Retune neither bank
-            # across the harmonics of the departing nasal.
+            # across the harmonics of the departing phone.
             (va, vb, vc), (vd, ve, vf), (vg, vh, vk) = coefficients(target)
             vy1 = vy2 = vz1 = vz2 = vw1 = vw2 = 0.
         # Above the first resonance, the upper harmonics can mask the
@@ -968,7 +977,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 weight = _ease((frame-stop+transition+1)/transition)
                 incoming = 3.4 * ((1 - next_attenuation[0])*vy1 + (.7 - next_attenuation[1])*vz1
                                   + (.4 - next_attenuation[2])*vw1)
-                sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
+                if blend_vowels:
+                    # Both banks share one pulse. Account for correlated harmonics
+                    # instead of assuming an equal-power mix of independent signals.
+                    alpha = 1/(RATE*.004)
+                    left_power += alpha*(sample*sample-left_power)
+                    right_power += alpha*(incoming*incoming-right_power)
+                    cross_power += alpha*(sample*incoming-cross_power)
+                    goal = (1-weight)*left_power + weight*right_power
+                    actual = goal-weight*(1-weight)*(left_power+right_power-2*cross_power)
+                    scale = min(1.65, math.sqrt((goal+1e-8)/(max(0., actual)+1e-8)))
+                    sample = ((1-weight)*sample + weight*incoming)*scale
+                else:
+                    sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
                 if frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
             if support and frame < stop:
@@ -1115,6 +1136,7 @@ if __name__ == "__main__":
                         help="soften vocal fold closure and add air on phrase-final vowels")
     parser.add_argument("--vowel-entry", action="store_true",
                         help="ease into a bare vowel at phrase start or after a rest")
+    parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
@@ -1222,6 +1244,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m or --nasal-n")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.vowel_blend and not args.glottal:
+        parser.error("--vowel-blend requires --glottal")
     if args.reentry_slide and not args.reattack:
         parser.error("--reentry-slide requires --reattack")
     if args.reattack and (not args.vowel_entry or not all(args.reattack)):
@@ -1380,6 +1404,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-reentryslide/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
+    if args.vowel_blend:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelblend/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vowel-blend/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

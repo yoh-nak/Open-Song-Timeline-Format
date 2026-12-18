@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[異なる母音の響き / Vowel resonance / Resonancia vocálica / 元音共鸣](vowel-blend.md)
+
 [歌い直しの音程 / Re-entry pitch / Tono al rearticular / 重新起声时的音高](reentry-slide.md)
 
 [混在言語と歌い直し / Mixed-language re-entry / Nuevo ataque multilingüe / 多语言重新起声](mixed-entries.md)
