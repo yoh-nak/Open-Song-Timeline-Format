@@ -80,7 +80,7 @@ def verify(root):
         metrics[name] = dict(frame=width, before=before, after=after)
         for duration in (200, 6000):
             assert probe(control, duration) == probe(job, duration)
-    bounds = {str(ms): delta(job, 48*ms) for ms in (20, 28, 52, 60, 220, 250)}
+    bounds = {str(ms): delta(job, 48*ms) for ms in (6, 12, 20, 28, 52, 60, 220, 250)}
     print("bounds", bounds, flush=True)
     assert max(bounds.values()) < 150
     metrics["bounds"] = bounds

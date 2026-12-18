@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[さらさらと / Short taps / Vibrantes breves / 短闪音](short-tap.md)
+
 [高音の移行 / Upper register / Registro agudo / 高音过渡](high-round.md)
 
 [円唇母音への移行 / Rounded vowels / Vocales redondeadas / 圆唇元音](rounded-bend.md)

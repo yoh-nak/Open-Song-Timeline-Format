@@ -181,7 +181,10 @@ def _syllable_slide(left, right, notes, curves, vowels):
 def _consonant_offset(left, right, notes, curves, phones, smooth=False):
     """Carry the departing voiced pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
-    minimum = RATE*(20 if smooth else 36)//1000
+    # A short voiced tap can move between pitches without restarting the
+    # glottis. Reserve the original onset rule for longer fricatives and stops.
+    short_tap = smooth and right["symbol"] == "ɾ"
+    minimum = RATE*(6 if short_tap else 20 if smooth else 36)//1000
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
             or right["symbol"] not in phones or left["unit_id"] == right["unit_id"]
             or left.get("namespace") is not None or right.get("namespace") is not None
@@ -195,7 +198,8 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False):
     if abs(offset) > 1200:
         return 0.
     if smooth:
-        offset *= _ease((end-start-minimum)/(.032*RATE))*_ease((RATE//4-end+start)/(.030*RATE))
+        ramp = .006 if short_tap else .032
+        offset *= _ease((end-start-minimum)/(ramp*RATE))*_ease((RATE//4-end+start)/(.030*RATE))
     return offset
 
 
@@ -2170,7 +2174,7 @@ if __name__ == "__main__":
                     supportedIPA=[*caps["supportedIPA"], "ɾ"],
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-r/1"))
     if args.tap_smooth:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapsmooth/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapsmooth2/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-smooth/1"))
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
