@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalSlide": {
+    "branch": "develop",
+    "verifiedCommit": "a39f9a7376e64ae60525909466a3f9e46f3036e9",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --nasal-slide in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/nasal-slide.md",
+    "checks": "check_nasal_slide.py, check_nasal_n.py, check_syllable_slide.py, guide links and anchors passed",
+    "result": "48 kHz name.ostf 125 ms nasal lead preserved. Six monotonic samples through 90 ms, target error <0.5 Hz at 90/140/160 ms. Exact boundary resumes, curve guard, lower voice and partial mix.",
+    "unverified": "Initial m monotonicity test extending through 100 ms failed. Both versions show a period estimate rise at 110 ms (m 387.08/387.04 Hz vs 369.99 Hz). Transition pitch accuracy, listening, other engines and real time unverified.",
+    "next": "Run python examples/sdk/offline-singing/check_nasal_slide.py with sdk/python/src on PYTHONPATH. Compare source pulse timing and filtered PCM around 101–125 ms and reduce the resonance transition excursion."
+  },
   "offlineSingingSyllableSlide": {
     "branch": "develop",
     "verifiedCommit": "a6d56d528e8173b65bc02eab6da5248004af1db5",
