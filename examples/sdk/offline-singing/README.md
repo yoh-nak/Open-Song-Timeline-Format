@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[二声の揺れと音量 / Duet vibrato / Vibrato a dúo / 二声部颤音](vibrato-duet.md)
+
 [長母音の揺れ / Evolving vibrato / Vibrato variable / 长元音颤音](evolving-vibrato.md)
 
 [低音の発声 / Low notes / Notas graves / 低音起声](low-air-flow.md)

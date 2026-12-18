@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --evolving-vibrato
 
+[二声の揺れと音量 / Duet vibrato / Vibrato a dúo / 二声部颤音](vibrato-duet.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_evolving_vibrato.py) · [Renderer](continuous.py) · [Note joins](vibrato-join.md) · [Index](README.md)

@@ -1402,6 +1402,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 fast_power, smooth_power, mean_power = saved[4:]
             else:
                 motion = _vibrato_window(event, note, curve, job["voice"]["id"])
+            if motion and "vibratoRateHz" in caps:
+                motion = (motion[0], motion[1], caps["vibratoRateHz"], motion[3])
         balance = level_vibrato and motion is not None
         index = 0
         nasal = symbol in nasals
@@ -2820,6 +2822,8 @@ if __name__ == "__main__":
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
                         help="smooth voiced level through vowel and z transitions")
+    parser.add_argument("--vibrato-rate", type=float, metavar="HZ",
+                        help="nominal automatic vibrato rate for this voice, 4 to 7 Hz")
     parser.add_argument("--evolving-vibrato", action="store_true",
                         help="vary vibrato depth and rate over a held vowel")
     parser.add_argument("--vibrato-level", action="store_true",
@@ -2877,6 +2881,8 @@ if __name__ == "__main__":
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
+    if args.vibrato_rate is not None and (not args.vibrato or not 4 <= args.vibrato_rate <= 7):
+        parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.evolving_vibrato and not args.vibrato:
         parser.error("--evolving-vibrato requires --vibrato")
     if args.vibrato_level and not args.vibrato:
@@ -3175,6 +3181,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
+    if args.vibrato_rate is not None:
+        rate_id = str(args.vibrato_rate).replace(".", "p")
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibrate{rate_id}/1",
+                    vibratoRateHz=args.vibrato_rate)
     if args.evolving_vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-evolvingvib/1",
                     evolvingVibrato=True)
