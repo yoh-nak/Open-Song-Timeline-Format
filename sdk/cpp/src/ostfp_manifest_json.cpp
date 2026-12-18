@@ -576,8 +576,9 @@ std::optional<detail::OpeningCompanionFinding> detail::inspectOpeningCompanions(
         return ids;
     };
     const auto hasInvalidCoverage = [](const Json& coverage) {
-        if (!coverage.is_object() || !coverage.contains("startTick") || !coverage.contains("durationTicks") ||
-            !coverage.at("startTick").is_number() || !coverage.at("durationTicks").is_number()) return false;
+        if (!coverage.is_object()) return false;
+        if (!coverage.contains("startTick") || !coverage.contains("durationTicks") ||
+            !coverage.at("startTick").is_number() || !coverage.at("durationTicks").is_number()) return true;
         constexpr double maxSafeTick = 9007199254740991.0;
         const auto start = coverage.at("startTick").as<double>();
         const auto duration = coverage.at("durationTicks").as<double>();

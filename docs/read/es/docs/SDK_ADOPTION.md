@@ -576,6 +576,8 @@ La ausencia de una declaración de recurso, la falta de un registro de documento
 
 Los documentos opacos supplement y metadata se pueden conservar como miembros del paquete. Su contenido carece de un registro estándar de recursos para vinculaciones locales. El informe de apertura señala la vinculación no válida en el manifiesto y conserva el acceso al archivo original y a la vista de partitura verificada por separado.
 
+La cobertura de un renderizado conservado requiere un tick de inicio entero y una duración entera positiva dentro del rango admitido. Un campo de tick ausente o con un valor de texto bloquea la preescucha. El informe señala la cobertura de la alternativa y conserva el archivo y la vista de partitura verificada.
+
 [Prueba de aceptación](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 Los hosts de referencia C, Python y JavaScript devuelven el ID del recurso y su posición con índice inicial cero si no pueden abrir un archivo local o los archivos suministrados exceden el límite del host. La comprobación del archivo original precede la lectura. Si se rechaza un archivo, el paquete se conserva y no se emite una evaluación de apertura.

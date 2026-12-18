@@ -576,6 +576,8 @@ python examples/sdk/tools-editing/check_native_asset_edit_recovery.py PACKAGE_C_
 
 不解析的 supplement 和 metadata 文档可以作为包成员保留。它们的内容无法提供本地绑定所需的标准资源表。打开报告标明清单中的无效绑定，并保留原始归档和独立核验的乐谱概览。
 
+保存渲染的覆盖范围需要受支持范围内的整数起始 Tick 和正整数时长。Tick 字段缺失或使用文本值时会阻止试听。打开报告指向替代音频的覆盖范围，并保留原始归档和已验证的乐谱概览。
+
 [验收测试脚本](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
 C、Python 和 JavaScript 参考宿主在无法打开本地素材或文件总量超过宿主的字节上限时，会返回素材 ID 和从零开始的输入位置。文件读取前先核对归档标识。拒绝文件时保留原始归档，并在执行打开评估前返回。

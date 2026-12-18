@@ -558,6 +558,8 @@ A missing asset declaration, a missing document registry and a repeated binding 
 
 Opaque supplement and metadata documents can be carried as package members. Their contents do not provide a standard resource registry for local bindings. Opening reports identify the invalid Manifest binding while preserving the original archive and the independently verified Score overview.
 
+Retained render coverage requires an integer start Tick and a positive integer duration in the supported range. An absent Tick field or a text value blocks preview. The opening report points to the alternative's coverage and preserves the archive and verified Score overview.
+
 [Acceptance replay](../examples/sdk/test_package_c_reviewed_opening.py)
 
 The C, Python and JavaScript reference hosts report the selected asset ID and its zero-based position when a local file cannot be opened or the supplied files exceed the host’s byte limit. The archive identity check precedes file access. A file refusal preserves the archive and returns without an opening assessment.

@@ -1,4 +1,18 @@
 {
+  "sdkRetainedCoverageTickDiagnostics": {
+    "status": "verified-local-three-language-retained-coverage-refusal",
+    "baseCommit": "e4034fdeae6463bb6f6729a59ec48bc6b151107d",
+    "source": [
+      "sdk/cpp/src/ostfp_manifest_json.cpp",
+      "examples/sdk/tools-editing/check_native_asset_edit_recovery.py"
+    ],
+    "verification": "The previous C ABI offered requires-check for preview without a finding for missing startTick or text durationTicks. Updated C ABI 1, Python and JavaScript report SDK.UNRESOLVED_RESOURCE at dsp.json /renderAlternatives/0/coverage, target retained-alternative. All 26 retained opening controls and the verified/withdrawn/restored preset replay passed. After recovery the WAV remains 60044 bytes at SHA-256 51f5b9e70e59f2c8c56a56fa8594c466d5447ac0b88312530d948fa3b16db8d8.",
+    "receiptSha256": "88f856459edad1c1c1096485000e198fed667af690050105463830378a776715",
+    "nextMilestoneProbe": "A missing or text-valued coverage object is rejected by Python and JavaScript with SDK.INVALID_MANIFEST; the bounded native opening still reports preview requires-check. This is distinct from a malformed Tick inside a coverage object.",
+    "nextMilestoneProbeSha256": "4093f3e4b1e6efc8054eb937ecca637acadfc48849da73efd3fe743346c06786",
+    "scope": "Bounded opening and explicit retained preview or offline replay. This does not establish real-time execution.",
+    "next": "Verify hosted three-OS replay. Audit diagnostics for malformed retained alternative entries that are not assessable as coverage objects and preserve compatibility for readable archives."
+  },
   "sdkOpaqueBindingDiagnostics": {
     "status": "verified-local-three-language-opaque-binding-refusal",
     "baseCommit": "cf139814e08718c8d6262a7a29a88564e36f009b",
