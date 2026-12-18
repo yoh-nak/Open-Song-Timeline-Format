@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBlueSky": {
+    "branch": "develop",
+    "verifiedCommit": "8ea726b9ded7a18224d1f04d4ba71aa5e48bf864",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/blue_sky.py and check_blue_sky.py",
+    "guide": "examples/sdk/offline-singing/blue-sky.md",
+    "checks": "Standalone blue_sky.py and check_blue_sky.py passed. Verified identical score, stems and mix across commands, matched AB levels and order, links and figure values.",
+    "result": "あおいそらへ. 18 notes and 31 IPA events per voice, 120/100/80 BPM. Measured 445.10 and 297.09 Hz at frame 60000, two rests, final vibrato, six resumes and exact partial edit. Matched duet PCM 211680 frames at 48 kHz including tail.",
+    "unverified": "Synthetic IPA including h i for ひ. Listening, general language support, external engines and real time untested. No public SDK or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_blue_sky.py. Compare a timed palatal fricative ç before i with h i for ひ, guarding unsupported inventories and pitch."
+  },
   "offlineSingingReleaseBridge": {
     "branch": "develop",
     "verifiedCommit": "440d0f24b514ab3c7dd12ece58341abc426d7861",
