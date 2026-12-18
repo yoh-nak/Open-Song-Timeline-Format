@@ -5,7 +5,7 @@ import json
 import re
 import wave
 
-from ostf_sdk._offline_singing import _accept
+from ostf_sdk._offline_singing import _accept, _voice_frame_count
 from ostf_sdk._singing_checkpoints import _checkpoints, _resume, _stateful, _verify_overlap
 from ostf_sdk._singing_range import _digest, _splice, _window
 from ostf_sdk._singing_transport import _place, _wire
@@ -39,6 +39,15 @@ def previous(folder, index):
     return old, pcm, points
 
 
+def validate_bodies(jobs, voice_ends):
+    """A set has one origin and either a common end or independently verified ends."""
+    body = jobs[0]["pcm"]
+    for job in jobs:
+        count = _voice_frame_count(job, body["startFrame"]) if voice_ends else body["frameCount"]
+        if count <= 0 or job["pcm"] != dict(body, frameCount=count):
+            raise ValueError("inconsistent singing PCM clock or body length")
+
+
 def previous_by_voice(folder):
     """Read one bounded local render. Numeric positions belong to that render only."""
     files = {p.name for p in folder.iterdir()
@@ -56,10 +65,12 @@ def previous_by_voice(folder):
             raise ValueError("invalid or duplicate prior voice ID")
         if index == 0:
             source = job["sourceSha256"]
-            body = job["pcm"]
-        elif job["sourceSha256"] != source or job["pcm"] != body:
-            raise ValueError("prior stems must share one source and PCM body")
+        elif job["sourceSha256"] != source:
+            raise ValueError("prior stems must share one source")
         voices[voice] = result
+    jobs = [result[0] for result in voices.values()]
+    different_ends = len({job["pcm"]["frameCount"] for job in jobs}) > 1
+    validate_bodies(jobs, different_ends)
     return voices
 
 

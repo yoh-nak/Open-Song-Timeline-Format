@@ -1,5 +1,7 @@
 # Offline singing 0.2 · WAV start frame
 
+[声部別の終端と余韻 / Voice endings / Final de cada voz / 分声部尾音](voice-ends.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_origin.py) · [Host](negotiate.py) · [Projection](../../../sdk/python/src/ostf_sdk/_offline_singing.py) · [Reuse](trio.md) · [Mix](held-duet.md) · [Index](README.md)

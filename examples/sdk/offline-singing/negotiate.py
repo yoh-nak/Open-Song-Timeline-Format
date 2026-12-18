@@ -11,7 +11,7 @@ import wave
 from ostf_sdk._offline_singing import _project_score
 from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map
 from ostf_sdk._singing_transport import _VERSION, _prepare, _wire
-from reuse import previous_by_voice, render
+from reuse import previous_by_voice, render, validate_bodies
 
 
 def exchange(command, message):
@@ -24,19 +24,22 @@ def _output_pcm(job):
     return dict(body, frameCount=body["frameCount"] + job["capabilities"]["timing"]["tailFrames"])
 
 
-def _mix_plan(jobs):
-    """All 0.2 voices share the body window. Only the retained tails can differ."""
+def _mix_plan(jobs, voice_ends=False):
+    """Take the latest actual stem end, including that stem's own tail."""
+    validate_bodies([job for _, job in jobs], voice_ends)
     body = jobs[0][1]["pcm"]
     stems = []
     for i, (_, job) in enumerate(jobs):
-        if job["pcm"] != body:
-            raise ValueError("mix requires the same PCM body and clock for every voice")
         caps = job["capabilities"]
         length = _output_pcm(job)["frameCount"]
         stems.append(dict(file=f"{i}.wav", voiceId=job["voice"]["id"], requestId=job["requestId"],
                           engineId=caps["engineId"], frameCount=length, timing=caps["timing"]))
+        if voice_ends:
+            stems[-1]["bodyFrameCount"] = job["pcm"]["frameCount"]
     output = dict(body, frameCount=max(s["frameCount"] for s in stems))
-    return dict(format="offline-mix/1", file="mix.wav", pcm=output, bodyFrameCount=body["frameCount"],
+    version = "offline-mix/2" if voice_ends else "offline-mix/1"
+    return dict(format=version, file="mix.wav", pcm=output,
+                bodyFrameCount=max(job["pcm"]["frameCount"] for _, job in jobs),
                 sourceSha256=jobs[0][1]["sourceSha256"], divisor=len(stems), stems=stems)
 
 
@@ -54,8 +57,8 @@ def _mix_pcm(plan, results):
 
 
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
-        ipa_choices=None, holds=(), mix=False, start_frame=None):
-    requests, expansions = _project_score(source, holds, start_frame)
+        ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False):
+    requests, expansions = _project_score(source, holds, start_frame, voice_ends)
     routes = routes or {}
     voice_ids = {r["voice"]["id"] for r in requests}
     if len(voice_ids) != len(requests):
@@ -87,7 +90,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             decisions.append(details)
             job = _prepare(projected, caps, strict)
         jobs.append((command, job))
-    mix_plan = _mix_plan(jobs) if mix else None
+    mix_plan = _mix_plan(jobs, voice_ends) if mix else None
     if inspect_only:
         plans = [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"], pcm=j["pcm"],
                       outputPcm=_output_pcm(j), unsupported=j["unsupported"]) for _, j in jobs]
@@ -125,6 +128,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--voice-ends", action="store_true",
+                        help="end each voice at its last note or phoneme before appending its own tail")
     parser.add_argument("--start-frame", type=int, help="absolute 48 kHz WAV origin at or before all notes and phones")
     parser.add_argument("--hold", action="append", nargs=2, default=[], metavar=("VOICE", "EVENT"),
                         help="expand one unassigned IPA vowel across its aligned notes")
@@ -149,4 +154,5 @@ if __name__ == "__main__":
     mapping = args.ipa_map.read_bytes() if args.ipa_map is not None else None
     choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
     print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
-                         args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame), indent=2))
+                         args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame,
+                         args.voice_ends), indent=2))

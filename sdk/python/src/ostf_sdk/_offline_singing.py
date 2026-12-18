@@ -82,7 +82,12 @@ def _requests(source):
     return _project_score(source)[0]
 
 
-def _project_score(source, holds=(), start_frame=None):
+def _voice_frame_count(request, first):
+    """Keep both the last note gate and any phoneme extending beyond it."""
+    return max(item["endFrame"] for key in ("notes", "phonemes") for item in request[key]) - first
+
+
+def _project_score(source, holds=(), start_frame=None, voice_ends=False):
     pending = set()
     for voice_id, event_id in holds:
         _require(isinstance(voice_id, str) and voice_id and isinstance(event_id, str) and event_id
@@ -191,7 +196,8 @@ def _project_score(source, holds=(), start_frame=None):
     count = max(bounds) - first
     _require(first + count <= 2**53 - 1 and count <= 30 * _RATE, "30 second preview limit")
     for request in requests:
-        request["pcm"] = dict(startFrame=first, frameCount=count, rateHz=_RATE, channels=1, format="s16le")
+        length = _voice_frame_count(request, first) if voice_ends else count
+        request["pcm"] = dict(startFrame=first, frameCount=length, rateHz=_RATE, channels=1, format="s16le")
         request["requestId"] = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
     _require(not pending, f"unknown hold selection: {sorted(pending)}")
     return requests, expansions

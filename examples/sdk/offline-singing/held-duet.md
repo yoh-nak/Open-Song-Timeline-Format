@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Two held vowels and offline-mix/1
 
+[声部別の終端と余韻 / Voice endings / Final de cada voz / 分声部尾音](voice-ends.md)
+
 [WAV開始位置の固定 / Fixed WAV start / Inicio fijo / 固定起点](origin.md)
 
 [三声の並べ替え / Three voices / Tres voces / 三声部](trio.md)
