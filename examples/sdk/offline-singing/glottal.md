@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal
 
+[歌唱の強弱 / Phrase dynamics / Dinámica vocal / 演唱力度](dynamics.md)
+
 [IPA h · 息から母音へ / Airflow / Aire / 气声](aspirate.md)
 
 [ビブラート / Vibrato / Vibrato / 颤音](vibrato.md)

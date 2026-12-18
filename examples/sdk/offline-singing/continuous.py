@@ -13,6 +13,8 @@ VOWELS = {"a": (770, 1230, 2650), "i": (300, 2250, 3050), "u": (330, 860, 2300),
 STATE = struct.Struct("<9dI")
 ONSET_STATE = struct.Struct("<9dII")
 GLOTTAL_STATE = struct.Struct("<9dIId")
+PHRASE_STATE = struct.Struct("<9dIIdIQ")
+PHRASE_END = RATE * 260 // 1000
 AIR_STATE = struct.Struct("<9dIIdI")
 CAPS = dict(protocol="offline-singing/0.2", operation="capabilities", engineId="continuous-formants/1",
             endPitchModes=["hold-last-frame/1"],
@@ -88,6 +90,24 @@ def _legato(event, following, notes, curves):
     return length, delta
 
 
+def _ease(t):
+    t = min(1., max(0., t))
+    return t*t*(3-2*t)
+
+
+def _phrase_level(age, position, duration, vowel, ending):
+    """Gain after vocal energy control. Age runs through contiguous phones."""
+    # Let the first syllable grow, then gradually settle across the breath.
+    db = -2.8 + 3.6*_ease(age/(.52*RATE)) - 2.1*_ease((age-.65*RATE)/(3.2*RATE))
+    if vowel and duration >= RATE//3:
+        # Smooth at both boundaries, including a repeated vowel across notes.
+        progress = min(1., position/duration)
+        db += 1.45 * _ease((duration-RATE/3)/(.42*RATE)) * math.sin(math.pi*progress)**2
+    if ending:
+        db -= 9 * _ease(1 - (duration-position)/ending)
+    return 10**(db/20)
+
+
 def _vibrato_window(event, note, curve, voice):
     """Derive motion from the vowel and score clocks, never from the render origin."""
     if curve is not None or event.get("namespace") is not None:
@@ -144,7 +164,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ɸ"}.intersection(caps["supportedIPA"])
-    if air_phones:
+    dynamics = caps["range"].get("stateFormat") == "glottal-phrase-state-le/1"
+    if dynamics:
+        codec = PHRASE_STATE
+        initial = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0, 0)
+    elif air_phones:
         codec = AIR_STATE
         initial = codec.pack(*([0.0]*9), initial_seed, 0, .06, 0)
     elif glottal:
@@ -243,9 +267,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and stop < notes[following["resolvedNoteId"]]["startFrame"]):
                     # Never borrow from an earlier phone or attenuate the whole vowel.
                     release = min(ahead, caps["preSReleaseFrames"], (stop-start)//2)
+        ending = 0
         if glottal and (symbol in vowels or nasal) and (
                 ordinal + 1 == len(events) or events[ordinal+1]["startFrame"] > stop):
             release = min(864, (stop-start)//2)
+            if dynamics:
+                ending = min(PHRASE_END, (stop-start)//2)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(source)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
@@ -354,12 +381,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 else:
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
+            if dynamics:
+                sample *= _phrase_level(history[3]+frame-start, frame-start, stop-start,
+                                        symbol in vowels, ending)
             fade = min(1, (end+tail-1-frame)/tail)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
             history[2] = air_out
+        if dynamics:
+            history[3] += stop-start
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
     return dict(**({"endPitch": job["endPitch"]} if "endPitch" in job else {}),
                 protocol=caps["protocol"], engineId=caps["engineId"], timing=caps["timing"],
@@ -393,7 +425,11 @@ if __name__ == "__main__":
                         help="blend timed IPA h into the next vowel with --glottal")
     parser.add_argument("--bilabial", action="store_true",
                         help="add timed IPA ɸ with lip friction and breath release")
+    parser.add_argument("--phrase-dynamics", action="store_true",
+                        help="shape contiguous singing, held vowels and phrase endings")
     args = parser.parse_args()
+    if args.phrase_dynamics and not args.glottal:
+        parser.error("--phrase-dynamics requires --glottal")
     if args.bilabial and not args.glottal:
         parser.error("--bilabial requires --glottal")
     if args.aspirate and not args.glottal:
@@ -441,6 +477,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-{name}/1",
                     supportedIPA=[*caps["supportedIPA"], phone],
                     range=dict(caps["range"], stateFormat="glottal-air-state-le/1"))
+    if args.phrase_dynamics:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrase/1",
+                    timing=dict(caps["timing"], lookaheadFrames=max(PHRASE_END, caps["timing"]["lookaheadFrames"])),
+                    range=dict(caps["range"], stateFormat="glottal-phrase-state-le/1"))
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
     if args.sibilant:

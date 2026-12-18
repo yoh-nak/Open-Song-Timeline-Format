@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[歌唱の強弱 / Phrase dynamics / Dinámica vocal / 演唱力度](dynamics.md)
+
 [IPA ɸ · ふ / Lip friction / Fricción labial / 双唇摩擦音](bilabial.md)
 
 [IPA h · 息から母音へ / Airflow / Aire / 气声](aspirate.md)
