@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高音の n / High n / n aguda / 高音 n](nasal-n-support.md)
+
 [高音の m / High m / m aguda / 高音 m](nasal-support.md)
 
 [鼻音への移行 / Nasal entry / Entrada nasal / 进入鼻音](nasal-entry.md)

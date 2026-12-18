@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --nasal-support
 
+[高音の n / High n / n aguda / 高音 n](nasal-n-support.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_nasal_support.py) · [Engine](continuous.py) · [Nasal entry](nasal-entry.md) · [Index](README.md)

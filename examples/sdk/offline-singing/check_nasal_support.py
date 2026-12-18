@@ -46,13 +46,16 @@ def source_phases(job, name, pcm):
 
 
 def check(root):
-    data = phrase()
+    verify(root, phrase(), "m", "--nasal-support")
+
+
+def verify(root, data, nasal, flag):
     (root / "support.ostf").write_bytes(data)
 
     def save(label, name, source=data, prior=None):
         cmd = [name if arg == "extended" else arg for arg in BENT + ["--nasal-curve"]]
         if not label.endswith("-control"):
-            cmd.append("--nasal-support")
+            cmd.append(flag)
         return run(source, root / label, SMOOTH, routes={"voice.lead": cmd}, strict=True, mix=True,
                    reuse=root / prior if prior else None)
 
@@ -69,12 +72,13 @@ def check(root):
         compare(root / (name+"-ab.wav"), (samples(raw), samples(pcm)))
         results[name] = dict(before=drops(old, raw), after=drops(job, pcm), sweep=[])
         assert source_phases(old, name, raw) == source_phases(job, name, pcm)
-        # The first m is between two A4s. Check the radiated signal separately.
+        # The probe consonant lies between two A4s.
+        assert job["phonemes"][4]["symbol"] == job["phonemes"][6]["symbol"] == nasal
         cut = job["phonemes"][4]["startFrame"]-job["pcm"]["startFrame"]
         x = samples(pcm)
         estimates = [pitch(x, cut+k, 384) for k in (0, 96, 192, 288)]
         assert max(abs(f-440) for f in estimates) < 1.
-        results[name]["firstMPitchHz"] = estimates
+        results[name][f"first{nasal.upper()}PitchHz"] = estimates
         for midi in (55, 60, 64, 67, 69, 71, 74, 76, 79):
             pair = []
             for source in (old, job):
