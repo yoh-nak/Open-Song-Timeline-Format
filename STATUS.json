@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAlveolarT": {
+    "branch": "develop",
+    "verifiedCommit": "5e3f3787635e8f08aed7ff005285b9e5a96f0159",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --alveolar-t in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/alveolar-t.md",
+    "checks": "check_alveolar_t.py, check_velar_k.py, check_palatal_k.py, check_aspirate.py, relative guide links and anchors passed",
+    "result": "48 kHz kaka/kata 4–12 kHz share in first 5 ms of burst 22.83/80.36%, both vowels frame 78000 and 349.23 Hz. Strict diagnostic, legacy k, compact 200-frame t, exact vowel resumes, incremental mix and unchanged song.ostf lower PCM.",
+    "unverified": "Listening, kana inference, affricates, wider languages, external engines and real time. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_alveolar_t.py with sdk/python/src on PYTHONPATH. Develop timed IPA t͡s and compare sustained friction against t and s on identical gates."
+  },
   "offlineSingingPalatalK": {
     "branch": "develop",
     "verifiedCommit": "dfe74d9ee0bf62fb842af577cdabfc4a20650d72",
