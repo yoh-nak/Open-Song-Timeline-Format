@@ -203,6 +203,7 @@ T_RELEASE = RATE * 22 // 1000
 TS_RELEASE = RATE * 76 // 1000
 LIP_BAND = _friction_band(3200, 4100)
 S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
+PALATAL_BANDS = (_friction_band(3350, 1600), _friction_band(5400, 2250))
 
 
 def render(job, caps=CAPS, vowels=VOWELS):
@@ -223,7 +224,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     shaped_s = caps["engineId"].endswith("-sibilant/1")
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
-    air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s"}.intersection(caps["supportedIPA"])
+    air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
     nasal_slide = state_format.endswith("+nasal-slide/1")
@@ -325,8 +326,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         target = None
         release = 0
         glide, interval = 0, 0
-        fronted = symbol == "kʲ"
-        affricate = symbol == "t͡s"
+        palatal_stop = symbol == "t͡ɕ"
+        fronted = symbol == "kʲ" or palatal_stop
+        affricate = symbol == "t͡s" or palatal_stop
         alveolar = symbol == "t" or affricate
         plosive = symbol == "k" or fronted or alveolar
         opening_frames = 0
@@ -353,7 +355,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Keep closure, burst and friction inside the authored gate.
             if affricate:
                 span = min(TS_RELEASE, max(1, (stop-start)*2//3))
-                (la, lb, lc), (ha, hb, hc) = S_BANDS
+                (la, lb, lc), (ha, hb, hc) = PALATAL_BANDS if palatal_stop else S_BANDS
                 low1 = low2 = high1 = high2 = 0.
             else:
                 span = min(T_RELEASE if alveolar else K_RELEASE, max(1, (stop-start)//2))
@@ -364,10 +366,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 center = vowels["i"][1] + 1650
                 if target:
                     target = vowels["i"]
-            if alveolar:
+            elif alveolar:
                 # A shorter, broader high-frequency burst at the tongue tip.
                 center = 5500 if not target else 4900 + .4*target[1]
-            ka, kb, kc = _friction_band(center, 3400 if alveolar else 1550)
+            width = 2150 if palatal_stop else (3400 if alveolar else 1550)
+            ka, kb, kc = _friction_band(center, width)
             burst_decay = min(108. if alveolar else 165., span*.22)
             burst_level = 1.7 if alveolar else 2.1
             k1 = k2 = in1 = in2 = 0.
@@ -502,7 +505,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
                         hiss = _ease((elapsed+1)/min(192., span*.23))
                         hiss *= _ease((stop-frame)/min(576., span*.35))
-                        friction += .36 * (low1 + .72*high1) * hiss
+                        if palatal_stop:
+                            friction += .46 * (low1 + .54*high1) * hiss
+                        else:
+                            friction += .36 * (low1 + .72*high1) * hiss
                         flow *= _ease(1 - (stop-frame-1)/min(720., span*.45))
                     pulse = air_level*white*flow*(1. if air_out else burst_tail)
             elif symbol in air_phones and frame < stop:
@@ -657,7 +663,11 @@ if __name__ == "__main__":
                         help="add timed IPA t with a short high-frequency release")
     parser.add_argument("--affricate-ts", action="store_true",
                         help="render a single timed IPA t͡s with closure and sustained friction")
+    parser.add_argument("--affricate-tch", action="store_true",
+                        help="render a single timed IPA t͡ɕ with palatal release")
     args = parser.parse_args()
+    if args.affricate_tch and not args.glottal:
+        parser.error("--affricate-tch requires --glottal")
     if args.affricate_ts and not args.glottal:
         parser.error("--affricate-ts requires --glottal")
     if args.alveolar_t and not args.glottal:
@@ -731,7 +741,8 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat="glottal-air-state-le/1"))
     for enabled, name, phone, span in ((args.velar_k, "velar-k", "k", K_RELEASE),
                                        (args.alveolar_t, "alveolar-t", "t", T_RELEASE),
-                                       (args.affricate_ts, "affricate-ts", "t͡s", TS_RELEASE)):
+                                       (args.affricate_ts, "affricate-ts", "t͡s", TS_RELEASE),
+                                       (args.affricate_tch, "affricate-tch", "t͡ɕ", TS_RELEASE)):
         if not enabled:
             continue
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-{name}/1",
@@ -758,8 +769,9 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, caps["timing"]["lookaheadFrames"])))
     if args.palatal_k:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-palatal/1",
-                    supportedIPA=[*caps["supportedIPA"], "kʲ"],
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+palatal/1"))
+                    supportedIPA=[*caps["supportedIPA"], "kʲ"])
+    if args.palatal_k or args.affricate_tch:
+        caps = dict(caps, range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+palatal/1"))
     if args.nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-slide/1"))

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[IPA t͡ɕ · ち / Palatal affricate / Africada palatal / 龈腭塞擦音](affricate-tch.md)
+
 [IPA t͡s · 破擦音 / Affricate / Africada / 塞擦音](affricate-ts.md)
 
 [IPA t · 歯茎破裂音 / Alveolar stop / Oclusiva alveolar / 齿龈塞音](alveolar-t.md)
