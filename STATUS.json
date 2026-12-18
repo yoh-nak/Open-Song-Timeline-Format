@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingOpening": {
+    "branch": "develop",
+    "verifiedCommit": "c34eac5f41538cf5f4dd217799fb20d97e2fbecd",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --glottal --palatal-h --palatal-opening",
+    "guide": "examples/sdk/offline-singing/opening.md",
+    "checks": "check_opening.py, check_palatal_h.py, check_palatal_k.py passed. Guide links and means checked.",
+    "result": "Two singers, ç with a/u/o, 200 and 90 ms. Mean cosine distance 0.03814 to 0.00107. Mean dip 0.64 to 0.49 dB. Two longer joins worsened. Resumes and partial mix exact.",
+    "unverified": "Listening, other consonants with new option, general multilingual coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_opening.py. Address long ç o and ç a dips across pitches."
+  },
   "offlineSingingPalatalH": {
     "branch": "develop",
     "verifiedCommit": "6a63b3f428bf44f7eee8263685653f3c06aeefd9",
