@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[「musique」の語尾 / Final stop / Oclusiva final / 词尾塞音](stop-ending.md)
+
 [「ひろ」の音量 / Tap level / Nivel de la vibrante simple / 闪音音量](tap-level.md)
 
 [「ばだが」の反復と息 / Voiced stops and airflow / Oclusivas sonoras y aire / 浊塞音与气流](voiced-stop-clock.md)

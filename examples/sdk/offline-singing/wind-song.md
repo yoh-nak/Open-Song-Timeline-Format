@@ -1,5 +1,7 @@
 # Offline singing 0.2 · 風の歌 / Chanson du vent · OSTF 6.0.0
 
+[「musique」の語尾 / Final stop / Oclusiva final / 词尾塞音](stop-ending.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Host and score](wind_song.py) · [Test](check_wind_song.py) · [Engine](continuous.py) · [Index](README.md)

@@ -1521,6 +1521,23 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         span -= round(rest_blend*(PHRASE_END-RATE*55//1000))
                         end_weight -= .78*rest_blend
                 ending = min(span, (swell_end-swell_start)//2)
+        coda_span = 0
+        if (soft_end and caps.get("stopEnding") and symbol in vowels and ordinal+2 == len(events)
+                and event.get("namespace") is None and swell_end == stop and swell_start == start):
+            # A final unvoiced stop closes the same syllable. Reserve room
+            # for its entire gate inside the existing phrase lookahead.
+            coda = events[ordinal+1]
+            length = coda["endFrame"]-stop
+            if (coda["startFrame"] == stop and coda["endFrame"] == note["endFrame"] == end
+                    and coda["alphabet"] == "ipa" and coda.get("namespace") is None
+                    and coda["symbol"] in ("p", "t", "k") and coda["symbol"] in caps["supportedIPA"]
+                    and coda["unit_id"] == event["unit_id"] and coda["resolvedNoteId"] == note["id"]):
+                room = min((stop-start)//2, PHRASE_END-length, RATE*160//1000)
+                strength = _ease((room-.050*RATE)/(.060*RATE))*_ease(length/(.030*RATE))
+                if strength:
+                    coda_span = room
+                    coda_strength = strength
+                    release = max(release, round(RATE*.024*strength))
         rest_taper = min(144, (swell_end-swell_start)//2) if rest_blend else 0
         taper_depth = _ease(2*rest_blend)
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
@@ -1718,6 +1735,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if glottal:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
                 softness = 0.
+                if coda_span:
+                    coda_fade = coda_strength*_ease(1-(stop-frame)/coda_span)
+                    softness = .5*coda_fade
                 if release_weight and frame > swell_end-ending:
                     softness = release_weight*end_weight*_ease(1 - (swell_end-frame)/ending)
                 if frame < start + onset:
@@ -2144,6 +2164,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 else:
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
+            if coda_span:
+                # Ease the level after the power follower. Hand back the
+                # residual resonance as the glottal drive falls to zero.
+                sample *= 10**(-.225*coda_fade*_ease((stop-1-frame)/192.))
             if dynamics:
                 phrase_gain = _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
                                             sustained, ending, shape_hold, end_weight, breath_mix, breath_limit)
@@ -2643,7 +2667,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathrelease/1",
                     breathRelease=True)
     if args.soft_ending:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend/1")
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-softend2/1", stopEnding=True)
     if args.syllable_slide:
         suffix = "-slide/1"
         if args.close_join and args.vowel_blend:
