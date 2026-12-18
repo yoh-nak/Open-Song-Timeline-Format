@@ -780,8 +780,8 @@ def _balance_syllable(audio, start, edge, end, symbol):
     _balance_jet(audio, start, length, 1., 10**(.8*weight*correction/10))
 
 
-def _carry_lift(audio, end, midi, interval, first, *, upper=False, deep=False):
-    """Compare three cycles at each end of an explicit 48 ms glide."""
+def _carry_lift(audio, end, midi, interval, first, *, upper=False, deep=False, length=LEGATO_FRAMES):
+    """Compare three cycles at each end of the actual marked glide."""
     left = 440*2**((midi-69)/12)
     right = left*2**(interval/1200)
     if upper:
@@ -799,7 +799,7 @@ def _carry_lift(audio, end, midi, interval, first, *, upper=False, deep=False):
         x = struct.unpack_from(f"<{n}h", audio, 2*at)
         return sum(v*v*(1-math.cos(math.tau*i/n)) for i, v in enumerate(x))/n
 
-    before = energy(end-LEGATO_FRAMES, left)
+    before = energy(end-length, left)
     after = energy(end-round(3*RATE/right), right)
     if min(before, after) < 100**2:
         return 0.
@@ -840,7 +840,9 @@ def _deep_lift(audio, start, length, gain, rising):
     for i in range(length):
         if rising:
             plain = _ease(i/(length-1))
-            shaped = _ease((i-384)/1728)
+            # Keep the gain envelope aligned with the pitch trajectory.
+            position = i if length == LEGATO_FRAMES else i*LEGATO_FRAMES/length
+            shaped = _ease((position-384)/1728)
         else:
             plain = 1-_ease(i/max(1, min(length*4//5, RATE*66//1000)-1))
             shaped = (1-.35*_ease(i/(RATE*.060)))*_ease((length-1-i)/max(1, fade))
@@ -1543,8 +1545,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     depth = _ease((-interval-400)/600)*_ease((note["midi"]-67)/5)
                     glide = min(available//2, glide+round((SLIDE_FRAMES-LEGATO_FRAMES)*depth))
                     extended_fall = glide > LEGATO_FRAMES
+                if caps.get("risingCarry") and marked and glide and interval > 800:
+                    available = stop-max(start, note["startFrame"])
+                    depth = _ease((interval-800)/400)
+                    glide = min(available//2, glide+round((SLIDE_FRAMES-LEGATO_FRAMES)*depth))
                 tune_out = tune_carry and marked and bool(glide)
-                lift_out = (low_carry or upper_carry) and marked and glide == LEGATO_FRAMES
+                lift_out = ((low_carry or upper_carry) and marked and not extended_fall
+                            and glide >= LEGATO_FRAMES)
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
                 brief = (caps.get("briefSlide") and symbol in vowels and following["symbol"] in vowels
                          and following["id"] not in repeat_ids)
@@ -2448,9 +2455,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if lift_out:
                 params = (audio, stop-origin, note["midi"], interval, source[0])
                 if upper_carry:
-                    gain_db = -_carry_lift(*params, upper=True, deep=deep_carry)
+                    gain_db = -_carry_lift(*params, upper=True, deep=deep_carry, length=glide)
                 if low_carry and not gain_db:
-                    gain_db = _carry_lift(*params)
+                    gain_db = _carry_lift(*params, length=glide)
                 if gain_db > 0:
                     rise = RATE*26//1000
                     _apply_lift(audio, stop-origin-rise, rise, gain_db, True)
@@ -2606,6 +2613,8 @@ if __name__ == "__main__":
                         help="smooth short level excursions within a detailed vowel carry")
     parser.add_argument("--carry-arrival", action="store_true",
                         help="join marked vowels to an explicit linear pitch at the next gate")
+    parser.add_argument("--rising-carry", action="store_true",
+                        help="lengthen marked vowel rises above eight semitones")
     parser.add_argument("--falling-carry", action="store_true",
                         help="lengthen wide descents on marked upper-register vowels")
     parser.add_argument("--carry-focus", action="store_true",
@@ -2877,6 +2886,8 @@ if __name__ == "__main__":
         parser.error("--carry-balance requires --carry-detail")
     if args.carry_arrival and not args.carry_vowel:
         parser.error("--carry-arrival requires --carry-vowel")
+    if args.rising_carry and not args.carry_vowel:
+        parser.error("--rising-carry requires --carry-vowel")
     if args.falling_carry and not args.carry_vowel:
         parser.error("--falling-carry requires --carry-vowel")
     if args.carry_focus and not args.carry_detail:
@@ -3202,10 +3213,15 @@ if __name__ == "__main__":
     if args.carry_arrival:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-carryarrival/1",
                     carryArrival=True)
+    if args.rising_carry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-risingcarry/1",
+                    risingCarry=True)
     if args.falling_carry:
-        ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallingcarry/1",
-                    fallingCarry=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    fallingCarry=True)
+    if args.rising_carry or args.falling_carry:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, ahead)))
     if args.settle_entry:
         # The last body sample has its own forward dependencies.

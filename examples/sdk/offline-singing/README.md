@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[1オクターブの上行 / Octave rise / Ascenso de octava / 八度上行](rising-carry.md)
+
 [歌声のブラインド試聴 / Blind listening / Escucha a ciegas / 歌声盲听](blind-turn.md)
 
 [「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)

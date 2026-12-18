@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · JA + ES · E4 → E5 → F4
 
+[1オクターブの上行 / Octave rise / Ascenso de octava / 八度上行](rising-carry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Host](blind_turn.py) · [Checks](check_blind_turn.py) · [Attack](palatal-rise.md) · [Arrival](carry-arrival.md) · [Phrase](blind-phrase.md) · [Index](README.md)
