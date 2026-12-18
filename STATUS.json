@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSwitch": {
+    "branch": "develop",
+    "verifiedCommit": "d022beb0126006e4a26509319e6ad87ad6ec6ec1",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2, ipa-choice/4 with --hold in examples/sdk/offline-singing/negotiate.py and sdk/python/src/ostf_sdk/{_offline_singing,_singing_mapping}.py",
+    "guide": "examples/sdk/offline-singing/switch.md",
+    "checks": "Windows: check_switch.py, check_choices.py, check_melisma.py, check_sustain.py, check_timing.py, check_mapping.py, compact CLI inspection and local links passed.",
+    "result": "Five language tags. Lead ja ɯ across three gates, compact u by explicit rule. Manual lead PCM matched. Lower reused and both WAVs restored exactly. Two-gate change checked in inspection only.",
+    "unverified": "No naturalness, general pronunciation, third-party engine or real-time evaluation. No blocker in this subset.",
+    "next": "Run python examples/sdk/offline-singing/check_switch.py with sdk/python/src on PYTHONPATH. Check simultaneous independent held vowels on both voices."
+  },
   "offlineSingingSustain": {
     "branch": "develop",
     "verifiedCommit": "78d73d4c8e6a968c725e51a22d41cce28eb4e436",
