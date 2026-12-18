@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLongVowel": {
+    "branch": "develop",
+    "verifiedCommit": "165fe9c94fab3485e01bdc0ad3891ed48204f956",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --legato --carry-vowel LEFT RIGHT",
+    "guide": "examples/sdk/offline-singing/long-vowel.md",
+    "checks": "check_long_vowel.py, check_legato.py and check_reentry_slide.py passed. Conflicting reattack rejected. Links and pitch table checked.",
+    "result": "Six rising joins on ɯ and u, one edited descent. Vowel resumes and incremental mix matched. Peak 10 ms RMS range 1.76 dB. Two ranges increased slightly.",
+    "unverified": "Listening, general language coverage, external engines and real time. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_long_vowel.py. Assess sustained-vowel level variation at other pitches."
+  },
   "offlineSingingWindSong": {
     "branch": "develop",
     "verifiedCommit": "318d8d3a70017cdbd71487ec3a093429d640b754",
