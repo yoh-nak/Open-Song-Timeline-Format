@@ -6,7 +6,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-SDK 1.1.25 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.
+SDK 1.1.25 is a compatible SDK release for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.
 
 OSTFP opening reports identify absent, duplicate and inconsistent resource bindings. C, Python and JavaScript report the Manifest row and resource ID while retaining a separately verified Score overview. Reference hosts also exercise required external asset recovery and playback after reopening.
 
@@ -14,6 +14,8 @@ The Notation preview adds courtesy accidentals, ties, written rest grouping and 
 
 Windows reference hosts compare retained sidechain audio after live seeks and report measured callback and wait coverage. This evidence covers the tested hosts and routes. The internal Python IPA singing example is experimental.
 
-The candidate is subject to distribution and native acceptance for the same commit on Windows, Ubuntu and macOS.
+Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All six public downloads matched their recorded byte lengths and SHA-256 digests. The OSTFP acceptance archive includes the inputs and expected diagnostic outcomes for reproducing the opening and recovery checks.
+
+[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.25) · [Distribution CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50201133115) · [Publication receipt](../../../../releases/receipts/SDK-1.1.25.json)
 
 [Adoption guide](../SDK_ADOPTION.md) · [SDK scope](../../../../../sdk/SCOPE.json) · [SDK 1.1.24 publication receipt](../../../../releases/receipts/SDK-1.1.24.json)

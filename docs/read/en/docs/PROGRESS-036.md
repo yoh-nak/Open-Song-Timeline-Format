@@ -468,7 +468,12 @@ The trace now records both output channels on the same callback boundaries. At 4
 
 At 48 kHz, VST3 output and WASAPI process loopback were compared from the same playback. Transit matched all 32,765 stereo sample values, and the right-channel byte differences were signed zeros. REAPER's master values matched both VST3 outputs. Its earlier loopback had a signal extent 928 frames shorter, and a repeat with the master tap matched a linear gain over the first 512 frames. No packet anomaly flags appeared in the comparison windows. The relocated 45-file ZIP reproduced the results. Strict comparison refused the REAPER result, and altered process IDs and capture readiness times were also refused.
 
-[All entries](PROGRESS.md) · 3501–3520
+[All entries](PROGRESS.md) · 3501–3521
+
+<a id="2026-12-18-sdk-1125-正式公開"></a>
+## 2026-12-18 SDK 1.1.25 published
+
+Published SDK 1.1.25. Distribution and native acceptance passed on Windows, Ubuntu and macOS. All six files downloaded from the public release matched their recorded byte lengths and SHA-256 digests. The release includes OSTFP acceptance fixtures, expected diagnoses and replay instructions.
 
 <a id="2026-12-18-sdk-1125-配布候補"></a>
 ## 2026-12-18 SDK 1.1.25 distribution candidate

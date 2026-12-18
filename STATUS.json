@@ -1,7 +1,7 @@
 {
   "sdk1125Candidate": {
     "sdkVersion": "1.1.25",
-    "status": "candidate-prepared",
+    "status": "published-and-download-verified",
     "baseCommit": "bb6317f18b244edc92fdc9f838d3b8ba482e3906",
     "releaseBranch": "codex/sdk-1.1.25-release",
     "localVerification": "Windows x64 npm and wheel 1.1.25 built and loaded in isolated directories. The installed bindings and Package C ABI 1 agreed on seven malformed local binding cases, required external asset recovery, and retained playback. Four-language reader and API links also passed.",
@@ -10,7 +10,16 @@
     "notes": "docs/releases/SDK-1.1.25.md",
     "baselineReceipt": "docs/releases/receipts/SDK-1.1.24.json",
     "scope": "OSTFP resource-binding diagnostics, Notation previews and independent-host CLAP seek evidence.",
-    "next": "Run SDK distribution conformance for the candidate ref. Verify artifacts and records on Windows, Ubuntu and macOS before tagging and publishing."
+    "next": "Review the normative registry rules before aligning opening diagnostics for bindings to opaque companions. Use the optional supplement control with the authorized preset.",
+    "nextMilestoneObservation": "Windows x64 with installed SDK 1.1.25 retained the original in all three runtimes. A coreResource binding to an optional opaque supplement was refused by Python and JavaScript with SDK.INVALID_MANIFEST, while C reported requires-check for edition read without a binding finding. The no-binding control preserved its previous opening result.",
+    "nextMilestoneProbeSha256": "75e365145d77043eaf14470f4e8483ca42c06e7e071b751a946766adbf732c86",
+    "sourceCommit": "10504ad28343111a0c282a276f7ffee9c1fba4e1",
+    "tag": "sdk-v1.1.25",
+    "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.25",
+    "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50201133115",
+    "publishedAt": "2026-12-18T01:50:52Z",
+    "publicationReceipt": "docs/releases/receipts/SDK-1.1.25.json",
+    "publishedResult": "All six downloads matched their pre-publication digest and size. Three-platform distribution and native acceptance passed. Acceptance fixtures include seven diagnostic cases and required external asset recovery."
   },
   "sdkBindingTargetOpeningDiagnostic": {
     "baseCommit": "f83657ed27d3ee053808cdb50ee1d26814669cb5",

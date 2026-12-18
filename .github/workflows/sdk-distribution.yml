@@ -16,7 +16,7 @@ env:
   SDK_DISTRIBUTION_PYTHON_VERSION: '3.13.9'
   SDK_COMPATIBILITY_RECEIPT: docs/releases/receipts/SDK-0.15.0.json
   SDK_CURRENT_PUBLIC_RECEIPT: docs/releases/receipts/SDK-1.0.0.json
-  SDK_PREVIOUS_PATCH_RECEIPT: docs/releases/receipts/SDK-1.1.24.json
+  SDK_PREVIOUS_PATCH_RECEIPT: docs/releases/receipts/SDK-1.1.25.json
 
 jobs:
   tools-editing-stdio:

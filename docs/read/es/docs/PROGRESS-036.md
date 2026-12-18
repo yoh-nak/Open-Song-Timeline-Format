@@ -468,7 +468,12 @@ El registro captura ambos canales de salida con los mismos límites de bloque. C
 
 A 48 kHz se compararon la salida VST3 y la captura WASAPI del proceso en la misma reproducción. Transit coincidió en los valores de los 32 765 fotogramas estéreo y el signo del cero fue la única diferencia binaria en el canal derecho. La salida maestra de REAPER coincidió en valores con la salida VST3. Su captura del proceso en una prueba anterior tenía 928 fotogramas menos de señal. Una repetición con captura maestra coincidió con una ganancia lineal inicial de 512 fotogramas. No hubo marcas de anomalía en el intervalo. El ZIP de 45 archivos, extraído en otro lugar, reprodujo los resultados. La comparación estricta rechazó el resultado de REAPER y se rechazaron las alteraciones en el ID del proceso y en la hora de preparación de la captura.
 
-[Todos los registros](PROGRESS.md) · 3501–3520
+[Todos los registros](PROGRESS.md) · 3501–3521
+
+<a id="2026-12-18-sdk-1125-正式公開"></a>
+## 2026-12-18 Publicación del SDK 1.1.25
+
+Se publicó el SDK 1.1.25. La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS. Las seis descargas públicas coincidieron con su tamaño y SHA-256 registrados. La versión incluye datos de aceptación de OSTFP, diagnósticos esperados e instrucciones de reproducción.
 
 <a id="2026-12-18-sdk-1125-配布候補"></a>
 ## 2026-12-18 Versión candidata de distribución del SDK 1.1.25

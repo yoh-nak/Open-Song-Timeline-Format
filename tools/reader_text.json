@@ -1,4 +1,40 @@
 {
+  "SDK 1.1.25 is a compatible SDK release for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
+    "en": "SDK 1.1.25 is a compatible SDK release for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
+    "ja": "SDK 1.1.25はOSTF 6.0.0に対応する正式版です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。",
+    "es": "El SDK 1.1.25 es una versión compatible con OSTF 6.0.0. Conserva las nueve operaciones estables del SDK 1.0 y las versiones vigentes de la ABI nativa.",
+    "zh": "SDK 1.1.25 是兼容 OSTF 6.0.0 的正式版，保留 SDK 1.0 的九项稳定操作及现有原生 ABI 版本。"
+  },
+  "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All six public downloads matched their recorded byte lengths and SHA-256 digests. The OSTFP acceptance archive includes the inputs and expected diagnostic outcomes for reproducing the opening and recovery checks.": {
+    "en": "Distribution and native acceptance passed on Windows, Ubuntu and macOS at the tagged commit. All six public downloads matched their recorded byte lengths and SHA-256 digests. The OSTFP acceptance archive includes the inputs and expected diagnostic outcomes for reproducing the opening and recovery checks.",
+    "ja": "タグが指すコミットでWindows、Ubuntu、macOSの配布検証とネイティブ受入が通過しました。公開した6ファイルを再取得し、長さとSHA-256が記録と一致しました。OSTFPの受入アーカイブには、開封と復旧を再現する入力と期待する診断結果が入っています。",
+    "es": "La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS en el commit etiquetado. Las seis descargas públicas coincidieron con su tamaño y SHA-256 registrados. El archivo de aceptación OSTFP incluye los datos y resultados de diagnóstico esperados para reproducir las comprobaciones de apertura y recuperación.",
+    "zh": "标记提交通过了 Windows、Ubuntu 和 macOS 的分发及原生验收。六个公开下载均与记录的字节数和 SHA-256 一致。OSTFP 验收压缩包含有复现打开与恢复检查所需的输入和预期诊断。"
+  },
+  "2026-12-18 SDK 1.1.25 正式公開": {
+    "ja": "2026-12-18 SDK 1.1.25 正式公開",
+    "en": "2026-12-18 SDK 1.1.25 published",
+    "es": "2026-12-18 Publicación del SDK 1.1.25",
+    "zh": "2026-12-18 SDK 1.1.25 正式发布"
+  },
+  "SDK 1.1.25を正式公開した。Windows、Ubuntu、macOSの配布とネイティブ受入が通過し、公開URLから再取得した6ファイルの長さとSHA-256が一致した。OSTFP受入素材、期待する診断結果、再現手順も配布した。": {
+    "ja": "SDK 1.1.25を正式公開した。Windows、Ubuntu、macOSの配布とネイティブ受入が通過し、公開URLから再取得した6ファイルの長さとSHA-256が一致した。OSTFP受入素材、期待する診断結果、再現手順も配布した。",
+    "en": "Published SDK 1.1.25. Distribution and native acceptance passed on Windows, Ubuntu and macOS. All six files downloaded from the public release matched their recorded byte lengths and SHA-256 digests. The release includes OSTFP acceptance fixtures, expected diagnoses and replay instructions.",
+    "es": "Se publicó el SDK 1.1.25. La distribución y la aceptación nativa pasaron en Windows, Ubuntu y macOS. Las seis descargas públicas coincidieron con su tamaño y SHA-256 registrados. La versión incluye datos de aceptación de OSTFP, diagnósticos esperados e instrucciones de reproducción.",
+    "zh": "SDK 1.1.25 已正式发布。Windows、Ubuntu 和 macOS 的分发与原生验收全部通过。从公开页面下载的六个文件均与记录的字节数和 SHA-256 一致。发布同时包含 OSTFP 验收素材、预期诊断及复现步骤。"
+  },
+  "SDK 1.1.25リリースノート": {
+    "en": "SDK 1.1.25 release notes",
+    "ja": "SDK 1.1.25リリースノート",
+    "es": "Notas de la versión SDK 1.1.25",
+    "zh": "SDK 1.1.25 发布说明"
+  },
+  "正式版のSDK 1.1.25はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.25 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.25はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.25 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.25。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
   "SDK 1.1.25 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.": {
     "en": "SDK 1.1.25 is a distribution candidate for OSTF 6.0.0. It retains the nine stable SDK 1.0 operations and the existing native ABI revisions.",
     "ja": "SDK 1.1.25はOSTF 6.0.0向けの配布候補です。SDK 1.0の安定した9操作と既存のネイティブABIの版を維持します。",
