@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFricativeSh": {
+    "branch": "develop",
+    "verifiedCommit": "99f181f90ee358537978518233dcb58d46944faf",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --fricative-sh in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/fricative-sh.md",
+    "checks": "check_fricative_sh.py, check_affricate_tch.py, check_sibilant.py, check_palatal_k.py, guide links and anchors passed",
+    "result": "48 kHz kasa/kasha/kacha friction onset contrast, strict diagnostic, compact 200-frame gate, exact vowel resumes and partial mix. Five-language mixed-sh.ostf retains ɕ and s with high shares 41.21/87.38% extended and 41.16/87.38% compact. Explicit ɑ→a, y→i, ɛ→e approximations preserved authored units, note and phone timing.",
+    "unverified": "Listening, free text pronunciation, broader language support, external engines and real time. No SDK API or spec change.",
+    "next": "Run python examples/sdk/offline-singing/check_fricative_sh.py with sdk/python/src on PYTHONPATH. Develop voiced IPA z with simultaneous vibration and friction, comparing s and z at fixed pitch."
+  },
   "offlineSingingAffricateTch": {
     "branch": "develop",
     "verifiedCommit": "242dba087bea736dcab467133e4f56ffa827b39c",
