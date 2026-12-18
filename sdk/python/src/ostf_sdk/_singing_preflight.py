@@ -9,22 +9,26 @@ from ._singing_transport import _wire
 
 def _alternatives(variants, language, source, inventory, choice):
     """Suggest only unambiguous complete IPA rows compatible with the source timing."""
-    if choice and choice.replacement:
-        # Keep all boundaries even when just one replacement event is unsupported.
-        return dict(alternatives=[], noAlternativeReason="explicit-timing", timingChange=choice.audit)
+    timing = choice.audit if choice and choice.replacement else None
+    if timing and "symbolIndices" not in timing:
+        return dict(alternatives=[], noAlternativeReason="explicit-timing", timingChange=timing)
     if any(e["alphabet"] != "ipa" or e.get("namespace") is not None for e in source):
         return dict(alternatives=[], noAlternativeReason="unsupported-source")
     if not language:
         return dict(alternatives=[], noAlternativeReason="unresolved-language")
     counts = Counter(tuple(v["symbols"]) for v in variants if v.get("language") == language)
-    original = [e["symbol"] for e in source]
+    # Repeated indices expand a single authored vowel over multiple note gates.
+    original = timing["selectedSymbols"] if timing else [e["symbol"] for e in source]
     rows = [list(seq) for seq, count in counts.items()
             if count == 1 and len(seq) == len(original) and inventory.issuperset(seq)
             and all(a == b or (a in _HOLD_VOWELS and b in _HOLD_VOWELS)
                     for a, b in zip(original, seq))]
+    result = dict(alternatives=rows)
+    if timing:
+        result["timingChange"] = timing
     if not rows:
-        return dict(alternatives=[], noAlternativeReason="no-compatible-variant")
-    return dict(alternatives=rows)
+        result["noAlternativeReason"] = "no-compatible-variant"
+    return result
 
 
 def _phoneme_issues(request, job, choices, holds):
@@ -58,6 +62,10 @@ def _phoneme_issues(request, job, choices, holds):
                                language=language, sourceEventIds=list(sources[key]),
                                sourceSymbols=[e["symbol"] for e in source],
                                events=[], **_alternatives(variants, language, source, inventory, choice))
+            if retimed and "symbolIndices" in choice.audit:
+                owners = set(choice.audit["noteIds"])
+                groups[key]["notes"] = [n for n in job["notes"] if n["id"] in owners]
+                groups[key]["pitchCurves"] = [c for c in job["pitchCurves"] if c["targetNoteId"] in owners]
         groups[key]["events"].append(dict(
             eventId=event["id"], sourceEventId=None if retimed else origins.get(event["id"], event["id"]),
             noteId=event["resolvedNoteId"], alphabet=event["alphabet"], symbol=event["symbol"],
@@ -114,7 +122,7 @@ def _resolve_selections(data, requests, expansions, decisions, jobs):
         current = {(req["voice"]["id"], issue["unitId"]): issue
                    for req, details in zip(requests, decisions, strict=True)
                    for issue in details.get("phonemeIssues", [])}
-        rows, accepted, conflicts = [], {}, []
+        rows, timed, accepted, conflicts = [], [], {}, []
         for item in config["selections"]:
             _require(isinstance(item, dict) and set(item) == {"voiceId", "unitId", "selectionId", "symbols"}
                      and all(isinstance(item[k], str) and item[k] for k in ("voiceId", "unitId", "selectionId")),
@@ -134,14 +142,23 @@ def _resolve_selections(data, requests, expansions, decisions, jobs):
             if reason:
                 conflicts.append(dict(voiceId=key[0], unitId=key[1], reason=reason))
                 continue
-            rows.append(dict(voiceId=key[0], unitId=key[1], language=issue["language"],
-                             eventIds=issue["sourceEventIds"], sourceSymbols=issue["sourceSymbols"],
-                             symbols=item["symbols"]))
+            row = dict(voiceId=key[0], unitId=key[1], language=issue["language"],
+                       eventIds=issue["sourceEventIds"], sourceSymbols=issue["sourceSymbols"],
+                       symbols=item["symbols"])
+            if "timingChange" in issue:
+                # Never accept replacement clocks or note assignments from the selection file.
+                row["timing"] = {k: issue["timingChange"][k] for k in
+                                 ("sourceTicks", "ticks", "eventIds", "noteIds", "symbolIndices")}
+                timed.append(row)
+            else:
+                rows.append(row)
         if conflicts:
             error = _SelectionError("stale or unavailable selections", conflicts)
             error.report["recovery"] = _selection_recovery(jobs, decisions, accepted, conflicts)
             raise error
         overrides = _resolve_choices(requests, dict(format="ipa-choice/4", choices=rows), expansions)
+        if timed:
+            overrides.update(_resolve_choices(requests, dict(format="ipa-choice/3", choices=timed), expansions))
         return overrides, accepted
     except _SelectionError:
         raise

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[複数ノートの母音再選択 / Reselect a held vowel / Cambiar la vocal sostenida / 重选延长元音](melisma.md#reselect)
+
 [候補がない場合 / Empty alternatives / Sin alternativas / 无候选发音](preflight.md#timing-recovery)
 
 [切り替え後の再選択 / Recovery / Recuperación / 重新选择](selection.md#recovery)
