@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTBurst": {
+    "branch": "develop",
+    "verifiedCommit": "4d911a845b72026ca56c9277babbe0ad96a23db1",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --t-burst-balance",
+    "guide": "examples/sdk/offline-singing/t-burst.md",
+    "checks": "check_t_burst.py, check_wind_sustain.py, check_wind_song.py, check_release_bridge.py passed. Matched comparison files, links and tables checked.",
+    "result": "Burst to air contrast in と 10.38 to 7.04 dB lead, 8.71 to 7.23 dB mix. Lower voice unchanged. Identical closures, vowels, checkpoints and resumed PCM. Two repeated comparison renders matched.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_t_burst.py burst-demo. Check the cumulative changes on an independent mixed-language phrase and prepare blinded comparisons."
+  },
   "offlineSingingLinkedPalatal": {
     "branch": "develop",
     "verifiedCommit": "74aad2f65411b452c9dfd933e65d0911ba27a6b0",
