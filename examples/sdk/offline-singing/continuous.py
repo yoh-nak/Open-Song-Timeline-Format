@@ -50,6 +50,22 @@ def coefficients(frequencies):
     return result
 
 
+def _friction_seed(voice_seed, frame):
+    """Seek the independent full-period 32-bit friction generator in O(log n)."""
+    # Compose affine steps by squaring. Negative pre-roll wraps to the
+    # preceding part of the period, so adjacent samples also agree across zero.
+    value = voice_seed ^ 0x94D049BB
+    count = frame & 0xffffffff
+    multiplier, increment = 22695477, 1
+    while count:
+        if count & 1:
+            value = (multiplier*value + increment) & 0xffffffff
+        increment = ((multiplier+1)*increment) & 0xffffffff
+        multiplier = multiplier*multiplier & 0xffffffff
+        count >>= 1
+    return value
+
+
 def glottal_pulse(phase, air, softness=0.):
     """Derivative of a raised-cosine opening and a faster closure, then a closed phase."""
     # Lengthen closure while keeping the centre of the closing pulse fixed.
@@ -339,6 +355,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     air_phones = {"h", "ɸ", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
     state_format = caps["range"].get("stateFormat", "")
+    friction_clock = state_format.endswith("+friction-clock/1")
+    state_format = state_format.removesuffix("+friction-clock/1")
     voiced_smooth = state_format.endswith("+voiced-smooth/1")
     state_format = state_format.removesuffix("+voiced-smooth/1")
     tap_smooth = state_format.endswith("+tap-smooth/1")
@@ -510,6 +528,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             breath = min(576, history[0] // 2, (stop - start) // 2)
         sh = symbol == "ɕ"
         voiced_z = symbol == "z"
+        if friction_clock and (voiced_z or symbol == "s"):
+            friction_seed = _friction_seed(initial_seed, start)
         tap = symbol == "ɾ"
         tap_from = None
         tap_out = 0
@@ -957,8 +977,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     closure = _ease(min((frame-start+1)/rise, (stop-frame)/fall))
                 sample *= 1 - .66*closure
             if (symbol == "s" or voiced_z) and frame < end:
-                seed = (1664525*seed + 1013904223) & 0xffffffff
-                white = seed / 2**31 - 1
+                if friction_clock:
+                    friction_seed = (22695477*friction_seed + 1) & 0xffffffff
+                    white = friction_seed / 2**31 - 1
+                else:
+                    seed = (1664525*seed + 1013904223) & 0xffffffff
+                    white = seed / 2**31 - 1
                 if shaped_s or voiced_z:
                     difference = white - white2
                     white2, white1 = white1, white
@@ -1077,6 +1101,7 @@ if __name__ == "__main__":
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
     parser.add_argument("--tap-r", action="store_true", help="voice a timed IPA alveolar tap ɾ")
+    parser.add_argument("--friction-clock", action="store_true", help="anchor s and z noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
@@ -1123,6 +1148,8 @@ if __name__ == "__main__":
         parser.error("--tap-r requires --glottal")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
+    if args.friction_clock and not args.glottal:
+        parser.error("--friction-clock requires --glottal")
     if args.voiced_smooth and not (args.nasal_slide or args.z_slide):
         parser.error("--voiced-smooth requires --nasal-slide or --z-slide")
     if args.z_slide and not args.fricative_z:
@@ -1295,6 +1322,9 @@ if __name__ == "__main__":
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+voiced-smooth/1"))
+    if args.friction_clock:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-frictionclock/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+friction-clock/1"))
     if args.vibrato_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-viblevel/1")
     if args.sibilant:

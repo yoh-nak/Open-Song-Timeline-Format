@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[摩擦音と声帯の分離 / Independent friction / Fricción independiente / 独立摩擦音](friction-clock.md)
+
 [有声子音の音程移行 / Voiced consonant slides / Transiciones sonoras / 浊辅音滑音](voiced-smooth.md)
 
 [ラ行の長さと音の変化 / Tap duration / Duración de ɾ / 闪音时长](tap-smooth.md)
