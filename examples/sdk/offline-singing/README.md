@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音編集と子音の再合成 / Vowel edits / Edición de vocales / 元音编辑](vowel-context.md)
+
 [息から声への移行 / Air to voice / Del aire a la voz / 气声到发声](air-handoff.md)
 
 [/k/ の破裂と息 / Velar release / Explosión velar / 软腭塞音释放](k-burst.md)

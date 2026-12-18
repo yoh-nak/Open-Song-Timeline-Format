@@ -44,11 +44,18 @@ def controls():
     assert levels == sorted(levels) and 2 < levels[-1]-levels[0] <= 2.51
 
 
-def sweep(job, states, name):
-    part = deepcopy(suffix(job, states[24], 24))
-    part["phonemes"] = part["phonemes"][:1]
-    part["pcm"]["frameCount"] = 5400
-    vowel = part["phonemes"][0]
+def sweep(job, states, name, *, include_stop=False):
+    # A fixed vowel checkpoint is a diagnostic control. For actual syllables
+    # /p/ needs the new vowel target and the new note before the burst.
+    index = 23 if include_stop else 24
+    part = deepcopy(suffix(job, states[index], index))
+    # Preserve the following phrase through the declared lookahead for the
+    # full vowel. Cutting at /u/ can trigger the phrase-ending envelope.
+    if not include_stop:
+        part["phonemes"] = part["phonemes"][:1]
+        part["pcm"]["frameCount"] = 5400
+    vowel = part["phonemes"][24-index]
+    edge = vowel["startFrame"]-part["pcm"]["startFrame"]
     note = next(n for n in part["notes"] if n["id"] == vowel["resolvedNoteId"])
 
     def pair(p):
@@ -63,7 +70,7 @@ def sweep(job, states, name):
             p["pitchCurves"].append(dict(p["pitchCurves"][0], targetNoteId=note["id"],
                                           points=[dict(frame=vowel["startFrame"], value=10)]))
         else:
-            p["phonemes"][0]["namespace"] = "private"
+            p["phonemes"][24-index]["namespace"] = "private"
         x, y = pair(p)
         assert x == y
     rows = []
@@ -72,13 +79,13 @@ def sweep(job, states, name):
         for symbol in "aiueo":
             vowel["symbol"] = symbol
             x, y = pair(part)
-            first, second = measure(x, 0), measure(y, 0)
-            assert x[:72] == y[:72] and x[360:] == y[360:]
+            first, second = measure(x, edge), measure(y, edge)
+            assert x[:edge+72] == y[:edge+72] and x[edge+360:edge+5400] == y[edge+360:edge+5400]
             if first["dip"] <= 1:
-                assert x == y
+                assert x[:edge+5400] == y[:edge+5400]
             assert second["dip"] <= first["dip"]+.001
             assert max(map(abs, y)) < 32767
-            rows.append(dict(midi=midi, symbol=symbol, before=first, after=second, changed=x!=y))
+            rows.append(dict(midi=midi, symbol=symbol, before=first, after=second, changed=x[:edge+5400]!=y[:edge+5400]))
     return rows
 
 

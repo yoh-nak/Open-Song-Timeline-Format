@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · para /pa/
 
+[母音編集と子音の再合成 / Vowel edits / Edición de vocales / 元音编辑](vowel-context.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Checks](check_air_handoff.py) · [Entry](brief-entry.md) · [Release](k-burst.md) · [Listening](blind-phrase.md) · [Index](README.md)
