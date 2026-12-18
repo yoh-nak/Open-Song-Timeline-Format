@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingHighRound": {
+    "branch": "develop",
+    "verifiedCommit": "cf8655558712bd556aebb1f905ce1d5dc040289c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-join with --vowel-blend",
+    "guide": "examples/sdk/offline-singing/high-round.md",
+    "checks": "check_high_round.py passed. Replayed identical requests at d04a96278. check_rounded_bend.py passed on first prototype, final MIDI 76 PCM and checkpoints matched prior renders. Guide links checked.",
+    "result": "MIDI 84 si to ou, two profiles. F0 range over 31 windows 11.28 to 2.77 and 6.26 to 1.01 dB. Peak local pitch error 12 and 11.6 cents. Reverse and MIDI 83 renderer probes, two resumes and partial mixes passed.",
+    "unverified": "Listening, language accuracy, external engines and real time untested. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_high_round.py. Measure voiced transitions at speech-like syllable lengths in a connected phrase."
+  },
   "offlineSingingRoundedBend": {
     "branch": "develop",
     "verifiedCommit": "4b4c1f3c3be7b7c2badead5e4e960fc447c73af0",
