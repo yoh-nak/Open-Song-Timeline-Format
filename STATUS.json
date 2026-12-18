@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalCurve": {
+    "branch": "develop",
+    "verifiedCommit": "7695379400ce44e4cd10b6e4b96daeab25865c81",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-curve",
+    "guide": "examples/sdk/offline-singing/nasal-curve.md",
+    "checks": "check_nasal_curve.py, check_tap_curve.py, check_nasal_slide.py, check_short_tap.py passed. Guide anchors, links and measured pitches checked.",
+    "result": "さめたなら at 120 to 60 BPM. Both singers rose across m and fell across n at all five probes. Four exact resumes, equivalent cents and note rebasing, unchanged harmony, partial lead and mix identical to fresh.",
+    "unverified": "Listening, other languages, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_nasal_curve.py. Check short nasal arrivals under constant cents."
+  },
   "offlineSingingTapCurve": {
     "branch": "develop",
     "verifiedCommit": "9934571416674d715012a06c6a2e620f61d2e5e2",
