@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortRest": {
+    "branch": "develop",
+    "verifiedCommit": "2609758b6574486033317753eb36c55d3799f1e3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --phrase-dynamics --short-rest",
+    "guide": "examples/sdk/offline-singing/short-rest.md",
+    "checks": "check_short_rest.py, check_soft_ending.py, check_vowel_entry.py, check_phrase_join.py, localized anchors, links and four measurement pairs passed",
+    "result": "48 kHz ああ、あまい: lead RMS 100–60 ms before 25/125 ms gaps changed −19.14→−12.35 and −19.33→−15.07 dBFS. Silence and suffix exact, 0/250 ms controls unchanged. Timing edits rerendered full lead. Pitch edit resumed at 108000 and matched fresh mix. A separate renderer probe measured −17.169 vs −34.647 dBFS for the first 10 ms after 2399 vs 2400 frames of silence.",
+    "unverified": "Listening, broader languages, real time and external engines. Post-gap attack discontinuity remains. No public API or spec change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_short_rest.py. Smooth vowel entry across the 50 ms rest threshold and test adjacent sample counts and exact resumes."
+  },
   "offlineSingingPhraseJoin": {
     "branch": "develop",
     "verifiedCommit": "3295b5acceccf4284b854ac70a5a10e7c78d8e49",
