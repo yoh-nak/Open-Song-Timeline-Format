@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTrio": {
+    "branch": "develop",
+    "verifiedCommit": "f58e52c2e5ade875f18a2c729d4b3c62ccea35cf",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 example host --reuse in examples/sdk/offline-singing/negotiate.py and reuse.py",
+    "guide": "examples/sdk/offline-singing/trio.md",
+    "checks": "Windows: check_trio.py, check_duet.py, check_switch.py, check_range.py, check_continuous.py, check_lookahead.py and local links passed.",
+    "result": "Added only the middle voice. Reversed order with zero render requests. Replaced only the lower engine and restored original WAV. Reordered middle edit replaced [94560,156480), matched fresh output. Reduced to two voices without resynthesis.",
+    "unverified": "4–8 voices, commercial DAW, singing quality and real-time operation untested. No blocker for the tested subset.",
+    "next": "Run python examples/sdk/offline-singing/check_trio.py with sdk/python/src on PYTHONPATH. Check adding a voice that shifts the common PCM origin."
+  },
   "offlineSingingDuet": {
     "branch": "develop",
     "verifiedCommit": "f7bc32d032ac8ea9c3ccf66d942916ef6b222ce2",
