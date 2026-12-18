@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMelismaSelection": {
+    "branch": "develop",
+    "verifiedCommit": "e80bdb01d20fc1267d1326a425bec5ae92d35591",
+    "scope": "OSTF 6.0.0 experimental offline-selection/1 with ipa-choice/3 multi-note timing in sdk/python/src/ostf_sdk/_singing_preflight.py",
+    "guide": "examples/sdk/offline-singing/melisma.md#reselect",
+    "checks": "Windows check_melisma_selection.py, check_melisma.py, check_timing_recovery.py, check_selection_routes.py, check_selection.py and check_preflight.py passed. CLI WAV hash and local links checked.",
+    "result": "Compact singer, three measured notes 293.67/359.46/433.69 Hz, edited middle 403.48 Hz. Stale choice refused, lower reused. Both mixes matched explicit control WAVs.",
+    "unverified": "Single synthetic syllable only. No listening quality, general language accuracy, commercial DAW or real-time tests.",
+    "next": "Run python examples/sdk/offline-singing/check_melisma_selection.py with sdk/python/src on PYTHONPATH. Test a time-varying pitch curve within a held vowel after rerouting."
+  },
   "offlineSingingTimingRecovery": {
     "branch": "develop",
     "verifiedCommit": "28b69cc90d89fc5056e01649ab8b945c2e2614b4",
