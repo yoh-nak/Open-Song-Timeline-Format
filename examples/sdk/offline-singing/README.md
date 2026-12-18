@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[撥音から母音へ / Nasal release / Apertura nasal / 拨音到元音](mora-release.md)
+
 [撥音 ん / Moraic nasal / Nasal moraica / 拨音](mora-nasal.md)
 
 [半母音の声量 / Glide level / Nivel de las semivocales / 半元音电平](glide-balance.md)

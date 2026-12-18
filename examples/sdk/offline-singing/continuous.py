@@ -874,6 +874,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
         closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
                    and next_symbol in nasals)
+        # Sweep nearby first resonances. For a larger opening, estimate
+        # their shared energy locally so no new checkpoint fields are needed.
+        if (caps.get("moraRelease") and symbol == "ɴ" and nasal and target is not None
+                and next_symbol in vowels and target[0] > 1.5*source[0]
+                and transition >= RATE//100
+                and event.get("namespace") is None and following.get("namespace") is None
+                and following["endFrame"]-stop >= transition):
+            blend_vowels = True
+            left_power = right_power = cross_power = 0.
         parallel = blend_vowels or ((opening or closing) and transition >= RATE//100)
         if parallel:
             # Drive two fixed tracts with one source. Retune neither bank
@@ -1268,9 +1277,11 @@ if __name__ == "__main__":
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
-                        help="ease pitch between distinct adjacent uncurved vowels")
+                        help="ease pitch between distinct adjacent uncurved vowels or sung nasals")
     parser.add_argument("--nasal-slide", action="store_true",
                         help="move from the preceding pitch to the next note during IPA m or n")
+    parser.add_argument("--mora-release", action="store_true",
+                        help="balance shared energy as a sung nasal opens into a vowel")
     parser.add_argument("--nasal-blend", action="store_true",
                         help="crossfade fixed nasal and vowel resonances on release")
     parser.add_argument("--nasal-closure", action="store_true",
@@ -1408,6 +1419,8 @@ if __name__ == "__main__":
         parser.error("--aspirate requires --glottal")
     if args.vibrato and not args.glottal:
         parser.error("--vibrato requires --glottal")
+    if args.mora_release and not args.mora_nasal:
+        parser.error("--mora-release requires --mora-nasal")
     if args.mora_nasal and not args.glottal:
         parser.error("--mora-nasal requires --glottal")
     if args.nasal_n and not args.glottal:
@@ -1508,6 +1521,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*55//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+high-join/1"))
+    if args.mora_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morarelease/1",
+                    moraRelease=True)
     if args.nasal_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalblend/1",
                     nasalBlend=True)
