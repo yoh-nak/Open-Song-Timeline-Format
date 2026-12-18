@@ -1,0 +1,36 @@
+{
+  "format": "ipa-choice/4",
+  "choices": [
+    {
+      "voiceId": "voice.lead",
+      "unitId": "unit.sa",
+      "language": "ja",
+      "eventIds": [
+        "s.lead",
+        "sustain"
+      ],
+      "sourceSymbols": [
+        "s",
+        "a"
+      ],
+      "symbols": [
+        "s",
+        "ɑ"
+      ]
+    },
+    {
+      "voiceId": "voice.lower",
+      "unitId": "unit.sa",
+      "language": "ja",
+      "eventIds": [
+        "a.lower"
+      ],
+      "sourceSymbols": [
+        "a"
+      ],
+      "symbols": [
+        "a"
+      ]
+    }
+  ]
+}

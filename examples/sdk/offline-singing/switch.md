@@ -1,5 +1,7 @@
 # Offline singing 0.2 · ipa-choice/4
 
+[二声の同期とミックス / Aligned mix / Mezcla sincronizada / 双声部混音](held-duet.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Score](switch.ostf) · [Choices](switch.json) · [Singer map](compact.json) · [Host](negotiate.py) · [Checks](check_switch.py) · [Held vowels](sustain.md) · [Index](README.md)

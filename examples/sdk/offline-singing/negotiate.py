@@ -1,6 +1,8 @@
 """Route voices to trusted process commands. No command is read from a score."""
 import argparse
+from itertools import zip_longest
 import json
+import struct
 from pathlib import Path
 import subprocess
 import sys
@@ -17,8 +19,37 @@ def exchange(command, message):
     return json.loads(result.stdout)
 
 
+def _mix_plan(jobs):
+    """All 0.2 voices share the body window. Only the retained tails can differ."""
+    body = jobs[0][1]["pcm"]
+    stems = []
+    for i, (_, job) in enumerate(jobs):
+        if job["pcm"] != body:
+            raise ValueError("mix requires the same PCM body and clock for every voice")
+        caps = job["capabilities"]
+        length = body["frameCount"] + caps["timing"]["tailFrames"]
+        stems.append(dict(file=f"{i}.wav", voiceId=job["voice"]["id"], requestId=job["requestId"],
+                          engineId=caps["engineId"], frameCount=length, timing=caps["timing"]))
+    output = dict(body, frameCount=max(s["frameCount"] for s in stems))
+    return dict(format="offline-mix/1", file="mix.wav", pcm=output, bodyFrameCount=body["frameCount"],
+                sourceSha256=jobs[0][1]["sourceSha256"], divisor=len(stems), stems=stems)
+
+
+def _mix_pcm(plan, results):
+    # _place has already removed latency. Keep constant gain after a shorter tail ends.
+    streams = []
+    for stem, (job, _, pcm) in zip(plan["stems"], results, strict=True):
+        if job["requestId"] != stem["requestId"] or len(pcm) != 2 * stem["frameCount"]:
+            raise ValueError("mix stem does not match planned request or length")
+        streams.append(struct.iter_unpack("<h", pcm))
+    data = bytearray(plan["pcm"]["frameCount"] * 2)
+    for i, samples in enumerate(zip_longest(*streams, fillvalue=(0,))):
+        struct.pack_into("<h", data, i * 2, sum(s[0] for s in samples) // plan["divisor"])
+    return data
+
+
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
-        ipa_choices=None, holds=()):
+        ipa_choices=None, holds=(), mix=False):
     requests, expansions = _project_score(source, holds)
     routes = routes or {}
     if set(routes) - {r["voice"]["id"] for r in requests}:
@@ -48,17 +79,22 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             decisions.append(details)
             job = _prepare(projected, caps, strict)
         jobs.append((command, job))
+    mix_plan = _mix_plan(jobs) if mix else None
     if inspect_only:
         plans = [dict(voiceId=j["voice"]["id"], capabilities=j["capabilities"],
                       unsupported=j["unsupported"]) for _, j in jobs]
         for plan, audit in zip(plans, decisions):
             plan.update(audit)
         for plan in plans:
+            if mix:
+                plan["mixPcm"] = mix_plan["pcm"]
             if plan["voiceId"] in expansions:
                 plan["holdExpansions"] = expansions[plan["voiceId"]]
         return plans
     prior = [previous(reuse, i) if reuse else None for i in range(len(jobs))]
     results = [render(cmd, job, old, exchange) for (cmd, job), old in zip(jobs, prior)]
+    if mix:
+        mixed = _mix_pcm(mix_plan, results)
     dest.mkdir(parents=True, exist_ok=False)
     for index, (job, report, placed) in enumerate(results):
         if project:
@@ -71,6 +107,11 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         with wave.open(str(dest / f"{index}.wav"), "wb") as stream:
             stream.setparams((1, 2, report["outputPcm"]["rateHz"], 0, "NONE", "NONE"))
             stream.writeframes(placed)
+    if mix:
+        with wave.open(str(dest / mix_plan["file"]), "wb") as stream:
+            stream.setparams((1, 2, mix_plan["pcm"]["rateHz"], 0, "NONE", "NONE"))
+            stream.writeframes(mixed)
+        (dest / "mix.json").write_text(json.dumps(mix_plan, indent=2), encoding="utf8")
     return [report for _, report, _ in results]
 
 
@@ -82,6 +123,7 @@ if __name__ == "__main__":
     parser.add_argument("--ipa-map", type=Path, help="trusted ipa-map/1 rules for this render")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory with receipts")
+    parser.add_argument("--mix", action="store_true", help="write aligned mix.wav and mix.json")
     parser.add_argument("--inspect", action="store_true")
     parser.add_argument("--route", action="append", nargs=2, default=[], metavar=("VOICE", "COMMAND_JSON"))
     parser.add_argument("score", type=Path)
@@ -98,4 +140,4 @@ if __name__ == "__main__":
     mapping = args.ipa_map.read_bytes() if args.ipa_map is not None else None
     choices = args.ipa_choices.read_bytes() if args.ipa_choices is not None else None
     print(json.dumps(run(args.score.read_bytes(), args.output, default, routes, args.strict,
-                         args.inspect, args.reuse, mapping, choices, args.hold), indent=2))
+                         args.inspect, args.reuse, mapping, choices, args.hold, args.mix), indent=2))

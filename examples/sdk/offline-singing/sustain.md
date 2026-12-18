@@ -1,5 +1,7 @@
 # Offline singing 0.2 · One vowel across several notes
 
+[二声の同期とミックス / Aligned mix / Mezcla sincronizada / 双声部混音](held-duet.md)
+
 [歌手切替と持続母音 / Singer switching / Cambio de voz / 切换歌手](switch.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
