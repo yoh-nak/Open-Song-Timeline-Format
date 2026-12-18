@@ -678,6 +678,27 @@ def _balance_s_release(audio, edge, span, duration):
         struct.pack_into("<h", audio, offset, round(value*10**(-depth*gain/20)))
 
 
+def _settle_entry(audio, start, duration):
+    """Ease only an early excess above the following vowel body."""
+    weight = _ease((duration-.100*RATE)/(.025*RATE))
+    if not weight:
+        return
+    ms = RATE//1000
+    x = struct.unpack_from(f"<{80*ms}h", audio, 2*start)
+    early = sum(v*v for v in x[8*ms:28*ms])/(20*ms)
+    body = sum(v*v for v in x[50*ms:])/(30*ms)
+    if not body or early <= body:
+        return
+    excess = 10*math.log10(early/body)-1.
+    if excess <= 0:
+        return
+    depth = weight*min(2.25, .85*excess)*_ease(excess/.5)
+    for i in range(60*ms):
+        envelope = _ease(min(i/(10*ms), (60*ms-1-i)/(40*ms)))
+        value = round(x[i]*10**(-depth*envelope/20))
+        struct.pack_into("<h", audio, 2*(start+i), value)
+
+
 def _balance_syllable(audio, start, edge, end, symbol):
     """Match the breath to 30–80 ms of the vowel without feeding gain into state."""
     length = edge-start
@@ -2233,6 +2254,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             pending_s = (stop, s_release)
         if preceding_s and symbol in vowels and preceding_s[0] == start:
             _balance_s_release(audio, start-origin, preceding_s[1], stop-start)
+        if (air_in and caps.get("settleEntry") and curve is None
+                and event.get("namespace") is None and stop <= note["endFrame"]):
+            _settle_entry(audio, start-origin, stop-start)
         if preceding_jet and symbol in vowels:
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
@@ -2330,6 +2354,8 @@ if __name__ == "__main__":
     parser.add_argument("--short-vowels", action="store_true", help="scale vowel blending by available duration")
     parser.add_argument("--release-bridge", action="store_true",
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
+    parser.add_argument("--settle-entry", action="store_true",
+                        help="ease early level peaks in longer vowels after aspirated consonants")
     parser.add_argument("--air-level", action="store_true",
                         help="soften the start of a vowel when residual air is shortened")
     parser.add_argument("--quick-voicing", action="store_true",
@@ -2541,6 +2567,8 @@ if __name__ == "__main__":
         parser.error("--syllable-slide requires --glottal")
     if args.release_bridge and not (args.alveolar_t or args.bilabial_p):
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
+    if args.settle_entry and not args.air_level:
+        parser.error("--settle-entry requires --air-level")
     if args.air_level and not args.quick_voicing:
         parser.error("--air-level requires --quick-voicing")
     if args.quick_voicing and not args.glottal:
@@ -2889,6 +2917,12 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE//10, ahead)))
+    if args.settle_entry:
+        # The last body sample has its own forward dependencies.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-settleentry/1",
+                    settleEntry=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*80//1000))
     if args.syllable_balance:
         # Include the vowel's own dependencies without lengthening its glide.
         ahead = caps["timing"]["lookaheadFrames"]

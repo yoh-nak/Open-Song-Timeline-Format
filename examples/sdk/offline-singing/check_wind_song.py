@@ -87,7 +87,7 @@ def check_z(root, source, label, name, i, job, x):
     if not i:
         melody = supported_lead(name)+["--nasal-slide"]
         melody.remove("--z-slide")
-        run(source, folder, singer("compact-wide")+BREATH, routes={"voice.lead": melody},
+        run(source, folder, singer("compact-wide")+["--settle-entry"]+BREATH, routes={"voice.lead": melody},
             voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True)
     else:
         folder = root / "fixed-z-extended"

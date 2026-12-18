@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · と → か / よ → Oh
 
+[母音の出だし / Vowel onset / Ataque vocálico / 元音起音](settle-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Wind song](wind-song.md) · [Comparison](check_wind_breath.py) · [Host](wind_song.py) · [Engine](continuous.py) · [Index](README.md)
@@ -20,7 +22,7 @@ B = A + --short-rest --rest-dynamics --breath-release --gradual-release
 
 | A → B | last PCM16 | −40…−20 ms · dBFS | +20…+40 ms · dBFS | B · Hz |
 |---|---:|---:|---:|---:|
-| extended · と → か | 42 → 0 | −19.52 → −15.33 | −12.36 → −10.42 | 391.97 |
+| extended · と → か | 42 → 0 | −19.52 → −15.33 | −12.82 → −10.87 | 391.97 |
 | extended · よ → Oh | 17 → 0 | −20.58 → −20.65 | −14.24 → −13.41 | 349.22 |
 | compact-wide · と → か | −188 → 0 | −20.79 → −16.50 | −14.33 → −12.28 | 233.08 |
 | compact-wide · よ → Oh | 65 → 0 | −21.27 → −21.23 | −13.67 → −12.86 | 220.01 |

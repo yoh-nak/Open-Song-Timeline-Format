@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --quick-voicing --air-level
 
+[母音の出だし / Vowel onset / Ataque vocálico / 元音起音](settle-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_air_level.py) · [Periodicity](quick-voicing.md) · [Index](README.md)
