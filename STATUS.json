@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCloseSupport": {
+    "branch": "develop",
+    "verifiedCommit": "5f5c8b615f2262422601744d15017edfb792f1be",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-support",
+    "guide": "examples/sdk/offline-singing/close-support.md",
+    "checks": "check_close_support.py and check_syllable_balance.py passed. Guide links checked and table generated from measurements.json.",
+    "result": "Japanese i and ɯ, 2 profiles × 14 pitches. RMS span 5.90–8.65 to 2.97–3.46 dB. MIDI 72–78 upper harmonic changes -1.01 to +1.12 dB. Twelve exact resumes and incremental mix matched fresh.",
+    "unverified": "Listening, tied high vowels, other languages, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_close_support.py. Measure high close vowel energy across connected notes."
+  },
   "offlineSingingSyllableBalance": {
     "branch": "develop",
     "verifiedCommit": "50b66c48ed47d233363f265df1f82df8bed0cb4f",
