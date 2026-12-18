@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[高い長母音 / Upper sustains / Vocales agudas sostenidas / 高音延音](upper-carry.md)
+
 [日西混在のブラインド試聴 / Blind phrase comparison / Comparación a ciegas / 混合语言盲听](blind-phrase.md)
 
 [「と」の破裂音 / Burst in と / Explosión de と /「と」的爆破音](t-burst.md)

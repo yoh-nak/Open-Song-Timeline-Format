@@ -1,5 +1,7 @@
 # Offline singing 0.2 · F4 ↔ C5 · OSTF 6.0.0
 
+[高い長母音 / Upper sustains / Vocales agudas sostenidas / 高音延音](upper-carry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Test and host](check_carry_resonance.py) · [Engine](continuous.py) · [Long vowels](long-vowel.md) · [Index](README.md)

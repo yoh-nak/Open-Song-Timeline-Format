@@ -754,11 +754,17 @@ def _balance_syllable(audio, start, edge, end, symbol):
     _balance_jet(audio, start, length, 1., 10**(.8*weight*correction/10))
 
 
-def _carry_lift(audio, end, midi, interval, first):
+def _carry_lift(audio, end, midi, interval, first, *, upper=False):
     """Compare three cycles at each end of an explicit 48 ms glide."""
     left = 440*2**((midi-69)/12)
     right = left*2**(interval/1200)
-    weight = _ease((first*.82-max(left, right))/60)*_ease((min(left, right)-100)/40)
+    if upper:
+        # The fundamental leaves the first resonance of a close vowel.
+        weight = (_ease((430-first)/50)*_ease((right-first-25)/40)
+                  * _ease((first*1.65-right)/70)*_ease((right-left)/50)
+                  * _ease((left-first*.68)/70))
+    else:
+        weight = _ease((first*.82-max(left, right))/60)*_ease((min(left, right)-100)/40)
     if not weight:
         return 0.
 
@@ -772,18 +778,21 @@ def _carry_lift(audio, end, midi, interval, first):
     if min(before, after) < 100**2:
         return 0.
     drop = 10*math.log10(before/after)
+    if upper:
+        return weight*min(2.75, .85*max(0., drop-.35))*_ease((drop-.8)/.8)
     return weight*min(1.25, .85*max(0., drop-.25))*_ease((drop-.4)/.5)
 
 
 def _apply_lift(audio, start, length, gain, rising):
     if not gain or length < 2:
         return
+    knee = 5200 if gain <= 1.25 else gain*4200
     for i in range(length):
         t = i/(length-1)
         offset = 2*(start+i)
         value, = struct.unpack_from("<h", audio, offset)
         # Leave headroom at peaks without changing the oscillator or its follower.
-        headroom = _ease((32767-abs(value))/5200)
+        headroom = _ease((32767-abs(value))/knee)
         scale = 10**(gain*headroom*_ease(t if rising else 1-t)/20)
         struct.pack_into("<h", audio, offset, round(value*scale))
 
@@ -880,6 +889,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
     carry_detail = caps.get("carryDetail", False)
+    upper_carry = state_format.endswith("+upper-carry/1")
+    state_format = state_format.removesuffix("+upper-carry/1")
     low_carry = state_format.endswith("+low-carry/1")
     state_format = state_format.removesuffix("+low-carry/1")
     tune_carry = state_format.endswith("+carry-resonance/1")
@@ -1067,7 +1078,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
-    if low_carry:
+    if low_carry or upper_carry:
         lift_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "d")
         initial += bytes(8)
@@ -1462,7 +1473,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                           and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
                 glide, interval = _legato(event, following, notes, curves, carry=marked)
                 tune_out = tune_carry and marked and bool(glide)
-                lift_out = low_carry and marked and glide == LEGATO_FRAMES
+                lift_out = (low_carry or upper_carry) and marked and glide == LEGATO_FRAMES
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
                 brief = (caps.get("briefSlide") and symbol in vowels and following["symbol"] in vowels
                          and following["id"] not in repeat_ids)
@@ -2326,14 +2337,29 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _balance_jet(audio, start-origin, stop-start, jet_power, jet_reference)
             if caps.get("syllableBalance") and stop-start < RATE//10:
                 pending_jet = (start-origin, stop, symbol, event["resolvedNoteId"])
-        if low_carry:
+        if low_carry or upper_carry:
+            # A negative checkpoint tags an upper-register lift, never attenuation.
             lift = history[lift_index]
-            if not 0 <= lift <= 1.25:
-                raise ValueError("invalid low carry gain")
-            _apply_lift(audio, start-origin, min(RATE*40//1000, (stop-start)//2), lift, False)
-            gain_db = _carry_lift(audio, stop-origin, note["midi"], interval, source[0]) if lift_out else 0.
-            _apply_lift(audio, stop-origin-RATE*26//1000, RATE*26//1000, gain_db, True)
-            history[lift_index] = gain_db
+            if not (-2.75 if upper_carry else 0.) <= lift <= (1.25 if low_carry else 0.):
+                raise ValueError("invalid carry gain")
+            decay = min(RATE*40//1000, (stop-start)//2)
+            if lift < 0:
+                decay = min(RATE*66//1000, (stop-start)*4//5)
+                if lift_out:
+                    decay = min(decay, stop-start-glide)
+            _apply_lift(audio, start-origin, decay, abs(lift), False)
+            gain_db = 0.
+            if lift_out:
+                params = (audio, stop-origin, note["midi"], interval, source[0])
+                if upper_carry:
+                    gain_db = -_carry_lift(*params, upper=True)
+                if low_carry and not gain_db:
+                    gain_db = _carry_lift(*params)
+                if gain_db > 0:
+                    rise = RATE*26//1000
+                    _apply_lift(audio, stop-origin-rise, rise, gain_db, True)
+            # Store inactive lifts as positive zero in every mode.
+            history[lift_index] = gain_db or 0.
         if tune_out and caps.get("carryBalance"):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
@@ -2356,6 +2382,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (air_in and caps.get("settleEntry") and curve is None
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             _settle_entry(audio, start-origin, stop-start)
+        if upper_carry and gain_db < 0:
+            # Do not feed the lift back into the preceding onset measurement.
+            _apply_lift(audio, stop-origin-glide, glide, -gain_db, True)
         if preceding_jet and symbol in vowels:
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
@@ -2469,6 +2498,8 @@ if __name__ == "__main__":
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
+    parser.add_argument("--upper-carry", action="store_true",
+                        help="support rising close vowels without retuning their resonances")
     parser.add_argument("--low-carry", action="store_true", help="ease low-register dips across marked long vowels")
     parser.add_argument("--carry-balance", action="store_true",
                         help="smooth short level excursions within a detailed vowel carry")
@@ -2725,6 +2756,8 @@ if __name__ == "__main__":
         parser.error("--s-release requires --sibilant")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
+    if args.upper_carry and not args.carry_vowel:
+        parser.error("--upper-carry requires --carry-vowel")
     if args.low_carry and not args.carry_vowel:
         parser.error("--low-carry requires --carry-vowel")
     if args.carry_balance and not args.carry_detail:
@@ -3000,6 +3033,9 @@ if __name__ == "__main__":
     if args.low_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-lowcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+low-carry/1"))
+    if args.upper_carry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-uppercarry/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+upper-carry/1"))
     if args.carry_detail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-detail/1", carryDetail=True)
     if args.carry_balance:
