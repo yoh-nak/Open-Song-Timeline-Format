@@ -10,7 +10,7 @@ import wave
 
 from ostf_sdk._offline_singing import _project_score
 from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map, _voice_choices
-from ostf_sdk._singing_preflight import _phoneme_issues
+from ostf_sdk._singing_preflight import _SelectionError, _phoneme_issues, _resolve_selections
 from ostf_sdk._singing_transport import _VERSION, _end_pitch_request, _prepare, _wire
 from reuse import previous_by_voice, render, validate_bodies
 
@@ -70,9 +70,33 @@ def _mix_pcm(plan, results):
     return data
 
 
+def _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pitch):
+    # Validate the advertised format and inventory before consulting any rule.
+    projected = request
+    details = {}
+    if project:
+        _prepare(request, caps)
+        candidates = []
+        projected, audit = _map_phones(request, caps, rules, choices, candidates)
+        details = {"ipaDecisions": audit}
+        if candidates:
+            details["ipaCandidates"] = candidates
+        changes = [choice.audit for (voice, _), choice in choices.items()
+                   if voice == request["voice"]["id"] and choice.audit]
+        if changes:
+            details["timingChanges"] = changes
+    if hold_end_pitch:
+        projected = _end_pitch_request(projected)
+    job = _prepare(projected, caps)
+    if job["unsupported"]:
+        details["phonemeIssues"] = _phoneme_issues(
+            request, job, choices, expansions.get(job["voice"]["id"], []))
+    return job, details
+
+
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
         ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False, hold_end_pitch=False,
-        voice_choices=None):
+        voice_choices=None, apply_ipa=None):
     requests, expansions = _project_score(source, holds, start_frame, voice_ends)
     routes = routes or {}
     voice_ids = {r["voice"]["id"] for r in requests}
@@ -98,28 +122,28 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         if command not in engines:
             engines[command] = exchange(command, dict(protocol=_VERSION, operation="capabilities"))
         caps = engines[command]
-        # Validate the advertised format and inventory before consulting any rule.
-        projected = request
-        details = {}
-        if project:
-            _prepare(request, caps)
-            candidates = []
-            projected, audit = _map_phones(request, caps, rules, choices, candidates)
-            details = {"ipaDecisions": audit}
-            if candidates:
-                details["ipaCandidates"] = candidates
-            changes = [choice.audit for (voice, _), choice in choices.items()
-                       if voice == request["voice"]["id"] and choice.audit]
-            if changes:
-                details["timingChanges"] = changes
-        if hold_end_pitch:
-            projected = _end_pitch_request(projected)
-        job = _prepare(projected, caps)
-        if job["unsupported"]:
-            details["phonemeIssues"] = _phoneme_issues(
-                request, job, choices, expansions.get(job["voice"]["id"], []))
+        job, details = _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pitch)
         decisions.append(details)
         jobs.append((command, job))
+    if apply_ipa is not None:
+        overrides, accepted = _resolve_selections(apply_ipa, requests, expansions, decisions)
+        choices.update(overrides)
+        for i, request in enumerate(requests):
+            voice = request["voice"]["id"]
+            applied = [item for (v, _), item in accepted.items() if v == voice]
+            if not applied:
+                continue
+            command, original = jobs[i]
+            job, details = _plan_voice(request, original["capabilities"], choices, rules,
+                                       expansions, True, hold_end_pitch)
+            # Remaining IDs must still refer to the unmodified preflight on the next call.
+            remaining = [issue for issue in decisions[i]["phonemeIssues"]
+                         if (voice, issue["unitId"]) not in accepted]
+            if remaining:
+                details["phonemeIssues"] = remaining
+            details["appliedAlternatives"] = applied
+            jobs[i] = command, job
+            decisions[i] = details
     mix_plan = _mix_plan(jobs, voice_ends) if mix else None
     blocked = strict and any(job["unsupported"] for _, job in jobs)
     if inspect_only or blocked:
@@ -174,6 +198,7 @@ if __name__ == "__main__":
     policies.add_argument("--ipa-choices", type=Path, help="select authored IPA per voice and unit")
     policies.add_argument("--voice-choices", action="append", nargs=2, metavar=("VOICE", "FILE"),
                           help="bind an ipa-choice/5 file to one voice, repeat for other voices")
+    parser.add_argument("--apply-ipa", type=Path, help="apply explicit offline-selection/1 choices after rechecking")
     parser.add_argument("--ipa-map", type=Path, help="trusted ipa-map/1 rules for this render")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--reuse", type=Path, help="prior 0.2 render directory, matched by voice ID")
@@ -201,7 +226,11 @@ if __name__ == "__main__":
     try:
         result = run(args.score.read_bytes(), args.output, default, routes, args.strict,
                      args.inspect, args.reuse, mapping, choices, args.hold, args.mix, args.start_frame,
-                     args.voice_ends, args.hold_end_pitch, per_voice or None)
+                     args.voice_ends, args.hold_end_pitch, per_voice or None,
+                     args.apply_ipa.read_bytes() if args.apply_ipa is not None else None)
+    except _SelectionError as exc:
+        print(json.dumps(dict(code="invalid-ipa-selection", message=str(exc))))
+        sys.exit(3)
     except UnsupportedPhonemes as exc:
         print(json.dumps(exc.report, indent=2))
         sys.exit(2)

@@ -1,7 +1,10 @@
 """Group unresolved engine input by lyric unit without changing the requested phones."""
 from collections import Counter
+import hashlib
 
-from ._offline_singing import _HOLD_VOWELS
+from ._offline_singing import _HOLD_VOWELS, _require
+from ._singing_mapping import _read_policy, _resolve_choices
+from ._singing_transport import _wire
 
 
 def _alternatives(variants, language, source, inventory):
@@ -53,4 +56,48 @@ def _phoneme_issues(request, job, choices, holds):
             noteId=event["resolvedNoteId"], alphabet=event["alphabet"], symbol=event["symbol"],
             startTick=event["start_tick"], endTick=event["end_tick"],
             startFrame=event["startFrame"], endFrame=event["endFrame"]))
+    for key, group in groups.items():
+        if group["alternatives"]:
+            # The original request ID already covers the score hash, engine capabilities,
+            # projected events, pitch and PCM window. Include the offered choices as well.
+            choice = choices.get((voice, key))
+            context = dict(requestId=job["requestId"], issue=group,
+                           candidates=choice.candidates if choice else ())
+            group["selectionId"] = hashlib.sha256(_wire(context)).hexdigest()
     return list(groups.values())
+
+
+class _SelectionError(ValueError):
+    """A saved choice cannot be applied to the current preflight."""
+
+
+def _resolve_selections(data, requests, expansions, decisions):
+    """Validate the entire batch against fresh issues before changing any jobs."""
+    try:
+        config = _read_policy(data)
+        _require(isinstance(config, dict) and set(config) == {"format", "selections"}
+                 and config["format"] == "offline-selection/1"
+                 and isinstance(config["selections"], list) and config["selections"],
+                 "expected nonempty offline-selection/1")
+        current = {(req["voice"]["id"], issue["unitId"]): issue
+                   for req, details in zip(requests, decisions, strict=True)
+                   for issue in details.get("phonemeIssues", [])}
+        rows, accepted = [], {}
+        for item in config["selections"]:
+            _require(isinstance(item, dict) and set(item) == {"voiceId", "unitId", "selectionId", "symbols"}
+                     and all(isinstance(item[k], str) and item[k] for k in ("voiceId", "unitId", "selectionId")),
+                     "invalid IPA selection")
+            key = item["voiceId"], item["unitId"]
+            issue = current.get(key)
+            _require(key not in accepted, "duplicate selection: " + "/".join(key))
+            _require(issue is not None and issue.get("selectionId") == item["selectionId"]
+                     and item["symbols"] in issue["alternatives"],
+                     "stale or unavailable selection: " + "/".join(key))
+            rows.append(dict(voiceId=key[0], unitId=key[1], language=issue["language"],
+                             eventIds=issue["sourceEventIds"], sourceSymbols=issue["sourceSymbols"],
+                             symbols=item["symbols"]))
+            accepted[key] = item
+        overrides = _resolve_choices(requests, dict(format="ipa-choice/4", choices=rows), expansions)
+        return overrides, accepted
+    except ValueError as exc:
+        raise _SelectionError(str(exc)) from exc

@@ -1,5 +1,7 @@
 # Offline singing 0.2 · offline-preflight/1
 
+[代替発音の適用 / Apply selections / Aplicar selección / 应用发音选择](selection.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_preflight.py) · [Host](negotiate.py) · [Grouping](../../../sdk/python/src/ostf_sdk/_singing_preflight.py) · [Voice policies](voice-choices.md) · [Index](README.md)
@@ -9,14 +11,14 @@
 
 複数の声部で発音できない音素を、歌詞単位でまとめて調べられます。実験用ホストで `--strict --inspect` を使うと、未解決の音素があれば全声部の診断を標準出力にJSONで返し、終了コード2で停止します。問題のない声部も一覧に含めます。合成要求は送らず、出力先も作りません。
 
-下の例では「su」の1つの母音を3音に伸ばしたため、1つの歌詞単位に3件の問題が並びます。曲頭基準のフレームから pcm.startFrame を引くとWAV内の位置になります。alternatives は同じ言語で子音と音素数を保てるスコア内の候補です。試聴や採用には発音設定を明示的に変更してください。厳格モードを外すと未対応部分を無音にして合成します。
+下の例では「su」の1つの母音を3音に伸ばしたため、1つの歌詞単位に3件の問題が並びます。曲頭基準のフレームから pcm.startFrame を引くとWAV内の位置になります。alternatives は同じ言語で子音と音素数を保てるスコア内の候補です。試聴には --apply-ipa で選択を渡すか、発音設定を変更してください。厳格モードを外すと未対応部分を無音にして合成します。
 
 <a id="en"></a>
 ## English
 
 Run the experimental host with `--strict --inspect` to check all voices. Unresolved phones return a JSON report on stdout and exit status 2. The report includes ready voices. No render requests are sent and no destination is created.
 
-One held vowel in “su” produces three timed issues under one lyric unit. Subtract pcm.startFrame from a song frame for the WAV offset. Alternatives are same-language score variants preserving consonants and token count. Change the policy explicitly to try them. Permissive rendering silences unresolved intervals.
+One held vowel in “su” produces three timed issues under one lyric unit. Subtract pcm.startFrame from a song frame for the WAV offset. Alternatives are same-language score variants preserving consonants and token count. Use --apply-ipa or change the policy to try them. Permissive rendering silences unresolved intervals.
 
 <a id="es"></a>
 ## Español

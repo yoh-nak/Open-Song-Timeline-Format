@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[代替発音の適用 / Apply selections / Aplicar selección / 应用发音选择](selection.md)
+
 [全声部の事前診断 / Preflight / Diagnóstico previo / 合成前检查](preflight.md)
 
 [声部別の発音設定 / Per-voice IPA / IPA por voz / 分声部发音](voice-choices.md)

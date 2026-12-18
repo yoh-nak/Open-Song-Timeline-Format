@@ -1,5 +1,7 @@
 # Offline singing 0.2 · Per-voice pronunciation files
 
+[代替発音の適用 / Apply selections / Aplicar selección / 应用发音选择](selection.md)
+
 [全声部の事前診断 / Preflight / Diagnóstico previo / 合成前检查](preflight.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
