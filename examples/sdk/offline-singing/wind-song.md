@@ -1,5 +1,7 @@
 # Offline singing 0.2 · 風の歌 / Chanson du vent · OSTF 6.0.0
 
+[休符と息継ぎ / Breath recovery / Recuperación del aliento / 休止与换气](wind-breath.md)
+
 [語末の気流 / Final airflow / Aire final / 词尾气流](stop-air.md)
 
 [「musique」の語尾 / Final stop / Oclusiva final / 词尾塞音](stop-ending.md)
@@ -25,42 +27,42 @@ fr    Oh, tu es ma mu sique
 
 | Lead | ɯ → u | y → u | ɛ → e | tu · dB | mu · dB |
 |---|---:|---:|---:|---:|---:|
-| before · extended | 0 | 0 | 0 | +6.54 | +14.78 |
-| after · compact | 6 | 2 | 1 | −19.00 | −17.32 |
-| wide · compact-wide | 0 | 0 | 0 | +8.19 | +15.38 |
+| before · extended | 0 | 0 | 0 | +6.55 | +14.88 |
+| after · compact | 6 | 2 | 1 | −18.83 | −17.62 |
+| wide · compact-wide | 0 | 0 | 0 | +8.14 | +15.37 |
 
 | /m/ · Δ dB · A → B | es → ma · 166200 | ma → mu · 184200 |
 |---|---:|---:|
-| extended | −11.12 → +0.90 | −7.09 → +1.14 |
-| compact | −9.68 → +0.41 | −7.84 → +1.14 |
-| compact-wide | −11.56 → +1.00 | −7.84 → +1.14 |
+| extended | −11.22 → +0.88 | −7.18 → +1.14 |
+| compact | −9.75 → +0.38 | −7.95 → +1.14 |
+| compact-wide | −11.66 → +0.98 | −7.95 → +1.14 |
 
 | max · semitones / 10 ms · A → B | es → ma · A4 → C5 | ma → mu · C5 → A4 |
 |---|---:|---:|
-| extended | 1.66 → 0.73 | 1.77 → 0.59 |
+| extended | 1.67 → 0.73 | 1.77 → 0.59 |
 | compact | 1.71 → 0.73 | 1.80 → 0.59 |
-| compact-wide | 1.65 → 0.73 | 1.80 → 0.59 |
+| compact-wide | 1.66 → 0.73 | 1.80 → 0.59 |
 
 | /z/ · A → B | かぜ · semitones / 10 ms | musique · semitones / 10 ms | かぜ · 4–12 kHz (%) | musique · 4–12 kHz (%) |
 |---|---:|---:|---:|---:|
-| extended-z-ab.wav | 2.67 → 0.98 | 3.53 → 1.51 | 26.4 → 23.3 | 11.9 → 9.5 |
-| compact-z-ab.wav | 2.60 → 1.19 | 3.62 → 1.42 | 24.3 → 22.0 | 12.7 → 10.4 |
-| compact-wide-z-ab.wav | 2.60 → 1.19 | 3.63 → 1.42 | 24.3 → 22.0 | 11.9 → 9.6 |
-| lower-z-ab.wav | 1.88 → 1.00 | 6.11 → 1.44 | 17.9 → 18.5 | 12.2 → 16.4 |
+| extended-z-ab.wav | 2.67 → 0.98 | 3.51 → 1.51 | 26.4 → 23.3 | 11.9 → 9.5 |
+| compact-z-ab.wav | 2.60 → 1.19 | 3.60 → 1.42 | 24.3 → 22.0 | 12.7 → 10.4 |
+| compact-wide-z-ab.wav | 2.60 → 1.19 | 3.62 → 1.42 | 24.3 → 22.0 | 12.0 → 9.6 |
+| lower-z-ab.wav | 1.88 → 1.00 | 6.10 → 1.44 | 17.8 → 18.5 | 12.2 → 16.4 |
 
 | ぜ · Δ dB · A → B | 4 ms | 5 ms | 8 ms | 10 ms | 12 ms |
 |---|---:|---:|---:|---:|---:|
-| extended-release-ab.wav | 3.42 → 2.60 | 4.02 → 3.07 | 5.42 → 4.20 | 6.33 → 5.09 | 7.07 → 5.90 |
-| compact-release-ab.wav | 3.73 → 2.80 | 4.39 → 3.34 | 5.62 → 4.37 | 6.55 → 5.14 | 7.05 → 5.76 |
-| compact-wide-release-ab.wav | 3.73 → 2.80 | 4.39 → 3.34 | 5.62 → 4.37 | 6.55 → 5.14 | 7.05 → 5.76 |
-| lower-release-ab.wav | 2.37 → 2.21 | 3.98 → 3.79 | 3.44 → 3.34 | 4.32 → 4.13 | 4.49 → 4.37 |
+| extended-release-ab.wav | 3.36 → 2.56 | 3.96 → 3.01 | 5.32 → 4.11 | 6.21 → 4.98 | 6.93 → 5.77 |
+| compact-release-ab.wav | 3.67 → 2.75 | 4.32 → 3.28 | 5.52 → 4.28 | 6.43 → 5.03 | 6.91 → 5.63 |
+| compact-wide-release-ab.wav | 3.67 → 2.75 | 4.32 → 3.28 | 5.52 → 4.28 | 6.43 → 5.03 | 6.91 → 5.63 |
+| lower-release-ab.wav | 2.31 → 2.21 | 3.90 → 3.79 | 3.34 → 3.28 | 4.21 → 4.10 | 4.35 → 4.28 |
 
 | が · A → B | ɡ · 93120 + 15–40 ms · dBFS | Δ at 95184 · dB |
 |---|---:|---:|
-| extended-velar-ab.wav | -32.62 → -28.02 | 12.49 → 8.37 |
-| compact-velar-ab.wav | -31.85 → -27.25 | 11.98 → 7.95 |
-| compact-wide-velar-ab.wav | -31.85 → -27.25 | 11.98 → 7.95 |
-| lower | -24.66 → -24.66 | 4.38 → 4.38 |
+| extended-velar-ab.wav | −32.86 → −28.26 | 12.49 → 8.38 |
+| compact-velar-ab.wav | −32.09 → −27.49 | 11.98 → 7.95 |
+| compact-wide-velar-ab.wav | −32.09 → −27.49 | 11.98 → 7.95 |
+| lower | −24.90 → −24.90 | 4.39 → 4.39 |
 
 <a id="ja"></a>
 ## 日本語

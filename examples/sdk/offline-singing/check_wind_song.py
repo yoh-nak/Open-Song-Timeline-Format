@@ -17,7 +17,7 @@ from check_fricative_z import fundamental
 from check_long_breath import db
 from negotiate import UnsupportedPhonemes, run
 from reuse import previous
-from wind_song import IPA, SUBSTITUTES, connected_singer, demo, encode, lead_choices, sing, singer, supported_lead, wind
+from wind_song import BREATH, IPA, SUBSTITUTES, connected_singer, demo, encode, lead_choices, sing, singer, supported_lead, wind
 
 
 def contrast(x, edge, hz):
@@ -87,7 +87,7 @@ def check_z(root, source, label, name, i, job, x):
     if not i:
         melody = supported_lead(name)+["--nasal-slide"]
         melody.remove("--z-slide")
-        run(source, folder, singer("compact-wide"), routes={"voice.lead": melody},
+        run(source, folder, singer("compact-wide")+BREATH, routes={"voice.lead": melody},
             voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True)
     else:
         folder = root / "fixed-z-extended"

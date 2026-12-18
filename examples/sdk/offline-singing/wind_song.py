@@ -69,8 +69,11 @@ def singer(profile):
                             "--nasal-m", "--fricative-z", "--z-blend", "--glide-j", "--glide-balance"]
 
 
+BREATH = ["--short-rest", "--rest-dynamics", "--breath-release", "--gradual-release"]
+
+
 def connected_singer(profile):
-    return singer(profile)+["--z-slide"]
+    return singer(profile)+["--z-slide"]+BREATH
 
 
 def supported_lead(profile):

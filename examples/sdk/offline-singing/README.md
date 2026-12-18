@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[休符と息継ぎ / Breath recovery / Recuperación del aliento / 休止与换气](wind-breath.md)
+
 [語末の気流 / Final airflow / Aire final / 词尾气流](stop-air.md)
 
 [「musique」の語尾 / Final stop / Oclusiva final / 词尾塞音](stop-ending.md)

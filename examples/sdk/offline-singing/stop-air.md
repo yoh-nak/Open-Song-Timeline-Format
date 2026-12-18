@@ -19,8 +19,8 @@ A 0–4.41 s    | 0.50 s |    B 4.91–9.32 s
 
 | WAV · duet | A | B |
 |---|---|---|
-| plain-ab.wav | softend2 | softend3 |
-| clocked-ab.wav | softend2 + --friction-clock | softend3 + --friction-clock |
+| plain-ab.wav | −24.85 → −24.85 | −24.48 → −30.74 | −44.00 → −50.01 |
+| clocked-ab.wav | −24.86 → −24.86 | −28.01 → −35.69 | −46.31 → −54.00 |
 | clocks-ab.wav | softend3 | softend3 + --friction-clock |
 
 | Mix · RMS dBFS · A → B | 231264…231744 | 232608…232800 | 232800…233280 |

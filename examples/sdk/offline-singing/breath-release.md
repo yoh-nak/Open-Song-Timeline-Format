@@ -1,5 +1,7 @@
 # Offline singing 0.2 · よ → Oh · OSTF 6.0.0
 
+[休符と息継ぎ / Breath recovery / Recuperación del aliento / 休止与换气](wind-breath.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Host test](check_breath_release.py) · [Engine](continuous.py) · [Wind song](wind-song.md) · [Index](README.md)
