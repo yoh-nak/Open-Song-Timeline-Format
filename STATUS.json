@@ -1,4 +1,19 @@
 {
+  "scopedOfflineGeneration": {
+    "branch": "develop",
+    "verifiedCommit": "0a3cea3c003192d18c535ca8f0b22506f016afc9",
+    "base": "493eb9cfa507b1c546d8618a39fe0a7e87ab06cd",
+    "scope": "Internal Tools example v1, Core 6.0.0, Python and TypeScript SDK 1.1.26",
+    "source": "examples/sdk/scoped-generation/",
+    "checks": [
+      "npm --prefix sdk/typescript run build",
+      "python examples/sdk/scoped-generation/test_scoped.py (4 passed)",
+      "README links and anchors"
+    ],
+    "evidence": "Six selections, two seeds each. Matching score SHA-256 across processes, atomic B and byte-exact Undo. Held F across 3/4 to 6/8, adjacent pitches and unchanged outside 5/4.",
+    "limits": "No DAW or full suite run. Selected 5/4 and intra-bar chord changes unsupported. No public API change.",
+    "next": "Define odd-meter beat grouping before adding selected 5/4. Rerun python examples/sdk/scoped-generation/test_scoped.py with sdk/python/src on PYTHONPATH."
+  },
   "notationD6113Compatibility": {
     "verifiedCommit": "f9c9bf267",
     "branch": "develop",
