@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVibratoLevel": {
+    "branch": "develop",
+    "verifiedCommit": "3cba2bc58325fa302d92f50009e67fdb0e446e28",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --vibrato --vibrato-level",
+    "guide": "examples/sdk/offline-singing/vibrato-level.md",
+    "checks": "check_vibrato_level.py, check_vibrato.py, check_z_blend.py, four language anchors, links and eight measurement pairs passed",
+    "result": "48 kHz ねえ、きみに, two synthetic profiles and four pitches. MIDI 79 /i/ 40 ms Hann power range 2.52→1.29 and 2.22→1.14 dB. Maximum fitted pitch change below 0.21 cents. Authored curve, attacks, lower PCM, checkpoints and incremental mix preserved.",
+    "unverified": "Perceived naturalness, intelligibility, broader languages, real time and external engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vibrato_level.py. Compare sustained vowels for high-register harmonic imbalance across both profiles."
+  },
   "offlineSingingZBlend": {
     "branch": "develop",
     "verifiedCommit": "a6a94798dab3550dc76472430c593369e35fd854",
