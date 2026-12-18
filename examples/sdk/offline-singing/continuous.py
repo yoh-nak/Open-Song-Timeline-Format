@@ -94,7 +94,8 @@ def glottal_pulse(phase, air, softness=0.):
 
 # Resonance centers and attenuation of the three oral resonators.
 NASALS = {"m": ((275, 1040, 2480), (.38, .59, .36)),
-          "n": ((300, 1740, 2740), (.38, .39, .31))}
+          "n": ((300, 1740, 2740), (.38, .39, .31)),
+          "ɴ": ((285, 1190, 2310), (.32, .63, .375))}
 NASAL_FRAMES = 1152  # Up to 24 ms of closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
@@ -140,7 +141,7 @@ SLIDE_FRAMES = RATE * 72 // 1000
 
 
 def _syllable_slide(left, right, notes, curves, vowels):
-    """Approach the next pitch only across two different, contiguous vowels."""
+    """Approach the next pitch only across different contiguous vowels or a sung nasal."""
     stop = left["endFrame"]
     if (right["startFrame"] != stop or left["unit_id"] == right["unit_id"]
             or left["symbol"] == right["symbol"]
@@ -414,6 +415,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     z_slide = state_format.endswith("+z-slide/1")
     state_format = state_format.removesuffix("+z-slide/1")
     nasal_slide = state_format.endswith("+nasal-slide/1")
+    sung_phones = set(vowels) | ({"ɴ"} & nasals.keys())
     slide_phones = set(nasals) if nasal_slide else set()
     if z_slide:
         slide_phones.add("z")
@@ -623,7 +625,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         motion = None
         continue_motion = False
         fast_power = smooth_power = mean_power = 0.
-        if vibrato and symbol in vowels:
+        sustained = symbol in sung_phones
+        if vibrato and sustained:
             if vibrato_join:
                 saved = history[motion_index:motion_index+7]
                 motion, continue_motion = _held_vibrato(
@@ -781,8 +784,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         outgoing = 100*delta
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 glide, interval = _legato(event, following, notes, curves)
-            if caps.get("syllableSlide") and not (glide or repeat_out or nasal):
-                glide, interval = _syllable_slide(event, following, notes, curves, vowels)
+            if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
+                glide, interval = _syllable_slide(event, following, notes, curves, sung_phones)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
@@ -1178,7 +1181,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     noise = white
             if dynamics:
                 sample *= _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
-                                        symbol in vowels, ending, shape_hold, end_weight, breath_mix)
+                                        sustained, ending, shape_hold, end_weight, breath_mix)
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
             if repeat_out and frame >= stop-1152:
@@ -1243,6 +1246,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--nasal-m", action="store_true",
                         help="support voiced IPA m with eased lip closure and opening")
+    parser.add_argument("--mora-nasal", action="store_true",
+                        help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
     parser.add_argument("--vibrato", action="store_true",
@@ -1269,7 +1274,7 @@ if __name__ == "__main__":
     parser.add_argument("--nasal-blend", action="store_true",
                         help="crossfade fixed nasal and vowel resonances on release")
     parser.add_argument("--nasal-closure", action="store_true",
-                        help="crossfade into fixed nasal resonances before m or n")
+                        help="crossfade into fixed nasal resonances before m, n or ɴ")
     parser.add_argument("--velar-k", action="store_true",
                         help="add timed IPA k with closure, burst and vowel-conditioned release")
     parser.add_argument("--palatal-k", action="store_true",
@@ -1375,12 +1380,12 @@ if __name__ == "__main__":
         parser.error("--palatal-k requires --velar-k")
     if args.velar_k and not args.glottal:
         parser.error("--velar-k requires --glottal")
-    if args.nasal_closure and not (args.nasal_m or args.nasal_n):
-        parser.error("--nasal-closure requires --nasal-m or --nasal-n")
-    if args.nasal_blend and not (args.nasal_m or args.nasal_n):
-        parser.error("--nasal-blend requires --nasal-m or --nasal-n")
-    if args.nasal_slide and not (args.nasal_m or args.nasal_n):
-        parser.error("--nasal-slide requires --nasal-m or --nasal-n")
+    if args.nasal_closure and not (args.nasal_m or args.nasal_n or args.mora_nasal):
+        parser.error("--nasal-closure requires --nasal-m, --nasal-n or --mora-nasal")
+    if args.nasal_blend and not (args.nasal_m or args.nasal_n or args.mora_nasal):
+        parser.error("--nasal-blend requires --nasal-m, --nasal-n or --mora-nasal")
+    if args.nasal_slide and not (args.nasal_m or args.nasal_n or args.mora_nasal):
+        parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
     if args.short_vowels and not args.vowel_blend:
@@ -1403,6 +1408,8 @@ if __name__ == "__main__":
         parser.error("--aspirate requires --glottal")
     if args.vibrato and not args.glottal:
         parser.error("--vibrato requires --glottal")
+    if args.mora_nasal and not args.glottal:
+        parser.error("--mora-nasal requires --glottal")
     if args.nasal_n and not args.glottal:
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
@@ -1436,9 +1443,11 @@ if __name__ == "__main__":
     if args.fricative_z:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-fricative-z/1",
                     supportedIPA=[*caps["supportedIPA"], "z"])
-    enabled = [s for s in NASALS if getattr(args, "nasal_" + s)]
+    enabled = [s for s in ("m", "n") if getattr(args, "nasal_" + s)]
+    if args.mora_nasal:
+        enabled.append("ɴ")
     if enabled:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasal-" + "".join(enabled) + "/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasal-" + "".join(enabled).replace("ɴ", "N") + "/1",
                     supportedIPA=[*caps["supportedIPA"], *enabled],
                     timing=dict(caps["timing"], lookaheadFrames=max(NASAL_FRAMES, caps["timing"]["lookaheadFrames"])))
     for enabled, name, phone in ((args.aspirate, "aspirate", "h"), (args.bilabial, "bilabial", "ɸ"),
