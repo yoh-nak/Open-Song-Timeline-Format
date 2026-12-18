@@ -202,6 +202,7 @@ K_RELEASE = RATE * 32 // 1000
 T_RELEASE = RATE * 22 // 1000
 TS_RELEASE = RATE * 76 // 1000
 LIP_BAND = _friction_band(3200, 4100)
+Z_TRACT = (360, 1750, 2800)
 S_BANDS = (_friction_band(5700, 2200), _friction_band(8800, 3400))
 PALATAL_BANDS = (_friction_band(3350, 1600), _friction_band(5400, 2250))
 
@@ -296,7 +297,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if shaped_s and symbol in vowels:
             breath = min(576, history[0] // 2, (stop - start) // 2)
         sh = symbol == "ɕ"
-        if sh or (shaped_s and symbol == "s"):
+        voiced_z = symbol == "z"
+        if sh or voiced_z or (shaped_s and symbol == "s"):
             # Local filters start and end inside the consonant. Checkpoints
             # always resume on a phoneme boundary, never within this filter.
             low1 = low2 = high1 = high2 = white1 = white2 = 0.
@@ -352,6 +354,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     target = vowels.get(following["symbol"])
                     if target:
                         air_out = transition
+        if voiced_z:
+            # Retain glottal phase through the constriction. Open the tract
+            # only for an adjacent vowel inside the existing 18 ms lookahead.
+            source = Z_TRACT
+            transition = min(864, (stop-start)//2)
+            if ordinal + 1 < len(events):
+                following = events[ordinal+1]
+                if following["startFrame"] == stop and following["alphabet"] == "ipa":
+                    target = vowels.get(following["symbol"])
         if sh and target:
             target = vowels["i"]
             air_out = min(air_out, RATE*12//1000)
@@ -391,7 +402,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 glide, interval = _syllable_slide(event, following, notes, curves, vowels)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
-                if next_symbol in air_phones:
+                if next_symbol == "z" and "z" in caps["supportedIPA"]:
+                    transition = min(864, (stop-start)//2)
+                    target = Z_TRACT
+                elif next_symbol in air_phones:
                     release = min(720, (stop-start)//2)
                 elif next_symbol in nasals or (nasal and next_symbol in vowels):
                     # Coarticulate only with a supported, contiguous voiced segment.
@@ -409,7 +423,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Never borrow from an earlier phone or attenuate the whole vowel.
                     release = min(ahead, caps["preSReleaseFrames"], (stop-start)//2)
         ending = 0
-        if glottal and (symbol in vowels or nasal) and (
+        if glottal and (symbol in vowels or nasal or voiced_z) and (
                 ordinal + 1 == len(events) or events[ordinal+1]["startFrame"] > stop):
             release = min(864, (stop-start)//2)
             if dynamics:
@@ -585,16 +599,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= .48 / math.sqrt(.0225 + power)
             if lip or plosive or sh:
                 sample += friction
-            if symbol == "s" and frame < end:
+            if voiced_z and frame < stop:
+                # Modulate turbulent flow with the same pulse as the voiced component.
+                closure = _ease(min((frame-start+1)/rise, (stop-frame)/fall))
+                sample *= 1 - .66*closure
+            if (symbol == "s" or voiced_z) and frame < end:
                 seed = (1664525*seed + 1013904223) & 0xffffffff
                 white = seed / 2**31 - 1
-                if shaped_s:
+                if shaped_s or voiced_z:
                     difference = white - white2
                     white2, white1 = white1, white
                     low1, low2 = la*low1 - lb*low2 + lc*difference, low1
                     high1, high2 = ha*high1 - hb*high2 + hc*difference, high1
                     t = min(1., (frame-start+1)/rise, (stop-frame)/fall)
-                    sample += .31 * (low1 + .72*high1) * t*t*(3 - 2*t)
+                    level = .21 * (1 + .25*drive) if voiced_z else .31
+                    sample += level * (low1 + .72*high1) * t*t*(3 - 2*t)
                 else:
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
@@ -682,7 +701,11 @@ if __name__ == "__main__":
                         help="render a single timed IPA t͡ɕ with palatal release")
     parser.add_argument("--fricative-sh", action="store_true",
                         help="render timed IPA ɕ with continuous palatal friction")
+    parser.add_argument("--fricative-z", action="store_true",
+                        help="render timed IPA z with voiced alveolar friction")
     args = parser.parse_args()
+    if args.fricative_z and not args.glottal:
+        parser.error("--fricative-z requires --glottal")
     if args.fricative_sh and not args.glottal:
         parser.error("--fricative-sh requires --glottal")
     if args.affricate_tch and not args.glottal:
@@ -747,6 +770,9 @@ if __name__ == "__main__":
     if args.legato:
         caps = dict(caps, engineId="glottal-legato-" + caps["engineId"].removeprefix("glottal-"),
                     timing=dict(caps["timing"], lookaheadFrames=LEGATO_FRAMES))
+    if args.fricative_z:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-fricative-z/1",
+                    supportedIPA=[*caps["supportedIPA"], "z"])
     enabled = [s for s in NASALS if getattr(args, "nasal_" + s)]
     if enabled:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasal-" + "".join(enabled) + "/1",

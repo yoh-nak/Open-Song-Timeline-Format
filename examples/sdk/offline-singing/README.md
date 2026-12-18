@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[IPA z · 有声摩擦音 / Voiced fricative / Fricativa sonora / 浊擦音](fricative-z.md)
+
 [IPA ɕ · し / Palatal fricative / Fricativa palatal / 龈腭擦音](fricative-sh.md)
 
 [IPA t͡ɕ · ち / Palatal affricate / Africada palatal / 龈腭塞擦音](affricate-tch.md)
