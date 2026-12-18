@@ -140,6 +140,17 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLegato": {
+    "branch": "develop",
+    "verifiedCommit": "138f45965bf5359f3030e9e88a6ba44aa2494043",
+    "scope": "OSTF 6.0.0 experimental offline-singing/0.2 --glottal --legato in examples/sdk/offline-singing/continuous.py",
+    "guide": "examples/sdk/offline-singing/legato.md",
+    "goal": "Intelligible natural singing with smooth pitch transitions, consonants, breath and dynamics. Assess matched listening examples separately from pitch, timing, singer switching and stem reuse.",
+    "checks": "Windows check_legato.py, check_glottal.py, check_melisma_selection.py and check_pitch_plan.py passed. CLI WAV and local links checked.",
+    "result": "Measured rising and falling pitch at two note joins, up to 48 ms lookahead. Multi-point controls unchanged. Edited PCM and checkpoints matched fresh render. Lead previews RMS matched.",
+    "unverified": "Listening evaluation pending. General language accuracy, commercial engines and real-time operation unverified.",
+    "next": "Run python examples/sdk/offline-singing/check_legato.py with sdk/python/src on PYTHONPATH. Improve the s-to-vowel transition with matched listening examples and preserved timing."
+  },
   "offlineSingingGlottal": {
     "branch": "develop",
     "verifiedCommit": "32ca8f8a269c8a31f1c981e43a7682eb47f7eaef",
