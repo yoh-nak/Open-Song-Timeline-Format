@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[風の歌の /z/](../examples/sdk/offline-singing/wind-song.md) を develop の 1cd774005 で検証。下声の推定範囲修正後に check_wind_song.py が通過。check_z_slide.py、check_z_blend.py も通過。8点で最大音程差が縮小、36点再開と差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py wind-demo を実行し、下声の「ぜ」の音量上昇を窓位置を変えて確認。
+
 [風の歌の音程移行](../examples/sdk/offline-singing/wind-song.md) を develop の 24c6d6039 で検証。check_wind_song.py、check_nasal_slide.py、check_nasal_curve.py が通過。主旋律3種の /m/ で10 ms ごとの最大音程差は 1.65–1.80 → 0.59–0.73 半音。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py wind-demo を実行し、両言語の /z/ を測定。
 
 [風の歌の鼻音](../examples/sdk/offline-singing/wind-song.md) を develop の 91aaba9ee で検証。check_wind_song.py で主旋律3種の /m/ 入口6点の音量差が縮小。下声再利用、20点再開、差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py を実行し、鼻音前後の音程を測定。

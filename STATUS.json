@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWindZ": {
+    "branch": "develop",
+    "verifiedCommit": "1cd774005c17313469a09808bd9ea6468e6524b0",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/wind_song.py both voices --z-slide",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_wind_song.py passed after widening the lower Japanese pitch estimator range. check_z_slide.py and check_z_blend.py passed. 36 resumes, fresh versus partial mix, 3 leads and one lower part. Verified links, WAV names and table against measurements.json.",
+    "result": "Eight smaller peak 10 ms pitch steps. Lower musique 6.11 to 1.44 semitones. 4–12 kHz share after change 9.5–23.3%. Around 4 dB rise in adjacent 5 ms windows at lower ze release merits investigation.",
+    "unverified": "Listening, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_wind_song.py wind-demo and measure ze release over multiple window alignments."
+  },
   "offlineSingingWindSlide": {
     "branch": "develop",
     "verifiedCommit": "24c6d60399c9ec06d4faf90aca31e70f1bb3dcbc",
