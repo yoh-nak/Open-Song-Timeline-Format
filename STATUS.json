@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingDeepCarry": {
+    "branch": "develop",
+    "verifiedCommit": "bb14d1581276b303f6119b4f601630ea0d9b77e9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --deep-carry",
+    "guide": "examples/sdk/offline-singing/deep-carry.md",
+    "checks": "check_deep_carry.py passed including the 300 ms renderer probe, exact restarts, lower reuse and incremental mix. check_upper_carry.py passed before the deep-only release adjustment. Checked 20 peak controls, guide links, measurements and WAV identity across short-note runs.",
+    "result": "F4 to C5 RMS ranges 7.93 to 2.38 and 5.59 to 2.64 dB. Seven smaller ranges, 23 unchanged. Maximum raw pitch fit delta 21.53 cents, normalized 0.299 cents, zero crossings unchanged. A4 to E5 still spans 7.23/8.05 dB.",
+    "unverified": "Listening, automatic reading, general language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_deep_carry.py high-demo. Inspect A4 to E5 harmonic redistribution and compare timbre and pitch stability."
+  },
   "offlineSingingUpperCarry": {
     "branch": "develop",
     "verifiedCommit": "9fcf031cffcc6c9b5c3e8aad69603a97c9f99d2a",
