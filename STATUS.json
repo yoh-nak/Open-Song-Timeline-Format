@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBriefSlide": {
+    "branch": "develop",
+    "verifiedCommit": "ef5b7d503e84f41b739932af9092ee5784715209",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --syllable-slide --close-join --vowel-blend",
+    "guide": "examples/sdk/offline-singing/brief-slide.md",
+    "checks": "check_brief_slide.py, check_slide_close.py and check_syllable_slide.py passed. Checked links, anchors and measurements.json.",
+    "result": "75 ms u i u, MIDI 81/79/81, 2 profiles. Eight 100 ms threshold probes: max fundamental level step 29.566 to <0.002 dB and estimated pitch step 108 cents to undetected at 4-cent resolution. Four 60 ms probes <0.044 dB. Restart, partial edit and harmony reuse matched fresh render.",
+    "unverified": "Listening, language coverage, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_brief_slide.py. Measure s release and short vowel entry."
+  },
   "offlineSingingSlideClose": {
     "branch": "develop",
     "verifiedCommit": "e3e27c43e41b29f53806fbca8c09550333eae29b",
