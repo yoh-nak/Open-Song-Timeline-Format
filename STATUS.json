@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelBlend": {
+    "branch": "develop",
+    "verifiedCommit": "06df5d51fcd23f9cd61a20f4448c04824a93a503",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 experimental examples/sdk/offline-singing/continuous.py --glottal --vowel-blend",
+    "guide": "examples/sdk/offline-singing/vowel-blend.md",
+    "checks": "examples/sdk/offline-singing/check_vowel_blend.py, check_nasal_blend.py and check_reentry_slide.py passed. Verified guide links, anchors and values against measurements.json.",
+    "result": "Native i to y excess level variation down 5.33 to 0.29 dB, up 3.74 to 0.00 dB. Following y to ɛ 9.08 to 1.11 and 8.50 to 1.13 dB. Verified pitch, four resumes, exclusions, unchanged harmony and exact partial mix.",
+    "unverified": "Listening, lexical tone, general language support, real time and third-party engines. No public API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_vowel_blend.py. Measure one-frame edits near the short-vowel thresholds and remove abrupt switches in tract blending."
+  },
   "offlineSingingReentrySlide": {
     "branch": "develop",
     "verifiedCommit": "a9d578381caa8ad50bd52a230f2127505eddc6d4",
