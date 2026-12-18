@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNativeCurve": {
+    "branch": "develop",
+    "verifiedCommit": "39c1982111342c7e9dd4f9e47a977cae03f12ed2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-join",
+    "guide": "examples/sdk/offline-singing/native-curve.md",
+    "checks": "check_native_curve.py and check_mixed_curve.py passed. Reverse renderer probe y to i and explicit reattack controls passed. Measured table and guide links checked.",
+    "result": "Five-language fixture, extended and compact-wide. Seven-window F0 range at i to y fell 15.29 to 1.56 and 18.24 to 1.03 dB. H2 minus H4 contrast retained. Two resumes and partial mixes matched fresh after a 1-cent edit.",
+    "unverified": "Listening, pronunciation accuracy, external engines and real time. No SDK API or specification change.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_native_curve.py. Examine upper harmonic dips during high i to y transitions."
+  },
   "offlineSingingMixedCurve": {
     "branch": "develop",
     "verifiedCommit": "bad298b8970d05aa84a80e7084aeffa108726d3b",
