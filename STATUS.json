@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTiming": {
+    "branch": "develop",
+    "verifiedCommit": "415018cf866bfc0d7cefc1e4c0ce42c41c243735",
+    "scope": "Optional host policy ipa-choice/2 with explicit single-note timing, unchanged Core 6.0.0 and offline-singing/0.2",
+    "guide": "examples/sdk/offline-singing/timing.md",
+    "checks": "Windows Python and Node: check_timing.py, check_choices.py, check_mapping.py, check_lookahead.py, check_continuous.py, check_range.py, check_negotiation.py, check.py, strict CLI WAV comparison and guide relative links",
+    "result": "Two 3000-frame consonants at 48 kHz. Tempo-boundary split 12000 + 24000 frames; 39000-frame merge with pre-roll. Both stems matched full renders and removing the settings restored original mix.",
+    "unverified": "Automatic durations, multi-note repartition, naturalness, external engines and real time",
+    "next": "Run python examples/sdk/offline-singing/check_timing.py with sdk/python/src on PYTHONPATH. Test explicit note ownership across melismatic alternatives."
+  },
   "offlineSingingChoices": {
     "branch": "develop",
     "verifiedCommit": "2e6eeead7813d02f2859a3bcefa921d1f1b3c56e",
