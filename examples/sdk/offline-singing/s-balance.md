@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --s-release
 
+[連続する s / Repeated s / Serie de s / 连续的 s](s-chain.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_s_balance.py) · [Engine](continuous.py) · [Release](s-release.md) · [Index](README.md)

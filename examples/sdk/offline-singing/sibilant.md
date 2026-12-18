@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --glottal --sibilant
 
+[連続する s / Repeated s / Serie de s / 连续的 s](s-chain.md)
+
 [s の末尾 / End of s / Final de s / s 的尾部](s-release.md)
 
 [s と母音の共鳴 / s and vowel resonance / s y resonancia / s 与元音共鸣](sibilant-support.md)

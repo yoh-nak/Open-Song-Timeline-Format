@@ -951,6 +951,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             (la, lb, lc), (ha, hb, hc) = PALATAL_BANDS if sh else S_BANDS
             rise = min(480 if sh else 336, (stop - start) / 2)
             fall = min(576 if sh else 288, (stop - start) / 2)
+            if symbol == "s" and caps.get("linkedS"):
+                # The incoming filter state is also present on a resumed s.
+                # Keep the isolated attack after a reset or a silent tail.
+                residual = math.hypot(y1, y2, z1, z2, w1, w2)
+                rise -= _ease(residual/.004)*max(0., rise-RATE*.0025)
         s_release = 0
         if (symbol == "s" and caps.get("sRelease") and ordinal+1 < len(events)
                 and event.get("namespace") is None):
@@ -2541,6 +2546,8 @@ if __name__ == "__main__":
     if args.s_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-srelease2/1",
                     sRelease=True, sReleaseBalance=True)
+    if args.sibilant and args.soft_s:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-linked/1", linkedS=True)
     if args.sibilant:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-sibilant/1")
     if args.close_support:

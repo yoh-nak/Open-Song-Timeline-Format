@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[連続する s / Repeated s / Serie de s / 连续的 s](s-chain.md)
+
 [弱い母音への移行 / Quiet vowel onsets / Inicio suave / 轻起音](s-balance.md)
 
 [s の末尾 / End of s / Final de s / s 的尾部](s-release.md)
