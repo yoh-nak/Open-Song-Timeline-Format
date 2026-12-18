@@ -114,6 +114,33 @@ def check_z(root, source, label, name, i, job, x):
     return rows
 
 
+def check_release(root, name, i, job, states, x):
+    caps = dict(job["capabilities"])
+    assert caps.pop("zReleaseLevel") and "-zblend2" in caps["engineId"]
+    caps["engineId"] = caps["engineId"].replace("-zblend2", "-zblend")
+    prior = render(job, caps, PROFILES[name])
+    assert prior["checkpoints"] == states
+    old = samples(base64.b64decode(prior["audio"]))
+    end = job["phonemes"][10]["endFrame"]-job["pcm"]["startFrame"]
+    # Only the final 30 ms of Japanese z should change in this score.
+    assert old[:end-1440+1] == x[:end-1440+1] and old[end-1:] == x[end-1:]
+    compare(root / (("lower" if i else name)+"-release-ab.wav"), [old, x])
+
+    def peak(audio, width):
+        # Adjacent RMS windows with all whole-millisecond alignments.
+        w = width*48
+        return max(db(audio, t, w)-db(audio, t-w, w)
+                   for t in range(end-1536+w, end+288, 48))
+
+    rows = []
+    for width in (4, 5, 8, 10, 12):
+        a, b = peak(old, width), peak(x, width)
+        assert b < a
+        rows.append(dict(ms=width, beforeDb=a, afterDb=b))
+    print(name, i, "release", rows, flush=True)
+    return rows
+
+
 def verify(root):
     source = wind()
     try:
@@ -178,6 +205,7 @@ def verify(root):
         key = "lower" if i else label
         tracks[key] = x
         metrics[key] = dict(maxErrorHz=max(errors), highToLowDb=ratios)
+        metrics[key]["release"] = check_release(root, name, i, job, states, x)
         metrics[key]["z"] = check_z(root, source, label, name, i, job, x)
         if not i:
             metrics[key]["slide"] = check_slide(root, source, label, name, job, backing, x)

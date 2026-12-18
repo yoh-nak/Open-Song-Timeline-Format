@@ -39,13 +39,22 @@ fr    Oh, tu es ma mu sique
 
 | /z/ · A → B | かぜ · semitones / 10 ms | musique · semitones / 10 ms | かぜ · 4–12 kHz (%) | musique · 4–12 kHz (%) |
 |---|---:|---:|---:|---:|
-| extended-z-ab.wav | 2.67 → 1.01 | 3.53 → 1.51 | 26.4 → 23.3 | 11.9 → 9.5 |
-| compact-z-ab.wav | 2.60 → 1.21 | 3.62 → 1.42 | 24.4 → 22.0 | 12.7 → 10.4 |
-| compact-wide-z-ab.wav | 2.60 → 1.21 | 3.63 → 1.42 | 24.4 → 22.0 | 11.9 → 9.6 |
+| extended-z-ab.wav | 2.67 → 0.98 | 3.53 → 1.51 | 26.4 → 23.3 | 11.9 → 9.5 |
+| compact-z-ab.wav | 2.60 → 1.19 | 3.62 → 1.42 | 24.3 → 22.0 | 12.7 → 10.4 |
+| compact-wide-z-ab.wav | 2.60 → 1.19 | 3.63 → 1.42 | 24.3 → 22.0 | 11.9 → 9.6 |
 | lower-z-ab.wav | 1.88 → 1.00 | 6.11 → 1.44 | 17.9 → 18.5 | 12.2 → 16.4 |
+
+| ぜ · Δ dB · A → B | 4 ms | 5 ms | 8 ms | 10 ms | 12 ms |
+|---|---:|---:|---:|---:|---:|
+| extended-release-ab.wav | 3.42 → 2.60 | 4.02 → 3.07 | 5.42 → 4.20 | 6.33 → 5.09 | 7.07 → 5.90 |
+| compact-release-ab.wav | 3.73 → 2.80 | 4.39 → 3.34 | 5.62 → 4.37 | 6.55 → 5.14 | 7.05 → 5.76 |
+| compact-wide-release-ab.wav | 3.73 → 2.80 | 4.39 → 3.34 | 5.62 → 4.37 | 6.55 → 5.14 | 7.05 → 5.76 |
+| lower-release-ab.wav | 2.37 → 2.21 | 3.98 → 3.79 | 3.44 → 3.34 | 4.32 → 4.13 | 4.49 → 4.37 |
 
 <a id="ja"></a>
 ## 日本語
+
+「ぜ」の強弱は release-ab.wav で終わる4ファイルで比較できます。全長の RMS を揃え、旧版、0.5 秒の無音、新版の順です。--z-blend の新版 zblend2 は母音直前の最大 32 ms を検査し、最初と最後の 8 ms で 6.5 dB を超えて強まり、中間の音量が直線的な上昇より低いときだけ最大 ±2 dB 補正します。旧キャッシュは再生成してください。表は隣り合う区間の RMS 上昇の最大値です。測定位置を 1 ms ずつ動かしました。この曲で変わったのは「ぜ」の子音の最後の 30 ms の範囲だけです。
 
 「かぜ」の /z/ は 60 ms、「musique」の /z/ は 75 ms です。両声部で --z-slide を有効にしました。表の比較音源では各声部の全長の RMS を揃え、旧版、0.5 秒の無音、新版の順に収録しています。音程が滑らかにつながるか、摩擦音が母音に埋もれないかを聴き比べます。/z/ の表は開始前 20 ms から開始後 90 ms までの 10 ms ごとの最大音程差と、開始後 20～40 ms の 4～12 kHz の電力比です。周期推定にだけ 31 サンプルの移動平均を2回使いました。高域の比率は子音の明瞭さを保証しません。
 
@@ -62,6 +71,8 @@ wind.ostf の歌詞と発音は共通です。lead.json で主旋律に限り第
 <a id="en"></a>
 ## English
 
+The four files ending in release-ab.wav compare whole-part RMS matched takes with 0.5 s of silence between old and new. Rebuild old caches. With --z-blend, zblend2 checks up to 32 ms before the vowel. It applies at most ±2 dB when the first and last 8 ms differ by a rise over 6.5 dB and the midpoint trails a linear dB ramp. The table shows peak adjacent RMS increases at 1 ms hops. Only samples within the last 30 ms of Japanese /z/ changed in this score.
+
 The /z/ lasts 60 ms in かぜ and 75 ms in musique. Both parts use --z-slide. Each comparison matches whole-part RMS and plays A, a 0.5 s gap, then B. Listen for pitch continuity and audible friction. The /z/ table gives peak adjacent pitch change every 10 ms from −20 to +90 ms around onset, and the 4–12 kHz power share at +20 to +40 ms. Two 31-sample moving averages apply only to period estimation. Band share cannot establish intelligibility.
 
 In extended-slide-ab.wav, compact-slide-ab.wav and compact-wide-slide-ab.wav both takes use nasal support. Only B adds --nasal-slide across the 75 ms /m/. Whole-lead RMS is matched with a 0.5 s gap. The /m/ pitch table gives the largest adjacent change in period-based pitch estimates every 10 ms from −20 to +90 ms around /m/ onset. Changing resonances can bias the estimate.
@@ -77,6 +88,8 @@ Checks covered 31 phone intervals per voice, unchanged backing reuse, resuming a
 <a id="es"></a>
 ## Español
 
+Los cuatro archivos terminados en release-ab.wav comparan la versión anterior y la nueva con RMS global igualado y 0,5 s de silencio. Regenere la caché. Con --z-blend, zblend2 analiza hasta 32 ms antes de la vocal. Corrige como máximo ±2 dB si el nivel sube más de 6,5 dB entre los primeros y últimos 8 ms y el centro queda por debajo de una rampa lineal en dB. La tabla indica la subida máxima entre ventanas RMS contiguas desplazadas cada 1 ms. Solo cambiaron muestras dentro de los últimos 30 ms de la /z/ japonesa.
+
 La /z/ dura 60 ms en かぜ y 75 ms en musique. Ambas voces usan --z-slide. Cada comparación iguala el RMS de toda la voz y reproduce A, una pausa de 0,5 s y B. Escuche la continuidad tonal y la fricción. La tabla de /z/ muestra el máximo salto entre estimaciones cada 10 ms de −20 a +90 ms respecto al inicio y la proporción de potencia entre 4 y 12 kHz de +20 a +40 ms. Dos medias móviles de 31 muestras se aplican solo al estimar el período. La proporción no garantiza la inteligibilidad.
 
 En extended-slide-ab.wav, compact-slide-ab.wav y compact-wide-slide-ab.wav ambas tomas refuerzan la nasal. Solo B añade --nasal-slide durante los 75 ms de /m/. Se igualó el RMS total con una pausa de 0,5 s. La tabla de tono de /m/ muestra el mayor salto entre estimaciones de tono por período cada 10 ms, de −20 a +90 ms respecto al inicio de /m/. Los cambios de resonancia pueden sesgar la medida.
@@ -91,6 +104,8 @@ Se verificaron 31 intervalos por voz, la reutilización de la segunda voz, la re
 
 <a id="zh"></a>
 ## 简体中文
+
+四个以 release-ab.wav 结尾的文件按全段 RMS 匹配，先播放旧版，静音 0.5 秒后播放新版。请重新生成旧缓存。启用 --z-blend 时，zblend2 检查元音前最多 32 毫秒。仅在首尾各 8 毫秒之间上升超过 6.5 dB，且中点低于线性分贝斜坡时，才进行最多 ±2 dB 的调整。表中为每次移动 1 毫秒测得的相邻窗口最大 RMS 增幅。此曲只有日语 /z/ 最后 30 毫秒内的采样发生了变化。
 
 「かぜ」和「musique」中的 /z/ 分别长 60 和 75 毫秒。两个声部均启用 --z-slide。各组按整个声部的 RMS 匹配，依次播放旧版、0.5 秒静音和新版。请听辨音高是否连贯、摩擦声是否清晰。/z/ 表列出起点前 20 毫秒到起点后 90 毫秒之间每隔 10 毫秒的最大相邻音高差，以及起点后 20 至 40 毫秒内 4～12 kHz 功率占比。仅估算周期时使用两次 31 个采样点的移动平均。高频占比无法证明发音清晰。
 

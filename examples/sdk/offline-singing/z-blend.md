@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Engine](continuous.py) · [Test](check_z_blend.py) · [Pitch](z-slide.md) · [Index](README.md)
+[Engine](continuous.py) · [Test](check_z_blend.py) · [Pitch](z-slide.md) · [Index](README.md) · [「ぜ」の強弱 / Release level / Nivel final / 尾部音量](wind-song.md)
 
 <a id="ja"></a>
 ## 日本語

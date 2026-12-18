@@ -490,6 +490,35 @@ def _support_air_tail(audio, end, length):
         struct.pack_into("<h", audio, 2*(start+i), round(sample*(1+(gain-1)*weight)))
 
 
+def _ease_z_release(audio, end, span):
+    """Spread a concentrated vowel opening over the final voiced friction."""
+    window = RATE*8//1000
+    if span <= 2*window:
+        return
+    x = struct.unpack_from(f"<{span}h", audio, 2*(end-span))
+    power = [0]
+    for v in x:
+        power.append(power[-1]+v*v)
+    levels = [10*math.log10(max(1, power[i+window]-power[i]))
+              for i in range(span-window+1)]
+    rise = levels[-1]-levels[0]
+    lag = (levels[0]+levels[-1])/2-levels[len(levels)//2]
+    amount = _ease((rise-6.5)/2)*_ease(lag/.5)*_ease((span-2*window)/window)
+    if not amount:
+        return
+    # Fit a gradual rise in dB, averaging over several cycles before
+    # applying the correction. Leave both endpoint samples untouched.
+    cuts = [0.]
+    for i, level in enumerate(levels):
+        target = levels[0]+rise*i/(span-window)
+        cuts.append(cuts[-1]+max(-2., min(2., target-level)))
+    for i, sample in enumerate(x):
+        lo, hi = max(0, i-window), min(len(levels), i+1)
+        edge = _ease(min(i, span-1-i)/window)
+        gain = amount*edge*(cuts[hi]-cuts[lo])/(hi-lo)
+        struct.pack_into("<h", audio, 2*(end-span+i), round(sample*10**(gain/20)))
+
+
 def _ease_tap_rise(audio, start, length):
     """Limit resonance buildup while the tongue approaches a voiced tap."""
     window = RATE*8//1000
@@ -2112,6 +2141,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if timed_stop and burst_at <= frame < stop:
                 stop_reference.append(24000*math.tanh(dry_stop*(phrase_gain if dynamics else 1.))*fade)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if voiced_z and z_blend and target and caps.get("zReleaseLevel"):
+            _ease_z_release(audio, stop-origin, int(opening_span))
         if tap_from and caps.get("tapLevel"):
             _ease_tap_rise(audio, start-origin, contact_start-start)
         if timed_voiced:
@@ -2606,7 +2637,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
     if args.z_blend:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend2/1", zReleaseLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))
     if args.close_join:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closejoin4/1", plainPair=True,
