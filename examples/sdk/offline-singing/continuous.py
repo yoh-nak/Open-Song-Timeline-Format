@@ -356,23 +356,31 @@ def _vibrato_window(event, note, curve, voice):
     return start + RATE * 260 // 1000, end, rate, phase
 
 
-def _matching_pitch(left, right, curves):
+def _matching_pitch(left, right, curves, allow_plain=False):
     """Compare the left limit and right onset in absolute cents."""
     a, b = curves.get(left["id"]), curves.get(right["id"])
     if not a or not b:
-        return False
+        if not allow_plain or not (a or b):
+            return False
     for note, curve in ((left, a), (right, b)):
+        if not curve:
+            continue
         points = curve["points"]
         if points[0]["frame"] != note["startFrame"] or points[-1]["frame"] > note["endFrame"]:
             return False
-    last = a["points"][-1]
-    # A step exactly at note-off is outside the half-open gate.
-    if a["interpolation"] == "step" and last["frame"] == left["endFrame"]:
-        last = a["points"][-2]
-    return 100*left["midi"] + last["value"] == 100*right["midi"] + b["points"][0]["value"]
+    # A missing curve on a held note contributes zero cents. Never add a
+    # synthetic curve to the request or change the authored interpolation.
+    departure = 100*left["midi"]
+    if a:
+        last = a["points"][-1]
+        # A step exactly at note-off is outside the half-open gate.
+        if a["interpolation"] == "step" and last["frame"] == left["endFrame"]:
+            last = a["points"][-2]
+        departure += last["value"]
+    return departure == 100*right["midi"] + (b["points"][0]["value"] if b else 0)
 
 
-def _held_end(events, index, notes, curves, repeats, limit, join_curves=False):
+def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, plain_hold=False):
     event = events[index]
     end = min(event["endFrame"], notes[event["resolvedNoteId"]]["endFrame"])
     left = event
@@ -383,7 +391,7 @@ def _held_end(events, index, notes, curves, repeats, limit, join_curves=False):
             break
         prev_note, next_note = notes[left["resolvedNoteId"]], notes[right["resolvedNoteId"]]
         if prev_note["id"] in curves or next_note["id"] in curves:
-            if not join_curves or not _matching_pitch(prev_note, next_note, curves):
+            if not join_curves or not _matching_pitch(prev_note, next_note, curves, plain_hold):
                 break
         elif (prev_note["midi"] != next_note["midi"]
               and not _legato(left, right, notes, curves)[0]):
@@ -1258,7 +1266,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             close_elapsed = history[high_index]
             close_start -= close_elapsed
             limit = max(close_start+RATE//10, stop+RATE*30//1000)
-            close_end, close_last = _held_end(events, ordinal, notes, curves, repeat_ids, limit, join_curves)
+            close_end, close_last = _held_end(events, ordinal, notes, curves, repeat_ids, limit,
+                                              join_curves, caps.get("plainHold", False))
             if not dynamics and not phrase_join:
                 swell_start, swell_end, last_gate = close_start, close_end, close_last
             # A separate lyric with a marked reattack has its own voiced dip.
@@ -2445,8 +2454,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortclose/1",
                     shortCloseSupport=True)
     if args.curve_join:
-        suffix = "-curveblend3/1" if args.vowel_blend else "-curvejoin3/1"
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, curveJoin=True)
+        suffix = "-curveblend4/1" if args.vowel_blend else "-curvejoin4/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
+                    curveJoin=True, plainHold=True)
     if args.close_join:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),

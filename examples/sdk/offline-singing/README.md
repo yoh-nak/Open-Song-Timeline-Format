@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[音程を保つ区間 / Held pitch / Altura sostenida / 保持音高](bend-hold.md)
+
 [短い高音の母音 / Short high vowels / Vocales agudas breves / 短高音元音](short-close.md)
 
 [4言語の鼻音 / Mixed-language nasals / Nasales en cuatro idiomas / 四种语言的鼻音](mixed-nasal.md)

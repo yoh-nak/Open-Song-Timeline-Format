@@ -37,7 +37,7 @@ compact-wide | 18.24 | 1.03 | -0.90 | 12.82 | 1.00
 
 Compare the RMS-matched leads for a break or loss of vowel contrast. The table uses unmatched audio and a local pitch search in 2-cent steps. H2−H4 is the second harmonic level minus the fourth. It measures a spectral difference. Perceptual identity and naturalness await listening.
 
-With --curve-join, contiguous distinct IPA vowels at a note boundary can share the low resonator if both last at least 100 ms, F1 is below 400 Hz and either --vowel-blend is active or 0.8 × F2 reaches 820 Hz for each. Both pitch curves must meet exactly. Namespace overrides and marked reattacks exclude this transition. The low resonance gain follows the new F1 over the final 30 ms. Upper resonances still move independently. Regenerate caches for curvejoin3. Checkpoint layout is unchanged.
+With --curve-join, contiguous distinct IPA vowels at a note boundary can share the low resonator if both last at least 100 ms, F1 is below 400 Hz and either --vowel-blend is active or 0.8 × F2 reaches 820 Hz for each. Both pitch curves must meet exactly. Namespace overrides and marked reattacks exclude this transition. The low resonance gain follows the new F1 over the final 30 ms. Upper resonances still move independently. Regenerate caches for curvejoin4. Checkpoint layout is unchanged.
 
 <a id="es"></a>
 ## Español

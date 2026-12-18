@@ -36,7 +36,7 @@ compact-wide | 1.33 | 6.26 | 1.01 | 25.8 → 11.6
 
 Listen for thinning in the RMS-matched leads. The example generates A and B. The historical column replays the B request through render at d04a96278. F0 range is measured at the written pitch. The error column estimates local pitch within ±50 cents. This search cannot exclude octave errors.
 
-For fully blended close vowels with a low second formant, curveblend3 gradually switches from a swept support filter to two parallel filters between 900 and 980 Hz. The normal 30 ms overlap grows to 60 ms on this fixture. The filters hand off at the existing checkpoint. Rebuild earlier caches. MIDI 83 and reverse transitions are renderer probes. Listening is pending.
+For fully blended close vowels with a low second formant, curveblend4 gradually switches from a swept support filter to two parallel filters between 900 and 980 Hz. The normal 30 ms overlap grows to 60 ms on this fixture. The filters hand off at the existing checkpoint. Rebuild earlier caches. MIDI 83 and reverse transitions are renderer probes. Listening is pending.
 
 <a id="es"></a>
 ## Español
