@@ -1161,6 +1161,26 @@ def _level_voiced_onset(audio, start, duration, amount=1.):
         struct.pack_into(f"<{span}h", audio, 2*start, *candidate)
 
 
+def _shape_air_entry(audio, start, strength):
+    """Balance the first voiced cycles using only this vowel's PCM."""
+    ms = RATE//1000
+    x = struct.unpack_from(f"<{50*ms}h", audio, 2*start)
+    first, second, body = (sum(v*v for v in part)/len(part)
+                           for part in (x[:10*ms], x[10*ms:20*ms], x[30*ms:]))
+    if min(first, second, body) < 100**2:
+        return
+    # Leave room for the vowel to grow from the softer aspirated lead-in.
+    early = strength*max(-2.5, min(3., 10*math.log10(body/first)-4.6))
+    late = strength*max(-1.8, min(0., 10*math.log10(body/second)-1.2))
+    span = 30*ms
+    peak = max(map(abs, x[:span]))
+    early = min(early, 20*math.log10(32767/peak))
+    for i, value in enumerate(x[:span]):
+        db = early+(late-early)*_ease((i-8*ms)/(4*ms))
+        db *= _ease(i/(3*ms))*_ease((span-1-i)/(12*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
+
+
 def _smooth_s_rise(audio, start, duration):
     """Spread a remaining steep rise over the first 20 ms of voicing."""
     ms = RATE//1000
@@ -3848,6 +3868,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 amount = .75*_ease((air_in-.004*RATE)/(.004*RATE))
                 if amount:
                     _level_voiced_onset(audio, start-origin, stop-start, amount)
+                if long_air:
+                    steady = min(stop-glide, swell_end-max(ending, release, rest_taper))-start
+                    if steady >= .050*RATE:
+                        _shape_air_entry(audio, start-origin, long_air*_ease((steady-.050*RATE)/(.010*RATE)))
             if (caps.get("palatalILevel") and palatal and history[palatal_index] in (1, 2)
                     and symbol == "i" and start == note["startFrame"]):
                 # Both the generic palatal marker and the dedicated /ɕ/
@@ -5153,7 +5177,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-aironset/1",
                     airOnsetLevel=True)
     if args.long_air_blend:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-longair/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-longair2/1",
                     longAirBlend=True)
     if args.air_handoff:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airhandoff/1",
