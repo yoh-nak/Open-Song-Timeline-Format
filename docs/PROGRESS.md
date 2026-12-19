@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 「そら」の母音の立ち上がり
+
+develop 53c236abd8fb8584523108278c3703533fba5e6e の[接続例](../examples/sdk/offline-singing/phrase-v4.md)で check_s_attack_balance.py の生成と --verify、リンク検査に成功。/s/ 後の5 msの最大音量変化が4声部、ミックス2例、相殺補正後2例、内部移調80例で縮小。/s/、母音冒頭1 msと30 ms以降、声門位相、再開状態を維持。主声編集の差分と全合成が一致。聴感・明瞭度・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_s_attack_balance.py sora-next` を基に音程カーブ付きの母音を確認。
+
 ## 2026-12-20 ユニゾン補正の開始・終了
 
 develop 68e5afa8e0021a110ae98315635ea9ba5c58ed3e の[比較例](../examples/sdk/offline-singing/unison-recovery.md)で check_unison_recovery.py --verify と新規生成からの通し試験、リンク検査が成功。既存の対称補正と比べて5 msの最大音量変化が8境界中7か所で縮小、1か所で同値。シンガー交換後の /i/ 終端は2.765→1.548 dB。母音中央・子音のPCMを維持。編集後の差分と全合成の試聴音源は一致。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_unison_recovery.py edge-next` を基に /s/ から /o/ の立ち上がりを調査。

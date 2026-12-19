@@ -1,4 +1,11 @@
 {
+  "offlineSingingSAttack": {
+    "branch": "develop",
+    "verifiedCommit": "53c236abd8fb8584523108278c3703533fba5e6e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --s-attack-balance, check_s_attack_balance.py and phrase-v4.md",
+    "checks": "Generation and --verify passed. Four stems, two mixes, two recovery previews and 80 internal vowel/pitch probes showed lower peak 5 ms changes. Friction PCM, glottal phase, checkpoints, edited reuse and suffix results verified. Guide links passed. Listening, intelligibility and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_s_attack_balance.py sora-next. Evaluate post-s transitions on authored pitch curves without disturbing the pitch trajectory."
+  },
   "offlineSingingUnisonEdges": {
     "branch": "develop",
     "verifiedCommit": "68e5afa8e0021a110ae98315635ea9ba5c58ed3e",
