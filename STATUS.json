@@ -1,4 +1,11 @@
 {
+  "offlineSingingUnequalVowels": {
+    "branch": "develop",
+    "verifiedCommit": "caefc994bde479782aeec31624e96302eec3db0f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py earlyVowelCore, check_unequal_vowel_core.py, check_quick_ne_core.py and phrase-v3.md",
+    "checks": "Both scripts passed. Smaller middle-third relative waveform error in 32 unequal me/se joins. Sixteen controls identical. One-frame probe at 20 ms, phase and 16 resumes checked. Existing s release changed within last 6 ms by up to 0.0078 dB RMS. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unequal_vowel_core.py unequal-demo then assess the incoming short o and its transition to i"
+  },
   "offlineSingingQuickNe": {
     "branch": "develop",
     "verifiedCommit": "01ab5ed97ec0fccb43e347ad94d3537d90119bf4",

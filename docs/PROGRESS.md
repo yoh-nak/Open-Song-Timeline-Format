@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 長さの異なる母音と先行子音
+
+develop caefc994bde479782aeec31624e96302eec3db0f。[比較と測定](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の quickcore2 で20 msの急な切り替えを緩和。check_unequal_vowel_core.py と check_quick_ne_core.py 合格。/me/ と /se/ の32例で中央3分の1の相対波形誤差が減少、16対照はPCM一致。compact上声の /me/ で960→961フレーム時の最初の640フレームの相対誤差は−9.16→−61.18 dB。/s/ 全体の一致試験は既存の母音連動処理で失敗し、末尾6 msを分けて検証。最大0.0078 dBのRMS変化、それ以前は一致。20 msで位相と16か所の再開、比較WAVとリンクを確認。聴感・外部接続・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unequal_vowel_core.py unequal-demo` を基に後続の短い /o/ と /i/ のつながりを調べる。
+
 ## 2026-12-19 短い「ね」の母音中央
 
 develop 01ab5ed97ec0fccb43e347ad94d3537d90119bf4。[比較手順と実測](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の quickVowelCore で後続母音の響きが早く混ざる現象を抑制。50 ms低声で音量処理が前半に入ったため重なりを後半以内に修正。比較用の識別子も分離し、check_quick_ne_core.py、check_direct_fast_glide.py、check_direct_short_fall.py を再実行して合格。25〜59 msの16例で160 msの /e/ に対する中央3分の1の波形誤差が減少。60 ms対照は一致。25・40 msの位相、再開16か所、比較音源の再生成とリンクを確認。明瞭度・自然さの聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_quick_ne_core.py ne-demo` を基に長さの違う母音と別の先行子音を調べる。
