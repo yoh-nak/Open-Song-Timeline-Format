@@ -102,6 +102,27 @@ py -3 examples/sdk/offline-singing/check_long_oi.py long-oi
 
 **ZH** 同一选项现在考虑 /o/ 末尾 10 ms 的音量，对 /i/ 最多补偿 110 ms。引擎 ID 更新，状态格式保留。MIDI 69–73 的 30 例下降量均减小。超过相邻较强元音的最大幅度从 0.242 增至 0.313 dB。50 和 160 ms 的四个对照 PCM 和状态完全一致。`extended-250.wav` 是 80 ms 示例，先旧版后新版，间隔 0.5 秒。尚未进行听感评估。
 
+## --curved-oi-level · oilevel3
+
+[異なる母音長 · Unequal gates · Duraciones desiguales · 不等长元音](check_unequal_oi.py)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_unequal_oi.py unequal-oi
+```
+
+| /o/ → /i/ | extended A → B (dB) | compact A → B (dB) | WAV · extended |
+|---|---:|---:|---|
+| 80 → 200 ms | 2.781 → 0.383 | 2.393 → 0.732 | `extended-250-100.wav` |
+| 200 → 80 ms | 8.958 → 4.306 | 5.118 → 1.713 | `extended-100-250.wav` |
+
+**JA** 「お」の終わりから最大88 msだけ遡って音量を測り、長い「い」では補正を最長240 msかけて戻します。上段は「い」の開始10 ms後から終了20 ms前までに、それまでの最大音量から下がった幅の最大値です。下段は前後の母音に対する落ち込みです。どちらも15 msのHann窓、2.5 ms刻みで測定しました。WAVは旧補正、0.5秒の無音、新補正の順で、ファイル名の数字は各母音のBPMです。上声12例で各指標が改善し、下声14例と上声の対照2例はPCMと再開状態が同一でした。聴感は未評価です。
+
+**EN** The engine looks back at most 88 ms within /o/ and relaxes support over up to 240 ms in /i/. The first row measures the largest fall from a preceding peak within /i/, excluding the first 10 and last 20 ms. The second measures the dip relative to neighboring vowels. Both use a 15 ms Hann window every 2.5 ms. WAV names give the two tempos in BPM. Listen to RMS-matched previous and new versions separated by 0.5 s. All 12 upper cases improved on their respective measures. The 14 lower and two upper controls retained exact PCM and checkpoints. Listening pending.
+
+**ES** El motor mide hasta 88 ms antes del final de /o/ y retira el refuerzo durante un máximo de 240 ms en /i/. La primera fila mide la mayor caída desde un máximo previo en /i/, excluyendo los primeros 10 y últimos 20 ms. La segunda compara con las vocales vecinas. Se usa una ventana Hann de 15 ms cada 2,5 ms. Los nombres indican los dos tempos en BPM. Los WAV presentan la versión anterior y la nueva con 0,5 s de silencio. Mejoraron los 12 casos superiores. Los 14 inferiores y dos controles superiores conservaron PCM y estados idénticos. Escucha pendiente.
+
+**ZH** 引擎在 /o/ 末尾最多回看 88 ms，在 /i/ 内最多用 240 ms 逐渐撤去补偿。第一行测量 /i/ 内从先前峰值下降的最大幅度，不计开头 10 ms 和末尾 20 ms。第二行测量相对相邻元音的下降量。均使用 15 ms Hann 窗，步长 2.5 ms。文件名中的数字是两个速度值（BPM）。WAV 先旧后新，间隔 0.5 秒。12 个高声部样例的相应指标均改善。14 个低声部及两个高声部对照 PCM 和状态保持一致。尚未进行听感评估。
+
 ## ja
 
 「あおい」の「お」に書いた音程へ、直前の「あ」から滑らかに移る例です。A は `--phrase-v3`、B はさらに `--vowel-arrival` を指定します。別音節の異なる IPA 母音がノート境界で接し、前音にカーブがなく、次の線形カーブが境界から始まる場合に限り、前音の末尾で最大1オクターブ移動します。次のカーブはそのままです。

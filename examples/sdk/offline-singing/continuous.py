@@ -1647,6 +1647,13 @@ def _deep_lift(audio, start, length, gain, rising, *, sustain=0.):
             # Keep the arrival supported while the tract is still on /i/.
             # Return to unity before the next vowel or checkpoint.
             held = (1-.22*_ease(i/(length-1)))*_ease((.90*(length-1)-i)/(.32*length))
+            if length > RATE*.110:
+                # A long /i/ already gains power as the follower recovers.
+                # Relax support throughout that recovery, not in one late dip.
+                mix = _ease((length-.110*RATE)/(.050*RATE))
+                t = i/(length-1)
+                relaxed = (1-t)**2*(1+2*t)*_ease((1-t)/.25)
+                held += mix*(relaxed-held)
             boost += sustain*(gain*held-boost)
         # Limit only the added signal, preserving the unmodified sample.
         extra = abs(value)*(10**(boost/20)-1)
@@ -1951,17 +1958,21 @@ def _level_e_to_o(audio, end, duration, glide, interval, destination):
         _ease_rising_o(audio, end, destination, strength)
 
 
-def _curved_oi_lift(audio, end, duration, incoming, *, longer=False):
+def _curved_oi_lift(audio, end, duration, incoming, *, longer=False, local=False):
     """Measure the drop into /i/ without reading beyond the checkpoint."""
     ms = RATE//1000
-    strength = (_ease((min(duration, incoming)-24*ms)/(16*ms))
-                * (_ease((140*ms-duration)/(40*ms)) if longer else _ease((80*ms-duration)/(20*ms))))
+    strength = _ease((min(duration, incoming)-24*ms)/(16*ms))
+    if not local:
+        strength *= _ease((140*ms-duration)/(40*ms)) if longer else _ease((80*ms-duration)/(20*ms))
     if not strength:
         return 0.
     width = min(duration//3, 15*ms)
     def power(at, size=width):
         return sum(v*v for v in struct.unpack_from(f"<{size}h", audio, 2*at))
-    body = power(end-duration+duration//8)
+    # Compare only the local handoff on sustained vowels. The attack can
+    # be arbitrarily far away and have a different dynamic marking.
+    distance = duration-duration//8
+    body = power(end-min(distance, 88*ms) if local else end-distance)
     tail = power(end-width)
     if longer and duration > 50*ms:
         # The final few cycles can be much weaker than the start of the
@@ -4406,7 +4417,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if not 0 <= incoming_lift <= 5 or (incoming_lift and symbol != "i"):
                 raise ValueError("invalid curved vowel level checkpoint")
             if incoming_lift:
-                limit = RATE*110//1000 if caps.get("longOILevel") else RATE//20
+                limit = RATE*240//1000 if caps.get("longOIRecovery") else (
+                    RATE*110//1000 if caps.get("longOILevel") else RATE//20)
                 span = min(stop-start, limit)
                 _deep_lift(audio, start-origin, span, incoming_lift, False,
                            sustain=_ease((span-.050*RATE)/(.012*RATE)))
@@ -4426,7 +4438,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 fundamental = 440*2**((note["midi"]-69)/12)
                 above = _ease((fundamental-vowels["i"][0]-30)/65)
                 lift = above*_curved_oi_lift(audio, stop-origin, stop-start, following["endFrame"]-stop,
-                                             longer=caps.get("longOILevel", False))
+                                             longer=caps.get("longOILevel", False),
+                                             local=caps.get("longOIRecovery", False))
                 if lift:
                     span = min((stop-start)*2//3, RATE*30//1000)
                     _deep_lift(audio, stop-origin-span, span, lift, True)
@@ -6021,8 +6034,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-phraselevel/1",
                     phraseLevel=True)
     if args.curved_oi_level:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-oilevel2/1",
-                    curvedOILevel=True, longOILevel=True,
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-oilevel3/1",
+                    curvedOILevel=True, longOILevel=True, longOIRecovery=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+oilevel/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:

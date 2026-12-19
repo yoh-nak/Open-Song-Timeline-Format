@@ -20,6 +20,9 @@ def check(args):
     root, name, bpm = args
     cmd = EXTENDED if name == "extended" else COMPACT
     new = capabilities(cmd+["--phrase-v3", "--vowel-arrival", "--curved-oi-level"])
+    # Reproduce generations one and two independently of the unequal gate pass.
+    new["engineId"] = new["engineId"].replace("-oilevel3/1", "-oilevel2/1")
+    assert new.pop("longOIRecovery")
     old = dict(new, engineId=new["engineId"].replace("-oilevel2/1", "-oilevel/1"))
     assert old.pop("longOILevel") and old["engineId"] != new["engineId"]
     for interval in ((7,) if bpm in (400, 125) else (5, 6, 7, 8, 9)):
