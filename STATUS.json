@@ -1,4 +1,11 @@
 {
+  "offlineSingingTrioVibrato": {
+    "branch": "develop",
+    "verifiedCommit": "ebb224a6c74391b94d790a8d2ec82213f7df1f11",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/trio_vibrato.py and phrase-v8.md. Optional example host.",
+    "checks": "Ten renders and --verify, three voices with 36 notes each, two assignments, three pairwise PCM correlations, unchanged lead, middle-only partial vs fresh equality, matched files, links and diff. The largest absolute correlation decreased but individual absolute lead correlations rose. No listening, realtime, conversion or external engine tests.",
+    "next": "py -3 examples/sdk/offline-singing/trio_vibrato.py OUT --verify then measure overlapping consonants and vocal attacks in the trio mix."
+  },
   "offlineSingingPhrasePhase": {
     "branch": "develop",
     "verifiedCommit": "14d24bed6b0228fceaabf7f9baab14b377a63785",

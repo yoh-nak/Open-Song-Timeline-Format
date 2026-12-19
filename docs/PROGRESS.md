@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · ebb224a6c · 三声の長音
+
+OSTF 6.0.0 offline-singing/0.2 [三声の位相選択](../examples/sdk/offline-singing/trio_vibrato.py)。日仏混在の各36音、両配役を10レンダー。主旋律を固定し各フレーズ5,184通りを比較した。長音の音程偏差の相関の絶対値は三組の最大で0.960～0.993から0.514～0.544に低下し、主旋律との個別の相関は増加。上声と下声を再利用し中声だけを部分合成した結果が全体合成と一致。聴感、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/trio_vibrato.py OUT --verify` 後、三声の子音と発声開始が重なる部分を測る。
+
 ### 2026-12-20 · develop · 14d24bed6 · フレーズ別のビブラート位相
 
 OSTF 6.0.0 offline-singing/0.2 [--phrase-vibrato-phase](../examples/sdk/offline-singing/phrase-v8.md)。日仏二声で下声の位相を歌詞のフレーズIDごとに135度と−95度に固定。一律−70度に対して両配役のPCM音程偏差の相関の絶対値は0.396～0.471から0.011～0.052へ変化。10レンダー、両検証、編集前後の第1フレーズのPCM一致、再開と部分合成、設定順序・重複・範囲の検証に合格。聴感、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_phrase_phase.py OUT --verify` 後に三声の同時発声を測る。
