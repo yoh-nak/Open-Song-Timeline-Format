@@ -2113,6 +2113,38 @@ def _ease_rising_o(audio, end, midi, strength):
         struct.pack_into("<h", audio, 2*(end-span+i), value)
 
 
+def _ease_opening_crest(audio, end, strength):
+    """Soften a late crest only if the departing vowel also falls away."""
+    ms = RATE//1000
+    x = struct.unpack_from(f"<{80*ms}h", audio, 2*(end-80*ms))
+    weights = [1-math.cos(math.tau*i/(16*ms)) for i in range(16*ms)]
+
+    def power(at):
+        start = (72-at)*ms
+        return sum(w*v*v for w, v in zip(weights, x[start:start+16*ms]))/len(weights)
+
+    body = sorted(power(t) for t in (56, 64, 72))[1]
+    crest = max(power(t) for t in range(22, 39, 2))
+    tail = power(8)
+    if min(body, tail) < 100**2 or crest <= body:
+        return
+    drop = 10*math.log10(crest/tail)
+    strength *= _ease((drop-1)/2)
+    if not strength:
+        return
+    # Follow only the part above the sustained level. A single broad
+    # envelope can create a second dip just before a narrow crest.
+    cuts = [min(1., max(0., 10*math.log10(max(1., power(t))/body)-.10))
+            for t in range(8, 61, 2)]
+    gains = [0.]+[(a+2*b+c)/4 for a, b, c in zip(cuts, cuts[1:], cuts[2:])]+[0.]
+    for i in range(8*ms, 60*ms):
+        k, rem = divmod(i-8*ms, 2*ms)
+        cut = gains[k]+(gains[k+1]-gains[k])*rem/(2*ms)
+        taper = _ease((60*ms-i)/(12*ms))*_ease((i-8*ms)/(12*ms))
+        value = round(x[-1-i]*10**(-strength*cut*taper/20))
+        struct.pack_into("<h", audio, 2*(end-1-i), value)
+
+
 def _level_e_to_o(audio, end, duration, glide, interval, destination):
     """Ease level reversals as /e/ rounds into /o/ without reading past the join."""
     ms = RATE//1000
@@ -3877,6 +3909,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # harmonics have already receded. Preserve the pressure envelope.
             air_blend = depth_e*(1-_ease((note["midi"]-57)/5))
             air_memory = 0.
+        open_release = 0.
+        # The slide planner already rejects unsupported incoming curves.
+        # A linear arrival may start at a nonzero offset on the next note.
+        if (caps.get("openRelease") and symbol == "o" and next_symbol == "a"
+                and glide and interval < 0 and curve is None
+                and event["unit_id"] and following["unit_id"] and event["unit_id"] != following["unit_id"]
+                and event.get("namespace") is None and following.get("namespace") is None):
+            open_release = (_ease((stop-start-.120*RATE)/(.060*RATE))
+                            *_ease((glide-.030*RATE)/(.016*RATE)))
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -4055,6 +4096,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         depth, crest = _swell(frame-swell_start, swell_end-swell_start, True)
                         amount *= 1-depth*crest
                     softness += (1-softness)*amount
+                if open_release and 0 < stop-frame <= .060*RATE:
+                    # Keep the same airflow clock and ease the glottal closure
+                    # back to its original shape before the next checkpoint.
+                    remaining_ms = (stop-frame)*1000/RATE
+                    envelope_air = _ease((60-remaining_ms)/30)*_ease((remaining_ms-3)/23)
+                    softness += (1-softness)*.10*open_release*envelope_air
                 if timed_air:
                     flow_seed = (22695477*flow_seed + 1) & 0xffffffff
                 # Offset only the pulse readout. Checkpoint phase, rest detection,
@@ -4972,6 +5019,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and not (hold_in or hold_out or repeat_in or repeat_out)
                 and event.get("namespace") is None):
             _level_phrase_vowel(audio, start-origin, stop-start)
+        if open_release:
+            _ease_opening_crest(audio, stop-origin, open_release)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -5421,6 +5470,8 @@ if __name__ == "__main__":
                         help="ease excess level at the lip opening from m to a")
     parser.add_argument("--no-arrival", action="store_true",
                         help="ease excess level at the voiced transition from n to o")
+    parser.add_argument("--open-release", action="store_true",
+                        help="soften voiced closure and tame late crests on descending o to a")
     parser.add_argument("--nasal-slope", action="store_true",
                         help="spread the pitch change across wide m/n approaches")
     crossing_modes = parser.add_mutually_exclusive_group()
@@ -5451,6 +5502,8 @@ if __name__ == "__main__":
         parser.error("--ma-arrival requires --phrase-v5")
     if args.no_arrival and not args.phrase_v5:
         parser.error("--no-arrival requires --phrase-v5")
+    if args.open_release and not args.phrase_v5:
+        parser.error("--open-release requires --phrase-v5")
     if args.nasal_slope and not args.phrase_v5:
         parser.error("--nasal-slope requires --phrase-v5")
     if args.nasal_crossing and not args.nasal_slope:
@@ -6578,6 +6631,8 @@ if __name__ == "__main__":
     if args.nasal_crossing_v3:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcrossing/3",
                     nasalCrossing=True, timedNasalCrossing=True, longNasalCrossing=True)
+    if args.open_release:
+        caps = dict(caps, engineId=caps["engineId"]+"-openrelease/1", openRelease=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

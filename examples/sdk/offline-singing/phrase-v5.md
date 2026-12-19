@@ -228,6 +228,30 @@ py -3 examples/sdk/offline-singing/check_nasal_duration.py duration-lines
 
 OSTF · 12 ms Hann · 5 ms step from +10 ms · excitation compared sample by sample. Internal probes · 40–90 ms · 2.5 ms step · early 5–20 ms.
 
+## mano → あの · --open-release
+
+[A/B](check_open_release.py) · A `--nasal-crossing-v3` setup above · B adds `--open-release` · requires `--phrase-v5`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_open_release.py open-lines
+```
+
+| /o/ → /a/ · dB | crest A → B | excitation air/tone A → B |
+|---|---:|---:|
+| extended · 0 | +0.986 → +0.223 | −28.453 → −25.738 |
+| compact · 1 | +0.015 → −0.055 | −28.380 → −25.645 |
+| compact · 0 | −0.004 → −0.038 | −28.453 → −25.738 |
+| extended · 1 | +0.570 → +0.225 | −28.380 → −25.645 |
+
+`extended-0-oa.wav` · `compact-1-oa.wav` · `compact-0-oa.wav` · `extended-1-oa.wav` · `*-duet.wav` · A → 500 ms → B
+
+- 日本語　別々の歌詞単位で /o/ から /a/ へ音程が下がるとき、/o/ の最後の60 msで声帯の閉じ方を柔らかくし、余分な音量の山を最大1 dB抑えます。息の比率は声帯音源で測定しました。言語は判定に使いません。聴感は未評価です。
+- English　Across distinct lyric units on a descending /o/ to /a/, soften closure in the final 60 ms of /o/ and trim excess crests by up to 1 dB. Air/tone is measured at the glottal source. Language does not trigger processing. Listening pending.
+- Español　Al bajar de /o/ a /a/ entre unidades de letra distintas, se suaviza el cierre glótico durante los últimos 60 ms de /o/ y se atenúan los picos excesivos hasta 1 dB. La proporción de aire se mide en la fuente glótica. El idioma no activa el proceso. Audición pendiente.
+- 简体中文　不同歌词单元之间从 /o/ 下行到 /a/ 时，在 /o/ 的最后 60 ms 放缓声门闭合，过高的峰值最多降低 1 dB。气声比例在声门音源处测量。处理不依赖语言。尚未听评。
+
+PCM · 15 ms Hann RMS · maximum −45…−20 ms relative to −64 ms. Excitation · −40…−20 ms · same oscillator phase and noise sequence.
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`
