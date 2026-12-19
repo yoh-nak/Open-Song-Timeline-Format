@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 低音の /e/ と息の切り替わり
+
+develop d8d7025b045a62c289d76e86df898e0344d6a7e0。[比較手順と実測](../examples/sdk/offline-singing/rest-e.md)。OSTF 6.0.0、offline-singing/0.2 の任意指定 `--clear-rest-e` の低音域を調整。MIDI 52の2声、92/84/75 BPMで再開PCM、発振位相、休符以降の一致、比較WAVとリンクを確認。末尾100 msのRMS差は0.04 dB未満。倍音の戻りが6件中5件で減り、84 BPMのcompactでは0.38→1.35 dBに増加。聴感・外部接続・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_rest_e.py low-demo` を基に84 BPM付近の息と隣接音を調べる。
+
 ## 2026-12-19 休符前の長い /e/
 
 develop の ac9ceb8b863c6f50e47c0a7aa05934788835c057。[試験と比較音源の作り方](../examples/sdk/offline-singing/rest-e.md)。OSTF 6.0.0、offline-singing/0.2 の例示エンジンで任意の `--clear-rest-e` を追加。日西混在2声の MIDI 62、833 ms の /e/ で、終了100〜50 ms前の高次倍音比が5.33、5.76 dB増加。RMS差は0.2 dB未満。位相、チェックポイント、途中再開、対象外のPCMと500 ms対照を確認。比較WAVとガイドのリンクを確認。聴感、外部エンジン、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_e.py rest-e-demo` の低音域・中間長への展開。

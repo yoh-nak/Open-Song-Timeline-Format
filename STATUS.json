@@ -1,4 +1,11 @@
 {
+  "offlineSingingLowRestE": {
+    "branch": "develop",
+    "verifiedCommit": "d8d7025b045a62c289d76e86df898e0344d6a7e0",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --clear-rest-e (clearreste2) and check_low_rest_e.py",
+    "checks": "MIDI 52, 92/84/75 BPM x two voices. Final 100 ms absolute RMS differences below 0.04 dB. Harmonic rebound reduced in five cases, increased from 0.38 to 1.35 dB for compact at 84 BPM. Resumed PCM, phase and unaffected suffix verified. Six A/B excerpts, listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_rest_e.py low-demo then assess breath noise around 84 BPM and neighbouring pitches"
+  },
   "offlineSingingRestE": {
     "branch": "develop",
     "verifiedCommit": "ac9ceb8b863c6f50e47c0a7aa05934788835c057",
