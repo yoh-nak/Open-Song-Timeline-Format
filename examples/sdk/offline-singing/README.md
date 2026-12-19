@@ -328,6 +328,8 @@
 
 [高音の /i/ と /u/ の移行 / High i–u transitions / Transiciones agudas i–u / 高音 i–u 衔接](check_back_join.py)
 
+[音程が動く /i/ と /u/ の比較 / Pitch steps on i–u / Cambios de altura en i–u / i–u 变音衔接](check_back_step.py)
+
 [「く」の母音 ɯ / Unrounded vowel / Vocal no redondeada / 非圆唇元音](unrounded-ku.md)
 
 [撥音から有声破裂音へ / Nasal to stop / Nasal a oclusiva / 拨音到浊塞音](mora-stop.md)

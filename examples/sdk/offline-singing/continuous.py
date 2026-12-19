@@ -221,7 +221,7 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
     length = min(available//3, SLIDE_FRAMES, round(RATE*(.036+.006*abs(delta))))
     if brief:
         # Shorten the approach rather than leaving a pitch step at its end.
-        # Allow a few cycles for a small high front-vowel step even when
+        # Allow a few cycles for a small high close-vowel step even when
         # the whole syllable is shorter than the usual 40 ms threshold.
         regular = round(length*_brief_fraction(available))
         if front:
@@ -2297,7 +2297,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 burst_level = 1.7 if alveolar else 2.1
             k1 = k2 = in1 = in2 = 0.
             air_out = min(air_out, RATE*(8 if alveolar else 12)//1000)
-        front_step = False
+        small_step = False
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             # A sung nasal can carry pitch into a voiced stop just like a
@@ -2357,11 +2357,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
                 brief = (caps.get("briefSlide") and symbol in vowels and following["symbol"] in vowels
                          and following["id"] not in repeat_ids)
-                if (brief and caps.get("briefFrontSlide") and {symbol, following["symbol"]} == {"i", "y"}):
+                pair = {symbol, following["symbol"]}
+                if brief and ((caps.get("briefFrontSlide") and pair == {"i", "y"})
+                              or (caps.get("briefBackSlide") and pair == {"i", "u"})):
                     pitch = notes[following["resolvedNoteId"]]["midi"]
-                    front_step = min(note["midi"], pitch) >= 73 and 0 < abs(pitch-note["midi"]) <= 3
+                    small_step = min(note["midi"], pitch) >= 73 and 0 < abs(pitch-note["midi"]) <= 3
                 glide, interval = _syllable_slide(event, following, notes, curves, sung_phones,
-                                                  brief=brief, front=front_step)
+                                                  brief=brief, front=small_step)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
@@ -2514,27 +2516,34 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and right["resolvedNoteId"] not in curves
                         and right["id"] not in repeat_ids and {symbol, right["symbol"]} == {"i", "y"}
                         and (note["midi"] == notes[right["resolvedNoteId"]]["midi"]
-                             or (front_step and glide))):
+                             or (small_step and glide))):
                     # Keep the high front vowels on one support envelope.
                     # Back vowels can retune its ceiling across the fundamental.
                     # Once the normal pitch slide spans 10 ms, return to
                     # its regular filter handoff. Unisons have no slide.
-                    amount = _ease((RATE/16-room)/(RATE/80)) if front_step else 1.
+                    amount = _ease((RATE/16-room)/(RATE/80)) if small_step else 1.
                     handoff += amount*(_front_fraction(room)-handoff)
                 if (caps.get("backVowelJoin") and incoming and note["midi"] >= 73 and curve is None
                         and right["resolvedNoteId"] not in curves and right["id"] not in repeat_ids
                         and {symbol, right["symbol"]} == {"i", "u"}
-                        and note["midi"] == notes[right["resolvedNoteId"]]["midi"]):
-                    hz_at_join = 440*2**((note["midi"]-69)/12)
+                        and (note["midi"] == notes[right["resolvedNoteId"]]["midi"]
+                             or (small_step and glide))):
+                    back_pitch = note["midi"] if symbol == "u" else notes[right["resolvedNoteId"]]["midi"]
+                    hz_at_join = 440*2**((back_pitch-69)/12)
                     # As F0 crosses the support ceiling of /u/, moving the
                     # resonator through it can accent the very peak we want
                     # to avoid. On return, fade back in from the /i/ bank.
                     f2 = min(source[1], incoming[1])
                     margin = .8*f2-hz_at_join
                     amount = _ease(margin/100.)
-                    if symbol == "u":
+                    if symbol == "u" and small_step:
+                        # Follow the departing glide into the higher /i/ bank.
+                        amount = 1.
+                    elif symbol == "u":
                         amount = (_ease((margin+40)/40.)
                                   + _ease((-margin-90)/45.)*_ease((f2+110-hz_at_join)/110.))
+                    if small_step:
+                        amount *= _ease((RATE/16-room)/(RATE/80))
                     handoff += amount*(_front_fraction(room)-handoff)
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
@@ -4668,6 +4677,9 @@ if __name__ == "__main__":
                                 briefFrontSlide=True)
                 caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backjoin/1",
                             backVowelJoin=True)
+                if args.syllable_slide:
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backslide/1",
+                                briefBackSlide=True)
     if args.close_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
                     closeReattack=True)

@@ -156,3 +156,34 @@ English · Listen to the return from “ou” to “y”. Combining --short-clos
 Español · Escucha la vuelta de «ou» a «y». La combinación de --short-close-support, --vowel-core y --close-join activa backjoin. Entre /i/ y /u/ contiguas a la misma altura MIDI desde 73, el refuerzo depende del sentido, la frecuencia fundamental y el segundo formante de /u/. Se invalida la caché anterior. La tabla mide grupos aislados de tres notas. Quedan variaciones de nivel. Falta evaluar la inteligibilidad.
 
 简体中文 · 请听从“ou”回到“y”时的音量。同时使用 --short-close-support、--vowel-core 和 --close-join 可启用 backjoin。MIDI 73 及以上同音高的 /i/ 和 /u/ 相邻时，合成器根据基频与 /u/ 第二共振峰的位置关系，分别调整两个方向的增强强度。旧缓存失效。表中是单独测量的三音片段。音量仍有起伏，尚未评估歌词可懂度。
+
+### /i/ ↘ /u/ ↗ /i/ · [check_back_step.py](check_back_step.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_back_step.py back-step-demo
+~~~
+
+~~~text
+step.ostf · compact-wide · 48 kHz
+frame        108000         111600       112800         117000
+              | sí 78        | ou 76      | y 78          |
+pitch probe       −5 cents       0 cents       0 cents
+step.wav · RMS matched · ou at 0.30 s (control), 1.40 s (backslide)
+8 ms RMS range · ±12 ms around each boundary · 2 ms hop
+i → u         5.550 → 1.105 dB
+u → i         7.822 → 2.656 dB
+
+/u/ MIDI 76, 79, 81 × 25, 50 ms × ±1, ±2, ±3 semitones
+mean of 72 boundary ranges per profile (dB)
+extended       5.510 → 2.929
+compact-wide   5.004 → 2.380
+~~~
+
+日本語 · 「ou」に下がって「y」に戻る短い動きを聴き比べます。上の設定に --syllable-slide を加えると、両音が MIDI 73 以上で1〜3半音離れた /i/ と /u/ に最長10 msの移行を補います。入りは /u/ の音高に合わせ、戻りは /i/ の共鳴に移します。旧キャッシュは無効になります。切り出した各3音で両境界の変動幅の合計が減りました。個々の境界には増加例もあります。自然さは未評価です。
+
+English · Listen for the dip to “ou” and the return to “y”. Adding --syllable-slide to the settings above extends the approach by up to 10 ms for /i/ and /u/ one to three semitones apart, both at MIDI 73 or higher. Entry uses the pitch of /u/, exit follows the resonance of /i/. Old caches expire. The sum of both ranges fell for every isolated triplet, though individual ranges can rise. Naturalness awaits listening tests.
+
+Español · Escucha la bajada a «ou» y la vuelta a «y». Al añadir --syllable-slide a los ajustes anteriores, se refuerza la transición hasta 10 ms entre /i/ y /u/ separadas por uno a tres semitonos desde MIDI 73 en ambas notas. La entrada toma la altura de /u/ y la salida sigue la resonancia de /i/. Caduca la caché anterior. La suma de ambos rangos bajó en cada grupo aislado, aunque un rango individual puede aumentar. Falta evaluar la naturalidad al oído.
+
+简体中文 · 请比较降到“ou”再回到“y”的效果。在上述设置中加入 --syllable-slide 后，当 /i/ 和 /u/ 均在 MIDI 73 及以上且相差一至三个半音时，补充最长 10 毫秒的过渡。进入时按 /u/ 的音高调整，返回时跟随 /i/ 的共振。旧缓存失效。单独测量的每组三音中，两处音量波动范围之和都减小了，单处仍可能增大。自然度尚待听评。

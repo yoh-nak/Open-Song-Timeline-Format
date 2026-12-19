@@ -80,7 +80,7 @@ def bypass():
             for item in perf["phonemeEvents"][-3:-1]:
                 item["duration"] -= 1
         else:
-            note["pitch"] += 2
+            note["pitch"] += 4
         requests, exp = _project_score(encode(song), (), None, False)
         job, _ = _plan_voice(requests[0], caps, {}, {}, exp, True, False)
         part = dict(job, phonemes=job["phonemes"][3:],

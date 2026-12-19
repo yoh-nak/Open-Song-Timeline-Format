@@ -25,30 +25,30 @@ def phrase(midi, ticks, step, edit=False):
     return encode(song)
 
 
-def pair(job, caps, profile):
+def pair(job, caps, profile, flag):
     return [samples(base64.b64decode(render(job, c, profile)["audio"]))
-            for c in (dict(caps, briefFrontSlide=False), caps)]
+            for c in (dict(caps, **{flag: False}), caps)]
 
 
 def center_error(x, mid, midi):
     return max(range(-100, 101, 5), key=lambda c: level(x, mid, midi+c/100))
 
 
-def sweep(name, profile):
+def sweep(name, profile, build=phrase, flag="briefFrontSlide", pitches=(76, 79)):
     cmd = BASE+[name]+OPTIONS+LINE+["--short-vowels", "--brief-overlap",
                                   "--vowel-core", "--short-close-support"]
     caps = mapping(cmd)[0]
-    assert caps["briefFrontSlide"]
+    assert caps[flag]
     totals = []
-    for midi in (76, 79):
+    for midi in pitches:
         for ticks in (24, 48, 60):
             for step in (-3, -2, -1, 1, 2, 3):
-                requests, exp = _project_score(phrase(midi, ticks, step), (), None, False)
+                requests, exp = _project_score(build(midi, ticks, step), (), None, False)
                 job, _ = _plan_voice(requests[0], caps, {}, {}, exp, True, False)
                 phones = job["phonemes"][3:7]
                 part = dict(job, phonemes=phones, pcm=dict(job["pcm"], startFrame=102000,
                                                            frameCount=phones[-1]["endFrame"]-102000))
-                old, new = pair(part, caps, profile)
+                old, new = pair(part, caps, profile, flag)
                 if ticks == 60:
                     assert old == new
                     continue
@@ -63,12 +63,12 @@ def sweep(name, profile):
     assert sums[1] < .7*sums[0]
 
 
-def bypass():
+def bypass(build=phrase, flag="briefFrontSlide"):
     cmd = BASE+["compact-wide"]+OPTIONS+LINE+["--short-vowels", "--brief-overlap",
                                             "--vowel-core", "--short-close-support"]
     caps = mapping(cmd)[0]
     for kind in ("low", "leap", "curve", "gap"):
-        score = json.loads(phrase(74 if kind == "low" else 76, 24, 4 if kind == "leap" else -2))
+        score = json.loads(build(74 if kind == "low" else 76, 24, 4 if kind == "leap" else -2))
         clip = score["tracks"][0]["clips"][0]
         perf = clip["vocalPerformances"][0]
         if kind == "curve":
@@ -83,7 +83,7 @@ def bypass():
         job, _ = _plan_voice(requests[0], caps, {}, {}, exp, True, False)
         part = dict(job, phonemes=job["phonemes"][3:], pcm=dict(job["pcm"], startFrame=102000,
                                                                 frameCount=15000))
-        old, new = pair(part, caps, COMPACT_WIDE)
+        old, new = pair(part, caps, COMPACT_WIDE, flag)
         assert old == new, kind
 
 
@@ -102,14 +102,14 @@ def duration_guard():
     assert lengths == sorted(lengths) and lengths[0] == 0
 
 
-def verify(output, root):
-    score = phrase(76, 24, 2)
+def verify(output, root, build=phrase, flag="briefFrontSlide"):
+    score = build(76, 24, 2)
     (output/"step.ostf").write_bytes(score)
     sing_line(score, root/"base", "compact-wide")
     job, data, states = previous(root/"base", 0)
     origin = job["pcm"]["startFrame"]
     caps = job["capabilities"]
-    old = render(job, dict(caps, briefFrontSlide=False), COMPACT_WIDE)
+    old = render(job, dict(caps, **{flag: False}), COMPACT_WIDE)
     before, after = samples(base64.b64decode(old["audio"])), samples(data)
     assert len(before) == len(after)
     for i in (5, 6):
@@ -125,7 +125,7 @@ def verify(output, root):
     print("cents", offsets, flush=True)
     assert max(map(abs, offsets)) <= 15
     compare(output/"step.wav", [x[mid-14400:mid+14400] for x in (before, after)])
-    edit = phrase(76, 24, 2, True)
+    edit = build(76, 24, 2, True)
     modes = sing_line(edit, root/"edit", "compact-wide", root/"base")
     assert [r["mode"] for r in modes] == ["partial", "reused"]
     sing_line(edit, root/"fresh", "compact-wide")
