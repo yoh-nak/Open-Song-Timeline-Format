@@ -166,6 +166,8 @@
 
 [歌い回しの比較と集計 / Expression trials and scoring / Pruebas de expresión y resultados / 演唱表现盲听与汇总](blind-expression.md)
 
+[初聴の歌詞書き取り / First-hearing transcription / Transcripción inicial / 首次听写](first-hearing.md)
+
 [「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)
 
 [ピッチカーブへの連結 / Curve arrival / Llegada a una curva / 连接音高曲线](carry-arrival.md)

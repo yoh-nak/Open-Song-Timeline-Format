@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>OSTF · 01–08</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132e37;background:#f4f3ec;font:16px/1.55 system-ui,sans-serif}
+article{max-width:740px;margin:auto;padding:clamp(16px,5vw,48px)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{letter-spacing:.16em}h1{font-size:clamp(24px,5vw,36px);margin:.9em 0 .3em}
+p,small{color:#415f66}section{background:white;padding:clamp(16px,4vw,30px);border:1px solid #d6ded7;border-radius:20px;margin:20px 0}
+button,textarea,select{border:1px solid #96a8a8;border-radius:10px;padding:.7em 1em;color:inherit;background:white;font:inherit}
+button{font-weight:650;cursor:pointer}button:disabled{opacity:.45;cursor:default}#play,#next{background:#08665c;color:white;border-color:transparent}
+label{display:block;margin:20px 0 6px;font-weight:600}textarea{width:100%;resize:vertical}textarea:disabled,textarea:read-only{background:#f4f6f4}
+progress{width:100%;height:8px;accent-color:#098071;margin-bottom:16px}
+footer small{max-width:380px}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #cb8319}
+[hidden]{display:none!important}
+</style>
+<article>
+<header><strong>OSTF　·　01–08</strong><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="zh">简体中文</option></select></header>
+<h1 id="title"></h1><p id="hint"></p>
+<section>
+<progress id="progress" max="8" value="0"></progress>
+<div class="row"><strong id="number" aria-live="polite"></strong><button id="play"></button></div>
+<label for="first" id="firstLabel"></label><textarea rows="2" id="first" disabled autocomplete="off" spellcheck="false"></textarea>
+<div id="second" hidden><label for="repeat" id="repeatLabel"></label><textarea rows="2" id="repeat" disabled autocomplete="off" spellcheck="false"></textarea></div>
+<p role="status" id="state"></p>
+<div class="row"><button id="lock"></button><button id="next"></button></div>
+</section>
+<footer><small id="warn"></small><button id="save"></button></footer>
+</article>
+<script type="application/json" id="trials">__TRIALS__</script>
+<script>
+const el=id=>document.getElementById(id);
+const clips=JSON.parse(el('trials').textContent);
+const answers=clips.map(({sha256})=>({sha256,plays:0,locked:false,first:null,repeat:null}));
+const words={
+ja:['歌詞の聞き取り','日本語とスペイン語が混ざります。初回に聞こえた言葉を入力して確定すると、聴き直せます。わからない場合は空欄のまま確定します。','初回に聞こえた歌詞','聴き直して聞こえた歌詞','初回を確定','次へ','閉じる前に回答を保存してください。送信はされません。','回答を保存','再生','もう一度聴く','再生中','再生できませんでした。音声の設定を確認してください。','終了しました。回答を保存してください。','終了'],
+en:['Transcribe the singing','Listen for Japanese and Spanish. Lock your first transcription before listening again. Leave it blank if unsure.','First hearing','After replay','Lock first answer','Next','Save before closing. Nothing is sent.','Save answers','Play','Replay','Playing','Playback failed. Check your audio settings.','Finished. Save your answers.','Finish'],
+es:['Transcribe la canción','Oirás japonés y español. Confirma tu primera respuesta antes de repetir. Déjala en blanco si no lo sabes.','Primera escucha','Tras repetir','Confirmar respuesta','Siguiente','Guarda antes de cerrar. No se envían datos.','Guardar respuestas','Escuchar','Repetir','Reproduciendo','No se pudo reproducir. Revisa el sonido.','Fin. Guarda tus respuestas.','Terminar'],
+zh:['听写歌词','歌词包含日语和西班牙语。确认第一次听到的歌词后可以重听。不确定时请留空。','首次听写','重听后','确认首次回答','下一组','关闭前请保存。回答不会被发送。','保存回答','播放','重听','正在播放','播放失败，请检查声音设置。','已完成，请保存回答。','完成']};
+let i=0,busy=false,failed=false;
+const player=new Audio();
+function draw(){
+  const lang=el('lang').value,t=words[lang],row=answers[i],done=!row;
+  document.documentElement.lang=lang;
+  ['title','hint','firstLabel','repeatLabel','lock','next','warn','save'].forEach((id,k)=>el(id).textContent=t[k]);
+  el('number').textContent=String(Math.min(i+1,clips.length)).padStart(2,'0')+' / 08';
+  el('progress').value=i;
+  el('save').disabled=busy||(!done&&row.plays>0&&!row.locked);
+  el('state').textContent=done?t[12]:busy?t[10]:failed?t[11]:'';
+  el('play').textContent=row?.locked?t[9]:t[8];
+  el('play').disabled=done||busy||(!row.locked&&row.plays>0);
+  el('lock').disabled=done||busy||!row.plays||row.locked;
+  el('next').disabled=done||busy||!row.locked;
+  if(i===clips.length-1)el('next').textContent=t[13];
+  el('first').disabled=done||!row.plays;
+  el('first').readOnly=done||row.locked;
+  el('second').hidden=done||!row.locked;
+  el('repeat').disabled=done||busy||row.plays<2;
+}
+function error(){busy=false;failed=true;draw()}
+player.onerror=error;
+player.onended=()=>{if(!busy)return;busy=false;answers[i].plays++;draw();el(answers[i].locked?'repeat':'first').focus()};
+el('play').onclick=async()=>{
+  if(el('play').disabled)return;
+  busy=true;failed=false;draw();
+  player.src='data:audio/wav;base64,'+clips[i].wav;
+  try{await player.play()}catch{error()}
+};
+el('lock').onclick=()=>{
+  if(el('lock').disabled)return;
+  answers[i].first=el('first').value.trim()||null;answers[i].locked=true;draw();
+};
+el('repeat').oninput=()=>{if(!el('repeat').disabled)answers[i].repeat=el('repeat').value.trim()||null};
+el('next').onclick=()=>{
+  if(el('next').disabled)return;
+  i++;failed=false;el('first').value='';el('repeat').value='';draw();el(i===clips.length?'save':'play').focus();
+};
+el('lang').onchange=draw;
+el('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(answers,null,2)],{type:'application/json'}));
+  a.download='hearing.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+draw();
+</script>
+</html>
