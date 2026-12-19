@@ -4242,6 +4242,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # vowel. Keep the original LFO clock and the 480 ms full-depth point.
         delay = entry_phase = 0.
         vibrato_offset = math.radians(caps.get("vibratoPhaseDegrees", 0.))
+        vibrato_scale = caps.get("vibratoDepthPercent", 100.)/100.
         if graded and motion and caps.get("timedVibrato") and "vibratoRateHz" not in caps:
             seconds = (stop-start)/RATE
             delay = _ease((seconds-.80)/.10)*(.14*_ease((seconds-.88)/.32)-.060)
@@ -4297,6 +4298,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if motion:
                 oscillation = _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False),
                                              offset=vibrato_offset)
+                # Scale the pitch oscillator before adding the separate
+                # phrase-end descent. Leave dynamics and score bends alone.
+                oscillation *= vibrato_scale
                 if cadence:
                     oscillation = motion_depth*_release_cents(oscillation, stop-frame, relax_span, release_mix)
                 else:
@@ -4418,6 +4422,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # detuning subsequent notes or changing checkpoint phase.
                     if frame-start < .48*RATE:
                         varied = _vibrato_cents(frame, *motion, evolving=True, delay=delay, offset=vibrato_offset)
+                        varied *= vibrato_scale
                         entry_phase += step*(2**((varied-oscillation)/1200.)-1)
                     weight = _ease((start+.66*RATE-frame)/(.18*RATE))
                     position = (position+entry_phase*weight) % 1
@@ -5837,6 +5842,8 @@ if __name__ == "__main__":
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
                         help="smooth voiced level through vowel and z transitions")
+    parser.add_argument("--vibrato-depth", type=float, metavar="PERCENT",
+                        help="scale automatic pitch vibrato from 0 to 100 percent (default 100)")
     parser.add_argument("--vibrato-phase", type=float, metavar="DEGREES",
                         help="offset this voice's automatic pitch vibrato by -180 to 180 degrees")
     parser.add_argument("--vibrato-rate", type=float, metavar="HZ",
@@ -6136,6 +6143,8 @@ if __name__ == "__main__":
         parser.error("--soft-voice requires --glottal when nonzero and a finite value in [0, 1]")
     if args.pulse_phase is not None and not (args.glottal and 0 <= args.pulse_phase < 1):
         parser.error("--pulse-phase requires --glottal and a finite value in [0, 1)")
+    if args.vibrato_depth is not None and (not args.vibrato or not 0 <= args.vibrato_depth <= 100):
+        parser.error("--vibrato-depth requires --vibrato and a percentage from 0 to 100")
     if args.vibrato_phase is not None and (not args.vibrato or not -180 <= args.vibrato_phase <= 180):
         parser.error("--vibrato-phase requires --vibrato and an offset from -180 to 180 degrees")
     if args.vibrato_rate is not None and (not args.vibrato or not 4 <= args.vibrato_rate <= 7):
@@ -6648,6 +6657,10 @@ if __name__ == "__main__":
         phase_id = struct.pack(">d", args.pulse_phase).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-pulse{phase_id}/1",
                     pulsePhaseCycles=args.pulse_phase)
+    if args.vibrato_depth not in (None, 100.):
+        depth_id = str(args.vibrato_depth).replace(".", "p")
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibdepth{depth_id}/1",
+                    vibratoDepthPercent=args.vibrato_depth)
     if args.vibrato_phase:
         phase_id = str(args.vibrato_phase).replace(".", "p")
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibphase{phase_id}/1",

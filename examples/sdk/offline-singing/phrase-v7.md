@@ -123,6 +123,29 @@ Español · Reutilice `phase-test`. Escuche los finales en `phase-listen/compare
 
 简体中文 · 复用上一步的 `phase-test`。在新生成的 `phase-listen/compare.html` 中试听结尾，关闭前保存，并将保存的 JSON 路径传给最后一条命令。六组电平匹配的比较与两组相同音频的对照分别统计。表中为末尾 /i/ 的 35 个测量点相对谱面 900 音分音程的偏差。听感偏好尚不确定。
 
+## --vibrato-depth PERCENT
+
+[Test](check_vibrato_depth.py) · requires `--vibrato` · 0–100% · default 100% · lower `--vibrato-phase -60` · A = 100% → B = 60%
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_vibrato_depth.py depth-test
+py -3 examples/sdk/offline-singing/check_vibrato_depth.py depth-test --verify
+```
+
+| WAV | Lower | Lower pitch SD (cent) | Interval SD (cent) | Peak interval deviation (cent) |
+|---|---|---|---|---|
+| `ending-ab.wav` | extended | 7.80 → 4.64 | 9.69 → 7.88 | 17.96 → 14.41 |
+| `ending-swap-ab.wav` | compact | 7.77 → 4.63 | 9.78 → 7.94 | 18.23 → 14.65 |
+
+日本語 · 音程の揺れ幅だけを声部ごとに抑えます。0%でも語尾の音程下降は残り、指定ピッチカーブは維持されます。位相比較と同じ35点で測定しました。60%は今回の比較用です。自然さは未試聴です。
+
+English · Reduce automatic pitch vibrato per voice. At 0% the separate phrase-end descent remains. Authored bends are preserved. Measurements use the same 35 points as the phase comparison. The 60% setting is an example. Listening is pending.
+
+Español · Reduzca la amplitud del vibrato automático por voz. Al 0% se conserva el descenso final independiente. Se respetan las curvas escritas. Se midieron los mismos 35 puntos que en la comparación de fase. El 60% es un ejemplo. Falta la escucha.
+
+简体中文 · 可按声部减小自动颤音幅度。设为 0% 时仍保留独立的句尾音高下降，并保留指定音高曲线。测量使用与相位比较相同的 35 个点。60% 仅用于本例。尚未试听。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。

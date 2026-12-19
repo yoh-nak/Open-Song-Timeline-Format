@@ -20,12 +20,12 @@ def pair(args):
          lower_flags=["--vibrato-phase", "-60"])
 
 
-def held(root):
+def held(root, extra=()):
     policy = json.loads(POLICY)
     policy["choices"][0].update(sourceSymbols=["m", "i", "i", "i"], symbols=["m", "i"])
     for label, data in (("split", score()), ("single", single())):
         run(data, root/label, EXTENDED+BASE, strict=True, mix=True,
-            routes={"voice.lead": EXTENDED+EVOLVE+["--vibrato-phase", "90"]},
+            routes={"voice.lead": EXTENDED+EVOLVE+["--vibrato-phase", "90", *extra]},
             ipa_choices=encode(policy) if label == "split" else None)
 
 
@@ -36,7 +36,7 @@ def contour(entry):
     return [1200*math.log2(frequency(x, i, hz)/hz) for i in range(12960, 29300, 480)]
 
 
-def verify(root):
+def comparisons(root):
     assert (root/"wind.ostf").read_bytes() == wind()
     assert capabilities(EXTENDED+EVOLVE) == capabilities(EXTENDED+EVOLVE+["--vibrato-phase", "0"])
     split = previous(root/"split", 0)
@@ -48,7 +48,6 @@ def verify(root):
         assert previous(root/"partial", v) == previous(root/"fresh", v)
     assert (root/"partial/mix.wav").read_bytes() == (root/"fresh/mix.wav").read_bytes()
     assert (root/"new/mix.wav").read_bytes() != (root/"fresh/mix.wav").read_bytes()
-    rows = []
     for tag in ("", "-swap"):
         dirs = [root/(k+tag) for k in ("old", "new")]
         lead = previous(dirs[0], 0)
@@ -73,15 +72,21 @@ def verify(root):
         assert a["audio"] == b["audio"] and a["checkpoints"] == b["checkpoints"]
         melody = contour(lead)
         curves = list(map(contour, entries))
-        corr = [correlation(melody, c) for c in curves]
-        assert corr[0] > .9 and abs(corr[1]) < .2
-        assert abs(mean(curves[1])) < 1.5 and abs(pstdev(curves[0])-pstdev(curves[1])) < .2
         x, y = [samples(p)[175200:] for p in (raw, pcm)]
         assert abs(db(x[34464:36000])-db(y[34464:36000])) < .05
         assert abs(db(x[12000:31800])-db(y[12000:31800])) < .05
         mixes = [read_stem(d/"mix.wav") for d in dirs]
         matched(root/f"wind{tag}-ab.wav", mixes)
         matched(root/f"ending{tag}-ab.wav", [list(m[146400-21600:]) for m in mixes])
+        yield name, melody, curves, entries
+
+
+def verify(root):
+    rows = []
+    for name, melody, curves, _ in comparisons(root):
+        corr = [correlation(melody, c) for c in curves]
+        assert corr[0] > .9 and abs(corr[1]) < .2
+        assert abs(mean(curves[1])) < 1.5 and abs(pstdev(curves[0])-pstdev(curves[1])) < .2
         rows.append(dict(lower=name, correlation=corr, meanCents=list(map(mean, curves)),
                          pitchSdCents=list(map(pstdev, curves))))
     (root/"phase.json").write_bytes(encode(rows))
