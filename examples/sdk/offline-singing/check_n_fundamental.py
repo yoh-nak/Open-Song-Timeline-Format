@@ -16,7 +16,7 @@ def take(args):
     prepare(args, ("--balanced-breath", "--m-closure"), ("--n-fundamental",))
 
 
-def generate(root):
+def generate(root, render_pair=take):
     root.mkdir(parents=True)
     data = json.loads(score(False))
     lyrics = data["lyrics"]
@@ -37,7 +37,7 @@ def generate(root):
     (root/"edit.ostf").write_bytes(encode(data))
     with ProcessPoolExecutor(max_workers=2) as pool:
         for pair in (("old", "new"), ("old-swap", "new-swap"), ("partial", "fresh")):
-            list(pool.map(take, [(root, label) for label in pair]))
+            list(pool.map(render_pair, [(root, label) for label in pair]))
 
 
 def measure_h2(x, midi):

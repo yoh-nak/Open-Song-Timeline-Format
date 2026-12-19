@@ -229,6 +229,31 @@ Español · Se refuerza la fundamental débil durante el cierre de /n/ aguda cua
 
 简体中文 · 高音 /n/ 的第二谐波接近 1740 Hz 共鸣时，在闭塞段补强较弱的基音。跳过手写音高曲线。双声部中 /n/ 的 RMS 变化小于 0.06 dB。单音节测试在同一检查点更换音高和辅音。MIDI 64、76、79 至 84 的 /m/ 波形不变。尚未评估听感音高和可懂度。
 
+## --ni-bridge
+
+[Transition test](check_ni_bridge.py) · A = `--phrase-v6 --timed-vibrato --final-breath --breath-fade --balanced-breath --m-closure --n-fundamental --close-support --close-join` · B = A + `--ni-bridge`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_ni_bridge.py OUT
+py -3 examples/sdk/offline-singing/check_ni_bridge.py OUT --verify
+```
+
+`ni0-ab.wav`, `ni1-ab.wav`, `voice0-ab.wav`, `voice1-ab.wav`, `duet-ab.wav` · `-swap-ab.wav` variants · RMS matched A → 0.5 s → B
+
+| ni · peak H2/H1 · 8 ms Hann · −48…+24 ms · 2 ms step | A (dB) | B (dB) |
+| --- | ---: | ---: |
+| MIDI 80 · two assignments | +14.58 … +15.80 | −3.52 |
+| MIDI 81 · two assignments | +13.56 … +15.22 | −0.32 |
+
+日本語 · 高い /n/ の最後の48 msから /i/ の共鳴処理を始め、音素時刻を保ったまま状態を引き継ぐ。表は境界前後で指定音高の2倍の成分と基本音を比べた最大値。単音節の試験では MIDI 79〜83で負、78・84では正のまま、77・85は波形不変。抜粋のみ末尾10 msをフェード。自然さは未試聴。
+
+English · Start the /i/ resonator in the last 48 ms of high /n/ and carry its state across the original boundary. The table shows peak second-to-first harmonic ratios at the target pitch. Isolated peaks were negative at MIDI 79–83 and still positive at 78 and 84. Audio at 77 and 85 was unchanged. Only excerpts fade the final 10 ms. Listening pending.
+
+Español · El resonador de /i/ empieza en los últimos 48 ms de /n/ aguda y conserva su estado al cambiar de fonema. La tabla muestra el máximo de la relación entre el segundo armónico y la fundamental a la altura indicada. En sílabas aisladas fue negativo en MIDI 79–83 y positivo en 78 y 84. El audio en 77 y 85 no cambió. Solo los extractos atenúan los últimos 10 ms. Audición pendiente.
+
+简体中文 · 在高音 /n/ 最后 48 ms 启动 /i/ 的共鸣处理，保留原音素边界并传递状态。表中为目标音高处第二谐波与基音之比的峰值。单音节测试中 MIDI 79 至 83 为负，78 和 84 仍为正，77 和 85 的波形不变。仅片段在最后 10 ms 淡出。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

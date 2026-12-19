@@ -3850,6 +3850,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
         match_frames = 0
         # Above the first resonance, the upper harmonics can mask the
         # fundamental. Mix a second low resonance from the same glottal pulse.
+        ni_lead = 0
+        if (caps.get("niBridge") and close_join and nasal_mix and opening and symbol == "n"
+                and next_symbol == "i" and target[0] < 400 and curve is None
+                and event.get("namespace") is None and following.get("namespace") is None
+                and stop == note["startFrame"] == following["startFrame"]
+                and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
+                and following["endFrame"] <= note["endFrame"]
+                and (not approach or abs(history[-1]) <= 100)):
+            pitch = 440*2**((note["midi"]-69)/12)
+            # Withdraw support as F0 exceeds the 1050 Hz resonance ceiling.
+            amount = (_ease((pitch-700)/110)*_ease((1100-pitch)/50)
+                      *_ease((stop-start-.048*RATE)/(.016*RATE))*_ease((.160*RATE-stop+start)/(.040*RATE))
+                      *_ease((following["endFrame"]-stop-.100*RATE)/(.030*RATE)))
+            ni_lead = round(.019*RATE*amount)
+            ms = RATE//1000
+            close_low1 = close_low2 = 0.
         if close_support:
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             run_frames = close_end-close_start
@@ -4623,6 +4639,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 (sy1, sy2, sz1, sz2, sw1, sw2), (vy1, vy2, vz1, vz2, vw1, vw2)))
                 elif frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
+            if ni_lead and frame >= stop-48*ms:
+                # Warm the same support bank used by /i/ before the nasal opens.
+                # Only the support envelope advances, never the phoneme clock.
+                ceiling = min(1050., 820.+max(0., hz-790.)*_ease((hz-790.)/70.))
+                center = min(hz+50, .8*target[1], ceiling)
+                (la, lb, lc), = coefficients((center,))
+                close_low1, close_low2 = la*close_low1-lb*close_low2+lc*pulse, close_low1
+                rise = _ease((frame-stop+48*ms)/(27*ms))
+                lift = _ease((center-hz+90)/140.)
+                opening_weight = _ease((frame-stop+12*ms)/(12*ms))
+                upper = .7*z1 + .4*w1
+                if parallel and frame >= stop-transition and frame < stop-1:
+                    upper = .7*vz1 + .4*vw1
+                sample += 3.4*lift*_ease(ni_lead/(30*ms))*(rise*.42*close_low1 + opening_weight*.30*upper)
             if close_support and frame < stop:
                 # Follow the actual glottal frequency, including bends and vibrato.
                 ramp = RATE*.030
@@ -5313,7 +5343,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 (1, motion[0], motion[2], motion[3], fast_power, smooth_power, mean_power)
                 if continue_motion else (0, 0, 0., 0., 0., 0., 0.))
         if close_join:
-            if close_end > stop:
+            if ni_lead:
+                history[high_index:high_index+3] = (ni_lead, close_low1, close_low2)
+            elif close_end > stop:
                 carried = round(carry_fraction*min(RATE//10, stop-close_start))
                 history[high_index:high_index+3] = (carried, carry_fraction*close_low1, carry_fraction*close_low2)
             else:
@@ -5703,6 +5735,8 @@ if __name__ == "__main__":
                         help="retain voicing before short in-phrase rests leading to a vowel, m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--ni-bridge", action="store_true",
+                        help="start upper i support during a high pre-note n")
     parser.add_argument("--n-fundamental", action="store_true",
                         help="support masked fundamentals inside high pre-note n closures")
     parser.add_argument("--m-closure", action="store_true",
@@ -5856,6 +5890,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.ni_bridge and not (args.n_fundamental and args.close_join):
+        parser.error("--ni-bridge requires --n-fundamental and --close-join")
     if args.n_fundamental and not (args.nasal_n_support and args.nasal_blend):
         parser.error("--n-fundamental requires --nasal-n-support and --nasal-blend")
     if args.m_closure and not (args.nasal_m and args.nasal_blend):
@@ -6454,6 +6490,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.ni_bridge:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nibridge/1", niBridge=True,
+                    timing=dict(caps["timing"], lookaheadFrames=max(RATE*290//1000, caps["timing"]["lookaheadFrames"])))
     if args.n_fundamental:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nfundamental/1", nFundamental=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
