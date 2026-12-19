@@ -7,7 +7,7 @@ import sys
 from unittest.mock import patch
 
 import continuous
-from check_nasal_crossing import (BASE, PROFILES, cents, generate, level, local_pitch, matched,
+from check_nasal_crossing import (BASE, PROFILES, phase_pitch, generate, level, local_pitch, matched,
                                  previous, read_stem, render, rms, samples, suffix, trace)
 
 PAIRS = ((63, 59), (64, 58), (65, 60), (66, 59), (67, 57), (67, 60),
@@ -59,7 +59,7 @@ def sweep(root, tag, name, pairs=PAIRS+OUTSIDE):
             for i in times:
                 estimate = local_pitch(signal, 2400+i, left+(right-left)*i/3000)
                 assert estimate is not None, (name, left, right, i)
-                values.append(estimate-cents(phase, 2401+i, 0))
+                values.append(estimate-phase_pitch(phase, 2400+i))
             errors.append(values)
         delta = max(abs(level(x, i)-level(y, i)) for i in range(2400, 5401, 48))
         row = [rms(e) for e in errors]+[rms(e[:7]) for e in errors]+[delta]

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import continuous
 from check_mi_arrival import level
-from check_nasal_slope import (PLAIN, PROFILES, cents, generate, local_pitch, matched,
+from check_nasal_slope import (PLAIN, PROFILES, phase_pitch, generate, local_pitch, matched,
                               previous, read_stem, render, samples, suffix)
 
 BASE = PLAIN+["--nasal-slope"]
@@ -41,7 +41,7 @@ def trace(job, pcm, states, name, k, *, interval=(67, 60), raw_drive=False):
         for i in times:
             estimate = local_pitch(x, i, left+(right-left)*i/length)
             assert estimate is not None
-            values.append(estimate-cents(phases, i+1, 0))
+            values.append(estimate-phase_pitch(phases, i))
         return values
 
     sine = errors([10000*math.sin(math.tau*t) for t in phases[:length+240]])

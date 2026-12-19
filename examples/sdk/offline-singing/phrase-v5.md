@@ -127,6 +127,11 @@ py -3 examples/sdk/offline-singing/check_no_arrival.py no-lines
 
 ## mano · --nasal-slope
 
+- 日本語　以下の鼻音4試験は、各PCMフレームで出力された位相と直前の位相の差で再測定しました。以前は1フレーム先を参照していました。音声は同一です。
+- English　The four nasal tests below now use the phase increment ending at the measured PCM frame. Previous measurements used the next frame. Audio is unchanged.
+- Español　Las cuatro pruebas nasales siguientes usan el incremento de fase que termina en la muestra medida. Antes se usaba la muestra siguiente. El audio no cambió.
+- 简体中文　以下四项鼻音测试已改为使用截至当前 PCM 帧的相位增量重新测量。此前引用了下一帧。音频保持不变。
+
 [A/B](check_nasal_slope.py) · A `--phrase-v5 --close-phrases --pickup-slide --mi-arrival --ma-arrival --no-arrival` → B adds `--nasal-slope`
 
 ```powershell
@@ -142,10 +147,10 @@ py -3 examples/sdk/offline-singing/check_nasal_slope.py slope-lines
 | compact · 67 → 72 | 12.00 → 10.69 | 16.11 → 14.83 |
 | extended · 67 → 60 | 16.80 → 14.97 | 16.45 → 16.39 |
 
-- 日本語　大きな音程差を先行する /m/・/n/ の中で分散します。表は /n/ の実測です。母音に入る時点の声帯パルス位相差は10億分の1周期未満。PCMの局所推定値は補正後もパルスから最大40.53セント離れました。聞こえ方は未評価です。
-- English　Spread wide pitch changes over pre-note /m/ and /n/. The table measures /n/. Pulse phase differed by less than a billionth of a cycle at vowel onset. Local PCM estimates still differed from the pulse track by up to 40.53 cents after processing. Listening pending.
-- Español　Se reparte el salto de tono en /m/ y /n/ antes de la nota. La tabla mide /n/. Al iniciar la vocal, la fase difirió menos de una milmillonésima de ciclo. La estimación local del PCM aún difirió hasta 40,53 cents respecto al pulso. Audición pendiente.
-- 简体中文　将较大的音高变化分散到音符前的 /m/ 和 /n/ 中。表中实测的是 /n/。元音起点的声带脉冲相位差小于十亿分之一周期。处理后 PCM 局部估计值与脉冲音高仍相差最多 40.53 音分。尚未听评。
+- 日本語　大きな音程差を先行する /m/・/n/ の中で分散します。表は /n/ の実測です。母音に入る時点の声帯パルス位相差は10億分の1周期未満。PCMの局所推定値は補正後もパルスから最大40.22セント離れました。聞こえ方は未評価です。
+- English　Spread wide pitch changes over pre-note /m/ and /n/. The table measures /n/. Pulse phase differed by less than a billionth of a cycle at vowel onset. Local PCM estimates still differed from the pulse track by up to 40.22 cents after processing. Listening pending.
+- Español　Se reparte el salto de tono en /m/ y /n/ antes de la nota. La tabla mide /n/. Al iniciar la vocal, la fase difirió menos de una milmillonésima de ciclo. La estimación local del PCM aún difirió hasta 40,22 cents respecto al pulso. Audición pendiente.
+- 简体中文　将较大的音高变化分散到音符前的 /m/ 和 /n/ 中。表中实测的是 /n/。元音起点的声带脉冲相位差小于十亿分之一周期。处理后 PCM 局部估计值与脉冲音高仍相差最多 40.22 音分。尚未听评。
 
 `--phrase-v5` required · blend 0 → 100% over 35–55 ms and 300–500 cents · PCM 12 ms Hann, 10–55 ms, correlation ≥ 0.90 · no extra lookahead
 
@@ -161,10 +166,10 @@ py -3 examples/sdk/offline-singing/check_nasal_crossing.py crossing-lines
 
 | 67 → 60 · cents vs pulse phase | sine max | excitation max | PCM max A → B | PCM RMS A → B |
 |---|---:|---:|---:|---:|
-| compact · なみのね | 3.69 | 2.92 | 41.95 → 31.77 | 27.92 → 24.67 |
-| extended · なみのね | 3.69 | 2.92 | 44.56 → 33.43 | 29.42 → 25.21 |
-| compact · mano | 3.45 | 3.15 | 39.31 → 29.32 | 25.72 → 22.27 |
-| extended · mano | 3.45 | 3.15 | 40.53 → 32.10 | 26.05 → 21.89 |
+| compact · なみのね | 3.505 | 2.715 | 41.608 → 31.430 | 27.641 → 24.374 |
+| extended · なみのね | 3.505 | 2.715 | 44.223 → 33.095 | 29.139 → 24.911 |
+| compact · mano | 3.196 | 2.900 | 39.001 → 29.006 | 25.479 → 22.004 |
+| extended · mano | 3.196 | 2.900 | 40.218 → 31.792 | 25.811 → 21.624 |
 
 - 日本語　先行する /n/ で音程が300 Hzをまたいで下がる間、低い共鳴の帯域幅を115 Hzから最大215 Hzに広げます。同じ位相の純音、声帯パルス、合成音を5 ms間隔で比較。鼻音の前半では差が増えた時点もあります。聴感は未評価です。
 - English　As a pre-note /n/ descends through 300 Hz, widen the lowest resonance from 115 to at most 215 Hz. Compare a sine, excitation and rendered PCM on the same phase track every 5 ms. Some early estimates diverged more. Listening pending.
@@ -183,12 +188,12 @@ py -3 examples/sdk/offline-singing/check_crossing_range.py crossing-range
 
 | PCM vs pulse phase · RMS cents | A | B |
 |---|---:|---:|
-| 24 probes · 5–20 ms | 12.847 | 11.921 |
-| 24 probes · 5–55 ms | 24.161 | 23.623 |
-| OSTF · compact · なみのね | 24.669 | 24.087 |
-| OSTF · extended · なみのね | 25.208 | 24.603 |
-| OSTF · compact · mano | 22.269 | 21.875 |
-| OSTF · extended · mano | 21.891 | 21.499 |
+| 24 probes · 5–20 ms | 12.667 | 11.707 |
+| 24 probes · 5–55 ms | 23.877 | 23.337 |
+| OSTF · compact · なみのね | 24.374 | 23.799 |
+| OSTF · extended · なみのね | 24.911 | 24.313 |
+| OSTF · compact · mano | 22.004 | 21.618 |
+| OSTF · extended · mano | 21.624 | 21.240 |
 
 `compact-4.wav` · `extended-4.wav` (なみのね) · `compact-29.wav` · `extended-29.wav` (mano) · `*-duet.wav` · A → 500 ms → B
 
@@ -199,10 +204,10 @@ py -3 examples/sdk/offline-singing/check_crossing_range.py crossing-range
 
 Probes · 62.5 ms /n/ · 12 ms Hann · 2.5 ms step · 8 unchanged controls outside the active range. OSTF · same sampling as `--nasal-crossing` above.
 
-- 日本語　調整後に追加した14条件では、5～55 msの誤差はすべて縮小。MIDI 70 → 60 の5～20 msは compact で0.882、extended で0.926セント増加しました。
-- English　All 14 additional probes improved over 5–55 ms. At MIDI 70 → 60 the 5–20 ms error increased by 0.882 cents for compact and 0.926 for extended.
-- Español　Los 14 casos adicionales mejoraron entre 5 y 55 ms. En MIDI 70 → 60, entre 5 y 20 ms el error aumentó 0,882 cents en compact y 0,926 en extended.
-- 简体中文　追加的 14 组测试在 5–55 ms 内均有改善。MIDI 70 → 60 时，5–20 ms 内的误差在 compact 和 extended 中分别增加了 0.882 和 0.926 音分。
+- 日本語　調整後に追加した14条件では、5～55 msの誤差はすべて縮小。MIDI 70 → 60 の5～20 msは compact で0.786、extended で0.832セント増加しました。
+- English　All 14 additional probes improved over 5–55 ms. At MIDI 70 → 60 the 5–20 ms error increased by 0.786 cents for compact and 0.832 for extended.
+- Español　Los 14 casos adicionales mejoraron entre 5 y 55 ms. En MIDI 70 → 60, entre 5 y 20 ms el error aumentó 0,786 cents en compact y 0,832 en extended.
+- 简体中文　追加的 14 组测试在 5–55 ms 内均有改善。MIDI 70 → 60 时，5–20 ms 内的误差在 compact 和 extended 中分别增加了 0.786 和 0.832 音分。
 
 ## /n/ · --nasal-crossing-v3
 
@@ -214,10 +219,10 @@ py -3 examples/sdk/offline-singing/check_nasal_duration.py duration-lines
 
 | OSTF · MIDI 70 → 60 · PCM vs pulse phase · RMS cents | /n/ frames at 48 kHz | A | B |
 |---|---:|---:|---:|
-| compact · なみのね | 3462 | 23.481 | 22.253 |
-| extended · なみのね | 3462 | 24.290 | 22.688 |
-| compact · mano | 3000 | 26.123 | 25.880 |
-| extended · mano | 3000 | 27.055 | 26.393 |
+| compact · なみのね | 3462 | 23.163 | 21.924 |
+| extended · なみのね | 3462 | 23.973 | 22.358 |
+| compact · mano | 3000 | 25.760 | 25.512 |
+| extended · mano | 3000 | 26.690 | 26.022 |
 
 `compact-4.wav` · `extended-4.wav` (なみのね) · `compact-29.wav` · `extended-29.wav` (mano) · `*-duet.wav` · A → 500 ms → B
 

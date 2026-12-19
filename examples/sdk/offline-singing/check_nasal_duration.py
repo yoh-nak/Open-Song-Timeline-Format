@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from check_close_phrases import encode, score
-from check_crossing_range import (BASE, cents, generate, level, local_pitch, matched, previous,
+from check_crossing_range import (BASE, phase_pitch, generate, level, local_pitch, matched, previous,
                                   probe, read_stem, rms, samples, trace)
 
 
@@ -42,7 +42,7 @@ def durations(jobs, name):
                 for signal, row in zip((x, y), errors):
                     estimate = local_pitch(signal, 2400+i, left+(right-left)*i/length)
                     assert estimate is not None, (name, left, right, length, i)
-                    row.append(estimate-cents(ph, 2401+i, 0))
+                    row.append(estimate-phase_pitch(ph, 2400+i))
             before, after = errors
             closure = abs(level(x, 3120)-level(y, 3120))
             vowel = abs(level(x, 2400+length+1440)-level(y, 2400+length+1440))

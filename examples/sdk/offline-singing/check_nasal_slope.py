@@ -39,7 +39,26 @@ def local_pitch(x, center, midi):
     return midi*100+1200*math.log2(period/lag)
 
 
+def phase_pitch(phases, frame):
+    """Absolute cents for the increment ending at the emitted sample."""
+    if not 0 < frame < len(phases):
+        raise ValueError("pitch needs the preceding and current pulse phase")
+    return cents(phases, frame, 0)
+
+
 def controls():
+    # Distinct adjacent pitches expose a one-frame shift, including at wrap.
+    phases = [.998]
+    for midi in (60, 67, 65, 72):
+        phases.append((phases[-1]+440*2**((midi-69)/12)/48000) % 1)
+    for frame, midi in enumerate((60, 67, 65, 72), 1):
+        assert abs(phase_pitch(phases, frame)-100*midi) < 1e-6
+    try:
+        phase_pitch(phases, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("frame zero must not wrap to the end of the trace")
     assert local_pitch([0]*4000, 2000, 60) is None
     assert local_pitch([1000]*4000, 2000, 60) is None
     for midi in (48, 60, 72, 79):
@@ -67,7 +86,14 @@ def measure(job, pcm, states, name):
     notes = {n["id"]: n["midi"] for n in job["notes"]}
     left, right = [notes[job["phonemes"][k]["resolvedNoteId"]] for k in (28, 29)]
     assert job["phonemes"][29]["symbol"] == "n" and b-a == 3000
-    track = [cents(phases, i, 0) for i in range(1, b-a+2)]
+    track = [phase_pitch(phases, i) for i in range(1, b-a+1)]
+    # Check the full frame mapping on the actual moving oscillator, not
+    # just the endpoints where a shifted smoothstep is nearly flat.
+    offset = 100*(left-right)
+    params = _nasal_slope(offset, b-a) if job["capabilities"].get("nasalSlope") else (0., 0.)
+    for i, observed in enumerate(track, 1):
+        expected = 100*right+offset*(1-_nasal_progress(i/(b-a), *params))
+        assert abs(observed-expected) < 1e-6, (i, observed, expected)
     assert abs(track[0]-100*left) < .001 and abs(track[-1]-100*right) < .001
     assert all((t-s)*(right-left) >= -1e-6 for s, t in zip(track, track[1:]))
     speed = max(abs(t-s)*48 for s, t in zip(track, track[1:]))
@@ -75,7 +101,7 @@ def measure(job, pcm, states, name):
     times = list(range(480, 2641, 240))
     measured = [local_pitch(x, a+i, left+(right-left)*i/(b-a)) for i in times]
     assert None not in measured, measured
-    error = max(abs(p-track[i]) for p, i in zip(measured, times))
+    error = max(abs(p-phase_pitch(phases, i)) for p, i in zip(measured, times))
     assert error < 60
     pcm_speed = max(abs(t-s)/5 for s, t in zip(measured, measured[1:]))
     return speed, pcm_speed, error, phases[b-a]
