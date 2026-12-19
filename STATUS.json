@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingInhalePreview": {
+    "branch": "develop",
+    "verifiedCommit": "bd89d88648fc48e754a001bc6db1b48061902e1c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/inhale_preview.py optional host layer and check_inhale_preview.py",
+    "guide": "examples/sdk/offline-singing/inhale-preview.md",
+    "checks": "Two 48 kHz stems. Rejected 120 ms, occupied and unsupported gaps. Measured 160/250/500 ms gaps, preserved dry output, verified separate placement, standalone CLI identity and stability after a curve-only partial edit. Synthetic noise only. Listening, external engines, conversions and real-time behavior unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inhale_preview.py inhale-demo then check staggered breaths under overlapping chorus vocals."
+  },
   "offlineSingingBendTurn": {
     "branch": "develop",
     "verifiedCommit": "74c725dc38735460f33f3acbaf672f918d5fd961",
