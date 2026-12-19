@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 摩擦音内の一致波形での接続
+
+develop `a800010fadef1e5c44959a937337cdeb83222bc6` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_shared_unison.py` で日西混在2スコアを各16位相で合成し、基準8通りで比較。「そのまま」の打ち消し判定は10→2、「さよなら」は7→4。8接続は /s/ の100～777サンプルが完全一致し、前後のPCMはそれぞれの元音源と一致。保護区間の最大変化0.986 dB未満。比較の RMS 差は0.001 dB未満。CLI と nasal-0 が一致。破裂音2モードの回帰試験を実施。聴感と外部合成器は未確認。次は `python examples/sdk/offline-singing/check_shared_unison.py shared-demo` からテンポ変化前後の単独声部の母音と子音の強弱を測る。
+
 ## 2026-12-19 破裂前の静かな区間での接続
 
 develop `ad0001e5b57787cf7a14a518d847304011c58894` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_stop_routes.py` で日西混在の2フレーズ、計24条件を合成。「そのたね」は割り当てを入れ替えても各12→6区間。8接続の破裂以降は後のテイクと一致し、同一でも大音量の窓は拒否。「そのまま」は10区間残り接続なし。CLIの t-0 は試験と同一。比較8本の前後 RMS 差は0.00001 dB未満。既存の check_stop_unison.py も通過。聴感や他エンジンの破裂時刻は未確認。次は `python examples/sdk/offline-singing/check_stop_routes.py closure-demo` の後に、無声破裂音がないフレーズの母音を調べる。

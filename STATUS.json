@@ -1,4 +1,11 @@
 {
+  "offlineSingingSharedFrication": {
+    "branch": "develop",
+    "verifiedCommit": "a800010fadef1e5c44959a937337cdeb83222bc6",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_mix.py --shared and check_shared_unison.py",
+    "checks": "Two bilingual scores, 16 phases and 8 baselines each, 8 exact /s/ joins of 100-777 shared samples. Flag counts 10 to 2 and 7 to 4. Matched comparisons within 0.001 dB RMS. CLI WAV and nasal-0 identical. Stop and closure regressions passed. No listening or external-engine claim.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_shared_unison.py shared-demo then measure solo vowel dynamics and articulation through the tempo change"
+  },
   "offlineSingingClosure": {
     "branch": "develop",
     "verifiedCommit": "ad0001e5b57787cf7a14a518d847304011c58894",
