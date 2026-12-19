@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVowelLine": {
+    "branch": "develop",
+    "verifiedCommit": "f5037fb551e9b9d0eb85042347cd1450b79eb10b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py vowellevel2 and check_vowel_line.py",
+    "guide": "examples/sdk/offline-singing/vowel-level.md",
+    "checks": "check_vowel_line.py passed. Seven-join summed reversal in dB extended 21.34 to 10.71, compact 15.50 to 9.02. Resumed PCM, pitch probes, chorus reuse and edited mix verified. Remeasured mixed.ostf frame 204000 in memory. No listening verdict, third-party or live test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_line.py line-demo then review equal mapped vowels with changing pitch."
+  },
   "offlineSingingRestEntryLevel": {
     "branch": "develop",
     "verifiedCommit": "ee8a7c6eca38868e70f0c32930b4797a920b91a0",
