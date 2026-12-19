@@ -335,6 +335,31 @@ Español · Se acorta la resonancia nasal y oral en descensos agudos de más de 
 
 简体中文 · 从高音下降超过八度进入 /ma/ 时，缩短鼻腔和口腔共鸣的衰减时间。用 8 ms 窗跟踪基音，将 2 ms 内的相位滞后变化换算为音分。声源音高相同，该指标不代表听感音准。/mi/、/mu/ 和低音区对照波形不变。仅片段在最后 10 ms 淡出。尚未试听。
 
+## --descending-no
+
+[Descending n before o](check_descending_no.py) · A = previous wide-m comparison B · B = A + `--descending-no` · requires `--phrase-v6`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_descending_no.py no-test
+py -3 examples/sdk/offline-singing/check_descending_no.py no-test --verify
+```
+
+`duet-ab.wav` · `lower-ab.wav` · `duet-swap-ab.wav` · `lower-swap-ab.wav` · `no.json`
+
+| Lower voice | /n/ at 42692 (dBFS) | /n/ at 298099 (dBFS) | Second /n/ RMS phase drift (cent) |
+|---|---:|---:|---:|
+| compact | −12.07 → −13.26 | −12.37 → −13.67 | 40.70 → 31.26 |
+| extended | −12.07 → −13.10 | −12.02 → −13.08 | 39.20 → 30.26 |
+
+日本語 · 下降する「の」で、ノートに先行する /n/ の低い共鳴を抑えます。下声の2か所を音量合わせした全曲と独唱で比較できます。上声は同一です。後半の数値は声帯音源に対する基本音の位相変化で、自然さは未試聴です。
+
+English · For descending /no/, damp the low resonances of pre-note /n/. Compare both sites in level-matched mixes and lower solos. The upper voice is identical. Drift measures the second nasal against the source phase. Listening is pending.
+
+Español · En /no/ descendente se atenúan las resonancias graves de la /n/ anticipada. Compare ambos pasajes en la mezcla y la voz grave a nivel igualado. La voz superior es idéntica. La deriva de la segunda nasal se mide respecto a la fase de la fuente. Falta la escucha.
+
+简体中文 · 在下行的 /no/ 中减弱提前发音的 /n/ 的低频共鸣。可用匹配电平的合唱和低声部独唱比较两处变化。高声部完全相同。第二处鼻音的相位偏移以声源为基准，尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

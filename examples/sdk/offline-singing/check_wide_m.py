@@ -17,9 +17,9 @@ def take(args):
     prepare(args, (*OPTIONS, "--ni-bridge", "--ni-balance", "--ni-range"), ("--wide-m",))
 
 
-def trace(entry, name):
+def trace(entry, name, index=26):
     job, pcm, states = entry
-    part = suffix(job, states[26], 26)
+    part = suffix(job, states[index], index)
     phases = []
     pulse = continuous.glottal_pulse
 
@@ -29,9 +29,9 @@ def trace(entry, name):
 
     with patch.object(continuous, "glottal_pulse", observe):
         result = render(part, job["capabilities"], PROFILES[name])
-    offset = states[26]["frame"]-job["pcm"]["startFrame"]
+    offset = states[index]["frame"]-job["pcm"]["startFrame"]
     raw = pcm[2*offset:]
-    assert base64.b64decode(result["audio"]) == raw and result["checkpoints"] == states[26:]
+    assert base64.b64decode(result["audio"]) == raw and result["checkpoints"] == states[index:]
     return samples(raw), phases[:11000]
 
 

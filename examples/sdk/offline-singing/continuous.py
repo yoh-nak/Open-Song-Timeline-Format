@@ -3739,7 +3739,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     release_seed = _friction_seed(initial_seed, stop-exhale)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(tap_from or source)
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
-        wide_m = 0.
+        nasal_damping = 0.
         if (caps.get("wideM") and opening and symbol == "m" and approach and history[-1] > 1200
                 and event["alphabet"] == "ipa" and event.get("namespace") is None
                 and following.get("namespace") is None and following["unit_id"] == event["unit_id"]
@@ -3748,10 +3748,23 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # A high descent into an open vowel sweeps through the oral low
             # resonance. Close vowels already retain a stable fundamental.
             departure = note["midi"]+history[-1]/100
-            wide_m = (_ease((history[-1]-1200)/250)*_ease((2500-history[-1])/400)
+            nasal_damping = (_ease((history[-1]-1200)/250)*_ease((2500-history[-1])/400)
                       *_ease((departure-79)/4)*_ease((note["midi"]-61)/5)
                       *_ease((target[0]-550)/150)
                       *_ease((approach-.035*RATE)/(.020*RATE))*_ease((.090*RATE-approach)/(.010*RATE)))
+        elif (caps.get("descendingNo") and opening and symbol == "n" and next_symbol == "o"
+              and approach and history[-1] > 600 and approach == stop-start and curve is None
+              and event["alphabet"] == following["alphabet"] == "ipa"
+              and event.get("namespace") is None and following.get("namespace") is None
+              and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
+              and following["startFrame"] == stop == note["startFrame"]):
+            # Keep the nasal closure audible when the fundamental crosses
+            # the low resonance on its way down to the rounded vowel.
+            departure = note["midi"]+history[-1]/100
+            nasal_damping = (_ease((history[-1]-600)/300)*_ease((1400-history[-1])/300)
+                             *_ease((departure-65)/4)*_ease((65-note["midi"])/4)
+                             *_ease((approach-.048*RATE)/(.012*RATE))
+                             *_ease((.090*RATE-approach)/(.012*RATE)))
         # Allow the oral tract to open earlier while keeping at least 16 ms
         # of closed articulation and preserving the authored vowel boundary.
         open_pair = opening and (
@@ -4583,10 +4596,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 pulse += .15 * (seed / 2**31 - 1) * envelope
             if parallel and blend_amount < 1 and frame == stop-transition:
                 sy1, sy2, sz1, sz2, sw1, sw2 = y1, y2, z1, z2, w1, w2
-            if wide_m:
+            if nasal_damping:
                 # Shorten the memory of both low resonances as harmonics sweep
                 # across them. Use the same pressure and decay for the oral bank.
-                damp = wide_m*_ease((frame-start)/(.014*RATE))*_ease((stop-1-frame)/(.016*RATE))
+                damp = nasal_damping*_ease((frame-start)/(.014*RATE))*_ease((stop-1-frame)/(.016*RATE))
                 decay = math.exp(-math.pi*160*damp/RATE)
                 pulse *= 1+.16*damp
                 y1, y2 = decay*(a*y1 - decay*b*y2) + c*pulse, y1
@@ -4649,7 +4662,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     sy1, sy2 = sa*sy1 - sb*sy2 + sc*pulse, sy1
                     sz1, sz2 = sd*sz1 - se*sz2 + sf*pulse, sz1
                     sw1, sw2 = sg*sw1 - sh_coef*sw2 + sk*pulse, sw1
-                if wide_m:
+                if nasal_damping:
                     vy1, vy2 = decay*(va*vy1 - decay*vb*vy2) + vc*pulse, vy1
                     vz1, vz2 = decay*(vd*vz1 - decay*ve*vz2) + vf*pulse, vz1
                 else:
@@ -5828,6 +5841,8 @@ if __name__ == "__main__":
                         help="support masked fundamentals inside high pre-note n closures")
     parser.add_argument("--wide-m", action="store_true",
                         help="damp high pre-note m descents beyond an octave into open vowels")
+    parser.add_argument("--descending-no", action="store_true",
+                        help="damp low resonances on steep descending pre-note n into o")
     parser.add_argument("--m-closure", action="store_true",
                         help="support weak nasal resonance inside pre-note m closures")
     parser.add_argument("--mi-recovery", action="store_true",
@@ -5989,6 +6004,8 @@ if __name__ == "__main__":
         parser.error("--n-fundamental requires --nasal-n-support and --nasal-blend")
     if args.wide_m and not (args.phrase_v6 and args.nasal_m and args.nasal_blend):
         parser.error("--wide-m requires --phrase-v6")
+    if args.descending_no and not (args.phrase_v6 and args.nasal_blend):
+        parser.error("--descending-no requires --phrase-v6")
     if args.m_closure and not (args.nasal_m and args.nasal_blend):
         parser.error("--m-closure requires --nasal-m and --nasal-blend")
     if args.mi_recovery and not (args.nasal_m and args.nasal_reentry and args.mi_opening):
@@ -6597,6 +6614,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.wide_m:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widem/1", wideM=True)
+    if args.descending_no:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-descno/1", descendingNo=True)
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
