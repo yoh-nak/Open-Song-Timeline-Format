@@ -2415,6 +2415,36 @@ def _balance_short_oi(audio, end, duration, lost, mixed):
         struct.pack_into("<h", audio, 2*(end-span+i), round(tail[i]*(1+gain*weights[i])))
 
 
+def _ease_vowel_rise(audio, end, duration):
+    """Spread a late rise within the outgoing vowel, preserving both edges."""
+    hop = RATE//200
+    if duration < 24*hop:
+        return
+    start = end-12*hop
+    x = struct.unpack_from(f"<{12*hop}h", audio, 2*start)
+
+    def level(i):
+        window = x[(i-1)*hop:(i+1)*hop]
+        return 10*math.log10(1+sum(v*v for v in window)/len(window))
+
+    left, right = level(1), level(11)
+    weight = _ease((right-left-.6)/1.2)*_ease((duration-24*hop)/(6*hop))
+    if not weight or left < 40:
+        return
+    ceiling = min(1.2, 20*math.log10(32767/max(map(abs, x))))
+    if ceiling <= 0:
+        return
+    gains = [0., 0.]
+    for i in range(2, 11):
+        target = left+(right-left)*_ease((i-1)/10)
+        gains.append(weight*min(ceiling, max(0., target-level(i)-.15)))
+    gains.append(0.)
+    for i in range(hop, 11*hop):
+        k, rem = divmod(i, hop)
+        gain = gains[k]+(gains[k+1]-gains[k])*_ease(rem/hop)
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
+
+
 def _tame_overlap(audio, end, length, amount):
     """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
     start = end-length
@@ -5264,6 +5294,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Only touch samples owned by this event. No additional lookahead
             # or state is needed when the next vowel starts a resumed request.
             _tame_overlap(audio, stop-origin, transition, blend_amount)
+            if (caps.get("vowelRise") and event["unit_id"] != following["unit_id"]
+                    and symbol != next_symbol and stop == following["startFrame"]
+                    and stop == note["endFrame"] == notes[following["resolvedNoteId"]]["startFrame"]
+                    and not (hold_in or hold_out or repeat_in or repeat_out)):
+                _ease_vowel_rise(audio, stop-origin, stop-start)
             if caps.get("vowelSlideLevel") and glide and event["unit_id"] != following["unit_id"]:
                 _level_vowel_slide(audio, stop-origin, stop-start, glide)
                 if symbol == "e" and next_symbol == "o":
@@ -5740,6 +5775,8 @@ if __name__ == "__main__":
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
     parser.add_argument("--rounded-level", action="store_true",
                         help="recover weak high IPA y and u before phrase dynamics")
+    parser.add_argument("--vowel-rise", action="store_true",
+                        help="spread a late level rise before a connected vowel")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
@@ -6373,6 +6410,8 @@ if __name__ == "__main__":
         parser.error("--brief-overlap requires --short-vowels")
     if args.rounded_level and not args.glottal:
         parser.error("--rounded-level requires --glottal")
+    if args.vowel_rise and not args.vowel_level:
+        parser.error("--vowel-rise requires --vowel-level")
     if args.vowel_level and not args.vowel_blend:
         parser.error("--vowel-level requires --vowel-blend")
     if args.short_vowels and not args.vowel_blend:
@@ -6927,6 +6966,8 @@ if __name__ == "__main__":
     if args.rounded_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-roundedlevel/1",
                     roundedLevel=True)
+    if args.vowel_rise:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelrise/1", vowelRise=True)
     if args.vowel_level:
         suffix = "-vowellevel4/1" if args.syllable_slide else "-vowellevel/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, vowelLevel=True)

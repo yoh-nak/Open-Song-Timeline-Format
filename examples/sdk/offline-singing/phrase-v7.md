@@ -279,6 +279,30 @@ ES · Sin curvas, B enlaza /z/ de menos de 52 ms hasta una octava. Con 12,5 ms e
 
 ZH · 两音均无曲线时，B 也可衔接一个八度以内、短于 52 毫秒的 /z/。在 12.5 毫秒的示例中，声源最大相邻音高差从 700 降至 0.911 音分。自动颤音的六个测量点前后差异均小于一音分。对比音频同名，保存在另一目录中。尚未听评。
 
+## --vowel-rise
+
+[Test](check_vowel_rise.py) · A `connected_singer(profile) + --phrase-v7` · B adds `--vowel-rise` (requires `--vowel-level`) · 48 kHz
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_vowel_rise.py vowel-rise
+py -3 examples/sdk/offline-singing/check_vowel_rise.py vowel-rise --verify
+```
+
+| Frame | Voice | Singer | IPA | A peak rise (dB / 10 ms) | B |
+|---|---|---|---|---:|---:|
+| 117600 | lead | compact | a → u | 1.665 | 0.796 |
+| 103200 | lower | extended | a → ɯ | 1.577 | 0.938 |
+| 117600 | lower | compact | a → u | 1.664 | 0.710 |
+
+JA · カーブのない異なる母音の接続で、前の母音の末尾60 msを測り、急な音量上昇に先立つ部分を最大1.2 dB補う。日仏二声の配役を交換して20か所を比較し、8か所で上昇幅が縮小。ほかの区間はPCMが一致した。二声全体は `wind-ab.wav`、上声の抜粋は `voice0-ab.wav`。音量を揃えたAとBの間に0.5秒の無音を挟む。聴感は未評価。
+
+EN · Between distinct uncurved vowels, B measures the last 60 ms of the first vowel and adds up to 1.2 dB before a late rise. Across 20 joins in two Japanese/French duet assignments, eight rises decreased. PCM elsewhere was identical. Full duet and lead excerpt above use matched levels with 0.5 s of silence between A and B. Listening pending.
+
+ES · Entre vocales distintas sin curva, B mide los últimos 60 ms de la primera y añade hasta 1,2 dB antes de una subida tardía. De 20 enlaces del dúo japonés/francés con ambas asignaciones, ocho subidas disminuyeron. El resto del PCM se mantuvo idéntico. Dúo y extracto de voz principal con niveles igualados y 0,5 s de silencio entre A y B. Sin evaluación auditiva.
+
+ZH · 不同元音相连且均无曲线时，B 测量前一个元音的最后 60 毫秒，在音量突升前最多补偿 1.2 dB。日法双声部互换歌手后，共测量 20 处连接，其中 8 处上升幅度减小，其余区域的 PCM 一致。双声部及主声部片段已匹配音量，A 和 B 之间静音 0.5 秒。尚未听评。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
