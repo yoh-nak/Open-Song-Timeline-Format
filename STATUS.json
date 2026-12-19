@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBackJoin": {
+    "branch": "develop",
+    "verifiedCommit": "46dcf707597a9edf82b476fffd3088c56d95bf0e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py backjoin and check_back_join.py",
+    "guide": "examples/sdk/offline-singing/rounded-line.md",
+    "checks": "check_back_join.py and check_rounded_line.py passed. 58 of 88 i/u ranges decreased, 30 unchanged. MIDI 81 return 9.843 to 3.681 dB. Center pitch, curve, rest and step controls, resume, chorus and partial mix checked. No listening verdict, third-party engine or real-time test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_back_join.py back-demo then measure high i/u pitch changes."
+  },
   "offlineSingingFrontStep": {
     "branch": "develop",
     "verifiedCommit": "54c19a25ed10b973aa8de2bd22f3add34a24f903",
