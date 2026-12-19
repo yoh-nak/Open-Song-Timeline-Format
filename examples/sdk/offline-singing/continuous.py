@@ -1984,6 +1984,28 @@ def _settle_slide(audio, start, duration, cents):
         struct.pack_into("<h", audio, 2*(start+i), sample)
 
 
+def _ease_voiced_rise(audio, start, duration, air):
+    """Spread a steep first voiced step without lifting aspiration."""
+    ms = RATE//1000
+    strength = _ease((duration-50*ms)/(30*ms))*_ease((air-6*ms)/(2*ms))*_ease((15*ms-air)/(3*ms))
+    if not strength:
+        return
+    span = 36*ms
+    x = struct.unpack_from(f"<{span}h", audio, 2*start)
+    first, second, body = (sum(v*v for v in x[i*ms:(i+8)*ms]) for i in (0, 8, 24))
+    if min(first, second, body) < 8*ms*100**2:
+        return
+    rise = 10*math.log10(second/first)
+    # Keep growing entries intact when the second window is still soft.
+    room = 10*math.log10(second/body)+2.5
+    depth = strength*min(2.5, .75*(rise-4.5), room)
+    if depth <= 0:
+        return
+    for i in range(6*ms, span):
+        weight = _ease(min((i-6*ms)/(4*ms), (span-1-i)/(21*ms)))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
+
+
 def _prepare_stop_closure(audio, end):
     """Spread a late vowel cutoff over the approach to an unvoiced stop."""
     ms = RATE//1000
@@ -5075,6 +5097,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and not (hold_in or hold_out or repeat_in or repeat_out)
                 and event.get("namespace") is None):
             _level_phrase_vowel(audio, start-origin, stop-start)
+        if (caps.get("voicedRise") and air_in and not opening_frames
+                and start == note["startFrame"] and stop <= note["endFrame"]
+                and event.get("namespace") is None):
+            _ease_voiced_rise(audio, start-origin, stop-start, air_in)
         if (caps.get("stopClosure") and symbol in vowels and stop-start >= RATE*50//1000
                 and ordinal+1 < len(events) and event.get("namespace") is None):
             consonant = events[ordinal+1]
@@ -5549,6 +5575,8 @@ if __name__ == "__main__":
                         help="ease excess level at the voiced transition from n to o")
     parser.add_argument("--open-release", action="store_true",
                         help="soften voiced closure and tame late crests on descending o to a")
+    parser.add_argument("--voiced-rise", action="store_true",
+                        help="ease abrupt voicing after short aspiration with --phrase-v5")
     parser.add_argument("--stop-closure", action="store_true",
                         help="ease vowel cutoffs before pre-note p/t/k with --phrase-v5")
     parser.add_argument("--open-bridge", action="store_true",
@@ -5585,6 +5613,8 @@ if __name__ == "__main__":
         parser.error("--no-arrival requires --phrase-v5")
     if args.open_release and not args.phrase_v5:
         parser.error("--open-release requires --phrase-v5")
+    if args.voiced_rise and not args.phrase_v5:
+        parser.error("--voiced-rise requires --phrase-v5")
     if args.stop_closure and not args.phrase_v5:
         parser.error("--stop-closure requires --phrase-v5")
     if args.open_bridge and not args.open_release:
@@ -6723,6 +6753,8 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+open-bridge/1"))
     if args.stop_closure:
         caps = dict(caps, engineId=caps["engineId"]+"-stopclosure/1", stopClosure=True)
+    if args.voiced_rise:
+        caps = dict(caps, engineId=caps["engineId"]+"-voicedrise/1", voicedRise=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

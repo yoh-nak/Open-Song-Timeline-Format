@@ -281,6 +281,22 @@ py -3 examples/sdk/offline-singing/check_open_bridge.py bridge-lines
 
 Dip · 15 ms Hann RMS at −64 ms minus minimum within ±20 ms. Residual · 20 ms RMS relative to B. State suffix `+open-bridge/1` · one byte · no additional lookahead.
 
+## と · か · た · tu · --voiced-rise
+
+`python examples/sdk/offline-singing/check_stop_rise.py OUT` · `continuous.py --phrase-v5 --stop-closure --voiced-rise`
+
+| 48 kHz · /to ka ta ty/ × 2 × 2 · max | --phrase-v5 --stop-closure | + --voiced-rise |
+| --- | ---: | ---: |
+| RMS [8, 16) ms − [0, 8) ms | 8.673 dB | 6.653 dB |
+| 8–40 ms · max abs Δ RMS / 8 ms | 0.762 dB | 1.537 dB |
+
+- ja · 短い息から母音へ急に移るとき、冒頭6 msは残し、36 msまでに元の音量へ戻します。日仏の2声で最初の段差は小さくなり、後半の変化は増えました。旧→0.5秒→新の順に音量を合わせています。自然さは未試聴です。
+- en · For steep entries after short aspiration, keep the first 6 ms and restore unity by 36 ms. In the Japanese/French duet the first step shrank while later changes grew. RMS-matched old → 0.5 s → new. Listening pending.
+- es · Tras una aspiración breve, conserva los primeros 6 ms de un ataque brusco y recupera la ganancia original a los 36 ms. En el dúo japonés/francés disminuyó el salto inicial y aumentaron los cambios posteriores. RMS igualado, anterior → 0,5 s → nuevo. Escucha pendiente.
+- zh · 短暂送气后元音起音过快时，保留前6毫秒，到36毫秒恢复原增益。日法双声部的首次音量变化减小，后续变化增大。均方根匹配，旧版 → 0.5秒 → 新版。尚未试听。
+
+`wind-ab.wav` · `wind-swap-ab.wav` · `rise-ab.wav` · `rise-swap-ab.wav` · `rise.json`
+
 ## ひゅうひゅうと · Oh tu · --stop-closure
 
 `python examples/sdk/offline-singing/check_stop_closure.py OUT` · `continuous.py --phrase-v5 --stop-closure`
