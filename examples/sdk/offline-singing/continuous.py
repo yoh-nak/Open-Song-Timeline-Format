@@ -309,7 +309,7 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False, *, wide_
     return offset*weight if abs(offset) <= 1200 else 0.
 
 
-def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False):
+def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *, wide_nasal=False):
     """Offsets relative to the receiving note, for an enabled pre-note consonant."""
     if right["symbol"] not in phones:
         return 0., 0.
@@ -337,7 +337,9 @@ def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False):
             p, departure = q, q["value"]
     arrival = incoming["points"][0]["value"] if incoming else 0.
     interval = 100*(a["midi"]-b["midi"]) + departure-arrival
-    if abs(interval) > 1200:
+    # A voiced nasal interpolates in cents between the two sounding pitches.
+    # Crossing an octave must not discard either endpoint. Keep the tap limit.
+    if abs(interval) > 1200 and not (short_nasal and wide_nasal):
         return 0., 0.
     weight = _consonant_weight(left, right, notes, phones, True, short_nasal)
     if weight is None:
@@ -2548,7 +2550,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 short_nasal = short_nasals and phone in ("m", "n")
                 if phone in curved_phones and (short_nasal or curve or following["resolvedNoteId"] in curves):
                     carry, bend_arrival = _pre_note_bend(
-                        event, following, notes, curves, slide_phones, short_nasal)
+                        event, following, notes, curves, slide_phones, short_nasal,
+                        wide_nasal=caps.get("wideNasalSlide", False))
             if not nasal and following["id"] in hold_ids:
                 hold_out = _hold_code(event, following, notes, curves, caps.get("shortHoldAttack"))
                 if hold_out:
@@ -5227,8 +5230,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
     if args.nasal_curve:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve2-restpitch/1",
-                    nasalRestPitch=True,
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve3-restpitch/1",
+                    nasalRestPitch=True, wideNasalSlide=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",

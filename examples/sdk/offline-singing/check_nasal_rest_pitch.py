@@ -79,7 +79,8 @@ def verify(root):
             old = deepcopy(job)
             caps = old["capabilities"]
             caps.pop("nasalRestPitch")
-            caps["engineId"] = caps["engineId"].replace("-nasalcurve2-restpitch/", "-nasalcurve2/")
+            caps.pop("wideNasalSlide")
+            caps["engineId"] = caps["engineId"].replace("-nasalcurve3-restpitch/", "-nasalcurve2/")
             reply = render(old, caps, PROFILES[profile])
             raw = base64.b64decode(reply["audio"])
             if name == "linked":
