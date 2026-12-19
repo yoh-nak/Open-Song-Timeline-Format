@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 三音節の中央母音の響き
+
+develop の bc025cd6e で [中央母音の比較](../examples/sdk/offline-singing/reattack-core.md) を検証。repeatcore2 で /y/ から /i/ への移行を最後の3分の1に制限。音程処理を固定した extended の中央5点で第4・第6倍音比の変動幅は4.37→0.23 dB、RMS変動幅は1.04→0.40 dB。compact の比較WAVは前回と一致。両歌手で二境界の再開と半音編集が全合成と一致。比較3組のRMS差は0.001 dB未満。聴感、母音識別、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_core.py core-demo` を実行し、母音長と音域を変えて検証する。
+
 ## 三音節の中央音
 
 develop の 1d8872b7f で [三音節の比較](../examples/sdk/offline-singing/reattack-core.md) を検証。「sí」「雨」「y」の中央62.5 msの母音を中心から±10 msの5点で測定し、最大偏差は extended 60→10、compact 55→5セント。二境界からの再開と三音目を半音下げた差分合成が両歌手で全合成と一致。比較WAVのRMS差0.001 dB未満。別途 extended の単一スライド二例はPCM不変。聴感、発音精度、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_core.py core-demo` を実行し、中央音の音量と母音の違いを比較する。

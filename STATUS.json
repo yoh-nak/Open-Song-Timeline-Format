@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingReattackColour": {
+    "branch": "develop",
+    "verifiedCommit": "bc025cd6e88e644bbc93dd206f0c819a373c6f19",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py repeatcore2 and check_reattack_core.py",
+    "guide": "examples/sdk/offline-singing/reattack-core.md",
+    "checks": "Extended middle y over five probes. H4/H6 range 4.37 to 0.23 dB, RMS range 1.04 to 0.40 dB. Compact comparison unchanged. Four resumes and two partial edits matched fresh. Listening, vowel discrimination, automatic readings, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_reattack_core.py core-demo then test short vowels with different durations and registers"
+  },
   "offlineSingingReattackCore": {
     "branch": "develop",
     "verifiedCommit": "1d8872b7fd87ca3ff18163be9e0a6aa4bae627e4",
