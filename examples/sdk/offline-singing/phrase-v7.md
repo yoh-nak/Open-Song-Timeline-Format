@@ -97,6 +97,32 @@ Español · Si las dos voces vibran juntas, ajuste la fase del vibrato automáti
 
 简体中文 · 二重唱的颤音同步时，可按声部调整自动颤音相位。音符时间、指定音高曲线和高声部保持不变。末尾 /i/ 开始后 270 至 610 ms，每隔 10 ms 估计一次，共 35 次。−60° 仅用于本例。听感尚未评估。
 
+## Blind phase comparison
+
+[Pack and score](blind_phase.py) · [Check](check_blind_phase.py) · [Input](check_vibrato_phase.py)
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_vibrato_phase.py phase-test --verify
+py -3 examples/sdk/offline-singing/blind_phase.py phase-test phase-listen
+py -3 examples/sdk/offline-singing/check_blind_phase.py phase-listen
+py -3 examples/sdk/offline-singing/blind_phase.py --score phase-listen responses.json
+```
+
+| Lower phase | Interval SD · extended / compact (cent) | Peak absolute deviation · extended / compact (cent) |
+|---|---|---|
+| 0° | 2.77 / 2.90 | 4.98 / 5.43 |
+| +60° | 5.15 / 5.01 | 9.62 / 9.20 |
+| −60° | 9.69 / 9.78 | 17.96 / 18.23 |
+
+日本語 · 上の手順で作った `phase-test` を再利用します。新しい `phase-listen/compare.html` で二重唱の語尾を聴き、閉じる前に回答を保存します。最後のコマンドには保存したJSONのパスを渡します。音量を合わせた6組と同一音源の確認用2組は別集計です。表は最後の /i/ の35点で測った900セントの音程差からのずれです。自然さの順位は未確定です。
+
+English · Reuse `phase-test` from above. Play the endings in the new `phase-listen/compare.html`, save before closing and pass the saved JSON path to the last command. Six RMS-matched comparisons and two identical controls are reported separately. The table measures departures from the written 900-cent interval at the 35 points on final /i/. Listening preference is unknown.
+
+Español · Reutilice `phase-test`. Escuche los finales en `phase-listen/compare.html`, guarde antes de cerrar y pase la ruta del JSON al último comando. Se separan seis pares nivelados y dos controles idénticos. La tabla mide la desviación del intervalo escrito de 900 cents en los 35 puntos de la /i/ final. Falta la evaluación auditiva.
+
+简体中文 · 复用上一步的 `phase-test`。在新生成的 `phase-listen/compare.html` 中试听结尾，关闭前保存，并将保存的 JSON 路径传给最后一条命令。六组电平匹配的比较与两组相同音频的对照分别统计。表中为末尾 /i/ 的 35 个测量点相对谱面 900 音分音程的偏差。听感偏好尚不确定。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
