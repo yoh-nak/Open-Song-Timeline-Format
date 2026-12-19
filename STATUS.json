@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUpperN": {
+    "branch": "develop",
+    "verifiedCommit": "aaf30bc4ba27a167038fd760f1b1a8046347e2aa",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py upperNasalN and check_upper_n.py",
+    "guide": "examples/sdk/offline-singing/mixed-nasal.md",
+    "checks": "check_upper_n.py, py_compile and check_brief_closure.py passed. check_nasal_n_support.py passed before the final taper change. Whole nasal range decreased in 19 of 20 high cases. Compact e at MIDI 80 increased by 0.34 dB. Phase, anticipation, checkpoint resume, chorus reuse and edited mix checked. No listening verdict, external product or real-time test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_n.py upper-demo then measure high n with unequal note pitches and bends."
+  },
   "offlineSingingBriefClosure": {
     "branch": "develop",
     "verifiedCommit": "b73cead45b1949eec67d4e1cd0ee1ed51934b71e",
