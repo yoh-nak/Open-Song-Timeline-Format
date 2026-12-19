@@ -178,7 +178,7 @@ def _balance_region(left, right, dry, preview, span, limits=None):
     return dry, dict(mode="unchanged", before=base, after=base)
 
 
-def _sustains(job):
+def _sustains(job, *, minimum=48000):
     """Index unbent vowels, joining only explicitly aligned continuations."""
     n = job["pcm"]["frameCount"]
     mask = vowel_mask(job, n)
@@ -219,10 +219,55 @@ def _sustains(job):
     for run in runs:
         first = run[0]
         start, end = first["startFrame"], run[-1]["endFrame"]
-        if end-start >= 48000:
+        if end-start >= minimum:
             key = start, end, first["symbol"], notes[first["resolvedNoteId"]]["midi"]
             result[key] = [p["id"] for p in run]
     return result
+
+
+def short_balance(left, right, jobs):
+    """Trim constructive overlap in short, isolated, same-pitch vowel pairs."""
+    lead, lower = jobs
+    shape = lead["pcm"]
+    if (shape != lower["pcm"] or shape["rateHz"] != 48000
+            or lead["sourceSha256"] != lower["sourceSha256"]
+            or len(left) != len(right) or len(left) < shape["frameCount"]):
+        raise ValueError("expected aligned 48 kHz stems from one score")
+    out = [(x+y)//2 for x, y in zip(left, right)]
+    first, second = (_sustains(j, minimum=0) for j in jobs)
+    regions = []
+    for key in sorted(first.keys() & second.keys()):
+        start, stop, symbol, midi = key
+        length = stop-start
+        if not 1920 < length < 14400 or len(first[key]) != 1 or len(second[key]) != 1:
+            continue
+        a, b = start-shape["startFrame"], stop-shape["startFrame"]
+        power = sum(left[i]**2+right[i]**2 for i in range(a, b))
+        combined = sum((left[i]+right[i])**2 for i in range(a, b))
+        row = dict(startFrame=start, endFrame=stop, symbol=symbol, midi=midi,
+                   phones=[first[key][0], second[key][0]], trimDb=0.)
+        regions.append(row)
+        if power < (b-a)*100**2:
+            row["mode"] = "insufficient-energy"
+            continue
+        # Measure against incoherent power, before the fixed two-stem divisor.
+        ratio = combined/power
+        row["powerRatio"] = ratio
+        if ratio <= .5:
+            row["mode"] = "cancellation"
+            continue
+        # Fade the correction at the duration limits (40–55 and 240–300 ms).
+        room = min(1., (length-1920)/720, (14400-length)/2880)
+        depth = room*room*(3-2*room)*min(1.8, max(0., 10*math.log10(ratio)-1.))
+        if not depth:
+            row["mode"] = "unchanged"
+            continue
+        row.update(mode="trim", trimDb=depth)
+        # Keep the first and last 3 ms dry. Ease over the next 12 ms.
+        for i in range(a+144, b-144):
+            t = min(1., (min(i-a, b-1-i)-144)/576)
+            out[i] = round(out[i]*10**(-depth*t*t*(3-2*t)/20))
+    return out, dict(format="short-unison-preview/1", regions=regions)
 
 
 def phrase_balance(left, right, jobs):
