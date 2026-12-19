@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWideZSupport": {
+    "branch": "develop",
+    "verifiedCommit": "24a79693fd043013be2ac62a73023be442fa8ab5",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --wide-z-slide, check_wide_z.py and wind-song.md",
+    "checks": "check_wide_z.py passed. Matched descent.wav 80 to 62, raw range 11.91 to 9.38 dB. Three profiles, 18 onset checks, friction band, resume, edit and chorus reuse. No listening verdict.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py wide-z-next then vary target pitch and anticipation."
+  },
   "offlineSingingWideZ": {
     "branch": "develop",
     "verifiedCommit": "c494a0e4d01e80dabcfa0bc295944a311c836383",
