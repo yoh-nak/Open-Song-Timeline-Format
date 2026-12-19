@@ -3523,27 +3523,34 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         if ((caps.get("vowelCore") or quick_core) and curve is None
                                 and following["resolvedNoteId"] not in curves):
                             duration = stop-start
+                            nucleus = (caps.get("briefNucleus") and event["unit_id"] != following["unit_id"]
+                                       and not (hold_in or hold_out or repeat_in or repeat_out)
+                                       and stop == following["startFrame"] == note["endFrame"]
+                                       and stop == notes[following["resolvedNoteId"]]["startFrame"])
+                            receiving = following["endFrame"]-stop
+                            room_weight = _ease((receiving-.010*RATE)/(.010*RATE))
+                            if nucleus and caps.get("linkedNuclei"):
+                                # The outgoing tract reaches its target inside its own
+                                # gate. A short next note need not erase this nucleus.
+                                room_weight = _ease((receiving-.004*RATE)/(.006*RATE))
                             if quick_core:
                                 # Keep a steady nucleus after the consonant. Fade
                                 # back to the normal overlap over 40–60 ms.
                                 blend_amount = _ease(2*room-1)
                                 strength = (_ease((duration-.020*RATE)/(.005*RATE))
                                             * _ease((.060*RATE-duration)/(.020*RATE))
-                                            * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
+                                            * room_weight)
                             else:
                                 strength = (_ease((duration-.010*RATE)/(.010*RATE))
                                             * _ease((.050*RATE-duration)/(.010*RATE))
-                                            * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
+                                            * room_weight)
                             transition -= round(strength*max(0., transition-.45*duration))
-                            if (caps.get("briefNucleus") and event["unit_id"] != following["unit_id"]
-                                    and not (hold_in or hold_out or repeat_in or repeat_out)
-                                    and stop == following["startFrame"] == note["endFrame"]
-                                    and stop == notes[following["resolvedNoteId"]]["startFrame"]):
+                            if nucleus:
                                 # Leave the first half on its own vowel. Ease in
                                 # over 6–10 ms and rejoin the normal 20 ms core.
                                 protect = (_ease((duration-.006*RATE)/(.004*RATE))
                                            * _ease((.020*RATE-duration)/(.002*RATE))
-                                           * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
+                                           * room_weight)
                                 if protect:
                                     span = min(duration, transition)
                                     transition = span-round(protect*max(0, span-duration//2))
@@ -6980,8 +6987,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelcore2/1",
                     vowelCore=True)
     if args.brief_nucleus:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefnucleus/1",
-                    briefNucleus=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefnucleus2/1",
+                    briefNucleus=True, linkedNuclei=True)
     if args.brief_overlap:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefoverlap/1",
                     briefOverlap=True)

@@ -328,6 +328,29 @@ ES · Ambas versiones limitan la transición a la vocal para evitar un fallo con
 
 ZH · 两版均将过渡限制在元音内，修复 12 毫秒 /e/ 导致的合成中断。B 延迟过渡以保留元音前半段。在日西双声部中，将短元音前面三分之二与同音高 160 毫秒 /e/ 的相同片段比较。4 kHz 以内的归一化幅度谱距离越小，表示越接近参考音。音量已匹配，先 A 后 B。尚未评估可懂度。
 
+### /e/ → /o/ → /i/
+
+[Test](check_linked_nuclei.py) · `--brief-nucleus` · A `briefnucleus/1` · B `briefnucleus2/1`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_linked_nuclei.py linked-eo
+py -3 examples/sdk/offline-singing/check_linked_nuclei.py linked-eo --verify
+```
+
+| compact · lead · 12 ms + 12 ms | A spectral distance | B spectral distance |
+|---|---:|---:|
+| /e/ | 0.17883 | 0.00172 |
+| /o/ | 0.03073 | 0.00485 |
+
+JA · 次の母音が短いときの補正量を4～10 msで徐々に増やす。日西二声で /e/ と /o/ を10＋10、12＋12、20＋12 msに設定し、それぞれを160 msに延ばした基準と比較。両配役で音色の距離が縮小。12＋12 msの音量を揃えた比較は `duet-ab.wav` と配役交換版 `duet-swap-ab.wav`。試聴評価は未実施。
+
+EN · B increases protection as the next vowel grows from 4 to 10 ms. The Japanese/Spanish duet uses 10+10, 12+12 and 20+12 ms for /e/ and /o/. Each vowel moved closer to its own 160 ms reference with both assignments. The matched A/B files above use 12+12 ms. Listening pending.
+
+ES · B aumenta la protección cuando la vocal siguiente pasa de 4 a 10 ms. En el dúo japonés/español se probaron 10+10, 12+12 y 20+12 ms para /e/ y /o/. Cada vocal se acercó a su referencia de 160 ms en ambos repartos. Los audios A/B de nivel igualado usan 12+12 ms. Sin evaluación auditiva.
+
+ZH · 后一个元音从 4 延长到 10 毫秒时，B 逐渐加强保护。日西双声部中 /e/ 和 /o/ 分别采用 10+10、12+12 和 20+12 毫秒。两种歌手分配下，各元音都更接近自身 160 毫秒的参考音。音量匹配的 A/B 音频采用 12+12 毫秒。尚未听评。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
