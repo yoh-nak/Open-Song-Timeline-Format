@@ -3784,7 +3784,12 @@
     "path": "sdk/instrument-dsp",
     "checks": "MSVC x64 both render modes, 30 matching WAVs, 12 continuous comparisons, WASAPI 48 kHz 480 frames 8 and 32 voices",
     "limits": "Deadline overruns and empty queue observed. No commercial DAW or other OS verified.",
-    "next": "Stage with tools/release_units.py instrument-dsp 0.25.0-rc.1 and verify the isolated consumer before publication approval."
+    "sourceCommit": "f72704f5b14af14d9edcc138ba96605a08e045ed",
+    "asset": "instrument-dsp-0.25.0-rc.1-f72704f5b14a.zip",
+    "byteLength": 88261,
+    "sha256": "c1255d83a31642db20b56db19a4d294a831cbaf6d6aa2b74b03fb149bde7dbb7",
+    "verification": "31 archive members and local link targets checked. Clean minimal consumer passed in both modes, fast host_controls passed 12 cases.",
+    "next": "Await explicit approval for this exact candidate before tagging or publishing."
   },
   "instrumentDSP": {
     "receipt": "docs/releases/receipts/Keys-0.24.0.json",

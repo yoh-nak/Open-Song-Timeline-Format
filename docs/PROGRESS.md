@@ -18828,3 +18828,7 @@ Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの
 ### 2026-12-20 · develop · Instrument DSP 0.25.0-rc.1
 
 基準 968fe37a1。sdk/instrument-dsp/keys.hpp に任意の倍音漸化式を追加。既定の計算とスコア仕様は維持。Windows 11 x64 MSVC で通常版と高速版の tests.cpp、demo.cpp、compare_render.cpp を実行。5 レート成功、WAV 30 件一致、32 音の連続 12 条件で最大絶対差 0。高速版の minimal_host.cpp、host_controls.cpp も成功。[WASAPI の計測](../sdk/instrument-dsp/FAST_SINE.ja.md) では 48 kHz 480 フレームの 32 音で中央値 1568.05 → 636.25 µs、超過 8 → 3 回。高速版でキュー空 2 回。8 音の超過は 1 → 4 回。DAW 実機と他 OS は未確認。公開保留。次は python tools/release_units.py instrument-dsp 0.25.0-rc.1 と空の場所での消費側検証。
+
+### 2026-12-20 · develop · Keys 0.25.0-rc.1 配布候補検証
+
+origin/develop で f72704f5b14af14d9edcc138ba96605a08e045ed を確認。tools/release_units.py で instrument-dsp-0.25.0-rc.1-f72704f5b14a.zip（88,261 bytes、SHA-256 c1255d83a31642db20b56db19a4d294a831cbaf6d6aa2b74b03fb149bde7dbb7）を作成。全 31 メンバー、内部チェックサム、ローカルリンク先を検査。空のディレクトリに展開し MSVC 2022 x64 で minimal_host.cpp の通常・高速版と高速版 host_controls.cpp 12 条件が成功。候補と検証記録を保持し削除 0 bytes。タグ・公開は未実施。次はこの ZIP の明示承認待ち。
