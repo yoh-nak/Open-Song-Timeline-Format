@@ -3390,6 +3390,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         floor = .007 if direct_vowel else .010
                         short = min(release, max(RATE*floor, 2*RATE/hz))
                         release -= round((release-short)*(1-_ease(gap/(RATE*.040))))
+                if (caps.get("closePhrases") and gap < RATE*.060 and curve is None
+                        and swell_start == start == note["startFrame"] and stop == note["endFrame"]
+                        and not (hold_in or hold_out or repeat_in or repeat_out)
+                        and event.get("namespace") is None):
+                    upcoming = events[ordinal+1]
+                    if (upcoming["alphabet"] == "ipa" and upcoming.get("namespace") is None
+                            and upcoming["symbol"] in caps["supportedIPA"]):
+                        # A tiny written separation must remain silent. Scale
+                        # the breath and pitch fall without moving either gate.
+                        room = _ease((stop-start-.400*RATE)/(.200*RATE))
+                        link = room*(1-_ease(gap/(RATE*.060)))
+                        end_weight *= 1-link
+                        hz = 440*2**((note["midi"]-69)/12)
+                        floor = max(RATE*.007, 2*RATE/hz)
+                        release -= round(link*max(0., release-floor))
                 if caps.get("gradualRelease") and swell_start == start:
                     # Use the vowel duration, independent of any short-rest
                     # adjustment to the length of the phrase envelope.
@@ -5263,6 +5278,8 @@ if __name__ == "__main__":
     parser.add_argument("--nasal-body", action="store_true",
                         help="support the low resonance through mid-register n pitch transitions")
     bundles = parser.add_mutually_exclusive_group()
+    parser.add_argument("--close-phrases", action="store_true",
+                        help="scale the release of a sustained vowel to short written rests")
     bundles.add_argument("--phrase-v5", action="store_true",
                          help="combine phrase-v4 articulation with graded vibrato and sustained vowel dynamics")
     bundles.add_argument("--phrase-v4", action="store_true",
@@ -5274,6 +5291,8 @@ if __name__ == "__main__":
     bundles.add_argument("--phrase-v1", action="store_true",
                         help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
+    if args.close_phrases and not args.phrase_v5:
+        parser.error("--close-phrases requires --phrase-v5")
     if args.phrase_v5:
         parser.parse_args("""
             --phrase-v4 --nasal-body --ma-release --s-attack-balance --bent-s-attack
@@ -6364,6 +6383,9 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*74//1000))
     if args.phrase_v5:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-phrasearc/1", phraseArc=True)
+    if args.close_phrases:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closephrases/1",
+                    closePhrases=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

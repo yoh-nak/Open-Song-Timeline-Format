@@ -20,6 +20,24 @@ py -3 examples/sdk/offline-singing/check_phrase_v5.py phrase-lines
 | そら · /a/ | 833 | +0.664 | −14.48 |
 | 青 · /o/ | 909 | +0.642 | −19.63 |
 
+## /a/ → /n/, /m/ · --close-phrases
+
+[A/B](check_close_phrases.py) · A `--phrase-v5` · B adds `--close-phrases` · `extended-rests.wav` (lead excerpts) · `extended-full.wav` (duet)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_close_phrases.py close-lines
+```
+
+| 48 kHz · level drop (15 ms Hann, −60 to −9 ms) | extended lead A → B | compact lead A → B |
+|---|---:|---:|
+| oía → no · 285 frames | 6.641 → 0.474 dB | 5.974 → 0.176 dB |
+| そら → mi · 1000 frames | 6.822 → 1.461 dB | 6.239 → 1.233 dB |
+
+- 日本語　60 ms 未満の休符の前で、長い母音の語尾の音量低下と音程下降を弱めます。休符の長さと無音は維持します。休符なし、60 ms、250 ms の内部試験では PCM が A と一致しました。抜粋は各設定で「oía → no」「そら → mi」の順です。聴感は未評価です。
+- English · Reduce the pitch and level fall of sustained vowels before rests shorter than 60 ms. Keep the written silence. Internal probes at zero, 60 and 250 ms matched A byte for byte. Each excerpt pair plays “oía → no” then “そら → mi”. Listening remains open.
+- Español · Se suaviza la caída de tono e intensidad de las vocales sostenidas antes de pausas inferiores a 60 ms. Se conserva el silencio escrito. En pruebas internas con 0, 60 y 250 ms, el PCM coincidió con A. Se oye primero «oía → no» y después «そら → mi» en cada versión. Falta evaluar la naturalidad.
+- 简体中文 · 在不足 60 毫秒的休止前，减小长元音结尾的音量与音高降幅，保留原定静音。内部测试中，休止为 0、60 和 250 毫秒时的 PCM 与 A 逐字节相同。每个版本先播放「oía → no」，再播放「そら → mi」。听感尚未评估。
+
 ## ja
 
 「なみのね、oía」「no me iré、あのそら」「mi mano、あの青」の順に、`extended-lead.wav` で主旋律、`extended-full.wav` で二声を比較できます。前半が A、後半が B です。
