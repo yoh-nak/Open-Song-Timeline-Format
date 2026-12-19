@@ -157,3 +157,26 @@ La tabla muestra el mayor cambio de nivel de las tres uniones entre 60 ms antes 
 **Español**　En v3 se retrasa la resonancia de /o/ durante una /ne/ breve, conservando la /n/ anterior. Se excluyen curvas explícitas, prolongaciones, reataques y opciones específicas para vocales breves. La tabla compara el tercio central de /e/ con una /e/ de 160 ms alineada y del mismo tono. Mide la energía del error respecto a la referencia en dB. Un valor más negativo indica mayor similitud. Los controles de 60 ms coincidieron. Los dúos `compact-50.wav` (25 ms) y `extended-80.wav` (40 ms) tienen niveles igualados, primero la versión anterior. Falta evaluar claridad y naturalidad.
 
 **简体中文**　v3 在短 /ne/ 中推迟混入下一元音 /o/ 的共振，保留前面的 /n/。不处理显式音高曲线、延音、重新起音或专用短元音设置。表中把 /e/ 中间三分之一的波形与起点和音高相同的 160 ms /e/ 对比，用 dB 表示误差能量与参考能量之比。数值越低越接近参考。60 ms 对照波形一致。二重唱 `compact-50.wav`（25 ms）和 `extended-80.wav`（40 ms）已匹配电平，先播放旧版。清晰度与自然度尚待试听。
+
+## me oía · se oía · quickcore2
+
+[check_unequal_vowel_core.py](check_unequal_vowel_core.py) · `python examples/sdk/offline-singing/check_unequal_vowel_core.py unequal-demo`
+
+~~~text
+120 → 125 BPM · 48 kHz
+               /m/ or /s/ | /e/ 20 ms | /o/ 80 ms                   | /i/
+                    ← 6 ms |← 960 fr → |←          3840 fr         → |
+~~~
+
+| 20 ms /e/ → 80 ms /o/ · dB | compact lead | compact lower | extended lead | extended lower |
+| --- | ---: | ---: | ---: | ---: |
+| /me/ | −6.25 → −25.59 | −5.10 → −19.90 | −2.49 → −17.80 | −4.94 → −17.26 |
+| /se/ | −6.42 → −21.72 | −4.97 → −17.71 | −3.40 → −17.52 | −5.55 → −14.80 |
+
+**日本語**　12〜16 msで次の母音に移る区間を徐々に後半へ寄せ、20 ms付近での急な切り替えを防ぐ。上表は前節と同じ中央3分の1の相対波形誤差。「え／お」が15／40、19.5／25、20／80、40／10 msの32例で減少。12／80、20.5／80 msの対照はPCM一致。/m/ は全区間一致。/s/ は母音の冒頭に合わせて末尾6 msの音量が最大約0.008 dB変化した。`compact-me.wav`、`extended-se.wav` は旧→新の音量を合わせた比較。聴感は未評価。
+
+**English**　As duration increases from 12 to 16 ms, move the transition into the second half to avoid a switch at 20 ms. The table uses the middle-third relative waveform error above. It fell in 32 trials with /e/ and /o/ lasting 15/40, 19.5/25, 20/80 or 40/10 ms. PCM matched at 12/80 and 20.5/80 ms. All /m/ samples matched. Vowel onset balancing changed the final 6 ms of /s/ by at most about 0.008 dB RMS. Hear matched old then new in `compact-me.wav` and `extended-se.wav`. Listening pending.
+
+**Español**　Entre 12 y 16 ms se desplaza gradualmente la transición a la segunda mitad para evitar un cambio brusco a los 20 ms. El error relativo del tercio central de la tabla anterior disminuyó en 32 pruebas con /e/ y /o/ de 15/40, 19,5/25, 20/80 o 40/10 ms. El PCM coincidió a 12/80 y 20,5/80 ms. La /m/ se conservó íntegra. Los últimos 6 ms de /s/ variaron como máximo unos 0,008 dB RMS por el ajuste al inicio de la vocal. `compact-me.wav` y `extended-se.wav` presentan primero la versión anterior con niveles igualados. Falta la escucha.
+
+**简体中文**　时长从 12 增至 16 ms 时逐步将过渡移至后半段，避免在 20 ms 附近突变。表中沿用上一节中间三分之一的相对波形误差。/e/ 与 /o/ 分别为 15/40、19.5/25、20/80、40/10 ms 的 32 例误差均减小。12/80 和 20.5/80 ms 对照的 PCM 一致。/m/ 全段不变。受元音起始电平调整影响，/s/ 末尾 6 ms 的 RMS 变化最大约 0.008 dB。`compact-me.wav` 和 `extended-se.wav` 已匹配音量，先旧后新。尚待试听。

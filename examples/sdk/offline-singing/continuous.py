@@ -2872,9 +2872,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                             * _ease((.050*RATE-duration)/(.010*RATE))
                                             * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
                             transition -= round(strength*max(0., transition-.45*duration))
-                            if quick_core and strength:
-                                # Keep overlap gain analysis out of the first
-                                # half even while the strength is tapering.
+                            if quick_core and caps.get("earlyVowelCore"):
+                                # The swept tract also needs a nucleus when
+                                # parallel blending is still at zero. Reduce
+                                # the active sweep before the blend fades in.
+                                protect = _ease((duration-.012*RATE)/(.004*RATE))
+                                if protect:
+                                    limit = duration-round(protect*(duration-duration//2))
+                                    transition = min(limit, transition)
+                            elif quick_core and strength:
                                 transition = min(duration//2, transition)
                             blend_amount += strength*(1-blend_amount)
                         if blend_amount:
@@ -5567,8 +5573,8 @@ if __name__ == "__main__":
                 caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortslide2/1",
                             shortVowelSlide=True, quickVowelSlide=True)
                 if not (args.vowel_core or args.short_vowels):
-                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-quickcore/1",
-                                quickVowelCore=True)
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-quickcore2/1",
+                                quickVowelCore=True, earlyVowelCore=True)
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))

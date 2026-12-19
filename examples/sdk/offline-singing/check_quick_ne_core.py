@@ -25,7 +25,8 @@ def check(args):
     caps = capabilities((COMPACT if name == "compact" else EXTENDED)+["--phrase-v3"])
     old = dict(caps)
     assert old.pop("quickVowelCore")
-    old["engineId"] = old["engineId"].replace("-quickcore", "")
+    assert old.pop("earlyVowelCore")
+    old["engineId"] = old["engineId"].replace("-quickcore2", "")
     assert old["engineId"] != caps["engineId"]
 
     def requests(ticks):
