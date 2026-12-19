@@ -128,6 +128,8 @@
 
 [「な」の歌い出し / Initial na / Entrada de na / 起音 na](na-attack.md)
 
+[「ま」の強弱 / Lip closure in ma / Cierre labial en ma / ma 的闭唇变化](ma-contrast.md)
+
 [休符後の音程 / Pitch after rests / Altura tras pausas / 休止后的音高](rest-nasal-slide.md)
 
 [「me」の強弱 / Dynamics of me / Intensidad de me / me 的力度](me-recovery.md)

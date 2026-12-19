@@ -1130,6 +1130,32 @@ def _recover_mi(audio, start, duration, attenuation, rest_weight):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*weight/20)))
 
 
+def _ma_contrast(audio, start, duration):
+    """Restore a shallow closure only where /m/ already approaches the opening level."""
+    ms = RATE//1000
+    amount = _ease((duration-20*ms)/(8*ms))*_ease((80*ms-duration)/(20*ms))
+    if not amount:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*start)
+    width = min(8*ms, duration//4)
+    middle = (duration-width)//2
+    core = sum(v*v for v in x[middle:middle+width])
+    release = sum(v*v for v in x[-width:])
+    if min(core, release) < width*100**2:
+        return
+    # Keep part of the singer and pitch-dependent difference between repetitions.
+    depth = amount*min(4., .8*max(0., 3.5-10*math.log10(release/core)))
+    if not depth:
+        return
+    # Leave both edges and the entire measured release unchanged. No state or
+    # lookahead outside the phone is needed for incremental rendering.
+    left = 2*ms
+    right = duration-width
+    for i in range(left, right):
+        weight = _ease((i-left)/(middle-left))*_ease((right-i)/(right-middle-width))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
+
+
 def _level_voiced_onset(audio, start, duration, amount=1.):
     """Lift a weak voiced entry without changing the consonant or tract state."""
     ms = RATE//1000
@@ -3921,6 +3947,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
                 _balance_syllable(audio, offset, start-origin, stop-origin, jet_symbol)
+        if (caps.get("maContrast") and nasal_mix and opening and symbol == "m" and next_symbol == "a"
+                and curve is None and event.get("namespace") is None and following.get("namespace") is None
+                and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
+                and stop == note["startFrame"] and following["startFrame"] == stop):
+            _ma_contrast(audio, start-origin, stop-start)
         if (caps.get("miRecovery") and nasal_attack and nasal_mix
                 and symbol == "m" and next_symbol == "i"
                 and following["unit_id"] == event["unit_id"]
@@ -4332,6 +4363,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--ma-contrast", action="store_true",
+                        help="ease a flat pre-note m into a within the same syllable")
     parser.add_argument("--na-attack", action="store_true",
                         help="soften the nasal body of /na/ at a fresh phrase entry")
     parser.add_argument("--nasal-reentry", action="store_true",
@@ -4371,6 +4404,8 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.ma_contrast and not (args.nasal_m and args.nasal_balance):
+        parser.error("--ma-contrast requires --nasal-m and --nasal-balance")
     if args.na_attack and not (args.nasal_n and args.rest_entry and args.nasal_blend):
         parser.error("--na-attack requires --nasal-n, --rest-entry and --nasal-blend")
     if args.nasal_reentry and not (args.rest_entry and (args.nasal_m or args.nasal_n)):
@@ -4916,6 +4951,9 @@ if __name__ == "__main__":
     if args.rest_nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
+    if args.ma_contrast:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-macontrast/1",
+                    maContrast=True)
     if args.na_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-naattack2/1",
                     naAttack=True)
