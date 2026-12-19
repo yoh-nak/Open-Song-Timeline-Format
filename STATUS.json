@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCurveSwell": {
+    "branch": "develop",
+    "verifiedCommit": "043419f3f664310bff4154b72088b1df9c59c8e1",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-swell and check_curve_swell.py",
+    "guide": "examples/sdk/offline-singing/curve-swell.md",
+    "checks": "Two profiles, Japanese mi, 120 to 60 BPM. One and three bends identical. Eight pitch probes matched on a 5-cent grid. Edited jump measured 7805 to 7905 cents. Both resumes and partial edit matched fresh. WAV RMS difference below 0.001 dB. Listening, other languages, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_curve_swell.py curve-demo then compare mixed plain and curved vowel holds"
+  },
   "offlineSingingSwellVoice": {
     "branch": "develop",
     "verifiedCommit": "73cc626dfcf34deef2ed9ce4117416ba091247ca",
