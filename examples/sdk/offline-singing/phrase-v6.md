@@ -82,6 +82,23 @@ py -3 examples/sdk/offline-singing/check_phrase_v6.py bird --verify
 - es · En /e/ → /i/ ascendente se refuerza un final débil hasta 2,4 dB durante los últimos 30 ms de /e/ y los primeros 16 ms de /i/. Cambiaron cinco de seis casos. Una caída leve y las voces inferiores quedaron intactas. RMS igualado, anterior → 0,5 s → nuevo. Para reanudar se usa el formato con `+ei-bridge/1`. Escucha pendiente.
 - zh · /e/ → /i/ 上行时，若前一个元音末尾偏弱，在 /e/ 最后30毫秒和 /i/ 最初16毫秒内最多提升2.4 dB。六例中五例生效，一例轻微下降及所有低声部保持不变。均方根匹配，旧版 → 0.5秒 → 新版。续接时使用包含 `+ei-bridge/1` 的状态格式。尚未试听。
 
+## /a i o/ · --timed-vibrato
+
+[A/B](check_timed_vibrato.py) · `py -3 examples/sdk/offline-singing/check_timed_vibrato.py motion`
+
+| lead · 48 kHz · first abs(PCM cents) > 2 · hop 5 ms | --phrase-v6 | + --timed-vibrato |
+| --- | ---: | ---: |
+| oía · /a/ · 994 ms | 320 ms | 300 ms |
+| とり · /i/ · 1146 ms | 315 ms | 380 ms |
+| 青 · /o/ · 909 ms | 315 ms | 295 ms |
+
+`motion/extended-0-ab.wav` · `motion/compact-1-ab.wav` · `motion/duet-ab.wav` · `motion/vibrato.json`
+
+- ja · 800 msを超える独立した母音で、長さに応じてビブラートの入りを早めたり遅らせたりします。表は母音開始から局所音程の推定値が基準音から初めて2セントを超えて離れるまでの時間です。発振位相は660 msで従来の値に戻ります。ピッチカーブと速度指定を優先します。音量を合わせた旧版→0.5秒→新版です。自然さは未試聴です。
+- en · On independent vowels over 800 ms, vary the vibrato entrance with duration. The table measures time from vowel onset to the first local PCM pitch estimate more than two cents from the note. Pulse phase rejoins the original at 660 ms. Written curves and explicit rates take precedence. RMS-matched old → 0.5 s → new. Listening pending.
+- es · En vocales independientes de más de 800 ms, la entrada del vibrato depende de la duración. La tabla mide el tiempo hasta que el tono local estimado del PCM se aleja más de dos cents de la nota. La fase original se recupera a los 660 ms. Se respetan las curvas y velocidades explícitas. RMS igualado, anterior → 0,5 s → nuevo. Escucha pendiente.
+- zh · 超过800毫秒的独立元音按时长调整颤音起点。表中是从元音开始到局部 PCM 音高估计首次偏离目标音高超过2音分的时间。脉冲相位在660毫秒时回到原值。显式音高曲线和颤音速度优先。均方根匹配，旧版 → 0.5秒 → 新版。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

@@ -649,12 +649,12 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_
     return motion, bool(motion and end > event["endFrame"])
 
 
-def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False):
-    if frame <= onset or frame >= end - 1:
+def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False, delay=0.):
+    if frame <= onset+delay*RATE or frame >= end - 1:
         return 0.
     elapsed = (frame - onset) / RATE
     remaining = (end - 1 - frame) / RATE
-    t = min(1., elapsed / .22, remaining / .11)
+    t = min(1., (elapsed-delay) / (.22-delay), remaining / .11)
     depth = 23 * t*t*(3 - 2*t)
     if evolving:
         # Use the held vowel clock, not note age or remaining phrase length.
@@ -4052,6 +4052,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         count_cycles = (caps.get("nasalCycleLevel") and symbol in ("m", "n") and approach
                         and history[-1] > 700 and stop-start < RATE*.009)
         nasal_cycles = 0.
+        # Align the vibrato entrance with the duration of the unbent
+        # vowel. Keep the original LFO clock and the 480 ms full-depth point.
+        delay = entry_phase = 0.
+        if graded and motion and caps.get("timedVibrato") and "vibratoRateHz" not in caps:
+            seconds = (stop-start)/RATE
+            delay = _ease((seconds-.80)/.10)*(.14*_ease((seconds-.88)/.32)-.060)
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -4218,6 +4224,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Offset only the pulse readout. Checkpoint phase, rest detection,
                 # consonant clocks and the note's frequency remain independent.
                 position = (phase+pulse_phase) % 1 if pulse_phase else phase
+                if delay and .20*RATE < frame-start < .66*RATE:
+                    # Integrate only the difference in pulse frequency. Return
+                    # the offset smoothly to zero before the release, without
+                    # detuning subsequent notes or changing checkpoint phase.
+                    if frame-start < .48*RATE:
+                        varied = _vibrato_cents(frame, *motion, evolving=True, delay=delay)
+                        entry_phase += step*(2**((varied-oscillation)/1200.)-1)
+                    weight = _ease((start+.66*RATE-frame)/(.18*RATE))
+                    position = (position+entry_phase*weight) % 1
                 drive = glottal_pulse(position, (flow_seed if timed_air else seed) / 2**31 - 1, softness)
                 if clear_e and release_weight and frame > swell_end-ending:
                     drive *= 1-level_trim*release_weight*end_weight*_ease(1-(swell_end-frame)/ending)
@@ -5559,6 +5574,8 @@ if __name__ == "__main__":
                         help="smooth voiced level through vowel and z transitions")
     parser.add_argument("--vibrato-rate", type=float, metavar="HZ",
                         help="nominal automatic vibrato rate for this voice, 4 to 7 Hz")
+    parser.add_argument("--timed-vibrato", action="store_true",
+                        help="vary vibrato entrance with sustained vowel duration in --phrase-v5 or v6")
     parser.add_argument("--evolving-vibrato", action="store_true",
                         help="vary vibrato depth and rate over a held vowel")
     parser.add_argument("--vibrato-level", action="store_true",
@@ -5818,6 +5835,8 @@ if __name__ == "__main__":
         parser.error("--pulse-phase requires --glottal and a finite value in [0, 1)")
     if args.vibrato_rate is not None and (not args.vibrato or not 4 <= args.vibrato_rate <= 7):
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
+    if args.timed_vibrato and not args.phrase_v5:
+        parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
     if args.evolving_vibrato and not args.vibrato:
         parser.error("--evolving-vibrato requires --vibrato")
     if args.vibrato_level and not args.vibrato:
@@ -6843,6 +6862,10 @@ if __name__ == "__main__":
     if args.ei_bridge:
         caps = dict(caps, engineId=caps["engineId"]+"-eibridge/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+ei-bridge/1"))
+    if args.timed_vibrato:
+        caps = dict(caps, engineId=caps["engineId"]+"-timedvib/1", timedVibrato=True,
+                    timing=dict(caps["timing"], lookaheadFrames=max(caps["timing"]["lookaheadFrames"],
+                                                                     RATE*1200//1000)))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
