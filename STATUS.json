@@ -1,4 +1,11 @@
 {
+  "offlineSingingTapSpan": {
+    "branch": "develop",
+    "verifiedCommit": "60eacdc49baa7baee32bb191a04c36b3347ea7ea",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-arrival --tap-approach, check_tap_span.py, phrase-v4.md",
+    "checks": "Generated and checked 13 tap lengths per singer and mode, one-frame edits across 28 ms, phase, tap restart, both singer assignments, retiming full/reused and pitch partial/reused vs fresh, matched WAVs, check_repeated_taps.py and guide links. Listening and real time unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_tap_span.py tap-span-next. Measure phrase-scale dynamics and pitch motion across the complete bilingual duet."
+  },
   "offlineSingingTapArrival": {
     "branch": "develop",
     "verifiedCommit": "071a275e49addf970029b72c8d066db5ad576270",

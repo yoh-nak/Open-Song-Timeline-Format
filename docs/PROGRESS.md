@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 短い弾き音の時刻編集
+
+develop · 60eacdc49baa7baee32bb191a04c36b3347ea7ea · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の比較例](../examples/sdk/offline-singing/phrase-v4.md) の --tap-arrival と --tap-approach を併用。iré の /ɾ/ 直前からの上振れは主旋律で 5.695 → 3.303 dB、交換後 6.405 → 4.008 dB。各シンガー・各モードで13種類の長さを測定し、28 ms 前後で1フレーム動かしたときの母音開始時の差は最大 0.00166 dB。音素時刻変更は主旋律全合成、音高変更は差分合成。下声を再利用して全合成と一致。位相、途中再開、比較音声、check_repeated_taps.py、リンクも確認。聴感と実時間は未検証。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_tap_span.py tap-span-next` を用い、日西混在の通し歌唱でフレーズ全体の強弱と音程変化を調べる。
+
 ## 2026-12-20 · iré と「そら」の弾き音
 
 develop · 071a275e49addf970029b72c8d066db5ad576270 · OSTF 6.0.0 offline-singing/0.2。
