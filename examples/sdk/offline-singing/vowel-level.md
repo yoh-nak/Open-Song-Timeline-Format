@@ -34,7 +34,7 @@ La primera fila muestra la oscilación de nivel en la partitura. Las otras filas
 
 ```text
 48 kHz · y → ɛ · dB                 extended         compact-wide
-mixed.ostf · frame 204000          1.15 → 0.19       1.96 → 1.31
+mixed.ostf · frame 204000          1.15 → 0.19       1.96 → 0.55
 y  50 ms → ɛ 100 ms                2.86 → 2.51       3.34 → 3.11
 y 120 ms → ɛ 100 ms                1.31 → 0.74       1.31 → 0.89
 ɛ MIDI 57 / 62 / 65 / 69 / 72
@@ -51,3 +51,36 @@ PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_level.
 $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_vowel_level.py level-output
 ```
+
+### --vowel-level + --syllable-slide · [check_vowel_line.py](check_vowel_line.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_vowel_line.py line-demo
+~~~
+
+~~~text
+line.ostf · 48 kHz · 120 → 60 BPM · 375 ms/note
+frame    108000 126000 144000 162000 180000 198000 216000 234000
+lyric    sí     雨     y      ah     o      e      u      a
+MIDI     68     71     67     64     69     72     67     64
+extended /i/    /y/    /i/    /ɑ/    /o/    /e/    /u/    /a/
+compact  /i/    /i/    /i/    /a/    /o/    /e/    /u/    /a/
+
+extended.wav / compact.wav · RMS matched
+0.000–3.125 s · overlap only      3.625–6.750 s · overlap + slide
+15 ms RMS · −75…0 ms · step 5 ms · Σ|ΔdB| − |net ΔdB|
+           sí→雨  雨→y   y→ah   ah→o   o→e    e→u    u→a    Σ
+extended   3.17   2.59   2.16   4.70   2.20   3.57   2.94   21.34
+         → 1.96   1.33   1.74   2.09   1.56   0.93   1.11   10.71
+compact    0.81   3.23   2.81   1.09   0.86   4.10   2.61   15.50
+         → 0.81   3.23   0.81   0.68   0.76   2.40   0.33    9.02
+~~~
+
+日本語 · 「e」から「u」への音量の行き戻りを聴き比べます。異なる母音をつなぐ音程移行では、先行母音が120 msを超えると移行中の音量も整えます。180 msで補正が最大になり、調整幅は−1.8〜＋1.2 dBです。移行の両端は保ちます。表の合計は各境界での音量の行き戻りを足した値です。聴感は未評価です。組み合わせた場合のエンジンIDは vowellevel2 に変わり、旧キャッシュは無効です。
+
+English · Listen for a swell or dip from “e” to “u”. When the preceding vowel exceeds 120 ms, the combined options also smooth the pitch slide between different vowels. Strength reaches its maximum at 180 ms. The correction ranges from −1.8 to +1.2 dB and preserves both endpoints. Totals sum level reversals across joins. Listening tests are pending. The combined engine ID now uses vowellevel2 and invalidates previous renders.
+
+Español · Escucha las subidas y bajadas del nivel de «e» a «u». Si la vocal anterior supera los 120 ms, las opciones combinadas también suavizan el nivel al deslizar el tono entre vocales distintas. La corrección alcanza su intensidad máxima a los 180 ms, varía entre −1,8 y +1,2 dB y conserva ambos extremos. El total suma las oscilaciones en las uniones. Falta la evaluación auditiva. El identificador combinado usa vowellevel2 e invalida la caché anterior.
+
+简体中文 · 请听从“e”到“u”时的音量起伏。前一个元音超过 120 毫秒时，两项选项合用也会平滑不同元音间滑音的电平。到 180 毫秒时修正强度达到最大，范围为 −1.8 至 +1.2 dB，两端保持不变。合计值是各连接处电平往返变化之和。尚未试听评估。组合引擎标识符改用 vowellevel2，旧缓存失效。
