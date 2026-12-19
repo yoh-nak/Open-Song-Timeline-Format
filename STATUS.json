@@ -1,4 +1,11 @@
 {
+  "offlineSingingStopUnison": {
+    "branch": "develop",
+    "verifiedCommit": "592c610478854b4a48aaeed0eed13d4e587135f6",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_mix.py --stops and check_stop_unison.py",
+    "checks": "12 existing bilingual receipt sets, 3 lower stem transitions inside p/k, 9 unchanged previews. Four residual flagged phones reduced to zero. Maximum fade mismatch 1 PCM16 unit. Mismatched windows rejected. CLI WAV matched. Listening and t untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_stop_unison.py mixed-demo stops-demo then test /t/ and voiced boundaries on independent phrases"
+  },
   "offlineSingingMixedUnison": {
     "branch": "develop",
     "verifiedCommit": "a7d04f848617e718a59194ec1892865aa03061d5",

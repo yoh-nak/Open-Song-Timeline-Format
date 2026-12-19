@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 無声破裂音での下声部の接続
+
+develop `592c610478854b4a48aaeed0eed13d4e587135f6` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_stop_unison.py` で既存の日西混在12条件を再処理。/p/ 1件と /k/ 2件の192サンプルで下声部を接続し、他9件は全サンプル一致。保護音素の変化は接続3件で最大0.368 dB。差の大きい接続は拒否。CLI の e-4 と試験の WAV が一致。比較3本の前後の RMS 差は0.00001 dB未満。判定は4区間から0だが o-2 の /o/ は約0.11 dBの変化に留まる。聴感評価なし。次は `python examples/sdk/offline-singing/check_stop_unison.py mixed-demo stops-demo` に続き、新規フレーズで /t/ と有声区間の除外を試す。
+
 ## 2026-12-19 ユニゾンと和声の移行
 
 develop `a7d04f848617e718a59194ec1892865aa03061d5` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_mixed_unison.py` で日西混在の短3度・完全5度・オクターブと開始位相4通りを確認。打ち消しの延べ数は15→8→4。保護区間の最大変化は0.579 dB。同音高で主声部だけが曲がる場合も子音と母音のPCMが選択テイクの未補正ミックスと一致。下声部末尾の差分合成と全体合成が一致。短3度の `unison_mix.py --mixed` の WAV と JSON は試験出力と一致。既存の短音選択試験も実行。試聴評価、実時間処理、他言語の一般化は未確認。次は `python examples/sdk/offline-singing/check_mixed_unison.py mixed-demo` で残る完全5度とオクターブの4区間を音素別に調べる。
