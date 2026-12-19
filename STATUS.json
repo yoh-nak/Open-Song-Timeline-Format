@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWaveLines": {
+    "branch": "develop",
+    "verifiedCommit": "1c7e34e1e5a7b0c90fab4ccfc9066829499d7985",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and check_wave_lines.py, optional --s-sustain",
+    "guide": "examples/sdk/offline-singing/wave-lines.md",
+    "checks": "48 kHz, two Japanese/Spanish lines, two voices and two profiles, 120/100/80 BPM. Eight exact resumes, partial/reused mix equals fresh, four repeatable A/B WAVs. Four short controls unchanged.",
+    "result": "Early minus sustained vowel RMS 1.150–2.064 to 0.692–0.858 dB. No listening, external engines, conversion or real-time tests.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wave_lines.py lines-demo then compare vowel entries after the 240 ms rest."
+  },
   "offlineSingingBilingualGaps": {
     "branch": "develop",
     "verifiedCommit": "8ed199ab40d4ede599d46fc4cc446423c16effe9",
