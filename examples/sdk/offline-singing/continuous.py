@@ -625,6 +625,14 @@ def _support_air_tail(audio, end, length):
         struct.pack_into("<h", audio, 2*(start+i), round(sample*(1+(gain-1)*weight)))
 
 
+def _brief_z_gain(midi, frames):
+    """Support a high departing fundamental between /z/ resonances."""
+    hz = 440 * 2 ** ((midi-69)/12)
+    room = _ease((.070*RATE-frames)/(.020*RATE))
+    band = _ease((hz-1.5*Z_TRACT[0])/110)*_ease((Z_TRACT[1]/2-hz)/160)
+    return 2.0*band*room
+
+
 def _ease_z_release(audio, end, span):
     """Spread a concentrated vowel opening over the final voiced friction."""
     window = RATE*8//1000
@@ -2898,6 +2906,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if rounded_level:
             rounded_power = rounded_mean = .09
             rounded_room = _ease((stop-start-RATE*.050)/(RATE*.040))
+        brief_gain = 0.
+        if z_blend and caps.get("wideZSlide") and caps.get("briefZLevel"):
+            if into_z and carry > 1200:
+                brief_gain = _brief_z_gain(note["midi"], following["endFrame"]-stop)
+            elif voiced_z and approach and history[-1] > 1200 and history[z_index]:
+                brief_gain = _brief_z_gain(note["midi"]+history[-1]/100, stop-start)
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -3501,6 +3515,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 else:
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
+            if brief_gain and frame < stop:
+                # The two checkpoint sides agree at the phoneme boundary.
+                if voiced_z:
+                    brief_weight = 1-_ease((frame-start-.004*RATE)/(.016*RATE))
+                else:
+                    brief_fade = min(.020*RATE, (stop-start-1)/2)
+                    brief_weight = _ease((frame-(stop-1)+1.6*brief_fade)/brief_fade)
+                sample *= 10**(brief_gain*brief_weight/20)
             if coda_span:
                 # Ease the level after the power follower. Hand back the
                 # residual resonance as the glottal drive falls to zero.
@@ -4479,8 +4501,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
     if args.wide_z_slide:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez3/1",
-                    wideZSlide=True, wideZSupport=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez4/1",
+                    wideZSlide=True, wideZSupport=True, briefZLevel=True)
     if args.z_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend2/1", zReleaseLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))

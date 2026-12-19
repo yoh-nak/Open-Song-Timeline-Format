@@ -31,7 +31,7 @@ def trajectory(job, caps, profile):
         return pulse(phase, *args)
 
     with patch.object(continuous, "glottal_pulse", observe):
-        render(job, caps, profile)
+        assert render(job, caps, profile)["pcm"] == job["pcm"]
     return [69+12*log2(((b-a) % 1)*48000/440) for a, b in zip(phases, phases[1:])]
 
 
@@ -84,6 +84,7 @@ def timing(part, caps, profile, name):
     left, z = trial["phonemes"][:2]
     largest = 0.
     deltas = []
+    brief = []
     for target in (55, 62, 67):
         trial["notes"][16]["midi"] = target+14
         trial["notes"][17]["midi"] = target
@@ -98,6 +99,14 @@ def timing(part, caps, profile, name):
             a, b = pair(trial, caps, profile, "wideZSupport")
             assert a[:edge+288] == b[:edge+288] and a[9000:] == b[9000:]
             deltas.append(whole(b, edge, 9000)-whole(a, edge, 9000))
+            old = samples(base64.b64decode(render(trial, dict(caps, briefZLevel=False), profile)["audio"]))
+            if target != 62 or ms >= 70:
+                assert old == b
+            else:
+                assert old[:edge-1536] == b[:edge-1536] and old[edge+960:] == b[edge+960:]
+                brief.append(whole(b, edge, 9000)-whole(old, edge, 9000))
+    print(name, "brief level change dB", brief, flush=True)
+    assert max(brief) <= .1 and sum(brief)/len(brief) < -.5
     print(name, "max semitones/frame", largest, "gain effect dB",
           min(deltas), max(deltas), sum(deltas)/len(deltas), flush=True)
 
@@ -131,7 +140,16 @@ def shorter(output, root, save, name):
         control = render(job, caps, profile)
     before, after = samples(base64.b64decode(control["audio"])), samples(pcm)
     edge = 194550-job["pcm"]["startFrame"]
-    assert len(before) == len(after) and before[:edge-864] == after[:edge-864]
+    assert len(before) == len(after) and before[:edge-1536] == after[:edge-1536]
+    dry = render(job, dict(caps, briefZLevel=False), profile)
+    unbalanced = samples(base64.b64decode(dry["audio"]))
+    assert unbalanced[:edge-1536] == after[:edge-1536] and unbalanced[edge+960:] == after[edge+960:]
+    levels = [(span(x, edge), whole(x, edge, edge+2250), band_share(x[edge:edge+960]))
+              for x in (unbalanced, after)]
+    print("brief gain", levels, flush=True)
+    assert levels[1][0] < levels[0][0] and levels[1][1] < levels[0][1]
+    assert abs(levels[1][2]-levels[0][2]) < .02
+    compare(output/"short-level.wav", (unbalanced, after))
     for k in (27, 28, 29):
         resumed = render(suffix(job, states[k], k), caps, profile)
         offset = states[k]["frame"]-job["pcm"]["startFrame"]

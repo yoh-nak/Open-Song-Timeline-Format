@@ -264,17 +264,34 @@ short-z.ostf + lead.json → short-z.wav · Extended · MIDI 76 ↘ 62
 48 kHz · 60 ticks at 80 BPM · /z/ [194550, 196800) · RMS matched
                          previous ramp       full descent
 /z/ in WAV               3.603125 s          8.513125 s
-onset ±12 ms             6.65 dB             4.40 dB
-whole ±12 ms             7.98 dB             9.02 dB
+onset ±12 ms             6.65 dB             3.40 dB
+whole ±12 ms             7.98 dB             7.22 dB
 
 14 semitones · 3 profiles × MIDI 55 / 62 / 67 × 36 / 40 / 48 / 55 / 60 / 75 / 100 ms
 maximum oscillator step < 0.013 semitone/sample
 ~~~
 
-日本語 · 同じコマンドで、短い /z/ の入りで音程が飛んでいた旧処理と修正後を聴き比べられます。入りの音量幅は縮まり、区間全体では広がりました。63条件の音程は声帯音源の位相から計測しました。聴感は未評価です。
+日本語 · 同じコマンドで、短い /z/ の入りで音程が飛んでいた旧処理と修正後を聴き比べられます。入りと区間全体の音量幅が縮まりました。63条件の音程は声帯音源の位相から計測しました。聴感は未評価です。
 
-English · The same command compares the previous abrupt pitch change at short /z/ onset with the continuous descent. The onset level range narrowed while the full range grew. Pitch in all 63 tests comes from oscillator phase. Listening is pending.
+English · The same command compares the previous abrupt pitch change at short /z/ onset with the continuous descent. The onset and full level ranges both narrowed. Pitch in all 63 tests comes from oscillator phase. Listening is pending.
 
-Español · El mismo comando compara el salto anterior al inicio de la /z/ breve con el descenso continuo. El rango de nivel inicial disminuyó y el total aumentó. En los 63 casos se midió la altura a partir de la fase del oscilador. Falta la evaluación auditiva.
+Español · El mismo comando compara el salto anterior al inicio de la /z/ breve con el descenso continuo. Disminuyeron tanto el rango de nivel inicial como el total. En los 63 casos se midió la altura a partir de la fase del oscilador. Falta la evaluación auditiva.
 
-简体中文 · 同一命令可对比短 /z/ 起始时原有的音高跳变和修正后的连续下滑。起始处电平波动减小，整个区间的波动增大。63 组测试均由振荡器相位测量音高。尚未听评。
+简体中文 · 同一命令可对比短 /z/ 起始时原有的音高跳变和修正后的连续下滑。起始处和整个区间的电平波动均减小。63 组测试均由振荡器相位测量音高。尚未听评。
+
+~~~text
+short-z.ostf + lead.json → short-level.wav · Extended · 46.875 ms /z/
+                               full descent       + onset gain
+/z/ in WAV                     3.603125 s          8.513125 s
+onset ±12 ms                   4.40 dB             3.40 dB
+whole ±12 ms                   9.02 dB             7.22 dB
+4–12 kHz share · first 20 ms   5.27%               5.43%
+~~~
+
+日本語 · short-level.wav では両方とも同じ音程で下がります。後半では --wide-z-slide が直前の母音の末尾と /z/ の最初の20 msを最大2 dB補います。直前の基本周波数が540〜875 Hzの範囲で働き、子音が50〜70 msになるにつれて補正を弱めます。比較用の音量合わせ前は、境界の32 ms前から20 ms後までを除きPCMが一致します。自然さは未評価です。
+
+English · Both takes in short-level.wav use the same glide. In the second take --wide-z-slide adds up to 2 dB across the vowel tail and first 20 ms of /z/ for departing fundamentals between 540 and 875 Hz. Support tapers as duration increases from 50 to 70 ms. Before RMS matching, PCM is identical outside −32 to +20 ms around onset. Naturalness remains unassessed.
+
+Español · Ambas tomas de short-level.wav tienen el mismo descenso. En la segunda, --wide-z-slide añade hasta 2 dB al final de la vocal y durante los primeros 20 ms de /z/ para frecuencias fundamentales de partida entre 540 y 875 Hz. La ganancia disminuye al aumentar la duración de 50 a 70 ms. Antes de igualar los niveles RMS, el PCM coincide fuera del intervalo de −32 a +20 ms respecto al inicio. Falta valorar la naturalidad.
+
+简体中文 · short-level.wav 的两段使用相同的滑音。后半段中，当前一音的基频在 540 至 875 Hz 之间时，--wide-z-slide 将元音末尾和 /z/ 的前 20 毫秒最多提升 2 dB。辅音时长从 50 增至 70 毫秒时，增益逐渐减弱。匹配均方根电平前，起点前 32 毫秒至后 20 毫秒以外的 PCM 完全一致。自然度尚未听评。
