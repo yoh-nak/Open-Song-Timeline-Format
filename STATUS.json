@@ -1,4 +1,11 @@
 {
+  "offlineSingingReleaseTrajectory": {
+    "branch": "develop",
+    "verifiedCommit": "d5d5f72566e4fde31b413014b6c35dd47c11eb18",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -cleare4 and check_final_e{,_range,_phase,_sources,_trajectory}.py",
+    "checks": "22 range probes, 60 phase pairs, 20 source comparisons, MIDI 56 partial/reused stems and mix exact. Maximum 50 ms high/low step over 300 ms fell in 60/60 pairs (6.66 to 3.13 dB mean), last step in 45/60. Six edge WAVs unchanged. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_trajectory.py phase sources trajectory then assess onset clarity and vowel stability in short mixed-language phrases"
+  },
   "offlineSingingFinalESources": {
     "branch": "develop",
     "verifiedCommit": "d0c1675787ac51e9fdb3bd6d2bd9ac1d3be4d2b9",

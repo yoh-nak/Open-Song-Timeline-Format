@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 語尾300 msの音色
+
+develop `d5d5f72566e4fde31b413014b6c35dd47c11eb18` の[比較と図](../examples/sdk/offline-singing/first-hearing.md)で /e/ の声帯閉鎖変化を減衰区間全体に戻し、中間音域で変化量を抑えた。60組の50 ms間の高低域比の最大変化は設定なし6.66、旧版6.41、新版3.13 dB（平均）。最後の1区間だけでは45組で縮小。MIDI 56の編集は差分と全体で声部・ミックスが一致。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_trajectory.py phase sources trajectory` の測定を短い混在言語フレーズの子音と母音の境界にも広げる。
+
 ## 2026-12-19 中間音域の声帯閉鎖と息
 
 develop `d0c1675787ac51e9fdb3bd6d2bd9ac1d3be4d2b9` の[合成例](../examples/sdk/offline-singing/first-hearing.md)で中間音域の /e/ の閉鎖変化を早めに終える。位相比較60組中47組で設定なしより高低域比の変化幅が縮小。MIDI 57の20組で旧版2.46→新版1.99 dB。MIDI 50・62の比較WAV6本は旧版と一致。音域試験22組のうちMIDI 56・675 msの2組で変化幅増大。MIDI 56への編集は差分と全体の声部・ミックスが一致。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_sources.py clear-e sources` の混在言語フレーズで末尾300 ms全体の音色を比較する。
