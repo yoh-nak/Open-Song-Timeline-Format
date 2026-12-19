@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseLevel": {
+    "branch": "develop",
+    "verifiedCommit": "7ccccda18e31ab1f64c3877668a9c55520281a7b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-level and check_phrase_level.py",
+    "checks": "Three Japanese/Spanish lines, two tempo maps and two singer assignments. 70 of 168 vowel gates changed. Consonants, line endings, 8 ms edges and checkpoints identical. Third-line edit and fresh mix matched. RMS-matched comparisons generated after disk-space retry. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_level.py level-demo then assess phrase accents, onset clarity and release dynamics on varied lyrics"
+  },
   "offlineSingingNasalCycles": {
     "branch": "develop",
     "verifiedCommit": "b6dca657de21356b236a70e1e878ced4ead27588",
