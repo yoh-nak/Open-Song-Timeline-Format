@@ -23,7 +23,7 @@ def step(x, edge):
 def verify(root, output):
     output.mkdir(parents=True, exist_ok=False)
     rows, errors = defaultdict(list), []
-    added = {"--s-release", "--s-onset-level", "--air-onset-level"}
+    added = {"--s-release", "--s-onset-level", "--air-onset-level", "--s-tract-bridge"}
     for name in ("compact", "extended"):
         profile = PROFILES[name]
         old, _ = mapping([arg for arg in command(name) if arg not in added])

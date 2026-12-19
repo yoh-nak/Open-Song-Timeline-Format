@@ -2039,6 +2039,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # resumes from the same filter state and random clocks.
                 s_release = min(RATE*6//1000, (stop-start)//2)
                 release_fall = min(fall, 128)
+                # Open the vowel resonances under the receding hiss. Keep
+                # short releases and pitched automation on the original path.
+                tract_amount = 0.
+                if (caps.get("sTractBridge") and right["resolvedNoteId"] not in curves
+                        and event["resolvedNoteId"] not in curves):
+                    tract_amount = (3.8*_ease((stop-start-.012*RATE)/(.012*RATE))
+                                    *_ease((right["endFrame"]-stop-.020*RATE)/(.020*RATE)))
                 (sa1, sb1, sc1), (sa2, sb2, sc2), (sa3, sb3, sc3) = coefficients(vowels[right["symbol"]])
                 ry1 = ry2 = rz1 = rz2 = rw1 = rw2 = 0.
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
@@ -3582,7 +3589,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         rw1, rw2 = sa3*rw1-sb3*rw2+sc3*white, rw1
                         opening = _ease((frame-stop+s_release+1)/s_release)
                         taper = _ease((stop-1-frame)/24)
-                        sample += .51*opening*taper*(ry1+.7*rz1+.4*rw1)
+                        tract_gain = .51
+                        if tract_amount:
+                            # Keep the final millisecond used by _balance_s_release exact.
+                            tract_gain += tract_amount*_ease((stop-1-frame-.001*RATE)/(.0015*RATE))
+                        sample += tract_gain*opening*taper*(ry1+.7*rz1+.4*rw1)
                 else:
                     sample += .12 * (white-noise) * min(1, (frame-start+1)/96, (stop-frame)/96)
                     noise = white
@@ -3932,6 +3943,8 @@ if __name__ == "__main__":
                         help="settle excess energy after the initial attack of a sustained vowel after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--s-tract-bridge", action="store_true",
+                        help="strengthen the opening vowel resonances under fading s")
     parser.add_argument("--s-release", action="store_true",
                         help="open shaped s into an adjacent IPA vowel over the final 6 ms")
     parser.add_argument("--nasal-m", action="store_true",
@@ -4463,6 +4476,8 @@ if __name__ == "__main__":
         parser.error("--s-sustain requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.s_tract_bridge and not args.s_release:
+        parser.error("--s-tract-bridge requires --s-release")
     if args.s_release and not args.sibilant:
         parser.error("--s-release requires --sibilant")
     if args.brief_s and not args.sibilant:
@@ -4922,6 +4937,9 @@ if __name__ == "__main__":
     if args.s_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-srelease2/1",
                     sRelease=True, sReleaseBalance=True)
+    if args.s_tract_bridge:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-stract/1",
+                    sTractBridge=True)
     if args.s_inflection:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sinflection/1", sInflection=True)
     if args.brief_s:
@@ -5053,8 +5071,10 @@ if __name__ == "__main__":
         # The last 6 ms of s can depend on the next 3 ms and the incoming
         # vowel's own lookahead. Keep the actual vowel blend length fixed.
         ahead = caps["timing"]["lookaheadFrames"]
+        # The opening strength also reads up to 40 ms of vowel duration.
+        horizon = max(ahead+RATE*9//1000, RATE*46//1000 if args.s_tract_bridge else 0)
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
-                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*9//1000))
+                    timing=dict(caps["timing"], lookaheadFrames=horizon))
     if args.tap_release:
         # The earliest corrected sample precedes the body reference end by 60 ms.
         ahead = caps["timing"]["lookaheadFrames"]

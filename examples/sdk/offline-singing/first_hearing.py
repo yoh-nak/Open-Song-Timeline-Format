@@ -74,7 +74,8 @@ def command(profile):
     return supported_lead(profile)+["--nasal-slide", "--nasal-register", "--rest-dynamics",
                                     "--s-inflection", "--final-breath", "--breath-release",
                                     "--friction-clock", "--s-flow", "--z-balance",
-                                    "--s-release", "--s-onset-level", "--air-onset-level"]
+                                    "--s-release", "--s-onset-level", "--air-onset-level",
+                                    "--s-tract-bridge"]
 
 
 def generate(root, seed=None):

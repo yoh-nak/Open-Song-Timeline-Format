@@ -62,18 +62,41 @@ python examples/sdk/offline-singing/check_air_onset.py hearing comparison
 
 | IPA | n | dB before | dB after | lower |
 |---|---:|---:|---:|---:|
-| s | 8 | 10.12 | 7.88 | 8 |
+| s | 8 | 10.12 | 7.17 | 8 |
 | t | 12 | 8.15 | 5.91 | 12 |
 | k | 16 | 5.40 | 4.53 | 15 |
 | h | 4 | 5.12 | 5.03 | 2 |
 | p | 4 | 4.56 | 4.14 | 3 |
 
-`--s-release --s-onset-level --air-onset-level` · `--air-onset-level` → requires `--settle-entry` · 48 kHz
+`--s-release --s-onset-level --air-onset-level --s-tract-bridge` · `--air-onset-level` → requires `--settle-entry` · 48 kHz
 
-**日本語**　初聴の後に比較してください。新しい出力先に、同じ主旋律を旧設定、0.5秒の無音、新設定の順でRMSをそろえて保存します。上記3項目を併用し、新しい補正は息の後の弱い母音の最初の6 msだけを最大4.5 dB持ち上げます。表は母音開始の10 ms前から30 ms後まで、隣り合う5 ms区間のRMS差の絶対値を測り、接続ごとの最大値を平均したものです。112か所中40か所で低下し、残りは同じでした。自然さと聞き取りやすさは未評価です。
+**日本語**　初聴の後に比較してください。新しい出力先に、同じ主旋律を旧設定、0.5秒の無音、新設定の順でRMSをそろえて保存します。上記4項目を併用し、空気音後の補正は息の後の弱い母音の最初の6 msだけを最大4.5 dB持ち上げます。表は母音開始の10 ms前から30 ms後まで、隣り合う5 ms区間のRMS差の絶対値を測り、接続ごとの最大値を平均したものです。112か所中40か所で低下し、残りは同じでした。自然さと聞き取りやすさは未評価です。
 
-**English** · Listen after transcription. A new folder receives RMS-matched leads in the order previous, 0.5 s silence, current. The three options above are combined. The new correction lifts only the first 6 ms of weak vowels after airflow by up to 4.5 dB. From −10 to +30 ms around each vowel, average the largest absolute difference between adjacent 5 ms RMS levels per join. Of 112 joins, 40 decreased and the rest stayed equal. Naturalness and intelligibility remain untested.
+**English** · Listen after transcription. A new folder receives RMS-matched leads in the order previous, 0.5 s silence, current. The four options above are combined. The airflow correction lifts only the first 6 ms of weak vowels after airflow by up to 4.5 dB. From −10 to +30 ms around each vowel, average the largest absolute difference between adjacent 5 ms RMS levels per join. Of 112 joins, 40 decreased and the rest stayed equal. Naturalness and intelligibility remain untested.
 
-**Español** · Escuche después del dictado. La carpeta nueva contiene voces con igual RMS en orden anterior, silencio de 0,5 s y actual. Se combinan las tres opciones indicadas. La nueva eleva hasta 4,5 dB los primeros 6 ms de vocales débiles tras el flujo de aire. Entre −10 y +30 ms respecto al inicio de la vocal se promedia el máximo por unión de las diferencias absolutas entre niveles RMS consecutivos de 5 ms. De 112 uniones, 40 bajaron y las demás quedaron iguales. Falta evaluar naturalidad e inteligibilidad.
+**Español** · Escuche después del dictado. La carpeta nueva contiene voces con igual RMS en orden anterior, silencio de 0,5 s y actual. Se combinan las cuatro opciones indicadas. La corrección del flujo de aire eleva hasta 4,5 dB los primeros 6 ms de vocales débiles tras el flujo de aire. Entre −10 y +30 ms respecto al inicio de la vocal se promedia el máximo por unión de las diferencias absolutas entre niveles RMS consecutivos de 5 ms. De 112 uniones, 40 bajaron y las demás quedaron iguales. Falta evaluar naturalidad e inteligibilidad.
 
-**简体中文**　请先听写再试听。新目录中的主唱音频按旧设置、静音 0.5 秒、新设置排列，RMS 已匹配。同时开启以上三项。新增补偿仅将气流后较弱的元音前 6 ms 提升最多 4.5 dB。在元音开始前 10 ms 至开始后 30 ms 内，取相邻 5 ms 窗口的 RMS 电平差绝对值的最大值，再按衔接点求平均。112 处中 40 处降低，其余不变。自然度和清晰度尚未听评。
+**简体中文**　请先听写再试听。新目录中的主唱音频按旧设置、静音 0.5 秒、新设置排列，RMS 已匹配。同时开启以上四项。气流补偿仅将气流后较弱的元音前 6 ms 提升最多 4.5 dB。在元音开始前 10 ms 至开始后 30 ms 内，取相邻 5 ms 窗口的 RMS 电平差绝对值的最大值，再按衔接点求平均。112 处中 40 处降低，其余不变。自然度和清晰度尚未听评。
+
+## /s/ → 母音 / Vowel / Vocal / 元音
+
+[Isolated comparison](check_s_tract.py) · `--s-tract-bridge` + `--s-release`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_s_tract.py hearing tract
+~~~
+
+~~~text
+           −6 ms         −1 ms        0
+/s/ ─────────┤ + resonances ├─────────┤ vowel ─────
+5 ms step       7.88 → 7.17 dB   (n = 8)
+~~~
+
+**日本語**　初聴後に、追加処理のみを切り替えた同音量の比較を聴けます。/s/ の末尾で次の母音の共鳴を強めます。最後の1 msと母音は8例すべてで同一。6例で段差が縮まり、/se/ の2例は不変です。8サンプル移動平均と一次差分のRMS変化は平均でそれぞれ +6.70、+0.055 dB。周波数成分の目安で、聞き取りやすさは未評価です。
+
+**English** · After transcription, compare matched clips toggling only this option. It strengthens the next vowel’s resonances under fading /s/. The last millisecond and vowel stayed identical in all eight cases. Six steps decreased and two /se/ steps stayed equal. Mean RMS changes of an eight-sample moving average and first difference were +6.70 and +0.055 dB. These are spectral proxies. Intelligibility remains untested.
+
+**Español** · Tras el dictado, compare las muestras niveladas cambiando solo esta opción. Se refuerzan las resonancias de la vocal siguiente al final de /s/. El último milisegundo y la vocal se conservaron en los ocho casos. Se redujeron seis saltos y dos de /se/ quedaron iguales. El RMS de la media móvil de ocho muestras y de la primera diferencia cambió en promedio +6,70 y +0,055 dB. Son indicadores espectrales. Falta evaluar la inteligibilidad.
+
+**简体中文**　听写后可试听仅切换此选项的RMS 匹配参考片段。该选项在 /s/ 末尾加强后续元音的共鸣。八处的最后 1 ms 和元音均不变。六处电平差减小，两处 /se/ 不变。八点移动平均与一阶差分的 RMS 平均变化为 +6.70 和 +0.055 dB。两者仅反映频谱趋势，可懂度尚未听评。
