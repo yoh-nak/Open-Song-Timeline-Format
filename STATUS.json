@@ -1,4 +1,11 @@
 {
+  "offlineSingingNiBridge": {
+    "branch": "develop",
+    "verifiedCommit": "ad5b01b2e27235e2447a60aac442d21f83ae3521",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --ni-bridge, check_ni_bridge.py, check_n_fundamental.py and phrase-v6.md. Optional example only.",
+    "checks": "Six renders and --verify. MIDI 80/81 duets with swapped singers, 10 matched WAVs, resumed PCM at n and i, partial vs fresh, written curves, 18 pitch probes. Peak H2/H1 below 0 dB in isolated MIDI 79–83 but positive at 78 and 84. CLI dependency, links and staged diff checked. No listener, external engine or realtime evaluation.",
+    "next": "Run check_ni_bridge.py OUT --verify and measure the simultaneous H3/H1 and RMS envelope at the high i onset across both assignments before changing the register limits."
+  },
   "offlineSingingNFundamental": {
     "branch": "develop",
     "verifiedCommit": "d017d6c781021dc9ea7ff9d9f2e3a41f4949101d",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 高音の /n/ から /i/ へ共鳴状態を渡す
+
+develop `ad5b01b2e27235e2447a60aac442d21f83ae3521` · OSTF 6.0.0 offline-singing/0.2 · [手順と比較表](../examples/sdk/offline-singing/phrase-v6.md)。既存の --close-support と --close-join を両条件で使用。任意の --ni-bridge で /n/ 終端前48 msから /i/ の共鳴を準備。MIDI 80・81の二声で境界前48 ms〜後24 msにおける第2倍音と基本音の比の最大値は +13.56〜+15.80 dB から −3.52〜−0.32 dB。歌手交換、6回合成、音量を合わせた10比較、両音素での再開、部分合成、指定カーブを確認。単音節18条件中、MIDI 78・84は正のまま、77・85は変更なし。聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_ni_bridge.py OUT --verify` の /i/ で第3倍音と音量推移を併せて確認する。
+
 ## 2026-12-20 · 高い /n/ で基本音が埋もれる場合の補正
 
 develop `d017d6c781021dc9ea7ff9d9f2e3a41f4949101d` · OSTF 6.0.0 offline-singing/0.2 · [二声と単音節の比較](../examples/sdk/offline-singing/phrase-v6.md)。任意の --n-fundamental で MIDI 81 の /n/ の第2倍音対基本音比が +10.97 dB から −2.14 dB に変化。MIDI 80 と81の二声で /n/ のRMS変化は0.06 dB未満。歌手交換、6回の合成、比較12本、8音高の /m/ 不変、指定カーブ、途中再開と部分更新を照合。聴感上の音高、聞き取りやすさ、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_n_fundamental.py OUT --verify` の /n/ 最後の24 msと /i/ 冒頭で倍音比と短時間音量を測る。
