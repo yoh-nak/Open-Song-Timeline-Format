@@ -16,6 +16,8 @@
 
 [ひびく vida · 高い「び」 / High bi / Sílaba bi aguda / 高音 bi](vida.md)
 
+[C5の「び・み」 / High bi and mi / Sílabas agudas bi y mi / 高音 bi 和 mi](periodic-i.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

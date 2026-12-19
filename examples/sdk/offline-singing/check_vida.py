@@ -38,8 +38,10 @@ def save(root, label, name, flags=FLAGS, prior=None, data=None):
     def route(profile):
         return [profile if arg == "extended" else arg for arg in flags]
     source = data or vida()
+    choices = lead_choices(source)
+    policy = {"voice.lead": choices} if json.loads(choices)["choices"] else None
     reports = run(source, root / label, route("compact-wide"), strict=True, mix=True,
-                  routes={"voice.lead": route(name)}, voice_choices={"voice.lead": lead_choices(source)},
+                  routes={"voice.lead": route(name)}, voice_choices=policy,
                   reuse=root / prior if prior else None)
     modes = [r["mode"] for r in reports]
     print(label, modes, flush=True)

@@ -845,8 +845,8 @@ def _balance_s_release(audio, edge, span, duration):
         struct.pack_into("<h", audio, offset, round(value*10**(-depth*gain/20)))
 
 
-def _support_brief_i(audio, start, duration, phrase_gain):
-    """Lift a weak /i/ between /b/ and a voiceless gate, without retuning it."""
+def _support_brief_i(audio, start, duration, phrase_gain, *, hz=None, after_b=True):
+    """Lift a weak /i/ before a voiceless gate without retuning it."""
     ms = RATE//1000
     room = _ease((duration-16*ms)/(14*ms))*_ease((80*ms-duration)/(30*ms))
     if not room:
@@ -855,10 +855,37 @@ def _support_brief_i(audio, start, duration, phrase_gain):
     # Measure the vowel before the excitation tapers into the closure.
     body = x[2*ms:min(duration//2, 30*ms)]
     power = sum(v*v for v in body)/len(body)
-    if power < 100**2:
-        return
-    deficit = 20*math.log10(32768*phrase_gain/math.sqrt(power))-13.5
-    gain = min(5., max(0., deficit))*room*_ease((deficit-.25)/.75)
+
+    def lift(energy, limit):
+        if energy < 100**2:
+            return 0.
+        deficit = 20*math.log10(32768*phrase_gain/math.sqrt(energy))-13.5
+        return min(limit, max(0., deficit))*room*_ease((deficit-.25)/.75)
+
+    gain = lift(power, 5.) if after_b else 0.
+    if hz is not None and hz > 440:
+        # Skip consonant noise. Require at least three periods in the
+        # measurement and a stable waveform one fundamental period apart.
+        lag = max(1, round(RATE/hz))
+        core = x[8*ms:min(duration*3//5, 30*ms)]
+        if len(core) >= 3*lag:
+            mean = sum(core)/len(core)
+            centered = [v-mean for v in core]
+            a, b = centered[:-lag], centered[lag:]
+            norm = math.sqrt(sum(v*v for v in a)*sum(v*v for v in b))
+            corr = sum(v*w for v, w in zip(a, b))/norm if norm else 0.
+            # A single overtone also repeats at the note period. Require
+            # a measurable fundamental before lifting a high harmonic alone.
+            step = math.tau*hz/RATE
+            fundamental = math.hypot(sum(v*math.cos(step*k) for k, v in enumerate(centered)),
+                                     sum(v*math.sin(step*k) for k, v in enumerate(centered)))
+            share = 2*fundamental**2/max(1., len(core)*sum(v*v for v in centered))
+            confidence = (_ease((corr-.70)/.23)*_ease((len(core)-3*lag)/lag)
+                          *_ease((share-.02)/.06))
+            # Interpolate the two gains rather than applying them in series.
+            strength = confidence*_ease((hz-440.)/80.)
+            extra = lift(sum(v*v for v in core)/len(core), 8.5)
+            gain += strength*max(0., extra-gain)
     if not gain:
         return
     gain = min(gain, 20*math.log10(32767/max(map(abs, x))))
@@ -2820,14 +2847,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (preceding_tap and preceding_tap[0] == start and symbol in vowels and curve is None
                 and event.get("namespace") is None):
             _ease_tap_release(audio, start-origin, stop-start, preceding_tap[1], isolated=preceding_tap[2])
+        after_b = b_opening and history[b_index] and caps.get("briefBSupport")
+        periodic_i = caps.get("periodicI")
+        if ((after_b or periodic_i) and symbol == "i" and next_symbol in air_phones
+                and curve is None and event.get("namespace") is None
+                and following.get("namespace") is None and following["resolvedNoteId"] not in curves):
+            level = _phrase_level(history[3], 0, stop-start, True, 0,
+                                  prior=breath_mix, limit=breath_limit) if dynamics else 1.
+            fundamental = 440*2**((note["midi"]-69)/12) if periodic_i else None
+            _support_brief_i(audio, start-origin, stop-start, level, hz=fundamental, after_b=after_b)
         if b_opening:
             if history[b_index] and symbol in vowels and curve is None and event.get("namespace") is None:
                 _settle_entry(audio, start-origin, stop-start, after_b=True)
-                if (caps.get("briefBSupport") and symbol == "i" and next_symbol in air_phones
-                        and following.get("namespace") is None and following["resolvedNoteId"] not in curves):
-                    level = _phrase_level(history[3], 0, stop-start, True, 0,
-                                          prior=breath_mix, limit=breath_limit) if dynamics else 1.
-                    _support_brief_i(audio, start-origin, stop-start, level)
             history[b_index] = int(bool(symbol == "b" and target and curve is None
                                         and event.get("namespace") is None and following.get("namespace") is None
                                         and following["resolvedNoteId"] == note["id"]
@@ -3043,6 +3074,8 @@ if __name__ == "__main__":
     parser.add_argument("--glide-j", action="store_true", help="render timed IPA j toward an adjacent vowel")
     parser.add_argument("--glide-w", action="store_true", help="render timed IPA w toward an adjacent vowel")
     parser.add_argument("--bilabial-p", action="store_true", help="render timed IPA p with lip closure")
+    parser.add_argument("--periodic-i", action="store_true",
+                        help="support weak periodic short i above A4 before voiceless consonants")
     parser.add_argument("--brief-b-support", action="store_true",
                         help="lift weak short i after b before voiceless consonants")
     parser.add_argument("--b-opening", action="store_true", help="ease excess early vowel energy after voiced b")
@@ -3223,6 +3256,8 @@ if __name__ == "__main__":
         parser.error("--glide-balance requires --glide-j or --glide-w")
     if (args.glide_j or args.glide_w) and not args.glottal:
         parser.error("--glide-j and --glide-w require --glottal")
+    if args.periodic_i and not args.glottal:
+        parser.error("--periodic-i requires --glottal")
     if args.brief_b_support and not args.b_opening:
         parser.error("--brief-b-support requires --b-opening")
     if args.b_opening and not args.bilabial_b:
@@ -3763,6 +3798,12 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefbsupport/1",
                     briefBSupport=True, timing=dict(caps["timing"], lookaheadFrames=ahead+RATE//50))
+    if args.periodic_i:
+        ahead = caps["timing"]["lookaheadFrames"]
+        reserved = 80 if args.brief_b_support else 60 if args.b_opening else 0
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-periodici/1",
+                    periodicI=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*(80-reserved)//1000))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.
