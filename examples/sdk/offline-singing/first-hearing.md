@@ -535,3 +535,26 @@ MIDI 56 · extended · off → on · `sources/lead.wav`, `sources/duet.wav` · p
 **Español** · Usa los WAV nivelados de phase y sources sin la cola de 10 ms. El eje horizontal indica centros de ventanas de 50 ms cada 10 ms respecto al final de la vocal. Se toma el mayor cambio absoluto de la relación agudos/graves en 21 pares separados 50 ms durante los últimos 300 ms. El máximo bajó en los 60 casos y el último paso en 45. La revisión 3 es histórica. Falta la escucha.
 
 **简体中文**　读取 phase 和 sources 中匹配音量的 WAV，排除 10 ms 尾音。横轴为相对元音终点的 50 ms 窗中心，每 10 ms 取样。末尾 300 ms 内比较相隔 50 ms 的 21 对窗口，取高低频功率比变化的最大绝对值。60 组的最大值均降低，最后一对窗口有 45 组降低。第 3 版为历史测量。尚未听评。
+
+### 息から母音へ / Aspirated entries / Entradas aspiradas / 送气与元音衔接
+
+[continuous.py](continuous.py) · `--long-air-blend` + `--air-onset-level` · `-longair/1` · [check_long_air.py](check_long_air.py)
+
+```sh
+python examples/sdk/offline-singing/check_long_air.py long-air
+```
+
+| IPA | Singer | Lead Δ dB | Lower Δ dB |
+|---|---|---:|---:|
+| ha | compact | 6.71 → 4.42 | 5.33 → 3.90 |
+| ha | extended | 7.26 → 4.80 | 3.60 → 5.59 |
+| ho | compact | 7.17 → 5.76 | 8.65 → 6.97 |
+| ho | extended | 8.39 → 5.65 | 8.98 → 7.27 |
+
+**日本語**　任意設定で、ノート先頭の母音に前の子音の息が12 msを超えて続くとき、有声成分を少し早く混ぜて音量の落ち込みを補う。18 msで最大、母音長60〜90 msで徐々に有効になる。明示ピッチカーブ、独自名前空間、口蓋化の開きが指定された区間は対象外。表は子音の最後10 msと母音の最初30 msを10 msずつ区切った隣接区間の最大RMS差（なし → あり）。8例中7例で縮小し、extended の低声部 /ha/ は拡大。音量合わせ済みの `2-extended-1.wav` と `4-extended-duet.wav` は同じ順。試聴未実施。
+
+**English** · At note onset the option brings voicing in earlier and compensates for lost power when incoming air exceeds 12 ms. Full at 18 ms, with a vowel-length ramp from 60 to 90 ms. Explicit pitch curves, private vowel namespaces and marked palatal openings bypass it. Largest adjacent RMS change in four 10 ms bins from −10 to +30 ms (off → on). Seven of eight decreased, but lower extended /ha/ increased. Matched `2-extended-1.wav` and `4-extended-duet.wav` play in that order. Listening pending.
+
+**Español** · Al inicio de la nota se adelanta la sonorización y se compensa la pérdida de potencia si el aire entrante supera 12 ms. Efecto pleno a 18 ms, gradual para vocales de 60 a 90 ms. Se excluyen curvas de tono explícitas, espacios de nombres privados de la vocal y aperturas palatales marcadas. Máxima diferencia RMS entre intervalos consecutivos de 10 ms entre −10 y +30 ms (sin → con). Bajó en siete casos y subió en /ha/ grave de extended. Los WAV nivelados `2-extended-1.wav` y `4-extended-duet.wav` siguen ese orden. Falta la escucha.
+
+**简体中文**　音符起点若前一辅音的气流延续超过 12 ms，则稍早混入有声成分并补偿能量损失。18 ms 达到最大，元音长度在 60 至 90 ms 间逐渐生效。跳过显式音高曲线、元音私有命名空间和标记的腭化开口。表中为 −10 到 +30 ms 内相邻 10 ms 区间的最大 RMS 差（关 → 开）。八例中七例减小，extended 低声部 /ha/ 增大。匹配音量的 `2-extended-1.wav` 和 `4-extended-duet.wav` 同样先关后开。尚未听评。

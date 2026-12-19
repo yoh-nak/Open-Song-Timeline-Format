@@ -3045,6 +3045,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 brief_gain = _brief_z_gain(note["midi"], following["endFrame"]-stop)
             elif voiced_z and approach and history[-1] > 1200 and history[z_index]:
                 brief_gain = _brief_z_gain(note["midi"]+history[-1]/100, stop-start)
+        # Use only the air span stored at the boundary, including on resume.
+        # Short stop releases and marked palatal openings retain their timing.
+        long_air = 0.
+        if (caps.get("longAirBlend") and air_in > .012*RATE and not opening_frames
+                and curve is None and event.get("namespace") is None
+                and start == note["startFrame"] and stop <= note["endFrame"]):
+            long_air = _ease((air_in-.012*RATE)/(.006*RATE))*_ease((stop-start-.060*RATE)/(.030*RATE))
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -3343,17 +3350,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         pulse *= 1 + .55*_ease(min(stop-1-frame, frame-stop+span)/(span*.35))
             elif frame < start + air_in:
                 t = (frame-start+1) / air_in
+                if long_air:
+                    t += .30*long_air*t*(1-t)
                 voiced = t*t*(3-2*t)
                 pulse = voiced*pulse + (1-voiced)*.48*(seed / 2**31 - 1)
                 if opening_frames and caps.get("palatalFlow"):
                     # Turbulence and periodic excitation are largely uncorrelated.
                     pulse /= math.hypot(voiced, 1-voiced)
-                elif (caps.get("lowAirFlow") and not opening_frames and curve is None
+                elif ((long_air or caps.get("lowAirFlow")) and not opening_frames and curve is None
                       and event.get("namespace") is None and stop <= note["endFrame"]):
                     # At low F0 the first glottal cycle can span most of the
                     # crossfade. Compensate power before the tract responds.
                     depth = _ease((300.-hz)/80.)*_ease((air_in-432)/144.)
-                    pulse *= 1 + depth*_ease((.55-t)/.30)*(1/math.hypot(voiced, 1-voiced)-1)
+                    weight = depth*_ease((.55-t)/.30) if caps.get("lowAirFlow") else 0.
+                    weight += long_air*(.80-weight)
+                    pulse *= 1 + weight*(1/math.hypot(voiced, 1-voiced)-1)
             if frame < start + breath:
                 # Excite the incoming vowel resonances as voicing builds.
                 t = (frame - start + 1) / breath
@@ -4082,6 +4093,8 @@ if __name__ == "__main__":
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
     parser.add_argument("--low-air-flow", action="store_true",
                         help="balance low-register breath and periodic excitation")
+    parser.add_argument("--long-air-blend", action="store_true",
+                        help="blend voiced pulses into long incoming aspiration at vowel onset")
     parser.add_argument("--air-onset-level", action="store_true",
                         help="ease a weak vowel onset after consonant airflow with --settle-entry")
     parser.add_argument("--air-handoff", action="store_true",
@@ -4487,6 +4500,8 @@ if __name__ == "__main__":
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
     if args.low_air_flow and not args.air_handoff:
         parser.error("--low-air-flow requires --air-handoff")
+    if args.long_air_blend and not args.air_onset_level:
+        parser.error("--long-air-blend requires --air-onset-level")
     if args.air_onset_level and not args.settle_entry:
         parser.error("--air-onset-level requires --settle-entry")
     if args.air_handoff and not args.settle_entry:
@@ -5137,6 +5152,9 @@ if __name__ == "__main__":
     if args.air_onset_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-aironset/1",
                     airOnsetLevel=True)
+    if args.long_air_blend:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-longair/1",
+                    longAirBlend=True)
     if args.air_handoff:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airhandoff/1",
                     airHandoff=True)
