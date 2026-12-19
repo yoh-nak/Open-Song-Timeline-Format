@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[短い保持音 / Short holds / Notas breves / 短保持音](curve-vibrato-exit.md)
+
 [Engine](continuous.py) · [Example](check_curve_vibrato_entry.py) · [Pitch](curve-swell.md) · [Index](README.md)
 
 ~~~powershell

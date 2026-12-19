@@ -432,13 +432,13 @@ def _phrase_level(age, position, duration, vowel, ending, joined=False, end_weig
     return 10**(db/20)
 
 
-def _vibrato_window(event, note, curve, voice):
+def _vibrato_window(event, note, curve, voice, *, short_exit=False):
     """Derive motion from the vowel and score clocks, never from the render origin."""
     if curve is not None or event.get("namespace") is not None:
         return None
     start = max(event["startFrame"], note["startFrame"])
     end = min(event["endFrame"], note["endFrame"])
-    if end - start < RATE * 600 // 1000:
+    if not short_exit and end - start < RATE * 600 // 1000:
         return None
     # Slightly different rates and initial phases keep separate voices independent.
     key = zlib.crc32(voice.encode("utf8"))
@@ -492,7 +492,7 @@ def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, p
     return end, last
 
 
-def _held_vibrato(events, index, notes, curves, repeats, voice, saved):
+def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False):
     """Look through short gates only as far as the onset and fade require."""
     event = events[index]
     note = notes[event["resolvedNoteId"]]
@@ -504,11 +504,21 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved):
     limit = end + RATE*110//1000
     if not saved[0]:
         limit = max(limit, start + RATE*600//1000)
-    end, _ = _held_end(events, index, notes, curves, repeats, limit)
+    if curve_exit and saved[0]:
+        # Reconstruct the depth from the saved onset even on short split notes.
+        limit = max(limit, saved[1]+RATE*340//1000)
+    end, last = _held_end(events, index, notes, curves, repeats, limit)
+    short_exit = False
+    if curve_exit and last+1 < len(events) and end < start+RATE*600//1000:
+        left, right = events[last:last+2]
+        short_exit = (right["id"] not in repeats and _held_pair(left, right, notes)
+                      and _matching_pitch(notes[left["resolvedNoteId"]],
+                                          notes[right["resolvedNoteId"]], curves, True))
     if saved[0]:
         motion = (saved[1], end, saved[2], saved[3])
     else:
-        motion = _vibrato_window(dict(event, endFrame=end), dict(note, endFrame=end), None, voice)
+        motion = _vibrato_window(dict(event, endFrame=end), dict(note, endFrame=end), None, voice,
+                                 short_exit=short_exit)
     return motion, bool(motion and end > event["endFrame"])
 
 
@@ -1894,6 +1904,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         entry_gain = gain
         curve = curves.get(note["id"])
         motion = None
+        motion_depth = 1.
         continue_motion = False
         fast_power = smooth_power = mean_power = 0.
         sustained = symbol in sung_phones
@@ -1901,12 +1912,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if vibrato_join:
                 saved = history[motion_index:motion_index+7]
                 motion, continue_motion = _held_vibrato(
-                    events, ordinal, notes, curves, repeat_ids, job["voice"]["id"], saved)
+                    events, ordinal, notes, curves, repeat_ids, job["voice"]["id"], saved,
+                    curve_exit=caps.get("curveVibratoExit", False))
                 # A connected bend already supplied part of the vowel attack.
                 # Start the depth ramp no earlier than the first unscored frame.
                 if motion and not saved[0] and caps.get("curveVibratoEntry"):
                     vibrato_onset = max(start, motion[0]-history[swell_index])
                     motion = (vibrato_onset, *motion[1:])
+                if motion and caps.get("curveVibratoExit"):
+                    # The normal 600 ms minimum leaves 340 ms after onset.
+                    # Scale pitch and level correction together below that.
+                    available = motion[1]-motion[0]
+                    motion_depth = _ease((available-RATE*.14)/(RATE*.20))
+                    if not motion_depth:
+                        motion, continue_motion = None, False
                 fast_power, smooth_power, mean_power = saved[4:]
             else:
                 motion = _vibrato_window(event, note, curve, job["voice"]["id"])
@@ -2605,7 +2624,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if approach and frame < start + approach:
                 cents += history[-1] * (1 - _ease((frame-start)/approach))
             if motion:
-                cents += _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
+                cents += motion_depth*_vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
@@ -3061,7 +3080,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     correction = math.copysign(min(1.4, .72*max(0., abs(db)-.22)), db)
                     weight = _ease(min((frame-motion[0])/(.18*RATE),
                                        (motion[1]-1-frame)/(.11*RATE)))
-                    sample *= 10**(weight*correction/20)
+                    sample *= 10**(motion_depth*weight*correction/20)
             if semivowel and frame < stop:
                 # Keep the narrowing voiced, opening smoothly into the nucleus.
                 narrow = _ease(min((frame-start+1)/min(576, max(1, stop-start-transition)),
@@ -3400,6 +3419,8 @@ if __name__ == "__main__":
                         help="ease voiced excitation before the next lyric's leading IPA s")
     parser.add_argument("--soft-onset", action="store_true",
                         help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
+    parser.add_argument("--curve-vibrato-exit", action="store_true",
+                        help="scale short vibrato by time available before a matching bend")
     parser.add_argument("--curve-vibrato-entry", action="store_true",
                         help="count connected vowel time toward vibrato onset after an authored bend")
     parser.add_argument("--curve-swell", action="store_true",
@@ -3704,6 +3725,8 @@ if __name__ == "__main__":
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
+    if args.curve_vibrato_exit and not args.curve_vibrato_entry:
+        parser.error("--curve-vibrato-exit requires --curve-vibrato-entry")
     if args.curve_vibrato_entry and not (args.curve_swell and args.vibrato_join):
         parser.error("--curve-vibrato-entry requires --curve-swell and --vibrato-join")
     if args.curve_swell and not (args.phrase_join and args.curve_join):
@@ -4109,6 +4132,9 @@ if __name__ == "__main__":
         amount_id = struct.pack(">d", args.soft_voice).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-soft{amount_id}/1",
                     softVoice=args.soft_voice)
+    if args.curve_vibrato_exit:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-curvevibexit/1",
+                    curveVibratoExit=True)
     if args.curve_vibrato_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-curvevibentry/1",
                     curveVibratoEntry=True)

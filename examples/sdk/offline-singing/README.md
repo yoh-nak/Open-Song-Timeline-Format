@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短い保持音 / Short holds / Notas breves / 短保持音](curve-vibrato-exit.md)
+
 [曲線後のビブラート / Vibrato after a bend / Vibrato tras la curva / 音高曲线后的颤音](curve-vibrato-entry.md)
 
 [音程と強弱 / Pitch and effort / Tono e intensidad / 音高与力度](curve-swell.md)
