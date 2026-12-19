@@ -1865,6 +1865,43 @@ def _level_vowel_slide(audio, end, duration, glide):
         struct.pack_into("<h", audio, 2*(start+i), max(-32768, min(32767, value)))
 
 
+def _level_e_to_o(audio, end, duration, glide):
+    """Ease level reversals as /e/ rounds into /o/ without reading past the join."""
+    ms = RATE//1000
+    strength = _ease((duration-120*ms)/(60*ms))*_ease((glide-32*ms)/(12*ms))
+    if not strength:
+        return
+    # Reserve the first 8 ms for the left half of the initial Hann window.
+    span = 60*ms
+    start = end-span
+    x = struct.unpack_from(f"<{span+8*ms}h", audio, 2*(start-8*ms))
+    weights = [math.sin(math.pi*i/(16*ms-1))**2 for i in range(16*ms)]
+    norm = sum(weights)
+
+    def level(offset):
+        window = x[offset:offset+len(weights)]
+        return 10*math.log10(1+sum(w*y*y for w, y in zip(weights, window))/norm)
+
+    left, right = level(0), level(span-8*ms)
+    if min(left, right) < 40:
+        return
+    lift = min(.65, 20*math.log10(32767/max(map(abs, x))))
+    gains = [0.]
+    for k in range(1, 12):
+        t = k/12
+        # Retain part of the natural contrast and taper the correction
+        # over the final 15 ms. The last sample and tract state stay intact.
+        target = left+.82*t*(right-left)
+        delta = (target-level(min(k*5*ms, span-8*ms)))*min(1., 4*(1-t))
+        gains.append(strength*max(-.8, min(lift, delta)))
+    gains.append(0.)
+    for i in range(1, span-1):
+        k, rem = divmod(i*12, span-1)
+        gain = gains[k]+(gains[k+1]-gains[k])*_ease(rem/(span-1))
+        value = round(x[8*ms+i]*10**(gain/20))
+        struct.pack_into("<h", audio, 2*(start+i), max(-32768, min(32767, value)))
+
+
 def _tame_overlap(audio, end, length, amount):
     """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
     start = end-length
@@ -4188,6 +4225,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _tame_overlap(audio, stop-origin, transition, blend_amount)
             if caps.get("vowelSlideLevel") and glide and event["unit_id"] != following["unit_id"]:
                 _level_vowel_slide(audio, stop-origin, stop-start, glide)
+                if symbol == "e" and next_symbol == "o":
+                    _level_e_to_o(audio, stop-origin, stop-start, glide)
         if symbol == "s" and caps.get("sFlow") and event.get("namespace") is None:
             _smooth_s_body(audio, start-origin, stop-start)
         if s_release and caps.get("sReleaseBalance"):
@@ -5468,7 +5507,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-roundedlevel/1",
                     roundedLevel=True)
     if args.vowel_level:
-        suffix = "-vowellevel2/1" if args.syllable_slide else "-vowellevel/1"
+        suffix = "-vowellevel3/1" if args.syllable_slide else "-vowellevel/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, vowelLevel=True)
         if args.syllable_slide:
             caps["vowelSlideLevel"] = True
