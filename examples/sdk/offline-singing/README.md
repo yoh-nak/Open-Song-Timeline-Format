@@ -14,6 +14,8 @@
 
 [まなびばで · 短い母音 / Short vowels / Vocales breves / 短元音](manabi.md)
 
+[ひびく vida · 高い「び」 / High bi / Sílaba bi aguda / 高音 bi](vida.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

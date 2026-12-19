@@ -845,6 +845,30 @@ def _balance_s_release(audio, edge, span, duration):
         struct.pack_into("<h", audio, offset, round(value*10**(-depth*gain/20)))
 
 
+def _support_brief_i(audio, start, duration, phrase_gain):
+    """Lift a weak /i/ between /b/ and a voiceless gate, without retuning it."""
+    ms = RATE//1000
+    room = _ease((duration-16*ms)/(14*ms))*_ease((80*ms-duration)/(30*ms))
+    if not room:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*start)
+    # Measure the vowel before the excitation tapers into the closure.
+    body = x[2*ms:min(duration//2, 30*ms)]
+    power = sum(v*v for v in body)/len(body)
+    if power < 100**2:
+        return
+    deficit = 20*math.log10(32768*phrase_gain/math.sqrt(power))-13.5
+    gain = min(5., max(0., deficit))*room*_ease((deficit-.25)/.75)
+    if not gain:
+        return
+    gain = min(gain, 20*math.log10(32767/max(map(abs, x))))
+    if gain <= 0:
+        return
+    for k, value in enumerate(x):
+        weight = _ease(min(k, duration-1-k)/(5*ms))
+        struct.pack_into("<h", audio, 2*(start+k), round(value*10**(gain*weight/20)))
+
+
 def _settle_entry(audio, start, duration, *, brief=False, after_b=False):
     """Ease only an early excess above the following vowel body."""
     ms = RATE//1000
@@ -2799,6 +2823,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if b_opening:
             if history[b_index] and symbol in vowels and curve is None and event.get("namespace") is None:
                 _settle_entry(audio, start-origin, stop-start, after_b=True)
+                if (caps.get("briefBSupport") and symbol == "i" and next_symbol in air_phones
+                        and following.get("namespace") is None and following["resolvedNoteId"] not in curves):
+                    level = _phrase_level(history[3], 0, stop-start, True, 0,
+                                          prior=breath_mix, limit=breath_limit) if dynamics else 1.
+                    _support_brief_i(audio, start-origin, stop-start, level)
             history[b_index] = int(bool(symbol == "b" and target and curve is None
                                         and event.get("namespace") is None and following.get("namespace") is None
                                         and following["resolvedNoteId"] == note["id"]
@@ -3014,6 +3043,8 @@ if __name__ == "__main__":
     parser.add_argument("--glide-j", action="store_true", help="render timed IPA j toward an adjacent vowel")
     parser.add_argument("--glide-w", action="store_true", help="render timed IPA w toward an adjacent vowel")
     parser.add_argument("--bilabial-p", action="store_true", help="render timed IPA p with lip closure")
+    parser.add_argument("--brief-b-support", action="store_true",
+                        help="lift weak short i after b before voiceless consonants")
     parser.add_argument("--b-opening", action="store_true", help="ease excess early vowel energy after voiced b")
     parser.add_argument("--bilabial-b", action="store_true", help="voice timed IPA b through lip closure")
     parser.add_argument("--velar-g", action="store_true", help="voice timed IPA ɡ through velar closure")
@@ -3192,6 +3223,8 @@ if __name__ == "__main__":
         parser.error("--glide-balance requires --glide-j or --glide-w")
     if (args.glide_j or args.glide_w) and not args.glottal:
         parser.error("--glide-j and --glide-w require --glottal")
+    if args.brief_b_support and not args.b_opening:
+        parser.error("--brief-b-support requires --b-opening")
     if args.b_opening and not args.bilabial_b:
         parser.error("--b-opening requires --bilabial-b")
     if (args.bilabial_p or args.bilabial_b) and not args.glottal:
@@ -3725,6 +3758,11 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*60//1000))
+    if args.brief_b_support:
+        # The peak guard reads up to 80 ms, 20 ms past the /b/ opening probe.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefbsupport/1",
+                    briefBSupport=True, timing=dict(caps["timing"], lookaheadFrames=ahead+RATE//50))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.
