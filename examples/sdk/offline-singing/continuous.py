@@ -4188,6 +4188,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and event.get("namespace") is None and following.get("namespace") is None):
             open_release = (_ease((stop-start-.120*RATE)/(.060*RATE))
                             *_ease((glide-.030*RATE)/(.016*RATE)))
+        if (voiced_z and z_blend and caps.get("zOpening") and target and following["symbol"] == "i"
+                and approach == stop-start and history[z_index] and curve is None
+                and event["alphabet"] == following["alphabet"] == "ipa"
+                and event.get("namespace") is None and following.get("namespace") is None
+                and event["unit_id"] == following["unit_id"] and following["resolvedNoteId"] == note["id"]
+                and stop == note["startFrame"] == following["startFrame"]):
+            # Restore voicing gradually on the descent, leaving the first
+            # third of the fricative and the independent noise clock intact.
+            weight = (_ease((history[-1]-300)/300)*_ease((1200-history[-1])/300)
+                      *_ease((approach-.060*RATE)/(.012*RATE)))
+            opening_span += weight*(min(.042*RATE, approach*2/3)-opening_span)
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -5792,6 +5803,8 @@ if __name__ == "__main__":
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor fricative, affricate and stop noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
+    parser.add_argument("--z-opening", action="store_true",
+                        help="ease the return of voicing on a descending pre-note z into i")
     parser.add_argument("--z-balance", action="store_true",
                         help="balance z friction against the voiced component with --fricative-z")
     parser.add_argument("--wide-z-slide", action="store_true",
@@ -6127,6 +6140,8 @@ if __name__ == "__main__":
         parser.error("--tap-carry requires --tap-r")
     if args.tap_r and not args.glottal:
         parser.error("--tap-r requires --glottal")
+    if args.z_opening and not (args.z_blend and args.z_slide):
+        parser.error("--z-opening requires --z-blend and --z-slide")
     if args.z_blend and not args.fricative_z:
         parser.error("--z-blend requires --fricative-z")
     if args.syllable_balance and not args.jet_balance:
@@ -6498,6 +6513,8 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
     if args.z_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zbalance/1", zBalance=True)
+    if args.z_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zopening/1", zOpening=True)
     if args.wide_z_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez4/1",
                     wideZSlide=True, wideZSupport=True, briefZLevel=True)

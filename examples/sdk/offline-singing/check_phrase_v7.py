@@ -19,13 +19,15 @@ EXPLICIT = """
 """.split()
 
 
-def take(args):
+def take(args, *, compare_flags=None):
     root, label = args
     compact = int(label.endswith("-swap"))
     source = (root/("edit.ostf" if label in ("partial", "fresh") else "wind.ostf")).read_bytes()
     flags = ["--phrase-v6"] if label.startswith("old") else ["--phrase-v7"]
     if label.startswith("explicit"):
         flags = EXPLICIT
+    if compare_flags is not None:
+        flags = ["--phrase-v7"] + ([] if label.startswith("old") else compare_flags)
     commands = [connected_singer("compact" if i == compact else "extended")+flags for i in range(2)]
     prior = root/"new" if label == "partial" else None
     voice = ("voice.lead", "voice.lower")[compact]
@@ -37,7 +39,7 @@ def take(args):
     assert modes == (["reused", "partial"] if prior else ["full", "full"])
 
 
-def generate(root):
+def generate(root, renderer=take):
     root.mkdir(parents=True)
     source = wind()
     (root/"wind.ostf").write_bytes(source)
@@ -45,8 +47,11 @@ def generate(root):
     edit["tracks"][1]["clips"][0]["notes"][-1]["pitch"] += 2
     (root/"edit.ostf").write_bytes(encode(edit))
     with ProcessPoolExecutor(max_workers=2) as pool:
-        list(pool.map(take, [(root, k) for k in (
-            "old", "new", "old-swap", "new-swap", "explicit", "explicit-swap", "partial", "fresh")]))
+        labels = ["old", "new", "old-swap", "new-swap"]
+        if renderer is take:
+            labels += ["explicit", "explicit-swap"]
+        list(pool.map(renderer, [(root, k) for k in labels]))
+        list(pool.map(renderer, [(root, k) for k in ("partial", "fresh")]))
 
 
 def verify(root):

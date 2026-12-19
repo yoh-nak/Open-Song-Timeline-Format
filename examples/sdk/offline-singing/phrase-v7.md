@@ -24,6 +24,31 @@ py -3 examples/sdk/offline-singing/check_phrase_v7.py wind-test --verify
 | BPM | 120 | 120 | 100 | 100 | 100 | 80 | 80 | 80 | 80 |
 | IPA / PCM | /ç/ | /ɯ/ or /u/ | +20 cent | /m/ | /a/ | /i/ | /k/ | note end | PCM end |
 
+## --z-opening
+
+[Test](check_z_opening.py) · A = `connected_singer(profile)` + `--phrase-v7` · B = A + `--z-opening` · requires `--z-blend --z-slide`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_z_opening.py opening-test
+py -3 examples/sdk/offline-singing/check_z_opening.py opening-test --verify
+```
+
+| musique · WAV | IPA | max Δ dB / 10 ms · A → B |
+|---|---|---|
+| [compact] `musique0-ab.wav` | /uzi/ | 3.143 → 2.051 |
+| [extended] `musique1-ab.wav` | /yzi/ | 4.425 → 3.747 |
+| [extended] `musique0-swap-ab.wav` | /yzi/ | 3.467 → 2.361 |
+| [compact] `musique1-swap-ab.wav` | /uzi/ | 4.293 → 3.533 |
+
+日本語 · 7半音下がる /zi/ で母音へ戻る時間を32 msから42 msに延長しました。表は10 ms窓のRMSを1 msごとに測った最大変化です。/z/ 内の2つの20 ms窓で4〜12 kHzの電力差は0.19 dB未満でした。/i/ は同一です。聴感は未評価です。
+
+English · During a seven-semitone descent into /i/, the opening extends from 32 to 42 ms. The table compares peak changes in 10 ms RMS windows sampled every millisecond. Power at 4–12 kHz differed by less than 0.19 dB in two 20 ms windows within /z/. The /i/ PCM is identical. Listening is pending.
+
+Español · Al bajar siete semitonos hacia /i/, la apertura pasa de 32 a 42 ms. La tabla compara los cambios máximos de RMS en ventanas de 10 ms cada milisegundo. En dos ventanas de 20 ms dentro de /z/, la potencia de 4 a 12 kHz varió menos de 0,19 dB. El PCM de /i/ es idéntico. Falta la escucha.
+
+简体中文 · 下行七个半音至 /i/ 时，过渡从 32 ms 延长到 42 ms。表中每毫秒用 10 ms 窗测量均方根电平，列出最大变化。/z/ 内两个 20 ms 窗的 4–12 kHz 功率差小于 0.19 dB。/i/ 的 PCM 完全相同。尚未试听。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
