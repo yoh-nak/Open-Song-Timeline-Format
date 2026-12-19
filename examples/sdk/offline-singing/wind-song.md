@@ -181,3 +181,32 @@ English · Listen to the descent from “ma” to “mu”. Combining --nasal-cl
 Español · Escucha el descenso de «ma» a «mu». Al combinar --nasal-closure, --nasal-balance, --nasal-curve y --nasal-register se suaviza el nivel en dB desde una /a/ larga por encima de La4 hasta una /m/ anticipada descendente. Caduca la caché anterior. Las medias usan fragmentos reanudados desde el punto de control anterior. Compact sustituye /y/ por /u/. Falta la evaluación auditiva.
 
 简体中文 · 请比较从“ma”降到“mu”的效果。同时使用 --nasal-closure、--nasal-balance、--nasal-curve 和 --nasal-register 时，高于 A4 的长元音 /a/ 降到提前进入的 /m/ 时，音量按分贝平滑过渡。旧缓存失效。均值来自上一检查点恢复的片段。Compact 用 /u/ 近似 /y/。尚未听评。
+
+### ma → mu · [check_rounded_level.py](check_rounded_level.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_rounded_level.py rounded-demo
+~~~
+
+~~~text
+rounded.ostf + lead.json · 48 kHz · MIDI 78 → 76
+frame             169800        184200        187800       193200
+                   | a           | m           | y or u     | z
+30 ms RMS probes       175200                      189240
+4.410 s control → 0.500 s silence → 4.410 s --rounded-level
+mu vowel onset · 3.463 s / 8.373 s · matched full-lead RMS
+                    ma minus mu (dB)    min /y/–/u/ distance   max drift
+extended.wav        8.770 → 5.140       0.909                   0.0073
+compact-wide.wav    4.588 → 2.156       0.825                   0.0110
+compact.wav         5.765 → 2.502       /u/ only                —
+MIDI 69, 72, 74, 76, 78, 80 · normalized harmonics 1–8 · Euclidean distance
+~~~
+
+日本語 · 「musique」の最初の母音を聴き比べます。任意の --rounded-level は --glottal が必要です。高音の /y/ と /u/ が弱いとき、フレーズの強弱を付ける前に最大4 dB補います。50 ms以下の母音と両端16 msは補正しません。設定を切り替えるとキャッシュは無効です。表は補正後の母音間の最小距離と、同じ母音の補正前後の最大変化（切り上げ）です。Compact は /u/ で代用します。音響的な違いを測定し、聞き取りは未評価です。
+
+English · Listen to the first vowel in “musique”. Optional --rounded-level requires --glottal. It lifts weak high /y/ and /u/ by up to 4 dB before phrase dynamics, leaving gates up to 50 ms and both 16 ms edges untouched. Switching the option invalidates cached renders. The table shows minimum separation after processing and maximum within-vowel change rounded up. Compact substitutes /u/. The acoustic comparison does not establish intelligibility.
+
+Español · Escucha la primera vocal de «musique». La opción --rounded-level requiere --glottal. Refuerza hasta 4 dB las vocales agudas débiles /y/ y /u/ antes de aplicar la dinámica de frase. Conserva las vocales de hasta 50 ms y los 16 ms de cada extremo. Cambiar la opción invalida la caché. La tabla muestra la separación mínima posterior y el cambio máximo por vocal redondeado hacia arriba. Compact sustituye /y/ por /u/. Falta evaluar la inteligibilidad.
+
+简体中文 · 请比较“musique”的第一个元音。可选参数 --rounded-level 需要 --glottal。它在应用乐句强弱之前为偏弱的高音 /y/ 和 /u/ 最多增加 4 dB，时长不超过 50 毫秒的元音及两端各 16 毫秒保持不变。切换参数会使旧缓存失效。表中列出处理后两元音的最小距离和同一元音处理前后的最大变化（向上取整）。Compact 用 /u/ 代替 /y/。尚未听评可懂度。

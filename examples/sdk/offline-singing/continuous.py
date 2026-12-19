@@ -2878,6 +2878,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 core_ratio = min(1., (stop-start)/(3*moving_half))
         fall_repeat = out_room*24//100
         rise_repeat = in_room*32//100
+        # Measure the dry vowel after glottal normalization. Keep phrase
+        # dynamics, breaths and authored attacks outside this local follower.
+        rounded_level = (caps.get("roundedLevel") and symbol in ("y", "u")
+                         and event.get("namespace") is None and not (repeat_in or repeat_out)
+                         and stop-start > RATE*.050)
+        if rounded_level:
+            rounded_power = rounded_mean = .09
+            rounded_room = _ease((stop-start-RATE*.050)/(RATE*.040))
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -3378,6 +3386,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     ratio = max(10**(-.15), min(10**.15, ratio))
                     power += blend_power*(.0225+power)*(ratio-1)
                 sample *= .48 / math.sqrt(.0225 + power)
+            if rounded_level and frame < stop:
+                rounded_power += (sample*sample-rounded_power)/(RATE*.004)
+                rounded_mean += (rounded_power-rounded_mean)/(RATE*.009)
+                if hz > 440 and rounded_mean < .09:
+                    # A scalar lift keeps the relative formant strengths.
+                    # Start and end at unity to preserve checkpoint boundaries.
+                    edge = min(frame-start, stop-1-frame)
+                    room = _ease((edge-RATE*.016)/(RATE*.026))
+                    depth = min(4., 8*math.log10(.09/max(.0001, rounded_mean)))
+                    sample *= 10**(depth*room*rounded_room*_ease((hz-440)/150.)/20)
             if balance and frame < motion[1]:
                 # Track the envelope before phrase dynamics. Two cascaded poles
                 # reject glottal cycles while following the slower vibrato.
@@ -3824,6 +3842,8 @@ if __name__ == "__main__":
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
+    parser.add_argument("--rounded-level", action="store_true",
+                        help="recover weak high IPA y and u before phrase dynamics")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
@@ -4213,6 +4233,8 @@ if __name__ == "__main__":
         parser.error("--vowel-core requires --brief-overlap")
     if args.brief_overlap and not args.short_vowels:
         parser.error("--brief-overlap requires --short-vowels")
+    if args.rounded_level and not args.glottal:
+        parser.error("--rounded-level requires --glottal")
     if args.vowel_level and not args.vowel_blend:
         parser.error("--vowel-level requires --vowel-blend")
     if args.short_vowels and not args.vowel_blend:
@@ -4666,6 +4688,9 @@ if __name__ == "__main__":
     if args.brief_overlap:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefoverlap/1",
                     briefOverlap=True)
+    if args.rounded_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-roundedlevel/1",
+                    roundedLevel=True)
     if args.vowel_level:
         suffix = "-vowellevel2/1" if args.syllable_slide else "-vowellevel/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, vowelLevel=True)
