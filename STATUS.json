@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFirstHearing": {
+    "branch": "develop",
+    "verifiedCommit": "1419032bca816bfe12218a2f29d8d0c973060176",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/first_hearing.py, first-hearing.html, first-hearing.md and check_first_hearing.py/.mjs",
+    "checks": "Generated 16 level-matched leads, two forms and eight distinct Japanese-Spanish lyrics per form. PCM, language order, assignment, first vs replay scoring and simulated player controls passed. Browser playback and listener responses unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next then measure consonant transitions across the eight phrases."
+  },
   "offlineSingingBlindExpression": {
     "branch": "develop",
     "verifiedCommit": "b6d0af6e0564f02a7a140cb4afdfd320983ea05c",

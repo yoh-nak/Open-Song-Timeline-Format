@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 日西混在の初聴テスト
+
+develop 1419032bc の [書き取り例](../examples/sdk/offline-singing/first-hearing.md) で8スコアと2音源を合成。check_first_hearing.py で16音声、歌詞の重複なし、音源割り当て、初回と再試聴の集計を確認。Node の check_first_hearing.mjs で再生失敗・回答固定・言語切り替え・保存を模擬検証。実ブラウザーと聴感は未検証。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next で全8フレーズの子音接続を測る。
+
 ## 歌い回しのブラインド試聴
 
 develop b6d0af6e0 で [試聴と集計](../examples/sdk/offline-singing/blind-expression.md) を追加。blind_expression.py で3スコア、4処理、各2音源を生成。check_blind_expression.py で16本の埋め込みPCM、音量合わせ、順序、未回答、メモリー内の集計試験、誤った回答の拒否、旧固定長ページを確認。Node構文検査通過。実際の聴感、ブラウザーでの再生・回答保存は未検証。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/blind_expression.py study-next を基準に重複しない歌詞の初聴試験を準備する。
