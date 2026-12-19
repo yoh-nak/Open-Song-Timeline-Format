@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from continuous import COMPACT, _can_repeat
+from continuous import COMPACT, RATE, _can_repeat
 from negotiate import exchange, run
 from ostf_sdk._offline_singing import _requests
 from ostf_sdk._singing_mapping import _map_phones, _read_map
@@ -16,6 +16,9 @@ OPTIONS = ["--glottal", "--soft-s", "--soft-onset", "--sibilant", "--legato",
            "--rest-dynamics", "--friction-clock", "--breath-variation"]
 FULL = BASE + ["extended"] + OPTIONS
 SMALL = BASE + ["compact"] + OPTIONS
+LINE = ["--close-support", "--close-join", "--curve-join", "--vibrato", "--vibrato-join",
+        "--vibrato-level", "--phrase-join", "--syllable-slide", "--vowel-blend",
+        "--vowel-level", "--rest-entry-level"]
 
 
 def mapping(command):
@@ -25,7 +28,7 @@ def mapping(command):
     return caps, json.dumps(dict(format="ipa-map/1", engines={caps["engineId"]: rows})).encode()
 
 
-def entries(request, caps, policy):
+def entries(request, caps, policy, *, brief=False):
     projected, decisions = _map_phones(request, caps, _read_map(policy))
     notes = {n["id"]: n for n in request["notes"]}
     phones = projected["phonemes"]
@@ -33,9 +36,13 @@ def entries(request, caps, policy):
     for i, right in enumerate(phones[1:], 1):
         left = phones[i-1]
         a, b = decisions[i-1:i+1]
+        # Only equal mapped close vowels qualify below 100 ms. Keep
+        # the renderer's distinct-note, lyric, namespace and timing guards.
+        tract = COMPACT.get(right["symbol"])
+        minimum = RATE//20 if brief and tract and tract[0] < 400 else RATE//10
         if (left["alphabet"] == "ipa" and right["symbol"] in COMPACT
                 and a["source"] != b["source"] and "approximation" in (a["action"], b["action"])
-                and _can_repeat(left, right, notes)):
+                and _can_repeat(left, right, notes, minimum=minimum)):
             ids.append(right["id"])
     return ids
 
@@ -59,8 +66,43 @@ def sing(source, folder, prior=None, separate=True, slide=False):
                mix=True, ipa_map=policy, reuse=prior)
 
 
+def line_route(lead, singer):
+    """Bind the line controls and the compact IPA rules to the selected engine."""
+    if singer == "extended":
+        return FULL+LINE, None
+    if singer != "compact":
+        raise ValueError("unknown line singer")
+    command = SMALL+LINE
+    caps, policy = mapping(command)
+    ids = entries(lead, caps, policy, brief=True)
+    if ids:
+        command += ["--reattack="+v for v in ids]
+        command += ["--reentry-slide", "--reattack-support", "--wide-reentry-slide",
+                    "--slide-landing", "--close-reattack", "--brief-reattack", "--reattack-core"]
+        caps, policy = mapping(command)
+        if ids != entries(lead, caps, policy, brief=True) or sorted(ids) != caps["reattackEvents"]:
+            raise ValueError("changed projection after line articulation selection")
+    return command, policy
+
+
+def sing_line(source, folder, singer, prior=None):
+    lead = next(r for r in _requests(source) if r["voice"]["id"] == "voice.lead")
+    command, policy = line_route(lead, singer)
+    return run(source, folder, FULL, routes={"voice.lead": command}, strict=True,
+               mix=True, ipa_map=policy, reuse=prior)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "--reentry-slide"):
-        raise SystemExit("mixed_entries.py SCORE.ostf OUTPUT_FOLDER [--reentry-slide]")
-    reports = sing(Path(sys.argv[1]).read_bytes(), Path(sys.argv[2]), slide=len(sys.argv) == 4)
-    print(json.dumps(reports[0]["ipaDecisions"], ensure_ascii=True, indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("score", type=Path)
+    parser.add_argument("folder", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reentry-slide", action="store_true")
+    mode.add_argument("--line", choices=("compact", "extended"))
+    args = parser.parse_args()
+    source = args.score.read_bytes()
+    reports = (sing_line(source, args.folder, args.line) if args.line
+               else sing(source, args.folder, slide=args.reentry_slide))
+    print(json.dumps(reports[0].get("ipaDecisions", []), ensure_ascii=True, indent=2))

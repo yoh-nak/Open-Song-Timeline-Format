@@ -346,6 +346,8 @@
 
 [混在言語と歌い直し / Mixed-language re-entry / Nuevo ataque multilingüe / 多语言重新起声](mixed-entries.md)
 
+[歌手切り替えと8音の歌唱 / Switching singers on eight notes / Cambio de cantante en ocho notas / 八音切换歌手](check_mapped_line.py)
+
 [繰り返す母音の息遣い / Repeated vowel attacks / Ataques de vocales repetidas / 重复元音的气声](breath-variation.md)
 
 [摩擦音と声帯の分離 / Independent friction / Fricción independiente / 独立摩擦音](friction-clock.md)

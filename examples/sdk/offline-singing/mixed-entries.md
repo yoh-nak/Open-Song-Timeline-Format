@@ -55,3 +55,39 @@ $r = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 python examples/sdk/offline-singing/mixed_entries.py examples/sdk/offline-singing/mixed.ostf "$r-original"
 python examples/sdk/offline-singing/check_mixed_entries.py $r
 ```
+
+### --line · [check_mapped_line.py](check_mapped_line.py) · [8 notes](vowel-level.md)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_mapped_line.py demo
+python examples/sdk/offline-singing/mixed_entries.py demo/line.ostf demo/compact --line compact
+python examples/sdk/offline-singing/mixed_entries.py demo/line.ostf demo/extended --line extended
+~~~
+
+~~~text
+line.ostf · 48 kHz · 120 → 60 BPM
+frame       108000       126000       144000       162000
+lead        sí           雨           y            ah
+MIDI        68           71           67           64
+extended    i            y            i            ɑ
+compact     i            i            i            a
+compact.wav · RMS matched · map only / map + re-entry
+            0.500 s      0.875 s      2.500 s      2.875 s
+            雨           y            雨           y
+10 ms RMS · mean(−60,+60 ms) − center · dB
+sí → 雨      1.17 → 10.51
+雨 → y       0.11 → 10.27
+20 ms Hann · cents relative to the interval midpoint
+ms          −36   −18    −9     0    +9   +18   +36
+sí → 雨     −150  −130   −80   +10  +100  +140  +150
+雨 → y      +200  +160   +80   −10  −110  −170  −200
+~~~
+
+日本語 · compact.wav で「sí・雨・y」の区切りを聴き比べます。2声の出力は compact/mix.wav と extended/mix.wav です。--line compact は明示した近似で異なる母音が同じ音になった場合に歌い直しを指定します。連続する別の歌詞とノートが対象で、変換後の狭母音は両側50 ms以上、ほかは100 ms以上必要です。--line extended は元のIPAを使います。近似後も「雨」は /i/ で、/y/ の再現、声調、聴き取りやすさは未検証です。
+
+English · Compare the boundaries of “sí 雨 y” in compact.wav. Both parts are in compact/mix.wav and extended/mix.wav. With --line compact, distinct source vowels sharing one explicit mapped sound prompt re-entry on contiguous separate lyrics and notes. Both gates must last at least 50 ms for mapped close vowels or 100 ms otherwise. --line extended uses the original IPA. Compact still sings /i/ for 雨. Reproduction of /y/, tone and intelligibility remain unverified.
+
+Español · Compara los límites de «sí 雨 y» en compact.wav. Las mezclas están en compact/mix.wav y extended/mix.wav. Con --line compact, si dos vocales distintas coinciden tras una aproximación explícita, se marca un nuevo ataque en notas y letras distintas contiguas. Ambas deben durar al menos 50 ms para vocales cerradas de destino o 100 ms en los demás casos. --line extended usa el IPA original. Compact mantiene /i/ para 雨. No se han verificado /y/, el tono léxico ni la inteligibilidad.
+
+简体中文 · 请在 compact.wav 中比较“sí 雨 y”的音节边界。双声部混音见 compact/mix.wav 和 extended/mix.wav。使用 --line compact 时，若不同元音经显式近似后变成同一音，主机会为相邻且歌词和音符均不同的音节标记重新起音。映射后的闭元音两侧各需至少 50 毫秒，其他元音各需至少 100 毫秒。--line extended 使用原始 IPA。Compact 仍将“雨”唱为 /i/，尚未验证 /y/ 的还原、声调或歌词可懂度。

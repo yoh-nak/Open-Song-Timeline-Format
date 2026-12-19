@@ -13,11 +13,9 @@ from check_short_fall import falling_score
 from check_stop_ending import suffix
 from check_voice_choices import encode
 from continuous import COMPACT, EXTENDED, render
-from mixed_entries import FULL, SMALL, mapping
+from mixed_entries import FULL, LINE as OPTIONS, SMALL, mapping
 from negotiate import _mix_pcm, _mix_plan, _plan_voice, _project_score, _read_map, exchange
 from reuse import render as reuse_render
-
-OPTIONS = FLAGS+["--syllable-slide", "--vowel-blend", "--vowel-level", "--rest-entry-level"]
 
 
 def line(edit=False):
