@@ -366,14 +366,35 @@ python examples/sdk/offline-singing/check_held_release.py held
 48 kHz · 120 → 100 BPM · 21600 + 112800 + 480 tail
 final vowel      76800 ├──── 1200 ms ────┤ 134400
 pitch windows                        −116  −76  −36 ms
-mean rebound (cent)                   21.31 → 2.36
-max change in 50 ms RMS (dB)                 0.36
+mean rebound (cent)                   21.31 → 0.00
+max change in 50 ms RMS (dB)                 0.32
 ~~~
 
-**日本語**　語尾を下げて歌う任意の設定です。最後の単独ノートでビブラートの約1周期を使い、音程の振れを最大−24セントの下降に移します。600 ms以下は無効、850 msで全量です。指定カーブのあるノートは除きます。/a/・/i/・/e/ を2声種、上下2声で測定しました。終了116 ms前からの30 ms窓に対し、76、36 ms前からの各窓で推定した上昇量の最大値を取り、負なら0としました。全12例で最後の300 msは50 msごとのRMSが連続して下がりました。`5-extended-0.wav` は主旋律、`5-extended-duet.wav` は二声で、補正前、0.5秒無音、補正後の順です。聴感は未評価です。
+**日本語**　語尾を下げて歌う任意の設定です。最後の単独ノートでビブラートを緩めながら最大−24セントの下降に移します。600 ms以下は無効、850 msで全量です。指定カーブのあるノートは除きます。/a/・/i/・/e/ を2声種、上下2声で測定しました。終了116 ms前からの30 ms窓に対し、76、36 ms前からの各窓で推定した上昇量の最大値を取り、負なら0としました。全12例で最後の300 msは50 msごとのRMSが連続して下がりました。`5-extended-0.wav` は主旋律、`5-extended-duet.wav` は二声で、補正前、0.5秒無音、補正後の順です。聴感は未評価です。
 
-**English** · Optional falling ending. Crossfade the last vibrato cycle of a single final note toward −24 cents, bypassing written curves. The effect starts above 600 ms and reaches full depth at 850 ms. For /a/, /i/ and /e/ across two profiles and two voices, estimate pitch in 30 ms windows starting 116, 76 and 36 ms before the end. Rebound is the largest positive increase from the first window, or zero. All 12 releases declined in consecutive 50 ms RMS windows over the last 300 ms. Compare lead `5-extended-0.wav` and duet `5-extended-duet.wav` in off, 0.5 s silence, on order. Listening is pending.
+**English** · Optional falling ending. Taper vibrato on a single final note while descending toward −24 cents, bypassing written curves. The effect starts above 600 ms and reaches full depth at 850 ms. For /a/, /i/ and /e/ across two profiles and two voices, estimate pitch in 30 ms windows starting 116, 76 and 36 ms before the end. Rebound is the largest positive increase from the first window, or zero. All 12 releases declined in consecutive 50 ms RMS windows over the last 300 ms. Compare lead `5-extended-0.wav` and duet `5-extended-duet.wav` in off, 0.5 s silence, on order. Listening is pending.
 
-**Español** · Final descendente opcional. El último ciclo de vibrato de la nota final aislada se acerca a −24 cents si no hay curva escrita. El efecto empieza por encima de 600 ms y alcanza su máximo en 850 ms. Para /a/, /i/ y /e/ con dos perfiles y dos voces se estima la altura en ventanas de 30 ms que comienzan 116, 76 y 36 ms antes del fin. El rebote es el mayor aumento positivo respecto a la primera ventana, o cero. En 12 casos el RMS bajó cada 50 ms durante los últimos 300 ms. Compare la melodía y el dúo antes y después, con 0,5 s de silencio. Falta la escucha.
+**Español** · Final descendente opcional. El vibrato se atenúa mientras la nota final aislada se acerca a −24 cents si no hay curva escrita. El efecto empieza por encima de 600 ms y alcanza su máximo en 850 ms. Para /a/, /i/ y /e/ con dos perfiles y dos voces se estima la altura en ventanas de 30 ms que comienzan 116, 76 y 36 ms antes del fin. El rebote es el mayor aumento positivo respecto a la primera ventana, o cero. En 12 casos el RMS bajó cada 50 ms durante los últimos 300 ms. Compare la melodía y el dúo antes y después, con 0,5 s de silencio. Falta la escucha.
 
-**简体中文**　可选的下行收尾。独立尾音的最后一个颤音周期逐渐过渡至降低 24 音分，指定音高曲线时不处理。时长超过 600 ms 后逐渐生效，850 ms 达到全量。用两种声线和两个声部合成 /a/、/i/、/e/，从结束前 116、76、36 ms 开始各取 30 ms 估算音高。回升量取后两窗相对首窗的最大正增量，无回升记零。12 例最后 300 ms 的 RMS 每 50 ms 均下降。主唱和二声部对比文件依次播放处理前、静音 0.5 秒和处理后。尚未听评。
+**简体中文**　可选的下行收尾。独立尾音逐渐减弱颤音并下降 24 音分，指定音高曲线时不处理。时长超过 600 ms 后逐渐生效，850 ms 达到全量。用两种声线和两个声部合成 /a/、/i/、/e/，从结束前 116、76、36 ms 开始各取 30 ms 估算音高。回升量取后两窗相对首窗的最大正增量，无回升记零。12 例最后 300 ms 的 RMS 每 50 ms 均下降。主唱和二声部对比文件依次播放处理前、静音 0.5 秒和处理后。尚未听评。
+
+### ビブラート速度と語尾 / Release rates / Velocidad de vibrato / 颤音速度
+
+[Rate checks](check_release_rates.py) · `--held-release` · `-heldrelease2/1` · `results.json`
+
+~~~powershell
+python examples/sdk/offline-singing/check_release_rates.py held rates
+~~~
+
+| Control · Hz | 4 | 5 | 5.5 | 6 | 7 |
+|---|---:|---:|---:|---:|---:|
+| Prior max rise (cent) | 3.88 | 6.90 | 8.72 | 11.68 | 15.69 |
+| Current max rise (cent) | 0 | 0 | 0 | 0 | 0 |
+
+**日本語**　全量時は終了220〜250 ms前からビブラートを緩め、90 ms前に振れ幅をゼロにします。下降は終了180 ms前からです。表は8種類の長さ×12位相×5速度の制御値で、最後の110 msを2 msごとに調べた最大上昇量です。別に /i/ のPCMを10条件で合成しました。終了116〜36 ms前から10 ms間隔で始まる30 ms窓で、先行する最小値からの最大上昇を測ると、850 ms以上の8例は旧版再現と新版で平均2.72→2.29セント。6例で縮小し、950 ms・7 Hzと1050 ms・5 Hzでは増加しました。比較WAVは旧版再現、新版の順です。聴感は未評価です。
+
+**English** · At full depth, taper vibrato from 220–250 ms before the end to zero at 90 ms remaining. Begin the fall with 180 ms left. The table measures control values every 2 ms over the final 110 ms for eight lengths, twelve phases and five rates. Separately render ten /i/ PCM probes. In 30 ms windows starting 116 to 36 ms before the end at 10 ms intervals, measure maximum rise from a preceding minimum. For eight probes at least 850 ms long, the mean fell from 2.72 to 2.29 cents. Six decreased, but 950 ms at 7 Hz and 1050 ms at 5 Hz increased. WAV order is recreated prior then current. Listening is pending.
+
+**Español** · A plena intensidad el vibrato se desvanece desde 220–250 ms hasta 90 ms antes del fin. La caída empieza 180 ms antes. La tabla mide valores de control cada 2 ms en los últimos 110 ms para ocho duraciones, doce fases y cinco velocidades. En diez pruebas PCM de /i/ se midió la mayor subida desde un mínimo previo con ventanas de 30 ms iniciadas cada 10 ms de 116 a 36 ms antes del fin. En ocho casos de al menos 850 ms la media bajó de 2,72 a 2,29 cents. Seis bajaron y dos subieron (950 ms a 7 Hz y 1050 ms a 5 Hz). Los WAV presentan primero la versión anterior recreada y luego la actual. Falta la escucha.
+
+**简体中文**　全量时，颤音从结束前 220–250 ms 开始减弱，在结束前 90 ms 归零，音高从结束前 180 ms 开始下降。表格测量八种时长、十二种相位、五种速度的控制值，最后 110 ms 每 2 ms 取样。另合成十组 /i/ PCM，结束前 116 至 36 ms 每隔 10 ms 取 30 ms 窗口，计算从此前最低点起的最大回升量。时长至少 850 ms 的八例平均从 2.72 降至 2.29 音分。六例降低，950 ms、7 Hz 和 1050 ms、5 Hz 两例增加。WAV 先播放复现的旧版，再播放新版。尚未听评。

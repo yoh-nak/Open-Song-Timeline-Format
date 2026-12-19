@@ -584,6 +584,13 @@ def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False):
     return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed))
 
 
+def _release_cents(oscillation, remaining, span, strength):
+    """Retire vibrato before the end of a separate pitch descent."""
+    fade = _ease((span-remaining)/(span-.090*RATE))
+    fall = _ease(1-remaining/(.180*RATE))
+    return oscillation*(1-strength*fade)-24.*strength*fall
+
+
 def _friction_band(center, width):
     """Band-pass with a zero at DC and at Nyquist, normalized at its center."""
     angle = math.tau * center / RATE
@@ -3003,10 +3010,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and ordinal+1 == len(events) and start == note["startFrame"]
                 and stop == note["endFrame"] == motion[1] and swell_start == start
                 and not (hold_in or repeat_in or continue_motion)):
-            # Relax the last vibrato cycle only on an isolated final note.
-            # Leave room for the initial build-up and normal sustained motion.
+            # Reserve at least 220 ms even when a fast final cycle is
+            # shorter. An isolated final note has a 260 ms phrase release.
             held_release = _ease((stop-start-.600*RATE)/(.250*RATE))
-            relax_span = min(ending, RATE/motion[2])
+            relax_span = max(.220*RATE, RATE/motion[2])
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -3068,8 +3075,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if motion:
                 oscillation = motion_depth*_vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
                 if held_release:
-                    relax = held_release*_ease(1-(stop-frame)/relax_span)
-                    oscillation += relax*(-24.-oscillation)
+                    oscillation = _release_cents(oscillation, stop-frame, relax_span, held_release)
                 cents += oscillation
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
@@ -3987,7 +3993,7 @@ if __name__ == "__main__":
     parser.add_argument("--brief-s", action="store_true",
                         help="preserve the friction core on brief IPA s with --sibilant")
     parser.add_argument("--held-release", action="store_true",
-                        help="relax the last vibrato cycle into a falling phrase ending")
+                        help="ease vibrato before completing a falling phrase ending")
     parser.add_argument("--phrase-contour", action="store_true",
                         help="settle pitch after airflow and relax unscored phrase endings")
     parser.add_argument("--s-inflection", action="store_true",
@@ -5010,7 +5016,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-stract/1",
                     sTractBridge=True)
     if args.held_release:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldrelease/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldrelease2/1",
                     heldRelease=True)
     if args.phrase_contour:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-contour/1",
