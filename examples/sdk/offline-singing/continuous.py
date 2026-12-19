@@ -3486,6 +3486,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         t = max(t, min(1., (frame-start+1)/rise, (stop-frame-1)/release_fall))
                     level = .21 * (1 + .25*drive) if voiced_z else .31
                     sample += level * (low1 + .72*high1) * t*t*(3 - 2*t)
+                    if (voiced_z and caps.get("wideZSlide") and caps.get("wideZSupport")
+                            and approach and history[-1] > 1200 and frame < stop):
+                        # Lift voice and turbulence together as the descending
+                        # source crosses the weak region above the low resonance.
+                        weight = _ease(min((frame-start-.006*RATE)/(RATE*.015), (stop-1-frame)/(RATE*.030)))
+                        sample *= 1 + .38*weight*_ease((hz-315.)/155.)*_ease((history[-1]-1200)/100.)
                     if s_release and frame >= stop-s_release:
                         ry1, ry2 = sa1*ry1-sb1*ry2+sc1*white, ry1
                         rz1, rz2 = sa2*rz1-sb2*rz2+sc2*white, rz1
@@ -4474,8 +4480,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
     if args.wide_z_slide:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez/1",
-                    wideZSlide=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez2/1",
+                    wideZSlide=True, wideZSupport=True)
     if args.z_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend2/1", zReleaseLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))

@@ -48,15 +48,19 @@ def sweep(job, states, name):
         if not 13 <= interval <= 18:
             assert old == new
             continue
+        middle = samples(base64.b64decode(render(part, dict(caps, wideZSupport=False), profile)["audio"]))
+        assert middle[:5688] == new[:5688] and middle[9000:] == new[9000:]
+        assert abs(band_share(middle[6360:7320])-band_share(new[6360:7320])) < .025
         pitch = trajectory(part, caps, profile)
         assert abs(pitch[5398]-62-interval) < .01
         assert abs(pitch[7199]-62-interval/2) < .01 and abs(pitch[8999]-62) < .01
         assert max(abs(a-b) for a, b in zip(pitch[5398:9000], pitch[5399:9001])) < .01
         rows.append([slope(x, 5400) for x in (old, new)]
-                    + [whole(x, 5400, 9000) for x in (old, new)])
+                    + [whole(x, 5400, 9000) for x in (old, new, middle)])
     means = [sum(col)/len(rows) for col in zip(*rows)]
     print(name, means, "faster changes reduced", sum(r[1] < r[0] for r in rows), flush=True)
-    assert means[1] < .75*means[0]
+    assert means[3] < means[4] - .5, means
+    assert means[1] < .75*means[0] and all(r[1] < r[0] for r in rows)
     part["notes"][16]["midi"] = 76
     for kind in ("short", "gap", "bend"):
         trial = deepcopy(part)
@@ -113,6 +117,19 @@ def check(output, root):
             assert base64.b64decode(tail["audio"]) == pcm[2*(frame-origin):]
         sweep(job, states, name)
         if name == "extended":
+            high = melody(80)
+            (output/"descent.ostf").write_bytes(high)
+            (output/"descent-lead.json").write_bytes(lead_choices(high))
+            save(high, "high", name)
+            high_job, high_pcm, _ = previous(root/"high", 0)
+            control = render(high_job, dict(high_job["capabilities"], wideZSupport=False), PROFILES[name])
+            descent = samples(base64.b64decode(control["audio"])), samples(high_pcm)
+            assert descent[0][:edge+288] == descent[1][:edge+288]
+            assert descent[0][edge+3600:] == descent[1][edge+3600:]
+            ranges = [whole(x, edge, edge+3600) for x in descent]
+            print("80 to 62", ranges, flush=True)
+            assert ranges[1] < ranges[0]
+            compare(output/"descent.wav", descent)
             edit = melody(75)
             modes = save(edit, "edited", name)
             assert [r["mode"] for r in modes] == ["partial", "reused"]

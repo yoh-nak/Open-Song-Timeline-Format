@@ -226,15 +226,35 @@ oscillator MIDI      76             76     ↘     69      ↘       62
 /z/ at 3.575 s (control) and 8.485 s (--wide-z-slide) · RMS matched
 8 ms RMS range · 2 ms hop · dB                   4–12 kHz power share
                     onset ±12 ms   whole ±12 ms  20–40 ms into /z/
-extended.wav        8.315→2.026    8.741→8.891   10.72%→10.07%
-compact-wide.wav    8.218→3.129    8.511→8.815   10.74%→10.13%
-compact.wav         7.809→1.289    8.517→8.573   10.78%→ 9.91%
+extended.wav        8.315→2.026    8.741→8.891   10.72%→ 9.96%
+compact-wide.wav    8.218→3.129    8.511→8.815   10.74%→10.01%
+compact.wav         7.809→1.910    8.517→8.573   10.78%→ 9.80%
 ~~~
 
-日本語 · 「musique」の /z/ で音程が下がる箇所を聴き比べます。任意の --wide-z-slide には --glottal、--z-slide、--z-blend が必要です。カーブのない隣接音で13〜18半音下がるとき、先行する /z/ の長さが36〜60 msの間で移行幅を徐々に広げます。75 msの例では音符の頭で目標音に着きます。旧キャッシュは無効です。3設定の18組すべてで入りの急な変化が減りましたが、/z/ 全体と前後12 msを含めた変動幅は平均で約1 dB増えました。聴感は未評価です。
+日本語 · 「musique」の /z/ で音程が下がる箇所を聴き比べます。任意の --wide-z-slide には --glottal、--z-slide、--z-blend が必要です。カーブのない隣接音で13〜18半音下がるとき、先行する /z/ の長さが36〜60 msの間で移行幅を徐々に広げます。75 msの例では音符の頭で目標音に着きます。旧キャッシュは無効です。3設定の18組すべてで入りの急な変化が減りました。聴感は未評価です。
 
-English · Listen to the descent on /z/ in “musique”. Optional --wide-z-slide requires --glottal, --z-slide and --z-blend. For adjacent uncurved notes descending 13–18 semitones, the excursion grows as the anticipated /z/ lengthens from 36 to 60 ms. The 75 ms example lands at note onset. Old caches expire. The largest onset step fell in all 18 trials across three profiles. Mean range over /z/ including 12 ms on each side rose by about 1 dB. Listening evaluation is pending.
+English · Listen to the descent on /z/ in “musique”. Optional --wide-z-slide requires --glottal, --z-slide and --z-blend. For adjacent uncurved notes descending 13–18 semitones, the excursion grows as the anticipated /z/ lengthens from 36 to 60 ms. The 75 ms example lands at note onset. Old caches expire. The largest onset step fell in all 18 trials across three profiles. Listening evaluation is pending.
 
-Español · Escucha el descenso en la /z/ de «musique». La opción --wide-z-slide requiere --glottal, --z-slide y --z-blend. Entre notas contiguas sin curvas que bajan de 13 a 18 semitonos, el recorrido aumenta al alargarse la /z/ anticipada de 36 a 60 ms. El ejemplo de 75 ms llega a la altura prevista al inicio de la nota. Caduca la caché anterior. El salto máximo de nivel al inicio bajó en los 18 casos. El rango medio de toda la /z/ con 12 ms a cada lado aumentó cerca de 1 dB. Falta la evaluación auditiva.
+Español · Escucha el descenso en la /z/ de «musique». La opción --wide-z-slide requiere --glottal, --z-slide y --z-blend. Entre notas contiguas sin curvas que bajan de 13 a 18 semitonos, el recorrido aumenta al alargarse la /z/ anticipada de 36 a 60 ms. El ejemplo de 75 ms llega a la altura prevista al inicio de la nota. Caduca la caché anterior. El salto máximo de nivel al inicio bajó en los 18 casos. Falta la evaluación auditiva.
 
-简体中文 · 请比较“musique”中 /z/ 的下行。可选参数 --wide-z-slide 需要 --glottal、--z-slide 和 --z-blend。相邻音符无音高曲线且下行 13 至 18 个半音时，提前进入的 /z/ 从 36 延长到 60 毫秒，滑音幅度随之增加。75 毫秒示例在音符起点到达目标音高。旧缓存失效。三种设置的 18 组测试中，起始处的最大音量跳变都减小了。整个 /z/ 加前后各 12 毫秒的平均波动范围增加了约 1 dB。尚未听评。
+简体中文 · 请比较“musique”中 /z/ 的下行。可选参数 --wide-z-slide 需要 --glottal、--z-slide 和 --z-blend。相邻音符无音高曲线且下行 13 至 18 个半音时，提前进入的 /z/ 从 36 延长到 60 毫秒，滑音幅度随之增加。75 毫秒示例在音符起点到达目标音高。旧缓存失效。三种设置的 18 组测试中，起始处的最大音量跳变都减小了。尚未听评。
+
+~~~text
+descent.ostf + descent-lead.json → descent.wav · Extended · 80 ↘ 62
+/z/     3.575 s                  8.485 s
+        glide only               glide + level support
+        11.91 dB                 9.38 dB
+mean range (dB) · 13–18 semitones · /z/ ±12 ms · local excerpts
+                    no glide     glide only    glide + level support
+Extended            9.19         10.21          8.61
+Compact-wide        8.74          9.75          8.38
+Compact             8.94          9.87          8.18
+~~~
+
+日本語 · 同じコマンドで出力する descent.wav は音量をそろえた比較です。後半では /z/ の最初の6 msを保ち、音程に応じて声帯音と摩擦音を一緒に最大1.38倍にします。直前の14半音の例では、この補正を加えても区間全体の振れ幅は変わりません。聴感は未評価です。
+
+English · The same command writes the RMS-matched descent.wav. In the second take, after the first 6 ms of /z/, pitch-dependent gain raises voicing and friction together by up to 1.38×. This leaves the full range unchanged in the 14-semitone example above. Listening evaluation is pending.
+
+Español · El mismo comando genera descent.wav con niveles RMS igualados. En la segunda toma, tras los primeros 6 ms de /z/, la ganancia según la altura aumenta la voz y la fricción juntas hasta 1,38 veces. En el ejemplo anterior de 14 semitonos el rango total no cambia con este ajuste. Falta la evaluación auditiva.
+
+简体中文 · 同一命令生成均方根电平匹配的 descent.wav。后半段保留 /z/ 的前 6 毫秒，随后按音高将声带音和摩擦声一起放大，最高为 1.38 倍。上方 14 个半音的示例中，此补偿未改变整个区间的波动范围。尚未听评。
