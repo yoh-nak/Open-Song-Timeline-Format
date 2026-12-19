@@ -59,6 +59,27 @@ py -3 examples/sdk/offline-singing/check_curved_o.py curved-o
 
 **ZH** 沿用上述环境并使用新目录。当 /i/ 前的 /o/ 从音符起点带有线性曲线，时长大于 30 ms 且小于 60 ms，后半段比前半段强 0.5 dB 以上时，前半段最多提升 1 dB。20 ms RMS 下降量在 4 例中减小，20 例不变，其中 18 例 PCM 完全一致。`extended-lower.wav` 和 `extended-mix.wav` 依次播放未补偿版、0.5 秒静音、补偿版。听感尚未评估。
 
+## --curved-oi-level
+
+[再現例 · Example · Ejemplo · 示例](check_oi_handoff.py)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_oi_handoff.py oi-handoff
+```
+
+| /o i a/ · MIDI 71 · 40 ms | /i/ center (dBFS) | dip (dB) |
+|---|---:|---:|
+| extended | −20.677 → −16.223 | 7.044 → 2.068 |
+| compact | −17.545 → −14.531 | 4.410 → 0.211 |
+
+**JA** 同じMIDI音高で短い「お」から「い」へ移るとき、基本周波数が「い」の第1フォルマントを超え、「お」の後半が弱まった場合に最大5 dB補います。`--phrase-v3 --vowel-arrival` に追加する任意設定です。再開状態に補正量を保存し、従来のキャッシュと区別します。上表の落ち込みは「お」「あ」の各開始10 ms後の小さい方と「い」の最小値との差です。15 msのHann窓で2.5 msごとに測定しました。上声12例のうち7例で縮小し、下声12例はPCM不変です。`extended-upper.wav` と `extended-mix.wav` は補正前、0.5秒の無音、補正後の順です。聴感は未評価です。
+
+**EN** Add this option to `--phrase-v3 --vowel-arrival` for a short curved /o/ into /i/ at equal MIDI pitch. Above the first /i/ formant, a measured /o/ decline can trigger up to 5 dB of support. The new checkpoint suffix `+oilevel/1` stores the gain separately from old caches. Dip compares the quieter level 10 ms into /o/ and /a/ with the minimum in /i/ (15 ms Hann, 2.5 ms hop). Seven of 12 upper dips decreased. All 12 lower stems stayed identical. Play `extended-upper.wav` or `extended-mix.wav` for matched bypass and correction separated by 0.5 s. Listening pending.
+
+**ES** Añada esta opción a `--phrase-v3 --vowel-arrival` para /o/ breve con curva seguida de /i/ a la misma altura MIDI. Por encima del primer formante de /i/, una caída en /o/ permite hasta 5 dB de refuerzo. El estado `+oilevel/1` guarda la ganancia. La caída compara el menor nivel a 10 ms del inicio de /o/ y /a/ con el mínimo de /i/ (Hann de 15 ms cada 2,5 ms). Disminuyó en 7 de 12 voces superiores. Las 12 inferiores permanecieron idénticas. Los WAV reproducen primero la versión sin ajuste y tras 0,5 s la corregida. Escucha pendiente.
+
+**ZH** 在 `--phrase-v3 --vowel-arrival` 后添加此选项。带曲线的短 /o/ 接同一 MIDI 音高的 /i/ 时，若基频高于 /i/ 的第一共振峰且 /o/ 音量下降，可提升最多 5 dB。状态 `+oilevel/1` 保存增益。以 /o/、/a/ 起点后 10 ms 的较低电平和 /i/ 最低电平之差衡量下降量（15 ms Hann 窗，步长 2.5 ms）。12 个高声部中 7 个改善，12 个低声部 PCM 不变。WAV 先播放未补偿版，静音 0.5 秒后播放补偿版。尚未进行听感评估。
+
 ## ja
 
 「あおい」の「お」に書いた音程へ、直前の「あ」から滑らかに移る例です。A は `--phrase-v3`、B はさらに `--vowel-arrival` を指定します。別音節の異なる IPA 母音がノート境界で接し、前音にカーブがなく、次の線形カーブが境界から始まる場合に限り、前音の末尾で最大1オクターブ移動します。次のカーブはそのままです。

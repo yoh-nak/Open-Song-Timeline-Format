@@ -1946,6 +1946,23 @@ def _level_e_to_o(audio, end, duration, glide, interval, destination):
         _ease_rising_o(audio, end, destination, strength)
 
 
+def _curved_oi_lift(audio, end, duration, incoming):
+    """Measure the drop into /i/ without reading beyond the checkpoint."""
+    ms = RATE//1000
+    strength = (_ease((min(duration, incoming)-24*ms)/(16*ms))
+                * _ease((80*ms-duration)/(20*ms)))
+    if not strength:
+        return 0.
+    width = min(duration//3, 15*ms)
+    def power(at):
+        return sum(v*v for v in struct.unpack_from(f"<{width}h", audio, 2*at))
+    body = power(end-duration+duration//8)
+    tail = power(end-width)
+    if not tail or body <= tail:
+        return 0.
+    return strength*min(5., max(0., .7*(10*math.log10(body/tail)-1.5)))
+
+
 def _support_curved_o(audio, end, duration):
     """Soften a late level surge into /i/ using only this /o/ gate."""
     ms = RATE//1000
@@ -2054,6 +2071,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    state_format = state_format.removesuffix("+oilevel/1")
     nasal_core = state_format.endswith("+nasal-core/1")
     state_format = state_format.removesuffix("+nasal-core/1")
     carry_detail = caps.get("carryDetail", False)
@@ -2305,6 +2323,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
+    if caps.get("curvedOILevel"):
+        oi_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "d")
+        initial += bytes(8)
+        if entry:
+            reset += bytes(8)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -4367,6 +4391,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _balance_t_burst(audio, stop-origin, burst_span)
         if rounded_loss:
             _balance_short_oi(audio, stop-origin, stop-start, rounded_loss, rounded_mix)
+        if caps.get("curvedOILevel"):
+            incoming_lift = history[oi_index]
+            if not 0 <= incoming_lift <= 5 or (incoming_lift and symbol != "i"):
+                raise ValueError("invalid curved vowel level checkpoint")
+            if incoming_lift:
+                _deep_lift(audio, start-origin, min(stop-start, RATE//20), incoming_lift, False)
+            history[oi_index] = 0.
         if (caps.get("vowelArrival") and caps.get("shortOI") and symbol == "o" and next_symbol == "i"
                 and curve and curve["interpolation"] == "linear" and curve["points"][0]["frame"] == start
                 and start == note["startFrame"] and stop == note["endFrame"]
@@ -4375,6 +4406,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["resolvedNoteId"] not in curves and event["unit_id"] != following["unit_id"]
                 and not (repeat_in or hold_in or air_in)):
             _support_curved_o(audio, stop-origin, stop-start)
+            if (caps.get("curvedOILevel") and note["midi"] == notes[following["resolvedNoteId"]]["midi"]
+                    and following["id"] not in hold_ids and following["id"] not in repeat_ids):
+                # Below the first /i/ resonance a temporary loss in the
+                # outgoing tract can recover on its own at the boundary.
+                fundamental = 440*2**((note["midi"]-69)/12)
+                above = _ease((fundamental-vowels["i"][0]-30)/65)
+                lift = above*_curved_oi_lift(audio, stop-origin, stop-start, following["endFrame"]-stop)
+                if lift:
+                    span = min((stop-start)*2//3, RATE*30//1000)
+                    _deep_lift(audio, stop-origin-span, span, lift, True)
+                    history[oi_index] = lift
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -4757,6 +4799,8 @@ if __name__ == "__main__":
                         help="ease pitch between distinct adjacent uncurved vowels or sung nasals")
     parser.add_argument("--vowel-arrival", action="store_true",
                         help="approach the explicit first point of a linear pitch curve on the next vowel")
+    parser.add_argument("--curved-oi-level", action="store_true",
+                        help="carry measured level support across a short curved o into same-note-height i")
     parser.add_argument("--nasal-curve", action="store_true", help="join authored pitches through pre-note m or n")
     parser.add_argument("--nasal-slide", action="store_true",
                         help="move from the preceding pitch to the next note during IPA m or n")
@@ -5137,6 +5181,8 @@ if __name__ == "__main__":
         parser.error("--syllable-slide requires --glottal")
     if args.vowel_arrival and not args.syllable_slide:
         parser.error("--vowel-arrival requires --syllable-slide")
+    if args.curved_oi_level and not (args.vowel_arrival and args.phrase_v3):
+        parser.error("--curved-oi-level requires --phrase-v3 and --vowel-arrival")
     if args.k_burst_balance and not args.velar_k:
         parser.error("--k-burst-balance requires --velar-k")
     if args.t_burst_balance and not (args.release_bridge and args.alveolar_t):
@@ -5960,6 +6006,10 @@ if __name__ == "__main__":
     if args.phrase_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-phraselevel/1",
                     phraseLevel=True)
+    if args.curved_oi_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-oilevel/1",
+                    curvedOILevel=True,
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+oilevel/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
