@@ -398,3 +398,21 @@ python examples/sdk/offline-singing/check_release_rates.py held rates
 **Español** · A plena intensidad el vibrato se desvanece desde 220–250 ms hasta 90 ms antes del fin. La caída empieza 180 ms antes. La tabla mide valores de control cada 2 ms en los últimos 110 ms para ocho duraciones, doce fases y cinco velocidades. En diez pruebas PCM de /i/ se midió la mayor subida desde un mínimo previo con ventanas de 30 ms iniciadas cada 10 ms de 116 a 36 ms antes del fin. En ocho casos de al menos 850 ms la media bajó de 2,72 a 2,29 cents. Seis bajaron y dos subieron (950 ms a 7 Hz y 1050 ms a 5 Hz). Los WAV presentan primero la versión anterior recreada y luego la actual. Falta la escucha.
 
 **简体中文**　全量时，颤音从结束前 220–250 ms 开始减弱，在结束前 90 ms 归零，音高从结束前 180 ms 开始下降。表格测量八种时长、十二种相位、五种速度的控制值，最后 110 ms 每 2 ms 取样。另合成十组 /i/ PCM，结束前 116 至 36 ms 每隔 10 ms 取 30 ms 窗口，计算从此前最低点起的最大回升量。时长至少 850 ms 的八例平均从 2.72 降至 2.29 音分。六例降低，950 ms、7 Hz 和 1050 ms、5 Hz 两例增加。WAV 先播放复现的旧版，再播放新版。尚未听评。
+
+### 語尾の音程測定 / Pitch audit / Medición de tono / 尾音测量
+
+[check_release_pitch.py](check_release_pitch.py) · `python examples/sdk/offline-singing/check_release_pitch.py rates audit` → `audit/listen.html`, `audit/audit.json`
+
+| ms · Hz | 周期 / Lag / Retardo / 周期 (ct) | 位相 / Phase / Fase / 相位 (ct) |
+|---|---:|---:|
+| 950 · 7 | 1.66 → 2.84 | 2.96 → 1.50 |
+| 1050 · 5 | 3.38 → 3.46 | 3.35 → 2.20 |
+| 1900 · 7 | 2.16 → 0.67 | 1.09 → 1.59 |
+
+**日本語**　音量を合わせた10組の /i/ で、推定音程の最大上昇幅の変化が逆方向になった3組。左が旧版の再現、右が新版。周期法と、同じ中心時刻の前後4 msに置いた32 msの Blackman 窓での基本波の位相差を比較した。固定音程24条件での最大絶対誤差は一定音量で0.20セント以内、減衰時は6.01セント以内。周期性は有声らしさの目安に限る。試聴評価は未実施。
+
+**English** · Three of ten RMS-matched /i/ pairs gave opposite trends in maximum upward excursion (prior reconstruction → current). Compare lag with fundamental phase change across 32 ms Blackman windows centered 4 ms either side of each nominal center. Across 24 fixed-pitch controls maximum absolute errors stayed within 0.20 cents at steady level and 6.01 during decay. Periodicity is a voicing proxy only. Listening pending.
+
+**Español** · En tres de diez pares de /i/ con RMS igualado, las tendencias de la subida máxima se contradicen (versión anterior recreada → actual). Se compara el retardo con la fase de la fundamental en ventanas Blackman de 32 ms centradas a ±4 ms. En 24 controles de tono fijo el error absoluto máximo no superó 0,20 cents a nivel constante y 6,01 al decaer. La periodicidad solo orienta sobre la sonoridad vocal. Falta la escucha.
+
+**简体中文**　十组 RMS 匹配的 /i/ 中，三组的最大回升量变化方向相反（旧版复现 → 新版）。将周期法与基频相位差比较，两个 32 ms Blackman 窗中心偏移 ±4 ms。24 种固定音高条件下，稳定音量的最大绝对误差不超过 0.20 音分，衰减时不超过 6.01 音分。周期性仅供判断是否有声。尚未听评。
