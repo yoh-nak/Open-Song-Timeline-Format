@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingHeldRelease": {
+    "branch": "develop",
+    "verifiedCommit": "e435f548c49cff1eb493ec76a812dfe23b5b03fa",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --held-release, check_held_release.py and first-hearing.md",
+    "checks": "12 sustained 1.2 s stems, mean sampled rebound 21.31 to 2.36 cents. Final six 50 ms levels declined, max change 0.36 dB. Exact resumes and edited duet mix, curve and namespace probes, 599/600/700/850 ms boundaries and check_evolving_vibrato.py passed. No listening, external engine or real-time evidence.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_held_release.py held-next then vary duration and vibrato rate to test other exit phases."
+  },
   "offlineSingingStereoPreview": {
     "branch": "develop",
     "verifiedCommit": "6a9b116da74b806741a7e0d6b10820cab1e45121",

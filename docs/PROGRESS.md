@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 長い母音の語尾とビブラート
+
+develop e435f548c49cff1eb493ec76a812dfe23b5b03fa の[比較例](../examples/sdk/offline-singing/first-hearing.md)。1.2秒の /a/・/i/・/e/ を2声種、上下2声で比較。任意の語尾下降で終端付近の推定上昇量が平均21.31→2.36セント。50 msごとの音量差は最大0.36 dB。12声部の途中再開と差分二声ミックスが一致。指定カーブ、独自名前空間、599・600・700・850 msの境界、既存ビブラート回帰を確認。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_held_release.py held-next` から長さとビブラート速度を変えて検証する。
+
 ## モノ互換の二声ステレオ試聴
 
 develop 6a9b116da74b806741a7e0d6b10820cab1e45121 の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。日西8音源の /n/ 28か所で5 ms段差の平均はモノ6.13、左右の平均パワーで幅0.5のステレオ3.11 dB。全522,240フレームのモノ復元が一致。単独CLIで幅0、0.5、1と選択版・鼻音版・主旋律版を照合。モノの揺れは残る。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_stereo_preview.py sung-n stereo-next` を基準に、日西混在の長い母音とフレーズの強弱を検証する。
