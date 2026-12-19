@@ -946,6 +946,29 @@ def _settle_s_sustain(audio, start, duration):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*envelope/20)))
 
 
+def _recover_mi(audio, start, duration, attenuation):
+    """Undo only excess attack attenuation inside a rested /mi/."""
+    ms = RATE//1000
+    if duration < 55*ms:
+        return
+    x = struct.unpack_from(f"<{55*ms}h", audio, 2*start)
+    early = sum(v*v for v in x[10*ms:25*ms])
+    late = sum(v*v for v in x[40*ms:])
+    if early < 15*ms*100**2 or late <= early:
+        return
+    rise = 10*math.log10(late/early)
+    lift = min(attenuation, 2., max(0., rise-3.))*_ease((duration-55*ms)/(5*ms))
+    # Reuse the attack envelope and cap its gain by the available headroom.
+    peak = max(map(abs, x[:45*ms]))
+    lift = min(lift, 20*math.log10(32767/peak))
+    if lift <= 0:
+        return
+    for i, value in enumerate(x[:45*ms]):
+        elapsed = i/ms
+        weight = _ease((elapsed-3)/11)*_ease((45-elapsed)/28)
+        struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*weight/20)))
+
+
 def _level_s_onset(audio, start, duration):
     """Lift a weak voiced entry after s without changing the friction or tract state."""
     ms = RATE//1000
@@ -3148,6 +3171,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
                 _balance_syllable(audio, offset, start-origin, stop-origin, jet_symbol)
+        if (caps.get("miRecovery") and nasal_attack and nasal_mix
+                and symbol == "m" and next_symbol == "i"
+                and following["unit_id"] == event["unit_id"]
+                and following["resolvedNoteId"] == note["id"] and stop == note["startFrame"]):
+            _recover_mi(audio, start-origin, stop-start, nasal_attack)
         if (caps.get("sOnsetLevel") and attack == RATE*6//1000 and breath and curve is None
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             _level_s_onset(audio, start-origin, stop-start)
@@ -3467,6 +3495,8 @@ if __name__ == "__main__":
                         help="retain voicing closer to short in-phrase rests before m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--mi-recovery", action="store_true",
+                        help="ease steep /mi/ attacks after a short rest using measured nasal levels")
     parser.add_argument("--me-recovery", action="store_true",
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
@@ -3486,6 +3516,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.mi_recovery and not (args.nasal_m and args.nasal_reentry and args.mi_opening):
+        parser.error("--mi-recovery requires --nasal-m, --nasal-reentry and --mi-opening")
     if args.me_recovery and not (args.nasal_m and args.nasal_reentry and args.mid_front_opening):
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
@@ -3925,6 +3957,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.mi_recovery:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mirecovery/1",
+                    miRecovery=True)
     if args.me_recovery:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-merecovery/1",
                     meRecovery=True)

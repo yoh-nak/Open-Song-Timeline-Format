@@ -72,6 +72,8 @@
 
 [「me」の強弱 / Dynamics of me / Intensidad de me / me 的力度](me-recovery.md)
 
+[「み」と主声の切替 / Mi and lead changes / Mi y cambio de voz / mi 与主唱切换](mi-recovery.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

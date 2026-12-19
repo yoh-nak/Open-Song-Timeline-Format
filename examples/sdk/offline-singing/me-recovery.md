@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[「み」と主声の切替 / Mi and lead changes / Mi y cambio de voz / mi 与主唱切换](mi-recovery.md)
+
 [Example](check_me_recovery.py) · [Engine](continuous.py) · [Pitch](rest-nasal-slide.md) · [Index](README.md)
 
 ~~~powershell
