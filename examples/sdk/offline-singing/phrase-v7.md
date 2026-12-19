@@ -194,7 +194,7 @@ Español · La /i/ japonesa sostenida tiene 350 ms entre curvas de tono. Antes s
 
 ## --z-curve
 
-[Test and flags](check_z_curve.py) · A = `--z-slide` · B = A + `--z-curve` · IPA /z/ · 36–220 ms · ≤ 1200 cent
+[Test and flags](check_z_curve.py) · A = `--z-slide` · B = A + `--z-curve` · IPA /z/ · 1–10560 frames (48 kHz) · ≤ 1200 cent
 
 ```powershell
 $env:PYTHONPATH="sdk/python/src"
@@ -214,6 +214,29 @@ English · Bridge the preceding vowel to the first bend value during pre-note /z
 Español · La /z/ anticipada enlaza la vocal anterior con el inicio de la curva. Los saltos se midieron entre muestras contiguas de la fuente glótica. Al cambiar +35 a −20 cents, la voz principal se retomó en 124800, se comprobaron 10800 muestras y se sustituyó [135600, 233280). Con la voz grave reutilizada la mezcla coincidió con la síntesis completa. Falta la escucha.
 
 简体中文 · 提前发音的 /z/ 将前一元音连接到音高曲线起点。表中为声门音源相邻采样点的音高跳变。起点从 +35 改为 −20 音分后，高声部从第 124800 帧恢复，核对 10800 帧后替换 [135600, 233280)。复用低声部的混音与完整合成一致。尚未试听。
+
+## Short /z/
+
+[25 ms test](check_short_z.py) · `--z-curve` · `-zcurve2/1` · A = off → B = on
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_short_z.py short-z
+py -3 examples/sdk/offline-singing/check_short_z.py short-z --verify
+```
+
+| WAV | Lead | /z/ onset step (cent) | /i/ onset step (cent) |
+|---|---|---|---|
+| `lead-ab.wav` | compact · /uzi/ | 700 → 0 | 35 → 0.0014 |
+| `lead-swap-ab.wav` | extended · /yzi/ | 700 → 0 | 35 → 0.0014 |
+
+日本語 · 36 ms未満でも指定カーブへ音程をつなぎます。表は声帯音源の音程です。従来の境界付近の1727～1729フレームでは、隣接サンプル間の最大変化が約0.58セントでした。極端に短いと移行は急になります。1 msは数値試験のみで、聴感は未評価です。
+
+English · Pitch now connects to the curve below 36 ms. The table uses source pitch. Across 1727–1729 frames the largest adjacent step was about 0.58 cent. Very short gates still force a rapid transition. The 1 ms case was a numerical probe only. Listening is pending.
+
+Español · El tono enlaza con la curva incluso por debajo de 36 ms. La tabla mide la fuente glótica. Entre 1727 y 1729 muestras el salto máximo fue de unos 0,58 cents. Con muy poco tiempo la transición sigue siendo rápida. La prueba de 1 ms fue solo numérica. Falta la escucha.
+
+简体中文 · 不足 36 ms 时也连接到指定曲线。表中为声门音源音高。长度为 1727 至 1729 帧时，相邻采样点最大变化约 0.58 音分。时长极短时过渡仍然很快。1 ms 仅做数值测试，尚未试听。
 
 ## ja
 

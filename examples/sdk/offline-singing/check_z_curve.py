@@ -14,9 +14,12 @@ from check_z_opening import resume
 from continuous import _pre_note_bend
 
 
-def score(edit=False):
+def score(edit=False, *, z_ticks=96):
     data = json.loads(wind())
     perf = data["tracks"][0]["clips"][0]["vocalPerformances"][0]
+    vowel, z = perf["phonemeEvents"][27:29]
+    vowel["duration"] += z["duration"]-z_ticks
+    z.update(start=5760-z_ticks, duration=z_ticks)
     perf["pitchCurves"].append(dict(id="lead.ending", targetNoteId="lead.n17", unit="cents",
         interpolation="linear", points=[dict(at=5760, value=-20 if edit else 35),
                                          dict(at=6048, value=0), dict(at=6624, value=-10)]))
@@ -24,10 +27,10 @@ def score(edit=False):
 
 
 def take(args):
-    root, swap, label = args
+    root, swap, label, z_ticks = args
     tag = "-swap" if swap else ""
     compact = int(swap)
-    source = score(label in ("edit", "fresh"))
+    source = score(label in ("edit", "fresh"), z_ticks=z_ticks)
     flags = ["--phrase-v7", "--z-entry", "--z-opening", "--vibrato-onset-ms", "160"]
     lead = connected_singer("extended" if swap else "compact")+flags
     if label != "old":
@@ -42,13 +45,13 @@ def take(args):
     assert [r["mode"] for r in reports] == (["partial", "reused"] if prior else ["full", "full"])
 
 
-def generate(root):
+def generate(root, z_ticks=96):
     root.mkdir(parents=True)
-    (root/"wind.ostf").write_bytes(score())
-    (root/"edit.ostf").write_bytes(score(True))
+    (root/"wind.ostf").write_bytes(score(z_ticks=z_ticks))
+    (root/"edit.ostf").write_bytes(score(True, z_ticks=z_ticks))
     with ProcessPoolExecutor(max_workers=2) as pool:
         for label in ("old", "new", "edit", "fresh"):
-            list(pool.map(take, [(root, swap, label) for swap in (False, True)]))
+            list(pool.map(take, [(root, swap, label, z_ticks) for swap in (False, True)]))
 
 
 def endpoints(job):
@@ -63,8 +66,9 @@ def endpoints(job):
         assert _pre_note_bend(left, right, notes, curves, {"z"}) == (700+departure-35, 35)
     for duration in (35, 36, 75):
         start = right["endFrame"]-duration*48
+        points[-1]["frame"] = start
         result = _pre_note_bend(dict(left, endFrame=start), dict(right, startFrame=start), notes, curves, {"z"})
-        assert result == ((0, 0) if duration == 35 else (695, 35))
+        assert result == (695, 35)
     curves["lead.n17"] = dict(interpolation="step", points=[dict(frame=196800, value=-500)])
     assert _pre_note_bend(left, right, notes, curves, {"z"}) == (0, 0)
 
@@ -72,17 +76,18 @@ def endpoints(job):
 def measure(entry, name, arrival, enabled):
     job, pcm, states = entry
     phases = resume(entry, name, 27)
-    assert resume(entry, name, 28) == phases[5400:]
+    cut = states[28]["frame"]-187800
+    span = 9000-cut
+    assert resume(entry, name, 28) == phases[cut:]
     pitch = [6900+1200*math.log2((phases[i]-phases[i-1])%1*48000/440)
-             for i in range(5399, 9001)]
+             for i in range(cut-1, 9001)]
     jumps = [abs(pitch[1]-pitch[0]), abs(pitch[-1]-pitch[-2])]
     if enabled:
-        assert max(jumps) < .001
-        assert abs(pitch[1801]-(6900+6200+arrival)/2) < .001
-        assert max(abs(a-b) for a, b in zip(pitch, pitch[1:])) < .31
+        assert max(jumps) < 3*abs(700-arrival)/span**2
+        assert abs(pitch[1+span//2]-(6900+6200+arrival)/2) < .001
+        assert max(abs(a-b) for a, b in zip(pitch, pitch[1:])) <= 1.5*abs(700-arrival)/span
     else:
         assert abs(jumps[0]-700) < .001 and abs(jumps[1]-35) < .001
-    assert [s["frame"] for s in states[27:30]] == [187800, 193200, 196800]
     assert [t["bpm"] for t in job["tempos"]] == [120, 100, 80]
     assert job["pcm"]["startFrame"] == 21600 and len(pcm) == 423360
     assert not job["unsupported"]
@@ -112,9 +117,11 @@ def minimal():
         resume(entry, "extended", 2)
 
 
-def verify(root):
+def verify(root, z_ticks=96):
     minimal()
-    assert (root/"wind.ostf").read_bytes() == score() and (root/"edit.ostf").read_bytes() == score(True)
+    assert (root/"wind.ostf").read_bytes() == score(z_ticks=z_ticks)
+    assert (root/"edit.ostf").read_bytes() == score(True, z_ticks=z_ticks)
+    cut = 196800-z_ticks*36000//960
     rows = []
     for tag in ("", "-swap"):
         name = "extended" if tag else "compact"
@@ -124,13 +131,17 @@ def verify(root):
         assert (dirs[2]/"mix.wav").read_bytes() == (dirs[3]/"mix.wav").read_bytes()
         assert {k for k in old[0] if old[0][k] != new[0][k]} == {"capabilities", "requestId"}
         assert {k for k in new[0] if new[0][k] != edit[0][k]} == {"pitchCurves", "sourceSha256", "requestId"}
-        assert new[1] != edit[1] and new[1][:2*171600] == edit[1][:2*171600]
+        for entry in (old, new, edit):
+            assert [s["frame"] for s in entry[2][27:30]] == [187800, cut, 196800]
+        before = 2*(cut-21600)
+        assert new[1] != edit[1] and new[1][:before] == edit[1][:before]
         lower = [previous(d, 1) for d in dirs]
         assert lower[0] == lower[1] and lower[2] == lower[3] and lower[1][1:] == lower[2][1:]
         lead, harmony = [json.loads((dirs[2]/f"{v}.report.json").read_bytes()) for v in (0, 1)]
         assert lead["mode"] == "partial" and harmony["mode"] == "reused"
-        assert lead["resumedAt"] == 124800 and lead["verifiedOverlapFrames"] == 10800
-        assert lead["replacedFrames"] == [135600, 233280]
+        start = cut-57600
+        assert lead["resumedAt"] == 124800 and lead["verifiedOverlapFrames"] == start-124800
+        assert lead["replacedFrames"] == [start, 233280]
         endpoints(new[0])
         rows.append(dict(singer=name, old=measure(old, name, 35, False),
                          new=measure(new, name, 35, True), edit=measure(edit, name, -20, True)))

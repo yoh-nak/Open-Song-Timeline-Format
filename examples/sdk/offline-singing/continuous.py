@@ -270,7 +270,7 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
     return length, cents
 
 
-def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False):
+def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, curved_z=False):
     """Carry the departing voiced pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
     # None rejects the join. Zero still permits a pitch target.
@@ -278,6 +278,8 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False):
     # glottis. Reserve the original onset rule for longer fricatives and stops.
     short_tap = smooth and right["symbol"] == "ɾ"
     minimum = RATE*(0 if short_nasal else 6 if short_tap else 20 if smooth else 36)//1000
+    if curved_z:
+        minimum = 1
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
             or right["symbol"] not in phones or left["unit_id"] == right["unit_id"]
             or left.get("namespace") is not None or right.get("namespace") is not None
@@ -286,6 +288,9 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False):
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     if a["endFrame"] != end or b["startFrame"] != end or start <= a["startFrame"]:
         return None
+    if curved_z:
+        # Shorten the glide with the consonant, never scale its endpoints.
+        return 1. if end-start <= RATE*220//1000 else None
     if smooth:
         if short_nasal:
             # Duration scales only the excursion. Even a brief nasal must
@@ -365,15 +370,10 @@ def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
     # Crossing an octave must not discard either endpoint. Keep the tap limit.
     if abs(interval) > 1200 and not (short_nasal and wide_nasal):
         return 0., 0.
-    weight = _consonant_weight(left, right, notes, phones, True, short_nasal)
+    weight = _consonant_weight(left, right, notes, phones, True, short_nasal,
+                               curved_z=right["symbol"] == "z")
     if weight is None:
         return 0., 0.
-    if right["symbol"] == "z":
-        # A partial cents offset would leave a step at one or both ends.
-        # Only bridge gates with room for a full voiced transition.
-        if not .036*RATE <= right["endFrame"]-cut <= .220*RATE:
-            return 0., 0.
-        return interval, arrival
     if short_nasal and full_short_slide and right["endFrame"]-cut < .018*RATE:
         # The approach already fits inside the nasal. Scaling the interval
         # as well moves the missing part to a single sample at the onset.
@@ -6797,7 +6797,7 @@ if __name__ == "__main__":
                     nasalRestPitch=True, wideNasalSlide=True, fullShortNasalSlide=True, briefNasalLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
     if args.z_curve:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zcurve/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zcurve2/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-curve/1"))
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
