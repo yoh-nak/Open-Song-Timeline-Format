@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFallingN": {
+    "branch": "develop",
+    "verifiedCommit": "46ac6c03b53a69799aac4bb1db57adc8916b8b8f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --falling-n, check_falling_n.py and wave-release.md",
+    "checks": "check_falling_n.py and check_wave_release.py passed. 54 narrower nasal level ranges. Japanese-Spanish duet, unchanged oscillator phase, singer switch, resume and pitch-edit mix verified. Listening unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_falling_n.py falling-n-next then compare repeated me and phrase endings across the language boundary."
+  },
   "offlineSingingSInflection": {
     "branch": "develop",
     "verifiedCommit": "8d47b6eb6fa787547a3a1cbfbdc92eba3577fc5b",

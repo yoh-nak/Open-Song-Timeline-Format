@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 「なみのね、me mece」での /n/ の下降
+
+develop 46ac6c03b の [日西二重唱](../examples/sdk/offline-singing/wave-release.md) で check_falling_n.py と check_wave_release.py が通過。--falling-n で「のね」の音量幅はExtendedで10.74→7.23 dB、Compactで10.11→6.53 dB。2音源54条件で音量幅縮小。声帯音源の位相、途中再開、主旋律切り替え時の下声部再利用、移調後の差分ミックスを確認。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_falling_n.py falling-n-next で言語切り替え後の me の反復と語尾を比較する。
+
 ## 「させ」反復の音程と強弱
 
 develop 8d47b6eb6 の [二重唱](../examples/sdk/offline-singing/repeated-s.md) で check_s_inflection.py と check_repeated_s.py が通過。任意の --s-inflection で息の状態に応じた入りを追加。2音源各2声、6音の母音中央で指定周期付近の推定誤差は最大0.22セント。休符、120→100 BPM、明示した0セントのカーブ、途中再開と移調後の差分ミックスを確認。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_inflection.py sa-se-next を基準に多言語フレーズで母音と音価を変えて検証する。
