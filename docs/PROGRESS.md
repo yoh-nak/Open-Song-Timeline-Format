@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 語尾の音程推定
+
+develop `c648a2207eee110b903b64b0709a7ad43857592e` の[比較例](../examples/sdk/offline-singing/first-hearing.md)で /i/ 10組と試聴ページ内のWAVのバイト一致を確認。固定音程24条件の減衰時に最大約6セントの誤差があり、950・1050・1900 msの上昇幅の増減は手法間で不一致。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_pitch.py rates audit` の3組で語尾の息の寄与を分離する。
+
 ## ビブラート速度別の語尾
 
 develop 44773de833d0848995fa24668baca884bdecdc92 の[比較例](../examples/sdk/offline-singing/first-hearing.md)。4〜7 Hzの制御値480条件と /i/ のPCM10条件を別に計測。850 ms以上の8例中6例で推定上昇量が減り、平均2.72→2.29セント。950 ms・7 Hzと1050 ms・5 Hzでは増加。既存12声部の再開、指定カーブ、差分ミックスが通過。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_rates.py held rates-next` で増加した2例を別の音程推定法と有声度で確認する。

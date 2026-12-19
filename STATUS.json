@@ -1,4 +1,11 @@
 {
+  "offlineSingingReleasePitch": {
+    "branch": "develop",
+    "verifiedCommit": "c648a2207eee110b903b64b0709a7ad43857592e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_release_pitch.py and first-hearing.md",
+    "checks": "10 matched /i/ pairs and embedded WAV byte checks, 24 fixed pitches/phases at two envelopes. Three opposite trends. Listening pending. No engine change.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_pitch.py rates audit then isolate final air in the three discrepant pairs"
+  },
   "sdk1126Publication": {
     "assets": {
       "Open-Song-Timeline-Format-6.0.0-source-0159bf643401.zip": {
