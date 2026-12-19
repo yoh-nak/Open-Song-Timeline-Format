@@ -65,6 +65,23 @@ py -3 examples/sdk/offline-singing/check_phrase_v6.py bird --verify
 - es · Se transportan todas las notas de ambas voces. La resonancia entra antes a lo largo de varios ciclos. Bajó la subida máxima móvil en las seis entradas principales, pero aumentó el máximo justo en el límite. En la voz inferior a MIDI 74 la diferencia entre inicio y centro aumentó unos 0,1 dB. RMS igualado, anterior → 0,5 s → nuevo. Escucha pendiente.
 - zh · 两个声部的全部音符一起移调。共鸣提前并分几个周期增强。主旋律六例的滑动窗口最大升幅均减小，但固定在边界处的最大升幅增大。低声部 MIDI 74 的起音与中段差值增加约0.1 dB。均方根匹配，旧版 → 0.5秒 → 新版。尚未试听。
 
+## me iré · /e/ → /i/ · --ei-bridge
+
+[A/B](check_ei_bridge.py) · `py -3 examples/sdk/offline-singing/check_ei_bridge.py join`
+
+| MIDI 75–77 × 2 · lead · max | --phrase-v6 --close-support --front-i --upper-i | + --ei-bridge |
+| --- | ---: | ---: |
+| abs Δ RMS [−10,0) → [0,10) ms | 2.123 dB | 1.384 dB |
+| Δ RMS / 10 ms · −10…+50 ms · hop 1 ms | 3.779 dB | 2.113 dB |
+| /i/ RMS [25%,75%) − [0,10) ms | 5.034 dB | 3.423 dB |
+
+`bird-5.ostf` → `5/join-ab.wav` · `5/duet-ab.wav` · `5-swap/duet-ab.wav` · `ei-bridge.json`
+
+- ja · 上行する /e/ → /i/ で /e/ の末尾が弱い場合、最後の30 msから /i/ の冒頭16 msまで最大2.4 dB補います。6例中5例で作動し、浅い落ち込みの1例と下声部は変更なし。比較は音量を合わせた旧版→0.5秒→新版です。再開時は `+ei-bridge/1` を含む状態形式を使います。未試聴です。
+- en · On a rising /e/ → /i/, support a weak ending by up to 2.4 dB over the final 30 ms of /e/ and first 16 ms of /i/. Five of six entries changed. One shallow dip and the lower voices stayed identical. RMS-matched old → 0.5 s → new. Resume with the state format containing `+ei-bridge/1`. Listening pending.
+- es · En /e/ → /i/ ascendente se refuerza un final débil hasta 2,4 dB durante los últimos 30 ms de /e/ y los primeros 16 ms de /i/. Cambiaron cinco de seis casos. Una caída leve y las voces inferiores quedaron intactas. RMS igualado, anterior → 0,5 s → nuevo. Para reanudar se usa el formato con `+ei-bridge/1`. Escucha pendiente.
+- zh · /e/ → /i/ 上行时，若前一个元音末尾偏弱，在 /e/ 最后30毫秒和 /i/ 最初16毫秒内最多提升2.4 dB。六例中五例生效，一例轻微下降及所有低声部保持不变。均方根匹配，旧版 → 0.5秒 → 新版。续接时使用包含 `+ei-bridge/1` 的状态格式。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

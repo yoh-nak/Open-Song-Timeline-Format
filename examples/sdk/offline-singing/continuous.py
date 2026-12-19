@@ -1849,13 +1849,17 @@ def _deep_lift(audio, start, length, gain, rising, *, sustain=0.):
                 relaxed = (1-t)**2*(1+2*t)*_ease((1-t)/.25)
                 held += mix*(relaxed-held)
             boost += sustain*(gain*held-boost)
-        # Limit only the added signal, preserving the unmodified sample.
-        extra = abs(value)*(10**(boost/20)-1)
-        room = max(0, 32767-abs(value))
-        if room and extra > .7*room:
-            extra = room*(.7+.3*math.tanh((extra/room-.7)/.3))
-        delta = round(extra) if room else 0
-        struct.pack_into("<h", audio, offset, value+(delta if value > 0 else -delta))
+        struct.pack_into("<h", audio, offset, _limited_lift(value, boost))
+
+
+def _limited_lift(value, boost):
+    """Limit only the added signal, preserving the unmodified sample."""
+    extra = abs(value)*(10**(boost/20)-1)
+    room = max(0, 32767-abs(value))
+    if room and extra > .7*room:
+        extra = room*(.7+.3*math.tanh((extra/room-.7)/.3))
+    delta = round(extra) if room else 0
+    return value+(delta if value > 0 else -delta)
 
 
 def _balance_carry(audio, end, length):
@@ -2158,12 +2162,9 @@ def _ease_rising_o(audio, end, midi, strength):
         struct.pack_into("<h", audio, 2*(end-span+i), value)
 
 
-def _opening_support(audio, end, strength, receiving):
-    """Derive a bounded gain from the outgoing vowel alone, in hundredths of a dB."""
+def _opening_loss(audio, end):
+    """Compare the last 10 ms with the local body of an outgoing vowel."""
     ms = RATE//1000
-    room = strength*_ease((receiving-90*ms)/(40*ms))
-    if not room:
-        return 0
     def power(offset, width):
         n = width*ms
         x = struct.unpack_from(f"<{n}h", audio, 2*(end-offset*ms-n//2))
@@ -2172,17 +2173,27 @@ def _opening_support(audio, end, strength, receiving):
     tail = power(5, 10)
     if min(body, tail) < 100**2:
         return 0
-    loss = 10*math.log10(body/tail)
+    return 10*math.log10(body/tail)
+
+
+def _opening_support(audio, end, strength, receiving):
+    """Derive a bounded gain from the outgoing vowel alone, in hundredths of a dB."""
+    ms = RATE//1000
+    room = strength*_ease((receiving-90*ms)/(40*ms))
+    if not room:
+        return 0
+    loss = _opening_loss(audio, end)
     return round(100*room*min(1.35, max(0., .5*(loss-2.))))
 
 
-def _bridge_opening(audio, start, frames, amount, rising):
+def _bridge_opening(audio, start, frames, amount, rising, *, front=False):
+    plateau = RATE*8//1000 if front and rising else 0
     for i in range(frames):
-        t = i/(frames-1)
+        t = i/(frames-1-plateau)
         weight = _ease(t if rising else 1-t)
         pos = 2*(start+i)
         x, = struct.unpack_from("<h", audio, pos)
-        value = round(x*10**(amount*weight/2000))
+        value = _limited_lift(x, amount*weight/100) if front else round(x*10**(amount*weight/2000))
         struct.pack_into("<h", audio, pos, max(-32768, min(32767, value)))
 
 
@@ -2391,6 +2402,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    ei_bridge = state_format.endswith("+ei-bridge/1")
+    state_format = state_format.removesuffix("+ei-bridge/1")
     open_bridge = state_format.endswith("+open-bridge/1")
     state_format = state_format.removesuffix("+open-bridge/1")
     no_arrival = state_format.endswith("+no-arrival/1")
@@ -5068,6 +5081,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Start at zero there so a one-frame edit cannot switch
                 # on a partially developed release.
                 history[arrival_weight_index] = round(255*_ease((stop-start-.028*RATE)/(.006*RATE)))
+        ei_support = 0
         if (caps.get("eiLevel") and symbol == "e" and next_symbol == "i" and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
                 and start == note["startFrame"] and stop == note["endFrame"]
@@ -5091,6 +5105,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     span = min((stop-start)*2//3, RATE*30//1000)
                     _deep_lift(audio, stop-origin-span, span, lift, True)
                     history[oi_index] = lift
+                    if ei_bridge and stop-start >= RATE*80//1000:
+                        # Measure after the ordinary e/i gain. Only bridge a
+                        # residual dip, using no samples beyond this gate.
+                        ms = RATE//1000
+                        room = _ease((stop-start-80*ms)/(30*ms))
+                        room *= _ease((following["endFrame"]-stop-60*ms)/(30*ms))
+                        room *= _ease((hz_i-580.)/45.)*_ease((790.-hz_i)/85.)
+                        loss = _opening_loss(audio, stop-origin)
+                        ei_support = round(120*room*_ease((loss-3.2)/1.4))
         if (caps.get("sOnsetLevel") and attack and breath
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             full_attack = attack == RATE*6//1000
@@ -5140,7 +5163,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if open_bridge:
             support = history[opening_index]
             history[opening_index] = 0
-            if support:
+            # The two arrivals are exclusive. Codes 1..135 retain the
+            # original /a/ meaning, 136..255 encode /i/ in 0.02 dB steps.
+            if ei_bridge and support > 135:
+                if symbol != "i" or start != note["startFrame"] or stop-start <= RATE*60//1000:
+                    raise ValueError("invalid high i bridge checkpoint")
+                _bridge_opening(audio, start-origin, RATE*16//1000, 2*(support-135), False, front=True)
+            elif support:
                 if support > 135 or symbol != "a" or start != note["startFrame"] or stop-start <= .090*RATE:
                     raise ValueError("invalid open vowel bridge checkpoint")
                 _bridge_opening(audio, start-origin, min(stop-start, RATE*105//1000), support, False)
@@ -5150,6 +5179,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     span = RATE*24//1000
                     _bridge_opening(audio, stop-origin-span, span, support, True)
                     history[opening_index] = support
+            if ei_support:
+                span = RATE*30//1000
+                _bridge_opening(audio, stop-origin-span, span, 2*ei_support, True, front=True)
+                history[opening_index] = 135+ei_support
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -5538,6 +5571,8 @@ if __name__ == "__main__":
                         help="scale high close-vowel support to short sung vowel runs")
     parser.add_argument("--fricative-level", action="store_true",
                         help="reduce high i attack level changes caused by the length of s or ɕ")
+    parser.add_argument("--ei-bridge", action="store_true",
+                        help="support deep e/i transitions with --phrase-v6 and --upper-i")
     parser.add_argument("--upper-i", action="store_true",
                         help="extend --front-i resonance timing into the upper register")
     parser.add_argument("--front-i", action="store_true",
@@ -5757,6 +5792,8 @@ if __name__ == "__main__":
         parser.error("--high-join requires --high-vowels and --legato")
     if args.fricative_level and not (args.close_support and (args.sibilant or args.fricative_sh)):
         parser.error("--fricative-level requires --close-support and either --sibilant or --fricative-sh")
+    if args.ei_bridge and not (args.open_bridge and args.ei_level and args.upper_i):
+        parser.error("--ei-bridge requires --open-bridge, --ei-level and --upper-i")
     if args.upper_i and not args.front_i:
         parser.error("--upper-i requires --front-i")
     if args.front_i and not args.close_support:
@@ -6803,6 +6840,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-stopclosure/1", stopClosure=True)
     if args.voiced_rise:
         caps = dict(caps, engineId=caps["engineId"]+"-voicedrise/2", voicedRise=True, gradualRise=True)
+    if args.ei_bridge:
+        caps = dict(caps, engineId=caps["engineId"]+"-eibridge/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+ei-bridge/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
