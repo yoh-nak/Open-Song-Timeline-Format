@@ -125,6 +125,30 @@ py -3 examples/sdk/offline-singing/check_no_arrival.py no-lines
 
 `--phrase-v5` required · stateFormat suffix `+no-arrival/1` · lookahead +88 ms (shared with `--mi-arrival` and `--ma-arrival`)
 
+## mano · --nasal-slope
+
+[A/B](check_nasal_slope.py) · A `--phrase-v5 --close-phrases --pickup-slide --mi-arrival --ma-arrival --no-arrival` → B adds `--nasal-slope`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_nasal_slope.py slope-lines
+```
+
+`extended-0-slide.wav` · `compact-1-slide.wav` · `compact-0-slide.wav` · `extended-1-slide.wav` · `*-full.wav` (duets)
+
+| /n/ · 62.5 ms · maximum absolute slope (cents/ms) | pulse A → B | PCM A → B (5 ms) |
+|---|---:|---:|
+| extended · 67 → 72 | 12.00 → 10.69 | 16.30 → 15.16 |
+| compact · 67 → 60 | 16.80 → 14.97 | 16.80 → 16.63 |
+| compact · 67 → 72 | 12.00 → 10.69 | 16.11 → 14.83 |
+| extended · 67 → 60 | 16.80 → 14.97 | 16.45 → 16.39 |
+
+- 日本語　大きな音程差を先行する /m/・/n/ の中で分散します。表は /n/ の実測です。母音に入る時点の声帯パルス位相差は10億分の1周期未満。PCMの局所推定値は補正後もパルスから最大40.53セント離れました。聞こえ方は未評価です。
+- English　Spread wide pitch changes over pre-note /m/ and /n/. The table measures /n/. Pulse phase differed by less than a billionth of a cycle at vowel onset. Local PCM estimates still differed from the pulse track by up to 40.53 cents after processing. Listening pending.
+- Español　Se reparte el salto de tono en /m/ y /n/ antes de la nota. La tabla mide /n/. Al iniciar la vocal, la fase difirió menos de una milmillonésima de ciclo. La estimación local del PCM aún difirió hasta 40,53 cents respecto al pulso. Audición pendiente.
+- 简体中文　将较大的音高变化分散到音符前的 /m/ 和 /n/ 中。表中实测的是 /n/。元音起点的声带脉冲相位差小于十亿分之一周期。处理后 PCM 局部估计值与脉冲音高仍相差最多 40.53 音分。尚未听评。
+
+`--phrase-v5` required · blend 0 → 100% over 35–55 ms and 300–500 cents · PCM 12 ms Hann, 10–55 ms, correlation ≥ 0.90 · no extra lookahead
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`

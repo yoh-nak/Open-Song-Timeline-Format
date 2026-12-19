@@ -444,6 +444,33 @@ def _ease(t):
     return t*t*(3-2*t)
 
 
+def _nasal_progress(t, blend, bias):
+    # Quadratic shoulders join a straight middle at equal velocity.
+    linear = (t*t*8 if t < .25 else 3-8*(1-t)**2 if t > .75 else 4*t-.5)/3
+    return _ease(t)*(1-blend)+linear*blend+bias*(t*(1-t))**2
+
+
+def _nasal_slope(offset, frames):
+    """Spread wide glides while preserving integrated cycles at the vowel."""
+    blend = _ease((abs(offset)-300)/200)*_ease((frames-.035*RATE)/(.02*RATE))
+    if not blend:
+        return 0., 0.
+    # Equal cents areas do not imply equal phase. Match the sum of frequency
+    # ratios on the actual sample grid, using a correction with flat ends.
+    scale = -offset*math.log(2)/1200
+    target = value = derivative = curvature = 0.
+    for i in range(frames):
+        t = i/frames
+        target += math.exp(scale*_ease(t))
+        ratio = math.exp(scale*_nasal_progress(t, blend, 0.))
+        value += ratio
+        weight = scale*(t*(1-t))**2
+        derivative += ratio*weight
+        curvature += ratio*weight**2
+    bias = (target-value)/derivative
+    return blend, bias-.5*curvature*bias**2/derivative
+
+
 def _rest_e_register(midi):
     return _ease((midi-48)/4)*_ease((58-midi)/5)
 
@@ -2788,6 +2815,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         carry = 0.
         nasal_out = False
         approach = min(stop-start, RATE*90//1000) if symbol in slide_phones and history[-1] else 0
+        slope = None
+        if (caps.get("nasalSlope") and approach and symbol in ("n", "m")
+                and event["alphabet"] == "ipa" and event.get("namespace") is None
+                and curve is None and stop == note["startFrame"] and abs(history[-1]) <= 1200):
+            slope = _nasal_slope(history[-1], approach)
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
@@ -3878,7 +3910,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if symbol in curved_phones and frame < note["startFrame"]:
                 cents += history[arrival_index]
             if approach and frame < start + approach:
-                cents += history[-1] * (1 - _ease((frame-start)/approach))
+                t = (frame-start)/approach
+                cents += history[-1] * (1 - (_nasal_progress(t, *slope) if slope else _ease(t)))
             if inflection and frame < start+settle:
                 cents -= scoop*(1-_ease((frame-start)/settle))
             if air_pitch and frame < start+air_settle:
@@ -5343,6 +5376,8 @@ if __name__ == "__main__":
                         help="ease excess level at the lip opening from m to a")
     parser.add_argument("--no-arrival", action="store_true",
                         help="ease excess level at the voiced transition from n to o")
+    parser.add_argument("--nasal-slope", action="store_true",
+                        help="spread the pitch change across wide m/n approaches")
     parser.add_argument("--pickup-slide", action="store_true",
                         help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
@@ -5364,6 +5399,8 @@ if __name__ == "__main__":
         parser.error("--ma-arrival requires --phrase-v5")
     if args.no_arrival and not args.phrase_v5:
         parser.error("--no-arrival requires --phrase-v5")
+    if args.nasal_slope and not args.phrase_v5:
+        parser.error("--nasal-slope requires --phrase-v5")
     if args.pickup_slide and not args.close_phrases:
         parser.error("--pickup-slide requires --close-phrases")
     if args.close_phrases and not args.phrase_v5:
@@ -6473,6 +6510,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+engine+"/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+state),
                     timing=dict(caps["timing"], lookaheadFrames=ahead))
+    if args.nasal_slope:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalslope/1", nasalSlope=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
