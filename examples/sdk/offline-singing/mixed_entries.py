@@ -70,6 +70,10 @@ def line_route(lead, singer):
     """Bind the line controls and the compact IPA rules to the selected engine."""
     if singer == "extended":
         return FULL+LINE, None
+    if singer == "compact-wide":
+        # Use the native inventory. No compact fallback or inferred attacks.
+        return (BASE+[singer]+OPTIONS+LINE+["--short-vowels", "--brief-overlap",
+                                             "--vowel-core", "--short-close-support"]), None
     if singer != "compact":
         raise ValueError("unknown line singer")
     command = SMALL+LINE
@@ -100,7 +104,7 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--reentry-slide", action="store_true")
-    mode.add_argument("--line", choices=("compact", "extended"))
+    mode.add_argument("--line", choices=("compact", "compact-wide", "extended"))
     args = parser.parse_args()
     source = args.score.read_bytes()
     reports = (sing_line(source, args.folder, args.line) if args.line

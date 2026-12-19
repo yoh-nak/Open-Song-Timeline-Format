@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --short-close-support
 
+[円唇母音と短い高音 / Rounded vowels and short high notes / Vocales redondeadas y agudos breves / 圆唇元音与短高音](rounded-line.md)
+
 [短い母音の連結 / Brief vowel joins / Enlaces breves / 短元音衔接](brief-vowel-join.md)
 
 [音程を保つ区間 / Held pitch / Altura sostenida / 保持音高](bend-hold.md)

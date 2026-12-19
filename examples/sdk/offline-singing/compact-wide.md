@@ -1,5 +1,7 @@
 # Offline singing 0.2 · --singer compact-wide
 
+[円唇母音と短い高音 / Rounded vowels and short high notes / Vocales redondeadas y agudos breves / 圆唇元音与短高音](rounded-line.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Engine](continuous.py) · [Test](check_compact_wide.py) · [Score](mixed.ostf) · [ɯ](unrounded-ku.md) · [Index](README.md)

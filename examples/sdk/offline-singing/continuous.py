@@ -2703,6 +2703,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # response at 100 ms, even when a held run spans notes.
                 brief_depth = _ease((run_frames-RATE*.012)/(RATE*.038))
                 brief_ramp = run_frames*.30
+                high_extra = 0.
+                if caps.get("briefCoreSupport") and run_frames < RATE*.050:
+                    # At high pitch a brief vowel can lose its fundamental
+                    # before its tract reaches the next vowel.
+                    high_extra = _ease((run_frames-RATE*.012)/(RATE*.016))-brief_depth
             dual = (close_target is not None and blend_vowels
                     and (blend_amount == 1 or caps.get("gradedCloseBlend"))
                     and min(source[1], close_target[1])*.8 < 820)
@@ -3189,7 +3194,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if short_close and hz > 440:
                     # Follow bends without changing the response at or below A4.
                     strength = _ease((hz-440.)/140.)
-                    depth += strength*(brief_depth-depth)
+                    target_depth = brief_depth
+                    if high_extra:
+                        target_depth += _ease((hz-540.)/100.)*high_extra
+                    depth += strength*(target_depth-depth)
                     support_ramp += strength*(brief_ramp-ramp)
                 attack_ramp = support_ramp
                 if entry_support and frame-close_start < support_ramp:
@@ -4607,6 +4615,9 @@ if __name__ == "__main__":
                     shortCloseSupport=True)
         if args.close_join:
             caps["shortHandoff"] = True
+        if args.vowel_core:
+            caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefcore/1",
+                        briefCoreSupport=True)
     if args.close_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
                     closeReattack=True)
