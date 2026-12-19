@@ -7,7 +7,7 @@ from check_final_e import balance
 from check_held_release import PROFILES, compare, db, encode, previous, render, samples, suffix
 
 
-def probe(root, output, name, midi, ms, curve=False):
+def pair(root, name, midi, ms, curve=False, phase=0.):
     job, _, states = previous(root/name, 0)
     part = suffix(job, states[13], 13)
     end = 76800+48*ms
@@ -19,7 +19,7 @@ def probe(root, output, name, midi, ms, curve=False):
         part["pitchCurves"] = [dict(targetNoteId=note["id"], interpolation="linear",
                                     points=[dict(frame=note["startFrame"], value=-10),
                                             dict(frame=end, value=15)])]
-    caps = job["capabilities"]
+    caps = dict(job["capabilities"], pulsePhaseCycles=phase)
     assert caps["clearFinalE"] and "-cleare2" in caps["engineId"]
     replies = [render(part, config, PROFILES[name])
                for config in (dict(caps, clearFinalE=False), caps)]
@@ -31,9 +31,19 @@ def probe(root, output, name, midi, ms, curve=False):
     if curve:
         plain = render(dict(part, pitchCurves=[]), caps, PROFILES[name])
         assert plain["audio"] != replies[1]["audio"]
+    return x, y
+
+
+def metrics(x, y, ms):
     blocks = range((ms-300)*48, ms*48, 2400)
     shift = max(abs(db(x[j:j+2400])-db(y[j:j+2400])) for j in blocks)
     steps = [balance(v[-2880:-480])-balance(v[-5280:-2880]) for v in (x, y)]
+    return steps, shift
+
+
+def probe(root, output, name, midi, ms, curve=False):
+    x, y = pair(root, name, midi, ms, curve)
+    steps, shift = metrics(x, y, ms)
     assert shift < 1 and abs(steps[1]) < 3.5
     if x != y:
         compare(output/f"{name}-{midi}-{ms}.wav", (x, y))

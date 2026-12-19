@@ -477,3 +477,21 @@ python examples/sdk/offline-singing/check_final_e.py held clear-e
 **Español** · Regenera clear-e. Un filtro paso bajo de un polo suaviza solo el aire continuo y su efecto disminuye de MIDI 57 a 62. Misma medida (sin → con). En 18 pares activos desde el inicio de la vocal, la media absoluta bajó de 3,04 a 1,68 dB. Disminuyó en 13 y aumentó en cinco (MIDI 56, ambos a 675 ms y extended a 725, 775 y 850 ms). Cuatro pares adicionales de 600 ms o 850 ms con curva de tono dieron PCM idéntico entre ajustes. Falta la escucha.
 
 **简体中文**　重新生成 clear-e。仅对末尾连续气声使用一阶低通滤波，作用从 MIDI 57 到 62 逐渐减弱。指标同上（关 → 开）。从元音起点重新合成的 18 组有效样本中，变化幅度绝对值平均从 3.04 降至 1.68 dB。13 组减小，5 组增大（MIDI 56，两种声音的 675 ms 及 extended 的 725、775、850 ms）。另 4 组为 600 ms 或带音高曲线的 850 ms，开关前后 PCM 完全一致。尚未听评。
+
+### 声帯の位相 / Pulse phase / Fase glótica / 声门相位
+
+[check_final_e_phase.py](check_final_e_phase.py) · `python examples/sdk/offline-singing/check_final_e_phase.py clear-e phase` → `phase/phase.json`, `phase/extended-850-56-q0.wav` … `q3.wav`
+
+| MIDI | mean abs Δ dB | phase span dB | ↓ / 20 | ↕ / 5 |
+|---|---:|---:|---:|---:|
+| 55 | 3.23 → 2.00 | 3.31 → 3.78 | 18 | 2 |
+| 56 | 2.09 → 1.93 | 2.66 → 2.04 | 9 | 5 |
+| 57 | 2.08 → 2.46 | 4.78 → 4.83 | 9 | 4 |
+
+**日本語**　前節で変化幅が増えた5条件を各音高で再合成。母音の境界から声帯波形の読み出しだけを0、¼、½、¾周期ずらす。表は最後の高低域比の変化幅の平均と、符号付き変化量の位相間の範囲の平均（設定なし → あり）。↓ は変化幅が縮小した数、↕ は位相により縮小と拡大が入れ替わる条件数。WAVは音量を合わせて設定なし → あり。位相は合成器内部の試験条件。聴感未評価。
+
+**English** · Replay the five larger-step cases above at each pitch. From the vowel boundary, offset only glottal pulse readout by 0, ¼, ½ or ¾ cycle. Columns show mean absolute high/low ratio step, mean within-case range of signed steps across offsets (off → on), smaller steps ↓ and cases with opposite trends across offsets ↕. WAVs play off then on at matched RMS. These are internal engine probes. Listening pending.
+
+**Español** · Repite los cinco casos de mayor cambio en cada tono. Desde el inicio de la vocal desplaza solo la lectura del pulso glótico 0, ¼, ½ o ¾ de ciclo. Se muestran la media del cambio absoluto de la relación agudos/graves y el rango medio entre fases del cambio con signo (sin → con), reducciones ↓ y casos con tendencias opuestas según la fase ↕. WAV a igual RMS, primero sin ajuste y luego con él. Pruebas internas del motor. Falta la escucha.
+
+**简体中文**　分别在三个音高重放上节变化幅度增大的五个条件。从元音起点仅将声门脉冲读出相位偏移 0、¼、½、¾ 周期。表中为高低频功率比变化的平均绝对值、各条件下带符号变化量的相位极差均值（关 → 开）、幅度减小次数 ↓ 及不同相位下增减方向相反的条件数 ↕。WAV 已匹配 RMS，先关后开。仅为引擎内部测试，尚未听评。
