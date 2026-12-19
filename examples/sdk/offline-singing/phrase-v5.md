@@ -38,6 +38,24 @@ py -3 examples/sdk/offline-singing/check_close_phrases.py close-lines
 - Español · Se suaviza la caída de tono e intensidad de las vocales sostenidas antes de pausas inferiores a 60 ms. Se conserva el silencio escrito. En pruebas internas con 0, 60 y 250 ms, el PCM coincidió con A. Se oye primero «oía → no» y después «そら → mi» en cada versión. Falta evaluar la naturalidad.
 - 简体中文 · 在不足 60 毫秒的休止前，减小长元音结尾的音量与音高降幅，保留原定静音。内部测试中，休止为 0、60 和 250 毫秒时的 PCM 与 A 逐字节相同。每个版本先播放「oía → no」，再播放「そら → mi」。听感尚未评估。
 
+## no · mi · --pickup-slide
+
+[A/B](check_pickup_slide.py) · A `--phrase-v5 --close-phrases` · B adds `--pickup-slide` · `extended-pickups.wav` (lead excerpts) · `extended-full.wav` (duet)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_pickup_slide.py pickup-lines
+```
+
+| B · extended lead · PCM (cents) | nasal +20 ms | vowel +25 ms |
+|---|---:|---:|
+| no · /n o/ | −37.55 | −0.07 |
+| mi · /m i/ | −42.04 | −0.16 |
+
+- 日本語　別のフレーズへ移る 60 ms 未満の休符で、前の音高から先行する /n/、/m/ を通って次の音へ近づきます。休符内は無音です。両方のフレーズ ID が必要で、指定カーブや1オクターブを超える跳躍は対象外です。表は指定音付近の周期から推定した偏差です。抜粋は A、B それぞれ「no」「mi」の順です。聴感は未評価です。
+- English · Across a rest under 60 ms between distinct phrases, carry part of the previous pitch into pre-note /n/ or /m/ and settle on the next note. The rest stays silent. Both phrase IDs are required. Written curves and jumps over one octave bypass this control. Estimates use local periodicity near the note. Each version plays “no” then “mi”. Listening remains open.
+- Español · Tras una pausa inferior a 60 ms entre frases distintas, /n/ o /m/ anticipan la nota desde una altura cercana a la de destino, con influencia de la nota anterior. Se conserva el silencio. Se requieren ambos identificadores de frase. Se excluyen curvas escritas y saltos superiores a una octava. Los valores se estiman por periodicidad local cerca de la nota. Cada versión presenta «no» y «mi». Falta evaluar la naturalidad.
+- 简体中文 · 不同乐句间休止不足 60 毫秒时，在先行的 /n/ 或 /m/ 上保留部分前音音高，再过渡到目标音。休止内保持静音。必须提供两个乐句 ID，已有音高曲线或跳进超过八度时不应用。表中偏差由目标音附近的局部周期估算。两个版本均先播放“no”，再播放“mi”。听感尚未评估。
+
 ## ja
 
 「なみのね、oía」「no me iré、あのそら」「mi mano、あの青」の順に、`extended-lead.wav` で主旋律、`extended-full.wav` で二声を比較できます。前半が A、後半が B です。

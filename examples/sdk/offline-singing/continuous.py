@@ -2552,12 +2552,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 state = reset if entry and ordinal and gap < direct else initial
         previous = stop
         phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history = codec.unpack(state)
+        pickup_slide = (caps.get("pickupSlide") and prior is None and ordinal > 0
+                        and fresh_onset and 0 < gap < RATE*.060 and nasal_slide
+                        and phrase_ids.get(event["unit_id"]) and phrase_ids.get(events[ordinal-1]["unit_id"])
+                        and event["symbol"] in ("m", "n"))
         if prior is not None:
             history[3], breath_mix = _carry_breath(prior[3], gap, breath_mix, breath_limit)
             if caps.get("restNasalSlide") and nasal_slide:
                 # Persist the incoming offset in the existing slide slot so
                 # a resume at the nasal needs no preceding audio or event.
                 history[-1] = _rest_nasal_offset(events[ordinal-1], event, notes, curves, vowels, nasals)
+        elif pickup_slide:
+            # A phrase boundary resets the breath. Retain just a fraction
+            # of the preceding pitch, tapering to dry and fully separated gates.
+            link = _ease(gap/(RATE*.005))*_ease((RATE*.060-gap)/(RATE*.040))
+            history[-1] = link*_rest_nasal_offset(events[ordinal-1], event, notes, curves, vowels, nasals)
         # Silence clears the departing pitch, but the receiving note still
         # owns its pre-note nasal. Store the target before the checkpoint.
         if (fresh_onset and short_nasals and caps.get("nasalRestPitch")
@@ -2569,7 +2578,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and incoming["points"][0]["frame"] == stop
                     and incoming["points"][-1]["frame"] <= receiving["endFrame"]):
                 history[arrival_index] = incoming["points"][0]["value"]
-        if prior is not None or (fresh_onset and caps.get("nasalRestPitch")):
+        if prior is not None or pickup_slide or (fresh_onset and caps.get("nasalRestPitch")):
             state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
         checkpoint = state
         if breath_mix:
@@ -5278,6 +5287,8 @@ if __name__ == "__main__":
     parser.add_argument("--nasal-body", action="store_true",
                         help="support the low resonance through mid-register n pitch transitions")
     bundles = parser.add_mutually_exclusive_group()
+    parser.add_argument("--pickup-slide", action="store_true",
+                        help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
                         help="scale the release of a sustained vowel to short written rests")
     bundles.add_argument("--phrase-v5", action="store_true",
@@ -5291,6 +5302,8 @@ if __name__ == "__main__":
     bundles.add_argument("--phrase-v1", action="store_true",
                         help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
+    if args.pickup_slide and not args.close_phrases:
+        parser.error("--pickup-slide requires --close-phrases")
     if args.close_phrases and not args.phrase_v5:
         parser.error("--close-phrases requires --phrase-v5")
     if args.phrase_v5:
@@ -6386,6 +6399,8 @@ if __name__ == "__main__":
     if args.close_phrases:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closephrases/1",
                     closePhrases=True)
+    if args.pickup_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-pickupslide/1", pickupSlide=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
