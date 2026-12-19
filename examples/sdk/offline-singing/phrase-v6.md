@@ -309,6 +309,32 @@ Español · El límite de la resonancia de apoyo en ni aguda se fija al 65% del 
 
 简体中文 · 高音 ni 的辅助共鸣上限设为歌手第二共振峰的 65%，并根据鼻音长度逐渐增强。时间以 /i/ 起点为零。MIDI 84 至 89 的单音节测试中，−24 到 +120 ms 内第二和第三谐波均低于基音。MIDI 88 的 RMS 变化最多增加 0.022 dB。尚未试听。
 
+## --wide-m
+
+[Descending m](check_wide_m.py) · A = `--ni-range` with its prerequisites · B = A + `--wide-m` · requires `--phrase-v6`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_wide_m.py OUT
+py -3 examples/sdk/offline-singing/check_wide_m.py OUT --verify
+```
+
+`ni-mano-ab.wav`, `duet-ab.wav`, `voice0-ab.wav`, `voice1-ab.wav` · `-swap-ab.wav` variants · RMS matched A → 0.5 s → B · `descent.json`
+
+| ni mano · /m/ · 62.5 ms · two assignments | A | B |
+| --- | ---: | ---: |
+| MIDI 86 → 67 · peak RMS change over 2 ms (dB) | 1.95–1.96 | 1.22–1.23 |
+| MIDI 85 → 70 · peak RMS change over 2 ms (dB) | 2.29–2.32 | 1.37–1.39 |
+| RMS frequency offset from source phase (cents) | 31.37–36.88 | 22.53–26.11 |
+
+日本語 · 1オクターブを超えて高音から /ma/ に下がるとき、鼻音と母音の共鳴が残る時間を短くする。8 ms窓で基本音の位相を追い、2 ms間の位相差の変化をセントに換算した。音源の音程は両条件で同じ。聴感上の音程誤差ではない。/mi/・/mu/ と低音域の対照は不変。抜粋のみ末尾10 msをフェード。聴感未評価。
+
+English · Shorten nasal and oral resonance decay on high descents greater than an octave into /ma/. Track the fundamental in 8 ms windows and convert phase lag changes over 2 ms to cents. The source pitch is identical. This does not measure perceived tuning. The /mi/, /mu/ and lower-register controls were unchanged. Only excerpts fade the last 10 ms. Listening pending.
+
+Español · Se acorta la resonancia nasal y oral en descensos agudos de más de una octava hacia /ma/. Se sigue la fundamental en ventanas de 8 ms y se convierte la variación del desfase en 2 ms a cents. La altura de la fuente es idéntica. No se mide la afinación percibida. Los controles /mi/, /mu/ y de registro inferior no cambiaron. Solo los extractos atenúan los últimos 10 ms. Audición pendiente.
+
+简体中文 · 从高音下降超过八度进入 /ma/ 时，缩短鼻腔和口腔共鸣的衰减时间。用 8 ms 窗跟踪基音，将 2 ms 内的相位滞后变化换算为音分。声源音高相同，该指标不代表听感音准。/mi/、/mu/ 和低音区对照波形不变。仅片段在最后 10 ms 淡出。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。
