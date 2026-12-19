@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortHold": {
+    "branch": "develop",
+    "verifiedCommit": "f1cca8c02919e8c5a51a34c15dfd1a57dbb19ce3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and check_short_hold.py, optional --short-hold-attack",
+    "guide": "examples/sdk/offline-singing/short-hold.md",
+    "checks": "Six G4 note lengths, two profiles, two resumes per profile at 75 ms, repeatable WAV pairs, prior hold/pulse PCM and checkpoints, missing-flag error, guide anchors",
+    "result": "Japanese mi lead only. 99.48 to 100 ms boundary RMS step below 0.018 dB, estimated G4 error below 0.21 cents in sampled windows. Listening, other languages, external engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_hold.py short-demo then check alternating short gates around a tempo change."
+  },
   "offlineSingingHoldAttack": {
     "branch": "develop",
     "verifiedCommit": "1d4fc718dd32263dce4c68216149f97fd22c18f4",
