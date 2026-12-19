@@ -444,6 +444,17 @@ def _ease(t):
     return t*t*(3-2*t)
 
 
+def _damp_crossing(low, hz, weight):
+    """Shorten the low pole's memory while matching its gain at the current F0."""
+    a, b, c = low
+    decay = math.exp(-math.pi*100*weight/RATE)
+    aa, bb = a*decay, b*decay*decay
+    angle = math.tau*hz/RATE
+    q = complex(math.cos(angle), math.sin(angle))
+    gain = abs(1-aa*q+bb*q*q)/abs(1-a*q+b*q*q)
+    return aa, bb, c*gain
+
+
 def _nasal_progress(t, blend, bias):
     # Quadratic shoulders join a straight middle at equal velocity.
     linear = (t*t*8 if t < .25 else 3-8*(1-t)**2 if t > .75 else 4*t-.5)/3
@@ -2816,10 +2827,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
         nasal_out = False
         approach = min(stop-start, RATE*90//1000) if symbol in slide_phones and history[-1] else 0
         slope = None
+        nasal_crossing = 0.
         if (caps.get("nasalSlope") and approach and symbol in ("n", "m")
                 and event["alphabet"] == "ipa" and event.get("namespace") is None
                 and curve is None and stop == note["startFrame"] and abs(history[-1]) <= 1200):
             slope = _nasal_slope(history[-1], approach)
+            if caps.get("nasalCrossing") and symbol == "n" and history[-1] > 300:
+                # Both endpoints must straddle the low resonance. Do not
+                # change the filter for slides confined to one register.
+                nasal_center = NASALS[symbol][0][0]
+                arrival_hz = 440*2**((note["midi"]-69)/12)
+                departure_hz = arrival_hz*2**(history[-1]/1200)
+                nasal_crossing = (slope[0]*_ease((departure_hz-nasal_center)/60)
+                                  *_ease((nasal_center-arrival_hz)/35))
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
@@ -3936,6 +3956,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             if support_nasal else source[0])
                 if support_nasal:
                     a, b, c = coefficients((left_low,))[0]
+                    if nasal_crossing and frame < start+approach:
+                        taper = _ease(min(frame-start, start+approach-1-frame)/(.020*RATE))
+                        a, b, c = _damp_crossing((a, b, c), hz, nasal_crossing*taper*_ease((405-hz)/65))
                 if target and transition and frame >= stop-transition:
                     right_low = (_nasal_resonance(next_symbol, hz, nasal_register, high_n, into_m, into_n,
                                                   focus_out, body_out)
@@ -5378,6 +5401,8 @@ if __name__ == "__main__":
                         help="ease excess level at the voiced transition from n to o")
     parser.add_argument("--nasal-slope", action="store_true",
                         help="spread the pitch change across wide m/n approaches")
+    parser.add_argument("--nasal-crossing", action="store_true",
+                        help="reduce low resonance lag on descending n across 300 Hz")
     parser.add_argument("--pickup-slide", action="store_true",
                         help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
@@ -5401,6 +5426,8 @@ if __name__ == "__main__":
         parser.error("--no-arrival requires --phrase-v5")
     if args.nasal_slope and not args.phrase_v5:
         parser.error("--nasal-slope requires --phrase-v5")
+    if args.nasal_crossing and not args.nasal_slope:
+        parser.error("--nasal-crossing requires --nasal-slope")
     if args.pickup_slide and not args.close_phrases:
         parser.error("--pickup-slide requires --close-phrases")
     if args.close_phrases and not args.phrase_v5:
@@ -6512,6 +6539,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead))
     if args.nasal_slope:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalslope/1", nasalSlope=True)
+    if args.nasal_crossing:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcrossing/1", nasalCrossing=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

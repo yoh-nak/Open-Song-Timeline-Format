@@ -149,6 +149,30 @@ py -3 examples/sdk/offline-singing/check_nasal_slope.py slope-lines
 
 `--phrase-v5` required · blend 0 → 100% over 35–55 ms and 300–500 cents · PCM 12 ms Hann, 10–55 ms, correlation ≥ 0.90 · no extra lookahead
 
+## なみのね · mano · --nasal-crossing
+
+[A/B](check_nasal_crossing.py) · A `--phrase-v5 --close-phrases --pickup-slide --mi-arrival --ma-arrival --no-arrival --nasal-slope` → B adds `--nasal-crossing`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_nasal_crossing.py crossing-lines
+```
+
+`compact-4.wav` · `extended-4.wav` (なみのね) · `compact-29.wav` · `extended-29.wav` (mano) · `*-duet.wav`
+
+| 67 → 60 · cents vs pulse phase | sine max | excitation max | PCM max A → B | PCM RMS A → B |
+|---|---:|---:|---:|---:|
+| compact · なみのね | 3.69 | 2.92 | 41.95 → 31.77 | 27.92 → 24.67 |
+| extended · なみのね | 3.69 | 2.92 | 44.56 → 33.43 | 29.42 → 25.21 |
+| compact · mano | 3.45 | 3.15 | 39.31 → 29.32 | 25.72 → 22.27 |
+| extended · mano | 3.45 | 3.15 | 40.53 → 32.10 | 26.05 → 21.89 |
+
+- 日本語　先行する /n/ で音程が300 Hzをまたいで下がる間、低い共鳴の帯域幅を115 Hzから最大215 Hzに広げます。同じ位相の純音、声帯パルス、合成音を5 ms間隔で比較。鼻音の前半では差が増えた時点もあります。聴感は未評価です。
+- English　As a pre-note /n/ descends through 300 Hz, widen the lowest resonance from 115 to at most 215 Hz. Compare a sine, excitation and rendered PCM on the same phase track every 5 ms. Some early estimates diverged more. Listening pending.
+- Español　Al bajar por 300 Hz en la /n/ anticipada, el ancho de banda de la resonancia grave pasa de 115 a un máximo de 215 Hz. Se comparan cada 5 ms una senoide, la excitación y el PCM con la misma fase. Algunas diferencias iniciales aumentaron. Audición pendiente.
+- 简体中文　先行的 /n/ 音高下降经过 300 Hz 时，将最低共鸣的带宽从 115 Hz 扩展到最多 215 Hz。以相同相位轨迹每 5 ms 比较正弦波、声带激励和合成音。部分起始时刻的偏差增大。尚未听评。
+
+`--nasal-slope` required · 12 ms Hann · 10–50 ms (なみのね), 10–55 ms (mano) · no extra lookahead
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`
