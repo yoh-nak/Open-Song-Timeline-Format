@@ -59,17 +59,17 @@ def check_voice(old, new, v, name):
 
 def check_limits():
     # Synthetic plateaus isolate the level gate, duration gate and PCM headroom.
-    for length, early, late in ((2640, 1000, 5000), (3000, 1000, 1300),
+    for length, early, late in ((2160, 1000, 5000), (3000, 1000, 1300),
                                 (3000, 0, 5000), (3000, 99, 5000)):
         audio = bytearray(struct.pack("<hh", early, -early)*960
                           + struct.pack("<hh", late, -late)*((length-1920)//2))
         before = bytes(audio)
-        _recover_mi(audio, 0, length, 3.)
+        _recover_mi(audio, 0, length, 3., 1.)
         assert audio == before
     audio = bytearray(struct.pack("<h", 1000)*1920+struct.pack("<h", 5000)*1080)
     struct.pack_into("<h", audio, 2*700, -32768)
     before = bytes(audio)
-    _recover_mi(audio, 0, 3000, 3.)
+    _recover_mi(audio, 0, 3000, 3., 1.)
     assert audio == before
 
 

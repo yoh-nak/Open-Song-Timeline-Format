@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[二行の歌唱 / Two sung lines / Dos frases cantadas / 两行演唱](phrase-v1.md)
+
 [瑠璃いろの mar · 歌声切替 / Voice switch / Cambio de voz / 切换歌声](ruri.md)
 
 [語末の強弱 / Final tap / Vibrante final / 词尾闪音](tide.md)

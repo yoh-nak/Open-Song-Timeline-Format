@@ -946,18 +946,23 @@ def _settle_s_sustain(audio, start, duration):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*envelope/20)))
 
 
-def _recover_mi(audio, start, duration, attenuation):
-    """Undo only excess attack attenuation inside a rested /mi/."""
+def _recover_mi(audio, start, duration, attenuation, rest_weight):
+    """Soften steep rises without reading across the /m/ boundary."""
     ms = RATE//1000
-    if duration < 55*ms:
+    if duration <= 45*ms:
         return
-    x = struct.unpack_from(f"<{55*ms}h", audio, 2*start)
+    span = min(duration, 55*ms)
+    x = struct.unpack_from(f"<{span}h", audio, 2*start)
     early = sum(v*v for v in x[10*ms:25*ms])
-    late = sum(v*v for v in x[40*ms:])
+    late = sum(v*v for v in x[-15*ms:])
     if early < 15*ms*100**2 or late <= early:
         return
     rise = 10*math.log10(late/early)
-    lift = min(attenuation, 2., max(0., rise-3.))*_ease((duration-55*ms)/(5*ms))
+    # The attack dip itself fades out for short nasals. Preserve its rest
+    # weighting while allowing at most 1.2 dB of short-onset support.
+    short = 1.-_ease((duration-50*ms)/(10*ms))
+    ceiling = max(attenuation, 1.2*short*rest_weight)
+    lift = min(ceiling, 2., max(0., rise-3.))*_ease((duration-45*ms)/(5*ms))
     # Reuse the attack envelope and cap its gain by the available headroom.
     peak = max(map(abs, x[:45*ms]))
     lift = min(lift, 20*math.log10(32767/peak))
@@ -1825,9 +1830,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # ENTRY_AIR means song start or a fully recovered attack.
             pause = history[gap_index]
             ms = RATE//1000
-            nasal_attack = (3.*_ease((pause-ENTRY_DRY)/(35*ms))
-                            *_ease((ENTRY_AIR-pause)/(35*ms))
-                            *_ease((stop-start-45*ms)/(25*ms)))
+            rest_weight = _ease((pause-ENTRY_DRY)/(35*ms))*_ease((ENTRY_AIR-pause)/(35*ms))
+            nasal_attack = 3.*rest_weight*_ease((stop-start-45*ms)/(25*ms))
         # A fresh nasal begins without the previous vowel's closure loss.
         # Scale only the extra register shift, using the saved rest envelope.
         register_weight = nasal_register
@@ -3175,7 +3179,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and symbol == "m" and next_symbol == "i"
                 and following["unit_id"] == event["unit_id"]
                 and following["resolvedNoteId"] == note["id"] and stop == note["startFrame"]):
-            _recover_mi(audio, start-origin, stop-start, nasal_attack)
+            _recover_mi(audio, start-origin, stop-start, nasal_attack, rest_weight)
         if (caps.get("sOnsetLevel") and attack == RATE*6//1000 and breath and curve is None
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             _level_s_onset(audio, start-origin, stop-start)
@@ -3511,7 +3515,23 @@ if __name__ == "__main__":
                         help="ease breath level through eight seconds with --rest-dynamics")
     parser.add_argument("--rest-dynamics", action="store_true",
                         help="carry phrase dynamics across short rests in the same lyric phrase")
+    parser.add_argument("--phrase-v1", action="store_true",
+                        help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
+    if args.phrase_v1:
+        # Expand through the same parser and validation as individual flags.
+        # Preserve explicit singer selection, phase and other independent controls.
+        parser.parse_args("""
+            --glottal --legato --phrase-dynamics --vowel-entry
+            --nasal-m --nasal-n --nasal-blend --nasal-balance --nasal-closure
+            --nasal-support --nasal-register --nasal-n-support --nasal-slide
+            --voiced-smooth --oral-opening --mi-opening --ni-opening --low-ni-opening
+            --soft-s --soft-onset --sibilant --s-release --mid-front-opening
+            --s-onset-level --friction-clock --s-flow --short-rest --rest-entry
+            --rest-dynamics --soft-ending --breath-release --gradual-release
+            --nasal-reentry --brief-gap-release --long-breath --vibrato --vibrato-level
+            --na-attack --rest-nasal-slide --me-recovery --mi-recovery --s-sustain
+        """.split(), namespace=args)
     if args.long_breath and not args.rest_dynamics:
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
@@ -3958,7 +3978,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
     if args.mi_recovery:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mirecovery/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mirecovery2/1",
                     miRecovery=True)
     if args.me_recovery:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-merecovery/1",
