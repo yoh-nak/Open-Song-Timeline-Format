@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 母音の長さに合わせて音量を戻す
+
+develop cfa8028617ea65334d0ee9403ff5fab4638d6a17 · OSTF 6.0.0 offline-singing/0.2
+
+[continuous.py](../examples/sdk/offline-singing/continuous.py) の任意指定 --voiced-rise を voicedrise/2 に更新。先頭6 msと末尾24 msを残し、最長64 msで補正を終える。[check_stop_rise.py](../examples/sdk/offline-singing/check_stop_rise.py) OUT を新規生成から実行し、別の出力でも --verify を実行。日仏2声の16件で8–40 msの最大変化は1.537 → 0.949 dB、4 ms窓を1 ms間隔で移動した最大上昇は2.200 → 2.036 dB。補正なしは各0.762、2.020 dB。補正なしと新版の25 ms時点のPCM推定音程差は最大0.129セント未満。旧版再現は保存済み4声部と2ミックスに一致。短縮スコアの50、60、75 ms、位相、途中再開、差分合成、比較WAV 7本、リンク、差分を確認。聴感、実製品とリアルタイムは未評価。
+
+次は `Get-Content examples/sdk/offline-singing/check_open_release.py -Head 45` で前提を確認し、鼻音・母音・破裂音の各補正を同一の混在言語スコアで併用する。
+
 ## 2026-12-20 · 破裂後の息から母音へ
 
 develop 5f483cb3c683d9b6c2dd96393f21ef626a41cd1e · OSTF 6.0.0 offline-singing/0.2

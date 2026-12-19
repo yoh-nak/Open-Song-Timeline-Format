@@ -1,4 +1,11 @@
 {
+  "offlineSingingRiseRecovery": {
+    "branch": "develop",
+    "verifiedCommit": "cfa8028617ea65334d0ee9403ff5fab4638d6a17",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --voiced-rise (engine suffix voicedrise/2), check_stop_closure.py, check_stop_rise.py, phrase-v5.md",
+    "checks": "Fresh check_stop_rise.py OUT and separate --verify. Japanese/French duet, singer swap, short 50/60/75 ms gates. Compared /1 replay with saved stems and mixes. Later 8 ms step max 1.537 to 0.949 dB, sliding 4 ms rise 2.200 to 2.036 dB. Pulse phase, suffix PCM, partial/reused vs fresh, seven matched WAVs, guide links and git diff --check passed. No listening, product or realtime evaluation.",
+    "next": "Inspect examples/sdk/offline-singing/check_open_release.py and check_stop_rise.py and test a combined recipe for nasal, vowel and stop transitions on the same multilingual score."
+  },
   "offlineSingingVoicedRise": {
     "branch": "develop",
     "verifiedCommit": "5f483cb3c683d9b6c2dd96393f21ef626a41cd1e",
