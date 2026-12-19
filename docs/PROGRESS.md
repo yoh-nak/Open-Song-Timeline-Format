@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## /s/ から母音へ移るときの共鳴
+
+develop 89dbf9f9f16b854dce623cc3eda18c26fec60b38 の[比較例](../examples/sdk/offline-singing/first-hearing.md)。追加処理だけを切り替えて末尾6〜1 msの共鳴を調整し、最大5 ms段差の平均が7.88から7.17 dBに低下。8例とも最後の1 msと母音は同一。再開8例、音程編集と下声再利用、短い母音・空隙・カーブ指定、112接続の再測定、初聴フォームと既存の /s/ 回帰が通過。聴感、外部エンジン、リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next` で両声種の2.ostfに残る /se/ の母音側を検証する。
+
 ## 日西混在の母音の入り
 
 develop 3693d1fb81b6a2154a7ae9f295e82170baae2168 の [比較手順](../examples/sdk/offline-singing/first-hearing.md)。既存の /s/ 補正と新しい空気音後の補正を併用。16音源の112接続で隣接5 msの最大音量差が40か所で縮小し、72か所は不変。母音中央の推定誤差は最大0.47セント。途中再開4例、主旋律の1音編集と下声再利用のPCM・ミックスが全合成と一致。初聴フォーム、操作シミュレーション、従来の /s/ 回帰も通過。人の聴感、外部エンジン、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next` で /s/ 後に残る段差を調べる。

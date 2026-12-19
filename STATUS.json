@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSTract": {
+    "branch": "develop",
+    "verifiedCommit": "89dbf9f9f16b854dce623cc3eda18c26fec60b38",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --s-tract-bridge, first_hearing.py, check_air_onset.py, check_s_tract.py and first-hearing.md",
+    "checks": "check_s_tract.py isolated eight /s/ joins, mean max 5 ms RMS step 7.88 to 7.17 dB, final millisecond and vowels exact. Eight resumes, partial duet, short, gap and curve probes passed. check_first_hearing.py, check_air_onset.py and check_s_release.py passed. No human listening, external or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next then inspect /se/ vowel rise in phrase 2 of both profiles."
+  },
   "offlineSingingAirOnset": {
     "branch": "develop",
     "verifiedCommit": "3693d1fb81b6a2154a7ae9f295e82170baae2168",
