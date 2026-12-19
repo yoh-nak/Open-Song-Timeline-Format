@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 長音の強弱と語尾
+
+develop · e3a5592bd9205e72b54bf2e2654f3ae620357b15 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の --phrase-v5](../examples/sdk/offline-singing/phrase-v5.md) に既存の発音処理と長音の強弱、ビブラート、休符と曲末に応じた下降を統合。独立母音の 400～600 ms で徐々に揺れを強める。生成と --verify で日西3フレーズ、シンガー交換、35セントの指定カーブ、途中再開、差分合成、比較 WAV を確認。主旋律の 600 ms 前後で1フレーム変更時の最大偏差の変化は約 0.0008 セント。extended 主旋律の語尾40 ms 前の PCM 推定偏差は −12.48、−14.48、−19.63 セント。リンクと併用不可エラーも確認。聴感・実時間は未評価。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_phrase_v5.py phrase-next` を基準に、長音後の短い休符とレガートの境界を測る。
+
 ## 2026-12-20 · 短い弾き音の時刻編集
 
 develop · 60eacdc49baa7baee32bb191a04c36b3347ea7ea · OSTF 6.0.0 offline-singing/0.2。

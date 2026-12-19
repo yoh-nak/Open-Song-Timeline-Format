@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseV5": {
+    "branch": "develop",
+    "verifiedCommit": "e3a5592bd9205e72b54bf2e2654f3ae620357b15",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v5, check_phrase_v5.py, phrase-v5.md, README.md",
+    "checks": "Generated then ran --verify. Two singer assignments, three sustained vowels, PCM pitch estimates, phase probes at 400/500/600 ms and adjacent frames, linear 35-cent curve, suffix audio and partial/reused vs fresh, matched WAVs, incompatible option error and links passed. Listening and real time unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_phrase_v5.py phrase-next. Check short rests and legato connections at the end of a sustained vowel."
+  },
   "offlineSingingTapSpan": {
     "branch": "develop",
     "verifiedCommit": "60eacdc49baa7baee32bb191a04c36b3347ea7ea",
