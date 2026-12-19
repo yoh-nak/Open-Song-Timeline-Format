@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 下声の短い「お」の音量
+
+develop 2a657d809cf183367ad518d61c3d9b96b83f8940 の[接続例](../examples/sdk/offline-singing/connected-lines.md)で check_curved_o.py と check_rising_curves.py、リンクを確認。線形カーブ付き /o/ の前半に最大1 dBの補正。24例中4例で落ち込み縮小、20例で同値。最悪1.4547→0.8532 dB。変更6例で両母音からの再開PCM・状態一致。残り18例はPCM不変。下声・二重唱の比較WAV生成。聴感と実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_curved_o.py curved-next` の上声 /i/ の音量推移を調査。
+
 ## 2026-12-20 短い母音から上行するカーブ
 
 develop 922b3cdb6aa0e3e6bad8c61aa11a8baf23a46448 の [接続例](../examples/sdk/offline-singing/connected-lines.md) で旧版の滑音長と比較。check_rising_curves.py と check_connected_lines.py --verify が成功。40、50、62.5 msの24例で音源の最大音程変化が約25〜50%縮小。100 msの8例は同一。62.5 msで境界両側からの再開PCM・状態一致。音量の落ち込みは最悪1.4443→1.4547 dB。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_rising_curves.py rising-next` を使い40 msの下声を調査。

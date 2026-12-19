@@ -1,4 +1,11 @@
 {
+  "offlineSingingCurvedO": {
+    "branch": "develop",
+    "verifiedCommit": "2a657d809cf183367ad518d61c3d9b96b83f8940",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -vowelarrival3/1, check_curved_o.py, check_rising_curves.py, connected-lines.md",
+    "checks": "Both scripts and guide links passed. In 24 cases, 20 ms RMS dip improved in four, unchanged in 20. Six changed PCM cases resumed exactly at both vowels. Matched lower and duet WAVs. Listening and real time untested.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_curved_o.py curved-next. Investigate upper voice level at the following /i/."
+  },
   "offlineSingingRisingCurves": {
     "branch": "develop",
     "verifiedCommit": "922b3cdb6aa0e3e6bad8c61aa11a8baf23a46448",
