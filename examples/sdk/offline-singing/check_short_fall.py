@@ -1,111 +1,114 @@
-"""Compare brief downward landings after the same marked reattack."""
+"""Measure octave and fifth descents either side of the old 100 ms gate."""
 import base64
+from concurrent.futures import ProcessPoolExecutor
 import json
-from math import log10
+import math
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 
-from check_close_reattack import FLAGS, MARK
-from check_join import rms
-from check_palatal_flow import compare, samples
-from check_stop_ending import suffix
-from check_unison_core import unison
-from check_voice_choices import encode
-from continuous import COMPACT, EXTENDED, render
-from mixed_entries import FULL, SMALL, mapping
-from negotiate import _plan_voice, _project_score, _read_map, run
-from reuse import previous
+from check_e_to_o import (COMPACT, EXTENDED, PROFILES, capabilities, compare, db, encode,
+                          pulse_positions, read_stem, samples, score, suffix, take)
+from continuous import _syllable_slide, render
+from negotiate import _mix_pcm, _mix_plan, _project_score
 
 
-def falling_score(interval, gap=None):
-    song = json.loads(unison(68, 48))
-    clip = song["tracks"][0]["clips"][0]
-    clip["notes"][-1]["pitch"] += interval
-    if gap is not None:
-        lyrics = song["lyrics"]
-        lyrics["phrases"][0]["text"] += " ah"
-        lyrics["units"].append(dict(lyrics["units"][1], id="u.5"))
-        lyrics["alignments"].append(dict(id="link.lead.5", voiceId="voice.lead",
-                                         noteIds=["lead.5"], unitIds=["u.5"]))
-        start = 2124+gap
-        clip["notes"].append(dict(id="lead.5", start=start, duration=240, pitch=64))
-        phones = clip["vocalPerformances"][0]["phonemeEvents"]
-        phones.append(dict(phones[2], id="a.lead.5", unitId="u.5", noteId="lead.5",
-                           start=start, duration=240))
-    return encode(song)
+def descending(bpm, interval):
+    data = json.loads(score("fall"))
+    data["timeline"]["tempoChanges"][1]["bpm"] = bpm
+    for v, track in enumerate(data["tracks"]):
+        notes = track["clips"][0]["notes"]
+        notes[3]["pitch"] = 74-7*v
+        for note in notes[4:]:
+            note["pitch"] = notes[3]["pitch"]-interval
+    return encode(data)
 
 
-def verify(output, interval, singer=FULL, gap=None):
-    score = falling_score(interval, gap)
-    requests, expression = _project_score(score, (), None, False)
-    flags = FLAGS+MARK+["--close-reattack", "--brief-reattack", "--reattack=a.lead.4", "--reattack-core"]
-    caps, policy = mapping(singer+flags)
-    profile, choices = (COMPACT, _read_map(policy)) if singer == SMALL else (EXTENDED, {})
-    job, _ = _plan_voice(requests[0], caps, {}, choices, expression, True, False)
-    result = render(job, caps, profile)
-    states = result["checkpoints"]
-    assert states[6]["frame"] == 114000
-    edge = 114000-job["pcm"]["startFrame"]
-    data = base64.b64decode(result["audio"])
-    part = suffix(job, states[6], 6)
-    resumed = render(part, caps, profile)
-    assert base64.b64decode(resumed["audio"]) == data[2*edge:]
-    assert resumed["checkpoints"] == states[6:]
-    control = render(part, dict(caps, shortFallLanding=False), profile)
-    old = data[:2*edge]+base64.b64decode(control["audio"])
-    assert old[:2*(edge+288)] == data[:2*(edge+288)]
-    assert old[2*(edge+1812):] == data[2*(edge+1812):]
-    if gap is not None:
-        assert states[7]["frame"] == 118200+gap*50
-        assert not any(data[2*(edge+4200):2*(edge+4200+gap*50)])
-        assert control["checkpoints"] == states[6:]
-    if interval >= -2 or gap == 0:
-        assert old == data
-        return 0.
-    pair = [samples(pcm) for pcm in (old, data)]
-
-    def excess(x):
-        def db(t):
-            i = edge+48*t
-            return 20*log10(rms(x[i-240:i+240]))
-        return max(db(t) for t in range(12, 31))-db(39)
-
-    a, b = map(excess, pair)
-    name = "compact" if singer == SMALL else "extended"
-    print(name, interval, gap, round(a, 3), round(b, 3), flush=True)
-    assert 0 <= b <= a
-    if gap is None or gap >= 12:
-        assert a-b > .15
-    if interval == -7 and gap in (None, 96):
-        if gap is not None:
-            name += "-rest"
-        (output/f"{name}.ostf").write_bytes(score)
-        end = edge+4200 if gap is None else edge+21000
-        compare(output/f"{name}.wav", [x[edge-19200:end] for x in pair])
-    return a-b
+def pitches(result, name):
+    job, states, pcm = result
+    phase = pulse_positions(job, pcm, name)
+    start, edge = [s["frame"]-job["pcm"]["startFrame"] for s in states[7:9]]
+    return [69+12*math.log2(((phase[i]-phase[i-1]) % 1)*48000/440)
+            for i in range(start+(edge-start)//2, edge+1)]
 
 
-def verify_mix(root):
-    cmd = FULL+FLAGS+MARK+["--close-reattack", "--brief-reattack", "--reattack=a.lead.4", "--reattack-core"]
-    for label, interval in (("base", -5), ("edit", -7), ("fresh", -7)):
-        song = json.loads(unison(68, 48))
-        song["tracks"][0]["clips"][0]["notes"][-1]["pitch"] += interval
-        reports = run(encode(song), root/label, FULL+FLAGS, routes={"voice.lead": cmd},
-                      strict=True, mix=True, reuse=root/"base" if label == "edit" else None)
-        if label == "edit":
-            assert [r["mode"] for r in reports] == ["partial", "reused"]
-    assert previous(root/"base", 1)[1] == previous(root/"edit", 1)[1]
-    assert previous(root/"edit", 0) == previous(root/"fresh", 0)
-    mix = (root/"edit/mix.wav").read_bytes()
-    assert mix == (root/"fresh/mix.wav").read_bytes() != (root/"base/mix.wav").read_bytes()
+def guards():
+    # One-frame gate edits in the engine clock, independent of score rounding.
+    def approach(left, right, *, gap=0, delta=-12, curves=()):
+        a = dict(id="a", startFrame=-left, endFrame=0, midi=74)
+        b = dict(id="b", startFrame=gap, endFrame=gap+right, midi=74+delta)
+        def event(note, symbol):
+            return dict(note, resolvedNoteId=note["id"], unit_id=note["id"], alphabet="ipa", symbol=symbol)
+        return _syllable_slide(event(a, "e"), event(b, "o"), {"a": a, "b": b},
+                               curves, {"e", "o"}, brief=True)[0]
+
+    for side in (0, 1):
+        def length(n):
+            return approach(n, 6000) if side == 0 else approach(6000, n)
+        assert [length(n) for n in (4799, 4800, 4801)] == [1599, 1600, 1600]
+        assert length(1920) == 0
+        assert all(length(n) <= length(n+1) for n in range(1920, 4801))
+    for option in (dict(gap=1), dict(delta=-13), dict(delta=0), dict(curves=("a",)), dict(curves=("b",))):
+        assert approach(3840, 3840, **option) == 0
+
+
+def check(args):
+    root, name, interval = args
+    caps = capabilities((COMPACT if name == "compact" else EXTENDED)+["--phrase-v3"])
+    old = dict(caps)
+    assert old.pop("shortVowelSlide")
+    old["engineId"] = old["engineId"].replace("-shortslide/1", "/1")
+    for bpm in (250, 201, 200, 320):
+        requests, _ = _project_score((root/f"{interval}-{bpm}.ostf").read_bytes(), (), None, False)
+        stems = []
+        for request in requests:
+            before, after = [take(request, c, name) for c in (old, caps)]
+            stems.append((before, after))
+            job, states, pcm = after
+            assert before[0]["pcm"] == job["pcm"] and before[0]["phonemes"] == job["phonemes"]
+            start, edge = [s["frame"]-job["pcm"]["startFrame"] for s in states[7:9]]
+            assert edge-start == round(960000/bpm)
+            if bpm == 200:
+                assert before[2] == pcm
+                continue
+            a, b = pitches(before, name), pitches(after, name)
+            goal = job["notes"][4]["midi"]
+            assert abs(a[-2]-goal-interval) < .001 and abs(a[-1]-goal) < .001
+            assert abs(b[0]-goal-interval) < .001 and abs(b[-1]-goal) < .001
+            steps = [100*(p-q) for p, q in zip(b, b[1:])]
+            assert min(steps) > -1e-6 and max(steps) < 4
+            # The overlap level pass can reach back before the pitch ramp.
+            # The first half of /e/ remains exact, and its pitch holds
+            # through the first two thirds.
+            mid = start+(edge-start)//2
+            assert before[2][:2*mid] == pcm[:2*mid]
+            assert max(abs(p-goal-interval) for p in b[:(edge-start)//6]) < .001
+            assert max(map(abs, samples(pcm))) < 32767
+            print(name, interval, bpm, job["voice"]["id"], round(max(steps), 3), flush=True)
+            if bpm == 250:
+                for i in (7, 8):
+                    part = suffix(job, states[i], i)
+                    reply = render(part, caps, PROFILES[name])
+                    offset = states[i]["frame"]-job["pcm"]["startFrame"]
+                    assert base64.b64decode(reply["audio"]) == pcm[2*offset:]
+                    assert reply["checkpoints"] == states[i:]
+        if bpm == 250:
+            takes = []
+            for voices in zip(*stems, strict=True):
+                plan = _mix_plan([(None, v[0]) for v in voices])
+                takes.append(samples(_mix_pcm(plan, voices)))
+            path = root/f"{name}-{interval}.wav"
+            compare(path, takes)
+            pair = read_stem(path)
+            n = len(takes[0])
+            assert abs(db(pair[:n])-db(pair[-n:])) < .001
 
 
 if __name__ == "__main__":
-    output = Path(sys.argv[1])
-    output.mkdir(parents=True, exist_ok=False)
-    for interval in (-5, -7, -9, -2, 7):
-        verify(output, interval)
-    verify(output, -7, SMALL)
-    with TemporaryDirectory() as temp:
-        verify_mix(Path(temp))
+    guards()
+    target = Path(sys.argv[1])
+    target.mkdir(parents=True)
+    for interval in (7, 12):
+        for bpm in (200, 201, 250, 320):
+            (target/f"{interval}-{bpm}.ostf").write_bytes(descending(bpm, interval))
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        list(pool.map(check, [(target, name, n) for n in (12, 7) for name in ("compact", "extended")]))

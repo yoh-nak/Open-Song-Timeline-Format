@@ -2748,7 +2748,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 lift_out = ((low_carry or upper_carry) and marked and not extended_fall
                             and glide >= LEGATO_FRAMES)
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
-                brief = (caps.get("briefSlide") and symbol in vowels and following["symbol"] in vowels
+                brief = ((caps.get("briefSlide") or caps.get("shortVowelSlide"))
+                         and symbol in vowels and following["symbol"] in vowels
                          and following["id"] not in repeat_ids)
                 pair = {symbol, following["symbol"]}
                 if brief and ((caps.get("briefFrontSlide") and pair == {"i", "y"})
@@ -5544,6 +5545,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, vowelLevel=True)
         if args.syllable_slide:
             caps["vowelSlideLevel"] = True
+            if not args.close_join:
+                # Keep the existing close-vowel handoff independent. Plain
+                # vowels can use the same duration ramp without that filter.
+                caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortslide/1",
+                            shortVowelSlide=True)
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))
