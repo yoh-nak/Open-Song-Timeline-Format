@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRepeatedTaps": {
+    "branch": "develop",
+    "verifiedCommit": "f1f4e59bceac79931bc58a9954a4d0acac73ac5f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-approach",
+    "guide": "examples/sdk/offline-singing/repeated-taps.md",
+    "checks": "check_repeated_taps.py end to end, 120 to 60 BPM, duration sweep, eight boundaries in two voices, curved pitch control, checkpoint and partial edit equality, three RMS pairs reproduced byte-for-byte, guide links.",
+    "result": "Third lead tap approach 2.90 to 1.32 dB rise. Three of eight boundaries changed. Fourth note E4 to F sharp 4 resumed at 24000, checked 6672 overlapping frames and reused harmony. Fresh PCM, states and mix matched.",
+    "unverified": "Listening, general language coverage, external engines, conversions and real time. Optional renderer with 768 extra lookahead frames and one state byte. No default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_repeated_taps.py repeated-demo. Examine the isolated initial tap without a preceding vowel across onset lengths."
+  },
   "offlineSingingTapRelease": {
     "branch": "develop",
     "verifiedCommit": "e18e8580779ec01746448335ae604c29f064054c",
