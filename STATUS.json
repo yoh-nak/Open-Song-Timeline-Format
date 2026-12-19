@@ -1,4 +1,11 @@
 {
+  "offlineSingingNiRange": {
+    "branch": "develop",
+    "verifiedCommit": "1503a94b5632460d3f1cf0c5effe7cdecd45b680",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --ni-range, check_ni_range.py, check_n_fundamental.py and phrase-v6.md. Optional example only.",
+    "checks": "Six final renders and --verify. Two singer assignments, eight matched WAVs, 18 probes, two resume points per voice, written curves, partial vs fresh. MIDI 85/86 maximum adjacent 8 ms RMS step (2 ms hop) fell from 3.62–5.16 dB to 1.38–1.45 dB. Slight increases at 88 and 89. CLI dependency and guide links checked. No human ratings, external engine or realtime evaluation.",
+    "next": "Inspect examples/sdk/offline-singing/blind_phrase.py and check_blind_phrase.py for a blinded comparison across full phrases, including intact lower-register controls."
+  },
   "offlineSingingNiBalance": {
     "branch": "develop",
     "verifiedCommit": "aec793a2ba673113e3225e915c3fa6087d401e1a",

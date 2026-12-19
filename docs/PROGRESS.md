@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 高い「に」の共鳴上限と音量の立ち上がり
+
+develop `1503a94b5632460d3f1cf0c5effe7cdecd45b680` · OSTF 6.0.0 offline-singing/0.2 · [測定と比較手順](../examples/sdk/offline-singing/phrase-v6.md)。任意の --ni-range で共鳴上限を歌手の第2フォルマントに合わせ、鼻音の長さに応じて対数振幅で立ち上げる。最初の試作では急変が前に移り、測定開始を境界前78 msまで拡大。最終6回の合成で MIDI 85・86 の音量変化の最大値が3.62〜5.16 dBから1.38〜1.45 dBになった。単音節18条件、歌手交換、比較8本、指定カーブ、両音素での再開と差分合成を確認。MIDI 88・89では最大約0.022 dB増加。聴感、外部エンジン、リアルタイムは未評価。次は `Get-Content examples/sdk/offline-singing/blind_phrase.py` で既存の試聴手順を調べ、低音域の対照を含むフレーズ比較に進む。
+
 ## 2026-12-20 · 高い「に」で歌手ごとに第3倍音を調整
 
 develop `aec793a2ba673113e3225e915c3fa6087d401e1a` · OSTF 6.0.0 offline-singing/0.2 · [測定と比較手順](../examples/sdk/offline-singing/phrase-v6.md)。任意の --ni-balance は内部状態 +close-join/3 で鼻音からの引き継ぎを識別。6回合成し、音域調整後に両音素での再開を全4声部で照合。下声 compact の MIDI 80 で境界の第3倍音対基本音比が +2.50 から −2.53 dB。ほか3声部は同一。比較11本、旧設定4声部、差分更新、指定カーブ、単音節22条件を確認。MIDI 77〜84では境界前24 msから後120 msまで第3倍音が基本音を下回る。76・85では突出が残る。聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_ni_balance.py OUT --verify` で MIDI 85 の共鳴周波数上限と音量の急変を調べる。
