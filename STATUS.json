@@ -1,4 +1,11 @@
 {
+  "offlineSingingOIHandoff": {
+    "branch": "develop",
+    "verifiedCommit": "1b926f6ad82241b083eba78da73f5004f13cfcf2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curved-oi-level, check_oi_handoff.py and connected-lines.md",
+    "checks": "Matrix and host edit cases executed separately. 7 upper dips reduced, all 12 lower stems identical. Exact resumes at o/i/a for changed stems, host full fallback and partial edit with lower reuse matched fresh results. Guide links passed. Listening and real time untested.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_oi_handoff.py oi-next. Check longer /i/ recovery at 62.5 ms and nearby pitches."
+  },
   "offlineSingingCurvedO": {
     "branch": "develop",
     "verifiedCommit": "2a657d809cf183367ad518d61c3d9b96b83f8940",

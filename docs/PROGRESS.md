@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 上声「お→い」の音量と再開
+
+develop 1b926f6ad82241b083eba78da73f5004f13cfcf2 の [接続例](../examples/sdk/offline-singing/connected-lines.md) で check_oi_handoff.py の24例とホスト編集2例を分けて実行。上声7例で落ち込み縮小、下声12例はPCM不変。変更例は /o i a/ 各開始からの再合成が全合成に一致。先読み33888フレームの短い導入では主声を全合成、長い導入では差分合成、いずれも下声再利用で新規全合成とPCM・状態・ミックス一致。リンク確認済み。聴感と実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_oi_handoff.py oi-next` を基に62.5 msと周辺音高で補正の減衰を確認。
+
 ## 2026-12-20 下声の短い「お」の音量
 
 develop 2a657d809cf183367ad518d61c3d9b96b83f8940 の[接続例](../examples/sdk/offline-singing/connected-lines.md)で check_curved_o.py と check_rising_curves.py、リンクを確認。線形カーブ付き /o/ の前半に最大1 dBの補正。24例中4例で落ち込み縮小、20例で同値。最悪1.4547→0.8532 dB。変更6例で両母音からの再開PCM・状態一致。残り18例はPCM不変。下声・二重唱の比較WAV生成。聴感と実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_curved_o.py curved-next` の上声 /i/ の音量推移を調査。
