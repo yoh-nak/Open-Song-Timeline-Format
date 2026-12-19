@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 二声の母音末尾から次の鼻音へ
+
+develop 210653e310b9c89b0ddc233ae9ad44b3bff77325 · OSTF 6.0.0 offline-singing/0.2
+
+[比較例](../examples/sdk/offline-singing/check_phrase_balance.py) の生成と --verify を実行。--linked-unison の固定60 msの戻しを減衰に追従させ、末尾の上昇が mi で1.891 → 0.811 dB、no で1.341 → 0.367 dB。次の子音以降は一致。配役交換、差分と全体の一致、A/B 6本のRMS差0.001 dB未満、リンクを確認。聴感未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_phrase_balance.py linked-next` を実行し、各声部の mano の /m/ から /a/ への音量と音程を測る。
+
 ## 2026-12-20 · 長音後の二声の歌い出し
 
 develop 273761b55e4c7d0a64e09c103881799da5c67e07 · OSTF 6.0.0 offline-singing/0.2

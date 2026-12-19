@@ -1,4 +1,11 @@
 {
+  "offlineSingingLinkedRelease": {
+    "branch": "develop",
+    "verifiedCommit": "210653e310b9c89b0ddc233ae9ad44b3bff77325",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_balance.py, check_phrase_balance.py, phrase-v5.md. Adaptive gain release in --linked-unison.",
+    "checks": "Generated fresh renders and ran --verify on both assignments and partial/reused vs fresh. Checked six matched release WAVs, unchanged following consonants, flat and recovered tails, guide links and git diff --check. No listening, external engines or real-time checks.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_phrase_balance.py linked-next. Measure individual /m/ to /a/ attacks and pitch continuity before changing the voice synthesis."
+  },
   "offlineSingingLinkedUnison": {
     "branch": "develop",
     "verifiedCommit": "273761b55e4c7d0a64e09c103881799da5c67e07",
