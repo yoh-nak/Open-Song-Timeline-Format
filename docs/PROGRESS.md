@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[持続母音の帯域補正](../examples/sdk/offline-singing/balanced-hold.md) を develop a2978cd41 で検証。前回見送った4条件の音量差が縮小。E5の mo は補正量を半分にして8.41→6.26 dB。主声の最終音をF♯5に変更すると補正が外れ、差分と全体の出力が一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_balanced_hold.py hold-demo を実行後、位相と帯域補正の組み合わせを音域別に比較する。
+
 [ユニゾンの5母音と3音域](../examples/sdk/offline-singing/unison-vowels.md) を develop c8a4e7b07 で検証。スペイン語の単音節15条件、位相4候補ずつを合成。3帯域の最大偏差を増やさずに11条件で音量差が縮小。4条件は元の音を維持。再解析結果が一致し、比較WAV24本の音量と長さを確認。連続歌唱と聴感は未評価。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_unison_vowels.py vowel-demo を実行後、E5の mi・mo・mu とG4の ma のうなりを調べる。
 
 [持続ユニゾンの位相選択](../examples/sdk/offline-singing/unison-phase.md) を develop c489b85ff で検証。G4の /i/ でビブラート3設定、位相4候補を比較。下声5.75 Hzでは母音の音量差11.38→4.11 dB、母音試聴補正を加えると2.31 dB。短三度を除外。主声の最終音編集は全体合成と一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_unison_phase.py unison-demo を実行後、ほかの母音と音域を検証する。
