@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRestNasalSlide": {
+    "branch": "develop",
+    "verifiedCommit": "93da419a8c4b996538a7dff3216142f805df9619",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --rest-nasal-slide",
+    "guide": "examples/sdk/offline-singing/rest-nasal-slide.md",
+    "checks": "125 BPM, 48 kHz, 28 /na/ notes. Stable vowel PCM period estimates within 0.1 cent, 8 exact resumes, compact partial/reused mix equals fresh. Separate compact lead curve and phrase guards passed. Four RMS-matched WAVs of 4.44 s. No listening, /m/, external engines, conversion or real-time tests.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_nasal_slide.py rest-na-demo then test /m/ across language and tempo changes."
+  },
   "offlineSingingShortNa": {
     "branch": "develop",
     "verifiedCommit": "386daf953a841ee7a3477ba32c1a5471165e362a",
