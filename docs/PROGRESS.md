@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 「させ」反復の音程と強弱
+
+develop 8d47b6eb6 の [二重唱](../examples/sdk/offline-singing/repeated-s.md) で check_s_inflection.py と check_repeated_s.py が通過。任意の --s-inflection で息の状態に応じた入りを追加。2音源各2声、6音の母音中央で指定周期付近の推定誤差は最大0.22セント。休符、120→100 BPM、明示した0セントのカーブ、途中再開と移調後の差分ミックスを確認。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_inflection.py sa-se-next を基準に多言語フレーズで母音と音価を変えて検証する。
+
 ## 短い /s/ に続く母音と休符
 
 develop 591b9d345 の [比較例](../examples/sdk/offline-singing/s-onset-level.md) で check_brief_s_onset.py と check_s_onset_level.py が通過。3音源と5母音、休符0、4、30 msの抜粋で母音長30、50 msの90条件で入りの音量差が縮小。90 msの45条件はPCM一致。「かさ」の休符追加は主旋律全体を再合成し、2音目の移調は部分合成で全体合成と一致。コーラス再利用、無音、途中再開を確認。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_s_onset.py brief-entry-next を基準に反復音節を含むフレーズの音量と音程を調べる。

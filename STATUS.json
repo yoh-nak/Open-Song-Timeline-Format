@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSInflection": {
+    "branch": "develop",
+    "verifiedCommit": "8d47b6eb6fa787547a3a1cbfbdc92eba3577fc5b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --s-inflection, check_s_inflection.py and repeated-s.md",
+    "checks": "check_s_inflection.py and check_repeated_s.py passed. Two profiles, two voices, six notes, 120 to 100 BPM. Oscillator arrival, local PCM pitch, rests, zero-cent curve bypass, resumed and pitch-edited mixes checked. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_inflection.py sa-se-next then check mixed-language phrasing with different vowels and note lengths."
+  },
   "offlineSingingBriefSOnset": {
     "branch": "develop",
     "verifiedCommit": "591b9d345cf1388ce30ce2ea980dc81b6250d9d3",
