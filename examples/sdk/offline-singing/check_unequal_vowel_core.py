@@ -58,7 +58,8 @@ def check(args):
     old = dict(caps)
     assert old.pop("earlyVowelCore")
     assert old.pop("shortOI")
-    old["engineId"] = old["engineId"].replace("-quickcore2-shortoi", "-quickcore")
+    assert old.pop("shortOIBalance")
+    old["engineId"] = old["engineId"].replace("-quickcore2-shortoi2", "-quickcore")
     assert old["engineId"] != caps["engineId"]
 
     def requests(left, right):

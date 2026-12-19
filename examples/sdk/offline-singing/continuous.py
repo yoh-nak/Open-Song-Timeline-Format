@@ -1934,6 +1934,36 @@ def _level_e_to_o(audio, end, duration, glide, interval, destination):
         _ease_rising_o(audio, end, destination, strength)
 
 
+def _balance_short_oi(audio, end, duration, lost, mixed):
+    """Restore part of a measured mixing loss inside the second half of /o/."""
+    half = duration//2
+    if half < 3 or lost <= 0 or mixed <= 0:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*(end-duration))
+    tail = x[-half:]
+    before = sum(y*y for y in x[:half])
+    after = sum(y*y for y in tail)
+    if after >= before or not after:
+        return
+    # Limit recovery to half the smaller of the observed drop and the
+    # estimated cancellation. Solve the energy of (1 + gain*w) * tail.
+    recovery = .5*min(before-after, after*lost/mixed)
+    # Preserve the nucleus and the exact sample at the handoff to /i/.
+    span = duration//3
+    tail = tail[-span:]
+    weights = [math.sin(math.pi*i/(span-1))**2 for i in range(span)]
+    linear = sum(w*y*y for w, y in zip(weights, tail))
+    square = sum((w*y)**2 for w, y in zip(weights, tail))
+    if not linear:
+        return
+    gain = recovery/(linear+math.sqrt(linear*linear+square*recovery))
+    gain = min(gain, 10**(1.5/20)-1, 32767/max(map(abs, tail))-1)
+    if gain <= 0:
+        return
+    for i in range(1, span-1):
+        struct.pack_into("<h", audio, 2*(end-span+i), round(tail[i]*(1+gain*weights[i])))
+
+
 def _tame_overlap(audio, end, length, amount):
     """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
     start = end-length
@@ -2489,6 +2519,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         reduction = attenuation
         transition = vowel_ahead
         rounded_core = 0.
+        rounded_loss = rounded_mix = 0.
         resonance_ramp = RATE*.030
         next_attenuation = None
         blend_vowels = False
@@ -3845,7 +3876,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 oz1, oz2 = oa2*oz1-ob2*oz2+oc2*pulse, oz1
                 ow1, ow2 = oa3*ow1-ob3*ow2+oc3*pulse, ow1
                 steady = 3.4*(oy1+.7*oz1+.4*ow1)
-                rounded_delta = rounded_core*_ease((stop-1-frame)/(.5*(stop-start)))*(steady-sample)
+                share = rounded_core*_ease((stop-1-frame)/(.5*(stop-start)))
+                rounded_delta = share*(steady-sample)
+                if caps.get("shortOIBalance") and frame >= stop-(stop-start)//2:
+                    # Weighted input power minus the power of the mixture.
+                    rounded_loss += share*(1-share)*(steady-sample)**2
+                    rounded_mix += (sample+rounded_delta)**2
             if detail:
                 sample = (sample + 3.4*1.8*detail*(.7*z1 + .4*w1))/(1+.12*detail)
             if frame < start + opening_frames:
@@ -4292,6 +4328,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _bridge_release(audio, stop-origin, burst_span)
             if symbol == "t" and caps.get("tBurstBalance"):
                 _balance_t_burst(audio, stop-origin, burst_span)
+        if rounded_loss:
+            _balance_short_oi(audio, stop-origin, stop-start, rounded_loss, rounded_mix)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -5592,8 +5630,8 @@ if __name__ == "__main__":
                 caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortslide2/1",
                             shortVowelSlide=True, quickVowelSlide=True)
                 if not (args.vowel_core or args.short_vowels):
-                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-quickcore2-shortoi/1",
-                                quickVowelCore=True, earlyVowelCore=True, shortOI=True)
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-quickcore2-shortoi2/1",
+                                quickVowelCore=True, earlyVowelCore=True, shortOI=True, shortOIBalance=True)
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))

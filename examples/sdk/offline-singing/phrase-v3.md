@@ -199,10 +199,35 @@ unchanged       | retain → fade out | unchanged
 | 12 | −1.79 → −20.38 | −1.55 → −25.44 | −1.89 → −20.05 | −1.99 → −27.33 |
 | 14 | −4.19 → −8.74 | −3.51 → −7.85 | −5.83 → −10.05 | −4.39 → −9.07 |
 
-**日本語**　v3 で /i/ へ移る直前の短い /o/ に、同じ声帯振動から作った /o/ の響きを重ね、後半で消す。表は /o/ の開始時点の状態から160 msに延ばした基準音に対する中央3分の1の相対波形誤差。数値が低いほど基準に近い。5・16 msの対照、前後のPCMと再開状態は一致。補正区間のRMS差は−0.96〜+0.43 dB。`compact-m-10.wav` と `extended-s-12.wav` は全体の音量を合わせた旧→新。明瞭度と自然さは未試聴。
+**日本語**　v3 で /i/ へ移る直前の短い /o/ に、同じ声帯振動から作った /o/ の響きを重ね、後半で消す。表は /o/ の開始時点の状態から160 msに延ばした基準音に対する中央3分の1の相対波形誤差。数値が低いほど基準に近い。5・16 msの対照、前後のPCMと再開状態は一致。補正区間のRMS差は−0.83〜+0.43 dB。`compact-m-10.wav` と `extended-s-12.wav` は全体の音量を合わせた旧→新。明瞭度と自然さは未試聴。
 
-**English**　Before /i/, v3 adds a parallel /o/ resonance driven by the same pulses and fades it out over the second half of the short /o/. The table gives middle-third error energy relative to a 160 ms /o/ extended from the same onset state. Lower is closer. The 5 and 16 ms controls, surrounding PCM and checkpoints matched. Local RMS changed by −0.96 to +0.43 dB. Hear matched old then new in `compact-m-10.wav` and `extended-s-12.wav`. Intelligibility and naturalness unassessed.
+**English**　Before /i/, v3 adds a parallel /o/ resonance driven by the same pulses and fades it out over the second half of the short /o/. The table gives middle-third error energy relative to a 160 ms /o/ extended from the same onset state. Lower is closer. The 5 and 16 ms controls, surrounding PCM and checkpoints matched. Local RMS changed by −0.83 to +0.43 dB. Hear matched old then new in `compact-m-10.wav` and `extended-s-12.wav`. Intelligibility and naturalness unassessed.
 
-**Español**　Antes de /i/, v3 añade una resonancia paralela de /o/ con los mismos pulsos y la desvanece en la segunda mitad de /o/. La tabla mide el error relativo del tercio central frente a una /o/ de 160 ms desde el mismo estado inicial. Un valor menor indica mayor similitud. Coincidieron los controles de 5 y 16 ms, el PCM circundante y los estados de reanudación. El RMS local varió entre −0,96 y +0,43 dB. `compact-m-10.wav` y `extended-s-12.wav` presentan primero la versión anterior con niveles globales igualados. Falta evaluar claridad y naturalidad.
+**Español**　Antes de /i/, v3 añade una resonancia paralela de /o/ con los mismos pulsos y la desvanece en la segunda mitad de /o/. La tabla mide el error relativo del tercio central frente a una /o/ de 160 ms desde el mismo estado inicial. Un valor menor indica mayor similitud. Coincidieron los controles de 5 y 16 ms, el PCM circundante y los estados de reanudación. El RMS local varió entre −0,83 y +0,43 dB. `compact-m-10.wav` y `extended-s-12.wav` presentan primero la versión anterior con niveles globales igualados. Falta evaluar claridad y naturalidad.
 
-**简体中文**　v3 在 /i/ 前用同一组声门脉冲并行生成 /o/ 的共振，在短 /o/ 的后半段淡出。表中为中间三分之一的相对波形误差，参考音从相同起始状态延长到 160 ms。数值越低越接近参考。5 和 16 ms 的对照、前后 PCM 及续合成状态均一致。局部 RMS 变化为 −0.96 至 +0.43 dB。`compact-m-10.wav` 和 `extended-s-12.wav` 已匹配整体音量，先旧后新。清晰度和自然度尚待试听。
+**简体中文**　v3 在 /i/ 前用同一组声门脉冲并行生成 /o/ 的共振，在短 /o/ 的后半段淡出。表中为中间三分之一的相对波形误差，参考音从相同起始状态延长到 160 ms。数值越低越接近参考。5 和 16 ms 的对照、前后 PCM 及续合成状态均一致。局部 RMS 变化为 −0.83 至 +0.43 dB。`compact-m-10.wav` 和 `extended-s-12.wav` 已匹配整体音量，先旧后新。清晰度和自然度尚待试听。
+
+## /o/ · shortoi2
+
+[check_inner_o_balance.py](check_inner_o_balance.py) · `python examples/sdk/offline-singing/check_inner_o_balance.py balance-demo`
+
+~~~text
+/e/           /o/ 12 ms · 576 frames            /i/
+              |    first half   |   last half   |
+              |  unchanged 384 frames |  gain   | unchanged
+~~~
+
+| 12 ms /o/ · RMS second half − first half | shortoi | shortoi2 |
+| --- | ---: | ---: |
+| compact lead | −1.500 dB | −1.128 dB |
+| compact lower | −0.934 dB | −0.524 dB |
+| extended lead | −1.990 dB | −1.441 dB |
+| extended lower | −1.515 dB | −1.094 dB |
+
+**日本語**　2つの共振音が打ち消し合い、かつ /o/ 後半が前半より弱い場合だけ、最後の3分の1を最大1.5 dB補う。8〜14 msの16例中13例で落ち込みが減り、3例はPCM一致。5・16 msの対照8例も一致。表は母音内の音量差。`extended-s-12.wav` などは全体の音量を合わせ、今回の補正だけを切り替えた旧→新の比較。自然さは未試聴。
+
+**English**　When the resonances partially cancel and the second half of /o/ is quieter, lift only the final third by at most 1.5 dB. The drop decreased in 13 of 16 cases at 8–14 ms. Three others and eight controls at 5 and 16 ms matched exactly. The table measures level differences within /o/. RMS-matched pairs such as `extended-s-12.wav` isolate this correction, original first. Listening pending.
+
+**Español**　Si las resonancias se cancelan parcialmente y la segunda mitad de /o/ es más débil, se eleva solo el último tercio hasta 1,5 dB. La caída disminuyó en 13 de 16 casos de 8–14 ms. Los otros tres y ocho controles de 5 y 16 ms coincidieron exactamente. La tabla mide el cambio dentro de /o/. Los pares como `extended-s-12.wav` aíslan la corrección con niveles globales igualados, primero la versión anterior. Falta la escucha.
+
+**简体中文**　仅当两路共振部分抵消且 /o/ 后半段较弱时，将最后三分之一的电平最多提升 1.5 dB。8–14 ms 的 16 例中有 13 例降幅减小，另 3 例和 5、16 ms 的 8 个对照波形完全一致。表中为 /o/ 内部的电平差。`extended-s-12.wav` 等文件仅对比这项补偿，已匹配整体电平，先旧后新。尚待试听。

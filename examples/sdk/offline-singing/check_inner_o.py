@@ -31,7 +31,8 @@ def check(args):
     caps = capabilities((COMPACT if name == "compact" else EXTENDED)+["--phrase-v3"])
     old = dict(caps)
     assert old.pop("shortOI")
-    old["engineId"] = old["engineId"].replace("-shortoi", "")
+    assert old.pop("shortOIBalance")
+    old["engineId"] = old["engineId"].replace("-shortoi2", "")
     assert old["engineId"] != caps["engineId"]
     for symbol, ms in CASES:
         requests, _ = _project_score((root/f"{symbol}-{ms}.ostf").read_bytes(), (), None, False)
