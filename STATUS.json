@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingVida": {
+    "branch": "develop",
+    "verifiedCommit": "bda2a1b4f55796fb51e67bee2323c262df4ba0bd",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --brief-b-support",
+    "guide": "examples/sdk/offline-singing/vida.md",
+    "checks": "check_vida.py end to end. Four reproducible RMS pairs, seven pitches per lead, explicit JA /u/ alternative, ES boundary, phase, nine resumes, partial edit and lower reuse vs fresh, guards, invalid CLI and guide links.",
+    "result": "Brief /i/ +3.04 and +4.54 dB, lower and following PCM unchanged. Compact MIDI 72 still −19.46 dBFS. No listener ratings, external engine or real-time checks.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vida.py vida-demo then investigate the remaining high /i/ dip across releases and pitches."
+  },
   "offlineSingingManabi": {
     "branch": "develop",
     "verifiedCommit": "6f3be1cee4186aa2412d6622b425f3b59de20ae1",
