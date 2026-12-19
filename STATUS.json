@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseV2": {
+    "branch": "develop",
+    "verifiedCommit": "b4602b528ce959e2c6e21ad1d84399f87dfeed7b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v2 and check_phrase_v2.py",
+    "checks": "Three Japanese/Spanish lines, two tempo maps and both singer assignments. Verified 42 phones and 3 curves per stem, 12 RMS-matched pairs, explicit flags versus incremental edit, v1 regression. Lower nasal entry step decreased but internal rise increased at fast tempo. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_v2.py lines-demo then investigate the faster lower-voice falling /no/ rise without disturbing pitch or the entry"
+  },
   "offlineSingingLinkedNo": {
     "branch": "develop",
     "verifiedCommit": "82d1b906794aa18063d49097a64d60375fd63381",

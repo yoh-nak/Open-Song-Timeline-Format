@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 3行の日西混在歌唱
+
+develop `b4602b528ce959e2c6e21ad1d84399f87dfeed7b` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/phrase-v2.md)。`examples/sdk/offline-singing/check_phrase_v2.py` の生成、照合、編集試験を実行。テンポ表2種類と両シンガー配置で先行96ティック、各声部42音素、3本のカーブ、休符、開始位置と長さを確認。12比較の RMS 差は0.001 dB未満。3行目の主声部編集で下声部を再利用し個別指定の全体合成と一致。v1回帰試験と両バージョン同時指定の拒否も確認。速い下声部では最初の /n/ の入口の段差が減る一方、内部の最大上昇が2.64→3.74 dB、交替時2.68→3.66 dB。聴感未評価。次は `python examples/sdk/offline-singing/check_phrase_v2.py lines-demo` でこの下行部分を調べる。
+
 ## 2026-12-19 上行する /no/ の音量と音程
 
 develop `82d1b906794aa18063d49097a64d60375fd63381` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/linked-no.md)。`examples/sdk/offline-singing/check_linked_no.py` で主声部の5半音上行と下声部の7半音下行を確認。30 msの鼻音で既存の音程移行と共鳴補正を適用し、追加処理の有無で比較。4条件で隣接5 ms窓の最大上昇が4.354～6.278 dBから3.611～5.246 dBに縮小。位相、母音、下声部は追加処理前と一致。先読み30048フレーム内の編集は主声部全体、末尾の上行音型の編集は差分で再合成し、いずれも下声部再利用で全体合成と一致。単独フラグの拒否も確認。聴感は未評価。次は `python examples/sdk/offline-singing/check_linked_no.py no-demo` の設定を長い多言語の歌唱で試す。
