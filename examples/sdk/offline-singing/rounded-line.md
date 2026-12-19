@@ -122,3 +122,37 @@ English · Listen to the fall into 雨 and the immediate rise. With --syllable-s
 Español · Escucha el descenso hacia 雨 y la subida inmediata. Al añadir --syllable-slide a las opciones anteriores, los pasos de 1 a 3 semitonos con ambas notas en MIDI 73 o superior reciben una transición de hasta 10 ms, limitada a un tercio de la nota más corta. El refuerzo vuelve al tratamiento habitual entre 50 y 62,5 ms. La última tabla mide grupos aislados de tres notas. Falta evaluar la naturalidad de oído.
 
 简体中文 · 请听滑向“雨”时的下行和紧接着的上行。上述设置加上 --syllable-slide 后，若两音均为 MIDI 73 及以上且相差 1 至 3 个半音，则补充最长 10 毫秒的过渡，不超过较短元音时长的三分之一。较短元音时长从 50 增至 62.5 毫秒时，基频衔接恢复常规处理。下表来自单独的三音测量。尚未试听评估自然度。
+
+### /i/ ↔ /u/ · [check_back_join.py](check_back_join.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_back_join.py back-demo
+~~~
+
+~~~text
+back.ostf · compact-wide · MIDI 81 · 48 kHz
+frame       108000          111600         112800          117000
+            | sí · /i/      | ou · /u/     | y · /i/        |
+                 75 ms           25 ms         87.5 ms
+back.wav · RMS matched
+0.30 s · ou control                  1.40 s · ou backjoin
+8 ms RMS · −12…+12 ms · 2 ms step · max − min (dB)
+i → u       2.942 → 2.942
+u → i       9.843 → 3.681
+
+MIDI 73…83 · mean of 22 edge ranges per row (dB)
+profile         ou       control     backjoin     ↓    =    ↑
+extended        25 ms      5.156       3.000     14    8    0
+extended        50 ms      4.174       2.252     14    8    0
+compact-wide    25 ms      5.307       2.539     15    7    0
+compact-wide    50 ms      4.370       1.817     15    7    0
+~~~
+
+日本語 · 「ou」の直後の「y」に戻るときの音量を聴き比べます。--short-close-support、--vowel-core、--close-join の併用時に backjoin が有効になります。MIDI 73以上で同じ高さの /i/ と /u/ が続くとき、基音と /u/ の第2フォルマントの位置関係に応じて、移行の向きごとに補強の強さを変えます。旧キャッシュは無効です。表は3音を切り出した測定です。音量の変動は残っており、聞き取りやすさは未評価です。
+
+English · Listen to the return from “ou” to “y”. Combining --short-close-support, --vowel-core and --close-join enables backjoin. For adjacent /i/ and /u/ at the same MIDI pitch from 73 up, the renderer adjusts support separately in each direction according to the fundamental and the second formant of /u/. Earlier renders are invalidated. The table measures isolated triplets. Some level variation remains. Intelligibility is untested.
+
+Español · Escucha la vuelta de «ou» a «y». La combinación de --short-close-support, --vowel-core y --close-join activa backjoin. Entre /i/ y /u/ contiguas a la misma altura MIDI desde 73, el refuerzo depende del sentido, la frecuencia fundamental y el segundo formante de /u/. Se invalida la caché anterior. La tabla mide grupos aislados de tres notas. Quedan variaciones de nivel. Falta evaluar la inteligibilidad.
+
+简体中文 · 请听从“ou”回到“y”时的音量。同时使用 --short-close-support、--vowel-core 和 --close-join 可启用 backjoin。MIDI 73 及以上同音高的 /i/ 和 /u/ 相邻时，合成器根据基频与 /u/ 第二共振峰的位置关系，分别调整两个方向的增强强度。旧缓存失效。表中是单独测量的三音片段。音量仍有起伏，尚未评估歌词可懂度。

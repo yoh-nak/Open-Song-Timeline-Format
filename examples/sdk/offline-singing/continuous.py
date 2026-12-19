@@ -2521,6 +2521,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # its regular filter handoff. Unisons have no slide.
                     amount = _ease((RATE/16-room)/(RATE/80)) if front_step else 1.
                     handoff += amount*(_front_fraction(room)-handoff)
+                if (caps.get("backVowelJoin") and incoming and note["midi"] >= 73 and curve is None
+                        and right["resolvedNoteId"] not in curves and right["id"] not in repeat_ids
+                        and {symbol, right["symbol"]} == {"i", "u"}
+                        and note["midi"] == notes[right["resolvedNoteId"]]["midi"]):
+                    hz_at_join = 440*2**((note["midi"]-69)/12)
+                    # As F0 crosses the support ceiling of /u/, moving the
+                    # resonator through it can accent the very peak we want
+                    # to avoid. On return, fade back in from the /i/ bank.
+                    f2 = min(source[1], incoming[1])
+                    margin = .8*f2-hz_at_join
+                    amount = _ease(margin/100.)
+                    if symbol == "u":
+                        amount = (_ease((margin+40)/40.)
+                                  + _ease((-margin-90)/45.)*_ease((f2+110-hz_at_join)/110.))
+                    handoff += amount*(_front_fraction(room)-handoff)
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
                             and right["alphabet"] == "ipa"
@@ -4651,6 +4666,8 @@ if __name__ == "__main__":
                 if args.syllable_slide:
                     caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-frontslide/1",
                                 briefFrontSlide=True)
+                caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backjoin/1",
+                            backVowelJoin=True)
     if args.close_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
                     closeReattack=True)

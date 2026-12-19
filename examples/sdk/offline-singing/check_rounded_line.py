@@ -86,7 +86,7 @@ def brief(output):
     assert policy is None
     caps, _ = mapping(cmd)
     # Isolate the support depth from the later equal-pitch handoff.
-    caps = dict(caps, briefCoreJoin=False)
+    caps = dict(caps, briefCoreJoin=False, backVowelJoin=False)
     for midi in (72, 74, 76, 79):
         probe(midi, 24, caps)
     probe(76, 48, caps)
