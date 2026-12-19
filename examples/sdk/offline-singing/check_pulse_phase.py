@@ -16,7 +16,7 @@ from negotiate import run
 from reuse import previous
 
 
-def measure(lead, lower):
+def measure(lead, lower, span=None):
     """Compare summed power with independent power in joint vowel windows."""
     (a, left, _), (b, right, _) = lead, lower
     if (a["pcm"] != b["pcm"] or a["pcm"]["rateHz"] != 48000 or len(left) != len(right)
@@ -27,6 +27,8 @@ def measure(lead, lower):
     gains = []
     for start in range(0, len(x)-1920+1, 960):
         stop = start+1920
+        if span is not None and (start < span[0] or stop > span[1]):
+            continue
         if any(mask.find(b"\0", start, stop) >= 0 for mask in masks):
             continue
         xx = yy = xy = 0

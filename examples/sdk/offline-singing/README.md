@@ -22,6 +22,8 @@
 
 [二声の位相 / Duet phase / Fase del dúo / 双声部相位](pulse-phase.md)
 
+[和声が変わる二声 / Changing harmony / Armonía variable / 变化的和声](harmony-phase.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
