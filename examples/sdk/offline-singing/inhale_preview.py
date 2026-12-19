@@ -7,7 +7,8 @@ from pathlib import Path
 import struct
 import wave
 
-from reuse import previous
+from duet_preview import VOWELS
+from reuse import previous, previous_by_voice
 
 RATE = 48000
 MS = RATE//1000
@@ -51,7 +52,34 @@ def texture(key, length, strength):
     return struct.pack(f"<{length}h", *(round(gain*v) for v in values))
 
 
-def layer(job, dry, left_id, right_id):
+def clear_span(job, others, start, stop):
+    """Find a contiguous window outside other voices' consonants and unknowns."""
+    blocked = []
+    seen = {job["voice"]["id"]}
+    for other in others:
+        voice = other["voice"]["id"]
+        if (other["sourceSha256"] != job["sourceSha256"] or other["pcm"] != job["pcm"]
+                or voice in seen):
+            raise ValueError("expected distinct aligned voices from one score")
+        seen.add(voice)
+        vowels = VOWELS.intersection(other["capabilities"]["supportedIPA"])
+        for p in other["phonemes"]:
+            if p["alphabet"] == "ipa" and p.get("namespace") is None and p["symbol"] in vowels:
+                continue
+            a, b = max(start, p["startFrame"]), min(stop, p["endFrame"])
+            if a < b:
+                blocked.append((a, b))
+    # Merge overlaps while finding the longest free run. Prefer the later
+    # run on a tie, keeping the breath close to the following entrance.
+    cursor = start
+    best = (0, start, start)
+    for a, b in sorted(blocked)+[(stop, stop)]:
+        best = max(best, (a-cursor, cursor, a))
+        cursor = max(cursor, b)
+    return best[1:]
+
+
+def layer(job, dry, left_id, right_id, *, others=()):
     shape = job["pcm"]
     origin = shape["startFrame"]
     size = shape["frameCount"]+job["capabilities"]["timing"]["tailFrames"]
@@ -73,22 +101,38 @@ def layer(job, dry, left_id, right_id):
     gap = b-a
     if gap <= 120*MS:
         raise ValueError("inhale needs more than 120 ms")
+    a, b = clear_span(job, others, a, b)
+    available = b-a
+    if available <= 120*MS:
+        raise ValueError("no clear inhale window over 120 ms")
     token = json.dumps([job["voice"]["id"], left_id, right_id], ensure_ascii=False)
     key = hashlib.sha256(token.encode("utf8")).digest()
     stop = b-(20+key[8]%16)*MS
     start = max(a+25*MS, stop-320*MS)
-    data = texture(key, stop-start, smooth((gap-120*MS)/(120*MS)))
+    data = texture(key, stop-start, smooth((available-120*MS)/(120*MS)))
     if not any(data):
         raise ValueError("inhale below PCM16 resolution")
     stem = bytearray(len(dry))
     stem[2*(start-origin):2*(stop-origin)] = data
-    return bytes(stem), dict(startFrame=start, endFrame=stop, gapFrames=gap,
-                             leftEvent=left_id, rightEvent=right_id)
+    span = dict(startFrame=start, endFrame=stop, gapFrames=gap,
+                leftEvent=left_id, rightEvent=right_id)
+    if others:
+        span.update(clearStartFrame=a, clearEndFrame=b,
+                    protectedRequests=sorted(o["requestId"] for o in others))
+    return bytes(stem), span
 
 
-def save(folder, index, left, right, output):
-    job, dry, _ = previous(folder, index)
-    stem, span = layer(job, dry, left, right)
+def save(folder, index, left, right, output, *, protect_voices=False):
+    others = []
+    if protect_voices:
+        voices = list(previous_by_voice(folder).values())
+        if not 0 <= index < len(voices) or len(voices) < 2:
+            raise ValueError("expected a valid stem index and at least one other voice")
+        job, dry, _ = voices.pop(index)
+        others = [item[0] for item in voices]
+    else:
+        job, dry, _ = previous(folder, index)
+    stem, span = layer(job, dry, left, right, others=others)
     output.mkdir(parents=True, exist_ok=False)
     with wave.open(str(output/"inhale.wav"), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "NONE"))
@@ -107,5 +151,7 @@ if __name__ == "__main__":
     parser.add_argument("left")
     parser.add_argument("right")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--protect-voices", action="store_true",
+                        help="reserve consonants and unknown phones in other aligned voices")
     args = parser.parse_args()
-    save(args.folder, args.index, args.left, args.right, args.output)
+    save(args.folder, args.index, args.left, args.right, args.output, protect_voices=args.protect_voices)

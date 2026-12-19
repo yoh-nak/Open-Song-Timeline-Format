@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[交互の息継ぎ / Staggered breathing / Respiración alternada / 交替换气](staggered-inhale.md)
+
 [Host](inhale_preview.py) · [Example](check_inhale_preview.py) · [Dry phrase](bend-turn.md) · [Index](README.md)
 
 ~~~powershell
