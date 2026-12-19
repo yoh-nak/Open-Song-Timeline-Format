@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalDuration": {
+    "branch": "develop",
+    "verifiedCommit": "344abf8b20654ffcea8f4cf583dd8066d2d858db",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-crossing-v3, check_nasal_duration.py, check_crossing_range.py, check_nasal_crossing.py, check_mi_arrival.py and phrase-v5.md",
+    "checks": "Generated high_line fixture in two assignments and partial/reused vs fresh. Ran --verify, 20 active duration probes and 26 unchanged controls, resume, phase, excitation and level checks, six RMS comparisons, local guide links and git diff --check. Local pitch estimates unreliable for some short glides, unchanged controls compared as PCM. Listening, external and live use unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_nasal_duration.py duration-next. Measure articulation and breath energy at the Spanish to Japanese vowel handoff in mi mano / ano across both assignments."
+  },
   "offlineSingingCrossingRange": {
     "branch": "develop",
     "verifiedCommit": "98c36988a7c4a6b1df14ad03f95383bcd7c8c090",

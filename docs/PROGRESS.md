@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 長い鼻音の音程と閉鎖区間
+
+develop 344abf8b20654ffcea8f4cf583dd8066d2d858db · OSTF 6.0.0 offline-singing/0.2
+
+[比較例](../examples/sdk/offline-singing/check_nasal_duration.py) の high_line を生成し --verify を実行。MIDI 70 → 60 の /n/ で2配役・2語とも局所音程差RMSが縮小。続く母音の最初の60 msの音量差は最大0.0091 dB未満。内部試験は20条件で冒頭と区間全体の差が縮小、26条件でPCM不変。短い下行で局所推定が不安定なため範囲外の対照はPCM比較。声帯励振、途中再開、差分と全体の一致、A/B 6本のRMS差0.001 dB未満、リンクを確認。聴感未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_nasal_duration.py duration-next` を実行し、mano から「あの」への母音の切り替わりと息の成分を比較する。
+
 ## 2026-12-20 · 下行する鼻音の音域別検証
 
 develop 98c36988a7c4a6b1df14ad03f95383bcd7c8c090 · OSTF 6.0.0 offline-singing/0.2
