@@ -20,19 +20,19 @@ from reuse import previous
 ENTRIES = [(0, 30), (120, 35), (120, 40), (120, 45), (120, 50), (80, 40), (90, 40)]
 
 
-def score():
+def score(entries=ENTRIES):
     data = json.loads(song())
     data["timeline"]["tempoChanges"] = [dict(at=0, bpm=125)]
     lyrics = data["lyrics"]
     first = lyrics["units"][0]
-    data["song"]["title"] = lyrics["phrases"][0]["text"] = first["text"]*len(ENTRIES)
+    data["song"]["title"] = lyrics["phrases"][0]["text"] = first["text"]*len(entries)
     for unit in lyrics["units"]:
         unit.update(dict(first, id=unit["id"]))
     for track in data["tracks"]:
         clip = track["clips"][0]
         phones = clip["vocalPerformances"][0]["phonemeEvents"]
         at = 0
-        for i, (gap, length) in enumerate(ENTRIES):
+        for i, (gap, length) in enumerate(entries):
             if i:
                 at += 2*(160+gap+length)
             clip["notes"][i].update(start=at, duration=320, pitch=clip["notes"][0]["pitch"])

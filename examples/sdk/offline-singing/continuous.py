@@ -249,6 +249,27 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False):
     return 1.
 
 
+def _rest_nasal_offset(left, right, notes, curves, vowels, nasals):
+    """A small residual interval after silence, in cents at nasal onset."""
+    start, end = right["startFrame"], right["endFrame"]
+    gap = start-left["endFrame"]
+    if (not 0 < gap < RATE*.120 or left["symbol"] not in vowels
+            or right["symbol"] not in ("m", "n") or right["symbol"] not in nasals
+            or left["unit_id"] == right["unit_id"]
+            or any(p["alphabet"] != "ipa" or p.get("namespace") is not None
+                   or p["resolvedNoteId"] in curves for p in (left, right))):
+        return 0.
+    a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
+    delta = a["midi"]-b["midi"]
+    if (a["endFrame"] != left["endFrame"] or b["startFrame"] != end
+            or abs(delta) > 12 or end-start > RATE//4):
+        return 0.
+    depth = 95*math.tanh(delta/4)
+    return (depth*_ease((end-start-.020*RATE)/(.030*RATE))
+            *_ease((.120*RATE-gap)/(.100*RATE))
+            *_ease((RATE//4-end+start)/(.030*RATE)))
+
+
 def _consonant_offset(left, right, notes, curves, phones, smooth=False):
     if left["resolvedNoteId"] in curves or right["resolvedNoteId"] in curves:
         return 0.
@@ -1645,6 +1666,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history = codec.unpack(state)
         if prior is not None:
             history[3], breath_mix = _carry_breath(prior[3], gap, breath_mix, breath_limit)
+            if caps.get("restNasalSlide") and nasal_slide:
+                # Persist the incoming offset in the existing slide slot so
+                # a resume at the nasal needs no preceding audio or event.
+                history[-1] = _rest_nasal_offset(events[ordinal-1], event, notes, curves, vowels, nasals)
             state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
         checkpoint = state
         if breath_mix:
@@ -3437,6 +3462,8 @@ if __name__ == "__main__":
                         help="retain voicing closer to short in-phrase rests before m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--rest-nasal-slide", action="store_true",
+                        help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--na-attack", action="store_true",
                         help="soften the nasal body of /na/ at a fresh phrase entry")
     parser.add_argument("--nasal-reentry", action="store_true",
@@ -3452,6 +3479,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
+        parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.na_attack and not (args.nasal_n and args.rest_entry and args.nasal_blend):
         parser.error("--na-attack requires --nasal-n, --rest-entry and --nasal-blend")
     if args.nasal_reentry and not (args.rest_entry and (args.nasal_m or args.nasal_n)):
@@ -3887,6 +3916,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.rest_nasal_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
+                    restNasalSlide=True)
     if args.na_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-naattack2/1",
                     naAttack=True)

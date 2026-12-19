@@ -68,6 +68,8 @@
 
 [「な」の歌い出し / Initial na / Entrada de na / 起音 na](na-attack.md)
 
+[休符後の音程 / Pitch after rests / Altura tras pausas / 休止后的音高](rest-nasal-slide.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
