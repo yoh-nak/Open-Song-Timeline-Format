@@ -1,4 +1,11 @@
 {
+  "offlineSingingBentSAttack": {
+    "branch": "develop",
+    "verifiedCommit": "58f85fd029322168d820094c88eaaf81f7c88b5d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --bent-s-attack, check_bent_s_attack.py and phrase-v4.md",
+    "checks": "Generated then ran --verify. Four stems, opposite 30-cent bends, first 4000 phase increments per voice, two aligned mixes, partial/reused versus fresh, matched WAV pairs, previous check_s_attack_balance.py --verify and guide links passed. Listening and real time unverified.",
+    "next": "py -3 examples/sdk/offline-singing/check_bent_s_attack.py bent-sora-next with PYTHONPATH=sdk/python/src. Probe nonzero initial cents separately."
+  },
   "offlineSingingSAttack": {
     "branch": "develop",
     "verifiedCommit": "53c236abd8fb8584523108278c3703533fba5e6e",

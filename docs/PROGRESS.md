@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · そらの上行と下降
+
+develop · 58f85fd029322168d820094c88eaaf81f7c88b5d · OSTF 6.0.0 offline-singing/0.2。
+[接続例](../examples/sdk/offline-singing/phrase-v4.md) の continuous.py に任意の --bent-s-attack を追加。日西混在の二声で /s/ の先行と音声を保ち、母音冒頭の 4000 フレームの位相差を指示値と照合。二声の最大 5 ms 変化は 6.809 → 5.245 dB、交換後は 4.883 → 3.533 dB。生成と --verify、主旋律の編集と下声再利用、全合成との一致、従来の 80 条件、案内リンクを確認。自然さ、聞き取り、実時間は未評価。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_bent_s_attack.py bent-sora-next` を基準に、開始時の音程偏差がゼロ以外のケースを測る。
+
 ## 2026-12-20 「そら」の母音の立ち上がり
 
 develop 53c236abd8fb8584523108278c3703533fba5e6e の[接続例](../examples/sdk/offline-singing/phrase-v4.md)で check_s_attack_balance.py の生成と --verify、リンク検査に成功。/s/ 後の5 msの最大音量変化が4声部、ミックス2例、相殺補正後2例、内部移調80例で縮小。/s/、母音冒頭1 msと30 ms以降、声門位相、再開状態を維持。主声編集の差分と全合成が一致。聴感・明瞭度・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_s_attack_balance.py sora-next` を基に音程カーブ付きの母音を確認。
