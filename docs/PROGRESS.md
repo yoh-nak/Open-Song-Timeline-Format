@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · c044fb855 · 短い母音の合成停止と音色
+
+OSTF 6.0.0 offline-singing/0.2 [--brief-nucleus](../examples/sdk/offline-singing/phrase-v7.md)。日西二声の /me/ → /o/ で12 msの /e/ が sy1 未初期化で停止する現象を再現し、移行を母音内に限定。修正後を基準に任意設定で10・12 msの母音前半を保持。両声部と2種類のシンガーで160 ms持続音に対する正規化スペクトル距離が縮小。20 ms不変、12 msの位相と途中再開、既存の日仏二声の再検証に合格。聴感、外部エンジン、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_brief_nucleus.py OUT --verify` 後、短い母音が連続する場合を調べる。
+
 ### 2026-12-20 · develop · 3a4810685 · 母音接続の音量上昇
 
 OSTF 6.0.0 offline-singing/0.2 [--vowel-rise](../examples/sdk/offline-singing/phrase-v7.md) を任意設定として追加。日仏二声6レンダーで配役交換を含む母音接続20か所を測定。8か所で10 msごとの最大上昇が縮小し、対象外PCMと再開状態は不変。部分合成と全体合成、音量を揃えた比較音源、5条件の保護を確認。聴感、外部エンジン、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vowel_rise.py OUT --verify` 後、短い多言語フレーズで母音の音色の区別を調べる。

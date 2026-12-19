@@ -1,4 +1,11 @@
 {
+  "offlineSingingBriefNucleus": {
+    "branch": "develop",
+    "verifiedCommit": "c044fb85539cedaafd9a81aa7c99110d1d70a282",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py vowelcore2 and optional --brief-nucleus, check_brief_nucleus.py, phrase-v7.md.",
+    "checks": "Reproduced uninitialized sy1 at 12 ms. Generation and --verify passed for Japanese/Spanish duet, two profiles, 10/12 ms against 160 ms reference, 20 ms unchanged, 12 ms pulse phase, replay and matched mixes. Existing check_vowel_rise.py --verify, CLI guard, links and diff passed. No listening, external engine, conversion or realtime tests.",
+    "next": "py -3 examples/sdk/offline-singing/check_brief_nucleus.py OUT --verify then check successive short vowels with a short receiving gate."
+  },
   "offlineSingingVowelRise": {
     "branch": "develop",
     "verifiedCommit": "3a48106859a435cd6028b5ecca8a7375a7c5c953",
