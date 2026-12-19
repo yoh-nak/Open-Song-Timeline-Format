@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 高い /n/ で基本音が埋もれる場合の補正
+
+develop `d017d6c781021dc9ea7ff9d9f2e3a41f4949101d` · OSTF 6.0.0 offline-singing/0.2 · [二声と単音節の比較](../examples/sdk/offline-singing/phrase-v6.md)。任意の --n-fundamental で MIDI 81 の /n/ の第2倍音対基本音比が +10.97 dB から −2.14 dB に変化。MIDI 80 と81の二声で /n/ のRMS変化は0.06 dB未満。歌手交換、6回の合成、比較12本、8音高の /m/ 不変、指定カーブ、途中再開と部分更新を照合。聴感上の音高、聞き取りやすさ、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_n_fundamental.py OUT --verify` の /n/ 最後の24 msと /i/ 冒頭で倍音比と短時間音量を測る。
+
 ## 2026-12-20 · 「mi mano」の /m/ の響き
 
 develop `95c713e2b4683d8f929bb5baa5378fedc6f3a9cf` · OSTF 6.0.0 offline-singing/0.2 · [手順と測定値](../examples/sdk/offline-singing/phrase-v6.md)。任意の --m-closure で閉鎖中の1040 Hz付近を補強。2人の歌手を入れ替えた4声部で第3倍音の基本音に対する比が mi で3.91〜3.92 dB、mano で0.43〜0.91 dB上昇。16個の /m/ の各RMS差は0.01 dB未満。他音素のPCM、途中再開、下声の mi 編集時の差分と全体の一致、旧設定の4声部、長さの境界を確認。6回合成し抜粋を含む比較8本を生成。聴感と聞き取り、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_m_closure.py OUT --verify` の途中状態で /m/ と /n/ の後続母音と音高をそろえて比較する。

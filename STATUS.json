@@ -1,4 +1,11 @@
 {
+  "offlineSingingNFundamental": {
+    "branch": "develop",
+    "verifiedCommit": "d017d6c781021dc9ea7ff9d9f2e3a41f4949101d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --n-fundamental, check_n_fundamental.py and phrase-v6.md. Optional example only.",
+    "checks": "Six duet runs and --verify. Two assignments, 12 matched WAVs including mi vs ni at 64 and 81, H2/H1 at MIDI 80 to 84, unchanged m across eight pitches, checkpoints, resumed PCM and partial vs fresh. Separate written-curve bypass, CLI dependency, links and staged diff passed. Perceived pitch, intelligibility, external engines and realtime not evaluated.",
+    "next": "Run check_n_fundamental.py OUT --verify and measure H2/H1 and short-window RMS across the transition from high n to i, including the last 24 ms."
+  },
   "offlineSingingMClosure": {
     "branch": "develop",
     "verifiedCommit": "95c713e2b4683d8f929bb5baa5378fedc6f3a9cf",
