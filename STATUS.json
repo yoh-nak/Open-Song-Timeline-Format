@@ -1,4 +1,11 @@
 {
+  "offlineSingingConnectedLines": {
+    "branch": "develop",
+    "verifiedCommit": "f8b6577add86529eec1b1fa4e6840c113d4844d2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vowel-arrival, check_connected_lines.py and connected-lines.md",
+    "checks": "Generated before, after, swap, fresh and partial. --verify passed including legacy guards, 4 oscillator transitions below 0.21 cents/sample, authored curve probes, timing, residual silence in rests, exact partial/full agreement and matched WAV comparisons. Guide links checked. No listening or real-time test.",
+    "next": "Run py -3 examples/sdk/offline-singing/check_connected_lines.py connected-lines-02 with PYTHONPATH=sdk/python/src and probe rising intervals and short gates."
+  },
   "offlineSingingInnerOBalance": {
     "branch": "develop",
     "verifiedCommit": "8cf674f3ad4cae652d5db6978c7cf769fccd2b26",
