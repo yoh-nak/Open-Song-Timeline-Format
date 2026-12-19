@@ -1130,6 +1130,49 @@ def _recover_mi(audio, start, duration, attenuation, rest_weight):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*weight/20)))
 
 
+def _falling_no(audio, start, duration, cents):
+    """Redistribute a steep release inside a short descending /n/ before /o/."""
+    ms = RATE//1000
+    strength = (_ease((cents-100.)/300.)*_ease((duration-20*ms)/(8*ms))
+                *_ease((48*ms-duration)/(10*ms)))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*start)
+    head, end = 5*ms, duration-3*ms
+    early = sum(v*v for v in x[:head])
+    late = sum(v*v for v in x[-head:])
+    if early < head*100**2 or late <= early:
+        return
+    strength *= _ease((10*math.log10(late/early)-4.)/4.)
+    if not strength:
+        return
+    # A small lift before the center and a deeper dip afterwards. Both
+    # slopes go to zero at the unchanged entry and release.
+    y = list(x)
+    for i in range(head, end):
+        angle = math.pi*(i-head)/(end-head)
+        gain = (1.4*math.cos(angle)-.5)*math.sin(angle)**2
+        y[i] = round(x[i]*10**(strength*gain/20))
+    if max(map(abs, y)) > max(map(abs, x)):
+        return
+
+    def changes(signal):
+        energy = [0]
+        for value in signal:
+            energy.append(energy[-1]+value*value)
+        for width in (4*ms, 5*ms, 7*ms, 8*ms):
+            worst = 1.
+            for t in range(width, duration-width+1, ms//2):
+                left = energy[t]-energy[t-width]
+                right = energy[t+width]-energy[t]
+                worst = max(worst, max(left, right)/max(1, min(left, right)))
+            yield worst
+
+    # Reject a new abrupt drop as well as a displaced rise.
+    if all(wet < dry for wet, dry in zip(changes(y), changes(x))):
+        struct.pack_into(f"<{duration}h", audio, 2*start, *y)
+
+
 def _linked_no(audio, start, duration, rise):
     """Ease a steep nasal opening using only the completed consonant."""
     ms = RATE//1000
@@ -3990,12 +4033,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
                 _balance_syllable(audio, offset, start-origin, stop-origin, jet_symbol)
-        if (caps.get("linkedNo") and opening and symbol == "n" and next_symbol == "o"
+        if ((caps.get("linkedNo") or caps.get("fallingNo")) and opening
+                and symbol == "n" and next_symbol == "o"
                 and approach and stop == note["startFrame"] and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
                 and event["unit_id"] == following["unit_id"] and following["resolvedNoteId"] == note["id"]
                 and following["startFrame"] == stop):
-            _linked_no(audio, start-origin, stop-start, _ease((-history[-1]-95.)/205.))
+            if caps.get("linkedNo") and history[-1] < 0:
+                _linked_no(audio, start-origin, stop-start, _ease((-history[-1]-95.)/205.))
+            if caps.get("fallingNo") and history[-1] > 0:
+                _falling_no(audio, start-origin, stop-start, history[-1])
         if (caps.get("maContrast") and nasal_mix and opening and symbol == "m" and next_symbol == "a"
                 and curve is None and event.get("namespace") is None and following.get("namespace") is None
                 and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
@@ -4412,6 +4459,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--falling-no", action="store_true",
+                        help="ease steep level changes within short descending n before o")
     parser.add_argument("--linked-no", action="store_true",
                         help="ease a steep rise from a short pre-note n into o")
     parser.add_argument("--ma-contrast", action="store_true",
@@ -4463,6 +4512,8 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.falling_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
+        parser.error("--falling-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
     if args.linked_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
         parser.error("--linked-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
     if args.ma_contrast and not (args.nasal_m and args.nasal_balance):
@@ -5012,6 +5063,8 @@ if __name__ == "__main__":
     if args.rest_nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
+    if args.falling_no:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallingno/1", fallingNo=True)
     if args.linked_no:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedno/1", linkedNo=True)
     if args.ma_contrast:

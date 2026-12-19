@@ -132,7 +132,7 @@
 
 [「ま」の強弱 / Lip closure in ma / Cierre labial en ma / ma 的闭唇变化](ma-contrast.md)
 
-[上行する「の」 / Rising no / Ascenso en no / 上行的 no](linked-no.md)
+[上行する「の」 / Rising no / Ascenso en no / 上行的 no](linked-no.md) · [下行する「の」 / Falling no / Descenso en no / 下行的 no](falling-no.md)
 
 [休符後の音程 / Pitch after rests / Altura tras pausas / 休止后的音高](rest-nasal-slide.md)
 
