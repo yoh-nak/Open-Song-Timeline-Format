@@ -39,14 +39,15 @@ def guards():
         def event(note, symbol):
             return dict(note, resolvedNoteId=note["id"], unit_id=note["id"], alphabet="ipa", symbol=symbol)
         return _syllable_slide(event(a, "e"), event(b, "o"), {"a": a, "b": b},
-                               curves, {"e", "o"}, brief=True)[0]
+                               curves, {"e", "o"}, brief=True, front=True)[0]
 
     for side in (0, 1):
         def length(n):
             return approach(n, 6000) if side == 0 else approach(6000, n)
         assert [length(n) for n in (4799, 4800, 4801)] == [1599, 1600, 1600]
-        assert length(1920) == 0
-        assert all(length(n) <= length(n+1) for n in range(1920, 4801))
+        assert [length(n) for n in (1919, 1920, 1921)] == [480]*3
+        assert length(576) == 0
+        assert all(length(n) <= length(n+1) <= (n+1)//3 for n in range(576, 4801))
     for option in (dict(gap=1), dict(delta=-13), dict(delta=0), dict(curves=("a",)), dict(curves=("b",))):
         assert approach(3840, 3840, **option) == 0
 
@@ -56,7 +57,8 @@ def check(args):
     caps = capabilities((COMPACT if name == "compact" else EXTENDED)+["--phrase-v3"])
     old = dict(caps)
     assert old.pop("shortVowelSlide")
-    old["engineId"] = old["engineId"].replace("-shortslide/1", "/1")
+    assert old.pop("quickVowelSlide")
+    old["engineId"] = old["engineId"].replace("-shortslide2/1", "/1")
     for bpm in (250, 201, 200, 320):
         requests, _ = _project_score((root/f"{interval}-{bpm}.ostf").read_bytes(), (), None, False)
         stems = []

@@ -234,8 +234,8 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
     length = min(available//3, SLIDE_FRAMES, round(RATE*(.036+.006*abs(delta))))
     if brief:
         # Shorten the approach rather than leaving a pitch step at its end.
-        # Allow a few cycles for a small high close-vowel step even when
-        # the whole syllable is shorter than the usual 40 ms threshold.
+        # The short approach also covers plain vowel transitions where
+        # the regular ramp would collapse to a few samples near 40 ms.
         regular = round(length*_brief_fraction(available))
         if front:
             # Keep a short approach as the ordinary slide takes over.
@@ -2757,7 +2757,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     pitch = notes[following["resolvedNoteId"]]["midi"]
                     small_step = min(note["midi"], pitch) >= 73 and 0 < abs(pitch-note["midi"]) <= 3
                 glide, interval = _syllable_slide(event, following, notes, curves, sung_phones,
-                                                  brief=brief, front=small_step)
+                                                  brief=brief, front=small_step or caps.get("quickVowelSlide"))
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
@@ -5548,8 +5548,8 @@ if __name__ == "__main__":
             if not args.close_join:
                 # Keep the existing close-vowel handoff independent. Plain
                 # vowels can use the same duration ramp without that filter.
-                caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortslide/1",
-                            shortVowelSlide=True)
+                caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortslide2/1",
+                            shortVowelSlide=True, quickVowelSlide=True)
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))

@@ -28,25 +28,25 @@ rest.ostf        10 ms gaps · v2 PCM = v3 PCM
 
 ## ja
 
-例示エンジンで母音の響きと音程を一緒に移すには、v1・v2と併用せずに `--phrase-v3` を指定する。既定値は変わらない。別の歌詞単位で異なる母音が隣り合い、両側に40 msを超える長さがあり、指定ピッチカーブがない場合に、1〜12半音の音程差を滑らかにつなぐ。試聴には `fall-extended-duet.wav` と `rise-compact-lead.wav` などを使う。音量を合わせてv2、0.5秒の無音、v3の順に収録。
+例示エンジンで母音の響きと音程を一緒に移すには、v1・v2と併用せずに `--phrase-v3` を指定する。既定値は変わらない。別の歌詞単位で異なる母音が隣り合い、両側に12 msを超える長さがあり、指定ピッチカーブがない場合に、1〜12半音の音程差を滑らかにつなぐ。試聴には `fall-extended-duet.wav` と `rise-compact-lead.wav` などを使う。音量を合わせてv2、0.5秒の無音、v3の順に収録。
 
 表は各境界の60 ms前から20 ms後までの音量変化を測り、3境界の最大値を示す。この24か所すべてで減少した。10 msの矩形窓では低声で増加する例もある。発振位相から求めた1サンプルあたりの最大音程変化は200〜300セントから0.18セント未満になり、境界で目標音に到達。24か所で途中再開を確認。自然さと明瞭度は未試聴。
 
 ## en
 
-Select only one phrase version. The optional v3 example combines pitch slides, vowel blending and level control without changing defaults. For distinct adjacent vowels in separate lyric units, the slide covers 1–12 semitones with more than 40 ms available on both sides and no authored pitch curve. Try `fall-extended-duet.wav` or `rise-compact-lead.wav`. Each plays RMS-matched v2, 0.5 s silence, then v3.
+Select only one phrase version. The optional v3 example combines pitch slides, vowel blending and level control without changing defaults. For distinct adjacent vowels in separate lyric units, the slide covers 1–12 semitones with more than 12 ms available on both sides and no authored pitch curve. Try `fall-extended-duet.wav` or `rise-compact-lead.wav`. Each plays RMS-matched v2, 0.5 s silence, then v3.
 
 The table takes the largest of three level steps measured from 60 ms before to 20 ms after each boundary. Steps decreased at all 24 tested joins. Some lower-part steps also increased with 10 ms rectangular windows. The largest oscillator pitch step per sample fell from 200–300 cents to below 0.18 cent and reached the target at the boundary. All 24 resumes matched. Listening and intelligibility pending.
 
 ## es
 
-Elige una sola versión. La opción v3 del ejemplo combina deslizamiento tonal, mezcla de vocales y control del nivel sin cambiar los valores predeterminados. Une vocales distintas de unidades consecutivas con 1–12 semitonos de diferencia, más de 40 ms por lado y sin curvas explícitas. En `fall-extended-duet.wav` y `rise-compact-lead.wav` se escucha v2, 0,5 s de silencio y v3 con niveles RMS igualados.
+Elige una sola versión. La opción v3 del ejemplo combina deslizamiento tonal, mezcla de vocales y control del nivel sin cambiar los valores predeterminados. Une vocales distintas de unidades consecutivas con 1–12 semitonos de diferencia, más de 12 ms por lado y sin curvas explícitas. En `fall-extended-duet.wav` y `rise-compact-lead.wav` se escucha v2, 0,5 s de silencio y v3 con niveles RMS igualados.
 
 La tabla muestra el mayor cambio de nivel de las tres uniones entre 60 ms antes y 20 ms después de cada límite. Disminuyó en las 24 uniones evaluadas. Con ventanas rectangulares de 10 ms también hubo aumentos en la voz grave. El salto máximo del oscilador por muestra pasó de 200–300 a menos de 0,18 centésimas de semitono y alcanzó la nota objetivo en el límite. Coincidieron las 24 reanudaciones. Falta evaluar naturalidad e inteligibilidad de oído.
 
 ## zh
 
-一次只选一个版本。示例选项 v3 同时启用滑音、元音混合与电平控制，默认设置不变。不同歌词单元的相邻元音不同时，若两侧均超过 40 ms 且无指定音高曲线，可平滑连接相差 1–12 个半音的音符。`fall-extended-duet.wav` 和 `rise-compact-lead.wav` 先播放 v2，静音 0.5 秒后播放 v3，已匹配 RMS 电平。
+一次只选一个版本。示例选项 v3 同时启用滑音、元音混合与电平控制，默认设置不变。不同歌词单元的相邻元音不同时，若两侧均超过 12 ms 且无指定音高曲线，可平滑连接相差 1–12 个半音的音符。`fall-extended-duet.wav` 和 `rise-compact-lead.wav` 先播放 v2，静音 0.5 秒后播放 v3，已匹配 RMS 电平。
 
 表格取三处边界前 60 ms 至后 20 ms 内的最大电平变化。本次测试的 24 处均减小。使用 10 ms 矩形窗时部分低声部也有增大。振荡器每个采样点的最大音高变化从 200–300 音分降至 0.18 音分以下，并在边界达到目标音高。24 处断点续合成结果一致。自然度和清晰度尚待试听。
 
@@ -101,10 +101,31 @@ La tabla muestra el mayor cambio de nivel de las tres uniones entre 60 ms antes 
 | 250 | 80 | 700 → 0.850 | 1200 → 1.456 |
 | 320 | 62.5 | 700 → 2.100 | 1200 → 3.600 |
 
-**日本語**　v3 の滑音と音量制御を併用すると、短い母音にも既存の短音向け処理が効く。前後の短い方の最大3分の1を使い、40〜85 msで滑音の長さを徐々に増やす。サンプル単位に丸めてゼロなら滑音なし。表は「え→お」の発振位相から求めた最大音程変化。100 msでは旧版とPCM一致。80 msで16か所の再開を検証。音量補正は滑音より先に始まる場合がある。`compact-12.wav` は1オクターブ、`extended-7.wav` は完全5度の下行。いずれも音量を合わせた旧版→新版。自然さは未試聴。
+**日本語**　v3 の滑音と音量制御を併用すると、短い母音にも既存の短音向け処理が効く。前後の短い方の最大3分の1を使い、12〜28 msで最長10 msの短い滑音を加え、40〜85 msで通常の滑音へ移る。サンプル単位に丸めてゼロなら滑音なし。表は「え→お」の発振位相から求めた最大音程変化。100 msでは旧版とPCM一致。80 msで16か所の再開を検証。音量補正は滑音より先に始まる場合がある。`compact-12.wav` は1オクターブ、`extended-7.wav` は完全5度の下行。いずれも音量を合わせた旧版→新版。自然さは未試聴。
 
-**English**　Combining slide and level control as in v3 extends the existing brief-vowel ramp to plain vowels. Use at most one third of the shorter gate, scaling the slide in from 40 to 85 ms. Zero rounded frames means no slide. The table reports peak oscillator pitch steps across /e/ → /o/. The 100 ms PCM matched the prior version. Sixteen resumes matched at 80 ms. Gain adjustment can precede the slide. Hear an octave in `compact-12.wav` and a fifth in `extended-7.wav`, RMS-matched old then new. Listening pending.
+**English**　Combining slide and level control as in v3 extends the existing brief-vowel ramp to plain vowels. Use at most one third of the shorter gate, introducing up to 10 ms of glide over 12–28 ms and transitioning to the regular slide over 40–85 ms. Zero rounded frames means no slide. The table reports peak oscillator pitch steps across /e/ → /o/. The 100 ms PCM matched the prior version. Sixteen resumes matched at 80 ms. Gain adjustment can precede the slide. Hear an octave in `compact-12.wav` and a fifth in `extended-7.wav`, RMS-matched old then new. Listening pending.
 
-**Español**　Al combinar deslizamiento y control de nivel como en v3, se aplica la rampa breve a las vocales simples. Se usa como máximo un tercio de la vocal más corta y se aumenta gradualmente la duración entre 40 y 85 ms. Si se redondea a cero muestras, no hay deslizamiento. La tabla muestra el salto tonal máximo del oscilador en /e/ → /o/. A 100 ms el PCM coincidió con la versión anterior. A 80 ms coincidieron 16 reanudaciones. La ganancia puede cambiar antes del deslizamiento. `compact-12.wav` contiene una octava y `extended-7.wav` una quinta descendente, primero la versión anterior con niveles igualados. Falta la escucha.
+**Español**　Al combinar deslizamiento y control de nivel como en v3, se aplica la rampa breve a las vocales simples. Se usa como máximo un tercio de la vocal más corta y se introducen hasta 10 ms de deslizamiento entre 12 y 28 ms, pasando a la rampa normal entre 40 y 85 ms. Si se redondea a cero muestras, no hay deslizamiento. La tabla muestra el salto tonal máximo del oscilador en /e/ → /o/. A 100 ms el PCM coincidió con la versión anterior. A 80 ms coincidieron 16 reanudaciones. La ganancia puede cambiar antes del deslizamiento. `compact-12.wav` contiene una octava y `extended-7.wav` una quinta descendente, primero la versión anterior con niveles igualados. Falta la escucha.
 
-**简体中文**　像 v3 一样同时启用滑音与电平控制时，普通元音也可使用短元音滑音。滑音最多占较短元音的三分之一，在 40–85 ms 之间逐步加长。取整为零个采样时无滑音。表中为 /e/ → /o/ 的振荡器最大音高步幅。100 ms 时 PCM 与旧版相同。80 ms 时验证了 16 处断点续合成。增益调整可能早于滑音。`compact-12.wav` 为下行八度，`extended-7.wav` 为下行纯五度，均匹配了电平，先旧后新。尚待试听。
+**简体中文**　像 v3 一样同时启用滑音与电平控制时，普通元音也可使用短元音滑音。滑音最多占较短元音的三分之一，在 12–28 ms 之间逐步引入最长 10 ms 的滑音，40–85 ms 之间过渡至常规滑音。取整为零个采样时无滑音。表中为 /e/ → /o/ 的振荡器最大音高步幅。100 ms 时 PCM 与旧版相同。80 ms 时验证了 16 处断点续合成。增益调整可能早于滑音。`compact-12.wav` 为下行八度，`extended-7.wav` 为下行纯五度，均匹配了电平，先旧后新。尚待试听。
+
+## 120 → 125 BPM · shortslide2
+
+[check_direct_fast_glide.py](check_direct_fast_glide.py) · `python examples/sdk/offline-singing/check_direct_fast_glide.py quick-demo`
+
+| /e/ → /o/ · ms | Semitones | Peak cents/sample · shortslide → shortslide2 |
+| ---: | ---: | ---: |
+| 25 | −7 | 700 → 2.893 |
+| 40 | −12 | 1200 → 3.750 |
+| 42 | +7 | 240.625 → 2.187 |
+| 50 | +12 | 17.821 → 3.750 |
+| 60 | −12 | 4.500 → 3.750 |
+| 62.5 | −12 | PCM = |
+
+**日本語**　40 msの前後で音程が急に飛ばないように、短い滑音を使う。表は2声、2設定で測った発振位相からの音程変化。25〜60 msの20例で「え」の前半のPCMと最初の3分の2の音程を維持。40、42 msで計16か所の途中再開が一致。`compact-80.wav` は40 msの下行、`extended-84.wav` は42 msの上行。ファイル名の数値はティック。音量を合わせた旧版→新版で、明瞭度と自然さは未試聴。
+
+**English**　The short glide avoids a pitch jump near 40 ms. The table uses oscillator phase for two voices and two profiles. All 20 trials at 25–60 ms preserved the first half of /e/ in PCM and held pitch through the first two thirds. Sixteen resumes matched at 40 and 42 ms. Compare the 40 ms descent in `compact-80.wav` and 42 ms rise in `extended-84.wav`. Numbers are ticks. Each plays RMS-matched old then new. Intelligibility and naturalness remain unjudged.
+
+**Español**　El deslizamiento breve evita el salto de tono cerca de 40 ms. La tabla usa la fase del oscilador en dos voces y dos perfiles. En las 20 pruebas de 25–60 ms se conservó el PCM de la primera mitad de /e/ y el tono de los primeros dos tercios. Coincidieron 16 reanudaciones a 40 y 42 ms. `compact-80.wav` contiene el descenso de 40 ms y `extended-84.wav` el ascenso de 42 ms. Los números indican ticks. Primero suena la versión anterior con niveles igualados. Falta evaluar claridad y naturalidad.
+
+**简体中文**　短滑音可避免在 40 ms 附近突然跳音。表中数据来自两个声部和两种配置的振荡器相位。25–60 ms 的 20 例均保持 /e/ 前半段的 PCM 和前三分之二的音高。40 和 42 ms 下的 16 处断点续合成一致。`compact-80.wav` 为 40 ms 下行，`extended-84.wav` 为 42 ms 上行。文件名数字表示 tick。已匹配电平，先旧后新。清晰度和自然度尚待试听。
