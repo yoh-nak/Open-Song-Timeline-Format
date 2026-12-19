@@ -117,7 +117,7 @@ def _ni_span(hz, resonance):
     return NI_OPENING + round(weight*max(0., frames-NI_OPENING))
 
 
-def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0.):
+def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0., falling_n=0.):
     """Move only the lowest nasal resonance, retaining each place of articulation."""
     base = NASALS[symbol][0][0]
     rise = max(0., hz-base-75.)
@@ -132,6 +132,10 @@ def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0.):
             # Retain some fundamental through the closure at high F0.
             strength = high_n*_ease((hz-440.)/280.)*_ease((875.-hz)/110.)
             shift += strength*max(0., min(475., hz-base-115.)-shift)
+        if falling_n:
+            # Narrow the separation from the fundamental on the descent.
+            band = _ease((hz-390.)/90.)*_ease((690.-hz)/110.)
+            shift += falling_n*band*max(0., hz-base-55.-shift)
     if register and symbol == "m":
         # Keep the low pole closer to the fundamental around A4 while
         # preserving the original bass and upper-register separation.
@@ -2792,6 +2796,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # alone. Reach full strength at a two-semitone descent.
         falling_m = high_m*_ease((history[-1]-95.)/105.) if symbol == "m" and approach else 0.
         into_m = high_m*_ease((carry-95.)/105.) if next_symbol == "m" else 0.
+        fall_n = caps.get("fallingN", False)
+        falling_n = fall_n*_ease((history[-1]-95.)/105.) if symbol == "n" and approach else 0.
+        into_n = fall_n*_ease((carry-95.)/105.) if next_symbol == "n" else 0.
         upper_nasal = (high_n and symbol == "n") or falling_m
         nasal_return = min(RATE*32//1000, stop-start) if upper_nasal and opening else 0
         if balance_release or closure_balance:
@@ -2991,12 +2998,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
                 fade = _ease((stop-frame-1)/nasal_return) if nasal_return > 0 else 1.
-                left_low = (_nasal_resonance(symbol, hz, register_weight, high_n*fade, falling_m*fade)
+                left_low = (_nasal_resonance(symbol, hz, register_weight, high_n*fade, falling_m*fade, falling_n*fade)
                             if support_nasal else source[0])
                 if support_nasal:
                     a, b, c = coefficients((left_low,))[0]
                 if target and transition and frame >= stop-transition:
-                    right_low = (_nasal_resonance(next_symbol, hz, nasal_register, high_n, into_m)
+                    right_low = (_nasal_resonance(next_symbol, hz, nasal_register, high_n, into_m, into_n)
                                  if into_nasal else target[0])
                     if parallel and into_nasal:
                         va, vb, vc = coefficients((right_low,))[0]
@@ -4008,6 +4015,8 @@ if __name__ == "__main__":
     parser.add_argument("--mora-release", action="store_true",
                         help="balance shared energy as a sung nasal opens into a vowel")
     parser.add_argument("--nasal-n-support", action="store_true", help="support high sung n with a pitch-dependent low resonance")
+    parser.add_argument("--falling-n", action="store_true",
+                        help="retain the low resonance of n during upper-register descents")
     parser.add_argument("--nasal-register", action="store_true",
                         help="adjust m near A4, descending high m with nasal curves and supported high n")
     parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
@@ -4302,6 +4311,8 @@ if __name__ == "__main__":
         parser.error("--nasal-closure requires --nasal-m, --nasal-n or --mora-nasal")
     if args.nasal_n_support and not (args.nasal_n and args.nasal_blend and args.nasal_closure):
         parser.error("--nasal-n-support requires --nasal-n, --nasal-blend and --nasal-closure")
+    if args.falling_n and not (args.nasal_register and args.nasal_n_support and args.nasal_slide):
+        parser.error("--falling-n requires --nasal-register, --nasal-n-support and --nasal-slide")
     if args.nasal_register and not args.nasal_support:
         parser.error("--nasal-register requires --nasal-support")
     if args.nasal_support and not (args.nasal_m and args.nasal_blend and args.nasal_closure):
@@ -4615,6 +4626,8 @@ if __name__ == "__main__":
     if args.nasal_support:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalsupport/1",
                     nasalSupport=True)
+    if args.falling_n:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-falln/1", fallingN=True)
     if args.nasal_register:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalregister/1",
                     nasalRegister=True)

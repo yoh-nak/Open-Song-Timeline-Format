@@ -112,6 +112,8 @@
 
 [「なみのね、me mece」の接続 / Japanese and Spanish releases / Enlaces en japonés y español / 日西混合发音](wave-release.md)
 
+[下降する /n/ / Falling /n/ / Descenso en /n/ / 下行鼻音](check_falling_n.py)
+
 [摩擦音の後の母音 / Vowels after s / Vocales tras s / 擦音后的元音](s-onset-level.md)
 
 [短い母音の入り / Short vowel entry / Entrada de vocal breve / 短元音起音](check_brief_s_onset.py)
