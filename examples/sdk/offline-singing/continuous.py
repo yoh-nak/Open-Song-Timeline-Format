@@ -753,7 +753,7 @@ def _settle_tap_arrival(audio, edge, duration, strength, lead):
     _settle_voiced_arrival(audio, edge, duration, strength, lead, nasal=False)
 
 
-def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal, open_a=False):
+def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal, vowel=None):
     """Measure only the vowel so a restart needs no preceding PCM."""
     ms = RATE//1000
     room = strength*_ease((duration-64*ms)/(20*ms))
@@ -764,8 +764,8 @@ def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal, open
         return sum(v*v for v in x)/len(x)
     attack = energy(0, 10)
     body = energy(44, 20) if nasal else energy(40, 24)
-    if open_a:
-        # The /a/ crest often straddles the boundary. Taper each estimate
+    if vowel in ("a", "o"):
+        # The crest often straddles the boundary. Taper each estimate
         # to suppress incomplete pitch cycles without reading preceding PCM.
         def weighted(offset, width):
             n = width*ms
@@ -775,8 +775,10 @@ def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal, open
     if min(attack, body) < 100**2:
         return
     margin, limit, knee = (.35, 2., .35) if nasal else (.8, 2.5, .6)
-    if open_a:
+    if vowel == "a":
         margin, limit, knee = .35, 1.25, .25
+    elif vowel == "o":
+        margin, limit, knee = .6, 1.25, .3
     excess = 10*math.log10(attack/body)-margin
     cut = room*min(limit, max(0., excess))*_ease(excess/knee)
     if not cut:
@@ -2246,6 +2248,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    no_arrival = state_format.endswith("+no-arrival/1")
+    state_format = state_format.removesuffix("+no-arrival/1")
     ma_arrival = state_format.endswith("+ma-arrival/1")
     state_format = state_format.removesuffix("+ma-arrival/1")
     mi_arrival = state_format.endswith("+mi-arrival/1")
@@ -2448,8 +2452,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
-    if mi_arrival or ma_arrival:
-        lip_index = len(codec.unpack(initial)) - 10
+    arrival_pairs = {(c, v) for c, v, enabled in (("m", "i", mi_arrival), ("m", "a", ma_arrival),
+                                                   ("n", "o", no_arrival)) if enabled}
+    arrival_vowels = {v for _, v in arrival_pairs}
+    if arrival_pairs:
+        nasal_arrival_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "B")
         initial += bytes(1)
         if entry:
@@ -4800,23 +4807,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and next_symbol != "i"):
                 hz_e = 440*2**((note["midi"]-69)/12)
             _clarify_e(audio, start-origin, stop-start, vowels[symbol][1], hz_e)
-        if mi_arrival or ma_arrival:
-            strength = history[lip_index]/255.
-            history[lip_index] = 0
-            if (strength and ((symbol == "i" and mi_arrival) or (symbol == "a" and ma_arrival))
+        if arrival_pairs:
+            strength = history[nasal_arrival_index]/255.
+            history[nasal_arrival_index] = 0
+            if (strength and symbol in arrival_vowels
                     and curve is None and event.get("namespace") is None
                     and start == note["startFrame"] and stop <= note["endFrame"]):
                 lead = RATE*24//1000 if ordinal else 0
                 _settle_voiced_arrival(audio, start-origin, stop-start, strength, lead,
-                                       nasal=True, open_a=symbol == "a")
-            if (symbol == "m" and opening and curve is None
-                    and ((mi_arrival and next_symbol == "i") or
-                         (ma_arrival and next_symbol == "a" and following["startFrame"] == stop
-                          and event["unit_id"] and event["alphabet"] == following["alphabet"] == "ipa"))
+                                       nasal=True, vowel=symbol)
+            if (opening and curve is None and (symbol, next_symbol) in arrival_pairs
+                    and (next_symbol == "i" or (following["startFrame"] == stop and event["unit_id"]
+                         and event["alphabet"] == following["alphabet"] == "ipa"))
                     and event.get("namespace") is None and following.get("namespace") is None
                     and stop == note["startFrame"] and following["resolvedNoteId"] == note["id"]
                     and following["unit_id"] == event["unit_id"]):
-                history[lip_index] = round(255*_ease((stop-start-.035*RATE)/(.020*RATE)))
+                history[nasal_arrival_index] = round(255*_ease((stop-start-.035*RATE)/(.020*RATE)))
         if tap_arrival:
             strength = history[arrival_weight_index]/255.
             history[arrival_weight_index] = 0
@@ -5335,6 +5341,8 @@ if __name__ == "__main__":
                         help="ease excess level at the lip opening from m to i")
     parser.add_argument("--ma-arrival", action="store_true",
                         help="ease excess level at the lip opening from m to a")
+    parser.add_argument("--no-arrival", action="store_true",
+                        help="ease excess level at the voiced transition from n to o")
     parser.add_argument("--pickup-slide", action="store_true",
                         help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
@@ -5354,6 +5362,8 @@ if __name__ == "__main__":
         parser.error("--mi-arrival requires --phrase-v5")
     if args.ma_arrival and not args.phrase_v5:
         parser.error("--ma-arrival requires --phrase-v5")
+    if args.no_arrival and not args.phrase_v5:
+        parser.error("--no-arrival requires --phrase-v5")
     if args.pickup_slide and not args.close_phrases:
         parser.error("--pickup-slide requires --close-phrases")
     if args.close_phrases and not args.phrase_v5:
@@ -6453,16 +6463,15 @@ if __name__ == "__main__":
                     closePhrases=True)
     if args.pickup_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-pickupslide/1", pickupSlide=True)
-    if args.mi_arrival:
-        ahead = caps["timing"]["lookaheadFrames"]
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-miarrival/1",
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+mi-arrival/1"),
-                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*88//1000))
-    if args.ma_arrival:
-        # Both lip openings share the same checkpoint byte and lookahead.
-        ahead = caps["timing"]["lookaheadFrames"] + (0 if args.mi_arrival else RATE*88//1000)
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-maarrival/1",
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+ma-arrival/1"),
+    # The three transitions share one checkpoint byte and one lookahead.
+    arrivals = [name for name, enabled in (("mi", args.mi_arrival), ("ma", args.ma_arrival),
+                                           ("no", args.no_arrival)) if enabled]
+    if arrivals:
+        engine = "".join(f"-{name}arrival" for name in arrivals)
+        state = "".join(f"+{name}-arrival/1" for name in arrivals)
+        ahead = caps["timing"]["lookaheadFrames"]+RATE*88//1000
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+engine+"/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+state),
                     timing=dict(caps["timing"], lookaheadFrames=ahead))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:

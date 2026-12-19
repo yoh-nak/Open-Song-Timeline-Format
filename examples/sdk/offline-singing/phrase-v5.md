@@ -101,6 +101,30 @@ py -3 examples/sdk/offline-singing/check_ma_arrival.py ma-lines
 
 `--phrase-v5` required · stateFormat suffix `+ma-arrival/1` · lookahead +88 ms (shared with `--mi-arrival`)
 
+## mano · あの · --no-arrival
+
+[A/B](check_no_arrival.py) · A `--phrase-v5 --close-phrases --pickup-slide --mi-arrival --ma-arrival` → B adds `--no-arrival`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_no_arrival.py no-lines
+```
+
+`extended-ano.wav` · `compact-ano.wav` (lead) · `extended-full.wav` · `compact-full.wav` (duets)
+
+| /n/ → /o/ · lead · 15 ms RMS peak (−18…+22 ms) vs +55 ms | A (dB) | B (dB) |
+|---|---:|---:|
+| extended · mano | +1.565 | +1.179 |
+| extended · あの (line 3) | +1.471 | +0.950 |
+| compact · mano | +2.161 | +1.159 |
+| compact · あの (line 3) | +0.621 | +0.621 |
+
+- 日本語　同じ音符と歌詞単位の /n/ と /o/ が連続し、母音の冒頭が強い場合に限り、開始24 ms前から30 ms後まで最大1.25 dB抑えます。歌詞の言語で処理を変えません。ピッチカーブ付きの音符は除外します。聴感は未評価です。
+- English　For adjacent /n/ and /o/ in one note and lyric unit, trim strong vowel entries by up to 1.25 dB from −24 to +30 ms regardless of lyric language. Excludes notes with pitch curves. Listening pending.
+- Español　Para /n/ y /o/ contiguas en una misma nota y unidad de letra, se atenúa el ataque fuerte hasta 1,25 dB entre −24 y +30 ms sin distinguir el idioma. Se excluyen notas con curvas de afinación. Audición pendiente.
+- 简体中文　同一音符和歌词单元中 /n/ 与 /o/ 相连且元音起音偏强时，从起音前 24 ms 至起音后 30 ms 最多衰减 1.25 dB。处理不区分歌词语言，跳过带音高曲线的音符。尚未听评。
+
+`--phrase-v5` required · stateFormat suffix `+no-arrival/1` · lookahead +88 ms (shared with `--mi-arrival` and `--ma-arrival`)
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`

@@ -11,28 +11,28 @@ from check_mi_arrival import (BALANCED, PROFILES, generate, matched, pcm_cents, 
                               pulse_positions, read_stem, render, samples, suffix)
 
 
-def guards(job, states, name):
-    part = deepcopy(suffix(job, states[27], 27))
+def guards(job, states, name, index, expect_change):
+    part = deepcopy(suffix(job, states[index], index))
     part["phonemes"] = part["phonemes"][:2]
     part["pcm"]["frameCount"] = part["phonemes"][1]["endFrame"]-part["pcm"]["startFrame"]
     for case in ("normal", "private", "curve", "different-unit", "short"):
         trial = deepcopy(part)
-        m, a = trial["phonemes"]
+        consonant, vowel = trial["phonemes"]
         if case == "private":
-            m["namespace"] = "private"
+            consonant["namespace"] = "private"
         elif case == "curve":
-            trial["pitchCurves"].append(dict(targetNoteId=a["resolvedNoteId"], interpolation="linear",
-                                              points=[dict(frame=a["startFrame"], value=15)]))
+            trial["pitchCurves"].append(dict(targetNoteId=vowel["resolvedNoteId"], interpolation="linear",
+                                              points=[dict(frame=vowel["startFrame"], value=15)]))
         elif case == "different-unit":
-            m["unit_id"] = job["phonemes"][26]["unit_id"]
+            consonant["unit_id"] = job["phonemes"][index-1]["unit_id"]
         elif case == "short":
-            a["endFrame"] = a["startFrame"]+2400
-            trial["pcm"]["frameCount"] = a["endFrame"]-trial["pcm"]["startFrame"]
+            vowel["endFrame"] = vowel["startFrame"]+2400
+            trial["pcm"]["frameCount"] = vowel["endFrame"]-trial["pcm"]["startFrame"]
         with patch.object(continuous, "_settle_voiced_arrival", lambda *args, **kwargs: None):
             dry = render(trial, job["capabilities"], PROFILES[name])
         wet = render(trial, job["capabilities"], PROFILES[name])
         assert dry["checkpoints"] == wet["checkpoints"]
-        assert (dry["audio"] != wet["audio"]) == (case == "normal" and name == "extended")
+        assert (dry["audio"] != wet["audio"]) == (case == "normal" and expect_change)
 
 
 def verify(args):
@@ -68,7 +68,7 @@ def verify(args):
     assert reply["checkpoints"] == states[28:]
     print(name, v, "peak dB", *(round(peak(z, edge), 3) for z in (x, y)), "cents", round(pitch, 3), flush=True)
     if not v:
-        guards(job, states, name)
+        guards(job, states, name, 27, name == "extended")
         mixes = [read_stem(root/(p+tag)/"mix.wav") for p in ("old", "new")]
         matched(root/f"{name}-full.wav", mixes)
     if name == "extended":
