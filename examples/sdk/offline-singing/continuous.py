@@ -966,6 +966,27 @@ def _air_curve_weight(curve, start, stop):
     return _ease((60-(max(values)-min(values)))/25.)
 
 
+def _settle_voicing(audio, start, steady, air_weight):
+    """Ease the first voiced crest without changing the breath or sustain."""
+    ms = RATE//1000
+    strength = air_weight*_ease((steady-105*ms)/(20*ms))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{105*ms}h", audio, 2*start)
+    # The 42 ms aspiration crosses into voicing at about 30–35 ms.
+    early = sum(v*v for v in x[26*ms:48*ms])/(22*ms)
+    body = sum(v*v for v in x[70*ms:])/(35*ms)
+    if body < 100**2 or early <= body:
+        return
+    excess = 10*math.log10(early/body)-.4
+    if excess <= 0:
+        return
+    depth = strength*min(1.5, excess)*_ease(excess/.3)
+    for i in range(14*ms, 70*ms):
+        weight = _ease(min((i-14*ms)/(14*ms), (70*ms-1-i)/(28*ms)))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
+
+
 def _settle_short_air(audio, start, duration, steady, bend_weight=1.):
     """Ease a second peak after the initial jet, before the next closure."""
     ms = RATE//1000
@@ -3455,6 +3476,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
                 weight = _sustain_curve_weight(curve, start) if curve else 1.
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
+        if (onset and caps.get("restEntryLevel") and curve is None
+                and event.get("namespace") is None and start == note["startFrame"]
+                and stop <= note["endFrame"]):
+            steady_end = min(stop-glide, swell_end-max(ending, release, rest_taper))
+            _settle_voicing(audio, start-origin, steady_end-start, air_weight)
         if (caps.get("shortAirLevel") and (air_in or breath) and symbol in ("a", "o")
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"] and (curve is None or caps.get("bentAirLevel"))):
@@ -3817,6 +3843,8 @@ if __name__ == "__main__":
                         help="soften the nasal body of /na/ at a fresh phrase entry")
     parser.add_argument("--nasal-reentry", action="store_true",
                         help="soften the early m/n rise after a short rest")
+    parser.add_argument("--rest-entry-level", action="store_true",
+                        help="ease early voiced peaks on aspirated vowel entries")
     parser.add_argument("--rest-entry", action="store_true",
                         help="blend direct and aspirated vowel attacks across 20–100 ms rests")
     parser.add_argument("--long-breath", action="store_true",
@@ -3854,6 +3882,8 @@ if __name__ == "__main__":
         parser.error("--na-attack requires --nasal-n, --rest-entry and --nasal-blend")
     if args.nasal_reentry and not (args.rest_entry and (args.nasal_m or args.nasal_n)):
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
+    if args.rest_entry_level and not args.rest_entry:
+        parser.error("--rest-entry-level requires --rest-entry")
     if args.rest_entry and not args.vowel_entry:
         parser.error("--rest-entry requires --vowel-entry")
     if args.brief_gap_release and not (args.short_rest and args.breath_release and args.rest_dynamics):
@@ -4663,6 +4693,11 @@ if __name__ == "__main__":
         if args.air_level:
             caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airibalance/1",
                         airIBalance=True)
+    if args.rest_entry_level:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restlevel/1",
+                    restEntryLevel=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*105//1000))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.

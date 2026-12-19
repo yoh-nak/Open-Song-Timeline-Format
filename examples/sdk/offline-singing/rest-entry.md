@@ -61,3 +61,32 @@ $env:PYTHONPATH = "sdk/python/src"
 $r = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 python examples/sdk/offline-singing/check_rest_entry.py $r
 ```
+
+### --rest-entry-level · [check_rest_entry_level.py](check_rest_entry_level.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_rest_entry_level.py level-demo
+~~~
+
+~~~text
+extended.ostf = compact.ostf · 48 kHz · 120 → 60 BPM
+frame   114000         118200       123000                  135000
+        | y · /i/       | 100 ms     | ah · MIDI 64 · 250 ms |
+extended.wav /ɑ/ · compact.wav /a/ · RMS matched
+0.25 s · ah (off)                    1.25 s · ah (on)
+16 ms RMS · max(8, 10, …, 60 ms) − mean(72, 88, 104 ms) · dB
+gap (ms)      extended         compact
+  6.25        1.316 → 1.316    0.828 → 0.828
+ 50           1.336 → 1.078    0.887 → 0.745
+100           1.553 → 0.493    0.981 → 0.512
+250           1.460 → 0.486    0.862 → 0.516
+~~~
+
+日本語 · 「ah」で息が声に変わる瞬間を聴き比べます。--rest-entry と併用します。曲頭や休符後の息を含む母音で、最初の14 msを保ち、14〜70 msの突出を最大1.5 dB抑えます。音程カーブを指定したノートは対象外です。先読みが105 ms増え、別のエンジンIDを使います。表は音量調整前の測定で、自然さは未評価です。
+
+English · Listen as the breath becomes voiced on “ah”. Use with --rest-entry. On aspirated initial or post-rest vowels the first 14 ms stay intact. The renderer trims peaks between 14 and 70 ms by up to 1.5 dB. Notes with pitch curves are excluded. This adds 105 ms of lookahead and uses a separate engine ID. Values precede RMS matching. Naturalness remains untested.
+
+Español · Compara cómo el aire da paso a la voz en «ah». Usa la opción con --rest-entry. En vocales aspiradas al inicio o tras una pausa se conservan los primeros 14 ms y se reducen los picos entre 14 y 70 ms hasta 1,5 dB. Se excluyen notas con curvas de tono. Añade 105 ms de anticipación y usa otro identificador de motor. Los valores preceden al ajuste RMS. Falta evaluar la naturalidad.
+
+简体中文 · 请比较“ah”从气声转为有声的瞬间。与 --rest-entry 一起使用。曲首或休止后带气声的元音保留前 14 毫秒，14 至 70 毫秒内的峰值最多衰减 1.5 dB。带音高曲线的音符除外。前瞻增加 105 毫秒，并使用独立的引擎标识符。表中数据在 RMS 匹配前测得。尚未试听评估自然度。

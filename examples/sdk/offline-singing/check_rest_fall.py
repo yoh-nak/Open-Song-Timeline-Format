@@ -9,8 +9,10 @@ from negotiate import _mix_pcm, _mix_plan, _plan_voice, _project_score, exchange
 from reuse import render
 
 
-def check_edit(gap=96):
+def check_edit(gap=96, *, entry_level=False):
     lead = FULL+FLAGS+MARK+["--close-reattack", "--brief-reattack", "--reattack=a.lead.4", "--reattack-core"]
+    if entry_level:
+        lead.append("--rest-entry-level")
     engines = [(cmd, mapping(cmd)[0]) for cmd in (lead, FULL+FLAGS)]
 
     def mix(gap, prior=(None, None), interval=-7):

@@ -360,6 +360,8 @@
 
 [休符後の母音 / Vowel entry after rests / Vocal tras una pausa / 停顿后元音起音](rest-entry.md)
 
+[息から声への音量変化 / Voicing level / Nivel de sonorización / 气声转有声音量](check_rest_entry_level.py)
+
 [短い休符 / Short rests / Pausas breves / 短停顿](short-rest.md)
 
 [休符直前の波形 / Waveform before silence / Onda antes del silencio / 休止前波形](check_rest_edge.py)
