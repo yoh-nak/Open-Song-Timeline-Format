@@ -174,3 +174,36 @@ lower take B                          └── release ───┴── …
 **Español** · Este sintetizador produce la explosión de /p t k/ en la segunda mitad del fonema. Además de las condiciones anteriores, las últimas 96 muestras de la primera mitad de ambas voces inferiores deben tener magnitud ≤32 y diferencia ≤16. Desde la explosión, todas las muestras coincidieron con la segunda mezcla. Se suman los intervalos marcados en ocho fases de referencia. En «mi mano、そのまま» no hubo enlaces y persistieron las alertas. No se evaluaron otros motores ni la naturalidad percibida.
 
 **简体中文**　本例合成器在 /p t k/ 的后半段产生爆破音。除上述保护条件外，前半段末尾 96 个采样点的两条低声部波形绝对值均须 ≤32，差值须 ≤16。从爆破开始，所有采样点均与后一混音一致。表中汇总八种基准相位的标记区间数。“mi mano、そのまま” 未衔接，原有标记保留。其他引擎的爆破时刻及听感自然度尚未验证。
+
+## --shared · 摩擦音での接続 / Shared frication / Fricación común / 摩擦音衔接
+
+[Check](check_shared_unison.py) · [CLI](unison_mix.py) · `shared-unison-selection/1` · 48 kHz PCM16
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_shared_unison.py shared-demo
+python examples/sdk/offline-singing/unison_mix.py --shared shared-preview shared-demo/nasal/0 shared-demo/nasal/8
+~~~
+
+~~~text
+nasal-0      mi mano     /s/                        /o/ …
+frame                    34200    35223   35611   36000
+0 cycles     ──────────────────────[═════════╪════════)
+½ cycle                            [═════════╪════════)─────
+                                        join.cutFrame
+~~~
+
+| Score | BPM | --mixed → --shared (≤ 0.5) | Joins / baselines |
+|---|---|---:|---:|
+| mi mano、そのまま | 160 → 200 | 10 → 2 | 6 / 8 |
+| mi mano、さよなら | 200 → 160 | 7 → 4 | 2 / 8 |
+
+`shared-demo/checks/nasal-0/compare.wav` · `shared-demo/checks/farewell-2/compare.wav` · RMS matched · `--mixed` → 0.5 s → `--shared`
+
+**日本語**　下声部の2テイクで、同じ /s/ の中に96サンプル以上連続して完全一致する波形がある場合、最長の一致区間の中央で一度だけ切り替えます。上の保護条件を満たさなければ元の選択を維持します。JSON の startFrame と endFrame は一致区間の先頭と末尾の次を示します。各スコアで16候補を8通りの基準位相から比較しました。表は打ち消し判定の延べ数です。接続した8例の一致区間は100～777サンプルでした。自然さと歌詞の聞き取りは未評価です。
+
+**English** · Switch the lower stem once at the midpoint of the longest bit-identical run within an aligned /s/ (minimum 96 samples). Keep the whole take if the guards above fail. JSON startFrame and endFrame delimit the shared interval, end exclusive. Counts sum flagged phones over eight baselines per score, each with 16 candidate phases. The eight joins shared 100–777 samples. Naturalness and intelligibility remain unassessed.
+
+**Español** · La voz inferior cambia una sola vez en el centro del tramo idéntico más largo de /s/ (mínimo 96 muestras). Si no se cumplen las condiciones anteriores, se conserva la toma completa. En JSON, startFrame y endFrame delimitan el tramo común sin incluir el final. Se suman los fonemas marcados en ocho referencias por canción con 16 fases candidatas. Los ocho enlaces compartieron entre 100 y 777 muestras. No se evaluaron la naturalidad ni la inteligibilidad.
+
+**简体中文**　仅在对齐的 /s/ 内两条低声部波形完全相同的最长连续区间中点切换一次，至少需要 96 个采样点。未满足上述保护条件时保留整段原选择。JSON 的 startFrame 和 endFrame 表示相同区间，右端不含。每首歌用八种基准相位分别比较 16 个候选，表中统计标记音素总数。八次衔接的相同区间为 100 至 777 个采样点。尚未评估自然度和歌词清晰度。

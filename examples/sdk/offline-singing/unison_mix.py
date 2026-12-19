@@ -169,12 +169,14 @@ def _protected_match(baseline, scores):
         for a, b in zip(baseline, scores) if a["protected"])
 
 
-def choose_short(folders, *, mixed=False, stops=False, closure=False):
-    """Choose a lower take and optionally try one transition at a voiceless stop."""
+def choose_short(folders, *, mixed=False, stops=False, closure=False, shared=False):
+    """Choose a lower take and optionally try one transition inside an unvoiced phone."""
     if not folders:
         raise ValueError("expected a baseline folder")
-    stops = stops or closure
-    mixed = mixed or stops
+    if shared and (stops or closure):
+        raise ValueError("choose one transition mode")
+    transition = stops or closure or shared
+    mixed = mixed or transition
     stems = []
     rows = []
     best = 0
@@ -185,7 +187,7 @@ def choose_short(folders, *, mixed=False, stops=False, closure=False):
             original, fixed, signature = lead, left, _short_signature(lower)
         elif lead != original or fixed != left or _short_signature(lower) != signature:
             raise ValueError("incompatible short unison take")
-        if stops:
+        if transition:
             stems.append(right)
         wet, info = short_balance(left, right, jobs)
         scores = _short_scores(jobs, left, right, wet, info["regions"], mixed=mixed)
@@ -207,14 +209,29 @@ def choose_short(folders, *, mixed=False, stops=False, closure=False):
                   pcm=dict(original["pcm"], frameCount=len(result)), sourceSha256=original["sourceSha256"],
                   leadRequestId=original["requestId"], lowerRequestId=rows[best]["requestId"],
                   candidates=rows)
-    if stops:
+    if transition:
+        if shared:
+            report["format"] = "shared-unison-selection/1"
+            return _stop_join(jobs, left, stems, result, report, shared=True)
         report["format"] = "closure-unison-selection/1" if closure else "stop-unison-selection/1"
         return _stop_join(jobs, left, stems, result, report, closure=closure)
     return result, report
 
 
-def _stop_join(jobs, left, stems, signal, report, *, closure=False):
-    """Try one lower-stem transition inside an aligned voiceless stop, on the lower stem only."""
+def _shared_window(x, y, start, stop):
+    """Longest bit-identical run of at least 2 ms inside the authored gate."""
+    run = best = 0
+    end = start
+    for t in range(start, stop):
+        run = run+1 if x[t] == y[t] else 0
+        if run > best:
+            best, end = run, t+1
+    if best >= 96:
+        return end-best, end
+
+
+def _stop_join(jobs, left, stems, signal, report, *, closure=False, shared=False):
+    """Try one lower-stem transition inside an aligned voiceless consonant."""
     rows = report["candidates"]
     current = rows[report["index"]]
     losses = set(current["cancellations"])
@@ -223,12 +240,15 @@ def _stop_join(jobs, left, stems, signal, report, *, closure=False):
     baseline = rows[0]["phones"]
     origin = report["pcm"]["startFrame"]
     best = None
+    allowed = ("s",) if shared else ("p", "t", "k")
     for k, phone in enumerate(baseline):
-        if phone["symbol"] not in ("p", "t", "k") or not 0 < k < len(baseline)-1:
+        if phone["symbol"] not in allowed or not 0 < k < len(baseline)-1:
             continue
         stop = phone["endFrame"]-origin
         start = phone["startFrame"]-origin
-        if closure:
+        if shared:
+            a, b = start, stop
+        elif closure:
             # This renderer releases p/t/k no earlier than halfway through the gate.
             # Keep the entire burst from the outgoing side of the crossfade.
             b = (start+stop)//2
@@ -250,16 +270,25 @@ def _stop_join(jobs, left, stems, signal, report, *, closure=False):
                 if best and len(remaining) > best[0][0]:
                     continue
                 x, y = stems[i], stems[j]
-                if closure and any(abs(v) > 32 for stem in (x, y) for v in stem[a:b]):
+                if shared:
+                    window = _shared_window(x, y, start, stop)
+                    if window is None:
+                        continue
+                    a, b = window
+                    cut = (a+b)//2
+                    lower = x[:cut]+y[cut:]
+                    delta = 0
+                elif closure and any(abs(v) > 32 for stem in (x, y) for v in stem[a:b]):
                     continue
-                delta = max(abs(x[t]-y[t]) for t in range(a, b))
-                if delta > 16:
-                    continue
-                fade = []
-                for t in range(a, b):
-                    u = (t-a)/(b-a-1)
-                    fade.append(round(x[t]+(y[t]-x[t])*u*u*(3-2*u)))
-                lower = x[:a]+tuple(fade)+y[b:]
+                else:
+                    delta = max(abs(x[t]-y[t]) for t in range(a, b))
+                    if delta > 16:
+                        continue
+                    fade = []
+                    for t in range(a, b):
+                        u = (t-a)/(b-a-1)
+                        fade.append(round(x[t]+(y[t]-x[t])*u*u*(3-2*u)))
+                    lower = x[:a]+tuple(fade)+y[b:]
                 wet, info = short_balance(left, lower, jobs)
                 scores = _short_scores(jobs, left, lower, wet, info["regions"], mixed=True)
                 if not scores or not _protected_match(baseline, scores):
@@ -273,6 +302,8 @@ def _stop_join(jobs, left, stems, signal, report, *, closure=False):
                     join = dict(indices=[i, j], startFrame=origin+a, endFrame=origin+b,
                                 symbol=phone["symbol"], maxDeltaPCM16=delta, phones=scores,
                                 cancellations=sorted(after), minimumRatio=floor)
+                    if shared:
+                        join["cutFrame"] = origin+cut
                     best = key, wet, join
     if best:
         _, signal, join = best
@@ -281,12 +312,12 @@ def _stop_join(jobs, left, stems, signal, report, *, closure=False):
     return signal, report
 
 
-def write_mix(destination, folders, *, short=False, mixed=False, stops=False, closure=False):
-    mixed = mixed or stops or closure
+def write_mix(destination, folders, *, short=False, mixed=False, stops=False, closure=False, shared=False):
+    mixed = mixed or stops or closure or shared
     if short and mixed:
         raise ValueError("choose one unison mode")
     if short or mixed:
-        signal, report = choose_short(folders, mixed=mixed, stops=stops, closure=closure)
+        signal, report = choose_short(folders, mixed=mixed, stops=stops, closure=closure, shared=shared)
     else:
         signal, report = choose(folders)
     destination.mkdir(parents=True, exist_ok=False)
@@ -302,6 +333,8 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("folders", type=Path, nargs="+")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--shared", action="store_true",
+                       help="switch lower takes only within identical /s/ samples")
     modes.add_argument("--closure", action="store_true",
                        help="crossfade only in a quiet 2 ms window before the stop release")
     modes.add_argument("--stops", action="store_true",
@@ -312,4 +345,4 @@ if __name__ == "__main__":
                         help="select a whole take for aligned short unison syllables")
     args = parser.parse_args()
     write_mix(args.destination, args.folders, short=args.short, mixed=args.mixed,
-              stops=args.stops, closure=args.closure)
+              stops=args.stops, closure=args.closure, shared=args.shared)
