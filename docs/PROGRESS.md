@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[三日月と Mi mano](../examples/sdk/offline-singing/moon.md) を develop 0aa8b6763 で検証。日西の休符後4箇所で主旋律の /m/ と /i/ の差は絶対値0.05〜0.38 dB。シンガー切替、3箇所の発音候補、6地点の再開、最終音の差分編集、比較試聴4組を検証。聴取回答なし。次は PYTHONPATH に sdk/python/src を設定して python examples/sdk/offline-singing/check_moon.py moon-demo を実行し、シンガー切替時の短い有声子音と母音を比較する。
+
 [なみのまに](../examples/sdk/offline-singing/waves.md) を develop 893ab4460 で検証。A4→E4の /m/ 冒頭20 msが2.62 dB上がり、下声のPCMと両声部の音源位相は不変。6地点の再開と最終音の部分編集が全体合成に一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_waves.py waves-demo を実行後、長めの混在言語の旋律で連続する鼻音と休符後の鼻音を組み合わせて比較する。
 
 [休符後の鼻音](../examples/sdk/offline-singing/nasal-reentry.md) を develop a285ab3ab で検証。62.5 ms休符後の /m/ の音量上昇は主旋律5.48→3.64 dB、下声6.10→4.04 dB。37.5 msへの時刻変更は全体合成、最終音の音高変更は部分合成と下声再利用。未試聴。次は PYTHONPATH に sdk/python/src を指定し python examples/sdk/offline-singing/check_nasal_reentry.py rest-demo を実行し、鼻音が連続する旋律と比較する。

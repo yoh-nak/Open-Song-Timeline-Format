@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMoon": {
+    "branch": "develop",
+    "verifiedCommit": "0aa8b6763a13a0bdd3c165ab67cdf568d9242692",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py nasalRestBalance",
+    "guide": "examples/sdk/offline-singing/moon.md",
+    "checks": "check_moon.py end to end. JA/ES, 120/100/80 BPM, two lead profiles, 3 explicit alternatives, lower reuse, 6 resumed renders, partial pitch edit vs fresh, four balanced listening pairs, earlier Ana pack and links.",
+    "result": "Absolute m/i contrast 0.05 to 0.38 dB on four rested lead entries. Blind responses empty. External engines and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_moon.py moon-demo then inspect short voiced consonants and vowel clarity during singer changes."
+  },
   "offlineSingingWaves": {
     "branch": "develop",
     "verifiedCommit": "893ab4460b5c73a9e07ccb89eac9ec09bebf439a",
