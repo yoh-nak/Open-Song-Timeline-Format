@@ -1,4 +1,11 @@
 {
+  "offlineSingingMixedUnison": {
+    "branch": "develop",
+    "verifiedCommit": "a7d04f848617e718a59194ec1892865aa03061d5",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_mix.py --mixed and check_mixed_unison.py",
+    "checks": "12 phase/interval conditions at 48 kHz, flagged phones 15 -> 8 -> 4. Max protected RMS change 0.579 dB. Equal MIDI with lead bend preserved. CLI WAV and JSON identical to fixture. Partial edit matched full render. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mixed_unison.py mixed-demo then inspect remaining fifth and octave losses by phoneme"
+  },
   "offlineSingingShortSelection": {
     "branch": "develop",
     "verifiedCommit": "0f843abb4b0165928e28e4c3262fa97532047282",

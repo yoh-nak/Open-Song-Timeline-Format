@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 ユニゾンと和声の移行
+
+develop `a7d04f848617e718a59194ec1892865aa03061d5` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_mixed_unison.py` で日西混在の短3度・完全5度・オクターブと開始位相4通りを確認。打ち消しの延べ数は15→8→4。保護区間の最大変化は0.579 dB。同音高で主声部だけが曲がる場合も子音と母音のPCMが選択テイクの未補正ミックスと一致。下声部末尾の差分合成と全体合成が一致。短3度の `unison_mix.py --mixed` の WAV と JSON は試験出力と一致。既存の短音選択試験も実行。試聴評価、実時間処理、他言語の一般化は未確認。次は `python examples/sdk/offline-singing/check_mixed_unison.py mixed-demo` で残る完全5度とオクターブの4区間を音素別に調べる。
+
 ## 2026-12-19 フレーズ単位の位相選択
 
 develop `0f843abb4b0165928e28e4c3262fa97532047282` の[位相選択](../examples/sdk/offline-singing/short-unison.md)で、意図的に半周期ずらした6例の母音22・子音18区間の打ち消しが選択後はゼロ。主声部を¼周期ずらした追加例は¼周期の候補を選択。CLIの出音と報告が一致し、不一致入力と非ユニゾンも確認。既定設定の改善・聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_selection.py short-demo selected` から声部別の表情を含む同音とオクターブの移行を検証する。
