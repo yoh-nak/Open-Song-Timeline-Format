@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFallingNasals": {
+    "branch": "develop",
+    "verifiedCommit": "0f48ceeab89fddd34fd56835bf9dff7f71596d62",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py upperNasalM and check_falling_nasals.py",
+    "guide": "examples/sdk/offline-singing/mixed-nasal.md",
+    "checks": "check_falling_nasals.py, check_bent_closure.py and check_nasal_support.py passed. Whole m ranges fell in all 20 descents. Local onset range increased up to 0.55 dB and following n range by up to 0.05 dB in the example. Two pitch bends, oscillator phase, 2700-frame anticipation, resume, chorus reuse and curve-only partial mix verified. No listening, external product or real-time verdict.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_falling_nasals.py fall-demo then assess high m onset and the following vowel across longer lyrics and different consonant lengths."
+  },
   "offlineSingingBentClosure": {
     "branch": "develop",
     "verifiedCommit": "39ecade8c5666207e244633807faaba0279e0632",
