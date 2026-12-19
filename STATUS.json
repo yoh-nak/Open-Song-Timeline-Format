@@ -1,4 +1,11 @@
 {
+  "offlineSingingLongAirPhase": {
+    "branch": "develop",
+    "verifiedCommit": "4f98a9f0943043691815a0fdc0718b6bfce8aec1",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -longair2, check_long_air.py and check_long_air_phase.py",
+    "checks": "32 /ha, ho/ pairs and 16 direct /he, hu/ probes had smaller maximum adjacent 10 ms RMS steps. Only initial 30 ms differed from revision 1 in eight originals, checkpoints equal. Partial/reused mix and stems exact. Listening and text conversion not evaluated.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_air_phase.py long-air air-phase then check shorter gates and sung phrase dynamics in context"
+  },
   "offlineSingingLongAir": {
     "branch": "develop",
     "verifiedCommit": "f169abe6a908311ff3b3410198baba3d4f0c065d",

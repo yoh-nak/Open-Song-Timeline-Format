@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 息から母音への音量補正
+
+develop `4f98a9f0943043691815a0fdc0718b6bfce8aec1` の[位相比較](../examples/sdk/offline-singing/first-hearing.md)で /ha, ho/ 32例とIPAを直接指定した /he, hu/ 16例の最大音量差が縮小。元の8例では旧版との違いは母音冒頭30 ms内のみ、チェックポイント一致。明示曲線と独自名前空間の除外、差分編集後の両声部とミックスの一致を確認。聴感と文字変換は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_air_phase.py long-air air-phase` を短い母音とフレーズ内の強弱に広げる。
+
 ## 2026-12-19 息から母音への移行
 
 develop `f169abe6a908311ff3b3410198baba3d4f0c065d` の[任意設定と比較例](../examples/sdk/offline-singing/first-hearing.md)で /ha/・/ho/ 8例を測定。隣接10 msの最大音量差は平均7.01→5.54 dB、extended 低声部 /ha/ は3.60→5.59 dBに増大。prepare、edit_check、verifyを分けて実行。子音までのPCM、母音からの再開、明示曲線・独自名前空間の除外を確認。中央の編集では主声部全体を合成。末尾「ことのは」の編集では主声部の差分と下声部再利用が全体合成と一致。試聴未実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_air.py long-air` から低声部 /ha/ の位相依存と過補正を検証する。
