@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## ピッチカーブのある短母音と鼻音
+
+develop の 39ecade8c で [「mais ね」の音程移行](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py でカーブのある鼻音接続にも音量補正を適用。check_bent_closure.py、check_nasal_curve.py、check_upper_n.py が通過。32組すべてで入りの2 msごとの最大音量変化が縮小。鼻音全体の変動幅は最大0.037 dB増加。水平カーブの有無でPCMが一致。位相から音高を測定し、カーブ編集後の差分ミックスと再合成の一致を確認。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_bent_closure.py bend-demo` を実行し、前の音節にカーブがある /m/ と /n/ の下降を調べる。
+
 ## 高い「ね」の鼻音と母音の音量差
 
 develop の aaf30bc4b で [高音の /n/ の比較](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で鼻音の最低共鳴を補い、母音に移るときに戻す。check_upper_n.py、py_compile、check_brief_closure.py が通過。戻し方の最終調整前に check_nasal_n_support.py も通過。高音20組中19組で鼻音全体の変動幅が縮小。Compact の MIDI 80 の /e/ は0.34 dB増加。位相、先行時刻、途中再開、声部再利用と編集後のミックスを確認。聞き取り、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_upper_n.py upper-demo` を実行し、音程差とピッチカーブのある高音の /n/ を調べる。

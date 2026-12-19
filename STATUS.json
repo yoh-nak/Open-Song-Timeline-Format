@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBentClosure": {
+    "branch": "develop",
+    "verifiedCommit": "39ecade8c5666207e244633807faaba0279e0632",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py curvedClosure and check_bent_closure.py",
+    "guide": "examples/sdk/offline-singing/mixed-nasal.md",
+    "checks": "check_bent_closure.py, check_nasal_curve.py and check_upper_n.py passed. All 32 largest 2 ms onset changes decreased. Whole nasal range increased up to 0.037 dB. Zero curve identity, oscillator pitch, 2700-frame anticipation, resume, chorus reuse and curve-only partial edits verified. No listening verdict, external product or real-time test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bent_closure.py bend-demo then assess descending m and n with bends on the departing syllable."
+  },
   "offlineSingingUpperN": {
     "branch": "develop",
     "verifiedCommit": "aaf30bc4ba27a167038fd760f1b1a8046347e2aa",
