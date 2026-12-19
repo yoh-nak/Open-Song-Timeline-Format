@@ -80,6 +80,28 @@ py -3 examples/sdk/offline-singing/check_oi_handoff.py oi-handoff
 
 **ZH** 在 `--phrase-v3 --vowel-arrival` 后添加此选项。带曲线的短 /o/ 接同一 MIDI 音高的 /i/ 时，若基频高于 /i/ 的第一共振峰且 /o/ 音量下降，可提升最多 5 dB。状态 `+oilevel/1` 保存增益。以 /o/、/a/ 起点后 10 ms 的较低电平和 /i/ 最低电平之差衡量下降量（15 ms Hann 窗，步长 2.5 ms）。12 个高声部中 7 个改善，12 个低声部 PCM 不变。WAV 先播放未补偿版，静音 0.5 秒后播放补偿版。尚未进行听感评估。
 
+## --curved-oi-level · oilevel2
+
+[比較試験 · Comparison · Comparación · 对比](check_long_oi.py)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_long_oi.py long-oi
+```
+
+| MIDI 71 · /i/ dip (dB) | extended A → B | compact A → B |
+|---|---:|---:|
+| 62.5 ms | 5.965 → 3.119 | 2.739 → 0.759 |
+| 80 ms | 8.834 → 3.846 | 5.034 → 1.220 |
+| 100 ms | 9.437 → 4.448 | 5.500 → 1.398 |
+
+**JA** 同じオプションで補正を長めの「い」にも適用します。「お」の末尾10 msの音量を考慮し、「い」の補正区間を最長110 msに延長しました。エンジンIDを更新し、再開状態の形式は維持します。上記の測定法でMIDI 69〜73の30例すべてで落ち込みが縮小しました。前後の大きい方を超えた量は最大0.242から0.313 dBに増えています。50、160 msの対照4例はPCMと再開状態が同一です。`extended-250.wav` は80 msの例で、旧補正、0.5秒の無音、新補正の順です。聴感は未評価です。
+
+**EN** The same option now considers the last 10 ms of /o/ and supports up to 110 ms of /i/. Engine ID changed, checkpoint layout retained. All 30 MIDI 69–73 dips decreased using the measure above. Maximum excess above the louder neighbor increased from 0.242 to 0.313 dB. Four controls at 50 and 160 ms retained identical PCM and checkpoints. Play `extended-250.wav` for the 80 ms case, previous and new support separated by 0.5 s. Listening pending.
+
+**ES** La misma opción considera los últimos 10 ms de /o/ y refuerza hasta 110 ms de /i/. Cambia el ID del motor y se conserva el formato de estado. Las 30 caídas de MIDI 69–73 disminuyeron. El exceso máximo sobre el vecino más fuerte subió de 0,242 a 0,313 dB. Cuatro controles de 50 y 160 ms conservaron el PCM y los estados. En `extended-250.wav` se oye el caso de 80 ms con el ajuste anterior y el nuevo separados por 0,5 s. Escucha pendiente.
+
+**ZH** 同一选项现在考虑 /o/ 末尾 10 ms 的音量，对 /i/ 最多补偿 110 ms。引擎 ID 更新，状态格式保留。MIDI 69–73 的 30 例下降量均减小。超过相邻较强元音的最大幅度从 0.242 增至 0.313 dB。50 和 160 ms 的四个对照 PCM 和状态完全一致。`extended-250.wav` 是 80 ms 示例，先旧版后新版，间隔 0.5 秒。尚未进行听感评估。
+
 ## ja
 
 「あおい」の「お」に書いた音程へ、直前の「あ」から滑らかに移る例です。A は `--phrase-v3`、B はさらに `--vowel-arrival` を指定します。別音節の異なる IPA 母音がノート境界で接し、前音にカーブがなく、次の線形カーブが境界から始まる場合に限り、前音の末尾で最大1オクターブ移動します。次のカーブはそのままです。
