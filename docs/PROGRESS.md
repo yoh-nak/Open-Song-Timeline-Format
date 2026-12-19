@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 連続母音の短い休符
+
+develop 8d904a8c8710d34b9e69178a5c05e6951ce64c0c。[日西混在の2声例](../examples/sdk/offline-singing/bilingual-gaps.md)。OSTF 6.0.0、offline-singing/0.2 の briefgap2 で同一フレーズ内の母音から母音への短い休符に対応。check_direct_vowels.py と check_bilingual_gaps.py が合格。10 ms で2声×2設定×3境界の直前10 msのRMSが2.56〜6.52 dB上昇。休符は無音。発振位相、16か所の再開、比較WAVとリンクを確認。聴感・外部エンジン・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_vowels.py direct-demo` を基に音域を変えた際の母音の入りとレガートを調べる。
+
 ## 2026-12-19 低音の /e/ の息
 
 develop ab5dad457a79f0a99bec999a27ea244caf83fef9。[10組の測定と比較手順](../examples/sdk/offline-singing/rest-e.md)。OSTF 6.0.0、offline-singing/0.2 の clearreste3 で末尾60 ms以内の息のみを平滑化。84 BPMのcompactの倍音比の戻りはMIDI 52で1.35→0 dB、53で3.04→0 dB。10例の末尾100 msのRMS差は0.02 dB未満。実行中の試験編集で親子プロセスの引数が不一致になり、生成済み5スコアで --verify を再実行して合格。位相、再開波形、比較音量、リンクを確認。聴感・外部接続・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_rest_e.py low-demo` を基に短い休符と連続母音を調べる。

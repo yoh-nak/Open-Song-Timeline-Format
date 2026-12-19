@@ -1,4 +1,11 @@
 {
+  "offlineSingingDirectVowels": {
+    "branch": "develop",
+    "verifiedCommit": "8d904a8c8710d34b9e69178a5c05e6951ce64c0c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --brief-gap-release (briefgap2), check_direct_vowels.py, bilingual-gaps.md",
+    "checks": "Direct e-o-i-a and existing check_bilingual_gaps.py passed. Two profiles and two voices, 120 to 100 BPM. Silence preserved at 2.5/10/20 ms, unchanged PCM at 0/40/60 ms. Phase and 16 resumes at 10 ms. Four matched WAV pairs. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_vowels.py direct-demo then measure entry levels and legato across register changes"
+  },
   "offlineSingingRestAir": {
     "branch": "develop",
     "verifiedCommit": "ab5dad457a79f0a99bec999a27ea244caf83fef9",
