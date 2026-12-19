@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[弱声の息継ぎ / Soft passages / Pasajes suaves / 弱声换气](inhale-level.md)
+
 [Host](inhale_preview.py) · [Example](check_chorus_inhale.py) · [Duet](staggered-inhale.md) · [Index](README.md)
 
 ~~~powershell

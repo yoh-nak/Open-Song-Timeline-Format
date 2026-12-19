@@ -122,7 +122,7 @@ def _audio(job, dry, plan):
     origin = job["pcm"]["startFrame"]
     start, stop = span["startFrame"], span["endFrame"]
     data = texture(key, stop-start, strength)
-    if not any(data):
+    if not any(data) and "inhaleGain" not in span:
         raise ValueError("inhale below PCM16 resolution")
     stem = bytearray(len(dry))
     stem[2*(start-origin):2*(stop-origin)] = data
@@ -133,7 +133,31 @@ def layer(job, dry, left_id, right_id, *, others=()):
     return _audio(job, dry, _plan(job, dry, left_id, right_id, others))
 
 
-def ensemble(voices, anchors):
+def _vowel_level(job, dry, anchor, step):
+    """Nearest connected vowel, up to 120 ms at the phrase edge."""
+    events = job["phonemes"]
+    i = next(i for i, p in enumerate(events) if p["id"] == anchor)
+    origin = job["pcm"]["startFrame"]
+    edge = events[i]["endFrame" if step < 0 else "startFrame"]
+    vowels = VOWELS.intersection(job["capabilities"]["supportedIPA"])
+    while 0 <= i < len(events):
+        p = events[i]
+        a, b = p["startFrame"], p["endFrame"]
+        if (b if step < 0 else a) != edge:
+            break
+        if p["alphabet"] == "ipa" and p.get("namespace") is None and p["symbol"] in vowels:
+            n = min(b-a, 120*MS)
+            start = (b-n if step < 0 else a)-origin
+            if n <= 0 or start < 0 or start+n > len(dry)//2:
+                raise ValueError("invalid vowel window")
+            signal = struct.unpack_from(f"<{n}h", dry, 2*start)
+            return math.sqrt(sum(x*x for x in signal)/n)/32768
+        edge = a if step < 0 else b
+        i += step
+    raise ValueError("no connected vowel for inhale level")
+
+
+def ensemble(voices, anchors, *, follow_level=False):
     """One selected gap per breathing voice, ordered by entrance then stable ID."""
     if not anchors or not anchors.keys() <= voices.keys():
         raise ValueError("expected a nonempty selection of known voice IDs")
@@ -174,6 +198,14 @@ def ensemble(voices, anchors):
             right = limit-left
         adjusted = dict(span, startFrame=a+left, endFrame=b-right)
         job, dry, _ = voices[voice]
+        if follow_level:
+            before = _vowel_level(job, dry, span["leftEvent"], -1)
+            after = _vowel_level(job, dry, span["rightEvent"], 1)
+            # Keep the intake at least 22 dB below the mean vowel level
+            # in dB, with no boost above the original gap-based envelope.
+            gain = min(1., math.sqrt(before*after)*10**(18/20))
+            adjusted.update(beforeRms=before, afterRms=after, inhaleGain=gain)
+            strength *= gain
         layers[voice] = _audio(job, dry, (adjusted, key, strength))
     return layers
 

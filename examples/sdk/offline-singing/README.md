@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[弱声の息継ぎ / Soft passages / Pasajes suaves / 弱声换气](inhale-level.md)
+
 [三声の息継ぎ / Three-part breathing / Respiración a tres voces / 三声部换气](chorus-inhale.md)
 
 [交互の息継ぎ / Staggered breathing / Respiración alternada / 交替换气](staggered-inhale.md)
