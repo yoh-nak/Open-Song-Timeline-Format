@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[きみと、pasito a paso / Pitch bends / Curvas de tono / 音高曲线](pasito.md)
+
 [Example](check_little_star.py) · [Engine](continuous.py) · [Ki, chi, shi](ki-chi-shi.md) · [Index](README.md)
 
 ~~~powershell

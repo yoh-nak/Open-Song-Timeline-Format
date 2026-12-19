@@ -925,10 +925,22 @@ def _smooth_s_body(audio, start, duration):
         struct.pack_into("<h", audio, offset+2*i, y)
 
 
-def _settle_short_air(audio, start, duration, steady):
+def _air_curve_weight(curve, start, stop):
+    """Limit level correction to small linear bends within the vowel."""
+    if curve["interpolation"] != "linear":
+        return 0.
+    points = curve["points"]
+    if (not points or points[0]["frame"] != start or points[-1]["frame"] > stop
+            or points[0]["value"] != 0 or points[-1]["value"] != 0):
+        return 0.
+    values = [p["value"] for p in points]
+    return _ease((60-(max(values)-min(values)))/25.)
+
+
+def _settle_short_air(audio, start, duration, steady, bend_weight=1.):
     """Ease a second peak after the initial jet, before the next closure."""
     ms = RATE//1000
-    weight = _ease((steady-105*ms)/(25*ms))*_ease((320*ms-duration)/(60*ms))
+    weight = bend_weight*_ease((steady-105*ms)/(25*ms))*_ease((320*ms-duration)/(60*ms))
     if not weight:
         return
     x = struct.unpack_from(f"<{105*ms}h", audio, 2*start)
@@ -3232,10 +3244,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("sSustain"):
                 _settle_s_sustain(audio, start-origin, stop-start)
         if (caps.get("shortAirLevel") and (air_in or breath) and symbol in ("a", "o")
-                and curve is None and event.get("namespace") is None
-                and start == note["startFrame"] and stop <= note["endFrame"]):
+                and event.get("namespace") is None and start == note["startFrame"]
+                and stop <= note["endFrame"] and (curve is None or caps.get("bentAirLevel"))):
             steady_end = min(stop-glide, swell_end-max(ending, release, rest_taper))
-            _settle_short_air(audio, start-origin, stop-start, steady_end-start)
+            bend_weight = _air_curve_weight(curve, start, stop) if curve else 1.
+            _settle_short_air(audio, start-origin, stop-start, steady_end-start, bend_weight)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -3343,6 +3356,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--s-flow", action="store_true",
                         help="smooth brief fluctuations inside frame-anchored IPA s")
+    parser.add_argument("--bent-air-level", action="store_true",
+                        help="allow short vowel leveling on small returning linear pitch bends")
     parser.add_argument("--short-air-level", action="store_true",
                         help="ease short /a/ and /o/ peaks following aspiration or /s/")
     parser.add_argument("--s-sustain", action="store_true",
@@ -3806,6 +3821,8 @@ if __name__ == "__main__":
         parser.error("--nasal-m requires --glottal")
     if args.s_flow and not (args.friction_clock and args.sibilant):
         parser.error("--s-flow requires --friction-clock and --sibilant")
+    if args.bent_air_level and not args.short_air_level:
+        parser.error("--bent-air-level requires --short-air-level")
     if args.short_air_level and not (args.settle_entry or args.s_onset_level):
         parser.error("--short-air-level requires --settle-entry or --s-onset-level")
     if args.s_sustain and not args.s_onset_level:
@@ -4282,6 +4299,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sflow/1",
                     sFlow=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*17//1000))
+    if args.bent_air_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentairlevel/1",
+                    bentAirLevel=True)
     if args.short_air_level:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortairlevel/1",

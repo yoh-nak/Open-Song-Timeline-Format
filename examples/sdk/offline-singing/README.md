@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[きみと、pasito a paso / Pitch bends / Curvas de tono / 音高曲线](pasito.md)
+
 [きみとちいさなほし / A little star / Una estrellita / 一颗小星星](little-star.md)
 
 [き・ち・し / Ki, chi, shi / Ki, chi, shi / き、ち、し](ki-chi-shi.md)
