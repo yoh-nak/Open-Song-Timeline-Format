@@ -175,16 +175,33 @@ lower    0 → 1/8 → 1/10 → 3/32 cycle          ├→ (lead + lower) // 2
 
 | 16 × 7 | Original | Selected |
 |---|---:|---:|
-| Mean phrase RMS deviation (dB) | 3.17 | 0.46 |
-| Worst phrase window (dB) | −7.99 | −3.99 |
-| Worst final vowel window (dB) | −7.00 | −0.75 |
+| Mean phrase RMS deviation (dB) | 3.17 | 0.39 |
+| Worst phrase window (dB) | −7.99 | −1.25 |
+| Worst final vowel window (dB) | −7.00 | −0.24 |
 
 `10 log10(Σ(x+y)² / Σ(x²+y²))` · 40 ms / 20 ms hop · final vowel ≤ 200 ms · `selection.json` → `selected` 0 original / 1 candidate
 
-**日本語**　上の抑揚付き素材から、主旋律を固定して下声の声帯パルスの位相だけを順に変えます。二声の母音が重なる区間で、各声のパワーの和に対する合成パワーの偏りを測ります。全体の偏りの二乗平均平方根が減り、語尾の同じ指標と両区間の最大の打ち消しが悪化せず、増強が各区間で元の最大値と +1 dB の大きい方以下なら採用します。15組で採用し1組は元の音を保持。下声の母音中央112区間の最大絶対誤差は 0.61 セント。単独ホストには同一スコア、同時刻のオクターブ、同じ音素、カーブなしの2フォルダーを渡します。`compare.wav` は音量をそろえた元の音と候補、`selected.wav` は採用音です。自然さは未評価です。
+**日本語**　上の抑揚付き素材から、主旋律を固定して下声の声帯パルスの位相だけを順に変えます。二声の母音が重なる区間で、各声のパワーの和に対する合成パワーの偏りを測ります。全体の偏りの二乗平均平方根が減り、語尾の同じ指標と両区間の最大の打ち消しが悪化せず、増強が各区間で元の最大値と +1 dB の大きい方以下なら採用します。16組すべてで候補を採用。下声の母音中央112区間の最大絶対誤差は 0.63 セント。単独ホストには同一スコア、同時刻のオクターブ、同じ音素、カーブなしの2フォルダーを渡します。`compare.wav` は音量をそろえた元の音と候補、`selected.wav` は採用音です。自然さは未評価です。
 
-**English** · Reuse the lead and vary only the lower pulse phase in the contour set. Measure summed power relative to independent stem power over joint vowels. Accept lower phrase RMS deviation only if release RMS and both worst losses do not worsen and each peak reinforcement stays below or equal to the larger of its original maximum and +1 dB. Fifteen pairs changed and one stayed original. Maximum absolute lower center error was 0.61 cent over 112 windows. The standalone host compares two folders with the same score, simultaneous octaves, matching phones and no curves. `compare.wav` matches the levels of original and candidate. `selected.wav` contains the choice. No listening verdict.
+**English** · Reuse the lead and vary only the lower pulse phase in the contour set. Measure summed power relative to independent stem power over joint vowels. Accept lower phrase RMS deviation only if release RMS and both worst losses do not worsen and each peak reinforcement stays below or equal to the larger of its original maximum and +1 dB. All 16 pairs changed. Maximum absolute lower center error was 0.63 cent over 112 windows. The standalone host compares two folders with the same score, simultaneous octaves, matching phones and no curves. `compare.wav` matches the levels of original and candidate. `selected.wav` contains the choice. No listening verdict.
 
-**Español** · Se reutiliza la voz principal y se cambia solo la fase del pulso inferior. En las vocales comunes se compara la potencia de la suma con la suma de potencias. Se exige menor desviación RMS global sin empeorar la del final ni las pérdidas máximas de ambas regiones. El refuerzo máximo no puede superar el mayor entre el máximo original y +1 dB en cada región. Se cambiaron 15 pares y se conservó uno. Error central máximo de la voz inferior de 0.61 cents en 112 ventanas. Use dos carpetas con la misma canción, octavas simultáneas, fonemas iguales y sin curvas. `compare.wav` nivela original y candidato. `selected.wav` contiene la selección. Falta la escucha.
+**Español** · Se reutiliza la voz principal y se cambia solo la fase del pulso inferior. En las vocales comunes se compara la potencia de la suma con la suma de potencias. Se exige menor desviación RMS global sin empeorar la del final ni las pérdidas máximas de ambas regiones. El refuerzo máximo no puede superar el mayor entre el máximo original y +1 dB en cada región. Cambiaron los 16 pares. Error central máximo de la voz inferior de 0.63 cents en 112 ventanas. Use dos carpetas con la misma canción, octavas simultáneas, fonemas iguales y sin curvas. `compare.wav` nivela original y candidato. `selected.wav` contiene la selección. Falta la escucha.
 
-**简体中文**　沿用主唱，仅更改下声部声带脉冲的相位。在两个声部元音重合处比较混合功率与各声部功率之和。要求全句偏差的均方根下降，尾音偏差的均方根和两段的最大抵消均不得变差。每段最大增强不得超过原最大值与 +1 dB 中的较大者。15 组采用候选，1 组保留原音。下声部 112 个元音中点的最大绝对误差为 0.61 音分。独立宿主输入两个文件夹，要求同一曲目、同步八度、音素相同且无音高曲线。`compare.wav` 为匹配电平的原音与候选，`selected.wav` 为选定版本。尚未听评。
+**简体中文**　沿用主唱，仅更改下声部声带脉冲的相位。在两个声部元音重合处比较混合功率与各声部功率之和。要求全句偏差的均方根下降，尾音偏差的均方根和两段的最大抵消均不得变差。每段最大增强不得超过原最大值与 +1 dB 中的较大者。16 组均采用了候选。下声部 112 个元音中点的最大绝对误差为 0.63 音分。独立宿主输入两个文件夹，要求同一曲目、同步八度、音素相同且无音高曲线。`compare.wav` 为匹配电平的原音与候选，`selected.wav` 为选定版本。尚未听评。
+
+### 母音の帯域 / Vowel bands / Bandas vocálicas / 元音频带
+
+[Band probes](unison_balance.py) · 500 / 1500 / 3000 Hz · Q = 1 · `selection.json` → `takes[].bands` · `*-trials.json`
+
+| 112 × 3 | Original | Selected |
+|---|---:|---:|
+| Mean absolute shift (dB) | 1.61 | 0.28 |
+| Maximum absolute shift (dB) | 4.86 | 1.13 |
+
+**日本語**　80 ms以上の母音の両端20 msを除き、全帯域のパワーをそろえて、二声を混ぜたときの帯域ごとのパワーを各声のパワーの和と比較します。偏りの絶対値の平均と最大値の両方が悪化しないことも採用条件です。測定不能なら元の音を保持します。検証例は最初の3候補で増強と語尾の条件が相反するとき、間の位相を最大6回試します。単独ホストは渡された1候補だけを評価します。3-compact は8候補目で最大の偏りが3.07から0.70 dBに下がりました。聴感は未評価です。
+
+**English** · Trim 20 ms from each side of vowels at least 80 ms long. At matched broadband power compare mixed band power with the sum of separate band powers. Neither mean nor maximum absolute shift may increase. Missing evidence retains the original. If the three initial candidates show opposing reinforcement and release failures, the example tries up to six intermediate phases. The standalone host evaluates just the supplied alternative. For 3-compact the eighth trial lowered maximum shift from 3.07 to 0.70 dB. Listening is pending.
+
+**Español** · En vocales de al menos 80 ms se excluyen 20 ms de cada extremo. A igual potencia total se compara la potencia de la mezcla por banda con la suma de las potencias individuales. Ni la media ni el máximo de los desvíos absolutos pueden aumentar. Sin medición se conserva el original. Si las tres primeras opciones fallan por exceso de refuerzo o por el final en extremos opuestos, el ejemplo prueba hasta seis fases intermedias. El host independiente evalúa una sola alternativa. En 3-compact el octavo intento redujo el máximo de 3,07 a 0,70 dB. Falta la escucha.
+
+**简体中文**　对至少 80 ms 的元音，去掉两端各 20 ms，在总功率一致的条件下比较混音的频带功率与各声部频带功率之和。绝对偏差的平均值和最大值均不得增加。无法测量时保留原音。如果前三个候选在不同相位分别出现增强过度和尾音偏差过大的情况，示例最多再试六个中间相位。独立宿主只评估传入的一个候选。3-compact 在第八次尝试时将最大偏差从 3.07 降到 0.70 dB。尚未听评。

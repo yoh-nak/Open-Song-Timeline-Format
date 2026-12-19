@@ -6,7 +6,7 @@ from statistics import mean
 from check_palatal_flow import samples
 from check_s_inflection import pitch_error
 from duet_preview import read_stem
-from octave_preview import save, select
+from octave_preview import bands_ok, save, search, select
 from wind_song import encode
 
 from first_hearing import PHRASES, command, previous, run, score
@@ -20,15 +20,18 @@ def prepare(root, output):
             label = f"{i}-{name}"
             prior = root/label
             job = previous(prior, 1)[0]
-            for index, phase in enumerate((.125, .1, .09375)):
+
+            def render_lower(index, phase):
                 alt = output/(label if not index else f"{label}-alt{index}")
                 lower = cmd+["--pulse-phase", str(phase)]
                 reports = run(score(i), alt, cmd, routes={job["voice"]["id"]: lower},
                               strict=True, mix=True, reuse=prior)
                 assert [r["mode"] for r in reports] == ["reused", "full"]
-                if select(prior, alt)[1]["selected"]:
-                    break
-            print(label, phase, flush=True)
+                return alt
+
+            folder, trials = search(prior, render_lower)
+            (output/f"{label}-trials.json").write_bytes(encode(trials))
+            print(label, folder.name, trials[-1], flush=True)
 
 
 def verify(root, output):
@@ -37,7 +40,9 @@ def verify(root, output):
         for i in range(len(PHRASES)):
             label = f"{i}-{name}"
             base, alt = root/label, output/label
-            for index in (1, 2):
+            trials = json.loads((output/f"{label}-trials.json").read_bytes())
+            assert 1 <= len(trials) <= 9 and not any(t["selected"] for t in trials[:-1])
+            for index in range(1, len(trials)):
                 extra = output/f"{label}-alt{index}"
                 if extra.exists():
                     assert not select(base, alt)[1]["selected"]
@@ -46,8 +51,12 @@ def verify(root, output):
             report = save(base, alt, folder)
             reports.append(report)
             assert report["startFrame"] == 21600 and report["frameCount"] == 65280
-            assert report["takes"][0]["phase"] == 0 and report["takes"][1]["phase"] in (.125, .1, .09375)
+            assert report["takes"][0]["phase"] == 0 and report["takes"][1]["phase"] == trials[-1]["phase"]
             x, y = report["takes"]
+            assert len(y["bands"]["vowels"]) == 7
+            assert bands_ok(x["bands"], y["bands"]) and not bands_ok(y["bands"], x["bands"])
+            assert not bands_ok(None, y["bands"]) and not bands_ok(x["bands"], None)
+            assert y["release"]["rmsDb"] <= x["release"]["rmsDb"]
             assert y["phrase"]["worstDb"] > x["phrase"]["worstDb"]
             assert y["phrase"]["rmsDb"] < x["phrase"]["rmsDb"]
             if i == 5:
@@ -67,10 +76,12 @@ def verify(root, output):
             ends.append(pitch_error(low, job["phonemes"][-1]["endFrame"]-21600-1728,
                                     job["notes"][-1]["midi"]))
     assert len(centers) == 112 and max(centers) < 1
-    assert sum(r["selected"] for r in reports) == 15
+    assert sum(r["selected"] for r in reports) == 16
     print("center max and end mean", max(centers), mean(ends), flush=True)
     for pick in (0, 1, None):
         rows = [r["takes"][r["selected"] if pick is None else pick] for r in reports]
+        print("bands", mean(r["bands"]["meanAbsDb"] for r in rows),
+              max(r["bands"]["maxAbsDb"] for r in rows), flush=True)
         print(pick, min(r["phrase"]["worstDb"] for r in rows),
               mean(r["phrase"]["rmsDb"] for r in rows),
               min(r["release"]["worstDb"] for r in rows), flush=True)
