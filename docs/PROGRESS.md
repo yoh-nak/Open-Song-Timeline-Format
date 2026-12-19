@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 長さに応じてビブラートの入りを変える
+
+develop ca67db0f5046f0fa98eb2999d281fb79805c2fd4 · OSTF 6.0.0 offline-singing/0.2
+
+[continuous.py](../examples/sdk/offline-singing/continuous.py) の任意指定 --timed-vibrato。独立した長音で発振位相の差を一時的に加え、660 msで元の位相に戻す。先読みは最低57600フレーム。check_timed_vibrato.py で日西二重唱と歌手交換を生成し --verify を実行。局所音程が2セントを超える時刻は主旋律の /a i o/ で320/315/315 → 300/380/295 ms。末尾100 msのPCM差は最大1。速度指定、明示カーブ、800 msの対照、途中再開、差分と全体合成の一致、比較WAV 6本、過去の基準WAV 6本のバイト一致、前提指定、リンクと差分を確認。自然さの聴感、外部エンジン、リアルタイムは未検証。
+
+次は `rg -n "_release_air|_release_cents" examples/sdk/offline-singing/continuous.py` で語尾の /o/ の有声音と息のエネルギーを調べ、移調と短い休みを比較する。
+
 ## 2026-12-20 · 長音の倍音バランス
 
 develop a46e265a8f22d0fd2974a69fd0e2c0556af9535a · OSTF 6.0.0 offline-singing/0.2

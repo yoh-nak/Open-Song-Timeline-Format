@@ -1,4 +1,11 @@
 {
+  "offlineSingingTimedVibrato": {
+    "branch": "develop",
+    "verifiedCommit": "ca67db0f5046f0fa98eb2999d281fb79805c2fd4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --timed-vibrato, check_timed_vibrato.py and phrase-v6.md. Optional example only.",
+    "checks": "Rendered Japanese/Spanish duet with both assignments and ran --verify. Lead PCM >2 cent crossings 320/315/315 to 300/380/295 ms. Verified phase from 660 ms, last 100 ms PCM within one count, fixed-rate and authored-curve bypass, 800 ms control, checkpoints, incremental vs fresh, six matched WAVs and six previous baseline WAVs byte-identical. CLI dependency, links and staged diff checked. No listening, external engine or realtime evaluation.",
+    "next": "Inspect continuous.py _release_air and _release_cents. Compare periodic and breath energy on final /o/ with both singer assignments, including transposed versions and short rest controls."
+  },
   "offlineSingingHeldDetail": {
     "branch": "develop",
     "verifiedCommit": "a46e265a8f22d0fd2974a69fd0e2c0556af9535a",
