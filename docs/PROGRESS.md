@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 · 伸ばし音の分割位置が異なる二声
+
+develop の 445b4b950 で OSTF 6.0.0 / offline-singing/0.2 の[試聴例](../examples/sdk/offline-singing/phrase-holds.md)を更新。examples/sdk/offline-singing/check_phrase_holds.py を新規出力先で2回実行し、両プロファイルの比較WAVが再現した。先行子音、テンポ変更、再発音指定の除外、下声末尾の差分合成、単音版の再検証、ガイドのリンクを確認。音高推定の最大変化は境界前後で8.32セント/10 ms。聴感、外部製品、変換、リアルタイムは未検証。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_phrase_holds.py hold-demo` を基準に同じ位置で歌い直した実音と比較する。
+
 [フレーズ内のユニゾン](../examples/sdk/offline-singing/phrase-unison.md) を develop ba5d00257 で検証。日西混在の「み」「no」でテンポ変更をまたぐ二声の音量差が主声2設定で縮小。「no」の下声をF4からD4に変更後、差分と全体の出力が一致。先行子音と語尾、オクターブを保護。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_phrase_unison.py phrase-demo を実行後、フレーズ内で複数ノートにまたがる母音を検証する。
 
 [ユニゾンの候補比較](../examples/sdk/offline-singing/unison-mix.md) を develop 3f4941053 で検証。15条件のうち従来2方式の良いほうより音量差が0.1 dB超縮小したのは3条件。C4の mi の最大帯域偏差は位相先行より0.159 dB増えた。試聴用12組を出力、聴感は未評価。次は既存の vowel-demo と PYTHONPATH=sdk/python/src で python examples/sdk/offline-singing/check_unison_mix.py vowel-demo joint-demo を実行し、日西混在の連続歌唱での適用を検討する。

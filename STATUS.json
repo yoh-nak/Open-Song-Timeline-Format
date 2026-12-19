@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPhraseHolds": {
+    "branch": "develop",
+    "verifiedCommit": "445b4b9500bc00ee6cc55b04aec9db6a7a41cbe9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_balance.py and check_phrase_unison.py, optional preview only",
+    "guide": "examples/sdk/offline-singing/phrase-holds.md",
+    "checks": "check_phrase_holds.py twice, both matched RMS comparison WAVs byte-identical across runs, prior single-note verify, guide links and anchors",
+    "result": "JA/ES split 3 vs 2 and 2 vs 3. Four 40 ms RMS ranges fell from 3.10–3.50 to 1.45–1.87 dB. Edited lower suffix matched full synthesis. Listening, third-party engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_holds.py hold-demo then compare a genuine reattack against continuation at the same boundary"
+  },
   "offlineSingingPhraseUnison": {
     "branch": "develop",
     "verifiedCommit": "ba5d0025732240e1c17c62c2204e549bd9e25755",
