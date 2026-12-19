@@ -649,7 +649,7 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_
     return motion, bool(motion and end > event["endFrame"])
 
 
-def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False, delay=0.):
+def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False, delay=0., offset=0.):
     if frame <= onset+delay*RATE or frame >= end - 1:
         return 0.
     elapsed = (frame - onset) / RATE
@@ -666,7 +666,9 @@ def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False, delay=0.):
         depth *= .66 + .34*grow + .11*swell + .06*shade
         phase += .18*(swell-math.sin(phase)) + .15*(shade-math.sin(2*phase))
     # Gradual rate variation, without discontinuities or per-sample random pitch.
-    return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed))
+    # Rotate only the pitch oscillator. Depth, rate variation and the stored
+    # phase of a split vowel remain independent of this per-voice setting.
+    return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed) + offset)
 
 
 def _release_air(amount, air_drive, noise_sample):
@@ -4239,6 +4241,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Align the vibrato entrance with the duration of the unbent
         # vowel. Keep the original LFO clock and the 480 ms full-depth point.
         delay = entry_phase = 0.
+        vibrato_offset = math.radians(caps.get("vibratoPhaseDegrees", 0.))
         if graded and motion and caps.get("timedVibrato") and "vibratoRateHz" not in caps:
             seconds = (stop-start)/RATE
             delay = _ease((seconds-.80)/.10)*(.14*_ease((seconds-.88)/.32)-.060)
@@ -4292,7 +4295,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if fall_pitch:
                 cents -= fall_pitch*_ease(1-(stop-frame)/fall_span)
             if motion:
-                oscillation = _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
+                oscillation = _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False),
+                                             offset=vibrato_offset)
                 if cadence:
                     oscillation = motion_depth*_release_cents(oscillation, stop-frame, relax_span, release_mix)
                 else:
@@ -4413,7 +4417,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # the offset smoothly to zero before the release, without
                     # detuning subsequent notes or changing checkpoint phase.
                     if frame-start < .48*RATE:
-                        varied = _vibrato_cents(frame, *motion, evolving=True, delay=delay)
+                        varied = _vibrato_cents(frame, *motion, evolving=True, delay=delay, offset=vibrato_offset)
                         entry_phase += step*(2**((varied-oscillation)/1200.)-1)
                     weight = _ease((start+.66*RATE-frame)/(.18*RATE))
                     position = (position+entry_phase*weight) % 1
@@ -5833,6 +5837,8 @@ if __name__ == "__main__":
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
                         help="smooth voiced level through vowel and z transitions")
+    parser.add_argument("--vibrato-phase", type=float, metavar="DEGREES",
+                        help="offset this voice's automatic pitch vibrato by -180 to 180 degrees")
     parser.add_argument("--vibrato-rate", type=float, metavar="HZ",
                         help="nominal automatic vibrato rate for this voice, 4 to 7 Hz")
     parser.add_argument("--timed-vibrato", action="store_true",
@@ -6130,6 +6136,8 @@ if __name__ == "__main__":
         parser.error("--soft-voice requires --glottal when nonzero and a finite value in [0, 1]")
     if args.pulse_phase is not None and not (args.glottal and 0 <= args.pulse_phase < 1):
         parser.error("--pulse-phase requires --glottal and a finite value in [0, 1)")
+    if args.vibrato_phase is not None and (not args.vibrato or not -180 <= args.vibrato_phase <= 180):
+        parser.error("--vibrato-phase requires --vibrato and an offset from -180 to 180 degrees")
     if args.vibrato_rate is not None and (not args.vibrato or not 4 <= args.vibrato_rate <= 7):
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
@@ -6640,6 +6648,10 @@ if __name__ == "__main__":
         phase_id = struct.pack(">d", args.pulse_phase).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-pulse{phase_id}/1",
                     pulsePhaseCycles=args.pulse_phase)
+    if args.vibrato_phase:
+        phase_id = str(args.vibrato_phase).replace(".", "p")
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibphase{phase_id}/1",
+                    vibratoPhaseDegrees=args.vibrato_phase)
     if args.vibrato_rate is not None:
         rate_id = str(args.vibrato_rate).replace(".", "p")
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibrate{rate_id}/1",

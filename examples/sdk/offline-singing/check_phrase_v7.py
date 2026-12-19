@@ -19,7 +19,7 @@ EXPLICIT = """
 """.split()
 
 
-def take(args, *, compare_flags=None, common_flags=()):
+def take(args, *, compare_flags=None, common_flags=(), lower_flags=()):
     root, label = args
     compact = int(label.endswith("-swap"))
     source = (root/("edit.ostf" if label in ("partial", "fresh") else "wind.ostf")).read_bytes()
@@ -29,6 +29,8 @@ def take(args, *, compare_flags=None, common_flags=()):
     if compare_flags is not None:
         flags = ["--phrase-v7", *common_flags] + ([] if label.startswith("old") else compare_flags)
     commands = [connected_singer("compact" if i == compact else "extended")+flags for i in range(2)]
+    if not label.startswith("old"):
+        commands[1].extend(lower_flags)
     prior = root/"new" if label == "partial" else None
     voice = ("voice.lead", "voice.lower")[compact]
     reports = run(source, root/label, commands[1], routes={"voice.lead": commands[0]},

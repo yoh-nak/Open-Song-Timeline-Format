@@ -74,6 +74,29 @@ Español · La intensidad de la voz disminuye gradualmente al entrar en la /z/ d
 
 简体中文 · 进入下行的 /z/ 时逐渐减弱发声。表中用 10 ms 窗测量交界前后 30 ms 内的均方根电平变化。差异仅限于元音末尾 26 ms 和 /z/ 开头 28 ms。尚未试听。
 
+## --vibrato-phase DEGREES
+
+[Test](check_vibrato_phase.py) · `--vibrato` · −180° … +180° · default 0° · A = `connected_singer(profile)` + `--phrase-v7 --z-entry --z-opening` · B = A + `--vibrato-phase -60` (lower only)
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_vibrato_phase.py phase-test
+py -3 examples/sdk/offline-singing/check_vibrato_phase.py phase-test --verify
+```
+
+| WAV · A → B | Lower | /i/ pitch correlation | Lower mean (cent) |
+|---|---|---|---|
+| `ending-ab.wav` | extended | 0.934 → 0.162 | −0.69 → −1.13 |
+| `ending-swap-ab.wav` | compact | 0.927 → 0.141 | −0.68 → −1.10 |
+
+日本語 · 二重唱で揺れが重なるとき、声部ごとに自動ビブラートの位相をずらせます。ノート時刻、指定ピッチカーブ、上声は維持します。表は最後の /i/ の開始270～610 ms後から10 ms間隔で測った35点です。−60度はこの曲の比較用です。相関と自然さの関係は未試聴です。
+
+English · Offset automatic pitch vibrato per voice when a duet pulses together. Note times, authored bends and the lead remain unchanged. The table uses 35 estimates starting every 10 ms from 270 to 610 ms into the last /i/. The −60° choice belongs to this example. Listening preference remains unknown.
+
+Español · Si las dos voces vibran juntas, ajuste la fase del vibrato automático por voz. Se conservan los tiempos, las curvas escritas y la melodía. Se tomaron 35 estimaciones cada 10 ms entre 270 y 610 ms desde el inicio de la última /i/. Los −60° corresponden a este ejemplo. Falta la escucha.
+
+简体中文 · 二重唱的颤音同步时，可按声部调整自动颤音相位。音符时间、指定音高曲线和高声部保持不变。末尾 /i/ 开始后 270 至 610 ms，每隔 10 ms 估计一次，共 35 次。−60° 仅用于本例。听感尚未评估。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
