@@ -280,6 +280,33 @@ Español · Se prepara antes la resonancia de /i/ aguda y se reduce la aportaci�
 
 简体中文 · 提前准备高音 /i/ 的共鸣，在第三谐波接近第二共振峰时降低该共振峰的贡献。两位歌手的单音节测试中，MIDI 77 至 84 在测量窗口内的第三谐波均低于基音。76 和 85 仍有突出峰值。交换歌手后的双声部波形不变。续算使用新的内部状态 `+close-join/3`。尚未试听。
 
+## --ni-range
+
+[Upper register test](check_ni_range.py) · A = `--ni-balance` with its prerequisites · B = A + `--ni-range`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_ni_range.py OUT
+py -3 examples/sdk/offline-singing/check_ni_range.py OUT --verify
+```
+
+`duet-ab.wav`, `duet-swap-ab.wav`, `ni-extended-85-ab.wav`, `ni-compact-85-ab.wav` · RMS matched A → 0.5 s → B · `range.json`
+
+| ni · maximum adjacent RMS change · 8 ms windows · 2 ms step · −78…+120 ms | A (dB) | B (dB) |
+| --- | ---: | ---: |
+| MIDI 85 · compact | 3.62 | 1.44 |
+| MIDI 85 · extended | 4.36 | 1.45 |
+| MIDI 86 · compact | 5.16 | 1.39 |
+| MIDI 86 · extended | 5.06 | 1.38 |
+
+日本語 · 高い「に」で基本音を補う共鳴の上限を歌手の第2フォルマントの65%に設定し、鼻音の長さに合わせて緩やかに立ち上げる。時刻の基準は /i/ の開始。単音節の MIDI 84〜89 では −24〜+120 ms の第2・第3倍音は基本音を下回った。88の音量変化は最大0.03 dB増えた。聴感未評価。
+
+English · Cap the support resonance for high ni at 65% of the singer's second formant and ease it in over the available nasal closure. Times are relative to /i/ onset. In isolated MIDI 84–89 probes H2 and H3 stayed below H1 from −24 to +120 ms. At 88 the RMS step rose by up to 0.03 dB. Listening pending.
+
+Español · El límite de la resonancia de apoyo en ni aguda se fija al 65% del segundo formante del cantante. La entrada se adapta a la duración nasal. El tiempo se mide desde el inicio de /i/. En sílabas aisladas MIDI 84–89, H2 y H3 quedaron por debajo de H1 entre −24 y +120 ms. En 88 el cambio RMS aumentó hasta 0,03 dB. Audición pendiente.
+
+简体中文 · 高音 ni 的辅助共鸣上限设为歌手第二共振峰的 65%，并根据鼻音长度逐渐增强。时间以 /i/ 起点为零。MIDI 84 至 89 的单音节测试中，−24 到 +120 ms 内第二和第三谐波均低于基音。MIDI 88 的 RMS 变化最多增加 0.03 dB。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

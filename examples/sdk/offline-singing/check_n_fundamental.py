@@ -16,7 +16,7 @@ def take(args):
     prepare(args, ("--balanced-breath", "--m-closure"), ("--n-fundamental",))
 
 
-def generate(root, render_pair=take):
+def generate(root, render_pair=take, *, top=81):
     root.mkdir(parents=True)
     data = json.loads(score(False))
     lyrics = data["lyrics"]
@@ -31,9 +31,9 @@ def generate(root, render_pair=take):
         assert onset["unitId"] == unit["id"]
         onset["symbol"] = "n"
         note = next(n for n in clip["notes"] if n["id"] == onset["noteId"])
-        note["pitch"] = 81-v
+        note["pitch"] = top-v
     (root/"love.ostf").write_bytes(encode(data))
-    note["pitch"] = 82
+    note["pitch"] = top+1
     (root/"edit.ostf").write_bytes(encode(data))
     with ProcessPoolExecutor(max_workers=2) as pool:
         for pair in (("old", "new"), ("old-swap", "new-swap"), ("partial", "fresh")):

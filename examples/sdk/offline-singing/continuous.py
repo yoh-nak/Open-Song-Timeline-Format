@@ -1232,6 +1232,15 @@ def _settle_s_sustain(audio, start, duration, bend_weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*envelope/20)))
 
 
+def _ni_resonance(pitch, f2, upper):
+    """Match the oral resonance on both sides of a nasal checkpoint."""
+    depth = _ease((210-abs(3*pitch-f2))/155)
+    if upper:
+        # H2 receives stronger excitation than H3 as it crosses F2.
+        depth = max(depth, 1.45*_ease((250-abs(2*pitch-f2))/170)*_ease((pitch-985)/65))
+    return depth
+
+
 def _shape_nasal_closure(audio, start, duration, *, fundamental=None):
     """Support the m pole or an obscured high n fundamental before opening."""
     ms = RATE//1000
@@ -3858,6 +3867,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if ni_in and (ni_in != 1 or symbol != "i" or not close_elapsed):
             raise ValueError("invalid ni resonance checkpoint")
         ni_depth = 0.
+        ni_ceiling = 1050.
+        ni_rise = 0.
+        ni_span = 48*RATE//1000
         if (caps.get("niBridge") and close_join and nasal_mix and opening and symbol == "n"
                 and next_symbol == "i" and target[0] < 400 and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
@@ -3867,9 +3879,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and (not approach or abs(history[-1]) <= 100)):
             pitch = 440*2**((note["midi"]-69)/12)
             if ni_balance:
-                ni_depth = _ease((210-abs(3*pitch-target[1]))/155)
+                ni_depth = _ni_resonance(pitch, target[1], caps.get("niRange"))
             # Withdraw support as F0 exceeds the 1050 Hz resonance ceiling.
             register = _ease((pitch-700)/110)*_ease((1100-pitch)/50)
+            if caps.get("niRange"):
+                # Leave space below F2 and ease out before the bank loses F0.
+                register = _ease((pitch-700)/110)*_ease((.65*target[1]-pitch)/170)
             # Warm the low pole before H3 reaches the upper front-vowel band.
             if ni_balance:
                 register = max(register, _ease((pitch-610)/120)*_ease((860-pitch)/65))
@@ -3881,11 +3896,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 lead_time += .004*_ease((810-pitch)/85)
             ni_lead = round(lead_time*RATE*amount)
             ni_depth *= _ease(ni_lead/(.010*RATE))
+            if caps.get("niRange"):
+                ni_ceiling += (.65*target[1]-1050.)*_ease(ni_lead/(.006*RATE))
+                ni_rise = _ease((pitch-990)/120)
+                ni_span += round(ni_rise*min(30*RATE//1000, max(0, stop-start-52*RATE//1000)))
             ms = RATE//1000
             close_low1 = close_low2 = 0.
         if close_support:
             if ni_in:
-                ni_depth = _ease((210-abs(3*440*2**((note["midi"]-69)/12)-source[1]))/155)
+                ni_depth = _ni_resonance(440*2**((note["midi"]-69)/12), source[1], caps.get("niRange"))
+                if caps.get("niRange"):
+                    ni_ceiling += (.65*source[1]-1050.)*_ease(close_elapsed/(.006*RATE))
                 ni_depth *= _ease(close_elapsed/(.010*RATE))
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             run_frames = close_end-close_start
@@ -4663,14 +4684,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 (sy1, sy2, sz1, sz2, sw1, sw2), (vy1, vy2, vz1, vz2, vw1, vw2)))
                 elif frame == stop-1:
                     y1, y2, z1, z2, w1, w2 = vy1, vy2, vz1, vz2, vw1, vw2
-            if ni_lead and frame >= stop-48*ms:
+            if ni_lead and frame >= stop-ni_span:
                 # Warm the same support bank used by /i/ before the nasal opens.
                 # Only the support envelope advances, never the phoneme clock.
-                ceiling = min(1050., 820.+max(0., hz-790.)*_ease((hz-790.)/70.))
+                ceiling = min(ni_ceiling, 820.+max(0., hz-790.)*_ease((hz-790.)/70.))
                 center = min(hz+50, .8*target[1], ceiling)
                 (la, lb, lc), = coefficients((center,))
                 close_low1, close_low2 = la*close_low1-lb*close_low2+lc*pulse, close_low1
                 rise = _ease((frame-stop+48*ms)/(27*ms))
+                if ni_rise:
+                    # Spread a large gain change over the available closure.
+                    # Ease in log amplitude so the quiet first cycles do not jump.
+                    t = _ease((frame-stop+ni_span)/(ni_span-14*ms))
+                    rise += ni_rise*(math.expm1(2.5*t)/math.expm1(2.5)-rise)
                 lift = _ease((center-hz+90)/140.)
                 opening_weight = _ease((frame-stop+12*ms)/(12*ms))
                 upper = .7*z1 + .4*w1
@@ -4685,7 +4711,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Preserve the previous low-register response and ease in
                 # before the fixed 820 Hz resonance would lose the fundamental.
                 rise = max(0., hz-790.)
-                ceiling = min(1050., 820.+rise*_ease(rise/70.))
+                limit = ni_ceiling
+                if ni_in and close_end > stop and frame > stop-ramp:
+                    limit += (1050.-limit)*_ease(1-(stop-1-frame)/ramp)
+                ceiling = min(limit, 820.+rise*_ease(rise/70.))
                 center = min(hz+50, .8*source[1], ceiling)
                 # Sweeping a single support resonance past a high F0 can
                 # suppress it midway. Run both banks only during the overlap.
@@ -5763,6 +5792,8 @@ if __name__ == "__main__":
                         help="retain voicing before short in-phrase rests leading to a vowel, m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--ni-range", action="store_true",
+                        help="follow the singer's second formant above the high ni support ceiling")
     parser.add_argument("--ni-balance", action="store_true",
                         help="balance strong third harmonics near the singer's second resonance in ni")
     parser.add_argument("--ni-bridge", action="store_true",
@@ -5920,6 +5951,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.ni_range and not args.ni_balance:
+        parser.error("--ni-range requires --ni-balance")
     if args.ni_balance and not args.ni_bridge:
         parser.error("--ni-balance requires --ni-bridge")
     if args.ni_bridge and not (args.n_fundamental and args.close_join):
@@ -6524,6 +6557,8 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.ni_range:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nirange/1", niRange=True)
     if args.ni_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nibridge/1", niBridge=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*290//1000, caps["timing"]["lookaheadFrames"])))
