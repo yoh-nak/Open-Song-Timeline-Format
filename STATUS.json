@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUnisonMix": {
+    "branch": "develop",
+    "verifiedCommit": "3f49410536317a9580870b7829b3b347eb3b94cc",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_mix.py",
+    "guide": "examples/sdk/offline-singing/unison-mix.md",
+    "checks": "60 existing Spanish takes, 15 written mixes remeasured, 12 matched pairs, standalone CLI identity, previous selectors, minor third and edited note bypass, mixed score and vibrato rejection, guide links.",
+    "result": "8 cases reduced RMS range over 0.1 dB versus phase-first and 3 versus both previous methods. C4 mi band deviation rose from 0.299 to 0.458 dB versus phase-first. Listening, continuous lyrics, external engines and real-time use untested here.",
+    "next": "python examples/sdk/offline-singing/check_unison_mix.py vowel-demo joint-demo with PYTHONPATH=sdk/python/src and existing vowel-demo, then test connected Japanese and Spanish lyrics."
+  },
   "offlineSingingBalancedHold": {
     "branch": "develop",
     "verifiedCommit": "a2978cd419b62e7e00afbf0b8106b8080f4bed04",
