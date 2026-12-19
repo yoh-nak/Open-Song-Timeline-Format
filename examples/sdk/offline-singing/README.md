@@ -300,6 +300,8 @@
 
 [休符前の息 / Breath before rests / Aire antes de la pausa / 休止前的气声](breath-release.md)
 
+[最後の母音の息遣い / Terminal vowel breath / Aire en la última vocal / 末尾元音气声](check_final_breath.py)
+
 [長音の音量調整 / Glide levels / Nivel del enlace / 长音电平](carry-balance.md)
 
 [母音のブラインド試聴 / Blind vowels / Escucha a ciegas / 元音盲听](blind-vowels.md)
