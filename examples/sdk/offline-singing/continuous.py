@@ -724,11 +724,11 @@ def _ease_z_release(audio, end, span):
         struct.pack_into("<h", audio, 2*(end-span+i), round(sample*10**(gain/20)))
 
 
-def _tap_approach(audio, edge, duration, tap_frames):
+def _tap_approach(audio, edge, duration, tap_frames, *, linked=False):
     """Return the cut at the boundary in hundredths of a dB."""
     ms = RATE//1000
     weight = (_ease((duration-32*ms)/(12*ms))*_ease((tap_frames-6*ms)/(6*ms))
-              * _ease((44*ms-tap_frames)/(16*ms)))
+              * _ease((44*ms-tap_frames)/((8 if linked else 16)*ms)))
     if not weight:
         return 0
     x = struct.unpack_from(f"<{32*ms}h", audio, 2*(edge-32*ms))
@@ -740,11 +740,11 @@ def _tap_approach(audio, edge, duration, tap_frames):
     return round(100*weight*min(2.5, max(0., excess))*_ease(excess))
 
 
-def _tap_cut(audio, first, length, cut, opening=False):
+def _tap_cut(audio, first, length, cut, opening=False, *, hold=0):
     for i in range(length):
         at = 2*(first+i)
         value, = struct.unpack_from("<h", audio, at)
-        phase = i/max(1, length-1)
+        phase = max(0, i-hold)/max(1, length-1-hold)
         envelope = _ease(1-phase if opening else phase)
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/2000)))
 
@@ -4734,7 +4734,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if (tap_from and target and curve is None and event.get("namespace") is None
                     and following.get("namespace") is None and stop == note["startFrame"]
                     and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]):
-                history[arrival_weight_index] = round(255*_ease((stop-start-.024*RATE)/(.010*RATE)))
+                # The outgoing tract becomes available just above 28 ms.
+                # Start at zero there so a one-frame edit cannot switch
+                # on a partially developed release.
+                history[arrival_weight_index] = round(255*_ease((stop-start-.028*RATE)/(.006*RATE)))
         if (caps.get("eiLevel") and symbol == "e" and next_symbol == "i" and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
                 and start == note["startFrame"] and stop == note["endFrame"]
@@ -4825,9 +4828,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Complete the taper before the deepest tongue contact. Restore
             # just this gain on a resume, leaving the glottal clock intact.
             if tap and history[cut_index]:
-                _tap_cut(audio, start-origin, min(RATE//250, (stop-start)//3),
-                         history[cut_index], opening=True)
-            cut = _tap_approach(audio, stop-origin, stop-start, next_tap_frames)
+                span = min(RATE//250, (stop-start)//3)
+                hold = 0
+                if tap_arrival:
+                    # Keep support through the open cycles. Restore the
+                    # original envelope before the centre of tongue contact.
+                    hold = max(0, stop-start-RATE*30//1000)
+                    span = max(span, stop-start-RATE*19//1000)
+                _tap_cut(audio, start-origin, span, history[cut_index], opening=True, hold=hold)
+            cut = _tap_approach(audio, stop-origin, stop-start, next_tap_frames, linked=tap_arrival)
             if cut:
                 _tap_cut(audio, stop-origin-RATE*16//1000, RATE*16//1000, cut)
             history[cut_index] = cut
@@ -6315,7 +6324,7 @@ if __name__ == "__main__":
         caps = dict(caps, timing=dict(caps["timing"], lookaheadFrames=max(ahead, RATE*320//1000)))
     if args.tap_arrival:
         ahead = caps["timing"]["lookaheadFrames"]
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-taparrival/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-taparrival2/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-arrival/1"),
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*74//1000))

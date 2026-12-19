@@ -190,6 +190,26 @@ py -3 examples/sdk/offline-singing/check_tap_arrival.py tap-ire
 - Español · Si la vocal entra con fuerza tras /ɾ/, se atenúa hasta 2,5 dB desde 10 ms antes hasta 36 ms después del inicio de la vocal. El audio de /ɾ a/ en そら quedó idéntico. Requiere `--tap-smooth`, añade 74 ms de anticipación y agrega `+tap-arrival/1` al formato de reanudación. Falta evaluar la naturalidad.
 - 简体中文 · /ɾ/ 后的元音起音过强时，从元音开始前 10 毫秒到开始后 36 毫秒最多衰减 2.5 dB。「そら」中的 /ɾ a/ 波形保持不变。需要 `--tap-smooth`，额外前瞻 74 毫秒，续算格式增加 `+tap-arrival/1`。自然度尚未评估。
 
+## iré · /i ɾ/ · --tap-approach + --tap-arrival
+
+[A/B](check_tap_span.py) · A `--phrase-v4 --nasal-body --ma-release --s-attack-balance --bent-s-attack --clarify-e --ei-level --tap-arrival` · B adds `--tap-approach`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_tap_span.py tap-span
+```
+
+| /i ɾ/ · rise (dB) | extended lead A → B | compact lead A → B |
+|---|---:|---:|
+| melody | 5.695 → 3.303 | 6.405 → 4.008 |
+| duet | 3.115 → 1.781 | 2.972 → 1.540 |
+
+15 ms Hann · reference 24 ms before /ɾ/ · peak from 12 ms before /ɾ/ to 19 ms before /e/ · step 1 ms · `extended-lead.wav` / `extended-full.wav` · RMS-matched A → B
+
+- 日本語　短い /ɾ/ の手前で声が急に強くなるとき、舌が触れる直前まで音量を抑えます。母音側の補正は /ɾ/ の長さが 28～34 ms の間で徐々に強まります。音素時刻を編集すると主旋律を全合成し、音高だけなら差分合成します。どちらも下声を再利用します。自然さは未評価です。
+- English · When level rises into a brief tap, keep attenuation through the open cycles before contact. Vowel arrival correction fades in over tap lengths of 28–34 ms. Moving the phone boundary renders the whole lead. A pitch-only edit renders a suffix. Both reuse the lower stem. Naturalness remains unrated.
+- Español · Si la intensidad sube antes de la vibrante simple, se mantiene la atenuación hasta cerca del contacto. La corrección de la vocal aumenta gradualmente para duraciones de /ɾ/ de 28 a 34 ms. Mover el límite del fonema regenera la voz principal completa. Cambiar solo el tono regenera el tramo final. Ambas operaciones reutilizan la voz inferior. Falta evaluar la naturalidad.
+- 简体中文 · 短闪音前音量骤升时，将衰减保持到舌尖接触前。/ɾ/ 时长从 28 增至 34 毫秒时，逐渐增强后续元音起音的修正。移动音素边界会重新合成整个主声部，只改音高则从中途续算。两者都复用低声部。自然度尚未评估。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。
