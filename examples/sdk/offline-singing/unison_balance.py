@@ -179,25 +179,48 @@ def _balance_region(left, right, dry, preview, span, limits=None):
 
 
 def _sustains(job):
-    """Index isolated, unbent vowel gates contained in one note."""
+    """Index unbent vowels, joining only explicitly aligned continuations."""
     n = job["pcm"]["frameCount"]
     mask = vowel_mask(job, n)
     origin = job["pcm"]["startFrame"]
     notes = {note["id"]: note for note in job["notes"]}
     bent = {curve["targetNoteId"] for curve in job["pitchCurves"]}
     phones = sorted(job["phonemes"], key=lambda p: p["startFrame"])
+    links = set()
+    for link in job["alignments"]:
+        ids = link["note_ids"]
+        if link["voice_id"] == job["voice"]["id"] and len(link["unit_ids"]) == 1:
+            links.update((link["unit_ids"][0], a, b) for a, b in zip(ids, ids[1:]))
+    repeats = set(job["capabilities"].get("reattackEvents", ()))
+    runs = []
     last = origin
     result = {}
     for i, phone in enumerate(phones):
         start, end = phone["startFrame"], phone["endFrame"]
         overlap = start < last or (i+1 < len(phones) and phones[i+1]["startFrame"] < end)
         last = max(last, end)
-        if overlap or end-start < 48000 or not mask[start-origin]:
+        if overlap or not mask[start-origin]:
             continue
         note = notes[phone["resolvedNoteId"]]
         if note["id"] in bent or start < note["startFrame"] or end > note["endFrame"]:
             continue
-        result[start, end, phone["symbol"], note["midi"]] = phone["id"]
+        if runs:
+            prev = runs[-1][-1]
+            prior = notes[prev["resolvedNoteId"]]
+            unit = phone["unit_id"]
+            if (unit and unit == prev["unit_id"] and phone["symbol"] == prev["symbol"]
+                    and start == prev["endFrame"] == prior["endFrame"] == note["startFrame"]
+                    and prior["midi"] == note["midi"] and phone["id"] not in repeats
+                    and (unit, prior["id"], note["id"]) in links):
+                runs[-1].append(phone)
+                continue
+        runs.append([phone])
+    for run in runs:
+        first = run[0]
+        start, end = first["startFrame"], run[-1]["endFrame"]
+        if end-start >= 48000:
+            key = start, end, first["symbol"], notes[first["resolvedNoteId"]]["midi"]
+            result[key] = [p["id"] for p in run]
     return result
 
 
@@ -227,6 +250,9 @@ def phrase_balance(left, right, jobs):
             out[a:b], row = _balance_region(x, y, dry, wet, (24000, b-a-12000))
         except InsufficientEnergy:
             row = dict(mode="insufficient-energy")
+        groups = [first[key], second[key]]
+        if any(len(group) > 1 for group in groups):
+            row["eventGroups"] = groups
         regions.append(dict(row, startFrame=start, endFrame=stop, symbol=symbol,
-                            midi=midi, eventIds=[first[key], second[key]]))
+                            midi=midi, eventIds=[group[0] for group in groups]))
     return out, dict(mode="phrase", regions=regions)

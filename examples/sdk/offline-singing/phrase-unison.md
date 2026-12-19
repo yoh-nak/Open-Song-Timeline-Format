@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[複数ノートの伸ばし音 / Split holds / Notas ligadas / 跨音符延音](phrase-holds.md)
+
 [Example](check_phrase_unison.py) · [Preview](duet_preview.py) · [Processing](unison_balance.py) · [Lyrics](moon.md) · [Filter](balanced-hold.md) · [Index](README.md)
 
 ~~~powershell
@@ -36,7 +38,7 @@ extended.wav / compact.wav    original 8.46 s | 0.50 s | preview 8.46 s
 
 Use a fresh example directory. Run the standalone flag alone on two verified offline-mix/1 receipts. It writes phrase-unison.wav and phrase-unison.json with PCM placement, request IDs, absolute half-open frame ranges, event IDs, decisions and available measurements. The score, stems, checkpoints and original mix stay intact. Inconsistent clocks or stale receipts raise ValueError.
 
-Each voice must have one nonoverlapping, explicitly supported IPA vowel lasting at least one second within one note. Both gates, symbols and written MIDI pitches must match exactly. Notes targeted by pitch curves are skipped. This does not require identical instantaneous vibrato. Each eligible pair uses its own vowel-only preview and, if needed, the guarded shelf. Insufficient energy leaves that region dry. In this fixture the vowel-only adjustment passed in all four measured joins. The first 80 ms and last 220 ms remain dry. The measurement omits 500 ms at the start and 250 ms at the end. Window hop is 10 ms.
+In this single-note example each voice has one nonoverlapping, explicitly supported IPA vowel lasting at least one second within one note. Both gates, symbols and written MIDI pitches must match exactly. Notes targeted by pitch curves are skipped. This does not require identical instantaneous vibrato. Each eligible pair uses its own vowel-only preview and, if needed, the guarded shelf. Insufficient energy leaves that region dry. In this fixture the vowel-only adjustment passed in all four measured joins. The first 80 ms and last 220 ms remain dry. The measurement omits 500 ms at the start and 250 ms at the end. Window hop is 10 ms.
 
 The two lead profiles used different IPA candidates for three Japanese units. Editing the lower Spanish no from F4 to D4 removed only that correction. The edited preview matched a fresh render. No listening, external engine or real-time tests.
 

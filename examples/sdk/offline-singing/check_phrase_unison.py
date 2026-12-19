@@ -42,12 +42,12 @@ def song(edit=False):
     return encode(data)
 
 
-def prepare(root):
+def prepare(root, source=song, extra_flags=()):
     root.mkdir(parents=True, exist_ok=False)
-    flags = ["--oral-opening", "--vibrato-level"]
+    flags = ["--oral-opening", "--vibrato-level", *extra_flags]
     for label, singer, prior in (("extended", "extended", None), ("compact", "compact", "extended"),
                                  ("edit", "compact", "compact"), ("fresh", "compact", None)):
-        data = song(label in ("edit", "fresh"))
+        data = source(label in ("edit", "fresh"))
         (root / (label+".ostf")).write_bytes(data)
         choices = lead_choices(data)
         (root / (label+"-lead.json")).write_bytes(choices)
@@ -60,13 +60,13 @@ def prepare(root):
                          ["reused", "partial"] if label == "edit" else ["full", "full"])
 
 
-def verify(root):
+def verify(root, source=song, check_regions=None):
     expected = [(30000, 85920, "i", 67), (218400, 288600, "o", 65)]
     outputs = {}
     for label in ("extended", "compact", "edit", "fresh"):
         folder = root / label
         edited = label in ("edit", "fresh")
-        assert (root / (label+".ostf")).read_bytes() == song(edited)
+        assert (root / (label+".ostf")).read_bytes() == source(edited)
         (a, raw, _), (b, pcm, _) = [previous(folder, i) for i in range(2)]
         x, y = samples(raw), samples(pcm)
         dry = read_stem(folder / "mix.wav")
@@ -88,6 +88,10 @@ def verify(root):
         regions = report["regions"]
         assert [(r["startFrame"], r["endFrame"], r["symbol"], r["midi"]) for r in regions] == (
             expected[:1] if edited else expected)
+        if check_regions:
+            check_regions(regions, (a, b), (x, y), edited)
+        else:
+            assert all("eventGroups" not in row for row in regions)
         cursor = 0
         for row in regions:
             start, end = row["startFrame"]-21600, row["endFrame"]-21600

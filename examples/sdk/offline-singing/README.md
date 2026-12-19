@@ -42,6 +42,8 @@
 
 [フレーズ内のユニゾン / Unison within a phrase / Unísono en una frase / 乐句中的齐唱](phrase-unison.md)
 
+[複数ノートの伸ばし音 / Split holds / Notas ligadas / 跨音符延音](phrase-holds.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
