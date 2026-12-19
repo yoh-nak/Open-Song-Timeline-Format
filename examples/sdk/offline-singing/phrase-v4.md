@@ -149,6 +149,26 @@ py -3 examples/sdk/offline-singing/check_front_vowels.py front-vowels
 - Español · La partícula へ conserva su escritura, la pronunciación え y el AFI /e/. Para una /e/ breve sin curva de tono, la banda inferior se acerca al segundo o tercer armónico. Se mantiene el ajuste fijo antes de /i/ y se vuelve a él gradualmente entre 280 y 320 ms de duración. Se requieren al menos 320 ms de anticipación. La distancia entre /i e/ en cinco bandas no mide la inteligibilidad.
 - 简体中文 · 助词「へ」保留原文，读音为「え」，IPA 为 /e/。对于没有音高曲线的短 /e/，较低频带向第二或第三谐波靠拢。后接 /i/ 时沿用固定设置，时长从 280 增至 320 毫秒时逐渐恢复固定设置。最少前瞻 320 毫秒。表中是相邻 /i e/ 的五频带距离，可懂度尚未评估。
 
+## no me iré、あのそら · /e i/ · --ei-level
+
+[A/B](check_me_ire.py) · A `--phrase-v4 --nasal-body --ma-release --s-attack-balance --bent-s-attack --clarify-e` · B adds `--ei-level`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_me_ire.py me-ire
+```
+
+| /e/ → /i/ · dip (dB) | extended lead A → B | compact lead A → B |
+|---|---:|---:|
+| melody | 7.802 → 4.654 | 7.274 → 4.968 |
+| duet | 3.598 → 3.210 | 3.607 → 3.308 |
+
+15 ms Hann · reference −75 ms · minimum −20…+40 ms · step 1 ms · `extended-lead.wav` / `extended-full.wav` · RMS-matched A → B
+
+- 日本語　「me」から「iré」へ上がるとき、/e/ の末尾で音量が落ちた場合に最大 5 dB 補います。/i/ の第3倍音が第2フォルマントに近いときは補正を弱めます。`--phrase-v4` に含まれる `--curved-oi-level` の再開情報を使います。下声の PCM は同一です。自然さは未評価です。
+- English · For rising “me iré”, support a measured drop at the end of /e/ by up to 5 dB. Reduce support near the third harmonic’s alignment with F2 of /i/. Requires the `--curved-oi-level` checkpoint included in `--phrase-v4`. Lower stem PCM stayed identical. Naturalness remains unrated.
+- Español · En el ascenso de «me iré», se compensa hasta 5 dB la caída medida al final de /e/. La compensación disminuye cuando el tercer armónico se acerca al segundo formante de /i/. Requiere el estado de `--curved-oi-level` incluido en `--phrase-v4`. El PCM de la voz inferior quedó idéntico. Falta evaluar la naturalidad.
+- 简体中文 · “me iré” 上行时，若 /e/ 末尾音量下降，最多补偿 5 dB。第三谐波靠近 /i/ 的第二共振峰时减弱补偿。需要 `--phrase-v4` 中的 `--curved-oi-level` 续算状态。低声部 PCM 完全相同。自然度尚未评估。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。

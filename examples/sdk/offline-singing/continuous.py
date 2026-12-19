@@ -4690,6 +4690,29 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and next_symbol != "i"):
                 hz_e = 440*2**((note["midi"]-69)/12)
             _clarify_e(audio, start-origin, stop-start, vowels[symbol][1], hz_e)
+        if (caps.get("eiLevel") and symbol == "e" and next_symbol == "i" and curve is None
+                and event.get("namespace") is None and following.get("namespace") is None
+                and start == note["startFrame"] and stop == note["endFrame"]
+                and event["unit_id"] != following["unit_id"] and not (repeat_in or hold_in or air_in)
+                and following["resolvedNoteId"] not in curves and following["id"] not in hold_ids
+                and following["id"] not in repeat_ids and "i" in vowels):
+            destination = notes[following["resolvedNoteId"]]
+            if (stop == destination["startFrame"] and following["endFrame"] <= destination["endFrame"]
+                    and destination["midi"] > note["midi"]):
+                # Use the existing incoming /i/ gain slot. Only the outgoing
+                # vowel's PCM is needed, even when resuming exactly at /i/.
+                hz_i = 440*2**((destination["midi"]-69)/12)
+                strength = _ease((hz_i-vowels["i"][0]-30)/65)
+                # Near F2 the third harmonic can restore the incoming
+                # vowel on its own, well before the gain envelope decays.
+                detuning = abs(3*hz_i-vowels["i"][1])
+                strength *= .45+.55*_ease((detuning-75)/100)
+                lift = strength*_curved_oi_lift(audio, stop-origin, stop-start,
+                                                following["endFrame"]-stop, longer=True, local=True)
+                if lift:
+                    span = min((stop-start)*2//3, RATE*30//1000)
+                    _deep_lift(audio, stop-origin-span, span, lift, True)
+                    history[oi_index] = lift
         if (caps.get("sOnsetLevel") and attack and breath
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             full_attack = attack == RATE*6//1000
@@ -4865,6 +4888,8 @@ if __name__ == "__main__":
                         help="ease short /a/ and /o/ peaks following aspiration or /s/")
     parser.add_argument("--s-sustain", action="store_true",
                         help="settle excess energy after the initial attack of a sustained vowel after s")
+    parser.add_argument("--ei-level", action="store_true",
+                        help="support falling energy into a higher i after e")
     parser.add_argument("--clarify-e", action="store_true",
                         help="strengthen mid-front e resonances inside sustained vowels")
     parser.add_argument("--bent-s-attack", action="store_true",
@@ -5381,6 +5406,8 @@ if __name__ == "__main__":
         parser.error("--syllable-slide requires --glottal")
     if args.vowel_arrival and not args.syllable_slide:
         parser.error("--vowel-arrival requires --syllable-slide")
+    if args.ei_level and not args.curved_oi_level:
+        parser.error("--ei-level requires --curved-oi-level")
     if args.curved_oi_level and not (args.vowel_arrival and args.phrase_v3):
         parser.error("--curved-oi-level requires --phrase-v3 and --vowel-arrival")
     if args.k_burst_balance and not args.velar_k:
@@ -6229,6 +6256,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-oilevel3/1",
                     curvedOILevel=True, longOILevel=True, longOIRecovery=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+oilevel/1"))
+    if args.ei_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-eilevel/1", eiLevel=True)
     if args.nasal_body:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nbody/1", nasalBody=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nbody/1"))
