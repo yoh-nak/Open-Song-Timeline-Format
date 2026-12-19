@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 破裂後の息から母音へ
+
+develop 5f483cb3c683d9b6c2dd96393f21ef626a41cd1e · OSTF 6.0.0 offline-singing/0.2
+
+[continuous.py](../examples/sdk/offline-singing/continuous.py) に任意指定 `--phrase-v5 --voiced-rise` を追加。[check_stop_rise.py](../examples/sdk/offline-singing/check_stop_rise.py) で日仏2声の歌手交換を含む16件を合成。先頭の8 ms窓間の最大上昇は8.673 → 6.653 dB、8–40 ms区間の最大変化は0.762 → 1.537 dB。母音開始25 ms後のPCM推定音程差は最大0.373セント。ピッチカーブ付き「と」からの途中再開で発振位相と各版の出力を照合。テンポ3区間、2声部の時刻、差分合成と全体合成の一致、RMSを合わせた比較4本、リンク、差分を確認。check_stop_rise.py と check_stop_closure.py の --verify を再実行。聴感、一般言語対応、実製品とリアルタイムは未検証。
+
+次は `python examples/sdk/offline-singing/check_stop_rise.py OUT` で再生成し、短い母音と長い母音で4 ms窓を移動して「か」などの後半に急な立ち上がりが残るか調べる。
+
 ## 2026-12-20 · 先行する破裂音の直前で母音を弱める
 
 develop 003bcea1a888540b71a3cdfe968a57e61003bcfe · OSTF 6.0.0 offline-singing/0.2

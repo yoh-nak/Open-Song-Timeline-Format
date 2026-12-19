@@ -1,4 +1,11 @@
 {
+  "offlineSingingVoicedRise": {
+    "branch": "develop",
+    "verifiedCommit": "5f483cb3c683d9b6c2dd96393f21ef626a41cd1e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v5 --voiced-rise, check_stop_rise.py, check_stop_closure.py and phrase-v5.md",
+    "checks": "Generated wind duet with both assignments, reran both --verify checks. First 8 ms step max 8.673 to 6.653 dB, later max 0.762 to 1.537 dB. Identical pulse phases from first /to/, PCM pitch change at +25 ms below 0.38 cent. Verified suffix, partial/reused versus fresh, four RMS-matched WAVs, links and git diff --check. Listening, external products, general language support and real time untested.",
+    "next": "Run python examples/sdk/offline-singing/check_stop_rise.py OUT. Compare 4 ms sliding windows and attack timing on short and long vowels, including the delayed rise after /ka/."
+  },
   "offlineSingingStopClosure": {
     "branch": "develop",
     "verifiedCommit": "003bcea1a888540b71a3cdfe968a57e61003bcfe",
