@@ -1,4 +1,11 @@
 {
+  "offlineSingingUnisonEdges": {
+    "branch": "develop",
+    "verifiedCommit": "68e5afa8e0021a110ae98315635ea9ba5c58ed3e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_balance.py, check_unison_recovery.py and unison-recovery.md",
+    "checks": "check_unison_recovery.py --verify and a full fresh run passed. Seven of eight peak 5 ms edge changes decreased, one unchanged. Vowel centers and consonants exact, swapped profiles and partial versus fresh previews verified. Links passed. Listening and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_unison_recovery.py edge-next. Compare longer lines and inspect remaining /s/ to /o/ onset change."
+  },
   "offlineSingingUnisonRecovery": {
     "branch": "develop",
     "verifiedCommit": "782acbb44946890509c0afc436ba79d102a9b8c3",

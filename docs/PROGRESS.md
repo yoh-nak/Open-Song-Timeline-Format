@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 ユニゾン補正の開始・終了
+
+develop 68e5afa8e0021a110ae98315635ea9ba5c58ed3e の[比較例](../examples/sdk/offline-singing/unison-recovery.md)で check_unison_recovery.py --verify と新規生成からの通し試験、リンク検査が成功。既存の対称補正と比べて5 msの最大音量変化が8境界中7か所で縮小、1か所で同値。シンガー交換後の /i/ 終端は2.765→1.548 dB。母音中央・子音のPCMを維持。編集後の差分と全合成の試聴音源は一致。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_unison_recovery.py edge-next` を基に /s/ から /o/ の立ち上がりを調査。
+
 ## 2026-12-20 日西二重唱のユニゾン相殺
 
 develop 782acbb44946890509c0afc436ba79d102a9b8c3 の[試聴例](../examples/sdk/offline-singing/unison-recovery.md)で check_ma_release.py の既存出力に check_unison_recovery.py --verify と duet_preview.py --recover-unison を実行しリンクも確認。設定交換後の「そら」の /o/ 中央は独立パワー和比 −8.742→−0.963 dB。両設定で /s/ を含む子音、原音、元のミックスを維持。差分と新規の試聴PCM一致。声部比率を局所変更。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_unison_recovery.py recovery-next` を使い深い相殺の前後を検査。
