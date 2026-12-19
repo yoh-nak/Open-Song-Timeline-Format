@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingEvenHold": {
+    "branch": "develop",
+    "verifiedCommit": "181d288ce9efe0e3c7f25bfbe126a6e742f19650",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and check_even_hold.py, optional --even-hold-attack",
+    "guide": "examples/sdk/offline-singing/even-hold.md",
+    "checks": "120 to 60 BPM, 9 lead notes and 2 lower notes, 16 exact PCM/state resumes, 4 reproducible WAVs, 50/56.25/62.5 ms floor, missing flag and guide links",
+    "result": "Japanese mi. Lead dip spread fell from 4.13 to 0.14/0.13 dB. G4 estimates within 0.23 cents on sampled vowel windows. Unexplained nasal onset estimate up to 39.06 cents, identical to control. Listening, other languages, third-party engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_even_hold.py even-demo then compare oscillator phase with waveform pitch estimates at the nasal onset in memory."
+  },
   "offlineSingingShortHold": {
     "branch": "develop",
     "verifiedCommit": "f1cca8c02919e8c5a51a34c15dfd1a57dbb19ce3",
