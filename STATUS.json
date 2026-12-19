@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingKiChiShi": {
+    "branch": "develop",
+    "verifiedCommit": "47cabf07df175b09df38d917c683953e29589ce2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --palatal-i-level (palatalilevel2)",
+    "guide": "examples/sdk/offline-singing/ki-chi-shi.md",
+    "checks": "Fixed-pitch Japanese duet at 48 kHz. Ten /i/ attacks after kʲ, t͡ɕ and ɕ, two unchanged short final vowels, 12 exact resumes, partial lead edit matched fresh mix. Prior /çi/ comparison audio reproduced. No listening, external engines, conversion or real-time checks.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_ki_chi_shi.py ki-demo then test moving pitches in Japanese lyrics with the same consonants."
+  },
   "offlineSingingPalatalILevel": {
     "branch": "develop",
     "verifiedCommit": "6989281caee818c4aff668f289f2cad418433fa7",
