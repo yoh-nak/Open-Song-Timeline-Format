@@ -1,4 +1,11 @@
 {
+  "offlineSingingUnroundedTail": {
+    "branch": "develop",
+    "verifiedCommit": "24f37f7f83ba170ff8397222936da17411d23881",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-tail, check_unrounded_tail.py",
+    "checks": "Two native Japanese D5 releases, pulse phase unchanged. Strict compact rejected one event. Explicit ja-only mapping, route swap and reused mix matched expected timing. Fresh mix byte-identical. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unrounded_tail.py ja-demo then compare vowel identity during the nasal release at high pitch"
+  },
   "offlineSingingCloseTail": {
     "branch": "develop",
     "verifiedCommit": "d9e5579d88d6784fdbc1d04ff16498dbebc02112",

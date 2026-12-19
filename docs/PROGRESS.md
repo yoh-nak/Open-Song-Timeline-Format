@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 日本語の /ɯ/ とシンガー交替
+
+develop `24f37f7f83ba170ff8397222936da17411d23881` · OSTF 6.0.0 offline-singing/0.2 [比較音源の生成手順](../examples/sdk/offline-singing/close-tail.md)。`python examples/sdk/offline-singing/check_unrounded_tail.py ja-demo` を SDK の Python ソースを参照して実行。D5「なみやむ」の末尾10 msの落差は extended で10.77→9.15 dB、compact-unrounded で10.77→9.86 dB。声帯パルス位相一致。compact は未対応1件を報告。日本語の明示マップで /u/ に代替し、交替前後の原文、ノート、音素時刻、ピッチ、PCM配置を維持。片声部再利用と全体再合成でミックス一致。聴感は未評価。次は高音の鼻音から母音に移る区間で /ɯ/ と /u/ の識別性を調べる。
+
 ## 2026-12-19 高音の /i/ と /u/ の語尾
 
 develop `d9e5579d88d6784fdbc1d04ff16498dbebc02112` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/close-tail.md)。`examples/sdk/offline-singing/check_close_tail.py` で4母音、MIDI 50・62・74、2シンガーを合成。D5の /i/ と /u/ 計4例は末尾5・10・20 msの各落差が縮小し、声帯パルス位相一致。残り20例は波形一致。480フレームの残響は少し強まり最終サンプルはゼロ。短い入力は主声部全体を再合成し、前半を延ばした入力では差分と全体合成が一致。単独指定の拒否も確認。スペイン語 /u/ を使用し、日本語 /ɯ/ と聴感は未確認。次は `python examples/sdk/offline-singing/check_close_tail.py close-demo` を基に非円唇母音と歌手交替時の診断を調べる。
