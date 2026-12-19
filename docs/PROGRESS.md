@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 上行する /no/ の音量と音程
+
+develop `82d1b906794aa18063d49097a64d60375fd63381` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/linked-no.md)。`examples/sdk/offline-singing/check_linked_no.py` で主声部の5半音上行と下声部の7半音下行を確認。30 msの鼻音で既存の音程移行と共鳴補正を適用し、追加処理の有無で比較。4条件で隣接5 ms窓の最大上昇が4.354～6.278 dBから3.611～5.246 dBに縮小。位相、母音、下声部は追加処理前と一致。先読み30048フレーム内の編集は主声部全体、末尾の上行音型の編集は差分で再合成し、いずれも下声部再利用で全体合成と一致。単独フラグの拒否も確認。聴感は未評価。次は `python examples/sdk/offline-singing/check_linked_no.py no-demo` の設定を長い多言語の歌唱で試す。
+
 ## 2026-12-19 「ま」の鼻音中央と開放の強弱
 
 develop `cf9bf1d3f7b980451d0b537924420eb0d07a8f8c` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/ma-contrast.md)。`examples/sdk/offline-singing/check_ma_contrast.py` で「mi mano、そのまま」のテンポ3組とシンガー交替を確認。8声部で最後の /m/ の末尾と中央の RMS 差は処理後1.85～3.06 dB。強弱のあるスペイン語の /ma/、母音、音素時刻、声帯パルス位相は一致。下声部末尾の変更で主声部再利用と差分合成が全体合成と一致。8比較の RMS 差は0.000003 dB未満。単独フラグの拒否、短すぎる・長すぎる・弱い入力も確認。聴感評価は未実施。次は `python examples/sdk/offline-singing/check_ma_contrast.py ma-demo` の上行する /no/ を声部別に調べる。

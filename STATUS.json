@@ -1,4 +1,11 @@
 {
+  "offlineSingingLinkedNo": {
+    "branch": "develop",
+    "verifiedCommit": "82d1b906794aa18063d49097a64d60375fd63381",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --linked-no and check_linked_no.py",
+    "checks": "Four bilingual two-voice cases. Existing nasal glide verified at onset, midpoint and vowel. New shaping reduced maximum adjacent 5 ms rise from 4.354-6.278 to 3.611-5.246 dB. Pulse phase and falling stem unchanged against glide. Early full and late partial edits matched fresh. No listening claim.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_linked_no.py no-demo then test the combined phrase controls with longer connected multilingual lines"
+  },
   "offlineSingingMaContrast": {
     "branch": "develop",
     "verifiedCommit": "cf9bf1d3f7b980451d0b537924420eb0d07a8f8c",
