@@ -61,3 +61,29 @@ En el ejemplo japonés y español, las reanudaciones y ediciones parciales coinc
 此选项需要 --s-release 和 --soft-onset，增加 10 毫秒前瞻。当紧随 /s/ 的无音高曲线元音与音符同时开始且增幅超过 3 dB 时，最多提升 6 dB。跳过不超过 20 毫秒的元音。调整不会超过原峰值或使上升变为下降。
 
 日西混合示例中，恢复和增量编辑均与完整合成一致。另以 /a e i o u/、MIDI 50、62、69、76 和两种配置测试引擎，40 项中 39 项增幅减小，1 项不变。听感、其他语言、外部引擎和实时性能尚未验证。
+
+### かさ · [check_brief_s_onset.py](check_brief_s_onset.py)
+
+~~~powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/offline-singing/check_brief_s_onset.py brief-entry-demo
+~~~
+
+~~~text
+kasa.ostf → *.wav             /a/ → /s/ 12.5 ms → /a/ 50 ms
+rest.ostf → *-rest.wav        /a/ → 25 ms rest → /s/ 12.5 ms → /a/ 50 ms
+48 kHz · RMS-matched WAV      vowel at 1.1875 s → 2.935 s
+RMS rise (dB)                 0–5 ms vs 5–10 ms · original → adjusted
+                              kasa.ostf          rest.ostf
+extended                      10.43 → 6.08        9.73 → 4.81
+compact-wide                  10.16 → 5.71        9.10 → 5.21
+compact                       10.16 → 5.71        9.10 → 5.21
+~~~
+
+日本語 · --brief-s と --s-onset-level を併用すると、/s/ の後で母音の立ち上がりが6 msより短くなっても、弱い入りを補えます。立ち上がり時間が1〜4 msの間で補正を徐々に強めます。ピッチカーブ付きの母音は対象外です。表は「さ」の母音を比較しています。別の試験では /a e i o u/ と /s/ 直前の休符（0、4、30 ms）を組み合わせ、母音長30、50 msの90条件で音量差が縮まりました。90 msの45条件ではPCMが一致しました。聴感未評価です。
+
+English · With --brief-s and --s-onset-level, weak vowel entries after /s/ can also receive support when the attack is shorter than 6 ms. Strength increases smoothly over 1–4 ms of attack duration. Vowels with pitch curves are excluded. The table measures the second /a/. Separate probes paired /a e i o u/ with 0, 4 or 30 ms of silence before /s/. The rise decreased in all 90 cases with 30 or 50 ms vowels. All 45 cases at 90 ms kept identical PCM. Listening is pending.
+
+Español · Al combinar --brief-s y --s-onset-level se refuerzan las entradas débiles tras /s/ incluso con ataques de menos de 6 ms. El refuerzo aumenta gradualmente entre 1 y 4 ms de ataque. Se excluyen las vocales con curva de tono. La tabla mide la segunda /a/. En pruebas con /a e i o u/ y pausas de 0, 4 o 30 ms antes de /s/, el salto disminuyó en los 90 casos de 30 o 50 ms de vocal. Los 45 casos de 90 ms conservaron el mismo PCM. Falta la evaluación auditiva.
+
+简体中文 · 同时启用 --brief-s 和 --s-onset-level 后，/s/ 后的元音起音短于 6 毫秒时也能补偿弱起音。起音时长从 1 增至 4 毫秒时，补偿逐渐增强。带音高曲线的元音不参与。表中测量第二个 /a/。另用 /a e i o u/ 和 /s/ 前 0、4、30 毫秒的停顿测试，元音时长 30 或 50 毫秒的 90 组电平差均缩小，90 毫秒的 45 组 PCM 均保持一致。尚未听评。

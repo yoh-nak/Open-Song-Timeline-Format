@@ -1115,10 +1115,10 @@ def _recover_mi(audio, start, duration, attenuation, rest_weight):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*weight/20)))
 
 
-def _level_s_onset(audio, start, duration):
+def _level_s_onset(audio, start, duration, amount=1.):
     """Lift a weak voiced entry after s without changing the friction or tract state."""
     ms = RATE//1000
-    strength = _ease((duration-20*ms)/(20*ms))
+    strength = amount*_ease((duration-20*ms)/(20*ms))
     if not strength:
         return
     x = struct.unpack_from(f"<{10*ms}h", audio, 2*start)
@@ -3721,11 +3721,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["unit_id"] == event["unit_id"]
                 and following["resolvedNoteId"] == note["id"] and stop == note["startFrame"]):
             _recover_mi(audio, start-origin, stop-start, nasal_attack, rest_weight)
-        if (caps.get("sOnsetLevel") and attack == RATE*6//1000 and breath
+        if (caps.get("sOnsetLevel") and attack and breath
                 and event.get("namespace") is None and stop <= note["endFrame"]):
-            if curve is None:
-                _level_s_onset(audio, start-origin, stop-start)
-            if caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
+            full_attack = attack == RATE*6//1000
+            if curve is None and (full_attack or caps.get("briefSOnset")):
+                # Quick voicing and short s gates can both shorten the ramp.
+                # Cross the full-attack threshold without a level step.
+                amount = 1. if full_attack else _ease((attack-.001*RATE)/(.003*RATE))
+                _level_s_onset(audio, start-origin, stop-start, amount)
+            if full_attack and caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
                 weight = _sustain_curve_weight(curve, start) if curve else 1.
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
         if (onset and caps.get("restEntryLevel") and curve is None
@@ -4956,6 +4960,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-ssustain/1",
                     sSustain=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*160//1000))
+    if args.s_onset_level and args.brief_s:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefsonset/1",
+                    briefSOnset=True)
     if args.s_onset_level:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sonsetlevel/1",

@@ -114,6 +114,8 @@
 
 [摩擦音の後の母音 / Vowels after s / Vocales tras s / 擦音后的元音](s-onset-level.md)
 
+[短い母音の入り / Short vowel entry / Entrada de vocal breve / 短元音起音](check_brief_s_onset.py)
+
 [繰り返す「させ」 / Repeated sa–se / Repetición de sa–se / 反复演唱「させ」](repeated-s.md)
 
 [短い休符の前の母音 / Brief gaps / Pausas breves / 短休止](bilingual-gaps.md)
