@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseV3": {
+    "branch": "develop",
+    "verifiedCommit": "f871651690b2da402708c2dccfef078e0c3d91a6",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v3, check_phrase_v3.py and phrase-v3.md",
+    "checks": "Explicit flags matched. Two profiles, two registers, rise/fall, 24 pitch targets and resumes, 10 ms gap control, eight matched WAV pairs identical across runs. Largest 5 ms level step using 30 ms Hann power decreased at 20 joins and increased at four e-o joins. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_v3.py legato-demo then investigate e-o and low-register level changes"
+  },
   "offlineSingingDirectVowels": {
     "branch": "develop",
     "verifiedCommit": "8d904a8c8710d34b9e69178a5c05e6951ce64c0c",

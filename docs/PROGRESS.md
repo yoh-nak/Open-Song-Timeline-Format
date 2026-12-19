@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 母音のレガートと音程移行
+
+develop f871651690b2da402708c2dccfef078e0c3d91a6。[実測と比較手順](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の例示エンジンで既存の母音混合、音量制御、滑音を --phrase-v3 に統合。2設定×2声×上行下行の24境界で音程到達と再開を確認。30 msハン窓での5 msごとの最大音量差は20か所で減少、/e/ → /o/ の4か所で増加。10 ms休符はv2と同一。8比較WAVの再生成一致とリンクを確認。聴感・外部エンジン・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_v3.py legato-demo` で /e/ → /o/ と低声の音量変化を調べる。
+
 ## 2026-12-19 連続母音の短い休符
 
 develop 8d904a8c8710d34b9e69178a5c05e6951ce64c0c。[日西混在の2声例](../examples/sdk/offline-singing/bilingual-gaps.md)。OSTF 6.0.0、offline-singing/0.2 の briefgap2 で同一フレーズ内の母音から母音への短い休符に対応。check_direct_vowels.py と check_bilingual_gaps.py が合格。10 ms で2声×2設定×3境界の直前10 msのRMSが2.56〜6.52 dB上昇。休符は無音。発振位相、16か所の再開、比較WAVとリンクを確認。聴感・外部エンジン・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_vowels.py direct-demo` を基に音域を変えた際の母音の入りとレガートを調べる。
