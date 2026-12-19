@@ -225,6 +225,51 @@ def _sustains(job, *, minimum=48000):
     return result
 
 
+def _recovery_edge(dry, wet, weights, margin):
+    """Choose a smooth, monotone crossfade from the outside of one vowel."""
+    # dry and wet include 600 frames of context before the edge. Measure
+    # 5 ms steps in 15 ms Hann windows, sampled every millisecond.
+    window = [math.sin(math.pi*i/720)**2 for i in range(12, 720, 24)]
+    def cost(signal):
+        # Half-ms power blocks keep the search bounded at 48 kHz.
+        power = [sum(v*v for v in signal[i:i+24]) for i in range(0, len(signal), 24)]
+        levels = [10*math.log10(max(1., sum(w*p for w, p in zip(window, power[k:k+30]))))
+                  for k in range(0, len(power)-29, 2)]
+        step = max(abs(p-q) for p, q in zip(levels, levels[5:]))
+        variation = sum(abs(p-q) for p, q in zip(levels, levels[1:]))
+        return step, variation
+
+    best = cost(wet)
+    shape = 1.
+    chosen = wet
+    for factor in (.33, .5, .7, 1.4, 2., 3.):
+        trial = wet.copy()
+        for i in range(144, margin):
+            t = (i-144)/(margin-144)
+            t /= t+factor*(1-t)
+            trial[600+i] = round(dry[600+i]+t*t*(3-2*t)*(weights[i]-dry[600+i]))
+        step, variation = cost(trial)
+        if step <= best[0] and step+.15*variation < best[0]+.15*best[1]:
+            best, shape, chosen = (step, variation), factor, trial
+    return shape, chosen[600:600+margin]
+
+
+def _shape_recovery(left, right, a, b, margin, weight, original):
+    """Read neighboring audio for metering only. Never move the two boundaries."""
+    result = original.copy()
+    shapes = []
+    for start, direction in ((a, 1), (b-1, -1)):
+        indices = [start+direction*i for i in range(-600, margin+600)]
+        dry = [(left[i]+right[i])//2 if 0 <= i < len(left) else 0 for i in indices]
+        wet = [original[i-a] if a <= i < b else sample for i, sample in zip(indices, dry)]
+        weights = [round(weight*left[i]+(1-weight)*right[i]) for i in indices[600:600+margin]]
+        shape, edge = _recovery_edge(dry, wet, weights, margin)
+        shapes.append(shape)
+        for i, value in enumerate(edge):
+            result[start-a+direction*i] = value
+    return result, shapes
+
+
 def recover_unison(left, right, jobs):
     """Reweight only persistent destructive interference in short aligned vowels."""
     from duet_preview import _aligned
@@ -296,6 +341,13 @@ def recover_unison(left, right, jobs):
             best = cost
             out[a:b] = candidate
             row.update(mode="recover", leadWeight=weight, afterDb=db, afterBandDb=band)
+        if row["mode"] == "recover":
+            tuned, shapes = _shape_recovery(left, right, a, b, margin, row["leadWeight"], out[a:b])
+            # The band filters warm up in the leading crossfade.
+            _, band = metrics(tuned)
+            if band <= shift:
+                out[a:b] = tuned
+                row.update(edgeShapes=shapes, afterBandDb=band)
     return out, dict(format="unison-recovery-preview/1", regions=regions)
 
 

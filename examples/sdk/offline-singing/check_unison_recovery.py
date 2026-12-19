@@ -4,11 +4,46 @@ import math
 from copy import deepcopy
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 from check_ma_release import generate, matched, previous, read_stem, samples, score
+from check_oi_handoff import level
 from check_mano import db
 from duet_preview import save
 from unison_balance import recover_unison
+
+
+def check_edges(root, label, left, right, jobs, wet, regions):
+    # Reproduce the original symmetric ramp while retaining the selected weights.
+    def symmetric(left, right, a, b, margin, weight, original):
+        return original, [1., 1.]
+
+    with patch("unison_balance._shape_recovery", symmetric):
+        old, _ = recover_unison(left, right, jobs)
+    changed = bytearray(len(wet))
+    origin = jobs[0]["pcm"]["startFrame"]
+    improved = 0
+    for row in regions:
+        a, b = row["startFrame"]-origin, row["endFrame"]-origin
+        m = row["marginFrames"]
+        changed[a+144:a+m] = changed[b-m:b-144] = bytes([1])*(m-144)
+        for start, end in ((a-240, a+m), (b-m-240, b)):
+            # Check the delivered PCM independently with sample-wise Hann weights.
+            peaks = [max(abs(level(z, t+240)-level(z, t)) for t in range(start, end, 48))
+                     for z in (old, wet)]
+            assert peaks[1] <= peaks[0]
+            improved += peaks[1] < peaks[0]
+            print(label, row["symbol"], *(round(p, 3) for p in peaks), flush=True)
+        if row["symbol"] == "i":
+            clips = [z[a-7200:b+7200] for z in (old, wet)]
+            for z in clips:
+                for i in range(240):
+                    z[i] = round(z[i]*i/240)
+                    z[-1-i] = round(z[-1-i]*i/240)
+            matched(root/(label+"-oia-edges.wav"), clips)
+    assert improved >= 3
+    assert all(a == b or ok for a, b, ok in zip(old, wet, changed, strict=True))
+    matched(root/(label+"-edges.wav"), [old, wet])
 
 
 def verify(root, label):
@@ -27,6 +62,7 @@ def verify(root, label):
     origin = report["pcm"]["startFrame"]
     regions = [r for r in report["regions"] if r["mode"] == "recover"]
     assert [r["symbol"] for r in regions] == ["i", "o"]
+    check_edges(root, label, left, right, jobs, wet, regions)
     mask = bytearray(len(wet))
     for row in regions:
         a, b = row["startFrame"]-origin, row["endFrame"]-origin
