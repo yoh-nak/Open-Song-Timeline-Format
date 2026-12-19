@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[曲線後のビブラート / Vibrato after a bend / Vibrato tras la curva / 音高曲线后的颤音](curve-vibrato-entry.md)
+
 [Engine](continuous.py) · [Example](check_curve_swell.py) · [Measurements](check_swell_voice.py) · [Swell](swell-voice.md) · [Index](README.md)
 
 ~~~powershell

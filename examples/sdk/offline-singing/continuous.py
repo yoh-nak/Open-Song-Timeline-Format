@@ -1902,6 +1902,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 saved = history[motion_index:motion_index+7]
                 motion, continue_motion = _held_vibrato(
                     events, ordinal, notes, curves, repeat_ids, job["voice"]["id"], saved)
+                # A connected bend already supplied part of the vowel attack.
+                # Start the depth ramp no earlier than the first unscored frame.
+                if motion and not saved[0] and caps.get("curveVibratoEntry"):
+                    vibrato_onset = max(start, motion[0]-history[swell_index])
+                    motion = (vibrato_onset, *motion[1:])
                 fast_power, smooth_power, mean_power = saved[4:]
             else:
                 motion = _vibrato_window(event, note, curve, job["voice"]["id"])
@@ -3395,6 +3400,8 @@ if __name__ == "__main__":
                         help="ease voiced excitation before the next lyric's leading IPA s")
     parser.add_argument("--soft-onset", action="store_true",
                         help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
+    parser.add_argument("--curve-vibrato-entry", action="store_true",
+                        help="count connected vowel time toward vibrato onset after an authored bend")
     parser.add_argument("--curve-swell", action="store_true",
                         help="share phrase dynamics across pitch-matched authored curves")
     parser.add_argument("--swell-voice", action="store_true",
@@ -3697,6 +3704,8 @@ if __name__ == "__main__":
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
+    if args.curve_vibrato_entry and not (args.curve_swell and args.vibrato_join):
+        parser.error("--curve-vibrato-entry requires --curve-swell and --vibrato-join")
     if args.curve_swell and not (args.phrase_join and args.curve_join):
         parser.error("--curve-swell requires --phrase-join and --curve-join")
     if args.swell_voice and not (args.phrase_join and args.soft_voice):
@@ -4100,6 +4109,9 @@ if __name__ == "__main__":
         amount_id = struct.pack(">d", args.soft_voice).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-soft{amount_id}/1",
                     softVoice=args.soft_voice)
+    if args.curve_vibrato_entry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-curvevibentry/1",
+                    curveVibratoEntry=True)
     if args.curve_swell:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-curveswell/1", curveSwell=True)
     if args.swell_voice:
