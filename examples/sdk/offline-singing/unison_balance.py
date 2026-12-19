@@ -3,7 +3,11 @@ from itertools import accumulate
 import math
 from statistics import pstdev
 
-from duet_preview import vowel_mask
+from duet_preview import preview as vowel_preview, vowel_mask
+
+
+class InsufficientEnergy(ValueError):
+    """One of the 40 ms windows cannot support a level comparison."""
 
 
 def held_span(lead, lower):
@@ -55,7 +59,7 @@ def interference(x, y, span, *, output=None):
         else:
             power = sum(v*v for v in output[start:start+1920])
         if min(xx, yy, power) < 1920*100**2:
-            raise ValueError("insufficient joint energy for a phase comparison")
+            raise InsufficientEnergy("insufficient joint energy for a phase comparison")
         levels.append(10*math.log10(power/1920))
         offsets.append(10*math.log10(4*power/(xx+yy)))
     return dict(windows=len(levels), spread=max(levels)-min(levels),
@@ -139,6 +143,10 @@ def balance(left, right, jobs, preview, *, limits=None):
         return dry, dict(mode="ineligible")
     if len(preview) != len(dry) or len(dry) < jobs[0]["pcm"]["frameCount"]:
         raise ValueError("wrong unison preview length")
+    return _balance_region(left, right, dry, preview, span, limits)
+
+
+def _balance_region(left, right, dry, preview, span, limits=None):
     reference = [a+b for a, b in zip(_powers(left, span), _powers(right, span))]
 
     def metrics(signal):
@@ -168,3 +176,57 @@ def balance(left, right, jobs, preview, *, limits=None):
         if acceptable(result):
             return out, dict(mode="shelf", amount=amount, gain=gain, before=base, after=result)
     return dry, dict(mode="unchanged", before=base, after=base)
+
+
+def _sustains(job):
+    """Index isolated, unbent vowel gates contained in one note."""
+    n = job["pcm"]["frameCount"]
+    mask = vowel_mask(job, n)
+    origin = job["pcm"]["startFrame"]
+    notes = {note["id"]: note for note in job["notes"]}
+    bent = {curve["targetNoteId"] for curve in job["pitchCurves"]}
+    phones = sorted(job["phonemes"], key=lambda p: p["startFrame"])
+    last = origin
+    result = {}
+    for i, phone in enumerate(phones):
+        start, end = phone["startFrame"], phone["endFrame"]
+        overlap = start < last or (i+1 < len(phones) and phones[i+1]["startFrame"] < end)
+        last = max(last, end)
+        if overlap or end-start < 48000 or not mask[start-origin]:
+            continue
+        note = notes[phone["resolvedNoteId"]]
+        if note["id"] in bent or start < note["startFrame"] or end > note["endFrame"]:
+            continue
+        result[start, end, phone["symbol"], note["midi"]] = phone["id"]
+    return result
+
+
+def phrase_balance(left, right, jobs):
+    """Apply independent decisions to matching vowels inside a connected duet."""
+    lead, lower = jobs
+    shape = lead["pcm"]
+    if (shape != lower["pcm"] or shape["rateHz"] != 48000
+            or lead["sourceSha256"] != lower["sourceSha256"]
+            or len(left) != len(right) or len(left) < shape["frameCount"]):
+        raise ValueError("expected aligned 48 kHz stems from one score")
+    out = [(x+y)//2 for x, y in zip(left, right)]
+    first, second = map(_sustains, jobs)
+    regions = []
+    for key in sorted(first.keys() & second.keys()):
+        start, stop, symbol, midi = key
+        a, b = start-shape["startFrame"], stop-shape["startFrame"]
+        x, y, dry = left[a:b], right[a:b], out[a:b]
+        mask = bytearray([1])*(b-a)
+        wet = vowel_preview(x, y, masks=(mask, mask))
+        # Preserve the first 80 ms of the vowel, then ease in over 20 ms.
+        wet[:3840] = dry[:3840]
+        for i in range(3840, 4800):
+            weight = .5-.5*math.cos(math.pi*(i-3840)/960)
+            wet[i] = round(dry[i]+weight*(wet[i]-dry[i]))
+        try:
+            out[a:b], row = _balance_region(x, y, dry, wet, (24000, b-a-12000))
+        except InsufficientEnergy:
+            row = dict(mode="insufficient-energy")
+        regions.append(dict(row, startFrame=start, endFrame=stop, symbol=symbol,
+                            midi=midi, eventIds=[first[key], second[key]]))
+    return out, dict(mode="phrase", regions=regions)

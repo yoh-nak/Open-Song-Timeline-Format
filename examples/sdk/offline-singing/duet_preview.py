@@ -342,7 +342,7 @@ def nasal_motion(left, right, jobs, *, entries=False, stops=False):
 
 
 def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False,
-         smooth_nasals=False, balanced_hold=False):
+         smooth_nasals=False, balanced_hold=False, phrase_unison=False):
     plan = json.loads((folder / "mix.json").read_bytes())
     n = plan["pcm"]["frameCount"]
     if (plan["format"] != "offline-mix/1" or plan["divisor"] != 2
@@ -352,12 +352,14 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         raise ValueError("expected an aligned two-voice offline-mix/1")
     masks = None
     releases = []
+    if phrase_unison and (balanced_hold or vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals):
+        raise ValueError("choose phrase unison alone")
     if balanced_hold and (vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals):
         raise ValueError("choose balanced hold alone")
     if (stop_bursts or nasal_entries or smooth_nasals) and (vowels_only or phrase_ends):
         raise ValueError("choose consonants or a vowel preview")
     jobs = []
-    if vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals or balanced_hold:
+    if vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals or balanced_hold or phrase_unison:
         from reuse import previous
         stems, masks = [], []
         for i, stem in enumerate(plan["stems"]):
@@ -379,7 +381,11 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         left, right = [read_stem(folder / f"{i}.wav") for i in range(2)]
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
-    if smooth_nasals:
+    if phrase_unison:
+        from unison_balance import phrase_balance
+        result, report = phrase_balance(left, right, jobs)
+        name = "phrase-unison.wav"
+    elif smooth_nasals:
         result, _ = nasal_motion(left, right, jobs, entries=nasal_entries, stops=stop_bursts)
         name = "motion"+("-entries" if nasal_entries else "")+("-stops" if stop_bursts else "")+".wav"
     elif nasal_entries:
@@ -395,14 +401,14 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
             from unison_balance import balance
             result, report = balance(left, right, jobs, result)
             name = "balanced-hold.wav"
-            report.update(pcm=plan["pcm"], requestIds=[job["requestId"] for job in jobs])
     if phrase_ends:
         name = "phrases.wav"
     with wave.open(str(folder / name), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "NONE"))
         stream.writeframes(struct.pack(f"<{len(result)}h", *result))
-    if balanced_hold:
-        (folder / "balanced-hold.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    if balanced_hold or phrase_unison:
+        report.update(pcm=plan["pcm"], requestIds=[job["requestId"] for job in jobs])
+        (folder / name).with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf8")
     return result
 
 
@@ -421,7 +427,9 @@ if __name__ == "__main__":
                         help="limit short interference changes at matched nasal releases")
     parser.add_argument("--balanced-hold", action="store_true",
                         help="protect band balance while reducing sustained unison beats")
+    parser.add_argument("--phrase-unison", action="store_true",
+                        help="balance matched held vowels within connected vocals")
     args = parser.parse_args()
     save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends,
          stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries, smooth_nasals=args.smooth_nasals,
-         balanced_hold=args.balanced_hold)
+         balanced_hold=args.balanced_hold, phrase_unison=args.phrase_unison)
