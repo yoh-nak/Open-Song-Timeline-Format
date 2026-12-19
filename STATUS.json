@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalCycles": {
+    "branch": "develop",
+    "verifiedCommit": "b6dca657de21356b236a70e1e878ced4ead27588",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-curve, check_brief_nasal_leap.py and check_nasal_cycles.py",
+    "checks": "5 ms descending m maximum adjacent glottal cycle rise 9.096 to 7.992 dB. All 17 preceding pitch probes reduced this metric. Eight of 12 transpositions reduced it, four PCM identical. Lower voice partial edit matched fresh mix. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_nasal_leap.py brief-demo then run check_nasal_cycles.py brief-demo and assess phrase-scale dynamics on longer mixed-language material"
+  },
   "offlineSingingBriefNasalLeap": {
     "branch": "develop",
     "verifiedCommit": "c4a30a68c9733ccb295bd2215f07202803875f74",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 鼻音の下降と発声周期
+
+develop `b6dca657de21356b236a70e1e878ced4ead27588` · OSTF 6.0.0 offline-singing/0.2 [再現手順と比較音源](../examples/sdk/offline-singing/nasal-core.md)。`check_brief_nasal_leap.py`、`check_nasal_cycles.py` を順に実行。5 ms の /m/ の前後10 msを含む完全な周期で、最大 RMS 上昇が9.096→7.992 dB。鼻音の前後半の差は8.741→7.370 dB。合成器内の直前母音の音高変更17例で最大上昇が縮小。移調12例のうち8例で縮小、4例は波形一致。下声部の部分合成と主声部再利用で全体ミックス一致。音量差は残り聴感未評価。次は複数行の混在言語フレーズで強弱を調べる。
+
 ## 2026-12-19 短い鼻音の音程と強弱
 
 develop `c4a30a68c9733ccb295bd2215f07202803875f74` · OSTF 6.0.0 offline-singing/0.2 [比較試聴と測定](../examples/sdk/offline-singing/nasal-core.md)。`check_brief_nasal_leap.py` の生成と集計を別々に実行。5・10・15 ms の /m/ に入る音程差は指定カーブの1サンプル分。音程補正だけの場合と比べて下行の前後半の RMS 差は10 msで8.722→7.464 dB、15 msで8.119→7.125 dB。5 msは8.741 dBのまま。18・24・30 msの6例は前版と波形一致。母音位置は全12例で104204フレーム。10 msのカーブ編集も部分合成と全体合成が一致。`check_short_nasal.py`、`check_nasal_leap.py`、`check_nasal_rest_pitch.py` も実行。聴感未評価。次は5 msの下行を前後の発声周期も含めて評価する。
