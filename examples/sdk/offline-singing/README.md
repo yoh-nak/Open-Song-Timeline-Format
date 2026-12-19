@@ -310,6 +310,8 @@
 
 [子音 /z/ での広い下降 / Wide descent on /z/ / Descenso amplio en /z/ / 在 /z/ 上大幅下行](check_wide_z.py)
 
+[音域と /z/ の摩擦音 / Register and /z/ friction / Registro y fricción de /z/ / 音区与 /z/ 摩擦声](check_z_balance.py)
+
 [拗音の息と声 / Palatal airflow / Aire y voz / 气流与发声](palatal-flow.md)
 
 [ひゃ・ひゅ・ひょ / Palatal opening / Apertura palatal / 硬腭音过渡](opening.md)

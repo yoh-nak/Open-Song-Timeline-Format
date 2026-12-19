@@ -2906,6 +2906,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if rounded_level:
             rounded_power = rounded_mean = .09
             rounded_room = _ease((stop-start-RATE*.050)/(RATE*.040))
+        balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
+        if balance_z:
+            z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
+            z_voice = z_air = z_adjust = 0.
         brief_gain = 0.
         if z_blend and caps.get("wideZSlide") and caps.get("briefZLevel"):
             if into_z and carry > 1200:
@@ -3498,7 +3502,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         # Open later but land on the original last sample.
                         t = max(t, min(1., (frame-start+1)/rise, (stop-frame-1)/release_fall))
                     level = .21 * (1 + .25*drive) if voiced_z else .31
-                    sample += level * (low1 + .72*high1) * t*t*(3 - 2*t)
+                    hiss = level * (low1 + .72*high1) * t*t*(3 - 2*t)
+                    if balance_z and frame < stop:
+                        # Follow both sources before the common gain. Smooth the
+                        # ratio over two filter stages, with no state across phones.
+                        z_voice += (sample*sample-z_voice)/(.0016*RATE)
+                        z_air += (hiss*hiss-z_air)/(.0016*RATE)
+                        db = 10*math.log10((.095*z_voice+.0001)/(z_air+.0001))
+                        z_adjust += (max(-2.5, min(2.5, db))-z_adjust)/(.0016*RATE)
+                        z_window = min((frame-start-.006*RATE)/(.010*RATE), (stop-1-frame)/(.012*RATE))
+                        z_gain = 10**(z_room*_ease(z_window)*z_adjust/20)
+                        # Keep the expected combined power when shifting the mix.
+                        z_scale = math.sqrt((z_voice+z_air+.0001)/(z_voice+z_gain*z_gain*z_air+.0001))
+                        sample *= z_scale
+                        hiss *= z_gain*z_scale
+                    sample += hiss
                     if (voiced_z and caps.get("wideZSlide") and caps.get("wideZSupport")
                             and approach and history[-1] > 1200 and frame < stop):
                         # Lift voice and turbulence together as the descending
@@ -4030,6 +4048,8 @@ if __name__ == "__main__":
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor fricative, affricate and stop noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
+    parser.add_argument("--z-balance", action="store_true",
+                        help="balance z friction against the voiced component with --fricative-z")
     parser.add_argument("--wide-z-slide", action="store_true",
                         help="extend plain descending z approaches through 18 semitones")
     parser.add_argument("--z-slide", action="store_true",
@@ -4193,6 +4213,8 @@ if __name__ == "__main__":
         parser.error("--voiced-smooth requires --nasal-slide or --z-slide")
     if args.wide_z_slide and not (args.z_slide and args.z_blend and args.glottal):
         parser.error("--wide-z-slide requires --z-slide, --z-blend and --glottal")
+    if args.z_balance and not args.fricative_z:
+        parser.error("--z-balance requires --fricative-z")
     if args.z_slide and not args.fricative_z:
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
@@ -4500,6 +4522,8 @@ if __name__ == "__main__":
     if args.z_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
+    if args.z_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zbalance/1", zBalance=True)
     if args.wide_z_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez4/1",
                     wideZSlide=True, wideZSupport=True, briefZLevel=True)

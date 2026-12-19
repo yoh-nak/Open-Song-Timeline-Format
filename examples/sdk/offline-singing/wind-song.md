@@ -295,3 +295,30 @@ English · Both takes in short-level.wav use the same glide. In the second take 
 Español · Ambas tomas de short-level.wav tienen el mismo descenso. En la segunda, --wide-z-slide añade hasta 2 dB al final de la vocal y durante los primeros 20 ms de /z/ para frecuencias fundamentales de partida entre 540 y 875 Hz. La ganancia disminuye al aumentar la duración de 50 a 70 ms. Antes de igualar los niveles RMS, el PCM coincide fuera del intervalo de −32 a +20 ms respecto al inicio. Falta valorar la naturalidad.
 
 简体中文 · short-level.wav 的两段使用相同的滑音。后半段中，当前一音的基频在 540 至 875 Hz 之间时，--wide-z-slide 将元音末尾和 /z/ 的前 20 毫秒最多提升 2 dB。辅音时长从 50 增至 70 毫秒时，增益逐渐减弱。匹配均方根电平前，起点前 32 毫秒至后 20 毫秒以外的 PCM 完全一致。自然度尚未听评。
+
+### /z/ · [check_z_balance.py](check_z_balance.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_z_balance.py z-register-demo
+~~~
+
+~~~text
+register.ostf + lead.json → RMS-matched WAV · 48 kHz
+                       control               --z-balance
+かぜ                    1.340 s               6.250 s
+musique                3.603125 s            8.513125 s
+4–12 kHz share (%) · 20 ms Hann window at the center of /z/
+WAV                かぜ             musique          48 ms excerpts · target MIDI 54…69
+extended.wav       23.32 → 14.87    16.74 → 10.57    5.56–19.60 → 6.23–14.03
+compact-wide.wav   21.96 → 13.90    15.42 →  9.77    5.39–22.22 → 6.15–14.61
+compact.wav        21.96 → 13.90    19.93 → 12.71    5.40–28.09 → 6.22–19.31
+~~~
+
+日本語 · 音域によって /z/ の摩擦音が強くなりすぎるときは、接続例の --fricative-z に --z-balance を加えます。声帯音に対する摩擦音の増減を±2.5 dBに制限し、30 ms以下では補正しません。表の「かぜ」は比較用WAV、「musique」は音量合わせ前のPCMです。14半音下降する48条件で、前後12 msを含む音量幅の変化は最大0.11 dB、隣接母音の高域比率は最大0.73%でした。聴感と発音の明瞭さは未評価です。
+
+English · To moderate changes in /z/ friction across registers, add --z-balance to --fricative-z in the example engine. The friction adjustment relative to voicing is limited to ±2.5 dB and bypassed at 30 ms or less. The table uses matched WAVs for かぜ and original PCM for musique. Across 48 descents of 14 semitones, the level range including 12 ms on either side changed by at most 0.11 dB. Adjacent vowel high-band share reached 0.73% at most. Listening and intelligibility are unassessed.
+
+Español · Para moderar los cambios de fricción de /z/ entre registros, añade --z-balance a --fricative-z en el motor de ejemplo. El ajuste relativo a la voz se limita a ±2,5 dB y se omite si la duración es de 30 ms o menos. La tabla usa los WAV igualados para かぜ y el PCM original para musique. En 48 descensos de 14 semitonos, el rango de nivel con 12 ms a cada lado cambió como máximo 0,11 dB. La proporción de agudos en las vocales contiguas no superó el 0,73 %. Faltan la escucha y la evaluación de la inteligibilidad.
+
+简体中文 · 为减小不同音区的 /z/ 摩擦声差异，可在示例引擎的 --fricative-z 后加上 --z-balance。摩擦声相对声带音的调整限制为 ±2.5 dB，时长不超过 30 毫秒时不调整。表中的「かぜ」取自电平匹配后的 WAV，musique 取自原始 PCM。48 组下行 14 个半音的测试中，含前后各 12 毫秒的电平波动范围变化不超过 0.11 dB，相邻元音的高频占比不超过 0.73%。尚未听评自然度和清晰度。
