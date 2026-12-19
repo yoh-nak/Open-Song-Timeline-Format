@@ -1376,7 +1376,7 @@ def _shape_air_entry(audio, start, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
 
 
-def _clarify_e(audio, start, duration, f2):
+def _clarify_e(audio, start, duration, f2, hz=None):
     """Support the lower harmonics and the mid-front vowel's upper resonance."""
     room = _ease((duration-.060*RATE)/(.060*RATE))
     if not room:
@@ -1388,7 +1388,18 @@ def _clarify_e(audio, start, duration, f2):
         alpha = math.sin(omega)/(2*q)
         return 2*math.cos(omega)/(1+alpha), (1-alpha)/(1+alpha), alpha/(1+alpha)
 
-    a, b, c = band(.445*f2, 5.)
+    center = .445*f2
+    focus = 0.
+    if hz is not None:
+        room_for_context = _ease((.320*RATE-duration)/(.040*RATE))
+        # Follow H3 or H2 only where it sits above F1 and well below F2.
+        # Return smoothly to the profile between registers and on bends.
+        for harmonic in (3*hz, 2*hz):
+            amount = room_for_context*_ease((harmonic-680)/100)*_ease((1140-harmonic)/90)
+            center += amount*(harmonic-center)
+            focus = max(focus, amount)
+    a, b, c = band(center, 5.)
+    upper = 1.25-.8*focus
     d, e, f = band(f2, 3.5)
     x1 = x2 = y1 = y2 = z1 = z2 = dry = wet = 0.
     for i in range(duration):
@@ -1398,7 +1409,7 @@ def _clarify_e(audio, start, duration, f2):
         x2, x1 = x1, x
         y1, y2 = a*y1-b*y2+c*diff, y1
         z1, z2 = d*z1-e*z2+f*diff, z1
-        shaped = x+2.5*y1+1.25*z1
+        shaped = x+2.5*y1+upper*z1
         dry += (x*x-dry)/(.012*RATE)
         wet += (shaped*shaped-wet)/(.012*RATE)
         gain = math.sqrt((dry+1.)/(wet+1.))
@@ -4673,7 +4684,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _recover_mi(audio, start-origin, stop-start, nasal_attack, rest_weight)
         if (caps.get("clarifyE") and symbol == "e" and event.get("namespace") is None
                 and symbol in vowels and start >= note["startFrame"] and stop <= note["endFrame"]):
-            _clarify_e(audio, start-origin, stop-start, vowels[symbol][1])
+            # The reverse e-i sequence can lose contrast with extra H2/H3.
+            hz_e = None
+            if (caps.get("eHarmonics") and curve is None and stop-start < .320*RATE
+                    and next_symbol != "i"):
+                hz_e = 440*2**((note["midi"]-69)/12)
+            _clarify_e(audio, start-origin, stop-start, vowels[symbol][1], hz_e)
         if (caps.get("sOnsetLevel") and attack and breath
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             full_attack = attack == RATE*6//1000
@@ -6126,7 +6142,8 @@ if __name__ == "__main__":
                     sAttackBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(ahead+RATE*40//1000, RATE*60//1000)))
     if args.clarify_e:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clarifye/1", clarifyE=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clarifye2/1",
+                    clarifyE=True, eHarmonics=True)
     if args.bent_s_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsattack2/1",
                     bentSAttack=True)
@@ -6215,6 +6232,9 @@ if __name__ == "__main__":
     if args.nasal_body:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nbody/1", nasalBody=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nbody/1"))
+    if args.clarify_e:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, timing=dict(caps["timing"], lookaheadFrames=max(ahead, RATE*320//1000)))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

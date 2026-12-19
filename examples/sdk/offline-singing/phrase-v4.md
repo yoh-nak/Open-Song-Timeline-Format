@@ -129,6 +129,26 @@ py -3 examples/sdk/offline-singing/check_vowel_contrast.py contrast
 - Español · Se refuerza la zona central de /e/ cerca de F2 y de 0,445 × F2 de cada voz. La tabla muestra la distancia euclídea mínima a /a i o/ en la misma pista según la potencia relativa en dB de cinco bandas en el centro de cada vocal. Falta evaluar la inteligibilidad. En `extended-lead.wav` se oye A y luego B al mismo nivel.
 - 简体中文 · 在 /e/ 中段增强歌手第二共振峰及其频率的 44.5% 附近的成分。表中按每个元音中心的五个频带相对功率（dB），计算同一声部中与 /a i o/ 的最小欧氏距离。尚未评估可懂度。`extended-lead.wav` 是音量匹配的主旋律，先 A 后 B。
 
+## 波へ、青い空 · /i e/ · --clarify-e
+
+[A/B](check_front_vowels.py) · `extended-lead.wav` A = fixed, B = tuned · `extended-full.wav` A = off, B = tuned
+
+```powershell
+py -3 examples/sdk/offline-singing/check_front_vowels.py front-vowels
+```
+
+| /i e/ · 5-band distance | off | fixed | tuned |
+|---|---:|---:|---:|
+| extended · melody | 8.171 | 7.319 | 13.966 |
+| compact · melody | 8.179 | 13.129 | 16.012 |
+| extended · lower | 18.304 | 17.188 | 19.952 |
+| compact · lower | 15.881 | 16.549 | 21.759 |
+
+- 日本語　「波へ」の助詞「へ」は発音「え」、IPA /e/ として交換します。音程カーブのない短い /e/ では第2・第3倍音に合わせて補正帯域を動かします。直後が /i/ の場合は従来の補正を保ち、長さが 280～320 ms の間でも従来の補正に戻します。先読みは最低 320 ms です。表は隣接する /i/ と /e/ の5帯域の距離で、聞き取りやすさは未評価です。
+- English · The particle へ retains its spelling with pronunciation え and IPA /e/. On short /e/ without a pitch curve, tune the lower band toward H2 or H3. Keep the fixed setting before /i/ and fade back to it over durations of 280–320 ms. Minimum lookahead is 320 ms. The table measures adjacent /i e/ spectral distance across five bands. Intelligibility remains untested.
+- Español · La partícula へ conserva su escritura, la pronunciación え y el AFI /e/. Para una /e/ breve sin curva de tono, la banda inferior se acerca al segundo o tercer armónico. Se mantiene el ajuste fijo antes de /i/ y se vuelve a él gradualmente entre 280 y 320 ms de duración. Se requieren al menos 320 ms de anticipación. La distancia entre /i e/ en cinco bandas no mide la inteligibilidad.
+- 简体中文 · 助词「へ」保留原文，读音为「え」，IPA 为 /e/。对于没有音高曲线的短 /e/，较低频带向第二或第三谐波靠拢。后接 /i/ 时沿用固定设置，时长从 280 增至 320 毫秒时逐渐恢复固定设置。最少前瞻 320 毫秒。表中是相邻 /i e/ 的五频带距离，可懂度尚未评估。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。
