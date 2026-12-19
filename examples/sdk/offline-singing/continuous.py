@@ -4428,10 +4428,13 @@ if __name__ == "__main__":
                         help="ease breath level through eight seconds with --rest-dynamics")
     parser.add_argument("--rest-dynamics", action="store_true",
                         help="carry phrase dynamics across short rests in the same lyric phrase")
-    parser.add_argument("--phrase-v1", action="store_true",
+    bundles = parser.add_mutually_exclusive_group()
+    bundles.add_argument("--phrase-v2", action="store_true",
+                         help="combine phrase-v1 with short nasal glides, ma/no dynamics, j and tap r")
+    bundles.add_argument("--phrase-v1", action="store_true",
                         help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
-    if args.phrase_v1:
+    if args.phrase_v1 or args.phrase_v2:
         # Expand through the same parser and validation as individual flags.
         # Preserve explicit singer selection, phase and other independent controls.
         parser.parse_args("""
@@ -4444,6 +4447,11 @@ if __name__ == "__main__":
             --rest-dynamics --soft-ending --breath-release --gradual-release
             --nasal-reentry --brief-gap-release --long-breath --vibrato --vibrato-level
             --na-attack --rest-nasal-slide --me-recovery --mi-recovery --s-sustain
+        """.split(), namespace=args)
+    if args.phrase_v2:
+        parser.parse_args("""
+            --nasal-curve --ma-contrast --linked-no --glide-j --glide-balance
+            --tap-r --tap-smooth
         """.split(), namespace=args)
     if args.long_breath and not args.rest_dynamics:
         parser.error("--long-breath requires --rest-dynamics")

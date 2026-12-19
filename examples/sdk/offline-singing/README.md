@@ -54,6 +54,8 @@
 
 [二行の歌唱 / Two sung lines / Dos frases cantadas / 两行演唱](phrase-v1.md)
 
+[三行の混在歌唱 / Three bilingual lines / Tres frases bilingües / 三句双语演唱](phrase-v2.md)
+
 [瑠璃いろの mar · 歌声切替 / Voice switch / Cambio de voz / 切换歌声](ruri.md)
 
 [語末の強弱 / Final tap / Vibrante final / 词尾闪音](tide.md)
