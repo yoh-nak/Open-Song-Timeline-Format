@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalBend": {
+    "branch": "develop",
+    "verifiedCommit": "c5afc92a7a12f5e7c4b7f708eb41ddd2704cd4d4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-core, check_nasal_bend.py",
+    "checks": "20/40/60/100/200 ms native Japanese vowels. Opposite 100-cent arrivals at D5. Pulse phase unchanged. 100 ms lead edit resumed and reused the lower voice with exact fresh mix. Two unbent long D5 controls identical to prior version. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_bend.py bend-demo then test /m/ to vowel pitch continuity after a rest and across singer fallback"
+  },
   "offlineSingingNasalRegister": {
     "branch": "develop",
     "verifiedCommit": "42955dbd675d90b5bb658473754128f46a80fded",
