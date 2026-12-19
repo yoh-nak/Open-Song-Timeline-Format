@@ -77,6 +77,30 @@ py -3 examples/sdk/offline-singing/check_mi_arrival.py mi-lines
 - Español · Si la voz sobresale al abrir los labios en «mi», se atenúa hasta 2 dB desde 24 ms antes hasta 30 ms después del inicio de /i/. El audio de なみ quedó idéntico en esta canción. Requiere `--phrase-v5`, añade 88 ms de anticipación y agrega `+mi-arrival/1` al formato de reanudación. Falta evaluar la naturalidad.
 - 简体中文 · “mi” 开唇时声音过强，则从 /i/ 起音前 24 毫秒到起音后 30 毫秒最多衰减 2 dB。本例中「なみ」的波形保持不变。需要 `--phrase-v5`，额外前瞻 88 毫秒，续算格式增加 `+mi-arrival/1`。听感尚未评估。
 
+## mi mano · --ma-arrival
+
+[A/B](check_ma_arrival.py) · A `--phrase-v5 --close-phrases --pickup-slide --mi-arrival` → B adds `--ma-arrival`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_ma_arrival.py ma-lines
+```
+
+`voice-0-mano.wav` · `voice-1-mano.wav` (extended) · `extended-full.wav` · `compact-full.wav` (duets)
+
+| /m/ → /a/ · 15 ms RMS peak (−18…+22 ms) vs +55 ms | A (dB) | B (dB) | B at +25 ms (cents) |
+|---|---:|---:|---:|
+| extended · 0 | +0.984 | +0.617 | −0.015 |
+| compact · 1 | +0.298 | +0.298 | −0.028 |
+| compact · 0 | +0.257 | +0.257 | +0.041 |
+| extended · 1 | +1.038 | +0.644 | +0.006 |
+
+- 日本語　同じ音符と歌詞単位の /ma/ で、/a/ の冒頭が強いときに開始24 ms前から30 ms後まで最大1.25 dB抑えます。compact の波形はこの例では同一でした。音程カーブのある音符は対象外です。聴感は未評価です。
+- English　For /ma/ on one note and lyric unit, trim a strong /a/ onset by up to 1.25 dB from −24 to +30 ms. Here compact stayed byte-identical. Notes with pitch curves are excluded. Listening pending.
+- Español　Para /ma/ en una misma nota y unidad de letra, se reduce un ataque fuerte de /a/ hasta 1,25 dB entre −24 y +30 ms. Aquí compact quedó idéntico. Se excluyen notas con curvas de afinación. Audición pendiente.
+- 简体中文　同一音符和歌词单元的 /ma/ 中，若 /a/ 起音偏强，在起音前 24 ms 至起音后 30 ms 内最多衰减 1.25 dB。本例中 compact 波形相同。跳过带音高曲线的音符。尚未听评。
+
+`--phrase-v5` required · stateFormat suffix `+ma-arrival/1` · lookahead +88 ms (shared with `--mi-arrival`)
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`

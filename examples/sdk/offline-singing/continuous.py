@@ -753,7 +753,7 @@ def _settle_tap_arrival(audio, edge, duration, strength, lead):
     _settle_voiced_arrival(audio, edge, duration, strength, lead, nasal=False)
 
 
-def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal):
+def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal, open_a=False):
     """Measure only the vowel so a restart needs no preceding PCM."""
     ms = RATE//1000
     room = strength*_ease((duration-64*ms)/(20*ms))
@@ -764,9 +764,19 @@ def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal):
         return sum(v*v for v in x)/len(x)
     attack = energy(0, 10)
     body = energy(44, 20) if nasal else energy(40, 24)
+    if open_a:
+        # The /a/ crest often straddles the boundary. Taper each estimate
+        # to suppress incomplete pitch cycles without reading preceding PCM.
+        def weighted(offset, width):
+            n = width*ms
+            x = struct.unpack_from(f"<{n}h", audio, 2*(edge+offset*ms))
+            return sum((1-math.cos(math.tau*i/n))*v*v for i, v in enumerate(x))/n
+        attack, body = weighted(0, 12), weighted(44, 20)
     if min(attack, body) < 100**2:
         return
     margin, limit, knee = (.35, 2., .35) if nasal else (.8, 2.5, .6)
+    if open_a:
+        margin, limit, knee = .35, 1.25, .25
     excess = 10*math.log10(attack/body)-margin
     cut = room*min(limit, max(0., excess))*_ease(excess/knee)
     if not cut:
@@ -2236,6 +2246,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    ma_arrival = state_format.endswith("+ma-arrival/1")
+    state_format = state_format.removesuffix("+ma-arrival/1")
     mi_arrival = state_format.endswith("+mi-arrival/1")
     state_format = state_format.removesuffix("+mi-arrival/1")
     tap_arrival = state_format.endswith("+tap-arrival/1")
@@ -2436,8 +2448,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
-    if mi_arrival:
-        mi_index = len(codec.unpack(initial)) - 10
+    if mi_arrival or ma_arrival:
+        lip_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "B")
         initial += bytes(1)
         if entry:
@@ -4788,18 +4800,23 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and next_symbol != "i"):
                 hz_e = 440*2**((note["midi"]-69)/12)
             _clarify_e(audio, start-origin, stop-start, vowels[symbol][1], hz_e)
-        if mi_arrival:
-            strength = history[mi_index]/255.
-            history[mi_index] = 0
-            if (strength and symbol == "i" and curve is None and event.get("namespace") is None
+        if mi_arrival or ma_arrival:
+            strength = history[lip_index]/255.
+            history[lip_index] = 0
+            if (strength and ((symbol == "i" and mi_arrival) or (symbol == "a" and ma_arrival))
+                    and curve is None and event.get("namespace") is None
                     and start == note["startFrame"] and stop <= note["endFrame"]):
                 lead = RATE*24//1000 if ordinal else 0
-                _settle_voiced_arrival(audio, start-origin, stop-start, strength, lead, nasal=True)
-            if (symbol == "m" and opening and next_symbol == "i" and curve is None
+                _settle_voiced_arrival(audio, start-origin, stop-start, strength, lead,
+                                       nasal=True, open_a=symbol == "a")
+            if (symbol == "m" and opening and curve is None
+                    and ((mi_arrival and next_symbol == "i") or
+                         (ma_arrival and next_symbol == "a" and following["startFrame"] == stop
+                          and event["unit_id"] and event["alphabet"] == following["alphabet"] == "ipa"))
                     and event.get("namespace") is None and following.get("namespace") is None
                     and stop == note["startFrame"] and following["resolvedNoteId"] == note["id"]
                     and following["unit_id"] == event["unit_id"]):
-                history[mi_index] = round(255*_ease((stop-start-.035*RATE)/(.020*RATE)))
+                history[lip_index] = round(255*_ease((stop-start-.035*RATE)/(.020*RATE)))
         if tap_arrival:
             strength = history[arrival_weight_index]/255.
             history[arrival_weight_index] = 0
@@ -5316,6 +5333,8 @@ if __name__ == "__main__":
     bundles = parser.add_mutually_exclusive_group()
     parser.add_argument("--mi-arrival", action="store_true",
                         help="ease excess level at the lip opening from m to i")
+    parser.add_argument("--ma-arrival", action="store_true",
+                        help="ease excess level at the lip opening from m to a")
     parser.add_argument("--pickup-slide", action="store_true",
                         help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
@@ -5333,6 +5352,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.mi_arrival and not args.phrase_v5:
         parser.error("--mi-arrival requires --phrase-v5")
+    if args.ma_arrival and not args.phrase_v5:
+        parser.error("--ma-arrival requires --phrase-v5")
     if args.pickup_slide and not args.close_phrases:
         parser.error("--pickup-slide requires --close-phrases")
     if args.close_phrases and not args.phrase_v5:
@@ -6437,6 +6458,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-miarrival/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+mi-arrival/1"),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*88//1000))
+    if args.ma_arrival:
+        # Both lip openings share the same checkpoint byte and lookahead.
+        ahead = caps["timing"]["lookaheadFrames"] + (0 if args.mi_arrival else RATE*88//1000)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-maarrival/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+ma-arrival/1"),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

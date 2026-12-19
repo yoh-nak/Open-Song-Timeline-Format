@@ -15,20 +15,20 @@ BALANCED = ON+["--mi-arrival"]
 
 
 def prepare(args):
-    root, label = args
-    flags = ON if label.startswith("old") else BALANCED
+    root, label, before, after = args
+    flags = before if label.startswith("old") else after
     modes = take(score(label == "fresh"), root/label, flags, label.endswith("swap"))
     assert modes == ["full", "full"]
 
 
-def generate(root):
+def generate(root, before=ON, after=BALANCED):
     root.mkdir(parents=True)
     (root/"lines.ostf").write_bytes(score(False))
     (root/"edit.ostf").write_bytes(score(True))
     with ProcessPoolExecutor(max_workers=2) as pool:
         labels = ("old", "new", "old-swap", "new-swap", "fresh")
-        list(pool.map(prepare, [(root, label) for label in labels]))
-    modes = take(score(True), root/"partial", BALANCED, False, root/"new")
+        list(pool.map(prepare, [(root, label, before, after) for label in labels]))
+    modes = take(score(True), root/"partial", after, False, root/"new")
     assert modes == ["partial", "reused"]
 
 
