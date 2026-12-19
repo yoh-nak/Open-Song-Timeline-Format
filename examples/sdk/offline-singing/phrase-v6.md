@@ -1,0 +1,55 @@
+# OSTF 6.0.0 · offline-singing/0.2 · --phrase-v6
+
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted translations
+
+[Engine](continuous.py) · [Host](negotiate.py) · [A/B](check_phrase_v6.py) · [v5](phrase-v5.md) · [Index](README.md)
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_phrase_v6.py bird
+py -3 examples/sdk/offline-singing/check_phrase_v6.py bird --verify
+```
+
+| RMS-matched WAV · A → 0.5 s → B | Engine options |
+| --- | --- |
+| A | `--phrase-v5 --alveolar-t --bilabial-p --velar-k` |
+| B | `--phrase-v6` |
+| B expanded | A + `--close-phrases --pickup-slide --mi-arrival --ma-arrival --no-arrival --nasal-slope --nasal-crossing-v3 --open-release --open-bridge --stop-closure --voiced-rise` |
+
+| lines.ostf · 48 kHz · 104 → 84 → 72 → 96 → 66 BPM | A | B |
+| --- | ---: | ---: |
+| /to/ · max RMS [8,16) − [0,8) ms · 2 voices × 2 assignments | 5.516 dB | 4.226 dB |
+| /n/ · MIDI 70 → 60 · compact · RMS(PCM − phase) | 28.41 cent | 25.51 cent |
+| /n/ · MIDI 70 → 60 · extended · RMS(PCM − phase) | 30.31 cent | 26.02 cent |
+
+```text
+48 kHz · absolute frame
+ 24923              203766   207766           298099 301099  311099             385215
+   | … あの …          |  t   | o … り … mi ma  |  n  |   o  | a ↝ …             |
+                       ← 4000 →                              pitch curve
+   |←                         359812 + 480 frames                                  →|
+```
+
+## ja
+
+「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。
+
+`--phrase-v5` 単独ではこの例の /t/ に対応せず、並列処理でも `unsupported.json` に両声部のイベントIDを記録します。Bでは `edit.ostf` の主旋律の1音を半音上げ、差分合成と全体合成が一致しました。この設定は例示用で、外部製品とリアルタイム再生は未検証です。
+
+## en
+
+The two voices share the absolute frames shown above. Listen for anticipated /t/, descending /n/ and the /o/ to pitch-curved /a/ join in `bird-ab.wav` and the swapped `bird-swap-ab.wav`. The nasal metric compares a local PCM pitch estimate with oscillator phase. Listening evaluation is pending.
+
+With only `--phrase-v5`, the worker reports both unsupported /t/ event IDs in `unsupported.json`. In B the incremental render of the lead note edit (MIDI 67 → 68) in `edit.ostf` matched a fresh render. This example does not test external products or real-time playback.
+
+## es
+
+Las dos voces comparten las posiciones absolutas de la figura. En `bird-ab.wav` y `bird-swap-ab.wav` se intercambian los cantantes. Se comparan /t/ anticipada, /n/ descendente y la transición de /o/ a /a/ con curva de tono. La medida nasal compara el tono local estimado del PCM con la fase del oscilador. Escucha pendiente.
+
+Con solo `--phrase-v5`, el proceso devuelve los dos identificadores de /t/ sin soporte en `unsupported.json`. En B, la síntesis parcial tras subir una nota de la melodía un semitono en `edit.ostf` coincidió con la completa. No se probaron productos externos ni reproducción en tiempo real.
+
+## zh
+
+图中是两个声部共用的绝对帧位置。比较 `bird-ab.wav` 和交换歌手后的 `bird-swap-ab.wav`，关注提前起音的 /t/、下行的 /n/ 和 /o/ 到带音高曲线的 /a/。鼻音指标比较局部 PCM 音高估计与振荡器相位推算的音高。尚未试听。
+
+仅用 `--phrase-v5` 时，工作进程返回两个不支持的 /t/ 事件 ID，保存在 `unsupported.json`。B 中将 `edit.ostf` 的一个主旋律音符升高半音后，增量合成与完整合成一致。未验证外部产品和实时播放。

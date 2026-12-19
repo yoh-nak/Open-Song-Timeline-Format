@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[日西混在の二重唱 · Japanese/Spanish duet · Dúo japonés/español · 日西双语二重唱](phrase-v6.md)
+
 [ユニゾンの打ち消し · Unison cancellation · Cancelación al unísono · 齐唱抵消](unison-recovery.md)
 
 [長音と語尾 · Sustains and releases · Notas sostenidas y finales · 长音与收尾](phrase-v5.md)

@@ -5597,6 +5597,8 @@ if __name__ == "__main__":
                         help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
                         help="scale the release of a sustained vowel to short written rests")
+    bundles.add_argument("--phrase-v6", action="store_true",
+                         help="combine phrase-v5 with nasal, open vowel and stop transitions")
     bundles.add_argument("--phrase-v5", action="store_true",
                          help="combine phrase-v4 articulation with graded vibrato and sustained vowel dynamics")
     bundles.add_argument("--phrase-v4", action="store_true",
@@ -5608,6 +5610,14 @@ if __name__ == "__main__":
     bundles.add_argument("--phrase-v1", action="store_true",
                         help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
+    if args.phrase_v6:
+        if args.nasal_crossing or args.nasal_crossing_v2:
+            parser.error("--phrase-v6 uses --nasal-crossing-v3")
+        parser.parse_args("""
+            --phrase-v5 --close-phrases --pickup-slide --mi-arrival --ma-arrival --no-arrival
+            --nasal-slope --nasal-crossing-v3 --open-release --open-bridge --stop-closure --voiced-rise
+            --alveolar-t --bilabial-p --velar-k
+        """.split(), namespace=args)
     if args.mi_arrival and not args.phrase_v5:
         parser.error("--mi-arrival requires --phrase-v5")
     if args.ma_arrival and not args.phrase_v5:

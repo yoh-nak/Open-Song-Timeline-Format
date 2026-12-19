@@ -27,6 +27,11 @@ class UnsupportedPhonemes(ValueError):
         super().__init__("unsupported phonemes: " + ", ".join(
             f'{p["voiceId"]} ({len(p["unsupported"])})' for p in blocked))
 
+    def __reduce__(self):
+        # ProcessPoolExecutor must reconstruct this exception from the
+        # preflight plans, not from ValueError's formatted message.
+        return type(self), (self.report["voices"], self.report["sourceSha256"])
+
 
 def exchange(command, message):
     result = subprocess.run(command, input=_wire(message), stdout=subprocess.PIPE, check=True, timeout=30)
