@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalFocus": {
+    "branch": "develop",
+    "verifiedCommit": "76ced49f97174ccbec1c0e585d4478a81d2978e3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/octave_preview.py --nasal-focus, check_nasal_focus.py and first-hearing.md",
+    "checks": "16 prior focused WAVs exact. 10 /mi/ and one /me/ transitions. Mean peak 5 ms step 1.32 to 0.72 dB lower, 6.79 to 6.70 dB summed. CLI and check_lead_focus.py passed. Only artificial gates for /n/. No listening, external or real-time evidence.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_focus.py harmony nasal-next then render matching /n/ syllables on the same notes."
+  },
   "offlineSingingLeadFocus": {
     "branch": "develop",
     "verifiedCommit": "2a114e432daf025097678e6b60abe0095414eda7",
