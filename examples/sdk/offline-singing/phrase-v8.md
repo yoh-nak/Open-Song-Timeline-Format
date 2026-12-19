@@ -100,6 +100,31 @@ ES · La fase inferior se fija por `phraseId` al editar notas. Las frases sin aj
 
 ZH · 按歌词的 `phraseId` 固定低声部相位，编辑音符后保持不变。未指定的乐句采用 0°。仅用于自动颤音，不能与整声部相位或连音颤音同时使用。音量匹配的音频依次播放统一相位和分乐句相位，另有互换歌手版本。音高相关性不能代表听感偏好。
 
+### Trio · 三声 · Trío · 三声部
+
+[Three-voice example](trio_vibrato.py) · A independent duet choices · B joint choice
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/trio_vibrato.py trio-vibrato
+py -3 examples/sdk/offline-singing/trio_vibrato.py trio-vibrato --verify
+```
+
+| Phrase | Compact singer | Lead/lower A → B | Lead/middle A → B | Lower/middle A → B |
+|---|---|---:|---:|---:|
+| 1 | lead | −0.028 → 0.499 | −0.086 → −0.484 | 0.993 → 0.514 |
+| 2 | lead | 0.052 → 0.544 | 0.011 → 0.475 | 0.960 → −0.447 |
+| 1 | lower | −0.011 → 0.485 | −0.092 → −0.479 | 0.992 → 0.533 |
+| 2 | lower | 0.035 → 0.531 | 0.018 → 0.468 | 0.961 → −0.470 |
+
+JA · 日仏混在の三声で、主旋律の波形を固定した。Aは下声と中声を主旋律に対して別々に調整し、Bはフレーズごとに5,184通りの位相を比較する。表は長音のPCMで測った音程偏差の相関。Bでは下声と中声の同期が弱まり、主旋律との相関の絶対値は増えた。音量を揃えた全体は `trio-ab.wav`、語尾は `ending-ab.wav`。上声と下声の配役交換版には `-swap` が付く。中声の編集では他の二声を再利用した。聴感は未評価。
+
+EN · The Japanese/French trio keeps the lead PCM fixed. A adjusts each harmony against the lead separately. B compares 5,184 phase combinations per phrase. The table shows pitch deviation correlations measured in sustained PCM. B reduced harmony-to-harmony synchrony and increased absolute correlations with the lead. Matched full and ending clips above include a lead/lower swap. Editing the middle reused both other voices. Listening pending.
+
+ES · El trío japonés/francés conserva el PCM de la melodía. A ajusta cada armonía por separado respecto a la melodía. B compara 5.184 combinaciones de fase por frase. La tabla muestra correlaciones del desvío de tono en el PCM sostenido. B redujo la sincronía entre las armonías y aumentó la correlación absoluta con la melodía. Hay audios igualados con ambos repartos. Al editar la voz media se reutilizaron las demás. Sin evaluación auditiva.
+
+ZH · 日法三声部保持主旋律波形不变。A 将两个和声分别与主旋律比较，B 每个乐句比较 5,184 种相位组合。表中为持续音 PCM 音高偏差的相关系数。B 减弱了两个和声之间的同步，但与主旋律的相关性绝对值上升。提供音量匹配的全曲和尾音片段，以及互换高低声部歌手的版本。编辑中声部时复用另外两个声部。尚未听评。
+
 ## ja
 
 日仏混在の18音を変奏付きで繰り返し、各声部に36音を配置した。上の表は2回目の「tu es」と「musique」で測った声帯音源の最大隣接音程差。/z/ はノートより600フレーム先行する。両声部のPCMは21600フレームから始まり、本体444000フレームに余韻480フレームが続く。
