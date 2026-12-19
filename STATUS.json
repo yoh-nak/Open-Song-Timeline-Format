@@ -1,4 +1,11 @@
 {
+  "offlineSingingUnequalOI": {
+    "branch": "develop",
+    "verifiedCommit": "0d8b7314619524f16c3880f366a9904968f36cfb",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -oilevel3/1, check_unequal_oi.py, check_long_oi.py and connected-lines.md",
+    "checks": "check_unequal_oi.py, check_oi_handoff.py, historical check_long_oi.py and guide links passed. Six sustained i reversals and six dips after sustained o decreased. Fourteen lower and two upper controls unchanged. Exact resumes and host edit checks passed. Listening and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_connected_lines.py mixed-next. Verify vowel recovery and consonant clarity in longer bilingual lines."
+  },
   "offlineSingingLongOI": {
     "branch": "develop",
     "verifiedCommit": "4a46b4745ef05ef9e5bad9d703f586321c085741",
