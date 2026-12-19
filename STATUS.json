@@ -1,4 +1,11 @@
 {
+  "offlineSingingBriefNasalLeap": {
+    "branch": "develop",
+    "verifiedCommit": "c4a30a68c9733ccb295bd2215f07202803875f74",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-curve and check_brief_nasal_leap.py",
+    "checks": "5/10/15 ms nasal arrivals match the written pitch slope. Downward half-gate level rise reduced at 10 and 15 ms. 5 ms still +8.741 dB. 18/24/30 ms controls identical, vowel frame fixed, partial edit matched fresh. Short nasal, leap and rest regressions passed. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_nasal_leap.py brief-demo then assess the 5 ms descent with surrounding voiced cycles and longer phrase comparisons"
+  },
   "offlineSingingNasalLeap": {
     "branch": "develop",
     "verifiedCommit": "6488ce20991153040f2af4c288d35c4b25a3808f",

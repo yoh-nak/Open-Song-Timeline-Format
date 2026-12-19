@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 短い鼻音の音程と強弱
+
+develop `c4a30a68c9733ccb295bd2215f07202803875f74` · OSTF 6.0.0 offline-singing/0.2 [比較試聴と測定](../examples/sdk/offline-singing/nasal-core.md)。`check_brief_nasal_leap.py` の生成と集計を別々に実行。5・10・15 ms の /m/ に入る音程差は指定カーブの1サンプル分。音程補正だけの場合と比べて下行の前後半の RMS 差は10 msで8.722→7.464 dB、15 msで8.119→7.125 dB。5 msは8.741 dBのまま。18・24・30 msの6例は前版と波形一致。母音位置は全12例で104204フレーム。10 msのカーブ編集も部分合成と全体合成が一致。`check_short_nasal.py`、`check_nasal_leap.py`、`check_nasal_rest_pitch.py` も実行。聴感未評価。次は5 msの下行を前後の発声周期も含めて評価する。
+
 ## 2026-12-19 休符なしで1オクターブを超える鼻音の跳躍
 
 develop `6488ce20991153040f2af4c288d35c4b25a3808f` · OSTF 6.0.0 offline-singing/0.2 [試聴手順と音程測定](../examples/sdk/offline-singing/nasal-core.md)。`check_nasal_leap.py` の生成と集計を別々に実行。30 msの /m/、上行と下行、直前と直後のカーブを含む1,200セントでは波形一致。1,201・1,460セントでは鼻音の両端の位相増分に基づく音程差が0.004セント未満。/n/ は合成器単体で確認。直前のカーブ編集で主声部が部分合成、下声部再利用、全体合成と一致。`check_short_nasal.py` と `check_nasal_rest_pitch.py` も実行。聴感は未評価。次は短い鼻音での音程差と強弱を調べる。
