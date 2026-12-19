@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[き・ち・し / Ki, chi, shi / Ki, chi, shi / き、ち、し](ki-chi-shi.md)
+
 [Example](check_palatal_i_level.py) · [Engine](continuous.py) · [Blue sky](blue-sky.md) · [Phrase](phrase-v1.md) · [Index](README.md)
 
 ~~~powershell

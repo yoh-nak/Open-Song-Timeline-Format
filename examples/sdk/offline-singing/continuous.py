@@ -1168,15 +1168,16 @@ def _ease_air_handoff(audio, start, air_frames):
         struct.pack_into("<h", audio, 2*(start+i), round(v*10**(weight*gain/20)))
 
 
-def _palatal_i_level(audio, start, duration):
+def _palatal_i_level(audio, start, duration, steady):
     """Lower a measured peak inside /i/ without moving the initial air release."""
     ms = RATE//1000
-    strength = _ease((duration-75*ms)/(15*ms))
+    span = min(75*ms, steady)
+    strength = _ease((duration-75*ms)/(15*ms))*_ease((span-60*ms)/(15*ms))
     if not strength:
         return
-    x = struct.unpack_from(f"<{75*ms}h", audio, 2*start)
+    x = struct.unpack_from(f"<{span}h", audio, 2*start)
     early = sum(v*v for v in x[12*ms:30*ms])/(18*ms)
-    body = sum(v*v for v in x[45*ms:])/(30*ms)
+    body = sum(v*v for v in x[45*ms:])/(span-45*ms)
     if body < 100**2 or early <= body:
         return
     depth = strength*min(2.5, 10*math.log10(early/body)-.6)
@@ -3163,9 +3164,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _settle_entry(audio, start-origin, stop-start, brief=caps.get("briefEntry", False))
             if caps.get("airHandoff") and not opening_frames:
                 _ease_air_handoff(audio, start-origin, air_in)
-            if (caps.get("palatalILevel") and palatal and history[palatal_index] == 1
+            if (caps.get("palatalILevel") and palatal and history[palatal_index] in (1, 2)
                     and symbol == "i" and start == note["startFrame"]):
-                _palatal_i_level(audio, start-origin, stop-start)
+                # Both the generic palatal marker and the dedicated /ɕ/
+                # marker carry a release. Exclude the planned phrase taper
+                # so a quiet ending cannot be mistaken for a loud attack.
+                steady_end = min(stop, swell_end-max(ending, release, rest_taper))
+                _palatal_i_level(audio, start-origin, stop-start, steady_end-start)
             if opening_frames and caps.get("palatalRise") and symbol in ("ɯ", "u"):
                 _palatal_rise(audio, start-origin, stop-start)
         if upper_carry and gain_db < 0:
@@ -4091,7 +4096,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-flow/1",
                     palatalFlow=True)
     if args.palatal_i_level:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-palatalilevel/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-palatalilevel2/1",
                     palatalILevel=True)
     if args.palatal_rise:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-palatalrise/1",

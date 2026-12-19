@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[き・ち・し / Ki, chi, shi / Ki, chi, shi / き、ち、し](ki-chi-shi.md)
+
 [「ひ」の強弱 / Level of /çi/ / Intensidad de «ひ» / 「ひ」的力度](palatal-i-level.md)
 
 [二行の歌唱 / Two sung lines / Dos frases cantadas / 两行演唱](phrase-v1.md)
