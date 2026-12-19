@@ -2913,6 +2913,24 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if rounded_level:
             rounded_power = rounded_mean = .09
             rounded_room = _ease((stop-start-RATE*.050)/(RATE*.040))
+        inflection = 0.
+        if (caps.get("sInflection") and breath and attack and curve is None
+                and start == note["startFrame"] and stop <= note["endFrame"]
+                and not (hold_in or repeat_in or event.get("namespace"))):
+            # Use the same breath history on a resumed vowel. Settle before
+            # mid-vowel, leaving the second half for a slide or a release.
+            pressure = _phrase_level(history[3], 0, stop-start, False, 0,
+                                     prior=breath_mix, limit=breath_limit)
+            fresh = _ease((1.08-pressure)/.36)
+            extent = min(stop-start, note["endFrame"]-start)
+            inflection = _ease((extent-.050*RATE)/(.055*RATE))*_ease(history[0]/(.025*RATE))
+            # Give each attack its own settling time without shifting either
+            # the phoneme clock or the note. Stable on a checkpoint restart.
+            voice_key = zlib.crc32(job["voice"]["id"].encode("utf8"))
+            settle_fraction = (zlib.crc32(event["id"].encode("utf8"), voice_key) & 65535)/65535
+            settle = min(.090*RATE, extent/2)*(.82+.18*settle_fraction)
+            scoop = inflection*(7+11*fresh)
+            soften_s = inflection*(1.3-.6*fresh)
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -2965,6 +2983,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 cents += history[arrival_index]
             if approach and frame < start + approach:
                 cents += history[-1] * (1 - _ease((frame-start)/approach))
+            if inflection and frame < start+settle:
+                cents -= scoop*(1-_ease((frame-start)/settle))
             if motion:
                 cents += motion_depth*_vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
@@ -3555,6 +3575,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if dynamics:
                 phrase_gain = _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
                                             sustained, ending, shape_hold, end_weight, breath_mix, breath_limit)
+                if inflection and frame < start+settle:
+                    # Ease the first crest without moving the consonant boundary.
+                    t = (frame-start)/settle
+                    phrase_gain *= 10**(-soften_s*math.sin(math.pi*t)**2/20)
                 sample *= phrase_gain
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
@@ -3862,6 +3886,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--brief-s", action="store_true",
                         help="preserve the friction core on brief IPA s with --sibilant")
+    parser.add_argument("--s-inflection", action="store_true",
+                        help="settle into uncurved vowels after s according to phrase breath")
     parser.add_argument("--s-flow", action="store_true",
                         help="smooth brief fluctuations inside frame-anchored IPA s")
     parser.add_argument("--bent-sustain", action="store_true",
@@ -4379,6 +4405,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
         parser.error("--nasal-m requires --glottal")
+    if args.s_inflection and not (args.sibilant and args.soft_onset and args.rest_dynamics):
+        parser.error("--s-inflection requires --sibilant, --soft-onset and --rest-dynamics")
     if args.s_flow and not (args.friction_clock and args.sibilant):
         parser.error("--s-flow requires --friction-clock and --sibilant")
     if args.bent_sustain and not args.s_sustain:
@@ -4846,6 +4874,8 @@ if __name__ == "__main__":
     if args.s_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-srelease2/1",
                     sRelease=True, sReleaseBalance=True)
+    if args.s_inflection:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sinflection/1", sInflection=True)
     if args.brief_s:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefs/1", briefS=True)
     if args.sibilant and args.soft_s:

@@ -56,3 +56,32 @@ La tabla indica el mayor rango de RMS de 5 ms dentro de una /s/ por voz entre do
 三组「させ」之间各有 75 毫秒休止。使用新目录输出整体 RMS 匹配的 WAV。原先前两组重复相同的摩擦音。已有的 --friction-clock 按声部和绝对帧位置改变噪声。新增 --s-flow 需要 --friction-clock 和 --sibilant。比较 5 和 20 毫秒平均功率，仅在内部调整，幅度不超过 ±1.5 dB。前瞻增加 17 毫秒，跳过不超过 20 毫秒的 /s/。
 
 表中排除每个 /s/ 首尾各 10 毫秒，计算各 5 毫秒 RMS 的极差，列出两个配置中每个声部的最大值。开启 --s-flow 后，开头 8 毫秒、末尾 6 毫秒、元音及休止均不变。中央 20 毫秒内 4 至 12 kHz 功率占比变化小于 0.24 个百分点。16 处恢复均与完整合成一致。仅测量此日语示例，听感、其他语言和实时性能尚未验证。
+
+### させ、させ、させ · [check_s_inflection.py](check_s_inflection.py)
+
+~~~powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/offline-singing/check_s_inflection.py sa-se-demo
+~~~
+
+~~~text
+repeated.ostf · 120 → 100 BPM · 48 kHz · RMS-matched WAV
+*-duet.wav / *-0.wav / *-1.wav    control | 0.5 s silence | --s-inflection
+                                      さ      せ      さ      せ      さ      せ
+source at vowel onset (cents)       −17.96  −14.87   −7.49   −7.14   −7.58   −7.21
+arrival difference (ms, ±0.1 cent)    7.31    3.00    6.96    3.17    3.40   11.65
+
+                       mean |early − middle| (dB)   max |PCM pitch error| (cents)
+extended-0.wav                 0.99 → 0.53                   0.10
+extended-1.wav                 0.94 → 0.13                   0.19
+compact-0.wav                  0.84 → 0.37                   0.11
+compact-1.wav                  0.93 → 0.15                   0.22
+~~~
+
+日本語 · --s-inflection は --sibilant、--soft-onset、--rest-dynamics を併用します。/s/ に続く母音で息の状態に応じて最大18セント低く入り、母音の中間までに指定音へ戻します。声部と音素イベントのIDで戻る速さを変え、入りの山を最大1.3 dB抑えます。50 ms以下の母音とピッチカーブ付きの音符は対象外です。表の0は主旋律、1は下声部です。母音開始20〜40 msと中央から20 msの実効値を比較し、中央から30 msのPCMで指定周期付近の音程を推定しました。到達時刻は声帯音源の位相から測定しました。自然さは未評価です。
+
+English · Use --s-inflection with --sibilant, --soft-onset and --rest-dynamics. Breath history sets a dip of up to 18 cents after /s/. The pitch settles by mid-vowel at a rate determined by voice and phoneme event IDs. The early crest is eased by up to 1.3 dB. Vowels up to 50 ms and notes with pitch curves are excluded. Track 0 is the lead and 1 the lower part. RMS windows start 20 ms after onset and at the midpoint and each span 20 ms. PCM pitch uses a 30 ms search near the written period from the midpoint. Arrival uses oscillator phase. Naturalness remains unassessed.
+
+Español · Usa --s-inflection con --sibilant, --soft-onset y --rest-dynamics. Según la respiración, la vocal tras /s/ empieza hasta 18 cents por debajo y alcanza la nota a más tardar a mitad de la vocal. Los identificadores de voz y evento fonético determinan la velocidad. El pico inicial se atenúa hasta 1,3 dB. Se excluyen las vocales de hasta 50 ms y las notas con curvas de tono. La pista 0 es la principal y la 1 la inferior. Se comparan ventanas RMS de 20 ms desde los 20 ms y desde el centro. El tono se estima cerca del período escrito en 30 ms de PCM desde el centro. La llegada se mide con la fase del oscilador. Falta evaluar la naturalidad.
+
+简体中文 · --s-inflection 与 --sibilant、--soft-onset、--rest-dynamics 一起使用。根据呼吸状态，/s/ 后的元音起音最多低 18 音分，在元音中点前回到指定音高。声部和音素事件 ID 决定回升速度，起音峰值最多衰减 1.3 dB。时长不超过 50 毫秒的元音和带音高曲线的音符不参与。0 为主旋律，1 为低声部。从起音后 20 毫秒和元音中点分别取 20 毫秒比较均方根电平。在中点后的 30 毫秒 PCM 中按指定周期附近估算音高。到达时间由振荡器相位测得。自然度尚未听评。

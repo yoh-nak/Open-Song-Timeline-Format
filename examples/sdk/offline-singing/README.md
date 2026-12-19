@@ -118,6 +118,8 @@
 
 [繰り返す「させ」 / Repeated sa–se / Repetición de sa–se / 反复演唱「させ」](repeated-s.md)
 
+[「させ」の音程と強弱 / Sa–se pitch and level / Tono y nivel de sa–se / 反复音节的音高和力度](check_s_inflection.py)
+
 [短い休符の前の母音 / Brief gaps / Pausas breves / 短休止](bilingual-gaps.md)
 
 [二行の歌い終わり / Two line endings / Finales de dos frases / 两个乐句的收尾](wave-lines.md)
