@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 休符前の持続母音と息遣い
+
+develop `35f3b85f8899e148f22e503583b73f50e8ea8968` · OSTF 6.0.0 offline-singing/0.2 [試聴と再現手順](../examples/sdk/offline-singing/breath-tail.md)。`examples/sdk/offline-singing/check_breath_tail.py` で v2 の2テンポ表・2配置を再合成。遅い設定で休符直前の /a/ と /e/ 計8区間の末尾10 msとその直前10 msの落差が9.27～11.39から5.85～7.36 dBに縮小。声帯パルス位相一致、最後の10 msの息の励振エネルギー増加、休符の無音、対象外の波形一致を確認。比較6本の RMS 差0.001 dB未満。2行目の主声部を差分合成し、下声部再利用で全体合成と一致。単独フラグは拒否。聴感未評価。次は `python examples/sdk/offline-singing/check_breath_tail.py lines-demo breath-demo` の曲末母音とビブラートを調べる。
+
 ## 2026-12-19 下行する短い /no/
 
 develop `6cee93b62e697a348b524919f9fba0715096d21c` · OSTF 6.0.0 offline-singing/0.2 [再現と試聴](../examples/sdk/offline-singing/falling-no.md)。`examples/sdk/offline-singing/check_falling_no.py` で v2 の2テンポ表・2配置を再合成。下声部の鼻音4区間で4、5、7、8 msの上昇を軽減。1行目の5 ms上昇は3.74→3.16、3.66→3.18 dBで v1 をなお上回る。主声部と遅い設定の PCM、チェックポイント、補正対象声部の声帯パルス位相は一致。下声部の3行目編集では主声部再利用と差分合成が全体合成と一致。単独指定の拒否と4比較の RMS 差0.001 dB未満を確認。聴感未評価。次は `python examples/sdk/offline-singing/check_falling_no.py lines-demo fall-demo` の遅い設定で持続母音と語尾の息遣いを確認する。

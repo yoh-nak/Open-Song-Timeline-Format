@@ -1,4 +1,11 @@
 {
+  "offlineSingingBreathTail": {
+    "branch": "develop",
+    "verifiedCommit": "35f3b85f8899e148f22e503583b73f50e8ea8968",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --breath-tail and check_breath_tail.py",
+    "checks": "Two tempo maps and two singer assignments. Eight slow pre-rest drops over adjacent 10 ms windows went from 9.27-11.39 to 5.85-7.36 dB. Slow glottal positions identical and final 10 ms air excitation energy increased. Exact rests, unchanged terminal note, partial edit matched fresh. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_breath_tail.py lines-demo breath-demo then inspect terminal vowel release and vibrato on the same phrase"
+  },
   "offlineSingingFallingNo": {
     "branch": "develop",
     "verifiedCommit": "6cee93b62e697a348b524919f9fba0715096d21c",
