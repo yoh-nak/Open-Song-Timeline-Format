@@ -332,6 +332,13 @@ def _slide_half(cents, wide):
     return REENTRY_HALF+round(REENTRY_HALF*_ease((abs(cents)-200)/1000))
 
 
+def _slide_progress(distance, half, ratio):
+    # Keep the original boundary slope. At distance = half*ratio the
+    # remapped progress reaches one and the easing slope becomes zero.
+    t = distance/half
+    return min(1., t+(1-ratio)*(t/ratio)**2)
+
+
 def _can_repeat(left, right, notes, *, close_pair=False, minimum=RATE//10):
     """A selected second syllable must start on a new, contiguous note."""
     boundary = left["endFrame"]
@@ -2653,6 +2660,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         cents = 0
         out_half = min(out_room//2, _slide_half(outgoing, wide_slide))
         in_half = min(in_room//2, _slide_half(incoming_cents, wide_slide))
+        core_ratio = 1.
+        if incoming_cents and outgoing and caps.get("reattackCore"):
+            # Reserve the middle third for the written note. A single
+            # slide still uses its full ramp on the outside syllable.
+            core_ratio = min(1., (stop-start)*2/(3*(in_half+out_half)))
         fall_repeat = out_room*24//100
         rise_repeat = in_room*32//100
         for frame in range(start, stop + (tail if stop == end else 0)):
@@ -2686,9 +2698,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 cents += interval * progress**2 * (3 - 2 * progress)
             # One smooth cents trajectory through the voiced amplitude minimum.
             if outgoing and stop-out_half <= frame < stop:
-                cents += outgoing*_ease(.5+(frame-stop)/(2*out_half))
+                progress = (_slide_progress(stop-frame, out_half, core_ratio)
+                            if core_ratio < 1 else (stop-frame)/out_half)
+                cents += outgoing*_ease(.5-.5*progress)
             if incoming_cents and frame < start+in_half:
-                cents -= incoming_cents*(1-_ease(.5+(frame-start)/(2*in_half)))
+                progress = (_slide_progress(frame-start, in_half, core_ratio)
+                            if core_ratio < 1 else (frame-start)/in_half)
+                cents -= incoming_cents*(1-_ease(.5+.5*progress))
             if symbol in curved_phones and frame < note["startFrame"]:
                 cents += history[arrival_index]
             if approach and frame < start + approach:
@@ -3609,6 +3625,8 @@ if __name__ == "__main__":
                         help="scale a marked hold pulse down between 100 and 50 ms")
     parser.add_argument("--hold-attack", action="append", default=[], metavar="EVENT_ID",
                         help="lightly rearticulate an incoming same-pitch vowel within a held lyric")
+    parser.add_argument("--reattack-core", action="store_true",
+                        help="reserve the middle third of a vowel between two marked slides")
     parser.add_argument("--brief-reattack", action="store_true",
                         help="fit a marked close-vowel attack to gates of at least 50 ms")
     parser.add_argument("--close-reattack", action="store_true",
@@ -3968,6 +3986,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.reattack_core and not args.brief_reattack:
+        parser.error("--reattack-core requires --brief-reattack")
     if args.brief_reattack and not (args.close_reattack and args.reentry_slide):
         parser.error("--brief-reattack requires --close-reattack and --reentry-slide")
     if args.close_reattack and not args.reattack_support:
@@ -4335,6 +4355,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-reentryslide/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
+    if args.reattack_core:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore/1",
+                    reattackCore=True)
     if args.brief_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/1"))

@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[三音節の中央音 / Middle syllable / Sílaba central / 中间音节](reattack-core.md)
+
 [Engine](continuous.py) · [Example](check_brief_reattack.py) · [Close vowels](close-reattack.md) · [Index](README.md)
 
 ~~~powershell

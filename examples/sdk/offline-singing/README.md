@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[三音節の中央音 / Middle syllable / Sílaba central / 中间音节](reattack-core.md)
+
 [短い音節 / Short syllables / Sílabas breves / 短音节](brief-reattack.md)
 
 [歌手と狭母音 / Close vowels by singer / Vocales cerradas / 闭元音与歌手](close-reattack.md)
