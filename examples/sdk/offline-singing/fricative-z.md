@@ -47,3 +47,31 @@ $env:PYTHONPATH = "sdk/python/src"
 $r = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 python examples/sdk/offline-singing/check_fricative_z.py $r
 ```
+
+### かさ / かざ · [check_brief_s.py](check_brief_s.py)
+
+~~~powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/offline-singing/check_brief_s.py brief-s-demo
+~~~
+
+~~~text
+48 kHz · 12.5 ms · [77400, 78000) · RMS-matched takes
+                             1.175 s                3.4975 s
+*-level.wav                  kasa.ostf              kasa.ostf + --brief-s
+*-contrast.wav               kasa.ostf + --brief-s  kaza.ostf + --z-balance
+
+                         /s/ RMS dBFS          F0 projection / RMS
+                         before → after        /s/ max   /z/ min
+extended                 −26.41 → −24.71        0.021     0.197
+compact-wide             −26.26 → −24.62        0.012     0.186
+compact                  −26.26 → −24.62        0.012     0.186
+~~~
+
+日本語 · 例のエンジンで --sibilant に --brief-s を加えると、短い /s/ の立ち上がりと減衰を縮め、摩擦音が続く時間を確保します。6 ms以下は変更せず、12 ms以上では各区間を子音長の18%以内に収めます。表の左は音量合わせ前の「かさ」、右は同じ音高で歌う試験用の抜粋（MIDI 57、65、74、12.5〜125 ms）です。右は指定した基本周波数成分の実効値を子音の実効値で割った値です。聞き分けや自然さは未評価です。
+
+English · Add --brief-s to --sibilant in the example engine to shorten the ramps and leave more time for steady friction. Gates up to 6 ms stay unchanged. From 12 ms each ramp occupies at most 18% of the gate. The left columns measure kasa before matching. The right columns divide the RMS projection at the written fundamental by consonant RMS in constant-pitch excerpts (MIDI 57, 65, 74, 12.5–125 ms). Perceptual distinction and naturalness remain untested.
+
+Español · Añade --brief-s a --sibilant en el motor de ejemplo para acortar el ataque y la caída y mantener la fricción. Hasta 6 ms no se modifica nada. A partir de 12 ms cada rampa ocupa como máximo el 18 % de la consonante. A la izquierda se mide kasa antes de igualar niveles. A la derecha se divide el valor RMS de la proyección en la fundamental escrita por el RMS de la consonante a altura constante (MIDI 57, 65, 74, de 12,5 a 125 ms). Falta evaluar la distinción auditiva y la naturalidad.
+
+简体中文 · 在示例引擎中给 --sibilant 加上 --brief-s，可缩短短音 /s/ 的起音和衰减，留出更多稳定摩擦时间。时长不超过 6 毫秒时保持不变，从 12 毫秒起每段渐变最多占辅音时长的 18%。左侧为匹配电平前的「かさ」，右侧为固定音高片段中指定基频分量的均方根值与辅音均方根值之比（MIDI 57、65、74，12.5 至 125 毫秒）。听辨效果和自然度尚未评估。

@@ -416,6 +416,8 @@
 
 [IPA z · 有声摩擦音 / Voiced fricative / Fricativa sonora / 浊擦音](fricative-z.md)
 
+[短い /s/ と /z/ / Brief /s/ and /z/ / Contraste breve de /s/ y /z/ / 短音 /s/ 与 /z/](check_brief_s.py)
+
 [IPA ɕ · し / Palatal fricative / Fricativa palatal / 龈腭擦音](fricative-sh.md)
 
 [IPA t͡ɕ · ち / Palatal affricate / Africada palatal / 龈腭塞擦音](affricate-tch.md)

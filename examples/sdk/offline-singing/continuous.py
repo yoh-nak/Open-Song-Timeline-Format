@@ -2018,6 +2018,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Keep the isolated attack after a reset or a silent tail.
                 residual = math.hypot(y1, y2, z1, z2, w1, w2)
                 rise -= _ease(residual/.004)*max(0., rise-RATE*.0025)
+        if symbol == "s" and shaped_s and caps.get("briefS"):
+            # Leave a steady jet between the ramps even on a short gate.
+            # Fade in the adjustment above 6 ms to avoid hard micro-attacks.
+            length_s = stop-start
+            room_s = _ease((length_s-.006*RATE)/(.006*RATE))
+            rise -= room_s*max(0., rise-.18*length_s)
+            fall -= room_s*max(0., fall-.18*length_s)
         s_release = 0
         if (symbol == "s" and caps.get("sRelease") and ordinal+1 < len(events)
                 and event.get("namespace") is None):
@@ -3849,6 +3856,8 @@ if __name__ == "__main__":
                         help="ease pitch between contiguous notes on the same vowel with --glottal")
     parser.add_argument("--sibilant", action="store_true",
                         help="shape s friction and blend airflow into the next vowel with --glottal")
+    parser.add_argument("--brief-s", action="store_true",
+                        help="preserve the friction core on brief IPA s with --sibilant")
     parser.add_argument("--s-flow", action="store_true",
                         help="smooth brief fluctuations inside frame-anchored IPA s")
     parser.add_argument("--bent-sustain", action="store_true",
@@ -4380,6 +4389,8 @@ if __name__ == "__main__":
         parser.error("--s-onset-level requires --s-release and --soft-onset")
     if args.s_release and not args.sibilant:
         parser.error("--s-release requires --sibilant")
+    if args.brief_s and not args.sibilant:
+        parser.error("--brief-s requires --sibilant")
     if args.sibilant and not args.glottal:
         parser.error("--sibilant requires --glottal")
     if args.deep_carry and not args.upper_carry:
@@ -4831,6 +4842,8 @@ if __name__ == "__main__":
     if args.s_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-srelease2/1",
                     sRelease=True, sReleaseBalance=True)
+    if args.brief_s:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefs/1", briefS=True)
     if args.sibilant and args.soft_s:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-linked/1", linkedS=True)
     if args.sibilant:
