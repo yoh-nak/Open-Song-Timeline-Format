@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortNa": {
+    "branch": "develop",
+    "verifiedCommit": "386daf953a841ee7a3477ba32c1a5471165e362a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --na-attack (naattack2)",
+    "guide": "examples/sdk/offline-singing/na-attack.md",
+    "checks": "125 BPM, 48 kHz, 28 entries, 8 exact resumes, vowels unchanged. At 80 and 90 ms rests the difference between vowel-to-nasal contrasts fell from about 0.4 to below 0.09 dB. Earlier two-line entry levels reproduced. No listening, conversion, external engine or real-time tests.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_na.py short-na-demo then test pitch movement after rests."
+  },
   "offlineSingingNaAttack": {
     "branch": "develop",
     "verifiedCommit": "edc6deb3ad5c617151bc9947ac0d0c292631801d",
