@@ -396,6 +396,60 @@ def short_balance(left, right, jobs):
     return out, dict(format="short-unison-preview/1", regions=regions)
 
 
+def _linked_entries(job):
+    from duet_preview import _anticipations
+    origin = job["pcm"]["startFrame"]
+    gates = _anticipations(job, ("m", "n"))
+    vowels = {key[0]: key for key in _sustains(job, minimum=3840)}
+    phones = sorted(job["phonemes"], key=lambda p: p["startFrame"])
+    entries = set()
+    for prev, nasal in zip(phones, phones[1:]):
+        a, b = nasal["startFrame"], nasal["endFrame"]
+        end = prev["endFrame"]
+        if (0 < a-end <= 2880 and 1920 <= b-a <= 5760
+                and (a-origin, b-origin, nasal["symbol"]) in gates
+                and b in vowels and vowels[b][1]-b < 14400):
+            entries.add((end, a, nasal["symbol"], *vowels[b]))
+    return entries
+
+
+def linked_balance(left, right, jobs):
+    """Keep a common gain across the nasal and vowel of a reinforced pickup."""
+    out, report = sustain_level(left, right, jobs)
+    origin = jobs[0]["pcm"]["startFrame"]
+    ends = {r["endFrame"] for r in report["regions"] if r["mode"] in ("unchanged", "lift")}
+    report.update(format="linked-unison-preview/1", pickups=[])
+    first, second = map(_linked_entries, jobs)
+    for end, start, nasal, vowel, stop, symbol, midi in sorted(first & second):
+        if end not in ends:
+            continue
+        a, b, c = start-origin, vowel-origin, stop-origin
+        row = dict(previousEndFrame=end, startFrame=start, vowelFrame=vowel, endFrame=stop,
+                   nasal=nasal, symbol=symbol, midi=midi, trimDb=0., mode="unchanged")
+        report["pickups"].append(row)
+        # Require constructive overlap throughout both sounds, including the
+        # last window. A momentary peak cannot trigger a syllable-wide trim.
+        floor = math.inf
+        for t in [*range(a, c-1920, 480), c-1920]:
+            xx = sum(x*x for x in left[t:t+1920])
+            yy = sum(y*y for y in right[t:t+1920])
+            mixed = sum(x*x for x in out[t:t+1920])
+            if min(xx, yy, mixed) < 1920*100**2:
+                row["mode"] = "insufficient-energy"
+                break
+            floor = min(floor, 10*math.log10(4*mixed/(xx+yy)))
+        else:
+            row["minimumDb"] = floor
+            depth = min(1.5, floor-1.)
+            if depth <= 0:
+                continue
+            row.update(mode="trim", trimDb=depth)
+            for i in range(a, c):
+                t = min(1., (i-a)/720, (c-1-i)/min(2880, (c-b)//2))
+                out[i] = round(out[i]*10**(-depth*t*t*(3-2*t)/20))
+    return out, report
+
+
 def sustain_level(left, right, jobs):
     """Apply one gain per aligned vowel, keeping the phase and blend fixed."""
     from duet_preview import _aligned

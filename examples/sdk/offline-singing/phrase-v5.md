@@ -98,6 +98,30 @@ py -3 examples/sdk/offline-singing/duet_preview.py duet-lines/new --sustain-leve
 - Español · La escucha previa compara dos voces con la misma altura, tiempos y vocal. Se excluyen 100 ms en cada extremo al medir. Si el percentil 80 es inferior a −0,2 dB, se añaden hasta 2 dB por región y se conservan los 20 ms de cada extremo. Se excluyen cancelaciones profundas y curvas escritas. Se mantienen la fase y las pistas originales. Falta evaluar la naturalidad.
 - 简体中文 · 试听时匹配音高、时刻和元音相同的两个声部。测量时去掉两端各 100 毫秒。若第 80 百分位低于 −0.2 dB，每段最多提升 2 dB，保留首尾各 20 毫秒。严重抵消和已有音高曲线的片段不处理。相位与原始分轨保持不变。听感尚未评估。
 
+### [--linked-unison](duet_preview.py) · [A/B](check_phrase_balance.py)
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_phrase_balance.py phrase-balance
+py -3 examples/sdk/offline-singing/duet_preview.py phrase-balance/new --linked-unison
+```
+
+| 48 kHz · 15 ms RMS · dB | --sustain-level | --linked-unison |
+|---|---:|---:|
+| /a/ → /no/ | +2.104 | +0.604 |
+| /a/ → /mi/ | +5.402 | +3.902 |
+
+- 日本語　前の母音終了の30 ms前と次の母音開始の20 ms後を比較。短い休符の後、二声の /m/ または /n/ と母音がそろって強め合うときに限り、長音補正に加えて一音節を最大1.5 dB抑えます。試聴評価は未実施です。
+- English　Levels compare 30 ms before vowel end with 20 ms into the next vowel. After a short rest, trim up to 1.5 dB across a matching reinforced /m/ or /n/ and vowel, in addition to sustain correction. Listening pending.
+- Español　Se comparan los niveles 30 ms antes del final de la vocal y 20 ms después del inicio de la siguiente. Tras una pausa breve, además de ajustar las notas largas, se atenúa hasta 1,5 dB la sílaba si ambas voces se refuerzan en /m/ o /n/ y en la vocal. Audición pendiente.
+- 简体中文　比较前一个元音结束前 30 ms 与下一个元音开始后 20 ms 的电平。除长音校正外，短休止后仅在两声部的 /m/ 或 /n/ 和元音对齐且持续相互增强时，将该音节最多降低 1.5 dB。尚未听评。
+
+`extended-m.wav` · `compact-m.wav` · `*-linked.wav`
+
+A (`--sustain-level`) → 500 ms → B (`--linked-unison`) · RMS matched
+
+`linked-unison.wav` + `linked-unison.json` · [linked_balance](unison_balance.py)
+
 ## ja
 
 「なみのね、oía」「no me iré、あのそら」「mi mano、あの青」の順に、`extended-lead.wav` で主旋律、`extended-full.wav` で二声を比較できます。前半が A、後半が B です。

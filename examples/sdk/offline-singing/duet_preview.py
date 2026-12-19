@@ -343,7 +343,10 @@ def nasal_motion(left, right, jobs, *, entries=False, stops=False):
 
 def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False,
          smooth_nasals=False, balanced_hold=False, phrase_unison=False, short_unison=False,
-         recover_unison=False, sustain_level=False):
+         recover_unison=False, sustain_level=False, linked_unison=False):
+    if linked_unison and sustain_level:
+        raise ValueError("linked unison already includes sustain level")
+    sustain_level = sustain_level or linked_unison
     plan = json.loads((folder / "mix.json").read_bytes())
     n = plan["pcm"]["frameCount"]
     if (plan["format"] != "offline-mix/1" or plan["divisor"] != 2
@@ -392,7 +395,11 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         left, right = [read_stem(folder / f"{i}.wav") for i in range(2)]
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
-    if sustain_level:
+    if linked_unison:
+        from unison_balance import linked_balance
+        result, report = linked_balance(left, right, jobs)
+        name = "linked-unison.wav"
+    elif sustain_level:
         from unison_balance import sustain_level as adjust
         result, report = adjust(left, right, jobs)
         name = "sustain-level.wav"
@@ -454,6 +461,8 @@ if __name__ == "__main__":
                         help="trim constructive overlap on short matched vowels")
     parser.add_argument("--sustain-level", action="store_true",
                         help="lift persistent moderate cancellation on aligned sustained vowels")
+    parser.add_argument("--linked-unison", action="store_true",
+                        help="include sustain level and soften reinforced nasal pickups after short rests")
     parser.add_argument("--recover-unison", action="store_true",
                         help="rebalance persistent cancellation in short aligned vowels")
     parser.add_argument("--phrase-unison", action="store_true",
@@ -462,4 +471,4 @@ if __name__ == "__main__":
     save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends,
          stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries, smooth_nasals=args.smooth_nasals,
          balanced_hold=args.balanced_hold, phrase_unison=args.phrase_unison, short_unison=args.short_unison,
-         recover_unison=args.recover_unison, sustain_level=args.sustain_level)
+         recover_unison=args.recover_unison, sustain_level=args.sustain_level, linked_unison=args.linked_unison)
