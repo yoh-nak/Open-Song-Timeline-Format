@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWaves": {
+    "branch": "develop",
+    "verifiedCommit": "893ab4460b5c73a9e07ccb89eac9ec09bebf439a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-register",
+    "guide": "examples/sdk/offline-singing/waves.md",
+    "checks": "check_waves.py end to end, two reproducible RMS pairs, five pitches per profile, phase identity, six resumes, final pitch edit partial and reused versus fresh, CLI dependency and guide links.",
+    "result": "Japanese no to ma descending A4 to E4. First 20 ms of m gained 2.62 dB. Lower stem unchanged. No listening, external engine or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_waves.py waves-demo then combine connected and post-rest nasals on a longer multilingual phrase."
+  },
   "offlineSingingNasalReentry": {
     "branch": "develop",
     "verifiedCommit": "a285ab3ab23c435e6d0aeb1795ff6a05b6a7c7ab",
