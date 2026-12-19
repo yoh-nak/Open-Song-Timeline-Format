@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[持続ユニゾンの位相選択](../examples/sdk/offline-singing/unison-phase.md) を develop c489b85ff で検証。G4の /i/ でビブラート3設定、位相4候補を比較。下声5.75 Hzでは母音の音量差11.38→4.11 dB、母音試聴補正を加えると2.31 dB。短三度を除外。主声の最終音編集は全体合成と一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_unison_phase.py unison-demo を実行後、ほかの母音と音域を検証する。
+
 [二声の鼻音の干渉](../examples/sdk/offline-singing/nasal-motion.md) を develop 41efef77b で検証。9半音差の「の」で5 ms窓の最大上昇が5.59→3.25、6.64→4.11 dB。オクターブの「の」と編集後の「ma」は補正を見送り、差分と全体のプレビューが一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_nasal_motion.py motion-demo を実行後、母音に移った後のうなりを測定する。
 
 [鼻音から母音への移行](../examples/sdk/offline-singing/oral-opening.md) を develop a3222f12c で検証。「の」の主声は5 ms窓の最大上昇が4.15→2.33、3.09→2.12 dB。二声では20 ms窓で低下したが5 ms窓では増えたため選択式。声帯位相、6地点からの再開、スペイン語「ma」の音程編集を照合。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_oral_opening.py opening-demo を実行後、音程差ごとに二声の短時間変動を調べる。

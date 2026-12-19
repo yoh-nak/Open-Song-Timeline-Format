@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUnisonPhase": {
+    "branch": "develop",
+    "verifiedCommit": "c489b85ff2ea169e169f78f62b93baf1ba00cb8d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_unison_phase.py --select",
+    "guide": "examples/sdk/offline-singing/unison-phase.md",
+    "checks": "prepare, edit_test, verify, selector CLI, three vibrato settings, minor third, six RMS-matched WAVs and guide links.",
+    "result": "G4 unison i, 5.75 Hz lower vibrato. RMS range 11.38 to 4.11 dB and 2.31 with additional vowel preview. Last-note edit matched fresh output. Listening, external engines and real-time use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unison_phase.py unison-demo then verify other sustained vowel pairs and registers."
+  },
   "offlineSingingNasalMotion": {
     "branch": "develop",
     "verifiedCommit": "41efef77b5661bbc16ae561454928e9609a711ad",
