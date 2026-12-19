@@ -1,4 +1,11 @@
 {
+  "offlineSingingShortSelection": {
+    "branch": "develop",
+    "verifiedCommit": "0f843abb4b0165928e28e4c3262fa97532047282",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_mix.py --short and check_short_selection.py",
+    "checks": "Six deliberate half-cycle baselines, 22 vowel and 18 consonant power ratios <=0.5 reduced to zero such regions. Shifted lead selected 0.25. CLI output and report exact, unrelated takes rejected, non-unison ineligible. No default or listening claim.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_selection.py short-demo selected then inspect octave and near-unison transitions with independent voice expression"
+  },
   "offlineSingingShortUnison": {
     "branch": "develop",
     "verifiedCommit": "c486836d5691dc7fa7487b4bde3d7b5ff43ddb03",

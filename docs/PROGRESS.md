@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 フレーズ単位の位相選択
+
+develop `0f843abb4b0165928e28e4c3262fa97532047282` の[位相選択](../examples/sdk/offline-singing/short-unison.md)で、意図的に半周期ずらした6例の母音22・子音18区間の打ち消しが選択後はゼロ。主声部を¼周期ずらした追加例は¼周期の候補を選択。CLIの出音と報告が一致し、不一致入力と非ユニゾンも確認。既定設定の改善・聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_selection.py short-demo selected` から声部別の表情を含む同音とオクターブの移行を検証する。
+
 ## 2026-12-19 短いユニゾンの試聴
 
 develop `c486836d5691dc7fa7487b4bde3d7b5ff43ddb03` の[試聴例](../examples/sdk/offline-singing/short-unison.md)で /ha, he, ho/ を含む6フレーズと4位相を検証。子音のPCMは一致し、位相差ゼロで /h/ と母音の平均音量差は12.62→11.08 dB。比較WAV6本は再生成で一致。半周期差で42区間中22区間の打ち消しを検出して原音を保持。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_unison.py short-demo` から子音時刻を保つフレーズ単位の位相選択を検証する。
