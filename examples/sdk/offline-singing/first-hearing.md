@@ -434,3 +434,26 @@ python examples/sdk/offline-singing/check_release_rates.py held rates
 **Español** · Subida máxima según la fase del oscilador durante los últimos 110 ms (anterior recreada → actual). Las columnas PCM usan muestras sin ajustar con aire normal / sin aire continuo en los últimos 60 ms / sin ese aire ni el de apertura glótica en toda la vocal. Los archivos `air-*.wav` comparan la versión actual sin y con aire continuo a igual RMS. Puede quedar una subida estimada sin ruido. Falta la escucha.
 
 **简体中文**　左列为末尾 110 ms 按声源相位计算的最大回升量（旧版复现 → 新版）。右两列使用未调音量的波形，依次为正常、去除末尾 60 ms 的连续气声、再去除整个元音声门开放时的气声。新版 `air-*.wav` 已匹配 RMS，先无连续气声，再有。去除噪声后仍可能测出回升。尚未听评。
+
+### 伸ばした /e/ の語尾 / Held final /e/ / Final sostenido /e/ / 长元音 /e/ 收尾
+
+[continuous.py](continuous.py) · `--clear-final-e` + `--held-release --soft-ending` · `-cleare` · [check_final_e.py](check_final_e.py)
+
+```sh
+python examples/sdk/offline-singing/check_final_e.py held clear-e
+```
+
+| Singer | MIDI | Δ dB ≥1.8 kHz | RMS max Δ dB |
+|---|---:|---:|---:|
+| compact | 62 | +7.00 → −1.52 | 0.25 |
+| compact | 50 | +6.15 → +1.92 | 0.74 |
+| extended | 62 | +5.47 → −0.50 | 0.12 |
+| extended | 50 | +5.23 → +1.67 | 0.63 |
+
+**日本語**　前節の held を入力にする。任意設定で最後の単独の /e/ の声帯閉鎖が緩む量を音域に応じて抑え、音量を補正する。明示ピッチカーブは対象外。600 msまでは無効、850 msから最大。表は1.2秒の母音で、最後の50 msとその直前50 msの高域対低域の電力比の差（Hann 窓、設定なし → あり）と末尾300 msの50 msごとの最大音量差。主声部編集後の差分と全体の合成は一致。音量を合わせた `*-duet.wav` は設定なし → あり。聴感は未評価。
+
+**English** · Use the held directory above. This option limits glottal closure lengthening by register and compensates level for an isolated final /e/ without a pitch curve. Off through 600 ms, full at 850 ms. For 1.2 s vowels the table shows the change in high/low power ratio between the last two 50 ms Hann windows (off → on), and maximum 50 ms RMS difference over the last 300 ms. Partial and fresh renders matched after a lead edit. RMS-matched `*-duet.wav` plays off then on. Listening pending.
+
+**Español** · Usa el directorio held anterior. La opción limita el alargamiento del cierre glótico según el registro y compensa el nivel de la /e/ final aislada sin curva de tono. Inactiva hasta 600 ms y plena desde 850 ms. Para vocales de 1,2 s se indica el cambio en la relación de potencia agudos/graves entre las dos últimas ventanas Hann de 50 ms (sin → con) y la diferencia máxima de RMS por 50 ms en los últimos 300 ms. Tras editar la voz principal coincidieron la síntesis parcial y la completa. En `*-duet.wav` se oye primero sin ajuste y luego con él, a igual RMS. Falta la escucha.
+
+**简体中文**　使用上文的 held 目录。可选设置按音区限制声门闭合时间的延长并补偿音量，仅用于无显式音高曲线的独立末尾 /e/。600 ms 以内无效，850 ms 起全量。表中为 1.2 秒元音最后两个 50 ms Hann 窗之间高低频功率比的变化（关 → 开）及末尾 300 ms 内每 50 ms 的最大 RMS 差值。修改主声部后局部合成与完整合成一致。`*-duet.wav` 已匹配 RMS，先关后开。尚未听评。

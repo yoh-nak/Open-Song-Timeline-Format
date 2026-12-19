@@ -3018,6 +3018,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # shorter. An isolated final note has a 260 ms phrase release.
             held_release = _ease((stop-start-.600*RATE)/(.250*RATE))
             relax_span = max(.220*RATE, RATE/motion[2])
+        # Limit closure lengthening on sustained /e/. The upper vowel
+        # harmonics otherwise fade early and reappear in the last breath.
+        clear_e = held_release if caps.get("clearFinalE") and symbol == "e" else 0.
+        if clear_e:
+            upper_e = _ease((note["midi"]-50)/12)
+            closure_trim = clear_e*(.80-.25*upper_e)
+            level_trim = clear_e*(.105-.075*upper_e)
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -3142,6 +3149,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     softness = .5*coda_fade
                 if release_weight and frame > swell_end-ending:
                     softness = release_weight*end_weight*_ease(1 - (swell_end-frame)/ending)
+                    if clear_e:
+                        softness *= 1-closure_trim
                 if frame < start + onset:
                     softness = .85 * air_weight * (1 - _ease((frame-start+1)/onset))
                 if soft_voice and symbol in vowels and event.get("namespace") is None:
@@ -3160,6 +3169,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # consonant clocks and the note's frequency remain independent.
                 position = (phase+pulse_phase) % 1 if pulse_phase else phase
                 drive = glottal_pulse(position, (flow_seed if timed_air else seed) / 2**31 - 1, softness)
+                if clear_e and release_weight and frame > swell_end-ending:
+                    drive *= 1-level_trim*release_weight*end_weight*_ease(1-(swell_end-frame)/ending)
             else:
                 drive = 2*phase - 1
                 if phase < step:
@@ -3996,6 +4007,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--brief-s", action="store_true",
                         help="preserve the friction core on brief IPA s with --sibilant")
+    parser.add_argument("--clear-final-e", action="store_true",
+                        help="retain upper harmonics on a held final IPA e")
     parser.add_argument("--held-release", action="store_true",
                         help="ease vibrato before completing a falling phrase ending")
     parser.add_argument("--phrase-contour", action="store_true",
@@ -4535,6 +4548,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
         parser.error("--nasal-m requires --glottal")
+    if args.clear_final_e and not (args.held_release and args.soft_ending):
+        parser.error("--clear-final-e requires --held-release and --soft-ending")
     if args.held_release and not (args.phrase_contour and args.vibrato):
         parser.error("--held-release requires --phrase-contour and --vibrato")
     if args.phrase_contour and not (args.rest_dynamics and args.settle_entry):
@@ -5022,6 +5037,9 @@ if __name__ == "__main__":
     if args.held_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldrelease2/1",
                     heldRelease=True)
+    if args.clear_final_e:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-cleare/1",
+                    clearFinalE=True)
     if args.phrase_contour:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-contour/1",
                     phraseContour=True)
