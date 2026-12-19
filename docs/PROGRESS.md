@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 高音へ上がる /e/ → /i/ の音量差
+
+develop 71db59ce214d263eaa61529c167d975c1c41ce06 · OSTF 6.0.0 offline-singing/0.2
+
+[continuous.py](../examples/sdk/offline-singing/continuous.py) の任意指定 --ei-bridge は既存の再開用1バイトを /a/ と /i/ で使い分け、状態形式に +ei-bridge/1 を付加。check_ei_bridge.py で日西二重唱の3〜5半音移調と歌手交換を合成し --verify を2回実行。既存ミックス6本のバイト一致を確認。主旋律6例のうち5例で /e/ 末尾30 msと /i/ 冒頭16 msの範囲だけ変化し、下声部と後続子音は不変。固定窓の最大絶対差2.123 → 1.384 dB、移動窓の最大上昇3.779 → 2.113 dB。比較WAV 12本、局所音程、5半音移調時の位相と途中再開、短すぎるゲートと異なる母音の再開拒否、差分と全体合成の一致、前提オプション、リンクと差分を確認。聴感、実製品、リアルタイムは未評価。
+
+次は `python examples/sdk/offline-singing/check_phrase_v6.py OUT` の「あのとり」で弾き音後の長い /i/ の強弱、ビブラートと次のフレーズ直前の短い休みを比較する。
+
 ## 2026-12-20 · 移調した二重唱の /i/
 
 develop 3dd5aa446e1176fb83fd30e1c0d68dee9f3190c3 · OSTF 6.0.0 offline-singing/0.2

@@ -1,4 +1,11 @@
 {
+  "offlineSingingEiBridge": {
+    "branch": "develop",
+    "verifiedCommit": "71db59ce214d263eaa61529c167d975c1c41ce06",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --ei-bridge, check_ei_bridge.py and phrase-v6.md. Optional example state format suffix +ei-bridge/1.",
+    "checks": "Rendered transposed Japanese/Spanish duet pairs and ran --verify twice. Six prior mixes retained byte identity. Five lead entries changed only in the last 30 ms of e and first 16 ms of i. Lower PCM unchanged. Maximum absolute boundary step 2.123 to 1.384 dB, sliding rise 3.779 to 2.113 dB. Verified pitch, +5 restart and incremental output, invalid checkpoint cases, 12 matched WAVs, CLI dependency rejection, guide links and staged diff. No listening, product or realtime evaluation.",
+    "next": "Inspect the sustained final i after the tap in the second line of check_phrase_v6.py, comparing register, swell, vibrato and the short rest before the following phrase across both assignments."
+  },
   "offlineSingingUpperI": {
     "branch": "develop",
     "verifiedCommit": "3dd5aa446e1176fb83fd30e1c0d68dee9f3190c3",
