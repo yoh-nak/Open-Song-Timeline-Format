@@ -1376,6 +1376,38 @@ def _shape_air_entry(audio, start, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
 
 
+def _clarify_e(audio, start, duration, f2):
+    """Support the lower harmonics and the mid-front vowel's upper resonance."""
+    room = _ease((duration-.060*RATE)/(.060*RATE))
+    if not room:
+        return
+    # Two local band-pass sections. Never feed this colour back into
+    # the tract or the power state inherited by the following phone.
+    def band(center, q):
+        omega = 2*math.pi*center/RATE
+        alpha = math.sin(omega)/(2*q)
+        return 2*math.cos(omega)/(1+alpha), (1-alpha)/(1+alpha), alpha/(1+alpha)
+
+    a, b, c = band(.445*f2, 5.)
+    d, e, f = band(f2, 3.5)
+    x1 = x2 = y1 = y2 = z1 = z2 = dry = wet = 0.
+    for i in range(duration):
+        pos = 2*(start+i)
+        x = struct.unpack_from("<h", audio, pos)[0]
+        diff = x-x2
+        x2, x1 = x1, x
+        y1, y2 = a*y1-b*y2+c*diff, y1
+        z1, z2 = d*z1-e*z2+f*diff, z1
+        shaped = x+2.5*y1+1.25*z1
+        dry += (x*x-dry)/(.012*RATE)
+        wet += (shaped*shaped-wet)/(.012*RATE)
+        gain = math.sqrt((dry+1.)/(wet+1.))
+        edge = min(i, duration-1-i)
+        blend = room*_ease((edge-.012*RATE)/(.032*RATE))
+        value = round(x+blend*(gain*shaped-x))
+        struct.pack_into("<h", audio, pos, max(-32768, min(32767, value)))
+
+
 def _balance_s_attack(audio, start, duration, weight=1.):
     """Ease a strong first voiced pulse, keeping the s and first air intact."""
     ms = RATE//1000
@@ -4639,6 +4671,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["unit_id"] == event["unit_id"]
                 and following["resolvedNoteId"] == note["id"] and stop == note["startFrame"]):
             _recover_mi(audio, start-origin, stop-start, nasal_attack, rest_weight)
+        if (caps.get("clarifyE") and symbol == "e" and event.get("namespace") is None
+                and symbol in vowels and start >= note["startFrame"] and stop <= note["endFrame"]):
+            _clarify_e(audio, start-origin, stop-start, vowels[symbol][1])
         if (caps.get("sOnsetLevel") and attack and breath
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             full_attack = attack == RATE*6//1000
@@ -4814,6 +4849,8 @@ if __name__ == "__main__":
                         help="ease short /a/ and /o/ peaks following aspiration or /s/")
     parser.add_argument("--s-sustain", action="store_true",
                         help="settle excess energy after the initial attack of a sustained vowel after s")
+    parser.add_argument("--clarify-e", action="store_true",
+                        help="strengthen mid-front e resonances inside sustained vowels")
     parser.add_argument("--bent-s-attack", action="store_true",
                         help="extend post-s attack balancing to gentle linear pitch curves")
     parser.add_argument("--s-attack-balance", action="store_true",
@@ -6088,6 +6125,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sattack/1",
                     sAttackBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(ahead+RATE*40//1000, RATE*60//1000)))
+    if args.clarify_e:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clarifye/1", clarifyE=True)
     if args.bent_s_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsattack2/1",
                     bentSAttack=True)

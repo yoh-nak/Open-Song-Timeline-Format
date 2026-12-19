@@ -109,6 +109,26 @@ py -3 examples/sdk/offline-singing/check_bent_s_attack.py scoop-sora --scoop
 - Español · Con `--scoop`, la voz principal empieza 30 cents por debajo y la inferior 30 por encima. Ambas llegan a la nota en unos 83 ms. La corrección de nivel disminuye entre 30 y 60 cents de desviación inicial absoluta y se anula a partir de 60. Tras el ajuste, el error máximo estimado por periodicidad local del PCM cerca de la nota a los 20, 40 y 65 ms fue de 0,902 cents.
 - 简体中文 · `--scoop` 让主声部低 30 音分、低声部高 30 音分起唱，约 83 毫秒后回到目标音。起始偏差的绝对值从 30 增至 60 音分时逐渐减弱音量修正，达到 60 时停止修正。处理后在第 20、40、65 毫秒从 PCM 估算目标音附近的周期，与曲线的最大偏差为 0.902 音分。
 
+## なみのね · --clarify-e
+
+[A/B](check_vowel_contrast.py) · A `--bent-s-attack` · B adds `--clarify-e`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_vowel_contrast.py contrast
+```
+
+| /e/ · nearest /a i o/ · A → B | extended | compact |
+|---|---:|---:|
+| melody | 8.616 → 9.607 | 8.472 → 15.518 |
+| lower voice | 10.510 → 10.973 | 7.710 → 12.883 |
+
+60 ms Hann · 150 / 650 / 1150 / 1650 / 2500 / 3500 Hz · 48 kHz PCM
+
+- 日本語　「ね」の /e/ の中ほどで、シンガーの第2フォルマントとその 44.5% の周波数付近を補います。各母音の中央で5帯域の相対電力を dB で表し、同じ声部の /a i o/ までの最小ユークリッド距離を示しました。聞き取りやすさは未評価です。`extended-lead.wav` は音量をそろえた主旋律の A、B の順です。
+- English · Support the middle of /e/ near the singer's F2 and 0.445 × F2. The table gives the nearest Euclidean distance to /a i o/ in the same stem using five relative band powers in dB at vowel midpoints. Intelligibility remains untested. Hear the level-matched lead in `extended-lead.wav`, A then B.
+- Español · Se refuerza la zona central de /e/ cerca de F2 y de 0,445 × F2 de cada voz. La tabla muestra la distancia euclídea mínima a /a i o/ en la misma pista según la potencia relativa en dB de cinco bandas en el centro de cada vocal. Falta evaluar la inteligibilidad. En `extended-lead.wav` se oye A y luego B al mismo nivel.
+- 简体中文 · 在 /e/ 中段增强歌手第二共振峰及其频率的 44.5% 附近的成分。表中按每个元音中心的五个频带相对功率（dB），计算同一声部中与 /a i o/ 的最小欧氏距离。尚未评估可懂度。`extended-lead.wav` 是音量匹配的主旋律，先 A 后 B。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。
