@@ -1,4 +1,11 @@
 {
+  "offlineSingingFinalEPhase": {
+    "branch": "develop",
+    "verifiedCommit": "1358b93c1de363baa6df1049864b15b769c139f3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_final_e_phase.py and check_final_e_range.py",
+    "checks": "60 paired phase probes repeated exactly. All five MIDI 56 cases reversed by phase. 22 prior range results and WAVs unchanged. Extra airflow filter rejected. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_phase.py clear-e phase then separate periodic harmonic motion and airflow in MIDI 57 releases"
+  },
   "offlineSingingFinalERange": {
     "branch": "develop",
     "verifiedCommit": "bf2e3d01d53e61ad8d01d886f233dc0f43918c64",

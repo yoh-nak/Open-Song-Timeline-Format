@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 声帯振動の位相と隣接音高
+
+develop `1358b93c1de363baa6df1049864b15b769c139f3` の[位相比較](../examples/sdk/offline-singing/first-hearing.md)で60組の測定値を再現、既存22組の結果とWAVも一致。MIDI 56の5条件全てで位相により増減が逆転。開放時の息にも一次ローパスを試したがMIDI 57の変化幅平均が2.46→2.53 dBに増えたため不採用。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_phase.py clear-e phase` からMIDI 57の周期成分と息を分離する。
+
 ## 2026-12-19 中間音域の /e/ と連続した息
 
 develop `bf2e3d01d53e61ad8d01d886f233dc0f43918c64` の[比較例](../examples/sdk/offline-singing/first-hearing.md)で語尾の連続した息に一次ローパスを適用。高低域比の変化幅は18組平均3.04→1.68 dB。13組で縮小、MIDI 56の5組で拡大。600 msと明示曲線付き850 msの4組は設定間で波形一致。2声部の差分合成も再確認。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_range.py clear-e sweep` の5組で隣接音高と声帯位相の影響を分ける。
