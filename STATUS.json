@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalMotion": {
+    "branch": "develop",
+    "verifiedCommit": "41efef77b5661bbc16ae561454928e9609a711ad",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --smooth-nasals",
+    "guide": "examples/sdk/offline-singing/nasal-motion.md",
+    "checks": "check_nasal_motion.py prepare, octave, verify, standalone CLI, edited vs fresh, combined modes, check_duet_nasals.verify, check_duet_bursts.verify, guide links and RMS levels.",
+    "result": "JA/ES duet Japanese no at nine semitones, 5 ms rises 5.59 to 3.25 and 6.64 to 4.11 dB. Octave no and edited ma stayed dry. Listening, external engines and real-time use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_motion.py motion-demo then examine sustained vowel beating after the release."
+  },
   "offlineSingingOralOpening": {
     "branch": "develop",
     "verifiedCommit": "a3222f12c90850db76ee75d93d4309de05ad6b0d",
