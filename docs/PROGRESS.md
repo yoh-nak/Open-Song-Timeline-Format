@@ -18824,3 +18824,7 @@ EBU Loudness test set v05 © EBUを使ったTech 3342の全6件が許容差±1 L
 WindowsでC++試験5件とWAV・レポート試験9件を通過し、48 kHzの従来出力と40件が完全一致した。44.1 kHzで独立した64倍FFT補間との差はCC0録音で0.005879 dB、パルス5件で最大0.137762 dBだった。
 
 Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの独立試験6件が通過した。オフラインの通常リバーブとReverse Reverbは別プロセスで復元後のPCMが一致し、旧デモとの差は最大でPCM24の1段階だった。リアルタイムの実ホスト試験は未実施。
+
+### 2026-12-20 · develop · Instrument DSP 0.25.0-rc.1
+
+基準 968fe37a1。sdk/instrument-dsp/keys.hpp に任意の倍音漸化式を追加。既定の計算とスコア仕様は維持。Windows 11 x64 MSVC で通常版と高速版の tests.cpp、demo.cpp、compare_render.cpp を実行。5 レート成功、WAV 30 件一致、32 音の連続 12 条件で最大絶対差 0。高速版の minimal_host.cpp、host_controls.cpp も成功。[WASAPI の計測](../sdk/instrument-dsp/FAST_SINE.ja.md) では 48 kHz 480 フレームの 32 音で中央値 1568.05 → 636.25 µs、超過 8 → 3 回。高速版でキュー空 2 回。8 音の超過は 1 → 4 回。DAW 実機と他 OS は未確認。公開保留。次は python tools/release_units.py instrument-dsp 0.25.0-rc.1 と空の場所での消費側検証。

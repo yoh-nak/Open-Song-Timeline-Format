@@ -2,3 +2,4 @@
 *.generated.setup
 *.obj
 *.exe
+/reference.bin

@@ -3777,6 +3777,15 @@
     "notRun": "External DAW comparison, host deadlines, new EBU run, full suite and other platforms. No OSTF file change.",
     "next": "Compare v1 reports from independent implementations and measure playback cost at fixed block sizes. Run python sdk/portable-dsp/examples/c-api/compare_loudness.py reference.json candidate.json"
   },
+  "instrumentDSP025Candidate": {
+    "version": "0.25.0-rc.1",
+    "branch": "develop",
+    "base": "968fe37a1",
+    "path": "sdk/instrument-dsp",
+    "checks": "MSVC x64 both render modes, 30 matching WAVs, 12 continuous comparisons, WASAPI 48 kHz 480 frames 8 and 32 voices",
+    "limits": "Deadline overruns and empty queue observed. No commercial DAW or other OS verified.",
+    "next": "Stage with tools/release_units.py instrument-dsp 0.25.0-rc.1 and verify the isolated consumer before publication approval."
+  },
   "instrumentDSP": {
     "receipt": "docs/releases/receipts/Keys-0.24.0.json",
     "version": "0.24.0",

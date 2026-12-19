@@ -1,4 +1,4 @@
-# Instrument DSP · Keys 0.24.0
+# Instrument DSP · Keys 0.25.0-rc.1
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
 
@@ -702,3 +702,25 @@ cl /nologo /EHsc /std:c++17 /W4 /O2 benchmark.cpp && benchmark.exe
 budget_us はフレーム数 ÷ サンプルレートをマイクロ秒に直した値です。p99_us は昇順の 297 番目、p99_pct はその値を予算で割った百分率、over_budget は予算を超えた回数です。OS の待ち時間を含む経過時間であり、CPU 使用率とは異なります。出力の検査失敗は終了コード 1、時間超過は測定値として報告します。
 
 [実測結果と制約](BENCHMARK.ja.md)
+
+## Keys 0.25.0-rc.1 · 連続再生と倍音の計算
+
+ホストに組み込む最小例は [minimal_host.cpp](minimal_host.cpp) と [host_example.hpp](host_example.hpp) です。初期化は再生前に一度行い、各ブロックを同じインスタンスに渡します。音量やペダル、再打鍵の状態はブロックをまたいで維持されます。
+
+- bool KeysHost::prepare(Config c) noexcept は整数レート 32000～192000 Hz、最大 1～512 フレーム、リリース枠再利用の有無を受け取ります。トラック 0・1 はパート 0、2・3 はパート 1 です。成功時に再生を開始します。
+- bool KeysHost::process(float* left, float* right, std::size_t n, const Event* events, std::size_t count) noexcept に別々の左右出力を渡します。位置は 0～n−1、イベントは最大 64 件。未準備、空ポインターの出力、範囲外の長さは false で書き込みません。演奏の失敗は false と無音を返します。
+- void KeysHost::stop() noexcept は即時リセットし、停止中のイベントを破棄します。bool KeysHost::start() noexcept は設定を再適用して再開します。呼び出しは直列に行ってください。
+
+[Keys](keys.hpp) の既定動作は 0.24.0 と同じです。最大発音時の処理を軽くするには、全翻訳単位で INSTRUMENT_KEYS_FAST_SINE を定義して再ビルドします。異なる定義を同じプログラムに混在させないでください。保存形式は変わりません。
+
+```mermaid
+flowchart LR
+    P[各音の位相 x] --> A[sin x と cos x]
+    A --> B[漸化式で第2～第6倍音を生成]
+    B --> C[帯域制限と個別減衰]
+    C --> D[音量包絡と合算]
+```
+
+基音から第 6 倍音までの周波数が整数倍であることを使い、sin((k+1)x) = 2 cos(x) sin(kx) − sin((k−1)x) で計算します。丸めの順序が変わるため、すべての演奏でのビット一致は保証しません。厳密に従来の位相計算を使う場合は定義を省略します。
+
+[通常版と高速版の測定](FAST_SINE.ja.md) · [以前のホスト試験と再現コマンド](HOST_REALTIME.ja.md) · [連続再生の検査](host_controls.cpp)

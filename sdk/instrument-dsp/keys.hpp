@@ -293,6 +293,29 @@ public:
                 const double voiceRatio = ratio*v.glide;
                 if (v.glideLeft) v.glide = --v.glideLeft ? v.glide*v.glideStep : 1.0;
                 double sample = 0;
+#ifdef INSTRUMENT_KEYS_FAST_SINE
+                // All six partials start in phase and share the pitch trajectory.
+                // sin((k+1)x) = 2 cos(x) sin(kx) - sin((k-1)x).
+                auto& base = v.tones[0];
+                const double step = base.step*voiceRatio;
+                const double twiceCos = 2*std::cos(base.phase);
+                double previous = 0, wave = std::sin(base.phase);
+                for (auto& t : v.tones) {
+                    // Gains decrease with harmonic number. Keep decaying
+                    // muted harmonics so a downward bend can bring them back.
+                    if (t.gain < 1e-12) break;
+                    if (t.step*voiceRatio < tau*.48) sample += wave*t.gain;
+                    t.gain *= t.decay;
+                    const double next = twiceCos*wave-previous;
+                    previous = wave;
+                    wave = next;
+                }
+                base.phase += step;
+                if (base.phase >= tau) {
+                    base.phase -= tau;
+                    if (base.phase >= tau) base.phase = std::fmod(base.phase,tau);
+                }
+#else
                 for (auto& t : v.tones) {
                     if (t.gain < 1e-12) continue;
                     const double increment = t.step * voiceRatio;
@@ -305,6 +328,7 @@ public:
                     }
                     t.gain *= t.decay;
                 }
+#endif
                 if (v.custom) {
                     const double value = sample * v.envelope.next();
                     if (v.envelope.done() || v.tones[0].gain < 1e-8) v.active = false;

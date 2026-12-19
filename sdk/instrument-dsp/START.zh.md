@@ -1,4 +1,4 @@
-# Keys 0.24.0 · 演奏双声部键盘编曲
+# Keys 0.25.0-rc.1 · 演奏双声部键盘编曲
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
 
@@ -14,3 +14,11 @@ cl /nologo /EHsc /std:c++17 /W4 /O2 demo.cpp && demo.exe
 Cmaj7 → Am7 → Fmaj7 → G7 · 48 kHz · PCM16 · 10 s
 
 三条轨道分配给两个声部，每个声部最多同时发出16个音。恢复设置后需重新发送演奏事件。暂不支持 GM 或 GM2，无法保证实时处理时限。
+
+在 0.25.0-rc.1 中，可在所有编译单元中定义 INSTRUMENT_KEYS_FAST_SINE，根据每个发音的正弦和余弦计算前六个谐波。默认仍为每个分音调用 std::sin。可能存在舍入差异，请按实际缓冲区设置测试。尚不保证 DAW 兼容性或实时性能。
+
+[C++17](minimal_host.cpp) · [A/B](compare_render.cpp) · [Windows](HOST_REALTIME.ja.md)
+
+```bat
+cl /nologo /EHsc /std:c++17 /W4 /O2 /DINSTRUMENT_KEYS_FAST_SINE minimal_host.cpp && minimal_host.exe
+```

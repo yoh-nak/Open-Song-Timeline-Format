@@ -1,3 +1,7 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
-Keys 0.24.0	Independent source	C++17 instrument::Keys prepare/start/stop/render; no binary ABI	Windows x64	MSVC console, 30 WAV comparisons, no DAW	Released; deadline overruns measured	keys.hpp
-Two-part keyboard	Independent source	C++17 SharedKeys, SharedSetup; no binary ABI	Windows x64	demo.cpp setup recall and MIDI, no hardware	Released; no GM/GM2 guarantee	shared_keys.hpp
+Keys 0.25.0-rc.1	Independent source	C++17 instrument::Keys prepare/start/stop/render, no binary ABI	Windows 11 x64 22621.4317	MSVC 2022 console, 30 WAV comparisons, no DAW	Candidate, no deadline guarantee	keys.hpp
+Two-part keyboard	Independent source	C++17 SharedKeys and SharedSetup 1-4, no binary ABI	Windows 11 x64 22621.4317	MSVC 2022 demo and host controls, no DAW	Candidate, GM and GM2 unsupported	shared_keys.hpp
+Harmonic recurrence	Independent source	C++17 INSTRUMENT_KEYS_FAST_SINE 0.25.0-rc.1	Windows 11 x64 22621.4317	32 voices, 12 continuous configurations, WASAPI shared 48 kHz 480 frames	Opt-in candidate, deadlines exceeded	FAST_SINE.ja.md
+Host integration	Reference example	C++17 KeysHost prepare/process/start/stop 0.25.0-rc.1	Windows 11 x64 22621.4317	MSVC 2022 minimal consumer and host_controls, no DAW	Example only	minimal_host.cpp
+Audio output	Reference example	C++17 WASAPI shared render example 0.25.0-rc.1	Windows 11 x64 22621.4317	Default shared endpoint, silent 48 kHz 480 frames 8/32 voices	Example only, queue empty observed	wasapi_host.cpp
+Timing harness	Reference example	C++17 continuous_host CLI 0.25.0-rc.1	Windows 11 x64 22621.4317	Prior 0.24 timing harness, no commercial DAW	Example only, coarse CPU accounting	continuous_host.cpp
