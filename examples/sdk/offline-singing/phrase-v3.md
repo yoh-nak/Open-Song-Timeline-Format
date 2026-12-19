@@ -1,0 +1,51 @@
+# OSTF 6.0.0 · offline-singing/0.2 · --phrase-v3
+
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted translations
+
+[Engine](continuous.py) · [Example](check_phrase_v3.py) · [v2](phrase-v2.md) · [Gaps](bilingual-gaps.md) · [Index](README.md)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_phrase_v3.py legato-demo
+~~~
+
+~~~text
+--phrase-v3 = --phrase-v2 --syllable-slide --vowel-blend --vowel-level
+
+なみのね、oía     /e/      /o/      /i/      /a/
+fall.ostf       69  ↘    67  ↘    64  ↘    62     lead MIDI
+rise.ostf       62  ↗    64  ↗    67  ↗    69     lead MIDI
+lower           −12      −12      −12      −12    semitones
+rest.ostf        10 ms gaps · v2 PCM = v3 PCM
+~~~
+
+| Maximum Δ dB per 5 ms · 30 ms Hann · v2 → v3 | fall | rise |
+| --- | ---: | ---: |
+| compact lead | 1.06 → 0.61 | 1.22 → 0.34 |
+| compact lower | 0.88 → 0.64 | 0.41 → 0.29 |
+| extended lead | 1.07 → 0.51 | 1.82 → 0.39 |
+| extended lower | 0.63 → 0.41 | 0.42 → 0.32 |
+
+## ja
+
+例示エンジンで母音の響きと音程を一緒に移すには、v1・v2と併用せずに `--phrase-v3` を指定する。既定値は変わらない。別の歌詞単位で異なる母音が隣り合い、両側に100 ms以上あり、指定ピッチカーブがない場合に、1〜12半音の音程差を滑らかにつなぐ。試聴には `fall-extended-duet.wav` と `rise-compact-lead.wav` などを使う。音量を合わせてv2、0.5秒の無音、v3の順に収録。
+
+表は各境界の60 ms前から20 ms後までの音量変化を測り、3境界の最大値を示す。24か所中20か所で減少し、/e/ → /o/ の4か所で増加した。10 msの矩形窓では低声で増加する例もある。発振位相から求めた1サンプルあたりの最大音程変化は200〜300セントから0.18セント未満になり、境界で目標音に到達。24か所で途中再開を確認。自然さと明瞭度は未試聴。
+
+## en
+
+Select only one phrase version. The optional v3 example combines pitch slides, vowel blending and level control without changing defaults. For distinct adjacent vowels in separate lyric units, the slide covers 1–12 semitones with at least 100 ms available on both sides and no authored pitch curve. Try `fall-extended-duet.wav` or `rise-compact-lead.wav`. Each plays RMS-matched v2, 0.5 s silence, then v3.
+
+The table takes the largest of three level steps measured from 60 ms before to 20 ms after each boundary. Steps decreased at 20 of 24 joins and increased at four /e/ → /o/ joins. Some lower-part steps also increased with 10 ms rectangular windows. The largest oscillator pitch step per sample fell from 200–300 cents to below 0.18 cent and reached the target at the boundary. All 24 resumes matched. Listening and intelligibility pending.
+
+## es
+
+Elige una sola versión. La opción v3 del ejemplo combina deslizamiento tonal, mezcla de vocales y control del nivel sin cambiar los valores predeterminados. Une vocales distintas de unidades consecutivas con 1–12 semitonos de diferencia, al menos 100 ms por lado y sin curvas explícitas. En `fall-extended-duet.wav` y `rise-compact-lead.wav` se escucha v2, 0,5 s de silencio y v3 con niveles RMS igualados.
+
+La tabla muestra el mayor cambio de nivel de las tres uniones entre 60 ms antes y 20 ms después de cada límite. Disminuyó en 20 de 24 uniones y aumentó en cuatro /e/ → /o/. Con ventanas rectangulares de 10 ms también hubo aumentos en la voz grave. El salto máximo del oscilador por muestra pasó de 200–300 a menos de 0,18 centésimas de semitono y alcanzó la nota objetivo en el límite. Coincidieron las 24 reanudaciones. Falta evaluar naturalidad e inteligibilidad de oído.
+
+## zh
+
+一次只选一个版本。示例选项 v3 同时启用滑音、元音混合与电平控制，默认设置不变。不同歌词单元的相邻元音不同时，若两侧各有至少 100 ms 且无指定音高曲线，可平滑连接相差 1–12 个半音的音符。`fall-extended-duet.wav` 和 `rise-compact-lead.wav` 先播放 v2，静音 0.5 秒后播放 v3，已匹配 RMS 电平。
+
+表格取三处边界前 60 ms 至后 20 ms 内的最大电平变化。24 处中有 20 处减小，4 处 /e/ → /o/ 增大。使用 10 ms 矩形窗时部分低声部也有增大。振荡器每个采样点的最大音高变化从 200–300 音分降至 0.18 音分以下，并在边界达到目标音高。24 处断点续合成结果一致。自然度和清晰度尚待试听。

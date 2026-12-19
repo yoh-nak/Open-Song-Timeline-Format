@@ -56,6 +56,8 @@
 
 [二行の歌唱 / Two sung lines / Dos frases cantadas / 两行演唱](phrase-v1.md)
 
+[連続母音のレガート / Connected vowels / Vocales ligadas / 连续元音的连唱](phrase-v3.md)
+
 [三行の混在歌唱 / Three bilingual lines / Tres frases bilingües / 三句双语演唱](phrase-v2.md) · [母音の強弱 / Vowel levels / Nivel de las vocales / 元音强弱](phrase-level.md) · [歌唱アクセント / Sung accents / Acentos cantados / 歌唱重音](accent-host.md) · [休符前の息遣い / Breath before rests / Aire antes de pausas / 休止前的气声](breath-tail.md) · [曲末のビブラート / Final vibrato / Vibrato final / 末音颤音](smooth-cadence.md) · [高音の語尾 / High vowel endings / Finales agudos / 高音收尾](close-tail.md) · [「む」の立ち上がり / Vowels after m / Vocales tras m / m 后的元音](nasal-core.md)
 
 [瑠璃いろの mar · 歌声切替 / Voice switch / Cambio de voz / 切换歌声](ruri.md)
