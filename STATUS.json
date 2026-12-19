@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBackExit": {
+    "branch": "develop",
+    "verifiedCommit": "658e28ea401018fc06efd237d8798922cebc0b5d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py exitRamp and check_back_exit.py",
+    "guide": "examples/sdk/offline-singing/rounded-line.md",
+    "checks": "check_back_exit.py, check_back_arrival.py and check_back_step.py passed. Unequal intervals gave 19 lower, 3 unchanged and 2 higher exit ranges (up to +0.035 dB). All 24 normalized spectra closer to held u than i. Center pitch, resume, chorus reuse and partial mix verified. Intelligibility, external products and real-time operation untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_back_exit.py exit-demo then compare short vowel spectra before consonant onsets in mixed lyrics."
+  },
   "offlineSingingBackArrival": {
     "branch": "develop",
     "verifiedCommit": "d8aa35f35ead8c70962de926e08f686bcae17604",
