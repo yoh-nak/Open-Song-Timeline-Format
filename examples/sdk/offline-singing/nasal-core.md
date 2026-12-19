@@ -2,12 +2,13 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_nasal_core.py) · [A4–A5](check_nasal_register.py) · [Engine](continuous.py) · [Release](close-tail.md) · [Index](README.md)
+[Example](check_nasal_core.py) · [A4–A5](check_nasal_register.py) · [20–200 ms](check_nasal_bend.py) · [Engine](continuous.py) · [Release](close-tail.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_nasal_core.py nasal-demo
 python examples/sdk/offline-singing/check_nasal_register.py register-demo
+python examples/sdk/offline-singing/check_nasal_bend.py bend-demo
 ~~~
 
 ~~~text
@@ -32,12 +33,28 @@ F0 ramp B             |---------------| 15.6 ms
 | compact-unrounded | ɯ | −20.60 → −18.64 | −15.60 → −12.67 | +0.38 |
 | compact | ɯ → u | −18.54 → −16.31 | −12.03 → −10.70 | +0.78 |
 
-`--nasal-core` · requires `--nasal-m --nasal-blend --close-support` · `stateFormat` + `+nasal-core/1` · `engineId` suffix `-nasalcore2/1`
+`--nasal-core` · requires `--nasal-m --nasal-blend --close-support` · `stateFormat` + `+nasal-core/1` · `engineId` suffix `-nasalcore3/1`
+
+~~~text
+bend-demo/60/extended.wav           −100 cents ↗ D5    A → 0.5 s → B
+bend-demo/60/compact-unrounded.wav  +100 cents ↘ D5    A → 0.5 s → B
+A, B + --short-close-support · 110 → 75 BPM
+~~~
+
+| ms | Δ F0 ↗ dB | Δ F0 ↘ dB | Δ RMS ↗ dB | Δ RMS ↘ dB |
+|---|---:|---:|---:|---:|
+| 20 | 0 | 0 | 0 | 0 |
+| 40 | 0.955 | 1.221 | 0.153 | 0.198 |
+| 60 | 2.758 | 3.977 | 0.499 | 0.605 |
+| 100 | 1.831 | 3.613 | 0.318 | 0.367 |
+| 200 | 1.740 | 3.638 | 0.320 | 0.355 |
 
 <a id="ja"></a>
 ## 日本語
 
-「む」の先行する /m/ に続き、同じノートの頭で /ɯ/ または /u/ の基音を早く立ち上げます。ピッチカーブのない母音で、A4からD5、60から100ミリ秒にかけて補正を強めます。表は指定音高の成分を10ミリ秒ずつ測った値です。A4と子音の波形、声帯パルスの位相は一致しました。母音から再開しても全体合成と一致します。
+「む」の先行する /m/ に続き、同じノートの頭で /ɯ/ または /u/ の基音を早く立ち上げます。母音の開始音高と長さに応じて、A4からD5、60から100ミリ秒にかけて補正を強めます。表は指定音高の成分を10ミリ秒ずつ測った値です。A4と子音の波形、声帯パルスの位相は一致しました。母音から再開しても全体合成と一致します。
+
+短音用の `--short-close-support` 併用時は24〜60ミリ秒で補正を強めます。2番目の表は冒頭10ミリ秒を声帯パルスの位相に沿って測った基音成分と RMS の変化です。ノートの前半で上下からD5に到達します。100ミリ秒の主声部の開始を−100から−50セントへ編集し、下声部を再利用したミックスが全体合成と一致しました。
 
 compact の代替には日本語用の明示マップを使います。最初の20ミリ秒で測った第3倍音と第2倍音の比は、原音と代替音の間で10.55 dBから10.66 dBの差になりました。聴き分けや自然さは未評価です。
 
@@ -46,7 +63,9 @@ compact の代替には日本語用の明示マップを使います。最初の
 <a id="en"></a>
 ## English
 
-After an anticipated /m/, bring in the fundamental of /ɯ/ or /u/ earlier at the same note’s onset. For unbent vowels the effect grows from A4 to D5 and from 60 to 100 ms. The table projects the scored frequency over 10 ms windows. A4 audio, consonant samples and pulse phase matched. Resuming at the vowel reproduced the full render’s suffix.
+After an anticipated /m/, bring in the fundamental of /ɯ/ or /u/ earlier at the same note’s onset. The effect grows with the starting pitch and duration from A4 to D5 and from 60 to 100 ms. The table projects the scored frequency over 10 ms windows. A4 audio, consonant samples and pulse phase matched. Resuming at the vowel reproduced the full render’s suffix.
+
+With `--short-close-support`, the duration ramp spans 24–60 ms. Table 2 measures the first 10 ms using projection onto glottal phase and RMS. Both bends reach D5 halfway through the note. Editing the 100 ms lead from −100 to −50 cents at onset reused the lower voice and matched a fresh mix byte for byte.
 
 Compact uses an explicit Japanese map. The difference in H3/H2 between native and mapped vowels over the first 20 ms changed from 10.55 to 10.66 dB. Perceived distinction and naturalness remain untested.
 
@@ -55,7 +74,9 @@ Two power followers with a roughly 4 ms time constant limit the added energy. Ac
 <a id="es"></a>
 ## Español
 
-Tras la /m/ anticipada, la fundamental de /ɯ/ o /u/ entra antes al comienzo de la misma nota. Sin curva de altura, la intensidad del ajuste aumenta de la4 a re5 y de 60 a 100 ms. La tabla mide la componente de la frecuencia escrita en ventanas de 10 ms. Coincidieron las muestras de la4, la consonante y la fase de los pulsos. Reanudar desde la vocal reprodujo el tramo final completo.
+Tras la /m/ anticipada, la fundamental de /ɯ/ o /u/ entra antes al comienzo de la misma nota. Según la altura inicial y la duración, la intensidad del ajuste aumenta de la4 a re5 y de 60 a 100 ms. La tabla mide la componente de la frecuencia escrita en ventanas de 10 ms. Coincidieron las muestras de la4, la consonante y la fase de los pulsos. Reanudar desde la vocal reprodujo el tramo final completo.
+
+Con `--short-close-support`, el ajuste crece entre 24 y 60 ms. La segunda tabla mide la componente proyectada sobre la fase glótica y el RMS en los primeros 10 ms. Ambas curvas llegan a re5 a mitad de la nota. Al cambiar el inicio de la voz principal de −100 a −50 cents en la nota de 100 ms, se reutilizó la segunda voz y la mezcla coincidió con la síntesis completa.
 
 Compact usa un mapa explícito para japonés. La diferencia de H3/H2 entre las vocales original y aproximada en los primeros 20 ms pasó de 10,55 a 10,66 dB. Falta evaluar la distinción auditiva y la naturalidad.
 
@@ -64,7 +85,9 @@ Se compara la potencia con y sin adelanto con una constante de unos 4 ms para li
 <a id="zh"></a>
 ## 简体中文
 
-在提前发出的 /m/ 之后，让同一音符起点的 /ɯ/ 或 /u/ 基频成分更早增强。对于没有音高曲线的元音，调整力度从 A4 到 D5、从 60 到 100 毫秒逐渐增强。表中按 10 毫秒窗口测量指定频率的分量。A4 波形、辅音采样和声门脉冲相位保持一致。从元音恢复合成所得的尾段与完整合成一致。
+在提前发出的 /m/ 之后，让同一音符起点的 /ɯ/ 或 /u/ 基频成分更早增强。根据元音的起始音高和时长，调整力度从 A4 到 D5、从 60 到 100 毫秒逐渐增强。表中按 10 毫秒窗口测量指定频率的分量。A4 波形、辅音采样和声门脉冲相位保持一致。从元音恢复合成所得的尾段与完整合成一致。
+
+同时使用 `--short-close-support` 时，调整力度在 24–60 毫秒之间逐渐增加。第二张表列出前 10 毫秒按声门脉冲相位投影的基频分量和 RMS 的变化。两条曲线都在音符中点到达 D5。将 100 毫秒主声部的起点从 −100 改为 −50 音分后，复用下声部的混音与完整合成逐字节一致。
 
 compact 使用明确的日语映射。前 20 毫秒内，原元音与替代元音的第三与第二谐波之比的差距从 10.55 dB 变为 10.66 dB。听觉辨识度和自然度尚未评估。
 

@@ -38,7 +38,7 @@ def verify(root):
             old, new = [j for j, _, _ in jobs]
             assert old["sourceSha256"] == new["sourceSha256"] == digest
             assert new["notes"][-1]["midi"] == midi
-            assert new["capabilities"]["engineId"].endswith("-nasalcore2/1")
+            assert new["capabilities"]["engineId"].endswith("-nasalcore3/1")
             assert all(old[k] == new[k] for k in ("notes", "units", "phonemes", "pcm", "pitchCurves"))
             assert new["phonemes"][-1]["symbol"] == ("u" if tag else "ɯ")
             start = new["phonemes"][-1]["startFrame"]-new["pcm"]["startFrame"]

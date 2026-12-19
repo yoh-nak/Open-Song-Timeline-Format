@@ -3038,9 +3038,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             core_advance = 0.
             core_dry = core_wet = 0.
             if (nasal_core and history[core_index] and symbol in ("ɯ", "u")
-                    and start == close_start == note["startFrame"] and curve is None
+                    and start == close_start == note["startFrame"]
                     and event.get("namespace") is None):
-                core_advance = .48*_ease((note["midi"]-69)/5.)*_ease((stop-start-.060*RATE)/(.040*RATE))
+                # Fix the ramp length at the authored arrival pitch. The resonator
+                # and its lift still track each frame, even across a later bend.
+                arrival = note["midi"]+(curve["points"][0]["value"]/100 if curve else 0.)
+                length = (stop-start)/RATE
+                amount = (_ease((length-.024)/.036) if caps.get("shortCloseSupport")
+                          else _ease((length-.060)/.040))
+                core_advance = .48*_ease((arrival-69)/5.)*amount
             entry_support = (air_weight*_ease((source[1]-1200)/500.)
                              if onset and caps.get("voicedEntry") else 0.)
             after_sh = sh_entry and history[palatal_index] == 2 and symbol == "i"
@@ -4220,7 +4226,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     history[tail_index] = depth
         if nasal_core:
             history[core_index] = int(nasal_mix and opening and symbol == "m"
-                                      and next_symbol in ("ɯ", "u") and curve is None
+                                      and next_symbol in ("ɯ", "u")
                                       and event.get("namespace") is None and stop == note["startFrame"]
                                       and following["startFrame"] == stop and following["unit_id"] == event["unit_id"]
                                       and following["resolvedNoteId"] == note["id"])
@@ -5576,7 +5582,7 @@ if __name__ == "__main__":
         caps = dict(caps, fricativeLevel=True,
                     engineId=caps["engineId"].removesuffix("/1") + "-friclevel/1")
     if args.nasal_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcore2/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcore3/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nasal-core/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
