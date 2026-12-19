@@ -1,4 +1,11 @@
 {
+  "offlineSingingBendOnset": {
+    "branch": "develop",
+    "verifiedCommit": "24e108c3db272366f3fee9f70bd800f97f47008a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py, check_bend_onset.py and phrase-v7.md. Explicit onset with curve vibrato exit, example only.",
+    "checks": "Reproduced silent vibrato on a 350 ms uncurved hold. Eight new renders, --verify, 50/100/200 ms split replay, two profiles, bend pitch probes, full lead plus reused lower vs fresh, check_curve_vibrato_exit.py, check_vibrato_onset.py --verify, links and diff. No partial lead on this edit, listening, external engine, realtime or conversion checks.",
+    "next": "Run check_bend_onset.py OUT --verify. Exercise a later pitch edit on a longer mixed-language phrase to verify partial lead replay across a bend."
+  },
   "offlineSingingVibratoOnset": {
     "branch": "develop",
     "verifiedCommit": "a6a9437ac181ea84fd1e6cf8b8d0e68d0598e3bb",

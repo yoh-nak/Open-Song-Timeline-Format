@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 24e108c3d · カーブ間の短い持続音
+
+OSTF 6.0.0 offline-singing/0.2 [指定開始とカーブ間の持続音](../examples/sdk/offline-singing/phrase-v7.md)。開始100 msでも260 ms基準の残り時間で揺れが消える現象を compact で再現し、指定時刻を使うよう修正。350 msの母音を50、100、200 msで分割して両歌手で再開一致。8レンダーと再検証、従来のカーブ終了試験、開始時刻の回帰試験に成功。カーブ編集は上声全体と下声再利用で全体再合成と一致。聴感、変換、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_bend_onset.py OUT --verify` 後、長い混在言語の後半を編集して上声部分再合成を確認。
+
 ### 2026-12-20 · develop · a6a9437ac · 持続母音のビブラート開始
 
 OSTF 6.0.0 offline-singing/0.2 [--vibrato-onset-ms](../examples/sdk/offline-singing/phrase-v7.md) は自動ビブラートの立ち上がりを100～360 msで指定。省略時は従来の自動設定。日仏二重唱の /i/ で260→160 msにすると前半11窓の音程標準偏差は上声約1.19、下声0.72～0.75 cent。8レンダー、開始・深さの再検証、旧4声部、分割、再開、編集差分、0%と指定カーブ、CLI両端値を確認。試聴、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vibrato_onset.py OUT --verify` 後にカーブ直後の短いノートから続く持続音を検証。
