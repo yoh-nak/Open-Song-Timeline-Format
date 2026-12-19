@@ -25,7 +25,7 @@ def verify(args):
     root, direction, name = args
     command = COMPACT if name == "compact" else EXTENDED
     caps = capabilities(command+["--phrase-v3"])
-    assert "vowellevel3" in caps["engineId"]
+    assert "vowellevel4" in caps["engineId"]
     for shift in (0, -3, 3):
         data = json.loads(score(direction))
         for track in data["tracks"]:

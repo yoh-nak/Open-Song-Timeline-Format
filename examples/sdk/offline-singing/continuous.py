@@ -1865,7 +1865,37 @@ def _level_vowel_slide(audio, end, duration, glide):
         struct.pack_into("<h", audio, 2*(start+i), max(-32768, min(32767, value)))
 
 
-def _level_e_to_o(audio, end, duration, glide):
+def _ease_rising_o(audio, end, midi, strength):
+    """Distribute a late rise across the approach without reading into /o/."""
+    ms = RATE//1000
+    period = round(RATE/(440*2**((midi-69)/12)))
+    if not 1 <= period <= 10*ms:
+        return
+    x = struct.unpack_from(f"<{50*ms}h", audio, 2*(end-50*ms))
+
+    def level(window):
+        return 10*math.log10(1+sum(y*y for y in window)/len(window))
+
+    # The fixed Hann window can miss the last cycle at a low pitch.
+    # Ignore a rebound if the overall envelope is still falling.
+    last = level(x[-period:])
+    # Leave near-level joins alone even if one cycle happens to be weak.
+    contrast = last-level(x[:30*ms])
+    rise = (last-level(x[-2*period:-period])-.04)*_ease((contrast-.2)/.15)
+    if rise <= 0 or last < 40:
+        return
+    gain = strength*min(.5, rise, 20*math.log10(32767/max(map(abs, x))))
+    if gain <= 0:
+        return
+    span = 40*ms
+    for i in range(1, span-1):
+        t = i/(span-1)
+        amount = gain*_ease(t/.75)*_ease((1-t)/.25)
+        value = round(x[i-span]*10**(amount/20))
+        struct.pack_into("<h", audio, 2*(end-span+i), value)
+
+
+def _level_e_to_o(audio, end, duration, glide, interval, destination):
     """Ease level reversals as /e/ rounds into /o/ without reading past the join."""
     ms = RATE//1000
     strength = _ease((duration-120*ms)/(60*ms))*_ease((glide-32*ms)/(12*ms))
@@ -1900,6 +1930,8 @@ def _level_e_to_o(audio, end, duration, glide):
         gain = gains[k]+(gains[k+1]-gains[k])*_ease(rem/(span-1))
         value = round(x[8*ms+i]*10**(gain/20))
         struct.pack_into("<h", audio, 2*(start+i), max(-32768, min(32767, value)))
+    if interval > 0:
+        _ease_rising_o(audio, end, destination, strength)
 
 
 def _tame_overlap(audio, end, length, amount):
@@ -4226,7 +4258,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("vowelSlideLevel") and glide and event["unit_id"] != following["unit_id"]:
                 _level_vowel_slide(audio, stop-origin, stop-start, glide)
                 if symbol == "e" and next_symbol == "o":
-                    _level_e_to_o(audio, stop-origin, stop-start, glide)
+                    _level_e_to_o(audio, stop-origin, stop-start, glide, interval,
+                                  notes[following["resolvedNoteId"]]["midi"])
         if symbol == "s" and caps.get("sFlow") and event.get("namespace") is None:
             _smooth_s_body(audio, start-origin, stop-start)
         if s_release and caps.get("sReleaseBalance"):
@@ -5507,7 +5540,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-roundedlevel/1",
                     roundedLevel=True)
     if args.vowel_level:
-        suffix = "-vowellevel3/1" if args.syllable_slide else "-vowellevel/1"
+        suffix = "-vowellevel4/1" if args.syllable_slide else "-vowellevel/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, vowelLevel=True)
         if args.syllable_slide:
             caps["vowelSlideLevel"] = True
