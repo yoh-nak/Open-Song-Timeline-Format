@@ -396,6 +396,54 @@ def short_balance(left, right, jobs):
     return out, dict(format="short-unison-preview/1", regions=regions)
 
 
+def sustain_level(left, right, jobs):
+    """Apply one gain per aligned vowel, keeping the phase and blend fixed."""
+    from duet_preview import _aligned
+    _aligned(left, right, jobs)
+    out = [(x+y)//2 for x, y in zip(left, right)]
+    origin = jobs[0]["pcm"]["startFrame"]
+    first, second = (_sustains(job, minimum=14400) for job in jobs)
+    regions = []
+    for key in sorted(first.keys() & second.keys()):
+        start, stop, symbol, midi = key
+        a, b = start-origin, stop-origin
+        row = dict(startFrame=start, endFrame=stop, symbol=symbol, midi=midi,
+                   eventGroups=[first[key], second[key]], mode="unchanged", gainDb=0.)
+        regions.append(row)
+        # Keep the changing attack and breath tail out of the estimate.
+        # Require both parts in every window. Never amplify a deep null.
+        offsets = []
+        for t in range(a+4800, b-4800-1920+1, 480):
+            xx = sum(x*x for x in left[t:t+1920])
+            yy = sum(y*y for y in right[t:t+1920])
+            mixed = sum(v*v for v in out[t:t+1920])
+            if min(xx, yy, mixed) < 1920*100**2:
+                row["mode"] = "insufficient-energy"
+                break
+            offsets.append(10*math.log10(4*mixed/(xx+yy)))
+        if row["mode"] == "insufficient-energy":
+            continue
+        offsets.sort()
+        upper = offsets[math.ceil(.8*len(offsets))-1]
+        row.update(windows=len(offsets), upperDb=upper, minimumDb=offsets[0])
+        if offsets[0] < -6:
+            row["mode"] = "deep-cancellation"
+            continue
+        # A passing dip cannot trigger a boost. Taper short gates near
+        # 300 ms and leave at least 0.2 dB below the reference at P80.
+        room = min(1., (b-a-14400)/4800, (offsets[0]+6)/2)
+        peak = max(map(abs, out[a:b]))
+        headroom = 20*math.log10(32767/peak)
+        gain = room*room*(3-2*room)*min(2., -upper-.2, headroom)
+        if gain <= 0:
+            continue
+        row.update(mode="lift", gainDb=gain)
+        for i in range(a+960, b-960):
+            t = min(1., (min(i-a, b-1-i)-960)/3840)
+            out[i] = round(out[i]*10**(gain*t*t*(3-2*t)/20))
+    return out, dict(format="sustain-level-preview/1", regions=regions)
+
+
 def phrase_balance(left, right, jobs):
     """Apply independent decisions to matching vowels inside a connected duet."""
     lead, lower = jobs

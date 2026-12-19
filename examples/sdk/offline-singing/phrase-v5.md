@@ -77,6 +77,27 @@ py -3 examples/sdk/offline-singing/check_mi_arrival.py mi-lines
 - Español · Si la voz sobresale al abrir los labios en «mi», se atenúa hasta 2 dB desde 24 ms antes hasta 30 ms después del inicio de /i/. El audio de なみ quedó idéntico en esta canción. Requiere `--phrase-v5`, añade 88 ms de anticipación y agrega `+mi-arrival/1` al formato de reanudación. Falta evaluar la naturalidad.
 - 简体中文 · “mi” 开唇时声音过强，则从 /i/ 起音前 24 毫秒到起音后 30 毫秒最多衰减 2 dB。本例中「なみ」的波形保持不变。需要 `--phrase-v5`，额外前瞻 88 毫秒，续算格式增加 `+mi-arrival/1`。听感尚未评估。
 
+## そら · 青 · --sustain-level
+
+[A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_sustain_level.py duet-lines
+py -3 examples/sdk/offline-singing/duet_preview.py duet-lines/new --sustain-level
+```
+
+| Minimum relative mix power (dB) · 40 ms windows, 10 ms step | extended lead A → B | compact lead A → B |
+|---|---:|---:|
+| そら · /a/ | −1.165 → −0.716 | −1.575 → −1.020 |
+| 青 · /o/ | −1.548 → −0.687 | −1.889 → −0.892 |
+
+`10 log10(4 × sum(mix²) / sum(lead² + lower²))` · 48 kHz · RMS-matched A/B `extended-duet.wav` / `extended-ending.wav`
+
+- 日本語　同じ音高・時刻・母音が重なる二声の試聴用です。両端 100 ms を除いて測り、80 パーセンタイルが −0.2 dB 未満なら、区間ごとに最大 2 dB 補います。最初と最後の 20 ms は元のままです。強い打ち消しや指定カーブは対象外です。位相や元の声部は変更しません。聴感は未評価です。
+- English · This preview matches two voices by pitch, timing and vowel. Exclude 100 ms at each end for measurement. If the 80th percentile is below −0.2 dB, apply up to 2 dB per region, leaving the outer 20 ms dry. Deep cancellation and written bends are excluded. Phase and source stems stay unchanged. Listening remains open.
+- Español · La escucha previa compara dos voces con la misma altura, tiempos y vocal. Se excluyen 100 ms en cada extremo al medir. Si el percentil 80 es inferior a −0,2 dB, se añaden hasta 2 dB por región y se conservan los 20 ms de cada extremo. Se excluyen cancelaciones profundas y curvas escritas. Se mantienen la fase y las pistas originales. Falta evaluar la naturalidad.
+- 简体中文 · 试听时匹配音高、时刻和元音相同的两个声部。测量时去掉两端各 100 毫秒。若第 80 百分位低于 −0.2 dB，每段最多提升 2 dB，保留首尾各 20 毫秒。严重抵消和已有音高曲线的片段不处理。相位与原始分轨保持不变。听感尚未评估。
+
 ## ja
 
 「なみのね、oía」「no me iré、あのそら」「mi mano、あの青」の順に、`extended-lead.wav` で主旋律、`extended-full.wav` で二声を比較できます。前半が A、後半が B です。
