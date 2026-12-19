@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 短い /z/ に入る前後の音量
+
+develop 394629e0d の [比較例](../examples/sdk/offline-singing/wind-song.md) で check_wide_z.py が通過。Extended の46.875 msで全体の振れ幅は9.02→7.22 dB。試作でPCM情報を上書きした不具合を修正し、3音源63条件で音程とPCM情報を確認。補正あり15条件で幅が縮小、残り48条件はPCM一致。途中再開と編集後のミックスも一致。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py brief-z-next を基準に周辺音域で摩擦音と母音の強さを調べる。
+
 ## 短い /z/ での音程の飛び
 
 develop ae3eb4c1b の [比較例](../examples/sdk/offline-singing/wind-song.md) で check_wide_z.py が通過。14半音下降で48 msの入りに残っていた7半音の飛びを修正。3音源、着地3音、先行7通りで声帯音源の最大変化は1サンプル0.013半音未満。途中再開も一致。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py short-z-next で46.875 msの区間全体の音量幅が7.98→9.02 dBになった原因を調べる。

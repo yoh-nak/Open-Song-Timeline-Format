@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBriefZLevel": {
+    "branch": "develop",
+    "verifiedCommit": "394629e0d6c13b018f941e0f3337afbbf88fefb8",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --wide-z-slide, check_wide_z.py and wind-song.md",
+    "checks": "check_wide_z.py passed. 63 pitch and PCM descriptor checks. 15 smaller ranges, 48 unchanged buffers. Matched short-level.wav 9.02 to 7.22 dB. Resume and mix checks passed. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py brief-z-next then compare adjacent registers and assess the friction-to-vowel balance."
+  },
   "offlineSingingShortZPitch": {
     "branch": "develop",
     "verifiedCommit": "ae3eb4c1b9140a93b79a82b4116b44298be9269c",
