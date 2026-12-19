@@ -330,6 +330,8 @@
 
 [音程が動く /i/ と /u/ の比較 / Pitch steps on i–u / Cambios de altura en i–u / i–u 变音衔接](check_back_step.py)
 
+[歌詞を通した下降 / Descending in context / Descenso en contexto / 连唱下行](check_back_arrival.py)
+
 [「く」の母音 ɯ / Unrounded vowel / Vocal no redondeada / 非圆唇元音](unrounded-ku.md)
 
 [撥音から有声破裂音へ / Nasal to stop / Nasal a oclusiva / 拨音到浊塞音](mora-stop.md)

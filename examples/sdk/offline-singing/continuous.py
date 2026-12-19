@@ -2536,6 +2536,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     f2 = min(source[1], incoming[1])
                     margin = .8*f2-hz_at_join
                     amount = _ease(margin/100.)
+                    if (symbol == "i" and small_step and -200 <= interval < 0
+                            and caps.get("backArrival")):
+                        # A descending glide can land just below the /u/ ceiling.
+                        # Retain some support through the approach, then
+                        # fade it out as the fundamental reaches the ceiling.
+                        amount = max(amount, .62*_ease(margin/5.))
                     if symbol == "u" and small_step:
                         # Follow the departing glide into the higher /i/ bank.
                         amount = 1.
@@ -4680,6 +4686,8 @@ if __name__ == "__main__":
                 if args.syllable_slide:
                     caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backslide/1",
                                 briefBackSlide=True)
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-arrival/1",
+                                backArrival=True)
     if args.close_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
                     closeReattack=True)
