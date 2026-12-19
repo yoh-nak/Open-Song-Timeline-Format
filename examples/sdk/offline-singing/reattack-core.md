@@ -70,3 +70,33 @@ Extended usa /i y i/ y compact usa /i i i/. En ambas voces, dos reanudaciones y 
 colour.wav 的两段使用相同的音高处理。请对比 /y/ 变为 /i/ 的时刻。repeatcore2 引擎将过渡限制在最后三分之一内，不复用原 repeatcore 合成结果。表中为音色与音量的变化范围，尚未评估听觉上的元音辨识度。
 
 extended 使用 /i y i/，compact 使用 /i i i/。两位歌手在两个边界恢复合成及将第三音降低半音后的增量合成均与完整合成一致。表中数据来自五种语言 IPA 测试示例的主声部。尚未评估听感、发音准确度、自动注音、外部引擎、格式转换和实时运行。
+
+## 片側の音程移行 / One moving interval / Un intervalo móvil / 单侧变音
+
+[Example](check_single_slide.py) · [Engine](continuous.py) · repeatcore4
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_single_slide.py slide-demo
+~~~
+
+~~~text
+in.ostf     sí 61 ↗ 雨 68 → y 68
+out.ostf    sí 68 → 雨 68 ↘ y 61
+in.wav / out.wav · RMS matched · 50 ms · extended
+0.30 s · repeatcore3 control     1.40 s · repeatcore4
+20 ms Hann · 5 cents · t = −10, −6, 0, +6, +10 ms
+MIDI         max |cents| · 50 ms     62.5 ms
+61 68 68                 85 → 25     45 →  0
+75 68 68                 70 → 20     35 →  0
+68 68 61                 75 → 25     55 → 10
+68 68 75                 65 → 15     60 → 10
+~~~
+
+日本語 · 片側が同音でも、歌い直しに挟まれた母音の中央3分の1を本来の音程に保ちます。「雨」の中央付近で推定した音程と MIDI 68 の差の最大値です。旧キャッシュは無効です。自然さの聴感評価は未実施です。
+
+English · With one level interval, the middle third between marked reattacks now holds the written pitch. Values are peak estimated deviations from MIDI 68 near the center of 雨. Old renders are invalidated. Naturalness awaits listening tests.
+
+Español · Aunque dos notas sean iguales, el tercio central entre reataques mantiene el tono escrito. Se indica la desviación máxima estimada respecto a MIDI 68 cerca del centro de 雨. Se invalida la caché anterior. Falta evaluar la naturalidad de oído.
+
+简体中文 · 即使一侧音高不变，两次标记的重新起音之间也会在中间三分之一保持原音高。表中为“雨”中心附近相对 MIDI 68 的最大估计偏差。旧缓存失效。尚未试听评估自然度。

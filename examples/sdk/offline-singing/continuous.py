@@ -2668,10 +2668,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         out_half = min(out_room//2, _slide_half(outgoing, wide_slide))
         in_half = min(in_room//2, _slide_half(incoming_cents, wide_slide))
         core_ratio = 1.
-        if incoming_cents and outgoing and caps.get("reattackCore"):
-            # Reserve the middle third for the written note. A single
-            # slide still uses its full ramp on the outside syllable.
-            core_ratio = min(1., (stop-start)*2/(3*(in_half+out_half)))
+        if repeat_in and repeat_out and caps.get("reattackCore"):
+            # A level neighbour still marks a syllable boundary. Keep
+            # the moving side out of the middle third in that case too.
+            if incoming_cents and outgoing:
+                core_ratio = min(1., (stop-start)*2/(3*(in_half+out_half)))
+            elif incoming_cents or outgoing:
+                moving_half = in_half if incoming_cents else out_half
+                core_ratio = min(1., (stop-start)/(3*moving_half))
         fall_repeat = out_room*24//100
         rise_repeat = in_room*32//100
         for frame in range(start, stop + (tail if stop == end else 0)):
@@ -4363,7 +4367,7 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
     if args.reattack_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore3/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore4/1",
                     reattackCore=True, reattackVowelCore=True)
     if args.brief_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
