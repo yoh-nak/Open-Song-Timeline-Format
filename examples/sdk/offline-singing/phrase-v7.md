@@ -146,6 +146,29 @@ Español · Reduzca la amplitud del vibrato automático por voz. Al 0% se conser
 
 简体中文 · 可按声部减小自动颤音幅度。设为 0% 时仍保留独立的句尾音高下降，并保留指定音高曲线。测量使用与相位比较相同的 35 个点。60% 仅用于本例。尚未试听。
 
+## --vibrato-onset-ms MS
+
+[Test](check_vibrato_onset.py) · requires `--vibrato` · integer 100–360 ms · A = automatic (260 ms here) → B = 160 ms · lower `--vibrato-phase -60 --vibrato-depth 60`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_vibrato_onset.py onset-test
+py -3 examples/sdk/offline-singing/check_vibrato_onset.py onset-test --verify
+```
+
+| WAV | Lead / lower | Early pitch SD · lead (cent) | Early pitch SD · lower (cent) |
+|---|---|---|---|
+| `ending-ab.wav` | compact / extended | 0.071 → 1.192 | 0.079 → 0.750 |
+| `ending-swap-ab.wav` | extended / compact | 0.077 → 1.191 | 0.060 → 0.724 |
+
+日本語 · 自動ビブラートが有効な母音で、揺れ始めを指定できます。指定時は自動タイミングに優先し、ピッチカーブのない持続母音の開始から数えます。十分に長い音では480 msで深さの立ち上がりが終わります。表は最後の /i/ の140～240 msから10 msごとに開始する11窓で測った音程の標準偏差です。聴感は未評価です。
+
+English · Override automatic timing on eligible vowels. Count from the first uncurved vowel in a sustain. On sufficiently long notes the depth ramp still ends at 480 ms. Early pitch SD uses 11 windows starting every 10 ms from 140 to 240 ms into the last /i/. Listening is pending.
+
+Español · El inicio indicado sustituye al automático y se cuenta desde la primera vocal sostenida sin curva de tono. En notas suficientemente largas la profundidad termina de crecer a los 480 ms. La desviación típica se mide en 11 ventanas que empiezan cada 10 ms entre 140 y 240 ms desde el inicio de la /i/ final. Falta la escucha.
+
+简体中文 · 指定值优先于自动时机，从持续音中首个没有音高曲线的元音开始计时。音符足够长时，颤音深度仍在 480 ms 时结束增长。表中音高标准差取自末尾 /i/ 开始后 140 至 240 ms 内每隔 10 ms 起始的 11 个窗口。尚未试听。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。

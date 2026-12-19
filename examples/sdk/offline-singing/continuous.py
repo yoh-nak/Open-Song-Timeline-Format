@@ -3009,7 +3009,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     curve_exit=caps.get("curveVibratoExit", False))
                 # A connected bend already supplied part of the vowel attack.
                 # Start the depth ramp no earlier than the first unscored frame.
-                if motion and not saved[0] and caps.get("curveVibratoEntry"):
+                if (motion and not saved[0] and caps.get("curveVibratoEntry")
+                        and "vibratoOnsetMs" not in caps):
                     vibrato_onset = max(start, motion[0]-history[swell_index])
                     motion = (vibrato_onset, *motion[1:])
                 if motion and caps.get("curveVibratoExit"):
@@ -4240,10 +4241,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
         nasal_cycles = 0.
         # Align the vibrato entrance with the duration of the unbent
         # vowel. Keep the original LFO clock and the 480 ms full-depth point.
-        delay = entry_phase = 0.
+        delay = entry_phase = onset_shift = 0.
         vibrato_offset = math.radians(caps.get("vibratoPhaseDegrees", 0.))
         vibrato_scale = caps.get("vibratoDepthPercent", 100.)/100.
-        if graded and motion and caps.get("timedVibrato") and "vibratoRateHz" not in caps:
+        if motion and "vibratoOnsetMs" in caps:
+            # Retain the original phase clock across ties. An explicit ramp
+            # starts relative to the first uncurved vowel, overriding automatic
+            # timing; the depth envelope still reaches its plateau at 480 ms.
+            onset_shift = (caps["vibratoOnsetMs"]-260)/1000.
+        elif graded and motion and caps.get("timedVibrato") and "vibratoRateHz" not in caps:
             seconds = (stop-start)/RATE
             delay = _ease((seconds-.80)/.10)*(.14*_ease((seconds-.88)/.32)-.060)
         for frame in range(start, stop + (tail if stop == end else 0)):
@@ -4297,7 +4303,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 cents -= fall_pitch*_ease(1-(stop-frame)/fall_span)
             if motion:
                 oscillation = _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False),
-                                             offset=vibrato_offset)
+                                             offset=vibrato_offset, delay=onset_shift)
                 # Scale the pitch oscillator before adding the separate
                 # phrase-end descent. Leave dynamics and score bends alone.
                 oscillation *= vibrato_scale
@@ -5842,6 +5848,8 @@ if __name__ == "__main__":
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
                         help="smooth voiced level through vowel and z transitions")
+    parser.add_argument("--vibrato-onset-ms", type=int, metavar="MS",
+                        help="start the automatic pitch vibrato ramp 100 to 360 ms into an uncurved vowel")
     parser.add_argument("--vibrato-depth", type=float, metavar="PERCENT",
                         help="scale automatic pitch vibrato from 0 to 100 percent (default 100)")
     parser.add_argument("--vibrato-phase", type=float, metavar="DEGREES",
@@ -6143,6 +6151,8 @@ if __name__ == "__main__":
         parser.error("--soft-voice requires --glottal when nonzero and a finite value in [0, 1]")
     if args.pulse_phase is not None and not (args.glottal and 0 <= args.pulse_phase < 1):
         parser.error("--pulse-phase requires --glottal and a finite value in [0, 1)")
+    if args.vibrato_onset_ms is not None and (not args.vibrato or not 100 <= args.vibrato_onset_ms <= 360):
+        parser.error("--vibrato-onset-ms requires --vibrato and an integer from 100 to 360 ms")
     if args.vibrato_depth is not None and (not args.vibrato or not 0 <= args.vibrato_depth <= 100):
         parser.error("--vibrato-depth requires --vibrato and a percentage from 0 to 100")
     if args.vibrato_phase is not None and (not args.vibrato or not -180 <= args.vibrato_phase <= 180):
@@ -6657,6 +6667,9 @@ if __name__ == "__main__":
         phase_id = struct.pack(">d", args.pulse_phase).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-pulse{phase_id}/1",
                     pulsePhaseCycles=args.pulse_phase)
+    if args.vibrato_onset_ms is not None:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibonset{args.vibrato_onset_ms}/1",
+                    vibratoOnsetMs=args.vibrato_onset_ms)
     if args.vibrato_depth not in (None, 100.):
         depth_id = str(args.vibrato_depth).replace(".", "p")
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibdepth{depth_id}/1",
