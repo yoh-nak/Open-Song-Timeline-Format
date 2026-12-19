@@ -50,7 +50,7 @@ def generate(root):
         assert previous(root/"edit", v) == previous(root/"fresh", v)
 
 
-def trajectory(job, pcm, points, profile):
+def trajectory(job, pcm, points, profile, frames=1440):
     origin = job["pcm"]["startFrame"]
     # Re-render from both sides of the first boundary. Starting at /m/ must
     # restore both the departing interval and the receiving curve offset.
@@ -60,7 +60,7 @@ def trajectory(job, pcm, points, profile):
         p = pulse_positions(part, pcm[2*start:], profile)
     k = points[-2]["frame"]-points[-3]["frame"]
     length = points[-1]["frame"]-points[-2]["frame"]
-    assert length == 1440
+    assert length == frames
     return [6900+1200*math.log2(((p[i]-p[i-1]) % 1)*48000/440)
             for i in range(k-1, k+length+1)]
 
@@ -73,7 +73,9 @@ def verify(root):
             old = deepcopy(job)
             caps = old["capabilities"]
             caps.pop("wideNasalSlide")
-            caps["engineId"] = caps["engineId"].replace("-nasalcurve3-", "-nasalcurve2-")
+            caps.pop("fullShortNasalSlide")
+            caps.pop("briefNasalLevel")
+            caps["engineId"] = caps["engineId"].replace("-nasalcurve4-", "-nasalcurve2-")
             reply = render(old, caps, PROFILES[profile])
             raw = base64.b64decode(reply["audio"])
             before = trajectory(old, raw, reply["checkpoints"], profile)

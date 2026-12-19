@@ -309,7 +309,8 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False, *, wide_
     return offset*weight if abs(offset) <= 1200 else 0.
 
 
-def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *, wide_nasal=False):
+def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
+                   wide_nasal=False, full_short_slide=False):
     """Offsets relative to the receiving note, for an enabled pre-note consonant."""
     if right["symbol"] not in phones:
         return 0., 0.
@@ -344,6 +345,10 @@ def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *, wid
     weight = _consonant_weight(left, right, notes, phones, True, short_nasal)
     if weight is None:
         return 0., 0.
+    if short_nasal and full_short_slide and right["endFrame"]-cut < .018*RATE:
+        # The approach already fits inside the nasal. Scaling the interval
+        # as well moves the missing part to a single sample at the onset.
+        weight = 1.
     return interval*weight, arrival if short_nasal else arrival*weight
 
 
@@ -1744,6 +1749,30 @@ def _settle_slide(audio, start, duration, cents):
         struct.pack_into("<h", audio, 2*(start+i), sample)
 
 
+def _level_brief_nasal(audio, start, length, interval):
+    """Soften a steep level change inside a short voiced pitch sweep."""
+    ms = RATE//1000
+    strength = (_ease((length-5*ms)/(4*ms))*_ease((18*ms-length)/(4*ms))
+                *_ease((abs(interval)-700)/500))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    half = length//2
+    left, right = (sum(v*v for v in part)/half for part in (x[:half], x[-half:]))
+    if min(left, right) < 1e4:
+        return
+    delta = 10*math.log10(right/left)
+    amount = strength*min(1.8, max(0., abs(delta)-4)*.42)
+    if not amount:
+        return
+    # Keep the glottal phase, boundary samples and saved filter state intact.
+    lift = min(amount, 20*math.log10(32767/max(map(abs, x))))
+    for i in range(1, length-1):
+        wave = math.copysign(1., delta)*math.sin(math.tau*i/(length-1))
+        gain = wave*abs(wave)*(lift if wave > 0 else amount*.5)
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
+
+
 def _level_vowel_slide(audio, end, duration, glide):
     """Reduce level reversals along the pitch approach, within this vowel."""
     ms = RATE//1000
@@ -2551,7 +2580,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if phone in curved_phones and (short_nasal or curve or following["resolvedNoteId"] in curves):
                     carry, bend_arrival = _pre_note_bend(
                         event, following, notes, curves, slide_phones, short_nasal,
-                        wide_nasal=caps.get("wideNasalSlide", False))
+                        wide_nasal=caps.get("wideNasalSlide", False),
+                        full_short_slide=caps.get("fullShortNasalSlide", False))
             if not nasal and following["id"] in hold_ids:
                 hold_out = _hold_code(event, following, notes, curves, caps.get("shortHoldAttack"))
                 if hold_out:
@@ -4128,6 +4158,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
                 _balance_syllable(audio, offset, start-origin, stop-origin, jet_symbol)
+        if (caps.get("briefNasalLevel") and opening and symbol in ("m", "n") and approach
+                and stop == note["startFrame"] == following["startFrame"]
+                and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]
+                and following.get("namespace") is None):
+            _level_brief_nasal(audio, start-origin, stop-start, history[-1])
         if ((caps.get("linkedNo") or caps.get("fallingNo")) and opening
                 and symbol == "n" and next_symbol == "o"
                 and approach and stop == note["startFrame"] and curve is None
@@ -5230,8 +5265,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
     if args.nasal_curve:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve3-restpitch/1",
-                    nasalRestPitch=True, wideNasalSlide=True,
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve4-restpitch/1",
+                    nasalRestPitch=True, wideNasalSlide=True, fullShortNasalSlide=True, briefNasalLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
