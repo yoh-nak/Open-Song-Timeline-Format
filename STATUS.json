@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseV7": {
+    "branch": "develop",
+    "verifiedCommit": "dcf0fa45162e0fd44852115c9c58ca11ea9a6919",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v7, wind_song.py, check_phrase_v7.py and phrase-v7.md. Example only.",
+    "checks": "Eight renders and --verify. Japanese/French wind duet, both assignments, nine unsupported events per compact voice and explicit lossy choices, six RMS-matched WAVs, tempo bend at frame 60000 within 0.093 cent, expansion and partial/full identity, CLI conflict and links. No listening, realtime, conversion or external engine test.",
+    "next": "Run check_phrase_v7.py OUT --verify and measure the French /my/ or /mu/ into /zik/ around frames 187800–196800 for both singers."
+  },
   "offlineSingingNoPressure": {
     "branch": "develop",
     "verifiedCommit": "6df5156cc5920a8590802f07678b9d570c97fe02",

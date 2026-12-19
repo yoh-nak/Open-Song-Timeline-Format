@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · dcf0fa451 · 日仏二重唱と一括設定
+
+OSTF 6.0.0 offline-singing/0.2 の[合成例](../examples/sdk/offline-singing/phrase-v7.md)に `--phrase-v7` を追加。従来の個別指定と両配役のPCM・再開情報が一致。8レンダーと再検証で compact の未対応9音素、指定代替、先行子音、120→100→80 BPM、下声末尾編集の差分一致を確認。60000フレームの音程差は最大0.093 cent未満。音量合わせした6本を生成。聴感、他社製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_phrase_v7.py OUT --verify` 後に musique の母音から /z/ への接続を測る。
+
 ### 2026-12-20 · develop · 6df5156cc · 鼻音から母音へ戻る強さ
 
 OSTF 6.0.0 offline-singing/0.2 [--descending-no 第2版](../examples/sdk/offline-singing/phrase-v6.md) で鼻音の前半に声の強さを移した。前版との比較で /i n o/ と /a n o/ の両配役とも2 ms間の最大音量差が減り、位相ずれのRMSは0.08〜0.12 cent増加。変数名の衝突を修正後、6レンダーと再検証に成功。前版との比較用WAVも別途4本作成。試聴、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_descending_no.py OUT --verify` と独立した混在言語スコアで一連の設定をまとめて比較する。
