@@ -140,6 +140,16 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTapEntry": {
+    "branch": "develop",
+    "verifiedCommit": "6b94180c221925f293050d4e672e88b2f295ec86",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-entry",
+    "guide": "examples/sdk/offline-singing/tap-entry.md",
+    "checks": "check_tap_entry.py prepare, verify and guards, 20 renderer duration probes, 8 suffix restarts, partial edit, three RMS pairs, check_repeated_taps.verify on existing outputs, check_tap_release.controls, invalid CLI and guide links.",
+    "result": "Two 87.5 ms taps per voice. Pre-contact RMS fell 4.33–6.99 dB. Closure centre and vowels unchanged. Last note edit resumed at 24000 with 6352 verified frames, harmony reused, fresh PCM, states and mix matched.",
+    "unverified": "Listening, general language coverage, external engines, conversions and real time. Optional renderer with 6720 extra lookahead frames. No default, SDK API or specification changes.",
+    "next": "With sdk/python/src on PYTHONPATH run python examples/sdk/offline-singing/check_tap_entry.py entry-demo. Test fresh taps before different vowels in a lyrical phrase and across singer choices."
+  },
   "offlineSingingRepeatedTaps": {
     "branch": "develop",
     "verifiedCommit": "f1f4e59bceac79931bc58a9954a4d0acac73ac5f",
