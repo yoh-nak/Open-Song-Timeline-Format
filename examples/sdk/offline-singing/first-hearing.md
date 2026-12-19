@@ -290,10 +290,35 @@ lead    ────────────────────────
 | Mix · 1 ms | 7.30 | 7.23 |
 | Mix · 5 ms | 6.79 | 6.70 |
 
-**日本語**　`--nasal-focus` は従来の `focused.wav` も保存します。同じ /m/ または /n/ が二声でノートに先行し、下声の鼻音が十分強い場合に、最長35 ms前から下声を抑えます。母音の開始12 ms後から従来版と同じです。`nasal.wav` は新しい試聴用ミックス、`nasal-compare.wav` は従来版と新版をRMSでそろえた比較です。表は母音開始の5 ms前から40 ms後までの隣接区間の最大音量差を平均したものです。実音は /mi/ 10例と /me/ 1例で、/n/ は人工波形で条件のみ確認しました。冒頭20 msの下声の超過量は平均1.58→0.96 dB。聴感は未評価です。
+**日本語**　`--nasal-focus` は従来の `focused.wav` も保存します。同じ /m/ または /n/ が二声でノートに先行し、下声の鼻音が十分強い場合に、最長35 ms前から下声を抑えます。母音の開始12 ms後から従来版と同じです。`nasal.wav` は新しい試聴用ミックス、`nasal-compare.wav` は従来版と新版をRMSでそろえた比較です。表は母音開始の5 ms前から40 ms後までの隣接区間の最大音量差を平均したものです。この表の対象は /mi/ 10例と /me/ 1例です。冒頭20 msの下声の超過量は平均1.58→0.96 dB。聴感は未評価です。
 
-**English** · `--nasal-focus` also keeps `focused.wav`. When both voices share the same pre-note /m/ or /n/ and the lower nasal is strong enough, fade the lower voice up to 35 ms earlier. From 12 ms into the vowel the mixes match. `nasal.wav` is the new mix. `nasal-compare.wav` matches the RMS of the previous and new mixes. Average the largest adjacent level step from −5 to +40 ms relative to vowel onset. Ten /mi/ and one /me/ renders were measured. Only synthetic gate checks covered /n/. Mean lower excess in the first 20 ms fell from 1.58 to 0.96 dB. Listening is pending.
+**English** · `--nasal-focus` also keeps `focused.wav`. When both voices share the same pre-note /m/ or /n/ and the lower nasal is strong enough, fade the lower voice up to 35 ms earlier. From 12 ms into the vowel the mixes match. `nasal.wav` is the new mix. `nasal-compare.wav` matches the RMS of the previous and new mixes. Average the largest adjacent level step from −5 to +40 ms relative to vowel onset. Ten /mi/ and one /me/ renders were measured. Mean lower excess in the first 20 ms fell from 1.58 to 0.96 dB. Listening is pending.
 
-**Español** · `--nasal-focus` conserva `focused.wav`. Si ambas voces anticipan la nota con la misma /m/ o /n/ y la nasal inferior tiene suficiente nivel, se atenúa la voz inferior desde hasta 35 ms antes de la vocal. Las mezclas coinciden desde los 12 ms de la vocal. `nasal.wav` es la nueva mezcla y `nasal-compare.wav` iguala el RMS de ambas. La tabla promedia el salto máximo entre ventanas contiguas de −5 a +40 ms. Se midieron diez /mi/ y una /me/. Para /n/ solo se probaron condiciones con señales artificiales. El exceso medio inicial de 20 ms bajó de 1,58 a 0,96 dB. Falta la escucha.
+**Español** · `--nasal-focus` conserva `focused.wav`. Si ambas voces anticipan la nota con la misma /m/ o /n/ y la nasal inferior tiene suficiente nivel, se atenúa la voz inferior desde hasta 35 ms antes de la vocal. Las mezclas coinciden desde los 12 ms de la vocal. `nasal.wav` es la nueva mezcla y `nasal-compare.wav` iguala el RMS de ambas. La tabla promedia el salto máximo entre ventanas contiguas de −5 a +40 ms. Se midieron diez /mi/ y una /me/. El exceso medio inicial de 20 ms bajó de 1,58 a 0,96 dB. Falta la escucha.
 
-**简体中文**　`--nasal-focus` 保留 `focused.wav`。两声部在音符前有相同的 /m/ 或 /n/ 且下声部鼻音足够强时，最早从元音前 35 ms 开始衰减下声部。元音开始 12 ms 后两个版本一致。`nasal.wav` 是新混音，`nasal-compare.wav` 是 RMS 匹配的前后对比。表中为元音起点前 5 ms 至后 40 ms 内相邻窗口的最大电平差的平均值。实测 10 个 /mi/ 和 1 个 /me/，/n/ 仅用人工信号验证条件。前 20 ms 下声部平均超出量从 1.58 降至 0.96 dB。尚未听评。
+**简体中文**　`--nasal-focus` 保留 `focused.wav`。两声部在音符前有相同的 /m/ 或 /n/ 且下声部鼻音足够强时，最早从元音前 35 ms 开始衰减下声部。元音开始 12 ms 后两个版本一致。`nasal.wav` 是新混音，`nasal-compare.wav` 是 RMS 匹配的前后对比。表中为元音起点前 5 ms 至后 40 ms 内相邻窗口的最大电平差的平均值。实测 10 个 /mi/ 和 1 个 /me/。前 20 ms 下声部平均超出量从 1.58 降至 0.96 dB。尚未听评。
+
+### 歌唱した /n/ / Sung /n/ / Canto con /n/ / 实际合成的 /n/
+
+[Render and verify](check_sung_n.py) · [Preview](octave_preview.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_sung_n.py sung-n
+~~~
+
+| /ni/ · n = 11 (dB) | Vowel only | Nasal + vowel |
+|---|---:|---:|
+| Lower · 1 ms | 3.79 | 3.74 |
+| Lower · 5 ms | 1.24 | 0.70 |
+| Mix · 1 ms | 6.85 | 6.84 |
+| Mix · 5 ms | 7.82 | 7.82 |
+| Lower − lead · first 20 ms | 1.46 | 0.93 |
+
+**日本語**　同じ音程とテンポで日西4フレーズを2声種で合成しました。鼻音から始める補正では、母音開始の5 ms前から40 ms後まで下声とミックスの両方を測ります。フェードの長さを40、47、35 msの順に試し、最大段差の増加を5 ms窓で認めず、1 ms窓では0.1 dB以内としました。全候補が外れたら母音のみを補正します。28か所の /n/ のうち11か所の /ni/ に適用。比較は `0-extended-preview/nasal-compare.wav`。二声の5 ms段差は変わらず、聴感は未評価です。
+
+**English** · Four Japanese/Spanish phrases use the same notes and tempo with two profiles. Test 40, 47 and 35 ms fades in order on both lower and summed PCM from −5 to +40 ms. Allow no larger peak step at 5 ms and at most 0.1 dB increase at 1 ms. If none pass, retain vowel-only focus. Eleven /ni/ entries out of 28 /n/ gates changed. Compare `0-extended-preview/nasal-compare.wav`. The 5 ms mix step stayed unchanged. Listening is pending.
+
+**Español** · Cuatro frases en japonés y español conservan las notas y el tempo con dos perfiles. Se prueban transiciones de 40, 47 y 35 ms en la voz inferior y en la mezcla de −5 a +40 ms. El salto máximo no debe aumentar en ventanas de 5 ms y puede aumentar hasta 0,1 dB en las de 1 ms. Si ninguna pasa, se conserva el ajuste de la vocal. Cambiaron 11 /ni/ entre 28 entradas /n/. Compare `0-extended-preview/nasal-compare.wav`. El salto de la mezcla a 5 ms no cambió. Falta la escucha.
+
+**简体中文**　四个日西混合短句使用相同的音符和速度，以两种声线合成。在元音起点前 5 ms 至后 40 ms 的下声部和混音中依次测试 40、47、35 ms 渐变。5 ms 窗口的最大电平差不得增加，1 ms 窗口允许最多增加 0.1 dB。若均不通过，保留仅调整元音的版本。28 处 /n/ 中有 11 处 /ni/ 改变。对比文件为 `0-extended-preview/nasal-compare.wav`。混音的 5 ms 电平差未变，尚未听评。

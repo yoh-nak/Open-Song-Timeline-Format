@@ -158,6 +158,16 @@ def relative_db(lead, lower, start, stop):
     return 10*math.log10(powers[1]/powers[0])
 
 
+def _entry_steps(lead, low):
+    """Peak adjacent RMS step in the lower voice and in the actual mono sum."""
+    mix = [(x+y)//2 for x, y in zip(lead, low, strict=True)]
+    for size in (240, 48):
+        for pcm in (low, mix):
+            levels = [10*math.log10(max(1., sum(x*x for x in pcm[i:i+size])/size))
+                      for i in range(0, len(pcm), size)]
+            yield max(abs(a-b) for a, b in zip(levels, levels[1:]))
+
+
 def focus(jobs, lead, lower, *, nasals=False):
     """Optional lead-forward monitor mix. Never edit either source stem."""
     def ease(t):
@@ -202,13 +212,29 @@ def focus(jobs, lead, lower, *, nasals=False):
                 blend = ease((nasal-onset-.25)/.75)*ease((a-nasal_starts[a]-1680)/480)
                 if blend:
                     first = a-1680
-        for i in range(first, stop):
+        for i in range(a+96, stop):
             depth = onset+(trim-onset)*ease((i-a-576)/960)
-            gain_in = ease((i-a-96)/480)
-            if blend:
-                gain_in += blend*(ease((i-a+1680)/1920)-gain_in)
-            depth *= gain_in*ease((stop-1-i)/1200)
+            depth *= ease((i-a-96)/480)*ease((stop-1-i)/1200)
             adjusted[i] = round(lower[i]*10**(-depth/20))
+        if blend:
+            # Check the actual mixed PCM, since two notes can beat even if
+            # each isolated envelope is smooth. Only the first 12 ms differ.
+            region = slice(a-240, a+1920)
+            baseline = list(_entry_steps(lead[region], adjusted[region]))
+            for span in (1920, 2256, 1680):
+                candidate = []
+                for i in range(first, a+576):
+                    dry = ease((i-a-96)/480)
+                    amount = dry+blend*(ease((i-first)/span)-dry)
+                    candidate.append(round(lower[i]*10**(-onset*amount/20)))
+                probe = candidate[a-240-first:]+adjusted[a+576:a+1920]
+                steps = _entry_steps(lead[region], probe)
+                # No increase at 5 ms. Allow 0.1 dB at 1 ms for cycle variation.
+                if all(x <= y+tol for x, y, tol in zip(steps, baseline, (0, 0, .1, .1))):
+                    adjusted[first:a+576] = candidate
+                    break
+            else:
+                first = a+96
         rows.append(dict(phonemeId=p["id"], startFrame=first+origin, endFrame=stop+origin,
                          bodyDb=body, afterDb=relative_db(lead, adjusted, start, stop),
                          headDb=head, afterHeadDb=relative_db(lead, adjusted, a, start),
