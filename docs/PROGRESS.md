@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## develop 74c725dc3 · 音程の折り返しと息継ぎ
+
+[試聴例](../examples/sdk/offline-singing/bend-turn.md)で bentsustain2 を検証。日西混在の /o/ が±30セントから戻り、吐息は末尾60 ms以内、250 msの休符は無音。折り返しを255〜257ティックに移したときの補正量の差は0.001 dB未満。再開4件と差分ミックスは全体合成に一致。前回のスコアとWAV 3本を再現。吸気音の生成と聴感評価は未実施。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bend_turn.py reprise-demo を基に休符長ごとの吐息を比較する。
+
 ## develop 2312997bb · 語尾の上行と下行
 
 [試聴例](../examples/sdk/offline-singing/bent-sustain.md)で --bent-sustain を検証。日西混在の語尾 /o/ で主声が半音上行、下声が半音下行。出だしと持続部の差は主声1.504→0.745 dB、下声1.663→0.766 dB。全50,400フレームの声帯音源を指定音高と照合。80 ms以降は不変。途中再開4件とカーブ差分編集は全体合成に一致。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bent_sustain.py ending-demo を基に折り返しと息継ぎを伴う持続母音を検証。
