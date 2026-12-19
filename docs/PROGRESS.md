@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[フレーズ内のユニゾン](../examples/sdk/offline-singing/phrase-unison.md) を develop ba5d00257 で検証。日西混在の「み」「no」でテンポ変更をまたぐ二声の音量差が主声2設定で縮小。「no」の下声をF4からD4に変更後、差分と全体の出力が一致。先行子音と語尾、オクターブを保護。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_phrase_unison.py phrase-demo を実行後、フレーズ内で複数ノートにまたがる母音を検証する。
+
 [ユニゾンの候補比較](../examples/sdk/offline-singing/unison-mix.md) を develop 3f4941053 で検証。15条件のうち従来2方式の良いほうより音量差が0.1 dB超縮小したのは3条件。C4の mi の最大帯域偏差は位相先行より0.159 dB増えた。試聴用12組を出力、聴感は未評価。次は既存の vowel-demo と PYTHONPATH=sdk/python/src で python examples/sdk/offline-singing/check_unison_mix.py vowel-demo joint-demo を実行し、日西混在の連続歌唱での適用を検討する。
 
 [持続母音の帯域補正](../examples/sdk/offline-singing/balanced-hold.md) を develop a2978cd41 で検証。前回見送った4条件の音量差が縮小。E5の mo は補正量を半分にして8.41→6.26 dB。主声の最終音をF♯5に変更すると補正が外れ、差分と全体の出力が一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_balanced_hold.py hold-demo を実行後、位相と帯域補正の組み合わせを音域別に比較する。
