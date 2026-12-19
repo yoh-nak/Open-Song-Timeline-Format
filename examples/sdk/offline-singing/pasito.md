@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[語尾の上行と下行 / Final bends / Curvas finales / 尾音滑音](bent-sustain.md)
+
 [Example](check_pasito.py) · [Engine](continuous.py) · [Short air](little-star.md) · [Index](README.md)
 
 ~~~powershell

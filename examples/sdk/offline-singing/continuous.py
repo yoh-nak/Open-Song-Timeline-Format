@@ -956,10 +956,33 @@ def _settle_short_air(audio, start, duration, steady, bend_weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*gain/20)))
 
 
-def _settle_s_sustain(audio, start, duration):
+def _sustain_curve_weight(curve, start):
+    """Inspect only the 160 ms reference used by the post-s leveler."""
+    points = curve["points"]
+    if (curve["interpolation"] != "linear" or not points
+            or points[0]["frame"] != start or points[0]["value"] != 0):
+        return 0.
+    end = start+RATE*160//1000
+    direction = 0
+    fastest = 0.
+    for left, right in zip(points, points[1:]):
+        if left["frame"] >= end:
+            break
+        length = right["frame"]-left["frame"]
+        delta = right["value"]-left["value"]
+        if length <= 0 or direction*delta < 0:
+            return 0.
+        if delta:
+            direction = delta
+            fastest = max(fastest, RATE*abs(delta)/length)
+    # Full weight up to 400 cents/s, fading to zero at 800 cents/s.
+    return _ease((800-fastest)/400)
+
+
+def _settle_s_sustain(audio, start, duration, bend_weight=1.):
     """Preserve the initial air and soften excess level before a sustained vowel."""
     ms = RATE//1000
-    weight = _ease((duration-320*ms)/(80*ms))
+    weight = bend_weight*_ease((duration-320*ms)/(80*ms))
     if not weight:
         return
     # The reference ends before the release on holds longer than 320 ms.
@@ -3238,11 +3261,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["unit_id"] == event["unit_id"]
                 and following["resolvedNoteId"] == note["id"] and stop == note["startFrame"]):
             _recover_mi(audio, start-origin, stop-start, nasal_attack, rest_weight)
-        if (caps.get("sOnsetLevel") and attack == RATE*6//1000 and breath and curve is None
+        if (caps.get("sOnsetLevel") and attack == RATE*6//1000 and breath
                 and event.get("namespace") is None and stop <= note["endFrame"]):
-            _level_s_onset(audio, start-origin, stop-start)
-            if caps.get("sSustain"):
-                _settle_s_sustain(audio, start-origin, stop-start)
+            if curve is None:
+                _level_s_onset(audio, start-origin, stop-start)
+            if caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
+                weight = _sustain_curve_weight(curve, start) if curve else 1.
+                _settle_s_sustain(audio, start-origin, stop-start, weight)
         if (caps.get("shortAirLevel") and (air_in or breath) and symbol in ("a", "o")
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"] and (curve is None or caps.get("bentAirLevel"))):
@@ -3356,6 +3381,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--s-flow", action="store_true",
                         help="smooth brief fluctuations inside frame-anchored IPA s")
+    parser.add_argument("--bent-sustain", action="store_true",
+                        help="ease post-s vowel peaks under gentle rising or falling bends")
     parser.add_argument("--bent-air-level", action="store_true",
                         help="allow short vowel leveling on small returning linear pitch bends")
     parser.add_argument("--short-air-level", action="store_true",
@@ -3821,6 +3848,8 @@ if __name__ == "__main__":
         parser.error("--nasal-m requires --glottal")
     if args.s_flow and not (args.friction_clock and args.sibilant):
         parser.error("--s-flow requires --friction-clock and --sibilant")
+    if args.bent_sustain and not args.s_sustain:
+        parser.error("--bent-sustain requires --s-sustain")
     if args.bent_air_level and not args.short_air_level:
         parser.error("--bent-air-level requires --short-air-level")
     if args.short_air_level and not (args.settle_entry or args.s_onset_level):
@@ -4302,6 +4331,9 @@ if __name__ == "__main__":
     if args.bent_air_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentairlevel/1",
                     bentAirLevel=True)
+    if args.bent_sustain:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsustain/1",
+                    bentSustain=True)
     if args.short_air_level:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortairlevel/1",

@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[語尾の上行と下行 / Final bends / Curvas finales / 尾音滑音](bent-sustain.md)
+
 [きみと、pasito a paso / Pitch bends / Curvas de tono / 音高曲线](pasito.md)
 
 [きみとちいさなほし / A little star / Una estrellita / 一颗小星星](little-star.md)
