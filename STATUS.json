@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingReattackCore": {
+    "branch": "develop",
+    "verifiedCommit": "1d8872b7fd87ca3ff18163be9e0a6aa4bae627e4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --reattack-core and check_reattack_core.py",
+    "guide": "examples/sdk/offline-singing/reattack-core.md",
+    "checks": "Three short marked vowels. Five central pitch probes on 62.5 ms middle vowel. Max absolute error 60 to 10 cents extended and 55 to 5 compact. Four resumes and two partial edits matched full. Listening, pronunciation, automatic readings, external engines, conversion and real-time use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_reattack_core.py core-demo then measure middle syllable energy and vowel contrast across singers"
+  },
   "offlineSingingBriefReattack": {
     "branch": "develop",
     "verifiedCommit": "76dc0a8a43049eb557e2a747e325b49c59815b1c",
