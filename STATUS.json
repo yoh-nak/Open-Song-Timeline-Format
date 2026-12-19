@@ -1,4 +1,11 @@
 {
+  "offlineSingingLinkedNuclei": {
+    "branch": "develop",
+    "verifiedCommit": "6b1f406d486bdccf3acdeba007fcd892f31ab1d0",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --brief-nucleus revision 2, check_linked_nuclei.py, phrase-v7.md.",
+    "checks": "Japanese/Spanish 10+10, 12+12 and 20+12 ms /e o/ with two profiles and two voices. All 24 spectral distances decreased. 12+12 ms phase, suffix replay and both matched duet mixes passed. check_brief_nucleus.py --verify, links and diff passed. No listening, realtime, conversion or external engine tests.",
+    "next": "py -3 examples/sdk/offline-singing/check_linked_nuclei.py OUT --verify then measure timing and vowel contrast at 60 to 150 ms in connected lyrics."
+  },
   "offlineSingingBriefNucleus": {
     "branch": "develop",
     "verifiedCommit": "c044fb85539cedaafd9a81aa7c99110d1d70a282",

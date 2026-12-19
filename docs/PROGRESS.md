@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 6b1f406d4 · 連続する短い母音
+
+OSTF 6.0.0 offline-singing/0.2 [--brief-nucleus 第2版](../examples/sdk/offline-singing/phrase-v7.md)。日西二声で /e/ と /o/ を10＋10、12＋12、20＋12 msに設定。2種類のシンガーと両声部で持続音とのスペクトル距離が24件とも縮小。/o/ と /i/ 冒頭20 msの音量差は最大約0.19 dB。12＋12 msで位相、各母音からの再開、配役交換を含む比較音源を確認。長い後続母音の回帰検証にも合格。試聴、リアルタイム、変換、外部エンジンは未検証。次は `py -3 examples/sdk/offline-singing/check_linked_nuclei.py OUT --verify` 後、60～150 msの歌詞のつながりと母音の音色を調べる。
+
 ### 2026-12-20 · develop · c044fb855 · 短い母音の合成停止と音色
 
 OSTF 6.0.0 offline-singing/0.2 [--brief-nucleus](../examples/sdk/offline-singing/phrase-v7.md)。日西二声の /me/ → /o/ で12 msの /e/ が sy1 未初期化で停止する現象を再現し、移行を母音内に限定。修正後を基準に任意設定で10・12 msの母音前半を保持。両声部と2種類のシンガーで160 ms持続音に対する正規化スペクトル距離が縮小。20 ms不変、12 msの位相と途中再開、既存の日仏二声の再検証に合格。聴感、外部エンジン、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_brief_nucleus.py OUT --verify` 後、短い母音が連続する場合を調べる。
