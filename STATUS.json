@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMiRecovery": {
+    "branch": "develop",
+    "verifiedCommit": "d53a0239d77140e459b7b198f29a1746b2dd7ed2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --mi-recovery",
+    "guide": "examples/sdk/offline-singing/mi-recovery.md",
+    "checks": "Japanese/Spanish, 120 to 80 BPM within /m/, 48 kHz. Four /mi/ rises reduced by 0.88–1.47 dB, unchanged vowels and exact resumes. Compact to extended lead switch reused compact lower and matched fresh mix. CLI repeated three WAVs and OSTF byte-exactly. Duration, low-level and clipping guards passed. Listening, external engines, conversion and real-time tests pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mi_recovery.py mi-demo then verify combined phrase controls on a longer bilingual melody."
+  },
   "offlineSingingMeRecovery": {
     "branch": "develop",
     "verifiedCommit": "69dbb369c54079eefc63dd8785d4d66ca1a0f42c",
