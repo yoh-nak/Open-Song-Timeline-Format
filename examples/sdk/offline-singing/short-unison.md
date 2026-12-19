@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --short-unison
 
+[ユニゾンの打ち消し · Unison cancellation · Cancelación al unísono · 齐唱抵消](unison-recovery.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_short_unison.py) · [Preview](duet_preview.py) · [Processing](unison_balance.py) · [Long vowels](phrase-unison.md) · [Index](README.md)

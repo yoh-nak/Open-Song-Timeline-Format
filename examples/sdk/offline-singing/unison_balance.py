@@ -225,6 +225,80 @@ def _sustains(job, *, minimum=48000):
     return result
 
 
+def recover_unison(left, right, jobs):
+    """Reweight only persistent destructive interference in short aligned vowels."""
+    from duet_preview import _aligned
+    _aligned(left, right, jobs)
+    out = [(x+y)//2 for x, y in zip(left, right)]
+    origin = jobs[0]["pcm"]["startFrame"]
+    first, second = (_sustains(job, minimum=4800) for job in jobs)
+    regions = []
+    for key in sorted(first.keys() & second.keys()):
+        start, stop, symbol, midi = key
+        if stop-start >= 14400 or len(first[key]) != 1 or len(second[key]) != 1:
+            continue
+        a, b = start-origin, stop-origin
+        x, y, dry = left[a:b], right[a:b], out[a:b]
+        n = len(x)
+        row = dict(startFrame=start, endFrame=stop, symbol=symbol, midi=midi,
+                   phones=[first[key][0], second[key][0]], mode="unchanged", leadWeight=.5)
+        regions.append(row)
+        # A single quiet period or a fluctuating beat is not a sustained null.
+        ratios = []
+        for t in range(0, n-959, 480):
+            pairs = list(zip(x[t:t+960], y[t:t+960]))
+            power = sum(l*l+r*r for l, r in pairs)
+            if power < 960*100**2:
+                row["mode"] = "insufficient-energy"
+                break
+            ratios.append(sum((l+r)**2 for l, r in pairs)/power)
+        if row["mode"] == "insufficient-energy":
+            continue
+        if max(ratios) >= .75 or max(ratios)-min(ratios) > .25:
+            continue
+        # A deeper null needs a slower crossfade. Preserve the outer
+        # 3 ms and measure only the constant-weight interior.
+        depth = min(1., max(0., (.4-min(ratios))/.35))
+        margin = min(n//3, 960+round(1200*depth))
+        span = (margin, n-margin)
+        row["marginFrames"] = margin
+        lead = band_levels(x, span)
+        ref = sum(l*l+r*r for l, r in zip(x[margin:-margin], y[margin:-margin]))
+        if not ref or not any(dry[margin:-margin]):
+            row["mode"] = "null"
+            continue
+
+        def metrics(signal):
+            power = sum(v*v for v in signal[margin:-margin])
+            if not power:
+                return None
+            db = 10*math.log10(4*power/ref)
+            bands = band_shift(x, y, span, lead, output=signal)
+            return db, max(map(abs, bands))
+
+        before, shift = metrics(dry)
+        row.update(beforeDb=before, beforeBandDb=shift)
+        best = abs(before)+shift
+        for percent in (40, 60, 35, 65, 30, 70, 25, 75, 20, 80):
+            weight = percent/100
+            candidate = dry.copy()
+            for i in range(144, n-144):
+                t = min(1., (min(i, n-1-i)-144)/(margin-144))
+                wet = round(weight*x[i]+(1-weight)*y[i])
+                candidate[i] = round(dry[i]+t*t*(3-2*t)*(wet-dry[i]))
+            result = metrics(candidate)
+            if result is None:
+                continue
+            db, band = result
+            cost = abs(db)+band
+            if db <= before or db > 0 or band > shift or cost >= best:
+                continue
+            best = cost
+            out[a:b] = candidate
+            row.update(mode="recover", leadWeight=weight, afterDb=db, afterBandDb=band)
+    return out, dict(format="unison-recovery-preview/1", regions=regions)
+
+
 def short_balance(left, right, jobs):
     """Trim constructive overlap in short, isolated, same-pitch vowel pairs."""
     lead, lower = jobs
