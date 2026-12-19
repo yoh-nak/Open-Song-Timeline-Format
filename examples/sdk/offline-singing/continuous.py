@@ -3791,6 +3791,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 match_frames = min(stop-start, RATE*75//1000)
                 reference_power = .06*math.exp(-.050/.065)
             normal_depth = _ease((run_frames-RATE*.060)/(RATE*.040))
+            # Bring the first resonance in sooner on a short high /i/.
+            # Stay clear of air attacks, held runs and the high-register
+            # harmonics that already carry the vowel near F2.
+            front_i = 0.
+            if (caps.get("frontI") and symbol == "i" and curve is None and not (air_in or breath)
+                    and start == close_start == note["startFrame"] and stop == close_end
+                    and not (hold_in or repeat_in) and event.get("namespace") is None):
+                fundamental_i = 440*2**((note["midi"]-69)/12)
+                front_i = (_ease((fundamental_i-425.)/65.)*_ease((665.-fundamental_i)/85.)
+                           *_ease((run_frames-RATE*.050)/(RATE*.030))
+                           *_ease((RATE*.240-run_frames)/(RATE*.080)))
             short_close = caps.get("shortCloseSupport") and run_frames < RATE//10
             if short_close:
                 # Fit both edges inside the vowel and meet the long-vowel
@@ -4537,6 +4548,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     depth += strength*(target_depth-depth)
                     support_ramp += strength*(brief_ramp-ramp)
                 attack_ramp = support_ramp
+                if front_i:
+                    attack_ramp *= 1-.72*front_i
+                    support_ramp *= 1-.38*front_i
+                    depth *= 1-.18*front_i
                 if entry_support and frame-close_start < support_ramp:
                     # Let the high fundamental emerge through the onset air.
                     # Preserve the breath clock and the release slope.
@@ -5515,6 +5530,8 @@ if __name__ == "__main__":
                         help="scale high close-vowel support to short sung vowel runs")
     parser.add_argument("--fricative-level", action="store_true",
                         help="reduce high i attack level changes caused by the length of s or ɕ")
+    parser.add_argument("--front-i", action="store_true",
+                        help="bring high short i resonance forward with --close-support")
     parser.add_argument("--close-support", action="store_true",
                         help="reinforce high notes on close vowels with a pitch-following resonance")
     parser.add_argument("--high-vowels", action="store_true",
@@ -5730,6 +5747,8 @@ if __name__ == "__main__":
         parser.error("--high-join requires --high-vowels and --legato")
     if args.fricative_level and not (args.close_support and (args.sibilant or args.fricative_sh)):
         parser.error("--fricative-level requires --close-support and either --sibilant or --fricative-sh")
+    if args.front_i and not args.close_support:
+        parser.error("--front-i requires --close-support")
     if args.short_close_support and not args.close_support:
         parser.error("--short-close-support requires --close-support")
     if args.close_support and (not args.glottal or args.high_vowels or args.carry_resonance):
@@ -6503,6 +6522,8 @@ if __name__ == "__main__":
         if args.rest_entry:
             caps = dict(caps, voicedEntry=True)
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, closeSupport=True)
+    if args.front_i:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fronti/1", frontI=True)
     if args.short_close_support:
         suffix = "-shortclose2/1" if args.close_join else "-shortclose/1"
         if args.close_join and args.vowel_blend:

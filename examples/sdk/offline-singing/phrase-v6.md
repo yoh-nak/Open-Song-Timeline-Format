@@ -30,6 +30,24 @@ py -3 examples/sdk/offline-singing/check_phrase_v6.py bird --verify
    |←                         359812 + 480 frames                                  →|
 ```
 
+## mi · no me iré · --front-i
+
+[A/B](check_front_i.py) · `py -3 examples/sdk/offline-singing/check_front_i.py bird-i`
+
+| RMS · [25%, 75%) − [0, 10 ms) | --phrase-v6 --close-support | + --front-i |
+| --- | ---: | ---: |
+| iré · 72 · extended | 5.019 dB | 2.189 dB |
+| iré · 72 · compact | 4.805 dB | 2.116 dB |
+| み · 70 · extended | 3.108 dB | 2.572 dB |
+| み · 70 · compact | 1.811 dB | 1.503 dB |
+
+`bird-ab.wav` · `bird-swap-ab.wav` · `ire-ab.wav` · `ire-swap-ab.wav` · `front-i.json`
+
+- ja · 短く高い /i/ で最初の共鳴を早め、中央の補強を抑えます。表は母音中央と冒頭10 msの音量差です。ire は主旋律の抜粋です。後続子音の音量変化は0.06 dB未満でした。単音試験は直前の状態を固定しており、曲全体の移調は未検証です。
+- en · On short high /i/, bring in resonance earlier with less reinforcement in the middle. The table compares the middle half with the initial 10 ms. The ire clips isolate the lead. Following consonant levels changed by less than 0.06 dB. Single-phone probes hold the incoming state fixed. Whole-song transposition remains untested.
+- es · En /i/ breves y agudas, la resonancia entra antes y se refuerza menos en el centro. La tabla compara la mitad central con los primeros 10 ms. Los fragmentos ire aíslan la melodía. El nivel de la consonante siguiente varió menos de 0,06 dB. Se fijó el estado inicial en las pruebas aisladas. No se probó la transposición completa.
+- zh · 短促高音 /i/ 的共鸣提前，中段增强减弱。表中比较元音中间一半与最初10毫秒的电平。ire 为主旋律片段。后续辅音的电平变化小于0.06 dB。单音测试固定了起始状态，尚未测试整曲移调。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。
