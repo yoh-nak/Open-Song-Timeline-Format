@@ -92,7 +92,7 @@ La tabla muestra el mayor cambio de nivel de las tres uniones entre 60 ms antes 
 
 ## 120 → 200–320 BPM · shortslide
 
-[check_short_fall.py](check_short_fall.py) · `python examples/sdk/offline-singing/check_short_fall.py short-demo`
+[check_direct_short_fall.py](check_direct_short_fall.py) · `python examples/sdk/offline-singing/check_direct_short_fall.py short-demo`
 
 | BPM | ms | −7 · cents/sample | −12 · cents/sample |
 | ---: | ---: | ---: | ---: |
