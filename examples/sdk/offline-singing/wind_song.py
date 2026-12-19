@@ -50,8 +50,12 @@ def wind():
 
 
 def lead_choices(source):
+    return voice_choices(source, 0)
+
+
+def voice_choices(source, track):
     song = json.loads(source)
-    perf = song["tracks"][0]["clips"][0]["vocalPerformances"][0]
+    perf = song["tracks"][track]["clips"][0]["vocalPerformances"][0]
     choices = []
     for unit in song["lyrics"]["units"]:
         phones = unit["phonetics"]

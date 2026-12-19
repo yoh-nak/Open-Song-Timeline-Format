@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[日仏混在の二重唱 · Japanese/French duet · Dúo japonés/francés · 日法双语二重唱](phrase-v7.md)
+
 [長音のユニゾン · Held unison · Unísono sostenido · 持续齐唱](held-unison.md)
 
 [日西混在の二重唱 · Japanese/Spanish duet · Dúo japonés/español · 日西双语二重唱](phrase-v6.md)
