@@ -1,4 +1,11 @@
 {
+  "offlineSingingHeldUnison": {
+    "branch": "develop",
+    "verifiedCommit": "a8a321d576e0dcec8b2d21c8205661d0b8200548",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --held-unison, unison_balance.py, check_held_unison.py and held-unison.md. Optional preview only.",
+    "checks": "Generated eight Japanese/Spanish duet cases and +5 partial/reused and fresh renders. Ran --verify twice and standalone preview. Five blends and three unchanged, worst 40 ms relative power -11.12 to -2.08 dB in +5 swap. Measured local pitch, ending levels and 1000 silent frames. Verified controls, stem and mix identity, incremental preview, 16 matched WAVs, links and staged diff. Voice balance changes. No listening, other engine or realtime evaluation.",
+    "next": "Run python examples/sdk/offline-singing/check_held_unison.py OUT. Measure whether the first 100 ms of the crossfade adds a level step or shifts vowel colour and assess less asymmetric blends."
+  },
   "offlineSingingEiBridge": {
     "branch": "develop",
     "verifiedCommit": "71db59ce214d263eaa61529c167d975c1c41ce06",

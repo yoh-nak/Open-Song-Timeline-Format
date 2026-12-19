@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 長いユニゾンの打ち消し
+
+develop a8a321d576e0dcec8b2d21c8205661d0b8200548 · OSTF 6.0.0 offline-singing/0.2
+
+[duet_preview.py --held-unison](../examples/sdk/offline-singing/held-unison.md) は無音に入る長音の試聴用に混合比を調整。check_held_unison.py で日西混在の原調と3〜5半音移調、歌手交換を生成。--verify 2回と単独CLIを実行。8例中5例で比率変更、3例は不変。5半音上げた歌手交換版では2声のエネルギーに対する40 ms窓の最小値が−11.12 → −2.08 dB。ビブラート中の局所音程、語尾、1000フレームの休み、対象外条件、声部と通常ミックスの保持、差分と全体からの試聴PCM一致、比較WAV 16本、リンクと差分を確認。声部の強弱は変わる。聴感、他エンジン、リアルタイムは未検証。
+
+次は `python examples/sdk/offline-singing/check_held_unison.py OUT` で冒頭100 msの音量と音色変化を調べ、混合比の偏りを減らせるか比較する。
+
 ## 2026-12-20 · 高音へ上がる /e/ → /i/ の音量差
 
 develop 71db59ce214d263eaa61529c167d975c1c41ce06 · OSTF 6.0.0 offline-singing/0.2
