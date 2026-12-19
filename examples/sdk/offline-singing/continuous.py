@@ -1484,6 +1484,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     supported_nasals = {s for s, flag in (("m", "nasalSupport"), ("n", "nasalNSupport"))
                         if s in nasals and caps.get(flag)}
     pulse_phase = caps.get("pulsePhaseCycles", 0.)
+    soft_voice = caps.get("softVoice", 0.)
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ç", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
@@ -2652,6 +2653,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     softness = release_weight*end_weight*_ease(1 - (swell_end-frame)/ending)
                 if frame < start + onset:
                     softness = .85 * air_weight * (1 - _ease((frame-start+1)/onset))
+                if soft_voice and symbol in vowels and event.get("namespace") is None:
+                    # Ease the extra closure time over 20 ms at both ends.
+                    # Joined holds share shoulders. Retain any softer onset or release.
+                    edge = min(frame-swell_start, swell_end-1-frame)
+                    amount = .42*soft_voice*_ease(edge/(RATE*.020))
+                    softness += (1-softness)*amount
                 if timed_air:
                     flow_seed = (22695477*flow_seed + 1) & 0xffffffff
                 # Offset only the pulse readout. Checkpoint phase, rest detection,
@@ -3376,6 +3383,8 @@ if __name__ == "__main__":
                         help="ease voiced excitation before the next lyric's leading IPA s")
     parser.add_argument("--soft-onset", action="store_true",
                         help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
+    parser.add_argument("--soft-voice", type=float, metavar="AMOUNT", default=0.,
+                        help="lengthen vowel pulse closure with --glottal (0 to 1)")
     parser.add_argument("--pulse-phase", type=float, metavar="CYCLES",
                         help="offset glottal excitation by a fixed fraction of a cycle in [0, 1)")
     parser.add_argument("--glottal", action="store_true",
@@ -3672,6 +3681,8 @@ if __name__ == "__main__":
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
+    if not 0 <= args.soft_voice <= 1 or (args.soft_voice and not args.glottal):
+        parser.error("--soft-voice requires --glottal when nonzero and a finite value in [0, 1]")
     if args.pulse_phase is not None and not (args.glottal and 0 <= args.pulse_phase < 1):
         parser.error("--pulse-phase requires --glottal and a finite value in [0, 1)")
     if args.vibrato_rate is not None and (not args.vibrato or not 4 <= args.vibrato_rate <= 7):
@@ -4065,6 +4076,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
+    if args.soft_voice:
+        amount_id = struct.pack(">d", args.soft_voice).hex()
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-soft{amount_id}/1",
+                    softVoice=args.soft_voice)
     if args.pulse_phase:
         phase_id = struct.pack(">d", args.pulse_phase).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-pulse{phase_id}/1",

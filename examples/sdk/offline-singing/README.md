@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[弱声の響き / Soft voicing / Voz suave / 弱声的音色](soft-voice.md)
+
 [弱声の息継ぎ / Soft passages / Pasajes suaves / 弱声换气](inhale-level.md)
 
 [三声の息継ぎ / Three-part breathing / Respiración a tres voces / 三声部换气](chorus-inhale.md)
