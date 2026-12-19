@@ -2843,6 +2843,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Above A4 the nasal begins well away from the pole. Defer
                 # part of the damping until the pitch approaches it.
                 late_share = .45*_ease((departure_hz-440)/60)
+                long_descent = 0.
+                if caps.get("longNasalCrossing"):
+                    # Give a high, long approach time to close before
+                    # widening the pole near the descending fundamental.
+                    clearance = nasal_center-arrival_hz
+                    long_descent = (_ease((approach-.055*RATE)/(.0075*RATE))
+                                    *_ease((departure_hz-440)/30)*_ease((clearance-8)/27))
+                    late_share += long_descent*(.65-late_share)*_ease(clearance/35)**2
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
@@ -3967,6 +3975,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             attack_weight = ((1-late_share)*_ease(elapsed/.016)
                                              + late_share*_ease((elapsed-.020)/.020))
                             taper = attack_weight*_ease((start+approach-1-frame)/(.020*RATE))
+                            if long_descent:
+                                taper *= 1+long_descent*_ease((395-hz)/65)
                         else:
                             taper = (_ease(min(frame-start, start+approach-1-frame)/(.020*RATE))
                                      *_ease((405-hz)/65))
@@ -5418,6 +5428,8 @@ if __name__ == "__main__":
                         help="reduce low resonance lag on descending n across 300 Hz")
     crossing_modes.add_argument("--nasal-crossing-v2", action="store_true",
                         help="ease descending nasal damping over time instead of pitch")
+    crossing_modes.add_argument("--nasal-crossing-v3", action="store_true",
+                        help="delay damping on long high descents and broaden it near the low pole")
     parser.add_argument("--pickup-slide", action="store_true",
                         help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
@@ -5445,6 +5457,8 @@ if __name__ == "__main__":
         parser.error("--nasal-crossing requires --nasal-slope")
     if args.nasal_crossing_v2 and not args.nasal_slope:
         parser.error("--nasal-crossing-v2 requires --nasal-slope")
+    if args.nasal_crossing_v3 and not args.nasal_slope:
+        parser.error("--nasal-crossing-v3 requires --nasal-slope")
     if args.pickup_slide and not args.close_phrases:
         parser.error("--pickup-slide requires --close-phrases")
     if args.close_phrases and not args.phrase_v5:
@@ -6561,6 +6575,9 @@ if __name__ == "__main__":
     if args.nasal_crossing_v2:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcrossing/2",
                     nasalCrossing=True, timedNasalCrossing=True)
+    if args.nasal_crossing_v3:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcrossing/3",
+                    nasalCrossing=True, timedNasalCrossing=True, longNasalCrossing=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

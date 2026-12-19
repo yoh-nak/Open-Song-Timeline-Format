@@ -16,13 +16,14 @@ OUTSIDE = ((62, 55), (69, 63), (60, 67), (64, 61))
 ADDITIONAL = ((64, 60), (65, 57), (66, 56), (68, 59), (69, 58), (70, 60), (72, 61))
 
 
-def probe(job, states, name, left, right):
+def probe(job, states, name, left, right, *, nasal_frames=3000):
     # Start a fresh three-phone excerpt so no old pitch survives in a checkpoint.
     part = deepcopy(suffix(job, states[28], 28))
     part.pop("resume")
     part["phonemes"] = part["phonemes"][:3]
     a, n, o = part["phonemes"]
     assert [p["symbol"] for p in (a, n, o)] == ["a", "n", "o"]
+    a["endFrame"] = n["startFrame"] = o["startFrame"]-nasal_frames
     a["startFrame"] = n["startFrame"]-2400
     o["endFrame"] = o["startFrame"]+4800
     part["pcm"].update(startFrame=a["startFrame"], frameCount=o["endFrame"]-a["startFrame"])

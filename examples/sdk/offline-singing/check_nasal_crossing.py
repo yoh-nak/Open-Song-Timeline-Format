@@ -14,7 +14,7 @@ from check_nasal_slope import (PLAIN, PROFILES, cents, generate, local_pitch, ma
 BASE = PLAIN+["--nasal-slope"]
 
 
-def trace(job, pcm, states, name, k):
+def trace(job, pcm, states, name, k, *, interval=(67, 60), raw_drive=False):
     phases, drive = [], []
     pulse = continuous.glottal_pulse
 
@@ -28,7 +28,7 @@ def trace(job, pcm, states, name, k):
     length = states[k+1]["frame"]-states[k]["frame"]
     notes = {n["id"]: n["midi"] for n in job["notes"]}
     left, right = [notes[job["phonemes"][i]["resolvedNoteId"]] for i in (k-1, k)]
-    assert (left, right) == (67, 60)
+    assert (left, right) == interval
     assert [p["symbol"] for p in part["phonemes"][:2]] == ["n", "o"]
     with patch.object(continuous, "glottal_pulse", observe):
         result = render(part, job["capabilities"], PROFILES[name])
@@ -45,7 +45,7 @@ def trace(job, pcm, states, name, k):
         return values
 
     sine = errors([10000*math.sin(math.tau*t) for t in phases[:length+240]])
-    source = errors([10000*v for v in drive[:length+240]])
+    source = drive[:length+240] if raw_drive else errors([10000*v for v in drive[:length+240]])
     output = errors(samples(pcm[2*a:]))
     return phases[:length+1], sine, source, output
 

@@ -204,6 +204,30 @@ Probes · 62.5 ms /n/ · 12 ms Hann · 2.5 ms step · 8 unchanged controls outsi
 - Español　Los 14 casos adicionales mejoraron entre 5 y 55 ms. En MIDI 70 → 60, entre 5 y 20 ms el error aumentó 0,882 cents en compact y 0,926 en extended.
 - 简体中文　追加的 14 组测试在 5–55 ms 内均有改善。MIDI 70 → 60 时，5–20 ms 内的误差在 compact 和 extended 中分别增加了 0.882 和 0.926 音分。
 
+## /n/ · --nasal-crossing-v3
+
+[A/B](check_nasal_duration.py) · A `--nasal-crossing-v2` → B `--nasal-crossing-v3` · both require `--nasal-slope`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_nasal_duration.py duration-lines
+```
+
+| OSTF · MIDI 70 → 60 · PCM vs pulse phase · RMS cents | /n/ frames at 48 kHz | A | B |
+|---|---:|---:|---:|
+| compact · なみのね | 3462 | 23.481 | 22.253 |
+| extended · なみのね | 3462 | 24.290 | 22.688 |
+| compact · mano | 3000 | 26.123 | 25.880 |
+| extended · mano | 3000 | 27.055 | 26.393 |
+
+`compact-4.wav` · `extended-4.wav` (なみのね) · `compact-29.wav` · `extended-29.wav` (mano) · `*-duet.wav` · A → 500 ms → B
+
+- 日本語　比較用スコアで下声の出発音を70に上げ、「なみのね」の /n/ を24ティック長くしました。高い音から下がる長い鼻音で補正の一部を遅らせ、300 Hz付近で共鳴を抑えます。内部試験では20条件で冒頭と区間全体の音程差が縮小し、短い鼻音など26条件は波形が一致。聴感は未評価です。
+- English　The fixture raises the lower voice’s departure to 70 and extends the /n/ in の by 24 ticks. On long high descents, delay part of the damping and increase it near 300 Hz. In internal probes, early and overall differences decreased in 20 cases. The other 26 controls stayed identical. Listening pending.
+- Español　La prueba eleva a 70 la nota de partida de la voz inferior y alarga 24 ticks la /n/ de la sílaba の. En descensos largos desde agudos se retrasa parte de la amortiguación y se refuerza cerca de 300 Hz. Bajaron las diferencias iniciales y globales en 20 pruebas internas. Los 26 controles quedaron idénticos. Audición pendiente.
+- 简体中文　测试用歌曲将低声部的起音提高到 70，并将「の」的 /n/ 延长 24 tick。较长的高音下行中，部分阻尼延后并在 300 Hz 附近增强。20 组内部测试的起始和整体音高偏差均减小，另 26 组对照波形不变。尚未听评。
+
+OSTF · 12 ms Hann · 5 ms step from +10 ms · excitation compared sample by sample. Internal probes · 40–90 ms · 2.5 ms step · early 5–20 ms.
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`
