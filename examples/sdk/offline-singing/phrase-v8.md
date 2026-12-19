@@ -75,6 +75,31 @@ ES · La /i/ inferior entra 12,5 ms tarde y luego 12,5 ms antes. Cada oscilador 
 
 ZH · 低声部的 /i/ 第一次晚 12.5 毫秒，第二次早 12.5 毫秒。两声部各自保留原有振荡时钟。重叠至少 530 毫秒时，排除共同区间开头 270 毫秒和末尾 60 毫秒。两次低声部使用同一相位。提供两种歌手分配的音量匹配音频。尚未听评。
 
+### Phrase offsets · フレーズ別の位相 · Fase por frase · 分乐句相位
+
+[Test](check_phrase_phase.py) · A `--vibrato-phase -70` · B `--phrase-vibrato-phase lite.lyric.phrase 135 --phrase-vibrato-phase repeat -95`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_phrase_phase.py phrase-phase
+py -3 examples/sdk/offline-singing/check_phrase_phase.py phrase-phase --verify
+```
+
+| Lower profile | Phrase ID | A correlation | B correlation |
+|---|---|---:|---:|
+| extended | lite.lyric.phrase | −0.396 | −0.028 |
+| extended | repeat | 0.4705 | 0.052 |
+| compact | lite.lyric.phrase | −0.412 | −0.011 |
+| compact | repeat | 0.456 | 0.035 |
+
+JA · 歌詞の `phraseId` ごとに下声の位相を選択し、音符編集後も固定する。未指定は0度。自動ビブラート専用で、声部全体の位相や長音を連結する設定とは併用できない。音量を揃えた `duet-ab.wav` と `ending-ab.wav` は一律設定、フレーズ別の順。`-swap` は配役交換版。相関は音程の動きの指標で、聴感は未評価。
+
+EN · Pin the lower phase by lyric `phraseId` across note edits. Unlisted phrases use 0°. Automatic vibrato only. Voice-wide phase and joined vibrato are incompatible. Matched duet and ending files compare a single offset with phrase offsets, also with swapped singers. Pitch correlation does not measure listening preference.
+
+ES · La fase inferior se fija por `phraseId` al editar notas. Las frases sin ajuste usan 0°. Solo para vibrato automático, incompatible con la fase de voz completa y el vibrato enlazado. Los audios igualados comparan la fase única con fases por frase en ambos repartos. La correlación de tono no mide la preferencia auditiva.
+
+ZH · 按歌词的 `phraseId` 固定低声部相位，编辑音符后保持不变。未指定的乐句采用 0°。仅用于自动颤音，不能与整声部相位或连音颤音同时使用。音量匹配的音频依次播放统一相位和分乐句相位，另有互换歌手版本。音高相关性不能代表听感偏好。
+
 ## ja
 
 日仏混在の18音を変奏付きで繰り返し、各声部に36音を配置した。上の表は2回目の「tu es」と「musique」で測った声帯音源の最大隣接音程差。/z/ はノートより600フレーム先行する。両声部のPCMは21600フレームから始まり、本体444000フレームに余韻480フレームが続く。

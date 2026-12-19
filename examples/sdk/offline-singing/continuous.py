@@ -2656,7 +2656,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     breath_limit = LONG_BREATH_LIMIT if caps.get("longBreath") else BREATH_LIMIT
     rest_dynamics = state_format.endswith("+rest-dynamics/1")
     state_format = state_format.removesuffix("+rest-dynamics/1")
-    phrase_ids = {u["id"]: u.get("phraseId") for u in job["units"]} if rest_dynamics else {}
+    phrase_phases = caps.get("phraseVibratoDegrees", {})
+    phrase_ids = {u["id"]: u.get("phraseId") for u in job["units"]} if rest_dynamics or phrase_phases else {}
     rest_entry = state_format.endswith("+rest-entry/1")
     state_format = state_format.removesuffix("+rest-entry/1")
     phrase_join = state_format.endswith("+phrase-join/1")
@@ -4401,7 +4402,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Align the vibrato entrance with the duration of the unbent
         # vowel. Keep the original LFO clock and the 480 ms full-depth point.
         delay = entry_phase = onset_shift = 0.
-        vibrato_offset = math.radians(caps.get("vibratoPhaseDegrees", 0.))
+        phase_degrees = phrase_phases.get(phrase_ids.get(event["unit_id"]), caps.get("vibratoPhaseDegrees", 0.))
+        vibrato_offset = math.radians(phase_degrees)
         vibrato_scale = caps.get("vibratoDepthPercent", 100.)/100.
         if motion and "vibratoOnsetMs" in caps:
             # Retain the original phase clock across ties. An explicit ramp
@@ -6046,6 +6048,8 @@ if __name__ == "__main__":
                         help="scale automatic pitch vibrato from 0 to 100 percent (default 100)")
     parser.add_argument("--vibrato-phase", type=float, metavar="DEGREES",
                         help="offset this voice's automatic pitch vibrato by -180 to 180 degrees")
+    parser.add_argument("--phrase-vibrato-phase", nargs=2, action="append", default=[],
+                        metavar=("PHRASE_ID", "DEGREES"), help="set independent automatic vibrato phases by lyric phrase")
     parser.add_argument("--vibrato-rate", type=float, metavar="HZ",
                         help="nominal automatic vibrato rate for this voice, 4 to 7 Hz")
     parser.add_argument("--timed-vibrato", action="store_true",
@@ -6357,6 +6361,17 @@ if __name__ == "__main__":
         parser.error("--vibrato-depth requires --vibrato and a percentage from 0 to 100")
     if args.vibrato_phase is not None and (not args.vibrato or not -180 <= args.vibrato_phase <= 180):
         parser.error("--vibrato-phase requires --vibrato and an offset from -180 to 180 degrees")
+    phrase_phases = {}
+    for phrase_id, value in args.phrase_vibrato_phase:
+        if not args.vibrato or args.vibrato_join or args.vibrato_phase is not None:
+            parser.error("--phrase-vibrato-phase requires --vibrato without --vibrato-join or --vibrato-phase")
+        try:
+            degrees = float(value)
+        except ValueError:
+            parser.error("expected numeric phrase vibrato phase")
+        if not phrase_id.strip() or phrase_id in phrase_phases or not -180 <= degrees <= 180:
+            parser.error("expected unique phrase IDs and offsets from -180 to 180 degrees")
+        phrase_phases[phrase_id] = degrees
     if args.vibrato_rate is not None and (not args.vibrato or not 4 <= args.vibrato_rate <= 7):
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
@@ -6890,6 +6905,10 @@ if __name__ == "__main__":
         depth_id = str(args.vibrato_depth).replace(".", "p")
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibdepth{depth_id}/1",
                     vibratoDepthPercent=args.vibrato_depth)
+    if phrase_phases:
+        digest = hashlib.sha256(json.dumps(phrase_phases, sort_keys=True).encode()).hexdigest()
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-phrasephase{digest}/1",
+                    phraseVibratoDegrees=phrase_phases)
     if args.vibrato_phase:
         phase_id = str(args.vibrato_phase).replace(".", "p")
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibphase{phase_id}/1",

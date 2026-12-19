@@ -16,7 +16,8 @@ def windows(job, name):
     caps = job["capabilities"]
     if (job["pcm"]["rateHz"] != RATE or not caps.get("evolvingVibrato")
             or any(key in caps for key in ("vibratoRateHz", "vibratoOnsetMs", "vibratoPhaseDegrees",
-                                           "vibratoDepthPercent", "holdAttackEvents", "reattackEvents"))
+                                           "vibratoDepthPercent", "phraseVibratoDegrees",
+                                           "holdAttackEvents", "reattackEvents"))
             or "+vibrato-join/" in caps["range"]["stateFormat"]):
         return {}
     notes = {n["id"]: n for n in job["notes"]}
@@ -53,7 +54,24 @@ def overlaps(lead, lower):
 
 def choose(jobs, names):
     lead, lower = [windows(j, n) for j, n in zip(jobs, names, strict=True)]
-    shared = list(overlaps(lead, lower))
+    return select_phase(list(overlaps(lead, lower)))
+
+
+def choose_phrases(jobs, names):
+    """Keep a single phase per lower lyric phrase, even across several overlaps."""
+    lead, lower = [windows(j, n) for j, n in zip(jobs, names, strict=True)]
+    units = {u["id"]: u.get("phraseId") for u in jobs[1]["units"]}
+    phrases = {(e["startFrame"], e["endFrame"]): units.get(e["unit_id"]) for e in jobs[1]["phonemes"]}
+    by_motion = {motion: phrases[gate] for gate, motion in lower.items()}
+    groups = {}
+    for shared in overlaps(lead, lower):
+        phrase = by_motion[shared[2]]
+        if phrase:
+            groups.setdefault(phrase, []).append(shared)
+    return {phrase: select_phase(group) for phrase, group in groups.items()}
+
+
+def select_phase(shared):
     if not shared:
         return dict(degrees=0, windows=[])
     # Score in cents over the same interior 10 ms grid used for PCM checks.
