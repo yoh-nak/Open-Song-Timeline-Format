@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 日西二重唱のユニゾン相殺
+
+develop 782acbb44946890509c0afc436ba79d102a9b8c3 の[試聴例](../examples/sdk/offline-singing/unison-recovery.md)で check_ma_release.py の既存出力に check_unison_recovery.py --verify と duet_preview.py --recover-unison を実行しリンクも確認。設定交換後の「そら」の /o/ 中央は独立パワー和比 −8.742→−0.963 dB。両設定で /s/ を含む子音、原音、元のミックスを維持。差分と新規の試聴PCM一致。声部比率を局所変更。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_unison_recovery.py recovery-next` を使い深い相殺の前後を検査。
+
 ## 2026-12-20 mi ma の /m/ 開放
 
 develop 17b2d26a8426451fc359ff6a3a8c96b061ed3ed8 の[接続例](../examples/sdk/offline-singing/phrase-v4.md)で check_ma_release.py の生成と --verify、リンク検査が成功。設定交換を含む4声部で5 ms間の最大音量変化が縮小。内部移調32例は17例で縮小、15例はPCM同一。声門位相、再開状態、補正区間外のPCMを維持し、差分合成と全合成が一致。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_ma_release.py ma-next` を基にフレーズ全体の音量と二重唱での /s/ を調べる。

@@ -1,4 +1,11 @@
 {
+  "offlineSingingUnisonRecovery": {
+    "branch": "develop",
+    "verifiedCommit": "782acbb44946890509c0afc436ba79d102a9b8c3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --recover-unison, unison_balance.py, check_unison_recovery.py, unison-recovery.md",
+    "checks": "check_unison_recovery.py --verify on existing check_ma_release.py stems, preview CLI and links passed. Four recovered vowel interiors, exact consonants and sources, null/curve/pitch/unstable controls, partial and fresh previews identical. Local voice weights change. Listening and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_unison_recovery.py recovery-next. Probe preview transitions near severe cancellation and compare isolated stems."
+  },
   "offlineSingingMaRelease": {
     "branch": "develop",
     "verifiedCommit": "17b2d26a8426451fc359ff6a3a8c96b061ed3ed8",
