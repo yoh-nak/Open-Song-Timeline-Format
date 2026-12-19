@@ -413,6 +413,33 @@ def _linked_entries(job):
     return entries
 
 
+def _pickup_release(samples, end, limit, depth):
+    """Return the trim during a measured fall, without reading the next phone."""
+    # Inspect the last 15 ms windows, 2 ms apart. Keep the original long
+    # release for a level ending or a dip that recovers before the boundary.
+    weights = [1-math.cos(math.tau*i/720) for i in range(720)]
+    powers = []
+    for offset in range(384, limit+1, 96):
+        start = end-offset-360
+        powers.append(sum(w*x*x for w, x in zip(weights, samples[start:start+720])))
+    peak = max(powers)
+    if peak < 720*100**2:
+        return limit
+    drops = [10*math.log10(peak/max(1., p)) for p in powers]
+    # Estimate the length of the final decline only. A smooth threshold
+    # avoids jumping by a whole window when a singer's gain changes slightly.
+    # Start 4 ms ahead of the decline to ease into it without deepening
+    # the trough at the consonant. The nearest window is 8 ms from end.
+    duration = 384+192
+    lowest = math.inf
+    for drop in drops:
+        lowest = min(drop, lowest)
+        duration += 96*min(1., lowest/.5)
+    strength = min(1., max(0., (drops[0]-depth)/.75))
+    strength = strength*strength*(3-2*strength)
+    return round(limit+strength*(min(limit, max(576, duration))-limit))
+
+
 def linked_balance(left, right, jobs):
     """Keep a common gain across the nasal and vowel of a reinforced pickup."""
     out, report = sustain_level(left, right, jobs)
@@ -443,9 +470,10 @@ def linked_balance(left, right, jobs):
             depth = min(1.5, floor-1.)
             if depth <= 0:
                 continue
-            row.update(mode="trim", trimDb=depth)
+            release = _pickup_release(out, c, min(2880, (c-b)//2), depth)
+            row.update(mode="trim", trimDb=depth, releaseFrames=release)
             for i in range(a, c):
-                t = min(1., (i-a)/720, (c-1-i)/min(2880, (c-b)//2))
+                t = min(1., (i-a)/720, (c-1-i)/release)
                 out[i] = round(out[i]*10**(-depth*t*t*(3-2*t)/20))
     return out, report
 

@@ -122,6 +122,22 @@ A (`--sustain-level`) → 500 ms → B (`--linked-unison`) · RMS matched
 
 `linked-unison.wav` + `linked-unison.json` · [linked_balance](unison_balance.py)
 
+#### [releaseFrames](unison_balance.py) · 48 kHz
+
+| 15 ms RMS · dB | 60 ms | adaptive | frames |
+|---|---:|---:|---:|
+| no → me | +1.341 | +0.367 | 1147 |
+| mi → mano | +1.891 | +0.811 | 909 |
+
+`extended-i-release.wav` · `compact-i-release.wav` · `*-release.wav`
+
+A (fixed) → 500 ms → B (adaptive) · RMS matched
+
+- 日本語　母音終了の65 ms前を基準に、終了60～8 ms前の最大上昇量を測定。末尾で音量が下がるときは補正を戻す時間を短くします。次の子音の波形は変わりません。
+- English　Peak rise 60–8 ms before vowel end relative to 65 ms before the end. A falling tail shortens the gain release. The next consonant stays unchanged.
+- Español　Subida máxima entre 60 y 8 ms antes del final de la vocal respecto al nivel 65 ms antes del final. Si el nivel final baja, la ganancia se recupera antes de la siguiente consonante, que queda intacta.
+- 简体中文　以元音结束前 65 ms 的电平为基准，测量结束前 60 至 8 ms 的最大升幅。尾音减弱时缩短增益恢复时间，保留下一个辅音的原始波形。
+
 ## ja
 
 「なみのね、oía」「no me iré、あのそら」「mi mano、あの青」の順に、`extended-lead.wav` で主旋律、`extended-full.wav` で二声を比較できます。前半が A、後半が B です。
