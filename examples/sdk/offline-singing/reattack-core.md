@@ -130,3 +130,34 @@ English · Listen for a level surge as 雨 falls into the final /i/. For the voi
 Español · Compara el aumento de nivel al bajar de 雨 a la /i/ final. Si la última vocal de la voz dura más de 72 ms y menos de 200 ms, el motor atenúa el pico inicial hasta 1,5 dB. Conserva los primeros 6 ms y la segunda mitad. Se invalida la caché anterior. Falta la evaluación auditiva.
 
 简体中文 · 请比较从“雨”下降至最后的 /i/ 时音量是否突增。声部末尾的元音长于 72 毫秒且短于 200 毫秒时，最多衰减初期峰值 1.5 dB。前 6 毫秒和后半段保持不变。旧缓存失效。尚未试听评估。
+
+## 休符前の下降 / Fall before a rest / Descenso antes de una pausa / 休止前下行
+
+[Example](check_rest_fall.py) · [Score builder](check_short_fall.py) · [Engine](continuous.py) · repeatcore6
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_rest_fall.py rest-demo
+~~~
+
+~~~text
+extended-rest.ostf = compact-rest.ostf · 48 kHz
+frame  114000          118200         123000              135000
+       | y · /i/ · 61  | 100 ms rest  | ah · /ɑ/ · 64     |
+compact · zh /y/ → /i/ · en /ɑ/ → /a/
+extended-rest.wav / compact-rest.wav · RMS matched
+/i/ at 0.4000 s · control      /i/ at 1.7375 s · repeatcore6
+10 ms RMS · peak(12…30 ms) − level(39 ms) · dB
+gap (ms)          1.042    6.25    12.5    25     100     250
+extended before   1.070    1.070   1.070   1.070  1.070   1.070
+extended after    1.054    0.678   0.333   0.333  0.333   0.333
+compact · 100 ms                                  1.109 → 0.476
+~~~
+
+日本語 · 休符前の /i/ の突出を抑えます。休符が0から12 msまで長くなるにつれて補正を強めます。休符と次の「ah」は元のPCMと一致します。次の音符を移動するとリード全体を、音程だけを変えると一部を再合成します。どちらもコーラスを再利用します。旧キャッシュは無効です。自然さは未評価です。
+
+English · Listen for the peak on /i/ before the rest. Correction ramps up over gaps of 0 to 12 ms. Silence and the following “ah” remain identical. Moving the next note rebuilds the lead, while a pitch edit resumes it. Both reuse the chorus. Old renders are invalidated. Listening tests are pending.
+
+Español · Escucha el pico en /i/ antes de la pausa. La corrección aumenta al crecer la pausa de 0 a 12 ms. El silencio y «ah» se conservan. Mover la nota siguiente regenera la voz principal completa. Cambiar solo el tono permite reanudarla. Ambos casos reutilizan el coro. Se invalida la caché anterior. Falta evaluar la naturalidad.
+
+简体中文 · 请比较休止前 /i/ 的音量峰值。休止从 0 增至 12 毫秒时，修正逐渐加强。静音和之后的“ah”保持不变。移动下一音符会重新合成整个主声部，仅修改音高则可局部合成。两者均复用和声。旧缓存失效。尚未试听评估。

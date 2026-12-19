@@ -1467,11 +1467,11 @@ def _smooth_rise(audio, end, length, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
-def _settle_short_fall(audio, start, duration, cents):
+def _settle_short_fall(audio, start, duration, cents, gap):
     """Tame a brief landing peak before the final vowel fades."""
     ms = RATE//1000
     strength = (_ease((-cents-200)/300)*_ease((duration/ms-72)/14)
-                *_ease((200-duration/ms)/48))
+                *_ease((200-duration/ms)/48)*_ease(gap/(12*ms)))
     if not strength:
         return
     # The phrase release can start halfway through this gate. Measure
@@ -3314,8 +3314,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if incoming_cents and caps.get("slideLanding") and curve is None and stop <= note["endFrame"]:
             _settle_slide(audio, start-origin, stop-start, incoming_cents)
-            if caps.get("shortFallLanding") and ordinal+1 == len(events) and start == swell_start:
-                _settle_short_fall(audio, start-origin, stop-start, incoming_cents)
+            # A gap ends this vowel even when another phrase follows.
+            # Do not reshape a contiguous transition or a held group.
+            if caps.get("shortFallLanding") and start == swell_start and stop == swell_end:
+                room = events[ordinal+1]["startFrame"]-stop if ordinal+1 < len(events) else FULL_REST
+                if room > 0:
+                    _settle_short_fall(audio, start-origin, stop-start, incoming_cents, room)
         if voiced_z and z_blend and target and caps.get("zReleaseLevel"):
             _ease_z_release(audio, stop-origin, int(opening_span))
         if tap_from and caps.get("tapLevel"):
@@ -4397,7 +4401,7 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
     if args.reattack_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore5/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore6/1",
                     reattackCore=True, reattackVowelCore=True, shortFallLanding=True)
     if args.brief_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",

@@ -8,6 +8,8 @@
 
 [短い下降の語尾 / Short falling ending / Final descendente breve / 短促下行尾音](check_short_fall.py)
 
+[休符前の下降 / Fall before a rest / Descenso antes de una pausa / 休止前下行](check_rest_fall.py)
+
 [短い音節 / Short syllables / Sílabas breves / 短音节](brief-reattack.md)
 
 [歌手と狭母音 / Close vowels by singer / Vocales cerradas / 闭元音与歌手](close-reattack.md)

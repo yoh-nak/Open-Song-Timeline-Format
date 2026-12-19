@@ -18,10 +18,26 @@ from negotiate import _plan_voice, _project_score, _read_map, run
 from reuse import previous
 
 
-def verify(output, interval, singer=FULL):
+def falling_score(interval, gap=None):
     song = json.loads(unison(68, 48))
-    song["tracks"][0]["clips"][0]["notes"][-1]["pitch"] += interval
-    score = encode(song)
+    clip = song["tracks"][0]["clips"][0]
+    clip["notes"][-1]["pitch"] += interval
+    if gap is not None:
+        lyrics = song["lyrics"]
+        lyrics["phrases"][0]["text"] += " ah"
+        lyrics["units"].append(dict(lyrics["units"][1], id="u.5"))
+        lyrics["alignments"].append(dict(id="link.lead.5", voiceId="voice.lead",
+                                         noteIds=["lead.5"], unitIds=["u.5"]))
+        start = 2124+gap
+        clip["notes"].append(dict(id="lead.5", start=start, duration=240, pitch=64))
+        phones = clip["vocalPerformances"][0]["phonemeEvents"]
+        phones.append(dict(phones[2], id="a.lead.5", unitId="u.5", noteId="lead.5",
+                           start=start, duration=240))
+    return encode(song)
+
+
+def verify(output, interval, singer=FULL, gap=None):
+    score = falling_score(interval, gap)
     requests, expression = _project_score(score, (), None, False)
     flags = FLAGS+MARK+["--close-reattack", "--brief-reattack", "--reattack=a.lead.4", "--reattack-core"]
     caps, policy = mapping(singer+flags)
@@ -40,9 +56,13 @@ def verify(output, interval, singer=FULL):
     old = data[:2*edge]+base64.b64decode(control["audio"])
     assert old[:2*(edge+288)] == data[:2*(edge+288)]
     assert old[2*(edge+1812):] == data[2*(edge+1812):]
-    if interval >= -2:
+    if gap is not None:
+        assert states[7]["frame"] == 118200+gap*50
+        assert not any(data[2*(edge+4200):2*(edge+4200+gap*50)])
+        assert control["checkpoints"] == states[6:]
+    if interval >= -2 or gap == 0:
         assert old == data
-        return
+        return 0.
     pair = [samples(pcm) for pcm in (old, data)]
 
     def excess(x):
@@ -53,11 +73,17 @@ def verify(output, interval, singer=FULL):
 
     a, b = map(excess, pair)
     name = "compact" if singer == SMALL else "extended"
-    print(name, interval, round(a, 3), round(b, 3), flush=True)
-    assert 0 <= b <= a and a-b > .15
-    if interval == -7:
+    print(name, interval, gap, round(a, 3), round(b, 3), flush=True)
+    assert 0 <= b <= a
+    if gap is None or gap >= 12:
+        assert a-b > .15
+    if interval == -7 and gap in (None, 96):
+        if gap is not None:
+            name += "-rest"
         (output/f"{name}.ostf").write_bytes(score)
-        compare(output/f"{name}.wav", [x[edge-19200:edge+4200] for x in pair])
+        end = edge+4200 if gap is None else edge+21000
+        compare(output/f"{name}.wav", [x[edge-19200:end] for x in pair])
+    return a-b
 
 
 def verify_mix(root):
