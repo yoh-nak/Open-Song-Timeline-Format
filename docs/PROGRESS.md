@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 長い /e/ の音色
+
+develop `f885fc241b4f91d0c63897d13b2dd09490ed42cd` の[任意設定と測定例](../examples/sdk/offline-singing/first-hearing.md)で2種類の声、MIDI 50・62、120→100 BPMを検証。末尾50 msで高域対低域の比が5.23〜7.00 dB上がる現象を−1.52〜+1.92 dBに抑えた。周期法の推定音程差は最大2.77セント以内。差分編集後の両声部とミックスは全体合成と一致。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e.py held clear-e` から音域の中間、長さと明示曲線の検証に広げる。
+
 ## 2026-12-19 語尾の息と声帯振動の分離
 
 develop `9b2a4ee1a5d29a8e9ecf38f77292c9dce944a4e8` の[検証例](../examples/sdk/offline-singing/first-hearing.md)で18回合成し、通常の比較WAVは既存3組とバイト一致。新版の最後110 msの声帯モデルの音程上昇は3例ともゼロ。息を両方除いた波形で最大3.42セントの推定上昇が残るため、この値から息の削減は決めない。試聴未実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_air.py held rates air` の声帯時刻を保ち母音・音域別に語尾の音色を比較する。

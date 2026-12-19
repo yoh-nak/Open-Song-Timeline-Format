@@ -1,4 +1,11 @@
 {
+  "offlineSingingFinalE": {
+    "branch": "develop",
+    "verifiedCommit": "f885fc241b4f91d0c63897d13b2dd09490ed42cd",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --clear-final-e and check_final_e.py",
+    "checks": "Two profiles, MIDI 50/62, 120 to 100 BPM, 1.2 s /e/. Final high/low ratio step +5.23..+7.00 to -1.52..+1.92 dB. RMS change <=0.74 dB, sampled lag estimate difference <=2.77 cents. /a,i/ suffix unchanged. Partial/reused mix exact. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e.py held clear-e then sweep intermediate pitches, lengths and explicit curves"
+  },
   "offlineSingingReleaseAir": {
     "branch": "develop",
     "verifiedCommit": "9b2a4ee1a5d29a8e9ecf38f77292c9dce944a4e8",
