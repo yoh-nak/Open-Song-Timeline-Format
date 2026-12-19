@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingDuetNasals": {
+    "branch": "develop",
+    "verifiedCommit": "b70b85247875bcd7db37a66cd9bb06b1493b1c13",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --nasal-entries",
+    "guide": "examples/sdk/offline-singing/duet-nasals.md",
+    "checks": "check_duet_nasals.py, combined CLI, check_duet_bursts.verify, repeated WAV identity and guide links. Guide restored after a write failure.",
+    "result": "JA/ES onset minimum -5.62 to -2.62 dB. Mi pitch edit matched full synthesis. No listening, external engine or real-time evaluation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_duet_nasals.py nasals-demo then check consonant-to-vowel continuity."
+  },
   "offlineSingingDuetBursts": {
     "branch": "develop",
     "verifiedCommit": "abc5d7ab532ee087ebbebd45ef466f3c5a98a974",
