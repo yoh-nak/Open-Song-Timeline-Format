@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBOpening": {
+    "branch": "develop",
+    "verifiedCommit": "459227fc58592b54da7d9f1ac9fbba92d2d30bf1",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --b-opening",
+    "guide": "examples/sdk/offline-singing/b-opening.md",
+    "checks": "check_b_opening.py end to end, 3 reproducible RMS pairs, previous moon PCM and states, 12 stop probes, curve/unit/gap guards, 6 resumes, pitch edit partial + reused vs fresh, invalid CLI and links.",
+    "result": "Lead onset/body contrast 1.43 to 0.81 dB and 1.56 to 0.85 dB. One checkpoint byte and 2880 lookahead frames added only on request. No listening, external engine or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_b_opening.py opening-demo then compare vowel identification cues in fast voiced syllables."
+  },
   "offlineSingingMoon": {
     "branch": "develop",
     "verifiedCommit": "0aa8b6763a13a0bdd3c165ab67cdf568d9242692",
