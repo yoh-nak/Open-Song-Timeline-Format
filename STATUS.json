@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSingleSlide": {
+    "branch": "develop",
+    "verifiedCommit": "d9b4200390a08056e4c32f031dbfaa638853c303",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py repeatcore4 and check_single_slide.py",
+    "guide": "examples/sdk/offline-singing/reattack-core.md",
+    "checks": "check_single_slide.py and check_reattack_core.py passed. Peak center-window error across eight one-sided cases fell from 85 to 25 cents. Exact resumed PCM, two-way slide edits and mixes verified. No listening verdict or external/live engine test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_single_slide.py slide-demo then measure adjacent level changes."
+  },
   "offlineSingingUnisonCore": {
     "branch": "develop",
     "verifiedCommit": "41e3c8df4088fea879036d36fe4645402fbcfbcf",
