@@ -25,6 +25,31 @@ A = `connected_singer(profile) + --phrase-v7` · B = `connected_singer(profile) 
 | A max cents/frame | → | 0.750 | → | 700 |
 | B max cents/frame | → | 0.3125 | → | 0.912 |
 
+## Vibrato · 位相 · Fase · 相位
+
+[Duet example](duet_vibrato.py) · A `--phrase-v8` · B adds `--vibrato-phase -65` to the lower voice
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/duet_vibrato.py duet-phase
+py -3 examples/sdk/offline-singing/duet_vibrato.py duet-phase --verify
+```
+
+| Lower voice | /i/ start frame | A pitch correlation | B pitch correlation |
+|---|---:|---:|---:|
+| extended | 196800 | 0.926 | 0.069 |
+| extended | 429600 | 0.953 | 0.116 |
+| compact | 196800 | 0.919 | 0.051 |
+| compact | 429600 | 0.948 | 0.097 |
+
+JA · 上下声部の長音が同時に始まり終わる場合に、音程の揺れが重なりすぎない下声の位相を5度刻みで探す。指定カーブは除外し、選んだ位相は編集後も固定する。表は675 msの /i/ で発音後270～610 msに10 ms間隔で測ったPCMの音程偏差の相関。比較音源は全体が `duet-ab.wav`、語尾が `ending-ab.wav`。配役交換版は `-swap` 付き。数値は聴感評価ではない。
+
+EN · The host searches in 5° steps for one lower phase that reduces shared pitch motion on aligned long vowels. It excludes written bends and pins the result across edits. The table correlates PCM pitch deviations every 10 ms from 270 to 610 ms into each 675 ms /i/. Full duet and ending files above also have swapped versions. Listening pending.
+
+ES · El anfitrión busca en pasos de 5° una fase de la voz inferior que reduzca la coincidencia del vibrato en vocales largas alineadas. Excluye curvas escritas y conserva la fase al editar. La tabla compara las desviaciones de tono del PCM cada 10 ms entre 270 y 610 ms de cada /i/ de 675 ms. Hay audios completos y finales con ambos repartos. Sin evaluación auditiva.
+
+ZH · 宿主按 5° 步长为起止对齐的长元音选择低声部相位，减少音高波动同步。排除手写曲线，编辑时保留所选相位。表中为每个 675 毫秒 /i/ 从第 270 到 610 毫秒每隔 10 毫秒测得的 PCM 音高偏差相关系数。提供两种分配的完整二重唱及尾音。尚未听评。
+
 ## ja
 
 日仏混在の18音を変奏付きで繰り返し、各声部に36音を配置した。上の表は2回目の「tu es」と「musique」で測った声帯音源の最大隣接音程差。/z/ はノートより600フレーム先行する。両声部のPCMは21600フレームから始まり、本体444000フレームに余韻480フレームが続く。
