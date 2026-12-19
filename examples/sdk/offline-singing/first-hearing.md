@@ -437,7 +437,7 @@ python examples/sdk/offline-singing/check_release_rates.py held rates
 
 ### 伸ばした /e/ の語尾 / Held final /e/ / Final sostenido /e/ / 长元音 /e/ 收尾
 
-[continuous.py](continuous.py) · `--clear-final-e` + `--held-release --soft-ending` · `-cleare3` · [check_final_e.py](check_final_e.py)
+[continuous.py](continuous.py) · `--clear-final-e` + `--held-release --soft-ending` · `-cleare4` · [check_final_e.py](check_final_e.py)
 
 ```sh
 python examples/sdk/offline-singing/check_final_e.py held clear-e
@@ -460,23 +460,23 @@ python examples/sdk/offline-singing/check_final_e.py held clear-e
 
 ### 中間音域 / Middle register / Registro medio / 中音区
 
-[check_final_e_range.py](check_final_e_range.py) · `python examples/sdk/offline-singing/check_final_e_range.py clear-e sweep` · `sweep/sweep.json` · `--clear-final-e` · `-cleare3`
+[check_final_e_range.py](check_final_e_range.py) · `python examples/sdk/offline-singing/check_final_e_range.py clear-e sweep` · `sweep/sweep.json` · `--clear-final-e` · `-cleare4`
 
 | MIDI | ms | compact Δ dB | extended Δ dB |
 |---|---:|---:|---:|
-| 52 | 850 | +2.75 → +0.62 | +4.55 → +0.42 |
-| 54 | 850 | +4.71 → +0.44 | +5.06 → +1.09 |
-| 56 | 850 | +1.97 → +0.16 | +1.32 → +1.20 |
-| 58 | 850 | +2.25 → +1.19 | +2.96 → +0.77 |
-| 60 | 850 | +2.77 → −0.12 | +5.29 → 0.00 |
+| 52 | 850 | +2.75 → +0.75 | +4.55 → +0.83 |
+| 54 | 850 | +4.71 → +1.67 | +5.06 → +2.17 |
+| 56 | 850 | +1.97 → +0.78 | +1.32 → −0.21 |
+| 58 | 850 | +2.25 → −1.40 | +2.96 → −0.94 |
+| 60 | 850 | +2.77 → −1.70 | +5.29 → −1.01 |
 
-**日本語**　上の clear-e を新版で生成する。連続した息だけを一次ローパスフィルターで丸め、MIDI 57から62で処理を徐々に弱める。表は前節と同じ指標（なし → あり）。母音の開始位置から再合成した対象18組で変化幅の絶対値の平均は3.04 → 1.01 dB。16組で縮小し、両声のMIDI 56・675 msで拡大。600 msと明示曲線ありの850 msは別の4組で設定による波形差なし。試聴未実施。
+**日本語**　上の clear-e を新版で生成する。連続した息だけを一次ローパスフィルターで丸め、MIDI 57から62で処理を徐々に弱める。表は前節と同じ指標（なし → あり）。母音の開始位置から再合成した対象18組で変化幅の絶対値の平均は3.04 → 0.88 dB。17組で縮小し、compact のMIDI 56・675 msで拡大。600 msと明示曲線ありの850 msは別の4組で設定による波形差なし。試聴未実施。
 
-**English** · Regenerate clear-e above. A one-pole low-pass filter affects only continuous release air and fades out from MIDI 57 to 62. Same metric (off → on). Across 18 active vowel-boundary replays the mean absolute step fell from 3.04 to 1.01 dB. Sixteen decreased and two increased (MIDI 56, both at 675 ms). Four additional pairs at 600 ms or 850 ms with a pitch curve were byte-identical across settings. Listening pending.
+**English** · Regenerate clear-e above. A one-pole low-pass filter affects only continuous release air and fades out from MIDI 57 to 62. Same metric (off → on). Across 18 active vowel-boundary replays the mean absolute step fell from 3.04 to 0.88 dB. Seventeen decreased and one increased (compact, MIDI 56, 675 ms). Four additional pairs at 600 ms or 850 ms with a pitch curve were byte-identical across settings. Listening pending.
 
-**Español** · Regenera clear-e. Un filtro paso bajo de un polo suaviza solo el aire continuo y su efecto disminuye de MIDI 57 a 62. Misma medida (sin → con). En 18 pares activos desde el inicio de la vocal, la media absoluta bajó de 3,04 a 1,01 dB. Disminuyó en 16 y aumentó en dos (MIDI 56, ambos a 675 ms). Cuatro pares adicionales de 600 ms o 850 ms con curva de tono dieron PCM idéntico entre ajustes. Falta la escucha.
+**Español** · Regenera clear-e. Un filtro paso bajo de un polo suaviza solo el aire continuo y su efecto disminuye de MIDI 57 a 62. Misma medida (sin → con). En 18 pares activos desde el inicio de la vocal, la media absoluta bajó de 3,04 a 0,88 dB. Disminuyó en 17 y aumentó en uno (compact, MIDI 56, 675 ms). Cuatro pares adicionales de 600 ms o 850 ms con curva de tono dieron PCM idéntico entre ajustes. Falta la escucha.
 
-**简体中文**　重新生成 clear-e。仅对末尾连续气声使用一阶低通滤波，作用从 MIDI 57 到 62 逐渐减弱。指标同上（关 → 开）。从元音起点重新合成的 18 组有效样本中，变化幅度绝对值平均从 3.04 降至 1.01 dB。16 组减小，2 组增大（MIDI 56，两种声音的 675 ms）。另 4 组为 600 ms 或带音高曲线的 850 ms，开关前后 PCM 完全一致。尚未听评。
+**简体中文**　重新生成 clear-e。仅对末尾连续气声使用一阶低通滤波，作用从 MIDI 57 到 62 逐渐减弱。指标同上（关 → 开）。从元音起点重新合成的 18 组有效样本中，变化幅度绝对值平均从 3.04 降至 0.88 dB。17 组减小，1 组增大（compact，MIDI 56，675 ms）。另 4 组为 600 ms 或带音高曲线的 850 ms，开关前后 PCM 完全一致。尚未听评。
 
 ### 声帯の位相 / Pulse phase / Fase glótica / 声门相位
 
@@ -484,9 +484,9 @@ python examples/sdk/offline-singing/check_final_e.py held clear-e
 
 | MIDI | mean abs Δ dB | phase span dB | ↓ / 20 | ↕ / 5 |
 |---|---:|---:|---:|---:|
-| 55 | 3.23 → 1.77 | 3.31 → 3.74 | 19 | 1 |
-| 56 | 2.09 → 1.39 | 2.66 → 2.13 | 17 | 2 |
-| 57 | 2.08 → 1.99 | 4.78 → 4.89 | 11 | 4 |
+| 55 | 3.23 → 1.17 | 3.31 → 2.84 | 17 | 1 |
+| 56 | 2.09 → 1.17 | 2.66 → 1.64 | 15 | 2 |
+| 57 | 2.08 → 1.54 | 4.78 → 2.72 | 13 | 5 |
 
 **日本語**　旧版で変化幅が増えた5条件を各音高で再合成。母音の境界から声帯波形の読み出しだけを0、¼、½、¾周期ずらす。表は最後の高低域比の変化幅の平均と、符号付き変化量の位相間の範囲の平均（設定なし → あり）。↓ は変化幅が縮小した数、↕ は位相により縮小と拡大が入れ替わる条件数。WAVは音量を合わせて設定なし → あり。位相は合成器内部の試験条件。聴感未評価。
 
@@ -500,18 +500,38 @@ python examples/sdk/offline-singing/check_final_e.py held clear-e
 
 [check_final_e_sources.py](check_final_e_sources.py) · `python examples/sdk/offline-singing/check_final_e_sources.py clear-e sources` → `sources/sources.json`, `sources/extended-775-q2.wav`
 
-| MIDI 57 · n = 20 | off | -cleare2 | -cleare3 |
+| MIDI 57 · n = 20 | off | -cleare2 | -cleare4 |
 |---|---:|---:|---:|
-| ① | 2.47 | 1.57 | 0.79 |
-| ② | 1.43 | 1.62 | 1.29 |
-| ③ | 2.08 | 2.46 | 1.99 |
+| ① | 2.47 | 1.57 | 1.35 |
+| ② | 1.43 | 1.62 | 1.30 |
+| ③ | 2.08 | 2.46 | 1.54 |
 
-**日本語**　WAVは新版の①声帯振動、②声門が開く間の息を追加、③末尾の連続した息も追加の順。音量合わせ前の高低域比の変化幅の平均（dB）を示す。旧版は過去の測定。新版では中間音域で声帯の閉じ方の変化を早めに終える。MIDI 54〜58の長い音では減衰区間の65%で落ち着き、50と62で従来の動きに戻る。聴感未評価。
+**日本語**　WAVは新版の①声帯振動、②声門が開く間の息を追加、③末尾の連続した息も追加の順。音量合わせ前の高低域比の変化幅の平均（dB）を示す。旧版は過去の測定。新版では声帯の閉じ方を減衰区間全体で緩やかに変える。MIDI 54〜58では725 msで補正が最大になる。聴感未評価。
 
-**English** · RMS-matched WAV order for the new version is ① periodic source, ② add open-phase air, ③ add continuous terminal air too. Mean absolute high/low ratio step in dB before matching. The previous revision is historical. On long notes at MIDI 54–58 the new closure transition settles 65% through the release, blending back to the original timing at 50 and 62. Listening pending.
+**English** · RMS-matched WAV order for the new version is ① periodic source, ② add open-phase air, ③ add continuous terminal air too. Mean absolute high/low ratio step in dB before matching. The previous revision is historical. Closure now changes over the full release. At MIDI 54–58 the adjustment reaches full depth at 725 ms. Listening pending.
 
-**Español** · Orden del WAV nuevo con RMS igualado: ① fuente periódica, ② se añade aire durante la apertura, ③ también aire continuo final. Media del cambio absoluto de la relación agudos/graves en dB antes del ajuste. La revisión anterior es histórica. En notas largas MIDI 54–58 la transición del cierre se estabiliza al 65 % del tramo final y recupera el tiempo original en 50 y 62. Falta la escucha.
+**Español** · Orden del WAV nuevo con RMS igualado: ① fuente periódica, ② se añade aire durante la apertura, ③ también aire continuo final. Media del cambio absoluto de la relación agudos/graves en dB antes del ajuste. La revisión anterior es histórica. El cierre cambia durante todo el tramo final. En MIDI 54–58 el ajuste es pleno desde 725 ms. Falta la escucha.
 
-**简体中文**　新版 WAV 已匹配 RMS，依次为①周期声源、②加声门开放时的气声、③再加末尾连续气声。表中为匹配前高低频功率比变化的平均绝对值（dB），旧版列为历史测量。新版在 MIDI 54–58 的长音收尾阶段进行到 65% 时稳定闭合动作，在 50 和 62 恢复原时序。尚未听评。
+**简体中文**　新版 WAV 已匹配 RMS，依次为①周期声源、②加声门开放时的气声、③再加末尾连续气声。表中为匹配前高低频功率比变化的平均绝对值（dB），旧版列为历史测量。新版在整个收尾阶段逐渐改变闭合动作。MIDI 54–58 的调整在 725 ms 起达到全量。尚未听评。
 
 MIDI 56 · extended · off → on · `sources/lead.wav`, `sources/duet.wav` · partial = fresh
+
+### 語尾全体 / Release trajectory / Tramo final / 收尾曲线
+
+[check_final_e_trajectory.py](check_final_e_trajectory.py) · `python examples/sdk/offline-singing/check_final_e_trajectory.py phase sources trajectory` → `trajectory/trajectory.json`, `trajectory/trajectory.svg`
+
+![主声部とミックスの高低域比 / High-to-low power ratio for lead and mix / Relación agudos-graves de voz y mezcla / 主声部与混音的高低频功率比](final-e-trajectory.svg)
+
+| max | off | -cleare3 | -cleare4 |
+|---|---:|---:|---:|
+| 60 × mean (dB) | 6.66 | 6.41 | 3.13 |
+| lead.wav (dB) | 7.42 | 5.95 | 2.44 |
+| duet.wav (dB) | 5.14 | 4.21 | 3.56 |
+
+**日本語**　上の phase と sources の音量を合わせたWAVから、余韻10 msを除いた末尾300 msを測る。横軸は母音の終点から見た50 ms窓の中心（10 ms刻み）。50 ms離れた窓の高低域比の差の絶対値を21か所で求め、各音源の最大値を比較した。新版で最大値は60組すべてで縮小し、最後の1か所では45組で縮小した。旧版は過去の測定。自然さの聴き比べは未実施。
+
+**English** · Read the matched phase and sources WAVs, excluding the 10 ms tail. The x-axis shows 50 ms window centers relative to vowel end, spaced 10 ms apart. Take the largest absolute high/low ratio change across the 21 pairs of windows 50 ms apart in the last 300 ms. The maximum fell in all 60 pairs and the final step in 45. Revision 3 is historical. Listening pending.
+
+**Español** · Usa los WAV nivelados de phase y sources sin la cola de 10 ms. El eje horizontal indica centros de ventanas de 50 ms cada 10 ms respecto al final de la vocal. Se toma el mayor cambio absoluto de la relación agudos/graves en 21 pares separados 50 ms durante los últimos 300 ms. El máximo bajó en los 60 casos y el último paso en 45. La revisión 3 es histórica. Falta la escucha.
+
+**简体中文**　读取 phase 和 sources 中匹配音量的 WAV，排除 10 ms 尾音。横轴为相对元音终点的 50 ms 窗中心，每 10 ms 取样。末尾 300 ms 内比较相隔 50 ms 的 21 对窗口，取高低频功率比变化的最大绝对值。60 组的最大值均降低，最后一对窗口有 45 组降低。第 3 版为历史测量。尚未听评。

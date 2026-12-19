@@ -3023,13 +3023,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
         clear_e = held_release if caps.get("clearFinalE") and symbol == "e" else 0.
         if clear_e:
             upper_e = _ease((note["midi"]-50)/12)
-            # Preserve the slower transition at the edges of the register.
-            settle_e = clear_e*_ease((6-abs(note["midi"]-56))/4)
-            closure_trim = clear_e*(.80-.25*upper_e)
-            level_trim = clear_e*(.105-.075*upper_e)
+            # Preserve the previous response at the edges of the register.
+            mid_e = _ease((6-abs(note["midi"]-56))/4)
+            # In the middle register, bring breath and closure in together
+            # over 125 ms of note length. Keep the full release ramp.
+            early_e = _ease((stop-start-.600*RATE)/(.125*RATE))
+            depth_e = clear_e+mid_e*(early_e-clear_e)
+            closure_scale = (1-depth_e*(.80-.25*upper_e))*(1-.55*depth_e*mid_e)
+            level_trim = depth_e*(.105-.075*upper_e)
             # Round off the continuous breath where the periodic upper
             # harmonics have already receded. Preserve the pressure envelope.
-            air_blend = clear_e*(1-_ease((note["midi"]-57)/5))
+            air_blend = depth_e*(1-_ease((note["midi"]-57)/5))
             air_memory = 0.
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
@@ -3156,11 +3160,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if release_weight and frame > swell_end-ending:
                     softness = release_weight*end_weight*_ease(1 - (swell_end-frame)/ending)
                     if clear_e:
-                        # Settle the pulse shape before continuous air takes over.
-                        progress = 1-(swell_end-frame)/ending
-                        settled = release_weight*end_weight*_ease(progress/.65)
-                        softness += settle_e*(settled-softness)
-                        softness *= 1-closure_trim
+                        # Keep the whole closure transition gradual, with less
+                        # lengthening where a rapid change darkens the vowel.
+                        softness *= closure_scale
                 if frame < start + onset:
                     softness = .85 * air_weight * (1 - _ease((frame-start+1)/onset))
                 if soft_voice and symbol in vowels and event.get("namespace") is None:
@@ -5052,7 +5054,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldrelease2/1",
                     heldRelease=True)
     if args.clear_final_e:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-cleare3/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-cleare4/1",
                     clearFinalE=True)
     if args.phrase_contour:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-contour/1",

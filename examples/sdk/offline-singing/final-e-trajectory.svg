@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480">
+<title>Final /e/ · high/low power ratio · dB</title>
+<rect width="760" height="480" fill="#fafbfc"/>
+<g font-family="sans-serif" font-size="15" fill="#233643">
+<text x="24" y="26">≥ 1800 Hz / &lt; 1800 Hz · dB</text>
+<text x="510" y="26" fill="#a54821">– – off</text>
+<text x="636" y="26" fill="#006a75">━━ on</text>
+<text x="24" y="54" font-weight="bold">lead.wav</text>
+<path d="M72 206H722" stroke="#cedae0"/>
+<text x="30" y="211">-36</text>
+<path d="M72 171H722" stroke="#cedae0"/>
+<text x="30" y="176">-31</text>
+<path d="M72 136H722" stroke="#cedae0"/>
+<text x="30" y="141">-26</text>
+<path d="M72 101H722" stroke="#cedae0"/>
+<text x="30" y="106">-21</text>
+<path d="M72 66H722" stroke="#cedae0"/>
+<text x="30" y="71">-16</text>
+<text x="72" y="228" text-anchor="middle">-275</text>
+<text x="202" y="228" text-anchor="middle">-225</text>
+<text x="332" y="228" text-anchor="middle">-175</text>
+<text x="462" y="228" text-anchor="middle">-125</text>
+<text x="592" y="228" text-anchor="middle">-75</text>
+<text x="722" y="228" text-anchor="middle">-25</text>
+<polyline points="72,113.19 98,113.42 124,112.57 150,114.13 176,117.87 202,121.24 228,127.69 254,137.12 280,149.11 306,163.37 332,173.21 358,167.23 384,163.10 410,158.16 436,147.38 462,140.22 488,139.44 514,133.83 540,136.58 566,144.30 592,141.89 618,144.18 644,145.14 670,138.66 696,129.34 722,127.02" stroke="#a54821" stroke-width="2.8" stroke-dasharray="7 4" fill="none"/>
+<polyline points="72,113.19 98,113.37 124,112.05 150,111.93 176,112.12 202,110.46 228,110.15 254,110.88 280,111.92 306,113.55 332,116.13 358,119.24 384,121.46 410,124.39 436,128.29 462,130.32 488,129.45 514,132.09 540,136.05 566,136.07 592,139.01 618,145.32 644,149.13 670,150.31 696,153.14 722,148.81" stroke="#006a75" stroke-width="2.8" stroke-dasharray="none" fill="none"/>
+<text x="24" y="259" font-weight="bold">duet.wav</text>
+<path d="M72 411H722" stroke="#cedae0"/>
+<text x="30" y="416">-36</text>
+<path d="M72 376H722" stroke="#cedae0"/>
+<text x="30" y="381">-31</text>
+<path d="M72 341H722" stroke="#cedae0"/>
+<text x="30" y="346">-26</text>
+<path d="M72 306H722" stroke="#cedae0"/>
+<text x="30" y="311">-21</text>
+<path d="M72 271H722" stroke="#cedae0"/>
+<text x="30" y="276">-16</text>
+<text x="72" y="433" text-anchor="middle">-275</text>
+<text x="202" y="433" text-anchor="middle">-225</text>
+<text x="332" y="433" text-anchor="middle">-175</text>
+<text x="462" y="433" text-anchor="middle">-125</text>
+<text x="592" y="433" text-anchor="middle">-75</text>
+<text x="722" y="433" text-anchor="middle">-25</text>
+<polyline points="72,339.29 98,340.78 124,320.17 150,321.22 176,333.58 202,337.85 228,328.57 254,342.07 280,356.03 306,360.65 332,357.29 358,363.03 384,378.07 410,374.65 436,355.89 462,357.77 488,370.34 514,359.76 540,344.22 566,347.87 592,360.02 618,357.12 644,347.25 670,342.98 696,341.12 722,330.11" stroke="#a54821" stroke-width="2.8" stroke-dasharray="7 4" fill="none"/>
+<polyline points="72,339.29 98,340.74 124,319.80 150,319.50 176,329.85 202,330.32 228,318.12 254,327.37 280,333.34 306,332.13 332,317.30 358,325.43 384,352.30 410,339.78 436,324.72 462,336.86 488,343.87 514,345.09 540,329.85 566,334.14 592,356.31 618,350.69 644,343.57 670,349.83 696,357.80 722,352.82" stroke="#006a75" stroke-width="2.8" stroke-dasharray="none" fill="none"/>
+<text x="397" y="467" text-anchor="middle">ms</text></g></svg>
