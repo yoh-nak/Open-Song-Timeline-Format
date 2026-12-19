@@ -281,6 +281,21 @@ py -3 examples/sdk/offline-singing/check_open_bridge.py bridge-lines
 
 Dip · 15 ms Hann RMS at −64 ms minus minimum within ±20 ms. Residual · 20 ms RMS relative to B. State suffix `+open-bridge/1` · one byte · no additional lookahead.
 
+## ひゅうひゅうと · Oh tu · --stop-closure
+
+`python examples/sdk/offline-singing/check_stop_closure.py OUT` · `continuous.py --phrase-v5 --stop-closure`
+
+| /t/ · 48 kHz · 2 × 2 × 3 | --phrase-v5 | + --stop-closure |
+| --- | ---: | ---: |
+| RMS [−24, −16) ms − [−12, −4) ms | 1.768–4.341 dB | 3.764–4.509 dB |
+
+- ja · 別の歌詞単位の先行 /p t k/ に接する50 ms以上の母音で、末尾24 msの減衰を早めます。すでに5 dB以上下がっていれば補正しません。日仏の2声で /t/ を測定し、/p k/ は音素差し替えで確認。比較は旧→0.5秒→新。自然さは未試聴です。
+- en · Ease the last 24 ms of vowels ≥50 ms before another unit’s pre-note /p t k/. Skip drops ≥5 dB. Japanese/French duet with /t/, substituted probes for /p k/. RMS-matched old → 0.5 s → new. Listening pending.
+- es · Atenúa los últimos 24 ms de vocales de al menos 50 ms antes de /p t k/ anticipadas de otra unidad. Omite caídas ≥5 dB. Dúo japonés/francés con /t/ y pruebas por sustitución para /p k/. RMS igualado, anterior → 0,5 s → nuevo. Escucha pendiente.
+- zh · 另一歌词单元的 /p t k/ 提前起音时，调整前一元音（至少50毫秒）的最后24毫秒。已衰减至少5 dB时跳过。日法双声部实测 /t/，替换音素测试 /p k/。均方根匹配，旧版 → 0.5秒 → 新版。尚未试听。
+
+`wind-ab.wav` · `wind-swap-ab.wav` · `stops-ab.wav` · `stops-swap-ab.wav` · `closure.json`
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`

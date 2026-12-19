@@ -1984,6 +1984,26 @@ def _settle_slide(audio, start, duration, cents):
         struct.pack_into("<h", audio, 2*(start+i), sample)
 
 
+def _prepare_stop_closure(audio, end):
+    """Spread a late vowel cutoff over the approach to an unvoiced stop."""
+    ms = RATE//1000
+    span = 24*ms
+    offset = 2*(end-span)
+    x = struct.unpack_from(f"<{span}h", audio, offset)
+    # Compare equal windows. A vowel already fading by 5 dB needs no help.
+    body = sum(v*v for v in x[:8*ms])
+    late = sum(v*v for v in x[12*ms:20*ms])
+    drop = 10*math.log10(max(1, body)/max(1, late))
+    depth = 3.0*_ease((5.-drop)/4.)
+    if not depth:
+        return
+    # Peak attenuation 7 ms before closure. Ease back to unity at the
+    # boundary to preserve the filter tail and the following burst exactly.
+    for i, v in enumerate(x):
+        weight = _ease(min(i/(17*ms), (span-1-i)/(7*ms)))
+        struct.pack_into("<h", audio, offset+2*i, round(v*10**(-depth*weight/20.)))
+
+
 def _level_phrase_vowel(audio, start, length):
     """Moderate outlying vowel bodies without moving attacks or releases."""
     ms = RATE//1000
@@ -5055,6 +5075,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and not (hold_in or hold_out or repeat_in or repeat_out)
                 and event.get("namespace") is None):
             _level_phrase_vowel(audio, start-origin, stop-start)
+        if (caps.get("stopClosure") and symbol in vowels and stop-start >= RATE*50//1000
+                and ordinal+1 < len(events) and event.get("namespace") is None):
+            consonant = events[ordinal+1]
+            if (consonant["symbol"] in ("p", "t", "k") and consonant["symbol"] in caps["supportedIPA"]
+                    and consonant.get("namespace") is None and consonant["unit_id"] != event["unit_id"]
+                    and consonant["startFrame"] == stop < consonant["endFrame"] == note["endFrame"]
+                    and note["endFrame"] == notes[consonant["resolvedNoteId"]]["startFrame"]):
+                _prepare_stop_closure(audio, stop-origin)
         if open_release:
             _ease_opening_crest(audio, stop-origin, open_release)
         if open_bridge:
@@ -5521,6 +5549,8 @@ if __name__ == "__main__":
                         help="ease excess level at the voiced transition from n to o")
     parser.add_argument("--open-release", action="store_true",
                         help="soften voiced closure and tame late crests on descending o to a")
+    parser.add_argument("--stop-closure", action="store_true",
+                        help="ease vowel cutoffs before pre-note p/t/k with --phrase-v5")
     parser.add_argument("--open-bridge", action="store_true",
                         help="carry gentle level support through a deep o to a dip")
     parser.add_argument("--nasal-slope", action="store_true",
@@ -5555,6 +5585,8 @@ if __name__ == "__main__":
         parser.error("--no-arrival requires --phrase-v5")
     if args.open_release and not args.phrase_v5:
         parser.error("--open-release requires --phrase-v5")
+    if args.stop_closure and not args.phrase_v5:
+        parser.error("--stop-closure requires --phrase-v5")
     if args.open_bridge and not args.open_release:
         parser.error("--open-bridge requires --open-release")
     if args.nasal_slope and not args.phrase_v5:
@@ -6689,6 +6721,8 @@ if __name__ == "__main__":
     if args.open_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openbridge/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+open-bridge/1"))
+    if args.stop_closure:
+        caps = dict(caps, engineId=caps["engineId"]+"-stopclosure/1", stopClosure=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
