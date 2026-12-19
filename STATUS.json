@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSoftVoice": {
+    "branch": "develop",
+    "verifiedCommit": "0b97c2a72e39caf1c73f062a0f531b635a348e5a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --soft-voice and check_soft_voice.py",
+    "guide": "examples/sdk/offline-singing/soft-voice.md",
+    "checks": "0, 0.5, 1 reduced H5-12/H1-4 monotonically in 24 vowel windows. At 1 mean changes -6.21/-5.78 dB, max pitch delta below 0.24 cent. Invalid amounts and missing glottal rejected. Partial plus reuse matched fresh. Listening, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_soft_voice.py soft-demo then test time-varying vocal effort on sustained vowels"
+  },
   "offlineSingingInhaleLevel": {
     "branch": "develop",
     "verifiedCommit": "78b1afa869337d0ea47f253cdb955abf0927531e",
