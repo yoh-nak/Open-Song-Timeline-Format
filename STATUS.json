@@ -1,4 +1,11 @@
 {
+  "offlineSingingFinalESources": {
+    "branch": "develop",
+    "verifiedCommit": "d0c1675787ac51e9fdb3bd6d2bd9ac1d3be4d2b9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -cleare3 and check_final_e{,_range,_phase,_sources}.py",
+    "checks": "Held duet, 22 range probes, 60 phase pairs, 20 MIDI 57 source comparisons and MIDI 56 partial/reused versus fresh stems and mix. Smaller high/low steps on 47/60 phase pairs versus off. MIDI 50/62 comparison WAVs unchanged from revision 2. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_sources.py clear-e sources then compare entire 300 ms release trajectories on edited mixed-language phrases"
+  },
   "offlineSingingFinalEPhase": {
     "branch": "develop",
     "verifiedCommit": "1358b93c1de363baa6df1049864b15b769c139f3",

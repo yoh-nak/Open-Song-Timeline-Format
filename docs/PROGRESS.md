@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 中間音域の声帯閉鎖と息
+
+develop `d0c1675787ac51e9fdb3bd6d2bd9ac1d3be4d2b9` の[合成例](../examples/sdk/offline-singing/first-hearing.md)で中間音域の /e/ の閉鎖変化を早めに終える。位相比較60組中47組で設定なしより高低域比の変化幅が縮小。MIDI 57の20組で旧版2.46→新版1.99 dB。MIDI 50・62の比較WAV6本は旧版と一致。音域試験22組のうちMIDI 56・675 msの2組で変化幅増大。MIDI 56への編集は差分と全体の声部・ミックスが一致。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_sources.py clear-e sources` の混在言語フレーズで末尾300 ms全体の音色を比較する。
+
 ## 2026-12-19 声帯振動の位相と隣接音高
 
 develop `1358b93c1de363baa6df1049864b15b769c139f3` の[位相比較](../examples/sdk/offline-singing/first-hearing.md)で60組の測定値を再現、既存22組の結果とWAVも一致。MIDI 56の5条件全てで位相により増減が逆転。開放時の息にも一次ローパスを試したがMIDI 57の変化幅平均が2.46→2.53 dBに増えたため不採用。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_phase.py clear-e phase` からMIDI 57の周期成分と息を分離する。
