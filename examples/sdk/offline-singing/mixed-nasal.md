@@ -147,3 +147,32 @@ English · Listen to /n/ starting 56.25 ms before the note. Combining --nasal-cu
 Español · Escucha la /n/ que empieza 56,25 ms antes de la nota. Al combinar --nasal-curve, --nasal-balance y --nasal-closure se ajusta el nivel entre vocales breves y nasales incluso con curvas de afinación. Caduca la caché anterior. Primero suena el control. El cambio máximo al inicio bajó en los 32 casos. El rango de toda la nasal aumentó hasta 0,037 dB en algunos casos. La altura se midió a partir de la fase del oscilador. Falta evaluar el resultado al oído.
 
 简体中文 · 请听比音符提前 56.25 毫秒开始的 /n/。同时使用 --nasal-curve、--nasal-balance 和 --nasal-closure 后，带音高曲线的短元音与鼻音之间也会调节音量。旧缓存失效。先播放对照音。32 组的起始最大音量变化都减小了。部分样本的整个鼻音区间波动范围最多增加 0.037 dB。音高由振荡器相位测得。尚未听评。
+
+### 女 ↘ mais ↘ ね · [check_falling_nasals.py](check_falling_nasals.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_falling_nasals.py fall-demo
+~~~
+
+~~~text
+fall.ostf · 120 → 100 BPM · 48 kHz · 2700 frames before each note
+frame      39600   40500             43200   44100             46800
+extended   | y     | m               | ɛ     | n               | e
+compact    | i     | m               | e     | n               | e
+MIDI       80 → 79.65 ↘              78 → 77.75 ↘              76
+extended.wav / compact.wav · RMS matched · /m/ at 0.373 s and 1.837 s
+8 ms RMS range · 2 ms hop · 12 ms before onset through 12 ms after release
+             WAV /m/ (dB)    WAV /n/ (dB)    /m/ sweep mean (dB)
+extended     11.114→5.981    5.399→5.431     13.045→10.130
+compact      10.830→5.602    4.470→4.519     11.452→8.692
+sweep · MIDI 76, 78, 79, 80, 82 × −2, −4 semitones · −35 cents at departure
+~~~
+
+日本語 · 「mais」の /m/ が弱くなりすぎないかを聴き比べます。前半が補正前です。--nasal-register と --nasal-curve を併用すると、直前の母音のピッチカーブを含む下降幅に応じて高い /m/ の最低共鳴を調整します。95セント以下の下降は対象外です。旧キャッシュは無効です。20組すべてで /m/ 全体の変動幅が縮まりました。入りだけでは最大0.55 dB増えた例があります。聞き取りは未評価です。
+
+English · Listen for a dip on /m/ in “mais”. The control plays first. Combining --nasal-register and --nasal-curve adjusts the lowest resonance of high /m/ according to the descent, including the departing vowel’s pitch curve. Descents of 95 cents or less are unchanged. Old caches expire. The range over /m/ fell in all 20 cases, though the onset alone increased by up to 0.55 dB. Intelligibility is untested.
+
+Español · Escucha si baja demasiado el nivel de /m/ en «mais». Primero suena el control. Con --nasal-register y --nasal-curve, la resonancia inferior de /m/ aguda se ajusta al descenso, incluida la curva de la vocal anterior. Los descensos de hasta 95 cents quedan intactos. Caduca la caché anterior. El rango de toda la /m/ bajó en los 20 casos, aunque al inicio aumentó hasta 0,55 dB. Falta evaluar la inteligibilidad.
+
+简体中文 · 请比较“mais”中的 /m/ 是否过弱。先播放对照音。同时使用 --nasal-register 和 --nasal-curve 后，合成器根据包含前一元音音高曲线的下行幅度调节高音 /m/ 的最低共振峰。下行不超过 95 音分时保持原样。旧缓存失效。20 组的整个 /m/ 区间波动均减小，但单看起始处最多增加 0.55 dB。尚未听评可懂度。

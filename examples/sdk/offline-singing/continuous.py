@@ -117,7 +117,7 @@ def _ni_span(hz, resonance):
     return NI_OPENING + round(weight*max(0., frames-NI_OPENING))
 
 
-def _nasal_resonance(symbol, hz, register=0., high_n=0.):
+def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0.):
     """Move only the lowest nasal resonance, retaining each place of articulation."""
     base = NASALS[symbol][0][0]
     rise = max(0., hz-base-75.)
@@ -136,6 +136,11 @@ def _nasal_resonance(symbol, hz, register=0., high_n=0.):
         # Keep the low pole closer to the fundamental around A4 while
         # preserving the original bass and upper-register separation.
         shift += 30.*register*_ease((hz-330.)/85.)*_ease((570.-hz)/90.)
+        if high_m:
+            # The second resonance carries more of the fundamental as
+            # F0 approaches it. Withdraw the extra low pole there.
+            strength = high_m*_ease((hz-610.)/185.)*_ease((960.-hz)/130.)
+            shift += strength*max(0., min(600., hz-base-100.)-shift)
     return base + shift
 
 
@@ -1638,6 +1643,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
     nasal_register = caps.get("nasalRegister", False)
     high_n = caps.get("upperNasalN", False)
+    high_m = caps.get("upperNasalM", False)
     supported_nasals = {s for s, flag in (("m", "nasalSupport"), ("n", "nasalNSupport"))
                         if s in nasals and caps.get(flag)}
     pulse_phase = caps.get("pulsePhaseCycles", 0.)
@@ -2745,9 +2751,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # The same pulse drives both banks. Fade out correlation
             # compensation as the vowel approaches a full 50 ms gate.
             closure_balance = _ease((.050*RATE-(stop-start))/(.020*RATE))
-        # Ease support back as the oral bank takes over. Derive both
-        # clocks from this gate so checkpoint resumes use the same taper.
-        n_return = min(RATE*32//1000, stop-start) if high_n and symbol == "n" and opening else 0
+        # Use the same interval on either side of the checkpoint. The
+        # stored approach includes the departure and arrival curve values.
+        # Leave the small residual offsets after rests (at most 95 cents)
+        # alone. Reach full strength at a two-semitone descent.
+        falling_m = high_m*_ease((history[-1]-95.)/105.) if symbol == "m" and approach else 0.
+        into_m = high_m*_ease((carry-95.)/105.) if next_symbol == "m" else 0.
+        upper_nasal = (high_n and symbol == "n") or falling_m
+        nasal_return = min(RATE*32//1000, stop-start) if upper_nasal and opening else 0
         if balance_release or closure_balance:
             # Track the two banks only over this overlap. No envelope or
             # covariance state crosses the next phoneme checkpoint.
@@ -2906,12 +2917,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
-                n_weight = _ease((stop-frame-1)/n_return) if n_return > 0 else high_n
-                left_low = _nasal_resonance(symbol, hz, register_weight, n_weight) if support_nasal else source[0]
+                fade = _ease((stop-frame-1)/nasal_return) if nasal_return > 0 else 1.
+                left_low = (_nasal_resonance(symbol, hz, register_weight, high_n*fade, falling_m*fade)
+                            if support_nasal else source[0])
                 if support_nasal:
                     a, b, c = coefficients((left_low,))[0]
                 if target and transition and frame >= stop-transition:
-                    right_low = _nasal_resonance(next_symbol, hz, nasal_register, high_n) if into_nasal else target[0]
+                    right_low = (_nasal_resonance(next_symbol, hz, nasal_register, high_n, into_m)
+                                 if into_nasal else target[0])
                     if parallel and into_nasal:
                         va, vb, vc = coefficients((right_low,))[0]
                     if not parallel or blend_amount < 1:
@@ -3858,7 +3871,7 @@ if __name__ == "__main__":
                         help="balance shared energy as a sung nasal opens into a vowel")
     parser.add_argument("--nasal-n-support", action="store_true", help="support high sung n with a pitch-dependent low resonance")
     parser.add_argument("--nasal-register", action="store_true",
-                        help="adjust m near A4 and supported high n before its vowel release")
+                        help="adjust m near A4, descending high m with nasal curves and supported high n")
     parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
     parser.add_argument("--low-ni-opening", action="store_true",
                         help="give low pre-note n to i releases more source periods")
@@ -4448,6 +4461,9 @@ if __name__ == "__main__":
     if args.nasal_register:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalregister/1",
                     nasalRegister=True)
+        if args.nasal_curve:
+            caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallm/1",
+                        upperNasalM=True)
         if args.nasal_n_support:
             caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-uppern/1",
                         upperNasalN=True)

@@ -246,6 +246,8 @@
 
 [ピッチカーブと鼻音 / Pitch curves and nasals / Curvas de afinación y nasales / 音高曲线与鼻音](check_bent_closure.py)
 
+[下降する鼻音 / Descending nasals / Nasales descendentes / 下行鼻音](check_falling_nasals.py)
+
 [高音の n / High n / n aguda / 高音 n](nasal-n-support.md)
 
 [高音の m / High m / m aguda / 高音 m](nasal-support.md)
