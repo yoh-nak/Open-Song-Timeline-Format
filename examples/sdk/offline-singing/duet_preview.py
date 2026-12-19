@@ -343,7 +343,11 @@ def nasal_motion(left, right, jobs, *, entries=False, stops=False):
 
 def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False,
          smooth_nasals=False, balanced_hold=False, phrase_unison=False, short_unison=False,
-         recover_unison=False, sustain_level=False, linked_unison=False):
+         recover_unison=False, sustain_level=False, linked_unison=False, held_unison=False):
+    if held_unison and any((vowels_only, phrase_ends, stop_bursts, nasal_entries, smooth_nasals,
+                            balanced_hold, phrase_unison, short_unison, recover_unison, sustain_level,
+                            linked_unison)):
+        raise ValueError("choose held unison alone")
     if linked_unison and sustain_level:
         raise ValueError("linked unison already includes sustain level")
     sustain_level = sustain_level or linked_unison
@@ -373,7 +377,7 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         raise ValueError("choose consonants or a vowel preview")
     jobs = []
     if (vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals
-            or balanced_hold or phrase_unison or short_unison or recover_unison or sustain_level):
+            or balanced_hold or phrase_unison or short_unison or recover_unison or sustain_level or held_unison):
         from reuse import previous
         stems, masks = [], []
         for i, stem in enumerate(plan["stems"]):
@@ -395,7 +399,11 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         left, right = [read_stem(folder / f"{i}.wav") for i in range(2)]
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
-    if linked_unison:
+    if held_unison:
+        from unison_balance import held_unison as adjust
+        result, report = adjust(left, right, jobs)
+        name = "held-unison.wav"
+    elif linked_unison:
         from unison_balance import linked_balance
         result, report = linked_balance(left, right, jobs)
         name = "linked-unison.wav"
@@ -436,7 +444,7 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
     with wave.open(str(folder / name), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "NONE"))
         stream.writeframes(struct.pack(f"<{len(result)}h", *result))
-    if balanced_hold or phrase_unison or short_unison or recover_unison or sustain_level:
+    if balanced_hold or phrase_unison or short_unison or recover_unison or sustain_level or held_unison:
         report.update(pcm=plan["pcm"], requestIds=[job["requestId"] for job in jobs])
         (folder / name).with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf8")
     return result
@@ -467,8 +475,11 @@ if __name__ == "__main__":
                         help="rebalance persistent cancellation in short aligned vowels")
     parser.add_argument("--phrase-unison", action="store_true",
                         help="balance matched held vowels within connected vocals")
+    parser.add_argument("--held-unison", action="store_true",
+                        help="rebalance beating long vowels that end in silence")
     args = parser.parse_args()
     save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends,
          stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries, smooth_nasals=args.smooth_nasals,
          balanced_hold=args.balanced_hold, phrase_unison=args.phrase_unison, short_unison=args.short_unison,
-         recover_unison=args.recover_unison, sustain_level=args.sustain_level, linked_unison=args.linked_unison)
+         recover_unison=args.recover_unison, sustain_level=args.sustain_level, linked_unison=args.linked_unison,
+         held_unison=args.held_unison)

@@ -478,6 +478,71 @@ def linked_balance(left, right, jobs):
     return out, report
 
 
+def held_unison(left, right, jobs):
+    """Choose one blend for a beating long vowel that releases into silence."""
+    from duet_preview import _aligned
+    _aligned(left, right, jobs)
+    out = [(x+y)//2 for x, y in zip(left, right)]
+    origin = jobs[0]["pcm"]["startFrame"]
+    first, second = map(_sustains, jobs)
+    regions = []
+    for key in sorted(first.keys() & second.keys()):
+        start, stop, symbol, midi = key
+        a, b = start-origin, stop-origin
+        row = dict(startFrame=start, endFrame=stop, symbol=symbol, midi=midi,
+                   eventGroups=[first[key], second[key]], mode="unchanged", leadWeight=.5)
+        regions.append(row)
+        # A constant blend can extend through the release only when both
+        # stems actually reach zero before at least 10 ms of written space.
+        if (b+480 > len(out) or any(any(stem[b-1:b+480]) for stem in (left, right))
+                or any(stop <= p["startFrame"] < stop+480 for job in jobs for p in job["phonemes"])):
+            row["mode"] = "no-silent-release"
+            continue
+        x, y, dry = left[a:b], right[a:b], out[a:b]
+        span = (4800, b-a)
+        try:
+            before = interference(x, y, span, output=dry)
+        except InsufficientEnergy:
+            row["mode"] = "insufficient-energy"
+            continue
+        row["before"] = before
+        if before["minimum"] > -6 or before["deviation"] < 1:
+            continue
+        lead = band_levels(x, span)
+
+        def colour(signal):
+            return max(map(abs, band_shift(x, y, span, lead, output=signal)))
+
+        initial = colour(dry)
+        row["beforeBandDb"] = initial
+        best = None
+        # Preserve the articulation, then crossfade over 80 ms. Do not
+        # chase the vibrato cycle with a moving gain or retime either stem.
+        bias = min(.25, .15+(-6-before["minimum"])*.05)
+        for weight in (.5-bias, .5+bias):
+            wet = dry.copy()
+            for i in range(960, len(wet)):
+                t = min(1., (i-960)/3840)
+                blend = weight*x[i]+(1-weight)*y[i]
+                wet[i] = round(dry[i]+t*t*(3-2*t)*(blend-dry[i]))
+            try:
+                after = interference(x, y, span, output=wet)
+            except InsufficientEnergy:
+                continue
+            if (after["minimum"] < before["minimum"]+2 or after["deviation"] >= before["deviation"]
+                    or after["spread"] >= before["spread"]):
+                continue
+            shift = colour(wet)
+            if shift >= initial or (best and shift >= best[0]):
+                continue
+            best = shift, weight, wet, after
+        if best:
+            shift, weight, wet, after = best
+            out[a:b] = wet
+            row.update(mode="blend", leadWeight=weight, afterBandDb=shift, after=after)
+    return out, dict(format="held-unison-preview/1", regions=regions)
+
+
 def sustain_level(left, right, jobs):
     """Apply one gain per aligned vowel, keeping the phase and blend fixed."""
     from duet_preview import _aligned
