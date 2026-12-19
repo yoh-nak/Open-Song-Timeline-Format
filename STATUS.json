@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseV8": {
+    "branch": "develop",
+    "verifiedCommit": "f0508d8c998f934fdb5b4a53905eb506e6b801fe",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v8, check_phrase_v8.py, phrase-v8.md and README.md. Optional bundled example.",
+    "checks": "Eight 36-note-per-voice Japanese/French duet renders, --verify, explicit flag capability equality, strict IPA diagnostics, both assignments, six tempo segments, checkpoint replay, partial/full PCM and mix equality, matched A/B, links and diff. No listening, external engine, conversion or realtime tests.",
+    "next": "py -3 examples/sdk/offline-singing/check_phrase_v8.py OUT --verify then measure sustained-note vibrato and dynamics across repeated phrases."
+  },
   "offlineSingingPortamentoBalance": {
     "branch": "develop",
     "verifiedCommit": "9b115df02b7dfe22702f5bc135fe38386307ac1b",

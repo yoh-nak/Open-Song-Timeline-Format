@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · f0508d8c9 · 日仏混在の変奏と部分編集
+
+OSTF 6.0.0 offline-singing/0.2 [--phrase-v8](../examples/sdk/offline-singing/phrase-v8.md)。各声部36音、テンポ6区間の二重唱を8回合成。配役交換、代替選択前の未対応18件、明示設定との能力一致を確認。先行 /z/ は音符開始の600フレーム前なので、検査を音符開始まで延ばして再測定。2回目の「es」を2半音上げ、上声を331680フレームから再合成し下声を再利用。重複検査は0フレームで、別途全体合成と両声部のPCM・再開データ・ミックスの一致を確認。試聴、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_phrase_v8.py OUT --verify` 後、繰り返す長音のビブラートと強弱を測る。
+
 ### 2026-12-20 · develop · 9b115df02 · 音程移行後の母音の強さ
 
 OSTF 6.0.0 offline-singing/0.2 [--portamento-balance](../examples/sdk/offline-singing/phrase-v7.md)。直前の音量と強度を5バイトで保存。日西二声の40・60・65 msで /e/ と /o/ 境界の音量差は12条件とも縮小し最大2.062から0.616 dB、周辺の最大差は9条件で縮小、3条件で不変。位相、冒頭20 ms以外のPCM、75 ms対照、60 msの途中再開と配役交換、既存の音程移行を再検証。試聴、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_portamento_balance.py OUT --verify` 後、長い多言語フレーズで母音関連の処理を併用して編集時の挙動を調べる。
