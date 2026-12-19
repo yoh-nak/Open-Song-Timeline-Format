@@ -79,3 +79,37 @@ python examples/sdk/offline-singing/unison_mix.py --short audition short-demo/e-
 **Español** · La primera carpeta es la referencia. Mantén fijos la solicitud y el PCM principal y varía solo la fase del pulso de la segunda voz. Deben coincidir tiempos, símbolos y alturas, con todas las vocales aptas. Por fonema se divide la potencia de la preescucha, deshaciendo el divisor dos, entre la suma de potencias de las voces. Se cuentan cocientes ≤0,5. Se exige reducir las cancelaciones sin crear otras ni bajar el mínimo. Se elige la toma completa con menos cancelaciones y mayor mínimo, desempatando por orden. Sin mejora o fuera de alcance se conserva la primera preescucha. El ejemplo empieza con medio ciclo de desfase intencionado. No se evaluó el beneficio perceptivo ni con los ajustes predeterminados.
 
 **简体中文**　首个目录为基准。固定主声部请求及 PCM，仅改变第二声部的声门脉冲相位。音素时刻、符号及音高须一致，所有元音均须符合上文条件。按音素恢复试听混音除以二之前的功率，再除以两个声部的功率之和，统计比值 ≤0.5 的区间。仅在不增加新抵消区间、不降低最小比值且抵消总数减少时整句替换。优先选抵消数最少、最小比值最高的整句，同分按输入顺序。无改善或不适用时保留首个试听版本。对比音源故意从相差半周期开始，未验证默认设置或听感改善。
+
+## --mixed · ユニゾンと和声の移行 / Harmony transitions / Transiciones de armonía / 和声过渡
+
+[Fixture](check_mixed_unison.py) · [CLI](unison_mix.py) · 48 kHz · IPA · ja + es
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_mixed_unison.py mixed-demo
+python examples/sdk/offline-singing/unison_mix.py --mixed audition-mixed mixed-demo/a/0 mixed-demo/a/p1 mixed-demo/a/1 mixed-demo/a/p3 mixed-demo/a/2 mixed-demo/a/p5 mixed-demo/a/3 mixed-demo/a/p7
+~~~
+
+~~~text
+note             1    2  |  3      4       5  |  6    7
+lead − lower     0    0  |  d      d       d  |  0    0   semitones
+bend (cents)     ·    ·  |  ·   +30/−25    ·  |  ·    ·
+~~~
+
+| Case | d | BPM | Initial | ⅛ | ¹⁄₁₆ | max |
+|---|---:|---|---:|---:|---:|---:|
+| a | 3 | 160 → 200 | 5 | 0 | 0 | 0.436 dB |
+| e | 7 | 240 → 200 | 6 | 6 | 2 | 0.579 dB |
+| o | 12 | 160 → 200 | 4 | 2 | 2 | 0.085 dB |
+
+`mixed-demo/a/from-0/compare.wav` · 0 → ⅞
+`mixed-demo/e/fine-2/compare.wav` · ¼ → 13/16
+`audition-mixed/unison.wav` · `audition-mixed/unison.json` · `mixed-unison-selection/1`
+
+**日本語**　新規フォルダーを指定します。上の選択規則に加え、音高が異なるか片方でもピッチカーブがある音の子音と母音にはゲイン補正をかけず、各音素の RMS が基準から 1 dB 以内のテイクだけを許可します。これは作例の設定です。表は開始位相4通りでの打ち消し区間の延べ数と、保護区間の最大変化です。試験側で8候補を生成し、残った条件だけ中間の8候補を追加検査します。CLI は渡されたテイクだけを比較します。比較音源は基準、選択後の順に RMS を合わせました。自然さは未評価です。
+
+**English** · Use new directories. In addition to the selection rules above, different pitches or a curve on either note exempt both consonants and vowels from gain trims. This example limits each protected phone’s RMS change to 1 dB from baseline. Counts sum flagged intervals over four starting phases. The last column gives the largest protected change. The fixture tries eight phases and tests eight intermediate phases only for unresolved cases. The CLI compares supplied takes only. Comparisons play the baseline then the selection at matched RMS. Naturalness is unassessed.
+
+**Español** · Usa carpetas nuevas. Además de las reglas anteriores, si las alturas difieren o alguna nota tiene curva, se omite el ajuste de ganancia en consonantes y vocales. El ejemplo limita a 1 dB la variación RMS de cada fonema protegido respecto a la referencia. La tabla suma las cancelaciones de cuatro fases iniciales y muestra la variación máxima protegida. La prueba evalúa ocho fases y otras ocho intermedias solo en casos pendientes. La CLI compara las tomas recibidas. Se escucha primero la referencia y luego la selección con RMS igualado. No se ha evaluado la naturalidad.
+
+**简体中文**　请使用新目录。除上述规则外，音高不同或任一音符带音高曲线时，辅音和元音均不调整增益。本例要求每个受保护音素相对于基准的 RMS 变化不超过 1 dB。表中汇总四种初始相位的抵消区间数，末列为受保护区间的最大变化。测试先比较八种相位，仅对仍有抵消的条件再试八种中间相位。命令行只比较提供的录音。试听文件先播放基准，再播放所选版本，已匹配 RMS。尚未评估自然度。

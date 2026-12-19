@@ -118,7 +118,7 @@ def _short_signature(job):
     return {k: v for k, v in job.items() if k not in ("capabilities", "requestId")}, settings(job)
 
 
-def _short_scores(jobs, left, right, signal, regions):
+def _short_scores(jobs, left, right, signal, regions, *, mixed=False):
     # Compare the actual preview after its fixed divisor and vowel trims.
     # Reject partial matches: a phase change also affects the rest of the take.
     def layout(job):
@@ -128,7 +128,10 @@ def _short_scores(jobs, left, right, signal, regions):
 
     first, second = jobs
     phones = layout(first)
-    if (not regions or phones != layout(second) or first["pitchCurves"] or second["pitchCurves"]
+    other = layout(second)
+    if (not regions or len(phones) != len(other)
+            or any(a[:3] != b[:3] for a, b in zip(phones, other))
+            or (not mixed and (phones != other or first["pitchCurves"] or second["pitchCurves"]))
             or any(p["alphabet"] != "ipa" or p.get("namespace") is not None
                    or p["symbol"] not in job["capabilities"]["supportedIPA"]
                    for job in jobs for p in job["phonemes"])):
@@ -137,21 +140,36 @@ def _short_scores(jobs, left, right, signal, regions):
     origin = first["pcm"]["startFrame"]
     scores = []
     previous_end = origin
-    for start, end, symbol, midi in phones:
-        if start < previous_end or (symbol in VOWELS and (start, end) not in matched):
+    bent = [{c["targetNoteId"] for c in j["pitchCurves"]} for j in jobs]
+    for i, (start, end, symbol, midi) in enumerate(phones):
+        protected = mixed and (midi != other[i][3] or any(
+            j["phonemes"][i]["resolvedNoteId"] in curves for j, curves in zip(jobs, bent)))
+        if start < previous_end or (not protected and symbol in VOWELS and (start, end) not in matched):
             return []
         previous_end = end
         a, b = start-origin, end-origin
         power = sum(left[i]**2+right[i]**2 for i in range(a, b))
         if power < (b-a)*100**2:
             return []
-        ratio = 4*sum(v*v for v in signal[a:b])/power
-        scores.append(dict(startFrame=start, endFrame=end, symbol=symbol, midi=midi,
-                           vowel=(start, end) in matched, powerRatio=ratio))
+        energy = sum(v*v for v in signal[a:b])
+        row = dict(startFrame=start, endFrame=end, symbol=symbol, midi=midi,
+                   vowel=symbol in VOWELS, powerRatio=4*energy/power)
+        if mixed:
+            row.update(lowerMidi=other[i][3], protected=protected, mixEnergy=energy)
+        scores.append(row)
     return scores
 
 
-def choose_short(folders):
+def _protected_match(baseline, scores):
+    # A phase change must keep each harmony or bent phone within 1 dB.
+    # Exact silence can only be replaced by exact silence.
+    limit = 10**.1
+    return len(baseline) == len(scores) and all(
+        a["mixEnergy"]/limit <= b["mixEnergy"] <= a["mixEnergy"]*limit
+        for a, b in zip(baseline, scores) if a["protected"])
+
+
+def choose_short(folders, *, mixed=False):
     """Choose a single lower take only when it removes a cancellation."""
     if not folders:
         raise ValueError("expected a baseline folder")
@@ -165,26 +183,31 @@ def choose_short(folders):
         elif lead != original or fixed != left or _short_signature(lower) != signature:
             raise ValueError("incompatible short unison take")
         wet, info = short_balance(left, right, jobs)
-        scores = _short_scores(jobs, left, right, wet, info["regions"])
+        scores = _short_scores(jobs, left, right, wet, info["regions"], mixed=mixed)
         losses = {i for i, r in enumerate(scores) if r["powerRatio"] <= .5}
         floor = min((r["powerRatio"] for r in scores), default=0.)
         row = dict(requestId=lower["requestId"], phase=lower["capabilities"].get("pulsePhaseCycles", 0),
                    phones=scores, cancellations=sorted(losses), minimumRatio=floor)
+        if mixed:
+            row["protectedMatch"] = not index or _protected_match(rows[0]["phones"], scores)
         rows.append(row)
         if not index:
             base_losses, minimum, result = losses, floor, wet
-        elif (scores and losses < base_losses and floor >= minimum
+        elif (scores and row.get("protectedMatch", True) and losses < base_losses and floor >= minimum
               and (len(losses), -floor) < (len(rows[best]["cancellations"]), -rows[best]["minimumRatio"])):
             best, result = index, wet
     mode = "selected" if best else ("baseline" if rows[0]["phones"] else "ineligible")
-    return result, dict(format="short-unison-selection/1", mode=mode, index=best,
+    label = "mixed-unison-selection/1" if mixed else "short-unison-selection/1"
+    return result, dict(format=label, mode=mode, index=best,
                         pcm=dict(original["pcm"], frameCount=len(result)), sourceSha256=original["sourceSha256"],
                         leadRequestId=original["requestId"], lowerRequestId=rows[best]["requestId"],
                         candidates=rows)
 
 
-def write_mix(destination, folders, *, short=False):
-    signal, report = choose_short(folders) if short else choose(folders)
+def write_mix(destination, folders, *, short=False, mixed=False):
+    if short and mixed:
+        raise ValueError("choose one unison mode")
+    signal, report = choose_short(folders, mixed=mixed) if short or mixed else choose(folders)
     destination.mkdir(parents=True, exist_ok=False)
     with wave.open(str(destination / "unison.wav"), "wb") as stream:
         stream.setparams((1, 2, 48000, 0, "NONE", "NONE"))
@@ -197,7 +220,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("folders", type=Path, nargs="+")
-    parser.add_argument("--short", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--mixed", action="store_true",
+                       help="protect harmony and pitch curves between short unison syllables")
+    modes.add_argument("--short", action="store_true",
                         help="select a whole take for aligned short unison syllables")
     args = parser.parse_args()
-    write_mix(args.destination, args.folders, short=args.short)
+    write_mix(args.destination, args.folders, short=args.short, mixed=args.mixed)
