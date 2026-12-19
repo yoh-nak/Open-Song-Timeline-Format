@@ -1,4 +1,11 @@
 {
+  "offlineSingingEToO": {
+    "branch": "develop",
+    "verifiedCommit": "669fd36fbb34fb2311ab724380ce82a97721508b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py vowellevel3, check_e_to_o.py and phrase-v3.md",
+    "checks": "check_phrase_v3.py and check_e_to_o.py passed. Smaller maximum 5 ms steps in 30 ms Hann power vs prior v3 on 24 e-o joins including +/-3 semitones. Phase and resume checked on eight original-key joins. Two low rising joins still exceed v2. Eight matched pairs reproduced. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_e_to_o.py eo-demo then assess lower rising joins and wider intervals"
+  },
   "offlineSingingPhraseV3": {
     "branch": "develop",
     "verifiedCommit": "f871651690b2da402708c2dccfef078e0c3d91a6",

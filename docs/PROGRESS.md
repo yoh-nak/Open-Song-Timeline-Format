@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 「え→お」の音量変化
+
+develop 669fd36fbb34fb2311ab724380ce82a97721508b。[測定と比較](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の vowellevel3 で母音遷移前の60 ms以内を補正。check_phrase_v3.py と check_e_to_o.py が合格。前のv3と比べて上下3半音の移調を含む24例で30 msハン窓の5 msごとの最大変化が減少。v2と比べると原調の低声上行2例がまだ大きい。原調8例の位相・再開・比較WAV再生成とリンクを確認。聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_e_to_o.py eo-demo` を基に低声上行と広い音程を調べる。
+
 ## 2026-12-19 母音のレガートと音程移行
 
 develop f871651690b2da402708c2dccfef078e0c3d91a6。[実測と比較手順](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の例示エンジンで既存の母音混合、音量制御、滑音を --phrase-v3 に統合。2設定×2声×上行下行の24境界で音程到達と再開を確認。30 msハン窓での5 msごとの最大音量差は20か所で減少、/e/ → /o/ の4か所で増加。10 ms休符はv2と同一。8比較WAVの再生成一致とリンクを確認。聴感・外部エンジン・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_v3.py legato-demo` で /e/ → /o/ と低声の音量変化を調べる。
