@@ -2354,7 +2354,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Share only its support filter when absolute pitch meets.
                     repeat_support = repeat_out and caps.get("reattackSupport")
                     if repeat_support and curve is None and next_note["id"] not in curves:
-                        match = note["midi"] == next_note["midi"]
+                        # The explicit slide shares a continuous pitch across
+                        # the attack. A plain interval still resets the filter.
+                        match = note["midi"] == next_note["midi"] or (
+                            outgoing != 0 and caps.get("reattackSlideSupport"))
                     if (next_note["startFrame"] == stop and right["endFrame"] <= next_note["endFrame"]
                             and (match or (join_curves and _matching_pitch(
                                 note, next_note, curves, plain_vowel and (distinct or repeat_support))))):
@@ -4369,7 +4372,10 @@ if __name__ == "__main__":
         if args.close_join:
             caps["shortHandoff"] = True
     if args.reattack_support:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatres/1", reattackSupport=True)
+        suffix = "-repeatresslide/1" if args.reentry_slide else "-repeatres/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, reattackSupport=True)
+        if args.reentry_slide:
+            caps["reattackSlideSupport"] = True
     if args.curve_join:
         suffix = "-curveblend5/1" if args.vowel_blend else "-curvejoin5/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,

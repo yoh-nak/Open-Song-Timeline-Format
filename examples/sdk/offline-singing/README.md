@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[音程を変える再発音 / Sliding reattack / Reataque con deslizamiento / 滑音与重新起音](reattack-slide-support.md)
+
 [同じ母音への置換 / Mapped vowels / Vocales aproximadas / 元音替代](reattack-support.md)
 
 [短い保持音 / Short holds / Notas breves / 短保持音](curve-vibrato-exit.md)

@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[音程を変える再発音 / Sliding reattack / Reataque con deslizamiento / 滑音与重新起音](reattack-slide-support.md)
+
 [Engine](continuous.py) · [Example](check_reattack_support.py) · [Mapping](mixed_entries.py) · [Index](README.md)
 
 ~~~powershell

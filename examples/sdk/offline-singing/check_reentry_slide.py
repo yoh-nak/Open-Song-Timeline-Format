@@ -16,7 +16,7 @@ from reuse import previous
 TIMES = (-36, -18, -9, 0, 9, 18, 36)
 
 
-def contour(x, split):
+def contour(x, split, lags=range(78, 109)):
     # Maximum normalized correlation over a 10 ms window centered on each sample time.
     def estimate(t):
         center = split+t*48
@@ -24,7 +24,7 @@ def contour(x, split):
             start = center-240-lag//2
             a, b = x[start:start+480], x[start+lag:start+lag+480]
             return sum(p*q for p, q in zip(a, b))/(480*rms(a)*rms(b))
-        values = {lag: corr(lag) for lag in range(78, 109)}
+        values = {lag: corr(lag) for lag in lags}
         lag = max(values, key=values.get)
         left, peak, right = [values[i] for i in (lag-1, lag, lag+1)]
         return 48000/(lag+.5*(left-right)/(left-2*peak+right))
