@@ -173,6 +173,37 @@ py -3 examples/sdk/offline-singing/check_nasal_crossing.py crossing-lines
 
 `--nasal-slope` required · 12 ms Hann · 10–50 ms (なみのね), 10–55 ms (mano) · no extra lookahead
 
+## /a n o/ · --nasal-crossing-v2
+
+[A/B](check_crossing_range.py) · A `--nasal-crossing` → B `--nasal-crossing-v2` · both require `--nasal-slope`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_crossing_range.py crossing-range
+```
+
+| PCM vs pulse phase · RMS cents | A | B |
+|---|---:|---:|
+| 24 probes · 5–20 ms | 12.847 | 11.921 |
+| 24 probes · 5–55 ms | 24.161 | 23.623 |
+| OSTF · compact · なみのね | 24.669 | 24.087 |
+| OSTF · extended · なみのね | 25.208 | 24.603 |
+| OSTF · compact · mano | 22.269 | 21.875 |
+| OSTF · extended · mano | 21.891 | 21.499 |
+
+`compact-4.wav` · `extended-4.wav` (なみのね) · `compact-29.wav` · `extended-29.wav` (mano) · `*-duet.wav` · A → 500 ms → B
+
+- 日本語　鼻音の共鳴補正を16 msかけて強め、A4より高い音から下がるときは一部を20～40 msに回します。2人のシンガーで12通りの下行を試した内部試験と、元のスコアの結果を分けて示します。試験の音程は比較音声には含みません。聴感は未評価です。
+- English　Ramp damping over 16 ms. Above A4, defer part of the ramp to 20–40 ms. The 12 internal descending intervals per singer are separate from the original score and its audio clips. Listening pending.
+- Español　La amortiguación aumenta durante 16 ms. Por encima de la4, una parte se aplaza al intervalo de 20 a 40 ms. Los 12 descensos de prueba por cantante se miden por separado y no se incluyen en los audios de la canción. Audición pendiente.
+- 简体中文　用 16 ms 逐步增加阻尼。起音高于 A4 时，将部分调整推迟到 20–40 ms。每位歌手的 12 组内部下行测试与原始歌曲分别统计，音频仅包含原始歌曲。尚未听评。
+
+Probes · 62.5 ms /n/ · 12 ms Hann · 2.5 ms step · 8 unchanged controls outside the active range. OSTF · same sampling as `--nasal-crossing` above.
+
+- 日本語　調整後に追加した14条件では、5～55 msの誤差はすべて縮小。MIDI 70 → 60 の5～20 msは compact で0.882、extended で0.926セント増加しました。
+- English　All 14 additional probes improved over 5–55 ms. At MIDI 70 → 60 the 5–20 ms error increased by 0.882 cents for compact and 0.926 for extended.
+- Español　Los 14 casos adicionales mejoraron entre 5 y 55 ms. En MIDI 70 → 60, entre 5 y 20 ms el error aumentó 0,882 cents en compact y 0,926 en extended.
+- 简体中文　追加的 14 组测试在 5–55 ms 内均有改善。MIDI 70 → 60 时，5–20 ms 内的误差在 compact 和 extended 中分别增加了 0.882 和 0.926 音分。
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`
