@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 短い下降の語尾
+
+develop の bc70d3cd0 で [下降の比較例](../examples/sdk/offline-singing/reattack-core.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py repeatcore5 は声部末尾の短い下降音で着地後の突出を最大1.5 dB抑える。check_short_fall.py で7半音下降する87.5 msの母音の突出が extended で1.070から0.333 dB、compact で1.109から0.476 dBに減少。開始6 msと減衰、差分合成、コーラス再利用と全曲ミックスの一致を確認。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_fall.py fall-demo と休符前の同じ母音を比較する。
+
 ## 片側だけ音程が動く三音節
 
 develop の d9b420039 で [片側の移行例](../examples/sdk/offline-singing/reattack-core.md) を追加。OSTF 6.0.0 の offline-singing/0.2 参照例 continuous.py の repeatcore4 で片側が同音の場合にも中央3分の1を確保。check_single_slide.py の8条件で中央付近の最大偏差が85から25セントに減少。check_reattack_core.py で両側移行の2シンガーの差分合成とミックスも確認。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_single_slide.py slide-demo で生成する例の音量変化を測る。

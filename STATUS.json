@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortFall": {
+    "branch": "develop",
+    "verifiedCommit": "bc70d3cd04ed672239af15e178169daffc0e659d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py repeatcore5 and check_short_fall.py",
+    "guide": "examples/sdk/offline-singing/reattack-core.md",
+    "checks": "check_short_fall.py passed. Final 87.5 ms vowel after a descending fifth, extended 1.070 to 0.333 dB, compact 1.109 to 0.476 dB early excess. Resume, chorus reuse and fresh mix equality verified. Listening, external engines and live use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_fall.py fall-demo then compare the same gate before a rest."
+  },
   "offlineSingingSingleSlide": {
     "branch": "develop",
     "verifiedCommit": "d9b4200390a08056e4c32f031dbfaa638853c303",
