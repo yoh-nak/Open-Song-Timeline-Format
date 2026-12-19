@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMeRecovery": {
+    "branch": "develop",
+    "verifiedCommit": "69dbb369c54079eefc63dd8785d4d66ca1a0f42c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --me-recovery",
+    "guide": "examples/sdk/offline-singing/me-recovery.md",
+    "checks": "Japanese to Spanish, 120 to 80 BPM inside /m/, 48 kHz. Eight /m/ attacks, RMS rise reduced by 0.82–1.54 dB, vowel PCM unchanged, eight exact resumes and compact partial/reused mix equals fresh. Four matched WAVs. No listening, external engines, conversion or real-time checks.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_me_recovery.py me-demo then assess short-rest /mi/ and singer changes."
+  },
   "offlineSingingRestNasalSlide": {
     "branch": "develop",
     "verifiedCommit": "93da419a8c4b996538a7dff3216142f805df9619",
