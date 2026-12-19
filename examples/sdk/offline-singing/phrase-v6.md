@@ -124,6 +124,32 @@ Español · La voz pierde fuerza en los últimos 60 ms de /o/ en 青 y queda el 
 
 简体中文 · 青 的末尾 /o/ 在最后 60 ms 逐渐减弱声带振动并保留气息。符合条件且占满音符的末尾元音在 400 至 700 ms 之间逐渐增加效果。保留手写音高曲线。日西双声部在原调和升高五个半音后交换歌手测试。差值包含声道处理。尚未试听。
 
+## --voice-ends × --breath-fade
+
+[Duet A/B](check_aligned_breath.py) · [Host timing](voice-ends.md) · A = offline-mix/1 · B = offline-mix/2
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_aligned_breath.py OUT
+py -3 examples/sdk/offline-singing/check_aligned_breath.py OUT --verify
+```
+
+`normal-ab.wav`, `swap-ab.wav` · duet · `compact-ab.wav`, `extended-ab.wav` · lower voice · RMS matched A → 0.5 s → B
+
+| 48 kHz · startFrame 24923 | A · frames | B · frames |
+| --- | ---: | ---: |
+| Lead WAV | 360292 | 360292 |
+| Lower WAV | 360292 | 355929 |
+| Mix WAV | 360292 | 360292 |
+
+日本語 · 下声が4363フレーム先に終わる日西二声。ホストに `--mix --voice-ends` を指定すると、下声の /o/ の直後に480フレームの余韻が残る。上声とミックスの長さは同じ。下声は終了前5 msまで両方式で一致。`endings.json` の /a i u e/ は同じ途中状態からの母音差し替え。聴感未評価。
+
+English · The lower part ends 4363 frames early in this Japanese/Spanish duet. Host options `--mix --voice-ends` retain 480 frames of decay immediately after its /o/. Lead and mix lengths stay fixed. Both lower renders agree until 5 ms before the gate. In `endings.json`, /a i u e/ are substitutions at the same checkpoint. Listening pending.
+
+Español · La voz inferior termina 4363 muestras antes en este dúo japonés y español. Con `--mix --voice-ends` se conservan 480 muestras de resonancia tras /o/. La voz principal y la mezcla mantienen su duración. La voz inferior coincide hasta 5 ms antes del final de la vocal. En `endings.json` se sustituyó /o/ por /a i u e/ desde el mismo estado. Audición pendiente.
+
+简体中文 · 日西双声部中，低声部提前 4363 帧结束。主机选项 `--mix --voice-ends` 在 /o/ 后保留 480 帧余韵。主声部和混音长度不变。低声部在元音结束前 5 ms 以前完全一致。`endings.json` 中的 /a i u e/ 从相同状态替换元音测得。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。
