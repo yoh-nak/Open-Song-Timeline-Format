@@ -304,6 +304,8 @@
 
 [風の歌・音程と強弱 / Wind song, pitch and level / Canción del viento, tono y nivel / 风之歌与音高及音量 · /m/ /z/ /ɡ/](wind-song.md)
 
+[長い母音からの下降 / Descending from a long vowel / Descenso desde una vocal larga / 长元音下行](check_wind_fall.py)
+
 [拗音の息と声 / Palatal airflow / Aire y voz / 气流与发声](palatal-flow.md)
 
 [ひゃ・ひゅ・ひょ / Palatal opening / Apertura palatal / 硬腭音过渡](opening.md)

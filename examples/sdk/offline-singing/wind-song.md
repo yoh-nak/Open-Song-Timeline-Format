@@ -149,3 +149,35 @@ extended-nasal-ab.wav、compact-nasal-ab.wav 和 compact-wide-nasal-ab.wav 各�
 wind.ostf 保留共用歌词及发音。lead.json 仅允许主旋律使用第二选择。substitutions.json 记录变更的音素、语言、音符和起止帧。未经允许，compact 报告九个不支持的事件并停止。表中 dB 比较元音开始后 30–80 毫秒内 1860 和 930 Hz 附近的功率（各 ±350 Hz，第 1–8 次谐波）。用 u 替代法语 y 会改变声音。
 
 已核对每个声部的 31 个音素区间、低声部复用、从末尾 k 恢复合成及编辑主旋律后的局部混音。每种配置测量九处，估计音高误差低于 0.17 Hz。IPA 为手工输入。尚未试听或验证自动注音、通用多语言能力及实时运行。
+
+### ma ↘ mu · [check_wind_fall.py](check_wind_fall.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_wind_fall.py wind-fall-demo
+~~~
+
+~~~text
+wind-fall.ostf + lead.json · 18 notes · 120 → 100 → 80 BPM
+frame          169800               184200         187800
+extended       | a · MIDI 78         | m            | y · MIDI 76
+compact        | a · MIDI 78         | m            | u · MIDI 76
+               ← 300 ms             →← 75 ms       →
+extended.wav / compact.wav · 48 kHz · 211680 frames per lead · RMS matched
+/m/ at 3.388 s (control) and 8.298 s (longclosure)
+8 ms RMS · 2 ms hop · dB
+             WAV max step     WAV range     mean max step    mean range
+extended     2.447→1.570      9.422→6.183   2.476→1.552      10.077→7.102
+compact      2.343→1.264      6.532→4.702   2.376→1.290       7.095→5.629
+max step     −35…+12 ms around /m/ onset
+range        onset−12 ms to release+12 ms
+mean         /m/ lead-in 15, 30, 50, 75, 110, 160 ms
+~~~
+
+日本語 · 「ma」から「mu」へ下がる箇所を聴き比べます。--nasal-closure、--nasal-balance、--nasal-curve、--nasal-register を併用すると、A4より高い /a/ から先行する /m/ に下がるとき、長い母音の終わりも音量をデシベルで滑らかに移します。旧キャッシュは無効です。平均は直前の状態から再開した区間の測定です。Compact の /u/ は /y/ の近似音です。聴感は未評価です。
+
+English · Listen to the descent from “ma” to “mu”. Combining --nasal-closure, --nasal-balance, --nasal-curve and --nasal-register eases the level in dB from a longer /a/ above A4 into an anticipated descending /m/. Old caches expire. Means use excerpts resumed from the preceding checkpoint. Compact substitutes /u/ for /y/. Listening evaluation is pending.
+
+Español · Escucha el descenso de «ma» a «mu». Al combinar --nasal-closure, --nasal-balance, --nasal-curve y --nasal-register se suaviza el nivel en dB desde una /a/ larga por encima de La4 hasta una /m/ anticipada descendente. Caduca la caché anterior. Las medias usan fragmentos reanudados desde el punto de control anterior. Compact sustituye /y/ por /u/. Falta la evaluación auditiva.
+
+简体中文 · 请比较从“ma”降到“mu”的效果。同时使用 --nasal-closure、--nasal-balance、--nasal-curve 和 --nasal-register 时，高于 A4 的长元音 /a/ 降到提前进入的 /m/ 时，音量按分贝平滑过渡。旧缓存失效。均值来自上一检查点恢复的片段。Compact 用 /u/ 近似 /y/。尚未听评。

@@ -2742,6 +2742,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         *_ease((stop-start-RATE*.030)/(RATE*.020)))
         balance_release = nasal_mix and opening and caps.get("nasalBalance")
         closure_balance = 0.
+        long_closure = 0.
         if (nasal_mix and closing and caps.get("briefNasalClosure")
                 and (caps.get("curvedClosure")
                      or (curve is None and following["resolvedNoteId"] not in curves))
@@ -2751,6 +2752,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # The same pulse drives both banks. Fade out correlation
             # compensation as the vowel approaches a full 50 ms gate.
             closure_balance = _ease((.050*RATE-(stop-start))/(.020*RATE))
+            if caps.get("longClosure") and symbol == "a" and next_symbol == "m":
+                # A strong first resonance can leave a steep drop into /m/.
+                # Extend the short-gate blend gradually above A4.
+                departure = notes[following["resolvedNoteId"]]["midi"]+(carry+bend_arrival)/100
+                long_closure = ((1-closure_balance)*_ease((carry-95.)/105.)
+                                *_ease((departure-69)/5.))
+                closure_balance += long_closure
         # Use the same interval on either side of the checkpoint. The
         # stored approach includes the departure and arrival curve values.
         # Leave the small residual offsets after rests (at most 95 cents)
@@ -3223,6 +3231,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     cross_power += alpha*(sample*incoming-cross_power)
                     goal = (1-weight)*left_power + weight*right_power
                     actual = goal-weight*(1-weight)*(left_power+right_power-2*cross_power)
+                    # Crossfade a louder /a/ into the quieter nasal in dB.
+                    if long_closure and left_power > right_power > 0:
+                        goal += long_closure*(left_power*(right_power/left_power)**weight-goal)
                     if gradual_opening:
                         # Approach a louder vowel in dB. Retain the measured
                         # covariance of both banks in the denominator.
@@ -4480,6 +4491,9 @@ if __name__ == "__main__":
                 # Balance the actual two signals, including authored bends.
                 caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bendclosure/1",
                             curvedClosure=True)
+                if args.nasal_register:
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-longclosure/1",
+                                longClosure=True)
     if args.high_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
