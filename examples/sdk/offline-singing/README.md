@@ -34,6 +34,8 @@
 
 [ユニゾンのうなり / Unison beating / Batimientos al unísono / 齐唱拍频](unison-phase.md)
 
+[5母音と3音域 / Five vowels in three registers / Cinco vocales en tres registros / 五个元音与三个音区](unison-vowels.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

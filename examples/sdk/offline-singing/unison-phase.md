@@ -4,6 +4,8 @@
 
 [Example](check_unison_phase.py) · [Pulse](pulse-phase.md) · [Vibrato](vibrato-duet.md) · [Index](README.md)
 
+[帯域の比較 / Band comparison / Comparación de bandas / 频带比较](unison-vowels.md)
+
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_unison_phase.py unison-demo

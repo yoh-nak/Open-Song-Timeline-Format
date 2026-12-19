@@ -16,13 +16,15 @@ from negotiate import run
 from reuse import previous
 
 
-def render_take(root, label, source, rate, phase, prior=None):
+def render_take(root, label, source, rate, phase, prior=None, *, choices=None):
     options = [] if rate == "auto" else ["--vibrato-rate", rate]
     if phase:
         options += ["--pulse-phase", str(phase)]
+    if choices is None:
+        choices = (root / "mi.json").read_bytes()
     reports = run(source, root / label, COMPACT+EVOLVE+options,
                   routes={"voice.lead": EXTENDED+EVOLVE}, strict=True, mix=True,
-                  ipa_choices=(root / "mi.json").read_bytes(), reuse=prior)
+                  ipa_choices=choices, reuse=prior)
     modes = [r["mode"] for r in reports]
     print(label, modes, flush=True)
     return modes
@@ -82,14 +84,17 @@ def held_span(lead, lower):
     return start-origin+24000, stop-origin-12000
 
 
-def interference(x, y, span):
+def interference(x, y, span, *, output=None):
     levels, offsets = [], []
     for start in range(span[0], span[1]-1919, 480):
         a = x[start:start+1920]
         b = y[start:start+1920]
         xx = sum(v*v for v in a)
         yy = sum(v*v for v in b)
-        power = sum(((u+v)//2)**2 for u, v in zip(a, b, strict=True))
+        if output is None:
+            power = sum(((u+v)//2)**2 for u, v in zip(a, b, strict=True))
+        else:
+            power = sum(v*v for v in output[start:start+1920])
         if min(xx, yy, power) < 1920*100**2:
             raise ValueError("insufficient joint energy for a phase comparison")
         levels.append(10*math.log10(power/1920))
@@ -110,12 +115,47 @@ def settings(job):
     return caps
 
 
-def select(folders):
+def band_levels(signal, span):
+    """Three broad constant-peak bandpass probes with Q=1 at 48 kHz."""
+    start, stop = span
+    x = signal[start-960:stop]
+    powers = []
+    for hz in (500, 1500, 3000):
+        omega = math.tau*hz/48000
+        alpha = math.sin(omega)/2
+        c = alpha/(1+alpha)
+        a, b = 2*math.cos(omega)/(1+alpha), (1-alpha)/(1+alpha)
+        prev = older = energy = 0.
+        for i in range(2, len(x)):
+            y = c*(x[i]-x[i-2])+a*prev-b*older
+            older, prev = prev, y
+            if i >= 960:
+                energy += y*y
+        powers.append(energy)
+    return powers
+
+
+def band_shift(left, right, span, lead_levels, *, output=None):
+    # Compare spectral balance at equal total power. Reference each probe
+    # to the sum of stem powers so gain alone cannot improve the score.
+    lower = band_levels(right, span)
+    mixed = output if output is not None else [(x+y)//2 for x, y in zip(left, right, strict=True)]
+    combined = band_levels(mixed, span)
+    region = slice(*span)
+    ref = sum(x*x+y*y for x, y in zip(left[region], right[region]))
+    total = sum(x*x for x in mixed[region])
+    return [10*math.log10(max(1., z)*ref/(total*max(1., x+y)))
+            for x, y, z in zip(lead_levels, lower, combined)]
+
+
+def select(folders, *, protect_bands=False):
     lead, raw, _ = previous(folders[0], 0)
     lower, _, _ = previous(folders[0], 1)
     span = held_span(lead, lower)
     if span is None:
         return 0, []
+    left = samples(raw)
+    levels = band_levels(left, span) if protect_bands else None
     scores = []
     for folder in folders:
         job, pcm, _ = previous(folder, 1)
@@ -123,12 +163,18 @@ def select(folders):
                 or settings(job) != settings(lower) or held_span(lead, job) != span
                 or any(job[key] != lower[key] for key in ("notes", "phonemes", "pitchCurves"))):
             raise ValueError("incompatible unison take")
-        scores.append(dict(phase=job["capabilities"].get("pulsePhaseCycles", 0),
-                           requestId=job["requestId"],
-                           **interference(samples(raw), samples(pcm), span)))
+        right = samples(pcm)
+        row = dict(phase=job["capabilities"].get("pulsePhaseCycles", 0),
+                   requestId=job["requestId"], **interference(left, right, span))
+        if protect_bands:
+            row["bandsDb"] = band_shift(left, right, span, levels)
+            row["maxBandDb"] = max(map(abs, row["bandsDb"]))
+        scores.append(row)
     base = scores[0]
     eligible = [i for i, row in enumerate(scores) if row["spread"] <= base["spread"]
                 and row["minimum"] >= base["minimum"]]
+    if protect_bands:
+        eligible = [i for i in eligible if scores[i]["maxBandDb"] <= base["maxBandDb"]]
     return min(eligible, key=lambda i: scores[i]["deviation"]), scores
 
 
@@ -195,14 +241,15 @@ def verify(root):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--select"] and len(sys.argv) >= 3:
+    selectors = ("--select", "--select-balanced")
+    if len(sys.argv) >= 3 and sys.argv[1] in selectors:
         folders = list(map(Path, sys.argv[2:]))
-        index, scores = select(folders)
+        index, scores = select(folders, protect_bands=sys.argv[1] == "--select-balanced")
         print(json.dumps(dict(index=index, eligible=bool(scores), candidates=scores)))
-    elif len(sys.argv) == 2 and sys.argv[1] != "--select":
+    elif len(sys.argv) == 2 and sys.argv[1] not in selectors:
         destination = Path(sys.argv[1])
         prepare(destination)
         edit_test(destination)
         verify(destination)
     else:
-        sys.exit("expected OUTPUT_DIRECTORY or --select BASE_DIRECTORY [CANDIDATE_DIRECTORY ...]")
+        sys.exit("expected OUTPUT_DIRECTORY or (--select | --select-balanced) BASE_DIRECTORY [CANDIDATE_DIRECTORY ...]")
