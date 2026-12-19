@@ -4,6 +4,8 @@
 
 [Example](check_unison_vowels.py) · [Selector](check_unison_phase.py) · [Unison](unison-phase.md) · [Index](README.md)
 
+[元の音を残した4例 / Four retained mixes / Cuatro mezclas conservadas / 四个保留原混音的示例](balanced-hold.md)
+
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_unison_vowels.py vowel-demo

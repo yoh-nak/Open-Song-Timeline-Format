@@ -2,7 +2,6 @@
 import json
 import math
 from pathlib import Path
-from statistics import pstdev
 import struct
 import sys
 
@@ -11,7 +10,8 @@ from check_palatal_flow import compare, samples
 from check_pulse_phase import pulse_positions
 from check_vibrato_duet import duet, measure, mix
 from check_voice_choices import encode
-from duet_preview import save, vowel_mask
+from duet_preview import save
+from unison_balance import band_levels, band_shift, held_span, interference
 from negotiate import run
 from reuse import previous
 
@@ -47,62 +47,6 @@ def prepare(root):
             assert modes == ["reused" if prior else "full", "full"]
 
 
-def held_span(lead, lower):
-    """Single lower vowel against one contiguous, same-pitch lead vowel run."""
-    if (lead["sourceSha256"] != lower["sourceSha256"] or lead["pcm"] != lower["pcm"]
-            or lead["pcm"]["rateHz"] != 48000):
-        raise ValueError("expected aligned stems of one 48 kHz score")
-    if len(lower["phonemes"]) != 1:
-        return None
-    p = lower["phonemes"][0]
-    start, stop = p["startFrame"], p["endFrame"]
-    origin = lower["pcm"]["startFrame"]
-    length = lower["pcm"]["frameCount"]
-    if stop-start < 48000:
-        return None
-    pitches = set()
-    for job in (lead, lower):
-        mask = vowel_mask(job, length)
-        if mask[start-origin:stop-origin].count(1) != stop-start:
-            return None
-        notes = {n["id"]: n for n in job["notes"]}
-        cursor = start
-        for phone in job["phonemes"]:
-            if phone["endFrame"] <= start or phone["startFrame"] >= stop:
-                continue
-            note = notes[phone["resolvedNoteId"]]
-            if (phone["startFrame"] != cursor or phone["symbol"] != p["symbol"]
-                    or note["startFrame"] > cursor or note["endFrame"] < phone["endFrame"]):
-                return None
-            pitches.add(note["midi"])
-            cursor = phone["endFrame"]
-        if cursor != stop:
-            return None
-    if len(pitches) != 1:
-        return None
-    # Preserve attacks and releases in the output but exclude them from ranking.
-    return start-origin+24000, stop-origin-12000
-
-
-def interference(x, y, span, *, output=None):
-    levels, offsets = [], []
-    for start in range(span[0], span[1]-1919, 480):
-        a = x[start:start+1920]
-        b = y[start:start+1920]
-        xx = sum(v*v for v in a)
-        yy = sum(v*v for v in b)
-        if output is None:
-            power = sum(((u+v)//2)**2 for u, v in zip(a, b, strict=True))
-        else:
-            power = sum(v*v for v in output[start:start+1920])
-        if min(xx, yy, power) < 1920*100**2:
-            raise ValueError("insufficient joint energy for a phase comparison")
-        levels.append(10*math.log10(power/1920))
-        offsets.append(10*math.log10(4*power/(xx+yy)))
-    return dict(windows=len(levels), spread=max(levels)-min(levels),
-                deviation=pstdev(offsets), minimum=min(offsets))
-
-
 def settings(job):
     # The renderer encodes the exact phase in the cache ID. Compare everything else.
     caps = job["capabilities"].copy()
@@ -113,39 +57,6 @@ def settings(job):
             raise ValueError("inconsistent pulse phase identity")
         caps["engineId"] = caps["engineId"].replace(token, "")
     return caps
-
-
-def band_levels(signal, span):
-    """Three broad constant-peak bandpass probes with Q=1 at 48 kHz."""
-    start, stop = span
-    x = signal[start-960:stop]
-    powers = []
-    for hz in (500, 1500, 3000):
-        omega = math.tau*hz/48000
-        alpha = math.sin(omega)/2
-        c = alpha/(1+alpha)
-        a, b = 2*math.cos(omega)/(1+alpha), (1-alpha)/(1+alpha)
-        prev = older = energy = 0.
-        for i in range(2, len(x)):
-            y = c*(x[i]-x[i-2])+a*prev-b*older
-            older, prev = prev, y
-            if i >= 960:
-                energy += y*y
-        powers.append(energy)
-    return powers
-
-
-def band_shift(left, right, span, lead_levels, *, output=None):
-    # Compare spectral balance at equal total power. Reference each probe
-    # to the sum of stem powers so gain alone cannot improve the score.
-    lower = band_levels(right, span)
-    mixed = output if output is not None else [(x+y)//2 for x, y in zip(left, right, strict=True)]
-    combined = band_levels(mixed, span)
-    region = slice(*span)
-    ref = sum(x*x+y*y for x, y in zip(left[region], right[region]))
-    total = sum(x*x for x in mixed[region])
-    return [10*math.log10(max(1., z)*ref/(total*max(1., x+y)))
-            for x, y, z in zip(lead_levels, lower, combined)]
 
 
 def select(folders, *, protect_bands=False):

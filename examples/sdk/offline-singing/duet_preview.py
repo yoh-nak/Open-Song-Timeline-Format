@@ -342,7 +342,7 @@ def nasal_motion(left, right, jobs, *, entries=False, stops=False):
 
 
 def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False,
-         smooth_nasals=False):
+         smooth_nasals=False, balanced_hold=False):
     plan = json.loads((folder / "mix.json").read_bytes())
     n = plan["pcm"]["frameCount"]
     if (plan["format"] != "offline-mix/1" or plan["divisor"] != 2
@@ -352,10 +352,12 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         raise ValueError("expected an aligned two-voice offline-mix/1")
     masks = None
     releases = []
+    if balanced_hold and (vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals):
+        raise ValueError("choose balanced hold alone")
     if (stop_bursts or nasal_entries or smooth_nasals) and (vowels_only or phrase_ends):
         raise ValueError("choose consonants or a vowel preview")
     jobs = []
-    if vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals:
+    if vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals or balanced_hold:
         from reuse import previous
         stems, masks = [], []
         for i, stem in enumerate(plan["stems"]):
@@ -389,11 +391,18 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
     else:
         result = preview(left, right, masks=masks, releases=releases)
         name = "vowels.wav" if vowels_only else "preview.wav"
+        if balanced_hold:
+            from unison_balance import balance
+            result, report = balance(left, right, jobs, result)
+            name = "balanced-hold.wav"
+            report.update(pcm=plan["pcm"], requestIds=[job["requestId"] for job in jobs])
     if phrase_ends:
         name = "phrases.wav"
     with wave.open(str(folder / name), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "NONE"))
         stream.writeframes(struct.pack(f"<{len(result)}h", *result))
+    if balanced_hold:
+        (folder / "balanced-hold.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     return result
 
 
@@ -410,6 +419,9 @@ if __name__ == "__main__":
                         help="ease cancellation inside matched IPA m/n anticipations")
     parser.add_argument("--smooth-nasals", action="store_true",
                         help="limit short interference changes at matched nasal releases")
+    parser.add_argument("--balanced-hold", action="store_true",
+                        help="protect band balance while reducing sustained unison beats")
     args = parser.parse_args()
     save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends,
-         stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries, smooth_nasals=args.smooth_nasals)
+         stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries, smooth_nasals=args.smooth_nasals,
+         balanced_hold=args.balanced_hold)
