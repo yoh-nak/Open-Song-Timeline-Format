@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 短い /z/ での音程の飛び
+
+develop ae3eb4c1b の [比較例](../examples/sdk/offline-singing/wind-song.md) で check_wide_z.py が通過。14半音下降で48 msの入りに残っていた7半音の飛びを修正。3音源、着地3音、先行7通りで声帯音源の最大変化は1サンプル0.013半音未満。途中再開も一致。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py short-z-next で46.875 msの区間全体の音量幅が7.98→9.02 dBになった原因を調べる。
+
 ## 下降中の /z/ の音量補正
 
 develop 24a79693f の [比較例](../examples/sdk/offline-singing/wind-song.md) で check_wide_z.py が通過。声帯音と摩擦音を一緒に補い、MIDI 80→62 の Extended で区間の音量幅が11.91→9.38 dB。76→62 では幅は変わらず。音程、摩擦帯域、部分合成、コーラス再利用を確認。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py wide-z-next を基準に着地音高と先行時間を変える。

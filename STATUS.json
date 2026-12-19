@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingShortZPitch": {
+    "branch": "develop",
+    "verifiedCommit": "ae3eb4c1b9140a93b79a82b4116b44298be9269c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --wide-z-slide, check_wide_z.py and wind-song.md",
+    "checks": "check_wide_z.py passed. 63 oscillator trajectories, target MIDI 55/62/67, 36–100 ms, 14 semitones. Matched short-z.wav, resume PCM and mix reuse. Full level range increased in the 46.875 ms example. Listening unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py short-z-next then trace the 46.875 ms trough and vowel release."
+  },
   "offlineSingingWideZSupport": {
     "branch": "develop",
     "verifiedCommit": "24a79693fd043013be2ac62a73023be442fa8ab5",
