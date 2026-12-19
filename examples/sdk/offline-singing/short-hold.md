@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[再発音の強さをそろえる / Even pulses / Pulsos uniformes / 均匀再起音](even-hold.md)
+
 [Example](check_short_hold.py) · [Engine](continuous.py) · [--hold-attack](hold-attack.md) · [Index](README.md)
 
 ~~~powershell

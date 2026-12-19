@@ -326,11 +326,13 @@ def _hold_code(left, right, notes, curves, short):
     return 4+(length-RATE//20)//10
 
 
-def _hold_shape(code):
-    if code == 3:
-        return 864, 1344, .45
-    strength = _ease((code-4)/240)
-    return round(432*(1+strength)), round(672*(1+strength)), .45*strength
+def _hold_shape(code, even=False):
+    fraction = 1. if code == 3 else (code-4)/240
+    strength = _ease(fraction)
+    # For a regular pulse, keep shortening both ramps as the tempo increases,
+    # but reserve the depth taper for the last 12.5 ms above the 50 ms floor.
+    depth = .27*_ease(4*fraction) if even else .45*strength
+    return round(432*(1+strength)), round(672*(1+strength)), depth
 
 
 def _ease(t):
@@ -1360,6 +1362,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     palatal = sh_entry or base_format.endswith("+palatal/1")
     base_format = base_format.removesuffix("+palatal/2" if sh_entry else "+palatal/1")
     hold_ids = set(caps.get("holdAttackEvents", ()))
+    even_hold = caps.get("evenHoldAttack", False)
     entry = base_format in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1",
                             "glottal-hold-attack-state-le/1", "glottal-short-hold-state-le/1")
     dynamics = entry or base_format == "glottal-phrase-state-le/1"
@@ -1634,7 +1637,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         repeat_out = False
         hold_in = entry and history[4] >= 3
         if hold_in:
-            _, rise_frames, rise_depth = _hold_shape(history[4])
+            _, rise_frames, rise_depth = _hold_shape(history[4], even_hold)
         hold_out = 0
         incoming_cents = history[reentry_index] if reentry_slide and repeat_in else 0
         outgoing = 0
@@ -1899,7 +1902,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if not nasal and following["id"] in hold_ids:
                 hold_out = _hold_code(event, following, notes, curves, caps.get("shortHoldAttack"))
                 if hold_out:
-                    fall_frames, _, fall_depth = _hold_shape(hold_out)
+                    fall_frames, _, fall_depth = _hold_shape(hold_out, even_hold)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
                 if reentry_slide and repeat_out and curve is None:
@@ -3144,6 +3147,8 @@ if __name__ == "__main__":
                         help="raise the first resonance on high marked vowel carries")
     parser.add_argument("--carry-vowel", action="append", nargs=2, default=[], metavar=("LEFT", "RIGHT"),
                         help="connect a timed vowel across two specified lyric units by event ID")
+    parser.add_argument("--even-hold-attack", action="store_true",
+                        help="keep a moderate pulse depth across changing short note lengths")
     parser.add_argument("--short-hold-attack", action="store_true",
                         help="scale a marked hold pulse down between 100 and 50 ms")
     parser.add_argument("--hold-attack", action="append", default=[], metavar="EVENT_ID",
@@ -3428,6 +3433,8 @@ if __name__ == "__main__":
         parser.error("--short-vowels requires --vowel-blend")
     if args.vowel_blend and not args.glottal:
         parser.error("--vowel-blend requires --glottal")
+    if args.even_hold_attack and not args.short_hold_attack:
+        parser.error("--even-hold-attack requires --short-hold-attack")
     if args.short_hold_attack and not args.hold_attack:
         parser.error("--short-hold-attack requires --hold-attack")
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
@@ -3569,6 +3576,9 @@ if __name__ == "__main__":
     if args.short_hold_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-short-hold/1",
                     shortHoldAttack=True, range=dict(caps["range"], stateFormat="glottal-short-hold-state-le/1"))
+    if args.even_hold_attack:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-even-hold/1",
+                    evenHoldAttack=True)
     if args.short_rest:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(
