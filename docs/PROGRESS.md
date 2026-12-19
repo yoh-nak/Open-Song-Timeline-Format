@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 息に応じた歌い出しと語尾の音程
+
+develop bfd622d61178079c344185a24fe047440c0361b4 の[抑揚比較](../examples/sdk/offline-singing/first-hearing.md)。任意指定の `--phrase-contour` で日西混在16音源を合成。/k/ 後の平均は +9.69、語尾は −19.82 セント。母音中央112区間で最大絶対誤差0.48セント。全音にカーブを指定した2声種でオンとオフのPCMが一致。途中再開6例、差分二声ミックス、初聴フォームも通過。聴感、外部エンジン、リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py --phrase-contour hearing-next` で下声の音程と二声の語尾の音量を測る。
+
 ## /se/ の音量上昇
 
 develop 6a4566cddadeb97edfe96baf261150651161af16 の[比較例](../examples/sdk/offline-singing/first-hearing.md)。子音と母音の最初の2.5 msを保ち、/se/ の5 ms段差は compact 8.75→6.41、extended 9.23→6.59 dB。1〜5 msの各幅で増加なし。5母音×5音程×2声種の30/50例で変化。途中再開、短い母音、カーブ、独自名前空間、空隙、初聴フォーム、112接続、差分二声ミックスを確認。人の聴感、外部エンジン、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next` で8フレーズの音程推移を測る。

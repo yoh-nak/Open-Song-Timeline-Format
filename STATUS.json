@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPhraseContour": {
+    "branch": "develop",
+    "verifiedCommit": "bfd622d61178079c344185a24fe047440c0361b4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-contour, first_hearing.py, check_phrase_contour.py and first-hearing.md",
+    "checks": "check_first_hearing.py and check_phrase_contour.py passed. 16 leads, mean /k/ entry +9.69 cents, endings -19.82, 112 center windows within 0.48 cent. Six exact resumes, all-note bend bypass on both profiles and edited duet equality. No listening, external engine or real-time checks.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py --phrase-contour hearing-next then compare the lower voice and duet pitch and level near releases."
+  },
   "offlineSingingSRise": {
     "branch": "develop",
     "verifiedCommit": "6a4566cddadeb97edfe96baf261150651161af16",
