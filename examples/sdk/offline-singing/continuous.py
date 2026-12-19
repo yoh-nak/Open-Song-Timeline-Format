@@ -1467,6 +1467,34 @@ def _smooth_rise(audio, end, length, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
+def _settle_short_fall(audio, start, duration, cents):
+    """Tame a brief landing peak before the final vowel fades."""
+    ms = RATE//1000
+    strength = (_ease((-cents-200)/300)*_ease((duration/ms-72)/14)
+                *_ease((200-duration/ms)/48))
+    if not strength:
+        return
+    # The phrase release can start halfway through this gate. Measure
+    # a 12 ms reference just inside it, never in the fading tail.
+    end = min(duration//2, 56*ms)
+    x = struct.unpack_from(f"<{end}h", audio, 2*start)
+    width = 12*ms
+
+    def db(center):
+        window = x[center-width//2:center+width//2]
+        return 10*math.log10(1+sum(v*v for v in window)/width)
+
+    ref = end-width//2
+    peak, at = max((db(i), i) for i in range(14*ms, ref-6*ms, 2*ms))
+    cut = strength*min(1.5, max(0., peak-db(ref)-.25))
+    if not cut:
+        return
+    # Keep the marked onset, the reference center and the release intact.
+    for i in range(6*ms, ref):
+        weight = _ease(min((i-6*ms)/(at-6*ms), (ref-i)/(ref-at)))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-cut*weight/20)))
+
+
 def _settle_slide(audio, start, duration, cents):
     """Limit excess energy on landing without flattening the reattack dip."""
     ms = RATE//1000
@@ -3286,6 +3314,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
         if incoming_cents and caps.get("slideLanding") and curve is None and stop <= note["endFrame"]:
             _settle_slide(audio, start-origin, stop-start, incoming_cents)
+            if caps.get("shortFallLanding") and ordinal+1 == len(events) and start == swell_start:
+                _settle_short_fall(audio, start-origin, stop-start, incoming_cents)
         if voiced_z and z_blend and target and caps.get("zReleaseLevel"):
             _ease_z_release(audio, stop-origin, int(opening_span))
         if tap_from and caps.get("tapLevel"):
@@ -4367,8 +4397,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
     if args.reattack_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore4/1",
-                    reattackCore=True, reattackVowelCore=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore5/1",
+                    reattackCore=True, reattackVowelCore=True, shortFallLanding=True)
     if args.brief_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/1"))

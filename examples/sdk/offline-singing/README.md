@@ -6,6 +6,8 @@
 
 [片側の音程移行 / One moving interval / Un intervalo móvil / 单侧变音](check_single_slide.py)
 
+[短い下降の語尾 / Short falling ending / Final descendente breve / 短促下行尾音](check_short_fall.py)
+
 [短い音節 / Short syllables / Sílabas breves / 短音节](brief-reattack.md)
 
 [歌手と狭母音 / Close vowels by singer / Vocales cerradas / 闭元音与歌手](close-reattack.md)

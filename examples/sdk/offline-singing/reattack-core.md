@@ -100,3 +100,33 @@ English · With one level interval, the middle third between marked reattacks no
 Español · Aunque dos notas sean iguales, el tercio central entre reataques mantiene el tono escrito. Se indica la desviación máxima estimada respecto a MIDI 68 cerca del centro de 雨. Se invalida la caché anterior. Falta evaluar la naturalidad de oído.
 
 简体中文 · 即使一侧音高不变，两次标记的重新起音之间也会在中间三分之一保持原音高。表中为“雨”中心附近相对 MIDI 68 的最大估计偏差。旧缓存失效。尚未试听评估自然度。
+
+## 短い下降の語尾 / Short falling ending / Final descendente breve / 短促下行尾音
+
+[Example](check_short_fall.py) · [Engine](continuous.py) · repeatcore5 · --reattack-core + --slide-landing
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_short_fall.py fall-demo
+~~~
+
+~~~text
+extended.ostf = compact.ostf · 48 kHz
+frame     111600          114000             118200                252000
+lead      | 雨 · 68        | y · 61 · 87.5 ms | silence             |
+extended.wav / compact.wav · RMS matched · −7 semitones
+0.400 s · control          1.3875 s · repeatcore5
+10 ms RMS · peak(12…30 ms) − level(39 ms) · dB
+extended   −5     0.848 → 0.393
+           −7     1.070 → 0.333
+           −9     1.552 → 0.892
+compact    −7     1.109 → 0.476
+~~~
+
+日本語 · 「雨」から最後の /i/ へ下がるときの音量の跳ね上がりを比較します。声部の最後の母音が72 msより長く200 ms未満の場合、直後の突出を最大1.5 dB抑えます。最初の6 msと後半の減衰は変えません。旧キャッシュは無効です。聴感は未評価です。
+
+English · Listen for a level surge as 雨 falls into the final /i/. For the voice's last vowel longer than 72 ms and shorter than 200 ms, the renderer trims up to 1.5 dB from an early peak. The first 6 ms and the second half stay intact. Old renders are invalidated. Listening tests are pending.
+
+Español · Compara el aumento de nivel al bajar de 雨 a la /i/ final. Si la última vocal de la voz dura más de 72 ms y menos de 200 ms, el motor atenúa el pico inicial hasta 1,5 dB. Conserva los primeros 6 ms y la segunda mitad. Se invalida la caché anterior. Falta la evaluación auditiva.
+
+简体中文 · 请比较从“雨”下降至最后的 /i/ 时音量是否突增。声部末尾的元音长于 72 毫秒且短于 200 毫秒时，最多衰减初期峰值 1.5 dB。前 6 毫秒和后半段保持不变。旧缓存失效。尚未试听评估。
