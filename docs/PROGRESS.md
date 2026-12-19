@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## /se/ の音量上昇
+
+develop 6a4566cddadeb97edfe96baf261150651161af16 の[比較例](../examples/sdk/offline-singing/first-hearing.md)。子音と母音の最初の2.5 msを保ち、/se/ の5 ms段差は compact 8.75→6.41、extended 9.23→6.59 dB。1〜5 msの各幅で増加なし。5母音×5音程×2声種の30/50例で変化。途中再開、短い母音、カーブ、独自名前空間、空隙、初聴フォーム、112接続、差分二声ミックスを確認。人の聴感、外部エンジン、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next` で8フレーズの音程推移を測る。
+
 ## /s/ から母音へ移るときの共鳴
 
 develop 89dbf9f9f16b854dce623cc3eda18c26fec60b38 の[比較例](../examples/sdk/offline-singing/first-hearing.md)。追加処理だけを切り替えて末尾6〜1 msの共鳴を調整し、最大5 ms段差の平均が7.88から7.17 dBに低下。8例とも最後の1 msと母音は同一。再開8例、音程編集と下声再利用、短い母音・空隙・カーブ指定、112接続の再測定、初聴フォームと既存の /s/ 回帰が通過。聴感、外部エンジン、リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next` で両声種の2.ostfに残る /se/ の母音側を検証する。

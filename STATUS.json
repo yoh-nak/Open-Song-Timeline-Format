@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSRise": {
+    "branch": "develop",
+    "verifiedCommit": "6a4566cddadeb97edfe96baf261150651161af16",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --s-rise-control, first_hearing.py, check_s_rise.py, check_air_onset.py and first-hearing.md",
+    "checks": "Two /se/ rises measured at 1 through 5 ms. 30 of 50 pitched probes changed, no larger peak 5 ms step. Exact vowel resumes, curve, short, namespace and gap guards passed. check_s_tract.py, check_air_onset.py and check_first_hearing.py passed, including edited duet equality. Human perception, external engines and real-time rendering unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next then measure pitch trajectories across the eight mixed-language phrases."
+  },
   "offlineSingingSTract": {
     "branch": "develop",
     "verifiedCommit": "89dbf9f9f16b854dce623cc3eda18c26fec60b38",
