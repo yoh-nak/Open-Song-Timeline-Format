@@ -1,4 +1,11 @@
 {
+  "offlineSingingVibratoOnset": {
+    "branch": "develop",
+    "verifiedCommit": "a6a9437ac181ea84fd1e6cf8b8d0e68d0598e3bb",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vibrato-onset-ms, check_vibrato_onset.py and phrase-v7.md. Optional example only.",
+    "checks": "Eight renders, onset and depth --verify, four previous stems, CLI limits and combinations, both singer assignments, sustained single vs split, partial/full, authored curve and zero depth, 100 and 360 ms onset traces and links. No listening, external engine, realtime or conversion checks.",
+    "next": "Run check_vibrato_onset.py OUT --verify. Check onset after a written pitch bend across joined vowels, especially a short first uncurved note and checkpoint replay."
+  },
   "offlineSingingVibratoDepth": {
     "branch": "develop",
     "verifiedCommit": "01f9167b48f51a28421f5020975fc69f4a1435de",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · a6a9437ac · 持続母音のビブラート開始
+
+OSTF 6.0.0 offline-singing/0.2 [--vibrato-onset-ms](../examples/sdk/offline-singing/phrase-v7.md) は自動ビブラートの立ち上がりを100～360 msで指定。省略時は従来の自動設定。日仏二重唱の /i/ で260→160 msにすると前半11窓の音程標準偏差は上声約1.19、下声0.72～0.75 cent。8レンダー、開始・深さの再検証、旧4声部、分割、再開、編集差分、0%と指定カーブ、CLI両端値を確認。試聴、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vibrato_onset.py OUT --verify` 後にカーブ直後の短いノートから続く持続音を検証。
+
 ### 2026-12-20 · develop · 01f9167b4 · 自動ビブラートの深さ
 
 OSTF 6.0.0 offline-singing/0.2 [--vibrato-depth](../examples/sdk/offline-singing/phrase-v7.md) を追加。下声−60度、深さ100→60%で二声音程差の標準偏差が9.69→7.88と9.78→7.94 cent。既定値は100%。8レンダー、深さ・位相の再検証、前版4声部、分割・再開・差分、指定カーブ、CLI範囲を確認。1.2秒の母音で0%でも語尾の下降を確認。聴感、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vibrato_depth.py OUT --verify` 後に持続母音の最初の350 msの音程を測る。
