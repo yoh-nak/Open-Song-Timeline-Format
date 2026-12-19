@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSlideLanding": {
+    "branch": "develop",
+    "verifiedCommit": "c66b2bdcdbec3fb756bf7b176459545d50fd5233",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --slide-landing and check_slide_landing.py",
+    "guide": "examples/sdk/offline-singing/slide-landing.md",
+    "checks": "Compact mapped lead. Peak RMS above vowel body down/up octave 1.856/0.957 to 0.707/0.686 dB. Seven pitch bins per direction unchanged, resumes exact. Both fifths byte-identical. Listening, pronunciation, other singers, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_slide_landing.py landing-demo then compare the same syllables with native y and approximated i in memory"
+  },
   "offlineSingingWideReentry": {
     "branch": "develop",
     "verifiedCommit": "bbbecf90abc790424935b454172b50c52025cb75",
