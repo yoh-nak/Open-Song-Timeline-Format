@@ -1,4 +1,11 @@
 {
+  "offlineSingingQuickNe": {
+    "branch": "develop",
+    "verifiedCommit": "01ab5ed97ec0fccb43e347ad94d3537d90119bf4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py quickVowelCore, check_quick_ne_core.py and phrase-v3.md",
+    "checks": "check_quick_ne_core.py, check_direct_fast_glide.py and check_direct_short_fall.py passed after bounding the overlap. Middle-third error vs aligned 160 ms e decreased in 16 cases, 60 ms controls matched. Phase and 16 resumes verified at 25/40 ms. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_quick_ne_core.py ne-demo then compare unequal adjacent durations and other preceding consonants"
+  },
   "offlineSingingDirectFastGlide": {
     "branch": "develop",
     "verifiedCommit": "b2be0e19a0f7b0c50db513d5027771a2dfa63859",
