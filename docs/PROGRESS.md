@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 日仏の歌詞で長い「ma」から「mu」へ下がる移行
+
+develop の cec7d5fbe で [18音の比較](../examples/sdk/offline-singing/wind-song.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で高い /a/ から /m/ への下降をデシベルで補正。check_wind_fall.py、check_falling_nasals.py が通過。2設定で先行15〜160 msの12組すべてで2 msごとの最大音量変化が縮小。途中再開、声部再利用、差分ミックス一致を確認。Extended の比較音声後半でスコアのフレーム175200と189240から30 msずつ測ると「mu」は「ma」より8.77 dB弱い。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_wind_fall.py wind-fall-demo` を実行し、/u/ との響きの違いを保って /y/ の弱さを改善する。
+
 ## 「女 mais ね」の連続する下降
 
 develop の 0f48ceeab で [下降中の鼻音の比較](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で先行する高い /m/ の最低共鳴を下降幅で補正。check_falling_nasals.py、check_bent_closure.py、check_nasal_support.py が通過。下降20組すべてで /m/ 全体の変動幅が縮小。入りは最大0.55 dB、例の後続 /n/ は最大0.05 dB増加。位相、先行2700フレーム、再開、コーラス再利用、カーブ編集後の差分ミックスを確認。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_falling_nasals.py fall-demo` を実行し、長い歌詞で子音長を変えて /m/ の入りと後続母音を測る。

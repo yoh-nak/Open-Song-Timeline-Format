@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWindFall": {
+    "branch": "develop",
+    "verifiedCommit": "cec7d5fbebd7952c50776d8934bbf62daacf2b55",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py longClosure and check_wind_fall.py",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_wind_fall.py and check_falling_nasals.py passed. All 12 maximum onset steps decreased at 15 to 160 ms. MIDI 69 and rising controls unchanged. Full lead at 120/100/80 BPM, 211680 frames, checkpoint resume, chorus reuse and partial mix verified. Extended mu remains 8.77 dB below ma in 30 ms windows at frames 189240 and 175200. No listening, third-party or real-time verdict.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wind_fall.py wind-fall-demo then measure and support the following French y while retaining spectral contrast with u."
+  },
   "offlineSingingFallingNasals": {
     "branch": "develop",
     "verifiedCommit": "0f48ceeab89fddd34fd56835bf9dff7f71596d62",
