@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNasalReentry": {
+    "branch": "develop",
+    "verifiedCommit": "a285ab3ab23c435e6d0aeb1795ff6a05b6a7c7ab",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-reentry",
+    "guide": "examples/sdk/offline-singing/nasal-reentry.md",
+    "checks": "check_nasal_reentry.py end to end. Two reproducible RMS pairs. Silent 37.5/62.5 ms gaps, m/n gate and curve probes, resumes and final pitch edit, invalid CLI, unchanged default tide.ostf, local links.",
+    "result": "First two 10 ms windows on /m/ rose 5.48 to 3.64 dB (lead), 6.10 to 4.04 dB (lower), unchanged after 45 ms. No listening, external engine or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_reentry.py rest-demo then compare repeated nasal attacks in a melodic line."
+  },
   "offlineSingingTide": {
     "branch": "develop",
     "verifiedCommit": "8daa09a8948f72abace8575a96e96bb155ee6c9c",
