@@ -1,4 +1,11 @@
 {
+  "offlineSingingPickupSlide": {
+    "branch": "develop",
+    "verifiedCommit": "a749515558ee90ae0208249831f22cfc5338e896",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --pickup-slide, check_pickup_slide.py and phrase-v5.md",
+    "checks": "Generated and verified the duet in two singer assignments. PCM pitch estimates, oscillator target, 285/1000 silent frames, nasal resumes, pitch edit partial/reused vs fresh, matched WAVs, two sets of eight internal probes, CLI error and links passed. Listening and real time unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_pickup_slide.py pickup-next. Measure the level crest where /m/ opens into /i/ across short rests."
+  },
   "offlineSingingClosePhrases": {
     "branch": "develop",
     "verifiedCommit": "b4f6f44776dc5c0f02bfcb5bb1fb86e9b33e5a0b",

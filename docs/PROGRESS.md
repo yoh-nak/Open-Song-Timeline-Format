@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 休符後の no と mi
+
+develop · a749515558ee90ae0208249831f22cfc5338e896 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の --pickup-slide](../examples/sdk/offline-singing/phrase-v5.md) で 60 ms 未満の休符を挟む別フレーズの先行鼻音に直前の音高を一部反映。2シンガー・2声部で鼻音開始20 ms 後の PCM 推定偏差は −42.04～−37.35 セント、母音開始25 ms 後は絶対値最大 0.21 セント。生成、休符の無音、途中再開、差分と全合成の一致、比較 WAV、下降・指定カーブ・情報欠落などの内部試験、依存エラーとリンクを確認。聴感・実時間は未評価。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_pickup_slide.py pickup-next` を基準に短い休符後の /m/ → /i/ での音量上昇を測る。
+
 ## 2026-12-20 · 長音から短い休符へ
 
 develop · b4f6f44776dc5c0f02bfcb5bb1fb86e9b33e5a0b · OSTF 6.0.0 offline-singing/0.2。
