@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRoundedLine": {
+    "branch": "develop",
+    "verifiedCommit": "87a55d777c630a9ccb53eac6eba93ea094cef50f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/mixed_entries.py --line compact-wide and continuous.py briefcore",
+    "guide": "examples/sdk/offline-singing/rounded-line.md",
+    "checks": "check_rounded_line.py and direct CLI passed. Compact-wide sang IPA y directly. All nine 25 ms high close-vowel probes moved closer to same-pitch sustained harmonic references. MIDI 72 and 50 ms controls unchanged, resumed PCM, chorus and edited mix verified. Tone, listening, third-party and live tests open.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rounded_line.py demo then measure the level and pitch of high close-vowel transitions."
+  },
   "offlineSingingMappedLine": {
     "branch": "develop",
     "verifiedCommit": "ae02af6b6e963be0ae638a19aa987bbce8634294",
