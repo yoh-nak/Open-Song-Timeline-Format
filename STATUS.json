@@ -1,4 +1,11 @@
 {
+  "offlineSingingWideM": {
+    "branch": "develop",
+    "verifiedCommit": "d082d8ccc77756f67068d64436f33dd2a63a03b3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --wide-m, check_wide_m.py and phrase-v6.md. Optional example only.",
+    "checks": "Six renders, --verify, eight matched WAVs, both assignments, unchanged excitation phases, two resume points, partial vs fresh, four previous baselines, octave and low-register controls, /mi/ and /mu/ bypass, target curve, CLI dependency, guide links and diff. RMS drift 31.37–36.88 to 22.53–26.11 cents relative to source phase, not listener ratings. No listening, external engine or realtime tests.",
+    "next": "Run check_wide_m.py OUT --verify and measure level and pitch recovery through the following ma vowel into no, comparing lower-register controls and both assignments."
+  },
   "offlineSingingBlindNi": {
     "branch": "develop",
     "verifiedCommit": "36dfbfefedde4d001762875b741bc361a794af6f",

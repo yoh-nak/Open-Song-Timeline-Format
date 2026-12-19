@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 高音から /ma/ に下がるときの共鳴
+
+develop `d082d8ccc77756f67068d64436f33dd2a63a03b3` · OSTF 6.0.0 offline-singing/0.2 · [再現手順](../examples/sdk/offline-singing/phrase-v6.md)。音源の位相を維持し、任意の --wide-m で大きな下降時の鼻音と口腔の低い共鳴の減衰を早めた。15・19半音下降の /m/ で2 msごとの音量変化の最大値が1.95〜2.32 dBから1.22〜1.39 dBへ変化。位相差の変化は聴感上の音程誤差と区別。閉母音や低音の一部で試作の指標が悪化したため、適用範囲を絞り /mi/・/mu/、低音、指定カーブ、1オクターブの対照が不変と確認。6回合成、比較8本、歌手交換、両音素での再開と部分更新、前回の4声部を照合。試聴、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_wide_m.py OUT --verify` の出力で /ma/ から /no/ まで音量と音程の戻りを調べる。
+
 ## 2026-12-20 · 高い「に」を含む日西二声のブラインド試聴
 
 develop `36dfbfefedde4d001762875b741bc361a794af6f` · OSTF 6.0.0 offline-singing/0.2 · [生成と集計](../examples/sdk/offline-singing/blind-ni.md)。8回の二声合成から主旋律・下声・二声の比較6組と、低い音域で独立合成した同一波形の対照2組を作成。埋め込み16音声、空の回答、対照を除いた集計、誤ったハッシュの拒否、同じ乱数での再生成、前回の高音8声部、既存 check_blind_expression.py、JavaScript構文、リンクを確認。模擬回答はメモリ内のみ。ブラウザー再生、聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_blind_ni.py study` の対象音源で後続 /i/ → /m/ の下降時の音量と音高を比較する。
