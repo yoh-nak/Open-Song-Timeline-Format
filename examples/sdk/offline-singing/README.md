@@ -324,6 +324,8 @@
 
 [高音の母音のつながり / High vowel joins / Enlaces agudos / 高音元音衔接](check_front_join.py)
 
+[短い高音の上昇と下降 / Brief high pitch steps / Pasos agudos breves / 短高音升降](check_front_step.py)
+
 [「く」の母音 ɯ / Unrounded vowel / Vocal no redondeada / 非圆唇元音](unrounded-ku.md)
 
 [撥音から有声破裂音へ / Nasal to stop / Nasal a oclusiva / 拨音到浊塞音](mora-stop.md)

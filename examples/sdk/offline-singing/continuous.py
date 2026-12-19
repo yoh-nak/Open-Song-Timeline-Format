@@ -196,7 +196,11 @@ def _brief_fraction(frames):
     return _ease((frames-.040*RATE)/(.045*RATE))
 
 
-def _syllable_slide(left, right, notes, curves, vowels, *, brief=False):
+def _front_fraction(frames):
+    return _ease((frames-.012*RATE)/(.016*RATE))
+
+
+def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=False):
     """Approach the next pitch only across different contiguous vowels or a sung nasal."""
     stop = left["endFrame"]
     if (right["startFrame"] != stop or left["unit_id"] == right["unit_id"]
@@ -217,7 +221,14 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False):
     length = min(available//3, SLIDE_FRAMES, round(RATE*(.036+.006*abs(delta))))
     if brief:
         # Shorten the approach rather than leaving a pitch step at its end.
-        length = round(length*_brief_fraction(available))
+        # Allow a few cycles for a small high front-vowel step even when
+        # the whole syllable is shorter than the usual 40 ms threshold.
+        regular = round(length*_brief_fraction(available))
+        if front:
+            # Keep a short approach as the ordinary slide takes over.
+            # Increasing the gate must never shorten the pitch ramp.
+            regular = max(regular, round(min(length, RATE//100)*_front_fraction(available)))
+        length = regular
         if length <= 0:
             return 0, 0
     return length, 100*delta
@@ -2286,6 +2297,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 burst_level = 1.7 if alveolar else 2.1
             k1 = k2 = in1 = in2 = 0.
             air_out = min(air_out, RATE*(8 if alveolar else 12)//1000)
+        front_step = False
         if ahead and (symbol in vowels or nasal) and ordinal + 1 < len(events):
             following = events[ordinal+1]
             # A sung nasal can carry pitch into a voiced stop just like a
@@ -2345,7 +2357,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("syllableSlide") and sustained and not (glide or repeat_out):
                 brief = (caps.get("briefSlide") and symbol in vowels and following["symbol"] in vowels
                          and following["id"] not in repeat_ids)
-                glide, interval = _syllable_slide(event, following, notes, curves, sung_phones, brief=brief)
+                if (brief and caps.get("briefFrontSlide") and {symbol, following["symbol"]} == {"i", "y"}):
+                    pitch = notes[following["resolvedNoteId"]]["midi"]
+                    front_step = min(note["midi"], pitch) >= 73 and 0 < abs(pitch-note["midi"]) <= 3
+                glide, interval = _syllable_slide(event, following, notes, curves, sung_phones,
+                                                  brief=brief, front=front_step)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
@@ -2497,10 +2513,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if (caps.get("briefCoreJoin") and note["midi"] >= 73 and curve is None
                         and right["resolvedNoteId"] not in curves
                         and right["id"] not in repeat_ids and {symbol, right["symbol"]} == {"i", "y"}
-                        and note["midi"] == notes[right["resolvedNoteId"]]["midi"]):
+                        and (note["midi"] == notes[right["resolvedNoteId"]]["midi"]
+                             or (front_step and glide))):
                     # Keep the high front vowels on one support envelope.
                     # Back vowels can retune its ceiling across the fundamental.
-                    handoff = _ease((room-.012*RATE)/(.016*RATE))
+                    # Once the normal pitch slide spans 10 ms, return to
+                    # its regular filter handoff. Unisons have no slide.
+                    amount = _ease((RATE/16-room)/(RATE/80)) if front_step else 1.
+                    handoff += amount*(_front_fraction(room)-handoff)
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
                             and right["alphabet"] == "ipa"
@@ -4628,6 +4648,9 @@ if __name__ == "__main__":
             if args.close_join:
                 caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefjoin/1",
                             briefCoreJoin=True)
+                if args.syllable_slide:
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-frontslide/1",
+                                briefFrontSlide=True)
     if args.close_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
                     closeReattack=True)

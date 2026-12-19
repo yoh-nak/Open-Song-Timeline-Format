@@ -87,3 +87,38 @@ English · Listen for dips on either side of 雨. Adding --close-join to the two
 Español · Escucha si baja el nivel a ambos lados de 雨. Al añadir --close-join a las dos opciones anteriores, /i/ e /y/ contiguas con la misma altura MIDI a partir de 73 comparten el refuerzo de la fundamental. La vocal más corta determina la transición entre 12 y 28 ms. Se excluyen curvas de tono, reataques marcados, pausas y /u/. En brief.wav se desactiva esta transferencia. Falta la evaluación auditiva.
 
 简体中文 · 请比较“雨”前后的音量是否下陷。在上述两项设置上启用 --close-join 后，MIDI 73 及以上同音高且相邻的 /i/ 与 /y/ 共享基频增强。较短元音的时长从 12 增至 28 毫秒时逐渐加强衔接。音高曲线、标记的重新起音、休止和 /u/ 不参与此项处理。brief.wav 的比较关闭了此项衔接。尚未试听评估。
+
+### /i/ ↔ /y/ · 1–3 semitones · [check_front_step.py](check_front_step.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_front_step.py step-demo
+~~~
+
+~~~text
+step.ostf · compact-wide · 48 kHz
+frame       108000          111600        112800          117000
+            | sí · 78       | 雨 · 76      | y · 78         |
+                75 ms          25 ms          87.5 ms
+step.wav · RMS matched
+0.30 s · 雨 control                  1.40 s · 雨 frontslide
+8 ms RMS · −12…+12 ms · 2 ms step · max − min (dB)
+i → y       6.931 → 0.560
+y → i       5.924 → 0.963
+20 ms Hann · 5 cent grid
+ms from 雨 center          −36       0       +36
+offset (cents)              0       0         0
+
+24 triplets/profile · middle MIDI 76, 79 · 25, 50 ms · ±1, ±2, ±3
+mean edge range (dB) · 48 edges/profile
+extended       5.10 → 1.73
+compact-wide   4.90 → 1.39
+~~~
+
+日本語 · 短い「雨」に向かって下がり、すぐ上がる例です。上記の設定に --syllable-slide を加えると、両音がMIDI 73以上で1〜3半音動く場合、短い方の3分の1以内で最大10 msの移行を補います。50〜62.5 msで基音の引き継ぎを通常の処理に戻します。表の下段は合成器で3音を切り出した測定です。試聴による自然さは未評価です。
+
+English · Listen to the fall into 雨 and the immediate rise. With --syllable-slide added to the controls above, steps of 1–3 semitones at MIDI 73 or higher on both sides get a short approach of up to 10 ms, bounded by one third of the shorter gate. Support returns to the regular handoff over 50–62.5 ms. The lower table measures isolated triplet probes. Perceptual naturalness is untested.
+
+Español · Escucha el descenso hacia 雨 y la subida inmediata. Al añadir --syllable-slide a las opciones anteriores, los pasos de 1 a 3 semitonos con ambas notas en MIDI 73 o superior reciben una transición de hasta 10 ms, limitada a un tercio de la nota más corta. El refuerzo vuelve al tratamiento habitual entre 50 y 62,5 ms. La última tabla mide grupos aislados de tres notas. Falta evaluar la naturalidad de oído.
+
+简体中文 · 请听滑向“雨”时的下行和紧接着的上行。上述设置加上 --syllable-slide 后，若两音均为 MIDI 73 及以上且相差 1 至 3 个半音，则补充最长 10 毫秒的过渡，不超过较短元音时长的三分之一。较短元音时长从 50 增至 62.5 毫秒时，基频衔接恢复常规处理。下表来自单独的三音测量。尚未试听评估自然度。
