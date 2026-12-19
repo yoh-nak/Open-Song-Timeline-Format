@@ -4,6 +4,8 @@
 
 [Example](check_balanced_hold.py) · [Preview](duet_preview.py) · [Filter](unison_balance.py) · [Phase selection](unison-vowels.md) · [Index](README.md)
 
+[位相と補正の比較 / Compare processed phases / Comparar fases procesadas / 比较处理后的相位](unison-mix.md)
+
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_balanced_hold.py hold-demo

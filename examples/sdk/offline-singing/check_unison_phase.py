@@ -2,7 +2,6 @@
 import json
 import math
 from pathlib import Path
-import struct
 import sys
 
 from check_evolving_vibrato import COMPACT, EVOLVE, EXTENDED, POLICY
@@ -12,6 +11,7 @@ from check_vibrato_duet import duet, measure, mix
 from check_voice_choices import encode
 from duet_preview import save
 from unison_balance import band_levels, band_shift, held_span, interference
+from unison_mix import select, settings
 from negotiate import run
 from reuse import previous
 
@@ -45,48 +45,6 @@ def prepare(root):
             prior = root / "auto-0" if k or rate != "auto" else None
             modes = render_take(root, f"{rate}-{k}", source, rate, k/4, prior)
             assert modes == ["reused" if prior else "full", "full"]
-
-
-def settings(job):
-    # The renderer encodes the exact phase in the cache ID. Compare everything else.
-    caps = job["capabilities"].copy()
-    phase = caps.pop("pulsePhaseCycles", 0)
-    if phase:
-        token = "-pulse"+struct.pack(">d", phase).hex()
-        if not 0 < phase < 1 or caps["engineId"].count(token) != 1:
-            raise ValueError("inconsistent pulse phase identity")
-        caps["engineId"] = caps["engineId"].replace(token, "")
-    return caps
-
-
-def select(folders, *, protect_bands=False):
-    lead, raw, _ = previous(folders[0], 0)
-    lower, _, _ = previous(folders[0], 1)
-    span = held_span(lead, lower)
-    if span is None:
-        return 0, []
-    left = samples(raw)
-    levels = band_levels(left, span) if protect_bands else None
-    scores = []
-    for folder in folders:
-        job, pcm, _ = previous(folder, 1)
-        if (previous(folder, 0)[:2] != (lead, raw) or len(pcm) != len(raw)
-                or settings(job) != settings(lower) or held_span(lead, job) != span
-                or any(job[key] != lower[key] for key in ("notes", "phonemes", "pitchCurves"))):
-            raise ValueError("incompatible unison take")
-        right = samples(pcm)
-        row = dict(phase=job["capabilities"].get("pulsePhaseCycles", 0),
-                   requestId=job["requestId"], **interference(left, right, span))
-        if protect_bands:
-            row["bandsDb"] = band_shift(left, right, span, levels)
-            row["maxBandDb"] = max(map(abs, row["bandsDb"]))
-        scores.append(row)
-    base = scores[0]
-    eligible = [i for i, row in enumerate(scores) if row["spread"] <= base["spread"]
-                and row["minimum"] >= base["minimum"]]
-    if protect_bands:
-        eligible = [i for i in eligible if scores[i]["maxBandDb"] <= base["maxBandDb"]]
-    return min(eligible, key=lambda i: scores[i]["deviation"]), scores
 
 
 def edit_test(root):

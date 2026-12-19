@@ -131,7 +131,7 @@ def _fit(signal, span, reference):
     return out, gain
 
 
-def balance(left, right, jobs, preview):
+def balance(left, right, jobs, preview, *, limits=None):
     """Return a guarded PCM preview and its decision for the supplied take."""
     span = held_span(*jobs)
     dry = [(x+y)//2 for x, y in zip(left, right, strict=True)]
@@ -150,9 +150,11 @@ def balance(left, right, jobs, preview):
         return result
 
     base = metrics(dry)
+    guard = base if limits is None else limits
+
     def acceptable(row):
-        return (row["spread"] < base["spread"] and row["deviation"] < base["deviation"]
-                and row["minimum"] >= base["minimum"] and row["maxBandDb"] <= base["maxBandDb"])
+        return (row["spread"] < guard["spread"] and row["deviation"] < guard["deviation"]
+                and row["minimum"] >= guard["minimum"] and row["maxBandDb"] <= guard["maxBandDb"])
 
     plain = metrics(preview)
     if acceptable(plain):
