@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingAirOnset": {
+    "branch": "develop",
+    "verifiedCommit": "3693d1fb81b6a2154a7ae9f295e82170baae2168",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --air-onset-level, first_hearing.py, check_air_onset.py and first-hearing.md",
+    "checks": "16 leads, 40/112 smaller peak adjacent 5 ms RMS steps, 72 unchanged. Maximum measured midpoint pitch error 0.47 cent. Four suffixes and edited duet exact. check_s_onset_level.py, check_first_hearing.py and simulated JS controls passed. No listening, external engine or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py hearing-next then check_air_onset.py hearing-next comparison-next and inspect residual /s/ transitions."
+  },
   "offlineSingingFirstHearing": {
     "branch": "develop",
     "verifiedCommit": "1419032bca816bfe12218a2f29d8d0c973060176",
