@@ -349,8 +349,23 @@ py -3 examples/sdk/offline-singing/check_descending_no.py no-test --verify
 
 | Lower voice | /n/ at 42692 (dBFS) | /n/ at 298099 (dBFS) | Second /n/ RMS phase drift (cent) |
 |---|---:|---:|---:|
-| compact | −12.07 → −13.26 | −12.37 → −13.67 | 40.70 → 31.26 |
-| extended | −12.07 → −13.10 | −12.02 → −13.08 | 39.20 → 30.26 |
+| compact | −12.07 → −13.35 | −12.37 → −13.76 | 40.70 → 31.38 |
+| extended | −12.07 → −13.19 | −12.02 → −13.16 | 39.20 → 30.37 |
+
+`no.json` · `damping` → `pressure` · `-descno/1` → `-descno2/1`
+
+| Lower voice | /i n o/ max Δ dB | /a n o/ max Δ dB |
+|---|---:|---:|
+| compact | 1.315 → 1.199 | 1.151 → 1.116 |
+| extended | 1.303 → 1.188 | 1.125 → 1.010 |
+
+前版と比べ、鼻音の前半に声の強さを寄せると、8 ms窓で測る2 ms間の最大音量差が減少しました。位相ずれのRMSは0.08〜0.12 cent増えました。
+
+Compared with damping alone, earlier pressure reduced the largest level change over 2 ms in 8 ms windows. RMS phase drift increased by 0.08–0.12 cent.
+
+Frente a la amortiguación sola, adelantar la presión redujo el cambio máximo de nivel en 2 ms con ventanas de 8 ms. La deriva RMS de fase aumentó entre 0,08 y 0,12 cents.
+
+与仅使用阻尼相比，提前施加声压减小了用 8 ms 窗测得的 2 ms 内最大电平变化。相位偏移的均方根增加了 0.08 至 0.12 音分。
 
 日本語 · 下降する「の」で、ノートに先行する /n/ の低い共鳴を抑えます。下声の2か所を音量合わせした全曲と独唱で比較できます。上声は同一です。後半の数値は声帯音源に対する基本音の位相変化で、自然さは未試聴です。
 

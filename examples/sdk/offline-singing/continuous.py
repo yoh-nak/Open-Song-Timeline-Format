@@ -4601,7 +4601,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # across them. Use the same pressure and decay for the oral bank.
                 damp = nasal_damping*_ease((frame-start)/(.014*RATE))*_ease((stop-1-frame)/(.016*RATE))
                 decay = math.exp(-math.pi*160*damp/RATE)
-                pulse *= 1+.16*damp
+                # Shift a little pressure towards closure, so the release
+                # does not reinforce the rising oral resonance.
+                nasal_pressure = .16
+                if symbol == "n" and caps.get("noPressure"):
+                    nasal_pressure += .10*math.sin(math.tau*((frame-start)/(stop-start)-.04))
+                pulse *= 1+nasal_pressure*damp
                 y1, y2 = decay*(a*y1 - decay*b*y2) + c*pulse, y1
                 z1, z2 = decay*(d*z1 - decay*e*z2) + f*pulse, z1
             else:
@@ -6615,7 +6620,8 @@ if __name__ == "__main__":
     if args.wide_m:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widem/1", wideM=True)
     if args.descending_no:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-descno/1", descendingNo=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-descno2/1",
+                    descendingNo=True, noPressure=True)
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))

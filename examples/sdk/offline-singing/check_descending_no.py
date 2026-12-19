@@ -4,6 +4,9 @@ from concurrent.futures import ProcessPoolExecutor
 from copy import deepcopy
 from pathlib import Path
 import sys
+from unittest.mock import patch
+
+import continuous
 
 from check_wide_m import (OPTIONS, PROFILES, db, encode, generate, matched, measure,
                           prepare, previous, read_stem, render, samples, suffix, trace)
@@ -37,6 +40,43 @@ def controls(job, states, name, before):
     unchanged()
 
 
+def pressure_probe(entry, name, index):
+    job, pcm, states = entry
+    part = deepcopy(suffix(job, states[index], index))
+    part["phonemes"] = part["phonemes"][:3]
+    left, nasal, right = part["phonemes"]
+    origin = left["startFrame"]
+    start, stop = nasal["startFrame"]-origin, right["startFrame"]-origin
+    part["pcm"]["frameCount"] = right["endFrame"]-origin
+    offset = 2*(origin-job["pcm"]["startFrame"])
+    pulse = continuous.glottal_pulse
+    metrics = []
+    reference = None
+    for enabled in (False, True):
+        phases = []
+
+        def observe(t, *args):
+            phases.append(t)
+            return pulse(t, *args)
+
+        with patch.object(continuous, "glottal_pulse", observe):
+            result = render(part, dict(job["capabilities"], noPressure=enabled), PROFILES[name])
+        raw = base64.b64decode(result["audio"])
+        if enabled:
+            assert phases == reference
+            # The final vowel can depend on lookahead. Check through 20 ms after release.
+            size = 2*(stop+960)
+            assert raw[:size] == pcm[offset:offset+size]
+        else:
+            reference = phases
+        metrics.append(measure(samples(raw), phases, start, stop))
+    a, b = metrics
+    assert b["stepDb"] < a["stepDb"] and b["peakCents"] < a["peakCents"]
+    assert abs(b["rmsCents"]-a["rmsCents"]) < .2
+    assert abs(b["rmsDbfs"]-a["rmsDbfs"]) < .2
+    return dict(damping=a, pressure=b)
+
+
 def compare(args):
     root, tag = args
     dirs = [root/(label+tag) for label in ("old", "new")]
@@ -48,7 +88,7 @@ def compare(args):
     entries = [previous(d, 1) for d in dirs]
     (old, raw, points), (job, pcm, states) = entries
     caps = job["capabilities"]
-    assert caps["descendingNo"] and caps["engineId"] != old["capabilities"]["engineId"]
+    assert caps["descendingNo"] and caps["noPressure"] and caps["engineId"] != old["capabilities"]["engineId"]
     assert not job["unsupported"] and points[:5] == states[:5] and points[11:30] == states[11:30]
     assert {k for k in old if old[k] != job[k]} == {"capabilities", "requestId"}
     assert [p["frame"] for p in points] == [s["frame"] for s in states]
@@ -77,7 +117,8 @@ def compare(args):
     matched(root/f"lower{tag}-ab.wav", [list(samples(p)) for p in (raw, pcm)])
     print(name, a, b, flush=True)
     controls(job, states, name, old["capabilities"])
-    return dict(singer=name, earlyDbfs=closure, old=a, new=b)
+    return dict(singer=name, earlyDbfs=closure, old=a, new=b,
+                early=pressure_probe(entries[1], name, 3), late=pressure_probe(entries[1], name, 28))
 
 
 def verify(root):

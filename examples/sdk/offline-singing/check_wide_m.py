@@ -35,7 +35,7 @@ def trace(entry, name, index=26):
     return samples(raw), phases[:11000]
 
 
-def measure(x, phases):
+def measure(x, phases, start=7000, stop=10000):
     # Project onto the moving fundamental instead of assuming constant pitch
     # within a 19-semitone descent. A changing phase lag is not a note error.
     def fundamental(center):
@@ -43,13 +43,13 @@ def measure(x, phases):
                    for i in range(center-192, center+192))
 
     offsets, levels = [], []
-    for i in range(7000, 10001, 48):
+    for i in range(start, stop+1, 48):
         cycles = sum((phases[k]-phases[k-1]) % 1 for k in range(i-47, i+49))
         drift = cmath.phase(fundamental(i+48)/fundamental(i-48))/math.tau
         offsets.append(1200*math.log2(1+drift/cycles))
         levels.append(db(x[i-192:i+192]))
     return dict(rmsCents=math.sqrt(sum(v*v for v in offsets)/len(offsets)),
-                peakCents=max(map(abs, offsets)), rmsDbfs=db(x[7000:10000]),
+                peakCents=max(map(abs, offsets)), rmsDbfs=db(x[start:stop]),
                 stepDb=max(abs(b-a) for a, b in zip(levels, levels[2:])))
 
 
