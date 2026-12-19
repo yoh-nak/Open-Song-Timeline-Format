@@ -102,6 +102,7 @@ NASALS = {"m": ((275, 1040, 2480), (.38, .59, .36)),
           "n": ((300, 1740, 2740), (.38, .39, .31)),
           "ɴ": ((285, 1190, 2310), (.32, .63, .375))}
 ORAL_OPENING = RATE*34//1000
+NI_OPENING = RATE*28//1000
 NASAL_FRAMES = 1152  # Up to 24 ms of closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
@@ -2160,13 +2161,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # of closed articulation and preserving the authored vowel boundary.
         open_pair = opening and (
             (caps.get("oralOpening") and symbol in ("m", "n") and next_symbol in ("a", "o"))
-            or (caps.get("miOpening") and symbol == "m" and next_symbol == "i"))
+            or (caps.get("miOpening") and symbol == "m" and next_symbol == "i")
+            or (caps.get("niOpening") and symbol == "n" and next_symbol == "i"))
         gradual_opening = (open_pair and stop == note["startFrame"]
                            and event.get("namespace") is None and following.get("namespace") is None
                            and event["resolvedNoteId"] == following["resolvedNoteId"]
                            and stop-start > NASAL_FRAMES+RATE*16//1000)
         if gradual_opening:
-            transition = min(ORAL_OPENING, stop-start-RATE*16//1000)
+            ni = symbol == "n" and next_symbol == "i"
+            opening_max = NI_OPENING if ni else ORAL_OPENING
+            transition = min(opening_max, stop-start-RATE*16//1000)
+            if ni:
+                # Above the first vowel resonance the nasal can already dominate.
+                # Retain the original release in that register and on bent notes.
+                hz_at_note = 440*2**((note["midi"]-69)/12)
+                room = 0. if curve else _ease((1.5*target[0]-hz_at_note)/(.5*target[0]))
+                transition = NASAL_FRAMES + round(room*(transition-NASAL_FRAMES))
         closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
                    and next_symbol in nasals)
         # Sweep nearby first resonances. For a larger opening, estimate
@@ -2622,7 +2632,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             smooth_goal = left_power*(right_power/left_power)**weight
                             if next_symbol == "i":
                                 # Avoid a step when a short /m/ just gains room to open.
-                                amount = _ease((transition-NASAL_FRAMES)/(ORAL_OPENING-NASAL_FRAMES))
+                                amount = _ease((transition-NASAL_FRAMES)/(opening_max-NASAL_FRAMES))
                                 goal += amount*(smooth_goal-goal)
                             else:
                                 goal = smooth_goal
@@ -3176,6 +3186,8 @@ if __name__ == "__main__":
     parser.add_argument("--nasal-register", action="store_true",
                         help="bring the low m resonance closer to the fundamental around A4")
     parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
+    parser.add_argument("--ni-opening", action="store_true",
+                        help="open a supported pre-note IPA n gradually into i")
     parser.add_argument("--mi-opening", action="store_true",
                         help="open a supported pre-note IPA m gradually into i")
     parser.add_argument("--oral-opening", action="store_true",
@@ -3403,6 +3415,8 @@ if __name__ == "__main__":
         parser.error("--nasal-register requires --nasal-support")
     if args.nasal_support and not (args.nasal_m and args.nasal_blend and args.nasal_closure):
         parser.error("--nasal-support requires --nasal-m, --nasal-blend and --nasal-closure")
+    if args.ni_opening and not (args.nasal_balance and args.nasal_n_support):
+        parser.error("--ni-opening requires --nasal-balance and --nasal-n-support")
     if args.mi_opening and not (args.nasal_balance and args.nasal_register):
         parser.error("--mi-opening requires --nasal-balance and --nasal-register")
     if args.oral_opening and not args.nasal_balance:
@@ -3636,6 +3650,10 @@ if __name__ == "__main__":
     if args.mora_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morarelease/1",
                     moraRelease=True)
+    if args.ni_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-niopening/1",
+                    niOpening=True, timing=dict(caps["timing"], lookaheadFrames=max(
+                        NI_OPENING, caps["timing"]["lookaheadFrames"])))
     if args.mi_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-miopening/1",
                     miOpening=True, timing=dict(caps["timing"], lookaheadFrames=max(

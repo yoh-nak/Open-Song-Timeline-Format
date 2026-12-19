@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[連続する「み」「に」 / Connected mi and ni / Mi y ni enlazadas / 连唱「み」「に」](linked-nasals.md)
+
 [Example](check_mi_opening.py) · [Engine](continuous.py) · [Score](even-hold.md) · [Index](README.md)
 
 ~~~powershell
