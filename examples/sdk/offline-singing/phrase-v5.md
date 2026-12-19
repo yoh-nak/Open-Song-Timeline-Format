@@ -56,6 +56,27 @@ py -3 examples/sdk/offline-singing/check_pickup_slide.py pickup-lines
 - Español · Tras una pausa inferior a 60 ms entre frases distintas, /n/ o /m/ anticipan la nota desde una altura cercana a la de destino, con influencia de la nota anterior. Se conserva el silencio. Se requieren ambos identificadores de frase. Se excluyen curvas escritas y saltos superiores a una octava. Los valores se estiman por periodicidad local cerca de la nota. Cada versión presenta «no» y «mi». Falta evaluar la naturalidad.
 - 简体中文 · 不同乐句间休止不足 60 毫秒时，在先行的 /n/ 或 /m/ 上保留部分前音音高，再过渡到目标音。休止内保持静音。必须提供两个乐句 ID，已有音高曲线或跳进超过八度时不应用。表中偏差由目标音附近的局部周期估算。两个版本均先播放“no”，再播放“mi”。听感尚未评估。
 
+## mi mano · --mi-arrival
+
+[A/B](check_mi_arrival.py) · A `--phrase-v5 --close-phrases --pickup-slide` · B adds `--mi-arrival` · `extended-mi.wav` (lead excerpt) · `extended-full.wav` (duet)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_mi_arrival.py mi-lines
+```
+
+| /m i/ · peak above body (dB) | extended lead A → B | compact lead A → B |
+|---|---:|---:|
+| melody | 1.427 → 0.837 | 1.841 → 0.888 |
+| lower voice | 1.879 → 0.915 | 1.474 → 0.868 |
+| duet | 1.659 → 0.874 | 1.669 → 0.883 |
+
+15 ms Hann · peak −18…+22 ms · step 1 ms · reference +55 ms · RMS-matched A → B
+
+- 日本語　「mi」で唇が開くときに声が強く出る場合、/i/ の開始 24 ms 前から 30 ms 後まで最大 2 dB 抑えます。このスコアの「なみ」の波形は同一でした。`--phrase-v5` が必要で、先読みは 88 ms 増え、再開形式には `+mi-arrival/1` が付きます。自然さは未評価です。
+- English · For a strong lip opening in “mi”, attenuate by up to 2 dB from 24 ms before to 30 ms after /i/ onset. The waveform for なみ stayed identical in this score. Requires `--phrase-v5`, adds 88 ms of lookahead and appends `+mi-arrival/1` to the checkpoint format. Listening remains open.
+- Español · Si la voz sobresale al abrir los labios en «mi», se atenúa hasta 2 dB desde 24 ms antes hasta 30 ms después del inicio de /i/. El audio de なみ quedó idéntico en esta canción. Requiere `--phrase-v5`, añade 88 ms de anticipación y agrega `+mi-arrival/1` al formato de reanudación. Falta evaluar la naturalidad.
+- 简体中文 · “mi” 开唇时声音过强，则从 /i/ 起音前 24 毫秒到起音后 30 毫秒最多衰减 2 dB。本例中「なみ」的波形保持不变。需要 `--phrase-v5`，额外前瞻 88 毫秒，续算格式增加 `+mi-arrival/1`。听感尚未评估。
+
 ## ja
 
 「なみのね、oía」「no me iré、あのそら」「mi mano、あの青」の順に、`extended-lead.wav` で主旋律、`extended-full.wav` で二声を比較できます。前半が A、後半が B です。
