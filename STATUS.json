@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBackStep": {
+    "branch": "develop",
+    "verifiedCommit": "ef730d2d81cf737f221258fe9ff3790b78939637",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py backslide and check_back_step.py",
+    "guide": "examples/sdk/offline-singing/rounded-line.md",
+    "checks": "check_back_step.py, check_back_join.py and check_front_step.py passed. All 72 short i/u/i triplets reduced summed boundary ranges. Individual ranges can increase. Center pitch, 62.5 ms control, resume, chorus and edited mix verified. No listening verdict, third-party engine or real-time check.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_back_step.py back-step-demo then examine individual boundary regressions in full phrases."
+  },
   "offlineSingingBackJoin": {
     "branch": "develop",
     "verifiedCommit": "46dcf707597a9edf82b476fffd3088c56d95bf0e",
