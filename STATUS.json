@@ -1,4 +1,11 @@
 {
+  "offlineSingingDescendingNo": {
+    "branch": "develop",
+    "verifiedCommit": "dbb2e5bb201e5a083d36c5901348c0e544925266",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --descending-no, check_descending_no.py, check_wide_m.py and phrase-v6.md. Optional example only.",
+    "checks": "Six renders and --verify, four matched WAVs, two assignments, two closures, upper PCM identity, prior four stems, partial vs fresh, target curve, interval controls, CLI dependency, links and diff. No listening, external engine or realtime tests.",
+    "next": "Run check_descending_no.py OUT --verify and compare moving phase and release in the earlier i-to-no descent against the later a-to-no descent."
+  },
   "offlineSingingWideM": {
     "branch": "develop",
     "verifiedCommit": "d082d8ccc77756f67068d64436f33dd2a63a03b3",

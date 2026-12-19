@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · dbb2e5bb2 · 下降する「の」
+
+OSTF 6.0.0 offline-singing/0.2 の [合成例](../examples/sdk/offline-singing/phrase-v6.md) に任意の `--descending-no` を追加。下声の先行 /n/ 2か所で約1.0〜1.3 dB減衰し、後続 /o/ の開始1000フレーム以降は差0.15 dB未満。後半の音源位相に対する基本音のずれは compact 40.70→31.26、extended 39.20→30.26 cent RMS。6レンダーと再検証で上声の同一性、配役交換、再開、編集後の差分と全曲の一致を確認。試聴、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_descending_no.py OUT --verify` 後に前半の /i/ からの下降も位相測定する。
+
 ## 2026-12-20 · 高音から /ma/ に下がるときの共鳴
 
 develop `d082d8ccc77756f67068d64436f33dd2a63a03b3` · OSTF 6.0.0 offline-singing/0.2 · [再現手順](../examples/sdk/offline-singing/phrase-v6.md)。音源の位相を維持し、任意の --wide-m で大きな下降時の鼻音と口腔の低い共鳴の減衰を早めた。15・19半音下降の /m/ で2 msごとの音量変化の最大値が1.95〜2.32 dBから1.22〜1.39 dBへ変化。位相差の変化は聴感上の音程誤差と区別。閉母音や低音の一部で試作の指標が悪化したため、適用範囲を絞り /mi/・/mu/、低音、指定カーブ、1オクターブの対照が不変と確認。6回合成、比較8本、歌手交換、両音素での再開と部分更新、前回の4声部を照合。試聴、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_wide_m.py OUT --verify` の出力で /ma/ から /no/ まで音量と音程の戻りを調べる。
