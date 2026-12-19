@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseV6": {
+    "branch": "develop",
+    "verifiedCommit": "47fd90062d0a854446344c4442854f250c9811f2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v6, negotiate.py, check_phrase_v6.py and phrase-v6.md. Example controls only.",
+    "checks": "Fresh check_phrase_v6.py OUT and a separate --verify run yielded identical metrics and two matched A/B WAVs. Japanese/Spanish duet, five tempos, singer swap, pre-note t, descending n, o/a curve, suffix and partial/reused vs fresh. Both unsupported /t/ events survive process transport with v5 alone. Verified conflicting nasal mode rejection, links and git diff --check. No listening, product conversion or realtime test.",
+    "next": "Run python examples/sdk/offline-singing/check_phrase_v6.py OUT and compare syllable levels and phrase dynamics between the three lines, including quiet and stressed vowels after the singer swap."
+  },
   "offlineSingingRiseRecovery": {
     "branch": "develop",
     "verifiedCommit": "cfa8028617ea65334d0ee9403ff5fab4638d6a17",

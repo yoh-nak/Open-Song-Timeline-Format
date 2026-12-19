@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 日本語とスペイン語の二重唱で補正を統合
+
+develop 47fd90062d0a854446344c4442854f250c9811f2 · OSTF 6.0.0 offline-singing/0.2
+
+[--phrase-v6](../examples/sdk/offline-singing/phrase-v6.md) で鼻音、母音、破裂音を併用。check_phrase_v6.py OUT の全工程と別出力の --verify で比較WAV 2本と測定JSONが一致。5テンポ、2声、歌手交換、/t/ の4000フレーム先行、/a/ のカーブ、途中再開、主旋律1音の半音編集で差分と全体の一致を確認。/to/ の最大上昇は5.516 → 4.226 dB。下声の下降 /n/ でPCM推定音程と発振位相の差のRMSは compact 28.41 → 25.51、extended 30.31 → 26.02セント。例示ホストの未対応音素例外を並列処理で復元できるよう修正し、v5単独で2声の /t/ 診断を確認。競合オプション拒否、リンクと差分を確認。聴感、実製品変換、リアルタイムは未評価。
+
+次は `python examples/sdk/offline-singing/check_phrase_v6.py OUT` の3フレーズで音節ごとの強弱と歌手交換の影響を確認する。
+
 ## 2026-12-20 · 母音の長さに合わせて音量を戻す
 
 develop cfa8028617ea65334d0ee9403ff5fab4638d6a17 · OSTF 6.0.0 offline-singing/0.2
