@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingStereoPreview": {
+    "branch": "develop",
+    "verifiedCommit": "6a9b116da74b806741a7e0d6b10820cab1e45121",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/octave_preview.py --stereo-width, stereo_preview.py, check_stereo_preview.py and first-hearing.md",
+    "checks": "8 renders, 522240 exact mono fold-down frames. Mean peak 5 ms step for 28 /n/ transitions 6.13 dB mono and 3.11 dB stereo at width 0.5 using mean channel power. Widths 0, 0.5 and 1 checked on selected, nasal and focused CLI outputs. Mono unchanged. No listening, external or real-time evidence.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_stereo_preview.py sung-n stereo-next then inspect longer vowel and phrase dynamics across the mixed-language fixtures."
+  },
   "offlineSingingSungN": {
     "branch": "develop",
     "verifiedCommit": "faf91035e4088a0d71dcb7c2fc0a57db31a26ec9",

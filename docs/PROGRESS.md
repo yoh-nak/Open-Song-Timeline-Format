@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## モノ互換の二声ステレオ試聴
+
+develop 6a9b116da74b806741a7e0d6b10820cab1e45121 の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。日西8音源の /n/ 28か所で5 ms段差の平均はモノ6.13、左右の平均パワーで幅0.5のステレオ3.11 dB。全522,240フレームのモノ復元が一致。単独CLIで幅0、0.5、1と選択版・鼻音版・主旋律版を照合。モノの揺れは残る。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_stereo_preview.py sung-n stereo-next` を基準に、日西混在の長い母音とフレーズの強弱を検証する。
+
 ## /n/ の実合成と鼻音の補正判定
 
 develop faf91035e4088a0d71dcb7c2fc0a57db31a26ec9 の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。日西4フレーズ×2声種、28か所の /n/ のうち11か所の /ni/ に補正。5 ms最大段差の平均は下声1.24→0.70 dB、ミックス7.82 dBで不変。下声とミックスを比較し不適な候補を除外。先行の /m/ 11例も回帰通過。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_sung_n.py sung-n-next` でモノと時刻を保ったステレオの揺れを比較する。
