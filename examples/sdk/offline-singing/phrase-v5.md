@@ -252,6 +252,30 @@ py -3 examples/sdk/offline-singing/check_open_release.py open-lines
 
 PCM · 15 ms Hann RMS · maximum −45…−20 ms relative to −64 ms. Excitation · −40…−20 ms · same oscillator phase and noise sequence.
 
+## mano → あの · --open-bridge
+
+[A/B](check_open_bridge.py) · A `--open-release` setup above · B adds `--open-bridge` · requires `--open-release`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_open_bridge.py bridge-lines
+```
+
+| /o/ → /a/ · dB | dip A → B | B · filtered residual at onset |
+|---|---:|---:|
+| extended · 0 | 4.948 → 3.810 | −37.014 |
+| compact · 1 | 2.955 → 2.704 | −39.359 |
+| compact · 0 | 3.867 → 3.329 | −40.227 |
+| extended · 1 | 2.629 → 2.362 | −40.086 |
+
+`extended-0-bridge.wav` · `compact-1-bridge.wav` · `compact-0-bridge.wav` · `extended-1-bridge.wav` · `*-duet.wav` · A → 500 ms → B
+
+- 日本語　/o/ 末尾の音量低下が2 dBを超えるとき、境界の24 ms前から /a/ の最長105 msまで最大1.35 dB補います。表の右列は補正量を固定して声帯の気流ノイズだけを除いた再合成と、通常の出力との差です。独立した息の音声ではありません。聴感は未評価です。
+- English　For an /o/ tail loss above 2 dB, add up to 1.35 dB from −24 ms through at most 105 ms of /a/. The last column compares normal PCM with a rerender omitting glottal turbulence at fixed bridge gain. This residual includes downstream processing. Listening pending.
+- Español　Si el final de /o/ baja más de 2 dB, se añaden hasta 1,35 dB desde −24 ms hasta un máximo de 105 ms de /a/. La última columna compara el PCM con otra síntesis sin turbulencia glótica y con la misma ganancia de enlace. El residuo incluye el procesamiento posterior. Audición pendiente.
+- 简体中文　/o/ 尾部电平下降超过 2 dB 时，从过渡前 24 ms 至 /a/ 开始后最多 105 ms 补偿至多 1.35 dB。末列比较原始输出与固定衔接增益并去除声门气流噪声后的重合成结果，差值包含后续处理的影响。尚未听评。
+
+Dip · 15 ms Hann RMS at −64 ms minus minimum within ±20 ms. Residual · 20 ms RMS relative to B. State suffix `+open-bridge/1` · one byte · no additional lookahead.
+
 ## そら · 青 · --sustain-level
 
 [A/B](check_sustain_level.py) · [Preview](duet_preview.py) · [Measurement](unison_balance.py) · A `mix.wav` → B `sustain-level.wav` + `sustain-level.json`

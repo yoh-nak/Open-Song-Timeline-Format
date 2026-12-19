@@ -2113,6 +2113,34 @@ def _ease_rising_o(audio, end, midi, strength):
         struct.pack_into("<h", audio, 2*(end-span+i), value)
 
 
+def _opening_support(audio, end, strength, receiving):
+    """Derive a bounded gain from the outgoing vowel alone, in hundredths of a dB."""
+    ms = RATE//1000
+    room = strength*_ease((receiving-90*ms)/(40*ms))
+    if not room:
+        return 0
+    def power(offset, width):
+        n = width*ms
+        x = struct.unpack_from(f"<{n}h", audio, 2*(end-offset*ms-n//2))
+        return sum((1-math.cos(math.tau*i/n))*v*v for i, v in enumerate(x))/n
+    body = sorted(power(t, 16) for t in (56, 64, 72))[1]
+    tail = power(5, 10)
+    if min(body, tail) < 100**2:
+        return 0
+    loss = 10*math.log10(body/tail)
+    return round(100*room*min(1.35, max(0., .5*(loss-2.))))
+
+
+def _bridge_opening(audio, start, frames, amount, rising):
+    for i in range(frames):
+        t = i/(frames-1)
+        weight = _ease(t if rising else 1-t)
+        pos = 2*(start+i)
+        x, = struct.unpack_from("<h", audio, pos)
+        value = round(x*10**(amount*weight/2000))
+        struct.pack_into("<h", audio, pos, max(-32768, min(32767, value)))
+
+
 def _ease_opening_crest(audio, end, strength):
     """Soften a late crest only if the departing vowel also falls away."""
     ms = RATE//1000
@@ -2318,6 +2346,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    open_bridge = state_format.endswith("+open-bridge/1")
+    state_format = state_format.removesuffix("+open-bridge/1")
     no_arrival = state_format.endswith("+no-arrival/1")
     state_format = state_format.removesuffix("+no-arrival/1")
     ma_arrival = state_format.endswith("+ma-arrival/1")
@@ -2527,6 +2557,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
     arrival_vowels = {v for _, v in arrival_pairs}
     if arrival_pairs:
         nasal_arrival_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
+    if open_bridge:
+        opening_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "B")
         initial += bytes(1)
         if entry:
@@ -5021,6 +5057,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _level_phrase_vowel(audio, start-origin, stop-start)
         if open_release:
             _ease_opening_crest(audio, stop-origin, open_release)
+        if open_bridge:
+            support = history[opening_index]
+            history[opening_index] = 0
+            if support:
+                if support > 135 or symbol != "a" or start != note["startFrame"] or stop-start <= .090*RATE:
+                    raise ValueError("invalid open vowel bridge checkpoint")
+                _bridge_opening(audio, start-origin, min(stop-start, RATE*105//1000), support, False)
+            if open_release and following["startFrame"] == stop == notes[following["resolvedNoteId"]]["startFrame"]:
+                support = _opening_support(audio, stop-origin, open_release, following["endFrame"]-stop)
+                if support:
+                    span = RATE*24//1000
+                    _bridge_opening(audio, stop-origin-span, span, support, True)
+                    history[opening_index] = support
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -5472,6 +5521,8 @@ if __name__ == "__main__":
                         help="ease excess level at the voiced transition from n to o")
     parser.add_argument("--open-release", action="store_true",
                         help="soften voiced closure and tame late crests on descending o to a")
+    parser.add_argument("--open-bridge", action="store_true",
+                        help="carry gentle level support through a deep o to a dip")
     parser.add_argument("--nasal-slope", action="store_true",
                         help="spread the pitch change across wide m/n approaches")
     crossing_modes = parser.add_mutually_exclusive_group()
@@ -5504,6 +5555,8 @@ if __name__ == "__main__":
         parser.error("--no-arrival requires --phrase-v5")
     if args.open_release and not args.phrase_v5:
         parser.error("--open-release requires --phrase-v5")
+    if args.open_bridge and not args.open_release:
+        parser.error("--open-bridge requires --open-release")
     if args.nasal_slope and not args.phrase_v5:
         parser.error("--nasal-slope requires --phrase-v5")
     if args.nasal_crossing and not args.nasal_slope:
@@ -6633,6 +6686,9 @@ if __name__ == "__main__":
                     nasalCrossing=True, timedNasalCrossing=True, longNasalCrossing=True)
     if args.open_release:
         caps = dict(caps, engineId=caps["engineId"]+"-openrelease/1", openRelease=True)
+    if args.open_bridge:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openbridge/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+open-bridge/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
