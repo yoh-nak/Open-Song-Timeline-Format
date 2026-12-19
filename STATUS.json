@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCloseReattack": {
+    "branch": "develop",
+    "verifiedCommit": "8cf42b97ea61b514ee5bc440def78f37c4c628c4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-reattack and check_close_reattack.py",
+    "guide": "examples/sdk/offline-singing/close-reattack.md",
+    "checks": "Extended i to y vs compact i to i. Seven pitch bins matched ascending and differed by at most 10 cents descending. Four exact resumes. Same-unit, namespace and unchanged compact controls. Listening, pronunciation, automatic readings, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_close_reattack.py singer-demo then evaluate articulation on short mixed-language syllables in memory"
+  },
   "offlineSingingSlideLanding": {
     "branch": "develop",
     "verifiedCommit": "c66b2bdcdbec3fb756bf7b176459545d50fd5233",
