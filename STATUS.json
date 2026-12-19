@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalRestPitch": {
+    "branch": "develop",
+    "verifiedCommit": "8ee525d9ef74b14ebc1f8c8dc78bb3b067852407",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-curve and check_nasal_rest_pitch.py",
+    "checks": "Measured 50 and 200 ms gaps, 30 ms pre-note m, native and mapped Japanese vowels, swapped singers. Six 100 cent steps reduced below 0.001 cent in glottal phase. Two linked controls exact. Isolated m/n starts, nasal resume, partial edit and fresh mix matched. check_short_nasal.py passed. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_rest_pitch.py rest-pitch-demo then inspect consonant pitch with connected wide intervals and curved departures"
+  },
   "offlineSingingNasalBend": {
     "branch": "develop",
     "verifiedCommit": "c5afc92a7a12f5e7c4b7f708eb41ddd2704cd4d4",
