@@ -904,6 +904,27 @@ def _smooth_s_body(audio, start, duration):
         struct.pack_into("<h", audio, offset+2*i, y)
 
 
+def _settle_s_sustain(audio, start, duration):
+    """Preserve the initial air and soften excess level before a sustained vowel."""
+    ms = RATE//1000
+    weight = _ease((duration-320*ms)/(80*ms))
+    if not weight:
+        return
+    # The reference ends before the release on holds longer than 320 ms.
+    x = struct.unpack_from(f"<{160*ms}h", audio, 2*start)
+    early = sum(v*v for v in x[10*ms:40*ms])/(30*ms)
+    body = sum(v*v for v in x[80*ms:])/(80*ms)
+    if body < 100**2 or early <= body:
+        return
+    excess = 10*math.log10(early/body)-.6
+    if excess <= 0:
+        return
+    depth = weight*min(2., excess)*_ease(excess/.5)
+    for i in range(10*ms, 80*ms):
+        envelope = _ease((i-10*ms)/(8*ms))*_ease((80*ms-1-i)/(48*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*envelope/20)))
+
+
 def _level_s_onset(audio, start, duration):
     """Lift a weak voiced entry after s without changing the friction or tract state."""
     ms = RATE//1000
@@ -3086,6 +3107,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (caps.get("sOnsetLevel") and attack == RATE*6//1000 and breath and curve is None
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             _level_s_onset(audio, start-origin, stop-start)
+            if caps.get("sSustain"):
+                _settle_s_sustain(audio, start-origin, stop-start)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -3193,6 +3216,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--s-flow", action="store_true",
                         help="smooth brief fluctuations inside frame-anchored IPA s")
+    parser.add_argument("--s-sustain", action="store_true",
+                        help="settle excess energy after the initial attack of a sustained vowel after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
     parser.add_argument("--s-release", action="store_true",
@@ -3616,6 +3641,8 @@ if __name__ == "__main__":
         parser.error("--nasal-m requires --glottal")
     if args.s_flow and not (args.friction_clock and args.sibilant):
         parser.error("--s-flow requires --friction-clock and --sibilant")
+    if args.s_sustain and not args.s_onset_level:
+        parser.error("--s-sustain requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
     if args.s_release and not args.sibilant:
@@ -4073,6 +4100,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sflow/1",
                     sFlow=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*17//1000))
+    if args.s_sustain:
+        # Measure up to 160 ms into the same vowel. Preserve its blend horizon.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-ssustain/1",
+                    sSustain=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*160//1000))
     if args.s_onset_level:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sonsetlevel/1",

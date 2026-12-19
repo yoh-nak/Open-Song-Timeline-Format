@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[二行の歌い終わり / Two line endings / Finales de dos frases / 两个乐句的收尾](wave-lines.md)
+
 [Example](check_bilingual_gaps.py) · [Engine](continuous.py) · [Lyrics](wave-release.md) · [Index](README.md)
 
 ~~~powershell

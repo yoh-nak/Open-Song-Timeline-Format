@@ -64,6 +64,8 @@
 
 [短い休符の前の母音 / Brief gaps / Pausas breves / 短休止](bilingual-gaps.md)
 
+[二行の歌い終わり / Two line endings / Finales de dos frases / 两个乐句的收尾](wave-lines.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
