@@ -2008,6 +2008,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
         transition = vowel_ahead
+        resonance_ramp = RATE*.030
         next_attenuation = None
         blend_vowels = False
         blend_amount = 1.
@@ -2322,6 +2323,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         target, next_attenuation = vowels[next_symbol], (0., 0., 0.)
                 elif vowel_ahead and not nasal:
                     target = vowels.get(following["symbol"])
+                    if (caps.get("reattackVowelCore") and incoming_cents and outgoing
+                            and target and target != source):
+                        # Keep the central third on its own vowel tract. Move
+                        # both the oral and low support resonances together.
+                        transition = min(transition, (stop-start)//3)
+                        resonance_ramp = min(resonance_ramp, transition)
                     if (vowel_blend and target and target != source and transition >= RATE//100
                             and event.get("namespace") is None and following.get("namespace") is None):
                         room = min((stop-start)/(2*transition), (following["endFrame"]-stop)/transition)
@@ -3075,7 +3082,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     (ia, ib, ic), = coefficients((in_center,))
                     arriving1, arriving2 = ia*arriving1-ib*arriving2+ic*pulse, arriving1
                 if close_target is not None:
-                    t = carry_fraction*_ease(1-(stop-1-frame)/ramp)
+                    t = carry_fraction*_ease(1-(stop-1-frame)/resonance_ramp)
                     f1 += (close_target[0]-f1)*t
                     destination = min(hz+50, .8*close_target[1], ceiling)
                     center += (destination-center)*t
@@ -4356,8 +4363,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
     if args.reattack_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore/1",
-                    reattackCore=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore2/1",
+                    reattackCore=True, reattackVowelCore=True)
     if args.brief_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/1"))

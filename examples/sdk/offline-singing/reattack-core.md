@@ -19,6 +19,12 @@ extended.wav / compact.wav · RMS matched
 | off                | silence    | on                   |
   0.30 s · 雨                       1.40 s · 雨
 
+colour.wav · extended · same pitch treatment in both halves
+0.30 s · 30 ms transition     1.40 s · 20.83 ms transition
+5 probes at −8, −4, 0, +4, +8 ms · range (max − min)
+H4/H6 · 20 ms Hann        4.37 → 0.23 dB
+RMS   · 10 ms             1.04 → 0.40 dB
+
 20 ms Hann · 5-cent grid · pitch error relative to MIDI 68 (cents)
 ms from centre           −10    −6    0    +6   +10
 extended off             +35   +15   +5   +25   +60
@@ -32,12 +38,16 @@ compact on                 0     0    0     0    +5
 
 新しい出力先を指定し、「sí」「雨」「y」の短い連続音を聴き比べてください。後半では中央の母音の少なくとも3分の1を指定音程に充てます。--brief-reattack と併用する任意の設定です。前後に明示的なスライドがある場合だけ中央の音程移動を縮め、音節境界での傾きを保ちます。ノートや音素の時刻は変えません。
 
+colour.wav では音程の処理を固定し、中央の /y/ から次の /i/ へ響きが変わる時間だけを比較します。参照エンジンの repeatcore2 では異なる母音への移行を最後の3分の1以内に収めます。以前の repeatcore の合成結果は再利用しません。表は音色と音量の変動幅で、母音を聞き分けられるかは未評価です。
+
 extended は /i y i/、compact は /i i i/ です。両歌手で二つの境界からの再開と三音目の半音編集が全合成に一致しました。表は5言語のIPA付き試験スコアの主声を測った結果です。聴感、発音精度、自動読み付け、外部接続、変換、リアルタイムは未評価です。
 
 <a id="en"></a>
 ## English
 
 Choose a new directory. Compare “sí”, “雨” and “y” in the two halves. The second reserves at least one third of the middle vowel for its written pitch. This optional setting requires --brief-reattack. Only a vowel between two explicit slides gets shorter pitch ramps, preserving the slope at both boundaries and the note and phoneme times.
+
+In colour.wav both halves use the same pitch treatment. Listen for when /y/ changes to /i/. The repeatcore2 engine limits the transition to the final third and invalidates previous repeatcore renders. The ranges measure variation in colour and level. Perceptual vowel discrimination remains untested.
 
 Extended uses /i y i/ and compact uses /i i i/. Both profiles matched full renders at two resumes and after an incremental semitone edit to the third note. The table measures the lead of a five-language IPA fixture. Listening, pronunciation accuracy, automatic readings, external engines, conversion and real-time use remain untested.
 
@@ -46,11 +56,15 @@ Extended uses /i y i/ and compact uses /i i i/. Both profiles matched full rende
 
 Elige una carpeta nueva. Compara «sí», «雨» e «y» en ambas mitades. La segunda reserva al menos un tercio de la vocal central para la altura escrita. Esta opción requiere --brief-reattack. Solo se acortan las transiciones de una vocal entre dos deslizamientos explícitos, manteniendo la pendiente en los límites y los tiempos de notas y fonemas.
 
+En colour.wav ambas mitades usan el mismo tratamiento del tono. Escucha cuándo cambia /y/ a /i/. El motor repeatcore2 limita la transición al último tercio e invalida las síntesis de repeatcore. Los rangos miden la variación del timbre y del nivel. La discriminación auditiva de las vocales sigue sin evaluarse.
+
 Extended usa /i y i/ y compact usa /i i i/. En ambas voces, dos reanudaciones y la edición incremental de un semitono en la tercera nota coincidieron con la síntesis completa. La tabla mide la voz principal de un ejemplo con IPA en cinco idiomas. Quedan sin evaluar escucha, pronunciación, lectura automática, motores externos, conversión y tiempo real.
 
 <a id="zh"></a>
 ## 简体中文
 
 请指定新目录，对比两段中连续的「sí」「雨」「y」。后半段为中间元音保留至少三分之一的时长来维持指定音高。此可选功能依赖 --brief-reattack。仅在元音前后均有明确滑音时缩短其音高过渡，保留边界处的斜率和音符、音素的时刻。
+
+colour.wav 的两段使用相同的音高处理。请对比 /y/ 变为 /i/ 的时刻。repeatcore2 引擎将过渡限制在最后三分之一内，不复用原 repeatcore 合成结果。表中为音色与音量的变化范围，尚未评估听觉上的元音辨识度。
 
 extended 使用 /i y i/，compact 使用 /i i i/。两位歌手在两个边界恢复合成及将第三音降低半音后的增量合成均与完整合成一致。表中数据来自五种语言 IPA 测试示例的主声部。尚未评估听感、发音准确度、自动注音、外部引擎、格式转换和实时运行。

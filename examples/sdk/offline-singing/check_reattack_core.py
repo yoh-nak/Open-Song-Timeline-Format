@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 from check_brief_reattack import brief
 from check_close_reattack import FLAGS, MARK
 from check_high_join import level
+from check_join import rms
+from math import log10, log2
 from check_palatal_flow import compare, samples
 from check_stop_ending import suffix
 from check_voice_choices import encode
@@ -30,6 +32,42 @@ def chain(final=75):
     lead["notes"][-1].update(pitch=final, duration=84)
     lead["vocalPerformances"][0]["phonemeEvents"][-1]["duration"] = 84
     return encode(song)
+
+
+def check_colour(job, profile, data, states, mid, output):
+    # Renderer control with the previous 30 ms tract transition. Keep the
+    # pitch treatment identical so only vowel colour and level can change.
+    caps = job["capabilities"]
+    assert caps["reattackVowelCore"]
+    previous_caps = dict(caps, reattackVowelCore=False)
+    part = suffix(job, states[5], 5)
+    start = mid-1500
+    prior = data[:2*start]+base64.b64decode(render(part, previous_caps, profile)["audio"])
+    if profile == COMPACT:
+        assert prior == data
+        return
+    # The earlier support ramp starts one sample before the oral transition.
+    original_start = mid+1500-1440-1
+    assert prior[:2*original_start] == data[:2*original_start]
+    pair = samples(prior), samples(data)
+    for i, x in enumerate(pair):
+        ratios, levels = [], []
+        for t in (-8, -4, 0, 4, 8):
+            center = mid+48*t
+            pitch = max(range(6700, 6901, 5), key=lambda p: level(x, center, p/100))
+            assert abs(pitch-6800) <= 10
+            h4 = level(x, center, pitch/100+24)
+            h6 = level(x, center, pitch/100+12*log2(6))
+            ratios.append(h4-h6)
+            levels.append(20*log10(rms(x[center-240:center+240])/32768))
+        colour_range = max(ratios)-min(ratios)
+        level_range = max(levels)-min(levels)
+        print("H4/H6 range, RMS range", colour_range, level_range, flush=True)
+        if i:
+            assert colour_range < 1 and level_range < .6
+        else:
+            assert colour_range > 3 and level_range > .8
+    compare(output/"colour.wav", [x[mid-14400:mid+14400] for x in pair])
 
 
 def verify(root, singer, output):
@@ -59,6 +97,7 @@ def verify(root, singer, output):
     origin = job["pcm"]["startFrame"]
     mid = 113100-origin
     assert data[:2*(mid-1500)] == dry[:2*(mid-1500)] and len(data) == len(dry)
+    check_colour(job, profile, data, states, mid, output)
     pair = samples(dry), samples(data)
     for index, x in enumerate(pair):
         pitches = [max(range(6700, 7501, 5), key=lambda p: level(x, mid+48*t, p/100))
