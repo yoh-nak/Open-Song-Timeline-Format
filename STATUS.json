@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingOctaveBands": {
+    "branch": "develop",
+    "verifiedCommit": "a83fbf3b67cbfd1954537df2509ac92ec3a9579a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/octave_preview.py, check_octave_contour.py and first-hearing.md",
+    "checks": "Standalone preview and 16 aligned octave pairs passed. 112 vowels at 500/1500/3000 Hz, mean absolute band shift 1.61 to 0.28 dB, maximum 4.86 to 1.13 dB. Compact 3 used trial eight. Lower center pitch max 0.63 cent, exact partial mix, mismatch refusal and silent probe handling verified. No listening, arbitrary harmony, external or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_octave_contour.py hearing-contour octave-next then test non-octave intervals separately on mixed-language phrases."
+  },
   "offlineSingingOctaveContour": {
     "branch": "develop",
     "verifiedCommit": "6c444425ba7597ba259204d508343a1465be4cea",

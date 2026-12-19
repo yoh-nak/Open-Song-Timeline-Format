@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 母音の帯域を保つ二声試聴
+
+develop a83fbf3b67cbfd1954537df2509ac92ec3a9579a の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。オクターブ16組、112母音で500・1500・3000 Hz付近の偏りの絶対値は平均1.61→0.28 dB、最大4.86→1.13 dB。Compact の3.ostfは8候補目で採用。下声の母音中央で最大0.63セント、単独実行、差分ミックス、別スコア拒否、無音の測定除外を確認。聴感、任意和声、外部エンジン、リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_octave_contour.py hearing-contour octave-next` を基準に日西混在の別の音程間隔を検証する。
+
 ## オクターブで歌う二声の打ち消し
 
 develop 6c444425ba7597ba259204d508343a1465be4cea の[試聴ホスト](../examples/sdk/offline-singing/first-hearing.md)。下声のパルス位相だけを変更。日西混在16組中15組で候補を採用、1組は原音を維持。フレーズごとの干渉偏差のRMS平均は3.17→0.46 dB、最悪の語尾は−7.00→−0.75 dB。下声中央112窓の最大誤差は約0.61セント。別スコアの拒否、単独実行、下声1音編集後の主旋律再利用と全合成の一致を確認。聴感・任意和声・外部エンジン・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_octave_contour.py hearing-contour octave-next` で Compact の3.ostfに残る干渉と帯域別の偏りを調べる。
