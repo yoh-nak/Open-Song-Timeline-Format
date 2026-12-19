@@ -1491,6 +1491,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     pulse_phase = caps.get("pulsePhaseCycles", 0.)
     soft_voice = caps.get("softVoice", 0.)
     swell_voice = caps.get("swellVoice", False)
+    curve_swell = caps.get("curveSwell", False)
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ç", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
@@ -2272,13 +2273,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Never borrow from an earlier phone or attenuate the whole vowel.
                     release = min(ahead, caps["preSReleaseFrames"], (stop-start)//2)
         swell_start, swell_end, last_gate = start, stop, ordinal
-        shape_hold = (phrase_join and symbol in vowels and curve is None
+        shape_hold = (phrase_join and symbol in vowels and (curve is None or curve_swell)
                       and event.get("namespace") is None and stop <= note["endFrame"])
         if shape_hold:
             swell_start -= history[swell_index]
             # Only the first 1.5 s and the last 750 ms affect the swell.
             limit = max(swell_start+SWELL_FRAMES, stop+SWELL_FRAMES//2)
-            swell_end, last_gate = _held_end(events, ordinal, notes, curves, repeat_ids, limit)
+            swell_end, last_gate = _held_end(events, ordinal, notes, curves, repeat_ids, limit,
+                                             curve_swell, caps.get("plainHold", False))
         close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
                          and not (tune_carry or high_vowels))
         close_elapsed = 0
@@ -3393,6 +3395,8 @@ if __name__ == "__main__":
                         help="ease voiced excitation before the next lyric's leading IPA s")
     parser.add_argument("--soft-onset", action="store_true",
                         help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
+    parser.add_argument("--curve-swell", action="store_true",
+                        help="share phrase dynamics across pitch-matched authored curves")
     parser.add_argument("--swell-voice", action="store_true",
                         help="firm the soft voice at the crest of a joined phrase swell")
     parser.add_argument("--soft-voice", type=float, metavar="AMOUNT", default=0.,
@@ -3693,6 +3697,8 @@ if __name__ == "__main__":
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
+    if args.curve_swell and not (args.phrase_join and args.curve_join):
+        parser.error("--curve-swell requires --phrase-join and --curve-join")
     if args.swell_voice and not (args.phrase_join and args.soft_voice):
         parser.error("--swell-voice requires --phrase-join and a nonzero --soft-voice")
     if not 0 <= args.soft_voice <= 1 or (args.soft_voice and not args.glottal):
@@ -4094,6 +4100,8 @@ if __name__ == "__main__":
         amount_id = struct.pack(">d", args.soft_voice).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-soft{amount_id}/1",
                     softVoice=args.soft_voice)
+    if args.curve_swell:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-curveswell/1", curveSwell=True)
     if args.swell_voice:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-swellvoice/1", swellVoice=True)
     if args.pulse_phase:

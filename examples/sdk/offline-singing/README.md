@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[音程と強弱 / Pitch and effort / Tono e intensidad / 音高与力度](curve-swell.md)
+
 [伸ばした母音の強弱 / Sustained vowels / Vocales sostenidas / 长元音的强弱](swell-voice.md)
 
 [弱声の響き / Soft voicing / Voz suave / 弱声的音色](soft-voice.md)
