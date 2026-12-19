@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 14d24bed6 · フレーズ別のビブラート位相
+
+OSTF 6.0.0 offline-singing/0.2 [--phrase-vibrato-phase](../examples/sdk/offline-singing/phrase-v8.md)。日仏二声で下声の位相を歌詞のフレーズIDごとに135度と−95度に固定。一律−70度に対して両配役のPCM音程偏差の相関の絶対値は0.396～0.471から0.011～0.052へ変化。10レンダー、両検証、編集前後の第1フレーズのPCM一致、再開と部分合成、設定順序・重複・範囲の検証に合格。聴感、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_phrase_phase.py OUT --verify` 後に三声の同時発声を測る。
+
 ### 2026-12-20 · develop · d314e66b8 · 歌い出しと語尾のずれ
 
 OSTF 6.0.0 offline-singing/0.2 [部分的に重なる長音](../examples/sdk/offline-singing/check_staggered_vibrato.py)。下声の /i/ を12.5 ms遅らせた区間と早めた区間に共通の−70度を選択。日仏二声の両配役で音程偏差の相関の絶対値は0.687～0.992から0.396～0.470に低下。8レンダー、両検証、先行子音とノート時刻、重なりの下限、編集後の部分合成と全体合成の一致を確認。試聴、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_staggered_vibrato.py OUT --verify` 後にフレーズ別の位相選択を比較する。

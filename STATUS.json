@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhrasePhase": {
+    "branch": "develop",
+    "verifiedCommit": "14d24bed6b0228fceaabf7f9baab14b377a63785",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-vibrato-phase, duet_vibrato.py, check_phrase_phase.py and phrase-v8.md. Optional example only.",
+    "checks": "Ten renders, both --verify runs for phrase and staggered phase selection, two profiles, fixed first phrase PCM after edit, checkpoint replay, partial/full parity, CLI guards and order-independent capability identity, matched WAVs, links and diff. No listening, external engines, conversion or realtime tests.",
+    "next": "py -3 examples/sdk/offline-singing/check_phrase_phase.py OUT --verify then assess simultaneous vibrato in a three-voice chorus."
+  },
   "offlineSingingStaggeredVibrato": {
     "branch": "develop",
     "verifiedCommit": "d314e66b883e7ec11b20dbcb046809f6df32afd2",
