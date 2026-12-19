@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRoundedLevel": {
+    "branch": "develop",
+    "verifiedCommit": "96a4b9c9b0b7fdaf870e6c88627662f90b5f565d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --rounded-level and check_rounded_level.py",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_rounded_level.py passed. Extended ma/mu difference 8.770 to 5.140 dB. Six pitches per native profile retained over 95% of normalized y/u separation. Checked 50 ms bypass, missing --glottal rejection, singer switch, resume, chorus reuse and extended partial mix. Compact explicitly substitutes u. Listening, external products and real-time use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rounded_level.py rounded-demo then measure the level jump into z after the rounded vowel."
+  },
   "offlineSingingWindFall": {
     "branch": "develop",
     "verifiedCommit": "cec7d5fbebd7952c50776d8934bbf62daacf2b55",
