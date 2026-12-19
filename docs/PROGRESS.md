@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 01f9167b4 · 自動ビブラートの深さ
+
+OSTF 6.0.0 offline-singing/0.2 [--vibrato-depth](../examples/sdk/offline-singing/phrase-v7.md) を追加。下声−60度、深さ100→60%で二声音程差の標準偏差が9.69→7.88と9.78→7.94 cent。既定値は100%。8レンダー、深さ・位相の再検証、前版4声部、分割・再開・差分、指定カーブ、CLI範囲を確認。1.2秒の母音で0%でも語尾の下降を確認。聴感、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vibrato_depth.py OUT --verify` 後に持続母音の最初の350 msの音程を測る。
+
 ### 2026-12-20 · develop · 17200af9f · 位相と二声の音程差
 
 OSTF 6.0.0 offline-singing/0.2 [ブラインド試聴](../examples/sdk/offline-singing/phrase-v7.md)で日仏二重唱の下声0度、＋60度、−60度を比較。両配役で音程差の標準偏差は順に2.77～2.90、5.01～5.15、9.69～9.78 cent。前回版の再検証、＋60度の下声2本の全曲合成、埋め込み16本、音量合わせ、空回答とメモリ上の模擬集計、ハッシュ不一致の拒否、JS構文を確認。試聴回答なし。ブラウザー再生、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_blind_phase.py PHASE_LISTEN` とビブラートの深さを抑えた比較。

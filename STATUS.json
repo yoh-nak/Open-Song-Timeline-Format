@@ -1,4 +1,11 @@
 {
+  "offlineSingingVibratoDepth": {
+    "branch": "develop",
+    "verifiedCommit": "01f9167b48f51a28421f5020975fc69f4a1435de",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vibrato-depth, check_vibrato_depth.py, check_vibrato_phase.py, check_phrase_v7.py and phrase-v7.md. Optional engine example only.",
+    "checks": "Eight renders, depth and phase --verify, prior four stems, CLI guards and rate combination, both assignments, split/single, edited partial/full, authored bend, delayed onset and zero-depth descent, links and diff. No listening, realtime, conversion or third-party tests.",
+    "next": "Run check_vibrato_depth.py OUT --verify. Measure pitch stability and the transition into vibrato in the first 350 ms of the held vowel, comparing both registers and singer assignments."
+  },
   "offlineSingingBlindPhase": {
     "branch": "develop",
     "verifiedCommit": "17200af9ffa2d29b89165a4196066bed12477845",
