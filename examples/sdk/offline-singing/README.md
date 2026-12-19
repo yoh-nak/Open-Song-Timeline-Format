@@ -6,6 +6,8 @@
 
 [休符後の鼻音 / Nasal onset / Ataque nasal / 休止后的鼻音](nasal-reentry.md)
 
+[なみのまに · 高音の m / High m / m aguda / 高音 m](waves.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

@@ -105,7 +105,7 @@ NASAL_FRAMES = 1152  # Up to 24 ms of closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
 
-def _nasal_resonance(symbol, hz):
+def _nasal_resonance(symbol, hz, register=False):
     """Move only the lowest nasal resonance, retaining each place of articulation."""
     base = NASALS[symbol][0][0]
     rise = max(0., hz-base-75.)
@@ -116,6 +116,10 @@ def _nasal_resonance(symbol, hz):
     if symbol == "n":
         # The stronger upper resonances of n need less low-pole support.
         shift *= 1-.16*_ease((hz-600.)/180.)
+    if register and symbol == "m":
+        # Keep the low pole closer to the fundamental around A4 while
+        # preserving the original bass and upper-register separation.
+        shift += 30.*_ease((hz-330.)/85.)*_ease((570.-hz)/90.)
     return base + shift
 
 
@@ -1128,6 +1132,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     level_vibrato = "-viblevel" in caps["engineId"]
     shaped_s = caps.get("shapedS", caps["engineId"].endswith("-sibilant/1"))
     nasals = {s: NASALS[s] for s in caps["supportedIPA"] if s in NASALS}
+    nasal_register = caps.get("nasalRegister", False)
     supported_nasals = {s for s, flag in (("m", "nasalSupport"), ("n", "nasalNSupport"))
                         if s in nasals and caps.get(flag)}
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
@@ -2150,11 +2155,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
-                left_low = _nasal_resonance(symbol, hz) if support_nasal else source[0]
+                left_low = _nasal_resonance(symbol, hz, nasal_register) if support_nasal else source[0]
                 if support_nasal:
                     a, b, c = coefficients((left_low,))[0]
                 if target and transition and frame >= stop-transition:
-                    right_low = _nasal_resonance(next_symbol, hz) if into_nasal else target[0]
+                    right_low = _nasal_resonance(next_symbol, hz, nasal_register) if into_nasal else target[0]
                     if parallel and into_nasal:
                         va, vb, vc = coefficients((right_low,))[0]
                     if not parallel or blend_amount < 1:
@@ -2954,6 +2959,8 @@ if __name__ == "__main__":
     parser.add_argument("--mora-release", action="store_true",
                         help="balance shared energy as a sung nasal opens into a vowel")
     parser.add_argument("--nasal-n-support", action="store_true", help="support high sung n with a pitch-dependent low resonance")
+    parser.add_argument("--nasal-register", action="store_true",
+                        help="bring the low m resonance closer to the fundamental around A4")
     parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
     parser.add_argument("--nasal-balance", action="store_true", help="balance shared energy as m or n opens into a vowel")
     parser.add_argument("--nasal-blend", action="store_true",
@@ -3161,6 +3168,8 @@ if __name__ == "__main__":
         parser.error("--nasal-closure requires --nasal-m, --nasal-n or --mora-nasal")
     if args.nasal_n_support and not (args.nasal_n and args.nasal_blend and args.nasal_closure):
         parser.error("--nasal-n-support requires --nasal-n, --nasal-blend and --nasal-closure")
+    if args.nasal_register and not args.nasal_support:
+        parser.error("--nasal-register requires --nasal-support")
     if args.nasal_support and not (args.nasal_m and args.nasal_blend and args.nasal_closure):
         parser.error("--nasal-support requires --nasal-m, --nasal-blend and --nasal-closure")
     if args.nasal_balance and not (args.nasal_blend and (args.nasal_m or args.nasal_n)):
@@ -3384,6 +3393,9 @@ if __name__ == "__main__":
     if args.nasal_support:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalsupport/1",
                     nasalSupport=True)
+    if args.nasal_register:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalregister/1",
+                    nasalRegister=True)
     if args.nasal_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose2/1",
                     nasalClosure=True, nasalEntry=True)
