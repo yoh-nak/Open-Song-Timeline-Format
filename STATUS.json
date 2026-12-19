@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalCrossing": {
+    "branch": "develop",
+    "verifiedCommit": "4a67a3d1ce8b45b072299d65744182dfdd7ac74d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-crossing, check_nasal_crossing.py and phrase-v5.md",
+    "checks": "Generated two assignments and partial/reused vs fresh. Ran --verify, matched six WAVs, checked guide links, git diff --check and unchanged slope baseline. Four descending 67 to 60 nasal transitions had smaller peak and RMS PCM vs phase discrepancies. Some early estimates worsened. No listening, live or external engine evaluation.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_nasal_crossing.py crossing-next. Sweep adjacent departure and arrival pitches, checking early pitch and level changes at the edges of the 300 Hz crossing."
+  },
   "offlineSingingNasalSlope": {
     "branch": "develop",
     "verifiedCommit": "aeb5c235a4ae1b9d1dbfb01dcf3b7322f53c4b9f",

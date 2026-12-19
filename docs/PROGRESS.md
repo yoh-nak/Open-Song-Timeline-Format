@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 下行する鼻音の共鳴
+
+develop 4a67a3d1ce8b45b072299d65744182dfdd7ac74d · OSTF 6.0.0 offline-singing/0.2
+
+[比較例](../examples/sdk/offline-singing/check_nasal_crossing.py) で生成と --verify を実施。純音、声帯パルス、出力PCMを同じ位相で比較。MIDI 67 → 60 の /n/ で「なみのね」と mano の配役交換を含む4例とも最大差・RMS差が縮小。最大差は44.56 → 33.43セント。前半に差が増す点もある。主旋律不変、途中再開、差分と全体の一致、従来版との一致、A/B 6本のRMS差0.001 dB未満、リンクを確認。聴感未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_nasal_crossing.py crossing-next` を実行し、隣接音程で前半の差と音量を調べる。
+
 ## 2026-12-20 · 鼻音内の上行と下行
 
 develop aeb5c235a4ae1b9d1dbfb01dcf3b7322f53c4b9f · OSTF 6.0.0 offline-singing/0.2
