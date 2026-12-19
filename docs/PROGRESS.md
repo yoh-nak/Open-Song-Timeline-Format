@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 破裂前の静かな区間での接続
+
+develop `ad0001e5b57787cf7a14a518d847304011c58894` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_stop_routes.py` で日西混在の2フレーズ、計24条件を合成。「そのたね」は割り当てを入れ替えても各12→6区間。8接続の破裂以降は後のテイクと一致し、同一でも大音量の窓は拒否。「そのまま」は10区間残り接続なし。CLIの t-0 は試験と同一。比較8本の前後 RMS 差は0.00001 dB未満。既存の check_stop_unison.py も通過。聴感や他エンジンの破裂時刻は未確認。次は `python examples/sdk/offline-singing/check_stop_routes.py closure-demo` の後に、無声破裂音がないフレーズの母音を調べる。
+
 ## 2026-12-19 無声破裂音での下声部の接続
 
 develop `592c610478854b4a48aaeed0eed13d4e587135f6` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_stop_unison.py` で既存の日西混在12条件を再処理。/p/ 1件と /k/ 2件の192サンプルで下声部を接続し、他9件は全サンプル一致。保護音素の変化は接続3件で最大0.368 dB。差の大きい接続は拒否。CLI の e-4 と試験の WAV が一致。比較3本の前後の RMS 差は0.00001 dB未満。判定は4区間から0だが o-2 の /o/ は約0.11 dBの変化に留まる。聴感評価なし。次は `python examples/sdk/offline-singing/check_stop_unison.py mixed-demo stops-demo` に続き、新規フレーズで /t/ と有声区間の除外を試す。

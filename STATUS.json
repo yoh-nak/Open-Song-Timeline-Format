@@ -1,4 +1,11 @@
 {
+  "offlineSingingClosure": {
+    "branch": "develop",
+    "verifiedCommit": "ad0001e5b57787cf7a14a518d847304011c58894",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/unison_mix.py --closure and check_stop_routes.py",
+    "checks": "24 bilingual cases. Both singer assignments reduced t phrase flags 12 to 6 each. All eight joins preserved the second preview from release onward. Nasal control 10 flags unchanged. Loud windows rejected. CLI WAV matched t-0. Legacy check_stop_unison.py passed. No listening or other-engine timing claim.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_stop_routes.py closure-demo then examine residual vowel losses in mixed-language phrases without stop boundaries"
+  },
   "offlineSingingStopUnison": {
     "branch": "develop",
     "verifiedCommit": "592c610478854b4a48aaeed0eed13d4e587135f6",
