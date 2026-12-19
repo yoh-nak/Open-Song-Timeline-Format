@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 長音の倍音バランス
+
+develop a46e265a8f22d0fd2974a69fd0e2c0556af9535a · OSTF 6.0.0 offline-singing/0.2
+
+[duet_preview.py --held-detail](../examples/sdk/offline-singing/held-unison.md) で低音域の混合比を維持し、それ以外の成分は両声部を均等な配分に近づける。保存した8例で check_held_detail.py と check_held_unison.py の --verify、単独CLIを実行。4〜5半音移調の4例で冒頭の5 ms間の最大変化が0.706 → 0.641 dB。3帯域の最大偏差が縮小した一方、最小相対レベルは従来補正より最大0.553 dB低下。残り4例は従来版と一致。声部、通常ミックス、局所音程、再合成、比較WAV 8本、競合指定拒否、リンクと差分を確認。聴感、他製品、リアルタイムは未評価。
+
+次は `rg -n "_vibrato_cents|_vibrato_window" examples/sdk/offline-singing/continuous.py` から単独声部の長音の揺れと語尾を比較する。
+
 ## 2026-12-20 · 長いユニゾンの打ち消し
 
 develop a8a321d576e0dcec8b2d21c8205661d0b8200548 · OSTF 6.0.0 offline-singing/0.2

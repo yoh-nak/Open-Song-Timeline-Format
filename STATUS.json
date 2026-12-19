@@ -1,4 +1,11 @@
 {
+  "offlineSingingHeldDetail": {
+    "branch": "develop",
+    "verifiedCommit": "a46e265a8f22d0fd2974a69fd0e2c0556af9535a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --held-detail, unison_balance.py, check_held_detail.py and held-unison.md. Optional preview only.",
+    "checks": "Ran check_held_detail.py --verify and check_held_unison.py --verify on saved renders plus standalone CLI. Four of eight cases used a less asymmetric high-frequency blend. Maximum 5 ms attack step fell 0.706 to 0.641 dB across the four, with up to 0.553 dB less recovered minimum level. Verified three band probes, PCM pitch, preserved stems, incremental vs fresh, eight A/B WAVs, conflicting options, guide links and staged diff. Listening, external products and realtime untested.",
+    "next": "Inspect continuous.py _vibrato_cents and check_phrase_v6.py. Compare the individual long vowels for repeated pitch patterns, dynamics and breath release without relying on a duet preview."
+  },
   "offlineSingingHeldUnison": {
     "branch": "develop",
     "verifiedCommit": "a8a321d576e0dcec8b2d21c8205661d0b8200548",
