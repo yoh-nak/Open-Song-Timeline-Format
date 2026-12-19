@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalSlope": {
+    "branch": "develop",
+    "verifiedCommit": "aeb5c235a4ae1b9d1dbfb01dcf3b7322f53c4b9f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-slope, check_nasal_slope.py and phrase-v5.md",
+    "checks": "Generated two assignments and partial/reused vs fresh. Ran --verify, 24 trajectory controls, local PCM lag controls, six RMS comparisons, guide links, git diff --check and unchanged no-arrival baseline. Measured /n/ only. Vowel phase difference below 1e-9 cycle, maximum local PCM vs pulse disagreement 40.53 cents after processing. Listening, external and real-time use unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_nasal_slope.py slope-next. Separate estimator bias from resonator lag during descending /n/ using controlled pulse and filtered signals."
+  },
   "offlineSingingNoArrival": {
     "branch": "develop",
     "verifiedCommit": "6889d01538a5c5977337ef42cfce836225d3f74e",

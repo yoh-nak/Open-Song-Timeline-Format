@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 鼻音内の上行と下行
+
+develop aeb5c235a4ae1b9d1dbfb01dcf3b7322f53c4b9f · OSTF 6.0.0 offline-singing/0.2
+
+[実行例](../examples/sdk/offline-singing/check_nasal_slope.py) で生成、--verify、配役交換、途中再開、差分と全体の一致、従来の no-arrival との同一性、リンク、A/B 6本のRMS差0.001 dB未満を確認。mano の /n/ でパルスの最大変化速度が上行12.00 → 10.69、下行16.80 → 14.97セント/ms。母音開始時の位相差は10億分の1周期未満。PCM局所推定とパルスの差は処理後最大40.53セント。聴感未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_nasal_slope.py slope-next` を実行し、下行時の差を音源と共鳴処理に分けて調べる。
+
 ## 2026-12-20 · mano と「あの」の /n/ から /o/ への移行
 
 develop 6889d01538a5c5977337ef42cfce836225d3f74e · OSTF 6.0.0 offline-singing/0.2
