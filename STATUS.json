@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingOctaveContour": {
+    "branch": "develop",
+    "verifiedCommit": "6c444425ba7597ba259204d508343a1465be4cea",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/octave_preview.py, check_octave_contour.py and first-hearing.md",
+    "checks": "Standalone preview and 16 octave pairs passed. 15 phase alternatives selected, one original kept. Mean phrase RMS interference deviation 3.17 to 0.46 dB, worst release -7.00 to -0.75 dB. 112 lower centers within 0.62 cent, partial edit and fresh mix exact. Human listening, external engines, real-time and arbitrary harmonies unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_octave_contour.py hearing-contour octave-next then inspect the remaining Compact phrase 3 cancellation and spectral balance."
+  },
   "offlineSingingPhraseContour": {
     "branch": "develop",
     "verifiedCommit": "bfd622d61178079c344185a24fe047440c0361b4",

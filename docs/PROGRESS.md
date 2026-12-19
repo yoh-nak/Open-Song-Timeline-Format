@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## オクターブで歌う二声の打ち消し
+
+develop 6c444425ba7597ba259204d508343a1465be4cea の[試聴ホスト](../examples/sdk/offline-singing/first-hearing.md)。下声のパルス位相だけを変更。日西混在16組中15組で候補を採用、1組は原音を維持。フレーズごとの干渉偏差のRMS平均は3.17→0.46 dB、最悪の語尾は−7.00→−0.75 dB。下声中央112窓の最大誤差は約0.61セント。別スコアの拒否、単独実行、下声1音編集後の主旋律再利用と全合成の一致を確認。聴感・任意和声・外部エンジン・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_octave_contour.py hearing-contour octave-next` で Compact の3.ostfに残る干渉と帯域別の偏りを調べる。
+
 ## 息に応じた歌い出しと語尾の音程
 
 develop bfd622d61178079c344185a24fe047440c0361b4 の[抑揚比較](../examples/sdk/offline-singing/first-hearing.md)。任意指定の `--phrase-contour` で日西混在16音源を合成。/k/ 後の平均は +9.69、語尾は −19.82 セント。母音中央112区間で最大絶対誤差0.48セント。全音にカーブを指定した2声種でオンとオフのPCMが一致。途中再開6例、差分二声ミックス、初聴フォームも通過。聴感、外部エンジン、リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/first_hearing.py --phrase-contour hearing-next` で下声の音程と二声の語尾の音量を測る。
