@@ -2997,6 +2997,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if ending and swell_end == stop and swell_start == start and not (outgoing or glide):
                 fall_span = min(ending, .120*RATE)
                 fall_pitch = 24*room*end_weight*_ease((fall_span-.030*RATE)/(.060*RATE))
+        held_release = 0.
+        if (caps.get("heldRelease") and motion and ending and curve is None
+                and symbol in vowels and event.get("namespace") is None
+                and ordinal+1 == len(events) and start == note["startFrame"]
+                and stop == note["endFrame"] == motion[1] and swell_start == start
+                and not (hold_in or repeat_in or continue_motion)):
+            # Relax the last vibrato cycle only on an isolated final note.
+            # Leave room for the initial build-up and normal sustained motion.
+            held_release = _ease((stop-start-.600*RATE)/(.250*RATE))
+            relax_span = min(ending, RATE/motion[2])
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -3056,7 +3066,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if fall_pitch:
                 cents -= fall_pitch*_ease(1-(stop-frame)/fall_span)
             if motion:
-                cents += motion_depth*_vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
+                oscillation = motion_depth*_vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
+                if held_release:
+                    relax = held_release*_ease(1-(stop-frame)/relax_span)
+                    oscillation += relax*(-24.-oscillation)
+                cents += oscillation
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
@@ -3972,6 +3986,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--brief-s", action="store_true",
                         help="preserve the friction core on brief IPA s with --sibilant")
+    parser.add_argument("--held-release", action="store_true",
+                        help="relax the last vibrato cycle into a falling phrase ending")
     parser.add_argument("--phrase-contour", action="store_true",
                         help="settle pitch after airflow and relax unscored phrase endings")
     parser.add_argument("--s-inflection", action="store_true",
@@ -4509,6 +4525,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
         parser.error("--nasal-m requires --glottal")
+    if args.held_release and not (args.phrase_contour and args.vibrato):
+        parser.error("--held-release requires --phrase-contour and --vibrato")
     if args.phrase_contour and not (args.rest_dynamics and args.settle_entry):
         parser.error("--phrase-contour requires --rest-dynamics and --settle-entry")
     if args.s_inflection and not (args.sibilant and args.soft_onset and args.rest_dynamics):
@@ -4991,6 +5009,9 @@ if __name__ == "__main__":
     if args.s_tract_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-stract/1",
                     sTractBridge=True)
+    if args.held_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldrelease/1",
+                    heldRelease=True)
     if args.phrase_contour:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-contour/1",
                     phraseContour=True)

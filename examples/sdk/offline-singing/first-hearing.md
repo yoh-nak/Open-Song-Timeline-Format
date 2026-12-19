@@ -352,3 +352,28 @@ S = trunc(width × (lead − lower) / 2)  R = M − S
 **Español** · Use los archivos de `sung-n`. La anchura va de 0 (centro) a 1 (principal izquierda, inferior derecha). Si se omite, solo se genera mono. `stereo.wav` mantiene los tiempos y el promedio de los canales recupera la mezcla mono. `stereo-compare.wav` contiene mono duplicado, 0,5 s de silencio y estéreo con RMS igualado. La tabla usa la potencia media de los canales entre −5 y +40 ms del inicio de la vocal. Los 522 240 fotogramas de ocho archivos se recuperaron exactamente. La fluctuación mono persiste. Falta la escucha.
 
 **简体中文**　使用上面的 `sung-n` 音频。宽度从 0（居中）到 1（主唱左、下声部右），省略时仅输出单声道。`stereo.wav` 保持原时刻，左右平均可精确还原当前单声道混音。`stereo-compare.wav` 依次播放双路相同的单声道、0.5 秒静音、RMS 匹配的立体声。表中以元音开始前 5 ms 到开始后 40 ms 的双声道平均功率测量。8 个文件共 522,240 帧全部准确还原。单声道的起伏仍然存在，尚未听评。
+
+### 長い母音の語尾 / Held releases / Finales sostenidos / 长元音收尾
+
+[Render and check](check_held_release.py) · [Engine](continuous.py) · `--held-release` + `--vibrato --phrase-contour`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_held_release.py held
+~~~
+
+~~~text
+48 kHz · 120 → 100 BPM · 21600 + 112800 + 480 tail
+final vowel      76800 ├──── 1200 ms ────┤ 134400
+pitch windows                        −116  −76  −36 ms
+mean rebound (cent)                   21.31 → 2.36
+max change in 50 ms RMS (dB)                 0.36
+~~~
+
+**日本語**　語尾を下げて歌う任意の設定です。最後の単独ノートでビブラートの約1周期を使い、音程の振れを最大−24セントの下降に移します。600 ms以下は無効、850 msで全量です。指定カーブのあるノートは除きます。/a/・/i/・/e/ を2声種、上下2声で測定しました。終了116 ms前からの30 ms窓に対し、76、36 ms前からの各窓で推定した上昇量の最大値を取り、負なら0としました。全12例で最後の300 msは50 msごとのRMSが連続して下がりました。`5-extended-0.wav` は主旋律、`5-extended-duet.wav` は二声で、補正前、0.5秒無音、補正後の順です。聴感は未評価です。
+
+**English** · Optional falling ending. Crossfade the last vibrato cycle of a single final note toward −24 cents, bypassing written curves. The effect starts above 600 ms and reaches full depth at 850 ms. For /a/, /i/ and /e/ across two profiles and two voices, estimate pitch in 30 ms windows starting 116, 76 and 36 ms before the end. Rebound is the largest positive increase from the first window, or zero. All 12 releases declined in consecutive 50 ms RMS windows over the last 300 ms. Compare lead `5-extended-0.wav` and duet `5-extended-duet.wav` in off, 0.5 s silence, on order. Listening is pending.
+
+**Español** · Final descendente opcional. El último ciclo de vibrato de la nota final aislada se acerca a −24 cents si no hay curva escrita. El efecto empieza por encima de 600 ms y alcanza su máximo en 850 ms. Para /a/, /i/ y /e/ con dos perfiles y dos voces se estima la altura en ventanas de 30 ms que comienzan 116, 76 y 36 ms antes del fin. El rebote es el mayor aumento positivo respecto a la primera ventana, o cero. En 12 casos el RMS bajó cada 50 ms durante los últimos 300 ms. Compare la melodía y el dúo antes y después, con 0,5 s de silencio. Falta la escucha.
+
+**简体中文**　可选的下行收尾。独立尾音的最后一个颤音周期逐渐过渡至降低 24 音分，指定音高曲线时不处理。时长超过 600 ms 后逐渐生效，850 ms 达到全量。用两种声线和两个声部合成 /a/、/i/、/e/，从结束前 116、76、36 ms 开始各取 30 ms 估算音高。回升量取后两窗相对首窗的最大正增量，无回升记零。12 例最后 300 ms 的 RMS 每 50 ms 均下降。主唱和二声部对比文件依次播放处理前、静音 0.5 秒和处理后。尚未听评。
