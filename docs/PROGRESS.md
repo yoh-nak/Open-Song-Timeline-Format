@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 低声の上行と広い音程
+
+develop e34a5ec89c089ef7343510b9ebbdb60ba4cc5adc。[検証例と音量変化](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の vowellevel4 で「え→お」の最後の周期が強い場合に音量上昇を緩和。check_rising_o.py、check_e_to_o.py、check_phrase_v3.py が合格。MIDI 50から2、4、5、7、9、12半音上行する2設定で6例の変化が減り、6例はPCM一致。全12例の音程到達と再開を確認。比較音源とリンクを確認。聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rising_o.py rising-demo` を基に広い下行と短い母音を調べる。
+
 ## 2026-12-19 「え→お」の音量変化
 
 develop 669fd36fbb34fb2311ab724380ce82a97721508b。[測定と比較](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の vowellevel3 で母音遷移前の60 ms以内を補正。check_phrase_v3.py と check_e_to_o.py が合格。前のv3と比べて上下3半音の移調を含む24例で30 msハン窓の5 msごとの最大変化が減少。v2と比べると原調の低声上行2例がまだ大きい。原調8例の位相・再開・比較WAV再生成とリンクを確認。聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_e_to_o.py eo-demo` を基に低声上行と広い音程を調べる。

@@ -1,4 +1,11 @@
 {
+  "offlineSingingRisingO": {
+    "branch": "develop",
+    "verifiedCommit": "e34a5ec89c089ef7343510b9ebbdb60ba4cc5adc",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py vowellevel4, check_rising_o.py, check_e_to_o.py and phrase-v3.md",
+    "checks": "check_rising_o.py, check_e_to_o.py and check_phrase_v3.py passed. MIDI 50 rising by 2/4/5/7/9/12 semitones on two profiles. Six smaller level steps and six identical waveforms vs prior v3, target pitch and resume checked. All 24 original-key joins had smaller 30 ms Hann envelope steps vs v2. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rising_o.py rising-demo then assess descending leaps and short vowel approaches"
+  },
   "offlineSingingEToO": {
     "branch": "develop",
     "verifiedCommit": "669fd36fbb34fb2311ab724380ce82a97721508b",
