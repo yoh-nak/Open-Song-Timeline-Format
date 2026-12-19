@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 音程の異なる音節の再発音
+
+develop の 6b7796d35 で [上下半音の比較](../examples/sdk/offline-singing/reattack-slide-support.md) を検証。compact の「sí」→「雨」で48 msのスライドを指定。基音の落ち込みは下降30.69→9.03 dB、上昇29.99→8.60 dB。両方向の境界再開、下降から上昇への主声差分と下声再利用は全合成と一致。比較WAVのRMS差0.001 dB未満。聴感、発音精度、他の音程幅、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_slide_support.py slide-demo` を再現し、空き容量が約5 MBのため広い音程幅の測定にはメモリ上の合成を使う。
+
 ## 同じ母音に近似した音節の区切り
 
 develop の b253a9650 で [混在言語の比較](../examples/sdk/offline-singing/reattack-support.md) を検証。5言語のIPA付きスコアで extended と compact を切り替え、歌詞とPCM配置を維持。compact の「sí」→「雨」で基音の落ち込みは30.18→8.31 dB。後続音節の冒頭240 msの最大偏差0.43セント。三境界の再開、半音編集の主声差分と下声再利用は全合成と一致。比較3組のRMS差0.001 dB未満。聴感、発音の正確さ、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_support.py mapped-demo` を実行し、音程が違う音節で明示的なしゃくりを指定した場合を測る。

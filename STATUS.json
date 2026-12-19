@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingReattackSlideSupport": {
+    "branch": "develop",
+    "verifiedCommit": "6b7796d35c063bb431d3989928bef21f6ffa869f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --reattack-support --reentry-slide and check_reattack_slide_support.py",
+    "guide": "examples/sdk/offline-singing/reattack-slide-support.md",
+    "checks": "Compact mapped Spanish i to Mandarin y approximated by i. Fundamental dip down 30.69 to 9.03 dB, up 29.99 to 8.60 dB. Both resumes exact. Partial lead and reused lower matched fresh. Listening, pronunciation, other intervals, external engines, conversion and real-time use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_reattack_slide_support.py slide-demo then measure larger intervals using in-memory renders due to low disk space"
+  },
   "offlineSingingReattackSupport": {
     "branch": "develop",
     "verifiedCommit": "b253a9650b44cf66225ce559afb98938ef06d398",
