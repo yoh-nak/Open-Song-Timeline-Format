@@ -231,13 +231,13 @@ compact-wide.wav    8.218→3.129    8.511→8.815   10.74%→10.01%
 compact.wav         7.809→1.910    8.517→8.573   10.78%→ 9.80%
 ~~~
 
-日本語 · 「musique」の /z/ で音程が下がる箇所を聴き比べます。任意の --wide-z-slide には --glottal、--z-slide、--z-blend が必要です。カーブのない隣接音で13〜18半音下がるとき、先行する /z/ の長さが36〜60 msの間で移行幅を徐々に広げます。75 msの例では音符の頭で目標音に着きます。旧キャッシュは無効です。3設定の18組すべてで入りの急な変化が減りました。聴感は未評価です。
+日本語 · 「musique」の /z/ で音程が下がる箇所を聴き比べます。任意の --wide-z-slide には --glottal、--z-slide、--z-blend が必要です。カーブのない隣接音で13〜18半音下がるとき、対象の /z/ が36 ms以上なら直前の音高から最大90 msかけて下がります。75 msの例では音符の頭で目標音に着きます。旧キャッシュは無効です。3設定の18組すべてで入りの急な変化が減りました。聴感は未評価です。
 
-English · Listen to the descent on /z/ in “musique”. Optional --wide-z-slide requires --glottal, --z-slide and --z-blend. For adjacent uncurved notes descending 13–18 semitones, the excursion grows as the anticipated /z/ lengthens from 36 to 60 ms. The 75 ms example lands at note onset. Old caches expire. The largest onset step fell in all 18 trials across three profiles. Listening evaluation is pending.
+English · Listen to the descent on /z/ in “musique”. Optional --wide-z-slide requires --glottal, --z-slide and --z-blend. For adjacent uncurved notes descending 13–18 semitones, eligible /z/ segments lasting at least 36 ms start at the preceding pitch and descend over at most 90 ms. The 75 ms example lands at note onset. Old caches expire. The largest onset step fell in all 18 trials across three profiles. Listening evaluation is pending.
 
-Español · Escucha el descenso en la /z/ de «musique». La opción --wide-z-slide requiere --glottal, --z-slide y --z-blend. Entre notas contiguas sin curvas que bajan de 13 a 18 semitonos, el recorrido aumenta al alargarse la /z/ anticipada de 36 a 60 ms. El ejemplo de 75 ms llega a la altura prevista al inicio de la nota. Caduca la caché anterior. El salto máximo de nivel al inicio bajó en los 18 casos. Falta la evaluación auditiva.
+Español · Escucha el descenso en la /z/ de «musique». La opción --wide-z-slide requiere --glottal, --z-slide y --z-blend. Entre notas contiguas sin curvas que bajan de 13 a 18 semitonos, si la /z/ admite el enlace y dura al menos 36 ms, el descenso parte de la altura anterior y dura hasta 90 ms. El ejemplo de 75 ms llega a la altura prevista al inicio de la nota. Caduca la caché anterior. El salto máximo de nivel al inicio bajó en los 18 casos. Falta la evaluación auditiva.
 
-简体中文 · 请比较“musique”中 /z/ 的下行。可选参数 --wide-z-slide 需要 --glottal、--z-slide 和 --z-blend。相邻音符无音高曲线且下行 13 至 18 个半音时，提前进入的 /z/ 从 36 延长到 60 毫秒，滑音幅度随之增加。75 毫秒示例在音符起点到达目标音高。旧缓存失效。三种设置的 18 组测试中，起始处的最大音量跳变都减小了。尚未听评。
+简体中文 · 请比较“musique”中 /z/ 的下行。可选参数 --wide-z-slide 需要 --glottal、--z-slide 和 --z-blend。相邻音符无音高曲线且下行 13 至 18 个半音时，符合条件且时长至少为 36 毫秒的 /z/ 从前一个音高开始下滑，滑音最长为 90 毫秒。75 毫秒示例在音符起点到达目标音高。旧缓存失效。三种设置的 18 组测试中，起始处的最大音量跳变都减小了。尚未听评。
 
 ~~~text
 descent.ostf + descent-lead.json → descent.wav · Extended · 80 ↘ 62
@@ -258,3 +258,23 @@ English · The same command writes the RMS-matched descent.wav. In the second ta
 Español · El mismo comando genera descent.wav con niveles RMS igualados. En la segunda toma, tras los primeros 6 ms de /z/, la ganancia según la altura aumenta la voz y la fricción juntas hasta 1,38 veces. En el ejemplo anterior de 14 semitonos el rango total no cambia con este ajuste. Falta la evaluación auditiva.
 
 简体中文 · 同一命令生成均方根电平匹配的 descent.wav。后半段保留 /z/ 的前 6 毫秒，随后按音高将声带音和摩擦声一起放大，最高为 1.38 倍。上方 14 个半音的示例中，此补偿未改变整个区间的波动范围。尚未听评。
+
+~~~text
+short-z.ostf + lead.json → short-z.wav · Extended · MIDI 76 ↘ 62
+48 kHz · 60 ticks at 80 BPM · /z/ [194550, 196800) · RMS matched
+                         previous ramp       full descent
+/z/ in WAV               3.603125 s          8.513125 s
+onset ±12 ms             6.65 dB             4.40 dB
+whole ±12 ms             7.98 dB             9.02 dB
+
+14 semitones · 3 profiles × MIDI 55 / 62 / 67 × 36 / 40 / 48 / 55 / 60 / 75 / 100 ms
+maximum oscillator step < 0.013 semitone/sample
+~~~
+
+日本語 · 同じコマンドで、短い /z/ の入りで音程が飛んでいた旧処理と修正後を聴き比べられます。入りの音量幅は縮まり、区間全体では広がりました。63条件の音程は声帯音源の位相から計測しました。聴感は未評価です。
+
+English · The same command compares the previous abrupt pitch change at short /z/ onset with the continuous descent. The onset level range narrowed while the full range grew. Pitch in all 63 tests comes from oscillator phase. Listening is pending.
+
+Español · El mismo comando compara el salto anterior al inicio de la /z/ breve con el descenso continuo. El rango de nivel inicial disminuyó y el total aumentó. En los 63 casos se midió la altura a partir de la fase del oscilador. Falta la evaluación auditiva.
+
+简体中文 · 同一命令可对比短 /z/ 起始时原有的音高跳变和修正后的连续下滑。起始处电平波动减小，整个区间的波动增大。63 组测试均由振荡器相位测量音高。尚未听评。

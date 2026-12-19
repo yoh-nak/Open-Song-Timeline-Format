@@ -1,5 +1,6 @@
 """Measure wide descending /z/ on the same bilingual melody and PCM clock."""
 import base64
+import json
 from copy import deepcopy
 from math import log2
 from pathlib import Path
@@ -18,7 +19,7 @@ from check_wind_fall import melody, slope
 from continuous import PROFILES, render
 from negotiate import run
 from reuse import previous
-from wind_song import connected_singer, lead_choices, supported_lead
+from wind_song import connected_singer, encode, lead_choices, supported_lead
 
 
 def trajectory(job, caps, profile):
@@ -41,6 +42,7 @@ def sweep(job, states, name):
     part["pcm"]["frameCount"] = 11400
     caps = job["capabilities"]
     profile = PROFILES[name]
+    timing(part, caps, profile, name)
     rows = []
     for interval in (12, 13, 14, 15, 16, 17, 18, 19, -13):
         part["notes"][16]["midi"] = 62+interval
@@ -75,6 +77,67 @@ def sweep(job, states, name):
                 interpolation="linear", points=[dict(at=5520, frame=note["startFrame"], value=15)]))
         a, b = pair(trial, caps, profile, "wideZSlide")
         assert a == b, kind
+
+
+def timing(part, caps, profile, name):
+    trial = deepcopy(part)
+    left, z = trial["phonemes"][:2]
+    largest = 0.
+    deltas = []
+    for target in (55, 62, 67):
+        trial["notes"][16]["midi"] = target+14
+        trial["notes"][17]["midi"] = target
+        for ms in (36, 40, 48, 55, 60, 75, 100):
+            left["endFrame"] = z["startFrame"] = z["endFrame"]-48*ms
+            edge = 9000-48*ms
+            pitches = trajectory(trial, caps, profile)[edge-2:9000]
+            assert abs(pitches[0]-target-14) < .01 and abs(pitches[-1]-target) < .01
+            steps = [a-b for a, b in zip(pitches, pitches[1:])]
+            assert min(steps) > -.0001 and max(steps) < .013
+            largest = max(largest, max(steps))
+            a, b = pair(trial, caps, profile, "wideZSupport")
+            assert a[:edge+288] == b[:edge+288] and a[9000:] == b[9000:]
+            deltas.append(whole(b, edge, 9000)-whole(a, edge, 9000))
+    print(name, "max semitones/frame", largest, "gain effect dB",
+          min(deltas), max(deltas), sum(deltas)/len(deltas), flush=True)
+
+
+def earlier_offset(left, right, notes, curves, phones, smooth=False, *, wide_z=False):
+    # Reproduce the previous 36–60 ms ramp for this comparison only.
+    value = current_offset(left, right, notes, curves, phones, smooth, wide_z=wide_z)
+    if wide_z and right["symbol"] == "z" and value > 1200:
+        return value*continuous._ease((right["endFrame"]-right["startFrame"]-1728)/1152)
+    return value
+
+
+current_offset = continuous._consonant_offset
+
+
+def shorter(output, root, save, name):
+    song = json.loads(melody())
+    events = song["tracks"][0]["clips"][0]["vocalPerformances"][0]["phonemeEvents"]
+    left, z = events[-4:-2]
+    left["duration"] += 36
+    z["start"] += 36
+    z["duration"] -= 36
+    score = encode(song)
+    (output/"short-z.ostf").write_bytes(score)
+    save(score, "short-z", name)
+    job, pcm, states = previous(root/"short-z", 0)
+    caps = job["capabilities"]
+    profile = PROFILES[name]
+    assert states[28]["frame"] == 194550
+    with patch.object(continuous, "_consonant_offset", earlier_offset):
+        control = render(job, caps, profile)
+    before, after = samples(base64.b64decode(control["audio"])), samples(pcm)
+    edge = 194550-job["pcm"]["startFrame"]
+    assert len(before) == len(after) and before[:edge-864] == after[:edge-864]
+    for k in (27, 28, 29):
+        resumed = render(suffix(job, states[k], k), caps, profile)
+        offset = states[k]["frame"]-job["pcm"]["startFrame"]
+        assert base64.b64decode(resumed["audio"]) == pcm[2*offset:]
+    print("short-z", [(span(x, edge), whole(x, edge, edge+2250)) for x in (before, after)], flush=True)
+    compare(output/"short-z.wav", (before, after))
 
 
 def check(output, root):
@@ -117,6 +180,7 @@ def check(output, root):
             assert base64.b64decode(tail["audio"]) == pcm[2*(frame-origin):]
         sweep(job, states, name)
         if name == "extended":
+            shorter(output, root, save, name)
             high = melody(80)
             (output/"descent.ostf").write_bytes(high)
             (output/"descent-lead.json").write_bytes(lead_choices(high))

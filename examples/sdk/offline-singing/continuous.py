@@ -299,10 +299,9 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False, *, wide_
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     offset = 100*(a["midi"]-b["midi"])
     if wide_z and right["symbol"] == "z" and 1200 < offset <= 1800:
-        # Avoid forcing an octave-plus glide into a short consonant.
-        duration = right["endFrame"]-right["startFrame"]
-        weight *= _ease((duration-.036*RATE)/(.024*RATE))
-        return offset*weight
+        # Scaling the excursion leaves the missing interval as a one-sample
+        # jump at onset. Scale time instead (approach is capped at 90 ms).
+        return offset if right["endFrame"]-right["startFrame"] >= RATE*.036 else 0.
     return offset*weight if abs(offset) <= 1200 else 0.
 
 
@@ -4480,7 +4479,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
     if args.wide_z_slide:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez2/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez3/1",
                     wideZSlide=True, wideZSupport=True)
     if args.z_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend2/1", zReleaseLevel=True,
