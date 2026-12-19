@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[二重唱の変奏と編集 · Duet variation and edits · Variación y edición del dúo · 二重唱变奏与编辑](phrase-v8.md)
+
 [日仏混在の二重唱 · Japanese/French duet · Dúo japonés/francés · 日法双语二重唱](phrase-v7.md)
 
 [長音のユニゾン · Held unison · Unísono sostenido · 持续齐唱](held-unison.md)

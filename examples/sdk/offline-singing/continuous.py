@@ -6164,6 +6164,8 @@ if __name__ == "__main__":
                         help="let a short rest retain a gentle pitch approach on a cross-phrase nasal")
     parser.add_argument("--close-phrases", action="store_true",
                         help="scale the release of a sustained vowel to short written rests")
+    bundles.add_argument("--phrase-v8", action="store_true",
+                         help="combine phrase-v7 with short vowel, level and voiced z transitions")
     bundles.add_argument("--phrase-v7", action="store_true",
                          help="combine phrase-v6 with timed vibrato, breath and nasal transitions")
     bundles.add_argument("--phrase-v6", action="store_true",
@@ -6179,6 +6181,12 @@ if __name__ == "__main__":
     bundles.add_argument("--phrase-v1", action="store_true",
                         help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
+    if args.phrase_v8:
+        parser.parse_args("""
+            --phrase-v7 --short-vowels --brief-overlap --vowel-core --brief-nucleus
+            --vowel-rise --vowel-portamento --portamento-balance --fricative-z
+            --z-blend --z-slide --z-entry --z-opening --z-curve --z-anticipation
+        """.split(), namespace=args)
     if args.phrase_v7:
         parser.parse_args("""
             --phrase-v6 --timed-vibrato --final-breath --breath-fade --balanced-breath
