@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFrontJoin": {
+    "branch": "develop",
+    "verifiedCommit": "53148de04cc47d6f61671e4d1c93cf4391dcbc75",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py briefjoin and check_front_join.py",
+    "guide": "examples/sdk/offline-singing/rounded-line.md",
+    "checks": "check_front_join.py passed. 40 equal-pitch i/y edge ranges decreased. MIDI 72 and u controls unchanged. Resume, pitch and edited mix checked. check_rounded_line.py passed on retry after recovering disk space. No listening verdict, third-party or live test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_front_join.py front-demo then probe pitch changes on brief close vowels."
+  },
   "offlineSingingRoundedLine": {
     "branch": "develop",
     "verifiedCommit": "87a55d777c630a9ccb53eac6eba93ea094cef50f",

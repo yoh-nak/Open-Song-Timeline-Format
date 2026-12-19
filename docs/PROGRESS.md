@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 同音高の短い /i/ と /y/ のつながり
+
+develop の 53148de04 で [高音の母音移行](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py briefjoin でMIDI 73以上の同音高の /i/ と /y/ に基音の補強を引き継ぐ。check_front_join.py で2音源、5音高、2音長、前後の計40条件の変動幅が縮小。MIDI 72 と /u/ の対照、音程、再開PCM、差分ミックスを確認。容量不足で中断した check_rounded_line.py は検証用の重複コーラスをハードリンクでまとめて再実行し通過。聴感、他社エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_front_join.py front-demo の短い母音に音程差を付けて測る。
+
 ## 円唇母音の直接合成と短い高音
 
 develop の 87a55d777 で [円唇母音の比較](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の mixed_entries.py --line compact-wide で /y/ を直接扱い、continuous.py の briefcore で短い高音の基音を早めに補強する。check_rounded_line.py とCLIを実行。25 msの /i y u/ をMIDI 74・76・79で測り、9条件で伸ばした母音との倍音振幅の距離が縮小した。再開PCM、コーラス、編集後ミックスの一致を確認。声調、聴感、他社エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rounded_line.py demo から高音の母音移行で音量と音程を測る。
