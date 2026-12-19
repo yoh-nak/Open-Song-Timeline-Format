@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 58750e3fd · musique の /zi/
+
+OSTF 6.0.0 offline-singing/0.2 の[任意設定 --z-opening](../examples/sdk/offline-singing/phrase-v7.md)で7半音下がる /z/ から /i/ へ戻る時間を32→42 msに延長。6レンダー、両検証スクリプト、前版4声部との一致、/z/ 開始点での再開、声帯位相、編集差分、カーブ指定と /za/ の除外を確認。10 ms間の最大音量差は下声で4.425→3.747、4.293→3.533 dB。/i/ 以降は同一。試聴、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_z_opening.py OUT --verify` 後に193200フレームでの /z/ への入りを測る。
+
 ### 2026-12-20 · develop · dcf0fa451 · 日仏二重唱と一括設定
 
 OSTF 6.0.0 offline-singing/0.2 の[合成例](../examples/sdk/offline-singing/phrase-v7.md)に `--phrase-v7` を追加。従来の個別指定と両配役のPCM・再開情報が一致。8レンダーと再検証で compact の未対応9音素、指定代替、先行子音、120→100→80 BPM、下声末尾編集の差分一致を確認。60000フレームの音程差は最大0.093 cent未満。音量合わせした6本を生成。聴感、他社製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_phrase_v7.py OUT --verify` 後に musique の母音から /z/ への接続を測る。

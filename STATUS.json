@@ -1,4 +1,11 @@
 {
+  "offlineSingingZOpening": {
+    "branch": "develop",
+    "verifiedCommit": "58750e3fd679d174bb62154040e0970ece6ac362",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-opening, check_z_opening.py, check_phrase_v7.py and phrase-v7.md. Optional example only.",
+    "checks": "Six renders, both --verify scripts, prior four stems, two mixes and four solo excerpts, /z/ checkpoint resume, pulse phases, edited partial/full, /za/ and bend bypass, CLI dependency and links. Both assignments had lower peak 2/5/10 ms release steps and less than 0.19 dB change in two 4–12 kHz probes. Listening, realtime, conversion and external engines untested.",
+    "next": "Run check_z_opening.py OUT --verify and measure the entry to /z/ from /y/ and /u/ at 193200 with the lower voice in both assignments."
+  },
   "offlineSingingPhraseV7": {
     "branch": "develop",
     "verifiedCommit": "dcf0fa45162e0fd44852115c9c58ca11ea9a6919",
