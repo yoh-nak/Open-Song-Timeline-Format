@@ -1,4 +1,11 @@
 {
+  "offlineSingingReleaseAir": {
+    "branch": "develop",
+    "verifiedCommit": "9b2a4ee1a5d29a8e9ecf38f77292c9dce944a4e8",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_release_air.py, check_release_rates.py and continuous.py",
+    "checks": "18 renders, three baseline WAV byte matches. Current final 110 ms oscillator rise zero in three /i/ cases. Removing both air components leaves PCM estimates up to 3.42 cents. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_air.py held rates air then compare release timbre across vowel and register with oscillator timing fixed"
+  },
   "offlineSingingReleasePitch": {
     "branch": "develop",
     "verifiedCommit": "c648a2207eee110b903b64b0709a7ad43857592e",

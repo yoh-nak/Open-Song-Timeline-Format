@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 語尾の息と声帯振動の分離
+
+develop `9b2a4ee1a5d29a8e9ecf38f77292c9dce944a4e8` の[検証例](../examples/sdk/offline-singing/first-hearing.md)で18回合成し、通常の比較WAVは既存3組とバイト一致。新版の最後110 msの声帯モデルの音程上昇は3例ともゼロ。息を両方除いた波形で最大3.42セントの推定上昇が残るため、この値から息の削減は決めない。試聴未実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_air.py held rates air` の声帯時刻を保ち母音・音域別に語尾の音色を比較する。
+
 ## 2026-12-19 語尾の音程推定
 
 develop `c648a2207eee110b903b64b0709a7ad43857592e` の[比較例](../examples/sdk/offline-singing/first-hearing.md)で /i/ 10組と試聴ページ内のWAVのバイト一致を確認。固定音程24条件の減衰時に最大約6セントの誤差があり、950・1050・1900 msの上昇幅の増減は手法間で不一致。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_pitch.py rates audit` の3組で語尾の息の寄与を分離する。
