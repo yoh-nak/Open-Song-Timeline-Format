@@ -268,7 +268,81 @@ def stop_preview(left, right, jobs):
     return out, changes
 
 
-def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False):
+def _steps(signal, width, *, rises=False):
+    # Worst change in either direction over 5 ms, testing each 1 ms offset.
+    power = [0]
+    for v in signal:
+        power.append(power[-1]+v*v)
+    levels = [10*math.log10(max(1, power[i+width]-power[i]))
+              for i in range(0, len(signal)-width+1, 48)]
+    if rises:
+        # Match both analysis lengths to the same last start, 5 ms after onset.
+        aligned = levels[:41:5]
+        return max(y-x for x, y in zip(aligned, aligned[1:]))
+    return max(abs(x-y) for x, y in zip(levels, levels[5:]))
+
+
+def nasal_motion(left, right, jobs, *, entries=False, stops=False):
+    """Reduce rapid changes in interference inside shared nasal releases."""
+    _aligned(left, right, jobs)
+    if entries:
+        out, _ = nasal_preview(left, right, jobs, include_stops=stops)
+    elif stops:
+        out, _ = stop_preview(left, right, jobs)
+    else:
+        out = [(x+y)//2 for x, y in zip(left, right)]
+    gates = [_anticipations(job, ("m", "n")) for job in jobs]
+    vowels = [vowel_mask(job, len(left)) for job in jobs]
+    changes = []
+    for a, b, symbol in sorted(gates[0] & gates[1]):
+        if not 0 <= a < b <= jobs[0]["pcm"]["frameCount"]:
+            raise ValueError("invalid nasal gate")
+        if b-a < 1680 or any(mask[b:b+1200].count(1) != 1200 for mask in vowels):
+            continue
+        # Keep analysis and correction in the last 35 ms of the consonant.
+        a = b-1680
+        powers = [(0, 0, 0)]
+        for x, y in zip(left[a:b], right[a:b]):
+            xx, yy, total = powers[-1]
+            powers.append((xx+x*x, yy+y*y, total+(x+y)**2))
+
+        def loss(center, half):
+            lo, hi = max(0, center-half), min(1680, center+half)
+            xx, yy, total = (v-u for u, v in zip(powers[lo], powers[hi]))
+            if min(xx, yy, total) < (hi-lo)*100**2:
+                return None
+            return 10*math.log10((xx+yy)/total)
+
+        gains = []
+        for t in range(0, 1681, 48):
+            short, broad = loss(t, 96), loss(t, 480)
+            if short is None or broad is None:
+                break
+            gains.append(max(-1.6, min(1.6, .7*(short-broad))))
+        if len(gains) != 36:
+            continue
+        dry = out[a:b]
+        wet = []
+        for i, v in enumerate(dry):
+            k, frac = divmod(i, 48)
+            g = gains[k]+(gains[k+1]-gains[k])*frac/48
+            edge = min(1., i/240, (1679-i)/144)
+            wet.append(round(v*10**(g*(.5-.5*math.cos(math.pi*edge))/20)))
+        if max(map(abs, wet)) > 32767:
+            continue
+        # Include the unchanged first 25 ms of the vowel in the note-on rise check.
+        tail = out[b:b+1200]
+        if (_steps(dry, 240)-_steps(wet, 240) >= .2
+                and _steps(wet, 960) <= _steps(dry, 960)
+                and all(_steps(wet+tail, n, rises=True) <= _steps(dry+tail, n, rises=True)
+                        for n in (240, 960))):
+            out[a:b] = wet
+            changes.append((symbol, a, b))
+    return out, changes
+
+
+def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False,
+         smooth_nasals=False):
     plan = json.loads((folder / "mix.json").read_bytes())
     n = plan["pcm"]["frameCount"]
     if (plan["format"] != "offline-mix/1" or plan["divisor"] != 2
@@ -278,10 +352,10 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         raise ValueError("expected an aligned two-voice offline-mix/1")
     masks = None
     releases = []
-    if (stop_bursts or nasal_entries) and (vowels_only or phrase_ends):
+    if (stop_bursts or nasal_entries or smooth_nasals) and (vowels_only or phrase_ends):
         raise ValueError("choose consonants or a vowel preview")
     jobs = []
-    if vowels_only or phrase_ends or stop_bursts or nasal_entries:
+    if vowels_only or phrase_ends or stop_bursts or nasal_entries or smooth_nasals:
         from reuse import previous
         stems, masks = [], []
         for i, stem in enumerate(plan["stems"]):
@@ -303,7 +377,10 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
         left, right = [read_stem(folder / f"{i}.wav") for i in range(2)]
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
-    if nasal_entries:
+    if smooth_nasals:
+        result, _ = nasal_motion(left, right, jobs, entries=nasal_entries, stops=stop_bursts)
+        name = "motion"+("-entries" if nasal_entries else "")+("-stops" if stop_bursts else "")+".wav"
+    elif nasal_entries:
         result, _ = nasal_preview(left, right, jobs, include_stops=stop_bursts)
         name = "consonants.wav" if stop_bursts else "nasals.wav"
     elif stop_bursts:
@@ -331,6 +408,8 @@ if __name__ == "__main__":
                         help="recover coincident IPA k/t releases using verified stems")
     parser.add_argument("--nasal-entries", action="store_true",
                         help="ease cancellation inside matched IPA m/n anticipations")
+    parser.add_argument("--smooth-nasals", action="store_true",
+                        help="limit short interference changes at matched nasal releases")
     args = parser.parse_args()
     save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends,
-         stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries)
+         stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries, smooth_nasals=args.smooth_nasals)

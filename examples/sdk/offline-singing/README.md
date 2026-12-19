@@ -30,6 +30,8 @@
 
 [鼻音から母音へ / Oral opening / Apertura oral / 鼻音过渡到元音](oral-opening.md)
 
+[鼻音の重なり / Nasal interference / Interferencia nasal / 鼻音干涉](nasal-motion.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
