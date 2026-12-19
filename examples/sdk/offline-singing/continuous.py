@@ -2323,7 +2323,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         target, next_attenuation = vowels[next_symbol], (0., 0., 0.)
                 elif vowel_ahead and not nasal:
                     target = vowels.get(following["symbol"])
-                    if (caps.get("reattackVowelCore") and incoming_cents and outgoing
+                    if (caps.get("reattackVowelCore") and repeat_in and repeat_out
                             and target and target != source):
                         # Keep the central third on its own vowel tract. Move
                         # both the oral and low support resonances together.
@@ -4363,7 +4363,7 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
     if args.reattack_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore2/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore3/1",
                     reattackCore=True, reattackVowelCore=True)
     if args.brief_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",

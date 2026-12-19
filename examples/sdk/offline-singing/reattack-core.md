@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[同じ高さの三音節 / Equal pitches / Notas del mismo tono / 同音高音节](unison-core.md)
+
 [Engine](continuous.py) · [Example](check_reattack_core.py) · [Short syllables](brief-reattack.md) · [Index](README.md)
 
 ~~~powershell
