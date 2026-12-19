@@ -1,4 +1,11 @@
 {
+  "offlineSingingRestE": {
+    "branch": "develop",
+    "verifiedCommit": "ac9ceb8b863c6f50e47c0a7aa05934788835c057",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --clear-rest-e and check_rest_e.py",
+    "checks": "MIDI 62, 833 ms Japanese/Spanish score, extended and compact. Upper harmonic ratio increased by 5.33 and 5.76 dB at 100–50 ms before rest. Phase, checkpoints, resumed PCM, unaffected gates and 500 ms control verified. RMS-matched comparisons generated, listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_e.py rest-e-demo then test lower pitches and intermediate durations"
+  },
   "offlineSingingPhraseLevel": {
     "branch": "develop",
     "verifiedCommit": "7ccccda18e31ab1f64c3877668a9c55520281a7b",

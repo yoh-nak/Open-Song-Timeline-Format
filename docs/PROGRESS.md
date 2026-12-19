@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 休符前の長い /e/
+
+develop の ac9ceb8b863c6f50e47c0a7aa05934788835c057。[試験と比較音源の作り方](../examples/sdk/offline-singing/rest-e.md)。OSTF 6.0.0、offline-singing/0.2 の例示エンジンで任意の `--clear-rest-e` を追加。日西混在2声の MIDI 62、833 ms の /e/ で、終了100〜50 ms前の高次倍音比が5.33、5.76 dB増加。RMS差は0.2 dB未満。位相、チェックポイント、途中再開、対象外のPCMと500 ms対照を確認。比較WAVとガイドのリンクを確認。聴感、外部エンジン、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_e.py rest-e-demo` の低音域・中間長への展開。
+
 ## 2026-12-19 長い母音のアクセントと語尾
 
 develop `46fbfb123e5e513e9b51cb54e9468f3488a7ae47` · OSTF 6.0.0 offline-singing/0.2 [手順と実測値](../examples/sdk/offline-singing/accent-host.md)。`check_accent_release.py` で2声×3行×2テンポマップを確認。低速6例で冒頭の最大下降量と150 ms以降の再上昇量が縮小。445 ms超は最後の260 msを維持、375 msは旧処理と波形一致。正負20通りのピーク配置、強度0、強度編集時の両声部再利用と全体合成の一致を確認。丸め余裕の最終調整前に `check_accent_host.py` も実行。聴感未評価。次は長音の音色とビブラートの揺れを調べる。
