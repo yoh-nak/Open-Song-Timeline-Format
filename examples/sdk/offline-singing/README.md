@@ -166,7 +166,7 @@
 
 [歌い回しの比較と集計 / Expression trials and scoring / Pruebas de expresión y resultados / 演唱表现盲听与汇总](blind-expression.md)
 
-[初聴の歌詞書き取り / First-hearing transcription / Transcripción inicial / 首次听写](first-hearing.md)
+[初聴の歌詞書き取り / First-hearing transcription / Transcripción inicial / 首次听写](first-hearing.md) · [母音の入り / Vowel onset / Entrada de vocal / 元音起始](check_air_onset.py)
 
 [「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)
 

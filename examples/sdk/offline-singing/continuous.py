@@ -1119,8 +1119,8 @@ def _recover_mi(audio, start, duration, attenuation, rest_weight):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*weight/20)))
 
 
-def _level_s_onset(audio, start, duration, amount=1.):
-    """Lift a weak voiced entry after s without changing the friction or tract state."""
+def _level_voiced_onset(audio, start, duration, amount=1.):
+    """Lift a weak voiced entry without changing the consonant or tract state."""
     ms = RATE//1000
     strength = amount*_ease((duration-20*ms)/(20*ms))
     if not strength:
@@ -3728,6 +3728,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _settle_entry(audio, start-origin, stop-start, brief=caps.get("briefEntry", False))
             if caps.get("airHandoff") and not opening_frames:
                 _ease_air_handoff(audio, start-origin, air_in)
+            if caps.get("airOnsetLevel") and start == note["startFrame"] and not opening_frames:
+                # The checkpoint carries the incoming air span. Use only the
+                # vowel's own samples, within the existing 80 ms lookahead.
+                amount = .75*_ease((air_in-.004*RATE)/(.004*RATE))
+                if amount:
+                    _level_voiced_onset(audio, start-origin, stop-start, amount)
             if (caps.get("palatalILevel") and palatal and history[palatal_index] in (1, 2)
                     and symbol == "i" and start == note["startFrame"]):
                 # Both the generic palatal marker and the dedicated /ɕ/
@@ -3778,7 +3784,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Quick voicing and short s gates can both shorten the ramp.
                 # Cross the full-attack threshold without a level step.
                 amount = 1. if full_attack else _ease((attack-.001*RATE)/(.003*RATE))
-                _level_s_onset(audio, start-origin, stop-start, amount)
+                _level_voiced_onset(audio, start-origin, stop-start, amount)
             if full_attack and caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
                 weight = _sustain_curve_weight(curve, start) if curve else 1.
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
@@ -3961,6 +3967,8 @@ if __name__ == "__main__":
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
     parser.add_argument("--low-air-flow", action="store_true",
                         help="balance low-register breath and periodic excitation")
+    parser.add_argument("--air-onset-level", action="store_true",
+                        help="ease a weak vowel onset after consonant airflow with --settle-entry")
     parser.add_argument("--air-handoff", action="store_true",
                         help="ease a brief dip as residual air gives way to voicing")
     parser.add_argument("--brief-entry", action="store_true",
@@ -4364,6 +4372,8 @@ if __name__ == "__main__":
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
     if args.low_air_flow and not args.air_handoff:
         parser.error("--low-air-flow requires --air-handoff")
+    if args.air_onset_level and not args.settle_entry:
+        parser.error("--air-onset-level requires --settle-entry")
     if args.air_handoff and not args.settle_entry:
         parser.error("--air-handoff requires --settle-entry")
     if args.brief_entry and not args.settle_entry:
@@ -4987,6 +4997,9 @@ if __name__ == "__main__":
     if args.low_air_flow:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-lowairflow/1",
                     lowAirFlow=True)
+    if args.air_onset_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-aironset/1",
+                    airOnsetLevel=True)
     if args.air_handoff:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airhandoff/1",
                     airHandoff=True)

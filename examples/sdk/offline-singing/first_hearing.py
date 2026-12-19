@@ -70,6 +70,13 @@ def audio(x, target):
     return output.getvalue()
 
 
+def command(profile):
+    return supported_lead(profile)+["--nasal-slide", "--nasal-register", "--rest-dynamics",
+                                    "--s-inflection", "--final-breath", "--breath-release",
+                                    "--friction-clock", "--s-flow", "--z-balance",
+                                    "--s-release", "--s-onset-level", "--air-onset-level"]
+
+
 def generate(root, seed=None):
     template = Path(__file__).with_name("first-hearing.html").read_text(encoding="utf8")
     root.mkdir(parents=True, exist_ok=False)
@@ -82,9 +89,7 @@ def generate(root, seed=None):
         (root/f"{i}.ostf").write_bytes(data)
         for profile in profiles:
             folder = root/f"{i}-{profile}"
-            cmd = supported_lead(profile)+["--nasal-slide", "--nasal-register", "--rest-dynamics",
-                                           "--s-inflection", "--final-breath", "--breath-release",
-                                           "--friction-clock", "--s-flow", "--z-balance"]
+            cmd = command(profile)
             run(data, folder, cmd, strict=True)
             job, pcm, _ = previous(folder, 0)
             if job["unsupported"] or job["pcm"]["startFrame"] != 21600 or len(pcm) != 2*65280:

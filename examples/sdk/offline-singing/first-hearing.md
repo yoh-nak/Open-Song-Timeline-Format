@@ -50,3 +50,30 @@ Conserva la carpeta original para evaluar. firstMatch usa las primeras respuesta
 生成到新目录，每位听评者只拿到 A.html 或 B.html 其中一份。每份含八段不同歌词。确认首次回答后该栏只读，重听后可在另一栏输入。空白算作未回答。关闭前保存 hearing.json。刷新会开始新会话。
 
 汇总时保留原目录。firstMatch 统计已确认的首次回答，repeatMatch 统计完整播放至少两次后的回答。全文匹配会统一空格、标点、大小写、全半角和基本假名写法。汉字读音和其他可能正确的写法需人工复核。只记录本页完整播放的次数，无法确定此前是否听过。自然度请[单独评估](blind-expression.md)。
+
+## 母音の入り / Vowel onset / Entrada de vocal / 元音起始
+
+[PCM comparison](check_air_onset.py) · [Engine](continuous.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_air_onset.py hearing comparison
+~~~
+
+| IPA | n | dB before | dB after | lower |
+|---|---:|---:|---:|---:|
+| s | 8 | 10.12 | 7.88 | 8 |
+| t | 12 | 8.15 | 5.91 | 12 |
+| k | 16 | 5.40 | 4.53 | 15 |
+| h | 4 | 5.12 | 5.03 | 2 |
+| p | 4 | 4.56 | 4.14 | 3 |
+
+`--s-release --s-onset-level --air-onset-level` · `--air-onset-level` → requires `--settle-entry` · 48 kHz
+
+**日本語**　初聴の後に比較してください。新しい出力先に、同じ主旋律を旧設定、0.5秒の無音、新設定の順でRMSをそろえて保存します。上記3項目を併用し、新しい補正は息の後の弱い母音の最初の6 msだけを最大4.5 dB持ち上げます。表は母音開始の10 ms前から30 ms後まで、隣り合う5 ms区間のRMS差の絶対値を測り、接続ごとの最大値を平均したものです。112か所中40か所で低下し、残りは同じでした。自然さと聞き取りやすさは未評価です。
+
+**English** · Listen after transcription. A new folder receives RMS-matched leads in the order previous, 0.5 s silence, current. The three options above are combined. The new correction lifts only the first 6 ms of weak vowels after airflow by up to 4.5 dB. From −10 to +30 ms around each vowel, average the largest absolute difference between adjacent 5 ms RMS levels per join. Of 112 joins, 40 decreased and the rest stayed equal. Naturalness and intelligibility remain untested.
+
+**Español** · Escuche después del dictado. La carpeta nueva contiene voces con igual RMS en orden anterior, silencio de 0,5 s y actual. Se combinan las tres opciones indicadas. La nueva eleva hasta 4,5 dB los primeros 6 ms de vocales débiles tras el flujo de aire. Entre −10 y +30 ms respecto al inicio de la vocal se promedia el máximo por unión de las diferencias absolutas entre niveles RMS consecutivos de 5 ms. De 112 uniones, 40 bajaron y las demás quedaron iguales. Falta evaluar naturalidad e inteligibilidad.
+
+**简体中文**　请先听写再试听。新目录中的主唱音频按旧设置、静音 0.5 秒、新设置排列，RMS 已匹配。同时开启以上三项。新增补偿仅将气流后较弱的元音前 6 ms 提升最多 4.5 dB。在元音开始前 10 ms 至开始后 30 ms 内，取相邻 5 ms 窗口的 RMS 电平差绝对值的最大值，再按衔接点求平均。112 处中 40 处降低，其余不变。自然度和清晰度尚未听评。
