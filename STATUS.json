@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhaseAudit": {
+    "branch": "develop",
+    "verifiedCommit": "4647d61d3f9731406558eb62be9aa93fa11e4cdf",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_nasal_slope.py, check_nasal_crossing.py, check_crossing_range.py, check_nasal_duration.py and phrase-v5.md",
+    "checks": "Ran all four --verify commands on saved fixtures. Previous nasal PCM comparisons used the phase increment one frame late. Corrected slope max 40.218 cents and crossing max 33.095 cents supersede 40.53 and 33.43. Same improvement decisions. Four ordered SHA-256 comparisons covered 96 WAVs without byte changes. Links and git diff --check passed. No engine change or listening test.",
+    "next": "Inspect examples/sdk/offline-singing/check_stop_air.py and wind_song.py. Measure the transition from sustained voicing through stop closure and release in connected singing with the current phrase settings."
+  },
   "offlineSingingOpenBridge": {
     "branch": "develop",
     "verifiedCommit": "2adbe59ea912027262c54947252fc5af3e0d5cca",

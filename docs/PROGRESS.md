@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 鼻音の位相参照を訂正
+
+develop 4647d61d3f9731406558eb62be9aa93fa11e4cdf · OSTF 6.0.0 offline-singing/0.2
+
+[比較表](../examples/sdk/offline-singing/phrase-v5.md) の鼻音4試験は位相更新後に出力されるフレームを基準に再測定。以下の履歴の旧数値よりこの訂正を優先する。check_nasal_slope.py の最大差40.53 → 40.218セント、check_nasal_crossing.py は33.43 → 33.095。check_crossing_range.py の24条件のRMSは23.877 → 23.337、追加14条件中2件は冒頭の差が増加。check_nasal_duration.py は補正対象20条件の改善と対照26条件の不変を再確認。4本の --verify、実際の移動音程のフレーム照合、リンク、git diff --check を実行。各試験のWAV 24本をパス順に連結したSHA-256が再測定前後ですべて一致。合成器変更と試聴評価はなし。次は `Get-Content examples/sdk/offline-singing/check_stop_air.py` で持続母音と破裂音の接続試験を確認する。
+
 ## 2026-12-20 · 母音境界の音量と息の寄与
 
 develop 2adbe59ea912027262c54947252fc5af3e0d5cca · OSTF 6.0.0 offline-singing/0.2
