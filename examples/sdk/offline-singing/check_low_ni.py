@@ -53,11 +53,11 @@ def observe(request, cap, name):
     return result, phases
 
 
-def cycle_steps(pcm, phases):
+def cycle_steps(pcm, phases, edge=EDGE):
     wave = samples(pcm)
     peaks = []
     for offset in (0, .25, .5, .75):
-        edges = [i for i in range(EDGE-2600, EDGE+1200)
+        edges = [i for i in range(edge-2600, edge+1200)
                  if (phases[i]-offset)%1 < (phases[i-1]-offset)%1]
         levels = [20*math.log10(rms(wave[a:b])) for a, b in zip(edges, edges[1:])]
         peaks.append(max(abs(a-b) for a, b in zip(levels, levels[1:])))

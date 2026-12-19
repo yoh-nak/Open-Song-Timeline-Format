@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[「なみのね、me mece」の接続 / Japanese and Spanish releases / Enlaces en japonés y español / 日西混合发音](wave-release.md)
+
 [Example](check_low_ni.py) · [Engine](continuous.py) · [Score and timing](linked-nasals.md) · [Index](README.md)
 
 ~~~powershell

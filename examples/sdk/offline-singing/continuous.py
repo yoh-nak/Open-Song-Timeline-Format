@@ -2171,6 +2171,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # of closed articulation and preserving the authored vowel boundary.
         open_pair = opening and (
             (caps.get("oralOpening") and symbol in ("m", "n") and next_symbol in ("a", "o"))
+            or (caps.get("midFrontOpening") and symbol in ("m", "n") and next_symbol == "e")
             or (caps.get("miOpening") and symbol == "m" and next_symbol == "i")
             or (caps.get("niOpening") and symbol == "n" and next_symbol == "i"))
         gradual_opening = (open_pair and stop == note["startFrame"]
@@ -2643,7 +2644,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         # covariance of both banks in the denominator.
                         if right_power > left_power > 0:
                             smooth_goal = left_power*(right_power/left_power)**weight
-                            if next_symbol == "i":
+                            if next_symbol in ("i", "e"):
                                 # Keep the original dB ramp at short gates even when
                                 # more cycles are requested than the nasal can fit.
                                 nominal = NI_OPENING if ni else ORAL_OPENING
@@ -3207,6 +3208,8 @@ if __name__ == "__main__":
                         help="open a supported pre-note IPA n gradually into i")
     parser.add_argument("--mi-opening", action="store_true",
                         help="open a supported pre-note IPA m gradually into i")
+    parser.add_argument("--mid-front-opening", action="store_true",
+                        help="open pre-note IPA m/n gradually into e")
     parser.add_argument("--oral-opening", action="store_true",
                         help="open pre-note IPA m/n gradually into a/o")
     parser.add_argument("--nasal-balance", action="store_true", help="balance shared energy as m or n opens into a vowel")
@@ -3438,6 +3441,8 @@ if __name__ == "__main__":
         parser.error("--ni-opening requires --nasal-balance and --nasal-n-support")
     if args.mi_opening and not (args.nasal_balance and args.nasal_register):
         parser.error("--mi-opening requires --nasal-balance and --nasal-register")
+    if args.mid_front_opening and not args.nasal_balance:
+        parser.error("--mid-front-opening requires --nasal-balance")
     if args.oral_opening and not args.nasal_balance:
         parser.error("--oral-opening requires --nasal-balance")
     if args.nasal_balance and not (args.nasal_blend and (args.nasal_m or args.nasal_n)):
@@ -3680,6 +3685,10 @@ if __name__ == "__main__":
     if args.mi_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-miopening/1",
                     miOpening=True, timing=dict(caps["timing"], lookaheadFrames=max(
+                        ORAL_OPENING, caps["timing"]["lookaheadFrames"])))
+    if args.mid_front_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-midfrontopening/1",
+                    midFrontOpening=True, timing=dict(caps["timing"], lookaheadFrames=max(
                         ORAL_OPENING, caps["timing"]["lookaheadFrames"])))
     if args.oral_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-oralopening/1",
