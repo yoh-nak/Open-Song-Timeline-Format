@@ -538,7 +538,7 @@ MIDI 56 · extended · off → on · `sources/lead.wav`, `sources/duet.wav` · p
 
 ### 息から母音へ / Aspirated entries / Entradas aspiradas / 送气与元音衔接
 
-[continuous.py](continuous.py) · `--long-air-blend` + `--air-onset-level` · `-longair2/1` · [check_long_air.py](check_long_air.py)
+[continuous.py](continuous.py) · `--long-air-blend` + `--air-onset-level` · `-longair3/1` · [check_long_air.py](check_long_air.py)
 
 ```sh
 python examples/sdk/offline-singing/check_long_air.py long-air
@@ -576,3 +576,21 @@ python examples/sdk/offline-singing/check_long_air.py long-air
 **Español** · Desde el inicio de la consonante se varía la fase en cuartos de ciclo. El máximo anterior bajó en las 32 comparaciones. En 16 pruebas adicionales se sustituyó directamente la vocal por /e/ o /u/, bajando la voz principal y subiendo la grave dos semitonos con fases de ⅛ y ⅝ de ciclo. No se evaluaron la conversión de texto ni la escucha.
 
 **简体中文**　从辅音起点起以四分之一周期为步长改变声门波形的读出相位，32 组的最大差值均减小。另 16 组直接替换为 IPA /e/ 或 /u/，主声部降低两个半音，低声部升高两个半音，相位为 ⅛ 和 ⅝ 周期。尚未评估歌词转换和听感。
+
+### 速い歌詞と強弱 / Fast phrases / Frases rápidas / 快速乐句
+
+[check_fast_air.py](check_fast_air.py) · `python examples/sdk/offline-singing/check_fast_air.py fast-air` → `fast-air/metrics.json`, `fast-air/4-160-extended/duet.wav`
+
+| BPM at vowel | ms | off → -longair2 → -longair3 (dB) | ↓ / 8 |
+|---|---:|---:|---:|
+| 240 | 58.33 | 5.85 → 5.85 → 5.52 | 7 |
+| 200 | 70 | 7.86 → 7.61 → 5.19 | 8 |
+| 160 | 87.5 | 7.79 → 6.43 → 6.32 | 8 |
+
+**日本語**　息を短くする前の長さで音量補正を決める。息が12〜15 ms、母音が50〜70 msで補正を徐々に強める。160→200、200→240、240→160 BPMで /ha/ とテンポ変更をまたぐ /ho/ を合成。表は前節の最大RMS差の平均。旧版は過去の測定。↓ は設定なしと比べて縮小した数。extended の主声部 /ha/ で6.18→6.20 dB。フレーズ全体のRMS差は最大0.07 dB以内、7母音の最大・最小RMSの差の変動は0.41 dB以内。全例で母音からの再開結果が一致。WAVは音量を合わせて設定なし→新版。聴感未評価。
+
+**English** · Set gain from the incoming air span before shortening. Ramp gain control over 12–15 ms of air and 50–70 ms of vowel. Render /ha/ and a tempo-straddling /ho/ with 160→200, 200→240 and 240→160 BPM. Mean of the preceding maximum RMS steps, including historical revision 2. ↓ counts reductions from off. Extended lead /ha/ rose from 6.18 to 6.20 dB. Whole-phrase RMS changed by at most 0.07 dB and the range of seven vowel levels by at most 0.41 dB. All vowel resumes matched. Matched WAV order is off then current. Listening pending.
+
+**Español** · El ajuste usa la duración del aire antes de acortarlo y crece entre 12 y 15 ms de aire y entre 50 y 70 ms de vocal. Se sintetizaron /ha/ y /ho/ sobre el cambio de tempo a 160→200, 200→240 y 240→160 BPM. Media de los máximos anteriores, incluida la revisión histórica 2. ↓ cuenta reducciones frente al ajuste desactivado. En /ha/ principal de extended subió de 6,18 a 6,20 dB. El RMS de la frase varió como máximo 0,07 dB y el rango de las siete vocales 0,41 dB. Todas las reanudaciones coincidieron. WAV nivelado sin ajuste y luego con él. Falta la escucha.
+
+**简体中文**　按缩短前的气流时长决定增益补偿，在气流 12–15 ms、元音 50–70 ms 范围内渐强。以 160→200、200→240 和 240→160 BPM 合成 /ha/ 及跨越变速点的 /ho/。表中为上节最大 RMS 差的平均值，含旧版历史数据。↓ 为相对关闭时减小的数量。extended 主声部 /ha/ 从 6.18 增至 6.20 dB。整句 RMS 变化不超过 0.07 dB，七个元音的音量极差变化不超过 0.41 dB。从元音起点续合成的结果均一致。WAV 已匹配音量，先关后开。尚未听评。

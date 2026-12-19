@@ -2101,6 +2101,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 (sa1, sb1, sc1), (sa2, sb2, sc2), (sa3, sb3, sc3) = coefficients(vowels[right["symbol"]])
                 ry1 = ry2 = rz1 = rz2 = rw1 = rw2 = 0.
         air_in = min(history[2], (stop-start)//2) if air_phones and symbol in vowels else 0
+        incoming_air = air_in
         air_balance = 0.
         if caps.get("quickVoicing") and (air_in or breath):
             # Shorten only the incoming air as the gate narrows. Keep a soft
@@ -3067,11 +3068,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 brief_gain = _brief_z_gain(note["midi"]+history[-1]/100, stop-start)
         # Use only the air span stored at the boundary, including on resume.
         # Short stop releases and marked palatal openings retain their timing.
-        long_air = 0.
-        if (caps.get("longAirBlend") and air_in > .012*RATE and not opening_frames
+        long_air = air_shape = 0.
+        if (caps.get("longAirBlend") and incoming_air > .012*RATE and not opening_frames
                 and curve is None and event.get("namespace") is None
                 and start == note["startFrame"] and stop <= note["endFrame"]):
             long_air = _ease((air_in-.012*RATE)/(.006*RATE))*_ease((stop-start-.060*RATE)/(.030*RATE))
+            # Quick voicing shortens the air crossfade. Use the original
+            # incoming span for level control without moving the crossover.
+            air_shape = _ease((incoming_air-.012*RATE)/(.003*RATE))*_ease((stop-start-.050*RATE)/(.020*RATE))
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -3868,10 +3872,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 amount = .75*_ease((air_in-.004*RATE)/(.004*RATE))
                 if amount:
                     _level_voiced_onset(audio, start-origin, stop-start, amount)
-                if long_air:
+                if air_shape:
                     steady = min(stop-glide, swell_end-max(ending, release, rest_taper))-start
                     if steady >= .050*RATE:
-                        _shape_air_entry(audio, start-origin, long_air*_ease((steady-.050*RATE)/(.010*RATE)))
+                        _shape_air_entry(audio, start-origin, air_shape*_ease((steady-.050*RATE)/(.010*RATE)))
             if (caps.get("palatalILevel") and palatal and history[palatal_index] in (1, 2)
                     and symbol == "i" and start == note["startFrame"]):
                 # Both the generic palatal marker and the dedicated /ɕ/
@@ -5177,7 +5181,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-aironset/1",
                     airOnsetLevel=True)
     if args.long_air_blend:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-longair2/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-longair3/1",
                     longAirBlend=True)
     if args.air_handoff:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airhandoff/1",

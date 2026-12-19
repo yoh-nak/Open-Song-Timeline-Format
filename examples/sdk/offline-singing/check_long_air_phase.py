@@ -11,7 +11,7 @@ from check_long_air import PROFILES, compare, encode, levels, previous, render, 
 def trial(args):
     root, output, i, k, name, voice, q, vowel = args
     job, pcm, states = previous(root/f"{i}-{name}-on", voice)
-    assert "-longair2" in job["capabilities"]["engineId"]
+    assert "-longair3" in job["capabilities"]["engineId"]
     part = suffix(job, states[k-1], k-1)
     if vowel:
         # Synthetic IPA probes only. Leave the source score and snapshots intact.
