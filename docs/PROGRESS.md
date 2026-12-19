@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 · 言語の切り替わりと短い休符
+
+develop の 8ed199ab4 で OSTF 6.0.0 / offline-singing/0.2 の[日西混在の比較例](../examples/sdk/offline-singing/bilingual-gaps.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_bilingual_gaps.py gap-demo`。2声部と2プロファイルで休符0、2.5、10、20、40、80ミリ秒を測定。10ミリ秒の休符で直前10ミリ秒のRMSは2.75〜5.20 dB増加し、休符の無音と後続子音は不変。別フレーズ、カーブ、位相、16か所の再開、4本のWAV再現、引数とリンクを確認。聴感、他言語、外部製品、変換、リアルタイムは未検証。次はより長い混在言語のフレーズで連続する単語と区切りを比較する。
+
 ## 2026-12-19 · 休符を挟む「させ」の摩擦音
 
 develop の 586c0097e で OSTF 6.0.0 / offline-singing/0.2 の[摩擦音の比較例](../examples/sdk/offline-singing/repeated-s.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_repeated_s.py repeated-demo`。既存の --friction-clock で波形の反復が解消し、--s-flow で中央部の5ミリ秒RMSの最大変動幅が主声1.76→1.31 dB、下声1.90→1.67 dBに縮小。2プロファイル、休符、短音、16か所の再開、8本のWAV再現、引数とリンクを確認。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は短い隙間を含む混在言語のフレーズを検証する。
