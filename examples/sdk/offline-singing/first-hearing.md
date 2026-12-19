@@ -322,3 +322,33 @@ python examples/sdk/offline-singing/check_sung_n.py sung-n
 **Español** · Cuatro frases en japonés y español conservan las notas y el tempo con dos perfiles. Se prueban transiciones de 40, 47 y 35 ms en la voz inferior y en la mezcla de −5 a +40 ms. El salto máximo no debe aumentar en ventanas de 5 ms y puede aumentar hasta 0,1 dB en las de 1 ms. Si ninguna pasa, se conserva el ajuste de la vocal. Cambiaron 11 /ni/ entre 28 entradas /n/. Compare `0-extended-preview/nasal-compare.wav`. El salto de la mezcla a 5 ms no cambió. Falta la escucha.
 
 **简体中文**　四个日西混合短句使用相同的音符和速度，以两种声线合成。在元音起点前 5 ms 至后 40 ms 的下声部和混音中依次测试 40、47、35 ms 渐变。5 ms 窗口的最大电平差不得增加，1 ms 窗口允许最多增加 0.1 dB。若均不通过，保留仅调整元音的版本。28 处 /n/ 中有 11 处 /ni/ 改变。对比文件为 `0-extended-preview/nasal-compare.wav`。混音的 5 ms 电平差未变，尚未听评。
+
+### モノ互換のステレオ試聴 / Stereo preview / Escucha estéreo / 立体声试听
+
+[Host](octave_preview.py) · [Stereo PCM](stereo_preview.py) · [Checks](check_stereo_preview.py) · `selection.json` → `stereo`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/octave_preview.py --thirds-fifths --nasal-focus --stereo-width 0.5 sung-n/0-extended sung-n/0-extended-shift stereo-preview
+python examples/sdk/offline-singing/check_stereo_preview.py sung-n stereo-check
+~~~
+
+~~~text
+48 kHz PCM16 · 21600 → 86880 · 65280 frames
+M = floor((lead + lower) / 2)      L = M + S
+S = trunc(width × (lead − lower) / 2)  R = M − S
+(L + R) / 2 = M
+~~~
+
+| Mean peak 5 ms step (dB) | n | Mono | Stereo (0.5) |
+|---|---:|---:|---:|
+| /n/ | 28 | 6.13 | 3.11 |
+| Adjusted /ni/ | 11 | 7.82 | 3.74 |
+
+**日本語**　上で作った `sung-n` を使います。幅は0（中央）から1（主旋律が左、下声が右）。省略時は従来のモノのみです。`stereo.wav` は時刻を動かさず、左右の平均で選択中のモノに戻ります。`stereo-compare.wav` は左右同じモノ、0.5秒無音、RMSをそろえたステレオの順です。表は母音開始の5 ms前から40 ms後まで、左右の平均パワーを使った測定です。8音源の全522,240フレームでモノ復元が一致しました。モノの揺れは残ります。聴感は未評価です。
+
+**English** · Use the preceding `sung-n` renders. Width ranges from 0 (center) to 1 (lead left, lower right). Omit it for mono only. `stereo.wav` keeps timing and averages exactly to the active mono mix. `stereo-compare.wav` plays dual mono, 0.5 s silence and RMS-matched stereo. The table uses mean channel power from −5 to +40 ms around vowel onset. All 522,240 frames across eight files folded back exactly. Mono fluctuations remain. Listening is pending.
+
+**Español** · Use los archivos de `sung-n`. La anchura va de 0 (centro) a 1 (principal izquierda, inferior derecha). Si se omite, solo se genera mono. `stereo.wav` mantiene los tiempos y el promedio de los canales recupera la mezcla mono. `stereo-compare.wav` contiene mono duplicado, 0,5 s de silencio y estéreo con RMS igualado. La tabla usa la potencia media de los canales entre −5 y +40 ms del inicio de la vocal. Los 522 240 fotogramas de ocho archivos se recuperaron exactamente. La fluctuación mono persiste. Falta la escucha.
+
+**简体中文**　使用上面的 `sung-n` 音频。宽度从 0（居中）到 1（主唱左、下声部右），省略时仅输出单声道。`stereo.wav` 保持原时刻，左右平均可精确还原当前单声道混音。`stereo-compare.wav` 依次播放双路相同的单声道、0.5 秒静音、RMS 匹配的立体声。表中以元音开始前 5 ms 到开始后 40 ms 的双声道平均功率测量。8 个文件共 522,240 帧全部准确还原。单声道的起伏仍然存在，尚未听评。

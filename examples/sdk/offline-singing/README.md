@@ -168,7 +168,7 @@
 
 [初聴の歌詞書き取り / First-hearing transcription / Transcripción inicial / 首次听写](first-hearing.md) · [母音の入り / Vowel onset / Entrada de vocal / 元音起始](check_air_onset.py) · [/s/ → 母音 / vowel / vocal / 元音](check_s_tract.py) · [/se/ の起音 / onset / inicio / 起音](check_s_rise.py) · [息と音程 / Breath and pitch / Aire y afinación / 气息与音高](check_phrase_contour.py)
 
-[オクターブの二声試聴 / Octave preview / Doblaje a la octava / 八度叠唱](octave_preview.py) · [検証 / Checks / Pruebas / 验证](check_octave_contour.py) · [3度と5度 / Thirds and fifths / Terceras y quintas / 三度与五度](check_thirds_fifths.py) · [主旋律の試聴 / Lead focus / Realce / 突出主唱](check_lead_focus.py) · [鼻音 / Nasals / Nasales / 鼻音](check_nasal_focus.py) · [歌唱した /n/ / Sung /n/ / Canto con /n/ / 合成 /n/](check_sung_n.py) · [手順 / Guide / Guía / 指南](first-hearing.md)
+[オクターブの二声試聴 / Octave preview / Doblaje a la octava / 八度叠唱](octave_preview.py) · [検証 / Checks / Pruebas / 验证](check_octave_contour.py) · [3度と5度 / Thirds and fifths / Terceras y quintas / 三度与五度](check_thirds_fifths.py) · [主旋律の試聴 / Lead focus / Realce / 突出主唱](check_lead_focus.py) · [鼻音 / Nasals / Nasales / 鼻音](check_nasal_focus.py) · [歌唱した /n/ / Sung /n/ / Canto con /n/ / 合成 /n/](check_sung_n.py) · [ステレオ / Stereo / Estéreo / 立体声](check_stereo_preview.py) · [手順 / Guide / Guía / 指南](first-hearing.md)
 
 [「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)
 

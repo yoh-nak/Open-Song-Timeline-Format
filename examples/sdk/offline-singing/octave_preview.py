@@ -10,6 +10,7 @@ from check_palatal_flow import compare, samples
 from check_pulse_phase import measure
 from duet_preview import VOWELS, _anticipations, vowel_mask
 from reuse import previous
+from stereo_preview import save_stereo
 from unison_balance import band_levels, band_shift
 from unison_mix import settings
 
@@ -248,18 +249,22 @@ def write_mix(path, x):
         stream.writeframes(struct.pack(f"<{len(x)}h", *x))
 
 
-def save(base, candidate, output, *, harmony=False, lead_focus=False, nasal_focus=False):
+def save(base, candidate, output, *, harmony=False, lead_focus=False, nasal_focus=False,
+         stereo_width=None):
+    if stereo_width is not None and not 0 <= stereo_width <= 1:
+        raise ValueError("stereo width must be between zero and one")
     mixes, report = select(base, candidate, harmony=harmony)
     output.mkdir(parents=True, exist_ok=False)
     x = mixes[report["selected"]]
     write_mix(output/"selected.wav", x)
-    if lead_focus or nasal_focus:
+    if lead_focus or nasal_focus or stereo_width is not None:
         folder = candidate if report["selected"] else base
         a, b = [previous(folder, k) for k in range(2)]
         if (a[0]["requestId"] != report["lead"]
                 or b[0]["requestId"] != report["takes"][report["selected"]]["requestId"]):
             raise ValueError("stems changed after phase selection")
-        lead = samples(a[1])
+        lead, low = samples(a[1]), samples(b[1])
+    if lead_focus or nasal_focus:
         low, report["leadFocus"] = focus((a[0], b[0]), lead, samples(b[1]))
         focused = [(u+v)//2 for u, v in zip(lead, low, strict=True)]
         write_mix(output/"focused.wav", focused)
@@ -269,6 +274,9 @@ def save(base, candidate, output, *, harmony=False, lead_focus=False, nasal_focu
             linked = [(u+v)//2 for u, v in zip(lead, low, strict=True)]
             write_mix(output/"nasal.wav", linked)
             compare(output/"nasal-compare.wav", (focused, linked))
+    if stereo_width is not None:
+        mono = "nasal.wav" if nasal_focus else "focused.wav" if lead_focus else "selected.wav"
+        report["stereo"] = save_stereo(output, lead, low, stereo_width, mono, report["startFrame"])
     compare(output/"compare.wav", mixes)
     (output/"selection.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     return report
@@ -283,8 +291,11 @@ if __name__ == "__main__":
                         help="also preview gentle lower-voice attenuation on dominant vowels")
     parser.add_argument("--nasal-focus", action="store_true",
                         help="include lead focus and a second mix fading from shared loud m/n entries")
+    parser.add_argument("--stereo-width", type=float,
+                        help="also write a mono-compatible stereo mix, 0 centered to 1 separated")
     for key in ("base", "candidate", "output"):
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
     save(args.base, args.candidate, args.output, harmony=args.thirds_fifths,
-         lead_focus=args.lead_focus, nasal_focus=args.nasal_focus)
+         lead_focus=args.lead_focus, nasal_focus=args.nasal_focus,
+         stereo_width=args.stereo_width)
