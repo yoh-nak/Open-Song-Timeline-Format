@@ -290,7 +290,7 @@ def _rest_nasal_offset(left, right, notes, curves, vowels, nasals):
             *_ease((RATE//4-end+start)/(.030*RATE)))
 
 
-def _consonant_offset(left, right, notes, curves, phones, smooth=False):
+def _consonant_offset(left, right, notes, curves, phones, smooth=False, *, wide_z=False):
     if left["resolvedNoteId"] in curves or right["resolvedNoteId"] in curves:
         return 0.
     weight = _consonant_weight(left, right, notes, phones, smooth)
@@ -298,6 +298,11 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False):
         return 0.
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     offset = 100*(a["midi"]-b["midi"])
+    if wide_z and right["symbol"] == "z" and 1200 < offset <= 1800:
+        # Avoid forcing an octave-plus glide into a short consonant.
+        duration = right["endFrame"]-right["startFrame"]
+        weight *= _ease((duration-.036*RATE)/(.024*RATE))
+        return offset*weight
     return offset*weight if abs(offset) <= 1200 else 0.
 
 
@@ -2319,7 +2324,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 phone = following["symbol"]
                 smooth = tap_smooth if phone == "ɾ" else (
                     voiced_smooth or phone in voiced_tracts or phone in semivowels)
-                carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth)
+                carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth,
+                                          wide_z=caps.get("wideZSlide"))
                 short_nasal = short_nasals and phone in ("m", "n")
                 if phone in curved_phones and (short_nasal or curve or following["resolvedNoteId"] in curves):
                     carry, bend_arrival = _pre_note_bend(
@@ -2387,6 +2393,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             into_z = round(255*_ease((duration-.020*RATE)/(.032*RATE)))/255
                         else:
                             into_z = duration >= RATE*36//1000
+                        if caps.get("wideZSlide") and carry > 1200 and symbol == "u":
+                            # Do not sweep the low second resonance of /u/
+                            # across a harmonic on the way to the /z/ tract.
+                            blend_vowels = True
+                            next_attenuation = (0., 0., 0.)
+                            left_power = right_power = cross_power = 0.
+                            blend_amount = _ease((carry-1200)/100.)
                 elif (next_symbol in semivowels and event.get("namespace") is None
                       and following.get("namespace") is None):
                     transition = min(RATE*25//1000, (stop-start)//2)
@@ -3434,7 +3447,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 jet_power += sample*sample
             if into_z and frame >= stop-transition:
                 # Start closing the tract during the final vowel resonance change.
-                sample *= 1 - .27*into_z*_ease((frame-stop+transition+1)/transition)
+                depth = .27
+                if caps.get("wideZSlide") and carry > 1200:
+                    depth -= .18*_ease((carry-1200)/100.)
+                sample *= 1 - depth*into_z*_ease((frame-stop+transition+1)/transition)
             if voiced_z and frame < stop:
                 # Ease only the periodic component. Friction keeps its own clock.
                 if z_blend:
@@ -3444,6 +3460,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     closure = min(close, (1 - .34**opening)/.66 if opening < 1 else 1.)
                 else:
                     closure = _ease(min((frame-start+1)/rise, (stop-frame)/fall))
+                if caps.get("wideZSlide") and approach and history[-1] > 1200:
+                    # Retain voicing through the dip while the fundamental
+                    # travels towards the low resonance. Leave friction alone.
+                    support_z = _ease((history[-1]-1200)/100.)*_ease((stop-1-frame)/(RATE*.022))
+                    attack = 1-_ease((frame-start)/(RATE*.018))
+                    lift_z = .18*attack+.21*(1-attack)*_ease((hz-330.)/135.)
+                    closure = max(0., closure-support_z*lift_z/.66)
                 sample *= 1 - .66*closure
             if (symbol == "s" or voiced_z) and frame < end:
                 if friction_clock:
@@ -3980,6 +4003,8 @@ if __name__ == "__main__":
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor fricative, affricate and stop noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
+    parser.add_argument("--wide-z-slide", action="store_true",
+                        help="extend plain descending z approaches through 18 semitones")
     parser.add_argument("--z-slide", action="store_true",
                         help="connect uncurved pitches across a leading voiced z")
     parser.add_argument("--z-blend", action="store_true",
@@ -4139,6 +4164,8 @@ if __name__ == "__main__":
         parser.error("--friction-clock requires --glottal")
     if args.voiced_smooth and not (args.nasal_slide or args.z_slide):
         parser.error("--voiced-smooth requires --nasal-slide or --z-slide")
+    if args.wide_z_slide and not (args.z_slide and args.z_blend and args.glottal):
+        parser.error("--wide-z-slide requires --z-slide, --z-blend and --glottal")
     if args.z_slide and not args.fricative_z:
         parser.error("--z-slide requires --fricative-z")
     if args.fricative_z and not args.glottal:
@@ -4446,6 +4473,9 @@ if __name__ == "__main__":
     if args.z_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zslide/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
+    if args.wide_z_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widez/1",
+                    wideZSlide=True)
     if args.z_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend2/1", zReleaseLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))

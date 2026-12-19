@@ -210,3 +210,31 @@ English · Listen to the first vowel in “musique”. Optional --rounded-level 
 Español · Escucha la primera vocal de «musique». La opción --rounded-level requiere --glottal. Refuerza hasta 4 dB las vocales agudas débiles /y/ y /u/ antes de aplicar la dinámica de frase. Conserva las vocales de hasta 50 ms y los 16 ms de cada extremo. Cambiar la opción invalida la caché. La tabla muestra la separación mínima posterior y el cambio máximo por vocal redondeado hacia arriba. Compact sustituye /y/ por /u/. Falta evaluar la inteligibilidad.
 
 简体中文 · 请比较“musique”的第一个元音。可选参数 --rounded-level 需要 --glottal。它在应用乐句强弱之前为偏弱的高音 /y/ 和 /u/ 最多增加 4 dB，时长不超过 50 毫秒的元音及两端各 16 毫秒保持不变。切换参数会使旧缓存失效。表中列出处理后两元音的最小距离和同一元音处理前后的最大变化（向上取整）。Compact 用 /u/ 代替 /y/。尚未听评可懂度。
+
+### mu ↘ sique · [check_wide_z.py](check_wide_z.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_wide_z.py wide-z-demo
+~~~
+
+~~~text
+wide-z.ostf + lead.json · 48 kHz · 120 → 100 → 80 BPM
+frame              187800        193200        195000        196800
+                    | y or u      | z                          | i
+oscillator MIDI      76             76     ↘     69      ↘       62
+/z/ at 3.575 s (control) and 8.485 s (--wide-z-slide) · RMS matched
+8 ms RMS range · 2 ms hop · dB                   4–12 kHz power share
+                    onset ±12 ms   whole ±12 ms  20–40 ms into /z/
+extended.wav        8.315→2.026    8.741→8.891   10.72%→10.07%
+compact-wide.wav    8.218→3.129    8.511→8.815   10.74%→10.13%
+compact.wav         7.809→1.289    8.517→8.573   10.78%→ 9.91%
+~~~
+
+日本語 · 「musique」の /z/ で音程が下がる箇所を聴き比べます。任意の --wide-z-slide には --glottal、--z-slide、--z-blend が必要です。カーブのない隣接音で13〜18半音下がるとき、先行する /z/ の長さが36〜60 msの間で移行幅を徐々に広げます。75 msの例では音符の頭で目標音に着きます。旧キャッシュは無効です。3設定の18組すべてで入りの急な変化が減りましたが、/z/ 全体と前後12 msを含めた変動幅は平均で約1 dB増えました。聴感は未評価です。
+
+English · Listen to the descent on /z/ in “musique”. Optional --wide-z-slide requires --glottal, --z-slide and --z-blend. For adjacent uncurved notes descending 13–18 semitones, the excursion grows as the anticipated /z/ lengthens from 36 to 60 ms. The 75 ms example lands at note onset. Old caches expire. The largest onset step fell in all 18 trials across three profiles. Mean range over /z/ including 12 ms on each side rose by about 1 dB. Listening evaluation is pending.
+
+Español · Escucha el descenso en la /z/ de «musique». La opción --wide-z-slide requiere --glottal, --z-slide y --z-blend. Entre notas contiguas sin curvas que bajan de 13 a 18 semitonos, el recorrido aumenta al alargarse la /z/ anticipada de 36 a 60 ms. El ejemplo de 75 ms llega a la altura prevista al inicio de la nota. Caduca la caché anterior. El salto máximo de nivel al inicio bajó en los 18 casos. El rango medio de toda la /z/ con 12 ms a cada lado aumentó cerca de 1 dB. Falta la evaluación auditiva.
+
+简体中文 · 请比较“musique”中 /z/ 的下行。可选参数 --wide-z-slide 需要 --glottal、--z-slide 和 --z-blend。相邻音符无音高曲线且下行 13 至 18 个半音时，提前进入的 /z/ 从 36 延长到 60 毫秒，滑音幅度随之增加。75 毫秒示例在音符起点到达目标音高。旧缓存失效。三种设置的 18 组测试中，起始处的最大音量跳变都减小了。整个 /z/ 加前后各 12 毫秒的平均波动范围增加了约 1 dB。尚未听评。

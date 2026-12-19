@@ -308,6 +308,8 @@
 
 [高い円唇母音の音量 / High rounded vowel levels / Nivel de vocales redondeadas agudas / 高音圆唇元音音量](check_rounded_level.py)
 
+[子音 /z/ での広い下降 / Wide descent on /z/ / Descenso amplio en /z/ / 在 /z/ 上大幅下行](check_wide_z.py)
+
 [拗音の息と声 / Palatal airflow / Aire y voz / 气流与发声](palatal-flow.md)
 
 [ひゃ・ひゅ・ひょ / Palatal opening / Apertura palatal / 硬腭音过渡](opening.md)

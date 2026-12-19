@@ -1,0 +1,128 @@
+"""Measure wide descending /z/ on the same bilingual melody and PCM clock."""
+import base64
+from copy import deepcopy
+from math import log2
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import continuous
+from check_front_join import span
+from check_front_step import pair
+from check_palatal_flow import compare, samples
+from check_sibilant import band_share
+from check_stop_ending import suffix
+from check_upper_n import whole
+from check_wind_fall import melody, slope
+from continuous import PROFILES, render
+from negotiate import run
+from reuse import previous
+from wind_song import connected_singer, lead_choices, supported_lead
+
+
+def trajectory(job, caps, profile):
+    phases = []
+    pulse = continuous.glottal_pulse
+
+    def observe(phase, *args):
+        phases.append(phase)
+        return pulse(phase, *args)
+
+    with patch.object(continuous, "glottal_pulse", observe):
+        render(job, caps, profile)
+    return [69+12*log2(((b-a) % 1)*48000/440) for a, b in zip(phases, phases[1:])]
+
+
+def sweep(job, states, name):
+    part = deepcopy(suffix(job, states[27], 27))
+    part["phonemes"] = part["phonemes"][:3]
+    part["phonemes"][-1]["endFrame"] = 199200
+    part["pcm"]["frameCount"] = 11400
+    caps = job["capabilities"]
+    profile = PROFILES[name]
+    rows = []
+    for interval in (12, 13, 14, 15, 16, 17, 18, 19, -13):
+        part["notes"][16]["midi"] = 62+interval
+        old, new = pair(part, caps, profile, "wideZSlide")
+        if not 13 <= interval <= 18:
+            assert old == new
+            continue
+        pitch = trajectory(part, caps, profile)
+        assert abs(pitch[5398]-62-interval) < .01
+        assert abs(pitch[7199]-62-interval/2) < .01 and abs(pitch[8999]-62) < .01
+        assert max(abs(a-b) for a, b in zip(pitch[5398:9000], pitch[5399:9001])) < .01
+        rows.append([slope(x, 5400) for x in (old, new)]
+                    + [whole(x, 5400, 9000) for x in (old, new)])
+    means = [sum(col)/len(rows) for col in zip(*rows)]
+    print(name, means, "faster changes reduced", sum(r[1] < r[0] for r in rows), flush=True)
+    assert means[1] < .75*means[0]
+    part["notes"][16]["midi"] = 76
+    for kind in ("short", "gap", "bend"):
+        trial = deepcopy(part)
+        left, z = trial["phonemes"][:2]
+        if kind == "short":
+            left["endFrame"] = z["startFrame"] = z["endFrame"]-1440
+        elif kind == "gap":
+            left["endFrame"] -= 48
+        else:
+            note = trial["notes"][16]
+            trial["pitchCurves"].append(dict(id="bend.mu", targetNoteId=note["id"], unit="cents",
+                interpolation="linear", points=[dict(at=5520, frame=note["startFrame"], value=15)]))
+        a, b = pair(trial, caps, profile, "wideZSlide")
+        assert a == b, kind
+
+
+def check(output, root):
+    score = melody()
+    (output/"wide-z.ostf").write_bytes(score)
+    (output/"lead.json").write_bytes(lead_choices(score))
+    prior = None
+    for name in ("extended", "compact-wide", "compact"):
+        cmd = supported_lead(name)+["--nasal-slide", "--nasal-curve", "--nasal-register",
+                                     "--rounded-level", "--wide-z-slide"]
+
+        def save(source, label, reuse=None):
+            return run(source, root/label, connected_singer("compact-wide"), routes={"voice.lead": cmd},
+                       voice_choices={"voice.lead": lead_choices(source)}, strict=True, mix=True,
+                       reuse=root/reuse if reuse else None)
+
+        reports = save(score, name, prior)
+        if prior:
+            assert [r["mode"] for r in reports] == ["full", "reused"]
+            assert previous(root/name, 1)[1] == previous(root/prior, 1)[1]
+        prior = name
+        job, pcm, states = previous(root/name, 0)
+        caps = job["capabilities"]
+        assert caps["wideZSlide"]
+        old = render(job, dict(caps, wideZSlide=False), PROFILES[name])
+        before, after = samples(base64.b64decode(old["audio"])), samples(pcm)
+        origin = job["pcm"]["startFrame"]
+        assert origin == 21600 and len(before) == len(after) == 211680
+        edge = 193200-origin
+        assert before[:edge-864] == after[:edge-864]
+        compare(output/f"{name}.wav", (before, after))
+        measures = [[span(x, edge), slope(x, edge), whole(x, edge, edge+3600),
+                     band_share(x[edge+960:edge+1920])] for x in (before, after)]
+        print(name, measures, flush=True)
+        assert measures[1][1] < measures[0][1] and measures[1][3] > .04
+        for k, frame in ((27, 187800), (28, 193200), (29, 196800)):
+            assert states[k]["frame"] == frame
+            tail = render(suffix(job, states[k], k), caps, PROFILES[name])
+            assert tail["checkpoints"] == states[k:]
+            assert base64.b64decode(tail["audio"]) == pcm[2*(frame-origin):]
+        sweep(job, states, name)
+        if name == "extended":
+            edit = melody(75)
+            modes = save(edit, "edited", name)
+            assert [r["mode"] for r in modes] == ["partial", "reused"]
+            save(edit, "fresh")
+            assert previous(root/"edited", 0) == previous(root/"fresh", 0)
+            assert (root/"edited/mix.wav").read_bytes() == (root/"fresh/mix.wav").read_bytes()
+
+
+if __name__ == "__main__":
+    output = Path(sys.argv[1])
+    output.mkdir(parents=True, exist_ok=False)
+    with TemporaryDirectory() as temp:
+        check(output, Path(temp))
