@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingReattackSupport": {
+    "branch": "develop",
+    "verifiedCommit": "b253a9650b44cf66225ce559afb98938ef06d398",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --reattack-support and check_reattack_support.py",
+    "guide": "examples/sdk/offline-singing/reattack-support.md",
+    "checks": "Five-language IPA fixture, extended and compact. Spanish i to Mandarin y mapped to i. Fundamental dip 30.18 to 8.31 dB. Vibrato reset. Three resumes, partial lead semitone edit and reused harmony matched fresh. Listening quality, pronunciation, automatic readings, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_reattack_support.py mapped-demo then measure adjacent mapped vowels at different pitches with an explicit slide"
+  },
   "offlineSingingCurveVibratoExit": {
     "branch": "develop",
     "verifiedCommit": "c6492ab39167c2f81a04c72eff4cb4daf2052123",
