@@ -3137,10 +3137,24 @@ def render(job, caps=CAPS, vowels=VOWELS):
             settle = min(.090*RATE, extent/2)*(.82+.18*settle_fraction)
             scoop = inflection*(7+11*fresh)
             soften_s = inflection*(1.3-.6*fresh)
+        # An isolated final vowel can grow into vibrato over 400–600 ms.
+        # Do not reinterpret authored bends or a checkpointed tied-note run.
+        cadence = (caps.get("smoothCadence") and not vibrato_join and ending and curve is None
+                   and symbol in vowels and event.get("namespace") is None
+                   and ordinal+1 == len(events) and start == note["startFrame"] == swell_start
+                   and stop == note["endFrame"] == swell_end and not (hold_in or repeat_in)
+                   and stop-start > .400*RATE)
+        if cadence:
+            motion_depth = _ease((stop-start-.400*RATE)/(.200*RATE))
+            if motion is None:
+                motion = _vibrato_window(event, note, None, job["voice"]["id"], short_exit=True)
+                if "vibratoRateHz" in caps:
+                    motion = (motion[0], motion[1], caps["vibratoRateHz"], motion[3])
+                balance = level_vibrato
         air_pitch = fall_pitch = 0.
         if (caps.get("phraseContour") and symbol in vowels and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
-                and stop <= note["endFrame"] and not (hold_in or repeat_in or motion)):
+                and stop <= note["endFrame"] and not (hold_in or repeat_in) and (not motion or cadence)):
             # Keep scored curves, legato slides and sustained vibrato independent.
             # The incoming air span and breath age are checkpointed.
             length = stop-start
@@ -3154,6 +3168,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 fall_span = min(ending, .120*RATE)
                 fall_pitch = 24*room*end_weight*_ease((fall_span-.030*RATE)/(.060*RATE))
         held_release = 0.
+        if cadence:
+            # Blend from the short-note contour without doubling its pitch fall.
+            air_pitch *= 1-motion_depth
+            fall_pitch *= 1-motion_depth
+            relax_span = max(.220*RATE, RATE/motion[2])
         if (caps.get("heldRelease") and motion and ending and curve is None
                 and symbol in vowels and event.get("namespace") is None
                 and ordinal+1 == len(events) and start == note["startFrame"]
@@ -3249,9 +3268,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if fall_pitch:
                 cents -= fall_pitch*_ease(1-(stop-frame)/fall_span)
             if motion:
-                oscillation = motion_depth*_vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
-                if held_release:
-                    oscillation = _release_cents(oscillation, stop-frame, relax_span, held_release)
+                oscillation = _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
+                if cadence:
+                    oscillation = motion_depth*_release_cents(oscillation, stop-frame, relax_span, 1.)
+                else:
+                    oscillation *= motion_depth
+                    if held_release:
+                        oscillation = _release_cents(oscillation, stop-frame, relax_span, held_release)
                 cents += oscillation
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
@@ -4470,6 +4493,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--smooth-cadence", action="store_true",
+                        help="graduate vibrato depth and relax the pitch of the last separate vowel")
     parser.add_argument("--breath-tail", action="store_true",
                         help="ease sustained vowels into breath before a rest")
     parser.add_argument("--falling-no", action="store_true",
@@ -4525,6 +4550,10 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.smooth_cadence and args.vibrato_join:
+        parser.error("--smooth-cadence is for separate vowels and cannot use --vibrato-join")
+    if args.smooth_cadence and not (args.vibrato and args.phrase_dynamics):
+        parser.error("--smooth-cadence requires --vibrato and --phrase-dynamics")
     if args.breath_tail and not (args.gradual_release and args.soft_ending):
         parser.error("--breath-tail requires --gradual-release and --soft-ending")
     if args.falling_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
@@ -5078,6 +5107,8 @@ if __name__ == "__main__":
     if args.rest_nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
+    if args.smooth_cadence:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-smoothcadence/1", smoothCadence=True)
     if args.breath_tail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-breathtail/1", breathTail=True)
     if args.falling_no:
