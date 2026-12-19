@@ -169,10 +169,11 @@ def _protected_match(baseline, scores):
         for a, b in zip(baseline, scores) if a["protected"])
 
 
-def choose_short(folders, *, mixed=False, stops=False):
+def choose_short(folders, *, mixed=False, stops=False, closure=False):
     """Choose a lower take and optionally try one transition at a voiceless stop."""
     if not folders:
         raise ValueError("expected a baseline folder")
+    stops = stops or closure
     mixed = mixed or stops
     stems = []
     rows = []
@@ -207,13 +208,13 @@ def choose_short(folders, *, mixed=False, stops=False):
                   leadRequestId=original["requestId"], lowerRequestId=rows[best]["requestId"],
                   candidates=rows)
     if stops:
-        report["format"] = "stop-unison-selection/1"
-        return _stop_join(jobs, left, stems, result, report)
+        report["format"] = "closure-unison-selection/1" if closure else "stop-unison-selection/1"
+        return _stop_join(jobs, left, stems, result, report, closure=closure)
     return result, report
 
 
-def _stop_join(jobs, left, stems, signal, report):
-    """Try one 4 ms transition inside an aligned voiceless stop, on the lower stem only."""
+def _stop_join(jobs, left, stems, signal, report, *, closure=False):
+    """Try one lower-stem transition inside an aligned voiceless stop, on the lower stem only."""
     rows = report["candidates"]
     current = rows[report["index"]]
     losses = set(current["cancellations"])
@@ -227,8 +228,14 @@ def _stop_join(jobs, left, stems, signal, report):
             continue
         stop = phone["endFrame"]-origin
         start = phone["startFrame"]-origin
-        a = start+(stop-start)*2//3-96
-        b = a+192
+        if closure:
+            # This renderer releases p/t/k no earlier than halfway through the gate.
+            # Keep the entire burst from the outgoing side of the crossfade.
+            b = (start+stop)//2
+            a = b-96
+        else:
+            a = start+(stop-start)*2//3-96
+            b = a+192
         if a < start or b > stop:
             continue
         for i, first in enumerate(rows):
@@ -243,6 +250,8 @@ def _stop_join(jobs, left, stems, signal, report):
                 if best and len(remaining) > best[0][0]:
                     continue
                 x, y = stems[i], stems[j]
+                if closure and any(abs(v) > 32 for stem in (x, y) for v in stem[a:b]):
+                    continue
                 delta = max(abs(x[t]-y[t]) for t in range(a, b))
                 if delta > 16:
                     continue
@@ -272,11 +281,14 @@ def _stop_join(jobs, left, stems, signal, report):
     return signal, report
 
 
-def write_mix(destination, folders, *, short=False, mixed=False, stops=False):
-    mixed = mixed or stops
+def write_mix(destination, folders, *, short=False, mixed=False, stops=False, closure=False):
+    mixed = mixed or stops or closure
     if short and mixed:
         raise ValueError("choose one unison mode")
-    signal, report = choose_short(folders, mixed=mixed, stops=stops) if short or mixed else choose(folders)
+    if short or mixed:
+        signal, report = choose_short(folders, mixed=mixed, stops=stops, closure=closure)
+    else:
+        signal, report = choose(folders)
     destination.mkdir(parents=True, exist_ok=False)
     with wave.open(str(destination / "unison.wav"), "wb") as stream:
         stream.setparams((1, 2, 48000, 0, "NONE", "NONE"))
@@ -290,6 +302,8 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("folders", type=Path, nargs="+")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--closure", action="store_true",
+                       help="crossfade only in a quiet 2 ms window before the stop release")
     modes.add_argument("--stops", action="store_true",
                        help="allow one lower-voice crossfade inside a matching p, t or k")
     modes.add_argument("--mixed", action="store_true",
@@ -297,4 +311,5 @@ if __name__ == "__main__":
     modes.add_argument("--short", action="store_true",
                         help="select a whole take for aligned short unison syllables")
     args = parser.parse_args()
-    write_mix(args.destination, args.folders, short=args.short, mixed=args.mixed, stops=args.stops)
+    write_mix(args.destination, args.folders, short=args.short, mixed=args.mixed,
+              stops=args.stops, closure=args.closure)

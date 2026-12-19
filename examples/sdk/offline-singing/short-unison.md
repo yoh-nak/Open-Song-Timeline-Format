@@ -140,3 +140,37 @@ o-6   … no   | k [4 ms] | a na     ¾ → 5/16 cycles
 **Español** · Usa mixed-demo. Se permite un fundido suave en la voz inferior a dos tercios de una /p t k/ compartida si las 192 diferencias no superan 16 unidades PCM. La mezcla debe respetar los niveles protegidos y reducir cancelaciones sin crear otras ni bajar el mínimo. El informe separa el índice original y los dos usados en el enlace. Hubo tres enlaces en doce casos y nueve PCM idénticos. Las alertas pasaron de cuatro a cero, aunque /o/ en o-2 solo cambió unos 0,11 dB. Faltan la escucha y la prueba de /t/.
 
 **简体中文**　使用上述 mixed-demo。仅在两声部对齐的 /p t k/ 约三分之二处允许下声部平滑交叉淡化一次，192 个采样点的差值均须不超过 16 个 PCM 单位。重新混音后须满足音量保护条件，最低比值不得降低，抵消区间须减少且不能新增。报告分别记录原选择及衔接前后的索引。12 种条件中 3 种发生衔接，另 9 种 PCM 完全相同。标记区间由 4 个减至 0 个，但 o-2 的 /o/ 仅变化约 0.11 dB。尚未验证 /t/ 或听感。
+
+## --closure · 破裂前の接続 / Before release / Antes de la explosión / 爆破前衔接
+
+[Check](check_stop_routes.py) · [CLI](unison_mix.py) · `closure-unison-selection/1` · 48 kHz PCM16
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_stop_routes.py closure-demo
+python examples/sdk/offline-singing/unison_mix.py --closure closure-preview closure-demo/t/0 closure-demo/t/3
+~~~
+
+~~~text
+mi mano、そのたね        /t/                        /a/
+frame              44160   44784   44880          45600
+lower take A         ├─────────┐      │              │
+crossfade                      └─2 ms─┤              │
+lower take B                          └── release ───┴── …
+~~~
+
+| Lead / lower | IPA | Phases | --mixed → --closure (≤ 0.5) | Joins |
+|---|---|---:|---:|---:|
+| extended / compact | t | 8 | 12 → 6 | 4 |
+| compact / extended | t | 8 | 12 → 6 | 4 |
+| extended / compact | m | 8 | 10 → 10 | 0 |
+
+`closure-demo/checks/t-0/compare.wav` · `closure-demo/checks/reverse-0/compare.wav` · RMS matched · `--mixed` → 0.5 s → `--closure`
+
+**日本語**　この作例の合成器は /p t k/ の後半で破裂します。前半末尾の96サンプルで両テイクの下声部が絶対値32以下、差が16以下の場合に限り、上記の保護条件で接続できます。破裂以降は後のテイクと全サンプル一致しました。表は8通りの基準位相にわたる打ち消し区間の延べ数です。「mi mano、そのまま」では接続せず、判定が残りました。別の合成器の破裂位置や自然さは未確認です。
+
+**English** · This example renderer releases /p t k/ in the second half of the gate. Apply the guards above and require the last 96 samples of the first half to have absolute lower-stem values ≤32 in both takes and differences ≤16. All samples from release onward matched the second preview. Counts sum flagged intervals over eight baseline phases. The nasal control “mi mano、そのまま” retained its flags and had no joins. Release timing in other engines and perceived naturalness remain unverified.
+
+**Español** · Este sintetizador produce la explosión de /p t k/ en la segunda mitad del fonema. Además de las condiciones anteriores, las últimas 96 muestras de la primera mitad de ambas voces inferiores deben tener magnitud ≤32 y diferencia ≤16. Desde la explosión, todas las muestras coincidieron con la segunda mezcla. Se suman los intervalos marcados en ocho fases de referencia. En «mi mano、そのまま» no hubo enlaces y persistieron las alertas. No se evaluaron otros motores ni la naturalidad percibida.
+
+**简体中文**　本例合成器在 /p t k/ 的后半段产生爆破音。除上述保护条件外，前半段末尾 96 个采样点的两条低声部波形绝对值均须 ≤32，差值须 ≤16。从爆破开始，所有采样点均与后一混音一致。表中汇总八种基准相位的标记区间数。“mi mano、そのまま” 未衔接，原有标记保留。其他引擎的爆破时刻及听感自然度尚未验证。
