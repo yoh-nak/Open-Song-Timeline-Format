@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 長めの「い」の補正
+
+develop 4a46b4745ef05ef9e5bad9d703f586321c085741 の[接続例](../examples/sdk/offline-singing/connected-lines.md)で check_long_oi.py、check_oi_handoff.py、リンク確認が成功。62.5、80、100 msとMIDI 69〜73で30例の落ち込みが縮小。隣接母音を上回る最大幅は0.242→0.313 dB。対照4例はPCM・状態同一。MIDI 71の再開とホスト編集の全合成一致を確認。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_long_oi.py long-next` を基に異なる母音長と /a/ 直前の音量を検査。
+
 ## 2026-12-20 上声「お→い」の音量と再開
 
 develop 1b926f6ad82241b083eba78da73f5004f13cfcf2 の [接続例](../examples/sdk/offline-singing/connected-lines.md) で check_oi_handoff.py の24例とホスト編集2例を分けて実行。上声7例で落ち込み縮小、下声12例はPCM不変。変更例は /o i a/ 各開始からの再合成が全合成に一致。先読み33888フレームの短い導入では主声を全合成、長い導入では差分合成、いずれも下声再利用で新規全合成とPCM・状態・ミックス一致。リンク確認済み。聴感と実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_oi_handoff.py oi-next` を基に62.5 msと周辺音高で補正の減衰を確認。

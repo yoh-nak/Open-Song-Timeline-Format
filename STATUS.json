@@ -1,4 +1,11 @@
 {
+  "offlineSingingLongOI": {
+    "branch": "develop",
+    "verifiedCommit": "4a46b4745ef05ef9e5bad9d703f586321c085741",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -oilevel2/1, check_long_oi.py, connected-lines.md",
+    "checks": "check_long_oi.py and check_oi_handoff.py passed, including 30 reduced dips, four exact controls, MIDI 71 resumes, unchanged lower stems, host edit versus fresh and RMS matched WAVs. Maximum excess over louder neighbor increased from 0.242 to 0.313 dB. Links checked. Listening and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_long_oi.py long-next. Probe unequal vowel lengths and the release before /a/."
+  },
   "offlineSingingOIHandoff": {
     "branch": "develop",
     "verifiedCommit": "1b926f6ad82241b083eba78da73f5004f13cfcf2",
