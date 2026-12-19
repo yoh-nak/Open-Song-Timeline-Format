@@ -2860,6 +2860,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
         release_weight = 1. if soften else 0.
         exhale = 0
+        breath_tail = 0.
         terminal_depth = 0.
         if (caps.get("finalBreath") and symbol in vowels and ending and ordinal+1 == len(events)
                 and event.get("namespace") is None and stop == swell_end == note["endFrame"]):
@@ -2904,6 +2905,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if release_weight:
                     exhale = min(RATE*60//1000, ending, (stop-start)//2)
                     air_share = release_weight*_ease((gap-ENTRY_DRY)/(RATE*.13))*_ease(exhale/(RATE*.05))
+                    if (caps.get("breathTail") and swell_start == start and curve is None
+                            and event.get("namespace") is None and stop == note["endFrame"]):
+                        breath_tail = air_share*_ease((stop-start-.45*RATE)/(.25*RATE))
+                        release -= round(breath_tail*max(0, release-RATE*.011))
                     release_seed = _friction_seed(initial_seed, stop-exhale)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(tap_from or source)
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
@@ -3366,6 +3371,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if terminal_depth:
                     # Breath pressure can outlast the last periodic pulse.
                     air_drive += .55*(1-excitation)*_ease((stop-1-frame)/(.013*RATE))
+                if breath_tail:
+                    # Let periodic drive recede before the last breath. Keep the
+                    # existing noise clock and taper pressure inside the gate.
+                    pulse *= 1-.52*breath_tail*_ease((frame-stop+exhale)/exhale)
+                    if frame >= stop-release:
+                        air_drive += .7*breath_tail*(1-excitation)*_ease((stop-1-frame)/(.009*RATE))
                 noise_sample = release_seed/2**31-1
                 if clear_e and air_blend:
                     air_memory += .13*(noise_sample-air_memory)
@@ -4459,6 +4470,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--breath-tail", action="store_true",
+                        help="ease sustained vowels into breath before a rest")
     parser.add_argument("--falling-no", action="store_true",
                         help="ease steep level changes within short descending n before o")
     parser.add_argument("--linked-no", action="store_true",
@@ -4512,6 +4525,8 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.breath_tail and not (args.gradual_release and args.soft_ending):
+        parser.error("--breath-tail requires --gradual-release and --soft-ending")
     if args.falling_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
         parser.error("--falling-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
     if args.linked_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
@@ -5063,6 +5078,8 @@ if __name__ == "__main__":
     if args.rest_nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
+    if args.breath_tail:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-breathtail/1", breathTail=True)
     if args.falling_no:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallingno/1", fallingNo=True)
     if args.linked_no:
