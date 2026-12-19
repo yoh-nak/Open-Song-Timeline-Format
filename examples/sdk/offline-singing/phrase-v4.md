@@ -60,6 +60,29 @@ py -3 examples/sdk/offline-singing/check_ma_release.py ma-release
 
 **简体中文**　比较 `--phrase-v4 --nasal-body` 添加 `--ma-release` 前后的效果。此选项需要 v4 已包含的 `--ma-contrast`。当 /m/ 末尾 44 ms 音量急升时，仅调整 /a/ 开始前 38 至 6 ms 的片段。表中为相距 5 ms 的最大电平绝对变化（15 ms Hann 窗，步长 1 ms）。32 个内部移调样例中 17 个变化减小，15 个 PCM 完全一致。`extended-mano.wav` 为主声部片段，`extended-mix.wav` 为二重唱。先播放未调整版，静音 0.5 秒后播放调整版，RMS 已匹配。尚未进行听感评估。
 
+## そら · --s-attack-balance
+
+[検証例 · Example · Ejemplo · 示例](check_s_attack_balance.py)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_s_attack_balance.py sora
+```
+
+| /s/ → /o/ · max change per 5 ms (dB) | extended lead | compact lead |
+|---|---:|---:|
+| lead | 9.649 → 7.141 | 9.189 → 7.026 |
+| lower | 8.055 → 6.176 | 8.323 → 6.282 |
+| mix | 6.715 → 4.499 | 5.054 → 2.943 |
+| [unison preview](unison-recovery.md) | 6.736 → 4.511 | 5.024 → 2.941 |
+
+**日本語**　`--phrase-v4 --nasal-body --ma-release` に `--s-attack-balance` を追加して比較します。必要な `--s-onset-level` は v4 に含まれます。/s/ 後の母音の最初の10 msと30〜40 msの音量を比べ、最初の1 msと30 ms以降を残して最大5 dB抑えます。40 ms以下の母音やピッチカーブ付きの音は対象外です。表は15 msのHann窓を1 ms刻みで測った値です。`extended-lead.wav` と `extended-mix.wav` は「いそら」の抜粋、`extended-preview.wav` は二重唱全体です。RMSを合わせ、従来版、0.5秒の無音、補正版の順です。聴感と歌詞の明瞭度は未評価です。
+
+**English**　Add `--s-attack-balance` to `--phrase-v4 --nasal-body --ma-release`. The required `--s-onset-level` is included in v4. Compare the first 10 ms after /s/ to 30–40 ms into the vowel. Attenuation up to 5 dB preserves the first millisecond and everything from 30 ms onward. Gates up to 40 ms and bent notes are excluded. Measurements use a 15 ms Hann window every millisecond. Play the excerpts `extended-lead.wav` and `extended-mix.wav` or the full `extended-preview.wav`, RMS matched, original then adjusted with a 0.5 s gap. Listening and intelligibility pending.
+
+**Español**　Añada `--s-attack-balance` a `--phrase-v4 --nasal-body --ma-release`. El requisito `--s-onset-level` está incluido en v4. Se comparan los primeros 10 ms de la vocal tras /s/ con el tramo de 30 a 40 ms. La atenuación máxima de 5 dB conserva el primer milisegundo y la señal desde los 30 ms. Se excluyen vocales de hasta 40 ms y notas con curva. Medición con ventana Hann de 15 ms cada milisegundo. Escuche los fragmentos `extended-lead.wav` y `extended-mix.wav` o la mezcla completa `extended-preview.wav`. Primero suena el original y tras 0,5 s la versión ajustada con RMS igualado. Escucha e inteligibilidad pendientes.
+
+**简体中文**　在 `--phrase-v4 --nasal-body --ma-release` 后添加 `--s-attack-balance`。v4 已包含所需的 `--s-onset-level`。比较 /s/ 后元音的前 10 ms 与 30–40 ms，最多衰减 5 dB，保留首毫秒和 30 ms 起的波形。跳过不超过 40 ms 的元音和有音高曲线的音符。采用 15 ms Hann 窗，步长 1 ms。`extended-lead.wav` 和 `extended-mix.wav` 为片段，`extended-preview.wav` 为完整二重唱。先原版后调整版，间隔 0.5 秒，RMS 已匹配。听感及歌词清晰度尚未验证。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。
