@@ -70,6 +70,8 @@
 
 [休符後の音程 / Pitch after rests / Altura tras pausas / 休止后的音高](rest-nasal-slide.md)
 
+[「me」の強弱 / Dynamics of me / Intensidad de me / me 的力度](me-recovery.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

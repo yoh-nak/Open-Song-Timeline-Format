@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[「me」の強弱 / Dynamics of me / Intensidad de me / me 的力度](me-recovery.md)
+
 [Example](check_rest_nasal_slide.py) · [Engine](continuous.py) · [Level](na-attack.md) · [Index](README.md)
 
 ~~~powershell

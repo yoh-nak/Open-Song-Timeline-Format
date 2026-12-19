@@ -2336,6 +2336,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         nasal_mix = nasal_mix or (closing and next_symbol in ("m", "n") and caps.get("nasalEntry"))
         support_nasal = symbol in supported_nasals
         into_nasal = target is not None and next_symbol in supported_nasals
+        # Reduce overlap between the nasal attack dip and the rise in
+        # resonance as /m/ opens into /e/. Keep the register blend intact.
+        if (nasal_attack and caps.get("meRecovery") and nasal_mix and opening
+                and symbol == "m" and next_symbol == "e"):
+            nasal_attack *= .45
         # Shape a fresh /na/ after the power follower. Use the same saved
         # rest duration for a full render and a resumed phrase.
         na_depth = 0.
@@ -3462,6 +3467,8 @@ if __name__ == "__main__":
                         help="retain voicing closer to short in-phrase rests before m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--me-recovery", action="store_true",
+                        help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--na-attack", action="store_true",
@@ -3479,6 +3486,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.me_recovery and not (args.nasal_m and args.nasal_reentry and args.mid_front_opening):
+        parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.na_attack and not (args.nasal_n and args.rest_entry and args.nasal_blend):
@@ -3916,6 +3925,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.me_recovery:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-merecovery/1",
+                    meRecovery=True)
     if args.rest_nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
