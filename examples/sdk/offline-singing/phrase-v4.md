@@ -39,6 +39,27 @@ py -3 examples/sdk/offline-singing/check_mano.py mano
 
 **简体中文**　沿用上述环境并指定新目录。此处比较单独使用 `--phrase-v4` 和加上 `--nasal-body` 的效果。起始音高在 MIDI 65 与 69 之间（不含端点）且变化超过一个半音时，根据前一个元音的第一共振峰调整 /n/ 的低频共鸣。状态扩展 `+nbody/1` 保存该权重。`extended-mano.wav` 为主声部片段，`extended-mix.wav` 为三行二重唱。先播放未调整版，静音 0.5 秒后播放调整版。两声部声门相位及 /a/ 前的 PCM 均保持一致。尚未评估歌词清晰度。
 
+## mi ma · --ma-release
+
+[検証例 · Example · Ejemplo · 示例](check_ma_release.py)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_ma_release.py ma-release
+```
+
+| /m/ → /a/ · max change per 5 ms (dB) | extended | compact |
+|---|---:|---:|
+| lead | 1.9481 → 1.5142 | 1.7693 → 1.4350 |
+| lower | 1.9562 → 1.5258 | 1.7393 → 1.4310 |
+
+**日本語**　ここでは `--phrase-v4 --nasal-body` と、それに `--ma-release` を加えた場合を比較します。後者は `--ma-contrast` が必要で、v4 はこれを含みます。/m/ 末尾44 msで音量の上昇が急なときだけ、/a/ 開始の38〜6 ms前を調整します。表は15 msのHann窓を1 msずつ動かし、5 ms離れた音量の差の絶対値の最大を示します。内部の移調試験32例では17例で縮小し、15例はPCMが同一でした。出力先の `extended-mano.wav` は主声の抜粋、`extended-mix.wav` は二重唱です。RMSを合わせた補正前と補正後を0.5秒の無音で区切っています。聴感は未評価です。
+
+**English**　Compare `--phrase-v4 --nasal-body` with the same settings plus `--ma-release`. It requires `--ma-contrast`, included in v4. A steep rise in the last 44 ms of /m/ enables adjustment only 38–6 ms before /a/. The table reports maximum absolute level changes 5 ms apart (15 ms Hann window, 1 ms hop). Of 32 internal pitch probes, 17 showed smaller changes and 15 retained identical PCM. Play `extended-mano.wav` for the lead excerpt or `extended-mix.wav` for the duet. RMS-matched bypass and correction are separated by 0.5 s. Listening pending.
+
+**Español**　Compare `--phrase-v4 --nasal-body` sin y con `--ma-release`. Requiere `--ma-contrast`, incluido en v4. Si el nivel sube bruscamente en los últimos 44 ms de /m/, solo se ajusta el tramo entre 38 y 6 ms antes de /a/. La tabla muestra el cambio absoluto máximo en 5 ms (ventana Hann de 15 ms cada 1 ms). De 32 pruebas internas de tono, 17 mejoraron y 15 conservaron el PCM. Escuche `extended-mano.wav` o `extended-mix.wav` con RMS igualado, primero sin ajuste y luego con él tras 0,5 s. Escucha pendiente.
+
+**简体中文**　比较 `--phrase-v4 --nasal-body` 添加 `--ma-release` 前后的效果。此选项需要 v4 已包含的 `--ma-contrast`。当 /m/ 末尾 44 ms 音量急升时，仅调整 /a/ 开始前 38 至 6 ms 的片段。表中为相距 5 ms 的最大电平绝对变化（15 ms Hann 窗，步长 1 ms）。32 个内部移调样例中 17 个变化减小，15 个 PCM 完全一致。`extended-mano.wav` 为主声部片段，`extended-mix.wav` 为二重唱。先播放未调整版，静音 0.5 秒后播放调整版，RMS 已匹配。尚未进行听感评估。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。

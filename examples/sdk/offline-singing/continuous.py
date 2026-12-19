@@ -1263,6 +1263,40 @@ def _linked_no(audio, start, duration, rise):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
+def _ease_ma_release(audio, end, duration):
+    """Redistribute a steep /m/ opening without touching the /a/ checkpoint."""
+    ms = RATE//1000
+    strength = _ease((duration-44*ms)/(12*ms))
+    if not strength:
+        return
+    span = 44*ms
+    x = struct.unpack_from(f"<{span}h", audio, 2*(end-span))
+    width = 12*ms
+    weights = [math.sin(math.pi*i/(width-1))**2 for i in range(width)]
+    powers = [sum(w*y*y for w, y in zip(weights, x[i:i+width]))
+              for i in range(0, span-width+1, ms)]
+    if min(powers) < width*100**2:
+        return
+    levels = [10*math.log10(p/powers[0]) for p in powers]
+    strength *= _ease((levels[-1]-4.)/2.)
+    if not strength:
+        return
+    gains = []
+    for k, level in enumerate(levels):
+        t = k/(len(levels)-1)
+        target = levels[-1]*(.65*t+.35*_ease(t))
+        gains.append(1.6*math.tanh((target-level)/1.6))
+    # Limit the entire correction together to preserve the smooth envelope.
+    peak = max(map(abs, x))
+    strength = min(strength, max(0., 20*math.log10(32767/peak)/1.6))
+    for i in range(width//2, span-width//2):
+        k, f = divmod(i-width//2, ms)
+        gain = gains[k]+(gains[k+1]-gains[k])*f/ms
+        weight = _ease(min(i-width//2, span-width//2-i)/(5*ms))
+        value = round(x[i]*10**(gain*weight*strength/20))
+        struct.pack_into("<h", audio, 2*(end-span+i), value)
+
+
 def _ma_contrast(audio, start, duration):
     """Restore a shallow closure only where /m/ already approaches the opening level."""
     ms = RATE//1000
@@ -4573,6 +4607,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
                 and stop == note["startFrame"] and following["startFrame"] == stop):
             _ma_contrast(audio, start-origin, stop-start)
+            if caps.get("maRelease"):
+                _ease_ma_release(audio, stop-origin, stop-start)
         if (caps.get("miRecovery") and nasal_attack and nasal_mix
                 and symbol == "m" and next_symbol == "i"
                 and following["unit_id"] == event["unit_id"]
@@ -5029,6 +5065,8 @@ if __name__ == "__main__":
                         help="ease breath level through eight seconds with --rest-dynamics")
     parser.add_argument("--rest-dynamics", action="store_true",
                         help="carry phrase dynamics across short rests in the same lyric phrase")
+    parser.add_argument("--ma-release", action="store_true",
+                        help="spread steep level rises within the final 44 ms of m before a")
     parser.add_argument("--nasal-body", action="store_true",
                         help="support the low resonance through mid-register n pitch transitions")
     bundles = parser.add_mutually_exclusive_group()
@@ -5096,6 +5134,8 @@ if __name__ == "__main__":
         parser.error("--linked-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
     if args.ma_contrast and not (args.nasal_m and args.nasal_balance):
         parser.error("--ma-contrast requires --nasal-m and --nasal-balance")
+    if args.ma_release and not args.ma_contrast:
+        parser.error("--ma-release requires --ma-contrast")
     if args.na_attack and not (args.nasal_n and args.rest_entry and args.nasal_blend):
         parser.error("--na-attack requires --nasal-n, --rest-entry and --nasal-blend")
     if args.nasal_reentry and not (args.rest_entry and (args.nasal_m or args.nasal_n)):
@@ -5663,6 +5703,8 @@ if __name__ == "__main__":
     if args.ma_contrast:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-macontrast/1",
                     maContrast=True)
+    if args.ma_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-marelease/1", maRelease=True)
     if args.na_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-naattack2/1",
                     naAttack=True)
