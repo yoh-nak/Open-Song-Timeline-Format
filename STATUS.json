@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSOnsetLevel": {
+    "branch": "develop",
+    "verifiedCommit": "00d0c464587d20498576fd432af424a940060afb",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and check_s_onset_level.py, optional --s-onset-level",
+    "guide": "examples/sdk/offline-singing/s-onset-level.md",
+    "checks": "Two profiles and voices, exact s PCM, four vowel resumes, partial/full edits, 40 engine probes, silence and peak guards, prior stems, six repeatable WAVs, CLI prerequisite and guide links",
+    "result": "Japanese and Spanish phrase. Lower e after s rose 12.69 to 7.99 and 12.04 to 7.46 dB comparing the first two 5 ms windows before and after processing. 39 probe rises decreased, one unchanged. Listening, external engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_onset_level.py onset-demo then check repeated s onsets inside a phrase and at a rest."
+  },
   "offlineSingingWaveRelease": {
     "branch": "develop",
     "verifiedCommit": "8184902dc0a724aebed98c76859846b72b3c3714",
