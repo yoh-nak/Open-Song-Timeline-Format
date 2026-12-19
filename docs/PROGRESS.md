@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 先行する破裂音の直前で母音を弱める
+
+develop 003bcea1a888540b71a3cdfe968a57e61003bcfe · OSTF 6.0.0 offline-singing/0.2
+
+[continuous.py](../examples/sdk/offline-singing/continuous.py) の任意指定 `--phrase-v5 --stop-closure`。日仏混在の風の歌で2声部と歌手交換を合成し、[check_stop_closure.py](../examples/sdk/offline-singing/check_stop_closure.py) の --verify を実行。先行 /t/ 12件で閉鎖前の2窓の音量差が1.768–4.341 → 3.764–4.509 dB。/p k/ は置換試験。末尾24 ms以外のPCM、再開状態、途中再開の出力、主旋律の半音編集後の差分と全体合成が一致。比較WAV 4本のRMS差は各0.001 dB未満。ガイドのリンクと差分を確認。聴感、一般の多言語、実製品、リアルタイムは未検証。
+
+次は `python examples/sdk/offline-singing/check_stop_closure.py OUT` で新規出力を作り、破裂後の息から母音への立ち上がりを測る。
+
 ## 2026-12-20 · 鼻音の位相参照を訂正
 
 develop 4647d61d3f9731406558eb62be9aa93fa11e4cdf · OSTF 6.0.0 offline-singing/0.2

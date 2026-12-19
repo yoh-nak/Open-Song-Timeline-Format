@@ -1,4 +1,11 @@
 {
+  "offlineSingingStopClosure": {
+    "branch": "develop",
+    "verifiedCommit": "003bcea1a888540b71a3cdfe968a57e61003bcfe",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v5 --stop-closure, check_stop_closure.py, phrase-v5.md",
+    "checks": "Rendered Japanese/French wind duet twice with both assignments and verified 12 pre-note t closures, p/k probes, unchanged checkpoints and PCM outside the preceding 24 ms, suffix render, partial/reused vs fresh after lead pitch edit, four matched WAVs, guide links and git diff --check. Listening, general language coverage, external products and realtime untested.",
+    "next": "Run python examples/sdk/offline-singing/check_stop_closure.py OUT in a fresh directory and measure the transition from stop aspiration to the next vowel across both assignments."
+  },
   "offlineSingingPhaseAudit": {
     "branch": "develop",
     "verifiedCommit": "4647d61d3f9731406558eb62be9aa93fa11e4cdf",
