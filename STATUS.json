@@ -1,4 +1,11 @@
 {
+  "offlineSingingMaRelease": {
+    "branch": "develop",
+    "verifiedCommit": "17b2d26a8426451fc359ff6a3a8c96b061ed3ed8",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --ma-release, check_ma_release.py, phrase-v4.md",
+    "checks": "Generation and --verify passed. Four bilingual stems and 17 internal pitch probes had lower peak 5 ms changes. Fifteen probes were identical. Glottal phase, checkpoints, PCM outside the release, resume and full versus partial edit results matched. Guide links passed. Listening and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_ma_release.py ma-next. Evaluate phrase-scale balance and the audibility of /s/ across both voices."
+  },
   "offlineSingingMano": {
     "branch": "develop",
     "verifiedCommit": "9632764c787235cc74e23ec39d0fb68c3a678db3",
