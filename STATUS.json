@@ -1,4 +1,11 @@
 {
+  "offlineSingingCloseTail": {
+    "branch": "develop",
+    "verifiedCommit": "d9e5579d88d6784fdbc1d04ff16498dbebc02112",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-tail and check_close_tail.py",
+    "checks": "24 terminal vowel cases across MIDI 50/62/74. Four high i/u releases reduced 5, 10 and 20 ms drops without changing glottal phase. Twenty controls PCM-identical. Terminal tail slightly stronger, final sample zero. Resumed edit matched fresh. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_close_tail.py close-demo then evaluate Japanese unrounded vowels and singer fallback diagnostics"
+  },
   "offlineSingingSmoothCadence": {
     "branch": "develop",
     "verifiedCommit": "e7eebee56c42ec0c9dad410e444fffc2feda0242",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 高音の /i/ と /u/ の語尾
+
+develop `d9e5579d88d6784fdbc1d04ff16498dbebc02112` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/close-tail.md)。`examples/sdk/offline-singing/check_close_tail.py` で4母音、MIDI 50・62・74、2シンガーを合成。D5の /i/ と /u/ 計4例は末尾5・10・20 msの各落差が縮小し、声帯パルス位相一致。残り20例は波形一致。480フレームの残響は少し強まり最終サンプルはゼロ。短い入力は主声部全体を再合成し、前半を延ばした入力では差分と全体合成が一致。単独指定の拒否も確認。スペイン語 /u/ を使用し、日本語 /ɯ/ と聴感は未確認。次は `python examples/sdk/offline-singing/check_close_tail.py close-demo` を基に非円唇母音と歌手交替時の診断を調べる。
+
 ## 2026-12-19 曲末のビブラートと音程下降
 
 develop `e7eebee56c42ec0c9dad410e444fffc2feda0242` · OSTF 6.0.0 offline-singing/0.2 [試聴と再現手順](../examples/sdk/offline-singing/smooth-cadence.md)。`examples/sdk/offline-singing/check_smooth_cadence.py` で2テンポ表・2配置の8声部を測定。曲末 /a/ の4区間の PCM 推定音程が順に下降。400・600 ms前後で合成器のゲートを1フレーム変えた際の声帯パルス音程差は0.008セント未満。ピッチカーブを加えた主声部は補正有無で同一、差分合成と全体合成も一致。比較12本の RMS 差は0.001 dB未満。連結ビブラートとの同時指定は拒否。聴感未評価。次は `python examples/sdk/offline-singing/check_smooth_cadence.py breath-demo cadence-demo` から別母音と異なる音域へ広げる。
