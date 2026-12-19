@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingManabi": {
+    "branch": "develop",
+    "verifiedCommit": "6f3be1cee4186aa2412d6622b425f3b59de20ae1",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --stop-vowel-core",
+    "guide": "examples/sdk/offline-singing/manabi.md",
+    "checks": "check_manabi.py end to end. Six vowel comparisons and resumes, phase, score gates, pitch edit vs fresh, b/d/ɡ probes, curves, bass, gap, 60 ms, invalid CLI, unchanged waves scores, three reproducible RMS pairs and links.",
+    "result": "All six short Japanese vowel spectra moved closer to same-pitch extended gates. Absolute RMS change under 0.74 dB. No listener, real-time or external engine validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_manabi.py manabi-demo then verify mixed-language short vowels with alternate singers and changing pitch."
+  },
   "offlineSingingBOpening": {
     "branch": "develop",
     "verifiedCommit": "459227fc58592b54da7d9f1ac9fbba92d2d30bf1",
