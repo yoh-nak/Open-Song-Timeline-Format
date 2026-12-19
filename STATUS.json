@@ -1,4 +1,11 @@
 {
+  "offlineSingingAlignedBreath": {
+    "branch": "develop",
+    "verifiedCommit": "aa6abe02139ea7848f015e3928d99324e05d30d7",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_aligned_breath.py and phrase-v6.md. Existing --voice-ends with --breath-fade.",
+    "checks": "Six duet runs and --verify. Both singer assignments, full mix sample comparison, real final /o/ and four vowel substitutions per singer, 480-frame tails, partial vs fresh, four matched WAVs, links and staged diff. Reverted an experiment that violated body silence. No listening, external engine or realtime evaluation.",
+    "next": "Use check_aligned_breath.py OUT --verify and compare /i/ vs /a/ tail RMS relative to sustained level over several pitches."
+  },
   "offlineSingingBreathFade": {
     "branch": "develop",
     "verifiedCommit": "4b51df06648eb1c2a1dece9f1538b2294f817b86",
