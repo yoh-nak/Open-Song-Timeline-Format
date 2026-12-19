@@ -62,21 +62,21 @@ python examples/sdk/offline-singing/check_air_onset.py hearing comparison
 
 | IPA | n | dB before | dB after | lower |
 |---|---:|---:|---:|---:|
-| s | 8 | 10.12 | 7.17 | 8 |
+| s | 8 | 10.12 | 6.55 | 8 |
 | t | 12 | 8.15 | 5.91 | 12 |
 | k | 16 | 5.40 | 4.53 | 15 |
 | h | 4 | 5.12 | 5.03 | 2 |
 | p | 4 | 4.56 | 4.14 | 3 |
 
-`--s-release --s-onset-level --air-onset-level --s-tract-bridge` · `--air-onset-level` → requires `--settle-entry` · 48 kHz
+`--s-release --s-onset-level --air-onset-level --s-tract-bridge --s-rise-control` · `--air-onset-level` → requires `--settle-entry` · 48 kHz
 
-**日本語**　初聴の後に比較してください。新しい出力先に、同じ主旋律を旧設定、0.5秒の無音、新設定の順でRMSをそろえて保存します。上記4項目を併用し、空気音後の補正は息の後の弱い母音の最初の6 msだけを最大4.5 dB持ち上げます。表は母音開始の10 ms前から30 ms後まで、隣り合う5 ms区間のRMS差の絶対値を測り、接続ごとの最大値を平均したものです。112か所中40か所で低下し、残りは同じでした。自然さと聞き取りやすさは未評価です。
+**日本語**　初聴の後に比較してください。新しい出力先に、同じ主旋律を旧設定、0.5秒の無音、新設定の順でRMSをそろえて保存します。上記5項目を併用し、空気音後の補正は息の後の弱い母音の最初の6 msだけを最大4.5 dB持ち上げます。表は母音開始の10 ms前から30 ms後まで、隣り合う5 ms区間のRMS差の絶対値を測り、接続ごとの最大値を平均したものです。112か所中40か所で低下し、残りは同じでした。自然さと聞き取りやすさは未評価です。
 
-**English** · Listen after transcription. A new folder receives RMS-matched leads in the order previous, 0.5 s silence, current. The four options above are combined. The airflow correction lifts only the first 6 ms of weak vowels after airflow by up to 4.5 dB. From −10 to +30 ms around each vowel, average the largest absolute difference between adjacent 5 ms RMS levels per join. Of 112 joins, 40 decreased and the rest stayed equal. Naturalness and intelligibility remain untested.
+**English** · Listen after transcription. A new folder receives RMS-matched leads in the order previous, 0.5 s silence, current. The five options above are combined. The airflow correction lifts only the first 6 ms of weak vowels after airflow by up to 4.5 dB. From −10 to +30 ms around each vowel, average the largest absolute difference between adjacent 5 ms RMS levels per join. Of 112 joins, 40 decreased and the rest stayed equal. Naturalness and intelligibility remain untested.
 
-**Español** · Escuche después del dictado. La carpeta nueva contiene voces con igual RMS en orden anterior, silencio de 0,5 s y actual. Se combinan las cuatro opciones indicadas. La corrección del flujo de aire eleva hasta 4,5 dB los primeros 6 ms de vocales débiles tras el flujo de aire. Entre −10 y +30 ms respecto al inicio de la vocal se promedia el máximo por unión de las diferencias absolutas entre niveles RMS consecutivos de 5 ms. De 112 uniones, 40 bajaron y las demás quedaron iguales. Falta evaluar naturalidad e inteligibilidad.
+**Español** · Escuche después del dictado. La carpeta nueva contiene voces con igual RMS en orden anterior, silencio de 0,5 s y actual. Se combinan las cinco opciones indicadas. La corrección del flujo de aire eleva hasta 4,5 dB los primeros 6 ms de vocales débiles tras el flujo de aire. Entre −10 y +30 ms respecto al inicio de la vocal se promedia el máximo por unión de las diferencias absolutas entre niveles RMS consecutivos de 5 ms. De 112 uniones, 40 bajaron y las demás quedaron iguales. Falta evaluar naturalidad e inteligibilidad.
 
-**简体中文**　请先听写再试听。新目录中的主唱音频按旧设置、静音 0.5 秒、新设置排列，RMS 已匹配。同时开启以上四项。气流补偿仅将气流后较弱的元音前 6 ms 提升最多 4.5 dB。在元音开始前 10 ms 至开始后 30 ms 内，取相邻 5 ms 窗口的 RMS 电平差绝对值的最大值，再按衔接点求平均。112 处中 40 处降低，其余不变。自然度和清晰度尚未听评。
+**简体中文**　请先听写再试听。新目录中的主唱音频按旧设置、静音 0.5 秒、新设置排列，RMS 已匹配。同时开启以上五项。气流补偿仅将气流后较弱的元音前 6 ms 提升最多 4.5 dB。在元音开始前 10 ms 至开始后 30 ms 内，取相邻 5 ms 窗口的 RMS 电平差绝对值的最大值，再按衔接点求平均。112 处中 40 处降低，其余不变。自然度和清晰度尚未听评。
 
 ## /s/ → 母音 / Vowel / Vocal / 元音
 
@@ -90,7 +90,7 @@ python examples/sdk/offline-singing/check_s_tract.py hearing tract
 ~~~text
            −6 ms         −1 ms        0
 /s/ ─────────┤ + resonances ├─────────┤ vowel ─────
-5 ms step       7.88 → 7.17 dB   (n = 8)
+5 ms step       7.26 → 6.55 dB   (n = 8)
 ~~~
 
 **日本語**　初聴後に、追加処理のみを切り替えた同音量の比較を聴けます。/s/ の末尾で次の母音の共鳴を強めます。最後の1 msと母音は8例すべてで同一。6例で段差が縮まり、/se/ の2例は不変です。8サンプル移動平均と一次差分のRMS変化は平均でそれぞれ +6.70、+0.055 dB。周波数成分の目安で、聞き取りやすさは未評価です。
@@ -100,3 +100,25 @@ python examples/sdk/offline-singing/check_s_tract.py hearing tract
 **Español** · Tras el dictado, compare las muestras niveladas cambiando solo esta opción. Se refuerzan las resonancias de la vocal siguiente al final de /s/. El último milisegundo y la vocal se conservaron en los ocho casos. Se redujeron seis saltos y dos de /se/ quedaron iguales. El RMS de la media móvil de ocho muestras y de la primera diferencia cambió en promedio +6,70 y +0,055 dB. Son indicadores espectrales. Falta evaluar la inteligibilidad.
 
 **简体中文**　听写后可试听仅切换此选项的RMS 匹配参考片段。该选项在 /s/ 末尾加强后续元音的共鸣。八处的最后 1 ms 和元音均不变。六处电平差减小，两处 /se/ 不变。八点移动平均与一阶差分的 RMS 平均变化为 +6.70 和 +0.055 dB。两者仅反映频谱趋势，可懂度尚未听评。
+
+## 母音の音量上昇 / Vowel rise / Subida de la vocal / 元音起音
+
+[Isolated comparison](check_s_rise.py) · `--s-rise-control` + `--s-onset-level`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_s_rise.py hearing rise
+~~~
+
+| /se/ · dB | 1 ms | 2 ms | 3 ms | 4 ms | 5 ms |
+|---|---:|---:|---:|---:|---:|
+| compact | 5.49 → 5.17 | 7.05 → 6.45 | 11.38 → 9.18 | 10.09 → 7.49 | 8.75 → 6.41 |
+| extended | 6.28 → 6.28 | 7.12 → 6.44 | 11.35 → 8.91 | 10.15 → 7.22 | 9.23 → 6.59 |
+
+**日本語**　初聴後に `rise/compact.wav` と `rise/extended.wav` を聴き比べます。各ファイルは補正前、0.5秒の無音、補正後の順です。/s/ 後の母音で最初の5 msから次の5 msへの上昇が6 dBを超える場合、2.5〜20 msの間で最大4 dB下げます。表は母音開始にそろえた各幅の隣接RMS差の最大絶対値です。5母音×5音程×2声種の試験で30例が変化し、5 msの段差は全例で増加なし。聴感は未評価です。
+
+**English** · After transcription, play `rise/compact.wav` and `rise/extended.wav`. Each contains matched before and after clips separated by 0.5 s. If the second 5 ms after /s/ exceeds the first by over 6 dB, ease the rise by up to 4 dB between 2.5 and 20 ms. The table shows maximum absolute adjacent RMS differences aligned to vowel onset at each width. Of five vowels × five pitches × two profiles, 30 probes changed and none increased the 5 ms step. Listening is pending.
+
+**Español** · Tras el dictado, escuche los dos WAV de `rise`, cada uno con el antes y el después separados por 0,5 s. Si los segundos 5 ms tras /s/ superan a los primeros en más de 6 dB, se atenúa hasta 4 dB entre 2,5 y 20 ms. La tabla indica la máxima diferencia absoluta entre niveles RMS contiguos alineados al inicio de la vocal. De cinco vocales × cinco alturas × dos perfiles, cambiaron 30 casos y en ninguno aumentó el salto de 5 ms. Falta la evaluación auditiva.
+
+**简体中文**　听写后再试听 `rise` 中的两个 WAV。每个文件先播放处理前的音频，静音 0.5 秒，再播放处理后的音频。若 /s/ 后元音的第二个 5 ms 比第一个高出 6 dB 以上，则在 2.5 至 20 ms 内最多衰减 4 dB。表中为对齐元音起点后各窗口宽度的相邻 RMS 电平差绝对值的最大值。五个元音、五个音高、两种声线共 50 例，其中 30 例有变化，均未增大 5 ms 电平差。尚未听评。

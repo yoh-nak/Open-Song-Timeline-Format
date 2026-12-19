@@ -75,7 +75,7 @@ def command(profile):
                                     "--s-inflection", "--final-breath", "--breath-release",
                                     "--friction-clock", "--s-flow", "--z-balance",
                                     "--s-release", "--s-onset-level", "--air-onset-level",
-                                    "--s-tract-bridge"]
+                                    "--s-tract-bridge", "--s-rise-control"]
 
 
 def generate(root, seed=None):

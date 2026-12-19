@@ -1150,6 +1150,27 @@ def _level_voiced_onset(audio, start, duration, amount=1.):
         struct.pack_into(f"<{span}h", audio, 2*start, *candidate)
 
 
+def _smooth_s_rise(audio, start, duration):
+    """Spread a remaining steep rise over the first 20 ms of voicing."""
+    ms = RATE//1000
+    strength = _ease((duration-20*ms)/(20*ms))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{20*ms}h", audio, 2*start)
+    early = sum(v*v for v in x[:5*ms])
+    late = sum(v*v for v in x[5*ms:10*ms])
+    if early < 5*ms*100**2 or late <= early:
+        return
+    rise = 10*math.log10(late/early)
+    depth = strength*min(4., 1.3*max(0., rise-6.))
+    if not depth:
+        return
+    # Preserve initial air and let the existing level return before sustain.
+    for i in range(5*ms//2, len(x)):
+        weight = _ease((i-2.5*ms)/(4*ms))*_ease((len(x)-1-i)/(12*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
+
+
 def _balance_s_release(audio, edge, span, duration):
     """Soften excess friction over a quiet vowel onset, without changing the vowel."""
     window = RATE//1000
@@ -3799,6 +3820,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if full_attack and caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
                 weight = _sustain_curve_weight(curve, start) if curve else 1.
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
+            if caps.get("sRiseControl") and full_attack and curve is None:
+                _smooth_s_rise(audio, start-origin, stop-start)
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -3941,6 +3964,8 @@ if __name__ == "__main__":
                         help="ease short /a/ and /o/ peaks following aspiration or /s/")
     parser.add_argument("--s-sustain", action="store_true",
                         help="settle excess energy after the initial attack of a sustained vowel after s")
+    parser.add_argument("--s-rise-control", action="store_true",
+                        help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
     parser.add_argument("--s-tract-bridge", action="store_true",
@@ -4474,6 +4499,8 @@ if __name__ == "__main__":
         parser.error("--short-air-level requires --settle-entry or --s-onset-level")
     if args.s_sustain and not args.s_onset_level:
         parser.error("--s-sustain requires --s-onset-level")
+    if args.s_rise_control and not args.s_onset_level:
+        parser.error("--s-rise-control requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
     if args.s_tract_bridge and not args.s_release:
@@ -5067,6 +5094,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sonsetlevel/1",
                     sOnsetLevel=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*10//1000))
+    if args.s_rise_control:
+        # Duration weighting saturates at 40 ms. The signal measurement
+        # itself uses the same first 10 ms as s-onset-level.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-srise/1",
+                    sRiseControl=True, timing=dict(caps["timing"], lookaheadFrames=max(ahead, RATE*40//1000)))
     if args.s_release:
         # The last 6 ms of s can depend on the next 3 ms and the incoming
         # vowel's own lookahead. Keep the actual vowel blend length fixed.

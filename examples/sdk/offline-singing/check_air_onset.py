@@ -23,7 +23,8 @@ def step(x, edge):
 def verify(root, output):
     output.mkdir(parents=True, exist_ok=False)
     rows, errors = defaultdict(list), []
-    added = {"--s-release", "--s-onset-level", "--air-onset-level", "--s-tract-bridge"}
+    added = {"--s-release", "--s-onset-level", "--air-onset-level", "--s-tract-bridge",
+             "--s-rise-control"}
     for name in ("compact", "extended"):
         profile = PROFILES[name]
         old, _ = mapping([arg for arg in command(name) if arg not in added])
@@ -44,7 +45,7 @@ def verify(root, output):
                 left = edge-288 if symbol == "s" else edge
                 assert a[cursor:left+1] == b[cursor:left+1]
                 assert max(map(abs, b[edge:edge+480])) <= max(map(abs, a[edge:edge+480]))
-                cursor = edge+288
+                cursor = edge+(960 if symbol == "s" else 288)
                 rows[symbol].append((step(a, edge), step(b, edge)))
                 mid = (edge+vowel["endFrame"]-origin)//2
                 errors.append(abs(pitch_error(b, mid, job["notes"][k]["midi"])))
