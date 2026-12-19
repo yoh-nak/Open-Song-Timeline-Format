@@ -2555,8 +2555,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+phrase-join/1")
     vibrato_join = state_format.endswith("+vibrato-join/1")
     state_format = state_format.removesuffix("+vibrato-join/1")
-    close_join = state_format.endswith("+close-join/2")
-    state_format = state_format.removesuffix("+close-join/2")
+    ni_balance = state_format.endswith("+close-join/3")
+    close_join = ni_balance or state_format.endswith("+close-join/2")
+    state_format = state_format.removesuffix("+close-join/3" if ni_balance else "+close-join/2")
     high_join = state_format.endswith("+high-join/1")
     state_format = state_format.removesuffix("+high-join/1")
     z_blend = state_format.endswith("+z-blend/1")
@@ -2640,6 +2641,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     if high_join or close_join:
         high_index = len(codec.unpack(initial)) - 10
         fields = "Hdd" if close_join else "Bdd"
+        if ni_balance:
+            fields += "B"  # Whether the incoming low resonance began in /n/.
         codec = struct.Struct(codec.format + fields)
         empty = bytes(struct.calcsize("<"+fields))
         initial += empty
@@ -3851,6 +3854,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Above the first resonance, the upper harmonics can mask the
         # fundamental. Mix a second low resonance from the same glottal pulse.
         ni_lead = 0
+        ni_in = ni_balance and history[high_index+3]
+        if ni_in and (ni_in != 1 or symbol != "i" or not close_elapsed):
+            raise ValueError("invalid ni resonance checkpoint")
+        ni_depth = 0.
         if (caps.get("niBridge") and close_join and nasal_mix and opening and symbol == "n"
                 and next_symbol == "i" and target[0] < 400 and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
@@ -3859,14 +3866,27 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["endFrame"] <= note["endFrame"]
                 and (not approach or abs(history[-1]) <= 100)):
             pitch = 440*2**((note["midi"]-69)/12)
+            if ni_balance:
+                ni_depth = _ease((210-abs(3*pitch-target[1]))/155)
             # Withdraw support as F0 exceeds the 1050 Hz resonance ceiling.
-            amount = (_ease((pitch-700)/110)*_ease((1100-pitch)/50)
-                      *_ease((stop-start-.048*RATE)/(.016*RATE))*_ease((.160*RATE-stop+start)/(.040*RATE))
+            register = _ease((pitch-700)/110)*_ease((1100-pitch)/50)
+            # Warm the low pole before H3 reaches the upper front-vowel band.
+            if ni_balance:
+                register = max(register, _ease((pitch-610)/120)*_ease((860-pitch)/65))
+            amount = (register*_ease((stop-start-.048*RATE)/(.016*RATE))
+                      *_ease((.160*RATE-stop+start)/(.040*RATE))
                       *_ease((following["endFrame"]-stop-.100*RATE)/(.030*RATE)))
-            ni_lead = round(.019*RATE*amount)
+            lead_time = .019
+            if ni_balance:
+                lead_time += .004*_ease((810-pitch)/85)
+            ni_lead = round(lead_time*RATE*amount)
+            ni_depth *= _ease(ni_lead/(.010*RATE))
             ms = RATE//1000
             close_low1 = close_low2 = 0.
         if close_support:
+            if ni_in:
+                ni_depth = _ease((210-abs(3*440*2**((note["midi"]-69)/12)-source[1]))/155)
+                ni_depth *= _ease(close_elapsed/(.010*RATE))
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             run_frames = close_end-close_start
             core_advance = 0.
@@ -4552,6 +4572,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 + (.4 - reduction[2])*w1)
             else:
                 sample = 3.4 * (y1 + .7*z1 + .4*w1)
+            if ni_in and ni_depth:
+                sample -= 3.4*.7*.34*ni_depth*z1*_ease((stop-1-frame)/(.012*RATE))
             if rounded_core and frame < stop:
                 oy1, oy2 = oa1*oy1-ob1*oy2+oc1*pulse, oy1
                 oz1, oz2 = oa2*oz1-ob2*oz2+oc2*pulse, oz1
@@ -4590,6 +4612,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 weight = _ease((frame-stop+transition+1)/transition)
                 incoming = 3.4 * ((1 - next_attenuation[0])*vy1 + (.7 - next_attenuation[1])*vz1
                                   + (.4 - next_attenuation[2])*vw1)
+                if ni_lead and ni_depth:
+                    incoming -= 3.4*.7*.34*ni_depth*vz1
                 if blend_vowels or balance_release or closure_balance:
                     # Both banks share one pulse. Account for correlated harmonics
                     # instead of assuming an equal-power mix of independent signals.
@@ -4652,7 +4676,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 upper = .7*z1 + .4*w1
                 if parallel and frame >= stop-transition and frame < stop-1:
                     upper = .7*vz1 + .4*vw1
-                sample += 3.4*lift*_ease(ni_lead/(30*ms))*(rise*.42*close_low1 + opening_weight*.30*upper)
+                sample += 3.4*lift*_ease(ni_lead/(30*ms))*(rise*(.42+.12*ni_depth)*close_low1 + opening_weight*.30*upper)
             if close_support and frame < stop:
                 # Follow the actual glottal frequency, including bends and vibrato.
                 ramp = RATE*.030
@@ -4725,6 +4749,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             mixed = swept_upper + blend_amount*(mixed-swept_upper)
                         upper = mixed if carry_fraction == 1 else upper+carry_fraction*(mixed-upper)
                 correction = 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
+                if ni_in and ni_depth:
+                    correction += 3.4*depth*lift*envelope*.12*ni_depth*close_low1*_ease((stop-1-frame)/(.012*RATE))
                 if core_advance and frame-start < attack_ramp:
                     # Bring in F0 earlier without advancing the upper formants.
                     early = _ease((frame-start)/(attack_ramp*(1-core_advance)))
@@ -5343,6 +5369,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 (1, motion[0], motion[2], motion[3], fast_power, smooth_power, mean_power)
                 if continue_motion else (0, 0, 0., 0., 0., 0., 0.))
         if close_join:
+            if ni_balance:
+                history[high_index+3] = int(bool(ni_lead))
             if ni_lead:
                 history[high_index:high_index+3] = (ni_lead, close_low1, close_low2)
             elif close_end > stop:
@@ -5735,6 +5763,8 @@ if __name__ == "__main__":
                         help="retain voicing before short in-phrase rests leading to a vowel, m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--ni-balance", action="store_true",
+                        help="balance strong third harmonics near the singer's second resonance in ni")
     parser.add_argument("--ni-bridge", action="store_true",
                         help="start upper i support during a high pre-note n")
     parser.add_argument("--n-fundamental", action="store_true",
@@ -5890,6 +5920,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.ni_balance and not args.ni_bridge:
+        parser.error("--ni-balance requires --ni-bridge")
     if args.ni_bridge and not (args.n_fundamental and args.close_join):
         parser.error("--ni-bridge requires --n-fundamental and --close-join")
     if args.n_fundamental and not (args.nasal_n_support and args.nasal_blend):
@@ -6380,8 +6412,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-zblend2/1", zReleaseLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-blend/1"))
     if args.close_join:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-closejoin4/1", plainPair=True,
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+close-join/2"))
+        join_id = "-closejoin5/1" if args.ni_balance else "-closejoin4/1"
+        join_state = "+close-join/3" if args.ni_balance else "+close-join/2"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + join_id, plainPair=True,
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + join_state))
     if args.high_join:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*55//1000, caps["timing"]["lookaheadFrames"])),

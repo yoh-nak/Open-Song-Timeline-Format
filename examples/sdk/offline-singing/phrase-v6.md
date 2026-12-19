@@ -254,6 +254,32 @@ Español · El resonador de /i/ empieza en los últimos 48 ms de /n/ aguda y con
 
 简体中文 · 在高音 /n/ 最后 48 ms 启动 /i/ 的共鸣处理，保留原音素边界并传递状态。表中为目标音高处第二谐波与基音之比的峰值。单音节测试中 MIDI 79 至 83 为负，78 和 84 仍为正，77 和 85 的波形不变。仅片段在最后 10 ms 淡出。尚未试听。
 
+## --ni-balance
+
+[Third harmonic and level test](check_ni_balance.py) · A = `--ni-bridge` enabled with its prerequisites · B = A + `--ni-balance`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_ni_balance.py OUT
+py -3 examples/sdk/offline-singing/check_ni_balance.py OUT --verify
+```
+
+`lower-ab.wav`, `duet-ab.wav`, `ni-{compact,extended}-{77,78,79,80}-ab.wav` · RMS matched A → 0.5 s → B · `third.json`
+
+| Isolated ni · peak H3/H1 · 8 ms Hann · −24…+120 ms · 2 ms step | A (dB) | B (dB) |
+| --- | ---: | ---: |
+| extended · MIDI 77 | +20.34 | −1.19 |
+| compact · MIDI 77 | +11.72 | −4.89 |
+| compact · MIDI 80 | +2.61 | −2.42 |
+
+日本語 · 高い「に」の母音の共鳴を早めに準備し、第3倍音が歌手の第2フォルマントに近いときにその響きを抑える。2人の単音節試験で MIDI 77〜84 の第3倍音は測定範囲で基本音を下回った。76・85では突出が残る。二声の歌手交換版は変化なし。途中再開には新しい内部状態 `+close-join/3` を使う。聴感未評価。
+
+English · Prepare the high /i/ resonance earlier and reduce the second formant contribution near H3. Both singers' isolated ni probes kept H3 below H1 over the measured window at MIDI 77–84. Peaks remain at 76 and 85. The swapped duet is an unchanged control. Resume with the new internal `+close-join/3` state. Listening pending.
+
+Español · Se prepara antes la resonancia de /i/ aguda y se reduce la aportación del segundo formante cerca del tercer armónico. En ambas voces aisladas H3 quedó por debajo de H1 en la ventana medida para MIDI 77–84. Persisten picos en 76 y 85. El dúo con voces intercambiadas no cambió. La reanudación utiliza el nuevo estado interno `+close-join/3`. Audición pendiente.
+
+简体中文 · 提前准备高音 /i/ 的共鸣，在第三谐波接近第二共振峰时降低该共振峰的贡献。两位歌手的单音节测试中，MIDI 77 至 84 在测量窗口内的第三谐波均低于基音。76 和 85 仍有突出峰值。交换歌手后的双声部波形不变。续算使用新的内部状态 `+close-join/3`。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。
