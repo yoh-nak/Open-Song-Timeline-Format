@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMiOpening": {
+    "branch": "develop",
+    "verifiedCommit": "665944c54d03947cb09124f61ec4dfdca2a5da0b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and check_mi_opening.py, optional --mi-opening",
+    "guide": "examples/sdk/offline-singing/mi-opening.md",
+    "checks": "Eight pitches G3 to G5, two profiles, repeated WAV identity, short m and ma controls, G4 glottal phase and vowel checkpoint resume, CLI prerequisite and guide links",
+    "result": "G4 basic 39.06 cent period-fit deviation with constant oscillator frequency. With nasal support, adding gradual mi opening reduced peak adjacent 5 ms RMS step in 14/16 cases, tied one, increased one by about 0.005 dB. Listening, other languages, third-party engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mi_opening.py mi-demo then measure connected m and n into i in memory."
+  },
   "offlineSingingEvenHold": {
     "branch": "develop",
     "verifiedCommit": "181d288ce9efe0e3c7f25bfbe126a6e742f19650",
