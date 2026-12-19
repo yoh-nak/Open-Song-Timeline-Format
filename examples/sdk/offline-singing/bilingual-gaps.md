@@ -4,7 +4,7 @@
 
 [二行の歌い終わり / Two line endings / Finales de dos frases / 两个乐句的收尾](wave-lines.md)
 
-[Example](check_bilingual_gaps.py) · [Engine](continuous.py) · [Lyrics](wave-release.md) · [Index](README.md)
+[Direct vowels / 連続母音 / Vocales consecutivas / 连续元音](check_direct_vowels.py) · [Example](check_bilingual_gaps.py) · [Engine](continuous.py) · [Lyrics](wave-release.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
@@ -65,3 +65,31 @@ Las pausas de 2,5, 10 y 20 ms conservaron el silencio y las consonantes siguient
 示例选项需要 --short-rest、--breath-release 和 --rest-dynamics。同一歌词短句中，无音高曲线的元音与下一音符的前置 /m n s/ 之间存在短于 40 毫秒的休止时生效。原有 18 毫秒衰减向两个音高周期和 10 毫秒中较长者靠近，休止越长越接近原值。保留最后 5 毫秒的淡出。
 
 2.5、10、20 毫秒的休止保持静音，后续辅音不变。0、40、80 毫秒、跨短句和音高曲线对照的 PCM 一致。10 毫秒条件下验证声门相位和 16 处恢复。仅离线测量本日西混合示例，尚未验证外部引擎和实时性能。
+
+## なみのね、oía · briefgap2
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_direct_vowels.py direct-demo
+~~~
+
+~~~text
+vowels.ostf · 120 → 100 BPM · 48 kHz · timeline frames
+/e/ | 57120 ... 57600 | /o/ | 66720 ... 67200 | /i/ | 76320 ... 76800 | /a/
+          10 ms                   10 ms                   10 ms
+~~~
+
+| Δ RMS · last 10 ms | /e/ → /o/ | /o/ → /i/ | /i/ → /a/ |
+| --- | ---: | ---: | ---: |
+| compact lead | +6.19 dB | +6.52 dB | +4.22 dB |
+| compact lower | +5.48 dB | +4.79 dB | +2.56 dB |
+| extended lead | +5.20 dB | +6.28 dB | +4.53 dB |
+| extended lower | +4.80 dB | +4.89 dB | +2.70 dB |
+
+**日本語**　同じフレーズ内の別々の歌詞単位で、前の母音がノート末尾まで続き、次の母音が次のノート頭から始まる場合にも対応。両音にピッチカーブがなく、休符が0より長く40ミリ秒未満なら、減衰を2周期と7ミリ秒の長い方に近づける。休符なし、40、60ミリ秒では変更なし。2.5、10、20ミリ秒で休符の無音を維持。10ミリ秒で位相と16か所の途中再開を確認。各WAVは音量を合わせた変更前→後。表は音量合わせ前の測定で、自然さは未評価。
+
+**English**　The same flag covers distinct units in one phrase when the first vowel ends at note-off and the second starts at note-on. Neither note may have a pitch curve. For positive gaps below 40 ms the decay moves toward the longer of two periods and 7 ms. PCM matched at 0, 40 and 60 ms. Gaps of 2.5, 10 and 20 ms stayed silent. Phase and 16 resumes were checked at 10 ms. WAVs play the RMS-matched original first. The table precedes matching. Listening pending.
+
+**Español**　La opción también cubre unidades distintas de una frase si la primera vocal termina con su nota y la segunda empieza con la siguiente, sin curvas de tono. Para pausas mayores que cero e inferiores a 40 ms, el decaimiento se aproxima al mayor de dos períodos y 7 ms. El PCM coincidió a 0, 40 y 60 ms. Se conservó el silencio a 2,5, 10 y 20 ms. A 10 ms se verificaron la fase y 16 reanudaciones. Los WAV presentan primero el original con niveles igualados. La tabla es previa a la igualación. Falta la escucha.
+
+**简体中文**　同一乐句内不同歌词单元的元音也适用。前一元音与音符同时结束，后一元音与下一音符同时开始，两者均无音高曲线。间隔大于零且小于 40 ms 时，衰减时间向两个周期和 7 ms 中较长者靠近。0、40、60 ms 的 PCM 一致。2.5、10、20 ms 的间隔保持静音。10 ms 时验证了相位和 16 处断点续合成。WAV 已匹配音量，先旧后新。表格为匹配前的测量，尚待试听。

@@ -3005,16 +3005,23 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if caps.get("briefGapRelease") and gap < RATE*.040 and swell_start == start:
                     following = events[ordinal+1]
                     phrase = phrase_ids.get(event["unit_id"])
+                    next_id = following["resolvedNoteId"]
+                    direct_vowel = (following["symbol"] in vowels and next_id not in curves
+                                    and stop == note["endFrame"]
+                                    and following["startFrame"] == notes[next_id]["startFrame"]
+                                    and event["unit_id"] != following["unit_id"])
+                    pickup = (following["symbol"] in ("m", "n", "s")
+                              and following["endFrame"] == notes[next_id]["startFrame"])
                     if (phrase and phrase == phrase_ids.get(following["unit_id"])
                             and event.get("namespace") is None and following.get("namespace") is None
-                            and following["alphabet"] == "ipa" and following["symbol"] in ("m", "n", "s")
+                            and following["alphabet"] == "ipa" and (pickup or direct_vowel)
                             and following["symbol"] in caps["supportedIPA"] and curve is None
-                            and following["resolvedNoteId"] != note["id"]
-                            and following["endFrame"] == notes[following["resolvedNoteId"]]["startFrame"]):
+                            and next_id != note["id"]):
                         # Keep two periods for the final voiced decay and leave
                         # the existing five-ms residual taper inside this gate.
                         hz = 440*2**((note["midi"]-69)/12)
-                        short = min(release, max(RATE*.010, 2*RATE/hz))
+                        floor = .007 if direct_vowel else .010
+                        short = min(release, max(RATE*floor, 2*RATE/hz))
                         release -= round((release-short)*(1-_ease(gap/(RATE*.040))))
                 if caps.get("gradualRelease") and swell_start == start:
                     # Use the vowel duration, independent of any short-rest
@@ -4673,7 +4680,7 @@ if __name__ == "__main__":
     parser.add_argument("--phrase-join", action="store_true",
                         help="shape a held vowel as one swell across connected notes")
     parser.add_argument("--brief-gap-release", action="store_true",
-                        help="retain voicing closer to short in-phrase rests before m, n or s")
+                        help="retain voicing before short in-phrase rests leading to a vowel, m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
     parser.add_argument("--mi-recovery", action="store_true",
@@ -5154,7 +5161,7 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=max(
                         PHRASE_END+FULL_REST, caps["timing"]["lookaheadFrames"])))
     if args.brief_gap_release:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefgap/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefgap2/1",
                     briefGapRelease=True)
     if args.gradual_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-gradualrelease/1",
