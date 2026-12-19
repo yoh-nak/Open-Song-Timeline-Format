@@ -172,12 +172,12 @@ pitch probe       −5 cents       0 cents       0 cents
 step.wav · RMS matched · ou at 0.30 s (control), 1.40 s (backslide)
 8 ms RMS range · ±12 ms around each boundary · 2 ms hop
 i → u         5.550 → 1.105 dB
-u → i         7.822 → 2.656 dB
+u → i         7.822 → 2.634 dB
 
 /u/ MIDI 76, 79, 81 × 25, 50 ms × ±1, ±2, ±3 semitones
 mean of 72 boundary ranges per profile (dB)
-extended       5.510 → 2.809
-compact-wide   5.004 → 2.380
+extended       5.510 → 2.660
+compact-wide   5.004 → 2.072
 ~~~
 
 日本語 · 「ou」に下がって「y」に戻る短い動きを聴き比べます。上の設定に --syllable-slide を加えると、両音が MIDI 73 以上で1〜3半音離れた /i/ と /u/ に最長10 msの移行を補います。入りは /u/ の音高に合わせ、戻りは /i/ の共鳴に移します。旧キャッシュは無効になります。切り出した各3音で両境界の変動幅の合計が減りました。個々の境界には増加例もあります。自然さは未評価です。
@@ -203,14 +203,40 @@ extended.ostf     → extended.wav        78 ↘ 76 ↗ 78
 | control   | ou     |  silence   | arrival   | ou     |
 8 ms RMS range · ±12 ms · 2 ms hop · dB
                  WAV i→u        mean i→u       mean u→i     n
-compact-wide    3.908→1.282    2.865→1.681    2.051→2.060   8
-extended        2.011→1.033    3.364→1.282    2.113→2.106   4
+compact-wide    3.908→1.282    2.867→1.380    2.032→1.393   8
+extended        2.011→1.033    3.311→1.222    1.984→1.945   4
 ~~~
 
-日本語 · 前の歌詞から聴いて「ou」に下がる瞬間を比べます。両設定で短母音の補正を明示しました。通常の extended では無効です。1〜2半音下がり、基音が /u/ の補強帯域の上限に近づくときに補強を残します。旧キャッシュは無効です。48組のうち音声が変わった12組で平均を取りました。「y」に戻る側では最大0.420 dB増えた例もあります。聴感は未評価です。
+日本語 · 前の歌詞から聴いて「ou」に下がる瞬間を比べます。両設定で短母音の補正を明示しました。通常の extended では無効です。1〜2半音下がり、基音が /u/ の補強帯域の上限に近づくときに補強を残します。旧キャッシュは無効です。48組のうち音声が変わった12組で平均を取りました。「y」に戻る側では最大0.034 dB増えた例もあります。聴感は未評価です。
 
-English · Listen from the preceding lyrics through the descent to “ou”. Both runs explicitly enable short-vowel support, off by default for extended. A one- or two-semitone descent retains support near the /u/ ceiling. Old caches expire. Means cover the 12 changed cases out of 48. The return to “y” can worsen by up to 0.420 dB in this sample. Listening evaluation is pending.
+English · Listen from the preceding lyrics through the descent to “ou”. Both runs explicitly enable short-vowel support, off by default for extended. A one- or two-semitone descent retains support near the /u/ ceiling. Old caches expire. Means cover the 12 changed cases out of 48. The return to “y” can worsen by up to 0.034 dB in this sample. Listening evaluation is pending.
 
-Español · Escucha desde las sílabas anteriores hasta la bajada a «ou». Ambas pruebas activan el refuerzo de vocales breves, desactivado por defecto en extended. Al bajar uno o dos semitonos se mantiene el refuerzo cerca del límite de /u/. Caduca la caché anterior. Las medias incluyen los 12 casos que cambiaron de 48. Al volver a «y» el rango aumentó hasta 0,420 dB. Falta evaluar el resultado al oído.
+Español · Escucha desde las sílabas anteriores hasta la bajada a «ou». Ambas pruebas activan el refuerzo de vocales breves, desactivado por defecto en extended. Al bajar uno o dos semitonos se mantiene el refuerzo cerca del límite de /u/. Caduca la caché anterior. Las medias incluyen los 12 casos que cambiaron de 48. Al volver a «y» el rango aumentó hasta 0,034 dB. Falta evaluar el resultado al oído.
 
-简体中文 · 从前面的歌词开始听，比较降到“ou”的瞬间。两次测试均显式启用短元音增强，extended 默认关闭。下行一至两个半音且基频接近 /u/ 的增强上限时保留部分增强。旧缓存失效。均值取自 48 组中音频有变化的 12 组。回到“y”时，波动范围最多增加了 0.420 dB。尚待听评。
+简体中文 · 从前面的歌词开始听，比较降到“ou”的瞬间。两次测试均显式启用短元音增强，extended 默认关闭。下行一至两个半音且基频接近 /u/ 的增强上限时保留部分增强。旧缓存失效。均值取自 48 组中音频有变化的 12 组。回到“y”时，波动范围最多增加了 0.034 dB。尚待听评。
+
+### sí ↘ ou ↘ y · [check_back_exit.py](check_back_exit.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_back_exit.py exit-demo
+~~~
+
+~~~text
+48 kHz · RMS matched · lead · /u/ → /i/ at 1.9375 s and 4.5250 s
+compact-wide.ostf → compact-wide.wav     79 ↘ 78 ↘ 76
+extended.ostf     → extended.wav         78 ↘ 77 ↘ 75
+                 WAV (dB)       mean (dB)      distance to /u/  to /i/ after
+compact-wide    3.327→2.086    2.450→1.606    0.0224→0.0155      0.4222
+extended        3.681→1.518    2.804→1.729    0.0243→0.0207      0.4748
+/u/ MIDI ±1 around each example × 25, 50 ms × exit ±2 semitones
+8 ms RMS range · ±12 ms · 2 ms hop · 19 ↓  3 =  2 ↑ (max +0.035 dB)
+~~~
+
+日本語 · 1半音下がった「ou」から、さらに2半音下がる「y」を比べます。上と同じ短母音設定で、基音の補強を次の母音や音程の移行に合わせます。古いキャッシュは無効です。母音中央の第1〜8倍音の振幅を正規化し、次の母音に移らず同じ高さで伸ばす対照音とのユークリッド距離を測りました。24組とも /u/ に近く、個々の音で距離が増えた例もあります。歌詞の聞き取りは未評価です。
+
+English · Compare the semitone descent to “ou” followed by a whole tone down to “y”. With the same short-vowel options, support follows the next tract or pitch change. Old caches expire. Distances compare normalized amplitudes of harmonics 1–8 at the vowel midpoint with same-pitch controls held without the outgoing transition. All 24 cases were closer to /u/ in Euclidean distance, though some moved farther from the /u/ control. Intelligibility is untested.
+
+Español · Compara la bajada de un semitono a «ou» y otro tono a «y». Con las mismas opciones, el refuerzo sigue el cambio de vocal o de altura. Caduca la caché anterior. Se midió la distancia euclídea entre las amplitudes normalizadas de los armónicos 1–8 en el centro y las vocales sostenidas a igual altura sin transición de salida. Los 24 casos quedaron más cerca de /u/, aunque algunos se alejaron de esa referencia. Falta evaluar la inteligibilidad.
+
+简体中文 · 比较降半音到“ou”后再降全音到“y”的效果。沿用上面的短元音设置，让增强随元音或音高的过渡而变化。旧缓存失效。取元音中点第 1 至 8 次谐波的归一化振幅，计算与同音高、没有后续过渡的持续元音之间的欧氏距离。24 组都更接近 /u/，部分样本与 /u/ 的距离有所增加。尚未听评歌词可懂度。

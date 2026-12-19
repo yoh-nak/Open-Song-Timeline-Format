@@ -332,6 +332,8 @@
 
 [歌詞を通した下降 / Descending in context / Descenso en contexto / 连唱下行](check_back_arrival.py)
 
+[「ou」の響きと次の母音 / Leaving “ou” / Salida de «ou» / “ou”与后续元音](check_back_exit.py)
+
 [「く」の母音 ɯ / Unrounded vowel / Vocal no redondeada / 非圆唇元音](unrounded-ku.md)
 
 [撥音から有声破裂音へ / Nasal to stop / Nasal a oclusiva / 拨音到浊塞音](mora-stop.md)

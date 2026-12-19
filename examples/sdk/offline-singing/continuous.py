@@ -2545,6 +2545,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     if symbol == "u" and small_step:
                         # Follow the departing glide into the higher /i/ bank.
                         amount = 1.
+                        if caps.get("exitRamp") and blend_vowels:
+                            # Keep the /u/ support stationary until the oral
+                            # tract or the pitch starts moving. A rapid rise
+                            # above the ceiling still needs an earlier lead.
+                            align = _ease((RATE/16-room)/(RATE/80))
+                            if interval > 0:
+                                align *= 1-_ease(-margin/10.)*_ease((.040*RATE-room)/(.015*RATE))
+                            width = max(transition, glide)
+                            resonance_ramp -= align*max(0., resonance_ramp-width)
                     elif symbol == "u":
                         amount = (_ease((margin+40)/40.)
                                   + _ease((-margin-90)/45.)*_ease((f2+110-hz_at_join)/110.))
@@ -4688,6 +4697,8 @@ if __name__ == "__main__":
                                 briefBackSlide=True)
                     caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-arrival/1",
                                 backArrival=True)
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-exitramp/1",
+                                exitRamp=True)
     if args.close_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
                     closeReattack=True)
