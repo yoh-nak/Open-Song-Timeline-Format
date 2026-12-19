@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUnisonVowels": {
+    "branch": "develop",
+    "verifiedCommit": "c8a4e7b079b5873a1ca8a963bcdd57d2cc8c8005",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/check_unison_phase.py --select-balanced",
+    "guide": "examples/sdk/offline-singing/unison-vowels.md",
+    "checks": "check_unison_vowels.py prepare, check_case and verify. 60 renders, identical reanalysis, both selector CLIs, 24 comparison WAVs, prior Japanese unison verification and guide links.",
+    "result": "Spanish single syllables ma me mi mo mu at C4 G4 E5. 11 of 15 reduced RMS range with no increase in maximum normalized band deviation. Four retained the baseline. Listening, continuous Spanish singing, external engines and real-time use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unison_vowels.py vowel-demo then investigate E5 mi mo mu and G4 ma without losing vowel balance."
+  },
   "offlineSingingUnisonPhase": {
     "branch": "develop",
     "verifiedCommit": "c489b85ff2ea169e169f78f62b93baf1ba00cb8d",
