@@ -12,7 +12,7 @@ from continuous import PROFILES, RATE, _vibrato_cents, _vibrato_window
 
 
 def windows(job, name):
-    """Only ordinary aligned vowel gates, with automatic vibrato and no bend."""
+    """Only ordinary vowel gates, with automatic vibrato and no bend."""
     caps = job["capabilities"]
     if (job["pcm"]["rateHz"] != RATE or not caps.get("evolvingVibrato")
             or any(key in caps for key in ("vibratoRateHz", "vibratoOnsetMs", "vibratoPhaseDegrees",
@@ -34,30 +34,47 @@ def windows(job, name):
     return result
 
 
+def overlaps(lead, lower):
+    """Intersect monophonic gates without resetting either oscillator clock."""
+    a, b = sorted(lead), sorted(lower)
+    i = j = 0
+    while i < len(a) and j < len(b):
+        left, right = a[i], b[j]
+        start, stop = max(left[0], right[0]), min(left[1], right[1])
+        # Reserve 270 ms for onset, 60 ms for the period estimator and at
+        # least 200 ms (roughly one vibrato cycle) for common observations.
+        if stop-start >= RATE*530//1000:
+            yield (start, stop), lead[left], lower[right]
+        if left[1] <= right[1]:
+            i += 1
+        if right[1] <= left[1]:
+            j += 1
+
+
 def choose(jobs, names):
     lead, lower = [windows(j, n) for j, n in zip(jobs, names, strict=True)]
-    shared = sorted(lead.keys() & lower.keys())
+    shared = list(overlaps(lead, lower))
     if not shared:
         return dict(degrees=0, windows=[])
     # Score in cents over the same interior 10 ms grid used for PCM checks.
-    def contour(motion, degrees):
+    def contour(gate, motion, degrees):
         return [_vibrato_cents(f, *motion, evolving=True, offset=math.radians(degrees))
-                for f in range(motion[0]+RATE//100, motion[1]-RATE*60//1000, RATE//100)]
+                for f in range(gate[0]+RATE*270//1000, gate[1]-RATE*60//1000, RATE//100)]
 
-    targets = [contour(lead[k], 0) for k in shared]
+    targets = [contour(gate, a, 0) for gate, a, _ in shared]
 
     def cost(degrees):
-        traces = [contour(lower[k], degrees) for k in shared]
+        traces = [contour(gate, b, degrees) for gate, _, b in shared]
         worst = max(abs(correlation(a, b)) for a, b in zip(targets, traces))
         bias = max(abs(mean(t)) for t in traces)
         return worst+.05*bias, abs(degrees)
 
     degrees = min(range(-180, 180, 5), key=cost)
-    return dict(degrees=degrees, windows=shared)
+    return dict(degrees=degrees, windows=[gate for gate, _, _ in shared])
 
 
-def edited():
-    data = json.loads(score())
+def edited(source=None):
+    data = json.loads(score() if source is None else source)
     data["tracks"][1]["clips"][0]["notes"][32]["pitch"] += 2
     return encode(data)
 
@@ -75,7 +92,7 @@ def arrange(args):
         commands[1] += ["--vibrato-phase", str(choice["degrees"])]
     key = ("voice.lead", "voice.lower")[compact]
     for label, prior in (("chosen", baseline), ("partial", root/("chosen"+tag)), ("fresh", None)):
-        source = score() if label == "chosen" else edited()
+        source = (root/("wind.ostf" if label == "chosen" else "edit.ostf")).read_bytes()
         reports = run(source, root/(label+tag), commands[1], routes={"voice.lead": commands[0]},
                       voice_choices={key: voice_choices(source, compact)}, strict=True, mix=True, reuse=prior)
         modes = [r["mode"] for r in reports]
@@ -84,10 +101,10 @@ def arrange(args):
                          "fresh": ["full", "full"]}[label]
 
 
-def generate(root):
+def generate(root, source=None):
     root.mkdir(parents=True)
-    (root/"wind.ostf").write_bytes(score())
-    (root/"edit.ostf").write_bytes(edited())
+    (root/"wind.ostf").write_bytes(score() if source is None else source)
+    (root/"edit.ostf").write_bytes(edited(source))
     with ProcessPoolExecutor(max_workers=2) as pool:
         list(pool.map(take, [(root, "new", v) for v in (0, 1)]))
         list(pool.map(arrange, [(root, v) for v in (0, 1)]))
@@ -95,7 +112,7 @@ def generate(root):
 
 def measure(entry, start, stop):
     job, pcm, _ = entry
-    note = next(n for n in job["notes"] if n["startFrame"] == start)
+    note = next(n for n in job["notes"] if n["startFrame"] <= start and n["endFrame"] >= stop)
     target = 440*2**((note["midi"]-69)/12)
     origin = job["pcm"]["startFrame"]
     x = samples(pcm)[start-origin:stop-origin]
@@ -105,8 +122,9 @@ def measure(entry, start, stop):
     return cents, levels
 
 
-def verify(root):
-    assert (root/"wind.ostf").read_bytes() == score() and (root/"edit.ostf").read_bytes() == edited()
+def verify(root, *, source=None, expected=((196800, 229200), (429600, 462000))):
+    assert (root/"wind.ostf").read_bytes() == (score() if source is None else source)
+    assert (root/"edit.ostf").read_bytes() == edited(source)
     rows = []
     for compact, tag in enumerate(("", "-swap")):
         names = ["compact" if v == compact else "extended" for v in (0, 1)]
@@ -117,7 +135,7 @@ def verify(root):
         jobs = [lead[0], before[0]]
         choice = choose(jobs, names)
         assert (root/f"phase{tag}.json").read_bytes() == encode(choice)
-        assert choice["windows"] == [(196800, 229200), (429600, 462000)]
+        assert choice["windows"] == list(expected)
         assert choose([lead[0], after[0]], names)["degrees"] == 0
         for key, value in (("vibratoRateHz", 5.2), ("vibratoDepthPercent", 50), ("vibratoOnsetMs", 180)):
             explicit = dict(jobs[1], capabilities={**jobs[1]["capabilities"], key: value})
@@ -147,7 +165,9 @@ def verify(root):
                        meanCents=[mean(a), mean(b)], pitchSdCents=[pstdev(a), pstdev(b)],
                        meanDbfs=[mean(x), mean(y)], levelSdDb=[pstdev(x), pstdev(y)])
             print(row, flush=True)
-            assert corr[0] > .9 and abs(corr[1]) < .25
+            assert abs(corr[1]) < abs(corr[0])
+            if source is None:
+                assert corr[0] > .9 and abs(corr[1]) < .25
             assert abs(mean(b)) < 2 and abs(pstdev(a)-pstdev(b)) < 1
             assert abs(mean(x)-mean(y)) < .2
             rows.append(row)

@@ -50,6 +50,31 @@ ES · El anfitrión busca en pasos de 5° una fase de la voz inferior que reduzc
 
 ZH · 宿主按 5° 步长为起止对齐的长元音选择低声部相位，减少音高波动同步。排除手写曲线，编辑时保留所选相位。表中为每个 675 毫秒 /i/ 从第 270 到 610 毫秒每隔 10 毫秒测得的 PCM 音高偏差相关系数。提供两种分配的完整二重唱及尾音。尚未听评。
 
+### Staggered /i/ · 48 kHz
+
+[Test](check_staggered_vibrato.py) · A `--phrase-v8` · B adds `--vibrato-phase -70` to the lower voice
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_staggered_vibrato.py staggered-vibrato
+py -3 examples/sdk/offline-singing/check_staggered_vibrato.py staggered-vibrato --verify
+```
+
+| Lead /i/ frames | Lower /i/ frames | Lower profile | A correlation | B correlation |
+|---|---|---|---:|---:|
+| 196800–229200 | 197400–228600 | extended | 0.699 | −0.396 |
+| 429600–462000 | 429000–463200 | extended | 0.990 | 0.470 |
+| 196800–229200 | 197400–228600 | compact | 0.687 | −0.412 |
+| 429600–462000 | 429000–463200 | compact | 0.992 | 0.456 |
+
+JA · 下声の /i/ を1回目は12.5 ms遅らせ、2回目は12.5 ms早めた。各声部の発音時刻を基準に揺れを計算し、共通区間が530 ms以上のとき、冒頭270 msと末尾60 msを除いて比較する。下声の位相は2回とも同じ。全体は `duet-ab.wav`、語尾は `ending-ab.wav`。配役交換版には `-swap` が付く。聴感は未評価。
+
+EN · The lower /i/ starts 12.5 ms late, then 12.5 ms early. Each oscillator retains its own clock. For overlaps of at least 530 ms, skip the first 270 ms and last 60 ms of the intersection. Both endings use one lower phase. Matched duet and ending files above include swapped versions. Listening pending.
+
+ES · La /i/ inferior entra 12,5 ms tarde y luego 12,5 ms antes. Cada oscilador conserva su reloj. Si coinciden al menos 530 ms, se excluyen los primeros 270 ms y los últimos 60 ms del tramo común. Ambos finales usan la misma fase inferior. Audios con niveles igualados y ambos repartos. Sin evaluación auditiva.
+
+ZH · 低声部的 /i/ 第一次晚 12.5 毫秒，第二次早 12.5 毫秒。两声部各自保留原有振荡时钟。重叠至少 530 毫秒时，排除共同区间开头 270 毫秒和末尾 60 毫秒。两次低声部使用同一相位。提供两种歌手分配的音量匹配音频。尚未听评。
+
 ## ja
 
 日仏混在の18音を変奏付きで繰り返し、各声部に36音を配置した。上の表は2回目の「tu es」と「musique」で測った声帯音源の最大隣接音程差。/z/ はノートより600フレーム先行する。両声部のPCMは21600フレームから始まり、本体444000フレームに余韻480フレームが続く。
