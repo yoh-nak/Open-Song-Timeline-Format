@@ -192,6 +192,7 @@ def _sustains(job):
         if link["voice_id"] == job["voice"]["id"] and len(link["unit_ids"]) == 1:
             links.update((link["unit_ids"][0], a, b) for a, b in zip(ids, ids[1:]))
     repeats = set(job["capabilities"].get("reattackEvents", ()))
+    repeats.update(job["capabilities"].get("holdAttackEvents", ()))
     runs = []
     last = origin
     result = {}

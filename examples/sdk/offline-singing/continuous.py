@@ -305,6 +305,16 @@ def _can_repeat(left, right, notes):
             and notes[right["resolvedNoteId"]]["startFrame"] == boundary)
 
 
+def _hold_attack(left, right, notes, curves):
+    """A light pulse on a held vowel, without resetting vibrato or pitch."""
+    a, b = notes[left["resolvedNoteId"]], notes[right["resolvedNoteId"]]
+    return (left["unit_id"] and left["alphabet"] == "ipa" and _held_pair(left, right, notes)
+            and a["id"] != b["id"] and a["midi"] == b["midi"]
+            and a["id"] not in curves and b["id"] not in curves
+            and left["endFrame"]-left["startFrame"] >= RATE//10
+            and right["endFrame"]-right["startFrame"] >= RATE//10)
+
+
 def _ease(t):
     t = min(1., max(0., t))
     return t*t*(3-2*t)
@@ -1331,7 +1341,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     sh_entry = base_format.endswith("+palatal/2")
     palatal = sh_entry or base_format.endswith("+palatal/1")
     base_format = base_format.removesuffix("+palatal/2" if sh_entry else "+palatal/1")
-    entry = base_format in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1")
+    hold_ids = set(caps.get("holdAttackEvents", ()))
+    entry = base_format in ("glottal-entry-state-le/1", "glottal-repeat-state-le/1",
+                            "glottal-hold-attack-state-le/1")
     dynamics = entry or base_format == "glottal-phrase-state-le/1"
     soft_end = "-softend" in caps["engineId"]
     short_rest = "-shortrest" in caps["engineId"]
@@ -1602,6 +1614,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Entry byte: 0 connected, 1 after silence, 2 selected rearticulation.
         repeat_in = entry and history[4] == 2
         repeat_out = False
+        hold_in = entry and history[4] == 3
+        hold_out = False
         incoming_cents = history[reentry_index] if reentry_slide and repeat_in else 0
         outgoing = 0
         if entry and history[4] == 1 and symbol in vowels:
@@ -1862,6 +1876,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if phone in curved_phones and (short_nasal or curve or following["resolvedNoteId"] in curves):
                     carry, bend_arrival = _pre_note_bend(
                         event, following, notes, curves, slide_phones, short_nasal)
+            if not nasal and following["id"] in hold_ids:
+                hold_out = _hold_attack(event, following, notes, curves)
             if not nasal and following["id"] in repeat_ids:
                 repeat_out = _can_repeat(event, following, notes)
                 if reentry_slide and repeat_out and curve is None:
@@ -2789,6 +2805,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= phrase_gain
             # Ease the sound down and back without restarting the oscillator,
             # resonators or power follower. The low point is still voiced.
+            # Keep the oscillator and tract running through a lighter 18/28 ms dip.
+            if hold_out and frame >= stop-864:
+                sample *= 1 - .45*_ease((frame-stop+864)/864)
+            if hold_in and frame < start+1344:
+                sample *= .55 + .45*_ease((frame-start)/1344)
             if repeat_out and frame >= stop-1152:
                 sample *= 1 - .66*_ease((frame-stop+1152)/1152)
             if repeat_in and frame < start+1536:
@@ -2925,7 +2946,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if air_phones:
             history[2] = air_out
         if entry:
-            history[4] = 2 if repeat_out else 0
+            history[4] = 2 if repeat_out else 3 if hold_out else 0
         if dynamics:
             history[3] += stop-start
         if palatal:
@@ -3101,6 +3122,8 @@ if __name__ == "__main__":
                         help="raise the first resonance on high marked vowel carries")
     parser.add_argument("--carry-vowel", action="append", nargs=2, default=[], metavar=("LEFT", "RIGHT"),
                         help="connect a timed vowel across two specified lyric units by event ID")
+    parser.add_argument("--hold-attack", action="append", default=[], metavar="EVENT_ID",
+                        help="lightly rearticulate an incoming same-pitch vowel within a held lyric")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
@@ -3381,6 +3404,9 @@ if __name__ == "__main__":
         parser.error("--short-vowels requires --vowel-blend")
     if args.vowel_blend and not args.glottal:
         parser.error("--vowel-blend requires --glottal")
+    if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
+                             or set(args.hold_attack).intersection(args.reattack)):
+        parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
     if args.reentry_slide and not args.reattack:
         parser.error("--reentry-slide requires --reattack")
     if args.reattack and (not args.vowel_entry or not all(args.reattack)):
@@ -3509,6 +3535,11 @@ if __name__ == "__main__":
         digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-repeat-{digest}/1",
                     reattackEvents=ids, range=dict(caps["range"], stateFormat="glottal-repeat-state-le/1"))
+    if args.hold_attack:
+        ids = sorted(set(args.hold_attack))
+        digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-hold-attack-{digest}/1",
+                    holdAttackEvents=ids, range=dict(caps["range"], stateFormat="glottal-hold-attack-state-le/1"))
     if args.short_rest:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(
