@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingStaggeredInhale": {
+    "branch": "develop",
+    "verifiedCommit": "ee9e9f5c8f01baaf75a5b7e866d409ca350a0eff",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/inhale_preview.py --protect-voices and check_staggered_inhale.py",
+    "guide": "examples/sdk/offline-singing/staggered-inhale.md",
+    "checks": "Japanese/Spanish duet, 48 kHz. Removed 35 ms of lower inhale overlap with lead kʲ. Moving lead by 25 ms triggered full lead render and exact dry lower reuse. Recomputed lower breath matched fresh. Protected CLI and prior single-voice files reproduced. Listening, larger ensembles, external engine, conversion and real-time checks pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_staggered_inhale.py relay-demo then verify multiple simultaneous consonant reservations in a three-part chorus."
+  },
   "offlineSingingInhalePreview": {
     "branch": "develop",
     "verifiedCommit": "bd89d88648fc48e754a001bc6db1b48061902e1c",
