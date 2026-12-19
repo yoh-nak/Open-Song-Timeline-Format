@@ -169,6 +169,27 @@ py -3 examples/sdk/offline-singing/check_me_ire.py me-ire
 - Español · En el ascenso de «me iré», se compensa hasta 5 dB la caída medida al final de /e/. La compensación disminuye cuando el tercer armónico se acerca al segundo formante de /i/. Requiere el estado de `--curved-oi-level` incluido en `--phrase-v4`. El PCM de la voz inferior quedó idéntico. Falta evaluar la naturalidad.
 - 简体中文 · “me iré” 上行时，若 /e/ 末尾音量下降，最多补偿 5 dB。第三谐波靠近 /i/ 的第二共振峰时减弱补偿。需要 `--phrase-v4` 中的 `--curved-oi-level` 续算状态。低声部 PCM 完全相同。自然度尚未评估。
 
+## iré · そら · --tap-arrival
+
+[A/B](check_tap_arrival.py) · A `--phrase-v4 --nasal-body --ma-release --s-attack-balance --bent-s-attack --clarify-e --ei-level` · B adds `--tap-arrival`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_tap_arrival.py tap-ire
+```
+
+| /ɾ e/ · peak above body (dB) | extended lead A → B | compact lead A → B |
+|---|---:|---:|
+| melody | 1.744 → 1.035 | 2.540 → 1.332 |
+| lower voice | 0.910 → 0.602 | 0.178 → 0.178 |
+| duet | 2.107 → 1.615 | 1.480 → 0.714 |
+
+15 ms Hann · peak −5…+15 ms · step 1 ms · reference +55 ms · `extended-lead.wav` / `extended-full.wav` · RMS-matched A → B
+
+- 日本語　/ɾ/ の直後に母音が強く出る場合、母音開始の 10 ms 前から 36 ms 後まで最大 2.5 dB 抑えます。「そら」の /ɾ a/ は同じ波形を維持しました。`--tap-smooth` が必要です。先読みが 74 ms 増え、再開形式に `+tap-arrival/1` が付きます。自然さは未評価です。
+- English · For a strong vowel entry after /ɾ/, attenuate by up to 2.5 dB from 10 ms before to 36 ms after vowel onset. The /ɾ a/ in そら stayed identical. Requires `--tap-smooth`, adds 74 ms of lookahead and appends `+tap-arrival/1` to the checkpoint format. Naturalness remains unrated.
+- Español · Si la vocal entra con fuerza tras /ɾ/, se atenúa hasta 2,5 dB desde 10 ms antes hasta 36 ms después del inicio de la vocal. El audio de /ɾ a/ en そら quedó idéntico. Requiere `--tap-smooth`, añade 74 ms de anticipación y agrega `+tap-arrival/1` al formato de reanudación. Falta evaluar la naturalidad.
+- 简体中文 · /ɾ/ 后的元音起音过强时，从元音开始前 10 毫秒到开始后 36 毫秒最多衰减 2.5 dB。「そら」中的 /ɾ a/ 波形保持不变。需要 `--tap-smooth`，额外前瞻 74 毫秒，续算格式增加 `+tap-arrival/1`。自然度尚未评估。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。

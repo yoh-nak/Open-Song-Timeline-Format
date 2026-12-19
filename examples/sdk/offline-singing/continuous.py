@@ -749,6 +749,30 @@ def _tap_cut(audio, first, length, cut, opening=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/2000)))
 
 
+def _settle_tap_arrival(audio, edge, duration, strength, lead):
+    """Join the voiced release to the vowel without touching tongue contact."""
+    ms = RATE//1000
+    room = strength*_ease((duration-64*ms)/(20*ms))
+    if not room:
+        return
+    def energy(offset, width):
+        x = struct.unpack_from(f"<{width*ms}h", audio, 2*(edge+offset*ms))
+        return sum(v*v for v in x)/len(x)
+    attack = energy(0, 10)
+    body = energy(40, 24)
+    if min(attack, body) < 100**2:
+        return
+    excess = 10*math.log10(attack/body)-.8
+    cut = room*min(2.5, max(0., excess))*_ease(excess/.6)
+    if not cut:
+        return
+    for i in range(-lead, 36*ms):
+        pos = 2*(edge+i)
+        value, = struct.unpack_from("<h", audio, pos)
+        weight = _ease((i+10*ms)/(7*ms))*_ease((36*ms-1-i)/(32*ms))
+        struct.pack_into("<h", audio, pos, round(value*10**(-cut*weight/20)))
+
+
 def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
     """Tame a voiced release only when it exceeds both vowel onset and body."""
     ms = RATE//1000
@@ -2205,6 +2229,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    tap_arrival = state_format.endswith("+tap-arrival/1")
+    state_format = state_format.removesuffix("+tap-arrival/1")
     state_format = state_format.removesuffix("+nbody/1")
     state_format = state_format.removesuffix("+oilevel/1")
     nasal_core = state_format.endswith("+nasal-core/1")
@@ -2395,6 +2421,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if entry:
             reset += bytes(1)
         tap_vowels = tuple(sorted(vowels))
+    if tap_arrival:
+        arrival_weight_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if tap_approach:
         cut_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "B")
@@ -4690,6 +4722,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and next_symbol != "i"):
                 hz_e = 440*2**((note["midi"]-69)/12)
             _clarify_e(audio, start-origin, stop-start, vowels[symbol][1], hz_e)
+        if tap_arrival:
+            strength = history[arrival_weight_index]/255.
+            history[arrival_weight_index] = 0
+            if (strength and symbol in vowels and curve is None and event.get("namespace") is None
+                    and start == note["startFrame"] and stop <= note["endFrame"]):
+                # At a vowel checkpoint the preceding ten milliseconds
+                # already belong to the cached prefix.
+                lead = RATE//100 if ordinal else 0
+                _settle_tap_arrival(audio, start-origin, stop-start, strength, lead)
+            if (tap_from and target and curve is None and event.get("namespace") is None
+                    and following.get("namespace") is None and stop == note["startFrame"]
+                    and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]):
+                history[arrival_weight_index] = round(255*_ease((stop-start-.024*RATE)/(.010*RATE)))
         if (caps.get("eiLevel") and symbol == "e" and next_symbol == "i" and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
                 and start == note["startFrame"] and stop == note["endFrame"]
@@ -4888,6 +4933,8 @@ if __name__ == "__main__":
                         help="ease short /a/ and /o/ peaks following aspiration or /s/")
     parser.add_argument("--s-sustain", action="store_true",
                         help="settle excess energy after the initial attack of a sustained vowel after s")
+    parser.add_argument("--tap-arrival", action="store_true",
+                        help="ease excess level across the release of a voiced tap into a vowel")
     parser.add_argument("--ei-level", action="store_true",
                         help="support falling energy into a higher i after e")
     parser.add_argument("--clarify-e", action="store_true",
@@ -5300,6 +5347,8 @@ if __name__ == "__main__":
         parser.error("--tap-ending requires --tap-approach and --phrase-dynamics")
     if args.tap_bridge and not args.tap_approach:
         parser.error("--tap-bridge requires --tap-approach")
+    if args.tap_arrival and not args.tap_smooth:
+        parser.error("--tap-arrival requires --tap-smooth")
     if args.tap_approach and not args.tap_smooth:
         parser.error("--tap-approach requires --tap-smooth")
     if args.tap_entry and not args.tap_release:
@@ -6264,6 +6313,12 @@ if __name__ == "__main__":
     if args.clarify_e:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, timing=dict(caps["timing"], lookaheadFrames=max(ahead, RATE*320//1000)))
+    if args.tap_arrival:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-taparrival/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-arrival/1"),
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*74//1000))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
