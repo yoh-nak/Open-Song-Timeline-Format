@@ -606,6 +606,25 @@ def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
 
 
+def _bridge_tap(audio, start, length, body, support):
+    """Check the approach against the preceding vowel, even after a resume."""
+    ms = RATE//1000
+    weight = _ease((length-8*ms)/(8*ms))*_ease((60*ms-length)/(20*ms))
+    if not (0 < support <= 1 and math.isfinite(body) and body >= 100**2 and weight):
+        return
+    width = 8*ms
+    x = struct.unpack_from(f"<{length+6*ms}h", audio, 2*start)
+    # The last open cycles may already be loud at the tap's first frame.
+    power = sum(v*v for v in x[length-width:length])/width
+    excess = 10*math.log10(max(1., power)/body)-1.5
+    if excess <= 0:
+        return
+    cut = support*weight*min(3., excess)*_ease(excess)
+    for i, value in enumerate(x):
+        shape = _ease(min(i/min(length, 12*ms), (len(x)-1-i)/(6*ms)))
+        struct.pack_into("<h", audio, 2*(start+i), round(value*10**(-cut*shape/20)))
+
+
 def _ease_tap_rise(audio, start, length):
     """Limit resonance buildup while the tongue approaches a voiced tap."""
     window = RATE*8//1000
@@ -1152,6 +1171,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+nasal-curve/2")
     nasal_curve = short_nasals or state_format.endswith("+nasal-curve/1")
     state_format = state_format.removesuffix("+nasal-curve/1")
+    tap_bridge = state_format.endswith("+tap-bridge/1")
+    state_format = state_format.removesuffix("+tap-bridge/1")
     tap_approach = state_format.endswith("+tap-approach/1")
     state_format = state_format.removesuffix("+tap-approach/1")
     tap_curve = state_format.endswith("+tap-curve/1")
@@ -1289,6 +1310,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(1)
         if entry:
             reset += bytes(1)
+    if tap_bridge:
+        body_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "ff")
+        initial += bytes(8)
+        if entry:
+            reset += bytes(8)
     curved_phones = ({"ɾ"} if tap_curve else set()) | ({"m", "n"} if nasal_curve else set())
     if curved_phones:
         arrival_index = len(codec.unpack(initial)) - 10
@@ -2630,6 +2657,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _ease_z_release(audio, stop-origin, int(opening_span))
         if tap_from and caps.get("tapLevel"):
             _ease_tap_rise(audio, start-origin, contact_start-start)
+            if (tap_bridge and target and following.get("namespace") is None
+                    and following["resolvedNoteId"] not in curves):
+                _bridge_tap(audio, start-origin, contact_start-start, *history[body_index:body_index+2])
         if ((tap_from or isolated_tap) and caps.get("tapRelease") and target
                 and event.get("namespace") is None and curve is None):
             pending_tap = (stop, stop-start, isolated_tap)
@@ -2754,6 +2784,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if cut:
                 _tap_cut(audio, stop-origin-RATE*16//1000, RATE*16//1000, cut)
             history[cut_index] = cut
+        if tap_bridge:
+            history[body_index:body_index+2] = (0., 0.)
+            if next_tap_frames and stop-start > RATE*32//1000:
+                size = RATE*16//1000
+                body = struct.unpack_from(f"<{size}h", audio, 2*(stop-origin-2*size))
+                history[body_index] = sum(v*v for v in body)/size
+                history[body_index+1] = _ease((stop-start-2*size)/size)
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -2912,6 +2949,8 @@ if __name__ == "__main__":
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
     tap_mode = parser.add_mutually_exclusive_group()
+    parser.add_argument("--tap-bridge", action="store_true",
+                        help="compare a voiced tap with the preceding vowel across a checkpoint")
     parser.add_argument("--tap-approach", action="store_true",
                         help="limit a short vowel resonance peak before tongue contact")
     parser.add_argument("--tap-entry", action="store_true",
@@ -3002,6 +3041,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-level requires --vibrato")
     if args.nasal_curve and not (args.nasal_slide and (args.nasal_m or args.nasal_n)):
         parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
+    if args.tap_bridge and not args.tap_approach:
+        parser.error("--tap-bridge requires --tap-approach")
     if args.tap_approach and not args.tap_smooth:
         parser.error("--tap-approach requires --tap-smooth")
     if args.tap_entry and not args.tap_release:
@@ -3336,6 +3377,9 @@ if __name__ == "__main__":
     if args.tap_approach:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tapapproach/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-approach/1"))
+    if args.tap_bridge:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tapbridge/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-bridge/1"))
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
@@ -3551,6 +3595,11 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*16//1000))
+    if args.tap_bridge:
+        # Allow the first corrected frame to depend on up to 60 ms of
+        # pre-contact PCM, without changing the tract blend.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*60//1000))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.
