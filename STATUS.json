@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRepeatedS": {
+    "branch": "develop",
+    "verifiedCommit": "586c0097e8577403d1dd37af8dd5e87aa0b6f306",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and check_repeated_s.py, optional --s-flow",
+    "guide": "examples/sdk/offline-singing/repeated-s.md",
+    "checks": "Two voices and profiles, 120/100 BPM, two 75 ms rests, distinct clocked friction, short gates, 16 resumes, 8 repeatable WAVs, CLI prerequisite and guide links",
+    "result": "Japanese sa-se. Clocked maximum within-s 5 ms RMS range fell from 1.76 to 1.31 dB lead and 1.90 to 1.67 dB lower. Central 4–12 kHz share changed under 0.24 percentage points. Listening, other languages, external engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_repeated_s.py repeated-demo then check the same controls on bilingual lyrics with short inter-note gaps."
+  },
   "offlineSingingSOnsetLevel": {
     "branch": "develop",
     "verifiedCommit": "00d0c464587d20498576fd432af424a940060afb",
