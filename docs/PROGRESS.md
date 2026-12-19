@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 9b115df02 · 音程移行後の母音の強さ
+
+OSTF 6.0.0 offline-singing/0.2 [--portamento-balance](../examples/sdk/offline-singing/phrase-v7.md)。直前の音量と強度を5バイトで保存。日西二声の40・60・65 msで /e/ と /o/ 境界の音量差は12条件とも縮小し最大2.062から0.616 dB、周辺の最大差は9条件で縮小、3条件で不変。位相、冒頭20 ms以外のPCM、75 ms対照、60 msの途中再開と配役交換、既存の音程移行を再検証。試聴、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_portamento_balance.py OUT --verify` 後、長い多言語フレーズで母音関連の処理を併用して編集時の挙動を調べる。
+
 ### 2026-12-20 · develop · 95e5fc141 · 短い母音の音程移行
 
 OSTF 6.0.0 offline-singing/0.2 [--vowel-portamento](../examples/sdk/offline-singing/phrase-v7.md)。日西二声で40 msの /e/ から /o/ への最大隣接音程差が700から1.641 centに縮小。既存の音量補正が30 msの重なりを使うため、初回のPCM検査を音源位相と重なり前のPCMに分けて検証。75・90・120・150 msの比較区間が同一、60 msの上行、指定カーブ保護、途中再開と配役交換を確認。40・60・65 msで10 msごとの最大音量差は全体で4.23から2.06 dBに低下した一方、12条件中6条件で増加。試聴、外部エンジン、リアルタイム、変換は未検証。次は `py -3 examples/sdk/offline-singing/check_vowel_portamento.py OUT --verify` 後、下声で増加した音量差を調べる。

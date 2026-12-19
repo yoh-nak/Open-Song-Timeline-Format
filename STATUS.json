@@ -1,4 +1,11 @@
 {
+  "offlineSingingPortamentoBalance": {
+    "branch": "develop",
+    "verifiedCommit": "9b115df02b7dfe22702f5bc135fe38386307ac1b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --portamento-balance +portamento-level/1, check_portamento_balance.py and phrase-v7.md.",
+    "checks": "Japanese/Spanish /e o/ boundary step reduced in 12/12 affected cases. Nearby peak reduced in 9/12, unchanged in 3/12. Both --verify scripts for portamento and balance passed, including phase, replay, PCM locality, paired mixes, 75 ms control and synthetic signal guards. CLI dependency, links and diff checked. Listening, conversion, external engines and realtime untested.",
+    "next": "py -3 examples/sdk/offline-singing/check_portamento_balance.py OUT --verify then exercise combined vowel controls across longer mixed-language phrases and edits."
+  },
   "offlineSingingVowelPortamento": {
     "branch": "develop",
     "verifiedCommit": "95e5fc141473b866e050ca92c5b1f1cea312facf",
