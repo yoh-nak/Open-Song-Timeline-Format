@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 弱声時の吸気音量
+
+develop の 78b1afa86 で [弱声の三声比較](../examples/sdk/offline-singing/inhale-level.md) を検証。ホストで18 dB下げると主声の母音平均は−34.90 dBFS、吸気は固定時−40.00、追従時−56.90 dBFS。通常音量の吸気、子音、無音、主声の後半だけの変更、逆順を検査。比較WAVのRMS差は0.001 dB未満。聴感、発声の力加減、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_inhale_level.py quiet-demo` を再現し、同一音量で弱声時の母音の倍音を比較する。
+
 ## 三声の吸気と子音保護
 
 develop の ffa4bfc0e で [三声の比較例](../examples/sdk/offline-singing/chorus-inhale.md) を検証。48 kHz で主声と中声の吸気の重なりは8064から2208フレームに減少。子音区間、声部の逆順、従来の二声出力は各比較で一致。中声の入りを15 ms遅らせた場合は下声の吸気を157800から再生成し、全合成と一致。各吸気のPCMハッシュを照合。聴感、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_chorus_inhale.py chorus-demo` を再現し、弱声時の吸気音量を比較する。

@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingInhaleLevel": {
+    "branch": "develop",
+    "verifiedCommit": "78b1afa869337d0ea47f253cdb955abf0927531e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/inhale_preview.py ensemble follow_level and check_inhale_level.py",
+    "guide": "examples/sdk/offline-singing/inhale-level.md",
+    "checks": "Host gain -18 dB. Lead inhale -40 to -56.90 dBFS. Normal breaths, consonants, mute, one-sided lead edit and reverse order checked. RMS matched within 0.001 dB. No listening, effort change, external engine, conversion or live validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inhale_level.py quiet-demo then compare vowel spectra at matched RMS across vocal effort levels"
+  },
   "offlineSingingChorusInhale": {
     "branch": "develop",
     "verifiedCommit": "ffa4bfc0e479644a08ff7881d2b8716c93e70b0b",
