@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 短い高音の /i/ の共鳴
+
+develop dee48ca91188f3d09bbca3c142769edd86c2155f · OSTF 6.0.0 offline-singing/0.2
+
+[continuous.py](../examples/sdk/offline-singing/continuous.py) に --close-support と併用する --front-i を追加。check_front_i.py で日西二重唱を生成し --verify を実行。歌手交換を含む「iré」の /i/ で中央と冒頭10 msの差が5.019 → 2.189、4.805 → 2.116 dB。「み」でも縮小。後続子音に0.06 dB未満の変化があり、次のフレーズでPCMと再開状態は一致。位相、PCM局所音程、途中再開、半音編集の差分と全体合成、比較WAV 4本、固定状態の単音68–77、前提指定漏れの拒否、check_phrase_v6.py --verify、リンクと差分を確認。試聴、全曲移調、外部製品、リアルタイムは未検証。
+
+次は `Get-Content examples/sdk/offline-singing/check_front_i.py -Head 50` で単音試験を確認し、曲全体を移調したときのMIDI 75–77の立ち上がりと前後の発音を調べる。
+
 ## 2026-12-20 · 日本語とスペイン語の二重唱で補正を統合
 
 develop 47fd90062d0a854446344c4442854f250c9811f2 · OSTF 6.0.0 offline-singing/0.2

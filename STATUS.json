@@ -1,4 +1,11 @@
 {
+  "offlineSingingFrontI": {
+    "branch": "develop",
+    "verifiedCommit": "dee48ca91188f3d09bbca3c142769edd86c2155f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --close-support --front-i, check_front_i.py and phrase-v6.md",
+    "checks": "Generated both --phrase-v6 --close-support assignments with and without --front-i and ran check_front_i.py --verify. MIDI 72 body minus initial 10 ms fell from 5.019 to 2.189 dB and 4.805 to 2.116 dB. Verified phase, local PCM pitch, checkpoint restart, incremental vs fresh, four matched WAVs, fixed-state probes 68 to 77, missing dependency rejection and check_phrase_v6.py --verify. Guide links and staged diff passed. Listening, whole-song transposition, products and realtime untested.",
+    "next": "Use examples/sdk/offline-singing/check_front_i.py and check_phrase_v6.py to compare fully transposed Japanese/Spanish phrases, especially the high i at MIDI 75 to 77 where the isolated probe retains a large onset difference."
+  },
   "offlineSingingPhraseV6": {
     "branch": "develop",
     "verifiedCommit": "47fd90062d0a854446344c4442854f250c9811f2",
