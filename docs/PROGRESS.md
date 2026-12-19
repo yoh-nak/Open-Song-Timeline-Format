@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 休符前の短い下降音
+
+develop の 86e80b760 で [休符前の下降例](../examples/sdk/offline-singing/reattack-core.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py repeatcore6 では休符の長さが0から12 msになるにつれて着地の補正を強める。check_rest_fall.py で休符なしの一致と6種類の休符、次の母音のPCM一致を検証。時刻変更時はリード全体、音程変更時は一部を再合成し、コーラスを再利用したミックスが両方とも全曲合成と一致した。check_short_fall.py の声部末尾の測定も再実行。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_fall.py rest-demo の短い休符で減衰と再発声を測る。
+
 ## 短い下降の語尾
 
 develop の bc70d3cd0 で [下降の比較例](../examples/sdk/offline-singing/reattack-core.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py repeatcore5 は声部末尾の短い下降音で着地後の突出を最大1.5 dB抑える。check_short_fall.py で7半音下降する87.5 msの母音の突出が extended で1.070から0.333 dB、compact で1.109から0.476 dBに減少。開始6 msと減衰、差分合成、コーラス再利用と全曲ミックスの一致を確認。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_fall.py fall-demo と休符前の同じ母音を比較する。

@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRestFall": {
+    "branch": "develop",
+    "verifiedCommit": "86e80b760702d1ee1edd9597d43a8e78d63ee527",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py repeatcore6, check_short_fall.py and check_rest_fall.py",
+    "guide": "examples/sdk/offline-singing/reattack-core.md",
+    "checks": "check_rest_fall.py passed. Zero gap unchanged, six positive gaps up to 250 ms, exact silence and following onset. Moving the next note rebuilt the lead, retuning resumed it, both reused the chorus and equalled fresh mixes. Rechecked final vowel probes separately. Listening, external engines and live use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_fall.py rest-demo then measure release and next onset across short gaps."
+  },
   "offlineSingingShortFall": {
     "branch": "develop",
     "verifiedCommit": "bc70d3cd04ed672239af15e178169daffc0e659d",
