@@ -1946,6 +1946,28 @@ def _level_e_to_o(audio, end, duration, glide, interval, destination):
         _ease_rising_o(audio, end, destination, strength)
 
 
+def _support_curved_o(audio, end, duration):
+    """Soften a late level surge into /i/ using only this /o/ gate."""
+    ms = RATE//1000
+    strength = _ease((duration-30*ms)/(10*ms))*_ease((60*ms-duration)/(20*ms))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*(end-duration))
+    half = duration//2
+    early = sum(y*y for y in x[:half])
+    late = sum(y*y for y in x[-half:])
+    if not early or late <= early:
+        return
+    # Leave a small rise intact. Avoid boosting a quiet attack into clipping.
+    lift = strength*min(1., max(0., .6*(10*math.log10(late/early)-.5)))
+    gain = min(10**(lift/20)-1, 32767/max(map(abs, x))-1)
+    if gain <= 0:
+        return
+    for i in range(1, half):
+        w = _ease(4*i/half)*_ease(2*(half-i)/half)
+        struct.pack_into("<h", audio, 2*(end-duration+i), round(x[i]*(1+gain*w)))
+
+
 def _balance_short_oi(audio, end, duration, lost, mixed):
     """Restore part of a measured mixing loss inside the second half of /o/."""
     half = duration//2
@@ -4345,6 +4367,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _balance_t_burst(audio, stop-origin, burst_span)
         if rounded_loss:
             _balance_short_oi(audio, stop-origin, stop-start, rounded_loss, rounded_mix)
+        if (caps.get("vowelArrival") and caps.get("shortOI") and symbol == "o" and next_symbol == "i"
+                and curve and curve["interpolation"] == "linear" and curve["points"][0]["frame"] == start
+                and start == note["startFrame"] and stop == note["endFrame"]
+                and event.get("namespace") is None and following.get("namespace") is None
+                and stop == notes[following["resolvedNoteId"]]["startFrame"]
+                and following["resolvedNoteId"] not in curves and event["unit_id"] != following["unit_id"]
+                and not (repeat_in or hold_in or air_in)):
+            _support_curved_o(audio, stop-origin, stop-start)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -5774,7 +5804,7 @@ if __name__ == "__main__":
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE//10, ahead)))
     if args.vowel_arrival:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelarrival2/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelarrival3/1",
                     vowelArrival=True)
     if args.carry_arrival:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-carryarrival/1",

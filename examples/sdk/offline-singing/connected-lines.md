@@ -38,6 +38,27 @@ py -3 examples/sdk/offline-singing/check_rising_curves.py rising-curves
 
 **ZH** 上行滑音可使用较短元音的最后三分之一，在 30–40 ms 之间逐渐启用。沿用相同环境，使用新文件夹。此处 A 重现旧时长，B 使用新时长。24 个上行 3 或 7 个半音、起点偏移 ±18 音分的样例中，最大步长约减少 25–50%。8 个 100 ms 对照完全一致。在边界前后 25 ms 每隔 2.5 ms 测量 20 ms RMS，相对两端较低值的最大下降从 1.4443 增至 1.4547 dB。音量及听感改善尚未证实。
 
+## /o/ → /i/ · -vowelarrival3/1
+
+[測定例 · Measurement · Medición · 测量](check_curved_o.py)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_curved_o.py curved-o
+```
+
+| lower · +682 ¢ | 40 ms dip A → B (dB) | 50 ms dip A → B (dB) |
+|---|---:|---:|
+| extended | 1.4547 → 0.8532 | 0.3001 → 0.0694 |
+| compact | 0.4339 → 0.1489 | 0.0517 → 0.0155 |
+
+**JA** 上の環境変数を使い、新しい出力先を指定します。ノート頭から線形カーブがある短い「お」が「い」へ続き、後半が前半より0.5 dBを超えて強い場合に、前半だけを最大1 dB補います。適用範囲は30 ms超60 ms未満です。上表は直前の試験と同じ20 ms RMSで測った下声の落ち込みです。24例中4例で縮小、20例で同値。うち18例はPCMも同一でした。`extended-lower.wav` は下声、`extended-mix.wav` は二重唱で、補正なし、0.5秒の無音、補正ありの順です。聴感は未評価です。
+
+**EN** Use the environment above and a fresh directory. For /o/ with an initial linear pitch curve before /i/, gates longer than 30 ms and shorter than 60 ms can receive up to 1 dB in the first half when the second half is over 0.5 dB louder. The same 20 ms RMS dip decreased in four cases and stayed equal in 20, including 18 identical PCM controls. Play `extended-lower.wav` or `extended-mix.wav` for matched bypass and correction with a 0.5 s gap. Listening pending.
+
+**ES** Use el entorno anterior y una carpeta nueva. Para /o/ con curva lineal inicial antes de /i/, entre 30 y 60 ms, se refuerza la primera mitad hasta 1 dB si la segunda supera a la primera en más de 0,5 dB. La caída de RMS de 20 ms disminuyó en cuatro casos y se mantuvo en 20, con 18 PCM idénticos. En `extended-lower.wav` y `extended-mix.wav` se oye primero la versión sin ajuste y tras 0,5 s la corregida. Evaluación auditiva pendiente.
+
+**ZH** 沿用上述环境并使用新目录。当 /i/ 前的 /o/ 从音符起点带有线性曲线，时长大于 30 ms 且小于 60 ms，后半段比前半段强 0.5 dB 以上时，前半段最多提升 1 dB。20 ms RMS 下降量在 4 例中减小，20 例不变，其中 18 例 PCM 完全一致。`extended-lower.wav` 和 `extended-mix.wav` 依次播放未补偿版、0.5 秒静音、补偿版。听感尚未评估。
+
 ## ja
 
 「あおい」の「お」に書いた音程へ、直前の「あ」から滑らかに移る例です。A は `--phrase-v3`、B はさらに `--vowel-arrival` を指定します。別音節の異なる IPA 母音がノート境界で接し、前音にカーブがなく、次の線形カーブが境界から始まる場合に限り、前音の末尾で最大1オクターブ移動します。次のカーブはそのままです。

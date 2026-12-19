@@ -45,7 +45,9 @@ def dip(x, edge):
     return min(levels[0], levels[-1])-min(levels)
 
 
+@patch.object(continuous, "_support_curved_o", lambda *args: None)
 def check(args):
+    # Isolate the original slide comparison from the later /o/ level pass.
     root, name, interval = args
     caps = capabilities((EXTENDED if name == "extended" else COMPACT)+["--phrase-v3", "--vowel-arrival"])
     for bpm in (320, 400, 500, 200):
