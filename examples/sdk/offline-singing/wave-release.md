@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[摩擦音の後の母音 / Vowels after s / Vocales tras s / 擦音后的元音](s-onset-level.md)
+
 [Example](check_wave_release.py) · [Engine](continuous.py) · [Cycles](check_low_ni.py) · [Index](README.md)
 
 ~~~powershell

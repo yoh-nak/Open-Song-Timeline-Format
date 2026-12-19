@@ -58,6 +58,8 @@
 
 [「なみのね、me mece」の接続 / Japanese and Spanish releases / Enlaces en japonés y español / 日西混合发音](wave-release.md)
 
+[摩擦音の後の母音 / Vowels after s / Vocales tras s / 擦音后的元音](s-onset-level.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

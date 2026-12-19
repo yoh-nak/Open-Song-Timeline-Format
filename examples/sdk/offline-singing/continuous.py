@@ -868,6 +868,37 @@ def _balance_jet(audio, start, length, power, reference):
         struct.pack_into("<h", audio, 2*(start+i), round(v*10**(db*weight/20)))
 
 
+def _level_s_onset(audio, start, duration):
+    """Lift a weak voiced entry after s without changing the friction or tract state."""
+    ms = RATE//1000
+    strength = _ease((duration-20*ms)/(20*ms))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{10*ms}h", audio, 2*start)
+    early, late = (sum(v*v for v in part) for part in (x[:5*ms], x[5*ms:]))
+    if early < 5*ms*100**2 or late <= early:
+        return
+    rise = 10*math.log10(late/early)
+    lift = strength*min(6., .85*max(0., rise-3.))
+    if not lift:
+        return
+    # Limit the entire smooth ramp together so no new peak or hard clip appears.
+    peak = max(map(abs, x))
+    if peak > 32767:
+        return
+    span = 6*ms
+    weights = [_ease(i/(.75*ms))*_ease((span-1-i)/(2.5*ms)) for i in range(span)]
+    for value, weight in zip(x, weights):
+        if value and weight:
+            lift = min(lift, 20*math.log10(peak/abs(value))/weight)
+    candidate = [round(x[i]*10**(lift*weight/20)) for i, weight in enumerate(weights)]
+    # A transient concentrated in the taper can otherwise steepen the rise.
+    head = sum(v*v for v in candidate[:5*ms])
+    body = late + sum(v*v-u*u for v, u in zip(candidate[5*ms:], x[5*ms:]))
+    if head <= body and body*early < late*head:
+        struct.pack_into(f"<{span}h", audio, 2*start, *candidate)
+
+
 def _balance_s_release(audio, edge, span, duration):
     """Soften excess friction over a quiet vowel onset, without changing the vowel."""
     window = RATE//1000
@@ -3000,6 +3031,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
                 _balance_syllable(audio, offset, start-origin, stop-origin, jet_symbol)
+        if (caps.get("sOnsetLevel") and attack == RATE*6//1000 and breath and curve is None
+                and event.get("namespace") is None and stop <= note["endFrame"]):
+            _level_s_onset(audio, start-origin, stop-start)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -3105,6 +3139,8 @@ if __name__ == "__main__":
                         help="ease pitch between contiguous notes on the same vowel with --glottal")
     parser.add_argument("--sibilant", action="store_true",
                         help="shape s friction and blend airflow into the next vowel with --glottal")
+    parser.add_argument("--s-onset-level", action="store_true",
+                        help="ease a steep first voiced rise after s without modifying the s")
     parser.add_argument("--s-release", action="store_true",
                         help="open shaped s into an adjacent IPA vowel over the final 6 ms")
     parser.add_argument("--nasal-m", action="store_true",
@@ -3520,6 +3556,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
         parser.error("--nasal-m requires --glottal")
+    if args.s_onset_level and not (args.s_release and args.soft_onset):
+        parser.error("--s-onset-level requires --s-release and --soft-onset")
     if args.s_release and not args.sibilant:
         parser.error("--s-release requires --sibilant")
     if args.sibilant and not args.glottal:
@@ -3966,6 +4004,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-syllablelevel/1",
                     syllableBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*200//1000))
+    if args.s_onset_level:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sonsetlevel/1",
+                    sOnsetLevel=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*10//1000))
     if args.s_release:
         # The last 6 ms of s can depend on the next 3 ms and the incoming
         # vowel's own lookahead. Keep the actual vowel blend length fixed.
