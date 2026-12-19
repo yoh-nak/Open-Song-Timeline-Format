@@ -155,3 +155,36 @@ n                               16           112              16
 **Español** · Use otra carpeta para la primera escucha. Tras el dictado, compare los WAV nivelados en orden desactivado, silencio de 0,5 s y activado. Sin curva escrita, la vocal tras el aire empieza hasta 16 cents por encima y se estabiliza en 80 ms como máximo. El final de frase baja hasta 24 cents en un máximo de 120 ms. Se busca cerca del período previsto en ventanas PCM de 30 ms desde 5 ms tras el inicio, 15 ms antes del centro y 36 ms antes del fin de la última vocal. `cents.json` guarda pares sin y con efecto. Error central máximo de 0,48 cents en dos perfiles. Falta la evaluación auditiva.
 
 **简体中文**　请为首次听写另建目录。听写后比较 RMS 匹配的 WAV，顺序为关闭、静音 0.5 秒、开启。无指定音高曲线时，气流后的元音起音最多升高 16 音分，80 ms 内回到目标音高。句尾在最长 120 ms 内最多下降 24 音分。有音高曲线的音符不参与。分别从元音起点后 5 ms、中点前 15 ms、末元音结束前 36 ms 开始，用 30 ms PCM 在谱面周期附近估算。`cents.json` 记录关闭与开启时的测量值。两种声线的中点最大绝对误差为 0.48 音分。尚未听评。
+
+## オクターブの重なり / Octave doubling / Doblaje a la octava / 八度叠唱
+
+[Preview host](octave_preview.py) · [Render and check](check_octave_contour.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_octave_contour.py hearing-contour octave
+python examples/sdk/offline-singing/octave_preview.py hearing-contour/5-extended octave/5-extended preview
+~~~
+
+~~~text
+48 kHz · mono PCM16 · start 21600 · 64800 + 480 frames
+lead     ──────────────────────────────────────┐
+lower    0 → 1/8 → 1/10 → 3/32 cycle          ├→ (lead + lower) // 2
+         one take for the entire phrase ──────┘
+~~~
+
+| 16 × 7 | Original | Selected |
+|---|---:|---:|
+| Mean phrase RMS deviation (dB) | 3.17 | 0.46 |
+| Worst phrase window (dB) | −7.99 | −3.99 |
+| Worst final vowel window (dB) | −7.00 | −0.75 |
+
+`10 log10(Σ(x+y)² / Σ(x²+y²))` · 40 ms / 20 ms hop · final vowel ≤ 200 ms · `selection.json` → `selected` 0 original / 1 candidate
+
+**日本語**　上の抑揚付き素材から、主旋律を固定して下声の声帯パルスの位相だけを順に変えます。二声の母音が重なる区間で、各声のパワーの和に対する合成パワーの偏りを測ります。全体の偏りの二乗平均平方根が減り、語尾の同じ指標と両区間の最大の打ち消しが悪化せず、増強が各区間で元の最大値と +1 dB の大きい方以下なら採用します。15組で採用し1組は元の音を保持。下声の母音中央112区間の最大絶対誤差は 0.61 セント。単独ホストには同一スコア、同時刻のオクターブ、同じ音素、カーブなしの2フォルダーを渡します。`compare.wav` は音量をそろえた元の音と候補、`selected.wav` は採用音です。自然さは未評価です。
+
+**English** · Reuse the lead and vary only the lower pulse phase in the contour set. Measure summed power relative to independent stem power over joint vowels. Accept lower phrase RMS deviation only if release RMS and both worst losses do not worsen and each peak reinforcement stays below or equal to the larger of its original maximum and +1 dB. Fifteen pairs changed and one stayed original. Maximum absolute lower center error was 0.61 cent over 112 windows. The standalone host compares two folders with the same score, simultaneous octaves, matching phones and no curves. `compare.wav` matches the levels of original and candidate. `selected.wav` contains the choice. No listening verdict.
+
+**Español** · Se reutiliza la voz principal y se cambia solo la fase del pulso inferior. En las vocales comunes se compara la potencia de la suma con la suma de potencias. Se exige menor desviación RMS global sin empeorar la del final ni las pérdidas máximas de ambas regiones. El refuerzo máximo no puede superar el mayor entre el máximo original y +1 dB en cada región. Se cambiaron 15 pares y se conservó uno. Error central máximo de la voz inferior de 0.61 cents en 112 ventanas. Use dos carpetas con la misma canción, octavas simultáneas, fonemas iguales y sin curvas. `compare.wav` nivela original y candidato. `selected.wav` contiene la selección. Falta la escucha.
+
+**简体中文**　沿用主唱，仅更改下声部声带脉冲的相位。在两个声部元音重合处比较混合功率与各声部功率之和。要求全句偏差的均方根下降，尾音偏差的均方根和两段的最大抵消均不得变差。每段最大增强不得超过原最大值与 +1 dB 中的较大者。15 组采用候选，1 组保留原音。下声部 112 个元音中点的最大绝对误差为 0.61 音分。独立宿主输入两个文件夹，要求同一曲目、同步八度、音素相同且无音高曲线。`compare.wav` 为匹配电平的原音与候选，`selected.wav` 为选定版本。尚未听评。
