@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[母音と音程カーブ · Vowel pitch curves · Curvas de tono en vocales · 元音音高曲线](connected-lines.md)
+
 [休符前の長い /e/ · Sustained /e/ before a rest · /e/ sostenida antes del silencio · 休止前的长 /e/](rest-e.md)
 
 [三音節の中央音 / Middle syllable / Sílaba central / 中间音节](reattack-core.md)

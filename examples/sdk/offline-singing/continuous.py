@@ -213,7 +213,7 @@ def _front_fraction(frames):
     return _ease((frames-.012*RATE)/(.016*RATE))
 
 
-def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=False):
+def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=False, arrival=False):
     """Approach the next pitch only across different contiguous vowels or a sung nasal."""
     stop = left["endFrame"]
     if (right["startFrame"] != stop or left["unit_id"] == right["unit_id"]
@@ -222,10 +222,17 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
                    or p.get("namespace") is not None for p in (left, right))):
         return 0, 0
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
-    if (a["endFrame"] != stop or b["startFrame"] != stop
-            or a["id"] in curves or b["id"] in curves):
+    if a["endFrame"] != stop or b["startFrame"] != stop or a["id"] in curves:
         return 0, 0
-    delta = b["midi"] - a["midi"]
+    cents = 100*(b["midi"] - a["midi"])
+    if b["id"] in curves:
+        if not arrival:
+            return 0, 0
+        curve = curves[b["id"]]
+        if curve["interpolation"] != "linear" or curve["points"][0]["frame"] != stop:
+            return 0, 0
+        cents += curve["points"][0]["value"]
+    delta = cents/100
     available = min(stop-max(left["startFrame"], a["startFrame"]),
                     min(right["endFrame"], b["endFrame"])-stop)
     if not 0 < abs(delta) <= 12 or (not brief and available < RATE//10):
@@ -244,7 +251,7 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
         length = regular
         if length <= 0:
             return 0, 0
-    return length, 100*delta
+    return length, cents
 
 
 def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False):
@@ -2788,8 +2795,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                               or (caps.get("briefBackSlide") and pair == {"i", "u"})):
                     pitch = notes[following["resolvedNoteId"]]["midi"]
                     small_step = min(note["midi"], pitch) >= 73 and 0 < abs(pitch-note["midi"]) <= 3
+                arrival = (caps.get("vowelArrival") and symbol in vowels and following["symbol"] in vowels
+                           and following["id"] not in repeat_ids and following["id"] not in hold_ids)
                 glide, interval = _syllable_slide(event, following, notes, curves, sung_phones,
-                                                  brief=brief, front=small_step or caps.get("quickVowelSlide"))
+                                                  brief=brief, front=small_step or caps.get("quickVowelSlide"),
+                                                  arrival=arrival)
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
@@ -4710,6 +4720,8 @@ if __name__ == "__main__":
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
                         help="ease pitch between distinct adjacent uncurved vowels or sung nasals")
+    parser.add_argument("--vowel-arrival", action="store_true",
+                        help="approach the explicit first point of a linear pitch curve on the next vowel")
     parser.add_argument("--nasal-curve", action="store_true", help="join authored pitches through pre-note m or n")
     parser.add_argument("--nasal-slide", action="store_true",
                         help="move from the preceding pitch to the next note during IPA m or n")
@@ -5088,6 +5100,8 @@ if __name__ == "__main__":
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
+    if args.vowel_arrival and not args.syllable_slide:
+        parser.error("--vowel-arrival requires --syllable-slide")
     if args.k_burst_balance and not args.velar_k:
         parser.error("--k-burst-balance requires --velar-k")
     if args.t_burst_balance and not (args.release_bridge and args.alveolar_t):
@@ -5754,6 +5768,9 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE//10, ahead)))
+    if args.vowel_arrival:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelarrival/1",
+                    vowelArrival=True)
     if args.carry_arrival:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-carryarrival/1",
                     carryArrival=True)

@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --phrase-v3
 
+[母音と音程カーブ · Vowel pitch curves · Curvas de tono en vocales · 元音音高曲线](connected-lines.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted translations
 
 [Engine](continuous.py) · [Example](check_phrase_v3.py) · [v2](phrase-v2.md) · [Gaps](bilingual-gaps.md) · [Index](README.md)
