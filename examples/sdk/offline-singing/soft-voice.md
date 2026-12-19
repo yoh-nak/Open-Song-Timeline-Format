@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[伸ばした母音の強弱 / Sustained vowels / Vocales sostenidas / 长元音的强弱](swell-voice.md)
+
 [Engine](continuous.py) · [Example](check_soft_voice.py) · [Breathing](inhale-level.md) · [Index](README.md)
 
 ~~~powershell

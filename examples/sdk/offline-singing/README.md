@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[伸ばした母音の強弱 / Sustained vowels / Vocales sostenidas / 长元音的强弱](swell-voice.md)
+
 [弱声の響き / Soft voicing / Voz suave / 弱声的音色](soft-voice.md)
 
 [弱声の息継ぎ / Soft passages / Pasajes suaves / 弱声换气](inhale-level.md)

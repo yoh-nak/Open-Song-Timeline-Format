@@ -406,6 +406,16 @@ def _carry_breath(age, gap, prior, limit=BREATH_LIMIT):
     return 0, tuple(points)
 
 
+def _swell(position, duration, joined):
+    """Shared depth and shape for level and glottal closure."""
+    if joined and duration > SWELL_FRAMES:
+        # Bound each shoulder to 750 ms even on an arbitrarily long hold.
+        progress = max(0., min(.5, min(position, duration-position)/SWELL_FRAMES))
+    else:
+        progress = min(1., position/duration)
+    return _ease((duration-RATE/3)/(.42*RATE)), math.sin(math.pi*progress)**2
+
+
 def _phrase_level(age, position, duration, vowel, ending, joined=False, end_weight=1.,
                   prior=(), limit=BREATH_LIMIT):
     """Mix continuing and fresh breath levels in dB, before syllable shaping."""
@@ -415,13 +425,8 @@ def _phrase_level(age, position, duration, vowel, ending, joined=False, end_weig
         for offset, weight in prior:
             db += weight*(_breath_db(age+offset, limit)-fresh)
     if vowel and duration >= RATE//3:
-        # Smooth at both boundaries, including a repeated vowel across notes.
-        if joined and duration > SWELL_FRAMES:
-            # Bound each shoulder to 750 ms, even for an arbitrarily long hold.
-            progress = max(0., min(.5, min(position, duration-position)/SWELL_FRAMES))
-        else:
-            progress = min(1., position/duration)
-        db += 1.45 * _ease((duration-RATE/3)/(.42*RATE)) * math.sin(math.pi*progress)**2
+        depth, crest = _swell(position, duration, joined)
+        db += 1.45 * depth * crest
     if ending:
         db -= 9 * end_weight * _ease(1 - (duration-position)/ending)
     return 10**(db/20)
@@ -1485,6 +1490,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         if s in nasals and caps.get(flag)}
     pulse_phase = caps.get("pulsePhaseCycles", 0.)
     soft_voice = caps.get("softVoice", 0.)
+    swell_voice = caps.get("swellVoice", False)
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ç", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
@@ -2658,6 +2664,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Joined holds share shoulders. Retain any softer onset or release.
                     edge = min(frame-swell_start, swell_end-1-frame)
                     amount = .42*soft_voice*_ease(edge/(RATE*.020))
+                    if swell_voice and shape_hold and swell_end-swell_start >= RATE//3:
+                        # Restore firmer closure as the held vowel grows louder.
+                        depth, crest = _swell(frame-swell_start, swell_end-swell_start, True)
+                        amount *= 1-depth*crest
                     softness += (1-softness)*amount
                 if timed_air:
                     flow_seed = (22695477*flow_seed + 1) & 0xffffffff
@@ -3383,6 +3393,8 @@ if __name__ == "__main__":
                         help="ease voiced excitation before the next lyric's leading IPA s")
     parser.add_argument("--soft-onset", action="store_true",
                         help="ease vowel excitation at note-on immediately after an anticipatory IPA s")
+    parser.add_argument("--swell-voice", action="store_true",
+                        help="firm the soft voice at the crest of a joined phrase swell")
     parser.add_argument("--soft-voice", type=float, metavar="AMOUNT", default=0.,
                         help="lengthen vowel pulse closure with --glottal (0 to 1)")
     parser.add_argument("--pulse-phase", type=float, metavar="CYCLES",
@@ -3681,6 +3693,8 @@ if __name__ == "__main__":
         parser.error("--close-support requires --glottal without --high-vowels or --carry-resonance")
     if args.high_vowels and not args.glottal:
         parser.error("--high-vowels requires --glottal")
+    if args.swell_voice and not (args.phrase_join and args.soft_voice):
+        parser.error("--swell-voice requires --phrase-join and a nonzero --soft-voice")
     if not 0 <= args.soft_voice <= 1 or (args.soft_voice and not args.glottal):
         parser.error("--soft-voice requires --glottal when nonzero and a finite value in [0, 1]")
     if args.pulse_phase is not None and not (args.glottal and 0 <= args.pulse_phase < 1):
@@ -4080,6 +4094,8 @@ if __name__ == "__main__":
         amount_id = struct.pack(">d", args.soft_voice).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-soft{amount_id}/1",
                     softVoice=args.soft_voice)
+    if args.swell_voice:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-swellvoice/1", swellVoice=True)
     if args.pulse_phase:
         phase_id = struct.pack(">d", args.pulse_phase).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-pulse{phase_id}/1",
