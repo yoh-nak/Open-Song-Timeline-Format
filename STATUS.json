@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalCore": {
+    "branch": "develop",
+    "verifiedCommit": "3a451a4b8b4fcd72fb2dd50440753fae82c37970",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-core and check_nasal_core.py",
+    "checks": "D5 first 10 ms F0 projection +2.25 to +3.90 dB. A4 and anticipatory m unchanged. Vowel resume and pulse phase exact. Native versus mapped H3/H2 contrast narrowed about 0.7 dB. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_core.py nasal-demo then measure vowel contrast across registers and tune the mapped onset"
+  },
   "offlineSingingUnroundedTail": {
     "branch": "develop",
     "verifiedCommit": "24f37f7f83ba170ff8397222936da17411d23881",

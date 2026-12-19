@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 先行する /m/ と高音の母音
+
+develop `3a451a4b8b4fcd72fb2dd50440753fae82c37970` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/nasal-core.md)。`python examples/sdk/offline-singing/check_nasal_core.py nasal-demo` を SDK の Python ソースで実行し、集計位置を各ジョブから取得する修正後に verify を再実行。D5の /mɯ/ と代替 /mu/ で冒頭10 msの基音成分が2.25〜3.90 dB上昇。A4の3例と先行子音は波形一致。母音からの再開と声帯パルス位相も一致。冒頭20 msの H3/H2 の差は約0.7 dB縮小。次は音域を広げて母音間の差と代替時の立ち上がりを検証する。試聴未評価。
+
 ## 2026-12-19 日本語の /ɯ/ とシンガー交替
 
 develop `24f37f7f83ba170ff8397222936da17411d23881` · OSTF 6.0.0 offline-singing/0.2 [比較音源の生成手順](../examples/sdk/offline-singing/close-tail.md)。`python examples/sdk/offline-singing/check_unrounded_tail.py ja-demo` を SDK の Python ソースを参照して実行。D5「なみやむ」の末尾10 msの落差は extended で10.77→9.15 dB、compact-unrounded で10.77→9.86 dB。声帯パルス位相一致。compact は未対応1件を報告。日本語の明示マップで /u/ に代替し、交替前後の原文、ノート、音素時刻、ピッチ、PCM配置を維持。片声部再利用と全体再合成でミックス一致。聴感は未評価。次は高音の鼻音から母音に移る区間で /ɯ/ と /u/ の識別性を調べる。
