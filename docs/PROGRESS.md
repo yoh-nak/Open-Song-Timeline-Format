@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 17200af9f · 位相と二声の音程差
+
+OSTF 6.0.0 offline-singing/0.2 [ブラインド試聴](../examples/sdk/offline-singing/phrase-v7.md)で日仏二重唱の下声0度、＋60度、−60度を比較。両配役で音程差の標準偏差は順に2.77～2.90、5.01～5.15、9.69～9.78 cent。前回版の再検証、＋60度の下声2本の全曲合成、埋め込み16本、音量合わせ、空回答とメモリ上の模擬集計、ハッシュ不一致の拒否、JS構文を確認。試聴回答なし。ブラウザー再生、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_blind_phase.py PHASE_LISTEN` とビブラートの深さを抑えた比較。
+
 ### 2026-12-20 · develop · 711a3cfd2 · 声部別ビブラート位相
 
 OSTF 6.0.0 offline-singing/0.2 [--vibrato-phase](../examples/sdk/offline-singing/phrase-v7.md) を任意指定。下声−60度で /i/ の音程相関が0.934→0.162と0.927→0.141、下声の平均は約0.4 cent低下。日仏6レンダー、持続音2レンダー、再検証で分割と単音、再開、上声維持、カーブ、編集差分の一致を確認。容量不足で一度起動できず、削除せずに再試行成功。試聴、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vibrato_phase.py OUT --verify` 後に既存ステムを利用して位相と音程差の関係を測る。

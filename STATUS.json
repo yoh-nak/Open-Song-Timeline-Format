@@ -1,4 +1,11 @@
 {
+  "offlineSingingBlindPhase": {
+    "branch": "develop",
+    "verifiedCommit": "17200af9ffa2d29b89165a4196066bed12477845",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/blind_phase.py, check_blind_phase.py and phrase-v7.md. Example only.",
+    "checks": "Verified prior phase renders, two new +60 degree lower renders, six comparisons and two identical controls. Embedded PCM, level matching, blank sheet, in-memory mock scoring, mismatched digest, JS syntax, links and diff checked. No listener answers, browser playback, realtime or external engines tested.",
+    "next": "Run check_blind_phase.py PHASE_LISTEN and test a lower vibrato depth against phase alone for the held vowel, tracking mean tuning, interval excursions and authored curve identity."
+  },
   "offlineSingingVibratoPhase": {
     "branch": "develop",
     "verifiedCommit": "711a3cfd2d6bfd69bacac8971280a17d8af7bcd2",
