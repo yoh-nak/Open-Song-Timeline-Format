@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWideReentry": {
+    "branch": "develop",
+    "verifiedCommit": "bbbecf90abc790424935b454172b50c52025cb75",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --wide-reentry-slide and check_wide_reentry.py",
+    "guide": "examples/sdk/offline-singing/wide-reentry.md",
+    "checks": "Compact mapped lead. Central 24 ms pitch travel up/down fifth 490/510 to 350/370 cents, octave 690/790 to 460/420 cents. Four exact resumes. +1, -2, +13 unchanged. Listening, pronunciation, other singers, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_reentry.py wide-demo then measure level changes across wide descending slides in memory"
+  },
   "offlineSingingReattackSlideSupport": {
     "branch": "develop",
     "verifiedCommit": "6b7796d35c063bb431d3989928bef21f6ffa869f",
