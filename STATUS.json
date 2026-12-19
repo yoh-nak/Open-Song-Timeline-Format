@@ -1,4 +1,11 @@
 {
+  "offlineSingingNoArrival": {
+    "branch": "develop",
+    "verifiedCommit": "6889d01538a5c5977337ef42cfce836225d3f74e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --no-arrival, check_no_arrival.py, check_ma_arrival.py and phrase-v5.md",
+    "checks": "Generated both assignments, partial/reused vs fresh and standalone no. Ran no and ma --verify, local guide links, four matched WAV checks and git diff --check. 14 of 20 transitions changed. All 20 vowel restarts matched, max absolute pitch error at +25 ms 0.158 cents rounded. Early sliding nasal outside local pitch estimator range. No listening, real-time or external engine evaluation.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_no_arrival.py no-next. Compare the pitch trajectory inside the nasal to the oscillator track for rising and falling intervals, reporting uncertainty."
+  },
   "offlineSingingMaArrival": {
     "branch": "develop",
     "verifiedCommit": "cada49509278280dc9ae9e6e1045b848360ef02e",

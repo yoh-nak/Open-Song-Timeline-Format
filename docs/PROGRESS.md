@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · mano と「あの」の /n/ から /o/ への移行
+
+develop 6889d01538a5c5977337ef42cfce836225d3f74e · OSTF 6.0.0 offline-singing/0.2
+
+[実行例](../examples/sdk/offline-singing/check_no_arrival.py) の生成と --verify、単独指定、ma の --verify、リンク、A/B 4本のRMS差0.001 dB未満を確認。2配役・2声部・5箇所のうち14箇所で補正。compact 主旋律の mano で突出が2.161 → 1.159 dB。20箇所で母音からの再開が一致し、差分と全体も一致。母音開始25 ms後の音程誤差は最大約0.158セント。鼻音開始20 ms後は一部が局所推定器の探索範囲外で、聴感も未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_no_arrival.py no-next` を実行し、鼻音内の上行・下行を声帯パルス位相と照合する。
+
 ## 2026-12-20 · mano の母音の入り口
 
 develop cada49509278280dc9ae9e6e1045b848360ef02e · OSTF 6.0.0 offline-singing/0.2
