@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalRegister": {
+    "branch": "develop",
+    "verifiedCommit": "42955dbd675d90b5bb658473754128f46a80fded",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-core, check_nasal_core.py and check_nasal_register.py",
+    "checks": "13 two-voice scores, 39 route comparisons. Maximum absolute first 20 ms RMS change 0.657 dB. D-sharp 5 native-minus-mapped Hann H3/H2 and H4/H2 gaps +0.44 and -7.89 dB. A4/D5 resume matched. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_register.py register-demo then test shorter gates and pitch curves through nasal openings"
+  },
   "offlineSingingNasalCore": {
     "branch": "develop",
     "verifiedCommit": "3a451a4b8b4fcd72fb2dd50440753fae82c37970",

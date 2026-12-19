@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 鼻音からの立ち上がりと1オクターブの母音比較
+
+develop `42955dbd675d90b5bb658473754128f46a80fded` · OSTF 6.0.0 offline-singing/0.2 [再現手順と測定窓](../examples/sdk/offline-singing/nasal-core.md)。`check_nasal_core.py` で A4・D5 の再開、パルス位相、音量を確認。`check_nasal_register.py` の生成と集計を別々に実行し、最終集計も再実行。13スコア×3条件の原文ハッシュ、先行子音、時刻一致。補正による冒頭20 msの RMS 変化は最大0.657 dB。D♯5ではハン窓での H3/H2 差が0.44 dB、H4/H2 差は−7.89 dB。聴き分けは未検証。次は短い「む」とピッチカーブを含む移行を検証する。
+
 ## 2026-12-19 先行する /m/ と高音の母音
 
 develop `3a451a4b8b4fcd72fb2dd50440753fae82c37970` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/nasal-core.md)。`python examples/sdk/offline-singing/check_nasal_core.py nasal-demo` を SDK の Python ソースで実行し、集計位置を各ジョブから取得する修正後に verify を再実行。D5の /mɯ/ と代替 /mu/ で冒頭10 msの基音成分が2.25〜3.90 dB上昇。A4の3例と先行子音は波形一致。母音からの再開と声帯パルス位相も一致。冒頭20 msの H3/H2 の差は約0.7 dB縮小。次は音域を広げて母音間の差と代替時の立ち上がりを検証する。試聴未評価。
