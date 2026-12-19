@@ -79,7 +79,7 @@ def clear_span(job, others, start, stop):
     return best[1:]
 
 
-def layer(job, dry, left_id, right_id, *, others=()):
+def _plan(job, dry, left_id, right_id, others):
     shape = job["pcm"]
     origin = shape["startFrame"]
     size = shape["frameCount"]+job["capabilities"]["timing"]["tailFrames"]
@@ -109,17 +109,73 @@ def layer(job, dry, left_id, right_id, *, others=()):
     key = hashlib.sha256(token.encode("utf8")).digest()
     stop = b-(20+key[8]%16)*MS
     start = max(a+25*MS, stop-320*MS)
-    data = texture(key, stop-start, smooth((available-120*MS)/(120*MS)))
-    if not any(data):
-        raise ValueError("inhale below PCM16 resolution")
-    stem = bytearray(len(dry))
-    stem[2*(start-origin):2*(stop-origin)] = data
     span = dict(startFrame=start, endFrame=stop, gapFrames=gap,
                 leftEvent=left_id, rightEvent=right_id)
     if others:
         span.update(clearStartFrame=a, clearEndFrame=b,
                     protectedRequests=sorted(o["requestId"] for o in others))
+    return span, key, smooth((available-120*MS)/(120*MS))
+
+
+def _audio(job, dry, plan):
+    span, key, strength = plan
+    origin = job["pcm"]["startFrame"]
+    start, stop = span["startFrame"], span["endFrame"]
+    data = texture(key, stop-start, strength)
+    if not any(data):
+        raise ValueError("inhale below PCM16 resolution")
+    stem = bytearray(len(dry))
+    stem[2*(start-origin):2*(stop-origin)] = data
     return bytes(stem), span
+
+
+def layer(job, dry, left_id, right_id, *, others=()):
+    return _audio(job, dry, _plan(job, dry, left_id, right_id, others))
+
+
+def ensemble(voices, anchors):
+    """One selected gap per breathing voice, ordered by entrance then stable ID."""
+    if not anchors or not anchors.keys() <= voices.keys():
+        raise ValueError("expected a nonempty selection of known voice IDs")
+    if any(key != job["voice"]["id"] for key, (job, _, _) in voices.items()):
+        raise ValueError("voice key differs from render")
+    plans = {}
+    for voice, (left, right) in anchors.items():
+        job, dry, _ = voices[voice]
+        others = [v[0] for key, v in voices.items() if key != voice]
+        plans[voice] = _plan(job, dry, left, right, others)
+
+    def order(voice):
+        span = plans[voice][0]
+        event = next(p for p in voices[voice][0]["phonemes"] if p["id"] == span["rightEvent"])
+        return event["startFrame"], voice
+
+    queue = sorted(plans, key=order)
+    layers = {}
+    for i, voice in enumerate(queue):
+        span, key, strength = plans[voice]
+        a, b = span["startFrame"], span["endFrame"]
+        # Calculate from the unmodified spans. Even in a dense group
+        # retain at least 90 ms or the entire original shorter intake.
+        limit = max(0, b-a-90*MS)
+        left = right = 0
+        for j, other in enumerate(queue):
+            if i == j:
+                continue
+            peer = plans[other][0]
+            overlap = min(b, peer["endFrame"])-max(a, peer["startFrame"])
+            trim = min((b-a)//3, max(0, (overlap-25*MS)//2))
+            if i < j:
+                right = max(right, trim)
+            else:
+                left = max(left, trim)
+        if left+right > limit:
+            left = round(left*limit/(left+right))
+            right = limit-left
+        adjusted = dict(span, startFrame=a+left, endFrame=b-right)
+        job, dry, _ = voices[voice]
+        layers[voice] = _audio(job, dry, (adjusted, key, strength))
+    return layers
 
 
 def save(folder, index, left, right, output, *, protect_voices=False):

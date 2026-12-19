@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[三声の息継ぎ / Three-part breathing / Respiración a tres voces / 三声部换气](chorus-inhale.md)
+
 [Host](inhale_preview.py) · [Example](check_staggered_inhale.py) · [Single voice](inhale-preview.md) · [Index](README.md)
 
 ~~~powershell

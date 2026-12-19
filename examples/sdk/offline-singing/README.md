@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[三声の息継ぎ / Three-part breathing / Respiración a tres voces / 三声部换气](chorus-inhale.md)
+
 [交互の息継ぎ / Staggered breathing / Respiración alternada / 交替换气](staggered-inhale.md)
 
 [吸気音の別トラック / Inhale stem / Pista de inhalación / 独立吸气音轨](inhale-preview.md)
