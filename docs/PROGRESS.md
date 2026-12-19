@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · mi mano の唇の開き
+
+develop · 69d7b4a1d8d0a2f20b4c6818fdfdee8bf857a1c4 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の --mi-arrival](../examples/sdk/offline-singing/phrase-v5.md) は先読みを 88 ms 延長し、再開形式に +mi-arrival/1 を追加。二声の /i/ 冒頭の上振れは 1.659 → 0.874 dB、交換後 1.669 → 0.883 dB。生成と --verify、24音高条件（13変更、11同一）、なみの波形、休符、位相、PCM 音程、鼻音と母音からの再開、差分合成、比較 WAV、依存エラー、リンクを検証。check_tap_arrival.py --verify も通過。聴感・実時間は未評価。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_mi_arrival.py mi-next` を使い、鼻音から続く同音の二声で位相と音量の関係を調べる。
+
 ## 2026-12-20 · 休符後の no と mi
 
 develop · a749515558ee90ae0208249831f22cfc5338e896 · OSTF 6.0.0 offline-singing/0.2。

@@ -1,4 +1,11 @@
 {
+  "offlineSingingMiArrival": {
+    "branch": "develop",
+    "verifiedCommit": "69d7b4a1d8d0a2f20b4c6818fdfdee8bf857a1c4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --mi-arrival, check_mi_arrival.py and phrase-v5.md",
+    "checks": "Generated and ran --verify. Two singer assignments, 24 pitch probes, unchanged Japanese control, silent rest, phase, PCM pitch, nasal and vowel resumes, pitch partial/reused vs fresh, matched WAVs, CLI guard and links passed. check_tap_arrival.py --verify passed. Listening and real time unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_mi_arrival.py mi-next. Check sustained unison balance and phase interactions after the nasal pickups."
+  },
   "offlineSingingPickupSlide": {
     "branch": "develop",
     "verifiedCommit": "a749515558ee90ae0208249831f22cfc5338e896",
