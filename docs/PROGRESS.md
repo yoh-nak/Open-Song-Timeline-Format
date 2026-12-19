@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 同音で歌い直す三音節
+
+develop の 41e3c8df4 で [同音の比較例](../examples/sdk/offline-singing/unison-core.md) を追加。OSTF 6.0.0 の offline-singing/0.2 参照例 continuous.py の repeatcore3 では、歌い直しの両境界を使って母音の移行時間を決める。check_unison_core.py で3音域×3音長を測定し、50 ms と62.5 ms で倍音比の変動幅が半分以下になった。100 ms と compact の対照は PCM 一致。check_reattack_core.py で両シンガーの差分合成とミックス一致を再確認。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unison_core.py unison-demo を基に片側だけ音程が変化する場合を測る。
+
 ## 三音節の中央母音の響き
 
 develop の bc025cd6e で [中央母音の比較](../examples/sdk/offline-singing/reattack-core.md) を検証。repeatcore2 で /y/ から /i/ への移行を最後の3分の1に制限。音程処理を固定した extended の中央5点で第4・第6倍音比の変動幅は4.37→0.23 dB、RMS変動幅は1.04→0.40 dB。compact の比較WAVは前回と一致。両歌手で二境界の再開と半音編集が全合成と一致。比較3組のRMS差は0.001 dB未満。聴感、母音識別、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_core.py core-demo` を実行し、母音長と音域を変えて検証する。

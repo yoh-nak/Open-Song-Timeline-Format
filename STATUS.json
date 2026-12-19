@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingUnisonCore": {
+    "branch": "develop",
+    "verifiedCommit": "41e3c8df4088fea879036d36fe4645402fbcfbcf",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py repeatcore3 and check_unison_core.py",
+    "guide": "examples/sdk/offline-singing/unison-core.md",
+    "checks": "check_unison_core.py and check_reattack_core.py passed. Nine equal-pitch register/duration probes, 100 ms and compact controls, exact resume, partial mix and chorus reuse. No listening verdict, external engine or realtime test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unison_core.py unison-demo then assess one-sided pitch moves."
+  },
   "offlineSingingReattackColour": {
     "branch": "develop",
     "verifiedCommit": "bc025cd6e88e644bbc93dd206f0c819a373c6f19",
