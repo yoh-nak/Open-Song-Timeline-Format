@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPhraseV1": {
+    "branch": "develop",
+    "verifiedCommit": "1b605ef08d1db2b4164b7396983ba74176e74eac",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v1 and mirecovery2",
+    "guide": "examples/sdk/offline-singing/phrase-v1.md",
+    "checks": "Japanese/Spanish, two melodic lines, mixed singers, 120/100/80 BPM. Equivalent explicit capabilities, six exact resumes, changed lead with reused lower matched explicit full mix. Maximum estimated vowel pitch error 0.227 cent over 28 notes. First lower /mi/ rise increased by 0.186 dB vs baseline. Earlier mi score and three WAVs unchanged. Listening, external engines, conversion and real-time checks pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_v1.py phrase-demo then check the combined controls on a separate melody with different consonants."
+  },
   "offlineSingingMiRecovery": {
     "branch": "develop",
     "verifiedCommit": "d53a0239d77140e459b7b198f29a1746b2dd7ed2",
