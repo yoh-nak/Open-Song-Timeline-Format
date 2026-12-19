@@ -1,4 +1,11 @@
 {
+  "offlineSingingOpenBridge": {
+    "branch": "develop",
+    "verifiedCommit": "2adbe59ea912027262c54947252fc5af3e0d5cca",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --open-bridge, check_open_bridge.py and phrase-v5.md",
+    "checks": "Generated high_line in both assignments. Ran --verify, checked previous baseline, links, six matched WAVs and git diff --check. Verified 7000 curve frames per stem, fixed-gain glottal air removal, adaptive residual comparison, restart and partial/full parity. Listening, external engines and live use unverified.",
+    "next": "Audit the phase increment index in check_nasal_slope.py, check_nasal_crossing.py, check_crossing_range.py and check_nasal_duration.py. Phase advances before sample emission. Remeasure and label corrected results separately."
+  },
   "offlineSingingOpenRelease": {
     "branch": "develop",
     "verifiedCommit": "22a4f12ca860839e308975409b398f74aeae2f09",
