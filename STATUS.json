@@ -1,4 +1,11 @@
 {
+  "offlineSingingLinkedUnison": {
+    "branch": "develop",
+    "verifiedCommit": "273761b55e4c7d0a64e09c103881799da5c67e07",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --linked-unison, unison_balance.py, check_phrase_balance.py and phrase-v5.md",
+    "checks": "Generated two singer assignments, partial/reused and fresh renders. Ran --verify, CLI, six RMS comparisons and local guide links. Partial and fresh preview PCM identical. No listening, real-time or external engine evaluation.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_phrase_balance.py linked-next. Measure the release into the second syllable of mi mano."
+  },
   "offlineSingingSustainLevel": {
     "branch": "develop",
     "verifiedCommit": "2d53c4ca53b7f2ee5039e2f1f50f68dd3c0fe9b2",

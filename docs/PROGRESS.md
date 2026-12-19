@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 長音後の二声の歌い出し
+
+develop 273761b55e4c7d0a64e09c103881799da5c67e07 · OSTF 6.0.0 offline-singing/0.2
+
+[比較例](../examples/sdk/offline-singing/check_phrase_balance.py) の生成処理と --verify、duet_preview.py --linked-unison、案内リンクを確認。前の母音終了30 ms前と次の母音開始20 ms後の差が /no/ で 2.104 → 0.604 dB、/mi/ で 5.402 → 3.902 dB。先行子音前の285、1000フレームと元の声部・ミックスを保持。配役交換、差分と全体の一致、A/B 6本のRMS差0.001 dB未満を確認。聴感評価は未実施。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_phrase_balance.py linked-next` を実行し、mi から mano への音量の戻りを調べる。
+
 ## 2026-12-20 · 二声で伸ばす母音の音量
 
 develop · 2d53c4ca53b7f2ee5039e2f1f50f68dd3c0fe9b2 · OSTF 6.0.0 offline-singing/0.2。
