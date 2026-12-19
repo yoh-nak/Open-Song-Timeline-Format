@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 速い混在言語フレーズ
+
+develop `de96890d8e5654b77992dbd3efa9d2a8fc14dea6` の[比較例](../examples/sdk/offline-singing/first-hearing.md)で短縮前の息の長さから音量を補正。generate と measure を分けて実行。160・200・240 BPMの24例中23例で段差縮小、extended 主声部 /ha/ の1例は6.18→6.20 dB。旧版との差は母音冒頭30 ms内のみ。母音からの再開、通常速度の差分編集、位相32組と追加16例も確認。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_fast_air.py fast-air` の変速点前後で子音と音節の強弱を比較する。
+
 ## 2026-12-19 息から母音への音量補正
 
 develop `4f98a9f0943043691815a0fdc0718b6bfce8aec1` の[位相比較](../examples/sdk/offline-singing/first-hearing.md)で /ha, ho/ 32例とIPAを直接指定した /he, hu/ 16例の最大音量差が縮小。元の8例では旧版との違いは母音冒頭30 ms内のみ、チェックポイント一致。明示曲線と独自名前空間の除外、差分編集後の両声部とミックスの一致を確認。聴感と文字変換は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_air_phase.py long-air air-phase` を短い母音とフレーズ内の強弱に広げる。

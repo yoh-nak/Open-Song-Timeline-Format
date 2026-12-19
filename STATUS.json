@@ -1,4 +1,11 @@
 {
+  "offlineSingingFastAir": {
+    "branch": "develop",
+    "verifiedCommit": "de96890d8e5654b77992dbd3efa9d2a8fc14dea6",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -longair3, check_fast_air.py and check_long_air{,_phase}.py",
+    "checks": "Fast generate and measure run separately. 23/24 smaller peak RMS steps vs off, one 6.18 to 6.20 dB. All resumes exact. Phrase RMS shift below 0.07 dB. Original 8 cases, partial edit, 32 phase pairs and 16 synthetic probes rerun. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_fast_air.py fast-air then assess consonant audibility and syllable stress at the tempo boundary"
+  },
   "offlineSingingLongAirPhase": {
     "branch": "develop",
     "verifiedCommit": "4f98a9f0943043691815a0fdc0718b6bfce8aec1",
