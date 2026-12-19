@@ -2271,6 +2271,32 @@ def _bridge_opening(audio, start, frames, amount, rising, *, front=False):
         struct.pack_into("<h", audio, pos, max(-32768, min(32767, value)))
 
 
+def _balance_slide_entry(audio, start, duration, previous, strength):
+    """Ease the first cycles toward the levels on either side of the join."""
+    span = RATE//100
+    if duration <= 3*span or not previous or not strength:
+        return
+    strength *= _ease((duration-3*span)/span)
+    x = struct.unpack_from(f"<{3*span}h", audio, 2*start)
+    onset = sum(v*v for v in x[:span])/span
+    body = sum(v*v for v in x[span:])/(2*span)
+    if min(previous, onset, body) < 100**2:
+        return
+    delta = 10*math.log10(previous/onset)
+    # Do not pull a deliberate crescendo back below the departing vowel.
+    target = .55*delta+.45*10*math.log10(body/onset)
+    if delta*target <= 0:
+        return
+    limit = min(1.8, abs(delta), abs(target)*1.15)
+    if delta > 0:
+        limit = min(limit, 20*math.log10(32767/max(map(abs, x))))
+    gain = math.copysign(max(0., limit), delta)*strength*_ease((abs(delta)-.25)/.6)
+    for i in range(1, 2*span):
+        taper = _ease(min(i/(.2*span), (2*span-i)/(1.2*span)))
+        value = round(x[i]*10**(gain*taper/20))
+        struct.pack_into("<h", audio, 2*(start+i), value)
+
+
 def _ease_slide_crest(audio, end, strength):
     """Taper a late rise in the outgoing vowel without changing either edge."""
     span = RATE//100
@@ -2548,6 +2574,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    slide_level = state_format.endswith("+portamento-level/1")
+    state_format = state_format.removesuffix("+portamento-level/1")
     ei_bridge = state_format.endswith("+ei-bridge/1")
     state_format = state_format.removesuffix("+ei-bridge/1")
     open_bridge = state_format.endswith("+open-bridge/1")
@@ -2864,6 +2892,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(8)
         if entry:
             reset += bytes(8)
+    if slide_level:
+        slide_level_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "IB")
+        initial += bytes(5)
+        if entry:
+            reset += bytes(5)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -5694,6 +5728,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[mora_index] = int(nasal_out)
         if tune_carry:
             history[tune_index] = int(tune_out)
+        if slide_level:
+            prior_power, slide_depth = history[slide_level_index:slide_level_index+2]
+            if slide_depth and symbol in vowels and curve is None and start == note["startFrame"]:
+                _balance_slide_entry(audio, start-origin, stop-start, prior_power, slide_depth/255.)
+            slide_power = 0
+            if slide_crest:
+                span = RATE//100
+                slide_samples = struct.unpack_from(f"<{span}h", audio, 2*(stop-origin-span))
+                slide_power = round(sum(v*v for v in slide_samples)/span)
+            history[slide_level_index:slide_level_index+2] = (slide_power, round(255*slide_crest))
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -5885,6 +5929,8 @@ if __name__ == "__main__":
                         help="ease pitch between distinct adjacent uncurved vowels or sung nasals")
     parser.add_argument("--vowel-portamento", action="store_true",
                         help="allow up to 20 ms of approach on short adjacent uncurved vowels")
+    parser.add_argument("--portamento-balance", action="store_true",
+                        help="balance the receiving vowel against the preceding slide")
     parser.add_argument("--vowel-arrival", action="store_true",
                         help="approach the explicit first point of a linear pitch curve on the next vowel")
     parser.add_argument("--curved-oi-level", action="store_true",
@@ -6429,6 +6475,8 @@ if __name__ == "__main__":
         parser.error("--nasal-blend requires --nasal-m, --nasal-n or --mora-nasal")
     if args.nasal_slide and not (args.nasal_m or args.nasal_n or args.mora_nasal):
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
+    if args.portamento_balance and not args.vowel_portamento:
+        parser.error("--portamento-balance requires --vowel-portamento")
     if args.vowel_portamento and not args.syllable_slide:
         parser.error("--vowel-portamento requires --syllable-slide")
     if args.syllable_slide and not args.glottal:
@@ -7405,6 +7453,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-timedvib/1", timedVibrato=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(caps["timing"]["lookaheadFrames"],
                                                                      RATE*1200//1000)))
+    if args.portamento_balance:
+        caps = dict(caps, engineId=caps["engineId"]+"-portamentolevel/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+portamento-level/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

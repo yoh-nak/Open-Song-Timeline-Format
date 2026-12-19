@@ -376,6 +376,29 @@ ES · Entre vocales distintas enlazadas se reserva un tercio de la más corta ha
 
 ZH · 不同元音相连时，预留较短元音的三分之一用于音高过渡，预留量上限为 20 毫秒。保留原本更长的过渡及手写曲线。日西双声部 40、60、65 毫秒样例中，10 毫秒音量变化的最大值从 4.23 降到 2.06 dB，但 12 个条件中有 6 个增大。两种歌手分配的 A/B 音频采用 60 毫秒，音量已匹配。尚未听评。
 
+## --portamento-balance
+
+[Test](check_portamento_balance.py) · A `--vowel-portamento` · B adds `--portamento-balance` · `+portamento-level/1`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_portamento_balance.py balanced-eo
+py -3 examples/sdk/offline-singing/check_portamento_balance.py balanced-eo --verify
+```
+
+| /e/ → /o/ · 40, 60, 65 ms → 100 ms | A max dB | B max dB | Reduced |
+|---|---:|---:|---:|
+| −10…0 vs 0…10 ms | 2.062 | 0.616 | 12/12 |
+| Peak adjacent 10 ms change within −40…+20 ms | 2.062 | 1.921 | 9/12 |
+
+JA · 前の母音の末尾10 msの平均二乗値と補正の強さを5バイトで保存し、次の母音の冒頭20 msだけを調整する。表は日西二声の両配役で、境界を挟む音量差と周辺の最大音量差を分けて示す。60 msの比較音源は `duet-ab.wav` と配役交換版 `duet-swap-ab.wav`。音量を揃えたA、Bの順。聴感は未評価。
+
+EN · Five checkpoint bytes store the final 10 ms mean square and correction strength. Only the first 20 ms of the next vowel can change. The table separates the boundary step from the largest nearby step for both Japanese/Spanish duet assignments. Matched 60 ms A/B files above. Listening pending.
+
+ES · Cinco bytes guardan la media de los cuadrados de las muestras de los últimos 10 ms y la intensidad del ajuste. Solo se modifican los primeros 20 ms de la vocal siguiente. La tabla distingue el salto en el límite del mayor salto cercano en ambos repartos del dúo japonés/español. Audios A/B de 60 ms con niveles igualados. Sin evaluación auditiva.
+
+ZH · 用五字节保存前一元音末尾 10 毫秒的均方值和补偿强度。仅调整后一元音开头的 20 毫秒。表中分别统计日西双声部两种歌手分配下的边界音量差和附近最大音量差。60 毫秒样例的 A/B 音量已匹配。尚未听评。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
