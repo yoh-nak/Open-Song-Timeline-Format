@@ -1,4 +1,11 @@
 {
+  "offlineSingingSustainLevel": {
+    "branch": "develop",
+    "verifiedCommit": "2d53c4ca53b7f2ee5039e2f1f50f68dd3c0fe9b2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --sustain-level, unison_balance.py, check_sustain_level.py and phrase-v5.md",
+    "checks": "Rendered two assignments and edited partial/reused and fresh stems. Ran --verify, CLI and link checks. Verified mix offsets, three-band gain, dry edges, unchanged stems, matched WAVs, silence, antiphase, mismatch and curve guards. Listening and real time unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_sustain_level.py duet-next. Measure transitions between sustained unison and the next articulated phrase."
+  },
   "offlineSingingMiArrival": {
     "branch": "develop",
     "verifiedCommit": "69d7b4a1d8d0a2f20b4c6818fdfdee8bf857a1c4",

@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 二声で伸ばす母音の音量
+
+develop · 2d53c4ca53b7f2ee5039e2f1f50f68dd3c0fe9b2 · OSTF 6.0.0 offline-singing/0.2。
+[duet_preview.py の --sustain-level](../examples/sdk/offline-singing/phrase-v5.md) で同じ音高・時刻・母音の持続区間を最大 2 dB 補正。元の声部と mix.wav は維持。「青」の /o/ の中央で声部の電力和を基準にした最小相対電力は −1.548 → −0.687 dB、交換後 −1.889 → −0.892 dB。生成、--verify、差分と全合成の試聴結果一致、3帯域、無音・逆相・不一致・カーブの除外、CLI とリンクを確認。聴感と実時間は未評価。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_sustain_level.py duet-next` を使い、同音の長音から次のフレーズに移る音量変化を測る。
+
 ## 2026-12-20 · mi mano の唇の開き
 
 develop · 69d7b4a1d8d0a2f20b4c6818fdfdee8bf857a1c4 · OSTF 6.0.0 offline-singing/0.2。
