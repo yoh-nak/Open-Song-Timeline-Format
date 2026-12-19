@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[ひびき聴く / Register balance / Equilibrio entre registros / 音区平衡](hibiki.md)
+
 [Example](check_periodic_i.py) · [Renderer](continuous.py) · [Short bi](vida.md) · [Index](README.md)
 
 ~~~powershell

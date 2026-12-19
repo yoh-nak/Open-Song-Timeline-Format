@@ -845,6 +845,42 @@ def _balance_s_release(audio, edge, span, duration):
         struct.pack_into("<h", audio, offset, round(value*10**(-depth*gain/20)))
 
 
+def _voiced_period(body, lag):
+    mean = sum(body)/len(body)
+    centered = [v-mean for v in body]
+    a, b = centered[:-lag], centered[lag:]
+    norm = math.sqrt(sum(v*v for v in a)*sum(v*v for v in b))
+    corr = sum(v*w for v, w in zip(a, b))/norm if norm else 0.
+    return centered, corr
+
+
+def _trim_air_i(audio, start, duration, phrase_gain, hz):
+    """Keep short periodic /i/ after an air release from masking adjacent notes."""
+    ms = RATE//1000
+    weight = (_ease((duration-20*ms)/(10*ms))*_ease((70*ms-duration)/(20*ms))
+              *_ease((420.-hz)/85.))
+    if not weight:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*start)
+    # Leave the incoming noise and the next closure out of the estimate.
+    body = x[6*ms:min(duration-6*ms, 36*ms)]
+    lag = round(RATE/hz)
+    if len(body) < 3*lag:
+        return
+    centered, correlation = _voiced_period(body, lag)
+    weight *= _ease((correlation-.45)/.35)*_ease((len(body)-3*lag)/lag)
+    if not weight:
+        return
+    level = math.sqrt(sum(v*v for v in centered)/len(centered))
+    excess = 20*math.log10(level/(32768*phrase_gain))+13.5
+    if excess <= 0:
+        return
+    cut = min(3., excess)*weight*_ease(excess/.6)
+    for i, v in enumerate(x):
+        envelope = _ease(min(i, duration-1-i)/(6*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(v*10**(-cut*envelope/20)))
+
+
 def _support_brief_i(audio, start, duration, phrase_gain, *, hz=None, after_b=True):
     """Lift a weak /i/ before a voiceless gate without retuning it."""
     ms = RATE//1000
@@ -869,11 +905,7 @@ def _support_brief_i(audio, start, duration, phrase_gain, *, hz=None, after_b=Tr
         lag = max(1, round(RATE/hz))
         core = x[8*ms:min(duration*3//5, 30*ms)]
         if len(core) >= 3*lag:
-            mean = sum(core)/len(core)
-            centered = [v-mean for v in core]
-            a, b = centered[:-lag], centered[lag:]
-            norm = math.sqrt(sum(v*v for v in a)*sum(v*v for v in b))
-            corr = sum(v*w for v, w in zip(a, b))/norm if norm else 0.
+            centered, corr = _voiced_period(core, lag)
             # A single overtone also repeats at the note period. Require
             # a measurable fundamental before lifting a high harmonic alone.
             step = math.tau*hz/RATE
@@ -2855,6 +2887,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             level = _phrase_level(history[3], 0, stop-start, True, 0,
                                   prior=breath_mix, limit=breath_limit) if dynamics else 1.
             fundamental = 440*2**((note["midi"]-69)/12) if periodic_i else None
+            if air_in and caps.get("airIBalance"):
+                _trim_air_i(audio, start-origin, stop-start, level, fundamental)
             _support_brief_i(audio, start-origin, stop-start, level, hz=fundamental, after_b=after_b)
         if b_opening:
             if history[b_index] and symbol in vowels and curve is None and event.get("namespace") is None:
@@ -3804,6 +3838,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-periodici/1",
                     periodicI=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*(80-reserved)//1000))
+        if args.air_level:
+            caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-airibalance/1",
+                        airIBalance=True)
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.
