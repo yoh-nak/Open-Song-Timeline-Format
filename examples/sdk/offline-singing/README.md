@@ -242,6 +242,8 @@
 
 [先行鼻音と短母音 / Short vowels before nasals / Vocales breves antes de nasales / 鼻音前的短元音](check_brief_closure.py)
 
+[高音の /n/ / High /n/ / Nasal /n/ aguda / 高音 /n/](check_upper_n.py)
+
 [高音の n / High n / n aguda / 高音 n](nasal-n-support.md)
 
 [高音の m / High m / m aguda / 高音 m](nasal-support.md)

@@ -85,3 +85,35 @@ English · Listen to the ends of “mi” and “女”. Combining --nasal-closu
 Español · Escucha los finales de «mi» y «女». Con --nasal-closure y --nasal-balance se usa la correlación de las ondas para ajustar el nivel antes de una /m/ o /n/ anticipada. La corrección se atenúa de 30 a 50 ms y el PCM coincide a los 50 ms. Caduca la caché anterior. El rango bajó en 19 de 24 casos y el mayor aumento fue de 0,179 dB. Compact usa las aproximaciones indicadas. Falta evaluar la inteligibilidad.
 
 简体中文 · 请比较“mi”和“女”的结尾。同时启用 --nasal-closure 和 --nasal-balance 后，合成器根据波形相关性调节短元音与提前进入的 /m/ 或 /n/ 之间的音量。校正从 30 到 50 毫秒逐渐减弱，50 毫秒时 PCM 与原来一致。旧缓存失效。24 组中有 19 组波动减小，最大增幅为 0.179 dB。Compact 使用上表中的近似音。尚未听评可懂度。
+
+### mais → ね · MIDI 78 · [check_upper_n.py](check_upper_n.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_upper_n.py upper-demo
+~~~
+
+~~~text
+upper.ostf · 48 kHz · 120 → 100 BPM
+frame           43200   44100                   46800
+extended.wav    | ɛ     | n                     | e
+compact.wav     | e     | n                     | e
+                         ← 56.25 ms before note →
+RMS matched · /n/ at 0.448 s (control) and 1.912 s (uppern)
+8 ms RMS range · 2 ms hop · dB
+              onset ±12 ms   release ±12 ms    onset−12 to release+12 ms
+extended      7.274→1.893    2.004→1.546       7.274→3.182
+compact       7.691→2.291    2.110→1.992       9.077→3.670
+
+MIDI 74, 76, 78, 79, 80 · mean of 10 isolated transitions per profile
+ɛ or a → n → e     extended     10.208→7.964 dB
+e or a → n → e     compact       9.810→7.232 dB
+~~~
+
+日本語 · 「ね」の子音が沈み込む箇所を聴き比べます。--nasal-register と --nasal-n-support を併用すると、高い /n/ の低域の共鳴を基音に近づけ、母音に移る最後の最大32 msで元に戻します。旧キャッシュは無効です。上の表は歌詞を通した比較、下は音高と直前の母音を変えた測定です。20組中19組で鼻音全体の変動幅が縮小し、Compact の MIDI 80 の /e/ では0.34 dB増加しました。聞き取りは未評価です。
+
+English · Listen for the dip on the consonant of “ね”. Combining --nasal-register and --nasal-n-support brings the lowest resonance closer to the fundamental of high /n/ and eases it back over the last 32 ms or less before the vowel. Old caches expire. The first table measures the full phrase. The second varies pitch and the preceding vowel. The whole interval improved in 19 of 20 cases. Compact /e/ at MIDI 80 increased by 0.34 dB. Intelligibility is untested.
+
+Español · Escucha la caída en la consonante de «ね». Al combinar --nasal-register y --nasal-n-support, la resonancia más baja de /n/ aguda se acerca a la fundamental y vuelve a su posición en los últimos 32 ms o menos antes de la vocal. Caduca la caché anterior. La primera tabla mide la frase completa. La segunda varía la altura y la vocal anterior. El rango total bajó en 19 de 20 casos y subió 0,34 dB con /e/ de Compact en MIDI 80. Falta evaluar la inteligibilidad.
+
+简体中文 · 请比较“ね”开头辅音的音量下降。同时启用 --nasal-register 和 --nasal-n-support 后，高音 /n/ 的最低共振峰靠近基频，并在转入元音前的最后最多 32 毫秒内逐渐复原。旧缓存失效。第一张表测量完整短句，第二张表改变音高和前一个元音。20 组中有 19 组的整个鼻音区间波动减小，Compact 的 MIDI 80 /e/ 增加了 0.34 dB。尚未听评可懂度。
