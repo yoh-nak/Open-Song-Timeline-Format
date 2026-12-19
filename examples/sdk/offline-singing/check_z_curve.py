@@ -1,0 +1,146 @@
+"""Edit the final French bend in a Japanese/French duet and resume the lead."""
+from concurrent.futures import ProcessPoolExecutor
+import json
+import math
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+from check_fricative_z import kaza
+from check_mapping import EXTENDED
+from check_phrase_v7 import (connected_singer, encode, frequency, matched, previous, read_stem,
+                             run, samples, voice_choices, wind)
+from check_z_opening import resume
+from continuous import _pre_note_bend
+
+
+def score(edit=False):
+    data = json.loads(wind())
+    perf = data["tracks"][0]["clips"][0]["vocalPerformances"][0]
+    perf["pitchCurves"].append(dict(id="lead.ending", targetNoteId="lead.n17", unit="cents",
+        interpolation="linear", points=[dict(at=5760, value=-20 if edit else 35),
+                                         dict(at=6048, value=0), dict(at=6624, value=-10)]))
+    return encode(data)
+
+
+def take(args):
+    root, swap, label = args
+    tag = "-swap" if swap else ""
+    compact = int(swap)
+    source = score(label in ("edit", "fresh"))
+    flags = ["--phrase-v7", "--z-entry", "--z-opening", "--vibrato-onset-ms", "160"]
+    lead = connected_singer("extended" if swap else "compact")+flags
+    if label != "old":
+        lead += ["--z-curve"]
+    lower = connected_singer("compact" if swap else "extended")+flags
+    lower += ["--vibrato-phase", "-60", "--vibrato-depth", "60"]
+    prior = root/("new"+tag) if label == "edit" else None
+    voice = ("voice.lead", "voice.lower")[compact]
+    reports = run(source, root/(label+tag), lower, routes={"voice.lead": lead},
+                  voice_choices={voice: voice_choices(source, compact)}, strict=True, mix=True, reuse=prior)
+    print(label+tag, [r["mode"] for r in reports], flush=True)
+    assert [r["mode"] for r in reports] == (["partial", "reused"] if prior else ["full", "full"])
+
+
+def generate(root):
+    root.mkdir(parents=True)
+    (root/"wind.ostf").write_bytes(score())
+    (root/"edit.ostf").write_bytes(score(True))
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        for label in ("old", "new", "edit", "fresh"):
+            list(pool.map(take, [(root, swap, label) for swap in (False, True)]))
+
+
+def endpoints(job):
+    left, right = job["phonemes"][27:29]
+    notes = {n["id"]: n for n in job["notes"]}
+    curves = {c["targetNoteId"]: c for c in job["pitchCurves"]}
+    source = left["resolvedNoteId"]
+    cut = right["startFrame"]
+    points = [dict(frame=notes[source]["startFrame"], value=10), dict(frame=cut, value=30)]
+    for mode, departure in (("step", 10), ("linear", 30)):
+        curves[source] = dict(interpolation=mode, points=points)
+        assert _pre_note_bend(left, right, notes, curves, {"z"}) == (700+departure-35, 35)
+    for duration in (35, 36, 75):
+        start = right["endFrame"]-duration*48
+        result = _pre_note_bend(dict(left, endFrame=start), dict(right, startFrame=start), notes, curves, {"z"})
+        assert result == ((0, 0) if duration == 35 else (695, 35))
+    curves["lead.n17"] = dict(interpolation="step", points=[dict(frame=196800, value=-500)])
+    assert _pre_note_bend(left, right, notes, curves, {"z"}) == (0, 0)
+
+
+def measure(entry, name, arrival, enabled):
+    job, pcm, states = entry
+    phases = resume(entry, name, 27)
+    assert resume(entry, name, 28) == phases[5400:]
+    pitch = [6900+1200*math.log2((phases[i]-phases[i-1])%1*48000/440)
+             for i in range(5399, 9001)]
+    jumps = [abs(pitch[1]-pitch[0]), abs(pitch[-1]-pitch[-2])]
+    if enabled:
+        assert max(jumps) < .001
+        assert abs(pitch[1801]-(6900+6200+arrival)/2) < .001
+        assert max(abs(a-b) for a, b in zip(pitch, pitch[1:])) < .31
+    else:
+        assert abs(jumps[0]-700) < .001 and abs(jumps[1]-35) < .001
+    assert [s["frame"] for s in states[27:30]] == [187800, 193200, 196800]
+    assert [t["bpm"] for t in job["tempos"]] == [120, 100, 80]
+    assert job["pcm"]["startFrame"] == 21600 and len(pcm) == 423360
+    assert not job["unsupported"]
+    x = samples(pcm)
+    hz = 440*2**((62-69)/12)
+    # Period fits on the rendered /i/ after the anticipatory consonant.
+    cents = [1200*math.log2(frequency(x, frame-21600, hz)/hz) for frame in (198000, 201000, 216000)]
+    assert abs(cents[0]-arrival*7/9) < 1 and abs(cents[1]-arrival/2) < 1 and abs(cents[2]+4.44) < 1
+    return dict(jumpsCents=jumps, vowelCents=cents)
+
+
+def minimal():
+    # Exercise the arrival field without nasal or tap curve state.
+    data = json.loads(kaza(144))
+    clip = data["tracks"][0]["clips"][0]
+    note = clip["notes"][1]
+    clip["vocalPerformances"][0]["pitchCurves"] = [
+        dict(id="bend.z", targetNoteId=note["id"], unit="cents", interpolation="linear",
+             points=[dict(at=note["start"], value=25),
+                     dict(at=note["start"]+note["duration"], value=-10)])]
+    command = EXTENDED+["--glottal", "--fricative-z", "--z-slide", "--z-curve", "--velar-k"]
+    with TemporaryDirectory() as temp:
+        folder = Path(temp)/"minimal"
+        run(encode(data), folder, command, strict=True)
+        entry = previous(folder, 0)
+        assert entry[0]["capabilities"]["range"]["stateFormat"].endswith("+z-slide/1+z-curve/1")
+        resume(entry, "extended", 2)
+
+
+def verify(root):
+    minimal()
+    assert (root/"wind.ostf").read_bytes() == score() and (root/"edit.ostf").read_bytes() == score(True)
+    rows = []
+    for tag in ("", "-swap"):
+        name = "extended" if tag else "compact"
+        dirs = [root/(label+tag) for label in ("old", "new", "edit", "fresh")]
+        old, new, edit, fresh = [previous(d, 0) for d in dirs]
+        assert edit == fresh
+        assert (dirs[2]/"mix.wav").read_bytes() == (dirs[3]/"mix.wav").read_bytes()
+        assert {k for k in old[0] if old[0][k] != new[0][k]} == {"capabilities", "requestId"}
+        assert {k for k in new[0] if new[0][k] != edit[0][k]} == {"pitchCurves", "sourceSha256", "requestId"}
+        assert new[1] != edit[1] and new[1][:2*171600] == edit[1][:2*171600]
+        lower = [previous(d, 1) for d in dirs]
+        assert lower[0] == lower[1] and lower[2] == lower[3] and lower[1][1:] == lower[2][1:]
+        lead, harmony = [json.loads((dirs[2]/f"{v}.report.json").read_bytes()) for v in (0, 1)]
+        assert lead["mode"] == "partial" and harmony["mode"] == "reused"
+        assert lead["resumedAt"] == 124800 and lead["verifiedOverlapFrames"] == 10800
+        assert lead["replacedFrames"] == [135600, 233280]
+        endpoints(new[0])
+        rows.append(dict(singer=name, old=measure(old, name, 35, False),
+                         new=measure(new, name, 35, True), edit=measure(edit, name, -20, True)))
+        matched(root/f"wind{tag}-ab.wav", [read_stem(d/"mix.wav") for d in dirs[:2]])
+        matched(root/f"lead{tag}-ab.wav", [list(samples(e[1])[124800:]) for e in (old, new)])
+    (root/"curve.json").write_bytes(encode(rows))
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1])
+    if "--verify" not in sys.argv:
+        generate(root)
+    verify(root)

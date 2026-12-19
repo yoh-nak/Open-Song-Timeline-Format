@@ -368,6 +368,12 @@ def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
     weight = _consonant_weight(left, right, notes, phones, True, short_nasal)
     if weight is None:
         return 0., 0.
+    if right["symbol"] == "z":
+        # A partial cents offset would leave a step at one or both ends.
+        # Only bridge gates with room for a full voiced transition.
+        if not .036*RATE <= right["endFrame"]-cut <= .220*RATE:
+            return 0., 0.
+        return interval, arrival
     if short_nasal and full_short_slide and right["endFrame"]-cut < .018*RATE:
         # The approach already fits inside the nasal. Scaling the interval
         # as well moves the missing part to a single sample at the onset.
@@ -2544,6 +2550,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+friction-clock/1")
     voiced_smooth = state_format.endswith("+voiced-smooth/1")
     state_format = state_format.removesuffix("+voiced-smooth/1")
+    z_curve = state_format.endswith("+z-curve/1")
+    state_format = state_format.removesuffix("+z-curve/1")
     short_nasals = state_format.endswith("+nasal-curve/2")
     state_format = state_format.removesuffix("+nasal-curve/2")
     nasal_curve = short_nasals or state_format.endswith("+nasal-curve/1")
@@ -2736,6 +2744,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if entry:
             reset += bytes(1)
     curved_phones = ({"ɾ"} if tap_curve else set()) | ({"m", "n"} if nasal_curve else set())
+    if z_curve:
+        curved_phones.add("z")
     if curved_phones:
         arrival_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "d")
@@ -5840,6 +5850,8 @@ if __name__ == "__main__":
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor fricative, affricate and stop noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
+    parser.add_argument("--z-curve", action="store_true",
+                        help="connect a leading voiced z to authored pitch bends within an octave")
     parser.add_argument("--z-entry", action="store_true",
                         help="connect vowel and voiced z attenuation on long descending approaches")
     parser.add_argument("--z-opening", action="store_true",
@@ -6191,6 +6203,8 @@ if __name__ == "__main__":
         parser.error("--tap-carry requires --tap-r")
     if args.tap_r and not args.glottal:
         parser.error("--tap-r requires --glottal")
+    if args.z_curve and not args.z_slide:
+        parser.error("--z-curve requires --z-slide")
     if args.z_entry and not (args.z_blend and args.z_slide):
         parser.error("--z-entry requires --z-blend and --z-slide")
     if args.z_opening and not (args.z_blend and args.z_slide):
@@ -6782,6 +6796,9 @@ if __name__ == "__main__":
                     nasalCycleLevel=True,
                     nasalRestPitch=True, wideNasalSlide=True, fullShortNasalSlide=True, briefNasalLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
+    if args.z_curve:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zcurve/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-curve/1"))
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+voiced-smooth/1"))

@@ -192,6 +192,29 @@ Español · La /i/ japonesa sostenida tiene 350 ms entre curvas de tono. Antes s
 
 简体中文 · 日语长元音 /i/ 的两条音高曲线之间有 350 ms。此前即使指定 100 ms，也按 260 ms 计算余量。修复后使用剩余的 250 ms 调节颤音深度。剩余时间不超过 140 ms 时不加颤音。在间隔内 50、100、200 ms 处分割并恢复合成，PCM 与未分割时相同。尚未试听。
 
+## --z-curve
+
+[Test and flags](check_z_curve.py) · A = `--z-slide` · B = A + `--z-curve` · IPA /z/ · 36–220 ms · ≤ 1200 cent
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_z_curve.py z-test
+py -3 examples/sdk/offline-singing/check_z_curve.py z-test --verify
+```
+
+| WAV | Lead | /z/ onset step (cent) | /i/ onset step (cent) |
+|---|---|---|---|
+| `lead-ab.wav` | compact · /uzi/ | 700 → 0 | 35 → <0.001 |
+| `lead-swap-ab.wav` | extended · /yzi/ | 700 → 0 | 35 → <0.001 |
+
+日本語 · ノートに先行する /z/ で直前の母音から指定カーブの始点まで音程をつなぎます。表は声帯音源の隣接サンプルから求めた段差です。始点を＋35から−20セントへ編集すると、上声は124800フレームから再開し、10800フレームを照合後に135600から233280の直前まで差し替えました。下声を再利用した結果は全曲再合成と一致しました。聴感は未評価です。
+
+English · Bridge the preceding vowel to the first bend value during pre-note /z/. Steps are measured on adjacent glottal source samples. Editing +35 to −20 cents resumed the lead at frame 124800, verified 10800 frames and replaced [135600, 233280). Reusing the lower voice gave the same mix as a full render. Listening is pending.
+
+Español · La /z/ anticipada enlaza la vocal anterior con el inicio de la curva. Los saltos se midieron entre muestras contiguas de la fuente glótica. Al cambiar +35 a −20 cents, la voz principal se retomó en 124800, se comprobaron 10800 muestras y se sustituyó [135600, 233280). Con la voz grave reutilizada la mezcla coincidió con la síntesis completa. Falta la escucha.
+
+简体中文 · 提前发音的 /z/ 将前一元音连接到音高曲线起点。表中为声门音源相邻采样点的音高跳变。起点从 +35 改为 −20 音分后，高声部从第 124800 帧恢复，核对 10800 帧后替换 [135600, 233280)。复用低声部的混音与完整合成一致。尚未试听。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
