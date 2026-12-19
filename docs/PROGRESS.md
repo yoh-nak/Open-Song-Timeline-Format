@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 日西混在歌詞の下降する鼻音
+
+develop 10327eb41187889d76fdec75083379bec393cd99 の [--phrase-v4](../examples/sdk/offline-singing/phrase-v4.md) で check_phrase_v4.py の生成と --verify、リンク検査が成功。既存の下降補正を含む比較元に対して、主声の /n/ 周辺4例で音量差縮小。シンガー設定交換前後とも主声の声門位相、下声PCM・状態、再開と全合成、主声のカーブ編集後の差分と全合成が一致。聴感・明瞭度・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_phrase_v4.py nasal-next` を基に mi mano の子音接続を複数音域で調べる。
+
 ## 2026-12-20 長さの異なる「お→い」の接続
 
 develop 0d8b7314619524f16c3880f366a9904968f36cfb の[接続例](../examples/sdk/offline-singing/connected-lines.md)で check_unequal_oi.py、check_oi_handoff.py、旧版比較の check_long_oi.py、リンクを確認。上声で長い /i/ の途中の低下6例と長い /o/ 後の落ち込み6例を軽減。下声14例と上声対照2例はPCM・状態同一。各境界の再開とホスト編集の全合成一致を確認。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_connected_lines.py mixed-next` を基に日西混在フレーズの母音回復と子音の明瞭度を調査。

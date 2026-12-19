@@ -1,4 +1,11 @@
 {
+  "offlineSingingPhraseV4": {
+    "branch": "develop",
+    "verifiedCommit": "10327eb41187889d76fdec75083379bec393cd99",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v4, check_phrase_v4.py, phrase-v4.md",
+    "checks": "check_phrase_v4.py generation and --verify passed. Four smaller /n/ level ranges, exact lead glottal phase and lower PCM across two assignments, exact resumed and full versus partial edit results. Guide links checked. Listening, intelligibility and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_phrase_v4.py nasal-next. Examine mi mano consonant transitions across registers."
+  },
   "offlineSingingUnequalOI": {
     "branch": "develop",
     "verifiedCommit": "0d8b7314619524f16c3880f366a9904968f36cfb",
