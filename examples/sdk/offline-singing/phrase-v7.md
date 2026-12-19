@@ -351,6 +351,31 @@ ES · B aumenta la protección cuando la vocal siguiente pasa de 4 a 10 ms. En e
 
 ZH · 后一个元音从 4 延长到 10 毫秒时，B 逐渐加强保护。日西双声部中 /e/ 和 /o/ 分别采用 10+10、12+12 和 20+12 毫秒。两种歌手分配下，各元音都更接近自身 160 毫秒的参考音。音量匹配的 A/B 音频采用 12+12 毫秒。尚未听评。
 
+## --vowel-portamento
+
+[Test](check_vowel_portamento.py) · A `connected_singer(profile) + --phrase-v7 --brief-nucleus` · B adds `--vowel-portamento` (requires `--syllable-slide`)
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_vowel_portamento.py vowel-slide
+py -3 examples/sdk/offline-singing/check_vowel_portamento.py vowel-slide --verify
+```
+
+| /e/ → /o/ · −700 cents · 48 kHz | A max cents/frame | B max cents/frame |
+|---|---:|---:|
+| 40 ms → 100 ms | 700 | 1.641 |
+| 60 ms → 100 ms | 2.625 | 1.094 |
+| 65 ms → 100 ms | 1.733 | 1.094 |
+| 75 ms → 100 ms | 1.001 | 1.001 |
+
+JA · 異なる母音が続くとき、短い方の3分の1と20 msのうち短い時間を音程移行に確保する。既に長い移行と指定カーブは維持。日西二声の40・60・65 msで、10 msごとの最大音量差は全体で4.23から2.06 dBに縮小したが、12条件中6条件では増加した。60 msの比較音源は `duet-ab.wav`、配役交換版は `duet-swap-ab.wav`。音量を揃えたA、Bの順。聴感は未評価。
+
+EN · For distinct connected vowels, reserve one third of the shorter gate up to 20 ms, retaining longer slides and written curves. Across the 40, 60 and 65 ms Japanese/Spanish duet probes the largest 10 ms level step fell from 4.23 to 2.06 dB, but six of twelve individual steps increased. The two matched A/B files use 60 ms with swapped assignments. Listening pending.
+
+ES · Entre vocales distintas enlazadas se reserva un tercio de la más corta hasta 20 ms, conservando transiciones más largas y curvas escritas. En el dúo japonés/español de 40, 60 y 65 ms el salto máximo de nivel por 10 ms bajó de 4,23 a 2,06 dB, aunque aumentó en seis de doce casos. Audios A/B de 60 ms con niveles igualados y ambos repartos. Sin evaluación auditiva.
+
+ZH · 不同元音相连时，预留较短元音的三分之一用于音高过渡，预留量上限为 20 毫秒。保留原本更长的过渡及手写曲线。日西双声部 40、60、65 毫秒样例中，10 毫秒音量变化的最大值从 4.23 降到 2.06 dB，但 12 个条件中有 6 个增大。两种歌手分配的 A/B 音频采用 60 毫秒，音量已匹配。尚未听评。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。

@@ -224,7 +224,8 @@ def _front_fraction(frames):
     return _ease((frames-.012*RATE)/(.016*RATE))
 
 
-def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=False, arrival=False):
+def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=False, arrival=False,
+                    portamento=False):
     """Approach the next pitch only across different contiguous vowels or a sung nasal."""
     stop = left["endFrame"]
     if (right["startFrame"] != stop or left["unit_id"] == right["unit_id"]
@@ -264,6 +265,10 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
                 # vowel. Fade in the extra time above the 10 ms approach.
                 weight = _ease((available-.030*RATE)/(.010*RATE))
                 regular += round((length-regular)*weight)
+        if portamento and b["id"] not in curves:
+            # Keep at least two thirds steady. The ordinary approach takes
+            # over continuously once it is longer than 20 ms.
+            regular = max(regular, min(length, RATE//50))
         length = regular
         if length <= 0:
             return 0, 0
@@ -2266,6 +2271,22 @@ def _bridge_opening(audio, start, frames, amount, rising, *, front=False):
         struct.pack_into("<h", audio, pos, max(-32768, min(32767, value)))
 
 
+def _ease_slide_crest(audio, end, strength):
+    """Taper a late rise in the outgoing vowel without changing either edge."""
+    span = RATE//100
+    x = struct.unpack_from(f"<{2*span}h", audio, 2*(end-2*span))
+    body = sum(v*v for v in x[:span])
+    tail = sum(v*v for v in x[span:])
+    if body < span*100**2 or tail <= body:
+        return
+    cut = strength*min(3., max(0., 10*math.log10(tail/body)-1.))
+    if cut:
+        for i in range(1, span*3//2):
+            taper = _ease(min(i/(.25*span), (1.5*span-i)/(.75*span)))
+            value = round(x[-1-i]*10**(-cut*taper/20))
+            struct.pack_into("<h", audio, 2*(end-1-i), value)
+
+
 def _ease_opening_crest(audio, end, strength):
     """Soften a late crest only if the departing vowel also falls away."""
     ms = RATE//1000
@@ -3141,6 +3162,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         next_symbol = None
         release = 0
         glide, interval = 0, 0
+        slide_crest = 0.
         extended_fall = False
         lift_out = False
         tune_out = False
@@ -3418,9 +3440,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     small_step = min(note["midi"], pitch) >= 73 and 0 < abs(pitch-note["midi"]) <= 3
                 arrival = (caps.get("vowelArrival") and symbol in vowels and following["symbol"] in vowels
                            and following["id"] not in repeat_ids and following["id"] not in hold_ids)
+                portamento = (caps.get("vowelPortamento") and symbol in vowels
+                              and following["symbol"] in vowels and not (hold_in or repeat_in)
+                              and following["id"] not in hold_ids and following["id"] not in repeat_ids
+                              and following["resolvedNoteId"] not in curves)
                 glide, interval = _syllable_slide(event, following, notes, curves, sung_phones,
-                                                  brief=brief, front=small_step or caps.get("quickVowelSlide"),
-                                                  arrival=arrival)
+                                                  brief=brief or portamento, front=small_step or caps.get("quickVowelSlide"),
+                                                  arrival=arrival, portamento=portamento)
+                if portamento and glide and stop-start >= RATE//50:
+                    prior, _ = _syllable_slide(event, following, notes, curves, sung_phones,
+                                                brief=brief, front=small_step or caps.get("quickVowelSlide"),
+                                                arrival=arrival)
+                    slide_crest = _ease((glide-prior)/(.004*RATE))*_ease((glide-.008*RATE)/(.005*RATE))
             if following["startFrame"] == stop and following["alphabet"] == "ipa":
                 next_symbol = following["symbol"]
                 if next_symbol == "z" and "z" in caps["supportedIPA"]:
@@ -5326,6 +5357,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if symbol == "e" and next_symbol == "o":
                     _level_e_to_o(audio, stop-origin, stop-start, glide, interval,
                                   notes[following["resolvedNoteId"]]["midi"])
+        if slide_crest:
+            _ease_slide_crest(audio, stop-origin, slide_crest)
         if symbol == "s" and caps.get("sFlow") and event.get("namespace") is None:
             _smooth_s_body(audio, start-origin, stop-start)
         if s_release and caps.get("sReleaseBalance"):
@@ -5850,6 +5883,8 @@ if __name__ == "__main__":
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
                         help="ease pitch between distinct adjacent uncurved vowels or sung nasals")
+    parser.add_argument("--vowel-portamento", action="store_true",
+                        help="allow up to 20 ms of approach on short adjacent uncurved vowels")
     parser.add_argument("--vowel-arrival", action="store_true",
                         help="approach the explicit first point of a linear pitch curve on the next vowel")
     parser.add_argument("--curved-oi-level", action="store_true",
@@ -6394,6 +6429,8 @@ if __name__ == "__main__":
         parser.error("--nasal-blend requires --nasal-m, --nasal-n or --mora-nasal")
     if args.nasal_slide and not (args.nasal_m or args.nasal_n or args.mora_nasal):
         parser.error("--nasal-slide requires --nasal-m, --nasal-n or --mora-nasal")
+    if args.vowel_portamento and not args.syllable_slide:
+        parser.error("--vowel-portamento requires --syllable-slide")
     if args.syllable_slide and not args.glottal:
         parser.error("--syllable-slide requires --glottal")
     if args.vowel_arrival and not args.syllable_slide:
@@ -6667,6 +6704,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
                     syllableSlide=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(SLIDE_FRAMES, caps["timing"]["lookaheadFrames"])))
+    if args.vowel_portamento:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelportamento/1",
+                    vowelPortamento=True)
     if args.palatal_k:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-palatal/1",
                     supportedIPA=[*caps["supportedIPA"], "kʲ"])
