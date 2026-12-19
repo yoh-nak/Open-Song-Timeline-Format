@@ -89,17 +89,25 @@ py -3 examples/sdk/offline-singing/check_s_attack_balance.py sora
 
 ```powershell
 py -3 examples/sdk/offline-singing/check_bent_s_attack.py bent-sora
+py -3 examples/sdk/offline-singing/check_bent_s_attack.py scoop-sora --scoop
 ```
 
 | Maximum 5 ms level change (dB) | extended lead A → B | compact lead A → B |
 |---|---:|---:|
 | /s/ → /o/ · +30 cents | 10.257 → 8.159 | 9.919 → 7.975 |
 | duet · +30 / −30 cents | 6.809 → 5.245 | 4.883 → 3.533 |
+| --scoop · −30 → 0 cents | 10.320 → 8.701 | 10.023 → 8.601 |
+| --scoop · duet · ∓30 → 0 cents | 8.389 → 7.245 | 7.098 → 6.407 |
 
 - 日本語　母音の先頭で 0 セントから始まる緩やかな線形カーブに、最初の 40 ms を参照して 1～30 ms の減衰を適用します。`extended-mix.wav` は音量をそろえた二声の抜粋で、前半が A、後半が B です。自然さは未評価です。
 - English · For gentle linear bends starting at zero cents on the vowel, use the first 40 ms to attenuate only 1–30 ms. Hear the level-matched duet excerpt in `extended-mix.wav`, A then B. Naturalness remains unrated.
 - Español · Para curvas lineales suaves desde cero cents al inicio de la vocal, se analizan 40 ms y se atenúa solo entre 1 y 30 ms. El dúo en `extended-mix.wav` presenta A y luego B al mismo nivel. Falta evaluar la naturalidad.
 - 简体中文 · 对从元音起点的零音分开始的平缓线性滑音，分析前 40 毫秒，仅衰减第 1 至 30 毫秒。`extended-mix.wav` 是音量匹配的二声部片段，先 A 后 B。自然度尚未评估。
+
+- 日本語　`--scoop` では主旋律を 30 セント低く、下声を 30 セント高く歌い始め、約 83 ms で指定音に戻します。開始偏差の絶対値が 30～60 セントの間で音量補正を弱め、60 以上では適用しません。補正後の各声部で 20・40・65 ms 時点の PCM から指定音付近の周期を推定したところ、カーブとの差は最大 0.902 セントでした。
+- English · `--scoop` starts the lead 30 cents low and the lower part 30 high. Both reach the note in about 83 ms. Gain correction fades for absolute starting offsets of 30–60 cents and stops at 60. Local PCM period estimates near the written pitch at 20, 40 and 65 ms differed from the curve by at most 0.902 cents after processing.
+- Español · Con `--scoop`, la voz principal empieza 30 cents por debajo y la inferior 30 por encima. Ambas llegan a la nota en unos 83 ms. La corrección de nivel disminuye entre 30 y 60 cents de desviación inicial absoluta y se anula a partir de 60. Tras el ajuste, el error máximo estimado por periodicidad local del PCM cerca de la nota a los 20, 40 y 65 ms fue de 0,902 cents.
+- 简体中文 · `--scoop` 让主声部低 30 音分、低声部高 30 音分起唱，约 83 毫秒后回到目标音。起始偏差的绝对值从 30 增至 60 音分时逐渐减弱音量修正，达到 60 时停止修正。处理后在第 20、40、65 毫秒从 PCM 估算目标音附近的周期，与曲线的最大偏差为 0.902 音分。
 
 ## ja
 

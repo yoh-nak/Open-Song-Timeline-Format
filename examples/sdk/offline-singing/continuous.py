@@ -1100,12 +1100,14 @@ def _settle_short_air(audio, start, duration, steady, bend_weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*gain/20)))
 
 
-def _sustain_curve_weight(curve, start, window_ms=160):
+def _sustain_curve_weight(curve, start, window_ms=160, *, allow_offset=False):
     """Limit curve motion to the leveler's reference window."""
     points = curve["points"]
     if (curve["interpolation"] != "linear" or not points
-            or points[0]["frame"] != start or points[0]["value"] != 0):
+            or points[0]["frame"] != start or (not allow_offset and points[0]["value"] != 0)):
         return 0.
+    # Preserve large pitch gestures. Fade the gain correction, never the bend.
+    entry = _ease((60.-abs(points[0]["value"]))/30.)
     end = start+RATE*window_ms//1000
     up = down = fastest = 0.
     for left, right in zip(points, points[1:]):
@@ -1125,7 +1127,7 @@ def _sustain_curve_weight(curve, start, window_ms=160):
         edge = _ease((end-left["frame"])/(RATE*.010))
         fastest = max(fastest, RATE*abs(delta)/length*edge)
     # Fade over 15 cents of opposing motion, keeping the speed limit.
-    return _ease((800-fastest)/400)*_ease(1.-min(up, down)/15.)
+    return entry*_ease((800-fastest)/400)*_ease(1.-min(up, down)/15.)
 
 
 def _settle_s_sustain(audio, start, duration, bend_weight=1.):
@@ -4651,7 +4653,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("sRiseControl") and full_attack and curve is None:
                 _smooth_s_rise(audio, start-origin, stop-start)
             if caps.get("sAttackBalance") and full_attack and (curve is None or caps.get("bentSAttack")):
-                weight = _sustain_curve_weight(curve, start, 40) if curve else 1.
+                weight = _sustain_curve_weight(curve, start, 40, allow_offset=True) if curve else 1.
                 _balance_s_attack(audio, start-origin, stop-start, weight)
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
@@ -6087,7 +6089,7 @@ if __name__ == "__main__":
                     sAttackBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(ahead+RATE*40//1000, RATE*60//1000)))
     if args.bent_s_attack:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsattack/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsattack2/1",
                     bentSAttack=True)
     if args.s_rise_control:
         # Duration weighting saturates at 40 ms. The signal measurement
