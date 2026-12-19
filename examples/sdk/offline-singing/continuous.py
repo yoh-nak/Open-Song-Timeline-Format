@@ -2730,8 +2730,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
             na_depth = (2.5*recovery*(1.-nasal_attack/3.)
                         *_ease((stop-start-RATE*.030)/(RATE*.020)))
         balance_release = nasal_mix and opening and caps.get("nasalBalance")
-        if balance_release:
-            # Track the two banks only over this release. No envelope or
+        closure_balance = 0.
+        if (nasal_mix and closing and caps.get("briefNasalClosure")
+                and curve is None and following["resolvedNoteId"] not in curves
+                and event.get("namespace") is None and following.get("namespace") is None
+                and event["unit_id"] != following["unit_id"]
+                and stop < following["endFrame"] == notes[following["resolvedNoteId"]]["startFrame"]):
+            # The same pulse drives both banks. Fade out correlation
+            # compensation as the vowel approaches a full 50 ms gate.
+            closure_balance = _ease((.050*RATE-(stop-start))/(.020*RATE))
+        if balance_release or closure_balance:
+            # Track the two banks only over this overlap. No envelope or
             # covariance state crosses the next phoneme checkpoint.
             left_power = right_power = cross_power = 0.
         if nasal_mix:
@@ -3182,10 +3191,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 weight = _ease((frame-stop+transition+1)/transition)
                 incoming = 3.4 * ((1 - next_attenuation[0])*vy1 + (.7 - next_attenuation[1])*vz1
                                   + (.4 - next_attenuation[2])*vw1)
-                if blend_vowels or balance_release:
+                if blend_vowels or balance_release or closure_balance:
                     # Both banks share one pulse. Account for correlated harmonics
                     # instead of assuming an equal-power mix of independent signals.
-                    alpha = 1/(RATE*(.002 if balance_release else .004))
+                    alpha = 1/(RATE*(.002 if balance_release or closure_balance else .004))
                     left_power += alpha*(sample*sample-left_power)
                     right_power += alpha*(incoming*incoming-right_power)
                     cross_power += alpha*(sample*incoming-cross_power)
@@ -3206,6 +3215,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 goal = smooth_goal
                     limit = 2.25 if balance_release else 1.65
                     scale = min(limit, math.sqrt((goal+1e-8)/(max(0., actual)+1e-8)))
+                    if closure_balance:
+                        original = 1/math.hypot(1-weight, weight)
+                        scale = original+closure_balance*(scale-original)
                     sample = ((1-weight)*sample + weight*incoming)*scale
                 else:
                     sample = ((1-weight)*sample + weight*incoming) / math.hypot(1-weight, weight)
@@ -4432,6 +4444,9 @@ if __name__ == "__main__":
     if args.nasal_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose2/1",
                     nasalClosure=True, nasalEntry=True)
+        if args.nasal_balance:
+            caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefclosure/1",
+                        briefNasalClosure=True)
     if args.high_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:

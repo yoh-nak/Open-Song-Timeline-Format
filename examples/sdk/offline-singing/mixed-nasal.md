@@ -55,3 +55,33 @@ El ejercicio usa AFI temporizado en cuatro idiomas. Compare 女 y mais al mismo 
 ## 简体中文
 
 本练习为四种语言的音节指定了 IPA 和时间。主唱已对齐均方根电平，可比较从“女”到“mais”的过渡。B 需要 --nasal-blend 以及 --nasal-m 或 --nasal-n。过渡时以约 2 ms 的时间常数估算共同能量，振幅修正上限为 2.25 倍。表中数值取自电平对齐前。compact 在 unsupported.json 中报告三个不支持的音素。显式近似规则只作用于主唱，保留原始 IPA。切换回原歌声后混音完全一致。自动读音、声调、可懂度和实时性能尚未验证。
+
+### mi · 女 · mais · [check_brief_closure.py](check_brief_closure.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_brief_closure.py closure-demo
+~~~
+
+~~~text
+brief.ostf · 120 → 100 BPM · 48 kHz
+lead       22600 + 45800 frames + 480 tail
+frame      36000  36900       39600  40500       43200  44100       46800
+extended   | i    | n         | y    | m         | ɛ    | n         | e
+compact    | i    | n         | i    | m         | e    | n         | e
+           18.75 ms + 56.25 ms lead-in per pair
+extended.wav / compact.wav · RMS matched · control → 500 ms → briefclosure
+8 ms RMS range · ±12 ms · 2 ms hop · dB
+             mi → n        女 → m        mais → n      sweep mean
+extended     1.954→1.240   2.638→2.207   1.230→1.029   1.944→1.491
+compact      1.840→0.706   1.977→0.730   0.881→0.912   1.513→0.856
+sweep · 15, 18.75, 25, 37.5 ms × 3 pairs × 2 profiles
+~~~
+
+日本語 · 「mi」と「女」の終わりを聴き比べます。--nasal-closure と --nasal-balance を併用すると、次の音符に先行する /m/、/n/ と短い母音の波形の相関を使って音量を調整します。補正は30〜50 msで徐々に弱まり、50 msでは従来と同じ波形です。旧キャッシュは無効です。24組中19組で変動幅が縮小し、最大の増加は0.179 dBでした。Compact は上表の近似音を使用します。聞き取りは未評価です。
+
+English · Listen to the ends of “mi” and “女”. Combining --nasal-closure and --nasal-balance uses waveform correlation to balance short vowels before an early /m/ or /n/. The correction fades from 30 to 50 ms, with identical PCM at 50 ms. Old caches expire. Ranges fell in 19 of 24 cases, with a maximum increase of 0.179 dB. Compact uses the approximations above. Intelligibility is untested.
+
+Español · Escucha los finales de «mi» y «女». Con --nasal-closure y --nasal-balance se usa la correlación de las ondas para ajustar el nivel antes de una /m/ o /n/ anticipada. La corrección se atenúa de 30 a 50 ms y el PCM coincide a los 50 ms. Caduca la caché anterior. El rango bajó en 19 de 24 casos y el mayor aumento fue de 0,179 dB. Compact usa las aproximaciones indicadas. Falta evaluar la inteligibilidad.
+
+简体中文 · 请比较“mi”和“女”的结尾。同时启用 --nasal-closure 和 --nasal-balance 后，合成器根据波形相关性调节短元音与提前进入的 /m/ 或 /n/ 之间的音量。校正从 30 到 50 毫秒逐渐减弱，50 毫秒时 PCM 与原来一致。旧缓存失效。24 组中有 19 组波动减小，最大增幅为 0.179 dB。Compact 使用上表中的近似音。尚未听评可懂度。
