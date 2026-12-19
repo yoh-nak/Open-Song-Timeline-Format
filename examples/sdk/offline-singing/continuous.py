@@ -2550,7 +2550,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+friction-clock/1")
     voiced_smooth = state_format.endswith("+voiced-smooth/1")
     state_format = state_format.removesuffix("+voiced-smooth/1")
-    z_curve = state_format.endswith("+z-curve/1")
+    anticipate_z = state_format.endswith("+z-curve/2")
+    state_format = state_format.removesuffix("+z-curve/2")
+    z_curve = anticipate_z or state_format.endswith("+z-curve/1")
     state_format = state_format.removesuffix("+z-curve/1")
     short_nasals = state_format.endswith("+nasal-curve/2")
     state_format = state_format.removesuffix("+nasal-curve/2")
@@ -2752,6 +2754,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(8)
         if entry:
             reset += bytes(8)
+    if anticipate_z:
+        # Elapsed pitch transition at the /z/ checkpoint, in frames.
+        z_elapsed_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "H")
+        initial += bytes(2)
+        if entry:
+            reset += bytes(2)
     if reentry_slide:
         # Signed cents spanning the marked boundary, including a suffix resume.
         reentry_index = len(codec.unpack(initial)) - 10
@@ -3057,6 +3066,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if caps.get("nasalRestBalance") and nasal_attack:
             register_weight *= 1.-.5*(nasal_attack/3.)
         carry = 0.
+        z_advance = 0
+        z_elapsed = history[z_elapsed_index] if anticipate_z and voiced_z else 0
         nasal_out = False
         approach = min(stop-start, RATE*90//1000) if symbol in slide_phones and history[-1] else 0
         slope = None
@@ -3308,6 +3319,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         event, following, notes, curves, slide_phones, short_nasal,
                         wide_nasal=caps.get("wideNasalSlide", False),
                         full_short_slide=caps.get("fullShortNasalSlide", False))
+                    if (anticipate_z and phone == "z" and carry and curve is None
+                            and symbol in vowels and event["alphabet"] == "ipa"):
+                        # A single smoothstep spans the uncurved vowel tail
+                        # and the short consonant without moving either gate.
+                        z_duration = following["endFrame"]-stop
+                        z_advance = max(0, min(RATE*24//1000-z_duration, (stop-start)//2, ahead))
             if not nasal and following["id"] in hold_ids:
                 hold_out = _hold_code(event, following, notes, curves, caps.get("shortHoldAttack"))
                 if hold_out:
@@ -4304,10 +4321,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 progress = (_slide_progress(frame-start, in_half, core_ratio)
                             if core_ratio < 1 else (frame-start)/in_half)
                 cents -= incoming_cents*(1-_ease(.5+.5*progress))
+            if z_advance and stop-z_advance <= frame < stop:
+                cents -= carry*_ease((frame-stop+z_advance)/(z_duration+z_advance))
             if symbol in curved_phones and frame < note["startFrame"]:
                 cents += history[arrival_index]
             if approach and frame < start + approach:
-                t = (frame-start)/approach
+                t = (frame-start+z_elapsed)/(approach+z_elapsed)
                 cents += history[-1] * (1 - (_nasal_progress(t, *slope) if slope else _ease(t)))
             if inflection and frame < start+settle:
                 cents -= scoop*(1-_ease((frame-start)/settle))
@@ -5564,6 +5583,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[tap_index] = tap_out
         if curved_phones:
             history[arrival_index] = bend_arrival
+        if anticipate_z:
+            history[z_elapsed_index] = z_advance
         if reentry_slide:
             history[reentry_index] = outgoing
         if brief_repeat:
@@ -5850,6 +5871,8 @@ if __name__ == "__main__":
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor fricative, affricate and stop noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
+    parser.add_argument("--z-anticipation", action="store_true",
+                        help="begin short z pitch transitions in the preceding uncurved vowel")
     parser.add_argument("--z-curve", action="store_true",
                         help="connect a leading voiced z to authored pitch bends within an octave")
     parser.add_argument("--z-entry", action="store_true",
@@ -6203,6 +6226,8 @@ if __name__ == "__main__":
         parser.error("--tap-carry requires --tap-r")
     if args.tap_r and not args.glottal:
         parser.error("--tap-r requires --glottal")
+    if args.z_anticipation and not args.z_curve:
+        parser.error("--z-anticipation requires --z-curve")
     if args.z_curve and not args.z_slide:
         parser.error("--z-curve requires --z-slide")
     if args.z_entry and not (args.z_blend and args.z_slide):
@@ -6797,8 +6822,10 @@ if __name__ == "__main__":
                     nasalRestPitch=True, wideNasalSlide=True, fullShortNasalSlide=True, briefNasalLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
     if args.z_curve:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zcurve2/1",
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-curve/1"))
+        version = 2 if args.z_anticipation else 1
+        engine = "-zanticipation/1" if args.z_anticipation else "-zcurve2/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+engine,
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + f"+z-curve/{version}"))
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+voiced-smooth/1"))

@@ -27,14 +27,16 @@ def score(edit=False, *, z_ticks=96):
 
 
 def take(args):
-    root, swap, label, z_ticks = args
+    root, swap, label, z_ticks, anticipate = args
     tag = "-swap" if swap else ""
     compact = int(swap)
     source = score(label in ("edit", "fresh"), z_ticks=z_ticks)
     flags = ["--phrase-v7", "--z-entry", "--z-opening", "--vibrato-onset-ms", "160"]
     lead = connected_singer("extended" if swap else "compact")+flags
-    if label != "old":
+    if anticipate or label != "old":
         lead += ["--z-curve"]
+    if anticipate and label != "old":
+        lead += ["--z-anticipation"]
     lower = connected_singer("compact" if swap else "extended")+flags
     lower += ["--vibrato-phase", "-60", "--vibrato-depth", "60"]
     prior = root/("new"+tag) if label == "edit" else None
@@ -45,13 +47,13 @@ def take(args):
     assert [r["mode"] for r in reports] == (["partial", "reused"] if prior else ["full", "full"])
 
 
-def generate(root, z_ticks=96):
+def generate(root, z_ticks=96, *, anticipate=False):
     root.mkdir(parents=True)
     (root/"wind.ostf").write_bytes(score(z_ticks=z_ticks))
     (root/"edit.ostf").write_bytes(score(True, z_ticks=z_ticks))
     with ProcessPoolExecutor(max_workers=2) as pool:
         for label in ("old", "new", "edit", "fresh"):
-            list(pool.map(take, [(root, swap, label, z_ticks) for swap in (False, True)]))
+            list(pool.map(take, [(root, swap, label, z_ticks, anticipate) for swap in (False, True)]))
 
 
 def endpoints(job):
@@ -73,12 +75,14 @@ def endpoints(job):
     assert _pre_note_bend(left, right, notes, curves, {"z"}) == (0, 0)
 
 
-def measure(entry, name, arrival, enabled):
+def measure(entry, name, arrival, enabled, *, anticipate=False):
     job, pcm, states = entry
     phases = resume(entry, name, 27)
     cut = states[28]["frame"]-187800
-    span = 9000-cut
     assert resume(entry, name, 28) == phases[cut:]
+    if anticipate:
+        cut = min(cut, 9000-1152)
+    span = 9000-cut
     pitch = [6900+1200*math.log2((phases[i]-phases[i-1])%1*48000/440)
              for i in range(cut-1, 9001)]
     jumps = [abs(pitch[1]-pitch[0]), abs(pitch[-1]-pitch[-2])]
@@ -96,7 +100,8 @@ def measure(entry, name, arrival, enabled):
     # Period fits on the rendered /i/ after the anticipatory consonant.
     cents = [1200*math.log2(frequency(x, frame-21600, hz)/hz) for frame in (198000, 201000, 216000)]
     assert abs(cents[0]-arrival*7/9) < 1 and abs(cents[1]-arrival/2) < 1 and abs(cents[2]+4.44) < 1
-    return dict(jumpsCents=jumps, vowelCents=cents)
+    return dict(jumpsCents=jumps, vowelCents=cents,
+                maxStepCents=max(abs(a-b) for a, b in zip(pitch, pitch[1:])))
 
 
 def minimal():
@@ -117,7 +122,7 @@ def minimal():
         resume(entry, "extended", 2)
 
 
-def verify(root, z_ticks=96):
+def verify(root, z_ticks=96, *, anticipate=False):
     minimal()
     assert (root/"wind.ostf").read_bytes() == score(z_ticks=z_ticks)
     assert (root/"edit.ostf").read_bytes() == score(True, z_ticks=z_ticks)
@@ -133,7 +138,9 @@ def verify(root, z_ticks=96):
         assert {k for k in new[0] if new[0][k] != edit[0][k]} == {"pitchCurves", "sourceSha256", "requestId"}
         for entry in (old, new, edit):
             assert [s["frame"] for s in entry[2][27:30]] == [187800, cut, 196800]
-        before = 2*(cut-21600)
+        ramp_start = min(cut, 196800-1152) if anticipate else cut
+        before = 2*(ramp_start-21600)
+        assert old[1][:before] == new[1][:before] and old[1] != new[1]
         assert new[1] != edit[1] and new[1][:before] == edit[1][:before]
         lower = [previous(d, 1) for d in dirs]
         assert lower[0] == lower[1] and lower[2] == lower[3] and lower[1][1:] == lower[2][1:]
@@ -143,8 +150,9 @@ def verify(root, z_ticks=96):
         assert lead["resumedAt"] == 124800 and lead["verifiedOverlapFrames"] == start-124800
         assert lead["replacedFrames"] == [start, 233280]
         endpoints(new[0])
-        rows.append(dict(singer=name, old=measure(old, name, 35, False),
-                         new=measure(new, name, 35, True), edit=measure(edit, name, -20, True)))
+        rows.append(dict(singer=name, old=measure(old, name, 35, anticipate),
+                         new=measure(new, name, 35, True, anticipate=anticipate),
+                         edit=measure(edit, name, -20, True, anticipate=anticipate)))
         matched(root/f"wind{tag}-ab.wav", [read_stem(d/"mix.wav") for d in dirs[:2]])
         matched(root/f"lead{tag}-ab.wav", [list(samples(e[1])[124800:]) for e in (old, new)])
     (root/"curve.json").write_bytes(encode(rows))

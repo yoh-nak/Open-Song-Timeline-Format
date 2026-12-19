@@ -238,6 +238,29 @@ Español · El tono enlaza con la curva incluso por debajo de 36 ms. La tabla mi
 
 简体中文 · 不足 36 ms 时也连接到指定曲线。表中为声门音源音高。长度为 1727 至 1729 帧时，相邻采样点最大变化约 0.58 音分。时长极短时过渡仍然很快。1 ms 仅做数值测试，尚未试听。
 
+## --z-anticipation
+
+[Test](check_early_z.py) · A `--z-slide --z-curve` · B adds `--z-anticipation` · 48 kHz
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_early_z.py early-z
+py -3 examples/sdk/offline-singing/check_early_z.py early-z --verify
+```
+
+| /z/ frames | A max cent/frame | B max cent/frame |
+|---|---|---|
+| 1 | 665 | 0.866 |
+| 600 | 1.662 | 0.866 |
+
+JA · 到着音にカーブがある短い /z/ で、発音時刻を固定し、直前のカーブのない母音の後半から最長24 msかけて音程を移す。表は声帯音源の測定値。日仏二声の音量を合わせた比較は `wind-ab.wav`、上声は `lead-ab.wav`。配役交換版には `-swap` が付く。試聴評価は未実施。
+
+EN · For short /z/ with an incoming bend, B uses up to half the preceding uncurved vowel for a transition of up to 24 ms, keeping gates fixed. The table measures source pitch. Level-matched A then B in the Japanese/French duet and lead files above. No listening assessment.
+
+ES · Para /z/ breve con curva de llegada, B usa hasta la mitad de la vocal anterior sin curva para una transición de hasta 24 ms sin mover los fonemas. La tabla mide el tono de la fuente. Dúo japonés/francés y voz principal con nivel igualado, A y luego B. Sin evaluación auditiva.
+
+ZH · 短 /z/ 的目标音有音高曲线时，B 最多借用前一个无曲线元音的后半段，让过渡持续至多 24 毫秒，保持音素时刻。表中测量的是声源音高。日法双声部和主声部的对比音频已匹配音量，先 A 后 B。尚未听评。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
