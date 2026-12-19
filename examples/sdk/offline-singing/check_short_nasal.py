@@ -40,7 +40,8 @@ def check(root):
         fmt = caps["range"]["stateFormat"]
         assert fmt.endswith("+nasal-curve/2")
         caps["range"]["stateFormat"] = fmt[:-1]+"1"
-        caps["engineId"] = caps["engineId"].replace("-nasalcurve2/", "-nasalcurve/")
+        caps.pop("nasalRestPitch")
+        caps["engineId"] = caps["engineId"].replace("-nasalcurve2-restpitch/", "-nasalcurve/")
         x = samples(base64.b64decode(render(old, caps, PROFILES[name])["audio"]))
         y = samples(pcm)
         compare(root / (name+"-ab.wav"), (x, y))

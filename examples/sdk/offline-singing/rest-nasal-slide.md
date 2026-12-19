@@ -4,7 +4,7 @@
 
 [「me」の強弱 / Dynamics of me / Intensidad de me / me 的力度](me-recovery.md)
 
-[Example](check_rest_nasal_slide.py) · [Engine](continuous.py) · [Level](na-attack.md) · [Index](README.md)
+[Example](check_rest_nasal_slide.py) · [休符後の音程 / Pitch after rests / Altura tras pausas / 休止后的音高](nasal-core.md) · [Engine](continuous.py) · [Level](na-attack.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"

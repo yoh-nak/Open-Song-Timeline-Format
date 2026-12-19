@@ -2,13 +2,14 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_nasal_core.py) · [A4–A5](check_nasal_register.py) · [20–200 ms](check_nasal_bend.py) · [Engine](continuous.py) · [Release](close-tail.md) · [Index](README.md)
+[Example](check_nasal_core.py) · [A4–A5](check_nasal_register.py) · [20–200 ms](check_nasal_bend.py) · [休符 / Rest / Pausa / 休止](check_nasal_rest_pitch.py) · [Engine](continuous.py) · [Release](close-tail.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_nasal_core.py nasal-demo
 python examples/sdk/offline-singing/check_nasal_register.py register-demo
 python examples/sdk/offline-singing/check_nasal_bend.py bend-demo
+python examples/sdk/offline-singing/check_nasal_rest_pitch.py rest-pitch-demo
 ~~~
 
 ~~~text
@@ -38,7 +39,7 @@ F0 ramp B             |---------------| 15.6 ms
 ~~~text
 bend-demo/60/extended.wav           −100 cents ↗ D5    A → 0.5 s → B
 bend-demo/60/compact-unrounded.wav  +100 cents ↘ D5    A → 0.5 s → B
-A, B + --short-close-support · 110 → 75 BPM
+A, B + --short-close-support · 110 → 200 → 75 BPM
 ~~~
 
 | ms | Δ F0 ↗ dB | Δ F0 ↘ dB | Δ RMS ↗ dB | Δ RMS ↘ dB |
@@ -49,8 +50,23 @@ A, B + --short-close-support · 110 → 75 BPM
 | 100 | 1.831 | 3.613 | 0.318 | 0.367 |
 | 200 | 1.740 | 3.638 | 0.320 | 0.355 |
 
+### --nasal-curve · nasalRestPitch · -nasalcurve2-restpitch/1
+
+~~~text
+rest-pitch-demo/{rest,swap,long}-{extended,compact}.wav
+A → 0.5 s → B · RMS matched · 48 kHz mono
+110 → 50 → 200 → 75 BPM · 960 PPQ
+rest / swap  2400 frames      m 1440 frames    ɯ / u 4800 frames
+long         9600 frames      m 1440 frames    ɯ / u 4800 frames
+                              −30 ms           0 ms         +50 ms
+A   cents relative to D5       0               ±100   →       0
+B                             ±100             ±100   →       0
+~~~
+
 <a id="ja"></a>
 ## 日本語
+
+休符後と歌い出しの /m/・/n/ には、ノート先頭のピッチカーブの値を使います。休符後の図では A が以前の処理、B が修正後です。50・200ミリ秒の休符と歌手交替を含む「む」6例で、声帯パルスの位相から測った境目の段差が100セントから0.001セント未満になりました。/n/ は合成器単体の歌い出しだけを検証しました。
 
 「む」の先行する /m/ に続き、同じノートの頭で /ɯ/ または /u/ の基音を早く立ち上げます。母音の開始音高と長さに応じて、A4からD5、60から100ミリ秒にかけて補正を強めます。表は指定音高の成分を10ミリ秒ずつ測った値です。A4と子音の波形、声帯パルスの位相は一致しました。母音から再開しても全体合成と一致します。
 
@@ -63,6 +79,8 @@ compact の代替には日本語用の明示マップを使います。最初の
 <a id="en"></a>
 ## English
 
+At a fresh start or after silence, /m/ and /n/ take the first pitch offset of the receiving note. In the rest diagram A is the previous behavior and B the fix. Across six /m/ cases with 50 or 200 ms rests, including a singer swap, the boundary step measured from glottal phase fell from 100 cents to under 0.001 cent. Only isolated renderer starts were tested for /n/.
+
 After an anticipated /m/, bring in the fundamental of /ɯ/ or /u/ earlier at the same note’s onset. The effect grows with the starting pitch and duration from A4 to D5 and from 60 to 100 ms. The table projects the scored frequency over 10 ms windows. A4 audio, consonant samples and pulse phase matched. Resuming at the vowel reproduced the full render’s suffix.
 
 With `--short-close-support`, the duration ramp spans 24–60 ms. Table 2 measures the first 10 ms using projection onto glottal phase and RMS. Both bends reach D5 halfway through the note. Editing the 100 ms lead from −100 to −50 cents at onset reused the lower voice and matched a fresh mix byte for byte.
@@ -74,6 +92,8 @@ Two power followers with a roughly 4 ms time constant limit the added energy. Ac
 <a id="es"></a>
 ## Español
 
+Al empezar o después de una pausa, /m/ y /n/ toman la desviación inicial de la nota. En el diagrama de pausas A indica el comportamiento anterior y B la corrección. En seis casos de /m/ con pausas de 50 o 200 ms y cambio de cantante, el salto medido en la fase glótica pasó de 100 a menos de 0,001 cents. Para /n/ solo se verificó el inicio aislado del motor.
+
 Tras la /m/ anticipada, la fundamental de /ɯ/ o /u/ entra antes al comienzo de la misma nota. Según la altura inicial y la duración, la intensidad del ajuste aumenta de la4 a re5 y de 60 a 100 ms. La tabla mide la componente de la frecuencia escrita en ventanas de 10 ms. Coincidieron las muestras de la4, la consonante y la fase de los pulsos. Reanudar desde la vocal reprodujo el tramo final completo.
 
 Con `--short-close-support`, el ajuste crece entre 24 y 60 ms. La segunda tabla mide la componente proyectada sobre la fase glótica y el RMS en los primeros 10 ms. Ambas curvas llegan a re5 a mitad de la nota. Al cambiar el inicio de la voz principal de −100 a −50 cents en la nota de 100 ms, se reutilizó la segunda voz y la mezcla coincidió con la síntesis completa.
@@ -84,6 +104,8 @@ Se compara la potencia con y sin adelanto con una constante de unos 4 ms para li
 
 <a id="zh"></a>
 ## 简体中文
+
+在起唱或休止后，/m/ 和 /n/ 使用目标音符的起始音高偏移。休止示意图中 A 为原处理，B 为修正后。六个 /m/ 样例涵盖 50 或 200 毫秒的休止和歌手互换。根据声门脉冲相位测得的音高跳变从 100 音分降至不足 0.001 音分。/n/ 仅在渲染器单独起唱时验证。
 
 在提前发出的 /m/ 之后，让同一音符起点的 /ɯ/ 或 /u/ 基频成分更早增强。根据元音的起始音高和时长，调整力度从 A4 到 D5、从 60 到 100 毫秒逐渐增强。表中按 10 毫秒窗口测量指定频率的分量。A4 波形、辅音采样和声门脉冲相位保持一致。从元音恢复合成所得的尾段与完整合成一致。
 

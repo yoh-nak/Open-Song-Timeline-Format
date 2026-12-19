@@ -16,7 +16,7 @@ LENGTHS = (20, 40, 60, 100, 200)
 def score(ms, edit=False):
     data = json.loads(line("ɯ", 74))
     data["timeline"]["tempoChanges"][0]["bpm"] = 110
-    ticks = ms*6//5  # 480 PPQ, 75 BPM at the final gate
+    ticks = ms*6//5  # 960 PPQ, 75 BPM at the final gate
     for v, track in enumerate(data["tracks"]):
         clip = track["clips"][0]
         note = clip["notes"][-1]

@@ -2119,6 +2119,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         preceding_s, pending_s = pending_s, None
         start, stop = event["startFrame"], event["endFrame"]
         prior = None
+        fresh_onset = start > previous or (not ordinal and "resume" not in job)
         if start > previous:
             gap = start-previous
             if rest_dynamics and ordinal and gap < FULL_REST:
@@ -2141,6 +2142,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Persist the incoming offset in the existing slide slot so
                 # a resume at the nasal needs no preceding audio or event.
                 history[-1] = _rest_nasal_offset(events[ordinal-1], event, notes, curves, vowels, nasals)
+        # Silence clears the departing pitch, but the receiving note still
+        # owns its pre-note nasal. Store the target before the checkpoint.
+        if (fresh_onset and short_nasals and caps.get("nasalRestPitch")
+                and event["symbol"] in ("m", "n") and event["symbol"] in nasals
+                and event["alphabet"] == "ipa" and event.get("namespace") is None):
+            receiving = notes[event["resolvedNoteId"]]
+            incoming = curves.get(receiving["id"])
+            if (incoming and stop == receiving["startFrame"] and 0 < stop-start <= RATE//4
+                    and incoming["points"][0]["frame"] == stop
+                    and incoming["points"][-1]["frame"] <= receiving["endFrame"]):
+                history[arrival_index] = incoming["points"][0]["value"]
+        if prior is not None or (fresh_onset and caps.get("nasalRestPitch")):
             state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
         checkpoint = state
         if breath_mix:
@@ -5214,7 +5227,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
     if args.nasal_curve:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve2/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve2-restpitch/1",
+                    nasalRestPitch=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
     if args.voiced_smooth:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-voicedsmooth/1",
