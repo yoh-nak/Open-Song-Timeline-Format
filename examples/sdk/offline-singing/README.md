@@ -244,6 +244,8 @@
 
 [高音の /n/ / High /n/ / Nasal /n/ aguda / 高音 /n/](check_upper_n.py)
 
+[ピッチカーブと鼻音 / Pitch curves and nasals / Curvas de afinación y nasales / 音高曲线与鼻音](check_bent_closure.py)
+
 [高音の n / High n / n aguda / 高音 n](nasal-n-support.md)
 
 [高音の m / High m / m aguda / 高音 m](nasal-support.md)

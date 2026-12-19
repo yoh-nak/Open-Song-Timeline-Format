@@ -117,3 +117,33 @@ English · Listen for the dip on the consonant of “ね”. Combining --nasal-r
 Español · Escucha la caída en la consonante de «ね». Al combinar --nasal-register y --nasal-n-support, la resonancia más baja de /n/ aguda se acerca a la fundamental y vuelve a su posición en los últimos 32 ms o menos antes de la vocal. Caduca la caché anterior. La primera tabla mide la frase completa. La segunda varía la altura y la vocal anterior. El rango total bajó en 19 de 20 casos y subió 0,34 dB con /e/ de Compact en MIDI 80. Falta evaluar la inteligibilidad.
 
 简体中文 · 请比较“ね”开头辅音的音量下降。同时启用 --nasal-register 和 --nasal-n-support 后，高音 /n/ 的最低共振峰靠近基频，并在转入元音前的最后最多 32 毫秒内逐渐复原。旧缓存失效。第一张表测量完整短句，第二张表改变音高和前一个元音。20 组中有 19 组的整个鼻音区间波动减小，Compact 的 MIDI 80 /e/ 增加了 0.34 dB。尚未听评可懂度。
+
+### mais ↗ ね · [check_bent_closure.py](check_bent_closure.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_bent_closure.py bend-demo
+~~~
+
+~~~text
+bend.ostf · 120 → 100 BPM · 48 kHz
+frame              44100      45450      46800      48300
+                     | n                   | e
+oscillator MIDI     78.000     78.826     79.650     79.825
+note 80                                    −35 cents → 0 at frame 49800
+extended.wav / compact.wav · RMS matched · /n/ at 0.448 s and 1.912 s
+8 ms RMS · ±12 ms around onset · largest absolute change per 2 ms (dB)
+             WAV            mean of 16 cases    whole /n/ mean range (dB)
+extended     1.342→0.611    2.276→1.527         8.074→7.888
+compact      1.105→0.613    1.557→1.060         6.982→6.847
+MIDI 74, 76, 78, 80 × (−4, −2, +2, +4 semitones)
+arrival +35 cents on descent, −35 cents on ascent
+~~~
+
+日本語 · 「ね」の音符より56.25 ms早く始まる /n/ に注目してください。--nasal-curve、--nasal-balance、--nasal-closure を併用すると、ピッチカーブがあっても短母音と鼻音の音量を調整します。旧キャッシュは無効です。前半が補正前、後半が補正後です。入りの急な音量変化は32組すべてで減りました。鼻音全体では変動幅が最大0.037 dB増えた例もあります。音高は声帯音源の位相から測定しました。聴感は未評価です。
+
+English · Listen to /n/ starting 56.25 ms before the note. Combining --nasal-curve, --nasal-balance and --nasal-closure balances short vowels into nasals even with pitch curves. Old caches expire. The control plays first. The largest onset change fell in all 32 cases. The range across the entire nasal increased by up to 0.037 dB in some cases. Pitch comes from oscillator phase. Listening evaluation is pending.
+
+Español · Escucha la /n/ que empieza 56,25 ms antes de la nota. Al combinar --nasal-curve, --nasal-balance y --nasal-closure se ajusta el nivel entre vocales breves y nasales incluso con curvas de afinación. Caduca la caché anterior. Primero suena el control. El cambio máximo al inicio bajó en los 32 casos. El rango de toda la nasal aumentó hasta 0,037 dB en algunos casos. La altura se midió a partir de la fase del oscilador. Falta evaluar el resultado al oído.
+
+简体中文 · 请听比音符提前 56.25 毫秒开始的 /n/。同时使用 --nasal-curve、--nasal-balance 和 --nasal-closure 后，带音高曲线的短元音与鼻音之间也会调节音量。旧缓存失效。先播放对照音。32 组的起始最大音量变化都减小了。部分样本的整个鼻音区间波动范围最多增加 0.037 dB。音高由振荡器相位测得。尚未听评。

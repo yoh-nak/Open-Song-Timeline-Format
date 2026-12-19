@@ -2737,7 +2737,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         balance_release = nasal_mix and opening and caps.get("nasalBalance")
         closure_balance = 0.
         if (nasal_mix and closing and caps.get("briefNasalClosure")
-                and curve is None and following["resolvedNoteId"] not in curves
+                and (caps.get("curvedClosure")
+                     or (curve is None and following["resolvedNoteId"] not in curves))
                 and event.get("namespace") is None and following.get("namespace") is None
                 and event["unit_id"] != following["unit_id"]
                 and stop < following["endFrame"] == notes[following["resolvedNoteId"]]["startFrame"]):
@@ -4459,6 +4460,10 @@ if __name__ == "__main__":
         if args.nasal_balance:
             caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefclosure/1",
                         briefNasalClosure=True)
+            if args.nasal_curve:
+                # Balance the actual two signals, including authored bends.
+                caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bendclosure/1",
+                            curvedClosure=True)
     if args.high_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
