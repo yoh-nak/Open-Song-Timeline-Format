@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 短い狭母音での再発音
+
+develop の 76dc0a8a4 で [短い音節の比較](../examples/sdk/offline-singing/brief-reattack.md) を検証。5言語のIPA付きスコアで75 msの「sí」と62.5 msの「雨」を接続。境界は両歌手とも7130セント。音量の谷は extended 9.25 dB、compact 11.30 dB。二境界の再開と次音の半音編集は両歌手とも全合成に一致。比較WAVのRMS差0.001 dB未満。別途 extended の47、48、95、96、120 tickを検査。聴感、発音精度、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_brief_reattack.py brief-demo` を実行し、三音節で連続する再発音を検証する。
+
 ## シンガー切り替えと異なる狭母音の再発音
 
 develop の 8cf42b97e で [歌手と狭母音](../examples/sdk/offline-singing/close-reattack.md) を検証。5言語のIPA付きスコア「sí」→「雨」で extended は /i/→/y/、compact は /i/→/i/。完全5度上昇で音程7点が一致、下降で最大10セント差。両歌手の上下4条件で再開PCMと状態が一致。比較4組のRMS差は0.001 dB未満。別途下降で同一単位、独自名前空間、compact の無変化を確認。聴感、発音精度、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_close_reattack.py singer-demo` を実行し、混在言語の短い音節をメモリ上で検証する。

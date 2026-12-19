@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBriefReattack": {
+    "branch": "develop",
+    "verifiedCommit": "76dc0a8a43049eb557e2a747e325b49c59815b1c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --brief-reattack and check_brief_reattack.py",
+    "guide": "examples/sdk/offline-singing/brief-reattack.md",
+    "checks": "75/62.5 ms close vowels. Extended and compact both measured 7130 cents at the boundary. Four resumes and two partial edits matched fresh. Separate extended probes at 47, 48, 95, 96 and 120 ticks. Listening, pronunciation, automatic readings, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_reattack.py brief-demo then check consecutive short attacks on a three-syllable run"
+  },
   "offlineSingingCloseReattack": {
     "branch": "develop",
     "verifiedCommit": "8cf42b97ea61b514ee5bc440def78f37c4c628c4",
