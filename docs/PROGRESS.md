@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 「波へ」の /i e/
+
+develop · 7a1de4d0558aee4eca11508dd01e078239ed6b43 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の比較例](../examples/sdk/offline-singing/phrase-v4.md) で --clarify-e の短い母音を第2・第3倍音に合わせて調整。単独指定で先読み 15360 フレーム、48 kHz。シンガー交換を含む4条件で「み」「へ」の中央の5帯域距離が従来値と無補正値を上回り、母音全体の音量差は無補正比 0.08 dB 未満。逆順の /m e i/ で距離が縮む例を確認し、/i/ の直前は従来の補正に戻した。内部20条件の波形一致、位相、差分合成と全合成の一致、比較 WAV、案内リンクを確認。聴感と実時間は未評価。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_front_vowels.py front-next` を基準に、逆順の /e i/ を発音付きスコアで比較する。
+
 ## 2026-12-20 · なみのねの /e/
 
 develop · b71e075cc8b558f3c5fc56dd33b86bd0f5c92a60 · OSTF 6.0.0 offline-singing/0.2。

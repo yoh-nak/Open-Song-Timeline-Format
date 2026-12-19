@@ -1,4 +1,11 @@
 {
+  "offlineSingingFrontVowels": {
+    "branch": "develop",
+    "verifiedCommit": "7a1de4d0558aee4eca11508dd01e078239ed6b43",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --clarify-e (clarifye2), check_front_vowels.py and phrase-v4.md",
+    "checks": "Generated and checked two singer assignments and two parts. Adjacent /i e/ distances increased vs off and fixed. 20 internal /m e i/ probes preserved fixed PCM. Phase, boundaries, partial/reused vs fresh, guide links and standalone lookahead checked. Listening and real time pending.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_front_vowels.py front-next. Compare reverse /e i/ on an authored score with both singer assignments."
+  },
   "offlineSingingVowelContrast": {
     "branch": "develop",
     "verifiedCommit": "b71e075cc8b558f3c5fc56dd33b86bd0f5c92a60",
