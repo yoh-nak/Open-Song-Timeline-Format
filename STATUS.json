@@ -1,4 +1,11 @@
 {
+  "offlineSingingEarlyZ": {
+    "branch": "develop",
+    "verifiedCommit": "0a5ded1329d71766dde45fa5d08b1d8cc1bd5c12",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-anticipation, check_z_curve.py, check_early_z.py and phrase-v7.md. Optional example only.",
+    "checks": "Eight duet renders, check_early_z.py and check_short_z.py --verify, both assignments, guard curve, 1 to 1153 frames sampled, resume and partial/full equality, CLI dependency, links and diff. No listening, conversion, external engine or realtime assessment.",
+    "next": "py -3 examples/sdk/offline-singing/check_early_z.py OUT --verify then probe a short z with neither note curved."
+  },
   "offlineSingingShortZ": {
     "branch": "develop",
     "verifiedCommit": "9b13fb1377b6e88c03a288c2d60b8c804223eb41",
