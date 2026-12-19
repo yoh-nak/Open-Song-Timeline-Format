@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingHoldAttack": {
+    "branch": "develop",
+    "verifiedCommit": "1d4fc718dd32263dce4c68216149f97fd22c18f4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and unison_balance.py, optional example control only",
+    "guide": "examples/sdk/offline-singing/hold-attack.md",
+    "checks": "check_hold_attack.py prepare and verify, check_reattack.py, missing prerequisite and conflicting CLI flags, guide links. Disk full during initial WAV writes, reruns passed after removing redundant trial outputs.",
+    "result": "At 67200 and 251700, 4 ms lead RMS changed by -4.66 and -4.68 dB. Period estimates differed by up to 2.04 cents, oscillator phase matched exactly. Both resumes and partial edit matched full. JA/ES example only. Listening, third-party engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_hold_attack.py attack-demo with sufficient space. Limit intermediate WAV storage and test shorter gates."
+  },
   "offlineSingingPhraseHolds": {
     "branch": "develop",
     "verifiedCommit": "445b4b9500bc00ee6cc55b04aec9db6a7a41cbe9",
