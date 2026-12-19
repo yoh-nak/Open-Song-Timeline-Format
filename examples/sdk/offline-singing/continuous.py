@@ -2862,6 +2862,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         exhale = 0
         breath_tail = 0.
         terminal_depth = 0.
+        close_tail = 0.
+        if (caps.get("closeTail") and close_support and ending and ordinal+1 == len(events)
+                and symbol in ("i", "u") and curve is None and event.get("namespace") is None
+                and start == swell_start == note["startFrame"] and stop == close_end == note["endFrame"]):
+            fundamental = 440*2**((note["midi"]-69)/12)
+            close_tail = _ease((fundamental-440)/130)*_ease((stop-start-.450*RATE)/(.250*RATE))
+            # Bring the resonance fade closer to the final glottal decay.
+            release -= round(close_tail*max(0, release-RATE*.014))
         if (caps.get("finalBreath") and symbol in vowels and ending and ordinal+1 == len(events)
                 and event.get("namespace") is None and stop == swell_end == note["endFrame"]):
             # There is no following rest event to start a terminal exhalation.
@@ -3393,7 +3401,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 air_drive = excitation
                 if terminal_depth:
                     # Breath pressure can outlast the last periodic pulse.
-                    air_drive += .55*(1-excitation)*_ease((stop-1-frame)/(.013*RATE))
+                    pressure_span = (.013-.008*close_tail)*RATE
+                    air_drive += (.55+.25*close_tail)*(1-excitation)*_ease((stop-1-frame)/pressure_span)
                 if breath_tail:
                     # Let periodic drive recede before the last breath. Keep the
                     # existing noise clock and taper pressure inside the gate.
@@ -3700,6 +3709,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         distance = min(abs(2*hz-source[1]), abs(3*hz-source[1]))
                         advance *= _ease((distance-35.)/100.)
                     attack_ramp *= 1-advance
+                if close_tail:
+                    support_ramp -= close_tail*(support_ramp-.021*RATE)
                 envelope = _ease(min((frame-close_start)/attack_ramp, (close_end-1-frame)/support_ramp))
                 # Retain the upper resonances as the power follower reacts to F0.
                 upper = .7*z1 + .4*w1
@@ -4493,6 +4504,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--close-tail", action="store_true",
+                        help="coordinate high final i/u resonance and breath decay")
     parser.add_argument("--smooth-cadence", action="store_true",
                         help="graduate vibrato depth and relax the pitch of the last separate vowel")
     parser.add_argument("--breath-tail", action="store_true",
@@ -4550,6 +4563,8 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.close_tail and not (args.close_support and args.final_breath):
+        parser.error("--close-tail requires --close-support and --final-breath")
     if args.smooth_cadence and args.vibrato_join:
         parser.error("--smooth-cadence is for separate vowels and cannot use --vibrato-join")
     if args.smooth_cadence and not (args.vibrato and args.phrase_dynamics):
@@ -5107,6 +5122,8 @@ if __name__ == "__main__":
     if args.rest_nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
+    if args.close_tail:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closetail/1", closeTail=True)
     if args.smooth_cadence:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-smoothcadence/1", smoothCadence=True)
     if args.breath_tail:
