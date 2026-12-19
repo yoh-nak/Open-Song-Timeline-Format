@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRestEdge": {
+    "branch": "develop",
+    "verifiedCommit": "2b4bdb13ba23e2806610462a5627a6286bee9e6b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py shortrest2, check_rest_edge.py, check_rest_fall.py and check_short_rest.py",
+    "guide": "examples/sdk/offline-singing/short-rest.md",
+    "checks": "Ran both check_rest_edge.py profile sweeps and check_edit(240) separately. Zero last sample in 12 positive-gap cases, exact onset and resume, fresh mix equality. Japanese phrase probes at 0, 25, 125, 250 ms in memory. Low disk space, full file-writing check_short_rest.py not run. Listening, external engines and live use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_edge.py edge-demo then measure post-rest vowel overshoot."
+  },
   "offlineSingingRestFall": {
     "branch": "develop",
     "verifiedCommit": "86e80b760702d1ee1edd9597d43a8e78d63ee527",
