@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 先行する鼻音と短い母音の音量
+
+develop の b73cead45 で [4言語の比較](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で短母音と /m/、/n/ の相関を考慮。check_brief_closure.py が通過。対象を次の音符の先行子音に絞る前に check_mixed_nasal.py と check_nasal_entry.py も通過。24組中19組が改善し、最大増加0.179 dB。位相、先行2700フレーム、余韻480フレーム、コーラス再利用と差分ミックスを確認。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_brief_closure.py closure-demo` を実行し、音域を変えて /e/ と開母音から鼻音への移行を調べる。
+
 ## 「ou」の響きと次の母音への移行
 
 develop の 658e28ea4 で [異なる音程差を使った比較](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で短い /u/ の補強の移行時刻を調整。check_back_exit.py、check_back_arrival.py、check_back_step.py が通過。24組中19組で戻りの変動幅が減り、3組は同一、2組は最大0.035 dB増加。中央の倍音構成は全組で /i/ より /u/ に近い。途中再開と差分ミックスの一致を確認。聞き取り、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_back_exit.py exit-demo` を実行し、混在歌詞で子音直前の短母音の響きを比較する。
