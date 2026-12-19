@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingCurveVibratoExit": {
+    "branch": "develop",
+    "verifiedCommit": "c6492ab39167c2f81a04c72eff4cb4daf2052123",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --curve-vibrato-exit and check_curve_vibrato_exit.py",
+    "guide": "examples/sdk/offline-singing/curve-vibrato-exit.md",
+    "checks": "Two profiles, Japanese mi. 250 ms peak deviations 10.07/10.15 cents and below 0.5 cent at 240 ms. Split and resume exact. Edit full lead plus reused lower matched fresh. Compact 140 ms unchanged and 599/600/601 ms prefixes identical. Listening, other languages, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_curve_vibrato_exit.py exit-demo then test vibrato transitions within a mixed-language phrase"
+  },
   "offlineSingingCurveVibratoEntry": {
     "branch": "develop",
     "verifiedCommit": "7509dfc210542c8c24406d9c2e53b075ba0419ac",
