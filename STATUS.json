@@ -1,4 +1,11 @@
 {
+  "offlineSingingMaArrival": {
+    "branch": "develop",
+    "verifiedCommit": "cada49509278280dc9ae9e6e1045b848360ef02e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --ma-arrival, check_ma_arrival.py, check_mi_arrival.py and phrase-v5.md",
+    "checks": "Generated two assignments and partial/reused vs fresh renders, ran check_ma_arrival.py --verify, standalone ma without mi, mi regression --verify, four RMS comparisons, local guide links and git diff --check. Pulse phase and checkpoint restarts verified. No listening, live or third-party engine test.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_ma_arrival.py ma-next. Measure the /a n o/ transition in mano against the next Japanese phrase, including voiced pitch and nasal energy."
+  },
   "offlineSingingLinkedRelease": {
     "branch": "develop",
     "verifiedCommit": "210653e310b9c89b0ddc233ae9ad44b3bff77325",

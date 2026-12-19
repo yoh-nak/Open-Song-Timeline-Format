@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · mano の母音の入り口
+
+develop cada49509278280dc9ae9e6e1045b848360ef02e · OSTF 6.0.0 offline-singing/0.2
+
+[実行例](../examples/sdk/offline-singing/check_ma_arrival.py) の生成と --verify、単独指定、既存 mi の --verify、リンク、A/B 4本のRMS差0.001 dB未満を確認。--ma-arrival は extended の /a/ 冒頭の突出を 0.984 → 0.617 dB、配役交換時は 1.038 → 0.644 dB に抑えた。compact は波形不変。声帯パルス位相、母音からの再開、差分と全体の一致を確認。先読みは単独で4224フレーム増え、mi 併用時は追加なし。聴感未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_ma_arrival.py ma-next` を実行し、mano と「あの」の /a n o/ を比較する。
+
 ## 2026-12-20 · 二声の母音末尾から次の鼻音へ
 
 develop 210653e310b9c89b0ddc233ae9ad44b3bff77325 · OSTF 6.0.0 offline-singing/0.2
