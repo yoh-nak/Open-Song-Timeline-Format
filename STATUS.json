@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingNaAttack": {
+    "branch": "develop",
+    "verifiedCommit": "edc6deb3ad5c617151bc9947ac0d0c292631801d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --na-attack",
+    "guide": "examples/sdk/offline-singing/na-attack.md",
+    "checks": "8 entries at 48 kHz, 4 exact resumes, PCM outside initial /n/ unchanged, partial/reused mix equals fresh. Listening pending. No external engine, conversion or real-time checks.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_na_attack.py na-demo then check shorter rests and consonants."
+  },
   "offlineSingingWaveLines": {
     "branch": "develop",
     "verifiedCommit": "1c7e34e1e5a7b0c90fab4ccfc9066829499d7985",
