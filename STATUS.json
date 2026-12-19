@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLinkedNasals": {
+    "branch": "develop",
+    "verifiedCommit": "148f5d757667ddb1a94043f4ce9b79104c2eee71",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py and check_linked_nasals.py, optional --ni-opening",
+    "guide": "examples/sdk/offline-singing/linked-nasals.md",
+    "checks": "Two profiles, two voices at 120/100 BPM, glottal phase, eight exact vowel resumes, 37.5 ms and 25-cent controls, four repeatable WAVs, missing flags and guide links",
+    "result": "Japanese mi mi ni rising and falling. Peak adjacent 5 ms RMS step smaller in six cases and unchanged at C5 in two. Falling lower improvement under 0.02 dB. Listening, other languages, external engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_linked_nasals.py linked-demo then examine the falling lower voice around E3 with pitch-period windows."
+  },
   "offlineSingingMiOpening": {
     "branch": "develop",
     "verifiedCommit": "665944c54d03947cb09124f61ec4dfdca2a5da0b",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 · 連続する「み」「に」の上行と下行
+
+develop の 148f5d757 で OSTF 6.0.0 / offline-singing/0.2 の[二声の鼻音比較](../examples/sdk/offline-singing/linked-nasals.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_linked_nasals.py linked-demo`。120→100 BPM、2プロファイル、2声部で位相、8か所の再開、37.5ミリ秒の鼻音と25セントのカーブ、4つの比較WAVの再現、引数とリンクを確認。最大音量差は6条件で縮小、C5の2条件は不変。日本語の例のみ。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は下行E3で差が0.02 dB未満だった箇所を声帯振動の周期に合わせて測る。
+
 ## 2026-12-19 · 「み」の鼻音と声帯振動
 
 develop の 665944c54 で OSTF 6.0.0 / offline-singing/0.2 の[鼻音の比較例](../examples/sdk/offline-singing/mi-opening.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_mi_opening.py mi-demo`。G4で出力の周期推定差39.06セントを再現し、声帯振動は一定と確認。鼻音を補強した処理に対して、隣接5ミリ秒の最大音量差は14条件で縮小、1条件は不変、1条件は約0.005 dB増加。2プロファイルの母音からの再開、短い鼻音と「ま」の対照、比較WAV再現、引数とリンクを確認。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は連続歌唱の /m/ と /n/ から /i/ への移行をメモリ上で比較する。
