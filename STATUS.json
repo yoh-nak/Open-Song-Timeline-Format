@@ -1,4 +1,11 @@
 {
+  "offlineSingingMClosure": {
+    "branch": "develop",
+    "verifiedCommit": "95c713e2b4683d8f929bb5baa5378fedc6f3a9cf",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --m-closure, check_m_closure.py, check_balanced_breath.py and phrase-v6.md. Optional example only.",
+    "checks": "Six duet runs and --verify. Two singer assignments, eight matched WAVs, 16 m intervals within 0.01 dB RMS, H3/H1, checkpoints, resumed PCM, partial vs fresh and four previous baseline stems. Duration guard probes, CLI dependency, guide links and staged diff checked. No listener, external engine or realtime evaluation.",
+    "next": "Run check_m_closure.py OUT --verify and compare m and n at equal note targets and vowel context to separate consonant contrast from pitch effects."
+  },
   "offlineSingingBalancedBreath": {
     "branch": "develop",
     "verifiedCommit": "ab8b60d92f942d41b6b71a7a2c6c751a47cf745d",

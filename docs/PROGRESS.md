@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 「mi mano」の /m/ の響き
+
+develop `95c713e2b4683d8f929bb5baa5378fedc6f3a9cf` · OSTF 6.0.0 offline-singing/0.2 · [手順と測定値](../examples/sdk/offline-singing/phrase-v6.md)。任意の --m-closure で閉鎖中の1040 Hz付近を補強。2人の歌手を入れ替えた4声部で第3倍音の基本音に対する比が mi で3.91〜3.92 dB、mano で0.43〜0.91 dB上昇。16個の /m/ の各RMS差は0.01 dB未満。他音素のPCM、途中再開、下声の mi 編集時の差分と全体の一致、旧設定の4声部、長さの境界を確認。6回合成し抜粋を含む比較8本を生成。聴感と聞き取り、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_m_closure.py OUT --verify` の途中状態で /m/ と /n/ の後続母音と音高をそろえて比較する。
+
 ## 2026-12-20 · 母音本体の強さに合わせて語尾を整える
 
 develop `ab8b60d92f942d41b6b71a7a2c6c751a47cf745d` · OSTF 6.0.0 offline-singing/0.2 · [比較と再現手順](../examples/sdk/offline-singing/phrase-v6.md)。/i/ より /a/ の余韻が強い条件もあり、母音名による一律補正を避けた。任意の --balanced-breath で「mi mano、あの愛」の最後の10 msが母音本体比で −24.86〜−23.16 dB から −25.80〜−25.49 dB に変化。歌手交換、6回の合成、比較WAV 6本、途中再開、差分と全体の一致、指定カーブ、別途400 msと後続無音を確認。下声の途中状態を用いた2母音×4音高×2歌手の16条件中13条件は不変。聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_balanced_breath.py OUT --verify` の出力から mi mano の2か所の /m/ と隣接母音の音量・スペクトル変化を測る。
