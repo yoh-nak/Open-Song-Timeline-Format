@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 95e5fc141 · 短い母音の音程移行
+
+OSTF 6.0.0 offline-singing/0.2 [--vowel-portamento](../examples/sdk/offline-singing/phrase-v7.md)。日西二声で40 msの /e/ から /o/ への最大隣接音程差が700から1.641 centに縮小。既存の音量補正が30 msの重なりを使うため、初回のPCM検査を音源位相と重なり前のPCMに分けて検証。75・90・120・150 msの比較区間が同一、60 msの上行、指定カーブ保護、途中再開と配役交換を確認。40・60・65 msで10 msごとの最大音量差は全体で4.23から2.06 dBに低下した一方、12条件中6条件で増加。試聴、外部エンジン、リアルタイム、変換は未検証。次は `py -3 examples/sdk/offline-singing/check_vowel_portamento.py OUT --verify` 後、下声で増加した音量差を調べる。
+
 ### 2026-12-20 · develop · 6b1f406d4 · 連続する短い母音
 
 OSTF 6.0.0 offline-singing/0.2 [--brief-nucleus 第2版](../examples/sdk/offline-singing/phrase-v7.md)。日西二声で /e/ と /o/ を10＋10、12＋12、20＋12 msに設定。2種類のシンガーと両声部で持続音とのスペクトル距離が24件とも縮小。/o/ と /i/ 冒頭20 msの音量差は最大約0.19 dB。12＋12 msで位相、各母音からの再開、配役交換を含む比較音源を確認。長い後続母音の回帰検証にも合格。試聴、リアルタイム、変換、外部エンジンは未検証。次は `py -3 examples/sdk/offline-singing/check_linked_nuclei.py OUT --verify` 後、60～150 msの歌詞のつながりと母音の音色を調べる。

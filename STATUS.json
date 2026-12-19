@@ -1,4 +1,11 @@
 {
+  "offlineSingingVowelPortamento": {
+    "branch": "develop",
+    "verifiedCommit": "95e5fc141473b866e050ca92c5b1f1cea312facf",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vowel-portamento, check_vowel_portamento.py and phrase-v7.md. Optional example.",
+    "checks": "Final --verify passed for 40/60/65/75/90/120/150 ms Japanese/Spanish /e o/, 60 ms ascending probe and linear curve guards, checkpoint replay, two matched duet mixes, CLI guard, links and diff. Six of twelve changed probes increased their 10 ms level step despite a lower maximum. No listening, realtime, conversion or external engine tests.",
+    "next": "py -3 examples/sdk/offline-singing/check_vowel_portamento.py OUT --verify then investigate the increased lower-voice onset level steps."
+  },
   "offlineSingingLinkedNuclei": {
     "branch": "develop",
     "verifiedCommit": "6b1f406d486bdccf3acdeba007fcd892f31ab1d0",
