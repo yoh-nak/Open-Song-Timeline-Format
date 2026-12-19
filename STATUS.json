@@ -1,4 +1,11 @@
 {
+  "offlineSingingCrossingRange": {
+    "branch": "develop",
+    "verifiedCommit": "98c36988a7c4a6b1df14ad03f95383bcd7c8c090",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-crossing-v2, check_crossing_range.py and phrase-v5.md",
+    "checks": "Rendered two assignments, partial/reused vs fresh and restart comparisons. Ran 24 tuning probes, eight outside controls and the additional 14 probes separately. Checked original v1 receipts, six RMS comparisons, local links and git diff --check. Overall RMS improved on 38 probes, early RMS worsened for both 70 to 60 probes. Listening and live use unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_crossing_range.py range-next. Measure duration sensitivity of 70 to 60 against adjacent intervals and check the nasal closure and vowel level."
+  },
   "offlineSingingNasalCrossing": {
     "branch": "develop",
     "verifiedCommit": "4a67a3d1ce8b45b072299d65744182dfdd7ac74d",

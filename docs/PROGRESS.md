@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 下行する鼻音の音域別検証
+
+develop 98c36988a7c4a6b1df14ad03f95383bcd7c8c090 · OSTF 6.0.0 offline-singing/0.2
+
+[比較例](../examples/sdk/offline-singing/check_crossing_range.py) で2配役を生成。--nasal-crossing-v2 の内部試験24条件で5～55 msの音程差RMSが24.161 → 23.623セント。別途実行した14条件でも同区間は改善。70 → 60 の冒頭5～20 msは両シンガーで約0.9セント悪化。範囲外8条件、従来版、途中再開、差分と全体の一致、A/B 6本のRMS差0.001 dB未満、リンクを確認。聴感未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_crossing_range.py range-next` を実行し、70 → 60 と隣接音程の鼻音長、閉鎖時と母音の音量を比較する。
+
 ## 2026-12-20 · 下行する鼻音の共鳴
 
 develop 4a67a3d1ce8b45b072299d65744182dfdd7ac74d · OSTF 6.0.0 offline-singing/0.2
