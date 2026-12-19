@@ -2494,6 +2494,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 graded = (caps.get("shortHandoff") or (caps.get("briefSlide") and glide)
                           or (brief_repeat and repeat_out))
                 handoff = _brief_fraction(room) if graded else float(room >= RATE//10)
+                if (caps.get("briefCoreJoin") and note["midi"] >= 73 and curve is None
+                        and right["resolvedNoteId"] not in curves
+                        and right["id"] not in repeat_ids and {symbol, right["symbol"]} == {"i", "y"}
+                        and note["midi"] == notes[right["resolvedNoteId"]]["midi"]):
+                    # Keep the high front vowels on one support envelope.
+                    # Back vowels can retune its ceiling across the fundamental.
+                    handoff = _ease((room-.012*RATE)/(.016*RATE))
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
                             and right["alphabet"] == "ipa"
@@ -4618,6 +4625,9 @@ if __name__ == "__main__":
         if args.vowel_core:
             caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefcore/1",
                         briefCoreSupport=True)
+            if args.close_join:
+                caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefjoin/1",
+                            briefCoreJoin=True)
     if args.close_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
                     closeReattack=True)

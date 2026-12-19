@@ -322,6 +322,8 @@
 
 [円唇母音と短い高音 / Rounded vowels and short high notes / Vocales redondeadas y agudos breves / 圆唇元音与短高音](rounded-line.md)
 
+[高音の母音のつながり / High vowel joins / Enlaces agudos / 高音元音衔接](check_front_join.py)
+
 [「く」の母音 ɯ / Unrounded vowel / Vocal no redondeada / 非圆唇元音](unrounded-ku.md)
 
 [撥音から有声破裂音へ / Nasal to stop / Nasal a oclusiva / 拨音到浊塞音](mora-stop.md)

@@ -57,3 +57,33 @@ Al combinar --short-close-support y --vowel-core, el refuerzo de la fundamental 
 在 line.wav 中比较“雨”的音色和重新起音。compact-wide 沿用 compact 五个元音的共鸣设置，直接合成 /y/。和声仍用 extended。brief.wav 只比较短高音修正前后的差异。
 
 同时启用 --short-close-support 和 --vowel-core 时，12 至 50 毫秒的闭元音会更早获得基频增强，效果在 540 至 640 Hz 之间逐渐增强。引擎标识符增加 briefcore 后缀，旧缓存失效。表中在合成器内替换中间元音，取中央约 16.7 毫秒的第 1 至 8 次谐波归一化振幅，计算与同音高长元音的欧氏距离。尚未评估声调、可懂度或自然度。
+
+### /i/ ↔ /y/ · [check_front_join.py](check_front_join.py)
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_front_join.py front-demo
+~~~
+
+~~~text
+high.ostf · MIDI 76 · compact-wide · 48 kHz
+frame      108000        111600       112800          117000
+           | sí · /i/    | 雨 · /y/   | y · /i/        |
+              75 ms         25 ms         87.5 ms
+high.wav · RMS matched
+0.30 s · 雨 briefcore             1.40 s · 雨 briefcore + briefjoin
+8 ms RMS · −12…+12 ms · 2 ms step · max − min (dB)
+i → y     4.797 → 0.353
+y → i     5.129 → 0.805
+20 ms Hann · 5 cent grid · MIDI 76
+ms from 雨 center     −24      0     +24
+offset (cents)          0      0       0
+~~~
+
+日本語 · 同じ高さで「sí・雨・y」と歌うとき、短い「雨」の前後で声が途切れそうになるか聴き比べます。--close-join を上記の2設定と併用すると、MIDI 73以上で隣接する同音高の /i/ と /y/ が基音の補強を引き継ぎます。短い方が12〜28 msの範囲で徐々に強めます。音程カーブ、明示した歌い直し、休符、/u/ はこの追加処理の対象外です。brief.wav はこの処理を外した比較です。聴感は未評価です。
+
+English · Listen for dips on either side of 雨. Adding --close-join to the two controls above lets contiguous /i/ and /y/ share fundamental support at the same MIDI pitch from 73 up. The shorter gate sets the ramp from 12 to 28 ms. Pitch curves, marked reattacks, rests and /u/ are excluded from this addition. The earlier brief.wav comparison isolates support depth with this handoff disabled. Audibility is untested.
+
+Español · Escucha si baja el nivel a ambos lados de 雨. Al añadir --close-join a las dos opciones anteriores, /i/ e /y/ contiguas con la misma altura MIDI a partir de 73 comparten el refuerzo de la fundamental. La vocal más corta determina la transición entre 12 y 28 ms. Se excluyen curvas de tono, reataques marcados, pausas y /u/. En brief.wav se desactiva esta transferencia. Falta la evaluación auditiva.
+
+简体中文 · 请比较“雨”前后的音量是否下陷。在上述两项设置上启用 --close-join 后，MIDI 73 及以上同音高且相邻的 /i/ 与 /y/ 共享基频增强。较短元音的时长从 12 增至 28 毫秒时逐渐加强衔接。音高曲线、标记的重新起音、休止和 /u/ 不参与此项处理。brief.wav 的比较关闭了此项衔接。尚未试听评估。
