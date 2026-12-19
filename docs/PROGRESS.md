@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 40 ms付近の母音移行
+
+develop b2be0e19a0f7b0c50db513d5027771a2dfa63859。[比較手順と計測](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の shortslide2 で短い母音の滑音を確保。check_direct_fast_glide.py と check_direct_short_fall.py が合格。25〜60 msの20例で前半PCMを維持し、40 msの下行で発振位相の最大変化が1200→3.75セント/サンプル。62.5 msの4例は波形一致。40・42 msの16か所で途中再開を確認。比較WAVとリンクを確認。聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_fast_glide.py quick-demo` を基に短い母音の響きと先行子音の重なりを調べる。
+
 ## 2026-12-19 短い母音の下行
 
 develop b337f228fdf406d0678172eabb28b03153001744。[実測と比較](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の滑音と音量制御を併用したときに100 ms未満でも移行を継続。完全5度・1オクターブ、2設定×2声、120→200/201/250/320 BPM。短音24例、100 msのPCM一致8例、80 msで再開16か所。音量補正が滑音に先行するため、前半の波形一致と最初の3分の2の音程維持を別々に検証。check_phrase_v3.py と1サンプル境界も合格。初回のテスト名重複は既存ファイルを元のバイトに復元し、新規テストを別名に分離。check_short_fall.py passed.聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_short_fall.py short-demo` を基に62.5 ms未満を調べる。

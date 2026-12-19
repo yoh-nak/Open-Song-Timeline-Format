@@ -1,4 +1,11 @@
 {
+  "offlineSingingDirectFastGlide": {
+    "branch": "develop",
+    "verifiedCommit": "b2be0e19a0f7b0c50db513d5027771a2dfa63859",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py shortslide2, check_direct_fast_glide.py, check_direct_short_fall.py and phrase-v3.md",
+    "checks": "Both scripts passed. 20 shorter vowel joins at 25–60 ms showed reduced oscillator pitch steps, first half PCM unchanged. Four 62.5 ms controls identical. Sixteen exact resumes at 40/42 ms. Four RMS-matched duets. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_fast_glide.py quick-demo then measure short vowel resonance and consonant-to-vowel overlap"
+  },
   "offlineSingingDirectShortFall": {
     "branch": "develop",
     "verifiedCommit": "b337f228fdf406d0678172eabb28b03153001744",
