@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[音程の折り返しと息継ぎ / Pitch turns and rests / Giros y pausas / 音高折返与换气](bend-turn.md)
+
 [語尾の上行と下行 / Final bends / Curvas finales / 尾音滑音](bent-sustain.md)
 
 [きみと、pasito a paso / Pitch bends / Curvas de tono / 音高曲线](pasito.md)

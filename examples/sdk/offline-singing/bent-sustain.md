@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[音程の折り返しと息継ぎ / Pitch turns and rests / Giros y pausas / 音高折返与换气](bend-turn.md)
+
 [Example](check_bent_sustain.py) · [Engine](continuous.py) · [Short bends](pasito.md) · [Index](README.md)
 
 ~~~powershell
@@ -32,19 +34,19 @@ ending.wav · fixed gain · lead       off      on      off      on
 
 新規フォルダにスコアと比較WAVを出力する。ending.wav は主声の語尾を同じゲインで2回聴き比べる。二声版では主声が半音上がり、下声が半音下がる。表の音量は全体のRMSを合わせる前の値。
 
-接続例では /s/ 後の持続母音について、先頭の0セントから最初の160ミリ秒間に折り返さない線形カーブを対象とする。毎秒400セントまで通常の補正量を使い、800セント以上で無効。補正は母音開始10〜80ミリ秒だけに適用する。歌声の自然さは聴感未評価。
+接続例では /s/ 後の持続母音について、0セントから始まる線形カーブの最初の160ミリ秒を調べる。速度と折り返し幅による補正量は上記の「音程の折り返しと息継ぎ」を参照。補正は母音開始10〜80ミリ秒だけに適用する。歌声の自然さは聴感未評価。
 
 <a id="en"></a>
 ## English
 
-The new folder includes a fixed-gain lead excerpt repeated twice in ending.wav. In the duet the lead rises a semitone while the lower voice falls a semitone. The table precedes RMS matching. For a sustained vowel after /s/, a linear bend must start at zero and keep its direction for the first 160 ms. The correction fades from full at 400 cents/s to zero at 800 cents/s. Only 10–80 ms of the vowel can change. Listening is pending.
+The new folder includes a fixed-gain lead excerpt repeated twice in ending.wav. In the duet the lead rises a semitone while the lower voice falls a semitone. The table precedes RMS matching. For a sustained vowel after /s/, the first 160 ms of a linear bend starting at zero determine the correction. See Pitch turns and rests above for the speed and reversal limits. Only 10–80 ms of the vowel can change. Listening is pending.
 
 <a id="es"></a>
 ## Español
 
-En ending.wav se repite dos veces la comparación de la voz principal con ganancia fija. En el dúo una voz sube un semitono y la otra baja un semitono. La tabla precede al ajuste de RMS. Para la vocal sostenida tras /s/, la curva lineal debe partir de cero y mantener su dirección durante 160 ms. La corrección disminuye desde 400 cents/s hasta anularse a 800 cents/s. Solo afecta al intervalo de 10 a 80 ms. Falta la evaluación auditiva.
+En ending.wav se repite dos veces la comparación de la voz principal con ganancia fija. En el dúo una voz sube un semitono y la otra baja un semitono. La tabla precede al ajuste de RMS. Para la vocal sostenida tras /s/, se analizan los primeros 160 ms de la curva lineal que parte de cero. Véanse los límites en Giros y pausas. Solo afecta al intervalo de 10 a 80 ms. Falta la evaluación auditiva.
 
 <a id="zh"></a>
 ## 简体中文
 
-ending.wav 以相同增益重复两次主唱尾音对比。二声部中主唱升高半音，低声部降低半音。表中数据在 RMS 匹配前测量。/s/ 后的持续元音需使用从零开始、前 160 毫秒内不反向的线性音高曲线。速度从每秒 400 音分增加到 800 音分时，补偿逐渐减至零。仅调整元音开始后 10 至 80 毫秒。尚未进行听感评价。
+ending.wav 以相同增益重复两次主唱尾音对比。二声部中主唱升高半音，低声部降低半音。表中数据在 RMS 匹配前测量。对 /s/ 后持续元音的线性音高曲线，从零开始分析前 160 毫秒。速度和折返限制见上方的「音高折返与换气」。仅调整元音开始后 10 至 80 毫秒。尚未进行听感评价。

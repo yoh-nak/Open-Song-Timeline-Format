@@ -38,7 +38,10 @@ def guards():
     def weight(points):
         return _sustain_curve_weight(dict(interpolation="linear", points=[
             dict(frame=k, value=value) for k, value in points]), 0)
-    assert weight([(0, 0), (4800, 40), (6000, 35)]) == 0
+    assert 0 < weight([(0, 0), (4800, 40), (6000, 35)]) < 1
+    assert weight([(0, 0), (3840, 24), (7680, 0)]) == 0
+    assert weight([(0, 0), (6720, 35), (8640, 25)]) == weight(
+        [(0, 0), (6720, 35), (7680, 30), (8640, 25)])
     assert weight([(0, 0), (7680, -48), (8100, 50)]) == 1
     assert weight([(0, 0), (4800, 80)]) == 0
     assert weight([(0, 0), (4800, -60)]) == .5

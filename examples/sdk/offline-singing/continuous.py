@@ -963,20 +963,25 @@ def _sustain_curve_weight(curve, start):
             or points[0]["frame"] != start or points[0]["value"] != 0):
         return 0.
     end = start+RATE*160//1000
-    direction = 0
-    fastest = 0.
+    up = down = fastest = 0.
     for left, right in zip(points, points[1:]):
         if left["frame"] >= end:
             break
         length = right["frame"]-left["frame"]
         delta = right["value"]-left["value"]
-        if length <= 0 or direction*delta < 0:
+        if length <= 0:
             return 0.
-        if delta:
-            direction = delta
-            fastest = max(fastest, RATE*abs(delta)/length)
-    # Full weight up to 400 cents/s, fading to zero at 800 cents/s.
-    return _ease((800-fastest)/400)
+        # A turn near the window edge should contribute only the motion
+        # inside the reference, independent of how a line is subdivided.
+        used = min(end, right["frame"])-left["frame"]
+        travel = delta*used/length
+        up += max(0., travel)
+        down += max(0., -travel)
+        # Limit the influence of a new steep segment in the last 10 ms.
+        edge = _ease((end-left["frame"])/(RATE*.010))
+        fastest = max(fastest, RATE*abs(delta)/length*edge)
+    # Fade over 15 cents of opposing motion, keeping the speed limit.
+    return _ease((800-fastest)/400)*_ease(1.-min(up, down)/15.)
 
 
 def _settle_s_sustain(audio, start, duration, bend_weight=1.):
@@ -4332,7 +4337,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentairlevel/1",
                     bentAirLevel=True)
     if args.bent_sustain:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsustain/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsustain2/1",
                     bentSustain=True)
     if args.short_air_level:
         ahead = caps["timing"]["lookaheadFrames"]
