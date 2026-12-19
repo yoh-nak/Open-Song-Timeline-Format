@@ -1100,13 +1100,13 @@ def _settle_short_air(audio, start, duration, steady, bend_weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*gain/20)))
 
 
-def _sustain_curve_weight(curve, start):
-    """Inspect only the 160 ms reference used by the post-s leveler."""
+def _sustain_curve_weight(curve, start, window_ms=160):
+    """Limit curve motion to the leveler's reference window."""
     points = curve["points"]
     if (curve["interpolation"] != "linear" or not points
             or points[0]["frame"] != start or points[0]["value"] != 0):
         return 0.
-    end = start+RATE*160//1000
+    end = start+RATE*window_ms//1000
     up = down = fastest = 0.
     for left, right in zip(points, points[1:]):
         if left["frame"] >= end:
@@ -1374,10 +1374,10 @@ def _shape_air_entry(audio, start, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
 
 
-def _balance_s_attack(audio, start, duration):
+def _balance_s_attack(audio, start, duration, weight=1.):
     """Ease a strong first voiced pulse, keeping the s and first air intact."""
     ms = RATE//1000
-    strength = _ease((duration-40*ms)/(20*ms))
+    strength = weight*_ease((duration-40*ms)/(20*ms))
     if not strength:
         return
     x = struct.unpack_from(f"<{40*ms}h", audio, 2*start)
@@ -4650,8 +4650,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
             if caps.get("sRiseControl") and full_attack and curve is None:
                 _smooth_s_rise(audio, start-origin, stop-start)
-            if caps.get("sAttackBalance") and full_attack and curve is None:
-                _balance_s_attack(audio, start-origin, stop-start)
+            if caps.get("sAttackBalance") and full_attack and (curve is None or caps.get("bentSAttack")):
+                weight = _sustain_curve_weight(curve, start, 40) if curve else 1.
+                _balance_s_attack(audio, start-origin, stop-start, weight)
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -4811,6 +4812,8 @@ if __name__ == "__main__":
                         help="ease short /a/ and /o/ peaks following aspiration or /s/")
     parser.add_argument("--s-sustain", action="store_true",
                         help="settle excess energy after the initial attack of a sustained vowel after s")
+    parser.add_argument("--bent-s-attack", action="store_true",
+                        help="extend post-s attack balancing to gentle linear pitch curves")
     parser.add_argument("--s-attack-balance", action="store_true",
                         help="ease strong vowel entries after s relative to the following voiced body")
     parser.add_argument("--s-rise-control", action="store_true",
@@ -5434,6 +5437,8 @@ if __name__ == "__main__":
         parser.error("--s-sustain requires --s-onset-level")
     if args.s_rise_control and not args.s_onset_level:
         parser.error("--s-rise-control requires --s-onset-level")
+    if args.bent_s_attack and not args.s_attack_balance:
+        parser.error("--bent-s-attack requires --s-attack-balance")
     if args.s_attack_balance and not args.s_onset_level:
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
@@ -6081,6 +6086,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sattack/1",
                     sAttackBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(ahead+RATE*40//1000, RATE*60//1000)))
+    if args.bent_s_attack:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bentsattack/1",
+                    bentSAttack=True)
     if args.s_rise_control:
         # Duration weighting saturates at 40 ms. The signal measurement
         # itself uses the same first 10 ms as s-onset-level.

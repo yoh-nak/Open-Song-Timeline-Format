@@ -83,6 +83,24 @@ py -3 examples/sdk/offline-singing/check_s_attack_balance.py sora
 
 **简体中文**　在 `--phrase-v4 --nasal-body --ma-release` 后添加 `--s-attack-balance`。v4 已包含所需的 `--s-onset-level`。比较 /s/ 后元音的前 10 ms 与 30–40 ms，最多衰减 5 dB，保留首毫秒和 30 ms 起的波形。跳过不超过 40 ms 的元音和有音高曲线的音符。采用 15 ms Hann 窗，步长 1 ms。`extended-lead.wav` 和 `extended-mix.wav` 为片段，`extended-preview.wav` 为完整二重唱。先原版后调整版，间隔 0.5 秒，RMS 已匹配。听感及歌词清晰度尚未验证。
 
+## そら · ±30 cents · --bent-s-attack
+
+[A/B](check_bent_s_attack.py) · A `--s-attack-balance` · B adds `--bent-s-attack`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_bent_s_attack.py bent-sora
+```
+
+| Maximum 5 ms level change (dB) | extended lead A → B | compact lead A → B |
+|---|---:|---:|
+| /s/ → /o/ · +30 cents | 10.257 → 8.159 | 9.919 → 7.975 |
+| duet · +30 / −30 cents | 6.809 → 5.245 | 4.883 → 3.533 |
+
+- 日本語　母音の先頭で 0 セントから始まる緩やかな線形カーブに、最初の 40 ms を参照して 1～30 ms の減衰を適用します。`extended-mix.wav` は音量をそろえた二声の抜粋で、前半が A、後半が B です。自然さは未評価です。
+- English · For gentle linear bends starting at zero cents on the vowel, use the first 40 ms to attenuate only 1–30 ms. Hear the level-matched duet excerpt in `extended-mix.wav`, A then B. Naturalness remains unrated.
+- Español · Para curvas lineales suaves desde cero cents al inicio de la vocal, se analizan 40 ms y se atenúa solo entre 1 y 30 ms. El dúo en `extended-mix.wav` presenta A y luego B al mismo nivel. Falta evaluar la naturalidad.
+- 简体中文 · 对从元音起点的零音分开始的平缓线性滑音，分析前 40 毫秒，仅衰减第 1 至 30 毫秒。`extended-mix.wav` 是音量匹配的二声部片段，先 A 后 B。自然度尚未评估。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。
