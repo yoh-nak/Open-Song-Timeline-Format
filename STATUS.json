@@ -1,4 +1,11 @@
 {
+  "offlineSingingShortUnison": {
+    "branch": "develop",
+    "verifiedCommit": "c486836d5691dc7fa7487b4bde3d7b5ff43ddb03",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --short-unison, unison_balance.py and check_short_unison.py",
+    "checks": "Six bilingual unison phrases at four phase offsets. Consonants exact, six comparison WAVs reproducible. Mean phase-zero h minus vowel RMS -12.62 to -11.08 dB. At half-cycle 22/42 regions flagged for cancellation and left dry. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_unison.py short-demo then test phrase-wide phase selection for cancellation without moving consonants"
+  },
   "offlineSingingBriefH": {
     "branch": "develop",
     "verifiedCommit": "4d1cbb182b197d8ce526a85c189f6f8403d1528c",

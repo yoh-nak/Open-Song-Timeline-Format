@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 短いユニゾンの試聴
+
+develop `c486836d5691dc7fa7487b4bde3d7b5ff43ddb03` の[試聴例](../examples/sdk/offline-singing/short-unison.md)で /ha, he, ho/ を含む6フレーズと4位相を検証。子音のPCMは一致し、位相差ゼロで /h/ と母音の平均音量差は12.62→11.08 dB。比較WAV6本は再生成で一致。半周期差で42区間中22区間の打ち消しを検出して原音を保持。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_unison.py short-demo` から子音時刻を保つフレーズ単位の位相選択を検証する。
+
 ## 2026-12-19 変速点と短い /h/
 
 develop `4d1cbb182b197d8ce526a85c189f6f8403d1528c` の[任意設定と比較](../examples/sdk/offline-singing/first-hearing.md)で /ha/ と変速点をまたぐ /ho/ を24例測定。開始5〜10 msの平均RMSは子音長別に1.54〜5.37 dB上昇。母音の最初10 msの差は最大0.011 dB以内。再開・末尾音程の差分編集は全体合成と一致。2回分の比較WAV36本と測定結果が一致。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_h.py fast-air brief-h` の対象を別の母音とユニゾンに広げる。
