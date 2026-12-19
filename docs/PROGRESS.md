@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 短い「お」の終端音量
+
+develop 8cf674f3ad4cae652d5db6978c7cf769fccd2b26。[比較手順と計測](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の shortoi2 で混合時の打ち消しと後半の音量低下が重なった場合だけ最後の3分の1を補正。check_inner_o_balance.py、check_inner_o.py、check_unequal_vowel_core.py、check_quick_ne_core.py 合格。8〜14 msの13例で後半のRMS低下が縮小、残り3例と対照8例はPCM一致。母音中央、前後の波形、再開状態を保持。比較WAVとリンクを確認。聴感・外部接続・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inner_o_balance.py balance-demo` を基に子音と連続母音が交互に現れる長い歌詞を調べる。
+
 ## 2026-12-20 語中の短い「お」
 
 develop 93040df1cd1902bca85f2bed9fd8709e37766dcc。[手順と実測](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の shortOI で /o/ の響きを並列に合成し、元のフィルターと音量追従の状態を保持。check_inner_o.py、check_unequal_vowel_core.py、check_quick_ne_core.py が合格。8〜14 msの16例で同じ開始状態から160 msに延ばした基準音に対する中央3分の1の誤差が減少。前後のPCMと再開状態は一致。局所RMS差は−0.96〜+0.43 dB。5・16 ms対照8例、途中再開16か所、比較WAVとリンクを確認。聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inner_o.py inner-demo` を基に短い /o/ の終わりで音量低下や打ち消しがないか調べる。

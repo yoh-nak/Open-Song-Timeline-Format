@@ -1,4 +1,11 @@
 {
+  "offlineSingingInnerOBalance": {
+    "branch": "develop",
+    "verifiedCommit": "8cf674f3ad4cae652d5db6978c7cf769fccd2b26",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py shortOIBalance, check_inner_o_balance.py and phrase-v3.md",
+    "checks": "check_inner_o_balance.py, check_inner_o.py, check_unequal_vowel_core.py and check_quick_ne_core.py passed. Half-gate RMS drop decreased in 13 cases, three non-dropping gates and eight controls identical. First two thirds, suffix and checkpoints preserved. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inner_o_balance.py balance-demo then test longer multi-syllable lines with alternating consonant and vowel transitions"
+  },
   "offlineSingingInnerO": {
     "branch": "develop",
     "verifiedCommit": "93040df1cd1902bca85f2bed9fd8709e37766dcc",
