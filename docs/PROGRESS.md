@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 長い母音のアクセントと語尾
+
+develop `46fbfb123e5e513e9b51cb54e9468f3488a7ae47` · OSTF 6.0.0 offline-singing/0.2 [手順と実測値](../examples/sdk/offline-singing/accent-host.md)。`check_accent_release.py` で2声×3行×2テンポマップを確認。低速6例で冒頭の最大下降量と150 ms以降の再上昇量が縮小。445 ms超は最後の260 msを維持、375 msは旧処理と波形一致。正負20通りのピーク配置、強度0、強度編集時の両声部再利用と全体合成の一致を確認。丸め余裕の最終調整前に `check_accent_host.py` も実行。聴感未評価。次は長音の音色とビブラートの揺れを調べる。
+
 ## 2026-12-19 歌唱アクセントをホストで一度だけ適用
 
 develop `da757c5ef06403b30d841cdf5311d673006d7b9c` · OSTF 6.0.0 offline-singing/0.2 [例と測定値](../examples/sdk/offline-singing/accent-host.md)。継承仕様 COMPLETE_MANUAL §6.3 と `$defs/vocalTechnique` の意図を専用ホスト例で解釈。対象ノート全体と明示強度がある単一アクセントだけを分離し、原入力と合成用入力のハッシュを区別。`check_accent_host.py` で2種類の日西混在歌詞、歌手交替、拒否9例、強さ変更時の両声部再利用と全体ミックスの一致を確認。「mi」の RMS 増加は1.192→0.280 dB。別の「さ」スコアを時刻確認用 tone と continuous で合成し本体時刻一致、末尾0・480フレーム。CLI の tone ミックスも SHA-256 一致。聴感、第三者製エンジン、リアルタイムは未検証。次は長い母音と語尾、増幅余裕を検証。

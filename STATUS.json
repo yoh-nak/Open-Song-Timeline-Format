@@ -6,6 +6,13 @@
     "checks": "Three Japanese/Spanish lines, two tempo maps and two singer assignments. 70 of 168 vowel gates changed. Consonants, line endings, 8 ms edges and checkpoints identical. Third-line edit and fresh mix matched. RMS-matched comparisons generated after disk-space retry. Listening pending.",
     "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_level.py level-demo then assess phrase accents, onset clarity and release dynamics on varied lyrics"
   },
+  "offlineSingingAccentRelease": {
+    "branch": "develop",
+    "verifiedCommit": "46fbfb123e5e513e9b51cb54e9468f3488a7ae47",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/ accent_host.py and check_accent_release.py",
+    "checks": "Twelve line endings, two singers and tempo maps. All six slow cases reduced early RMS fall and later rise. Last 260 ms intact for vowels over 445 ms. Twenty peak placements, zero strength, dry reuse and fresh mix checked. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_accent_release.py sustain-demo then evaluate timbre and vibrato across sustained accented vowels"
+  },
   "offlineSingingAccentHost": {
     "branch": "develop",
     "verifiedCommit": "da757c5ef06403b30d841cdf5311d673006d7b9c",
