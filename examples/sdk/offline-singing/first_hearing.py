@@ -78,7 +78,7 @@ def command(profile):
                                     "--s-tract-bridge", "--s-rise-control"]
 
 
-def generate(root, seed=None):
+def generate(root, seed=None, *, contour=False):
     template = Path(__file__).with_name("first-hearing.html").read_text(encoding="utf8")
     root.mkdir(parents=True, exist_ok=False)
     seed = secrets.randbits(63) if seed is None else seed
@@ -90,7 +90,7 @@ def generate(root, seed=None):
         (root/f"{i}.ostf").write_bytes(data)
         for profile in profiles:
             folder = root/f"{i}-{profile}"
-            cmd = command(profile)
+            cmd = command(profile)+(["--phrase-contour"] if contour else [])
             run(data, folder, cmd, strict=True)
             job, pcm, _ = previous(folder, 0)
             if job["unsupported"] or job["pcm"]["startFrame"] != 21600 or len(pcm) != 2*65280:
@@ -164,7 +164,9 @@ def summarize(root, answers):
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         generate(Path(sys.argv[1]))
+    elif len(sys.argv) == 3 and sys.argv[1] == "--phrase-contour":
+        generate(Path(sys.argv[2]), contour=True)
     elif len(sys.argv) == 3:
         sys.stdout.buffer.write(encode(summarize(Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_bytes()))))
     else:
-        raise SystemExit("first_hearing.py NEW_FOLDER | FOLDER ANSWERS.json")
+        raise SystemExit("first_hearing.py [--phrase-contour] NEW_FOLDER | FOLDER ANSWERS.json")

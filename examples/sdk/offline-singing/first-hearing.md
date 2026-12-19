@@ -122,3 +122,36 @@ python examples/sdk/offline-singing/check_s_rise.py hearing rise
 **Español** · Tras el dictado, escuche los dos WAV de `rise`, cada uno con el antes y el después separados por 0,5 s. Si los segundos 5 ms tras /s/ superan a los primeros en más de 6 dB, se atenúa hasta 4 dB entre 2,5 y 20 ms. La tabla indica la máxima diferencia absoluta entre niveles RMS contiguos alineados al inicio de la vocal. De cinco vocales × cinco alturas × dos perfiles, cambiaron 30 casos y en ninguno aumentó el salto de 5 ms. Falta la evaluación auditiva.
 
 **简体中文**　听写后再试听 `rise` 中的两个 WAV。每个文件先播放处理前的音频，静音 0.5 秒，再播放处理后的音频。若 /s/ 后元音的第二个 5 ms 比第一个高出 6 dB 以上，则在 2.5 至 20 ms 内最多衰减 4 dB。表中为对齐元音起点后各窗口宽度的相邻 RMS 电平差绝对值的最大值。五个元音、五个音高、两种声线共 50 例，其中 30 例有变化，均未增大 5 ms 电平差。尚未听评。
+
+## 息と音程 / Breath and pitch / Aire y afinación / 气息与音高
+
+[PCM measurements](check_phrase_contour.py) · [Engine](continuous.py) · `--phrase-contour` requires `--rest-dynamics --settle-entry`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/first_hearing.py --phrase-contour hearing-contour
+python examples/sdk/offline-singing/check_first_hearing.py hearing-contour
+python examples/sdk/offline-singing/check_phrase_contour.py hearing-contour contour-ab
+~~~
+
+~~~text
+mean cents vs MIDI       after /k/         center*       phrase end
+off                          +0.21          0.00           +0.58
+on                           +9.69         +0.05          −19.82
+n                               16           112              16
+* all vowels
+~~~
+
+| IPA | n | off (cent) | on (cent) |
+|---|---:|---:|---:|
+| t | 12 | +0.76 | +12.01 |
+| h | 4 | +2.19 | +11.60 |
+| p | 4 | +0.97 | +9.43 |
+
+**日本語**　初聴には別の出力先を使います。初聴後に `contour-ab/extended-0.wav` などで、同じスコアをオフ、0.5秒無音、オンの順にRMSをそろえて比較できます。無指定の母音で空気音後の音程を最大16セント高くし、80 ms以内に戻します。フレーズ末は最後の最大120 msで最大24セント下げます。指定カーブのあるノートは対象外です。母音開始5 ms後、中央の15 ms前、最終母音終了36 ms前から各30 msのPCMを使い、指定音程の周期付近で推定しました。`cents.json` は各測定のオフとオンの値です。中央の絶対誤差は最大0.48セント。2声種の合成例で、自然さの聴取評価は未実施です。
+
+**English** · Use a separate first-hearing folder. After transcription, compare matched WAVs such as `contour-ab/extended-0.wav` in off, 0.5 s silence, on order. Unscored vowels after airflow start up to 16 cents high and settle within 80 ms. Phrase endings fall by up to 24 cents over at most 120 ms. Notes with pitch curves are excluded. Search near the written period in 30 ms PCM windows starting 5 ms after onset, 15 ms before midpoint and 36 ms before final vowel end. `cents.json` contains off/on pairs. Maximum absolute center error was 0.48 cent on two profiles. Listening remains pending.
+
+**Español** · Use otra carpeta para la primera escucha. Tras el dictado, compare los WAV nivelados en orden desactivado, silencio de 0,5 s y activado. Sin curva escrita, la vocal tras el aire empieza hasta 16 cents por encima y se estabiliza en 80 ms como máximo. El final de frase baja hasta 24 cents en un máximo de 120 ms. Se busca cerca del período previsto en ventanas PCM de 30 ms desde 5 ms tras el inicio, 15 ms antes del centro y 36 ms antes del fin de la última vocal. `cents.json` guarda pares sin y con efecto. Error central máximo de 0,48 cents en dos perfiles. Falta la evaluación auditiva.
+
+**简体中文**　请为首次听写另建目录。听写后比较 RMS 匹配的 WAV，顺序为关闭、静音 0.5 秒、开启。无指定音高曲线时，气流后的元音起音最多升高 16 音分，80 ms 内回到目标音高。句尾在最长 120 ms 内最多下降 24 音分。有音高曲线的音符不参与。分别从元音起点后 5 ms、中点前 15 ms、末元音结束前 36 ms 开始，用 30 ms PCM 在谱面周期附近估算。`cents.json` 记录关闭与开启时的测量值。两种声线的中点最大绝对误差为 0.48 音分。尚未听评。

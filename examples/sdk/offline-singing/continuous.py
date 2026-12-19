@@ -2981,6 +2981,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
             settle = min(.090*RATE, extent/2)*(.82+.18*settle_fraction)
             scoop = inflection*(7+11*fresh)
             soften_s = inflection*(1.3-.6*fresh)
+        air_pitch = fall_pitch = 0.
+        if (caps.get("phraseContour") and symbol in vowels and curve is None
+                and event.get("namespace") is None and start == note["startFrame"]
+                and stop <= note["endFrame"] and not (hold_in or repeat_in or motion)):
+            # Keep scored curves, legato slides and sustained vibrato independent.
+            # The incoming air span and breath age are checkpointed.
+            length = stop-start
+            room = _ease((length-.060*RATE)/(.060*RATE))
+            if air_in and not (approach or incoming_cents or inflection):
+                pressure = _phrase_level(history[3], 0, length, False, 0,
+                                         prior=breath_mix, limit=breath_limit)
+                air_pitch = room*_ease(air_in/(.010*RATE))*(8+8*_ease((pressure-.72)/.36))
+                air_settle = min(length/2, .080*RATE)
+            if ending and swell_end == stop and swell_start == start and not (outgoing or glide):
+                fall_span = min(ending, .120*RATE)
+                fall_pitch = 24*room*end_weight*_ease((fall_span-.030*RATE)/(.060*RATE))
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -3035,6 +3051,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 cents += history[-1] * (1 - _ease((frame-start)/approach))
             if inflection and frame < start+settle:
                 cents -= scoop*(1-_ease((frame-start)/settle))
+            if air_pitch and frame < start+air_settle:
+                cents += air_pitch*(1-_ease((frame-start)/air_settle))
+            if fall_pitch:
+                cents -= fall_pitch*_ease(1-(stop-frame)/fall_span)
             if motion:
                 cents += motion_depth*_vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
@@ -3952,6 +3972,8 @@ if __name__ == "__main__":
                         help="shape s friction and blend airflow into the next vowel with --glottal")
     parser.add_argument("--brief-s", action="store_true",
                         help="preserve the friction core on brief IPA s with --sibilant")
+    parser.add_argument("--phrase-contour", action="store_true",
+                        help="settle pitch after airflow and relax unscored phrase endings")
     parser.add_argument("--s-inflection", action="store_true",
                         help="settle into uncurved vowels after s according to phrase breath")
     parser.add_argument("--s-flow", action="store_true",
@@ -4487,6 +4509,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
         parser.error("--nasal-m requires --glottal")
+    if args.phrase_contour and not (args.rest_dynamics and args.settle_entry):
+        parser.error("--phrase-contour requires --rest-dynamics and --settle-entry")
     if args.s_inflection and not (args.sibilant and args.soft_onset and args.rest_dynamics):
         parser.error("--s-inflection requires --sibilant, --soft-onset and --rest-dynamics")
     if args.s_flow and not (args.friction_clock and args.sibilant):
@@ -4967,6 +4991,9 @@ if __name__ == "__main__":
     if args.s_tract_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-stract/1",
                     sTractBridge=True)
+    if args.phrase_contour:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-contour/1",
+                    phraseContour=True)
     if args.s_inflection:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sinflection/1", sInflection=True)
     if args.brief_s:
