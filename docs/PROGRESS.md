@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 長音から短い休符へ
+
+develop · b4f6f44776dc5c0f02bfcb5bb1fb86e9b33e5a0b · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の --close-phrases](../examples/sdk/offline-singing/phrase-v5.md) で 60 ms 未満の休符に合わせて語尾の下降と減衰を弱める。extended 主旋律の終了60 ms 前から9 ms 前の音量低下は 285 フレーム休符で 6.641 → 0.474 dB、1000 フレームで 6.822 → 1.461 dB。休符なしと1フレーム休符では終了9 ms 前の差が最大 1.44 dB 残る。生成と --verify、休符内の無音、0・60・250 ms の PCM 一致、シンガー交換、途中再開、差分合成、比較音声、依存エラー、リンクを確認。聴感と実時間は未検証。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_close_phrases.py close-next` を基準に、短い休符後の /n m/ の音量と音程を調べる。
+
 ## 2026-12-20 · 長音の強弱と語尾
 
 develop · e3a5592bd9205e72b54bf2e2654f3ae620357b15 · OSTF 6.0.0 offline-singing/0.2。

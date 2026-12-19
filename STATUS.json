@@ -1,4 +1,11 @@
 {
+  "offlineSingingClosePhrases": {
+    "branch": "develop",
+    "verifiedCommit": "b4f6f44776dc5c0f02bfcb5bb1fb86e9b33e5a0b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v5 --close-phrases, check_close_phrases.py, phrase-v5.md",
+    "checks": "Generated then ran --verify. Two assignments, 285/1000 silent frames, suffix and pitch partial/reused vs fresh, matched excerpts, CLI dependency and links passed. Probed 0/1 and 2879/2880/2881 frames, unchanged PCM at 0, 60 and 250 ms. Listening and real time unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_close_phrases.py close-next. Measure nasal pickup level and pitch after brief rests."
+  },
   "offlineSingingPhraseV5": {
     "branch": "develop",
     "verifiedCommit": "e3a5592bd9205e72b54bf2e2654f3ae620357b15",
