@@ -1,4 +1,11 @@
 {
+  "offlineSingingShortZ": {
+    "branch": "develop",
+    "verifiedCommit": "9b13fb1377b6e88c03a288c2d60b8c804223eb41",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-curve revision 2, check_z_curve.py, check_short_z.py and phrase-v7.md. Optional example only.",
+    "checks": "Eight renders of a 25 ms z, both --verify runs, partial lead plus reused lower vs fresh, two singer assignments, pitch and PCM sweep across 1727–1729 frames, links and diff. A single-frame probe still jumps 665 cents into the vowel. No listening, realtime, external engine or conversion tests.",
+    "next": "Run check_short_z.py OUT --verify. Probe an earlier pitch approach in the preceding uncurved vowel for exceptionally brief z without moving phoneme times or written bends."
+  },
   "offlineSingingZCurve": {
     "branch": "develop",
     "verifiedCommit": "c91d1a5b5d87d61cafc7a56d1cf39b8e16415fc3",

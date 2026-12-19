@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 9b13fb137 · 短い /z/ と指定カーブ
+
+OSTF 6.0.0 offline-singing/0.2 [--z-curve 第2版](../examples/sdk/offline-singing/phrase-v7.md)。1728から1727フレームへ短縮すると700 cent跳ぶ問題を再現し、下限を撤廃。1727～1729フレームで声帯音源の隣接差は最大約0.58 cent。25 msの8レンダー、両検証、配役交換、上声部分再合成と下声再利用の全曲一致を確認。1フレームでは母音側に665 centの段差が残る。試聴、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_short_z.py OUT --verify` 後、直前の母音に指定カーブがない場合に限り極短の子音への移行を早める試験。
+
 ### 2026-12-20 · develop · c91d1a5b5 · 先行する /z/ と指定カーブ
 
 OSTF 6.0.0 offline-singing/0.2 [--z-curve](../examples/sdk/offline-singing/phrase-v7.md) で36～220 ms、1オクターブ以内の先行 /z/ に対応。日仏二重唱で声帯音源の700、35 centの段差がともに0.001 cent未満に。8レンダーと再検証、両配役の上声部分合成と下声再利用、指定カーブ3地点、最小構成の「かざ」、従来の /z/ 開始試験を確認。48 kHzで124800から再開、10800フレームを照合し、135600～233280未満の差し替えで全曲再合成と一致。聴感、変換、外部製品、リアルタイム未検証。次は `py -3 examples/sdk/offline-singing/check_z_curve.py OUT --verify` 後、36 ms付近の短い子音を測る。
