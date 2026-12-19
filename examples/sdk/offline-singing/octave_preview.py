@@ -1,4 +1,4 @@
-"""Choose a whole lower take for two aligned, octave-doubled offline voices."""
+"""Choose a whole lower take for two aligned, offline voices at octaves or alternating thirds and fifths."""
 import json
 from pathlib import Path
 import struct
@@ -46,18 +46,38 @@ def bands_ok(base, candidate):
             and candidate["maxAbsDb"] <= base["maxAbsDb"])
 
 
-def select(base, candidate):
+def interval_windows(lead, lower):
+    """Keep the same 40 ms analysis grid as the whole-phrase comparison."""
+    a, b = lead[0], lower[0]
+    origin = a["pcm"]["startFrame"]
+    intervals = {(x["id"], y["id"]): x["midi"]-y["midi"]
+                 for x, y in zip(a["notes"], b["notes"], strict=True)}
+    rows = []
+    for x, y in zip(a["phonemes"], b["phonemes"], strict=True):
+        if (x["resolvedNoteId"], y["resolvedNoteId"]) not in intervals:
+            raise ValueError("phonemes refer to different note positions")
+        if x["symbol"] not in VOWELS:
+            continue
+        span = (x["startFrame"]-origin, x["endFrame"]-origin)
+        stats = measure(lead, lower, span)
+        rows.append(dict(phonemeId=x["id"], semitones=intervals[x["resolvedNoteId"], y["resolvedNoteId"]],
+                         **stats))
+    return rows
+
+
+def select(base, candidate, *, harmony=False):
     lead, low = [previous(base, k) for k in range(2)]
     other, shifted = [previous(candidate, k) for k in range(2)]
     a, b, c = lead[0], low[0], shifted[0]
     if (lead != other or signature(b) != signature(c) or settings(b) != settings(c)
             or a["unsupported"] or b["unsupported"] or a["pitchCurves"] or b["pitchCurves"]):
         raise ValueError("expected the same lead and only a lower pulse-phase change, without bends")
+    allowed = (3, 4, 7) if harmony else (12,)
     notes = a["notes"]
     if not notes or len(notes) != len(b["notes"]) or any(
-            x["midi"]-y["midi"] != 12 or x["startFrame"] != y["startFrame"]
+            x["midi"]-y["midi"] not in allowed or x["startFrame"] != y["startFrame"]
             or x["endFrame"] != y["endFrame"] for x, y in zip(notes, b["notes"])):
-        raise ValueError("expected simultaneous octave notes")
+        raise ValueError(f"expected simultaneous notes separated by {allowed} semitones")
     gates = [[(p["startFrame"], p["endFrame"], p["symbol"]) for p in j["phonemes"]]
              for j in (a, b)]
     if not gates[0] or gates[0] != gates[1] or gates[0][-1][2] not in VOWELS:
@@ -82,6 +102,12 @@ def select(base, candidate):
         use &= (x["windows"] == y["windows"] and y["worstDb"] >= x["worstDb"]
                 and y["bestDb"] <= max(1., x["bestDb"]) and y["rmsDb"] <= x["rmsDb"])
     use &= rows[1]["phrase"]["rmsDb"] < rows[0]["phrase"]["rmsDb"]
+    if harmony:
+        for take, row in zip((low, shifted), rows, strict=True):
+            row["intervals"] = interval_windows(lead, take)
+        for x, y in zip(rows[0]["intervals"], rows[1]["intervals"], strict=True):
+            use &= (x["windows"] == y["windows"] and y["worstDb"] >= min(-1., x["worstDb"])
+                    and y["rmsDb"] <= max(.5, x["rmsDb"]))
     return mixes, dict(selected=int(use), sourceSha256=a["sourceSha256"], lead=a["requestId"],
                        startFrame=origin, frameCount=len(mixes[0]), rateHz=48000, takes=rows)
 
@@ -124,8 +150,8 @@ def search(base, render_lower):
     return folder, trials
 
 
-def save(base, candidate, output):
-    mixes, report = select(base, candidate)
+def save(base, candidate, output, *, harmony=False):
+    mixes, report = select(base, candidate, harmony=harmony)
     output.mkdir(parents=True, exist_ok=False)
     x = mixes[report["selected"]]
     with wave.open(str(output/"selected.wav"), "wb") as stream:
@@ -137,4 +163,11 @@ def save(base, candidate, output):
 
 
 if __name__ == "__main__":
-    save(*map(Path, sys.argv[1:]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--thirds-fifths", action="store_true",
+                        help="accept aligned minor/major thirds and perfect fifths instead of octaves")
+    for key in ("base", "candidate", "output"):
+        parser.add_argument(key, type=Path)
+    args = parser.parse_args()
+    save(args.base, args.candidate, args.output, harmony=args.thirds_fifths)

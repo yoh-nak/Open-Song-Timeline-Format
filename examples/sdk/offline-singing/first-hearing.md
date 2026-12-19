@@ -205,3 +205,34 @@ lower    0 → 1/8 → 1/10 → 3/32 cycle          ├→ (lead + lower) // 2
 **Español** · En vocales de al menos 80 ms se excluyen 20 ms de cada extremo. A igual potencia total se compara la potencia de la mezcla por banda con la suma de las potencias individuales. Ni la media ni el máximo de los desvíos absolutos pueden aumentar. Sin medición se conserva el original. Si las tres primeras opciones fallan por exceso de refuerzo o por el final en extremos opuestos, el ejemplo prueba hasta seis fases intermedias. El host independiente evalúa una sola alternativa. En 3-compact el octavo intento redujo el máximo de 3,07 a 0,70 dB. Falta la escucha.
 
 **简体中文**　对至少 80 ms 的元音，去掉两端各 20 ms，在总功率一致的条件下比较混音的频带功率与各声部频带功率之和。绝对偏差的平均值和最大值均不得增加。无法测量时保留原音。如果前三个候选在不同相位分别出现增强过度和尾音偏差过大的情况，示例最多再试六个中间相位。独立宿主只评估传入的一个候选。3-compact 在第八次尝试时将最大偏差从 3.07 降到 0.70 dB。尚未听评。
+
+### 長短3度と完全5度 / Thirds and fifths / Terceras y quintas / 三度与五度
+
+[Render and check](check_thirds_fifths.py) · [Preview host](octave_preview.py) · `selection.json` → `takes[].intervals[]`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_thirds_fifths.py harmony
+python examples/sdk/offline-singing/octave_preview.py --thirds-fifths harmony/6-compact harmony/6-compact-shift preview-harmony
+~~~
+
+~~~text
+lead (MIDI)        64   67   72   69   67   64   62
+lower (even)       60   64   65   65   64   60   55
+lower (odd)        57   64   69   62   64   60   59
+BPM               120 ─────────┤100 ───────────────
+~~~
+
+| Semitones | n | Original (dB) | +1/12 cycle (dB) | Selected (dB) | Max interval error (cent) |
+|---|---:|---:|---:|---:|---:|
+| 3 | 48 | 0.247 | 0.228 | 0.243 | 0.36 |
+| 4 | 32 | 0.273 | 0.262 | 0.272 | 0.25 |
+| 7 | 32 | 0.517 | 0.568 | 0.458 | 0.27 |
+
+**日本語**　同期した3・4・7半音の二声に限定した任意モードです。上の判定に加え、母音ごとに打ち消しが1 dB、干渉偏差のRMSが0.5 dBを超える場合は、その指標が元より悪化する候補を除きます。各母音に測定可能な40 ms窓が必要です。表は母音ごとの干渉偏差のRMSを音程別に平均し、中央30 msで推定した音程差の最大絶対誤差を併記しています。16組中3組で候補を採用。残る13組は元の音です。試聴は `6-compact-preview/compare.wav` が採用例、`3-compact-preview/compare.wav` が見送り例です。聴感は未評価です。
+
+**English** · Optional mode for aligned pairs separated by 3, 4 or 7 semitones. In addition to the checks above, reject any worsening beyond 1 dB cancellation or 0.5 dB RMS deviation per vowel. Each vowel needs a usable 40 ms window. The table averages per-vowel interference RMS by interval and reports maximum absolute interval error estimated over the central 30 ms. Three of 16 pairs used the alternative. Thirteen kept the original. Compare accepted 6-compact and rejected 3-compact in their preview folders. Listening is pending.
+
+**Español** · Modo opcional para voces sincronizadas a 3, 4 o 7 semitonos. Además de los controles anteriores, se rechaza cualquier empeoramiento por vocal que supere 1 dB de cancelación o 0,5 dB de desviación RMS. Cada vocal requiere una ventana útil de 40 ms. La tabla promedia la desviación RMS por vocal según el intervalo e indica el error absoluto máximo estimado en los 30 ms centrales. Tres de 16 pares usaron la alternativa y 13 conservaron el original. Compare 6-compact, aceptado, y 3-compact, descartado. Falta la escucha.
+
+**简体中文**　可选模式仅适用于相差 3、4 或 7 个半音的同步声部。除上述检查外，若某个元音的抵消量超过 1 dB 或干扰偏差的均方根超过 0.5 dB，且该指标比原版更差，则拒绝候选。每个元音需有可测的 40 ms 窗口。表中按音程汇总各元音干扰偏差均方根的平均值，并列出中央 30 ms 估算的最大音程绝对误差。16 组中 3 组采用候选，13 组保留原音。可对比采用的 6-compact 与未采用的 3-compact。尚未听评。
