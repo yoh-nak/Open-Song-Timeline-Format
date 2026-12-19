@@ -2506,6 +2506,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     release = max(release, round(RATE*.024*strength))
         rest_taper = min(144, (swell_end-swell_start)//2) if rest_blend else 0
         taper_depth = _ease(2*rest_blend)
+        if (caps.get("restEdge") and symbol in vowels and last_gate+1 < len(events)
+                and events[last_gate+1]["startFrame"] > swell_end):
+            # The vocal tract resets at silence even when the phrase fade
+            # is already deep. Keep its residual from ending on a step.
+            rest_taper = min(RATE*3//1000, max(1, (swell_end-swell_start)//2))
+            taper_depth = 1.
         soften = soft_end and ending and symbol in vowels and ending >= RATE//20
         release_weight = 1. if soften else 0.
         exhale = 0
@@ -4195,7 +4201,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-even-hold/1",
                     evenHoldAttack=True)
     if args.short_rest:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest2/1", restEdge=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(
                         PHRASE_END+FULL_REST, caps["timing"]["lookaheadFrames"])))
     if args.brief_gap_release:

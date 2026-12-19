@@ -362,6 +362,8 @@
 
 [短い休符 / Short rests / Pausas breves / 短停顿](short-rest.md)
 
+[休符直前の波形 / Waveform before silence / Onda antes del silencio / 休止前波形](check_rest_edge.py)
+
 [持続音の強弱 / Held vowel dynamics / Dinámica de vocales sostenidas / 持续元音力度](phrase-join.md)
 
 [持続音のビブラート / Continuous vibrato / Vibrato continuo / 连续颤音](vibrato-join.md)

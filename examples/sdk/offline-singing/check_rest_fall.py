@@ -9,7 +9,7 @@ from negotiate import _mix_pcm, _mix_plan, _plan_voice, _project_score, exchange
 from reuse import render
 
 
-def check_edit():
+def check_edit(gap=96):
     lead = FULL+FLAGS+MARK+["--close-reattack", "--brief-reattack", "--reattack=a.lead.4", "--reattack-core"]
     engines = [(cmd, mapping(cmd)[0]) for cmd in (lead, FULL+FLAGS)]
 
@@ -24,17 +24,17 @@ def check_edit():
         return saved, _mix_pcm(_mix_plan(jobs), results), modes
 
     old, baseline, _ = mix(0)
-    changed, edited, modes = mix(96, old)
+    changed, edited, modes = mix(gap, old)
     print(modes, flush=True)
     # A moved phoneme invalidates the lead checkpoints.
     assert modes == ["full", "reused"]
-    fresh, reference, _ = mix(96)
+    fresh, reference, _ = mix(gap)
     assert changed == fresh and edited == reference and edited != baseline
     assert old[1][1] == changed[1][1]
-    retuned, partial, modes = mix(96, changed, -5)
+    retuned, partial, modes = mix(gap, changed, -5)
     print(modes, flush=True)
     assert modes == ["partial", "reused"]
-    fresh, reference, _ = mix(96, interval=-5)
+    fresh, reference, _ = mix(gap, interval=-5)
     assert retuned == fresh and partial == reference and partial != edited
     edge = 114000-old[0][0]["pcm"]["startFrame"]
     assert old[0][1][2*edge:2*(edge+1812)] != changed[0][1][2*edge:2*(edge+1812)]

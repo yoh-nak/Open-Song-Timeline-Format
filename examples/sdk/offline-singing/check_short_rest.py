@@ -58,8 +58,11 @@ def verify(root):
         a, b = db(before, stop), db(after, stop)
         print(label, a, b, "last sample", before[stop-1], after[stop-1], flush=True)
         results[label] = dict(controlDbfs=a, restDbfs=b, gapFrames=start-stop)
-        if ticks in (0, 240):
+        if ticks == 0:
             assert before == after
+        elif ticks == 240:
+            assert before[:stop-144] == after[:stop-144] and a == b
+            assert after[stop-1] == 0
         else:
             assert b > a+2 and after[stop-1] == 0
             for i in (1, 2):
