@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingDuetBursts": {
+    "branch": "develop",
+    "verifiedCommit": "abc5d7ab532ee087ebbebd45ef466f3c5a98a974",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_preview.py --stop-bursts",
+    "guide": "examples/sdk/offline-singing/duet-bursts.md",
+    "checks": "check_duet_bursts.py, standalone preview, check_vowel_preview.py, repeat WAV identity, guide links. Edited lower take and preview matched fresh output.",
+    "result": "Japanese/Spanish duet, three of six releases per lead corrected. First 5 ms deviation from independent powers -1.529 to -0.562 dB before, within 0.001 dB after. No listening, external engine or real-time evaluation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_duet_bursts.py bursts-demo then test overlapping nasal onsets"
+  },
   "offlineSingingHarmonyPhase": {
     "branch": "develop",
     "verifiedCommit": "98a71f474e9c58846ac87b1baa14c30442c18305",
