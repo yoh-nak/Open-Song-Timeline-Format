@@ -2224,6 +2224,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # zero inside this vowel, without adding samples in the gap.
                 rest_taper = min(RATE//200, max(1, (stop-start)//2))
                 taper_depth = 1.
+                if caps.get("briefGapRelease") and gap < RATE*.040 and swell_start == start:
+                    following = events[ordinal+1]
+                    phrase = phrase_ids.get(event["unit_id"])
+                    if (phrase and phrase == phrase_ids.get(following["unit_id"])
+                            and event.get("namespace") is None and following.get("namespace") is None
+                            and following["alphabet"] == "ipa" and following["symbol"] in ("m", "n", "s")
+                            and following["symbol"] in caps["supportedIPA"] and curve is None
+                            and following["resolvedNoteId"] != note["id"]
+                            and following["endFrame"] == notes[following["resolvedNoteId"]]["startFrame"]):
+                        # Keep two periods for the final voiced decay and leave
+                        # the existing five-ms residual taper inside this gate.
+                        hz = 440*2**((note["midi"]-69)/12)
+                        short = min(release, max(RATE*.010, 2*RATE/hz))
+                        release -= round((release-short)*(1-_ease(gap/(RATE*.040))))
                 if caps.get("gradualRelease") and swell_start == start:
                     # Use the vowel duration, independent of any short-rest
                     # adjustment to the length of the phrase envelope.
@@ -3380,6 +3394,8 @@ if __name__ == "__main__":
                         help="continue vibrato across uncurved held notes of one lyric unit")
     parser.add_argument("--phrase-join", action="store_true",
                         help="shape a held vowel as one swell across connected notes")
+    parser.add_argument("--brief-gap-release", action="store_true",
+                        help="retain voicing closer to short in-phrase rests before m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
     parser.add_argument("--nasal-reentry", action="store_true",
@@ -3399,6 +3415,8 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry and not args.vowel_entry:
         parser.error("--rest-entry requires --vowel-entry")
+    if args.brief_gap_release and not (args.short_rest and args.breath_release and args.rest_dynamics):
+        parser.error("--brief-gap-release requires --short-rest, --breath-release and --rest-dynamics")
     if args.short_rest and not args.phrase_dynamics:
         parser.error("--short-rest requires --phrase-dynamics")
     if args.phrase_join and not (args.phrase_dynamics and args.legato):
@@ -3713,6 +3731,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(
                         PHRASE_END+FULL_REST, caps["timing"]["lookaheadFrames"])))
+    if args.brief_gap_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefgap/1",
+                    briefGapRelease=True)
     if args.gradual_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-gradualrelease/1",
                     gradualRelease=True)

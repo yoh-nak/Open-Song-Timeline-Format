@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[短い休符の前の母音 / Brief gaps / Pausas breves / 短休止](bilingual-gaps.md)
+
 [Example](check_repeated_s.py) · [Engine](continuous.py) · [Vowel onset](s-onset-level.md) · [Index](README.md)
 
 ~~~powershell
