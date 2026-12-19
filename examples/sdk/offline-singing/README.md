@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[短い音節 / Short syllables / Sílabas breves / 短音节](brief-reattack.md)
+
 [歌手と狭母音 / Close vowels by singer / Vocales cerradas / 闭元音与歌手](close-reattack.md)
 
 [移動後の音量 / Slide level / Nivel tras el salto / 滑音后的音量](slide-landing.md)

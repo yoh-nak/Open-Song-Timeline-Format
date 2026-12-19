@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[短い音節 / Short syllables / Sílabas breves / 短音节](brief-reattack.md)
+
 [Engine](continuous.py) · [Example](check_close_reattack.py) · [Mapped vowels](reattack-support.md) · [Index](README.md)
 
 ~~~powershell

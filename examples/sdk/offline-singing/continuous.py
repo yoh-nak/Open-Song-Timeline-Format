@@ -332,14 +332,14 @@ def _slide_half(cents, wide):
     return REENTRY_HALF+round(REENTRY_HALF*_ease((abs(cents)-200)/1000))
 
 
-def _can_repeat(left, right, notes, *, close_pair=False):
+def _can_repeat(left, right, notes, *, close_pair=False, minimum=RATE//10):
     """A selected second syllable must start on a new, contiguous note."""
     boundary = left["endFrame"]
     return (right["startFrame"] == boundary and left["unit_id"] != right["unit_id"]
             and right["alphabet"] == "ipa" and (close_pair or right["symbol"] == left["symbol"])
             and left.get("namespace") is None and right.get("namespace") is None
-            and boundary - left["startFrame"] >= RATE//10
-            and right["endFrame"] - boundary >= RATE//10
+            and boundary - left["startFrame"] >= minimum
+            and right["endFrame"] - boundary >= minimum
             and notes[left["resolvedNoteId"]]["endFrame"] == boundary
             and notes[right["resolvedNoteId"]]["startFrame"] == boundary)
 
@@ -1567,6 +1567,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     vowel_blend = state_format.endswith("+vowel-blend/1")
     state_format = state_format.removesuffix("+vowel-blend/1")
     wide_slide = caps.get("wideReentrySlide", False)
+    brief_repeat = state_format.endswith("+brief-reattack/1")
+    state_format = state_format.removesuffix("+brief-reattack/1")
     reentry_slide = state_format.endswith("+reentry-slide/1")
     state_format = state_format.removesuffix("+reentry-slide/1")
     breath_variation = state_format.endswith("+breath-variation/1")
@@ -1748,6 +1750,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         codec = struct.Struct(codec.format + "h")
         initial += bytes(2)
         reset += bytes(2)
+    if brief_repeat:
+        # Store the shorter vowel duration for symmetric pitch ramps after resume.
+        repeat_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "H")
+        initial += bytes(2)
+        reset += bytes(2)
     if mora_link:
         # Restore nasal damping even if the request starts at the stop.
         mora_index = len(codec.unpack(initial)) - 10
@@ -1918,6 +1926,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Entry byte: 0 connected, 1 after silence, 2 selected rearticulation.
         repeat_in = entry and history[4] == 2
         repeat_out = False
+        out_room = RATE//10
+        in_room = history[repeat_index] if brief_repeat and repeat_in else RATE//10
+        if not RATE//20 <= in_room <= RATE//10:
+            raise ValueError("invalid reattack duration")
         hold_in = entry and history[4] >= 3
         if hold_in:
             _, rise_frames, rise_depth = _hold_shape(history[4], even_hold)
@@ -2206,11 +2218,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                               and following["symbol"] in vowels and source[0] < 400
                               and vowels[following["symbol"]][0] < 400
                               and event["alphabet"] == "ipa")
-                repeat_out = _can_repeat(event, following, notes, close_pair=close_pair)
+                minimum = RATE//20 if brief_repeat and close_pair else RATE//10
+                repeat_out = _can_repeat(event, following, notes, close_pair=close_pair, minimum=minimum)
+                if brief_repeat and repeat_out:
+                    out_room = min(out_room, stop-start, following["endFrame"]-stop)
                 if reentry_slide and repeat_out and curve is None:
                     right_note = notes[following["resolvedNoteId"]]
                     delta = right_note["midi"]-note["midi"]
-                    half = _slide_half(100*delta, wide_slide)
+                    half = min(out_room//2, _slide_half(100*delta, wide_slide))
                     if (right_note["id"] not in curves and 0 < abs(delta) <= 12
                             and note["startFrame"] <= stop-half
                             and right_note["endFrame"] >= stop+half):
@@ -2376,7 +2391,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Ease into the full handoff as both vowels gain room. The
                 # old 100 ms gate remains available for earlier engine IDs.
                 room = min(stop-start, right["endFrame"]-stop)
-                graded = caps.get("shortHandoff") or (caps.get("briefSlide") and glide)
+                graded = (caps.get("shortHandoff") or (caps.get("briefSlide") and glide)
+                          or (brief_repeat and repeat_out))
                 handoff = _brief_fraction(room) if graded else float(room >= RATE//10)
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
@@ -2635,8 +2651,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     initial_weight = _ease((160-initial_above)/80.)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
-        out_half = _slide_half(outgoing, wide_slide)
-        in_half = _slide_half(incoming_cents, wide_slide)
+        out_half = min(out_room//2, _slide_half(outgoing, wide_slide))
+        in_half = min(in_room//2, _slide_half(incoming_cents, wide_slide))
+        fall_repeat = out_room*24//100
+        rise_repeat = in_room*32//100
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -3213,10 +3231,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample *= 1 - fall_depth*_ease((frame-stop+fall_frames)/fall_frames)
             if hold_in and frame < start+rise_frames:
                 sample *= (1-rise_depth) + rise_depth*_ease((frame-start)/rise_frames)
-            if repeat_out and frame >= stop-1152:
-                sample *= 1 - .66*_ease((frame-stop+1152)/1152)
-            if repeat_in and frame < start+1536:
-                sample *= .34 + .66*_ease((frame-start)/1536)
+            if repeat_out and frame >= stop-fall_repeat:
+                sample *= 1 - .66*_ease((frame-stop+fall_repeat)/fall_repeat)
+            if repeat_in and frame < start+rise_repeat:
+                sample *= .34 + .66*_ease((frame-start)/rise_repeat)
             if rest_taper and frame >= swell_end-rest_taper:
                 # Taper residual filter energy inside the gate, never into the rest.
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
@@ -3450,6 +3468,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[arrival_index] = bend_arrival
         if reentry_slide:
             history[reentry_index] = outgoing
+        if brief_repeat:
+            history[repeat_index] = out_room if repeat_out else 0
         if mora_link:
             history[mora_index] = int(nasal_out)
         if tune_carry:
@@ -3589,6 +3609,8 @@ if __name__ == "__main__":
                         help="scale a marked hold pulse down between 100 and 50 ms")
     parser.add_argument("--hold-attack", action="append", default=[], metavar="EVENT_ID",
                         help="lightly rearticulate an incoming same-pitch vowel within a held lyric")
+    parser.add_argument("--brief-reattack", action="store_true",
+                        help="fit a marked close-vowel attack to gates of at least 50 ms")
     parser.add_argument("--close-reattack", action="store_true",
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
@@ -3946,6 +3968,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.brief_reattack and not (args.close_reattack and args.reentry_slide):
+        parser.error("--brief-reattack requires --close-reattack and --reentry-slide")
     if args.close_reattack and not args.reattack_support:
         parser.error("--close-reattack requires --reattack-support")
     if args.reattack_support and not (args.curve_join and args.reattack):
@@ -4311,6 +4335,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-reentryslide/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
+    if args.brief_reattack:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/1"))
     if args.slide_landing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-slidelanding/1", slideLanding=True)
     if args.wide_reentry_slide:
