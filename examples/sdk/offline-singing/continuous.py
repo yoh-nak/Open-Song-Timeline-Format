@@ -248,6 +248,11 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
             # Keep a short approach as the ordinary slide takes over.
             # Increasing the gate must never shorten the pitch ramp.
             regular = max(regular, round(min(length, RATE//100)*_front_fraction(available)))
+            if arrival and cents > 0 and b["id"] in curves:
+                # Let a rising pickup use the final third of the shorter
+                # vowel. Fade in the extra time above the 10 ms approach.
+                weight = _ease((available-.030*RATE)/(.010*RATE))
+                regular += round((length-regular)*weight)
         length = regular
         if length <= 0:
             return 0, 0
@@ -5769,7 +5774,7 @@ if __name__ == "__main__":
         caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE//10, ahead)))
     if args.vowel_arrival:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelarrival/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelarrival2/1",
                     vowelArrival=True)
     if args.carry_arrival:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-carryarrival/1",

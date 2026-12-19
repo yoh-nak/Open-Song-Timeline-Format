@@ -16,6 +16,28 @@ py -3 examples/sdk/offline-singing/check_connected_lines.py connected-lines
 
 `lines.ostf` · 104 → 84 → 72 → 96 → 66 BPM · 2 × 21 notes · mono s16le per voice · start 24923 + 359812 frames + 480 tail
 
+## /e/ → /o/ ↑
+
+[Short rises / 短い上行 / Ascensos breves / 短上行](check_rising_curves.py) · `-vowelarrival2/1`
+
+```powershell
+py -3 examples/sdk/offline-singing/check_rising_curves.py rising-curves
+```
+
+| /e/ → /o/ · +718 ¢ | A → B (max ¢/sample) |
+|---|---:|
+| 40 ms | 2.2437 → 1.6828 |
+| 50 ms | 2.2437 → 1.3462 |
+| 62.5 ms | 2.1540 → 1.0770 |
+
+**JA** 上行時は短い方の母音の最後の3分の1まで滑音を延ばせます。30〜40 msで徐々に適用します。上のコマンドは同じ環境変数で新しいフォルダーに出力します。ここでの A は旧版の滑音長を再現し、B は新版です。例は `extended-7.wav`。3・7半音、始点±18セントの24例で最大変化が約25〜50%縮小し、100 msの8例は同一でした。境界±25 msを2.5 ms刻みで測った20 ms RMSの最低値と両端の小さい方との差は最大1.4443 dBから1.4547 dBへ増加しました。音量と聴感は改善を確認できていません。
+
+**EN** Rising slides can use the final third of the shorter vowel, phased in across 30–40 ms. Use the same environment and a fresh folder. Here A reconstructs the old duration and B uses the new one, e.g. `extended-7.wav`. Across 24 rises of 3 or 7 semitones with ±18 cent offsets, peak steps fell by about 25–50%. Eight 100 ms controls were identical. The worst 20 ms RMS dip below the quieter endpoint grew from 1.4443 to 1.4547 dB (±25 ms, 2.5 ms spacing). Level and perceptual improvement remain unproven.
+
+**ES** El ascenso puede ocupar el último tercio de la vocal más corta, con aplicación gradual entre 30 y 40 ms. Use el mismo entorno y una carpeta nueva. Aquí A reproduce la duración anterior y B usa la nueva. En 24 ascensos de 3 o 7 semitonos con ±18 cents, el salto máximo bajó un 25–50% aproximadamente. Ocho controles de 100 ms fueron idénticos. La caída máxima de RMS de 20 ms respecto al extremo más bajo aumentó de 1,4443 a 1,4547 dB (±25 ms cada 2,5 ms). No se ha demostrado una mejora de nivel ni de percepción.
+
+**ZH** 上行滑音可使用较短元音的最后三分之一，在 30–40 ms 之间逐渐启用。沿用相同环境，使用新文件夹。此处 A 重现旧时长，B 使用新时长。24 个上行 3 或 7 个半音、起点偏移 ±18 音分的样例中，最大步长约减少 25–50%。8 个 100 ms 对照完全一致。在边界前后 25 ms 每隔 2.5 ms 测量 20 ms RMS，相对两端较低值的最大下降从 1.4443 增至 1.4547 dB。音量及听感改善尚未证实。
+
 ## ja
 
 「あおい」の「お」に書いた音程へ、直前の「あ」から滑らかに移る例です。A は `--phrase-v3`、B はさらに `--vowel-arrival` を指定します。別音節の異なる IPA 母音がノート境界で接し、前音にカーブがなく、次の線形カーブが境界から始まる場合に限り、前音の末尾で最大1オクターブ移動します。次のカーブはそのままです。
