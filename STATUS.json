@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPalatalILevel": {
+    "branch": "develop",
+    "verifiedCommit": "6989281caee818c4aff668f289f2cad418433fa7",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --palatal-i-level",
+    "guide": "examples/sdk/offline-singing/palatal-i-level.md",
+    "checks": "48 kHz Japanese duet, 120/100/80 BPM. Explicit /çi/ lower onset excess 1.882 to 0.639 dB, lead unchanged. Eight excerpt pitches, two resumes, partial lower edit and repeated WAVs checked. Listening, other palatal consonants, external engines, conversion and real-time behavior unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_palatal_i_level.py sky-demo then check short /i/ after other palatal releases."
+  },
   "offlineSingingPhraseV1": {
     "branch": "develop",
     "verifiedCommit": "1b605ef08d1db2b4164b7396983ba74176e74eac",
