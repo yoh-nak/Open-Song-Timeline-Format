@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 「sí」から「ou」に下がるフレーズ
+
+develop の d8aa35f35 で [先行歌詞を含む比較](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で1〜2半音下降するときに基音の補強を維持。check_back_arrival.py、check_back_step.py が通過。両設定で短母音補正を明示し、48組中12組の入りが改善、36組は同一。戻りは最大0.420 dB悪化。双方で途中再開と差分ミックスが一致。聴感、外部製品、リアルタイムは未検証。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_back_arrival.py arrival-demo` を実行し、前後の音程差が異なるフレーズで戻り際と母音の区別を調べる。
+
 ## 短い「ou」で音程が動くときの移行
 
 develop の ef730d2d8 で [比較音声の生成例](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で /i/ と /u/ の短い音程移行を補う。check_back_step.py、check_back_join.py、check_front_step.py が通過。2設定で計72組の両境界の変動幅合計が縮小。部分合成と全体再合成のミックスは一致。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_back_step.py back-step-demo` を実行し、片側の揺れが増える例をフレーズ全体で調べる。
