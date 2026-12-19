@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPasito": {
+    "branch": "develop",
+    "verifiedCommit": "4cd1430bfe2bb0059c26c476fdf4081b4905e87a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --bent-air-level",
+    "guide": "examples/sdk/offline-singing/pasito.md",
+    "checks": "Japanese/Spanish at 48 kHz, 120 to 100 BPM inside first pa. Six returning bends (46320 glottal frames per singer assignment) within 0.001 cent before and after swapping singers. Five attacks softened, one unchanged. Six resumes, curve-only partial edit and repeated lead/duet WAVs matched. Listening, external engines, conversion and real-time behavior unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_pasito.py pasito-demo then check rising and falling bends through sustained vowels."
+  },
   "offlineSingingLittleStar": {
     "branch": "develop",
     "verifiedCommit": "30f6c68e34308675a3f47a3cd469fd0065a594fa",
