@@ -4,6 +4,8 @@
 
 [日西混在の二重唱 · Japanese/Spanish duet · Dúo japonés/español · 日西双语二重唱](phrase-v6.md)
 
+[高音のブラインド試聴 · Blind high-register trials · Pruebas a ciegas del registro agudo · 高音区盲听](blind-ni.md)
+
 [ユニゾンの打ち消し · Unison cancellation · Cancelación al unísono · 齐唱抵消](unison-recovery.md)
 
 [長音と語尾 · Sustains and releases · Notas sostenidas y finales · 长音与收尾](phrase-v5.md)

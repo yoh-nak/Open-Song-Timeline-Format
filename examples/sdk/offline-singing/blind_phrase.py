@@ -95,7 +95,7 @@ def take(folder, part):
     return samples(previous(folder, int(part == "lower"))[1])
 
 
-def blind(root, seed, *, cases=None, reader=take):
+def blind(root, seed, *, cases=None, reader=take, controls=frozenset()):
     rng = random.Random(seed)
     cases = list(cases) if cases is not None else [
         ("extended", "lead"), ("compact", "lead"),
@@ -103,8 +103,15 @@ def blind(root, seed, *, cases=None, reader=take):
     if not cases or len(cases) % 2:
         raise ValueError("balanced listening requires an even number of pairs")
     rng.shuffle(cases)
-    swaps = [False, True] * (len(cases)//2)
+    if len(controls) % 2 or any(cases.count(case) != 1 for case in controls):
+        raise ValueError("controls must be an even subset of the trials")
+    swaps = [False, True] * ((len(cases)-len(controls))//2)
     rng.shuffle(swaps)
+    if controls:
+        null_swaps = [False, True] * (len(controls)//2)
+        rng.shuffle(null_swaps)
+        active_swaps = swaps
+        swaps = [null_swaps.pop() if case in controls else active_swaps.pop() for case in cases]
     folder = root / "listen"
     folder.mkdir()
     key, sheet = [], []
@@ -120,7 +127,9 @@ def blind(root, seed, *, cases=None, reader=take):
             y = [round(v*scale) for v in x]
             assert abs(rms(y)-target) < 1 and max(map(abs, y)) < 32767
             clips.append(struct.pack(f"<{len(y)}h", *y))
-        assert clips[0] != clips[1]
+        control = (profile, part) in controls
+        if (clips[0] == clips[1]) != control or (control and pair[0] != pair[1]):
+            raise ValueError("unexpected identical or different comparison clips")
         name = f"{number:02}.wav"
         with wave.open(str(folder / name), "wb") as out:
             out.setparams((1, 2, 48000, 0, "NONE", "NONE"))

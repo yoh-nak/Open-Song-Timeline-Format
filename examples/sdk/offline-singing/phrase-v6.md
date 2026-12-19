@@ -282,6 +282,8 @@ Español · Se prepara antes la resonancia de /i/ aguda y se reduce la aportaci�
 
 ## --ni-range
 
+[フレーズ全体のブラインド試聴 · Blind full phrases · Frases a ciegas · 完整乐句盲听](blind-ni.md)
+
 [Upper register test](check_ni_range.py) · A = `--ni-balance` with its prerequisites · B = A + `--ni-range`
 
 ```powershell

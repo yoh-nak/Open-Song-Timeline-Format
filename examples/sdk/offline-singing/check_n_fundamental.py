@@ -16,8 +16,7 @@ def take(args):
     prepare(args, ("--balanced-breath", "--m-closure"), ("--n-fundamental",))
 
 
-def generate(root, render_pair=take, *, top=81):
-    root.mkdir(parents=True)
+def scores(top):
     data = json.loads(score(False))
     lyrics = data["lyrics"]
     lyrics["phrases"][-1]["text"] = "ni mano、あの愛"
@@ -32,9 +31,16 @@ def generate(root, render_pair=take, *, top=81):
         onset["symbol"] = "n"
         note = next(n for n in clip["notes"] if n["id"] == onset["noteId"])
         note["pitch"] = top-v
-    (root/"love.ostf").write_bytes(encode(data))
+    source = encode(data)
     note["pitch"] = top+1
-    (root/"edit.ostf").write_bytes(encode(data))
+    return source, encode(data)
+
+
+def generate(root, render_pair=take, *, top=81):
+    root.mkdir(parents=True)
+    source, edit = scores(top)
+    (root/"love.ostf").write_bytes(source)
+    (root/"edit.ostf").write_bytes(edit)
     with ProcessPoolExecutor(max_workers=2) as pool:
         for pair in (("old", "new"), ("old-swap", "new-swap"), ("partial", "fresh")):
             list(pool.map(render_pair, [(root, label) for label in pair]))

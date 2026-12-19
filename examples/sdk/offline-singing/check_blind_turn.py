@@ -19,7 +19,7 @@ from continuous import PROFILES, render
 from reuse import previous
 
 
-def check_page(root, cases=CASES):
+def check_page(root, cases=CASES, *, frames=209280):
     html = (root / "compare.html").read_text(encoding="utf-8")
     data = json.loads(html.split('id="trials">', 1)[1].split("</script>", 1)[0])
     sheet = json.loads((root / "listen/responses.json").read_bytes())
@@ -27,11 +27,12 @@ def check_page(root, cases=CASES):
     for item, response in zip(data, sheet, strict=True):
         assert set(item) == {"A", "B", "response"} and item["response"] == response
         with wave.open(str(root / "listen" / response["file"]), "rb") as pair:
-            for side, at in (("A", 0), ("B", 233280)):
+            length = frames if isinstance(frames, int) else frames[response["file"]]
+            for side, at in (("A", 0), ("B", length+24000)):
                 pair.setpos(at)
                 with wave.open(io.BytesIO(base64.b64decode(item[side])), "rb") as clip:
-                    assert clip.getparams()[:4] == (1, 2, 48000, 209280)
-                    assert clip.readframes(209280) == pair.readframes(209280)
+                    assert clip.getparams()[:4] == (1, 2, 48000, length)
+                    assert clip.readframes(length) == pair.readframes(length)
 
 
 def verify(root):
