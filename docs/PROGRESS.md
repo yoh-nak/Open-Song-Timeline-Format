@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 主旋律を前に出す試聴
+
+develop 2a114e432daf025097678e6b60abe0095414eda7 の[二声試聴](../examples/sdk/offline-singing/first-hearing.md)。3度と5度の16組で112母音中21か所を調整。下声の超過量は対象母音の中央で平均1.59→0.40 dB、冒頭20 msで2.84→1.76 dB。91母音、子音と末尾の保護区間は同一。無音・独自名前空間・短音の除外、比較音量、既定と追加のCLIを確認。短い区間で段差が増える例あり。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_lead_focus.py harmony focus-next` で鼻音後の1・5 ms段差を調べる。
+
 ## 長短3度と完全5度の二声試聴
 
 develop 5124f65d2a00934a96b50693f8ec0bc503d4b39f の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。日西16組112母音で下声を1/12周期ずらした候補を比較。3組採用、13組は原音を維持。完全5度の干渉偏差RMS平均は原音0.517、一律変更0.568、選択後0.458 dB。母音中央の音程差の最大絶対誤差は約0.36セント。単独実行、既定モードの3度拒否、下声1音編集の差分ミックス一致を確認。聴感・任意和声・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_thirds_fifths.py harmony-next` で下降時の声部間の音量を調べる。

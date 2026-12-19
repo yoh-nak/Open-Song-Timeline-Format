@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLeadFocus": {
+    "branch": "develop",
+    "verifiedCommit": "2a114e432daf025097678e6b60abe0095414eda7",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/octave_preview.py --lead-focus, check_lead_focus.py and first-hearing.md",
+    "checks": "16 thirds/fifths pairs, 21 adjusted and 91 unchanged vowels. Mean lower excess on adjusted bodies 1.59 to 0.40 dB. Exact consonants and protected tails, RMS comparisons, quiet and private guards, default and optional CLI checked. Some short level steps grow. No listening, external or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_lead_focus.py harmony focus-next then compare 1 and 5 ms onset steps for nasal-to-vowel transitions."
+  },
   "offlineSingingThirdsFifths": {
     "branch": "develop",
     "verifiedCommit": "5124f65d2a00934a96b50693f8ec0bc503d4b39f",
