@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_na_attack.py) · [Engine](continuous.py) · [Score](wave-lines.md) · [Index](README.md)
+[Short rests](check_short_na.py) · [Example](check_na_attack.py) · [Engine](continuous.py) · [Score](wave-lines.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
@@ -39,7 +39,8 @@ La nueva carpeta contiene el archivo OSTF y pares WAV igualados en RMS. Compare 
 
 ~~~text
 --na-attack requires --nasal-n --rest-entry --nasal-blend
-rest      ≤ 80 ms → 0%     ≥ 100 ms → 100% (also song start)
+rest      ≤ 40 ms → 0%     ≥ 100 ms → 100% (also song start)
+scale     × (1 − nasal_attack / 3 dB)
 duration  ≤ 30 ms → 0%     ≥ 50 ms → 100%
 Δ dB = RMS(/a/ 10…90 ms) − RMS(/n/ 10 ms…end−15 ms), before WAV matching
                  line 1           line 2
@@ -48,3 +49,29 @@ compact lower    0.16 → 2.30      0.49 → 2.53
 extended lead    0.18 → 2.35      0.19 → 2.22
 extended lower   0.09 → 2.23      0.44 → 2.48
 ~~~
+
+## 短い休符 / Short rests / Pausas breves / 短休止
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_short_na.py short-na-demo
+~~~
+
+~~~text
+short-na.ostf · 125 BPM · 48 kHz · na × 7
+rest (ms)          —    120    120    120    120     80     90
+/n/ (ms)          30     35     40     45     50     40     40
+Δ dB = RMS(/a/ 10…90 ms) − RMS(/n/ 6 ms…end−10 ms)
+compact lead    0.99   1.15   1.38   1.76   1.89   1.07   1.15
+compact lower   1.65   1.31   1.49   2.03   2.47   1.19   1.27
+extended lead   1.34   1.52   1.77   2.10   2.24   1.47   1.55
+extended lower  1.50   1.20   1.54   2.01   2.47   1.24   1.32
+~~~
+
+比較WAVの最後の2音を前半（無効）と後半（有効）で聴き比べる。naattack2 は40〜100 msの休符で補正を徐々に増やし、既存の鼻音補正分を差し引く。旧版の開始点は80 ms。再合成時は新しいエンジンIDを使う。
+
+Compare the last two notes in each half of the WAV (off, then on). The naattack2 engine ID replaces naattack. The ramp now starts at 40 ms instead of 80 ms, reaches full strength at 100 ms and accounts for existing nasal attenuation.
+
+Compare las dos últimas notas de cada mitad del WAV (sin ajuste y con él). El identificador naattack2 sustituye a naattack. La transición empieza a los 40 ms en lugar de 80 ms, llega al máximo a los 100 ms y descuenta la atenuación nasal existente.
+
+比较 WAV 前后两段的最后两个音（先关闭，后开启）。引擎标识由 naattack 更新为 naattack2。渐变起点从 80 毫秒提前到 40 毫秒，在 100 毫秒达到最大值，并扣除已有的鼻音衰减。

@@ -2316,7 +2316,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         na_depth = 0.
         if (caps.get("naAttack") and nasal_mix and opening and symbol == "n"
                 and next_symbol == "a" and curve is None and event.get("namespace") is None):
-            na_depth = (2.5*_ease((history[gap_index]-RATE*.080)/(RATE*.020))
+            # The short-rest envelope fades from 65 to 100 ms. Fill only
+            # its remaining headroom, including for a short /n/ where
+            # nasal_attack is already zero.
+            recovery = _ease((history[gap_index]-RATE*.040)/(RATE*.060))
+            na_depth = (2.5*recovery*(1.-nasal_attack/3.)
                         *_ease((stop-start-RATE*.030)/(RATE*.020)))
         balance_release = nasal_mix and opening and caps.get("nasalBalance")
         if balance_release:
@@ -3884,7 +3888,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
     if args.na_attack:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-naattack/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-naattack2/1",
                     naAttack=True)
     if args.nasal_reentry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalreentry/1",
