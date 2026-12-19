@@ -1,4 +1,11 @@
 {
+  "offlineSingingPlainZ": {
+    "branch": "develop",
+    "verifiedCommit": "4ad8b8e92ca815a1f79546cd797b06ed724f883e",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-anticipation +z-curve/3, check_z_curve.py, check_early_z.py, check_plain_z.py and phrase-v7.md. Optional example.",
+    "checks": "Eight renders. check_plain_z.py --verify passed after separating automatic vibrato from steady pitch. Two assignments, 10 lengths, curve insertion partial/full equality, checkpoint replay, six vibrato probes. Legacy check_early_z.py --verify, links and diff passed. No listening, external engine, conversion or realtime tests.",
+    "next": "py -3 examples/sdk/offline-singing/check_plain_z.py OUT --verify then measure phrase-wide voiced joins and level changes."
+  },
   "offlineSingingEarlyZ": {
     "branch": "develop",
     "verifiedCommit": "0a5ded1329d71766dde45fa5d08b1d8cc1bd5c12",

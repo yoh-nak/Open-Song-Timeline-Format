@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 4ad8b8e92 · カーブなしの短い /z/
+
+OSTF 6.0.0 offline-singing/0.2 [--z-anticipation 第2版](../examples/sdk/offline-singing/phrase-v7.md)。カーブなしの12.5 msで声帯音源の最大隣接差が700から0.911 centに低下。日仏二声8レンダー、配役交換、カーブ追加後の部分合成と全体の一致、10種類の長さ、旧状態の再開を確認。母音を一定音程とした初回検査は自動ビブラートで失敗。開始前2地点と開始後6地点を分けて再検証し合格。聴感、外部エンジン、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_plain_z.py OUT --verify` 後にフレーズ全体で有声音の接続と音量変化を測る。
+
 ### 2026-12-20 · develop · 0a5ded132 · 母音から短い /z/ への移行
 
 OSTF 6.0.0 offline-singing/0.2 [--z-anticipation](../examples/sdk/offline-singing/phrase-v7.md) を接続例に追加。到着音にカーブを指定した12.5 msの /z/ で、声帯音源の最大隣接差が1.662から0.866 centに低下。日仏二声8レンダー、配役交換、部分合成と全体の一致、1～1153フレームの8条件、直前のカーブ保護、25 ms回帰を確認。試聴、外部エンジン、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_early_z.py OUT --verify` 後に両音ともカーブのない条件を測る。
