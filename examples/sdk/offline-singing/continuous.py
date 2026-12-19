@@ -3571,6 +3571,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         exhale = 0
         breath_tail = 0.
         terminal_depth = 0.
+        breath_fade = 0.
         close_tail = 0.
         if (caps.get("closeTail") and close_support and ending and ordinal+1 == len(events)
                 and symbol in ("i", "u", "ɯ") and curve is None and event.get("namespace") is None
@@ -3593,6 +3594,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 exhale = min(RATE*60//1000, ending, (stop-start)//2)
                 air_share = .78*terminal_depth
                 release_seed = _friction_seed(initial_seed, stop-exhale)
+                if (caps.get("breathFade") and curve is None and start == swell_start == note["startFrame"]
+                        and not (hold_in or repeat_in or close_tail)):
+                    breath_fade = _ease((stop-start-.400*RATE)/(.300*RATE))
         if (caps.get("breathRelease") and symbol in vowels and ending and last_gate == ordinal
                 and stop == swell_end and ordinal+1 < len(events)):
             gap = events[ordinal+1]["startFrame"]-stop
@@ -4272,6 +4276,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Breath pressure can outlast the last periodic pulse.
                     pressure_span = (.013-.008*close_tail)*RATE
                     air_drive += (.55+.25*close_tail)*(1-excitation)*_ease((stop-1-frame)/pressure_span)
+                    if breath_fade:
+                        # Let the periodic source recede before the air pressure.
+                        # Both still use the original tract, noise and gate.
+                        relax = breath_fade*_ease((frame-stop+exhale)/exhale)
+                        pulse *= 1-.54*relax
+                        air_drive += relax*(.24*excitation+.34*(1-excitation)*_ease((stop-1-frame)/(.008*RATE)))
                 if breath_tail:
                     # Let periodic drive recede before the last breath. Keep the
                     # existing noise clock and taper pressure inside the gate.
@@ -5381,6 +5391,8 @@ if __name__ == "__main__":
                         help="shape contiguous singing, held vowels and phrase endings")
     parser.add_argument("--gradual-release", action="store_true",
                         help="ease pre-rest softening and aspiration over 60 to 140 ms vowels")
+    parser.add_argument("--breath-fade", action="store_true",
+                        help="let voicing recede before the final breath on sustained vowels")
     parser.add_argument("--final-breath", action="store_true",
                         help="ease the last vowel of the voice into aspiration inside its gate")
     parser.add_argument("--breath-release", action="store_true",
@@ -6024,6 +6036,8 @@ if __name__ == "__main__":
         parser.error("--vowel-entry requires --phrase-dynamics")
     if args.gradual_release and not args.breath_release:
         parser.error("--gradual-release requires --breath-release")
+    if args.breath_fade and not args.final_breath:
+        parser.error("--breath-fade requires --final-breath")
     if args.final_breath and not args.breath_release:
         parser.error("--final-breath requires --breath-release")
     if args.breath_release and not args.soft_ending:
@@ -6199,6 +6213,8 @@ if __name__ == "__main__":
                     gradualRelease=True)
     if args.final_breath:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-finalair/1", finalBreath=True)
+    if args.breath_fade:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-breathfade/1", breathFade=True)
     if args.breath_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathrelease/1",
                     breathRelease=True)

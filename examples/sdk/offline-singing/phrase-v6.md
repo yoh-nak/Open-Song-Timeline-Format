@@ -99,6 +99,31 @@ py -3 examples/sdk/offline-singing/check_phrase_v6.py bird --verify
 - es · En vocales independientes de más de 800 ms, la entrada del vibrato depende de la duración. La tabla mide el tiempo hasta que el tono local estimado del PCM se aleja más de dos cents de la nota. La fase original se recupera a los 660 ms. Se respetan las curvas y velocidades explícitas. RMS igualado, anterior → 0,5 s → nuevo. Escucha pendiente.
 - zh · 超过800毫秒的独立元音按时长调整颤音起点。表中是从元音开始到局部 PCM 音高估计首次偏离目标音高超过2音分的时间。脉冲相位在660毫秒时回到原值。显式音高曲线和颤音速度优先。均方根匹配，旧版 → 0.5秒 → 新版。尚未试听。
 
+## --breath-fade
+
+[A/B script](check_breath_fade.py) · A = `--phrase-v6 --timed-vibrato --final-breath` · B = A + `--breath-fade`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_breath_fade.py OUT
+py -3 examples/sdk/offline-singing/check_breath_fade.py OUT --verify
+```
+
+`OUT/{0,0-swap,5,5-swap}/{duet,extended,compact}-ab.wav` · RMS matched A → 0.5 s → B · `OUT/levels.json`
+
+| Final /o/ · last 10 ms before gate · 8 stems | A (dBFS) | B (dBFS) |
+| --- | --- | --- |
+| PCM RMS | −34.77 … −33.24 | −40.94 … −38.00 |
+| RMS of PCM minus render with release air muted | −52.50 … −49.72 | −48.63 … −46.00 |
+
+日本語 · 「青」の /o/ で最後の60 msに声の振動を弱め、息を残す。音符全体を占める曲末母音で400 msから700 msまで効果を徐々に増やす。指定ピッチカーブは保持。日西二声の原調と5半音上で歌手を交換して測定。差分には声道処理も含む。自然さは未試聴。
+
+English · Voicing recedes over the last 60 ms of /o/ in 青. Strength ramps from 400 to 700 ms on eligible whole-note terminal vowels. Written curves bypass it. Japanese/Spanish duet at original pitch and +5 semitones with both assignments. The muting difference includes tract processing. Listening pending.
+
+Español · La voz pierde fuerza en los últimos 60 ms de /o/ en 青 y queda el aire. El efecto aumenta de 400 a 700 ms en vocales finales que ocupan toda la nota. Se respetan las curvas escritas. Dúo japonés y español en tono original y +5 semitonos con ambas asignaciones. La diferencia incluye el tracto vocal. Audición pendiente.
+
+简体中文 · 青 的末尾 /o/ 在最后 60 ms 逐渐减弱声带振动并保留气息。符合条件且占满音符的末尾元音在 400 至 700 ms 之间逐渐增加效果。保留手写音高曲线。日西双声部在原调和升高五个半音后交换歌手测试。差值包含声道处理。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。
