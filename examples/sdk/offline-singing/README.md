@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[きみとちいさなほし / A little star / Una estrellita / 一颗小星星](little-star.md)
+
 [き・ち・し / Ki, chi, shi / Ki, chi, shi / き、ち、し](ki-chi-shi.md)
 
 [「ひ」の強弱 / Level of /çi/ / Intensidad de «ひ» / 「ひ」的力度](palatal-i-level.md)

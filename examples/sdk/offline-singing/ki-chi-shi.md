@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[きみとちいさなほし / A little star / Una estrellita / 一颗小星星](little-star.md)
+
 [Example](check_ki_chi_shi.py) · [Engine](continuous.py) · [ひ](palatal-i-level.md) · [Index](README.md)
 
 ~~~powershell
