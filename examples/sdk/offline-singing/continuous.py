@@ -2350,9 +2350,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     match = (plain_pair and distinct and next_note["id"] not in curves
                              and (note["midi"] == next_note["midi"] or (
                                  caps.get("slideHandoff") and glide)))
+                    # A marked repeated vowel has a separate amplitude dip.
+                    # Share only its support filter when absolute pitch meets.
+                    repeat_support = repeat_out and caps.get("reattackSupport")
+                    if repeat_support and curve is None and next_note["id"] not in curves:
+                        match = note["midi"] == next_note["midi"]
                     if (next_note["startFrame"] == stop and right["endFrame"] <= next_note["endFrame"]
                             and (match or (join_curves and _matching_pitch(
-                                note, next_note, curves, plain_vowel and distinct)))):
+                                note, next_note, curves, plain_vowel and (distinct or repeat_support))))):
                         close_end = right["endFrame"]
                         if distinct:
                             carry_fraction = handoff
@@ -3531,6 +3536,8 @@ if __name__ == "__main__":
                         help="scale a marked hold pulse down between 100 and 50 ms")
     parser.add_argument("--hold-attack", action="append", default=[], metavar="EVENT_ID",
                         help="lightly rearticulate an incoming same-pitch vowel within a held lyric")
+    parser.add_argument("--reattack-support", action="store_true",
+                        help="retain close-vowel resonance under a pitch-matched marked reattack")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
@@ -3884,6 +3891,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.reattack_support and not (args.curve_join and args.reattack):
+        parser.error("--reattack-support requires --curve-join and --reattack")
     if args.reentry_slide and not args.reattack:
         parser.error("--reentry-slide requires --reattack")
     if args.reattack and (not args.vowel_entry or not all(args.reattack)):
@@ -4359,6 +4368,8 @@ if __name__ == "__main__":
                     shortCloseSupport=True)
         if args.close_join:
             caps["shortHandoff"] = True
+    if args.reattack_support:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatres/1", reattackSupport=True)
     if args.curve_join:
         suffix = "-curveblend5/1" if args.vowel_blend else "-curvejoin5/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,

@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[同じ母音への置換 / Mapped vowels / Vocales aproximadas / 元音替代](reattack-support.md)
+
 [Engine](continuous.py) · [Example](check_curve_vibrato_exit.py) · [Entry](curve-vibrato-entry.md) · [Index](README.md)
 
 ~~~powershell
