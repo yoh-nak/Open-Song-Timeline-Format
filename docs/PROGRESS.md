@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 短い /s/ に続く母音と休符
+
+develop 591b9d345 の [比較例](../examples/sdk/offline-singing/s-onset-level.md) で check_brief_s_onset.py と check_s_onset_level.py が通過。3音源と5母音、休符0、4、30 msの抜粋で母音長30、50 msの90条件で入りの音量差が縮小。90 msの45条件はPCM一致。「かさ」の休符追加は主旋律全体を再合成し、2音目の移調は部分合成で全体合成と一致。コーラス再利用、無音、途中再開を確認。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_s_onset.py brief-entry-next を基準に反復音節を含むフレーズの音量と音程を調べる。
+
 ## 「かさ」と「かざ」の短い子音
 
 develop 05b217944 の [比較例](../examples/sdk/offline-singing/fricative-z.md) で check_brief_s.py と check_sibilant.py が通過。任意の --brief-s で12.5 msの /s/ が Extended で−26.41→−24.71 dBFS。3音源で母音のPCM、途中再開、歌詞変更後の差分ミックスが一致。基本周波数成分の差を確認、聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_s.py brief-s-next を基準に後続母音と休符を変えて検証する。

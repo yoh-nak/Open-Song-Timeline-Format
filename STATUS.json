@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBriefSOnset": {
+    "branch": "develop",
+    "verifiedCommit": "591b9d345cf1388ce30ce2ea980dc81b6250d9d3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --brief-s with --s-onset-level, check_brief_s_onset.py and s-onset-level.md",
+    "checks": "check_brief_s_onset.py and check_s_onset_level.py passed. 90 reduced entry rises, 45 identical controls. Silence, resume and pitch-edit mix verified. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_s_onset.py brief-entry-next then check level continuity and pitch over repeated syllables in a phrase."
+  },
   "offlineSingingBriefS": {
     "branch": "develop",
     "verifiedCommit": "05b2179441e175c4cd5e5d8d2e3d0bf57e594887",
