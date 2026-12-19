@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 曲末の長母音で声の振動を息より先に弱める
+
+develop `4b51df06648eb1c2a1dece9f1538b2294f817b86` · OSTF 6.0.0 offline-singing/0.2 · [再現手順](../examples/sdk/offline-singing/phrase-v6.md)。日西二声、原調と5半音上、歌手交換で8本を測定。/o/ の最後の10 msは各声部で4.29〜6.48 dB低下。息を消した合成との差は3.72〜3.87 dB増加。位相、雑音列、末尾60 msより前のPCMと短い休みを保持。480フレームの余韻、途中再開、400 msと指定カーブの対照、部分更新と全再合成の一致を確認。音量を合わせた比較12本を生成。聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_breath_fade.py OUT --verify` の末尾を使い、他の母音と後続無音の影響を測る。
+
 ## 2026-12-20 · 長さに応じてビブラートの入りを変える
 
 develop ca67db0f5046f0fa98eb2999d281fb79805c2fd4 · OSTF 6.0.0 offline-singing/0.2

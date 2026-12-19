@@ -1,4 +1,11 @@
 {
+  "offlineSingingBreathFade": {
+    "branch": "develop",
+    "verifiedCommit": "4b51df06648eb1c2a1dece9f1538b2294f817b86",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --breath-fade, check_breath_fade.py and phrase-v6.md. Optional example only.",
+    "checks": "Generated and verified eight stems, 12 RMS matched WAV comparisons, phase and noise readouts, 480-frame tail, short rest, 400 ms and written curve controls, resumed PCM and partial/reused vs fresh equality. CLI dependency, links and staged diff checked. Listening, external engines and realtime untested.",
+    "next": "Run check_breath_fade.py OUT --verify and compare final /i/ /u/ /a/ with /o/ using the same state and a padded voice."
+  },
   "offlineSingingTimedVibrato": {
     "branch": "develop",
     "verifiedCommit": "ca67db0f5046f0fa98eb2999d281fb79805c2fd4",
