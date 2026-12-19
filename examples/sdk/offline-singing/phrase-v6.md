@@ -48,6 +48,23 @@ py -3 examples/sdk/offline-singing/check_phrase_v6.py bird --verify
 - es · En /i/ breves y agudas, la resonancia entra antes y se refuerza menos en el centro. La tabla compara la mitad central con los primeros 10 ms. Los fragmentos ire aíslan la melodía. El nivel de la consonante siguiente varió menos de 0,06 dB. Se fijó el estado inicial en las pruebas aisladas. No se probó la transposición completa.
 - zh · 短促高音 /i/ 的共鸣提前，中段增强减弱。表中比较元音中间一半与最初10毫秒的电平。ire 为主旋律片段。后续辅音的电平变化小于0.06 dB。单音测试固定了起始状态，尚未测试整曲移调。
 
+## iré · +3 / +4 / +5 · --upper-i
+
+[A/B](check_high_i.py) · `py -3 examples/sdk/offline-singing/check_high_i.py high-i`
+
+| iré · lead · MIDI 75–77 × 2 · max | --phrase-v6 --close-support --front-i | + --upper-i |
+| --- | ---: | ---: |
+| RMS [25%, 75%) − [0, 10 ms) | 8.182 dB | 5.034 dB |
+| Δ RMS / 10 ms · −10…+50 ms · hop 1 ms | 4.225 dB | 3.779 dB |
+| RMS [0, 10 ms) − [−10, 0 ms) | 1.174 dB | 2.123 dB |
+
+`bird-3.ostf` → `3/duet-ab.wav` · `bird-4.ostf` → `4/duet-ab.wav` · `bird-5.ostf` → `5/duet-ab.wav` · `5-swap/duet-ab.wav` · `upper-i.json`
+
+- ja · 両声部の全ノートを移調。高音の /i/ で共鳴を早めつつ、立ち上がりを複数の周期に分散します。主旋律の6例で移動窓の最大上昇は縮小しましたが、境界に固定した窓の最大上昇は増えました。下声部の MIDI 74 では冒頭と中央の差が約0.1 dB拡大。各比較は音量を合わせた旧版→0.5秒→新版です。未試聴です。
+- en · Both voices are transposed throughout. Resonance builds earlier over several cycles. The maximum sliding rise fell in all six lead entries, but the maximum step measured exactly at the boundary grew. The lower voice at MIDI 74 gained about 0.1 dB of onset-to-body contrast. RMS-matched old → 0.5 s → new. Listening pending.
+- es · Se transportan todas las notas de ambas voces. La resonancia entra antes a lo largo de varios ciclos. Bajó la subida máxima móvil en las seis entradas principales, pero aumentó el máximo justo en el límite. En la voz inferior a MIDI 74 la diferencia entre inicio y centro aumentó unos 0,1 dB. RMS igualado, anterior → 0,5 s → nuevo. Escucha pendiente.
+- zh · 两个声部的全部音符一起移调。共鸣提前并分几个周期增强。主旋律六例的滑动窗口最大升幅均减小，但固定在边界处的最大升幅增大。低声部 MIDI 74 的起音与中段差值增加约0.1 dB。均方根匹配，旧版 → 0.5秒 → 新版。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

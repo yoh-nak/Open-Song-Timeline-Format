@@ -3795,11 +3795,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Stay clear of air attacks, held runs and the high-register
             # harmonics that already carry the vowel near F2.
             front_i = 0.
+            upper_i = 0.
             if (caps.get("frontI") and symbol == "i" and curve is None and not (air_in or breath)
                     and start == close_start == note["startFrame"] and stop == close_end
                     and not (hold_in or repeat_in) and event.get("namespace") is None):
                 fundamental_i = 440*2**((note["midi"]-69)/12)
-                front_i = (_ease((fundamental_i-425.)/65.)*_ease((665.-fundamental_i)/85.)
+                ceiling = 790. if caps.get("upperI") else 665.
+                if caps.get("upperI"):
+                    # Spread the opening over more cycles in the upper
+                    # register to avoid moving the step to the boundary.
+                    upper_i = _ease((fundamental_i-580.)/45.)
+                front_i = (_ease((fundamental_i-425.)/65.)*_ease((ceiling-fundamental_i)/85.)
                            *_ease((run_frames-RATE*.050)/(RATE*.030))
                            *_ease((RATE*.240-run_frames)/(RATE*.080)))
             short_close = caps.get("shortCloseSupport") and run_frames < RATE//10
@@ -4549,9 +4555,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     support_ramp += strength*(brief_ramp-ramp)
                 attack_ramp = support_ramp
                 if front_i:
-                    attack_ramp *= 1-.72*front_i
+                    attack_ramp *= 1-(.72-.45*upper_i)*front_i
                     support_ramp *= 1-.38*front_i
-                    depth *= 1-.18*front_i
+                    depth *= 1-(.18+.09*upper_i)*front_i
                 if entry_support and frame-close_start < support_ramp:
                     # Let the high fundamental emerge through the onset air.
                     # Preserve the breath clock and the release slope.
@@ -4565,6 +4571,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if close_tail:
                     support_ramp -= close_tail*(support_ramp-.021*RATE)
                 envelope = _ease(min((frame-close_start)/attack_ramp, (close_end-1-frame)/support_ramp))
+                if upper_i and frame-close_start < attack_ramp:
+                    envelope += front_i*upper_i*(math.sqrt(envelope)-envelope)
                 # Retain the upper resonances as the power follower reacts to F0.
                 upper = .7*z1 + .4*w1
                 if close_target is not None and blend_vowels and frame >= stop-transition:
@@ -5530,6 +5538,8 @@ if __name__ == "__main__":
                         help="scale high close-vowel support to short sung vowel runs")
     parser.add_argument("--fricative-level", action="store_true",
                         help="reduce high i attack level changes caused by the length of s or ɕ")
+    parser.add_argument("--upper-i", action="store_true",
+                        help="extend --front-i resonance timing into the upper register")
     parser.add_argument("--front-i", action="store_true",
                         help="bring high short i resonance forward with --close-support")
     parser.add_argument("--close-support", action="store_true",
@@ -5747,6 +5757,8 @@ if __name__ == "__main__":
         parser.error("--high-join requires --high-vowels and --legato")
     if args.fricative_level and not (args.close_support and (args.sibilant or args.fricative_sh)):
         parser.error("--fricative-level requires --close-support and either --sibilant or --fricative-sh")
+    if args.upper_i and not args.front_i:
+        parser.error("--upper-i requires --front-i")
     if args.front_i and not args.close_support:
         parser.error("--front-i requires --close-support")
     if args.short_close_support and not args.close_support:
@@ -6524,6 +6536,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix, closeSupport=True)
     if args.front_i:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fronti/1", frontI=True)
+    if args.upper_i:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-upperi/1", upperI=True)
     if args.short_close_support:
         suffix = "-shortclose2/1" if args.close_join else "-shortclose/1"
         if args.close_join and args.vowel_blend:
