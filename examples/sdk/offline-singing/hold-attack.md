@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[短い伸ばし音 / Short holds / Notas breves / 短延音](short-hold.md)
+
 [Example](check_hold_attack.py) · [Engine](continuous.py) · [Preview](unison_balance.py) · [Score](phrase-holds.md) · [Index](README.md)
 
 ~~~powershell
