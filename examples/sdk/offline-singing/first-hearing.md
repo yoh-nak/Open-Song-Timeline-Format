@@ -236,3 +236,33 @@ BPM               120 ─────────┤100 ────────
 **Español** · Modo opcional para voces sincronizadas a 3, 4 o 7 semitonos. Además de los controles anteriores, se rechaza cualquier empeoramiento por vocal que supere 1 dB de cancelación o 0,5 dB de desviación RMS. Cada vocal requiere una ventana útil de 40 ms. La tabla promedia la desviación RMS por vocal según el intervalo e indica el error absoluto máximo estimado en los 30 ms centrales. Tres de 16 pares usaron la alternativa y 13 conservaron el original. Compare 6-compact, aceptado, y 3-compact, descartado. Falta la escucha.
 
 **简体中文**　可选模式仅适用于相差 3、4 或 7 个半音的同步声部。除上述检查外，若某个元音的抵消量超过 1 dB 或干扰偏差的均方根超过 0.5 dB，且该指标比原版更差，则拒绝候选。每个元音需有可测的 40 ms 窗口。表中按音程汇总各元音干扰偏差均方根的平均值，并列出中央 30 ms 估算的最大音程绝对误差。16 组中 3 组采用候选，13 组保留原音。可对比采用的 6-compact 与未采用的 3-compact。尚未听评。
+
+### 主旋律を前に出す試聴 / Lead focus / Realce de la melodía / 突出主唱
+
+[Preview host](octave_preview.py) · [PCM checks](check_lead_focus.py) · `selection.json` → `leadFocus[]`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/octave_preview.py --thirds-fifths --lead-focus harmony/6-extended harmony/6-extended-shift lead-preview
+python examples/sdk/offline-singing/check_lead_focus.py harmony focus
+~~~
+
+~~~text
+lower       vowel onset                 release         end
+            | 2 ms | fade in → trim → fade out | 20 ms |
+phrase end                                     | 45 ms |
+lead        ────────────────────────────────────────────
+~~~
+
+| Lower − lead, dB · n = 21 | Mean before | Mean after | Max before | Max after |
+|---|---:|---:|---:|---:|
+| First 20 ms | 2.84 | 1.76 | 5.80 | 4.16 |
+| Body | 1.59 | 0.40 | 2.94 | 0.77 |
+
+**日本語**　上の3度・5度の素材を使います。位相選択後に `--lead-focus` を付けた試聴では、母音の最初の20 msと末尾20 ms（休符前・句末は45 ms）を除いた区間で下声が0.75 dBを超えて強いとき、下声のみ最大3 dB抑えます。100 ms未満の母音、測定区間40 ms未満、子音と末尾は保護します。`selected.wav` は従来のミックス、`focused.wav` は補正後、`focus-compare.wav` は両者のRMSをそろえた比較です。16組112母音のうち21か所で変化し91か所は同一でした。冒頭の差は残り、短い区間の音量変化が増える例もあります。聞き取りやすさは未評価です。
+
+**English** · Use the thirds/fifths folders above. After phase selection, optional `--lead-focus` trims only the lower voice by up to 3 dB when it exceeds the lead by over 0.75 dB in the body. Exclude the first 20 ms and last 20 ms (45 ms before rests or at phrase end) from measurement. Preserve consonants, releases, vowels under 100 ms and bodies under 40 ms. `selected.wav` retains the original mix, `focused.wav` adds the trim and `focus-compare.wav` matches their RMS. Of 112 vowels across 16 pairs, 21 changed and 91 stayed identical. Onset differences remain and some short level steps increase. Intelligibility is untested.
+
+**Español** · Use las carpetas de terceras y quintas. Tras elegir la fase, `--lead-focus` atenúa hasta 3 dB la voz inferior si supera la principal en más de 0,75 dB en el cuerpo de la vocal. La medición excluye los primeros y últimos 20 ms (45 ms al final o antes de una pausa). Se conservan consonantes, finales, vocales menores de 100 ms y cuerpos menores de 40 ms. `selected.wav` conserva la mezcla, `focused.wav` aplica la atenuación y `focus-compare.wav` iguala el RMS de ambas. De 112 vocales en 16 pares, cambiaron 21 y 91 quedaron iguales. Persisten diferencias al inicio y algunos saltos breves aumentan. Falta evaluar la inteligibilidad.
+
+**简体中文**　使用上面的三度与五度素材。选定相位后，若元音主体的下声部比主唱高出 0.75 dB 以上，可选的 `--lead-focus` 将下声部最多衰减 3 dB。测量时排除开头 20 ms 及末尾 20 ms（休止前或句末为 45 ms）。保留辅音、尾音、短于 100 ms 的元音和主体不足 40 ms 的元音。`selected.wav` 为原混音，`focused.wav` 为调整版，`focus-compare.wav` 为匹配 RMS 的对比。16 组 112 个元音中 21 处改变，91 处相同。起音仍有差异，部分短时电平差增大。可懂度尚未听评。

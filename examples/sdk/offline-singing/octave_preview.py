@@ -1,5 +1,6 @@
 """Choose a whole lower take for two aligned, offline voices at octaves or alternating thirds and fifths."""
 import json
+import math
 from pathlib import Path
 import struct
 import sys
@@ -7,7 +8,7 @@ import wave
 
 from check_palatal_flow import compare, samples
 from check_pulse_phase import measure
-from duet_preview import VOWELS
+from duet_preview import VOWELS, vowel_mask
 from reuse import previous
 from unison_balance import band_levels, band_shift
 from unison_mix import settings
@@ -150,13 +151,76 @@ def search(base, render_lower):
     return folder, trials
 
 
-def save(base, candidate, output, *, harmony=False):
+def relative_db(lead, lower, start, stop):
+    powers = [sum(v*v for v in x[start:stop]) for x in (lead, lower)]
+    if min(powers) < (stop-start)*100**2:
+        return None
+    return 10*math.log10(powers[1]/powers[0])
+
+
+def focus(jobs, lead, lower):
+    """Optional lead-forward monitor mix. Never edit either source stem."""
+    def ease(t):
+        u = min(1., max(0., t))
+        return u*u*(3-2*u)
+
+    origin = jobs[0]["pcm"]["startFrame"]
+    masks = [vowel_mask(job, len(lead)) for job in jobs]
+    adjusted = list(lower)
+    rows = []
+    phones = jobs[0]["phonemes"]
+    for k, p in enumerate(phones):
+        a, b = p["startFrame"]-origin, p["endFrame"]-origin
+        if b-a < 4800 or any(mask.find(b"\0", a, b) >= 0 for mask in masks):
+            continue
+        # Preserve the release into a rest and the final breath. Keep at
+        # least 40 ms of reference away from the onset and release.
+        final = k+1 == len(phones) or phones[k+1]["startFrame"] > p["endFrame"]
+        stop = b-(2160 if final else 960)
+        start = a+960
+        if stop-start < 1920:
+            continue
+        body = relative_db(lead, lower, start, stop)
+        head = relative_db(lead, lower, a, start)
+        if body is None or head is None or body <= .75:
+            continue
+        # No gain chasing within the vowel. One static trim with an optional
+        # extra onset reduction, both limited to 3 dB together.
+        trim = min(3., body)*ease((body-.75)/.75)
+        onset = min(3., max(0., head-.5)*.85)*ease((body-.75)/.75)
+        for i in range(a+96, stop):
+            depth = onset+(trim-onset)*ease((i-a-576)/960)
+            depth *= ease((i-a-96)/480)*ease((stop-1-i)/1200)
+            adjusted[i] = round(lower[i]*10**(-depth/20))
+        rows.append(dict(phonemeId=p["id"], startFrame=a+96+origin, endFrame=stop+origin,
+                         bodyDb=body, afterDb=relative_db(lead, adjusted, start, stop),
+                         headDb=head, afterHeadDb=relative_db(lead, adjusted, a, start),
+                         trimDb=trim, onsetTrimDb=onset))
+    return adjusted, rows
+
+
+def write_mix(path, x):
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams((1, 2, 48000, 0, "NONE", "NONE"))
+        stream.writeframes(struct.pack(f"<{len(x)}h", *x))
+
+
+def save(base, candidate, output, *, harmony=False, lead_focus=False):
     mixes, report = select(base, candidate, harmony=harmony)
     output.mkdir(parents=True, exist_ok=False)
     x = mixes[report["selected"]]
-    with wave.open(str(output/"selected.wav"), "wb") as stream:
-        stream.setparams((1, 2, 48000, 0, "NONE", "NONE"))
-        stream.writeframes(struct.pack(f"<{len(x)}h", *x))
+    write_mix(output/"selected.wav", x)
+    if lead_focus:
+        folder = candidate if report["selected"] else base
+        a, b = [previous(folder, k) for k in range(2)]
+        if (a[0]["requestId"] != report["lead"]
+                or b[0]["requestId"] != report["takes"][report["selected"]]["requestId"]):
+            raise ValueError("stems changed after phase selection")
+        lead = samples(a[1])
+        low, report["leadFocus"] = focus((a[0], b[0]), lead, samples(b[1]))
+        focused = [(u+v)//2 for u, v in zip(lead, low, strict=True)]
+        write_mix(output/"focused.wav", focused)
+        compare(output/"focus-compare.wav", (x, focused))
     compare(output/"compare.wav", mixes)
     (output/"selection.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     return report
@@ -167,7 +231,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--thirds-fifths", action="store_true",
                         help="accept aligned minor/major thirds and perfect fifths instead of octaves")
+    parser.add_argument("--lead-focus", action="store_true",
+                        help="also preview gentle lower-voice attenuation on dominant vowels")
     for key in ("base", "candidate", "output"):
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
-    save(args.base, args.candidate, args.output, harmony=args.thirds_fifths)
+    save(args.base, args.candidate, args.output, harmony=args.thirds_fifths, lead_focus=args.lead_focus)
