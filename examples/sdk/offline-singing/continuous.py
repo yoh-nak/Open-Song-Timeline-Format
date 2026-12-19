@@ -1835,6 +1835,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    nasal_core = state_format.endswith("+nasal-core/1")
+    state_format = state_format.removesuffix("+nasal-core/1")
     carry_detail = caps.get("carryDetail", False)
     deep_carry = state_format.endswith("+upper-carry/2")
     state_format = state_format.removesuffix("+upper-carry/2")
@@ -1964,6 +1966,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     if palatal:
         # Store whether the vowel starts from a palatal constriction.
         palatal_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
+    if nasal_core:
+        # The next gate may be the first event of a resumed request.
+        core_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "B")
         initial += bytes(1)
         if entry:
@@ -3026,6 +3035,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if close_support:
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             run_frames = close_end-close_start
+            core_advance = 0.
+            if (nasal_core and history[core_index] and symbol in ("ɯ", "u")
+                    and start == close_start == note["startFrame"] and curve is None
+                    and event.get("namespace") is None):
+                core_advance = .48*_ease((note["midi"]-69)/5.)*_ease((stop-start-.060*RATE)/(.040*RATE))
             entry_support = (air_weight*_ease((source[1]-1200)/500.)
                              if onset and caps.get("voicedEntry") else 0.)
             after_sh = sh_entry and history[palatal_index] == 2 and symbol == "i"
@@ -3724,6 +3738,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             mixed = swept_upper + blend_amount*(mixed-swept_upper)
                         upper = mixed if carry_fraction == 1 else upper+carry_fraction*(mixed-upper)
                 correction = 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
+                if core_advance and frame-start < attack_ramp:
+                    # Bring in F0 earlier without advancing the upper formants.
+                    early = _ease((frame-start)/(attack_ramp*(1-core_advance)))
+                    correction += 3.4*depth*lift*(early-envelope)*.42*close_low1
                 if overlap and hz > 900:
                     mix = carry_fraction*blend_amount*_ease((hz-900)/80.)
                     left = _ease((out_center-hz+90)/140.)*(.42*outgoing1 + .30*upper)
@@ -4190,6 +4208,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if depth:
                     _tap_cut(audio, stop-origin-room, room, depth)
                     history[tail_index] = depth
+        if nasal_core:
+            history[core_index] = int(nasal_mix and opening and symbol == "m"
+                                      and next_symbol in ("ɯ", "u") and curve is None
+                                      and event.get("namespace") is None and stop == note["startFrame"]
+                                      and following["startFrame"] == stop and following["unit_id"] == event["unit_id"]
+                                      and following["resolvedNoteId"] == note["id"])
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -4504,6 +4528,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--nasal-core", action="store_true",
+                        help="bring in high ɯ/u fundamentals earlier after m")
     parser.add_argument("--close-tail", action="store_true",
                         help="coordinate high final i/u/ɯ resonance and breath decay")
     parser.add_argument("--smooth-cadence", action="store_true",
@@ -4563,6 +4589,8 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.nasal_core and not (args.close_support and args.nasal_m and args.nasal_blend):
+        parser.error("--nasal-core requires --close-support, --nasal-m and --nasal-blend")
     if args.close_tail and not (args.close_support and args.final_breath):
         parser.error("--close-tail requires --close-support and --final-breath")
     if args.smooth_cadence and args.vibrato_join:
@@ -5537,6 +5565,9 @@ if __name__ == "__main__":
     if args.fricative_level:
         caps = dict(caps, fricativeLevel=True,
                     engineId=caps["engineId"].removesuffix("/1") + "-friclevel/1")
+    if args.nasal_core:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcore/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nasal-core/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
