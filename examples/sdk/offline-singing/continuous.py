@@ -3036,6 +3036,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             run_frames = close_end-close_start
             core_advance = 0.
+            core_dry = core_wet = 0.
             if (nasal_core and history[core_index] and symbol in ("ɯ", "u")
                     and start == close_start == note["startFrame"] and curve is None
                     and event.get("namespace") is None):
@@ -3741,7 +3742,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if core_advance and frame-start < attack_ramp:
                     # Bring in F0 earlier without advancing the upper formants.
                     early = _ease((frame-start)/(attack_ramp*(1-core_advance)))
-                    correction += 3.4*depth*lift*(early-envelope)*.42*close_low1
+                    extra = 3.4*depth*lift*(early-envelope)*.42*close_low1
+                    # Compare the same tract with and without the early fundamental.
+                    # Both followers start at the vowel, including on checkpoint resume.
+                    dry = sample+correction
+                    wet = dry+extra
+                    core_dry += (dry*dry-core_dry)/192
+                    core_wet += (wet*wet-core_wet)/192
+                    trim = min(.35, max(0., 1-math.sqrt((core_dry+1e-9)/(core_wet+1e-9))))
+                    edge = _ease(min(frame-start, attack_ramp-(frame-start))/(.005*RATE))
+                    correction += extra-.8*edge*trim*wet
                 if overlap and hz > 900:
                     mix = carry_fraction*blend_amount*_ease((hz-900)/80.)
                     left = _ease((out_center-hz+90)/140.)*(.42*outgoing1 + .30*upper)
@@ -5566,7 +5576,7 @@ if __name__ == "__main__":
         caps = dict(caps, fricativeLevel=True,
                     engineId=caps["engineId"].removesuffix("/1") + "-friclevel/1")
     if args.nasal_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcore/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcore2/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nasal-core/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:

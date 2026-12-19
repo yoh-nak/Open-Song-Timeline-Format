@@ -2,11 +2,12 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_nasal_core.py) · [Engine](continuous.py) · [Release](close-tail.md) · [Index](README.md)
+[Example](check_nasal_core.py) · [A4–A5](check_nasal_register.py) · [Engine](continuous.py) · [Release](close-tail.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_nasal_core.py nasal-demo
+python examples/sdk/offline-singing/check_nasal_register.py register-demo
 ~~~
 
 ~~~text
@@ -14,6 +15,9 @@ mi mano、なみやむ · D5 · 48 kHz mono · RMS matched
 A = --phrase-v2 --breath-tail --smooth-cadence --close-support --final-breath --close-tail
 B = A + --nasal-core
 nasal-demo/{extended,compact-unrounded,compact}.wav   A → 0.5 s → B
+
+register-demo/register.csv   MIDI 69–81 × 3 · 20 ms RMS · Hann H1–H4
+register-demo/{75,77}/native-mapped.wav   B /ɯ/ → 0.5 s → B /u/
 
 frame     48960       50400     50880     51360     51840
           |    m      |  ɯ or u                         …
@@ -24,36 +28,44 @@ F0 ramp B             |---------------| 15.6 ms
 
 | D5 | IPA | F0 0–10 ms (dBFS) | F0 10–20 ms (dBFS) | Δ RMS 0–10 ms (dB) |
 |---|---|---:|---:|---:|
-| extended | ɯ | −23.77 → −19.87 | −15.62 → −11.53 | +0.22 |
-| compact-unrounded | ɯ | −20.60 → −18.35 | −15.60 → −11.43 | +0.63 |
-| compact | ɯ → u | −18.54 → −15.52 | −12.03 → −9.05 | +1.57 |
+| extended | ɯ | −23.77 → −20.02 | −15.62 → −12.16 | +0.10 |
+| compact-unrounded | ɯ | −20.60 → −18.64 | −15.60 → −12.67 | +0.38 |
+| compact | ɯ → u | −18.54 → −16.31 | −12.03 → −10.70 | +0.78 |
 
-`--nasal-core` · requires `--nasal-m --nasal-blend --close-support` · `stateFormat` + `+nasal-core/1` · `engineId` suffix `-nasalcore/1`
+`--nasal-core` · requires `--nasal-m --nasal-blend --close-support` · `stateFormat` + `+nasal-core/1` · `engineId` suffix `-nasalcore2/1`
 
 <a id="ja"></a>
 ## 日本語
 
 「む」の先行する /m/ に続き、同じノートの頭で /ɯ/ または /u/ の基音を早く立ち上げます。ピッチカーブのない母音で、A4からD5、60から100ミリ秒にかけて補正を強めます。表は指定音高の成分を10ミリ秒ずつ測った値です。A4と子音の波形、声帯パルスの位相は一致しました。母音から再開しても全体合成と一致します。
 
-compact の代替には日本語用の明示マップを使います。最初の20ミリ秒で測った第3倍音と第2倍音の比は、原音と代替音の間で10.55 dBから9.83 dBの差になりました。聴き分けや自然さは未評価です。
+compact の代替には日本語用の明示マップを使います。最初の20ミリ秒で測った第3倍音と第2倍音の比は、原音と代替音の間で10.55 dBから10.66 dBの差になりました。聴き分けや自然さは未評価です。
+
+基音を早める前後のパワーを時定数約4ミリ秒で追い、増加分を抑えます。13音×3条件で、母音冒頭20ミリ秒の RMS 変化は最大0.66 dBでした。別途ハン窓で測ると、D♯5での原音と代替音の差は H3/H2 で0.44 dB、H4/H2 で−7.89 dBです。
 
 <a id="en"></a>
 ## English
 
 After an anticipated /m/, bring in the fundamental of /ɯ/ or /u/ earlier at the same note’s onset. For unbent vowels the effect grows from A4 to D5 and from 60 to 100 ms. The table projects the scored frequency over 10 ms windows. A4 audio, consonant samples and pulse phase matched. Resuming at the vowel reproduced the full render’s suffix.
 
-Compact uses an explicit Japanese map. The difference in H3/H2 between native and mapped vowels over the first 20 ms narrowed from 10.55 to 9.83 dB. Perceived distinction and naturalness remain untested.
+Compact uses an explicit Japanese map. The difference in H3/H2 between native and mapped vowels over the first 20 ms changed from 10.55 to 10.66 dB. Perceived distinction and naturalness remain untested.
+
+Two power followers with a roughly 4 ms time constant limit the added energy. Across 13 notes and three routes, the first 20 ms changed by at most 0.66 dB RMS. A separate Hann-window measurement at D♯5 gave native minus mapped differences of 0.44 dB for H3/H2 and −7.89 dB for H4/H2.
 
 <a id="es"></a>
 ## Español
 
 Tras la /m/ anticipada, la fundamental de /ɯ/ o /u/ entra antes al comienzo de la misma nota. Sin curva de altura, la intensidad del ajuste aumenta de la4 a re5 y de 60 a 100 ms. La tabla mide la componente de la frecuencia escrita en ventanas de 10 ms. Coincidieron las muestras de la4, la consonante y la fase de los pulsos. Reanudar desde la vocal reprodujo el tramo final completo.
 
-Compact usa un mapa explícito para japonés. La diferencia de H3/H2 entre las vocales original y aproximada en los primeros 20 ms pasó de 10,55 a 9,83 dB. Falta evaluar la distinción auditiva y la naturalidad.
+Compact usa un mapa explícito para japonés. La diferencia de H3/H2 entre las vocales original y aproximada en los primeros 20 ms pasó de 10,55 a 10,66 dB. Falta evaluar la distinción auditiva y la naturalidad.
+
+Se compara la potencia con y sin adelanto con una constante de unos 4 ms para limitar la energía añadida. En 13 notas y tres rutas, el cambio RMS máximo de los primeros 20 ms fue de 0,66 dB. Con una ventana de Hann en re♯5, la diferencia entre la vocal original y la aproximada fue de 0,44 dB para H3/H2 y −7,89 dB para H4/H2.
 
 <a id="zh"></a>
 ## 简体中文
 
 在提前发出的 /m/ 之后，让同一音符起点的 /ɯ/ 或 /u/ 基频成分更早增强。对于没有音高曲线的元音，调整力度从 A4 到 D5、从 60 到 100 毫秒逐渐增强。表中按 10 毫秒窗口测量指定频率的分量。A4 波形、辅音采样和声门脉冲相位保持一致。从元音恢复合成所得的尾段与完整合成一致。
 
-compact 使用明确的日语映射。前 20 毫秒内，原元音与替代元音的第三与第二谐波之比的差距从 10.55 dB 缩至 9.83 dB。听觉辨识度和自然度尚未评估。
+compact 使用明确的日语映射。前 20 毫秒内，原元音与替代元音的第三与第二谐波之比的差距从 10.55 dB 变为 10.66 dB。听觉辨识度和自然度尚未评估。
+
+采用约 4 毫秒的时间常数跟踪调整前后的功率，限制新增能量。在 13 个音高和三种声部配置下，元音前 20 毫秒的 RMS 变化最大为 0.66 dB。另用 Hann 窗测量 D♯5，原音减替代音的 H3/H2 差为 0.44 dB，H4/H2 差为 −7.89 dB。
