@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · mano から「あの」への声帯音源と音量
+
+develop 22a4f12ca860839e308975409b398f74aeae2f09 · OSTF 6.0.0 offline-singing/0.2
+
+[比較例](../examples/sdk/offline-singing/check_open_release.py) の生成と --verify を実施。extended の主旋律で /o/ 末尾の突出が0.986 → 0.223 dB、下声で0.570 → 0.225 dB。声帯音源の気流ノイズ対周期成分比が約2.7 dB上昇。試作中の識別子変更で一度全体合成になったため、版をそろえて再生成し partial/reused と全体の一致を確認。位相、ノイズ列、途中再開、既存版一致、6本のRMS差0.001 dB未満、リンクを確認。聴感未評価。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_open_release.py open-next` を実行し、/a/ のカーブと音量、共鳴処理後の息の寄与を調べる。
+
 ## 2026-12-20 · 長い鼻音の音程と閉鎖区間
 
 develop 344abf8b20654ffcea8f4cf583dd8066d2d858db · OSTF 6.0.0 offline-singing/0.2

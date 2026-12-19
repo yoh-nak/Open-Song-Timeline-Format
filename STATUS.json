@@ -1,4 +1,11 @@
 {
+  "offlineSingingOpenRelease": {
+    "branch": "develop",
+    "verifiedCommit": "22a4f12ca860839e308975409b398f74aeae2f09",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --open-release, check_open_release.py and phrase-v5.md",
+    "checks": "Generated high_line in both assignments, ran --verify, baseline, local links, six RMS comparisons and git diff --check. Verified oscillator and noise clocks, excitation ratio, pitch-curve preservation, restart and partial/full parity. Initial mixed engine identifiers caused a full render. Clean generation confirmed partial/reused. Listening, external engines and real-time use unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_open_release.py open-next. Compare incoming /a/ dynamics against its authored pitch curve and measure the post-filter aspiration contribution."
+  },
   "offlineSingingNasalDuration": {
     "branch": "develop",
     "verifiedCommit": "344abf8b20654ffcea8f4cf583dd8066d2d858db",
