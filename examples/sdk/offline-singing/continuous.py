@@ -101,6 +101,7 @@ def glottal_pulse(phase, air, softness=0.):
 NASALS = {"m": ((275, 1040, 2480), (.38, .59, .36)),
           "n": ((300, 1740, 2740), (.38, .39, .31)),
           "ɴ": ((285, 1190, 2310), (.32, .63, .375))}
+ORAL_OPENING = RATE*34//1000
 NASAL_FRAMES = 1152  # Up to 24 ms of closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
@@ -2114,6 +2115,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     release_seed = _friction_seed(initial_seed, stop-exhale)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(tap_from or source)
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
+        # Allow the oral tract to open earlier while keeping at least 16 ms
+        # of closed articulation and preserving the authored vowel boundary.
+        gradual_opening = (opening and caps.get("oralOpening") and symbol in ("m", "n")
+                           and next_symbol in ("a", "o") and stop == note["startFrame"]
+                           and event.get("namespace") is None and following.get("namespace") is None
+                           and event["resolvedNoteId"] == following["resolvedNoteId"]
+                           and stop-start > NASAL_FRAMES+RATE*16//1000)
+        if gradual_opening:
+            transition = min(ORAL_OPENING, stop-start-RATE*16//1000)
         closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
                    and next_symbol in nasals)
         # Sweep nearby first resonances. For a larger opening, estimate
@@ -2562,6 +2572,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     cross_power += alpha*(sample*incoming-cross_power)
                     goal = (1-weight)*left_power + weight*right_power
                     actual = goal-weight*(1-weight)*(left_power+right_power-2*cross_power)
+                    if gradual_opening:
+                        # Approach a louder vowel in dB. Retain the measured
+                        # covariance of both banks in the denominator.
+                        if right_power > left_power > 0:
+                            goal = left_power*(right_power/left_power)**weight
                     limit = 2.25 if balance_release else 1.65
                     scale = min(limit, math.sqrt((goal+1e-8)/(max(0., actual)+1e-8)))
                     sample = ((1-weight)*sample + weight*incoming)*scale
@@ -3101,6 +3116,8 @@ if __name__ == "__main__":
     parser.add_argument("--nasal-register", action="store_true",
                         help="bring the low m resonance closer to the fundamental around A4")
     parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
+    parser.add_argument("--oral-opening", action="store_true",
+                        help="open pre-note IPA m/n gradually into a/o")
     parser.add_argument("--nasal-balance", action="store_true", help="balance shared energy as m or n opens into a vowel")
     parser.add_argument("--nasal-blend", action="store_true",
                         help="crossfade fixed nasal and vowel resonances on release")
@@ -3324,6 +3341,8 @@ if __name__ == "__main__":
         parser.error("--nasal-register requires --nasal-support")
     if args.nasal_support and not (args.nasal_m and args.nasal_blend and args.nasal_closure):
         parser.error("--nasal-support requires --nasal-m, --nasal-blend and --nasal-closure")
+    if args.oral_opening and not args.nasal_balance:
+        parser.error("--oral-opening requires --nasal-balance")
     if args.nasal_balance and not (args.nasal_blend and (args.nasal_m or args.nasal_n)):
         parser.error("--nasal-balance requires --nasal-blend and --nasal-m or --nasal-n")
     if args.nasal_blend and not (args.nasal_m or args.nasal_n or args.mora_nasal):
@@ -3535,6 +3554,10 @@ if __name__ == "__main__":
     if args.mora_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morarelease/1",
                     moraRelease=True)
+    if args.oral_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-oralopening/1",
+                    oralOpening=True, timing=dict(caps["timing"], lookaheadFrames=max(
+                        ORAL_OPENING, caps["timing"]["lookaheadFrames"])))
     if args.nasal_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalbalance/1",
                     nasalBalance=True)

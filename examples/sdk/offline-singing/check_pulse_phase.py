@@ -85,7 +85,7 @@ def prepare(root):
         assert modes == (["reused", "partial"] if prior else ["full", "full"])
 
 
-def pulse_positions(job, pcm):
+def pulse_positions(job, pcm, profile="compact-wide"):
     # Rests may contribute silent PCM without calling the oscillator.
     positions = []
     pulse = continuous.glottal_pulse
@@ -95,7 +95,7 @@ def pulse_positions(job, pcm):
         return pulse(phase, *args)
 
     with patch.object(continuous, "glottal_pulse", observe):
-        result = render(job, job["capabilities"], PROFILES["compact-wide"])
+        result = render(job, job["capabilities"], PROFILES[profile])
     assert base64.b64decode(result["audio"]) == pcm
     assert positions
     return positions
