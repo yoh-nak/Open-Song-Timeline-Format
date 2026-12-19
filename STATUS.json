@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingReleaseRates": {
+    "branch": "develop",
+    "verifiedCommit": "44773de833d0848995fa24668baca884bdecdc92",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -heldrelease2/1, check_release_rates.py and first-hearing.md",
+    "checks": "480 control probes and 10 /i/ PCM probes at 4-7 Hz. At full depth 6 of 8 PCM rebounds decreased, mean 2.72 to 2.29 cents, increases at 950 ms 7 Hz and 1050 ms 5 Hz. check_held_release.py passed including 12 resumes and exact partial duet. No listening, external or real-time evidence.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_rates.py held rates-next then examine the two rising PCM cases with independent pitch and voicing measurements."
+  },
   "offlineSingingHeldRelease": {
     "branch": "develop",
     "verifiedCommit": "e435f548c49cff1eb493ec76a812dfe23b5b03fa",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## ビブラート速度別の語尾
+
+develop 44773de833d0848995fa24668baca884bdecdc92 の[比較例](../examples/sdk/offline-singing/first-hearing.md)。4〜7 Hzの制御値480条件と /i/ のPCM10条件を別に計測。850 ms以上の8例中6例で推定上昇量が減り、平均2.72→2.29セント。950 ms・7 Hzと1050 ms・5 Hzでは増加。既存12声部の再開、指定カーブ、差分ミックスが通過。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_release_rates.py held rates-next` で増加した2例を別の音程推定法と有声度で確認する。
+
 ## 長い母音の語尾とビブラート
 
 develop e435f548c49cff1eb493ec76a812dfe23b5b03fa の[比較例](../examples/sdk/offline-singing/first-hearing.md)。1.2秒の /a/・/i/・/e/ を2声種、上下2声で比較。任意の語尾下降で終端付近の推定上昇量が平均21.31→2.36セント。50 msごとの音量差は最大0.36 dB。12声部の途中再開と差分二声ミックスが一致。指定カーブ、独自名前空間、599・600・700・850 msの境界、既存ビブラート回帰を確認。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_held_release.py held-next` から長さとビブラート速度を変えて検証する。
