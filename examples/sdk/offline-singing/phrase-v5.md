@@ -285,17 +285,20 @@ Dip · 15 ms Hann RMS at −64 ms minus minimum within ±20 ms. Residual · 20 m
 
 `python examples/sdk/offline-singing/check_stop_rise.py OUT` · `continuous.py --phrase-v5 --stop-closure --voiced-rise`
 
-| 48 kHz · /to ka ta ty/ × 2 × 2 · max | --phrase-v5 --stop-closure | + --voiced-rise |
-| --- | ---: | ---: |
-| RMS [8, 16) ms − [0, 8) ms | 8.673 dB | 6.653 dB |
-| 8–40 ms · max abs Δ RMS / 8 ms | 0.762 dB | 1.537 dB |
+| 48 kHz · /to ka ta ty/ × 2 × 2 · max | --phrase-v5 --stop-closure | + voicedrise/1 | + voicedrise/2 |
+| --- | ---: | ---: | ---: |
+| RMS [8, 16) ms − [0, 8) ms | 8.673 dB | 6.653 dB | 6.652 dB |
+| 8–40 ms · max abs Δ RMS / 8 ms | 0.762 dB | 1.537 dB | 0.949 dB |
+| 10–64 ms · max Δ RMS / 4 ms · hop 1 ms | 2.020 dB | 2.200 dB | 2.036 dB |
 
-- ja · 短い息から母音へ急に移るとき、冒頭6 msは残し、36 msまでに元の音量へ戻します。日仏の2声で最初の段差は小さくなり、後半の変化は増えました。旧→0.5秒→新の順に音量を合わせています。自然さは未試聴です。
-- en · For steep entries after short aspiration, keep the first 6 ms and restore unity by 36 ms. In the Japanese/French duet the first step shrank while later changes grew. RMS-matched old → 0.5 s → new. Listening pending.
-- es · Tras una aspiración breve, conserva los primeros 6 ms de un ataque brusco y recupera la ganancia original a los 36 ms. En el dúo japonés/francés disminuyó el salto inicial y aumentaron los cambios posteriores. RMS igualado, anterior → 0,5 s → nuevo. Escucha pendiente.
-- zh · 短暂送气后元音起音过快时，保留前6毫秒，到36毫秒恢复原增益。日法双声部的首次音量变化减小，后续变化增大。均方根匹配，旧版 → 0.5秒 → 新版。尚未试听。
+- ja · 日仏の2声で短い息に続く母音の冒頭6 msと末尾24 msを残し、最長64 msで元の音量へ戻します。50 ms以下は対象外です。音量を合わせた recovery は旧版→0.5秒→新版、ほかは補正なし→新版です。自然さは未試聴です。
+- en · After brief aspiration, keep the first 6 ms and final 24 ms of the vowel. Restore unity by 64 ms and skip vowels ≤50 ms. RMS-matched Japanese/French duet, recovery plays /1 → 0.5 s → /2, other pairs omit this processing first. Listening pending.
+- es · Tras una aspiración breve se conservan los primeros 6 ms y los últimos 24 ms de la vocal. Se recupera la ganancia original en 64 ms como máximo. Se omiten vocales de hasta 50 ms. Dúo japonés/francés con RMS igualado. En recovery se oye /1 → 0,5 s → /2 y en los demás pares se empieza sin este ajuste. Escucha pendiente.
+- zh · 短暂送气后保留元音的前6毫秒和最后24毫秒，最迟在64毫秒时恢复原增益。跳过不超过50毫秒的元音。日法双声部均方根匹配，recovery 为旧版 → 0.5秒 → 新版，其他对比先播放未加此处理的版本。尚未试听。
 
 `wind-ab.wav` · `wind-swap-ab.wav` · `rise-ab.wav` · `rise-swap-ab.wav` · `rise.json`
+
+`recovery-ab.wav` · `recovery-swap-ab.wav` · `short.ostf` · `short-ab.wav` (60 / 75 / 50 ms)
 
 ## ひゅうひゅうと · Oh tu · --stop-closure
 

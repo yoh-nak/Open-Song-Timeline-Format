@@ -1984,14 +1984,17 @@ def _settle_slide(audio, start, duration, cents):
         struct.pack_into("<h", audio, 2*(start+i), sample)
 
 
-def _ease_voiced_rise(audio, start, duration, air):
+def _ease_voiced_rise(audio, start, duration, air, *, gradual=False):
     """Spread a steep first voiced step without lifting aspiration."""
     ms = RATE//1000
     strength = _ease((duration-50*ms)/(30*ms))*_ease((air-6*ms)/(2*ms))*_ease((15*ms-air)/(3*ms))
     if not strength:
         return
-    span = 36*ms
-    x = struct.unpack_from(f"<{span}h", audio, 2*start)
+    # Let voicing settle over several more cycles on sustained vowels.
+    # Reserve the final 24 ms for a possible pre-stop closure.
+    span = min(64*ms, duration-24*ms) if gradual else 36*ms
+    # The reference can extend beyond the gain envelope on short notes.
+    x = struct.unpack_from(f"<{max(span, 32*ms)}h", audio, 2*start)
     first, second, body = (sum(v*v for v in x[i*ms:(i+8)*ms]) for i in (0, 8, 24))
     if min(first, second, body) < 8*ms*100**2:
         return
@@ -2002,7 +2005,7 @@ def _ease_voiced_rise(audio, start, duration, air):
     if depth <= 0:
         return
     for i in range(6*ms, span):
-        weight = _ease(min((i-6*ms)/(4*ms), (span-1-i)/(21*ms)))
+        weight = _ease(min((i-6*ms)/(4*ms), (span-1-i)/(span-15*ms)))
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
 
 
@@ -5100,7 +5103,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (caps.get("voicedRise") and air_in and not opening_frames
                 and start == note["startFrame"] and stop <= note["endFrame"]
                 and event.get("namespace") is None):
-            _ease_voiced_rise(audio, start-origin, stop-start, air_in)
+            _ease_voiced_rise(audio, start-origin, stop-start, air_in, gradual=caps.get("gradualRise"))
         if (caps.get("stopClosure") and symbol in vowels and stop-start >= RATE*50//1000
                 and ordinal+1 < len(events) and event.get("namespace") is None):
             consonant = events[ordinal+1]
@@ -6754,7 +6757,7 @@ if __name__ == "__main__":
     if args.stop_closure:
         caps = dict(caps, engineId=caps["engineId"]+"-stopclosure/1", stopClosure=True)
     if args.voiced_rise:
-        caps = dict(caps, engineId=caps["engineId"]+"-voicedrise/1", voicedRise=True)
+        caps = dict(caps, engineId=caps["engineId"]+"-voicedrise/2", voicedRise=True, gradualRise=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

@@ -11,13 +11,12 @@ from wind_song import encode, run, supported_lead, wind
 
 
 def prepare(args):
-    root, label, before, after = args
+    root, label, before, after, source = args
     names = ["extended", "compact-wide"]
     if label.endswith("swap"):
         names.reverse()
     flags = ["--phrase-v5", *(before if label.startswith("old") else after)]
     lead, other = [supported_lead(name)+flags for name in names]
-    source = wind()
     if label in ("partial", "fresh"):
         song = json.loads(source)
         song["tracks"][0]["clips"][0]["notes"][12]["pitch"] += 1
@@ -32,8 +31,8 @@ def generate(root, before=(), after=("--stop-closure",)):
     (root/"wind.ostf").write_bytes(wind())
     with ProcessPoolExecutor(max_workers=2) as pool:
         labels = ("new", "new-swap", "fresh", "old", "old-swap")
-        list(pool.map(prepare, [(root, label, before, after) for label in labels]))
-    prepare((root, "partial", before, after))
+        list(pool.map(prepare, [(root, label, before, after, wind()) for label in labels]))
+    prepare((root, "partial", before, after, wind()))
 
 
 def drop(x, end):
