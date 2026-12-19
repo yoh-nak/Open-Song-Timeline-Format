@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingTide": {
+    "branch": "develop",
+    "verifiedCommit": "8daa09a8948f72abace8575a96e96bb155ee6c9c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-ending",
+    "guide": "examples/sdk/offline-singing/tide.md",
+    "checks": "check_tide.py full run, CLI dependency rejection, guide links. JA/ES duet 48 kHz, 19800 + 226200 frames and 480 tail. Two resumes per voice, changed unit exclusion, pitch edit partial/reused equals fresh. RMS pair.",
+    "result": "60–40 ms before end −2.50 dB both voices. Local estimated pitch change below 0.5 cent. No listening, real-time or external engine validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_tide.py tide-demo then test shorter gaps and graded re-entry."
+  },
   "offlineSingingRuri": {
     "branch": "develop",
     "verifiedCommit": "0c8b1a8bb317f91025a44c930e7e72d567d811bb",
