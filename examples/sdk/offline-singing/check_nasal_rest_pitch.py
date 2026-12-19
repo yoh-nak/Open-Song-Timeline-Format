@@ -82,7 +82,8 @@ def verify(root):
             caps.pop("wideNasalSlide")
             caps.pop("fullShortNasalSlide")
             caps.pop("briefNasalLevel")
-            caps["engineId"] = caps["engineId"].replace("-nasalcurve4-restpitch/", "-nasalcurve2/")
+            caps.pop("nasalCycleLevel")
+            caps["engineId"] = caps["engineId"].replace("-nasalcurve5-restpitch/", "-nasalcurve2/")
             reply = render(old, caps, PROFILES[profile])
             raw = base64.b64decode(reply["audio"])
             if name == "linked":

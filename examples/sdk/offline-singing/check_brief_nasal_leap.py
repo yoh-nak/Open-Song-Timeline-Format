@@ -59,7 +59,8 @@ def verify(root):
             caps = old["capabilities"]
             caps.pop("fullShortNasalSlide")
             caps.pop("briefNasalLevel")
-            caps["engineId"] = caps["engineId"].replace("-nasalcurve4-", "-nasalcurve3-")
+            caps.pop("nasalCycleLevel")
+            caps["engineId"] = caps["engineId"].replace("-nasalcurve5-", "-nasalcurve3-")
             result = render(old, caps, PROFILES[profile])
             raw = base64.b64decode(result["audio"])
             if ms >= 18:
@@ -92,7 +93,7 @@ def verify(root):
             start = points[-2]["frame"]-job["pcm"]["startFrame"]
             mid, end = start+ms*24, start+ms*48
             assert x[:start+1] == b[:start+1] and x[end-1:] == b[end-1:]
-            if v and ms > 5:
+            if v:
                 changes = [db(y[mid:end])-db(y[start:mid]) for y in (x, b)]
                 print(ms, "half-gate dB", *(round(d, 3) for d in changes), flush=True)
                 assert 0 < changes[1] < changes[0]-.8

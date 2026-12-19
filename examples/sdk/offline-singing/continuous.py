@@ -1749,11 +1749,16 @@ def _settle_slide(audio, start, duration, cents):
         struct.pack_into("<h", audio, 2*(start+i), sample)
 
 
-def _level_brief_nasal(audio, start, length, interval):
+def _level_brief_nasal(audio, start, length, interval, cycles=0.):
     """Soften a steep level change inside a short voiced pitch sweep."""
     ms = RATE//1000
-    strength = (_ease((length-5*ms)/(4*ms))*_ease((18*ms-length)/(4*ms))
-                *_ease((abs(interval)-700)/500))
+    onset = _ease((length-5*ms)/(4*ms))
+    # A high descent can fit two pulses in just 5 ms. Avoid inferring
+    # a crescendo from fractions of one pulse at lower pitches.
+    cycle_weight = _ease((cycles-1.25)/1.)*_ease((length-3*ms)/(2*ms))
+    strength = _ease((18*ms-length)/(4*ms))*_ease((abs(interval)-700)/500)
+    if not onset and not cycle_weight:
+        return
     if not strength:
         return
     x = struct.unpack_from(f"<{length}h", audio, 2*start)
@@ -1762,13 +1767,19 @@ def _level_brief_nasal(audio, start, length, interval):
     if min(left, right) < 1e4:
         return
     delta = 10*math.log10(right/left)
+    strength *= max(onset, cycle_weight) if delta > 0 else onset
     amount = strength*min(1.8, max(0., abs(delta)-4)*.42)
     if not amount:
         return
     # Keep the glottal phase, boundary samples and saved filter state intact.
     lift = min(amount, 20*math.log10(32767/max(map(abs, x))))
+    # Periods stretch during a descent. Let the boost cover more of the
+    # middle cycle, returning to the symmetric taper by 9 ms.
+    split = .5+.2*(1-onset) if cycles and delta > 0 else .5
     for i in range(1, length-1):
-        wave = math.copysign(1., delta)*math.sin(math.tau*i/(length-1))
+        t = i/(length-1)
+        turn = t/split if t < split else 1+(t-split)/(1-split)
+        wave = math.copysign(1., delta)*math.sin(math.pi*turn)
         gain = wave*abs(wave)*(lift if wave > 0 else amount*.5)
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
 
@@ -3294,6 +3305,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Quick voicing shortens the air crossfade. Use the original
             # incoming span for level control without moving the crossover.
             air_shape = _ease((incoming_air-.012*RATE)/(.003*RATE))*_ease((stop-start-.050*RATE)/(.020*RATE))
+        count_cycles = (caps.get("nasalCycleLevel") and symbol in ("m", "n") and approach
+                        and history[-1] > 700 and stop-start < RATE*.009)
+        nasal_cycles = 0.
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -3398,6 +3412,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         tracking = _ease((ceiling+85-hz)/50.)
                         detail *= 1+.30*_ease(weight*extension/85.)*tracking
             step = hz / RATE
+            if count_cycles and frame < stop:
+                nasal_cycles += step
             phase = (phase + step) % 1
             gain += ((0 if symbol == "s" or symbol in air_phones or frame >= end else 1) - gain) * (.004 if glottal else .012)
             if release and frame >= swell_end - release:
@@ -4162,7 +4178,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and stop == note["startFrame"] == following["startFrame"]
                 and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]
                 and following.get("namespace") is None):
-            _level_brief_nasal(audio, start-origin, stop-start, history[-1])
+            _level_brief_nasal(audio, start-origin, stop-start, history[-1], nasal_cycles)
         if ((caps.get("linkedNo") or caps.get("fallingNo")) and opening
                 and symbol == "n" and next_symbol == "o"
                 and approach and stop == note["startFrame"] and curve is None
@@ -5265,7 +5281,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
     if args.nasal_curve:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve4-restpitch/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalcurve5-restpitch/1",
+                    nasalCycleLevel=True,
                     nasalRestPitch=True, wideNasalSlide=True, fullShortNasalSlide=True, briefNasalLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
     if args.voiced_smooth:
