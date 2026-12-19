@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · no me iré、あのそら
+
+develop · e65d0b65bd11100e79a2684b3dc9a68429e68633 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の比較例](../examples/sdk/offline-singing/phrase-v4.md) に --ei-level を追加。/e/ 末尾の低下を測り /i/ の再開情報に補正量を保持。主旋律の低下は 7.802 → 4.654 dB、交換後 7.274 → 4.968 dB。下降する下声の PCM 一致、位相、/i/ からの再開、差分と全合成の一致、26音高条件、依存フラグエラー、リンクを確認。聴感、実時間、一般の多言語対応は未評価。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_me_ire.py me-ire-next` を用い、iré の /ɾ/ と強勢母音への移行を調べる。
+
 ## 2026-12-20 · 「波へ」の /i e/
 
 develop · 7a1de4d0558aee4eca11508dd01e078239ed6b43 · OSTF 6.0.0 offline-singing/0.2。
