@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · なみのねの /e/
+
+develop · b71e075cc8b558f3c5fc56dd33b86bd0f5c92a60 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の比較例](../examples/sdk/offline-singing/phrase-v4.md) の --clarify-e で /e/ の中央を補正。4声部条件で /a i o/ への最小5帯域距離が増え、母音全体の音量差は 0.05 dB 未満。位相、境界、他音素 PCM、20音高条件、比較 WAV、リンクを検証。冒頭の音高編集では主旋律を全合成し、後半のカーブ編集では差分合成。いずれも下声を再利用し、新規合成と一致。聴感、一般の多言語対応、実時間は未検証。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_vowel_contrast.py contrast-next` を基準に、別の子音や前舌母音が隣接する /e/ を測る。
+
 ## 2026-12-20 · 目標音の上下から入る母音
 
 develop · 5f7f79583a465f90a2e81eee3eab5861fc4d5f55 · OSTF 6.0.0 offline-singing/0.2。

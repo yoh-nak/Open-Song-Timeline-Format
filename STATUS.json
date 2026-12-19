@@ -1,4 +1,11 @@
 {
+  "offlineSingingVowelContrast": {
+    "branch": "develop",
+    "verifiedCommit": "b71e075cc8b558f3c5fc56dd33b86bd0f5c92a60",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --clarify-e, check_vowel_contrast.py and phrase-v4.md",
+    "checks": "Full comparison generated and verified. Four stem cases, 20 internal pitch probes, five-band distances, level, phase, checkpoints, early full/reused and later partial/reused vs fresh, matched WAV and guide links passed. Listening, broader language coverage and real time remain unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_vowel_contrast.py contrast-next. Test /e/ in additional syllables and adjacent front vowels."
+  },
   "offlineSingingScoop": {
     "branch": "develop",
     "verifiedCommit": "5f7f79583a465f90a2e81eee3eab5861fc4d5f55",
