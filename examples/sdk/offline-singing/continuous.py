@@ -584,6 +584,10 @@ def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False):
     return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed))
 
 
+def _release_air(amount, air_drive, release_seed):
+    return .16*amount*air_drive*(release_seed/2**31-1)
+
+
 def _release_cents(oscillation, remaining, span, strength):
     """Retire vibrato before the end of a separate pitch descent."""
     fade = _ease((span-remaining)/(span-.090*RATE))
@@ -3189,7 +3193,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if terminal_depth:
                     # Breath pressure can outlast the last periodic pulse.
                     air_drive += .55*(1-excitation)*_ease((stop-1-frame)/(.013*RATE))
-                pulse = (1-.42*amount)*pulse + .16*amount*air_drive*(release_seed/2**31-1)
+                pulse = (1-.42*amount)*pulse + _release_air(amount, air_drive, release_seed)
             friction = 0.
             if plosive and frame < stop:
                 if not voiced_stop:

@@ -416,3 +416,21 @@ python examples/sdk/offline-singing/check_release_rates.py held rates
 **Español** · En tres de diez pares de /i/ con RMS igualado, las tendencias de la subida máxima se contradicen (versión anterior recreada → actual). Se compara el retardo con la fase de la fundamental en ventanas Blackman de 32 ms centradas a ±4 ms. En 24 controles de tono fijo el error absoluto máximo no superó 0,20 cents a nivel constante y 6,01 al decaer. La periodicidad solo orienta sobre la sonoridad vocal. Falta la escucha.
 
 **简体中文**　十组 RMS 匹配的 /i/ 中，三组的最大回升量变化方向相反（旧版复现 → 新版）。将周期法与基频相位差比较，两个 32 ms Blackman 窗中心偏移 ±4 ms。24 种固定音高条件下，稳定音量的最大绝对误差不超过 0.20 音分，衰减时不超过 6.01 音分。周期性仅供判断是否有声。尚未听评。
+
+### 息と声帯振動 / Air and voicing / Aire y vibración / 气息与声带振动
+
+[check_release_air.py](check_release_air.py) · `python examples/sdk/offline-singing/check_release_air.py held rates air` → `air/air.json`, `air/air-*.wav`
+
+| ms | 声帯 / Oscillator / Oscilador / 声源 (ct) | 新版・周期 / Current lag / Retardo actual / 新版周期 (ct) | 新版・位相 / Current phase / Fase actual / 新版相位 (ct) |
+|---|---:|---:|---:|
+| 950 | 0 → 0 | 2.84 / 1.19 / 0.12 | 1.50 / 1.91 / 3.42 |
+| 1050 | 0.33 → 0 | 3.46 / 3.33 / 2.12 | 2.20 / 1.80 / 1.11 |
+| 1900 | 4.28 → 0 | 0.67 / 0.05 / 0 | 1.59 / 0.18 / 0 |
+
+**日本語**　左は最後の110 msで声帯モデルの位相から求めた最大上昇幅（旧版再現 → 新版）。右2列は音量合わせ前の波形で通常時／末尾60 msの連続した息を除去／さらに声帯が開く間の息も母音全体で除去。新版の `air-*.wav` は連続した息なし → ありの順で音量を合わせた。息を除いても推定上の上昇は残り得る。聴感は未評価。
+
+**English** · Maximum rise from oscillator phase over the final 110 ms (prior reconstruction → current). The two PCM columns use unscaled samples with normal air / continuous final 60 ms air removed / additionally suppressing open-phase air throughout the vowel. RMS-matched `air-*.wav` plays current without then with continuous release air. Estimated rises can persist without noise. Listening pending.
+
+**Español** · Subida máxima según la fase del oscilador durante los últimos 110 ms (anterior recreada → actual). Las columnas PCM usan muestras sin ajustar con aire normal / sin aire continuo en los últimos 60 ms / sin ese aire ni el de apertura glótica en toda la vocal. Los archivos `air-*.wav` comparan la versión actual sin y con aire continuo a igual RMS. Puede quedar una subida estimada sin ruido. Falta la escucha.
+
+**简体中文**　左列为末尾 110 ms 按声源相位计算的最大回升量（旧版复现 → 新版）。右两列使用未调音量的波形，依次为正常、去除末尾 60 ms 的连续气声、再去除整个元音声门开放时的气声。新版 `air-*.wav` 已匹配 RMS，先无连续气声，再有。去除噪声后仍可能测出回升。尚未听评。

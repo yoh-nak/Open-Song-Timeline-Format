@@ -42,7 +42,7 @@ def scan():
     return results
 
 
-def probe(folder, output, name, voice, ms, rate):
+def revisions(folder, name, voice, ms, rate):
     job, _, states = previous(folder/f"5-{name}-relax", voice)
     request = suffix(job, states[13], 13)
     end = 76800+48*ms
@@ -61,11 +61,15 @@ def probe(folder, output, name, voice, ms, rate):
     with patch.object(continuous, "_release_cents", prior):
         x = audio()
     y = audio()
+    return request["notes"][-1]["midi"], x, y
+
+
+def probe(folder, output, name, voice, ms, rate):
+    midi, x, y = revisions(folder, name, voice, ms, rate)
     assert len(x) == len(y) == ms*48+480
     assert x[:(ms-250)*48] == y[:(ms-250)*48]
     assert (x == y) == (ms <= 600)
     assert max(map(abs, y)) < 32767
-    midi = request["notes"][-1]["midi"]
     pitches = [[pitch_error(v, (ms-t)*48, midi) for t in range(116, 35, -10)] for v in (x, y)]
     levels = [[db(v[j:j+2400]) for j in range((ms-250)*48, ms*48, 2400)] for v in (x, y)]
     assert max(abs(a-b) for a, b in zip(*levels)) < 1
