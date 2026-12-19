@@ -1,4 +1,11 @@
 {
+  "offlineSingingVowelRise": {
+    "branch": "develop",
+    "verifiedCommit": "3a48106859a435cd6028b5ecca8a7375a7c5c953",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vowel-rise, check_vowel_rise.py and phrase-v7.md. Optional example.",
+    "checks": "Six renders and --verify, 20 joins, both assignments, eight reduced peak rises, unchanged PCM outside target spans, checkpoint and suffix equality, partial/full mix equality, five signal guards, matched A/B files, CLI guard, links and diff. No listening, real-time, external engines or conversion tested.",
+    "next": "py -3 examples/sdk/offline-singing/check_vowel_rise.py OUT --verify then examine vowel contrast in short mixed-language phrases."
+  },
   "offlineSingingPlainZ": {
     "branch": "develop",
     "verifiedCommit": "4ad8b8e92ca815a1f79546cd797b06ed724f883e",

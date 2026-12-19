@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 3a4810685 · 母音接続の音量上昇
+
+OSTF 6.0.0 offline-singing/0.2 [--vowel-rise](../examples/sdk/offline-singing/phrase-v7.md) を任意設定として追加。日仏二声6レンダーで配役交換を含む母音接続20か所を測定。8か所で10 msごとの最大上昇が縮小し、対象外PCMと再開状態は不変。部分合成と全体合成、音量を揃えた比較音源、5条件の保護を確認。聴感、外部エンジン、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vowel_rise.py OUT --verify` 後、短い多言語フレーズで母音の音色の区別を調べる。
+
 ### 2026-12-20 · develop · 4ad8b8e92 · カーブなしの短い /z/
 
 OSTF 6.0.0 offline-singing/0.2 [--z-anticipation 第2版](../examples/sdk/offline-singing/phrase-v7.md)。カーブなしの12.5 msで声帯音源の最大隣接差が700から0.911 centに低下。日仏二声8レンダー、配役交換、カーブ追加後の部分合成と全体の一致、10種類の長さ、旧状態の再開を確認。母音を一定音程とした初回検査は自動ビブラートで失敗。開始前2地点と開始後6地点を分けて再検証し合格。聴感、外部エンジン、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_plain_z.py OUT --verify` 後にフレーズ全体で有声音の接続と音量変化を測る。
