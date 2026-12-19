@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 · 低声部の「に」を声帯振動の周期で比較
+
+develop の 409d955fd で OSTF 6.0.0 / offline-singing/0.2 の[低音の試聴例](../examples/sdk/offline-singing/low-ni.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_low_ni.py low-demo`。5音、2プロファイル、4位相で隣接周期の最大音量差は縮小したが、E3の固定5ミリ秒窓では約0.030/0.035 dB増加した。C3とC4、短音、カーブ、E3再開、WAV再現、check_linked_nasals.py の回帰、引数とリンクを確認。日本語の例のみ。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は複数の母音を含む混在言語フレーズで位相と発音を検証する。
+
 ## 2026-12-19 · 連続する「み」「に」の上行と下行
 
 develop の 148f5d757 で OSTF 6.0.0 / offline-singing/0.2 の[二声の鼻音比較](../examples/sdk/offline-singing/linked-nasals.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_linked_nasals.py linked-demo`。120→100 BPM、2プロファイル、2声部で位相、8か所の再開、37.5ミリ秒の鼻音と25セントのカーブ、4つの比較WAVの再現、引数とリンクを確認。最大音量差は6条件で縮小、C5の2条件は不変。日本語の例のみ。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は下行E3で差が0.02 dB未満だった箇所を声帯振動の周期に合わせて測る。
