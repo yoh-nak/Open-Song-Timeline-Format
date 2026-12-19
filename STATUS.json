@@ -1,4 +1,11 @@
 {
+  "offlineSingingRestAir": {
+    "branch": "develop",
+    "verifiedCommit": "ab5dad457a79f0a99bec999a27ea244caf83fef9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --clear-rest-e (clearreste3), check_low_rest_e.py and rest-e.md",
+    "checks": "MIDI 51/52/53 at 84 BPM and MIDI 52 at 75/92 BPM, two profiles. Absolute last 100 ms RMS change below 0.02 dB vs clearreste2, phase and resumed PCM checked, ten matched pairs. Mixed worker versions failed during editing, --verify rerun passed on generated data. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_rest_e.py low-demo then evaluate breath continuity on connected vowels and short rests"
+  },
   "offlineSingingLowRestE": {
     "branch": "develop",
     "verifiedCommit": "d8d7025b045a62c289d76e86df898e0344d6a7e0",
