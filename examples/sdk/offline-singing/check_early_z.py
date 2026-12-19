@@ -10,7 +10,7 @@ from check_z_curve import encode, generate, previous, resume, verify
 from continuous import PROFILES, render
 
 
-def probe(entry, name, frames, guard=False):
+def probe(entry, name, frames, guard=False, *, target=6235):
     job, _, points = entry
     part = deepcopy(suffix(job, points[27], 27))
     part["phonemes"] = part["phonemes"][:3]
@@ -31,7 +31,7 @@ def probe(entry, name, frames, guard=False):
     assert resume(take, name, 1) == phases[9000-frames:]
     pitches = [6900+1200*math.log2((phases[i]-phases[i-1])%1*48000/440)
                for i in range(8999-max(frames, 1152), 9001)]
-    assert abs(pitches[0]-6900) < .001 and abs(pitches[-1]-6235) < .001
+    assert abs(pitches[0]-6900) < .001 and abs(pitches[-1]-target) < .001
     steps = [a-b for a, b in zip(pitches, pitches[1:])]
     assert min(steps) >= -.001
     return pcm, max(steps)

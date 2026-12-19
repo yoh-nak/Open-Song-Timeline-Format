@@ -2550,7 +2550,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+friction-clock/1")
     voiced_smooth = state_format.endswith("+voiced-smooth/1")
     state_format = state_format.removesuffix("+voiced-smooth/1")
-    anticipate_z = state_format.endswith("+z-curve/2")
+    plain_z = state_format.endswith("+z-curve/3")
+    state_format = state_format.removesuffix("+z-curve/3")
+    anticipate_z = plain_z or state_format.endswith("+z-curve/2")
     state_format = state_format.removesuffix("+z-curve/2")
     z_curve = anticipate_z or state_format.endswith("+z-curve/1")
     state_format = state_format.removesuffix("+z-curve/1")
@@ -3319,11 +3321,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         event, following, notes, curves, slide_phones, short_nasal,
                         wide_nasal=caps.get("wideNasalSlide", False),
                         full_short_slide=caps.get("fullShortNasalSlide", False))
-                    if (anticipate_z and phone == "z" and carry and curve is None
-                            and symbol in vowels and event["alphabet"] == "ipa"):
-                        # A single smoothstep spans the uncurved vowel tail
-                        # and the short consonant without moving either gate.
-                        z_duration = following["endFrame"]-stop
+                if (anticipate_z and phone == "z" and curve is None
+                        and symbol in vowels and event["alphabet"] == "ipa"):
+                    z_duration = following["endFrame"]-stop
+                    if (plain_z and following["resolvedNoteId"] not in curves
+                            and z_duration < RATE*52//1000
+                            and _consonant_weight(event, following, notes, slide_phones,
+                                                 True, curved_z=True) is not None):
+                        # The legacy 20–52 ms fade leaves the missing interval
+                        # as an onset jump. Preserve existing wide-slide rules.
+                        delta = note["midi"]-notes[following["resolvedNoteId"]]["midi"]
+                        if abs(delta) <= 12:
+                            carry = 100*delta
+                    if carry and abs(carry) <= 1200:
+                        # One smoothstep spans both phones without moving gates.
                         z_advance = max(0, min(RATE*24//1000-z_duration, (stop-start)//2, ahead))
             if not nasal and following["id"] in hold_ids:
                 hold_out = _hold_code(event, following, notes, curves, caps.get("shortHoldAttack"))
@@ -6822,8 +6833,8 @@ if __name__ == "__main__":
                     nasalRestPitch=True, wideNasalSlide=True, fullShortNasalSlide=True, briefNasalLevel=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+nasal-curve/2"))
     if args.z_curve:
-        version = 2 if args.z_anticipation else 1
-        engine = "-zanticipation/1" if args.z_anticipation else "-zcurve2/1"
+        version = 3 if args.z_anticipation else 1
+        engine = "-zanticipation2/1" if args.z_anticipation else "-zcurve2/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+engine,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + f"+z-curve/{version}"))
     if args.voiced_smooth:

@@ -261,6 +261,24 @@ ES · Para /z/ breve con curva de llegada, B usa hasta la mitad de la vocal ante
 
 ZH · 短 /z/ 的目标音有音高曲线时，B 最多借用前一个无曲线元音的后半段，让过渡持续至多 24 毫秒，保持音素时刻。表中测量的是声源音高。日法双声部和主声部的对比音频已匹配音量，先 A 后 B。尚未听评。
 
+### /z/ · 0 pitch curves
+
+[Test](check_plain_z.py) · A `--z-curve` · B adds `--z-anticipation` (`+z-curve/3`) · 48 kHz
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_plain_z.py plain-z
+py -3 examples/sdk/offline-singing/check_plain_z.py plain-z --verify
+```
+
+JA · 前後の音にカーブがない場合も、1オクターブ以内の移行で52 ms未満の /z/ に対応。12.5 msの例では声帯音源の最大隣接差が700から0.911 centに減少。母音の自動ビブラートは6地点で変更前との差が1 cent未満。上記と同名の比較音源を別フォルダーに出力。聴感は未評価。
+
+EN · Without either curve, B also joins /z/ shorter than 52 ms within an octave. At 12.5 ms the maximum source step fell from 700 to 0.911 cents. Automatic vowel vibrato differed by less than one cent at six probes. Same A/B filenames in a separate directory. Listening pending.
+
+ES · Sin curvas, B enlaza /z/ de menos de 52 ms hasta una octava. Con 12,5 ms el salto máximo de la fuente bajó de 700 a 0,911 cents. El vibrato automático varió menos de un cent en seis puntos. Mismos nombres de audio en otra carpeta. Sin evaluación auditiva.
+
+ZH · 两音均无曲线时，B 也可衔接一个八度以内、短于 52 毫秒的 /z/。在 12.5 毫秒的示例中，声源最大相邻音高差从 700 降至 0.911 音分。自动颤音的六个测量点前后差异均小于一音分。对比音频同名，保存在另一目录中。尚未听评。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。

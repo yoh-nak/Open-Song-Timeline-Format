@@ -14,12 +14,14 @@ from check_z_opening import resume
 from continuous import _pre_note_bend
 
 
-def score(edit=False, *, z_ticks=96):
+def score(edit=False, *, z_ticks=96, plain=False):
     data = json.loads(wind())
     perf = data["tracks"][0]["clips"][0]["vocalPerformances"][0]
     vowel, z = perf["phonemeEvents"][27:29]
     vowel["duration"] += z["duration"]-z_ticks
     z.update(start=5760-z_ticks, duration=z_ticks)
+    if plain and not edit:
+        return encode(data)
     perf["pitchCurves"].append(dict(id="lead.ending", targetNoteId="lead.n17", unit="cents",
         interpolation="linear", points=[dict(at=5760, value=-20 if edit else 35),
                                          dict(at=6048, value=0), dict(at=6624, value=-10)]))
@@ -27,10 +29,10 @@ def score(edit=False, *, z_ticks=96):
 
 
 def take(args):
-    root, swap, label, z_ticks, anticipate = args
+    root, swap, label, z_ticks, anticipate, plain = args
     tag = "-swap" if swap else ""
     compact = int(swap)
-    source = score(label in ("edit", "fresh"), z_ticks=z_ticks)
+    source = score(label in ("edit", "fresh"), z_ticks=z_ticks, plain=plain)
     flags = ["--phrase-v7", "--z-entry", "--z-opening", "--vibrato-onset-ms", "160"]
     lead = connected_singer("extended" if swap else "compact")+flags
     if anticipate or label != "old":
@@ -47,13 +49,13 @@ def take(args):
     assert [r["mode"] for r in reports] == (["partial", "reused"] if prior else ["full", "full"])
 
 
-def generate(root, z_ticks=96, *, anticipate=False):
+def generate(root, z_ticks=96, *, anticipate=False, plain=False):
     root.mkdir(parents=True)
-    (root/"wind.ostf").write_bytes(score(z_ticks=z_ticks))
-    (root/"edit.ostf").write_bytes(score(True, z_ticks=z_ticks))
+    (root/"wind.ostf").write_bytes(score(z_ticks=z_ticks, plain=plain))
+    (root/"edit.ostf").write_bytes(score(True, z_ticks=z_ticks, plain=plain))
     with ProcessPoolExecutor(max_workers=2) as pool:
         for label in ("old", "new", "edit", "fresh"):
-            list(pool.map(take, [(root, swap, label, z_ticks, anticipate) for swap in (False, True)]))
+            list(pool.map(take, [(root, swap, label, z_ticks, anticipate, plain) for swap in (False, True)]))
 
 
 def endpoints(job):
@@ -75,7 +77,7 @@ def endpoints(job):
     assert _pre_note_bend(left, right, notes, curves, {"z"}) == (0, 0)
 
 
-def measure(entry, name, arrival, enabled, *, anticipate=False):
+def measure(entry, name, arrival, enabled, *, anticipate=False, plain=False):
     job, pcm, states = entry
     phases = resume(entry, name, 27)
     cut = states[28]["frame"]-187800
@@ -91,15 +93,18 @@ def measure(entry, name, arrival, enabled, *, anticipate=False):
         assert abs(pitch[1+span//2]-(6900+6200+arrival)/2) < .001
         assert max(abs(a-b) for a, b in zip(pitch, pitch[1:])) <= 1.5*abs(700-arrival)/span
     else:
-        assert abs(jumps[0]-700) < .001 and abs(jumps[1]-35) < .001
+        assert abs(jumps[0]-700) < .001 and abs(jumps[1]-arrival) < .001
     assert [t["bpm"] for t in job["tempos"]] == [120, 100, 80]
     assert job["pcm"]["startFrame"] == 21600 and len(pcm) == 423360
     assert not job["unsupported"]
     x = samples(pcm)
     hz = 440*2**((62-69)/12)
     # Period fits on the rendered /i/ after the anticipatory consonant.
-    cents = [1200*math.log2(frequency(x, frame-21600, hz)/hz) for frame in (198000, 201000, 216000)]
-    assert abs(cents[0]-arrival*7/9) < 1 and abs(cents[1]-arrival/2) < 1 and abs(cents[2]+4.44) < 1
+    # Without a curve, automatic vibrato starts 160 ms into the vowel.
+    frames = (198000, 201000, 207000, 210000, 213000, 216000, 219000, 222000) if plain else (198000, 201000, 216000)
+    cents = [1200*math.log2(frequency(x, frame-21600, hz)/hz) for frame in frames]
+    target = (0, 0) if plain else (arrival*7/9, arrival/2, -4.44)
+    assert all(abs(a-b) < 1 for a, b in zip(cents, target)), cents
     return dict(jumpsCents=jumps, vowelCents=cents,
                 maxStepCents=max(abs(a-b) for a, b in zip(pitch, pitch[1:])))
 
@@ -122,10 +127,10 @@ def minimal():
         resume(entry, "extended", 2)
 
 
-def verify(root, z_ticks=96, *, anticipate=False):
+def verify(root, z_ticks=96, *, anticipate=False, plain=False):
     minimal()
-    assert (root/"wind.ostf").read_bytes() == score(z_ticks=z_ticks)
-    assert (root/"edit.ostf").read_bytes() == score(True, z_ticks=z_ticks)
+    assert (root/"wind.ostf").read_bytes() == score(z_ticks=z_ticks, plain=plain)
+    assert (root/"edit.ostf").read_bytes() == score(True, z_ticks=z_ticks, plain=plain)
     cut = 196800-z_ticks*36000//960
     rows = []
     for tag in ("", "-swap"):
@@ -149,10 +154,16 @@ def verify(root, z_ticks=96, *, anticipate=False):
         start = cut-57600
         assert lead["resumedAt"] == 124800 and lead["verifiedOverlapFrames"] == start-124800
         assert lead["replacedFrames"] == [start, 233280]
-        endpoints(new[0])
-        rows.append(dict(singer=name, old=measure(old, name, 35, anticipate),
-                         new=measure(new, name, 35, True, anticipate=anticipate),
+        if not plain:
+            endpoints(new[0])
+        arrival = 0 if plain else 35
+        rows.append(dict(singer=name, old=measure(old, name, arrival, anticipate and not plain, plain=plain),
+                         new=measure(new, name, arrival, True, anticipate=anticipate, plain=plain),
                          edit=measure(edit, name, -20, True, anticipate=anticipate)))
+        if plain:
+            a, b = (rows[-1][key]["vowelCents"][2:] for key in ("old", "new"))
+            assert min(b) < -5 and max(b) > 5
+            assert max(abs(x-y) for x, y in zip(a, b)) < 1
         matched(root/f"wind{tag}-ab.wav", [read_stem(d/"mix.wav") for d in dirs[:2]])
         matched(root/f"lead{tag}-ab.wav", [list(samples(e[1])[124800:]) for e in (old, new)])
     (root/"curve.json").write_bytes(encode(rows))
