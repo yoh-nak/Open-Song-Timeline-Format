@@ -1827,6 +1827,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 elif next_symbol in voiced_tracts:
                     transition = min(864, (stop-start)//2)
                     target = voiced_tracts[next_symbol]
+                    if (caps.get("stopVowelCore") and symbol in vowels and curve is None
+                            and following["resolvedNoteId"] not in curves
+                            and event.get("namespace") is None and following.get("namespace") is None):
+                        duration = stop-start
+                        hz = 440*2**((note["midi"]-69)/12)
+                        # Reserve the central vowel before the lip or tongue
+                        # closure. Never shorten the sweep below 2.5 cycles
+                        # or 9 ms, and keep gates of 60 ms and up unchanged.
+                        floor = max(.009*RATE, 2.5*RATE/hz)
+                        transition -= round(max(0., transition-max(floor, .30*duration)))
                     if (mora_stop and transition >= RATE//100
                             and following["endFrame"]-stop >= RATE//50
                             and event.get("namespace") is None and following.get("namespace") is None):
@@ -2943,6 +2953,8 @@ if __name__ == "__main__":
                         help="soften the start of a vowel when residual air is shortened")
     parser.add_argument("--quick-voicing", action="store_true",
                         help="shorten residual air after unvoiced consonants on brief vowels")
+    parser.add_argument("--stop-vowel-core", action="store_true",
+                        help="retain the center of short vowels before voiced stops")
     parser.add_argument("--vowel-core", action="store_true",
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
@@ -3228,6 +3240,8 @@ if __name__ == "__main__":
         parser.error("--air-level requires --quick-voicing")
     if args.quick_voicing and not args.glottal:
         parser.error("--quick-voicing requires --glottal")
+    if args.stop_vowel_core and not (args.bilabial_b or args.alveolar_d or args.velar_g):
+        parser.error("--stop-vowel-core requires --bilabial-b, --alveolar-d or --velar-g")
     if args.vowel_core and not args.brief_overlap:
         parser.error("--vowel-core requires --brief-overlap")
     if args.brief_overlap and not args.short_vowels:
@@ -3550,6 +3564,9 @@ if __name__ == "__main__":
     if args.quick_voicing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-quickvoice/1",
                     quickVoicing=True)
+    if args.stop_vowel_core:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-stopvowelcore/1",
+                    stopVowelCore=True)
     if args.vowel_core:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelcore/1",
                     vowelCore=True)

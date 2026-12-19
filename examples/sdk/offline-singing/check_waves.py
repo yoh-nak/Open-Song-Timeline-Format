@@ -21,6 +21,11 @@ from reuse import previous
 def waves(final=62):
     score = json.loads(stream("なみのまに", "ナミノマニ", ("na", "mi", "no", "ma", "ni"),
                               (56, 48, 42, 54, 48, 0)))
+    return aligned_duet(score, final)
+
+
+def aligned_duet(score, final):
+    """Give both tracks the same two IPA gates per note, retaining voice-local IDs."""
     lead, lower = [t["clips"][0] for t in score["tracks"]]
     lead["notes"][-1]["pitch"] = final
     phones = lower["vocalPerformances"][0]["phonemeEvents"]
