@@ -845,13 +845,18 @@ def _balance_s_release(audio, edge, span, duration):
         struct.pack_into("<h", audio, offset, round(value*10**(-depth*gain/20)))
 
 
-def _settle_entry(audio, start, duration, *, brief=False):
+def _settle_entry(audio, start, duration, *, brief=False, after_b=False):
     """Ease only an early excess above the following vowel body."""
     ms = RATE//1000
     weight = _ease((duration-100*ms)/(25*ms))
     # Move the reference window clear of the next closure on short nuclei.
     # At 125 ms this is exactly the original 50–80 ms measurement.
-    if brief and duration < 125*ms:
+    if after_b:
+        # Voicing continues through /b/. The opening peak comes earlier
+        # than after a breathy consonant, before the regular 8–28 ms probe.
+        weight = _ease((duration-80*ms)/(30*ms))
+        body_start, body_end, end = 24*ms, 60*ms, 22*ms
+    elif brief and duration < 125*ms:
         blend = _ease((duration-90*ms)/(35*ms))
         weight = _ease((duration-70*ms)/(20*ms))
         body_start = 40*ms+round(10*ms*blend)
@@ -862,16 +867,18 @@ def _settle_entry(audio, start, duration, *, brief=False):
     if not weight:
         return
     x = struct.unpack_from(f"<{body_end}h", audio, 2*start)
-    early = sum(v*v for v in x[8*ms:28*ms])/(20*ms)
+    attack = x[:10*ms] if after_b else x[8*ms:28*ms]
+    early = sum(v*v for v in attack)/len(attack)
     body = sum(v*v for v in x[body_start:])/(body_end-body_start)
     if not body or early <= body:
         return
-    excess = 10*math.log10(early/body)-1.
+    excess = 10*math.log10(early/body)-(.6 if after_b else 1.)
     if excess <= 0:
         return
     depth = weight*min(2.25, .85*excess)*_ease(excess/.5)
+    rise, hold = (2*ms, 8*ms) if after_b else (10*ms, 20*ms)
     for i in range(end):
-        envelope = _ease(min(i/(10*ms), (end-1-i)/(end-20*ms)))
+        envelope = _ease(min(i/rise, (end-1-i)/(end-hold)))
         value = round(x[i]*10**(-depth*envelope/20))
         struct.pack_into("<h", audio, 2*(start+i), value)
 
@@ -1154,6 +1161,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     glide_balance = state_format.endswith("+glide-balance/1")
     state_format = state_format.removesuffix("+glide-balance/1")
     state_format = state_format.removesuffix("+semivowels/1")
+    b_opening = state_format.endswith("+b-opening/1")
+    state_format = state_format.removesuffix("+b-opening/1")
     bilabial_b = state_format.endswith("+bilabial-b/1")
     state_format = state_format.removesuffix("+bilabial-b/1")
     velar_g = state_format.endswith("+velar-g/1")
@@ -1362,6 +1371,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(8)
         if entry:
             reset += bytes(8)
+    if b_opening:
+        b_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -2771,6 +2786,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (preceding_tap and preceding_tap[0] == start and symbol in vowels and curve is None
                 and event.get("namespace") is None):
             _ease_tap_release(audio, start-origin, stop-start, preceding_tap[1], isolated=preceding_tap[2])
+        if b_opening:
+            if history[b_index] and symbol in vowels and curve is None and event.get("namespace") is None:
+                _settle_entry(audio, start-origin, stop-start, after_b=True)
+            history[b_index] = int(bool(symbol == "b" and target and curve is None
+                                        and event.get("namespace") is None and following.get("namespace") is None
+                                        and following["resolvedNoteId"] == note["id"]
+                                        and following["unit_id"] == event["unit_id"]))
         if preceding_jet and symbol in vowels:
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
@@ -2980,6 +3002,7 @@ if __name__ == "__main__":
     parser.add_argument("--glide-j", action="store_true", help="render timed IPA j toward an adjacent vowel")
     parser.add_argument("--glide-w", action="store_true", help="render timed IPA w toward an adjacent vowel")
     parser.add_argument("--bilabial-p", action="store_true", help="render timed IPA p with lip closure")
+    parser.add_argument("--b-opening", action="store_true", help="ease excess early vowel energy after voiced b")
     parser.add_argument("--bilabial-b", action="store_true", help="voice timed IPA b through lip closure")
     parser.add_argument("--velar-g", action="store_true", help="voice timed IPA ɡ through velar closure")
     parser.add_argument("--alveolar-d", action="store_true", help="voice timed IPA d through tongue closure")
@@ -3157,6 +3180,8 @@ if __name__ == "__main__":
         parser.error("--glide-balance requires --glide-j or --glide-w")
     if (args.glide_j or args.glide_w) and not args.glottal:
         parser.error("--glide-j and --glide-w require --glottal")
+    if args.b_opening and not args.bilabial_b:
+        parser.error("--b-opening requires --bilabial-b")
     if (args.bilabial_p or args.bilabial_b) and not args.glottal:
         parser.error("--bilabial-p and --bilabial-b require --glottal")
     if args.velar_g and not args.glottal:
@@ -3549,6 +3574,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-bilabial-b/1",
                     supportedIPA=[*caps["supportedIPA"], "b"],
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+bilabial-b/1"))
+    if args.b_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-bopening/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+b-opening/1"))
     if args.glide_j or args.glide_w:
         phones = [s for s in "jw" if getattr(args, "glide_"+s)]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-glide-" + "".join(phones) + "/1",
@@ -3676,6 +3704,10 @@ if __name__ == "__main__":
         # pre-contact PCM, without changing the tract blend.
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*60//1000))
+    if args.b_opening:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*60//1000))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.

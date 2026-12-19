@@ -10,6 +10,8 @@
 
 [三日月と Mi mano · 比較試聴 / Listening pairs / Escucha comparativa / 对比试听](moon.md)
 
+[ぶの出だし / Vowel after b / Vocal tras b / b 后的元音](b-opening.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
