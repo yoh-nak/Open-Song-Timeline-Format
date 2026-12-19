@@ -1,4 +1,11 @@
 {
+  "offlineSingingUpperI": {
+    "branch": "develop",
+    "verifiedCommit": "3dd5aa446e1176fb83fd30e1c0d68dee9f3190c3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --front-i --close-support --upper-i, check_high_i.py and phrase-v6.md",
+    "checks": "Rendered old and new batches separately for +3/+4/+5 semitone Japanese/Spanish duets and both singer assignments. Ran check_high_i.py --verify and check_front_i.py --verify. Six RMS-matched WAVs. Lead gap max 8.182 to 5.034 dB, sliding step max 4.225 to 3.779 dB, fixed boundary rise max 1.174 to 2.123 dB. At +5 checked resumed PCM, phase and incremental vs fresh. Verified option dependency rejection, guide links and staged diff. Listening, products and realtime untested.",
+    "next": "Run python examples/sdk/offline-singing/check_high_i.py OUT. Inspect the last 30 ms of /e/ before /i/ and compare fixed boundary steps with sliding rises and following tap levels."
+  },
   "offlineSingingFrontI": {
     "branch": "develop",
     "verifiedCommit": "dee48ca91188f3d09bbca3c142769edd86c2155f",

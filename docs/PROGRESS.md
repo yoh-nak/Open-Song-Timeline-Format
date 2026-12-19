@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 移調した二重唱の /i/
+
+develop 3dd5aa446e1176fb83fd30e1c0d68dee9f3190c3 · OSTF 6.0.0 offline-singing/0.2
+
+[continuous.py](../examples/sdk/offline-singing/continuous.py) の任意指定 --upper-i。check_high_i.py で日西二重唱を全音符ごと3、4、5半音上げ、両方の歌手配置で旧版と新版を分けて合成。--verify と check_front_i.py --verify を実行。比較WAV 6本。主旋律の冒頭と中央の最大差8.182 → 5.034 dB、10 ms移動窓の最大上昇4.225 → 3.779 dB、境界固定では1.174 → 2.123 dB。下声MIDI 74の冒頭と中央の差は最大0.096 dB増加。後続子音の変化は最大0.242 dB。5半音上げた例で位相、途中再開、1音編集の差分と全体合成が一致。前提指定漏れの拒否、リンク、差分も確認。聴感、実製品、リアルタイムは未評価。
+
+次は `python examples/sdk/offline-singing/check_high_i.py OUT` で再生成し、直前の /e/ 末尾30 msから /i/ にかけての固定窓、移動窓と後続の弾き音を比較する。
+
 ## 2026-12-20 · 短い高音の /i/ の共鳴
 
 develop dee48ca91188f3d09bbca3c142769edd86c2155f · OSTF 6.0.0 offline-singing/0.2
