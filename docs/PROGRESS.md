@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 息から母音への移行
+
+develop `f169abe6a908311ff3b3410198baba3d4f0c065d` の[任意設定と比較例](../examples/sdk/offline-singing/first-hearing.md)で /ha/・/ho/ 8例を測定。隣接10 msの最大音量差は平均7.01→5.54 dB、extended 低声部 /ha/ は3.60→5.59 dBに増大。prepare、edit_check、verifyを分けて実行。子音までのPCM、母音からの再開、明示曲線・独自名前空間の除外を確認。中央の編集では主声部全体を合成。末尾「ことのは」の編集では主声部の差分と下声部再利用が全体合成と一致。試聴未実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_air.py long-air` から低声部 /ha/ の位相依存と過補正を検証する。
+
 ## 2026-12-19 語尾300 msの音色
 
 develop `d5d5f72566e4fde31b413014b6c35dd47c11eb18` の[比較と図](../examples/sdk/offline-singing/first-hearing.md)で /e/ の声帯閉鎖変化を減衰区間全体に戻し、中間音域で変化量を抑えた。60組の50 ms間の高低域比の最大変化は設定なし6.66、旧版6.41、新版3.13 dB（平均）。最後の1区間だけでは45組で縮小。MIDI 56の編集は差分と全体で声部・ミックスが一致。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_trajectory.py phase sources trajectory` の測定を短い混在言語フレーズの子音と母音の境界にも広げる。
