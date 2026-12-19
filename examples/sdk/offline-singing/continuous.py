@@ -2864,7 +2864,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         terminal_depth = 0.
         close_tail = 0.
         if (caps.get("closeTail") and close_support and ending and ordinal+1 == len(events)
-                and symbol in ("i", "u") and curve is None and event.get("namespace") is None
+                and symbol in ("i", "u", "ɯ") and curve is None and event.get("namespace") is None
                 and start == swell_start == note["startFrame"] and stop == close_end == note["endFrame"]):
             fundamental = 440*2**((note["midi"]-69)/12)
             close_tail = _ease((fundamental-440)/130)*_ease((stop-start-.450*RATE)/(.250*RATE))
@@ -4505,7 +4505,7 @@ if __name__ == "__main__":
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--close-tail", action="store_true",
-                        help="coordinate high final i/u resonance and breath decay")
+                        help="coordinate high final i/u/ɯ resonance and breath decay")
     parser.add_argument("--smooth-cadence", action="store_true",
                         help="graduate vibrato depth and relax the pitch of the last separate vowel")
     parser.add_argument("--breath-tail", action="store_true",
@@ -5123,7 +5123,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
     if args.close_tail:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closetail/1", closeTail=True)
+        tail_id = "-closetail-ja/1" if "ɯ" in caps["supportedIPA"] else "-closetail/1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+tail_id, closeTail=True)
     if args.smooth_cadence:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-smoothcadence/1", smoothCadence=True)
     if args.breath_tail:

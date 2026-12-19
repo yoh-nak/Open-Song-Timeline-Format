@@ -14,7 +14,7 @@ from check_wave_release import song
 BASE = CADENCE+["--close-support", "--final-breath"]
 ON = BASE+["--close-tail"]
 WORDS = {"i": ("なみまに", "na mi ma ni"), "o": ("そのもの", "so no mo no"),
-         "e": ("なみのね", "na mi no ne")}
+         "e": ("なみのね", "na mi no ne"), "ɯ": ("なみやむ", "na mi ja mɯ")}
 
 
 def line(vowel, midi):
