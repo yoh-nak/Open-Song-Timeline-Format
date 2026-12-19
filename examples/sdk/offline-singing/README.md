@@ -2,6 +2,8 @@
 
 [ユニゾンの打ち消し · Unison cancellation · Cancelación al unísono · 齐唱抵消](unison-recovery.md)
 
+[長音と語尾 · Sustains and releases · Notas sostenidas y finales · 长音与收尾](phrase-v5.md)
+
 [下降する /n/ · Descending /n/ · /n/ descendente · 下行 /n/](phrase-v4.md)
 
 [母音と音程カーブ · Vowel pitch curves · Curvas de tono en vocales · 元音音高曲线](connected-lines.md)

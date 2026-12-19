@@ -3661,6 +3661,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
             settle = min(.090*RATE, extent/2)*(.82+.18*settle_fraction)
             scoop = inflection*(7+11*fresh)
             soften_s = inflection*(1.3-.6*fresh)
+        # Apply the same duration ramp inside a phrase. Only release
+        # pitch depends on a following rest, never the early swell.
+        graded = (caps.get("phraseArc") and not vibrato_join and curve is None
+                  and symbol in vowels and event.get("namespace") is None
+                  and start == note["startFrame"] == swell_start
+                  and stop == note["endFrame"] == swell_end
+                  and not (hold_in or hold_out or repeat_in or repeat_out)
+                  and stop-start > .400*RATE)
         # An isolated final vowel can grow into vibrato over 400–600 ms.
         # Do not reinterpret authored bends or a checkpointed tied-note run.
         cadence = (caps.get("smoothCadence") and not vibrato_join and ending and curve is None
@@ -3668,6 +3676,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                    and ordinal+1 == len(events) and start == note["startFrame"] == swell_start
                    and stop == note["endFrame"] == swell_end and not (hold_in or repeat_in)
                    and stop-start > .400*RATE)
+        cadence = cadence or graded
+        release_mix = 1.
+        if graded:
+            # A brief rest calls for less pitch relaxation than the end
+            # of the song. Longer sustains have room for a deeper descent.
+            release_mix = 0.
+            if ending:
+                length_mix = _ease((stop-start-.55*RATE)/(.50*RATE))
+                pause_mix = .8 if ordinal+1 < len(events) else 1.
+                release_mix = end_weight*pause_mix*(.5+.5*length_mix)
         if cadence:
             motion_depth = _ease((stop-start-.400*RATE)/(.200*RATE))
             if motion is None:
@@ -3812,7 +3830,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if motion:
                 oscillation = _vibrato_cents(frame, *motion, evolving=caps.get("evolvingVibrato", False))
                 if cadence:
-                    oscillation = motion_depth*_release_cents(oscillation, stop-frame, relax_span, 1.)
+                    oscillation = motion_depth*_release_cents(oscillation, stop-frame, relax_span, release_mix)
                 else:
                     oscillation *= motion_depth
                     if held_release:
@@ -4475,6 +4493,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if dynamics:
                 phrase_gain = _phrase_level(history[3]+frame-start, frame-swell_start, swell_end-swell_start,
                                             sustained, ending, shape_hold, end_weight, breath_mix, breath_limit)
+                if graded and frame < stop:
+                    # Lean into the first part of the sustain. Leave the
+                    # attack and last 100 ms to the existing breath ramps.
+                    width = min(stop-start, RATE*3//2)
+                    progress = (frame-start-.100*RATE)/(width-.200*RATE)
+                    if 0 < progress < 1:
+                        rise = _ease(progress/.38)
+                        relax = _ease((1-progress)/.62)
+                        phrase_gain *= 10**(.85*motion_depth*rise*relax/20)
                 if inflection and frame < start+settle:
                     # Ease the first crest without moving the consonant boundary.
                     t = (frame-start)/settle
@@ -5236,6 +5263,8 @@ if __name__ == "__main__":
     parser.add_argument("--nasal-body", action="store_true",
                         help="support the low resonance through mid-register n pitch transitions")
     bundles = parser.add_mutually_exclusive_group()
+    bundles.add_argument("--phrase-v5", action="store_true",
+                         help="combine phrase-v4 articulation with graded vibrato and sustained vowel dynamics")
     bundles.add_argument("--phrase-v4", action="store_true",
                          help="combine phrase-v3 with vowel arrivals, curved o/i support and descending n")
     bundles.add_argument("--phrase-v3", action="store_true",
@@ -5245,6 +5274,11 @@ if __name__ == "__main__":
     bundles.add_argument("--phrase-v1", action="store_true",
                         help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
+    if args.phrase_v5:
+        parser.parse_args("""
+            --phrase-v4 --nasal-body --ma-release --s-attack-balance --bent-s-attack
+            --clarify-e --ei-level --tap-arrival --tap-approach --evolving-vibrato --smooth-cadence
+        """.split(), namespace=args)
     if args.nasal_body and not args.phrase_v4:
         parser.error("--nasal-body requires --phrase-v4")
     if args.phrase_v4:
@@ -6328,6 +6362,8 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-arrival/1"),
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*74//1000))
+    if args.phrase_v5:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-phrasearc/1", phraseArc=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
