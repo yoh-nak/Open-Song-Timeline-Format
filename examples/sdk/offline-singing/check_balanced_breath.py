@@ -29,12 +29,12 @@ def score(edit):
     return encode(data)
 
 
-def prepare(args):
+def prepare(args, before=(), extra=("--balanced-breath",)):
     root, label = args
     lead, lower = (COMPACT, EXTENDED) if label.endswith("-swap") else (EXTENDED, COMPACT)
-    flags = BASE+["--breath-fade"]
+    flags = BASE+["--breath-fade", *before]
     if not label.startswith("old"):
-        flags += ["--balanced-breath"]
+        flags += extra
     prior = root/"new" if label == "partial" else None
     source = (root/("edit.ostf" if label in ("partial", "fresh") else "love.ostf")).read_bytes()
     reports = run(source, root/label, lower+flags, routes={"voice.lead": lead+flags},

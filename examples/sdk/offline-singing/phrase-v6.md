@@ -177,6 +177,31 @@ Español · Se comparan los últimos 10 ms con el intervalo de 300 a 200 ms ante
 
 简体中文 · 以结束前 300 至 200 ms 为基准，若最后 10 ms 超过 −26 dB，则从结束前 35 ms 起逐渐衰减最多 3 dB，保持到余韵结束。参数仅用于本示例。从低声部的同一检查点测试两位歌手的 /a i/ 和 MIDI 57、62、67、72，16 种情况中有 13 种波形不变。手写音高曲线不参与调整。尚未试听。
 
+## --m-closure
+
+[Nasal A/B](check_m_closure.py) · A = `--phrase-v6 --timed-vibrato --final-breath --breath-fade --balanced-breath` · B = A + `--m-closure` · host `--voice-ends --mix`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_m_closure.py OUT
+py -3 examples/sdk/offline-singing/check_m_closure.py OUT --verify
+```
+
+`mi-mano-ab.wav` · `duet-ab.wav` · `voice0-ab.wav` · `voice1-ab.wav` · `-swap-ab.wav` variants · RMS matched A → 0.5 s → B · `harmonics.json`
+
+| /m/ · 20 ms Hann · H3/H1 | A (dB) | B (dB) |
+| --- | ---: | ---: |
+| mi · 325 Hz | −19.71 … −19.68 | −15.80 … −15.76 |
+| mano · 341–356 Hz | −15.73 … −15.03 | −15.25 … −14.14 |
+
+日本語 · ノートに先行する /m/ の閉鎖中、1040 Hz付近の弱い響きを補う。48 ms以下と160 ms以上、指定カーブは対象外。音素の最初の3 msと最後の24 msを保持。歌手を交換した二声で各 /m/ のRMS差は0.01 dB未満。抜粋のみ末尾の /o/ を10 msでフェード。聞き取りやすさは未評価。
+
+English · Support a weak resonance near 1040 Hz during pre-note /m/ closures longer than 48 ms and shorter than 160 ms. Preserve written curves, the first 3 ms and final 24 ms. Each /m/ changed by less than 0.01 dB RMS across both assignments. Only the excerpts fade the last 10 ms of /o/. Intelligibility untested.
+
+Español · Se refuerza la resonancia débil cerca de 1040 Hz durante el cierre de /m/ anterior a la nota, con duración mayor de 48 ms y menor de 160 ms. Se respetan las curvas escritas, los primeros 3 ms y los últimos 24 ms. El cambio RMS de cada /m/ fue inferior a 0,01 dB con ambas asignaciones. Solo los extractos atenúan los últimos 10 ms de /o/. Inteligibilidad sin evaluar.
+
+简体中文 · 对音符前时长大于 48 ms 且小于 160 ms 的 /m/ 闭唇段补强 1040 Hz 附近较弱的共鸣。保留手写曲线、开头 3 ms 和末尾 24 ms。两种歌手分配中每个 /m/ 的 RMS 变化均小于 0.01 dB。仅片段在 /o/ 最后 10 ms 淡出。尚未评估可懂度。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

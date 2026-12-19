@@ -1232,6 +1232,43 @@ def _settle_s_sustain(audio, start, duration, bend_weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*envelope/20)))
 
 
+def _shape_m_closure(audio, start, duration):
+    """Reinforce an underrepresented nasal pole before the lips open."""
+    ms = RATE//1000
+    strength = _ease((duration-48*ms)/(16*ms))*_ease((160*ms-duration)/(40*ms))
+    if not strength:
+        return
+    # Leave the opening and the neighbouring vowel's arrival window intact.
+    count = duration-24*ms
+    dry = struct.unpack_from(f"<{count}h", audio, 2*start)
+    a, b, c = _friction_band(NASALS["m"][0][1], 280.)
+
+    def band(values):
+        x1 = x2 = y1 = y2 = 0.
+        out = []
+        for x in values:
+            y1, y2 = a*y1-b*y2+c*(x-x2), y1
+            x1, x2 = x, x1
+            out.append(y1)
+        return out
+
+    # Two directions preserve harmonic phase. Taper both filter boundaries.
+    pole = band(reversed(band(dry)))[::-1]
+    weights = [_ease((min(i, count-1-i)-3*ms)/(11*ms)) for i in range(count)]
+    power = sum(w*x*x for w, x in zip(weights, dry))
+    if power < sum(weights)*100**2:
+        return
+    ratio = math.sqrt(sum(w*y*y for w, y in zip(weights, pole))/power)
+    amount = .72*strength*_ease((.18-ratio)/.10)
+    if not amount:
+        return
+    wet = [x+amount*y for x, y in zip(dry, pole)]
+    gain = math.sqrt(power/sum(w*y*y for w, y in zip(weights, wet)))
+    gain = min(gain, 32767/max(map(abs, wet)))
+    for i, (w, x, y) in enumerate(zip(weights, dry, wet)):
+        struct.pack_into("<h", audio, 2*(start+i), round(x+w*(gain*y-x)))
+
+
 def _recover_mi(audio, start, duration, attenuation, rest_weight):
     """Soften steep rises without reading across the /m/ boundary."""
     ms = RATE//1000
@@ -5092,6 +5129,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["unit_id"] == event["unit_id"]
                 and following["resolvedNoteId"] == note["id"] and stop == note["startFrame"]):
             _recover_mi(audio, start-origin, stop-start, nasal_attack, rest_weight)
+        if (caps.get("mClosure") and nasal_mix and opening and symbol == "m"
+                and curve is None and event.get("namespace") is None and following.get("namespace") is None
+                and stop == note["startFrame"] == following["startFrame"]
+                and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]):
+            _shape_m_closure(audio, start-origin, stop-start)
         if (caps.get("clarifyE") and symbol == "e" and event.get("namespace") is None
                 and symbol in vowels and start >= note["startFrame"] and stop <= note["endFrame"]):
             # The reverse e-i sequence can lose contrast with extra H2/H3.
@@ -5650,6 +5692,8 @@ if __name__ == "__main__":
                         help="retain voicing before short in-phrase rests leading to a vowel, m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--m-closure", action="store_true",
+                        help="support weak nasal resonance inside pre-note m closures")
     parser.add_argument("--mi-recovery", action="store_true",
                         help="ease steep /mi/ attacks after a short rest using measured nasal levels")
     parser.add_argument("--me-recovery", action="store_true",
@@ -5799,6 +5843,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.m_closure and not (args.nasal_m and args.nasal_blend):
+        parser.error("--m-closure requires --nasal-m and --nasal-blend")
     if args.mi_recovery and not (args.nasal_m and args.nasal_reentry and args.mi_opening):
         parser.error("--mi-recovery requires --nasal-m, --nasal-reentry and --mi-opening")
     if args.me_recovery and not (args.nasal_m and args.nasal_reentry and args.mid_front_opening):
@@ -6393,6 +6439,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.m_closure:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
+                    timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.mi_recovery:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mirecovery2/1",
                     miRecovery=True)
