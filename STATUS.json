@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingLittleStar": {
+    "branch": "develop",
+    "verifiedCommit": "30f6c68e34308675a3f47a3cd469fd0065a594fa",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --short-air-level",
+    "guide": "examples/sdk/offline-singing/little-star.md",
+    "checks": "Japanese mixed-singer duet 120/100 BPM, 48 kHz. Six vowel rises 0.713–0.788 dB, linked /i/ glides of -300 and -400 cents. Maximum measured vowel error 0.117 cent over 18 notes. Six exact resumes, partial edit matched fresh mix, OSTF and two comparison WAVs reproduced. No listening, external engine, conversion or real-time tests.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_little_star.py stars-demo then check pitch bends and mixed-language handoffs on the same melody."
+  },
   "offlineSingingKiChiShi": {
     "branch": "develop",
     "verifiedCommit": "47cabf07df175b09df38d917c683953e29589ce2",
