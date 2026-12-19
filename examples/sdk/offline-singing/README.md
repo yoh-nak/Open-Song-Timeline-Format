@@ -4,6 +4,8 @@
 
 [語末の強弱 / Final tap / Vibrante final / 词尾闪音](tide.md)
 
+[休符後の鼻音 / Nasal onset / Ataque nasal / 休止后的鼻音](nasal-reentry.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

@@ -16,14 +16,15 @@ from negotiate import run
 from reuse import previous
 
 
-def tide(final=64):
+def tide(final=64, gap_ticks=264):
     data = json.loads(sea(final))
     for track in data["tracks"]:
         clip = track["clips"][0]
         notes = clip["notes"]
         events = clip["vocalPerformances"][0]["phonemeEvents"]
-        notes[-2]["duration"] += 1440
-        events[-4]["duration"] += 1440
+        extension = 1440+264-gap_ticks
+        notes[-2]["duration"] += extension
+        events[-4]["duration"] += extension
         notes[-1].update(start=3240, duration=1440)
         events[-3]["start"] = 3144
         events[-2].update(start=3240, duration=1392)
@@ -31,12 +32,12 @@ def tide(final=64):
     return encode(data)
 
 
-def save(root, label, flags, prior=None, final=64):
+def save(root, label, flags, prior=None, final=64, gap_ticks=264):
     def route(profile, voice):
         return command(profile, TRIAL + ["--tap-bridge", "--evolving-vibrato",
                        "--rest-dynamics", "--long-breath", "--breath-release",
                        "--carry-vowel", voice+".1.p1", voice+".2.p0"] + flags)
-    reports = run(tide(final), root / label, route("compact-wide", "lower"),
+    reports = run(tide(final, gap_ticks), root / label, route("compact-wide", "lower"),
                   routes={"voice.lead": route("compact", "lead")}, strict=True, mix=True,
                   voice_choices={"voice.lead": choices()}, reuse=root / prior if prior else None)
     print(label, [r["mode"] for r in reports], flush=True)
