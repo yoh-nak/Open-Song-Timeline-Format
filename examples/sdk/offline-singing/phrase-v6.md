@@ -150,6 +150,33 @@ Español · La voz inferior termina 4363 muestras antes en este dúo japonés y 
 
 简体中文 · 日西双声部中，低声部提前 4363 帧结束。主机选项 `--mix --voice-ends` 在 /o/ 后保留 480 帧余韵。主声部和混音长度不变。低声部在元音结束前 5 ms 以前完全一致。`endings.json` 中的 /a i u e/ 从相同状态替换元音测得。尚未试听。
 
+## --balanced-breath
+
+[Duet and pitch probes](check_balanced_breath.py) · host `--voice-ends --mix` · A = `--phrase-v6 --timed-vibrato --final-breath --breath-fade` · B = A + `--balanced-breath`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_balanced_breath.py OUT
+py -3 examples/sdk/offline-singing/check_balanced_breath.py OUT --verify
+```
+
+`love.ostf` · `duet-ab.wav`, `voice0-ab.wav`, `voice1-ab.wav` · `-swap-ab.wav` variants · RMS matched A → 0.5 s → B · `balance.json`
+
+| mi mano、あの愛 · /i/ · last 10 ms relative to body | A (dB) | B (dB) |
+| --- | ---: | ---: |
+| Lead · extended | −23.16 | −25.49 |
+| Lower · compact | −24.86 | −25.80 |
+| Lead · compact | −23.74 | −25.59 |
+| Lower · extended | −23.91 | −25.64 |
+
+日本語 · 発音終了の300〜200 ms前を基準に、最後の10 msが−26 dBを超えると、最後の35 msから余韻まで最大3 dB弱める。数値はこの合成例の調整値。下声の途中状態から /a i/ を MIDI 57・62・67・72 で測定し、歌手2人の16条件中13条件は波形が不変。指定カーブは対象外。聴感未評価。
+
+English · Compare the final 10 ms with the window 300–200 ms before note-off. Above −26 dB, ease in up to 3 dB of attenuation over the final 35 ms and retain it through the tail. These are example settings. Lower-voice checkpoint probes on /a i/ at MIDI 57, 62, 67 and 72 across two singers left 13 of 16 waveforms unchanged. Written curves bypass this step. Listening pending.
+
+Español · Se comparan los últimos 10 ms con el intervalo de 300 a 200 ms antes del final. Por encima de −26 dB se atenúan hasta 3 dB desde los últimos 35 ms hasta el fin de la resonancia. Son ajustes del ejemplo. Desde el estado de la voz inferior, /a i/ en MIDI 57, 62, 67 y 72 con dos cantantes conservaron 13 de 16 formas de onda. Se excluyen curvas escritas. Audición pendiente.
+
+简体中文 · 以结束前 300 至 200 ms 为基准，若最后 10 ms 超过 −26 dB，则从结束前 35 ms 起逐渐衰减最多 3 dB，保持到余韵结束。参数仅用于本示例。从低声部的同一检查点测试两位歌手的 /a i/ 和 MIDI 57、62、67、72，16 种情况中有 13 种波形不变。手写音高曲线不参与调整。尚未试听。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。

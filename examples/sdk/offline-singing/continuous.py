@@ -2369,6 +2369,32 @@ def _tame_overlap(audio, end, length, amount):
         struct.pack_into("<h", audio, 2*(start+i), round(sample*10**(-amount*depth/20)))
 
 
+def _balance_breath(audio, gate, tail, strength):
+    """Ease an unusually prominent release relative to the same sustained vowel."""
+    ms = RATE//1000
+
+    def power(first, count):
+        values = struct.unpack_from(f"<{count}h", audio, 2*first)
+        return sum(v*v for v in values)/count
+
+    # Use a fixed window before the phrase decay, irrespective of note duration.
+    body = power(gate-300*ms, 100*ms)
+    if not body:
+        return
+    level = power(gate-10*ms, 10*ms)
+    excess = 10*math.log10(max(1., level)/body)+26
+    if excess <= 0:
+        return
+    # One gain for the ending and its filter tail avoids tracking individual
+    # glottal cycles or raising the noise floor of a quiet release.
+    trim = strength*min(3., .85*excess)*_ease(excess)
+    for offset in range(-35*ms, tail):
+        gain = 10**(-trim*_ease((offset+35*ms)/(30*ms))/20)
+        index = 2*(gate+offset)
+        value = struct.unpack_from("<h", audio, index)[0]
+        struct.pack_into("<h", audio, index, round(value*gain))
+
+
 def render(job, caps=CAPS, vowels=VOWELS):
     if "endPitch" in job and job["endPitch"] not in caps["endPitchModes"]:
         raise ValueError("unsupported end pitch mode")
@@ -5208,6 +5234,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 span = RATE*30//1000
                 _bridge_opening(audio, stop-origin-span, span, 2*ei_support, True, front=True)
                 history[opening_index] = 135+ei_support
+        if breath_fade and caps.get("balancedBreath"):
+            _balance_breath(audio, stop-origin, tail if stop == end else 0, breath_fade)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -5391,6 +5419,8 @@ if __name__ == "__main__":
                         help="shape contiguous singing, held vowels and phrase endings")
     parser.add_argument("--gradual-release", action="store_true",
                         help="ease pre-rest softening and aspiration over 60 to 140 ms vowels")
+    parser.add_argument("--balanced-breath", action="store_true",
+                        help="soften prominent vowel endings relative to their sustained level")
     parser.add_argument("--breath-fade", action="store_true",
                         help="let voicing recede before the final breath on sustained vowels")
     parser.add_argument("--final-breath", action="store_true",
@@ -6036,6 +6066,8 @@ if __name__ == "__main__":
         parser.error("--vowel-entry requires --phrase-dynamics")
     if args.gradual_release and not args.breath_release:
         parser.error("--gradual-release requires --breath-release")
+    if args.balanced_breath and not args.breath_fade:
+        parser.error("--balanced-breath requires --breath-fade")
     if args.breath_fade and not args.final_breath:
         parser.error("--breath-fade requires --final-breath")
     if args.final_breath and not args.breath_release:
@@ -6215,6 +6247,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-finalair/1", finalBreath=True)
     if args.breath_fade:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-breathfade/1", breathFade=True)
+    if args.balanced_breath:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-balancedair/1", balancedBreath=True)
     if args.breath_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-breathrelease/1",
                     breathRelease=True)
