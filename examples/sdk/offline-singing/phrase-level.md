@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_phrase_level.py) · [Engine](continuous.py) · [Three lines](phrase-v2.md) · [Index](README.md)
+[Example](check_phrase_level.py) · [歌唱アクセント / Sung accents / Acentos cantados / 歌唱重音](accent-host.md) · [Engine](continuous.py) · [Three lines](phrase-v2.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
