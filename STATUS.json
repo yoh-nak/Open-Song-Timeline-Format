@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWaveRelease": {
+    "branch": "develop",
+    "verifiedCommit": "8184902dc0a724aebed98c76859846b72b3c3714",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py, check_wave_release.py and check_low_ni.py, optional --mid-front-opening",
+    "guide": "examples/sdk/offline-singing/wave-release.md",
+    "checks": "Japanese and Spanish, 120/100 BPM, two profiles and voices, 12 exact resumes, 48 cycle comparisons, voice switch and partial/full equality, four repeatable WAVs, CLI prerequisite and guide links",
+    "result": "Peak adjacent cycle steps decreased in all 48 comparisons. The 5 ms peak step increased on lower ne for both profiles. Maximum residual from se onward was 3 signed PCM counts. Listening, other languages, third-party engines, conversion and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wave_release.py wave-demo then examine the s to e handoff and compare onset levels without weakening the s."
+  },
   "offlineSingingLowNi": {
     "branch": "develop",
     "verifiedCommit": "409d955fd4f03e82a29b1b4ede2b0a00c05d59b6",
