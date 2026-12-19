@@ -164,6 +164,8 @@
 
 [歌声のブラインド試聴 / Blind listening / Escucha a ciegas / 歌声盲听](blind-turn.md)
 
+[歌い回しの比較と集計 / Expression trials and scoring / Pruebas de expresión y resultados / 演唱表现盲听与汇总](blind-expression.md)
+
 [「ひゅ」の立ち上がり / Palatal onset / Ataque palatal / 腭音后的起音](palatal-rise.md)
 
 [ピッチカーブへの連結 / Curve arrival / Llegada a una curva / 连接音高曲线](carry-arrival.md)

@@ -39,7 +39,7 @@ def render_all(root):
             print(dest.name, flush=True)
 
 
-def page(root, cases=CASES):
+def page(root, cases=CASES, *, frames=209280):
     # Embed only anonymous clips. Never copy the key or a listener's answers.
     trials = []
     for i in range(1, len(cases)+1):
@@ -49,14 +49,18 @@ def page(root, cases=CASES):
                         preference=None, notes=None)
         item = dict(response=response)
         with wave.open(str(path), "rb") as pair:
-            if pair.getparams()[:4] != (1, 2, 48000, 442560):
+            length = frames if isinstance(frames, int) else frames[path.name]
+            if length <= 0 or pair.getparams()[:4] != (1, 2, 48000, 2*length+24000):
                 raise ValueError("unexpected comparison format")
-            for side, at in (("A", 0), ("B", 233280)):
+            for side, at in (("A", 0), ("B", length+24000)):
                 pair.setpos(at)
                 buf = io.BytesIO()
                 with wave.open(buf, "wb") as out:
                     out.setparams((1, 2, 48000, 0, "NONE", "NONE"))
-                    out.writeframes(pair.readframes(209280))
+                    clip = pair.readframes(length)
+                    if len(clip) != length*2:
+                        raise ValueError("incomplete comparison clip")
+                    out.writeframes(clip)
                 item[side] = base64.b64encode(buf.getvalue()).decode("ascii")
         trials.append(item)
     template = Path(__file__).with_name("blind-turn.html").read_text(encoding="utf-8")
