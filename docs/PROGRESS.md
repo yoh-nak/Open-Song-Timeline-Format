@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 6df5156cc · 鼻音から母音へ戻る強さ
+
+OSTF 6.0.0 offline-singing/0.2 [--descending-no 第2版](../examples/sdk/offline-singing/phrase-v6.md) で鼻音の前半に声の強さを移した。前版との比較で /i n o/ と /a n o/ の両配役とも2 ms間の最大音量差が減り、位相ずれのRMSは0.08〜0.12 cent増加。変数名の衝突を修正後、6レンダーと再検証に成功。前版との比較用WAVも別途4本作成。試聴、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_descending_no.py OUT --verify` と独立した混在言語スコアで一連の設定をまとめて比較する。
+
 ### 2026-12-20 · develop · dbb2e5bb2 · 下降する「の」
 
 OSTF 6.0.0 offline-singing/0.2 の [合成例](../examples/sdk/offline-singing/phrase-v6.md) に任意の `--descending-no` を追加。下声の先行 /n/ 2か所で約1.0〜1.3 dB減衰し、後続 /o/ の開始1000フレーム以降は差0.15 dB未満。後半の音源位相に対する基本音のずれは compact 40.70→31.26、extended 39.20→30.26 cent RMS。6レンダーと再検証で上声の同一性、配役交換、再開、編集後の差分と全曲の一致を確認。試聴、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_descending_no.py OUT --verify` 後に前半の /i/ からの下降も位相測定する。

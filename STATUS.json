@@ -1,4 +1,11 @@
 {
+  "offlineSingingNoPressure": {
+    "branch": "develop",
+    "verifiedCommit": "6df5156cc5920a8590802f07678b9d570c97fe02",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --descending-no revision 2, check_descending_no.py, check_wide_m.py and phrase-v6.md. Optional example only.",
+    "checks": "Six renders, --verify, prior four baseline stems, pressure-only A/B mixes and solos, both transitions and assignments, upper voice, resume and edited partial/full identity, links and diff. Peak level steps decreased, RMS phase drift rose 0.08–0.12 cent. Listening, external engine and realtime untested.",
+    "next": "Run check_descending_no.py OUT --verify and evaluate the combined phrase settings on independent mixed-language material for a single reproducible engine option."
+  },
   "offlineSingingDescendingNo": {
     "branch": "develop",
     "verifiedCommit": "dbb2e5bb201e5a083d36c5901348c0e544925266",
