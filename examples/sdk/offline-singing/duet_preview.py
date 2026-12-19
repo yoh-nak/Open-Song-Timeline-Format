@@ -147,7 +147,79 @@ def preview(left, right, *, masks=None, releases=()):
     return [round(v*scale) for v in out]
 
 
-def save(folder, *, vowels_only=False, phrase_ends=False):
+def _anticipations(job):
+    notes = {note["id"]: note["startFrame"] for note in job["notes"]}
+    supported = job["capabilities"]["supportedIPA"]
+    origin = job["pcm"]["startFrame"]
+    phones = sorted(job["phonemes"], key=lambda p: p["startFrame"])
+    gates = set()
+    last = origin
+    for i, p in enumerate(phones):
+        a, b = p["startFrame"], p["endFrame"]
+        if (a >= last and i+1 < len(phones) and phones[i+1]["startFrame"] == b
+                and p["alphabet"] == "ipa" and p.get("namespace") is None
+                and p["symbol"] in ("k", "t") and p["symbol"] in supported
+                and notes.get(p["resolvedNoteId"]) == b
+                and phones[i+1]["resolvedNoteId"] == p["resolvedNoteId"]
+                and phones[i+1]["alphabet"] == "ipa" and phones[i+1].get("namespace") is None
+                and phones[i+1]["symbol"] in VOWELS.intersection(supported)):
+            gates.add((a-origin, b-origin, p["symbol"]))
+        last = max(last, b)
+    return gates
+
+
+def stop_preview(left, right, jobs):
+    """Recover only destructive interference at coincident stop releases."""
+    first, second = jobs
+    if (first["pcm"] != second["pcm"] or first["sourceSha256"] != second["sourceSha256"]
+            or first["pcm"]["rateHz"] != RATE or len(left) != len(right)
+            or first["pcm"]["frameCount"] > len(left)):
+        raise ValueError("expected aligned 48 kHz stems from one score")
+    out = [(x+y)//2 for x, y in zip(left, right)]
+    changes = []
+    for a, b, symbol in sorted(_anticipations(first) & _anticipations(second)):
+        if not 0 <= a < b <= first["pcm"]["frameCount"]:
+            raise ValueError("invalid burst gate")
+        # Detect the release from PCM, not a renderer-specific stop duration.
+        starts = []
+        for x in (left, right):
+            quiet = 0
+            for i in range(a, b-383):
+                if abs(x[i]) <= 64:
+                    quiet += 1
+                elif quiet >= 240:
+                    starts.append(i)
+                    break
+                else:
+                    quiet = 0
+        if len(starts) != 2 or abs(starts[0]-starts[1]) > 24:
+            continue
+        start = min(starts)
+        x, y = left[start:start+240], right[start:start+240]
+        xx, yy = sum(v*v for v in x), sum(v*v for v in y)
+        dry = out[start:start+384]
+        power = sum(v*v for v in dry[:240])
+        target = (xx+yy)/4
+        if min(xx, yy) < 240*100**2 or not 0 < power < target*10**(-.05):
+            continue
+        # Solve for the gain of a tapered correction over the first 5 ms.
+        # Fade back over 3 ms, preserving the closure, vowel and all clocks.
+        weights = [.5-.5*math.cos(math.pi*min(1., i/24, (383-i)/144)) for i in range(384)]
+        linear = sum(v*v*w for v, w in zip(dry[:240], weights))
+        square = sum(v*v*w*w for v, w in zip(dry[:240], weights))
+        if not square:
+            continue
+        lift = (target-power)/(linear+math.sqrt(linear**2+square*(target-power)))
+        headroom = 32767/max(map(abs, dry))-1
+        lift = min(lift, 10**.1-1, headroom)
+        if lift <= 0:
+            continue
+        out[start:start+384] = [round(v*(1+lift*w)) for v, w in zip(dry, weights)]
+        changes.append((symbol, start, 20*math.log10(1+lift)))
+    return out, changes
+
+
+def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False):
     plan = json.loads((folder / "mix.json").read_bytes())
     n = plan["pcm"]["frameCount"]
     if (plan["format"] != "offline-mix/1" or plan["divisor"] != 2
@@ -157,7 +229,10 @@ def save(folder, *, vowels_only=False, phrase_ends=False):
         raise ValueError("expected an aligned two-voice offline-mix/1")
     masks = None
     releases = []
-    if vowels_only or phrase_ends:
+    if stop_bursts and (vowels_only or phrase_ends):
+        raise ValueError("choose stop bursts or a vowel preview")
+    jobs = []
+    if vowels_only or phrase_ends or stop_bursts:
         from reuse import previous
         stems, masks = [], []
         for i, stem in enumerate(plan["stems"]):
@@ -169,6 +244,7 @@ def save(folder, *, vowels_only=False, phrase_ends=False):
                     or len(pcm) != 2*n):
                 raise ValueError("preview stem does not match mix plan")
             stems.append(struct.unpack(f"<{n}h", pcm))
+            jobs.append(job)
             mask = vowel_mask(job, n)
             if phrase_ends:
                 releases.extend(protect_rests(job, mask))
@@ -178,8 +254,12 @@ def save(folder, *, vowels_only=False, phrase_ends=False):
         left, right = [read_stem(folder / f"{i}.wav") for i in range(2)]
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
-    result = preview(left, right, masks=masks, releases=releases)
-    name = "vowels.wav" if vowels_only else "preview.wav"
+    if stop_bursts:
+        result, _ = stop_preview(left, right, jobs)
+        name = "bursts.wav"
+    else:
+        result = preview(left, right, masks=masks, releases=releases)
+        name = "vowels.wav" if vowels_only else "preview.wav"
     if phrase_ends:
         name = "phrases.wav"
     with wave.open(str(folder / name), "wb") as stream:
@@ -195,5 +275,7 @@ if __name__ == "__main__":
                         help="protect consonants using both verified render receipts")
     parser.add_argument("--phrase-ends", action="store_true",
                         help="include vowel protection and preserve releases before internal rests")
+    parser.add_argument("--stop-bursts", action="store_true",
+                        help="recover coincident IPA k/t releases using verified stems")
     args = parser.parse_args()
-    save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends)
+    save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends, stop_bursts=args.stop_bursts)
