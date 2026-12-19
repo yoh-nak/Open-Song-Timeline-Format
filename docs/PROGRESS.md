@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 高い「に」を含む日西二声のブラインド試聴
+
+develop `36dfbfefedde4d001762875b741bc361a794af6f` · OSTF 6.0.0 offline-singing/0.2 · [生成と集計](../examples/sdk/offline-singing/blind-ni.md)。8回の二声合成から主旋律・下声・二声の比較6組と、低い音域で独立合成した同一波形の対照2組を作成。埋め込み16音声、空の回答、対照を除いた集計、誤ったハッシュの拒否、同じ乱数での再生成、前回の高音8声部、既存 check_blind_expression.py、JavaScript構文、リンクを確認。模擬回答はメモリ内のみ。ブラウザー再生、聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_blind_ni.py study` の対象音源で後続 /i/ → /m/ の下降時の音量と音高を比較する。
+
 ## 2026-12-20 · 高い「に」の共鳴上限と音量の立ち上がり
 
 develop `1503a94b5632460d3f1cf0c5effe7cdecd45b680` · OSTF 6.0.0 offline-singing/0.2 · [測定と比較手順](../examples/sdk/offline-singing/phrase-v6.md)。任意の --ni-range で共鳴上限を歌手の第2フォルマントに合わせ、鼻音の長さに応じて対数振幅で立ち上げる。最初の試作では急変が前に移り、測定開始を境界前78 msまで拡大。最終6回の合成で MIDI 85・86 の音量変化の最大値が3.62〜5.16 dBから1.38〜1.45 dBになった。単音節18条件、歌手交換、比較8本、指定カーブ、両音素での再開と差分合成を確認。MIDI 88・89では最大約0.022 dB増加。聴感、外部エンジン、リアルタイムは未評価。次は `Get-Content examples/sdk/offline-singing/blind_phrase.py` で既存の試聴手順を調べ、低音域の対照を含むフレーズ比較に進む。

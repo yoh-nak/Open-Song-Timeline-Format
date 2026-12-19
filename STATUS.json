@@ -1,4 +1,11 @@
 {
+  "offlineSingingBlindNi": {
+    "branch": "develop",
+    "verifiedCommit": "36dfbfefedde4d001762875b741bc361a794af6f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/blind_ni.py, check_blind_ni.py and blind-ni.md. Anonymous full-phrase comparisons of --ni-range plus identical controls.",
+    "checks": "Eight two-voice renders, six active trials and two independent controls. Verified 16 embedded clips, empty response sheet, in-memory scoring and rejection of mismatched digests, prior high stems, seeded replay, check_blind_expression.py, inline JS syntax, links and diff. No human answers, browser playback, external engine or realtime tests.",
+    "next": "Inspect the following /i/ to /m/ transition in high.ostf and control.ostf using blind_ni.py output. Measure pitch and level through the entire descending interval and compare both assignments."
+  },
   "offlineSingingNiRange": {
     "branch": "develop",
     "verifiedCommit": "1503a94b5632460d3f1cf0c5effe7cdecd45b680",
