@@ -3535,6 +3535,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                             * _ease((.050*RATE-duration)/(.010*RATE))
                                             * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
                             transition -= round(strength*max(0., transition-.45*duration))
+                            if (caps.get("briefNucleus") and event["unit_id"] != following["unit_id"]
+                                    and not (hold_in or hold_out or repeat_in or repeat_out)
+                                    and stop == following["startFrame"] == note["endFrame"]
+                                    and stop == notes[following["resolvedNoteId"]]["startFrame"]):
+                                # Leave the first half on its own vowel. Ease in
+                                # over 6–10 ms and rejoin the normal 20 ms core.
+                                protect = (_ease((duration-.006*RATE)/(.004*RATE))
+                                           * _ease((.020*RATE-duration)/(.002*RATE))
+                                           * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
+                                if protect:
+                                    span = min(duration, transition)
+                                    transition = span-round(protect*max(0, span-duration//2))
                             if quick_core and caps.get("earlyVowelCore"):
                                 # The swept tract also needs a nucleus when
                                 # parallel blending is still at zero. Reduce
@@ -3556,6 +3568,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 transition = min(duration//2, transition)
                             blend_amount += strength*(1-blend_amount)
                         if blend_amount:
+                            # A partial blend seeds its swept bank at stop-transition.
+                            # It must never start before this phone, even on resume.
+                            transition = min(transition, stop-start)
                             blend_vowels = True
                             next_attenuation = (0., 0., 0.)
                             left_power = right_power = cross_power = 0.
@@ -5769,6 +5784,8 @@ if __name__ == "__main__":
                         help="shorten residual air after unvoiced consonants on brief vowels")
     parser.add_argument("--stop-vowel-core", action="store_true",
                         help="retain the center of short vowels before voiced stops")
+    parser.add_argument("--brief-nucleus", action="store_true",
+                        help="retain the nucleus before a short uncurved vowel transition")
     parser.add_argument("--vowel-core", action="store_true",
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
@@ -6404,6 +6421,8 @@ if __name__ == "__main__":
         parser.error("--quick-voicing requires --glottal")
     if args.stop_vowel_core and not (args.bilabial_b or args.alveolar_d or args.velar_g):
         parser.error("--stop-vowel-core requires --bilabial-b, --alveolar-d or --velar-g")
+    if args.brief_nucleus and not args.vowel_core:
+        parser.error("--brief-nucleus requires --vowel-core")
     if args.vowel_core and not args.brief_overlap:
         parser.error("--vowel-core requires --brief-overlap")
     if args.brief_overlap and not args.short_vowels:
@@ -6958,8 +6977,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-stopvowelcore/1",
                     stopVowelCore=True)
     if args.vowel_core:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelcore/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vowelcore2/1",
                     vowelCore=True)
+    if args.brief_nucleus:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefnucleus/1",
+                    briefNucleus=True)
     if args.brief_overlap:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-briefoverlap/1",
                     briefOverlap=True)

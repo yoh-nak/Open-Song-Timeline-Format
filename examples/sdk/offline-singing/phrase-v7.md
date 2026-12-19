@@ -303,6 +303,31 @@ ES · Entre vocales distintas sin curva, B mide los últimos 60 ms de la primera
 
 ZH · 不同元音相连且均无曲线时，B 测量前一个元音的最后 60 毫秒，在音量突升前最多补偿 1.2 dB。日法双声部互换歌手后，共测量 20 处连接，其中 8 处上升幅度减小，其余区域的 PCM 一致。双声部及主声部片段已匹配音量，A 和 B 之间静音 0.5 秒。尚未听评。
 
+## --brief-nucleus
+
+[Test](check_brief_nucleus.py) · A `connected_singer(profile) + --phrase-v7` · B adds `--brief-nucleus` (requires `--vowel-core`)
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_brief_nucleus.py brief-e
+py -3 examples/sdk/offline-singing/check_brief_nucleus.py brief-e --verify
+```
+
+| /me/ → /o/ · 12 ms /e/ | A spectral distance | B spectral distance |
+|---|---:|---:|
+| compact · lead | 0.18965 | 0.00172 |
+| compact · lower | 0.22275 | 0.00213 |
+| extended · lead | 0.32010 | 0.00270 |
+| extended · lower | 0.29545 | 0.00313 |
+
+JA · 12 ms の /e/ で移行開始が母音より前になり合成が停止したため、A・Bともに移行を母音内に収めた。B は次の母音への移行を遅らせ、短い母音の前半を保つ。日西二声で同音程の160 msの /e/ を基準に、短い母音の最初の3分の2で4 kHzまでの正規化振幅スペクトルの距離を測定。小さいほど基準に近い。音量を合わせた `compact-ab.wav` と `extended-ab.wav` はA、Bの順。聞き取りやすさは未評価。
+
+EN · Both versions bound the blend to the vowel to fix a crash on a 12 ms /e/. B delays the transition to retain the first half of the vowel. In the Japanese/Spanish duet, compare the first two thirds with the same window of a 160 ms /e/ at matching pitch. Smaller distances between normalized magnitude spectra up to 4 kHz indicate closer agreement. Level-matched A then B. Intelligibility untested.
+
+ES · Ambas versiones limitan la transición a la vocal para evitar un fallo con /e/ de 12 ms. B retrasa la transición para conservar la primera mitad. En el dúo japonés/español se comparan los dos primeros tercios con la misma ventana de una /e/ de 160 ms a igual altura. Una distancia menor entre espectros de amplitud normalizados hasta 4 kHz indica mayor similitud. A y luego B con niveles igualados. Comprensión sin evaluar.
+
+ZH · 两版均将过渡限制在元音内，修复 12 毫秒 /e/ 导致的合成中断。B 延迟过渡以保留元音前半段。在日西双声部中，将短元音前面三分之二与同音高 160 毫秒 /e/ 的相同片段比较。4 kHz 以内的归一化幅度谱距离越小，表示越接近参考音。音量已匹配，先 A 后 B。尚未评估可懂度。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
