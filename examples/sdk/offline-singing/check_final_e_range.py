@@ -20,7 +20,7 @@ def pair(root, name, midi, ms, curve=False, phase=0.):
                                     points=[dict(frame=note["startFrame"], value=-10),
                                             dict(frame=end, value=15)])]
     caps = dict(job["capabilities"], pulsePhaseCycles=phase)
-    assert caps["clearFinalE"] and "-cleare2" in caps["engineId"]
+    assert caps["clearFinalE"] and "-cleare3" in caps["engineId"]
     replies = [render(part, config, PROFILES[name])
                for config in (dict(caps, clearFinalE=False), caps)]
     assert replies[0]["checkpoints"] == replies[1]["checkpoints"]
