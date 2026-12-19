@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingWideZ": {
+    "branch": "develop",
+    "verifiedCommit": "c494a0e4d01e80dabcfa0bc295944a311c836383",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --wide-z-slide and check_wide_z.py",
+    "guide": "examples/sdk/offline-singing/wind-song.md",
+    "checks": "check_wide_z.py and check_fricative_z.py passed. Smaller onset steps in 18/18 descents, but wider full interval level range. Listening and real-time use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py wide-z-demo then reduce the full interval level range while retaining pitch and friction."
+  },
   "offlineSingingRoundedLevel": {
     "branch": "develop",
     "verifiedCommit": "96a4b9c9b0b7fdaf870e6c88627662f90b5f565d",
