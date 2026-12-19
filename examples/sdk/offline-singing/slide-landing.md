@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[歌手と狭母音 / Close vowels by singer / Vocales cerradas / 闭元音与歌手](close-reattack.md)
+
 [Engine](continuous.py) · [Example](check_slide_landing.py) · [Slide duration](wide-reentry.md) · [Index](README.md)
 
 ~~~powershell

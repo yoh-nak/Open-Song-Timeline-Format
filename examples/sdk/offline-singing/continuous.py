@@ -332,11 +332,11 @@ def _slide_half(cents, wide):
     return REENTRY_HALF+round(REENTRY_HALF*_ease((abs(cents)-200)/1000))
 
 
-def _can_repeat(left, right, notes):
+def _can_repeat(left, right, notes, *, close_pair=False):
     """A selected second syllable must start on a new, contiguous note."""
     boundary = left["endFrame"]
     return (right["startFrame"] == boundary and left["unit_id"] != right["unit_id"]
-            and right["alphabet"] == "ipa" and right["symbol"] == left["symbol"]
+            and right["alphabet"] == "ipa" and (close_pair or right["symbol"] == left["symbol"])
             and left.get("namespace") is None and right.get("namespace") is None
             and boundary - left["startFrame"] >= RATE//10
             and right["endFrame"] - boundary >= RATE//10
@@ -2200,7 +2200,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if hold_out:
                     fall_frames, _, fall_depth = _hold_shape(hold_out, even_hold)
             if not nasal and following["id"] in repeat_ids:
-                repeat_out = _can_repeat(event, following, notes)
+                # A marked syllable can keep its own close vowel after a
+                # singer switch. Do not replace either tract or its IPA.
+                close_pair = (caps.get("closeReattack") and symbol in vowels
+                              and following["symbol"] in vowels and source[0] < 400
+                              and vowels[following["symbol"]][0] < 400
+                              and event["alphabet"] == "ipa")
+                repeat_out = _can_repeat(event, following, notes, close_pair=close_pair)
                 if reentry_slide and repeat_out and curve is None:
                     right_note = notes[following["resolvedNoteId"]]
                     delta = right_note["midi"]-note["midi"]
@@ -2374,7 +2380,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 handoff = _brief_fraction(room) if graded else float(room >= RATE//10)
                 distinct = (incoming and incoming != source and incoming[0] < 400
                             and (blend_vowels or min(source[1], incoming[1])*.8 >= 820)
-                            and right["alphabet"] == "ipa" and right["id"] not in repeat_ids
+                            and right["alphabet"] == "ipa"
+                            and (right["id"] not in repeat_ids or (repeat_out and caps.get("closeReattack")))
                             and event.get("namespace") is None and right.get("namespace") is None
                             and right["startFrame"] == stop == note["endFrame"]
                             and handoff > 0)
@@ -3582,6 +3589,8 @@ if __name__ == "__main__":
                         help="scale a marked hold pulse down between 100 and 50 ms")
     parser.add_argument("--hold-attack", action="append", default=[], metavar="EVENT_ID",
                         help="lightly rearticulate an incoming same-pitch vowel within a held lyric")
+    parser.add_argument("--close-reattack", action="store_true",
+                        help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
@@ -3937,6 +3946,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.close_reattack and not args.reattack_support:
+        parser.error("--close-reattack requires --reattack-support")
     if args.reattack_support and not (args.curve_join and args.reattack):
         parser.error("--reattack-support requires --curve-join and --reattack")
     if args.slide_landing and not args.wide_reentry_slide:
@@ -4424,6 +4435,9 @@ if __name__ == "__main__":
                     shortCloseSupport=True)
         if args.close_join:
             caps["shortHandoff"] = True
+    if args.close_reattack:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-closereattack/1",
+                    closeReattack=True)
     if args.reattack_support:
         suffix = "-repeatresslide/1" if args.reentry_slide else "-repeatres/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, reattackSupport=True)
