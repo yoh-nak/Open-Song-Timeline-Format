@@ -534,6 +534,31 @@ def _ease_z_release(audio, end, span):
         struct.pack_into("<h", audio, 2*(end-span+i), round(sample*10**(gain/20)))
 
 
+def _tap_approach(audio, edge, duration, tap_frames):
+    """Return the cut at the boundary in hundredths of a dB."""
+    ms = RATE//1000
+    weight = (_ease((duration-32*ms)/(12*ms))*_ease((tap_frames-6*ms)/(6*ms))
+              * _ease((44*ms-tap_frames)/(16*ms)))
+    if not weight:
+        return 0
+    x = struct.unpack_from(f"<{32*ms}h", audio, 2*(edge-32*ms))
+    body = sum(v*v for v in x[:16*ms])/(16*ms)
+    ending = sum(v*v for v in x[-8*ms:])/(8*ms)
+    if body < 100**2 or ending <= body:
+        return 0
+    excess = 10*math.log10(ending/body)-1.
+    return round(100*weight*min(2.5, max(0., excess))*_ease(excess))
+
+
+def _tap_cut(audio, first, length, cut, opening=False):
+    for i in range(length):
+        at = 2*(first+i)
+        value, = struct.unpack_from("<h", audio, at)
+        phase = i/max(1, length-1)
+        envelope = _ease(1-phase if opening else phase)
+        struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/2000)))
+
+
 def _ease_tap_release(audio, edge, duration, tap_frames):
     """Tame a voiced release only when it exceeds both vowel onset and body."""
     ms = RATE//1000
@@ -1106,6 +1131,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+nasal-curve/2")
     nasal_curve = short_nasals or state_format.endswith("+nasal-curve/1")
     state_format = state_format.removesuffix("+nasal-curve/1")
+    tap_approach = state_format.endswith("+tap-approach/1")
+    state_format = state_format.removesuffix("+tap-approach/1")
     tap_curve = state_format.endswith("+tap-curve/1")
     state_format = state_format.removesuffix("+tap-curve/1")
     tap_smooth = state_format.endswith("+tap-smooth/1")
@@ -1235,6 +1262,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if entry:
             reset += bytes(1)
         tap_vowels = tuple(sorted(vowels))
+    if tap_approach:
+        cut_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     curved_phones = ({"ɾ"} if tap_curve else set()) | ({"m", "n"} if nasal_curve else set())
     if curved_phones:
         arrival_index = len(codec.unpack(initial)) - 10
@@ -1354,6 +1387,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         tap = symbol == "ɾ"
         tap_from = None
         tap_out = 0
+        next_tap_frames = 0
         bend_arrival = 0.
         into_z = False
         if sh or voiced_z or (shaped_s and symbol == "s"):
@@ -1705,6 +1739,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 elif next_symbol == "ɾ" and tap_r:
                     transition = min(864, (stop-start)//2)
                     duration = following["endFrame"]-stop
+                    if (tap_approach and symbol in vowels and curve is None
+                            and event.get("namespace") is None and following.get("namespace") is None
+                            and following["resolvedNoteId"] not in curves):
+                        next_tap_frames = duration
                     eligible = duration > RATE*28//1000 if tap_smooth else duration >= RATE*46//1000
                     if (tap_carry and not nasal and eligible
                             and event.get("namespace") is None and following.get("namespace") is None):
@@ -2681,6 +2719,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 history[high_index:high_index+3] = (0, 0., 0.)
         if high_join:
             history[high_index:high_index+3] = (1, r1, r2) if join_out else (0, 0., 0.)
+        if tap_approach:
+            # Complete the taper before the deepest tongue contact. Restore
+            # just this gain on a resume, leaving the glottal clock intact.
+            if tap and history[cut_index]:
+                _tap_cut(audio, start-origin, min(RATE//250, (stop-start)//3),
+                         history[cut_index], opening=True)
+            cut = _tap_approach(audio, stop-origin, stop-start, next_tap_frames)
+            if cut:
+                _tap_cut(audio, stop-origin-RATE*16//1000, RATE*16//1000, cut)
+            history[cut_index] = cut
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -2839,6 +2887,8 @@ if __name__ == "__main__":
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
     tap_mode = parser.add_mutually_exclusive_group()
+    parser.add_argument("--tap-approach", action="store_true",
+                        help="limit a short vowel resonance peak before tongue contact")
     parser.add_argument("--tap-release", action="store_true",
                         help="ease out of a voiced tap into the adjacent vowel")
     parser.add_argument("--tap-curve", action="store_true", help="join authored pitches through a pre-note tap")
@@ -2925,6 +2975,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-level requires --vibrato")
     if args.nasal_curve and not (args.nasal_slide and (args.nasal_m or args.nasal_n)):
         parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
+    if args.tap_approach and not args.tap_smooth:
+        parser.error("--tap-approach requires --tap-smooth")
     if args.tap_release and not args.tap_smooth:
         parser.error("--tap-release requires --tap-smooth")
     if args.tap_curve and not args.tap_smooth:
@@ -3252,6 +3304,9 @@ if __name__ == "__main__":
     if args.tap_curve:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcurve/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-curve/1"))
+    if args.tap_approach:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tapapproach/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-approach/1"))
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
@@ -3456,6 +3511,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-taprelease/1",
                     tapRelease=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*60//1000))
+    if args.tap_approach:
+        # The last sample of the outgoing vowel contributes to the cut
+        # applied 16 ms earlier. Preserve its original blend duration.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*16//1000))
     # Earlier combined engines lost the s filter whenever another option
     # followed its ID suffix. Keep their cached PCM distinct and preserve
     # the legacy standalone identifier and checkpoint layout.

@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --tap-release
 
+[連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_tap_release.py) · [Renderer](continuous.py) · [Contact](tap-level.md) · [Timing](staggered-preview.md) · [Index](README.md)
