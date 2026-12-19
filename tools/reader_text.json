@@ -1,4 +1,16 @@
 {
+  "承認後に641dae018からPortable DSP 2026.12.20-rc.1をプレリリース公開した。公開ZIPの全350項目、Windows試験7件、WAV比較7本が合格した。従来のHallの通常と逆方向で設定と出力が一致した。": {
+    "en": "Portable DSP 2026.12.20-rc.1 was published from 641dae018 after approval. The public ZIP passed all 350 member checks, seven Windows tests and seven WAV comparisons. Both previous Hall plans and renders matched.",
+    "ja": "承認後に641dae018からPortable DSP 2026.12.20-rc.1をプレリリース公開した。公開ZIPの全350項目、Windows試験7件、WAV比較7本が合格した。従来のHallの通常と逆方向で設定と出力が一致した。",
+    "es": "Portable DSP 2026.12.20-rc.1 se publicó desde 641dae018 tras la aprobación. Se verificaron 350 entradas del ZIP público, siete pruebas en Windows y siete WAV. Coincidieron los planes y resultados anteriores de Hall en ambos sentidos.",
+    "zh": "经批准从 641dae018 发布 Portable DSP 2026.12.20-rc.1 预发布版。公开 ZIP 的 350 项、七项 Windows 测试和七个 WAV 比较均通过。原 Hall 两个方向的设置和输出均一致。"
+  },
+  "Portable DSP 2026.12.20-rc.1 adds offline Room and Plate in both directions through ReverbPlan.space. Rebuild C++ clients. The installed reverb-consumer checks reflection timing and v1 replay. No real-time host tests.": {
+    "en": "Portable DSP 2026.12.20-rc.1 adds offline Room and Plate in both directions through ReverbPlan.space. Rebuild C++ clients. The installed reverb-consumer checks reflection timing and v1 replay. No real-time host tests.",
+    "ja": "Portable DSP 2026.12.20-rc.1のReverbPlan.spaceでRoomとPlateを通常と逆方向に選択できる。C++アプリの再ビルドが必要。reverb-consumerで反射時刻とv1設定の復元を確認した。オフライン専用で実ホスト試験は未実施。",
+    "es": "Portable DSP 2026.12.20-rc.1 añade Room y Plate sin conexión en ambos sentidos mediante ReverbPlan.space. Recompile los clientes C++. reverb-consumer comprueba los reflejos y la restauración v1. Sin pruebas de anfitrión en tiempo real.",
+    "zh": "Portable DSP 2026.12.20-rc.1 通过 ReverbPlan.space 新增离线正反向 Room 和 Plate。需重新编译 C++ 客户端。reverb-consumer 已验证反射时刻和 v1 恢复。未测试实时宿主。"
+  },
   "HPSS + Portable DSP 2026.12.18-rc.1": {
     "en": "HPSS + Portable DSP 2026.12.18-rc.1",
     "ja": "HPSS + Portable DSP 2026.12.18-rc.1",

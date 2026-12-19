@@ -1257,3 +1257,5 @@ At 44.1 and 48 kHz, short-term loudness differed by less than 0.004 LU across fo
 Windows passed five C++ and nine WAV/report tests plus 40 exact legacy comparisons at 48 kHz. Against independent 64× FFT interpolation at 44.1 kHz, absolute errors were 0.005879 dB on the CC0 recording and at most 0.137762 dB on five pulses.
 
 Portable DSP 08254fd79 passed six installed C++ consumer checks on Windows. Both offline reverbs restored identical PCM in a second process. Legacy demo differences were at most one PCM24 step. No real-time host tests.
+
+Portable DSP 2026.12.20-rc.1 was published from 641dae018 after approval. The public ZIP passed all 350 member checks, seven Windows tests and seven WAV comparisons. Both previous Hall plans and renders matched.

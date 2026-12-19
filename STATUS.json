@@ -1,4 +1,12 @@
 {
+  "portableDspRoomPlate": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "641dae018758b7cfe240a604bbf2b5fd6cd26f13",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.1.json",
+    "source": "sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp",
+    "verified": "Public ZIP 350 entries, Windows x64 7/7 tests and 7 WAVs, offline only",
+    "next": "Run ctest --test-dir check -V on a second OS using the public source ZIP"
+  },
   "offlineSingingTrioVibrato": {
     "branch": "develop",
     "verifiedCommit": "ebb224a6c74391b94d790a8d2ec82213f7df1f11",

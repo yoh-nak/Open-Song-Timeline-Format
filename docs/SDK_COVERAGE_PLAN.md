@@ -3772,3 +3772,5 @@ Portable DSP offline_reverb.hpp supports offline 48 kHz Hall and Reverse Reverb,
 ## 2026-12-20 · Instrument DSP 0.25.0-rc.1
 
 [Standalone C++17 source](../sdk/instrument-dsp/README.md) adds optional INSTRUMENT_KEYS_FAST_SINE and a [minimal host example](../sdk/instrument-dsp/minimal_host.cpp). [Windows evidence](../sdk/instrument-dsp/FAST_SINE.ja.md) covers 12 continuous render comparisons and muted WASAPI shared output. Deadline misses remain. No DAW or other OS qualification. The SDK export surface and format diagrams are unchanged because the switch only changes internal oscillator arithmetic.
+
+Portable DSP 2026.12.20-rc.1 adds offline Room and Plate in both directions through ReverbPlan.space. Rebuild C++ clients. The installed reverb-consumer checks reflection timing and v1 replay. No real-time host tests.

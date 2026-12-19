@@ -2865,3 +2865,5 @@ Python のオフライン Granular Delay は順方向または逆方向の粒を
 [Instrument DSP](../../../../sdk/instrument-dsp/README.md) · C++17 · Windows x64 · テスト合格。WAV 30件が一致。負荷計測18条件の一部で処理期限を超過。次はCPU時間を分けて測定します。
 
 Portable DSPのoffline_reverb.hppは48 kHzの通常リバーブとReverse Reverb、残響のダッキング、v1設定の復元をオフラインで扱う。examples/reverb-consumerの構成後にctest --test-dir check -Vを実行する。実ホストは未検証。
+
+Portable DSP 2026.12.20-rc.1のReverbPlan.spaceでRoomとPlateを通常と逆方向に選択できる。C++アプリの再ビルドが必要。reverb-consumerで反射時刻とv1設定の復元を確認した。オフライン専用で実ホスト試験は未実施。

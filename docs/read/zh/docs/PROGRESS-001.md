@@ -1257,3 +1257,5 @@ Windows 上通过了 5 项 C++ 和 4 项 WAV 测试。EBU Loudness test set v05 
 Windows 通过了 5 项 C++ 和 9 项 WAV 与报告测试，48 kHz 的 40 项旧版比较完全一致。44.1 kHz 下与独立的 64 倍 FFT 插值相比，CC0 录音绝对差为 0.005879 dB，五个脉冲的最大绝对差为 0.137762 dB。
 
 Portable DSP 08254fd79 在 Windows 通过六项已安装 C++ 库的独立测试。两种离线混响在另一进程恢复后 PCM 完全一致，与原示例相差最多一个 PCM24 量化单位。未进行实时宿主测试。
+
+经批准从 641dae018 发布 Portable DSP 2026.12.20-rc.1 预发布版。公开 ZIP 的 350 项、七项 Windows 测试和七个 WAV 比较均通过。原 Hall 两个方向的设置和输出均一致。

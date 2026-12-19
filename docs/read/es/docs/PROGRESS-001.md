@@ -1257,3 +1257,5 @@ La diferencia de sonoridad a corto plazo entre 44,1 y 48 kHz fue inferior a 0,00
 En Windows pasaron cinco pruebas C++, nueve de WAV e informes y 40 comparaciones exactas a 48 kHz. A 44,1 kHz la diferencia absoluta con FFT 64× fue 0,005879 dB en la grabación CC0 y hasta 0,137762 dB en cinco pulsos.
 
 Portable DSP 08254fd79 superó seis pruebas con la biblioteca C++ instalada en Windows. Ambos efectos sin conexión reprodujeron el mismo PCM en otro proceso. La diferencia con el ejemplo anterior fue de un paso PCM24 como máximo. Sin pruebas en anfitrión en tiempo real.
+
+Portable DSP 2026.12.20-rc.1 se publicó desde 641dae018 tras la aprobación. Se verificaron 350 entradas del ZIP público, siete pruebas en Windows y siete WAV. Coincidieron los planes y resultados anteriores de Hall en ambos sentidos.

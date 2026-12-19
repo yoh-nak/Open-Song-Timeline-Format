@@ -1,0 +1,30 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.1",
+  "sourceCommit": "641dae018758b7cfe240a604bbf2b5fd6cd26f13",
+  "file": "portable-dsp-2026.12.20-rc.1-641dae018758.zip",
+  "sha256": "c193f25d9c040feca87180e27cc1cd07167c106cd70bec46824da9ef4d2b37ff",
+  "byteLength": 1221902,
+  "status": "published-prerelease",
+  "tag": "portable-dsp-v2026.12.20-rc.1",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/portable-dsp-v2026.12.20-rc.1/portable-dsp-2026.12.20-rc.1-641dae018758.zip",
+  "verified": "2026-12-20 JST",
+  "environment": "Windows x64, Clang 23.1.6, Ninja 1.13.2, CMake 4.5.1, Release",
+  "checks": [
+    "Downloaded public asset SHA-256 and byte length matched the approved candidate. All 350 ZIP entries checked including SHA256SUMS.txt.",
+    "Fresh standalone install and separate installed C++ consumer, 7/7 tests. All seven rendered WAVs identical to staged files.",
+    "Each of six restored renders matched 701048 bytes. Both old Hall plans and float renders matched the previous Windows consumer."
+  ],
+  "commands": [
+    "cmake -G Ninja -S . -B b -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build b",
+    "cmake --install b --prefix \"$PWD/i\"",
+    "cmake -G Ninja -S examples/reverb-consumer -B c -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=\"$PWD/i\"",
+    "cmake --build c",
+    "ctest --test-dir c -V",
+    "python examples/reverb-consumer/listen.py c/reverb_check.exe audio"
+  ],
+  "limitations": "Rebuild C++ consumers. Offline reverb only. No live DAW, scheduling or other OS qualification.",
+  "reclaimedBytes": 0,
+  "documentation": "Four localized reverb sections and example links checked directly. Global generation blocked by 6723 missing translations. Global reader check reported 1092 failures including missing offline-singing pages."
+}
