@@ -559,10 +559,14 @@ def _tap_cut(audio, first, length, cut, opening=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/2000)))
 
 
-def _ease_tap_release(audio, edge, duration, tap_frames):
+def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
     """Tame a voiced release only when it exceeds both vowel onset and body."""
     ms = RATE//1000
-    weight = _ease((duration-50*ms)/(20*ms))*_ease((tap_frames-34*ms)/(10*ms))
+    weight = _ease((duration-50*ms)/(20*ms))
+    if isolated:
+        weight *= _ease((tap_frames-22*ms)/(8*ms))*_ease((150*ms-tap_frames)/(30*ms))
+    else:
+        weight *= _ease((tap_frames-34*ms)/(10*ms))
     if not weight:
         return
 
@@ -572,7 +576,24 @@ def _ease_tap_release(audio, edge, duration, tap_frames):
 
     release = power(-6, 6)
     reference = max(power(0, 12), power(20, 30))
-    if reference < 100**2 or release <= reference:
+    if reference < 100**2:
+        return
+    if isolated and tap_frames > 40*ms:
+        # Before a fresh tongue contact there is no preceding vowel to
+        # sustain. Ease down only a loud voiced lead-in, preserving closure.
+        lead = tap_frames-28*ms
+        start = edge-tap_frames
+        values = struct.unpack_from(f"<{lead}h", audio, 2*start)
+        level = sum(x*x for x in values)/lead
+        excess = 10*math.log10(max(1., level)/reference)+6.
+        depth = weight*_ease((lead-12*ms)/(24*ms))*min(9., max(0., excess))
+        if depth:
+            for i in range(lead+6*ms):
+                at = 2*(start+i)
+                value, = struct.unpack_from("<h", audio, at)
+                gain = depth*(1-.4*_ease(i/lead))*_ease((lead+6*ms-1-i)/(6*ms))
+                struct.pack_into("<h", audio, at, round(value*10**(-gain/20)))
+    if release <= reference:
         return
     excess = 10*math.log10(release/reference)-.55
     if excess <= 0:
@@ -1385,6 +1406,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         elif friction_clock and (voiced_z or symbol == "s"):
             friction_seed = _friction_seed(initial_seed, start)
         tap = symbol == "ɾ"
+        # The checkpoint, unlike the request boundary, distinguishes a
+        # fresh tract from an uninterrupted vowel-to-tap transition.
+        isolated_tap = (tap and caps.get("tapEntry") and
+                        not any((phase, gain, noise, y1, y2, z1, z2, w1, w2)))
         tap_from = None
         tap_out = 0
         next_tap_frames = 0
@@ -2605,9 +2630,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _ease_z_release(audio, stop-origin, int(opening_span))
         if tap_from and caps.get("tapLevel"):
             _ease_tap_rise(audio, start-origin, contact_start-start)
-        if (tap_from and caps.get("tapRelease") and target and stop-start >= RATE*34//1000
+        if ((tap_from or isolated_tap) and caps.get("tapRelease") and target
                 and event.get("namespace") is None and curve is None):
-            pending_tap = (stop, stop-start)
+            pending_tap = (stop, stop-start, isolated_tap)
         if timed_voiced:
             _mix_voiced_burst(audio, burst_at-origin, voiced_frames)
         if timed_stop:
@@ -2683,7 +2708,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             apply(audio, stop-origin-glide, glide, -gain_db, True)
         if (preceding_tap and preceding_tap[0] == start and symbol in vowels and curve is None
                 and event.get("namespace") is None):
-            _ease_tap_release(audio, start-origin, stop-start, preceding_tap[1])
+            _ease_tap_release(audio, start-origin, stop-start, preceding_tap[1], isolated=preceding_tap[2])
         if preceding_jet and symbol in vowels:
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
@@ -2889,6 +2914,8 @@ if __name__ == "__main__":
     tap_mode = parser.add_mutually_exclusive_group()
     parser.add_argument("--tap-approach", action="store_true",
                         help="limit a short vowel resonance peak before tongue contact")
+    parser.add_argument("--tap-entry", action="store_true",
+                        help="balance isolated tap lead-ins and releases against the incoming vowel")
     parser.add_argument("--tap-release", action="store_true",
                         help="ease out of a voiced tap into the adjacent vowel")
     parser.add_argument("--tap-curve", action="store_true", help="join authored pitches through a pre-note tap")
@@ -2977,6 +3004,8 @@ if __name__ == "__main__":
         parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
     if args.tap_approach and not args.tap_smooth:
         parser.error("--tap-approach requires --tap-smooth")
+    if args.tap_entry and not args.tap_release:
+        parser.error("--tap-entry requires --tap-release")
     if args.tap_release and not args.tap_smooth:
         parser.error("--tap-release requires --tap-smooth")
     if args.tap_curve and not args.tap_smooth:
@@ -3511,6 +3540,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-taprelease/1",
                     tapRelease=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*60//1000))
+    if args.tap_entry:
+        # Extend the 60 ms tap release dependency to at most 150 + 50 ms.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tapentry/1",
+                    tapEntry=True, timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*140//1000))
     if args.tap_approach:
         # The last sample of the outgoing vowel contributes to the cut
         # applied 16 ms earlier. Preserve its original blend duration.

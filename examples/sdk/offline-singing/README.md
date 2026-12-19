@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
+
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
 
 [弾き音の開放 / Tap release / Apertura de la vibrante simple / 闪音释放](tap-release.md)

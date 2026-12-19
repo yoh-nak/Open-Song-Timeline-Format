@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · offline-singing/0.2 · --tap-approach
 
+[歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
 [Example](check_repeated_taps.py) · [Renderer](continuous.py) · [Release](tap-release.md) · [Short taps](short-tap.md) · [Index](README.md)
