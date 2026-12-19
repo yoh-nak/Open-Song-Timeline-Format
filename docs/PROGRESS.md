@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · c91d1a5b5 · 先行する /z/ と指定カーブ
+
+OSTF 6.0.0 offline-singing/0.2 [--z-curve](../examples/sdk/offline-singing/phrase-v7.md) で36～220 ms、1オクターブ以内の先行 /z/ に対応。日仏二重唱で声帯音源の700、35 centの段差がともに0.001 cent未満に。8レンダーと再検証、両配役の上声部分合成と下声再利用、指定カーブ3地点、最小構成の「かざ」、従来の /z/ 開始試験を確認。48 kHzで124800から再開、10800フレームを照合し、135600～233280未満の差し替えで全曲再合成と一致。聴感、変換、外部製品、リアルタイム未検証。次は `py -3 examples/sdk/offline-singing/check_z_curve.py OUT --verify` 後、36 ms付近の短い子音を測る。
+
 ### 2026-12-20 · develop · 24e108c3d · カーブ間の短い持続音
 
 OSTF 6.0.0 offline-singing/0.2 [指定開始とカーブ間の持続音](../examples/sdk/offline-singing/phrase-v7.md)。開始100 msでも260 ms基準の残り時間で揺れが消える現象を compact で再現し、指定時刻を使うよう修正。350 msの母音を50、100、200 msで分割して両歌手で再開一致。8レンダーと再検証、従来のカーブ終了試験、開始時刻の回帰試験に成功。カーブ編集は上声全体と下声再利用で全体再合成と一致。聴感、変換、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_bend_onset.py OUT --verify` 後、長い混在言語の後半を編集して上声部分再合成を確認。

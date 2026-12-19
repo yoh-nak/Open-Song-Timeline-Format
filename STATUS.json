@@ -1,4 +1,11 @@
 {
+  "offlineSingingZCurve": {
+    "branch": "develop",
+    "verifiedCommit": "c91d1a5b5d87d61cafc7a56d1cf39b8e16415fc3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-curve, check_z_curve.py and phrase-v7.md. Example only.",
+    "checks": "Eight duet renders, --verify, compact and extended lead partial + lower reused vs fresh, source phase steps and three PCM bend probes, minimal Japanese z replay, linear/step endpoints, CLI guard, check_z_entry.py --verify, links and diff. No listening, conversion, external engines or realtime tests.",
+    "next": "Run check_z_curve.py OUT --verify and measure the transition at the 36 ms eligibility limit, including short voiced z with an authored arrival bend."
+  },
   "offlineSingingBendOnset": {
     "branch": "develop",
     "verifiedCommit": "24e108c3db272366f3fee9f70bd800f97f47008a",
