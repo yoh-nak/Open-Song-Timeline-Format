@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingHibiki": {
+    "branch": "develop",
+    "verifiedCommit": "0ba543dfe923ea8c3d9e9c6c2e9303b6bc77668c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --air-level with --periodic-i",
+    "guide": "examples/sdk/offline-singing/hibiki.md",
+    "checks": "check_hibiki.py end to end, 12 MIDI probes per profile, linear curve guards, phase, nine resumes, two partial voices vs fresh, five reproducible pairs, four previous C5 jobs and links.",
+    "result": "Three vowel RMS spread 4.10 to 1.29 dB and 4.75 to 0.65 on leads, 2.54 to 0.80 lower. No listening scores, external engine or real-time checks.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_hibiki.py hibiki-demo then compare longer lines for phrase dynamics and consonant clarity."
+  },
   "offlineSingingPeriodicI": {
     "branch": "develop",
     "verifiedCommit": "949656743a7d88c764e55b656e608921a9b2d7af",
