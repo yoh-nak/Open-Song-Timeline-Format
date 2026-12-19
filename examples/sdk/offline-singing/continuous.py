@@ -2488,6 +2488,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
         transition = vowel_ahead
+        rounded_core = 0.
         resonance_ramp = RATE*.030
         next_attenuation = None
         blend_vowels = False
@@ -2880,6 +2881,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 if protect:
                                     limit = duration-round(protect*(duration-duration//2))
                                     transition = min(limit, transition)
+                                if caps.get("shortOI") and symbol == "o" and next_symbol == "i":
+                                    # Keep the original sweep running for the /i/
+                                    # checkpoint. A second bank retains the /o/
+                                    # resonance only in this short gate.
+                                    rounded_core = (_ease((duration-.005*RATE)/(.003*RATE))
+                                                    * (1-protect))
+                                    if rounded_core:
+                                        oy1, oy2, oz1, oz2, ow1, ow2 = y1, y2, z1, z2, w1, w2
+                                        (oa1, ob1, oc1), (oa2, ob2, oc2), (oa3, ob3, oc3) = coefficients(source)
                             elif quick_core and strength:
                                 transition = min(duration//2, transition)
                             blend_amount += strength*(1-blend_amount)
@@ -3830,6 +3840,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 + (.4 - reduction[2])*w1)
             else:
                 sample = 3.4 * (y1 + .7*z1 + .4*w1)
+            if rounded_core and frame < stop:
+                oy1, oy2 = oa1*oy1-ob1*oy2+oc1*pulse, oy1
+                oz1, oz2 = oa2*oz1-ob2*oz2+oc2*pulse, oz1
+                ow1, ow2 = oa3*ow1-ob3*ow2+oc3*pulse, ow1
+                steady = 3.4*(oy1+.7*oz1+.4*ow1)
+                rounded_delta = rounded_core*_ease((stop-1-frame)/(.5*(stop-start)))*(steady-sample)
             if detail:
                 sample = (sample + 3.4*1.8*detail*(.7*z1 + .4*w1))/(1+.12*detail)
             if frame < start + opening_frames:
@@ -4027,6 +4043,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     ratio = (.0225+reference_power)/(.0225+power)
                     ratio = max(10**(-.15), min(10**.15, ratio))
                     power += blend_power*(.0225+power)*(ratio-1)
+                if rounded_core and frame < stop:
+                    # The next vowel inherits the unmodified power follower.
+                    sample += rounded_delta
                 sample *= .48 / math.sqrt(.0225 + power)
             if rounded_level and frame < stop:
                 rounded_power += (sample*sample-rounded_power)/(RATE*.004)
@@ -5573,8 +5592,8 @@ if __name__ == "__main__":
                 caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortslide2/1",
                             shortVowelSlide=True, quickVowelSlide=True)
                 if not (args.vowel_core or args.short_vowels):
-                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-quickcore2/1",
-                                quickVowelCore=True, earlyVowelCore=True)
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-quickcore2-shortoi/1",
+                                quickVowelCore=True, earlyVowelCore=True, shortOI=True)
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))

@@ -180,3 +180,29 @@ La tabla muestra el mayor cambio de nivel de las tres uniones entre 60 ms antes 
 **Español**　Entre 12 y 16 ms se desplaza gradualmente la transición a la segunda mitad para evitar un cambio brusco a los 20 ms. El error relativo del tercio central de la tabla anterior disminuyó en 32 pruebas con /e/ y /o/ de 15/40, 19,5/25, 20/80 o 40/10 ms. El PCM coincidió a 12/80 y 20,5/80 ms. La /m/ se conservó íntegra. Los últimos 6 ms de /s/ variaron como máximo unos 0,008 dB RMS por el ajuste al inicio de la vocal. `compact-me.wav` y `extended-se.wav` presentan primero la versión anterior con niveles igualados. Falta la escucha.
 
 **简体中文**　时长从 12 增至 16 ms 时逐步将过渡移至后半段，避免在 20 ms 附近突变。表中沿用上一节中间三分之一的相对波形误差。/e/ 与 /o/ 分别为 15/40、19.5/25、20/80、40/10 ms 的 32 例误差均减小。12/80 和 20.5/80 ms 对照的 PCM 一致。/m/ 全段不变。受元音起始电平调整影响，/s/ 末尾 6 ms 的 RMS 变化最大约 0.008 dB。`compact-me.wav` 和 `extended-se.wav` 已匹配音量，先旧后新。尚待试听。
+
+## /e/ → /o/ → /i/ · shortoi
+
+[check_inner_o.py](check_inner_o.py) · `python examples/sdk/offline-singing/check_inner_o.py inner-demo`
+
+~~~text
+me oía · 120 → 125 BPM · 48 kHz
+/e/ 40 ms       | /o/ 10 ms         | /i/ ...
+1920 frames     | 480 frames        |
+unchanged       | retain → fade out | unchanged
+~~~
+
+| /o/ · ms | compact lead · dB | compact lower · dB | extended lead · dB | extended lower · dB |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | −3.11 → −26.45 | −0.39 → −26.97 | −3.52 → −27.97 | +0.68 → −24.59 |
+| 10 | −3.30 → −28.55 | −2.01 → −17.28 | −3.18 → −28.56 | −3.15 → −20.84 |
+| 12 | −1.79 → −20.38 | −1.55 → −25.44 | −1.89 → −20.05 | −1.99 → −27.33 |
+| 14 | −4.19 → −8.74 | −3.51 → −7.85 | −5.83 → −10.05 | −4.39 → −9.07 |
+
+**日本語**　v3 で /i/ へ移る直前の短い /o/ に、同じ声帯振動から作った /o/ の響きを重ね、後半で消す。表は /o/ の開始時点の状態から160 msに延ばした基準音に対する中央3分の1の相対波形誤差。数値が低いほど基準に近い。5・16 msの対照、前後のPCMと再開状態は一致。補正区間のRMS差は−0.96〜+0.43 dB。`compact-m-10.wav` と `extended-s-12.wav` は全体の音量を合わせた旧→新。明瞭度と自然さは未試聴。
+
+**English**　Before /i/, v3 adds a parallel /o/ resonance driven by the same pulses and fades it out over the second half of the short /o/. The table gives middle-third error energy relative to a 160 ms /o/ extended from the same onset state. Lower is closer. The 5 and 16 ms controls, surrounding PCM and checkpoints matched. Local RMS changed by −0.96 to +0.43 dB. Hear matched old then new in `compact-m-10.wav` and `extended-s-12.wav`. Intelligibility and naturalness unassessed.
+
+**Español**　Antes de /i/, v3 añade una resonancia paralela de /o/ con los mismos pulsos y la desvanece en la segunda mitad de /o/. La tabla mide el error relativo del tercio central frente a una /o/ de 160 ms desde el mismo estado inicial. Un valor menor indica mayor similitud. Coincidieron los controles de 5 y 16 ms, el PCM circundante y los estados de reanudación. El RMS local varió entre −0,96 y +0,43 dB. `compact-m-10.wav` y `extended-s-12.wav` presentan primero la versión anterior con niveles globales igualados. Falta evaluar claridad y naturalidad.
+
+**简体中文**　v3 在 /i/ 前用同一组声门脉冲并行生成 /o/ 的共振，在短 /o/ 的后半段淡出。表中为中间三分之一的相对波形误差，参考音从相同起始状态延长到 160 ms。数值越低越接近参考。5 和 16 ms 的对照、前后 PCM 及续合成状态均一致。局部 RMS 变化为 −0.96 至 +0.43 dB。`compact-m-10.wav` 和 `extended-s-12.wav` 已匹配整体音量，先旧后新。清晰度和自然度尚待试听。
