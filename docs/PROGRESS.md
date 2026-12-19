@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 711a3cfd2 · 声部別ビブラート位相
+
+OSTF 6.0.0 offline-singing/0.2 [--vibrato-phase](../examples/sdk/offline-singing/phrase-v7.md) を任意指定。下声−60度で /i/ の音程相関が0.934→0.162と0.927→0.141、下声の平均は約0.4 cent低下。日仏6レンダー、持続音2レンダー、再検証で分割と単音、再開、上声維持、カーブ、編集差分の一致を確認。容量不足で一度起動できず、削除せずに再試行成功。試聴、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_vibrato_phase.py OUT --verify` 後に既存ステムを利用して位相と音程差の関係を測る。
+
 ### 2026-12-20 · develop · 8ad846fa5 · 母音から /z/ への強弱
 
 OSTF 6.0.0 offline-singing/0.2 [--z-entry](../examples/sdk/offline-singing/phrase-v7.md) で下降する /z/ の入りを調整。両配役で10 ms間の最大音量差が上声2.721→2.646と3.001→2.400 dB、下声3.472→3.093と3.608→3.048 dB。6レンダー、前版4声部、母音と /z/ からの再開、位相、編集差分、短い子音とカーブの除外、前版の再検証を確認。聴感、他社製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_z_entry.py OUT --verify` 後に終端 /k/ 前の持続母音 /i/ を調査。

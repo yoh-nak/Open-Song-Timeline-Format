@@ -1,4 +1,11 @@
 {
+  "offlineSingingVibratoPhase": {
+    "branch": "develop",
+    "verifiedCommit": "711a3cfd2d6bfd69bacac8971280a17d8af7bcd2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --vibrato-phase, check_vibrato_phase.py, check_phrase_v7.py and phrase-v7.md. Optional example only.",
+    "checks": "Six wind renders, two held renders, --verify, prior four baselines, split vs single and checkpoint replay, edited partial/full, authored bend, zero and invalid CLI, explicit rate, links. Disk-full launch recovered without deletion. Listening, realtime, conversion and external engine tests pending.",
+    "next": "Run check_vibrato_phase.py OUT --verify. Use existing stems to compare pitch drift and interval variation across phase choices with bounded temporary storage."
+  },
   "offlineSingingZEntry": {
     "branch": "develop",
     "verifiedCommit": "8ad846fa5f995ad413d6d82574c61c08a3cf4e8f",
