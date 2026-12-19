@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[「み」の鼻音から母音へ / Nasal release in mi / Apertura de mi / 从鼻音到元音](mi-opening.md)
+
 [Example](check_even_hold.py) · [Engine](continuous.py) · [--short-hold-attack](short-hold.md) · [Index](README.md)
 
 ~~~powershell

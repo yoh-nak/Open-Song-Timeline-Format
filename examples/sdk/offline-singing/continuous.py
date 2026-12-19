@@ -2158,8 +2158,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         opening = caps.get("nasalBlend") and nasal and target is not None and next_symbol in vowels
         # Allow the oral tract to open earlier while keeping at least 16 ms
         # of closed articulation and preserving the authored vowel boundary.
-        gradual_opening = (opening and caps.get("oralOpening") and symbol in ("m", "n")
-                           and next_symbol in ("a", "o") and stop == note["startFrame"]
+        open_pair = opening and (
+            (caps.get("oralOpening") and symbol in ("m", "n") and next_symbol in ("a", "o"))
+            or (caps.get("miOpening") and symbol == "m" and next_symbol == "i"))
+        gradual_opening = (open_pair and stop == note["startFrame"]
                            and event.get("namespace") is None and following.get("namespace") is None
                            and event["resolvedNoteId"] == following["resolvedNoteId"]
                            and stop-start > NASAL_FRAMES+RATE*16//1000)
@@ -2617,7 +2619,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         # Approach a louder vowel in dB. Retain the measured
                         # covariance of both banks in the denominator.
                         if right_power > left_power > 0:
-                            goal = left_power*(right_power/left_power)**weight
+                            smooth_goal = left_power*(right_power/left_power)**weight
+                            if next_symbol == "i":
+                                # Avoid a step when a short /m/ just gains room to open.
+                                amount = _ease((transition-NASAL_FRAMES)/(ORAL_OPENING-NASAL_FRAMES))
+                                goal += amount*(smooth_goal-goal)
+                            else:
+                                goal = smooth_goal
                     limit = 2.25 if balance_release else 1.65
                     scale = min(limit, math.sqrt((goal+1e-8)/(max(0., actual)+1e-8)))
                     sample = ((1-weight)*sample + weight*incoming)*scale
@@ -3168,6 +3176,8 @@ if __name__ == "__main__":
     parser.add_argument("--nasal-register", action="store_true",
                         help="bring the low m resonance closer to the fundamental around A4")
     parser.add_argument("--nasal-support", action="store_true", help="support high sung m with a pitch-dependent low resonance")
+    parser.add_argument("--mi-opening", action="store_true",
+                        help="open a supported pre-note IPA m gradually into i")
     parser.add_argument("--oral-opening", action="store_true",
                         help="open pre-note IPA m/n gradually into a/o")
     parser.add_argument("--nasal-balance", action="store_true", help="balance shared energy as m or n opens into a vowel")
@@ -3393,6 +3403,8 @@ if __name__ == "__main__":
         parser.error("--nasal-register requires --nasal-support")
     if args.nasal_support and not (args.nasal_m and args.nasal_blend and args.nasal_closure):
         parser.error("--nasal-support requires --nasal-m, --nasal-blend and --nasal-closure")
+    if args.mi_opening and not (args.nasal_balance and args.nasal_register):
+        parser.error("--mi-opening requires --nasal-balance and --nasal-register")
     if args.oral_opening and not args.nasal_balance:
         parser.error("--oral-opening requires --nasal-balance")
     if args.nasal_balance and not (args.nasal_blend and (args.nasal_m or args.nasal_n)):
@@ -3624,6 +3636,10 @@ if __name__ == "__main__":
     if args.mora_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-morarelease/1",
                     moraRelease=True)
+    if args.mi_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-miopening/1",
+                    miOpening=True, timing=dict(caps["timing"], lookaheadFrames=max(
+                        ORAL_OPENING, caps["timing"]["lookaheadFrames"])))
     if args.oral_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-oralopening/1",
                     oralOpening=True, timing=dict(caps["timing"], lookaheadFrames=max(

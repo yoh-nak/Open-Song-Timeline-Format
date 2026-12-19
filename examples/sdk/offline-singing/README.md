@@ -50,6 +50,8 @@
 
 [再発音の強さをそろえる / Even pulses / Pulsos uniformes / 均匀再起音](even-hold.md)
 
+[「み」の鼻音から母音へ / Nasal release in mi / Apertura de mi / 从鼻音到元音](mi-opening.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
