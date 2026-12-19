@@ -2311,6 +2311,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         nasal_mix = nasal_mix or (closing and next_symbol in ("m", "n") and caps.get("nasalEntry"))
         support_nasal = symbol in supported_nasals
         into_nasal = target is not None and next_symbol in supported_nasals
+        # Shape a fresh /na/ after the power follower. Use the same saved
+        # rest duration for a full render and a resumed phrase.
+        na_depth = 0.
+        if (caps.get("naAttack") and nasal_mix and opening and symbol == "n"
+                and next_symbol == "a" and curve is None and event.get("namespace") is None):
+            na_depth = (2.5*_ease((history[gap_index]-RATE*.080)/(RATE*.020))
+                        *_ease((stop-start-RATE*.030)/(RATE*.020)))
         balance_release = nasal_mix and opening and caps.get("nasalBalance")
         if balance_release:
             # Track the two banks only over this release. No envelope or
@@ -2979,6 +2986,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Taper residual filter energy inside the gate, never into the rest.
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
             fade = min(1, (end+tail-1-frame)/tail)
+            if na_depth:
+                position = (frame-start)/(stop-start-1)
+                fade *= 10**(-na_depth*_ease((position-.06)/.22)*_ease((1-position)/.58)/20)
             if nasal_attack and frame < start+45*ms:
                 # Leave the first cycles and the transition to the vowel intact.
                 elapsed = (frame-start)/ms
@@ -3423,6 +3433,8 @@ if __name__ == "__main__":
                         help="retain voicing closer to short in-phrase rests before m, n or s")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
+    parser.add_argument("--na-attack", action="store_true",
+                        help="soften the nasal body of /na/ at a fresh phrase entry")
     parser.add_argument("--nasal-reentry", action="store_true",
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry", action="store_true",
@@ -3436,6 +3448,8 @@ if __name__ == "__main__":
         parser.error("--long-breath requires --rest-dynamics")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
+    if args.na_attack and not (args.nasal_n and args.rest_entry and args.nasal_blend):
+        parser.error("--na-attack requires --nasal-n, --rest-entry and --nasal-blend")
     if args.nasal_reentry and not (args.rest_entry and (args.nasal_m or args.nasal_n)):
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry and not args.vowel_entry:
@@ -3869,6 +3883,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.na_attack:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-naattack/1",
+                    naAttack=True)
     if args.nasal_reentry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalreentry/1",
                     nasalReentry=True)

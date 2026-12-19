@@ -52,7 +52,7 @@ def lines():
     return encode(data)
 
 
-def prepare(root):
+def prepare(root, *, base=FLAGS, option="--s-sustain"):
     root.mkdir(parents=True, exist_ok=False)
     source = lines()
     (root / "lines.ostf").write_bytes(source)
@@ -64,7 +64,7 @@ def prepare(root):
             ("compact-old", COMPACT, None), ("compact", COMPACT, None),
             ("extended-old", EXTENDED, None), ("extended", EXTENDED, None),
             ("edit", EXTENDED, "extended"), ("fresh", EXTENDED, None)):
-        flags = FLAGS+([] if label.endswith("-old") else ["--s-sustain"])
+        flags = base+([] if label.endswith("-old") else [option])
         reports = run(edit if label in ("edit", "fresh") else source, root / label, command+flags,
                       strict=True, mix=True, reuse=root / prior if prior else None)
         modes = [r["mode"] for r in reports]

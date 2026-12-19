@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[「な」の歌い出し / Initial na / Entrada de na / 起音 na](na-attack.md)
+
 [Example](check_wave_lines.py) · [Engine](continuous.py) · [Vowel entry](s-onset-level.md) · [Gaps](bilingual-gaps.md) · [Index](README.md)
 
 ~~~powershell
