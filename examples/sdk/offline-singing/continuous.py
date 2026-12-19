@@ -1130,6 +1130,49 @@ def _recover_mi(audio, start, duration, attenuation, rest_weight):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*weight/20)))
 
 
+def _linked_no(audio, start, duration, rise):
+    """Ease a steep nasal opening using only the completed consonant."""
+    ms = RATE//1000
+    strength = rise*_ease((duration-20*ms)/(8*ms))*_ease((60*ms-duration)/(16*ms))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*start)
+    power = [0]
+    for v in x:
+        power.append(power[-1]+v*v)
+    half = 4*ms
+    first, last = power[2*half], power[-1]-power[-1-2*half]
+    if first < 2*half*100**2 or last <= first:
+        return
+    delta = 10*math.log10(last/first)
+    strength *= _ease((delta-5.)/5.)
+    if not strength:
+        return
+    # Estimate the envelope in overlapping 8 ms windows. Smooth the correction
+    # itself over several cycles so it cannot follow individual glottal pulses.
+    begin, end = half, duration-half
+    gains = []
+    for i in range(begin, end+1, ms):
+        actual = power[i+half]-power[i-half]
+        target = delta*_ease((i-begin)/(end-begin))
+        error = target-10*math.log10(max(1, actual)/first)
+        gains.append(2.5*math.tanh(error/2.5))
+    smooth = [sum(gains[max(0,k-2):k+3])/5 for k in range(len(gains))]
+    smooth.append(0.)
+    # A common scale preserves the envelope and prevents new peaks.
+    peak = max(map(abs, x))
+    envelope = []
+    for i in range(begin, end):
+        k, part = divmod(i-begin, ms)
+        gain = smooth[k]+(smooth[k+1]-smooth[k])*part/ms
+        gain *= _ease(min(i-begin, end-i)/(4*ms))
+        if gain > 0 and x[i]:
+            strength = min(strength, 20*math.log10(peak/abs(x[i]))/gain)
+        envelope.append(gain)
+    for i, gain in enumerate(envelope, begin):
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
+
+
 def _ma_contrast(audio, start, duration):
     """Restore a shallow closure only where /m/ already approaches the opening level."""
     ms = RATE//1000
@@ -3947,6 +3990,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             offset, boundary, jet_symbol, owner = preceding_jet
             if start == boundary and event["resolvedNoteId"] == owner:
                 _balance_syllable(audio, offset, start-origin, stop-origin, jet_symbol)
+        if (caps.get("linkedNo") and opening and symbol == "n" and next_symbol == "o"
+                and approach and stop == note["startFrame"] and curve is None
+                and event.get("namespace") is None and following.get("namespace") is None
+                and event["unit_id"] == following["unit_id"] and following["resolvedNoteId"] == note["id"]
+                and following["startFrame"] == stop):
+            _linked_no(audio, start-origin, stop-start, _ease((-history[-1]-95.)/205.))
         if (caps.get("maContrast") and nasal_mix and opening and symbol == "m" and next_symbol == "a"
                 and curve is None and event.get("namespace") is None and following.get("namespace") is None
                 and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
@@ -4363,6 +4412,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--linked-no", action="store_true",
+                        help="ease a steep rise from a short pre-note n into o")
     parser.add_argument("--ma-contrast", action="store_true",
                         help="ease a flat pre-note m into a within the same syllable")
     parser.add_argument("--na-attack", action="store_true",
@@ -4404,6 +4455,8 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.linked_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
+        parser.error("--linked-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
     if args.ma_contrast and not (args.nasal_m and args.nasal_balance):
         parser.error("--ma-contrast requires --nasal-m and --nasal-balance")
     if args.na_attack and not (args.nasal_n and args.rest_entry and args.nasal_blend):
@@ -4951,6 +5004,8 @@ if __name__ == "__main__":
     if args.rest_nasal_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnasalslide/1",
                     restNasalSlide=True)
+    if args.linked_no:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedno/1", linkedNo=True)
     if args.ma_contrast:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-macontrast/1",
                     maContrast=True)
