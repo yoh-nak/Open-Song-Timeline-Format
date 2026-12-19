@@ -1,4 +1,11 @@
 {
+  "offlineSingingNiBalance": {
+    "branch": "develop",
+    "verifiedCommit": "aec793a2ba673113e3225e915c3fa6087d401e1a",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --ni-balance, internal +close-join/3, check_ni_balance.py and phrase-v6.md. Optional example only.",
+    "checks": "Six renders, final --verify including two resumes per voice, 22 pitch probes, two assignments, curve bypass, partial vs fresh, 11 matched WAVs and four previous baseline stems. Peak H3/H1 negative at MIDI 77–84 over -24 to +120 ms. Remaining peaks at 76 and 85. CLI dependency, guide links and diff checked. No listening, external engines or realtime evaluation.",
+    "next": "Run check_ni_balance.py OUT --verify and inspect the MIDI 85 resonance ceiling, H2/H1 and short-window RMS step across both singers."
+  },
   "offlineSingingNiBridge": {
     "branch": "develop",
     "verifiedCommit": "ad5b01b2e27235e2447a60aac442d21f83ae3521",
