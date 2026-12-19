@@ -8,7 +8,7 @@ import wave
 
 from check_palatal_flow import compare, samples
 from check_pulse_phase import measure
-from duet_preview import VOWELS, vowel_mask
+from duet_preview import VOWELS, _anticipations, vowel_mask
 from reuse import previous
 from unison_balance import band_levels, band_shift
 from unison_mix import settings
@@ -158,7 +158,7 @@ def relative_db(lead, lower, start, stop):
     return 10*math.log10(powers[1]/powers[0])
 
 
-def focus(jobs, lead, lower):
+def focus(jobs, lead, lower, *, nasals=False):
     """Optional lead-forward monitor mix. Never edit either source stem."""
     def ease(t):
         u = min(1., max(0., t))
@@ -168,6 +168,11 @@ def focus(jobs, lead, lower):
     masks = [vowel_mask(job, len(lead)) for job in jobs]
     adjusted = list(lower)
     rows = []
+    nasal_starts = {}
+    if nasals:
+        shared = [_anticipations(job, ("m", "n")) for job in jobs]
+        nasal_starts = {end: start for start, end, _ in shared[0] & shared[1]
+                        if end-start >= 1680}
     phones = jobs[0]["phonemes"]
     for k, p in enumerate(phones):
         a, b = p["startFrame"]-origin, p["endFrame"]-origin
@@ -188,11 +193,23 @@ def focus(jobs, lead, lower):
         # extra onset reduction, both limited to 3 dB together.
         trim = min(3., body)*ease((body-.75)/.75)
         onset = min(3., max(0., head-.5)*.85)*ease((body-.75)/.75)
-        for i in range(a+96, stop):
+        first, blend = a+96, 0.
+        if a in nasal_starts and onset:
+            # Share the fade across the matched pre-note nasal and vowel.
+            # Do not pull an already quiet consonant behind the lead.
+            nasal = relative_db(lead, lower, a-960, a)
+            if nasal is not None:
+                blend = ease((nasal-onset-.25)/.75)*ease((a-nasal_starts[a]-1680)/480)
+                if blend:
+                    first = a-1680
+        for i in range(first, stop):
             depth = onset+(trim-onset)*ease((i-a-576)/960)
-            depth *= ease((i-a-96)/480)*ease((stop-1-i)/1200)
+            gain_in = ease((i-a-96)/480)
+            if blend:
+                gain_in += blend*(ease((i-a+1680)/1920)-gain_in)
+            depth *= gain_in*ease((stop-1-i)/1200)
             adjusted[i] = round(lower[i]*10**(-depth/20))
-        rows.append(dict(phonemeId=p["id"], startFrame=a+96+origin, endFrame=stop+origin,
+        rows.append(dict(phonemeId=p["id"], startFrame=first+origin, endFrame=stop+origin,
                          bodyDb=body, afterDb=relative_db(lead, adjusted, start, stop),
                          headDb=head, afterHeadDb=relative_db(lead, adjusted, a, start),
                          trimDb=trim, onsetTrimDb=onset))
@@ -205,12 +222,12 @@ def write_mix(path, x):
         stream.writeframes(struct.pack(f"<{len(x)}h", *x))
 
 
-def save(base, candidate, output, *, harmony=False, lead_focus=False):
+def save(base, candidate, output, *, harmony=False, lead_focus=False, nasal_focus=False):
     mixes, report = select(base, candidate, harmony=harmony)
     output.mkdir(parents=True, exist_ok=False)
     x = mixes[report["selected"]]
     write_mix(output/"selected.wav", x)
-    if lead_focus:
+    if lead_focus or nasal_focus:
         folder = candidate if report["selected"] else base
         a, b = [previous(folder, k) for k in range(2)]
         if (a[0]["requestId"] != report["lead"]
@@ -221,6 +238,11 @@ def save(base, candidate, output, *, harmony=False, lead_focus=False):
         focused = [(u+v)//2 for u, v in zip(lead, low, strict=True)]
         write_mix(output/"focused.wav", focused)
         compare(output/"focus-compare.wav", (x, focused))
+        if nasal_focus:
+            low, report["nasalFocus"] = focus((a[0], b[0]), lead, samples(b[1]), nasals=True)
+            linked = [(u+v)//2 for u, v in zip(lead, low, strict=True)]
+            write_mix(output/"nasal.wav", linked)
+            compare(output/"nasal-compare.wav", (focused, linked))
     compare(output/"compare.wav", mixes)
     (output/"selection.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     return report
@@ -233,7 +255,10 @@ if __name__ == "__main__":
                         help="accept aligned minor/major thirds and perfect fifths instead of octaves")
     parser.add_argument("--lead-focus", action="store_true",
                         help="also preview gentle lower-voice attenuation on dominant vowels")
+    parser.add_argument("--nasal-focus", action="store_true",
+                        help="include lead focus and a second mix fading from shared loud m/n entries")
     for key in ("base", "candidate", "output"):
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
-    save(args.base, args.candidate, args.output, harmony=args.thirds_fifths, lead_focus=args.lead_focus)
+    save(args.base, args.candidate, args.output, harmony=args.thirds_fifths,
+         lead_focus=args.lead_focus, nasal_focus=args.nasal_focus)

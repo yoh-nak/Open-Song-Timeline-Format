@@ -266,3 +266,34 @@ lead        ──────────────────────�
 **Español** · Use las carpetas de terceras y quintas. Tras elegir la fase, `--lead-focus` atenúa hasta 3 dB la voz inferior si supera la principal en más de 0,75 dB en el cuerpo de la vocal. La medición excluye los primeros y últimos 20 ms (45 ms al final o antes de una pausa). Se conservan consonantes, finales, vocales menores de 100 ms y cuerpos menores de 40 ms. `selected.wav` conserva la mezcla, `focused.wav` aplica la atenuación y `focus-compare.wav` iguala el RMS de ambas. De 112 vocales en 16 pares, cambiaron 21 y 91 quedaron iguales. Persisten diferencias al inicio y algunos saltos breves aumentan. Falta evaluar la inteligibilidad.
 
 **简体中文**　使用上面的三度与五度素材。选定相位后，若元音主体的下声部比主唱高出 0.75 dB 以上，可选的 `--lead-focus` 将下声部最多衰减 3 dB。测量时排除开头 20 ms 及末尾 20 ms（休止前或句末为 45 ms）。保留辅音、尾音、短于 100 ms 的元音和主体不足 40 ms 的元音。`selected.wav` 为原混音，`focused.wav` 为调整版，`focus-compare.wav` 为匹配 RMS 的对比。16 组 112 个元音中 21 处改变，91 处相同。起音仍有差异，部分短时电平差增大。可懂度尚未听评。
+
+### 鼻音から母音へ / Nasal release / Salida nasal / 鼻音过渡
+
+[Preview](octave_preview.py) · [Checks](check_nasal_focus.py) · `selection.json` → `nasalFocus[]`
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/octave_preview.py --thirds-fifths --nasal-focus harmony/1-extended harmony/1-extended-shift nasal-preview
+python examples/sdk/offline-singing/check_nasal_focus.py harmony nasal-check
+~~~
+
+~~~text
+                     −35 ms       0    +5 ms      +12 ms
+lower /m/ ─────────────┤ fade ────┼────┤ vowel ─────┤
+lead    ──────────────────────────┼──────────────────
+~~~
+
+| Mean peak step (dB), n = 11 | Vowel only | Nasal + vowel |
+|---|---:|---:|
+| Lower · 1 ms | 3.97 | 3.93 |
+| Lower · 5 ms | 1.32 | 0.72 |
+| Mix · 1 ms | 7.30 | 7.23 |
+| Mix · 5 ms | 6.79 | 6.70 |
+
+**日本語**　`--nasal-focus` は従来の `focused.wav` も保存します。同じ /m/ または /n/ が二声でノートに先行し、下声の鼻音が十分強い場合に、最長35 ms前から下声を抑えます。母音の開始12 ms後から従来版と同じです。`nasal.wav` は新しい試聴用ミックス、`nasal-compare.wav` は従来版と新版をRMSでそろえた比較です。表は母音開始の5 ms前から40 ms後までの隣接区間の最大音量差を平均したものです。実音は /mi/ 10例と /me/ 1例で、/n/ は人工波形で条件のみ確認しました。冒頭20 msの下声の超過量は平均1.58→0.96 dB。聴感は未評価です。
+
+**English** · `--nasal-focus` also keeps `focused.wav`. When both voices share the same pre-note /m/ or /n/ and the lower nasal is strong enough, fade the lower voice up to 35 ms earlier. From 12 ms into the vowel the mixes match. `nasal.wav` is the new mix. `nasal-compare.wav` matches the RMS of the previous and new mixes. Average the largest adjacent level step from −5 to +40 ms relative to vowel onset. Ten /mi/ and one /me/ renders were measured. Only synthetic gate checks covered /n/. Mean lower excess in the first 20 ms fell from 1.58 to 0.96 dB. Listening is pending.
+
+**Español** · `--nasal-focus` conserva `focused.wav`. Si ambas voces anticipan la nota con la misma /m/ o /n/ y la nasal inferior tiene suficiente nivel, se atenúa la voz inferior desde hasta 35 ms antes de la vocal. Las mezclas coinciden desde los 12 ms de la vocal. `nasal.wav` es la nueva mezcla y `nasal-compare.wav` iguala el RMS de ambas. La tabla promedia el salto máximo entre ventanas contiguas de −5 a +40 ms. Se midieron diez /mi/ y una /me/. Para /n/ solo se probaron condiciones con señales artificiales. El exceso medio inicial de 20 ms bajó de 1,58 a 0,96 dB. Falta la escucha.
+
+**简体中文**　`--nasal-focus` 保留 `focused.wav`。两声部在音符前有相同的 /m/ 或 /n/ 且下声部鼻音足够强时，最早从元音前 35 ms 开始衰减下声部。元音开始 12 ms 后两个版本一致。`nasal.wav` 是新混音，`nasal-compare.wav` 是 RMS 匹配的前后对比。表中为元音起点前 5 ms 至后 40 ms 内相邻窗口的最大电平差的平均值。实测 10 个 /mi/ 和 1 个 /me/，/n/ 仅用人工信号验证条件。前 20 ms 下声部平均超出量从 1.58 降至 0.96 dB。尚未听评。
