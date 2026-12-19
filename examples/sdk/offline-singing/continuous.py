@@ -1171,6 +1171,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+nasal-curve/2")
     nasal_curve = short_nasals or state_format.endswith("+nasal-curve/1")
     state_format = state_format.removesuffix("+nasal-curve/1")
+    tap_ending = state_format.endswith("+tap-ending/1")
+    state_format = state_format.removesuffix("+tap-ending/1")
     tap_bridge = state_format.endswith("+tap-bridge/1")
     state_format = state_format.removesuffix("+tap-bridge/1")
     tap_approach = state_format.endswith("+tap-approach/1")
@@ -1316,6 +1318,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(8)
         if entry:
             reset += bytes(8)
+    if tap_ending:
+        tail_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     curved_phones = ({"ɾ"} if tap_curve else set()) | ({"m", "n"} if nasal_curve else set())
     if curved_phones:
         arrival_index = len(codec.unpack(initial)) - 10
@@ -2791,6 +2799,26 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 body = struct.unpack_from(f"<{size}h", audio, 2*(stop-origin-2*size))
                 history[body_index] = sum(v*v for v in body)/size
                 history[body_index+1] = _ease((stop-start-2*size)/size)
+        if tap_ending:
+            # Share the decrescendo across the vowel and the tongue approach.
+            # Restore gain during contact, keeping the release audible.
+            if tap_from and history[tail_index]:
+                depth = history[tail_index]
+                for i in range(start-origin, contact_start-origin):
+                    value, = struct.unpack_from("<h", audio, 2*i)
+                    struct.pack_into("<h", audio, 2*i, round(value*10**(-depth/2000)))
+                _tap_cut(audio, contact_start-origin, contact_span, depth, opening=True)
+            history[tail_index] = 0
+            if (next_tap_frames and tap_out and ordinal+2 == len(events)
+                    and following["endFrame"] == note["endFrame"] == end
+                    and following["unit_id"] == event["unit_id"]
+                    and following["resolvedNoteId"] == note["id"]):
+                room = min((stop-start)//2, PHRASE_END-next_tap_frames, RATE*180//1000)
+                depth = round(250*_ease((room-.060*RATE)/(.100*RATE))
+                              *_ease((next_tap_frames-.028*RATE)/(.012*RATE)))
+                if depth:
+                    _tap_cut(audio, stop-origin-room, room, depth)
+                    history[tail_index] = depth
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -2949,6 +2977,8 @@ if __name__ == "__main__":
     parser.add_argument("--fricative-z", action="store_true",
                         help="render timed IPA z with voiced alveolar friction")
     tap_mode = parser.add_mutually_exclusive_group()
+    parser.add_argument("--tap-ending", action="store_true",
+                        help="start the final tap decrescendo on its vowel")
     parser.add_argument("--tap-bridge", action="store_true",
                         help="compare a voiced tap with the preceding vowel across a checkpoint")
     parser.add_argument("--tap-approach", action="store_true",
@@ -3041,6 +3071,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-level requires --vibrato")
     if args.nasal_curve and not (args.nasal_slide and (args.nasal_m or args.nasal_n)):
         parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
+    if args.tap_ending and not (args.tap_approach and args.phrase_dynamics):
+        parser.error("--tap-ending requires --tap-approach and --phrase-dynamics")
     if args.tap_bridge and not args.tap_approach:
         parser.error("--tap-bridge requires --tap-approach")
     if args.tap_approach and not args.tap_smooth:
@@ -3380,6 +3412,9 @@ if __name__ == "__main__":
     if args.tap_bridge:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tapbridge/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-bridge/1"))
+    if args.tap_ending:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-tapending/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-ending/1"))
     if args.tap_carry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-tapcarry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+tap-carry/1"))
