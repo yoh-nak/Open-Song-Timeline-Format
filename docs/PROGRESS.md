@@ -8,6 +8,8 @@
 
 [範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
 
+[二声の位相](../examples/sdk/offline-singing/pulse-phase.md) を develop 138ecac4b で検証。日西混在の月の二声で下声の位相を8通り比較。5/8周期で主声2設定のうち大きい方の母音のRMS偏差は3.92→1.16 dB。4地点の再開と最終音編集でPCMと状態が一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_pulse_phase.py pulse-demo を実行後、和音が変わる区間を比較する。
+
 [ひびき聴く](../examples/sdk/offline-singing/hibiki.md) を develop 0ba543dfe で検証。「び・き・き」の音量差は主旋律4.10→1.29 / 4.75→0.65 dB、下声2.54→0.80 dB。音高12種、9地点の再開と両声の部分編集、従来C5の4例を確認。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_hibiki.py hibiki-demo を実行後、長い旋律の抑揚と子音の明瞭さを比較する。
 
 [C5の「び・み」](../examples/sdk/offline-singing/periodic-i.md) を develop 949656743 で検証。2曲で先行子音8種を調べ、compact の「び」は−19.43→−16.08 dBFS、「み」は−23.80→−16.03 dBFS。下声と区間外PCM、12地点の再開、差分合成を確認。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_periodic_i.py periodic-demo を実行後、音高が連続して変化する旋律で音節間の強弱を比較する。

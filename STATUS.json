@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPulsePhase": {
+    "branch": "develop",
+    "verifiedCommit": "138ecac4bf6a5216a545338d7db2ef7e537f168d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --pulse-phase",
+    "guide": "examples/sdk/offline-singing/pulse-phase.md",
+    "checks": "check_pulse_phase.py prepare and verify, 8 offsets, 2 leads, 205680 pulse positions, 4 restarts, final edit vs fresh, zero vs previous, 5 invalid flag cases, guide links",
+    "result": "Moon JA/ES only. Minimum dB relative to independent power improved from -7.27 to -0.58 compact and -5.88 to -2.81 extended. No listening or real-time evaluation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_pulse_phase.py pulse-demo then compare changing intervals"
+  },
   "offlineSingingHibiki": {
     "branch": "develop",
     "verifiedCommit": "0ba543dfe923ea8c3d9e9c6c2e9303b6bc77668c",
