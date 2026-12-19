@@ -94,7 +94,7 @@
 
 [ユニゾンの候補比較 / Unison mix selection / Selección de unísono / 齐唱混音选择](unison-mix.md)
 
-[フレーズ内のユニゾン / Unison within a phrase / Unísono en una frase / 乐句中的齐唱](phrase-unison.md) · [短いユニゾン / Short unison / Unísono breve / 短元音齐唱](short-unison.md) · [位相選択 / Phase selection / Selección de fase / 选相](check_short_selection.py) · [和声との移行 / Harmony transitions / Transiciones / 和声过渡](check_mixed_unison.py)
+[フレーズ内のユニゾン / Unison within a phrase / Unísono en una frase / 乐句中的齐唱](phrase-unison.md) · [短いユニゾン / Short unison / Unísono breve / 短元音齐唱](short-unison.md) · [位相選択 / Phase selection / Selección de fase / 选相](check_short_selection.py) · [和声との移行 / Harmony transitions / Transiciones / 和声过渡](check_mixed_unison.py) · [無声破裂音での接続 / Stop transition / Enlace en oclusivas / 清塞音衔接](check_stop_unison.py)
 
 [複数ノートの伸ばし音 / Split holds / Notas ligadas / 跨音符延音](phrase-holds.md)
 

@@ -113,3 +113,30 @@ bend (cents)     ·    ·  |  ·   +30/−25    ·  |  ·    ·
 **Español** · Usa carpetas nuevas. Además de las reglas anteriores, si las alturas difieren o alguna nota tiene curva, se omite el ajuste de ganancia en consonantes y vocales. El ejemplo limita a 1 dB la variación RMS de cada fonema protegido respecto a la referencia. La tabla suma las cancelaciones de cuatro fases iniciales y muestra la variación máxima protegida. La prueba evalúa ocho fases y otras ocho intermedias solo en casos pendientes. La CLI compara las tomas recibidas. Se escucha primero la referencia y luego la selección con RMS igualado. No se ha evaluado la naturalidad.
 
 **简体中文**　请使用新目录。除上述规则外，音高不同或任一音符带音高曲线时，辅音和元音均不调整增益。本例要求每个受保护音素相对于基准的 RMS 变化不超过 1 dB。表中汇总四种初始相位的抵消区间数，末列为受保护区间的最大变化。测试先比较八种相位，仅对仍有抵消的条件再试八种中间相位。命令行只比较提供的录音。试听文件先播放基准，再播放所选版本，已匹配 RMS。尚未评估自然度。
+
+## --stops · 無声破裂音での接続 / Stop transition / Enlace en oclusivas / 清塞音处衔接
+
+[Check](check_stop_unison.py) · [CLI](unison_mix.py) · `stop-unison-selection/1` · 48 kHz PCM16
+
+~~~powershell
+$env:PYTHONPATH="sdk/python/src"
+python examples/sdk/offline-singing/check_stop_unison.py mixed-demo stops-demo
+python examples/sdk/offline-singing/unison_mix.py --stops stops-preview mixed-demo/e/2 mixed-demo/e/0 mixed-demo/e/s9
+~~~
+
+~~~text
+e-4   mi ma  | p [4 ms] | a …      0 → 9/16 cycles
+o-2   … no   | k [4 ms] | a na     ¾ → 5/16 cycles
+o-6   … no   | k [4 ms] | a na     ¾ → 5/16 cycles
+~~~
+
+`stops-demo/{e-4,o-2,o-6}/compare.wav` · RMS matched · `--mixed` → 0.5 s → `--stops`
+`stops-preview/unison.json` · `wholeIndex` → `candidates` · `join.indices` → `candidates` · `[join.startFrame, join.endFrame)`
+
+**日本語**　上の mixed-demo を使用します。下声部のテイクを、同じ /p t k/ の長さの約 2/3 の位置を中心に一度だけ切り替えます。192サンプル全てでテイク間の差が16以下のとき、滑らかな曲線でクロスフェードします。再合成したミックスで保護条件を満たし、最小比が下がらず、打ち消し区間が新たに発生せずに減った場合だけ採用します。接続時は元の候補と前後の候補を別々に記録します。12条件中3条件で接続し、残る9条件は従来のPCMと一致しました。打ち消し判定は4区間から0になりましたが、o-2 の /o/ の変化は約0.11 dBです。/t/ と聴感は未検証です。
+
+**English** · Use mixed-demo above. Allow one smooth lower-stem crossfade centered two thirds through a shared /p t k/ if all 192 sample differences are ≤16 PCM units. Recheck the mix against the protected levels and require a strict subset of whole-take cancellations without lowering the minimum ratio. Joined reports identify the original choice and both source indices separately. Three of twelve cases joined, nine retained identical PCM. Flags fell from four to zero, but /o/ in o-2 changed by only about 0.11 dB. Listening and /t/ remain untested.
+
+**Español** · Usa mixed-demo. Se permite un fundido suave en la voz inferior a dos tercios de una /p t k/ compartida si las 192 diferencias no superan 16 unidades PCM. La mezcla debe respetar los niveles protegidos y reducir cancelaciones sin crear otras ni bajar el mínimo. El informe separa el índice original y los dos usados en el enlace. Hubo tres enlaces en doce casos y nueve PCM idénticos. Las alertas pasaron de cuatro a cero, aunque /o/ en o-2 solo cambió unos 0,11 dB. Faltan la escucha y la prueba de /t/.
+
+**简体中文**　使用上述 mixed-demo。仅在两声部对齐的 /p t k/ 约三分之二处允许下声部平滑交叉淡化一次，192 个采样点的差值均须不超过 16 个 PCM 单位。重新混音后须满足音量保护条件，最低比值不得降低，抵消区间须减少且不能新增。报告分别记录原选择及衔接前后的索引。12 种条件中 3 种发生衔接，另 9 种 PCM 完全相同。标记区间由 4 个减至 0 个，但 o-2 的 /o/ 仅变化约 0.11 dB。尚未验证 /t/ 或听感。

@@ -169,10 +169,12 @@ def _protected_match(baseline, scores):
         for a, b in zip(baseline, scores) if a["protected"])
 
 
-def choose_short(folders, *, mixed=False):
-    """Choose a single lower take only when it removes a cancellation."""
+def choose_short(folders, *, mixed=False, stops=False):
+    """Choose a lower take and optionally try one transition at a voiceless stop."""
     if not folders:
         raise ValueError("expected a baseline folder")
+    mixed = mixed or stops
+    stems = []
     rows = []
     best = 0
     for index, folder in enumerate(folders):
@@ -182,6 +184,8 @@ def choose_short(folders, *, mixed=False):
             original, fixed, signature = lead, left, _short_signature(lower)
         elif lead != original or fixed != left or _short_signature(lower) != signature:
             raise ValueError("incompatible short unison take")
+        if stops:
+            stems.append(right)
         wet, info = short_balance(left, right, jobs)
         scores = _short_scores(jobs, left, right, wet, info["regions"], mixed=mixed)
         losses = {i for i, r in enumerate(scores) if r["powerRatio"] <= .5}
@@ -198,16 +202,81 @@ def choose_short(folders, *, mixed=False):
             best, result = index, wet
     mode = "selected" if best else ("baseline" if rows[0]["phones"] else "ineligible")
     label = "mixed-unison-selection/1" if mixed else "short-unison-selection/1"
-    return result, dict(format=label, mode=mode, index=best,
-                        pcm=dict(original["pcm"], frameCount=len(result)), sourceSha256=original["sourceSha256"],
-                        leadRequestId=original["requestId"], lowerRequestId=rows[best]["requestId"],
-                        candidates=rows)
+    report = dict(format=label, mode=mode, index=best,
+                  pcm=dict(original["pcm"], frameCount=len(result)), sourceSha256=original["sourceSha256"],
+                  leadRequestId=original["requestId"], lowerRequestId=rows[best]["requestId"],
+                  candidates=rows)
+    if stops:
+        report["format"] = "stop-unison-selection/1"
+        return _stop_join(jobs, left, stems, result, report)
+    return result, report
 
 
-def write_mix(destination, folders, *, short=False, mixed=False):
+def _stop_join(jobs, left, stems, signal, report):
+    """Try one 4 ms transition inside an aligned voiceless stop, on the lower stem only."""
+    rows = report["candidates"]
+    current = rows[report["index"]]
+    losses = set(current["cancellations"])
+    if not losses:
+        return signal, report
+    baseline = rows[0]["phones"]
+    origin = report["pcm"]["startFrame"]
+    best = None
+    for k, phone in enumerate(baseline):
+        if phone["symbol"] not in ("p", "t", "k") or not 0 < k < len(baseline)-1:
+            continue
+        stop = phone["endFrame"]-origin
+        start = phone["startFrame"]-origin
+        a = start+(stop-start)*2//3-96
+        b = a+192
+        if a < start or b > stop:
+            continue
+        for i, first in enumerate(rows):
+            for j, last in enumerate(rows):
+                if i == j or not first["phones"] or not last["phones"]:
+                    continue
+                # Reject impossible improvements before constructing PCM.
+                outside = first["phones"][:k]+[phone]+last["phones"][k+1:]
+                remaining = {n for n, p in enumerate(outside) if n != k and p["powerRatio"] <= .5}
+                if not remaining < losses or not _protected_match(baseline, outside):
+                    continue
+                if best and len(remaining) > best[0][0]:
+                    continue
+                x, y = stems[i], stems[j]
+                delta = max(abs(x[t]-y[t]) for t in range(a, b))
+                if delta > 16:
+                    continue
+                fade = []
+                for t in range(a, b):
+                    u = (t-a)/(b-a-1)
+                    fade.append(round(x[t]+(y[t]-x[t])*u*u*(3-2*u)))
+                lower = x[:a]+tuple(fade)+y[b:]
+                wet, info = short_balance(left, lower, jobs)
+                scores = _short_scores(jobs, left, lower, wet, info["regions"], mixed=True)
+                if not scores or not _protected_match(baseline, scores):
+                    continue
+                after = {n for n, p in enumerate(scores) if p["powerRatio"] <= .5}
+                floor = min(p["powerRatio"] for p in scores)
+                if not after < losses or floor < current["minimumRatio"]:
+                    continue
+                key = (len(after), -floor, delta)
+                if best is None or key < best[0]:
+                    join = dict(indices=[i, j], startFrame=origin+a, endFrame=origin+b,
+                                symbol=phone["symbol"], maxDeltaPCM16=delta, phones=scores,
+                                cancellations=sorted(after), minimumRatio=floor)
+                    best = key, wet, join
+    if best:
+        _, signal, join = best
+        report.update(mode="joined", join=join, wholeIndex=report.pop("index"))
+        report.pop("lowerRequestId")
+    return signal, report
+
+
+def write_mix(destination, folders, *, short=False, mixed=False, stops=False):
+    mixed = mixed or stops
     if short and mixed:
         raise ValueError("choose one unison mode")
-    signal, report = choose_short(folders, mixed=mixed) if short or mixed else choose(folders)
+    signal, report = choose_short(folders, mixed=mixed, stops=stops) if short or mixed else choose(folders)
     destination.mkdir(parents=True, exist_ok=False)
     with wave.open(str(destination / "unison.wav"), "wb") as stream:
         stream.setparams((1, 2, 48000, 0, "NONE", "NONE"))
@@ -221,9 +290,11 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("folders", type=Path, nargs="+")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--stops", action="store_true",
+                       help="allow one lower-voice crossfade inside a matching p, t or k")
     modes.add_argument("--mixed", action="store_true",
                        help="protect harmony and pitch curves between short unison syllables")
     modes.add_argument("--short", action="store_true",
                         help="select a whole take for aligned short unison syllables")
     args = parser.parse_args()
-    write_mix(args.destination, args.folders, short=args.short, mixed=args.mixed)
+    write_mix(args.destination, args.folders, short=args.short, mixed=args.mixed, stops=args.stops)
