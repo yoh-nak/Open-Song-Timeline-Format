@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## シンガー切り替えで同じ母音になる箇所
+
+develop の ae02af6b6 で [8音の切り替え例](../examples/sdk/offline-singing/mixed-entries.md) を追加。OSTF 6.0.0 offline-singing/0.2 の mixed_entries.py --line compact は明示した近似で同音になる別の歌詞に歌い直しを指定する。check_mapped_line.py の切り替え、再開PCM、差分ミックス、追加の短音検証と境界条件を実行。両CLIのコーラスWAVハッシュは一致。check_mixed_entries.py も通過。compact は /y/ を /i/ に近似し、声調、聴感、他社エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mapped_line.py demo を基に円唇母音を直接扱える音源と比較する。
+
 ## 多言語の8音をつなぐ音量
 
 develop の f5037fb55 で [母音をつなぐ比較例](../examples/sdk/offline-singing/vowel-level.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で --vowel-level と --syllable-slide 併用時に音程移行中の声量も調整。check_vowel_line.py で7境界の音量の行き戻りの総和は extended で21.34から10.71 dB、compact で15.50から9.02 dB。再開PCM、音程、コーラス再利用と編集後ミックスの一致を確認。mixed.ostf の frame 204000 もメモリ内で再測定。聴感、他社エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_line.py line-demo で compact が同じ母音に変換する箇所の音程を調べる。

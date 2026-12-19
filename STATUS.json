@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingMappedLine": {
+    "branch": "develop",
+    "verifiedCommit": "ae02af6b6e963be0ae638a19aa987bbce8634294",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/mixed_entries.py --line compact|extended, check_mapped_line.py and check_vowel_line.py",
+    "guide": "examples/sdk/offline-singing/mixed-entries.md",
+    "checks": "Mapped line switch, two resumed attacks and edited mix passed. Separate short gate and guard checks passed. Both CLI routes produced identical chorus WAV hashes. Legacy check_mixed_entries.py passed. Compact maps y to i. No listening verdict, tone, third-party or live test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mapped_line.py demo then compare a singer supporting rounded vowels without approximation."
+  },
   "offlineSingingVowelLine": {
     "branch": "develop",
     "verifiedCommit": "f5037fb551e9b9d0eb85042347cd1450b79eb10b",
