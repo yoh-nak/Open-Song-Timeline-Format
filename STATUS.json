@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingOralOpening": {
+    "branch": "develop",
+    "verifiedCommit": "a3222f12c90850db76ee75d93d4309de05ad6b0d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --oral-opening",
+    "guide": "examples/sdk/offline-singing/oral-opening.md",
+    "checks": "check_oral_opening.py prepare and verify, six transition lengths, 6 resumes, pulse positions, Spanish ma edit vs fresh, unchanged defaults and intervening phrase, invalid CLI, guide links and comparison levels.",
+    "result": "Japanese no lead rises fell. Duet 20 ms rises fell but 5 ms rises increased. Opt-in only. Listening, external engines and real-time use untested.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_oral_opening.py opening-demo then inspect shorter duet fluctuations across pitch intervals."
+  },
   "offlineSingingDuetNasals": {
     "branch": "develop",
     "verifiedCommit": "b70b85247875bcd7db37a66cd9bb06b1493b1c13",
