@@ -1460,6 +1460,32 @@ def _smooth_rise(audio, end, length, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
+def _settle_slide(audio, start, duration, cents):
+    """Limit excess energy on landing without flattening the reattack dip."""
+    ms = RATE//1000
+    if duration < 200*ms or abs(cents) <= 200:
+        return
+    x = struct.unpack_from(f"<{144*ms}h", audio, 2*start)
+
+    def level(t):
+        window = x[(t-6)*ms:(t+6)*ms]
+        return 10*math.log10(1+sum(v*v for v in window)/len(window))
+
+    # The late reference lies past the longest pitch ramp and before
+    # vibrato onset. Reject an isolated weak cycle with a median.
+    body = sorted(level(t) for t in (90, 102, 114, 126, 138))[2]
+    strength = _ease((duration/ms-200)/80)*_ease((abs(cents)-200)/400)
+    excess = [min(2.25, max(0., level(t)-body-.4)) for t in range(16, 85, 4)]
+    if not any(excess):
+        return
+    gains = [0.]+[(a+2*b+c)/4 for a, b, c in zip(excess, excess[1:], excess[2:])]+[0.]
+    for i in range(16*ms, 84*ms):
+        k, offset = divmod(i-16*ms, 4*ms)
+        depth = gains[k]+(gains[k+1]-gains[k])*_ease(offset/(4*ms))
+        sample = round(x[i]*10**(-strength*depth/20))
+        struct.pack_into("<h", audio, 2*(start+i), sample)
+
+
 def _tame_overlap(audio, end, length, amount):
     """Attenuate a local swell inside the rendered overlap, preserving both endpoints."""
     start = end-length
@@ -3206,6 +3232,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if timed_stop and burst_at <= frame < stop:
                 stop_reference.append(24000*math.tanh(dry_stop*(phrase_gain if dynamics else 1.))*fade)
             struct.pack_into("<h", audio, 2*(frame-origin), round(24000*math.tanh(sample)*fade))
+        if incoming_cents and caps.get("slideLanding") and curve is None and stop <= note["endFrame"]:
+            _settle_slide(audio, start-origin, stop-start, incoming_cents)
         if voiced_z and z_blend and target and caps.get("zReleaseLevel"):
             _ease_z_release(audio, stop-origin, int(opening_span))
         if tap_from and caps.get("tapLevel"):
@@ -3520,6 +3548,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
+    parser.add_argument("--slide-landing", action="store_true",
+                        help="ease excess vowel level after wide marked slides")
     parser.add_argument("--wide-reentry-slide", action="store_true",
                         help="lengthen marked slides from 48 to 96 ms as intervals widen")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
@@ -3909,6 +3939,8 @@ if __name__ == "__main__":
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
     if args.reattack_support and not (args.curve_join and args.reattack):
         parser.error("--reattack-support requires --curve-join and --reattack")
+    if args.slide_landing and not args.wide_reentry_slide:
+        parser.error("--slide-landing requires --wide-reentry-slide")
     if args.wide_reentry_slide and not args.reentry_slide:
         parser.error("--wide-reentry-slide requires --reentry-slide")
     if args.reentry_slide and not args.reattack:
@@ -4268,6 +4300,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-reentryslide/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
+    if args.slide_landing:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-slidelanding/1", slideLanding=True)
     if args.wide_reentry_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-wideslide/1",
                     wideReentrySlide=True,

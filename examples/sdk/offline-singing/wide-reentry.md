@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[移動後の音量 / Slide level / Nivel tras el salto / 滑音后的音量](slide-landing.md)
+
 [Engine](continuous.py) · [Example](check_wide_reentry.py) · [Semitone](reattack-slide-support.md) · [Index](README.md)
 
 ~~~powershell
