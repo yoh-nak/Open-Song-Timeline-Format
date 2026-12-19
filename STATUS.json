@@ -1,4 +1,11 @@
 {
+  "offlineSingingZEntry": {
+    "branch": "develop",
+    "verifiedCommit": "8ad846fa5f995ad413d6d82574c61c08a3cf4e8f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-entry, check_z_entry.py, check_z_opening.py, check_phrase_v7.py and phrase-v7.md. Optional example only.",
+    "checks": "Six renders, entry and opening --verify, previous four stems, both assignments, two resume points, glottal phase, partial/full, bend and duration controls, CLI dependency and links. Lower 2/5/10 ms peak level steps in four cases. No listening, realtime, conversion or external engine tests.",
+    "next": "Run check_z_entry.py OUT --verify and measure pitch, dynamics and release of the held /i/ before final /k/ in both parts."
+  },
   "offlineSingingZOpening": {
     "branch": "develop",
     "verifiedCommit": "58750e3fd679d174bb62154040e0970ece6ac362",
