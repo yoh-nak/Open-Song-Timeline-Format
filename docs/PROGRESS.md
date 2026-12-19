@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 長短3度と完全5度の二声試聴
+
+develop 5124f65d2a00934a96b50693f8ec0bc503d4b39f の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。日西16組112母音で下声を1/12周期ずらした候補を比較。3組採用、13組は原音を維持。完全5度の干渉偏差RMS平均は原音0.517、一律変更0.568、選択後0.458 dB。母音中央の音程差の最大絶対誤差は約0.36セント。単独実行、既定モードの3度拒否、下声1音編集の差分ミックス一致を確認。聴感・任意和声・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_thirds_fifths.py harmony-next` で下降時の声部間の音量を調べる。
+
 ## 母音の帯域を保つ二声試聴
 
 develop a83fbf3b67cbfd1954537df2509ac92ec3a9579a の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。オクターブ16組、112母音で500・1500・3000 Hz付近の偏りの絶対値は平均1.61→0.28 dB、最大4.86→1.13 dB。Compact の3.ostfは8候補目で採用。下声の母音中央で最大0.63セント、単独実行、差分ミックス、別スコア拒否、無音の測定除外を確認。聴感、任意和声、外部エンジン、リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_octave_contour.py hearing-contour octave-next` を基準に日西混在の別の音程間隔を検証する。

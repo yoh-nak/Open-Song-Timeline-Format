@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingThirdsFifths": {
+    "branch": "develop",
+    "verifiedCommit": "5124f65d2a00934a96b50693f8ec0bc503d4b39f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/octave_preview.py --thirds-fifths, check_thirds_fifths.py and first-hearing.md",
+    "checks": "Prepared and verified 16 pairs, 112 shared vowels, alternating 3/4/7 semitones. 3 shifted, 13 original. Mean fifth interference RMS 0.517 to 0.458 dB. Maximum measured interval error about 0.36 cent. Standalone modes, octave refusal and lower partial edit equality passed. No listening, arbitrary harmonies, external or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_thirds_fifths.py harmony-next then inspect lower/lead vowel balance on descending thirds."
+  },
   "offlineSingingOctaveBands": {
     "branch": "develop",
     "verifiedCommit": "a83fbf3b67cbfd1954537df2509ac92ec3a9579a",
