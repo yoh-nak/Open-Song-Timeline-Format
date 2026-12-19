@@ -82,25 +82,48 @@ def project(source):
     return dry, plan
 
 
+def envelope(length):
+    """Scale the accent's shoulders with the vowel, leaving the release dry."""
+    guard = 240
+    # The original 5 + 180 ms envelope fits before a 260 ms release at
+    # 445 ms. Gradually lengthen it until a vowel reaches 865 ms.
+    t = min(1., max(0., (length-21360)/20160))
+    depth = t*t*(3-2*t)
+    span = min(8640+round(11520*depth), length-2*guard)
+    peak_at = min(2160+round(1680*depth), span//3)
+    weights = []
+    for i in range(span):
+        t = i/peak_at if i <= peak_at else (span-1-i)/(span-1-peak_at)
+        weights.append(t*t*(3-2*t))
+    return guard, peak_at, weights
+
+
 def apply(pcm, origin, rows):
     audio = bytearray(pcm)
     for row in rows:
         start = row["startFrame"]-origin
         length = row["endFrame"]-row["startFrame"]
-        # Protect both phoneme edges and return to unity well before a long release.
-        guard = 240
-        span = min(8640, length-2*guard)
-        peak_at = min(2160, span//3)
+        guard, peak_at, weights = envelope(length)
+        span = len(weights)
         offset = 2*(start+guard)
         x = struct.unpack_from(f"<{span}h", pcm, offset)
-        peak = max(map(abs, x))
-        if not peak:
+        if not any(x):
             raise ValueError("silent accent target")
-        gain = min(2.5*row["technique"]["intensity"], max(0., 20*math.log10(32767/peak)))
-        row["gainDb"] = gain
-        for i, sample in enumerate(x):
-            t = i/peak_at if i <= peak_at else (span-1-i)/(span-1-peak_at)
-            value = round(sample*10**(gain*t*t*(3-2*t)/20))
+        # A loud sample on a quiet shoulder needs less headroom than one
+        # at the crest. Reduce the entire envelope, never clip a peak.
+        requested = 2.5*row["technique"]["intensity"]
+        gain = requested
+        for sample, weight in zip(x, weights):
+            if weight and sample:
+                # Round-to-nearest s16 leaves just under half a count of
+                # margin. A full-scale sample near zero weight can stay exact.
+                limit = (32767 if sample > 0 else 32768)+.49
+                gain = min(gain, 20*math.log10(limit/abs(sample))/weight)
+        first = row["startFrame"]+guard
+        row.update(gainDb=gain, headroomLimited=gain < requested, gainStartFrame=first,
+                   gainPeakFrame=first+peak_at, gainEndFrame=first+span)
+        for i, (sample, weight) in enumerate(zip(x, weights)):
+            value = round(sample*10**(gain*weight/20))
             struct.pack_into("<h", audio, offset+2*i, value)
     return bytes(audio)
 
