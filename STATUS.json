@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBentSustain": {
+    "branch": "develop",
+    "verifiedCommit": "2312997bb70ad48782ccdfcde9c7c161d23923d4",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py optional --bent-sustain",
+    "guide": "examples/sdk/offline-singing/bent-sustain.md",
+    "checks": "48 kHz Japanese/Spanish duet, opposed 100-cent bends. Final /o/ excess 1.504 to 0.745 and 1.663 to 0.766 dB. All 50400 glottal frames within 0.001 cent. Fast bends unchanged, four exact resumes, partial curve edit matched fresh, WAV repeat checks. Listening, external engines, conversions and real-time checks pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bent_sustain.py ending-demo then check sustained vowel level through a turnaround and a breath."
+  },
   "offlineSingingPasito": {
     "branch": "develop",
     "verifiedCommit": "4cd1430bfe2bb0059c26c476fdf4081b4905e87a",
