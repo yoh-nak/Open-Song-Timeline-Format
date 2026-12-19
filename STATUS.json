@@ -1,4 +1,11 @@
 {
+  "offlineSingingBriefH": {
+    "branch": "develop",
+    "verifiedCommit": "4d1cbb182b197d8ce526a85c189f6f8403d1528c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --brief-h and check_brief_h.py",
+    "checks": "24 fast h entries, 25/30/37.5 ms, greater early pressure, next vowel first 10 ms changed by <=0.011 dB. All resumes and final edit matched full render. Two runs matched metrics and 36 WAVs. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_h.py fast-air brief-h then compare consonant contrast and syllable stress across additional vowel contexts and unison mixes"
+  },
   "offlineSingingFastAir": {
     "branch": "develop",
     "verifiedCommit": "de96890d8e5654b77992dbd3efa9d2a8fc14dea6",
