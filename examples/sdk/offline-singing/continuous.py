@@ -3298,6 +3298,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Limit closure lengthening on sustained /e/. The upper vowel
         # harmonics otherwise fade early and reappear in the last breath.
         clear_e = held_release if caps.get("clearFinalE") and symbol == "e" else 0.
+        rest_e = 0.
+        if (caps.get("clearRestE") and breath_tail and symbol == "e" and motion
+                and ordinal+1 < len(events) and start == note["startFrame"]
+                and stop == motion[1] and not (hold_in or repeat_in or continue_motion)):
+            # Retain some periodic upper harmonics as the pre-rest breath
+            # grows. Crossfade by duration and rest depth, leaving F0 alone.
+            rest_e = breath_tail*_ease((stop-start-.600*RATE)/(.200*RATE))
         if clear_e:
             upper_e = _ease((note["midi"]-50)/12)
             # Preserve the previous response at the edges of the register.
@@ -3455,6 +3462,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     softness = .5*coda_fade
                 if release_weight and frame > swell_end-ending:
                     softness = release_weight*end_weight*_ease(1 - (swell_end-frame)/ending)
+                    if rest_e:
+                        softness *= 1-.32*rest_e
                     if clear_e:
                         # Keep the whole closure transition gradual, with less
                         # lengthening where a rapid change darkens the vowel.
@@ -4653,6 +4662,8 @@ if __name__ == "__main__":
                         help="graduate vibrato depth and relax the pitch of the last separate vowel")
     parser.add_argument("--breath-tail", action="store_true",
                         help="ease sustained vowels into breath before a rest")
+    parser.add_argument("--clear-rest-e", action="store_true",
+                        help="retain upper harmonics on sustained /e/ before rests")
     parser.add_argument("--falling-no", action="store_true",
                         help="ease steep level changes within short descending n before o")
     parser.add_argument("--linked-no", action="store_true",
@@ -4718,6 +4729,8 @@ if __name__ == "__main__":
         parser.error("--smooth-cadence requires --vibrato and --phrase-dynamics")
     if args.breath_tail and not (args.gradual_release and args.soft_ending):
         parser.error("--breath-tail requires --gradual-release and --soft-ending")
+    if args.clear_rest_e and not (args.breath_tail and args.vibrato):
+        parser.error("--clear-rest-e requires --breath-tail and --vibrato")
     if args.falling_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
         parser.error("--falling-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
     if args.linked_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
@@ -5276,6 +5289,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-smoothcadence/1", smoothCadence=True)
     if args.breath_tail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-breathtail/1", breathTail=True)
+    if args.clear_rest_e:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clearreste/1", clearRestE=True)
     if args.falling_no:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallingno/1", fallingNo=True)
     if args.linked_no:
