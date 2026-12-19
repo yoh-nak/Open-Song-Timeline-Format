@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFinalBreath": {
+    "branch": "develop",
+    "verifiedCommit": "5956de0193af4fdffec7791eec476e78d9a80faa",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --final-breath, check_final_breath.py and breath-release.md",
+    "checks": "check_final_breath.py, check_breath_release.py and check_stop_ending.py passed. Two profiles, two voices, six gate lengths, padded end, synthesis phase, resumed PCM and pitch-edit mix. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_breath.py final-next then prepare randomized level-matched listening comparisons for phrasing and intelligibility."
+  },
   "offlineSingingFallingN": {
     "branch": "develop",
     "verifiedCommit": "46ac6c03b53a69799aac4bb1db57adc8916b8b8f",

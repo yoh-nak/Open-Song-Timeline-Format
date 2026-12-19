@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 「me mece」の最後の母音
+
+develop 5956de019 の [比較例](../examples/sdk/offline-singing/breath-release.md) で check_final_breath.py、check_breath_release.py、check_stop_ending.py が通過。--final-breath で終止母音の最大60 msに息を混ぜ、2音源各2声で直前の me のPCM、声帯音源の位相、途中再開、移調後の差分ミックスを確認。50〜200 msの6音価と無音を追加した場合も検証。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_breath.py final-next から音量を合わせた無作為順の聴き比べを準備する。
+
 ## 「なみのね、me mece」での /n/ の下降
 
 develop 46ac6c03b の [日西二重唱](../examples/sdk/offline-singing/wave-release.md) で check_falling_n.py と check_wave_release.py が通過。--falling-n で「のね」の音量幅はExtendedで10.74→7.23 dB、Compactで10.11→6.53 dB。2音源54条件で音量幅縮小。声帯音源の位相、途中再開、主旋律切り替え時の下声部再利用、移調後の差分ミックスを確認。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_falling_n.py falling-n-next で言語切り替え後の me の反復と語尾を比較する。
