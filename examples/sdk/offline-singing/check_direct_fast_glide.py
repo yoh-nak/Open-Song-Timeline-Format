@@ -37,7 +37,8 @@ def check(args):
     caps = capabilities((COMPACT if name == "compact" else EXTENDED)+["--phrase-v3"])
     old = dict(caps)
     assert old.pop("quickVowelSlide")
-    old["engineId"] = old["engineId"].replace("-shortslide2/1", "-shortslide/1")
+    old["engineId"] = old["engineId"].replace("-shortslide2", "-shortslide")
+    assert old["engineId"] != caps["engineId"]
     for ticks, interval in CASES:
         source = (root/f"{ticks}.ostf").read_bytes()
         requests, _ = _project_score(source, (), None, False)

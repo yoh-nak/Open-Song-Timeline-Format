@@ -58,7 +58,8 @@ def check(args):
     old = dict(caps)
     assert old.pop("shortVowelSlide")
     assert old.pop("quickVowelSlide")
-    old["engineId"] = old["engineId"].replace("-shortslide2/1", "/1")
+    old["engineId"] = old["engineId"].replace("-shortslide2", "")
+    assert old["engineId"] != caps["engineId"]
     for bpm in (250, 201, 200, 320):
         requests, _ = _project_score((root/f"{interval}-{bpm}.ostf").read_bytes(), (), None, False)
         stems = []

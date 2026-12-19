@@ -2851,15 +2851,31 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             fast = _ease(3*room-1.5)
                             blend_amount += strength*(fast-blend_amount)
                             transition -= round(.5*transition*strength*fast*_ease(6*(1-room)))
-                        if (caps.get("vowelCore") and curve is None
+                        quick_core = (caps.get("quickVowelCore") and symbol in vowels
+                                      and event["unit_id"] != following["unit_id"]
+                                      and event["id"] not in repeat_ids and following["id"] not in repeat_ids
+                                      and event["id"] not in hold_ids and following["id"] not in hold_ids
+                                      and stop == note["endFrame"]
+                                      and stop == notes[following["resolvedNoteId"]]["startFrame"])
+                        if ((caps.get("vowelCore") or quick_core) and curve is None
                                 and following["resolvedNoteId"] not in curves):
                             duration = stop-start
-                            # Protect the middle of a short vowel from the next
-                            # resonance. Ease in at 10–20 ms and out at 40–50 ms.
-                            strength = (_ease((duration-.010*RATE)/(.010*RATE))
-                                        * _ease((.050*RATE-duration)/(.010*RATE))
-                                        * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
+                            if quick_core:
+                                # Keep a steady nucleus after the consonant. Fade
+                                # back to the normal overlap over 40–60 ms.
+                                blend_amount = _ease(2*room-1)
+                                strength = (_ease((duration-.020*RATE)/(.005*RATE))
+                                            * _ease((.060*RATE-duration)/(.020*RATE))
+                                            * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
+                            else:
+                                strength = (_ease((duration-.010*RATE)/(.010*RATE))
+                                            * _ease((.050*RATE-duration)/(.010*RATE))
+                                            * _ease((following["endFrame"]-stop-.010*RATE)/(.010*RATE)))
                             transition -= round(strength*max(0., transition-.45*duration))
+                            if quick_core and strength:
+                                # Keep overlap gain analysis out of the first
+                                # half even while the strength is tapering.
+                                transition = min(duration//2, transition)
                             blend_amount += strength*(1-blend_amount)
                         if blend_amount:
                             blend_vowels = True
@@ -5550,6 +5566,9 @@ if __name__ == "__main__":
                 # vowels can use the same duration ramp without that filter.
                 caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-shortslide2/1",
                             shortVowelSlide=True, quickVowelSlide=True)
+                if not (args.vowel_core or args.short_vowels):
+                    caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-quickcore/1",
+                                quickVowelCore=True)
     if args.short_vowels:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortvowels/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+short-vowels/1"))

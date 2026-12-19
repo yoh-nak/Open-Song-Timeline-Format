@@ -129,3 +129,31 @@ La tabla muestra el mayor cambio de nivel de las tres uniones entre 60 ms antes 
 **Español**　El deslizamiento breve evita el salto de tono cerca de 40 ms. La tabla usa la fase del oscilador en dos voces y dos perfiles. En las 20 pruebas de 25–60 ms se conservó el PCM de la primera mitad de /e/ y el tono de los primeros dos tercios. Coincidieron 16 reanudaciones a 40 y 42 ms. `compact-80.wav` contiene el descenso de 40 ms y `extended-84.wav` el ascenso de 42 ms. Los números indican ticks. Primero suena la versión anterior con niveles igualados. Falta evaluar claridad y naturalidad.
 
 **简体中文**　短滑音可避免在 40 ms 附近突然跳音。表中数据来自两个声部和两种配置的振荡器相位。25–60 ms 的 20 例均保持 /e/ 前半段的 PCM 和前三分之二的音高。40 和 42 ms 下的 16 处断点续合成一致。`compact-80.wav` 为 40 ms 下行，`extended-84.wav` 为 42 ms 上行。文件名数字表示 tick。已匹配电平，先旧后新。清晰度和自然度尚待试听。
+
+## なみのね、oía · quickcore
+
+[check_quick_ne_core.py](check_quick_ne_core.py) · `python examples/sdk/offline-singing/check_quick_ne_core.py ne-demo`
+
+~~~text
+120 → 125 BPM · 48 kHz
+/n/             /e/ 40 ms                              /o/
+                |---------------------------------------|
+                | exact first half  |                   |
+                             | middle third |
+                                      | tract overlap   |
+~~~
+
+| /e/ · ms | compact lead · dB | compact lower · dB | extended lead · dB | extended lower · dB |
+| ---: | ---: | ---: | ---: | ---: |
+| 25 | −6.22 → −25.73 | −4.92 → −29.14 | −2.58 → −25.88 | −4.86 → −29.74 |
+| 40 | −8.40 → −28.22 | −7.40 → −28.92 | −4.45 → −26.88 | −6.92 → −29.58 |
+| 50 | −13.03 → −25.55 | −10.07 → −25.97 | −6.57 → −24.21 | −10.10 → −24.88 |
+| 59 | −20.07 → −25.25 | −14.33 → −25.74 | −12.12 → −24.97 | −13.77 → −26.25 |
+
+**日本語**　v3で短い「ね」を歌うとき、次の「お」の響きを混ぜる時期を遅らせる。先行する /n/ はそのまま。明示的なピッチカーブ、保持、再発音、専用の短母音設定は対象外。表は同じ音高・開始位置で160 ms歌った /e/ に対する、短い母音の中央3分の1の波形誤差。差分のエネルギーを基準区間のエネルギーで割り、dBで表した。数値が低いほど基準に近い。60 msの対照は変更なし。`compact-50.wav` は25 ms、`extended-80.wav` は40 msの音量を合わせたデュエットで、旧版が先。聞き取りやすさと自然さは未評価。
+
+**English**　In v3, delay the incoming /o/ resonance during a brief /ne/. The preceding /n/ stays intact. Explicit curves, holds, reattacks and dedicated short-vowel options are excluded. The table compares the middle third of /e/ with an aligned 160 ms /e/ at the same pitch. Values are residual energy relative to reference energy in dB. More negative means closer. The 60 ms controls were identical. Compare RMS-matched duets in `compact-50.wav` (25 ms) and `extended-80.wav` (40 ms), prior version first. Intelligibility and naturalness are unassessed.
+
+**Español**　En v3 se retrasa la resonancia de /o/ durante una /ne/ breve, conservando la /n/ anterior. Se excluyen curvas explícitas, prolongaciones, reataques y opciones específicas para vocales breves. La tabla compara el tercio central de /e/ con una /e/ de 160 ms alineada y del mismo tono. Mide la energía del error respecto a la referencia en dB. Un valor más negativo indica mayor similitud. Los controles de 60 ms coincidieron. Los dúos `compact-50.wav` (25 ms) y `extended-80.wav` (40 ms) tienen niveles igualados, primero la versión anterior. Falta evaluar claridad y naturalidad.
+
+**简体中文**　v3 在短 /ne/ 中推迟混入下一元音 /o/ 的共振，保留前面的 /n/。不处理显式音高曲线、延音、重新起音或专用短元音设置。表中把 /e/ 中间三分之一的波形与起点和音高相同的 160 ms /e/ 对比，用 dB 表示误差能量与参考能量之比。数值越低越接近参考。60 ms 对照波形一致。二重唱 `compact-50.wav`（25 ms）和 `extended-80.wav`（40 ms）已匹配电平，先播放旧版。清晰度与自然度尚待试听。
