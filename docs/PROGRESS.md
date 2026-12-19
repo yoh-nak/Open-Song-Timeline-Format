@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 短い母音の下行
+
+develop b337f228fdf406d0678172eabb28b03153001744。[実測と比較](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の滑音と音量制御を併用したときに100 ms未満でも移行を継続。完全5度・1オクターブ、2設定×2声、120→200/201/250/320 BPM。短音24例、100 msのPCM一致8例、80 msで再開16か所。音量補正が滑音に先行するため、前半の波形一致と最初の3分の2の音程維持を別々に検証。check_phrase_v3.py と1サンプル境界も合格。初回のテスト名重複は既存ファイルを元のバイトに復元し、新規テストを別名に分離。check_short_fall.py passed.聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_short_fall.py short-demo` を基に62.5 ms未満を調べる。
+
 ## 2026-12-19 低声の上行と広い音程
 
 develop e34a5ec89c089ef7343510b9ebbdb60ba4cc5adc。[検証例と音量変化](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の vowellevel4 で「え→お」の最後の周期が強い場合に音量上昇を緩和。check_rising_o.py、check_e_to_o.py、check_phrase_v3.py が合格。MIDI 50から2、4、5、7、9、12半音上行する2設定で6例の変化が減り、6例はPCM一致。全12例の音程到達と再開を確認。比較音源とリンクを確認。聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rising_o.py rising-demo` を基に広い下行と短い母音を調べる。

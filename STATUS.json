@@ -1,4 +1,11 @@
 {
+  "offlineSingingDirectShortFall": {
+    "branch": "develop",
+    "verifiedCommit": "b337f228fdf406d0678172eabb28b03153001744",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py shortVowelSlide, check_direct_short_fall.py and phrase-v3.md",
+    "checks": "Fifths and octaves, two profiles and voices, 120 to 200/201/250/320 BPM. 24 short joins, eight 100 ms controls, 16 resumes at 80 ms. One-frame gate guards and check_phrase_v3.py passed. New descent test separated from existing check_short_fall.py after a filename collision. Restored check_short_fall.py passed. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_direct_short_fall.py short-demo then examine vowel intelligibility and pitch continuity below 62.5 ms"
+  },
   "offlineSingingRisingO": {
     "branch": "develop",
     "verifiedCommit": "e34a5ec89c089ef7343510b9ebbdb60ba4cc5adc",
