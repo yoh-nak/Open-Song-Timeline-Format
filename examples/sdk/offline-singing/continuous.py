@@ -2254,6 +2254,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Keep connected attacks and fully recovered breaths at full level.
             lightness = _ease((gap-ENTRY_DRY)/(.025*RATE))*_ease((ENTRY_AIR-gap)/(.045*RATE))
         if symbol in air_phones:
+            air_rise = min(720., (stop-start)/2)
+            if caps.get("briefH") and symbol == "h" and event.get("namespace") is None:
+                # Let a brief /h/ reach full pressure before the tract turns
+                # toward its vowel. The rise uses only this event's duration.
+                length = stop-start
+                amount = _ease((length-.010*RATE)/(.010*RATE))*_ease((.045*RATE-length)/(.020*RATE))
+                air_rise -= amount*(air_rise-.25*length)
             # Only the last 18 ms depend on the next event.
             source = vowels["i"] if palatal_h else (550, 1450, 2600)
             transition = min(864, (stop-start)//2)
@@ -3338,7 +3345,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 flow = _ease(1 - (stop-frame-1)/fall) if air_out else 0.
                 pulse = .48*(seed / 2**31 - 1)*flow
             elif symbol in air_phones and frame < stop:
-                t = min(1., (frame-start+1) / min(720., (stop-start)/2))
+                t = min(1., (frame-start+1) / air_rise)
                 if not air_out:
                     t = min(t, (stop-frame-1) / min(576., (stop-start)/2))
                 if phrase_air:
@@ -3646,7 +3653,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 sample += friction
             if balance_jet and frame < measure_until:
                 # Match the intended pressure envelope before any phrase gain.
-                level = JET_RMS[symbol]*(1-.27*lightness)*_ease((frame-start+1)/720.)
+                level = JET_RMS[symbol]*(1-.27*lightness)*_ease((frame-start+1)/air_rise)
                 jet_reference += level*level
                 jet_power += sample*sample
             if into_z and frame >= stop-transition:
@@ -4121,6 +4128,8 @@ if __name__ == "__main__":
                         help="reduce dips between timed t or p bursts and a contiguous vowel")
     parser.add_argument("--low-air-flow", action="store_true",
                         help="balance low-register breath and periodic excitation")
+    parser.add_argument("--brief-h", action="store_true",
+                        help="shorten the airflow rise inside short IPA h events")
     parser.add_argument("--long-air-blend", action="store_true",
                         help="blend voiced pulses into long incoming aspiration at vowel onset")
     parser.add_argument("--air-onset-level", action="store_true",
@@ -4528,6 +4537,8 @@ if __name__ == "__main__":
         parser.error("--release-bridge requires --alveolar-t or --bilabial-p")
     if args.low_air_flow and not args.air_handoff:
         parser.error("--low-air-flow requires --air-handoff")
+    if args.brief_h and not args.aspirate:
+        parser.error("--brief-h requires --aspirate")
     if args.long_air_blend and not args.air_onset_level:
         parser.error("--long-air-blend requires --air-onset-level")
     if args.air_onset_level and not args.settle_entry:
@@ -5180,6 +5191,8 @@ if __name__ == "__main__":
     if args.air_onset_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-aironset/1",
                     airOnsetLevel=True)
+    if args.brief_h:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefh/1", briefH=True)
     if args.long_air_blend:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-longair3/1",
                     longAirBlend=True)

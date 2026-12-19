@@ -594,3 +594,25 @@ python examples/sdk/offline-singing/check_long_air.py long-air
 **Español** · El ajuste usa la duración del aire antes de acortarlo y crece entre 12 y 15 ms de aire y entre 50 y 70 ms de vocal. Se sintetizaron /ha/ y /ho/ sobre el cambio de tempo a 160→200, 200→240 y 240→160 BPM. Media de los máximos anteriores, incluida la revisión histórica 2. ↓ cuenta reducciones frente al ajuste desactivado. En /ha/ principal de extended subió de 6,18 a 6,20 dB. El RMS de la frase varió como máximo 0,07 dB y el rango de las siete vocales 0,41 dB. Todas las reanudaciones coincidieron. WAV nivelado sin ajuste y luego con él. Falta la escucha.
 
 **简体中文**　按缩短前的气流时长决定增益补偿，在气流 12–15 ms、元音 50–70 ms 范围内渐强。以 160→200、200→240 和 240→160 BPM 合成 /ha/ 及跨越变速点的 /ho/。表中为上节最大 RMS 差的平均值，含旧版历史数据。↓ 为相对关闭时减小的数量。extended 主声部 /ha/ 从 6.18 增至 6.20 dB。整句 RMS 变化不超过 0.07 dB，七个元音的音量极差变化不超过 0.41 dB。从元音起点续合成的结果均一致。WAV 已匹配音量，先关后开。尚未听评。
+
+### 短い /h/ の息 / Brief /h/ / Aire de /h/ breve / 短 /h/ 的气流
+
+[continuous.py](continuous.py) · `--brief-h` + `--aspirate` · `-briefh/1` · [check_brief_h.py](check_brief_h.py)
+
+```sh
+python examples/sdk/offline-singing/check_brief_h.py fast-air brief-h
+```
+
+| /h/ ms | n | Δ dB 5–10 ms | Δ dB /h/ |
+|---|---:|---:|---:|
+| 25 | 8 | +4.35 | +0.81 |
+| 30 | 8 | +5.37 | +0.54 |
+| 37.5 | 8 | +1.54 | +0.12 |
+
+**日本語**　前節の fast-air を入力にする。独自名前空間のない IPA /h/ で、10 msを超え45 ms未満のときだけ息の立ち上がりを短縮する。20〜25 msで効果が最大になり、子音長の¼で立ち上がる。表は設定を加えたときの平均RMS変化（子音開始から5〜10 msと子音全体）。後続母音冒頭10 msの差は最大0.011 dB以内。母音からの再開と末尾編集後の差分合成が全体合成と一致。音量を合わせた `brief-h/4-200-extended/compare-duet.wav` は設定なし→あり。聞き取りやすさは未評価。
+
+**English** · Use fast-air above. Shorten the pressure rise only for unnamespaced IPA /h/ longer than 10 and shorter than 45 ms. At full strength (20–25 ms), the rise lasts one quarter of the consonant. Mean RMS changes after enabling the option are shown for 5–10 ms after onset and the entire consonant. The next vowel’s first 10 ms changed by at most 0.011 dB. Vowel resumes and the final note edit matched full renders. Matched `brief-h/4-200-extended/compare-duet.wav` plays off then on. Intelligibility untested.
+
+**Español** · Usa fast-air. Solo se acorta el ataque de /h/ en IPA sin espacio de nombres cuando dura más de 10 y menos de 45 ms. A plena intensidad (20–25 ms), el ataque ocupa un cuarto de la consonante. La tabla indica el cambio medio de RMS de 5 a 10 ms desde el inicio y en toda la consonante. Los primeros 10 ms de la vocal cambiaron como máximo 0,011 dB. Las reanudaciones y la edición final coincidieron con la síntesis completa. En `brief-h/4-200-extended/compare-duet.wav` se oye primero sin ajuste y luego con él a igual RMS. Inteligibilidad sin evaluar.
+
+**简体中文**　使用上节的 fast-air。仅对无命名空间且时长大于 10 ms、小于 45 ms 的 IPA /h/ 缩短气流上升时间。20–25 ms 时效果最大，上升时间为辅音时长的四分之一。表中为开启后辅音起点后 5–10 ms 和整个辅音的平均 RMS 变化。后续元音前 10 ms 变化不超过 0.011 dB。从元音续合成及修改末音后的局部合成均与完整合成一致。`brief-h/4-200-extended/compare-duet.wav` 已匹配音量，先关后开。尚未评估可懂度。
