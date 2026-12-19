@@ -1,4 +1,11 @@
 {
+  "offlineSingingInnerO": {
+    "branch": "develop",
+    "verifiedCommit": "93040df1cd1902bca85f2bed9fd8709e37766dcc",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py shortOI, check_inner_o.py and phrase-v3.md",
+    "checks": "check_inner_o.py, check_unequal_vowel_core.py and check_quick_ne_core.py passed. Smaller middle-third waveform error for 16 Spanish o-i joins at 8–14 ms. Surrounding PCM and checkpoints identical, local RMS change -0.96 to +0.43 dB. Eight controls, 16 resumes and four matched duet WAVs. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inner_o.py inner-demo then assess local level and cancellation at the end of short o before i"
+  },
   "offlineSingingUnequalVowels": {
     "branch": "develop",
     "verifiedCommit": "caefc994bde479782aeec31624e96302eec3db0f",

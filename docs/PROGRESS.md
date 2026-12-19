@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 語中の短い「お」
+
+develop 93040df1cd1902bca85f2bed9fd8709e37766dcc。[手順と実測](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の shortOI で /o/ の響きを並列に合成し、元のフィルターと音量追従の状態を保持。check_inner_o.py、check_unequal_vowel_core.py、check_quick_ne_core.py が合格。8〜14 msの16例で同じ開始状態から160 msに延ばした基準音に対する中央3分の1の誤差が減少。前後のPCMと再開状態は一致。局所RMS差は−0.96〜+0.43 dB。5・16 ms対照8例、途中再開16か所、比較WAVとリンクを確認。聴感、外部接続、変換、リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inner_o.py inner-demo` を基に短い /o/ の終わりで音量低下や打ち消しがないか調べる。
+
 ## 2026-12-19 長さの異なる母音と先行子音
 
 develop caefc994bde479782aeec31624e96302eec3db0f。[比較と測定](../examples/sdk/offline-singing/phrase-v3.md)。OSTF 6.0.0、offline-singing/0.2 の quickcore2 で20 msの急な切り替えを緩和。check_unequal_vowel_core.py と check_quick_ne_core.py 合格。/me/ と /se/ の32例で中央3分の1の相対波形誤差が減少、16対照はPCM一致。compact上声の /me/ で960→961フレーム時の最初の640フレームの相対誤差は−9.16→−61.18 dB。/s/ 全体の一致試験は既存の母音連動処理で失敗し、末尾6 msを分けて検証。最大0.0078 dBのRMS変化、それ以前は一致。20 msで位相と16か所の再開、比較WAVとリンクを確認。聴感・外部接続・変換・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unequal_vowel_core.py unequal-demo` を基に後続の短い /o/ と /i/ のつながりを調べる。
