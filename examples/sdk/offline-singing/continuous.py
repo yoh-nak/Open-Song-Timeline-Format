@@ -584,8 +584,8 @@ def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False):
     return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed))
 
 
-def _release_air(amount, air_drive, release_seed):
-    return .16*amount*air_drive*(release_seed/2**31-1)
+def _release_air(amount, air_drive, noise_sample):
+    return .16*amount*air_drive*noise_sample
 
 
 def _release_cents(oscillation, remaining, span, strength):
@@ -3025,6 +3025,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             upper_e = _ease((note["midi"]-50)/12)
             closure_trim = clear_e*(.80-.25*upper_e)
             level_trim = clear_e*(.105-.075*upper_e)
+            # Round off the continuous breath where the periodic upper
+            # harmonics have already receded. Preserve the pressure envelope.
+            air_blend = clear_e*(1-_ease((note["midi"]-57)/5))
+            air_memory = 0.
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
             z_room = _ease((stop-start-.030*RATE)/(.012*RATE))
@@ -3204,7 +3208,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if terminal_depth:
                     # Breath pressure can outlast the last periodic pulse.
                     air_drive += .55*(1-excitation)*_ease((stop-1-frame)/(.013*RATE))
-                pulse = (1-.42*amount)*pulse + _release_air(amount, air_drive, release_seed)
+                noise_sample = release_seed/2**31-1
+                if clear_e and air_blend:
+                    air_memory += .13*(noise_sample-air_memory)
+                    noise_sample += air_blend*(air_memory-noise_sample)
+                pulse = (1-.42*amount)*pulse + _release_air(amount, air_drive, noise_sample)
             friction = 0.
             if plosive and frame < stop:
                 if not voiced_stop:
@@ -5038,7 +5046,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldrelease2/1",
                     heldRelease=True)
     if args.clear_final_e:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-cleare/1",
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-cleare2/1",
                     clearFinalE=True)
     if args.phrase_contour:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-contour/1",

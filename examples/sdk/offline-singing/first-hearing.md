@@ -437,7 +437,7 @@ python examples/sdk/offline-singing/check_release_rates.py held rates
 
 ### 伸ばした /e/ の語尾 / Held final /e/ / Final sostenido /e/ / 长元音 /e/ 收尾
 
-[continuous.py](continuous.py) · `--clear-final-e` + `--held-release --soft-ending` · `-cleare` · [check_final_e.py](check_final_e.py)
+[continuous.py](continuous.py) · `--clear-final-e` + `--held-release --soft-ending` · `-cleare2` · [check_final_e.py](check_final_e.py)
 
 ```sh
 python examples/sdk/offline-singing/check_final_e.py held clear-e
@@ -446,9 +446,9 @@ python examples/sdk/offline-singing/check_final_e.py held clear-e
 | Singer | MIDI | Δ dB ≥1.8 kHz | RMS max Δ dB |
 |---|---:|---:|---:|
 | compact | 62 | +7.00 → −1.52 | 0.25 |
-| compact | 50 | +6.15 → +1.92 | 0.74 |
+| compact | 50 | +6.15 → −0.17 | 0.74 |
 | extended | 62 | +5.47 → −0.50 | 0.12 |
-| extended | 50 | +5.23 → +1.67 | 0.63 |
+| extended | 50 | +5.23 → −0.22 | 0.64 |
 
 **日本語**　前節の held を入力にする。任意設定で最後の単独の /e/ の声帯閉鎖が緩む量を音域に応じて抑え、音量を補正する。明示ピッチカーブは対象外。600 msまでは無効、850 msから最大。表は1.2秒の母音で、最後の50 msとその直前50 msの高域対低域の電力比の差（Hann 窓、設定なし → あり）と末尾300 msの50 msごとの最大音量差。主声部編集後の差分と全体の合成は一致。音量を合わせた `*-duet.wav` は設定なし → あり。聴感は未評価。
 
@@ -457,3 +457,23 @@ python examples/sdk/offline-singing/check_final_e.py held clear-e
 **Español** · Usa el directorio held anterior. La opción limita el alargamiento del cierre glótico según el registro y compensa el nivel de la /e/ final aislada sin curva de tono. Inactiva hasta 600 ms y plena desde 850 ms. Para vocales de 1,2 s se indica el cambio en la relación de potencia agudos/graves entre las dos últimas ventanas Hann de 50 ms (sin → con) y la diferencia máxima de RMS por 50 ms en los últimos 300 ms. Tras editar la voz principal coincidieron la síntesis parcial y la completa. En `*-duet.wav` se oye primero sin ajuste y luego con él, a igual RMS. Falta la escucha.
 
 **简体中文**　使用上文的 held 目录。可选设置按音区限制声门闭合时间的延长并补偿音量，仅用于无显式音高曲线的独立末尾 /e/。600 ms 以内无效，850 ms 起全量。表中为 1.2 秒元音最后两个 50 ms Hann 窗之间高低频功率比的变化（关 → 开）及末尾 300 ms 内每 50 ms 的最大 RMS 差值。修改主声部后局部合成与完整合成一致。`*-duet.wav` 已匹配 RMS，先关后开。尚未听评。
+
+### 中間音域 / Middle register / Registro medio / 中音区
+
+[check_final_e_range.py](check_final_e_range.py) · `python examples/sdk/offline-singing/check_final_e_range.py clear-e sweep` · `sweep/sweep.json` · `--clear-final-e` · `-cleare2`
+
+| MIDI | ms | compact Δ dB | extended Δ dB |
+|---|---:|---:|---:|
+| 52 | 850 | +2.75 → +0.46 | +4.55 → +0.57 |
+| 54 | 850 | +4.71 → +1.00 | +5.06 → +2.07 |
+| 56 | 850 | +1.97 → +1.84 | +1.32 → +2.58 |
+| 58 | 850 | +2.25 → +1.43 | +2.96 → −1.04 |
+| 60 | 850 | +2.77 → −1.68 | +5.29 → −1.00 |
+
+**日本語**　上の clear-e を新版で生成する。連続した息だけを一次ローパスフィルターで丸め、MIDI 57から62で処理を徐々に弱める。表は前節と同じ指標（なし → あり）。母音の開始位置から再合成した対象18組で変化幅の絶対値の平均は3.04 → 1.68 dB。13組で縮小し、5組で拡大（MIDI 56の両声の675 msと extended の725、775、850 ms）。600 msと明示曲線ありの850 msは別の4組で設定による波形差なし。試聴未実施。
+
+**English** · Regenerate clear-e above. A one-pole low-pass filter affects only continuous release air and fades out from MIDI 57 to 62. Same metric (off → on). Across 18 active vowel-boundary replays the mean absolute step fell from 3.04 to 1.68 dB. Thirteen decreased and five increased (MIDI 56, both at 675 ms and extended at 725, 775 and 850 ms). Four additional pairs at 600 ms or 850 ms with a pitch curve were byte-identical across settings. Listening pending.
+
+**Español** · Regenera clear-e. Un filtro paso bajo de un polo suaviza solo el aire continuo y su efecto disminuye de MIDI 57 a 62. Misma medida (sin → con). En 18 pares activos desde el inicio de la vocal, la media absoluta bajó de 3,04 a 1,68 dB. Disminuyó en 13 y aumentó en cinco (MIDI 56, ambos a 675 ms y extended a 725, 775 y 850 ms). Cuatro pares adicionales de 600 ms o 850 ms con curva de tono dieron PCM idéntico entre ajustes. Falta la escucha.
+
+**简体中文**　重新生成 clear-e。仅对末尾连续气声使用一阶低通滤波，作用从 MIDI 57 到 62 逐渐减弱。指标同上（关 → 开）。从元音起点重新合成的 18 组有效样本中，变化幅度绝对值平均从 3.04 降至 1.68 dB。13 组减小，5 组增大（MIDI 56，两种声音的 675 ms 及 extended 的 725、775、850 ms）。另 4 组为 600 ms 或带音高曲线的 850 ms，开关前后 PCM 完全一致。尚未听评。
