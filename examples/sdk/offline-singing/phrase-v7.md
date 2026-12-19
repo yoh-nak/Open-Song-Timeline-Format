@@ -169,6 +169,29 @@ Español · El inicio indicado sustituye al automático y se cuenta desde la pri
 
 简体中文 · 指定值优先于自动时机，从持续音中首个没有音高曲线的元音开始计时。音符足够长时，颤音深度仍在 480 ms 时结束增长。表中音高标准差取自末尾 /i/ 开始后 140 至 240 ms 内每隔 10 ms 起始的 11 个窗口。尚未试听。
 
+## Vibrato between bends
+
+[Test and flags](check_bend_onset.py) · `--curve-vibrato-entry --curve-vibrato-exit --vibrato-onset-ms 100` · A = 0% → B = 100%
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_bend_onset.py bend-test
+py -3 examples/sdk/offline-singing/check_bend_onset.py bend-test --verify
+```
+
+| WAV | Peak absolute deviation from MIDI 79 · 0–240 ms (cent) |
+|---|---|
+| `compact-ab.wav` | 0.64 → 3.52 |
+| `extended-ab.wav` | 0.61 → 3.56 |
+
+日本語 · 日本語の /i/ を伸ばし、指定した2本のピッチカーブの間に350 msの区間を置きます。以前は開始を100 msに指定しても260 msとして残り時間を判定していました。修正後は指定時刻から次のカーブまでの250 msで揺れを加減します。残り140 ms以下では揺れません。50、100、200 msで分割した再開試験は同一波形でした。聴感は未評価です。
+
+English · A sustained Japanese /i/ has 350 ms between written bends. The previous depth calculation assumed 260 ms even with a 100 ms onset. It now uses the remaining 250 ms. At most 140 ms of room leaves vibrato off. Resuming at splits 50, 100 and 200 ms into the gap reproduced the unsplit PCM. Listening is pending.
+
+Español · La /i/ japonesa sostenida tiene 350 ms entre curvas de tono. Antes se calculaba la profundidad con 260 ms aunque se indicaran 100 ms. Ahora se usan los 250 ms restantes. Si quedan 140 ms o menos no hay vibrato. Al reanudar en divisiones a 50, 100 y 200 ms se obtuvo el mismo PCM. Falta la escucha.
+
+简体中文 · 日语长元音 /i/ 的两条音高曲线之间有 350 ms。此前即使指定 100 ms，也按 260 ms 计算余量。修复后使用剩余的 250 ms 调节颤音深度。剩余时间不超过 140 ms 时不加颤音。在间隔内 50、100、200 ms 处分割并恢复合成，PCM 与未分割时相同。尚未试听。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。

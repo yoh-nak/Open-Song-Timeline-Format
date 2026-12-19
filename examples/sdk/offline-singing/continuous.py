@@ -3014,10 +3014,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     vibrato_onset = max(start, motion[0]-history[swell_index])
                     motion = (vibrato_onset, *motion[1:])
                 if motion and caps.get("curveVibratoExit"):
-                    # The normal 600 ms minimum leaves 340 ms after onset.
-                    # Scale pitch and level correction together below that.
-                    available = motion[1]-motion[0]
-                    motion_depth = _ease((available-RATE*.14)/(RATE*.20))
+                    # The stored clock stays at 260 ms across split notes.
+                    # Count usable time from the requested envelope onset.
+                    # Reach full depth by 600 ms even for a late entrance,
+                    # within the existing held-note lookahead.
+                    shift = (caps.get("vibratoOnsetMs", 260)-260)*RATE//1000
+                    available = motion[1]-motion[0]-shift
+                    ramp = RATE*.20-max(0, shift)
+                    motion_depth = _ease((available-RATE*.14)/ramp)
                     if not motion_depth:
                         motion, continue_motion = None, False
                 fast_power, smooth_power, mean_power = saved[4:]
@@ -6668,7 +6672,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-pulse{phase_id}/1",
                     pulsePhaseCycles=args.pulse_phase)
     if args.vibrato_onset_ms is not None:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibonset{args.vibrato_onset_ms}/1",
+        revision = "b" if args.curve_vibrato_exit and args.vibrato_onset_ms != 260 else ""
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-vibonset{args.vibrato_onset_ms}{revision}/1",
                     vibratoOnsetMs=args.vibrato_onset_ms)
     if args.vibrato_depth not in (None, 100.):
         depth_id = str(args.vibrato_depth).replace(".", "p")
