@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingFrontStep": {
+    "branch": "develop",
+    "verifiedCommit": "54c19a25ed10b973aa8de2bd22f3add34a24f903",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py frontslide and check_front_step.py",
+    "guide": "examples/sdk/offline-singing/rounded-line.md",
+    "checks": "check_front_step.py duration, 48 changing triplets, 62.5 ms controls, exact resume and edited mix passed. Additional bypass() checks ran separately. Mean edge range extended 5.10 to 1.73 dB and compact-wide 4.90 to 1.39 dB. No listening verdict, external or real-time test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_front_step.py step-demo then inspect high back vowels with low second formants."
+  },
   "offlineSingingFrontJoin": {
     "branch": "develop",
     "verifiedCommit": "53148de04cc47d6f61671e4d1c93cf4391dcbc75",
