@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 「ま」の鼻音中央と開放の強弱
+
+develop `cf9bf1d3f7b980451d0b537924420eb0d07a8f8c` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/ma-contrast.md)。`examples/sdk/offline-singing/check_ma_contrast.py` で「mi mano、そのまま」のテンポ3組とシンガー交替を確認。8声部で最後の /m/ の末尾と中央の RMS 差は処理後1.85～3.06 dB。強弱のあるスペイン語の /ma/、母音、音素時刻、声帯パルス位相は一致。下声部末尾の変更で主声部再利用と差分合成が全体合成と一致。8比較の RMS 差は0.000003 dB未満。単独フラグの拒否、短すぎる・長すぎる・弱い入力も確認。聴感評価は未実施。次は `python examples/sdk/offline-singing/check_ma_contrast.py ma-demo` の上行する /no/ を声部別に調べる。
+
 ## 2026-12-19 摩擦音内の一致波形での接続
 
 develop `a800010fadef1e5c44959a937337cdeb83222bc6` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/short-unison.md)。`examples/sdk/offline-singing/check_shared_unison.py` で日西混在2スコアを各16位相で合成し、基準8通りで比較。「そのまま」の打ち消し判定は10→2、「さよなら」は7→4。8接続は /s/ の100～777サンプルが完全一致し、前後のPCMはそれぞれの元音源と一致。保護区間の最大変化0.986 dB未満。比較の RMS 差は0.001 dB未満。CLI と nasal-0 が一致。破裂音2モードの回帰試験を実施。聴感と外部合成器は未確認。次は `python examples/sdk/offline-singing/check_shared_unison.py shared-demo` からテンポ変化前後の単独声部の母音と子音の強弱を測る。

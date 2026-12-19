@@ -1,4 +1,11 @@
 {
+  "offlineSingingMaContrast": {
+    "branch": "develop",
+    "verifiedCommit": "cf9bf1d3f7b980451d0b537924420eb0d07a8f8c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --ma-contrast and check_ma_contrast.py",
+    "checks": "Eight stems at three tempo pairs, both profile assignments. Last m release minus core RMS 1.85 to 3.06 dB after processing. Vowels, glottal phase and strong Spanish ma unchanged. Partial lower edit matched fresh. Eight A/B pairs within 0.000003 dB RMS. No listening claim.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_ma_contrast.py ma-demo then inspect /n/ into /o/ across a rising interval and a tempo change"
+  },
   "offlineSingingSharedFrication": {
     "branch": "develop",
     "verifiedCommit": "a800010fadef1e5c44959a937337cdeb83222bc6",
