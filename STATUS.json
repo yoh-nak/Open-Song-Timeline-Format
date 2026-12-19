@@ -140,6 +140,15 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingPeriodicI": {
+    "branch": "develop",
+    "verifiedCommit": "949656743a7d88c764e55b656e608921a9b2d7af",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --periodic-i",
+    "guide": "examples/sdk/offline-singing/periodic-i.md",
+    "checks": "check_periodic_i.py prepare and verify, timing_cases separately, check_vida.verify on prior jobs. Two JA/ES scores, 16 onset probes, phase, 12 resumes, partial pitch edit and mix, noise and harmonic guards, optional IPA choices, CLI dependency and links.",
+    "result": "Compact C5 bi −19.43 to −16.08 dBFS and mi −23.80 to −16.03. Lower and surrounding PCM unchanged. No listening scores, live or external engine checks.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_periodic_i.py periodic-demo then compare mixed pitch runs for inconsistent syllable levels and timbre."
+  },
   "offlineSingingVida": {
     "branch": "develop",
     "verifiedCommit": "bda2a1b4f55796fb51e67bee2323c262df4ba0bd",
