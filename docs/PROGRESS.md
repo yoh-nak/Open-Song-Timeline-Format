@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 中間音域の /e/ と連続した息
+
+develop `bf2e3d01d53e61ad8d01d886f233dc0f43918c64` の[比較例](../examples/sdk/offline-singing/first-hearing.md)で語尾の連続した息に一次ローパスを適用。高低域比の変化幅は18組平均3.04→1.68 dB。13組で縮小、MIDI 56の5組で拡大。600 msと明示曲線付き850 msの4組は設定間で波形一致。2声部の差分合成も再確認。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_range.py clear-e sweep` の5組で隣接音高と声帯位相の影響を分ける。
+
 ## 2026-12-19 長い /e/ の音色
 
 develop `f885fc241b4f91d0c63897d13b2dd09490ed42cd` の[任意設定と測定例](../examples/sdk/offline-singing/first-hearing.md)で2種類の声、MIDI 50・62、120→100 BPMを検証。末尾50 msで高域対低域の比が5.23〜7.00 dB上がる現象を−1.52〜+1.92 dBに抑えた。周期法の推定音程差は最大2.77セント以内。差分編集後の両声部とミックスは全体合成と一致。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e.py held clear-e` から音域の中間、長さと明示曲線の検証に広げる。

@@ -1,4 +1,11 @@
 {
+  "offlineSingingFinalERange": {
+    "branch": "develop",
+    "verifiedCommit": "bf2e3d01d53e61ad8d01d886f233dc0f43918c64",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -cleare2, check_final_e.py and check_final_e_range.py",
+    "checks": "Two profiles, partial and full duet exact. 18 active probes mean absolute high/low step 3.04 to 1.68 dB, 13 smaller, 5 larger at MIDI 56. Four bypass pairs identical including non-flat curves. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_e_range.py clear-e sweep then test neighboring pitches and phase sensitivity for the five larger steps"
+  },
   "offlineSingingFinalE": {
     "branch": "develop",
     "verifiedCommit": "f885fc241b4f91d0c63897d13b2dd09490ed42cd",
