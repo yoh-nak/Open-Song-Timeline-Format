@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingChorusInhale": {
+    "branch": "develop",
+    "verifiedCommit": "ffa4bfc0e479644a08ff7881d2b8716c93e70b0b",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/inhale_preview.py ensemble and check_chorus_inhale.py",
+    "guide": "examples/sdk/offline-singing/chorus-inhale.md",
+    "checks": "Overlap 8064 to 2208 frames at 48 kHz. Consonants unchanged. Reverse order identical. Middle +15 ms moved lower inhale to 157800. Incremental equals fresh. WAV hashes and prior duet bytes checked. Listening, external engines, conversion and live use unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_chorus_inhale.py chorus-demo then compare breath levels in quiet passages"
+  },
   "offlineSingingStaggeredInhale": {
     "branch": "develop",
     "verifiedCommit": "ee9e9f5c8f01baaf75a5b7e866d409ca350a0eff",
