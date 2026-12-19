@@ -1,4 +1,11 @@
 {
+  "offlineSingingScoop": {
+    "branch": "develop",
+    "verifiedCommit": "5f7f79583a465f90a2e81eee3eab5861fc4d5f55",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --bent-s-attack (bentsattack2), check_bent_s_attack.py --scoop, phrase-v4.md",
+    "checks": "Generated --scoop and verified both directions with and without --scoop. Four stems per score, two singer assignments, phase increments, PCM periodicity at 20/40/65 ms, alignment, partial/reused vs fresh, matched WAVs and guide links passed. No listening or real-time claim.",
+    "next": "PYTHONPATH=sdk/python/src py -3 examples/sdk/offline-singing/check_bent_s_attack.py scoop-next --scoop. Compare vowel separation across the complete Japanese and Spanish phrases."
+  },
   "offlineSingingBentSAttack": {
     "branch": "develop",
     "verifiedCommit": "58f85fd029322168d820094c88eaaf81f7c88b5d",

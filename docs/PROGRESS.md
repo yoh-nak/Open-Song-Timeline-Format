@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 目標音の上下から入る母音
+
+develop · 5f7f79583a465f90a2e81eee3eab5861fc4d5f55 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の比較例](../examples/sdk/offline-singing/phrase-v4.md) で --bent-s-attack の対象を拡張し、キャッシュ識別子を更新。--scoop 生成と両スコアの --verify を実行。±30 セントから戻る二声の最大 5 ms 変化は 8.389 → 7.245 dB、交換後 7.098 → 6.407 dB。補正後の単声 PCM の指定音付近の周期から求めた誤差は 3 時点で最大 0.902 セント。位相、時刻、差分と全合成の一致、リンクを確認。聴感と実時間は未検証。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_bent_s_attack.py scoop-next --scoop` を用い、日西の通し歌唱で母音の区別を調べる。
+
 ## 2026-12-20 · そらの上行と下降
 
 develop · 58f85fd029322168d820094c88eaaf81f7c88b5d · OSTF 6.0.0 offline-singing/0.2。
