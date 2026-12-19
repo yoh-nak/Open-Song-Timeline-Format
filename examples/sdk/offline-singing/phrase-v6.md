@@ -202,6 +202,33 @@ Español · Se refuerza la resonancia débil cerca de 1040 Hz durante el cierre 
 
 简体中文 · 对音符前时长大于 48 ms 且小于 160 ms 的 /m/ 闭唇段补强 1040 Hz 附近较弱的共鸣。保留手写曲线、开头 3 ms 和末尾 24 ms。两种歌手分配中每个 /m/ 的 RMS 变化均小于 0.01 dB。仅片段在 /o/ 最后 10 ms 淡出。尚未评估可懂度。
 
+## --n-fundamental
+
+[High ni and matched mi](check_n_fundamental.py) · A = `--phrase-v6 --timed-vibrato --final-breath --breath-fade --balanced-breath --m-closure` · B = A + `--n-fundamental` · host `--voice-ends --mix`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_n_fundamental.py OUT
+py -3 examples/sdk/offline-singing/check_n_fundamental.py OUT --verify
+```
+
+`duet-ab.wav`, `duet-swap-ab.wav`, `ni-{compact,extended}-ab.wav` · RMS matched A → 0.5 s → B
+
+`mi-ni-{compact,extended}-{64,81}.wav` · RMS matched B only · mi → 0.5 s → ni
+
+| ni mano · 30 ms Hann · H2/H1 · both assignments | A (dB) | B (dB) |
+| --- | ---: | ---: |
+| MIDI 80 · 831 Hz | +3.62 | −4.30 |
+| MIDI 81 · 880 Hz | +10.97 | −2.14 |
+
+日本語 · 高い /n/ で第2倍音が1740 Hz付近の共鳴と重なるとき、閉鎖中に弱まった基本音を補う。指定カーブは除外。二声の /n/ の音量差は0.06 dB未満。単音節は同じ途中状態で音高と子音を差し替えた試験。MIDI 64・76・79〜84で /m/ は不変。/n/ の音高感と聞き分けは未評価。
+
+English · Reinforce a weak fundamental during high /n/ closures where H2 approaches the 1740 Hz resonance. Written curves bypass processing. Duet /n/ RMS changed by less than 0.06 dB. Isolated probes substitute pitch and consonant at the same checkpoint. /m/ stayed identical at MIDI 64, 76 and 79–84. Perceived pitch and intelligibility remain untested.
+
+Español · Se refuerza la fundamental débil durante el cierre de /n/ aguda cuando el segundo armónico se acerca a 1740 Hz. Se excluyen las curvas escritas. El cambio RMS de /n/ en el dúo fue inferior a 0,06 dB. Las sílabas aisladas varían la altura y la consonante desde el mismo estado. /m/ no cambió en MIDI 64, 76 y 79–84. Altura percibida e inteligibilidad sin evaluar.
+
+简体中文 · 高音 /n/ 的第二谐波接近 1740 Hz 共鸣时，在闭塞段补强较弱的基音。跳过手写音高曲线。双声部中 /n/ 的 RMS 变化小于 0.06 dB。单音节测试在同一检查点更换音高和辅音。MIDI 64、76、79 至 84 的 /m/ 波形不变。尚未评估听感音高和可懂度。
+
 ## ja
 
 「no me iré、あのとり」と「mi mano、あの青」で、先行する /t/、下降する /n/、/o/ からピッチカーブ付き /a/ への移行をつなぎます。図は両声部に共通する絶対フレームです。`bird-ab.wav` と歌手を交換した `bird-swap-ab.wav` を比較できます。鼻音の値は波形からの局所推定と発振位相から求めた音程との差です。自然さは未試聴です。
