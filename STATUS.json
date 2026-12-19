@@ -1,4 +1,11 @@
 {
+  "offlineSingingStaggeredVibrato": {
+    "branch": "develop",
+    "verifiedCommit": "d314e66b883e7ec11b20dbcb046809f6df32afd2",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_vibrato.py, check_staggered_vibrato.py and phrase-v8.md. Host example only.",
+    "checks": "Eight renders, both --verify scripts, two staggered Japanese/French endings with both assignments, PCM correlation, fixed note and consonant frames, overlap guards, aligned regression, edited partial/full equality, matched WAVs, links and diff. No listening, external engines, conversion or realtime tests.",
+    "next": "py -3 examples/sdk/offline-singing/check_staggered_vibrato.py OUT --verify then compare separate phrase offsets with one pinned lower-voice phase."
+  },
   "offlineSingingDuetVibrato": {
     "branch": "develop",
     "verifiedCommit": "65f4ed6790a3cba7200b292df2b24e7ef86ee0ae",

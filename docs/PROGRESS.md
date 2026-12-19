@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · d314e66b8 · 歌い出しと語尾のずれ
+
+OSTF 6.0.0 offline-singing/0.2 [部分的に重なる長音](../examples/sdk/offline-singing/check_staggered_vibrato.py)。下声の /i/ を12.5 ms遅らせた区間と早めた区間に共通の−70度を選択。日仏二声の両配役で音程偏差の相関の絶対値は0.687～0.992から0.396～0.470に低下。8レンダー、両検証、先行子音とノート時刻、重なりの下限、編集後の部分合成と全体合成の一致を確認。試聴、変換、外部エンジン、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_staggered_vibrato.py OUT --verify` 後にフレーズ別の位相選択を比較する。
+
 ### 2026-12-20 · develop · 65f4ed679 · 二重唱の長音と位相
 
 OSTF 6.0.0 offline-singing/0.2 [位相選択のホスト例](../examples/sdk/offline-singing/duet_vibrato.py)。日仏二声の675 msの /i/ 2か所で下声に−65度を選択。両配役のPCM音程偏差の相関は0.919～0.953から0.051～0.116へ変化。平均音量差は0.005 dB未満。8レンダー、指定カーブと明示設定の除外、上声再利用、下声の部分合成と全体合成の一致を検証。試聴、開始・終了が異なる声部、変換、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/duet_vibrato.py OUT --verify` 後に部分的に重なる長音を検証する。
