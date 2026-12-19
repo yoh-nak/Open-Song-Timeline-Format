@@ -1749,6 +1749,33 @@ def _settle_slide(audio, start, duration, cents):
         struct.pack_into("<h", audio, 2*(start+i), sample)
 
 
+def _level_phrase_vowel(audio, start, length):
+    """Moderate outlying vowel bodies without moving attacks or releases."""
+    ms = RATE//1000
+    # Fit the entire measurement inside the existing phrase lookahead.
+    strength = _ease((length-45*ms)/(45*ms))*_ease((PHRASE_END-length)/(60*ms))
+    if not strength:
+        return
+    x = struct.unpack_from(f"<{length}h", audio, 2*start)
+    quarter = length//4
+    body = x[quarter:length-quarter]
+    power = sum(v*v for v in body)/len(body)
+    # The example's 24k tanh output has a nominal sung body near -13 dBFS.
+    # Leave soft material, ordinary accents and long swells alone.
+    level = 10*math.log10(max(1., power)/32768**2)
+    error = -13.-level
+    amount = strength*_ease((level+24)/6.)*min(1.1, .55*max(0., abs(error)-.75))
+    if not amount:
+        return
+    gain = math.copysign(amount, error)
+    if gain > 0:
+        gain = min(gain, max(0., 20*math.log10(32767/max(map(abs, x)))))
+    guard = 8*ms
+    for i in range(guard, length-guard):
+        envelope = _ease((min(i, length-1-i)-guard)/(quarter-guard))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain*envelope/20)))
+
+
 def _level_brief_nasal(audio, start, length, interval, cycles=0.):
     """Soften a steep level change inside a short voiced pitch sweep."""
     ms = RATE//1000
@@ -4223,6 +4250,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             steady_end = min(stop-glide, swell_end-max(ending, release, rest_taper))
             bend_weight = _air_curve_weight(curve, start, stop) if curve else 1.
             _settle_short_air(audio, start-origin, stop-start, steady_end-start, bend_weight)
+        if (caps.get("phraseLevel") and symbol in vowels and not ending
+                and start == swell_start == note["startFrame"] and stop == swell_end <= note["endFrame"]
+                and not (hold_in or hold_out or repeat_in or repeat_out)
+                and event.get("namespace") is None):
+            _level_phrase_vowel(audio, start-origin, stop-start)
         if attack_limit or shaped_s:
             history[0] = stop - start if symbol == "s" and (shaped_s or stop == note["startFrame"]) else 0
         if air_phones:
@@ -4611,6 +4643,8 @@ if __name__ == "__main__":
                         help="reduce a second level dip before /e/ after a short rest")
     parser.add_argument("--rest-nasal-slide", action="store_true",
                         help="ease a short same-phrase rest into a pre-note m or n")
+    parser.add_argument("--phrase-level", action="store_true",
+                        help="moderate strong and weak vowel bodies inside a phrase")
     parser.add_argument("--nasal-core", action="store_true",
                         help="bring in high ɯ/u fundamentals earlier after m")
     parser.add_argument("--close-tail", action="store_true",
@@ -4672,6 +4706,8 @@ if __name__ == "__main__":
         parser.error("--me-recovery requires --nasal-m, --nasal-reentry and --mid-front-opening")
     if args.rest_nasal_slide and not (args.nasal_slide and args.rest_dynamics):
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
+    if args.phrase_level and not args.phrase_dynamics:
+        parser.error("--phrase-level requires --phrase-dynamics")
     if args.nasal_core and not (args.close_support and args.nasal_m and args.nasal_blend):
         parser.error("--nasal-core requires --close-support, --nasal-m and --nasal-blend")
     if args.close_tail and not (args.close_support and args.final_breath):
@@ -5653,6 +5689,9 @@ if __name__ == "__main__":
     if args.nasal_core:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcore3/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nasal-core/1"))
+    if args.phrase_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-phraselevel/1",
+                    phraseLevel=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

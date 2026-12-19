@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Example](check_phrase_v2.py) · [Engine](continuous.py) · [v1](phrase-v1.md) · [ma](ma-contrast.md) · [no](linked-no.md) · [Falling no](falling-no.md) · [Breath before rests](breath-tail.md) · [Index](README.md)
+[Example](check_phrase_v2.py) · [母音の強弱 / Vowel levels / Nivel de las vocales / 元音强弱](phrase-level.md) · [Engine](continuous.py) · [v1](phrase-v1.md) · [ma](ma-contrast.md) · [no](linked-no.md) · [Falling no](falling-no.md) · [Breath before rests](breath-tail.md) · [Index](README.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"
