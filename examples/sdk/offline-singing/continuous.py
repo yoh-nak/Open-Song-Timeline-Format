@@ -117,7 +117,13 @@ def _ni_span(hz, resonance):
     return NI_OPENING + round(weight*max(0., frames-NI_OPENING))
 
 
-def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0., falling_n=0., focus=0.):
+def _nasal_body(departure, cents):
+    # Keep the low register and small pitch fluctuations untouched.
+    return (_ease(departure-65)*_ease(69-departure)
+            * _ease((abs(cents)-100)/200))
+
+
+def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0., falling_n=0., focus=0., body=0.):
     """Move only the lowest nasal resonance, retaining each place of articulation."""
     base = NASALS[symbol][0][0]
     rise = max(0., hz-base-75.)
@@ -138,6 +144,9 @@ def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0., falling_n=0.
             shift += falling_n*band*max(0., hz-base-55.-shift)
             if focus:
                 shift += focus*falling_n*band*max(0., hz-base-40.-shift)
+        if body:
+            band = _ease((hz-325.)/65.)*_ease((470.-hz)/65.)
+            shift += body*band*max(0., hz-base-55.-shift)
     if register and symbol == "m":
         # Keep the low pole closer to the fundamental around A4 while
         # preserving the original bass and upper-register separation.
@@ -2094,6 +2103,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    state_format = state_format.removesuffix("+nbody/1")
     state_format = state_format.removesuffix("+oilevel/1")
     nasal_core = state_format.endswith("+nasal-core/1")
     state_format = state_format.removesuffix("+nasal-core/1")
@@ -2348,6 +2358,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
             reset += bytes(1)
     if caps.get("curvedOILevel"):
         oi_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "d")
+        initial += bytes(8)
+        if entry:
+            reset += bytes(8)
+    if caps.get("nasalBody"):
+        nasal_body_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "d")
         initial += bytes(8)
         if entry:
@@ -3341,15 +3357,25 @@ def render(job, caps=CAPS, vowels=VOWELS):
         falling_n = fall_n*_ease((history[-1]-95.)/105.) if symbol == "n" and approach else 0.
         into_n = fall_n*_ease((carry-95.)/105.) if next_symbol == "n" else 0.
         focus_in = focus_out = 0.
+        body_in = body_out = 0.
         if caps.get("nasalFocus"):
             # Use the same departure height on both sides of a checkpoint.
             # The nasal can already exceed the vowel above this register.
-            if falling_n:
+            if symbol == "n" and approach:
                 departure = note["midi"]+(history[-1]+history[arrival_index])/100
                 focus_in = _ease(departure-67)*_ease((74-departure)/2)
-            if into_n:
+            if next_symbol == "n" and carry:
                 departure = notes[following["resolvedNoteId"]]["midi"]+(carry+bend_arrival)/100
                 focus_out = _ease(departure-67)*_ease((74-departure)/2)
+                if caps.get("nasalBody") and symbol in vowels:
+                    # Retain closure contrast after close vowels. The receiving
+                    # consonant cannot inspect its predecessor after a resume.
+                    body_out = _nasal_body(departure, carry)*_ease((source[0]-400)/300)
+        if caps.get("nasalBody"):
+            body_in = history[nasal_body_index]
+            if not 0 <= body_in <= 1 or (body_in and symbol != "n"):
+                raise ValueError("invalid nasal body checkpoint")
+            history[nasal_body_index] = body_out
         upper_nasal = (high_n and symbol == "n") or falling_m
         nasal_return = min(RATE*32//1000, stop-start) if upper_nasal and opening else 0
         if balance_release or closure_balance:
@@ -3663,12 +3689,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Compute both endpoints independently for direct m/n joins.
                 fade = _ease((stop-frame-1)/nasal_return) if nasal_return > 0 else 1.
                 left_low = (_nasal_resonance(symbol, hz, register_weight, high_n*fade, falling_m*fade,
-                                             falling_n*fade, focus_in)
+                                             falling_n*fade, focus_in, body_in*fade)
                             if support_nasal else source[0])
                 if support_nasal:
                     a, b, c = coefficients((left_low,))[0]
                 if target and transition and frame >= stop-transition:
-                    right_low = (_nasal_resonance(next_symbol, hz, nasal_register, high_n, into_m, into_n, focus_out)
+                    right_low = (_nasal_resonance(next_symbol, hz, nasal_register, high_n, into_m, into_n,
+                                                  focus_out, body_out)
                                  if into_nasal else target[0])
                     if parallel and into_nasal:
                         va, vb, vc = coefficients((right_low,))[0]
@@ -5002,6 +5029,8 @@ if __name__ == "__main__":
                         help="ease breath level through eight seconds with --rest-dynamics")
     parser.add_argument("--rest-dynamics", action="store_true",
                         help="carry phrase dynamics across short rests in the same lyric phrase")
+    parser.add_argument("--nasal-body", action="store_true",
+                        help="support the low resonance through mid-register n pitch transitions")
     bundles = parser.add_mutually_exclusive_group()
     bundles.add_argument("--phrase-v4", action="store_true",
                          help="combine phrase-v3 with vowel arrivals, curved o/i support and descending n")
@@ -5012,6 +5041,8 @@ if __name__ == "__main__":
     bundles.add_argument("--phrase-v1", action="store_true",
                         help="enable the version 1 phrase, nasal, sibilant and vibrato controls together")
     args = parser.parse_args()
+    if args.nasal_body and not args.phrase_v4:
+        parser.error("--nasal-body requires --phrase-v4")
     if args.phrase_v4:
         parser.parse_args("--phrase-v3 --vowel-arrival --curved-oi-level --falling-n".split(), namespace=args)
     if args.phrase_v1 or args.phrase_v2 or args.phrase_v3:
@@ -6056,6 +6087,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-oilevel3/1",
                     curvedOILevel=True, longOILevel=True, longOIRecovery=True,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+oilevel/1"))
+    if args.nasal_body:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nbody/1", nasalBody=True,
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nbody/1"))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

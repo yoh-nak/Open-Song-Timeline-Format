@@ -18,6 +18,27 @@ py -3 examples/sdk/offline-singing/check_phrase_v4.py nasal-lines
 | なみのね · /o n e/ | 7.518 → 6.230 | 7.025 → 5.794 |
 | あの青 · /a n o/ | 5.994 → 5.446 | 6.100 → 5.550 |
 
+## mi mano · --nasal-body
+
+[検証例 · Example · Ejemplo · 示例](check_mano.py)
+
+```powershell
+py -3 examples/sdk/offline-singing/check_mano.py mano
+```
+
+| /a n o/ · 8 ms RMS range (dB) | extended | compact |
+|---|---:|---:|
+| lead · 67 → 72 | 11.396 → 8.110 | 11.307 → 8.114 |
+| lower · 67 → 60 | 10.093 → 6.838 | 9.959 → 6.792 |
+
+**日本語**　上記と同じ環境で新しいフォルダーを指定します。ここでは `--phrase-v4` 単独と `--phrase-v4 --nasal-body` を比較します。出発音が MIDI 65 を超え69未満で、1半音を超える移行のとき、直前の母音の第1フォルマントに応じて /n/ の低い共鳴を調整します。補正量は再開状態 `+nbody/1` に保存します。`extended-mano.wav` は主声の「mi mano」、`extended-mix.wav` は3行の二重唱です。音量を合わせ、補正前、0.5秒の無音、補正後の順で収録しています。両声の声門位相と /a/ 開始前のPCMが一致しました。聞き取りやすさは未評価です。
+
+**English**　Use the same environment and a fresh folder. Here the comparison is `--phrase-v4` alone versus adding `--nasal-body`. For departures strictly between MIDI 65 and 69 and moves over a semitone, the preceding vowel's first formant controls low resonance support in /n/. The weight travels in checkpoint extension `+nbody/1`. Play `extended-mano.wav` for the lead excerpt or `extended-mix.wav` for all three lines. The matched versions play without then with support, separated by 0.5 s. Both glottal phase traces and PCM before /a/ were unchanged. Intelligibility remains untested.
+
+**Español**　Use el mismo entorno y una carpeta nueva. Aquí se compara `--phrase-v4` solo y con `--nasal-body`. Para notas de partida entre MIDI 65 y 69, sin incluir los extremos, y saltos mayores de un semitono, el primer formante de la vocal anterior regula el refuerzo de la resonancia baja de /n/. El estado `+nbody/1` conserva el ajuste. Escuche la voz principal en `extended-mano.wav` o el dúo completo en `extended-mix.wav`, primero sin ajuste y después con él, separados por 0,5 s. Ambas fases glotales y el PCM anterior a /a/ se conservaron. Falta evaluar la inteligibilidad.
+
+**简体中文**　沿用上述环境并指定新目录。此处比较单独使用 `--phrase-v4` 和加上 `--nasal-body` 的效果。起始音高在 MIDI 65 与 69 之间（不含端点）且变化超过一个半音时，根据前一个元音的第一共振峰调整 /n/ 的低频共鸣。状态扩展 `+nbody/1` 保存该权重。`extended-mano.wav` 为主声部片段，`extended-mix.wav` 为三行二重唱。先播放未调整版，静音 0.5 秒后播放调整版。两声部声门相位及 /a/ 前的 PCM 均保持一致。尚未评估歌词清晰度。
+
 ## ja
 
 新しい出力先を指定します。B は A の設定に、下降する /n/ の低い共鳴を基本周波数に近づける処理を加えます。出発音が MIDI 67 を超え74未満のときに作用し、両端では徐々に弱まります。スコアの発音や音程指定は維持します。従来の指定は引き続き使用できます。
