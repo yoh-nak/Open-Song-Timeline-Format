@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 歌い回しのブラインド試聴
+
+develop b6d0af6e0 で [試聴と集計](../examples/sdk/offline-singing/blind-expression.md) を追加。blind_expression.py で3スコア、4処理、各2音源を生成。check_blind_expression.py で16本の埋め込みPCM、音量合わせ、順序、未回答、メモリー内の集計試験、誤った回答の拒否、旧固定長ページを確認。Node構文検査通過。実際の聴感、ブラウザーでの再生・回答保存は未検証。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/blind_expression.py study-next を基準に重複しない歌詞の初聴試験を準備する。
+
 ## 「me mece」の最後の母音
 
 develop 5956de019 の [比較例](../examples/sdk/offline-singing/breath-release.md) で check_final_breath.py、check_breath_release.py、check_stop_ending.py が通過。--final-breath で終止母音の最大60 msに息を混ぜ、2音源各2声で直前の me のPCM、声帯音源の位相、途中再開、移調後の差分ミックスを確認。50〜200 msの6音価と無音を追加した場合も検証。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_final_breath.py final-next から音量を合わせた無作為順の聴き比べを準備する。

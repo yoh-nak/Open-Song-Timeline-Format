@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingBlindExpression": {
+    "branch": "develop",
+    "verifiedCommit": "b6d0af6e0564f02a7a140cb4afdfd320983ea05c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/blind_expression.py, blind_turn.py, check_blind_expression.py and blind-expression.md",
+    "checks": "Generated eight anonymous pairs and verified 16 embedded clips, order, source PCM, RMS, blank sheet, in-memory decoding and rejection cases, legacy fixed-length packaging and Node syntax. No listening scores. Browser playback and export unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/blind_expression.py study-next then test first-hearing transcriptions with distinct phrases."
+  },
   "offlineSingingFinalBreath": {
     "branch": "develop",
     "verifiedCommit": "5956de0193af4fdffec7791eec476e78d9a80faa",
