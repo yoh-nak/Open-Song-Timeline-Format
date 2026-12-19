@@ -1,4 +1,11 @@
 {
+  "offlineSingingMano": {
+    "branch": "develop",
+    "verifiedCommit": "9632764c787235cc74e23ec39d0fb68c3a678db3",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --phrase-v4 --nasal-body, check_mano.py, phrase-v4.md",
+    "checks": "check_mano.py generation and --verify, guide links passed. Smaller /a n o/ level ranges across four full stems and twelve internal probes. Eight edge probes unchanged. Glottal phases, PCM before /a/, suffix renders and edited reuse verified. Listening, intelligibility and real time pending.",
+    "next": "Set PYTHONPATH=sdk/python/src and run py -3 examples/sdk/offline-singing/check_mano.py mano-next. Investigate /i m a/ release timing and pitch dependence."
+  },
   "offlineSingingPhraseV4": {
     "branch": "develop",
     "verifiedCommit": "10327eb41187889d76fdec75083379bec393cd99",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 mi mano の鼻音接続
+
+develop 9632764c787235cc74e23ec39d0fb68c3a678db3 の[接続例](../examples/sdk/offline-singing/phrase-v4.md)で check_mano.py の生成と --verify、リンク検査が成功。/a n o/ 周辺の音量差が主声・下声の設定交換を含む4例と内部音域試験12例で縮小。境界8例は同一。両声の声門位相、/a/ 開始前のPCM、/n/ と /o/ からの再開、主声編集後の差分と全合成が一致。聴感・明瞭度・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_mano.py mano-next` を使い /i m a/ の開放と音域の関係を調べる。
+
 ## 2026-12-20 日西混在歌詞の下降する鼻音
 
 develop 10327eb41187889d76fdec75083379bec393cd99 の [--phrase-v4](../examples/sdk/offline-singing/phrase-v4.md) で check_phrase_v4.py の生成と --verify、リンク検査が成功。既存の下降補正を含む比較元に対して、主声の /n/ 周辺4例で音量差縮小。シンガー設定交換前後とも主声の声門位相、下声PCM・状態、再開と全合成、主声のカーブ編集後の差分と全合成が一致。聴感・明瞭度・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_phrase_v4.py nasal-next` を基に mi mano の子音接続を複数音域で調べる。
