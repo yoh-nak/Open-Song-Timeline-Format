@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · 母音本体の強さに合わせて語尾を整える
+
+develop `ab8b60d92f942d41b6b71a7a2c6c751a47cf745d` · OSTF 6.0.0 offline-singing/0.2 · [比較と再現手順](../examples/sdk/offline-singing/phrase-v6.md)。/i/ より /a/ の余韻が強い条件もあり、母音名による一律補正を避けた。任意の --balanced-breath で「mi mano、あの愛」の最後の10 msが母音本体比で −24.86〜−23.16 dB から −25.80〜−25.49 dB に変化。歌手交換、6回の合成、比較WAV 6本、途中再開、差分と全体の一致、指定カーブ、別途400 msと後続無音を確認。下声の途中状態を用いた2母音×4音高×2歌手の16条件中13条件は不変。聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_balanced_breath.py OUT --verify` の出力から mi mano の2か所の /m/ と隣接母音の音量・スペクトル変化を測る。
+
 ## 2026-12-20 · 二声の終端が違うときの余韻
 
 develop `aa6abe02139ea7848f015e3928d99324e05d30d7` · OSTF 6.0.0 offline-singing/0.2 · [二声の比較手順](../examples/sdk/offline-singing/phrase-v6.md)。共通の合成本体に余韻を書いた試作は SDK の最終音素後の無音検査で拒否されたため撤回。既存の --voice-ends で下声の終端を4363フレーム早め、480フレームの余韻を確保。上声は同一、混合波形は全360292サンプルで各声部の合算と一致。6回の合成、歌手交換、下声の差分更新と全再合成、音量をそろえた4比較、リンクを確認。曲末 /o/ と同一状態から差し替えた4母音で測定。聴感、外部エンジン、リアルタイムは未評価。次は `py -3 examples/sdk/offline-singing/check_aligned_breath.py OUT --verify` の測定を複数音高に拡張し、/i/ と /a/ の余韻を母音本体に対する比で比較する。

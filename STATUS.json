@@ -1,4 +1,11 @@
 {
+  "offlineSingingBalancedBreath": {
+    "branch": "develop",
+    "verifiedCommit": "ab8b60d92f942d41b6b71a7a2c6c751a47cf745d",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --balanced-breath, check_balanced_breath.py and phrase-v6.md. Optional example only.",
+    "checks": "Six renders and --verify. Four final /i/ stems, two singer assignments, 16 lower checkpoint probes including 13 byte-identical bypasses, written curve, resumed and partial vs fresh PCM, six matched WAVs. Separate short and padded controls, CLI dependency, links and staged diff passed. No listening, external engine or realtime evaluation.",
+    "next": "Use check_balanced_breath.py OUT --verify and inspect the two /m/ closures of mi mano in OUT/new and OUT/new-swap against adjacent vowels and their spectral changes."
+  },
   "offlineSingingAlignedBreath": {
     "branch": "develop",
     "verifiedCommit": "aa6abe02139ea7848f015e3928d99324e05d30d7",
