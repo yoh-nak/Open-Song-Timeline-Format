@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 息から声に移るときの音量
+
+develop の ee8a7c6ec で [再発声の比較例](../examples/sdk/offline-singing/rest-entry.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py に任意設定 --rest-entry-level を追加。先読みが105 ms増える。check_rest_entry_level.py の15条件と編集後のミックスを検証し、追加の check_curve も個別実行。休符100 ms、MIDI 64 の「ah」の突出は extended で1.553から0.493 dB、compact で0.981から0.512 dB。最初の14 msと70 ms以後は一致。聴感、他社エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_entry_level.py level-demo を基に長いフレーズで複数母音を比較する。
+
 ## 休符直前の母音波形
 
 develop の 2b4bdb13b で [休符直前の波形](../examples/sdk/offline-singing/short-rest.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py shortrest2 では母音の残響を休符前の最大3 msでゼロに戻す。check_rest_edge.py の2音源の測定と check_rest_fall.py の check_edit(240) を個別実行。休符あり12条件で終端ゼロ、次の発音と再開PCM、編集後ミックスの一致を確認。日本語4条件はメモリ内で測定。空き容量が約8 MBのため check_short_rest.py 全体のファイル出力は未実行。聴感、外部エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_edge.py edge-demo の発声直後の音量を測る。

@@ -140,6 +140,14 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingRestEntryLevel": {
+    "branch": "develop",
+    "verifiedCommit": "ee8a7c6eca38868e70f0c32930b4797a920b91a0",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --rest-entry-level, check_rest_entry_level.py and check_rest_fall.py",
+    "guide": "examples/sdk/offline-singing/rest-entry.md",
+    "checks": "15 profile/gap/pitch cases plus mix edits passed. Separate check_curve passed. At 100 ms and MIDI 64 extended crest 1.553 to 0.493 dB, compact 0.981 to 0.512 dB. First 14 ms and PCM from 70 ms exact. Opt-in 105 ms extra lookahead. No listening verdict, third-party or real-time test.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_entry_level.py level-demo then compare several vowels across a sustained phrase."
+  },
   "offlineSingingRestEdge": {
     "branch": "develop",
     "verifiedCommit": "2b4bdb13ba23e2806610462a5627a6286bee9e6b",
