@@ -733,6 +733,12 @@ def _brief_z_gain(midi, frames):
     return 2.0*band*room
 
 
+def _z_entry_weight(cents, duration):
+    # The same offset is available before the boundary and on resume.
+    return (_ease((cents-300)/300)*_ease((1200-cents)/300)
+            *_ease((duration-.060*RATE)/(.012*RATE)))
+
+
 def _ease_z_release(audio, end, span):
     """Spread a concentrated vowel opening over the final voiced friction."""
     window = RATE*8//1000
@@ -4188,6 +4194,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and event.get("namespace") is None and following.get("namespace") is None):
             open_release = (_ease((stop-start-.120*RATE)/(.060*RATE))
                             *_ease((glide-.030*RATE)/(.016*RATE)))
+        z_entry = 0.
+        z_lead = transition
+        if caps.get("zEntry") and z_blend:
+            if into_z:
+                z_entry = _z_entry_weight(carry, following["endFrame"]-stop)
+                z_lead += round(z_entry*(min(RATE*26//1000, (stop-start)//2)-transition))
+            elif voiced_z and approach and history[z_index]:
+                z_entry = _z_entry_weight(history[-1], stop-start)
+                z_ramp += z_entry*(RATE*28//1000-z_ramp)
         if (voiced_z and z_blend and caps.get("zOpening") and target and following["symbol"] == "i"
                 and approach == stop-start and history[z_index] and curve is None
                 and event["alphabet"] == following["alphabet"] == "ipa"
@@ -4196,8 +4211,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and stop == note["startFrame"] == following["startFrame"]):
             # Restore voicing gradually on the descent, leaving the first
             # third of the fricative and the independent noise clock intact.
-            weight = (_ease((history[-1]-300)/300)*_ease((1200-history[-1])/300)
-                      *_ease((approach-.060*RATE)/(.012*RATE)))
+            weight = _z_entry_weight(history[-1], approach)
             opening_span += weight*(min(.042*RATE, approach*2/3)-opening_span)
         balance_z = voiced_z and caps.get("zBalance") and stop-start >= .030*RATE
         if balance_z:
@@ -4940,16 +4954,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 level = JET_RMS[symbol]*(1-.27*lightness)*_ease((frame-start+1)/air_rise)
                 jet_reference += level*level
                 jet_power += sample*sample
-            if into_z and frame >= stop-transition:
+            if into_z and frame >= stop-z_lead:
                 # Start closing the tract during the final vowel resonance change.
                 depth = .27
                 if caps.get("wideZSlide") and carry > 1200:
                     depth -= .18*_ease((carry-1200)/100.)
-                sample *= 1 - depth*into_z*_ease((frame-stop+transition+1)/transition)
+                # Complementary Hermite slopes keep the gain moving through
+                # the join without changing its value or the tract timing.
+                u = (frame-stop+z_lead+1)/z_lead
+                sample *= 1 - depth*into_z*(_ease(u)-.8*z_entry*u*u*(1-u))
             if voiced_z and frame < stop:
                 # Ease only the periodic component. Friction keeps its own clock.
                 if z_blend:
-                    close = attack_level + (1-attack_level)*_ease((frame-start+1)/z_ramp)
+                    u = min(1., (frame-start+1)/z_ramp)
+                    close = attack_level + (1-attack_level)*(_ease(u)+.6*z_entry*u*(1-u)**2)
                     opening = _ease((stop-frame)/opening_span)
                     # Interpolate attenuation in dB as vowel resonances return.
                     closure = min(close, (1 - .34**opening)/.66 if opening < 1 else 1.)
@@ -5803,6 +5821,8 @@ if __name__ == "__main__":
     parser.add_argument("--breath-variation", action="store_true", help="vary vowel aspiration by voice and event")
     parser.add_argument("--friction-clock", action="store_true", help="anchor fricative, affricate and stop noise to voice and frame")
     parser.add_argument("--voiced-smooth", action="store_true", help="scale nasal and z slides by duration")
+    parser.add_argument("--z-entry", action="store_true",
+                        help="connect vowel and voiced z attenuation on long descending approaches")
     parser.add_argument("--z-opening", action="store_true",
                         help="ease the return of voicing on a descending pre-note z into i")
     parser.add_argument("--z-balance", action="store_true",
@@ -6140,6 +6160,8 @@ if __name__ == "__main__":
         parser.error("--tap-carry requires --tap-r")
     if args.tap_r and not args.glottal:
         parser.error("--tap-r requires --glottal")
+    if args.z_entry and not (args.z_blend and args.z_slide):
+        parser.error("--z-entry requires --z-blend and --z-slide")
     if args.z_opening and not (args.z_blend and args.z_slide):
         parser.error("--z-opening requires --z-blend and --z-slide")
     if args.z_blend and not args.fricative_z:
@@ -6513,6 +6535,8 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+z-slide/1"))
     if args.z_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zbalance/1", zBalance=True)
+    if args.z_entry:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zentry/1", zEntry=True)
     if args.z_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-zopening/1", zOpening=True)
     if args.wide_z_slide:

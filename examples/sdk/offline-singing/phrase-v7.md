@@ -49,6 +49,31 @@ Español · Al bajar siete semitonos hacia /i/, la apertura pasa de 32 a 42 ms. 
 
 简体中文 · 下行七个半音至 /i/ 时，过渡从 32 ms 延长到 42 ms。表中每毫秒用 10 ms 窗测量均方根电平，列出最大变化。/z/ 内两个 20 ms 窗的 4–12 kHz 功率差小于 0.19 dB。/i/ 的 PCM 完全相同。尚未试听。
 
+## --z-entry
+
+[Test](check_z_entry.py) · A = `connected_singer(profile)` + `--phrase-v7 --z-opening` · B = A + `--z-entry` · requires `--z-blend --z-slide`
+
+```powershell
+$env:PYTHONPATH="sdk/python/src"
+py -3 examples/sdk/offline-singing/check_z_entry.py entry-test
+py -3 examples/sdk/offline-singing/check_z_entry.py entry-test --verify
+```
+
+| entry-test · WAV | IPA | max Δ dB / 10 ms · A → B |
+|---|---|---|
+| `musique0-ab.wav` | /uzi/ | 2.721 → 2.646 |
+| `musique1-ab.wav` | /yzi/ | 3.472 → 3.093 |
+| `musique0-swap-ab.wav` | /yzi/ | 3.001 → 2.400 |
+| `musique1-swap-ab.wav` | /uzi/ | 3.608 → 3.048 |
+
+日本語 · 下降する /z/ の前後で声の強さを徐々に下げます。表は境界の前後30 msで測った10 ms窓のRMS変化です。差は母音末尾26 msと /z/ 冒頭28 msの範囲内です。自然さは未試聴です。
+
+English · Taper voicing across the onset of a descending /z/. The table measures changes in 10 ms RMS windows within 30 ms of the join. Differences are confined to the last 26 ms of the vowel and first 28 ms of /z/. Listening is pending.
+
+Español · La intensidad de la voz disminuye gradualmente al entrar en la /z/ descendente. Se midieron cambios de RMS en ventanas de 10 ms a ±30 ms de la unión. Solo cambian los últimos 26 ms de la vocal y los primeros 28 ms de /z/. Falta la escucha.
+
+简体中文 · 进入下行的 /z/ 时逐渐减弱发声。表中用 10 ms 窗测量交界前后 30 ms 内的均方根电平变化。差异仅限于元音末尾 26 ms 和 /z/ 开头 28 ms。尚未试听。
+
 ## ja
 
 「ひゅうひゅうと かぜがうたうよ Oh, tu es ma musique」を新しい出力先に合成します。例のエンジンでフレーズ設定を一つ選びます。曲に必要な子音は両版とも `connected_singer` で有効にします。compact の未対応9音素を `diagnostics*.json` に記録し、スコアにある日本語 /ɯ/ → /u/、フランス語 /y/ → /u/、/ɛ/ → /e/ をその声部だけで使います。発音の区別は一部失われます。
