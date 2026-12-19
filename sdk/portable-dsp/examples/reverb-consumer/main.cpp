@@ -159,28 +159,81 @@ void save(const std::string& path, const std::string& data) {
     CHECK(file.good());
 }
 // Only used inside the private temporary directory created by listen.py.
-void listen(ReverbDirection direction) {
+void listen(ReverbDirection direction, ReverbSpace space, const std::string& name) {
     const auto raw = read("dry.f32");
     Samples x(240000);
     CHECK(raw.size() == x.size()*sizeof(float));
     std::memcpy(x.data(), raw.data(), raw.size());
     auto p = plan(direction);
+    p.space = space;
     p.first_frame = 0;
     p.frame_count = x.size();
     const auto out = run(p, view(x));
-    save(direction == reverse ? "reverse.f32" : "hall.f32",
+    save(name+".f32",
          {reinterpret_cast<const char*>(out.stereo.data()), out.stereo.size()*sizeof(float)});
 }
 
-void replay(ReverbDirection direction, bool restore) {
-    const std::string name = direction == reverse ? "reverse" : "hall";
+void spaces(ReverbDirection direction) {
+    auto p = plan(direction);
+    p.mix_permille = 1000;
+    p.space = ReverbSpace::room;
+    const auto x = impulse();
+    auto room = run(p, view(x));
+    p.space = ReverbSpace::plate;
+    auto plate = run(p, view(x));
+    const auto hit = room.dry_offset_frames + center;
+    const auto index = [&](std::size_t n) {
+        return 2*(direction == reverse ? hit-gap-n : hit+gap+n);
+    };
+    near(room.stereo[index(0)], .16);
+    near(room.stereo[index(146)], .105);
+    near(plate.stereo[index(0)], .225*std::pow(.65, 6));
+    near(plate.stereo[index(17)], .225*(1-.65*.65)*std::pow(-.65, 5));
+    near(plate.stereo[index(17)+1], 0);
+    near(plate.stereo[index(19)+1], plate.stereo[index(17)]);
+    std::cout << "Room reflection +146, Plate diffusion L17 R19\n";
+    for (auto space : {ReverbSpace::room, ReverbSpace::plate}) {
+        p.space = space;
+        auto& full = space == ReverbSpace::room ? room : plate;
+        CHECK(full.stereo.size() == 2*(count+extension));
+        p.direction = direction == reverse ? forward : reverse;
+        const auto mirrored = run(p, view(x));
+        const auto frames = full.stereo.size()/2;
+        CHECK(mirrored.stereo.size() == full.stereo.size());
+        for (std::size_t i=0; i<frames; ++i)
+            for (unsigned ch=0; ch<2; ++ch)
+                CHECK(full.stereo[2*i+ch] == mirrored.stereo[2*(frames-1-i)+ch]);
+        p.direction = direction;
+        p.keep_length = true;
+        const auto cropped = run(p, view(x));
+        CHECK(cropped.stereo.size() == count*2);
+        CHECK(std::equal(cropped.stereo.begin(), cropped.stereo.end(),
+                         full.stereo.begin()+2*full.dry_offset_frames));
+        p.keep_length = false;
+        p.duck_wet = true;
+        const auto key = impulse(direction == reverse ? center-gap : center+gap);
+        const auto ducked = run(p, view(x), view(key));
+        CHECK(ducked.stereo[index(0)] > 0 && ducked.stereo[index(0)] < full.stereo[index(0)]);
+        p.duck_wet = false;
+    }
+    p.space = static_cast<ReverbSpace>(99);
+    std::string state = "unchanged";
+    CHECK(!save_reverb_plan(p, state) && state == "unchanged");
+    CHECK(!render_offline_reverb(p, view(x), room));
+    CHECK(!restore_reverb_plan("portable-dsp.offline-cave/1 0 1 0 0 0 150 25 650", p));
+}
+
+void replay(ReverbDirection direction, bool restore, ReverbSpace space, const std::string& name) {
     auto p = plan(direction);
     p.duck_wet = true;
+    p.space = space;
     p.mix_permille = 437;
     const auto x = impulse();
     const auto key = impulse(direction == reverse ? center-gap : center+gap);
     std::string state;
     CHECK(save_reverb_plan(p, state));
+    const std::string id = space == ReverbSpace::room ? "room" : space == ReverbSpace::plate ? "plate" : "hall";
+    CHECK(state == "portable-dsp.offline-"+id+"/1 97 9601 "+(direction == reverse ? "1" : "0")+" 0 1 150 25 437");
     if (restore) {
         ReverbPlan loaded{};
         CHECK(restore_reverb_plan(read(name+".plan"), loaded));
@@ -210,12 +263,19 @@ int main(int argc, char** argv) try {
     const std::string mode = argv[1];
     for (auto direction : {forward, reverse}) {
         std::cout << (direction == reverse ? "reverse " : "forward ") << mode << '\n';
-        if (mode == "listen") listen(direction);
+        if (mode == "listen" || mode == "save" || mode == "restore") {
+            for (auto space : {ReverbSpace::hall, ReverbSpace::room, ReverbSpace::plate}) {
+                std::string name = space == ReverbSpace::room ? "room" : space == ReverbSpace::plate ? "plate" : "hall";
+                if (direction == reverse) name = name == "hall" ? "reverse" : "reverse-"+name;
+                if (mode == "listen") listen(direction, space, name);
+                else replay(direction, mode == "restore", space, name);
+            }
+        }
         else if (mode == "io") io(direction);
         else if (mode == "sidechain") sidechain(direction);
         else if (mode == "timing") timing(direction);
         else if (mode == "tail") tail(direction);
-        else if (mode == "save" || mode == "restore") replay(direction, mode == "restore");
+        else if (mode == "spaces") spaces(direction);
         else return 2;
     }
     return 0;

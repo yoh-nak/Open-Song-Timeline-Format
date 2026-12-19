@@ -14,6 +14,17 @@
 <a id="reproduce-hall-and-reverse-reverb-offline"></a>
 ## 离线复现普通混响与 Reverse Reverb
 
+要为鼓声添加近距离反射，请设置 plan.space = ReverbSpace::room。要获得扩散的立体声混响，请使用 ReverbSpace::plate。默认仍为 ReverbSpace::hall。ReverbPlan 大小有变化，请重新编译 C++ 客户端。Hall 的保存字节不变。Room 和 Plate 使用相同字段，标识分别为 portable-dsp.offline-room/1 和 portable-dsp.offline-plate/1。旧版读取器会拒绝新标识。未知空间将返回失败并保留原输出。三种空间均支持离线正向和反向处理。
+
+试听示例还生成 room.wav、plate.wav、reverse-room.wav 和 reverse-plate.wav。下图从第一个混响采样向尾部计帧，反向时向开头计帧。Room 产生清晰的第二次反射，Plate 的左右声道在不同时刻扩散。
+
+```text
+48 kHz       0       17    19                          146
+Room L/R     |------------------------------------------|
+Plate L      |--------|
+Plate R      |----------|
+```
+
 解压开发版 ZIP 后使用 Ninja 和新的安装目录。独立示例仅链接已安装的 Core。最后一行可选，用 Python 3 在新目录中生成 dry.wav、hall.wav 和 reverse.wav。Windows 下请给 reverb_check 加上 .exe。
 
 [offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)

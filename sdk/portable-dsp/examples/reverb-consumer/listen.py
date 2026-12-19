@@ -32,7 +32,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "dry.f32").write_bytes(dry.tobytes())
         subprocess.run([str(exe.resolve()), "listen"], cwd=tmp, check=True)
-        for name in ("hall", "reverse"):
+        for name in ("hall", "reverse", "room", "plate", "reverse-room", "reverse-plate"):
             wet = array("f")
             wet.frombytes((Path(tmp) / (name + ".f32")).read_bytes())
             if len(wet) != 2 * (len(dry) + 78030):

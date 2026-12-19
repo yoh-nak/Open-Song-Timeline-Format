@@ -14,6 +14,17 @@ Desde el repositorio OSTF, `python tools/package_source.py --portable-dsp` prepa
 <a id="reproduce-hall-and-reverse-reverb-offline"></a>
 ## Reproducir Hall y Reverse Reverb sin conexión
 
+Para reflejos cercanos en batería use plan.space = ReverbSpace::room. Para difusión estéreo elija ReverbSpace::plate. El valor inicial sigue siendo ReverbSpace::hall. Recompile los clientes C++ por el cambio de tamaño de ReverbPlan. Hall conserva los mismos bytes. Room y Plate usan portable-dsp.offline-room/1 y portable-dsp.offline-plate/1 con los mismos campos. Los lectores antiguos rechazan estos identificadores. Los espacios desconocidos dejan intacta la salida y devuelven error. Los tres funcionan sin conexión en ambos sentidos.
+
+El ejemplo también genera room.wav, plate.wav, reverse-room.wav y reverse-plate.wav. La figura mide fotogramas desde el primer sonido procesado hacia la cola o hacia el inicio en sentido inverso. Room produce un segundo reflejo y Plate difunde el ataque en tiempos distintos por canal.
+
+```text
+48 kHz       0       17    19                          146
+Room L/R     |------------------------------------------|
+Plate L      |--------|
+Plate R      |----------|
+```
+
 Desde el ZIP de desarrollo extraído, use Ninja y un destino nuevo. El ejemplo enlaza solo Core instalado. La última orden opcional usa Python 3 para crear dry.wav, hall.wav y reverse.wav en una carpeta nueva. En Windows añada .exe a reverb_check.
 
 [offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)

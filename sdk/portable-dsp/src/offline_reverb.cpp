@@ -11,11 +11,14 @@
 
 namespace portable_dsp {
 namespace {
-constexpr std::string_view prefix = "portable-dsp.offline-hall/1 ";
+constexpr std::string_view hall_id = "portable-dsp.offline-hall/1 ";
+constexpr std::string_view room_id = "portable-dsp.offline-room/1 ";
+constexpr std::string_view plate_id = "portable-dsp.offline-plate/1 ";
 constexpr unsigned rate = 48000;
 
 bool valid(const ReverbPlan& p) {
-    return p.frame_count && p.first_frame <= UINT64_MAX - p.frame_count &&
+    return (p.space == ReverbSpace::hall || p.space == ReverbSpace::room || p.space == ReverbSpace::plate) &&
+           p.frame_count && p.first_frame <= UINT64_MAX - p.frame_count &&
            (p.direction == ReverbDirection::forward || p.direction == ReverbDirection::reverse) &&
            p.decay_cs >= 20 && p.decay_cs <= 600 && p.pre_ms <= 200 && p.mix_permille <= 1000;
 }
@@ -45,6 +48,8 @@ template<class T> bool take(std::string_view& text, T& value) {
 
 bool save_reverb_plan(const ReverbPlan& p, std::string& out) {
     if (!valid(p)) return false;
+    const auto prefix = p.space == ReverbSpace::room ? room_id :
+                        p.space == ReverbSpace::plate ? plate_id : hall_id;
     out = std::string(prefix) + std::to_string(p.first_frame) + " " + std::to_string(p.frame_count)
         + " " + std::to_string(p.direction == ReverbDirection::reverse)
         + " " + std::to_string(p.keep_length) + " " + std::to_string(p.duck_wet)
@@ -54,9 +59,14 @@ bool save_reverb_plan(const ReverbPlan& p, std::string& out) {
 }
 
 bool restore_reverb_plan(std::string_view text, ReverbPlan& out) {
-    if (text.substr(0, prefix.size()) != prefix || text.back() == ' ') return false;
-    text.remove_prefix(prefix.size());
+    const auto end = text.find(' ');
+    if (end == std::string_view::npos || text.back() == ' ') return false;
+    const auto prefix = text.substr(0, end+1);
     ReverbPlan p;
+    if (prefix == room_id) p.space = ReverbSpace::room;
+    else if (prefix == plate_id) p.space = ReverbSpace::plate;
+    else if (prefix != hall_id) return false;
+    text.remove_prefix(prefix.size());
     unsigned direction{}, keep{}, duck{};
     if (!take(text, p.first_frame) || !take(text, p.frame_count) || !take(text, direction) ||
         !take(text, keep) || !take(text, duck) || !take(text, p.decay_cs) ||
@@ -89,7 +99,10 @@ bool render_offline_reverb(const ReverbPlan& p, ReverbInput source, ReverbOutput
     const auto total = count + extension;
     result.stereo.resize(total*2);
     detail::hall::Reverb hall;
-    if (!hall.prepare(detail::hall::Space::hall, p.pre_ms, p.decay_cs, 8, 100, 100)) return false;
+    using Space = detail::hall::Space;
+    const auto space = p.space == ReverbSpace::room ? Space::room :
+                       p.space == ReverbSpace::plate ? Space::plate : Space::hall;
+    if (!hall.prepare(space, p.pre_ms, p.decay_cs, 8, 100, 100)) return false;
     using Frame = std::array<float, 2>;
     const auto input = [&](std::size_t n) {
         const float* v = source.samples + (first+n)*source.channels;

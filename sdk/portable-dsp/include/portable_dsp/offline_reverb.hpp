@@ -17,11 +17,13 @@ struct ReverbInput {
 };
 
 enum class ReverbDirection { forward, reverse };
+enum class ReverbSpace { hall, room, plate };
 struct ReverbPlan {
     std::uint64_t first_frame{}, frame_count{}; // zero-based, end exclusive
     ReverbDirection direction{ReverbDirection::forward};
     bool keep_length{}, duck_wet{};
     unsigned decay_cs{150}, pre_ms{25}, mix_permille{650};
+    ReverbSpace space{ReverbSpace::hall};
 };
 
 struct ReverbOutput {

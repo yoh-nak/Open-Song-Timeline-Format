@@ -3,7 +3,7 @@ Gain, filters, dynamics, delay and saturation	Independent source	C++17 PortableD
 Sine instruments	Independent source	C++17 SineVoice, SineVoicePool	Windows x64	Native tests; no hardware claim	Preview	include/portable_dsp/sine_voice_pool.hpp
 Optional C interface	Independent source	C ABI v1 portable_dsp_c_abi_version, portable_dsp_c_capability_id, portable_dsp_c_process_gain	Windows x64	C consumer only; negotiate each capability	Preview; opt-in build	include/portable_dsp/c_api.h
 Loudness, spectrum and stereo	Independent source	C++17 LoudnessMeter, SpectrumAnalyzer, StereoAnalyzer	Windows x64	Synthetic probes and WAV reports; no DAW comparison claimed	Preview; playback and offline differ	include/portable_dsp/loudness_meter.hpp
-Hall and reverse reverb	Independent source	C++17 render_offline_reverb, save_reverb_plan, restore_reverb_plan; no C entry	Windows x64	Installed C++ consumer, six checks; no DAW	Preview; offline only	examples/reverb-consumer/main.cpp
+Hall, Room, Plate and reverse reverb	Independent source	C++17 ReverbSpace, v1 plans, render_offline_reverb, save_reverb_plan, restore_reverb_plan; no C entry	Windows x64	Installed C++ consumer, seven checks; no DAW	Preview; offline only	examples/reverb-consumer/main.cpp
 Pitch range edit	Reference example	No SDK API; Python pitch_range.py JSON v1	Windows	Four takes, one singer; no DAW or listening panel	Experimental; stable mono passages	examples/c-api/pitch_range.py
 WAV loudness report	Reference example	No SDK API; Python CLI	Windows	File probes only	Example	examples/c-api/portable_dsp_loudness_wav.py
 Reverse reverb WAV	Reference example	No SDK API; Python CLI	Windows	WAV comparison only	Example	examples/c-api/reverse_reverb_demo.py

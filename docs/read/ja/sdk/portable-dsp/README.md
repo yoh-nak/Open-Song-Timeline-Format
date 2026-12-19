@@ -14,6 +14,17 @@ OSTFリポジトリのルートで `python tools/package_source.py --portable-ds
 <a id="reproduce-hall-and-reverse-reverb-offline"></a>
 ## 通常リバーブとReverse Reverbをオフラインで再現する
 
+ドラムに近い壁からの反射を加えるには plan.space = ReverbSpace::room を、左右に広がる残響には ReverbSpace::plate を選びます。既定は ReverbSpace::hall です。ReverbPlan のサイズが変わるためC++アプリを再ビルドしてください。Hallの保存形式はバイト単位で維持します。RoomとPlateは同じ項目を portable-dsp.offline-room/1 と portable-dsp.offline-plate/1 で保存します。旧版はこれらの識別子を拒否します。未知の空間を指定すると出力を変更せず失敗します。全3種類ともオフラインで通常と逆方向に対応します。
+
+試聴例は room.wav、plate.wav、reverse-room.wav、reverse-plate.wav も作成します。下図は最初の残響から末尾方向、逆方向では先頭方向に数えたフレーム数です。打音を入れるとRoomでは次の反射が明瞭に現れ、Plateでは左右で異なる時刻に音が広がります。
+
+```text
+48 kHz       0       17    19                          146
+Room L/R     |------------------------------------------|
+Plate L      |--------|
+Plate R      |----------|
+```
+
 開発版ZIPの展開先で、空のインストール先とNinjaを使います。独立した例はインストール済みのCoreだけをリンクします。任意の最終行はPython 3で新しいフォルダーにdry.wav、hall.wav、reverse.wavを作ります。Windowsではreverb_checkに.exeを付けます。
 
 [offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)

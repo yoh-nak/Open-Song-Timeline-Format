@@ -12,6 +12,17 @@ From the OSTF checkout, `python tools/package_source.py --portable-dsp` stages t
 <a id="offline-reverb"></a>
 ## Reproduce Hall and Reverse Reverb offline
 
+For closer drum reflections set plan.space = ReverbSpace::room. For a diffuse stereo wash use ReverbSpace::plate. ReverbSpace::hall remains the default. Rebuild C++ clients because ReverbPlan has grown. Existing Hall plans retain identical bytes. Room and Plate use portable-dsp.offline-room/1 and portable-dsp.offline-plate/1 with the same fields. Older readers reject these IDs. Unknown spaces fail without changing output. All three support both directions offline.
+
+The listening example also writes room.wav, plate.wav, reverse-room.wav and reverse-plate.wav. The impulse check below shows distances in frames from the first wet sample, towards the tail or towards the start in reverse. Room has a distinct second reflection. Plate spreads the attack differently across channels.
+
+```text
+48 kHz       0       17    19                          146
+Room L/R     |------------------------------------------|
+Plate L      |--------|
+Plate R      |----------|
+```
+
 From the extracted development ZIP, use a fresh prefix and Ninja. The independent consumer links only the installed Core. The optional final command writes dry.wav, hall.wav and reverse.wav to a new directory with Python 3. On Windows append .exe to reverb_check.
 
 [offline_reverb.hpp](../../../../../sdk/portable-dsp/include/portable_dsp/offline_reverb.hpp) · [main.cpp](../../../../../sdk/portable-dsp/examples/reverb-consumer/main.cpp) · [listen.py](../../../../../sdk/portable-dsp/examples/reverb-consumer/listen.py)
