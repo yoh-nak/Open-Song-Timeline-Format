@@ -343,7 +343,10 @@ def nasal_motion(left, right, jobs, *, entries=False, stops=False):
 
 def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False,
          smooth_nasals=False, balanced_hold=False, phrase_unison=False, short_unison=False,
-         recover_unison=False, sustain_level=False, linked_unison=False, held_unison=False):
+         recover_unison=False, sustain_level=False, linked_unison=False, held_unison=False, held_detail=False):
+    if held_detail and held_unison:
+        raise ValueError("choose one held preview")
+    held_unison = held_unison or held_detail
     if held_unison and any((vowels_only, phrase_ends, stop_bursts, nasal_entries, smooth_nasals,
                             balanced_hold, phrase_unison, short_unison, recover_unison, sustain_level,
                             linked_unison)):
@@ -400,9 +403,10 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nas
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
     if held_unison:
-        from unison_balance import held_unison as adjust
+        from unison_balance import held_detail as detail, held_unison as blend
+        adjust = detail if held_detail else blend
         result, report = adjust(left, right, jobs)
-        name = "held-unison.wav"
+        name = "held-detail.wav" if held_detail else "held-unison.wav"
     elif linked_unison:
         from unison_balance import linked_balance
         result, report = linked_balance(left, right, jobs)
@@ -477,9 +481,11 @@ if __name__ == "__main__":
                         help="balance matched held vowels within connected vocals")
     parser.add_argument("--held-unison", action="store_true",
                         help="rebalance beating long vowels that end in silence")
+    parser.add_argument("--held-detail", action="store_true",
+                        help="retain both singers' upper harmonics in held unison recovery")
     args = parser.parse_args()
     save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends,
          stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries, smooth_nasals=args.smooth_nasals,
          balanced_hold=args.balanced_hold, phrase_unison=args.phrase_unison, short_unison=args.short_unison,
          recover_unison=args.recover_unison, sustain_level=args.sustain_level, linked_unison=args.linked_unison,
-         held_unison=args.held_unison)
+         held_unison=args.held_unison, held_detail=args.held_detail)

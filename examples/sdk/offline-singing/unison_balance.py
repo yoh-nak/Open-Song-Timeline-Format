@@ -543,6 +543,69 @@ def held_unison(left, right, jobs):
     return out, dict(format="held-unison-preview/1", regions=regions)
 
 
+def _held_attack(signal):
+    # Compare adjacent 5 ms steps in overlapping 15 ms Hann windows.
+    weights = [math.sin(math.pi*i/720)**2 for i in range(720)]
+    levels = []
+    for center in range(720, 5281, 48):
+        power = sum(w*v*v for w, v in zip(weights, signal[center-360:center+360]))
+        levels.append(10*math.log10(max(1., power)))
+    return max(abs(p-q) for p, q in zip(levels, levels[5:]))
+
+
+def held_detail(left, right, jobs):
+    """Keep more of both singers' upper harmonics in a recovered long vowel."""
+    out, report = held_unison(left, right, jobs)
+    report["format"] = "held-detail-preview/1"
+    origin = jobs[0]["pcm"]["startFrame"]
+    for row in report["regions"]:
+        if row["mode"] != "blend":
+            continue
+        a, b = row["startFrame"]-origin, row["endFrame"]-origin
+        x, y, plain = left[a:b], right[a:b], out[a:b]
+        bias = row["leadWeight"]-.5
+        side = [l-r for l, r in zip(x, y)]
+        low = _lowpass(side)
+        trial = plain.copy()
+        # Keep the original bass balance. Reduce the bias on the residual
+        # above the centered FIR. Restore the original release before the
+        # kernel reaches the gate, without borrowing any consonant samples.
+        for i in range(960, len(trial)-28):
+            t = min(1., (i-960)/3840)
+            fade = min(1., (len(trial)-29-i)/480)
+            residual = (side[i]-low[i])*fade*fade*(3-2*fade)
+            target = (x[i]+y[i])*.5+bias*(side[i]-.35*residual)
+            dry = (x[i]+y[i])//2
+            trial[i] = round(dry+(t*t*(3-2*t))**.65*(target-dry))
+        if min(trial) < -32768 or max(trial) > 32767:
+            continue
+        span = (4800, b-a)
+        try:
+            result = interference(x, y, span, output=trial)
+        except InsufficientEnergy:
+            continue
+        # Do not trade away more than 0.6 dB of the recovered floor.
+        before = row["before"]
+        if (result["minimum"] < max(before["minimum"]+2, row["after"]["minimum"]-.6)
+                or result["deviation"] >= before["deviation"] or result["spread"] >= before["spread"]):
+            continue
+
+        def colour(samples, region):
+            return max(map(abs, band_shift(x, y, region, band_levels(x, region), output=samples)))
+
+        shift = colour(trial, span)
+        attack = (960, 4800)
+        old_band, new_band = (colour(z, attack) for z in (plain, trial))
+        old_step, new_step = map(_held_attack, (plain, trial))
+        if shift >= row["afterBandDb"] or new_band >= old_band or old_step-new_step < .02:
+            continue
+        out[a:b] = trial
+        row.update(mode="detail", residualLeadWeight=.5+.65*bias,
+                   blend=row["after"], blendBandDb=row["afterBandDb"], after=result,
+                   afterBandDb=shift, attackStepDb=[old_step, new_step], attackBandDb=[old_band, new_band])
+    return out, report
+
+
 def sustain_level(left, right, jobs):
     """Apply one gain per aligned vowel, keeping the phase and blend fixed."""
     from duet_preview import _aligned

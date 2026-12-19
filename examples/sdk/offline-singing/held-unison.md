@@ -31,6 +31,28 @@ py -3 examples/sdk/offline-singing/duet_preview.py held/5-swap/new --held-unison
   |         |                     | ← 101 windows →           |       |
 ```
 
+## --held-detail
+
+[A/B](check_held_detail.py) · `py -3 examples/sdk/offline-singing/check_held_detail.py held --verify`
+
+`py -3 examples/sdk/offline-singing/duet_preview.py held/4-swap/new --held-detail`
+
+| --held-unison → --held-detail | max Δ5 ms · dB | max band error · 20–100 ms · dB | min dB · 40 ms |
+| --- | ---: | ---: | ---: |
+| +4 | 0.706 → 0.579 | 0.227 → 0.151 | −1.760 → −2.057 |
+| +4-swap | 0.692 → 0.641 | 3.712 → 3.574 | −1.839 → −2.160 |
+| +5 | 0.535 → 0.481 | 0.601 → 0.384 | −1.950 → −2.454 |
+| +5-swap | 0.385 → 0.342 | 3.618 → 3.504 | −2.081 → −2.633 |
+
+`held-detail-preview/1` · `held-detail.json` · `leadWeight` · `residualLeadWeight` · `attackStepDb` · `attackBandDb`
+
+- ja · 低い成分の混合比を保ち、それ以外は均等な配分に35%近づけます。5 ms間の音量変化は15 msのHann窓で測定し、音色の偏りは500、1500、3000 Hzの3帯域で比較します。4例で両方が小さくなり、最小相対レベルは最大0.56 dB下がりました。原調と3半音上げた4例では従来の補正を維持。実際の聞こえ方は未評価です。
+- en · Keep the low-frequency blend and move the residual 35% toward equal weights. Compare 5 ms steps using 15 ms Hann windows and band errors at 500, 1500 and 3000 Hz. Both decreased in four cases, with a loss of up to 0.56 dB in minimum relative level. The original key and +3 retained the previous preview. Listening pending.
+- es · Se conserva la mezcla de graves y se acerca el resto un 35% al reparto uniforme. Se miden pasos de 5 ms con ventanas Hann de 15 ms y errores de banda a 500, 1500 y 3000 Hz. Ambos bajaron en cuatro casos, con hasta 0,56 dB de pérdida del nivel relativo mínimo. En la tonalidad original y +3 se mantuvo la mezcla anterior. Escucha pendiente.
+- zh · 保留低频混合比例，其余成分向等比例靠近35%。用15毫秒汉恩窗测量5毫秒间的变化，并比较500、1500和3000 Hz的频带偏差。四例中两项均减小，最低相对电平最多降低0.56 dB。原调和升三个半音的四例保持上一版混音。尚未试听。
+
+`4-swap/vowel-ab.wav` · `4-swap/detail-ab.wav` · RMS · --held-unison → 0.5 s → --held-detail
+
 ## ja
 
 「り」を伸ばす2声が打ち消し合うときの試聴用ミックスです。図は主旋律の比率と休符の無音を示します。1秒以上で時刻・音高・母音が一致し、両声部が無音に入る区間を調べます。冒頭20 msを残し、80 msかけて混合比を変え、語尾まで固定します。表は2声のエネルギーを基準にした最小値です。声部の聞こえ方は変わります。
