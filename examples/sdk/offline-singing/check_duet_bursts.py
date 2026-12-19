@@ -13,7 +13,7 @@ from duet_preview import read_stem, save as preview, stop_preview
 from reuse import previous
 
 
-def prepare(root):
+def prepare(root, note_index=-1):
     root.mkdir(parents=True, exist_ok=False)
     source = harmony()
     (root / "harmony.ostf").write_bytes(source)
@@ -22,7 +22,7 @@ def prepare(root):
         modes = save(root, name, name, 0, prior, source)
         assert modes == ["full", "reused" if prior else "full"]
     data = json.loads(source)
-    data["tracks"][1]["clips"][0]["notes"][-1]["pitch"] += 2
+    data["tracks"][1]["clips"][0]["notes"][note_index]["pitch"] += 2
     edit = encode(data)
     (root / "edit.ostf").write_bytes(edit)
     for label, prior in (("edit", "compact"), ("fresh", None)):

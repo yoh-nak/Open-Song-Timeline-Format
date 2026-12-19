@@ -147,7 +147,7 @@ def preview(left, right, *, masks=None, releases=()):
     return [round(v*scale) for v in out]
 
 
-def _anticipations(job):
+def _anticipations(job, symbols=("k", "t")):
     notes = {note["id"]: note["startFrame"] for note in job["notes"]}
     supported = job["capabilities"]["supportedIPA"]
     origin = job["pcm"]["startFrame"]
@@ -158,7 +158,7 @@ def _anticipations(job):
         a, b = p["startFrame"], p["endFrame"]
         if (a >= last and i+1 < len(phones) and phones[i+1]["startFrame"] == b
                 and p["alphabet"] == "ipa" and p.get("namespace") is None
-                and p["symbol"] in ("k", "t") and p["symbol"] in supported
+                and p["symbol"] in symbols and p["symbol"] in supported
                 and notes.get(p["resolvedNoteId"]) == b
                 and phones[i+1]["resolvedNoteId"] == p["resolvedNoteId"]
                 and phones[i+1]["alphabet"] == "ipa" and phones[i+1].get("namespace") is None
@@ -168,13 +168,62 @@ def _anticipations(job):
     return gates
 
 
-def stop_preview(left, right, jobs):
-    """Recover only destructive interference at coincident stop releases."""
+def _aligned(left, right, jobs):
     first, second = jobs
     if (first["pcm"] != second["pcm"] or first["sourceSha256"] != second["sourceSha256"]
             or first["pcm"]["rateHz"] != RATE or len(left) != len(right)
             or first["pcm"]["frameCount"] > len(left)):
         raise ValueError("expected aligned 48 kHz stems from one score")
+
+
+def nasal_preview(left, right, jobs, *, include_stops=False):
+    """Ease losses inside simultaneous pre-note nasals without shifting either voice."""
+    _aligned(left, right, jobs)
+    first, second = jobs
+    out = (stop_preview(left, right, jobs)[0] if include_stops else
+           [(x+y)//2 for x, y in zip(left, right)])
+    nasals = ("m", "n")
+    changes = []
+    for a, b, symbol in sorted(_anticipations(first, nasals) & _anticipations(second, nasals)):
+        if not 0 <= a < b <= first["pcm"]["frameCount"]:
+            raise ValueError("invalid nasal gate")
+        if b-a < 960:
+            continue
+        # Estimate interference in full 20 ms windows. Keep the first and
+        # last estimates to the edges, with a separate 5 ms cosine taper.
+        centers = list(range(a+480, b-480, 240)) + [b-480]
+        gains = []
+        for center in centers:
+            block = slice(center-480, center+480)
+            xx = sum(x*x for x in left[block])
+            yy = sum(y*y for y in right[block])
+            mixed = sum(v*v for v in out[block])
+            if min(xx, yy) < 960*100**2 or not mixed:
+                gains.append(0.)
+                continue
+            loss = 10*math.log10((xx+yy)/(4*mixed))
+            gains.append(min(3., max(0., loss-.5)))
+        peak = max(map(abs, out[a:b]))
+        if max(gains) < .5 or not 0 < peak < 32767:
+            continue
+        limit = 20*math.log10(32767/peak)
+        # Interpolate in dB and keep a single headroom bound per phone.
+        points = [(a, gains[0]), *zip(centers, gains), (b, gains[-1])]
+        for (start, g0), (end, g1) in zip(points, points[1:]):
+            for i in range(start, end):
+                t = (i-start)/(end-start)
+                gain = min(limit, g0+(g1-g0)*t)
+                edge = min(1., (i-a)/240, (b-1-i)/240)
+                gain *= .5-.5*math.cos(math.pi*edge)
+                out[i] = round(out[i]*10**(gain/20))
+        changes.append((symbol, a, b, min(limit, max(gains))))
+    return out, changes
+
+
+def stop_preview(left, right, jobs):
+    """Recover only destructive interference at coincident stop releases."""
+    _aligned(left, right, jobs)
+    first, second = jobs
     out = [(x+y)//2 for x, y in zip(left, right)]
     changes = []
     for a, b, symbol in sorted(_anticipations(first) & _anticipations(second)):
@@ -219,7 +268,7 @@ def stop_preview(left, right, jobs):
     return out, changes
 
 
-def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False):
+def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False, nasal_entries=False):
     plan = json.loads((folder / "mix.json").read_bytes())
     n = plan["pcm"]["frameCount"]
     if (plan["format"] != "offline-mix/1" or plan["divisor"] != 2
@@ -229,10 +278,10 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False):
         raise ValueError("expected an aligned two-voice offline-mix/1")
     masks = None
     releases = []
-    if stop_bursts and (vowels_only or phrase_ends):
-        raise ValueError("choose stop bursts or a vowel preview")
+    if (stop_bursts or nasal_entries) and (vowels_only or phrase_ends):
+        raise ValueError("choose consonants or a vowel preview")
     jobs = []
-    if vowels_only or phrase_ends or stop_bursts:
+    if vowels_only or phrase_ends or stop_bursts or nasal_entries:
         from reuse import previous
         stems, masks = [], []
         for i, stem in enumerate(plan["stems"]):
@@ -254,7 +303,10 @@ def save(folder, *, vowels_only=False, phrase_ends=False, stop_bursts=False):
         left, right = [read_stem(folder / f"{i}.wav") for i in range(2)]
     if len(left) != n or len(right) != n:
         raise ValueError("stem length differs from mix plan")
-    if stop_bursts:
+    if nasal_entries:
+        result, _ = nasal_preview(left, right, jobs, include_stops=stop_bursts)
+        name = "consonants.wav" if stop_bursts else "nasals.wav"
+    elif stop_bursts:
         result, _ = stop_preview(left, right, jobs)
         name = "bursts.wav"
     else:
@@ -277,5 +329,8 @@ if __name__ == "__main__":
                         help="include vowel protection and preserve releases before internal rests")
     parser.add_argument("--stop-bursts", action="store_true",
                         help="recover coincident IPA k/t releases using verified stems")
+    parser.add_argument("--nasal-entries", action="store_true",
+                        help="ease cancellation inside matched IPA m/n anticipations")
     args = parser.parse_args()
-    save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends, stop_bursts=args.stop_bursts)
+    save(args.folder, vowels_only=args.vowels_only, phrase_ends=args.phrase_ends,
+         stop_bursts=args.stop_bursts, nasal_entries=args.nasal_entries)

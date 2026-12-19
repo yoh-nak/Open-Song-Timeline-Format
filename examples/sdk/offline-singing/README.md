@@ -26,6 +26,8 @@
 
 [二声の破裂音 / Duet stops / Oclusivas a dúo / 双声部塞音](duet-bursts.md)
 
+[二声の鼻音 / Duet nasals / Nasales a dúo / 双声部鼻音](duet-nasals.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)
