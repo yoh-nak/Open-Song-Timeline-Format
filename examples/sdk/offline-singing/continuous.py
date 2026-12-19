@@ -868,6 +868,42 @@ def _balance_jet(audio, start, length, power, reference):
         struct.pack_into("<h", audio, 2*(start+i), round(v*10**(db*weight/20)))
 
 
+def _smooth_s_body(audio, start, duration):
+    """Moderate brief friction peaks while retaining slower changes of breath."""
+    ms = RATE//1000
+    amount = _ease((duration-20*ms)/(12*ms))
+    if not amount:
+        return
+    # Keep the initial articulation and the entire release out of both meters.
+    left, right = 8*ms, duration-6*ms
+    offset = 2*(start+left)
+    count = right-left
+    # All meter edges except the final partial block lie on a half-ms grid.
+    block = ms//2
+    energy = [0]
+    for i in range(0, count, block):
+        values = struct.unpack_from(f"<{min(block, count-i)}h", audio, offset+2*i)
+        energy.append(energy[-1]+sum(v*v for v in values))
+
+    def power(center, radius):
+        a, b = max(0, center-radius), min(count, center+radius)
+        return (energy[(b+block-1)//block]-energy[a//block])/(b-a)
+
+    gains = []
+    for center in range(0, count+ms, ms):
+        slow, fast = power(center, 10*ms), power(center, 5*ms//2)
+        delta = 10*math.log10((slow+100**2)/(fast+100**2))
+        gains.append(1.5*math.tanh(.65*delta/1.5))
+    # The s path writes at most 24000 before the bounded 1.5 dB lift.
+    for i in range(count):
+        value, = struct.unpack_from("<h", audio, offset+2*i)
+        k, r = divmod(i, ms)
+        gain = gains[k]+(gains[k+1]-gains[k])*_ease(r/ms)
+        edge = _ease(min(i, count-1-i)/(4*ms))
+        y = round(value*10**(amount*edge*gain/20))
+        struct.pack_into("<h", audio, offset+2*i, y)
+
+
 def _level_s_onset(audio, start, duration):
     """Lift a weak voiced entry after s without changing the friction or tract state."""
     ms = RATE//1000
@@ -2991,6 +3027,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Only touch samples owned by this event. No additional lookahead
             # or state is needed when the next vowel starts a resumed request.
             _tame_overlap(audio, stop-origin, transition, blend_amount)
+        if symbol == "s" and caps.get("sFlow") and event.get("namespace") is None:
+            _smooth_s_body(audio, start-origin, stop-start)
         if s_release and caps.get("sReleaseBalance"):
             pending_s = (stop, s_release)
         if preceding_s and symbol in vowels and preceding_s[0] == start:
@@ -3139,6 +3177,8 @@ if __name__ == "__main__":
                         help="ease pitch between contiguous notes on the same vowel with --glottal")
     parser.add_argument("--sibilant", action="store_true",
                         help="shape s friction and blend airflow into the next vowel with --glottal")
+    parser.add_argument("--s-flow", action="store_true",
+                        help="smooth brief fluctuations inside frame-anchored IPA s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
     parser.add_argument("--s-release", action="store_true",
@@ -3556,6 +3596,8 @@ if __name__ == "__main__":
         parser.error("--nasal-n requires --glottal")
     if args.nasal_m and not args.glottal:
         parser.error("--nasal-m requires --glottal")
+    if args.s_flow and not (args.friction_clock and args.sibilant):
+        parser.error("--s-flow requires --friction-clock and --sibilant")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
     if args.s_release and not args.sibilant:
@@ -4004,6 +4046,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-syllablelevel/1",
                     syllableBalance=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*200//1000))
+    if args.s_flow:
+        # Allow 1 ms to the next anchor, 10 ms for energy and 6 ms for the release guard.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sflow/1",
+                    sFlow=True, vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*17//1000))
     if args.s_onset_level:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-sonsetlevel/1",

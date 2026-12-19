@@ -60,6 +60,8 @@
 
 [摩擦音の後の母音 / Vowels after s / Vocales tras s / 擦音后的元音](s-onset-level.md)
 
+[繰り返す「させ」 / Repeated sa–se / Repetición de sa–se / 反复演唱「させ」](repeated-s.md)
+
 [歌い出しの弾き音 / Tap entries / Vibrante inicial / 起始闪音](tap-entry.md)
 
 [連続する弾き音 / Repeated taps / Vibrantes sucesivas / 连续闪音](repeated-taps.md)

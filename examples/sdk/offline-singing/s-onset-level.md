@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[繰り返す「させ」 / Repeated sa–se / Repetición de sa–se / 反复演唱「させ」](repeated-s.md)
+
 [Example](check_s_onset_level.py) · [Engine](continuous.py) · [Score and timing](wave-release.md) · [Index](README.md)
 
 ~~~powershell
