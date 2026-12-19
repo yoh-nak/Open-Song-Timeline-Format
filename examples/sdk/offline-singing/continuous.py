@@ -421,11 +421,19 @@ def _ease(t):
     return t*t*(3-2*t)
 
 
+def _rest_e_register(midi):
+    return _ease((midi-48)/4)*_ease((58-midi)/5)
+
+
+def _rest_e_air(midi, depth):
+    return _rest_e_register(midi)*min(1., depth)
+
+
 def _rest_e_depth(midi, frames):
     # Around E3 the last breath can mask a deep dip in the periodic
     # spectrum. Start easing the closure earlier for these shorter holds.
     regular = _ease((frames-.600*RATE)/(.200*RATE))
-    low = _ease((midi-48)/4)*_ease((58-midi)/5)
+    low = _rest_e_register(midi)
     early = _ease((frames-.500*RATE)/(.175*RATE))
     return regular+low*(1.65*early-regular)
 
@@ -3309,6 +3317,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         clear_e = held_release if caps.get("clearFinalE") and symbol == "e" else 0.
         rest_e = 0.
         rest_trim = 0.
+        rest_air = 0.
         if (caps.get("clearRestE") and breath_tail and symbol == "e" and motion
                 and ordinal+1 < len(events) and start == note["startFrame"]
                 and stop == motion[1] and not (hold_in or repeat_in or continue_motion)):
@@ -3317,6 +3326,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             rest_e = breath_tail*_rest_e_depth(note["midi"], stop-start)
             regular = breath_tail*_ease((stop-start-.600*RATE)/(.200*RATE))
             rest_trim = .128*(rest_e-regular)
+            # Filter only the turbulent component. The memory belongs to
+            # this vowel, so a resumed event needs no preceding noise history.
+            rest_air = _rest_e_air(note["midi"], rest_e)
+            rest_memory = 0.
         if clear_e:
             upper_e = _ease((note["midi"]-50)/12)
             # Preserve the previous response at the edges of the register.
@@ -3543,6 +3556,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     if frame >= stop-release:
                         air_drive += .7*breath_tail*(1-excitation)*_ease((stop-1-frame)/(.009*RATE))
                 noise_sample = release_seed/2**31-1
+                if rest_air:
+                    rest_memory += .085*(noise_sample-rest_memory)
+                    noise_sample += rest_air*(rest_memory-noise_sample)
                 if clear_e and air_blend:
                     air_memory += .13*(noise_sample-air_memory)
                     noise_sample += air_blend*(air_memory-noise_sample)
@@ -5304,7 +5320,7 @@ if __name__ == "__main__":
     if args.breath_tail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-breathtail/1", breathTail=True)
     if args.clear_rest_e:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clearreste2/1", clearRestE=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clearreste3/1", clearRestE=True)
     if args.falling_no:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-fallingno/1", fallingNo=True)
     if args.linked_no:

@@ -43,7 +43,7 @@ La tabla compara la energía de los armónicos 5–13 con la de 1–4 mediante l
 
 表中用振荡器相位和 50 ms Hann 窗测量第 5–13 次与第 1–4 次谐波的能量比。A 保持不变，B 保留了更多高次谐波。在日西混合的两个声部上验证了断点续合成的 PCM、相位、休止和 500 ms 对照。自然度和清晰度尚待试听。
 
-## MIDI 52 · clearreste2
+## MIDI 52 · clearreste2 (d8d7025b0)
 
 [check_low_rest_e.py](check_low_rest_e.py) · `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_rest_e.py low-demo`
 
@@ -60,3 +60,21 @@ La tabla compara la energía de los armónicos 5–13 con la de 1–4 mediante l
 **Español**　En MIDI 49–57 la corrección se adelanta gradualmente. En 52–53 llega al 52,8% entre 500 y 675 ms. La tabla resta del valor final el mínimo de tres ventanas de 50 ms separadas por 25 ms en los últimos 100 ms. Se reprodujo la versión anterior desde el mismo punto de control. El repunte aumentó en compact a 84 BPM. Las seis diferencias RMS fueron inferiores a 0,04 dB. Cada carpeta contiene `ending-0.wav` y `ending-1.wav` en orden anterior y nuevo. Falta la escucha.
 
 **简体中文**　MIDI 49–57 逐步提前补偿，52–53 在 500–675 ms 内最高达到 52.8%。末尾 100 ms 内每隔 25 ms 取一个 50 ms 窗，表中为末窗的谐波比减去三窗的最小值。旧版从同一检查点重建。84 BPM 下 compact 的回升幅度增加。六组 RMS 差异均小于 0.04 dB。各速度目录下的 `ending-0.wav` 和 `ending-1.wav` 先旧后新，尚待试听。
+
+## MIDI 51–53 · clearreste3
+
+| BPM | MIDI | extended Δ dB | compact Δ dB |
+| --- | ---: | ---: | ---: |
+| 92 | 52 | 0 → 0 | 0 → 0 |
+| 84 | 51 | 0 → 0 | 0 → 0 |
+| 84 | 52 | 0.57 → 0.52 | 1.35 → 0 |
+| 84 | 53 | 0 → 0 | 3.04 → 0 |
+| 75 | 52 | 0 → 0 | 1.52 → 0 |
+
+**日本語**　上の clearreste2 表は旧版の記録。現行の同じコマンドでは、各フォルダーの `air-0.wav` と `air-1.wav` が息の補正前→後、MIDI 52の `ending-*.wav` が初版→現行。最後の60 ms以内で息のノイズだけに一次ローパスをかける。表は前節と同じ倍音比の戻りで、0 は最終窓が最低だったことを表す。無音や自然さの判定ではない。全10例で末尾100 msのRMS差は0.02 dB未満。位相と途中再開を確認。聴感は未評価。
+
+**English**　The clearreste2 table is historical. Run the command above for `air-0.wav` and `air-1.wav` in each folder (before then after filtering). MIDI 52 `ending-*.wav` compares the original with the current response. A one-pole low-pass acts on breath noise only within the last 60 ms. Zero rebound means the last window had the lowest harmonic ratio. All ten final 100 ms RMS changes were below 0.02 dB in magnitude. Phase and resume checked, listening pending.
+
+**Español**　La tabla clearreste2 es histórica. El mismo comando genera `air-0.wav` y `air-1.wav` antes y después del filtro en cada carpeta. En MIDI 52, `ending-*.wav` compara la primera versión con la actual. Un filtro de paso bajo de un polo actúa solo sobre el ruido del aire en los últimos 60 ms. Cero indica que la última ventana tuvo la relación armónica mínima. En los diez casos la diferencia RMS absoluta de los últimos 100 ms fue inferior a 0,02 dB. Fase y reanudación verificadas. Escucha pendiente.
+
+**简体中文**　clearreste2 表为历史记录。同一命令在每个目录生成 `air-0.wav` 和 `air-1.wav`，先播放滤波前再播放滤波后。MIDI 52 的 `ending-*.wav` 对比初版和当前版本。仅在最后 60 ms 内对气声噪声做一阶低通滤波。零表示末窗的谐波比最低。十组末尾 100 ms 的 RMS 绝对差均小于 0.02 dB。已验证相位和断点续合成，尚待试听。
