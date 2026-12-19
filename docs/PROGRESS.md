@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 短い母音から上行するカーブ
+
+develop 922b3cdb6aa0e3e6bad8c61aa11a8baf23a46448 の [接続例](../examples/sdk/offline-singing/connected-lines.md) で旧版の滑音長と比較。check_rising_curves.py と check_connected_lines.py --verify が成功。40、50、62.5 msの24例で音源の最大音程変化が約25〜50%縮小。100 msの8例は同一。62.5 msで境界両側からの再開PCM・状態一致。音量の落ち込みは最悪1.4443→1.4547 dB。聴感・実時間は未評価。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_rising_curves.py rising-next` を使い40 msの下声を調査。
+
 ## 2026-12-20 連続母音から指定音程への移行
 
 develop の f8b6577add86529eec1b1fa4e6840c113d4844d2 で [接続例](../examples/sdk/offline-singing/connected-lines.md) を検証。OSTF 6.0.0、offline-singing/0.2 の continuous.py に任意の --vowel-arrival を追加。check_connected_lines.py の生成と --verify、リンク検査を実施。日西混在3行、各21音、5テンポ、先行96 tick、2声の同期と設定交換、休符、カーブの指定値を確認。下降4境界で音源位相の最大変化は282〜312から0.21セント/サンプル未満へ。主声の始点編集後は差分合成と下声再利用で全合成のPCM・再開状態・ミックスに一致。RMS差0.001 dB未満の比較音源を生成。聴感と実時間は未検証。阻害事項なし。次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_connected_lines.py connected-lines-02` を基に上行と短音を検査。

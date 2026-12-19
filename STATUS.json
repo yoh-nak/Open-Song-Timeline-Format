@@ -1,4 +1,11 @@
 {
+  "offlineSingingRisingCurves": {
+    "branch": "develop",
+    "verifiedCommit": "922b3cdb6aa0e3e6bad8c61aa11a8baf23a46448",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py -vowelarrival2/1, check_rising_curves.py, connected-lines.md",
+    "checks": "24 rising /e/ to /o/ transitions, 8 unchanged controls, exact suffix PCM and checkpoints at 62.5 ms, matched duet WAVs and check_connected_lines.py --verify passed. Worst local 20 ms RMS dip grew from 1.4443 to 1.4547 dB. Listening and real time untested.",
+    "next": "PYTHONPATH=sdk/python/src py -3 examples/sdk/offline-singing/check_rising_curves.py rising-next. Evaluate the 40 ms lower fifth dip."
+  },
   "offlineSingingConnectedLines": {
     "branch": "develop",
     "verifiedCommit": "f8b6577add86529eec1b1fa4e6840c113d4844d2",
