@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
+[広い音程の移動 / Wide slides / Saltos amplios / 大音程滑音](wide-reentry.md)
+
 [Engine](continuous.py) · [Example](check_reattack_slide_support.py) · [Mapped vowels](reattack-support.md) · [Index](README.md)
 
 ~~~powershell

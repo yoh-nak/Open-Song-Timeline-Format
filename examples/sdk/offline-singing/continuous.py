@@ -325,6 +325,13 @@ def _tap_boundary(vowel, frames):
     return tuple(x+weight*(y-x) for x, y in zip(TAP_TRACT, vowel))
 
 
+def _slide_half(cents, wide):
+    # Recover the same duration from signed checkpoint cents on either side.
+    if not wide:
+        return REENTRY_HALF
+    return REENTRY_HALF+round(REENTRY_HALF*_ease((abs(cents)-200)/1000))
+
+
 def _can_repeat(left, right, notes):
     """A selected second syllable must start on a new, contiguous note."""
     boundary = left["endFrame"]
@@ -1533,6 +1540,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+short-vowels/1")
     vowel_blend = state_format.endswith("+vowel-blend/1")
     state_format = state_format.removesuffix("+vowel-blend/1")
+    wide_slide = caps.get("wideReentrySlide", False)
     reentry_slide = state_format.endswith("+reentry-slide/1")
     state_format = state_format.removesuffix("+reentry-slide/1")
     breath_variation = state_format.endswith("+breath-variation/1")
@@ -2170,9 +2178,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if reentry_slide and repeat_out and curve is None:
                     right_note = notes[following["resolvedNoteId"]]
                     delta = right_note["midi"]-note["midi"]
+                    half = _slide_half(100*delta, wide_slide)
                     if (right_note["id"] not in curves and 0 < abs(delta) <= 12
-                            and note["startFrame"] <= stop-REENTRY_HALF
-                            and right_note["endFrame"] >= stop+REENTRY_HALF):
+                            and note["startFrame"] <= stop-half
+                            and right_note["endFrame"] >= stop+half):
                         outgoing = 100*delta
             if not nasal and caps["engineId"].startswith("glottal-legato-"):
                 marked = ((event["id"], following["id"]) in long_vowels
@@ -2593,6 +2602,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     initial_weight = _ease((160-initial_above)/80.)
         hold = job.get("endPitch") == "hold-last-frame/1" and start < note["endFrame"] < stop
         cents = 0
+        out_half = _slide_half(outgoing, wide_slide)
+        in_half = _slide_half(incoming_cents, wide_slide)
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -2623,10 +2634,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 progress = (frame - (stop - glide)) / glide
                 cents += interval * progress**2 * (3 - 2 * progress)
             # One smooth cents trajectory through the voiced amplitude minimum.
-            if outgoing and stop-REENTRY_HALF <= frame < stop:
-                cents += outgoing*_ease(.5+(frame-stop)/(2*REENTRY_HALF))
-            if incoming_cents and frame < start+REENTRY_HALF:
-                cents -= incoming_cents*(1-_ease(.5+(frame-start)/(2*REENTRY_HALF)))
+            if outgoing and stop-out_half <= frame < stop:
+                cents += outgoing*_ease(.5+(frame-stop)/(2*out_half))
+            if incoming_cents and frame < start+in_half:
+                cents -= incoming_cents*(1-_ease(.5+(frame-start)/(2*in_half)))
             if symbol in curved_phones and frame < note["startFrame"]:
                 cents += history[arrival_index]
             if approach and frame < start + approach:
@@ -3509,6 +3520,8 @@ if __name__ == "__main__":
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
+    parser.add_argument("--wide-reentry-slide", action="store_true",
+                        help="lengthen marked slides from 48 to 96 ms as intervals widen")
     parser.add_argument("--reentry-slide", action="store_true", help="glide through marked repeated vowels")
     parser.add_argument("--deep-carry", action="store_true",
                         help="extend upper vowel support across deep resonance dips")
@@ -3896,6 +3909,8 @@ if __name__ == "__main__":
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
     if args.reattack_support and not (args.curve_join and args.reattack):
         parser.error("--reattack-support requires --curve-join and --reattack")
+    if args.wide_reentry_slide and not args.reentry_slide:
+        parser.error("--wide-reentry-slide requires --reentry-slide")
     if args.reentry_slide and not args.reattack:
         parser.error("--reentry-slide requires --reattack")
     if args.reattack and (not args.vowel_entry or not all(args.reattack)):
@@ -4253,6 +4268,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-reentryslide/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(REENTRY_HALF, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+reentry-slide/1"))
+    if args.wide_reentry_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-wideslide/1",
+                    wideReentrySlide=True,
+                    timing=dict(caps["timing"], lookaheadFrames=max(2*REENTRY_HALF, caps["timing"]["lookaheadFrames"])))
     if args.vowel_blend:
         suffix = "-vowelblend2/1" if args.close_join else "-vowelblend/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + suffix,
