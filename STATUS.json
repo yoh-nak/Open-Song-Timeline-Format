@@ -1,4 +1,11 @@
 {
+  "offlineSingingFallingNo": {
+    "branch": "develop",
+    "verifiedCommit": "6cee93b62e697a348b524919f9fba0715096d21c",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --falling-no and check_falling_no.py",
+    "checks": "Four descending /no/ intervals in two fast lower stems. First-line 5 ms rise 3.74 to 3.16 and 3.66 to 3.18 dB, still above v1. Lead and slow PCM, pulse phase and checkpoints unchanged. Partial lower edit matched fresh. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_falling_no.py lines-demo fall-demo then compare sustained vowel stability and phrase-ending breath on the slow bilingual lines"
+  },
   "offlineSingingPhraseV2": {
     "branch": "develop",
     "verifiedCommit": "b4602b528ce959e2c6e21ad1d84399f87dfeed7b",

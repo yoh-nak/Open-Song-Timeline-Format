@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 下行する短い /no/
+
+develop `6cee93b62e697a348b524919f9fba0715096d21c` · OSTF 6.0.0 offline-singing/0.2 [再現と試聴](../examples/sdk/offline-singing/falling-no.md)。`examples/sdk/offline-singing/check_falling_no.py` で v2 の2テンポ表・2配置を再合成。下声部の鼻音4区間で4、5、7、8 msの上昇を軽減。1行目の5 ms上昇は3.74→3.16、3.66→3.18 dBで v1 をなお上回る。主声部と遅い設定の PCM、チェックポイント、補正対象声部の声帯パルス位相は一致。下声部の3行目編集では主声部再利用と差分合成が全体合成と一致。単独指定の拒否と4比較の RMS 差0.001 dB未満を確認。聴感未評価。次は `python examples/sdk/offline-singing/check_falling_no.py lines-demo fall-demo` の遅い設定で持続母音と語尾の息遣いを確認する。
+
 ## 2026-12-19 3行の日西混在歌唱
 
 develop `b4602b528ce959e2c6e21ad1d84399f87dfeed7b` · OSTF 6.0.0 offline-singing/0.2 [比較と再現手順](../examples/sdk/offline-singing/phrase-v2.md)。`examples/sdk/offline-singing/check_phrase_v2.py` の生成、照合、編集試験を実行。テンポ表2種類と両シンガー配置で先行96ティック、各声部42音素、3本のカーブ、休符、開始位置と長さを確認。12比較の RMS 差は0.001 dB未満。3行目の主声部編集で下声部を再利用し個別指定の全体合成と一致。v1回帰試験と両バージョン同時指定の拒否も確認。速い下声部では最初の /n/ の入口の段差が減る一方、内部の最大上昇が2.64→3.74 dB、交替時2.68→3.66 dB。聴感未評価。次は `python examples/sdk/offline-singing/check_phrase_v2.py lines-demo` でこの下行部分を調べる。
