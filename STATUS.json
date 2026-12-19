@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingSungN": {
+    "branch": "develop",
+    "verifiedCommit": "faf91035e4088a0d71dcb7c2fc0a57db31a26ec9",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/octave_preview.py --nasal-focus, check_sung_n.py and first-hearing.md",
+    "checks": "Four Japanese/Spanish scores, two profiles, 28 sung /n/ gates. Eleven /ni/ entries changed. Mean peak 5 ms step 1.24 to 0.70 dB lower, unchanged 7.82 dB mono. Prior check_nasal_focus.py passed. No listening, external or real-time validation.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_sung_n.py sung-n-next then compare beating in mono and a time-aligned stereo preview."
+  },
   "offlineSingingNasalFocus": {
     "branch": "develop",
     "verifiedCommit": "76ced49f97174ccbec1c0e585d4478a81d2978e3",

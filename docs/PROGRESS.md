@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## /n/ の実合成と鼻音の補正判定
+
+develop faf91035e4088a0d71dcb7c2fc0a57db31a26ec9 の[試聴例](../examples/sdk/offline-singing/first-hearing.md)。日西4フレーズ×2声種、28か所の /n/ のうち11か所の /ni/ に補正。5 ms最大段差の平均は下声1.24→0.70 dB、ミックス7.82 dBで不変。下声とミックスを比較し不適な候補を除外。先行の /m/ 11例も回帰通過。聴感・外部・リアルタイム未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_sung_n.py sung-n-next` でモノと時刻を保ったステレオの揺れを比較する。
+
 ## 鼻音と母音をつなぐ下声の音量補正
 
 develop 76ced49f97174ccbec1c0e585d4478a81d2978e3 の[任意の試聴設定](../examples/sdk/offline-singing/first-hearing.md)。/mi/ 10例と /me/ 1例で5 ms段差の平均は下声1.32→0.72 dB、二声6.79→6.70 dB。冒頭20 msの下声超過は1.58→0.96 dB。16組の従来版WAVが一致。CLIと従来の補正回帰が通過。/n/ は人工波形の条件のみ、聴感・外部・リアルタイムは未検証。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_focus.py harmony nasal-next` を基準に同じ音で /n/ を実合成する。
