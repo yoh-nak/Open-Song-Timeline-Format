@@ -1,4 +1,11 @@
 {
+  "offlineSingingTapArrival": {
+    "branch": "develop",
+    "verifiedCommit": "071a275e49addf970029b72c8d066db5ad576270",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --tap-arrival, check_tap_arrival.py and phrase-v4.md",
+    "checks": "Generated and ran --verify on Spanish and Japanese taps. Two singer assignments, 70 internal probes, phase, vowel resumes, unchanged Japanese tap, partial/reused vs fresh, matched WAVs, option dependency and guide links passed. Listening and real time unverified.",
+    "next": "With PYTHONPATH=sdk/python/src run py -3 examples/sdk/offline-singing/check_tap_arrival.py tap-next. Measure the approach to the short contact in iré and test varied tap durations."
+  },
   "offlineSingingMeIre": {
     "branch": "develop",
     "verifiedCommit": "e65d0b65bd11100e79a2684b3dc9a68429e68633",

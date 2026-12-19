@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+## 2026-12-20 · iré と「そら」の弾き音
+
+develop · 071a275e49addf970029b72c8d066db5ad576270 · OSTF 6.0.0 offline-singing/0.2。
+[continuous.py の比較例](../examples/sdk/offline-singing/phrase-v4.md) に --tap-arrival を追加。先読みを 74 ms 延長し、再開形式に +tap-arrival/1 を追加。iré の /e/ 冒頭の上振れは主旋律で 1.744 → 1.035 dB、交換後 2.540 → 1.332 dB。「そら」の波形は一致。生成と --verify、70内部条件（41変更、29同一）、位相、両母音の再開、差分と全合成の一致、依存指定エラー、リンクを確認。聴感と実時間は未検証。
+次は PYTHONPATH=sdk/python/src で `py -3 examples/sdk/offline-singing/check_tap_arrival.py tap-next` を基準に、舌が触れる前の音量変化を /ɾ/ の長さを変えて調べる。
+
 ## 2026-12-20 · no me iré、あのそら
 
 develop · e65d0b65bd11100e79a2684b3dc9a68429e68633 · OSTF 6.0.0 offline-singing/0.2。
