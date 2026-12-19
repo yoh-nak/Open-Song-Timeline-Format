@@ -1,4 +1,11 @@
 {
+  "offlineSingingSmoothCadence": {
+    "branch": "develop",
+    "verifiedCommit": "e7eebee56c42ec0c9dad410e444fffc2feda0242",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --smooth-cadence and check_smooth_cadence.py",
+    "checks": "Eight terminal vowels, descending PCM pitch estimates over four windows, 12 RMS matched pairs. Renderer frame sweeps around 400/600 ms below 0.008 cents. Authored bend preserved, partial render matched fresh. No listening claim.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_smooth_cadence.py breath-demo cadence-demo then evaluate sustained-vowel release on other IPA vowels and note registers"
+  },
   "offlineSingingBreathTail": {
     "branch": "develop",
     "verifiedCommit": "35f3b85f8899e148f22e503583b73f50e8ea8968",

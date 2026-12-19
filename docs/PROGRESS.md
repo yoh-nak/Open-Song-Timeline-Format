@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+## 2026-12-19 曲末のビブラートと音程下降
+
+develop `e7eebee56c42ec0c9dad410e444fffc2feda0242` · OSTF 6.0.0 offline-singing/0.2 [試聴と再現手順](../examples/sdk/offline-singing/smooth-cadence.md)。`examples/sdk/offline-singing/check_smooth_cadence.py` で2テンポ表・2配置の8声部を測定。曲末 /a/ の4区間の PCM 推定音程が順に下降。400・600 ms前後で合成器のゲートを1フレーム変えた際の声帯パルス音程差は0.008セント未満。ピッチカーブを加えた主声部は補正有無で同一、差分合成と全体合成も一致。比較12本の RMS 差は0.001 dB未満。連結ビブラートとの同時指定は拒否。聴感未評価。次は `python examples/sdk/offline-singing/check_smooth_cadence.py breath-demo cadence-demo` から別母音と異なる音域へ広げる。
+
 ## 2026-12-19 休符前の持続母音と息遣い
 
 develop `35f3b85f8899e148f22e503583b73f50e8ea8968` · OSTF 6.0.0 offline-singing/0.2 [試聴と再現手順](../examples/sdk/offline-singing/breath-tail.md)。`examples/sdk/offline-singing/check_breath_tail.py` で v2 の2テンポ表・2配置を再合成。遅い設定で休符直前の /a/ と /e/ 計8区間の末尾10 msとその直前10 msの落差が9.27～11.39から5.85～7.36 dBに縮小。声帯パルス位相一致、最後の10 msの息の励振エネルギー増加、休符の無音、対象外の波形一致を確認。比較6本の RMS 差0.001 dB未満。2行目の主声部を差分合成し、下声部再利用で全体合成と一致。単独フラグは拒否。聴感未評価。次は `python examples/sdk/offline-singing/check_breath_tail.py lines-demo breath-demo` の曲末母音とビブラートを調べる。
