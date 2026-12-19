@@ -105,7 +105,7 @@ NASAL_FRAMES = 1152  # Up to 24 ms of closure or opening.
 LEGATO_FRAMES = 2304  # 48 ms at 48 kHz
 
 
-def _nasal_resonance(symbol, hz, register=False):
+def _nasal_resonance(symbol, hz, register=0.):
     """Move only the lowest nasal resonance, retaining each place of articulation."""
     base = NASALS[symbol][0][0]
     rise = max(0., hz-base-75.)
@@ -119,7 +119,7 @@ def _nasal_resonance(symbol, hz, register=False):
     if register and symbol == "m":
         # Keep the low pole closer to the fundamental around A4 while
         # preserving the original bass and upper-register separation.
-        shift += 30.*_ease((hz-330.)/85.)*_ease((570.-hz)/90.)
+        shift += 30.*register*_ease((hz-330.)/85.)*_ease((570.-hz)/90.)
     return base + shift
 
 
@@ -1544,6 +1544,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             nasal_attack = (3.*_ease((pause-ENTRY_DRY)/(35*ms))
                             *_ease((ENTRY_AIR-pause)/(35*ms))
                             *_ease((stop-start-45*ms)/(25*ms)))
+        # A fresh nasal begins without the previous vowel's closure loss.
+        # Scale only the extra register shift, using the saved rest envelope.
+        register_weight = nasal_register
+        if caps.get("nasalRestBalance") and nasal_attack:
+            register_weight *= 1.-.5*(nasal_attack/3.)
         carry = 0.
         nasal_out = False
         approach = min(stop-start, RATE*90//1000) if symbol in slide_phones and history[-1] else 0
@@ -2155,7 +2160,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
-                left_low = _nasal_resonance(symbol, hz, nasal_register) if support_nasal else source[0]
+                left_low = _nasal_resonance(symbol, hz, register_weight) if support_nasal else source[0]
                 if support_nasal:
                     a, b, c = coefficients((left_low,))[0]
                 if target and transition and frame >= stop-transition:
@@ -3396,6 +3401,9 @@ if __name__ == "__main__":
     if args.nasal_register:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalregister/1",
                     nasalRegister=True)
+        if args.nasal_reentry:
+            caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalrestbalance/1",
+                        nasalRestBalance=True)
     if args.nasal_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-nasalclose2/1",
                     nasalClosure=True, nasalEntry=True)

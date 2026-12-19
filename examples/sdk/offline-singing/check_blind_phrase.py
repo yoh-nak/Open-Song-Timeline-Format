@@ -18,7 +18,7 @@ from continuous import PROFILES, render
 from reuse import previous
 
 
-def check_pack(root, cases=None, *, reader=take):
+def check_pack(root, cases=None, *, reader=take, frames=209280):
     listen = root / "listen"
     key = json.loads((root / "key.json").read_bytes())["pairs"]
     sheet = json.loads((listen / "responses.json").read_bytes())
@@ -39,10 +39,10 @@ def check_pack(root, cases=None, *, reader=take):
                                                   "naturalnessB", "preference", "notes"))
         assert sorted(row["order"]) == ["base", "revised"]
         with wave.open(str(listen / name), "rb") as stream:
-            assert stream.getparams()[:4] == (1, 2, 48000, 442560)
-            a = stream.readframes(209280)
+            assert stream.getparams()[:4] == (1, 2, 48000, 2*frames+24000)
+            a = stream.readframes(frames)
             assert stream.readframes(24000) == bytes(48000)
-            b = stream.readframes(209280)
+            b = stream.readframes(frames)
         assert a != b and abs(rms(samples(a))-rms(samples(b))) < 1
         profile = "extended" if row["part"] == "lower" else row["profile"]
         for pcm, mode, digest in zip((a, b), row["order"], row["pcmSha256"], strict=True):
