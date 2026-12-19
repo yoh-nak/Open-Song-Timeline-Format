@@ -140,6 +140,13 @@
     "limits": "No external drawing or audio render. No auto-detection changes. No publication.",
     "next": "node examples/sdk/notation-melody/compatibility.mjs && python -I examples/sdk/notation-melody/compatibility.py published"
   },
+  "offlineSingingZBalance": {
+    "branch": "develop",
+    "verifiedCommit": "b90a972e266c0852e98664c9b9343667b4bda011",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --z-balance, check_z_balance.py and wind-song.md",
+    "checks": "check_z_balance.py and check_fricative_z.py passed. Three profiles, 48 register probes, two z events, checkpoint and partial mix equality. Missing --fricative-z rejected. Listening unverified.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_z_balance.py z-register-next then compare voiced and unvoiced fricatives on identical notes."
+  },
   "offlineSingingBriefZLevel": {
     "branch": "develop",
     "verifiedCommit": "394629e0d6c13b018f941e0f3337afbbf88fefb8",
