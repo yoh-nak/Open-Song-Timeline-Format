@@ -1,4 +1,11 @@
 {
+  "offlineSingingNasalLeap": {
+    "branch": "develop",
+    "verifiedCommit": "6488ce20991153040f2af4c288d35c4b25a3808f",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/continuous.py --nasal-curve and check_nasal_leap.py",
+    "checks": "30 ms m, ascending and descending 1200/1201/1460 cent intervals. Both boundary steps below 0.004 cent for wide cases. Octave controls PCM identical. Renderer n matched m pitch. Partial departure edit matched fresh. check_short_nasal.py and check_nasal_rest_pitch.py passed. Listening pending.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_leap.py leap-demo then measure pitch and level on shorter nasal gates"
+  },
   "offlineSingingNasalRestPitch": {
     "branch": "develop",
     "verifiedCommit": "8ee525d9ef74b14ebc1f8c8dc78bb3b067852407",
