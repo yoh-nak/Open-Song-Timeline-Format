@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 65f4ed679 · 二重唱の長音と位相
+
+OSTF 6.0.0 offline-singing/0.2 [位相選択のホスト例](../examples/sdk/offline-singing/duet_vibrato.py)。日仏二声の675 msの /i/ 2か所で下声に−65度を選択。両配役のPCM音程偏差の相関は0.919～0.953から0.051～0.116へ変化。平均音量差は0.005 dB未満。8レンダー、指定カーブと明示設定の除外、上声再利用、下声の部分合成と全体合成の一致を検証。試聴、開始・終了が異なる声部、変換、外部製品、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/duet_vibrato.py OUT --verify` 後に部分的に重なる長音を検証する。
+
 ### 2026-12-20 · develop · f0508d8c9 · 日仏混在の変奏と部分編集
 
 OSTF 6.0.0 offline-singing/0.2 [--phrase-v8](../examples/sdk/offline-singing/phrase-v8.md)。各声部36音、テンポ6区間の二重唱を8回合成。配役交換、代替選択前の未対応18件、明示設定との能力一致を確認。先行 /z/ は音符開始の600フレーム前なので、検査を音符開始まで延ばして再測定。2回目の「es」を2半音上げ、上声を331680フレームから再合成し下声を再利用。重複検査は0フレームで、別途全体合成と両声部のPCM・再開データ・ミックスの一致を確認。試聴、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/check_phrase_v8.py OUT --verify` 後、繰り返す長音のビブラートと強弱を測る。

@@ -1,4 +1,11 @@
 {
+  "offlineSingingDuetVibrato": {
+    "branch": "develop",
+    "verifiedCommit": "65f4ed6790a3cba7200b292df2b24e7ef86ee0ae",
+    "scope": "OSTF 6.0.0 offline-singing/0.2 examples/sdk/offline-singing/duet_vibrato.py and phrase-v8.md. Example host only.",
+    "checks": "Eight renders and --verify, both assignments, two aligned Japanese/French duet endings, measured PCM pitch correlations, phase pinned across edits, partial/full parity, explicit controls and curve guards, matched files, links and diff. No listening, staggered entries, conversion, external engines or realtime tests.",
+    "next": "py -3 examples/sdk/offline-singing/duet_vibrato.py OUT --verify then compare overlapping sustained vowels with unequal starts and ends."
+  },
   "offlineSingingPhraseV8": {
     "branch": "develop",
     "verifiedCommit": "f0508d8c998f934fdb5b4a53905eb506e6b801fe",
