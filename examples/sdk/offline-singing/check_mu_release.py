@@ -1,28 +1,27 @@
-"""Verify m openings when just the preceding low note changes direction."""
+"""Verify m and n openings when just the preceding low note changes direction."""
 import json
 from pathlib import Path
 import secrets
-import sys
 
 from check_mu_pole import (blind, change, check_pack, check_page, db, encode, engine, excerpt,
                            page, phrase, previous, run, same, samples, save, source)
 
 
-def command(name, revised):
-    return engine(name, True)+(["--mu-release"] if revised else [])
+def command(name, revised, nasal="m"):
+    return engine(name, True)+([f"--{nasal}u-release"] if revised else [])
 
 
-def render_pairs(root):
+def render_pairs(root, nasal="m"):
     root.mkdir(parents=True)
-    rise = change(source())
+    rise = change(source()) if nasal == "m" else source()
     data = json.loads(rise)
-    data["tracks"][1]["clips"][0]["notes"][10]["pitch"] = 68
+    data["tracks"][1]["clips"][0]["notes"][10]["pitch"] = 68 if nasal == "m" else 71
     fall = encode(data)
     (root/"rise.ostf").write_bytes(rise)
     (root/"fall.ostf").write_bytes(fall)
     for name in ("compact", "compact-unrounded"):
         for revised in (False, True):
-            cmd = command(name, revised)
+            cmd = command(name, revised, nasal)
             rules = None
             if name == "compact":
                 key = run(fall, None, cmd, inspect_only=True)[0]["capabilities"]["engineId"]
@@ -46,7 +45,7 @@ def steps(x, b):
     return max(abs(y-z) for y,z in zip(levels, levels[1:]))
 
 
-def verify(root):
+def verify(root, nasal="m"):
     rows = []
     profiles = ("compact", "compact-unrounded")
     for name in profiles:
@@ -63,14 +62,14 @@ def verify(root):
         assert previous(old, 0)[1:] == previous(new, 0)[1:]
         ref, prior, points = previous(old, 1)
         job, raw, states = previous(new, 1)
-        assert points == states and job["capabilities"]["muRelease"]
+        assert points == states and job["capabilities"][nasal+"uRelease"]
         assert {k for k in ref if ref[k] != job[k]} == {"capabilities", "requestId"}
         assert job["capabilities"]["timing"] == ref["capabilities"]["timing"]
-        assert [n["midi"] for n in job["notes"][10:12]] == [68, 64]
-        m, vowel = job["phonemes"][22:24]
-        assert m["symbol"] == "m" and vowel["symbol"] == ("u" if name == "compact" else "ɯ")
-        a = m["startFrame"]-job["pcm"]["startFrame"]
-        b = m["endFrame"]-job["pcm"]["startFrame"]
+        assert [n["midi"] for n in job["notes"][10:12]] == [68 if nasal == "m" else 71, 64]
+        onset, vowel = job["phonemes"][22:24]
+        assert onset["symbol"] == nasal and vowel["symbol"] == ("u" if name == "compact" else "ɯ")
+        a = onset["startFrame"]-job["pcm"]["startFrame"]
+        b = onset["endFrame"]-job["pcm"]["startFrame"]
         x, y = samples(prior), samples(raw)
         assert x[:b-38*48] == y[:b-38*48] and x[b-6*48:] == y[b-6*48:]
         assert max(map(abs, y[a:b])) < 32767
@@ -81,7 +80,7 @@ def verify(root):
         print(row, flush=True)
         rows.append(row)
         for mode, folder in (("base", old), ("revised", new)):
-            cmd = command(name, mode == "revised")
+            cmd = command(name, mode == "revised", nasal)
             whole, report = excerpt(folder, 1, 141120, 177840, cmd)
             if mode == "revised":
                 left, _ = excerpt(folder, 1, 141120, 159240, cmd)
@@ -97,6 +96,10 @@ def verify(root):
 
 
 if __name__ == "__main__":
-    root = Path(sys.argv[1])
-    render_pairs(root)
-    verify(root)
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--nasal", choices=("m", "n"), default="m")
+    args = parser.parse_args()
+    render_pairs(args.root, args.nasal)
+    verify(args.root, args.nasal)
