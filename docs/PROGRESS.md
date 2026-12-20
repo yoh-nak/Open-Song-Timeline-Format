@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · bf5b76406 · /i/ から /s/ への接続
+
+[手順と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--linked-s-release v2 と --linked-i 併用。低声部100 msで境界の差6.877→2.292 dB。8スコアを2声で比較し、変更は母音末尾6 ms以内。鼻音対照は同一。3区間セットで再開、再利用・差分4声部で全体合成とPCM・状態の一致を確認。10組は未聴。Cの再生成可能な continuous.cpython-312.pyc 519798 bytesを削除後も空き表示0、Eで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_sibilant_entry.py NEW_DIR` の子音先行を9〜12 ms付近で変えテンポ編集を照合。
+
 ### 2026-12-21 · develop · 74f4c7ead · 短い /i/ と後続の /k/
 
 [手順と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--linked-i v2 の補正を70〜110 msで徐々に有効化。100 msで冒頭と基準の差2.271→1.191 dB。8条件で母音末尾15 ms以降の低声部・ミックスが補正オフと同一。80・100 msで区間再開、150 msの4音高で旧版PCMとの一致を確認。8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_entry.py NEW_DIR` の後続を鼻音・摩擦音に変え、閉鎖と摩擦の影響を調べる。

@@ -1,4 +1,12 @@
 {
+  "singingSibilantEntry": {
+    "branch": "develop",
+    "verifiedSource": "bf5b76406c3a1e77aa67c3e534b910c2bbd47b44",
+    "scope": "examples/sdk/offline-singing/continuous.py --linked-s-release v2 with --linked-i, check_sibilant_entry.py. Reference 0.2 only.",
+    "verified": "Windows Python 3.12.14. Eight scores, two voices, off/on. Release PCM changes confined to 6 ms. Nasal controls identical. Three split resume checks and four reused or partial stems compared with full renders. Ten matched pairs checked.",
+    "limits": "No listening ratings, external DAW or real-time verification. Staged on E while C reported zero free bytes.",
+    "next": "Sweep consonant lead around 9 to 12 ms and check the transition across tempo edits."
+  },
   "singingShortEntry": {
     "branch": "develop",
     "verifiedSource": "74f4c7eade03c1d0062c9bae92cb7f545297c211",
