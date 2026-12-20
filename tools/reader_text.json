@@ -1,4 +1,16 @@
 {
+  "エフェクト用ホスト4347b434cで48 kHzのWASAPI無音出力を測定した。通常500パケットではキュー残量がすべて正だった。遅延対照で再開から200 ms以上たった最初の計測時の時計差は4798.552フレーム相当だった。記録の検査4件が通過した。音声欠落は未確認。": {
+    "en": "Effects host 4347b434c used muted 48 kHz WASAPI. All 500 normal packets had positive padding. After the forced gap the clock difference reached 4798.552 frame equivalents at the first observation at least 200 ms after resuming. Four trace tests passed. Missing audio is unverified.",
+    "ja": "エフェクト用ホスト4347b434cで48 kHzのWASAPI無音出力を測定した。通常500パケットではキュー残量がすべて正だった。遅延対照で再開から200 ms以上たった最初の計測時の時計差は4798.552フレーム相当だった。記録の検査4件が通過した。音声欠落は未確認。",
+    "es": "El anfitrión 4347b434c usó WASAPI en silencio a 48 kHz. Los 500 paquetes normales tuvieron cola positiva. Tras la pausa, la diferencia de reloj equivalió a 4798,552 fotogramas en la primera lectura al menos 200 ms después de reanudar. Cuatro pruebas pasaron. No se verificó la pérdida de audio.",
+    "zh": "效果宿主 4347b434c 在 48 kHz 下使用 WASAPI 静音输出。正常 500 个包均有队列余量。延迟后恢复至少 200 ms 的首次测量显示时钟差相当于 4798.552 帧。四项记录检查通过。音频丢失未确认。"
+  },
+  "[Effects host clock](../examples/sdk/effects-host/README.md#en) compares IAudioClock position with QPC for Portable DSP rc.5. Windows shared render only. No SDK API change or DAW qualification.": {
+    "en": "[Effects host clock](../examples/sdk/effects-host/README.md#en) compares IAudioClock position with QPC for Portable DSP rc.5. Windows shared render only. No SDK API change or DAW qualification.",
+    "ja": "[エフェクト用ホストの時計](../examples/sdk/effects-host/README.md#ja)でPortable DSP rc.5利用時のIAudioClock位置とQPCを比較した。Windows共有出力のみ。SDK APIの変更はなく、DAWは未検証。",
+    "es": "[Reloj del anfitrión](../examples/sdk/effects-host/README.md#es) compara IAudioClock y QPC con Portable DSP rc.5. Solo salida compartida de Windows. Sin cambios en la API ni verificación en DAW.",
+    "zh": "[效果宿主时钟](../examples/sdk/effects-host/README.md#zh)比较 Portable DSP rc.5 下的 IAudioClock 与 QPC。仅验证 Windows 共享输出。SDK API 未更改，未验证 DAW。"
+  },
   "見逃しと余分な検出を分類し、別の演奏区間で発音候補の検出方法を検証する。": {
     "en": "Review missed attacks and extra detections before refining the candidate detector on separate passages.",
     "ja": "見逃しと余分な検出を分類し、別の演奏区間で発音候補の検出方法を検証する。",

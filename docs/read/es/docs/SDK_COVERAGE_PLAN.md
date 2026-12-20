@@ -3876,3 +3876,5 @@ Portable DSP C ABI 1 offline-reverb-v1 reproduce seis planes de 48 kHz de 641dae
 Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y 48000 Hz. Recompile los clientes C++. Sin garantía de plazos en DAW.
 
 [Anfitrión de efectos](../../../../examples/sdk/effects-host/README.md#es) usa Portable DSP rc.5 instalado. Pasaron las pruebas de reinicio y evento omitido a 44,1 y 48 kHz sin conexión. WASAPI compartido a 48 kHz en silencio. Sin garantía de plazos ni de DAW.
+
+[Reloj del anfitrión](../../../../examples/sdk/effects-host/README.md#es) compara IAudioClock y QPC con Portable DSP rc.5. Solo salida compartida de Windows. Sin cambios en la API ni verificación en DAW.
