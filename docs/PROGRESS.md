@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 130329c4f · 短い /su/ の音源周期と出力の推定音程
+
+[試験と比較](../examples/sdk/offline-singing/short-lyrics.md#ja) の任意指定 `--short-u-resonance` を追加。Windows Python 3.12.14 で前回中断した一括試験が完走し比較6本は復旧版と一致。2声部と2シンガーで声門位相、母音外のPCM、途中再開を照合。休符後の差分編集は全体合成と一致。Compact主旋律の14 ms地点の推定差は−20.19→−11.15セント。同位相の正弦波も−4.14セント。Extendedの起音の音量差は約0.26 dB増加。試聴未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_u.py NEW_DIR` の音域と長さを増やす。
+
 ### 2026-12-20 · develop · 433fed831 · 「そらから、su casa」の短母音
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の /so/ と /su/ で冒頭の最大音量差の平均は10.43→6.81 dB。Windows Python 3.12.14で16件の再開、休符ありの差分編集、休符なしの全体再合成、コーラス再利用を確認。容量不足で最後の比較WAV書き込みが中断。保存音声から再作成し比較6組と測定値を別途確認。途中版5件の論理サイズ計11,529,467バイトを整理。空き容量の純増は未確認。聴感未評価。次は空き容量確保後に `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_lyrics.py NEW_DIR` を再実行し14 ms地点の音程を検証する。

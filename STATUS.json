@@ -1,4 +1,12 @@
 {
+  "singingShortUResonance": {
+    "branch": "develop",
+    "verifiedSource": "130329c4fc1dab2f3f79f0df254f8cbbefee970b",
+    "scope": "examples/sdk/offline-singing/continuous.py --short-u-resonance, offline-singing/0.2 reference only.",
+    "verified": "Windows Python 3.12.14 check_short_lyrics.py passed uninterrupted and matched six recovered WAVs. check_short_u.py passed, two profiles, two voices, identical glottal phase and PCM outside /u/, resumed renders, partial edit vs fresh, four matched pairs. Missing prerequisite, links and inventory checked.",
+    "limits": "One 25 ms /u/. Pitch estimates are window dependent. Extended lead onset contrast increased 0.26 dB. No listening, external host or realtime result.",
+    "next": "Check vowel clarity and onset contrast across pitches, durations and neighboring consonants."
+  },
   "shortSungLyrics": {
     "branch": "develop",
     "verifiedSource": "433fed831c844e456d080829b2f21c54ef4ae92f",
