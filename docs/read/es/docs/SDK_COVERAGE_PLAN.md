@@ -985,6 +985,8 @@ Portable DSP 2026.12.20-rc.2 incorpora una referencia Python PCM16 de sonoridad 
 
 El ejemplo audio-analysis compara ataques por RMS y espectro en cuatro solos de MusicNet. El detector experimental solo genera métricas.
 
+El estudio temporal de audio-analysis mide el desfase en fotogramas y separa los pares fijos de los nuevos emparejamientos. No modifica las guías.
+
 El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.
 
 El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.

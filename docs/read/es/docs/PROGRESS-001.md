@@ -819,4 +819,6 @@ Pasaron las 11 pruebas de audio-analysis en Windows. Las lecturas de 317 y 19200
 
 Pasaron 15 pruebas de audio-analysis en Windows. En cuatro pasajes de MusicNet coincidieron 91 de 257 ataques espectrales a 20 ms y 166 a 50 ms, con 52 detecciones adicionales a 50 ms. Las guías no cambian.
 
+Pasaron ocho pruebas de ataques de audio-analysis en Windows. En dos nuevos pasajes de cuerda de MusicNet, adelantar 20 ms elevó las coincidencias a 20 ms de 19 a 34 sobre 121. De 60 pares originales, 40 mejoraron y 20 empeoraron.
+
 Portable DSP 2026.12.20-rc.5 se publicó desde 3c28cec63 tras la aprobación. En Windows x64 las 24 sumas coincidieron con rc.3. La mediana de ciclos del hilo durante el silencio tras un golpe bajó entre el 74 y el 81 por ciento en ocho casos. Persisten retrasos.

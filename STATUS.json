@@ -1,5 +1,15 @@
 {
+  "onsetTiming": {
+    "branch": "develop",
+    "verifiedSource": "3935e07f29bd7d4f97bbc5cc1e4197de2724b3fe",
+    "scope": "examples/sdk/audio-analysis/onset_timing.py, strings.json, timing.md. Offline onset-timing/1 evaluation only. No SDK or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Eight onset tests including four MusicNet recordings passed. Calibration peaks unchanged. Local links checked. Two evaluation takes, 121 labels, 19 to 34 matches at 20 ms, 60 to 70 at 50 ms. Of the original 60 pairs 20 worsened.",
+    "limits": "Short solo excerpts and score-aligned labels. No DAW or real-time verification. No automatic correction.",
+    "next": "Test local peak refinement on fresh intervals. Set OSTF_MUSICNET to the paired assets and run python -m unittest test_onset_compare test_onset_timing in examples/sdk/audio-analysis."
+  },
   "multiRestEntry03": {
+    "verifiedCommit": "faef5807f045b9f597e2741aad087ff1be451233",
+    "receipt": "docs/releases/receipts/multi-rests-v0.3.0-rc.1.json",
     "branch": "develop",
     "base": "525baf459",
     "unit": "sdk/multi-rests",
@@ -16,7 +26,7 @@
       "check_note_entry.py against verified published 1.1.27 wheel, Windows AMD64 CPython 3.12.14. Repeated attacks at 480 and 7200. Seven bars split into 3 and 2 with a tied note."
     ],
     "limits": "One saved group per note, canonical SDK scores only. No DAW or rendering test. 0.2.0-rc.1 remains pending.",
-    "next": "python tools/release_units.py multi-rests 0.3.0-rc.1"
+    "next": "Await approval specific to the 0.3.0-rc.1 ZIP. Use the receipt command to reproduce it."
   },
   "singingVariantEdits": {
     "branch": "develop",

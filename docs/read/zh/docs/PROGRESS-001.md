@@ -819,4 +819,6 @@ Windows 上的 11 项 audio-analysis 测试通过。每次读取 317 帧和 1920
 
 Windows 上的 15 项 audio-analysis 测试通过。四段 MusicNet 独奏共 257 个标注，频谱法在 20 ms 内匹配 91 个，在 50 ms 内匹配 166 个，多检 52 个。编辑建议不变。
 
+Windows 上的 8 项 audio-analysis 起音测试通过。另两段 MusicNet 弦乐录音有 121 个标注，提前 20 ms 后在 20 ms 内匹配的数量从 19 增至 34。原有 60 对中 40 对改善，20 对变差。
+
 经批准从 3c28cec63 发布 Portable DSP 2026.12.20-rc.5 预览版。Windows x64 的 24 个响度表汇总值与 rc.3 一致。八组打击后静音的线程周期中位数下降 74% 到 81%。仍有超时。

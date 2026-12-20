@@ -1,4 +1,22 @@
 {
+  "新しい演奏区間で発音ごとの位置推定と固定補正を比較し、見逃しと余分な検出を測る。": {
+    "en": "Compare local attack refinement against the fixed shift on new passages and report missed and extra detections.",
+    "ja": "新しい演奏区間で発音ごとの位置推定と固定補正を比較し、見逃しと余分な検出を測る。",
+    "es": "Comparar el ajuste local de cada ataque con el desplazamiento fijo en otros pasajes y medir omisiones y detecciones adicionales.",
+    "zh": "在新片段上比较逐个起音定位与固定偏移，统计漏检和多检。"
+  },
+  "The audio-analysis timing study reports signed frame errors and tracks fixed pairs separately from re-matched detections. It does not adjust guides.": {
+    "en": "The audio-analysis timing study reports signed frame errors and tracks fixed pairs separately from re-matched detections. It does not adjust guides.",
+    "ja": "audio-analysisの時刻評価はフレーム単位で発音の早まりと遅れを返し、対応を固定した比較と再照合を区別する。編集候補は変更しない。",
+    "es": "El estudio temporal de audio-analysis mide el desfase en fotogramas y separa los pares fijos de los nuevos emparejamientos. No modifica las guías.",
+    "zh": "audio-analysis 时间评估以帧为单位报告提前和滞后，区分固定配对和重新匹配，不修改编辑建议。"
+  },
+  "audio-analysisの発音試験8件がWindowsで通過した。MusicNetの別の弦楽器録音2本で検出を20 ms早めると、注釈121件のうち20 ms以内の一致は19件から34件に増えた。元の対応60件では40件が改善し20件が悪化した。": {
+    "en": "Eight Windows audio-analysis onset tests passed. On two separate MusicNet string excerpts, shifting peaks 20 ms earlier raised matches within 20 ms from 19 to 34 of 121. Of 60 original pairs, 40 improved and 20 worsened.",
+    "ja": "audio-analysisの発音試験8件がWindowsで通過した。MusicNetの別の弦楽器録音2本で検出を20 ms早めると、注釈121件のうち20 ms以内の一致は19件から34件に増えた。元の対応60件では40件が改善し20件が悪化した。",
+    "es": "Pasaron ocho pruebas de ataques de audio-analysis en Windows. En dos nuevos pasajes de cuerda de MusicNet, adelantar 20 ms elevó las coincidencias a 20 ms de 19 a 34 sobre 121. De 60 pares originales, 40 mejoraron y 20 empeoraron.",
+    "zh": "Windows 上的 8 项 audio-analysis 起音测试通过。另两段 MusicNet 弦乐录音有 121 个标注，提前 20 ms 后在 20 ms 内匹配的数量从 19 增至 34。原有 60 对中 40 对改善，20 对变差。"
+  },
   "承認後に3c28cec63からPortable DSP 2026.12.20-rc.5をプレビュー公開した。Windows x64でメーターの集計値24件がrc.3と一致した。打音後の無音8条件でスレッドのCPUサイクル数の中央値が74〜81%低下した。処理時間の超過は残る。": {
     "en": "Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.",
     "ja": "承認後に3c28cec63からPortable DSP 2026.12.20-rc.5をプレビュー公開した。Windows x64でメーターの集計値24件がrc.3と一致した。打音後の無音8条件でスレッドのCPUサイクル数の中央値が74〜81%低下した。処理時間の超過は残る。",
