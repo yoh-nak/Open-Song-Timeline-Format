@@ -1,4 +1,12 @@
 {
+  "singingVowelLink": {
+    "branch": "develop",
+    "verifiedSource": "cb4f44445bcc9f52ec0525f902ea4d67f47aec49",
+    "scope": "examples/sdk/offline-singing/continuous.py --turn-balance v2, check_vowel_link.py and shared check_slow_clock.py endpoints. Optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. 80 ms Japanese vowel to Spanish tu. At gaps of 0, 1, 80 and 400 ticks, checkpoints and lower/mixed PCM after the vowel matched gain compensation off. Resumed slices matched at 0 and 1 ticks. Five register checks preserved the prior first 100 ms of the longer vowel and baseline states.",
+    "limits": "Eight gain comparisons plus eight old/new pairs unrated. No human intelligibility, external DAW or realtime assessment. Staged on E: while C: full.",
+    "next": "Check connected vowel-to-vowel transitions and short release crossfades where both resonator banks contribute."
+  },
   "singingTurnBalance": {
     "branch": "develop",
     "verifiedSource": "d8686f54764871a2d62049ec4567ca732557bc83",

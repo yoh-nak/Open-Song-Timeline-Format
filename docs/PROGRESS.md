@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · cb4f44445 · 「ぬ」から「tu」への音量補正の持ち越しを解消
+
+[試験と実測表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--turn-balance v2 は補正用の音量を母音内で追跡し、最後の28 msで元に戻す。連続発音の /t/ 以降の16ビットPCM最大差は旧版200→新版0。4間隔で後続の低声部・ミックス・保存状態が補正なしと一致。0・1 tickの区間再開、既存5音域の長い母音の冒頭100 ms、元の減速例の時刻検査を確認。比較8組と旧版比較8組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_link.py NEW_DIR` を母音同士の接続に拡張し、共鳴が重なる区間を調べる。
+
 ### 2026-12-21 · develop · d8686f547 · 音域別の基音補正
 
 [実測表と手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --turn-balance でMIDI 65の初期RMS差＋0.96→＋0.13 dB、20 msの倍音比差−2.75→−0.51 dB。MIDI 60では頂点の差が0.66セント増加。5音域3条件、位相、声部再利用、区間と全合成を照合。8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_turn_balance.py NEW_DIR` の上昇時間を延ばし、母音末尾と後続音節の音量・倍音を調べる。
