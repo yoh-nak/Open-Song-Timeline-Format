@@ -2,7 +2,7 @@
 import json
 
 import ostf_sdk as sdk
-from edit_rests import RestEdit, _checked, _regroup_changes, stage_rests, stage_reveal
+from edit_rests import RestEdit, _checked, _grouped_ticks, _regroup_changes, stage_rests, stage_reveal
 from multi_rests import inspect_rests, require
 
 
@@ -124,6 +124,10 @@ def stage_note_delete(source: bytes, report: dict, *, voice_id: str, note_id: st
         score["notation"]["events"] = [e for e in events if not (
             e["kind"] == "rest" and e["voiceId"] == voice_id and e["measureId"] in touched)]
     require(original == updated, "UNRELATED_CHANGE")
+    return _finish(source, flat, touched, regroup)
+
+
+def _finish(source, flat, touched, regroup):
     if regroup is not None:
         review = inspect_rests(flat, origin_tick=0)
         remove, add = _regroup_changes(review, regroup)
@@ -132,3 +136,70 @@ def stage_note_delete(source: bytes, report: dict, *, voice_id: str, note_id: st
             flat = stage_rests(flat, review, remove=remove, add=add).after
             sdk.read_notation_multi_measure_rests(flat)
     return RestEdit(source, flat)
+
+
+def _without_target(data, track, voice_id, note_id, touched, pitch, start, end):
+    """Project out only the editable attack, its fragments, ordinary ties and automatic rests."""
+    doc = json.loads(data)
+    notes = doc["tracks"][track]["clips"][0]["notes"]
+    expected = dict(id=note_id, start=start, duration=end-start, pitch=pitch)
+    require(notes.count(expected) == 1, "PLAYBACK_MISMATCH")
+    notes.remove(expected)
+    n = doc["notation"]
+    fragments = {e["id"] for e in n["events"] if e["voiceId"] == voice_id and e["kind"] == "note"
+                 and "grace" not in e and e["id"].rsplit(":", 1)[0] == "event:" + note_id}
+    require(fragments, "MISSING_WRITTEN_NOTE")
+    n["events"] = [e for e in n["events"] if e["id"] not in fragments and not (
+        e["kind"] == "rest" and e["voiceId"] == voice_id and e["measureId"] in touched
+        and e["id"].startswith(("rest:", "lower-voice:rest:")))]
+    n["spans"] = [s for s in n["spans"] if not (
+        s["kind"] == "tie" and not s["id"].startswith(("split:", "splitd:"))
+        and s["start"].get("eventId") in fragments and s["end"].get("eventId") in fragments)]
+    return doc
+
+
+def stage_note_change(source: bytes, report: dict, *, voice_id: str, note_id: str,
+                      pitch: int | None = None, end_tick_exclusive: int | None = None,
+                      regroup: list[str] | None = None) -> RestEdit:
+    """Repitch or resize one attack in place, including the required display changes."""
+    require(sdk.SDK_VERSION == "1.1.27", "UNSUPPORTED_SDK")
+    doc, checked = _checked(source, report)
+    rows = checked["measures"]
+    require(rows[0]["startTick"] == 0, "UNSUPPORTED_ORIGIN")
+    sdk.read_notation_multi_measure_rests(source)
+    n = doc["notation"]
+    voices = [v["id"] for v in n["voices"]]
+    require(voice_id in voices, "UNKNOWN_VOICE")
+    require(isinstance(note_id, str) and note_id, "INVALID_NOTE_ID")
+    track = voices.index(voice_id)
+    lines = _lines(doc)
+    line = lines[track]
+    note = next((a for a in line if a.id == note_id), None)
+    require(note is not None, "NOTE_NOT_IN_VOICE")
+    start, old_end = note.start_tick, note.end_tick_exclusive
+    end = old_end if end_tick_exclusive is None else end_tick_exclusive
+    pitch = note.pitch if pitch is None else pitch
+    require(type(pitch) is int and 0 <= pitch <= 127, "INVALID_PITCH")
+    require(type(end) is int and start < end <= rows[-1]["endTickExclusive"], "INVALID_TICKS")
+    require((note.pitch, old_end) != (pitch, end), "UNCHANGED_NOTE")
+    for other in line:
+        if other.id == note_id:
+            continue
+        if other.start_tick == start:
+            require(end == old_end, "CHORD_DURATION")
+            require(other.pitch != pitch, "DUPLICATE_PITCH")
+        else:
+            require(other.end_tick_exclusive <= start or end <= other.start_tick, "NOTE_OVERLAP")
+    for m in rows:
+        if old_end <= m["startTick"] < end:
+            require(not {"REPEAT", "VISIT_EDGE", "NAVIGATION"}.intersection(m["cutBefore"]),
+                    "PLAYBACK_BOUNDARY")
+    touched = {m["measureId"] for m in rows
+               if m["startTick"] < max(old_end, end) and m["endTickExclusive"] > start}
+    expose = _grouped_ticks(checked, start, end)
+    opened = stage_reveal(source, checked, expose).after if expose else source
+    line[line.index(note)] = sdk.CoreNotePlacement(note_id, start, end, pitch)
+    after = _rebuild(n, lines, opened)
+    require(_without_target(opened, track, voice_id, note_id, touched, note.pitch, start, old_end) ==
+            _without_target(after, track, voice_id, note_id, touched, pitch, start, end), "UNRELATED_CHANGE")
+    return _finish(source, after, touched, regroup)

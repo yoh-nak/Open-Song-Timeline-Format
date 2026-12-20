@@ -14,6 +14,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Desplegar por Source Tick y modificar una nota](../../../../sdk/multi-rests/README.md#change) · Candidato 0.5.0-rc.1. La herramienta independiente despliega los compases agrupados que toca la selección. El ejemplo con el SDK de Python 1.1.27 cambia la altura y la duración sin mover el inicio. Al prolongar la voz inferior se añade una ligadura de prolongación y quedan dos compases agrupados. Sin prueba en una DAW.
+
 [Reagrupar y borrar](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1. Con el SDK 1.1.27 quedaron dos grupos de dos compases alrededor de la voz restante. Al borrar la última nota se agruparon cinco compases. Deshacer restauró el original. Sin prueba en DAW. [GitHub · multi-rests-v0.4.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.4.0-rc.1) · [ZIP · 36,277 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.4.0-rc.1/multi-rests-0.4.0-rc.1-58fd33e55901.zip)
 
 [Abrir compases e insertar una nota](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1. Apertura independiente y ejemplo con SDK 1.1.27. Una nota ligada dejó grupos de tres y dos compases. Deshacer recuperó el original. Sin prueba en DAW.

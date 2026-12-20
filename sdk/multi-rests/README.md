@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.4.0-rc.1
+# OSTF multi-rests 0.5.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[Source Tick での小節展開と音符の変更](#change) · 0.5.0-rc.1 候補。単体で指定区間と重なる長休符の小節を展開できます。公開 Python SDK 1.1.27 を使う参照例では、開始位置を保ったまま音高と長さを変更できます。下声の音を伸ばすとタイが付き、後ろの2小節は長休符のままです。実際のDAWでは未検証です。
 
 [選択範囲の再グループ化と音符削除](#delete)を0.4で追加しました。全声部が休む区間を選択範囲内でまとめ直し、拍子変更や反復で区切ります。既存の長休符の一部だけを選んだ場合は範囲を広げてください。公開Python SDK 1.1.27を使う参照例では、履歴がなくても声部と音符のIDで1音を削除できます。削除だけなら元の区切りを保ち、範囲を指定した場合だけ再グループ化します。入力音に付いた強弱記号を失う場合は編集を拒否します。
 
@@ -22,6 +24,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Reveal by Source Tick and change a note](#change) · 0.5.0-rc.1 candidate. The standalone tool reveals grouped bars in a selection. The Python SDK 1.1.27 example changes pitch and duration at a fixed onset. Extending the lower note adds one tie and leaves two bars grouped. No DAW tested.
+
 Version 0.4 adds [selection regrouping and note deletion](#delete). Regroup silent runs across all voices inside the selection, splitting at meter and repeat boundaries. Include the whole of each touched group. The optional Python SDK 1.1.27 example deletes one attack by voice and note ID without prior history. Existing boundaries stay intact unless a regroup range is given. A dependent dynamic prevents deletion.
 
 The 0.3 [bar reveal and note entry](#entry) operation exposes only selected measures. Remaining runs of at least two bars stay grouped. A single bar shows its full rest. Reveal works independently. The optional note-entry example uses the published Python SDK 1.1.27 and a half-open Source Tick interval. Undo restores the entire original in one step.
@@ -37,6 +41,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Desplegar por Source Tick y modificar una nota](#change) · Candidato 0.5.0-rc.1. La herramienta independiente despliega los compases agrupados que toca la selección. El ejemplo con el SDK de Python 1.1.27 cambia la altura y la duración sin mover el inicio. Al prolongar la voz inferior se añade una ligadura de prolongación y quedan dos compases agrupados. Sin prueba en una DAW.
+
 La versión 0.4 añade [reagrupación y borrado de notas](#delete). Agrupa silencios de todas las voces solo dentro de la selección y separa cambios de compás y repeticiones. Incluya los grupos completos. El ejemplo con Python SDK 1.1.27 elimina una nota por voz e identificador sin historial. Solo reagrupa si se indica un intervalo. Una dinámica vinculada impide borrar la nota.
 
 La [apertura e inserción de notas](#entry) de 0.3 separa los compases elegidos. Conserva grupos de dos o más y deja el silencio normal en un compás aislado. La apertura es independiente. El ejemplo de inserción requiere el SDK de Python 1.1.27 y usa ticks de origen con fin excluido. Una sola acción deshace ambos cambios.
@@ -51,6 +57,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[按 Source Tick 展开小节并修改音符](#change) · 0.5.0-rc.1 候选版。独立工具可展开与选区相交的多小节休止符所涵盖的小节。Python SDK 1.1.27 示例可在保持起点的同时更改音高和时值。延长低声部音符后会添加一条延音线，后两个小节仍合并显示。尚未在实际 DAW 中测试。
 
 0.4 版新增[选区重新分组和删除音符](#delete)。仅在选区内合并所有声部都休止的区间，遇到拍号变化或反复边界时分开。选区必须完整包含所涉及的旧分组。使用 Python SDK 1.1.27 的示例可在没有历史记录时按声部和音符 ID 删除单个音符。默认保留原分组，只有指定范围才重新分组。存在关联力度记号时拒绝删除。
 
@@ -272,3 +280,53 @@ Undo twice         r    r   C5/G2   r    r
 ~~~
 
 The two-voice test explicitly regroups all five bars after each deletion. The same suite checks a single chord member, a tied attack across two bars, a repeated passage and a protected dynamic. Windows x64 CPython 3.12.14 only. The standalone editor has no SDK dependency. Note deletion uses the optional released SDK 1.1.27 operations listed above. No new SDK export, wire format, DAW host test or release of the earlier candidates is implied.
+
+<a id="change"></a>
+## Reveal by time and edit a sounding note · 0.5.0-rc.1
+
+The earlier ID-based operations remain available. For a timeline selection use
+**stage_reveal_ticks(source: bytes, report: dict, start_tick: int, end_tick_exclusive: int) -> RestEdit**.
+The CLI accepts only report and revealTicks together, for example an array [10080, 12960] for revealTicks.
+The interval uses written Source Tick before repeats. It must be nonempty and within the score (INVALID_TICKS).
+Only intersecting saved groups are edited (NO_GROUP_IN_RANGE if none). A single remaining bar displays its original rest.
+
+~~~python
+from pathlib import Path
+from edit_rests import stage_reveal_ticks
+from multi_rests import inspect_rests
+src = Path("preview.ostf").read_bytes()
+report = inspect_rests(src, origin_tick=0)
+edit = stage_reveal_ticks(src, report, 10080, 12960)
+assert inspect_rests(edit.after, origin_tick=0)["saved"][-1]["measureIds"] == ["bar:9", "bar:10"]
+assert edit.undo(edit.after) == src
+~~~
+
+Optional [host example](note_entry.py) using the same one-part SDK 1.1.27 subset as note entry at origin 0.
+**stage_note_change(source: bytes, report: dict, *, voice_id: str, note_id: str, pitch: int | None = None, end_tick_exclusive: int | None = None, regroup: list[str] | None = None) -> RestEdit**.
+Pass the Core ID and voice. Omitted values retain the old pitch or end.
+Use a MIDI pitch from 0 to 127 and an absolute end after the onset on the SDK grid.
+Shortening leaves newly silent bars separate unless you supply the full selection of measure IDs for regrouping.
+
+~~~py
+from pathlib import Path
+from note_entry import stage_note_change
+from multi_rests import inspect_rests
+src = Path("preview.ostf").read_bytes()
+edit = stage_note_change(src, inspect_rests(src, origin_tick=0),
+    voice_id="lower-voice", note_id="low", pitch=50, end_tick_exclusive=12000)
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+~~~text
+Source Tick    10080       11520       12960       14400       15840
+bar ID             7           8           9          10
+before         | C3        |[            3                       ]|
+after          | D3      ~ | D3  rest  |[           2            ]|
+Core low       [10080, 12000)   one attack / 発音は1回
+~~~
+
+Reject unchanged edits (UNCHANGED_NOTE), invalid pitch or time (INVALID_PITCH, INVALID_TICKS),
+conflicts within one voice (NOTE_OVERLAP, DUPLICATE_PITCH, CHORD_DURATION) and extensions across repeat or navigation cuts (PLAYBACK_BOUNDARY).
+Refresh a stale report (STALE_SOURCE). SDK grid errors raise SdkError. Unrelated rewrites fail with UNRELATED_CHANGE.
+The example changes Core and notation together. Display alone uses the D6-113 preview rules above.
+No change to published OSTF 6.0.0 or SDK exports.

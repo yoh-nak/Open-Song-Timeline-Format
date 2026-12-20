@@ -8,6 +8,27 @@
     "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
     "next": "python check.py --advance advance.csv then verify source recovery for feedback delay."
   },
+  "multiRestChange05": {
+    "verifiedCommit": "5c0d2e4dbb24ba6c9c601428932d8b4392cec516",
+    "receipt": "docs/releases/receipts/multi-rests-v0.5.0-rc.1.json",
+    "branch": "develop",
+    "base": "91defc138",
+    "unit": "sdk/multi-rests",
+    "version": "0.5.0-rc.1",
+    "scope": "edit_rests.py Source Tick reveal and note_entry.py pitch/end example, D6-113 preview only. No SDK export or normative change.",
+    "preflight": {
+      "outputFree": 1153331200,
+      "tempFree": 1153331200,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py OSTF/MusicXML round trips",
+      "check_edits.py CLI and tick bounds",
+      "check_note_entry.py published 1.1.27 wheel, one attack, tie, exact undo, dynamics and repeat boundary"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
+    "next": "Await separate approval for 0.5.0-rc.1. Reproduce with the receipt command."
+  },
   "singingFractionalClock": {
     "branch": "develop",
     "verifiedCommit": "96f4294a72196f8caef89441832d3228882c13be",

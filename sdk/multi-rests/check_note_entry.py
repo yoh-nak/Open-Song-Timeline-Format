@@ -4,7 +4,8 @@ from pathlib import Path
 
 import ostf_sdk as sdk
 from check_edits import read, rejected
-from note_entry import stage_note_entry, stage_note_delete
+from edit_rests import stage_reveal_ticks
+from note_entry import stage_note_entry, stage_note_delete, stage_note_change
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -93,6 +94,35 @@ def check():
     assert bass_only.undo(silent.undo(silent.after)) == dual
     marked = sdk.stage_notation_marks(middle.after, [("inserted", "p")], []).copy_bytes()
     rejected("DEPENDENT_NOTATION", lambda: erase(marked))
+    def change(data, key="low", voice="lower-voice", **kwargs):
+        return stage_note_change(data, read(data), voice_id=voice, note_id=key, **kwargs)
+
+    longer = change(source, pitch=50, end_tick_exclusive=12000)
+    updated = json.loads(longer.after)
+    assert updated["performancePlans"] == original["performancePlans"]
+    assert updated["tracks"][1]["clips"][0]["notes"] == [
+        dict(id="low", start=10080, duration=1920, pitch=50)]
+    assert len([s for s in updated["notation"]["spans"] if s["kind"] == "tie"]) == 1
+    assert sdk.read_notation_multi_measure_rests(longer.after) == ((1, 3), (3, 5), (5, 7), (9, 11))
+    assert longer.undo(longer.after) == source and longer.redo(source) == longer.after
+    assert change(longer.after, pitch=48, end_tick_exclusive=11520,
+                  regroup=[f"bar:{i}" for i in range(7, 11)]).after == source
+    repitched = change(marked, "inserted", pitch=56)
+    assert json.loads(repitched.after)["notation"]["marks"] == json.loads(marked)["notation"]["marks"]
+    assert repitched.undo(repitched.after) == marked
+    assert change(longer.after, end_tick_exclusive=11520).after == change(
+        stage_reveal_ticks(source, read(source), 11520, 12000).after, pitch=50).after
+    assert change(chord, "a", "voice", pitch=62).after != chord
+    rejected("DUPLICATE_PITCH", lambda: change(chord, "a", "voice", pitch=64))
+    rejected("CHORD_DURATION", lambda: change(chord, "a", "voice", end_tick_exclusive=960))
+    rejected("PLAYBACK_BOUNDARY", lambda: change(repeated.after, "inserted", "voice", end_tick_exclusive=7440))
+    rejected("NOTE_OVERLAP", lambda: change(middle.after, end_tick_exclusive=13200))
+    rejected("INVALID_PITCH", lambda: change(source, pitch=True))
+    rejected("INVALID_TICKS", lambda: change(source, end_tick_exclusive=10080))
+    rejected("UNCHANGED_NOTE", lambda: change(source, pitch=48))
+    rejected("STALE_SOURCE", lambda: stage_note_change(source, read(longer.after),
+             voice_id="lower-voice", note_id="low", pitch=60))
+    print("Change: resize, repitch, tie, regroup, protected boundaries and undo passed.")
     print("Delete: tied and repeated notes, chords, two voices, protected dynamics and exact undo passed.")
     print("SDK", sdk.SDK_VERSION, "entry and undo passed. Repeat attacks", attacks,
           "tied note leaves groups", sdk.read_notation_multi_measure_rests(tied.after))

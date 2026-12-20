@@ -138,6 +138,24 @@ def stage_reveal(source: bytes, report: dict, measure_ids: list[str]) -> RestEdi
     return stage_rests(source, report, remove=remove, add=add)
 
 
+def _grouped_ticks(report, start_tick, end_tick_exclusive):
+    measures = report["measures"]
+    require(type(start_tick) is int and type(end_tick_exclusive) is int and
+            measures[0]["startTick"] <= start_tick < end_tick_exclusive <= measures[-1]["endTickExclusive"],
+            "INVALID_TICKS")
+    grouped = {key for g in report["saved"] for key in g["measureIds"]}
+    return [m["measureId"] for m in measures if m["measureId"] in grouped
+            and m["startTick"] < end_tick_exclusive and m["endTickExclusive"] > start_tick]
+
+
+def stage_reveal_ticks(source: bytes, report: dict, start_tick: int, end_tick_exclusive: int) -> RestEdit:
+    """Reveal grouped bars intersecting a half-open interval on the written Source Tick clock."""
+    _, checked = _checked(source, report)
+    ids = _grouped_ticks(checked, start_tick, end_tick_exclusive)
+    require(ids, "NO_GROUP_IN_RANGE")
+    return stage_reveal(source, checked, ids)
+
+
 def _regroup_changes(report, measure_ids):
     rows = report["measures"]
     order = {m["measureId"]: i for i, m in enumerate(rows)}
@@ -239,7 +257,12 @@ if __name__ == "__main__":
         request = json.loads(raw, object_pairs_hook=unique)
         require(isinstance(request, dict) and "report" in request, "INVALID_REQUEST")
         source = sys.stdin.buffer.read(LIMIT+1)
-        if "regroup" in request:
+        if "revealTicks" in request:
+            ticks = request["revealTicks"]
+            require(set(request) == {"report", "revealTicks"} and isinstance(ticks, list)
+                    and len(ticks) == 2, "INVALID_REQUEST")
+            edit = stage_reveal_ticks(source, request["report"], *ticks)
+        elif "regroup" in request:
             require(set(request) == {"report", "regroup"}, "INVALID_REQUEST")
             edit = stage_regroup(source, request["report"], request["regroup"])
         elif "reveal" in request:

@@ -48,6 +48,8 @@
 
 [共通手順](../examples/sdk/tool-session/README.md#ja) · 1b6b146d6。Windowsで作業ツリーと公開SDK 1.1.27の隔離環境の各11件が通過。試聴の3能力、選択変更、別接続の保存、ロールバック、既存2テイク保持、採用変更、再接続後のUndoを確認した。最初の隔離実行で不足したsaxesとxmlcharsはロック版を照合して同梱せず一時コピーした。成功時の一時ファイル6,240,588バイトを削除。次は python examples/sdk/tool-session/replay.py SDK_ASSETS 後に実DAWで発見・音源出力を測る。
 
+[Source Tick での小節展開と音符の変更](../sdk/multi-rests/README.md#change) · 0.5.0-rc.1 候補。単体で指定区間と重なる長休符の小節を展開できます。公開 Python SDK 1.1.27 を使う参照例では、開始位置を保ったまま音高と長さを変更できます。下声の音を伸ばすとタイが付き、後ろの2小節は長休符のままです。実際のDAWでは未検証です。
+
 [複小節休符の再グループ化と音符削除](../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1。公開SDK 1.1.27の参照例で2声の片方を削除すると2小節ずつの長休符が残り、もう片方の削除後に5小節をまとめた。取り消しで原本と一致。実DAW未検証。 [GitHub · multi-rests-v0.4.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.4.0-rc.1) · [ZIP · 36,277 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.4.0-rc.1/multi-rests-0.4.0-rc.1-58fd33e55901.zip)
 
 [複小節休符の部分展開と音符入力](../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1。展開は単体で実行。公開SDK 1.1.27を使う参照例では、7小節の途中にタイを伴う1音を入力し、前後に3小節と2小節の長休符を残して原本に戻せた。実DAW未検証。

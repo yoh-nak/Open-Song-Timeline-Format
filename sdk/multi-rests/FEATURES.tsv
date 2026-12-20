@@ -11,3 +11,5 @@ Enter note in saved group	Reference example	stage_note_entry 0.3, requires OSTF 
 Repeat and piano entry checks	Reference example	check_note_entry.py with SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14, no DAW	Example	check_note_entry.py
 Selection regrouping	Independent source	stage_regroup and edit_rests.py CLI 0.4	Windows x64 build 22621	CPython 3.12.14 isolated CLI, no DAW	Preview	edit_rests.py
 Delete a note and optionally regroup	Reference example	stage_note_delete 0.4, public OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	note_entry.py
+Reveal by Source Tick	Independent source	stage_reveal_ticks and edit_rests.py CLI 0.5	Windows x64 build 22621	CPython 3.12.14 isolated CLI, no DAW	Preview	edit_rests.py
+Change pitch or duration	Reference example	stage_note_change 0.5, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	note_entry.py
