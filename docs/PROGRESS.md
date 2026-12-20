@@ -19428,3 +19428,7 @@ Portable DSP rc.5の例0b631908bで30秒の反復音をオフライン測定。3
 基準 5bab341b452ea0f13515c4bdf339f730f25eb514。[推定と実測](../examples/sdk/keys-recovery/README.md#timed-replay) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で clock_recovery.exe --release-probe と --refill を実行。過去 3297 件は開始時に空 20 件。新規 12 試行の再開後 576960 ステレオフレームが完全一致。通常 575 件では描画中の正から 0 への変化はなく、待機対照 6 回のうち 5 回で確認。python -B timed_replay.py、refill.py と unittest 31 件通過。無音試験でバッファ取得後の枯渇と可聴出力は未検証。次は --release-probe で GetBuffer と ReleaseBuffer の所要時間を分けて測る。
 
 Portable DSP rc.5の例884427fb8で左右に交互に返る125 msの反復音を44.1/48 kHzで両方向6回照合。48 kHzで4秒分の無音と残響のメーター入力は中央値で4400万、4350万サイクル。17件通過。
+
+### 2026-12-21 · develop · Keys の WASAPI 受け渡し
+
+基準 d063dd2012373c2e78d7e5f13122f9d013ece937。[計測手順と記録](../examples/sdk/keys-recovery/README.md#handoff) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で save_host、clock_recovery の --handoff と --release-probe を実行。12 試行で転送元 569760 ステレオフレーム一致。1111 回の取得・転送・解放合計はパケット長以内。対照で ReleaseBuffer が 9.4988 ms の例があり、通常時は描画込みで末尾 80 フレームの 1 回だけパケット長を超えた。python -B handoff.py、timed_replay.py と unittest 34 件通過。無音出力で OS 内部の原因や音切れは未確認。次は --handoff の連続時間を延ばし、解放時間の外れ値の頻度を調べる。

@@ -526,3 +526,46 @@ flowchart LR
 **Español** · Se parte de la reserva medida antes de cada entrega, sin precarga. A 48000 fotogramas/s se distinguen cola ya vacía, agotamiento exacto, retraso y margen positivo. Los registros anteriores hasta E tenían 20 colas ya vacías y 3277 entregas con margen. Ahora se mide de B a D. De seis pausas tras la síntesis, cinco agotaron la cola y una dejó 480 fotogramas. Otra entrega empezó con la cola vacía. Las 1137 clasificaciones coincidieron con la segunda lectura y los 576960 fotogramas estéreo fueron idénticos. No se verificó una pérdida audible ni el intervalo posterior a D.
 
 **简体中文** · 每次补充以实测余量为起点，排除预填。按每秒 48000 帧区分开始时已空、恰好耗尽、超时和仍有余量。以前测至 E 的记录中，20 次开始时已空，3277 次仍有余量。新试验测量 B 至 D。渲染后人为等待 6 次，5 次余量归零，1 次剩余 480 帧。另有一次补充开始时已空。1137 次分类与第二次读取一致，576960 个立体声帧完全吻合。未验证实际可听中断或 D 之后的情况。
+
+<a id="handoff"></a>
+## WASAPI buffer handoff
+
+[Measured packets](handoff.tsv) · [Analysis](handoff.py) · [Tests](test_handoff.py) · [Pre-write probe](#timed-replay)
+
+Use the Windows build and saved fixtures above. Run the first command in the build directory in cmd.exe. Set BUILD to that directory and run the remaining commands from the source directory. The first command overwrites new-handoff.tsv.
+
+```bat
+clock_recovery.exe --handoff > new-handoff.tsv
+python -B handoff.py "%BUILD%\new-handoff.tsv"
+python -B handoff.py
+python -B -m unittest discover -p "test_*.py"
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · shared WASAPI float32 stereo · 48000 Hz · DSP ≤480 frames · 3 runs per row · elapsed µs median / nearest-rank p99 / max
+
+```mermaid
+flowchart LR
+ A[Keys render] --> B[Optional control delay]
+ B --> C[Read padding and stream position]
+ C --> D[GetBuffer]
+ D --> E[Interleave left and right]
+ E --> F[ReleaseBuffer SILENT]
+ F --> G[Read stream position and padding]
+```
+
+|Queue frames|Mode|Refills|A · DSP|D · GetBuffer|E · Copy|F · ReleaseBuffer|D–F total|
+|---:|---|---:|---|---|---|---|---|
+|1440|Normal|288|132.9 / 3802.8 / 4410.5|0.6 / 1.2 / 1.3|0.4 / 0.9 / 26.3|1.2 / 22 / 43.4|2.3 / 23.2 / 70.3|
+|2880|Normal|283|132.7 / 1146.5 / 8077|0.6 / 1.3 / 72.6|0.4 / 1 / 77|1.2 / 2 / 2.1|2.4 / 3.8 / 79.7|
+|1440|Blocked|281|132.5 / 942.6 / 1132.6|0.6 / 1 / 7.6|0.4 / 1.7 / 6.9|1.2 / 7.9 / 9498.8|2.2 / 16.5 / 9499.9|
+|2880|Blocked|259|133.1 / 1190.2 / 2910|0.6 / 1.1 / 26.5|0.4 / 2.7 / 21.4|1.2 / 7.3 / 165.4|2.3 / 23.7 / 166.4|
+
+**日本語**　初回充填を除き、D～F の合計は補充ごとに求めます。各列の最大値は別々の観測です。対照は前の試験と同じく描画後に 1 回だけ 35 ms 待ちます。全 1111 回で D～F はパケット長相当の時間内でした。通常 571 回では前後の残量はすべて正でした。描画から解放までの submit_ns がパケット長相当を超えた通常例は曲末の 80 フレームだけで、4.7151 ms を要し、開始時に 960 フレーム残っていました。
+
+対照の曲位置 49840 では、その回に待機を入れず ReleaseBuffer に 9.4988 ms を要しました。480 フレームを追加して前後の残量はともに 960、ストリーム位置は 457 フレーム進みました。逐次照会で OS 待ちや計測負荷も含むため、原因や音切れは断定できません。12 試行の再開後 569760 ステレオフレームが許容差 0 で一致しました。比較対象は転送元のメモリで、デバイスには無音を指定しています。
+
+**English** · Exclude prefill and sum D–F per refill. Each control sleeps once for 35 ms after rendering. No handoff exceeded its packet duration. All 571 normal refills had positive padding at both readings. One normal 80-frame tail took 4.7151 ms including rendering with 960 frames queued. In a control, ReleaseBuffer took 9.4988 ms on a packet without injected sleep. Both readings showed 960 frames despite adding 480, and stream position advanced 457 frames. All 569760 source stereo frames matched exactly. Silent delivery and sequential elapsed-time readings cannot identify the OS cause or establish audible dropouts.
+
+**Español** · Se excluye la precarga y se suma D–F por entrega. Cada control espera 35 ms una vez tras la síntesis. Ninguna transferencia superó la duración del paquete. Las 571 entregas normales conservaron datos en ambas lecturas. El último paquete de 80 fotogramas tardó 4.7151 ms con síntesis y 960 en cola. En un control, ReleaseBuffer tardó 9.4988 ms sin pausa en ese paquete. La cola marcó 960 antes y después de añadir 480 y el flujo avanzó 457. Coincidieron los 569760 fotogramas estéreo de origen. La salida silenciosa y las lecturas sucesivas no determinan la causa ni los cortes audibles.
+
+**简体中文** · 排除预填，逐次计算 D–F 总耗时。每组对照在渲染后人为等待一次 35 毫秒。全部传输耗时均未超过包时长。571 次正常补充的前后余量均为正。一次末尾 80 帧含渲染耗时 4.7151 毫秒，开始时余量为 960 帧。对照中一次未人为等待的 ReleaseBuffer 耗时 9.4988 毫秒。增加 480 帧后余量仍为 960 帧，流位置推进 457 帧。源内存的 569760 个立体声帧完全一致。静音输出和顺序读数不能确定系统原因或可听中断。

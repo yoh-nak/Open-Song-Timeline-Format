@@ -25,16 +25,16 @@ def budget(queued, duration_ns):
     return ("late" if margin < 0 else "covered"), margin
 
 
-def load(path):
+def load(path, fields=FIELDS):
     with Path(path).open(encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source, delimiter="\t")
-        if next(reader, None) != FIELDS:
+        if next(reader, None) != fields:
             raise ValueError("unexpected release-probe header")
         rows = []
         for line in reader:
-            if len(line) != len(FIELDS):
+            if len(line) != len(fields):
                 raise ValueError("invalid field count")
-            rows.append({k: v if k == "mode" else int(v) for k, v in zip(FIELDS, line)})
+            rows.append({k: v if k == "mode" else int(v) for k, v in zip(fields, line)})
     runs = []
     for p in rows:
         if not p["packet"]:

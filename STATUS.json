@@ -1237,6 +1237,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysHandoff": {
+    "branch": "develop",
+    "base": "d063dd2012373c2e78d7e5f13122f9d013ece937",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --handoff and handoff.py",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "checks": "Windows 11 x64, 48 kHz, DSP up to 480, queues 1440/2880. 12 silent trials, 569760 matching stereo frames. 1111 handoffs within packet duration. One 80-frame normal tail exceeded packet duration including DSP. 34 tests passed.",
+    "limits": "Sequential elapsed-time measurements. Source memory only, no loopback, OS cause or DAW qualification.",
+    "next": "Repeat long control and ordinary runs to assess the frequency of long ReleaseBuffer calls."
+  },
   "keysTimedReplay": {
     "branch": "develop",
     "base": "5bab341b452ea0f13515c4bdf339f730f25eb514",
