@@ -3935,3 +3935,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys device-frame pairs](../examples/sdk/keys-recovery/README.md#frame-pairs) adds a silent Windows timing comparison to the independent 0.26.0-rc.1 host. Four of 32 complete pairs matched device advance, queue padding and resume frame. One incomplete run was excluded. No SDK, package or default change.
 
 [Feedback stage replay](../examples/sdk/effects-host/README.md#en) checks gained samples, feedback and meter history over five rotations. Offline results do not establish device deadlines.
+
+[Keys offline queue replay](../examples/sdk/keys-recovery/README.md#queue-replay) uses identical recorded removals for two independent host policies against Keys 0.26.0-rc.1. Both matched the reference waveform across 30 histories. Additional demand is modeled only. No SDK, default or distribution change.

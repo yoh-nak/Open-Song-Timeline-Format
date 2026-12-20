@@ -435,3 +435,53 @@ flowchart LR
 **Español** · Un temporizador independiente solicita lecturas cada 0.5 ms desde la posición tras Start sin consumir el aviso. Se exige el objetivo antes y después de consultar la cola, la misma reserva parcial y la misma posición de reanudación. Una diferencia negativa favorece el llenado inmediato. Se excluyó A tras 25 pruebas porque 11520 fotogramas superaron el límite de 8192. De 32 pares, 21 pasaron el objetivo, 6 diferían en la cola y 1 en la reanudación. El llenado inmediato fue más rápido en 2 de 4 pares válidos. Coincidieron 3040640 fotogramas estéreo y 1510240 en la regresión. La prueba silenciosa no mide la latencia audible. Se conserva el comportamiento predeterminado.
 
 **简体中文** · 以 Start 返回后的设备位置为起点，独立定时器每 0.5 毫秒请求查询，保留首次通知。查询余量前后必须均命中目标，两次试验的非空非满余量及曲目恢复帧也须相同。负差值表示立即补充较快。A 完成 25 次后因间隔 11520 帧超过上限 8192 帧而停止，整份记录不参与比较。32 组中 21 组超过目标，6 组余量不同，1 组恢复位置不同。4 组符合条件，其中 2 组立即补充较快。3040640 个立体声帧完全一致，另有 1510240 帧通过回归。静音试验不衡量实际发声延迟，默认行为不变。
+
+<a id="queue-replay"></a>
+## Offline queue replay
+
+[Trace model](queue_replay.py) · [C++ stereo check](queue_replay.cpp) · [Tests](test_queue_replay.py) · [Full histories](#wait-position) · [Initial checks](#early-refill) · [Frame targets](#frame-pairs)
+
+Windows 11 x64 · MSVC 2022 /O2 · public Keys 0.26.0-rc.1 · 48000 Hz · stereo · DSP ≤480 frames · exact comparison
+
+Run in the source directory with an existing build directory as described above. Replace the path in the first line. The build directory needs fixture.hpp, timeline.hpp, the public headers and save_host.cpp. Use cmd.exe in the x64 developer prompt. This overwrites test outputs in the build directory.
+
+```bat
+set "BUILD=C:\path\to\keys-build"
+python -B -m unittest test_queue_replay
+python -B queue_replay.py "%BUILD%\queue.txt"
+copy /y queue_replay.cpp "%BUILD%\"
+pushd "%BUILD%"
+cl /nologo /EHsc /std:c++17 /W4 /O2 save_host.cpp && save_host.exe
+cl /nologo /EHsc /std:c++17 /W4 /O2 queue_replay.cpp && queue_replay.exe
+popd
+```
+
+```mermaid
+flowchart LR
+ A[Recorded queue removals] --> B[Wait for first event]
+ A --> C[Fill free space once]
+ B --> D[Render packet sequence from saved state and MIDI]
+ C --> D
+ D --> E[Compare both channels with original.f32]
+```
+
+|Queue frames|Full histories|Earlier writes|Different packet sizes|Empty before writes, wait / fill|
+|---:|---:|---:|---:|---:|
+|1440|18|1|0|15 / 15|
+|2880|12|1|0|6 / 6|
+
+**日本語**　wake-a～d と wake-regression の全 30 履歴で、直前の補充後から次の照会までと、各待機中の残量減少を両方式に同じ順で与えます。通知待ち側は記録の全書き込み位置と長さを照合します。即時補充側は最初の待機前に空き容量を 1 回埋め、以後は通知ごとに補充します。意図的な停止と曲末の排出も再現します。初回充填後の各書き込み直前に残量 0 を数えます。即時補充が先行した 2 件も分割は同じでした。各方式 1402080、合計 2804160 ステレオフレームで許容差と最大絶対誤差は 0 でした。
+
+別に early、early-check、paired-b、paired-c の wait 行だけを使い、初回通知までの 64 件を比較しました。確認時点で 18 件は空、36 件は一部に空き、10 件は満杯でした。下表は初回確認後に補充が瞬時に完了すると仮定し、通知直後の補充前までに追加の消費要求があった場合の試算です。要求が残量に等しい場合は残量 0 でも不足 0 です。空になった後の実際の要求量はログから復元できず、未充足フレーム数は可聴音切れの実測値ではありません。既定方式は変更しません。
+
+|Assumed extra demand per first wait, frames|Zero after wait, wait / fill|Unserved model frames, wait / fill|
+|---:|---:|---:|
+|0|18 / 0|0 / 0|
+|480|28 / 0|8640 / 0|
+|960|41 / 4|22080 / 0|
+
+**English** · Both policies receive identical recorded queue removals across 30 complete histories. Two earlier writes changed no packet sizes. Both had 21 empty observations before writes and matched all 2804160 stereo frames exactly in total. The separate 64 first waits include 18 queues already empty at the decision. The second table assumes instantaneous submission and extra demand before the first notification refill. Exact exhaustion leaves zero unmet demand. Demand after an empty queue is unknown. No audible dropout or deadline claim.
+
+**Español** · Ambas políticas reciben las mismas retiradas en 30 historiales completos. Dos entregas anticipadas no cambiaron los tamaños. Ambas registraron 21 colas vacías antes de escribir y coincidieron exactamente los 2804160 fotogramas estéreo en total. En otras 64 esperas iniciales, 18 colas ya estaban vacías. La segunda tabla supone entrega instantánea y demanda adicional antes de rellenar al recibir el aviso. Agotar exactamente la cola no deja demanda pendiente. No se conoce la demanda real posterior ni se verificaron cortes audibles o plazos.
+
+**简体中文** · 两种策略按相同顺序重放 30 份完整记录的队列消耗量。两次提前写入未改变分包。两种策略均在写入前观察到 21 次空队列，合计 2804160 个立体声帧完全一致。另有 64 次首次等待，其中 18 次在决定时已为空。第二张表假设立即完成写入，并在首次通知补充前增加消耗需求。恰好耗尽时未满足需求仍为零。队列空后实际需求未知，不能据此推断可听中断或实时期限。

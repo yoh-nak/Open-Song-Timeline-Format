@@ -19062,3 +19062,7 @@ Portable DSP rc.5の例205d8d357で48 kHzのWASAPI無音試験中にスレッド
 基準 4b1a6e914fbc522777ca3896478feab26d4b8cf6。[実測と除外条件](../examples/sdk/keys-recovery/README.md#frame-pairs) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で clock_recovery.exe --frame-pairs を実行。初回は復旧前の差 11520 が上限 8192 を超え中断。別の 2 回は完走し 3040640 ステレオフレーム一致。32 組中 4 組で位置・残量・再開フレームが揃い即時補充が早いのは 2 組。従来 --early は 1510240 フレーム一致。python -B frame_pairs.py、early.py early-check.tsv と unittest 22 件通過。可聴遅延は未確認。次は両方式に同じ消費履歴を与えるオフライン比較を追加する。
 
 Portable DSP rc.5の例395bbb1e4で48 kHzの2種類のパケット分割をオフライン再生。メーターの中央値は3億3660万、3億4020万サイクルでディレイは各1560万。メーター入力をまとめる効果は安定せず、通常処理は維持。15件通過。
+
+### 2026-12-20 · develop · Keys のキュー消費履歴再生
+
+基準 f2311e14f98ee0e90a6b7030c2da0613b8b45de2。[オフライン比較](../examples/sdk/keys-recovery/README.md#queue-replay) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。python -B queue_replay.py で 30 履歴の両方式を生成し、MSVC 2022 x64 /O2 で save_host.exe と queue_replay.exe を実行。計 2804160 ステレオフレーム一致。補充前の残量 0 は各方式 21 回。初回通知までの 64 件で追加消費は仮定として分離。Python 27 件と C++ の途中切れ・容量超過拒否を確認。実デバイス再測定はなし。次は queue_replay.py に補充処理の実測所要時間を与えて、解放前の枯渇とちょうど使い切る場合を分ける。
