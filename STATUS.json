@@ -1,4 +1,12 @@
 {
+  "singingMediumBreathTail": {
+    "branch": "develop",
+    "verifiedSource": "12b76c70cddcc00464365a2f460dc5af3b253753",
+    "scope": "examples/sdk/offline-singing/continuous.py --medium-breath-tail with --breath-tail, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_medium_breath_tail.py render_pairs and verify. Four 292.5 ms vowel endings before 75 ms silence, noise-off residual, phase and state checks. 45 ms gate edits required full lead and reused lower voice. Direct engine resume at 126720 matched fresh. 14 additional gap probes, CLI rejection, four matched pairs and two 36720-frame split excerpts checked.",
+    "limits": "Reference voices only. No listening, explicit soft dynamic marking, third-party DAW or realtime verification. E: staging against 18d0c73e8 due to low C: space.",
+    "next": "Probe release noise and decay on different vowels and pitches with sustained versus medium durations."
+  },
   "singingSettledNo": {
     "branch": "develop",
     "verifiedSource": "3fb00e1269d999b7393f65958334581afc14148b",
