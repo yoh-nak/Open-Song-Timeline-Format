@@ -25,8 +25,10 @@
       "check_edits.py CLI",
       "check_note_entry.py published 1.1.27 wheel, simultaneous selected pitches, nine written fragments, ties, dynamics, repeat visits, lower voice, collisions, exact undo, seven/eight deletions"
     ],
-    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "Await separate approval for 0.9.0-rc.1. Reproduce with the receipt command."
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
+    "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.9.0-rc.1",
+    "followUp": "Public ZIP and SDK 1.1.27. Hold 60, move 64 and 67 at 1440..4320 to 0/3 or 124/127. Crossing below 60 changes tie array order. All spans match by ID. Exact inverse and undo. Shifts -65 and +61 rejected with INVALID_PITCH.",
+    "next": "Add MIDI boundaries and tie identity across pitch crossings to sdk/multi-rests/check_note_entry.py."
   },
   "portableDspFeedbackCpu": {
     "branch": "codex/portable-dsp-effects",

@@ -19,7 +19,7 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
-[移调和弦中的选定音符](../../../../sdk/multi-rests/README.md#transpose-tones) · 0.9.0-rc.1 候选版。Python SDK 1.1.27 示例中，将 E 和 G 同时升高三个半音，C–E–G 变为 C–G–A♯。延音线、力度记号和后面的多小节休止符均保留。尚未在实际 DAW 中测试。
+[移调和弦中的选定音符](../../../../sdk/multi-rests/README.md#transpose-tones) · [公开预览版 0.9.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.9.0-rc.1)。Python SDK 1.1.27 示例中，将 E 和 G 同时升高三个半音，C–E–G 变为 C–G–A♯。延音线、力度记号和后面的多小节休止符均保留。尚未在实际 DAW 中测试。
 
 [同时删除和弦中的多个音](../../../../sdk/multi-rests/README.md#delete-tones) · [公开预览版 0.8.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.8.0-rc.1)。Python SDK 1.1.27 示例中，同时删除 E 和 G 后，C 的延音线和力度记号仍然保留。删除整个和弦并指定范围后，仅合并所有声部都休止的小节。尚未在实际 DAW 中测试。
 
