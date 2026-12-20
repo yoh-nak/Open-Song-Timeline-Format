@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに30秒連続試験した。30 msでは52.89 msと35.93 msの待機後にキューが空になった。60 msでは空にならず、通知後の処理が1回12.20 msに達した。10件通過。": {
+    "en": "Portable DSP rc.5 example 64509e1b6 ran uninterrupted feedback for 30 s per capacity at 48 kHz in silent WASAPI. At 30 ms two empty queues followed waits of 52.89 and 35.93 ms. At 60 ms none emptied but one service took 12.20 ms. Ten tests passed.",
+    "ja": "Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに30秒連続試験した。30 msでは52.89 msと35.93 msの待機後にキューが空になった。60 msでは空にならず、通知後の処理が1回12.20 msに達した。10件通過。",
+    "es": "El ejemplo 64509e1b6 de Portable DSP rc.5 procesó 30 s por capacidad a 48 kHz en WASAPI silencioso. Con 30 ms la cola se vació tras esperas de 52,89 y 35,93 ms. Con 60 ms no se vació, pero un servicio duró 12,20 ms. Diez pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 64509e1b6 在 48 kHz WASAPI 静音输出下每种容量连续测试 30 秒。30 ms 下等待 52.89 和 35.93 ms 后队列为空。60 ms 下未空，一次服务耗时 12.20 ms。十项测试通过。"
+  },
+  "[Continuous feedback](../examples/sdk/effects-host/README.md#en) separates waits, acquisition, DSP and release. One silent run per capacity, no DAW or audible dropout assessment.": {
+    "en": "[Continuous feedback](../examples/sdk/effects-host/README.md#en) separates waits, acquisition, DSP and release. One silent run per capacity, no DAW or audible dropout assessment.",
+    "ja": "[連続再生試験](../examples/sdk/effects-host/README.md#ja)で通知待ち、取得、DSP、返却を分けて計測。容量ごとに無音で1回ずつ実施。実DAWと聴感上の音切れは未検証。",
+    "es": "[Reproducción continua](../examples/sdk/effects-host/README.md#es) separa espera, adquisición, DSP y devolución. Una ejecución silenciosa por capacidad, sin evaluar DAW ni cortes audibles.",
+    "zh": "[连续播放](../examples/sdk/effects-host/README.md#zh)分别测量等待、获取、DSP 和归还。每种容量静音运行一次，未验证 DAW 或可闻断音。"
+  },
   "音量の落ち込みが小さい同音再発音を倍音の位相変化から識別できるか検証する。": {
     "en": "Test whether changes in harmonic phase can identify repeated notes without a strong level dip.",
     "ja": "音量の落ち込みが小さい同音再発音を倍音の位相変化から識別できるか検証する。",

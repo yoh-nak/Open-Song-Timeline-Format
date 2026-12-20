@@ -1,4 +1,13 @@
 {
+  "portableDspContinuousFeedback": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "64509e1b6b52fc70e70dbbad92d5d18ee8aefd17",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. 30 s each at 30 and 60 ms capacity. 2990 and 2985 packets. Two empty queues versus zero. One 12.2002 ms service at 60 ms. Ten tests passed.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python check.py --continuous buffered.csv then repeat alternating capacities to evaluate variability."
+  },
   "singingHostPlacement": {
     "branch": "develop",
     "verifiedCommit": "e255f3739ef8401e866972993c8684618b120b07",

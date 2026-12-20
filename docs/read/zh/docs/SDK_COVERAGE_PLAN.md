@@ -3901,3 +3901,5 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 [反馈延迟](../../../../examples/sdk/effects-host/README.md#zh)使用已安装的 rc.5 Delay，延迟 125 ms，反馈 50%。测量四个尾音周期。PCM24 试听文件离线生成。尚未验证 DAW 处理时限。
 
 [分块反馈](../../../../examples/sdk/effects-host/README.md#zh)保留不足 512 帧的部分。三次恢复峰值与旧记录一致。未保证 DAW 处理时限。
+
+[连续播放](../../../../examples/sdk/effects-host/README.md#zh)分别测量等待、获取、DSP 和归还。每种容量静音运行一次，未验证 DAW 或可闻断音。

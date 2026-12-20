@@ -3893,3 +3893,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Batched feedback](../examples/sdk/effects-host/README.md#en) retains partial 512-frame batches across callbacks. Three resume peaks matched the earlier recording. No DAW deadline guarantee.
 
 [Keys wait positions](../examples/sdk/keys-recovery/README.md#wait-position) adds per-wake device and stream clocks and queue readings to the independent Keys 0.26.0-rc.1 consumer. One empty queue still had stream progress pending. No SDK export, package change or audible dropout qualification.
+
+[Continuous feedback](../examples/sdk/effects-host/README.md#en) separates waits, acquisition, DSP and release. One silent run per capacity, no DAW or audible dropout assessment.
