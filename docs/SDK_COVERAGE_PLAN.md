@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · b655e7efe · [Unrounded join and PCM periods](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. /nɯ/ の共鳴補正と短区間の周期推定を照合。既定音声・公開SDK・仕様の変更なし。
+
 2026-12-21 · 370dae3fb · [Curved nasal pitch](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. ノートの直線・ステップ指定と参照エンジンの先行子音補間を区別。音声処理・公開SDK・仕様の変更なし。
 
 2026-12-21 · c0b6b2751 · [Wide descending nasal](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 前の母音から高音域の /n/ にかけての共鳴と再開を照合。既定音声・公開SDK・仕様の変更なし。

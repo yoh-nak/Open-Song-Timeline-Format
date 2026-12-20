@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · b655e7efe · /nɯ/ の基音と出力PCMの周期
+
+[試聴・測定例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。主旋律のPCMのみで周期を推定し位相と照合。下行49窓の約1オクターブ差が3→0件、母音境界4窓の第2倍音対基音中央値が16.77→6.94 dB。共通46窓の絶対差中央値は2.65→2.71セント。全体の音高精度向上は未確認。差分・分割合成を照合し、試聴4組は未評価。C容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unrounded_join.py NEW_DIR` の159120フレーム付近を異なる窓長と人工信号で調べる。
+
 ### 2026-12-21 · develop · 370dae3fb · 同じノートでピッチカーブだけを変える「み→ぬ」
 
 [実測図](../examples/sdk/offline-singing/bend-n.svg) と[試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja)。Windows Python 3.12.14。MIDI 82→78のまま実音が3半音上がる例と11半音下がる例を照合。各12,300フレームの振動位相から求めた音高の誤差は0.001セント未満。下行の最大段差は12.35→4.98 dB。先行子音開始と同時のstepはCompact-unroundedで直前の音から補間。差分合成、3点分割、図の206点を照合。比較4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_n_descent.py NEW_DIR --curves` のPCMから基音を推定し、確度と位相との差を調べる。

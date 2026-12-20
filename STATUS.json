@@ -1,4 +1,12 @@
 {
+  "singingUnroundedJoin": {
+    "branch": "develop",
+    "verifiedSource": "b655e7efee9e6d9cfa47c0e41ba1b3fdce76b2c1",
+    "scope": "examples/sdk/offline-singing/continuous.py --unrounded-join with --nu-onset, offline-singing/0.2 optional example, +nasal-core/3.",
+    "verified": "Windows Python 3.12.14 check_unrounded_join.py render_pairs and verify. CLI guard, 40 synthetic controls, 196 lead PCM windows, glottal phase, mapped u and lower controls, partial lead and reused lower, fresh mix, three split points and four listening pairs. Descending near-octave disagreements 3 to 0. Median absolute difference on 46 shared windows 2.65 to 2.71 cents.",
+    "limits": "No general pitch accuracy improvement established. No human listening, third-party DAW or real-time verification. E: staging against 19461c146 due to full C: drive.",
+    "next": "Investigate the remaining 56.72 cent PCM versus phase difference at frame 159120 with synthetic glides and different analysis windows."
+  },
   "singingCurvedNJoin": {
     "branch": "develop",
     "verifiedSource": "370dae3fbe9884632dfaf441689d51f88ee626d8",
