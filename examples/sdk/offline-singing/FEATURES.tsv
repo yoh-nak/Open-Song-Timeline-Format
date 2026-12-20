@@ -84,3 +84,4 @@ offline-singing/0.2 --nasal-phase-lead	Reference example	continuous.py CLI, no S
 offline-singing/0.2 --linked-i-body	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	14 conditions, 155 ms rest, split and incremental parity at MIDI 72, 14 unrated pairs	check_linked_i_body.py
 offline-singing/0.2 velocity_host.py	Reference example	Host CLI, no SDK export	Windows	Python 3.12.14, no DAW	8 soft vowels, 0/5/20/40 ms gaps, dry binding, 16 unrated pairs	check_velocity_host.py
 offline-singing/0.2 --gap-i-body	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	8 rest cases, 12 interval probes, five-part parity, 8 unrated pairs	check_gap_i_body.py
+offline-singing/0.2 --step-i-entry	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	4 melody cases, 14 isolated probes, 5-part parity, 8 unrated pairs and 8 excerpts	check_step_i_entry.py

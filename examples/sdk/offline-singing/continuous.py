@@ -933,13 +933,36 @@ def _linked_i_reference(audio, edge, duration):
     return min(255,4+round(10*(30+10*math.log10(power))))
 
 
-def _gap_i_reference(audio, origin, left, right, notes, curves, gap):
+def _step_i_entry(audio, start, duration, weight):
+    """Ease only the post-attack swell. Leave the first 10 ms and release intact."""
+    ms = RATE//1000
+    if duration <= 100*ms or duration >= 260*ms:
+        return
+    span = min(duration-10*ms, 98*ms)
+    x = struct.unpack_from(f"<{span}h",audio,2*start)
+    def power(a,b):
+        return sum(v*v for v in x[a*ms:b*ms])/((b-a)*ms)
+    early, body = power(10,25), power(50,90)
+    if min(early,body) < .001*32768**2:
+        return
+    # A naturally soft attack already sits below the sustained vowel.
+    depth = 1.85*_ease((10*math.log10(early/body)+1.5)/1.5)*weight/255
+    depth *= _ease((duration-100*ms)/(25*ms))*_ease((260*ms-duration)/(60*ms))
+    if not depth:
+        return
+    for k in range(10*ms,span):
+        shape = _ease((k-10*ms)/(5*ms))*_ease((span-1-k)/(span-20*ms))
+        struct.pack_into("<h",audio,2*(start+k),round(x[k]*10**(-depth*shape/20)))
+
+
+def _gap_i_reference(audio, origin, left, right, notes, curves, gap, *, steps=False):
     """Keep the previous vowel level, never pitch or phase, across a brief rest."""
     ms = RATE//1000
     a, b = notes[left["resolvedNoteId"]], notes[right["resolvedNoteId"]]
     length = left["endFrame"]-left["startFrame"]
     rise = b["midi"]-a["midi"]
-    if (gap >= 30*ms or length <= 50*ms or rise <= 3
+    step = steps and rise == 2
+    if (gap >= 30*ms or length <= 50*ms or (rise <= 3 and not step)
             or (left["symbol"], right["symbol"]) != ("ɯ", "i")
             or left["unit_id"] == right["unit_id"]
             or any(e["alphabet"] != "ipa" or e.get("namespace") is not None for e in (left,right))
@@ -958,10 +981,13 @@ def _gap_i_reference(audio, origin, left, right, notes, curves, gap):
     x = struct.unpack_from(f"<{35*ms}h", audio, 2*offset)
     power = sum(v*v for v in x)/(len(x)*32768**2)
     strength = (_ease((30*ms-gap)/(20*ms))*_ease((length-50*ms)/(20*ms))
-                *_ease((rise-3)/4))
+                *(1. if step else _ease((rise-3)/4)))
     weight = round(255*strength)
     if power < .001 or not weight:
         return 0, 0
+    # Code 1 in nasal-core/6 selects a local envelope, not a stored RMS.
+    if step:
+        return 1, weight
     return min(255,4+round(10*(30+10*math.log10(power)))), weight
 
 
@@ -3270,7 +3296,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+tap-arrival/1")
     state_format = state_format.removesuffix("+nbody/1")
     state_format = state_format.removesuffix("+oilevel/1")
-    gap_i = state_format.endswith("+nasal-core/5")
+    step_i = state_format.endswith("+nasal-core/6")
+    state_format = state_format.removesuffix("+nasal-core/6")
+    gap_i = step_i or state_format.endswith("+nasal-core/5")
     state_format = state_format.removesuffix("+nasal-core/5")
     linked_body = gap_i or state_format.endswith("+nasal-core/4")
     unrounded = linked_body or state_format.endswith("+nasal-core/3")
@@ -3659,7 +3687,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[3], breath_mix = _carry_breath(prior[3], gap, breath_mix, breath_limit)
             if gap_i:
                 history[rest_i_index:rest_i_index+2] = _gap_i_reference(
-                    audio, origin, events[ordinal-1], event, notes, curves, gap)
+                    audio, origin, events[ordinal-1], event, notes, curves, gap, steps=step_i)
             if (caps.get("gapNasalPower") and gap < RATE*.040
                     and event["symbol"] in ("m", "n") and event["symbol"] in nasals
                     and events[ordinal-1]["symbol"] in vowels
@@ -6730,7 +6758,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if gap_i:
                 code, weight = history[rest_i_index:rest_i_index+2]
                 if weight and symbol == "i" and not (air_in or breath or hold_in or repeat_in):
-                    _balance_linked_i(audio,start-origin,stop-start,code,rest_weight=weight)
+                    if step_i and code == 1:
+                        _step_i_entry(audio,start-origin,stop-start,weight)
+                    else:
+                        _balance_linked_i(audio,start-origin,stop-start,code,rest_weight=weight)
                 history[rest_i_index:rest_i_index+2] = (0, 0)
             marker = history[core_index]
             if caps.get("linkedI") and symbol=="i" and (marker==3 or (linked_body and marker>3)):
@@ -6900,6 +6931,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--step-i-entry",action="store_true",
+                        help="ease the post-rest /i/ swell on a whole-tone rise from /ɯ/")
     parser.add_argument("--gap-i-body",action="store_true",
                         help="balance rising /ɯ/ to /i/ over a brief same-phrase rest")
     parser.add_argument("--linked-i-body",action="store_true",
@@ -7870,6 +7903,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.step_i_entry and not args.gap_i_body:
+        parser.error("--step-i-entry requires --gap-i-body")
     if args.gap_i_body and not (args.linked_i_body and args.rest_dynamics):
         parser.error("--gap-i-body requires --linked-i-body and --rest-dynamics")
     if args.linked_i_body and not args.linked_i:
@@ -8883,6 +8918,10 @@ if __name__ == "__main__":
     if args.gap_i_body:
         fmt = caps["range"]["stateFormat"].replace("+nasal-core/4","+nasal-core/5")
         caps = dict(caps,engineId=caps["engineId"]+"-gapibody/1",gapIBody=True,
+                    range=dict(caps["range"],stateFormat=fmt))
+    if args.step_i_entry:
+        fmt = caps["range"]["stateFormat"].replace("+nasal-core/5","+nasal-core/6")
+        caps = dict(caps,engineId=caps["engineId"]+"-stepientry/1",stepIEntry=True,
                     range=dict(caps["range"],stateFormat=fmt))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
