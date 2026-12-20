@@ -63,7 +63,9 @@
   "steadyGuideRefinement": {
     "version": "2026.12.20-rc.4",
     "branch": "develop",
-    "state": "local-checks-passed",
+    "state": "verified-awaiting-owner-approval",
+    "verifiedCommit": "a1651921bc41002e2f14c46e5aa952b8506752c6",
+    "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.4.json",
     "scope": "Optional Python example only. No ABI change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/refinement.json",
     "checks": "Five synthetic offsets, stereo strike, four unchanged VocalSet vowels, CLI manifest and rollback.",

@@ -1,0 +1,38 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.20-rc.4",
+  "sourceCommit": "a1651921bc41002e2f14c46e5aa952b8506752c6",
+  "file": "source-separation-2026.12.20-rc.4-a1651921bc41.zip",
+  "byteLength": 46662,
+  "sha256": "28ce3bb12cc696401d70a36613f2f687a0bedeff7bb0526e7c50d3b38c088b58",
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4",
+  "channel": "preview",
+  "scope": "Optional Python standard-library example --refine-guide. No SDK package dependency, ABI, model or default behavior change. Excluded from SDK compatibility totals.",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, Ninja, CMake 4.5.1 shared Release, independent C consumer ostf_hpss_example, Python 3.12.14",
+  "space": {
+    "output": 235249664,
+    "temp": 235249664,
+    "estimatedBuild": 83886080,
+    "beforeStage": 231170048,
+    "estimatedStage": 133663,
+    "beforeReplay": 230846464
+  },
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.20-rc.4 --commit a1651921bc41002e2f14c46e5aa952b8506752c6",
+    "ctest --test-dir build-client -V",
+    "python tests/check_pitch.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_refinement.py LIBRARY --voices WAV_DIRECTORY",
+    "python examples/result.py LIBRARY cli --guide examples/pitch.json --refine-guide",
+    "python tests/check_result.py LIBRARY",
+    "python tests/check_quality.py LIBRARY"
+  ],
+  "limits": "No continuous pitch tracking or instrument identification. Nearby stronger pitches can bias estimates. No real DAW, listening panel, Linux, macOS or static build tested for this candidate.",
+  "status": "verified-awaiting-owner-approval",
+  "checks": [
+    "Two identical archives. All 31 entries checked including 30 member digests, SOURCE.json and installed FEATURES.tsv. Four localized guide link sets checked.",
+    "Clean shared build and C host passed. HPSS 2880037 stereo frames across 44 blocks, peak error 2.98023224e-8. Guided 96017 frames across three partitions, peak 1.49011612e-8. Seven original measurements, WAVs and manifest matched. Rollback and HPSS quality passed.",
+    "New CLI wrote requested and effective guides. Refinement report reproduced byte for byte. Five synthetic offsets reached -27.16 dB target error. Stereo strike remained at frame 72000 with peak ratio 0.95833. Four VocalSet excerpts at +25 cents remained unchanged."
+  ],
+  "reclaimedBytes": 1348785,
+  "cleanup": "artifacts/pitch-rc4/verified/{lib-ON,client-ON}: 59 files, 1348785 logical bytes to zero. Both staged archives, source, install and results retained."
+}
