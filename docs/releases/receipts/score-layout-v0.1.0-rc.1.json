@@ -1,0 +1,36 @@
+{
+  "unit": "score-layout",
+  "version": "0.1.0-rc.1",
+  "sourceCommit": "94e953c315e4b2a708756dee969c8eb76ebfd820",
+  "file": "score-layout-0.1.0-rc.1-94e953c315e4.zip",
+  "sha256": "3ba22a5e755358bbda35eb75bf9f1212abb5c7899490b98f7bc5ebef9ec07a5b",
+  "byteLength": 5909,
+  "status": "verified-awaiting-approval",
+  "entries": 7,
+  "os": "Windows build 22621",
+  "host": "Python 3.12.14 -ESB CLI only",
+  "checks": [
+    "SHA-256, size, inventory, checksums and Git bytes",
+    "Fresh extraction, three layouts, five negative cases, CLI on Poppler 26.11.0 rendering"
+  ],
+  "detected": {
+    "width": 1920,
+    "height": 480,
+    "lines": [
+      180.0,
+      210.0,
+      240.0,
+      270.0,
+      300.0
+    ],
+    "barlines": [
+      72.0,
+      1056.0,
+      1848.0
+    ],
+    "space": 30.0
+  },
+  "reclaimedLogicalBytes": 930513,
+  "limits": "Single horizontal staff on P5. No PDF engine bundled, physical scanner or DAW tested.",
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1"
+}

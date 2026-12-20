@@ -10,7 +10,8 @@
     ],
     "result": "Windows pass, three layouts, five rejections, identical reviewed Core bytes for three renders and repaired missing note",
     "limits": "Two-bar study reader, no real scanner or DAW",
-    "next": "Verify independent CLI ZIP and evaluate physical scans"
+    "receipt": "docs/releases/receipts/score-layout-v0.1.0-rc.1.json",
+    "next": "Await explicit publication approval and evaluate physical scans"
   },
   "groupedGeneration": {
     "branch": "develop",
