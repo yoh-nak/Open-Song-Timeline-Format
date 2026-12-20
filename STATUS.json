@@ -1,4 +1,19 @@
 {
+  "multiRestReader": {
+    "branch": "develop",
+    "base": "fd9c007c5",
+    "unit": "sdk/multi-rests",
+    "version": "0.1.0-rc.1",
+    "scope": "Independent read-only single-part Python and JSON CLI, no SDK export or specification changes",
+    "specification": "OSTF 6.0.0, D6-113 on develop, MusicXML 4.0",
+    "verification": [
+      "Windows build 22621 Python 3.12.14 check.py, 11 measures, 22 events, 2 visits, 4 display groups, source 10080 and performed 16800",
+      "SDK 1.1.27 released wheel hash and byte identity, public export consent and loss diagnostic",
+      "MusicXML 4.0 XSD via lxml 6.1.1, OSTF Core and D6-113 structure via Ajv without URI and date-time format checks"
+    ],
+    "limits": "No DAW, audio or renderer test. XML conversion only for acceptance fixture with original retained.",
+    "next": "python sdk/multi-rests/check.py"
+  },
   "ostfpCapability127": {
     "sdkVersion": "1.1.27",
     "sdkSourceCommit": "3c0c143b745afa5e3158a67bd0100c90a3409611",

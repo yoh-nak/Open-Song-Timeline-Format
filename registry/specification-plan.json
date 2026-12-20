@@ -23,7 +23,9 @@
     "example": "examples/sdk/notation-melody/native-multi-rests.ostf",
     "legacyExample": "examples/sdk/notation-melody/multi-rests.ostf",
     "check": "examples/sdk/notation-melody/check-multi-rests.mjs",
-    "compatibilityEvidence": "examples/sdk/notation-melody/compatibility.json"
+    "compatibilityEvidence": "examples/sdk/notation-melody/compatibility.json",
+    "independentReader": "sdk/multi-rests/README.md",
+    "displayRoundTrip": "sdk/multi-rests/check.py"
   },
   "standaloneLiteFileNaming": {
     "status": "adopted-on-develop",
