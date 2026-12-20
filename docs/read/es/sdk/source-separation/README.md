@@ -73,6 +73,41 @@ ctest --test-dir build-client -C Release --output-on-failure
 
 Enlaza con el objetivo importado de CMake OSTFSeparation::ostf_separation y llama a ostf_hpss_v1 con un búfer PCM. La instalación incluye la cabecera de C y la licencia MIT. [Ejemplo externo en C](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
 
+<a id="separation-result"></a>
+
+## separation-result/1
+
+Consulte cada capacidad desde el índice cero. La biblioteca conserva el descriptor y devuelve NULL al terminar. Solo harmonic-percussive ofrece hpss. Ningún método está habilitado para instrumentos. Una combinación desconocida devuelve 5 sin leer PCM. Use las funciones originales en versiones anteriores.
+
+```c
+#include <ostf_separation.h>
+const ostf_separation_info_v1 *ostf_separation_query_v1(const char *capability, size_t index);
+int ostf_separation_run_v1(const char *capability, const char *method,
+                           uint64_t input_start, uint64_t frames, unsigned channels,
+                           unsigned sample_rate_hz, size_t block_frames, void *user,
+                           ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                           ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+```text
+harmonic-percussive → hpss/2 → [0] harmonic     i → input_start + i
+                             → [1] percussive   i → input_start + i
+instrument-stems    → NULL
+```
+
+La revisión 2 identifica la ponderación de transitorios. Modelo, versión y licencia del modelo son nulos. MIT solo cubre el código. Se distingue el destino de compilación CPU sin conexión de Windows x64 verificado. Ambas salidas mantienen frecuencia, canales y número de cuadros aceptados.
+
+input_start indica la posición inicial. Las llamadas usan cuadros relativos al clip y las reglas de bloques anteriores. Proporcione un puntero de resultado separado. Argumentos ausentes o desbordamiento devuelven 1. Confirme solo con estado 0. Descarte ambas pistas al fallar incluso con cuadros aceptados.
+
+El ejemplo Python mantiene el clip en memoria y entrega result.json y dos WAV PCM16 en una carpeta nueva tras completar las escrituras. Divida las muestras con signo por pcm16_scale. Indique el WAV tras la carpeta u omítalo para la demostración. El JSON es un ejemplo independiente de los documentos OSTF.
+
+```sh
+python examples/result.py install/lib/libostf_separation.so result --origin 4294967313
+python tests/check_result.py install/lib/libostf_separation.so
+```
+
+[C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) · [C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/result.py) · [JSON](../../../../../sdk/source-separation/tests/result.json)
+
 En Windows x64 la fuga del acorde hacia la percusión pasó de −12,20 a −21,03 dB y la inversa de −3,69 a −10,94 dB. Se mantuvieron los ocho tiempos de pico. La pérdida inicial de energía bajó de 4,88–5,81 a 1,47–1,98 dB.
 
 ```text
@@ -90,7 +125,7 @@ python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_se
 
 [VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [Python](../../../../../sdk/source-separation/examples/compare_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/comparison.json)
 
-Cada modelo futuro requiere otro identificador, roles ordenados, referencias autorizadas y mediciones por rol de fuga, distorsión y transitorios. HPSS no mide aislamiento de voz, batería o bajo.
+Evalúe cada combinación de método, versión de modelo, roles y entorno por separado. Exija pistas aisladas autorizadas y una mezcla fija. Defina antes los criterios de alineación, fuga, distorsión y ataques por rol. Sin referencia queda sin evaluar. HPSS no sirve para certificarla.
 
 [C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 

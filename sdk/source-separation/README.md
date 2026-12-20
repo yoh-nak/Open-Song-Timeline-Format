@@ -68,6 +68,41 @@ ctest --test-dir build-client -C Release --output-on-failure
 
 Link to the imported CMake target OSTFSeparation::ostf_separation and call ostf_hpss_v1 on a PCM buffer. The install includes the C header and the MIT license. [External C example](examples/installed-c/CMakeLists.txt)
 
+<a id="separation-result"></a>
+
+## separation-result/1
+
+Use the installed C header to list methods for each capability. The zero-based query returns a borrowed descriptor or NULL. Only harmonic-percussive offers hpss. Instrument stems have no qualified method. Unknown pairs return 5 without reading PCM. Keep the original entry points for older libraries.
+
+```c
+#include <ostf_separation.h>
+const ostf_separation_info_v1 *ostf_separation_query_v1(const char *capability, size_t index);
+int ostf_separation_run_v1(const char *capability, const char *method,
+                           uint64_t input_start, uint64_t frames, unsigned channels,
+                           unsigned sample_rate_hz, size_t block_frames, void *user,
+                           ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                           ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+```text
+harmonic-percussive → hpss/2 → [0] harmonic     i → input_start + i
+                             → [1] percussive   i → input_start + i
+instrument-stems    → NULL
+```
+
+Method revision 2 identifies the transient weighting. Model, model version and model license are null. MIT applies to code only. The result separates the offline CPU build target from the tested Windows x64 environment. Both outputs share the input rate, channels and accepted frame count.
+
+Set input_start to the placement of the first PCM frame. Callbacks remain clip-relative. Use the block rules above. Pass a separate result pointer. Missing arguments or an overflowing end return 1. Publish only after status 0. Discard both tracks on any failure, even if accepted_frames is positive.
+
+The Python example holds a clip in memory. It publishes a new directory containing result.json and two PCM16 WAVs after all writes succeed. Divide signed samples by pcm16_scale. Supply a WAV after the directory or omit it for the demo. This JSON is an example exchange format outside OSTF documents.
+
+```sh
+python examples/result.py install/lib/libostf_separation.so result --origin 4294967313
+python tests/check_result.py install/lib/libostf_separation.so
+```
+
+[C ABI](include/ostf_separation.h) · [C](examples/installed-c/main.c) · [Python](examples/result.py) · [JSON](tests/result.json)
+
 On Windows x64 the chord leaked into percussion at −21.03 dB, versus −12.20 dB previously. Strike leakage into sustained sound fell from −3.69 to −10.94 dB. All eight peak times matched. Initial energy loss fell from 4.88–5.81 to 1.47–1.98 dB.
 
 ```text
@@ -85,7 +120,7 @@ python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_se
 
 [VocalSet](tests/voice-sources.json) · [Python](examples/compare_hpss.py) · [JSON](tests/comparison.json)
 
-Future model methods require separate IDs, ordered source roles, licensed references and per-role leakage, distortion and transient measurements. HPSS results do not measure vocal, drum or bass isolation.
+Evaluate instrument stems separately for each method, model revision, role set and runtime. Require licensed, isolated reference tracks, a fixed mix, input alignment and per-role leakage, distortion and attack criteria declared before measurement. A missing reference leaves that combination unevaluated. HPSS cannot qualify it.
 
 [C](examples/installed-c/main.c) · [Python](examples/measure_hpss.py) · [JSON](tests/quality.json)
 

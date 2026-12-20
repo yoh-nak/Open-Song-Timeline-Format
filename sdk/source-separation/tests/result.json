@@ -1,0 +1,38 @@
+{
+  "capability": "harmonic-percussive",
+  "method": "hpss",
+  "method_version": "2",
+  "model": null,
+  "model_version": null,
+  "model_license": null,
+  "code_license": "MIT",
+  "runtime": "offline-cpu",
+  "build_os": "windows",
+  "build_arch": "x86_64",
+  "verified_platform": "windows-x86_64",
+  "frame_mapping": "identity",
+  "status": 0,
+  "input_start": 4294967313,
+  "input_frames": 192000,
+  "accepted_frames": 192000,
+  "channels": 1,
+  "sample_rate_hz": 48000,
+  "format": "separation-result/1",
+  "pcm16_scale": 32768,
+  "outputs": [
+    {
+      "role": "harmonic",
+      "file": "harmonic.wav",
+      "frames": 192000,
+      "input_start": 4294967313,
+      "sha256": "277528f0a41ac239948d4eea0c639a4b99f89073f133d006e7c377e33f80d7d6"
+    },
+    {
+      "role": "percussive",
+      "file": "percussive.wav",
+      "frames": 192000,
+      "input_start": 4294967313,
+      "sha256": "261b2e40a66c72b001d5ca2cb9d25d92e911c17398548ff9437d66c0a1c6d182"
+    }
+  ]
+}

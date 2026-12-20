@@ -4,7 +4,7 @@ project(OSTFSeparation LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-add_library(ostf_separation src/hpss.cpp)
+add_library(ostf_separation src/hpss.cpp src/separation.cpp)
 add_library(OSTFSeparation::ostf_separation ALIAS ostf_separation)
 target_include_directories(ostf_separation PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
@@ -22,7 +22,7 @@ install(TARGETS ostf_separation EXPORT OSTFSeparationTargets
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
-install(FILES include/ostf_hpss.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(FILES include/ostf_hpss.h include/ostf_separation.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/OSTFSeparation")
 install(EXPORT OSTFSeparationTargets NAMESPACE OSTFSeparation::
     DESTINATION "${ostf_separation_config_dir}")

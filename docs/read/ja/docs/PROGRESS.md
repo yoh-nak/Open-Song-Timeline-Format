@@ -5,6 +5,8 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
+[分離結果の確認](../sdk/source-separation/README.md#separation-result) · HPSSの調波・打楽器成分と楽器別ステムの能力を分離。Windows x64で独立Cホストの共有・静的両構成、44分割、途中失敗、PythonでWAVとJSONの一括保存・失敗時の破棄を検証。楽器別の方式は未提供・未評価。
+
 
 [SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 

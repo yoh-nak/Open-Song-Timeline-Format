@@ -73,6 +73,41 @@ ctest --test-dir build-client -C Release --output-on-failure
 
 インポートしたCMakeターゲットOSTFSeparation::ostf_separationをリンクし、PCMバッファーをostf_hpss_v1に渡します。インストールにはCヘッダーとMITライセンスが含まれます。 [外部Cサンプル](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
 
+<a id="separation-result"></a>
+
+## separation-result/1
+
+インストールしたCヘッダーで能力ごとに方式を照会します。0から順に問い合わせ、ライブラリ所有の記述子かNULLを受け取ります。harmonic-percussive だけが hpss を提供します。楽器別ステムに適合した方式はありません。未対応の組み合わせはPCMを読まずに5を返します。旧版には従来の関数を使用してください。
+
+```c
+#include <ostf_separation.h>
+const ostf_separation_info_v1 *ostf_separation_query_v1(const char *capability, size_t index);
+int ostf_separation_run_v1(const char *capability, const char *method,
+                           uint64_t input_start, uint64_t frames, unsigned channels,
+                           unsigned sample_rate_hz, size_t block_frames, void *user,
+                           ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                           ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+```text
+harmonic-percussive → hpss/2 → [0] harmonic     i → input_start + i
+                             → [1] percussive   i → input_start + i
+instrument-stems    → NULL
+```
+
+方式の版2は過渡音の判定方法を示します。モデル名・モデル版・モデルライセンスはnullです。MITはコードだけに適用されます。オフラインCPU処理のビルド先と検証済み環境のWindows x64を区別します。両出力は入力のサンプルレートとチャンネル数を保ち、受理フレーム数を共有します。
+
+input_start は先頭フレームの配置位置です。コールバックの位置はクリップ先頭を0とし、前述の分割規則に従います。結果の格納先は別途指定します。必須引数の欠落や終端の桁あふれは1です。status が0の場合だけ確定し、失敗時は accepted_frames が正でも両トラックを破棄します。
+
+Python例はクリップをメモリに保持し、全書き込み成功後に result.json と2本のPCM16 WAVを新規フォルダーにまとめて確定します。符号付きサンプルは pcm16_scale で割ってください。フォルダーの後にWAVを指定し、省略するとデモを使います。このJSONはOSTF文書とは独立した受け渡し例です。
+
+```sh
+python examples/result.py install/lib/libostf_separation.so result --origin 4294967313
+python tests/check_result.py install/lib/libostf_separation.so
+```
+
+[C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) · [C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/result.py) · [JSON](../../../../../sdk/source-separation/tests/result.json)
+
 Windows x64で和音から打楽器側への漏れは−12.20 dBから−21.03 dB、打音から持続音側への漏れは−3.69 dBから−10.94 dBになりました。ピーク時刻は8回とも一致し、初期エネルギーの低下は4.88～5.81 dBから1.47～1.98 dBに縮まりました。
 
 ```text
@@ -90,7 +125,7 @@ python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_se
 
 [VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [Python](../../../../../sdk/source-separation/examples/compare_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/comparison.json)
 
-将来モデル方式を追加する場合は別ID、順序付きの出力役割、権利確認済みの参照音源、役割別の漏れ・歪み・過渡音評価を定義します。HPSSの結果からボーカル、ドラム、ベースの分離精度は判断できません。
+楽器別ステムは方式・モデル版・出力役割の組・実行環境ごとに判定します。権利を確認した独立トラックと固定ミックスを用い、入力との整列と役割別の漏れ・歪み・過渡音の判定基準を測定前に定めます。参照素材が欠ける組は未評価とし、HPSSの結果を流用しません。
 
 [C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 

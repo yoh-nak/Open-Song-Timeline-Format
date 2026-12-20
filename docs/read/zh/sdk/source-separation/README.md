@@ -73,6 +73,41 @@ ctest --test-dir build-client -C Release --output-on-failure
 
 链接 CMake 导入目标 OSTFSeparation::ostf_separation，并将 PCM 缓冲区传给 ostf_hpss_v1。安装内容包括 C 头文件和 MIT 许可证。 [外部 C 示例](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
 
+<a id="separation-result"></a>
+
+## separation-result/1
+
+通过安装的 C 头文件从索引零开始按能力查询方法。描述符归库所有，结束时返回 NULL。只有 harmonic-percussive 提供 hpss。乐器分轨尚无合格方法。未知组合返回 5，不读取 PCM。旧库请沿用原有函数。
+
+```c
+#include <ostf_separation.h>
+const ostf_separation_info_v1 *ostf_separation_query_v1(const char *capability, size_t index);
+int ostf_separation_run_v1(const char *capability, const char *method,
+                           uint64_t input_start, uint64_t frames, unsigned channels,
+                           unsigned sample_rate_hz, size_t block_frames, void *user,
+                           ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                           ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+```text
+harmonic-percussive → hpss/2 → [0] harmonic     i → input_start + i
+                             → [1] percussive   i → input_start + i
+instrument-stems    → NULL
+```
+
+方法版本 2 指瞬态加权算法。模型、模型版本及模型许可均为 null。MIT 仅适用于代码。离线 CPU 构建目标与已测试的 Windows x64 环境分开记录。两路保持输入采样率及声道数，共享已接收帧数。
+
+input_start 指首帧位置。回调以片段起点为零，遵循上文的分块规则。单独提供结果指针。缺少必填参数或终点溢出返回 1。仅当状态为 0 时提交，失败时即使已接收部分帧也要丢弃两轨。
+
+Python 示例在内存中保留片段，全部写入成功后才提交含 result.json 和两个 PCM16 WAV 的新目录。有符号采样值除以 pcm16_scale 即可还原。在目录后指定 WAV，省略则使用演示音频。该 JSON 是独立于 OSTF 文档的交换示例。
+
+```sh
+python examples/result.py install/lib/libostf_separation.so result --origin 4294967313
+python tests/check_result.py install/lib/libostf_separation.so
+```
+
+[C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) · [C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/result.py) · [JSON](../../../../../sdk/source-separation/tests/result.json)
+
 Windows x64 测量中，和弦漏入打击音从 −12.20 降至 −21.03 dB，打击音漏入持续音从 −3.69 降至 −10.94 dB。八次峰值时间均一致。初始能量损失从 4.88–5.81 降至 1.47–1.98 dB。
 
 ```text
@@ -90,7 +125,7 @@ python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_se
 
 [VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [Python](../../../../../sdk/source-separation/examples/compare_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/comparison.json)
 
-将来的模型须单独定义方法 ID、输出角色顺序和授权参考音源，逐角色测量泄漏、失真及瞬态。HPSS 结果不能代表人声、鼓或贝斯分离质量。
+乐器分轨按方法、模型版本、输出角色组合和运行环境分别判定。须使用已授权的独立参考轨与固定混音，并在测量前规定对齐及各角色的泄漏、失真和瞬态判据。缺少参考素材时保持未评估状态，不能套用 HPSS 结果。
 
 [C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 

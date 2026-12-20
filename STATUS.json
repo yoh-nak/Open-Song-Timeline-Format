@@ -13,6 +13,16 @@
     "limits": "Study layout only. Authored structural hypotheses. No physical scan or independent engine.",
     "next": "Compare external structural observations using the 0.2 request and inspect CLI"
   },
+  "separationResultV1": {
+    "branch": "develop",
+    "version": "2026.12.20-rc.2",
+    "baseline": "6adcde9455a251a576d23f5a912e8567c74cf8f5",
+    "scope": "Independent source. ostf_separation_query_v1 and ostf_separation_run_v1, separation-result/1 reference JSON. HPSS revision 2 only. No format amendment.",
+    "checks": "Windows x64 installed C shared and static: 2880037 stereo frames, 44 blocks bit identical, peak 2.98023224e-8, read/write failure or cancellation after 4093 frames. PCM16 example at 4294967313: 192000 frames per WAV, peak 3.0517578125e-5, rollback on metadata failure.",
+    "example": "sdk/source-separation/tests/result.json",
+    "limitations": "Instrument stems have no qualified method. No DAW, Linux or macOS run.",
+    "next": "Run python tests/check_result.py LIBRARY on another platform. Evaluate instrument methods separately with licensed role references."
+  },
   "audioAnalysisExchangeV1": {
     "branch": "develop",
     "verifiedCommit": "9926756d98becb27c443843ae60ea2902e6fb3c2",

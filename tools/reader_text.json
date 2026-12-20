@@ -1,4 +1,40 @@
 {
+  "separation-result/1": {
+    "en": "separation-result/1",
+    "ja": "separation-result/1",
+    "es": "separation-result/1",
+    "zh": "separation-result/1"
+  },
+  "Use the installed C header to list methods for each capability. The zero-based query returns a borrowed descriptor or NULL. Only harmonic-percussive offers hpss. Instrument stems have no qualified method. Unknown pairs return 5 without reading PCM. Keep the original entry points for older libraries.": {
+    "en": "Use the installed C header to list methods for each capability. The zero-based query returns a borrowed descriptor or NULL. Only harmonic-percussive offers hpss. Instrument stems have no qualified method. Unknown pairs return 5 without reading PCM. Keep the original entry points for older libraries.",
+    "ja": "インストールしたCヘッダーで能力ごとに方式を照会します。0から順に問い合わせ、ライブラリ所有の記述子かNULLを受け取ります。harmonic-percussive だけが hpss を提供します。楽器別ステムに適合した方式はありません。未対応の組み合わせはPCMを読まずに5を返します。旧版には従来の関数を使用してください。",
+    "es": "Consulte cada capacidad desde el índice cero. La biblioteca conserva el descriptor y devuelve NULL al terminar. Solo harmonic-percussive ofrece hpss. Ningún método está habilitado para instrumentos. Una combinación desconocida devuelve 5 sin leer PCM. Use las funciones originales en versiones anteriores.",
+    "zh": "通过安装的 C 头文件从索引零开始按能力查询方法。描述符归库所有，结束时返回 NULL。只有 harmonic-percussive 提供 hpss。乐器分轨尚无合格方法。未知组合返回 5，不读取 PCM。旧库请沿用原有函数。"
+  },
+  "Method revision 2 identifies the transient weighting. Model, model version and model license are null. MIT applies to code only. The result separates the offline CPU build target from the tested Windows x64 environment. Both outputs share the input rate, channels and accepted frame count.": {
+    "en": "Method revision 2 identifies the transient weighting. Model, model version and model license are null. MIT applies to code only. The result separates the offline CPU build target from the tested Windows x64 environment. Both outputs share the input rate, channels and accepted frame count.",
+    "ja": "方式の版2は過渡音の判定方法を示します。モデル名・モデル版・モデルライセンスはnullです。MITはコードだけに適用されます。オフラインCPU処理のビルド先と検証済み環境のWindows x64を区別します。両出力は入力のサンプルレートとチャンネル数を保ち、受理フレーム数を共有します。",
+    "es": "La revisión 2 identifica la ponderación de transitorios. Modelo, versión y licencia del modelo son nulos. MIT solo cubre el código. Se distingue el destino de compilación CPU sin conexión de Windows x64 verificado. Ambas salidas mantienen frecuencia, canales y número de cuadros aceptados.",
+    "zh": "方法版本 2 指瞬态加权算法。模型、模型版本及模型许可均为 null。MIT 仅适用于代码。离线 CPU 构建目标与已测试的 Windows x64 环境分开记录。两路保持输入采样率及声道数，共享已接收帧数。"
+  },
+  "Set input_start to the placement of the first PCM frame. Callbacks remain clip-relative. Use the block rules above. Pass a separate result pointer. Missing arguments or an overflowing end return 1. Publish only after status 0. Discard both tracks on any failure, even if accepted_frames is positive.": {
+    "en": "Set input_start to the placement of the first PCM frame. Callbacks remain clip-relative. Use the block rules above. Pass a separate result pointer. Missing arguments or an overflowing end return 1. Publish only after status 0. Discard both tracks on any failure, even if accepted_frames is positive.",
+    "ja": "input_start は先頭フレームの配置位置です。コールバックの位置はクリップ先頭を0とし、前述の分割規則に従います。結果の格納先は別途指定します。必須引数の欠落や終端の桁あふれは1です。status が0の場合だけ確定し、失敗時は accepted_frames が正でも両トラックを破棄します。",
+    "es": "input_start indica la posición inicial. Las llamadas usan cuadros relativos al clip y las reglas de bloques anteriores. Proporcione un puntero de resultado separado. Argumentos ausentes o desbordamiento devuelven 1. Confirme solo con estado 0. Descarte ambas pistas al fallar incluso con cuadros aceptados.",
+    "zh": "input_start 指首帧位置。回调以片段起点为零，遵循上文的分块规则。单独提供结果指针。缺少必填参数或终点溢出返回 1。仅当状态为 0 时提交，失败时即使已接收部分帧也要丢弃两轨。"
+  },
+  "The Python example holds a clip in memory. It publishes a new directory containing result.json and two PCM16 WAVs after all writes succeed. Divide signed samples by pcm16_scale. Supply a WAV after the directory or omit it for the demo. This JSON is an example exchange format outside OSTF documents.": {
+    "en": "The Python example holds a clip in memory. It publishes a new directory containing result.json and two PCM16 WAVs after all writes succeed. Divide signed samples by pcm16_scale. Supply a WAV after the directory or omit it for the demo. This JSON is an example exchange format outside OSTF documents.",
+    "ja": "Python例はクリップをメモリに保持し、全書き込み成功後に result.json と2本のPCM16 WAVを新規フォルダーにまとめて確定します。符号付きサンプルは pcm16_scale で割ってください。フォルダーの後にWAVを指定し、省略するとデモを使います。このJSONはOSTF文書とは独立した受け渡し例です。",
+    "es": "El ejemplo Python mantiene el clip en memoria y entrega result.json y dos WAV PCM16 en una carpeta nueva tras completar las escrituras. Divida las muestras con signo por pcm16_scale. Indique el WAV tras la carpeta u omítalo para la demostración. El JSON es un ejemplo independiente de los documentos OSTF.",
+    "zh": "Python 示例在内存中保留片段，全部写入成功后才提交含 result.json 和两个 PCM16 WAV 的新目录。有符号采样值除以 pcm16_scale 即可还原。在目录后指定 WAV，省略则使用演示音频。该 JSON 是独立于 OSTF 文档的交换示例。"
+  },
+  "Evaluate instrument stems separately for each method, model revision, role set and runtime. Require licensed, isolated reference tracks, a fixed mix, input alignment and per-role leakage, distortion and attack criteria declared before measurement. A missing reference leaves that combination unevaluated. HPSS cannot qualify it.": {
+    "en": "Evaluate instrument stems separately for each method, model revision, role set and runtime. Require licensed, isolated reference tracks, a fixed mix, input alignment and per-role leakage, distortion and attack criteria declared before measurement. A missing reference leaves that combination unevaluated. HPSS cannot qualify it.",
+    "ja": "楽器別ステムは方式・モデル版・出力役割の組・実行環境ごとに判定します。権利を確認した独立トラックと固定ミックスを用い、入力との整列と役割別の漏れ・歪み・過渡音の判定基準を測定前に定めます。参照素材が欠ける組は未評価とし、HPSSの結果を流用しません。",
+    "es": "Evalúe cada combinación de método, versión de modelo, roles y entorno por separado. Exija pistas aisladas autorizadas y una mezcla fija. Defina antes los criterios de alineación, fuga, distorsión y ataques por rol. Sin referencia queda sin evaluar. HPSS no sirve para certificarla.",
+    "zh": "乐器分轨按方法、模型版本、输出角色组合和运行环境分别判定。须使用已授权的独立参考轨与固定混音，并在测量前规定对齐及各角色的泄漏、失真和瞬态判据。缺少参考素材时保持未评估状态，不能套用 HPSS 结果。"
+  },
   "audio-analysis/1のWindows試験8件を通過した。合成打音8回から120 BPMを得て、4種類の承認済みガイドの再作成結果がバイト単位で一致した。編集後の第1音は目標から0.0192セント差、HPSS再合成誤差はRMSで0.0000002413 FSだった。合成歌声8音を測定した。実歌唱とDAWは未検証。": {
     "en": "The audio-analysis/1 example passed eight Windows tests. Its eight synthetic attacks gave 120 BPM. The approved four-guide layer replayed byte for byte. The shifted first note differed by 0.0192 cents from target. HPSS reconstruction RMS was 0.0000002413 FS. All eight synthetic singing notes were measured. No real voice or DAW evaluation.",
     "ja": "audio-analysis/1のWindows試験8件を通過した。合成打音8回から120 BPMを得て、4種類の承認済みガイドの再作成結果がバイト単位で一致した。編集後の第1音は目標から0.0192セント差、HPSS再合成誤差はRMSで0.0000002413 FSだった。合成歌声8音を測定した。実歌唱とDAWは未検証。",

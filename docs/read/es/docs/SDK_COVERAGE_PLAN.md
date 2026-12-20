@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
+[Resultados de separación](../sdk/source-separation/README.md#separation-result) · HPSS y pistas por instrumento tienen capacidades distintas. En Windows x64 se verificaron clientes C dinámico y estático, 44 bloques, fallos parciales y entrega o descarte de WAV y JSON en Python. No hay métodos por instrumento disponibles ni evaluados.
+
 
 [SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
