@@ -33,6 +33,7 @@ python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-down ex
 python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-up excerpt-up
 python examples/sdk/offline-singing/check_long_falling_no.py long-no
 python examples/sdk/offline-singing/check_long_falling_no.py settle-no --arrival
+python examples/sdk/offline-singing/check_medium_breath_tail.py medium-tail
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -230,7 +231,18 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | Extended | 1.31 → 0.78 | 0.61 → 0.61 |
 | Compact | 1.18 → 0.73 | 0.76 → 0.76 |
 
+[medium-tail · /o/](check_medium_breath_tail.py) · `--breath-tail --medium-breath-tail` · `mediumBreathTail=true` · `-mediumtail/1`
+
+| 292.5 ms → 75 ms · RMS | −20…−10 ms − (−10…0 ms) (dB) | Δ air (dB) |
+|---|---:|---:|
+| Extended · MIDI 67 | 8.92 → 7.56 | +4.22 |
+| Extended · MIDI 55 | 9.52 → 8.24 | +4.02 |
+| Compact · MIDI 67 | 9.03 → 7.72 | +4.27 |
+| Compact · MIDI 55 | 8.49 → 7.34 | +3.85 |
+
 ## ja
+
+休符前で160 msを超える母音の声を少し早めに弱め、息を終端まで残す。700 ms以上は従来の処理。表は最後の10 msとその直前の10 msの音量差。Δ air は息の生成だけを止めた場合との差分波形について、最後の10 msの実効値が補正でどう変わったかを示す。休符は無音のまま。母音を45 ms短くするとホストは主旋律を全体合成し、低声部を再利用する。比較用の `medium-tail/compare.html` の4組は聴感未評価。
 
 「の」の母音が飛び出すとき、従来の `--no-arrival` を長い鼻音の補正と併用できる。表は「み→の」の母音の冒頭と60 ms後の音量差。2声部・2設定の全20か所中11か所で差が縮まり、冒頭の第2倍音と基音の比の変化は最大0.001 dB未満。設定変更後は再開状態を作り直す。比較用の `settle-no/compare.html` の4組は聴感未評価。
 
@@ -282,6 +294,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Ease the periodic source earlier and retain air inside vowels over 160 ms before a rest. At 700 ms and above the existing envelope remains unchanged. Compare the last two 10 ms windows. Δ air measures the change in final 10 ms RMS of the residual obtained by disabling only release noise. The rest stays silent. Shortening the vowel by 45 ms triggers full lead synthesis and lower stem reuse. Four pairs in `medium-tail/compare.html` await listening.
+
 Combine the existing `--no-arrival` with long nasal smoothing for prominent /o/ onsets. The table compares the opening of /o/ with its level 60 ms later in /i n o/. Across both voices and profiles, the difference decreased in 11 of 20 cases. The opening H2/H1 ratio changed by less than 0.001 dB. Regenerate checkpoints after switching. Four pairs in `settle-no/compare.html` await listening.
 
 On a descent into /no/, smooth a steep rise before the vowel for /n/ longer than 48 and shorter than 90 ms. Preserve the first 40% and last 2 ms. Each column shows the maximum absolute RMS level difference between adjacent windows stepped by 0.5 ms. Apply only if all three maxima decrease without raising peak amplitude. Four lead and duet pairs in `long-no/compare.html` await listening.
@@ -332,6 +346,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+En vocales de más de 160 ms antes de una pausa, se reduce antes la parte periódica y se conserva el aire dentro de la vocal. Desde 700 ms se mantiene la envolvente anterior. Se comparan los dos últimos intervalos de 10 ms. Δ air indica el cambio de nivel RMS en los últimos 10 ms de la diferencia al desactivar solo el ruido final. La pausa sigue en silencio. Al acortar la vocal 45 ms se sintetiza toda la voz principal y se reutiliza la grave. Quedan cuatro pares por escuchar en `medium-tail/compare.html`.
+
 Combine `--no-arrival` con el ajuste de nasales largas si destaca el inicio de /o/. La tabla compara el inicio con el nivel 60 ms después en /i n o/. La diferencia disminuyó en 11 de 20 casos entre ambas voces y perfiles. La relación H2/H1 inicial varió menos de 0,001 dB. Regenere los estados al cambiar de configuración. Quedan cuatro pares por escuchar en `settle-no/compare.html`.
 
 Al bajar hacia /no/, se suaviza el aumento brusco antes de la vocal si /n/ dura más de 48 y menos de 90 ms. Se conservan el 40 % inicial y los últimos 2 ms. Se mide la máxima diferencia absoluta de nivel RMS entre ventanas adyacentes cada 0,5 ms. Solo se aplica si bajan los tres máximos sin aumentar el pico. Faltan por escuchar cuatro pares de voz principal y dúo en `long-no/compare.html`.
@@ -381,6 +397,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+休止前超过 160 ms 的元音可稍早减弱周期声源，气声保留在元音内。达到 700 ms 后保持原包络。表中比较末尾两个 10 ms 窗口。Δ air 为仅关闭收尾噪声所得差分波形在最后 10 ms 的 RMS 电平变化。休止仍为静音。元音缩短 45 ms 后，宿主重新合成整个主声部并复用低声部。`medium-tail/compare.html` 中四组对比尚未听评。
 
 若 /o/ 起音过强，可将已有的 `--no-arrival` 与长鼻音修正合用。表中比较 /i n o/ 中 /o/ 的起音与 60 ms 后的电平。两声部和两种设置共 20 处，其中 11 处差距缩小，起音的第二谐波与基频之比变化小于 0.001 dB。切换后需重新生成检查点。`settle-no/compare.html` 中四组对比尚未听评。
 

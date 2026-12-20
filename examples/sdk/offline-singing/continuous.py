@@ -4230,7 +4230,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     air_share = release_weight*_ease((gap-ENTRY_DRY)/(RATE*.13))*_ease(exhale/(RATE*.05))
                     if (caps.get("breathTail") and swell_start == start and curve is None
                             and event.get("namespace") is None and stop == note["endFrame"]):
-                        breath_tail = air_share*_ease((stop-start-.45*RATE)/(.25*RATE))
+                        sustained = _ease((stop-start-.45*RATE)/(.25*RATE))
+                        breath_tail = air_share*sustained
+                        if caps.get("mediumBreathTail"):
+                            # Let the periodic drive subside earlier, keeping the
+                            # pressure of the existing air source inside the gate.
+                            medium = _ease((stop-start-.16*RATE)/(.12*RATE))
+                            breath_tail += min(.45, air_share)*medium*(1-sustained)
                         release -= round(breath_tail*max(0, release-RATE*.011))
                     release_seed = _friction_seed(initial_seed, stop-exhale)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(tap_from or source)
@@ -6575,6 +6581,8 @@ if __name__ == "__main__":
                         help="coordinate high final i/u/ɯ resonance and breath decay")
     parser.add_argument("--smooth-cadence", action="store_true",
                         help="graduate vibrato depth and relax the pitch of the last separate vowel")
+    parser.add_argument("--medium-breath-tail", action="store_true",
+                        help="retain air during medium vowel releases before rests")
     parser.add_argument("--breath-tail", action="store_true",
                         help="ease sustained vowels into breath before a rest")
     parser.add_argument("--clear-rest-e", action="store_true",
@@ -6766,6 +6774,8 @@ if __name__ == "__main__":
         parser.error("--smooth-cadence is for separate vowels and cannot use --vibrato-join")
     if args.smooth_cadence and not (args.vibrato and args.phrase_dynamics):
         parser.error("--smooth-cadence requires --vibrato and --phrase-dynamics")
+    if args.medium_breath_tail and not args.breath_tail:
+        parser.error("--medium-breath-tail requires --breath-tail")
     if args.breath_tail and not (args.gradual_release and args.soft_ending):
         parser.error("--breath-tail requires --gradual-release and --soft-ending")
     if args.clear_rest_e and not (args.breath_tail and args.vibrato):
@@ -7464,6 +7474,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-smoothcadence/1", smoothCadence=True)
     if args.breath_tail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-breathtail/1", breathTail=True)
+    if args.medium_breath_tail:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mediumtail/1",
+                    mediumBreathTail=True)
     if args.clear_rest_e:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clearreste3/1", clearRestE=True)
     if args.falling_no:
