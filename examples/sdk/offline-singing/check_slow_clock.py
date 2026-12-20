@@ -36,7 +36,7 @@ def render(root):
     run(slow(True), root/"off", engine(False), strict=True, mix=True)
 
 
-def check_timing(job):
+def check_endpoints(job):
     for events, start, end in ((job["notes"], "startTick", "endTick"),
                                (job["phonemes"], "start_tick", "end_tick")):
         for e in events:
@@ -45,6 +45,10 @@ def check_timing(job):
     for curve in job["pitchCurves"]:
         for point in curve["points"]:
             assert point["frame"] == round(exact(point["at"]+960))
+
+
+def check_timing(job):
+    check_endpoints(job)
     n = job["phonemes"][22]
     # Rounding the two pieces separately is one sample too long.
     split = round(exact(5424)-exact(n["start_tick"])) + round(exact(5448)-exact(5424))

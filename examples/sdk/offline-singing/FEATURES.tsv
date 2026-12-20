@@ -60,3 +60,4 @@ offline-singing/0.2 --vowel-turn	Reference example	continuous.py CLI, no SDK exp
 offline-singing/0.2 --vowel-turn v2	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Bounded F1 return, 49 descent samples per bend, split render and six unrated pairs	check_vowel_turn.py
 offline-singing/0.2 --vowel-turn v3	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Four crest times, phase-matched sine, eight unrated timing pairs	check_vowel_crest.py
 offline-singing/0.2 --turn-balance	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	F0 gain compensation, five registers, three modes and eight unrated pairs	check_turn_balance.py
+offline-singing/0.2 --turn-balance v2	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Local gain envelope, Japanese to Spanish join, four gaps and eight unrated pairs	check_vowel_link.py

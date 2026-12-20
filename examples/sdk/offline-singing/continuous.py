@@ -4449,6 +4449,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Follow a fast rise near F1 without changing the excitation phase.
         # Tempo knots subdivide a linear segment but are not authored turns.
         turn_lift = 0.
+        turn_power = history[1] if glottal else 0.
         if (caps.get("vowelTurn") and back_in and curve and curve["interpolation"] == "linear"
                 and start == note["startFrame"] and event.get("namespace") is None):
             knots = [p for p in curve["points"] if not p.get("derived")]
@@ -5314,15 +5315,6 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 + (.4 - reduction[2])*w1)
             else:
                 sample = 3.4 * (y1 + .7*z1 + .4*w1)
-                if turn_lift and frame-start < turn_span+turn_return and caps.get("turnBalance"):
-                    # Both pole pairs have the same radius. At F0, compensate
-                    # the magnitude change only on the low branch. Preserve
-                    # its phase and state, and the upper formant contributions.
-                    angle = math.tau*hz/RATE
-                    real = (1+b)*math.cos(angle)
-                    imag = (1-b)*math.sin(angle)
-                    ratio = c*math.hypot(real-ta, imag)/(tc*math.hypot(real-a, imag))
-                    sample += 3.4*y1*(ratio-1.)
             if ni_in and ni_depth:
                 sample -= 3.4*.7*.34*ni_depth*z1*_ease((stop-1-frame)/(.012*RATE))
             if rounded_core and frame < stop:
@@ -5558,6 +5550,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 tau = .018 if sample*sample > power else .065
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
+                if turn_lift and caps.get("turnBalance") and frame < stop:
+                    # Keep the unbalanced gain follower in the checkpoint.
+                    # The compensated envelope belongs to this vowel alone.
+                    if frame-start < turn_span+turn_return:
+                        ratio = _resonance_ratio(hz, (a,b,c), (ta,tb,tc))
+                        sample += 3.4*y1*(ratio-1.)
+                    decay = .018 if sample*sample > turn_power else .065
+                    turn_power += (sample*sample-turn_power)/(decay*RATE)
+                    mix = _ease((stop-1-frame)/(.028*RATE))
+                    power += mix*(turn_power-power)
                 if upper_o and frame < stop:
                     center = min(hz-25., .8*source[1])
                     (oa, ob, oc), = coefficients((center,))
@@ -7651,7 +7653,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.turn_balance:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-turnbalance/1", turnBalance=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-turnbalance2/1", turnBalance=True)
     if args.vowel_turn:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelturn3/1", vowelTurn=True)
     if args.back_crossing:

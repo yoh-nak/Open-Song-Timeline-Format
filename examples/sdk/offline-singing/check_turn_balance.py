@@ -91,7 +91,7 @@ def verify(root):
                 assert pcm[:2*(158344-25920)] == raw[:2*(158344-25920)]
                 assert pcm[2*(171911-25920):] == raw[2*(171911-25920):]
             versions.append((job, pcm, phase))
-        assert "-turnbalance-" in job["capabilities"]["engineId"]
+        assert "-turnbalance2-" in job["capabilities"]["engineId"]
         if midi == 68:
             assert versions[0][1] == versions[1][1] == versions[2][1]
             continue
