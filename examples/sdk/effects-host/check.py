@@ -74,7 +74,7 @@ def feedback_peak(hz, lag, first):
     return .5*max(map(abs, history))
 
 
-def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=False):
+def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=False, continuous=False):
     with Path(path).open(encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
@@ -85,17 +85,22 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
     hz, capacity, period = (int(rows[0][key]) for key in ("hz", "capacity", "period_100ns"))
     if hz not in (44100, 48000) or min(capacity, period) <= 0:
         raise ValueError("Invalid stream")
-    if sum((delayed, repeat, advance, feedback)) > 1:
+    if sum((delayed, repeat, advance, feedback, continuous)) > 1:
         raise ValueError("Choose one delay schedule")
+    length = (30 if continuous else 5)*hz
+    phases = {"wait_us", "acquire_us", "release_us"}
+    timed = phases <= set(rows[0])
+    if (continuous or phases.intersection(rows[0])) and not timed:
+        raise ValueError("Missing timing phases")
     advance = advance or feedback
     repeat = repeat or advance
     recovery = {"skipped", "catchup_parts", "catchup_us"}
     has_recovery = recovery <= set(rows[0])
-    if (advance or recovery & set(rows[0])) and not has_recovery:
+    if (advance or continuous or recovery & set(rows[0])) and not has_recovery:
         raise ValueError("Incomplete recovery evidence")
     schedule = (hz, 2*hz, 4*hz) if repeat else (hz,) if delayed else ()
     echo_fields = {"echo_frames", "resume_wet_peak"}
-    if repeat and not (CLOCK_FIELDS | echo_fields) <= set(rows[0]):
+    if (repeat or continuous) and not (CLOCK_FIELDS | echo_fields) <= set(rows[0]):
         raise ValueError("Replay requires clock and echo evidence")
     if echo_fields & set(rows[0]) and not echo_fields <= set(rows[0]):
         raise ValueError("Incomplete echo columns")
@@ -114,7 +119,7 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
     for r in rows:
         if tuple(int(r[k]) for k in ("hz", "capacity", "period_100ns")) != (hz, capacity, period):
             raise ValueError("Stream changed")
-        if int(r.get("feedback_permille", "0")) != (500 if feedback else 0):
+        if int(r.get("feedback_permille", "0")) != (500 if feedback or continuous else 0):
             raise ValueError("Wrong feedback setting")
         n, queued = int(r["frames"]), int(r["queued"])
         due = forced < len(schedule) and pos >= schedule[forced]
@@ -137,7 +142,7 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
                 cursor = end
             elif skipped or parts or elapsed:
                 raise ValueError("Unexpected catch-up")
-        if int(r["start"]) != pos or not 0 <= queued < capacity or n != min(capacity-queued, 5*hz-pos) or n <= 0:
+        if int(r["start"]) != pos or not 0 <= queued < capacity or n != min(capacity-queued, length-pos) or n <= 0:
             raise ValueError("Invalid packet or gap")
         first = cursor
         cursor = partition(n, cursor)
@@ -150,12 +155,22 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
         gap, flag = float(r["gap_us"]), int(r["forced"])
         if not math.isfinite(gap) or gap < 0 or flag not in (0, 1):
             raise ValueError("Invalid service gap")
+        if timed:
+            wait, acquire, release = (float(r[k]) for k in ("wait_us", "acquire_us", "release_us"))
+            if not all(math.isfinite(v) and v >= 0 for v in (wait, acquire, release)):
+                raise ValueError("Invalid timing phase")
+            # Each reported duration is rounded independently to 0.001 us.
+            if wait > gap or abs(acquire+dsp+release-service) > .002001:
+                raise ValueError("Inconsistent timing phases")
+            if not queued or service > period/10:
+                print(f"  source={pos-n}, queued={queued}, gap={gap:.3f}, wait={wait:.3f}, "
+                      f"acquire={acquire:.3f}, DSP={dsp:.3f}, release={release:.3f} us")
         if bool(flag) != due:
             raise ValueError("Unexpected stall position")
         if "echo_frames" in r:
             lag = int(r["echo_frames"])
             peak = float(r["resume_wet_peak"])
-            if lag != ((hz+4)//8 if repeat else 0):
+            if lag != ((hz+4)//8 if repeat or continuous else 0):
                 raise ValueError("Wrong echo length")
             if feedback and flag:
                 if pos-n+lag > 5*hz or not math.isclose(
@@ -192,8 +207,10 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
         low += queued > 0 and service > queued * 1e6 / hz
     if forced != len(schedule):
         raise ValueError("Unexpected delay marker count")
-    if pos != 5*hz:
+    if pos != length:
         raise ValueError("Truncated trace")
+    if continuous:
+        print(f"capacity={capacity} frames, max wait={max(float(r['wait_us']) for r in rows):.3f} us")
     if advance:
         print(f"source={pos}, submitted={pos-hidden}, replayed={hidden}, replay blocks={hidden_parts}")
         for begin, end, elapsed in recoveries:
@@ -215,9 +232,9 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] in ("--repeat", "--advance", "--feedback"):
+    if len(sys.argv) == 3 and sys.argv[1] in ("--repeat", "--advance", "--feedback", "--continuous"):
         summarize(sys.argv[2], repeat=sys.argv[1]=="--repeat", advance=sys.argv[1]=="--advance",
-                  feedback=sys.argv[1]=="--feedback")
+                  feedback=sys.argv[1]=="--feedback", continuous=sys.argv[1]=="--continuous")
         sys.exit(0)
     if len(sys.argv) not in (2, 3):
         raise SystemExit("Usage: python check.py normal.csv [delayed.csv]")

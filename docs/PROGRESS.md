@@ -19010,3 +19010,5 @@ Portable DSP rc.5の例43d23aaceで反復音が44.1/48 kHzとも従来版とビ�
 ### 2026-12-20 · develop · Keys の通知待ち前後の位置
 
 基準 40533e9d7be7ec706a8627abf8a531aec67a75c0。[位置計測と比較ログ](../examples/sdk/keys-recovery/README.md#wait-position) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で --observe、--observe-wide、--refill、--refill-wide を各 2 回実行し 48 試行で 2246400 ステレオフレーム一致。--profile も再実行。通常 1440 の 1 件は初回通知待ち前から残量 0、前後とも 640 / 1440 フレーム。位置計測付き遅延対照 12 件は投入済み末尾に到達。python -B observe.py、refill.py、refill_cpu.py と unittest 13 件合格。無音、逐次照会で可聴音切れや OS 単独の遅延は未確認。次は clock_recovery.exe --observe の Start 前後と最初の待機開始を比較する。
+
+Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに30秒連続試験した。30 msでは52.89 msと35.93 msの待機後にキューが空になった。60 msでは空にならず、通知後の処理が1回12.20 msに達した。10件通過。

@@ -3904,3 +3904,5 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 [Retardo con realimentación](../../../../examples/sdk/effects-host/README.md#es) usa Delay de rc.5 instalado a 125 ms y 50 %. Se midieron cuatro periodos de cola. PCM24 sin conexión. Plazos en DAW sin verificar.
 
 [Realimentación por bloques](../../../../examples/sdk/effects-host/README.md#es) conserva lotes parciales de 512 cuadros. Los tres picos al reanudar coincidieron con el registro anterior. Sin garantía de plazos en DAW.
+
+[Reproducción continua](../../../../examples/sdk/effects-host/README.md#es) separa espera, adquisición, DSP y devolución. Una ejecución silenciosa por capacidad, sin evaluar DAW ni cortes audibles.
