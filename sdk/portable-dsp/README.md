@@ -208,6 +208,20 @@ python pitch_session.py render controlled/source.wav repeated.json controlled/up
 {"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
 ```
 
+<a id="pitch-node"></a>
+
+**2026.12.20-rc.6 · Independent Node pitch renderer**
+
+Use Node 24 to reopen a Python edit without starting Python or installing an SDK. From `examples/c-api/`, use the controlled session above. `reopen` requires a trusted separate receipt and compares all fields including source, spans, selection and WAV digests before creating a new file. `render` accepts a new curve and prints the new receipt as JSON on stdout. Preserve that receipt separately. Neither operation overwrites a path. Errors return JSON on stderr and exit 2. The original Python host remains available.
+
+This example accepts canonical 44-byte RIFF headers with one mono PCM16 data chunk, 16–48 kHz, at most 64 MiB per WAV and 1 MiB per JSON file. Extra chunks are rejected. A hard-link capable destination is required. The v1 frame clock, dry spans and curve limits are unchanged. The optional Python verification command tests the saved sessions and a 48 kHz dropout. Exact replay is required for these fixtures only. No independent pitch detection, DAW, real-time or listening qualification.
+
+```sh
+node pitch_render.cjs reopen controlled/source.wav controlled/analysis.json controlled/up.curve.json recalled.wav controlled/up.receipt.json
+node pitch_render.cjs render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json new.wav
+python verify_pitch_node.py controlled vocal
+```
+
 ## Build and run
 
 Use this directory as the working directory. Build, run the unit test, and install to a local prefix.

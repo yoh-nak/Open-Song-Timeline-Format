@@ -220,6 +220,20 @@ python pitch_session.py render controlled/source.wav repeated.json controlled/up
 {"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
 ```
 
+<a id="pitch-node"></a>
+
+**2026.12.20-rc.6 · 独立 Node 音高渲染器**
+
+Node 24 无需启动 Python 或安装 SDK 即可重开 Python 保存的编辑。请在 `examples/c-api/` 中使用上面的测试会话。`reopen` 在创建文件前核对独立保存的可信记录的全部字段，包括原音、区间、选区 PCM 和完整 WAV 摘要。`render` 接受新曲线并向标准输出返回 JSON 记录。请单独保存。不会覆盖已有文件。失败时通过标准错误返回 JSON，退出码为 2。原 Python 版本仍可用。
+
+仅支持标准 44 字节 RIFF 头及单个数据块的单声道 PCM16 WAV，16–48 kHz。每个 WAV 上限 64 MiB，每个 JSON 上限 1 MiB。拒绝附加块，目标文件系统须支持硬链接。沿用 v1 帧时钟、原音保留区间和曲线限制。可选 Python 验证命令检查已保存会话与 48 kHz 未检测区间。字节一致仅在测试素材上验证。未实现独立音高检测，未做实际 DAW、实时或听感评估。
+
+```sh
+node pitch_render.cjs reopen controlled/source.wav controlled/analysis.json controlled/up.curve.json recalled.wav controlled/up.receipt.json
+node pitch_render.cjs render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json new.wav
+python verify_pitch_node.py controlled vocal
+```
+
 <a id="build-and-run"></a>
 ## 构建与运行
 

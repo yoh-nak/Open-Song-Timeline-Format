@@ -220,6 +220,20 @@ python pitch_session.py render controlled/source.wav repeated.json controlled/up
 {"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
 ```
 
+<a id="pitch-node"></a>
+
+**2026.12.20-rc.6 · Node単独でピッチを再レンダー**
+
+Node 24ではPythonやSDKを起動せずに、Pythonで保存した編集を開けます。`examples/c-api/` で上記の制御音を使います。`reopen` は別途保管した信頼できる記録と原音、区間、選択PCM、WAV全体のハッシュを含む全項目を照合してから新規出力します。`render` は新しいカーブを受け取り、標準出力に新しい記録をJSONで返します。記録は別途保存してください。既存ファイルは上書きしません。失敗時は標準エラーにJSONを返し、終了値は2です。従来のPython版も利用できます。
+
+対象は44バイトの標準RIFFヘッダーと単一のモノラルPCM16データチャンクを持つ16〜48 kHzのWAVです。WAVは64 MiB、各JSONは1 MiBまで。付加チャンクは拒否し、出力先にはハードリンク対応が必要です。v1のフレーム位置、原音保持区間、カーブの制限は同じです。任意のPython検証コマンドで保存済みセッションと48 kHzの未検出区間を検査します。バイト一致の確認は検証素材に限ります。独自の音程検出、DAW実機、実時間処理、聴感は対象外です。
+
+```sh
+node pitch_render.cjs reopen controlled/source.wav controlled/analysis.json controlled/up.curve.json recalled.wav controlled/up.receipt.json
+node pitch_render.cjs render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json new.wav
+python verify_pitch_node.py controlled vocal
+```
+
 <a id="build-and-run"></a>
 ## ビルドと実行
 

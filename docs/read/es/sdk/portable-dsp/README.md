@@ -220,6 +220,20 @@ python pitch_session.py render controlled/source.wav repeated.json controlled/up
 {"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
 ```
 
+<a id="pitch-node"></a>
+
+**2026.12.20-rc.6 · Renderizador independiente en Node**
+
+Node 24 abre una edición guardada en Python sin ejecutar Python ni instalar un SDK. Usa la sesión anterior desde `examples/c-api/`. `reopen` comprueba todos los campos del recibo de confianza, incluidos el original, los intervalos y las huellas del PCM y WAV, antes de crear el archivo. `render` acepta otra curva y devuelve el recibo JSON por la salida estándar. Guárdalo aparte. No se sobrescriben archivos. Los fallos devuelven JSON por stderr y código 2. Python sigue disponible.
+
+WAV mono PCM16 de 16–48 kHz con cabecera RIFF canónica de 44 bytes y un bloque de datos, sin bloques adicionales. Límite de 64 MiB por WAV y 1 MiB por JSON. Se necesitan enlaces duros. Se mantienen el reloj, los tramos originales y los límites de v1. El verificador opcional de Python prueba las sesiones y un tramo sin detección a 48 kHz. La igualdad de bytes solo se comprobó en esas muestras. Sin detección propia de tono ni pruebas de DAW, tiempo real o escucha.
+
+```sh
+node pitch_render.cjs reopen controlled/source.wav controlled/analysis.json controlled/up.curve.json recalled.wav controlled/up.receipt.json
+node pitch_render.cjs render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json new.wav
+python verify_pitch_node.py controlled vocal
+```
+
 <a id="build-and-run"></a>
 ## Compilar y ejecutar
 
