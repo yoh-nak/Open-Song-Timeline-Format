@@ -18834,3 +18834,5 @@ Portable DSP 08254fd79のインストール済みC++ライブラリでWindowsの
 origin/develop で f72704f5b14af14d9edcc138ba96605a08e045ed を確認。tools/release_units.py で instrument-dsp-0.25.0-rc.1-f72704f5b14a.zip（88,261 bytes、SHA-256 c1255d83a31642db20b56db19a4d294a831cbaf6d6aa2b74b03fb149bde7dbb7）を作成。全 31 メンバー、内部チェックサム、ローカルリンク先を検査。空のディレクトリに展開し MSVC 2022 x64 で minimal_host.cpp の通常・高速版と高速版 host_controls.cpp 12 条件が成功。候補と検証記録を保持し削除 0 bytes。タグ・公開は未実施。次はこの ZIP の明示承認待ち。
 
 承認後に641dae018からPortable DSP 2026.12.20-rc.1をプレリリース公開した。公開ZIPの全350項目、Windows試験7件、WAV比較7本が合格した。従来のHallの通常と逆方向で設定と出力が一致した。
+
+承認後にc225bfe59からPortable DSP 2026.12.20-rc.2をプレリリース公開した。公開ZIP全353項目を検査。Windowsで別実装との照合13件と追加の測定窓境界24件を通過した。公開ZIPの単体測定では81920回中20回がブロックの再生時間を超えた。

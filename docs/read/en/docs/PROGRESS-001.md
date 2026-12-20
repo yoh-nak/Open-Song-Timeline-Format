@@ -1259,3 +1259,5 @@ Windows passed five C++ and nine WAV/report tests plus 40 exact legacy compariso
 Portable DSP 08254fd79 passed six installed C++ consumer checks on Windows. Both offline reverbs restored identical PCM in a second process. Legacy demo differences were at most one PCM24 step. No real-time host tests.
 
 Portable DSP 2026.12.20-rc.1 was published from 641dae018 after approval. The public ZIP passed all 350 member checks, seven Windows tests and seven WAV comparisons. Both previous Hall plans and renders matched.
+
+Published Portable DSP 2026.12.20-rc.2 from c225bfe59 after approval. All 353 archive entries checked. The Windows replay matched 13 independent reports and 24 additional window boundaries. Standalone timing exceeded the block interval 20 times in 81920 calls from the public ZIP.

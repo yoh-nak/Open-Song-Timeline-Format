@@ -1,4 +1,13 @@
 {
+  "portableDspLoudnessReplay": {
+    "branch": "develop",
+    "verifiedCommit": "c225bfe59cbda9709fff442ea1a5c8954f7473ab",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.2.json",
+    "scope": "Portable DSP 2026.12.20-rc.2 adds a Python PCM16 reference for loudness v1 and a standalone C++ timing probe for 32 to 512 frames. These examples do not qualify DAW scheduling.",
+    "verified": "Published Portable DSP 2026.12.20-rc.2 from c225bfe59 after approval. All 353 archive entries checked. The Windows replay matched 13 independent reports and 24 additional window boundaries. Standalone timing exceeded the block interval 20 times in 81920 calls from the public ZIP.",
+    "notRun": "Standalone timing includes scheduling stalls. No device, DAW, realtime guarantee, full DSP suite or other OS validation. Reference shares the comparator and v1 contract. No ABI change.",
+    "next": "Compare mono cancellation and smoothed levels by band. Separate the cost of ingesting PCM from reading live meters and test variable block lengths. Run ./playback_cost after building sdk/portable-dsp/examples/loudness_playback_cost.cpp."
+  },
   "portableDspRoomPlate": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "641dae018758b7cfe240a604bbf2b5fd6cd26f13",

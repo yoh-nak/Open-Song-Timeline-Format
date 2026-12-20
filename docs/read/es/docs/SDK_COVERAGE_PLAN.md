@@ -29,6 +29,8 @@ El analizador estéreo C++17 recibe pares sincronizados y mide correlación sin 
 
 El medidor C++17 suma potencias de celdas contiguas en mono, Mid, Side o estéreo. Ajusta ataque, caída y retención del máximo eficaz cada 256 muestras.
 
+Portable DSP 2026.12.20-rc.2 incorpora una referencia Python PCM16 de sonoridad v1 y una prueba C++ de 32 a 512 fotogramas. Queda pendiente la verificación en un DAW.
+
 El contrato portable-dsp.loudness/1 cubre mono y estéreo a 44,1 y 48 kHz, selección, fotogramas procesados, unidades y ausencias. En directo ofrece picos, M, S y máximos. La integrada y LRA se calculan fuera de línea. El informe WAV incluye el SHA-256 del PCM seleccionado.
 
 Los ejemplos de Python sin conexión permiten reutilizar ventanas de tono según el resumen del PCM decodificado y los ajustes. La caché limitada en memoria no verifica la identidad del archivo completo.

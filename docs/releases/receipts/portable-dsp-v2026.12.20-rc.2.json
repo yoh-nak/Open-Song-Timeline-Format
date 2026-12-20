@@ -1,0 +1,39 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.2",
+  "sourceCommit": "c225bfe59cbda9709fff442ea1a5c8954f7473ab",
+  "file": "portable-dsp-2026.12.20-rc.2-c225bfe59cbd.zip",
+  "sha256": "58035b67a31b1c41c2eb218abb95d8f9cfcdca6a00ab3f1776846a0ce2ed8881",
+  "byteLength": 1228176,
+  "status": "published-prerelease",
+  "tag": "portable-dsp-v2026.12.20-rc.2",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/portable-dsp-v2026.12.20-rc.2/portable-dsp-2026.12.20-rc.2-c225bfe59cbd.zip",
+  "publishedAt": "2026-12-20T00:07:48Z",
+  "environment": "Windows x64, Clang 23.1.6 -O2 C++17, Python 3.12, NumPy 2.3.5",
+  "checks": [
+    "Public SHA-256 and size matched. ZIP CRC, member names, SOURCE.json commit and SHA256SUMS verified for 353 entries. Clean extraction outside checkout.",
+    "Loudness C++ test and 9 WAV/report tests passed. 12 PCM16 synthetic selections and one CC0 recording passed. Largest absolute level delta 9.95e-13 or less. Linear peaks, counts and positions exact.",
+    "Additional 24 PCM16 selections from frame 7 at 400 ms and 3 s, each \u00b11 frame and exact, mono/stereo at 44100/48000 Hz. NumPy default_rng(rate+channels), int16 [-20000,20000), shape (3*rate+10,channels). All matched.",
+    "40 exact legacy 48 kHz JSON comparisons before staging."
+  ],
+  "timing": {
+    "callsPerRun": 81920,
+    "settings": 20,
+    "overInterval": {
+      "source": 35,
+      "staged": 17,
+      "public": 20
+    },
+    "sourceCSV": "examples/loudness-playback-windows.csv"
+  },
+  "commands": [
+    "c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter",
+    "python examples/c-api/check_independent_loudness.py ./loudness_meter --recording timp_snare.wav --emit independent.json",
+    "python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json independent.json",
+    "c++ -std=c++17 -O2 -Iinclude examples/loudness_playback_cost.cpp -o playback_cost",
+    "./playback_cost"
+  ],
+  "limitations": "Standalone timing includes scheduling stalls. No device, DAW, realtime guarantee, full DSP suite or other OS validation. Reference shares the comparator and v1 contract. No ABI change.",
+  "reclaimedBytes": 0,
+  "documentation": "Four localized additions checked directly. Global reader regeneration still blocked by 6723 missing translations, also recorded for rc.1."
+}

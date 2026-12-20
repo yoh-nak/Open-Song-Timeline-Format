@@ -1259,3 +1259,5 @@ En Windows pasaron cinco pruebas C++, nueve de WAV e informes y 40 comparaciones
 Portable DSP 08254fd79 superó seis pruebas con la biblioteca C++ instalada en Windows. Ambos efectos sin conexión reprodujeron el mismo PCM en otro proceso. La diferencia con el ejemplo anterior fue de un paso PCM24 como máximo. Sin pruebas en anfitrión en tiempo real.
 
 Portable DSP 2026.12.20-rc.1 se publicó desde 641dae018 tras la aprobación. Se verificaron 350 entradas del ZIP público, siete pruebas en Windows y siete WAV. Coincidieron los planes y resultados anteriores de Hall en ambos sentidos.
+
+Tras la aprobación se publicó Portable DSP 2026.12.20-rc.2 desde c225bfe59. Se verificaron las 353 entradas del ZIP. En Windows coincidieron 13 informes independientes y otros 24 límites de ventana. Con el ZIP público se superó el intervalo en 20 de 81920 llamadas.

@@ -1,4 +1,22 @@
 {
+  "承認後にc225bfe59からPortable DSP 2026.12.20-rc.2をプレリリース公開した。公開ZIP全353項目を検査。Windowsで別実装との照合13件と追加の測定窓境界24件を通過した。公開ZIPの単体測定では81920回中20回がブロックの再生時間を超えた。": {
+    "en": "Published Portable DSP 2026.12.20-rc.2 from c225bfe59 after approval. All 353 archive entries checked. The Windows replay matched 13 independent reports and 24 additional window boundaries. Standalone timing exceeded the block interval 20 times in 81920 calls from the public ZIP.",
+    "ja": "承認後にc225bfe59からPortable DSP 2026.12.20-rc.2をプレリリース公開した。公開ZIP全353項目を検査。Windowsで別実装との照合13件と追加の測定窓境界24件を通過した。公開ZIPの単体測定では81920回中20回がブロックの再生時間を超えた。",
+    "es": "Tras la aprobación se publicó Portable DSP 2026.12.20-rc.2 desde c225bfe59. Se verificaron las 353 entradas del ZIP. En Windows coincidieron 13 informes independientes y otros 24 límites de ventana. Con el ZIP público se superó el intervalo en 20 de 81920 llamadas.",
+    "zh": "批准后基于 c225bfe59 发布了 Portable DSP 2026.12.20-rc.2 预发行版。已检查公开 ZIP 的 353 项。Windows 上通过 13 项独立实现比较和另加的 24 项窗口边界检查。公开 ZIP 独立测量的 81920 次调用中有 20 次超过块时长。"
+  },
+  "Portable DSP 2026.12.20-rc.2 adds a Python PCM16 reference for loudness v1 and a standalone C++ timing probe for 32 to 512 frames. These examples do not qualify DAW scheduling.": {
+    "en": "Portable DSP 2026.12.20-rc.2 adds a Python PCM16 reference for loudness v1 and a standalone C++ timing probe for 32 to 512 frames. These examples do not qualify DAW scheduling.",
+    "ja": "Portable DSP 2026.12.20-rc.2でラウドネスv1のPCM16用Python参照例と32～512フレームのC++単体計測例を追加した。実際のDAWでの処理期限は未検証。",
+    "es": "Portable DSP 2026.12.20-rc.2 incorpora una referencia Python PCM16 de sonoridad v1 y una prueba C++ de 32 a 512 fotogramas. Queda pendiente la verificación en un DAW.",
+    "zh": "Portable DSP 2026.12.20-rc.2 增加了响度 v1 的 Python PCM16 参考示例及 32 至 512 帧的 C++ 独立计时示例。尚未验证实际 DAW 的调度。"
+  },
+  "モノ再生での打ち消しと平滑値を帯域別に調べる。PCM入力と再生中の読み出しの負荷を分けて測り、可変長ブロックを検証する。": {
+    "en": "Compare mono cancellation and smoothed levels by band. Separate the cost of ingesting PCM from reading live meters and test variable block lengths.",
+    "ja": "モノ再生での打ち消しと平滑値を帯域別に調べる。PCM入力と再生中の読み出しの負荷を分けて測り、可変長ブロックを検証する。",
+    "es": "Comparar cancelación mono y niveles suavizados por banda. Medir por separado la entrada PCM y la lectura en directo y probar bloques variables.",
+    "zh": "分频带比较单声道抵消与平滑电平。分别测量 PCM 输入和实时读数开销，并测试可变块长。"
+  },
   "承認後に641dae018からPortable DSP 2026.12.20-rc.1をプレリリース公開した。公開ZIPの全350項目、Windows試験7件、WAV比較7本が合格した。従来のHallの通常と逆方向で設定と出力が一致した。": {
     "en": "Portable DSP 2026.12.20-rc.1 was published from 641dae018 after approval. The public ZIP passed all 350 member checks, seven Windows tests and seven WAV comparisons. Both previous Hall plans and renders matched.",
     "ja": "承認後に641dae018からPortable DSP 2026.12.20-rc.1をプレリリース公開した。公開ZIPの全350項目、Windows試験7件、WAV比較7本が合格した。従来のHallの通常と逆方向で設定と出力が一致した。",
