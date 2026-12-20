@@ -8,6 +8,8 @@
     "next": "Compare fractional frames per tick using exact accumulated time in examples/sdk/offline-singing/check_tempo_onset.py."
   },
   "multiRestDelete04": {
+    "status": "verified-public-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.4.0-rc.1",
     "verifiedCommit": "58fd33e55901d3abac20c04c08570200327c17a2",
     "receipt": "docs/releases/receipts/multi-rests-v0.4.0-rc.1.json",
     "branch": "develop",
@@ -26,7 +28,7 @@
       "check_note_entry.py with published Python SDK 1.1.27 on Windows AMD64 CPython 3.12.14. Verified tied, repeated and chord notes, two voices, protected dynamic, exact undo."
     ],
     "limits": "Single part. No DAW or rendering test. Earlier candidates retained.",
-    "next": "Await separate approval for 0.4.0-rc.1. Reproduce with the receipt command."
+    "next": "Run python -ESB check_edits.py from the extracted public ZIP to repeat the standalone checks."
   },
   "portableDspEffectsClock": {
     "branch": "codex/portable-dsp-effects",

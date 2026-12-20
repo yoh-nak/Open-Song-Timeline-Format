@@ -15,7 +15,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 > Measurements retain their original wording. Follow each entry’s link for the localized procedure and test conditions.
 
-[Regroup and delete](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1. The SDK 1.1.27 example kept two groups of two bars around the surviving voice, then joined five bars after the final deletion. Undo restored the original. No DAW test.
+[Regroup and delete](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1. The SDK 1.1.27 example kept two groups of two bars around the surviving voice, then joined five bars after the final deletion. Undo restored the original. No DAW test. [GitHub · multi-rests-v0.4.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.4.0-rc.1) · [ZIP · 36,277 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.4.0-rc.1/multi-rests-0.4.0-rc.1-58fd33e55901.zip)
 
 [Reveal bars and enter a note](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1. Standalone reveal and optional SDK 1.1.27 example. One tied attack left groups of three and two bars. Undo restored the original. No DAW test.
 

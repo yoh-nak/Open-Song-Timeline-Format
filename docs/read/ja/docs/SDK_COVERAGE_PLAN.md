@@ -15,7 +15,7 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
-[複小節休符の再グループ化と音符削除](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1。公開SDK 1.1.27の参照例で2声の片方を削除すると2小節ずつの長休符が残り、もう片方の削除後に5小節をまとめた。取り消しで原本と一致。実DAW未検証。
+[複小節休符の再グループ化と音符削除](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1。公開SDK 1.1.27の参照例で2声の片方を削除すると2小節ずつの長休符が残り、もう片方の削除後に5小節をまとめた。取り消しで原本と一致。実DAW未検証。 [GitHub · multi-rests-v0.4.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.4.0-rc.1) · [ZIP · 36,277 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.4.0-rc.1/multi-rests-0.4.0-rc.1-58fd33e55901.zip)
 
 [複小節休符の部分展開と音符入力](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1。展開は単体で実行。公開SDK 1.1.27を使う参照例では、7小節の途中にタイを伴う1音を入力し、前後に3小節と2小節の長休符を残して原本に戻せた。実DAW未検証。
 

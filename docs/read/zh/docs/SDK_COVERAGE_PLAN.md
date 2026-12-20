@@ -15,7 +15,7 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
-[重新分组与删除](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1。使用 SDK 1.1.27 的示例保留另一声部及两侧各两小节的分组。删除最后一个音符后合并为五小节。撤销恢复原文件。未测试 DAW。
+[重新分组与删除](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1。使用 SDK 1.1.27 的示例保留另一声部及两侧各两小节的分组。删除最后一个音符后合并为五小节。撤销恢复原文件。未测试 DAW。 [GitHub · multi-rests-v0.4.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.4.0-rc.1) · [ZIP · 36,277 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.4.0-rc.1/multi-rests-0.4.0-rc.1-58fd33e55901.zip)
 
 [展开小节与输入音符](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1。展开功能独立运行。使用 SDK 1.1.27 的示例输入一个带延音线的音符，保留前后三小节和两小节分组。撤销恢复原文件。未测试 DAW。
 
