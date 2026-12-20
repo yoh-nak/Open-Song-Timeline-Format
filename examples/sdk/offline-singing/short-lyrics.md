@@ -29,6 +29,8 @@ python examples/sdk/offline-singing/check_repeat_mi.py repeat-mi
 python examples/sdk/offline-singing/check_repeat_mi.py slow-mi --slow
 python examples/sdk/offline-singing/check_repeat_mi.py slide-mi-down --step -4
 python examples/sdk/offline-singing/check_repeat_mi.py slide-mi-up --step 4
+python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-down excerpt-down
+python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-up excerpt-up
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -200,7 +202,21 @@ python examples/sdk/offline-singing/check_repeat_mi.py slide-mi-up --step 4
 | Extended 72→76→72 | 7.10 → 5.61 | 4.95 → 3.72 |
 | Compact 72→76→72 | 6.80 → 5.31 | 4.23 → 3.01 |
 
+[checkpoint_excerpt.py](checkpoint_excerpt.py) · [check_checkpoint_excerpt.py](check_checkpoint_excerpt.py) · `bounded-lookahead/1`
+
+~~~text
+python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STOP NEW_DIR ENGINE [ARG ...]
+~~~
+
+| 48 kHz · [start, stop) | contextPcm | excerpt.wav |
+|---|---|---:|
+| 139000–149040 | 129600–185040 | 10040 |
+| 149040–153000 | 147600–185040 | 3960 |
+| 153000–160200 | 151560–192240 | 7200 |
+
 ## ja
+
+編集前の保存済み声部を区間試聴する。FOLDER はホストの出力、INDEX は0始まりの声部番号。信頼できる同じエンジンのコマンドを指定する。START 以上 STOP 未満の絶対フレームで、残響尾は含めない。開始位置以前の直近の状態から再開し、終点の先30,480フレームと境界をまたぐ音素の残りまで合成する。保存済み波形と一致した部分を新規フォルダの `excerpt.wav` に、位置と合成範囲を `excerpt.json` に保存する。範囲外、状態不足、能力・波形の不一致はエラー。表は8声部の実測。/n/ の次の /o/ 以降を省くと末尾約30 msが変わる。
 
 高音域の「み」は移行前後の音程の中間を基に /m/ の減衰量を変える。表は音素の中央1/3の差。2回の /m/ の途中でテンポを変更し、低声部は逆方向へ動く。最初の変更を24 tick遅らせると両声部とも360フレーム伸びる。ホストは全曲を再合成し、別の検査ではフレーム115200から再開して一致を確認。比較用の `slide-mi-down/compare.html` と `slide-mi-up/compare.html` の計8組は聴感未評価。
 
@@ -246,6 +262,8 @@ python examples/sdk/offline-singing/check_repeat_mi.py slide-mi-up --step 4
 
 ## en
 
+Audition an unchanged saved stem. Supply the host output folder, zero-based stem index and same trusted engine command. Absolute frames exclude STOP and the tail. Resume at the last checkpoint at or before START. In these runs, include 30,480 lookahead frames past STOP and finish the crossing phone. A new directory receives `excerpt.wav` and its placement and render context in `excerpt.json`. Reject invalid bounds, missing state, changed capabilities or PCM differing from the saved stem. The table covers eight stems. Omitting /o/ and later phones after /n/ changed the last ~30 ms.
+
 For upper mi, vary /m/ attenuation using the midpoint of the pitch glide. The table compares the middle thirds. Tempo changes inside both consonants while the lower voice moves in contrary motion. Delaying the first change by 24 ticks adds 360 frames to each part. The host renders in full. A separate engine check resumes at frame 115200 and matches. Eight pairs in `slide-mi-down/compare.html` and `slide-mi-up/compare.html` await listening.
 
 For slower repeats in the upper register, try up to 1.65 dB of attenuation when /m/ lasts over 35 and under 90 ms and /i/ lasts under 115 ms. Only the stronger of the two envelopes applies. Compare the middle thirds. The first mi after a 100 ms rest and the lower voice stayed identical. Four pairs in `slow-mi/compare.html` await listening.
@@ -290,6 +308,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Para escuchar una pista guardada sin cambios, indique la carpeta del anfitrión, el índice desde cero y el mismo comando de motor de confianza. Los fotogramas absolutos excluyen STOP y la cola. Se retoma el último estado hasta START inclusive. Aquí se anticipan 30 480 fotogramas tras STOP y se completa el fonema en curso. Se guardan `excerpt.wav` y la posición y el contexto en `excerpt.json` en una carpeta nueva. Se rechazan límites incorrectos, estado ausente o diferencias de capacidades o PCM. La tabla cubre ocho pistas. Al omitir /o/ y lo que sigue tras /n/ cambiaron los últimos 30 ms aproximadamente.
+
 La atenuación de /m/ en el registro agudo depende del punto medio del cambio de altura. La tabla compara los tercios centrales. El tempo cambia dentro de ambas consonantes y la voz grave se mueve en sentido contrario. Retrasar el primer cambio 24 ticks añade 360 fotogramas de audio a cada voz. El anfitrión sintetiza todo. La prueba independiente desde el fotograma 115200 coincide. Faltan por escuchar ocho pares en `slide-mi-down/compare.html` y `slide-mi-up/compare.html`.
 
 En repeticiones agudas más lentas, se atenúa hasta 1,65 dB si /m/ dura más de 35 y menos de 90 ms e /i/ dura menos de 115 ms. Solo se aplica la envolvente más intensa. La tabla compara los tercios centrales. La primera sílaba tras 100 ms de silencio y la voz grave no cambiaron. Quedan cuatro pares por escuchar en `slow-mi/compare.html`.
@@ -333,6 +353,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+试听未编辑的已保存声部。指定宿主输出目录、从零开始的声部编号和同一可信引擎命令。使用绝对帧，不含 STOP 和尾音。从 START 或之前最近的检查点恢复。本例在 STOP 后预读 30,480 帧并保留跨界音素的剩余部分。新目录中 `excerpt.wav` 为音频，`excerpt.json` 记录位置和合成范围。越界、缺少状态、能力或波形不一致均报错。表中为八个声部的实测值。省略 /n/ 后的 /o/ 及后续音素会改变末尾约 30 ms。
 
 高音区根据滑音的中间音高调整 /m/ 衰减。表中比较音素中间三分之一的电平。两次变速都在辅音内部，低声部反向移动。第一次变速推迟 24 tick 后，两声部各延长 360 帧。宿主完整合成，另从第 115200 帧恢复合成，结果一致。`slide-mi-down/compare.html` 和 `slide-mi-up/compare.html` 共八组，尚未听评。
 
