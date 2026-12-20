@@ -66,6 +66,7 @@ python examples/sdk/offline-singing/check_friction_length.py friction-length
 python examples/sdk/offline-singing/check_s_envelope.py s-envelope
 python examples/sdk/offline-singing/check_nasal_link.py nasal-link
 python examples/sdk/offline-singing/check_upper_nasal.py upper-nasal
+python examples/sdk/offline-singing/check_nasal_release.py nasal-release
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -585,7 +586,24 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | /a m i/ | 67 → 53 | 3.211 → 3.211 | 3.431 → 3.431 |
 | /a n i/ | 67 → 53 | 6.414 → 6.414 | 6.789 → 6.789 |
 
+[nasal-release · さ mi / さ ni](check_nasal_release.py) · `--nasal-release` + `--upper-nasal-link` · `nasalRelease=true` · `-nasalrelease/1` · `release.json` · `nasal-release/compare.html`
+
+| IPA | MIDI | compact-unrounded (dB) | extended (dB) |
+|---|---:|---:|---:|
+| /a m i/ | 76 → 76 | 2.396 → 1.082 | 2.593 → 1.093 |
+| /a m i/ | 76 → 77 | 2.280 → 1.077 | 2.195 → 1.073 |
+| /a m i/ | 76 → 78 | 1.390 → 1.024 | 0.999 → 0.999 |
+| /a m i/ | 76 → 80 | 0.382 → 0.382 | -1.217 → -1.217 |
+| /a m i/ | 76 → 64 | -3.337 → -3.337 | -3.183 → -3.183 |
+| /a n i/ | 76 → 76 | 3.981 → 1.174 | 4.105 → 1.280 |
+| /a n i/ | 76 → 77 | 3.727 → 1.349 | 3.682 → 1.306 |
+| /a n i/ | 76 → 78 | 2.762 → 1.348 | 2.525 → 1.111 |
+| /a n i/ | 76 → 80 | 1.671 → 1.671 | 0.440 → 0.440 |
+| /a n i/ | 76 → 64 | 0.070 → 0.070 | 0.295 → 0.295 |
+
 ## ja
+
+直上の表は鼻音の冒頭（0〜6 ms）と中央（12〜18 ms）の音量差（オフ→オン）。負値は音量の上昇。20 msを超える補正済みの鼻音で1 dBを超えて弱まるときだけ、4〜30 msの範囲で最大3 dB補い、既存補正と合わせて4 dB以内に収める。後続の /i/ は変更しない。試聴評価は未実施。
 
 上の表は既存の鼻音補正から高音補正を加えたときの /a/ 持続部と末尾の差。MIDI 70〜76で徐々に効かせ、4半音以上の上行では追加補正なし。先行する /m/ と /n/ に向けて最大4 dBの補正を最大9 ms早く立ち上げる。再開形式は同じでもエンジン識別子を分ける。24組は未聴。
 
@@ -701,6 +719,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+The last table compares nasal RMS at 0–6 and 12–18 ms, off → on. Negative means rising. For linked nasals longer than 20 ms with a drop over 1 dB, add up to 3 dB within 4–30 ms, capped at 4 dB including the link. Following /i/ unchanged. Unrated.
+
 The table above shows the /a/ body-to-tail drop with nasal link alone and with upper support. The extra effect ramps in from MIDI 70 to 76 and fades out across rises of four semitones. Reach up to 4 dB up to 9 ms earlier before anticipated /m/ or /n/. Same checkpoint layout, distinct engine ID. 24 unrated pairs.
 
 The table compares /a/ at 60–30 ms before its end with the last 12 ms, off → on. On descents over seven semitones into anticipated /m/, support fades deeper than 2.25 dB by up to 4 dB over the last 20 ms and first 16 ms of /m/. Add 44 ms lookahead. State suffix `+nasal-link/1` adds one byte (0–255 for 0–4 dB) before the slide offset. Do not reuse older checkpoints. Sixteen unrated pairs.
@@ -815,6 +835,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+La última tabla compara el nivel RMS nasal a 0–6 y 12–18 ms, sin y con ajuste. Un valor negativo indica aumento. Si la nasal enlazada dura más de 20 ms y pierde más de 1 dB, se añaden hasta 3 dB entre 4 y 30 ms, con un máximo total de 4 dB. La /i/ siguiente no cambia. Sin evaluación auditiva.
+
 La tabla anterior muestra la caída al final de /a/ antes y después del refuerzo agudo. Aumenta entre MIDI 70 y 76 y desaparece al subir cuatro semitonos. El refuerzo de hasta 4 dB alcanza su máximo hasta 9 ms antes al enlazar con /m/ o /n/ anticipadas. Mismo formato de estado, otro identificador de motor. 24 pares sin escuchar.
 
 Se compara el nivel de /a/ entre 60 y 30 ms antes del final con los últimos 12 ms, sin y con ajuste. En descensos mayores de siete semitonos hacia /m/ anticipada, si la caída supera 2.25 dB se refuerzan hasta 4 dB los últimos 20 ms y los primeros 16 ms de /m/. Se añaden 44 ms de anticipación. El estado `+nasal-link/1` añade un byte (0–255 para 0–4 dB) antes del desplazamiento tonal. No reutilizar estados anteriores. Dieciséis pares sin evaluar.
@@ -928,6 +950,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+最后一表比较鼻音 0–6 与 12–18 毫秒的均方根电平差（关闭→开启）。负值表示上升。已衔接的鼻音超过 20 毫秒且下降超过 1 dB 时，在 4–30 毫秒内最多补偿 3 dB，合计不超过 4 dB。后续 /i/ 不变。尚未听评。
 
 上表比较加入高音补偿前后 /a/ 持续段与末尾的电平差。补偿在 MIDI 70 至 76 之间渐增，上行四个半音时消失。进入提前的 /m/ 或 /n/ 时，最多提前 9 毫秒达到最高 4 dB 的增益。状态布局相同，引擎标识不同。24 组尚未听评。
 
