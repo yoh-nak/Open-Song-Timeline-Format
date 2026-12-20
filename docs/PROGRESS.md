@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 8f99295f5 · 主旋律の先行子音と下声の母音
+
+[歌詞編集例](../examples/sdk/offline-singing/variants-transfer.md#ja)で「sí」を「su」に変更し、次に /s/ を125から100ミリ秒へ短縮。母音は両声部とも108000フレーム、時刻変更で下声2本は不変。Windows の Python 3.12.14 と Node.js 24.19.0 で両段階の全8ファイル、途中再開8件、拒否6件、音程と母音の回帰試験、比較音声2本の実効値、リンクと機能表を確認。実DAW・聴感は未検証。次は変速点をまたぐ子音の先行時間を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_syllable_edits.py` を実行する。
+
 ### 2026-12-20 · develop · 4c14ef006 · 歌唱編集後の差分合成
 
 [参照例](../examples/sdk/offline-singing/variants-transfer.md#ja)で主旋律の音程変更後に下声2本を再利用し、続けて共有母音の変更後に全4本の末尾を更新。Windows の Python 3.12.14 と Node.js 24.19.0 で各段階の全8ファイルが全体合成と一致した。編集後の途中再開、旧32区間、無効な入力3件、比較用WAV、リンクと機能表を確認。実DAWと聴感は未評価。次は子音と母音の組を明示時刻で変更し、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_variant_edits.py` を実行する。

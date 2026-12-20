@@ -1,4 +1,12 @@
 {
+  "singingSyllableEdits": {
+    "branch": "develop",
+    "verifiedCommit": "8f99295f58ac18056f5ebae568e7789a8d9e8357",
+    "scope": "examples/sdk/offline-singing/edit_variants.py --syllable and --advance-ticks. Reference singing-transfer/2, offline-singing/0.2, OSTFP 2.0.0. No SDK export, independent unit or normative change.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0 check_syllable_edits.py and check_variant_edits.py with pinned prior. Two stages matched eight members each, eight resumed slices, six invalid requests refused. Onset 102000 to 103200, vowels 108000, both lower WAVs unchanged after retiming. Two preview_variants.py comparisons matched at -14.472 dBFS RMS. Links and inventory checked.",
+    "limits": "Existing IPA s plus one vowel, with optional vowel-only part. Timing change renders the affected part in full. No listening, DAW, conversion, external model or realtime tests.",
+    "next": "Test the effect of consonant lead times across a tempo change using examples/sdk/offline-singing/check_syllable_edits.py."
+  },
   "portableDspEffectsHost": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "e5b88b43e95c71d9c1fa7fa751d924ba00972410",
