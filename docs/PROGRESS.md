@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · ed9fe7be1 · 短い /s/ から /a/ への立ち上がり
+
+[実行手順・測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-voicing-ease で母音の最初の6 msだけを調整。200 BPMの低声部で境界の差5.329→1.498 dB。6テンポ・二声、extendedへの低声部切り替え、compactの /ɯ/ 不足を確認。3条件の区間再開と半音上げた差分合成が一致。音量を合わせた12組は未評価。C空き不足でEに保存。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_voicing.py NEW_DIR` の音高と開始位相を変え、周期ごとの強さを調べる。
+
 ### 2026-12-21 · develop · 85ab13e69 · 短い /s/ と子音途中のテンポ変更
 
 [測定表と実行手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--brief-s-join で長い /i/ から先行9 msの /s/ への低声部の差10.136→5.352 dB。6テンポ・2声で絶対時刻を独立に照合。225 BPMで453/454フレーム。3条件で途中再開一致。1 tickの時刻編集では低声部を全体合成、半音編集では差分合成し全体PCM・状態と一致。主声部を再利用。試聴10組は未評価。C空き不足のためEで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_s_join.py NEW_DIR` の /s/ 末尾と /a/ 冒頭を比較。

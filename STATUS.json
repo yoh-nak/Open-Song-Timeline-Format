@@ -1,4 +1,12 @@
 {
+  "singingSVoicing": {
+    "branch": "develop",
+    "verifiedSource": "ed9fe7be1c768adc4cb759cd6ea77547acddafa9",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-voicing-ease and check_s_voicing.py, optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. Six tempo settings with compact-unrounded, extended lower at 200 BPM, compact rejected for missing /ɯ/. Verified identical PCM outside first 6 ms of /a/, unchanged checkpoints, three split sets, lower pitch partial vs full and twelve matched pairs. Missing option rejected.",
+    "limits": "No listening ratings, outside DAW, general multilingual or real-time verification. E staging while C is full.",
+    "next": "Check onset behaviour at neighboring pitches and phase offsets. Compare cycle-level energy and attack timing."
+  },
   "singingBriefSJoin": {
     "branch": "develop",
     "verifiedSource": "85ab13e69166a390ed67f12b0e633e052585a676",
