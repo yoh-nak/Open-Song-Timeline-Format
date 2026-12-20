@@ -167,6 +167,27 @@ class StagedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             session.choose(item["id"])
 
+    def test_external_structure_and_harmony(self):
+        source, q = inputs(True, ("bass",))
+        q["template"]["durations"] = [4080, 3600]
+        session = Arrangement(source, q)
+        def structure(wire):
+            return json.loads(wire)["input"]["context"]["template"]["layouts"][1]
+        def harmony(wire):
+            req = json.loads(wire)["input"]
+            self.assertEqual(req["upstream"]["structure"]["sections"][1]["id"], "bridge")
+            return [dict(id="held", start=1920, duration=4080, label="C",
+                         root=dict(step="C", alter=0), intervals=[0, 4, 7]),
+                    dict(id="next", start=6000, duration=3600, label="Dm",
+                         root=dict(step="D", alter=0), intervals=[0, 3, 7])]
+        for stage, generate in (("structure", structure), ("harmony", harmony)):
+            session.choose(session.offer(stage, SETTINGS, provider=AI, generate=generate)["id"])
+        select(session, "bass")
+        score = json.loads(session.preflight(source, "r17", USE)["score"])
+        notes = score["tracks"][1]["clips"][2]["notes"]
+        self.assertEqual([(n["start"], n["duration"], n["pitch"]) for n in notes[:2]],
+                         [(0, 240, 36), (240, 240, 45)])
+
     def test_no_rewrite_of_existing_chords(self):
         source, q = inputs()
         session = Arrangement(source, q)
