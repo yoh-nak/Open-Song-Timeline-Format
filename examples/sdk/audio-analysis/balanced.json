@@ -1,0 +1,65 @@
+{
+  "sourceManifest": "musicnet.json",
+  "takes": [
+    {
+      "id": "2214",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Kimiko Ishizaka",
+      "program": 1,
+      "startSeconds": 24,
+      "wavSha256": "27827a5abb6ad7e7249f03c1b7db575d57c838b1465c0bf7927c7a4e63804366",
+      "csvSha256": "a89fa7bdb1500c662fcde36b208363e238864dc8e5a7324ec085194c24dae0ae"
+    },
+    {
+      "id": "2302",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Kimiko Ishizaka",
+      "program": 1,
+      "startSeconds": 0,
+      "wavSha256": "5b1a065a945002ee13b0f7694dc2625ff4d86644e3f6fd7f4cc53346442c4a8f",
+      "csvSha256": "c6b19a0af1fb9f316a8f46166ec2d7dbb5d5645a9b4be156288ab6a133051f1d"
+    },
+    {
+      "id": "2307",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Kimiko Ishizaka",
+      "program": 1,
+      "startSeconds": 1,
+      "wavSha256": "70f9c2adac76cd132672d4eb02f94c2408ce11898850a5760f02fbb2fccfc622",
+      "csvSha256": "d055937cbb13e8abf58dbfa9764853ae32802a349ce155eb0babd387f9c8ff75"
+    },
+    {
+      "id": "2358",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Paul Pitman",
+      "program": 1,
+      "startSeconds": 9,
+      "wavSha256": "518386c2cda0a0949bfda210893786d3d0a370403fbb38221e1023779b499156",
+      "csvSha256": "7519484469aad895a73c2cd1e23696f283af24aa390c115237bace9da6fc6eec"
+    },
+    {
+      "id": "2405",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Paul Pitman",
+      "program": 1,
+      "startSeconds": 39,
+      "wavSha256": "e0c96013f50cc5ce3764fdc7f87d0259020d7f740c018892201b0ddd97a3eee3",
+      "csvSha256": "0a9c5e50225b952adcf1600f82db061158c3ad51137da87168b5226b5feb81a8"
+    },
+    {
+      "id": "2442",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Paul Pitman",
+      "program": 1,
+      "startSeconds": 44,
+      "wavSha256": "5dc347b3115929d3571d8101869e440a5a1c057b5890da69b9f96d2e9caa7744",
+      "csvSha256": "c7b9e613a81ccf528af1ac523117e4e1299cde5eddbd81ab1a1a9dd8c0cb193f"
+    }
+  ]
+}

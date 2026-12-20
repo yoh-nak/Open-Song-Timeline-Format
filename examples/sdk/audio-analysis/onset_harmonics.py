@@ -76,12 +76,16 @@ def classify(samples, events, start):
 
 
 def annotations(folder, take, start):
+    return reference(read_notes(folder, take), start)
+
+
+def read_notes(folder, take):
     data = bounded(folder/(take["id"]+".csv"), 32 << 20)
     if sha(data) != take["csvSha256"]:
         raise ValueError("Changed annotations")
     notes = [(int(n["start_time"]), int(n["end_time"]), int(n["note"]))
              for n in csv.DictReader(data.decode("utf8").splitlines())]
-    return reference(notes, start)
+    return notes
 
 
 def reference(notes, start):

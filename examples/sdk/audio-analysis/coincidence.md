@@ -1,6 +1,8 @@
 # Harmonic coincidence · onset-coincidence/1
 
-[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [Audio Analysis](README.md)
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
+
+[Balanced takes / 録音別比較 / Comparación por toma / 分录音比较](balanced.md) · [Audio Analysis](README.md)
 
 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 

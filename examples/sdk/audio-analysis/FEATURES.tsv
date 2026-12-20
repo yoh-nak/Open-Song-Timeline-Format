@@ -13,3 +13,4 @@ Harmonic continuity and repeated starts	Reference example	onset-harmonics/1 JSON
 Repeated onset diagnostics	Reference example	onset-repeat/1 JSON, no SDK export	Windows x64	Python 3.12, four calibration and four disjoint MusicNet passages	Offline comparison only	repeat.md
 Harmonic phase and repeat evidence	Reference example	onset-phase/1 JSON, no SDK export	Windows x64	Python 3.12, four calibration and four separate MusicNet passages	Offline comparison only	phase.md
 Coincident phase changes	Reference example	onset-coincidence/1 JSON, no SDK export	Windows x64	Python 3.12, four calibration and four disjoint MusicNet passages	Offline comparison only	coincidence.md
+Balanced repeat evaluation	Reference example	onset-balanced/1 JSON, no SDK export	Windows x64	Python 3.12, six MusicNet piano recordings and two performers	Offline comparison only	balanced.md

@@ -59,6 +59,15 @@ def summarize(rows):
     return totals
 
 
+def evaluate_take(folder, take, start):
+    samples, labels = read_take(folder, take, start=start)
+    analysis = filter_peaks(analyze(samples, start, include_steps=True))
+    repeats = annotations(folder, take, start)
+    result = evaluate(analysis, labels, repeats, start, samples, methods_to_score=METHODS)
+    return dict(take=take, processed=[start, start+END], scored=[start+FIRST, start+LAST],
+                **result)
+
+
 def study(folder, *, calibration=False):
     takes = {}
     for name in ("harmonics.json", "transients.json"):
@@ -70,12 +79,7 @@ def study(folder, *, calibration=False):
         start, take = seconds*RATE, takes[key]
         if abs(PASSAGES[key]-WINDOWS[key])*RATE < END:
             raise ValueError("Overlapping calibration and evaluation intervals")
-        samples, labels = read_take(folder, take, start=start)
-        analysis = filter_peaks(analyze(samples, start, include_steps=True))
-        repeats = annotations(folder, take, start)
-        result = evaluate(analysis, labels, repeats, start, samples, methods_to_score=METHODS)
-        rows.append(dict(take=take, processed=[start, start+END], scored=[start+FIRST, start+LAST],
-                         **result))
+        rows.append(evaluate_take(folder, take, start))
     return dict(contract="onset-coincidence/1", detector="onset-phase/1", sampleRateHz=RATE,
                 role="calibration" if calibration else "evaluation", offsets=OFFSETS, hopFrames=HOP,
                 thresholdsRadians=GATES, recordings=rows, overall=summarize(rows))
