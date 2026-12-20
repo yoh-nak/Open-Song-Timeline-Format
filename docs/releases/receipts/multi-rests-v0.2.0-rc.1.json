@@ -1,0 +1,35 @@
+{
+  "unit": "multi-rests",
+  "version": "0.2.0-rc.1",
+  "sourceCommit": "25d69082162b36df3f9bef2b7e6561d1dcc97944",
+  "file": "multi-rests-0.2.0-rc.1-25d69082162b.zip",
+  "sha256": "4226caac77188e5a25df29b20af258b331455c8bdefa9fbc8ff49af6661e1167",
+  "byteLength": 26730,
+  "status": "verified-local",
+  "channel": "preview",
+  "freeBytesBeforeStage": 1345507328,
+  "architecture": "AMD64",
+  "reproducible": true,
+  "hostVersion": "CPython 3.12.14",
+  "commands": [
+    "python -ESB check.py",
+    "python -ESB check_edits.py",
+    "README Python snippets"
+  ],
+  "independent": "Standard library only, no SDK exports or ABI checks",
+  "scope": "D6-113, one part, no DAW or renderer",
+  "preflight": {
+    "outputFree": 1351213056,
+    "tempFree": 1351213056,
+    "estimateEach": 2097152
+  },
+  "members": 12,
+  "os": "10.0.22621",
+  "python": "3.12.14",
+  "checks": "11 measures, 22 events, 4 groups, 2 visits, source attack 10080, played attack 16800\nOSTF and MusicXML round trips passed. Four missing groups and symbol style loss diagnosed.\nSelected groups, resize, split, merge, clear, exact undo/redo and CLI checks passed.\n",
+  "host": "CLI only, no DAW",
+  "reclaimedBytes": 0,
+  "approval": "pending, no tag or publication",
+  "reproduce": "python tools/release_units.py multi-rests 0.2.0-rc.1 --commit 25d69082162b36df3f9bef2b7e6561d1dcc97944",
+  "additionalChecks": "All 12 members and Git source bytes, two byte-identical ZIP builds. Four canonical edits separately matched published SDK 1.1.27 wheel."
+}

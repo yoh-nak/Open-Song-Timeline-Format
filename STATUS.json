@@ -1,5 +1,7 @@
 {
   "multiRestEdit02": {
+    "verifiedCommit": "25d69082162b36df3f9bef2b7e6561d1dcc97944",
+    "receipt": "docs/releases/receipts/multi-rests-v0.2.0-rc.1.json",
     "branch": "develop",
     "base": "f797eee36",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "estimatedBytesEach": 2097152
     },
     "limits": "Standalone one-part scores only. No DAW, renderer or OSTFP rebinding. No publication.",
-    "next": "python tools/release_units.py multi-rests 0.2.0-rc.1"
+    "next": "Await separate approval for the verified 0.2.0-rc.1 preview. Reproduce with the receipt command."
   },
   "singingTransferV2Ranges": {
     "branch": "develop",
