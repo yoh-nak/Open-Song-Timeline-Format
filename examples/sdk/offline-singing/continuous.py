@@ -117,6 +117,12 @@ def _ni_span(hz, resonance):
     return NI_OPENING + round(weight*max(0., frames-NI_OPENING))
 
 
+def _turn_release(to_target, to_end):
+    """Bound F1 recovery by the next pitch target and the vowel release."""
+    frames = min(RATE*110//1000, to_target, to_end-RATE*12//1000)
+    return frames, _ease((frames-RATE*8//1000)/(RATE*20//1000))
+
+
 def _back_pole(tract, hz, elapsed):
     # Near F2, the second harmonic can mask the fundamental on both sides
     # of the join. Leave clearance below F0 and taper over 25 ms.
@@ -4454,7 +4460,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if (rise > 100 and fall > 0 and .008*RATE < turn_span < .040*RATE
                         and stop-peak["frame"] >= .040*RATE):
                     top = 440*2**((note["midi"]-69+peak["value"]/100)/12)
-                    turn_lift = (32.*_ease((rise-100)/200.)*_ease(fall/80.)
+                    # Restore F1 over the authored descent. Finish before
+                    # the next pitch target and leave the vowel edge clear.
+                    turn_return, strength = _turn_release(after["frame"]-peak["frame"],
+                                                          stop-peak["frame"])
+                    turn_lift = (32.*strength*_ease((rise-100)/200.)*_ease(fall/80.)
                                  *_ease((90.-abs(top-source[0]))/50.)
                                  *_ease((turn_span-.008*RATE)/(.006*RATE))
                                  *_ease((.040*RATE-turn_span)/(.012*RATE)))
@@ -5261,9 +5271,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 y1, y2 = decay*(a*y1 - decay*b*y2) + c*pulse, y1
                 z1, z2 = decay*(d*z1 - decay*e*z2) + f*pulse, z1
             else:
-                if turn_lift and frame-start < turn_span+.028*RATE:
+                if turn_lift and frame-start < turn_span+turn_return:
                     elapsed = frame-start
-                    lift = turn_lift*_ease(elapsed/turn_span)*_ease(1-(elapsed-turn_span)/(.028*RATE))
+                    lift = turn_lift*_ease(elapsed/turn_span)*_ease(1-(elapsed-turn_span)/turn_return)
                     ta, tb, tc = coefficients((source[0]+lift,))[0]
                     y1, y2 = ta*y1 - tb*y2 + tc*pulse, y1
                 else:
@@ -7624,7 +7634,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.vowel_turn:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelturn/1", vowelTurn=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelturn2/1", vowelTurn=True)
     if args.back_crossing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing4/1", backCrossing=True)
     if args.wide_n_descent:

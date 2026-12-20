@@ -398,17 +398,17 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | off Δ cents | +45.48 | +62.02 | weak | weak |
 | on Δ cents | +15.28 | +25.24 | weak | weak |
 
-[vowel-turn · /nɯ/](check_vowel_turn.py) · `--vowel-turn` + `--unrounded-join` · `turn.json` · `vowel-turn/compare.html`
+[vowel-turn · /nɯ/](check_vowel_turn.py) · `--vowel-turn` + `--unrounded-join` · `-vowelturn2` · `turn.json` · `vowel-turn/compare.html`
 
-| bend (cents) | turn abs Δ | mean abs Δ, 5–50 ms | max abs Δ, 20–50 ms | Δ RMS, 0–50 ms (dB) |
+| bend (cents) | turn abs Δ | mean abs Δ, 20–140 ms | max abs Δ, 20–140 ms | Δ RMS, 0–140 ms (dB) |
 |---:|---:|---:|---:|---:|
-| +200 | 29.36 → 23.91 | 9.01 → 7.76 | 5.74 → 5.60 | −0.08 |
-| +300 | 41.95 → 27.81 | 13.66 → 12.51 | 8.96 → 11.66 | +0.20 |
-| +400 | 51.32 → 38.92 | 17.83 → 15.60 | 8.08 → 10.64 | +0.41 |
+| +200 | 29.36 → 23.74 | 2.34 → 1.44 | 5.74 → 3.82 | −0.01 |
+| +300 | 41.95 → 27.61 | 3.54 → 2.25 | 8.96 → 6.27 | +0.19 |
+| +400 | 51.32 → 38.66 | 4.46 → 3.08 | 8.08 → 8.85 | +0.21 |
 
 ## ja
 
-低声部の「ぬ」で、母音が−65セントから約16.85 msで上がり、下降に転じる。任意の補正で第1フォルマントを最大32 Hz上げ、28 msかけて戻す。表は補正オフ→オン。9 ms窓でPCM推定音高と声帯振動位相の差をセントで測定し、頂点を含む20点で平均した。頂点の差は縮む一方、下降中の最大差が増える例がある。＋25セントの対照ではPCMが一致。低声部と二声の6組は未聴。
+低声部の「ぬ」で、母音が−65セントから約16.85 msで上がり、下降に転じる。第1フォルマントを最大32 Hz上げ、最長110 msで戻す。次のピッチ指定と母音終端の12 ms前のうち早い方までに戻し、戻り時間が8 ms以下なら補正しない。表は補正オフ→オン。9 ms窓でPCM推定音高と振動位相の絶対差をセントで測定。下降中の49点の平均は下がったが、＋400では最大差が増えた。＋25はPCM一致。低声部と二声の6組は未聴。
 
 減速する「ぬ」で、スコア先頭からの経過時間を分数で足し、各位置で一度だけ丸める。子音を減速点の前後で分けて長さを丸めると両声部で1フレーム長くなる。表は減速点のPCM推定音高と振動位相との差。weak は周期を特定できない窓。再加速時の母音内のピッチ補間も確認した。同じスコアで鼻音補正の有無を比較した主旋律と二声の2組は未聴。
 
@@ -494,7 +494,7 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
-The lower /ɯ/ rises from −65 cents to the bend in 16.85 ms, then falls. Optional F1 tracking raises the resonance by up to 32 Hz and releases over 28 ms. Off → on values compare PCM pitch against glottal phase in cents using 9 ms windows, averaging 20 centers including the turn. Peak discrepancies shrink but later maxima can increase. The +25 control is PCM-identical. Six lower and duet pairs are unrated.
+The lower /ɯ/ rises from −65 cents in 16.85 ms. Optional F1 tracking adds up to 32 Hz and returns over at most 110 ms, by the next pitch target and at least 12 ms before vowel end. No lift if 8 ms or less is available. Off → on values compare PCM pitch with glottal phase in cents using 9 ms windows. Mean absolute differences over 49 descent centers fell but the +400 maximum rose. The +25 control is PCM-identical. Six lower and duet pairs are unrated.
 
 Sum rational time from the score origin and round once per endpoint. Rounding each half of the slowing nasal separately adds one frame to each voice. The table shows PCM pitch minus glottal phase pitch at the slowdown. Weak windows have no estimate. The check also covers pitch interpolation on the accelerating vowel. Two level-matched pairs compare nasal correction off and on for the same score, lead and duet, still unrated.
 
@@ -580,7 +580,7 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
-La /ɯ/ grave sube desde −65 cents en 16,85 ms y luego baja. El ajuste opcional eleva F1 hasta 32 Hz y vuelve en 28 ms. Sin → con ajuste, se compara el PCM con la fase glótica en cents, con ventanas de 9 ms y una media de 20 puntos incluido el giro. La diferencia disminuye en el giro pero el máximo posterior puede aumentar. PCM idéntico a +25. Seis pares sin evaluar.
+La /ɯ/ grave sube desde −65 cents en 16,85 ms. F1 sube hasta 32 Hz y vuelve en 110 ms como máximo, antes del siguiente objetivo y al menos 12 ms antes del final. Con 8 ms o menos no se aplica. Sin → con ajuste, se compara la altura del PCM y la fase glótica en cents con ventanas de 9 ms. La media absoluta de 49 puntos bajó pero el máximo a +400 subió. PCM idéntico a +25. Seis pares sin evaluar.
 
 Se suma el tiempo en fracciones desde el inicio y se redondea una vez por posición. Redondear por separado los tramos de la nasal añade una muestra en cada voz. La tabla muestra la diferencia entre la altura del PCM y la fase glótica al bajar el tempo. Weak indica una ventana sin estimación. Se comprobó la interpolación al acelerar en la vocal. Dos pares de la misma canción, voz principal y dúo, con y sin ajuste nasal, aún sin evaluar.
 
@@ -666,7 +666,7 @@ En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versió
 
 ## zh
 
-低声部 /ɯ/ 从 −65 音分上升约 16.85 ms 后转为下行。可选补偿将第一共振峰提高最多 32 Hz，再用 28 ms 恢复。表中为关→开，以 9 ms 窗比较 PCM 估计音高与声门相位，单位为音分，含转折点共 20 点取平均。转折点误差减小，之后的最大误差可能增大。+25 对照的 PCM 相同。低声部和二重唱六组尚未听评。
+低声部 /ɯ/ 从 −65 音分上升约 16.85 ms。第一共振峰最多提高 32 Hz，在 110 ms 内恢复，不晚于下一个音高目标和元音结束前 12 ms。可用时间不超过 8 ms 时不补偿。表中为关→开，9 ms 窗内 PCM 估计音高和声门相位之差的绝对值，单位为音分。下行 49 点均值下降，但 +400 的最大值上升。+25 对照 PCM 相同。六组尚未听评。
 
 从起点累加有理数时间，每个端点只舍入一次。若分别舍入减速前后的鼻音时长，两个声部都会多出一帧。表中为减速点 PCM 估计音高减去声门相位音高。weak 表示无法估计周期。也核对了元音再加速时的音高插值。相同歌曲开关鼻音补偿的主唱和二重唱两组等音量样本尚未听评。
 

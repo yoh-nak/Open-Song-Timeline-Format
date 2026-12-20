@@ -57,3 +57,4 @@ offline-singing/0.2 --back-crossing v4	Reference example	continuous.py CLI, no S
 offline-singing/0.2 duet-clock	Reference example	check_duet_clock.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Dual pitch edits across tempo, three paths to fresh mix, four unrated pairs	check_duet_clock.py
 offline-singing/0.2 slow-clock	Reference example	check_slow_clock.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Fractional ticks, deceleration and acceleration, resumed PCM and two unrated pairs	check_slow_clock.py
 offline-singing/0.2 --vowel-turn	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Optional linked vowel F1 tracking, three turns, control and six unrated pairs	check_vowel_turn.py
+offline-singing/0.2 --vowel-turn v2	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Bounded F1 return, 49 descent samples per bend, split render and six unrated pairs	check_vowel_turn.py

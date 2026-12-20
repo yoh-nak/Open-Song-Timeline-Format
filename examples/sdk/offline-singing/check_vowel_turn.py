@@ -48,7 +48,7 @@ def measure(pcm, phase):
     start = 158344-25920
     assert max(map(abs, x)) < 32767
     rows = []
-    for k in sorted({*range(240, 2401, 120), 809}):
+    for k in sorted({*range(240, 6721, 120), 809}):
         hz = (phase[k]-phase[k-1]) % 1 * 48000
         at = start+k
         out = dict(offset=k, phaseHz=hz, db=db(x[at-384:at+384]))
@@ -60,7 +60,20 @@ def measure(pcm, phase):
     return rows
 
 
+def check_release():
+    # A very short descending segment cannot carry a full-strength return.
+    from continuous import _turn_release
+    rate = 48
+    assert _turn_release(200*rate, 180*rate) == (110*rate, 1.)
+    assert _turn_release(60*rate, 180*rate) == (60*rate, 1.)
+    assert _turn_release(90*rate, 60*rate) == (48*rate, 1.)
+    assert _turn_release(18*rate, 60*rate) == (18*rate, .5)
+    for frames in (0, 1, 8*rate):
+        assert _turn_release(frames, 60*rate)[1] == 0.
+
+
 def verify(root):
+    check_release()
     results = []
     for peak in (25, 200, 300, 400):
         old, new = root/f"{peak}-base", root/f"{peak}-revised"
@@ -70,7 +83,7 @@ def verify(root):
         job, y, second = previous(new, 1)
         check_timing(job)
         assert {k for k in ref if ref[k] != job[k]} == {"capabilities", "requestId"}
-        assert "-vowelturn" in job["capabilities"]["engineId"]
+        assert "-vowelturn2-" in job["capabilities"]["engineId"]
         if peak == 25:
             assert x == y and first == second
             assert (old/"mix.wav").read_bytes() == (new/"mix.wav").read_bytes()
@@ -83,18 +96,28 @@ def verify(root):
         assert x[2*(171911-25920):] == y[2*(171911-25920):]
         phase = trace(ref, first, 23, NAME, x)
         assert phase == trace(job, second, 23, NAME, y)
-        for k in range(1, 810):
+        for k in range(1, 6721):
             hz = (phase[k]-phase[k-1]) % 1 * 48000
-            assert abs(6900+1200*math.log2(hz/440)-(6335+(peak+65)*k/809)) < .001
+            if k <= 809:
+                expected = 6335+(peak+65)*k/809
+            elif k <= 3472:
+                expected = 6400+peak*(1-79/364*(k-809)/2663)
+            else:
+                expected = 6400+peak*285/364*(7747-k)/4275
+            assert abs(6900+1200*math.log2(hz/440)-expected) < .001
         before, after = (measure(p, phase) for p in (x, y))
         for rows in (before, after):
             print(peak, [(r["offset"], r["error9"], r["error12"]) for r in rows if r["offset"] == 809],
                   max(abs(r["error9"]) for r in rows if r["offset"] >= 960), flush=True)
         turn = next(i for i, r in enumerate(after) if r["offset"] == 809)
-        assert abs(after[turn]["error9"]) < abs(before[turn]["error9"])
+        for key in ("error9", "error12"):
+            assert all(r[key] is not None for r in before+after)
+            assert abs(after[turn][key]) < abs(before[turn][key])
+            # Include the full recovery and 13 ms after the filter returns.
+            assert sum(abs(r[key]) for r in after[turn+1:]) < sum(abs(r[key]) for r in before[turn+1:])
         results.append(dict(peak=peak, before=before, after=after))
         if peak == 300:
-            edges = (158344, 159153, 160200, 161816)
+            edges = (158344, 159153, 161816, 164433, 166091)
             parts = [excerpt(new, 1, a, b, command(True))[0] for a,b in zip(edges, edges[1:])]
             assert b"".join(parts) == y[2*(edges[0]-25920):2*(edges[-1]-25920)]
     (root/"turn.json").write_bytes(encode(results))
