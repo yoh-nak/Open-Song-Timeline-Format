@@ -1,4 +1,12 @@
 {
+  "singingPpq": {
+    "branch": "develop",
+    "verifiedCommit": "4b3be42c2f84090255d94cea9aed8c302296bbd3",
+    "scope": "examples/sdk/offline-singing/make_transfer.py --mixed --ppq and receive_transfer.mjs. Reference singing-transfer/2, offline-singing/0.2 and OSTFP 2.0.0 only. No SDK export or release unit.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0 check_singing_ppq.py and check_transfer.py passed. 480, 960 and 1920 PPQ matched for four WAVs and checkpoint sequences before and after 125 ms edit. Twelve resumed ranges matched. Four invalid requests rejected. Links and inventory checked.",
+    "limits": "Known mixed fixture fields only. Inexact authored ticks rejected. 101.5 ms timing calculations only. No listening, external model, real DAW, conversion or realtime tests.",
+    "next": "Test cross-resolution diagnostics for unrepresentable phoneme offsets and pitch points in examples/sdk/offline-singing/check_singing_ppq.py."
+  },
   "portableDspAdvancingEcho": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "0433b4d68beeaaef982570a6bbf87813a2aac1ec",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 4b3be42c2 · 歌唱タイミングとPPQ
+
+[混在言語の参照スコア](../examples/sdk/offline-singing/variants-transfer.md#ja)で480・960・1920 PPQを照合。125ミリ秒指定は72・144・288ティックで全て6000フレーム。編集前後それぞれの4本のWAV、再開状態、途中合成12件が一致。WindowsのPython 3.12.14とNode.js 24.19.0で不正入力4件、従来の受け渡し、リンクと機能表も確認。101.5ミリ秒指定は時刻計算のみ。実DAWと聴感は未評価。次は音素とピッチ点の換算不可を個別に試験し、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_singing_ppq.py` を実行する。
+
 ### 2026-12-20 · develop · 96f4294a7 · 端数フレームを含む歌唱時刻
 
 [小数BPMの受け渡し](../examples/sdk/offline-singing/variants-transfer.md#ja)で Python と Node.js の12034地点が一致。256区間で個別丸めとの差は23フレーム。125ミリ秒指定の実測は5996フレーム、両声部の母音は87491から。全8ファイル、途中再開12件、従来の変速・受け渡し試験、比較WAVの実効値とリンクを確認。容量不足は解消し未完成出力70バイトを削除、書込失敗の模擬試験も合格。960 PPQの段階変速のみ。実DAWと聴感は未確認。次はPPQ違いの同一時刻を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_fractional_clock.py` を実行する。

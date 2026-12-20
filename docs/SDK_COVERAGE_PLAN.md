@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · develop 4b3be42c2 · [Singing PPQ](../examples/sdk/offline-singing/variants-transfer.md#en) compares 480, 960 and 1920 PPQ in the reference fixture generator and independent receiver. Four WAVs, checkpoints and twelve resumed ranges matched. No general score conversion, SDK export, DAW or listening evidence. Next exercise inexact phoneme and pitch point diagnostics.
+
 2026-12-20 · develop 96f4294a7 · [Fractional singing clocks](../examples/sdk/offline-singing/variants-transfer.md#en) verify 12034 Python/Node positions and twelve resumed intervals at 960 PPQ with decimal step tempos. Repository reference only. No tempo ramps, real DAW or listening evidence. Next compare PPQ resolutions.
 
 2026-12-20 · develop 279c86b88 · [Tempo-crossing singing onset](../examples/sdk/offline-singing/variants-transfer.md#en) checks absolute millisecond timing and shared PCM bounds across a 60→120 BPM change. Eight members and four resumed intervals matched. Reference receiver only, integral frames per tick at 960 PPQ. No listening or real DAW claim. Next test fractional frame clocks.
