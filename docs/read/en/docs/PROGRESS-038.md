@@ -12,7 +12,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 > Measurements retain their original wording. Follow each entry’s link for the localized procedure and test conditions.
 
-[複小節休符の読取API 0.1.0-rc.1](../../../../sdk/multi-rests/README.md#en) · Windows、Python 3.12.14で2声11小節の4区間を確認。公開SDK 1.1.27と一致。弱起・拍子・反復・声部不一致を識別し、MusicXML 4.0との往復で表示範囲の消失と記号の描き分けの損失を区別した。実DAW未検証。
+[複小節休符の読取API 0.1.0-rc.1](../../../../sdk/multi-rests/README.md#en) · Windows、Python 3.12.14で2声11小節の4区間を確認。公開SDK 1.1.27と一致。弱起・拍子・反復・声部不一致を識別し、MusicXML 4.0との往復で表示範囲の消失と記号の描き分けの損失を区別した。実DAW未検証。 [GitHub · multi-rests-v0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1) · [ZIP · 18,999 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip)
 
 ## 2026-12-20 OSTFPの操作別判定と復元を公開SDKで照合
 

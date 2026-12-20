@@ -39,6 +39,9 @@
     "next": "python examples/sdk/tool-session/replay.py SDK_ASSETS then collect native discovery and track-instrument output evidence from two DAWs."
   },
   "multiRestReader": {
+    "publication": "docs/releases/receipts/multi-rests-v0.1.0-rc.1.json",
+    "verifiedCommit": "68d9dd36aa3a84e0edfb2207b836930fc44dc4a4",
+    "status": "verified-public-prerelease",
     "branch": "develop",
     "base": "fd9c007c5",
     "unit": "sdk/multi-rests",

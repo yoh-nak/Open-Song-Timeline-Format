@@ -1,0 +1,28 @@
+{
+  "unit": "multi-rests",
+  "version": "0.1.0-rc.1",
+  "sourceCommit": "68d9dd36aa3a84e0edfb2207b836930fc44dc4a4",
+  "file": "multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip",
+  "sha256": "4164dae7bdaaf3e1bb014c68a4713625b6091a02e80d577cc79f13a1624be38a",
+  "byteLength": 18999,
+  "status": "verified-public",
+  "members": 10,
+  "os": "10.0.22621",
+  "python": "3.12.14",
+  "checks": "11 measures, 22 events, 4 groups, 2 visits, source attack 10080, played attack 16800\nOSTF and MusicXML round trips passed. Four missing groups and symbol style loss diagnosed.\n",
+  "host": "CLI only, no DAW",
+  "reclaimedBytes": 79793,
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1",
+  "tag": "multi-rests-v0.1.0-rc.1",
+  "published": "2026-12-20T05:34:23Z",
+  "asset": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip",
+  "id": 489738290,
+  "assetId": 909215803,
+  "prerelease": true,
+  "verification": [
+    "Anonymous HTTPS download, size, SHA-256, tag commit, 10 members, embedded checksums and README links",
+    "Windows 10.0.22621 Python 3.12.14 in an empty extraction directory, python -E -s check.py and README Python consumer",
+    "No installed SDK required. No DAW or rendering test."
+  ],
+  "cleanup": "artifacts/public-rests-68d9dd36/tmphb_ci8ij, 11 temporary files including Python cache, 79793 logical bytes to 0. Candidate and public archives retained."
+}
