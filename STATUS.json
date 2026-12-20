@@ -1,4 +1,12 @@
 {
+  "singingCheckpointExcerpt": {
+    "branch": "develop",
+    "verifiedSource": "3b882feb0e7277344d8dbc0e5bac89792fe281ef",
+    "scope": "examples/sdk/offline-singing/checkpoint_excerpt.py offline-singing/0.2 reference host for unchanged bounded-lookahead/1 stems.",
+    "verified": "Windows Python 3.12.14 check_checkpoint_excerpt.py on both slide-mi directions. 24 subprocess renders, eight stems, three adjacent windows totalling 21200 frames per stem matched saved PCM. Invalid bounds, missing checkpoints, mismatched capabilities and final single frame checked. Truncating at /n/ altered the last 1430-1438 frames. Single CLI WAV matched joined blocks.",
+    "limits": "Requires the same trusted engine and saved receipt, checkpoints and mono 48 kHz s16le stem. No tail selection, edits, listening, third-party DAW or realtime verification. E: staging against 9d398342a because C: full.",
+    "next": "Probe vowel transitions into /n/ and /o/ under changing pitch using verified adjacent excerpts."
+  },
   "singingSlideMi": {
     "branch": "develop",
     "verifiedSource": "3d00df81df6d67bcaa0300c4fd938f4babad666a",

@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 3b882feb0 · 先読み付きの区間試聴
+
+[使用例](../examples/sdk/offline-singing/short-lyrics.md#ja) の checkpoint_excerpt.py は保存済み状態から宣言された先読みと境界をまたぐ音素の終端まで合成し、指定区間だけを元のPCMと照合して保存。Windows Python 3.12.14で2方向×2設定×2声部×3区間を実行。各21,200フレームが全曲と一致し、先読みなしで /n/ 直後を切ると末尾1,430〜1,438フレームから差が出た。単一区間CLI、無効範囲、状態欠落、能力変更拒否、末尾1フレームも確認。聴感・他社DAW未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-down NEW_DIR` を基に /i n o/ の音程移行を比較する。
+
 ### 2026-12-21 · develop · 3d00df81d · 子音中の変速と逆方向の音程移行
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で主旋律と低声部を逆方向に4半音動かし、子音中に100→200→100 BPMと変速。Windows Python 3.12.14。保存中のソースを読み込んだ初回失敗後に別出力で再実行。最初の変速を24 tick遅らせて両声部とも360フレーム延長。ホストは全曲合成、エンジン単体では編集前のフレーム115200から再開し全8声部の波形と状態が一致。匿名比較8組の聴感未評価。従来例の後続音素を省くと末尾1173〜1436フレームに差が出て、全て残すと一致。Cドライブ満杯のためEドライブを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_repeat_mi.py NEW_DIR --step -4` の音声を使い、先読み分だけ後続音素を残す区間合成を検査する。

@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 3b882feb0 · [Verified checkpoint excerpts](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 reference CLI only. 保存済みの未編集声部で範囲・再開・先読み・PCM一致を検査。SDK・仕様・合成音の変更なし。
+
 2026-12-21 · 3d00df81d · [Pitch slides across tempo boundaries](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 変速位置編集時のホスト全体合成とエンジン直接再開を別々に検証。既定音声・SDK・仕様の変更なし。
 
 2026-12-20 · 261316c62 · [Slower connected /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 100 msの休符後、低声部、従来の速い反復を照合。既定音声・SDK・仕様の変更なし。
