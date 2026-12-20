@@ -1,4 +1,12 @@
 {
+  "onsetBalanced": {
+    "branch": "develop",
+    "verifiedSource": "dd89727f5385ad40a6c032df4e40e3f50fd59133",
+    "scope": "examples/sdk/audio-analysis/onset_balanced.py, balanced.json, balanced.md, test_onset_balanced.py. Offline onset-balanced/1. No SDK exports or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Twelve tests passed plus four balanced checks rerun with pinned counts. CLI and local links checked. Six distinct piano takes, four repeat labels each. At 50 ms guarded vs phase TP/FP/FN 222/76/102 vs 234/116/90. Repeat matches 12 to 13 only on 2307.",
+    "limits": "Two performers with different repertoire, annotation-selected intervals. Mean take F1 ranking reversed without 2358. No voice, DAW or realtime verification.",
+    "next": "Review weak peaks on sustained and decaying notes. Set OSTF_BALANCED_MUSICNET to the six pairs and run python -m unittest test_onset_balanced in examples/sdk/audio-analysis."
+  },
   "multiRestTranspose09": {
     "verifiedCommit": "a4faa09df2ea7690b3631a022f87e9e00b7b879e",
     "receipt": "docs/releases/receipts/multi-rests-v0.9.0-rc.1.json",

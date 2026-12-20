@@ -1,4 +1,22 @@
 {
+  "ピアノの持続音と減衰音で弱い発音候補を照合し、余分な検出が増える条件を調べてから編集候補への反映を判断する。": {
+    "en": "Compare weak onset candidates against sustained and decaying piano notes to explain extra detections before changing guide generation.",
+    "ja": "ピアノの持続音と減衰音で弱い発音候補を照合し、余分な検出が増える条件を調べてから編集候補への反映を判断する。",
+    "es": "Contrastar candidatos débiles con notas de piano sostenidas y en decaimiento para explicar detecciones adicionales antes de cambiar las guías.",
+    "zh": "在钢琴持续音和衰减音中核对弱起音候选，查明多检增加的条件后再决定是否调整编辑建议。"
+  },
+  "The audio-analysis example compares six unused piano takes with four annotated repeats each. It reports per-performer counts, mean take F1 and sensitivity to dropping each recording.": {
+    "en": "The audio-analysis example compares six unused piano takes with four annotated repeats each. It reports per-performer counts, mean take F1 and sensitivity to dropping each recording.",
+    "ja": "audio-analysisの参照例で未使用のピアノ6録音を同音再発音4件ずつにそろえ、奏者別の件数、録音別F1の平均と1録音ずつ除いた結果を返す。",
+    "es": "El ejemplo audio-analysis compara seis tomas de piano con cuatro repeticiones cada una e informa recuentos por intérprete, F1 medio por toma y resultados al excluir cada grabación.",
+    "zh": "audio-analysis 示例比较六段此前未使用的钢琴录音，每段四次同音再发音，报告各演奏者的计数、录音平均 F1 及逐段剔除后的结果。"
+  },
+  "audio-analysisの関連試験12件がWindowsで通過した。MusicNetのピアノ6録音を均等に比較し、50 ms以内の同音再発音は位相による追加で24件中12件から13件に増えた。改善は録音2307だけで余分な検出は76件から116件に増えた。編集候補は変更していない。": {
+    "en": "Twelve Windows audio-analysis tests passed. At 50 ms on six balanced MusicNet piano takes, phase additions raised repeat matches from 12 to 13 of 24, entirely on take 2307. Extras rose from 76 to 116. Guides remain unchanged.",
+    "ja": "audio-analysisの関連試験12件がWindowsで通過した。MusicNetのピアノ6録音を均等に比較し、50 ms以内の同音再発音は位相による追加で24件中12件から13件に増えた。改善は録音2307だけで余分な検出は76件から116件に増えた。編集候補は変更していない。",
+    "es": "Pasaron 12 pruebas de audio-analysis en Windows. En seis tomas equilibradas de piano de MusicNet, la fase elevó las repeticiones a 50 ms de 12 a 13 de 24 solo por la toma 2307. Las detecciones adicionales subieron de 76 a 116. Las guías no cambian.",
+    "zh": "Windows 上的 12 项 audio-analysis 测试通过。均衡比较六段 MusicNet 钢琴录音后，相位补检使 24 次同音再发音在 50 ms 内的匹配从 12 增至 13，改善仅来自录音 2307。多检从 76 增至 116。编辑建议不变。"
+  },
   "Portable DSP rc.5の例205d8d357で48 kHzのWASAPI無音試験中にスレッドCPU時間とサイクル数を記録。60 ms設定で480フレームの処理が10.9478 msと13.9539 msに達した。どちらもCPU時間の差はゼロで、観測した最小の正の増分は15.625 ms。14件通過。": {
     "en": "Portable DSP rc.5 example 205d8d357 recorded thread CPU time and cycles around 48 kHz silent WASAPI feedback. At 60 ms two 480-frame packets took 10.9478 and 13.9539 ms with zero CPU tick change. Minimum positive increment was 15.625 ms. Fourteen tests passed.",
     "ja": "Portable DSP rc.5の例205d8d357で48 kHzのWASAPI無音試験中にスレッドCPU時間とサイクル数を記録。60 ms設定で480フレームの処理が10.9478 msと13.9539 msに達した。どちらもCPU時間の差はゼロで、観測した最小の正の増分は15.625 ms。14件通過。",
