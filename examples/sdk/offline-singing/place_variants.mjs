@@ -9,11 +9,19 @@ import { choose, openVariants, selectCast } from "./receive_variants.mjs";
 
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 
-function wav(template, pcm) {
+export function wav(template, pcm) {
   const header = Buffer.from(template.subarray(0,44));
   header.writeUInt32LE(36+pcm.length,4);
   header.writeUInt32LE(pcm.length,40);
   return Buffer.concat([header,pcm]);
+}
+
+export function mixPcm(lead,lower) {
+  assert.equal(lead.length,lower.length);
+  const mix = Buffer.alloc(lead.length);
+  for (let i=0;i<mix.length;i+=2)
+    mix.writeInt16LE(Math.floor((lead.readInt16LE(i)+lower.readInt16LE(i))/2),i);
+  return mix;
 }
 
 export function place(bundle, {targetPpq,origin,start,end,cast,policy,python}) {
@@ -41,7 +49,6 @@ export function place(bundle, {targetPpq,origin,start,end,cast,policy,python}) {
     outputOffsetFrames:left-start,frameCount:right-left} : null;
   const chunks = overlap ? choose(bundle,cast,allow,python,[left-origin,right-origin]) : null;
   const files = new Map();
-  const mix = Buffer.alloc(2*frameCount);
   const stems = selected.map((v,i)=>{
     const pcm = Buffer.alloc(2*frameCount);
     const {job} = v;
@@ -62,8 +69,7 @@ export function place(bundle, {targetPpq,origin,start,end,cast,policy,python}) {
         interpolation:c.interpolation,points:c.points.map(p=>({hostFrame:host(p.frame),value:p.value}))}))};
   });
   const [lead,lower] = files.values();
-  for (let i=0;i<mix.length;i+=2)
-    mix.writeInt16LE(Math.floor((lead.readInt16LE(44+i)+lower.readInt16LE(44+i))/2),i);
+  const mix = mixPcm(lead.subarray(44),lower.subarray(44));
   const audio = wav(lead,mix);
   files.set("mix.wav",audio);
   return {files,report:{profile:"singing-placement/1",preflight,scoreOriginFrame:origin,

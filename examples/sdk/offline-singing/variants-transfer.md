@@ -41,6 +41,8 @@ $short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --sylla
 
 [音声の配置 · PCM placement · Posición del audio · 音频定位](place_variants.mjs) · [Test](check_placement.py)
 
+[再生順 · Transport · Orden de reproducción · 播放顺序](transport.mjs) · [Plan JSON](transport.json) · [Test](check_transport.py)
+
 ```powershell
 $pin480 = & $python "$d/make_transfer.py" mixed480.ostfp --mixed --tempo-onset --ppq 480
 $edit480 = & $python "$d/edit_variants.py" mixed480.ostfp $pin480 edited480.ostfp --syllable u.2 sí sí s i --advance-ms 125 | ConvertFrom-Json
@@ -52,7 +54,25 @@ node "$d/inspect_ppq.mjs" odd.ostfp $odd.sha256 480
 node "$d/place_variants.mjs" odd.ostfp $odd.sha256 placed 480 1237 0 192000 extended compact allow-approximation
 node "$d/place_variants.mjs" odd.ostfp $odd.sha256 excerpt 480 1237 103188 111003 extended compact allow-approximation $python
 & $python "$d/check_ppq_preflight.py" source960.ostfp $base
+node "$d/transport.mjs" odd.ostfp $odd.sha256 "$d/transport.json" raw-loop extended compact allow-approximation 0
+node "$d/transport.mjs" odd.ostfp $odd.sha256 "$d/transport.json" smooth-loop extended compact allow-approximation 96 $python
+& $python "$d/check_transport.py" odd.ostfp $odd.sha256
 ```
+
+### singing-transport/1 · 48 kHz mono PCM16
+
+`transport.mjs PACKAGE SHA256 PLAN NEW_DIRECTORY LEAD LOWER POLICY FADE_FRAMES [PYTHON]`
+
+| Visit | Host [start, end) | Output start | Jump |
+|---:|---|---:|---|
+| 1 | [22237, 37287) | 0 | — |
+| 2 | [37287, 103188) | 15050 | — |
+| 3 | [103188, 132037) | 80951 | — |
+| 4 | [103188, 132037) | 109800 | ↶ |
+| 5 | [112823, 125000) | 138649 | ↶ |
+| 6 | [180517, 185317) | 150826 | ↷ |
+| 7 | [180037, 180517) | 155626 | ↶ |
+| 8 | [22237, 61237) | 156106 | ↶ |
 
 ### singing-placement/1 · 48 kHz mono PCM16
 
@@ -142,6 +162,10 @@ $r.onsets
 
 ## ja
 
+**ループとジャンプ**　入力の transport.json の spans は再生順に並べたホスト上の区間で、同じ区間を繰り返せる。各区間は開始を含み終了を含まない。1〜32区間、合計30秒以内。上表の3回目と4回目は /s/ の途中から同じ区間を再生する。出力の transport.json は各区間の位置、再合成・保存音声・無音の別、出力ファイルのハッシュを記録する。音源を指定しても保存音声に切り替わる場合があるため route を確認する。
+
+FADE_FRAMES は片側0〜480フレーム。0では原音をそのまま連結する。96ではジャンプの前後各2ミリ秒を余弦曲線で無音まで下げて戻す。連続区間の半分を上限とし、1フレームの区間では0になる。重ね合わせや時間の短縮はない。連続したブロックの境界では音量を変えない。オフラインの検証例であり、実DAWのループ動作や聴感は未評価。
+
 **ホスト上の配置**　ORIGIN はスコアの先頭を置くホストの絶対フレームで、負の値も指定できる。START 以上 END 未満の範囲を指定する。START は0以上、長さは最長30秒。空でない有効な区間を選び、新しい出力先を指定する。例の placed は4秒間、excerpt は子音の途中から始まる7815フレーム。音声がない部分は無音で埋める。
 
 lead.wav、lower.wav、mix.wav の先頭は全て START に置く。mix.wav は二声の和を2で割り、負の方向へ切り下げたもの。placement.json の output は出力全体、overlap は実際にコピーした区間を示す。重ならない場合は null。音素とピッチの位置は抜粋の外も含むホスト上の絶対値。元のスコアのテンポを維持し、ホスト側のPPQは換算可否の診断だけに使う。実DAWのテンポ追従やサンプルレート変換は対象外。
@@ -175,6 +199,10 @@ lead.wav、lower.wav、mix.wav の先頭は全て START に置く。mix.wav は�
 別経路で確認したパッケージの SHA-256 を渡す。出力名は未使用のものを選ぶ。exact は近似を拒否する。allow-approximation と比較用スクリプトは表の4件を許可し、元の記号、置換先、言語、発音区間を報告する。原文と時刻は維持する。音源がない場合や再合成に失敗した場合は選んだ声部とシンガーの保存音声だけを使う。未登録のシンガーは拒否する。判定は各声部の route と reason に出る。
 
 ## en
+
+**Loops and jumps.** The input transport.json lists 1–32 nonempty half-open host spans in playback order, up to 30 seconds total. Use 48000 Hz, the host targetPpq and signed score origin. Visits 3 and 4 replay the same passage from inside /s/. Each visit uses its own source range. The output transport.json records visit offsets, source routes and output hashes. Inspect route for stored fallback. The output starts at frame zero and spans 195106 frames in this plan.
+
+FADE_FRAMES is 0–480 per side. Zero concatenates exact PCM. At a discontinuity the optional envelope uses gain (1 − cos(π i / N)) / 2 for i = 0 … N−1, measured away from each side of the cut. N is limited to half of each adjacent continuous run, rounded down. A one-frame run disables the fade. No overlap or time compression occurs. Splitting contiguous blocks does not change the result. Offline only, with no listening or DAW claim.
 
 **Host placement.** ORIGIN is the signed host frame of score tick zero. Render the nonempty interval [START, END), with START ≥ 0 and at most 30 seconds. Use a new directory. HOST_PPQ controls only the editability report. Host positions are source frames plus ORIGIN, preserving the source tempo. No host tempo following or sample-rate conversion. The placed example spans four seconds. The excerpt starts inside /s/ and spans 7815 frames.
 
@@ -214,6 +242,8 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
+**Bucles y saltos.** La entrada transport.json contiene de 1 a 32 intervalos del anfitrión en orden de reproducción, sin incluir el extremo final y con hasta 30 segundos en total. Las visitas 3 y 4 repiten el mismo pasaje desde la /s/. La salida transport.json registra posiciones, rutas y resúmenes. Consulte route para identificar audio guardado. FADE_FRAMES acepta de 0 a 480 fotogramas por lado. Con 0 se conserva el PCM. Con 96 se atenúan 2 ms a cada lado del salto mediante una curva de coseno, hasta la mitad de cada tramo continuo. No se acorta el audio ni se alteran las divisiones continuas. Prueba sin conexión, sin evaluación auditiva.
+
 **Posición del audio.** ORIGIN indica el fotograma del anfitrión que corresponde al inicio del archivo y puede ser negativo. Seleccione un intervalo no vacío [START, END), desde cero o después y de hasta 30 segundos, y un directorio nuevo. Coloque lead.wav, lower.wav y mix.wav en START. El promedio se redondea hacia abajo. placement.json indica la intersección, la ruta y los tiempos absolutos del anfitrión. Fuera del audio se añade silencio. HOST_PPQ solo sirve para el diagnóstico. Se conserva el tempo original sin conversión de frecuencia de muestreo.
 
 **Diagnóstico de solo lectura.** Ejecute `inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ` con el resumen verificado del archivo. Si exactFixtureTicks es falso, issues indica las rutas, los valores originales, las fracciones de destino y los identificadores. odd.ostfp presenta tres incidencias. La prueba de tono añade la cuarta. Elija un múltiplo de requiredPpqMultiple. verifiedStoredStems describe el audio original verificado. El diagnóstico no convierte ni sintetiza.
@@ -235,6 +265,8 @@ El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms 
 exact rechaza sustituciones. La comparación y allow-approximation aceptan las cuatro aproximaciones de la tabla e indican evento, idioma, símbolos y tiempos. Se conservan la letra y los tiempos originales. Si falta el motor o falla la reproducción exacta, solo se utiliza el WAV verificado de esa voz y cantante. Un cantante desconocido se rechaza. Consulte route y reason por voz.
 
 ## zh
+
+**循环与跳转**　输入 transport.json 按播放顺序列出1至32个左闭右开的宿主区间，总长最多30秒。第3、4段都从 /s/ 中间开始播放同一片段。输出 transport.json 记录位置、音频来源和文件摘要。请查看 route 确认是否使用保存音频。FADE_FRAMES 每侧可取0至480帧。0保留原始 PCM，96表示在跳转前后各用2毫秒的余弦曲线淡出和淡入，上限为相邻连续区段各自长度的一半。不缩短时长，不改变连续分块边界。只验证了离线处理，未进行听感评估。
 
 **音频定位**　ORIGIN 是源文件起点对应的宿主帧号，可为负数。请指定新目录及非空区间 [START, END)，START 不小于零，时长不超过30秒。将 lead.wav、lower.wav 和 mix.wav 均放在 START。混音取两声部的平均值并向下取整。placement.json 记录重叠区间、音频来源和宿主绝对帧号。超出音频范围的部分填充静音。HOST_PPQ 仅用于诊断，保留原始速度，不转换采样率。
 
