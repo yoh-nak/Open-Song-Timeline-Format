@@ -117,6 +117,13 @@ def _ni_span(hz, resonance):
     return NI_OPENING + round(weight*max(0., frames-NI_OPENING))
 
 
+def _back_pole(tract, hz, elapsed):
+    # Near F2, the second harmonic can mask the fundamental on both sides
+    # of the join. Leave clearance below F0 and taper over 25 ms.
+    weight = _ease((210.-abs(2*hz-tract[1]))/100.)*_ease(1-elapsed/(.025*RATE))
+    return coefficients((tract[0]+weight*max(0., hz-145.-tract[0]),))[0]
+
+
 def _nasal_body(departure, cents):
     # Keep the low register and small pitch fluctuations untouched.
     return (_ease(departure-65)*_ease(69-departure)
@@ -2908,7 +2915,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+tap-arrival/1")
     state_format = state_format.removesuffix("+nbody/1")
     state_format = state_format.removesuffix("+oilevel/1")
-    nu_onset = state_format.endswith("+nasal-core/2")
+    unrounded = state_format.endswith("+nasal-core/3")
+    nu_onset = unrounded or state_format.endswith("+nasal-core/2")
+    state_format = state_format.removesuffix("+nasal-core/3")
     nasal_core = nu_onset or state_format.endswith("+nasal-core/1")
     state_format = state_format.removesuffix("+nasal-core/2")
     state_format = state_format.removesuffix("+nasal-core/1")
@@ -4423,6 +4432,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         match_frames = 0
         # Above the first resonance, the upper harmonics can mask the
         # fundamental. Mix a second low resonance from the same glottal pulse.
+        # Share the low resonance across a linked n → ɯ transition, including
+        # a request starting on the vowel. The existing core byte carries n=2.
+        back_out = (unrounded and nasal_mix and opening and symbol == "n" and next_symbol == "ɯ"
+                    and event.get("namespace") is None and following.get("namespace") is None
+                    and stop == note["startFrame"] == following["startFrame"]
+                    and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
+                    and following["endFrame"]-stop >= .060*RATE)
+        back_in = unrounded and symbol == "ɯ" and history[core_index] == 2
         ni_lead = 0
         ni_in = ni_balance and history[high_index+3]
         if ni_in and (ni_in != 1 or symbol != "i" or not close_elapsed):
@@ -4937,6 +4954,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         tracking = _ease((ceiling+85-hz)/50.)
                         detail *= 1+.30*_ease(weight*extension/85.)*tracking
             step = hz / RATE
+            if back_in and frame-start <= .025*RATE:
+                a, b, c = _back_pole(source, hz, frame-start)
             if count_cycles and frame < stop:
                 nasal_cycles += step
             phase = (phase + step) % 1
@@ -5267,6 +5286,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     sy1, sy2 = sa*sy1 - sb*sy2 + sc*pulse, sy1
                     sz1, sz2 = sd*sz1 - se*sz2 + sf*pulse, sz1
                     sw1, sw2 = sg*sw1 - sh_coef*sw2 + sk*pulse, sw1
+                if back_out and stop-1-frame <= .025*RATE:
+                    va, vb, vc = _back_pole(target, hz, stop-1-frame)
                 if nasal_damping:
                     vy1, vy2 = decay*(va*vy1 - decay*vb*vy2) + vc*pulse, vy1
                     vz1, vz2 = decay*(vd*vz1 - decay*ve*vz2) + vf*pulse, vz1
@@ -6191,7 +6212,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     history[tail_index] = depth
         if nasal_core:
             # Version 2 distinguishes the preceding nasal on a vowel-only resume.
-            nu = nu_onset and symbol == "n" and next_symbol == "u"
+            nu = back_out or (nu_onset and symbol == "n" and next_symbol == "u")
             history[core_index] = (2 if nu else 1)*int(nasal_mix and opening and (symbol == "m" or nu)
                                       and next_symbol in ("ɯ", "u")
                                       and event.get("namespace") is None and stop == note["startFrame"]
@@ -6643,6 +6664,8 @@ if __name__ == "__main__":
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--phrase-level", action="store_true",
                         help="moderate strong and weak vowel bodies inside a phrase")
+    parser.add_argument("--unrounded-join", action="store_true",
+                        help="retain the fundamental across a linked n to ɯ")
     parser.add_argument("--nu-onset", action="store_true",
                         help="advance the upper /u/ fundamental after a linked /n/")
     parser.add_argument("--nasal-core", action="store_true",
@@ -6846,6 +6869,8 @@ if __name__ == "__main__":
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.phrase_level and not args.phrase_dynamics:
         parser.error("--phrase-level requires --phrase-dynamics")
+    if args.unrounded_join and not args.nu_onset:
+        parser.error("--unrounded-join requires --nu-onset")
     if args.nu_onset and not (args.nasal_core and args.nasal_n_support):
         parser.error("--nu-onset requires --nasal-core and --nasal-n-support")
     if args.nasal_core and not (args.close_support and args.nasal_m and args.nasal_blend):
@@ -8029,6 +8054,10 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nuonset/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"].removesuffix(
                         "+nasal-core/1")+"+nasal-core/2"))
+    if args.unrounded_join:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-unroundedjoin/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"].removesuffix(
+                        "+nasal-core/2")+"+nasal-core/3"))
     if args.phrase_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-phraselevel/1",
                     phraseLevel=True)
