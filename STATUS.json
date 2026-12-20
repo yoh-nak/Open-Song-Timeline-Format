@@ -1,4 +1,12 @@
 {
+  "singingTransferV2": {
+    "branch": "develop",
+    "verifiedCommit": "bf6fa2460106949b81387e3153795f0cc9477bc2",
+    "scope": "examples/sdk/offline-singing/variants-transfer.md, singer_variants.py and receive_variants.mjs. OSTFP 2.0.0, offline-singing/0.2, SDK 1.1.27 sources. Reference example only.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0 check_variants.py, check_transfer.py, preview_variants.py, local links, inventory. Four exact 231480-frame reproductions across two casts. Four stale variant cases rejected. Matched mixes -14.446 dBFS RMS.",
+    "limits": "Five single-unit IPA tags. No real DAW, listening, realtime, conversion or stateful range test for v2.",
+    "next": "Test v2 range replay across the rest and compare to full stems with python examples/sdk/offline-singing/check_variants.py."
+  },
   "singingTransferV1": {
     "branch": "develop",
     "verifiedCommit": "82d09ad7f86e8582b4a6e92e26ec60c71f647baf",

@@ -1,5 +1,8 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · develop bf6fa2460 · [singing-transfer/2](../examples/sdk/offline-singing/variants-transfer.md) verifies per-voice native or explicitly approximated IPA, singer-specific stored audio and four full offline reproductions. Repository example only, no SDK export or release unit. No listening or real DAW evidence. Next compare stateful range resumes.
+
+
 2026-12-20 · develop 82d09ad7f · [singing-transfer/1](../examples/sdk/offline-singing/transfer.md) uses SDK 1.1.27 sources and offline-singing/0.1 in a repository example. Python writes an OSTFP, Node checks the score projection and decodes stored stems without an engine. Two tone/1 reconstructions and eight range comparisons passed, with harmonic/1 pitch and diagnostic checks. Japanese IPA probe only. No independent package, SDK export, normative change, real host or listening claim. Next test mixed-language choices.
 
 [Located review 0.2](../sdk/score-recognition/README.md#located-review-02) · Source-tree CLI using the Python SDK, no independent distribution or stable export. Three study inputs verify positional diagnostics, partial edits and stale approval refusal. Structural mistakes are authored fixtures. No general OMR, real scanner, multi-voice or repeat conversion.
