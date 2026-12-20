@@ -18956,3 +18956,5 @@ Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケ
 ### 2026-12-20 · develop · Keys の再始動時間
 
 基準 93c9cc990d76e5e9a1a4f195d1931ba9c4012a3c。[計測例](../examples/sdk/keys-recovery/README.md) で公開 0.26.0-rc.1 の ZIP と基準波形のハッシュを確認。MSVC 2022 x64 /O2 で clock_recovery.exe の通常 3 条件と --timing の 30 条件を実行。後者の再開後 1395360 ステレオフレームで最大誤差 0。python timing.py で復元中央値 1.7695 ms、再始動指示から位置進行の初回観測まで中央値 24.7835 ms。python -B -m unittest test_timing の異常系 4 件合格。無音で照会遅れを含み、発音復帰や期限適合は未検証。次はイベント通知方式で測り、python timing.py new.tsv で比較する。
+
+エフェクト用ホストe5b043871で原音の位置を固定して3回供給を止め、6000フレームのステレオエコーを保持した。48 kHzで全240000フレームとメーターの読取494件が一致した。履歴を消したオフライン対照6件で差を検出した。デバイス出力は無音。

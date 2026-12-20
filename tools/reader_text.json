@@ -1,4 +1,16 @@
 {
+  "エフェクト用ホストe5b043871で原音の位置を固定して3回供給を止め、6000フレームのステレオエコーを保持した。48 kHzで全240000フレームとメーターの読取494件が一致した。履歴を消したオフライン対照6件で差を検出した。デバイス出力は無音。": {
+    "en": "Effects host e5b043871 retained a 6000-frame stereo echo across three forced stalls with source time paused. At 48 kHz all 240000 source frames and 494 meter snapshots matched. Six offline controls detected cleared delay history. The endpoint received silence.",
+    "ja": "エフェクト用ホストe5b043871で原音の位置を固定して3回供給を止め、6000フレームのステレオエコーを保持した。48 kHzで全240000フレームとメーターの読取494件が一致した。履歴を消したオフライン対照6件で差を検出した。デバイス出力は無音。",
+    "es": "El anfitrión e5b043871 mantuvo un eco estéreo de 6000 fotogramas al pausar la fuente tres veces. A 48 kHz coincidieron 240000 fotogramas y 494 lecturas. Se detectaron seis borrados de historial sin conexión. El dispositivo recibió silencio.",
+    "zh": "效果宿主 e5b043871 在三次暂停供给时冻结源位置，保留了 6000 帧立体声回声。48 kHz 下全部 240000 帧和 494 个读数一致。六次清除历史的离线对照均检测到差异。设备仅接收静音。"
+  },
+  "[Stereo echo replay](../examples/sdk/effects-host/README.md#en) combines gain, delay and loudness from Portable DSP rc.5. Five trace tests passed. Source continuity only, no DAW or audible recovery claim.": {
+    "en": "[Stereo echo replay](../examples/sdk/effects-host/README.md#en) combines gain, delay and loudness from Portable DSP rc.5. Five trace tests passed. Source continuity only, no DAW or audible recovery claim.",
+    "ja": "[ステレオエコーの再開試験](../examples/sdk/effects-host/README.md#ja)でPortable DSP rc.5のゲイン、ディレイ、ラウドネスを組み合わせた。記録の検査5件が通過した。原音の連続性のみを確認し、実DAWと聴感は未検証。",
+    "es": "[Reanudación del eco estéreo](../examples/sdk/effects-host/README.md#es) combina ganancia, retardo y sonoridad de Portable DSP rc.5. Pasaron cinco pruebas. Solo continuidad de la fuente, sin DAW ni verificación audible.",
+    "zh": "[立体声回声恢复](../examples/sdk/effects-host/README.md#zh)组合了 Portable DSP rc.5 的增益、延迟和响度。五项记录检查通过。仅验证源连续性，未验证 DAW 或听觉恢复。"
+  },
   "別の演奏区間でスペクトル変化の持続を調べ、弱い発音を保ちながらフルートの余分な検出を減らせるか検証する。": {
     "en": "Test whether sustained spectral changes reduce extra flute detections without losing soft attacks in new passages.",
     "ja": "別の演奏区間でスペクトル変化の持続を調べ、弱い発音を保ちながらフルートの余分な検出を減らせるか検証する。",

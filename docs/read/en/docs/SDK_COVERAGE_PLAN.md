@@ -3860,3 +3860,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Effects host](../../../../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5. Offline 44.1 and 48 kHz reset and omitted-event checks passed. Shared WASAPI at 48 kHz used muted output. No DAW or deadline qualification.
 
 [Effects host clock](../../../../examples/sdk/effects-host/README.md#en) compares IAudioClock position with QPC for Portable DSP rc.5. Windows shared render only. No SDK API change or DAW qualification.
+
+[Stereo echo replay](../../../../examples/sdk/effects-host/README.md#en) combines gain, delay and loudness from Portable DSP rc.5. Five trace tests passed. Source continuity only, no DAW or audible recovery claim.

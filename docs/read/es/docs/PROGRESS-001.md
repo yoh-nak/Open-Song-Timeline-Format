@@ -830,3 +830,5 @@ Portable DSP 2026.12.20-rc.5 se publicó desde 3c28cec63 tras la aprobación. En
 El anfitrión e5b88b43e de Portable DSP rc.5 verificó ganancia estéreo e historial en 497 paquetes silenciosos WASAPI a 48 kHz. El DSP cumplió los intervalos. La cola de 30 ms se vació tras 33,05 ms. El control forzado midió 134,36 ms. Se desconocen la causa y las pérdidas.
 
 El anfitrión 4347b434c usó WASAPI en silencio a 48 kHz. Los 500 paquetes normales tuvieron cola positiva. Tras la pausa, la diferencia de reloj equivalió a 4798,552 fotogramas en la primera lectura al menos 200 ms después de reanudar. Cuatro pruebas pasaron. No se verificó la pérdida de audio.
+
+El anfitrión e5b043871 mantuvo un eco estéreo de 6000 fotogramas al pausar la fuente tres veces. A 48 kHz coincidieron 240000 fotogramas y 494 lecturas. Se detectaron seis borrados de historial sin conexión. El dispositivo recibió silencio.

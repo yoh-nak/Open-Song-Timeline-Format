@@ -1,4 +1,13 @@
 {
+  "portableDspEchoReplay": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "e5b043871e870164b3ee1349bd2afc6bc9c2e13f",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. 494 packets, 2982 blocks. Three stalls with source time held. Full reference match, six history-loss controls and five trace tests passed.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python check.py --repeat repeat.csv then compare with a source clock that advances during stalls."
+  },
   "onsetCandidates": {
     "branch": "develop",
     "verifiedSource": "85b2b5832c43484e345ab18d266360f289a539ae",

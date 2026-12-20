@@ -830,3 +830,5 @@ Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Win
 Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter history in 497 silent WASAPI packets at 48 kHz. No DSP packet overrun. The 30 ms queue was empty once after a 33.05 ms service gap. The forced control measured 134.36 ms. Cause and lost frames remain unknown.
 
 Effects host 4347b434c used muted 48 kHz WASAPI. All 500 normal packets had positive padding. After the forced gap the clock difference reached 4798.552 frame equivalents at the first observation at least 200 ms after resuming. Four trace tests passed. Missing audio is unverified.
+
+Effects host e5b043871 retained a 6000-frame stereo echo across three forced stalls with source time paused. At 48 kHz all 240000 source frames and 494 meter snapshots matched. Six offline controls detected cleared delay history. The endpoint received silence.
