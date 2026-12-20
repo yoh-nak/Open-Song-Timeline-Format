@@ -1,4 +1,12 @@
 {
+  "singingLinkedSRelease": {
+    "branch": "develop",
+    "verifiedSource": "e2d048384f12cdae760b233ba2b8ff442c458bb6",
+    "scope": "examples/sdk/offline-singing/continuous.py --linked-s-release, offline-singing/0.2 reference only.",
+    "verified": "Windows Python 3.12.14 check_linked_s.py. Two singers and voices, eight boundaries, 16 resumes, four partial stems vs fresh, six matched pairs within 0.001 dB. 24 duration checks and option rejection, links and inventory checked.",
+    "limits": "Three of eight boundaries changed. Japanese and Spanish test phrase only. No listening, external DAW or real-time verification.",
+    "next": "Verify how consecutive syllables and changes of singing intensity affect other consonant transitions."
+  },
   "singingShortUBalance": {
     "branch": "develop",
     "verifiedSource": "81b36048b1403b2b9ed23c1595bd08604edb0252",

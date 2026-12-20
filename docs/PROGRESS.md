@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · e2d048384 · ささのは、su casa
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の任意指定 `--linked-s-release` で次の /s/ が強い場合だけ短い母音の末尾を補正。Windows Python 3.12.14。8境界中3件で音量差が縮小、5件は不変。16件の途中再開、歌詞編集後の4声部分の差分合成、比較6組を確認。先読みを9 ms追加し最低18 ms。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_linked_s.py NEW_DIR` を基に連続音節の強弱と他の子音への移行を測る。
+
 ### 2026-12-20 · develop · 81b36048b · 短い /u/ の声量
 
 [試験と比較](../examples/sdk/offline-singing/short-lyrics.md#ja) の任意指定 `--short-u-balance` を追加。Windows Python 3.12.14 で2スコア、4組の比較、4件の再開、差分編集を照合。/suk/ と /sut/ の96条件で共鳴調整なしに対する音量差の絶対値は平均0.369→0.057 dB。14条件では最大0.057 dB悪化。/tuk/ 48条件は同一。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_u_balance.py NEW_DIR` を基に短母音が続く歌詞の強弱と閉鎖への移行を確認する。
