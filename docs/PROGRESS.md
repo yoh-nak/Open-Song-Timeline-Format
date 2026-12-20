@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 5eda6400b · 子音の途中で減速、母音で再加速
+
+[手順と時刻表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。137→89→200 BPMで48ノート・96音素を分数計算と照合。各声部の4区間が一括PCMと一致。減速点で主旋律のPCMと位相の差は補正オフ→オンで9 ms窓45.48→15.28、12 ms窓62.02→25.24セント。16、20 msは周期不明。2組未聴、C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_slow_clock.py NEW_DIR` の低声部で上昇から下降に転じる部分の出音と共鳴を測定。
+
 ### 2026-12-21 · develop · 64b7ef6c5 · 二声の子音中にテンポ変更
 
 [試験と実測時刻表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。100→200 BPM、低声部52.5 ms・主旋律27.5 ms先行。159840フレームで母音が一致。同時と両順序の差分編集で全合成と同一。声部別位相・分割合成・ミックス278280フレームを照合。明示した低声部の試聴条件名を保持し、既定の別名は試験信号で確認。comparison/compare.html の4組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_duet_clock.py NEW_DIR` を基に1 tickが整数フレームにならない減速時の境界を検証。

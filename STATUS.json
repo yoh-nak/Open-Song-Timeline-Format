@@ -1,4 +1,12 @@
 {
+  "singingSlowClock": {
+    "branch": "develop",
+    "verifiedSource": "5eda6400b4739502e5f8616dbb94db96ac62ab7a",
+    "scope": "examples/sdk/offline-singing/check_slow_clock.py, reference 0.2. No engine or public SDK change.",
+    "verified": "Windows Python 3.12.14. 137 to 89 to 200 BPM. Independent rational timing for both voices, pitch knots, sample-by-sample glottal phase across /nɯ/, partial vs fresh stems and mix, four joined clips per voice and two listening pairs. Mix starts at 25920 with 278231 body and 480 tail frames.",
+    "limits": "Unrated. 16 and 20 ms windows weak at the slowdown on lead. No external DAW or realtime verification. E: staging due to full C: drive.",
+    "next": "Measure actual PCM and resonance near the lower voice pitch reversal with matched inputs, keeping timing and phase fixed."
+  },
   "singingDuetClock": {
     "branch": "develop",
     "verifiedSource": "64b7ef6c58f171cd317cd5247e3e5dd7a13f4b48",
