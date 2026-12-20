@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSTF ｜ ピッチ編集の試聴</title>
+<style>
+body{font:16px/1.65 system-ui;color:#153937;background:#f3f5ef;max-width:820px;margin:auto;padding:24px}
+h1{font-size:27px;margin:0}h2{font-size:19px;margin:0}
+section,header{padding:20px;background:white;border-radius:14px;margin:16px 0}
+nav,label,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+label{justify-content:space-between;margin-top:10px}
+button,select{padding:9px;border:1px solid #568980;border-radius:8px;background:white;color:inherit;font:inherit}
+button:enabled{cursor:pointer}button[aria-pressed=true],#save{background:#006353;color:white}
+:disabled{opacity:.55}small{overflow-wrap:anywhere}audio{width:100%;margin-top:12px}
+footer{position:sticky;bottom:0;background:#f3f5ef;padding:12px 0}
+</style>
+<header><h1>ピッチ編集の試聴</h1>
+原音と各編集を最後まで再生すると、評価を選べます。音量を下げてから始めてください。
+迷う場合は「判断保留」を選べます。回答は端末内に保存します。
+<p><small id="identity"></small></p><audio controls preload="none"></audio>
+<div role="status" id="message">下の項目から音を選んでください。</div></header>
+<main></main>
+<footer><button id="save" disabled>回答を保存</button><span aria-live="polite"></span></footer>
+<small>@CREDITS@</small>
+<script>
+const session = @STATE@;
+const player = document.querySelector('audio'), save = document.querySelector('#save');
+const message = document.querySelector('#message'), fields = new Map(), heard = new Set();
+document.querySelector('#identity').textContent = '照合用 SHA-256　' + session.sessionSha256;
+player.volume = 0.25;
+let current = null;
+function refresh() {
+  let count = 0;
+  for (const [key, field] of fields) {
+    field.disabled = !(heard.has(key) && heard.has(key.split('/')[0] + '/source'));
+    if (!field.disabled && field.value) count++;
+  }
+  save.disabled = count !== fields.size;
+  document.querySelector('span').textContent = count + ' / ' + fields.size;
+}
+player.onended = () => {
+  if (!current || !player.ended || player.currentSrc !== player.src) return;
+  heard.add(current.key);
+  current.button.textContent = current.title + ' ✓';
+  refresh();
+};
+for (const [task, , , , name, description] of session.tasks) {
+  const box = document.createElement('section'), nav = document.createElement('nav');
+  const heading = document.createElement('h2'), detail = document.createElement('p');
+  heading.textContent = name;
+  detail.textContent = description;
+  box.append(heading, detail, nav);
+  for (const [id, title] of Object.entries({source:'原音', ...session.variants})) {
+    const button = document.createElement('button'), key = task + '/' + id;
+    button.textContent = title;
+    button.onclick = () => {
+      player.pause();
+      if (current) current.button.setAttribute('aria-pressed', 'false');
+      current = {key, button, title};
+      button.setAttribute('aria-pressed', 'true');
+      player.src = 'data:audio/wav;base64,' + session.audio[key];
+      message.textContent = name + '　' + title;
+      player.play().catch(() => {
+        if (current.key === key) message.textContent = '上の再生ボタンを押してください。';
+      });
+    };
+    nav.append(button);
+    if (id === 'source') continue;
+    const label = document.createElement('label'), select = document.createElement('select');
+    label.textContent = title;
+    select.add(new Option('未評価', ''));
+    for (const [value, text] of Object.entries(session.ratings)) select.add(new Option(text, value));
+    select.onchange = refresh;
+    fields.set(key, select);
+    label.append(select);
+    box.append(label);
+  }
+  document.querySelector('main').append(box);
+}
+refresh();
+save.onclick = () => {
+  refresh();
+  if (save.disabled) return;
+  const answers = Object.fromEntries([...fields].map(([k, field]) => [k, field.value]));
+  const result = {format:'pitch-ratings/1', sessionSha256:session.sessionSha256, answers};
+  const a = document.createElement('a');
+  a.download = 'pitch-ratings.json';
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(result,null,2)], {type:'application/json'}));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+</script></html>
