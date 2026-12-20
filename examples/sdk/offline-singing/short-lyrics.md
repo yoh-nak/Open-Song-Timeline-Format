@@ -57,6 +57,7 @@ python examples/sdk/offline-singing/check_vowel_link.py vowel-link
 python examples/sdk/offline-singing/check_vowel_pair.py vowel-pair
 python examples/sdk/offline-singing/check_short_entry.py short-entry
 python examples/sdk/offline-singing/check_sibilant_entry.py sibilant-entry
+python examples/sdk/offline-singing/check_brief_s_join.py brief-s-join
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -471,7 +472,20 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 110 | 1.709 → 0.158 |
 | 150 | 3.484 → 0.384 |
 
+[brief-s-join · /i s a/](check_brief_s_join.py) · `--brief-s-join` + `--linked-i` + `--linked-s-release` · `briefSJoin=true` · `-briefsjoin/1` · `anticipation.json` · `brief-s-join/compare.html`
+
+| BPM (ticks 17–32) | /s/ frames (lead / lower) | lower /s/ − /i/ (3 ms RMS, dB), off → on |
+|---:|---:|---:|
+| 200 | 480 / 480 | 8.006 → 4.453 |
+| 250 | 432 / 432 | 10.136 → 5.352 |
+| 260 | 425 / 425 | 10.268 → 5.518 |
+| 225 | 453 / 454 | 9.424 → 4.939 |
+| 175 | 514 / 515 | 5.666 → 3.808 |
+| 143 | 576 / 576 | 2.713 → 2.713 |
+
 ## ja
+
+`--brief-s-join` は50 msを超えるIPA /i/ の末尾が急に弱まるとき、次の /s/ の長さが6〜9 msで補正を徐々に強める。通常は9〜12 ms。子音の前半16 tickは200 BPM、後半は表のテンポ。開始と終了を別々に丸めるため、同じ32 tickでも声部間で1フレーム差が出る。/s/ のPCMは不変。時刻編集では対象声部を全体合成し、その後の音高編集では差分合成。10組は未聴。
 
 表は低声部の /s/ 開始前後3 msの音量差。短母音の処理に加えて、両オプション併用時はIPA /i/ が50〜75 msの間で補正を徐々に強め、それ以上でも急に弱まる末尾6 msだけを最大5 dB補う。主声部120 msでは2.237→0.121 dB。低声部180 msと両声部の /m/・/n/ の例は変更なし。10組は未聴。
 
@@ -569,6 +583,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+`--brief-s-join` ramps release support over 6–9 ms of /s/ instead of 9–12 ms for a steeply fading IPA /i/ longer than 50 ms. The first 16 ticks use 200 BPM. Rounding absolute endpoints separately can give the two voices different frame counts for 32 ticks. Hiss PCM stays intact. Retiming rebuilds that voice, then a pitch edit resumes it. Ten pairs await listening.
+
 The table compares 3 ms RMS on either side of /s/ in the lower voice. Alongside short vowels, enabling both options ramps support for IPA /i/ from 50 to 75 ms and retains it above that duration. Only the final 6 ms of a steep fade qualify, capped at 5 dB. Lead at 120 ms: 2.237 → 0.121 dB. The 180 ms lower voice and both nasal controls stayed identical. Ten unrated pairs.
 
 Scale the lift in over /i/ durations of 70–110 ms. Use a 20 ms reference ending 85 ms after onset or 20 ms before release, whichever comes first. The last 15 ms and subsequent /k/ onward matched in the lower stem and mix across eight durations, including one tick on either side of 100 ms. Split renders matched at 80 and 100 ms. Eight pairs are unrated.
@@ -665,6 +681,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Con `--brief-s-join`, si /i/ en IPA supera 50 ms y cae bruscamente, el refuerzo crece entre 6 y 9 ms de /s/ en vez de 9 a 12 ms. Los primeros 16 ticks usan 200 BPM. Al redondear los extremos por separado, 32 ticks pueden diferir en una muestra entre voces. El PCM de /s/ se conserva. El cambio de tiempo regenera esa voz y el de altura permite reanudarla. Diez pares sin evaluar.
+
 La tabla compara los 3 ms antes y después de /s/ en la voz grave. Con ambas opciones, además de las vocales breves, el refuerzo de /i/ en IPA aumenta de 50 a 75 ms y se mantiene después. Solo afecta a los últimos 6 ms de caídas bruscas, hasta 5 dB. Voz principal a 120 ms, 2.237 → 0.121 dB. Sin cambios a 180 ms en la voz grave ni en los controles nasales. Diez pares sin evaluar.
 
 La compensación aumenta gradualmente entre 70 y 110 ms de duración. La referencia de 20 ms termina a los 85 ms o 20 ms antes del final, lo que ocurra primero. En ocho duraciones coinciden los últimos 15 ms y el audio desde /k/ en la voz grave y la mezcla. Reanudación verificada a 80 y 100 ms. Ocho pares sin evaluar.
@@ -760,6 +778,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+`--brief-s-join` 用于超过 50 毫秒且尾音骤弱的 IPA /i/。补偿随 /s/ 时长从 6 至 9 毫秒逐渐增强，默认区间为 9 至 12 毫秒。前 16 tick 为 200 BPM。起止位置分别取整，同样的 32 tick 在两声部间可相差一帧。/s/ 的 PCM 不变。调整时刻后重合成该声部，随后修改音高可局部合成。十组尚未听评。
 
 表中比较低声部 /s/ 前后各 3 毫秒的均方根电平。除短元音外，同时启用两项时，IPA /i/ 的补偿随时长从 50 至 75 毫秒逐渐增强，之后保持。仅在尾音骤弱时补偿最后 6 毫秒，最多 5 dB。主声部 120 毫秒时为 2.237 → 0.121 dB。低声部 180 毫秒和两组鼻音对照均未改变。十组尚未听评。
 

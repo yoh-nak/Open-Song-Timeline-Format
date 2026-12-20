@@ -64,3 +64,4 @@ offline-singing/0.2 --turn-balance v2	Reference example	continuous.py CLI, no SD
 offline-singing/0.2 --linked-i	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Rising linked vowel, four pitches, three controls and eight unrated pairs	check_vowel_pair.py
 offline-singing/0.2 --linked-i v2	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Eight vowel durations, protected consonant closure and eight unrated pairs	check_short_entry.py
 offline-singing/0.2 --linked-s-release v2	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	IPA /i/ release, nasal controls, split resumes and ten unrated pairs	check_sibilant_entry.py
+offline-singing/0.2 --brief-s-join	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Six tempo settings, two voices, checkpoint and pitch edits, ten unrated pairs	check_brief_s_join.py

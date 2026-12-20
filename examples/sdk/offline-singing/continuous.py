@@ -1946,13 +1946,16 @@ def _short_s_curve(audio, start, duration):
         struct.pack_into("<h",audio,2*(start+i),round(x[i]*gain))
 
 
-def _support_before_s(audio, edge, duration, consonant_frames, *, front=False):
+def _support_before_s(audio, edge, duration, consonant_frames, *, front=False, brief=False):
     """Ease a steep loss of voicing before a separate /s/ without moving it."""
     ms = RATE//1000
     room = _ease((duration-20*ms)/(5*ms))*_ease((50*ms-duration)/(10*ms))
     if front:
         room += _ease((duration-50*ms)/(25*ms))
-    room *= _ease((consonant_frames-9*ms)/(3*ms))
+    # Read only the first 3 ms of hiss. A longer /i/ can bridge a
+    # short anticipation without changing the noise or the next vowel.
+    minimum = 6 if brief and front and duration>50*ms else 9
+    room *= _ease((consonant_frames-minimum*ms)/(3*ms))
     if not room:
         return
     block = 3*ms
@@ -6187,8 +6190,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # consonant has no preceding PCM to patch. Read 3 ms into /s/.
         if pending_release:
             boundary,duration,front = pending_release
-            if symbol=="s" and start==boundary and stop-start>=RATE*9//1000:
-                _support_before_s(audio,start-origin,duration,stop-start,front=front)
+            if symbol=="s" and start==boundary and stop-start>=RATE*6//1000:
+                _support_before_s(audio,start-origin,duration,stop-start,
+                                  front=front,brief=caps.get("briefSJoin"))
             pending_release = None
         if (caps.get("linkedSRelease") and symbol in vowels and release
                 and event.get("namespace") is None and ordinal+1<len(events)):
@@ -6441,6 +6445,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--brief-s-join", action="store_true",
+                        help="ease longer IPA /i/ before a brief anticipated /s/ with --linked-i and --linked-s-release")
     parser.add_argument("--linked-s-release", action="store_true",
                         help="support short vowels and, with --linked-i, longer IPA /i/ before the next syllable's /s/ (requires --soft-s)")
     parser.add_argument("--short-u-balance", action="store_true",
@@ -7375,6 +7381,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.brief_s_join and not (args.linked_s_release and args.linked_i):
+        parser.error("--brief-s-join requires --linked-s-release and --linked-i")
     if args.linked_s_release and not args.soft_s:
         parser.error("--linked-s-release requires --soft-s")
     if args.short_u_balance and not args.short_u_resonance:
@@ -8277,6 +8285,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-shortures/1", shortUResonance=True)
     if args.short_u_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-shortubalance/1", shortUBalance=True)
+    if args.brief_s_join:
+        caps = dict(caps, engineId=caps["engineId"]+"-briefsjoin/1", briefSJoin=True)
     if args.linked_s_release:
         # The earliest changed sample is 6 ms before the consonant. Its
         # duration gate reads 12 ms, and its first 3 ms may have lookahead.
