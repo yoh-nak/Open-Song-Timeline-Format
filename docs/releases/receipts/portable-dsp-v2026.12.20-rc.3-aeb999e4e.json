@@ -1,0 +1,56 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.3",
+  "sourceCommit": "aeb999e4ea9439e2b64c2c60b3364d7f850aa5c8",
+  "file": "portable-dsp-2026.12.20-rc.3-aeb999e4ea94.zip",
+  "sha256": "316ad9b1d73454c0a912d4b1f862aa848ec2b8ab0f37831a776dd6f33bd99754",
+  "byteLength": 1247933,
+  "status": "published-prerelease",
+  "tag": "portable-dsp-v2026.12.20-rc.3",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/portable-dsp-v2026.12.20-rc.3/portable-dsp-2026.12.20-rc.3-aeb999e4ea94.zip",
+  "verified": "2026-12-20 JST",
+  "environment": "Windows x64 Clang 23.1.6 LLVM-MinGW, CMake 4.5.1, Ninja 1.13.2, Release",
+  "checks": [
+    "Approved public SHA-256 and size, 371 archive entries with manifest. Fresh CMake install and relocated C-only consumer.",
+    "69 C symbols, 39 capabilities. Six plans from 641dae018. 18/18 C tests covering reload, stereo routing, wet key, frame positions, tail and previous PCM hashes.",
+    "6/6 related C example, prepared heap, gain, loudness fixed, live and meter tests. Candidate C example rerun with runtime copy target.",
+    "Static callback objects reference log10 and memcpy externally. No unknown external or indirect transfer. C++ allocation and free counters zero in tested callbacks."
+  ],
+  "commands": [
+    "cmake -G Ninja -S . -B b -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON",
+    "cmake --build b --target portable_dsp_c portable_dsp_loudness_tests portable_dsp_prepared_heap_tests portable_dsp_c_example_runtime",
+    "cmake --install b --prefix \"$PWD/i\"",
+    "cmake -G Ninja -S examples/reverb-c -B c -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=\"$PWD/i\" -DREVERB_WINDOWS_GOLDEN=ON",
+    "cmake --build c",
+    "ctest --test-dir c -V",
+    "ctest --test-dir b -R \"prepared_heap|contract_|^portable_dsp_loudness$|^portable_dsp_c_example$\" -V",
+    "python tests/check_callback_objects.py b",
+    "clang++ -std=c++17 -O2 -Ii/include examples/loudness_playback_cost.cpp -o cost.exe",
+    "./cost.exe"
+  ],
+  "meter": {
+    "contract": "portable-dsp.loudness/1",
+    "ratesHz": [
+      44100,
+      48000
+    ],
+    "channels": [
+      1,
+      2
+    ],
+    "fixed": "reset_selection, push, read, read_range",
+    "live": "push, read_live, bounded history since reset, no integrated or LRA",
+    "trialsPerRun": 81920,
+    "overInterval": {
+      "development": 21,
+      "candidate": 84,
+      "publicDownload": 56
+    }
+  },
+  "limitations": "No actual DAW, no guarantee against runtime waits or scheduling delays. No real-time qualification. Reverb is strictly offline. Other platforms untested.",
+  "reclaimedBytes": 0,
+  "priorCandidate": {
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.3.json",
+    "note": "Separate historical pitch audition proposal e92e8f06. Its ZIP was not published. The rc.3 tag is now occupied. Any future pitch candidate needs a distinct version and fresh approval."
+  }
+}

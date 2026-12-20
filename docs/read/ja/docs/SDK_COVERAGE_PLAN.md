@@ -3816,3 +3816,5 @@ Portable DSPのoffline_reverb.hppは48 kHzの通常リバーブとReverse Reverb
 [独立した C++17 ソース](../../../../sdk/instrument-dsp/README.md) では INSTRUMENT_KEYS_FAST_SINE と次の例を追加しました。 [最小ホスト例](../../../../sdk/instrument-dsp/minimal_host.cpp). [Windows の検証結果](../sdk/instrument-dsp/FAST_SINE.ja.md) は連続再生12条件と消音 WASAPI 共有出力で確認。期限超過が残り、他 OS・DAW は未確認。内部発振器だけの変更で既存 API と図は同じです。
 
 Portable DSP 2026.12.20-rc.1のReverbPlan.spaceでRoomとPlateを通常と逆方向に選択できる。C++アプリの再ビルドが必要。reverb-consumerで反射時刻とv1設定の復元を確認した。オフライン専用で実ホスト試験は未実施。
+
+Portable DSP C ABI 1のoffline-reverb-v1で641dae018の48 kHzプラン6件を再現した。別途検証したC++ゲインとメーターは処理期限を保証しない。固定区間とライブ履歴はportable-dsp.loudness/1の44100 Hzと48000 Hzで検証した。

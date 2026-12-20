@@ -3839,3 +3839,5 @@ Portable DSP 的 offline_reverb.hpp 支持离线 48 kHz 普通与反向混响、
 [独立 C++17 源码](../../../../sdk/instrument-dsp/README.md) 新增可选 INSTRUMENT_KEYS_FAST_SINE 及 [最小宿主示例](../../../../sdk/instrument-dsp/minimal_host.cpp). [Windows 验证](../sdk/instrument-dsp/FAST_SINE.ja.md) 覆盖 12 项连续播放比较及静音 WASAPI 共享输出。仍有超时，未验证其他系统或 DAW。接口和图示不变。
 
 Portable DSP 2026.12.20-rc.1 通过 ReverbPlan.space 新增离线正反向 Room 和 Plate。需重新编译 C++ 客户端。reverb-consumer 已验证反射时刻和 v1 恢复。未测试实时宿主。
+
+Portable DSP C ABI 1 的 offline-reverb-v1 复现了 641dae018 的六个 48 kHz 方案。独立 C++ 增益与响度表测试不保证处理期限。固定区间与实时历史使用 portable-dsp.loudness/1，已验证 44100 和 48000 Hz。

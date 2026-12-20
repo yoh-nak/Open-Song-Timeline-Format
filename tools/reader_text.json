@@ -1,4 +1,16 @@
 {
+  "承認後にaeb999e4eからPortable DSP 2026.12.20-rc.3をプレリリース公開した。Windowsで公開ZIPを検証し、リバーブのC試験18件と関連試験6件が通過した。ライブメーターの単体測定で81920回中56回がブロックの再生時間を超えた。実DAWは未検証。": {
+    "en": "Portable DSP 2026.12.20-rc.3 was published from aeb999e4e after approval. Windows verified the public ZIP, 18 C reverb checks and six related checks. The standalone live meter exceeded the interval in 56 of 81920 calls. No DAW qualification.",
+    "ja": "承認後にaeb999e4eからPortable DSP 2026.12.20-rc.3をプレリリース公開した。Windowsで公開ZIPを検証し、リバーブのC試験18件と関連試験6件が通過した。ライブメーターの単体測定で81920回中56回がブロックの再生時間を超えた。実DAWは未検証。",
+    "es": "Portable DSP 2026.12.20-rc.3 se publicó desde aeb999e4e tras la aprobación. Windows verificó el ZIP público, 18 pruebas C de reverberación y seis relacionadas. El medidor superó el intervalo en 56 de 81920 llamadas. Sin verificación en DAW.",
+    "zh": "经批准从 aeb999e4e 发布 Portable DSP 2026.12.20-rc.3 预发布版。在 Windows 验证公开 ZIP，18 项混响 C 测试和六项相关测试通过。独立实时响度表计时中 81920 次有 56 次超过块时长。未验证真实 DAW。"
+  },
+  "Portable DSP C ABI 1 offline-reverb-v1 replays six 48 kHz plans from 641dae018. The separate C++ gain and meter probes do not guarantee deadlines. Fixed selection and live history use portable-dsp.loudness/1 at 44100 and 48000 Hz.": {
+    "en": "Portable DSP C ABI 1 offline-reverb-v1 replays six 48 kHz plans from 641dae018. The separate C++ gain and meter probes do not guarantee deadlines. Fixed selection and live history use portable-dsp.loudness/1 at 44100 and 48000 Hz.",
+    "ja": "Portable DSP C ABI 1のoffline-reverb-v1で641dae018の48 kHzプラン6件を再現した。別途検証したC++ゲインとメーターは処理期限を保証しない。固定区間とライブ履歴はportable-dsp.loudness/1の44100 Hzと48000 Hzで検証した。",
+    "es": "Portable DSP C ABI 1 offline-reverb-v1 reproduce seis planes de 48 kHz de 641dae018. Las pruebas separadas de ganancia y medidor C++ no garantizan plazos. La selección fija y el historial en vivo usan portable-dsp.loudness/1 a 44100 y 48000 Hz.",
+    "zh": "Portable DSP C ABI 1 的 offline-reverb-v1 复现了 641dae018 的六个 48 kHz 方案。独立 C++ 增益与响度表测试不保证处理期限。固定区间与实时历史使用 portable-dsp.loudness/1，已验证 44100 和 48000 Hz。"
+  },
   "1 ブロックごとの正確な CPU 時間と OS 待ち時間の分布は未取得": {
     "ja": "1 ブロックごとの正確な CPU 時間と OS 待ち時間の分布は未取得",
     "en": "Per-block CPU and scheduler delay distributions remain unmeasured.",

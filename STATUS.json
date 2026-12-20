@@ -1,4 +1,13 @@
 {
+  "portableDspReverbC": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "aeb999e4ea9439e2b64c2c60b3364d7f850aa5c8",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.3-aeb999e4e.json",
+    "source": "sdk/portable-dsp/include/portable_dsp/c_api.h",
+    "verified": "Public rc.3 download, Windows x64, 18 C99 reverb and six related tests",
+    "limits": "Offline reverb, no DAW, timing overruns",
+    "next": "ctest --test-dir replay -V on Linux or macOS without Windows golden hashes"
+  },
   "integrated127": {"packagingRegression":"Eight inventories and missing-table controls passed. CI 50569596968 passed all 28 jobs, including Windows, macOS and Ubuntu.","readerCheck":"Four reader editions checked by release CI. Historical measurement notes retain their original wording.","verifiedBase":"164068db707e4e72aa71d18f018448c395f2ca67","localChecks":"API index, detached edition 4657 entries. Windows three-voice example, two casts and eight synchronous consonants each. Full render timeout extended in local harness only. No external DAW.","branch":"develop (evidence), main (release)","base":"f4c6ca34520a25288ffdfab3d97b5defc991435d","scope":"docs/releases/SDK-1.1.27.md","status":"Published on GitHub Releases on 2026-12-20 with owner approval. No registry publication.","next":"Use docs/releases/receipts/SDK-1.1.27.json as the previous release baseline at the next patch bump. Recheck installed consumers against that baseline.","verifiedCommit":"3c0c143b745afa5e3158a67bd0100c90a3409611","tag":"sdk-v1.1.27","receipt":"docs/releases/receipts/SDK-1.1.27.json","postRelease":"All six public downloads matched approved SHA-256 and sizes. Clean Windows x64 wheel and npm archive installs, exported APIs and OSTFP replay matched preflight. Grouped meter Python and JS, layout 3+5, Keys default and fast, installed HPSS C 1/1 and Portable DSP reverb 7/7 passed. No third-party DAW or real-time certification.","replaySha256":"eb799c41e7eaf03ea7f641af12ef4aa5521c75168fed3b888f7496ce47ddd669","cleanup":{"logicalBytes":719878196,"files":5737,"removed":["combined-127-attacks","combined-127-replay","combined-127-trio","edition-source-9xxtq1s3","edition-source-zncamlwm","edition-source-f4y801ws","edition-source-q7ynhhao","integrated-1.1.27-58b9921fc","integrated-1.1.27-9c70f0e13","127-check2.log","127-missing.json","127-reader.log","127-rest-src.json","127-rest.json","127-sources.json","127-post.json","integrated-1.1.27-3c0c143b7/ci","integrated-1.1.27-3c0c143b7/preflight","integrated-1.1.27-3c0c143b7/public-consumer","integrated-1.1.27-3c0c143b7/published-units","integrated-1.1.27-3c0c143b7/public"],"retained":"Approved assets and receipts, other chats' candidates and active inputs."}},
   "groupChordBindings": {
     "branch": "develop",
@@ -22,6 +31,7 @@
     "next": "Check an independent percussion corpus and run python tests/check_quality.py LIBRARY from sdk/source-separation."
   },
   "pitchListening": {
+    "releaseCoordination": "Historical proposal only. The rc.3 tag now points to the approved aeb999e4e ZIP. Do not reuse for the e92e8f06 ZIP. Restage separately with fresh approval if needed.",
     "branch": "develop",
     "verifiedCommit": "e92e8f06fe7be2209789999b5bb7430c23b4179b",
     "version": "2026.12.20-rc.3",

@@ -808,3 +808,5 @@ Keys 0.25.0-rc.1 · 31 archivos, hashes y enlaces comprobados. Prueba limpia con
 Portable DSP 2026.12.20-rc.1 se publicó desde 641dae018 tras la aprobación. Se verificaron 350 entradas del ZIP público, siete pruebas en Windows y siete WAV. Coincidieron los planes y resultados anteriores de Hall en ambos sentidos.
 
 Tras la aprobación se publicó Portable DSP 2026.12.20-rc.2 desde c225bfe59. Se verificaron las 353 entradas del ZIP. En Windows coincidieron 13 informes independientes y otros 24 límites de ventana. Con el ZIP público se superó el intervalo en 20 de 81920 llamadas.
+
+Portable DSP 2026.12.20-rc.3 se publicó desde aeb999e4e tras la aprobación. Windows verificó el ZIP público, 18 pruebas C de reverberación y seis relacionadas. El medidor superó el intervalo en 56 de 81920 llamadas. Sin verificación en DAW.

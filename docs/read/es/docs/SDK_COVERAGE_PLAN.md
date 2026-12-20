@@ -3840,3 +3840,5 @@ Portable DSP offline_reverb.hpp admite Hall y Reverse Reverb sin conexión a 48 
 [Código C++17 independiente](../../../../sdk/instrument-dsp/README.md) añade INSTRUMENT_KEYS_FAST_SINE opcional y un [ejemplo mínimo de host](../../../../sdk/instrument-dsp/minimal_host.cpp). [Pruebas en Windows](../sdk/instrument-dsp/FAST_SINE.ja.md) cubre 12 comparaciones y WASAPI compartido en silencio. Persisten retrasos. Sin pruebas de DAW u otros sistemas. API y diagramas sin cambios.
 
 Portable DSP 2026.12.20-rc.1 añade Room y Plate sin conexión en ambos sentidos mediante ReverbPlan.space. Recompile los clientes C++. reverb-consumer comprueba los reflejos y la restauración v1. Sin pruebas de anfitrión en tiempo real.
+
+Portable DSP C ABI 1 offline-reverb-v1 reproduce seis planes de 48 kHz de 641dae018. Las pruebas separadas de ganancia y medidor C++ no garantizan plazos. La selección fija y el historial en vivo usan portable-dsp.loudness/1 a 44100 y 48000 Hz.
