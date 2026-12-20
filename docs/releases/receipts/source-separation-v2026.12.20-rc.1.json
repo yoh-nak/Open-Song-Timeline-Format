@@ -1,0 +1,25 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.20-rc.1",
+  "sourceCommit": "6adcde9455a251a576d23f5a912e8567c74cf8f5",
+  "file": "source-separation-2026.12.20-rc.1-6adcde9455a2.zip",
+  "sha256": "1e2f3808cd46ba19295539c047785053d2f231431fcec213ead3a2661a12ae33",
+  "byteLength": 24005,
+  "status": "verified-awaiting-owner-approval",
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.1",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, Ninja, CMake Release",
+  "checks": [
+    "ZIP size, SHA-256, 19 entries, 18 member hashes and source commit matched. Fresh extraction, shared install, FEATURES.tsv byte match, CTest 1/1 library and 1/1 standalone installed C host. Shared and static tested before staging.",
+    "2880037 frames stereo, 44 blocks bit identical, peak error 2.98023224e-8. Cancellation and I/O rejection passed. Synthetic regression passed, previous build rejected. Generated demo PCM16 files.",
+    "Reproduced tests/comparison.json across six inputs with archive-built DLL, previous DLL and four externally supplied VocalSet recordings checked against tests/voice-sources.json. Four language guides and links checked."
+  ],
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.20-rc.1",
+    "ctest --test-dir build-client -C Release -V",
+    "python tests/check_quality.py LIBRARY",
+    "python examples/compare_hpss.py BASELINE LIBRARY --voices WAV_DIRECTORY"
+  ],
+  "limitations": "Development fixtures only. No independent listening panel, instrument isolation, external DAW, Linux or macOS test. VocalSet WAVs excluded.",
+  "reclaimedBytes": 219648,
+  "cleanup": "artifacts/hpss-1220/{trial,v2,v3,v4}.dll only. Four files, 219648 logical bytes before and zero after. Retained candidate, verification builds, inputs and metrics."
+}

@@ -1,5 +1,8 @@
 {
   "hpssTransientPreview": {
+    "verifiedCommit": "6adcde9455a251a576d23f5a912e8567c74cf8f5",
+    "state": "verified-awaiting-owner-approval",
+    "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.1.json",
     "branch": "develop",
     "base": "2840cb0c384125e3a2104869665b43e472221d1f",
     "version": "2026.12.20-rc.1",

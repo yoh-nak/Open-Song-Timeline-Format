@@ -1,6 +1,6 @@
 # 開発引き継ぎ記録
 
-[HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · C ABIと2出力を維持。Windows x64の共有・静的Cホストで44分割が一括結果と一致。VocalSetの持続母音4件で打楽器側への漏れが2.46～7.60 dB減少。実DAWとブラインド試聴は未検証。 develop で tests/check_quality.py を実行し旧版を対照に確認。次は別の打音で検証する。
+[HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · C ABIと2出力を維持。Windows x64の共有・静的Cホストで44分割が一括結果と一致。VocalSetの持続母音4件で打楽器側への漏れが2.46～7.60 dB減少。実DAWとブラインド試聴は未検証。 develop で tests/check_quality.py を実行し旧版を対照に確認。[6adcde945 の配布候補](releases/receipts/source-separation-v2026.12.20-rc.1.json) はZIPから6件の比較値を再現し、公開承認待ち。一時DLL 4件、219,648バイトを削除。次は別の打音で検証する。
 
 [歌声の境界試聴](../sdk/portable-dsp/README.md#pitch-listen) · develop の e92e8f06f で4名の持続母音を上下200セント移調。32窓の絶対誤差は平均0.713セント、最大2.767セント。16境界の段差、区間外PCMと全長を保持。Windowsで配布候補の隔離展開後に8試験と8組の再生成が成功。Edgeの操作確認はミュート再生と模擬入力のみ。次は試聴者の回答を収集する。[未公開の候補記録](releases/receipts/portable-dsp-v2026.12.20-rc.3.json)
 
