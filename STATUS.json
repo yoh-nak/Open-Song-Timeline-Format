@@ -1,5 +1,7 @@
 {
   "multiRestAdd07": {
+    "verifiedCommit": "1d693891ca05361a537a726d9371901c1f37baab",
+    "receipt": "docs/releases/receipts/multi-rests-v0.7.0-rc.1.json",
     "branch": "develop",
     "base": "920b26b64",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py published 1.1.27 wheel, cross-staff and tied additions, repeats, eight attacks with 16 ties, limits, exact inverse and undo"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.7.0-rc.1"
+    "next": "Await separate approval for 0.7.0-rc.1. Reproduce with the receipt command."
   },
   "singingHostPlacement": {
     "branch": "develop",
