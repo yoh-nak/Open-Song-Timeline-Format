@@ -1,4 +1,14 @@
 {
+  "pitchNodeReplay": {
+    "branch": "develop",
+    "verifiedCommit": "d4144c6574e9f8f103f587507336c3a424adb355",
+    "version": "2026.12.20-rc.6",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.6.json",
+    "source": "sdk/portable-dsp/examples/c-api/pitch_render.cjs",
+    "verification": "16 kHz control, 44.1 kHz selected VocalSet excerpt and 48 kHz dropout. Three saved curves and one new reverse comparison per fixture. 12 full WAV and receipt matches, 48 refusals.",
+    "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
+    "next": "python verify_pitch_node.py controlled vocal from sdk/portable-dsp/examples/c-api. Collect actual listening responses and test independent DAW recall."
+  },
   "pitchGuidedSeparation": {
     "verifiedCommit": "73c38f54c138afbc8cd0ab94798ecdc2ddeca0a8",
     "state": "verified-awaiting-owner-approval",

@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[Node単独のピッチ再レンダー](../sdk/portable-dsp/README.md#pitch-node) · develop d4144c657。Windows x64の独立レンダラー2種で3素材、12件のWAVと記録が一致。48件の不一致・不正入力・上書きを拒否した。空の検索パスでもNode単独で6本を再現。試聴と実DAWの検証は未完了。次は実際の試聴回答を収集する。[配布候補と検証記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
+
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。 [73c38f54c の独立配布候補](releases/receipts/source-separation-v2026.12.20-rc.3.json) は2回生成したZIPが一致し、7件の測定とWAVを再現。公開承認待ち。一時出力143,753,913バイトを回収。develop で次は tests/check_pitch.py を別OSで実行する。
 
 ### 2026-12-20 · develop · fb3985cc7 · 歌唱のループとジャンプ

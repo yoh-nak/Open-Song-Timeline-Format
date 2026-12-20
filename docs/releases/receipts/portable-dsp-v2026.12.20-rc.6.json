@@ -1,0 +1,29 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.6",
+  "sourceCommit": "d4144c6574e9f8f103f587507336c3a424adb355",
+  "file": "portable-dsp-2026.12.20-rc.6-d4144c6574e9.zip",
+  "sha256": "6a2c8478346705b119c18e6299c7982b7f488bf520b3468467c4e15e9a53d0bb",
+  "byteLength": 1274334,
+  "status": "verified-awaiting-owner-approval",
+  "channel": "preview",
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.6",
+  "environment": "Windows x64, Node.js 24.22.3 and Python 3.12.14 reference hosts only. Node uses built-ins and its own DSP. No OSTF SDK or SDK extension needed. No SDK compatibility credit.",
+  "freeBytesBeforeStage": 926240768,
+  "estimatedStageBytes": 4423558,
+  "initialOutputAndTempFreeBytes": 795082752,
+  "estimatedPeakBytes": 48000000,
+  "checks": [
+    "Both full-commit staging runs produced byte-identical ZIPs. Verified SHA-256, byte count, CRC, source metadata and 382 hashes in 383 entries.",
+    "First clean replay interrupted by ENOSPC. Retried unchanged candidate with 921370624 bytes available. Six outputs matched in clean Node processes with PATH and NODE_PATH empty.",
+    "16 kHz control, 44.1 kHz selected VocalSet excerpt and 48 kHz dropout. Three saved curves and one new reverse comparison per fixture. 12 full WAV and receipt matches, 48 refusals."
+  ],
+  "commands": [
+    "python tools/release_units.py portable-dsp 2026.12.20-rc.6 --commit d4144c6574e9f8f103f587507336c3a424adb355",
+    "node pitch_render.cjs reopen controlled/source.wav controlled/analysis.json controlled/up.curve.json recalled.wav controlled/up.receipt.json\nnode pitch_render.cjs render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json new.wav\npython verify_pitch_node.py controlled vocal"
+  ],
+  "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
+  "reclaimedBytes": 12027781,
+  "cleanup": "Successful TemporaryDirectory replay 405 files, 8707243 logical bytes to zero. Six duplicate artifacts/pitch-node-replay/{controlled,vocal}{up,down,ramp}.wav files, 3320538 bytes to zero. No credit for interrupted run. Original sessions and both ZIPs retained.",
+  "documentation": "New anchor and examples match in all four guides. Global reader checks reported 88 failures including score-recognition sources and reader drift. No full pass claimed."
+}
