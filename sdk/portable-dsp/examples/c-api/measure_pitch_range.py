@@ -21,7 +21,7 @@ def _read(path):
         return wav.getframerate(), struct.unpack(f"<{count}h", wav.readframes(count))
 
 
-def _audit(source, start, cents):
+def _audit(source, start, cents, *, capture=None):
     count = 7728
     end = start + count
     rate, before = _read(source)
@@ -58,6 +58,8 @@ def _audit(source, start, cents):
         if measured["pitchHz"] is None:
             raise ValueError("Output pitch unavailable")
         errors.append(round(1200 * math.log2(measured["pitchHz"] / window["pitchHz"]) - cents, 3))
+    if capture is not None:
+        capture.extend((before, after))
     return dict(**request, file=source.name, sampleRateHz=rate, inputFrames=len(before),
                 outputFrames=len(after), exteriorEqual=True, previewEqual=True, originalEqual=True,
                 sourceHz=round(preview["sourcePitchHz"], 3), pitchErrorsCents=errors,

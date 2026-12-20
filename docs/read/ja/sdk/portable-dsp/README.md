@@ -125,6 +125,16 @@ if input("Apply? [y/N] ") == "y":
 python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
 ```
 
+<a id="pitch-listen"></a>
+
+VocalSetの歌手4名から安定した区間を選び、原音と移調音をランダムに並べた8組を作ります。測定JSONの `sourceDirectory` から記載のWAV 4本を入力フォルダーに保存します。内部32窓の絶対誤差は平均0.713セント、最大2.767セントでした。境界16か所の段差と区間外PCMは変化しませんでした。試聴者には `listen/` だけを渡します。`index.html` で250ミリ秒と425ミリ秒付近のクリックを評価し、CSV保存後に `key.json` と照合します。音程の変化から編集音を推測できるため、完全な盲検ではありません。聴感評価は未実施です。
+
+[VocalSet](https://zenodo.org/records/1442513) · [JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_listen.json)
+
+```sh
+python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
+```
+
 <a id="build-and-run"></a>
 ## ビルドと実行
 

@@ -125,6 +125,16 @@ Cuatro tomas de un cantante, 7728 muestras cada selección a 44,1 kHz y ±200 ce
 python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
 ```
 
+<a id="pitch-listen"></a>
+
+Prepara ocho pares aleatorios con cuatro cantantes de VocalSet. Descarga los cuatro WAV del JSON de mediciones desde `sourceDirectory`. Solo se usaron pasajes estables. En 32 ventanas el error absoluto medio fue de 0,713 cents y el máximo de 2,767. Los 16 saltos de unión y las muestras externas no cambiaron. Comparte solo `listen/`. En `index.html` evalúa los clics a 250 y 425 ms y guarda el CSV antes de consultar `key.json`. El tono puede revelar la edición. No hay resultados auditivos todavía.
+
+[VocalSet](https://zenodo.org/records/1442513) · [JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_listen.json)
+
+```sh
+python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
+```
+
 <a id="build-and-run"></a>
 ## Compilar y ejecutar
 

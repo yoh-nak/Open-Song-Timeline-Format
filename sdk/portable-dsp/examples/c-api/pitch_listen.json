@@ -1,0 +1,311 @@
+{
+  "credits": "VocalSet: A Singing Voice Dataset (Wilkins, Seetharaman, Wahl & Pardo, 2018), https://zenodo.org/records/1442513 · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Extracted and pitch-shifted comparison clips from https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/",
+  "sourceDirectory": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/",
+  "selection": "First accepted 7728-frame passage at 1, 2, 3, 4, 5, 6, 7, 1.5, 2.5, 3.5 seconds in that order. Both shifts use the same range. No human ratings.",
+  "results": [
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "e1ff90d89de7e30a4dd717dd642173e57b083832f38e74eb8033d349c02bc340",
+      "startFrame": 66150,
+      "frameCount": 7728,
+      "cents": -200,
+      "file": "f1_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 521379,
+      "outputFrames": 521379,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 262.392,
+      "pitchErrorsCents": [
+        0.937,
+        0.003,
+        -0.314,
+        -0.648
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 337,
+      "fadePeakStepsBeforeAfter": [
+        [
+          184,
+          152
+        ],
+        [
+          163,
+          142
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "e1ff90d89de7e30a4dd717dd642173e57b083832f38e74eb8033d349c02bc340",
+      "startFrame": 66150,
+      "frameCount": 7728,
+      "cents": 200,
+      "file": "f1_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 521379,
+      "outputFrames": 521379,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 262.392,
+      "pitchErrorsCents": [
+        -0.872,
+        -0.038,
+        0.296,
+        0.314
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 337,
+      "fadePeakStepsBeforeAfter": [
+        [
+          184,
+          148
+        ],
+        [
+          163,
+          105
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "2ec3b7655fc7e9500d74fb21fc9c38c35153fd8bd548bfe654f10f2dd7b0ef2e",
+      "startFrame": 264600,
+      "frameCount": 7728,
+      "cents": -200,
+      "file": "f2_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 527971,
+      "outputFrames": 527971,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 524.932,
+      "pitchErrorsCents": [
+        0.299,
+        0.376,
+        -0.196,
+        -0.285
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 169,
+      "fadePeakStepsBeforeAfter": [
+        [
+          724,
+          533
+        ],
+        [
+          774,
+          744
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "2ec3b7655fc7e9500d74fb21fc9c38c35153fd8bd548bfe654f10f2dd7b0ef2e",
+      "startFrame": 264600,
+      "frameCount": 7728,
+      "cents": 200,
+      "file": "f2_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 527971,
+      "outputFrames": 527971,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 524.932,
+      "pitchErrorsCents": [
+        -0.395,
+        -0.332,
+        -0.041,
+        0.168
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 169,
+      "fadePeakStepsBeforeAfter": [
+        [
+          724,
+          603
+        ],
+        [
+          774,
+          654
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "27abc074bca36086b1abc0093e920bc750e30ac37a52bd22ae9de1e89620dd72",
+      "startFrame": 88200,
+      "frameCount": 7728,
+      "cents": -200,
+      "file": "m1_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 448812,
+      "outputFrames": 448812,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 127.739,
+      "pitchErrorsCents": [
+        -2.488,
+        2.767,
+        2.075,
+        1.053
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 691,
+      "fadePeakStepsBeforeAfter": [
+        [
+          77,
+          60
+        ],
+        [
+          68,
+          49
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "27abc074bca36086b1abc0093e920bc750e30ac37a52bd22ae9de1e89620dd72",
+      "startFrame": 88200,
+      "frameCount": 7728,
+      "cents": 200,
+      "file": "m1_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 448812,
+      "outputFrames": 448812,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 127.739,
+      "pitchErrorsCents": [
+        1.817,
+        0.461,
+        -1.759,
+        -0.569
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 691,
+      "fadePeakStepsBeforeAfter": [
+        [
+          77,
+          53
+        ],
+        [
+          68,
+          53
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "d82342655730126bfe78d0f351714a0bab8438bb23a4a4dccd6426633eb3610e",
+      "startFrame": 44100,
+      "frameCount": 7728,
+      "cents": -200,
+      "file": "m2_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 380115,
+      "outputFrames": 380115,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 124.576,
+      "pitchErrorsCents": [
+        -0.94,
+        -0.223,
+        -0.192,
+        0.58
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 709,
+      "fadePeakStepsBeforeAfter": [
+        [
+          219,
+          162
+        ],
+        [
+          216,
+          177
+        ]
+      ]
+    },
+    {
+      "operation": "pitch-shift",
+      "version": 1,
+      "action": "preview",
+      "sourceSha256": "d82342655730126bfe78d0f351714a0bab8438bb23a4a4dccd6426633eb3610e",
+      "startFrame": 44100,
+      "frameCount": 7728,
+      "cents": 200,
+      "file": "m2_long_straight_a.wav",
+      "sampleRateHz": 44100,
+      "inputFrames": 380115,
+      "outputFrames": 380115,
+      "exteriorEqual": true,
+      "previewEqual": true,
+      "originalEqual": true,
+      "sourceHz": 124.576,
+      "pitchErrorsCents": [
+        1.302,
+        0.363,
+        0.389,
+        -0.322
+      ],
+      "seamStepChangePCM16": [
+        0,
+        0
+      ],
+      "fadeFramesCeil": 709,
+      "fadePeakStepsBeforeAfter": [
+        [
+          219,
+          183
+        ],
+        [
+          216,
+          208
+        ]
+      ]
+    }
+  ]
+}

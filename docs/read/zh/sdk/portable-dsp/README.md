@@ -125,6 +125,16 @@ if input("Apply? [y/N] ") == "y":
 python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
 ```
 
+<a id="pitch-listen"></a>
+
+选取 VocalSet 四名歌手的稳定片段，随机排列为八组原音与移调音。将测量 JSON 中列出的四个 WAV 从 `sourceDirectory` 下载至输入目录。32 个内部窗口的平均绝对误差为 0.713 音分，最大 2.767。16 处接缝阶跃和选区外采样值均未改变。仅向听者提供 `listen/`，用 `index.html` 评价 250 和 425 毫秒处的点击声并导出 CSV，再核对 `key.json`。音高变化可能暴露编辑结果。尚无听感评价。
+
+[VocalSet](https://zenodo.org/records/1442513) · [JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_listen.json)
+
+```sh
+python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
+```
+
 <a id="build-and-run"></a>
 ## 构建与运行
 

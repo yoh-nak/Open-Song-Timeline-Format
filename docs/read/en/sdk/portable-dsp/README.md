@@ -116,6 +116,16 @@ Four selected 7,728-frame passages from one singer at 44.1 kHz, ±200 cents. Acr
 python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-voice-v1
 ```
 
+<a id="pitch-listen"></a>
+
+Prepare eight randomized A/B pairs from four VocalSet singers. Download the four WAV files named in the measurement JSON from its `sourceDirectory` into a local folder. Only selected steady passages qualified. Across 32 interior windows the mean absolute shift error was 0.713 cents and the maximum 2.767. All 16 seam steps and all exterior samples were unchanged. Give listeners only `listen/`. Open `index.html` and rate clicks at 250 and 425 ms before consulting `key.json`. Pitch can reveal the edit. The page exports CSV and records no automatic listening judgment.
+
+[VocalSet](https://zenodo.org/records/1442513) · [JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_listen.json)
+
+```sh
+python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
+```
+
 ## Build and run
 
 Use this directory as the working directory. Build, run the unit test, and install to a local prefix.
