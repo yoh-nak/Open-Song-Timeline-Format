@@ -7,13 +7,14 @@ import sys
 import wave
 
 
-def main(exe, folder):
+def main(exe, folder, ping=False):
     audio = array("f")
-    audio.frombytes(subprocess.check_output([str(exe.resolve()), "--listen"]))
+    audio.frombytes(subprocess.check_output([str(exe.resolve()), "--listen-ping" if ping else "--listen"]))
     if len(audio) != 3*2*48000*5:
         raise ValueError("Unexpected five-second stereo render length")
     folder.mkdir()
-    for mode, name in enumerate(("dry", "single", "feedback")):
+    names = ("dry", "feedback", "ping-pong") if ping else ("dry", "single", "feedback")
+    for mode, name in enumerate(names):
         samples = audio[mode*480000:(mode+1)*480000]
         data = b"".join(round(x*8388608).to_bytes(3, "little", signed=True) for x in samples)
         with (folder / (name+".wav")).open("xb") as f, wave.open(f, "wb") as wav:
@@ -22,4 +23,6 @@ def main(exe, folder):
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:]))
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "--ping"):
+        raise SystemExit("Usage: python listen.py HOST_EXE NEW_FOLDER [--ping]")
+    main(Path(sys.argv[1]), Path(sys.argv[2]), len(sys.argv) == 4)

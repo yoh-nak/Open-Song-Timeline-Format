@@ -115,10 +115,15 @@ struct FeedbackDelay {
         cursor=0;
         line.reset();
     }
+    template<bool cross=false>
     bool process(float* audio,unsigned frames) noexcept {
         while (frames) {
             const unsigned count=std::min(frames,batch-cursor);
             auto* slot=pending.data()+2*cursor;
+            // Cross only the delayed returns. The dry signal stays in place.
+            if constexpr (cross) {
+                for (unsigned i=0;i<2*count;i+=2) std::swap(slot[i],slot[i+1]);
+            }
             for (unsigned i=0;i<2*count;++i) {
                 const float dry=audio[i], wet=.5f*slot[i];
                 slot[i]=dry+wet;
@@ -518,7 +523,74 @@ void check_advance(unsigned hz) {
     std::printf("advance hz=%u boundaries=8/8 invalid-targets=rejected missed-step/reset=detected\n",hz);
 }
 
-void listen() {
+void ping_tail(unsigned hz) {
+    const unsigned lag=(hz+4)/8, length=5*hz;
+    FeedbackDelay delay;
+    REQUIRE(delay.prepare(hz,lag));
+    std::vector<float> dry(2*length), reference(2*length);
+    // Independent absolute-frame reference, with unequal stereo input.
+    for (unsigned i=0;i<hz;++i) {
+        dry[2*i]=float(.4*std::sin(6.283185307179586*311*i/hz));
+        dry[2*i+1]=float(.2*std::sin(6.283185307179586*443*i/hz));
+    }
+    auto send=dry;
+    for (unsigned i=0;i<length;++i) for (unsigned ch=0;ch<2;++ch) {
+        const float wet=i<lag ? 0.f : .5f*send[2*(i-lag)+(1-ch)];
+        send[2*i+ch]+=wet;
+        reference[2*i+ch]=.5f*dry[2*i+ch]+wet;
+    }
+    auto tail=dry;
+    REQUIRE(delay.process<true>(tail.data(),length) && tail==reference);
+    delay.reset();
+    tail=dry;
+    constexpr unsigned widths[]{1,7,64,127,257,512,513};
+    for (unsigned i=0,k=0;i<length;++k) {
+        const auto n=std::min(length-i,widths[k%7]);
+        REQUIRE(delay.process<true>(tail.data()+2*i,n));
+        i+=n;
+    }
+    REQUIRE(tail==reference);
+    for (unsigned channel=0;channel<2;++channel) {
+        delay.reset();
+        std::vector<float> hit(2*(6*lag+1));
+        hit[channel]=1;
+        REQUIRE(delay.process<true>(hit.data(),6*lag+1));
+        for (unsigned j=0;j<=6;++j) {
+            const unsigned side=channel^(j%2);
+            REQUIRE(hit[2*j*lag+side]==std::ldexp(.5f,j ? 1-int(j) : 0));
+            REQUIRE(hit[2*j*lag+1-side]==0);
+        }
+    }
+    auto cut=tail;
+    std::fill(cut.begin()+2*hz,cut.end(),0.f);
+    const std::vector<float> silence(2*length);
+    const std::vector<float>* inputs[]{&silence,&cut,&tail};
+    constexpr const char* names[]{"silence","cut","tail"};
+    for (unsigned trial=0;trial<=6;++trial) for (unsigned j=0;j<3;++j) {
+        const auto k=(trial+j)%3;
+        const auto& audio=*inputs[k];
+        LoudnessMeter meter,oracle;
+        REQUIRE(meter.reset(hz,2,length) && oracle.reset(hz,2,length));
+        REQUIRE(meter.push(audio.data(),hz) && oracle.push(audio.data(),length));
+        ULONG64 first=0,last=0;
+        REQUIRE(QueryThreadCycleTime(GetCurrentThread(),&first));
+        const auto begin=Clock::now();
+        for (unsigned i=hz;i<length;i+=hz/100)
+            REQUIRE(meter.push(audio.data()+2*i,hz/100));
+        const auto end=Clock::now();
+        REQUIRE(QueryThreadCycleTime(GetCurrentThread(),&last) && last>first);
+        REQUIRE(same_reading(meter.read().value(),oracle.read().value()));
+        REQUIRE(same_reading(meter.read_live().value(),oracle.read_live().value()));
+        REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
+        float peak=0;
+        for (unsigned i=2*(length-lag);i<2*length;++i) peak=std::max(peak,std::abs(audio[i]));
+        REQUIRE((peak>0)==(k==2));
+        if (trial) std::printf("%u,%u,%s,%u,%u,%.9g,%.3f,%llu\n",hz,trial,names[k],lag,4*hz,
+                               peak,std::chrono::duration<double,std::micro>(end-begin).count(),last-first);
+    }
+}
+
+void listen(bool ping) {
     constexpr unsigned hz=48000, lag=6000;
     std::vector<float> dry(2*5*hz);
     constexpr double notes[]{220,329.63,293.66,440};
@@ -530,6 +602,9 @@ void listen() {
         dry[2*(k*hz+n)]=x*(k%2 ? .55f : 1.f);
         dry[2*(k*hz+n)+1]=x*(k%2 ? 1.f : .55f);
     }
+    if (ping) {
+        for (unsigned i=0;i<5*hz;++i) dry[2*i+1-(i/hz)%2]=0;
+    }
     Delay single;
     FeedbackDelay loop;
     REQUIRE(single.prepare({hz,512,2},lag) && loop.prepare(hz,lag));
@@ -538,7 +613,12 @@ void listen() {
         const auto n=std::min(257u,5*hz-i);
         REQUIRE(single.process(once.data()+2*i,n) && loop.process(repeated.data()+2*i,n));
     }
-    for (unsigned i=0;i<dry.size();++i) once[i]=.5f*(once[i]+dry[i]);
+    if (ping) {
+        once=repeated;
+        repeated=dry;
+        loop.reset();
+        REQUIRE(loop.process<true>(repeated.data(),5*hz));
+    } else for (unsigned i=0;i<dry.size();++i) once[i]=.5f*(once[i]+dry[i]);
     REQUIRE(_setmode(_fileno(stdout),_O_BINARY)!=-1);
     for (const auto* clip:{&dry,&once,&repeated})
         REQUIRE(std::fwrite(clip->data(),sizeof(float),clip->size(),stdout)==clip->size());
@@ -732,7 +812,14 @@ int main(int argc,char** argv) try {
     REQUIRE(argc==2);
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
-    if (std::string_view(argv[1])=="--listen") { listen(); return 0; }
+    if (std::string_view(argv[1])=="--ping-tail") {
+        std::puts("hz,trial,signal,lag,frames,last_peak,elapsed_us,cycles");
+        ping_tail(44100);
+        ping_tail(48000);
+        return 0;
+    }
+    if (std::string_view(argv[1])=="--listen") { listen(false); return 0; }
+    if (std::string_view(argv[1])=="--listen-ping") { listen(true); return 0; }
     const bool delayed=std::string_view(argv[1])=="--delayed";
     const bool repeat=std::string_view(argv[1])=="--repeat";
     const auto mode=std::string_view(argv[1]);

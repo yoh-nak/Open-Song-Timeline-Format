@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 import csv
 import io
+import math
+from statistics import median
 import shutil
 from pathlib import Path
 import tempfile
@@ -12,6 +14,31 @@ from check import summarize, clock_report, cpu_report, read_trace, validate_trac
 
 
 class TraceTest(unittest.TestCase):
+    def test_ping_tail(self):
+        rows = read_trace(Path(__file__).with_name("ping-tail.csv"))
+        self.assertEqual(len(rows), 36)
+        signals = ("silence", "cut", "tail")
+        for i, r in enumerate(rows):
+            hz = (44100, 48000)[i//18]
+            trial = i%18//3+1
+            self.assertEqual(int(r["hz"]), hz)
+            self.assertEqual(int(r["trial"]), trial)
+            self.assertEqual(r["signal"], signals[(trial+i%3)%3])
+            self.assertEqual(int(r["lag"]), (hz+4)//8)
+            self.assertEqual(int(r["frames"]), 4*hz)
+            peak = float(r["last_peak"])
+            if r["signal"] == "tail":
+                self.assertTrue(0 < peak < 1e-8)
+            else:
+                self.assertEqual(peak, 0)
+            self.assertTrue(0 < float(r["elapsed_us"]) < math.inf)
+            self.assertTrue(0 < int(r["cycles"]) < 2**64)
+        for hz, expected in (("44100", [39385635, 42261969, 40243510]),
+                             ("48000", [43987248, 44076825, 43537471])):
+            self.assertEqual([median(int(r["cycles"]) for r in rows
+                                     if r["hz"] == hz and r["signal"] == signal)
+                              for signal in signals], expected)
+
     def test_meter_cost(self):
         folder = Path(__file__).parent
         for name, push, live in (("cpu", 326632743, 8794096),

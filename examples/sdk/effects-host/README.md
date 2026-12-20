@@ -35,6 +35,8 @@ CPU診断は --cpu（3周期）と --cpu-buffered（6周期）で各30秒。DSP�
 
 メーター単体の測定では、反復音を含む30秒のステレオ信号を使う。48 kHzは過去の実測パケット長、44.1 kHzは合成した10 ms固定分割。push は入力のみ、read_live は測定前にコピーした各パケット末の状態から1回ずつ読み出し、push_live は入力しながら各末尾で読み出す。状態のコピーはオフライン専用で最大4096件。予備実行後に順番を変えて6回測定し、ライブ値の全項目、最終的な統合ラウドネスと範囲を照合した。入力のサイクル数は読み出しの約33～37倍。コピーによるキャッシュ条件の違いがあり、実機で読み出しを省いた場合の短縮量は示さない。
 
+Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってください。原音は左に残り、125 ms後に右、次は左へ戻ります。原音と初回の反復音は入力の50%で、その後は毎回半減します。--ping で同じ演奏の原音、左右独立の反復音、左右交互の反復音を出力します。--ping-tail の測定は別の信号を使います。最初から無音、1秒後に出力を切る、1秒後に原音だけ止めて反復音を残す、の3条件です。先頭1秒で履歴を作り、続く4秒間だけ10 msずつメーターへ入力します。無音でもフィルターと時間軸は進むため処理を省きません。各条件6回の中央値で、実DAWでの負荷は未検証です。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -65,6 +67,8 @@ Use --cpu (three periods) and --cpu-buffered (six) for separate 30 s diagnostics
 Offline replay uses the packet sizes from each CPU trace and regenerates the same 30 s signal and automation. Gain receives dry input, delay receives gained audio, and the meter receives the feedback mix. Both full chains read live history at packet ends. Only packet_meter groups meter input by packet. Medians cover five rotations after warm-up, excluding preparation and verification of samples and meter history. Independent elapsed times are not additive. Meter cycles dominated. Grouping did not consistently save time. Device waits and deadlines are outside this replay.
 
 Meter replay uses 30 s of stereo feedback. The 48 kHz packet sizes come from recorded runs. At 44.1 kHz the schedule is synthetic with fixed 10 ms packets. push feeds audio only. read_live reads each saved packet-end state once. push_live feeds audio and reads every packet end. Copies are prepared offline only, up to 4096 packets. Six rotations after warm-up check all live fields and final integrated loudness and range. Input took about 33–37 times the cycles of isolated reads. Cache conditions differ for copies, so this cannot predict savings from skipping reads on a device.
+
+Follow the first note of Ping Pong Delay on headphones. Dry stays left. The echo moves right after 125 ms, then left. Dry and the first echo each use half the input amplitude. Later echoes halve each time. --ping renders dry, independent feedback and alternating echoes. --ping-tail uses separate signals for silence throughout, a hard cut after one second and a continuing tail after the source stops. Prime one second, then time only four seconds of meter input in 10 ms blocks. Silence still advances filters and the timeline. Medians cover six runs each, with no DAW timing claim.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -97,6 +101,8 @@ La prueba sin conexión regenera 30 s con la automatización y los tamaños de p
 
 Se usan 30 s de eco estéreo. A 48 kHz los paquetes proceden de registros y a 44,1 kHz son sintéticos de 10 ms. push solo introduce audio. read_live lee una vez cada estado de fin de paquete copiado previamente. push_live combina ambas operaciones. Se preparan hasta 4096 copias sin conexión. Tras el calentamiento se realizan seis rotaciones y se verifican los campos en vivo, la sonoridad integrada y el rango finales. La entrada consumió entre 33 y 37 veces los ciclos de la lectura. Las copias cambian las condiciones de caché y no predicen el ahorro en el dispositivo.
 
+Con auriculares siga la primera nota de Ping Pong Delay. El original queda a la izquierda y el eco pasa a la derecha a los 125 ms y vuelve a la izquierda. Ambos empiezan al 50 % y cada repetición posterior se reduce a la mitad. --ping genera original, ecos independientes y alternos. --ping-tail usa otras señales con silencio total, corte al segundo o cola activa. Tras un segundo inicial se miden cuatro segundos de entrada al medidor en bloques de 10 ms. El silencio mantiene filtros y reloj. Medianas de seis pruebas, sin validar plazos en DAW.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -127,6 +133,23 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 离线重放按 CPU 记录中的包长重新生成 30 秒信号和自动化。增益接收原声，延迟接收增益处理后的信号，表头接收含回声的混音。两条完整链均在包末读取历史，仅 packet_meter 按包合并表头输入。预热后轮换顺序测量五次，取中位数，排除准备和采样及历史核对时间。各项独立耗时不能相加。表头周期数最高，合并输入未能稳定缩短时间。不重现设备等待和处理时限。
 
 使用 30 秒立体声回声。48 kHz 采用实测包长，44.1 kHz 采用合成的固定 10 ms 分包。push 仅输入音频，read_live 对预先复制的每个包末状态读取一次，push_live 在输入时逐包读取。仅离线准备最多 4096 份副本。预热后轮换六次，核对全部实时读数及最终综合响度和响度范围。输入周期数约为读取的 33 至 37 倍。副本的缓存条件不同，不能据此推算设备上省去读取的收益。
+
+戴耳机听 Ping Pong Delay 的首音。原声留在左侧，125 ms 后回声到右侧，再回到左侧。原声与首次回声均为输入振幅的一半，后续逐次减半。--ping 输出原声、独立反馈与交替回声。--ping-tail 另用三种信号测量，全程静音、一秒后切断输出、一秒后停止原声并保留尾音。先建立一秒历史，再按 10 ms 分块测量四秒表头输入。静音时仍推进滤波器和时间轴。各取六次中位数，未验证 DAW 处理时限。
+
+### Ping Pong Delay · stereo PCM24 · 48 kHz
+
+    dry.wav → feedback.wav → ping-pong.wav
+
+    ms        0       125       250       375       500
+    L       0.500      ·       0.250       ·       0.0625
+    R         ·      0.500       ·       0.125       ·
+
+[ping-tail.csv](ping-tail.csv) · LoudnessMeter.push · median million cycles / 4 s
+
+| Hz | Delay frames | Silence | Cut | Tail |
+|---:|---:|---:|---:|---:|
+| 44100 | 5513 | 39.386 | 42.262 | 40.244 |
+| 48000 | 6000 | 43.987 | 44.077 | 43.537 |
 
 ### LoudnessMeter · 30 s · median million cycles
 
@@ -271,5 +294,7 @@ python -B stages.py --meter ./host.exe cpu-buffered.csv new-buffered-meter.csv
 python -B stages.py --meter --check fixed44100 44100-meter.csv
 python -B stages.py --meter --check cpu.csv cpu-meter.csv
 python -B stages.py --meter --check cpu-buffered.csv cpu-buffered-meter.csv
+./host.exe --ping-tail > new-ping-tail.csv
+python -B listen.py ./host.exe ping-listen --ping
 python -B test_check.py
 ```
