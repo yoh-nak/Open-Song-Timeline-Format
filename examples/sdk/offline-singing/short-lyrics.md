@@ -32,6 +32,7 @@ python examples/sdk/offline-singing/check_repeat_mi.py slide-mi-up --step 4
 python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-down excerpt-down
 python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-up excerpt-up
 python examples/sdk/offline-singing/check_long_falling_no.py long-no
+python examples/sdk/offline-singing/check_long_falling_no.py settle-no --arrival
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -222,7 +223,16 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | Extended | 2.90 → 1.99 | 3.34 → 2.43 | 3.63 → 2.57 |
 | Compact | 2.24 → 1.78 | 2.55 → 2.26 | 2.79 → 2.33 |
 
+[settle-no · /i n o/](check_long_falling_no.py) · `--long-falling-no --no-arrival` · `+no-arrival/1` · 30480 → 34704 frames @ 48 kHz
+
+| /o/ · RMS 0–20 ms − 60–80 ms (dB) | MIDI 67 | MIDI 55 |
+|---|---:|---:|
+| Extended | 1.31 → 0.78 | 0.61 → 0.61 |
+| Compact | 1.18 → 0.73 | 0.76 → 0.76 |
+
 ## ja
+
+「の」の母音が飛び出すとき、従来の `--no-arrival` を長い鼻音の補正と併用できる。表は「み→の」の母音の冒頭と60 ms後の音量差。2声部・2設定の全20か所中11か所で差が縮まり、冒頭の第2倍音と基音の比の変化は最大0.001 dB未満。設定変更後は再開状態を作り直す。比較用の `settle-no/compare.html` の4組は聴感未評価。
 
 「み」から「の」へ音程が下がるとき、母音の直前に /n/ が急に強くなるのを抑える。48 ms超90 ms未満の /n/ で、最初の40%と末尾2 msは保つ。表は隣り合う同じ長さの窓を0.5 msずつずらした音量差の絶対値の最大。3種類とも差が減り、ピークが増えないときだけ補正する。主旋律と二声の4組を `long-no/compare.html` で比較できる。聴感未評価。
 
@@ -272,6 +282,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Combine the existing `--no-arrival` with long nasal smoothing for prominent /o/ onsets. The table compares the opening of /o/ with its level 60 ms later in /i n o/. Across both voices and profiles, the difference decreased in 11 of 20 cases. The opening H2/H1 ratio changed by less than 0.001 dB. Regenerate checkpoints after switching. Four pairs in `settle-no/compare.html` await listening.
+
 On a descent into /no/, smooth a steep rise before the vowel for /n/ longer than 48 and shorter than 90 ms. Preserve the first 40% and last 2 ms. Each column shows the maximum absolute RMS level difference between adjacent windows stepped by 0.5 ms. Apply only if all three maxima decrease without raising peak amplitude. Four lead and duet pairs in `long-no/compare.html` await listening.
 
 Audition an unchanged saved stem. Supply the host output folder, zero-based stem index and same trusted engine command. Absolute frames exclude STOP and the tail. Resume at the last checkpoint at or before START. In these runs, include 30,480 lookahead frames past STOP and finish the crossing phone. A new directory receives `excerpt.wav` and its placement and render context in `excerpt.json`. Reject invalid bounds, missing state, changed capabilities or PCM differing from the saved stem. The table covers eight stems. Omitting /o/ and later phones after /n/ changed the last ~30 ms.
@@ -320,6 +332,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Combine `--no-arrival` con el ajuste de nasales largas si destaca el inicio de /o/. La tabla compara el inicio con el nivel 60 ms después en /i n o/. La diferencia disminuyó en 11 de 20 casos entre ambas voces y perfiles. La relación H2/H1 inicial varió menos de 0,001 dB. Regenere los estados al cambiar de configuración. Quedan cuatro pares por escuchar en `settle-no/compare.html`.
+
 Al bajar hacia /no/, se suaviza el aumento brusco antes de la vocal si /n/ dura más de 48 y menos de 90 ms. Se conservan el 40 % inicial y los últimos 2 ms. Se mide la máxima diferencia absoluta de nivel RMS entre ventanas adyacentes cada 0,5 ms. Solo se aplica si bajan los tres máximos sin aumentar el pico. Faltan por escuchar cuatro pares de voz principal y dúo en `long-no/compare.html`.
 
 Para escuchar una pista guardada sin cambios, indique la carpeta del anfitrión, el índice desde cero y el mismo comando de motor de confianza. Los fotogramas absolutos excluyen STOP y la cola. Se retoma el último estado hasta START inclusive. Aquí se anticipan 30 480 fotogramas tras STOP y se completa el fonema en curso. Se guardan `excerpt.wav` y la posición y el contexto en `excerpt.json` en una carpeta nueva. Se rechazan límites incorrectos, estado ausente o diferencias de capacidades o PCM. La tabla cubre ocho pistas. Al omitir /o/ y lo que sigue tras /n/ cambiaron los últimos 30 ms aproximadamente.
@@ -367,6 +381,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+若 /o/ 起音过强，可将已有的 `--no-arrival` 与长鼻音修正合用。表中比较 /i n o/ 中 /o/ 的起音与 60 ms 后的电平。两声部和两种设置共 20 处，其中 11 处差距缩小，起音的第二谐波与基频之比变化小于 0.001 dB。切换后需重新生成检查点。`settle-no/compare.html` 中四组对比尚未听评。
 
 降至 /no/ 时，若 /n/ 长于 48 ms 且短于 90 ms，则尝试平缓元音前的音量突升。保留开头 40% 和末尾 2 ms。表中为相邻等长窗口的 RMS 电平差绝对值最大值，步长 0.5 ms。仅在三项均降低且峰值不增加时应用。主唱和二声混音共四组，见 `long-no/compare.html`，尚未听评。
 

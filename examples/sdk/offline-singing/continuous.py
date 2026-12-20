@@ -6672,8 +6672,8 @@ if __name__ == "__main__":
         parser.error("--mi-arrival requires --phrase-v5")
     if args.ma_arrival and not args.phrase_v5:
         parser.error("--ma-arrival requires --phrase-v5")
-    if args.no_arrival and not args.phrase_v5:
-        parser.error("--no-arrival requires --phrase-v5")
+    if args.no_arrival and not (args.phrase_v5 or args.long_falling_no):
+        parser.error("--no-arrival requires --phrase-v5 or --long-falling-no")
     if args.open_release and not args.phrase_v5:
         parser.error("--open-release requires --phrase-v5")
     if args.voiced_rise and not args.phrase_v5:
