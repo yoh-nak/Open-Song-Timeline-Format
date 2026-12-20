@@ -1,0 +1,76 @@
+# OSTF Tools · MIDI audition and take adoption
+
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
+機械支援による解説 · Machine-assisted guide · Traducción asistida · 机器辅助
+
+<a id="ja"></a>
+## 日本語
+
+**VST3としての発見**　ホストが検索する場所に対応OS・CPU用のバンドルを置きます。ホストがモジュールをロードし、ファクトリーから対象クラスを列挙して、IComponentを生成できることが前提です。通常のVST3一覧への表示だけでは、OSTF Toolsの対応は分かりません。
+
+**OSTF Toolsとしての発見と実行**　制御スレッドで実インスタンスの発見IIDを照会し、記述子を読み取ります。名前やメーカー名で判定しません。実行には同じインスタンスの共通提案IID、合意した改訂・操作・対象、ホストが選択範囲で提供できる必須能力が必要です。挿入時と適用前に再照会します。
+
+**試聴**　開始・停止・選択トラックの音源への出力を個別に照会します。1つでも欠ければ開始しません。開始後の出力失敗や切断時にも停止します。スコアもUndo履歴も変えません。
+
+**編集**　メロディートラックの既存Take Group全体を選択します。既存の2テイクを保持し、3番目のテイクと独立した再生用クリップを追加します。ホストが採用するCompと再生フラグを一括変更し、Undo 1回で元のバイト列を復元します。別プロジェクト、改訂・内容・対象範囲の変化、能力の消失があれば適用を拒否します。
+
+<a id="en"></a>
+## English
+
+A VST3 scan needs a compatible bundle in a scanned location, successful module loading, factory enumeration and component creation. Query the live component for discovery and validate its descriptor. To run, recheck the same instance for proposal support, shared revision, operation, target and all required host features.
+
+Audition requires separate start, stop and selected-track instrument output capabilities. It leaves the score and history unchanged. Editing adds a third take and its own output, switches the saved Comp and flags together, and preserves both originals. A changed project, revision, score, selection or lost capability blocks Apply. One Undo restores the original bytes.
+
+<a id="es"></a>
+## Español
+
+Para descubrir un VST3, el host debe encontrar un paquete compatible, cargar el módulo, enumerar las clases y crear el componente. Consulta la interfaz de descubrimiento y valida el descriptor de la instancia. Para ejecutar, comprueba en esa instancia la interfaz de propuestas, la revisión, la operación, el destino y las capacidades requeridas.
+
+La escucha exige inicio, parada y salida al instrumento de la pista seleccionada. No cambia la canción ni el historial. La edición conserva las dos tomas y añade otra con su propia salida. La selección de Comp y los estados de reproducción cambian juntos. Si cambian el proyecto, la revisión, el contenido, la selección o las capacidades necesarias, se rechaza la operación. Deshacer recupera los bytes originales.
+
+<a id="zh"></a>
+## 简体中文
+
+VST3 宿主需要在扫描路径中找到兼容的插件包，加载模块，枚举类并创建组件。查询实际组件的发现接口并验证描述信息。执行时还需确认同一实例的提案接口、共同版本、操作、目标和宿主能力。
+
+试听需要分别查询开始、停止和向所选音轨的乐器输出的能力。试听不会改变歌曲或撤销历史。编辑时保留两个原有录音版本，添加第三个版本和独立的播放片段，同时更新选中的 Comp 和播放标志。工程、修订、内容、选区发生变化或缺少必要能力时拒绝应用。一次撤销即可恢复原始字节。
+
+## Optional draft contract · revision 1
+
+[Discovery and proposal ABI](../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp) · [Tools draft](../../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md) · [Editing Profile](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
+| Stage | Gate |
+|---|---|
+| OSTF discovery | IComponent → queryInterface → IToolDiscovery `20FDA269-4A56-44E5-9749-5EF691965433` → getToolDescription |
+| Invocation | Same IComponent → IToolProposal `3F0C1B63-0C31-4662-8D38-F14AFC3E2453` → getProposal. No fallback after refusal |
+| `example.org/audition-midi-v1` | `audition-start`, `audition-stop`, `track-instrument-output` |
+| `example.org/add-adopt-midi-take-v1` | `midi-take-add`, `comp-select`, `edit-transaction`, `undo` |
+
+Use the SDK's platform TUID macros. Release queried references. Size and copy on the control thread with identical input. Each descriptor, request and response is UTF-8 JSON up to 65,536 bytes without BOM or terminal NUL. The transport target is `track-tick-range`. Host features are queried for the selected track. A tool can require more capabilities. A missing feature disables only the affected operation.
+
+[Host adapter](session.py) · [Tool process](tool.mjs) · [Independent consumers](consumer.py) · [Source score](../core-note-window/selection.ostf)
+
+1. Call `Session.discover()` for the descriptor and `available(scope)` for negotiated operations. The host owns `Selection(track, start, end, group)` in half-open Source Ticks. Omit group for audition. Editing requires one existing, fully selected melodic Take Group with fixed selection.
+2. `prepare(op, scope)` sends the negotiated envelope. Its input binds project instance, revision, original SHA-256, trackId, startTick, endTick and ppq. Editing also binds groupId and activeCompId. The reply echoes operation and input as context and supplies 1–128 notes with relative integer start, positive duration, pitch 0–127 and velocity 1–127. Editing adds a fresh ID prefix. No direct project writes are available through this interface.
+3. The host reviews `validate(plan)` before calling `apply(plan)`. Recheck selection, features and immutable snapshot. Reject invalid gates, references, collisions and stale proposals. Audition returns a host voice token internally. Call `stop()` on dismissal and `disconnect()` on close. Route only through the selected instrument.
+4. Serialize selection changes on the control thread. In `commit(base, scope, score)` compare project, revision, original bytes and selection at the write boundary. Save the disabled candidate, separately identified output, full source region, Comp, flags and history as one transaction. `undo(receipt)` checks the committed state and restores the original bytes under a fresh revision. A later save wins.
+
+```text
+Source Tick · 480 PPQ       0          240       480       720        960
+Before / Undo · MIDI 67                |-------------------|
+Apply · MIDI 64             |--------------------|
+Apply · MIDI 71                                  |--------------------|
+```
+
+## 実行 · Run · Ejecutar · 运行
+
+Python 3.12 and Node 24, from the repository root with locked TypeScript dependencies available.
+
+```powershell
+npm --prefix sdk/typescript run build
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/tool-session/consumer.py
+python examples/sdk/tool-session/replay.py DIRECTORY_WITH_WHEEL_AND_TGZ
+```
+
+[Isolated replay](replay.py) checks the [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json) and copies the two installed runtime dependencies at lockfile versions. The example uses the JS process transport in place of native loading. Memory records instrument callbacks. SQLite exercises edit-only persistence, a competing writer, rollback and reopening. No native DAW, actual audio, VST3 build of these operations or complete profile certification is claimed. Core 6.0.0 input is bounded to 262,144 bytes. Editing reserializes the JSON and excludes Clip Choices, dynamic selection, generation and extensions. Keep the original for Undo. These are optional example IDs with no SDK export, ABI or schema change.
