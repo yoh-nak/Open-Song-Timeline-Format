@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Emerging peaks / 新しいピーク / Picos emergentes / 新出现的峰](emergence.md)
+
 [Partial growth / 倍音の変化 / Cambio de parciales / 分音变化](growth.md)
 
 [Envelopes / 音量変化 / Envolventes / 音量包络](envelope.md)

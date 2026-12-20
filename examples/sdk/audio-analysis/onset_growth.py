@@ -25,6 +25,18 @@ def growth(samples, frame, bins, *, start=0):
     if (len(bins) < 2 or any(type(k) is not int or not 2 <= k < SIZE//2-1 for k in bins)
             or any(b-a < 3 for a, b in zip(bins, bins[1:]))):
         raise ValueError("Expected separate ordered partial bands")
+    left, windows = _spectra(samples, frame, start)
+    bands = []
+    for k in bins:
+        power = [sum(abs(z)**2 for z in w[k-2:k+1]) for w in windows]
+        before, after = sum(power[:2])/2, sum(power[2:])/2
+        delta = 10*math.log10(max(after, 1e-12)/max(before, 1e-12))
+        bands.append(dict(bin=k, centerHz=k*RATE/SIZE, power=power, changeDb=delta))
+    return dict(frame=frame, windows=[[p,p+SIZE] for p in left], bands=bands,
+                rising=sum(b["changeDb"] >= THRESHOLD for b in bands), confidence=None)
+
+
+def _spectra(samples, frame, start):
     left = [frame+h*HOP-SIZE//2 for h in OFFSETS]
     windows = []
     for pos in left:
@@ -34,14 +46,7 @@ def growth(samples, frame, bins, *, start=0):
         if not all(map(math.isfinite, samples[i:i+SIZE])):
             raise ValueError("Non-finite PCM")
         windows.append(complex_spectrum(samples, i))
-    bands = []
-    for k in bins:
-        power = [sum(abs(z)**2 for z in w[k-2:k+1]) for w in windows]
-        before, after = sum(power[:2])/2, sum(power[2:])/2
-        delta = 10*math.log10(max(after, 1e-12)/max(before, 1e-12))
-        bands.append(dict(bin=k, centerHz=k*RATE/SIZE, power=power, changeDb=delta))
-    return dict(frame=frame, windows=[[p,p+SIZE] for p in left], bands=bands,
-                rising=sum(b["changeDb"] >= THRESHOLD for b in bands), confidence=None)
+    return left, windows
 
 
 def compare(analysis, samples, start):
@@ -86,7 +91,7 @@ def separation(rows):
                 rankFraction=(wins+ties/2)/pairs if pairs else None)
 
 
-def study(folder, *, baseline=False):
+def _recordings(folder, baseline, detector, methods):
     previous = manifest("balanced.json")
     other = [t for filename in ("harmonics.json", "transients.json")
              for t in manifest(filename) if t["instrument"] == "Solo Piano"]
@@ -97,15 +102,20 @@ def study(folder, *, baseline=False):
     for take in previous if baseline else other:
         start = (WINDOWS[take["id"]] if baseline else 36)*RATE
         samples, labels = read_take(folder, take, start=start)
-        analysis = compare(analyze(samples, start), samples, start)
+        analysis = detector(analyze(samples, start), samples, start)
         notes = read_notes(folder, take)
         result = evaluate(analysis, labels, reference(notes, start), start, samples,
-                          methods_to_score=METHODS)
+                          methods_to_score=methods)
         checks = audit(analysis["candidates"], notes, result["methods"]["phase"])
         for check in checks:
             check["joint"] = check["frame"] in analysis["additions"]["joint"]
         rows.append(dict(take=take, processed=[start, start+END], scored=[start+FIRST, start+LAST],
                          audit50=checks, **result))
+    return rows
+
+
+def study(folder, *, baseline=False):
+    rows = _recordings(folder, baseline, compare, METHODS)
     return dict(contract="onset-growth/1", detector="onset-phase/1", sampleRateHz=RATE,
                 role="baseline" if baseline else "comparison", windowFrames=SIZE,
                 hopFrames=HOP, offsets=OFFSETS, thresholdDb=THRESHOLD,
