@@ -25,8 +25,13 @@ def persistence(before, after):
 
 def measure(samples, start):
     _, scores = flux_peaks(samples)
+    return measure_selected(samples, start, select(scores, start, "ranked"))
+
+
+def measure_selected(samples, start, peaks):
+    """Reuse a traced selection without computing the initial spectra twice."""
     events = []
-    for peak in select(scores, start, "ranked"):
+    for peak in peaks:
         if peak["decision"] != "selected" or not start+FIRST <= peak["frame"] < start+LAST:
             continue
         left = peak["peak"]-start-SIZE//2
