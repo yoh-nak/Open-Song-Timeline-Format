@@ -15,6 +15,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Edición de silencios 0.2.0-rc.1](../../../../sdk/multi-rests/README.md#edit) · Versión preliminar independiente. Selección, cambio de rango, eliminación y deshacer en dos voces y 11 compases. Cuatro operaciones coincidieron byte a byte con el SDK 1.1.27. Sin prueba en DAW.
+
 [Multi-rests 0.1.0-rc.1](../../../../sdk/multi-rests/README.md#api) · Independent Python and JSON CLI preview for one part. Four groups across 11 measures matched released SDK 1.1.27. OSTF and MusicXML display comparisons report lost ranges and symbol style. Fixture-only round trip, no DAW coverage. [GitHub · multi-rests-v0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1) · [ZIP · 18,999 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip)
 
 [HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · The C ABI and two roles are unchanged. Windows x64 shared and static consumers matched 44 blocks. On four VocalSet vowel excerpts, leakage into percussion fell by 2.46–7.60 dB. No DAW or blind listening test.

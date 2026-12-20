@@ -14,6 +14,8 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
+[複小節休符の編集 0.2.0-rc.1](../../../../sdk/multi-rests/README.md#edit) · 2声11小節で選択、範囲変更、解除、取り消しを確認。公開SDK 1.1.27と4操作のバイト列が一致。独立配布の開発版。実DAW未検証。
+
 [複小節休符の読取API 0.1.0-rc.1](../../../../sdk/multi-rests/README.md#ja) · Windows、Python 3.12.14で2声11小節の4区間を確認。公開SDK 1.1.27と一致。弱起・拍子・反復・声部不一致を識別し、MusicXML 4.0との往復で表示範囲の消失と記号の描き分けの損失を区別した。実DAW未検証。 [GitHub · multi-rests-v0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1) · [ZIP · 18,999 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip)
 
 ## 2026-12-20 OSTFPの操作別判定と復元を公開SDKで照合

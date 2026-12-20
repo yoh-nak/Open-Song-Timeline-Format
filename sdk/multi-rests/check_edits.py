@@ -1,0 +1,127 @@
+"""Isolated host example and regression checks. No SDK installation required."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from edit_rests import stage_rests
+from multi_rests import inspect_rests, LEGACY
+
+HERE = Path(__file__).resolve().parent
+
+
+def read(data):
+    return inspect_rests(data, origin_tick=0)
+
+
+def pack(doc):
+    return json.dumps(doc, separators=(",", ":")).encode()
+
+
+def rejected(code, fn):
+    try:
+        fn()
+    except ValueError as err:
+        assert str(err) == code, (code, str(err))
+    else:
+        raise AssertionError(code)
+
+
+def check():
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
+    base = (HERE / "acceptance.ostf").read_bytes()
+    preview = (HERE / "preview.ostf").read_bytes()
+    report = read(base)
+    groups = [g["measureIds"] for g in report["candidates"]]
+    all_groups = stage_rests(base, report, add=groups[::-1])
+    assert all_groups.after == preview
+    first, second, third, last = groups
+    add = stage_rests(base, report, add=[last, first])
+    assert [g["measureIds"] for g in read(add.after)["saved"]] == [first, last]
+    resize = stage_rests(add.after, read(add.after), remove=[last], add=[last[1:]])
+    extend = stage_rests(resize.after, read(resize.after), remove=[last[1:]], add=[last])
+    assert extend.after == add.after
+    clear = stage_rests(extend.after, read(extend.after), remove=[first, last])
+    assert clear.after == base
+    state = base
+    history = [add, resize, extend, clear]
+    for edit in history:
+        state = edit.redo(state)
+        flat = json.loads(state)
+        flat["notation"]["spans"] = []
+        assert pack(flat) == base
+    for edit in reversed(history):
+        state = edit.undo(state)
+    assert state == base
+    rejected("STALE_UNDO", lambda: add.undo(resize.after))
+    rejected("STALE_REDO", lambda: add.redo(preview))
+    rejected("STALE_SOURCE", lambda: stage_rests(base+b" ", report, add=[first]))
+    stale = deepcopy(report)
+    stale["measures"][7]["blocked"].clear()
+    rejected("STALE_REPORT", lambda: stage_rests(base, stale, add=[last]))
+    public = inspect_rests(base, origin_tick=0, target="ostf-6.0.0")
+    rejected("PREVIEW_REQUIRED", lambda: stage_rests(base, public, add=[first]))
+    for code, rows in [
+        ("METER_CHANGE", [first+second]), ("REPEAT", [second+third]),
+        ("VOICE_MISMATCH", [first, third+["bar:7"]]), ("PICKUP", [["bar:0"]+first]),
+        ("TOO_SHORT", [first[:1]]), ("NONCONTIGUOUS", [last[::-1]]),
+        ("UNKNOWN_MEASURE", [["absent", "bar:1"]]), ("OVERLAP", [last, last[1:]]),
+        ("DUPLICATE_SELECTION", [last, last]), ("EMPTY_EDIT", [])]:
+        rejected(code, lambda: stage_rests(base, report, add=rows))
+    rejected("NOT_SAVED", lambda: stage_rests(base, report, remove=[first]))
+    rejected("OVERLAP", lambda: stage_rests(preview, read(preview), add=[last]))
+    assert read(base) == report
+
+    # With no repeat or visit edge in the middle, adjacent groups can merge.
+    simple = json.loads(base)
+    del simple["performancePlans"], simple["notation"]["navigation"], simple["notation"]["performancePlanRefs"]
+    plain = pack(simple)
+    pair = stage_rests(plain, read(plain), add=[second, third]).after
+    merged = stage_rests(pair, read(pair), remove=[second, third], add=[second+third])
+    split = stage_rests(merged.after, read(merged.after), remove=[second+third], add=[second, third])
+    assert split.after == pair and split.undo(pair) == merged.after
+
+    # Keep duplicate-looking text, escaped property names and high precision opaque data verbatim.
+    extra = b'"extensions":{"test.example":{"version":"1.0.0","data":{"spans":[],"n":1.000000000000000001}}},'
+    decorated = b' { '+extra+base[1:].replace(b'"spans":[]', b'"sp\\u0061ns" : []')+b'\n'
+    decorated_edit = stage_rests(decorated, read(decorated), add=[first])
+    assert extra in decorated_edit.after and decorated_edit.undo(decorated_edit.after) == decorated
+    legacy = json.loads(base)
+    legacy["notation"]["extensions"] = {LEGACY: {"version": "1.0.0", "data": {"groups": [last]}}}
+    raw = pack(legacy)
+    rejected("MIGRATE_LEGACY_FIRST", lambda: stage_rests(raw, read(raw), remove=[last]))
+    protected = json.loads(preview)
+    protected["notation"]["spans"][0]["placement"] = "above"
+    raw = pack(protected)
+    rejected("PROTECTED_SPAN", lambda: stage_rests(raw, read(raw), remove=[first]))
+    untouched = stage_rests(raw, read(raw), remove=[last]).after
+    assert json.loads(untouched)["notation"]["spans"][0] == protected["notation"]["spans"][0]
+    ref = json.loads(preview)
+    ref["extensions"] = {"test.example": {"version": "1.0.0", "data": {"ref": "multi-rest:1"}}}
+    raw = pack(ref)
+    rejected("REFERENCED_SPAN", lambda: stage_rests(raw, read(raw), remove=[first]))
+
+    collision = json.loads(base)
+    collision["notation"]["id"] = "multi-rest:1"
+    raw = pack(collision)
+    rejected("ID_COLLISION", lambda: stage_rests(raw, read(raw), add=[first]))
+    missing = json.loads(base)
+    del missing["notation"]["spans"]
+    raw = pack(missing)
+    assert read(stage_rests(raw, read(raw), add=[first]).after)["saved"] == report["candidates"][:1]
+    with tempfile.TemporaryDirectory() as temp:
+        request = Path(temp) / "edit.json"
+        request.write_bytes(pack(dict(report=report, add=groups)))
+        cmd = [sys.executable, "-ESB", str(HERE / "edit_rests.py"), str(request)]
+        assert subprocess.check_output(cmd, input=base) == preview
+        failed = subprocess.run(cmd, input=preview, capture_output=True)
+        assert failed.returncode == 2 and not failed.stdout
+        assert json.loads(failed.stderr)["error"] == "STALE_SOURCE"
+    print("Selected groups, resize, split, merge, clear, exact undo/redo and CLI checks passed.")
+
+
+if __name__ == "__main__":
+    check()

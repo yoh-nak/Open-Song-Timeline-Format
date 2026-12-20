@@ -3,3 +3,6 @@ Display candidates and reasons	Independent source	inspect_rests and multi_rests.
 Reopened OSTF comparison	Independent source	compare_display 0.1	Windows build 22621	Python 3.12.14 CLI and imports, no DAW	Preview	multi_rests.py
 MusicXML display comparison	Independent source	compare_musicxml 0.1	Windows build 22621	Python 3.12.14 CLI and imports, no DAW	Preview	multi_rests.py
 Two-voice exchange probe	Reference example	check.py, no general converter	Windows build 22621	Python 3.12.14 CLI and imports, no DAW	Example	check.py
+Selected display edits	Independent source	stage_rests and edit_rests.py CLI 0.2	Windows x64 build 22621	Python 3.12.14 CLI and imports, no DAW	Preview	edit_rests.py
+Snapshot history	Independent source	RestEdit.undo and RestEdit.redo 0.2	Windows x64 build 22621	Python 3.12.14 CLI and imports, no DAW	Preview	edit_rests.py
+Selection and history checks	Reference example	check_edits.py	Windows x64 build 22621	Python 3.12.14 CLI and imports, no DAW	Example	check_edits.py
