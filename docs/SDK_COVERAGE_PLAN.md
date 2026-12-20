@@ -991,6 +991,8 @@ The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stere
 
 Portable DSP 2026.12.20-rc.2 adds a Python PCM16 reference for loudness v1 and a standalone C++ timing probe for 32 to 512 frames. These examples do not qualify DAW scheduling.
 
+The audio-analysis example compares RMS and spectral attacks against four MusicNet solos. The experimental detector produces benchmark results only.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

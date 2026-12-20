@@ -816,3 +816,5 @@ Portable DSP 2026.12.20-rc.3 was published from aeb999e4e after approval. Window
 The audio-analysis/1 example passed eight Windows tests. Its eight synthetic attacks gave 120 BPM. The approved four-guide layer replayed byte for byte. The shifted first note differed by 0.0192 cents from target. HPSS reconstruction RMS was 0.0000002413 FS. All eight synthetic singing notes were measured. No real voice or DAW evaluation.
 
 All 11 Windows audio-analysis tests passed. Reads of 317 and 192000 frames yielded identical results for 9 attacks at 120 BPM. A 48 kHz v1 report matched the earlier bytes. Real recordings and DAWs remain untested.
+
+Windows passed 15 audio-analysis tests. Across four MusicNet passages, spectral peaks matched 91 of 257 starts within 20 ms and 166 within 50 ms, with 52 extra detections at 50 ms. Guides remain unchanged.
