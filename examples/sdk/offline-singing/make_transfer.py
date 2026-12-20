@@ -26,7 +26,10 @@ def build(path, mixed=False):
         # End the fourth vowel a quarter beat early. Keep the last attack fixed.
         clip["notes"][3]["duration"] -= 240
         clip["vocalPerformances"][0]["phonemeEvents"][-2]["duration"] -= 240
-    source = encode(score)
+    return package(path, encode(score), mixed)
+
+
+def package(path, source, mixed, prior=None, reports=None):
     assets = []
     files = {"score.ostf": source}
 
@@ -37,7 +40,7 @@ def build(path, mixed=False):
 
     if mixed:
         from singer_variants import variants
-        contract = variants(source, add)
+        contract = variants(source, add, prior, reports)
     else:
         engine = HERE / "tone.py"
         contract = dict(profile="singing-transfer/1", scoreSha256=digest(source),

@@ -4,6 +4,8 @@
 
 [Single engine](transfer.md) · [Score](mixed.ostf) · [Sender](make_transfer.py) · [Render variants](singer_variants.py) · [Receiver](receive_variants.mjs) · [IPA rules](compact.json) · [Preview](preview_variants.py) · [ZIP tests](check_variants.py) · [Receiver tests](check_variants.mjs)
 
+[編集と差分合成 · Incremental editing · Edición incremental · 增量编辑](edit_variants.py) · [Regression](check_variant_edits.py)
+
 ```powershell
 npm --prefix sdk/typescript run build
 $env:PYTHONPATH="sdk/python/src"
@@ -16,6 +18,10 @@ node "$d/receive_variants.mjs" mixed.ostfp $pin fresh- compact extended allow-ap
 node "$d/receive_variants.mjs" mixed.ostfp $pin part- extended compact allow-approximation --frames 193001 214111 $python
 node "$d/receive_variants.mjs" mixed.ostfp $pin saved-part- extended compact allow-approximation --frames 193001 214111
 & $python "$d/preview_variants.py" mixed.ostfp $pin compare.wav
+$p = & $python "$d/edit_variants.py" mixed.ostfp $pin pitch.ostfp --pitch lead.3 74 | ConvertFrom-Json
+$v = & $python "$d/edit_variants.py" pitch.ostfp $p.sha256 vowel.ostfp --vowel u.4 eau o o | ConvertFrom-Json
+& $python "$d/preview_variants.py" mixed.ostfp $pin edits.wav --against vowel.ostfp $v.sha256
+& $python "$d/check_variant_edits.py" mixed.ostfp $pin
 ```
 
 | 48 kHz mono | voice.lead | voice.lower | RMS dBFS |
@@ -38,11 +44,20 @@ node "$d/receive_variants.mjs" mixed.ostfp $pin saved-part- extended compact all
 | Output · rest | 193001 | 214111 | 21110 |
 | Tail | 252000 | 252480 | 480 |
 
+| Edit | Resume | Verified overlap | Replaced frames | Stems |
+|---|---:|---:|---|---|
+| lead.3 · MIDI 71 → 74 | 108000 | 46560 | [154560, 252480) | 2 lead |
+| u.4 · est /ɛ/ → eau /o/ | 156000 | 46560 | [202560, 252480) | 4 |
+
 ## ja
+
+**編集後の差分合成**　この例で生成した混在言語のOSTFPから別名の候補を作る。最初に主旋律の4音目を上げ、次に両声部の末尾のフランス語を変更する。edits.wav は主旋律 extended、下声 compact のまま、編集前、0.5秒の無音、両編集後の順。全体の実効値をそろえている。
+
+音程はノートIDとMIDI番号で指定する。母音の変更には共有ユニットID、表記、読み、IPAを明記する。言語と音素時刻は維持する。各声部に同じ単独母音が一つある場合に限り、置換先は a、i、u、e、o。両シンガーの音源が必要。変更音素の1440フレーム前から余韻までを置き換え、再開から置換開始までの一致を確認する。編集後に以前の保存音声を代用しない。編集の各段階で、全体合成とパッケージ内の8ファイルが一致した。
 
 **途中からの合成**　`--frames START END` は曲頭からの絶対フレームで終端を含まない。例の part-0.wav と part-1.wav は193001に配置する。音源を指定しない場合は保存音声の同じ区間を返す。上表のとおり、休符中の開始位置から再開するには156000の音素直前の状態を復元し、余分に計算した部分を除く。音素の途中で状態を初期化しない。2配役、2声部、8区間の全32件で全体合成と一致した。
 
-応答の contextPcm は合成した範囲、resumedAt は復元位置を示す。従来のファイルに resumeIndex がない場合は全体を合成して切り出す。別のシンガーの状態が混入した場合は、その声部だけ確認済みの保存音声に切り替える。スコア編集後の状態の再利用は対象外。
+応答の contextPcm は合成した範囲、resumedAt は復元位置を示す。従来のファイルに resumeIndex がない場合は全体を合成して切り出す。別のシンガーの状態が混入した場合は、その声部だけ確認済みの保存音声に切り替える。編集後は新しい候補に結び直した状態を使う。
 
 同じスコアの主旋律と下声で別々のシンガーを選ぶ参照例。比較用 WAV は上表の A、0.5秒の無音、B の順。両方のミックスで全体の実効値をそろえた。元のスコアに240ティックの休符を設け、120→60 BPM、先行子音、線形と段階式のピッチを維持した。各声部は絶対フレーム21000から231000フレームと余韻480フレーム。二つの配役で4本の再合成と保存PCMが一致した。
 
@@ -50,9 +65,13 @@ node "$d/receive_variants.mjs" mixed.ostfp $pin saved-part- extended compact all
 
 ## en
 
+**Editing.** The sender creates a separate candidate from this example's mixed package. Use a trusted input pin and a new output path. This bounded re-export builds a new manifest for the reference assets and does not preserve arbitrary package metadata. Both local singers are required. The note operation takes a note ID and MIDI pitch. The vowel operation takes a shared unit ID, text, reading and one replacement IPA vowel (a, i, u, e or o). Both voices must have one matching vowel event. Language and timing stay fixed. The phrase uses space-separated units.
+
+The sender reprojects the prior score, checks dependencies, decisions, WAV, PCM and state bindings, then finds affected events. It resumes before the 1440-frame influence interval, checks the old prefix overlap and replaces the affected suffix including the tail. Unchanged stems can be reused. Missing indexes require fresh rendering. Invalid evidence or synthesis errors abort the edit. A new score digest and new state bindings accompany the result. All eight members matched independent full rendering at each step. With --against, edits.wav plays the original then both edits with the same extended/compact cast and a half-second gap.
+
 **Range rendering.** Pass absolute integer frames as `--frames START END` with 21000 ≤ START < END ≤ 252480. Place the first output sample at START. END is exclusive. Invalid ranges fail before output. Without Python the receiver slices verified audio. With Python it restores the latest event checkpoint at or before START, or starts at the original origin before the first event. It includes 1440 frames of lookahead, limited by the body end, and keeps complete intersecting phones. It checks the echoed state and compares the returned crop with stored PCM. The table shows body context excluding the engine tail. The report gives contextPcm and resumedAt (null for a fresh start). All 32 windows matched full rendering across two casts, two voices and eight intervals.
 
-Each render may include resumeIndex.points with eventId, frame and opaque base64 state. resumeIndex.sha256 covers the UTF-8 compact JSON array `[scoreSha256, engine.sha256, assetId, pcmSha256, capabilities.engineId, capabilities.range.stateFormat, [[eventId,frame,state],…]]` in event order. The trusted archive digest still applies. An absent index uses full rendering and cropping. A mismatched index selects verified stored audio for that voice only. The index is for the unchanged score. This example does not reuse it after edits.
+Each render may include resumeIndex.points with eventId, frame and opaque base64 state. resumeIndex.sha256 covers the UTF-8 compact JSON array `[scoreSha256, engine.sha256, assetId, pcmSha256, capabilities.engineId, capabilities.range.stateFormat, [[eventId,frame,state],…]]` in event order. The trusted archive digest still applies. An absent index uses full rendering and cropping. A mismatched index selects verified stored audio for that voice only. The receiver uses only the index bound to the current score. The editor rebuilds that binding.
 
 The example adds a 240-tick rest to the input. The preview plays A, 500 ms silence, then B at matched whole-mix RMS. Both casts reproduced all four saved stems exactly. Place each stem at frame 21000, with 231000 body frames and a 480-frame tail. Supply an independently trusted archive SHA-256 and unused output names.
 
@@ -62,7 +81,9 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
-**Síntesis parcial.** `--frames START END` usa fotogramas absolutos y excluye END. Coloque los dos WAV en START. El receptor recupera el estado anterior al fonema, incluye hasta 1440 fotogramas de anticipación y entrega solo el intervalo solicitado. contextPcm indica el tramo calculado y resumedAt el punto de reanudación. Sin índice se sintetiza todo y se recorta. Si el estado pertenece a otro cantante, solo esa voz usa el audio guardado. Sin motor se recortan las pistas verificadas. Los 32 intervalos coincidieron con la síntesis completa. Solo se admite el archivo sin editar.
+**Edición.** Cree otro OSTFP a partir del ejemplo con ambos cantantes disponibles. Indique el ID de nota y el tono MIDI, o el ID compartido, texto, lectura y vocal IPA (a, i, u, e, o). Cada voz debe tener un único evento de esa vocal. Se conservan el idioma y los tiempos. Se comprueba el solapamiento y se sustituye desde 1440 fotogramas antes del cambio hasta la cola. Si falla la síntesis no se sustituye por audio anterior. Los ocho archivos coincidieron con la síntesis completa en cada paso. edits.wav compara antes y después con el mismo reparto.
+
+**Síntesis parcial.** `--frames START END` usa fotogramas absolutos y excluye END. Coloque los dos WAV en START. El receptor recupera el estado anterior al fonema, incluye hasta 1440 fotogramas de anticipación y entrega solo el intervalo solicitado. contextPcm indica el tramo calculado y resumedAt el punto de reanudación. Sin índice se sintetiza todo y se recorta. Si el estado pertenece a otro cantante, solo esa voz usa el audio guardado. Sin motor se recortan las pistas verificadas. Los 32 intervalos coincidieron con la síntesis completa. Tras la edición se usa el índice vinculado al nuevo archivo.
 
 El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms de silencio y B con el mismo nivel RMS. Las cuatro pistas coincidieron con la resíntesis. Cada pista comienza en el fotograma 21000 y contiene 231000 fotogramas más 480 de cola. Use un SHA-256 confirmado por separado y nombres nuevos.
 
@@ -70,7 +91,9 @@ exact rechaza sustituciones. La comparación y allow-approximation aceptan las c
 
 ## zh
 
-**区间合成**　`--frames START END` 使用绝对帧号，包含 START，不含 END。两个 WAV 都从 START 放置。接收端恢复音素开始前的状态，向后预读最多1440帧，只输出指定区间。contextPcm 表示实际计算区间，resumedAt 表示恢复位置。旧文件没有索引时先完整合成再裁剪。如果状态来自另一歌手，仅该声部切换到已验证的保存音频。没有音源时直接裁剪保存音频。32个区间均与完整合成一致。仅适用于未编辑的原始文件。
+**编辑**　使用本示例生成的混合语言文件，两个音源都需要可用。另存为新 OSTFP。指定音符 ID 和 MIDI 音高，或共享单元 ID、文本、读音和单个 IPA 元音（a、i、u、e、o）。两个声部必须各有一个对应元音事件。保留语言和时刻。核对重叠区间后，从变更前1440帧开始替换到尾音结束。合成失败时不会使用旧音频冒充编辑结果。每次编辑后，包内八个文件都与完整合成一致。edits.wav 使用相同歌手组合比较编辑前后。
+
+**区间合成**　`--frames START END` 使用绝对帧号，包含 START，不含 END。两个 WAV 都从 START 放置。接收端恢复音素开始前的状态，向后预读最多1440帧，只输出指定区间。contextPcm 表示实际计算区间，resumedAt 表示恢复位置。旧文件没有索引时先完整合成再裁剪。如果状态来自另一歌手，仅该声部切换到已验证的保存音频。没有音源时直接裁剪保存音频。32个区间均与完整合成一致。编辑后使用与新文件绑定的索引。
 
 示例在输入中加入240拍点的休止。试听文件按 A、静音500毫秒、B 的顺序播放，两段混音的整体有效值一致。四条音轨重新合成后均与保存的 PCM 一致。每条音轨从绝对帧21000开始，正文231000帧，尾音480帧。请使用独立确认的 SHA-256 和新输出文件名。
 
