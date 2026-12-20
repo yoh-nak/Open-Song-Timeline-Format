@@ -28,7 +28,7 @@
     "python tests/check_quality.py LIBRARY"
   ],
   "limits": "The guard can skip changing amplitudes. Synthetic 1-second neighbor probes test guide decisions only. No continuous tracking, instrument identification, DAW, listening panel, Linux, macOS or static build qualification for rc.5.",
-  "status": "verified-awaiting-owner-approval",
+  "status": "published-prerelease",
   "checks": [
     "Two identical source archives. Verified 33 entries, 32 checksums, SOURCE.json, installed FEATURES.tsv and module guide links across four languages.",
     "Clean shared build and installed C host passed. HPSS 2880037 stereo frames over 44 blocks, peak 2.98023224e-8. Guided 96017 frames over three partitions, peak 1.49011612e-8. Seven measurements, default WAVs and manifest matched. CLI steady-phase/2, rollback and HPSS quality passed.",
@@ -57,5 +57,54 @@
     ]
   },
   "reclaimedBytes": 1348780,
-  "cleanup": "artifacts/pitch-rc5/verified/{lib-ON,client-ON}: 59 files, 1348780 logical bytes to zero. Both candidates, source, install and measured results retained."
+  "cleanup": "artifacts/pitch-rc5/verified/{lib-ON,client-ON}: 59 files, 1348780 logical bytes to zero. Both candidates, source, install and measured results retained.",
+  "publicVerification": {
+    "releaseId": 489945053,
+    "assetId": 910285409,
+    "publishedAt": "2026-12-20T11:10:39Z",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/source-separation-v2026.12.20-rc.5/source-separation-2026.12.20-rc.5-53d6a474ebb4.zip",
+    "freeOutputBytes": 124006400,
+    "freeTempBytes": 124006400,
+    "estimatedBytes": 83886080,
+    "checks": [
+      "Tag resolved to sourceCommit. Anonymous download into an empty directory matched byteLength and sha256. All 33 entries verified including SOURCE.json and 32 hashes.",
+      "Fresh shared Release build and install from public ZIP matched FEATURES.tsv. Library and independent C host passed CTest. Guided 96017 stereo frames across three partitions, peak 1.49011612e-8. HPSS 2880037 stereo frames over 44 blocks, peak 2.98023224e-8.",
+      "Seven pitch measurements and refinement report reproduced with separately supplied VocalSet excerpts. Both default and refined demo WAVs and result.json matched. HPSS rollback, chord and vibrato passed. LF output matched nearby.json, zero false guide corrections across 48 cases."
+    ],
+    "decayDurationProbe": {
+      "recipe": "Same mono PCM and +25 cent guide as decayProbe. Truncate input and guide to the specified length. Rows are durations, columns are decay rates. Applied frequencies rounded to 4 decimals.",
+      "durationSeconds": [
+        0.25,
+        0.5,
+        1
+      ],
+      "decayDbPerSecond": [
+        6,
+        9,
+        12,
+        18
+      ],
+      "appliedHz": [
+        [
+          220,
+          220,
+          220,
+          220
+        ],
+        [
+          220,
+          223.2,
+          223.2,
+          223.2
+        ],
+        [
+          220,
+          223.2,
+          223.2,
+          223.2
+        ]
+      ]
+    },
+    "cleanup": "artifacts/pitch-rc5-public/verified/{lib-ON,client-ON} removed after testing. 59 files, 1349932 logical bytes to zero. Free space after cleanup 110645248 bytes. Archive, sources, install and results retained."
+  }
 }

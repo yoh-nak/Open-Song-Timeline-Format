@@ -152,7 +152,9 @@
   "nearbyGuideRefinement": {
     "version": "2026.12.20-rc.5",
     "branch": "develop",
-    "state": "verified-awaiting-owner-approval",
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5",
+    "publicChecks": "Anonymous ZIP, installed C host, HPSS, guided demos and 48 neighbor cases passed. See receipt for 12 decay and duration measurements.",
     "verifiedCommit": "53d6a474ebb4015573ed84cebaa310ad423a90b4",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.5.json",
     "scope": "Optional steady-phase/2 Python example. No ABI change. Windows x64, Python 3.12.14.",
