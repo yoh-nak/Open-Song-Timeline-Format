@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 35355a572 · 低音の /a/ 冒頭の音量
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-entry-envelope は25〜45 msを基準に冒頭24 ms以内を調整。MIDI 53〜57で /s/ を40→41 tickに変えたとき、冒頭3 msの最大差9.486→1.544 dB、20 msで1.879→0.153 dB。55の10 msと54の15 msは差が増加。主声部・子音・24 ms以降と再開状態を照合。55で途中再開、53と57で差分合成と全体合成が一致。20組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_envelope.py NEW_DIR` の音域とシンガーを変え、残る差と持続・語尾を比較。
+
 ### 2026-12-21 · develop · 4f0814aa0 · /s/ の長さ12 ms付近の段差
 
 [試聴手順と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-cycle-bend v3 で先行10〜14 msの間を連続化。123f1dcf6 と二声10スコアで比較。38→39 tickの低声部冒頭10 msの差は3.68→0.66 dB。固定位相の575→576フレームでは4.66→0.04 dB。/h/・/z/ の対照PCMと従来の折り返し7例の母音冒頭20 msは一致。4条件で区間再開、2条件で差分と全体合成を照合。ページ関数の読み込み修正後に試聴8組を検証、未聴。C空き不足でEに保存。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_friction_length.py NEW_DIR` の40 tick以降を隣接音高と周期単位で比較。

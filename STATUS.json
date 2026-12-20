@@ -1,4 +1,12 @@
 {
+  "singingSEntryEnvelope": {
+    "branch": "develop",
+    "verifiedSource": "35355a5720ff3e4d0dd2fcc96cded0c58e664495",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-entry-envelope, check_s_envelope.py, optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. Ten bilingual duets, MIDI 53-57, 40 vs 41 ticks. Unchanged lead, preceding audio, checkpoint state and PCM from 24 ms. Split parity at 55, partial vs full at 53 and 57. Missing dependency rejected, off matched prior 40/55 stems. Twenty matched pairs checked.",
+    "limits": "At 10 ms MIDI 55 grew by 0.018 dB, at 15 ms MIDI 54 grew by 0.234 dB. No human ratings, general language, external host or real-time evidence. E staging.",
+    "next": "Check hold and release dynamics with changing pitches and singer switches. Evaluate the two residual onset regressions outside the original five pitches."
+  },
   "singingFrictionLength": {
     "branch": "develop",
     "verifiedSource": "4f0814aa0699ae06db683cd950c2484cd1f04b80",
