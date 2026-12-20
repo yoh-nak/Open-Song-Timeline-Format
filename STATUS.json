@@ -1,4 +1,12 @@
 {
+  "singingSwapBalance": {
+    "branch": "develop",
+    "verifiedSource": "8d2a7e67db3ce552a71208754a016e08a3eeec1c",
+    "scope": "examples/sdk/offline-singing/check_swap_balance.py, offline-singing/0.2 host example only. Separate preview, no SDK, engine or default mix change.",
+    "verified": "Windows Python 3.12.14. Four single-singer route changes, reused opposite voice, matched fresh stem PCM, checkpoints, mix WAV and plan. Recomputed standard mixes. Checked four matched blind pairs and unmodified PCM outside 22 adjusted vowel intervals across four arrangements.",
+    "limits": "Only the aligned 24-syllable octave duet. Preview settings are experimental. No listening, external DAW or realtime verification. E: staging against 585d3c50f because C: full.",
+    "next": "Check how the lower /i/ responds to pitches around C4 and whether its register-dependent resonance is the source of the excess."
+  },
   "singingCrossing": {
     "branch": "develop",
     "verifiedSource": "86dfc18e2bf5f7d2a9c3b5dd9f1ae614cbae05b8",

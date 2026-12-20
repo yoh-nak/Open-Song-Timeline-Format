@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 8d2a7e67d · 歌手を片方ずつ切り替える二声
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) を Windows Python 3.12.14 で実行。4回の切り替えで変更した声部だけを再合成し、新規合成の声部・状態・ミックス・配置計画に一致。試聴専用の別出力で6音節目「み」の声量差が最大3.09→1.02 dB。4組で計22母音を調整し、範囲外のPCMは標準ミックスと同一。匿名比較4組、聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_swap_balance.py NEW_DIR` の低声部で C4 周辺の /i/ の共鳴を調べる。
+
 ### 2026-12-20 · develop · 86dfc18e2 · 24音節の上行・下行とテンポ変更
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で既存の短い休符用4補正を組み合わせた。Windows Python 3.12.14 で100→125→120 BPM、日西混在48音素の時刻、2歌手・2声部の音程移行20件を確認。後半の主旋律編集は両歌手とも248160フレームで再開し、低声部再利用後のミックスは新規合成と一致。音量を合わせた匿名比較4組、聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_crossing.py NEW_DIR` の二声で片側の歌手だけを切り替え、音域別の強弱を比較する。
