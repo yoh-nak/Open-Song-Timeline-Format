@@ -9,6 +9,46 @@ Use the standalone Portable DSP library for signal processing and sine instrumen
 
 From the OSTF checkout, `python tools/package_source.py --portable-dsp` stages the committed Portable DSP sources as a separate ZIP. Extract it, enter its enclosing directory, and use the build instructions below. `SOURCE.json` identifies the source commit. `SHA256SUMS.txt` records the member checksums.
 
+<a id="reverb-c"></a>
+**Offline plans through C ABI 1**
+
+Use the extracted Portable DSP source, Ninja and a fresh prefix. The independent C99 client links only the installed shared C target. Check offline-reverb-v1 before resolving the new symbols dynamically. Older libraries lack this capability. The six original v1 plans need no migration. The optional REVERB_WINDOWS_GOLDEN=ON comparison is specific to Windows x64 Clang 23.1.6 Release (641dae018).
+
+[c_api.h](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [main.c](../../../../../sdk/portable-dsp/examples/reverb-c/main.c)
+
+```sh
+cmake -G Ninja -S . -B build-c -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON
+cmake --build build-c --target portable_dsp_c portable_dsp_prepared_heap_tests portable_dsp_loudness_tests
+cmake --install build-c --prefix "$PWD/install-c"
+cmake -G Ninja -S examples/reverb-c -B replay -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install-c"
+cmake --build replay
+ctest --test-dir replay -V
+```
+
+Pass exact ASCII bytes without a terminator. Inspect to read parameters and size the destination. Render into 2 × output_frames floats. The input and optional key each provide the full sample count, channel count and rate. The diagram shows 48 kHz interleaved layouts. Omit the key unless duck_wet is set. On failure the destination stays unchanged. Invalid data or capacity returns INVALID_ARGUMENT, oversized results RESOURCE_LIMIT, allocation failure OUT_OF_MEMORY. No callback use.
+
+```text
+int32_t portable_dsp_c_reverb_inspect(const char*, size_t, portable_dsp_c_reverb_info*)
+int32_t portable_dsp_c_reverb_render(const char*, size_t, const portable_dsp_c_reverb_input*, const portable_dsp_c_reverb_input*, float*, size_t)
+M0 M1 ... / L0 R0 L1 R1 ... -> wet <- key M / L R
+dry + wet -> L0 R0 L1 R1 ...
+```
+
+<a id="playback-probes"></a>
+**Playback probes and loudness**
+
+Prepare and reset off the callback. After seeking, reset and replay events. Tests compare interleaved GainSmoother steps and ramps across 1/0/3/3/5/17/3 frames, including rejected updates. The meter uses 1/7/64/127/512/3/257. The heap test observes C++ new/delete. On Windows x64 LLVM-MinGW the object check rejects unknown external calls and indirect transfers. It cannot rule out waits inside runtimes or scheduler stalls. No DAW or deadline guarantee.
+
+Both paths use portable-dsp.loudness/1 at 44100 and 48000 Hz, mono and stereo. Fixed selection resets at the first frame and consumes [start,end). read scans integrated loudness and read_range allocates and sorts for LRA. Live push and read_live cover only the accepted prefix since reset, including peak history and 10 ms maxima. Momentary and short-term use complete 400 ms and 3 s windows on a 100 ms grid. No live integrated value or LRA. Capacity overflow rejects the whole block. Reset clears history.
+
+[loudness-v1.json](../../../../../sdk/portable-dsp/loudness-v1.json) · [playback_callbacks.cpp](../../../../../sdk/portable-dsp/tests/playback_callbacks.cpp)
+
+```sh
+ctest --test-dir build-c -R "contract_|prepared_heap|^portable_dsp_loudness$" -V
+# Windows x64 LLVM-MinGW
+python tests/check_callback_objects.py build-c
+```
+
 <a id="offline-reverb"></a>
 ## Reproduce Hall and Reverse Reverb offline
 

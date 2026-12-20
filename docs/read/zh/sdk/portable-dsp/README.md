@@ -10,6 +10,46 @@
 
 在 OSTF 仓库根目录执行 `python tools/package_source.py --portable-dsp`，可将已提交的 Portable DSP 源码打包为独立 ZIP。解压后从其根目录按下文构建。`SOURCE.json` 记录源提交，`SHA256SUMS.txt` 记录成员文件的校验值。
 
+<a id="reverb-c"></a>
+**通过 C ABI 1 复现离线方案**
+
+解压独立源码 ZIP，使用 Ninja 和全新安装目录。独立 C99 客户端仅链接已安装的 C 共享库。动态查找函数前请查询 offline-reverb-v1。旧库没有此功能，六个旧版 v1 方案无需迁移。REVERB_WINDOWS_GOLDEN=ON 用于与 Windows x64 Clang 23.1.6 Release（641dae018）逐字节比较。
+
+[c_api.h](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [main.c](../../../../../sdk/portable-dsp/examples/reverb-c/main.c)
+
+```sh
+cmake -G Ninja -S . -B build-c -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON
+cmake --build build-c --target portable_dsp_c portable_dsp_prepared_heap_tests portable_dsp_loudness_tests
+cmake --install build-c --prefix "$PWD/install-c"
+cmake -G Ninja -S examples/reverb-c -B replay -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install-c"
+cmake --build replay
+ctest --test-dir replay -V
+```
+
+传入不带终止符的 ASCII 字节。inspect 读取参数和输出长度，render 需要 2 × output_frames 个 float。原音与侧链各自提供完整样本数、声道数和采样率。下图为 48 kHz 交错排列。仅启用 duck_wet 时传入侧链。失败时保留原输出。非法数据或容量不足返回 INVALID_ARGUMENT，长度超限返回 RESOURCE_LIMIT，内存不足返回 OUT_OF_MEMORY。不可用于回调。
+
+```text
+int32_t portable_dsp_c_reverb_inspect(const char*, size_t, portable_dsp_c_reverb_info*)
+int32_t portable_dsp_c_reverb_render(const char*, size_t, const portable_dsp_c_reverb_input*, const portable_dsp_c_reverb_input*, float*, size_t)
+M0 M1 ... / L0 R0 L1 R1 ... -> wet <- key M / L R
+dry + wet -> L0 R0 L1 R1 ...
+```
+
+<a id="playback-probes"></a>
+**播放与响度验证**
+
+在回调外准备和重置。跳转后重置并重新应用事件。交错 GainSmoother 按 1/0/3/3/5/17/3 帧分块，检查阶跃、渐变和拒绝错误更新。电平表使用 1/7/64/127/512/3/257 帧。堆测试观测 C++ new/delete。Windows x64 LLVM-MinGW 对象检查拒绝未知外部调用和间接跳转。无法排除运行库内部等待或系统调度暂停。未保证 DAW 或处理期限。
+
+两者均使用 portable-dsp.loudness/1，验证了 44100 和 48000 Hz 的单声道和立体声。固定区间在 [start,end) 起点重置，read 扫描历史计算综合响度，read_range 分配内存并排序计算 LRA。实时 push 和 read_live 记录重置后已接受的前缀，包括峰值和每 10 ms 更新的最大值。瞬时和短时值使用每 100 ms 更新的完整 400 ms 和 3 秒窗口。实时不返回综合响度和 LRA。超出容量时拒绝整个块。重置清除历史。
+
+[loudness-v1.json](../../../../../sdk/portable-dsp/loudness-v1.json) · [playback_callbacks.cpp](../../../../../sdk/portable-dsp/tests/playback_callbacks.cpp)
+
+```sh
+ctest --test-dir build-c -R "contract_|prepared_heap|^portable_dsp_loudness$" -V
+# Windows x64 LLVM-MinGW
+python tests/check_callback_objects.py build-c
+```
+
 <a id="offline-reverb"></a>
 <a id="reproduce-hall-and-reverse-reverb-offline"></a>
 ## 离线复现普通混响与 Reverse Reverb

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#include <portable_dsp/offline_reverb.hpp>
+#include "reverb_extent.hpp"
 #include <portable_dsp/compressor.hpp>
 #include <portable_dsp/detail/hall_engine.hpp>
 #include <algorithm>
@@ -89,9 +89,7 @@ bool render_offline_reverb(const ReverbPlan& p, ReverbInput source, ReverbOutput
     const auto first = static_cast<std::size_t>(p.first_frame);
     const auto count = static_cast<std::size_t>(p.frame_count);
     const bool reverse = p.direction == ReverbDirection::reverse;
-    // Same bounded export horizon as the standalone 48 kHz hall WAV example.
-    const std::size_t extension = p.keep_length || !p.mix_permille ? 0 :
-                                  p.decay_cs*480 + p.pre_ms*48 + 4830;
+    const auto extension = detail::reverb_extension(p);
     ReverbOutput result;
     if (count > result.stereo.max_size()/2 - extension) return false;
     result.dry_offset_frames = reverse ? extension : 0;

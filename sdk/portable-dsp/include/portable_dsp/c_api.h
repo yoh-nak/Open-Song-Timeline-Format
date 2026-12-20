@@ -60,8 +60,36 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass,
    biquad-design-low-shelf, biquad-design-high-shelf.
    Optional event IDs for the sine renderers: sine-note-choke,
-   sine-note-gain, sine-note-frequency. */
+   sine-note-gain, sine-note-frequency. Offline: offline-reverb-v1. */
 PORTABLE_DSP_C_API const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index);
+
+/* offline-reverb-v1. No callbacks. Text is exact ASCII bytes without NUL.
+   Inspect before allocating. Output is unclipped 48000 Hz interleaved L,R.
+   All offsets and lengths except sample_count and capacity are in frames. */
+#define PORTABLE_DSP_C_HALL UINT32_C(0)
+#define PORTABLE_DSP_C_ROOM UINT32_C(1)
+#define PORTABLE_DSP_C_PLATE UINT32_C(2)
+typedef struct portable_dsp_c_reverb_info {
+    uint64_t first_frame, frame_count;
+    uint32_t space, reverse, keep_length, duck_wet, decay_cs, pre_ms, mix_permille;
+    size_t output_frames, dry_offset_frames, tail_frames, latency_frames;
+} portable_dsp_c_reverb_info;
+
+typedef struct portable_dsp_c_reverb_input {
+    const float* samples;
+    size_t sample_count;
+    uint32_t channels, rate_hz;
+} portable_dsp_c_reverb_input;
+
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_reverb_inspect(
+    const char* text, size_t bytes, portable_dsp_c_reverb_info* result);
+
+/* Full synchronized mono or interleaved stereo buffers. Key is required
+   exactly when duck_wet=1. Provide at least 2*output_frames floats, separate
+   from the inputs. Both functions preserve the destination on failure. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_reverb_render(
+    const char* text, size_t bytes, const portable_dsp_c_reverb_input* source,
+    const portable_dsp_c_reverb_input* key, float* stereo, size_t capacity);
 
 /* Scale sample_count caller-owned Float32 samples in place. A zero count
    permits a null pointer. A null nonempty buffer or a non-finite gain returns

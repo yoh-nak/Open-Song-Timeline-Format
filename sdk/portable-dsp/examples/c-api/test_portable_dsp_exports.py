@@ -18,7 +18,7 @@ CAPABILITY_IDS = {
     b"biquad-design-high-shelf",
     b"fir", b"fir-planar", b"compressor", b"compressor-planar", b"sample-peak-limiter", b"sample-peak-limiter-planar",
     b"sample-peak-limiter-lookahead", b"sample-peak-limiter-lookahead-planar", b"sample-peak-limiter-lookahead-budget",
-    b"compressor-sidechain", b"compressor-sidechain-planar", b"compressor-sidechain-curve-planar", b"compressor-preflight",
+    b"compressor-sidechain", b"compressor-sidechain-planar", b"compressor-sidechain-curve-planar", b"compressor-preflight", b"offline-reverb-v1",
     b"sine-voice", b"sine-voice-planar", b"sine-voice-pool", b"sine-voice-pool-planar",
     b"sine-note-choke", b"sine-note-gain",
     b"sine-note-frequency",

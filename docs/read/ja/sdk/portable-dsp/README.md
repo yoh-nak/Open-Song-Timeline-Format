@@ -10,6 +10,46 @@ Portable DSPのライブラリをC++アプリに組み込むと、音声処理�
 
 OSTFリポジトリのルートで `python tools/package_source.py --portable-dsp` を実行すると、現在のコミットのPortable DSPソースを単独ZIPにまとめられます。展開先から下記の手順でビルドできます。`SOURCE.json` は元コミット、`SHA256SUMS.txt` は収録ファイルのチェックサムです。
 
+<a id="reverb-c"></a>
+**C ABI 1でオフラインプランを再現する**
+
+単体ソースZIPを展開し、Ninjaと新しいインストール先を使います。独立したC99の例がリンクするのはインストール済みのC共有ライブラリだけです。動的に関数を取得する前に offline-reverb-v1 を照会します。この機能がない旧ライブラリでは利用できません。従来の6プランはそのまま使えます。追加の REVERB_WINDOWS_GOLDEN=ON は Windows x64 Clang 23.1.6 Release（641dae018）とのバイト比較用です。
+
+[c_api.h](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [main.c](../../../../../sdk/portable-dsp/examples/reverb-c/main.c)
+
+```sh
+cmake -G Ninja -S . -B build-c -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON
+cmake --build build-c --target portable_dsp_c portable_dsp_prepared_heap_tests portable_dsp_loudness_tests
+cmake --install build-c --prefix "$PWD/install-c"
+cmake -G Ninja -S examples/reverb-c -B replay -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install-c"
+cmake --build replay
+ctest --test-dir replay -V
+```
+
+終端文字を含まないASCII列を渡し、inspectで設定と出力長を読み取ります。renderの出力は output_frames × 2 個のfloatです。原音とキーにはそれぞれ全体のサンプル数、チャンネル数、レートを渡します。下図は48 kHzでの交互配置です。キーはduck_wetが有効なときだけ渡します。不正な入力や容量不足はINVALID_ARGUMENT、表現できない長さはRESOURCE_LIMIT、メモリ不足はOUT_OF_MEMORYを返し、失敗時は出力を保持します。コールバック内では使用できません。
+
+```text
+int32_t portable_dsp_c_reverb_inspect(const char*, size_t, portable_dsp_c_reverb_info*)
+int32_t portable_dsp_c_reverb_render(const char*, size_t, const portable_dsp_c_reverb_input*, const portable_dsp_c_reverb_input*, float*, size_t)
+M0 M1 ... / L0 R0 L1 R1 ... -> wet <- key M / L R
+dry + wet -> L0 R0 L1 R1 ...
+```
+
+<a id="playback-probes"></a>
+**再生処理とラウドネスの検証**
+
+準備とリセットはコールバック外で行い、シーク後はリセットしてイベントを再適用します。GainSmootherの交互配置では1/0/3/3/5/17/3フレームに分割し、段階変更、ランプ、不正な更新の拒否を照合します。メーターは1/7/64/127/512/3/257で検証します。ヒープ試験はC++のnew/deleteを観測します。Windows x64 LLVM-MinGWのオブジェクト検査では未知の外部呼び出しと間接分岐を拒否します。ランタイム内部の待機やOSによる停止は除外できず、実DAWでの動作や処理期限は保証しません。
+
+どちらも portable-dsp.loudness/1 で44100 Hzと48000 Hzのモノラル・ステレオを検証しました。固定区間は先頭でリセットし [start,end) を入力します。readは履歴を走査して統合値を求め、read_rangeはメモリを確保して並べ替え、LRAを求めます。ライブのpushとread_liveはリセット以降に受理した範囲のピークと10 ms刻みの最大値を保持します。瞬時値と短時間値は100 ms刻みで400 msと3秒の窓が揃ってから表示します。ライブでは統合値とLRAは返しません。容量超過時はブロック全体を拒否し、リセットで履歴を消去します。
+
+[loudness-v1.json](../../../../../sdk/portable-dsp/loudness-v1.json) · [playback_callbacks.cpp](../../../../../sdk/portable-dsp/tests/playback_callbacks.cpp)
+
+```sh
+ctest --test-dir build-c -R "contract_|prepared_heap|^portable_dsp_loudness$" -V
+# Windows x64 LLVM-MinGW
+python tests/check_callback_objects.py build-c
+```
+
 <a id="offline-reverb"></a>
 <a id="reproduce-hall-and-reverse-reverb-offline"></a>
 ## 通常リバーブとReverse Reverbをオフラインで再現する

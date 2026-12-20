@@ -4,6 +4,8 @@
 #include <portable_dsp/delay.hpp>
 #include <portable_dsp/fir.hpp>
 #include <portable_dsp/gain.hpp>
+#include <portable_dsp/loudness_meter.hpp>
+#include <string_view>
 #include <portable_dsp/one_pole_low_pass.hpp>
 #include <portable_dsp/sample_peak_limiter.hpp>
 #include <portable_dsp/sine_voice_pool.hpp>
@@ -306,7 +308,95 @@ void operator delete[](void* pointer, std::size_t, std::align_val_t alignment) n
     ::operator delete(pointer, alignment);
 }
 
-int main() {
+bool gain_callback(portable_dsp::GainSmoother&, float*, std::size_t,
+                   const portable_dsp::GainRampEvent*, std::size_t) noexcept;
+bool meter_callback(portable_dsp::LoudnessMeter&, const float*, std::size_t,
+                    portable_dsp::LoudnessMeter::Reading&) noexcept;
+
+namespace {
+bool gain_contract() {
+    using namespace portable_dsp;
+    GainSmoother gain;
+    std::array<float, 64> reference{}, split{};
+    reference.fill(1);
+    constexpr GainRampEvent events[]{{0,0,16},{7,1,5},{12,.5f,0},{31,0,4}};
+    if (!gain.reset() || !gain_callback(gain,reference.data(),32,events,4)) return false;
+    for (int pass=0; pass<2; ++pass) {
+        // Seek back while a ramp is unfinished. Reapply absolute events.
+        if (!gain.reset()) return false;
+        split.fill(1);
+        std::size_t base=0;
+        for (unsigned frames : {1,0,3,3,5,17,3}) {
+            GainRampEvent local[4]{};
+            std::size_t count=0;
+            for (auto e : events) if (e.frame_offset >= base && e.frame_offset < base+frames) {
+                e.frame_offset -= base;
+                local[count++] = e;
+            }
+            auto* audio = split.data()+2*base;
+            if (!check("gain callback",[&] { return gain_callback(gain,audio,frames,local,count); })) return false;
+            base += frames;
+            const GainRampEvent invalid{1,0,0};
+            float untouched[2]{1,1};
+            if (gain_callback(gain,untouched,1,&invalid,1) || untouched[0]!=1 || untouched[1]!=1) return false;
+        }
+        if (split!=reference || split[0]!=.9375f || split[22]!=1 || split[24]!=.5f || split[62]!=.375f) return false;
+    }
+    return true;
+}
+
+bool meter_contract(unsigned rate, unsigned channels, bool live) {
+    using Meter = portable_dsp::LoudnessMeter;
+    const auto frames = 4*rate+13;
+    std::vector<float> x(frames*channels);
+    for (unsigned n=0;n<frames;++n)
+        for (unsigned ch=0;ch<channels;++ch)
+            x[n*channels+ch] = float((n<rate ? .8 : .1)*std::sin(6.283185307179586*997*n/rate)*(ch ? -.5 : 1));
+    Meter fixed;
+    if (fixed.push(x.data(),1) || fixed.read_live() || fixed.reset(96000,channels,frames) ||
+        !fixed.reset_selection(rate,channels,97,frames) || !fixed.push(x.data(),frames)) return false;
+    const auto full = fixed.read();
+    const auto range = fixed.read_range();
+    if (!full || !full->integrated_lufs || !full->short_term_lufs || !full->momentary_lufs ||
+        full->blocks!=37 || !range.range_lu || range.windows!=11 || fixed.push(x.data(),1) ||
+        fixed.progress()->processed_end!=97+frames || full->loudness_end_frame!=4*rate) return false;
+    std::printf("%u Hz %u ch %s I=%.6f LRA=%.6f\n",rate,channels,live?"prefix reference":"fixed",
+                *full->integrated_lufs,*range.range_lu);
+    if (!live) return true;
+    Meter meter;
+    Meter::Reading snapshot;
+    for (unsigned start : {97u, 900001u}) {
+        if (!meter.reset_selection(rate,channels,start,frames) || meter.read_live()) return false;
+        unsigned pos=0, block=0;
+        constexpr unsigned lengths[]{1,7,64,127,512,3,257};
+        while (pos<frames) {
+            const unsigned n=std::min(lengths[block++%7],frames-pos);
+            if (!check("meter callback",[&] {
+                    return meter_callback(meter,x.data()+pos*channels,n,snapshot);
+                })) return false;
+            pos += n;
+            const auto progress=meter.progress();
+            if (!progress || progress->processed_end!=start+pos || snapshot.frames!=pos ||
+                snapshot.integrated_lufs || snapshot.gated_blocks ||
+                snapshot.momentary_lufs.has_value()!=(pos>=rate*4/10) ||
+                snapshot.short_term_lufs.has_value()!=(pos>=rate*3) ||
+                snapshot.loudness_end_frame!=pos/(rate/10)*(rate/10)) return false;
+        }
+        if (meter.push(x.data(),1) || meter.progress()->processed_end!=start+frames ||
+            snapshot.true_peak!=full->true_peak || snapshot.sample_peak!=full->sample_peak ||
+            snapshot.max_momentary_lufs!=full->max_momentary_lufs ||
+            snapshot.max_short_term_lufs!=full->max_short_term_lufs ||
+            snapshot.momentary_lufs!=full->momentary_lufs || snapshot.short_term_lufs!=full->short_term_lufs ||
+            meter.read()->integrated_lufs!=full->integrated_lufs || meter.read_range().range_lu!=range.range_lu) return false;
+    }
+    // A fresh silent selection must not inherit maxima, peak history or the filter tail.
+    std::fill(x.begin(),x.end(),0);
+    return meter.reset(rate,channels,frames) && meter.push(x.data(),frames) &&
+           !meter.read_live()->max_momentary_lufs && !meter.read_live()->true_peak && !meter.read()->integrated_lufs;
+}
+}
+
+int main(int argc, char** argv) {
     using namespace portable_dsp;
     constexpr ProcessSpec spec{48000, 8, 2};
     Delay delay;
@@ -319,6 +409,15 @@ int main() {
         return 1;
     }
 
+    if (argc==2) {
+        const std::string_view mode(argv[1]);
+        if (mode=="gain") return gain_contract() ? 0 : 4;
+        if (mode!="fixed" && mode!="live") return 5;
+        for (unsigned hz : {44100u,48000u})
+            for (unsigned channels : {1u,2u})
+                if (!meter_contract(hz,channels,mode=="live")) return 6;
+        return 0;
+    }
     Biquad filter;
     Fir fir;
     Compressor compressor;

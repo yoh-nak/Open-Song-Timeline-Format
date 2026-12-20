@@ -10,6 +10,46 @@ Usa Portable DSP como biblioteca independiente de procesamiento de sonido e inst
 
 Desde el repositorio OSTF, `python tools/package_source.py --portable-dsp` prepara un ZIP independiente con el código confirmado. Extrae el ZIP y sigue las instrucciones desde su carpeta raíz. `SOURCE.json` identifica el commit y `SHA256SUMS.txt` registra las sumas de los archivos.
 
+<a id="reverb-c"></a>
+**Planes sin conexión con la ABI C 1**
+
+Extraiga el ZIP y use Ninja y un prefijo nuevo. El cliente C99 solo enlaza la biblioteca C compartida instalada. Consulte offline-reverb-v1 antes de resolver símbolos dinámicos. Las bibliotecas anteriores no lo ofrecen. Los seis planes v1 no requieren migración. REVERB_WINDOWS_GOLDEN=ON compara bytes de Windows x64 Clang 23.1.6 Release (641dae018).
+
+[c_api.h](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [main.c](../../../../../sdk/portable-dsp/examples/reverb-c/main.c)
+
+```sh
+cmake -G Ninja -S . -B build-c -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON
+cmake --build build-c --target portable_dsp_c portable_dsp_prepared_heap_tests portable_dsp_loudness_tests
+cmake --install build-c --prefix "$PWD/install-c"
+cmake -G Ninja -S examples/reverb-c -B replay -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/install-c"
+cmake --build replay
+ctest --test-dir replay -V
+```
+
+Pase bytes ASCII sin terminador. Consulte parámetros y longitud con inspect. Reserve 2 × output_frames valores float para render. La fuente y la señal lateral indican muestras totales, canales y frecuencia. El diagrama muestra el intercalado a 48 kHz. Use la señal lateral solo con duck_wet. El destino se conserva si falla. Datos o capacidad incorrectos devuelven INVALID_ARGUMENT, tamaño excesivo RESOURCE_LIMIT y falta de memoria OUT_OF_MEMORY. Solo sin conexión.
+
+```text
+int32_t portable_dsp_c_reverb_inspect(const char*, size_t, portable_dsp_c_reverb_info*)
+int32_t portable_dsp_c_reverb_render(const char*, size_t, const portable_dsp_c_reverb_input*, const portable_dsp_c_reverb_input*, float*, size_t)
+M0 M1 ... / L0 R0 L1 R1 ... -> wet <- key M / L R
+dry + wet -> L0 R0 L1 R1 ...
+```
+
+<a id="playback-probes"></a>
+**Pruebas de reproducción y sonoridad**
+
+Prepare y reinicie fuera del callback. Tras un salto reinicie y reaplique eventos. GainSmoother intercalado prueba pasos, rampas y rechazo de cambios con bloques 1/0/3/3/5/17/3. El medidor usa 1/7/64/127/512/3/257. Se observan new/delete de C++. En Windows x64 LLVM-MinGW el análisis rechaza llamadas externas desconocidas y saltos indirectos. No excluye esperas internas ni pausas del sistema. Sin garantía de plazos o de DAW.
+
+Ambos usan portable-dsp.loudness/1 a 44100 y 48000 Hz en mono y estéreo. La selección fija reinicia en el inicio de [start,end). read recorre el historial para el valor integrado y read_range reserva y ordena para LRA. En vivo push y read_live cubren el prefijo aceptado desde el reinicio con picos y máximos cada 10 ms. Las ventanas de 400 ms y 3 s avanzan cada 100 ms. No se ofrecen valor integrado ni LRA en vivo. Superar la capacidad rechaza el bloque completo. El reinicio borra el historial.
+
+[loudness-v1.json](../../../../../sdk/portable-dsp/loudness-v1.json) · [playback_callbacks.cpp](../../../../../sdk/portable-dsp/tests/playback_callbacks.cpp)
+
+```sh
+ctest --test-dir build-c -R "contract_|prepared_heap|^portable_dsp_loudness$" -V
+# Windows x64 LLVM-MinGW
+python tests/check_callback_objects.py build-c
+```
+
 <a id="offline-reverb"></a>
 <a id="reproduce-hall-and-reverse-reverb-offline"></a>
 ## Reproducir Hall y Reverse Reverb sin conexión
