@@ -18932,3 +18932,7 @@ audio-analysisの発音試験8件がWindowsで通過した。MusicNetの別の�
 基準 bbd3a0e23。[独立ホスト例](../examples/sdk/keys-recovery/README.md) を追加。公開済み instrument-dsp-v0.26.0-rc.1 の ZIP の SHA-256 を照合し、展開したソースで save_host.cpp、recovery.cpp を MSVC 2022 x64 /O2 でビルドして実行。4 ブロック長 × 9 区間で再開後 1,938,944 ステレオフレームが完全一致。イベントを落とした対照では差を検出。python listen.py は 156000 フレームの WAV を生成し、欠落区間外の一致を確認。公開物と状態形式は変更なし。実デバイスの欠落数測定は未検証。次は recovery.exe の基準とデバイス位置を用いる再生を比較する。
 
 Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケットのステレオゲイン変更とメーター履歴を照合した。DSP時間は各パケットの長さ以内だった。供給間隔33.05 msで容量30 msのキューが1回空になった。遅延対照は134.36 msだった。原因と欠落フレーム数は未特定。
+
+### 2026-12-20 · develop · Keys のデバイス時計による再開
+
+基準 7f1311e59513caae4537096bd5871bb5ad6f5947。[独立ホストの測定記録](../examples/sdk/keys-recovery/README.md) を更新。公開 Keys 0.26.0-rc.1 ZIP のハッシュを照合し、MSVC 2022 x64 /O2 で save_host.exe、recovery.exe、clock_recovery.exe を実行。従来の 36 条件は全件一致。復旧の最大実測は 47.6455 ms で制御スレッド専用。初回のキュー残量だけの判定は末尾到達前に失敗。末尾確認を追加し、48 kHz で無音の停止・再始動 12 回と再開後 563040 ステレオフレームのメモリ内一致を確認。SDK と公開パッケージは変更なし。可聴信号、DAW、期限適合は未検証。次は連続参照時計を併用して clock_recovery.exe で検出遅れと再始動時間を分離する。

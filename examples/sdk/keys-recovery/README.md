@@ -56,7 +56,7 @@ El anfitrión conoce la posición de reanudación y conserva todos los eventos. 
 
 ## Build and replay
 
-Extract the public ZIP into a fresh directory. Copy timeline.hpp, recovery.cpp and listen.py alongside save_host.cpp. Run in the Visual Studio 2022 x64 developer prompt. These commands overwrite local test outputs.
+Extract the public ZIP into a fresh directory. Copy timeline.hpp, fixture.hpp, recovery.cpp, clock_recovery.cpp and listen.py alongside save_host.cpp. Run in the Visual Studio 2022 x64 developer prompt. These commands overwrite local test outputs.
 
 ```bat
 cl /nologo /EHsc /std:c++17 /W4 /O2 save_host.cpp && save_host.exe
@@ -67,3 +67,25 @@ python listen.py
 ZIP SHA-256 · `7eb4147a197077413ed9d02bbaf76bac73cfda30b51b35d9d377253fdf65c4f1`
 
 original.f32 SHA-256 · `9afeb79270d927d68b0524fab4fab2f539535a566d970174e3c38dde79a2f376`
+
+## Windows · WASAPI · [clock_recovery.cpp](clock_recovery.cpp)
+
+```bat
+cl /nologo /EHsc /std:c++17 /W4 /O2 clock_recovery.cpp && clock_recovery.exe
+```
+
+Windows 11 x64 · MSVC 2022 · shared stereo float32 · 48000 Hz · DSP 480 frames · queue 1440 frames · [fixture.hpp](fixture.hpp) · 20 MIDI events · 72000 frames · 4 runs per row
+
+| Sleep request (ms) | Device delta (frames), runs 1–4 | Song resume (frames), runs 1–4 |
+|---:|---|---|
+|30|1440, 1440, 1440, 1440|23440, 23440, 23440, 23440|
+|60|3360, 2880, 2880, 3360|25360, 24880, 24880, 25360|
+|90|4800, 4800, 4320, 4800|26800, 26800, 26320, 26800|
+
+**日本語**　save_host.exe 実行後に上記を実行します。初回はキュー残量 0 でもストリーム位置が 5240 / 11520 tick でした。修正後は残量 0 と末尾到達（384000 tick/s で 11520 tick）の両方を待ち、その時点を曲の 22000 フレームに割り当てます。ストリーム位置が末尾に留まる間の IAudioClock2::GetDevicePosition の差を加算し、停止中に recover、Reset、再充填、再始動を行います。時計の停止、逆行、8192 フレーム超過は拒否します。12 回の再開後の計 563040 ステレオフレームは許容差 0 で一致しました。デバイスには無音のみを送り、波形はメモリ上で比較しました。検出前と復旧作業中の時間は含めず、実際の音切れ全長、可聴出力、処理期限は未検証です。
+
+**English** · Run after save_host.exe. Anchor song frame 22000 only once padding is zero and the stream reaches its end. Add the device frame delta while the stream stays at the end. Stop, recover, reset, refill and restart. Reject stalled, reversed or over-8192-frame device intervals. All 563040 stereo suffix frames matched exactly across 12 trials. The device received silence. In-memory comparison excludes time before detection and during recovery. Total dropout duration, audible output and deadlines remain unverified.
+
+**Español** · Ejecute después de save_host.exe. Al vaciarse la cola y llegar el flujo al final, fije el fotograma 22000 y sume el avance del dispositivo mientras el flujo permanece al final. Detenga, recupere, reinicie, rellene y reanude. Se rechazan intervalos nulos, negativos o superiores a 8192 fotogramas. Los 563040 fotogramas estéreo posteriores coincidieron exactamente en 12 pruebas en memoria. El dispositivo recibió silencio. Se excluyen la demora de detección y la recuperación. No se verificaron la duración total del corte, el sonido audible ni los plazos.
+
+**简体中文** · 先运行 save_host.exe。队列清空且流位置到达末尾后，将曲目位置设为 22000 帧。流位置保持不变时，加上设备帧位置之差。停止、恢复状态、重置、重新填充并启动。拒绝停滞、倒退或超过 8192 帧的区间。12 次试验中，恢复后的 563040 个立体声帧在内存中完全一致。设备只接收静音。未计入检测前及恢复期间的时间，未验证中断总时长、实际声音和实时期限。

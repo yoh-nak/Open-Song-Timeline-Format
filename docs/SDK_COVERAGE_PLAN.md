@@ -3841,3 +3841,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys recovery reference](../examples/sdk/keys-recovery/README.md#en) consumes the public Keys 0.26.0-rc.1 archive, with explicit frame positions and complete event history. All 36 offline cases passed on Windows x64. No SDK export or package change. Existing SDK diagrams remain applicable. Device-clock recovery and deadline compliance are unverified.
 
 [Effects host](../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5. Offline 44.1 and 48 kHz reset and omitted-event checks passed. Shared WASAPI at 48 kHz used muted output. No DAW or deadline qualification.
+
+[Keys device clock example](../examples/sdk/keys-recovery/clock_recovery.cpp) extends the independent 0.26.0-rc.1 host on Windows 11 x64. Twelve silent WASAPI restarts at 48 kHz with 480-frame DSP blocks and a 1440-frame queue matched the in-memory reference after measured device intervals. The existing diagram illustrates the fixed offline case. Full outage duration, audible output and deadline compliance remain unverified. No SDK API or distribution change.

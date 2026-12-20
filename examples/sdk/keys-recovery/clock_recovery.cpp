@@ -1,0 +1,145 @@
+#define NOMINMAX
+#include <windows.h>
+#include <mmdeviceapi.h>
+#include <audioclient.h>
+#include <wrl/client.h>
+#include <ks.h>
+#include <ksmedia.h>
+#include <memory>
+#include "fixture.hpp"
+#pragma comment(lib,"ole32.lib")
+#pragma comment(lib,"ksuser.lib")
+
+using Microsoft::WRL::ComPtr;
+constexpr UINT64 anchor=22000;
+constexpr UINT32 rate=48000;
+constexpr UINT32 block=480;
+
+// Count only the interval observed with an empty queue. Never extrapolate Sleep.
+static bool target(UINT64 first, UINT64 last, UINT64& resume) {
+    if (last<=first || last-first>T::maxGap) return false;
+    resume=anchor+(last-first);
+    return true;
+}
+
+static int compareUntil(T& player, const std::vector<float>& reference, UINT64 end) {
+    std::array<float,block> l{},r{};
+    CHECK(player.position()<=end && end<=frames);
+    while (player.position()<end) {
+        const auto at=player.position();
+        const auto n=std::min<UINT64>(block,end-at);
+        CHECK(player.render(at,l.data(),r.data(),n)==R::ok);
+        for (UINT64 i=0;i<n;++i)
+            CHECK(l[i]==reference[2*(at+i)] && r[i]==reference[2*(at+i)+1]);
+    }
+    return 0;
+}
+
+// Only the timing probe goes to the endpoint. Audio comparisons stay in memory.
+static int prime(IAudioRenderClient* sink, UINT32 capacity) {
+    BYTE* data=nullptr;
+    CHECK(sink->GetBuffer(capacity,&data)==S_OK);
+    CHECK(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT)==S_OK);
+    return 0;
+}
+
+static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks) {
+    CHECK(client->Start()==S_OK);
+    const auto start=GetTickCount64();
+    do {
+        UINT32 queued=0;
+        CHECK(client->GetCurrentPadding(&queued)==S_OK);
+        // Padding can reach zero while the final packet is still in flight.
+        if (!queued) {
+            UINT64 position=0;
+            CHECK(stream->GetPosition(&position,nullptr)==S_OK && position<=endTicks);
+            if (position==endTicks) return 0;
+        }
+        Sleep(1);
+    } while (GetTickCount64()-start<1000);
+    return 1;
+}
+
+static int trial(IMMDevice* endpoint, const KeysHost& prepared,
+                 const std::vector<T::Message>& events, const std::vector<float>& reference,
+                 DWORD waitMs) {
+    ComPtr<IAudioClient> client;
+    ComPtr<IAudioRenderClient> sink;
+    ComPtr<IAudioClock> stream;
+    ComPtr<IAudioClock2> device;
+    CHECK(endpoint->Activate(__uuidof(IAudioClient),CLSCTX_ALL,nullptr,&client)==S_OK);
+    WAVEFORMATEX* raw=nullptr;
+    CHECK(client->GetMixFormat(&raw)==S_OK);
+    std::unique_ptr<WAVEFORMATEX,decltype(&CoTaskMemFree)> fmt(raw,CoTaskMemFree);
+    CHECK(raw->nSamplesPerSec==rate && raw->nChannels==2 && raw->wBitsPerSample==32);
+    CHECK(raw->wFormatTag==WAVE_FORMAT_IEEE_FLOAT ||
+          (raw->wFormatTag==WAVE_FORMAT_EXTENSIBLE && raw->cbSize>=22 &&
+           reinterpret_cast<WAVEFORMATEXTENSIBLE*>(raw)->SubFormat==KSDATAFORMAT_SUBTYPE_IEEE_FLOAT));
+    REFERENCE_TIME period=0;
+    CHECK(client->GetDevicePeriod(&period,nullptr)==S_OK);
+    CHECK(client->Initialize(AUDCLNT_SHAREMODE_SHARED,0,3*period,0,raw,nullptr)==S_OK);
+    UINT32 capacity=0;
+    UINT64 frequency=0;
+    CHECK(client->GetBufferSize(&capacity)==S_OK && capacity && capacity<=anchor);
+    CHECK(client->GetService(IID_PPV_ARGS(&sink))==S_OK);
+    CHECK(client->GetService(IID_PPV_ARGS(&stream))==S_OK);
+    CHECK(stream.As(&device)==S_OK);
+    CHECK(stream->GetFrequency(&frequency)==S_OK && frequency>0 && frequency%rate==0);
+    const UINT64 endTicks=capacity*(frequency/rate);
+    T player;
+    CHECK(player.prepare(prepared,block,frames,events));
+    CHECK(compareUntil(player,reference,anchor)==0);
+    CHECK(prime(sink.Get(),capacity)==0 && drain(client.Get(),stream.Get(),endTicks)==0);
+
+    UINT64 before=0,after=0,first=0,last=0;
+    CHECK(stream->GetPosition(&before,nullptr)==S_OK);
+    CHECK(device->GetDevicePosition(&first,nullptr)==S_OK);
+    Sleep(waitMs);
+    CHECK(device->GetDevicePosition(&last,nullptr)==S_OK);
+    CHECK(stream->GetPosition(&after,nullptr)==S_OK);
+    UINT32 queued=0;
+    CHECK(client->GetCurrentPadding(&queued)==S_OK && queued==0);
+    CHECK(client->Stop()==S_OK);
+    std::cout<<"wait_ms="<<waitMs<<" capacity="<<capacity<<" frequency="<<frequency
+             <<" stream="<<before<<".."<<after<<" device="<<first<<".."<<last<<std::endl;
+    CHECK(before==after && before==endTicks);
+    UINT64 resume=0;
+    CHECK(target(first,last,resume));
+    CHECK(player.recover(resume)==R::ok && player.position()==resume);
+    CHECK(client->Reset()==S_OK);
+    UINT64 reset=0;
+    CHECK(stream->GetPosition(&reset,nullptr)==S_OK && reset==0);
+    CHECK(compareUntil(player,reference,resume+capacity)==0);
+    CHECK(prime(sink.Get(),capacity)==0 && drain(client.Get(),stream.Get(),endTicks)==0);
+    CHECK(client->Stop()==S_OK);
+    UINT64 restarted=0;
+    CHECK(stream->GetPosition(&restarted,nullptr)==S_OK && restarted==before);
+    CHECK(compareUntil(player,reference,frames)==0);
+    std::cout<<"gap="<<last-first<<" resume="<<resume<<" suffix="<<frames-resume
+             <<" max_abs_error=0 restarted_ticks="<<restarted<<'\n';
+    return 0;
+}
+
+static int run() {
+    UINT64 pos=0;
+    CHECK(!target(5,5,pos) && !target(5,4,pos) && !target(5,6+T::maxGap,pos) && pos==0);
+    CHECK(target(5,5+T::maxGap,pos) && pos==anchor+T::maxGap);
+    KeysHost prepared;
+    std::vector<T::Message> events;
+    std::vector<float> reference;
+    CHECK(loadFixture(prepared,events,reference)==0);
+    ComPtr<IMMDeviceEnumerator> devices;
+    ComPtr<IMMDevice> endpoint;
+    CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
+                           IID_PPV_ARGS(&devices))==S_OK);
+    CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
+    for (DWORD ms : {30,60,90}) CHECK(trial(endpoint.Get(),prepared,events,reference,ms)==0);
+    return 0;
+}
+
+int main() {
+    CHECK(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
+    const int result=run();
+    CoUninitialize();
+    return result;
+}
