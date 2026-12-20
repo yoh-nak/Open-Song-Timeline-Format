@@ -2892,7 +2892,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+tap-arrival/1")
     state_format = state_format.removesuffix("+nbody/1")
     state_format = state_format.removesuffix("+oilevel/1")
-    nasal_core = state_format.endswith("+nasal-core/1")
+    nu_onset = state_format.endswith("+nasal-core/2")
+    nasal_core = nu_onset or state_format.endswith("+nasal-core/1")
+    state_format = state_format.removesuffix("+nasal-core/2")
     state_format = state_format.removesuffix("+nasal-core/1")
     carry_detail = caps.get("carryDetail", False)
     deep_carry = state_format.endswith("+upper-carry/2")
@@ -4447,6 +4449,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             close_low1, close_low2 = history[high_index+1:high_index+3] if close_elapsed else (0., 0.)
             run_frames = close_end-close_start
             core_advance = 0.
+            core_mix = 1.
             core_dry = core_wet = 0.
             if (nasal_core and history[core_index] and symbol in ("ɯ", "u")
                     and start == close_start == note["startFrame"]
@@ -4457,7 +4460,19 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 length = (stop-start)/RATE
                 amount = (_ease((length-.024)/.036) if caps.get("shortCloseSupport")
                           else _ease((length-.060)/.040))
-                core_advance = .48*_ease((arrival-69)/5.)*amount
+                if nu_onset and history[core_index] == 2:
+                    # Advance F0 only where neither F0 nor H2 is close to F2.
+                    # Keep the normal attack on bends and short gates.
+                    hz_in = 440*2**((arrival-69)/12)
+                    room = min(source[1]-hz_in, 2*hz_in-source[1])
+                    if curve is None and symbol == "u":
+                        # Blend the completed attack, not the time constant of the
+                        # power follower. Small advances can steepen the second pulse.
+                        core_advance = .56
+                        core_mix = (_ease((room-160)/100)*_ease((arrival-71)/3)
+                                        *_ease((length-.080)/.060))
+                else:
+                    core_advance = .48*_ease((arrival-69)/5.)*amount
             entry_support = (air_weight*_ease((source[1]-1200)/500.)
                              if onset and caps.get("voicedEntry") else 0.)
             after_sh = sh_entry and history[palatal_index] == 2 and symbol == "i"
@@ -5389,7 +5404,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 correction = 3.4*depth*lift*envelope*(.42*close_low1 + .30*upper)
                 if ni_in and ni_depth:
                     correction += 3.4*depth*lift*envelope*.12*ni_depth*close_low1*_ease((stop-1-frame)/(.012*RATE))
-                if core_advance and frame-start < attack_ramp:
+                if core_advance and core_mix and frame-start < attack_ramp:
                     # Bring in F0 earlier without advancing the upper formants.
                     early = _ease((frame-start)/(attack_ramp*(1-core_advance)))
                     extra = 3.4*depth*lift*(early-envelope)*.42*close_low1
@@ -5401,7 +5416,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     core_wet += (wet*wet-core_wet)/192
                     trim = min(.35, max(0., 1-math.sqrt((core_dry+1e-9)/(core_wet+1e-9))))
                     edge = _ease(min(frame-start, attack_ramp-(frame-start))/(.005*RATE))
-                    correction += extra-.8*edge*trim*wet
+                    correction += core_mix*(extra-.8*edge*trim*wet)
                 if overlap and hz > 900:
                     mix = carry_fraction*blend_amount*_ease((hz-900)/80.)
                     left = _ease((out_center-hz+90)/140.)*(.42*outgoing1 + .30*upper)
@@ -6143,7 +6158,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _tap_cut(audio, stop-origin-room, room, depth)
                     history[tail_index] = depth
         if nasal_core:
-            history[core_index] = int(nasal_mix and opening and symbol == "m"
+            # Version 2 distinguishes the preceding nasal on a vowel-only resume.
+            nu = nu_onset and symbol == "n" and next_symbol == "u"
+            history[core_index] = (2 if nu else 1)*int(nasal_mix and opening and (symbol == "m" or nu)
                                       and next_symbol in ("ɯ", "u")
                                       and event.get("namespace") is None and stop == note["startFrame"]
                                       and following["startFrame"] == stop and following["unit_id"] == event["unit_id"]
@@ -6586,6 +6603,8 @@ if __name__ == "__main__":
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--phrase-level", action="store_true",
                         help="moderate strong and weak vowel bodies inside a phrase")
+    parser.add_argument("--nu-onset", action="store_true",
+                        help="advance the upper /u/ fundamental after a linked /n/")
     parser.add_argument("--nasal-core", action="store_true",
                         help="bring in high ɯ/u fundamentals earlier after m")
     parser.add_argument("--close-tail", action="store_true",
@@ -6779,6 +6798,8 @@ if __name__ == "__main__":
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.phrase_level and not args.phrase_dynamics:
         parser.error("--phrase-level requires --phrase-dynamics")
+    if args.nu_onset and not (args.nasal_core and args.nasal_n_support):
+        parser.error("--nu-onset requires --nasal-core and --nasal-n-support")
     if args.nasal_core and not (args.close_support and args.nasal_m and args.nasal_blend):
         parser.error("--nasal-core requires --close-support, --nasal-m and --nasal-blend")
     if args.close_tail and not (args.close_support and args.final_breath):
@@ -7948,6 +7969,10 @@ if __name__ == "__main__":
     if args.nasal_core:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nasalcore3/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+nasal-core/1"))
+    if args.nu_onset:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nuonset/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"].removesuffix(
+                        "+nasal-core/1")+"+nasal-core/2"))
     if args.phrase_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-phraselevel/1",
                     phraseLevel=True)

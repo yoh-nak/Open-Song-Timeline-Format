@@ -36,6 +36,7 @@ python examples/sdk/offline-singing/check_long_falling_no.py settle-no --arrival
 python examples/sdk/offline-singing/check_medium_breath_tail.py medium-tail
 python examples/sdk/offline-singing/check_rest_close_tail.py close-rest
 python examples/sdk/offline-singing/check_unrounded_switch.py switch-ja
+python examples/sdk/offline-singing/check_nu_onset.py nu-entry
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -260,7 +261,16 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | compact-unrounded | ɯ | 8.24 → 7.39 |
 | extended | ɯ | 7.92 → 7.30 |
 
+[nu-entry · MIDI 76](check_nu_onset.py) · `--nasal-core --nasal-n-support --nu-onset` · `+nasal-core/2`
+
+| IPA | max Δ RMS · −10…30 ms · 10 ms (dB) |
+|---|---:|
+| Compact · ja · /nɯ/ → /nu/ | 3.94 → 2.93 |
+| Extended · es · /nu/ | 3.54 → 3.19 |
+
 ## ja
+
+同じノートの /n/ から高い /u/ に移るとき、基音を少し早く立ち上げる。/ɯ/ 自体には適用しない。表は母音の開始10 ms前から30 ms後までを10 msずつ区切った際の、隣り合う区間の最大音量差。MIDI 64の低声部は不変。再開用の状態は直前の鼻音を区別するため旧版と共有しない。nu-entry/compare.html の4組は聴感未評価。
 
 日本語とスペイン語の2声で「ぬ」を歌う。Compact は /ɯ/ に未対応で、厳格モードでは音声を出力しない。例の map.json はこのエンジンの日本語に限り /u/ で近似する。対応するシンガーに替えると元の /ɯ/ に戻り、スコアは変わらない。switch-ja/compare.html の6組は主旋律と二重唱。答え合わせでは key.json の mapping が近似と元の発音、残りは語尾補正の有無。聴感未評価。
 
@@ -318,6 +328,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Bring in the fundamental earlier for high /u/ following /n/ on the same note. Native /ɯ/ stays unchanged. Compare the largest adjacent RMS step across four 10 ms windows starting 10 ms before the vowel. MIDI 64 stays identical. The new checkpoint distinguishes the preceding nasal. Do not reuse older states. Four pairs in nu-entry/compare.html await listening.
+
 The Japanese and Spanish duet includes ぬ. Compact lacks /ɯ/ and strict mode produces no audio. The example map.json approximates it with /u/ only for Japanese on that engine. Switching to a supporting singer restores /ɯ/ without editing the score. Six unrated pairs in switch-ja/compare.html cover lead and duet. In key.json, mapping compares approximation with native pronunciation. The other trials compare the release setting.
 
 Retain resonance in high ni and nu before silence. Compare the drop across the last two 10 ms windows and the final 10 ms level of the air residual (subtract the noise-disabled render) relative to total output. MIDI 64 stays identical. Incremental synthesis after editing ni to nu matches a fresh render. Eight level-matched pairs in `close-rest/compare.html` await listening.
@@ -374,6 +386,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Se adelanta la fundamental de /u/ aguda tras /n/ en la misma nota. No se modifica /ɯ/. Se compara el mayor salto de nivel RMS entre cuatro ventanas consecutivas de 10 ms desde 10 ms antes de la vocal. MIDI 64 no cambia. El nuevo estado distingue la nasal anterior y no admite estados antiguos. Quedan cuatro pares por escuchar en nu-entry/compare.html.
+
 El dúo en japonés y español incluye ぬ. Compact no admite /ɯ/ y el modo estricto no produce audio. El ejemplo map.json aproxima /ɯ/ con /u/ solo en japonés para ese motor. Una voz compatible recupera /ɯ/ sin editar la partitura. En switch-ja/compare.html quedan seis pares de voz principal y dúo por escuchar. En key.json, mapping compara la aproximación con la pronunciación original. Los demás comparan el ajuste del final.
 
 Se conserva la resonancia de ni y nu agudos antes de la pausa. Se mide la caída entre las dos últimas ventanas de 10 ms y el nivel relativo del aire en la última, restando la señal sin ruido. MIDI 64 no cambia. Tras cambiar ni por nu, la síntesis parcial coincide con la completa. Quedan ocho pares con nivel igualado por escuchar en `close-rest/compare.html`.
@@ -429,6 +443,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+同一音符内从 /n/ 进入高音 /u/ 时提前引入基频，原生 /ɯ/ 保持不变。从元音前 10 ms 开始，比较四个连续 10 ms 窗口之间的最大相邻 RMS 电平差。MIDI 64 声部不变。新状态区分前面的鼻音，不复用旧状态。nu-entry/compare.html 中四组对比尚未听评。
 
 日语和西班牙语二重唱包含「ぬ」。Compact 不支持 /ɯ/，严格模式不输出音频。示例 map.json 仅为该引擎的日语用 /u/ 近似。切换至支持该音素的歌手后恢复 /ɯ/，无需改动原文件。switch-ja/compare.html 有六组主声部及二重唱对比，尚未听评。key.json 中的 mapping 比较近似与原发音，其余比较收尾处理。
 
