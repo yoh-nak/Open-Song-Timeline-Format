@@ -1342,6 +1342,48 @@ def _ease_rising_n_attack(audio, start, duration, rise):
         struct.pack_into("<h",audio,2*(start+k),round(v*10**(lift*w/20)))
 
 
+def _bend_i_body(audio, offset, start, stop, curve, midi, f1):
+    """Support a local level dip at a single linear pitch reversal."""
+    ms = RATE//1000
+    points = curve["points"]
+    if len(points)!=3 or curve["interpolation"]!="linear":
+        return
+    left,turn,right = points
+    if left["frame"]!=start or right["frame"]!=stop:
+        return
+    at = turn["frame"]-start
+    duration = stop-start
+    a,b,c = [p["value"] for p in points]
+    if (b-a)*(b-c)<=0 or min(at,duration-at)<=70*ms:
+        return
+    low,high = [440*2**((midi-69+v/100)/12) for v in (min(a,b,c),max(a,b,c))]
+    room = _ease((high/f1-.75)/.18)*_ease((1.17-low/f1)/.18)
+    room *= _ease((min(at,duration-at)-70*ms)/(25*ms))
+    if not room:
+        return
+    # Follow the slope between two shoulders. A decrescendo alone should
+    # not produce a lift. Read only this vowel, with no cross-gate state.
+    begin,end = 35*ms,duration-35*ms
+    def energy(center):
+        x = struct.unpack_from(f"<{30*ms}h",audio,2*(offset+center-15*ms))
+        return sum(v*v for v in x)
+    l,m,r = map(energy,(begin,at,end))
+    if min(l,m,r)<30*ms*100**2:
+        return
+    t = (at-begin)/(end-begin)
+    dip = 10*((1-t)*math.log10(l/m)+t*math.log10(r/m))
+    depth = room*min(.75,max(0.,dip-.2))*_ease((dip-.2)/.35)
+    if not depth:
+        return
+    x = struct.unpack_from(f"<{end-begin}h",audio,2*(offset+begin))
+    depth = min(depth,20*math.log10(32767/max(1,max(map(abs,x)))))
+    if depth<=0:
+        return
+    for k,v in enumerate(x,begin):
+        w = _ease((k-begin)/(at-begin))*_ease((end-k)/(end-at))
+        struct.pack_into("<h",audio,2*(offset+k),round(v*10**(depth*w/20)))
+
+
 def _recover_mi(audio, start, duration, attenuation, rest_weight):
     """Soften steep rises without reading across the /m/ boundary."""
     ms = RATE//1000
@@ -6028,6 +6070,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[z_elapsed_index] = z_advance
         if reentry_slide:
             history[reentry_index] = outgoing
+        if i_body and curve and caps.get("bendIBody"):
+            _bend_i_body(audio, start-origin, start, stop, curve, note["midi"], source[0])
         if brief_repeat:
             history[repeat_index] = out_room if repeat_out else 0
         if mora_link:
@@ -6202,6 +6246,8 @@ if __name__ == "__main__":
                         help="retain vocal level across sub-40 ms rests before m or n")
     parser.add_argument("--upper-no", action="store_true",
                         help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
+    parser.add_argument("--bend-i-body", action="store_true",
+                        help="ease a level dip at a single pitch reversal on i")
     parser.add_argument("--low-i-body", action="store_true",
                         help="rebalance sustained i where the fundamental meets the first formant")
     parser.add_argument("--upper-o", action="store_true",
@@ -6886,6 +6932,8 @@ if __name__ == "__main__":
         parser.error("--brief-overlap requires --short-vowels")
     if args.upper_no and not (args.upper_o and args.linked_no):
         parser.error("--upper-no requires --upper-o and --linked-no")
+    if args.bend_i_body and not args.low_i_body:
+        parser.error("--bend-i-body requires --low-i-body")
     if args.low_i_body and not args.glottal:
         parser.error("--low-i-body requires --glottal")
     if args.upper_o and not args.glottal:
@@ -7861,6 +7909,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
     if args.low_i_body:
         caps = dict(caps, engineId=caps["engineId"]+"-lowibody/1", lowIBody=True)
+    if args.bend_i_body:
+        caps = dict(caps, engineId=caps["engineId"]+"-bendibody/1", bendIBody=True)
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
     if args.gap_nasal_power:
