@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 3d00df81d · 子音中の変速と逆方向の音程移行
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で主旋律と低声部を逆方向に4半音動かし、子音中に100→200→100 BPMと変速。Windows Python 3.12.14。保存中のソースを読み込んだ初回失敗後に別出力で再実行。最初の変速を24 tick遅らせて両声部とも360フレーム延長。ホストは全曲合成、エンジン単体では編集前のフレーム115200から再開し全8声部の波形と状態が一致。匿名比較8組の聴感未評価。従来例の後続音素を省くと末尾1173〜1436フレームに差が出て、全て残すと一致。Cドライブ満杯のためEドライブを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_repeat_mi.py NEW_DIR --step -4` の音声を使い、先読み分だけ後続音素を残す区間合成を検査する。
+
 ### 2026-12-20 · develop · 261316c62 · 休符後と遅い /mi/ の反復
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で100 ms休符後の最初の音と低声部を保持。100 BPMのCompactで2、3回目の母音と子音の中央の差は −0.61→+0.98、−0.56→+1.03 dB。Windows Python 3.12.14で2設定の位相とノート編集後の差分合成、従来の200 BPM主旋律の再現、75〜250 BPMの36区間条件を確認。匿名比較4組は聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_repeat_mi.py NEW_DIR --slow` を基に、子音途中のテンポ変更と音程移行を組み合わせる。

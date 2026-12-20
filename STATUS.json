@@ -1,4 +1,12 @@
 {
+  "singingSlideMi": {
+    "branch": "develop",
+    "verifiedSource": "3d00df81df6d67bcaa0300c4fd938f4babad666a",
+    "scope": "examples/sdk/offline-singing/continuous.py --slide-mi-closure with --extend-mi-closure --nasal-slide, optional offline-singing/0.2 reference.",
+    "verified": "Windows Python 3.12.14 check_repeat_mi.py --step -4 and --step 4. Two profiles, four tempo edits, both stems 360 frames longer. Full host fallback matched fresh. Independent engine resume at 115200 matched all eight edited stems and checkpoints. Eight matched pairs. In-memory 28 interval cases, previous 100 and 200 BPM suffixes and invalid CLI checked.",
+    "limits": "Seven-phone truncation altered the last 1173 to 1436 frames inside declared lookahead. No listening, external DAW or realtime verification. E: staging against ec874bb3f because C: full.",
+    "next": "Compare bounded windows with declared lookahead plus complete crossing phones against full stems."
+  },
   "singingSlowMi": {
     "branch": "develop",
     "verifiedSource": "261316c6203d6c401e969199b397a39332ebe55d",

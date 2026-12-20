@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 3d00df81d · [Pitch slides across tempo boundaries](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 変速位置編集時のホスト全体合成とエンジン直接再開を別々に検証。既定音声・SDK・仕様の変更なし。
+
 2026-12-20 · 261316c62 · [Slower connected /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 100 msの休符後、低声部、従来の速い反復を照合。既定音声・SDK・仕様の変更なし。
 
 2026-12-20 · cabe13f0c · [Connected upper /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 2声で音素境界、再開位相、音程編集後の差分合成を検証。既定音声・SDK・仕様の変更なし。
