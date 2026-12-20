@@ -6,7 +6,7 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
-[SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · 配布検証中、未公開。
+[SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。

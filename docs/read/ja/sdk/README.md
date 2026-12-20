@@ -10,7 +10,7 @@
 
 [持続音と打音をオフラインで分ける](source-separation/README.md)
 
-正式版のSDK 1.1.26はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。
+正式版のSDK 1.1.27はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。
 
 [D4を伸ばしている間のMIDI操作を読む](../../../guides/ja/score.md#midi-messages) · [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 
@@ -28,7 +28,7 @@ SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と
 
 [機能別API構成とSDK 1.0への移行案](API_ARCHITECTURE.ja.md)
 
-[SDK 1.1.27 統合候補](../docs/releases/SDK-1.1.27.md)
+[SDK 1.1.27リリースノート](../docs/releases/SDK-1.1.27.md)
 
 [SDK 1.1.26リリースノート](../docs/releases/SDK-1.1.26.md)
 
@@ -40,7 +40,7 @@ SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と
 
 ## 利用を始める
 
-GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.26) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)
+GitHub Releasesのnpmアーカイブまたはwheelをダウンロードしてローカルに導入できます。 [GitHub リリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [TypeScript／JavaScript](typescript/README.md) · [Python](python/README.md)
 
 TypeScriptとPythonの両方で `.ostf` と `.ostfp` の読込、原本保持、素材参照の検査、範囲を限定した編集・保存・移行を提供します。アプリは `describeCapabilities` または `describe_capabilities` から具体的なofferと制限を取得できます。Validatorは実際に検査した範囲を、Converterは変換した対象と拒否理由を返します。[APIリファレンス](API_REFERENCE.md)・[開発者ガイド](DEVELOPER_GUIDE.ja.md)・[試験した範囲](../../../../sdk/SCOPE.json)
 

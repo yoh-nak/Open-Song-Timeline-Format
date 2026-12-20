@@ -38080,5 +38080,29 @@
     "ja": "SDK 1.1.20の最初の候補CIで、1.1.19の収録済みサイドチェイン試験を版番号の違いで拒否した。記録の版は保持し、互換範囲であれば原本、プリセット、素材、PCMを照合するよう修正した。隔離した1.1.20のwheelで公開済みのCLAPとVST3素材の再検証を通過した。",
     "es": "La primera ejecución candidata de SDK 1.1.20 rechazó las capturas de sidechain de 1.1.19 por la diferencia de versión. La comprobación conserva la versión registrada y verifica archivo, preset, medios y PCM para recibos compatibles. Las pruebas publicadas de CLAP y VST3 pasaron con el wheel 1.1.20 aislado.",
     "zh": "SDK 1.1.20 的首次候选检查因记录版本不同而拒绝了 1.1.19 的侧链录制。复验现保留原始记录版本，并对兼容记录校验归档、预设、素材及 PCM。已发布的 CLAP 和 VST3 素材在隔离安装的 1.1.20 wheel 中复验通过。"
+  },
+  "正式版のSDK 1.1.27はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": {
+    "en": "Install the stable SDK 1.1.27 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.",
+    "ja": "正式版のSDK 1.1.27はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。",
+    "es": "Instala la versión estable SDK 1.1.27 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.",
+    "zh": "可从 GitHub Releases 安装正式版 SDK 1.1.27。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。"
+  },
+  "SDK 1.1.27リリースノート": {
+    "en": "SDK 1.1.27 release notes",
+    "ja": "SDK 1.1.27リリースノート",
+    "es": "Notas de la versión SDK 1.1.27",
+    "zh": "SDK 1.1.27 发布说明"
+  },
+  "SDK 1.1.27 was released for OSTF 6.0.0. The nine stable operations retain their scope.": {
+    "en": "SDK 1.1.27 was released for OSTF 6.0.0. The nine stable operations retain their scope.",
+    "ja": "OSTF 6.0.0 対応の SDK 1.1.27 を正式公開しました。安定版の9操作の対象範囲は変わりません。",
+    "es": "Se publicó el SDK 1.1.27 para OSTF 6.0.0. Las nueve operaciones estables conservan su alcance.",
+    "zh": "适用于 OSTF 6.0.0 的 SDK 1.1.27 已正式发布。九项稳定操作的范围保持不变。"
+  },
+  "sdk-v1.1.27": {
+    "en": "sdk-v1.1.27",
+    "ja": "sdk-v1.1.27",
+    "es": "sdk-v1.1.27",
+    "zh": "sdk-v1.1.27"
   }
 }

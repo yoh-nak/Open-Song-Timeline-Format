@@ -10,7 +10,7 @@
 
 [离线分离持续音和打击音](source-separation/README.md)
 
-可从 GitHub Releases 安装正式版 SDK 1.1.26。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。
+可从 GitHub Releases 安装正式版 SDK 1.1.27。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。
 
 [读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
@@ -28,7 +28,7 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 
 [功能 API 分组与 SDK 1.0 迁移](API_ARCHITECTURE.ja.md)
 
-[SDK 1.1.27 集成候选版](../docs/releases/SDK-1.1.27.md)
+[SDK 1.1.27 发布说明](../docs/releases/SDK-1.1.27.md)
 
 [SDK 1.1.26 发布说明](../docs/releases/SDK-1.1.26.md)
 
@@ -42,7 +42,7 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 <a id="利用を始める"></a>
 ## 开始使用
 
-从 GitHub Releases 下载 npm 归档或 wheel 后可在本地安装。 [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.26) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
+从 GitHub Releases 下载 npm 归档或 wheel 后可在本地安装。 [GitHub 发布](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [TypeScript / JavaScript](typescript/README.md) · [Python](python/README.md)
 
 TypeScript 和 Python 都支持读取 `.ostf` 和 `.ostfp`、保留原始字节、检查素材引用，以及在限定范围内编辑、保存和迁移。通过 `describeCapabilities` 或 `describe_capabilities` 可查询具体操作及限制。验证器报告实际检查范围，转换器报告转换对象及拒绝原因。[API 参考](API_REFERENCE.md) · [开发指南](DEVELOPER_GUIDE.ja.md) · [已测试范围](../../../../sdk/SCOPE.json)
 

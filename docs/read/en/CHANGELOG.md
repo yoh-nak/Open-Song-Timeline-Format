@@ -6,7 +6,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../CHANGELOG.md)
 
 
-[SDK 1.1.27](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · distribution checks pending · no publication.
+[SDK 1.1.27](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 
 ## SDK 1.1.26

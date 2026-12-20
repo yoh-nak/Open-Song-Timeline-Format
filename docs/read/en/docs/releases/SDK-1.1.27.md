@@ -6,7 +6,9 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-This integrated candidate targets OSTF 6.0.0. The nine stable operations retain their scope.
+SDK 1.1.27 was released for OSTF 6.0.0. The nine stable operations retain their scope.
+
+[sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 Python and TypeScript can propose multi-measure rests and assess native restore requirements before opening an OSTFP. A successful assessment does not load a plug-in.
 

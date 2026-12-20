@@ -6,7 +6,9 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-Candidato integrado para OSTF 6.0.0. Se mantiene el alcance de las nueve operaciones estables.
+Se publicó el SDK 1.1.27 para OSTF 6.0.0. Las nueve operaciones estables conservan su alcance.
+
+[sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 Python y TypeScript proponen silencios de varios compases y comprueban los requisitos de restauración antes de abrir un OSTFP. La comprobación no carga el complemento.
 

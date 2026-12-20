@@ -6,7 +6,9 @@
 
 
 
-OSTF 6.0.0 向けの統合候補です。安定版の9操作は従来の範囲を維持します。
+OSTF 6.0.0 対応の SDK 1.1.27 を正式公開しました。安定版の9操作の対象範囲は変わりません。
+
+[sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 Python と TypeScript で長休符の候補を取得し、OSTFP を開く前に音源の復元条件を確認できます。確認だけでプラグインは起動しません。
 

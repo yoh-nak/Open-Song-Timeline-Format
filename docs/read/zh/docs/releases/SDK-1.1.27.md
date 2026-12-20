@@ -6,7 +6,9 @@
 
 
 
-此集成候选版适用于 OSTF 6.0.0，保留九项稳定操作的原有范围。
+适用于 OSTF 6.0.0 的 SDK 1.1.27 已正式发布。九项稳定操作的范围保持不变。
+
+[sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 Python 和 TypeScript 可建议多小节休止符，并在打开 OSTFP 前评估原生恢复条件。评估不会加载插件。
 
