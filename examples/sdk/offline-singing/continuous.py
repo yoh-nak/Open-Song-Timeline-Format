@@ -5314,6 +5314,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                 + (.4 - reduction[2])*w1)
             else:
                 sample = 3.4 * (y1 + .7*z1 + .4*w1)
+                if turn_lift and frame-start < turn_span+turn_return and caps.get("turnBalance"):
+                    # Both pole pairs have the same radius. At F0, compensate
+                    # the magnitude change only on the low branch. Preserve
+                    # its phase and state, and the upper formant contributions.
+                    angle = math.tau*hz/RATE
+                    real = (1+b)*math.cos(angle)
+                    imag = (1-b)*math.sin(angle)
+                    ratio = c*math.hypot(real-ta, imag)/(tc*math.hypot(real-a, imag))
+                    sample += 3.4*y1*(ratio-1.)
             if ni_in and ni_depth:
                 sample -= 3.4*.7*.34*ni_depth*z1*_ease((stop-1-frame)/(.012*RATE))
             if rounded_core and frame < stop:
@@ -6726,6 +6735,8 @@ if __name__ == "__main__":
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--phrase-level", action="store_true",
                         help="moderate strong and weak vowel bodies inside a phrase")
+    parser.add_argument("--turn-balance", action="store_true",
+                        help="compensate the F0 gain change during linked /ɯ/ pitch turns")
     parser.add_argument("--vowel-turn", action="store_true",
                         help="follow a fast rising bend into a turn on linked /nɯ/")
     parser.add_argument("--back-crossing", action="store_true",
@@ -6935,6 +6946,8 @@ if __name__ == "__main__":
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.phrase_level and not args.phrase_dynamics:
         parser.error("--phrase-level requires --phrase-dynamics")
+    if args.turn_balance and not args.vowel_turn:
+        parser.error("--turn-balance requires --vowel-turn")
     if args.vowel_turn and not args.unrounded_join:
         parser.error("--vowel-turn requires --unrounded-join")
     if args.back_crossing and not (args.unrounded_join and args.wide_n_descent and args.nasal_curve):
@@ -7637,6 +7650,8 @@ if __name__ == "__main__":
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
+    if args.turn_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-turnbalance/1", turnBalance=True)
     if args.vowel_turn:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelturn3/1", vowelTurn=True)
     if args.back_crossing:

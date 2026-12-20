@@ -52,6 +52,7 @@ python examples/sdk/offline-singing/check_duet_clock.py duet-clock
 python examples/sdk/offline-singing/check_slow_clock.py slow-clock
 python examples/sdk/offline-singing/check_vowel_turn.py vowel-turn
 python examples/sdk/offline-singing/check_vowel_crest.py vowel-crest
+python examples/sdk/offline-singing/check_turn_balance.py turn-balance
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -416,7 +417,18 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 32 | 1079 | −13.76 | −38.07 → −27.11 | −5.40 → −3.09 |
 | 40 | 1349 | −11.79 | −26.83 → −21.63 | −3.87 → −2.96 |
 
+[turn-balance · /nɯ/](check_turn_balance.py) · `--turn-balance` + `--vowel-turn` · `balance.json` · `turn-balance/compare.html`
+
+| MIDI | Δ RMS, 10–50 ms (dB) | Δ (H2–H6 / H1), 20 ms (dB) | crest abs Δ (cents) |
+|---:|---:|---:|---:|
+| 60 | -0.55 → +0.01 | +1.38 → +0.02 | 28.10 → 28.76 |
+| 62 | -0.24 → +0.12 | +0.81 → -0.18 | 50.55 → 49.44 |
+| 64 | +1.11 → +0.45 | -2.39 → -0.26 | 48.08 → 44.79 |
+| 65 | +0.96 → +0.13 | -2.75 → -0.51 | 56.92 → 50.30 |
+
 ## ja
+
+「みぬ」を移調し、共鳴追従のみ→基音の増幅率も補正、の順で比較。dBは追従なしとの差。第2〜第6倍音の合計パワーと基音の比を、振動位相に合わせた16 msのハン窓で測った。頂点は9 ms窓でPCM推定音高と振動位相を比較。MIDI 60では頂点の差が少し増えた。68は3条件のPCMが一致。低声部と二声の8組は未聴で、歌詞の聞き取りやすさは未評価。
 
 「ぬ」の低声部で母音の−65セントから上昇する速さを変える。基本周波数が第1フォルマントを上回るとき、共鳴の上昇を最長3 ms延ばす。補正幅は最大42 Hz、復帰は最長110 ms。次のピッチ点と母音終端の12 ms前までに戻し、戻り時間が8 ms以下なら補正しない。上表は16.85 msで折り返した場合の絶対差、下表は頂点と151フレーム後の符号付きの差。9 ms窓の推定音高から振動位相の音高を引いた値をセントで示す。同位相の正弦波は測定の参考。＋25の対照はPCM一致。音程幅6組と時刻8組は未聴。
 
@@ -504,6 +516,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Transpose /mi nɯ/. Compare resonance tracking alone → tracking with gain compensation. dB changes are relative to tracking off. A phase-referenced 16 ms Hann window compares summed H2–H6 power to H1. Crest errors compare 9 ms PCM estimates with glottal phase. MIDI 60 shows a small increase at the crest. All three PCM versions match at 68. Eight lower and duet pairs remain unrated, with lyric intelligibility untested.
+
 Vary the ascent from −65 cents on the lower /ɯ/. When F0 exceeds F1, extend the resonance rise by up to 3 ms. Lift is bounded at 42 Hz. Return within 110 ms, by the next pitch target and at least 12 ms before vowel end. No lift with 8 ms or less available. The first table gives absolute differences for a 16.85 ms ascent. The second gives signed deviations at the crest and 151 frames later. Values are 9 ms pitch estimates minus phase pitch in cents. The same-phase sine is a separate control. PCM matched at +25. Six depth and eight timing pairs are unrated.
 
 Sum rational time from the score origin and round once per endpoint. Rounding each half of the slowing nasal separately adds one frame to each voice. The table shows PCM pitch minus glottal phase pitch at the slowdown. Weak windows have no estimate. The check also covers pitch interpolation on the accelerating vowel. Two level-matched pairs compare nasal correction off and on for the same score, lead and duet, still unrated.
@@ -590,6 +604,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Se transpone /mi nɯ/. Seguimiento de resonancia → seguimiento con compensación de ganancia. Cambios en dB respecto a la señal sin seguimiento. Se compara la potencia de H2–H6 con H1 usando la fase y una ventana Hann de 16 ms. En el giro se compara el PCM de 9 ms con la fase glótica. La diferencia aumenta un poco en MIDI 60. PCM idéntico en 68. Ocho pares sin evaluar. No se ha comprobado la inteligibilidad.
+
 La /ɯ/ grave sube desde −65 cents. Si F0 supera F1, la resonancia sigue subiendo hasta 3 ms más. Ajuste máximo de 42 Hz, retorno en 110 ms como máximo, antes del siguiente objetivo y al menos 12 ms antes del final. No se aplica con 8 ms o menos. La primera tabla indica diferencias absolutas para 16,85 ms. La segunda muestra diferencias con signo en el giro y 151 muestras después. Se resta la altura de fase a la estimación de 9 ms en cents. La sinusoide de igual fase sirve de control. PCM idéntico a +25. Seis pares de amplitud y ocho de tiempo sin evaluar.
 
 Se suma el tiempo en fracciones desde el inicio y se redondea una vez por posición. Redondear por separado los tramos de la nasal añade una muestra en cada voz. La tabla muestra la diferencia entre la altura del PCM y la fase glótica al bajar el tempo. Weak indica una ventana sin estimación. Se comprobó la interpolación al acelerar en la vocal. Dos pares de la misma canción, voz principal y dúo, con y sin ajuste nasal, aún sin evaluar.
@@ -675,6 +691,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+将 /mi nɯ/ 移调。比较仅跟随共振峰→同时补偿增益。dB 以关闭跟随为基准。用相位同步的 16 ms Hann 窗比较第 2 至 6 次谐波总功率与基频功率。顶点采用 9 ms 窗估计与声门相位比较。MIDI 60 顶点偏差略增。68 的三种 PCM 相同。低声部与二重唱八组尚未听评，未验证歌词清晰度。
 
 低声部 /ɯ/ 从 −65 音分开始上升。基频超过第一共振峰时，共振上升最多延长 3 ms，最大提升 42 Hz。恢复时间最长 110 ms，不晚于下一个音高目标和元音结束前 12 ms。可用时间不超过 8 ms 时不补偿。首表是上升 16.85 ms 的绝对差，次表是顶点及其后 151 帧的有符号差。用 9 ms 窗估计的音高减去相位音高，单位为音分。同相位正弦波单独作为对照。+25 的 PCM 一致。六组幅度和八组时刻样本尚未听评。
 
