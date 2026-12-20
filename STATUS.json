@@ -1,5 +1,7 @@
 {
   "multiRestDelete04": {
+    "verifiedCommit": "58fd33e55901d3abac20c04c08570200327c17a2",
+    "receipt": "docs/releases/receipts/multi-rests-v0.4.0-rc.1.json",
     "branch": "develop",
     "base": "236ddc87b",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py with published Python SDK 1.1.27 on Windows AMD64 CPython 3.12.14. Verified tied, repeated and chord notes, two voices, protected dynamic, exact undo."
     ],
     "limits": "Single part. No DAW or rendering test. Earlier candidates retained.",
-    "next": "python tools/release_units.py multi-rests 0.4.0-rc.1"
+    "next": "Await separate approval for 0.4.0-rc.1. Reproduce with the receipt command."
   },
   "onsetRefinement": {
     "branch": "develop",
