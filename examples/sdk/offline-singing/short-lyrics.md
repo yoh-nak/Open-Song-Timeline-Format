@@ -46,6 +46,7 @@ python examples/sdk/offline-singing/check_wide_n_descent.py bend-n --curves
 python examples/sdk/offline-singing/check_unrounded_join.py back-join
 python examples/sdk/offline-singing/check_back_crossing.py back-crossing
 python examples/sdk/offline-singing/check_nasal_rate.py nasal-rate
+python examples/sdk/offline-singing/check_short_descent.py short-slide
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -351,9 +352,19 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 90.625 | 33.38 → 13.94 | 3.77 → 3.50 | -0.10 |
 | 100 | 32.43 → 17.56 | 2.89 → 2.35 | -0.08 |
 
+[short-slide · /nɯ/](check_short_descent.py) · `--back-crossing` · `-backcrossing3` · `slides.json`
+
+| /n/ ms | aligned max abs Δ (cents) | raw 9 ms estimated | raw 12 ms estimated | Δ RMS /n/ (dB) |
+|---:|---:|---:|---:|---:|
+| 30 | 31.05 → 23.44 | 4 → 4 / 5 | 2 → 1 / 5 | -0.06 |
+| 32.5 | 33.88 → 19.76 | 4 → 5 / 6 | 3 → 2 / 6 | -0.08 |
+| 35 | 29.38 → 15.77 | 6 → 7 / 7 | 4 → 4 / 7 | -0.10 |
+
 ## ja
 
-「ぬ」の子音が90 msを超えても、音程が下がる最初の90 msに補正をかける。短い子音では35〜40 msで徐々に有効になる。表は補正オフ→オンで、下降中の18窓におけるPCM推定音高と振動位相の音高の絶対差。旧版の保存状態は新しいエンジンIDで再利用しない。1 tick延長後は主旋律全体を再合成し低声部を再利用。nasal-rate/compare.html の4組は未聴。
+短い「ぬ」の下降を補正オフ→オンで比較。raw は元の音声で周期が検出できた点数。aligned はスコアの下降に合わせて時間軸を伸縮した12 ms窓での最大差で、独立した音程評価には使えない。正弦波でも手順を照合。35 msで子音の途中から再開したPCMも一致。short-slide/compare.html の主旋律と二声の計6組は未聴。
+
+「ぬ」の子音が90 msを超えても、音程が下がる最初の90 msに補正をかける。短い子音では25〜40 msで徐々に有効になる。表は補正オフ→オンで、下降中の18窓におけるPCM推定音高と振動位相の音高の絶対差。旧版の保存状態は新しいエンジンIDで再利用しない。1 tick延長後は主旋律全体を再合成し低声部を再利用。nasal-rate/compare.html の4組は未聴。
 
 「ぬ」の下降中に第2倍音が鼻音の第2フォルマントを通過するとき、共鳴が残る時間を短くする。表は鼻音開始37.5 ms後のPCM推定音高と振動位相から求めた音高の差。control は基音と第2倍音の比を固定した同じ下降、weak は周期が弱く推定を保留した窓。back-crossing/compare.html の主旋律と二重唱は聴感未評価。
 
@@ -429,7 +440,9 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
-For /n/ longer than 90 ms, retain correction during the first 90 ms of descent. Fade in the effect over durations of 35–40 ms. The table compares off to on for absolute PCM versus phase pitch differences in 18 windows. The new engine ID excludes older states. A one-tick extension renders the full lead and reuses the low stem. Four pairs in nasal-rate/compare.html await listening.
+Short descents, off → on. Raw counts detections on unmodified audio. Aligned reports the maximum residual after resampling 12 ms windows along the score glide, checked against a sine sweep. It cannot independently verify pitch. Resuming within the 35 ms nasal matched full PCM. Six lead and duet pairs in short-slide/compare.html remain unrated.
+
+For /n/ longer than 90 ms, retain correction during the first 90 ms of descent. Fade in the effect over durations of 25–40 ms. The table compares off to on for absolute PCM versus phase pitch differences in 18 windows. The new engine ID excludes older states. A one-tick extension renders the full lead and reuses the low stem. Four pairs in nasal-rate/compare.html await listening.
 
 Shorten the decay as the falling second harmonic crosses the second nasal formant before /ɯ/. At 37.5 ms into /n/, compare the PCM estimate with pitch from glottal phase. The control follows the same glide with a fixed harmonic ratio. Weak periodicity yields no estimate. Lead and duet pairs in back-crossing/compare.html await listening.
 
@@ -505,7 +518,9 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
-Si /n/ supera 90 ms, se corrigen los primeros 90 ms de descenso. El efecto entra gradualmente entre 35 y 40 ms de duración. La tabla compara la diferencia absoluta entre altura del PCM y fase en 18 ventanas sin y con ajuste. El nuevo ID excluye estados anteriores. Al añadir un tick se sintetiza toda la voz principal y se reutiliza la grave. Quedan cuatro pares por escuchar en nasal-rate/compare.html.
+Descensos breves sin y con ajuste. Raw cuenta detecciones en la señal original. Aligned mide el residuo máximo en ventanas de 12 ms remuestreadas según el descenso escrito, con control sinusoidal. No verifica la afinación de forma independiente. El PCM coincidió al reanudar dentro de la nasal de 35 ms. Seis pares de voz y dúo en short-slide/compare.html sin evaluar.
+
+Si /n/ supera 90 ms, se corrigen los primeros 90 ms de descenso. El efecto entra gradualmente entre 25 y 40 ms de duración. La tabla compara la diferencia absoluta entre altura del PCM y fase en 18 ventanas sin y con ajuste. El nuevo ID excluye estados anteriores. Al añadir un tick se sintetiza toda la voz principal y se reutiliza la grave. Quedan cuatro pares por escuchar en nasal-rate/compare.html.
 
 Se acorta la resonancia cuando el segundo armónico desciende y cruza el segundo formante nasal antes de /ɯ/. A los 37,5 ms de /n/ se compara la altura del PCM con la de la fase glótica. El control mantiene fija la relación entre los dos armónicos. Si la periodicidad es débil (weak), no se estima la altura. Faltan por escuchar la voz principal y el dúo en back-crossing/compare.html.
 
@@ -581,7 +596,9 @@ En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versió
 
 ## zh
 
-当 /n/ 超过 90 ms 时，仍在前 90 ms 下行期间进行补偿。时长为 35 至 40 ms 时逐渐启用。表中比较关闭与开启补偿时 18 个窗口内 PCM 估计音高与相位音高的绝对差。新引擎 ID 不复用旧状态。延长一个 tick 后重新合成整个主声部并复用低声部。nasal-rate/compare.html 四组尚未听评。
+短下行，补偿关→开。raw 为原音频检出周期的点数。aligned 按谱面下行曲线重采样，报告 12 ms 窗口内最大残差，并以正弦扫频核对，无法独立验证音准。在 35 ms 鼻音中间恢复合成，PCM 一致。short-slide/compare.html 中六组主唱和二重唱尚未听评。
+
+当 /n/ 超过 90 ms 时，仍在前 90 ms 下行期间进行补偿。时长为 25 至 40 ms 时逐渐启用。表中比较关闭与开启补偿时 18 个窗口内 PCM 估计音高与相位音高的绝对差。新引擎 ID 不复用旧状态。延长一个 tick 后重新合成整个主声部并复用低声部。nasal-rate/compare.html 四组尚未听评。
 
 第二谐波下行经过鼻音的第二共振峰时，缩短进入 /ɯ/ 前的共鸣衰减时间。表中比较 /n/ 开始后 37.5 ms 的 PCM 音高估计与声门相位音高。对照信号沿相同轨迹下行并保持谐波比例固定。周期性弱（weak）时不估计。back-crossing/compare.html 中主声部和二重唱尚未听评。
 

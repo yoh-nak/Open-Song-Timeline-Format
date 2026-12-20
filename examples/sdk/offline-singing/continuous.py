@@ -4442,14 +4442,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         back_in = unrounded and symbol == "ɯ" and history[core_index] == 2
         crossing_n = 0.
         if (caps.get("backCrossing") and back_out and descent_in
-                and approach > .035*RATE and not nasal_damping):
+                and approach > .025*RATE and not nasal_damping):
             # A falling second harmonic can leave F2 ringing after it passes.
             # Use the sounding endpoints, including the authored arrival bend.
             arrival_hz = 440*2**((note["midi"]-69+history[arrival_index]/100)/12)
             departure_hz = arrival_hz*2**(history[-1]/1200)
             # Scale in across short slides. A longer nasal can sustain after
             # the 90 ms glide, so taper at the glide boundary in both cases.
-            crossing_n = (_ease((approach-.035*RATE)/(.005*RATE))*descent_in
+            crossing_n = (_ease((approach-.025*RATE)/(.015*RATE))*descent_in
                           *_ease((2*departure_hz-source[1])/300.)
                           *_ease((source[1]-2*arrival_hz)/300.))
         ni_lead = 0
@@ -7594,7 +7594,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.back_crossing:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing2/1", backCrossing=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing3/1", backCrossing=True)
     if args.wide_n_descent:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widendescent/1", wideNDescent=True)
     if args.nu_release:

@@ -75,7 +75,7 @@ def verify(root):
         ref, x, first = previous(old, 0)
         job, y, second = previous(new, 0)
         assert {k for k in ref if ref[k] != job[k]} == {"capabilities", "requestId"}
-        assert "-backcrossing2" in job["capabilities"]["engineId"]
+        assert "-backcrossing3" in job["capabilities"]["engineId"]
         assert ref["capabilities"]["timing"] == job["capabilities"]["timing"]
         assert [i for i,(a,b) in enumerate(zip(first, second, strict=True)) if a != b] == [23]
         start = 160200-ticks*30
