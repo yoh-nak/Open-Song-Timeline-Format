@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · f5e0e233d · 複数声部の休符後の発音を一括調整
+
+[実測値と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。主旋律共通・下声2設定で各声部2箇所を選択。201735フレームの同時発音と別時刻の発音、個別処理、各90 ms再開、ミックス、逆順指定、下声のみ、手順書の選択例を照合。単一処理2モードは変更前の音声・記録と一致。重複・別箇所・別音源・古い結果を拒否。推定音程差最大0.043セント。全体4組と抜粋4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_restart_batch.py NEW_DIR` で主旋律 /i/ の残差−1.343 dBとピーク余裕を調べる。
+
 ### 2026-12-21 · develop · 8abe222bc · 休符後の持続音の音量
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--contour で連続音より強い状態が続く場合の減衰を延長。10〜25 msの平均絶対差は前回の36条件で0.301→0.072 dB、9音高の54条件で0.396→0.108 dB。最大残差0.419 dB。MIDI 68の二声2設定で推定音程差最大0.059セント、90 ms再開一致。両CLIモードと音量不足時の延長抑制を確認。全体4組と抜粋4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_restart_contour.py NEW_DIR` から複数箇所の選択と声部ごとの再開を試す。

@@ -1,4 +1,12 @@
 {
+  "singingRestartBatch": {
+    "branch": "develop",
+    "verifiedSource": "f5e0e233d33b79e91d32656c7257ccca078b42c5",
+    "scope": "examples/sdk/offline-singing/restart_host.py batch and check_restart_batch.py, optional offline-singing/0.2 host",
+    "verified": "Windows Python 3.12.14. Two targets per voice, two lower profiles with the same lead. Per-target and 90 ms resume parity, exact mix, simultaneous frame 201735, reversed CLI order, lower-only selection, documented subset and rejection checks. Legacy single-target CLI modes retained matching outputs via apply. Four full and four excerpt pairs.",
+    "limits": "One trusted comparison render per target. Lead i remains 1.343 dB below joined onset. No listener ratings, real DAW or live tests. E staging.",
+    "next": "Evaluate safe gain recovery on weaker high-register restarts with peak headroom and voiced-body measurements."
+  },
   "singingRestartContour": {
     "branch": "develop",
     "verifiedSource": "8abe222bc26e2534c2bbbc651efb52bc800d80f5",

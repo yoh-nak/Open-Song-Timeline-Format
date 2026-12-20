@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · f5e0e233d · [Batch restart matching](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 host CLI. One independent reference per voice/event pair. Validates selections before writing, retains single-target reports and existing engine protocol. No SDK API or format change.
+
 2026-12-21 · 8abe222bc · [Restart contour](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 host CLI. Requires both onset windows from the same engine and the original gate duration for resumed matching. No SDK API, protocol or default output change.
 
 2026-12-21 · 278463fcb · [Restart comparison host](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 host. Requires exact source and comparison renders with matching capabilities. No SDK API, normative format, engine or checkpoint changes.
