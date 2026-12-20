@@ -69,13 +69,13 @@ def levels(pcm, offset):
 
 def check_limits():
     from continuous import _lift_linked_i
-    for ms in (99, 100, 101, 110, 120):
+    for ms in (65, 70, 71, 80, 99, 100, 101, 110, 120):
         length = ms*48
         for early, body in ((4000, 12000), (0, 12000), (4000, 4000), (4000, 32500)):
             raw = struct.pack("<h", early)*1440+struct.pack("<h", body)*(length-1440)
             data = bytearray(raw)
             _lift_linked_i(data, 0, length)
-            assert (raw != data) == (ms > 100 and early == 4000 and body == 12000)
+            assert (raw != data) == (ms > 70 and early == 4000 and body == 12000)
             assert raw[:2] == data[:2] and raw[2*4319:] == data[2*4319:]
 
 
@@ -91,7 +91,7 @@ def verify(root):
         job, y, second = previous(new, 1)
         check_endpoints(job)
         assert {k for k in ref if ref[k] != job[k]} == {"capabilities", "requestId"}
-        assert "-linkedi-" in job["capabilities"]["engineId"]
+        assert "-linkedi2-" in job["capabilities"]["engineId"]
         left, right = job["phonemes"][23:25]
         assert left["symbol"] == "ɯ" and right["symbol"] == args[0]
         assert right["startFrame"] == 177911 == left["endFrame"]+15*args[2]

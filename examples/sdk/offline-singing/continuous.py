@@ -924,23 +924,26 @@ def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
 def _lift_linked_i(audio, start, length):
     """Support a weak /i/ entry without altering its pitch or next gate."""
     ms = RATE//1000
-    if length < 100*ms:
+    if length <= 70*ms:
         return
-    span = 90*ms
+    # Leave room for consonant closure. The late reference must not
+    # include the release, even for a vowel shorter than 100 ms.
+    span = min(90*ms, length-15*ms)
+    body_end = min(85*ms, length-20*ms)
     x = struct.unpack_from(f"<{span}h", audio, start*2)
     early = sum(v*v for v in x[10*ms:30*ms])
-    body = sum(v*v for v in x[65*ms:85*ms])
+    body = sum(v*v for v in x[body_end-20*ms:body_end])
     if early < 20*ms*100**2 or body <= early:
         return
     deficit = 10*math.log10(body/early)-.75
     if deficit <= 0:
         return
     limit = 20*math.log10(32000/max(map(abs, x)))
-    gain = min(3.5, deficit, limit)*_ease(deficit)*_ease((length-100*ms)/(20*ms))
+    gain = min(3.5, deficit, limit)*_ease(deficit)*_ease((length-70*ms)/(40*ms))
     if gain <= 0:
         return
     for i, value in enumerate(x):
-        weight = _ease(i/(10*ms))*_ease((span-1-i)/(75*ms))
+        weight = _ease(i/(10*ms))*_ease((span-1-i)/(span-15*ms))
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(gain*weight/20)))
 
 
@@ -7696,7 +7699,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.linked_i:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedi/1", linkedI=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedi2/1", linkedI=True)
     if args.turn_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-turnbalance2/1", turnBalance=True)
     if args.vowel_turn:
