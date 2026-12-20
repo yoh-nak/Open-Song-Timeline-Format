@@ -1,4 +1,12 @@
 {
+  "singingRepeatMi": {
+    "branch": "develop",
+    "verifiedSource": "cabe13f0cfe8d0b6952d80fbc15d9467124a1f6e",
+    "scope": "examples/sdk/offline-singing/continuous.py --brief-mi-closure, opt-in offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_repeat_mi.py at 100/200/120 BPM. Two profiles, lead and duet, two note edits resumed at 115200 vs fresh stems and mix, exact phase and checkpoints, four matched pairs. Additional in-memory suffix probes at 100/125/150/200/250 BPM across both voices and profiles. Invalid CLI and final capability checks passed.",
+    "limits": "Compact at 100 BPM still has a stronger /m/. Listening, third-party DAWs and realtime unverified. E: staging against dd5da7616 because C: full.",
+    "next": "Compare slow /mi/ articulation and isolated short /mi/ after a rest with the connected sequence."
+  },
   "singingBentI": {
     "branch": "develop",
     "verifiedSource": "e2576438c4b3f9c3feb06586b7bf292dfc528f8c",

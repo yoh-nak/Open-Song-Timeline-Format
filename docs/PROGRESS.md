@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · cabe13f0c · 短い /mi/ の反復
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の主旋律で短い /i/ に先行する /m/ の中央を減衰。Windows Python 3.12.14。200 BPM の Compact で母音と子音の中央の差は −1.31→+1.61、−1.32→+1.60 dB。2設定で対象外と低声部の波形、位相、途中再開、ノート編集後の全体合成との一致を確認。先読み下限を155 msに設定し、検証時の設定との一致を再確認。別途5テンポの区間試験で100 BPMのCompactは約−0.8 dB。匿名比較4組の聴感未評価。Cドライブ満杯のためEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_repeat_mi.py NEW_DIR` を基に遅い反復と休符後を比較する。
+
 ### 2026-12-20 · develop · e2576438c · /i/ のベンド折り返し
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で3点の線形ピッチカーブを検証。Windows Python 3.12.14 で5半音下行の局所的な落ち込みは Extended 0.90→0.25 dB、Compact 0.97→0.28 dB。全6条件の音程と再開状態、短い母音3回の波形、ベンド編集2件と全体合成、匿名比較4組を照合。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bent_i.py NEW_DIR` を基に短い /mi/ の反復を複数テンポで比較する。
