@@ -24,7 +24,7 @@ class TestExchange(unittest.TestCase):
         cls.wav = cls.folder/"mix.wav"
         cls.score = cls.folder/"guide.ostf"
         cls.req = load(cls.folder/"request.json")
-        cls.report = analyze(cls.req, cls.wav, cls.worker, cls.score)
+        cls.report = analyze(cls.req, cls.wav, cls.worker, cls.score, block_frames=317)
 
     def test_reference(self):
         rows = self.report["observations"]

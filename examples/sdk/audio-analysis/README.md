@@ -1,13 +1,15 @@
-# Audio Analysis · audio-analysis/1
+# Audio Analysis · audio-analysis/1 + audio-analysis/2
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 
 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Contract · JSON](contract-v1.json) · [Host · Python](analysis.py) · [Fixture](fixture.py) · [Comparison](evaluate.py) · [Tests](test_exchange.py) · [Scope](FEATURES.tsv)
+[v1 · JSON](contract-v1.json) · [v2 · JSON](contract-v2.json) · [Block tests](test_blocks.py) · [Host · Python](analysis.py) · [Fixture](fixture.py) · [Comparison](evaluate.py) · [Tests](test_exchange.py) · [Scope](FEATURES.tsv)
 
 <a id="ja"></a>
 ## 日本語
+
+長い区間には audio-analysis/2 と予算を明示します。既定は従来どおり192,000フレームです。下図の境界で打音を1回検出し、20 ms後の再検出を抑えます。読み込み単位を変えても音高窓、直前の音量、発音間隔を維持します。ラウドネスは同じ区間を別途連続測定します。別の依頼には状態を引き継ぎません。元ファイルの複製と結果はメモリを使います。
 
 このリポジトリのPython SDKとPortable DSPを一緒に使うオフライン参照例です。スコアの形式や既存の解析APIは変更しません。下の手順では4秒のミックスから音高、発音位置、テンポ、音量を測り、選んだ4件を確認用の編集レイヤーに渡します。各コマンドは新しいファイルに書きます。提案を確認し、承認する場合だけ表示されたダイジェストを適用時に指定します。元音声とスコアは変更しません。音声の書き出しやスコアへの反映は別の操作です。
 
@@ -18,6 +20,8 @@ PCM16/24のモノとステレオに対応します。WAV全体のSHA-256と、�
 <a id="en"></a>
 ## English
 
+Select audio-analysis/2 and raise the budget for longer selections. The default stays at 192,000 frames. At the boundary below one attack survives and the repeat 20 ms later is suppressed. Reads preserve pitch windows, previous RMS and attack intervals. Loudness uses a separate continuous pass. Separate requests reset state. The source snapshot and results still consume memory.
+
 This offline repository example combines the Python SDK and Portable DSP. Existing APIs and score formats stay unchanged. Measure pitch, attacks, tempo and integrated loudness in a four-second mix. Review the proposed edits before supplying the printed proposal digest. Each command creates a fresh file. Application writes a separate guide layer. Rendering and score adoption remain separate host actions.
 
 Use mono or stereo PCM16/24. The WAV hash covers the entire file. The PCM hash covers only the processed interleaved float32 prefix. Intervals are zero-based, end-exclusive original frames. An unavailable estimate carries a reason. Unanalyzed spans are separate per metric, including loudness at 24 kHz. With a score and explicit Source Tick for frame zero, the SDK maps frames to exact fractions using global PPQ and written tempos. Estimated BPM never drives mapping. No stretch, unfolded repeats or performance clock.
@@ -26,6 +30,8 @@ Pitch confidence measures periodicity. Tempo confidence counts the fraction of a
 
 <a id="es"></a>
 ## Español
+
+Para ampliar el intervalo, elija audio-analysis/2 y aumente el límite predeterminado de 192 000 fotogramas. En el límite ilustrado se detecta un ataque y se descarta la repetición 20 ms después. Las lecturas conservan las ventanas de tono, el RMS anterior y los intervalos. La sonoridad usa otra pasada continua. Cada solicitud reinicia el estado. La copia y los resultados ocupan memoria.
 
 Este ejemplo local combina el SDK Python y Portable DSP sin cambiar el formato de la partitura ni las API existentes. Mide altura, ataques, tempo y sonoridad de una mezcla de cuatro segundos. Revisa las propuestas antes de indicar su resumen de aprobación. Cada comando crea un archivo nuevo. Aplicar crea una capa de guías separada. El audio original y la partitura se conservan.
 
@@ -36,6 +42,8 @@ La confianza indica periodicidad o proporción de intervalos dentro del 5% de la
 <a id="zh"></a>
 ## 简体中文
 
+长区间请指定 audio-analysis/2 并提高默认的 192,000 帧预算。下图中边界处只检测到一次起音，20 ms 后的重复被抑制。跨块保留音高窗口、前一段 RMS 和起音间隔。响度另做一次连续测量。新的请求会重置状态。源文件快照和结果仍占用内存。
+
 此离线示例结合 Python SDK 和 Portable DSP，不改变现有 API 或曲谱格式。测量四秒混音中的音高、起音、速度和响度。检查提案后再提供对应摘要。每条命令新建文件，应用只生成独立的编辑参考层。原始音频与曲谱不变，渲染和写入曲谱由宿主另行处理。
 
 支持单声道和立体声 PCM16/24。分别标识整个 WAV 和实际处理的交错 float32 PCM。区间从原始音频第零帧开始计数，不含结束帧。无法估计的结果和未分析区间分别记录原因。24 kHz 不支持响度。提供曲谱及第零帧的 Source Tick 后，SDK 使用全局 PPQ 和谱面速度计算精确分数。不会使用估计速度，也不展开重复或进行时间拉伸。
@@ -45,13 +53,13 @@ La confianza indica periodicidad o proporción de intervalos dentro del 5% de la
 ## Exchange · Python 3.11+ · C++17
 
 ```text
-request(wav, *, start=0, end=None, channel=0, budget=192000, score=None, origin=None) -> dict
-analyze(req, wav, worker, score=None) -> dict
+request(wav, *, start=0, end=None, channel=0, budget=192000, score=None, origin=None, contract="audio-analysis/1") -> dict
+analyze(req, wav, worker, score=None, *, block_frames=4096) -> dict
 propose(result, ids, target_lufs=-18) -> dict
 apply(result, proposal, approval, wav, worker, score=None) -> dict
 compare(a, b) -> list[dict]
 
-WAV <= 64 MiB   score <= 1000000 B   channel 0..1   budget 1..192000 frames
+WAV <= 64 MiB   score <= 1000000 B   channel 0..1   budget 1..192000 (v1) / 1..1920000 (v2) frames
                  24000 Hz    44100 Hz    48000 Hz
 pitch / onset / tempo   +           +           +
 integrated loudness     -           +           +
@@ -78,8 +86,27 @@ python analysis.py --output edits.json propose result.json pitch@8192-10240 onse
 python analysis.py --output guides.json apply result.json edits.json take/mix.wav ./meter --score take/guide.ostf --approved-sha256 APPROVED_DIGEST
 python analysis.py --output second.json analyze take/request.json take/mix.wav ./meter --score take/guide.ostf
 python analysis.py --output delta.json compare result.json second.json
-OSTF_LOUDNESS_EXE=./meter python -m unittest test_exchange
+OSTF_LOUDNESS_EXE=./meter python -m unittest test_exchange test_blocks
 ```
+
+## Block continuity · Windows x64 · test_long_selection
+
+```text
+48 kHz     start 37             192037    192997          216037      240054
+read A     [ 192000 frames      )[ 48017 frames                       )
+read B     [317)[317)...        |          |                |         )
+onset                           +          x (20 ms)        +
+tempo      9 attacks, 8 intervals of 24000 frames, 120 BPM
+```
+
+```sh
+python analysis.py --output longer.json request mix.wav --contract audio-analysis/2 --budget 1920000
+python analysis.py --output odd.json analyze longer.json mix.wav ./meter --block-frames 317
+python analysis.py --output wide.json analyze longer.json mix.wav ./meter --block-frames 192000
+python analysis.py --output delta.json compare odd.json wide.json
+```
+
+`block_frames` ∈ [1, 192000] controls the feature reader only. Invalid sizes and excess budgets raise ValueError. Use the same contract for all stages. Re-run from the source when changing versions. No digest or approval transfers between versions.
 
 ## Shared renders · 48 kHz fixture
 

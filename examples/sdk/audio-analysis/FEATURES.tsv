@@ -2,3 +2,4 @@ Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (n
 Common input and measurement	Reference example	audio-analysis/1 JSON, no SDK export	Windows x64	Python 3.12 and Portable DSP v1 worker, 24 kHz partial and 44.1/48 kHz offline	Preview, no DAW	analysis.py
 Guide proposal and replay	Reference example	audio-analysis/1 proposal and guide-layer, no Tools operation	Windows x64	CLI and tests, source-preserving guide output	Preview, no score or PCM mutation	test_exchange.py
 Aligned material	Reference example	audio-analysis-fixture/1, no ABI	Windows x64	Repository PCM16 pitch, HPSS and internal singing examples	Synthetic only	evaluate.py
+Continuous block analysis	Reference example	audio-analysis/2 JSON, no SDK export	Windows x64	Python 3.12, offline worker, 1 to 192000 frames per feature read	Preview, independent requests reset state	test_blocks.py

@@ -21,6 +21,8 @@ from portable_dsp_loudness_wav import measure_wav
 VERSION = "audio-analysis/1"
 WINDOW = 2048
 LIMIT = 192000
+EXTENDED = "audio-analysis/2"
+BUDGETS = {VERSION: LIMIT, EXTENDED: 1920000}
 CONFIG = {
     "pitch": dict(method=ENGINE, window=WINDOW, hop=WINDOW, minHz=100, maxHz=900,
                   cmndThreshold=PERIODICITY_THRESHOLD, rmsFloor=RMS_FLOOR),
@@ -56,7 +58,7 @@ def bounded(path, size):
     return content
 
 
-def request(wav, *, start=0, end=None, channel=0, budget=LIMIT, score=None, origin=None):
+def request(wav, *, start=0, end=None, channel=0, budget=LIMIT, score=None, origin=None, contract=VERSION):
     """Bind exact file bytes and an optional unwarped frame-zero placement."""
     if (score is None) != (origin is None):
         raise ValueError("Supply both score and frame-zero Source Tick, or neither")
@@ -71,7 +73,9 @@ def request(wav, *, start=0, end=None, channel=0, budget=LIMIT, score=None, orig
     integer(start, 0, total-1)
     end = total if end is None else integer(end, start+1, total)
     integer(channel, 0, channels-1)
-    integer(budget, 1, LIMIT)
+    if contract not in BUDGETS:
+        raise ValueError("Unsupported profile")
+    integer(budget, 1, BUDGETS[contract])
     mapping = None
     if score is not None:
         data = bounded(score, 1000000)
@@ -81,7 +85,7 @@ def request(wav, *, start=0, end=None, channel=0, budget=LIMIT, score=None, orig
         mapping = dict(scoreSha256=sha(data), frameZeroSourceTick=origin, ppq=core["ppq"],
                        tempoChanges=core["timeline"]["tempoChanges"], mode="written-unwarped",
                        rounding="none", sourceTickUnit="global-PPQ")
-    return dict(contract=VERSION, stage="request", source=dict(wavSha256=sha(source),
+    return dict(contract=contract, stage="request", source=dict(wavSha256=sha(source),
                 frames=total, sampleRateHz=rate, sampleBits=width*8, layout=["M"] if channels == 1 else ["L","R"]),
                 requested=[start, end], selectedChannel=channel, frameBudget=budget,
                 conditions=deepcopy(CONFIG), mapping=mapping)
@@ -92,19 +96,52 @@ def observe(kind, first, last, value, evidence, reason=None, confidence=None):
                 unit=UNITS[kind], evidence=evidence, confidence=confidence, unavailable=reason)
 
 
-def rhythm(samples, start, hz):
+class _Windows:
+    """Anchor consecutive full windows at the selection start, across arbitrary reads."""
+
+    def __init__(self, start, size):
+        self.frame = start
+        self.size = size
+        self.pending = []
+
+    def feed(self, samples):
+        self.pending.extend(samples)
+        used = 0
+        while used + self.size <= len(self.pending):
+            yield self.frame, self.pending[used:used+self.size]
+            self.frame += self.size
+            used += self.size
+        del self.pending[:used]
+
+
+def _features(blocks, start, hz, channel, channels, digest):
     rule = CONFIG["onset"]
     step = hz*rule["hopMs"]//1000
-    hits = []
+    pitch = _Windows(start, WINDOW)
+    energy = _Windows(start, step)
+    events, hits = [], []
     previous = None
-    for i in range(0, len(samples)-step+1, step):
-        rms = math.sqrt(sum(v*v for v in samples[i:i+step])/step)
-        if (previous is not None and rms >= rule["floor"] and rms > previous*rule["ratio"]
-                and (not hits or start+i-hits[-1]["value"] >= hz*rule["holdMs"]//1000)):
-            hits.append(observe("onset", start+i-step, start+i+step, start+i,
-                                dict(previousRms=previous, currentRms=rms, resolutionFrames=step)))
-        previous = rms
-    return hits
+    for block in blocks:
+        samples = block[channel::channels]
+        if sys.byteorder == "big":
+            block.byteswap()
+        digest.update(block)
+        for frame, window in pitch.feed(samples):
+            item = analyze_pcm_window(window, sample_rate_hz=hz, channel=channel,
+                                      start_frame=frame, min_hz=CONFIG["pitch"]["minHz"],
+                                      max_hz=CONFIG["pitch"]["maxHz"])
+            periodicity = item["periodicity"]
+            quality = None if periodicity is None else dict(metric="one-minus-CMND", score=periodicity)
+            events.append(observe("pitch", frame, frame+WINDOW, item["pitchHz"],
+                                  dict(rms=item["rms"], periodicity=periodicity), item["reason"], quality))
+        for frame, window in energy.feed(samples):
+            rms = math.sqrt(sum(v*v for v in window)/step)
+            if (previous is not None and rms >= rule["floor"] and rms > previous*rule["ratio"]
+                    and (not hits or frame-hits[-1]["value"] >= hz*rule["holdMs"]//1000)):
+                hits.append(observe("onset", frame-step, frame+step, frame,
+                                    dict(previousRms=previous, currentRms=rms, resolutionFrames=step)))
+            previous = rms
+    return events, hits
 
 
 def tempo(hits, first, last, hz):
@@ -151,8 +188,8 @@ def coverage_for(start, end, n, hz):
 def validate(result):
     """Check exchange invariants before comparison or review. Apply additionally replays PCM."""
     req = result["request"]
-    if (result["stage"] != "analysis" or result["contract"] != VERSION or
-            req["stage"] != "request" or req["contract"] != VERSION or
+    if (result["stage"] != "analysis" or result["contract"] != req["contract"] or
+            req["stage"] != "request" or req["contract"] not in BUDGETS or
             identity(req["conditions"]) != identity(CONFIG)):
         raise ValueError("Unsupported profile")
     source = req["source"]
@@ -164,7 +201,7 @@ def validate(result):
     start, end = req["requested"]
     integer(start, 0, source["frames"]-1)
     integer(end, start+1, source["frames"])
-    n = min(end-start, integer(req["frameBudget"], 1, LIMIT))
+    n = min(end-start, integer(req["frameBudget"], 1, BUDGETS[req["contract"]]))
     if result["processed"] != [start,start+n] or result["coverage"] != coverage_for(start,end,n,rate):
         raise ValueError("Inconsistent coverage")
     if (result["sourceTicks"] is None) != (req["mapping"] is None):
@@ -205,9 +242,10 @@ def validate(result):
                     raise ValueError("Missing Source Tick")
 
 
-def analyze(req, wav, worker, score=None):
+def analyze(req, wav, worker, score=None, *, block_frames=4096):
     """Use a private snapshot for all engines, returning a JSON-only result."""
     start, end = req["requested"]
+    integer(block_frames, 1, LIMIT)
     channel = req["selectedChannel"]
     binding = req["mapping"]
     origin = binding["frameZeroSourceTick"] if binding is not None else None
@@ -219,19 +257,15 @@ def analyze(req, wav, worker, score=None):
             core = Path(folder) / "core.ostf"
             core.write_bytes(bounded(score, 1000000))
         fresh = request(snapshot, start=start, end=end, channel=channel, budget=req["frameBudget"],
-                        score=core, origin=origin)
+                        score=core, origin=origin, contract=req["contract"])
         if identity(req) != identity(fresh):
             raise ValueError("Stale source, score or unsupported request")
         n = min(req["frameBudget"], end-start)
         with _open_pcm_wav(snapshot, (2, 3)) as (w, width, channels, hz):
             w.setpos(start)
-            samples = []
             digest = hashlib.sha256()
-            for block in _read_pcm_blocks(w, n, width, channels, 4096):
-                samples.extend(block[channel::channels])
-                if sys.byteorder == "big":
-                    block.byteswap()
-                digest.update(block)
+            blocks = _read_pcm_blocks(w, n, width, channels, block_frames)
+            events, hits = _features(blocks, start, hz, channel, channels, digest)
         meter = None
         if hz != 24000:
             meter = measure_wav(snapshot, worker, report=True, start_frame=start, frame_count=n)
@@ -241,16 +275,6 @@ def analyze(req, wav, worker, score=None):
 
     coverage = coverage_for(start, end, n, hz)
     covered = {k:v["analyzed"][1]-start for k,v in coverage.items()}
-    events = []
-    for i in range(0, covered["pitch"], WINDOW):
-        item = analyze_pcm_window(samples[i:i+WINDOW], sample_rate_hz=hz, channel=channel,
-                                  start_frame=start+i, min_hz=CONFIG["pitch"]["minHz"],
-                                  max_hz=CONFIG["pitch"]["maxHz"])
-        periodicity = item["periodicity"]
-        quality = None if periodicity is None else dict(metric="one-minus-CMND", score=periodicity)
-        events.append(observe("pitch", start+i, start+i+WINDOW, item["pitchHz"],
-                              dict(rms=item["rms"], periodicity=periodicity), item["reason"], quality))
-    hits = rhythm(samples, start, hz)
     events.extend(hits)
     if covered["tempo"]:
         events.append(tempo(hits, start, start+covered["tempo"], hz))
@@ -274,7 +298,7 @@ def analyze(req, wav, worker, score=None):
         if duration is not None and int(positions[-1].numerator) > duration * int(positions[-1].denominator):
             raise ValueError("Selection exceeds authored score duration")
         ticks = {str(f): [p.numerator, p.denominator] for f,p in zip(frames, positions, strict=True)}
-    return dict(contract=VERSION, stage="analysis", request=fresh, processed=[start, start+n],
+    return dict(contract=fresh["contract"], stage="analysis", request=fresh, processed=[start, start+n],
                 pcmF32LeSha256=digest.hexdigest(), coverage=coverage,
                 observations=events, sourceTicks=ticks)
 
@@ -303,7 +327,7 @@ def propose(result, ids, target_lufs=-18):
         else:
             raise ValueError("Unknown observation kind")
         edits.append(dict(observation=key, frames=event["frames"].copy(), **action))
-    return dict(contract=VERSION, stage="proposal", analysisSha256=identity(result),
+    return dict(contract=result["contract"], stage="proposal", analysisSha256=identity(result),
                 targetLufs=target_lufs, edits=edits)
 
 
@@ -318,7 +342,7 @@ def apply(result, proposal, approval, wav, worker, score=None):
     checked = propose(current, ids, proposal["targetLufs"])
     if identity(checked) != approval:
         raise ValueError("Proposal does not match fresh measurements")
-    return dict(contract=VERSION, stage="guide-layer", approvedProposalSha256=approval,
+    return dict(contract=current["contract"], stage="guide-layer", approvedProposalSha256=approval,
                 request=current["request"], analysisSha256=identity(current),
                 sourceTicks=current["sourceTicks"], edits=checked["edits"])
 
@@ -356,6 +380,7 @@ def main():
     modes = cli.add_subparsers(dest="mode", required=True)
     analyze_cmd = modes.add_parser("analyze")
     analyze_cmd.add_argument("request")
+    analyze_cmd.add_argument("--block-frames", type=int, default=4096)
     propose_cmd = modes.add_parser("propose")
     propose_cmd.add_argument("analysis")
     propose_cmd.add_argument("ids", nargs="+")
@@ -372,6 +397,7 @@ def main():
     request_cmd.add_argument("--end", type=int)
     request_cmd.add_argument("--channel", type=int, default=0)
     request_cmd.add_argument("--budget", type=int, default=LIMIT)
+    request_cmd.add_argument("--contract", choices=list(BUDGETS), default=VERSION)
     request_cmd.add_argument("--origin", type=int)
     for cmd in (request_cmd, analyze_cmd, apply_cmd):
         cmd.add_argument("wav")
@@ -382,9 +408,9 @@ def main():
     args = cli.parse_args()
     if args.mode == "request":
         result = request(args.wav, start=args.start, end=args.end, channel=args.channel,
-                         budget=args.budget, score=args.score, origin=args.origin)
+                         budget=args.budget, score=args.score, origin=args.origin, contract=args.contract)
     elif args.mode == "analyze":
-        result = analyze(load(args.request), args.wav, args.worker, args.score)
+        result = analyze(load(args.request), args.wav, args.worker, args.score, block_frames=args.block_frames)
     elif args.mode == "propose":
         result = propose(load(args.analysis), args.ids, args.target_lufs)
     elif args.mode == "apply":
