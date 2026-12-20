@@ -1,4 +1,9 @@
 # 開発引き継ぎ記録
+
+### 2026-12-21 · develop · b2bad4063 · ピッチ試聴と回答の照合
+
+[試聴手順](../tools/pitch_audition.md#ja) と tools/pitch_audition.py を追加。実歌唱1区間と制御音を再解析し、6レンダーと20クリップのPCMを照合。Windows Python 3.12.14 で3試験合格、入力改変5件、不正回答9件、既存出力の上書きを拒否。Node 模擬画面の架空回答15件を --check で読み戻し、一時回答579バイトを削除。聴感評価には未算入。実ブラウザー・実DAW・人の試聴は未確認。次は試聴後に `python tools/pitch_audition.py artifacts/pitch-playback-v1 --check <回答JSON>` で要確認項目を抽出。
+
 ### 2026-12-21 · develop · 739bf9058 · /mi/ の休符長と音量
 
 [実測表と手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定×7音高×7休符長の内部比較で、4799→4800フレーム間の /m/ 前半RMS最大差が1.8661→0.000006 dB未満。別途4750フレーム休符のスコアで主旋律の前後半差6.60→4.76 dB。下声と母音は不変、4分割再開とミックス一致。全体・抜粋各2組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_pickup_ramp.py nasal-pickup NEW_DIR` の音高別出力でMIDI 76の /m/ と /i/ の音量差を調べる。

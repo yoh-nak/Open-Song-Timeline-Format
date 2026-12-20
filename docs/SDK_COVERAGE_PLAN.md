@@ -1,4 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
+
+2026-12-21 · b2bad4063 · [Pitch audition](../tools/pitch_audition.md#en) · Internal pitch-ratings/1 evidence tool binds the existing 5 listening tasks to 6 verified renders and 20 source-frame excerpts. Synthetic round trip only. Existing DSP figures still describe the same renders. No change to SDK, ABI, release assets or format. [試聴と回答の照合](../tools/pitch_audition.md#ja) は聴感合格を示さない。
+
 2026-12-21 · 739bf9058 · [Rest-length sweep](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional reference engine gain ramp. Requires --pickup-mi. Separate capability identity, unchanged default, checkpoint layout, protocol and SDK API.
 
 2026-12-21 · 9eb79c985 · [Rested /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. Uses the existing rest checkpoint and a distinct capability identity. No SDK API, protocol, checkpoint layout or default output change.

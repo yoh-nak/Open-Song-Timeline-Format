@@ -1,4 +1,16 @@
 {
+  "pitchAudition": {
+    "branch": "develop",
+    "verifiedCommit": "b2bad4063338a6362d2005e3649d3a4dee831818",
+    "scope": "tools/pitch_audition.py and .html, internal pitch-ratings/1 evidence only. No Portable DSP rc.8, SDK or OSTF changes.",
+    "sessionSha256": "eca14e38f1f145b9cb94febd94d542624e2084dd4c354280c2b277f580da66a7",
+    "verified": "Windows x64 Python 3.12.14. 20 PCM excerpts, five input mutations and nine invalid answer cases, existing output refused. Node mock DOM to Python CLI using 15 synthetic unsure entries. No listener, browser playback or DAW evidence.",
+    "commands": [
+      "python -B tools/pitch_audition.py artifacts/pitch-playback-v1 --build artifacts/pitch-playback-v1/audition.html",
+      "python -B tools/test_pitch_audition.py artifacts/pitch-playback-v1 -v"
+    ],
+    "next": "After listening, python -B tools/pitch_audition.py artifacts/pitch-playback-v1 --check <downloaded-pitch-ratings.json>"
+  },
   "onsetEmergence": {
     "branch": "develop",
     "verifiedSource": "03c04252c3f65b9bb0d83564e1c4e06f4f649d16",
