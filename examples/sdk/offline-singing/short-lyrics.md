@@ -14,6 +14,7 @@ python examples/sdk/offline-singing/linked_nasal.py linked-nasal
 python examples/sdk/offline-singing/check_linked_nasal.py linked-nasal
 python examples/sdk/offline-singing/check_low_no.py low-no
 python examples/sdk/offline-singing/check_no_length.py no-length
+python examples/sdk/offline-singing/check_upper_o.py upper-o
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -80,7 +81,16 @@ python examples/sdk/offline-singing/check_no_length.py no-length
 | Extended | −13.89 | −14.35 | −14.36 | −14.32 | −14.35 |
 | Compact | −13.27 | −13.72 | −13.73 | −13.80 | −14.00 |
 
+[upper-o · se nota](check_upper_o.py) · `--upper-o` · requires `--glottal` · `upperO=true` · engineId suffix `-uppero/1`
+
+| F5 · /o/ · 30 ms | RMS dBFS | mean of /e/, /a/ levels (dBFS) | peak Hz |
+|---|---:|---:|---:|
+| Extended | −24.33 → −17.74 | −15.10 | 696 |
+| Compact | −22.68 → −17.00 | −14.77 | 696 |
+
 ## ja
+
+「se nota」の主旋律を上げ、短い /o/ の基音が第1・第2フォルマントの間で弱まるときに音高に追従する共鳴を加えた。対象は6 ms超80 ms未満。表の比較基準は前後の母音のdB値の平均。補正前後で鼻音、後続の /t/ と低声部は同一。`upper-o/compare.html` で主旋律と二声の4組を音量を合わせて比較できる。聴感は未評価。
 
 「nota」の低声部で /o/ の長さを変え、後続の /t/ と /a/、ピッチカーブを移動した。時刻変更時は低声部を全体合成し、続く音程変更だけでは途中から再開した。全10条件で主旋律を再利用し、二声とミックスのWAVが新規合成と一致した。表は聴感評価を含まない。
 
@@ -98,6 +108,8 @@ python examples/sdk/offline-singing/check_no_length.py no-length
 
 ## en
 
+In the raised “se nota” lead, a pitch-following resonance supports /o/ between its first two formants for durations over 6 and under 80 ms. Compare against the mean of the surrounding vowel levels in dB. The nasal, following /t/ and lower voice were identical. Open `upper-o/compare.html` for four level-matched lead and duet pairs. No listening ratings yet.
+
 In the lower part of “nota”, changing /o/ duration moves /t/, /a/ and the pitch curve. The host rendered that part in full after retiming and resumed for the subsequent pitch-only edit. All ten cases reused the lead and matched fresh stem and mix WAVs. The table measures level only.
 
 `low-no/compare.html` contains four blinded lower-voice and duet comparisons. On ascending /no/ with a late nasal swell, move some energy earlier while preserving the first and last millisecond. Target MIDI notes 53–64 and nasal durations strictly between 24 and 55 ms are eligible. The table measures the level change within /n/. Whole-nasal RMS changed by less than 0.001 dB. Vowels and the lead were identical. No listening responses collected.
@@ -114,6 +126,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Al subir «se nota», una resonancia sigue la altura de /o/ entre sus dos primeros formantes para duraciones mayores de 6 y menores de 80 ms. La referencia es la media de los niveles en dB de las vocales vecinas. La nasal, la /t/ y la voz grave quedaron idénticas. En `upper-o/compare.html` hay cuatro pares de voz principal y dúo con niveles igualados, sin valoraciones auditivas.
+
 Al variar la duración de /o/ en la voz grave de «nota», se desplazaron /t/, /a/ y la curva de tono. Se regeneró esa voz completa y se retomó desde un punto guardado al cambiar solo la altura. En los diez casos se reutilizó la voz principal y los WAV de ambas voces y de la mezcla coincidieron con los nuevos. La tabla solo mide el nivel.
 
 `low-no/compare.html` contiene cuatro pares anónimos de voz grave y dúo. En /no/ ascendente con un aumento tardío de intensidad nasal, se adelanta parte de la energía conservando el primer y último milisegundo. Se aplica a notas de destino MIDI 53–64 y nasales de más de 24 y menos de 55 ms. La tabla mide la variación dentro de /n/. El RMS total de la nasal cambió menos de 0,001 dB. Las vocales y la voz principal se conservaron. Sin respuestas de escucha.
@@ -129,6 +143,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+升高“se nota”的主旋律后，在前两个共振峰之间为时长大于 6 ms 且小于 80 ms 的 /o/ 加入随音高变化的共鸣。表中参考值为前后元音电平的分贝平均值。鼻音、后续 /t/ 和低声部均未改变。`upper-o/compare.html` 提供四组音量匹配的主旋律和二声对比，尚无听评结果。
 
 改变低声部“nota”中 /o/ 的时长，同时移动 /t/、/a/ 和音高曲线。改变时刻后完整合成低声部，随后仅改变音高时从检查点恢复。十种情况均复用主旋律，两个声部及混音的 WAV 均与从头合成的结果一致。表格仅反映电平。
 

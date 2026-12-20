@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 --upper-o	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	F5 short /o/ in two profiles, four unrated pairs	check_upper_o.py
 offline-singing/0.2 /o/ duration edits	Reference example	No SDK export	Windows	Python 3.12.14, no DAW	Two profiles, timing and pitch reuse checks	check_no_length.py
 offline-singing/0.2 --low-no-balance	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Low ascending /no/ in two languages, blind pairs without ratings	check_low_no.py
 offline-singing/0.2 linked nasal phrase	Reference example	linked_nasal.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Two directions and profiles, blind listening pack without ratings	check_linked_nasal.py

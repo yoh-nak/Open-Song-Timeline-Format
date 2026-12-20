@@ -3307,6 +3307,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
         transition = vowel_ahead
+        # Above F1, keep the fundamental audible between the two /o/
+        # resonances. This bank is local to one nucleus, including resume.
+        upper_o = caps.get("upperO") and symbol == "o" and symbol in vowels and stop-start < .080*RATE
+        if upper_o:
+            o1 = o2 = 0.
+            o_room = _ease((stop-start-.006*RATE)/(.009*RATE))
+            o_room *= _ease((.080*RATE-(stop-start))/(.030*RATE))
         rounded_core = 0.
         rounded_loss = rounded_mix = 0.
         resonance_ramp = RATE*.030
@@ -5204,6 +5211,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 tau = .018 if sample*sample > power else .065
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
+                if upper_o and frame < stop:
+                    center = min(hz-25., .8*source[1])
+                    (oa, ob, oc), = coefficients((center,))
+                    o1, o2 = oa*o1-ob*o2+oc*pulse, o1
+                    lift = _ease((hz-source[0]-20.)/120.)*_ease((.86*source[1]-hz)/130.)
+                    edge = _ease(min(frame-start, stop-1-frame)/(.004*RATE))
+                    sample += 1.05*o_room*edge*lift*o1
                 if brief_u and frame < stop:
                     # Leave the gain follower on the original tract, so the
                     # following consonant inherits exactly the same pressure.
@@ -6071,6 +6085,8 @@ if __name__ == "__main__":
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
+    parser.add_argument("--upper-o", action="store_true",
+                        help="support brief sung o between its first two resonances with --glottal")
     parser.add_argument("--rounded-level", action="store_true",
                         help="recover weak high IPA y and u before phrase dynamics")
     parser.add_argument("--vowel-rise", action="store_true",
@@ -6741,6 +6757,8 @@ if __name__ == "__main__":
         parser.error("--vowel-core requires --brief-overlap")
     if args.brief_overlap and not args.short_vowels:
         parser.error("--brief-overlap requires --short-vowels")
+    if args.upper_o and not args.glottal:
+        parser.error("--upper-o requires --glottal")
     if args.rounded_level and not args.glottal:
         parser.error("--rounded-level requires --glottal")
     if args.vowel_rise and not args.vowel_level:
@@ -7710,6 +7728,8 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-linkedsrelease/1", linkedSRelease=True,
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
+    if args.upper_o:
+        caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
     if args.low_no_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-lownobalance/1", lowNoBalance=True)
     job = json.load(sys.stdin)
