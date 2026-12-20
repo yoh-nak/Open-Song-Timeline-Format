@@ -60,6 +60,15 @@
     "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
     "next": "python verify_pitch_node.py controlled vocal from sdk/portable-dsp/examples/c-api. Collect actual listening responses and test independent DAW recall."
   },
+  "steadyGuideRefinement": {
+    "version": "2026.12.20-rc.4",
+    "branch": "develop",
+    "state": "local-checks-passed",
+    "scope": "Optional Python example only. No ABI change. Windows x64, Python 3.12.14.",
+    "evidence": "sdk/source-separation/tests/refinement.json",
+    "checks": "Five synthetic offsets, stereo strike, four unchanged VocalSet vowels, CLI manifest and rollback.",
+    "next": "Measure within-note drift and neighboring pitch interference. No DAW or other OS tested."
+  },
   "pitchGuidedSeparation": {
     "verifiedCommit": "73c38f54c138afbc8cd0ab94798ecdc2ddeca0a8",
     "state": "published-prerelease",

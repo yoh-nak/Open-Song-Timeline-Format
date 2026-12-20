@@ -38,6 +38,24 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+Use --refine-guide con --guide para notas sostenidas. steady-phase/1 compara la fase en cuatro ventanas superpuestas en el centro de cada nota. Ajusta hasta 50 cents con una frecuencia común a ambos canales por nota. Si la señal es breve, débil o inestable, conserva la guía. result.json guarda requested_guide y la guía aplicada en guide. Sin esta opción se conserva el comportamiento anterior. Un tono cercano más fuerte puede sesgar la estimación.
+
+Corrección opcional en el ejemplo Python. Con tonos de 220 y 277 Hz bajó el error a ±25 y ±50 cents. El golpe residual mantuvo el 95,83 % del pico en el fotograma 72000. Las cuatro vocales de VocalSet a +25 cents no cambiaron. Sin seguimiento continuo ni identificación instrumental.
+
+```sh
+python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide
+python tests/check_refinement.py LIBRARY --voices voices
+```
+
+```text
+220 Hz + 277 Hz     target error (dB)
+guide (cent)       -50      -25       0      +25      +50
+pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
+steady-phase/1   -27.16   -27.16   -27.16   -27.16   -27.16
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)
+
 2026.12.20-rc.3 añade extracción guiada por tono. La biblioteca C++17 y el ejemplo con la biblioteca estándar de Python no requieren el paquete OSTF SDK. Solo se probó Windows x64, sin DAW ni panel de escucha.
 
 Para ensayar una melodía conocida indique la frecuencia fundamental de cada nota. El método de CPU sin conexión pitch-comb/1 promedia muestras de la misma fase en cada canal. No usa modelos. También pasan fuentes al unísono o en sus armónicos. Las consonantes sordas pueden quedar en el residuo.

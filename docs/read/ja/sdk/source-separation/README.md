@@ -38,6 +38,24 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+持続音には --guide と --refine-guide を併用できます。steady-phase/1 は音の中央付近で重なり合う4区間の位相を比べ、各音を最大50セント補正します。短い音や、根拠が弱い場合、推定が安定しない場合は変更しません。左右共通で1音につき1つの音高を使います。result.json の requested_guide に指定値、guide に適用値を保存します。省略時は従来どおりです。近くの強い音に引き寄せられる場合があります。
+
+Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。
+
+```sh
+python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide
+python tests/check_refinement.py LIBRARY --voices voices
+```
+
+```text
+220 Hz + 277 Hz     target error (dB)
+guide (cent)       -50      -25       0      +25      +50
+pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
+steady-phase/1   -27.16   -27.16   -27.16   -27.16   -27.16
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)
+
 2026.12.20-rc.3で音高ガイドによる抽出を追加。独立したC++17ライブラリとPython標準ライブラリの例で、OSTF SDKパッケージへの依存はありません。検証はWindows x64のみで、実DAWと聴感評価は未実施です。
 
 メロディーの練習には、各音の基本周波数を指定します。オフラインCPU方式 pitch-comb/1 はチャンネルごとに同じ位相のサンプルを平均します。学習モデルは不要です。同じ高さや倍音に重なる別の音も通ります。音高を持たない子音は残りの音声に入ることがあります。

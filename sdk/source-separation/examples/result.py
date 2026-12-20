@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 import argparse
 import array
+import cmath
+import math
 import ctypes as c
 import hashlib
 import json
@@ -51,6 +53,57 @@ def pitch_args(guide, frames):
             raise ValueError("Invalid pitch span")
         spans[i] = PitchSpan(start, length, hz)
     return spans
+
+
+def refine_guide(data, channels, rate, guide):
+    """Estimate one shared frequency per sustained note without moving its edges."""
+    spans = pitch_args(guide, len(data) // channels)
+    refined = []
+    end = 0
+    for note, span in zip(guide, spans):
+        hz = span.frequency_hz
+        if span.start_frame < end or span.frames < math.ceil(6 * (rate / hz)):
+            raise ValueError("Overlapping or short pitch span")
+        end = span.start_frame + span.frames
+        hop = round(8 * rate / hz)
+        if span.frames >= 5 * hop:
+            start = span.start_frame + (span.frames - 5 * hop) // 2
+            hz = steady_frequency(data, channels, rate, start, hop, hz)
+        refined.append(dict(note, frequency_hz=hz))
+    return refined
+
+
+def steady_frequency(data, channels, rate, start, hop, hz):
+    # Measure phase drift against the guide in four overlapping Hann windows.
+    # Sum channel cross-products, so opposite stereo polarities cannot cancel.
+    omega = math.tau * hz / rate
+    window = [math.sin(math.pi * i / (2 * hop)) ** 2 for i in range(2 * hop)]
+    kernel = [w * cmath.exp(-1j * omega * i) for i, w in enumerate(window)]
+    estimates = []
+    for k in range(4):
+        at = (start + k * hop) * channels
+        values = []
+        energy = 0
+        for ch in range(channels):
+            samples = data[at+ch:at+ch+2*hop*channels:channels]
+            values.append(sum(x * z for x, z in zip(samples, kernel)))
+            energy += sum(w * x * x for x, w in zip(samples, window))
+        # A weak fundamental or an isolated impulse is insufficient evidence.
+        if not energy or 2 * sum(abs(z)**2 for z in values) < 0.35 * hop * energy:
+            return hz
+        if k:
+            cross = sum(a.conjugate() * z for a, z in zip(previous, values))
+            if not cross:
+                return hz
+            drift = cmath.phase(cross * cmath.exp(-1j * omega * hop))
+            estimates.append(hz + drift * rate / (math.tau * hop))
+        previous = values
+    if 1200 * math.log2(max(estimates) / min(estimates)) > 4:
+        return hz
+    cents = 1200 * math.log2(sum(estimates) / (3 * hz))
+    if not 1 <= abs(cents) <= 51:
+        return hz
+    return min(1600, max(50, hz * 2**(max(-50, min(50, cents)) / 1200)))
 
 
 def process(lib, data, channels, rate, origin, guide=None):
@@ -156,6 +209,7 @@ if __name__ == "__main__":
     parser.add_argument("wav", type=Path, nargs="?")
     parser.add_argument("--origin", type=int, default=0, help="placement of the first input frame")
     parser.add_argument("--guide", type=Path, help="JSON pitch spans relative to the input")
+    parser.add_argument("--refine-guide", action="store_true", help="adjust steady pitches by up to 50 cents")
     parser.add_argument("--dll-dir", type=Path)
     args = parser.parse_args()
     if args.dll_dir:
@@ -165,4 +219,10 @@ if __name__ == "__main__":
     guide = json.loads(args.guide.read_text(encoding="utf8")) if args.guide else None
     if args.guide and guide is None:
         parser.error("Expected pitch spans, not null")
-    save(args.output, *process(library, *audio, args.origin, guide))
+    if args.refine_guide and guide is None:
+        parser.error("--refine-guide requires --guide")
+    effective = refine_guide(*audio, guide) if args.refine_guide else guide
+    metadata, signals = process(library, *audio, args.origin, effective)
+    if args.refine_guide:
+        metadata.update(requested_guide=guide, guide_refinement="steady-phase/1")
+    save(args.output, metadata, signals)

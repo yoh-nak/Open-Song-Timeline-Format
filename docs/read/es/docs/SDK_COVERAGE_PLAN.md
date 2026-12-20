@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
+[Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.4 · Corrección opcional en el ejemplo Python. Con tonos de 220 y 277 Hz bajó el error a ±25 y ±50 cents. El golpe residual mantuvo el 95,83 % del pico en el fotograma 72000. Las cuatro vocales de VocalSet a +25 cents no cambiaron. Sin seguimiento continuo ni identificación instrumental.
+
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3). Tres particiones coincidieron en clientes C estático y dinámico en Windows x64. Cuatro muestras de VocalSet. Pasan unísonos y armónicos. Sin validación por instrumento, otro sistema ni DAW.
 
 [Resultados de separación](../sdk/source-separation/README.md#separation-result) · HPSS y pistas por instrumento tienen capacidades distintas. En Windows x64 se verificaron clientes C dinámico y estático, 44 bloques, fallos parciales y entrega o descarte de WAV y JSON en Python. No hay métodos por instrumento disponibles ni evaluados.

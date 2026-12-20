@@ -34,6 +34,24 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+Use --refine-guide with --guide for sustained notes. steady-phase/1 compares phase across four overlapping windows near each note center. It adjusts at most 50 cents and keeps one pitch per note. Short, weak or unstable evidence leaves the guide unchanged. Both channels share the correction. result.json keeps requested_guide and the effective guide. Omitting the flag preserves the previous behavior. A nearby stronger tone can mislead the estimate.
+
+Optional guide refinement in the Python example. For a 220 Hz tone with 277 Hz accompaniment, target error fell at ±25 and ±50 cents. The residual strike stayed at frame 72000 with 95.83% peak amplitude. Four VocalSet vowels at +25 cents were unchanged. No continuous tracking or instrument identification.
+
+```sh
+python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide
+python tests/check_refinement.py LIBRARY --voices voices
+```
+
+```text
+220 Hz + 277 Hz     target error (dB)
+guide (cent)       -50      -25       0      +25      +50
+pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
+steady-phase/1   -27.16   -27.16   -27.16   -27.16   -27.16
+```
+
+[Python](tests/check_refinement.py) · [JSON](tests/refinement.json)
+
 2026.12.20-rc.3 adds optional pitch-guided extraction. The standalone C++17 library and Python standard library example require no OSTF SDK package. Windows x64 only tested. No DAW or listening panel.
 
 To rehearse a known melody, supply one fundamental per note. The offline CPU method pitch-comb/1 averages samples at matching phases, independently in each channel. It needs no learned model. Other sources at the same pitch or its harmonics also pass. Unpitched consonants may stay in the residual.

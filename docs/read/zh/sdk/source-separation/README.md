@@ -38,6 +38,24 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+对持续音可同时使用 --refine-guide 和 --guide。steady-phase/1 比较每个音中央四个重叠窗口的相位，每个音最多校正 50 音分，左右声道共用一个频率。时长不足、证据弱或不稳定时保留原值。result.json 用 requested_guide 保存原值，用 guide 保存实际值。省略该选项时行为不变。附近较强的音可能导致误判。
+
+Python 示例新增可选音高校正。混合 220 和 277 Hz 时，±25 和 ±50 音分的目标误差均降低。残差信号的瞬态峰值仍位于第 72000 帧，保留 95.83% 的幅度。四段 VocalSet 元音在 +25 音分时无变化。不支持连续跟踪或乐器识别。
+
+```sh
+python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide
+python tests/check_refinement.py LIBRARY --voices voices
+```
+
+```text
+220 Hz + 277 Hz     target error (dB)
+guide (cent)       -50      -25       0      +25      +50
+pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
+steady-phase/1   -27.16   -27.16   -27.16   -27.16   -27.16
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)
+
 2026.12.20-rc.3 增加音高引导提取。独立 C++17 库和 Python 标准库示例不依赖 OSTF SDK 软件包。仅测试 Windows x64，未测试实际 DAW 或听感。
 
 练习已知旋律时，为每个音指定基频。离线 CPU 方法 pitch-comb/1 在各声道内对同相位采样取平均，无需训练模型。同音高及其谐波上的其他声源也会通过。清辅音可能留在余量中。
