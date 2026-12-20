@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[Portable DSP 2026.12.20-rc.7](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.7) をプレリリースとして公開。タグは f2311e14f を指す。公開ZIPのサイズ、SHA-256、全386項目を照合。Windows x64で隔離展開後にCTestが通過し、導入したC++ヘッダーで再ビルドして12件の一致と48件の拒否を確認。次の対象はオフラインCインターフェースの検討と聴感確認。現行の c_api.h にピッチ編集の入口はない。[公開記録](releases/receipts/portable-dsp-v2026.12.20-rc.7.json)
+
 [C++17の単音ピッチ編集](../sdk/portable-dsp/README.md#pitch-cpp) · develop f2311e14f。Windows x64で隔離展開後にCTestを実行し、導入したヘッダーで実行例をビルド。3素材でWAVと記録12件が一致し、48件を拒否した。Node単独の既存経路も同じ結果。実DAWと試聴は未確認。次はネイティブホスト境界の検討と試聴回答の収集。[配布候補の記録](releases/receipts/portable-dsp-v2026.12.20-rc.7.json)
 
 ### 2026-12-20 · develop · 2cbd21e5c · 低音の再開と逆位相
