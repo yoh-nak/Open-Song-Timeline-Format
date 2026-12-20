@@ -37,6 +37,23 @@ struct Event {
     HANDLE handle = CreateEventW(nullptr,FALSE,FALSE,nullptr);
     ~Event() { if (handle) CloseHandle(handle); }
 };
+// Diagnostic only. Keep the OS queries outside Session::process and
+// outside the elapsed DSP interval. Cycle counts are not a time source.
+struct ThreadSample {
+    ULONG64 cpu{}, cycles{};
+    bool read() noexcept {
+        FILETIME created, exited, kernel, user;
+        const auto thread=GetCurrentThread();
+        if (!GetThreadTimes(thread,&created,&exited,&kernel,&user) ||
+            !QueryThreadCycleTime(thread,&cycles)) return false;
+        auto ticks=[](FILETIME t) {
+            return (ULONG64(t.dwHighDateTime)<<32) | t.dwLowDateTime;
+        };
+        cpu=ticks(kernel)+ticks(user);
+        return true;
+    }
+};
+
 struct Packet {
     unsigned start, frames, queued, parts;
     double dsp_us, service_us, gap_us;
@@ -48,6 +65,7 @@ struct Packet {
     unsigned skipped{}, catchup_parts{};
     double catchup_us{};
     double wait_us{}, acquire_us{}, release_us{};
+    ThreadSample enter{}, leave{};
 };
 
 // The cached return accounts for one frame of the requested delay.
@@ -427,7 +445,7 @@ void check_feedback(unsigned hz) {
     std::printf("feedback hz=%u six taps, three advances, reset and omitted ramp detected\n",hz);
 }
 
-void device(unsigned stalls, bool advance, bool feedback, bool buffered) {
+void device(unsigned stalls, bool advance, bool feedback, bool buffered, bool profile) {
     Event ready;
     REQUIRE(ready.handle);
     Com<IMMDeviceEnumerator> enumerator;
@@ -517,13 +535,15 @@ void device(unsigned stalls, bool advance, bool feedback, bool buffered) {
         }
         pending=false;
         HR(sink->GetBuffer(n,&data));
+        const bool sampled=!profile || p.enter.read();
         const auto before=Clock::now();
         bool ok=s.process(n,p);
         const auto after=Clock::now();
+        const bool complete=!profile || p.leave.read();
         HR(sink->ReleaseBuffer(n,AUDCLNT_BUFFERFLAGS_SILENT));
         const auto done=Clock::now();
         previous=done;
-        REQUIRE(ok);
+        REQUIRE(ok && sampled && complete);
         p.dsp_us=std::chrono::duration<double,std::micro>(after-before).count();
         p.acquire_us=std::chrono::duration<double,std::micro>(before-begin).count();
         p.release_us=std::chrono::duration<double,std::micro>(done-after).count();
@@ -555,15 +575,19 @@ void device(unsigned stalls, bool advance, bool feedback, bool buffered) {
             std::fprintf(stderr,"tail %u peak %.9g\n",i+1,peak);
         }
     }
-    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns,echo_frames,resume_wet_peak,skipped,catchup_parts,catchup_us,feedback_permille,wait_us,acquire_us,release_us");
+    std::printf("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns,echo_frames,resume_wet_peak,skipped,catchup_parts,catchup_us,feedback_permille,wait_us,acquire_us,release_us%s\n",
+                profile ? ",cpu_begin_100ns,cpu_end_100ns,cycles_begin,cycles_end" : "");
     for (unsigned i=0;i<s.used;++i) {
         const auto& p=s.packets[i];
         if (p.discarded) continue;
-        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu,%u,%.9g,%u,%u,%.3f,%u,%.3f,%.3f,%.3f\n",hz,capacity,(long long)period,
+        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu,%u,%.9g,%u,%u,%.3f,%u,%.3f,%.3f,%.3f",hz,capacity,(long long)period,
                     p.start,p.frames,p.queued,p.parts,p.dsp_us,p.service_us,p.gap_us,int(p.forced),
                     (unsigned long long)frequency,(unsigned long long)p.position,
                     (unsigned long long)p.timestamp,s.lag,p.wet_peak,p.skipped,p.catchup_parts,p.catchup_us,feedback ? 500u : 0u,
                     p.wait_us,p.acquire_us,p.release_us);
+        if (profile) std::printf(",%llu,%llu,%llu,%llu",p.enter.cpu,p.leave.cpu,
+                                 p.enter.cycles,p.leave.cycles);
+        std::putchar('\n');
     }
 }
 }
@@ -573,14 +597,16 @@ int main(int argc,char** argv) try {
     if (std::string_view(argv[1])=="--listen") { listen(); return 0; }
     const bool delayed=std::string_view(argv[1])=="--delayed";
     const bool repeat=std::string_view(argv[1])=="--repeat";
-    const bool buffered=std::string_view(argv[1])=="--buffered";
-    const bool continuous=buffered || std::string_view(argv[1])=="--continuous";
+    const auto mode=std::string_view(argv[1]);
+    const bool profile=mode=="--cpu" || mode=="--cpu-buffered";
+    const bool buffered=mode=="--buffered" || mode=="--cpu-buffered";
+    const bool continuous=profile || buffered || std::string_view(argv[1])=="--continuous";
     const bool feedback=std::string_view(argv[1])=="--feedback";
     const bool advance=feedback || std::string_view(argv[1])=="--advance";
     REQUIRE(continuous || advance || repeat || delayed || std::string_view(argv[1])=="--wasapi");
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup() { CoUninitialize(); } } cleanup;
-    device((advance || repeat) ? 3 : delayed ? 1 : 0,advance,feedback || continuous,buffered);
+    device((advance || repeat) ? 3 : delayed ? 1 : 0,advance,feedback || continuous,buffered,profile);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

@@ -29,6 +29,8 @@ Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無
 
 交互試験だけを集計すると30 msで15回、60 msで0回の残量ゼロを観測した。どちらもDSPがパケットの再生時間を1回超えた。60 msでも処理期限は保証できない。
 
+CPU診断は --cpu（3周期）と --cpu-buffered（6周期）で各30秒。DSPの経過時間を測る区間のすぐ外側で、処理スレッドのカーネル時間とユーザー時間の合計、サイクル数を読む。照会の負荷は取得と返却の時間に含まれ、通常の交互試験とは分ける。CPU時間は100 ns単位だが、今回の最小の正の差は15.625 msだった。差がゼロでもCPUは動いている。60 ms設定で10 msを超えた2件は同じ480フレームの中央値139111サイクルを上回った。サイクル数を時間に換算したり、経過時間との差をOSの待機時間とみなしたりはできない。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -53,6 +55,8 @@ Process the same feedback signal for 30 seconds without injected stalls at 48 kH
 For three pairs, start a new host for each 30 s input, alternating three and six device periods. Use a new folder for capture or --check to recompute from six existing traces. Require matching sample rates, periods and clock frequencies, actual capacities within one frame of the request and strictly ordered clock intervals. The empty count records zero padding observations. The empty_after_long_wait subset counts waits longer than the buffer duration. Zero padding can also occur after shorter waits. Neither count measures lost audio.
 
 In the alternating set alone, empty counts totaled 15 at 30 ms and zero at 60 ms. DSP exceeded packet duration once per setting. The larger buffer does not guarantee deadlines.
+
+Use --cpu (three periods) and --cpu-buffered (six) for separate 30 s diagnostics. Sample thread kernel plus user time and cycles just outside the DSP wall timer. Queries add overhead to acquisition and release, so keep these runs separate from alternating trials. CPU units are 100 ns but the smallest positive delta observed was 15.625 ms. Zero deltas can accompany CPU work. Both 60 ms overruns exceeded the 480-frame median of 139111 cycles. Do not convert cycles to time or infer OS wait by subtraction.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -79,6 +83,8 @@ Se alternan tres y seis periodos en tres pares, iniciando un proceso por cada en
 
 En la serie alternada se observaron 15 colas vacías con 30 ms y ninguna con 60 ms. El DSP superó la duración del paquete una vez por ajuste. El búfer mayor no garantiza los plazos.
 
+Use --cpu (tres periodos) y --cpu-buffered (seis) durante 30 s por separado. Se miden tiempo de núcleo más usuario y ciclos del hilo justo fuera del intervalo DSP. Las consultas afectan a la adquisición y devolución. No mezcle con la serie alternada. La unidad es 100 ns pero el menor incremento positivo fue 15,625 ms. Un cero no descarta trabajo. Con 60 ms los dos excesos superaron la mediana de 139111 ciclos para 480 cuadros. No convierta ciclos a tiempo ni deduzca la espera del sistema por resta.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -103,6 +109,19 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 按三个、六个设备周期交替播放三组，每次启动新进程处理同一段 30 秒输入。指定新目录录制，或用 --check 重新汇总已有的六份记录。要求采样率、周期和时钟频率一致，实际容量与请求相差不超过一帧，且各次时钟区间严格有序。empty 为队列为空的观测次数，其中等待超过缓冲时长的次数记为 empty_after_long_wait。较短的等待后也可能出现空队列。不能据此推断丢失的音频时长。
 
 仅统计交替测试，30 ms 下队列为空共 15 次，60 ms 下为零。两种设置下 DSP 耗时各有一次超过包时长。较大缓冲区也不能保证处理时限。
+
+--cpu（三周期）与 --cpu-buffered（六周期）各诊断 30 秒。在 DSP 计时区间外紧邻两端读取线程内核与用户时间之和及周期数。查询开销计入获取与归还，不能与交替测试混合。CPU 时间单位为 100 ns，但实测最小正增量为 15.625 ms。增量为零仍可能执行了计算。60 ms 设置下两次超时的周期数均高于 480 帧的中位数 139111。不能把周期换算为时间，也不能相减推算系统等待时间。
+
+[GetThreadTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getthreadtimes) · [QueryThreadCycleTime](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-querythreadcycletime)
+
+| 48 kHz · 30 s | Capacity (ms) | CPU Δ = 0 / packets | Empty | DSP > packet | Max DSP (ms) |
+|---|---:|---:|---:|---:|---:|
+| [cpu.csv](cpu.csv) | 30 | 2970 / 2973 | 3 | 0 | 9.2097 |
+| [cpu-buffered.csv](cpu-buffered.csv) | 60 | 2956 / 2959 | 0 | 2 | 13.9539 |
+
+    480 frames · 10 ms       DSP (ms)     cycles    CPU Δ (100 ns)
+    start 881760              10.9478     433484                 0
+    start 941280              13.9539     616546                 0
 
 [alternate.py](alternate.py) · [6 × 30 s · 48 kHz · summary.csv](alternating/summary.csv)
 
@@ -203,5 +222,9 @@ python check.py --continuous three.csv
 python check.py --continuous six.csv
 python -B alternate.py ./host.exe new-runs
 python -B alternate.py --check alternating
+./host.exe --cpu > profile3.csv
+./host.exe --cpu-buffered > profile6.csv
+python -B check.py --cpu profile3.csv
+python -B check.py --cpu profile6.csv
 python -B test_check.py
 ```
