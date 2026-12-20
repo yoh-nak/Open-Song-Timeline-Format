@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · a5e272946 · 短い休符を挟む /ni/ の上行
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) の /o/ から /ni/ で上行の移行を拡張。Windows Python 3.12.14、2歌手、C4→A4。連続歌唱との鼻音のRMS差は Extended 3.66→0.80 dB、Compact 4.19→0.78 dB。無音24サンプル、再開位相、PCMの周波数ピーク、差分合成2件、匿名比較4組と既存下行の再開を検証。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_ni_rise.py NEW_DIR` で休符長を変えて /n/ の冒頭8 msと持続母音を確認する。
+
 ### 2026-12-20 · develop · 6a1a334b1 · 短い休符を挟む下行
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) の /o/ から /mi/ で音高移行を拡張。上行や狭い下行にも適用した試作は一部で連続歌唱との音量差を拡大したため、4半音超12半音以内の下行に限定。Windows Python 3.12.14、2歌手で鼻音の音量差が2.02・1.96 dBから各0.16 dBに縮小。無音24サンプル、再開位相と周波数ピーク、差分合成2件、匿名比較4組を確認。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mi_glide.py NEW_DIR` を基に上行の /ni/ を測定する。

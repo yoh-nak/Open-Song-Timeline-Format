@@ -1,4 +1,12 @@
 {
+  "singingNiRise": {
+    "branch": "develop",
+    "verifiedSource": "a5e2729469709dfa8736d1914fab9ddc5026573a",
+    "scope": "examples/sdk/offline-singing/continuous.py --gap-nasal-rise, optional offline-singing/0.2 reference engine only.",
+    "verified": "Windows Python 3.12.14 check_ni_rise.py. C4 to A4 over one silent tick, two singers, preserved 24 silent samples, glottal phase, three PCM peak windows, two partial edits vs fresh, identical lower part and four matched pairs. Checked 648 offset controls, invalid CLI and prior descending checkpoint replay.",
+    "limits": "Full phrase measured /o/ into Spanish /ni/ only. Listening, third-party DAW and realtime unverified. E: staging against 36c5e734e because C: full.",
+    "next": "Check how the nasal onset sounds and measures across varying rest lengths, especially the first 8 ms preceding a sustained vowel."
+  },
   "singingMiGlide": {
     "branch": "develop",
     "verifiedSource": "6a1a334b183d3cef34f3490067d801ecf32ec399",
