@@ -1,4 +1,12 @@
 {
+  "singingFrictionLength": {
+    "branch": "develop",
+    "verifiedSource": "4f0814aa0699ae06db683cd950c2484cd1f04b80",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-cycle-bend v3, check_friction_length.py, optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. Ten bilingual duet scores with s, h and z against 123f1dcf6. The lower 10 ms onset difference for 38 vs 39 ticks fell from 3.68 to 0.66 dB. Separate fixed phase probe, four split checks, two partial vs full checks. Eight revision pairs and page checked after fixing an import.",
+    "limits": "Unrated, no general intelligibility, commercial DAW or real-time claim. Staged on E with C low on space.",
+    "next": "Measure phase-sensitive level differences beyond 40 ticks using cycle windows and test adjacent vowel pitches."
+  },
   "singingSTurn": {
     "branch": "develop",
     "verifiedSource": "0e8de2709c54ce1dc52c84b25641649fb470b579",
