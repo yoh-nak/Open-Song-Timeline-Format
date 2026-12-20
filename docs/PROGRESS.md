@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 8abe222bc · 休符後の持続音の音量
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--contour で連続音より強い状態が続く場合の減衰を延長。10〜25 msの平均絶対差は前回の36条件で0.301→0.072 dB、9音高の54条件で0.396→0.108 dB。最大残差0.419 dB。MIDI 68の二声2設定で推定音程差最大0.059セント、90 ms再開一致。両CLIモードと音量不足時の延長抑制を確認。全体4組と抜粋4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_restart_contour.py NEW_DIR` から複数箇所の選択と声部ごとの再開を試す。
+
 ### 2026-12-21 · develop · 278463fcb · 休符後の母音を連続音と照合
 
 [実測値と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。「ね」から a の二声で10〜25 msの差は−0.179→−0.009、+0.292→+0.015 dB。前回の短区間0.338→0.016 dB。6音高×3休符長×2設定で平均絶対差0.589→0.301 dB、最大残差1.608 dB。比較スコア作成と再合成、30 ms再開、古い記録・別シンガー・別旋律拒否を確認。全体4組と抜粋4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_restart_host.py NEW_DIR` の高音域の残差をフレーズ全体で確認する。
