@@ -68,9 +68,38 @@ def refine_guide(data, channels, rate, guide):
         hop = round(8 * rate / hz)
         if span.frames >= 5 * hop:
             start = span.start_frame + (span.frames - 5 * hop) // 2
-            hz = steady_frequency(data, channels, rate, start, hop, hz)
+            candidate = steady_frequency(data, channels, rate, start, hop, hz)
+            if candidate != hz and coherent_tone(data, channels, rate, span, hop, candidate):
+                hz = candidate
         refined.append(dict(note, frequency_hz=hz))
     return refined
+
+
+def coherent_tone(data, channels, rate, span, hop, hz):
+    """Reject beating or drift that can resemble steady detuning near the center."""
+    # A single steady partial has a constant complex amplitude after demodulation.
+    # Probe up to half a second, never crossing the note or using absolute time
+    # for phase. Compare channels separately to preserve opposite polarities.
+    width = 2 * hop
+    extent = min(span.frames - width, rate // 2)
+    start = span.start_frame + (span.frames - width - extent) // 2
+    omega = math.tau * hz / rate
+    kernel = [math.sin(math.pi * i / width)**2 * cmath.exp(-1j * omega * i)
+              for i in range(width)]
+    count = 9
+    total = [0j] * channels
+    power = 0
+    for k in range(count):
+        offset = k * extent // (count - 1)
+        at = (start + offset) * channels
+        phase = cmath.exp(-1j * omega * offset)
+        for ch in range(channels):
+            samples = data[at+ch:at+ch+width*channels:channels]
+            value = phase * sum(x * z for x, z in zip(samples, kernel))
+            total[ch] += value
+            power += abs(value)**2
+    # Allow at most 2% of the sampled energy outside the constant component.
+    return power > 0 and sum(abs(z)**2 for z in total) >= 0.98 * count * power
 
 
 def steady_frequency(data, channels, rate, start, hop, hz):
@@ -224,5 +253,5 @@ if __name__ == "__main__":
     effective = refine_guide(*audio, guide) if args.refine_guide else guide
     metadata, signals = process(library, *audio, args.origin, effective)
     if args.refine_guide:
-        metadata.update(requested_guide=guide, guide_refinement="steady-phase/1")
+        metadata.update(requested_guide=guide, guide_refinement="steady-phase/2")
     save(args.output, metadata, signals)

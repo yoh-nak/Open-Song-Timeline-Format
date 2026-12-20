@@ -38,12 +38,25 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
-Use --refine-guide con --guide para notas sostenidas. steady-phase/1 compara la fase en cuatro ventanas superpuestas en el centro de cada nota. Ajusta hasta 50 cents con una frecuencia común a ambos canales por nota. Si la señal es breve, débil o inestable, conserva la guía. result.json guarda requested_guide y la guía aplicada en guide. Sin esta opción se conserva el comportamiento anterior. Un tono cercano más fuerte puede sesgar la estimación.
+El ejemplo Python usa steady-phase/2 para reducir correcciones erróneas. Al mezclar 220 Hz con 218 o 222 Hz, los cambios de una guía correcta bajaron de 30 a 0 en 48 casos.
+
+Nueve ventanas distribuidas en hasta medio segundo comprueban amplitud y fase. Si la energía variable supera el 2 %, se conserva la guía. Se probaron tres relaciones de amplitud y ocho fases. Se mantuvo el tono en ambos barridos de ±6 Hz/s. No hay seguimiento continuo y los cambios de nivel pueden impedir el ajuste. Para reproducir rc.4, use el arreglo guide guardado con --guide sin --refine-guide.
+
+```text
+220 Hz + 222 Hz   (2:1, 0°)
+steady-phase/1    +12.9892 cent
+steady-phase/2      0.0000 cent
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_nearby.py) · [JSON](../../../../../sdk/source-separation/tests/nearby.json)
+
+Use --refine-guide con --guide para notas sostenidas. steady-phase/2 compara la fase en cuatro ventanas superpuestas en el centro de cada nota. Ajusta hasta 50 cents con una frecuencia común a ambos canales por nota. Si la señal es breve, débil o inestable, conserva la guía. result.json guarda requested_guide y la guía aplicada en guide. Sin esta opción se conserva el comportamiento anterior. Un tono cercano más fuerte puede sesgar la estimación.
 
 Corrección opcional en el ejemplo Python. Con tonos de 220 y 277 Hz bajó el error a ±25 y ±50 cents. El golpe residual mantuvo el 95,83 % del pico en el fotograma 72000. Las cuatro vocales de VocalSet a +25 cents no cambiaron. Sin seguimiento continuo ni identificación instrumental.
 
 ```sh
 python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide
+python tests/check_nearby.py
 python tests/check_refinement.py LIBRARY --voices voices
 ```
 
@@ -51,7 +64,7 @@ python tests/check_refinement.py LIBRARY --voices voices
 220 Hz + 277 Hz     target error (dB)
 guide (cent)       -50      -25       0      +25      +50
 pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
-steady-phase/1   -27.16   -27.16   -27.16   -27.16   -27.16
+steady-phase/2   -27.16   -27.16   -27.16   -27.16   -27.16
 ```
 
 [Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)

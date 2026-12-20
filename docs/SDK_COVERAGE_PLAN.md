@@ -12,6 +12,8 @@
 
 [Node pitch rendering](../sdk/portable-dsp/README.md#pitch-node) · Node 24 independently renders pitch-session curves without Python. Existing v1 source-frame diagrams still apply. Windows fixture checks cover 16, 44.1 and 48 kHz. Analysis, listening and native DAW integration remain separate.
 
+[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.5 · The Python example uses steady-phase/2 to reduce false corrections. With a 220 Hz target and a 218 or 222 Hz neighbor, changes to the correct guide fell from 30 to 0 across 48 cases.
+
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) · Optional guide refinement in the Python example. For a 220 Hz tone with 277 Hz accompaniment, target error fell at ±25 and ±50 cents. The residual strike stayed at frame 72000 with 95.83% peak amplitude. Four VocalSet vowels at +25 cents were unchanged. No continuous tracking or instrument identification.
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3). Three partitions matched in shared and static Windows x64 C hosts. Measured four VocalSet excerpts. Unison and harmonics pass. No instrument isolation, other OS or DAW qualification.

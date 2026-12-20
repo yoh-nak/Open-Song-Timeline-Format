@@ -5,6 +5,8 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../CHANGELOG.md)
 
+[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.5 · Python 示例采用 steady-phase/2 减少误校正。将 220 Hz 与 218 或 222 Hz 混合时，48 种条件中改动正确引导值的次数从 30 降至 0。
+
 [按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) · Python 示例新增可选音高校正。混合 220 和 277 Hz 时，±25 和 ±50 音分的目标误差均降低。残差信号的瞬态峰值仍位于第 72000 帧，保留 95.83% 的幅度。四段 VocalSet 元音在 +25 音分时无变化。不支持连续跟踪或乐器识别。
 
 [按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64 动态及静态 C 宿主的三种分块结果一致。已测量四段 VocalSet 录音。同音及谐波会通过。未验证乐器分离、其他系统或实际 DAW。

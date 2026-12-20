@@ -130,6 +130,15 @@
     "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
     "next": "python verify_pitch_node.py controlled vocal from sdk/portable-dsp/examples/c-api. Collect actual listening responses and test independent DAW recall."
   },
+  "nearbyGuideRefinement": {
+    "version": "2026.12.20-rc.5",
+    "branch": "develop",
+    "state": "local-checks-passed",
+    "scope": "Optional steady-phase/2 Python example. No ABI change. Windows x64, Python 3.12.14.",
+    "evidence": "sdk/source-separation/tests/nearby.json",
+    "checks": "Public rc.4 matched all 48 controls. False corrections 30 to 0. Two sweeps skipped. Eight detuned controls passed. Original refinement report unchanged.",
+    "next": "Measure sensitivity to amplitude envelopes and drift before enabling tracking. No DAW or other OS tested."
+  },
   "steadyGuideRefinement": {
     "version": "2026.12.20-rc.4",
     "branch": "develop",

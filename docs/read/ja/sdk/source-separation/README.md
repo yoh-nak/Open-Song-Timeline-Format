@@ -38,12 +38,25 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
-持続音には --guide と --refine-guide を併用できます。steady-phase/1 は音の中央付近で重なり合う4区間の位相を比べ、各音を最大50セント補正します。短い音や、根拠が弱い場合、推定が安定しない場合は変更しません。左右共通で1音につき1つの音高を使います。result.json の requested_guide に指定値、guide に適用値を保存します。省略時は従来どおりです。近くの強い音に引き寄せられる場合があります。
+Python例の steady-phase/2 は近接音による誤補正を抑えます。220 Hzに218 Hzまたは222 Hzを重ねた48条件で、正しいガイドを変更した件数が30件から0件に減りました。
+
+補正候補の振幅と位相を最大0.5秒の範囲に等間隔で置いた9か所で調べます。変動成分のエネルギーが2%を超えた場合は指定値を保ちます。振幅比3通り、位相8通りで測定しました。毎秒±6 Hzの変化でも補正を見送りました。連続追従には未対応で、音量が変わる持続音でも補正を見送る場合があります。rc.4の結果を再現するには保存済みの guide を --guide に渡し、--refine-guide を省略します。
+
+```text
+220 Hz + 222 Hz   (2:1, 0°)
+steady-phase/1    +12.9892 cent
+steady-phase/2      0.0000 cent
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_nearby.py) · [JSON](../../../../../sdk/source-separation/tests/nearby.json)
+
+持続音には --guide と --refine-guide を併用できます。steady-phase/2 は音の中央付近で重なり合う4区間の位相を比べ、各音を最大50セント補正します。短い音や、根拠が弱い場合、推定が安定しない場合は変更しません。左右共通で1音につき1つの音高を使います。result.json の requested_guide に指定値、guide に適用値を保存します。省略時は従来どおりです。近くの強い音に引き寄せられる場合があります。
 
 Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。
 
 ```sh
 python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide
+python tests/check_nearby.py
 python tests/check_refinement.py LIBRARY --voices voices
 ```
 
@@ -51,7 +64,7 @@ python tests/check_refinement.py LIBRARY --voices voices
 220 Hz + 277 Hz     target error (dB)
 guide (cent)       -50      -25       0      +25      +50
 pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
-steady-phase/1   -27.16   -27.16   -27.16   -27.16   -27.16
+steady-phase/2   -27.16   -27.16   -27.16   -27.16   -27.16
 ```
 
 [Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)
