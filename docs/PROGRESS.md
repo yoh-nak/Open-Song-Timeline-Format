@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 2b4c35a00 · /a/ の持続と下降する /m/ の接続
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-link-level で補正量を1バイトの再開状態に格納。9音高×2設定で8条件のみ変化。67→53で持続部と末尾の差が5.530→3.211、6.000→3.431 dB。両設定で区間再開・差分合成と全体合成が一致し、異なる設定での再開は拒否。16組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_link.py NEW_DIR` の76付近で残る谷を /m/ と /n/ の共鳴と下降幅から調べる。
+
 ### 2026-12-21 · develop · 35355a572 · 低音の /a/ 冒頭の音量
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-entry-envelope は25〜45 msを基準に冒頭24 ms以内を調整。MIDI 53〜57で /s/ を40→41 tickに変えたとき、冒頭3 msの最大差9.486→1.544 dB、20 msで1.879→0.153 dB。55の10 msと54の15 msは差が増加。主声部・子音・24 ms以降と再開状態を照合。55で途中再開、53と57で差分合成と全体合成が一致。20組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_envelope.py NEW_DIR` の音域とシンガーを変え、残る差と持続・語尾を比較。

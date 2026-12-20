@@ -1,4 +1,12 @@
 {
+  "singingNasalLink": {
+    "branch": "develop",
+    "verifiedSource": "2b4c35a004d01662e8de39392aee64d2809f5527",
+    "scope": "examples/sdk/offline-singing/continuous.py --nasal-link-level, +nasal-link/1 checkpoint suffix, check_nasal_link.py, optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. Nine notes into MIDI 53, two lower singer settings. Eight of eighteen cases changed, confined to 20 ms before /m/ and 16 ms after. Both singers matched full and split renders at MIDI 67. Disabled engine rejected revised checkpoints. Sixteen matched pairs checked.",
+    "limits": "At MIDI 76 the remaining drop is 5.874 and 6.252 dB. No listening ratings, external DAW or real-time evidence. E staging.",
+    "next": "Check whether resonance changes explain the remaining dip at 76. Compare /m/ and /n/ across several descent intervals and sustained pitches."
+  },
   "singingSEntryEnvelope": {
     "branch": "develop",
     "verifiedSource": "35355a5720ff3e4d0dd2fcc96cded0c58e664495",
