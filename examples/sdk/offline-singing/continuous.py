@@ -1384,6 +1384,22 @@ def _bend_i_body(audio, offset, start, stop, curve, midi, f1):
         struct.pack_into("<h",audio,2*(offset+k),round(v*10**(depth*w/20)))
 
 
+def _brief_mi_closure(audio, offset, duration, midi, short_i):
+    """Keep both joins intact while softening the core of short upper /m/."""
+    ms = RATE//1000
+    strength = short_i*_ease((midi-64)/8)*_ease((65*ms-duration)/(41*ms))
+    strength *= _ease((duration-12*ms)/(12*ms))
+    if not strength:
+        return
+    edge = 2*ms
+    ramp = (duration-2*edge)/3
+    for k in range(edge,duration-edge):
+        w = _ease((min(k,duration-1-k)-edge)/ramp)
+        at = 2*(offset+k)
+        value, = struct.unpack_from("<h",audio,at)
+        struct.pack_into("<h",audio,at,round(value*10**(-3.1*strength*w/20)))
+
+
 def _recover_mi(audio, start, duration, attenuation, rest_weight):
     """Soften steep rises without reading across the /m/ boundary."""
     ms = RATE//1000
@@ -6070,6 +6086,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[z_elapsed_index] = z_advance
         if reentry_slide:
             history[reentry_index] = outgoing
+        if (caps.get("briefMiClosure") and entry_gain > 0 and nasal_mix and opening
+                and symbol == "m" and next_symbol == "i" and curve is None
+                and event.get("namespace") is None and following.get("namespace") is None
+                and stop == note["startFrame"] == following["startFrame"]
+                and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]):
+            short_i = _ease((90*RATE//1000-(following["endFrame"]-stop))/(30*RATE//1000))
+            if short_i:
+                _brief_mi_closure(audio, start-origin, stop-start, note["midi"], short_i)
         if i_body and curve and caps.get("bendIBody"):
             _bend_i_body(audio, start-origin, start, stop, curve, note["midi"], source[0])
         if brief_repeat:
@@ -6246,6 +6270,8 @@ if __name__ == "__main__":
                         help="retain vocal level across sub-40 ms rests before m or n")
     parser.add_argument("--upper-no", action="store_true",
                         help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
+    parser.add_argument("--brief-mi-closure", action="store_true",
+                        help="soften the center of short connected upper m before i")
     parser.add_argument("--bend-i-body", action="store_true",
                         help="ease a level dip at a single pitch reversal on i")
     parser.add_argument("--low-i-body", action="store_true",
@@ -6932,6 +6958,8 @@ if __name__ == "__main__":
         parser.error("--brief-overlap requires --short-vowels")
     if args.upper_no and not (args.upper_o and args.linked_no):
         parser.error("--upper-no requires --upper-o and --linked-no")
+    if args.brief_mi_closure and not (args.nasal_m and args.nasal_blend):
+        parser.error("--brief-mi-closure requires --nasal-m and --nasal-blend")
     if args.bend_i_body and not args.low_i_body:
         parser.error("--bend-i-body requires --low-i-body")
     if args.low_i_body and not args.glottal:
@@ -7911,6 +7939,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-lowibody/1", lowIBody=True)
     if args.bend_i_body:
         caps = dict(caps, engineId=caps["engineId"]+"-bendibody/1", bendIBody=True)
+    if args.brief_mi_closure:
+        # A closure under 65 ms depends on up to 90 ms of the next vowel.
+        ahead = max(caps["timing"]["lookaheadFrames"], RATE*155//1000)
+        caps = dict(caps, engineId=caps["engineId"]+"-briefmi/1", briefMiClosure=True,
+                    timing=dict(caps["timing"], lookaheadFrames=ahead))
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
     if args.gap_nasal_power:
