@@ -1,0 +1,23 @@
+{
+  "sourceManifest": "musicnet.json",
+  "takes": [
+    {
+      "id": "2659",
+      "split": "train",
+      "instrument": "Solo Violin",
+      "source": "John Garner",
+      "program": 41,
+      "wavSha256": "c09966583e9c066e92bdfd3b68234d14f4f71038661371a836c0924e84343a53",
+      "csvSha256": "4d615168ebf6c611f2e1497bd6a914828eed71f418006f205f8065c9db080d19"
+    },
+    {
+      "id": "2217",
+      "split": "train",
+      "instrument": "Solo Cello",
+      "source": "European Archive",
+      "program": 43,
+      "wavSha256": "ec2742f05aff15808c0e12b15daa1e0fb0e03b0716b5c461c4c956b73877f108",
+      "csvSha256": "6d61ec5654114fd24d3bcaffc449530319dd89933c100dc2e3ecbef7da2b68c5"
+    }
+  ]
+}

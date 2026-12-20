@@ -4,3 +4,4 @@ Guide proposal and replay	Reference example	audio-analysis/1 proposal and guide-
 Aligned material	Reference example	audio-analysis-fixture/1, no ABI	Windows x64	Repository PCM16 pitch, HPSS and internal singing examples	Synthetic only	evaluate.py
 Continuous block analysis	Reference example	audio-analysis/2 JSON, no SDK export	Windows x64	Python 3.12, offline worker, 1 to 192000 frames per feature read	Preview, independent requests reset state	test_blocks.py
 Solo onset comparison	Reference example	onset-comparison/1 JSON, no SDK export	Windows x64	Python 3.12, four pinned MusicNet solo passages	Offline experiment only, no guide generation	onsets.md
+String timing evaluation	Reference example	onset-timing/1 JSON, no SDK export	Windows x64	Python 3.12, four MusicNet string passages	Offline evaluation only, no guide adjustment	timing.md
