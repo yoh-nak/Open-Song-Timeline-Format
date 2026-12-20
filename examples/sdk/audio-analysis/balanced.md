@@ -1,6 +1,8 @@
 # Balanced repeated starts · onset-balanced/1
 
-[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [Audio Analysis](README.md)
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
+
+[Envelopes / 音量変化 / Envolventes / 音量包络](envelope.md) · [Audio Analysis](README.md)
 
 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
