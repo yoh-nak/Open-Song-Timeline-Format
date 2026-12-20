@@ -1017,6 +1017,8 @@ The audio-analysis example records threshold and spacing decisions per peak, cla
 
 The audio-analysis example measures sustained spectral increases and tracks low-level annotation matches by source frame. This offline study does not change guides.
 
+The audio-analysis example measures first differences near spectral peaks and tracks short annotated starts lost or recovered after filtering. This offline comparison leaves guides unchanged.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

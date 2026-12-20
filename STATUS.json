@@ -1,4 +1,12 @@
 {
+  "onsetTransient": {
+    "branch": "develop",
+    "verifiedSource": "235f8fa100e439a9822a879ce7d56602d34717e6",
+    "scope": "examples/sdk/audio-analysis/onset_transient.py, transients.json, transient.md, test_onset_transient.py. Offline onset-transient/1 comparison only. No SDK or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests passed. Both CLI modes and local links checked. Six calibration and five separate evaluation recordings. At 50 ms 5/10 lost starts recovered, including 2/6 short starts. Extra detections 52 to 58.",
+    "limits": "Four piano takes and one flute take for evaluation. Flute extras rose by five with no additional matches. No voice, realtime or DAW validation.",
+    "next": "Test harmonic continuity on other recordings. Set OSTF_MUSICNET to all eleven pairs and run python -m unittest test_onset_transient test_onset_persistence in examples/sdk/audio-analysis."
+  },
   "singingPpq": {
     "branch": "develop",
     "verifiedCommit": "4b3be42c2f84090255d94cea9aed8c302296bbd3",

@@ -1,4 +1,22 @@
 {
+  "別録音で倍音の連続性を調べ、再発音と持続音の揺れを区別できるか検証する。": {
+    "en": "Test whether harmonic continuity distinguishes repeated attacks from within-note fluctuations on separate recordings.",
+    "ja": "別録音で倍音の連続性を調べ、再発音と持続音の揺れを区別できるか検証する。",
+    "es": "Evaluar si la continuidad armónica distingue nuevos ataques de fluctuaciones dentro de una nota en otras grabaciones.",
+    "zh": "用其他录音验证能否通过谐波连续性区分重复起音和持续音内部波动。"
+  },
+  "The audio-analysis example measures first differences near spectral peaks and tracks short annotated starts lost or recovered after filtering. This offline comparison leaves guides unchanged.": {
+    "en": "The audio-analysis example measures first differences near spectral peaks and tracks short annotated starts lost or recovered after filtering. This offline comparison leaves guides unchanged.",
+    "ja": "audio-analysisの参照例でスペクトルの山の前後の波形差分を測り、判定で失った短い発音と再検出した発音を追跡する。オフライン比較専用で編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis mide primeras diferencias cerca de picos espectrales y registra inicios breves perdidos y recuperados. La comparación no modifica las guías.",
+    "zh": "audio-analysis 示例测量频谱峰值附近的波形一阶差分，跟踪过滤后丢失和找回的短音起点。仅供离线比较，不改变编辑建议。"
+  },
+  "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの別録音5本で、50 ms以内の照合で失った10件のうち5件を波形差分から再検出した。短い発音は6件中2件が戻り、全体の余分な検出は52件から58件に増えた。": {
+    "en": "Eight Windows audio-analysis tests passed. On five separate MusicNet recordings the transient rule recovered 5 of 10 lost matches at 50 ms, including 2 of 6 short starts. Extra detections rose from 52 to 58.",
+    "ja": "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの別録音5本で、50 ms以内の照合で失った10件のうち5件を波形差分から再検出した。短い発音は6件中2件が戻り、全体の余分な検出は52件から58件に増えた。",
+    "es": "Pasaron ocho pruebas de audio-analysis en Windows. En otras cinco grabaciones de MusicNet se recuperaron 5 de 10 coincidencias perdidas a 50 ms, incluidos 2 de 6 inicios breves. Las detecciones adicionales subieron de 52 a 58.",
+    "zh": "Windows 上的 8 项 audio-analysis 测试通过。在另外五段 MusicNet 录音中，瞬态规则找回了 50 ms 容差下丢失的 10 个匹配中的 5 个，包括 6 个短音中的 2 个。多检从 52 增至 58。"
+  },
   "エフェクト用ホスト0433b4d68で48 kHzの3回の位置移動に伴う16800フレームを内部処理した。ステレオ全240000フレームとラウドネス履歴が一致した。別のキュー枯渇2回では位置を飛ばさなかった。記録の検査6件が通過した。WASAPI出力は無音。": {
     "en": "Effects host 0433b4d68 replayed 16800 skipped source frames across three advances at 48 kHz. All 240000 stereo frames and loudness history matched. Two other empty queues did not trigger skips. Six trace tests passed. Silent WASAPI only.",
     "ja": "エフェクト用ホスト0433b4d68で48 kHzの3回の位置移動に伴う16800フレームを内部処理した。ステレオ全240000フレームとラウドネス履歴が一致した。別のキュー枯渇2回では位置を飛ばさなかった。記録の検査6件が通過した。WASAPI出力は無音。",
