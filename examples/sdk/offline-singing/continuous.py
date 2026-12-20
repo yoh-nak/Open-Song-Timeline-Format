@@ -1876,6 +1876,53 @@ def _balance_s_attack(audio, start, duration, weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*w/20)))
 
 
+def _limit_entry_gain(x, weights):
+    ms = RATE//1000
+    peak = min(32767,max(map(abs,x)))
+    # A peak entering the last sample of the lift must not cancel
+    # the entire attack. Limit gain in dB near each loud sample,
+    # relaxing quadratically with distance (4 dB at one ms).
+    ceiling = max(0.,max(weights))
+    radius = math.ceil(ms*math.sqrt(ceiling/4))
+    for j,v in enumerate(x[:len(weights)+radius]):
+        if not v:
+            continue
+        room_db = max(0.,20*math.log10(peak/abs(v)))
+        if room_db>=ceiling:
+            continue
+        for i in range(max(0,j-radius),min(len(weights),j+radius+1)):
+            weights[i] = min(weights[i],room_db+4*((i-j)/ms)**2)
+
+
+def _steady_s_entry(audio, start, duration, friction, period):
+    """Reduce gain variation from pulse alignment while preserving a soft attack."""
+    ms = RATE//1000
+    weight = _ease((duration-45*ms)/(20*ms))*_ease((friction-10*ms)/(2*ms))
+    weight *= _ease((24*ms-friction)/(6*ms))
+    weight *= _ease((period-3*ms)/ms)*_ease((8*ms-period)/ms)
+    if not weight:
+        return
+    x = struct.unpack_from(f"<{45*ms}h",audio,2*start)
+    def power(a,b):
+        return sum(v*v for v in x[a*ms:b*ms])/((b-a)*ms)
+    head, attack, sustain, body = power(0,3),power(0,10),power(0,20),power(25,45)
+    if min(head,attack,sustain,body)<100**2:
+        return
+    # Work outwards. A pulse crossing a window boundary changes the
+    # power already delivered, so measure it before shaping the next span.
+    gains = [0.]*(24*ms)
+    for begin,end,tail,offset,limit in ((0,3,5,14.,4.),(3,10,13,5.8,2.),
+                                        (10,15,18,3.6,2.),(15,20,24,2.3,2.)):
+        power_now = sum(x[i]**2*10**(gains[i]/10) for i in range(end*ms))/(end*ms)
+        error = 10*math.log10(body/power_now)-offset
+        amount = weight*max(-limit,min(limit,error))
+        for i in range(begin*ms,tail*ms):
+            gains[i] += amount*_ease((i-begin*ms)/ms)*_ease((tail*ms-1-i)/((tail-end)*ms))
+    _limit_entry_gain(x,gains)
+    for i,gain in enumerate(gains):
+        struct.pack_into("<h",audio,2*(start+i),round(x[i]*10**(gain/20)))
+
+
 def _ease_s_voicing(audio, start, duration, friction, period=None, cycle_end=None):
     """Redistribute a steep first pulse after a short /s/ without moving it."""
     ms = RATE//1000
@@ -1929,19 +1976,7 @@ def _ease_s_voicing(audio, start, duration, friction, period=None, cycle_end=Non
             scale = min(scale,max(0.,20*math.log10(peak/abs(v)))/weight)
         weights.append(weight)
     if cycle_end is not None:
-        # A peak entering the last sample of the lift must not cancel
-        # the entire attack. Limit gain in dB near each loud sample,
-        # relaxing quadratically with distance (4 dB at one ms).
-        ceiling = max(weights)
-        radius = math.ceil(ms*math.sqrt(ceiling/4))
-        for j,v in enumerate(x[:len(weights)+radius]):
-            if not v:
-                continue
-            room_db = max(0.,20*math.log10(peak/abs(v)))
-            if room_db>=ceiling:
-                continue
-            for i in range(max(0,j-radius),min(len(weights),j+radius+1)):
-                weights[i] = min(weights[i],room_db+4*((i-j)/ms)**2)
+        _limit_entry_gain(x,weights)
     for i,(v,w) in enumerate(zip(x,weights)):
         gain = 10**(scale*w/20)
         struct.pack_into("<h",audio,2*(start+i),round(v*gain))
@@ -6271,6 +6306,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 elif second_end is not None:
                     period = first_end
                 _ease_s_voicing(audio,start-origin,stop-start,history[0],period,second_end)
+                if caps.get("sEntryEnvelope") and second_end is not None:
+                    _steady_s_entry(audio,start-origin,stop-start,history[0],period)
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -6550,6 +6587,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--s-entry-envelope", action="store_true",
+                        help="steady low curved /a/ attacks after /s/ with --s-cycle-bend")
     parser.add_argument("--s-cycle-bend", action="store_true",
                         help="track the first two pitch cycles of bent /a/ with --s-cycle-rise")
     parser.add_argument("--s-cycle-rise", action="store_true",
@@ -7492,6 +7531,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.s_entry_envelope and not args.s_cycle_bend:
+        parser.error("--s-entry-envelope requires --s-cycle-bend")
     if args.s_cycle_bend and not args.s_cycle_rise:
         parser.error("--s-cycle-bend requires --s-cycle-rise")
     if args.s_cycle_rise and not args.s_voicing_ease:
@@ -8447,6 +8488,13 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-upperno/1", upperNo=True)
     if args.low_no_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-lownobalance/1", lowNoBalance=True)
+    if args.s_entry_envelope:
+        # The reference window reads 45 ms of already shaped PCM. Preserve
+        # the tract transition time and include its input dependencies.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps,engineId=caps["engineId"]+"-sentryenvelope/1", sEntryEnvelope=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
+                    timing=dict(caps["timing"],lookaheadFrames=max(RATE*65//1000,ahead+RATE*45//1000)))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

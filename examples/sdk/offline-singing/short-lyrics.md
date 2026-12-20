@@ -63,6 +63,7 @@ python examples/sdk/offline-singing/check_s_cycle.py s-cycle
 python examples/sdk/offline-singing/check_s_bend.py s-bend
 python examples/sdk/offline-singing/check_s_turn.py s-turn
 python examples/sdk/offline-singing/check_friction_length.py friction-length
+python examples/sdk/offline-singing/check_s_envelope.py s-envelope
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -545,7 +546,19 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 39 | 585 | -21.341 → -23.919 | -19.859 → -19.203 |
 | 40 | 600 | -19.292 → -21.190 | -16.656 → -17.911 |
 
+[s-envelope · /s a/](check_s_envelope.py) · `--s-entry-envelope` + `--s-cycle-bend` · `sEntryEnvelope=true` · `-sentryenvelope/1` · `envelope.json` · `s-envelope/compare.html`
+
+| MIDI | 0–3 ms | 0–10 ms | 0–15 ms | 0–20 ms |
+|---:|---:|---:|---:|---:|
+| 53 | 2.436 → 0.786 | 3.233 → 0.093 | 3.036 → 0.423 | 1.879 → 0.149 |
+| 54 | 1.209 → 0.062 | 1.767 → 0.861 | 0.300 → 0.534 | 0.277 → 0.153 |
+| 55 | 9.486 → 1.544 | 0.464 → 0.482 | 0.420 → 0.084 | 0.248 → 0.001 |
+| 56 | 3.523 → 0.920 | 0.991 → 0.025 | 0.734 → 0.120 | 0.429 → 0.053 |
+| 57 | 2.038 → 0.230 | 0.520 → 0.158 | 0.348 → 0.121 | 0.393 → 0.037 |
+
 ## ja
+
+表は /s/ を40→41 tickに延ばしたときの低声部 /a/ の音量差（dB、補正オフ→オン）。ピッチカーブのある低音で25〜45 msを基準に冒頭24 ms以内を調整。先読みは45 ms追加、合計は最低65 ms。MIDI 55の10 ms、54の15 msでは差が少し増えた。主声部・子音・24 ms以降は同一。20組は未聴。
 
 ピッチカーブを持つ /a/ の立ち上がり補正を、先行する /s/ の長さ10〜14 msで徐々に強める。12 msをまたぐ38→39 tickの編集で低声部の冒頭10 msの差が3.68→0.66 dB。/h/ と /z/ の対照例は同一。位相固定の試験は別に記録。旧版比較8組を作るには出力先の後に信頼できる `continuous.py`（123f1dcf6）のパスを渡す。聞き取りやすさは未評価。
 
@@ -655,6 +668,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Absolute lower /a/ level differences in dB for a 40→41 tick /s/ edit, off → on. For low bent entries, use 25–45 ms to shape the first 24 ms. Add 45 ms of lookahead, with a 65 ms total minimum. Differences grew slightly at MIDI 55 over 10 ms and 54 over 15 ms. Lead, consonant and audio from 24 ms matched. Twenty unrated pairs.
+
 Ramp the entry controls for curved /a/ over 10–14 ms of preceding /s/. Across the 12 ms threshold (38 to 39 ticks), the lower voice’s first 10 ms level difference fell from 3.68 to 0.66 dB. The /h/ and /z/ controls were unchanged. Fixed-phase tests are separate. Pass trusted `continuous.py` from 123f1dcf6 after the output directory for eight revision pairs. Intelligibility unrated.
 
 A peak moving into the lift could cancel the entire onset adjustment. Version 2 limits gain locally. Long bends rise or fall for 60 ms, hold for 40 ms and return over 60 ms. Frequencies use integer-lag correlation on the hold. The default 14 pairs compare off/on. Pass trusted `continuous.py` from d6c8e55ff after the output directory for six additional v1/v2 pairs. Unrated.
@@ -763,6 +778,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Diferencias absolutas en dB de la /a/ grave al alargar /s/ de 40 a 41 ticks, sin y con ajuste. Para graves con curva se usan los 25–45 ms como referencia para los primeros 24 ms. Se añaden 45 ms de anticipación, mínimo total 65 ms. La diferencia creció en MIDI 55 a 10 ms y 54 a 15 ms. Voz principal, consonante y audio desde 24 ms idénticos. Veinte pares sin evaluar.
+
 El ajuste del inicio de /a/ con curva crece al durar la /s/ anterior de 10 a 14 ms. Al pasar de 38 a 39 ticks, la diferencia de nivel en los primeros 10 ms de la voz grave bajó de 3.68 a 0.66 dB. Los controles /h/ y /z/ no cambiaron. La fase fija se probó aparte. Añada la ruta de confianza a `continuous.py` de 123f1dcf6 tras el directorio de salida para ocho pares. Sin evaluación auditiva.
 
 Un pico al entrar en la ventana podía anular todo el ajuste. La versión 2 limita la ganancia localmente. Los deslizamientos duran 60 ms, mantienen la nota 40 ms y vuelven en 60 ms. Se estima la frecuencia por correlación con retardo entero durante la parte estable. Hay 14 pares sin y con ajuste. Añada el archivo de confianza `continuous.py` de d6c8e55ff tras el directorio de salida para seis pares entre versiones. Sin evaluar.
@@ -870,6 +887,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+表中为 /s/ 从 40 改为 41 tick 时低声部 /a/ 的绝对电平差（dB，关闭→开启）。带音高曲线的低音以 25 至 45 毫秒为参考，仅调整前 24 毫秒。额外前瞻 45 毫秒，总计至少 65 毫秒。MIDI 55 的前 10 毫秒与 54 的前 15 毫秒差异略增。主声部、辅音和 24 毫秒后的音频一致。二十组尚未听评。
 
 当 /s/ 时长从 10 增至 14 毫秒时，逐渐加强带音高曲线的 /a/ 起音补偿。由 38 改至 39 tick 时，低声部前 10 毫秒的电平差从 3.68 降至 0.66 dB。/h/ 和 /z/ 对照未变。另测固定相位。输出目录后附加可信的 123f1dcf6 版 `continuous.py` 路径，可生成八组新旧对照。未评估清晰度。
 
