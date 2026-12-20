@@ -1,0 +1,198 @@
+{
+  "contract": "audio-analysis/1",
+  "status": "Repository reference host, offline preview. Not an adopted OSTF document or Tools operation.",
+  "stageOrder": [
+    "request",
+    "analysis",
+    "proposal",
+    "guide-layer"
+  ],
+  "frameClock": {
+    "unit": "source frame",
+    "indexBase": 0,
+    "interval": "[start,end)",
+    "selection": "original WAV before any mixing or conversion",
+    "safeFrameMax": 4294967295
+  },
+  "request": {
+    "required": [
+      "contract",
+      "stage",
+      "source",
+      "requested",
+      "selectedChannel",
+      "frameBudget",
+      "conditions",
+      "mapping"
+    ],
+    "source": {
+      "wavSha256": "SHA-256 of all original WAV bytes including metadata",
+      "frames": "positive integer",
+      "sampleRateHz": [
+        24000,
+        44100,
+        48000
+      ],
+      "sampleBits": [
+        16,
+        24
+      ],
+      "layout": [
+        [
+          "M"
+        ],
+        [
+          "L",
+          "R"
+        ]
+      ]
+    },
+    "selectedChannel": "zero-based pitch/onset/tempo channel; loudness uses the full layout",
+    "frameBudget": [
+      1,
+      192000
+    ],
+    "conditions": "Exact supported profile below; unknown or altered parameters rejected",
+    "mapping": "null or an explicit score binding, no time stretch, no repeat unfolding, no performance clock"
+  },
+  "analysis": {
+    "required": [
+      "contract",
+      "stage",
+      "request",
+      "processed",
+      "pcmF32LeSha256",
+      "coverage",
+      "observations",
+      "sourceTicks"
+    ],
+    "processed": "accepted contiguous prefix of requested, including partial windows",
+    "pcmF32LeSha256": "SHA-256 of interleaved little-endian float32 for processed prefix only",
+    "coverage": "Each kind partitions requested into analyzed prefix and ordered unanalyzed intervals. Empty analyzed prefix allowed.",
+    "unanalyzedReasons": [
+      "incomplete-window",
+      "budget",
+      "unsupported-rate"
+    ],
+    "unavailable": "null on success; reason on measured but inconclusive windows. No onset observations may mean no detected rise. No usable windows produce no observations.",
+    "sourceTicks": "null without placement. Otherwise keyed by absolute frame, value [numerator,denominator] decimal strings. Score SHA-256 binds global PPQ and written tempo changes, including frameZeroSourceTick as explicit placement input. Never round a tick or infer tempo from estimated BPM."
+  },
+  "observation": {
+    "required": [
+      "id",
+      "kind",
+      "frames",
+      "value",
+      "unit",
+      "evidence",
+      "confidence",
+      "unavailable"
+    ],
+    "id": "kind@start-end within one analysis",
+    "frames": "absolute evidence interval",
+    "confidence": "null or {metric,score} in [0,1], descriptive only; not calibrated probabilities",
+    "kinds": {
+      "pitch": {
+        "unit": "Hz",
+        "evidence": [
+          "rms",
+          "periodicity"
+        ],
+        "metric": "one-minus-CMND",
+        "operation": "pitch-guide"
+      },
+      "onset": {
+        "unit": "frame",
+        "evidence": [
+          "previousRms",
+          "currentRms",
+          "resolutionFrames"
+        ],
+        "metric": null,
+        "operation": "attack-marker",
+        "value": "first frame of rising 10 ms cell; previous cell is context"
+      },
+      "tempo": {
+        "unit": "BPM",
+        "evidence": [
+          "onsetIds",
+          "intervalFrames"
+        ],
+        "metric": "interval-agreement",
+        "operation": "tempo-guide",
+        "value": "one beat per accepted rise, no meter or octave disambiguation"
+      },
+      "loudness": {
+        "unit": "LUFS",
+        "evidence": [
+          "blocks",
+          "gatedBlocks"
+        ],
+        "metric": null,
+        "operation": "gain-guide",
+        "value": "integrated, 44100/48000 only; proposed gain in dB, no peak limiting"
+      }
+    }
+  },
+  "proposal": {
+    "required": [
+      "contract",
+      "stage",
+      "analysisSha256",
+      "targetLufs",
+      "edits"
+    ],
+    "targetLufs": [
+      -70,
+      0
+    ],
+    "edits": "Nonempty, unique observation references. Only available values. Each carries an operation and its evidence frames."
+  },
+  "guideLayer": {
+    "required": [
+      "contract",
+      "stage",
+      "approvedProposalSha256",
+      "request",
+      "analysisSha256",
+      "sourceTicks",
+      "edits"
+    ],
+    "approval": "The host supplies a reviewed proposal digest. Recompute the analysis and proposal against current inputs. The digest is a freshness check, not authentication.",
+    "effect": "New guide layer only. Never changes a WAV or score."
+  },
+  "digest": "For local analysis and proposal identities: Python json.dumps with ensure_ascii=False, allow_nan=False, sort_keys=True and separators=(',',':') encoded UTF-8. Preserve integer vs float representation. File and PCM digests have separate byte rules.",
+  "profile": {
+    "pitch": {
+      "method": "yin-cmnd-v1",
+      "window": 2048,
+      "hop": 2048,
+      "minHz": 100,
+      "maxHz": 900,
+      "cmndThreshold": 0.15,
+      "rmsFloor": 0.001
+    },
+    "onset": {
+      "method": "rms-rise/1",
+      "hopMs": 10,
+      "floor": 0.03,
+      "ratio": 3,
+      "holdMs": 60
+    },
+    "tempo": {
+      "method": "median-inter-onset/1",
+      "minIntervals": 3,
+      "tolerance": 0.05,
+      "minAgreement": 0.75,
+      "minBpm": 40,
+      "maxBpm": 240
+    },
+    "loudness": {
+      "method": "portable-dsp.loudness/1",
+      "metric": "integratedLufs",
+      "windowMs": 400,
+      "hopMs": 100,
+      "channels": "all"
+    }
+  }
+}
