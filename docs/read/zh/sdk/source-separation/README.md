@@ -38,6 +38,22 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.20-rc.6
+
+Python 示例 steady-phase/3 支持音高稳定且呈指数衰减的声音。对 220 Hz 合成音的 +25 音分偏差，12 种条件中的成功校正数从 6 增至 12。96 种近邻音条件均无误校正。
+
+使用 --refine-guide 时，若恒定振幅检查未通过，则在九个位置检查双声道是否符合共同的指数衰减。末端振幅须至少保留 25%，每处复振幅相对误差不得超过 4%。下例将每秒衰减 9 dB 的音与 277 Hz 混合一秒。不支持连续追踪或乐器识别。复现旧结果时请将保存的 guide 数组传给 --guide，并省略 --refine-guide。
+
+```text
+220 Hz + 277 Hz      guide (Hz)    target error (dB)
+steady-phase/2         223.20          -10.94
+steady-phase/3         220.00          -25.51
+```
+
+`python tests/check_decay.py LIBRARY` · [Python](../../../../../sdk/source-separation/tests/check_decay.py) · [JSON](../../../../../sdk/source-separation/tests/decay.json)
+
+### 2026.12.20-rc.5
+
 Python 示例采用 steady-phase/2 减少误校正。将 220 Hz 与 218 或 222 Hz 混合时，48 种条件中改动正确引导值的次数从 30 降至 0。
 
 在最长半秒内取九个窗口检查候选音的振幅和相位。变化部分的能量超过 2% 时保留指定值。测试覆盖三种振幅比和八种相位。每秒 ±6 Hz 的扫频也保留指定值。不支持连续跟踪，音量变化时也可能跳过校正。要复现 rc.4，请将已保存的 guide 数组传给 --guide，并省略 --refine-guide。
@@ -50,7 +66,9 @@ steady-phase/2      0.0000 cent
 
 [Python](../../../../../sdk/source-separation/tests/check_nearby.py) · [JSON](../../../../../sdk/source-separation/tests/nearby.json)
 
-对持续音可同时使用 --refine-guide 和 --guide。steady-phase/2 比较每个音中央四个重叠窗口的相位，每个音最多校正 50 音分，左右声道共用一个频率。时长不足、证据弱或不稳定时保留原值。result.json 用 requested_guide 保存原值，用 guide 保存实际值。省略该选项时行为不变。附近较强的音可能导致误判。
+### --refine-guide
+
+对持续音可同时使用 --refine-guide 和 --guide。steady-phase/3 比较每个音中央四个重叠窗口的相位，每个音最多校正 50 音分，左右声道共用一个频率。时长不足、证据弱或不稳定时保留原值。result.json 用 requested_guide 保存原值，用 guide 保存实际值。省略该选项时行为不变。附近较强的音可能导致误判。
 
 Python 示例新增可选音高校正。混合 220 和 277 Hz 时，±25 和 ±50 音分的目标误差均降低。残差信号的瞬态峰值仍位于第 72000 帧，保留 95.83% 的幅度。四段 VocalSet 元音在 +25 音分时无变化。不支持连续跟踪或乐器识别。
 
@@ -64,7 +82,7 @@ python tests/check_refinement.py LIBRARY --voices voices
 220 Hz + 277 Hz     target error (dB)
 guide (cent)       -50      -25       0      +25      +50
 pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
-steady-phase/2   -27.16   -27.16   -27.16   -27.16   -27.16
+steady-phase/3   -27.16   -27.16   -27.16   -27.16   -27.16
 ```
 
 [Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)

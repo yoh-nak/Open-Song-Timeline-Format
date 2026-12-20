@@ -87,19 +87,41 @@ def coherent_tone(data, channels, rate, span, hop, hz):
     kernel = [math.sin(math.pi * i / width)**2 * cmath.exp(-1j * omega * i)
               for i in range(width)]
     count = 9
+    observations = []
     total = [0j] * channels
     power = 0
     for k in range(count):
         offset = k * extent // (count - 1)
         at = (start + offset) * channels
         phase = cmath.exp(-1j * omega * offset)
+        row = []
         for ch in range(channels):
             samples = data[at+ch:at+ch+width*channels:channels]
             value = phase * sum(x * z for x, z in zip(samples, kernel))
+            row.append(value)
             total[ch] += value
             power += abs(value)**2
-    # Allow at most 2% of the sampled energy outside the constant component.
-    return power > 0 and sum(abs(z)**2 for z in total) >= 0.98 * count * power
+        observations.append(row)
+    if not power:
+        return False
+    if sum(abs(z)**2 for z in total) >= 0.98 * count * power:
+        return True
+
+    # A decaying partial keeps its phase while its amplitude falls. Fit a
+    # shared exponential envelope in the candidate band, never to broadband
+    # PCM. Check complex values, so a phase turn cannot masquerade as decay.
+    first = observations[0]
+    initial = sum(abs(z)**2 for z in first)
+    final = sum(abs(z)**2 for z in observations[-1])
+    if not initial or not 0.25**2 * initial <= final < initial:
+        return False
+    ratio = math.sqrt(final / initial)
+    for k, row in enumerate(observations[1:], 1):
+        gain = ratio ** ((k * extent // (count - 1)) / extent)
+        error = sum(abs(z - gain * ref)**2 for z, ref in zip(row, first))
+        if error > 0.04**2 * initial * gain**2:
+            return False
+    return True
 
 
 def steady_frequency(data, channels, rate, start, hop, hz):
@@ -253,5 +275,5 @@ if __name__ == "__main__":
     effective = refine_guide(*audio, guide) if args.refine_guide else guide
     metadata, signals = process(library, *audio, args.origin, effective)
     if args.refine_guide:
-        metadata.update(requested_guide=guide, guide_refinement="steady-phase/2")
+        metadata.update(requested_guide=guide, guide_refinement="steady-phase/3")
     save(args.output, metadata, signals)

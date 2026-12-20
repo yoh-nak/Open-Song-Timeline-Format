@@ -38,6 +38,22 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.20-rc.6
+
+El ejemplo Python steady-phase/3 acepta tonos estables con decaimiento exponencial. La corrección de +25 cents en un tono sintético de 220 Hz pasó de 6 a 12 de 12 casos. No hubo correcciones erróneas en 96 pruebas con tonos cercanos.
+
+Con --refine-guide, si falla la prueba de amplitud constante, se comprueba un decaimiento exponencial común en nueve posiciones. Debe quedar al menos el 25 % de amplitud y el error relativo de amplitud compleja no puede superar el 4 % en cada posición. El ejemplo mezcla un decaimiento de 9 dB/s con 277 Hz durante un segundo. Sin seguimiento continuo ni identificación instrumental. Para repetir un resultado, pase el arreglo guide guardado a --guide sin --refine-guide.
+
+```text
+220 Hz + 277 Hz      guide (Hz)    target error (dB)
+steady-phase/2         223.20          -10.94
+steady-phase/3         220.00          -25.51
+```
+
+`python tests/check_decay.py LIBRARY` · [Python](../../../../../sdk/source-separation/tests/check_decay.py) · [JSON](../../../../../sdk/source-separation/tests/decay.json)
+
+### 2026.12.20-rc.5
+
 El ejemplo Python usa steady-phase/2 para reducir correcciones erróneas. Al mezclar 220 Hz con 218 o 222 Hz, los cambios de una guía correcta bajaron de 30 a 0 en 48 casos.
 
 Nueve ventanas distribuidas en hasta medio segundo comprueban amplitud y fase. Si la energía variable supera el 2 %, se conserva la guía. Se probaron tres relaciones de amplitud y ocho fases. Se mantuvo el tono en ambos barridos de ±6 Hz/s. No hay seguimiento continuo y los cambios de nivel pueden impedir el ajuste. Para reproducir rc.4, use el arreglo guide guardado con --guide sin --refine-guide.
@@ -50,7 +66,9 @@ steady-phase/2      0.0000 cent
 
 [Python](../../../../../sdk/source-separation/tests/check_nearby.py) · [JSON](../../../../../sdk/source-separation/tests/nearby.json)
 
-Use --refine-guide con --guide para notas sostenidas. steady-phase/2 compara la fase en cuatro ventanas superpuestas en el centro de cada nota. Ajusta hasta 50 cents con una frecuencia común a ambos canales por nota. Si la señal es breve, débil o inestable, conserva la guía. result.json guarda requested_guide y la guía aplicada en guide. Sin esta opción se conserva el comportamiento anterior. Un tono cercano más fuerte puede sesgar la estimación.
+### --refine-guide
+
+Use --refine-guide con --guide para notas sostenidas. steady-phase/3 compara la fase en cuatro ventanas superpuestas en el centro de cada nota. Ajusta hasta 50 cents con una frecuencia común a ambos canales por nota. Si la señal es breve, débil o inestable, conserva la guía. result.json guarda requested_guide y la guía aplicada en guide. Sin esta opción se conserva el comportamiento anterior. Un tono cercano más fuerte puede sesgar la estimación.
 
 Corrección opcional en el ejemplo Python. Con tonos de 220 y 277 Hz bajó el error a ±25 y ±50 cents. El golpe residual mantuvo el 95,83 % del pico en el fotograma 72000. Las cuatro vocales de VocalSet a +25 cents no cambiaron. Sin seguimiento continuo ni identificación instrumental.
 
@@ -64,7 +82,7 @@ python tests/check_refinement.py LIBRARY --voices voices
 220 Hz + 277 Hz     target error (dB)
 guide (cent)       -50      -25       0      +25      +50
 pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
-steady-phase/2   -27.16   -27.16   -27.16   -27.16   -27.16
+steady-phase/3   -27.16   -27.16   -27.16   -27.16   -27.16
 ```
 
 [Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)

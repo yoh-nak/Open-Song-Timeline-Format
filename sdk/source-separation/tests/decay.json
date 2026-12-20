@@ -1,0 +1,58 @@
+{
+  "duration_seconds": [
+    0.25,
+    0.5,
+    1
+  ],
+  "decay_db_per_second": [
+    6,
+    9,
+    12,
+    18
+  ],
+  "applied_hz": [
+    [
+      220.0,
+      220.0,
+      220.0,
+      220.0
+    ],
+    [
+      220.0,
+      220.0,
+      220.0,
+      220.0
+    ],
+    [
+      220.0,
+      220.0,
+      220.0,
+      220.0
+    ]
+  ],
+  "decaying_neighbor_cases": 48,
+  "mixture_9_db_per_second": {
+    "requested": {
+      "guide_hz": 223.19997368625522,
+      "backing_hz": 277,
+      "frames": 48000,
+      "sample_rate_hz": 48000,
+      "peak_error": 1.4901161193847656e-08,
+      "target_error_db": -10.93508078004749,
+      "residual_error_db": -9.429985204544124,
+      "target_into_residual_db": -10.982144699802108,
+      "backing_into_target_db": -38.64751812451209
+    },
+    "refined": {
+      "guide_hz": 219.99960819158545,
+      "backing_hz": 277,
+      "frames": 48000,
+      "sample_rate_hz": 48000,
+      "peak_error": 1.4901161193847656e-08,
+      "target_error_db": -25.51456904804862,
+      "residual_error_db": -24.009459860998344,
+      "target_into_residual_db": -25.902161593341482,
+      "backing_into_target_db": -38.77408102015698
+    }
+  }
+}

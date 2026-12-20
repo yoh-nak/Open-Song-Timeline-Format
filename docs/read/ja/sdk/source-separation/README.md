@@ -38,6 +38,22 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.20-rc.6
+
+Python例の steady-phase/3 は音高が安定したまま減衰する音も補正します。220 Hzの合成音で、+25セントのずれを補正できた条件は12件中6件から12件に増えました。近接音96条件で誤補正はありませんでした。
+
+--refine-guide を使うと、従来の判定で補正を見送った場合に、9か所の振幅と位相が左右共通の指数減衰に合うかを調べます。最後の振幅が最初の25%以上で、各点の複素振幅の相対誤差が4%以内なら候補を採用します。下図は毎秒9 dB減衰する音に277 Hzを混ぜた1秒間の測定です。連続的な音高変化や楽器識別には未対応です。旧版の結果を再現するには保存した guide 配列を --guide に渡し、--refine-guide を省略します。
+
+```text
+220 Hz + 277 Hz      guide (Hz)    target error (dB)
+steady-phase/2         223.20          -10.94
+steady-phase/3         220.00          -25.51
+```
+
+`python tests/check_decay.py LIBRARY` · [Python](../../../../../sdk/source-separation/tests/check_decay.py) · [JSON](../../../../../sdk/source-separation/tests/decay.json)
+
+### 2026.12.20-rc.5
+
 Python例の steady-phase/2 は近接音による誤補正を抑えます。220 Hzに218 Hzまたは222 Hzを重ねた48条件で、正しいガイドを変更した件数が30件から0件に減りました。
 
 補正候補の振幅と位相を最大0.5秒の範囲に等間隔で置いた9か所で調べます。変動成分のエネルギーが2%を超えた場合は指定値を保ちます。振幅比3通り、位相8通りで測定しました。毎秒±6 Hzの変化でも補正を見送りました。連続追従には未対応で、音量が変わる持続音でも補正を見送る場合があります。rc.4の結果を再現するには保存済みの guide を --guide に渡し、--refine-guide を省略します。
@@ -50,7 +66,9 @@ steady-phase/2      0.0000 cent
 
 [Python](../../../../../sdk/source-separation/tests/check_nearby.py) · [JSON](../../../../../sdk/source-separation/tests/nearby.json)
 
-持続音には --guide と --refine-guide を併用できます。steady-phase/2 は音の中央付近で重なり合う4区間の位相を比べ、各音を最大50セント補正します。短い音や、根拠が弱い場合、推定が安定しない場合は変更しません。左右共通で1音につき1つの音高を使います。result.json の requested_guide に指定値、guide に適用値を保存します。省略時は従来どおりです。近くの強い音に引き寄せられる場合があります。
+### --refine-guide
+
+持続音には --guide と --refine-guide を併用できます。steady-phase/3 は音の中央付近で重なり合う4区間の位相を比べ、各音を最大50セント補正します。短い音や、根拠が弱い場合、推定が安定しない場合は変更しません。左右共通で1音につき1つの音高を使います。result.json の requested_guide に指定値、guide に適用値を保存します。省略時は従来どおりです。近くの強い音に引き寄せられる場合があります。
 
 Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。
 
@@ -64,7 +82,7 @@ python tests/check_refinement.py LIBRARY --voices voices
 220 Hz + 277 Hz     target error (dB)
 guide (cent)       -50      -25       0      +25      +50
 pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
-steady-phase/2   -27.16   -27.16   -27.16   -27.16   -27.16
+steady-phase/3   -27.16   -27.16   -27.16   -27.16   -27.16
 ```
 
 [Python](../../../../../sdk/source-separation/tests/check_refinement.py) · [JSON](../../../../../sdk/source-separation/tests/refinement.json)

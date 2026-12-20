@@ -34,6 +34,22 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.20-rc.6
+
+The Python example steady-phase/3 accepts stable pitches with exponential decay. Corrections of a +25 cent offset on a synthetic 220 Hz tone rose from 6 to 12 of 12 cases. No false corrections occurred in 96 neighbor tests.
+
+With --refine-guide, a rejected constant tone gets a second check at nine positions. Both channels must fit a shared exponential decay with at least 25% amplitude remaining and at most 4% relative complex amplitude error at each position. The example mixes a 9 dB/s decay with 277 Hz for one second. No continuous tracking or instrument identification. To replay an earlier result, supply the saved guide array via --guide without --refine-guide.
+
+```text
+220 Hz + 277 Hz      guide (Hz)    target error (dB)
+steady-phase/2         223.20          -10.94
+steady-phase/3         220.00          -25.51
+```
+
+`python tests/check_decay.py LIBRARY` · [Python](tests/check_decay.py) · [JSON](tests/decay.json)
+
+### 2026.12.20-rc.5
+
 The Python example uses steady-phase/2 to reduce false corrections. With a 220 Hz target and a 218 or 222 Hz neighbor, changes to the correct guide fell from 30 to 0 across 48 cases.
 
 Nine windows spaced over up to half a second check the amplitude and phase of the proposed tone. More than 2% varying energy keeps the input guide. We tested three amplitude ratios and eight phases. Both ±6 Hz/s sweeps kept the supplied pitch. This does not track pitch continuously and can skip level-changing notes. To replay rc.4, pass the saved guide array to --guide without --refine-guide.
@@ -46,7 +62,9 @@ steady-phase/2      0.0000 cent
 
 [Python](tests/check_nearby.py) · [JSON](tests/nearby.json)
 
-Use --refine-guide with --guide for sustained notes. steady-phase/2 compares phase across four overlapping windows near each note center. It adjusts at most 50 cents and keeps one pitch per note. Short, weak or unstable evidence leaves the guide unchanged. Both channels share the correction. result.json keeps requested_guide and the effective guide. Omitting the flag preserves the previous behavior. A nearby stronger tone can mislead the estimate.
+### --refine-guide
+
+Use --refine-guide with --guide for sustained notes. steady-phase/3 compares phase across four overlapping windows near each note center. It adjusts at most 50 cents and keeps one pitch per note. Short, weak or unstable evidence leaves the guide unchanged. Both channels share the correction. result.json keeps requested_guide and the effective guide. Omitting the flag preserves the previous behavior. A nearby stronger tone can mislead the estimate.
 
 Optional guide refinement in the Python example. For a 220 Hz tone with 277 Hz accompaniment, target error fell at ±25 and ±50 cents. The residual strike stayed at frame 72000 with 95.83% peak amplitude. Four VocalSet vowels at +25 cents were unchanged. No continuous tracking or instrument identification.
 
@@ -60,7 +78,7 @@ python tests/check_refinement.py LIBRARY --voices voices
 220 Hz + 277 Hz     target error (dB)
 guide (cent)       -50      -25       0      +25      +50
 pitch-comb/1      -2.89   -11.55   -27.16   -11.10    -2.70
-steady-phase/2   -27.16   -27.16   -27.16   -27.16   -27.16
+steady-phase/3   -27.16   -27.16   -27.16   -27.16   -27.16
 ```
 
 [Python](tests/check_refinement.py) · [JSON](tests/refinement.json)

@@ -202,6 +202,15 @@
     "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
     "next": "python verify_pitch_node.py controlled vocal from sdk/portable-dsp/examples/c-api. Collect actual listening responses and test independent DAW recall."
   },
+  "decayGuideRefinement": {
+    "version": "2026.12.20-rc.6",
+    "branch": "develop",
+    "state": "local-checks-passed",
+    "scope": "Optional steady-phase/3 Python example. No ABI change. Windows x64, Python 3.12.14.",
+    "evidence": "sdk/source-separation/tests/decay.json",
+    "checks": "12 of 12 synthetic decay corrections vs 6 on public rc.5. 96 neighbor controls unchanged. Target error -25.51 dB vs -10.94 dB with a 277 Hz background.",
+    "next": "Evaluate recorded note decays and pitch drift. No DAW or other OS tested."
+  },
   "nearbyGuideRefinement": {
     "version": "2026.12.20-rc.5",
     "branch": "develop",
