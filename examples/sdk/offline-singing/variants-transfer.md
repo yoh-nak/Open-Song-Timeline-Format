@@ -6,6 +6,8 @@
 
 [編集と差分合成 · Incremental editing · Edición incremental · 增量编辑](edit_variants.py) · [Regression](check_variant_edits.py)
 
+[先行子音の試験 · Onset checks · Pruebas de consonantes · 先行辅音测试](check_syllable_edits.py)
+
 ```powershell
 npm --prefix sdk/typescript run build
 $env:PYTHONPATH="sdk/python/src"
@@ -22,6 +24,11 @@ $p = & $python "$d/edit_variants.py" mixed.ostfp $pin pitch.ostfp --pitch lead.3
 $v = & $python "$d/edit_variants.py" pitch.ostfp $p.sha256 vowel.ostfp --vowel u.4 eau o o | ConvertFrom-Json
 & $python "$d/preview_variants.py" mixed.ostfp $pin edits.wav --against vowel.ostfp $v.sha256
 & $python "$d/check_variant_edits.py" mixed.ostfp $pin
+$su = & $python "$d/edit_variants.py" mixed.ostfp $pin su.ostfp --syllable u.2 su su s u | ConvertFrom-Json
+$short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --syllable u.2 su su s u --advance-ticks 96 | ConvertFrom-Json
+& $python "$d/preview_variants.py" mixed.ostfp $pin syllable.wav --against su.ostfp $su.sha256
+& $python "$d/preview_variants.py" su.ostfp $su.sha256 onset.wav --against short.ostfp $short.sha256
+& $python "$d/check_syllable_edits.py" mixed.ostfp $pin
 ```
 
 | 48 kHz mono | voice.lead | voice.lower | RMS dBFS |
@@ -51,6 +58,10 @@ $v = & $python "$d/edit_variants.py" pitch.ostfp $p.sha256 vowel.ostfp --vowel u
 
 ## ja
 
+**子音を先行させる歌詞**　上の syllable.wav は「sí」と「su」、onset.wav は同じ「su」の /s/ が125ミリ秒と100ミリ秒の例を比較する。主旋律は /s/ と母音、下声は母音だけを発音する。両声部とも母音の開始は絶対フレーム108000。試験では主旋律の子音が102000から103200へ移動し、下声のPCMは両シンガーとも不変だった。
+
+`--syllable` には共有ユニットID、表記、読み、s、母音の順で指定する。既存の /s/ を使い、下声に子音を追加しない。`--advance-ticks` は母音に何ティック先行するかを正の整数で指定する。省略時は元の時刻を保つ。長さを変える場合は直前に接する母音との境界だけを移し、前の母音が残らない指定は拒否する。時刻を変えた声部は全体を再合成する。
+
 **編集後の差分合成**　この例で生成した混在言語のOSTFPから別名の候補を作る。最初に主旋律の4音目を上げ、次に両声部の末尾のフランス語を変更する。edits.wav は主旋律 extended、下声 compact のまま、編集前、0.5秒の無音、両編集後の順。全体の実効値をそろえている。
 
 音程はノートIDとMIDI番号で指定する。母音の変更には共有ユニットID、表記、読み、IPAを明記する。言語と音素時刻は維持する。各声部に同じ単独母音が一つある場合に限り、置換先は a、i、u、e、o。両シンガーの音源が必要。変更音素の1440フレーム前から余韻までを置き換え、再開から置換開始までの一致を確認する。編集後に以前の保存音声を代用しない。編集の各段階で、全体合成とパッケージ内の8ファイルが一致した。
@@ -64,6 +75,10 @@ $v = & $python "$d/edit_variants.py" pitch.ostfp $p.sha256 vowel.ostfp --vowel u
 別経路で確認したパッケージの SHA-256 を渡す。出力名は未使用のものを選ぶ。exact は近似を拒否する。allow-approximation と比較用スクリプトは表の4件を許可し、元の記号、置換先、言語、発音区間を報告する。原文と時刻は維持する。音源がない場合や再合成に失敗した場合は選んだ声部とシンガーの保存音声だけを使う。未登録のシンガーは拒否する。判定は各声部の route と reason に出る。
 
 ## en
+
+**Consonant before the note.** Use `--syllable UNIT_ID TEXT READING s VOWEL` with an existing /s/ plus one vowel, keeping the language, note links and each part's authored consonant presence. A vowel-only part stays vowel-only. Optional `--advance-ticks N` sets the total positive lead in ticks. Moving the boundary requires a contiguous previous vowel with positive remaining duration. Timing changes require a full render of that part. With unchanged timing, the sender replaces the lead from frame 100560 and the lower part from 106560 for the sí → su edit.
+
+syllable.wav compares sí and su. onset.wav compares 120 and 96 ticks of /s/ in su (125 and 100 ms at 60 BPM). The onset moved from frame 102000 to 103200. Both vowels still begin at 108000. Both lower WAVs stayed identical. All eight members matched fresh rendering at both stages, with eight resumed windows across two casts. These are timing and identity checks only.
 
 **Editing.** The sender creates a separate candidate from this example's mixed package. Use a trusted input pin and a new output path. This bounded re-export builds a new manifest for the reference assets and does not preserve arbitrary package metadata. Both local singers are required. The note operation takes a note ID and MIDI pitch. The vowel operation takes a shared unit ID, text, reading and one replacement IPA vowel (a, i, u, e or o). Both voices must have one matching vowel event. Language and timing stay fixed. The phrase uses space-separated units.
 
@@ -81,6 +96,8 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
+**Consonante anticipada.** syllable.wav compara «sí» y «su». onset.wav compara 125 y 100 ms de /s/. Con `--syllable` indique ID, texto, lectura, s y vocal. La voz inferior conserva solo la vocal. El parámetro opcional `--advance-ticks` fija la anticipación total en pulsos de reloj positivos. Se desplaza el límite con la vocal anterior contigua sin eliminarla. La consonante pasó del fotograma 102000 al 103200. Ambas vocales siguen en 108000. Solo la voz con tiempos modificados se sintetiza por completo. Los dos WAV inferiores se conservaron.
+
 **Edición.** Cree otro OSTFP a partir del ejemplo con ambos cantantes disponibles. Indique el ID de nota y el tono MIDI, o el ID compartido, texto, lectura y vocal IPA (a, i, u, e, o). Cada voz debe tener un único evento de esa vocal. Se conservan el idioma y los tiempos. Se comprueba el solapamiento y se sustituye desde 1440 fotogramas antes del cambio hasta la cola. Si falla la síntesis no se sustituye por audio anterior. Los ocho archivos coincidieron con la síntesis completa en cada paso. edits.wav compara antes y después con el mismo reparto.
 
 **Síntesis parcial.** `--frames START END` usa fotogramas absolutos y excluye END. Coloque los dos WAV en START. El receptor recupera el estado anterior al fonema, incluye hasta 1440 fotogramas de anticipación y entrega solo el intervalo solicitado. contextPcm indica el tramo calculado y resumedAt el punto de reanudación. Sin índice se sintetiza todo y se recorta. Si el estado pertenece a otro cantante, solo esa voz usa el audio guardado. Sin motor se recortan las pistas verificadas. Los 32 intervalos coincidieron con la síntesis completa. Tras la edición se usa el índice vinculado al nuevo archivo.
@@ -90,6 +107,8 @@ El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms 
 exact rechaza sustituciones. La comparación y allow-approximation aceptan las cuatro aproximaciones de la tabla e indican evento, idioma, símbolos y tiempos. Se conservan la letra y los tiempos originales. Si falta el motor o falla la reproducción exacta, solo se utiliza el WAV verificado de esa voz y cantante. Un cantante desconocido se rechaza. Consulte route y reason por voz.
 
 ## zh
+
+**先行辅音**　syllable.wav 比较「sí」和「su」。onset.wav 比较「su」中125和100毫秒的 /s/。使用 `--syllable` 依次指定单元 ID、文本、读音、s 和元音。下声部仍只唱元音。可选的 `--advance-ticks` 用正整数指定提前的总拍点数。仅移动与前一个相邻元音的边界，必须保留该元音的有效时长。辅音从第102000帧移动到第103200帧。两个声部的元音仍从第108000帧开始。时刻改变的声部完整重新合成，两个下声部 WAV 保持不变。
 
 **编辑**　使用本示例生成的混合语言文件，两个音源都需要可用。另存为新 OSTFP。指定音符 ID 和 MIDI 音高，或共享单元 ID、文本、读音和单个 IPA 元音（a、i、u、e、o）。两个声部必须各有一个对应元音事件。保留语言和时刻。核对重叠区间后，从变更前1440帧开始替换到尾音结束。合成失败时不会使用旧音频冒充编辑结果。每次编辑后，包内八个文件都与完整合成一致。edits.wav 使用相同歌手组合比较编辑前后。
 
