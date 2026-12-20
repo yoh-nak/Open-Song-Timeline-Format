@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 7794c4f0d · 歌唱の再開時に起音を保つ
+
+[singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#ja) の任意指定 `--adaptive` を追加。Windows の Node 24.19.0 と Python 3.12.14 で2配置・5ジャンプ・連続分割・主配置の再合成一致と拒否7件（CLI単独2件を含む）を確認。主旋律の再開後5 msの低下は /s/ 3.26→0.70 dB、/i/ 1.52→0.62 dB。既存の区間表と時刻は変わらない。聴感・実DAW・リアルタイムは未検証。次は低音と声部が逆位相に近い入力を追加し、`PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_transport.py PROJECT PIN` で比較する。
+
 [Node単独のピッチ再レンダー](../sdk/portable-dsp/README.md#pitch-node) · develop d4144c657。Windows x64の独立レンダラー2種で3素材、12件のWAVと記録が一致。48件の不一致・不正入力・上書きを拒否した。空の検索パスでもNode単独で6本を再現。試聴と実DAWの検証は未完了。次は実際の試聴回答を収集する。[配布候補と検証記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。 [73c38f54c の公開記録](releases/receipts/source-separation-v2026.12.20-rc.3.json) は2回生成したZIPが一致し、7件の測定とWAVを再現。公開ZIPを再取得し、独立Cホストと失敗時の復旧を再確認。220 Hzの合成音でガイドを25セント上げると対象音の誤差は−27.16 dBから−11.10 dBに増加。候補検証で143,753,913バイト、公開後に1,349,927バイトの一時出力を回収。develop で次は tests/check_pitch.py を別OSで実行する。

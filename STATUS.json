@@ -1,4 +1,12 @@
 {
+  "singingAdaptiveTransport": {
+    "branch": "develop",
+    "verifiedSource": "7794c4f0d6c6e71322a16c4a5270650aa6b03b2f",
+    "scope": "examples/sdk/offline-singing/transport.mjs optional --adaptive for singing-transport/1. No SDK or format change.",
+    "verified": "Windows Python 3.12.14 and Node 24.19.0 check_transport.py including check_adaptive.py. Two casts, five jumps, block subdivision, stored vs resynthesized primary cast, seven rejection cases including two manual CLI checks. Links and inventory checked.",
+    "limits": "One pinned project. No listening, additional language coverage, DAW or realtime evidence.",
+    "next": "Compare short and long fades at low pitches and nearly cancelling stem phases."
+  },
   "onsetCoincidence": {
     "branch": "develop",
     "verifiedSource": "316cf3fb1adf8deab7b5cdb385e2acd6dadc5186",

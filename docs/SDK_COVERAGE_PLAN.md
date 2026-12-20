@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · 7794c4f0d · [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#en) adds optional offline adaptive fades in the example only. Two casts passed PCM slope and subdivision checks on Windows. No SDK export, schema, real-time or perceptual claim. 歌唱再開時の可変フェードは参照例のみ。既存の区間表はそのまま適用できる。
+
 [Node pitch rendering](../sdk/portable-dsp/README.md#pitch-node) · Node 24 independently renders pitch-session curves without Python. Existing v1 source-frame diagrams still apply. Windows fixture checks cover 16, 44.1 and 48 kHz. Analysis, listening and native DAW integration remain separate.
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3). Three partitions matched in shared and static Windows x64 C hosts. Measured four VocalSet excerpts. Unison and harmonics pass. No instrument isolation, other OS or DAW qualification.
