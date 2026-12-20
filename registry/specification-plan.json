@@ -25,6 +25,8 @@
     "check": "examples/sdk/notation-melody/check-multi-rests.mjs",
     "compatibilityEvidence": "examples/sdk/notation-melody/compatibility.json",
     "independentReader": "sdk/multi-rests/README.md",
+    "independentEditor": "sdk/multi-rests/edit_rests.py",
+    "editChecks": "sdk/multi-rests/check_edits.py",
     "displayRoundTrip": "sdk/multi-rests/check.py"
   },
   "standaloneLiteFileNaming": {

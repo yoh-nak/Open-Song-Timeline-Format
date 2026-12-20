@@ -5,3 +5,4 @@ Score recognition	Reference example	No SDK API; ostf.score-recognition/0.1 JSON	
 Scoped generation	Reference example	No new SDK API; Tools revision 1, scoped-generation-v3	Windows	Python and JS review hosts, 5/4 and 7/8 chord groups; no DAW	Experimental	../examples/sdk/scoped-generation/README.md
 Offline singing	Reference example	No SDK API; offline-singing/0.1	Windows	Python and Node probes, three-voice offline examples; no DAW	Experimental	../examples/sdk/offline-singing/README.md
 Multi-measure rest inspection	Independent source	Python and JSON CLI 0.1	Windows build 22621	Python 3.12.14 only, no DAW	Preview	multi-rests/README.md
+Multi-measure rest editing	Independent source	Python and JSON CLI 0.2	Windows x64 build 22621	Python 3.12.14, no DAW	Preview	multi-rests/edit_rests.py

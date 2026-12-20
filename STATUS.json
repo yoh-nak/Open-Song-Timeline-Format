@@ -1,4 +1,25 @@
 {
+  "multiRestEdit02": {
+    "verifiedCommit": "25d69082162b36df3f9bef2b7e6561d1dcc97944",
+    "receipt": "docs/releases/receipts/multi-rests-v0.2.0-rc.1.json",
+    "branch": "develop",
+    "base": "f797eee36",
+    "unit": "sdk/multi-rests",
+    "version": "0.2.0-rc.1",
+    "scope": "Independent D6-113 edit proposals and host-owned history, no changes to SDK exports or wire bindings",
+    "tests": [
+      "python -ESB sdk/multi-rests/check_edits.py",
+      "python -ESB sdk/multi-rests/check.py",
+      "Public Python wheel 1.1.27 SHA-256 e1115b858c0007755f17324243be993e3f0c832fa69a4dfaf9812c4bfdae08ea, four matching edits on Windows x64 Python 3.12.14"
+    ],
+    "freeBeforeBuild": {
+      "output": 1351213056,
+      "temp": 1351213056,
+      "estimatedBytesEach": 2097152
+    },
+    "limits": "Standalone one-part scores only. No DAW, renderer or OSTFP rebinding. No publication.",
+    "next": "Await separate approval for the verified 0.2.0-rc.1 preview. Reproduce with the receipt command."
+  },
   "singingTransferV2Ranges": {
     "branch": "develop",
     "verifiedCommit": "fe6a5fad7c2cf2c80f139e6eb1da98803c2909ad",
