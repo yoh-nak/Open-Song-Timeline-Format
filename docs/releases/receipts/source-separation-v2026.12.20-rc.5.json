@@ -1,0 +1,61 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.20-rc.5",
+  "sourceCommit": "53d6a474ebb4015573ed84cebaa310ad423a90b4",
+  "file": "source-separation-2026.12.20-rc.5-53d6a474ebb4.zip",
+  "sha256": "eb1258b80537f14779872ca82853a776fc9fcd6bfbcc8c509aa9701ddaf99069",
+  "byteLength": 49523,
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5",
+  "channel": "preview",
+  "scope": "Optional Python example --refine-guide, steady-phase/2. No SDK package dependency or C ABI change. Excluded from SDK compatibility totals.",
+  "space": {
+    "output": 129269760,
+    "temp": 129269760,
+    "estimatedBuild": 83886080,
+    "beforeStage": 130097152,
+    "beforeReplay": 130035712,
+    "estimatedStage": 142366
+  },
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, CMake 4.5.1 Ninja shared Release, independent C consumer ostf_hpss_example and Python 3.12.14",
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.20-rc.5 --commit 53d6a474ebb4015573ed84cebaa310ad423a90b4",
+    "ctest --test-dir build-client -V",
+    "python tests/check_nearby.py",
+    "python tests/check_refinement.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_pitch.py LIBRARY --voices WAV_DIRECTORY",
+    "python examples/result.py LIBRARY cli --guide examples/pitch.json --refine-guide",
+    "python tests/check_result.py LIBRARY",
+    "python tests/check_quality.py LIBRARY"
+  ],
+  "limits": "The guard can skip changing amplitudes. Synthetic 1-second neighbor probes test guide decisions only. No continuous tracking, instrument identification, DAW, listening panel, Linux, macOS or static build qualification for rc.5.",
+  "status": "verified-awaiting-owner-approval",
+  "checks": [
+    "Two identical source archives. Verified 33 entries, 32 checksums, SOURCE.json, installed FEATURES.tsv and module guide links across four languages.",
+    "Clean shared build and installed C host passed. HPSS 2880037 stereo frames over 44 blocks, peak 2.98023224e-8. Guided 96017 frames over three partitions, peak 1.49011612e-8. Seven measurements, default WAVs and manifest matched. CLI steady-phase/2, rollback and HPSS quality passed.",
+    "48 unguarded controls matched the published rc.4 example. False guide corrections fell from 30 to zero. Both 6 Hz/s sweeps retained the requested pitch. Eight detuned controls passed. Refinement report including four VocalSet excerpts unchanged, strike peak ratio 0.95833 at frame 72000.",
+    "Initial nearby.json byte comparison differed only by 162 CRLF line endings. Parsed JSON matched. Reran check_nearby.py with sys.stdout.reconfigure(newline=chr(10)) and matched packaged LF bytes."
+  ],
+  "decayProbe": {
+    "recipe": "48000 mono frames at 48000 Hz. Input round(12000 * 10**(-dB*t/20) * sin(2*pi*220*t)), t in seconds. One 220 Hz +25 cent guide. Exploratory.",
+    "decayDbPerSecond": [
+      0,
+      3,
+      6,
+      9,
+      12,
+      18,
+      24
+    ],
+    "appliedHz": [
+      220,
+      220,
+      220,
+      223.2,
+      223.2,
+      223.2,
+      223.2
+    ]
+  },
+  "reclaimedBytes": 1348780,
+  "cleanup": "artifacts/pitch-rc5/verified/{lib-ON,client-ON}: 59 files, 1348780 logical bytes to zero. Both candidates, source, install and measured results retained."
+}
