@@ -19,8 +19,14 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode()
 
 
-def build(path, mixed=False, tempo_onset=False):
+def build(path, mixed=False, tempo_onset=False, fractional=False):
     score = json.loads((HERE / ("mixed.ostf" if mixed else "phrase.ostf")).read_bytes())
+    if fractional:
+        if not mixed or tempo_onset:
+            raise ValueError("choose one mixed tempo fixture")
+        score["timeline"]["tempoChanges"] = [
+            dict(at=t, bpm=bpm) for t, bpm in
+            ((0,128), (1111,97.5), (1440,83.25), (2832,123.456), (3840,101.1))]
     if tempo_onset:
         if not mixed:
             raise ValueError("tempo onset requires mixed voices")
@@ -55,11 +61,17 @@ def package(path, source, mixed, prior=None, reports=None):
     manifest = dict(packageFormat="OSTFP", packageVersion="2.0.0", projectId="singing-transfer",
                     title="Two voices with a rest", documents=[], bindings=[], assets=assets,
                     score=dict(path="score.ostf", format="OSTF", version="6.0.0", sha256=digest(source)))
-    with ZipFile(path, "x") as archive:
-        archive.writestr("mimetype", b"application/vnd.ostf-project+zip")
-        archive.writestr("manifest.json", encode(manifest))
-        for name, data in files.items():
-            archive.writestr(name, data)
+    # Only clean up files this invocation created. An existing input is never replaced.
+    output = path.open("xb")
+    try:
+        with output, ZipFile(output, "w") as archive:
+            archive.writestr("mimetype", b"application/vnd.ostf-project+zip")
+            archive.writestr("manifest.json", encode(manifest))
+            for name, data in files.items():
+                archive.writestr(name, data)
+    except OSError:
+        path.unlink(missing_ok=True)
+        raise
     return digest(path.read_bytes())
 
 
@@ -78,6 +90,7 @@ def tone_stems(source, engine, add, contract):
 
 
 if __name__ == "__main__":
-    if sys.argv[2:] not in ([], ["--mixed"], ["--mixed", "--tempo-onset"]):
-        raise SystemExit("make_transfer.py OUTPUT.ostfp [--mixed [--tempo-onset]]")
-    print(build(Path(sys.argv[1]), mixed=bool(sys.argv[2:]), tempo_onset="--tempo-onset" in sys.argv))
+    if sys.argv[2:] not in ([], ["--mixed"], ["--mixed", "--tempo-onset"], ["--mixed", "--fractional"]):
+        raise SystemExit("make_transfer.py OUTPUT.ostfp [--mixed [--tempo-onset | --fractional]]")
+    print(build(Path(sys.argv[1]), mixed=bool(sys.argv[2:]), tempo_onset="--tempo-onset" in sys.argv,
+                fractional="--fractional" in sys.argv))

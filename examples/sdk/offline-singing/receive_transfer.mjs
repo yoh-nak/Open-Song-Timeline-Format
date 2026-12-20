@@ -10,30 +10,50 @@ const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const engine = fileURLToPath(new URL("./tone.py", import.meta.url));
 const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 8 };
 
-// Bounded reference clock: only step tempos with integral frames per tick.
-function scoreClock(score, profile) {
+function gcd(a,b) {
+  while (b) [a,b] = [b,a%b];
+  return a;
+}
+
+// Accumulate the absolute frame position in a common integer subdivision.
+// Round once at each queried tick, with half frames going to the even frame.
+export function scoreClock(score, profile) {
   const tempos = score.timeline.tempoChanges;
   assert.equal(score.ppq,960);
   if (profile === "singing-transfer/1")
     assert.deepEqual(tempos,[{at:0,bpm:120},{at:1440,bpm:60}]);
   assert.ok(tempos.length>0 && tempos.length<=256);
   const segments = [];
+  let denominator = 1n;
   for (const item of tempos) {
     const {at,bpm} = item, prior = segments.at(-1);
     assert.deepEqual(item,{at,bpm});
     assert.ok(Number.isSafeInteger(at) && (prior ? at>prior.at : at===0));
-    const step = 48000*60/(score.ppq*bpm);
-    assert.ok(Number.isInteger(bpm) && bpm>=1 && bpm<=1000 && Number.isSafeInteger(step));
-    const base = prior ? prior.base+(at-prior.at)*prior.step : 0;
-    assert.ok(Number.isSafeInteger(base));
-    segments.push({at,step,base});
+    assert.ok(typeof bpm==="number" && bpm>=1 && bpm<=1000);
+    // In this BPM range Number.toString uses ordinary decimal notation.
+    const [whole,decimal=""] = String(bpm).split(".");
+    const numerator = 48000n*60n*10n**BigInt(decimal.length);
+    const divisor = BigInt(score.ppq)*BigInt(whole+decimal);
+    const factor = gcd(numerator,divisor);
+    const d = divisor/factor;
+    denominator = denominator/gcd(denominator,d)*d;
+    segments.push({at,n:numerator/factor,d});
+  }
+  let previous;
+  for (const s of segments) {
+    s.step = s.n*(denominator/s.d);
+    s.base = previous ? previous.base+BigInt(s.at-previous.at)*previous.step : 0n;
+    previous = s;
   }
   return tick => {
     assert.ok(Number.isSafeInteger(tick) && tick>=0);
     const s = segments.findLast(segment => segment.at<=tick);
-    const f = s.base+(tick-s.at)*s.step;
-    assert.ok(Number.isSafeInteger(f));
-    return f;
+    const units = s.base+BigInt(tick-s.at)*s.step;
+    const lower = units/denominator, twice = 2n*(units%denominator);
+    const up = twice>denominator || (twice===denominator && lower%2n===1n);
+    const frame = Number(up ? lower+1n : lower);
+    assert.ok(Number.isSafeInteger(frame));
+    return frame;
   };
 }
 

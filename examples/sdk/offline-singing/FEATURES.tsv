@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+singing-transfer/2 fractional clock	Reference example	--fractional and absolute frame checks, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	12034 positions at 960 PPQ and twelve resumed slices	check_fractional_clock.py
 singing-transfer/2 tempo onset	Reference example	--advance-ms and --tempo-onset, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	One tempo boundary inside a timed consonant	check_tempo_onset.py
 singing-transfer/2 onset	Reference example	edit_variants.py --syllable and --advance-ticks, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	Existing /s/ plus a vowel with vowel-only harmony	check_syllable_edits.py
 singing-transfer/2 edits	Reference example	edit_variants.py --pitch and --vowel, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	Two successive reference edits and full member comparisons	check_variant_edits.py
