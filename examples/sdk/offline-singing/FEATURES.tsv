@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 swap-balance	Reference example	No SDK export	Windows	Python 3.12.14, no DAW	Four single-singer changes and separate level previews, unrated	check_swap_balance.py
 offline-singing/0.2 crossing	Reference example	No SDK export	Windows	Python 3.12.14, no DAW	24 syllables, two voices, three tempi, four unrated pairs	check_crossing.py
 offline-singing/0.2 --gap-nasal-onset	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Rising n after 5 ms rest, four unrated pairs	check_ni_onset.py
 offline-singing/0.2 --gap-nasal-rise	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	C4 to A4 across one silent tick, four unrated pairs	check_ni_rise.py
