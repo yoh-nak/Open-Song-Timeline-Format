@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 41c6dc4f6 · [Short descents](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 元の波形の周期推定とスコアに沿った時間軸補正を区別。公開SDK・既定音声・仕様は変更なし。
+
 2026-12-21 · 9ca718e46 · [Nasal slide duration](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 子音長と下降時間、時刻変更後の再合成を照合。既定音声・公開SDK・仕様の変更なし。
 
 2026-12-21 · 9e2929dde · [Nasal harmonic crossing](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. /nɯ/ の下降時の共鳴調整と複数窓長での出力PCM測定。既定音声・公開SDK・仕様の変更なし。

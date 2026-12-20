@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 41c6dc4f6 · 短い「ぬ」の下降
+
+[比較手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --back-crossing v3 は補正を25〜40 msで徐々に有効化。30、32.5、35 msで時間軸補正後の最大差は縮小。独立した周期検出は9 ms窓で14→16点、12 ms窓で9→7点。低声部・位相を照合し、35 msでは子音途中からのPCMも一致。6組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_descent.py NEW_DIR` の下降幅を変え、第2倍音が共鳴を横切らない対照も調べる。
+
 ### 2026-12-21 · develop · 9ca718e46 · 子音の長さと音程移行の長さを分離
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。旧版は90 ms超で補正が無効。下降終了に合わせ、35〜40 msで徐々に有効化。90.625 msと100 msでPCM推定音高と位相の最大差は補正オフ→オンで33.38→13.94、32.43→17.56セント。下降終了と母音開始の分割を照合。タイミング編集時は主旋律全体合成・低声部再利用。4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_rate.py NEW_DIR` の子音を短縮し、周期の弱い区間を人工信号と比較する。

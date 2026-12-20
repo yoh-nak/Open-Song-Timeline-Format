@@ -1,4 +1,12 @@
 {
+  "singingShortDescent": {
+    "branch": "develop",
+    "verifiedSource": "41c6dc4f69999c46ca3d5b04587d92d23c3af039",
+    "scope": "examples/sdk/offline-singing/continuous.py --back-crossing v3, check_short_descent.py. Reference example 0.2 only.",
+    "verified": "Windows Python 3.12.14. Rendered 30, 32.5, 35 ms pairs with timed(), run() and verified PCM, phase, lower stem, 35 ms split, sine sweep and six listening pairs. Raw detections out of 18 at 9 ms 14 to 16, at 12 ms 9 to 7. Score-conditioned maximum residual fell at all three durations.",
+    "limits": "Six unrated pairs. No DAW, realtime or listening verification. No full rerun of check_nasal_rate.py after ID change. E: staging due to full C: drive.",
+    "next": "Test intermediate fall intervals and non-crossing controls with independent PCM and phase measures."
+  },
   "singingNasalRate": {
     "branch": "develop",
     "verifiedSource": "9ca718e469e1535bd081bb0f81ed56e6fada4f07",
