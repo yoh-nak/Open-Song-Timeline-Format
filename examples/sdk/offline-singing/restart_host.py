@@ -82,10 +82,11 @@ def match(pcm, reference, pos):
                            beforeDb=10*math.log10(a/b),afterDb=10*math.log10(energy(z)/b))
 
 
-def match_contour(pcm, reference, pos, duration):
-    """Ease a sustained excess only when all measured windows retain or improve balance."""
+def match_contour(pcm, reference, pos, duration, *, recover=False):
+    """Match sustained levels only when all measured windows retain or improve balance."""
     base,metrics = match(pcm,reference,pos)
-    if duration < 4800 or metrics["beforeDb"] <= .6:
+    direction = -1 if recover and metrics["beforeDb"] < 0 else 1
+    if duration < 4800 or direction*metrics["beforeDb"] <= .6:
         return base,metrics
     start = 2*(pos+480)
     windows = ((0,720),(720,1920),(1920,3840))
@@ -99,20 +100,21 @@ def match_contour(pcm, reference, pos, duration):
     def differences(values):
         return [10*math.log10(a/b) for a,b in zip(values,target)]
     errors = differences(dry)
-    if errors[1] <= 0:
+    delta = [direction*v for v in errors]
+    if delta[1] <= 0:
         return base,metrics
     def ease(t):
         t = min(1.,max(0.,t))
         return t*t*(3-2*t)
-    amount = (ease((errors[0]-.6)/.5)*ease(errors[1]/.5)
+    amount = (ease((delta[0]-.6)/.5)*ease(delta[1]/.5)
               *ease((duration-4800)/960))
     if not amount:
         return base,metrics
     # Fade from the original onset adjustment to a slower release. The
     # last shoulder reaches unity before the next phoneme or closure.
-    attack = min(2.4,errors[0]*1.16)
-    middle = min(2.4,errors[1])
-    tail = min(middle,max(0.,errors[2]))
+    attack = min(2.4,delta[0]*1.16)
+    middle = min(2.4,delta[1])
+    tail = min(middle,max(0.,delta[2]))
     stop = 3840 if tail else 1920
     knots = [(0,0.),(240,attack),(480,attack),(1296,middle)]
     if tail:
@@ -124,6 +126,21 @@ def match_contour(pcm, reference, pos, duration):
     gains.append(0.)
     original = struct.unpack_from(f"<{stop}h",pcm,start)
     legacy = struct.unpack_from(f"<{stop}h",base,start)
+    if direction < 0:
+        # Bound the entire envelope from the tightest sample, without clipping
+        # individual peaks or exceeding the louder verified take in this span.
+        control = struct.unpack_from(f"<{stop}h",reference,start)
+        ceiling = min(32767,max(max(map(abs,control)),max(map(abs,legacy))))
+        gains = [-g for g in gains]
+        for x,y,g in zip(original,legacy,gains):
+            room = ceiling-abs(y)
+            extra = abs(x)*10**(-g/20)-abs(y)
+            if room < 0:
+                return base,metrics
+            if extra > 0:
+                amount = min(amount,room/extra)
+        if amount <= 0:
+            return base,metrics
     prior = differences(powers(base))
     for fraction in (amount,amount/2,amount/4):
         values = [round(y+fraction*(x*10**(-g/20)-y))
@@ -133,12 +150,15 @@ def match_contour(pcm, reference, pos, duration):
         residual = differences(powers(candidate))
         if (abs(residual[0]) < abs(prior[0]) and abs(residual[1]) < abs(prior[1])
                 and abs(residual[2]) <= abs(prior[2])):
-            peak = min((1-fraction)*10**(metrics["peakGainDb"]*w/20)
+            extreme = max if direction < 0 else min
+            peak = extreme((1-fraction)*10**(metrics["peakGainDb"]*w/20)
                        +fraction*10**(-g/20) for i,g in enumerate(gains)
                        for w in [ease(min(i,719-i)/240)])
             metrics.update(peakGainDb=20*math.log10(peak),afterDb=residual[0],
                            contour=dict(beforeDb=errors,afterDb=residual,
                                         fraction=fraction,endOffsetFrames=480+stop))
+            if direction < 0:
+                metrics["contour"].update(recovery=True,peakCeiling=ceiling)
             return bytes(candidate),metrics
     return base,metrics
 
@@ -153,7 +173,7 @@ def _verified(data, folder):
         yield job,pcm
 
 
-def _adjust(source, originals, voice_id, event_id, reference, joined, contour):
+def _adjust(source, originals, voice_id, event_id, reference, joined, contour, recover):
     expected, edge = joined_score(source,voice_id,event_id)
     if _wire(json.loads(reference)) != expected:
         raise ValueError("reference must differ only by closing the selected gap")
@@ -164,9 +184,9 @@ def _adjust(source, originals, voice_id, event_id, reference, joined, contour):
         if job["voice"]["id"] != voice_id:
             continue
         pos = edge-job["pcm"]["startFrame"]
-        if contour:
+        if contour or recover:
             event, = [e for e in job["phonemes"] if e["id"] == event_id]
-            z,report = match_contour(x,y,pos,event["endFrame"]-edge)
+            z,report = match_contour(x,y,pos,event["endFrame"]-edge,recover=recover)
         else:
             z,report = match(x,y,pos)
         end = edge+report.get("contour",{}).get("endOffsetFrames",1200)
@@ -206,13 +226,13 @@ def _write(source, originals, edits, dest, *, single=False):
     return report
 
 
-def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=False):
+def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=False, recover=False):
     originals = list(_verified(source,dry))
-    edit = _adjust(source,originals,voice_id,event_id,reference,joined,contour)
+    edit = _adjust(source,originals,voice_id,event_id,reference,joined,contour,recover)
     return _write(source,originals,[edit],dest,single=True)
 
 
-def batch(source, dry, dest, targets, *, contour=False):
+def batch(source, dry, dest, targets, *, contour=False, recover=False):
     """Each (voice, event, reference bytes, directory) closes just one gap."""
     originals = list(_verified(source,dry))
     seen, edits = set(), []
@@ -220,7 +240,7 @@ def batch(source, dry, dest, targets, *, contour=False):
         if (voice,event) in seen:
             raise ValueError("duplicate restart target")
         seen.add((voice,event))
-        edits.append(_adjust(source,originals,voice,event,reference,folder,contour))
+        edits.append(_adjust(source,originals,voice,event,reference,folder,contour,recover))
     if not edits:
         raise ValueError("select at least one restart")
     return _write(source,originals,edits,dest)
@@ -246,6 +266,9 @@ if __name__ == "__main__":
     group.add_argument("--contour",action="store_true")
     group.add_argument("--target",nargs=4,action="append",required=True,
                        metavar=("VOICE","EVENT","REFERENCE","JOINED"))
+    for action in (render,group):
+        action.add_argument("--recover",action="store_true",
+                            help="include contour matching and restore weak entries with peak protection")
     args = parser.parse_args()
     source = args.score.read_bytes()
     if args.action == "prepare":
@@ -254,6 +277,6 @@ if __name__ == "__main__":
             stream.write(comparison)
     elif args.action == "batch":
         targets = ((v,e,Path(r).read_bytes(),Path(j)) for v,e,r,j in args.target)
-        batch(source,args.dry,args.output,targets,contour=args.contour)
+        batch(source,args.dry,args.output,targets,contour=args.contour,recover=args.recover)
     else:
-        apply(source,args.reference.read_bytes(),args.dry,args.joined,args.output,args.voice,args.event,contour=args.contour)
+        apply(source,args.reference.read_bytes(),args.dry,args.joined,args.output,args.voice,args.event,contour=args.contour,recover=args.recover)
