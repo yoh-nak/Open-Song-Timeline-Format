@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[歌声の境界試聴](../sdk/portable-dsp/README.md#pitch-listen) · develop の e92e8f06f で4名の持続母音を上下200セント移調。32窓の絶対誤差は平均0.713セント、最大2.767セント。16境界の段差、区間外PCMと全長を保持。Windowsで配布候補の隔離展開後に8試験と8組の再生成が成功。Edgeの操作確認はミュート再生と模擬入力のみ。次は試聴者の回答を収集する。[未公開の候補記録](releases/receipts/portable-dsp-v2026.12.20-rc.3.json)
+
 [PDF楽譜の五線検出](../examples/sdk/score-recognition/README.md) · develop 121889f18 を基点に Windows で検証。図形、模擬スキャン、縮小・移動した画像でCore候補が一致。画像の音符欠損は未読、小節線欠損は拒否。[94e953c31 の独立CLI候補](releases/receipts/score-layout-v0.1.0-rc.1.json) はZIP全7項目と隔離実行を検証済み。公開承認待ち。次は実機の傾斜を含む資料で検証する。
 
 ### 2026-12-20 · develop · d26cc9c81 · 変拍子の範囲指定生成

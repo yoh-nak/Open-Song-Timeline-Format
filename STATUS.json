@@ -1,4 +1,14 @@
 {
+  "pitchListening": {
+    "branch": "develop",
+    "verifiedCommit": "e92e8f06fe7be2209789999b5bb7430c23b4179b",
+    "version": "2026.12.20-rc.3",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.3.json",
+    "scope": "Python reference under sdk/portable-dsp/examples/c-api. No changes to pitch-shift v1 or OSTF 6.0.0.",
+    "verification": "Four VocalSet singers, selected steady intervals, 44.1 kHz, -200 and +200 cents. Mean absolute shift error 0.713 cents, maximum 2.767 over 32 interior windows. All 16 seam steps, exterior samples, frame counts and preview comparisons preserved.",
+    "limitations": "Reference example only. No public SDK export, ABI change, DAW, real-time or listening qualification. Original recordings and rendered pairs are not distributed. Pitch changes can reveal treatment. No other OS or full DSP regression.",
+    "next": "After consent, conduct listening sessions with listen/index.html and compare ratings to key.json. Regenerate with python sdk/portable-dsp/examples/c-api/pitch_listen.py INPUT NEW_OUTPUT. Publication requires owner approval."
+  },
   "scoreLayout": {
     "branch": "develop",
     "base": "121889f18",

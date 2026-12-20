@@ -1,0 +1,25 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.3",
+  "sourceCommit": "e92e8f06fe7be2209789999b5bb7430c23b4179b",
+  "file": "portable-dsp-2026.12.20-rc.3-e92e8f06fe7b.zip",
+  "sha256": "30c5d3eb019a08b11b3ff57e27c042ebd6b29e7211b71a796bacb00d920e932b",
+  "byteLength": 1234813,
+  "status": "verified-awaiting-owner-approval",
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.3",
+  "environment": "Windows x64, Python 3.12.14, Edge 159.0.4402.55",
+  "checks": [
+    "ZIP digest, size, CRC, 357 entries, 356 member digests and source commit verified. Empty temporary extraction, Python -E -s -S -B, eight tests passed. Rebuilt 16 WAVs with external pinned recordings and matched all eight measurement records.",
+    "Four VocalSet singers, selected steady intervals, 44.1 kHz, -200 and +200 cents. Mean absolute shift error 0.713 cents, maximum 2.767 over 32 interior windows. All 16 seam steps, exterior samples, frame counts and preview comparisons preserved.",
+    "Edge muted playback for 16 WAVs and 32 synthetic unsure selections, 16 CSV records. No listener response collected."
+  ],
+  "commands": [
+    "python tools/release_units.py portable-dsp 2026.12.20-rc.3",
+    "python -E -s -S -B -m unittest test_pitch_listen test_portable_dsp_shift_wav",
+    "python -E -s -S -B pitch_listen.py INPUT NEW_OUTPUT"
+  ],
+  "limitations": "Reference example only. No public SDK export, ABI change, DAW, real-time or listening qualification. Original recordings and rendered pairs are not distributed. Pitch changes can reveal treatment. No other OS or full DSP regression.",
+  "reclaimedBytes": 8856122,
+  "cleanup": "Temporary verification directory only. Candidate, measurements, local audition and source takes retained.",
+  "documentation": "Checked the new anchor, relative JSON link and identical command in source and four reader editions. Global check_reader_editions.py -X utf8 reported 1100 failures including incomplete history ranges. No global pass claimed."
+}
