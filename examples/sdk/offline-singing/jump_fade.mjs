@@ -2,20 +2,20 @@ function gainAt(i,count) {
   return i>=count ? 1 : (1-Math.cos(Math.PI*i/count))/2;
 }
 
-function smooth(pcm,boundary,count) {
+function smooth(pcm,start,step,count) {
   for (let i=0;i<count;i++) {
     const gain = gainAt(i,count);
-    for (const f of [boundary-1-i,boundary+i])
-      pcm.writeInt16LE(Math.round(pcm.readInt16LE(2*f)*gain),2*f);
+    const f = start+step*i;
+    pcm.writeInt16LE(Math.round(pcm.readInt16LE(2*f)*gain),2*f);
   }
 }
 
 // Measure each side separately, excluding the jump itself. Include the first
 // untouched sample and quantize before computing the two-voice monitor mix.
-function chooseWidth(tracks,at,limit,curvature) {
+function chooseWidth(tracks,at,limit,curvature,directions) {
   function peaks(width) {
     const result = [];
-    for (const direction of [-1,1]) {
+    for (const direction of directions) {
       const maximum = [0,0,0];
       const second = [0,0,0];
       let previous;
@@ -43,8 +43,9 @@ function chooseWidth(tracks,at,limit,curvature) {
   }
   const fixed = peaks(limit);
   const bounds = peaks(0).map((value,i)=>Math.max(value,fixed[i]));
-  for (let k=2;k<8;k++) {
-    const width = Math.ceil(limit*k/8);
+  const divisions = directions.length===1 ? 32 : 8;
+  for (let k=divisions/4;k<divisions;k++) {
+    const width = Math.ceil(limit*k/divisions);
     if (peaks(width).every((v,i)=>v<=bounds[i])) return width;
   }
   return limit;
@@ -52,9 +53,16 @@ function chooseWidth(tracks,at,limit,curvature) {
 
 // Caller supplies the half-run cap. Reserve two untouched samples for curvature.
 export function applyJump(tracks,at,limit,shorterRun,adaptive) {
-  const curvature = adaptive==="curvature";
+  const split = adaptive==="split";
+  const curvature = split || adaptive==="curvature";
   const room = shorterRun>=2*limit+(curvature ? 2 : 1);
-  const count = adaptive && room && limit ? chooseWidth(tracks,at,limit,curvature) : limit;
-  for (const pcm of tracks) smooth(pcm,at,count);
-  return count;
+  const width = directions => adaptive && room && limit
+    ? chooseWidth(tracks,at,limit,curvature,directions) : limit;
+  const fadeOutFrames = width(split ? [-1] : [-1,1]);
+  const fadeInFrames = split ? width([1]) : fadeOutFrames;
+  for (const pcm of tracks) {
+    smooth(pcm,at-1,-1,fadeOutFrames);
+    smooth(pcm,at,1,fadeInFrames);
+  }
+  return split ? {fadeOutFrames,fadeInFrames} : fadeOutFrames;
 }

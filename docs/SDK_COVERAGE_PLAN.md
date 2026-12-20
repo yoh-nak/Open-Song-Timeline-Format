@@ -57,7 +57,7 @@
 
 [Tools audition and take adoption](../examples/sdk/tool-session/README.md#en) · Optional revision 1 examples use existing SDK 1.1.27 negotiation and Core reads. Memory and SQLite verified the same saved Comp switch and exact Undo. The new MIDI diagram illustrates playback eligibility. Native VST3 and actual DAW audio remain open.
 
-[Assign individual chord pitches](../sdk/multi-rests/README.md#revoice) · 0.10.0-rc.1 candidate. The Python SDK 1.1.27 example holds E in C–E–G while moving C to A and G to F in one edit. Ties and dynamics follow note IDs across pitch crossings. No DAW tested.
+[Assign individual chord pitches](../sdk/multi-rests/README.md#revoice) · [public preview 0.10.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.10.0-rc.1). The Python SDK 1.1.27 example holds E in C–E–G while moving C to A and G to F in one edit. Ties and dynamics follow note IDs across pitch crossings. No DAW tested.
 
 [Transpose selected chord members](../sdk/multi-rests/README.md#transpose-tones) · [public preview 0.9.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.9.0-rc.1). In the Python SDK 1.1.27 example, raising E and G together by three semitones changes C–E–G to C–G–A♯. Ties, dynamics and the following grouped rest remain intact. No DAW tested.
 

@@ -34,8 +34,10 @@
       "check_edits.py CLI",
       "check_note_entry.py published 1.1.27 wheel, independent pitches, crossings, exchanges, ties by ID, dynamics, repeats, lower voice, MIDI limits, exact undo"
     ],
-    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "Await separate approval for 0.10.0-rc.1. Reproduce with the receipt command."
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
+    "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.10.0-rc.1",
+    "followUp": "Public ZIP and SDK 1.1.27. Rotate eight pitches 48 to 62 by twos at 1440..4320 by one position. Preserved 16 ties by ID and three grouped bars. Reversed mapping order, inverse, undo and redo byte-exact.",
+    "next": "Add eight-note cyclic pitch reassignment to sdk/multi-rests/check_note_entry.py."
   },
   "nativePitchReplay": {
     "status": "published-prerelease",

@@ -86,7 +86,7 @@
 
 [共通手順](../examples/sdk/tool-session/README.md#ja) · 1b6b146d6。Windowsで作業ツリーと公開SDK 1.1.27の隔離環境の各11件が通過。試聴の3能力、選択変更、別接続の保存、ロールバック、既存2テイク保持、採用変更、再接続後のUndoを確認した。最初の隔離実行で不足したsaxesとxmlcharsはロック版を照合して同梱せず一時コピーした。成功時の一時ファイル6,240,588バイトを削除。次は python examples/sdk/tool-session/replay.py SDK_ASSETS 後に実DAWで発見・音源出力を測る。
 
-[和音の各音に別々の音高を指定する](../sdk/multi-rests/README.md#revoice) · 0.10.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミを残し、ドをラに、ソをファに一度で変更できます。音の高低が入れ替わっても、タイと強弱記号は元の音符IDに結び付きます。実DAWでは未検証です。
+[和音の各音に別々の音高を指定する](../sdk/multi-rests/README.md#revoice) · [公開プレビュー 0.10.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.10.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミを残し、ドをラに、ソをファに一度で変更できます。音の高低が入れ替わっても、タイと強弱記号は元の音符IDに結び付きます。実DAWでは未検証です。
 
 [和音の一部を移調する](../sdk/multi-rests/README.md#transpose-tones) · [公開プレビュー 0.9.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.9.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミとソを同時に3半音上げると、ド・ソ・ラ♯になります。タイ、強弱記号、後続の長休符を保ちます。実DAWでは未検証です。
 

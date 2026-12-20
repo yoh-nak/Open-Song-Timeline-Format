@@ -14,7 +14,7 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
-[分别指定和弦中各音的音高](../../../../sdk/multi-rests/README.md#revoice) · 0.10.0-rc.1 候选版。Python SDK 1.1.27 示例中，保留 C–E–G 中的 E，同时把 C 改为 A、G 改为 F。音高顺序改变后，延音线和力度记号仍与原音符 ID 关联。尚未在实际 DAW 中测试。
+[分别指定和弦中各音的音高](../../../../sdk/multi-rests/README.md#revoice) · [公开预览版 0.10.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.10.0-rc.1)。Python SDK 1.1.27 示例中，保留 C–E–G 中的 E，同时把 C 改为 A、G 改为 F。音高顺序改变后，延音线和力度记号仍与原音符 ID 关联。尚未在实际 DAW 中测试。
 
 [移调和弦中的选定音符](../../../../sdk/multi-rests/README.md#transpose-tones) · [公开预览版 0.9.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.9.0-rc.1)。Python SDK 1.1.27 示例中，将 E 和 G 同时升高三个半音，C–E–G 变为 C–G–A♯。延音线、力度记号和后面的多小节休止符均保留。尚未在实际 DAW 中测试。
 

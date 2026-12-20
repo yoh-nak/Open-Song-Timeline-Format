@@ -34,15 +34,22 @@ function render(left,right,mode) {
 }
 
 for (const phase of [0,178,180]) {
+  let splitShorter = 0;
   let exceeded = 0, shortened = 0, worst = 0, guardedWorst = 0;
   for (const hz of [55,82.41,110,146.83,220]) {
     for (let start=0;start<180;start+=5) {
       const sine = deg=>Array.from({length},(_,i)=>
         Math.round(20000*Math.sin(Math.PI*(deg/180+2*hz*i/48000))));
       const a = sine(start), b = phase===180 ? a.map(x=>-x) : sine(start+phase);
-      const [dry,fixed,old,guard] = ["dry",false,true,"curvature"].map(mode=>render(a,b,mode));
+      const [dry,fixed,old,guard,split] = ["dry",false,true,"curvature","split"].map(mode=>render(a,b,mode));
       const cap = fixed.peaks.map((v,i)=>Math.max(v,dry.peaks[i]));
       assert.ok(guard.peaks.every((v,i)=>v<=cap[i]));
+      assert.ok(split.peaks.every((v,i)=>v<=cap[i]));
+      const widths = [split.width.fadeOutFrames,split.width.fadeInFrames];
+      assert.ok(widths.every(n=>n>=24 && n<=guard.width));
+      if (widths.some(n=>n<guard.width)) splitShorter++;
+      if (phase===180) assert.ok(split.mix.every(x=>x===0));
+      if (phase===178) assert.ok(split.mix.every(x=>Math.abs(x)<=350));
       assert.ok(guard.width>=old.width && guard.width<=96);
       if (phase===180) assert.ok(guard.mix.every(x=>x===0));
       if (phase===178) assert.ok(guard.mix.every(x=>Math.abs(x)<=350));
@@ -53,5 +60,5 @@ for (const phase of [0,178,180]) {
     }
   }
   assert.ok(exceeded>0 && shortened>0);
-  console.log({phase,cases:180,exceeded,shortened,worst,guardedWorst});
+  console.log({phase,cases:180,exceeded,shortened,worst,guardedWorst,splitShorter});
 }
