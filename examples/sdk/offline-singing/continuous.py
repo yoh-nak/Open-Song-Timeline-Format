@@ -4456,6 +4456,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
         elif graded and motion and caps.get("timedVibrato") and "vibratoRateHz" not in caps:
             seconds = (stop-start)/RATE
             delay = _ease((seconds-.80)/.10)*(.14*_ease((seconds-.88)/.32)-.060)
+        # A short rising /u/ can end before its low resonance has settled.
+        # Drive a wider parallel pole pair from the same pulse, keeping the
+        # original filter memory for the next phone and every checkpoint.
+        brief_u = 0.
+        if (caps.get("shortUResonance") and symbol=="u" and attack and curve
+                and event.get("namespace") is None and stop<=note["endFrame"]
+                and curve["interpolation"]=="linear"):
+            length = (stop-start)/(.001*RATE)
+            brief_u = _ease((length-20)/5)*_ease((40-length)/10)
+            if brief_u:
+                low_u = vowels["u"][0]
+                angle_u = math.tau*low_u/RATE
+                radius_u = math.exp(-math.pi*260/RATE)
+                ua,ub,uc = 2*radius_u*math.cos(angle_u),radius_u**2,(1-radius_u)*math.sin(angle_u)
+                uy1,uy2 = y1,y2
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -5109,6 +5124,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 tau = .018 if sample*sample > power else .065
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
+                if brief_u and frame < stop:
+                    # Leave the gain follower on the original tract, so the
+                    # following consonant inherits exactly the same pressure.
+                    uy1,uy2 = ua*uy1-ub*uy2+uc*pulse,uy1
+                    weight = brief_u*_ease((80-abs(hz-low_u))/40)
+                    # The first millisecond sets the preceding /s/ release.
+                    weight *= _ease((frame-start-.001*RATE)/(.006*RATE))*_ease((stop-1-frame)/(.006*RATE))
+                    sample += 3.4*weight*(.78*uy1-y1)
                 if timed_stop and burst_at <= frame < stop:
                     # Leave both ends and the checkpoint's gain follower intact.
                     dry_stop = sample*.48/math.sqrt(.0225+power)+dry_burst
@@ -5859,6 +5882,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--short-u-resonance", action="store_true",
+                        help="shorten low resonance memory in brief curved /su/ with --short-s-curve")
     parser.add_argument("--short-s-curve", action="store_true",
                         help="balance a 20-40 ms curved vowel after s with --s-curve-ease")
     parser.add_argument("--s-curve-ease", action="store_true",
@@ -6687,6 +6712,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.short_u_resonance and not args.short_s_curve:
+        parser.error("--short-u-resonance requires --short-s-curve")
     if args.short_s_curve and not args.s_curve_ease:
         parser.error("--short-s-curve requires --s-curve-ease")
     if args.s_curve_ease and not (args.s_curve_tract and args.s_rise_control):
@@ -7549,6 +7576,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-scurveease/1", sCurveEase=True)
     if args.short_s_curve:
         caps = dict(caps, engineId=caps["engineId"]+"-shortscurve/1", shortSCurve=True)
+    if args.short_u_resonance:
+        caps = dict(caps, engineId=caps["engineId"]+"-shortures/1", shortUResonance=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
