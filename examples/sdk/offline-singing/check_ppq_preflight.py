@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from check_tempo_onset import SYLLABLE
+from check_placement import check_placement
 from check_variant_edits import members
 from edit_variants import update
 from make_transfer import HERE, InexactTicks, _fixture_ppq, build, digest, package, encode
@@ -75,6 +76,7 @@ def check(root, path, pin):
             assert Path(f"{prefix}{i}.wav").read_bytes() == wav
     assert digest(both.read_bytes()) == both_pin
     print("signed offsets and boundaries checked, stored and resynthesized stems identical")
+    check_placement(root,both,both_pin)
 
 
 if __name__ == "__main__":

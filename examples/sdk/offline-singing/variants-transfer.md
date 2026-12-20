@@ -39,6 +39,8 @@ $short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --sylla
 
 [換算前の診断 · PPQ preflight · Diagnóstico de PPQ · 换算前检查](inspect_ppq.mjs) · [Test](check_ppq_preflight.py)
 
+[音声の配置 · PCM placement · Posición del audio · 音频定位](place_variants.mjs) · [Test](check_placement.py)
+
 ```powershell
 $pin480 = & $python "$d/make_transfer.py" mixed480.ostfp --mixed --tempo-onset --ppq 480
 $edit480 = & $python "$d/edit_variants.py" mixed480.ostfp $pin480 edited480.ostfp --syllable u.2 sí sí s i --advance-ms 125 | ConvertFrom-Json
@@ -47,8 +49,23 @@ $edit480.onsets
 $base = & $python "$d/make_transfer.py" source960.ostfp --mixed --tempo-onset
 $odd = & $python "$d/edit_variants.py" source960.ostfp $base odd.ostfp --syllable u.2 sí sí s i --advance-ms 101.5 | ConvertFrom-Json
 node "$d/inspect_ppq.mjs" odd.ostfp $odd.sha256 480
+node "$d/place_variants.mjs" odd.ostfp $odd.sha256 placed 480 1237 0 192000 extended compact allow-approximation
+node "$d/place_variants.mjs" odd.ostfp $odd.sha256 excerpt 480 1237 103188 111003 extended compact allow-approximation $python
 & $python "$d/check_ppq_preflight.py" source960.ostfp $base
 ```
+
+### singing-placement/1 · 48 kHz mono PCM16
+
+`place_variants.mjs PACKAGE SHA256 NEW_DIRECTORY HOST_PPQ ORIGIN START END LEAD LOWER POLICY [PYTHON]`
+
+| check_placement.py · host PPQ 480 | Source frame | Host frame |
+|---|---:|---:|
+| Score origin | 0 | 1237 |
+| First PCM | 21000 | 22237 |
+| Lower pitch step · additional test | 36050 | 37287 |
+| Lead /s/ | 101950 | 103187 |
+| Both /i/ | 106800 | 108037 |
+| Tail end (exclusive) | 179280 | 180517 |
 
 | check_ppq_preflight.py | 960 PPQ | 480 PPQ |
 |---|---:|---:|
@@ -125,6 +142,10 @@ $r.onsets
 
 ## ja
 
+**ホスト上の配置**　ORIGIN はスコアの先頭を置くホストの絶対フレームで、負の値も指定できる。START 以上 END 未満の範囲を指定する。START は0以上、長さは最長30秒。空でない有効な区間を選び、新しい出力先を指定する。例の placed は4秒間、excerpt は子音の途中から始まる7815フレーム。音声がない部分は無音で埋める。
+
+lead.wav、lower.wav、mix.wav の先頭は全て START に置く。mix.wav は二声の和を2で割り、負の方向へ切り下げたもの。placement.json の output は出力全体、overlap は実際にコピーした区間を示す。重ならない場合は null。音素とピッチの位置は抜粋の外も含むホスト上の絶対値。元のスコアのテンポを維持し、ホスト側のPPQは換算可否の診断だけに使う。実DAWのテンポ追従やサンプルレート変換は対象外。
+
 **読み取り専用の診断**　`inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ` に確認済みの原本のハッシュを渡す。odd.ostfp は上表の先頭3件、下声のピッチ点も動かした試験では4件を報告する。exactFixtureTicks が false の場合、issues でスコア内のパス、元のティック数、換算後の分数、歌唱イベントのIDを確認できる。既存の相対位置はそのまま扱う。requiredPpqMultiple は調べた時刻を全て整数で表すための最小の刻みで、この例では960の倍数を選ぶ。verifiedStoredStems は元の時間軸で検証できた保存音声を示す。診断だけでは変換や再合成を行わない。
 
 **異なるPPQでの受け渡し**　混在言語の参照スコアを生成するときに、四分音符あたりのティック数を指定できる。既定は960。元の時刻を整数ティックで表現できない場合は項目のパスを表示し、出力しない。例えば --fractional の1111ティックの変速点は480 PPQに収まらない。任意のスコアを変換する機能は含まない。
@@ -154,6 +175,10 @@ $r.onsets
 別経路で確認したパッケージの SHA-256 を渡す。出力名は未使用のものを選ぶ。exact は近似を拒否する。allow-approximation と比較用スクリプトは表の4件を許可し、元の記号、置換先、言語、発音区間を報告する。原文と時刻は維持する。音源がない場合や再合成に失敗した場合は選んだ声部とシンガーの保存音声だけを使う。未登録のシンガーは拒否する。判定は各声部の route と reason に出る。
 
 ## en
+
+**Host placement.** ORIGIN is the signed host frame of score tick zero. Render the nonempty interval [START, END), with START ≥ 0 and at most 30 seconds. Use a new directory. HOST_PPQ controls only the editability report. Host positions are source frames plus ORIGIN, preserving the source tempo. No host tempo following or sample-rate conversion. The placed example spans four seconds. The excerpt starts inside /s/ and spans 7815 frames.
+
+Place lead.wav, lower.wav and mix.wav at START. The mix is floor((lead + lower)/2). placement.json records hashes, output, overlap and each route. overlap.outputOffsetFrames is relative to the output file. Source ranges and checkpoint positions use the original clock. Phoneme and pitch host frames cover the whole score even for excerpts. Outside the stems the output is zero. An empty intersection has null overlap and route silence. With Python the receiver attempts verified synthesis for the overlap, otherwise it uses confirmed audio. Inspect each route for fallback. Use exact or allow-approximation as for the original receiver.
 
 **Read-only preflight.** Run `inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ` with an independently trusted archive digest. A successful inspection returns JSON even when exactFixtureTicks is false. Check issues for the score path, sourceTicks, reduced signed targetTicks and applicable voice, event, unit, curve or note IDs. Values retain their authored origins. The first three rows occur in odd.ostfp. The fourth is added by the pitch test. Choose a multiple of requiredPpqMultiple within the supported PPQ bounds to represent the inspected fields exactly. verifiedStoredStems describes verified source audio only. Invalid pins and invalid targets fail without a report. No conversion or synthesis runs during inspection. Coverage is limited to the mixed fixture's authored fields.
 
@@ -189,6 +214,8 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
+**Posición del audio.** ORIGIN indica el fotograma del anfitrión que corresponde al inicio del archivo y puede ser negativo. Seleccione un intervalo no vacío [START, END), desde cero o después y de hasta 30 segundos, y un directorio nuevo. Coloque lead.wav, lower.wav y mix.wav en START. El promedio se redondea hacia abajo. placement.json indica la intersección, la ruta y los tiempos absolutos del anfitrión. Fuera del audio se añade silencio. HOST_PPQ solo sirve para el diagnóstico. Se conserva el tempo original sin conversión de frecuencia de muestreo.
+
 **Diagnóstico de solo lectura.** Ejecute `inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ` con el resumen verificado del archivo. Si exactFixtureTicks es falso, issues indica las rutas, los valores originales, las fracciones de destino y los identificadores. odd.ostfp presenta tres incidencias. La prueba de tono añade la cuarta. Elija un múltiplo de requiredPpqMultiple. verifiedStoredStems describe el audio original verificado. El diagnóstico no convierte ni sintetiza.
 
 **Resolución.** --ppq especifica los pulsos por negra del ejemplo multilingüe. El valor predeterminado es 960. Si una posición original no cabe en pulsos enteros se indica la ruta y no se genera el archivo. Con 125 ms, la /s/ empieza en 100800 y las dos vocales en 106800. Coincidieron los cuatro WAV, los estados y doce tramos reanudados. La columna de 101,5 ms muestra solo el cálculo del pulso más cercano para una edición nueva.
@@ -208,6 +235,8 @@ El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms 
 exact rechaza sustituciones. La comparación y allow-approximation aceptan las cuatro aproximaciones de la tabla e indican evento, idioma, símbolos y tiempos. Se conservan la letra y los tiempos originales. Si falta el motor o falla la reproducción exacta, solo se utiliza el WAV verificado de esa voz y cantante. Un cantante desconocido se rechaza. Consulte route y reason por voz.
 
 ## zh
+
+**音频定位**　ORIGIN 是源文件起点对应的宿主帧号，可为负数。请指定新目录及非空区间 [START, END)，START 不小于零，时长不超过30秒。将 lead.wav、lower.wav 和 mix.wav 均放在 START。混音取两声部的平均值并向下取整。placement.json 记录重叠区间、音频来源和宿主绝对帧号。超出音频范围的部分填充静音。HOST_PPQ 仅用于诊断，保留原始速度，不转换采样率。
 
 **只读检查**　运行 `inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ`，传入单独确认的文件摘要。若 exactFixtureTicks 为 false，issues 会列出路径、原始拍点、换算后的分数和相关标识符。odd.ostfp 包含前三项，音高测试增加第四项。可选择 requiredPpqMultiple 的整数倍。verifiedStoredStems 只表示已验证的原始音频。检查不会转换或重新合成。
 

@@ -107,15 +107,19 @@ function reproduce(python, singer, job) {
   return pcm;
 }
 
-export function choose(bundle, cast, allowApproximation, python, range) {
+export function selectCast(bundle, cast, allowApproximation) {
   assert.equal(cast.length, bundle.voices.length);
-  const selected = bundle.voices.map((variants,i) => {
+  return bundle.voices.map((variants,i) => {
     const v = variants.find(x => x.singer === cast[i]);
     assert.ok(v, "no confirmed render for this singer");
     if (v.changes.length && !allowApproximation)
       throw new Error("IPA approval required: "+JSON.stringify(v.changes));
     return v;
   });
+}
+
+export function choose(bundle, cast, allowApproximation, python, range) {
+  const selected = selectCast(bundle,cast,allowApproximation);
   const t = bundle.transfer;
   return selected.map(v => {
     const origin = v.job.pcm.startFrame, stop = origin+v.raw.length/2;
