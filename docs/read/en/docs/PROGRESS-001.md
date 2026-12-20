@@ -866,3 +866,5 @@ Portable DSP rc.5 example 205d8d357 recorded thread CPU time and cycles around 4
 Portable DSP rc.5 host 395bbb1e4 replayed two 48 kHz packet schedules offline. Meter medians were 336.6 and 340.2 million cycles versus 15.6 million for feedback delay. Grouping meter input gave inconsistent elapsed times. Fifteen tests passed.
 
 Portable DSP rc.5 example 0b631908b measured 30 s feedback offline. Meter input used 33–37 times the cycles of isolated reads across three schedules. All live fields and final integrated loudness and range matched. Sixteen tests passed.
+
+Portable DSP rc.5 example 884427fb8 checked six alternating 125 ms echoes in both directions at 44.1 and 48 kHz. At 48 kHz four seconds of silence and tail took 44.0 and 43.5 million median meter cycles. Seventeen tests passed.

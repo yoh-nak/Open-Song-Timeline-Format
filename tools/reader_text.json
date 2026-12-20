@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例884427fb8で左右に交互に返る125 msの反復音を44.1/48 kHzで両方向6回照合。48 kHzで4秒分の無音と残響のメーター入力は中央値で4400万、4350万サイクル。17件通過。": {
+    "en": "Portable DSP rc.5 example 884427fb8 checked six alternating 125 ms echoes in both directions at 44.1 and 48 kHz. At 48 kHz four seconds of silence and tail took 44.0 and 43.5 million median meter cycles. Seventeen tests passed.",
+    "ja": "Portable DSP rc.5の例884427fb8で左右に交互に返る125 msの反復音を44.1/48 kHzで両方向6回照合。48 kHzで4秒分の無音と残響のメーター入力は中央値で4400万、4350万サイクル。17件通過。",
+    "es": "El ejemplo 884427fb8 de Portable DSP rc.5 verificó seis ecos alternos de 125 ms en ambos sentidos a 44,1 y 48 kHz. A 48 kHz las medianas para cuatro segundos de silencio y cola fueron 44,0 y 43,5 millones de ciclos. Diecisiete pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 884427fb8 在 44.1/48 kHz 双向核对六次 125 ms 交替回声。48 kHz 下四秒静音和尾音输入的表头周期中位数为 4400 万和 4350 万。十七项测试通过。"
+  },
+  "[Ping Pong Delay](../examples/sdk/effects-host/README.md#en) renders offline PCM24 comparisons and measures meter input with silence, cut and tail. No DAW guarantee.": {
+    "en": "[Ping Pong Delay](../examples/sdk/effects-host/README.md#en) renders offline PCM24 comparisons and measures meter input with silence, cut and tail. No DAW guarantee.",
+    "ja": "[Ping Pong Delay](../examples/sdk/effects-host/README.md#ja)はオフラインでPCM24比較音を生成し、無音、出力停止、残響のメーター負荷を測定。実DAW未検証。",
+    "es": "[Ping Pong Delay](../examples/sdk/effects-host/README.md#es) genera comparaciones PCM24 sin conexión y mide silencio, corte y cola. Sin garantía en DAW.",
+    "zh": "[Ping Pong Delay](../examples/sdk/effects-host/README.md#zh)离线生成 PCM24 对比音频并测量静音、切断与尾音。未验证 DAW。"
+  },
   "ピアノの発音時に新しく現れるスペクトルのピークと既存の倍音の変化を比較する。": {
     "en": "Compare the appearance of new spectral peaks against changes in existing partials at piano attacks.",
     "ja": "ピアノの発音時に新しく現れるスペクトルのピークと既存の倍音の変化を比較する。",

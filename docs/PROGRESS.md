@@ -19424,3 +19424,5 @@ Portable DSP rc.5の例0b631908bで30秒の反復音をオフライン測定。3
 ### 2026-12-20 · develop · Keys の描画中のキュー残量
 
 基準 5bab341b452ea0f13515c4bdf339f730f25eb514。[推定と実測](../examples/sdk/keys-recovery/README.md#timed-replay) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で clock_recovery.exe --release-probe と --refill を実行。過去 3297 件は開始時に空 20 件。新規 12 試行の再開後 576960 ステレオフレームが完全一致。通常 575 件では描画中の正から 0 への変化はなく、待機対照 6 回のうち 5 回で確認。python -B timed_replay.py、refill.py と unittest 31 件通過。無音試験でバッファ取得後の枯渇と可聴出力は未検証。次は --release-probe で GetBuffer と ReleaseBuffer の所要時間を分けて測る。
+
+Portable DSP rc.5の例884427fb8で左右に交互に返る125 msの反復音を44.1/48 kHzで両方向6回照合。48 kHzで4秒分の無音と残響のメーター入力は中央値で4400万、4350万サイクル。17件通過。

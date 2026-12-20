@@ -4123,3 +4123,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Meter input and reads](../examples/sdk/effects-host/README.md#en) uses synthetic 44.1 kHz and recorded 48 kHz packet sizes. Prefix copies are offline only. No DAW timing evidence.
 
 [Keys timed refill replay](../examples/sdk/keys-recovery/README.md#timed-replay) checks the queue immediately before buffer acquisition against an elapsed-time estimate. Five of six deliberate stalls depleted positive padding. No transitions were seen in 575 ordinary refills. Silent reference host only. No SDK or distribution change.
+
+[Ping Pong Delay](../examples/sdk/effects-host/README.md#en) renders offline PCM24 comparisons and measures meter input with silence, cut and tail. No DAW guarantee.

@@ -1,4 +1,13 @@
 {
+  "portableDspPingPong": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "884427fb8fc441e0c61df42c2079c16fcb802d92",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, variable blocks and reset. Stereo PCM24 at 48 kHz. Six rotations per signal. Seventeen tests passed.",
+    "limits": "No DAW or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python -B listen.py ./host.exe ping-listen --ping then test source advance across alternating returns."
+  },
   "singingPickupRamp": {
     "branch": "develop",
     "verifiedSource": "739bf9058bdc1e652b9ddc8754e0aacdae09d5b4",

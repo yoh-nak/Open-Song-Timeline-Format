@@ -3938,3 +3938,5 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 [Medición por etapa](../../../../examples/sdk/effects-host/README.md#es) verifica ganancia, ecos e historial en cinco rotaciones sin conexión. No acredita plazos del dispositivo.
 
 [Entrada y lectura del medidor](../../../../examples/sdk/effects-host/README.md#es) utiliza paquetes sintéticos a 44,1 kHz y registrados a 48 kHz. Copias solo sin conexión. Sin pruebas en DAW.
+
+[Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#es) genera comparaciones PCM24 sin conexión y mide silencio, corte y cola. Sin garantía en DAW.
