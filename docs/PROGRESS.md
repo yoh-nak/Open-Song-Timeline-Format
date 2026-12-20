@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 56342e36d · 休符後の弱い母音とピーク保護
+
+[測定表と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--recover で主旋律 /i/ の連続音との差が−1.343→−0.101 dB、補正窓のピーク9386、推定音程差最大0.016セント。下声2設定、90 ms再開、単一・一括CLI、短音と正負の最大振幅での保護を確認。9音高×4休符のうち8条件で補正、28条件はPCM不変。主旋律と二声の2組・抜粋2組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_restart_recovery.py duet-restarts NEW_DIR` を基に別の歌詞と旋律で子音、音程、息と強弱の維持を測定する。
+
 ### 2026-12-21 · develop · f5e0e233d · 複数声部の休符後の発音を一括調整
 
 [実測値と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。主旋律共通・下声2設定で各声部2箇所を選択。201735フレームの同時発音と別時刻の発音、個別処理、各90 ms再開、ミックス、逆順指定、下声のみ、手順書の選択例を照合。単一処理2モードは変更前の音声・記録と一致。重複・別箇所・別音源・古い結果を拒否。推定音程差最大0.043セント。全体4組と抜粋4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_restart_batch.py NEW_DIR` で主旋律 /i/ の残差−1.343 dBとピーク余裕を調べる。

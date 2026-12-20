@@ -1,4 +1,12 @@
 {
+  "singingRestartRecovery": {
+    "branch": "develop",
+    "verifiedSource": "56342e36da590264519cd8b3e9b5eaec90ce5ca6",
+    "scope": "examples/sdk/offline-singing/restart_host.py apply/batch --recover and check_restart_recovery.py, optional offline-singing/0.2 host",
+    "verified": "Windows Python 3.12.14. Lead i difference at 10-25 ms changed from -1.343 to -0.101 dB with peak 9386. Two lower profiles, same lead. 8 of 36 isolated probes changed, 28 identical. 90 ms resume, both CLI actions and peak controls. Two full pairs and two excerpt pairs.",
+    "limits": "Needs matching joined references. No listener ratings, external DAW or real-time evidence. E staging.",
+    "next": "Evaluate an independent lyrical phrase for consonant clarity, transition pitch and unintentional changes to breathing or dynamics."
+  },
   "singingRestartBatch": {
     "branch": "develop",
     "verifiedSource": "f5e0e233d33b79e91d32656c7257ccca078b42c5",
