@@ -3924,3 +3924,5 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 [Pruebas alternadas](../../../../examples/sdk/effects-host/README.md#es) comprueban capacidad real y orden temporal de seis registros. Sin garantía de plazos en DAW.
 
 [Diagnóstico de CPU](../../../../examples/sdk/effects-host/README.md#es) separa las mediciones instrumentadas de la serie alternada. Sin estimación de espera del sistema ni garantía en DAW.
+
+[Medición por etapa](../../../../examples/sdk/effects-host/README.md#es) verifica ganancia, ecos e historial en cinco rotaciones sin conexión. No acredita plazos del dispositivo.

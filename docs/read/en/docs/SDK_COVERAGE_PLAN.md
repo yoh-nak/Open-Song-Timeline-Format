@@ -3902,3 +3902,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Alternating feedback runs](../../../../examples/sdk/effects-host/README.md#en) check actual capacity and chronological order across six traces. No DAW deadline guarantee.
 
 [Feedback CPU diagnostics](../../../../examples/sdk/effects-host/README.md#en) isolate instrumented runs from alternating trials. No OS wait estimate or DAW guarantee.
+
+[Feedback stage replay](../../../../examples/sdk/effects-host/README.md#en) checks gained samples, feedback and meter history over five rotations. Offline results do not establish device deadlines.

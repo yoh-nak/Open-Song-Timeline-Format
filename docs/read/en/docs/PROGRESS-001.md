@@ -858,3 +858,5 @@ Portable DSP rc.5 example 64509e1b6 ran uninterrupted feedback for 30 s per capa
 Portable DSP rc.5 example 53538717a alternated three pairs of silent 30 s WASAPI runs at 48 kHz. Empty counts were 3, 1, 11 at 30 ms and zero throughout at 60 ms. DSP exceeded packet duration once per setting. Twelve tests passed.
 
 Portable DSP rc.5 example 205d8d357 recorded thread CPU time and cycles around 48 kHz silent WASAPI feedback. At 60 ms two 480-frame packets took 10.9478 and 13.9539 ms with zero CPU tick change. Minimum positive increment was 15.625 ms. Fourteen tests passed.
+
+Portable DSP rc.5 host 395bbb1e4 replayed two 48 kHz packet schedules offline. Meter medians were 336.6 and 340.2 million cycles versus 15.6 million for feedback delay. Grouping meter input gave inconsistent elapsed times. Fifteen tests passed.

@@ -19058,3 +19058,5 @@ Portable DSP rc.5の例205d8d357で48 kHzのWASAPI無音試験中にスレッド
 ### 2026-12-20 · develop · Keys のデバイス進行量を揃えた比較
 
 基準 4b1a6e914fbc522777ca3896478feab26d4b8cf6。[実測と除外条件](../examples/sdk/keys-recovery/README.md#frame-pairs) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で clock_recovery.exe --frame-pairs を実行。初回は復旧前の差 11520 が上限 8192 を超え中断。別の 2 回は完走し 3040640 ステレオフレーム一致。32 組中 4 組で位置・残量・再開フレームが揃い即時補充が早いのは 2 組。従来 --early は 1510240 フレーム一致。python -B frame_pairs.py、early.py early-check.tsv と unittest 22 件通過。可聴遅延は未確認。次は両方式に同じ消費履歴を与えるオフライン比較を追加する。
+
+Portable DSP rc.5の例395bbb1e4で48 kHzの2種類のパケット分割をオフライン再生。メーターの中央値は3億3660万、3億4020万サイクルでディレイは各1560万。メーター入力をまとめる効果は安定せず、通常処理は維持。15件通過。

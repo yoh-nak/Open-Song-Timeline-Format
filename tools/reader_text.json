@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例395bbb1e4で48 kHzの2種類のパケット分割をオフライン再生。メーターの中央値は3億3660万、3億4020万サイクルでディレイは各1560万。メーター入力をまとめる効果は安定せず、通常処理は維持。15件通過。": {
+    "en": "Portable DSP rc.5 host 395bbb1e4 replayed two 48 kHz packet schedules offline. Meter medians were 336.6 and 340.2 million cycles versus 15.6 million for feedback delay. Grouping meter input gave inconsistent elapsed times. Fifteen tests passed.",
+    "ja": "Portable DSP rc.5の例395bbb1e4で48 kHzの2種類のパケット分割をオフライン再生。メーターの中央値は3億3660万、3億4020万サイクルでディレイは各1560万。メーター入力をまとめる効果は安定せず、通常処理は維持。15件通過。",
+    "es": "El ejemplo 395bbb1e4 de Portable DSP rc.5 reprodujo dos secuencias de paquetes a 48 kHz sin conexión. Medianas del medidor de 336,6 y 340,2 millones de ciclos frente a 15,6 del retardo. Agrupar no redujo el tiempo de forma estable. Quince pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 395bbb1e4 离线重放两组 48 kHz 分包。表头中位数为 3.366 亿和 3.402 亿周期，延迟均为 1560 万周期。合并表头输入的效果不稳定。十五项测试通过。"
+  },
+  "[Feedback stage replay](../examples/sdk/effects-host/README.md#en) checks gained samples, feedback and meter history over five rotations. Offline results do not establish device deadlines.": {
+    "en": "[Feedback stage replay](../examples/sdk/effects-host/README.md#en) checks gained samples, feedback and meter history over five rotations. Offline results do not establish device deadlines.",
+    "ja": "[反復音の処理別測定](../examples/sdk/effects-host/README.md#ja)でゲイン適用後の波形、反復音、メーター履歴を5回の順序変更で照合。実機の処理期限は判定しない。",
+    "es": "[Medición por etapa](../examples/sdk/effects-host/README.md#es) verifica ganancia, ecos e historial en cinco rotaciones sin conexión. No acredita plazos del dispositivo.",
+    "zh": "[分段测量](../examples/sdk/effects-host/README.md#zh)轮换五次核对增益波形、反馈与表头历史。离线结果不能验证设备处理时限。"
+  },
   "ピアノの持続音と減衰音で弱い発音候補を照合し、余分な検出が増える条件を調べてから編集候補への反映を判断する。": {
     "en": "Compare weak onset candidates against sustained and decaying piano notes to explain extra detections before changing guide generation.",
     "ja": "ピアノの持続音と減衰音で弱い発音候補を照合し、余分な検出が増える条件を調べてから編集候補への反映を判断する。",

@@ -3900,3 +3900,5 @@ Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 
 [フィードバックディレイの交互試験](../../../../examples/sdk/effects-host/README.md#ja)で6件の実容量と測定順序を照合。実DAWの処理期限は未保証。
 
 [反復音のCPU診断](../../../../examples/sdk/effects-host/README.md#ja)は計測付きの記録を通常の交互試験と分離。OS待機時間は未特定で実DAW未検証。
+
+[反復音の処理別測定](../../../../examples/sdk/effects-host/README.md#ja)でゲイン適用後の波形、反復音、メーター履歴を5回の順序変更で照合。実機の処理期限は判定しない。

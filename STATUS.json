@@ -1,4 +1,13 @@
 {
+  "portableDspFeedbackStages": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "395bbb1e4fb5081e2c37278a647d6e2b88538eb8",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, 48 kHz offline stage replay of 2973 and 2959 packets, five rotations each and one repeat. Fifteen tests passed. No new device run.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python -B stages.py --check cpu.csv cpu-stages.csv then isolate meter push and live read costs."
+  },
   "singingTransportCurvature": {
     "branch": "develop",
     "verifiedSource": "2cbd21e5cb7c05ed3cdfb7f0abc3ecc40446a175",
