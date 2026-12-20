@@ -7,6 +7,14 @@
     "limits": "960 PPQ step tempos only. No real DAW, listening, realtime, conversion or external model evidence. Temporary disk exhaustion resolved. Removed 70 logical bytes of failed output and verified cleanup on simulated write failure.",
     "next": "Check additional PPQ resolutions against the same absolute timing in examples/sdk/offline-singing/check_fractional_clock.py."
   },
+  "onsetPersistence": {
+    "branch": "develop",
+    "verifiedSource": "8927109661336f6ca84205286bbf8aed05df8c47",
+    "scope": "examples/sdk/audio-analysis/onset_persistence.py, persistence.md, test_onset_persistence.py. Offline onset-persistence/1 comparison only. No SDK or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests with recordings passed. Both CLI modes and local links checked. At 50 ms on 36–48 s of six recordings, TP/FP/FN changed from 326/89/143 to 314/70/155. Same 81 of 115 low-level starts matched. Flute extras 18 to 12.",
+    "limits": "Same six recordings. RMS quartile is a proxy. Calibration lost three quiet matches. No DAW, voice or realtime validation.",
+    "next": "Classify rejected transients on separate recordings. Set OSTF_MUSICNET to the six pairs and run python -m unittest test_onset_persistence test_onset_candidates in examples/sdk/audio-analysis."
+  },
   "portableDspEchoReplay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "e5b043871e870164b3ee1349bd2afc6bc9c2e13f",

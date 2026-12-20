@@ -1011,6 +1011,8 @@ The audio-analysis reference compares individual waveform and spectral attack es
 
 The audio-analysis example records threshold and spacing decisions per peak, classifies missed and extra attacks and compares two offline selection rules. Guides are unchanged.
 
+The audio-analysis example measures sustained spectral increases and tracks low-level annotation matches by source frame. This offline study does not change guides.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.
