@@ -3910,3 +3910,5 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 [Realimentación por bloques](../../../../examples/sdk/effects-host/README.md#es) conserva lotes parciales de 512 cuadros. Los tres picos al reanudar coincidieron con el registro anterior. Sin garantía de plazos en DAW.
 
 [Reproducción continua](../../../../examples/sdk/effects-host/README.md#es) separa espera, adquisición, DSP y devolución. Una ejecución silenciosa por capacidad, sin evaluar DAW ni cortes audibles.
+
+[Pruebas alternadas](../../../../examples/sdk/effects-host/README.md#es) comprueban capacidad real y orden temporal de seis registros. Sin garantía de plazos en DAW.

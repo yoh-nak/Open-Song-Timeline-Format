@@ -19026,3 +19026,5 @@ Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに
 ### 2026-12-20 · develop · Keys の再始動と初回通知
 
 基準 83af5e5f3f92c8f2044ffd0d49b8137ab9dcf484。[再始動の4点計測](../examples/sdk/keys-recovery/README.md#startup) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で --startup 24 試行、再開後 1161120 ステレオフレーム完全一致。通常 12 件は初回通知後まで残量あり。対照 1 件は Start に 33.2404 ms を要し、意図的な待機前から残量 0 で位置は 662 / 1440。別の --observe は通常補充 276 件中 3 件で残量 0、うち 1 件で末尾到達。python -B startup.py、observe.py wake-regression.tsv、unittest 16 件通過。可聴出力と OS 内部の原因は未確認。次は clock_recovery.exe --startup を基準に Start 直後の空き領域への即時補充と初回通知待ちを比較する。
+
+Portable DSP rc.5の例53538717aで48 kHzのWASAPI無音試験を30秒ずつ交互に3組実施。残量ゼロは30 msで3、1、11回、60 msで全て0回。各条件でDSP時間がパケット長を1回超えた。12件通過。

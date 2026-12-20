@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例53538717aで48 kHzのWASAPI無音試験を30秒ずつ交互に3組実施。残量ゼロは30 msで3、1、11回、60 msで全て0回。各条件でDSP時間がパケット長を1回超えた。12件通過。": {
+    "en": "Portable DSP rc.5 example 53538717a alternated three pairs of silent 30 s WASAPI runs at 48 kHz. Empty counts were 3, 1, 11 at 30 ms and zero throughout at 60 ms. DSP exceeded packet duration once per setting. Twelve tests passed.",
+    "ja": "Portable DSP rc.5の例53538717aで48 kHzのWASAPI無音試験を30秒ずつ交互に3組実施。残量ゼロは30 msで3、1、11回、60 msで全て0回。各条件でDSP時間がパケット長を1回超えた。12件通過。",
+    "es": "El ejemplo 53538717a de Portable DSP rc.5 alternó tres pares de 30 s en WASAPI silencioso a 48 kHz. Con 30 ms hubo 3, 1 y 11 colas vacías, con 60 ms ninguna. El DSP superó la duración del paquete una vez por ajuste. Doce pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 53538717a 在 48 kHz WASAPI 静音下交替测试三组，每次 30 秒。30 ms 下队列为空 3、1、11 次，60 ms 下均为零。每种设置各一次 DSP 耗时超过包时长。十二项测试通过。"
+  },
+  "[Alternating feedback runs](../examples/sdk/effects-host/README.md#en) check actual capacity and chronological order across six traces. No DAW deadline guarantee.": {
+    "en": "[Alternating feedback runs](../examples/sdk/effects-host/README.md#en) check actual capacity and chronological order across six traces. No DAW deadline guarantee.",
+    "ja": "[フィードバックディレイの交互試験](../examples/sdk/effects-host/README.md#ja)で6件の実容量と測定順序を照合。実DAWの処理期限は未保証。",
+    "es": "[Pruebas alternadas](../examples/sdk/effects-host/README.md#es) comprueban capacidad real y orden temporal de seis registros. Sin garantía de plazos en DAW.",
+    "zh": "[交替反馈测试](../examples/sdk/effects-host/README.md#zh)核对六份记录的实际容量与时间顺序。未保证 DAW 处理时限。"
+  },
   "To rehearse a known melody, supply one fundamental per note. The offline CPU method pitch-comb/1 averages samples at matching phases, independently in each channel. It needs no learned model. Other sources at the same pitch or its harmonics also pass. Unpitched consonants may stay in the residual.": {
     "en": "To rehearse a known melody, supply one fundamental per note. The offline CPU method pitch-comb/1 averages samples at matching phases, independently in each channel. It needs no learned model. Other sources at the same pitch or its harmonics also pass. Unpitched consonants may stay in the residual.",
     "ja": "メロディーの練習には、各音の基本周波数を指定します。オフラインCPU方式 pitch-comb/1 はチャンネルごとに同じ位相のサンプルを平均します。学習モデルは不要です。同じ高さや倍音に重なる別の音も通ります。音高を持たない子音は残りの音声に入ることがあります。",

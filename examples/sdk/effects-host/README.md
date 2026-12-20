@@ -25,6 +25,10 @@ Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無
 
 連続再生では同じ反復音を48 kHzで30秒ずつ、停止を入れずに処理する。--continuous はデバイス周期の3倍、--buffered は6倍の容量を要求する。実測容量は下表の通り。wait_us は書き込み間の通知待ちの合計で、スレッドの再開までを含む。acquire_us は最後の通知からDSP開始までで、時計、残量、バッファ取得を含む。release_us はDSP終了から返却完了まで。30 msではキューが空の2回とも通知待ちが容量を超えた。60 msでは空にならなかったが、通知後の処理が1回12.2002 msに達した。うち12.125 msはDSP開始前だった。容量を増やすと出力待ちも増えうる。各1回の無音試験から原因や音切れは断定できない。
 
+交互試験では、同じ30秒の入力を3周期、6周期の順に3組再生する。各回の開始時にホストを起動し直す。新規フォルダーを指定し、6件の記録を保存する。--check は保存済み記録だけで再集計できる。サンプルレート、周期、時計周波数が同じで、実容量が要求値から1フレーム以内かつ時計の記録順が正しい場合に限り比較する。empty は残量ゼロの観測数で、empty_after_long_wait はそのうち通知待ちが容量の時間を超えた回数。待ちが短くても、通知のタイミングによっては残量ゼロを観測する。欠落した音声の長さは推定しない。
+
+交互試験だけを集計すると30 msで15回、60 msで0回の残量ゼロを観測した。どちらもDSPがパケットの再生時間を1回超えた。60 msでも処理期限は保証できない。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -45,6 +49,10 @@ With --feedback each channel mixes dry and delayed audio equally and feeds half 
 Run without arguments to compare five seconds of delay alone. The table gives medians of 11 alternating runs after one warm-up. All samples matched bit for bit. Besides three forced stalls, the new silent run had one empty queue after a 36.05 ms service gap. Cause unknown.
 
 Process the same feedback signal for 30 seconds without injected stalls at 48 kHz. --continuous requests three device periods and --buffered requests six. The table shows actual capacity. wait_us sums event waits including scheduling until return. acquire_us spans the last wake through clock, padding and buffer acquisition up to DSP. release_us covers buffer return after DSP. Both empty queues at 30 ms followed waits exceeding capacity. At 60 ms the queue stayed nonempty, but one service took 12.2002 ms including 12.125 ms before DSP. Extra buffering may increase output latency. One silent run each cannot establish cause or audible dropout.
+
+For three pairs, start a new host for each 30 s input, alternating three and six device periods. Use a new folder for capture or --check to recompute from six existing traces. Require matching sample rates, periods and clock frequencies, actual capacities within one frame of the request and strictly ordered clock intervals. The empty count records zero padding observations. The empty_after_long_wait subset counts waits longer than the buffer duration. Zero padding can also occur after shorter waits. Neither count measures lost audio.
+
+In the alternating set alone, empty counts totaled 15 at 30 ms and zero at 60 ms. DSP exceeded packet duration once per setting. The larger buffer does not guarantee deadlines.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -67,6 +75,10 @@ Sin argumentos se comparan cinco segundos de retardo aislado. La tabla muestra m
 
 Se procesa la misma señal durante 30 s a 48 kHz sin pausas forzadas. --continuous solicita tres periodos y --buffered seis. La tabla muestra la capacidad real. wait_us suma las esperas hasta reanudar el hilo. acquire_us incluye reloj, cola y adquisición antes del DSP. release_us mide la devolución. Con 30 ms las dos colas vacías siguieron a esperas superiores a la capacidad. Con 60 ms no se vació, pero un servicio duró 12,2002 ms, incluidos 12,125 ms antes del DSP. Más búfer puede añadir latencia. Una prueba silenciosa por ajuste no identifica la causa ni cortes audibles.
 
+Se alternan tres y seis periodos en tres pares, iniciando un proceso por cada entrada de 30 s. Use una carpeta nueva o --check para recalcular con seis registros. Se comprueban frecuencia de muestreo, periodo y frecuencia de reloj comunes, capacidad con tolerancia de un cuadro e intervalos en orden estricto. empty cuenta observaciones de cola vacía. empty_after_long_wait cuenta el subconjunto con esperas superiores a la duración del búfer. También se observan colas vacías con esperas menores. No se deduce la duración del audio perdido.
+
+En la serie alternada se observaron 15 colas vacías con 30 ms y ninguna con 60 ms. El DSP superó la duración del paquete una vez por ajuste. El búfer mayor no garantiza los plazos.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -87,6 +99,21 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 不带参数运行可单独比较五秒延迟处理。下表为预热一次后交替运行 11 次的中位数，所有采样逐位一致。新版静音测试除三次强制暂停外，另一次供给间隔为 36.05 ms，队列为空，原因未知。
 
 同一反馈信号以 48 kHz 连续处理 30 秒，不强制暂停。--continuous 请求三个设备周期，--buffered 请求六个。下表为实际容量。wait_us 合计事件等待至线程恢复的时间。acquire_us 包含最后一次唤醒后查询时钟、队列和获取缓冲区的时间。release_us 为 DSP 后归还缓冲区的时间。30 ms 下两次队列为空前的等待均超过容量。60 ms 下队列未空，但一次服务耗时 12.2002 ms，其中 DSP 前耗时 12.125 ms。增加缓冲可能增加输出延迟。每种设置仅静音测量一次，无法确定原因或可闻断音。
+
+按三个、六个设备周期交替播放三组，每次启动新进程处理同一段 30 秒输入。指定新目录录制，或用 --check 重新汇总已有的六份记录。要求采样率、周期和时钟频率一致，实际容量与请求相差不超过一帧，且各次时钟区间严格有序。empty 为队列为空的观测次数，其中等待超过缓冲时长的次数记为 empty_after_long_wait。较短的等待后也可能出现空队列。不能据此推断丢失的音频时长。
+
+仅统计交替测试，30 ms 下队列为空共 15 次，60 ms 下为零。两种设置下 DSP 耗时各有一次超过包时长。较大缓冲区也不能保证处理时限。
+
+[alternate.py](alternate.py) · [6 × 30 s · 48 kHz · summary.csv](alternating/summary.csv)
+
+| Run | Capacity (ms) | Packets | Max wait (ms) | Empty | Empty after wait > capacity | DSP > packet | Service > 10 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [01-continuous.csv](alternating/01-continuous.csv) | 30 | 2983 | 50.0773 | 3 | 1 | 1 | 1 |
+| [02-buffered.csv](alternating/02-buffered.csv) | 60 | 2962 | 57.4738 | 0 | 0 | 0 | 0 |
+| [03-continuous.csv](alternating/03-continuous.csv) | 30 | 2985 | 25.8712 | 1 | 0 | 0 | 2 |
+| [04-buffered.csv](alternating/04-buffered.csv) | 60 | 2976 | 39.5383 | 0 | 0 | 1 | 1 |
+| [05-continuous.csv](alternating/05-continuous.csv) | 30 | 2959 | 58.0731 | 11 | 10 | 0 | 0 |
+| [06-buffered.csv](alternating/06-buffered.csv) | 60 | 2986 | 50.8031 | 0 | 0 | 0 | 1 |
 
 | WASAPI · 48 kHz | Capacity (ms) | Packets | Max wait (ms) | DSP p99 (µs) | Empty | Service > 10 ms |
 |---|---:|---:|---:|---:|---:|---:|
@@ -174,5 +201,7 @@ python listen.py ./host.exe listen
 ./host.exe --buffered > six.csv
 python check.py --continuous three.csv
 python check.py --continuous six.csv
+python -B alternate.py ./host.exe new-runs
+python -B alternate.py --check alternating
 python -B test_check.py
 ```

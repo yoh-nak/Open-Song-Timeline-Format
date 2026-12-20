@@ -74,7 +74,7 @@ def feedback_peak(hz, lag, first):
     return .5*max(map(abs, history))
 
 
-def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=False, continuous=False):
+def read_trace(path):
     with Path(path).open(encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
@@ -82,6 +82,17 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
             raise ValueError("Duplicate or extra columns")
     if not rows:
         raise ValueError("No packets")
+    return rows
+
+
+def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=False, continuous=False):
+    result = validate_trace(path, read_trace(path), delayed, repeat=repeat, advance=advance,
+                            feedback=feedback, continuous=continuous)
+    return result["empty"]
+
+
+def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, feedback=False,
+                   continuous=False, report=print):
     hz, capacity, period = (int(rows[0][key]) for key in ("hz", "capacity", "period_100ns"))
     if hz not in (44100, 48000) or min(capacity, period) <= 0:
         raise ValueError("Invalid stream")
@@ -163,7 +174,7 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
             if wait > gap or abs(acquire+dsp+release-service) > .002001:
                 raise ValueError("Inconsistent timing phases")
             if not queued or service > period/10:
-                print(f"  source={pos-n}, queued={queued}, gap={gap:.3f}, wait={wait:.3f}, "
+                report(f"  source={pos-n}, queued={queued}, gap={gap:.3f}, wait={wait:.3f}, "
                       f"acquire={acquire:.3f}, DSP={dsp:.3f}, release={release:.3f} us")
         if bool(flag) != due:
             raise ValueError("Unexpected stall position")
@@ -210,25 +221,27 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
     if pos != length:
         raise ValueError("Truncated trace")
     if continuous:
-        print(f"capacity={capacity} frames, max wait={max(float(r['wait_us']) for r in rows):.3f} us")
+        report(f"capacity={capacity} frames, max wait={max(float(r['wait_us']) for r in rows):.3f} us")
     if advance:
-        print(f"source={pos}, submitted={pos-hidden}, replayed={hidden}, replay blocks={hidden_parts}")
+        report(f"source={pos}, submitted={pos-hidden}, replayed={hidden}, replay blocks={hidden_parts}")
         for begin, end, elapsed in recoveries:
-            print(f"  [{begin},{end}) catch-up={elapsed:.3f} us")
-    print(f"{path}: {hz} Hz, {pos-hidden} frames, {len(rows)} packets, {cursor-hidden_parts} DSP blocks, "
-          f"p99={sorted(times)[math.ceil(.99*len(times))-1]:.3f} us, max={max(times):.3f} us, "
+            report(f"  [{begin},{end}) catch-up={elapsed:.3f} us")
+    p99 = sorted(times)[math.ceil(.99*len(times))-1]
+    report(f"{path}: {hz} Hz, {pos-hidden} frames, {len(rows)} packets, {cursor-hidden_parts} DSP blocks, "
+          f"p99={p99:.3f} us, max={max(times):.3f} us, "
           f"DSP>packet={late}, service>period={service_late}, service>positive padding={low}, empty={empty}, gaps_us={gaps}, forced={forced}")
     clocks = clock_report(rows, hz)
     if clocks is not None:
         freq, total, windows = clocks
-        print(f"clock={freq} units/s, first-to-last QPC={total[0]:.4f} ms, device={total[1]:.3f} frames")
+        report(f"clock={freq} units/s, first-to-last QPC={total[0]:.4f} ms, device={total[1]:.3f} frames")
         for start, immediate, later in windows:
             if start in peaks:
-                print(f"  retained wet peak={peaks[start]:.6f}")
+                report(f"  retained wet peak={peaks[start]:.6f}")
             settled = "unavailable" if later is None else f"{later[2]:.3f} frames"
-            print(f"  source={start} QPC={immediate[0]:.4f} ms, device={immediate[1]:.3f} frames, "
+            report(f"  source={start} QPC={immediate[0]:.4f} ms, device={immediate[1]:.3f} frames, "
                   f"QPC minus device={immediate[2]:.3f} frames, after >=200 ms={settled}")
-    return empty
+    return dict(packets=len(rows), empty=empty, dsp_p99_us=f"{p99:.3f}",
+                dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
 if __name__ == "__main__":
