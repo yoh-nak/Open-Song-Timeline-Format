@@ -1,4 +1,12 @@
 {
+  "singingUpperNo": {
+    "branch": "develop",
+    "verifiedSource": "e9e5da934fa888588bd0c9cead449a0cb7c8fcaf",
+    "scope": "examples/sdk/offline-singing/continuous.py --upper-no with --linked-no --upper-o, offline-singing/0.2 reference only.",
+    "verified": "Windows Python 3.12.14 check_upper_no.py. Two profiles with and without a 60 cent bend, F4 to F5. Phase trace, unchanged adjacent PCM and lower voice, resumed vs fresh mixes and stems, four matched blind pairs. 30 interval and bend probes, 1120 synthetic boundary checks, CLI rejection and measured table checked.",
+    "limits": "Nasal RMS conserved within 0.001 dB in the four takes. Individual peaks can rise. Listening ratings, commercial host, realtime and language coverage unverified. E: staging against 714fa6cd9 because C: full.",
+    "next": "Compare short upper vowels in longer phrases with less extreme intervals and different syllables."
+  },
   "singingUpperO": {
     "branch": "develop",
     "verifiedSource": "08b6013d24985bb3fd56001d62dc4e5e15b9ad4c",

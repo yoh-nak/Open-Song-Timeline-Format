@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · e9e5da934 · [Upper nasal release](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference adjustment with and without a bend. 高音の鼻音末尾とベンドの差分合成を検証。既定音声・SDK・仕様は変更なし。
+
 2026-12-20 · 08b6013d2 · [Short upper /o/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference resonance, two F5 takes and four unrated pairs. 既定音声・SDK・仕様は変更なし。高音の短い母音だけを対象に検証。
 
 2026-12-20 · 7db44b699 · [Vowel duration](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 reference only. Full lower stem after retiming, partial after pitch edit. 2歌手×5条件で新規合成と照合。SDK・仕様・既定音声は変更なし。

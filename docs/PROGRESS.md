@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · e9e5da934 · 上行する /no/ とベンド
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で高音の /n/ 末尾18 ms内の強弱を調整した。Windows Python 3.12.14 で2歌手、ベンド有無の4条件を確認。末尾の落差は6.30〜7.49 dBから2.34〜3.33 dB。鼻音全体のRMS差は0.001 dB未満だが、Compactのベンドなしで局所ピークは13506から13602に上昇。声門位相、声部同期、差分と新規合成、匿名比較4組を照合。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_no.py NEW_DIR` を基に、より長い歌詞と狭い音程で異なる母音への移行を比較する。
+
 ### 2026-12-20 · develop · 08b6013d2 · 高音の短い /o/
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の F5 で前後の母音とのレベル差は Extended 9.23→2.65 dB、Compact 7.91→2.23 dB。Windows Python 3.12.14 で声門位相、母音外のPCM、差分合成2件と全体合成、匿名比較4組を確認。追加24条件では15 msのMIDI 72でExtendedの差が最大7 PCM単位、80 msは全件無変化。聴感未評価。Cドライブ満杯のためEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_o.py NEW_DIR` を基に高い鼻音のつながりを音程とベンドを変えて確認する。
