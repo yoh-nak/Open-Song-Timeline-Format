@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 nasal edits	Reference example	check_nasal_edit.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Nasal edit and undo, stale checkpoint rejection, four unrated pairs and transcription counts	check_nasal_edit.py
 offline-singing/0.2 --nu-onset	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Upper nu onset, nasal-core/2 checkpoints and four unrated pairs	check_nu_onset.py
 offline-singing/0.2 unrounded switch	Reference example	check_unrounded_switch.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Japanese and Spanish duet, explicit IPA approximation and native recovery, six unrated pairs	check_unrounded_switch.py
 offline-singing/0.2 --rest-close-tail	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	High ni and nu releases, pronunciation edit and eight unrated pairs	check_rest_close_tail.py

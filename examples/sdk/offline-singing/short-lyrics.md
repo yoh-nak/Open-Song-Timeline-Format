@@ -37,6 +37,7 @@ python examples/sdk/offline-singing/check_medium_breath_tail.py medium-tail
 python examples/sdk/offline-singing/check_rest_close_tail.py close-rest
 python examples/sdk/offline-singing/check_unrounded_switch.py switch-ja
 python examples/sdk/offline-singing/check_nu_onset.py nu-entry
+python examples/sdk/offline-singing/check_nasal_edit.py nasal-edit
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -268,7 +269,18 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | Compact · ja · /nɯ/ → /nu/ | 3.94 → 2.93 |
 | Extended · es · /nu/ | 3.54 → 3.19 |
 
+[nasal-edit · ぬ ↔ む](check_nasal_edit.py) · 48 kHz · /n, m/ 157320 · /ɯ, u/ 160200 · [first, end)
+
+| Δ PCM | MIDI 76 | MIDI 64 |
+|---|---:|---:|
+| compact | [156183, 171365) | [156174, 171796) |
+| compact-unrounded | [156183, 171664) | [156174, 171649) |
+
+`nasal-edit/compare.html` → `responses.json` → `python examples/sdk/offline-singing/check_nasal_edit.py nasal-edit --responses responses.json`
+
 ## ja
+
+「ぬ」と「む」を入れ替えると、子音の約24 ms前から波形が変わる。表は最初と最後の差を含む範囲。編集と取り消しの差分合成は新規合成と一致した。試聴4組では最後の音節だけを「ぬ」「む」または nu、mu で記録し、回答を別の場所に保存する。集計は正答、取り違え、その他、空欄を区別する。自然さは独立した5段階評価。実回答なし。
 
 同じノートの /n/ から高い /u/ に移るとき、基音を少し早く立ち上げる。/ɯ/ 自体には適用しない。表は母音の開始10 ms前から30 ms後までを10 msずつ区切った際の、隣り合う区間の最大音量差。MIDI 64の低声部は不変。再開用の状態は直前の鼻音を区別するため旧版と共有しない。nu-entry/compare.html の4組は聴感未評価。
 
@@ -328,6 +340,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Changing the nasal affects audio about 24 ms before its onset. The table bounds the first and last differing samples. Edits and undo match fresh renders. For each of four pairs enter only the final syllable as nu or mu and save responses separately. Counts distinguish correct, confused, other and blank. Naturalness is rated independently from 1 to 5. No listener responses yet.
+
 Bring in the fundamental earlier for high /u/ following /n/ on the same note. Native /ɯ/ stays unchanged. Compare the largest adjacent RMS step across four 10 ms windows starting 10 ms before the vowel. MIDI 64 stays identical. The new checkpoint distinguishes the preceding nasal. Do not reuse older states. Four pairs in nu-entry/compare.html await listening.
 
 The Japanese and Spanish duet includes ぬ. Compact lacks /ɯ/ and strict mode produces no audio. The example map.json approximates it with /u/ only for Japanese on that engine. Switching to a supporting singer restores /ɯ/ without editing the score. Six unrated pairs in switch-ja/compare.html cover lead and duet. In key.json, mapping compares approximation with native pronunciation. The other trials compare the release setting.
@@ -386,6 +400,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Cambiar la nasal afecta al audio unos 24 ms antes de su inicio. La tabla delimita las diferencias. La edición y su reversión coinciden con síntesis completas. En cada uno de los cuatro pares escribe solo la última sílaba, nu o mu, y guarda las respuestas por separado. Se distinguen aciertos, confusiones, otras respuestas y blancos. La naturalidad se puntúa aparte de 1 a 5. Sin respuestas reales.
+
 Se adelanta la fundamental de /u/ aguda tras /n/ en la misma nota. No se modifica /ɯ/. Se compara el mayor salto de nivel RMS entre cuatro ventanas consecutivas de 10 ms desde 10 ms antes de la vocal. MIDI 64 no cambia. El nuevo estado distingue la nasal anterior y no admite estados antiguos. Quedan cuatro pares por escuchar en nu-entry/compare.html.
 
 El dúo en japonés y español incluye ぬ. Compact no admite /ɯ/ y el modo estricto no produce audio. El ejemplo map.json aproxima /ɯ/ con /u/ solo en japonés para ese motor. Una voz compatible recupera /ɯ/ sin editar la partitura. En switch-ja/compare.html quedan seis pares de voz principal y dúo por escuchar. En key.json, mapping compara la aproximación con la pronunciación original. Los demás comparan el ajuste del final.
@@ -443,6 +459,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+替换鼻音会影响起音前约 24 ms 的波形。表中范围包含首尾差异样本。编辑和撤销后的增量合成均与完整合成一致。听四组对比时只填写末音节 nu 或 mu，另存回答。统计分为正确、混淆、其他和空白。自然度单独按 1 至 5 分评价。暂无实际听评。
 
 同一音符内从 /n/ 进入高音 /u/ 时提前引入基频，原生 /ɯ/ 保持不变。从元音前 10 ms 开始，比较四个连续 10 ms 窗口之间的最大相邻 RMS 电平差。MIDI 64 声部不变。新状态区分前面的鼻音，不复用旧状态。nu-entry/compare.html 中四组对比尚未听评。
 
