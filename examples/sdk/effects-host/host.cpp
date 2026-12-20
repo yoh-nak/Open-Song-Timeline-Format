@@ -177,7 +177,7 @@ void compare_feedback(unsigned hz) {
                 hz,length,serial[5],batched[5]);
 }
 
-enum class Stage { chain, gainOnly, delayOnly, meterOnly, packetMeter };
+enum class Stage { chain, gainOnly, delayOnly, meterOnly, packetMeter, pushOnly };
 
 struct Session {
     unsigned rate, length;
@@ -252,7 +252,7 @@ struct Session {
         while (pos<end) {
             const unsigned n=std::min(end-pos,widths[cursor++%6]);
             float* block=audio.data()+2*pos;
-            if constexpr (stage!=Stage::meterOnly && stage!=Stage::delayOnly) {
+            if constexpr (stage!=Stage::pushOnly && stage!=Stage::meterOnly && stage!=Stage::delayOnly) {
                 GainRampEvent local[4]{};
                 unsigned count=0;
                 for (auto e:events) {
@@ -262,7 +262,7 @@ struct Session {
                 }
                 if (!gain.process(block,n,2,local,count)) return false;
             }
-            if constexpr (stage!=Stage::meterOnly && stage!=Stage::gainOnly) {
+            if constexpr (stage!=Stage::pushOnly && stage!=Stage::meterOnly && stage!=Stage::gainOnly) {
                 if (feedback) {
                     if (!loop.process(block,n)) return false;
                 } else if (lag) {
@@ -271,13 +271,13 @@ struct Session {
                     for (unsigned i=0;i<2*n;++i) block[i]=.5f*block[i]+.5f*wet[i];
                 }
             }
-            if constexpr (stage==Stage::chain || stage==Stage::meterOnly) {
+            if constexpr (stage==Stage::chain || stage==Stage::meterOnly || stage==Stage::pushOnly) {
                 if (!meter.push(block,n)) return false;
             }
             pos+=n;
             ++packet.parts;
         }
-        if constexpr (stage==Stage::gainOnly || stage==Stage::delayOnly) return true;
+        if constexpr (stage==Stage::gainOnly || stage==Stage::delayOnly || stage==Stage::pushOnly) return true;
         if constexpr (stage==Stage::packetMeter) {
             if (!meter.push(audio.data()+2*packet.start,frames)) return false;
         }
@@ -343,7 +343,80 @@ void measure(Session& s, const std::vector<unsigned>& sizes, unsigned trial, con
     }
 }
 
-void stages() {
+bool same_reading(const Reading& a,const Reading& b) {
+    return a.frames==b.frames && a.loudness_end_frame==b.loudness_end_frame &&
+           a.blocks==b.blocks && a.gated_blocks==b.gated_blocks &&
+           a.momentary_lufs==b.momentary_lufs && a.short_term_lufs==b.short_term_lufs &&
+           a.integrated_lufs==b.integrated_lufs && a.sample_peak==b.sample_peak &&
+           a.true_peak==b.true_peak && a.true_peak_dbtp==b.true_peak_dbtp &&
+           a.max_momentary_lufs==b.max_momentary_lufs && a.max_short_term_lufs==b.max_short_term_lufs &&
+           a.max_momentary_start_frame==b.max_momentary_start_frame &&
+           a.max_short_term_start_frame==b.max_short_term_start_frame;
+}
+
+// Offline only. Preserve each distinct prefix outside the timing interval.
+// Cap storage for arbitrary input schedules, including one-frame packets.
+void meter_cost(Session& s,const std::vector<unsigned>& sizes) {
+    REQUIRE(sizes.size()<=4096);
+    LoudnessMeter oracle;
+    REQUIRE(oracle.reset(s.rate,2,s.length));
+    std::vector<LoudnessMeter> prefixes;
+    prefixes.reserve(sizes.size());
+    std::vector<Reading> expected;
+    unsigned offset=0;
+    for (auto n:sizes) {
+        REQUIRE(oracle.push(s.reference.data()+2*offset,n));
+        prefixes.push_back(oracle);
+        expected.push_back(oracle.read_live().value());
+        offset+=n;
+    }
+    const auto final=oracle.read().value();
+    const auto range=oracle.read_range();
+    constexpr const char* names[]{"push","read_live","push_live"};
+    std::puts("trial,stage,hz,frames,packets,blocks,elapsed_us,cycles");
+    for (unsigned trial=0;trial<=6;++trial) {
+        for (unsigned i=0;i<3;++i) {
+            const auto k=(trial+i)%3;
+            s.prepare();
+            s.audio=s.reference;
+            ULONG64 first=0,last=0;
+            REQUIRE(QueryThreadCycleTime(GetCurrentThread(),&first));
+            const auto start=Clock::now();
+            if (k==1) {
+                for (const auto& prefix:prefixes) {
+                    auto live=prefix.read_live();
+                    REQUIRE(live);
+                    s.packets[s.used++].reading=*live;
+                }
+            } else if (k==0) {
+                for (auto n:sizes) REQUIRE(s.process<Stage::pushOnly>(n,s.packets[s.used++]));
+            } else {
+                for (auto n:sizes) REQUIRE(s.process<Stage::meterOnly>(n,s.packets[s.used++]));
+            }
+            const auto stop=Clock::now();
+            REQUIRE(QueryThreadCycleTime(GetCurrentThread(),&last) && last>first);
+            REQUIRE(s.used==sizes.size());
+            if (k!=0) {
+                for (unsigned j=0;j<s.used;++j)
+                    REQUIRE(same_reading(s.packets[j].reading,expected[j]));
+            }
+            if (k!=1) {
+                REQUIRE(s.pos==s.length && same_reading(s.meter.read().value(),final));
+                const auto r=s.meter.read_range();
+                REQUIRE(r.windows==range.windows && r.gated_windows==range.gated_windows &&
+                        r.low_lufs==range.low_lufs && r.high_lufs==range.high_lufs &&
+                        r.range_lu==range.range_lu);
+            }
+            if (trial) {
+                const auto us=std::chrono::duration<double,std::micro>(stop-start).count();
+                std::printf("%u,%s,%u,%u,%u,%u,%.3f,%llu\n",
+                            trial,names[k],s.rate,s.length,s.used,s.cursor,us,last-first);
+            }
+        }
+    }
+}
+
+void stages(bool meter) {
     unsigned hz=0;
     REQUIRE(std::scanf("%u",&hz)==1 && (hz==44100 || hz==48000));
     Session s(hz,true,true,30);
@@ -355,6 +428,7 @@ void stages() {
         total+=n;
     }
     REQUIRE(std::feof(stdin) && total==s.length);
+    if (meter) return meter_cost(s,sizes);
     using Run=void (*)(Session&,const std::vector<unsigned>&,unsigned,const char*);
     constexpr Run runs[]{measure<Stage::gainOnly>,measure<Stage::delayOnly>,
                          measure<Stage::meterOnly>,measure<Stage::chain>,measure<Stage::packetMeter>};
@@ -656,7 +730,8 @@ void device(unsigned stalls, bool advance, bool feedback, bool buffered, bool pr
 int main(int argc,char** argv) try {
     if (argc==1) { compare_feedback(44100); compare_feedback(48000); replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); check_advance(44100); check_advance(48000); check_feedback(44100); check_feedback(48000); return 0; }
     REQUIRE(argc==2);
-    if (std::string_view(argv[1])=="--stages") { stages(); return 0; }
+    if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
+    if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
     if (std::string_view(argv[1])=="--listen") { listen(); return 0; }
     const bool delayed=std::string_view(argv[1])=="--delayed";
     const bool repeat=std::string_view(argv[1])=="--repeat";

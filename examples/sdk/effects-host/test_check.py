@@ -12,6 +12,23 @@ from check import summarize, clock_report, cpu_report, read_trace, validate_trac
 
 
 class TraceTest(unittest.TestCase):
+    def test_meter_cost(self):
+        folder = Path(__file__).parent
+        for name, push, live in (("cpu", 326632743, 8794096),
+                                 ("cpu-buffered", 325906435, 9023476),
+                                 ("44100", 299892496, 9069685)):
+            trace = "fixed44100" if name == "44100" else folder/(name+".csv")
+            spec = schedule(trace)
+            rows = read_trace(folder/(name+"-meter.csv"))
+            result = summarize_stages(rows, *spec, meter=True)
+            self.assertEqual((result["push"][1], result["read_live"][1]), (push, live))
+            for broken in (rows[:-1], rows[::-1], [dict(rows[0], blocks="1"), *rows[1:]],
+                           [rows[0], dict(rows[1], blocks="0"), *rows[2:]]):
+                with self.assertRaises(ValueError):
+                    summarize_stages(broken, *spec, meter=True)
+            with self.assertRaises(ValueError):
+                summarize_stages(rows, *spec)
+
     def test_stage_replay(self):
         folder = Path(__file__).parent
         for name, expected in (("cpu", 336582024), ("cpu-buffered", 340236928)):

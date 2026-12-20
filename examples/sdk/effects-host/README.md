@@ -33,6 +33,8 @@ CPU診断は --cpu（3周期）と --cpu-buffered（6周期）で各30秒。DSP�
 
 処理別の測定は前のCPU診断からパケット長を順に読み、同じ30秒の音源とゲイン変更をオフラインで再生成する。ゲインには原音、ディレイにはゲイン適用後、メーターには反復音を含む波形を渡す。chain は全段、packet_meter は全段のうちメーター入力だけをパケット単位にまとめる。どちらもパケット末で履歴を読む。準備と照合を除き、予備実行後に順番を変えて5回測った中央値を示す。全サンプルとメーター履歴を照合した。各段の測定は独立しており、経過時間は加算できない。メーターのサイクル数が最も多く、まとめ処理の短縮効果は再現しなかった。実機の待ち時間や処理期限は再現しない。
 
+メーター単体の測定では、反復音を含む30秒のステレオ信号を使う。48 kHzは過去の実測パケット長、44.1 kHzは合成した10 ms固定分割。push は入力のみ、read_live は測定前にコピーした各パケット末の状態から1回ずつ読み出し、push_live は入力しながら各末尾で読み出す。状態のコピーはオフライン専用で最大4096件。予備実行後に順番を変えて6回測定し、ライブ値の全項目、最終的な統合ラウドネスと範囲を照合した。入力のサイクル数は読み出しの約33～37倍。コピーによるキャッシュ条件の違いがあり、実機で読み出しを省いた場合の短縮量は示さない。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -61,6 +63,8 @@ In the alternating set alone, empty counts totaled 15 at 30 ms and zero at 60 ms
 Use --cpu (three periods) and --cpu-buffered (six) for separate 30 s diagnostics. Sample thread kernel plus user time and cycles just outside the DSP wall timer. Queries add overhead to acquisition and release, so keep these runs separate from alternating trials. CPU units are 100 ns but the smallest positive delta observed was 15.625 ms. Zero deltas can accompany CPU work. Both 60 ms overruns exceeded the 480-frame median of 139111 cycles. Do not convert cycles to time or infer OS wait by subtraction.
 
 Offline replay uses the packet sizes from each CPU trace and regenerates the same 30 s signal and automation. Gain receives dry input, delay receives gained audio, and the meter receives the feedback mix. Both full chains read live history at packet ends. Only packet_meter groups meter input by packet. Medians cover five rotations after warm-up, excluding preparation and verification of samples and meter history. Independent elapsed times are not additive. Meter cycles dominated. Grouping did not consistently save time. Device waits and deadlines are outside this replay.
+
+Meter replay uses 30 s of stereo feedback. The 48 kHz packet sizes come from recorded runs. At 44.1 kHz the schedule is synthetic with fixed 10 ms packets. push feeds audio only. read_live reads each saved packet-end state once. push_live feeds audio and reads every packet end. Copies are prepared offline only, up to 4096 packets. Six rotations after warm-up check all live fields and final integrated loudness and range. Input took about 33–37 times the cycles of isolated reads. Cache conditions differ for copies, so this cannot predict savings from skipping reads on a device.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -91,6 +95,8 @@ Use --cpu (tres periodos) y --cpu-buffered (seis) durante 30 s por separado. Se 
 
 La prueba sin conexión regenera 30 s con la automatización y los tamaños de paquete de cada registro. La ganancia recibe el original, el retardo la señal con ganancia y el medidor la mezcla con ecos. Ambas cadenas leen el historial al final del paquete. Solo packet_meter agrupa la entrada del medidor. Se muestran medianas de cinco rotaciones tras el calentamiento, sin preparación ni verificación de muestras e historial. Los tiempos independientes no se suman. El medidor consumió más ciclos. Agrupar no redujo el tiempo de forma consistente. No se reproducen esperas ni plazos del dispositivo.
 
+Se usan 30 s de eco estéreo. A 48 kHz los paquetes proceden de registros y a 44,1 kHz son sintéticos de 10 ms. push solo introduce audio. read_live lee una vez cada estado de fin de paquete copiado previamente. push_live combina ambas operaciones. Se preparan hasta 4096 copias sin conexión. Tras el calentamiento se realizan seis rotaciones y se verifican los campos en vivo, la sonoridad integrada y el rango finales. La entrada consumió entre 33 y 37 veces los ciclos de la lectura. Las copias cambian las condiciones de caché y no predicen el ahorro en el dispositivo.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -119,6 +125,16 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 --cpu（三周期）与 --cpu-buffered（六周期）各诊断 30 秒。在 DSP 计时区间外紧邻两端读取线程内核与用户时间之和及周期数。查询开销计入获取与归还，不能与交替测试混合。CPU 时间单位为 100 ns，但实测最小正增量为 15.625 ms。增量为零仍可能执行了计算。60 ms 设置下两次超时的周期数均高于 480 帧的中位数 139111。不能把周期换算为时间，也不能相减推算系统等待时间。
 
 离线重放按 CPU 记录中的包长重新生成 30 秒信号和自动化。增益接收原声，延迟接收增益处理后的信号，表头接收含回声的混音。两条完整链均在包末读取历史，仅 packet_meter 按包合并表头输入。预热后轮换顺序测量五次，取中位数，排除准备和采样及历史核对时间。各项独立耗时不能相加。表头周期数最高，合并输入未能稳定缩短时间。不重现设备等待和处理时限。
+
+使用 30 秒立体声回声。48 kHz 采用实测包长，44.1 kHz 采用合成的固定 10 ms 分包。push 仅输入音频，read_live 对预先复制的每个包末状态读取一次，push_live 在输入时逐包读取。仅离线准备最多 4096 份副本。预热后轮换六次，核对全部实时读数及最终综合响度和响度范围。输入周期数约为读取的 33 至 37 倍。副本的缓存条件不同，不能据此推算设备上省去读取的收益。
+
+### LoudnessMeter · 30 s · median million cycles
+
+| Schedule | Packets | push | read_live | push_live |
+|---|---:|---:|---:|---:|
+| [44.1 kHz · 441 frames](44100-meter.csv) | 3000 | 299.892 | 9.070 | 307.719 |
+| [48 kHz · cpu.csv](cpu-meter.csv) | 2973 | 326.633 | 8.794 | 335.749 |
+| [48 kHz · cpu-buffered.csv](cpu-buffered-meter.csv) | 2959 | 325.906 | 9.023 | 334.577 |
 
 [stages.py](stages.py) · 48 kHz · 1,440,000 frames · median ms / million cycles
 
@@ -249,5 +265,11 @@ python -B stages.py ./host.exe cpu-buffered.csv new-buffered-stages.csv
 python -B stages.py --check cpu.csv cpu-stages.csv
 python -B stages.py --check cpu-buffered.csv cpu-buffered-stages.csv
 python -B stages.py --check cpu-buffered.csv cpu-buffered-repeat-stages.csv
+python -B stages.py --meter ./host.exe fixed44100 new-44100-meter.csv
+python -B stages.py --meter ./host.exe cpu.csv new-cpu-meter.csv
+python -B stages.py --meter ./host.exe cpu-buffered.csv new-buffered-meter.csv
+python -B stages.py --meter --check fixed44100 44100-meter.csv
+python -B stages.py --meter --check cpu.csv cpu-meter.csv
+python -B stages.py --meter --check cpu-buffered.csv cpu-buffered-meter.csv
 python -B test_check.py
 ```
