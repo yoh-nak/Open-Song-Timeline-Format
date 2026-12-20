@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 85ab13e69 · [Brief s join](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 子音中のテンポ変化、声部ごとのフレーム丸め、時刻変更と音高変更で異なる再合成範囲を検証。既定音声・仕様・SDK公開APIの変更なし。
+
 2026-12-21 · bf5b76406 · [Sibilant entry](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. /i/ 末尾、/s/ の先行、鼻音対照と二声の途中再開を検証。既定音声・仕様・SDK公開APIの変更なし。
 
 2026-12-21 · 74f4c7ead · [Short entry](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 短い /i/ と /k/ の接続、1 tick差、分割再開を照合。既定音声・仕様・SDK公開APIの変更なし。

@@ -1,4 +1,12 @@
 {
+  "singingBriefSJoin": {
+    "branch": "develop",
+    "verifiedSource": "85ab13e69166a390ed67f12b0e633e052585a676",
+    "scope": "examples/sdk/offline-singing/continuous.py --brief-s-join and check_brief_s_join.py. Reference 0.2 only.",
+    "verified": "Windows Python 3.12.14. Six tempos in the second half of /s/, two voices, off/on. Independent note, phone and pitch timestamps, three split render sets, monotonic 287-433 frame gate sweep and missing-option rejection. Retiming rebuilt one voice. Pitch-only partial PCM and checkpoints matched full. Ten matched pairs checked.",
+    "limits": "Unrated. No outside host, new language, real-time or intelligibility validation. Staged on E while C remained full.",
+    "next": "Check final /s/ energy into /a/ at 143-260 BPM with both voices. Keep onset, timing and checkpoint continuity."
+  },
   "singingSibilantEntry": {
     "branch": "develop",
     "verifiedSource": "bf5b76406c3a1e77aa67c3e534b910c2bbd47b44",

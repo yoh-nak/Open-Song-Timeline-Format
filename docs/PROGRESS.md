@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 85ab13e69 · 短い /s/ と子音途中のテンポ変更
+
+[測定表と実行手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--brief-s-join で長い /i/ から先行9 msの /s/ への低声部の差10.136→5.352 dB。6テンポ・2声で絶対時刻を独立に照合。225 BPMで453/454フレーム。3条件で途中再開一致。1 tickの時刻編集では低声部を全体合成、半音編集では差分合成し全体PCM・状態と一致。主声部を再利用。試聴10組は未評価。C空き不足のためEで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_s_join.py NEW_DIR` の /s/ 末尾と /a/ 冒頭を比較。
+
 ### 2026-12-21 · develop · bf5b76406 · /i/ から /s/ への接続
 
 [手順と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--linked-s-release v2 と --linked-i 併用。低声部100 msで境界の差6.877→2.292 dB。8スコアを2声で比較し、変更は母音末尾6 ms以内。鼻音対照は同一。3区間セットで再開、再利用・差分4声部で全体合成とPCM・状態の一致を確認。10組は未聴。Cの再生成可能な continuous.cpython-312.pyc 519798 bytesを削除後も空き表示0、Eで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_sibilant_entry.py NEW_DIR` の子音先行を9〜12 ms付近で変えテンポ編集を照合。
