@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 283c472ca72214ac76108266fe4ee2aa4433a39b · ピッチ編集のC ABI 1
+
+[Portable DSP 2026.12.20-rc.8](releases/receipts/portable-dsp-v2026.12.20-rc.8.json) は公開承認待ち。sdk/portable-dsp/src/c_pitch.cpp で offline-pitch-v1 を追加。Windows x64 の新規導入でC99、既存C例、C++試験が合格。Node 24.22.3 と Python 3.12.14 で実歌唱を含む3素材を照合し、再開9件と変更3件が一致、拒否48件。実DAWと試聴は未検証。次は試聴で子音と境界を確認。再検証コマンドは `python -E -s -S -B examples/c-api/verify_pitch_node.py --native <consumer>/pitch_worker.exe --node <node> <controlled> <vocal>`。
+
 ### 2026-12-20 · develop · 095a6cd1e · 歌唱再開前後のフェードを個別に選択
 
 [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#ja) に任意指定 `--adaptive-split` を追加。Windows Node 24.19.0 と Python 3.12.14 で正弦波540件の差分基準超過0件。両配置で区間分割に依存せず主配置で保存・再合成PCMが一致。曲率制限付きの共通幅と比べ、再開後5 msの主旋律の低下は /s/ 1.31→0.86 dB、/i/ 0.62→0.58 dB。聴感・実DAWは未検証。次は短い連続区間や音素内の再開位置を増やし、`node examples/sdk/offline-singing/check_jump_fade.mjs` と `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_transport.py PROJECT PIN` で比較する。

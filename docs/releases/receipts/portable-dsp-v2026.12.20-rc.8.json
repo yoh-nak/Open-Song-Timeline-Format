@@ -1,0 +1,41 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.8",
+  "sourceCommit": "283c472ca72214ac76108266fe4ee2aa4433a39b",
+  "file": "portable-dsp-2026.12.20-rc.8-283c472ca722.zip",
+  "sha256": "9a4c3093095e20fdf97d80bf8b26ce314d3ad5493bc21511ad9400d06eae6a64",
+  "byteLength": 1284579,
+  "status": "approval-pending",
+  "channel": "preview",
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.8",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6 C99 / C++17, CMake 4.5.1 Ninja Release, Node.js 24.22.3 host and Python 3.12.14 verifier.",
+  "preflight": {
+    "output": 71135232,
+    "temporary": 71135232,
+    "estimate": 46000000
+  },
+  "freeBytesBeforeStage": 54157312,
+  "estimatedStagingBytes": 4453357,
+  "isolatedFreeBytes": 50241536,
+  "isolatedEstimatedBytes": 32000000,
+  "checks": [
+    "Two identical builds of the source archive. Verified size, SHA-256, CRC, 389 unique paths, 388 member hashes and SOURCE.json commit.",
+    "Fresh installation from archive. C++ pitch test, independent installed C99 client and pitch test passed. Loaded 70 C functions and enumerated 40 capability IDs. Checked additive header and ID changes against rc.7. Compiled manual C99 snippet and checked links and matching snippets in four reading editions.",
+    "Node with C99 worker against Python reference. 16 kHz controlled, 44.1 kHz VocalSet selection and 48 kHz dropout. 9 saved reopens and 3 new renders with WAV and receipt equality, 48 host rejection checks. Tests repeated from archive.",
+    "Reference measurements on matching VocalSet WAVs for [66150,73878) at +200/-200 cents: mean absolute error 0.0535/0.3248 cents, exterior equal, seam delta PCM16 zero and 521379 frames each. These are prior measurements, not listening results."
+  ],
+  "commands": [
+    "python tools/release_units.py portable-dsp 2026.12.20-rc.8 --commit 283c472ca72214ac76108266fe4ee2aa4433a39b",
+    "cmake -S . -B build -G Ninja -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build build --target portable_dsp_pitch_tests portable_dsp_c",
+    "ctest --test-dir build -R ^portable_dsp_pitch$ --no-tests=error",
+    "cmake --install build --prefix <prefix>",
+    "cmake -S examples/c-api -B consumer -G Ninja -DCMAKE_PREFIX_PATH=<prefix> -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build consumer --target pitch_worker test_pitch_c portable_dsp_c_example",
+    "ctest --test-dir consumer -R \"^portable_dsp_c_(example|pitch)$\" --no-tests=error",
+    "python examples/c-api/test_portable_dsp_exports.py <installed-library> <installed-header>",
+    "python -E -s -S -B examples/c-api/verify_pitch_node.py --native <consumer>/pitch_worker.exe --node <node> <controlled> <vocal>"
+  ],
+  "limitations": "Host verifies source identity and voiced mono plan. Offline PCM16 only. No real DAW, device, listening, realtime or formant qualification. Standalone C ABI with bundled C++ implementation. No SDK package or extension required.",
+  "cleanup": "TemporaryDirectory cleanup after successful runs. Checkout build and copied fixtures 134 files / 10689717 logical bytes, isolated extraction and consumer 523 files / 14944590 logical bytes. Both temporary trees removed on exit. Both candidate directories retained."
+}

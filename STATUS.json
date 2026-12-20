@@ -1,4 +1,13 @@
 {
+  "portableDspPitchCAbi": {
+    "branch": "develop",
+    "verifiedCommit": "283c472ca72214ac76108266fe4ee2aa4433a39b",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.8.json",
+    "source": "sdk/portable-dsp/src/c_pitch.cpp",
+    "status": "2026.12.20-rc.8 preview approval pending",
+    "verified": "Windows x64 C ABI 1 offline-pitch-v1. Installed C99 replay matched 12 WAVs and receipts. 48 host refusals. No real DAW or listening acceptance.",
+    "next": "python -E -s -S -B examples/c-api/verify_pitch_node.py --native <consumer>/pitch_worker.exe --node <node> <controlled> <vocal>"
+  },
   "portableDspMeterReplay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "0b631908b3836ee9d48b0c4242eafe3547f3af0a",
