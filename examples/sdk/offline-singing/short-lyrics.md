@@ -23,6 +23,7 @@ python examples/sdk/offline-singing/check_ni_rise.py ni-rise
 python examples/sdk/offline-singing/check_ni_onset.py ni-onset
 python examples/sdk/offline-singing/check_crossing.py crossing
 python examples/sdk/offline-singing/check_swap_balance.py swap-balance
+python examples/sdk/offline-singing/check_low_i.py low-i
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -157,7 +158,16 @@ python examples/sdk/offline-singing/check_swap_balance.py swap-balance
 | Compact | Compact | 2.88 → 1.00 | 5 |
 | Extended | Compact | 2.25 → 0.92 | 6 |
 
+[low-i · み /mi/](check_low_i.py) · `--low-i-body` · requires `--glottal` · `lowIBody=true` · engineId suffix `-lowibody/1`
+
+| C4 · /i/ | RMS dBFS | 1.9–3.3 kHz harmonics / F0 · dB | peak Hz |
+|---|---:|---:|---:|
+| Extended | -11.14 → -12.51 | -23.03 → -16.49 | 262 → 262 |
+| Compact | -11.35 → -12.35 | -22.69 → -17.59 | 262 → 262 |
+
 ## ja
+
+第1フォルマントに基音が近づくときに /i/ の低い共鳴を弱め、高い共鳴を補う。歌手のフォルマントと発音中の音高に応じて両声部で働く。65 ms以下の母音と両端4 msは保つ。表は6音節目の低声部。母音全体のRMSと、中央100 msで基音に対する倍音の強さを測った。`low-i/compare.html` は低声部と二声の4組。標準ミックスを使用し、聴感は未評価。
 
 24音節の二声で歌手を片方ずつ替え、元の組み合わせに戻す。4回とも変更した声部だけを合成し、新規合成と一致した。表は6音節目「み」の低声部と主旋律の差。別出力の `preview.wav` では、同じ母音で低声部が0.75 dBを超えて強いときだけ低声部を最大3 dB下げる。両端の移行は各24 ms。調整値は試聴用で、声部別WAVと標準の `mix.wav` は保存する。`swap-balance/compare.html` の4組は聴感未評価。
 
@@ -193,6 +203,8 @@ python examples/sdk/offline-singing/check_swap_balance.py swap-balance
 
 ## en
 
+As the fundamental approaches the first formant, reduce the low resonance of /i/ and reinforce the upper resonances. The control follows each singer’s formants and sounding pitch in either part. Vowels up to 65 ms and the outer 4 ms are untouched. The sixth lower vowel is shown with whole-vowel RMS and harmonic power relative to F0 over the middle 100 ms. The four unrated pairs in `low-i/compare.html` use the lower stem and standard mix.
+
 Switch one singer at a time in the 24-syllable duet and return to the original pair. All four changes regenerated only the switched part and matched fresh renders. The table shows the sixth syllable. The separate `preview.wav` attenuates the lower voice by up to 3 dB with 24 ms ramps when its matching vowel exceeds the lead by more than 0.75 dB. These are audition settings. Stems and standard `mix.wav` are retained. The four pairs in `swap-balance/compare.html` have no ratings yet.
 
 The same 24-syllable duet compares four existing controls together for gain, descending and rising pitch, and nasal attack across short gaps. The table uses absolute frames and 12 ms peak-frequency windows at the start, middle and end of each nasal. At syllables 9 and 17 the consonant precedes a tempo change at the vowel. For both singers the late lead edit reused the lower part and matched a fresh mix. The four pairs in `crossing/compare.html` have no listener ratings yet.
@@ -227,6 +239,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Cuando la fundamental se acerca al primer formante de /i/, se atenúa la resonancia baja y se refuerzan las superiores según los formantes y la altura de cada voz. Se conservan las vocales de hasta 65 ms y los 4 ms de cada extremo. La tabla muestra el RMS de la sexta vocal grave y la potencia de los armónicos respecto a la fundamental en los 100 ms centrales. Los cuatro pares de `low-i/compare.html` usan la voz grave y la mezcla estándar, aún sin valoraciones.
+
 En el dúo de 24 sílabas se cambia una voz por vez hasta recuperar la pareja inicial. En los cuatro cambios solo se regeneró la parte modificada y el resultado coincidió con la síntesis nueva. La tabla muestra la sexta sílaba. En `preview.wav` se atenúa la voz grave hasta 3 dB con transiciones de 24 ms si su vocal supera a la principal en más de 0,75 dB. Son ajustes de escucha. Se conservan ambas pistas y la mezcla estándar `mix.wav`. Los cuatro pares de `swap-balance/compare.html` siguen sin valoraciones.
 
 El mismo dúo de 24 sílabas combina cuatro ajustes de nivel, descenso, ascenso y ataque nasal tras pausas breves. La tabla muestra posiciones absolutas y picos de frecuencia en ventanas de 12 ms al principio, centro y final de la nasal. En las sílabas 9 y 17 el tempo cambia al llegar la vocal. Con ambos cantantes se reutilizó la voz grave tras editar la melodía y la mezcla coincidió con la síntesis nueva. Los cuatro pares de `crossing/compare.html` siguen sin valoraciones.
@@ -260,6 +274,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+当基频接近第一共振峰时，减弱 /i/ 的低频共鸣并补充高频共鸣。根据每位歌手的共振峰与实际音高调节两个声部。保留不超过 65 ms 的元音和两端各 4 ms。表中为低声部第六个元音的整体 RMS 和中央 100 ms 内相对于基频的谐波功率。`low-i/compare.html` 提供低声部及标准混音的四组对比，尚无听评结果。
 
 在 24 音节二声演唱中逐一切换歌手，最后回到初始组合。四次都只重新合成变更的声部，结果与从头合成一致。表中为第六个音节。单独输出的 `preview.wav` 仅在相同元音的低声部比主旋律高出 0.75 dB 以上时，将低声部最多衰减 3 dB，两端各过渡 24 ms。参数仅供试听，保留分轨及标准 `mix.wav`。`swap-balance/compare.html` 中四组对比尚无听评结果。
 

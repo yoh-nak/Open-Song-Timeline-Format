@@ -3400,6 +3400,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             o1 = o2 = 0.
             o_room = _ease((stop-start-.006*RATE)/(.009*RATE))
             o_room *= _ease((.080*RATE-(stop-start))/(.030*RATE))
+        # A low /i/ can become nearly sinusoidal where F0 meets F1.
+        i_body = 0.
+        if (caps.get("lowIBody") and symbol == "i" and event.get("namespace") is None
+                and event["alphabet"] == "ipa"):
+            i_body = _ease((stop-start-.065*RATE)/(.070*RATE))
         rounded_core = 0.
         rounded_loss = rounded_mix = 0.
         resonance_ramp = RATE*.030
@@ -5337,6 +5342,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if rounded_core and frame < stop:
                     # The next vowel inherits the unmodified power follower.
                     sample += rounded_delta
+                if i_body and frame < stop:
+                    # Keep the original power history and both gate edges.
+                    ratio = hz/source[0]
+                    room = _ease((ratio-.64)/.24)*_ease((1.17-ratio)/.19)
+                    ramp = _ease((min(frame-start,stop-1-frame)-.004*RATE)/(.018*RATE))
+                    amount = i_body*room*ramp
+                    sample += amount*(3.4*.90*(.7*z1+.4*w1)-.255*sample)
                 sample *= .48 / math.sqrt(.0225 + power)
             if rounded_level and frame < stop:
                 rounded_power += (sample*sample-rounded_power)/(RATE*.004)
@@ -6190,6 +6202,8 @@ if __name__ == "__main__":
                         help="retain vocal level across sub-40 ms rests before m or n")
     parser.add_argument("--upper-no", action="store_true",
                         help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
+    parser.add_argument("--low-i-body", action="store_true",
+                        help="rebalance sustained i where the fundamental meets the first formant")
     parser.add_argument("--upper-o", action="store_true",
                         help="support brief sung o between its first two resonances with --glottal")
     parser.add_argument("--rounded-level", action="store_true",
@@ -6872,6 +6886,8 @@ if __name__ == "__main__":
         parser.error("--brief-overlap requires --short-vowels")
     if args.upper_no and not (args.upper_o and args.linked_no):
         parser.error("--upper-no requires --upper-o and --linked-no")
+    if args.low_i_body and not args.glottal:
+        parser.error("--low-i-body requires --glottal")
     if args.upper_o and not args.glottal:
         parser.error("--upper-o requires --glottal")
     if args.rounded_level and not args.glottal:
@@ -7843,6 +7859,8 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-linkedsrelease/1", linkedSRelease=True,
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
+    if args.low_i_body:
+        caps = dict(caps, engineId=caps["engineId"]+"-lowibody/1", lowIBody=True)
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
     if args.gap_nasal_power:
