@@ -20,6 +20,13 @@ class AdoptionSourceTest(unittest.TestCase):
         commit = "a" * 40
         baseline = b"pinned test fixture"
         files = dict.fromkeys(ADOPTION_SOURCE_MEMBERS | DETACHED_ADOPTION_MEMBERS, b"")
+        inventories = {
+            f"sdk/{path}FEATURES.tsv" for path in (
+                "", "typescript/", "python/src/ostf_sdk/", "instrument-dsp/",
+                "portable-dsp/", "source-separation/", "grouped-meter/", "score-layout/",
+            )
+        }
+        files.update(dict.fromkeys(inventories, b"Feature\tDistribution\n"))
         npm = {"name": "ostf-sdk-development", "version": "1.0.0"}
         files.update({
             "baseline/test.zip": baseline,
@@ -45,6 +52,7 @@ class AdoptionSourceTest(unittest.TestCase):
         })
         variants = {
             None: None,
+            **{path: "Missing " + path for path in sorted(inventories)},
             "examples/sdk/tools-editing/host.py": "lacks SDK adoption inputs",
             "examples/sdk/graph.ostfp": "fixture project is missing",
             "examples/sdk/adoption-offer-workflows.json": "offer workflow fixture is missing",
@@ -58,6 +66,10 @@ class AdoptionSourceTest(unittest.TestCase):
                       patch.object(package_source, "committed_sources", return_value=(tree, dict.fromkeys(tree, 0o100644))),
                       patch.object(package_source.subprocess, "check_output", return_value=commit + "\n"),
                       redirect_stdout(log)):
+                    if missing in inventories:
+                        with self.assertRaisesRegex(ValueError, error):
+                            package_source.package_edition()
+                        continue
                     package_source.package_edition()
                 output = Path(log.getvalue().strip())
                 archive, = output.glob("*.zip")
