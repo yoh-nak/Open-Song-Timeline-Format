@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 376a37baa · [Vowel crest](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 頂点時刻と音程幅、正弦波での偏り、位相と区間再開を照合。既定音声・仕様・SDK公開APIの変更なし。
+
 2026-12-21 · ddc0abacd · [Vowel return](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 下降時の共鳴と次の目標音程、短い母音の境界、途中再開を照合。既定音声・仕様・SDK公開APIの変更なし。
 
 2026-12-21 · a9e3330d1 · [Vowel turn](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 低声部の母音共鳴の追従、頂点と下降の差、保存状態からの再開を検証。既定音声・仕様・SDK公開APIの変更なし。

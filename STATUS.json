@@ -1,4 +1,12 @@
 {
+  "singingVowelCrest": {
+    "branch": "develop",
+    "verifiedSource": "376a37baac7387991e6887d14b0b24d146c336f1",
+    "scope": "examples/sdk/offline-singing/continuous.py --vowel-turn v3, check_vowel_crest.py and check_vowel_turn.py. Reference 0.2 only.",
+    "verified": "Windows Python 3.12.14. Four peak times and four bend depths. Glottal phase, pure sine control, PCM windows, identical lead, resumed slices. +400 bend at 809 frames: 9 ms maximum absolute deviation over 20–140 ms was 8.08 cents off, 8.85 prior, 7.96 v3.",
+    "limits": "Eight timing, six depth and four prior/current pairs unrated. No human listening, DAW or realtime evidence. C: full, staged on E:.",
+    "next": "Check if the strongest early bend masks the vowel by measuring harmonic levels and dynamics across registers on unchanged lyrics."
+  },
   "singingVowelReturn": {
     "branch": "develop",
     "verifiedSource": "ddc0abacd9876922a85fda3d4c38c87347872cd4",

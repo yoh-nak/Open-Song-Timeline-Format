@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 376a37baa · 母音の音程の頂点と共鳴
+
+[手順と比較表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --vowel-turn v3 でF0がF1を上回る場合に上昇を最長3 ms延長。＋400、809フレームで頂点の9 ms窓の差が旧版−38.66→−31.26セント。同位相の正弦波は−16.95。4時刻で位相とPCMを確認し、最短・最長で区間再開も一致。時刻8組、音程幅6組、旧版比較4組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_crest.py NEW_DIR` の最短の折り返しで音域を変え、倍音と強弱を比較する。
+
 ### 2026-12-21 · develop · ddc0abacd · 母音の共鳴を戻す時間
 
 [測定手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--vowel-turn v2 は次のピッチ点と母音終端の12 ms前まで、最長110 msで復帰。8 ms以下は補正なし。＋300で20〜50 msの最大差は旧版11.66→4.68セント。20〜140 msの49点を比較し、＋400の9 ms窓で最大差はオフ8.08→オン8.85。短い下降7条件はメモリ上の部分合成で確認。オフ比較6組と保存済み旧版との比較6組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_turn.py NEW_DIR` の＋400で頂点の時刻を動かし、同じ位相の人工信号と比較する。
