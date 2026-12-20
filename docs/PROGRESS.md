@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 82720acdd · 下降開始時の共鳴
+
+[試験手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --back-crossing v4。35 msで第2倍音が1740 Hzを横切る2例の9 ms窓の最大絶対差はオフ→オンで37.51→27.15、43.13→20.81セント。旧係数を使った区間試算は33.75、25.26。非交差2例は主旋律PCMと保存状態が同一。nearは差分ミックスと全合成が一致。[151560,171840) は一致、先読みの203692フレーム以降に差があり、計算用末尾は出力対象外。4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_interval.py NEW_DIR` を基にテンポ変更前後で両声部のピッチ編集を照合。
+
 ### 2026-12-21 · develop · 41c6dc4f6 · 短い「ぬ」の下降
 
 [比較手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --back-crossing v3 は補正を25〜40 msで徐々に有効化。30、32.5、35 msで時間軸補正後の最大差は縮小。独立した周期検出は9 ms窓で14→16点、12 ms窓で9→7点。低声部・位相を照合し、35 msでは子音途中からのPCMも一致。6組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_descent.py NEW_DIR` の下降幅を変え、第2倍音が共鳴を横切らない対照も調べる。

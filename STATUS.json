@@ -1,4 +1,12 @@
 {
+  "singingNasalInterval": {
+    "branch": "develop",
+    "verifiedSource": "82720acdd2e3b3e4dc724ff4c549d11b6c91fbc5",
+    "scope": "examples/sdk/offline-singing/continuous.py --back-crossing v4, check_nasal_interval.py. Optional 0.2 example.",
+    "verified": "Windows Python 3.12.14. Four 35 ms descents. Two controls had identical lead PCM and states. Two crossings reduced maximum raw 9 ms pitch discrepancy over seven windows. Verified partial lead, reused lower stem and fresh near mix, two resumed slices and four blind pairs.",
+    "limits": "Unrated. No DAW, realtime, broad language tests or complete earlier duration sweeps. Only requested slices are valid, not their lookahead. C: full, staged on E:.",
+    "next": "Check combined melody and harmony pitch edits on opposite sides of tempo changes against fresh output."
+  },
   "singingShortDescent": {
     "branch": "develop",
     "verifiedSource": "41c6dc4f69999c46ca3d5b04587d92d23c3af039",
