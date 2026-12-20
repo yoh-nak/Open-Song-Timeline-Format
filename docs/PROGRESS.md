@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · a9e3330d1 · 低声部の母音の折り返し
+
+[比較手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --vowel-turn で第1フォルマントを最大32 Hz追従。＋300セントの頂点で9 ms窓のPCMと位相の差41.95→27.81セント、20〜50 msの最大差8.96→11.66。＋25の対照、主旋律、位相を維持。＋300で分割PCM照合。6組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_turn.py NEW_DIR` で戻り方を変え、下降時の差を抑える。
+
 ### 2026-12-21 · develop · 5eda6400b · 子音の途中で減速、母音で再加速
 
 [手順と時刻表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。137→89→200 BPMで48ノート・96音素を分数計算と照合。各声部の4区間が一括PCMと一致。減速点で主旋律のPCMと位相の差は補正オフ→オンで9 ms窓45.48→15.28、12 ms窓62.02→25.24セント。16、20 msは周期不明。2組未聴、C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_slow_clock.py NEW_DIR` の低声部で上昇から下降に転じる部分の出音と共鳴を測定。

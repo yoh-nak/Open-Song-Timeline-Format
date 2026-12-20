@@ -1,4 +1,12 @@
 {
+  "singingVowelTurn": {
+    "branch": "develop",
+    "verifiedSource": "a9e3330d1dd1d5fbfcae4634c9c2085e945aafa9",
+    "scope": "examples/sdk/offline-singing/continuous.py --vowel-turn, check_vowel_turn.py. Reference 0.2, opt-in, linked n to unrounded vowel.",
+    "verified": "Windows Python 3.12.14. Four bends, matched glottal phase and lead PCM, unchanged +25 control, lower partial renders and +300 resumed slices. At +200, +300 and +400 cents the turn and 20-point mean absolute PCM pitch differences decreased at 9 and 12 ms. Six unrated listening pairs.",
+    "limits": "Post-turn 9 ms maxima increased for +300 and +400. No listening, external DAW or real-time evidence. E: staging due to full C: drive.",
+    "next": "Compare alternate F1 return envelopes for post-turn residuals without losing the onset improvement."
+  },
   "singingSlowClock": {
     "branch": "develop",
     "verifiedSource": "5eda6400b4739502e5f8616dbb94db96ac62ab7a",

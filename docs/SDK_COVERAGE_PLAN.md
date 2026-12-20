@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · a9e3330d1 · [Vowel turn](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 低声部の母音共鳴の追従、頂点と下降の差、保存状態からの再開を検証。既定音声・仕様・SDK公開APIの変更なし。
+
 2026-12-21 · 5eda6400b · [Slow clock](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 端数フレームの減速・再加速、時刻、位相、区間再開、差分合成を照合。エンジン・仕様・SDK公開APIの変更なし。
 
 2026-12-21 · 64b7ef6c5 · [Duet clock](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 二声を別々に編集した場合の時刻、スコアとの対応、差分ミックス、試聴条件名を照合。エンジン・仕様・SDK公開APIの変更なし。
