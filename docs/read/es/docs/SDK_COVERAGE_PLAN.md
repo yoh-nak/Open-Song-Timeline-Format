@@ -979,6 +979,8 @@ El medidor C++17 suma potencias de celdas contiguas en mono, Mid, Side o estére
 
 Portable DSP 2026.12.20-rc.2 incorpora una referencia Python PCM16 de sonoridad v1 y una prueba C++ de 32 a 512 fotogramas. Queda pendiente la verificación en un DAW.
 
+El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.
+
 El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.
 
 El contrato portable-dsp.loudness/1 cubre mono y estéreo a 44,1 y 48 kHz, selección, fotogramas procesados, unidades y ausencias. En directo ofrece picos, M, S y máximos. La integrada y LRA se calculan fuera de línea. El informe WAV incluye el SHA-256 del PCM seleccionado.

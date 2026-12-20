@@ -1,4 +1,22 @@
 {
+  "不確かな発音位置を独立した注釈付き録音と照合し、楽器別に誤検出を測る。": {
+    "en": "Compare uncertain attacks with independently annotated recordings and measure false detections by instrument.",
+    "ja": "不確かな発音位置を独立した注釈付き録音と照合し、楽器別に誤検出を測る。",
+    "es": "Comparar ataques inciertos con grabaciones anotadas de forma independiente y medir falsos positivos por instrumento.",
+    "zh": "使用独立标注的录音核对不确定的起音，按乐器统计误检。"
+  },
+  "The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.": {
+    "en": "The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.",
+    "ja": "オフラインの参照例audio-analysis/2は1回に最大192万フレームを扱う。読み込み境界で音高窓と発音履歴を保ち、別の依頼では初期化する。",
+    "es": "El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.",
+    "zh": "离线示例 audio-analysis/2 每次请求最多处理 192 万帧。分块读取保留音高窗口和起音历史，新请求重置状态。"
+  },
+  "audio-analysisのWindows試験11件が通過した。317フレーム読みと192000フレーム読みで打音9回、120 BPMの解析結果が一致した。48 kHzのv1結果は変更前とバイト単位で一致した。実録音とDAWは未検証。": {
+    "en": "All 11 Windows audio-analysis tests passed. Reads of 317 and 192000 frames yielded identical results for 9 attacks at 120 BPM. A 48 kHz v1 report matched the earlier bytes. Real recordings and DAWs remain untested.",
+    "ja": "audio-analysisのWindows試験11件が通過した。317フレーム読みと192000フレーム読みで打音9回、120 BPMの解析結果が一致した。48 kHzのv1結果は変更前とバイト単位で一致した。実録音とDAWは未検証。",
+    "es": "Pasaron las 11 pruebas de audio-analysis en Windows. Las lecturas de 317 y 192000 fotogramas dieron resultados idénticos para 9 ataques a 120 BPM. El informe v1 a 48 kHz coincidió byte por byte. Faltan pruebas con grabaciones reales y DAW.",
+    "zh": "Windows 上的 11 项 audio-analysis 测试通过。每次读取 317 帧和 192000 帧均得到相同结果，9 次起音，120 BPM。48 kHz 的 v1 报告与之前逐字节一致。尚未验证实际录音和 DAW。"
+  },
   "separation-result/1": {
     "en": "separation-result/1",
     "ja": "separation-result/1",

@@ -814,3 +814,5 @@ Tras la aprobación se publicó Portable DSP 2026.12.20-rc.2 desde c225bfe59. Se
 Portable DSP 2026.12.20-rc.3 se publicó desde aeb999e4e tras la aprobación. Windows verificó el ZIP público, 18 pruebas C de reverberación y seis relacionadas. El medidor superó el intervalo en 56 de 81920 llamadas. Sin verificación en DAW.
 
 El ejemplo audio-analysis/1 pasó ocho pruebas en Windows. Ocho ataques sintéticos dieron 120 BPM. La capa de cuatro guías aprobadas se reprodujo byte a byte. La primera nota editada se desvió 0,0192 cents y la reconstrucción HPSS tuvo un error RMS de 0,0000002413 FS. Se midieron ocho notas de voz sintética. Sin pruebas de voz real ni DAW.
+
+Pasaron las 11 pruebas de audio-analysis en Windows. Las lecturas de 317 y 192000 fotogramas dieron resultados idénticos para 9 ataques a 120 BPM. El informe v1 a 48 kHz coincidió byte por byte. Faltan pruebas con grabaciones reales y DAW.
