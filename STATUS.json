@@ -205,7 +205,9 @@
   "decayGuideRefinement": {
     "version": "2026.12.20-rc.6",
     "branch": "develop",
-    "state": "local-checks-passed",
+    "state": "verified-awaiting-owner-approval",
+    "verifiedCommit": "cff7366ecadda3b1156e1ae7057daf92595be2eb",
+    "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.6.json",
     "scope": "Optional steady-phase/3 Python example. No ABI change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/decay.json",
     "checks": "12 of 12 synthetic decay corrections vs 6 on public rc.5. 96 neighbor controls unchanged. Target error -25.51 dB vs -10.94 dB with a 277 Hz background.",
