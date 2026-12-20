@@ -1925,9 +1925,23 @@ def _ease_s_voicing(audio, start, duration, friction, period=None, cycle_end=Non
         if target:
             broad = _ease(i/ms)*_ease((min(period,6*ms)-i)/(2*ms))
             weight = max(weight,blend*target*broad)
-        if v and weight>0:
+        if v and weight>0 and cycle_end is None:
             scale = min(scale,max(0.,20*math.log10(peak/abs(v)))/weight)
         weights.append(weight)
+    if cycle_end is not None:
+        # A peak entering the last sample of the lift must not cancel
+        # the entire attack. Limit gain in dB near each loud sample,
+        # relaxing quadratically with distance (4 dB at one ms).
+        ceiling = max(weights)
+        radius = math.ceil(ms*math.sqrt(ceiling/4))
+        for j,v in enumerate(x[:len(weights)+radius]):
+            if not v:
+                continue
+            room_db = max(0.,20*math.log10(peak/abs(v)))
+            if room_db>=ceiling:
+                continue
+            for i in range(max(0,j-radius),min(len(weights),j+radius+1)):
+                weights[i] = min(weights[i],room_db+4*((i-j)/ms)**2)
     for i,(v,w) in enumerate(zip(x,weights)):
         gain = 10**(scale*w/20)
         struct.pack_into("<h",audio,2*(start+i),round(v*gain))
@@ -8378,7 +8392,7 @@ if __name__ == "__main__":
     if args.short_u_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-shortubalance/1", shortUBalance=True)
     if args.s_cycle_bend:
-        caps = dict(caps, engineId=caps["engineId"]+"-scyclebend/1", sCycleBend=True)
+        caps = dict(caps, engineId=caps["engineId"]+"-scyclebend2/1", sCycleBend=True)
     if args.s_cycle_rise:
         caps = dict(caps, engineId=caps["engineId"]+"-scyclerise/1", sCycleRise=True)
     if args.s_voicing_ease:

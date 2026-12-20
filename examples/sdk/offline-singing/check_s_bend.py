@@ -93,7 +93,7 @@ def verify(root):
         ref,x,first = previous(old,1)
         job,y,second = previous(new,1)
         assert {k for k in ref if ref[k]!=job[k]} == {"capabilities","requestId"}
-        assert job["capabilities"]["sCycleBend"] and "-scyclebend/1" in job["capabilities"]["engineId"]
+        assert job["capabilities"]["sCycleBend"] and "-scyclebend2/1" in job["capabilities"]["engineId"]
         assert first==second and len(x)==len(y)
         _,start = verify_time(job,json.loads(data),1)
         pos = start-job["pcm"]["startFrame"]

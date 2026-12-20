@@ -61,6 +61,7 @@ python examples/sdk/offline-singing/check_brief_s_join.py brief-s-join
 python examples/sdk/offline-singing/check_s_voicing.py s-voicing
 python examples/sdk/offline-singing/check_s_cycle.py s-cycle
 python examples/sdk/offline-singing/check_s_bend.py s-bend
+python examples/sdk/offline-singing/check_s_turn.py s-turn
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -508,7 +509,7 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 56 | 231 / 231 | 9.560 → 8.270 | 3.210 → 2.246 |
 | 57 | 218 / 218 | 13.223 → 10.996 | 5.324 → 2.506 |
 
-[s-bend · /s a/](check_s_bend.py) · `--s-cycle-bend` + `--s-cycle-rise` · `sCycleBend=true` · `-scyclebend/1` · `bends.json` · `s-bend/compare.html`
+[s-bend · /s a/](check_s_bend.py) · `--s-cycle-bend` + `--s-cycle-rise` · `sCycleBend=true` · `-scyclebend2/1` · `bends.json` · `s-bend/compare.html`
 
 | cents → 0 (15 ms) | periods (frames) | second − first (dB) | 3–6 ms − 0–3 ms (dB) |
 |---:|---:|---:|---:|
@@ -520,7 +521,23 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 100 | 233 / 238 | 6.478 → 5.174 | 12.049 → 11.792 |
 | 300 | 211 / 223 | 7.421 → 7.112 | 12.282 → 12.160 |
 
+[s-turn · /s a/](check_s_turn.py) · `--s-cycle-bend` v2 · `turns.json` · `s-turn/compare.html` (14) · `s-turn/revision/compare.html` (6)
+
+| −300 cents (tick) | peak frame | 0–3 ms RMS (dBFS), v1 → v2 |
+|---:|---:|---:|
+| 14 | 192 | -29.524 → -29.524 |
+| 15 | 191 | -32.349 → -29.537 |
+| 16 | 191 | -32.375 → -29.562 |
+| 20 | 187 | -32.454 → -29.557 |
+
+| cents | 60–100 ms (Hz) | Δ cents |
+|---:|---:|---:|
+| +500 | 262.30 | +4.42 |
+| -500 | 146.79 | -0.51 |
+
 ## ja
+
+折り返しでピークが補正区間に入ると、従来は母音冒頭の補正全体が消える場合があった。v2はピーク付近だけで増幅を抑える。長いベンドは60 msで到達、40 ms保持、60 msで復帰。表の周波数は保持部の整数フレーム相関による推定。オン・オフ14組に加え、信頼できる旧版 `continuous.py`（d6c8e55ff）を出力先に続く第2引数に指定すると旧版比較6組も生成する。未聴。
 
 低声部の MIDI 55 で /a/ の開始から15 msかけて指定のセント値から0へ戻す。発振器と同じ位相の進み方で2周期を測り、長さが異なる区間の平均パワーを比べる。補正は冒頭6 ms以内。カーブなしと水平カーブの冒頭3 msの音量差は1.359→0.013 dB。後続の波形は同一とは限らない。±300セントで区間再開と差分合成を確認。10組は未聴。
 
@@ -626,6 +643,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+A peak moving into the lift could cancel the entire onset adjustment. Version 2 limits gain locally. Long bends rise or fall for 60 ms, hold for 40 ms and return over 60 ms. Frequencies use integer-lag correlation on the hold. The default 14 pairs compare off/on. Pass trusted `continuous.py` from d6c8e55ff after the output directory for six additional v1/v2 pairs. Unrated.
+
 On lower MIDI 55, /a/ returns to zero cents over 15 ms. Accumulate oscillator phase to locate two periods and compare mean power over unequal lengths. Only the first 6 ms can change. The initial 3 ms level difference between absent and flat curves fell from 1.359 to 0.013 dB. Later waveforms can differ. Split and partial renders checked at ±300 cents. Ten unrated pairs.
 
 For /a/ without a pitch curve and a nominal period between 3 and 7 ms, compare two period-length windows and adjust only the first 6 ms. The table compares the prior envelope with both options enabled. Lag is estimated from the waveform at 30–70 ms. Peaks at MIDI 53 and 54 rose by less than 1 dB within the untreated peak. Eight synthetic starting phases per pitch were tested separately. Ten ordinary render pairs await listening.
@@ -730,6 +749,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Un pico al entrar en la ventana podía anular todo el ajuste. La versión 2 limita la ganancia localmente. Los deslizamientos duran 60 ms, mantienen la nota 40 ms y vuelven en 60 ms. Se estima la frecuencia por correlación con retardo entero durante la parte estable. Hay 14 pares sin y con ajuste. Añada el archivo de confianza `continuous.py` de d6c8e55ff tras el directorio de salida para seis pares entre versiones. Sin evaluar.
+
 En la voz grave MIDI 55, /a/ vuelve a cero cents en 15 ms. Se acumula la fase del oscilador y se compara la potencia media de dos periodos de distinta duración. Solo se ajustan los primeros 6 ms. La diferencia en los primeros 3 ms entre curva ausente y plana bajó de 1.359 a 0.013 dB. Las ondas posteriores pueden diferir. Se verificó la reanudación y el cálculo parcial a ±300 cents. Diez pares sin evaluar.
 
 Para /a/ sin curva de altura y con periodo nominal entre 3 y 7 ms, se comparan dos ventanas de un periodo y se ajustan solo los primeros 6 ms. La tabla compara el ajuste anterior con ambos activados. El retardo se estima entre 30 y 70 ms. En MIDI 53 y 54 el pico subió menos de 1 dB sin superar el original. Se probaron aparte ocho fases por altura. Diez pares normales sin evaluar.
@@ -833,6 +854,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+峰值进入补偿区间时，旧版可能取消整个起音补偿。第二版只在峰值附近限制增益。长滑音用 60 毫秒到达目标，保持 40 毫秒，再用 60 毫秒返回。频率通过保持段的整数延迟相关性估算。默认生成 14 组开关对照。输出目录后可附加可信的 d6c8e55ff 版 `continuous.py`，另生成六组版本对照。尚未听评。
 
 低声部 MIDI 55 的 /a/ 在 15 毫秒内回到零音分。按振荡器相位累计两个周期，比较不等长区间的平均功率。只调整开头 6 毫秒。无曲线与水平曲线的首 3 毫秒电平差从 1.359 降至 0.013 dB，后续波形仍可能不同。已验证正负 300 音分的分段恢复与局部合成。十组尚未听评。
 
