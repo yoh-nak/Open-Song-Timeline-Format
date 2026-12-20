@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 1244f0d67 · 位相と窓幅で変わる鼻音の推定値
+
+[測定図](../examples/sdk/offline-singing/nasal-phase.svg) Windows Python 3.12.14。前回の2下降を各8位相、2設定、2〜6 ms窓で再検証。半サンプル単位で中心をそろえるため旧4 ms推定とは区別する。--wide-nasal-period の平均絶対偏差が78→55で78/80、81→48で63/80減少。等位相では32/32減少。実音1439/1440点、既知波形6457/6480点で推定可能。位相無変更で保存PCM一致。時間の一律先取りは他の下降で悪化したため採用せず。合成音変更・聴感評価なし。C容量不足でEを使用。次は既存出力に `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_phase.py wide-period` を実行し、81→48後半の共鳴と声門周期を分けて比較。
+
 ### 2026-12-21 · develop · 760c48d3a · 急な下降の周期と測定の偏り
 
 [比較表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--wide-nasal-period で24条件のうち20条件の鼻音内部を変更。4 ms窓は既知波形144件で最大59.35セントの平均絶対偏差。実音の20条件平均は95.40→81.08、等位相は44.88→32.17セント。extendedの78→55と81→48では固定窓で悪化。78→50・55の両設定で全体・差分・7分割が一致。40組と短縮版6組は未聴。C空き不足のためEで実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_nasal_period.py NEW_DIR` の2条件で窓幅と開始位相を変えて比較する。

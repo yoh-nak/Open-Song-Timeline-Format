@@ -1,4 +1,12 @@
 {
+  "singingNasalPhase": {
+    "branch": "develop",
+    "verifiedSource": "1244f0d67fec5517c3633c795567a004cf693e40",
+    "scope": "examples/sdk/offline-singing/check_nasal_phase.py and nasal-phase.svg, reference 0.2 diagnostic only",
+    "verified": "Windows Python 3.12.14. 2 singers, 2 glides, 8 oscillator phases, 5 centered windows. Wide option lowered phase-aligned deviation on 32/32 and centered lag deviation on 141/160 comparisons. 1439/1440 paired positions available. 6457/6480 positions available on 144 calibration signals. Unrotated probes matched stored PCM.",
+    "limits": "Probe states are synthetic. Window estimates are correlated, not listener ratings. No engine change, external DAW or real-time tests. E staging.",
+    "next": "Inspect 81 to 48 late resonance with a pitch-synchronous pulse analysis. Reject blanket time advancement that worsens neighboring glides."
+  },
   "singingWideNasalPeriod": {
     "branch": "develop",
     "verifiedSource": "760c48d3a7702e66c9b5f8aeabbcab8893544628",
