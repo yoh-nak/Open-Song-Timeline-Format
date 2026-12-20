@@ -913,7 +913,9 @@
   "partialGuideRefinement": {
     "version": "2026.12.21-rc.1",
     "branch": "develop",
-    "state": "verified-awaiting-owner-approval",
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1",
+    "publicChecks": "Anonymous ZIP, installed C host, stereo CLI and 36 VocalSet cases passed. Stronger competing harmonics caused false shifts near 25 cents.",
     "verifiedCommit": "4175a3ba046ebeb03ee6df8cb0f4926b89205628",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.21-rc.1.json",
     "scope": "Optional partial-consensus/1 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",

@@ -29,7 +29,7 @@
     "python tests/check_quality.py LIBRARY"
   ],
   "limits": "Four short VocalSet vowels reused with a 277 Hz tone. Other sources with related harmonics can mislead the estimator. No held-out recordings, continuous tracking, instrument identification, DAW, listening panel, Linux, macOS or static build qualification for this candidate.",
-  "status": "verified-awaiting-owner-approval",
+  "status": "published-prerelease",
   "checks": [
     "Two identical archives. Verified 38 entries, 37 member hashes, SOURCE.json, installed FEATURES.tsv and guide links in four languages.",
     "Clean shared build and installed C host passed. HPSS 2880037 stereo frames over 44 blocks, peak error 2.98023224e-8. Guided 96017 frames over three partitions, peak error 1.49011612e-8. HPSS quality, rollback and previous pitch, refinement, decay and nearby JSON reports reproduced.",
@@ -37,5 +37,61 @@
     "Four hash-checked VocalSet excerpts, each with 277 Hz backing and 0, 9 and 18 dB/s synthetic fades. All 12 reference guides unchanged. Across 24 offsets of ±25 cents, arithmetic mean target error fell from -2.82 to -10.84 dB, target leakage into residual from -2.92 to -11.02 dB. Backing leakage into target rose in 12 cases by up to 2.49 dB, mean changed from -25.91 to -26.10 dB."
   ],
   "reclaimedBytes": 1348917,
-  "cleanup": "artifacts/partials-rc1/verified/{lib,client}: 59 files, 1348917 logical bytes to zero. Both archives, sources, install and reports retained. Free space after cleanup 128376832 bytes."
+  "cleanup": "artifacts/partials-rc1/verified/{lib,client}: 59 files, 1348917 logical bytes to zero. Both archives, sources, install and reports retained. Free space after cleanup 128376832 bytes.",
+  "publicVerification": {
+    "releaseId": 490512276,
+    "assetId": 913059623,
+    "publishedAt": "2026-12-20T23:40:46Z",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/source-separation-v2026.12.21-rc.1/source-separation-2026.12.21-rc.1-4175a3ba046e.zip",
+    "freeOutputBytes": 127131648,
+    "freeTempBytes": 127131648,
+    "estimatedBytes": 16777216,
+    "checks": [
+      "Tag resolved to sourceCommit. Anonymous download into an empty directory matched byteLength and sha256. All 38 entries verified including SOURCE.json and 37 hashes.",
+      "Clean shared Release build and install from public ZIP matched FEATURES.tsv. Library and independent C host passed CTest. HPSS quality, aligned WAVs and rollback passed. Pitch, refinement, decay and nearby measurements matched.",
+      "The stereo CLI and all 36 measurement rows reproduced with four separately supplied VocalSet excerpts. Target error improved in all 24 detuned cases. Backing leakage increased in 12 of those cases by up to 2.49 dB."
+    ],
+    "competingHarmonics": {
+      "recipe": "9600 mono frames at 48000 Hz, one correct 220 Hz guide. PCM = round(2400 * sum(sin(2*pi*k*220*t) + r*sin(2*pi*k*223.2*t+phase) for k in (2,3,4,5))), t in seconds. Rows are amplitude ratios r and columns are phases. No fundamentals. Exploratory only.",
+      "ratios": [
+        0,
+        0.5,
+        1,
+        2
+      ],
+      "phaseDegrees": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "correctionCents": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          24.968,
+          24.802,
+          25.02,
+          25.13
+        ]
+      ]
+    },
+    "cleanup": "artifacts/partials-rc1-public/verified/{lib,client} removed after testing. 59 files, 1350070 logical bytes to zero. Free space after cleanup 107966464 bytes. Archive, sources, install and results retained."
+  }
 }
