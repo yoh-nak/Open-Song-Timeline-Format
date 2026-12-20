@@ -83,7 +83,7 @@ def verify(root):
         job, y, second = previous(new, 1)
         check_timing(job)
         assert {k for k in ref if ref[k] != job[k]} == {"capabilities", "requestId"}
-        assert "-vowelturn2-" in job["capabilities"]["engineId"]
+        assert "-vowelturn3-" in job["capabilities"]["engineId"]
         if peak == 25:
             assert x == y and first == second
             assert (old/"mix.wav").read_bytes() == (new/"mix.wav").read_bytes()

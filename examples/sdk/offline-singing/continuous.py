@@ -4464,7 +4464,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # the next pitch target and leave the vowel edge clear.
                     turn_return, strength = _turn_release(after["frame"]-peak["frame"],
                                                           stop-peak["frame"])
-                    turn_lift = (32.*strength*_ease((rise-100)/200.)*_ease(fall/80.)
+                    # When F0 climbs above F1, continue the resonance rise
+                    # briefly into the turn. The glottal clock stays untouched.
+                    over = _ease((top-source[0])/35.)*strength
+                    turn_ramp = turn_span+over*(.003*RATE)
+                    turn_lift = ((32.+10.*over)*strength*_ease((rise-100)/200.)*_ease(fall/80.)
                                  *_ease((90.-abs(top-source[0]))/50.)
                                  *_ease((turn_span-.008*RATE)/(.006*RATE))
                                  *_ease((.040*RATE-turn_span)/(.012*RATE)))
@@ -5273,7 +5277,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             else:
                 if turn_lift and frame-start < turn_span+turn_return:
                     elapsed = frame-start
-                    lift = turn_lift*_ease(elapsed/turn_span)*_ease(1-(elapsed-turn_span)/turn_return)
+                    lift = turn_lift*_ease(elapsed/turn_ramp)*_ease(1-(elapsed-turn_span)/turn_return)
                     ta, tb, tc = coefficients((source[0]+lift,))[0]
                     y1, y2 = ta*y1 - tb*y2 + tc*pulse, y1
                 else:
@@ -7634,7 +7638,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.vowel_turn:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelturn2/1", vowelTurn=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelturn3/1", vowelTurn=True)
     if args.back_crossing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing4/1", backCrossing=True)
     if args.wide_n_descent:
