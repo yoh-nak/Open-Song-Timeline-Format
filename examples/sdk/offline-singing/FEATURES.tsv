@@ -53,3 +53,4 @@ singing-transfer/2 range	Reference example	Optional resumeIndex and --frames STA
 singing-transfer/2	Reference example	offline-singing/0.2 and OSTFP 2.0.0 assets, no SDK export	Windows	Python 3.12.14 sender and Node.js 24.19.0 receiver, no DAW	Two synthetic singers and five IPA language tags	check_variants.py
 singing-transfer/1	Reference example	offline-singing/0.1 JSON and OSTFP 2.0.0 assets, no SDK export	Windows	Python 3.12.14 sender and Node.js 24.19.0 receiver, no DAW	Two-voice offline probe	check_transfer.py
 offline-singing/0.2 --back-crossing v3	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Short descents, two raw windows, score-conditioned control, six unrated pairs	check_short_descent.py
+offline-singing/0.2 --back-crossing v4	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Two crossings, two controls, incremental mix and four unrated pairs	check_nasal_interval.py

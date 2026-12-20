@@ -4449,8 +4449,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             departure_hz = arrival_hz*2**(history[-1]/1200)
             # Scale in across short slides. A longer nasal can sustain after
             # the 90 ms glide, so taper at the glide boundary in both cases.
+            # A start just above F2 already excites the nasal resonance.
+            # Keep the departure ramp narrower than the arrival ramp.
             crossing_n = (_ease((approach-.025*RATE)/(.015*RATE))*descent_in
-                          *_ease((2*departure_hz-source[1])/300.)
+                          *_ease((2*departure_hz-source[1])/110.)
                           *_ease((source[1]-2*arrival_hz)/300.))
         ni_lead = 0
         ni_in = ni_balance and history[high_index+3]
@@ -7594,7 +7596,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.back_crossing:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing3/1", backCrossing=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing4/1", backCrossing=True)
     if args.wide_n_descent:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widendescent/1", wideNDescent=True)
     if args.nu_release:

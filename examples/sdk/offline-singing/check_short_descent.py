@@ -38,7 +38,7 @@ def straighten(x, cycles, center):
     return window
 
 
-def measure(pcm, start, length, phase):
+def measure(pcm, start, length, phase, high=8700, low=7600):
     x = samples(pcm)
     stop = start+length
     assert max(map(abs, x[start:stop+11640])) < 32767
@@ -46,7 +46,7 @@ def measure(pcm, start, length, phase):
     cycles = [0.]
     for k in range(1, length):
         t = k/length
-        step = 440*2**((1800-1100*t*t*(3-2*t))/1200)/48000
+        step = 440*2**((high-6900-(high-low)*t*t*(3-2*t))/1200)/48000
         assert abs((phase[k]-phase[k-1]) % 1-step) < 1e-9
         cycles.append(cycles[-1]+step)
     sine = [round(12000*math.sin(math.tau*v)) for v in cycles]
@@ -80,7 +80,7 @@ def verify(root):
         job, y, second = previous(new, 0)
         assert previous(old, 1)[1:] == previous(new, 1)[1:]
         assert {k for k in ref if ref[k] != job[k]} == {"capabilities", "requestId"}
-        assert "-backcrossing3-" in job["capabilities"]["engineId"]
+        assert "-backcrossing4-" in job["capabilities"]["engineId"]
         assert [i for i,(a,b) in enumerate(zip(first, second, strict=True)) if a != b] == [23]
         n, vowel = job["phonemes"][22:24]
         assert (n["symbol"], vowel["symbol"]) == ("n", "ɯ")
