@@ -20,10 +20,11 @@ def check(root, package, pin):
         data = dict(plan,spans=spans)
         src, dest = root/(name+".json"), root/name
         src.write_text(json.dumps(data),encoding="utf8")
+        mode = "adaptive-curvature" if adaptive=="curvature" else "adaptive" if adaptive else None
         subprocess.run(["node",HERE/"transport.mjs",package,pin,src,dest,*cast,"allow-approximation",
-                        str(fade),*(["--adaptive"] if adaptive else []),*([python] if python else [])],check=True)
+                        str(fade),*(["--"+mode] if mode else []),*([python] if python else [])],check=True)
         report = json.loads((dest/"transport.json").read_bytes())
-        assert report.get("fadeMode") == ("adaptive" if adaptive else None)
+        assert report.get("fadeMode") == mode
         assert report["packageSha256"] == pin and report["planSha256"] == digest(src.read_bytes())
         size = sum(b-a for a,b in spans)
         assert report["output"]["frameCount"] == size

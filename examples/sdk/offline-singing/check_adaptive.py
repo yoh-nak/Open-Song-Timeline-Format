@@ -32,3 +32,20 @@ def compare(run, spans, merged, raw, faded):
         for p in (109800,138649):
             assert sum(v*v for v in actual[0][p:p+240]) > sum(v*v for v in faded[0][p:p+240])
         print(prefix,"adaptive widths",list(widths.values()))
+        guarded,rows = run(prefix+"-guarded",spans,96,cast,adaptive="curvature")
+        assert guarded == run(prefix+"-guarded-merged",merged,96,cast,adaptive="curvature")[0]
+        for row in rows:
+            if not row["jump"]:
+                continue
+            p = row["outputStartFrame"]
+            assert widths[p] <= row["fadeFramesPerSide"] <= 96
+            for dry,ref,out in zip(raw,faded,guarded,strict=True):
+                assert out[p-1] == out[p] == 0
+                for indices in (range(p-1,p-99,-1),range(p,p+98)):
+                    def curvature(track):
+                        side = [track[i] for i in indices]
+                        if track is not dry:
+                            side.insert(0,0)
+                        return peak([b-a for a,b in pairwise(side)])
+                    assert curvature(out) <= max(curvature(dry),curvature(ref))
+        print(prefix,"curvature widths",[r["fadeFramesPerSide"] for r in rows if r["jump"]])

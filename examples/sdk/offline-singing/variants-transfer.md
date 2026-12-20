@@ -57,19 +57,29 @@ node "$d/place_variants.mjs" odd.ostfp $odd.sha256 excerpt 480 1237 103188 11100
 node "$d/transport.mjs" odd.ostfp $odd.sha256 "$d/transport.json" raw-loop extended compact allow-approximation 0
 node "$d/transport.mjs" odd.ostfp $odd.sha256 "$d/transport.json" smooth-loop extended compact allow-approximation 96 $python
 node "$d/transport.mjs" odd.ostfp $odd.sha256 "$d/transport.json" adaptive-loop extended compact allow-approximation 96 --adaptive
+node "$d/transport.mjs" odd.ostfp $odd.sha256 "$d/transport.json" curvature-loop extended compact allow-approximation 96 --adaptive-curvature
+node "$d/check_jump_fade.mjs"
 & $python "$d/check_transport.py" odd.ostfp $odd.sha256
 ```
 
 ### singing-transport/1 · 48 kHz mono PCM16
 
-`transport.mjs PACKAGE SHA256 PLAN NEW_DIRECTORY LEAD LOWER POLICY FADE_FRAMES [--adaptive] [PYTHON]`
+`transport.mjs PACKAGE SHA256 PLAN NEW_DIRECTORY LEAD LOWER POLICY FADE_FRAMES [--adaptive|--adaptive-curvature] [PYTHON]`
 
 [PCM test](check_adaptive.py) · extended / compact · SHA-256 `e9b231d49a4bed7e43121410502a8b77b59a42e22e65b765c5305b3b7970e164` · 48 kHz · lead RMS Δ dB (240 frames, dry = 0 dB)
 
-| Output frame | IPA | Fixed 96 | Adaptive 36 |
-|---:|---|---:|---:|
-| 109800 | /s/ | −3.26 | −0.70 |
-| 138649 | /i/ | −1.52 | −0.62 |
+| Output frame | IPA | Fixed 96 | Adaptive 36 | Adaptive-curvature (frames) |
+|---:|---|---:|---:|---:|
+| 109800 | /s/ | −3.26 | −0.70 | −1.31 (48) |
+| 138649 | /i/ | −1.52 | −0.62 | −0.62 (36) |
+
+[PCM16](jump_fade.mjs) · [55 / 82.41 / 110 / 146.83 / 220 Hz](check_jump_fade.mjs) · max |x[n+1] − 2x[n] + x[n−1]|
+
+| Phase Δ | Cases | Adaptive > bound | Adaptive-curvature > bound | Adaptive-curvature < 96 frames |
+|---:|---:|---:|---:|---:|
+| 0° | 180 | 96 | 0 | 8 |
+| 178° | 180 | 32 | 0 | 3 |
+| 180° | 180 | 96 | 0 | 8 |
 
 | Visit | Host [start, end) | Output start | Jump |
 |---:|---|---:|---|
@@ -170,6 +180,8 @@ $r.onsets
 
 ## ja
 
+低音で波形の傾きが急変するときは、正の上限と `--adaptive-curvature` を指定する。従来の振幅差に加え、傾きの変化量（2階差分）の絶対値の最大値も、原音と固定幅の大きい方以下に制限する。未処理の2サンプルを確保できない場合は固定幅を保つ。出力の `fadeMode` は `adaptive-curvature`。上表の位相試験は正弦波を使用。逆位相による相殺は維持する。起音が弱まる場合もあるため、従来の指定も使える。
+
 ジャンプ直後の子音や母音を残すには、正の上限に `--adaptive` を付ける。両声部とミックスについて境界の左右別に、隣接サンプルの最大振幅差が原音と固定幅の大きい方を超えない最短候補を選ぶ。候補は上限の2/8〜8/8を1/8刻みで切り上げる。窓が接し得る短い区間は固定幅を使う。出力の `fadeMode` は adaptive、各ジャンプの `fadeFramesPerSide` は左右・両声部共通の実測幅。表は再開後5ミリ秒の主旋律の音量差で、自然さの評価は含まない。
 
 **ループとジャンプ**　入力の transport.json の spans は再生順に並べたホスト上の区間で、同じ区間を繰り返せる。各区間は開始を含み終了を含まない。1〜32区間、合計30秒以内。上表の3回目と4回目は /s/ の途中から同じ区間を再生する。出力の transport.json は各区間の位置、再合成・保存音声・無音の別、出力ファイルのハッシュを記録する。音源を指定しても保存音声に切り替わる場合があるため route を確認する。
@@ -209,6 +221,8 @@ lead.wav、lower.wav、mix.wav の先頭は全て START に置く。mix.wav は�
 別経路で確認したパッケージの SHA-256 を渡す。出力名は未使用のものを選ぶ。exact は近似を拒否する。allow-approximation と比較用スクリプトは表の4件を許可し、元の記号、置換先、言語、発音区間を報告する。原文と時刻は維持する。音源がない場合や再合成に失敗した場合は選んだ声部とシンガーの保存音声だけを使う。未登録のシンガーは拒否する。判定は各声部の route と reason に出る。
 
 ## en
+
+For sharp slope changes on low notes, use a positive cap with `--adaptive-curvature`. Also bound the peak absolute second difference by the larger dry or fixed value. Keep the fixed width if two untouched samples cannot fit. The report sets `fadeMode` to `adaptive-curvature`. The phase table uses sine waves. Opposite phases still cancel. The longer fade may soften attacks, so existing modes remain available.
 
 To retain more of an onset, add `--adaptive` with a positive cap. Try 2/8 through 8/8 of the capped width in eighths, rounded up. On each side, each stem and the mix must stay within the larger dry or fixed peak absolute first difference, including the first untouched sample. Use the shortest passing width, keeping fixed fades where windows could touch. With `fadeMode` adaptive, each jump reports the shared width in `fadeFramesPerSide`. The table measures the first 5 ms of the lead after resuming. Perceived naturalness remains untested.
 
@@ -254,6 +268,8 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
+Para limitar cambios bruscos de pendiente en graves, use un límite positivo con `--adaptive-curvature`. El máximo absoluto de la segunda diferencia tampoco debe superar el mayor valor entre la señal original y el fundido fijo. Se conserva la duración fija si no caben dos muestras intactas. El informe indica `adaptive-curvature` en `fadeMode`. La tabla de fases usa ondas sinusoidales. Se conserva la cancelación en oposición de fase. El ataque puede atenuarse más y los modos anteriores siguen disponibles.
+
 Para conservar el ataque, use `--adaptive` con un límite positivo. Se prueban de 2/8 a 8/8 del límite en octavos, redondeando hacia arriba. En cada lado, para cada voz y la mezcla, la diferencia máxima absoluta entre muestras consecutivas no debe superar el mayor valor del original y del fundido fijo. Se elige la menor duración válida y se mantiene la fija si las ventanas pueden tocarse. Con `fadeMode` adaptive, `fadeFramesPerSide` indica la duración común en fotogramas. La tabla mide los primeros 5 ms de la voz principal tras el salto. No se evaluó la naturalidad.
 
 **Bucles y saltos.** La entrada transport.json contiene de 1 a 32 intervalos del anfitrión en orden de reproducción, sin incluir el extremo final y con hasta 30 segundos en total. Las visitas 3 y 4 repiten el mismo pasaje desde la /s/. La salida transport.json registra posiciones, rutas y resúmenes. Consulte route para identificar audio guardado. FADE_FRAMES acepta de 0 a 480 fotogramas por lado. Con 0 se conserva el PCM. Con 96 se atenúan 2 ms a cada lado del salto mediante una curva de coseno, hasta la mitad de cada tramo continuo. No se acorta el audio ni se alteran las divisiones continuas. Prueba sin conexión, sin evaluación auditiva.
@@ -279,6 +295,8 @@ El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms 
 exact rechaza sustituciones. La comparación y allow-approximation aceptan las cuatro aproximaciones de la tabla e indican evento, idioma, símbolos y tiempos. Se conservan la letra y los tiempos originales. Si falta el motor o falla la reproducción exacta, solo se utiliza el WAV verificado de esa voz y cantante. Un cantante desconocido se rechaza. Consulte route y reason por voz.
 
 ## zh
+
+低音波形斜率突变时，可在正数上限后加 `--adaptive-curvature`。二阶差分绝对值的峰值也不能超过原音与固定淡化两者中的较大值。无法留出两个未处理的采样点时保留固定长度。报告的 `fadeMode` 为 `adaptive-curvature`。相位表使用正弦波，保留反相抵消。起音可能减弱，仍可使用原有模式。
 
 为保留起音，可在正数上限后加 `--adaptive`。从上限的 2/8 到 8/8，以 1/8 为步长向上取整。分别检查跳转两侧的两个声部及混音，相邻采样值之差的绝对值峰值不能超过原音和固定淡化两者中的较大值。选择符合条件的最短长度，窗口可能相接时保留固定长度。`fadeMode` 为 adaptive 时，`fadeFramesPerSide` 表示两侧及两声部共用的帧数。表中测量的是跳转后主唱前 5 毫秒的音量变化，尚未评估听感自然度。
 
