@@ -4441,13 +4441,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and following["endFrame"]-stop >= .060*RATE)
         back_in = unrounded and symbol == "ɯ" and history[core_index] == 2
         crossing_n = 0.
-        if (caps.get("backCrossing") and back_out and descent_in and approach == stop-start
-                and stop-start >= .040*RATE and not nasal_damping):
+        if (caps.get("backCrossing") and back_out and descent_in
+                and approach > .035*RATE and not nasal_damping):
             # A falling second harmonic can leave F2 ringing after it passes.
             # Use the sounding endpoints, including the authored arrival bend.
             arrival_hz = 440*2**((note["midi"]-69+history[arrival_index]/100)/12)
             departure_hz = arrival_hz*2**(history[-1]/1200)
-            crossing_n = (descent_in*_ease((2*departure_hz-source[1])/300.)
+            # Scale in across short slides. A longer nasal can sustain after
+            # the 90 ms glide, so taper at the glide boundary in both cases.
+            crossing_n = (_ease((approach-.035*RATE)/(.005*RATE))*descent_in
+                          *_ease((2*departure_hz-source[1])/300.)
                           *_ease((source[1]-2*arrival_hz)/300.))
         ni_lead = 0
         ni_in = ni_balance and history[high_index+3]
@@ -5243,7 +5246,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Shorten just the second pole memory and return to the
                     # original filter at both edges of the nasal.
                     weight = (crossing_n*_ease((550.-abs(2*hz-source[1]))/300.)
-                              *_ease((frame-start)/(.010*RATE))*_ease((stop-1-frame)/(.010*RATE)))
+                              *_ease((frame-start)/(.010*RATE))*_ease((start+approach-1-frame)/(.010*RATE)))
                     # Retain low-pole excitation as F2 loses energy.
                     y1 += .08*weight*c*pulse
                     decay = math.exp(-math.pi*350*weight/RATE)
@@ -7591,7 +7594,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
     if args.back_crossing:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing/1", backCrossing=True)
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing2/1", backCrossing=True)
     if args.wide_n_descent:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widendescent/1", wideNDescent=True)
     if args.nu_release:

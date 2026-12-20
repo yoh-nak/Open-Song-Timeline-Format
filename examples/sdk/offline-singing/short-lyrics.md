@@ -45,6 +45,7 @@ python examples/sdk/offline-singing/check_wide_n_descent.py wide-n
 python examples/sdk/offline-singing/check_wide_n_descent.py bend-n --curves
 python examples/sdk/offline-singing/check_unrounded_join.py back-join
 python examples/sdk/offline-singing/check_back_crossing.py back-crossing
+python examples/sdk/offline-singing/check_nasal_rate.py nasal-rate
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -342,7 +343,17 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 16 ms | +8.72 | +70.12 | +0.59 |
 | 20 ms | +13.55 | weak | weak |
 
+[nasal-rate · /nɯ/](check_nasal_rate.py) · `--back-crossing` · `-backcrossing2/1` · `rates.json`
+
+| /n/ ms | max abs Δ (cents) | median abs Δ (cents) | Δ RMS /n/ (dB) |
+|---:|---:|---:|---:|
+| 90 | 33.17 → 16.45 | 3.75 → 3.15 | -0.10 |
+| 90.625 | 33.38 → 13.94 | 3.77 → 3.50 | -0.10 |
+| 100 | 32.43 → 17.56 | 2.89 → 2.35 | -0.08 |
+
 ## ja
+
+「ぬ」の子音が90 msを超えても、音程が下がる最初の90 msに補正をかける。短い子音では35〜40 msで徐々に有効になる。表は補正オフ→オンで、下降中の18窓におけるPCM推定音高と振動位相の音高の絶対差。旧版の保存状態は新しいエンジンIDで再利用しない。1 tick延長後は主旋律全体を再合成し低声部を再利用。nasal-rate/compare.html の4組は未聴。
 
 「ぬ」の下降中に第2倍音が鼻音の第2フォルマントを通過するとき、共鳴が残る時間を短くする。表は鼻音開始37.5 ms後のPCM推定音高と振動位相から求めた音高の差。control は基音と第2倍音の比を固定した同じ下降、weak は周期が弱く推定を保留した窓。back-crossing/compare.html の主旋律と二重唱は聴感未評価。
 
@@ -418,6 +429,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+For /n/ longer than 90 ms, retain correction during the first 90 ms of descent. Fade in the effect over durations of 35–40 ms. The table compares off to on for absolute PCM versus phase pitch differences in 18 windows. The new engine ID excludes older states. A one-tick extension renders the full lead and reuses the low stem. Four pairs in nasal-rate/compare.html await listening.
+
 Shorten the decay as the falling second harmonic crosses the second nasal formant before /ɯ/. At 37.5 ms into /n/, compare the PCM estimate with pitch from glottal phase. The control follows the same glide with a fixed harmonic ratio. Weak periodicity yields no estimate. Lead and duet pairs in back-crossing/compare.html await listening.
 
 Support the fundamental when H2 approaches F2 in /nɯ/. Compare descent (base to revised) and ascent (rise). Estimate period from lead PCM in 12 ms windows every 5 ms without a pitch target, then compare with glottal phase. Separate quiet, weak and near-octave disagreements before summarizing absolute differences. H2/F0 is the median phase-based ratio in four windows centered within 7.5 ms of vowel onset. Median absolute difference on 46 shared descending windows was 2.65 to 2.71 cents. Four pairs in back-join/compare.html await listening.
@@ -492,6 +505,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Si /n/ supera 90 ms, se corrigen los primeros 90 ms de descenso. El efecto entra gradualmente entre 35 y 40 ms de duración. La tabla compara la diferencia absoluta entre altura del PCM y fase en 18 ventanas sin y con ajuste. El nuevo ID excluye estados anteriores. Al añadir un tick se sintetiza toda la voz principal y se reutiliza la grave. Quedan cuatro pares por escuchar en nasal-rate/compare.html.
+
 Se acorta la resonancia cuando el segundo armónico desciende y cruza el segundo formante nasal antes de /ɯ/. A los 37,5 ms de /n/ se compara la altura del PCM con la de la fase glótica. El control mantiene fija la relación entre los dos armónicos. Si la periodicidad es débil (weak), no se estima la altura. Faltan por escuchar la voz principal y el dúo en back-crossing/compare.html.
 
 Se refuerza la fundamental al acercarse H2 a F2 en /nɯ/. Se comparan descenso (base a revised) y ascenso (rise). Se estima el período de la voz principal sin altura objetivo en ventanas de 12 ms cada 5 ms y se compara con la fase glótica. Se separan silencio, periodicidad débil y discrepancias de una octava. H2/F0 es la mediana de cuatro ventanas centradas a ±7,5 ms del inicio vocálico, usando la fase. En las 46 ventanas comunes del descenso la mediana absoluta pasó de 2,65 a 2,71 cents. Cuatro pares sin evaluar en back-join/compare.html.
@@ -565,6 +580,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+当 /n/ 超过 90 ms 时，仍在前 90 ms 下行期间进行补偿。时长为 35 至 40 ms 时逐渐启用。表中比较关闭与开启补偿时 18 个窗口内 PCM 估计音高与相位音高的绝对差。新引擎 ID 不复用旧状态。延长一个 tick 后重新合成整个主声部并复用低声部。nasal-rate/compare.html 四组尚未听评。
 
 第二谐波下行经过鼻音的第二共振峰时，缩短进入 /ɯ/ 前的共鸣衰减时间。表中比较 /n/ 开始后 37.5 ms 的 PCM 音高估计与声门相位音高。对照信号沿相同轨迹下行并保持谐波比例固定。周期性弱（weak）时不估计。back-crossing/compare.html 中主声部和二重唱尚未听评。
 
