@@ -1,4 +1,23 @@
 {
+  "multiRestMove11": {
+    "branch": "develop",
+    "base": "e6b0080e5",
+    "unit": "sdk/multi-rests",
+    "version": "0.11.0-rc.1",
+    "scope": "note_entry.py stage_note_move, optional SDK 1.1.27 host example. D6-113 preview. No SDK export or normative change.",
+    "preflight": {
+      "outputFree": 170455040,
+      "tempFree": 170455040,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py OSTF/MusicXML round trips",
+      "check_edits.py CLI",
+      "check_note_entry.py published 1.1.27 wheel, triad move, three ties, meter crossing at 4320, repeat attacks 4080 and 10800, grouping, exact inverse, undo, eight-pitch rotation"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
+    "next": "python tools/release_units.py multi-rests 0.11.0-rc.1"
+  },
   "portableDspPingPong": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "884427fb8fc441e0c61df42c2079c16fcb802d92",
@@ -726,7 +745,7 @@
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
     "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.10.0-rc.1",
     "followUp": "Public ZIP and SDK 1.1.27. Rotate eight pitches 48 to 62 by twos at 1440..4320 by one position. Preserved 16 ties by ID and three grouped bars. Reversed mapping order, inverse, undo and redo byte-exact.",
-    "next": "Add eight-note cyclic pitch reassignment to sdk/multi-rests/check_note_entry.py."
+    "completed": "Eight-note cyclic pitch reassignment covered in 0.11.0-rc.1."
   },
   "nativePitchReplay": {
     "status": "published-prerelease",

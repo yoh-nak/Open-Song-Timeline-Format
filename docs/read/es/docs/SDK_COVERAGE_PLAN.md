@@ -23,6 +23,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Mover una nota o un acorde](../../../../sdk/multi-rests/README.md#move) · Candidato 0.11.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al mover la tríada superior sobre una barra de compás, las tres notas reciben ligaduras de prolongación. El bajo queda en su sitio y los dos compases siguientes siguen agrupados. Sin prueba en una DAW.
+
 [Asignar alturas individuales a un acorde](../../../../sdk/multi-rests/README.md#revoice) · [versión preliminar pública 0.10.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.10.0-rc.1). El ejemplo con el SDK de Python 1.1.27 mantiene mi en do–mi–sol y cambia do por la y sol por fa en una operación. Las ligaduras y la dinámica conservan su vínculo con cada nota aunque cambie el orden de las alturas. Sin prueba en una DAW.
 
 [Transportar notas seleccionadas de un acorde](../../../../sdk/multi-rests/README.md#transpose-tones) · [versión preliminar pública 0.9.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.9.0-rc.1). En el ejemplo con el SDK de Python 1.1.27, subir mi y sol tres semitonos a la vez transforma do–mi–sol en do–sol–la♯. Se conservan las ligaduras, la dinámica y el silencio de varios compases que sigue. Sin prueba en una DAW.

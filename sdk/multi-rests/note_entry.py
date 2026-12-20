@@ -256,7 +256,8 @@ def stage_chord_revoice(source: bytes, report: dict, *, voice_id: str,
 
 def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regroup, chord, semitones,
             *, selection=None, pitches=None):
-    checked, n, lines, track, note = _selected_note(source, report, voice_id, note_id)
+    selected = _selected_note(source, report, voice_id, note_id)
+    checked, _, lines, track, note = selected
     rows = checked["measures"]
     line = lines[track]
     start, old_end = note.start_tick, note.end_tick_exclusive
@@ -288,20 +289,56 @@ def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regrou
         if old_end <= m["startTick"] < end:
             require(not {"REPEAT", "VISIT_EDGE", "NAVIGATION"}.intersection(m["cutBefore"]),
                     "PLAYBACK_BOUNDARY")
+    return _rewrite_attack(source, selected, prior, updated, start, end, regroup,
+                           check_spans=selection is not None)
+
+
+def stage_note_move(source: bytes, report: dict, *, voice_id: str, note_id: str, start_tick: int,
+                    regroup: list[str] | None = None) -> RestEdit:
+    """Move one onset and all its chord members to an absolute written Source Tick."""
+    selected = _selected_note(source, report, voice_id, note_id)
+    checked, _, lines, track, note = selected
+    rows = checked["measures"]
+    old_start, old_end = note.start_tick, note.end_tick_exclusive
+    require(type(start_tick) is int and start_tick >= 0, "INVALID_TICKS")
+    end = start_tick + (old_end - old_start)
+    require(end <= rows[-1]["endTickExclusive"], "INVALID_TICKS")
+    require(start_tick != old_start, "UNCHANGED_NOTE")
+    members = {}
+    for other in lines[track]:
+        if other.start_tick == old_start:
+            members[other.id] = other.pitch
+        else:
+            require(other.end_tick_exclusive <= start_tick or end <= other.start_tick, "NOTE_OVERLAP")
+    # A jump over a repeat can change the number of visits even if both endpoints are rests.
+    for row in rows:
+        if min(old_start, start_tick) < row["startTick"] < max(old_end, end):
+            require(not {"REPEAT", "VISIT_EDGE", "NAVIGATION"}.intersection(row["cutBefore"]),
+                    "PLAYBACK_BOUNDARY")
+    return _rewrite_attack(source, selected, members, members, start_tick, end, regroup)
+
+
+def _rewrite_attack(source, selected, prior, updated, start, end, regroup, *, check_spans=False):
+    checked, n, lines, track, note = selected
+    voice_id = n["voices"][track]["id"]
+    old_start, old_end = note.start_tick, note.end_tick_exclusive
+    rows = checked["measures"]
+    line = lines[track]
     touched = {m["measureId"] for m in rows
-               if m["startTick"] < max(old_end, end) and m["endTickExclusive"] > start}
+               if (m["startTick"] < old_end and m["endTickExclusive"] > old_start)
+               or (m["startTick"] < end and m["endTickExclusive"] > start)}
     expose = _grouped_ticks(checked, start, end)
     opened = stage_reveal(source, checked, expose).after if expose else source
     for index, member in enumerate(line):
         if member.id in updated:
             line[index] = sdk.CoreNotePlacement(member.id, start, end, updated[member.id])
     after = _rebuild(n, lines, opened)
-    if selection is not None:
+    if check_spans:
         # Crossing pitches can reorder ties. Compare complete spans by stable ID.
         def spans(notation):
             return sorted(notation["spans"], key=lambda span: span["id"])
 
         require(spans(n) == spans(json.loads(after)["notation"]), "UNRELATED_CHANGE")
-    require(_without_targets(opened, track, voice_id, prior, touched, start, old_end) ==
+    require(_without_targets(opened, track, voice_id, prior, touched, old_start, old_end) ==
             _without_targets(after, track, voice_id, updated, touched, start, end), "UNRELATED_CHANGE")
     return _finish(source, after, touched, regroup)

@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.10.0-rc.1
+# OSTF multi-rests 0.11.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -7,7 +7,9 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[和音の各音に別々の音高を指定する](#revoice) · 0.10.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミを残し、ドをラに、ソをファに一度で変更できます。音の高低が入れ替わっても、タイと強弱記号は元の音符IDに結び付きます。実DAWでは未検証です。
+[音符と和音の開始位置を移動する](#move) · 0.11.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。上声の三和音を小節線にまたがる位置へ動かすと、3音にタイが付きます。下声は元の位置に残り、後ろの2小節は長休符のままです。実DAWでは未検証です。
+
+[和音の各音に別々の音高を指定する](#revoice) · 0.10.0-rc.1。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミを残し、ドをラに、ソをファに一度で変更できます。音の高低が入れ替わっても、タイと強弱記号は元の音符IDに結び付きます。実DAWでは未検証です。
 
 [和音の一部を移調する](#transpose-tones) · 0.9.0-rc.1。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミとソを同時に3半音上げると、ド・ソ・ラ♯になります。タイ、強弱記号、後続の長休符を保ちます。実DAWでは未検証です。
 
@@ -34,7 +36,9 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Assign individual chord pitches](#revoice) · 0.10.0-rc.1 candidate. The Python SDK 1.1.27 example holds E in C–E–G while moving C to A and G to F in one edit. Ties and dynamics follow note IDs across pitch crossings. No DAW tested.
+[Move a note or chord](#move) · 0.11.0-rc.1 candidate. The Python SDK 1.1.27 example moves an upper triad across a barline. All three notes get ties, the bass stays in place and the following two bars stay grouped. No DAW tested.
+
+[Assign individual chord pitches](#revoice) · 0.10.0-rc.1. The Python SDK 1.1.27 example holds E in C–E–G while moving C to A and G to F in one edit. Ties and dynamics follow note IDs across pitch crossings. No DAW tested.
 
 [Transpose selected chord members](#transpose-tones) · 0.9.0-rc.1. In the Python SDK 1.1.27 example, raising E and G together by three semitones changes C–E–G to C–G–A♯. Ties, dynamics and the following grouped rest remain intact. No DAW tested.
 
@@ -61,7 +65,9 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Asignar alturas individuales a un acorde](#revoice) · Candidato 0.10.0-rc.1. El ejemplo con el SDK de Python 1.1.27 mantiene mi en do–mi–sol y cambia do por la y sol por fa en una operación. Las ligaduras y la dinámica conservan su vínculo con cada nota aunque cambie el orden de las alturas. Sin prueba en una DAW.
+[Mover una nota o un acorde](#move) · Candidato 0.11.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al mover la tríada superior sobre una barra de compás, las tres notas reciben ligaduras de prolongación. El bajo queda en su sitio y los dos compases siguientes siguen agrupados. Sin prueba en una DAW.
+
+[Asignar alturas individuales a un acorde](#revoice) · 0.10.0-rc.1. El ejemplo con el SDK de Python 1.1.27 mantiene mi en do–mi–sol y cambia do por la y sol por fa en una operación. Las ligaduras y la dinámica conservan su vínculo con cada nota aunque cambie el orden de las alturas. Sin prueba en una DAW.
 
 [Transportar notas seleccionadas de un acorde](#transpose-tones) · 0.9.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, subir mi y sol tres semitonos a la vez transforma do–mi–sol en do–sol–la♯. Se conservan las ligaduras, la dinámica y el silencio de varios compases que sigue. Sin prueba en una DAW.
 
@@ -88,7 +94,9 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[分别指定和弦中各音的音高](#revoice) · 0.10.0-rc.1 候选版。Python SDK 1.1.27 示例中，保留 C–E–G 中的 E，同时把 C 改为 A、G 改为 F。音高顺序改变后，延音线和力度记号仍与原音符 ID 关联。尚未在实际 DAW 中测试。
+[移动音符或和弦](#move) · 0.11.0-rc.1 候选版。Python SDK 1.1.27 示例将高声部的三和弦移动到跨小节的位置，三个音各有一条延音线。低声部的位置保持不变，后两小节仍合并显示。尚未在实际 DAW 中测试。
+
+[分别指定和弦中各音的音高](#revoice) · 0.10.0-rc.1。Python SDK 1.1.27 示例中，保留 C–E–G 中的 E，同时把 C 改为 A、G 改为 F。音高顺序改变后，延音线和力度记号仍与原音符 ID 关联。尚未在实际 DAW 中测试。
 
 [移调和弦中的选定音符](#transpose-tones) · 0.9.0-rc.1。Python SDK 1.1.27 示例中，将 E 和 G 同时升高三个半音，C–E–G 变为 C–G–A♯。延音线、力度记号和后面的多小节休止符均保留。尚未在实际 DAW 中测试。
 
@@ -574,3 +582,46 @@ UNRELATED_CHANGE rejects changes to span content. No intermediate edit is return
 Use [stage_chord_transpose](#transpose-tones) for a shared interval or [stage_note_change](#change) for one note.
 This [one-part reference example](note_entry.py) requires Python SDK 1.1.27 and origin 0.
 The CLI, SDK exports and published OSTF 6.0.0 remain unchanged. D6-113 remains a preview.
+
+<a id="move"></a>
+## Move a note or chord · 0.11.0-rc.1
+
+**stage_note_move(source: bytes, report: dict, *, voice_id: str, note_id: str, start_tick: int, regroup: list[str] | None = None) -> RestEdit**
+
+For a timeline drag, pass the absolute written Source Tick at the destination before repeats.
+Select one Core ID to move every note at that onset in its voice. IDs, pitches and durations stay fixed.
+The old location receives rests where needed. Only grouped bars intersecting the new half-open
+interval are opened. To regroup silent bars explicitly, include both locations and every intersecting
+saved group in the [selection](#delete). The move and display changes share one undo step.
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_note_move
+notes = [sdk.CoreNotePlacement(k, 1440, 1920, p) for k, p in zip("ceg", (60, 64, 67))]
+base = sdk.stage_notation_melody(6, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 1440, 1920, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(1, 5)]).copy_bytes()
+edit = stage_note_move(src, inspect_rests(src, origin_tick=0),
+                       voice_id="voice", note_id="e", start_tick=3600)
+assert sdk.read_notation_multi_measure_rests(edit.after) == ((3, 5),)
+assert len([s for s in json.loads(edit.after)["notation"]["spans"] if s["kind"] == "tie"]) == 3
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+~~~text
+Source Tick     1440   1920          3600  3840  4080    5760        9600
+Upper before    CEG    |[                  4 bars                     ]
+Upper after     rest   |             CEG ~ | CEG  rest   |[  2 bars   ]
+Bass            C3     | rest              |             |
+~~~
+
+In the pickup fixture a 480-tick attack moved to 4080 crosses the meter change at 4320.
+It plays at 4080 and 10800 with the original visit plan. PLAYBACK_BOUNDARY rejects moves
+across a repeat, visit edge or navigation cut. NOTE_OVERLAP rejects a destination touching
+another note in the same voice except at an exclusive endpoint. INVALID_TICKS rejects
+non-integers and out-of-score positions. UNCHANGED_NOTE rejects a zero move. Refresh
+STALE_SOURCE reports. SDK grid errors raise SdkError. UNRELATED_CHANGE guards other notation.
+This [Python example](note_entry.py) uses the one-part, origin-zero subset of SDK 1.1.27.
+The standalone CLI, SDK exports and published OSTF 6.0.0 are unchanged. D6-113 remains a preview.

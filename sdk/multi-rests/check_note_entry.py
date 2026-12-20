@@ -7,7 +7,7 @@ from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
-                        stage_chord_revoice)
+                        stage_chord_revoice, stage_note_move)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -340,6 +340,53 @@ def check():
     rejected("NOTE_NOT_IN_VOICE", lambda: revoice(saved, {"c": 61, "bass": 52}))
     rejected("STALE_SOURCE", lambda: stage_chord_revoice(saved, read(triad), voice_id="voice",
              pitches={"c": 62, "e": 66}))
+    cycle = {key: 48 + 2*((i+1) % 8) for i, key in enumerate(ids)}
+    rotated = revoice(eight, cycle)
+    assert by_id(rotated.after) == by_id(eight)
+    assert revoice(eight, dict(reversed(list(cycle.items())))).after == rotated.after
+    assert revoice(rotated.after, {key: 48 + 2*i for i, key in enumerate(ids)}).after == eight
+    assert rotated.undo(rotated.after) == eight and rotated.redo(eight) == rotated.after
+
+    def move(data, key, tick, voice="voice", regroup=None):
+        return stage_note_move(data, read(data), voice_id=voice, note_id=key,
+                               start_tick=tick, regroup=regroup)
+
+    # One selected member moves all three notes. The simultaneous bass stays put.
+    delayed = move(saved, "e", 3600)
+    score = json.loads(delayed.after)
+    assert score["tracks"][1] == json.loads(saved)["tracks"][1]
+    assert score["tracks"][0]["clips"][0]["notes"] == [
+        dict(id=k, pitch=p, start=3600, duration=480) for k, p in zip("ceg", (60, 64, 67))
+    ] + [dict(id="next", pitch=72, start=9600, duration=480)]
+    assert len([s for s in score["notation"]["spans"] if s["kind"] == "tie"]) == 3
+    assert sdk.read_notation_multi_measure_rests(delayed.after) == ((3, 5),)
+    assert delayed.undo(delayed.after) == saved and delayed.redo(saved) == delayed.after
+    assert move(delayed.after, "g", 1440, regroup=[f"bar:{i}" for i in range(5)]).after == saved
+    assert sdk.read_notation_multi_measure_rests(move(saved, "c", 3360).after) == ((2, 5),)
+    adjacent = move(saved, "g", 9120)
+    assert adjacent.after == move(saved, "c", 9120).after
+    assert adjacent.undo(adjacent.after) == saved
+    moved_repeat = move(repeated.after, "inserted", 960)
+    assert played_attacks(json.loads(moved_repeat.after)) == [960, 7680]
+    assert json.loads(moved_repeat.after)["performancePlans"] == original["performancePlans"]
+    assert move(moved_repeat.after, "inserted", 480).after == repeated.after
+    meter = move(repeated.after, "inserted", 4080)
+    assert played_attacks(json.loads(meter.after)) == [4080, 10800]
+    assert len([s for s in json.loads(meter.after)["notation"]["spans"] if s["kind"] == "tie"]) == 1
+    assert meter.undo(meter.after) == repeated.after
+    rejected("OUTSIDE_SELECTION", lambda: move(saved, "e", 3600, regroup=["bar:1", "bar:2"]))
+    marked_move = move(marked, "inserted", 13440, "lower-voice")
+    assert json.loads(marked_move.after)["notation"]["marks"] == json.loads(marked)["notation"]["marks"]
+    rejected("PLAYBACK_BOUNDARY", lambda: move(repeated.after, "inserted", 7200))
+    rejected("PLAYBACK_BOUNDARY", lambda: move(repeated.after, "inserted", 0))
+    rejected("NOTE_OVERLAP", lambda: move(saved, "c", 9360))
+    rejected("NOTE_OVERLAP", lambda: move(saved, "e", 9600))
+    rejected("UNCHANGED_NOTE", lambda: move(saved, "c", 1440))
+    for tick in (-1, True, 11520):
+        rejected("INVALID_TICKS", lambda: move(saved, "e", tick))
+    rejected("STALE_SOURCE", lambda: stage_note_move(saved, read(triad), voice_id="voice",
+             note_id="e", start_tick=3600))
+    print("Move: tied triad, lower voice, repeat visits, rest boundaries, exact regroup and undo passed.")
     print("Revoice: pitch boundaries, crossings, swaps, stable ties, marks, repeated attacks and undo passed.")
     print("Selection transpose: simultaneous pitches, ties, marks, repeats, collision and undo passed.")
     print("Chord deletion: chained entry, surviving ties and dynamic, repeats, regroup and undo passed.")
