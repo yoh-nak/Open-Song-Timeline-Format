@@ -76,6 +76,29 @@ Undo restores the original bytes with a fresh revision. This in-memory example a
 Fixed natural tonic, major or minor, no scale rows or key changes. One empty clip per targeted bar and role.
 Chord-only generation needs four empty bars in one meter. Pitched parts require one triad covering each entire bar.
 Part generation supports up to 32 bars with 4/4, 3/4 or 6/8 changes at bar boundaries.
-The example rejects 5/4 inside the selection, partial bars, stale inputs and conflicting occupied clips.
+The v1 operation rejects 5/4 inside the selection, partial bars, stale inputs and conflicting occupied clips.
 Limits are 65,536 request bytes and 262,144 score bytes. Contract violations raise ValueError or SDK errors.
 The receiver is a test host for trusted local requests. No DAW, audio rendering or subjective listening test is involved.
+
+## Grouped bars · example.org/scoped-generation-v2
+
+日本語　5/4 と 7/8 では、各小節の開始 Tick に拍のまとまりを指定します。下図は同じ F コードを保ったまま、メロディーとベースの長さ、キックとスネアの位置を変えた例です。指定がない場合は補いません。コードだけの生成には v1 を使います。
+
+English · Bind each 5/4 and 7/8 bar start to its groups. The held F stays in place while melody and bass gates and alternating kick/snare attacks follow the groups. Missing groups fail. Use v1 for chords alone.
+
+Español · Indica los grupos al inicio de cada compás de 5/4 y 7/8. El acorde de fa se mantiene mientras cambian las duraciones de melodía y bajo y los ataques alternos de bombo y caja. Se rechazan los grupos ausentes. Usa v1 para generar solo acordes.
+
+简体中文　为每个 5/4 和 7/8 小节的起始 Tick 指定分组。保持 F 和弦不变，旋律和贝斯的时值、底鼓和军鼓交替起音的位置随分组变化。缺少分组会被拒绝。仅生成和弦时使用 v1。
+
+```text
+Source Tick · 480 PPQ
+            1920       3360    4320    4800    5280       6000
+             |  3 × ♩   | 2 × ♩ | 2 × ♪ | 2 × ♪ |  3 × ♪   |
+             |       5/4        |           7/8            |
+Harmony      | F ------------------------------------------|
+```
+
+Add `"groups":{"1920":[3,2],"4320":[2,2,3]}` to the input in [grouped_fixture](test_scoped.py).
+The wrapper negotiates operation v2 on Tools revision 1. Keys are decimal absolute Source Ticks. Values count denominator units. Every selected odd bar requires exactly one entry and no other entry is allowed. Each group has two or three units. 7/8 requires even PPQ. Grouping never changes the authored meter map. Without this field v1 remains unchanged.
+
+The [Python adapter](grouped.py) and [JavaScript receiver](grouped.mjs) use the [standalone timing source](../../../sdk/grouped-meter/README.md) plus repository-internal validation and JSON append helpers. These examples require the repository checkout. No public SDK signature or Core schema changed. Only kick and snare sound in grouped bars. All three role slots must still resolve. One triad must cover each pitched bar. Host comparison covers one part or all three, with two seeds and a single in-memory Undo.

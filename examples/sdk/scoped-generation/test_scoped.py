@@ -55,6 +55,97 @@ def prepare(score, q):
     return raw, request(q)
 
 
+def grouped_fixture(parts):
+    score, q = fixture(parts)
+    q.update(end=6000, groups={"1920": [3, 2], "4320": [2, 2, 3]})
+    q["meters"][1].update(numerator=5)
+    q["meters"][2].update(at=4320, numerator=7)
+    q["meters"][3].update(at=6000)
+    q["section"]["duration"] = q["chords"][1]["duration"] = 4080
+    score["timeline"]["sections"][-1]["start"] = 6000
+    for role, track in zip(("melody", "bass", "rhythm"), score["tracks"]):
+        clips = track["clips"]
+        clips[0]["duration"] = 2400
+        clips[1].update(start=4080, duration=1920)
+        mapping = q["roles"][role]["clips"]
+        mapping["4320"] = mapping.pop("3360")
+    score["tracks"][0]["clips"][-1]["start"] = 6000
+    return score, q
+
+
+class GroupedAcceptance(unittest.TestCase):
+    def test_grouped_hosts(self):
+        for parts in (["melody"], ["bass"], ["rhythm"], ["melody", "bass", "rhythm"]):
+            with self.subTest(parts=parts):
+                score, q = grouped_fixture(parts)
+                source, wire = prepare(score, q)
+                a = propose(source, "r17", wire)
+                self.assertEqual(a, propose(source, "r17", wire))
+                b = propose(source, "r17", request(dict(q, seed=2)))
+                restored = json.loads(a["score"])
+                for role in parts:
+                    track = next(t for t in restored["tracks"] if t["id"] == q["roles"][role]["track"])
+                    first, second = [c["notes"] for c in track["clips"][:2]]
+                    self.assertEqual([n["start"] for n in first + second], [0, 1440, 240, 720, 1200])
+                    if role == "rhythm":
+                        self.assertEqual([n["soundSlotId"] for n in first + second], ["bd","sd","bd","sd","bd"])
+                    else:
+                        self.assertEqual([n["duration"] for n in first + second], [1440,960,480,480,720])
+                    if role == "melody":
+                        self.assertEqual([first[0]["pitch"], second[-1]["pitch"]], [72,65])
+                    first.clear()
+                    second.clear()
+                self.assertEqual(restored, score)
+                subprocess.run(["node", HERE / "review.mjs"], input=encode(dict(
+                    source=source.decode(), revision="r17", input=q, candidates=[a, b])), check=True)
+
+    def test_grouped_subrange_and_capabilities(self):
+        score, q = grouped_fixture(["melody", "bass"])
+        q["start"] = 4320
+        del q["groups"]["1920"]
+        source, wire = prepare(score, q)
+        old = dict(revisions=[1], operations=[dict(operation="example.org/scoped-generation-v1",
+                                                  target="core-selection", requiredHostFeatures=[])])
+        with self.assertRaises(sdk.SdkError):
+            request(q, host=old)
+        result = json.loads(propose(source, "r17", wire)["score"])
+        for track in result["tracks"][:2]:
+            self.assertFalse(track["clips"][0]["notes"])
+            self.assertEqual(len(track["clips"][1]["notes"]), 3)
+        self.assertEqual(result["harmony"], score["harmony"])
+        self.assertEqual(result["tracks"][2], score["tracks"][2])
+
+    def test_regroup(self):
+        score, q = grouped_fixture(["bass"])
+        q["groups"] = {"1920": [2, 3], "4320": [3, 2, 2]}
+        source, wire = prepare(score, q)
+        result = json.loads(propose(source, "r17", wire)["score"])
+        self.assertEqual([c["start"] + n["start"] for c in result["tracks"][1]["clips"]
+                          for n in c["notes"]], [1920, 2880, 4320, 5040, 5520])
+
+    def test_reject_grouped(self):
+        for case in ("missing", "extra", "wrong", "occupied", "stale", "cross", "gap", "kit"):
+            score, q = grouped_fixture(["melody", "bass", "rhythm"])
+            if case == "missing":
+                del q["groups"]["4320"]
+            if case == "extra":
+                q["groups"]["0"] = [2, 2]
+            if case == "wrong":
+                q["groups"]["4320"] = [3, 2]
+            if case == "occupied":
+                score["tracks"][1]["clips"][1]["notes"].append(dict(id="occupied", start=240, duration=20, pitch=41))
+            if case == "cross":
+                score["tracks"][0]["clips"][-2]["notes"][0]["duration"] += 1
+            if case == "gap":
+                q["chords"][1]["duration"] -= 1
+            if case == "kit":
+                q["roles"]["rhythm"]["slots"][0] = "unknown"
+            source, wire = prepare(score, q)
+            with self.subTest(case=case), self.assertRaises((ValueError, sdk.SdkError)):
+                propose(source, "r18" if case == "stale" else "r17", wire)
+            self.assertEqual(source, encode(score))
+
+
 class Acceptance(unittest.TestCase):
     def test_hosts(self):
         for parts in (["chords"], ["bass"], ["rhythm"], ["melody"], ["melody", "bass"],

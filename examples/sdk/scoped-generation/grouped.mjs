@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: MIT
+import assert from "node:assert/strict";
+import {appendValidatedArrayMembers} from "../../../sdk/typescript/dist/json.js";
+import {inspectEditionCore, readCoreNoteWindow} from "../../../sdk/typescript/dist/validation.js";
+
+export function groupedPart(bytes, role, req, until, spans, provider, limit) {
+  const score = JSON.parse(Buffer.from(bytes));
+  assert.equal(score.version, "6.0.0");
+  for (const key of ["clipChoices", "takeGroups", "generation", "extensions"]) assert(!(key in score));
+  const ti = score.tracks.findIndex(t => t.id === req.trackId);
+  const track = score.tracks[ti];
+  const ci = track.clips.findIndex(c => c.id === req.clipId);
+  const clip = track.clips[ci];
+  const at = req.startTick;
+  assert.equal(track.trackType, role === "rhythm" ? "drum" : "melodic");
+  assert(track.enabled !== false && clip.enabled !== false && !clip.notes.length);
+  assert(clip.start <= at && clip.start + clip.duration >= until);
+  readCoreNoteWindow(bytes, at, at, limit, bytes.length, track.id);
+  const ids = new Set();
+  for (const t of score.tracks) for (const c of t.clips) for (const n of c.notes) {
+    const start = c.start + n.start;
+    assert(t !== track || start >= until || start + n.duration <= at);
+    ids.add(n.id);
+  }
+  let values;
+  if (role === "rhythm") {
+    const slots = [req.kickSlotId, req.snareSlotId, req.hatSlotId];
+    const kits = score.drumKits.filter(k => k.id === track.drumKitId);
+    assert.equal(kits.length, 1);
+    assert.equal(new Set(slots).size, 3);
+    assert(slots.every(s => kits[0].soundSlotIds.includes(s) && score.soundSlots.some(row => row.id === s)));
+    values = spans.map((_, i) => slots[i % 2]);
+  } else {
+    const active = score.harmony.chords.filter(c => c.start < until && c.start + c.duration > at);
+    assert.equal(active.length, 1);
+    const chord = active[0];
+    assert(chord.start <= at && chord.start + chord.duration >= until);
+    assert(["0,3,6","0,3,7","0,4,7","0,4,8"].includes(chord.intervals.join(",")));
+    const chordPitches = chord.intervals.map(x => req.rootPitch + x);
+    const indices = role === "bass" ? [0,2,0] : provider({beatsPerBar:spans.length, chordPitches}).pitchIndices;
+    values = indices.map(i => chordPitches[i]);
+  }
+  const notes = spans.map(([offset, duration], i) => {
+    const id = req.id + ".note." + (i+1);
+    assert(!ids.has(id));
+    const note = {id, start:at-clip.start+offset, duration};
+    if (role === "rhythm") {
+      note.duration = Math.max(1, Math.floor(score.ppq / 4));
+      note.soundSlotId = values[i];
+    } else note.pitch = values[i];
+    note.velocity = req.velocity;
+    return note;
+  });
+  const output = appendValidatedArrayMembers(bytes, ["tracks",ti,"clips",ci,"notes"], notes, limit);
+  inspectEditionCore(output);
+  return {bytes:output.copyBytes(), notes};
+}

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Independent receiving host. Its local selection and revision are trusted.
+import {groupSpans} from "../../../sdk/grouped-meter/grouped-meter.mjs";
+import {groupedPart} from "./grouped.mjs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
@@ -27,7 +29,7 @@ function adjacent(track, tick, left) {
 
 async function review(candidate, expected) {
   const envelope = parseDraftToolProposalRequest(Buffer.from(JSON.stringify(candidate.request)));
-  assert.deepEqual(envelope, {revision:1, operation:"example.org/scoped-generation-v1",
+  assert.deepEqual(envelope, {revision:1, operation:expected.groups ? "example.org/scoped-generation-v2" : "example.org/scoped-generation-v1",
     target:"core-selection", input:expected});
   const q = envelope.input;
   assert.equal(q.sha256, digest(source));
@@ -39,6 +41,7 @@ async function review(candidate, expected) {
   assert(q.start >= q.section.start && q.end <= end(q.section));
   let bytes = Buffer.from(source), previous;
   const changes = [];
+  const unused = new Set(Object.keys(q.groups ?? {}));
   if (q.parts[0] === "chords") {
     const req = {id:"h-"+q.start, startTick:q.start, key:q.key.tonic.step, mode:q.key.mode, seed:q.seed};
     const proposal = await generateHarmony(bytes, req, limit);
@@ -50,6 +53,12 @@ async function review(candidate, expected) {
       const meter = q.meters.findLast(m => m.at <= at);
       const until = at + base.ppq * 4 * meter.numerator / meter.denominator;
       assert(until > at && until <= q.end && i < 32);
+      const odd = (meter.numerator === 5 && meter.denominator === 4) ||
+        (meter.numerator === 7 && meter.denominator === 8);
+      assert.equal((at - meter.at) % (until - at), 0);
+      assert(!q.meters.some(m => m.at > at && m.at < until));
+      const spans = odd ? groupSpans(base.ppq, meter.numerator, meter.denominator, q.groups?.[at]) : null;
+      if (odd) assert(unused.delete(String(at)));
       for (const role of q.parts) {
         const binding = q.roles[role];
         const track = base.tracks.find(t => t.id === binding.track);
@@ -78,15 +87,22 @@ async function review(candidate, expected) {
             };
           }
         }
-        const [generate, materialize] = operations[role];
-        const result = await generate(bytes, req, limit, provider);
-        bytes = (await materialize(bytes, req, result, limit)).output.copyBytes();
+        let result;
+        if (spans) {
+          result = groupedPart(bytes, role, req, until, spans, provider, limit);
+          bytes = result.bytes;
+        } else {
+          const [generate, materialize] = operations[role];
+          result = await generate(bytes, req, limit, provider);
+          bytes = (await materialize(bytes, req, result, limit)).output.copyBytes();
+        }
         if (role === "melody") previous = result.notes.at(-1).pitch;
         changes.push({track:track.id, clip:clipId, role, start:at, end:until});
       }
       at = until;
     }
   }
+  assert.equal(unused.size, 0);
   assert.deepEqual(candidate.changes, changes);
   assert.equal(digest(candidate.score), candidate.resultSha256);
   assert.equal(digest(bytes), candidate.resultSha256);

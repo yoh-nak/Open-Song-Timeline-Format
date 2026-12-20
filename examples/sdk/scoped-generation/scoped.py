@@ -5,13 +5,15 @@ import json
 from itertools import islice
 
 import ostf_sdk as sdk
+from grouped import check_meter_map, group_spans, grouped_part
 from ostf_sdk.tools import encode_draft_tool_proposal_request, parse_draft_tool_proposal_request
 
 LIMIT = 262144
 OP = "example.org/scoped-generation-v1"
+GROUPED = "example.org/scoped-generation-v2"
 TARGET = "core-selection"
-CAPS = dict(revisions=[1], operations=[dict(operation=OP, target=TARGET,
-                                          requiredHostFeatures=["edit-transaction"])])
+CAPS = dict(revisions=[1], operations=[dict(operation=op, target=TARGET, requiredHostFeatures=["edit-transaction"])
+                                     for op in (OP, GROUPED)])
 PITCH = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 PARTS = ("melody", "bass", "rhythm")
 
@@ -26,7 +28,8 @@ def require(ok, reason):
 
 
 def request(context, host=CAPS):
-    return encode_draft_tool_proposal_request(host, CAPS, TARGET, ["edit-transaction"], OP, encode(context))
+    op = GROUPED if "groups" in context else OP
+    return encode_draft_tool_proposal_request(host, CAPS, TARGET, ["edit-transaction"], op, encode(context))
 
 
 def single(rows, reason):
@@ -39,18 +42,22 @@ def end(row):
     return row["start"] + row["duration"]
 
 
-def bars(score, start, stop):
+def bars(score, start, stop, groups=None):
     cursor = start
     meters = score["timeline"]["meterChanges"]
     while cursor < stop:
         meter = [m for m in meters if m["at"] <= cursor][-1]
         pair = meter["numerator"], meter["denominator"]
-        require(pair in ((3, 4), (4, 4), (6, 8)), "unsupported meter")
+        if pair in ((5, 4), (7, 8)) and groups is not None:
+            spans = group_spans(score["ppq"], *pair, groups.pop(str(cursor), None))
+        else:
+            require(pair in ((3, 4), (4, 4), (6, 8)), "unsupported meter")
+            spans = None
         width, remainder = divmod(4 * score["ppq"] * pair[0], pair[1])
         require(not remainder and width > 0 and (cursor - meter["at"]) % width == 0
                 and cursor + width <= stop and not any(cursor < m["at"] < cursor + width for m in meters),
                 "whole bars required")
-        yield cursor, cursor + width
+        yield cursor, cursor + width, spans
         cursor += width
 
 
@@ -75,12 +82,20 @@ def propose(source, revision, wire):
     require(len(source) <= LIMIT, "score too large")
     envelope = parse_draft_tool_proposal_request(wire)
     q = json.loads(wire)["input"]
-    require(envelope == dict(revision=1, operation=OP, target=TARGET, input=q), "wrong operation")
-    require(set(q) == {"revision", "sha256", "section", "key", "meters", "chords", "roles",
+    require(isinstance(q, dict), "expected operation input")
+    op = GROUPED if "groups" in q else OP
+    groups = None
+    if op == GROUPED:
+        require(isinstance(q["groups"], dict) and q["groups"] and q.get("parts") != ["chords"],
+                "grouped part selection required")
+        groups = q["groups"].copy()
+    require(envelope == dict(revision=1, operation=op, target=TARGET, input=q), "wrong operation")
+    require(set(q) - {"groups"} == {"revision", "sha256", "section", "key", "meters", "chords", "roles",
                        "start", "end", "parts", "seed"}, "unexpected request fields")
     require(isinstance(revision, str) and revision and revision == q["revision"]
             and sha256(source).hexdigest() == q["sha256"], "stale base")
     score = json.loads(source)
+    require(type(score["ppq"]) is int and score["ppq"] > 0, "integer PPQ required")
     timeline = score["timeline"]
     start, stop, seed = q["start"], q["end"], q["seed"]
     require(all(type(x) is int for x in (start, stop, seed)) and 0 <= start < stop
@@ -110,8 +125,10 @@ def propose(source, revision, wire):
     else:
         require(set(parts) <= roles.keys() and set(roles) <= set(PARTS)
                 and len({r["track"] for r in roles.values()}) == len(roles), "invalid role mapping")
+        if groups is not None:
+            check_meter_map(score, stop)
         previous = None
-        for index, (at, until) in enumerate(bars(score, start, stop)):
+        for index, (at, until, spans) in enumerate(bars(score, start, stop, groups)):
             require(index < 32, "selection too long")
             requests = {}
             for role in parts:
@@ -121,7 +138,7 @@ def propose(source, revision, wire):
                 args = (f"g-{role}-{at}", track["id"], clip["id"], at)
                 velocity = 80 + ((seed + index) % 24)
                 if role == "rhythm":
-                    require(len(binding["slots"]) == 3, "three drum slots required")
+                    require(isinstance(binding["slots"], list) and len(binding["slots"]) == 3, "three drum slots required")
                     requests[role] = sdk.RhythmGenerationRequest(*args, track["drumKitId"], *binding["slots"],
                                                                 velocity=velocity)
                 else:
@@ -139,7 +156,13 @@ def propose(source, revision, wire):
                     else:
                         requests[role] = sdk.BassGenerationRequest(*args, 36 + pc, velocity)
                 changes.append(dict(track=track["id"], clip=clip["id"], role=role, start=at, end=until))
-            if len(parts) == 3:
+            if spans is not None:
+                for role, req in requests.items():
+                    work, last = grouped_part(work, json.loads(work), req, role, until, spans,
+                                              provider if role == "melody" else None, LIMIT)
+                    if role == "melody":
+                        previous = last
+            elif len(parts) == 3:
                 req = sdk.PhraseGenerationRequest(f"phrase-{at}", **requests)
                 candidate = sdk.generate_phrase(work, req, LIMIT, sdk.PhraseProviders(melody=provider))
                 work = sdk.materialize_phrase_candidate(work, req, candidate, LIMIT).output.copy_bytes()
@@ -152,5 +175,6 @@ def propose(source, revision, wire):
                     work = materialize(work, req, candidate, LIMIT).output.copy_bytes()
                     if role == "melody":
                         previous = candidate.notes[-1].pitch
+    require(not groups, "unused group declarations")
     return dict(request=envelope, changes=changes, resultSha256=sha256(work).hexdigest(),
                 score=work.decode("utf8"))

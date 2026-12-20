@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT
+"""Reference adapter for explicit group attacks in empty Core clips."""
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+from ostf_sdk import ByteSequence
+from ostf_sdk._json import _append_validated_array_members
+from ostf_sdk._melody_generation import _chord_pitches, _validate_selection
+from ostf_sdk._validation import _inspect_edition_core
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/grouped-meter"))
+try:
+    from grouped_meter import group_spans
+finally:
+    sys.path.pop(0)
+
+
+def check_meter_map(score, stop):
+    previous = None
+    for m in score["timeline"]["meterChanges"]:
+        at, n, d = m["at"], m["numerator"], m["denominator"]
+        if (any(type(x) is not int for x in (at, n, d)) or not 1 <= n <= 64
+                or d not in (1, 2, 4, 8, 16, 32, 64)
+                or (at != 0 if previous is None else at <= previous or
+                    (at < stop and (at - previous) % width))):
+            raise ValueError("invalid meter map")
+        width, remainder = divmod(score["ppq"] * 4 * n, d)
+        if at < stop and (remainder or width <= 0):
+            raise ValueError("fractional bar")
+        previous = at
+    if previous is None or stop > score["timeline"].get("duration", stop):
+        raise ValueError("invalid timeline")
+
+
+def grouped_part(source, score, req, role, until, spans, provider, limit):
+    if (_inspect_edition_core(ByteSequence.capture(source, limit)).version != "6.0.0"
+            or any(k in score for k in ("clipChoices", "takeGroups", "generation", "extensions"))):
+        raise ValueError("unsupported score dependencies")
+    part = role.capitalize()
+    at = req.start_tick
+    ti, ci, origin, ids, _ = _validate_selection(source, score, req, at, until, limit, part, len(spans))
+    if role == "rhythm":
+        track = score["tracks"][ti]
+        slots = [req.kick_slot_id, req.snare_slot_id, req.hat_slot_id]
+        kits = [k for k in score["drumKits"] if k["id"] == track["drumKitId"]]
+        if len(kits) != 1 or len(set(slots)) != 3:
+            raise ValueError("ambiguous kit or slots")
+        members = kits[0]["soundSlotIds"]
+        if (len(set(members)) != len(members) or not set(slots) <= set(members)
+                or not set(members) <= {s["id"] for s in score["soundSlots"]}
+                or any(n.get("soundSlotId") not in members for c in track["clips"] for n in c["notes"])):
+            raise ValueError("invalid kit members")
+    else:
+        triad = _chord_pitches(score["harmony"], at, until, req.root_pitch, part)
+        if role == "melody":
+            choices = provider(SimpleNamespace(beats_per_bar=len(spans), chord_pitches=triad)).pitch_indices
+        else:
+            choices = [0, 2, 0]
+    notes = []
+    for i, (offset, length) in enumerate(spans):
+        note = dict(id=ids[i], start=at-origin+offset, duration=length)
+        if role == "rhythm":
+            note.update(soundSlotId=slots[i % 2], duration=max(1, score["ppq"] // 4))
+        else:
+            note.update(pitch=triad[choices[i]])
+        note["velocity"] = req.velocity
+        notes.append(note)
+    output = _append_validated_array_members(source, ("tracks", ti, "clips", ci, "notes"), notes, limit)
+    _inspect_edition_core(output)
+    return output.copy_bytes(), notes[-1].get("pitch")
