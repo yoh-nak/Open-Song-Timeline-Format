@@ -10,9 +10,9 @@ from onset_compare import END, FIRST, HOP, LAST, RATE, flux_onsets, match, read_
 SHIFT = -2*HOP  # Frozen from 2191 and 2298 before evaluating 2659 and 2217.
 
 
-def timing(reference, hits, offset):
+def timing(reference, hits, offset, *, start=0):
     """Shift before cropping. Positive residual means a late detection."""
-    detected = [frame+offset for frame in hits if FIRST <= frame+offset < LAST]
+    detected = [frame+offset for frame in hits if start+FIRST <= frame+offset < start+LAST]
     scores = []
     for tolerance in (2*HOP, 5*HOP):
         score = match(reference, detected, tolerance)

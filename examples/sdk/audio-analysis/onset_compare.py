@@ -39,7 +39,7 @@ def spectrum(samples, start):
     return [math.log1p(abs(z)) for z in bins[1:SIZE//2]]
 
 
-def flux_onsets(samples):
+def flux_peaks(samples):
     previous = spectrum(samples, 0)
     scores = []
     for pos in range(HOP, len(samples)-SIZE+1, HOP):
@@ -54,7 +54,11 @@ def flux_onsets(samples):
             frame = (i+1)*HOP+SIZE//2
             if not hits or frame-hits[-1] >= 6*HOP:
                 hits.append(frame)
-    return hits
+    return hits, scores
+
+
+def flux_onsets(samples):
+    return flux_peaks(samples)[0]
 
 
 def match(reference, detected, tolerance):
@@ -81,7 +85,10 @@ def match(reference, detected, tolerance):
                 pairs=pairs)
 
 
-def read_take(folder, take):
+def read_take(folder, take, *, start=0):
+    """Return 12 seconds of PCM and absolute labels in the inner scoring interval."""
+    if type(start) is not int or start < 0:
+        raise ValueError("Expected a nonnegative source frame")
     def checked(ext):
         data = bounded(folder/(take["id"]+"."+ext), 32 << 20)
         if sha(data) != take[ext+"Sha256"]:
@@ -89,13 +96,13 @@ def read_take(folder, take):
         return data
 
     wav = checked("wav")
-    # Only the four pinned little-endian mono float WAVs with an 18-byte fmt and fact.
+    # Only the pinned little-endian mono float WAVs with an 18-byte fmt and fact.
     frames = (len(wav)-58)//4
     header = struct.pack("<4sI8sIHHIIHHH4sII4sI", b"RIFF", len(wav)-8, b"WAVEfmt ",
                          18, 3, 1, RATE, RATE*4, 4, 32, 0, b"fact", 4, frames, b"data", frames*4)
-    if wav[:58] != header or frames < END or len(wav) != 58+4*frames:
+    if wav[:58] != header or frames < start+END or len(wav) != 58+4*frames:
         raise ValueError("Unexpected MusicNet WAV layout")
-    samples = array("f", wav[58:58+4*END])
+    samples = array("f", wav[58+4*start:58+4*(start+END)])
     if sys.byteorder == "big":
         samples.byteswap()
     if not all(map(math.isfinite, samples)):
@@ -105,7 +112,7 @@ def read_take(folder, take):
         frame = int(note["start_time"])
         if int(note["instrument"]) != take["program"] or not 0 <= frame < frames:
             raise ValueError("Expected one solo instrument and source-frame annotations")
-        if FIRST <= frame < LAST:
+        if start+FIRST <= frame < start+LAST:
             labels.add(frame)
     if not labels:
         raise ValueError("No annotations in evaluation interval")
