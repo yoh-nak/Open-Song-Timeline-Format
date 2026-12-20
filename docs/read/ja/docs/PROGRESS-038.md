@@ -14,7 +14,7 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
-[音符と和音の開始位置を移動する](../../../../sdk/multi-rests/README.md#move) · 0.11.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。上声の三和音を小節線にまたがる位置へ動かすと、3音にタイが付きます。下声は元の位置に残り、後ろの2小節は長休符のままです。実DAWでは未検証です。
+[音符と和音の開始位置を移動する](../../../../sdk/multi-rests/README.md#move) · [公開プレビュー 0.11.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.11.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。上声の三和音を小節線にまたがる位置へ動かすと、3音にタイが付きます。下声は元の位置に残り、後ろの2小節は長休符のままです。実DAWでは未検証です。
 
 [和音の各音に別々の音高を指定する](../../../../sdk/multi-rests/README.md#revoice) · [公開プレビュー 0.10.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.10.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミを残し、ドをラに、ソをファに一度で変更できます。音の高低が入れ替わっても、タイと強弱記号は元の音符IDに結び付きます。実DAWでは未検証です。
 

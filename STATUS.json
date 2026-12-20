@@ -37,8 +37,10 @@
       "check_edits.py CLI",
       "check_note_entry.py published 1.1.27 wheel, triad move, three ties, meter crossing at 4320, repeat attacks 4080 and 10800, grouping, exact inverse, undo, eight-pitch rotation"
     ],
-    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "Await separate approval for 0.11.0-rc.1. Reproduce with the receipt command."
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
+    "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.11.0-rc.1",
+    "followUp": "Public ZIP and SDK 1.1.27. Move eight notes from 1440..4320 to 8640..11520 with six bars selected. Eight ties and four grouped bars. Exact inverse with regroup and undo/redo. Start 8641 rejected with INVALID_TICKS.",
+    "next": "Add the exact score-end eight-note move to sdk/multi-rests/check_note_entry.py."
   },
   "portableDspPingPong": {
     "branch": "codex/portable-dsp-effects",
