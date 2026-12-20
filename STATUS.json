@@ -1,4 +1,12 @@
 {
+  "singingVowelReturn": {
+    "branch": "develop",
+    "verifiedSource": "ddc0abacd9876922a85fda3d4c38c87347872cd4",
+    "scope": "examples/sdk/offline-singing/continuous.py --vowel-turn v2, check_vowel_turn.py. Reference 0.2, opt-in only.",
+    "verified": "Windows Python 3.12.14. Rendered four bend pairs, replayed suffixes with final short-return guard, tested seven short target spacings in memory. Measured 49 centers at 20–140 ms for +200/+300/+400 at 9 and 12 ms. Mean absolute errors fell vs off. +300 resumed PCM matched through recovery. Six off/on and six prior/current pairs checked.",
+    "limits": "Unrated. +400 maximum at 9 ms remains 8.85 vs 8.08 cents off. No external DAW or realtime evidence. Staged on E: because C: is full.",
+    "next": "Check the remaining +400 maximum against a phase-matched synthetic turn, and test earlier and later peak times."
+  },
   "singingVowelTurn": {
     "branch": "develop",
     "verifiedSource": "a9e3330d1dd1d5fbfcae4634c9c2085e945aafa9",

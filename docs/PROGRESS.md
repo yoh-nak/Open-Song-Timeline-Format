@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · ddc0abacd · 母音の共鳴を戻す時間
+
+[測定手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--vowel-turn v2 は次のピッチ点と母音終端の12 ms前まで、最長110 msで復帰。8 ms以下は補正なし。＋300で20〜50 msの最大差は旧版11.66→4.68セント。20〜140 msの49点を比較し、＋400の9 ms窓で最大差はオフ8.08→オン8.85。短い下降7条件はメモリ上の部分合成で確認。オフ比較6組と保存済み旧版との比較6組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_turn.py NEW_DIR` の＋400で頂点の時刻を動かし、同じ位相の人工信号と比較する。
+
 ### 2026-12-21 · develop · a9e3330d1 · 低声部の母音の折り返し
 
 [比較手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --vowel-turn で第1フォルマントを最大32 Hz追従。＋300セントの頂点で9 ms窓のPCMと位相の差41.95→27.81セント、20〜50 msの最大差8.96→11.66。＋25の対照、主旋律、位相を維持。＋300で分割PCM照合。6組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_turn.py NEW_DIR` で戻り方を変え、下降時の差を抑える。
