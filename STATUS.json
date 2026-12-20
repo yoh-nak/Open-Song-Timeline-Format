@@ -1,5 +1,7 @@
 {
   "multiRestChord06": {
+    "verifiedCommit": "75aa3325969ae9901240cb0e16414d0068856901",
+    "receipt": "docs/releases/receipts/multi-rests-v0.6.0-rc.1.json",
     "branch": "develop",
     "base": "ed7caa18f",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py published 1.1.27 wheel, triad, three ties, second voice, exact undo, repeat endpoints 960/4320/7200 and chord 3840 vs 4080"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.6.0-rc.1"
+    "next": "Await separate approval for 0.6.0-rc.1. Reproduce with the receipt command."
   },
   "onsetTransient": {
     "branch": "develop",
