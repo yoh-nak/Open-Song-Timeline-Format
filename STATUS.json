@@ -1,5 +1,7 @@
 {
   "multiRestChange05": {
+    "verifiedCommit": "5c0d2e4dbb24ba6c9c601428932d8b4392cec516",
+    "receipt": "docs/releases/receipts/multi-rests-v0.5.0-rc.1.json",
     "branch": "develop",
     "base": "91defc138",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py published 1.1.27 wheel, one attack, tie, exact undo, dynamics and repeat boundary"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.5.0-rc.1"
+    "next": "Await separate approval for 0.5.0-rc.1. Reproduce with the receipt command."
   },
   "singingFractionalClock": {
     "branch": "develop",
