@@ -37,6 +37,7 @@ struct Packet {
     unsigned start, frames, queued, parts;
     double dsp_us, service_us, gap_us;
     bool forced;
+    UINT64 position, timestamp;
     Reading reading;
 };
 
@@ -144,6 +145,7 @@ void device(bool delayed) {
     Com<IMMDevice> endpoint;
     Com<IAudioClient> client;
     Com<IAudioRenderClient> sink;
+    Com<IAudioClock> clock;
 
     HR(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,IID_PPV_ARGS(&enumerator.ptr)));
     HR(enumerator->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint.ptr));
@@ -160,6 +162,10 @@ void device(bool delayed) {
     HR(client->GetBufferSize(&capacity));
     HR(client->SetEventHandle(ready.handle));
     HR(client->GetService(IID_PPV_ARGS(&sink.ptr)));
+    HR(client->GetService(IID_PPV_ARGS(&clock.ptr)));
+    UINT64 frequency=0;
+    HR(clock->GetFrequency(&frequency));
+    REQUIRE(frequency);
     Session s(hz);
     s.prepare();
     BYTE* data=nullptr;
@@ -177,12 +183,20 @@ void device(bool delayed) {
         }
         REQUIRE(Clock::now()<limit && WaitForSingleObject(ready.handle,2000)==WAIT_OBJECT_0);
         const auto begin=Clock::now();
+        // The endpoint clock has its own units. The associated QPC value
+        // uses 100 ns ticks. Keep both raw, outside the timed DSP region.
+        UINT64 position=0, timestamp=0;
+        const HRESULT result=clock->GetPosition(&position,&timestamp);
+        HR(result);
+        REQUIRE(result==S_OK);
         UINT32 queued=0;
         HR(client->GetCurrentPadding(&queued));
         REQUIRE(queued<=capacity);
         const unsigned n=std::min(capacity-queued,s.length-s.pos);
         if (!n) continue;
         auto& p=s.packets.at(s.used++);
+        p.position=position;
+        p.timestamp=timestamp;
         p.queued=queued;
         p.gap_us=std::chrono::duration<double,std::micro>(begin-previous).count();
         p.forced=pending;
@@ -200,11 +214,13 @@ void device(bool delayed) {
     }
     HR(client->Stop());
     REQUIRE(s.verify());
-    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced");
+    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns");
     for (unsigned i=0;i<s.used;++i) {
         const auto& p=s.packets[i];
-        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d\n",hz,capacity,(long long)period,
-                    p.start,p.frames,p.queued,p.parts,p.dsp_us,p.service_us,p.gap_us,int(p.forced));
+        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu\n",hz,capacity,(long long)period,
+                    p.start,p.frames,p.queued,p.parts,p.dsp_us,p.service_us,p.gap_us,int(p.forced),
+                    (unsigned long long)frequency,(unsigned long long)p.position,
+                    (unsigned long long)p.timestamp);
     }
 }
 }
