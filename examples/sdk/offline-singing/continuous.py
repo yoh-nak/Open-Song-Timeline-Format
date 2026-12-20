@@ -1627,6 +1627,39 @@ def _smooth_s_rise(audio, start, duration, *, curved=False):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
 
 
+def _short_s_curve(audio, start, duration):
+    """Redistribute a short vowel's rise without touching the next closure."""
+    ms = RATE//1000
+    strength = _ease((duration-20*ms)/(5*ms))*_ease((40*ms-duration)/(6*ms))
+    if not strength:
+        return
+    span = 15*ms
+    x = struct.unpack_from(f"<{span}h", audio, 2*start)
+    block = 5*ms
+    head, mid, body = (sum(v*v for v in x[j:j+block]) for j in range(0,span,block))
+    if min(head,mid,body)<block*100**2 or mid<=head:
+        return
+    # A strong early vowel needs a quieter entry. A weak one needs
+    # support before its second block. Use only checkpoint-local PCM.
+    lift = strength*max(-4.,min(2.5,10*math.log10(body/head)-10.))
+    # When the first cycles are attenuated, keep the following cycles
+    # from simply moving the same jump five milliseconds later.
+    trim = strength*max(0.,min(3.5,10*math.log10(mid/head)-5.5-.65*min(0.,lift)))
+    peak = max(map(abs,x))
+    if peak>32767:
+        return
+    gains = []
+    for i,v in enumerate(x):
+        attack = _ease(i/ms)*_ease((7*ms-i)/(3*ms))
+        center = _ease((i-4*ms)/(2*ms))*_ease((span-1-i)/(6*ms))
+        if v and attack and lift>0:
+            lift = min(lift,20*math.log10(peak/abs(v))/attack)
+        gains.append((attack,center))
+    for i,(attack,center) in enumerate(gains):
+        gain = 10**((lift*attack-trim*center)/20)
+        struct.pack_into("<h",audio,2*(start+i),round(x[i]*gain))
+
+
 def _balance_s_release(audio, edge, span, duration):
     """Soften excess friction over a quiet vowel onset, without changing the vowel."""
     window = RATE//1000
@@ -5586,6 +5619,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("sRiseControl") and full_attack and level_entry:
                 _smooth_s_rise(audio, start-origin, stop-start,
                                curved=curve is not None and caps.get("sCurveEase"))
+            # Quick voicing shortens the attack on these very syllables.
+            if curve is not None and caps.get("shortSCurve"):
+                _short_s_curve(audio, start-origin, stop-start)
             if caps.get("sAttackBalance") and full_attack and (curve is None or caps.get("bentSAttack")):
                 weight = _sustain_curve_weight(curve, start, 40, allow_offset=True) if curve else 1.
                 _balance_s_attack(audio, start-origin, stop-start, weight)
@@ -5823,6 +5859,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--short-s-curve", action="store_true",
+                        help="balance a 20-40 ms curved vowel after s with --s-curve-ease")
     parser.add_argument("--s-curve-ease", action="store_true",
                         help="spread the voiced rise on pitch curves with --s-curve-tract and --s-rise-control")
     parser.add_argument("--s-curve-tract", action="store_true",
@@ -6649,6 +6687,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.short_s_curve and not args.s_curve_ease:
+        parser.error("--short-s-curve requires --s-curve-ease")
     if args.s_curve_ease and not (args.s_curve_tract and args.s_rise_control):
         parser.error("--s-curve-ease requires --s-curve-tract and --s-rise-control")
     if args.s_curve_tract and not args.s_tract_bridge:
@@ -7507,6 +7547,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-scurvetract/1", sCurveTract=True)
     if args.s_curve_ease:
         caps = dict(caps, engineId=caps["engineId"]+"-scurveease/1", sCurveEase=True)
+    if args.short_s_curve:
+        caps = dict(caps, engineId=caps["engineId"]+"-shortscurve/1", shortSCurve=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
