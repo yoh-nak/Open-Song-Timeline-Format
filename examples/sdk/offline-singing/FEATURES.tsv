@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 --low-no-balance	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Low ascending /no/ in two languages, blind pairs without ratings	check_low_no.py
 offline-singing/0.2 linked nasal phrase	Reference example	linked_nasal.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Two directions and profiles, blind listening pack without ratings	check_linked_nasal.py
 offline-singing/0.2 --linked-s-release	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Brief vowel release into medial /s/	check_linked_s.py
 offline-singing/0.2 --short-u-balance	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Short vowel gain across pitches and durations	check_short_u_balance.py

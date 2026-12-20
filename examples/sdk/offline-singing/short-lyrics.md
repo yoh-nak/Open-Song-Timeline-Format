@@ -12,6 +12,7 @@ python examples/sdk/offline-singing/check_short_u_balance.py short-u-balance
 python examples/sdk/offline-singing/check_linked_s.py linked-s
 python examples/sdk/offline-singing/linked_nasal.py linked-nasal
 python examples/sdk/offline-singing/check_linked_nasal.py linked-nasal
+python examples/sdk/offline-singing/check_low_no.py low-no
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -64,7 +65,16 @@ python examples/sdk/offline-singing/check_linked_nasal.py linked-nasal
 | Extended ↓ | −4.67 → −3.15 | 506 → 475 → 416 |
 | Compact ↓ | −3.95 → −2.64 | 506 → 475 → 416 |
 
+[low-no · ささのは、se nota](check_low_no.py) · `--low-no-balance` · requires `--linked-no` · `lowNoBalance=true` · engineId suffix `-lownobalance/1`
+
+| /n/ · last 10 ms − 5–20 ms · lower voice | の · frame 20600 | no · frame 52400 |
+|---|---:|---:|
+| Extended | 3.91 → 2.46 dB | 2.78 → 1.19 dB |
+| Compact | 3.65 → 2.69 dB | 2.94 → 1.58 dB |
+
 ## ja
+
+`low-no/compare.html` は「ささのは、se nota」の低声部と二声の匿名比較4組。上行する /no/ で鼻音の後半に声量が集中した場合、冒頭と末尾の各1 msを残し、エネルギーの一部を前半へ移す。対象は到達音がMIDI 53〜64、鼻音が24 ms超55 ms未満の区間。表は鼻音内の強弱。鼻音全体のRMS差は0.001 dB未満で、母音と主旋律は同一。聞こえた歌詞と自然さの回答は未収集。
 
 `linked-nasal/compare.html` で「ささのは、su casa」の独唱と二声を聴く。変更版は既存の4つの処理を組み合わせ、/n/ の1,600フレームで完全4度を移行する。表は鼻音開始後5〜20 msと母音開始後25〜50 msの音量差、および基音付近のピークの推移。上行の低声部では鼻音が母音に対して約1.7〜1.8 dB弱くなった。8組の順序は無作為で、変更版が先の組と後の組が同数。聞こえた歌詞と自然さを回答JSONに保存し、採点前は対応表 `key.json` を開かない。聴感未評価。
 
@@ -78,6 +88,8 @@ python examples/sdk/offline-singing/check_linked_nasal.py linked-nasal
 
 ## en
 
+`low-no/compare.html` contains four blinded lower-voice and duet comparisons. On ascending /no/ with a late nasal swell, move some energy earlier while preserving the first and last millisecond. Target MIDI notes 53–64 and nasal durations strictly between 24 and 55 ms are eligible. The table measures the level change within /n/. Whole-nasal RMS changed by less than 0.001 dB. Vowels and the lead were identical. No listening responses collected.
+
 Open `linked-nasal/compare.html` for eight blind, level-matched pairs of solos and duets. Four existing controls carry a fourth through the 1,600 frames of /n/. The table gives relative levels at 5–20 ms into /n/ and 25–50 ms into /o/, plus peaks near the fundamental. In the rising lower voice the relative nasal level fell by about 1.7–1.8 dB. Order is randomized with the revised version first in half the pairs. Save transcriptions and ratings as JSON before reading `key.json`. Listening is pending.
 
 In `linked-s`, each matched mix plays the old take, 0.5 s of silence and the new take. The table subtracts the 3 ms before /s/ from the 3 ms after its onset at 0.067 and 0.852 s per take. Support only the final 6 ms of a steeply fading vowel lasting strictly between 20 and 50 ms when the next syllable's /s/ is louder and exceeds 9 ms. Consonant PCM and timing stay fixed. Lookahead increases by 9 ms with an 18 ms minimum. Partial edits to “su cosa” matched fresh renders. Listening is pending.
@@ -90,6 +102,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+`low-no/compare.html` contiene cuatro pares anónimos de voz grave y dúo. En /no/ ascendente con un aumento tardío de intensidad nasal, se adelanta parte de la energía conservando el primer y último milisegundo. Se aplica a notas de destino MIDI 53–64 y nasales de más de 24 y menos de 55 ms. La tabla mide la variación dentro de /n/. El RMS total de la nasal cambió menos de 0,001 dB. Las vocales y la voz principal se conservaron. Sin respuestas de escucha.
+
 Abra `linked-nasal/compare.html` para escuchar ocho pares anónimos de solos y dúos con niveles igualados. Cuatro controles existentes enlazan una cuarta durante los 1600 fotogramas de /n/. La tabla compara los niveles de /n/ entre 5 y 20 ms y de /o/ entre 25 y 50 ms desde cada inicio, y muestra picos próximos a la fundamental. En la voz grave ascendente el nivel nasal relativo bajó unos 1,7–1,8 dB. La versión nueva aparece primero en la mitad de los pares aleatorios. Guarde la letra percibida y las valoraciones en JSON antes de abrir `key.json`. Falta la evaluación auditiva.
 
 En `linked-s` se escucha la versión anterior, 0,5 s de silencio y la nueva con volumen igualado. La tabla resta el nivel de los 3 ms anteriores a /s/ del nivel de sus primeros 3 ms a los 0,067 y 0,852 s. Si la vocal dura más de 20 y menos de 50 ms y cae bruscamente, se refuerzan sus últimos 6 ms solo cuando la /s/ siguiente es más fuerte y dura más de 9 ms. Se conservan el PCM y los tiempos de las consonantes. La anticipación aumenta 9 ms con un mínimo de 18 ms. La edición parcial a «su cosa» coincidió con la síntesis completa. Falta la evaluación auditiva.
@@ -101,6 +115,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+`low-no/compare.html` 包含四组低声部与二声部匿名对比。上行 /no/ 的鼻音后段明显增强时，将部分能量移至前段，保留首尾各 1 毫秒。适用范围为目标 MIDI 音高 53–64，鼻音时长大于 24 毫秒且小于 55 毫秒。表中为 /n/ 内部的电平变化。整个鼻音的 RMS 差小于 0.001 dB，元音和主唱保持不变。尚未收集听感反馈。
 
 打开 `linked-nasal/compare.html` 试听八组匿名、音量匹配的独唱和二声部录音。组合四项已有处理，在 /n/ 的 1600 帧内完成纯四度过渡。表格比较 /n/ 起始后 5–20 毫秒与 /o/ 起始后 25–50 毫秒的电平，并列出基频附近的峰值。上行低声部的鼻音相对电平下降约 1.7–1.8 dB。顺序随机，一半先播放新版。先将听到的歌词和评分保存为 JSON，再打开 `key.json`。尚未评估听感。
 

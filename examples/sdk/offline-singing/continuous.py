@@ -1420,6 +1420,42 @@ def _linked_no(audio, start, duration, rise):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
+def _balance_low_no(audio, start, duration, midi, rise):
+    """Redistribute a late /n/ swell without changing total nasal energy."""
+    ms = RATE//1000
+    room = _ease((duration-24*ms)/(6*ms))*_ease((55*ms-duration)/(10*ms))
+    room *= _ease((midi-52)/5)*_ease((65-midi)/4)*_ease((rise-100)/200)
+    if not room:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*start)
+    width = duration//3
+    early = sum(v*v for v in x[2*ms:2*ms+width])
+    late = sum(v*v for v in x[-2*ms-width:-2*ms])
+    if early<width*100**2 or late<=early:
+        return
+    depth = .36*room*_ease((10*math.log10(late/early)-1.5)/2.5)
+    if not depth:
+        return
+    # Center the tilt in the power domain. Both ends are flat at unity.
+    shape = []
+    power = moment = 0.
+    for i,v in enumerate(x):
+        taper = _ease((min(i,duration-1-i)-ms)/(5*ms))
+        tilt = 1-2*_ease((i/duration-.32)/.4)
+        shape.append((taper,tilt))
+        power += v*v*taper
+        moment += v*v*taper*tilt
+    if not power:
+        return
+    weights = [taper*(tilt-moment/power) for taper,tilt in shape]
+    peak = min(32767,max(map(abs,x)))
+    for v,w in zip(x,weights):
+        if w>0 and v:
+            depth = min(depth,max(0.,(peak/v)**2-1)/w)
+    for i,(v,w) in enumerate(zip(x,weights)):
+        struct.pack_into("<h",audio,2*(start+i),round(v*math.sqrt(1+depth*w)))
+
+
 def _ease_ma_release(audio, end, duration):
     """Redistribute a steep /m/ opening without touching the /a/ checkpoint."""
     ms = RATE//1000
@@ -5583,6 +5619,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["startFrame"] == stop):
             if caps.get("linkedNo") and history[-1] < 0:
                 _linked_no(audio, start-origin, stop-start, _ease((-history[-1]-95.)/205.))
+                if caps.get("lowNoBalance"):
+                    _balance_low_no(audio, start-origin, stop-start, note["midi"], -history[-1])
             if caps.get("fallingNo") and history[-1] > 0:
                 _falling_no(audio, start-origin, stop-start, history[-1])
         if (caps.get("maContrast") and nasal_mix and opening and symbol == "m" and next_symbol == "a"
@@ -6277,6 +6315,8 @@ if __name__ == "__main__":
                         help="retain upper harmonics on sustained /e/ before rests")
     parser.add_argument("--falling-no", action="store_true",
                         help="ease steep level changes within short descending n before o")
+    parser.add_argument("--low-no-balance", action="store_true",
+                        help="redistribute late low-register nasal energy with --linked-no")
     parser.add_argument("--linked-no", action="store_true",
                         help="ease a steep rise from a short pre-note n into o")
     parser.add_argument("--ma-contrast", action="store_true",
@@ -6458,6 +6498,8 @@ if __name__ == "__main__":
         parser.error("--clear-rest-e requires --breath-tail and --vibrato")
     if args.falling_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
         parser.error("--falling-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
+    if args.low_no_balance and not args.linked_no:
+        parser.error("--low-no-balance requires --linked-no")
     if args.linked_no and not (args.nasal_curve and args.nasal_n_support and args.nasal_balance):
         parser.error("--linked-no requires --nasal-curve, --nasal-n-support and --nasal-balance")
     if args.ma_contrast and not (args.nasal_m and args.nasal_balance):
@@ -7668,6 +7710,8 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-linkedsrelease/1", linkedSRelease=True,
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
+    if args.low_no_balance:
+        caps = dict(caps, engineId=caps["engineId"]+"-lownobalance/1", lowNoBalance=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
