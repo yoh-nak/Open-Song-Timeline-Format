@@ -850,3 +850,5 @@ El ejemplo f765dce08 de Portable DSP rc.5 verificó seis ecos estéreo a 44,1 y 
 Portable DSP rc.5, ejemplo 43d23aace, coincidió bit a bit a 44,1 y 48 kHz. A 48 kHz la mediana para cinco segundos de retardo bajó de 3395,9 a 818,5 µs. Pasaron ocho pruebas. WASAPI en silencio registró tres vaciados forzados y otro tras 36,05 ms.
 
 El ejemplo 64509e1b6 de Portable DSP rc.5 procesó 30 s por capacidad a 48 kHz en WASAPI silencioso. Con 30 ms la cola se vació tras esperas de 52,89 y 35,93 ms. Con 60 ms no se vació, pero un servicio duró 12,20 ms. Diez pruebas superadas.
+
+El ejemplo 53538717a de Portable DSP rc.5 alternó tres pares de 30 s en WASAPI silencioso a 48 kHz. Con 30 ms hubo 3, 1 y 11 colas vacías, con 60 ms ninguna. El DSP superó la duración del paquete una vez por ajuste. Doce pruebas superadas.

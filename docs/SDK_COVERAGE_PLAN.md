@@ -3907,3 +3907,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Continuous feedback](../examples/sdk/effects-host/README.md#en) separates waits, acquisition, DSP and release. One silent run per capacity, no DAW or audible dropout assessment.
 
 [Keys restart observations](../examples/sdk/keys-recovery/README.md#startup) bracket Start and the first event wait in the independent 0.26.0-rc.1 consumer. One post-Start reading showed zero padding with 662 of 1440 stream frames elapsed. Silent timing evidence only. No SDK API or package change.
+
+[Alternating feedback runs](../examples/sdk/effects-host/README.md#en) check actual capacity and chronological order across six traces. No DAW deadline guarantee.

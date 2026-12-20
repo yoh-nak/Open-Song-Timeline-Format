@@ -3886,3 +3886,5 @@ Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 
 [反復音のブロック処理](../../../../examples/sdk/effects-host/README.md#ja)で512フレーム未満の端数を次回に引き継ぐ。再開時3回のピークは旧記録と一致。実DAWでの処理期限は未保証。
 
 [連続再生試験](../../../../examples/sdk/effects-host/README.md#ja)で通知待ち、取得、DSP、返却を分けて計測。容量ごとに無音で1回ずつ実施。実DAWと聴感上の音切れは未検証。
+
+[フィードバックディレイの交互試験](../../../../examples/sdk/effects-host/README.md#ja)で6件の実容量と測定順序を照合。実DAWの処理期限は未保証。

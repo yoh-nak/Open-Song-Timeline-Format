@@ -1,4 +1,13 @@
 {
+  "portableDspAlternatingFeedback": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "53538717a762101a1144fd2041ac420910f81062",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. Three alternating pairs, 8927 and 8924 packets, 15 and 0 empty observations, one DSP overrun each. Twelve tests passed.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python -B alternate.py --check alternating then instrument thread CPU time separately from elapsed DSP time."
+  },
   "pitchNodeReplay": {
     "branch": "develop",
     "verifiedCommit": "d4144c6574e9f8f103f587507336c3a424adb355",

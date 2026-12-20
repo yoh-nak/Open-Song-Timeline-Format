@@ -850,3 +850,5 @@ Portable DSP rc.5 example f765dce08 verified six stereo feedback returns at 44.1
 Portable DSP rc.5 example 43d23aace matched per-frame feedback bitwise at 44.1/48 kHz. At 48 kHz the median for five seconds of delay fell from 3395.9 to 818.5 µs. Eight trace tests passed. Silent WASAPI had three forced empty queues and one unforced after 36.05 ms.
 
 Portable DSP rc.5 example 64509e1b6 ran uninterrupted feedback for 30 s per capacity at 48 kHz in silent WASAPI. At 30 ms two empty queues followed waits of 52.89 and 35.93 ms. At 60 ms none emptied but one service took 12.20 ms. Ten tests passed.
+
+Portable DSP rc.5 example 53538717a alternated three pairs of silent 30 s WASAPI runs at 48 kHz. Empty counts were 3, 1, 11 at 30 ms and zero throughout at 60 ms. DSP exceeded packet duration once per setting. Twelve tests passed.
