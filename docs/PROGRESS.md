@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 8d8762091 · 鼻音中央の音量変化
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-release の20条件中11条件で鼻音内部のみ変化。同音の /n/ の冒頭と中央の差は3.981→1.174、4.105→1.280 dB。76→77の両鼻音・両設定で全体と差分・7分割のPCMが一致。22組未聴。C空き不足のためEで実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_release.py NEW_DIR` の /i/ 冒頭10 msを持続部と比較。77のcompact-unroundedと80のextendedでは冒頭が約8 dB弱く、倍音別に調査する。
+
 ### 2026-12-21 · develop · 9f45f756f · 高音の /a/ と先行鼻音
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--upper-nasal-link の16条件を比較。76→76の /m/ 前で落差が8.774→4.992、8.767→4.990 dB。76の全12条件で末尾の音量と指定基音の投影振幅が増加。67の4条件はPCM不変。76→64の両設定・両鼻音で全体・差分・分割が一致。境界値試験済み。24組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_nasal.py NEW_DIR` の同音で補正終了後の鼻音から /i/ への音量変化と小幅上行を測る。

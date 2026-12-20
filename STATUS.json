@@ -1,4 +1,12 @@
 {
+  "singingNasalRelease": {
+    "branch": "develop",
+    "verifiedSource": "8d87620916226c2f0048e1da750e1944f848b319",
+    "scope": "examples/sdk/offline-singing/continuous.py --nasal-release, check_nasal_release.py, reference example 0.2",
+    "verified": "Windows Python 3.12.14. 20 paired cases, 11 changed within the nasal with identical sample signs and checkpoints. Both singers and both nasals at MIDI 76 to 77 matched full, incremental and seven-piece PCM. 22 matched listening pairs checked.",
+    "limits": "Listening pending. No external DAW, real-time or new language coverage. C full, E staging.",
+    "next": "Measure high /i/ onset resonance across singers, especially at MIDI 77 and 80. Compare harmonics with the steady vowel before further envelope work."
+  },
   "singingUpperNasal": {
     "branch": "develop",
     "verifiedSource": "9f45f756f0be64ddafc3439abe3da7f8d85ad312",
