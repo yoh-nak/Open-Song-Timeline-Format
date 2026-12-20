@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[混在言語と配役変更 · Mixed languages and singer changes · Idiomas y cantantes · 多语言与歌手切换](variants-transfer.md)
+
 [歌唱契約と保存音声の再生 · Singing transfer and stored playback · Intercambio vocal y reproducción · 歌声交换与回放](transfer.md)
 
 [三声の子音の聴き比べ · Three-voice attacks · Ataques a tres voces · 三声部辅音试听](trio_attacks.py)

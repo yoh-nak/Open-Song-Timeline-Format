@@ -1,4 +1,4 @@
-"""Build an offline-singing/0.1 exchange fixture from an existing two-voice score."""
+"""Build a two-voice exchange fixture with one or two confirmed casts."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -19,18 +19,14 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode()
 
 
-def build(path):
-    score = json.loads((HERE / "phrase.ostf").read_bytes())
+def build(path, mixed=False):
+    score = json.loads((HERE / ("mixed.ostf" if mixed else "phrase.ostf")).read_bytes())
     for track in score["tracks"]:
         clip = track["clips"][0]
         # End the fourth vowel a quarter beat early. Keep the last attack fixed.
         clip["notes"][3]["duration"] -= 240
         clip["vocalPerformances"][0]["phonemeEvents"][-2]["duration"] -= 240
     source = encode(score)
-    engine = HERE / "tone.py"
-    contract = dict(profile="singing-transfer/1", scoreSha256=digest(source),
-                    engine=dict(id="tone", version="1", sha256=digest(engine.read_bytes())),
-                    voicebank=None, model=None, voices=[])
     assets = []
     files = {"score.ostf": source}
 
@@ -39,17 +35,15 @@ def build(path):
         assets.append(dict(id=key, path=name, purpose=purpose, mediaType=media,
                            sizeBytes=len(data), sha256=digest(data)))
 
-    with TemporaryDirectory() as tmp:
-        dest = Path(tmp) / "dry"
-        results = run(source, dest, [sys.executable, str(engine)])
-        for i, (job, report, raw) in enumerate(results):
-            if report["diagnostics"]:
-                raise ValueError(report["diagnostics"])
-            key = job["voice"]["id"]
-            data = (dest / f"{i}.wav").read_bytes()
-            add(key, f"assets/{key}.wav", data, "audioSource", "audio/wav")
-            contract["voices"].append(dict(request=job, assetId=key, wavSha256=digest(data),
-                                           pcmSha256=digest(raw), diagnostics=report["diagnostics"]))
+    if mixed:
+        from singer_variants import variants
+        contract = variants(source, add)
+    else:
+        engine = HERE / "tone.py"
+        contract = dict(profile="singing-transfer/1", scoreSha256=digest(source),
+                        engine=dict(id="tone", version="1", sha256=digest(engine.read_bytes())),
+                        voicebank=None, model=None, voices=[])
+        tone_stems(source, engine, add, contract)
     add("transfer", "assets/transfer.json", encode(contract), "other", "application/json")
     manifest = dict(packageFormat="OSTFP", packageVersion="2.0.0", projectId="singing-transfer",
                     title="Two voices with a rest", documents=[], bindings=[], assets=assets,
@@ -62,5 +56,21 @@ def build(path):
     return digest(path.read_bytes())
 
 
+def tone_stems(source, engine, add, contract):
+    with TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "dry"
+        results = run(source, dest, [sys.executable, str(engine)])
+        for i, (job, report, raw) in enumerate(results):
+            if report["diagnostics"]:
+                raise ValueError(report["diagnostics"])
+            key = job["voice"]["id"]
+            data = (dest / f"{i}.wav").read_bytes()
+            add(key, f"assets/{key}.wav", data, "audioSource", "audio/wav")
+            contract["voices"].append(dict(request=job, assetId=key, wavSha256=digest(data),
+                                           pcmSha256=digest(raw), diagnostics=report["diagnostics"]))
+
+
 if __name__ == "__main__":
-    print(build(Path(sys.argv[1])))
+    if sys.argv[2:] not in ([], ["--mixed"]):
+        raise SystemExit("make_transfer.py OUTPUT.ostfp [--mixed]")
+    print(build(Path(sys.argv[1]), mixed=bool(sys.argv[2:])))

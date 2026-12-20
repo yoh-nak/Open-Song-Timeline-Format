@@ -1,5 +1,7 @@
 # singing-transfer/1 · OSTFP 2.0.0 · OSTF 6.0.0
 
+[混在言語と配役変更 · Mixed languages and singer changes · Idiomas y cantantes · 多语言与歌手切换](variants-transfer.md)
+
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted translations
 
 [Offline I/O](README.md) · [Python sender](make_transfer.py) · [Node receiver](receive_transfer.mjs) · [Package tests](check_transfer.py) · [Engine tests](check_transfer.mjs) · [Input](phrase.ostf)

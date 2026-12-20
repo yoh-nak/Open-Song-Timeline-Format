@@ -60,35 +60,43 @@ function verifyScore(score, j, voice) {
   assert.deepEqual(j.pcm, {startFrame:21000, frameCount:231000, rateHz:48000, channels:1, format:"s16le"});
 }
 
-export async function receive(bytes, trustedHash) {
+export async function readTransfer(bytes, trustedHash, profile) {
   assert.equal(hash(bytes), trustedHash, "unconfirmed project");
   const project = await openProject(bytes, limits);
   const read = path => Buffer.from(project.readMember(path).copyBytes());
   const manifest = JSON.parse(read("manifest.json"));
   const score = read("score.ostf"), data = JSON.parse(score);
   const transfer = JSON.parse(read("assets/transfer.json"));
-  assert.equal(transfer.profile, "singing-transfer/1");
+  assert.equal(transfer.profile, profile);
   assert.equal(transfer.scoreSha256, hash(score));
   assert.equal(transfer.voices.length, 2);
   assert.equal(data.lyrics.voices.length, 2);
-  const stems = transfer.voices.map(({request:j, assetId, wavSha256, pcmSha256, diagnostics}, i) => {
+  for (const [i,{request:j}] of transfer.voices.entries()) {
     assert.equal(j.sourceSha256, hash(score));
     verifyScore(data, j, data.lyrics.voices[i]);
+  }
+  function stem(j, {assetId, wavSha256, pcmSha256, diagnostics}, key, tail) {
     assert.deepEqual(diagnostics, []);
-    assert.equal(assetId, j.voice.id);
+    assert.equal(assetId, key);
     const asset = manifest.assets.find(a => a.id === assetId);
     assert.equal(asset.purpose, "audioSource");
     assert.equal(asset.mediaType, "audio/wav");
     const wav = read(asset.path), raw = wav.subarray(44);
     assert.equal(hash(wav), wavSha256);
     assert.equal(hash(raw), pcmSha256);
-    assert.equal(raw.length, 2*j.pcm.frameCount);
+    assert.equal(raw.length, 2*(j.pcm.frameCount+tail));
     assert.equal(wav.toString("latin1",0,4), "RIFF");
     assert.equal(wav.readUInt32LE(4), wav.length-8);
     assert.equal(wav.toString("hex",8,40), "57415645666d7420100000000100010080bb0000007701000200100064617461");
     assert.equal(wav.readUInt32LE(40), raw.length);
     return {j, wav, raw};
-  });
+  }
+  return {transfer, stem};
+}
+
+export async function receive(bytes, trustedHash) {
+  const {transfer, stem} = await readTransfer(bytes, trustedHash, "singing-transfer/1");
+  const stems = transfer.voices.map(v => stem(v.request, v, v.request.voice.id, 0));
   return {transfer, stems};
 }
 
