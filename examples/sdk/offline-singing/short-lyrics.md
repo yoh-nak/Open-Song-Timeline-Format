@@ -81,6 +81,8 @@ python examples/sdk/offline-singing/check_step_i_entry.py step-entry
 python examples/sdk/offline-singing/check_falling_vowel_entry.py vowel-lines
 python examples/sdk/offline-singing/check_restart_host.py restart-match
 python examples/sdk/offline-singing/check_restart_contour.py vowel-contour
+python examples/sdk/offline-singing/check_restart_batch.py duet-restarts
+python examples/sdk/offline-singing/restart_host.py batch duet-restarts/duet.ostf duet-restarts/extended-base duet-output --contour --target voice.lead lead.12.p1 duet-restarts/lead.12.p1.ostf duet-restarts/extended-lead.12.p1 --target voice.lower lower.14.p1 duet-restarts/lower.14.p1.ostf duet-restarts/extended-lower.14.p1
 python examples/sdk/offline-singing/restart_host.py apply --contour vowel-contour/extended-68-dry.ostf vowel-contour/extended-68-joined.ostf vowel-contour/extended-68-dry vowel-contour/extended-68-joined contour-output voice.lower lower.12.p1
 python examples/sdk/offline-singing/restart_host.py prepare restart-match/extended-ea-base.ostf comparison.ostf voice.lower lower.12.p1
 python examples/sdk/offline-singing/restart_host.py apply restart-match/extended-ea-base.ostf restart-match/extended-ea-joined.ostf restart-match/extended-ea-base restart-match/extended-ea-joined matched voice.lower lower.12.p1
@@ -761,7 +763,18 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 25–50 | +1.249 → +0.073 | +1.730 → +0.050 |
 | 50–90 | +0.262 → +0.039 | +0.588 → +0.152 |
 
+[ね a · さ y](check_restart_batch.py) · [restart_host.py](restart_host.py) `batch SCORE DRY_DIR OUTPUT [--contour] --target VOICE EVENT REFERENCE JOINED_DIR …` · `duet-restarts/levels.json` · `duet-restarts/compare.html` · `duet-restarts/focus/compare.html`
+
+| IPA · 48 kHz | frame | compact-unrounded · Δ RMS (dB) | extended · Δ RMS (dB) |
+|---|---:|---:|---:|
+| lead.12.p1 | 183735 | +2.037 → +0.176 | +2.037 → +0.176 |
+| lead.14.p1 | 201735 | -1.753 → -1.343 | -1.753 → -1.343 |
+| lower.12.p1 | 181935 | +1.223 → +0.061 | +1.889 → +0.103 |
+| lower.14.p1 | 201735 | +0.808 → +0.275 | +2.200 → +0.244 |
+
 ## ja
+
+主旋律と下声で各2箇所を指定した例。表は発音開始フレームと連続音との差（10〜25 ms、処理前→後）。列は下声の設定で、主旋律は共通。各 --target に、元スコアのその休符だけを詰めた比較スコアと同一エンジンの合成結果を渡す。上の短いコマンド例は2箇所を選択。重複・不一致は出力前に拒否。restart.json の changes に声部別の処理範囲と参照情報を記録する。全体4組と同時発音の抜粋4組は未聴。
 
 表は18.75 ms休符後と連続音の差（従来→延長あり）。100 msを超える母音で、10〜25 msと25〜50 msの両方が強い場合に最大2.4 dB減衰。3区間のどれかで差が拡大するときは調整を弱めるか従来処理に戻す。途中再開には母音冒頭90 msの両音声と元の母音長を使う。54条件中19条件で延長、35条件はPCM不変。10〜25 msの平均絶対差0.396→0.108 dB。二声と下声の計4組と抜粋4組未聴。
 
@@ -907,6 +920,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Two events per voice. The table gives start frames and signed 10–25 ms differences from joined takes, before → after. Columns vary the lower voice only. Repeat --target with a separate comparison score closing only that gap and its matching same-engine render. The shorter CLI example selects two events. Duplicate or mismatched inputs fail before output. restart.json records windows and reference bindings in changes. Four full pairs and four simultaneous excerpts unrated.
+
 Signed difference from a joined take after an 18.75 ms gap, standard → extended. For vowels over 100 ms with excess in both 10–25 and 25–50 ms, attenuate by up to 2.4 dB. Reduce the adjustment or revert if any measured window worsens. Resume with both 90 ms onsets and the original vowel duration. Extended in 19 of 54 probes, 35 identical PCM. Mean absolute 10–25 ms difference 0.396 → 0.108 dB. Four full pairs and four excerpts unrated.
 
 Signed lower-stem difference from a joined take, before → after. prepare writes a new comparison score extending the preceding note and final vowel across a gap under 30 ms. Render both files with the same engine. Pass their exact files and trusted receipts to apply. The example uses the pre-rendered test pair. For unbent IPA vowels in one phrase, target 95% of the 10–25 ms energy difference, capped at ±0.6 dB. In 36 isolated probes mean absolute difference fell from 0.589 to 0.301 dB, maximum residual 1.608 dB. Four full pairs and four excerpts unrated.
@@ -1051,6 +1066,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Dos entradas por voz. La tabla indica el inicio en muestras y la diferencia de 10 a 25 ms frente a la toma ligada, antes → después. Solo cambia la voz inferior entre columnas. Repite --target con una copia que cierre solo esa pausa y su síntesis con el mismo motor. El comando abreviado selecciona dos entradas. Se rechazan duplicados y discrepancias antes de escribir. changes en restart.json registra intervalos y referencias. Cuatro pares y cuatro extractos simultáneos sin evaluar.
+
 Diferencia frente a la toma ligada tras 18,75 ms de pausa, normal → extendida. En vocales de más de 100 ms con exceso entre 10–25 y 25–50 ms se atenúan hasta 2,4 dB. Si empeora alguna ventana se reduce o se descarta el ajuste. Para reanudar se usan ambos inicios de 90 ms y la duración original. Se extendieron 19 de 54 pruebas y 35 conservaron el PCM. Diferencia absoluta media de 10–25 ms de 0,396 a 0,108 dB. Cuatro pares y cuatro extractos sin evaluar.
 
 Diferencia de la voz inferior frente a la toma ligada, antes → después. prepare crea una copia que prolonga la nota y vocal anteriores sobre una pausa inferior a 30 ms. Sintetiza ambos archivos con el mismo motor y entrega los archivos exactos y resultados fiables a apply. El ejemplo usa el par de prueba ya sintetizado. Para vocales IPA sin curvas en una frase, se intenta compensar el 95 % de la diferencia de energía entre 10 y 25 ms con límite ±0,6 dB. En 36 pruebas la diferencia absoluta media pasó de 0,589 a 0,301 dB, máximo residual 1,608 dB. Cuatro pares y cuatro extractos sin evaluar.
@@ -1194,6 +1211,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+每个声部各选两处。表中为起始帧及相对连唱的电平差（10–25 ms，处理前→后）。两列仅更换低声部。每个 --target 分别使用只填补该处停顿的对照文件及同一引擎的合成结果。简短命令示例选两处。写入前拒绝重复或不匹配的输入。restart.json 的 changes 记录各声部的调整区间和参照信息。4 组完整音频和 4 组同时起音片段尚未听评。
 
 表中为停顿 18.75 ms 后相对连唱的电平差，标准→延长。元音长于 100 ms 且 10–25 和 25–50 ms 均偏强时，最多衰减 2.4 dB。若任一时间窗差距扩大则减弱或放弃延长。恢复时需两份元音开头 90 ms 的音频及原始元音时长。54 项中 19 项延长，35 项 PCM 不变。10–25 ms 平均绝对差从 0.396 降至 0.108 dB。4 组完整音频与 4 组片段尚未听评。
 

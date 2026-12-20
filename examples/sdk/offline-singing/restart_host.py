@@ -143,39 +143,60 @@ def match_contour(pcm, reference, pos, duration):
     return base,metrics
 
 
-def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=False):
+def _verified(data, folder):
+    requests, expansions = _project_score(data)
+    for i,r in enumerate(requests):
+        job,pcm,_ = previous(folder,i)
+        check,_ = _plan_voice(r,job["capabilities"],{},{},expansions,False,False)
+        if _wire(check) != _wire(job) or job["unsupported"]:
+            raise ValueError("stale or unsupported render")
+        yield job,pcm
+
+
+def _adjust(source, originals, voice_id, event_id, reference, joined, contour):
     expected, edge = joined_score(source,voice_id,event_id)
     if _wire(json.loads(reference)) != expected:
         raise ValueError("reference must differ only by closing the selected gap")
-    def verified(data, folder):
-        requests, expansions = _project_score(data)
-        for i,r in enumerate(requests):
-            job,pcm,_ = previous(folder,i)
-            check,_ = _plan_voice(r,job["capabilities"],{},{},expansions,False,False)
-            if _wire(check) != _wire(job) or job["unsupported"]:
-                raise ValueError("stale or unsupported render")
-            yield job,pcm
-    results = []
-    for (job,x),(ref,y) in zip(verified(source,dry),verified(reference,joined),strict=True):
+    selected = None
+    for i,((job,x),(ref,y)) in enumerate(zip(originals,_verified(reference,joined),strict=True)):
         if job["pcm"] != ref["pcm"] or job["capabilities"] != ref["capabilities"]:
             raise ValueError("engine or PCM layout changed")
-        if job["voice"]["id"] == voice_id:
-            pos = edge-job["pcm"]["startFrame"]
-            if contour:
-                event, = [e for e in job["phonemes"] if e["id"] == event_id]
-                z,report = match_contour(x,y,pos,event["endFrame"]-edge)
-            else:
-                z,report = match(x,y,pos)
-            end = edge+report.get("contour",{}).get("endOffsetFrames",1200)
-            report.update(voiceId=voice_id,eventId=event_id,startFrame=edge+480,endFrame=end,
-                          dryRequest=job["requestId"],joinedRequest=ref["requestId"],
-                          dryPcm=digest(x),joinedPcm=digest(y))
+        if job["voice"]["id"] != voice_id:
+            continue
+        pos = edge-job["pcm"]["startFrame"]
+        if contour:
+            event, = [e for e in job["phonemes"] if e["id"] == event_id]
+            z,report = match_contour(x,y,pos,event["endFrame"]-edge)
         else:
-            z = x
-        results.append((job,None,z))
+            z,report = match(x,y,pos)
+        end = edge+report.get("contour",{}).get("endOffsetFrames",1200)
+        report.update(voiceId=voice_id,eventId=event_id,startFrame=edge+480,endFrame=end,
+                      dryRequest=job["requestId"],joinedRequest=ref["requestId"],
+                      dryPcm=digest(x),joinedPcm=digest(y),referenceSha256=digest(reference))
+        a,b = 2*(pos+480),2*(end-job["pcm"]["startFrame"])
+        selected = i,a,b,z[a:b],report
+    if selected is None:
+        raise ValueError("unknown voice")
+    return selected
+
+
+def _write(source, originals, edits, dest, *, single=False):
+    # Always measure from the dry take. Merge only the verified windows,
+    # allowing simultaneous edits on different voices.
+    stems = [bytearray(x) for _,x in originals]
+    previous_end = [0]*len(stems)
+    rows = []
+    for i,a,b,patch,row in sorted(edits,key=lambda e:(e[0],e[1])):
+        if not previous_end[i] <= a < b <= len(stems[i]) or len(patch) != b-a:
+            raise ValueError("overlapping or invalid restart windows")
+        stems[i][a:b] = patch
+        previous_end[i] = b
+        rows.append(row)
+    report = rows[0] if single else dict(changes=rows)
+    results = [(job,None,pcm) for (job,_),pcm in zip(originals,stems,strict=True)]
     layout = _mix_plan([(None,j) for j,_,_ in results])
     mix = _mix_pcm(layout,results)
-    report.update(sourceSha256=digest(source),referenceSha256=digest(reference),pcm=layout["pcm"],
+    report.update(sourceSha256=digest(source),pcm=layout["pcm"],
                   stemPcmSha256=[digest(v) for _,_,v in results],mixPcmSha256=digest(mix))
     dest.mkdir(parents=True,exist_ok=False)
     for i,(_,_,v) in enumerate(results):
@@ -183,6 +204,26 @@ def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=F
     save(dest/"mix.wav",mix)
     (dest/"restart.json").write_bytes(_wire(report))
     return report
+
+
+def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=False):
+    originals = list(_verified(source,dry))
+    edit = _adjust(source,originals,voice_id,event_id,reference,joined,contour)
+    return _write(source,originals,[edit],dest,single=True)
+
+
+def batch(source, dry, dest, targets, *, contour=False):
+    """Each (voice, event, reference bytes, directory) closes just one gap."""
+    originals = list(_verified(source,dry))
+    seen, edits = set(), []
+    for voice,event,reference,folder in targets:
+        if (voice,event) in seen:
+            raise ValueError("duplicate restart target")
+        seen.add((voice,event))
+        edits.append(_adjust(source,originals,voice,event,reference,folder,contour))
+    if not edits:
+        raise ValueError("select at least one restart")
+    return _write(source,originals,edits,dest)
 
 
 if __name__ == "__main__":
@@ -199,11 +240,20 @@ if __name__ == "__main__":
                 action.add_argument(name,type=Path)
         action.add_argument("voice")
         action.add_argument("event")
+    group = actions.add_parser("batch",help="match multiple independent references")
+    for name in ("score","dry","output"):
+        group.add_argument(name,type=Path)
+    group.add_argument("--contour",action="store_true")
+    group.add_argument("--target",nargs=4,action="append",required=True,
+                       metavar=("VOICE","EVENT","REFERENCE","JOINED"))
     args = parser.parse_args()
     source = args.score.read_bytes()
     if args.action == "prepare":
         comparison,_ = joined_score(source,args.voice,args.event)
         with args.reference.open("xb") as stream:
             stream.write(comparison)
+    elif args.action == "batch":
+        targets = ((v,e,Path(r).read_bytes(),Path(j)) for v,e,r,j in args.target)
+        batch(source,args.dry,args.output,targets,contour=args.contour)
     else:
         apply(source,args.reference.read_bytes(),args.dry,args.joined,args.output,args.voice,args.event,contour=args.contour)
