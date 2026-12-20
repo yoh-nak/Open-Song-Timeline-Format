@@ -1,4 +1,12 @@
 {
+  "singingPickupMi": {
+    "branch": "develop",
+    "verifiedSource": "9eb79c985acb09ab9edd63909c7c16d53caad86a",
+    "scope": "examples/sdk/offline-singing/continuous.py --pickup-mi and check_pickup_mi.py, optional offline-singing/0.2 reference engine",
+    "verified": "Windows Python 3.12.14. Morning Sea, rested Mira lead /m/ RMS rise 6.60 to 4.75 dB. Both lower profiles byte identical. Four-piece resume, aligned mix, old capabilities rejected. Two full and two focus pairs.",
+    "limits": "Unrated. No real DAW, live or general language tests. C space limited, E staging.",
+    "next": "Sweep note pitch and rest length around the 100 ms pickup boundary."
+  },
   "singingSettledRelease": {
     "branch": "develop",
     "verifiedSource": "e3ff9b47050c1899e84b9b6d1d8a3a553558bdcf",
