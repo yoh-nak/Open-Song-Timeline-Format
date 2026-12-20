@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · 6a1a334b1 · [Nasal glide](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 descending pitch control. 1 tickの休符を挟む二声を検証。既定音声・SDK・仕様は変更なし。
+
 2026-12-20 · 0fdb8007f · [One-tick gap](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 gain continuity at nasal onsets. 短い休符の無音と再開を検証。既定音声・SDK・仕様の変更なし。
 
 2026-12-20 · e43b9bde7 · [Wind and path](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example combining existing close-vowel options. 混在歌詞と歌手変更の再合成例。SDK・仕様・既定音声の変更なし。

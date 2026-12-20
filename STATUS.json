@@ -1,4 +1,12 @@
 {
+  "singingMiGlide": {
+    "branch": "develop",
+    "verifiedSource": "6a1a334b183d3cef34f3490067d801ecf32ec399",
+    "scope": "examples/sdk/offline-singing/continuous.py --gap-nasal-glide, opt-in offline-singing/0.2 reference engine only.",
+    "verified": "Windows Python 3.12.14 check_mi_glide.py. F5 to A4 across one silent tick in two profiles, phase and PCM peaks, two partial edits vs fresh, unchanged lower PCM and four matched pairs. 80 exploratory prior-vowel probes, 648 offset controls including curve exclusions. Invalid CLI rejected.",
+    "limits": "Full duet comparison used /o/ into /mi/. No subjective, third-party DAW or realtime validation. C: full. E: staging against e8cd93afb.",
+    "next": "Check the inverse ascent into /ni/ where retaining power alone can suppress the nasal."
+  },
   "singingMiGap": {
     "branch": "develop",
     "verifiedSource": "0fdb8007fbdd13558b3e64ed3b3e373a991b960a",

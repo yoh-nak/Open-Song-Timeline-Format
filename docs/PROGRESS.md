@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 6a1a334b1 · 短い休符を挟む下行
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) の /o/ から /mi/ で音高移行を拡張。上行や狭い下行にも適用した試作は一部で連続歌唱との音量差を拡大したため、4半音超12半音以内の下行に限定。Windows Python 3.12.14、2歌手で鼻音の音量差が2.02・1.96 dBから各0.16 dBに縮小。無音24サンプル、再開位相と周波数ピーク、差分合成2件、匿名比較4組を確認。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mi_glide.py NEW_DIR` を基に上行の /ni/ を測定する。
+
 ### 2026-12-20 · develop · 0fdb8007f · 短い休符と鼻音の声量
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で同一フレーズ内の短い休符の前後にゲイン調整の値を引き継ぐ。Windows Python 3.12.14 で1 tickの隙間による /m/ のRMS差は Extended 2.00→0.33 dB、Compact 3.64→0.26 dB。無音24サンプル、再開時の位相と波形、差分合成2件と新規合成の一致、比較4組を確認。追加36条件で /m/・/n/・/s/ を検証。聴感は未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mi_gap.py NEW_DIR` から前の母音と音程を変え、弱い声の後に過補正がないか確認する。
