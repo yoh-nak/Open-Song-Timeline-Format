@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 739bf9058 · [Rest-length sweep](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional reference engine gain ramp. Requires --pickup-mi. Separate capability identity, unchanged default, checkpoint layout, protocol and SDK API.
+
 2026-12-21 · 9eb79c985 · [Rested /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. Uses the existing rest checkpoint and a distinct capability identity. No SDK API, protocol, checkpoint layout or default output change.
 
 2026-12-21 · e3ff9b470 · [Settled pitch release](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. Requires --breath-tail. Linear cents curves only. No SDK API, protocol, checkpoint layout or default output change.

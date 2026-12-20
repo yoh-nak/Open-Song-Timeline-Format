@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 739bf9058 · /mi/ の休符長と音量
+
+[実測表と手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定×7音高×7休符長の内部比較で、4799→4800フレーム間の /m/ 前半RMS最大差が1.8661→0.000006 dB未満。別途4750フレーム休符のスコアで主旋律の前後半差6.60→4.76 dB。下声と母音は不変、4分割再開とミックス一致。全体・抜粋各2組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_pickup_ramp.py nasal-pickup NEW_DIR` の音高別出力でMIDI 76の /m/ と /i/ の音量差を調べる。
+
 ### 2026-12-21 · develop · 9eb79c985 · 休符後の /mi/ の立ち上がり
 
 [実測と比較手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。「朝の海」約222 ms休符後の主旋律 /m/ の前後半差は6.60→4.75 dB。下声2設定、休符、次の /i/ と状態は不変。子音開始後60 msの母音内からの周期推定は3条件で偏差0.39セント未満。4分割再開と二声ミックス一致、旧能力での再開は拒否。全体2組と抜粋2組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_pickup_mi.py phrase-release NEW_DIR` の入力で音高と100 ms前後の休符長を変え、補正量の連続性を確認する。

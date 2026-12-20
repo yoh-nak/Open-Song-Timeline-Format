@@ -1,4 +1,12 @@
 {
+  "singingPickupRamp": {
+    "branch": "develop",
+    "verifiedSource": "739bf9058bdc1e652b9ddc8754e0aacdae09d5b4",
+    "scope": "examples/sdk/offline-singing/continuous.py --smooth-pickup-mi and check_pickup_ramp.py, optional offline-singing/0.2 example",
+    "verified": "Windows Python 3.12.14. 98 internal frame probes, 2 profiles, 7 pitches. Peak early RMS step at 4799 to 4800 frames reduced from 1.8661 to below 0.000006 dB. Separate 4750-frame rest score, two voices, 4-part resume parity, unchanged vowel and lower PCM.",
+    "limits": "Two full pairs and two excerpts unrated. No real DAW or live tests. E staging due to C space.",
+    "next": "Measure the m-to-i transition across pitch, including the weak onset at MIDI 76."
+  },
   "singingPickupMi": {
     "branch": "develop",
     "verifiedSource": "9eb79c985acb09ab9edd63909c7c16d53caad86a",
