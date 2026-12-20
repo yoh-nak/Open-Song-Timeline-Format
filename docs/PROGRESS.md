@@ -18869,4 +18869,8 @@ origin/develop で f72704f5b14af14d9edcc138ba96605a08e045ed を確認。tools/re
 
 origin/develop で 5c0e0eaa917386149d37865720b3c3d1d7c67d34 を確認。instrument-dsp-0.26.0-rc.1-5c0e0eaa9173.zip（105384 bytes、SHA-256 7eb4147a197077413ed9d02bbaf76bac73cfda30b51b35d9d377253fdf65c4f1）を作成し 41 メンバーと参照先を検査。空の場所へ展開した ZIP のみから Windows x64 MSVC 2022 で両実行ファイルをビルド。状態とイベントの照合、左右誤差 0、拒否 9 例、state_tests、minimal_host を確認。候補と証拠を保持、削除 0 bytes。公開は明示承認待ち。
 
+### 2026-12-20 · develop · Keys 0.26.0-rc.1 公開後の検証
+
+[プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.26.0-rc.1) を承認済みコミット 5c0e0eaa917386149d37865720b3c3d1d7c67d34 から公開。[公開記録](releases/receipts/Keys-0.26.0-rc.1.json) の ZIP を認証なしで取得し、105384 バイト、SHA-256、内部チェックサムと 41 メンバーを確認。空の場所へ展開した公開物だけで保存・復元を再ビルド。48 kHz 左右 72000 フレームで最大・RMS 誤差 0。拒否試験 9 件、状態テストと最小例も成功。実 DAW と他 OS は未検証。次は continuous_host.exe 48000 64 32 で期限超過を追跡する。
+
 承認後にaeb999e4eからPortable DSP 2026.12.20-rc.3をプレリリース公開した。Windowsで公開ZIPを検証し、リバーブのC試験18件と関連試験6件が通過した。ライブメーターの単体測定で81920回中56回がブロックの再生時間を超えた。実DAWは未検証。

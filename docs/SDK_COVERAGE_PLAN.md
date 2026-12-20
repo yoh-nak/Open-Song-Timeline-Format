@@ -3795,4 +3795,6 @@ Portable DSP 2026.12.20-rc.1 adds offline Room and Plate in both directions thro
 
 [State exchange and playback evidence](../sdk/instrument-dsp/STATE_TRANSFER.ja.md) covers the standalone C++17 Keys 0.26.0-rc.1 source only. Identity and state readback precede activation. [Independent consumer](../sdk/instrument-dsp/restore_consumer.cpp) and [writer](../sdk/instrument-dsp/save_host.cpp) use distinct local adapters. The fixture validates offline output, not arbitrary native plug-in state or DAW support. Windows shared audio overruns remain. No OSTF schema or TypeScript/Python API change. Existing SDK diagrams still describe the same exported surfaces.
 
+[Keys 0.26.0-rc.1 public verification](releases/receipts/Keys-0.26.0-rc.1.json) covers the independent Windows x64 source consumer, offline audio equivalence and rejection controls. Real-time deadline guarantees and commercial DAW coverage remain open.
+
 Portable DSP C ABI 1 offline-reverb-v1 replays six 48 kHz plans from 641dae018. The separate C++ gain and meter probes do not guarantee deadlines. Fixed selection and live history use portable-dsp.loudness/1 at 44100 and 48000 Hz.

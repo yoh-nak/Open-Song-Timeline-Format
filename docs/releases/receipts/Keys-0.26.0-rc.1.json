@@ -1,0 +1,27 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.26.0-rc.1",
+  "tag": "instrument-dsp-v0.26.0-rc.1",
+  "sourceCommit": "5c0e0eaa917386149d37865720b3c3d1d7c67d34",
+  "releaseId": 489691102,
+  "publishedAt": "2026-12-20T04:03:54Z",
+  "status": "published-prerelease-verified",
+  "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.26.0-rc.1",
+  "download": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.26.0-rc.1/instrument-dsp-0.26.0-rc.1-5c0e0eaa9173.zip",
+  "file": "instrument-dsp-0.26.0-rc.1-5c0e0eaa9173.zip",
+  "byteLength": 105384,
+  "sha256": "7eb4147a197077413ed9d02bbaf76bac73cfda30b51b35d9d377253fdf65c4f1",
+  "environment": "Windows 11 x64 22621.4317, Visual Studio 2022 x64 C++17 /O2, Python 3.12",
+  "verification": "Public unauthenticated download. Tag target, size, archive SHA-256, 41 ZIP members, internal checksums, SOURCE.json and local links checked. Fresh extraction, separate writer and consumer processes. Both stereo float32 renders matched exactly over 72000 frames at 48000 Hz.",
+  "audioSha256": "9afeb79270d927d68b0524fab4fab2f539535a566d970174e3c38dde79a2f376",
+  "commands": [
+    "cl /nologo /EHsc /std:c++17 /W4 /O2 save_host.cpp && save_host.exe",
+    "cl /nologo /EHsc /std:c++17 /W4 /O2 /DINSTRUMENT_KEYS_FAST_SINE restore_consumer.cpp && restore_consumer.exe",
+    "python verify_handoff.py",
+    "python check_rejections.py consumer/restore_consumer.exe",
+    "cl /nologo /EHsc /std:c++17 /W4 /O2 state_tests.cpp && state_tests.exe",
+    "cl /nologo /EHsc /std:c++17 /W4 /O2 minimal_host.cpp && minimal_host.exe"
+  ],
+  "limits": "Offline consumer and nine rejection controls. Commercial DAWs and other OSes unverified. Previous WASAPI tests had deadline overruns.",
+  "reclaimedBytes": 0
+}

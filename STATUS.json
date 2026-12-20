@@ -3891,7 +3891,9 @@
     "byteLength": 105384,
     "sha256": "7eb4147a197077413ed9d02bbaf76bac73cfda30b51b35d9d377253fdf65c4f1",
     "verification": "41 members and links, clean minimal consumer and state tests, separate writer and reader, identical audio and nine rejection controls passed",
-    "next": "Await explicit approval for this exact candidate before public release."
+    "status": "published-prerelease-verified",
+    "receipt": "docs/releases/receipts/Keys-0.26.0-rc.1.json",
+    "next": "Investigate real-time deadline misses independently of offline state compatibility."
   },
   "instrumentDSP025Candidate": {
     "version": "0.25.0-rc.1",
