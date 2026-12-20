@@ -78,6 +78,7 @@ python examples/sdk/offline-singing/check_linked_i_body.py phrase-balance
 python examples/sdk/offline-singing/check_velocity_host.py soft-notes
 python examples/sdk/offline-singing/check_gap_i_body.py soft-notes gap-rest
 python examples/sdk/offline-singing/check_step_i_entry.py step-entry
+python examples/sdk/offline-singing/check_falling_vowel_entry.py vowel-lines
 python examples/sdk/offline-singing/velocity_host.py soft-notes/extended-16.ostf soft-notes/extended-16-base soft-output
 ~~~
 
@@ -731,7 +732,18 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 50–90 | 0.646 → 0.189 | 0.381 → 0.219 |
 | 15–75 | 1.268 → 0.185 | 0.744 → 0.319 |
 
+[ɯ → a / o · −2](check_falling_vowel_entry.py) · `--falling-vowel-entry` + `--step-i-entry` · `fallingVowelEntry=true` · `-fallingvowel/1` · `vowel-lines/levels.json` · `vowel-lines/scan.json` · `vowel-lines/{a,o}/compare.html` · `vowel-lines/{a,o}/focus/compare.html`
+
+| ms | /a/ 160 · /o/ 120 BPM · n=4 · dB | 13 × 2 · n=26 · dB |
+|---|---:|---:|
+| 10–25 | 1.950 → 0.757 | 1.443 → 0.695 |
+| 25–50 | 1.361 → 0.388 | 1.011 → 0.299 |
+| 50–90 | 0.797 → 0.347 | 0.496 → 0.223 |
+| 15–75 | 1.317 → 0.357 | 0.945 → 0.307 |
+
 ## ja
+
+表は6.25 msの休符後と連続音の平均絶対音量差（オフ→オン）。全音下行で異なるIPA母音 a e i o u ɯ の間を移るときに、10〜98 msの範囲で膨らみを抑える。MIDI 69以上は変更しない。二声の下声4条件で相関から推定した音程の変化は最大0.12セント以内。独立区間26条件の10〜25 msで25条件は差が縮小、compact-unrounded の /e/ → /a/ は0.040→0.338 dBに拡大。対照10条件はPCM不変。nasal-core/7 で再開状態を再生成する。全体8組と抜粋8組は未聴。
 
 表は連続音と短い休符後の /i/ の平均絶対音量差（補正前→後）。120・160 BPMは二声の下声で6.25 ms休止、144 BPMは独立した短区間。全音上行で冒頭10 msを保ち、10〜25 msが50〜90 msより1.5 dB以上弱ければ補正しない。それ以外は最大1.85 dB抑え、98 msまでに戻す。nasal-core/6 で再開状態を再生成。ホストの弱音処理前。全体8組と600 msの抜粋8組は未聴。
 
@@ -871,6 +883,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Mean absolute level difference from connected vowels after a 6.25 ms rest, off → on. On a descending whole tone between distinct IPA vowels a e i o u ɯ, ease the swell within 10–98 ms below MIDI 69. Across four lower stems the correlation-based pitch estimate changed by at most 0.12 cents. At 10–25 ms, 25 of 26 isolated probes moved closer. Compact-unrounded /e/ → /a/ worsened from 0.040 to 0.338 dB. Ten controls retained identical PCM. Rebuild nasal-core/7 checkpoints. Eight full pairs and eight excerpts unrated.
+
 Mean absolute level difference between connected and restarted /i/, off → on. Lower voice with a 6.25 ms rest at 120 and 160 BPM, isolated probes at 144 BPM. A whole-tone rise preserves 10 ms and skips attenuation when 10–25 ms is at least 1.5 dB below 50–90 ms. Otherwise cut up to 1.85 dB, releasing by 98 ms. Rebuild nasal-core/6 checkpoints. Before host dynamics. Eight full pairs and eight 600 ms excerpts are unrated.
 
 Difference from connected /i/ before host attenuation, excluding 10 ms at both ends, off → on. For same-phrase gaps below 30 ms and rises over three semitones, use 10–45 ms of the first vowel to adjust by up to ±1.25 dB. Skip unsettled bends and targets with curves. Rebuild nasal-core/5 checkpoints. At 5 ms, 10 of 12 interval probes moved closer, two unchanged. Eight unrated pairs include host attenuation.
@@ -1009,6 +1023,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Diferencia absoluta media respecto al canto ligado tras 6,25 ms de pausa, sin y con ajuste. Al bajar un tono entre vocales IPA distintas a e i o u ɯ se suaviza el aumento entre 10 y 98 ms por debajo de MIDI 69. El tono estimado por correlación cambió como máximo 0,12 cents en cuatro voces inferiores. Entre 10 y 25 ms mejoraron 25 de 26 pruebas aisladas. En compact-unrounded /e/ → /a/ pasó de 0,040 a 0,338 dB. Diez controles sin cambios de PCM. Regenera estados nasal-core/7. Ocho pares completos y ocho extractos sin evaluar.
+
 Diferencia absoluta media de nivel entre /i/ ligada y reanudada, sin y con ajuste. Voz inferior con pausa de 6,25 ms a 120 y 160 BPM, pruebas aisladas a 144 BPM. Al subir un tono se conservan 10 ms. Si 10–25 ms queda al menos 1,5 dB por debajo de 50–90 ms no se atenúa. En los demás casos se reducen hasta 1,85 dB y se recupera el nivel antes de 98 ms. Regenera estados nasal-core/6. Antes de la dinámica del anfitrión. Ocho pares completos y ocho extractos de 600 ms sin evaluar.
 
 Diferencia frente a /i/ ligada antes de atenuar, sin los 10 ms de cada extremo, sin y con ajuste. En la misma frase, pausas menores de 30 ms y ascensos de más de tres semitonos permiten ajustar hasta ±1,25 dB usando los 10–45 ms de la primera vocal. Se excluyen curvas sin resolver o en la nota de destino. Regenera estados nasal-core/5. A 5 ms se redujo la diferencia en 10 de 12 pruebas, dos sin cambios. Ocho pares atenuados sin evaluar.
@@ -1146,6 +1162,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+表中为休止 6.25 ms 后与连唱的平均绝对电平差，关闭→开启。不同 IPA 元音 a e i o u ɯ 间下行全音且目标音低于 MIDI 69 时，在 10–98 ms 内抑制音量突增。四个低声部样本的相关法估计音高变化不超过 0.12 音分。10–25 ms 窗内，26 项独立测试有 25 项差距缩小，compact-unrounded 的 /e/ → /a/ 从 0.040 增至 0.338 dB。10 项对照 PCM 不变。须重新生成 nasal-core/7 检查点。8 组完整音频和 8 组片段尚未听评。
 
 表中为连唱与停顿后 /i/ 的平均绝对电平差，关闭→开启。120 和 160 BPM 为低声部停顿 6.25 ms，144 BPM 为独立短片段。上行全音保留前 10 ms，若 10–25 ms 比 50–90 ms 低至少 1.5 dB 则跳过。其余最多衰减 1.85 dB，至 98 ms 恢复。重新生成 nasal-core/6 检查点。测量在宿主强弱处理前进行。8 组完整音频及 8 组 600 ms 片段尚未听评。
 
