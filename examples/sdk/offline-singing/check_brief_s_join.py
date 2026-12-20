@@ -45,7 +45,7 @@ def render(root):
             print(folder.name,[r["mode"] for r in reports],flush=True)
             prior = folder
 
-def verify_time(job, data, voice):
+def verify_time(job, data, voice, consonant="s"):
     # Rebuild the tempo integral independently from the score, rounding
     # only the final absolute position, never a segment or a duration.
     changes = data["timeline"]["tempoChanges"]
@@ -69,7 +69,7 @@ def verify_time(job, data, voice):
         for point in curve["points"]:
             assert point["frame"] == frame(clip["start"]+point["at"])
     i,s,a = job["phonemes"][24:27]
-    assert [e["symbol"] for e in (i,s,a)] == ["i","s","a"]
+    assert [e["symbol"] for e in (i,s,a)] == ["i",consonant,"a"]
     assert i["endFrame"] == s["startFrame"]
     assert s["endFrame"] == a["startFrame"] == job["notes"][13]["startFrame"]
     return s["startFrame"],s["endFrame"]

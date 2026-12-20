@@ -1947,7 +1947,7 @@ def _ease_s_voicing(audio, start, duration, friction, period=None, cycle_end=Non
         struct.pack_into("<h",audio,2*(start+i),round(v*gain))
 
 
-def _smooth_s_rise(audio, start, duration, *, curved=False):
+def _smooth_s_rise(audio, start, duration, *, curved=False, amount=1.):
     """Spread a remaining steep rise over the first 20 ms of voicing."""
     ms = RATE//1000
     strength = _ease((duration-20*ms)/(20*ms))
@@ -1966,6 +1966,7 @@ def _smooth_s_rise(audio, start, duration, *, curved=False):
         depth = strength*min(6., 1.15*max(0., rise-4.5))
     if not depth:
         return
+    depth *= amount
     # Preserve initial air and let the existing level return before sustain.
     for i in range(5*ms//2, len(x)):
         attack = (i-4*ms)/(2.5*ms) if curved else (i-2.5*ms)/(4*ms)
@@ -6227,7 +6228,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             full_attack = attack == RATE*6//1000
             level_entry = curve is None or (full_attack and caps.get("sCurveTract"))
-            if level_entry and (full_attack or caps.get("briefSOnset")):
+            # The attack itself saturates at 6 ms. Use the uncapped /s/
+            # length from the checkpoint to cross that threshold gradually.
+            transition = (caps.get("sCycleBend") and curve is not None
+                          and symbol=="a" and event["alphabet"]=="ipa"
+                          and caps.get("sCurveTract"))
+            if transition:
+                amount = _ease((history[0]-.010*RATE)/(.004*RATE))
+                amount *= _ease((attack-.004*RATE)/(.001*RATE))
+                _level_voiced_onset(audio,start-origin,stop-start,amount,curved_s=True)
+            elif level_entry and (full_attack or caps.get("briefSOnset")):
                 # Quick voicing and short s gates can both shorten the ramp.
                 # Cross the full-attack threshold without a level step.
                 amount = 1. if full_attack else _ease((attack-.001*RATE)/(.003*RATE))
@@ -6235,9 +6245,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if full_attack and caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
                 weight = _sustain_curve_weight(curve, start) if curve else 1.
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
-            if caps.get("sRiseControl") and full_attack and level_entry:
+            if caps.get("sRiseControl") and (transition or (full_attack and level_entry)):
                 _smooth_s_rise(audio, start-origin, stop-start,
-                               curved=curve is not None and caps.get("sCurveEase"))
+                               curved=curve is not None and caps.get("sCurveEase"),
+                               amount=amount if transition else 1.)
             # Quick voicing shortens the attack on these very syllables.
             if curve is not None and caps.get("shortSCurve"):
                 _short_s_curve(audio, start-origin, stop-start)
@@ -8392,7 +8403,7 @@ if __name__ == "__main__":
     if args.short_u_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-shortubalance/1", shortUBalance=True)
     if args.s_cycle_bend:
-        caps = dict(caps, engineId=caps["engineId"]+"-scyclebend2/1", sCycleBend=True)
+        caps = dict(caps, engineId=caps["engineId"]+"-scyclebend3/1", sCycleBend=True)
     if args.s_cycle_rise:
         caps = dict(caps, engineId=caps["engineId"]+"-scyclerise/1", sCycleRise=True)
     if args.s_voicing_ease:
