@@ -1,5 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
 
+[ピッチカーブ付きの /se/ · Pitch-automated /se/ · /se/ con curva de tono · 带音高曲线的 /se/](s-curve-tract.md)
+
 [混在言語と配役変更 · Mixed languages and singer changes · Idiomas y cantantes · 多语言与歌手切换](variants-transfer.md)
 
 [歌唱契約と保存音声の再生 · Singing transfer and stored playback · Intercambio vocal y reproducción · 歌声交换与回放](transfer.md)

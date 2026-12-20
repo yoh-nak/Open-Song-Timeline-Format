@@ -1480,7 +1480,7 @@ def _ma_contrast(audio, start, duration):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
 
 
-def _level_voiced_onset(audio, start, duration, amount=1.):
+def _level_voiced_onset(audio, start, duration, amount=1., *, curved_s=False):
     """Lift a weak voiced entry without changing the consonant or tract state."""
     ms = RATE//1000
     strength = amount*_ease((duration-20*ms)/(20*ms))
@@ -1491,6 +1491,10 @@ def _level_voiced_onset(audio, start, duration, amount=1.):
     if early < 5*ms*100**2 or late <= early:
         return
     rise = 10*math.log10(late/early)
+    if curved_s:
+        # Leave room for the preceding hiss on shallow ramps. Use only
+        # vowel samples so resuming at the vowel gives the same gain.
+        strength *= .25+.75*_ease((rise-7.)/4.)
     lift = strength*min(6., .85*max(0., rise-3.))
     if not lift:
         return
@@ -3048,10 +3052,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 s_release = min(RATE*6//1000, (stop-start)//2)
                 release_fall = min(fall, 128)
                 # Open the vowel resonances under the receding hiss. Keep
-                # short releases and pitched automation on the original path.
+                # short releases unchanged. The turbulence filter uses the
+                # vowel tract only, independently of the pitched oscillator.
                 tract_amount = 0.
-                if (caps.get("sTractBridge") and right["resolvedNoteId"] not in curves
-                        and event["resolvedNoteId"] not in curves):
+                if caps.get("sTractBridge") and (caps.get("sCurveTract") or (
+                        right["resolvedNoteId"] not in curves and event["resolvedNoteId"] not in curves)):
                     tract_amount = (3.8*_ease((stop-start-.012*RATE)/(.012*RATE))
                                     *_ease((right["endFrame"]-stop-.020*RATE)/(.020*RATE)))
                 (sa1, sb1, sc1), (sa2, sb2, sc2), (sa3, sb3, sc3) = coefficients(vowels[right["symbol"]])
@@ -5564,15 +5569,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if (caps.get("sOnsetLevel") and attack and breath
                 and event.get("namespace") is None and stop <= note["endFrame"]):
             full_attack = attack == RATE*6//1000
-            if curve is None and (full_attack or caps.get("briefSOnset")):
+            level_entry = curve is None or (full_attack and caps.get("sCurveTract"))
+            if level_entry and (full_attack or caps.get("briefSOnset")):
                 # Quick voicing and short s gates can both shorten the ramp.
                 # Cross the full-attack threshold without a level step.
                 amount = 1. if full_attack else _ease((attack-.001*RATE)/(.003*RATE))
-                _level_voiced_onset(audio, start-origin, stop-start, amount)
+                _level_voiced_onset(audio, start-origin, stop-start, amount, curved_s=curve is not None)
             if full_attack and caps.get("sSustain") and (curve is None or caps.get("bentSustain")):
                 weight = _sustain_curve_weight(curve, start) if curve else 1.
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
-            if caps.get("sRiseControl") and full_attack and curve is None:
+            if caps.get("sRiseControl") and full_attack and level_entry:
                 _smooth_s_rise(audio, start-origin, stop-start)
             if caps.get("sAttackBalance") and full_attack and (curve is None or caps.get("bentSAttack")):
                 weight = _sustain_curve_weight(curve, start, 40, allow_offset=True) if curve else 1.
@@ -5811,6 +5817,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--s-curve-tract", action="store_true",
+                        help="retain s tract opening and enabled full-onset controls on pitch curves with --s-tract-bridge")
     parser.add_argument("--s-tract-bridge", action="store_true",
                         help="strengthen the opening vowel resonances under fading s")
     parser.add_argument("--s-release", action="store_true",
@@ -6633,6 +6641,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.s_curve_tract and not args.s_tract_bridge:
+        parser.error("--s-curve-tract requires --s-tract-bridge")
     if args.s_tract_bridge and not args.s_release:
         parser.error("--s-tract-bridge requires --s-release")
     if args.s_release and not args.sibilant:
@@ -7483,6 +7493,8 @@ if __name__ == "__main__":
     if args.portamento_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-portamentolevel/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+portamento-level/1"))
+    if args.s_curve_tract:
+        caps = dict(caps, engineId=caps["engineId"]+"-scurvetract/1", sCurveTract=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
