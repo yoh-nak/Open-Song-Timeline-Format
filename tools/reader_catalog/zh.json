@@ -1,4 +1,6 @@
 {
+  "長休符の候補を保存済みの区切りを保って検出できるようにしました。Windowsで両SDKの楽譜テスト各39件と6小節の例を確認しました。": "多小节休止符建议会保留已保存的分组边界。两个 SDK 在 Windows 上各通过了 39 项记谱测试，并复现了六小节示例。",
+  "The development SDK can propose additional multi-measure rests. By default the reader returns only saved groups. Pass true to include the longest available runs of at least two complete silent measures. Saved groups keep their boundaries. Review the combined list before staging it. Reading never changes the score.": "开发版 SDK 可以建议添加多小节休止符。默认仅读取已保存的分组。传入 true 后，会加入所有声部连续休止至少两个完整小节的最长可用区间，保留原有分组边界。请先检查合并列表再应用。读取不会更改乐谱。",
   "`exportNotationMultiMeasureRests`": "`exportNotationMultiMeasureRests`",
   "`export_notation_multi_measure_rests`": "`export_notation_multi_measure_rests`",
   "公開仕様 OSTF 6.0.0 と開発仕様 D6-113 を同じ8ファイルで検証しました。公開 SDK 1.1.25 と開発版で再オープンし、2声、8小節、拍子変更、反復後の発音位置を確認しました。開発版は旧拡張を保持し、明示的な移行と表示損失の診断に対応します。": "使用同一组八个文件验证了已发布的 OSTF 6.0.0 和开发中的 D6-113。通过已发布的 SDK 1.1.25 和开发版重新打开，确认保留了两个声部、八个小节、拍号变化和反复后的发音位置。开发版保留旧扩展，支持显式迁移并报告显示损失。",

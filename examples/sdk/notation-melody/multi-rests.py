@@ -16,7 +16,10 @@ base = stage_notation_melody(6, [
     CoreNotePlacement("opening", 0, 480, 60),
     CoreNotePlacement("return", 9600, 10080, 67)
 ]).copy_bytes()
-assert stage_notation_multi_measure_rests(base, [(1, 5)]).copy_bytes() == part
+proposal = read_notation_multi_measure_rests(base, include_suggestions=True)
+assert proposal == ((1, 5),)
+assert read_notation_multi_measure_rests(base) == ()
+assert stage_notation_multi_measure_rests(base, proposal).copy_bytes() == part
 assert read_notation_multi_measure_rests(part) == ((1, 5),)
 assert stage_notation_multi_measure_rests(legacy, read_notation_multi_measure_rests(legacy)).copy_bytes() == legacy
 assert export_notation_multi_measure_rests(legacy, "d6-113")[0].copy_bytes() == part

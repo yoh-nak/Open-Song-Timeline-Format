@@ -8,7 +8,10 @@ const base = stageNotationMelody(6, [
   {id:"opening", startTick:0, endTickExclusive:480, pitch:60},
   {id:"return", startTick:9600, endTickExclusive:10080, pitch:67}
 ]).copyBytes();
-const part = stageNotationMultiMeasureRests(base, [[1,5]]).copyBytes();
+const proposal = readNotationMultiMeasureRests(base, true);
+assert.deepEqual(proposal, [[1,5]]);
+assert.deepEqual(readNotationMultiMeasureRests(base), []);
+const part = stageNotationMultiMeasureRests(base, proposal).copyBytes();
 assert.deepEqual(readNotationMultiMeasureRests(part), [[1,5]]);
 const legacy = readFileSync(new URL("./multi-rests.ostf", import.meta.url));
 assert.deepEqual(stageNotationMultiMeasureRests(legacy, readNotationMultiMeasureRests(legacy)).copyBytes(), new Uint8Array(legacy));

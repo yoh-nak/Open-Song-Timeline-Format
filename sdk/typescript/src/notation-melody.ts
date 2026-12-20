@@ -532,12 +532,7 @@ type RestDisplaySource = {
 };
 type RestBoundary = { measureId: string; offsetQuarter: ReturnType<typeof rational> };
 
-function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: number, pickup: number, closing: number, legacyEncoding: boolean) {
-  function invalid(): never {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint ranges of complete silent measures without internal changes or navigation.");
-  }
-  if (!Array.isArray(ranges) || ranges.length > 32) invalid();
-  if (!ranges.length) return;
+function multiRestLimits(n: RestDisplaySource) {
   // Full-measure rests must cover every voice. Never hide a manual rest, note or tuplet.
   const blocked = new Set(n.events.filter(e => !e.fullMeasureRest).map(e => e.measureId));
   const boundaries = new Set((n.attributeChanges ?? []).map(c => Number(c.measureId.slice(4))));
@@ -546,6 +541,16 @@ function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: num
       if (point) boundaries.add(Number(point.measureId.slice(4)) + (point.offsetQuarter.numerator ? 1 : 0));
     }
   }
+  return { blocked, boundaries };
+}
+
+function applyMultiRests(n: RestDisplaySource, ranges: MultiRestRows, count: number, pickup: number, closing: number, legacyEncoding: boolean) {
+  function invalid(): never {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint ranges of complete silent measures without internal changes or navigation.");
+  }
+  if (!Array.isArray(ranges) || ranges.length > 32) invalid();
+  if (!ranges.length) return;
+  const { blocked, boundaries } = multiRestLimits(n);
   const groups: string[][] = [];
   let previous = 0;
   for (const range of ranges) {
@@ -986,7 +991,7 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     };
     // Earlier grace scores omitted grace accidentals. Accept only an exact reconstruction.
     if (!matches(false) && !(graces.length && !courtesy.length && matches(true))) throw new Error();
-    return { count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions };
+    return { notation: score.notation, count: score.notation.measures.length, prior, previousCross, priorDots, previous, plan, beams, meters, pickupTicks, ending, repeats, jump, directions };
   } catch {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.");
   }
@@ -1173,8 +1178,24 @@ export function stageNotationMultiMeasureRests(source: Uint8Array, ranges: reado
 }
 
 /** Read the validated multi-measure rest ranges for display in written order. */
-export function readNotationMultiMeasureRests(source: Uint8Array): readonly (readonly [startMeasure: number, endMeasureExclusive: number])[] {
-  return review(source, true, true, true).directions.multiRests;
+export function readNotationMultiMeasureRests(source: Uint8Array, includeSuggestions = false): readonly (readonly [startMeasure: number, endMeasureExclusive: number])[] {
+  if (typeof includeSuggestions !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean suggestion option.");
+  const old = review(source, true, true, true);
+  const saved = old.directions.multiRests;
+  if (!includeSuggestions) return saved;
+  const { blocked, boundaries } = multiRestLimits(old.notation as unknown as RestDisplaySource);
+  const result = [...saved];
+  for (const [a, b] of saved) for (let m = a; m < b; m++) blocked.add("bar:" + m);
+  const stop = old.count - (old.ending.ticks ? 1 : 0);
+  let start = old.pickupTicks ? 1 : 0;
+  for (let m = start; m <= stop; m++) {
+    const skip = blocked.has("bar:" + m);
+    if (skip || boundaries.has(m) || m === stop) {
+      if (m - start >= 2) result.push([start, m]);
+      start = skip ? m + 1 : m;
+    }
+  }
+  return result.sort((a, b) => a[0] - b[0]);
 }
 
 /** Export multi-measure rests for a selected edition and report display loss. */

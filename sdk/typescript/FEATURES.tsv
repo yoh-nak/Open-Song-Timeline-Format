@@ -7,3 +7,4 @@ Plugin state	SDK public API	replaceOstfpPluginState; no native ABI	Windows, Ubun
 DSP rendering	SDK public API	renderPortableDspSerial; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	package.json
 Tools negotiation	SDK public API	negotiateDraftTool; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	package.json
 PCM evidence	SDK public API	verifyPackagedPcmAudit; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	package.json
+Multi-measure rest suggestions	SDK public API	readNotationMultiMeasureRests optional boolean v1, no native ABI	Windows	SDK tests only, no DAW	Preview	dist/notation-melody.js

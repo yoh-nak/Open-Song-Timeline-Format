@@ -2460,17 +2460,21 @@ python examples/sdk/notation-melody/pickup.py
 
 将所有声部均为全小节休止符的两个或更多完整小节合并显示。范围从零开始，含起点、不含终点，按顺序排列且不能重叠。调号、拍号或反复跳转位置需分组，不含弱起或缩短的末小节。加入音符或手动休止符前先取消分组。
 
+开发版 SDK 可以建议添加多小节休止符。默认仅读取已保存的分组。传入 true 后，会加入所有声部连续休止至少两个完整小节的最长可用区间，保留原有分组边界。请先检查合并列表再应用。读取不会更改乐谱。
+
 OSTF 6.0.0 不保证多小节休止符的显示。已发布的 SDK 1.1.25 可读取开发规范 D6-113，编辑时会迁移旧扩展。SDK 1.1.26 开发工作版保留旧编码，直到显式迁移。按公开规范导出时，只有允许丢失分组显示才会恢复逐小节休止符。
 
 [`exportNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`export_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
 ~~~javascript
-const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
+const proposal = readNotationMultiMeasureRests(source, true);
+const part = stageNotationMultiMeasureRests(source, proposal).copyBytes();
 const groups = readNotationMultiMeasureRests(part);
 ~~~
 
 ~~~python
-part = stage_notation_multi_measure_rests(source, [(1, 5)]).copy_bytes()
+proposal = read_notation_multi_measure_rests(source, include_suggestions=True)
+part = stage_notation_multi_measure_rests(source, proposal).copy_bytes()
 groups = read_notation_multi_measure_rests(part)
 ~~~
 
@@ -2482,6 +2486,8 @@ native-multi-rests.ostf
 source = exact SDK notation melody or piano score bytes
 ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
+includeSuggestions = false / include_suggestions = False
+SDK.INVALID_ARGUMENT = non-boolean suggestion option
 stage → ByteSequence     read → ordered ranges (empty when absent)
 notation.spans[]   kind = other    code = ostf:multi-measure-rest
 start = bar:1 @ 0/1   end = bar:4 @ 4/1

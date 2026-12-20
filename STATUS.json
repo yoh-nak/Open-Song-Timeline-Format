@@ -1,4 +1,18 @@
 {
+  "multiRestSuggestions": {
+    "branch": "develop",
+    "specification": "D6-113 on develop, no wire change",
+    "sdk": "1.1.26 source baseline, isolated 1.1.27-rc.1 notation candidate (Python 1.1.27rc1)",
+    "files": [
+      "sdk/typescript/src/notation-melody.ts",
+      "sdk/python/src/ostf_sdk/_notation_melody.py",
+      "examples/sdk/notation-melody/multi-rests.mjs",
+      "examples/sdk/notation-melody/multi-rests.py"
+    ],
+    "checks": "Windows TypeScript compile, 39 notation tests per language and six-measure examples passed",
+    "limits": "Canonical SDK melody and piano scores only. No DAW or rendering test.",
+    "next": "node examples/sdk/notation-melody/multi-rests.mjs"
+  },
   "portableDspLoudnessReplay": {
     "branch": "develop",
     "verifiedCommit": "c225bfe59cbda9709fff442ea1a5c8954f7473ab",

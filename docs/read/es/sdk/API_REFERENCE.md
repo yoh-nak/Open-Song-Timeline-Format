@@ -2460,17 +2460,21 @@ python examples/sdk/notation-melody/pickup.py
 
 Agrupe al menos dos compases completos con silencios de compás en todas las voces. Use intervalos ordenados sin solapamiento, desde cero y con fin exclusivo. Separe los cambios de armadura, compás y navegación. Excluya anacrusas y compases finales abreviados. Quite la agrupación antes de insertar notas o silencios manuales.
 
+El SDK en desarrollo puede proponer más silencios de varios compases. Por defecto solo devuelve grupos guardados. Con true añade los tramos máximos de al menos dos compases completos en silencio en todas las voces. Mantiene los límites guardados. Revise la lista conjunta antes de aplicarla. La lectura no modifica la partitura.
+
 OSTF 6.0.0 no garantiza la agrupación de silencios. El SDK publicado 1.1.25 lee D6-113 en desarrollo y migra los grupos antiguos al editar. La copia de desarrollo del SDK 1.1.26 conserva la codificación hasta la migración explícita. La exportación a la edición publicada exige permiso para perder la agrupación visual.
 
 [`exportNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`export_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
 ~~~javascript
-const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
+const proposal = readNotationMultiMeasureRests(source, true);
+const part = stageNotationMultiMeasureRests(source, proposal).copyBytes();
 const groups = readNotationMultiMeasureRests(part);
 ~~~
 
 ~~~python
-part = stage_notation_multi_measure_rests(source, [(1, 5)]).copy_bytes()
+proposal = read_notation_multi_measure_rests(source, include_suggestions=True)
+part = stage_notation_multi_measure_rests(source, proposal).copy_bytes()
 groups = read_notation_multi_measure_rests(part)
 ~~~
 
@@ -2482,6 +2486,8 @@ native-multi-rests.ostf
 source = exact SDK notation melody or piano score bytes
 ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
+includeSuggestions = false / include_suggestions = False
+SDK.INVALID_ARGUMENT = non-boolean suggestion option
 stage → ByteSequence     read → ordered ranges (empty when absent)
 notation.spans[]   kind = other    code = ostf:multi-measure-rest
 start = bar:1 @ 0/1   end = bar:4 @ 4/1

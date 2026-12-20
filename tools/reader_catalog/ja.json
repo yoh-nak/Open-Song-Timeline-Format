@@ -1,4 +1,5 @@
 {
+  "The development SDK can propose additional multi-measure rests. By default the reader returns only saved groups. Pass true to include the longest available runs of at least two complete silent measures. Saved groups keep their boundaries. Review the combined list before staging it. Reading never changes the score.": "開発版SDKでは長休符の候補を追加できます。通常の読み込みは保存済みの範囲だけを返します。true を指定すると、全声部が休む完全な小節が2つ以上続く区間を、まとめられる最長の範囲で加えます。保存済みの区切りは維持されます。一覧を確認してから編集を適用してください。読み込みだけではスコアは変わりません。",
   "`exportNotationMultiMeasureRests`": "`exportNotationMultiMeasureRests`",
   "`export_notation_multi_measure_rests`": "`export_notation_multi_measure_rests`",
   "OSTF 6.0.0 does not guarantee grouped rest display. Released SDK 1.1.25 reads development amendment D6-113 and migrates legacy groups on edit. The SDK 1.1.26 working tree preserves legacy encoding until explicit migration. Export to published semantics restores individual rests only with consent to display loss.": "公開仕様 OSTF 6.0.0 は長休符の表示を保証しません。公開 SDK 1.1.25 は開発仕様 D6-113 を読み、旧拡張を再編集時に移行します。SDK 1.1.26 の開発作業版では旧形式を保ち、移行を明示します。公開仕様向けの書き出しでは、表示の損失を許可した場合だけ各小節の休符に戻します。",

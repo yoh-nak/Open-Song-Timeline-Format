@@ -978,6 +978,8 @@ Use the finite plan to hear repeats. The source notes stay in written order. Con
 
 Group at least two complete measures with full-measure rests in every voice. Use ordered, disjoint ranges with a zero-based start and an exclusive end. Split the range at key, meter and navigation changes. Exclude pickups and shortened final measures. Clear the group before adding notes or manual rests inside it.
 
+The development SDK can propose additional multi-measure rests. By default the reader returns only saved groups. Pass true to include the longest available runs of at least two complete silent measures. Saved groups keep their boundaries. Review the combined list before staging it. Reading never changes the score.
+
 OSTF 6.0.0 does not guarantee grouped rest display. Released SDK 1.1.25 reads development amendment D6-113 and migrates legacy groups on edit. The SDK 1.1.26 working tree preserves legacy encoding until explicit migration. Export to published semantics restores individual rests only with consent to display loss.
 
 ~~~text

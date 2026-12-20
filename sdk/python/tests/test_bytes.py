@@ -5138,6 +5138,30 @@ class NotationMelodyTests(unittest.TestCase):
                 read(bad)
             self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_multi_measure_suggestions(self):
+        read = ostf_sdk.read_notation_multi_measure_rests
+        apply = ostf_sdk.stage_notation_multi_measure_rests
+        low = ostf_sdk.CoreNotePlacement("low", 3840, 4320, 48)
+        piano = ostf_sdk.stage_piano_score(10, [], [low], []).copy_bytes()
+        manual = ostf_sdk.stage_notation_rests(piano, [("lower", 5, 0, 480)]).copy_bytes()
+        saved = apply(manual, [(6, 8)]).copy_bytes()
+        expected = ((0, 2), (3, 5), (6, 8), (8, 10))
+        self.assertEqual(read(saved, True), expected)
+        self.assertEqual(read(saved), ((6, 8),))
+        accepted = apply(saved, read(saved, True)).copy_bytes()
+        self.assertEqual(read(accepted, True), expected)
+        self.assertEqual(apply(accepted, [(6, 8)]).copy_bytes(), saved)
+        blank = ostf_sdk.stage_notation_melody(8, []).copy_bytes()
+        split = ostf_sdk.stage_notation_spelling(blank, [(0, 0), (3, 1)], []).copy_bytes()
+        repeated = ostf_sdk.stage_notation_repeats(split, [(1, 6, 2)]).copy_bytes()
+        self.assertEqual(read(repeated, True), ((1, 3), (3, 6), (6, 8)))
+        bars = ostf_sdk.stage_notation_melody(6, [], meters=[(0, 4, 4), (3, 3, 4)], pickup_ticks=480).copy_bytes()
+        self.assertEqual(read(ostf_sdk.stage_notation_ending(bars, 480).copy_bytes(), True), ((1, 3), (3, 5)))
+        legacy = (Path(__file__).resolve().parents[3] / "examples/sdk/notation-melody/multi-rests.ostf").read_bytes()
+        self.assertEqual(apply(legacy, read(legacy, True)).copy_bytes(), legacy)
+        with self.assertRaises(ostf_sdk.SdkError):
+            read(blank, 1)
+
     def test_notation_melody_multi_measure_boundaries(self):
         apply = ostf_sdk.stage_notation_multi_measure_rests
         read = ostf_sdk.read_notation_multi_measure_rests

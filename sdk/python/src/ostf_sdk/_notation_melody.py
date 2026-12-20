@@ -619,6 +619,16 @@ _MULTI_REST_CODE = "ostf:multi-measure-rest"
 _MULTI_REST_KEY = "io.github.yoh-nak.ostf.multimeasure-rests"
 
 
+def _multi_rest_limits(notation):
+    blocked = {e["measureId"] for e in notation["events"] if not e.get("fullMeasureRest")}
+    boundaries = {int(c["measureId"][4:]) for c in notation.get("attributeChanges", [])}
+    for mark in notation.get("navigation", []):
+        for point in (mark["anchor"], mark.get("end")):
+            if point:
+                boundaries.add(int(point["measureId"][4:]) + bool(point["offsetQuarter"]["numerator"]))
+    return blocked, boundaries
+
+
 def _apply_multi_rests(notation, ranges, count, pickup, closing, legacy_encoding):
     def invalid():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected ordered disjoint ranges of complete silent measures without internal changes or navigation.")
@@ -627,12 +637,7 @@ def _apply_multi_rests(notation, ranges, count, pickup, closing, legacy_encoding
         invalid()
     if not ranges:
         return
-    blocked = {e["measureId"] for e in notation["events"] if not e.get("fullMeasureRest")}
-    boundaries = {int(c["measureId"][4:]) for c in notation.get("attributeChanges", [])}
-    for mark in notation.get("navigation", []):
-        for point in (mark["anchor"], mark.get("end")):
-            if point:
-                boundaries.add(int(point["measureId"][4:]) + bool(point["offsetQuarter"]["numerator"]))
+    blocked, boundaries = _multi_rest_limits(notation)
     groups = []
     previous = 0
     for row in ranges:
@@ -1018,7 +1023,7 @@ def _apply_accidentals(events, notes, fifths, legacy):
             active = next(iter(alterations)) if len(alterations) == 1 else None
 
 
-def _review(source, dual, piano, allow_chords):
+def _review(source, dual, piano, allow_chords, *, include_suggestions=False):
     data = ByteSequence.capture(source, _LIMIT).copy_bytes()
     score = parse_json(data)
     try:
@@ -1102,6 +1107,20 @@ def _review(source, dual, piano, allow_chords):
         if _build(*args) != data and not (
                 graces and not courtesy and _build(*args, legacy=True) == data):
             raise ValueError
+        if include_suggestions:
+            saved = directions[8]
+            blocked, boundaries = _multi_rest_limits(score["notation"])
+            blocked.update(f"bar:{m}" for a, b in saved for m in range(a, b))
+            result = list(saved)
+            stop = len(score["notation"]["measures"]) - bool(ending[0])
+            start = int(bool(pickup_ticks))
+            for m in range(start, stop + 1):
+                skip = f"bar:{m}" in blocked
+                if skip or m in boundaries or m == stop:
+                    if m - start >= 2:
+                        result.append((start, m))
+                    start = m + int(skip)
+            directions = (*directions[:8], sorted(result), directions[9])
         return len(score["notation"]["measures"]), prior, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError, ZeroDivisionError, SdkError):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Only exact melody outputs can be replaced.") from None
@@ -1291,9 +1310,11 @@ def stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequen
                                        meters, pickup, ending, repeats, jump, (*directions[:8], ranges, directions[9])), _LIMIT)
 
 
-def read_notation_multi_measure_rests(source: bytes | bytearray) -> tuple[tuple[int, int], ...]:
+def read_notation_multi_measure_rests(source: bytes | bytearray, include_suggestions: bool = False) -> tuple[tuple[int, int], ...]:
     """Read the validated multi-measure rest ranges for display in written order."""
-    return tuple(_review(source, True, True, True)[-1][8])
+    if not isinstance(include_suggestions, bool):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean suggestion option.")
+    return tuple(_review(source, True, True, True, include_suggestions=include_suggestions)[-1][8])
 
 
 def export_notation_multi_measure_rests(source: bytes | bytearray, target: str,

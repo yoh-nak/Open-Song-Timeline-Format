@@ -2448,17 +2448,21 @@ python examples/sdk/notation-melody/pickup.py
 
 全声部が全小節休符の小節を2小節以上まとめます。先頭を0と数え、開始位置と終了小節の次の位置を指定します。範囲は重ねず記譜順に並べ、調号や拍子の変更、反復や跳躍の位置で区切ります。弱起と短縮した最終小節は対象外です。範囲内に音符や休符を手動で配置する前に長休符を解除します。
 
+開発版SDKでは長休符の候補を追加できます。通常の読み込みは保存済みの範囲だけを返します。true を指定すると、全声部が休む完全な小節が2つ以上続く区間を、まとめられる最長の範囲で加えます。保存済みの区切りは維持されます。一覧を確認してから編集を適用してください。読み込みだけではスコアは変わりません。
+
 公開仕様 OSTF 6.0.0 は長休符の表示を保証しません。公開 SDK 1.1.25 は開発仕様 D6-113 を読み、旧拡張を再編集時に移行します。SDK 1.1.26 の開発作業版では旧形式を保ち、移行を明示します。公開仕様向けの書き出しでは、表示の損失を許可した場合だけ各小節の休符に戻します。
 
 [`exportNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`export_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`stageNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`readNotationMultiMeasureRests`](../../../../examples/sdk/notation-melody/multi-rests.mjs) · [`stage_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py) · [`read_notation_multi_measure_rests`](../../../../examples/sdk/notation-melody/multi-rests.py)
 
 ~~~javascript
-const part = stageNotationMultiMeasureRests(source, [[1, 5]]).copyBytes();
+const proposal = readNotationMultiMeasureRests(source, true);
+const part = stageNotationMultiMeasureRests(source, proposal).copyBytes();
 const groups = readNotationMultiMeasureRests(part);
 ~~~
 
 ~~~python
-part = stage_notation_multi_measure_rests(source, [(1, 5)]).copy_bytes()
+proposal = read_notation_multi_measure_rests(source, include_suggestions=True)
+part = stage_notation_multi_measure_rests(source, proposal).copy_bytes()
 groups = read_notation_multi_measure_rests(part)
 ~~~
 
@@ -2470,6 +2474,8 @@ native-multi-rests.ostf
 source = exact SDK notation melody or piano score bytes
 ranges = [(startMeasure, endMeasureExclusive), ...]  0..32
 0 <= startMeasure < endMeasureExclusive <= measureCount <= 64
+includeSuggestions = false / include_suggestions = False
+SDK.INVALID_ARGUMENT = non-boolean suggestion option
 stage → ByteSequence     read → ordered ranges (empty when absent)
 notation.spans[]   kind = other    code = ostf:multi-measure-rest
 start = bar:1 @ 0/1   end = bar:4 @ 4/1

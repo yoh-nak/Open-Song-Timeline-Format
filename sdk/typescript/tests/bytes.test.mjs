@@ -7834,6 +7834,27 @@ test("notation melody multi-measure rests retain events and reject stale display
   }
 });
 
+test("notation melody proposes silent ranges without touching existing groups", async () => {
+  const read = sdk.readNotationMultiMeasureRests, set = sdk.stageNotationMultiMeasureRests;
+  const piano = sdk.stagePianoScore(10,[],[{id:"low",startTick:3840,endTickExclusive:4320,pitch:48}],[]).copyBytes();
+  const manual = sdk.stageNotationRests(piano,[["lower",5,0,480]]).copyBytes();
+  const saved = set(manual,[[6,8]]).copyBytes();
+  const expected = [[0,2],[3,5],[6,8],[8,10]];
+  assert.deepEqual(read(saved,true),expected);
+  assert.deepEqual(read(saved),[[6,8]]);
+  const accepted = set(saved,read(saved,true)).copyBytes();
+  assert.deepEqual(read(accepted,true),expected);
+  assert.deepEqual(set(accepted,[[6,8]]).copyBytes(),saved);
+  const blank = sdk.stageNotationMelody(8,[]).copyBytes();
+  const split = sdk.stageNotationSpelling(blank,[[0,0],[3,1]],[]).copyBytes();
+  assert.deepEqual(read(sdk.stageNotationRepeats(split,[[1,6,2]]).copyBytes(),true),[[1,3],[3,6],[6,8]]);
+  const bars = sdk.stageNotationMelody(6,[],undefined,false,undefined,false,[],[[0,4,4],[3,3,4]],480).copyBytes();
+  assert.deepEqual(read(sdk.stageNotationEnding(bars,480).copyBytes(),true),[[1,3],[3,5]]);
+  const legacy = await readFile(new URL("../../../examples/sdk/notation-melody/multi-rests.ostf",import.meta.url));
+  assert.deepEqual(Buffer.from(set(legacy,read(legacy,true)).copyBytes()),legacy);
+  assert.throws(()=>read(blank,1),errorCode("SDK.INVALID_ARGUMENT"));
+});
+
 test("notation melody multi-measure rests respect both hands, changes and navigation", () => {
   const set = sdk.stageNotationMultiMeasureRests, read = sdk.readNotationMultiMeasureRests;
   const piano = sdk.stagePianoScore(4,[],[],[]).copyBytes();
