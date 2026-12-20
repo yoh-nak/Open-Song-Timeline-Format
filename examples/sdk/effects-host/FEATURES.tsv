@@ -1,0 +1,2 @@
+Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Variable-block gain and loudness	Reference example	Portable DSP 2026.12.20-rc.5 C++17 GainSmoother and LoudnessMeter, no new API	Windows x64 LLVM-MinGW Clang 23.1.6	Standalone host 1, WASAPI shared silent 48 kHz and offline 44.1/48 kHz, no DAW	Diagnostic only, empty output queue observed	host.cpp

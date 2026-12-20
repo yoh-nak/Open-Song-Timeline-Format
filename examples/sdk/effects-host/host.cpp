@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: MIT
+// Reference host for Portable DSP rc.5. The endpoint receives silence only.
+#define NOMINMAX
+#include <windows.h>
+#include <mmdeviceapi.h>
+#include <audioclient.h>
+#include <portable_dsp/gain.hpp>
+#include <portable_dsp/loudness_meter.hpp>
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <memory>
+#include <stdexcept>
+#include <string_view>
+#include <vector>
+
+namespace {
+using namespace portable_dsp;
+using Clock = std::chrono::steady_clock;
+using Reading = LoudnessMeter::Reading;
+#define REQUIRE(x) do { if (!(x)) throw std::runtime_error(#x); } while (false)
+#define HR(x) do { HRESULT status=(x); if (FAILED(status)) { \
+    std::fprintf(stderr,"%s HRESULT %08lx\n",#x,(unsigned long)status); throw std::runtime_error("WASAPI"); } } while(false)
+
+template<class T> struct Com {
+    T* ptr{};
+    ~Com() { if (ptr) ptr->Release(); }
+    T* operator->() const { return ptr; }
+};
+struct Event {
+    HANDLE handle = CreateEventW(nullptr,FALSE,FALSE,nullptr);
+    ~Event() { if (handle) CloseHandle(handle); }
+};
+struct Packet {
+    unsigned start, frames, queued, parts;
+    double dsp_us, service_us, gap_us;
+    bool forced;
+    Reading reading;
+};
+
+struct Session {
+    unsigned rate, length;
+    std::vector<float> audio, reference;
+    std::vector<Packet> packets;
+    GainSmoother gain;
+    LoudnessMeter meter;
+    unsigned used{}, pos{}, cursor{};
+    std::array<GainRampEvent,4> events;
+
+    explicit Session(unsigned hz) : rate(hz), length(5*hz), audio(2*length),
+        reference(2*length), packets(length/16+32),
+        events{{{31,0,128},{hz/2,1,256},{hz+1,.25f,0},{4*hz+7,1,64}}} {
+        for (unsigned i=0;i<length;++i) {
+            // Independent linear reference, including the first step on the event frame.
+            double g=1;
+            if (i>=31) g=1-std::min(128u,i-30)/128.;
+            if (i>=hz/2) g=std::min(256u,i-hz/2+1)/256.;
+            if (i>=hz+1) g=.25;
+            if (i>=4*hz+7) g=.25+.75*std::min(64u,i-4*hz-6)/64.;
+            float x=(i>hz+128 && i<4*hz) ? 0.f : float(.5*std::sin(6.283185307179586*997*i/hz));
+            reference[2*i]=float(x*g);
+            reference[2*i+1]=float(-.5*x*g);
+        }
+    }
+    void prepare() {
+        REQUIRE(gain.reset() && meter.reset_selection(rate,2,0,length));
+        REQUIRE(!meter.read_live());
+        pos=used=cursor=0;
+        for (unsigned i=0;i<length;++i) {
+            float x=(i>rate+128 && i<4*rate) ? 0.f : float(.5*std::sin(6.283185307179586*997*i/rate));
+            audio[2*i]=x;
+            audio[2*i+1]=-.5f*x;
+        }
+    }
+    // No device access, wait, logging, allocation or state preparation here.
+    bool process(unsigned frames, Packet& packet, bool omit=false) noexcept {
+        constexpr unsigned widths[]{1,7,64,127,257,512};
+        if (!frames || frames>length-pos) return false;
+        packet.start=pos;
+        packet.frames=frames;
+        packet.parts=0;
+        const auto end=pos+frames;
+        while (pos<end) {
+            const unsigned n=std::min(end-pos,widths[cursor++%6]);
+            GainRampEvent local[4]{};
+            unsigned count=0;
+            for (auto e:events) {
+                if (e.frame_offset<pos || e.frame_offset>=pos+n || (omit && e.frame_offset==31)) continue;
+                e.frame_offset-=pos;
+                local[count++]=e;
+            }
+            float* block=audio.data()+2*pos;
+            if (!gain.process(block,n,2,local,count) || !meter.push(block,n)) return false;
+            pos+=n;
+            ++packet.parts;
+        }
+        auto live=meter.read_live();
+        if (!live) return false;
+        packet.reading=*live;
+        return true;
+    }
+    bool verify() const {
+        if (pos!=length || audio!=reference) return false;
+        LoudnessMeter oracle;
+        if (!oracle.reset(rate,2,length)) return false;
+        unsigned end=0;
+        for (unsigned i=0;i<used;++i) {
+            const auto& p=packets[i];
+            if (p.start!=end || !oracle.push(reference.data()+2*end,p.frames)) return false;
+            end+=p.frames;
+            const auto expected=oracle.read_live();
+            const auto& r=p.reading;
+            if (!expected || r.frames!=end || r.integrated_lufs || r.gated_blocks ||
+                r.sample_peak!=expected->sample_peak || r.true_peak!=expected->true_peak ||
+                r.momentary_lufs!=expected->momentary_lufs || r.short_term_lufs!=expected->short_term_lufs ||
+                r.max_momentary_lufs!=expected->max_momentary_lufs ||
+                r.max_short_term_lufs!=expected->max_short_term_lufs ||
+                r.loudness_end_frame!=expected->loudness_end_frame) return false;
+        }
+        return end==length && meter.read()->integrated_lufs==oracle.read()->integrated_lufs &&
+               meter.read_range().range_lu==oracle.read_range().range_lu;
+    }
+};
+
+void replay(unsigned hz) {
+    Session s(hz);
+    for (unsigned pass=0;pass<3;++pass) {
+        s.prepare();
+        while (s.pos<s.length) {
+            const unsigned n=std::min(s.length-s.pos,pass==1 ? 127u : 480u);
+            REQUIRE(s.process(n,s.packets.at(s.used++),pass==2));
+        }
+        REQUIRE(s.verify()==(pass!=2));
+    }
+    std::printf("replay hz=%u frames=%u reset=ok omitted-event=detected\n",hz,s.length);
+}
+
+void device(bool delayed) {
+    Event ready;
+    REQUIRE(ready.handle);
+    Com<IMMDeviceEnumerator> enumerator;
+    Com<IMMDevice> endpoint;
+    Com<IAudioClient> client;
+    Com<IAudioRenderClient> sink;
+
+    HR(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,IID_PPV_ARGS(&enumerator.ptr)));
+    HR(enumerator->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint.ptr));
+    HR(endpoint->Activate(__uuidof(IAudioClient),CLSCTX_ALL,nullptr,(void**)&client.ptr));
+    WAVEFORMATEX* raw=nullptr;
+    HR(client->GetMixFormat(&raw));
+    std::unique_ptr<WAVEFORMATEX,decltype(&CoTaskMemFree)> format(raw,CoTaskMemFree);
+    const unsigned hz=raw->nSamplesPerSec;
+    REQUIRE(hz==44100 || hz==48000);
+    REFERENCE_TIME period=0;
+    HR(client->GetDevicePeriod(&period,nullptr));
+    HR(client->Initialize(AUDCLNT_SHAREMODE_SHARED,AUDCLNT_STREAMFLAGS_EVENTCALLBACK,3*period,0,raw,nullptr));
+    UINT32 capacity=0;
+    HR(client->GetBufferSize(&capacity));
+    HR(client->SetEventHandle(ready.handle));
+    HR(client->GetService(IID_PPV_ARGS(&sink.ptr)));
+    Session s(hz);
+    s.prepare();
+    BYTE* data=nullptr;
+    HR(sink->GetBuffer(capacity,&data));
+    HR(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
+    HR(client->Start());
+    const auto limit=Clock::now()+std::chrono::seconds(30);
+    auto previous=Clock::now();
+    bool injected=false, pending=false;
+    while (s.pos<s.length) {
+        // Deliberate host-side stall, never part of the timed DSP callback.
+        if (delayed && !injected && s.pos>=hz) {
+            Sleep(static_cast<DWORD>(1000ull*capacity/hz+100));
+            injected=pending=true;
+        }
+        REQUIRE(Clock::now()<limit && WaitForSingleObject(ready.handle,2000)==WAIT_OBJECT_0);
+        const auto begin=Clock::now();
+        UINT32 queued=0;
+        HR(client->GetCurrentPadding(&queued));
+        REQUIRE(queued<=capacity);
+        const unsigned n=std::min(capacity-queued,s.length-s.pos);
+        if (!n) continue;
+        auto& p=s.packets.at(s.used++);
+        p.queued=queued;
+        p.gap_us=std::chrono::duration<double,std::micro>(begin-previous).count();
+        p.forced=pending;
+        pending=false;
+        HR(sink->GetBuffer(n,&data));
+        const auto before=Clock::now();
+        bool ok=s.process(n,p);
+        const auto after=Clock::now();
+        HR(sink->ReleaseBuffer(n,AUDCLNT_BUFFERFLAGS_SILENT));
+        const auto done=Clock::now();
+        previous=done;
+        REQUIRE(ok);
+        p.dsp_us=std::chrono::duration<double,std::micro>(after-before).count();
+        p.service_us=std::chrono::duration<double,std::micro>(done-begin).count();
+    }
+    HR(client->Stop());
+    REQUIRE(s.verify());
+    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced");
+    for (unsigned i=0;i<s.used;++i) {
+        const auto& p=s.packets[i];
+        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d\n",hz,capacity,(long long)period,
+                    p.start,p.frames,p.queued,p.parts,p.dsp_us,p.service_us,p.gap_us,int(p.forced));
+    }
+}
+}
+int main(int argc,char** argv) try {
+    if (argc==1) { replay(44100); replay(48000); return 0; }
+    REQUIRE(argc==2);
+    const bool delayed=std::string_view(argv[1])=="--delayed";
+    REQUIRE(delayed || std::string_view(argv[1])=="--wasapi");
+    HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
+    struct Cleanup { ~Cleanup() { CoUninitialize(); } } cleanup;
+    device(delayed);
+    return 0;
+} catch (const std::exception& e) {
+    std::fprintf(stderr,"%s\n",e.what());
+    return 1;
+}
