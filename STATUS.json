@@ -1,5 +1,7 @@
 {
   "multiRestDelete08": {
+    "verifiedCommit": "2939e0fd8255dce2f84a2b4377713e68c8f1153b",
+    "receipt": "docs/releases/receipts/multi-rests-v0.8.0-rc.1.json",
     "branch": "develop",
     "base": "326232889",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py published 1.1.27 wheel, chained entry, partial and full deletion, tied and marked survivor, repeat visits, lower voice, regroup and exact undo"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.8.0-rc.1"
+    "next": "Await separate approval for 0.8.0-rc.1. Reproduce with the receipt command."
   },
   "portableDspAlternatingFeedback": {
     "branch": "codex/portable-dsp-effects",
