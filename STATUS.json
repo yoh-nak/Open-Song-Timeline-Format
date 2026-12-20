@@ -1,4 +1,12 @@
 {
+  "singingTransferV1": {
+    "branch": "develop",
+    "verifiedCommit": "82d09ad7f86e8582b4a6e92e26ec60c71f647baf",
+    "scope": "examples/sdk/offline-singing/transfer.md, make_transfer.py and receive_transfer.mjs. Repository reference only, SDK 1.1.27 sources, OSTFP 2.0.0, OSTF 6.0.0, offline-singing/0.1. No new release unit or normative change.",
+    "verified": "Windows Python 3.12.14 and Node.js 24.19.0 check_transfer.py and check_transfer.mjs. Two stored WAVs decoded without engine, tone/1 full and 8 windows identical, harmonic/1 pitch and two unsupported events, five repacked mismatches rejected. Links checked.",
+    "limits": "Japanese IPA s and a only. Bank/model matching simulated. No real DAW, external model, subjective audio, realtime or converter tests.",
+    "next": "Extend examples/sdk/offline-singing/check_transfer.py to mixed-language selections and rerun with PYTHONPATH=sdk/python/src."
+  },
   "locatedReview": {
     "branch": "develop",
     "base": "e0269b7da",

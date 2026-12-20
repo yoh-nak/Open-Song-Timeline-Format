@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 82d09ad7f · 歌唱の保存音声と再合成
+
+[受け渡し例](../examples/sdk/offline-singing/transfer.md)で Python 3.12.14 から Node.js 24.19.0 へ OSTFP を渡した。Windows で音源なしの二声再生用 WAV 出力、tone/1 の各231000フレームと途中8区間の一致、120→60 BPM、連続音、12000フレームの休符、harmonic/1 の未対応 /s/ 2件、再梱包した不整合5件の拒否とリンクを確認。音源バンク・モデルは照合条件のみ。実DAW、聴感、実時間処理、形式変換は未検証。次は混在言語の発音選択を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_transfer.py` を実行する。
+
 [位置付き楽譜レビュー0.2](../examples/sdk/score-recognition/README.md#review-02) · develop e0269b7da を基点に Windows で電子PDF・模擬スキャンPDF・PNGを検証。再現用の読み違い8件から小節・声部2件、訂正後0件で同一Core候補。構造候補は試験用。初回の一時容量不足と再生例の変数参照を解消し再実行。次は独立エンジンの構造候補を照合する。
 
 [分離結果の確認](../sdk/source-separation/README.md#separation-result) · HPSSの調波・打楽器成分と楽器別ステムの能力を分離。Windows x64で独立Cホストの共有・静的両構成、44分割、途中失敗、PythonでWAVとJSONの一括保存・失敗時の破棄を検証。楽器別の方式は未提供・未評価。[01061df5f の独立配布候補](releases/receipts/source-separation-v2026.12.20-rc.2.json) はZIPから2本のWAVとJSONを再現。容量不足後の再試験が通過し一時ファイル134,766,503バイトを回収。公開承認待ち。 develop で次に別OSの python tests/check_result.py LIBRARY を確認する。
