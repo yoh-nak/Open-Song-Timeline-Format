@@ -392,3 +392,46 @@ flowchart LR
 **Español** · Se alternan wait y fill. Fill cubre el espacio libre una vez antes de esperar y vuelve a consultar la cola al recibir el aviso. Si está llena, ambos esperan. El tiempo hasta la entrega empieza tras la consulta. Solo 1 de 8 pruebas normales con fill anticipó la entrega. En los 5 casos de cola vacía antes de la primera entrega, ya estaba vacía en la consulta retrasada. Coincidieron 1544320 fotogramas estéreo y otros 1158720 en la regresión. Las pruebas silenciosas no demuestran menos cortes ni menor latencia audible. Se conserva la opción predeterminada.
 
 **简体中文** · 交替测试 wait 和 fill。fill 在等待前补充一次空余容量，收到通知后重新查询余量。队列满时两种方式均等待。首次提交耗时从查询结束起算。8 次正常 fill 试验中仅 1 次提前补充。首次补充前队列为空的 5 次均在延迟查询时已经为空。内存中 1544320 个立体声帧完全一致，单独回归试验另有 1158720 帧一致。静音试验不能证明可防止中断或降低可听延迟。默认行为不变。
+
+<a id="frame-pairs"></a>
+## First refill at a device-frame target
+
+[Complete B](paired-b.tsv) · [Complete C](paired-c.tsv) · [Interrupted A](paired-incomplete.tsv) · [Legacy check](early-check.tsv) · [Analysis](frame_pairs.py) · [Tests](test_frame_pairs.py)
+
+Use the Windows build and fixtures above. Copy early.py and frame_pairs.py into the build directory. In cmd.exe run the first two commands there. Run the last three in the source directory.
+
+```bat
+clock_recovery.exe --frame-pairs > new.tsv
+python -B frame_pairs.py new.tsv
+python -B frame_pairs.py
+python -B early.py early-check.tsv
+python -B -m unittest test_timing test_compare test_refill test_refill_cpu test_observe test_startup test_early test_frame_pairs
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · silent shared float32 stereo · 48000 Hz · DSP ≤480 frames · 30 ms initial gap request
+
+```mermaid
+flowchart LR
+ A[Start returns] --> B[Read device origin]
+ B --> C[Poll device with independent timer]
+ C --> D[Read device, stream, padding, device]
+ D --> E[Fill available space or wait for event]
+ E --> F[First release]
+```
+
+|Queue frames|Target frames|Matched / attempted pairs|Median fill minus wait µs|
+|---:|---:|---:|---:|
+|1440|480|0 / 8|—|
+|1440|960|1 / 8|−738.7|
+|2880|480|1 / 8|−60.6|
+|2880|960|2 / 8|+76.0|
+
+**日本語**　Start 復帰後のデバイス位置を起点に、独立の高分解能タイマーで 0.5 ms ごとに照会を要求します。初回の WASAPI 通知は残します。目標到達後、残量照会の前後で両方とも目標位置だった場合に限り、隣接する 2 試行の残量と曲の再開位置を照合します。残量 0 と満杯も除外します。差は照会終了から最初の補充完了までの時間で、負なら即時補充が早かったことを示します。通知がすでに届いている場合もあり、通常運用の発音遅延は測れません。
+
+初回 A は 25 試行完了後、次の復旧前のデバイス位置が 4800 から 16320 へ進み、差 11520 が上限 8192 を超えたため拒否しました。未完了ログ全体を比較から外しました。完走した B と C の 32 組は、目標通過 21、残量違い 6、再開位置違い 1、一致 4。即時補充が早かったのは 2 組で、4 組とも初回補充前の残量は両方式で正でした。計 3040640 ステレオフレームが基準波形と完全一致。別の --early 回帰試験は 1510240 フレーム一致。少数のため既定動作は維持します。
+
+**English** · An independent timer requests 0.5 ms polls from the device reading after Start, preserving the first event. Both reads around the padding check must hit the target. Adjacent trials must have equal nonzero, nonfull padding and the same song resume frame. Negative differences mean faster release after the decision with fill. Run A stopped after 25 trials when a gap of 11520 exceeded 8192 frames. Exclude it entirely. Of 32 complete pairs, 21 overshot, 6 differed in padding and 1 in resume position. Fill was faster in 2 of 4 matches. All 3040640 stereo frames matched exactly. The separate legacy check matched 1510240 frames. Pending events and silent output limit interpretation. Defaults unchanged.
+
+**Español** · Un temporizador independiente solicita lecturas cada 0.5 ms desde la posición tras Start sin consumir el aviso. Se exige el objetivo antes y después de consultar la cola, la misma reserva parcial y la misma posición de reanudación. Una diferencia negativa favorece el llenado inmediato. Se excluyó A tras 25 pruebas porque 11520 fotogramas superaron el límite de 8192. De 32 pares, 21 pasaron el objetivo, 6 diferían en la cola y 1 en la reanudación. El llenado inmediato fue más rápido en 2 de 4 pares válidos. Coincidieron 3040640 fotogramas estéreo y 1510240 en la regresión. La prueba silenciosa no mide la latencia audible. Se conserva el comportamiento predeterminado.
+
+**简体中文** · 以 Start 返回后的设备位置为起点，独立定时器每 0.5 毫秒请求查询，保留首次通知。查询余量前后必须均命中目标，两次试验的非空非满余量及曲目恢复帧也须相同。负差值表示立即补充较快。A 完成 25 次后因间隔 11520 帧超过上限 8192 帧而停止，整份记录不参与比较。32 组中 21 组超过目标，6 组余量不同，1 组恢复位置不同。4 组符合条件，其中 2 组立即补充较快。3040640 个立体声帧完全一致，另有 1510240 帧通过回归。静音试验不衡量实际发声延迟，默认行为不变。

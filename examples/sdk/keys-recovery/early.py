@@ -18,6 +18,12 @@ def load(path):
     if len(lines) != 32 or any(len(line) != len(FIELDS) for line in lines):
         raise ValueError("expected sixteen complete pairs")
     rows = [{k: v if k == "policy" else int(v) for k, v in zip(FIELDS, line)} for line in lines]
+    return validate(rows)
+
+
+def validate(rows, *, frame_pairs=False):
+    if len(rows) != 32:
+        raise ValueError("expected sixteen complete pairs")
     sizes = sorted({r["capacity"] for r in rows})
     if len(sizes) != 2 or not 0 < sizes[0] < sizes[1] <= 22000:
         raise ValueError("expected two queue sizes")
@@ -26,7 +32,7 @@ def load(path):
         cap, freq, resume = r["capacity"], r["frequency"], r["resume"]
         if (any(v < 0 for k, v in r.items() if k != "policy")
                 or cap != sizes[(round_id+i//4) % 2]
-                or r["hold_ms"] != 15*((round_id+i//2) % 2)
+                or r["hold_ms"] != (0 if frame_pairs else 15*((round_id+i//2) % 2))
                 or r["policy"] != ("wait", "fill")[(round_id+i) % 2]
                 or not freq or freq % 48000 or freq != rows[0]["frequency"]
                 or not 22000 < resume <= 30192):

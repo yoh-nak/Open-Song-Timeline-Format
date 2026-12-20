@@ -3923,3 +3923,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys early refill](../examples/sdk/keys-recovery/README.md#early-refill) compares an optional pre-wait submission with waiting for notification. One of eight ordinary fill trials had space. All five empty first submissions were already empty at the delayed check. Silent host example only. No default, SDK export or package change.
 
 [Feedback CPU diagnostics](../examples/sdk/effects-host/README.md#en) isolate instrumented runs from alternating trials. No OS wait estimate or DAW guarantee.
+
+[Keys device-frame pairs](../examples/sdk/keys-recovery/README.md#frame-pairs) adds a silent Windows timing comparison to the independent 0.26.0-rc.1 host. Four of 32 complete pairs matched device advance, queue padding and resume frame. One incomplete run was excluded. No SDK, package or default change.

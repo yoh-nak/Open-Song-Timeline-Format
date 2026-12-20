@@ -400,6 +400,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysFramePairs": {
+    "branch": "develop",
+    "base": "4b1a6e914fbc522777ca3896478feab26d4b8cf6",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --frame-pairs",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "checks": "Windows 11 x64, 48 kHz, DSP up to 480 frames, queues 1440 and 2880. 32 complete pairs, 4 matched, fill faster in 2. Exact stereo matches for 3040640 frames plus 1510240 legacy frames. 22 tests passed.",
+    "limits": "Run A excluded after gap 11520 exceeded 8192 frames. Silent probe with pending notifications. No default change or DAW qualification.",
+    "next": "Replay captured queue histories offline to compare both policies on identical timing inputs."
+  },
   "keysEarlyRefill": {
     "branch": "develop",
     "base": "ba938b7d3ff0b851e9166442e3881518a9a9f185",

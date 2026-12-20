@@ -85,7 +85,8 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 }
 
 enum class Refill { off, normal, delayed, startup, startupDelayed,
-                    waitFirst, fillFirst, waitLate, fillLate };
+                    waitFirst, fillFirst, waitLate, fillLate,
+                    wait480, fill480, wait960, fill960 };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -107,8 +108,17 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
                       IAudioClock2* observer) {
     struct Snapshot { UINT64 device,ticks; UINT32 padding; };
     const bool startup=mode==Refill::startup || mode==Refill::startupDelayed;
-    const bool immediate=mode==Refill::fillFirst || mode==Refill::fillLate;
-    const bool paired=immediate || mode==Refill::waitFirst || mode==Refill::waitLate;
+    const UINT64 advance=mode==Refill::wait480 || mode==Refill::fill480 ? 480 :
+                         mode==Refill::wait960 || mode==Refill::fill960 ? 960 : 0;
+    const bool immediate=mode==Refill::fillFirst || mode==Refill::fillLate ||
+                         mode==Refill::fill480 || mode==Refill::fill960;
+    const bool paired=advance || immediate || mode==Refill::waitFirst || mode==Refill::waitLate;
+    // Probe the device independently so the first WASAPI event remains pending.
+    std::unique_ptr<void,decltype(&CloseHandle)> timer(
+        advance ? CreateWaitableTimerExW(nullptr,nullptr,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                        TIMER_MODIFY_STATE|SYNCHRONIZE) : nullptr,CloseHandle);
+    CHECK(!advance || timer);
+    UINT64 origin=0,confirmed=0;
     const DWORD hold=mode==Refill::startupDelayed ? 45 :
                      (mode==Refill::fillLate || mode==Refill::waitLate ? 15 : 0);
     Snapshot pre{},post{},decision{};
@@ -175,7 +185,21 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     UINT32 earlyFrames=0;
     if (paired) {
         if (hold) Sleep(hold);
-        CHECK(snapshot(decision)==0);
+        if (advance) {
+            CHECK(observer->GetDevicePosition(&origin,nullptr)==S_OK);
+            UINT64 current=origin;
+            LARGE_INTEGER due{};
+            due.QuadPart=-5000; // 0.5 ms, relative
+            while (current-origin<advance) {
+                CHECK(Clock::now()-started<std::chrono::seconds(1));
+                CHECK(SetWaitableTimer(timer.get(),&due,0,nullptr,nullptr,FALSE));
+                CHECK(WaitForSingleObject(timer.get(),1000)==WAIT_OBJECT_0);
+                const auto previousDevice=current;
+                CHECK(observer->GetDevicePosition(&current,nullptr)==S_OK && current>=previousDevice);
+            }
+            CHECK(snapshot(decision)==0 && decision.device>=current);
+            CHECK(observer->GetDevicePosition(&confirmed,nullptr)==S_OK && confirmed>=decision.device);
+        } else CHECK(snapshot(decision)==0);
         checked=Clock::now();
         if (immediate && decision.padding<capacity) {
             CHECK(submit(decision.padding,0)==0);
@@ -242,7 +266,10 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
                  <<'\t'<<earlyFrames<<'\t'<<first.before.padding<<'\t'<<first.after.padding
                  <<'\t'<<first.ns<<'\t'<<packets[1].queued<<'\t'<<packets[1].count
                  <<'\t'<<elapsed(checked,firstRelease)<<'\t'<<used-1<<'\t'<<empty
-                 <<'\t'<<intervals[recorded-1].after.ticks<<'\n';
+                 <<'\t'<<intervals[recorded-1].after.ticks;
+        if (advance)
+            std::cout<<'\t'<<advance<<'\t'<<origin<<'\t'<<decision.device<<'\t'<<confirmed;
+        std::cout<<'\n';
         return 0;
     }
     if (startup) {
@@ -373,7 +400,7 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
 }
 
 static int run(bool timing, bool compare, int refillPeriods, bool profile, bool observe,
-               bool startup, bool early) {
+               bool startup, bool early, bool framePairs) {
     UINT64 pos=0;
     CHECK(!target(5,5,pos) && !target(5,4,pos) && !target(5,6+T::maxGap,pos) && pos==0);
     CHECK(target(5,5+T::maxGap,pos) && pos==anchor+T::maxGap);
@@ -386,18 +413,23 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
-    if (early) {
+    if (early || framePairs) {
         std::cout<<"capacity\tfrequency\tresume\thold_ms\tpolicy\tstart_ns\tcheck_ns"
                    "\tpadding\tticks\tearly_frames\tbefore_wait\tafter_wait\twait_ns"
-                   "\tfirst_padding\tfirst_count\trelease_ns\trefills\tempty\tend_ticks\n";
+                   "\tfirst_padding\tfirst_count\trelease_ns\trefills\tempty\tend_ticks";
+        if (framePairs) std::cout<<"\ttarget\torigin\tdevice\tconfirmed";
+        std::cout<<'\n';
         for (int round=0;round<4;++round)
             for (int q=0;q<2;++q)
                 for (int h=0;h<2;++h)
                     for (int j=0;j<2;++j) {
                         const bool fill=(round+j)%2!=0;
                         const bool late=(round+h)%2!=0;
-                        const auto mode=late ? (fill ? Refill::fillLate : Refill::waitLate)
-                                             : (fill ? Refill::fillFirst : Refill::waitFirst);
+                        auto mode=late ? (fill ? Refill::fillLate : Refill::waitLate)
+                                       : (fill ? Refill::fillFirst : Refill::waitFirst);
+                        if (framePairs)
+                            mode=late ? (fill ? Refill::fill960 : Refill::wait960)
+                                      : (fill ? Refill::fill480 : Refill::wait480);
                         CHECK(trial(endpoint.Get(),prepared,events,reference,30,false,false,true,
                                     mode,(round+q)%2 ? 6 : 3,false,true)==0);
                     }
@@ -458,9 +490,10 @@ int main(int argc,char** argv) {
                       option=="--observe-wide" ? 6 : 0;
     const bool startup=option=="--startup";
     const bool early=option=="--early";
-    CHECK(argc==1 || compare || periods || startup || early || option=="--timing");
+    const bool framePairs=option=="--frame-pairs";
+    CHECK(argc==1 || compare || periods || startup || early || framePairs || option=="--timing");
     CHECK(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
-    const int result=run(argc==2,compare,periods,profile,observe,startup,early);
+    const int result=run(argc==2,compare,periods,profile,observe,startup,early,framePairs);
     CoUninitialize();
     return result;
 }
