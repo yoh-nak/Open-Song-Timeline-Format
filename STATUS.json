@@ -1,4 +1,12 @@
 {
+  "singingUpperMi": {
+    "branch": "develop",
+    "verifiedSource": "e5d65115a7dcf337ca70eeee0c5ddbfc7c760ae1",
+    "scope": "examples/sdk/offline-singing/continuous.py --upper-mi-body and check_upper_mi.py, optional offline-singing/0.2 example",
+    "verified": "Windows Python, 22 internal register probes. Morning Sea Spanish voices up one octave. MIDI 77 lead vowel minus nasal RMS 10.60 to 7.62 dB. Lower and vowel PCM unchanged. Four-piece resume and mix matched.",
+    "limits": "Two full and two excerpt pairs unrated. No live or DAW tests. Audio on E due to C capacity.",
+    "next": "Measure onset balance through the following tap and vowel in the raised phrase."
+  },
   "pitchAudition": {
     "branch": "develop",
     "verifiedCommit": "b2bad4063338a6362d2005e3649d3a4dee831818",

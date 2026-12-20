@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · e5d65115a · [Upper /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference example. Requires --smooth-pickup-mi. Separate engine identity, no default, protocol, checkpoint layout or SDK API change.
+
 
 2026-12-21 · b2bad4063 · [Pitch audition](../tools/pitch_audition.md#en) · Internal pitch-ratings/1 evidence tool binds the existing 5 listening tasks to 6 verified renders and 20 source-frame excerpts. Synthetic round trip only. Existing DSP figures still describe the same renders. No change to SDK, ABI, release assets or format. [試聴と回答の照合](../tools/pitch_audition.md#ja) は聴感合格を示さない。
 

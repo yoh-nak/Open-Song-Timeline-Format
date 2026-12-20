@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · e5d65115a · 高音域の /mi/
+
+[比較手順と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python。2設定×11音高。スペイン語部分を1オクターブ上げた二声で主旋律 /m/ 前半と /i/ のRMS差10.60→7.62 dB。下声・母音・状態不変、4分割と二声ミックス一致。全体と抜粋各2組未聴。C容量不足で音声はE。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_mi.py NEW_DIR` で続く /ɾ/ と母音の音量を測る。
+
 
 ### 2026-12-21 · develop · b2bad4063 · ピッチ試聴と回答の照合
 
