@@ -1,4 +1,14 @@
 {
+  "nativePitchReplay": {
+    "branch": "develop",
+    "verifiedCommit": "f2311e14f98ee0e90a6b7030c2da0613b8b45de2",
+    "version": "2026.12.20-rc.7",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.7.json",
+    "source": "sdk/portable-dsp/include/portable_dsp/offline_pitch.hpp",
+    "verification": "Fresh extraction, CTest portable_dsp_pitch passed. Built pitch_pcm.cpp against the installed headers. Python verifier with site packages disabled: 16 kHz control, 44.1 kHz selected VocalSet and 48 kHz dropout. Per fixture: three identical native reopens, one matching new curve and 16 refusals. 12 WAV and receipt matches, 48 refusals total.",
+    "limitations": "Header-only offline PCM16 processing requires a verified plan. No JSON parser or source identification inside C++, no C ABI change. Standard library only; no SDK package or SDK extensions and no SDK compatibility credit. No listening acceptance, other OS, device, realtime, DAW or full DSP regression. No global reader audit.",
+    "next": "Run python examples/c-api/verify_pitch_node.py --native ./pitch_pcm.exe examples/c-api/controlled examples/c-api/vocal. Next scope: assess a bounded native host interface and collect listener ratings."
+  },
   "portableDspFeedbackStages": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "395bbb1e4fb5081e2c37278a647d6e2b88538eb8",

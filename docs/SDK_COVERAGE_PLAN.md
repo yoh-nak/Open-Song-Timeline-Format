@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[C++17 offline pitch](../sdk/portable-dsp/README.md#pitch-cpp) · Independent header-only render of verified mono PCM16 spans and absolute frame curves. The optional Node worker retains the existing receipt contract and source-frame diagrams. No C ABI or SDK package export change.
+
 2026-12-20 · 2cbd21e5c · [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#en) adds optional second-difference limits in the offline example. The existing timeline still applies. Phase probes use synthesized tones. No SDK or specification changes. 低音・位相試験は合成した正弦波を使用。再生時刻は既存の区間表と同じ。聴感は未検証。
 
 [Portable DSP 2026.12.20-rc.6](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.6) · Published Node pitch replay reference, verified from the public ZIP on Windows x64. No new SDK exports, DAW or listener qualification.

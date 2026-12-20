@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[C++17の単音ピッチ編集](../sdk/portable-dsp/README.md#pitch-cpp) · develop f2311e14f。Windows x64で隔離展開後にCTestを実行し、導入したヘッダーで実行例をビルド。3素材でWAVと記録12件が一致し、48件を拒否した。Node単独の既存経路も同じ結果。実DAWと試聴は未確認。次はネイティブホスト境界の検討と試聴回答の収集。[配布候補の記録](releases/receipts/portable-dsp-v2026.12.20-rc.7.json)
+
 ### 2026-12-20 · develop · 2cbd21e5c · 低音の再開と逆位相
 
 [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#ja) の任意指定 `--adaptive-curvature` を追加。Windows Node 24.19.0 と Python 3.12.14 で正弦波540件の2階差分上限超過が224→0件。2配置で区間分割に依存せず、主配置の保存・再合成WAV全3本が一致。/s/ の冒頭5 msは従来の可変幅より0.61 dB低下。聴感・実DAWは未検証。次はジャンプ前後を別の幅にした場合を `node examples/sdk/offline-singing/check_jump_fade.mjs` と `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_transport.py PROJECT PIN` で比較する。
