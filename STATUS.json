@@ -42,8 +42,10 @@
       "check_edits.py CLI",
       "check_note_entry.py published 1.1.27 wheel, triad, three ties, second voice, exact undo, repeat endpoints 960/4320/7200 and chord 3840 vs 4080"
     ],
-    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "Await separate approval for 0.6.0-rc.1. Reproduce with the receipt command."
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
+    "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.6.0-rc.1",
+    "followUp": "SDK 1.1.27 eight-note chord, MIDI 48 to 62 by twos, onset 1440, end 1920 to 4320, transpose +12. Eight attacks, 16 ties, three bars grouped. Inverse with regroup and undo both byte-exact.",
+    "next": "Add the eight-note two-barline case to sdk/multi-rests/check_note_entry.py."
   },
   "onsetTransient": {
     "branch": "develop",

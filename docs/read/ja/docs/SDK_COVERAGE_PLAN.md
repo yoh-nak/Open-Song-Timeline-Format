@@ -15,7 +15,7 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
-[和音の移調と音価変更](../../../../sdk/multi-rests/README.md#chord) · 0.6.0-rc.1 候補。公開 Python SDK 1.1.27 を使う参照例です。上声のミを選んでド・ミ・ソを長2度上げ、小節線を越えて伸ばすと、レ・ファ♯・ラの各音にタイが付きます。下声と後ろの3小節の長休符は保たれます。実DAWでは未検証です。
+[和音の移調と音価変更](../../../../sdk/multi-rests/README.md#chord) · [公開プレビュー 0.6.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.6.0-rc.1)。公開 Python SDK 1.1.27 を使う参照例です。上声のミを選んでド・ミ・ソを長2度上げ、小節線を越えて伸ばすと、レ・ファ♯・ラの各音にタイが付きます。下声と後ろの3小節の長休符は保たれます。実DAWでは未検証です。
 
 [Source Tick での小節展開と音符の変更](../../../../sdk/multi-rests/README.md#change) · [公開プレビュー 0.5.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.5.0-rc.1)。単体で指定区間と重なる長休符の小節を展開できます。公開 Python SDK 1.1.27 を使う参照例では、開始位置を保ったまま音高と長さを変更できます。下声の音を伸ばすとタイが付き、後ろの2小節は長休符のままです。実際のDAWでは未検証です。
 
