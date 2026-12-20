@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 37f15d378 · ぬとむの聞き分け、差分合成と取り消し
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。子音開始の1137〜1146フレーム前から波形に差が生じた。2設定の編集・取り消しで8声部分と4ミックスが新規合成と一致。古い母音状態の混入8件を拒否。母音だけの再開4件も一致。聞き取り集計はメモリー内の模擬回答と空欄で検査。実回答・評点なし。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_edit.py NEW_DIR` の鼻音区間のスペクトルと母音への音量差を比較する。
+
 ### 2026-12-21 · develop · 7bd2ffa12 · 高い /nu/ の立ち上がり
 
 [試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。初案は一部音域で段差が拡大したため、基音の補正量を共鳴周波数に応じて混合。主旋律の隣接10 msの最大音量差は日本語の代替発音3.94→2.93 dB、スペイン語3.54→3.19 dB。低声部は不変。母音開始と10 ms後で分けた合成も一致。単独音36条件のうち12条件で縮小、24条件は波形不変。4組は聴感未評価。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nu_onset.py NEW_DIR` を基に /m/ と /n/ の編集後の再開を検証する。

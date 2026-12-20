@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 37f15d378 · [Nasal edits and transcription](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 日本語の鼻音編集と取り消し、再開状態の照合、聞き取りと自然さの別集計。公開SDK・仕様・既定音声は変更なし。
+
 2026-12-21 · 7bd2ffa12 · [Upper nu onset](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 鼻音を識別する +nasal-core/2 の再開と母音の立ち上がりを照合。既定音声・公開SDK・仕様の変更なし。
 
 2026-12-21 · 9f4046202 · [Japanese vowel recovery](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 and ipa-map/1. 未対応の診断、言語限定の近似、シンガー切り替え後の再合成を検証。公開SDK・仕様・既定音声の変更なし。

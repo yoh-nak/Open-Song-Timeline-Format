@@ -1,4 +1,12 @@
 {
+  "singingNasalEdit": {
+    "branch": "develop",
+    "verifiedSource": "37f15d378435b4078ae102f514aa644d9dde09a0",
+    "scope": "examples/sdk/offline-singing/check_nasal_edit.py, offline-singing/0.2 example, +nasal-core/2 and ipa-map/1.",
+    "verified": "Windows Python 3.12.14 render_pairs loop, verify, listen, check_summary and --responses on blank sheet. Two profiles and two voices, all eight partial stem edits and undo matched fresh, four matching mixes, four vowel-only resumes and eight stale checkpoint rejections. Four anonymous matched pairs. Synthetic answers tested separately.",
+    "limits": "No human responses, external DAW or realtime test. E: staging against 80f5c1af0 due to full C: drive.",
+    "next": "Compare nasal closure spectra and vowel entry levels on the same nu and mu clips to guide consonant contrast."
+  },
   "singingNuOnset": {
     "branch": "develop",
     "verifiedSource": "7bd2ffa1280d2dc46e992ab46dd538efdf19b9ec",
