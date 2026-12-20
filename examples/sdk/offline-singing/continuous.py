@@ -1893,6 +1893,23 @@ def _nasal_link_gain(audio, edge, duration, nasal_frames, descent, *, upper=0., 
     return round(255*depth/4)
 
 
+def _i_nasal_gain(audio, edge, duration, nasal_frames, midi, f2):
+    """Retain some closure as the strong third harmonic leaves F2."""
+    ms = RATE//1000
+    f0 = 440*2**((midi-69)/12)
+    room = _ease((155-abs(f2-3*f0))/85)*_ease((f0-600)/55)
+    room *= _ease((duration-50*ms)/(20*ms))*_ease((nasal_frames-16*ms)/(8*ms))
+    if not room:
+        return 0
+    x = struct.unpack_from(f"<{50*ms}h",audio,2*(edge-50*ms))
+    body = sum(v*v for v in x[:20*ms])/(20*ms)
+    tail = sum(v*v for v in x[-10*ms:])/(10*ms)
+    if min(body,tail)<100**2:
+        return 0
+    depth = room*min(3.,max(0.,10*math.log10(body/tail)-4.5))
+    return round(depth*255/4)
+
+
 def _nasal_release(audio, start, frames, code):
     """Ease a second dip after the initial 16 ms link, entirely inside the nasal."""
     ms = RATE//1000
@@ -6619,16 +6636,25 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if caps.get("nasalRelease"):
                     _nasal_release(audio,start-origin,stop-start,code)
             history[link_index] = 0
-            if symbol=="a" and ordinal+1<len(events):
+            link_i = (caps.get("iNasalLink") and symbol=="i" and curve is None
+                      and not (hold_in or repeat_in or air_in or breath)
+                      and start==note["startFrame"] and "i" in vowels)
+            if (symbol=="a" or link_i) and ordinal+1<len(events):
                 link = events[ordinal+1]
-                if (link["symbol"] in phones and event["alphabet"]==link["alphabet"]=="ipa"
+                if (link["symbol"] in (("n",) if link_i else phones)
+                        and event["alphabet"]==link["alphabet"]=="ipa"
                         and event.get("namespace") is None and link.get("namespace") is None
                         and link["unit_id"]!=event["unit_id"] and link["startFrame"]==stop
                         and link["endFrame"]==note["endFrame"]==notes[link["resolvedNoteId"]]["startFrame"]):
-                    descent = note["midi"]-notes[link["resolvedNoteId"]]["midi"]
-                    upper = _ease((note["midi"]-70)/6)*_ease((descent+4)/4) if upper_link else 0.
-                    code = _nasal_link_gain(audio,stop-origin,stop-start,link["endFrame"]-stop,
-                                            descent,upper=upper,phone=link["symbol"])
+                    if link_i:
+                        upper = .65
+                        code = _i_nasal_gain(audio,stop-origin,stop-start,link["endFrame"]-stop,
+                                             note["midi"],vowels["i"][1])
+                    else:
+                        descent = note["midi"]-notes[link["resolvedNoteId"]]["midi"]
+                        upper = _ease((note["midi"]-70)/6)*_ease((descent+4)/4) if upper_link else 0.
+                        code = _nasal_link_gain(audio,stop-origin,stop-start,link["endFrame"]-stop,
+                                                descent,upper=upper,phone=link["symbol"])
                     _shape_nasal_link(audio,stop-origin,code,True,upper=upper)
                     history[link_index] = code
         if slide_phones:
@@ -6702,6 +6728,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--i-nasal-link",action="store_true",
+                        help="ease high /i/ into anticipated /n/ near F2 with --nasal-release")
     parser.add_argument("--nasal-release",action="store_true",
                         help="ease a second level dip inside a linked nasal with --upper-nasal-link")
     parser.add_argument("--upper-nasal-link",action="store_true",
@@ -7660,6 +7688,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.i_nasal_link and not args.nasal_release:
+        parser.error("--i-nasal-link requires --nasal-release")
     if args.nasal_release and not args.upper_nasal_link:
         parser.error("--nasal-release requires --upper-nasal-link")
     if args.upper_nasal_link and not (args.nasal_link_level and args.nasal_n):
@@ -8644,6 +8674,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-iresonance/1",iResonance=True)
     if args.brief_i_resonance:
         caps = dict(caps,engineId=caps["engineId"]+"-briefiresonance/1",briefIResonance=True)
+    if args.i_nasal_link:
+        caps = dict(caps,engineId=caps["engineId"]+"-inasallink/1",iNasalLink=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

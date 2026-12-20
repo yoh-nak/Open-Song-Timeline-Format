@@ -69,6 +69,7 @@ python examples/sdk/offline-singing/check_upper_nasal.py upper-nasal
 python examples/sdk/offline-singing/check_nasal_release.py nasal-release
 python examples/sdk/offline-singing/check_i_resonance.py i-resonance
 python examples/sdk/offline-singing/check_brief_i_resonance.py brief-i
+python examples/sdk/offline-singing/check_i_nasal_link.py i-nasal
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -627,7 +628,17 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 75 | 78 | -29.06 → -20.62 | -28.81 → -28.81 |
 | 75 | 80 | -29.53 → -29.53 | -28.13 → -20.85 |
 
+[i-nasal · ni no](check_i_nasal_link.py) · `--i-nasal-link` + `--nasal-release` · `iNasalLink=true` · `-inasallink/1` · `link.json` · `i-nasal/compare.html`
+
+| MIDI /i/ → /no/ | compact-unrounded Δ dB | extended Δ dB |
+|---|---:|---:|
+| 77 → 48, 70, 77, 79 | 3.78 → 3.78 | 5.03 → 5.03 |
+| 78 → 48, 71, 78, 80 | 4.50 → 4.50 | 7.65 → 4.79 |
+| 80 → 48, 73, 80, 82 | 7.52 → 4.66 | 4.94 → 4.94 / 4.95 → 4.95 |
+
 ## ja
+
+直上の表は /i/ 末尾の50〜30 ms前と最後の10 msの音量差（追加補正オフ→オン）。指定基音の第3倍音が第2フォルマントから155 Hz未満で、先行する /n/ に向けて4.5 dBを超えて弱まる場合に最大3 dB補う。カーブ付きの /i/ は対象外。既存の鼻音用の1バイトで補正量を引き継ぐ。16組未聴。
 
 直上の表は /ni no/ の /i/ 冒頭10 msの基音振幅（Hann窓、追加補正オフ→オン）。後続の /n/ は次の音符より30 ms先行。母音長30〜45 msで補正を徐々に有効にし、低い共鳴の立ち上がりを標準11.1 msにそろえ、音高別の調整を残す。元の立ち上がりがそれより短い場合は維持する。24組未聴。
 
@@ -749,6 +760,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+The last table compares /i/ RMS 50–30 ms before its end with the last 10 ms, extra option off → on. If H3 is within 155 Hz of F2 and the loss exceeds 4.5 dB before anticipated /n/, add up to 3 dB. Skip curved /i/. Reuse the existing nasal gain byte. 16 unrated pairs.
+
 The last table compares the first 10 ms of /i/ in /ni no/ (H1, Hann window, extra option off → on). The next /n/ leads its note by 30 ms. Fade in the correction over vowel lengths of 30–45 ms. Target an 11.1 ms low-resonance attack before pitch adjustment and retain faster attacks. 24 unrated pairs.
 
 The last table shows the nominal fundamental over the first 10 ms of /i/ in /ni/ (off → on, Hann window). JSON arrays hold RMS then H1–H6. Sustain uses 50–60 ms. Advance low resonance at 600–920 Hz when the nearest harmonic is over 70 Hz from F2. Skip pitch curves. Incompatible with `--upper-i`. 24 unrated pairs.
@@ -869,6 +882,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+La última tabla compara el nivel RMS de /i/ entre 50 y 30 ms antes del final con los últimos 10 ms, sin y con ajuste. Si H3 dista menos de 155 Hz de F2 y se pierden más de 4,5 dB antes de /n/ anticipada, se añaden hasta 3 dB. Se omiten las curvas de tono y se reutiliza el byte de ganancia nasal. 16 pares sin evaluar.
+
 La última tabla compara los primeros 10 ms de /i/ en /ni no/ (H1, ventana Hann, sin y con ajuste adicional). La siguiente /n/ se anticipa 30 ms. El ajuste aumenta entre 30 y 45 ms de duración vocálica. El ataque de la resonancia grave se acerca a 11,1 ms antes del ajuste por altura y se conservan los ataques más rápidos. 24 pares sin evaluar.
 
 La última tabla muestra la fundamental nominal de /i/ en /ni/ durante los primeros 10 ms (sin → con ajuste, ventana Hann). Los datos JSON contienen RMS y H1–H6. Tramo estable de 50 a 60 ms. Se adelanta la resonancia grave entre 600 y 920 Hz si el armónico más próximo dista más de 70 Hz de F2. Se omiten las curvas de tono. Incompatible con `--upper-i`. 24 pares sin evaluar.
@@ -988,6 +1003,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+最后一表比较 /i/ 结束前 50–30 毫秒与最后 10 毫秒的均方根电平差（附加补偿关闭→开启）。若第三谐波距第二共振峰不足 155 Hz，且进入提前的 /n/ 前衰减超过 4.5 dB，最多补偿 3 dB。跳过带音高曲线的 /i/，复用鼻音增益字节。16 组尚未听评。
 
 最后一表比较 /ni no/ 中 /i/ 起始 10 毫秒的基频幅度（Hann 窗，附加补偿关闭→开启）。后续 /n/ 提前 30 毫秒。元音时长从 30 增至 45 毫秒时逐渐启用补偿，将低频共鸣的起音时间基准调至 11.1 毫秒并保留音高调整，保留原本更快的起音。24 组尚未听评。
 
