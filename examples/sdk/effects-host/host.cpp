@@ -5,6 +5,7 @@
 #include <mmdeviceapi.h>
 #include <audioclient.h>
 #include <portable_dsp/gain.hpp>
+#include <portable_dsp/delay.hpp>
 #include <portable_dsp/loudness_meter.hpp>
 #include <algorithm>
 #include <array>
@@ -39,19 +40,23 @@ struct Packet {
     bool forced;
     UINT64 position, timestamp;
     Reading reading;
+    float wet_peak{};
 };
 
 struct Session {
     unsigned rate, length;
-    std::vector<float> audio, reference;
+    std::vector<float> audio, reference, dry;
     std::vector<Packet> packets;
     GainSmoother gain;
+    Delay echo;
+    const unsigned lag;
+    std::array<float,1024> wet{};
     LoudnessMeter meter;
     unsigned used{}, pos{}, cursor{};
     std::array<GainRampEvent,4> events;
 
-    explicit Session(unsigned hz) : rate(hz), length(5*hz), audio(2*length),
-        reference(2*length), packets(length/16+32),
+    explicit Session(unsigned hz, bool withEcho=false) : rate(hz), length(5*hz), audio(2*length),
+        reference(2*length), packets(length/16+32), lag(withEcho ? (hz+4)/8 : 0),
         events{{{31,0,128},{hz/2,1,256},{hz+1,.25f,0},{4*hz+7,1,64}}} {
         for (unsigned i=0;i<length;++i) {
             // Independent linear reference, including the first step on the event frame.
@@ -60,17 +65,33 @@ struct Session {
             if (i>=hz/2) g=std::min(256u,i-hz/2+1)/256.;
             if (i>=hz+1) g=.25;
             if (i>=4*hz+7) g=.25+.75*std::min(64u,i-4*hz-6)/64.;
-            float x=(i>hz+128 && i<4*hz) ? 0.f : float(.5*std::sin(6.283185307179586*997*i/hz));
+            const float x=input(i);
             reference[2*i]=float(x*g);
             reference[2*i+1]=float(-.5*x*g);
         }
+        // Independent delay reference. Traverse backwards to retain the dry samples.
+        if (lag) {
+            dry=reference;
+            REQUIRE(echo.prepare({double(hz),512,2},lag));
+            for (unsigned n=length; n-- > 0;)
+                for (unsigned ch=0;ch<2;++ch) {
+                    const auto i=2*n+ch;
+                    reference[i]=.5f*reference[i]+(n>=lag ? .5f*reference[i-2*lag] : 0.f);
+                }
+        }
+    }
+    float input(unsigned i) const {
+        // In echo mode reserve one delay of silence at the end to emit the tail.
+        if (lag ? (i>=length-lag) : (i>rate+128 && i<4*rate)) return 0;
+        return float(.5*std::sin(6.283185307179586*997*i/rate));
     }
     void prepare() {
+        if (lag) echo.reset();
         REQUIRE(gain.reset() && meter.reset_selection(rate,2,0,length));
         REQUIRE(!meter.read_live());
         pos=used=cursor=0;
         for (unsigned i=0;i<length;++i) {
-            float x=(i>rate+128 && i<4*rate) ? 0.f : float(.5*std::sin(6.283185307179586*997*i/rate));
+            const float x=input(i);
             audio[2*i]=x;
             audio[2*i+1]=-.5f*x;
         }
@@ -93,7 +114,13 @@ struct Session {
                 local[count++]=e;
             }
             float* block=audio.data()+2*pos;
-            if (!gain.process(block,n,2,local,count) || !meter.push(block,n)) return false;
+            if (!gain.process(block,n,2,local,count)) return false;
+            if (lag) {
+                std::copy_n(block,2*n,wet.data());
+                if (!echo.process(wet.data(),n)) return false;
+                for (unsigned i=0;i<2*n;++i) block[i]=.5f*block[i]+.5f*wet[i];
+            }
+            if (!meter.push(block,n)) return false;
             pos+=n;
             ++packet.parts;
         }
@@ -138,7 +165,29 @@ void replay(unsigned hz) {
     std::printf("replay hz=%u frames=%u reset=ok omitted-event=detected\n",hz,s.length);
 }
 
-void device(bool delayed) {
+void echo_replay(unsigned hz) {
+    Session s(hz,true);
+    for (unsigned pass=0;pass<4;++pass) {
+        s.prepare();
+        const unsigned cut=pass==0 ? 0 : (pass==3 ? 4 : pass)*hz;
+        while (s.pos<s.length) {
+            // Model an erroneous history reset at each of the three source positions.
+            if (cut && s.pos==cut) s.echo.reset();
+            const unsigned end=s.pos<cut ? cut : s.length;
+            REQUIRE(s.process(std::min(127u,end-s.pos),s.packets.at(s.used++)));
+        }
+        REQUIRE(s.verify()==(cut==0));
+        if (cut) {
+            const auto first=2*cut, last=2*(cut+s.lag);
+            REQUIRE(std::equal(s.audio.begin(),s.audio.begin()+first,s.reference.begin()));
+            REQUIRE(!std::equal(s.audio.begin()+first,s.audio.begin()+last,s.reference.begin()+first));
+            REQUIRE(std::equal(s.audio.begin()+last,s.audio.end(),s.reference.begin()+last));
+        }
+    }
+    std::printf("echo hz=%u lag=%u frames=%u cleared-history=3/3 detected\n",hz,s.lag,s.length);
+}
+
+void device(unsigned stalls) {
     Event ready;
     REQUIRE(ready.handle);
     Com<IMMDeviceEnumerator> enumerator;
@@ -166,7 +215,7 @@ void device(bool delayed) {
     UINT64 frequency=0;
     HR(clock->GetFrequency(&frequency));
     REQUIRE(frequency);
-    Session s(hz);
+    Session s(hz,stalls==3);
     s.prepare();
     BYTE* data=nullptr;
     HR(sink->GetBuffer(capacity,&data));
@@ -174,12 +223,15 @@ void device(bool delayed) {
     HR(client->Start());
     const auto limit=Clock::now()+std::chrono::seconds(30);
     auto previous=Clock::now();
-    bool injected=false, pending=false;
+    constexpr unsigned at[]{1,2,4};
+    unsigned injected=0;
+    bool pending=false;
     while (s.pos<s.length) {
         // Deliberate host-side stall, never part of the timed DSP callback.
-        if (delayed && !injected && s.pos>=hz) {
+        if (!pending && injected<stalls && s.pos>=at[injected]*hz) {
             Sleep(static_cast<DWORD>(1000ull*capacity/hz+100));
-            injected=pending=true;
+            ++injected;
+            pending=true;
         }
         REQUIRE(Clock::now()<limit && WaitForSingleObject(ready.handle,2000)==WAIT_OBJECT_0);
         const auto begin=Clock::now();
@@ -213,25 +265,38 @@ void device(bool delayed) {
         p.service_us=std::chrono::duration<double,std::micro>(done-begin).count();
     }
     HR(client->Stop());
-    REQUIRE(s.verify());
-    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns");
+    REQUIRE(injected==stalls && !pending && s.verify());
+    if (s.lag) {
+        // Require actual wet energy across each resume, and during the final dry silence.
+        for (unsigned i=0;i<s.used;++i) if (s.packets[i].forced) {
+            const auto first=s.packets[i].start;
+            REQUIRE(first>=s.lag && first+s.lag<=s.length);
+            auto& peak=s.packets[i].wet_peak;
+            for (unsigned j=2*first;j<2*(first+s.lag);++j)
+                peak=std::max(peak,std::abs(s.audio[j]-.5f*s.dry[j]));
+            REQUIRE(peak>.01f);
+        }
+        REQUIRE(std::any_of(s.audio.end()-2*s.lag,s.audio.end(),[](float x){return std::abs(x)>.01f;}));
+    }
+    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns,echo_frames,resume_wet_peak");
     for (unsigned i=0;i<s.used;++i) {
         const auto& p=s.packets[i];
-        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu\n",hz,capacity,(long long)period,
+        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu,%u,%.9g\n",hz,capacity,(long long)period,
                     p.start,p.frames,p.queued,p.parts,p.dsp_us,p.service_us,p.gap_us,int(p.forced),
                     (unsigned long long)frequency,(unsigned long long)p.position,
-                    (unsigned long long)p.timestamp);
+                    (unsigned long long)p.timestamp,s.lag,p.wet_peak);
     }
 }
 }
 int main(int argc,char** argv) try {
-    if (argc==1) { replay(44100); replay(48000); return 0; }
+    if (argc==1) { replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); return 0; }
     REQUIRE(argc==2);
     const bool delayed=std::string_view(argv[1])=="--delayed";
-    REQUIRE(delayed || std::string_view(argv[1])=="--wasapi");
+    const bool repeat=std::string_view(argv[1])=="--repeat";
+    REQUIRE(repeat || delayed || std::string_view(argv[1])=="--wasapi");
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup() { CoUninitialize(); } } cleanup;
-    device(delayed);
+    device(repeat ? 3 : delayed ? 1 : 0);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

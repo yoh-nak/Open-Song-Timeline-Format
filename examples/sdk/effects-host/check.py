@@ -58,7 +58,7 @@ def clock_report(rows, hz):
     return freq, interval(0,len(rows)-1), result
 
 
-def summarize(path, delayed=False):
+def summarize(path, delayed=False, *, repeat=False):
     with Path(path).open(encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
@@ -69,6 +69,15 @@ def summarize(path, delayed=False):
     hz, capacity, period = (int(rows[0][key]) for key in ("hz", "capacity", "period_100ns"))
     if hz not in (44100, 48000) or min(capacity, period) <= 0:
         raise ValueError("Invalid stream")
+    if delayed and repeat:
+        raise ValueError("Choose one delay schedule")
+    schedule = (hz, 2*hz, 4*hz) if repeat else (hz,) if delayed else ()
+    echo_fields = {"echo_frames", "resume_wet_peak"}
+    if repeat and not (CLOCK_FIELDS | echo_fields) <= set(rows[0]):
+        raise ValueError("Replay requires clock and echo evidence")
+    if echo_fields & set(rows[0]) and not echo_fields <= set(rows[0]):
+        raise ValueError("Incomplete echo columns")
+    peaks = {}
     pos = cursor = empty = late = service_late = low = 0
     times, gaps, forced = [], [], 0
     widths = (1, 7, 64, 127, 257, 512)
@@ -92,6 +101,27 @@ def summarize(path, delayed=False):
         gap, flag = float(r["gap_us"]), int(r["forced"])
         if not math.isfinite(gap) or gap < 0 or flag not in (0, 1):
             raise ValueError("Invalid service gap")
+        due = forced < len(schedule) and pos-n >= schedule[forced]
+        if bool(flag) != due:
+            raise ValueError("Unexpected stall position")
+        if "echo_frames" in r:
+            lag = int(r["echo_frames"])
+            peak = float(r["resume_wet_peak"])
+            if lag != ((hz+4)//8 if repeat else 0):
+                raise ValueError("Wrong echo length")
+            if repeat and flag:
+                # Before the first stall gain is unity, then one quarter.
+                # A packet may straddle the gain event. Require the known
+                # pre-event peak only if at least 10 ms of that history remains.
+                expected = .25 if forced == 0 else .0625
+                history = schedule[forced] - (pos-n-lag)
+                if not .01 < peak <= .25 or pos-n+lag > 5*hz or (
+                        history >= hz//100 and (peak < expected-.0001 or
+                            (forced != 2 or pos-n <= schedule[forced]+7) and peak > expected+.0001)):
+                    raise ValueError("Missing or invalid echo at resume")
+                peaks[pos-n] = peak
+            elif peak != 0:
+                raise ValueError("Unexpected echo witness")
         if flag:
             if pos-n < hz or queued or gap <= capacity*1e6/hz:
                 raise ValueError("Delayed packet did not expose starvation")
@@ -103,7 +133,7 @@ def summarize(path, delayed=False):
         late += dsp > n * 1e6 / hz
         service_late += service > period / 10
         low += queued > 0 and service > queued * 1e6 / hz
-    if forced != int(delayed):
+    if forced != len(schedule):
         raise ValueError("Unexpected delay marker count")
     if pos != 5*hz:
         raise ValueError("Truncated trace")
@@ -115,6 +145,8 @@ def summarize(path, delayed=False):
         freq, total, windows = clocks
         print(f"clock={freq} units/s, first-to-last QPC={total[0]:.4f} ms, device={total[1]:.3f} frames")
         for start, immediate, later in windows:
+            if start in peaks:
+                print(f"  retained wet peak={peaks[start]:.6f}")
             settled = "unavailable" if later is None else f"{later[2]:.3f} frames"
             print(f"  source={start} QPC={immediate[0]:.4f} ms, device={immediate[1]:.3f} frames, "
                   f"QPC minus device={immediate[2]:.3f} frames, after >=200 ms={settled}")
@@ -122,6 +154,9 @@ def summarize(path, delayed=False):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--repeat":
+        summarize(sys.argv[2], repeat=True)
+        sys.exit(0)
     if len(sys.argv) not in (2, 3):
         raise SystemExit("Usage: python check.py normal.csv [delayed.csv]")
     summarize(sys.argv[1])

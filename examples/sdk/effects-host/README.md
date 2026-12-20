@@ -13,6 +13,8 @@ Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無
 
 デバイス時計を追加した別の測定では、通常の500パケットでキューは空になりませんでした。遅延対照では、原音位置48000の直前から次の計測までにQPCが138.2144 ms進み、IAudioClockは2337フレーム進みました。デバイス位置の単位は毎秒384000です。遅延直前を起点に、再開から200 ms以上たった最初の計測で時計差は4798.552フレーム相当でした。途中で再びキューが空になる場合や記録が短い場合は再開後の差を報告しません。差は欠落サンプル数を示すものではありません。
 
+**ステレオエコーの履歴を保って再開する**　--repeat はゲイン変更後の原音と約125 ms前の音を半分ずつ混ぜます。遅延は48 kHzで6000フレーム、44.1 kHzで5513フレームです。末尾に遅延と同じ長さの無音を確保して最後の反射まで比較します。原音の1、2、4秒を越えた最初のパケット境界で供給を止めます。停止中は曲の位置を固定し、再開後もディレイを保持します。実デバイスに送るのは無音だけです。下表は48 kHzの494パケット、2982ブロックの実測です。再開後の遅延音ピークは最初の6000フレームの混合音から原音成分を引いて求めました。各停止の直前を起点に再開から200 ms以上たった時点の時計差を示します。全サンプルと各パケットのメーター履歴は基準と一致しました。オフラインで履歴を消した対照は2レート計6件すべてで差を検出しました。実際に聴こえる復帰や欠落数は未検証です。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -21,6 +23,8 @@ This C++17 reference host links the public static library. Frame-based gain even
 Windows x64, Clang 23.1.6, shared WASAPI at 48 kHz. Only silence reaches the endpoint. The normal five seconds of source audio used 497 packets and 2988 blocks. DSP p99 was 407.3 µs and maximum 2433.1 µs, always within packet duration. The queue was empty once after a 33.05 ms gap between release and the next serviced notification. Capacity was 30 ms. The delayed run intentionally paused supply after one source second and observed empty padding after 134.36 ms. Gaps include waiting and scheduling. These observations cannot identify the cause, missing frames, audible glitches or DAW deadline compliance.
 
 A separate clock run had no empty queue in 500 normal packets. Across the forced gap at source frame 48000, QPC advanced 138.2144 ms while IAudioClock advanced 2337 frames at 384000 clock units/s. Keep the pre-gap anchor and compare again at the first observation at least 200 ms after resuming. The difference was 4798.552 frame equivalents. A second empty queue or insufficient history suppresses that comparison. Clock divergence alone cannot establish missing samples.
+
+**Resume a stereo echo**　--repeat mixes equal parts of the automated dry signal and its single echo after 6000 frames at 48 kHz or 5513 at 44.1 kHz. Reserve one delay of silence for the final reflection. At the first packet boundary at or after 1, 2 and 4 seconds, pause supply and freeze source time without clearing delay memory. Only silence reaches the endpoint. The table covers 494 packets and 2982 blocks at 48 kHz. Subtract the dry contribution over the first 6000 frames after each stall to measure the wet peak. Each clock difference uses its own pre-stall anchor and the first observation at least 200 ms after resuming. All samples and per-packet meter readings matched. Clearing delay history was detected in six offline controls across both rates. Audible recovery and missing frames remain unverified.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -31,6 +35,8 @@ Windows x64, Clang 23.1.6, WASAPI compartido a 48 kHz. Solo se envía silencio. 
 
 Otra medición con reloj no registró vacíos en 500 paquetes normales. En la pausa provocada en el fotograma 48000, QPC avanzó 138,2144 ms e IAudioClock avanzó 2337 fotogramas a 384000 unidades por segundo. Desde la misma referencia anterior a la pausa, la primera lectura tras al menos 200 ms de reanudación mostró una diferencia equivalente a 4798,552 fotogramas. Si la cola vuelve a vaciarse o falta historial, se omite esa comparación. La diferencia no permite determinar las muestras perdidas.
 
+**Reanudar el eco estéreo**　--repeat mezcla a partes iguales la señal automatizada y su eco tras 6000 fotogramas a 48 kHz o 5513 a 44,1 kHz. Se reserva silencio al final para la última reflexión. Al alcanzar 1, 2 y 4 segundos se pausa el suministro en el siguiente límite de paquete, conservando el tiempo de la fuente y el historial. Solo se envía silencio. La tabla cubre 494 paquetes y 2982 bloques a 48 kHz. Se resta la señal directa durante los primeros 6000 fotogramas tras cada pausa. La diferencia de reloj se mide desde antes de cada pausa hasta al menos 200 ms después de reanudar. Coincidieron muestras y lecturas. Se detectaron seis borrados de historial sin conexión. Sin verificación audible ni recuento de pérdidas.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -39,6 +45,16 @@ Otra medición con reloj no registró vacíos en 500 paquetes normales. En la pa
 Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音。正常五秒源音频共 497 包、2988 块。DSP 时间第 99 百分位为 407.3 µs，最大 2433.1 µs，均在包时长内。容量 30 ms 的队列在一次 33.05 ms 的供给间隔后为空。延迟对照在一秒后故意暂停供给，134.36 ms 后检测到空队列。间隔包含等待及系统调度，不能判断原因、丢帧数、听感或 DAW 期限。
 
 另一次时钟测量中，正常播放的 500 个包均未出现空队列。在源帧 48000 处人为延迟时，QPC 前进 138.2144 ms，IAudioClock 以每秒 384000 个单位前进了相当于 2337 帧的位置。从暂停前同一时刻算起，恢复至少 200 ms 后的首次测量显示时钟差相当于 4798.552 帧。若队列再次为空或历史不足，则不报告该差值。时钟差不能确定实际丢失的采样数。
+
+**恢复立体声回声**　--repeat 等量混合自动增益后的原音和延迟音。48 kHz 延迟 6000 帧，44.1 kHz 延迟 5513 帧，末尾预留同样长度的静音。源时间达到 1、2、4 秒后的首个包边界暂停供给，冻结源位置并保留延迟历史。设备仅收到静音。下表为 48 kHz 的 494 包、2982 块实测。每次恢复后前 6000 帧减去干声分量，测得回声峰值。每次从暂停前计算至恢复至少 200 ms 后的首次时钟差。全部采样和逐包读数一致。两个采样率下共六次清空历史的离线对照均检测到差异。未验证听觉恢复和丢帧数。
+
+[repeat.csv](repeat.csv) · 48 kHz · DSP p99 404.9 µs · max 830.7 µs
+
+| Source frame | Supply gap (ms) | Wet peak (linear) | QPC − device (frames, ≥200 ms) |
+|---:|---:|---:|---:|
+| 48000 | 142.700 | 0.2500 | 5279.770 |
+| 96000 | 134.049 | 0.0625 | 4802.088 |
+| 192000 | 130.739 | 0.0625 | 4798.330 |
 
 [host.cpp](host.cpp) · [check.py](check.py) · [normal.csv](normal.csv) · [delayed.csv](delayed.csv)
 
@@ -69,5 +85,7 @@ clang++ -std=c++17 -O2 -static -Iinstall/include host.cpp install/lib/libportabl
 ./host.exe --delayed > control.csv
 python check.py run.csv control.csv
 python check.py clock-normal.csv clock-delayed.csv
+./host.exe --repeat > echo.csv
+python check.py --repeat echo.csv
 python -B test_check.py
 ```

@@ -50,6 +50,33 @@ class TraceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             clock_report(rows,44100)
 
+    def test_echo(self):
+        path = Path(__file__).with_name("repeat.csv")
+        self.assertEqual(summarize(path, repeat=True), 3)
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        forced = [r for r in rows if r["forced"] == "1"]
+        self.assertEqual([int(r["start"]) for r in forced], [48000, 96000, 192000])
+        for row, expected in zip(forced, (.25, .0625, .0625)):
+            self.assertAlmostEqual(float(row["resume_wet_peak"]), expected, delta=3e-8)
+        self.assertTrue(all(w[2] is not None for w in clock_report(rows,48000)[2]))
+        with self.assertRaises(ValueError):
+            summarize(path, True)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.csv"
+            for key, value in (("echo_frames","5999"), ("resume_wet_peak","0"),
+                               ("resume_wet_peak","nan"), ("resume_wet_peak",".25"),
+                               ("forced","0"), ("gap_us","100")):
+                with self.subTest(key=key, value=value):
+                    broken = [r.copy() for r in rows]
+                    next(r for r in broken if r["start"]=="96000")[key] = value
+                    with bad.open("w", newline="") as stream:
+                        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+                        writer.writeheader()
+                        writer.writerows(broken)
+                    with self.assertRaises(ValueError):
+                        summarize(bad, repeat=True)
+
     def test_faults(self):
         with Path(__file__).with_name("delayed.csv").open() as stream:
             source = list(csv.DictReader(stream))
