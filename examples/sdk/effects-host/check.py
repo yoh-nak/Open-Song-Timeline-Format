@@ -58,7 +58,23 @@ def clock_report(rows, hz):
     return freq, interval(0,len(rows)-1), result
 
 
-def summarize(path, delayed=False, *, repeat=False, advance=False):
+def feedback_peak(hz, lag, first):
+    """Reconstruct the left send over the preceding period. Right is -L/2."""
+    history = [0.0]*lag
+    for i in range(min(first, 5*hz-4*lag)):
+        if i < hz//2:
+            gain = max(0, min(128, 158-i))/128
+        elif i <= hz:
+            gain = min(256, i-hz//2+1)/256
+        else:
+            gain = .25 + .75*max(0, min(64, i-4*hz-6))/64
+        history[i % lag] = .5*(gain*math.sin(math.tau*997*i/hz) + history[i % lag])
+    for i in range(5*hz-4*lag, first):
+        history[i % lag] *= .5
+    return .5*max(map(abs, history))
+
+
+def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=False):
     with Path(path).open(encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
@@ -69,8 +85,9 @@ def summarize(path, delayed=False, *, repeat=False, advance=False):
     hz, capacity, period = (int(rows[0][key]) for key in ("hz", "capacity", "period_100ns"))
     if hz not in (44100, 48000) or min(capacity, period) <= 0:
         raise ValueError("Invalid stream")
-    if sum((delayed, repeat, advance)) > 1:
+    if sum((delayed, repeat, advance, feedback)) > 1:
         raise ValueError("Choose one delay schedule")
+    advance = advance or feedback
     repeat = repeat or advance
     recovery = {"skipped", "catchup_parts", "catchup_us"}
     has_recovery = recovery <= set(rows[0])
@@ -97,6 +114,8 @@ def summarize(path, delayed=False, *, repeat=False, advance=False):
     for r in rows:
         if tuple(int(r[k]) for k in ("hz", "capacity", "period_100ns")) != (hz, capacity, period):
             raise ValueError("Stream changed")
+        if int(r.get("feedback_permille", "0")) != (500 if feedback else 0):
+            raise ValueError("Wrong feedback setting")
         n, queued = int(r["frames"]), int(r["queued"])
         due = forced < len(schedule) and pos >= schedule[forced]
         if has_recovery:
@@ -138,7 +157,12 @@ def summarize(path, delayed=False, *, repeat=False, advance=False):
             peak = float(r["resume_wet_peak"])
             if lag != ((hz+4)//8 if repeat else 0):
                 raise ValueError("Wrong echo length")
-            if repeat and flag:
+            if feedback and flag:
+                if pos-n+lag > 5*hz or not math.isclose(
+                        peak, feedback_peak(hz, lag, pos-n), abs_tol=2e-6):
+                    raise ValueError("Wrong feedback history at resume")
+                peaks[pos-n] = peak
+            elif repeat and flag:
                 # Before the first stall gain is unity, then one quarter.
                 # A packet may straddle the gain event. Require the known
                 # pre-event peak only if at least 10 ms of that history remains.
@@ -191,8 +215,9 @@ def summarize(path, delayed=False, *, repeat=False, advance=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] in ("--repeat", "--advance"):
-        summarize(sys.argv[2], repeat=sys.argv[1]=="--repeat", advance=sys.argv[1]=="--advance")
+    if len(sys.argv) == 3 and sys.argv[1] in ("--repeat", "--advance", "--feedback"):
+        summarize(sys.argv[2], repeat=sys.argv[1]=="--repeat", advance=sys.argv[1]=="--advance",
+                  feedback=sys.argv[1]=="--feedback")
         sys.exit(0)
     if len(sys.argv) not in (2, 3):
         raise SystemExit("Usage: python check.py normal.csv [delayed.csv]")

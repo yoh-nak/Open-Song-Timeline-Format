@@ -8,6 +8,30 @@ from check import summarize, clock_report
 
 
 class TraceTest(unittest.TestCase):
+    def test_feedback(self):
+        path = Path(__file__).with_name("feedback.csv")
+        self.assertGreaterEqual(summarize(path, feedback=True), 3)
+        with self.assertRaises(ValueError):
+            summarize(path, advance=True)
+        with path.open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(sum(int(r["skipped"]) for r in rows), 16800)
+        self.assertEqual(sum(int(r["frames"]) for r in rows), 223200)
+        last = max(i for i, r in enumerate(rows) if int(r["forced"]))
+        with tempfile.TemporaryDirectory() as folder:
+            trace = Path(folder)/"bad.csv"
+            for key, value in (("feedback_permille", "0"), ("resume_wet_peak", ".25"),
+                               ("resume_wet_peak", "0"), ("skipped", "6000")):
+                with self.subTest(key=key, value=value):
+                    broken = rows.copy()
+                    broken[last] = dict(rows[last], **{key: value})
+                    with trace.open("w", newline="") as f:
+                        writer = csv.DictWriter(f, fieldnames=rows[0])
+                        writer.writeheader()
+                        writer.writerows(broken)
+                    with self.assertRaises(ValueError):
+                        summarize(trace, feedback=True)
+
     def test_recordings(self):
         self.assertEqual(summarize(Path(__file__).with_name("normal.csv")), 1)
         self.assertEqual(summarize(Path(__file__).with_name("delayed.csv"), True), 1)

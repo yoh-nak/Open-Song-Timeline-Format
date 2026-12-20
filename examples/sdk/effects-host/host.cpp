@@ -2,6 +2,8 @@
 // Reference host for Portable DSP rc.5. The endpoint receives silence only.
 #define NOMINMAX
 #include <windows.h>
+#include <fcntl.h>
+#include <io.h>
 #include <mmdeviceapi.h>
 #include <audioclient.h>
 #include <portable_dsp/gain.hpp>
@@ -46,20 +48,50 @@ struct Packet {
     double catchup_us{};
 };
 
+// The cached return accounts for one frame of the requested delay.
+// Keep both channels independent. No allocation inside process().
+struct FeedbackDelay {
+    Delay line;
+    std::array<float,2> returned{};
+    bool prepare(unsigned hz,unsigned frames) {
+        returned={};
+        return frames>1 && line.prepare({double(hz),1,2},frames-1);
+    }
+    void reset() {
+        returned={};
+        line.reset();
+    }
+    bool process(float* audio,unsigned frames) noexcept {
+        for (unsigned i=0;i<frames;++i) {
+            float send[2];
+            for (unsigned ch=0;ch<2;++ch) {
+                const float dry=audio[2*i+ch];
+                send[ch]=dry+.5f*returned[ch];
+                audio[2*i+ch]=.5f*dry+.5f*returned[ch];
+            }
+            if (!line.process(send,1)) return false;
+            returned={send[0],send[1]};
+        }
+        return true;
+    }
+};
+
 struct Session {
     unsigned rate, length;
     std::vector<float> audio, reference, dry;
     std::vector<Packet> packets;
     GainSmoother gain;
     Delay echo;
+    FeedbackDelay loop;
     const unsigned lag;
+    const bool feedback;
     std::array<float,1024> wet{};
     LoudnessMeter meter;
     unsigned used{}, pos{}, cursor{};
     std::array<GainRampEvent,4> events;
 
-    explicit Session(unsigned hz, bool withEcho=false) : rate(hz), length(5*hz), audio(2*length),
-        reference(2*length), packets(length/16+32), lag(withEcho ? (hz+4)/8 : 0),
+    explicit Session(unsigned hz, bool withEcho=false, bool repeats=false) : rate(hz), length(5*hz), audio(2*length),
+        reference(2*length), packets(length/16+32), lag(withEcho ? (hz+4)/8 : 0), feedback(repeats),
         events{{{31,0,128},{hz/2,1,256},{hz+1,.25f,0},{4*hz+7,1,64}}} {
         for (unsigned i=0;i<length;++i) {
             // Independent linear reference, including the first step on the event frame.
@@ -72,24 +104,29 @@ struct Session {
             reference[2*i]=float(x*g);
             reference[2*i+1]=float(-.5*x*g);
         }
-        // Independent delay reference. Traverse backwards to retain the dry samples.
+        REQUIRE(!feedback || lag);
         if (lag) {
             dry=reference;
-            REQUIRE(echo.prepare({double(hz),512,2},lag));
-            for (unsigned n=length; n-- > 0;)
-                for (unsigned ch=0;ch<2;++ch) {
-                    const auto i=2*n+ch;
-                    reference[i]=.5f*reference[i]+(n>=lag ? .5f*reference[i-2*lag] : 0.f);
-                }
+            if (feedback) REQUIRE(loop.prepare(hz,lag));
+            else REQUIRE(echo.prepare({double(hz),512,2},lag));
+            // Full-length reference indexed by absolute frames. No SDK delay,
+            // callback boundaries or circular storage in this calculation.
+            std::vector<float> sends(dry.size());
+            for (unsigned i=0;i<dry.size();++i) {
+                const float delayed=i>=2*lag ? sends[i-2*lag] : 0.f;
+                sends[i]=feedback ? dry[i]+.5f*delayed : dry[i];
+                reference[i]=.5f*dry[i]+.5f*delayed;
+            }
         }
     }
     float input(unsigned i) const {
-        // In echo mode reserve one delay of silence at the end to emit the tail.
-        if (lag ? (i>=length-lag) : (i>rate+128 && i<4*rate)) return 0;
+        // The feedback fixture captures four delay periods, not infinite decay.
+        if (lag ? (i>=length-(feedback ? 4 : 1)*lag) : (i>rate+128 && i<4*rate)) return 0;
         return float(.5*std::sin(6.283185307179586*997*i/rate));
     }
     void prepare() {
-        if (lag) echo.reset();
+        if (feedback) loop.reset();
+        else if (lag) echo.reset();
         REQUIRE(gain.reset() && meter.reset_selection(rate,2,0,length));
         REQUIRE(!meter.read_live());
         std::fill_n(packets.begin(),used,Packet{});
@@ -119,7 +156,9 @@ struct Session {
             }
             float* block=audio.data()+2*pos;
             if (!gain.process(block,n,2,local,count)) return false;
-            if (lag) {
+            if (feedback) {
+                if (!loop.process(block,n)) return false;
+            } else if (lag) {
                 std::copy_n(block,2*n,wet.data());
                 if (!echo.process(wet.data(),n)) return false;
                 for (unsigned i=0;i<2*n;++i) block[i]=.5f*block[i]+.5f*wet[i];
@@ -242,7 +281,70 @@ void check_advance(unsigned hz) {
     std::printf("advance hz=%u boundaries=8/8 invalid-targets=rejected missed-step/reset=detected\n",hz);
 }
 
-void device(unsigned stalls, bool advance) {
+void listen() {
+    constexpr unsigned hz=48000, lag=6000;
+    std::vector<float> dry(2*5*hz);
+    constexpr double notes[]{220,329.63,293.66,440};
+    for (unsigned k=0;k<4;++k) for (unsigned n=0;n<4800;++n) {
+        const double t=double(n)/hz;
+        const double phase=6.283185307179586*notes[k]*t;
+        const float x=float(std::min(1.,n/40.)*std::exp(-60*t)*
+                            std::min(1.,(4799-n)/240.)*(.55*std::sin(phase)+.15*std::sin(3*phase)));
+        dry[2*(k*hz+n)]=x*(k%2 ? .55f : 1.f);
+        dry[2*(k*hz+n)+1]=x*(k%2 ? 1.f : .55f);
+    }
+    Delay single;
+    FeedbackDelay loop;
+    REQUIRE(single.prepare({hz,512,2},lag) && loop.prepare(hz,lag));
+    auto once=dry, repeated=dry;
+    for (unsigned i=0;i<dry.size()/2;i+=257) {
+        const auto n=std::min(257u,5*hz-i);
+        REQUIRE(single.process(once.data()+2*i,n) && loop.process(repeated.data()+2*i,n));
+    }
+    for (unsigned i=0;i<dry.size();++i) once[i]=.5f*(once[i]+dry[i]);
+    REQUIRE(_setmode(_fileno(stdout),_O_BINARY)!=-1);
+    for (const auto* clip:{&dry,&once,&repeated})
+        REQUIRE(std::fwrite(clip->data(),sizeof(float),clip->size(),stdout)==clip->size());
+    REQUIRE(std::fflush(stdout)==0);
+}
+
+void check_feedback(unsigned hz) {
+    Session s(hz,true,true);
+    // An isolated impulse exposes an off-by-one delay, wrong feedback or crosstalk.
+    std::vector<float> hit(2*(6*s.lag+1));
+    hit[0]=.5f;
+    REQUIRE(s.loop.process(hit.data(),6*s.lag+1));
+    for (unsigned n=0;n<=6*s.lag;++n) {
+        const auto tap=n/s.lag;
+        const float expected=n%s.lag ? 0.f : std::ldexp(.25f,tap ? 1-int(tap) : 0);
+        REQUIRE(hit[2*n]==expected && hit[2*n+1]==0);
+    }
+    for (unsigned fault=0;fault<3;++fault) {
+        s.prepare();
+        unsigned resume=0;
+        for (unsigned j=0;j<3;++j) {
+            const unsigned cut=(1u<<j)*hz;
+            REQUIRE(s.process(cut-s.pos,s.packets.at(s.used++)));
+            if (fault==1 && j==2) s.loop.reset();
+            if (fault==2 && j==2) s.events[3].frame_offset=s.length;
+            resume=cut+skip_frames(hz,j);
+            REQUIRE(s.advance_to(resume));
+            s.events[3].frame_offset=4*hz+7;
+        }
+        REQUIRE(s.process(s.length-resume,s.packets.at(s.used++)));
+        if (!fault) {
+            REQUIRE(s.verify());
+        } else {
+            // The 175 ms gap exceeds one echo. History before the gap still
+            // affects a later repeat. Inspect only the resumed output here.
+            REQUIRE(!std::equal(s.audio.begin()+2*resume,s.audio.begin()+2*(resume+s.lag),
+                                s.reference.begin()+2*resume));
+        }
+    }
+    std::printf("feedback hz=%u six taps, three advances, reset and omitted ramp detected\n",hz);
+}
+
+void device(unsigned stalls, bool advance, bool feedback) {
     Event ready;
     REQUIRE(ready.handle);
     Com<IMMDeviceEnumerator> enumerator;
@@ -270,7 +372,7 @@ void device(unsigned stalls, bool advance) {
     UINT64 frequency=0;
     HR(clock->GetFrequency(&frequency));
     REQUIRE(frequency);
-    Session s(hz,stalls==3);
+    Session s(hz,stalls==3,feedback);
     s.prepare();
     BYTE* data=nullptr;
     HR(sink->GetBuffer(capacity,&data));
@@ -349,27 +451,41 @@ void device(unsigned stalls, bool advance) {
         }
         REQUIRE(std::any_of(s.audio.end()-2*s.lag,s.audio.end(),[](float x){return std::abs(x)>.01f;}));
     }
-    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns,echo_frames,resume_wet_peak,skipped,catchup_parts,catchup_us");
+    if (feedback) {
+        float previous_peak=0;
+        for (unsigned i=0;i<4;++i) {
+            const unsigned first=s.length-(4-i)*s.lag;
+            float peak=0;
+            for (unsigned j=2*first;j<2*(first+s.lag);++j)
+                peak=std::max(peak,std::abs(s.audio[j]));
+            REQUIRE(peak>0 && (!i || peak==.5f*previous_peak));
+            previous_peak=peak;
+            std::fprintf(stderr,"tail %u peak %.9g\n",i+1,peak);
+        }
+    }
+    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns,echo_frames,resume_wet_peak,skipped,catchup_parts,catchup_us,feedback_permille");
     for (unsigned i=0;i<s.used;++i) {
         const auto& p=s.packets[i];
         if (p.discarded) continue;
-        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu,%u,%.9g,%u,%u,%.3f\n",hz,capacity,(long long)period,
+        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu,%u,%.9g,%u,%u,%.3f,%u\n",hz,capacity,(long long)period,
                     p.start,p.frames,p.queued,p.parts,p.dsp_us,p.service_us,p.gap_us,int(p.forced),
                     (unsigned long long)frequency,(unsigned long long)p.position,
-                    (unsigned long long)p.timestamp,s.lag,p.wet_peak,p.skipped,p.catchup_parts,p.catchup_us);
+                    (unsigned long long)p.timestamp,s.lag,p.wet_peak,p.skipped,p.catchup_parts,p.catchup_us,feedback ? 500u : 0u);
     }
 }
 }
 int main(int argc,char** argv) try {
-    if (argc==1) { replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); check_advance(44100); check_advance(48000); return 0; }
+    if (argc==1) { replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); check_advance(44100); check_advance(48000); check_feedback(44100); check_feedback(48000); return 0; }
     REQUIRE(argc==2);
+    if (std::string_view(argv[1])=="--listen") { listen(); return 0; }
     const bool delayed=std::string_view(argv[1])=="--delayed";
     const bool repeat=std::string_view(argv[1])=="--repeat";
-    const bool advance=std::string_view(argv[1])=="--advance";
+    const bool feedback=std::string_view(argv[1])=="--feedback";
+    const bool advance=feedback || std::string_view(argv[1])=="--advance";
     REQUIRE(advance || repeat || delayed || std::string_view(argv[1])=="--wasapi");
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup() { CoUninitialize(); } } cleanup;
-    device((advance || repeat) ? 3 : delayed ? 1 : 0,advance);
+    device((advance || repeat) ? 3 : delayed ? 1 : 0,advance,feedback);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

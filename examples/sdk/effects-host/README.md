@@ -19,6 +19,8 @@ Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無
 
 48 kHzで全240000フレームの波形とメーター履歴が基準に一致しました。うち16800フレームを内部で処理し、223200フレーム分を無音で供給しました。下表の3回のほかにもキューが2回空になりましたが、明示された移動がないため曲の位置は飛ばしていません。44.1/48 kHzで各8件の境界を検査し、区間内のゲイン変更の欠落と履歴の消去を検出しました。聴感とDAWの処理期限は未検証です。
 
+「--feedback」は左右独立の125 msディレイを原音と等量で混ぜ、遅延音の50%を入力に戻す。SDKのDelayを1フレーム短く設定し、直前の戻り値で残りの1フレームを補う。50、125、175 ms分の入力とゲイン変更を順に再処理し、再開後125 msの反復音のピークを照合する。末尾は原音を止めて4周期だけ測定し、まだ音が残る。listen.py は新規フォルダーに同じ弦のような合成音の原音、単発、反復の順でWAVを作る。試聴音はオフライン生成で、無音のWASAPI試験の録音ではない。実DAWでの処理期限は未検証。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -33,6 +35,8 @@ A separate clock run had no empty queue in 500 normal packets. Across the forced
 **Resume with advancing source time**　--advance keeps the pre-gap state and silently processes the complete input and gain events up to the exclusive resume frame supplied by the host. This requires retained audio and automation. The meter covers the source including skipped output. Queue depth and device time never set the target. Catch-up runs outside the regular callback.
 
 At 48 kHz the waveform and meter history matched the reference across 240000 frames. The host processed 16800 frames internally and supplied 223200 frames of silence. Two additional empty queues had no explicit source jump. Eight boundary cases per rate at 44.1/48 kHz passed. Controls detected a missing gain step and cleared delay history. Audible recovery and DAW deadlines are unverified.
+
+With --feedback each channel mixes dry and delayed audio equally and feeds half the delayed signal back. The previous return supplies one frame of the 125 ms delay, so SDK Delay handles the remaining frames. Replay retained input and gain events across 50, 125 and 175 ms advances. Check the wet peak over the next period. The four measured tail periods still contain audio. In a new directory listen.py renders the same synthetic plucks dry, with one echo and with feedback. These offline WAVs are separate from silent WASAPI testing. DAW deadlines remain unverified.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -49,6 +53,8 @@ Otra medición con reloj no registró vacíos en 500 paquetes normales. En la pa
 
 A 48 kHz coincidieron las muestras y el historial de 240000 fotogramas. Se procesaron 16800 internamente y se enviaron 223200 en silencio. Dos vaciados adicionales no provocaron saltos. Pasaron ocho casos por frecuencia a 44,1/48 kHz. Se detectaron un cambio omitido y el borrado del retardo. Sin verificación audible ni de plazos en DAW.
 
+Con --feedback cada canal mezcla por igual la señal directa y la retardada y realimenta el 50 % de la retardada. El retorno anterior aporta una muestra de los 125 ms y Delay cubre el resto. Tras reconstruir la entrada y los cambios de ganancia de 50, 125 y 175 ms, se compara el pico del eco del periodo siguiente. Los cuatro periodos finales aún contienen sonido. En una carpeta nueva listen.py genera la misma pulsación sintética seca, con un eco y con repeticiones. Los WAV se generan sin conexión. WASAPI funciona en silencio y faltan pruebas de plazos en DAW.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -63,6 +69,20 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 **源时间继续前进时恢复**　--advance 保留暂停前的状态，在常规回调外处理到宿主指定的恢复帧之前，不输出该区间。需要完整原音与增益事件。响度历史包含跳过的源区间。恢复位置不从队列或设备时钟推算。
 
 48 kHz 下全部 240000 帧波形和响度历史与基准一致。内部处理 16800 帧，向设备提供 223200 帧静音。另两次队列为空时没有明确的跳转指令，未跳过源帧。44.1/48 kHz 各通过八个边界测试，并检测到增益事件缺失和延迟历史清空。未验证听感和 DAW 期限。
+
+--feedback 对左右声道分别等量混合原声与延迟声，并将延迟声的 50% 反馈到输入。上一次返回值占一帧，SDK Delay 补足 125 ms 的其余帧。依次补算 50、125、175 ms 的输入与增益事件，再核对下一周期的回声峰值。末尾只测四个周期，仍有余音。listen.py 在新目录中用同一合成拨弦声生成原声、单次回声和反馈回声 WAV。试听文件为离线生成，WASAPI 测试静音，尚未验证 DAW 处理时限。
+
+[feedback.csv](feedback.csv) · 48 kHz · 458 packets · 2762 output blocks + 112 catch-up blocks
+
+| Source advance (ms) | Resume frame | Wet peak | Catch-up (µs) |
+|---:|---:|---:|---:|
+| 50 | 50400 | 0.189872 | 216.5 |
+| 125 | 102000 | 0.044535 | 532.2 |
+| 175 | 200640 | 0.231002 | 717.8 |
+
+    125 ms × 4    0.187080 → 0.093540 → 0.046770 → 0.023385
+
+[listen.py](listen.py) · dry.wav → single.wav → feedback.wav · stereo PCM24 · 48 kHz · 5 s
 
 [advance.csv](advance.csv) · 48 kHz · 453 packets · 2744 output blocks + 112 catch-up blocks
 
@@ -114,5 +134,9 @@ python check.py --repeat echo.csv
 ./host.exe --advance > resumed.csv
 python check.py --advance resumed.csv
 python check.py --advance advance.csv
+./host.exe --feedback > loop.csv
+python check.py --feedback loop.csv
+python check.py --feedback feedback.csv
+python listen.py ./host.exe listen
 python -B test_check.py
 ```
