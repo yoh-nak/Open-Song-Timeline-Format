@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[単音の解析・編集カーブ・再レンダー](../sdk/portable-dsp/README.md#pitch-session-v1) · develop b46867daf。WindowsでPythonからNodeへセッションを移し、共通レンダラーで6本のWAVが一致、8件の変更を拒否。隔離環境で11試験が通過。制御音のビブラートは5 Hzを維持。実歌唱の選択区間でも移調と境界を測定した。次は pitch_session.html で4項目の聴感を評価する。実DAWと人による試聴は未確認。[未公開の配布候補](releases/receipts/portable-dsp-v2026.12.20-rc.4.json)
+
 ### 2026-12-20 · develop · 9f559a37f · 段階型の編曲提案
 
 [Python 参照API](../examples/sdk/scoped-generation/README.md#staged) は SDK 1.1.27 の内部処理に依存する開発例。構成と役割、コード、各演奏の順に選び、選択した候補だけを適用前に検証する。TypeScript ビルドと18試験（段階型7件）が通過した。既存和声の保持、複数小節の保持と拍内変更、ブリッジだけの再生成、保存候補の復元を確認。外部AIは固定応答で、実接続・実DAW・音声・全体試験は未実施。次は PYTHONPATH=sdk/python/src で python examples/sdk/scoped-generation/test_staged.py を実行し、別の JavaScript ホストで選択案を再検証する。

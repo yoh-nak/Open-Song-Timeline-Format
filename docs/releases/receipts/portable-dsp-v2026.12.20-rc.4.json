@@ -1,0 +1,28 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.4",
+  "sourceCommit": "b46867daf4dad8a54c0ee878ec071a218a06d068",
+  "file": "portable-dsp-2026.12.20-rc.4-b46867daf4da.zip",
+  "sha256": "844268eb2bb902177bbe36a38deb6003206a053b82d0a15a3456e3d88c3ab35c",
+  "byteLength": 1262972,
+  "status": "isolated-replay-verified-listening-and-approval-pending",
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.4",
+  "environment": "Windows x64, Python 3.12.14 and Node 24.22.3 hosts, shared Python engine. Edge 159.0.4402.55 muted only.",
+  "checks": [
+    "ZIP size, SHA-256, CRC, source commit and 378 entries including 377 member hashes. Fresh extraction with site packages disabled. Eleven tests passed.",
+    "Two relocated sessions, controlled and VocalSet f1. Six byte-identical WAVs, eight stale-input or range mutations rejected. Replayed metrics matched pitch_session_results.json.",
+    "20 muted playback buttons and 15 simulated answers tested separately. No human observations."
+  ],
+  "commands": [
+    "python tools/release_units.py portable-dsp 2026.12.20-rc.4",
+    "python -E -s -S -B -m unittest test_pitch_session test_portable_dsp_shift_wav",
+    "python pitch_session_demo.py controlled",
+    "python pitch_session_demo.py vocal --vocal f1_long_straight_a.wav",
+    "python verify_pitch_reopen.py controlled",
+    "python verify_pitch_reopen.py vocal"
+  ],
+  "limitations": "Reference only. No native DAW or independent renderer qualification. No listener acceptance. Controlled vibrato and synthetic unvoiced noise. No polyphonic isolation or formant preservation. External audio excluded.",
+  "documentation": "Four translated guides checked with matching commands. 24 global reader failures outside Portable DSP including missing pages and incomplete history.",
+  "reclaimedBytes": 9724424,
+  "cleanup": "Temporary isolated replay removed. Candidate and listening sessions retained."
+}

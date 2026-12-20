@@ -1,4 +1,15 @@
 {
+  "pitchSession": {
+    "branch": "develop",
+    "verifiedCommit": "b46867daf4dad8a54c0ee878ec071a218a06d068",
+    "version": "2026.12.20-rc.4",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.4.json",
+    "scope": "Python and Node reference hosts, same offline Python renderer, analysis and editable cents curve separated. No SDK export or normative change.",
+    "measurements": "sdk/portable-dsp/examples/c-api/pitch_session_results.json",
+    "verification": "Two relocated sessions, controlled and VocalSet f1. Six byte-identical WAVs, eight stale-input or range mutations rejected. Replayed metrics matched pitch_session_results.json.",
+    "remaining": "Reference only. No native DAW or independent renderer qualification. No listener acceptance. Controlled vibrato and synthetic unvoiced noise. No polyphonic isolation or formant preservation. External audio excluded.",
+    "next": "Open pitch_session.html beside controlled and vocal sessions, collect listener ratings for transposition, vibrato, unvoiced material and joins. Replay with python verify_pitch_reopen.py controlled."
+  },
   "stagedArrangement": {
     "branch": "develop",
     "verifiedCommit": "9f559a37f00cb0e216a6c4da0044916551f2cbd2",
