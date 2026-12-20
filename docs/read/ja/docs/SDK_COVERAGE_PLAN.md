@@ -15,6 +15,8 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
+[複小節休符の部分展開と音符入力](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1。展開は単体で実行。公開SDK 1.1.27を使う参照例では、7小節の途中にタイを伴う1音を入力し、前後に3小節と2小節の長休符を残して原本に戻せた。実DAW未検証。
+
 [複小節休符の編集 0.2.0-rc.1](../../../../sdk/multi-rests/README.md#edit) · 2声11小節で選択、範囲変更、解除、取り消しを確認。公開SDK 1.1.27と4操作のバイト列が一致。独立配布の開発版。実DAW未検証。
 
 [Multi-rests 0.1.0-rc.1](../../../../sdk/multi-rests/README.md#api) · Independent Python and JSON CLI preview for one part. Four groups across 11 measures matched released SDK 1.1.27. OSTF and MusicXML display comparisons report lost ranges and symbol style. Fixture-only round trip, no DAW coverage. [GitHub · multi-rests-v0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1) · [ZIP · 18,999 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip)

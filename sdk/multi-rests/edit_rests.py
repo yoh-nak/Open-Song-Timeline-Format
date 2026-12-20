@@ -94,8 +94,7 @@ def _references(value, names):
     return isinstance(value, str) and value in names
 
 
-def stage_rests(source: bytes, report: dict, *, remove=(), add=()) -> RestEdit:
-    """Stage exact saved ID sequences to remove and ordered new ID sequences to add."""
+def _checked(source, report):
     require(isinstance(source, bytes) and len(source) <= LIMIT, "INPUT_SIZE_OR_TYPE")
     require(isinstance(report, dict) and report.get("protocol") == "ostf.multi-rests/0.1",
             "INVALID_REPORT")
@@ -109,6 +108,42 @@ def stage_rests(source: bytes, report: dict, *, remove=(), add=()) -> RestEdit:
     doc = json.loads(source)
     notation = doc["notation"]
     require(LEGACY not in notation.get("extensions", {}), "MIGRATE_LEGACY_FIRST")
+    return doc, checked
+
+
+def stage_reveal(source: bytes, report: dict, measure_ids: list[str]) -> RestEdit:
+    """Expose selected written bars and keep each remaining run of two or more."""
+    _, report = _checked(source, report)
+    require(isinstance(measure_ids, list) and measure_ids and
+            all(isinstance(key, str) for key in measure_ids), "INVALID_SELECTION")
+    selected = set(measure_ids)
+    require(len(selected) == len(measure_ids), "DUPLICATE_SELECTION")
+    require(selected <= {row["measureId"] for row in report["measures"]}, "UNKNOWN_MEASURE")
+    remove, add = [], []
+    for row in report["saved"]:
+        group = row["measureIds"]
+        if selected.isdisjoint(group):
+            continue
+        remove.append(group)
+        start = 0
+        for i, key in enumerate(group):
+            if key in selected:
+                if i - start >= 2:
+                    add.append(group[start:i])
+                start = i + 1
+                selected.remove(key)
+        if len(group) - start >= 2:
+            add.append(group[start:])
+    require(not selected, "NOT_SAVED")
+    return stage_rests(source, report, remove=remove, add=add)
+
+
+def stage_rests(source: bytes, report: dict, *, remove=(), add=()) -> RestEdit:
+    """Stage exact saved ID sequences to remove and ordered new ID sequences to add."""
+    doc, checked = _checked(source, report)
+    notation = doc["notation"]
+    measures = checked["measures"]
+    origin = measures[0]["startTick"]
     bars = sorted(notation["measures"], key=lambda b: b["order"])
     order = {bar["id"]: i for i, bar in enumerate(bars)}
     deleted = set(_ranges(remove, order))
@@ -166,9 +201,14 @@ if __name__ == "__main__":
         raw = args.request.read(4*LIMIT + 1)
         require(len(raw) <= 4*LIMIT, "REQUEST_TOO_LARGE")
         request = json.loads(raw, object_pairs_hook=unique)
-        require(isinstance(request, dict) and "report" in request and
-                set(request) <= {"report", "add", "remove"}, "INVALID_REQUEST")
-        edit = stage_rests(sys.stdin.buffer.read(LIMIT+1), **request)
+        require(isinstance(request, dict) and "report" in request, "INVALID_REQUEST")
+        source = sys.stdin.buffer.read(LIMIT+1)
+        if "reveal" in request:
+            require(set(request) == {"report", "reveal"}, "INVALID_REQUEST")
+            edit = stage_reveal(source, request["report"], request["reveal"])
+        else:
+            require(set(request) <= {"report", "add", "remove"}, "INVALID_REQUEST")
+            edit = stage_rests(source, **request)
         sys.stdout.buffer.write(edit.after)
     except (ValueError, RecursionError) as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)

@@ -25,6 +25,8 @@
 
 [Tools audition and take adoption](../examples/sdk/tool-session/README.md#en) · Optional revision 1 examples use existing SDK 1.1.27 negotiation and Core reads. Memory and SQLite verified the same saved Comp switch and exact Undo. The new MIDI diagram illustrates playback eligibility. Native VST3 and actual DAW audio remain open.
 
+[Reveal bars and enter a note](../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1. Standalone reveal and optional SDK 1.1.27 example. One tied attack left groups of three and two bars. Undo restored the original. No DAW test.
+
 [Multi-rest editing 0.2.0-rc.1](../sdk/multi-rests/README.md#edit) · Independent preview. Selection, resize, clear and undo verified on two voices over 11 bars. Four operations matched SDK 1.1.27 bytes. No DAW test.
 
 [Multi-rests 0.1.0-rc.1](../sdk/multi-rests/README.md#api) · Independent Python and JSON CLI preview for one part. Four groups across 11 measures matched released SDK 1.1.27. OSTF and MusicXML display comparisons report lost ranges and symbol style. Fixture-only round trip, no DAW coverage. [GitHub · multi-rests-v0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1) · [ZIP · 18,999 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip)

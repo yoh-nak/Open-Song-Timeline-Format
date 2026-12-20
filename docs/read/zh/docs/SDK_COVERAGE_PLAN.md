@@ -15,6 +15,8 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
+[展开小节与输入音符](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1。展开功能独立运行。使用 SDK 1.1.27 的示例输入一个带延音线的音符，保留前后三小节和两小节分组。撤销恢复原文件。未测试 DAW。
+
 [多小节休止符编辑 0.2.0-rc.1](../../../../sdk/multi-rests/README.md#edit) · 独立预览版。使用两个声部、11 个小节验证选择、调整、解除与撤销。四项操作与 SDK 1.1.27 逐字节一致。尚未在 DAW 中验证。
 
 [Multi-rests 0.1.0-rc.1](../../../../sdk/multi-rests/README.md#api) · Independent Python and JSON CLI preview for one part. Four groups across 11 measures matched released SDK 1.1.27. OSTF and MusicXML display comparisons report lost ranges and symbol style. Fixture-only round trip, no DAW coverage. [GitHub · multi-rests-v0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1) · [ZIP · 18,999 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip)

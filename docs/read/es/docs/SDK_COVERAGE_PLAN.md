@@ -15,6 +15,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Abrir compases e insertar una nota](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1. Apertura independiente y ejemplo con SDK 1.1.27. Una nota ligada dejó grupos de tres y dos compases. Deshacer recuperó el original. Sin prueba en DAW.
+
 [Edición de silencios 0.2.0-rc.1](../../../../sdk/multi-rests/README.md#edit) · Versión preliminar independiente. Selección, cambio de rango, eliminación y deshacer en dos voces y 11 compases. Cuatro operaciones coincidieron byte a byte con el SDK 1.1.27. Sin prueba en DAW.
 
 [Multi-rests 0.1.0-rc.1](../../../../sdk/multi-rests/README.md#api) · Independent Python and JSON CLI preview for one part. Four groups across 11 measures matched released SDK 1.1.27. OSTF and MusicXML display comparisons report lost ranges and symbol style. Fixture-only round trip, no DAW coverage. [GitHub · multi-rests-v0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.1.0-rc.1) · [ZIP · 18,999 B](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.1.0-rc.1/multi-rests-0.1.0-rc.1-68d9dd36aa3a.zip)

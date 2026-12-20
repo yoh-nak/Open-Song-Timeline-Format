@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from edit_rests import stage_rests
+from edit_rests import stage_rests, stage_reveal
 from multi_rests import inspect_rests, LEGACY
 
 HERE = Path(__file__).resolve().parent
@@ -39,6 +39,16 @@ def check():
     all_groups = stage_rests(base, report, add=groups[::-1])
     assert all_groups.after == preview
     first, second, third, last = groups
+    opened = stage_reveal(preview, read(preview), [first[1], last[0]])
+    assert [g["measureIds"] for g in read(opened.after)["saved"]] == [second, third, last[1:]]
+    assert opened.undo(opened.after) == preview and opened.redo(preview) == opened.after
+    assert stage_reveal(preview, read(preview), last).after == stage_rests(
+        preview, read(preview), remove=[last]).after
+    rejected("STALE_SOURCE", lambda: stage_reveal(preview, report, [first[0]]))
+    rejected("NOT_SAVED", lambda: stage_reveal(preview, read(preview), [first[0], "bar:7"]))
+    rejected("UNKNOWN_MEASURE", lambda: stage_reveal(preview, read(preview), ["missing"]))
+    rejected("DUPLICATE_SELECTION", lambda: stage_reveal(preview, read(preview), [first[0]]*2))
+    rejected("INVALID_SELECTION", lambda: stage_reveal(preview, read(preview), []))
     add = stage_rests(base, report, add=[last, first])
     assert [g["measureIds"] for g in read(add.after)["saved"]] == [first, last]
     resize = stage_rests(add.after, read(add.after), remove=[last], add=[last[1:]])
@@ -83,6 +93,9 @@ def check():
     merged = stage_rests(pair, read(pair), remove=[second, third], add=[second+third])
     split = stage_rests(merged.after, read(merged.after), remove=[second+third], add=[second, third])
     assert split.after == pair and split.undo(pair) == merged.after
+    # Use the final four-bar run for independent endpoint and singleton checks.
+    edge = stage_reveal(merged.after, read(merged.after), [second[0], third[1]])
+    assert read(edge.after)["saved"][0]["measureIds"] == [second[1], third[0]]
 
     # Keep duplicate-looking text, escaped property names and high precision opaque data verbatim.
     extra = b'"extensions":{"test.example":{"version":"1.0.0","data":{"spans":[],"n":1.000000000000000001}}},'
@@ -120,6 +133,12 @@ def check():
         failed = subprocess.run(cmd, input=preview, capture_output=True)
         assert failed.returncode == 2 and not failed.stdout
         assert json.loads(failed.stderr)["error"] == "STALE_SOURCE"
+        request.write_bytes(pack(dict(report=read(preview), reveal=[first[1], last[0]])))
+        assert subprocess.check_output(cmd, input=preview) == opened.after
+        request.write_bytes(pack(dict(report=read(preview), reveal=last, remove=[first])))
+        denied = subprocess.run(cmd, input=preview, capture_output=True)
+        assert denied.returncode == 2 and not denied.stdout
+        assert json.loads(denied.stderr)["error"] == "INVALID_REQUEST"
     print("Selected groups, resize, split, merge, clear, exact undo/redo and CLI checks passed.")
 
 

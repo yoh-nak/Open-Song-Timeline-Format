@@ -1,4 +1,23 @@
 {
+  "multiRestEntry03": {
+    "branch": "develop",
+    "base": "525baf459",
+    "unit": "sdk/multi-rests",
+    "version": "0.3.0-rc.1",
+    "scope": "Standalone stage_reveal and optional SDK 1.1.27 note_entry.py example. No spec amendment or SDK exports.",
+    "preflight": {
+      "outputFree": 1276227584,
+      "tempFree": 1276227584,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "python -ESB sdk/multi-rests/check.py",
+      "python -ESB sdk/multi-rests/check_edits.py",
+      "check_note_entry.py against verified published 1.1.27 wheel, Windows AMD64 CPython 3.12.14. Repeated attacks at 480 and 7200. Seven bars split into 3 and 2 with a tied note."
+    ],
+    "limits": "One saved group per note, canonical SDK scores only. No DAW or rendering test. 0.2.0-rc.1 remains pending.",
+    "next": "python tools/release_units.py multi-rests 0.3.0-rc.1"
+  },
   "singingVariantEdits": {
     "branch": "develop",
     "verifiedCommit": "4c14ef006a6cab11d7f364324a3063a899d5c3bd",

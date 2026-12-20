@@ -26,6 +26,8 @@
     "compatibilityEvidence": "examples/sdk/notation-melody/compatibility.json",
     "independentReader": "sdk/multi-rests/README.md",
     "independentEditor": "sdk/multi-rests/edit_rests.py",
+    "noteEntryExample": "sdk/multi-rests/note_entry.py",
+    "noteEntryCheck": "sdk/multi-rests/check_note_entry.py",
     "editChecks": "sdk/multi-rests/check_edits.py",
     "displayRoundTrip": "sdk/multi-rests/check.py"
   },

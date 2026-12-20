@@ -6,3 +6,6 @@ Two-voice exchange probe	Reference example	check.py, no general converter	Window
 Selected display edits	Independent source	stage_rests and edit_rests.py CLI 0.2	Windows x64 build 22621	Python 3.12.14 CLI and imports, no DAW	Preview	edit_rests.py
 Snapshot history	Independent source	RestEdit.undo and RestEdit.redo 0.2	Windows x64 build 22621	Python 3.12.14 CLI and imports, no DAW	Preview	edit_rests.py
 Selection and history checks	Reference example	check_edits.py	Windows x64 build 22621	Python 3.12.14 CLI and imports, no DAW	Example	check_edits.py
+Reveal selected measures	Independent source	stage_reveal and edit_rests.py CLI 0.3	Windows x64 build 22621	CPython 3.12.14 standalone CLI, no DAW	Preview	edit_rests.py
+Enter note in saved group	Reference example	stage_note_entry 0.3, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14, released wheel only, no DAW	Example	note_entry.py
+Repeat and piano entry checks	Reference example	check_note_entry.py with SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14, no DAW	Example	check_note_entry.py
