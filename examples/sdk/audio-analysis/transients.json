@@ -1,0 +1,50 @@
+{
+  "sourceManifest": "musicnet.json",
+  "takes": [
+    {
+      "id": "2234",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Kimiko Ishizaka",
+      "program": 1,
+      "wavSha256": "356eb7b74a9cdb43e429ba0b0b38f6e6eb79ecb8955d70aea2bcf34c0d5a9197",
+      "csvSha256": "53d5255404775d158687b951ca3daf88bd1a28eca0a0676490f421518858b661"
+    },
+    {
+      "id": "2238",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Kimiko Ishizaka",
+      "program": 1,
+      "wavSha256": "7fa12a73f6bf2bd49823558b476b22f1c69cbc5217a11c20e68deabcc99a2b7b",
+      "csvSha256": "fb543020bce99490bee12254238ffe5fa3ca5c179c04922d970d7086a924b83b"
+    },
+    {
+      "id": "2305",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Kimiko Ishizaka",
+      "program": 1,
+      "wavSha256": "395bf9b55fd5312dc4ce52a7fea15557058ed61f555108245beb8e8782e73650",
+      "csvSha256": "3e866e174c57c69ae072194431f1be71c841f13be4179265e79cc5d123cb6e01"
+    },
+    {
+      "id": "2411",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Paul Pitman",
+      "program": 1,
+      "wavSha256": "2faf2e05938ae40e2538ed9f4584023c56d158a96b6d51d92f5177b30d604a40",
+      "csvSha256": "3f8c9fac7e71cc0ed30fad7c1b8d7563e7d9f2466449f4207122e22b906e5740"
+    },
+    {
+      "id": "2203",
+      "split": "train",
+      "instrument": "Solo Flute",
+      "source": "Scott Goff",
+      "program": 74,
+      "wavSha256": "18580f790e41042ac397e4e7a9bf7137517877e0c85326c7c47af3a5693900c7",
+      "csvSha256": "7f7c657e3adbd8636b302329bd26732ecdb950319ac2c9a77770fd8e25c3b84a"
+    }
+  ]
+}
