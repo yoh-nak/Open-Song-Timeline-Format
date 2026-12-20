@@ -56,6 +56,7 @@ python examples/sdk/offline-singing/check_turn_balance.py turn-balance
 python examples/sdk/offline-singing/check_vowel_link.py vowel-link
 python examples/sdk/offline-singing/check_vowel_pair.py vowel-pair
 python examples/sdk/offline-singing/check_short_entry.py short-entry
+python examples/sdk/offline-singing/check_sibilant_entry.py sibilant-entry
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -90,7 +91,7 @@ python examples/sdk/offline-singing/check_short_entry.py short-entry
 | Extended · 48 | 0.388 → 0.054 | 1.387 → 0.169 |
 | Compact · 48 | 0.349 → 0.060 | 1.343 → 0.205 |
 
-[linked-s · ささのは、su casa](check_linked_s.py) · `--linked-s-release` · requires `--soft-s` · `linkedSRelease=true` · engineId suffix `-linkedsrelease/1`
+[linked-s · ささのは、su casa](check_linked_s.py) · `--linked-s-release` · requires `--soft-s` · `linkedSRelease=true` · engineId suffix `-linkedsrelease2/1`
 
 | 48 kHz · Δ RMS (dB) · 3 ms | さ→さ · frame 17600 | ca→sa · frame 55280 |
 |---|---:|---:|
@@ -460,7 +461,19 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 110 | 2.487 → 0.994 | +1.687 |
 | 120 | 2.487 → 0.994 | +1.687 |
 
+[sibilant-entry · y Sami no](check_sibilant_entry.py) · `--linked-i` + `--linked-s-release` · `release.json` · `sibilant-entry/compare.html`
+
+| /i/ ms | /s/ − /i/ (3 ms RMS, dB), off → on |
+|---:|---:|
+| 80 | 6.612 → 1.850 |
+| 90 | 2.473 → 0.199 |
+| 100 | 6.877 → 2.292 |
+| 110 | 1.709 → 0.158 |
+| 150 | 3.484 → 0.384 |
+
 ## ja
+
+表は低声部の /s/ 開始前後3 msの音量差。短母音の処理に加えて、両オプション併用時はIPA /i/ が50〜75 msの間で補正を徐々に強め、それ以上でも急に弱まる末尾6 msだけを最大5 dB補う。主声部120 msでは2.237→0.121 dB。低声部180 msと両声部の /m/・/n/ の例は変更なし。10組は未聴。
 
 短い /i/ の補正を70〜110 msで徐々に強める。基準は開始85 ms後と終了20 ms前のうち早い方までの20 ms。最後の15 msと続く /k/ 以降は低声部もミックスも一致。100 msの前後1 tickを含む8条件を検証し、80 msと100 msで分割再開も照合。試聴8組は未評価。
 
@@ -556,6 +569,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+The table compares 3 ms RMS on either side of /s/ in the lower voice. Alongside short vowels, enabling both options ramps support for IPA /i/ from 50 to 75 ms and retains it above that duration. Only the final 6 ms of a steep fade qualify, capped at 5 dB. Lead at 120 ms: 2.237 → 0.121 dB. The 180 ms lower voice and both nasal controls stayed identical. Ten unrated pairs.
+
 Scale the lift in over /i/ durations of 70–110 ms. Use a 20 ms reference ending 85 ms after onset or 20 ms before release, whichever comes first. The last 15 ms and subsequent /k/ onward matched in the lower stem and mix across eight durations, including one tick on either side of 100 ms. Split renders matched at 80 and 100 ms. Eight pairs are unrated.
 
 Japanese ぬ rises into Spanish y. For this 150 ms /i/ with an early deficit above 0.75 dB, lift only the first 90 ms by up to 3.5 dB. Off → on. Equal pitches, a one-tick gap and /a/ retained identical PCM and states. MIDI 72 also matched on resume at the vowel boundary. Eight lower and duet pairs are unrated.
@@ -650,6 +665,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+La tabla compara los 3 ms antes y después de /s/ en la voz grave. Con ambas opciones, además de las vocales breves, el refuerzo de /i/ en IPA aumenta de 50 a 75 ms y se mantiene después. Solo afecta a los últimos 6 ms de caídas bruscas, hasta 5 dB. Voz principal a 120 ms, 2.237 → 0.121 dB. Sin cambios a 180 ms en la voz grave ni en los controles nasales. Diez pares sin evaluar.
+
 La compensación aumenta gradualmente entre 70 y 110 ms de duración. La referencia de 20 ms termina a los 85 ms o 20 ms antes del final, lo que ocurra primero. En ocho duraciones coinciden los últimos 15 ms y el audio desde /k/ en la voz grave y la mezcla. Reanudación verificada a 80 y 100 ms. Ocho pares sin evaluar.
 
 De ぬ en japonés a la conjunción española y en ascenso. En esta /i/ de 150 ms, si el comienzo queda más de 0,75 dB por debajo del cuerpo se elevan hasta 3,5 dB los primeros 90 ms. Sin → con ajuste. PCM y estados idénticos al mantener la nota, dejar un tick o pasar a /a/. La reanudación en MIDI 72 coincidió. Ocho pares sin evaluar.
@@ -743,6 +760,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+表中比较低声部 /s/ 前后各 3 毫秒的均方根电平。除短元音外，同时启用两项时，IPA /i/ 的补偿随时长从 50 至 75 毫秒逐渐增强，之后保持。仅在尾音骤弱时补偿最后 6 毫秒，最多 5 dB。主声部 120 毫秒时为 2.237 → 0.121 dB。低声部 180 毫秒和两组鼻音对照均未改变。十组尚未听评。
 
 /i/ 时长从 70 到 110 ms 时逐渐加大补偿。参考窗长 20 ms，终点取起音后 85 ms 和结束前 20 ms 中较早者。八种时长下，低声部与混音的最后 15 ms 和后续 /k/ 起的音频均一致。80 和 100 ms 分段恢复一致。八组尚未听评。
 

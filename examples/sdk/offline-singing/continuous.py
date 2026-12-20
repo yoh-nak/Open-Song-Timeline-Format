@@ -1946,10 +1946,12 @@ def _short_s_curve(audio, start, duration):
         struct.pack_into("<h",audio,2*(start+i),round(x[i]*gain))
 
 
-def _support_before_s(audio, edge, duration, consonant_frames):
+def _support_before_s(audio, edge, duration, consonant_frames, *, front=False):
     """Ease a steep loss of voicing before a separate /s/ without moving it."""
     ms = RATE//1000
     room = _ease((duration-20*ms)/(5*ms))*_ease((50*ms-duration)/(10*ms))
+    if front:
+        room += _ease((duration-50*ms)/(25*ms))
     room *= _ease((consonant_frames-9*ms)/(3*ms))
     if not room:
         return
@@ -6184,9 +6186,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Only revise a vowel rendered in this request. A resume on the
         # consonant has no preceding PCM to patch. Read 3 ms into /s/.
         if pending_release:
-            boundary,duration = pending_release
+            boundary,duration,front = pending_release
             if symbol=="s" and start==boundary and stop-start>=RATE*9//1000:
-                _support_before_s(audio,start-origin,duration,stop-start)
+                _support_before_s(audio,start-origin,duration,stop-start,front=front)
             pending_release = None
         if (caps.get("linkedSRelease") and symbol in vowels and release
                 and event.get("namespace") is None and ordinal+1<len(events)):
@@ -6195,7 +6197,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and consonant.get("namespace") is None and consonant["unit_id"]!=event["unit_id"]
                     and consonant["startFrame"]==stop<consonant["endFrame"]==note["endFrame"]
                     and note["endFrame"]==notes[consonant["resolvedNoteId"]]["startFrame"]):
-                pending_release = (stop,stop-start)
+                front = symbol=="i" and event["alphabet"]=="ipa" and caps.get("linkedI")
+                pending_release = (stop,stop-start,front)
         if (caps.get("stopClosure") and symbol in vowels and stop-start >= RATE*50//1000
                 and ordinal+1 < len(events) and event.get("namespace") is None):
             consonant = events[ordinal+1]
@@ -6439,7 +6442,7 @@ if __name__ == "__main__":
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
     parser.add_argument("--linked-s-release", action="store_true",
-                        help="support a short vowel releasing into the next syllable's /s/ with --soft-s")
+                        help="support short vowels and, with --linked-i, longer IPA /i/ before the next syllable's /s/ (requires --soft-s)")
     parser.add_argument("--short-u-balance", action="store_true",
                         help="match fundamental gain with --short-u-resonance")
     parser.add_argument("--short-u-resonance", action="store_true",
@@ -8278,7 +8281,7 @@ if __name__ == "__main__":
         # The earliest changed sample is 6 ms before the consonant. Its
         # duration gate reads 12 ms, and its first 3 ms may have lookahead.
         ahead = caps["timing"]["lookaheadFrames"]
-        caps = dict(caps, engineId=caps["engineId"]+"-linkedsrelease/1", linkedSRelease=True,
+        caps = dict(caps, engineId=caps["engineId"]+"-linkedsrelease2/1", linkedSRelease=True,
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
     if args.low_i_body:
         caps = dict(caps, engineId=caps["engineId"]+"-lowibody/1", lowIBody=True)
