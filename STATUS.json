@@ -1,4 +1,12 @@
 {
+  "singingBentI": {
+    "branch": "develop",
+    "verifiedSource": "e2576438c4b3f9c3feb06586b7bf292dfc528f8c",
+    "scope": "examples/sdk/offline-singing/continuous.py --bend-i-body with --low-i-body, opt-in offline-singing/0.2 reference only.",
+    "verified": "Windows Python 3.12.14 check_bent_i.py. Six bends across two profiles, three 60 ms repeats, resumed phase, pitch peaks, two late curve edits vs fresh stems and mix, unchanged baseline, four matched pairs. 360 synthetic cases and invalid CLI checked.",
+    "limits": "Only a single three-point linear pitch reversal with endpoints on the vowel. No listening, third-party host or realtime verification. E: staging against d595bd080 because C: full.",
+    "next": "Check repeated syllable timing and consonant-to-vowel contrast with short /mi/ notes at several tempos."
+  },
   "singingLowIBody": {
     "branch": "develop",
     "verifiedSource": "c06984d234b80b196d8b33ae69d19a9f18c397af",

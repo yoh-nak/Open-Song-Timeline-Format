@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · e2576438c · /i/ のベンド折り返し
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で3点の線形ピッチカーブを検証。Windows Python 3.12.14 で5半音下行の局所的な落ち込みは Extended 0.90→0.25 dB、Compact 0.97→0.28 dB。全6条件の音程と再開状態、短い母音3回の波形、ベンド編集2件と全体合成、匿名比較4組を照合。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bent_i.py NEW_DIR` を基に短い /mi/ の反復を複数テンポで比較する。
+
 ### 2026-12-20 · develop · c06984d23 · /i/ の基音と上側の共鳴
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の6音節目で低声部のRMSは Extended −1.37 dB、Compact −1.00 dB。基音に対する1.9〜3.3 kHzの倍音は各6.54、5.10 dB増加。主旋律にも対象の /i/ が2か所ある。Windows Python 3.12.14 で全28区間の音程ピーク、ほかの音素のPCM、再開状態、低声部編集2件と全体合成、匿名比較4組を照合。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_i.py NEW_DIR` を基に第1フォルマントを横切るベンドと短い反復を確認する。
