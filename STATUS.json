@@ -1,5 +1,5 @@
 {
-  "integrated127": {"branch":"develop","base":"f4c6ca34520a25288ffdfab3d97b5defc991435d","scope":"docs/releases/SDK-1.1.27.md","status":"candidate; distribution CI and explicit approval pending","next":"Check SDK distribution conformance for this commit."},
+  "integrated127": {"verifiedBase":"164068db707e4e72aa71d18f018448c395f2ca67","localChecks":"API index, detached edition 4657 entries. Windows three-voice example, two casts and eight synchronous consonants each. Full render timeout extended in local harness only. No external DAW.","branch":"develop","base":"f4c6ca34520a25288ffdfab3d97b5defc991435d","scope":"docs/releases/SDK-1.1.27.md","status":"candidate; distribution CI and explicit approval pending","next":"Check SDK distribution conformance for this commit."},
   "groupChordBindings": {
     "branch": "develop",
     "base": "94123f696b11c781407476e4ba30c1688d297d9a",

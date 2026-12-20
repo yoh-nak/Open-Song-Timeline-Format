@@ -1,6 +1,6 @@
 # 開発引き継ぎ記録
 
-[SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · distribution checks pending · no publication.
+[SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · API index verified · 3 voices × 8 stops · full and partial PCM matched for both casts · distribution checks pending · no publication.
 
 ### 2026-12-20 · develop · OSTF Toolsの拍グループごとのコード指定
 

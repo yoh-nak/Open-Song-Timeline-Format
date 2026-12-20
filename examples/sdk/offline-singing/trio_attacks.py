@@ -17,11 +17,12 @@ def gates(job):
     for stop, vowel in pairwise(job["phonemes"]):
         a, b = stop["startFrame"], stop["endFrame"]
         note = stop["resolvedNoteId"]
-        if (stop["symbol"] in RELEASE and vowel["symbol"] in ("a", "o", "u")
+        if (stop["symbol"] in RELEASE and vowel["symbol"] in ("a", "o", "u", "y")
                 and all(p["alphabet"] == "ipa" and p["namespace"] is None for p in (stop, vowel))
                 and note and vowel["resolvedNoteId"] == note
                 and starts.get(note) == b == vowel["startFrame"] and b-a >= 40*MS):
-            yield a, b, stop["symbol"], vowel["symbol"]
+            # The synchronized /t/ can precede /u/ in one part and /y/ in another.
+            yield a, b, stop["symbol"]
 
 
 def peak(x, a, b):
@@ -48,7 +49,7 @@ def preview(folder):
         raise ValueError("unexpected mix")
     mix = list(original)
     rows = []
-    for start, end, symbol, _ in sorted(set.intersection(*(set(gates(j)) for j in jobs))):
+    for start, end, symbol in sorted(set.intersection(*(set(gates(j)) for j in jobs))):
         a, b = start-pcm["startFrame"], end-pcm["startFrame"]
         burst = b-min(RELEASE[symbol], (b-a)//2)
         shifts = (0, 5*MS//2, 5*MS)

@@ -1,5 +1,14 @@
 # Offline singing I/O · offline-singing/0.1
 
+[三声の子音の聴き比べ · Three-voice attacks · Ataques a tres voces · 三声部辅音试听](trio_attacks.py)
+
+```sh
+python trio_vibrato.py trio
+python trio_attacks.py trio audition
+```
+
+8 × /t/, /k/ · /tu/ + /ty/ · 48 kHz · attacks.wav / attacks-swap.wav
+
 [二重唱の変奏と編集 · Duet variation and edits · Variación y edición del dúo · 二重唱变奏与编辑](phrase-v8.md)
 
 [日仏混在の二重唱 · Japanese/French duet · Dúo japonés/francés · 日法双语二重唱](phrase-v7.md)
