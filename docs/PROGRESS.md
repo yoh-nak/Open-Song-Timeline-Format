@@ -18998,3 +18998,7 @@ Portable DSP rc.5の例f765dce08で44.1/48 kHzのステレオ反復音を6回照
 基準 b8cd44d8f58f41ddb13bb15d18be8fcc4e6a9a0d。[計測記録](../examples/sdk/keys-recovery/README.md#refill-cpu) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを確認。Windows 11 x64 MSVC 2022 /O2 で clock_recovery.exe --profile と --profile-wide を各 3 回実行。36 試行で 1683840 ステレオフレーム一致。1440 の遅延対照で意図した停止以外の残量 0 が 2 件あり、直前の通知待ちは約 34 / 60 ms。従来の --refill は一度再開位置を拒否。原因未確定で診断追加後の再試行は完走し、通常 2/278 件で残量 0。python -B refill_cpu.py と unittest 11 件を実行。CPU 時間は再生区間単位。スケジューラ単独の遅延や可聴出力は未検証。次は --profile で待機前後のデバイス位置を測る。
 
 Portable DSP rc.5の例43d23aaceで反復音が44.1/48 kHzとも従来版とビット一致。48 kHzの5秒分のディレイ単体処理の中央値は3395.9から818.5 µsに短縮。記録試験8件通過。WASAPI無音試験で意図した停止3回のほかに供給間隔36.05 msでキューが1回空になった。
+
+### 2026-12-20 · develop · Keys の通知待ち前後の位置
+
+基準 40533e9d7be7ec706a8627abf8a531aec67a75c0。[位置計測と比較ログ](../examples/sdk/keys-recovery/README.md#wait-position) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で --observe、--observe-wide、--refill、--refill-wide を各 2 回実行し 48 試行で 2246400 ステレオフレーム一致。--profile も再実行。通常 1440 の 1 件は初回通知待ち前から残量 0、前後とも 640 / 1440 フレーム。位置計測付き遅延対照 12 件は投入済み末尾に到達。python -B observe.py、refill.py、refill_cpu.py と unittest 13 件合格。無音、逐次照会で可聴音切れや OS 単独の遅延は未確認。次は clock_recovery.exe --observe の Start 前後と最初の待機開始を比較する。

@@ -257,3 +257,47 @@ flowchart LR
 **Español** · B suma esperas de eventos incluida la planificación. C y E se miden por separado. La primera fila guarda tiempo transcurrido y CPU del hilo entre Start y Stop en pasos de CPU de 15.625 ms. Los ciclos no se convierten en segundos. Se excluye la precarga y se usa p99 por rango más próximo. Los 18 retrasos vaciaron la cola. En dos casos adicionales de control con 1440 fotogramas se esperaron 33.9914 y 60.1053 ms. Una de 3297 entregas superó la duración del paquete y ninguna superó la reserva positiva. Una ejecución sin perfil rechazó la posición sin causa determinada. Al repetir hubo 2/278 colas vacías en condiciones normales. No se aísla la demora del sistema ni se verifica el sonido audible.
 
 **简体中文** · B 累计事件等待时间，包含调度。C 和 E 分别计时。首行记录 Start 到 Stop 的经过时间和线程内核及用户 CPU 时间。CPU 读数步长为 15.625 毫秒，不将单次周期数换算为秒。排除预填，p99 使用最近秩法。18 次人为延迟均观测到空队列。1440 帧对照中另有两次等待 33.9914 和 60.1053 毫秒后队列为空。3297 次补充中一次超过数据包时长，没有一次超过正的剩余缓存时长。未启用分析的一次试验因恢复位置被拒绝，原因未定。重试时正常补充有 2/278 次空队列。无法单独确定调度延迟或实际可听中断。
+
+<a id="wait-position"></a>
+## Device and stream positions across waits
+
+[Analysis](observe.py) · [Tests](test_observe.py) · Observed [A](wake-a.tsv) [B](wake-b.tsv) [C](wake-c.tsv) [D](wake-d.tsv) · Baseline [A](base-a.tsv) [B](base-b.tsv) [C](base-c.tsv) [D](base-d.tsv)
+
+Build as above with the same saved state, events and original.f32. Use cmd.exe and a fresh build folder. Copy observe.py, refill_cpu.py and refill.py to that folder. Run the last command in the source directory. The recorded order was observed A, baseline A, baseline B, observed B, observed C, baseline C, baseline D, observed D.
+
+```bat
+clock_recovery.exe --observe > small.tsv
+clock_recovery.exe --refill > baseline-small.tsv
+clock_recovery.exe --refill-wide > baseline-large.tsv
+clock_recovery.exe --observe-wide > large.tsv
+python -B observe.py small.tsv large.tsv
+python -B refill.py baseline-small.tsv baseline-large.tsv
+python -B -m unittest test_timing test_compare test_refill test_refill_cpu test_observe
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · shared float32 stereo · 48000 Hz · DSP ≤480 frames · 384000 stream ticks/s · 6 runs per row
+
+```mermaid
+flowchart LR
+ A[Device, stream, padding] --> W[Event wait]
+ W --> B[Device, stream, padding]
+ B --> R[Refill or drain]
+ B --> S[Control sleep 90 ms]
+ S --> C[Device, stream, padding]
+ C --> R
+```
+
+|Queue|Sleep ms|Waits|Wait ms median / p99 / max|Device Δ frames median / max|Stream Δ frames median / max|Empty / refills|Empty at sent end|Baseline empty / refills|
+|---:|---:|---:|---|---|---|---:|---:|---:|
+|1440|0|566|9.8733 / 16.1335 / 23.0623|480 / 960|474 / 1106|1 / 563|0|0 / 571|
+|1440|90|567|9.8668 / 15.4678 / 17.6801|480 / 960|474 / 849|6 / 561|6|7 / 562|
+|2880|0|553|9.8685 / 15.7174 / 35.3968|480 / 2880|474 / 1703|0 / 548|0|0 / 551|
+|2880|90|528|9.8603 / 15.6805 / 20.6539|480 / 1920|473 / 985|6 / 520|6|6 / 519|
+
+**日本語**　通知待ちの前後でデバイス位置、ストリーム位置、キュー残量を順に読みます。別々の照会なので同時刻の値とは限りません。待機統計には書き込まない通知を含め、意図的な停止と曲末の排出を除きます。p99 は最近順位法で、各列の最大値は別々の観測です。残量 0 は実際の補充直前だけを数えます。投入済み末尾は (at − resume) × 8 tick。通常の A では最初の待機前から残量 0 で、待機前後ともストリーム位置は 640 / 1440 フレームでした。対照の 12 回は停止後にすべて投入済み末尾に到達し、デバイスは停止中に 4320～4800 フレーム進みました。位置計測あり 1121280、なし 1125120 ステレオフレームが許容差 0 で一致。別試行で復帰位置も異なり、計測負荷の因果関係、可聴音切れ、OS 単独の遅延は判定できません。
+
+**English** · Device, stream and padding reads are sequential. Wait statistics include wakes without writes and exclude control sleeps and final drain. Maxima are independent. Empty counts refer to actual refills. In normal A the queue was already empty before the first wait, with stream position unchanged at 640 of 1440 submitted frames. All 12 control sleeps reached the submitted end. The device advanced 4320–4800 frames during sleep. Exact stereo matches covered 1121280 observed and 1125120 baseline frames. Separate silent runs cannot isolate instrumentation effects, audible gaps or scheduler latency.
+
+**Español** · Las lecturas del dispositivo, flujo y cola son sucesivas. Las esperas incluyen avisos sin escritura y excluyen las pausas de control y el vaciado final. Los máximos son independientes. Solo se cuenta la cola vacía antes de rellenar. En A normal ya estaba vacía antes de la primera espera, con el flujo en 640 de 1440 fotogramas. Las 12 pausas alcanzaron el final enviado y el dispositivo avanzó 4320–4800 fotogramas. Coincidieron exactamente 1121280 fotogramas estéreo con medición y 1125120 de referencia. Las pruebas silenciosas separadas no aíslan el efecto de medir, los cortes audibles ni la demora del sistema.
+
+**简体中文** · 依次读取设备位置、流位置和队列余量。等待统计包含无写入的通知，不含人为暂停和末尾排空。各列最大值独立统计，仅在实际补充前统计空队列。正常试验 A 在第一次等待前队列已空，等待前后流位置均为已提交 1440 帧中的第 640 帧。12 次人为暂停后均达到已提交末尾，设备推进 4320～4800 帧。位置测量组 1121280 个立体声帧和基线组 1125120 个立体声帧均完全一致。分开的静音试验无法确定测量开销的影响、实际可听中断或系统调度延迟。
