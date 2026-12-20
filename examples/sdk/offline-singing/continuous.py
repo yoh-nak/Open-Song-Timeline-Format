@@ -1893,6 +1893,25 @@ def _nasal_link_gain(audio, edge, duration, nasal_frames, descent, *, upper=0., 
     return round(255*depth/4)
 
 
+def _steady_nasal(audio, start, phase, weight):
+    """Average adjacent cycles on the actual oscillator clock within one phone."""
+    import bisect
+    if not weight or phase[-1]<=2:
+        return
+    x = struct.unpack_from(f"<{len(phase)}h",audio,2*start)
+    def at(t):
+        k = bisect.bisect_left(phase,t)
+        return x[k-1]+(x[k]-x[k-1])*(t-phase[k-1])/(phase[k]-phase[k-1])
+    for i,t in enumerate(phase):
+        edge = min(t-phase[0],phase[-1]-t)
+        if edge<=1:
+            continue
+        # Keep at least one full cycle at each join. Read only the dry signal.
+        mix = .30*weight*_ease((edge-1)/.75)
+        v = x[i]+mix*(at(t+1)+at(t-1)-2*x[i])
+        struct.pack_into("<h",audio,2*(start+i),round(v))
+
+
 def _i_nasal_gain(audio, edge, duration, nasal_frames, midi, f2):
     """Retain some closure as the strong third harmonic leaves F2."""
     ms = RATE//1000
@@ -3729,6 +3748,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
         z_elapsed = history[z_elapsed_index] if anticipate_z and voiced_z else 0
         nasal_out = False
         approach = min(stop-start, RATE*90//1000) if symbol in slide_phones and history[-1] else 0
+        cycle_weight = 0.
+        if (caps.get("nasalPeriod") and symbol=="n" and approach and approach==stop-start
+                and stop==note["startFrame"] and curve is None and event["alphabet"]=="ipa"
+                and event.get("namespace") is None and history[-1]>300):
+            departure = note["midi"]+history[-1]/100
+            cycle_weight = (_ease((history[-1]-300)/400)*_ease((departure-70)/6)
+                            *_ease((approach-.020*RATE)/(.010*RATE))
+                            *_ease((.050*RATE-approach)/(.015*RATE)))
+            cycle_phase = []
         slope = None
         nasal_crossing = 0.
         if (caps.get("nasalSlope") and approach and symbol in ("n", "m")
@@ -5181,6 +5209,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         oscillation = _release_cents(oscillation, stop-frame, relax_span, held_release)
                 cents += oscillation
             hz = 440 * 2 ** ((note["midi"] - 69 + cents / 100) / 12)
+            if cycle_weight and frame<stop:
+                cycle_phase.append((cycle_phase[-1] if cycle_phase else 0.)+hz/RATE)
             if support_nasal or into_nasal:
                 # Compute both endpoints independently for direct m/n joins.
                 fade = _ease((stop-frame-1)/nasal_return) if nasal_return > 0 else 1.
@@ -6657,6 +6687,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                                 descent,upper=upper,phone=link["symbol"])
                     _shape_nasal_link(audio,stop-origin,code,True,upper=upper)
                     history[link_index] = code
+        if cycle_weight:
+            _steady_nasal(audio,start-origin,cycle_phase,cycle_weight)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -6728,6 +6760,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--nasal-period",action="store_true",
+                        help="blend adjacent cycles inside short descending /n/ with --nasal-slide and --nasal-n")
     parser.add_argument("--i-nasal-link",action="store_true",
                         help="ease high /i/ into anticipated /n/ near F2 with --nasal-release")
     parser.add_argument("--nasal-release",action="store_true",
@@ -7688,6 +7722,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.nasal_period and not (args.nasal_slide and args.nasal_n):
+        parser.error("--nasal-period requires --nasal-slide and --nasal-n")
     if args.i_nasal_link and not args.nasal_release:
         parser.error("--i-nasal-link requires --nasal-release")
     if args.nasal_release and not args.upper_nasal_link:
@@ -8676,6 +8712,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-briefiresonance/1",briefIResonance=True)
     if args.i_nasal_link:
         caps = dict(caps,engineId=caps["engineId"]+"-inasallink/1",iNasalLink=True)
+    if args.nasal_period:
+        caps = dict(caps,engineId=caps["engineId"]+"-nasalperiod/1",nasalPeriod=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 402">
+<title>/n/ · MIDI 78 → 48 · compact-unrounded</title>
+<rect width="740" height="402" fill="#fcfbf7"/>
+<g font-family="sans-serif" font-size="14" fill="#182c43">
+<text x="24" y="30" font-size="18">/n/ · MIDI 78 → 48 · compact-unrounded</text>
+<path d="M84 190.0H684" stroke="#ccd4da"/>
+<text x="70" y="195.0" text-anchor="end">0</text>
+<path d="M84 140.0H684" stroke="#ccd4da"/>
+<text x="70" y="145.0" text-anchor="end">100</text>
+<path d="M84 90.0H684" stroke="#ccd4da"/>
+<text x="70" y="95.0" text-anchor="end">200</text>
+<polyline points="124,190.60 164,191.05 204,178.40 244,142.05 284,169.25 324,148.55 364,96.70 404,80.85 444,72.40 484,130.70" fill="none" stroke="#a54123" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="124" cy="190.60" r="3.4" fill="#a54123"/>
+<circle cx="164" cy="191.05" r="3.4" fill="#a54123"/>
+<circle cx="204" cy="178.40" r="3.4" fill="#a54123"/>
+<circle cx="244" cy="142.05" r="3.4" fill="#a54123"/>
+<circle cx="284" cy="169.25" r="3.4" fill="#a54123"/>
+<circle cx="324" cy="148.55" r="3.4" fill="#a54123"/>
+<circle cx="364" cy="96.70" r="3.4" fill="#a54123"/>
+<circle cx="404" cy="80.85" r="3.4" fill="#a54123"/>
+<circle cx="444" cy="72.40" r="3.4" fill="#a54123"/>
+<circle cx="484" cy="130.70" r="3.4" fill="#a54123"/>
+<polyline points="124,190.75 164,190.90 204,178.45 244,174.95 284,172.35 324,149.45 364,119.30 404,141.85 444,148.40 484,165.00" fill="none" stroke="#006a64" stroke-width="2.5"/>
+<circle cx="124" cy="190.75" r="3.4" fill="#006a64"/>
+<circle cx="164" cy="190.90" r="3.4" fill="#006a64"/>
+<circle cx="204" cy="178.45" r="3.4" fill="#006a64"/>
+<circle cx="244" cy="174.95" r="3.4" fill="#006a64"/>
+<circle cx="284" cy="172.35" r="3.4" fill="#006a64"/>
+<circle cx="324" cy="149.45" r="3.4" fill="#006a64"/>
+<circle cx="364" cy="119.30" r="3.4" fill="#006a64"/>
+<circle cx="404" cy="141.85" r="3.4" fill="#006a64"/>
+<circle cx="444" cy="148.40" r="3.4" fill="#006a64"/>
+<circle cx="484" cy="165.00" r="3.4" fill="#006a64"/>
+<path d="M84 334.0H684" stroke="#ccd4da"/>
+<text x="70" y="339.0" text-anchor="end">0.7</text>
+<path d="M84 302.0H684" stroke="#ccd4da"/>
+<text x="70" y="307.0" text-anchor="end">0.8</text>
+<path d="M84 270.0H684" stroke="#ccd4da"/>
+<text x="70" y="275.0" text-anchor="end">0.9</text>
+<path d="M84 238.0H684" stroke="#ccd4da"/>
+<text x="70" y="243.0" text-anchor="end">1.0</text>
+<polyline points="124,238.96 164,240.88 204,251.44 244,254.32 284,291.12 324,280.24 364,292.08 404,265.84 444,279.28 484,320.88" fill="none" stroke="#a54123" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="124" cy="238.96" r="3.4" fill="#a54123"/>
+<circle cx="164" cy="240.88" r="3.4" fill="#a54123"/>
+<circle cx="204" cy="251.44" r="3.4" fill="#a54123"/>
+<circle cx="244" cy="254.32" r="3.4" fill="#a54123"/>
+<circle cx="284" cy="291.12" r="3.4" fill="#a54123"/>
+<circle cx="324" cy="280.24" r="3.4" fill="#a54123"/>
+<circle cx="364" cy="292.08" r="3.4" fill="#a54123"/>
+<circle cx="404" cy="265.84" r="3.4" fill="#a54123"/>
+<circle cx="444" cy="279.28" r="3.4" fill="#a54123"/>
+<circle cx="484" cy="320.88" r="3.4" fill="#a54123"/>
+<polyline points="124,238.96 164,239.92 204,243.44 244,242.80 284,241.84 324,251.44 364,262.96 404,275.12 444,300.72 484,285.68" fill="none" stroke="#006a64" stroke-width="2.5"/>
+<circle cx="124" cy="238.96" r="3.4" fill="#006a64"/>
+<circle cx="164" cy="239.92" r="3.4" fill="#006a64"/>
+<circle cx="204" cy="243.44" r="3.4" fill="#006a64"/>
+<circle cx="244" cy="242.80" r="3.4" fill="#006a64"/>
+<circle cx="284" cy="241.84" r="3.4" fill="#006a64"/>
+<circle cx="324" cy="251.44" r="3.4" fill="#006a64"/>
+<circle cx="364" cy="262.96" r="3.4" fill="#006a64"/>
+<circle cx="404" cy="275.12" r="3.4" fill="#006a64"/>
+<circle cx="444" cy="300.72" r="3.4" fill="#006a64"/>
+<circle cx="484" cy="285.68" r="3.4" fill="#006a64"/>
+<text x="84" y="380" text-anchor="middle">0</text>
+<text x="184" y="380" text-anchor="middle">5</text>
+<text x="284" y="380" text-anchor="middle">10</text>
+<text x="384" y="380" text-anchor="middle">15</text>
+<text x="484" y="380" text-anchor="middle">20</text>
+<text x="584" y="380" text-anchor="middle">25</text>
+<text x="684" y="380" text-anchor="middle">30</text>
+<text x="16" y="61">cent</text><text x="16" y="232">r</text>
+<text x="707" y="380">ms</text>
+<text x="525" y="30" fill="#a54123">- - OFF</text>
+<text x="621" y="30" fill="#006a64">━ ON</text></g></svg>

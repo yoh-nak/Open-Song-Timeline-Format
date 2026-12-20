@@ -70,6 +70,7 @@ python examples/sdk/offline-singing/check_nasal_release.py nasal-release
 python examples/sdk/offline-singing/check_i_resonance.py i-resonance
 python examples/sdk/offline-singing/check_brief_i_resonance.py brief-i
 python examples/sdk/offline-singing/check_i_nasal_link.py i-nasal
+python examples/sdk/offline-singing/check_nasal_period.py nasal-period
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -636,7 +637,22 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 78 → 48, 71, 78, 80 | 4.50 → 4.50 | 7.65 → 4.79 |
 | 80 → 48, 73, 80, 82 | 7.52 → 4.66 | 4.94 → 4.94 / 4.95 → 4.95 |
 
+[nasal-period · ni no](check_nasal_period.py) · `--nasal-period` + `--nasal-slide` + `--nasal-n` · `nasalPeriod=true` · `-nasalperiod/1` · `period.json` · `nasal-period/compare.html`
+
+![MIDI 78 → 48 · /n/ · cent, r · OFF → ON](nasal-period.svg)
+
+| MIDI | compact-unrounded · cent | extended · cent |
+|---|---:|---:|
+| 77 → 48 | 140.9 → 115.9 | 133.5 → 109.3 |
+| 77 → 70 | 24.3 → 22.4 | 20.1 → 17.7 |
+| 78 → 48 | 134.3 → 122.5 | 133.3 → 120.1 |
+| 78 → 71 | 16.1 → 15.3 | 13.7 → 12.1 |
+| 80 → 48 | 130.0 → 111.3 | 130.5 → 102.6 |
+| 80 → 73 | 12.9 → 11.0 | 8.8 → 7.7 |
+
 ## ja
+
+短い下降の /n/ 内で発振器の位相に合わせて前後1周期の音を混ぜ、両端の1周期は残す。図は指定した下降に沿って波形を等位相間隔に並べたときの周期のずれと相関 r。窓が収まる区間のみ表示。表は別途、元のPCMを4 ms窓で測った平均絶対偏差（オフ→オン）。どちらも指定音程付近の推定値で、聴感上の音程を保証しない。24組未聴。
 
 直上の表は /i/ 末尾の50〜30 ms前と最後の10 msの音量差（追加補正オフ→オン）。指定基音の第3倍音が第2フォルマントから155 Hz未満で、先行する /n/ に向けて4.5 dBを超えて弱まる場合に最大3 dB補う。カーブ付きの /i/ は対象外。既存の鼻音用の1バイトで補正量を引き継ぐ。16組未聴。
 
@@ -760,6 +776,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Blend adjacent oscillator cycles within short descending /n/, retaining one cycle at both ends. The plot shows local deviation and correlation r after resampling along the nominal glide, only where complete windows fit. The table separately reports mean absolute deviation from 4 ms windows of original PCM, off → on. Both estimates search near the intended period. Neither measures perceived pitch. 24 unrated pairs.
+
 The last table compares /i/ RMS 50–30 ms before its end with the last 10 ms, extra option off → on. If H3 is within 155 Hz of F2 and the loss exceeds 4.5 dB before anticipated /n/, add up to 3 dB. Skip curved /i/. Reuse the existing nasal gain byte. 16 unrated pairs.
 
 The last table compares the first 10 ms of /i/ in /ni no/ (H1, Hann window, extra option off → on). The next /n/ leads its note by 30 ms. Fade in the correction over vowel lengths of 30–45 ms. Target an 11.1 ms low-resonance attack before pitch adjustment and retain faster attacks. 24 unrated pairs.
@@ -882,6 +900,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Se mezclan ciclos adyacentes dentro de /n/ descendente breve y se conserva un ciclo en cada extremo. El gráfico muestra desviación y correlación r tras remuestrear según el descenso previsto, solo con ventanas completas. La tabla usa ventanas de 4 ms del PCM original y muestra la desviación absoluta media sin y con ajuste. Ambas estimaciones buscan cerca del período previsto y no miden la percepción. 24 pares sin evaluar.
+
 La última tabla compara el nivel RMS de /i/ entre 50 y 30 ms antes del final con los últimos 10 ms, sin y con ajuste. Si H3 dista menos de 155 Hz de F2 y se pierden más de 4,5 dB antes de /n/ anticipada, se añaden hasta 3 dB. Se omiten las curvas de tono y se reutiliza el byte de ganancia nasal. 16 pares sin evaluar.
 
 La última tabla compara los primeros 10 ms de /i/ en /ni no/ (H1, ventana Hann, sin y con ajuste adicional). La siguiente /n/ se anticipa 30 ms. El ajuste aumenta entre 30 y 45 ms de duración vocálica. El ataque de la resonancia grave se acerca a 11,1 ms antes del ajuste por altura y se conservan los ataques más rápidos. 24 pares sin evaluar.
@@ -1003,6 +1023,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+在短下行 /n/ 内按振荡器相位混合相邻周期，两端各保留一个周期。图中沿预定滑音等相位重采样，仅在完整窗口内展示局部偏差与相关系数 r。表中另用原始 PCM 的 4 毫秒窗口计算平均绝对偏差（关闭→开启）。两者均在预定周期附近估计，不能代表听感音高。24 组尚未听评。
 
 最后一表比较 /i/ 结束前 50–30 毫秒与最后 10 毫秒的均方根电平差（附加补偿关闭→开启）。若第三谐波距第二共振峰不足 155 Hz，且进入提前的 /n/ 前衰减超过 4.5 dB，最多补偿 3 dB。跳过带音高曲线的 /i/，复用鼻音增益字节。16 组尚未听评。
 
