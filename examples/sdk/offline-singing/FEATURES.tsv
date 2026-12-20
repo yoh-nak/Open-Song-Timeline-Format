@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 --short-u-balance	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Short vowel gain across pitches and durations	check_short_u_balance.py
 offline-singing/0.2 --short-u-resonance	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Brief /su/ source phase and waveform tests	check_short_u.py
 offline-singing/0.2 --short-s-curve	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Short Japanese and Spanish vowels with pitch curves	check_short_lyrics.py
 offline-singing/0.2 --s-curve-ease	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Curved voiced rise after s, five vowel probes	check_s_curve_ease.py

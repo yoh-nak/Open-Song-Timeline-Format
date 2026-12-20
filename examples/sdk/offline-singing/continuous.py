@@ -1627,6 +1627,17 @@ def _smooth_s_rise(audio, start, duration, *, curved=False):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
 
 
+def _resonance_ratio(hz, original, wider):
+    """Match the magnitude of two pole pairs at the current fundamental."""
+    angle = math.tau*hz/RATE
+    cosine, sine = math.cos(angle), math.sin(angle)
+    # Divide the denominator by exp(-j*angle) before taking its modulus.
+    def response(pair):
+        a,b,c = pair
+        return c/math.hypot((1+b)*cosine-a, (1-b)*sine)
+    return response(original)/response(wider)
+
+
 def _short_s_curve(audio, start, duration):
     """Redistribute a short vowel's rise without touching the next closure."""
     ms = RATE//1000
@@ -4470,6 +4481,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 angle_u = math.tau*low_u/RATE
                 radius_u = math.exp(-math.pi*260/RATE)
                 ua,ub,uc = 2*radius_u*math.cos(angle_u),radius_u**2,(1-radius_u)*math.sin(angle_u)
+                original_u = coefficients((low_u,))[0]
+                wide_u = (ua,ub,uc)
+                u_balance = [] if caps.get("shortUBalance") else None
                 uy1,uy2 = y1,y2
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
@@ -5131,6 +5145,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     weight = brief_u*_ease((80-abs(hz-low_u))/40)
                     # The first millisecond sets the preceding /s/ release.
                     weight *= _ease((frame-start-.001*RATE)/(.006*RATE))*_ease((stop-1-frame)/(.006*RATE))
+                    if u_balance is not None:
+                        # Apply compensation only after the attack measurement,
+                        # so stronger sustain cannot also lift the first cycles.
+                        recovery = _ease((frame-start-.010*RATE)/(.005*RATE))
+                        ratio = _resonance_ratio(hz, original_u, wide_u)/.78
+                        u_balance.append(.85*weight*recovery*(ratio-1))
                     sample += 3.4*weight*(.78*uy1-y1)
                 if timed_stop and burst_at <= frame < stop:
                     # Leave both ends and the checkpoint's gain follower intact.
@@ -5645,6 +5665,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Quick voicing shortens the attack on these very syllables.
             if curve is not None and caps.get("shortSCurve"):
                 _short_s_curve(audio, start-origin, stop-start)
+                if brief_u and u_balance is not None:
+                    offset = 2*(start-origin)
+                    body = struct.unpack_from(f"<{len(u_balance)}h",audio,offset)
+                    room = 1.
+                    for v,delta in zip(body,u_balance):
+                        if delta>0 and v:
+                            room = min(room,max(0.,32767/abs(v)-1)/delta)
+                    for i,(v,delta) in enumerate(zip(body,u_balance)):
+                        struct.pack_into("<h",audio,offset+2*i,round(v*(1+room*delta)))
             if caps.get("sAttackBalance") and full_attack and (curve is None or caps.get("bentSAttack")):
                 weight = _sustain_curve_weight(curve, start, 40, allow_offset=True) if curve else 1.
                 _balance_s_attack(audio, start-origin, stop-start, weight)
@@ -5882,6 +5911,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--short-u-balance", action="store_true",
+                        help="match fundamental gain with --short-u-resonance")
     parser.add_argument("--short-u-resonance", action="store_true",
                         help="shorten low resonance memory in brief curved /su/ with --short-s-curve")
     parser.add_argument("--short-s-curve", action="store_true",
@@ -6712,6 +6743,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.short_u_balance and not args.short_u_resonance:
+        parser.error("--short-u-balance requires --short-u-resonance")
     if args.short_u_resonance and not args.short_s_curve:
         parser.error("--short-u-resonance requires --short-s-curve")
     if args.short_s_curve and not args.s_curve_ease:
@@ -7578,6 +7611,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-shortscurve/1", shortSCurve=True)
     if args.short_u_resonance:
         caps = dict(caps, engineId=caps["engineId"]+"-shortures/1", shortUResonance=True)
+    if args.short_u_balance:
+        caps = dict(caps, engineId=caps["engineId"]+"-shortubalance/1", shortUBalance=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
