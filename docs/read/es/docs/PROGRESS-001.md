@@ -854,3 +854,5 @@ Portable DSP rc.5, ejemplo 43d23aace, coincidió bit a bit a 44,1 y 48 kHz. A 48
 El ejemplo 64509e1b6 de Portable DSP rc.5 procesó 30 s por capacidad a 48 kHz en WASAPI silencioso. Con 30 ms la cola se vació tras esperas de 52,89 y 35,93 ms. Con 60 ms no se vació, pero un servicio duró 12,20 ms. Diez pruebas superadas.
 
 El ejemplo 53538717a de Portable DSP rc.5 alternó tres pares de 30 s en WASAPI silencioso a 48 kHz. Con 30 ms hubo 3, 1 y 11 colas vacías, con 60 ms ninguna. El DSP superó la duración del paquete una vez por ajuste. Doce pruebas superadas.
+
+El ejemplo 205d8d357 de Portable DSP rc.5 midió tiempo y ciclos del hilo en WASAPI silencioso a 48 kHz. Con 60 ms dos paquetes de 480 cuadros tardaron 10,9478 y 13,9539 ms sin cambio del contador de tiempo de CPU. Incremento positivo mínimo de 15,625 ms. Catorce pruebas superadas.

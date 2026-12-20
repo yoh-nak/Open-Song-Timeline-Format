@@ -3916,3 +3916,5 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 [Reproducción continua](../../../../examples/sdk/effects-host/README.md#es) separa espera, adquisición, DSP y devolución. Una ejecución silenciosa por capacidad, sin evaluar DAW ni cortes audibles.
 
 [Pruebas alternadas](../../../../examples/sdk/effects-host/README.md#es) comprueban capacidad real y orden temporal de seis registros. Sin garantía de plazos en DAW.
+
+[Diagnóstico de CPU](../../../../examples/sdk/effects-host/README.md#es) separa las mediciones instrumentadas de la serie alternada. Sin estimación de espera del sistema ni garantía en DAW.

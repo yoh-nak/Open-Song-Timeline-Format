@@ -1,4 +1,13 @@
 {
+  "portableDspFeedbackCpu": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "205d8d3571cd92673c3f896d9449a80e4f8fe7f7",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. 2973 and 2959 packets. Two DSP overruns at 60 ms. CPU deltas too coarse for wait attribution. Fourteen tests passed.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python -B check.py --cpu cpu-buffered.csv then compare gain, feedback and meter costs in offline replay."
+  },
   "singingAdaptiveTransport": {
     "branch": "develop",
     "verifiedSource": "7794c4f0d6c6e71322a16c4a5270650aa6b03b2f",

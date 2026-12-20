@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例205d8d357で48 kHzのWASAPI無音試験中にスレッドCPU時間とサイクル数を記録。60 ms設定で480フレームの処理が10.9478 msと13.9539 msに達した。どちらもCPU時間の差はゼロで、観測した最小の正の増分は15.625 ms。14件通過。": {
+    "en": "Portable DSP rc.5 example 205d8d357 recorded thread CPU time and cycles around 48 kHz silent WASAPI feedback. At 60 ms two 480-frame packets took 10.9478 and 13.9539 ms with zero CPU tick change. Minimum positive increment was 15.625 ms. Fourteen tests passed.",
+    "ja": "Portable DSP rc.5の例205d8d357で48 kHzのWASAPI無音試験中にスレッドCPU時間とサイクル数を記録。60 ms設定で480フレームの処理が10.9478 msと13.9539 msに達した。どちらもCPU時間の差はゼロで、観測した最小の正の増分は15.625 ms。14件通過。",
+    "es": "El ejemplo 205d8d357 de Portable DSP rc.5 midió tiempo y ciclos del hilo en WASAPI silencioso a 48 kHz. Con 60 ms dos paquetes de 480 cuadros tardaron 10,9478 y 13,9539 ms sin cambio del contador de tiempo de CPU. Incremento positivo mínimo de 15,625 ms. Catorce pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 205d8d357 在 48 kHz WASAPI 静音下记录线程 CPU 时间和周期。60 ms 设置下两个 480 帧包耗时 10.9478 和 13.9539 ms，CPU 时间增量均为零。最小正增量为 15.625 ms。十四项测试通过。"
+  },
+  "[Feedback CPU diagnostics](../examples/sdk/effects-host/README.md#en) isolate instrumented runs from alternating trials. No OS wait estimate or DAW guarantee.": {
+    "en": "[Feedback CPU diagnostics](../examples/sdk/effects-host/README.md#en) isolate instrumented runs from alternating trials. No OS wait estimate or DAW guarantee.",
+    "ja": "[反復音のCPU診断](../examples/sdk/effects-host/README.md#ja)は計測付きの記録を通常の交互試験と分離。OS待機時間は未特定で実DAW未検証。",
+    "es": "[Diagnóstico de CPU](../examples/sdk/effects-host/README.md#es) separa las mediciones instrumentadas de la serie alternada. Sin estimación de espera del sistema ni garantía en DAW.",
+    "zh": "[反馈 CPU 诊断](../examples/sdk/effects-host/README.md#zh)将计数器测量与交替试验分开。未估算系统等待时间，未验证 DAW。"
+  },
   "別の録音で同音再発音の例を増やし、特定の録音に偏らない条件で位相による候補追加の効果を検証する。": {
     "en": "Check whether phase additions help on independent recordings with more repeated-note examples and fewer labels from a single take.",
     "ja": "別の録音で同音再発音の例を増やし、特定の録音に偏らない条件で位相による候補追加の効果を検証する。",

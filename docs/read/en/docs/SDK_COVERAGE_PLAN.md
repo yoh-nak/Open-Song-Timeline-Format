@@ -3894,3 +3894,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Continuous feedback](../../../../examples/sdk/effects-host/README.md#en) separates waits, acquisition, DSP and release. One silent run per capacity, no DAW or audible dropout assessment.
 
 [Alternating feedback runs](../../../../examples/sdk/effects-host/README.md#en) check actual capacity and chronological order across six traces. No DAW deadline guarantee.
+
+[Feedback CPU diagnostics](../../../../examples/sdk/effects-host/README.md#en) isolate instrumented runs from alternating trials. No OS wait estimate or DAW guarantee.
