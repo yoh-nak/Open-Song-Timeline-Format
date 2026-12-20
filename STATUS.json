@@ -1,4 +1,12 @@
 {
+  "singingTransferV2Ranges": {
+    "branch": "develop",
+    "verifiedCommit": "fe6a5fad7c2cf2c80f139e6eb1da98803c2909ad",
+    "scope": "examples/sdk/offline-singing/singer_variants.py and receive_variants.mjs. Optional resumeIndex in singing-transfer/2, offline-singing/0.2, OSTFP 2.0.0. Repository example only, SDK 1.1.27 sources.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0 check_variants.py passed. Both casts and both voices, eight windows each. Swapped state isolated. CLI old and indexed archives produced identical two 21110-frame WAVs for [193001,214111). Local links and inventory checked.",
+    "limits": "Unedited fixture only. No timing benchmark, real DAW, listening, realtime, external models or format conversion tests.",
+    "next": "Exercise invalidation after a pitch edit in examples/sdk/offline-singing/check_variants.py with PYTHONPATH=sdk/python/src."
+  },
   "analysisBlocks": {
     "branch": "develop",
     "verifiedSource": "0a2c4c7580fafccd26582ec26020f0feab9bf329",

@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · fe6a5fad7 · 混在言語の区間再合成
+
+[途中からの合成](../examples/sdk/offline-singing/variants-transfer.md#ja)で2配役・2声部・8区間の計32件が保存PCMと一致。Windows の Python 3.12.14 と Node.js 24.19.0 で先行子音、変速、連続音、休符、再発音、余韻を確認した。別のシンガーの状態を渡した声部のみ保存音声へ切り替わった。旧版と新版の実ファイルから取り出した休符明けの各21110フレームのWAVも一致。リンクと機能表を確認。実DAW、聴感、速度、編集後の再開は未検証。次は音程編集後の状態失効を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_variants.py` を実行する。
+
 ### 2026-12-20 · develop · bf6fa2460 · 混在言語の配役変更
 
 [歌唱受け渡し例](../examples/sdk/offline-singing/variants-transfer.md)で5言語のIPAを含む二声を同一OSTFPから再生。Windows の Python 3.12.14 と Node.js 24.19.0 で配役交換後も全4本が保存PCMと一致。近似未許可、未知の配役、再梱包した不整合4件を拒否。比較WAVは各−14.446 dBFS RMS。従来版の回帰試験も合格。実DAW、言語別聴感、実時間処理は未評価。次は状態を持つ音源の途中再開を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_variants.py` を実行する。

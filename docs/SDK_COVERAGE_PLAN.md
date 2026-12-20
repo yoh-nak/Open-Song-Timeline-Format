@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · develop fe6a5fad7 · [singing-transfer/2 ranges](../examples/sdk/offline-singing/variants-transfer.md#en) adds optional voice-bound event checkpoints and an absolute frame range to the reference receiver. All 32 unedited windows matched full PCM. Legacy full rendering and per-voice stored fallback verified. No public API change, independent release unit, real DAW or listening claim. Next verify state invalidation after edits.
+
 2026-12-20 · develop bf6fa2460 · [singing-transfer/2](../examples/sdk/offline-singing/variants-transfer.md) verifies per-voice native or explicitly approximated IPA, singer-specific stored audio and four full offline reproductions. Repository example only, no SDK export or release unit. No listening or real DAW evidence. Next compare stateful range resumes.
 
 
