@@ -6,7 +6,7 @@
 
 Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音乐工具之间交换歌曲时间线、音符、和声、歌词、演奏与制作信息。本仓库维护正式规范、模式、SDK、验证与转换工具以及示例。
 
-[![OSTF 全景图](../images/nav/overview-zh.svg)](../OVERVIEW.zh.md) [![文件结构与运行](../images/nav/structure-zh.svg)](../OVERVIEW.zh.md#file-structure) [![API 参考](../images/nav/api-zh.svg)](../../sdk/reference/README.zh.md) [![文档目录](../images/nav/library-zh.svg)](../read/zh/README.md)
+[![OSTF 全景图](../images/nav/overview-zh.svg)](../OVERVIEW.zh.md) [![文件结构与运行](../images/nav/structure-zh.svg)](../OVERVIEW.zh.md#file-structure) [![API 参考](../images/nav/api-zh.svg)](../../sdk/reference/README.zh.md) [![ABI 参考](../images/nav/abi-zh.svg)](../../sdk/abi/README.zh.md) [![文档目录](../images/nav/library-zh.svg)](../read/zh/README.md)
 
 ## 正式规范与示范曲
 

@@ -6,7 +6,7 @@
 
 Open Song Timeline Format (OSTF) es un estándar abierto para intercambiar entre herramientas musicales la estructura de una canción, notas, armonía, letra, interpretación y datos de producción. Este repositorio oficial contiene las especificaciones, esquemas, SDK, herramientas de validación y conversión, y ejemplos.
 
-[![Mapa de OSTF](../images/nav/overview-es.svg)](../OVERVIEW.es.md) [![Archivos y ejecución](../images/nav/structure-es.svg)](../OVERVIEW.es.md#file-structure) [![Referencia de API](../images/nav/api-es.svg)](../../sdk/reference/README.es.md) [![Documentación](../images/nav/library-es.svg)](../read/es/README.md)
+[![Mapa de OSTF](../images/nav/overview-es.svg)](../OVERVIEW.es.md) [![Archivos y ejecución](../images/nav/structure-es.svg)](../OVERVIEW.es.md#file-structure) [![Referencia de API](../images/nav/api-es.svg)](../../sdk/reference/README.es.md) [![Referencia de ABI](../images/nav/abi-es.svg)](../../sdk/abi/README.es.md) [![Documentación](../images/nav/library-es.svg)](../read/es/README.md)
 
 ## Especificación y canciones de demostración
 

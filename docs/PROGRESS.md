@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 417efdd1264eb2ce7086083a99d5594fc4c4ecaf · C ABIリファレンス
+
+[公開ヘッダー4本の索引](../sdk/abi/README.ja.md)をGitHubトップと資料一覧に追加。WindowsのPython 3.12.14で4言語の再生成結果、SVG、実行例へのリンク、各83件の宣言行と署名を照合。公開宣言と音声処理に変更はなく、既存の図を継続使用。バイナリ試験は未実施。全体の tools/check_reader_editions.py は楽譜認識のコード差異、履歴件数、翻訳ページ不足など104件で未合格。ヘッダー変更時は `python tools/build_abi_reference.py --write` で更新し、同じコマンドから `--write` を外して確認する。
+
 ### 2026-12-20 · develop · 283c472ca72214ac76108266fe4ee2aa4433a39b · ピッチ編集のC ABI 1
 
 [Portable DSP 2026.12.20-rc.8](releases/receipts/portable-dsp-v2026.12.20-rc.8.json) を[プレリリースとして公開](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.8)。公開ZIPを認証なしで再取得し、承認済みSHA-256と全ファイルを照合。試聴用6音源の境界延べ21か所で前後のサンプルが原音と一致。sdk/portable-dsp/src/c_pitch.cpp で offline-pitch-v1 を追加。Windows x64 の新規導入でC99、既存C例、C++試験が合格。Node 24.22.3 と Python 3.12.14 で実歌唱を含む3素材を照合し、再開9件と変更3件が一致、拒否48件。実DAWと試聴は未検証。次は試聴で子音と境界を確認。再検証コマンドは `python -E -s -S -B examples/c-api/verify_pitch_node.py --native <consumer>/pitch_worker.exe --node <node> <controlled> <vocal>`。

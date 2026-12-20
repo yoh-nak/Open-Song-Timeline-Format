@@ -1,4 +1,11 @@
 {
+  "cAbiReference": {
+    "branch": "develop",
+    "verifiedSource": "417efdd1264eb2ce7086083a99d5594fc4c4ecaf",
+    "scope": "sdk/abi/README*.md and GitHub navigation in en, ja, es, zh. Public C headers only.",
+    "verified": "Python 3.12.14 on Windows. Reproducible pages, four SVG buttons, local links and 83 declarations per language checked. No binary tests or SDK changes.",
+    "next": "Run python tools/build_abi_reference.py --write after header edits and check again without --write."
+  },
   "onsetGrowth": {
     "branch": "develop",
     "verifiedSource": "11bbf7678dee47f7febc08f5d24d2575970425a1",

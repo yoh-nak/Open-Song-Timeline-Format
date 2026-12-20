@@ -15,6 +15,7 @@ GUIDES = Path("docs/guides")
 READERS = Path("docs/read")
 HISTORY = Path("docs/PROGRESS.md")
 SIBLING_EDITIONS = {
+    Path("sdk/abi/README.md"),
     Path("docs/OVERVIEW.md"),
     Path("docs/MUSIC_GENERATION_ENGINE.md"),
     Path("sdk/reference/README.md"),
