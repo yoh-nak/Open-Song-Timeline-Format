@@ -991,6 +991,8 @@ El estudio temporal de audio-analysis mide el desfase en fotogramas y separa los
 
 El ejemplo audio-analysis compara la estimación individual por forma de onda y espectro con picos originales y adelanto fijo. Devuelve fotogramas y evidencia sin editar el audio.
 
+El ejemplo audio-analysis registra las decisiones de umbral y separación por pico, clasifica las omisiones y detecciones adicionales y compara dos métodos sin conexión. Las guías no cambian.
+
 El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.
 
 El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.

@@ -1,4 +1,12 @@
 {
+  "onsetCandidates": {
+    "branch": "develop",
+    "verifiedSource": "85b2b5832c43484e345ab18d266360f289a539ae",
+    "scope": "examples/sdk/audio-analysis/onset_candidates.py, candidates.md, test_onset_candidates.py. Offline onset-candidates/1 reference comparison. No SDK or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. 16 onset tests with recordings passed, both CLI modes run, local links checked. Evaluation 24–36 s on six recordings, 433 starts. At 50 ms baseline TP/FP/FN 285/91/148, ranked 313/113/120.",
+    "limits": "Disjoint intervals on the same recordings. Flute extras rose from 13 to 24. No DAW or realtime validation.",
+    "next": "Check spectral persistence and weak starts on new intervals. Set OSTF_MUSICNET to the six pairs and run python -m unittest test_onset_candidates test_onset_compare test_onset_timing test_onset_refine in examples/sdk/audio-analysis."
+  },
   "singingTempoOnset": {
     "branch": "develop",
     "verifiedCommit": "279c86b88560772b63abcd96677b81d3869032da",

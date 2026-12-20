@@ -823,6 +823,8 @@ Eight Windows audio-analysis onset tests passed. On two separate MusicNet string
 
 All 12 Windows audio-analysis onset tests passed. Across six new MusicNet passages with 405 starts, 20 ms matches totaled 116 raw, 147 fixed and 137 local. Individual estimates remain experimental.
 
+All 16 Windows audio-analysis onset tests passed. On six MusicNet evaluation passages with 433 labels, ranked peaks reduced misses from 148 to 120 at 50 ms but increased extra detections from 91 to 113.
+
 Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.
 
 Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter history in 497 silent WASAPI packets at 48 kHz. No DSP packet overrun. The 30 ms queue was empty once after a 33.05 ms service gap. The forced control measured 134.36 ms. Cause and lost frames remain unknown.

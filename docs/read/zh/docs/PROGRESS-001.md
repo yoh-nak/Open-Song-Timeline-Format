@@ -823,6 +823,8 @@ Windows 上的 8 项 audio-analysis 起音测试通过。另两段 MusicNet 弦�
 
 Windows 上的 12 项 audio-analysis 起音测试通过。MusicNet 六个新片段共 405 个起音，20 ms 内匹配数分别为原始 116、固定偏移 147、逐个定位 137。逐个定位仅供评估。
 
+Windows 上的 16 项 audio-analysis 起音测试通过。在 MusicNet 六个评估片段的 433 个标注中，优先选择强峰使 50 ms 容差下的漏检从 148 降至 120，多检从 91 增至 113。
+
 经批准从 3c28cec63 发布 Portable DSP 2026.12.20-rc.5 预览版。Windows x64 的 24 个响度表汇总值与 rc.3 一致。八组打击后静音的线程周期中位数下降 74% 到 81%。仍有超时。
 
 Portable DSP rc.5 宿主示例 e5b88b43e 在 48 kHz 下验证了 497 个 WASAPI 静音包的立体声增益与响度历史。DSP 未超出包时长。一次供给间隔达到 33.05 ms，30 ms 队列为空。延迟对照为 134.36 ms。原因与丢帧数尚未确定。

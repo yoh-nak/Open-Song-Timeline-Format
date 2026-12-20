@@ -1,4 +1,22 @@
 {
+  "別の演奏区間でスペクトル変化の持続を調べ、弱い発音を保ちながらフルートの余分な検出を減らせるか検証する。": {
+    "en": "Test whether sustained spectral changes reduce extra flute detections without losing soft attacks in new passages.",
+    "ja": "別の演奏区間でスペクトル変化の持続を調べ、弱い発音を保ちながらフルートの余分な検出を減らせるか検証する。",
+    "es": "Evaluar en otros pasajes si la persistencia del cambio espectral reduce las detecciones adicionales de flauta sin perder ataques suaves.",
+    "zh": "在新片段上检验频谱变化的持续性是否能在保留弱起音的同时减少长笛多检。"
+  },
+  "The audio-analysis example records threshold and spacing decisions per peak, classifies missed and extra attacks and compares two offline selection rules. Guides are unchanged.": {
+    "en": "The audio-analysis example records threshold and spacing decisions per peak, classifies missed and extra attacks and compares two offline selection rules. Guides are unchanged.",
+    "ja": "audio-analysisの参照例は山ごとにしきい値と間隔による採否を記録し、見逃しと余分な検出を分類してオフラインの2方式を比較する。編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis registra las decisiones de umbral y separación por pico, clasifica las omisiones y detecciones adicionales y compara dos métodos sin conexión. Las guías no cambian.",
+    "zh": "audio-analysis 示例逐峰记录阈值和间隔判定，分类漏检与多检，并比较两种离线方法。编辑建议不变。"
+  },
+  "audio-analysisの発音試験16件がWindowsで通過した。MusicNetの評価用6区間の注釈433件に対し、山の強さを優先する方式で50 ms以内の見逃しは148件から120件に減り、余分な検出は91件から113件に増えた。": {
+    "en": "All 16 Windows audio-analysis onset tests passed. On six MusicNet evaluation passages with 433 labels, ranked peaks reduced misses from 148 to 120 at 50 ms but increased extra detections from 91 to 113.",
+    "ja": "audio-analysisの発音試験16件がWindowsで通過した。MusicNetの評価用6区間の注釈433件に対し、山の強さを優先する方式で50 ms以内の見逃しは148件から120件に減り、余分な検出は91件から113件に増えた。",
+    "es": "Pasaron 16 pruebas de audio-analysis en Windows. En seis pasajes de MusicNet con 433 anotaciones, priorizar picos redujo las omisiones de 148 a 120 a 50 ms y aumentó las detecciones adicionales de 91 a 113.",
+    "zh": "Windows 上的 16 项 audio-analysis 起音测试通过。在 MusicNet 六个评估片段的 433 个标注中，优先选择强峰使 50 ms 容差下的漏检从 148 降至 120，多检从 91 增至 113。"
+  },
   "エフェクト用ホスト4347b434cで48 kHzのWASAPI無音出力を測定した。通常500パケットではキュー残量がすべて正だった。遅延対照で再開から200 ms以上たった最初の計測時の時計差は4798.552フレーム相当だった。記録の検査4件が通過した。音声欠落は未確認。": {
     "en": "Effects host 4347b434c used muted 48 kHz WASAPI. All 500 normal packets had positive padding. After the forced gap the clock difference reached 4798.552 frame equivalents at the first observation at least 200 ms after resuming. Four trace tests passed. Missing audio is unverified.",
     "ja": "エフェクト用ホスト4347b434cで48 kHzのWASAPI無音出力を測定した。通常500パケットではキュー残量がすべて正だった。遅延対照で再開から200 ms以上たった最初の計測時の時計差は4798.552フレーム相当だった。記録の検査4件が通過した。音声欠落は未確認。",

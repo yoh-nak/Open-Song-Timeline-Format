@@ -823,6 +823,8 @@ Pasaron ocho pruebas de ataques de audio-analysis en Windows. En dos nuevos pasa
 
 Pasaron 12 pruebas de audio-analysis en Windows. En seis pasajes nuevos de MusicNet con 405 inicios, hubo 116 coincidencias a 20 ms sin ajuste, 147 con ajuste fijo y 137 con ajuste individual experimental.
 
+Pasaron 16 pruebas de audio-analysis en Windows. En seis pasajes de MusicNet con 433 anotaciones, priorizar picos redujo las omisiones de 148 a 120 a 50 ms y aumentó las detecciones adicionales de 91 a 113.
+
 Portable DSP 2026.12.20-rc.5 se publicó desde 3c28cec63 tras la aprobación. En Windows x64 las 24 sumas coincidieron con rc.3. La mediana de ciclos del hilo durante el silencio tras un golpe bajó entre el 74 y el 81 por ciento en ocho casos. Persisten retrasos.
 
 El anfitrión e5b88b43e de Portable DSP rc.5 verificó ganancia estéreo e historial en 497 paquetes silenciosos WASAPI a 48 kHz. El DSP cumplió los intervalos. La cola de 30 ms se vació tras 33,05 ms. El control forzado midió 134,36 ms. Se desconocen la causa y las pérdidas.
