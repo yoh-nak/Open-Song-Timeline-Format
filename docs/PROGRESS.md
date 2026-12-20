@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 2f3db9c63 · 全音下行の母音と休符
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。/ɯ/ から /a/ と /o/ の下行、6.25 ms休止、2設定で連続音との平均絶対差10〜25 msが1.950→0.757 dB。相関推定音程の変化は最大0.118セント。テンポ・先行子音、主旋律、5分割一致と旧状態拒否を確認。短区間26条件のうち25条件で差が縮小、compact-unrounded の /e/ → /a/ は0.040→0.338 dBに拡大。対照10条件は不変。全体8組と抜粋8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_falling_vowel_entry.py NEW_DIR` から前舌母音後の出だしを音高別に検証する。
+
 ### 2026-12-21 · develop · ab6b5ba61 · 全音上行の休符後の母音
 
 [測定表と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定×120・160 BPMの二声で連続音と6.25 ms休符後の /i/ を比較。平均絶対差10〜25 msは2.007→0.508 dB、50〜90 msは0.646→0.189 dB。冒頭10 msと98 ms以降のPCM、主旋律は不変。5分割一致と旧状態拒否を確認。144 BPMの独立区間14条件は10条件で縮小、4条件不変。ホストの弱音処理前。全体8組と600 ms抜粋8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_step_i_entry.py NEW_DIR` を基に別母音・下行・フレーズ全体で立ち上がりと音程を検査する。

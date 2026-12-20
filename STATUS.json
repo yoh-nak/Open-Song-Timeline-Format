@@ -1,4 +1,12 @@
 {
+  "singingFallingVowelEntry": {
+    "branch": "develop",
+    "verifiedSource": "2f3db9c638850f7e660b8e2bd9a01498772f0af3",
+    "scope": "examples/sdk/offline-singing/continuous.py --falling-vowel-entry and check_falling_vowel_entry.py, optional offline-singing/0.2 engine",
+    "verified": "Windows Python 3.12.14. Four duet cases: 10-25 ms mean absolute level difference from joined fell from 1.950 to 0.757 dB, pitch estimate changed by at most 0.118 cents. Five-piece parity and old state rejection. 25 of 26 isolated probes closer at 10-25 ms, 10 control PCM unchanged. Eight full and eight excerpt pairs.",
+    "limits": "Compact-unrounded e to a worsened from 0.040 to 0.338 dB in the early window. No listener ratings, real DAW or live tests. E staging.",
+    "next": "Test lighter early attenuation after front vowels over different pitches, retaining sustained and checkpoint behavior."
+  },
   "singingStepIEntry": {
     "branch": "develop",
     "verifiedSource": "ab6b5ba610ecfb1441530279bbec6f1695d54199",
