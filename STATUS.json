@@ -1,4 +1,12 @@
 {
+  "singingTransportCurvature": {
+    "branch": "develop",
+    "verifiedSource": "2cbd21e5cb7c05ed3cdfb7f0abc3ecc40446a175",
+    "scope": "examples/sdk/offline-singing/transport.mjs and jump_fade.mjs, optional --adaptive-curvature in singing-transport/1. Example only.",
+    "verified": "Windows Node 24.19.0 check_jump_fade.mjs and Python 3.12.14 check_transport.py. 540 sine cuts at 55 to 220 Hz, second difference limit exceeded in 224 adaptive and 0 guarded cases. Two casts split invariant. Three saved vs resynthesized WAV hashes matched for extended/compact. Local links and inventory checked.",
+    "limits": "Synthetic phase probes and one OSTFP. No listening, new language support, DAW or realtime result. Lead /s/ lost 0.61 dB more than adaptive over 5 ms.",
+    "next": "Compare onset retention and second differences for independent fade widths before and after each jump."
+  },
   "onsetBalanced": {
     "branch": "develop",
     "verifiedSource": "dd89727f5385ad40a6c032df4e40e3f50fd59133",

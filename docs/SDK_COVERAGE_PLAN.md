@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · 2cbd21e5c · [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#en) adds optional second-difference limits in the offline example. The existing timeline still applies. Phase probes use synthesized tones. No SDK or specification changes. 低音・位相試験は合成した正弦波を使用。再生時刻は既存の区間表と同じ。聴感は未検証。
+
 [Portable DSP 2026.12.20-rc.6](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.6) · Published Node pitch replay reference, verified from the public ZIP on Windows x64. No new SDK exports, DAW or listener qualification.
 
 2026-12-20 · 7794c4f0d · [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#en) adds optional offline adaptive fades in the example only. Two casts passed PCM slope and subdivision checks on Windows. No SDK export, schema, real-time or perceptual claim. 歌唱再開時の可変フェードは参照例のみ。既存の区間表はそのまま適用できる。

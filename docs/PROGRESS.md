@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 2cbd21e5c · 低音の再開と逆位相
+
+[singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#ja) の任意指定 `--adaptive-curvature` を追加。Windows Node 24.19.0 と Python 3.12.14 で正弦波540件の2階差分上限超過が224→0件。2配置で区間分割に依存せず、主配置の保存・再合成WAV全3本が一致。/s/ の冒頭5 msは従来の可変幅より0.61 dB低下。聴感・実DAWは未検証。次はジャンプ前後を別の幅にした場合を `node examples/sdk/offline-singing/check_jump_fade.mjs` と `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_transport.py PROJECT PIN` で比較する。
+
 [Portable DSP 2026.12.20-rc.6](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.6) をプレリリースとして公開。タグは d4144c657 を指す。公開ZIPのサイズとSHA-256、全383項目を照合し、Windows x64の隔離環境でNode単独6本と双方向12件が一致、48件を拒否。次の検証として0セントで制御音と実歌唱の原音WAVが完全一致した。聴感と実DAWは未検証。次は実ホストでの再読込を確認する。[公開記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
 
 ### 2026-12-20 · develop · 7794c4f0d · 歌唱の再開時に起音を保つ
