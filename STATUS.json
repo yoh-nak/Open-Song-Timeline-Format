@@ -1,4 +1,17 @@
 {
+  "stagedArrangement": {
+    "branch": "develop",
+    "verifiedCommit": "9f559a37f00cb0e216a6c4da0044916551f2cbd2",
+    "scope": "examples/sdk/scoped-generation/staged.py, Python reference only. Core 6.0.0, SDK 1.1.27, Tools revision 1 example.org/staged-arrangement-v1. No independent package or public SDK export.",
+    "checks": [
+      "npm --prefix sdk/typescript run build",
+      "python -m unittest discover -s examples/sdk/scoped-generation -p test_*.py (18 passed including seven staged cases)",
+      "README example and new links in four reader editions"
+    ],
+    "evidence": "Host template, local and fixture provider candidates, selected lineage only, usage checks, multi-bar holds, intra-beat chord change, saved replay, bridge-only replacement and reuse.",
+    "limits": "No network AI, DAW, audio or full suite. Staged preflight returns detached bytes. No publication.",
+    "next": "Replay selected stage records with an independent JS host. Run python examples/sdk/scoped-generation/test_staged.py with PYTHONPATH=sdk/python/src."
+  },
   "toolSessionV1": {
     "branch": "develop",
     "verifiedCommit": "1b6b146d69ae15559462bed486de9835d6c82ee0",
