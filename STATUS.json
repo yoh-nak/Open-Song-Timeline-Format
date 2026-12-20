@@ -1,4 +1,12 @@
 {
+  "onsetCoincidence": {
+    "branch": "develop",
+    "verifiedSource": "316cf3fb1adf8deab7b5cdb385e2acd6dadc5186",
+    "scope": "examples/sdk/audio-analysis/onset_coincidence.py, onset_phase.py, coincidence.md, test_onset_coincidence.py. Offline onset-coincidence/1 only. No SDK export or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests passed. Both CLI modes, prior phase replay, exact matching pairs and local links checked. Relaxed gate retained 211 matches at 50 ms and reduced extras from 72 to 66. Equal-count control matched 208. Without phase additions 205 matches and 49 extras.",
+    "limits": "Same recordings in separate intervals. 15 of 19 repeat starts on one take. No DAW, voice or realtime testing.",
+    "next": "Test balanced repeat coverage on independent recordings. Set OSTF_MUSICNET to the paired recordings and run python -m unittest test_onset_coincidence test_onset_phase in examples/sdk/audio-analysis."
+  },
   "multiRestDelete08": {
     "verifiedCommit": "2939e0fd8255dce2f84a2b4377713e68c8f1153b",
     "receipt": "docs/releases/receipts/multi-rests-v0.8.0-rc.1.json",

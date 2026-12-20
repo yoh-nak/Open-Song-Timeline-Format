@@ -835,6 +835,8 @@ All 16 Windows audio-analysis onset tests passed. On six MusicNet evaluation pas
 
 Twelve Windows audio-analysis tests passed. In four MusicNet passages phase evidence raised repeat matches within 50 ms from 20 to 22 of 27. Extra detections rose from 43 to 59. At 20 ms repeats stayed at 11.
 
+Eight Windows audio-analysis tests passed. In four MusicNet passages a relaxed coincidence rule retained all 211 matches at 50 ms, including 16 of 19 repeats. Extra detections fell from 72 to 66 against the previous phase method. Without phase additions there were 49 extras.
+
 Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.
 
 Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter history in 497 silent WASAPI packets at 48 kHz. No DSP packet overrun. The 30 ms queue was empty once after a 33.05 ms service gap. The forced control measured 134.36 ms. Cause and lost frames remain unknown.

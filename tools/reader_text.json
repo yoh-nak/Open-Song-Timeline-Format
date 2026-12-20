@@ -1,4 +1,22 @@
 {
+  "別の録音で同音再発音の例を増やし、特定の録音に偏らない条件で位相による候補追加の効果を検証する。": {
+    "en": "Check whether phase additions help on independent recordings with more repeated-note examples and fewer labels from a single take.",
+    "ja": "別の録音で同音再発音の例を増やし、特定の録音に偏らない条件で位相による候補追加の効果を検証する。",
+    "es": "Evaluar la aportación de la fase en otras grabaciones con más repeticiones y menor concentración en una sola toma.",
+    "zh": "在其他录音中增加同音再发音样本，减少单段录音的占比，验证相位补检的效果。"
+  },
+  "The audio-analysis example checks phase changes in distinct bins over the same time interval and compares equal numbers of candidates. Guides remain unchanged.": {
+    "en": "The audio-analysis example checks phase changes in distinct bins over the same time interval and compares equal numbers of candidates. Guides remain unchanged.",
+    "ja": "audio-analysisの参照例は複数の周波数成分で位相変化が同じ時間帯に重なるかを調べ、同数の候補を選ぶ方式と比較する。編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis compara cambios de fase en distintas bandas durante el mismo intervalo con una selección de igual tamaño. Las guías no cambian.",
+    "zh": "audio-analysis 示例检查不同频率分量在同一时间段内的相位变化，并与候选数量相同的方法比较。编辑建议不变。"
+  },
+  "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの4区間で位相変化の重なりを緩く判定し、50 ms以内の一致211件を維持した。同音再発音は19件中16件が一致した。余分な検出は前の位相方式の72件から66件に減った。位相による候補追加なしでは49件だった。": {
+    "en": "Eight Windows audio-analysis tests passed. In four MusicNet passages a relaxed coincidence rule retained all 211 matches at 50 ms, including 16 of 19 repeats. Extra detections fell from 72 to 66 against the previous phase method. Without phase additions there were 49 extras.",
+    "ja": "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの4区間で位相変化の重なりを緩く判定し、50 ms以内の一致211件を維持した。同音再発音は19件中16件が一致した。余分な検出は前の位相方式の72件から66件に減った。位相による候補追加なしでは49件だった。",
+    "es": "Pasaron ocho pruebas de audio-analysis en Windows. En cuatro pasajes de MusicNet se conservaron los 211 pares a 50 ms, con 16 de 19 repeticiones. La regla flexible redujo las detecciones adicionales de 72 a 66 frente al método de fase anterior. Sin añadir candidatos por fase hubo 49.",
+    "zh": "Windows 上的 8 项 audio-analysis 测试通过。MusicNet 四个片段在 50 ms 内保留了全部 211 对匹配，包括 19 次同音再发音中的 16 次。宽松条件使多检从原相位方法的 72 降至 66。不按相位补检时为 49。"
+  },
   "Portable DSP rc.5の例53538717aで48 kHzのWASAPI無音試験を30秒ずつ交互に3組実施。残量ゼロは30 msで3、1、11回、60 msで全て0回。各条件でDSP時間がパケット長を1回超えた。12件通過。": {
     "en": "Portable DSP rc.5 example 53538717a alternated three pairs of silent 30 s WASAPI runs at 48 kHz. Empty counts were 3, 1, 11 at 30 ms and zero throughout at 60 ms. DSP exceeded packet duration once per setting. Twelve tests passed.",
     "ja": "Portable DSP rc.5の例53538717aで48 kHzのWASAPI無音試験を30秒ずつ交互に3組実施。残量ゼロは30 msで3、1、11回、60 msで全て0回。各条件でDSP時間がパケット長を1回超えた。12件通過。",
