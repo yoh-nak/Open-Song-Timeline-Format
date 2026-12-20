@@ -1,4 +1,12 @@
 {
+  "onsetRepeat": {
+    "branch": "develop",
+    "verifiedSource": "735ad934d3720096a32978382f133f6ff9fbe8ee",
+    "scope": "examples/sdk/audio-analysis/onset_repeat.py, repeat.md, test_onset_repeat.py, onset_persistence.py. Offline onset-repeat/1 study only. No SDK export or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Twelve tests passed. Both CLI modes, local links and four prior detection and match records checked. No recovery of the three original misses. Four separate passages: retiming raised 20 ms repeat matches from 7 to 8 of 12, unchanged 9 at 50 ms.",
+    "limits": "Annotation-selected passages. All-onset 50 ms matches fell from 232 to 226 on calibration and rose from 218 to 224 on evaluation. No DAW or realtime verification.",
+    "next": "Test phase evidence for repeated attacks. Set OSTF_MUSICNET to the paired recordings and run python -m unittest test_onset_repeat test_onset_persistence test_onset_harmonics in examples/sdk/audio-analysis."
+  },
   "portableDspBatchDelay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "43d23aace8a3d34096a28110b627eb29b40e6406",

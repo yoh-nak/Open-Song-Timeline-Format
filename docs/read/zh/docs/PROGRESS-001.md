@@ -829,6 +829,8 @@ Windows 上的 8 项 audio-analysis 测试通过。在另外五段 MusicNet 录�
 
 Windows 上的 8 项 audio-analysis 测试通过。在另外四段 MusicNet 录音中，谐波连续性判定保留了 50 ms 内的 232 个匹配，包括 9 次同音再发音中的 6 次。多检从 41 降至 37，改善仅来自一段钢琴录音。
 
+Windows 上的 12 项 audio-analysis 测试通过。漏检的三次同音再发音在 50 ms 内的峰值均未超过阈值，音量低点定位未找回这三次。MusicNet 另四个片段中 12 次同音再发音在 20 ms 内的匹配从 7 增至 8，50 ms 内仍为 9。
+
 Windows 上的 16 项 audio-analysis 起音测试通过。在 MusicNet 六个评估片段的 433 个标注中，优先选择强峰使 50 ms 容差下的漏检从 148 降至 120，多检从 91 增至 113。
 
 经批准从 3c28cec63 发布 Portable DSP 2026.12.20-rc.5 预览版。Windows x64 的 24 个响度表汇总值与 rc.3 一致。八组打击后静音的线程周期中位数下降 74% 到 81%。仍有超时。

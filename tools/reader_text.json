@@ -1,4 +1,22 @@
 {
+  "音量の落ち込みが小さい同音再発音を倍音の位相変化から識別できるか検証する。": {
+    "en": "Test whether changes in harmonic phase can identify repeated notes without a strong level dip.",
+    "ja": "音量の落ち込みが小さい同音再発音を倍音の位相変化から識別できるか検証する。",
+    "es": "Evaluar si los cambios de fase de los armónicos permiten detectar repeticiones sin una caída clara de nivel.",
+    "zh": "验证能否通过谐波相位变化识别音量下降不明显的同音再发音。"
+  },
+  "The audio-analysis example traces missed repeats to source-frame candidates and compares level-dip timing and weaker peaks without changing guides.": {
+    "en": "The audio-analysis example traces missed repeats to source-frame candidates and compares level-dip timing and weaker peaks without changing guides.",
+    "ja": "audio-analysisの参照例は見逃した同音再発音を元音声の候補位置まで追跡し、音量の谷による時刻調整と弱い候補の追加を比較する。編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis rastrea las repeticiones omitidas hasta los fotogramas de origen y compara ajustes de tiempo y picos débiles sin modificar las guías.",
+    "zh": "audio-analysis 示例将漏检的同音再发音追溯到源帧候选，比较音量低点定位和弱峰补检，不修改编辑建议。"
+  },
+  "audio-analysisの関連試験12件がWindowsで通過した。見逃した同音再発音3件は50 ms以内の山がすべてしきい値以下で、音量の谷による時刻調整でも戻らなかった。MusicNetの別の4区間では同音再発音12件中20 ms以内の一致が7件から8件に増え、50 ms以内は9件のままだった。": {
+    "en": "Twelve Windows audio-analysis tests passed. All three missed repeats had only subthreshold peaks within 50 ms. Level-dip timing recovered none. In four other MusicNet passages it raised repeat matches from 7 to 8 of 12 at 20 ms and kept 9 at 50 ms.",
+    "ja": "audio-analysisの関連試験12件がWindowsで通過した。見逃した同音再発音3件は50 ms以内の山がすべてしきい値以下で、音量の谷による時刻調整でも戻らなかった。MusicNetの別の4区間では同音再発音12件中20 ms以内の一致が7件から8件に増え、50 ms以内は9件のままだった。",
+    "es": "Pasaron 12 pruebas de audio-analysis en Windows. Las tres repeticiones omitidas solo tenían picos bajo el umbral a 50 ms. El ajuste no las recuperó. En otros cuatro pasajes de MusicNet se pasó de 7 a 8 de 12 repeticiones a 20 ms y se mantuvieron 9 a 50 ms.",
+    "zh": "Windows 上的 12 项 audio-analysis 测试通过。漏检的三次同音再发音在 50 ms 内的峰值均未超过阈值，音量低点定位未找回这三次。MusicNet 另四个片段中 12 次同音再发音在 20 ms 内的匹配从 7 增至 8，50 ms 内仍为 9。"
+  },
   "Portable DSP rc.5の例43d23aaceで反復音が44.1/48 kHzとも従来版とビット一致。48 kHzの5秒分のディレイ単体処理の中央値は3395.9から818.5 µsに短縮。記録試験8件通過。WASAPI無音試験で意図した停止3回のほかに供給間隔36.05 msでキューが1回空になった。": {
     "en": "Portable DSP rc.5 example 43d23aace matched per-frame feedback bitwise at 44.1/48 kHz. At 48 kHz the median for five seconds of delay fell from 3395.9 to 818.5 µs. Eight trace tests passed. Silent WASAPI had three forced empty queues and one unforced after 36.05 ms.",
     "ja": "Portable DSP rc.5の例43d23aaceで反復音が44.1/48 kHzとも従来版とビット一致。48 kHzの5秒分のディレイ単体処理の中央値は3395.9から818.5 µsに短縮。記録試験8件通過。WASAPI無音試験で意図した停止3回のほかに供給間隔36.05 msでキューが1回空になった。",
