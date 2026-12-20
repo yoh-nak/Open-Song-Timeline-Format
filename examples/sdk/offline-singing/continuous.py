@@ -1644,8 +1644,8 @@ def _balance_low_no(audio, start, duration, midi, rise):
         struct.pack_into("<h",audio,2*(start+i),round(v*math.sqrt(1+depth*w)))
 
 
-def _ease_ma_release(audio, end, duration):
-    """Redistribute a steep /m/ opening without touching the /a/ checkpoint."""
+def _ease_m_release(audio, end, duration, *, close_back=False):
+    """Redistribute a steep /m/ opening without touching the vowel checkpoint."""
     ms = RATE//1000
     strength = _ease((duration-44*ms)/(12*ms))
     if not strength:
@@ -1660,6 +1660,13 @@ def _ease_ma_release(audio, end, duration):
         return
     levels = [10*math.log10(p/powers[0]) for p in powers]
     strength *= _ease((levels[-1]-4.)/2.)
+    if close_back:
+        # A gradual crescendo into /u/ or /ɯ/ can already span several dB.
+        # Only ease a steep local rise before the final 10 ms of the nasal.
+        left = x[-30*ms:-20*ms]
+        right = x[-20*ms:-10*ms]
+        step = 10*math.log10((1+sum(y*y for y in right))/(1+sum(y*y for y in left)))
+        strength *= _ease((step-3.)/1.25)
     if not strength:
         return
     gains = []
@@ -5894,7 +5901,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and stop == note["startFrame"] and following["startFrame"] == stop):
             _ma_contrast(audio, start-origin, stop-start)
             if caps.get("maRelease"):
-                _ease_ma_release(audio, stop-origin, stop-start)
+                _ease_m_release(audio, stop-origin, stop-start)
         if (caps.get("gapNasalOnset") and symbol == "n" and approach and entry_gain == 0
                 and history[-1] < -100 and stop == note["startFrame"]):
             _ease_rising_n_attack(audio, start-origin, stop-start, -history[-1])
@@ -5911,6 +5918,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             fundamental = 440*2**((note["midi"]-69)/12) if symbol == "n" else None
             mu_pole = caps.get("muPole") and symbol == "m" and next_symbol in ("u", "ɯ")
             _shape_nasal_closure(audio, start-origin, stop-start, fundamental=fundamental, mu_pole=mu_pole)
+            if mu_pole and caps.get("muRelease"):
+                _ease_m_release(audio, stop-origin, stop-start, close_back=True)
         if (caps.get("clarifyE") and symbol == "e" and event.get("namespace") is None
                 and symbol in vowels and start >= note["startFrame"] and stop <= note["endFrame"]):
             # The reverse e-i sequence can lose contrast with extra H2/H3.
@@ -6598,6 +6607,8 @@ if __name__ == "__main__":
                         help="damp high pre-note m descents beyond an octave into open vowels")
     parser.add_argument("--descending-no", action="store_true",
                         help="damp low resonances on steep descending pre-note n into o")
+    parser.add_argument("--mu-release", action="store_true",
+                        help="ease steep m openings into u and ɯ")
     parser.add_argument("--mu-pole", action="store_true",
                         help="support a weak m resonance before linked u or ɯ")
     parser.add_argument("--m-closure", action="store_true",
@@ -6795,6 +6806,8 @@ if __name__ == "__main__":
         parser.error("--wide-m requires --phrase-v6")
     if args.descending_no and not (args.phrase_v6 and args.nasal_blend):
         parser.error("--descending-no requires --phrase-v6")
+    if args.mu_release and not args.mu_pole:
+        parser.error("--mu-release requires --mu-pole")
     if args.mu_pole and not args.m_closure:
         parser.error("--mu-pole requires --m-closure")
     if args.m_closure and not (args.nasal_m and args.nasal_blend):
@@ -7503,6 +7516,8 @@ if __name__ == "__main__":
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
+    if args.mu_release:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-murelease/1", muRelease=True)
     if args.mu_pole:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mupole/1", muPole=True)
     if args.mi_recovery:
