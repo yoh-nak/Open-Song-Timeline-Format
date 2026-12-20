@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · febd3cfd4 · 「ぬ」から上行する「y」の音量
+
+[試聴と手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--linked-i の4音高で /i/ の10〜30 msと65〜85 msの音量差が縮小。MIDI 72で2.49→0.99 dB。差分・一括・区間再開を照合。同音、1 tickの隙間、/a/ はPCMと保存状態が同一。ページ関数の読み込み修正後に試聴8組の整合性を確認、未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_pair.py NEW_DIR` の /i/ を短くし、100〜120 ms付近と次の子音への影響を検証する。
+
 ### 2026-12-21 · develop · cb4f44445 · 「ぬ」から「tu」への音量補正の持ち越しを解消
 
 [試験と実測表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--turn-balance v2 は補正用の音量を母音内で追跡し、最後の28 msで元に戻す。連続発音の /t/ 以降の16ビットPCM最大差は旧版200→新版0。4間隔で後続の低声部・ミックス・保存状態が補正なしと一致。0・1 tickの区間再開、既存5音域の長い母音の冒頭100 ms、元の減速例の時刻検査を確認。比較8組と旧版比較8組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_link.py NEW_DIR` を母音同士の接続に拡張し、共鳴が重なる区間を調べる。

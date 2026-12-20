@@ -1,4 +1,12 @@
 {
+  "singingVowelPair": {
+    "branch": "develop",
+    "verifiedSource": "febd3cfd46a53c62e326bc0ab966e52bb6a75fc5",
+    "scope": "examples/sdk/offline-singing/continuous.py --linked-i and check_vowel_pair.py. Optional reference 0.2 only.",
+    "verified": "Windows Python 3.12.14. Four rising Japanese to Spanish vowel joins, three identical controls, partial lower and reused lead, MIDI 72 fresh mix and resumed slices. Checked duration and headroom guards. Verified eight clips and page after fixing the page import.",
+    "limits": "Unrated. No listening, broad language support, third-party DAW or realtime evidence. Staged on E: while C: full.",
+    "next": "Check robustness of the vowel level estimate around 100–120 ms, short /i/ and following consonants."
+  },
   "singingVowelLink": {
     "branch": "develop",
     "verifiedSource": "cb4f44445bcc9f52ec0525f902ea4d67f47aec49",
