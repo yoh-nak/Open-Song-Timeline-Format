@@ -1,5 +1,7 @@
 {
   "multiRestTranspose09": {
+    "verifiedCommit": "a4faa09df2ea7690b3631a022f87e9e00b7b879e",
+    "receipt": "docs/releases/receipts/multi-rests-v0.9.0-rc.1.json",
     "branch": "develop",
     "base": "3eca457a8",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py published 1.1.27 wheel, simultaneous selected pitches, nine written fragments, ties, dynamics, repeat visits, lower voice, collisions, exact undo, seven/eight deletions"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.9.0-rc.1"
+    "next": "Await separate approval for 0.9.0-rc.1. Reproduce with the receipt command."
   },
   "portableDspFeedbackCpu": {
     "branch": "codex/portable-dsp-effects",
