@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 4c14ef006 · 歌唱編集後の差分合成
+
+[参照例](../examples/sdk/offline-singing/variants-transfer.md#ja)で主旋律の音程変更後に下声2本を再利用し、続けて共有母音の変更後に全4本の末尾を更新。Windows の Python 3.12.14 と Node.js 24.19.0 で各段階の全8ファイルが全体合成と一致した。編集後の途中再開、旧32区間、無効な入力3件、比較用WAV、リンクと機能表を確認。実DAWと聴感は未評価。次は子音と母音の組を明示時刻で変更し、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_variant_edits.py` を実行する。
+
 ### 2026-12-20 · develop · fe6a5fad7 · 混在言語の区間再合成
 
 [途中からの合成](../examples/sdk/offline-singing/variants-transfer.md#ja)で2配役・2声部・8区間の計32件が保存PCMと一致。Windows の Python 3.12.14 と Node.js 24.19.0 で先行子音、変速、連続音、休符、再発音、余韻を確認した。別のシンガーの状態を渡した声部のみ保存音声へ切り替わった。旧版と新版の実ファイルから取り出した休符明けの各21110フレームのWAVも一致。リンクと機能表を確認。実DAW、聴感、速度、編集後の再開は未検証。次は音程編集後の状態失効を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_variants.py` を実行する。

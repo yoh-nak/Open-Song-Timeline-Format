@@ -1,4 +1,12 @@
 {
+  "singingVariantEdits": {
+    "branch": "develop",
+    "verifiedCommit": "4c14ef006a6cab11d7f364324a3063a899d5c3bd",
+    "scope": "examples/sdk/offline-singing/edit_variants.py and singer_variants.py. Reference-only singing-transfer/2, OSTFP 2.0.0, offline-singing/0.2, SDK 1.1.27 sources. No SDK export or independent release unit.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0. check_variant_edits.py with pinned prior archive, check_variants.py, preview_variants.py --against, links and inventory. Lead pitch then shared vowel. All eight members identical to fresh at each step, two edited receiver ranges per step, 32 legacy windows. Rejected stale pin, foreign state and unsupported vowel. Both preview halves -14.446 dBFS RMS.",
+    "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
+    "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
+  },
   "keysGapRecovery": {
     "branch": "develop",
     "base": "bbd3a0e23",
