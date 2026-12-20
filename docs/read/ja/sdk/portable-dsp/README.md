@@ -263,6 +263,35 @@ node examples/c-api/pitch_render.cjs --native "$PWD/pitch_pcm.exe" reopen exampl
 python examples/c-api/verify_pitch_node.py --native ./pitch_pcm.exe examples/c-api/controlled examples/c-api/vocal
 ```
 
+<a id="pitch-c-abi"></a>
+
+### C99 · offline-pitch-v1 · 2026.12.20-rc.8
+
+保存した編集を別バッファで試聴し、適用前にホストが原音のダイジェストを再照合します。ABI 1 の既存関数を維持し、`offline-pitch-v1` を追加しました。動的に読み込む場合は機能IDと関数の両方を確認します。C99の例は新版に直接リンクします。上のC++版と同じ処理境界と単位を使い、有声区間を1〜40個指定します。毎回原音から開始し、作業用コピーには同一バッファで書き戻せます。容量はサンプル数です。成功時（0）は `frames` サンプルを書き込みます。引数不正（1）、メモリ不足（2）、内部エラー（3）、上限超過（5）では出力を変更しません。Windows x64でのオフライン検証のみで、実DAWと聴感は未確認です。
+
+[portable_dsp_c_pitch_render](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C99](../../../../../sdk/portable-dsp/examples/c-api/pitch_worker.c) · [CTest](../../../../../sdk/portable-dsp/examples/c-api/test_pitch_c.c)
+
+```c
+#include <portable_dsp/c_api.h>
+
+// int32_t portable_dsp_c_pitch_render(const portable_dsp_c_pitch_plan* plan,
+//     const int16_t* source, size_t frames, int16_t* destination, size_t capacity);
+int32_t preview(const int16_t source[9600], int16_t output[9600]) {
+    const portable_dsp_c_pitch_cent curve[] = {{4800, 200}, {14400, 200}};
+    const portable_dsp_c_pitch_hz hz[] = {{6000, 220.0}, {12000, 330.0}};
+    const portable_dsp_c_pitch_span spans[] = {{4800, 8400, hz, 1}, {10800, 14400, hz+1, 1}};
+    const portable_dsp_c_pitch_plan plan = {48000, 4800, curve, 2, spans, 2};
+    return portable_dsp_c_pitch_render(&plan, source, 9600, output, 9600);
+}
+```
+
+```sh
+cmake -S . -B pitch-build -G Ninja -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build pitch-build --target pitch_worker test_pitch_c
+ctest --test-dir pitch-build -R "^portable_dsp_c_pitch$" --no-tests=error
+python examples/c-api/verify_pitch_node.py --native ./pitch-build/examples/c-api/pitch_worker.exe examples/c-api/controlled examples/c-api/vocal
+```
+
 <a id="build-and-run"></a>
 ## ビルドと実行
 

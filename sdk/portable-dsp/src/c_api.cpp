@@ -120,6 +120,7 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "compressor-sidechain-curve-planar",
         "compressor-preflight",
         "offline-reverb-v1",
+        "offline-pitch-v1",
     };
     return index < sizeof ids / sizeof ids[0] ? ids[index] : nullptr;
 }

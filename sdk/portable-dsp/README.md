@@ -251,6 +251,35 @@ node examples/c-api/pitch_render.cjs --native "$PWD/pitch_pcm.exe" reopen exampl
 python examples/c-api/verify_pitch_node.py --native ./pitch_pcm.exe examples/c-api/controlled examples/c-api/vocal
 ```
 
+<a id="pitch-c-abi"></a>
+
+### C99 · offline-pitch-v1 · 2026.12.20-rc.8
+
+Use a separate preview buffer to audition a saved edit. Apply only after the host rechecks the original source digest. ABI 1 adds `offline-pitch-v1` without changing earlier functions. When loading dynamically, check both the ID and the symbol before use. The C99 example links the new library directly. The C++ rules and diagram above apply. Supply 1–40 voiced spans and keep the original for every render. Capacity is in samples. Exact in-place rendering is allowed on a working copy. Success (0) writes exactly `frames` samples. Invalid arguments (1), allocation failure (2), internal error (3) and resource limits (5) leave output untouched. Windows x64 offline tests only. No DAW or listening acceptance.
+
+[portable_dsp_c_pitch_render](include/portable_dsp/c_api.h) · [C99](examples/c-api/pitch_worker.c) · [CTest](examples/c-api/test_pitch_c.c)
+
+```c
+#include <portable_dsp/c_api.h>
+
+// int32_t portable_dsp_c_pitch_render(const portable_dsp_c_pitch_plan* plan,
+//     const int16_t* source, size_t frames, int16_t* destination, size_t capacity);
+int32_t preview(const int16_t source[9600], int16_t output[9600]) {
+    const portable_dsp_c_pitch_cent curve[] = {{4800, 200}, {14400, 200}};
+    const portable_dsp_c_pitch_hz hz[] = {{6000, 220.0}, {12000, 330.0}};
+    const portable_dsp_c_pitch_span spans[] = {{4800, 8400, hz, 1}, {10800, 14400, hz+1, 1}};
+    const portable_dsp_c_pitch_plan plan = {48000, 4800, curve, 2, spans, 2};
+    return portable_dsp_c_pitch_render(&plan, source, 9600, output, 9600);
+}
+```
+
+```sh
+cmake -S . -B pitch-build -G Ninja -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build pitch-build --target pitch_worker test_pitch_c
+ctest --test-dir pitch-build -R "^portable_dsp_c_pitch$" --no-tests=error
+python examples/c-api/verify_pitch_node.py --native ./pitch-build/examples/c-api/pitch_worker.exe examples/c-api/controlled examples/c-api/vocal
+```
+
 ## Build and run
 
 Use this directory as the working directory. Build, run the unit test, and install to a local prefix.

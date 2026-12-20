@@ -60,8 +60,46 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass,
    biquad-design-low-shelf, biquad-design-high-shelf.
    Optional event IDs for the sine renderers: sine-note-choke,
-   sine-note-gain, sine-note-frequency. Offline: offline-reverb-v1. */
+   sine-note-gain, sine-note-frequency. Offline: offline-reverb-v1, offline-pitch-v1. */
 PORTABLE_DSP_C_API const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index);
+
+/* offline-pitch-v1. Offline only. All frame positions are absolute, zero-based
+   source frames. A span excludes end_frame; omit unvoiced and unknown regions.
+   The host verifies source identity and supplies a monophonic selection. */
+typedef struct portable_dsp_c_pitch_cent {
+    uint32_t frame;
+    int32_t cents;
+} portable_dsp_c_pitch_cent;
+
+typedef struct portable_dsp_c_pitch_hz {
+    uint32_t frame;
+    double hz;
+} portable_dsp_c_pitch_hz;
+
+typedef struct portable_dsp_c_pitch_span {
+    uint32_t first_frame, end_frame;
+    const portable_dsp_c_pitch_hz* contour;
+    size_t contour_count;
+} portable_dsp_c_pitch_span;
+
+typedef struct portable_dsp_c_pitch_plan {
+    uint32_t rate_hz, first_frame;
+    const portable_dsp_c_pitch_cent* curve;
+    size_t curve_count;
+    const portable_dsp_c_pitch_span* voiced;
+    size_t voiced_count;
+} portable_dsp_c_pitch_plan;
+
+/* Mono signed PCM16, 16000..48000 Hz, at most two seconds. Curve: 2..256
+   strictly increasing points from first_frame to first_frame+frames, +/-600
+   integer cents. Supply 1..40 ordered, disjoint spans, each at least
+   4*ceil(rate_hz/80) frames, with strictly increasing in-span measurements
+   (80..1000 Hz). Pointers remain caller-owned for this call. Capacity counts
+   samples, not bytes. Exact in-place operation is supported. On success writes
+   frames samples with zero offset and tail. On failure writes nothing. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_pitch_render(
+    const portable_dsp_c_pitch_plan* plan, const int16_t* source, size_t frames,
+    int16_t* destination, size_t capacity);
 
 /* offline-reverb-v1. No callbacks. Text is exact ASCII bytes without NUL.
    Inspect before allocating. Output is unclipped 48000 Hz interleaved L,R.
