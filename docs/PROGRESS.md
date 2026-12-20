@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 7bd2ffa12 · 高い /nu/ の立ち上がり
+
+[試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。初案は一部音域で段差が拡大したため、基音の補正量を共鳴周波数に応じて混合。主旋律の隣接10 msの最大音量差は日本語の代替発音3.94→2.93 dB、スペイン語3.54→3.19 dB。低声部は不変。母音開始と10 ms後で分けた合成も一致。単独音36条件のうち12条件で縮小、24条件は波形不変。4組は聴感未評価。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nu_onset.py NEW_DIR` を基に /m/ と /n/ の編集後の再開を検証する。
+
 ### 2026-12-21 · develop · 9f4046202 · ぬの代替発音とシンガー切り替え
 
 [試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。Compact で両声部の /ɯ/ 未対応を診断し、厳格モードで出力なし。スペイン語規則は適用せず、日本語の明示的な /u/ 近似から対応2設定に替えると /ɯ/ に復帰。Compact-unrounded で新規合成と両声部・ミックスが一致。3設定の母音中央分割も一致。比較6組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unrounded_switch.py NEW_DIR` の出力で鼻音から母音への音量変化を比較する。

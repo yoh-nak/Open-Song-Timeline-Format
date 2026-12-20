@@ -1,4 +1,12 @@
 {
+  "singingNuOnset": {
+    "branch": "develop",
+    "verifiedSource": "7bd2ffa1280d2dc46e992ab46dd538efdf19b9ec",
+    "scope": "examples/sdk/offline-singing/continuous.py --nu-onset with --nasal-core and --nasal-n-support, offline-singing/0.2 optional example, +nasal-core/2.",
+    "verified": "Windows Python 3.12.14 check_nu_onset.py render_pairs and verify, CLI dependency rejection. Compact mapped Japanese and Extended Spanish MIDI 76 onset steps reduced. MIDI 64 unchanged. Split lead excerpts at 160200 and 160680 matched whole. 36 isolated probes, 12 smaller steps and 24 identical waveforms.",
+    "limits": "Four unrated pairs. No external DAW, realtime or listening assessment. E: staging against 9b2c18c36 due to full C: drive.",
+    "next": "Check consonant edits with cached vowel states against full synthesis, including switches between m and n."
+  },
   "singingUnroundedSwitch": {
     "branch": "develop",
     "verifiedSource": "9f4046202e877ca932378d89f2392cd65531354c",
