@@ -23,6 +23,8 @@ Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無
 
 引数なしで、5秒分のディレイ単体を旧版と比較する。1回の予備実行後、順番を交互にして11回測定した中央値を下表に示す。全サンプルがビット単位で一致した。新版の無音試験では意図した停止3回に加え、供給間隔36.05 msでキューが1回空になった。原因は未特定。
 
+連続再生では同じ反復音を48 kHzで30秒ずつ、停止を入れずに処理する。--continuous はデバイス周期の3倍、--buffered は6倍の容量を要求する。実測容量は下表の通り。wait_us は書き込み間の通知待ちの合計で、スレッドの再開までを含む。acquire_us は最後の通知からDSP開始までで、時計、残量、バッファ取得を含む。release_us はDSP終了から返却完了まで。30 msではキューが空の2回とも通知待ちが容量を超えた。60 msでは空にならなかったが、通知後の処理が1回12.2002 msに達した。うち12.125 msはDSP開始前だった。容量を増やすと出力待ちも増えうる。各1回の無音試験から原因や音切れは断定できない。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -41,6 +43,8 @@ At 48 kHz the waveform and meter history matched the reference across 240000 fra
 With --feedback each channel mixes dry and delayed audio equally and feeds half the delayed signal back. The host holds 512 frames of the 125 ms delay and carries partial batches across calls. SDK Delay handles the rest. Dry audio is immediate. Replay retained input and gain events across 50, 125 and 175 ms advances. Check the wet peak over the next period. The four measured tail periods still contain audio. In a new directory listen.py renders the same synthetic plucks dry, with one echo and with feedback. These offline WAVs are separate from silent WASAPI testing. DAW deadlines remain unverified.
 
 Run without arguments to compare five seconds of delay alone. The table gives medians of 11 alternating runs after one warm-up. All samples matched bit for bit. Besides three forced stalls, the new silent run had one empty queue after a 36.05 ms service gap. Cause unknown.
+
+Process the same feedback signal for 30 seconds without injected stalls at 48 kHz. --continuous requests three device periods and --buffered requests six. The table shows actual capacity. wait_us sums event waits including scheduling until return. acquire_us spans the last wake through clock, padding and buffer acquisition up to DSP. release_us covers buffer return after DSP. Both empty queues at 30 ms followed waits exceeding capacity. At 60 ms the queue stayed nonempty, but one service took 12.2002 ms including 12.125 ms before DSP. Extra buffering may increase output latency. One silent run each cannot establish cause or audible dropout.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -61,6 +65,8 @@ Con --feedback cada canal mezcla por igual la señal directa y la retardada y re
 
 Sin argumentos se comparan cinco segundos de retardo aislado. La tabla muestra medianas de 11 ejecuciones alternadas tras un calentamiento. Todas las muestras coincidieron bit a bit. Además de tres pausas forzadas, la cola se vació tras 36,05 ms en silencio. Causa desconocida.
 
+Se procesa la misma señal durante 30 s a 48 kHz sin pausas forzadas. --continuous solicita tres periodos y --buffered seis. La tabla muestra la capacidad real. wait_us suma las esperas hasta reanudar el hilo. acquire_us incluye reloj, cola y adquisición antes del DSP. release_us mide la devolución. Con 30 ms las dos colas vacías siguieron a esperas superiores a la capacidad. Con 60 ms no se vació, pero un servicio duró 12,2002 ms, incluidos 12,125 ms antes del DSP. Más búfer puede añadir latencia. Una prueba silenciosa por ajuste no identifica la causa ni cortes audibles.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -79,6 +85,16 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 --feedback 对左右声道分别等量混合原声与延迟声，并将延迟声的 50% 反馈到输入。宿主缓存 512 帧，不足一批的部分保留到下次调用，SDK Delay 补足 125 ms 的其余帧。原声立即输出。依次补算 50、125、175 ms 的输入与增益事件，再核对下一周期的回声峰值。末尾只测四个周期，仍有余音。listen.py 在新目录中用同一合成拨弦声生成原声、单次回声和反馈回声 WAV。试听文件为离线生成，WASAPI 测试静音，尚未验证 DAW 处理时限。
 
 不带参数运行可单独比较五秒延迟处理。下表为预热一次后交替运行 11 次的中位数，所有采样逐位一致。新版静音测试除三次强制暂停外，另一次供给间隔为 36.05 ms，队列为空，原因未知。
+
+同一反馈信号以 48 kHz 连续处理 30 秒，不强制暂停。--continuous 请求三个设备周期，--buffered 请求六个。下表为实际容量。wait_us 合计事件等待至线程恢复的时间。acquire_us 包含最后一次唤醒后查询时钟、队列和获取缓冲区的时间。release_us 为 DSP 后归还缓冲区的时间。30 ms 下两次队列为空前的等待均超过容量。60 ms 下队列未空，但一次服务耗时 12.2002 ms，其中 DSP 前耗时 12.125 ms。增加缓冲可能增加输出延迟。每种设置仅静音测量一次，无法确定原因或可闻断音。
+
+| WASAPI · 48 kHz | Capacity (ms) | Packets | Max wait (ms) | DSP p99 (µs) | Empty | Service > 10 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| [continuous.csv](continuous.csv) | 30 | 2990 | 52.8858 | 845.9 | 2 | 0 |
+| [buffered.csv](buffered.csv) | 60 | 2985 | 49.5489 | 853.6 | 0 | 1 |
+
+    gap_us ≥ wait_us
+    service_us = acquire_us + dsp_us + release_us
 
 | Hz | Frames | 1 frame (µs) | 512 frames (µs) |
 |---:|---:|---:|---:|
@@ -154,5 +170,9 @@ python check.py --feedback loop.csv
 python check.py --feedback feedback.csv
 python check.py --feedback feedback-block.csv
 python listen.py ./host.exe listen
+./host.exe --continuous > three.csv
+./host.exe --buffered > six.csv
+python check.py --continuous three.csv
+python check.py --continuous six.csv
 python -B test_check.py
 ```

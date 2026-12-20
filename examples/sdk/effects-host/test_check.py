@@ -8,6 +8,34 @@ from check import summarize, clock_report
 
 
 class TraceTest(unittest.TestCase):
+    def test_continuous(self):
+        for name, capacity, empty in (("continuous.csv", 1440, 2), ("buffered.csv", 2880, 0)):
+            path = Path(__file__).with_name(name)
+            self.assertEqual(summarize(path, continuous=True), empty)
+            with path.open() as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(int(rows[0]["capacity"]), capacity)
+            self.assertEqual(sum(int(r["frames"]) for r in rows), 1440000)
+            with self.assertRaises(ValueError):
+                summarize(path, feedback=True)
+
+    def test_phase_errors(self):
+        with Path(__file__).with_name("continuous.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"bad.csv"
+            for key, value in (("wait_us", "inf"), ("wait_us", "900000"),
+                               ("release_us", "-1"), ("acquire_us", "123456"),
+                               ("forced", "1"), ("skipped", "1"), ("feedback_permille", "0")):
+                with self.subTest(key=key):
+                    with path.open("w", newline="") as f:
+                        writer = csv.DictWriter(f, fieldnames=rows[0])
+                        writer.writeheader()
+                        writer.writerow(dict(rows[0], **{key: value}))
+                        writer.writerows(rows[1:])
+                    with self.assertRaises(ValueError):
+                        summarize(path, continuous=True)
+
     def test_feedback_block(self):
         path = Path(__file__).with_name("feedback-block.csv")
         self.assertEqual(summarize(path, feedback=True), 4)
