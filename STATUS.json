@@ -1,4 +1,12 @@
 {
+  "singingCrossing": {
+    "branch": "develop",
+    "verifiedSource": "86dfc18e2bf5f7d2a9c3b5dd9f1ae614cbae05b8",
+    "scope": "examples/sdk/offline-singing/check_crossing.py combines four existing gap controls. Offline-singing/0.2 reference only. No default, engine or SDK export change.",
+    "verified": "Windows Python 3.12.14. Japanese and Spanish, 24 syllables, 48 phones, two profiles and two voices. Checked absolute gates at 100/125/120 BPM, 20 measured pitch transitions, silent gaps, two late partial edits vs fresh mixes and stems and four matched blind pairs.",
+    "limits": "Only the authored bilingual duet. No listening ratings, third-party DAW or realtime verification. E: staging against 70e5c857f because C: full.",
+    "next": "Compare register balance across the octave duet and test changing a single singer without regenerating the other part."
+  },
   "singingNiOnset": {
     "branch": "develop",
     "verifiedSource": "0fc438d867c3e35a2d687c1fed3652f2350fc6ec",

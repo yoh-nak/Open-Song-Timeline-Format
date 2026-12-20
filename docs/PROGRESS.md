@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 86dfc18e2 · 24音節の上行・下行とテンポ変更
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で既存の短い休符用4補正を組み合わせた。Windows Python 3.12.14 で100→125→120 BPM、日西混在48音素の時刻、2歌手・2声部の音程移行20件を確認。後半の主旋律編集は両歌手とも248160フレームで再開し、低声部再利用後のミックスは新規合成と一致。音量を合わせた匿名比較4組、聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_crossing.py NEW_DIR` の二声で片側の歌手だけを切り替え、音域別の強弱を比較する。
+
 ### 2026-12-20 · develop · 0fc438d86 · 短い休符後の /n/ の立ち上がり
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で休符5 ms後の上行する /n/ を調整。Windows Python 3.12.14 で最初と次の8 msのRMS差は Extended 7.29→4.72 dB、Compact 7.34→4.78 dB。休符240サンプル、母音、低声部、再開状態は同一。差分合成2件、匿名比較4組、合成入力640件、休符24条件を検証。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_ni_onset.py NEW_DIR` の設定で上行と下行を含む長いフレーズを比較する。
