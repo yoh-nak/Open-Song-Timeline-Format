@@ -1,4 +1,22 @@
 {
+  "見逃しと余分な検出を分類し、別の演奏区間で発音候補の検出方法を検証する。": {
+    "en": "Review missed attacks and extra detections before refining the candidate detector on separate passages.",
+    "ja": "見逃しと余分な検出を分類し、別の演奏区間で発音候補の検出方法を検証する。",
+    "es": "Clasificar omisiones y detecciones adicionales y evaluar la detección de ataques en otros pasajes.",
+    "zh": "分类分析漏检和多检，在其他片段中评估起音候选检测。"
+  },
+  "The audio-analysis reference compares individual waveform and spectral attack estimates with raw peaks and a fixed advance. It returns source frames and evidence per attack, with no automatic edit.": {
+    "en": "The audio-analysis reference compares individual waveform and spectral attack estimates with raw peaks and a fixed advance. It returns source frames and evidence per attack, with no automatic edit.",
+    "ja": "audio-analysisの参照例は波形とスペクトルから発音ごとに開始位置を推定し、無補正と固定補正に照らして比較する。元音声のフレームと根拠を返し、自動編集は行わない。",
+    "es": "El ejemplo audio-analysis compara la estimación individual por forma de onda y espectro con picos originales y adelanto fijo. Devuelve fotogramas y evidencia sin editar el audio.",
+    "zh": "audio-analysis 示例将波形与频谱逐个定位的结果同原始峰值及固定偏移比较，返回源帧与依据，不自动编辑。"
+  },
+  "audio-analysisの発音試験12件がWindowsで通過した。MusicNetの新しい6区間の注釈405件に対し、20 ms以内の一致は無補正116件、固定補正147件、個別推定137件だった。個別推定は評価専用。": {
+    "en": "All 12 Windows audio-analysis onset tests passed. Across six new MusicNet passages with 405 starts, 20 ms matches totaled 116 raw, 147 fixed and 137 local. Individual estimates remain experimental.",
+    "ja": "audio-analysisの発音試験12件がWindowsで通過した。MusicNetの新しい6区間の注釈405件に対し、20 ms以内の一致は無補正116件、固定補正147件、個別推定137件だった。個別推定は評価専用。",
+    "es": "Pasaron 12 pruebas de audio-analysis en Windows. En seis pasajes nuevos de MusicNet con 405 inicios, hubo 116 coincidencias a 20 ms sin ajuste, 147 con ajuste fijo y 137 con ajuste individual experimental.",
+    "zh": "Windows 上的 12 项 audio-analysis 起音测试通过。MusicNet 六个新片段共 405 个起音，20 ms 内匹配数分别为原始 116、固定偏移 147、逐个定位 137。逐个定位仅供评估。"
+  },
   "Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケットのステレオゲイン変更とメーター履歴を照合した。DSP時間は各パケットの長さ以内だった。供給間隔33.05 msで容量30 msのキューが1回空になった。遅延対照は134.36 msだった。原因と欠落フレーム数は未特定。": {
     "en": "Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter history in 497 silent WASAPI packets at 48 kHz. No DSP packet overrun. The 30 ms queue was empty once after a 33.05 ms service gap. The forced control measured 134.36 ms. Cause and lost frames remain unknown.",
     "ja": "Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケットのステレオゲイン変更とメーター履歴を照合した。DSP時間は各パケットの長さ以内だった。供給間隔33.05 msで容量30 msのキューが1回空になった。遅延対照は134.36 msだった。原因と欠落フレーム数は未特定。",

@@ -987,6 +987,8 @@ The audio-analysis example compares RMS and spectral attacks against four MusicN
 
 The audio-analysis timing study reports signed frame errors and tracks fixed pairs separately from re-matched detections. It does not adjust guides.
 
+The audio-analysis reference compares individual waveform and spectral attack estimates with raw peaks and a fixed advance. It returns source frames and evidence per attack, with no automatic edit.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

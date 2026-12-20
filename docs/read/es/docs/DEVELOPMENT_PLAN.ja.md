@@ -37,7 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
-Comparar el ajuste local de cada ataque con el desplazamiento fijo en otros pasajes y medir omisiones y detecciones adicionales.
+Clasificar omisiones y detecciones adicionales y evaluar la detección de ataques en otros pasajes.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>
 ### Orden y evidencia del análisis de audio

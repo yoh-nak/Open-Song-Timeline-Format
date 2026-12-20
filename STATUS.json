@@ -1,4 +1,12 @@
 {
+  "onsetRefinement": {
+    "branch": "develop",
+    "verifiedSource": "75e14ace78e9db07c45f5dc4c751784ccf2d8a82",
+    "scope": "examples/sdk/audio-analysis/onset_refine.py, refinement.md, test_onset_refine.py. Offline onset-refinement/1 comparison only. No SDK export or guide change.",
+    "verified": "Windows x64 Python 3.12.14. Twelve onset tests passed with pinned recordings. CLI replay matched all six passages. Local links checked. For 405 starts, raw/fixed/local TP at 20 ms were 116/147/137 and at 50 ms 254/286/281.",
+    "limits": "New intervals from existing recordings, score-aligned annotations. No calibrated confidence, DAW or realtime validation.",
+    "next": "Classify misses and extras before testing new candidate detection. Set OSTF_MUSICNET to the six pairs and run python -m unittest test_onset_refine test_onset_compare test_onset_timing in examples/sdk/audio-analysis."
+  },
   "singingSyllableEdits": {
     "branch": "develop",
     "verifiedCommit": "8f99295f58ac18056f5ebae568e7789a8d9e8357",
