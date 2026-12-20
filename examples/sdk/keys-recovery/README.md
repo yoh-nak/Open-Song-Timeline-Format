@@ -89,3 +89,51 @@ Windows 11 x64 · MSVC 2022 · shared stereo float32 · 48000 Hz · DSP 480 fram
 **Español** · Ejecute después de save_host.exe. Al vaciarse la cola y llegar el flujo al final, fije el fotograma 22000 y sume el avance del dispositivo mientras el flujo permanece al final. Detenga, recupere, reinicie, rellene y reanude. Se rechazan intervalos nulos, negativos o superiores a 8192 fotogramas. Los 563040 fotogramas estéreo posteriores coincidieron exactamente en 12 pruebas en memoria. El dispositivo recibió silencio. Se excluyen la demora de detección y la recuperación. No se verificaron la duración total del corte, el sonido audible ni los plazos.
 
 **简体中文** · 先运行 save_host.exe。队列清空且流位置到达末尾后，将曲目位置设为 22000 帧。流位置保持不变时，加上设备帧位置之差。停止、恢复状态、重置、重新填充并启动。拒绝停滞、倒退或超过 8192 帧的区间。12 次试验中，恢复后的 563040 个立体声帧在内存中完全一致。设备只接收静音。未计入检测前及恢复期间的时间，未验证中断总时长、实际声音和实时期限。
+
+## Restart timing · Windows 11 x64
+
+[30 trials](timing.tsv) · [analysis](timing.py) · [negative controls](test_timing.py)
+
+Run after the Windows build above. Copy timing.py to the build directory. Use a fresh filename for new measurements. Run the last command in the source directory with the recorded timing.tsv.
+
+```bat
+clock_recovery.exe --timing > new.tsv
+python timing.py new.tsv
+python -B -m unittest test_timing
+```
+
+```mermaid
+flowchart LR
+ A[Last pending poll] --> B[Drain confirmed]
+ B --> C[Delayed check]
+ C --> D[Stop and validate]
+ D --> E[Recover]
+ E --> F[Reset and refill]
+ F --> G[Start]
+ G --> H[First positive position observed]
+```
+
+|Elapsed ms · 48000 Hz · 480 frames · 1440 queued|Median|p99|Max|
+|---|---:|---:|---:|
+|Drain observation window A–B|15.808|123.784|123.784|
+|Stop and validate|1.5465|102.861|102.861|
+|Recover|1.7695|6.954|6.954|
+|Reset, compare and refill|0.6735|5.030|5.030|
+|Start call|0.6655|58.429|58.429|
+|Start entry to observed progress G–H|24.7835|58.430|58.430|
+|Delayed check to observed progress C–H|31.5025|168.622|168.622|
+|Confirmed drain to observed progress B–H|99.9465|329.884|329.884|
+
+|Injected wait ms · 10 each|Median lower bound B–C ms|Median upper bound A–C ms|
+|---:|---:|---:|
+|30|36.717|54.5545|
+|60|65.5555|81.9675|
+|90|99.379|117.8605|
+
+**日本語**　連続する steady_clock の経過時間を A からの µs で記録します。A は末尾未到達を最後に観測した照会の開始、B は空かつ末尾の確認、C は意図的に待った後の再確認です。検出遅れの上下限はこの模擬条件だけに適用します。H は再始動後に正の位置を初めて観測した時点です。Sleep(1) による照会では 30 回中 2 回で H が末尾確認と同時でした。各行は重複を含み、30 件の最近順位法の p99 は最大値と同じです。再開位置には従来どおりデバイス時計の差だけを使い、復旧中は曲を止めます。再開後 1395360 ステレオフレームは許容差 0 で一致。無音試験で、実際の発音復帰時刻や CPU 使用時間、期限適合は示しません。
+
+**English** · Microseconds from the last pending poll start A use a continuous steady_clock. B confirms drain. C rechecks after an injected wait. Detection bounds apply only to that simulated delay. H includes polling latency and coincided with the end in 2 of 30 trials. Rows overlap. Nearest-rank p99 equals the maximum. The song advances by device delta only and pauses during recovery. All 1395360 stereo suffix frames matched exactly. Silent elapsed-time probe only. Audible onset, CPU time and deadlines are unmeasured.
+
+**Español** · El reloj continuo mide µs desde el inicio de la última consulta pendiente A. B confirma el vaciado y C lo comprueba tras una espera simulada. Los límites solo describen esa demora. H incluye el sondeo y coincidió con el final en 2 de 30 pruebas. Los intervalos se superponen y p99 por rango más próximo coincide con el máximo. La canción avanza según el dispositivo y se pausa durante la recuperación. Coincidieron los 1395360 fotogramas estéreo posteriores. Prueba silenciosa sin medir el inicio audible, el tiempo de CPU ni los plazos.
+
+**简体中文** · 连续时钟从最后一次未播放完的查询开始时刻 A 起计微秒。B 确认播放完毕，C 在人为等待后复查。检测延迟上下界仅适用于该模拟。H 包含轮询延迟，30 次中有 2 次首次观察到进度时已到末尾。各行区间有重叠，最近秩法 p99 等于最大值。曲目仅按设备帧差推进，恢复期间暂停。恢复后的 1395360 个立体声帧完全一致。静音测试未测量实际发声时刻、CPU 时间或实时期限。

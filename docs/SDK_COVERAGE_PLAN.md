@@ -3851,3 +3851,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys device clock example](../examples/sdk/keys-recovery/clock_recovery.cpp) extends the independent 0.26.0-rc.1 host on Windows 11 x64. Twelve silent WASAPI restarts at 48 kHz with 480-frame DSP blocks and a 1440-frame queue matched the in-memory reference after measured device intervals. The existing diagram illustrates the fixed offline case. Full outage duration, audible output and deadline compliance remain unverified. No SDK API or distribution change.
 
 [Effects host clock](../examples/sdk/effects-host/README.md#en) compares IAudioClock position with QPC for Portable DSP rc.5. Windows shared render only. No SDK API change or DAW qualification.
+
+[Keys restart timing](../examples/sdk/keys-recovery/README.md#restart-timing--windows-11-x64) adds steady-clock observations for 30 silent Windows trials against Keys 0.26.0-rc.1. Polling delay is included. No SDK export, package change, audible latency or deadline qualification.

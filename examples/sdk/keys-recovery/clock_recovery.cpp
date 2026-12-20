@@ -43,26 +43,39 @@ static int prime(IAudioRenderClient* sink, UINT32 capacity) {
     return 0;
 }
 
-static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks) {
+using Clock=std::chrono::steady_clock;
+using Time=Clock::time_point;
+struct Playback {
+    Time start,started,progress,lastPending,complete;
+};
+
+static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Playback& sample) {
+    sample.start=Clock::now();
     CHECK(client->Start()==S_OK);
-    const auto start=GetTickCount64();
+    sample.started=Clock::now();
+    sample.lastPending=sample.start;
     do {
+        const auto poll=Clock::now();
         UINT32 queued=0;
         CHECK(client->GetCurrentPadding(&queued)==S_OK);
+        UINT64 position=0;
+        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position<=endTicks);
+        const auto observed=Clock::now();
+        if (position && sample.progress==Time{}) sample.progress=observed;
         // Padding can reach zero while the final packet is still in flight.
-        if (!queued) {
-            UINT64 position=0;
-            CHECK(stream->GetPosition(&position,nullptr)==S_OK && position<=endTicks);
-            if (position==endTicks) return 0;
+        if (!queued && position==endTicks) {
+            sample.complete=observed;
+            return 0;
         }
+        sample.lastPending=poll;
         Sleep(1);
-    } while (GetTickCount64()-start<1000);
+    } while (Clock::now()-sample.start<std::chrono::seconds(1));
     return 1;
 }
 
 static int trial(IMMDevice* endpoint, const KeysHost& prepared,
                  const std::vector<T::Message>& events, const std::vector<float>& reference,
-                 DWORD waitMs) {
+                 DWORD waitMs, bool timing) {
     ComPtr<IAudioClient> client;
     ComPtr<IAudioRenderClient> sink;
     ComPtr<IAudioClock> stream;
@@ -89,7 +102,8 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     T player;
     CHECK(player.prepare(prepared,block,frames,events));
     CHECK(compareUntil(player,reference,anchor)==0);
-    CHECK(prime(sink.Get(),capacity)==0 && drain(client.Get(),stream.Get(),endTicks)==0);
+    Playback initial{},restart{};
+    CHECK(prime(sink.Get(),capacity)==0 && drain(client.Get(),stream.Get(),endTicks,initial)==0);
 
     UINT64 before=0,after=0,first=0,last=0;
     CHECK(stream->GetPosition(&before,nullptr)==S_OK);
@@ -99,28 +113,40 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     CHECK(stream->GetPosition(&after,nullptr)==S_OK);
     UINT32 queued=0;
     CHECK(client->GetCurrentPadding(&queued)==S_OK && queued==0);
+    const auto detected=Clock::now();
     CHECK(client->Stop()==S_OK);
-    std::cout<<"wait_ms="<<waitMs<<" capacity="<<capacity<<" frequency="<<frequency
-             <<" stream="<<before<<".."<<after<<" device="<<first<<".."<<last<<std::endl;
     CHECK(before==after && before==endTicks);
     UINT64 resume=0;
     CHECK(target(first,last,resume));
+    const auto begin=Clock::now();
     CHECK(player.recover(resume)==R::ok && player.position()==resume);
+    const auto recovered=Clock::now();
     CHECK(client->Reset()==S_OK);
     UINT64 reset=0;
     CHECK(stream->GetPosition(&reset,nullptr)==S_OK && reset==0);
     CHECK(compareUntil(player,reference,resume+capacity)==0);
-    CHECK(prime(sink.Get(),capacity)==0 && drain(client.Get(),stream.Get(),endTicks)==0);
+    CHECK(prime(sink.Get(),capacity)==0 && drain(client.Get(),stream.Get(),endTicks,restart)==0);
     CHECK(client->Stop()==S_OK);
     UINT64 restarted=0;
     CHECK(stream->GetPosition(&restarted,nullptr)==S_OK && restarted==before);
     CHECK(compareUntil(player,reference,frames)==0);
+    if (timing) {
+        std::cout<<waitMs<<'\t'<<capacity<<'\t'<<first<<'\t'<<last<<'\t'<<resume;
+        for (auto t : {initial.complete,detected,begin,recovered,restart.start,
+                       restart.started,restart.progress,restart.complete})
+            std::cout<<'\t'<<std::chrono::duration_cast<std::chrono::microseconds>(
+                t-initial.lastPending).count();
+        std::cout<<'\n';
+        return 0;
+    }
+    std::cout<<"wait_ms="<<waitMs<<" capacity="<<capacity<<" frequency="<<frequency
+             <<" stream="<<before<<".."<<after<<" device="<<first<<".."<<last<<'\n';
     std::cout<<"gap="<<last-first<<" resume="<<resume<<" suffix="<<frames-resume
              <<" max_abs_error=0 restarted_ticks="<<restarted<<'\n';
     return 0;
 }
 
-static int run() {
+static int run(bool timing) {
     UINT64 pos=0;
     CHECK(!target(5,5,pos) && !target(5,4,pos) && !target(5,6+T::maxGap,pos) && pos==0);
     CHECK(target(5,5+T::maxGap,pos) && pos==anchor+T::maxGap);
@@ -133,13 +159,19 @@ static int run() {
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
-    for (DWORD ms : {30,60,90}) CHECK(trial(endpoint.Get(),prepared,events,reference,ms)==0);
+    if (timing)
+        std::cout<<"wait_ms\tcapacity\tfirst\tlast\tresume\tempty_us\tdetect_us\tbegin_us"
+                   "\trecovered_us\tstart_us\tstarted_us\tprogress_us\tcomplete_us\n";
+    for (int i=0;i<(timing ? 10 : 1);++i)
+        for (DWORD ms : {30,60,90})
+            CHECK(trial(endpoint.Get(),prepared,events,reference,ms,timing)==0);
     return 0;
 }
 
-int main() {
+int main(int argc,char** argv) {
+    CHECK(argc==1 || (argc==2 && std::string(argv[1])=="--timing"));
     CHECK(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
-    const int result=run();
+    const int result=run(argc==2);
     CoUninitialize();
     return result;
 }
