@@ -1,4 +1,12 @@
 {
+  "singingHostPlacement": {
+    "branch": "develop",
+    "verifiedCommit": "e255f3739ef8401e866972993c8684618b120b07",
+    "scope": "examples/sdk/offline-singing/place_variants.mjs and check_placement.py. singing-placement/1 for singing-transfer/2, OSTFP 2.0.0 reference only. No SDK export or release unit.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0 check_placement.py and check_ppq_preflight.py. Twelve host windows, identical 480 and 960 PPQ mixes, five joined blocks, stored and fresh stems, swapped cast, negative origin, tail and silence. Five invalid requests refused. Checked links, feature inventory and three output hashes.",
+    "limits": "Fixed 48 kHz mono PCM16 and source tempo. No real DAW, listening, realtime, rate conversion or external model evidence.",
+    "next": "Test explicit host transport discontinuities with repeated playback windows in examples/sdk/offline-singing/check_placement.py."
+  },
   "onsetRepeat": {
     "branch": "develop",
     "verifiedSource": "735ad934d3720096a32978382f133f6ff9fbe8ee",

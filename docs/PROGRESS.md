@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · e255f3739 · 歌唱のホスト配置
+
+[ホスト上の配置](../examples/sdk/offline-singing/variants-transfer.md#ja)で編集用のPPQと再生用の絶対フレームを分離。WindowsのPython 3.12.14とNode.js 24.19.0で12区間を照合し、480と960 PPQのミックス、5区間の連結、保存音声と再合成が一致した。負の原点、余韻、無音、拒否5件、出力ハッシュ、リンクと機能表も確認。48 kHzの元テンポのみ。実DAW・聴感は未評価。次はループと再生位置の飛びを加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_ppq_preflight.py` を実行する。
+
 ### 2026-12-20 · develop · d4764dbcf · 歌唱のPPQ換算前診断
 
 [読み取り専用の診断](../examples/sdk/offline-singing/variants-transfer.md#ja)で960から480 PPQへの換算に収まらない音素3項目とピッチ点1件を一括報告。WindowsのPython 3.12.14とNode.js 24.19.0で符号付き分数、原本保持、元の時間軸の保存音声と再合成、3解像度の途中再開12件、リンクと機能表を確認。参照例に限定し実DAW・聴感は未評価。次は換算できないホストでの声部別PCM配置を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_ppq_preflight.py` を実行する。
