@@ -1,4 +1,12 @@
 {
+  "singingGapIBody": {
+    "branch": "develop",
+    "verifiedSource": "81412e1617917e1ba557dbbf2747ec5d70e0e581",
+    "scope": "examples/sdk/offline-singing/continuous.py --gap-i-body and check_gap_i_body.py, optional offline-singing/0.2 reference engine",
+    "verified": "Windows Python 3.12.14. Two profiles, 0/5/20/40 ms gaps, five-piece parity for 5/20 ms and old state rejection. MIDI 65 to 72 at 5 ms: signed RMS differences from joined went from -1.007 to +0.079 and +0.991 to -0.081 dB. 10 of 12 interval probes closer, two unchanged. Eight listening pairs with 6 dB host attenuation.",
+    "limits": "Same-phrase rising IPA ɯ to i. Single melody with pitch variants. No listener ratings, external DAW or real-time evidence. E staging.",
+    "next": "Measure onset and vowel-body balance on independent short-step melodies and different tempo maps."
+  },
   "singingSoftVelocityHost": {
     "branch": "develop",
     "verifiedSource": "eb57cb0437183128d871f2153129518ea2fef4e1",

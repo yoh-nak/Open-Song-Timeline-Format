@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 81412e161 · [Short gap vowel balance](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional engine example. nasal-core/5 adds two bytes for reference level and weight. Regenerate checkpoints when switching. No SDK API, score schema or default engine change.
+
 2026-12-21 · eb57cb043 · [Soft velocity host](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. The host reads authored velocity from the exact score after dry synthesis. Attenuation is a local policy for aligned single vowels, not a transport field or a normative mapping. No SDK API or default rendering change.
 
 2026-12-21 · 73c85cc67 · [Linked /i/ level](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. --linked-i-body requires --linked-i and uses nasal-core/4 for the preceding vowel level. Regenerate checkpoints on changes. No default PCM, SDK API or format change. Offline reference only.
