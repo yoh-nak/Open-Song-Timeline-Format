@@ -7,10 +7,42 @@ import tempfile
 import unittest
 
 from alternate import captures, compare, write_summary
-from check import summarize, clock_report
+from check import summarize, clock_report, cpu_report, read_trace, validate_trace
 
 
 class TraceTest(unittest.TestCase):
+    def test_cpu_traces(self):
+        for name, count, late, peak, typical in (
+                ("cpu.csv", 2973, 0, 595066, 156006),
+                ("cpu-buffered.csv", 2959, 2, 616546, 139111)):
+            path = Path(__file__).with_name(name)
+            rows = read_trace(path)
+            log = []
+            result = validate_trace(path, rows, continuous=True, profile=True, report=log.append)
+            self.assertEqual(result["dsp_over_packet"], late)
+            self.assertEqual(sum(line.startswith("overrun at ") for line in log), late)
+            cpu = cpu_report(rows, 48000, log.append)
+            self.assertEqual((cpu["step"], cpu["zero"]), (156250, count-3))
+            self.assertEqual((cpu["peak_ticks"], cpu["peak_cycles"], cpu["median_cycles"]),
+                             (0, peak, typical))
+            with self.assertRaises(ValueError):
+                summarize(path, continuous=True)
+        with self.assertRaises(ValueError):
+            validate_trace(path, read_trace(path.with_name("continuous.csv")), continuous=True, profile=True)
+
+    def test_cpu_counters(self):
+        rows = read_trace(Path(__file__).with_name("cpu.csv"))[:2]
+        for key, bad in (("cpu_begin_100ns", "0"), ("cpu_end_100ns", "0"),
+                         ("cycles_begin", "0"), ("cycles_end", "0"),
+                         ("cycles_end", str(2**64)), ("cycles_end", ""), ("cpu_end_100ns", "-1")):
+            with self.subTest(key=key, bad=bad), self.assertRaises(ValueError):
+                cpu_report([rows[0], dict(rows[1], **{key: bad})], 48000)
+        with self.assertRaises(ValueError):
+            cpu_report([dict(rows[0], cycles_end=rows[0]["cycles_begin"])], 48000)
+        del rows[1]["cycles_end"]
+        with self.assertRaises(ValueError):
+            cpu_report(rows, 48000)
+
     def test_alternating_summary(self):
         folder = Path(__file__).with_name("alternating")
         runs = compare(folder)

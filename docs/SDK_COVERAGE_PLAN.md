@@ -3921,3 +3921,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Alternating feedback runs](../examples/sdk/effects-host/README.md#en) check actual capacity and chronological order across six traces. No DAW deadline guarantee.
 
 [Keys early refill](../examples/sdk/keys-recovery/README.md#early-refill) compares an optional pre-wait submission with waiting for notification. One of eight ordinary fill trials had space. All five empty first submissions were already empty at the delayed check. Silent host example only. No default, SDK export or package change.
+
+[Feedback CPU diagnostics](../examples/sdk/effects-host/README.md#en) isolate instrumented runs from alternating trials. No OS wait estimate or DAW guarantee.

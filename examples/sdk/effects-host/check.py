@@ -2,6 +2,7 @@
 """Validate a complete host trace and keep queue observations separate from DSP time."""
 import csv
 import math
+from statistics import median
 from pathlib import Path
 import sys
 
@@ -74,6 +75,43 @@ def feedback_peak(hz, lag, first):
     return .5*max(map(abs, history))
 
 
+CPU_FIELDS = ("cpu_begin_100ns", "cpu_end_100ns", "cycles_begin", "cycles_end")
+
+
+def cpu_report(rows, hz, report=print):
+    """Thread accounting can be coarse. Never infer off-CPU time by subtraction."""
+    last_cpu = last_cycles = 0
+    ticks, cycles = [], []
+    for row in rows:
+        values = [row.get(k) for k in CPU_FIELDS]
+        if not all(v and v.isascii() and v.isdecimal() and int(v) < 2**64 for v in values):
+            raise ValueError("Invalid CPU counters")
+        start, end, first, final = map(int, values)
+        if not last_cpu <= start <= end or not last_cycles <= first <= final:
+            raise ValueError("Thread counters moved backwards")
+        last_cpu, last_cycles = end, final
+        ticks.append(end-start)
+        cycles.append(final-first)
+    if not any(cycles):
+        raise ValueError("No thread cycle progress")
+    step = min((t for t in ticks if t), default=None)
+    report(f"CPU zero deltas={ticks.count(0)}/{len(rows)}, min positive delta (100 ns)={step}, "
+           f"cycles={sum(cycles)}")
+    for r, t, c in zip(rows, ticks, cycles):
+        if float(r["dsp_us"])*hz > int(r["frames"])*1e6:
+            report(f"overrun at {r['start']}, frames={r['frames']}, DSP={r['dsp_us']} us, "
+                   f"CPU delta (100 ns)={t}, cycles={c}")
+    # Normalize elapsed time by packet duration before selecting the worst case.
+    peak = max(range(len(rows)), key=lambda i: float(rows[i]["dsp_us"])/int(rows[i]["frames"]))
+    packet = rows[peak]
+    peers = [c for r, c in zip(rows, cycles) if r["frames"] == packet["frames"]]
+    report(f"max budget fraction at {packet['start']}, DSP={packet['dsp_us']} us, "
+           f"budget={int(packet['frames'])*1e6/hz:.3f} us, CPU delta (100 ns)={ticks[peak]}, "
+           f"cycles={cycles[peak]}, same-size median={median(peers)} (n={len(peers)})")
+    return dict(zero=ticks.count(0), step=step, cycles=sum(cycles), peak_cycles=cycles[peak],
+                peak_ticks=ticks[peak], median_cycles=median(peers))
+
+
 def read_trace(path):
     with Path(path).open(encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
@@ -92,10 +130,12 @@ def summarize(path, delayed=False, *, repeat=False, advance=False, feedback=Fals
 
 
 def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, feedback=False,
-                   continuous=False, report=print):
+                   continuous=False, report=print, profile=False):
     hz, capacity, period = (int(rows[0][key]) for key in ("hz", "capacity", "period_100ns"))
     if hz not in (44100, 48000) or min(capacity, period) <= 0:
         raise ValueError("Invalid stream")
+    if profile != bool(set(CPU_FIELDS).intersection(rows[0])):
+        raise ValueError("CPU traces require --cpu and all four counters")
     if sum((delayed, repeat, advance, feedback, continuous)) > 1:
         raise ValueError("Choose one delay schedule")
     length = (30 if continuous else 5)*hz
@@ -220,6 +260,8 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
         raise ValueError("Unexpected delay marker count")
     if pos != length:
         raise ValueError("Truncated trace")
+    if profile:
+        cpu_report(rows, hz, report)
     if continuous:
         report(f"capacity={capacity} frames, max wait={max(float(r['wait_us']) for r in rows):.3f} us")
     if advance:
@@ -245,6 +287,10 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--cpu":
+        rows = read_trace(sys.argv[2])
+        validate_trace(sys.argv[2], rows, continuous=True, profile=True)
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] in ("--repeat", "--advance", "--feedback", "--continuous"):
         summarize(sys.argv[2], repeat=sys.argv[1]=="--repeat", advance=sys.argv[1]=="--advance",
                   feedback=sys.argv[1]=="--feedback", continuous=sys.argv[1]=="--continuous")
