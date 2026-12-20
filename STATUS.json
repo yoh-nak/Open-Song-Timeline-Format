@@ -1,4 +1,12 @@
 {
+  "singingRestCloseTail": {
+    "branch": "develop",
+    "verifiedSource": "78876433a0ee83bc9986ebbcc301d3739672101e",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-close-tail, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_rest_close_tail.py render_pairs and verify. Two profiles, ni and nu before 125 ms silence. MIDI 76 release level, air residual, phase and unchanged MIDI 64. Both partial stems and mix matched fresh after pronunciation edit. Four 36720-frame split checks, 60 isolated vowel probes, CLI dependency rejection and eight matched pairs.",
+    "limits": "No listening, unrounded close back vowel, external DAW or realtime verification in this step. E: staging against 329ca9e1f due to low C: space.",
+    "next": "Check IPA ɯ availability and unsupported pronunciation diagnostics across singer settings."
+  },
   "singingMediumBreathTail": {
     "branch": "develop",
     "verifiedSource": "12b76c70cddcc00464365a2f460dc5af3b253753",

@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 78876433a · 休符前の高い ni と nu
+
+[試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) で Windows Python 3.12.14、2設定の MIDI 76 で最後の隣接10 msの音量差が1.79〜2.68 dB縮小。MIDI 64、位相、125 msの無音を維持。両声部の発音編集後の差分合成は全体と一致。終端480フレーム前の分割も4例一致。単独母音60条件中8条件で落差が縮小、52条件は波形不変。比較8組の聴感は未評価。C容量不足でEドライブ使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_close_tail.py NEW_DIR` の発音変更例から /ɯ/ の対応可否と診断を検証する。
+
 ### 2026-12-21 · develop · 12b76c70c · 休符に入る直前の息と母音の減衰
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で292.5 msの /o/ から75 msの休符へ移行。Windows Python 3.12.14、2設定×2声部。末尾の隣接10 msの落差は1.15〜1.36 dB縮小し、息の生成を切った波形との差分は3.85〜4.27 dB増加。休符中は無音。初回は音素長変更で自動部分合成を想定し失敗。ホストの主旋律全体合成と低声部再利用、エンジンの直接再開を別々に照合。36,720フレームの分割試験も一致。比較4組の聴感未評価。C容量不足でEドライブを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_medium_breath_tail.py NEW_DIR` を基に他母音と長さの違いを調べる。

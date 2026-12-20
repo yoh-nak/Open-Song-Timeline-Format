@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 78876433a · [High close vowels before silence](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 休符前の /i u/ と発音編集後の差分合成を照合。既定音声・SDK・仕様の変更なし。
+
 2026-12-21 · 12b76c70c · [Pre-rest breath on medium vowels](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 語尾の減衰、休符、音符長変更後の再合成を照合。既定音声・SDK・仕様の変更なし。
 
 2026-12-21 · 3fb00e126 · [Vowel entry after sustained /n/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 補正の併用、状態形式の変更、先読み増加と分割合成を確認。既定音声・SDK・仕様の変更なし。
