@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 0fc438d86 · 短い休符後の /n/ の立ち上がり
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で休符5 ms後の上行する /n/ を調整。Windows Python 3.12.14 で最初と次の8 msのRMS差は Extended 7.29→4.72 dB、Compact 7.34→4.78 dB。休符240サンプル、母音、低声部、再開状態は同一。差分合成2件、匿名比較4組、合成入力640件、休符24条件を検証。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_ni_onset.py NEW_DIR` の設定で上行と下行を含む長いフレーズを比較する。
+
 ### 2026-12-20 · develop · a5e272946 · 短い休符を挟む /ni/ の上行
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) の /o/ から /ni/ で上行の移行を拡張。Windows Python 3.12.14、2歌手、C4→A4。連続歌唱との鼻音のRMS差は Extended 3.66→0.80 dB、Compact 4.19→0.78 dB。無音24サンプル、再開位相、PCMの周波数ピーク、差分合成2件、匿名比較4組と既存下行の再開を検証。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_ni_rise.py NEW_DIR` で休符長を変えて /n/ の冒頭8 msと持続母音を確認する。

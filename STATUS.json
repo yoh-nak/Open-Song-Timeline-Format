@@ -1,4 +1,12 @@
 {
+  "singingNiOnset": {
+    "branch": "develop",
+    "verifiedSource": "0fc438d867c3e35a2d687c1fed3652f2350fc6ec",
+    "scope": "examples/sdk/offline-singing/continuous.py --gap-nasal-onset, optional offline-singing/0.2 reference only.",
+    "verified": "Windows Python 3.12.14 check_ni_onset.py. Two profiles, 5 ms gap, unchanged silence, vowel, harmony, checkpoints and phase, peak guard, two partial edits compared with fresh, four blind pairs. 54 initial probes, 640 synthetic controls, 24 gap controls and invalid CLI checked.",
+    "limits": "Full phrase checks on rising /ni/ only. No listening ratings, external host or realtime claim. E: staging against a633ff5ab because C: full.",
+    "next": "Evaluate the combined controls in a longer melodic phrase with repeated short gaps, both glide directions and varied articulation."
+  },
   "singingNiRise": {
     "branch": "develop",
     "verifiedSource": "a5e2729469709dfa8736d1914fab9ddc5026573a",

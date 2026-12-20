@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · 0fc438d86 · [Nasal onset](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 attack adjustment. 短い休符後の鼻音と差分合成を検証。既定音声・SDK・仕様は変更なし。
+
 2026-12-20 · a5e272946 · [Rising nasal](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 rising pitch control. 鼻音の上行・二声同期・途中再開を検証。既定音声・SDK・仕様の変更なし。
 
 2026-12-20 · 6a1a334b1 · [Nasal glide](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 descending pitch control. 1 tickの休符を挟む二声を検証。既定音声・SDK・仕様は変更なし。
