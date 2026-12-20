@@ -1,5 +1,6 @@
 """Generate the four SDK C ABI indexes from public headers. Run with --write to refresh."""
 import argparse
+import csv
 from pathlib import Path
 import re
 
@@ -58,12 +59,51 @@ COPY = {
 }
 
 
+LABELS = {
+    "en": ("C function", "When to use", "What you get", "C signatures",
+           "The C ABI defines how an application calls a compiled library. Choose a task below, then select a function to see its parameters and return type."),
+    "ja": ("C関数", "使う場面", "得られる結果", "Cの関数宣言",
+           "C ABIは、アプリからビルド済みのライブラリを呼び出すための取り決めです。表の「使う場面」から目的に合う関数を探し、関数名を選ぶと引数と戻り値の型を確認できます。"),
+    "es": ("Función de C", "Cuándo usarla", "Qué se obtiene", "Declaraciones en C",
+           "La ABI de C define cómo una aplicación llama a una biblioteca compilada. Busca tu tarea en la tabla y selecciona la función para ver sus parámetros y el tipo de retorno."),
+    "zh": ("C 函数", "使用场景", "得到的结果", "C 函数声明",
+           "C ABI 规定应用程序如何调用已编译的库。在表中按使用场景选择函数，即可查看参数和返回类型。"),
+}
+
+
+DSP_GROUPS = {
+    "abi_version": ("Library and offline effects", "ライブラリとオフライン処理", "Biblioteca y efectos sin conexión", "库与离线效果"),
+    "process_gain": ("Gain and distortion", "音量と歪み", "Ganancia y distorsión", "增益与失真"),
+    "delay_create": ("Delay", "ディレイ", "Retardo", "延迟"),
+    "low_pass_create": ("Filters and EQ", "フィルターとEQ", "Filtros y ecualización", "滤波与均衡"),
+    "compressor_preflight": ("Compression", "コンプレッサー", "Compresión", "压缩"),
+    "sample_peak_limiter_create": ("Peak limiting", "ピーク制御", "Limitación de picos", "峰值限制"),
+    "sine_voice_create": ("Sine instruments", "正弦波音源", "Instrumentos sinusoidales", "正弦波音源"),
+}
+
+
+def usage(lang):
+    entries = {}
+    with Path(__file__).with_name("abi_usage.tsv").open(encoding="utf8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            name = row["symbol"]
+            if name in entries or None in row or not all(v and v.strip() for v in row.values()):
+                raise ValueError(f"Duplicate or incomplete ABI description: {name}")
+            entries[name] = row[f"{lang}_use"], row[f"{lang}_result"]
+    return entries
+
+
 def render(lang):
     page = edition(SOURCE, lang)
     title, api, sample, intro, tasks, *notes = COPY[lang]
+    function, use, result, signatures, guide = LABELS[lang]
+    descriptions = usage(lang)
     lines = ["# " + title, "", switcher(SOURCE, page), "",
-             f"[{api}]({relative(page, edition(API, lang))})", "", intro, ""]
+             f"[{api}]({relative(page, edition(API, lang))}) · [{signatures}](#c-abi)", "", guide, ""]
     sections = []
+    declarations = ["", '<a id="c-abi"></a>', "## " + signatures, "", intro, ""]
+    column = ("en", "ja", "es", "zh").index(lang)
+    table = [f"| {function} | {use} | {result} |", "|---|---|---|"]
     for (name, path, example), task, note in zip(MODULES, tasks, notes, strict=True):
         header = Path("sdk") / path
         body = (ROOT / header).read_text("utf8")
@@ -76,10 +116,26 @@ def render(lang):
         sections.extend(["", "## " + name, "",
                          f"[`{header.name}`]({url}) · [{sample}]({relative(page, Path(example))})",
                          "", note, ""])
+        if name == "Portable DSP":
+            sections.append(" · ".join(
+                f"[{titles[column]}](#dsp-{key})" for key, titles in DSP_GROUPS.items()
+            ))
+        else:
+            sections.extend(table)
         for match in matches:
+            key = match[1].removeprefix("portable_dsp_c_")
+            if key in DSP_GROUPS:
+                anchor = "dsp-" + key
+                sections.extend(["", f'<a id="{anchor}"></a>', "### " + DSP_GROUPS[key][column], "", *table])
+            scenario, outcome = descriptions.pop(match[1])
+            sections.append(f"| [`{match[1]}`](#{match[1]}) | {scenario} | {outcome} |")
             line = body.count("\n", 0, match.start()) + 1
-            sections.extend([f"### [`{match[1]}`]({url}#L{line})", "", "```c", match[0], "```", ""])
-    return page, "\n".join(lines + sections)
+            declarations.extend([f"### `{match[1]}`", "",
+                                 f"{scenario} — {outcome}", "", "```c", match[0], "```", "",
+                                 f"[`{header.name} L{line}`]({url}#L{line}) · [↑ {name}](#{anchor})", ""])
+    if descriptions:
+        raise ValueError(f"Unknown ABI functions: {sorted(descriptions)}")
+    return page, "\n".join(lines + sections + declarations)
 
 
 if __name__ == "__main__":
@@ -94,4 +150,4 @@ if __name__ == "__main__":
             target.write_text(content, encoding="utf8", newline="\n")
         elif not target.exists() or target.read_text("utf8") != content:
             raise SystemExit(f"Refresh {path} with --write")
-        print(path, content.count("### ["))
+        print(path, content.count("### `"))
