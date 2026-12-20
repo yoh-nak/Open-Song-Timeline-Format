@@ -43,3 +43,5 @@ The 13 files below retain the bytes and filenames from the [5.4.0 distribution](
 | 変換損失・能力宣言・交換 / Conversion and exchange | [06 · Lite loss report](5.4/06-lite-loss-report.json) · [07 · Implementation profile](5.4/07-implementation-profile.json) · [08 · Efficient exchange](5.4/08-efficient-exchange.json) |
 | 再現性 / Reproducibility | [09 · Reproducibility project](5.4/09-reproducibility.ostfp) |
 | 生成要求と候補の受け渡し / Generation | [10 · Portable project](5.4/10-generative-portable-project.ostfp) · [11 · Submission](5.4/11-generation-submit.json) · [12 · Candidate project](5.4/12-generation-candidate.ostfp) · [13 · Generation exchange](5.4/13-generation-exchange.json) |
+
+[Resume a keyboard after an output gap / 供給停止後の鍵盤音源の再開](sdk/keys-recovery/README.md)

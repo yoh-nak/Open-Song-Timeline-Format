@@ -51,3 +51,5 @@ Daybreak的意思[代码列表(Lite 1.0.0)](../../../../examples/sdk/workshop/da
 |转换与交换| [06 · 小损失报告](../../../../examples/5.4/06-lite-loss-report.json) · [07 · 实施资料](../../../../examples/5.4/07-implementation-profile.json) · [08 有效交换](../../../../examples/5.4/08-efficient-exchange.json) |
 |Reproducibility| [09 生殖能力项目](../../../../examples/5.4/09-reproducibility.ostfp) |
 |生成| [10、可携带项目](../../../../examples/5.4/10-generative-portable-project.ostfp) · [11、提交](../../../../examples/5.4/11-generation-submit.json) · [12、候选人项目](../../../../examples/5.4/12-generation-candidate.ostfp) · [13、世代交换](../../../../examples/5.4/13-generation-exchange.json) |
+
+[音频中断后恢复键盘播放](../../../../examples/sdk/keys-recovery/README.md#zh)

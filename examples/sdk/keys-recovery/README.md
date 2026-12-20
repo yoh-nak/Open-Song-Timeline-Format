@@ -1,0 +1,69 @@
+# Keys · 供給停止後に演奏位置を合わせる
+
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted reading guide
+
+<a id="ja"></a>
+## 日本語
+
+この C++17 参考例は [Keys 0.26.0-rc.1 の公開 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.26.0-rc.1/instrument-dsp-0.26.0-rc.1-5c0e0eaa9173.zip) に対する独立したホストです。音声が届かなかった区間も曲の時計が進み、正確な再開フレームとその間の全 MIDI がホストに残っている場合を扱います。停止とリセットを伴う曲頭からの再生には既存の KeysHost::stop と start を使います。
+
+```mermaid
+flowchart LR
+  A[0 ～ 21999 通常出力] --> B[22000 ～ 26319 無音]
+  B --> C[26320 から出力再開]
+  B --> D[ペダル解除とベース交代を処理]
+  D --> C
+```
+
+図の区間は 48 kHz で 90 ms です。[試聴用スクリプト](listen.py) は中断なしの 1.5 秒、0.25 秒の間、欠落を残した 1.5 秒を連結します。後半の約 2.208～2.298 秒が欠落です。先頭と末尾の波形を比較してから WAV を作ります。欠落そのものや境界のクリックは修復しません。
+
+[ホスト実装](timeline.hpp) の呼び出し順は次のとおりです。
+
+1. bool Timeline::prepare(const KeysHost& initial, std::size_t block, Frame duration, const std::vector<Message>& score) は状態の照合済み音源を先頭から開始し、イベント列をコピーします。Frame は曲頭からの符号なし 64 ビットのフレーム数。block は 1～512 で音源の設定以内、duration は正。Message::at は昇順（同時刻可）で duration 未満、内部の event.frame は 0 にします。
+2. Result render(Frame at, float* left, float* right, std::size_t n) は position() と同じ位置から n フレームを左右別に出力します。有効な出力先と 1～512 の長さを渡した場合、時刻ずれや処理失敗では無音を返します。ポインターや長さ自体が無効な場合は書き込みません。
+3. 欠落が判明したら処理を排他し、制御スレッドで Result recover(Frame target) を呼びます。現在位置以上かつ終端以下、差は最大 8192 フレーム。現在位置から target の直前までを一時音源で処理します。すべて成功したときだけ位置と状態を更新します。target と同時刻のイベントは次の render で処理します。出力キューが空という情報だけでは欠落フレーム数は確定できません。
+4. ok なら target から再開します。unprepared、wrongPosition、outOfRange、tooManyEvents（処理単位で 64 件超過）、rejected（音源側の拒否）では位置を維持します。イベント履歴が不完全な場合や上限を超えた場合は、正しい状態を再構築するまで出力再開を見合わせます。
+
+### 検証結果
+
+Windows 11 x64、Visual Studio 2022 /O2、通常版、48 kHz、ステレオ float32。公開 ZIP の save_host.cpp が出力した 72000 フレームと同じ KeysState 1、20 個の MIDI メッセージを使用しました。[テスト](recovery.cpp) は無音区間外の全サンプルを左右別に照合します。許容差は同じビルド環境で 0 です。
+
+|ブロック長|欠落条件|復旧処理の最大観測時間 µs|
+|---:|---:|---:|
+|64|9|2737.5|
+|127|9|6242.9|
+|480|9|6148.5|
+|512|9|6863.5|
+
+欠落は開始を含み終端を含みません。0–63、63–127、126–512、512–513、11000–15320、18017–24000、22000–26320、29999–36217、52000–60192 をそれぞれ単独で検証しました。復帰後の合計 1,938,944 フレームで最大絶対誤差 0。22000～26319 のイベントを除いた対照は復帰直後の左 480 フレームで最大差 0.125715 でした。遅れて届くブロック、不正チャンネル、イベント過多、上限超過、失敗時の状態維持も確認しました。
+
+各時間は 9 回中の最大値で、デバイス待ちを含まない単発の観測です。リアルタイム期限や市販 DAW、実デバイスでの復旧を保証しません。音源の版、状態形式、SDK の公開 API は変更していません。
+
+<a id="en"></a>
+## English
+
+The host knows the exact song frame to resume and retains every event. The diagram shows a 90 ms output gap starting at frame 22000. Replay the missing interval without output, including pedal release and bass changes, then resume at 26320. The missing sound stays silent. Run recover off the audio thread with callbacks suspended. All 36 offline cases matched the uninterrupted reference after resumption. No device deadline or DAW qualification is implied.
+
+<a id="es"></a>
+## Español
+
+El anfitrión conoce la posición de reanudación y conserva todos los eventos. El diagrama muestra un hueco de 90 ms desde el fotograma 22000. Con la salida suspendida se procesan el pedal y el cambio de bajo, y la reproducción se reanuda en 26320. El hueco permanece en silencio. Ejecute recover fuera del hilo de audio. Los 36 casos sin conexión coincidieron con la referencia tras la reanudación. No se garantiza el tiempo real ni la compatibilidad con un DAW.
+
+<a id="zh"></a>
+## 简体中文
+
+宿主必须知道恢复播放的准确帧位置并保留全部事件。图中从第 22000 帧起缺失 90 毫秒。暂停音频回调后，在控制线程调用 recover，处理缺失区间的踏板释放和低音变化，从第 26320 帧恢复。缺失的声音仍为静音。36 组离线测试恢复后的波形均与连续播放一致。尚未验证设备实时期限和商用 DAW 兼容性。
+
+## Build and replay
+
+Extract the public ZIP into a fresh directory. Copy timeline.hpp, recovery.cpp and listen.py alongside save_host.cpp. Run in the Visual Studio 2022 x64 developer prompt. These commands overwrite local test outputs.
+
+```bat
+cl /nologo /EHsc /std:c++17 /W4 /O2 save_host.cpp && save_host.exe
+cl /nologo /EHsc /std:c++17 /W4 /O2 recovery.cpp && recovery.exe
+python listen.py
+```
+
+ZIP SHA-256 · `7eb4147a197077413ed9d02bbaf76bac73cfda30b51b35d9d377253fdf65c4f1`
+
+original.f32 SHA-256 · `9afeb79270d927d68b0524fab4fab2f539535a566d970174e3c38dde79a2f376`

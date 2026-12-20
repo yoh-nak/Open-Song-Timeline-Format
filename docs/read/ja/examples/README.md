@@ -50,3 +50,5 @@ Daybreakの[コード進行とメロディー（OSTF Lite 1.0.0）](../../../../
 |変換損失・能力宣言・交換| [06 小さな損失報告](../../../../examples/5.4/06-lite-loss-report.json) · [07 実施プロフィール](../../../../examples/5.4/07-implementation-profile.json) · [08 効率的な交換](../../../../examples/5.4/08-efficient-exchange.json) |
 |再現性| [09 生殖能力プロジェクト](../../../../examples/5.4/09-reproducibility.ostfp) |
 |生成要求と候補の受け渡し| [10 携帯プロジェクト](../../../../examples/5.4/10-generative-portable-project.ostfp) · [11 提出](../../../../examples/5.4/11-generation-submit.json) · [12 候補者プロジェクト](../../../../examples/5.4/12-generation-candidate.ostfp) · [●13世代交換](../../../../examples/5.4/13-generation-exchange.json) |
+
+[供給停止後の鍵盤音源の再開](../../../../examples/sdk/keys-recovery/README.md#ja)

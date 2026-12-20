@@ -1,4 +1,13 @@
 {
+  "keysGapRecovery": {
+    "branch": "develop",
+    "base": "bbd3a0e23",
+    "unit": "examples/sdk/keys-recovery",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "scope": "Reference host, no change to published source or SDK API",
+    "checks": "Windows x64, MSVC 2022, 48 kHz, 36 gaps, 1938944 post-gap stereo frames, zero peak error, dropped-event control differed by 0.125715",
+    "next": "Check known gap recovery against a device position clock with callbacks paused."
+  },
   "portableDspQuietTail": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "3c28cec634e9e1b390492fca437a05039c0883d6",

@@ -51,3 +51,5 @@ Los 13 archivos a continuación conservan los bytes y nombres de archivo de la [
 |Conversión y intercambio| [06 · Menos reportes de pérdidas](../../../../examples/5.4/06-lite-loss-report.json) · [07 · Implementación del perfil](../../../../examples/5.4/07-implementation-profile.json) · [08 · Intercambio efectivo](../../../../examples/5.4/08-efficient-exchange.json) |
 |Reproducibility| [09 · Proyecto de reproductividad](../../../../examples/5.4/09-reproducibility.ostfp) |
 |Generación| [· Proyecto portátil](../../../../examples/5.4/10-generative-portable-project.ostfp) · [11 · Subvención](../../../../examples/5.4/11-generation-submit.json) · [12 · Proyecto candidato](../../../../examples/5.4/12-generation-candidate.ostfp) · [· Intercambio de generaciones](../../../../examples/5.4/13-generation-exchange.json) |
+
+[Reanudar el teclado tras una interrupción de audio](../../../../examples/sdk/keys-recovery/README.md#es)
