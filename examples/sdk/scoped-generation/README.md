@@ -128,3 +128,61 @@ Bass MIDI     41      45     | 38     45     46     |
 ```
 
 Each decimal absolute group start must occur in the map, including held chords. One structured triad must cover the entire group. IDs must be unique in the score. Missing, extra or mismatched bindings, gaps and overlaps fail before Apply. The melody uses the first and last groups’ own triads for neighboring notes. Other meters keep the whole-bar rule. Tools revision 1 requires v3 support for this field. Omit it for v2 with a single triad per bar. No automatic downgrade or score conversion.
+
+<a id="staged"></a>
+## Staged arrangement · example.org/staged-arrangement-v1
+
+日本語　[段階型API](staged.py) で構成とトラック役割を選び、その構成のコード進行を決めてから各パートの演奏を比較します。下図では C1 を2小節保ち、3小節目の途中で C2 から C3 に移ります。C1〜C4 はコードの順番を示します。ブリッジのメロディーだけを作り直す場合は、差し替えるノートIDを指定します。[実行例](test_staged.py) は外部AIの代わりに固定応答を使います。適用前検証の結果は別のスコアです。
+
+English · Choose the structure and track roles in the [staged API](staged.py), select the progression, then compare performances by part. C1–C4 denote chord order. C1 lasts two bars and C3 starts inside bar three. Authorize specific note IDs to regenerate the bridge melody. The [examples](test_staged.py) use a fixture provider. Preflight returns a detached score.
+
+Español · Elige la estructura y las funciones de las pistas con la [API por etapas](staged.py), después la progresión y las interpretaciones. C1–C4 indican el orden de los acordes. C1 dura dos compases y C3 empieza dentro del tercero. Indica los ID de las notas para regenerar la melodía del puente. Los [ejemplos](test_staged.py) usan respuestas simuladas. La verificación devuelve una copia independiente.
+
+简体中文　通过[分阶段接口](staged.py)先选曲式和音轨角色，再选和弦进行，最后比较各声部的演奏。C1–C4 表示和弦顺序。C1 持续两小节，C3 在第三小节内开始。仅重生成桥段旋律时须指定可替换的音符 ID。[示例](test_staged.py)使用模拟响应。应用前验证返回独立的乐曲文件。
+
+```text
+480 PPQ · 4/4
+Source Tick    1920       3840       5760   6480    7680        9600
+Structure      | Verse                | Bridge                    |
+Chords         | C1 ------------------| C2  | C3    | C4          |
+Regeneration   | unchanged            | melody only               |
+```
+
+Run from the checkout with Python 3.12 and SDK 1.1.27 source on PYTHONPATH.
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/test_staged.py
+```
+
+```python
+# From examples/sdk/scoped-generation with the SDK source on PYTHONPATH
+from staged import Arrangement
+from test_staged import inputs
+
+source, context = inputs(create=True)
+session = Arrangement(source, context)
+for stage in ["structure", "harmony", *context["parts"]]:
+    proposal = session.offer(stage, {"seed": 1})
+    session.choose(proposal["id"])
+preview = session.preflight(source, context["revision"], context["use"])
+print(preview["resultSha256"])
+```
+
+### Host API and replay
+
+Internal Python reference API, Tools revision 1, target `core-selection`. Existing v1–v3 calls remain available. This requires the source checkout and does not add an SDK export, ABI or Core field.
+
+| Call | Contract |
+| --- | --- |
+| `Arrangement(source: bytes, context: dict, host=CAPS)` | Immutable standalone Core 6.0.0 base. Pass host capabilities for negotiation. |
+| `offer(stage, settings, *, provider=None, generate=None) -> dict` | Pick a template layout, then harmony, then any requested part. Local generation uses an unsigned 32-bit seed. A host callback receives UTF-8 Tools request bytes and returns a JSON payload. |
+| `choose(cid) -> None` | Select one retained ID. Changing structure invalidates harmony and all parts. Changing harmony invalidates all parts. Sibling parts remain independent. |
+| `candidate(cid) -> dict` / `restore(item) -> dict` | Save ordinary JSON and restore in parent order, choosing each parent first. The host must retain the original bytes, context and trusted selected IDs. Hashes identify content and do not authenticate a provider. |
+| `preflight(source, revision, use) -> dict` | Check the chosen lineage, permitted use, exact base and scope, then return detached score bytes, selected IDs, changes and digests. The host owns Apply and Undo. |
+
+The [input fixture](test_staged.py) supplies a revision and SHA-256, template ID, allowed section layouts and role-to-track/clip bindings, fixed natural tonic and mode, meter map, odd-meter groups, half-open Source Tick range, allowed parts, harmony policy, permitted replacements and intended use. A new layout requires an empty section range and explicit addSections. Reuse preserves authored chords, including holds across the range edges. Create uses explicit durations in ticks. The local recipe needs four regular bars and four chords. Existing or externally proposed progressions can use other counts. The selected chord sequence must cover the entire range without gaps or overlaps.
+
+Both paths retain `{id, request, payload}`. The request includes upstream IDs and payloads, settings, provider ID/version, optional allowedUses, existing section and chord maps, PPQ and relevant clips for part generation. The callback receives musical material. Only connect an authorized provider and keep credentials outside settings. Capture model revision, prompt, decoding options and seed when applicable. Replaying saved output does not imply a remote model can reproduce it.
+
+Structure payloads select an allowed layout. Harmony payloads are ordered Core triads. Each part returns one row per bar with absolute start, velocity 1–127 and one index per requested window. Indices 0–2 address triad tones or the three assigned drum slots. Pitched gates split at chord changes. Drums keep their own pulse. Unsupported dependencies, missing selections, changed source, prohibited usage or nonmatching note lists fail before returning a score. Unknown candidate IDs raise KeyError. Invalid musical requests raise ValueError or SDK errors. Whole bars only, up to 32 bars and 64 pitched windows per bar. Replace only complete simple clip note lists explicitly authorized by ID. Ambiguous shared IDs are rejected conservatively. No network, actual AI service, DAW or audio rendering is exercised.
