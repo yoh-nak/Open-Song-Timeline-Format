@@ -1,6 +1,6 @@
 # Audio Analysis · audio-analysis/1 + audio-analysis/2
 
-[日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh) · [Transients / 瞬間的な立ち上がり / Transitorios / 瞬态](transient.md) · [Persistence / 持続性 / Persistencia / 持续性](persistence.md) · [Candidates / 発音候補 / Candidatos / 起音候选](candidates.md) · [Refinement / 個別推定 / Ajuste individual / 逐个定位](refinement.md)
+[日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh) · [Harmonics / 倍音 / Armónicos / 谐波](harmonics.md) · [Transients / 瞬間的な立ち上がり / Transitorios / 瞬态](transient.md) · [Persistence / 持続性 / Persistencia / 持续性](persistence.md) · [Candidates / 発音候補 / Candidatos / 起音候选](candidates.md) · [Refinement / 個別推定 / Ajuste individual / 逐个定位](refinement.md)
 
 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 

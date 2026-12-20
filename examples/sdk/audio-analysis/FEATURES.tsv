@@ -9,3 +9,4 @@ Per-attack refinement	Reference example	onset-refinement/1 JSON, no SDK export	W
 Attack selection and error classification	Reference example	onset-candidates/1 JSON, no SDK export	Windows x64	Python 3.12, six MusicNet solo recordings	Offline comparison, no guide changes	candidates.md
 Spectral persistence and quiet starts	Reference example	onset-persistence/1 JSON, no SDK export	Windows x64	Python 3.12, six MusicNet solo recordings	Offline comparison only	persistence.md
 Transient evidence and short starts	Reference example	onset-transient/1 JSON, no SDK export	Windows x64	Python 3.12, six calibration and five separate MusicNet recordings	Offline comparison only	transient.md
+Harmonic continuity and repeated starts	Reference example	onset-harmonics/1 JSON, no SDK export	Windows x64	Python 3.12, five calibration and four separate MusicNet recordings	Offline comparison only	harmonics.md
