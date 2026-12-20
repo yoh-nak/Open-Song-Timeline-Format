@@ -55,3 +55,4 @@ singing-transfer/1	Reference example	offline-singing/0.1 JSON and OSTFP 2.0.0 as
 offline-singing/0.2 --back-crossing v3	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Short descents, two raw windows, score-conditioned control, six unrated pairs	check_short_descent.py
 offline-singing/0.2 --back-crossing v4	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Two crossings, two controls, incremental mix and four unrated pairs	check_nasal_interval.py
 offline-singing/0.2 duet-clock	Reference example	check_duet_clock.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Dual pitch edits across tempo, three paths to fresh mix, four unrated pairs	check_duet_clock.py
+offline-singing/0.2 slow-clock	Reference example	check_slow_clock.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Fractional ticks, deceleration and acceleration, resumed PCM and two unrated pairs	check_slow_clock.py

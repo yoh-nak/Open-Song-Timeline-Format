@@ -49,6 +49,7 @@ python examples/sdk/offline-singing/check_nasal_rate.py nasal-rate
 python examples/sdk/offline-singing/check_short_descent.py short-slide
 python examples/sdk/offline-singing/check_nasal_interval.py nasal-interval
 python examples/sdk/offline-singing/check_duet_clock.py duet-clock
+python examples/sdk/offline-singing/check_slow_clock.py slow-clock
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -381,7 +382,24 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 5448 | 159840 | 0 | /ɯ/ | /ɯ/ |
 | 5472 | 160200 | +7.5 | /ɯ/ | /ɯ/ |
 
+[slow-clock · /nɯ/](check_slow_clock.py) · 960 PPQ · 48 kHz · `slow.json` · `slow-clock/compare.html`
+
+| tick | frame | event |
+|---:|---:|---|
+| 5352 | 155959 | lower /n/ |
+| 5392 | 156835 | lead /n/ |
+| 5424 | 157535 | 137 → 89 BPM |
+| 5448 | 158344 | /ɯ/ × 2 |
+| 5551 | 161816 | 89 → 200 BPM |
+
+| lead @ 157535 | 9 ms | 12 ms | 16 ms | 20 ms |
+|---|---:|---:|---:|---:|
+| off Δ cents | +45.48 | +62.02 | weak | weak |
+| on Δ cents | +15.28 | +25.24 | weak | weak |
+
 ## ja
+
+減速する「ぬ」で、スコア先頭からの経過時間を分数で足し、各位置で一度だけ丸める。子音を減速点の前後で分けて長さを丸めると両声部で1フレーム長くなる。表は減速点のPCM推定音高と振動位相との差。weak は周期を特定できない窓。再加速時の母音内のピッチ補間も確認した。同じスコアで鼻音補正の有無を比較した主旋律と二声の2組は未聴。
 
 二声の「ぬ」で、子音の途中でテンポを倍にする。主旋律はテンポ変更前のピッチを50セント上げ、低声部は母音開始から7.5 msで−65から＋25セントへ動かす。同時編集と各声部から始める順次編集で、一括合成と同じミックスになった。試聴は各声部の単独編集、二声同時編集、主旋律編集後に低声部を加えた変更の計4組。歌い方の指定が異なり、エンジンの優劣は評価しない。比較名を明示した場合は低声部でもその名前を保存する。
 
@@ -465,6 +483,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Sum rational time from the score origin and round once per endpoint. Rounding each half of the slowing nasal separately adds one frame to each voice. The table shows PCM pitch minus glottal phase pitch at the slowdown. Weak windows have no estimate. The check also covers pitch interpolation on the accelerating vowel. Two level-matched pairs compare nasal correction off and on for the same score, lead and duet, still unrated.
+
 Tempo doubles during both consonants. Raise the lead bend by 50 cents before the change and bend the lower voice from −65 to +25 cents over the first 7.5 ms of the vowel. Simultaneous edits and both edit orders matched a fresh mix. Four unrated pairs compare each solo edit, both together and the added lower edit after the lead. They compare phrasing choices, not engines. Explicit trial names now survive lower-stem export.
 
 Only pitch curves change. When H2 falls through 1740 Hz, departure weighting reaches full strength at 110 Hz above resonance instead of 300 Hz. The table compares seven raw PCM estimates against glottal phase, off → on. Both non-crossing lead stems were byte-identical across settings. The 81.5 → 76 incremental mix matched a fresh render. Four pairs in nasal-interval/compare.html remain unrated.
@@ -547,6 +567,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Se suma el tiempo en fracciones desde el inicio y se redondea una vez por posición. Redondear por separado los tramos de la nasal añade una muestra en cada voz. La tabla muestra la diferencia entre la altura del PCM y la fase glótica al bajar el tempo. Weak indica una ventana sin estimación. Se comprobó la interpolación al acelerar en la vocal. Dos pares de la misma canción, voz principal y dúo, con y sin ajuste nasal, aún sin evaluar.
+
 El tempo se duplica durante ambas consonantes. Se sube 50 cents la curva principal antes del cambio. La voz grave pasa de −65 a +25 cents en los primeros 7,5 ms de la vocal. La edición simultánea y ambos órdenes de edición dieron la misma mezcla que la síntesis completa. Cuatro pares sin evaluar comparan cada voz, ambas y el cambio grave tras editar la principal. Se compara el fraseo. La voz grave conserva el nombre de prueba explícito.
 
 Solo cambian las curvas de altura. Si H2 cruza 1740 Hz al bajar, el ajuste inicial alcanza el máximo a 110 Hz sobre la resonancia, antes a 300 Hz. Se comparan siete estimaciones del PCM con la fase glótica, sin y con ajuste. Sin cruce, el PCM de la voz principal fue idéntico. La mezcla incremental de 81.5 → 76 coincidió con la completa. Cuatro pares en nasal-interval/compare.html sin evaluar.
@@ -628,6 +650,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+从起点累加有理数时间，每个端点只舍入一次。若分别舍入减速前后的鼻音时长，两个声部都会多出一帧。表中为减速点 PCM 估计音高减去声门相位音高。weak 表示无法估计周期。也核对了元音再加速时的音高插值。相同歌曲开关鼻音补偿的主唱和二重唱两组等音量样本尚未听评。
 
 两声部的辅音中途速度翻倍。主唱在变速前提高 50 音分，低声部在元音开始后 7.5 ms 内从 −65 变至 +25 音分。同时修改和两种先后顺序都与完整合成的混音一致。四组未听评的样本比较两个独唱、双声部同时修改和修改主唱后再修改低声部的乐句处理。低声部保留显式指定的试验名称。
 
