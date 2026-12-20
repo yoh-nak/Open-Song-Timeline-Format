@@ -1,4 +1,12 @@
 {
+  "singingNuRelease": {
+    "branch": "develop",
+    "verifiedSource": "55cc43f77c070b22169733f300bb9d8d6999270b",
+    "scope": "examples/sdk/offline-singing/continuous.py --nu-release with --nasal-n-support, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_mu_release.py render_pairs and verify with nasal n. Low 71 to 64 RMS step reduced, 60 to 64 unchanged. Lead reused, partial low stem and mix matched fresh. Split at 159240 matched whole. CLI guard, 100 isolated release probes, 60 prior m controls and two prior mu excerpt checks.",
+    "limits": "Four unrated pairs. No human listening, external DAW or realtime verification. High descending onset experiment excluded from implementation. E: staging against da14ceafa due to full C: drive.",
+    "next": "Test upper nasal pole tracking across wide descending intervals at both sides of a checkpoint."
+  },
   "singingMuRelease": {
     "branch": "develop",
     "verifiedSource": "aa4930546bd38220175b0c4f0d509c32f3c9e00c",

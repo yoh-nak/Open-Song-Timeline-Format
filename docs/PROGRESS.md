@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 55cc43f77 · 下行時の「ぬ」の音量変化
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。/n/ の区間波形100件に補正を単独適用し29件で段差縮小、71件不変。2声全体で低声部の MIDI 71→64 は6.17→4.45、5.92→3.99 dB。上行60→64、主旋律、母音は不変。差分合成と分割再開を照合。前版の /m/ 人工信号60件と保存済み「む」2件も一致。比較4組未聴。C空き不足でEを使用。別途、高い /n/ の MIDI 87→76 の入りで落ち込みを観測。共鳴追従の試作は未採用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mu_release.py NEW_DIR --nasal n` の主旋律を変更し、鼻音前後の再開を比較する。
+
 ### 2026-12-21 · develop · aa4930546 · 下行時の「む」の音量変化
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。既存の /ma/ 処理を直接使うと一部の上行で段差が増えたため、/mu/ と /mɯ/ の急な上昇に限定。前音を半音刻みで±12変えた区間試験100件中30件で段差縮小、70件で波形不変。/ma/ の人工信号30件は前版と一致。低声部の MIDI 68→64 で段差が5.83→4.29、5.40→3.78 dB。主旋律再利用、低声部の差分合成、鼻音途中の分割を照合。4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mu_release.py NEW_DIR` を基に /n/ の上行と下行を比較する。
