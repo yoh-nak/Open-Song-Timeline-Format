@@ -1384,17 +1384,28 @@ def _bend_i_body(audio, offset, start, stop, curve, midi, f1):
         struct.pack_into("<h",audio,2*(offset+k),round(v*10**(depth*w/20)))
 
 
-def _brief_mi_closure(audio, offset, duration, midi, vowel, extend):
+def _brief_mi_closure(audio, offset, duration, midi, vowel, extend, slide=0):
     """Keep both joins intact while softening the core of short upper /m/."""
     ms = RATE//1000
+    # For a glide, use the midpoint in semitones. Above C5 the nasal
+    # resonance already weakens. Ease off rather than deepen that dip.
+    center = midi + slide/200
+    register = _ease((midi-64)/8)
+    if slide:
+        weight = _ease(abs(slide)/200)*_ease((1200-abs(slide))/500)
+        weight *= _ease((min(midi, midi+slide/100)-64)/3)
+        moving = _ease((center-65)/5)*(1-_ease((center-72)/2))
+        moving *= 1 + .8*_ease((72-center)/2)
+        moving += .5*_ease(-slide/200)*_ease(72-center)*_ease((midi-70)/2)
+        register += weight*(moving-register)
     short_i = _ease((90*ms-vowel)/(30*ms))
-    strength = short_i*_ease((midi-64)/8)*_ease((65*ms-duration)/(41*ms))
+    strength = short_i*register*_ease((65*ms-duration)/(41*ms))
     if extend:
         # Use the stronger envelope, never sum the two attenuations.
         medium = _ease((duration-35*ms)/(15*ms))*_ease((90*ms-duration)/(25*ms))
-        medium *= _ease((115*ms-vowel)/(30*ms))*_ease((midi-64)/8)
+        medium *= _ease((115*ms-vowel)/(30*ms))*register
         strength = max(strength, (1.65/3.1)*medium)
-    strength *= _ease((duration-12*ms)/(12*ms))
+    strength = min(1., strength)*_ease((duration-12*ms)/(12*ms))
     if not strength:
         return
     edge = 2*ms
@@ -6098,7 +6109,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and stop == note["startFrame"] == following["startFrame"]
                 and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]):
             _brief_mi_closure(audio, start-origin, stop-start, note["midi"],
-                              following["endFrame"]-stop, caps.get("extendMiClosure"))
+                              following["endFrame"]-stop, caps.get("extendMiClosure"),
+                              history[-1] if approach and caps.get("slideMiClosure") else 0)
         if i_body and curve and caps.get("bendIBody"):
             _bend_i_body(audio, start-origin, start, stop, curve, note["midi"], source[0])
         if brief_repeat:
@@ -6275,6 +6287,8 @@ if __name__ == "__main__":
                         help="retain vocal level across sub-40 ms rests before m or n")
     parser.add_argument("--upper-no", action="store_true",
                         help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
+    parser.add_argument("--slide-mi-closure", action="store_true",
+                        help="adapt connected upper mi closure to pitch movement")
     parser.add_argument("--extend-mi-closure", action="store_true",
                         help="extend upper mi closure to slower connected syllables")
     parser.add_argument("--brief-mi-closure", action="store_true",
@@ -6965,6 +6979,8 @@ if __name__ == "__main__":
         parser.error("--brief-overlap requires --short-vowels")
     if args.upper_no and not (args.upper_o and args.linked_no):
         parser.error("--upper-no requires --upper-o and --linked-no")
+    if args.slide_mi_closure and not (args.extend_mi_closure and args.nasal_slide):
+        parser.error("--slide-mi-closure requires --extend-mi-closure and --nasal-slide")
     if args.extend_mi_closure and not args.brief_mi_closure:
         parser.error("--extend-mi-closure requires --brief-mi-closure")
     if args.brief_mi_closure and not (args.nasal_m and args.nasal_blend):
@@ -7957,6 +7973,8 @@ if __name__ == "__main__":
         ahead = max(caps["timing"]["lookaheadFrames"], RATE*205//1000)
         caps = dict(caps, engineId=caps["engineId"]+"-extendmi/1", extendMiClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=ahead))
+    if args.slide_mi_closure:
+        caps = dict(caps, engineId=caps["engineId"]+"-slidemi/1", slideMiClosure=True)
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
     if args.gap_nasal_power:

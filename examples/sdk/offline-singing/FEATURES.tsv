@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 --slide-mi-closure	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Contrary motion, tempo edits, direct resume and eight unrated pairs	check_repeat_mi.py --step -4 / --step 4
 offline-singing/0.2 --extend-mi-closure	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Slower mi, rest entry, two note edits and four unrated pairs	check_repeat_mi.py --slow
 offline-singing/0.2 --brief-mi-closure	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Connected upper mi, two note edits and four unrated pairs	check_repeat_mi.py
 offline-singing/0.2 --bend-i-body	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Six pitch reversals, repeated short vowels and four unrated pairs	check_bent_i.py
