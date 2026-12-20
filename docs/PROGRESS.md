@@ -19028,3 +19028,7 @@ Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに
 基準 83af5e5f3f92c8f2044ffd0d49b8137ab9dcf484。[再始動の4点計測](../examples/sdk/keys-recovery/README.md#startup) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で --startup 24 試行、再開後 1161120 ステレオフレーム完全一致。通常 12 件は初回通知後まで残量あり。対照 1 件は Start に 33.2404 ms を要し、意図的な待機前から残量 0 で位置は 662 / 1440。別の --observe は通常補充 276 件中 3 件で残量 0、うち 1 件で末尾到達。python -B startup.py、observe.py wake-regression.tsv、unittest 16 件通過。可聴出力と OS 内部の原因は未確認。次は clock_recovery.exe --startup を基準に Start 直後の空き領域への即時補充と初回通知待ちを比較する。
 
 Portable DSP rc.5の例53538717aで48 kHzのWASAPI無音試験を30秒ずつ交互に3組実施。残量ゼロは30 msで3、1、11回、60 msで全て0回。各条件でDSP時間がパケット長を1回超えた。12件通過。
+
+### 2026-12-20 · develop · Keys の初回通知前の補充
+
+基準 ba938b7d3ff0b851e9166442e3881518a9a9f185。[即時補充の比較](../examples/sdk/keys-recovery/README.md#early-refill) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64、MSVC 2022 /O2 で clock_recovery.exe --early を 16 組実行し、再開後 1544320 ステレオフレーム一致。通常の先行補充は 8 回中 1 回。初回補充前に残量 0 の 5 件は遅延対照の初回照会時から空だった。--startup 24 試行は 1158720 フレーム一致。python -B early.py、startup.py startup-regression.tsv、unittest 19 件通過。無音試験で枯渇防止の効果は未確認。既定動作は維持。次は --early の対照をデバイスの進行フレーム数で揃えて比較する。

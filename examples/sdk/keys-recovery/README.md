@@ -344,3 +344,51 @@ flowchart LR
 **Español** · En cada punto se leen en orden el dispositivo, el flujo y la cola. Solo se cuenta el primer cero. La pausa opcional sigue a post. Los 12 reinicios normales conservaron datos hasta la primera notificación. En la prueba 23, tras 33.2404 ms en Start, la cola ya estaba vacía en post con 662 de 1440 fotogramas. En la prueba 13 se vació en before con 1938 de 2880. Coincidieron los 1161120 fotogramas estéreo. En otra prueba continua hubo 3 colas vacías en 276 entregas normales y solo una alcanzó el final enviado. No se determinaron el instante exacto, la causa interna ni los cortes audibles.
 
 **简体中文** · 各点依次读取设备位置、流位置和队列余量，只统计首次为零的时点。人为等待在 post 之后开始。12 次正常重启在首次等待结束时均有余量。第 23 次 Start 耗时 33.2404 毫秒，post 时队列已空，流位置为 662 / 1440 帧。第 13 次在 before 时队列为空，流位置为 1938 / 2880 帧。恢复后的 1161120 个立体声帧完全一致。另一组连续试验中，276 次正常补充有 3 次队列为空，仅 1 次达到已提交末尾。静音观测无法确定精确时刻、系统内部原因或可听中断。
+
+<a id="early-refill"></a>
+## First refill after restart
+
+[16 pairs](early.tsv) · [Analysis](early.py) · [Tests](test_early.py) · [Separate startup regression](startup-regression.tsv)
+
+Use the Windows build and saved fixtures above. Copy early.py to the build directory. Run in cmd.exe. Run the last two commands in the source directory.
+
+```bat
+clock_recovery.exe --early > new-early.tsv
+python -B early.py new-early.tsv
+python -B startup.py startup-regression.tsv
+python -B -m unittest test_timing test_compare test_refill test_refill_cpu test_observe test_startup test_early
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · shared float32 stereo · 48000 Hz · DSP ≤480 frames · 30 ms initial gap request · 4 trials per row
+
+```mermaid
+flowchart LR
+ A[Start returns] --> B[Optional 15 ms delay]
+ B --> C[Check padding]
+ C -->|fill and space available| D[Submit free frames once]
+ C -->|wait or full| E[Wait for notification]
+ D --> E
+ E --> F[Read padding again]
+ F --> G[Refill available space]
+```
+
+|Frames|Delay ms|Policy|Early writes|Empty at check|Empty / all refills|Check to first release µs median / max|
+|---:|---:|---|---:|---:|---:|---:|
+|1440|0|wait|0|0|0 / 390|5239.3 / 11439.8|
+|1440|0|fill|0|0|0 / 391|6788.7 / 7786.1|
+|2880|0|wait|0|0|0 / 379|5904.8 / 10366.7|
+|2880|0|fill|1|0|0 / 384|3372.55 / 7789.6|
+|1440|15|wait|0|2|2 / 385|2288.35 / 5761.7|
+|1440|15|fill|4|3|5 / 383|2559.55 / 3933.8|
+|2880|15|wait|0|0|0 / 364|2320.15 / 3683.4|
+|2880|15|fill|4|0|0 / 368|730.65 / 1047.8|
+
+**日本語**　--early は初回通知を待つ wait と、空きがあれば先に 1 回補充する fill を交互に比較します。満杯なら両方式とも通知を待ちます。届いている通知は消さず、書き込み前に残量を読み直します。check_ns は Start 復帰から残量確認までで、意図的な待機を含みます。release_ns は確認終了から最初の補充完了までです。残量 0 は初回確認と全補充直前を別々に集計し、初回充填と曲末の排出を除きます。
+
+通常時に fill が実際に先行したのは 8 回中 1 回です。初回補充前に残量 0 だった 5 件はすべて遅延対照で、最初の確認時にすでに空でした。32 試行で再開後 1544320 ステレオフレームがメモリ上で完全一致。別に --startup の 24 試行で 1158720 フレームが一致しました。各組の実測待機時間と再開位置には差があり、無音出力の少数試行です。枯渇防止や可聴遅延の改善は未確認のため、既定動作は維持します。
+
+**English** · The paired probe alternates wait and fill. Fill submits free frames once before waiting and rechecks padding on notification. Both wait when full. Release time starts after the check, excluding any requested delay. Only 1 of 8 ordinary fill trials wrote early. All 5 empty first refills were already empty at the delayed check. All 1544320 stereo frames matched in memory, plus 1158720 in a separate startup regression. Separate silent runs with variable actual delays cannot establish dropout prevention or audible latency gains. Defaults stay unchanged.
+
+**Español** · Se alternan wait y fill. Fill cubre el espacio libre una vez antes de esperar y vuelve a consultar la cola al recibir el aviso. Si está llena, ambos esperan. El tiempo hasta la entrega empieza tras la consulta. Solo 1 de 8 pruebas normales con fill anticipó la entrega. En los 5 casos de cola vacía antes de la primera entrega, ya estaba vacía en la consulta retrasada. Coincidieron 1544320 fotogramas estéreo y otros 1158720 en la regresión. Las pruebas silenciosas no demuestran menos cortes ni menor latencia audible. Se conserva la opción predeterminada.
+
+**简体中文** · 交替测试 wait 和 fill。fill 在等待前补充一次空余容量，收到通知后重新查询余量。队列满时两种方式均等待。首次提交耗时从查询结束起算。8 次正常 fill 试验中仅 1 次提前补充。首次补充前队列为空的 5 次均在延迟查询时已经为空。内存中 1544320 个立体声帧完全一致，单独回归试验另有 1158720 帧一致。静音试验不能证明可防止中断或降低可听延迟。默认行为不变。
