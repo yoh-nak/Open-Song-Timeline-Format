@@ -1,4 +1,12 @@
 {
+  "singingSlowMi": {
+    "branch": "develop",
+    "verifiedSource": "261316c6203d6c401e969199b397a39332ebe55d",
+    "scope": "examples/sdk/offline-singing/continuous.py --extend-mi-closure with --brief-mi-closure, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_repeat_mi.py --slow, 100/200/120 BPM, 281880 frames, two profiles. First mi after 100 ms and lower stem unchanged, phase and checkpoints identical, both note edits resumed at 115200 vs fresh, four matched pairs. Nine-tempo suffix probes (36 cases), old 200 BPM lead PCM and checkpoint replay, CLI rejection and 9840-frame minimum lookahead checked.",
+    "limits": "No listening, third-party host or realtime verification. E: staging against 8093b2241 because C: full.",
+    "next": "Test repeated syllables with changing pitches and a tempo boundary inside the consonant."
+  },
   "singingRepeatMi": {
     "branch": "develop",
     "verifiedSource": "cabe13f0cfe8d0b6952d80fbc15d9467124a1f6e",

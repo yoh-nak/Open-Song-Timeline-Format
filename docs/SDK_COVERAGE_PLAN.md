@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · 261316c62 · [Slower connected /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 100 msの休符後、低声部、従来の速い反復を照合。既定音声・SDK・仕様の変更なし。
+
 2026-12-20 · cabe13f0c · [Connected upper /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 2声で音素境界、再開位相、音程編集後の差分合成を検証。既定音声・SDK・仕様の変更なし。
 
 2026-12-20 · e2576438c · [Pitch reversal on /i/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 local level compensation. ベンド編集後の途中合成と反復母音を検証。既定音声・SDK・仕様の変更なし。

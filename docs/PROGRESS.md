@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 261316c62 · 休符後と遅い /mi/ の反復
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で100 ms休符後の最初の音と低声部を保持。100 BPMのCompactで2、3回目の母音と子音の中央の差は −0.61→+0.98、−0.56→+1.03 dB。Windows Python 3.12.14で2設定の位相とノート編集後の差分合成、従来の200 BPM主旋律の再現、75〜250 BPMの36区間条件を確認。匿名比較4組は聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_repeat_mi.py NEW_DIR --slow` を基に、子音途中のテンポ変更と音程移行を組み合わせる。
+
 ### 2026-12-20 · develop · cabe13f0c · 短い /mi/ の反復
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の主旋律で短い /i/ に先行する /m/ の中央を減衰。Windows Python 3.12.14。200 BPM の Compact で母音と子音の中央の差は −1.31→+1.61、−1.32→+1.60 dB。2設定で対象外と低声部の波形、位相、途中再開、ノート編集後の全体合成との一致を確認。先読み下限を155 msに設定し、検証時の設定との一致を再確認。別途5テンポの区間試験で100 BPMのCompactは約−0.8 dB。匿名比較4組の聴感未評価。Cドライブ満杯のためEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_repeat_mi.py NEW_DIR` を基に遅い反復と休符後を比較する。
