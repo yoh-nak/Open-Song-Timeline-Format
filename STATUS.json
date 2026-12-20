@@ -1,4 +1,12 @@
 {
+  "singingMuPole": {
+    "branch": "develop",
+    "verifiedSource": "bdffc6031a8ac62ed29384846b2838b652119cf4",
+    "scope": "examples/sdk/offline-singing/continuous.py --mu-pole with --m-closure, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_mu_pole.py render_pairs and verify. Two settings, mapped and native vowels. 275 Hz low partial unchanged, H4/F0 up 2.52 dB. Lead PCM and checkpoints unchanged, both edited duets matched fresh, split resumes at 158280 matched whole. CLI dependency rejection and 168 synthetic probes.",
+    "limits": "Four unrated pairs. No human listening, third-party DAW or realtime verification. E: staging against cdf68fd61 due to full C: drive.",
+    "next": "Test low nasal resonance under falling and rising approaches across note intervals and check consonant level continuity."
+  },
   "singingNasalEdit": {
     "branch": "develop",
     "verifiedSource": "37f15d378435b4078ae102f514aa644d9dde09a0",

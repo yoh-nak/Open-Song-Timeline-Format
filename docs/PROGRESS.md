@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · bdffc6031 · 低声部の「む」の響き
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定で /m/ の10〜30 msの推定基音は275 Hz、基音に対する第4倍音が2.52 dB増加。鼻音全体の音量変化は0.001 dB未満。主旋律・母音・再開状態は不変。「ぬ」からの差分合成と鼻音途中の分割を照合。人工信号168条件で47件変化、最大音量差0.00144 dB。試聴4組は未評価。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mu_pole.py NEW_DIR` を基に上行・下行時の響きと音量の連続性を照合する。
+
 ### 2026-12-21 · develop · 37f15d378 · ぬとむの聞き分け、差分合成と取り消し
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。子音開始の1137〜1146フレーム前から波形に差が生じた。2設定の編集・取り消しで8声部分と4ミックスが新規合成と一致。古い母音状態の混入8件を拒否。母音だけの再開4件も一致。聞き取り集計はメモリー内の模擬回答と空欄で検査。実回答・評点なし。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_edit.py NEW_DIR` の鼻音区間のスペクトルと母音への音量差を比較する。
