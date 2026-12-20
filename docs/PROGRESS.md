@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 9ca718e46 · 子音の長さと音程移行の長さを分離
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。旧版は90 ms超で補正が無効。下降終了に合わせ、35〜40 msで徐々に有効化。90.625 msと100 msでPCM推定音高と位相の最大差は補正オフ→オンで33.38→13.94、32.43→17.56セント。下降終了と母音開始の分割を照合。タイミング編集時は主旋律全体合成・低声部再利用。4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_rate.py NEW_DIR` の子音を短縮し、周期の弱い区間を人工信号と比較する。
+
 ### 2026-12-21 · develop · 9e2929dde · 下降時に鼻音の共鳴が残る時間を短縮
 
 [測定・試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。159120フレームの12 ms窓で人工信号−1.08、補正前+56.72、補正後−0.98セント。初案は16 ms窓で推定保留となり、基音を補って再測定。20 msは前後とも推定保留。鼻音12窓の絶対差最大56.72→23.53、中央値8.52→6.64セント。6〜12半音の区間試験7条件で最大値と中央値が縮小。上行と低声部の波形不変、差分・分割合成一致。試聴2組は未評価。C容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_back_crossing.py NEW_DIR` の子音長と下降速度を変えて調べる。

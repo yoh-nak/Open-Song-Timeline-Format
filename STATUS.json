@@ -1,4 +1,12 @@
 {
+  "singingNasalRate": {
+    "branch": "develop",
+    "verifiedSource": "9ca718e469e1535bd081bb0f81ed56e6fada4f07",
+    "scope": "examples/sdk/offline-singing/continuous.py --back-crossing engine suffix -backcrossing2/1 and check_nasal_rate.py, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 render_pairs and verify. Compact-unrounded, 90, 90.625 and 100 ms nasal, 18 PCM estimates per glide. Split starts including end of glide and beginning of vowel matched fresh. A one-tick timing edit rerendered the lead fully and reused the lower stem. Compared one-sample boundaries with prior code and probed the 35 to 40 ms ramp.",
+    "limits": "Four unrated pairs. No human listening, external DAW or realtime verification. E: staging against 78f2b5f24 due to full C: drive.",
+    "next": "Investigate weak periodicity during short glides and compare the estimates with a synthetic descent of the same duration."
+  },
   "singingBackCrossing": {
     "branch": "develop",
     "verifiedSource": "9e2929dde3648947ac6b20fd04b0512339e834d9",
