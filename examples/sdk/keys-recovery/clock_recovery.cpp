@@ -84,9 +84,75 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
     return 1;
 }
 
+enum class Refill { off, normal, delayed };
+
+// After the initial seek, preserve every song frame even if the queue empties again.
+// No logging, comparison or allocation in the running stream.
+static int continuous(T& player, const std::vector<float>& reference, IAudioClient* client,
+                      IAudioRenderClient* sink, IAudioClock* stream, HANDLE ready,
+                      UINT32 capacity, UINT64 frequency, DWORD waitMs, Refill mode) {
+    struct Packet { UINT64 at; UINT32 queued, count, delay; long long ns; };
+    const auto resume=player.position();
+    std::vector<float> left(frames),right(frames);
+    std::vector<Packet> packets(frames-resume);
+    std::size_t used=0;
+    auto submit=[&](UINT32 queued,UINT32 delay) {
+        const auto start=Clock::now();
+        const auto at=player.position();
+        const auto count=static_cast<UINT32>(std::min<UINT64>(capacity-queued,frames-at));
+        CHECK(count && used<packets.size());
+        while (player.position()<at+count) {
+            const auto pos=player.position();
+            const auto n=std::min<UINT64>(block,at+count-pos);
+            CHECK(player.render(pos,left.data()+pos,right.data()+pos,n)==R::ok);
+        }
+        CHECK(prime(sink,count)==0);
+        const auto ns=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-start);
+        packets[used++]={at,queued,count,delay,ns.count()};
+        return 0;
+    };
+    CHECK(submit(0,0)==0);
+    CHECK(ResetEvent(ready));
+    CHECK(client->Start()==S_OK);
+    const auto deadline=Clock::now()+std::chrono::seconds(5);
+    const UINT64 end=(frames-resume)*(frequency/rate);
+    bool injected=false;
+    for (;;) {
+        CHECK(Clock::now()<deadline && WaitForSingleObject(ready,1000)==WAIT_OBJECT_0);
+        UINT32 delay=0;
+        if (mode==Refill::delayed && !injected && player.position()>=resume+9600 &&
+            player.position()<frames) {
+            delay=90;
+            Sleep(delay);
+            injected=true;
+        }
+        UINT32 queued=0;
+        CHECK(client->GetCurrentPadding(&queued)==S_OK && queued<=capacity);
+        if (player.position()==frames) {
+            UINT64 position=0;
+            CHECK(stream->GetPosition(&position,nullptr)==S_OK && position<=end);
+            if (!queued && position==end) break;
+        } else if (queued<capacity) {
+            CHECK(submit(queued,delay)==0);
+        } else CHECK(!delay);
+    }
+    CHECK(client->Stop()==S_OK);
+    CHECK(used>1 && injected==(mode==Refill::delayed));
+    for (auto i=resume;i<frames;++i)
+        CHECK(left[i]==reference[2*i] && right[i]==reference[2*i+1]);
+    for (std::size_t i=0;i<used;++i) {
+        const auto& p=packets[i];
+        std::cout<<waitMs<<'\t'<<(injected ? "delayed" : "normal")<<'\t'<<capacity
+                 <<'\t'<<i<<'\t'<<p.at<<'\t'<<p.queued<<'\t'<<p.count<<'\t'<<p.delay
+                 <<'\t'<<p.ns<<'\n';
+    }
+    return 0;
+}
+
 static int trial(IMMDevice* endpoint, const KeysHost& prepared,
                  const std::vector<T::Message>& events, const std::vector<float>& reference,
-                 DWORD waitMs, bool timing, bool compare, bool eventDriven) {
+                 DWORD waitMs, bool timing, bool compare, bool eventDriven,
+                 Refill refill=Refill::off, int periods=3) {
     std::unique_ptr<void,decltype(&CloseHandle)> ready(
         eventDriven ? CreateEventW(nullptr,FALSE,FALSE,nullptr) : nullptr,CloseHandle);
     CHECK(!eventDriven || ready);
@@ -105,7 +171,7 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     REFERENCE_TIME period=0;
     CHECK(client->GetDevicePeriod(&period,nullptr)==S_OK);
     const DWORD flags=eventDriven ? AUDCLNT_STREAMFLAGS_EVENTCALLBACK : 0;
-    CHECK(client->Initialize(AUDCLNT_SHAREMODE_SHARED,flags,3*period,0,raw,nullptr)==S_OK);
+    CHECK(client->Initialize(AUDCLNT_SHAREMODE_SHARED,flags,periods*period,0,raw,nullptr)==S_OK);
     if (ready) CHECK(client->SetEventHandle(ready.get())==S_OK);
     UINT32 capacity=0;
     UINT64 frequency=0;
@@ -141,6 +207,9 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     CHECK(client->Reset()==S_OK);
     UINT64 reset=0;
     CHECK(stream->GetPosition(&reset,nullptr)==S_OK && reset==0);
+    if (refill!=Refill::off)
+        return continuous(player,reference,client.Get(),sink.Get(),stream.Get(),ready.get(),
+                          capacity,frequency,waitMs,refill);
     CHECK(compareUntil(player,reference,resume+capacity)==0);
     CHECK(prime(sink.Get(),capacity)==0);
     CHECK(drain(client.Get(),stream.Get(),endTicks,restart,ready.get())==0);
@@ -167,7 +236,7 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     return 0;
 }
 
-static int run(bool timing, bool compare) {
+static int run(bool timing, bool compare, int refillPeriods) {
     UINT64 pos=0;
     CHECK(!target(5,5,pos) && !target(5,4,pos) && !target(5,6+T::maxGap,pos) && pos==0);
     CHECK(target(5,5+T::maxGap,pos) && pos==anchor+T::maxGap);
@@ -180,6 +249,14 @@ static int run(bool timing, bool compare) {
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
+    if (refillPeriods) {
+        std::cout<<"wait_ms\tmode\tcapacity\tpacket\tat\tqueued\tcount\tdelay_ms\tsubmit_ns\n";
+        for (DWORD ms : {30,60,90})
+            for (auto mode : {Refill::normal,Refill::delayed})
+                CHECK(trial(endpoint.Get(),prepared,events,reference,ms,false,false,true,
+                            mode,refillPeriods)==0);
+        return 0;
+    }
     if (timing) {
         std::cout<<"wait_ms\tcapacity\tfirst\tlast\tresume\tempty_us\tdetect_us\tbegin_us"
                    "\trecovered_us\tstart_us\tstarted_us\tprogress_us\tcomplete_us";
@@ -197,9 +274,11 @@ static int run(bool timing, bool compare) {
 
 int main(int argc,char** argv) {
     const bool compare=argc==2 && std::string(argv[1])=="--compare";
-    CHECK(argc==1 || compare || (argc==2 && std::string(argv[1])=="--timing"));
+    const int periods=argc==2 && std::string(argv[1])=="--refill" ? 3 :
+                      argc==2 && std::string(argv[1])=="--refill-wide" ? 6 : 0;
+    CHECK(argc==1 || compare || periods || (argc==2 && std::string(argv[1])=="--timing"));
     CHECK(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
-    const int result=run(argc==2,compare);
+    const int result=run(argc==2,compare,periods);
     CoUninitialize();
     return result;
 }

@@ -167,3 +167,47 @@ Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · shared float32 stereo · 
 **Español** · Se alternó el orden de los dos métodos por ciclo de 30, 60 y 90 ms en la misma salida. Se borran avisos anteriores y se comprueban la cola y la posición. Se rechazan pares incompletos o sin avisos. Con 30 pruebas por método, p99 por rango más próximo coincide con el máximo. G–H fue menor con avisos en 24 pares y la mediana de las diferencias fue −9.428 ms. La primera posición fue menor en 28 pares. Los intervalos variaron. Coincidieron exactamente 1403040 y 1406400 fotogramas estéreo desde sus respectivas posiciones. La prueba silenciosa no verifica la latencia audible ni los plazos.
 
 **简体中文** · 在同一设备上按 30、60、90 毫秒配对测试，每轮交换顺序。清除旧通知，收到事件后检查队列和位置。缺少通知或配对不完整时拒绝统计。每种方式 30 次，最近秩法 p99 等于最大值。事件方式在 24 组中 G–H 更短，配对差的中位数为 −9.428 毫秒，28 组首次观测的位置更靠前。实际间隔不同。轮询和事件方式分别从各自恢复位置比较了 1403040 和 1406400 个立体声帧，均完全一致。静音测试未验证实际发声延迟或实时期限。
+
+<a id="continuous-refill"></a>
+## Continuous event-driven refill
+
+[Analysis](refill.py) · [Tests](test_refill.py) · 1440 [A](refill-1440-a.tsv) [B](refill-1440-b.tsv) · 2880 [A](refill-2880-a.tsv) [B](refill-2880-b.tsv)
+
+After building clock_recovery.exe and running save_host.exe as above, copy refill.py into the build directory. Run in cmd.exe. Use the source directory for the final command.
+
+```bat
+clock_recovery.exe --refill > small-a.tsv
+clock_recovery.exe --refill-wide > large-a.tsv
+clock_recovery.exe --refill > small-b.tsv
+clock_recovery.exe --refill-wide > large-b.tsv
+python -B refill.py small-a.tsv large-a.tsv small-b.tsv large-b.tsv
+python -B -m unittest test_timing test_compare test_refill
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · shared WASAPI float32 stereo · 48000 Hz · DSP ≤480 frames · 30/60/90 ms × 2 per row
+
+```mermaid
+flowchart LR
+ A[Recover and prefill] --> B[Start]
+ B --> C[Wait for event]
+ C --> D[Read padding]
+ D --> E[Render next frames and submit silence]
+ E --> C
+ D --> F[Queue empty and stream at song end]
+ F --> G[Stop and compare stereo samples]
+```
+
+|Queue frames|Extra stall ms|Refills|Empty before refill|Median µs|p99 µs|Max µs|Stereo frames checked|
+|---:|---:|---:|---:|---:|---:|---:|---:|
+|1440|0|566|2|144.75|1422.2|7383.8|280800|
+|1440|90|562|6|137.9|1062.8|3277.8|281760|
+|2880|0|551|0|139.2|1701.5|8995.6|280800|
+|2880|90|520|6|137.1|2928.5|8672.8|280320|
+
+**日本語**　デバイス時計で一度だけ演奏位置を合わせ、再始動後は通知ごとに空き容量まで補充します。残量が再び 0 でも次の未送信フレームから続けます。対照では再開から 9600 フレーム以上を送った後の最初の通知で 90 ms 待ち、12 回すべてで残量 0 を確認しました。初回充填と曲末の排出を除き、描画開始から無音パケット解放までの経過時間を集計しました。通知待ちと意図的な待機は含みません。p99 は最近順位法です。全 24 試行でストリーム末尾を確認し、停止後に左右 1123680 フレームをメモリ上で照合しました。許容差と最大絶対誤差は 0 です。容量を 30 ms から 60 ms に増やすと先読み量も増えます。残量の観測だけでは実際の音切れや再生遅延、処理期限への適合は判定できません。
+
+**English** · Seek once using the device clock. Refill on events without skipping song frames on subsequent empty queues. The control stalls 90 ms at the first event after submitting at least 9600 frames. All 12 controls saw zero padding. Elapsed render-through-silent-release times exclude prefill, final drain and waiting. p99 uses nearest rank. All 24 trials reached stream end and matched 1123680 stereo frames exactly in memory. Doubling queue capacity from 30 to 60 ms increases lookahead. Padding observations cannot establish audible dropouts, latency or deadline compliance.
+
+**Español** · Tras ajustar la posición una vez con el reloj del dispositivo, se rellena la cola con cada aviso sin saltar fotogramas si vuelve a vaciarse. Los 12 controles esperaron 90 ms tras enviar al menos 9600 fotogramas y observaron una cola vacía. El tiempo desde la síntesis hasta la entrega silenciosa excluye la precarga, el vaciado final y las esperas. p99 usa el rango más próximo. Las 24 pruebas alcanzaron el final y coincidieron exactamente 1123680 fotogramas estéreo en memoria. Pasar de 30 a 60 ms aumenta la anticipación. No se verificaron cortes audibles, latencia ni plazos.
+
+**简体中文** · 按设备时钟定位一次，随后按事件补充队列。再次空队列时不跳过曲目帧。发送至少 9600 帧后，在首次通知时等待 90 毫秒，12 次对照均观测到空队列。从渲染到提交静音包的耗时不含预填、最终排空及等待。p99 使用最近秩法。24 次试验均到达流末尾，内存中 1123680 个立体声帧完全一致。容量从 30 增至 60 毫秒会增加预读量。未验证可听中断、实际延迟或实时期限。

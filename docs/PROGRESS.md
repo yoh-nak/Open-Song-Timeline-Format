@@ -18972,3 +18972,7 @@ Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケ
 エフェクト用ホストe5b043871で原音の位置を固定して3回供給を止め、6000フレームのステレオエコーを保持した。48 kHzで全240000フレームとメーターの読取494件が一致した。履歴を消したオフライン対照6件で差を検出した。デバイス出力は無音。
 
 エフェクト用ホスト0433b4d68で48 kHzの3回の位置移動に伴う16800フレームを内部処理した。ステレオ全240000フレームとラウドネス履歴が一致した。別のキュー枯渇2回では位置を飛ばさなかった。記録の検査6件が通過した。WASAPI出力は無音。
+
+### 2026-12-20 · develop · Keys 再始動後の連続補充
+
+基準 6a9bb00f4bd5eb24bddcb85ae1c5ebc13f0c04a1。[計測例と全パケット](../examples/sdk/keys-recovery/README.md#continuous-refill) を追加。公開 0.26.0-rc.1 の ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2、48 kHz で clock_recovery.exe --refill と --refill-wide を各 2 回実行。全 24 試行で再開後 1123680 ステレオフレームが一致。通常時の補充前残量 0 は 1440 で 2/566、2880 で 0/551。遅延対照 12 回すべてで残量 0 を観測。--compare の 30 組を再実行。python -B refill.py と python -B -m unittest test_timing test_compare test_refill の 8 件合格。無音試験で可聴出力や期限適合は未確認。次は --refill の補充ごとに通知遅れとスレッド CPU 時間を分離する。
