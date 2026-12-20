@@ -1583,6 +1583,28 @@ def _brief_mi_closure(audio, offset, duration, midi, vowel, extend, slide=0):
         struct.pack_into("<h",audio,at,round(value*10**(-3.1*strength*w/20)))
 
 
+def _upper_mi_body(audio, start, duration, midi, weight):
+    """Support a weak high nasal while leaving its release and the vowel alone."""
+    ms = RATE//1000
+    weight *= _ease((midi-71)/4)*_ease((85-midi)/4)
+    weight *= _ease((duration-45*ms)/(10*ms))
+    if weight <= 0:
+        return
+    span = min(duration-2*ms, 56*ms)
+    x = struct.unpack_from(f"<{span}h", audio, 2*start)
+    rms = math.sqrt(sum(v*v for v in x[10*ms:25*ms])/(15*ms))
+    if rms < 100:
+        return
+    # Keep the consonant below the vowel. Never normalize a silent attack.
+    deficit = 20*math.log10(3276.8/rms)
+    lift = min(weight*min(3., deficit), 20*math.log10(32767/max(map(abs,x))))
+    if lift <= 0:
+        return
+    for i,value in enumerate(x):
+        envelope = _ease((i-3*ms)/(9*ms))*_ease((span-i)/(span-22*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*envelope/20)))
+
+
 def _recover_mi(audio, start, duration, attenuation, rest_weight):
     """Soften steep rises without reading across the /m/ boundary."""
     ms = RATE//1000
@@ -6848,6 +6870,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             amount *= _ease((90*ms-(stop-start))/(25*ms))
             if amount:
                 _recover_mi(audio, start-origin, stop-start, 2.*amount*pickup_mi, 0.)
+                if caps.get("upperMiBody"):
+                    _upper_mi_body(audio, start-origin, stop-start, note["midi"], amount*pickup_mi)
         if (caps.get("briefMiClosure") and entry_gain > 0 and nasal_mix and opening
                 and symbol == "m" and next_symbol == "i" and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
@@ -7380,6 +7404,8 @@ if __name__ == "__main__":
                         help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
+    parser.add_argument("--upper-mi-body", action="store_true",
+                        help="support weak high /m/ before /i/ after a rest")
     parser.add_argument("--smooth-pickup-mi", action="store_true",
                         help="fade in rested /mi/ support across 75 to 100 ms of silence")
     parser.add_argument("--pickup-mi", action="store_true",
@@ -7601,6 +7627,8 @@ if __name__ == "__main__":
         parser.error("--rest-close-tail requires --medium-breath-tail and --close-support")
     if args.medium_breath_tail and not args.breath_tail:
         parser.error("--medium-breath-tail requires --breath-tail")
+    if args.upper_mi_body and not args.smooth_pickup_mi:
+        parser.error("--upper-mi-body requires --smooth-pickup-mi")
     if args.smooth_pickup_mi and not args.pickup_mi:
         parser.error("--smooth-pickup-mi requires --pickup-mi")
     if args.pickup_mi and not (args.rest_entry and args.nasal_m and args.nasal_blend):
@@ -8999,6 +9027,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-pickupmi/1", pickupMi=True)
     if args.smooth_pickup_mi:
         caps = dict(caps, engineId=caps["engineId"]+"-smoothpickupmi/1", smoothPickupMi=True)
+    if args.upper_mi_body:
+        caps = dict(caps, engineId=caps["engineId"]+"-uppermibody/1", upperMiBody=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
