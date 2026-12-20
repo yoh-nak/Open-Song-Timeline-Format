@@ -16,13 +16,14 @@ def check(root, package, pin):
     plan = json.loads((HERE/"transport.json").read_bytes())
     normal = ("extended","compact")
 
-    def run(name, spans, fade=0, cast=normal, python=None):
+    def run(name, spans, fade=0, cast=normal, python=None, adaptive=False):
         data = dict(plan,spans=spans)
         src, dest = root/(name+".json"), root/name
         src.write_text(json.dumps(data),encoding="utf8")
         subprocess.run(["node",HERE/"transport.mjs",package,pin,src,dest,*cast,"allow-approximation",
-                        str(fade),*([python] if python else [])],check=True)
+                        str(fade),*(["--adaptive"] if adaptive else []),*([python] if python else [])],check=True)
         report = json.loads((dest/"transport.json").read_bytes())
+        assert report.get("fadeMode") == ("adaptive" if adaptive else None)
         assert report["packageSha256"] == pin and report["planSha256"] == digest(src.read_bytes())
         size = sum(b-a for a,b in spans)
         assert report["output"]["frameCount"] == size
@@ -70,9 +71,12 @@ def check(root, package, pin):
         assert all(x==y for i,(x,y) in enumerate(zip(before,after)) if i not in affected)
     merged = [[spans[0][0],spans[2][1]],*spans[3:]]
     assert run("merged",merged,96)[0] == faded
+    from check_adaptive import compare
+    compare(run,spans,merged,raw,faded)
     short = [[103188,103193],[112823,112826],[103188,103189]]
     _,tiny = run("tiny",short,96)
     assert [v.get("fadeFramesPerSide") for v in tiny] == [None,1,0]
+    assert run("tiny-auto",short,96,adaptive=True)[1] == tiny
     run("swapped",[[103188,111003],[112823,125000],[103188,111003]],cast=normal[::-1],python=sys.executable)
     for changes in (dict(rateHz=44100),dict(spans=[]),dict(spans=[[1,1]]),
                     dict(spans=[[0,800000],[0,800000]]),dict(spans=[[1,2]]*33)):
