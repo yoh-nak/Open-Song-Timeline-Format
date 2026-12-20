@@ -67,3 +67,4 @@ offline-singing/0.2 --linked-s-release v2	Reference example	continuous.py CLI, n
 offline-singing/0.2 --brief-s-join	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Six tempo settings, two voices, checkpoint and pitch edits, ten unrated pairs	check_brief_s_join.py
 offline-singing/0.2 --s-voicing-ease	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Six tempos, singer routing, missing IPA, split and pitch edits, twelve unrated pairs	check_s_voicing.py
 offline-singing/0.2 --s-cycle-rise	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Five pitches, forty synthetic phases, split and pitch edits, ten unrated pairs	check_s_cycle.py
+offline-singing/0.2 --s-cycle-bend	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Seven linear curves, absent control, split and pitch edits, ten unrated pairs	check_s_bend.py

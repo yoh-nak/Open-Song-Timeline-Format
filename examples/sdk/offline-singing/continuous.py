@@ -1876,7 +1876,7 @@ def _balance_s_attack(audio, start, duration, weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*w/20)))
 
 
-def _ease_s_voicing(audio, start, duration, friction, period=None):
+def _ease_s_voicing(audio, start, duration, friction, period=None, cycle_end=None):
     """Redistribute a steep first pulse after a short /s/ without moving it."""
     ms = RATE//1000
     room = _ease((duration-12*ms)/(8*ms))*_ease((friction-6*ms)/(2*ms))
@@ -1893,15 +1893,24 @@ def _ease_s_voicing(audio, start, duration, friction, period=None):
     blend = target = 0.
     if period:
         # Use a pitch-relative window only where a 3 ms block misses
-        # part of the opening cycle. Leave bends to the fixed-window path.
+        # part of the opening cycle. Bends may have unequal periods.
+        end = cycle_end if cycle_end is not None else 2*period
         blend = _ease((period-3*ms)/ms)*_ease((7*ms-period)/ms)
-        blend *= _ease((duration-2*period)/(4*ms))
+        blend *= _ease((duration-end)/(4*ms))
+        if cycle_end is not None:
+            second_period = end-period
+            blend = min(blend,_ease((second_period-3*ms)/ms)*_ease((7*ms-second_period)/ms))
         if blend:
-            cycles = struct.unpack_from(f"<{2*period}h",audio,2*start)
+            cycles = struct.unpack_from(f"<{end}h",audio,2*start)
             first = sum(v*v for v in cycles[:period])
             second = sum(v*v for v in cycles[period:])
+            if cycle_end is not None:
+                second = second*period/(end-period)
             if first>=period*100**2 and second>first:
                 target = room*min(3.,max(0.,10*math.log10(second/first)-8.))
+    # When the next pulse changes width, carry a little more of the
+    # displaced energy into the first pulse, bounded for large bends.
+    stretch = min(.1,abs(cycle_end/period-2)) if cycle_end and period else 0.
     if not (depth or target):
         return
     peak = min(32767,max(map(abs,x)))
@@ -1912,7 +1921,7 @@ def _ease_s_voicing(audio, start, duration, friction, period=None):
         trim = _ease((i-3*ms)/ms)*_ease((6*ms-i)/(2*ms))
         # Removing the old trim alone can steepen the first 3 ms step.
         # Distribute part of its level change over the earlier samples.
-        weight = depth*((1.+.35*blend)*lift-.45*(1.-blend)*trim)
+        weight = depth*((1.+(.35+stretch)*blend)*lift-.45*(1.-blend)*trim)
         if target:
             broad = _ease(i/ms)*_ease((min(period,6*ms)-i)/(2*ms))
             weight = max(weight,blend*target*broad)
@@ -4953,6 +4962,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 wide_u = (ua,ub,uc)
                 u_balance = [] if caps.get("shortUBalance") else None
                 uy1,uy2 = y1,y2
+        track_attack = (caps.get("sCycleBend") and curve is not None
+                        and symbol=="a" and attack and breath)
+        turns = 0.
+        first_end = second_end = None
         for frame in range(start, stop + (tail if stop == end else 0)):
             if tap_from and contact_start-closing_span <= frame < contact_start:
                 # Close once, ending at tongue contact rather than at the IPA onset.
@@ -5080,6 +5093,18 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         tracking = _ease((ceiling+85-hz)/50.)
                         detail *= 1+.30*_ease(weight*extension/85.)*tracking
             step = hz / RATE
+            # Integrate the same phase increments as the oscillator. No
+            # checkpoint state is needed because resumes start at a phone.
+            if track_attack and frame < stop:
+                turns += step
+                elapsed = frame-start+1
+                if first_end is None and turns>=1:
+                    first_end = elapsed-int(turns-1>step/2)
+                if turns>=2:
+                    second_end = elapsed-int(turns-2>step/2)
+                    track_attack = False
+                elif elapsed>=RATE*14//1000:
+                    track_attack = False
             if back_in and frame-start <= .025*RATE:
                 a, b, c = _back_pole(source, hz, frame-start)
             if count_cycles and frame < stop:
@@ -6218,7 +6243,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 period = None
                 if caps.get("sCycleRise") and curve is None:
                     period = round(RATE/(440*2**((note["midi"]-69)/12)))
-                _ease_s_voicing(audio,start-origin,stop-start,history[0],period)
+                elif second_end is not None:
+                    period = first_end
+                _ease_s_voicing(audio,start-origin,stop-start,history[0],period,second_end)
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -6498,6 +6525,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--s-cycle-bend", action="store_true",
+                        help="track the first two pitch cycles of bent /a/ with --s-cycle-rise")
     parser.add_argument("--s-cycle-rise", action="store_true",
                         help="use nominal pitch periods for low straight /a/ entries with --s-voicing-ease")
     parser.add_argument("--s-voicing-ease", action="store_true",
@@ -7438,6 +7467,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.s_cycle_bend and not args.s_cycle_rise:
+        parser.error("--s-cycle-bend requires --s-cycle-rise")
     if args.s_cycle_rise and not args.s_voicing_ease:
         parser.error("--s-cycle-rise requires --s-voicing-ease")
     if args.s_voicing_ease and not args.s_rise_control:
@@ -8346,6 +8377,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-shortures/1", shortUResonance=True)
     if args.short_u_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-shortubalance/1", shortUBalance=True)
+    if args.s_cycle_bend:
+        caps = dict(caps, engineId=caps["engineId"]+"-scyclebend/1", sCycleBend=True)
     if args.s_cycle_rise:
         caps = dict(caps, engineId=caps["engineId"]+"-scyclerise/1", sCycleRise=True)
     if args.s_voicing_ease:
