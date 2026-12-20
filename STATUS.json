@@ -1,4 +1,12 @@
 {
+  "singingSCycleBend": {
+    "branch": "develop",
+    "verifiedSource": "af1bb82ab631b6b11d796bee64a607378aa84957",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-cycle-bend and check_s_bend.py, optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. Seven linear curves from 0, +/-1, +/-100 and +/-300 cents to zero in 15 ms at MIDI 55. Independent cycle boundaries, two gate sweeps, flat vs absent, full and split parity at both extremes. Ten matched pairs checked.",
+    "limits": "Flat and absent are distinct controls. No whole-wave equivalence, listening, external DAW, language expansion or real-time claim. E staging.",
+    "next": "Check multi-segment pitch turns within the initial two cycles and the effect of longer bends."
+  },
   "singingSCycle": {
     "branch": "develop",
     "verifiedSource": "c75d105ae7399ff8b24cf12da1469393ce1e2355",

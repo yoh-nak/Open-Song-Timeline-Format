@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · af1bb82ab · ピッチカーブのある /a/ の立ち上がり
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-cycle-bend で発振器の位相増分を積算し、長さの異なる2周期の平均パワーを比較。MIDI 55で水平とカーブなしの冒頭3 msの差1.359→0.013 dB。カーブなしでは設定オン・オフでPCM・状態が一致。7条件の周期境界を等比級数で照合し、±300セントで差分と途中再開が全体合成と一致。10組未聴。C空き不足でEに保存。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_bend.py NEW_DIR` で2周期内の折り返しと長いベンドを試す。
+
 ### 2026-12-21 · develop · c75d105ae · 低音 /a/ の周期と立ち上がり
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-cycle-rise で音高から求めた周期を使用。MIDI 53〜57の冒頭2区間の差は全て縮小し、57で13.223→10.996 dB。53・54のピークは旧補正より1 dB未満増、未補正時以下。独立した人工位相40条件、53・57の途中再開と全体合成、55の旧版とのオフ時一致を確認。通常合成10組は未聴。C空き不足でEに保存。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_cycle.py NEW_DIR` の周期境界と水平・変化するピッチカーブを比較。
