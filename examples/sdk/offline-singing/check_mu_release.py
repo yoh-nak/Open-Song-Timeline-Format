@@ -12,16 +12,20 @@ def command(name, revised, nasal="m"):
 
 
 def render_pairs(root, nasal="m"):
-    root.mkdir(parents=True)
     rise = change(source()) if nasal == "m" else source()
     data = json.loads(rise)
     data["tracks"][1]["clips"][0]["notes"][10]["pitch"] = 68 if nasal == "m" else 71
     fall = encode(data)
+    render_change(root, rise, fall, lambda name, revised: command(name, revised, nasal))
+
+
+def render_change(root, rise, fall, make_command):
+    root.mkdir(parents=True)
     (root/"rise.ostf").write_bytes(rise)
     (root/"fall.ostf").write_bytes(fall)
     for name in ("compact", "compact-unrounded"):
         for revised in (False, True):
-            cmd = command(name, revised, nasal)
+            cmd = make_command(name, revised)
             rules = None
             if name == "compact":
                 key = run(fall, None, cmd, inspect_only=True)[0]["capabilities"]["engineId"]

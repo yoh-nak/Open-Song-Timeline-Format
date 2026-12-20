@@ -123,7 +123,7 @@ def _nasal_body(departure, cents):
             * _ease((abs(cents)-100)/200))
 
 
-def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0., falling_n=0., focus=0., body=0.):
+def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0., falling_n=0., focus=0., body=0., descent=0.):
     """Move only the lowest nasal resonance, retaining each place of articulation."""
     base = NASALS[symbol][0][0]
     rise = max(0., hz-base-75.)
@@ -144,6 +144,11 @@ def _nasal_resonance(symbol, hz, register=0., high_n=0., high_m=0., falling_n=0.
             shift += falling_n*band*max(0., hz-base-55.-shift)
             if focus:
                 shift += focus*falling_n*band*max(0., hz-base-40.-shift)
+        if descent:
+            # Follow F0 above the usual low pole on a wide descent. Keep
+            # clearance below F0 and withdraw before reaching the upper pole.
+            weight = descent*_ease((hz-820.)/200.)*_ease((1460.-hz)/200.)
+            shift += weight*max(0., hz-base-160.-shift)
         if body:
             band = _ease((hz-325.)/65.)*_ease((470.-hz)/65.)
             shift += body*band*max(0., hz-base-55.-shift)
@@ -4374,6 +4379,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         fall_n = caps.get("fallingN", False)
         falling_n = fall_n*_ease((history[-1]-95.)/105.) if symbol == "n" and approach else 0.
         into_n = fall_n*_ease((carry-95.)/105.) if next_symbol == "n" else 0.
+        descent_in = descent_out = 0.
+        if caps.get("wideNDescent"):
+            # The stored interval is the same one used for the preceding blend.
+            if symbol == "n" and approach:
+                descent_in = _ease((history[-1]-400.)/300.)
+            if next_symbol == "n":
+                descent_out = _ease((carry-400.)/300.)
         focus_in = focus_out = 0.
         body_in = body_out = 0.
         if caps.get("nasalFocus"):
@@ -4867,7 +4879,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Compute both endpoints independently for direct m/n joins.
                 fade = _ease((stop-frame-1)/nasal_return) if nasal_return > 0 else 1.
                 left_low = (_nasal_resonance(symbol, hz, register_weight, high_n*fade, falling_m*fade,
-                                             falling_n*fade, focus_in, body_in*fade)
+                                             falling_n*fade, focus_in, body_in*fade, descent_in*fade)
                             if support_nasal else source[0])
                 if support_nasal:
                     a, b, c = coefficients((left_low,))[0]
@@ -4887,7 +4899,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         a, b, c = _damp_crossing((a, b, c), hz, nasal_crossing*taper)
                 if target and transition and frame >= stop-transition:
                     right_low = (_nasal_resonance(next_symbol, hz, nasal_register, high_n, into_m, into_n,
-                                                  focus_out, body_out)
+                                                  focus_out, body_out, descent_out)
                                  if into_nasal else target[0])
                     if parallel and into_nasal:
                         va, vb, vc = coefficients((right_low,))[0]
@@ -6613,6 +6625,8 @@ if __name__ == "__main__":
                         help="damp high pre-note m descents beyond an octave into open vowels")
     parser.add_argument("--descending-no", action="store_true",
                         help="damp low resonances on steep descending pre-note n into o")
+    parser.add_argument("--wide-n-descent", action="store_true",
+                        help="follow high F0 into n on wide descending intervals")
     parser.add_argument("--nu-release", action="store_true",
                         help="ease steep n openings into u and ɯ")
     parser.add_argument("--mu-release", action="store_true",
@@ -6814,6 +6828,8 @@ if __name__ == "__main__":
         parser.error("--wide-m requires --phrase-v6")
     if args.descending_no and not (args.phrase_v6 and args.nasal_blend):
         parser.error("--descending-no requires --phrase-v6")
+    if args.wide_n_descent and not (args.nasal_register and args.nasal_n_support and args.nasal_slide):
+        parser.error("--wide-n-descent requires --nasal-register, --nasal-n-support and --nasal-slide")
     if args.nu_release and not args.nasal_n_support:
         parser.error("--nu-release requires --nasal-n-support")
     if args.mu_release and not args.mu_pole:
@@ -7526,6 +7542,8 @@ if __name__ == "__main__":
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
+    if args.wide_n_descent:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widendescent/1", wideNDescent=True)
     if args.nu_release:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nurelease/1", nuRelease=True)
     if args.mu_release:

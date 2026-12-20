@@ -41,6 +41,7 @@ python examples/sdk/offline-singing/check_nasal_edit.py nasal-edit
 python examples/sdk/offline-singing/check_mu_pole.py mu-pole
 python examples/sdk/offline-singing/check_mu_release.py mu-release
 python examples/sdk/offline-singing/check_mu_release.py nu-release --nasal n
+python examples/sdk/offline-singing/check_wide_n_descent.py wide-n
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -302,7 +303,16 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | compact | 6.17 → 4.45 | +0.07 |
 | compact-unrounded | 5.92 → 3.99 | -0.01 |
 
+[wide-n · /i/ → /n/](check_wide_n_descent.py) · `--nasal-register --nasal-n-support --nasal-slide --wide-n-descent` · `wideNDescent=true`
+
+| MIDI 87 → 76 | /n/ · 0…10 ms RMS (dBFS) | max Δ RMS · −20…+40 ms · 10 ms (dB) |
+|---|---:|---:|
+| compact | -36.16 → -21.48 | 11.14 → 6.08 |
+| compact-unrounded | -36.16 → -21.48 | 11.14 → 6.08 |
+
 ## ja
+
+高い「み」から「ぬ」へ大きく下がるとき、直前の母音から /n/ の低い共鳴を基音に近づける。表は鼻音冒頭の10 msと、鼻音開始20 ms前から40 ms後までの隣接10 msの最大音量差。低声部と上行の波形は不変。鼻音開始、10 ms後、母音開始で分割しても一括合成と一致した。wide-n/compare.html の4組は未聴。
 
 「ぬ」の /n/ が同じノートの /u/ または /ɯ/ へ急に開く場合にも、下表の「む」と同じ方法で音量の段差を抑える。上行（MIDI 60→64）は波形不変。下行では母音開始の20 ms前で分割しても一括合成と一致。nu-release/compare.html の4組は未聴。
 
@@ -370,6 +380,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+On a wide descent from high mi into nu, move the low /n/ resonance toward the fundamental during the preceding vowel blend and nasal. Compare the first 10 ms of /n/ and the largest step between adjacent 10 ms windows from −20 to +40 ms. The lower voice and rising control stay identical. Splits at onset, 10 ms later and at the next vowel match the full render. Four pairs in wide-n/compare.html await listening.
+
 For /n/ opening steeply into /u/ or /ɯ/ on the same note, use the same level measure as for /m/. The rise from MIDI 60 to 64 stays identical. On the descent, splitting 20 ms before vowel onset matches the full render. Four pairs in nu-release/compare.html await listening.
 
 Ease steep rises in /m/ just before /u/ or /ɯ/. The table shows the largest adjacent 10 ms RMS step from 50 ms before to 10 ms after vowel onset and the total nasal level change. The tested rise (MIDI 60 to 64) and lead are unchanged. Editing the preceding low note reuses the lead and the partial low stem matches fresh synthesis. Four pairs in mu-release/compare.html await listening.
@@ -436,6 +448,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Al bajar de mi agudo a nu se acerca la resonancia grave de /n/ a la fundamental desde la transición de la vocal anterior. Se comparan los primeros 10 ms de /n/ y el salto máximo entre ventanas consecutivas de 10 ms de −20 a +40 ms. La voz grave y el ascenso no cambian. Los cortes al inicio de /n/, 10 ms después y al comenzar la vocal coinciden con la síntesis completa. Quedan cuatro pares por escuchar en wide-n/compare.html.
+
 Se suaviza la apertura brusca de /n/ hacia /u/ o /ɯ/ en la misma nota con la misma medida que para /m/. El ascenso de MIDI 60 a 64 no cambia. En el descenso, dividir 20 ms antes de la vocal coincide con la síntesis completa. Quedan cuatro pares por escuchar en nu-release/compare.html.
 
 Se suavizan subidas bruscas de nivel en /m/ antes de /u/ o /ɯ/. La tabla muestra el salto máximo entre ventanas contiguas de 10 ms desde 50 ms antes hasta 10 ms después del inicio de la vocal y el cambio de nivel total de la nasal. No cambian el ascenso probado (MIDI 60 a 64) ni la voz principal. Al editar la nota grave anterior se reutiliza la voz principal y la síntesis parcial coincide con la completa. Quedan cuatro pares por escuchar en mu-release/compare.html.
@@ -501,6 +515,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+从高音 mi 大幅下行到 nu 时，从前一元音的过渡段开始让 /n/ 的低共鸣峰靠近基频。表中比较鼻音最初 10 ms 的电平以及起音前 20 ms 至后 40 ms 内相邻 10 ms 窗口的最大电平差。低声部及上行波形不变。在鼻音起点、10 ms 后和元音起点分割后与整体合成一致。wide-n/compare.html 中四组尚未听评。
 
 同一音符内 /n/ 进入 /u/ 或 /ɯ/ 时若电平陡升，采用与 /m/ 相同的测量方法进行平滑。MIDI 60 至 64 的上行波形不变。下行在元音前 20 ms 分割后与完整合成一致。nu-release/compare.html 中四组尚未听评。
 
