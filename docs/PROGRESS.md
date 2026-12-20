@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 9f45f756f · 高音の /a/ と先行鼻音
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--upper-nasal-link の16条件を比較。76→76の /m/ 前で落差が8.774→4.992、8.767→4.990 dB。76の全12条件で末尾の音量と指定基音の投影振幅が増加。67の4条件はPCM不変。76→64の両設定・両鼻音で全体・差分・分割が一致。境界値試験済み。24組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_nasal.py NEW_DIR` の同音で補正終了後の鼻音から /i/ への音量変化と小幅上行を測る。
+
 ### 2026-12-21 · develop · 2b4c35a00 · /a/ の持続と下降する /m/ の接続
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-link-level で補正量を1バイトの再開状態に格納。9音高×2設定で8条件のみ変化。67→53で持続部と末尾の差が5.530→3.211、6.000→3.431 dB。両設定で区間再開・差分合成と全体合成が一致し、異なる設定での再開は拒否。16組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_link.py NEW_DIR` の76付近で残る谷を /m/ と /n/ の共鳴と下降幅から調べる。

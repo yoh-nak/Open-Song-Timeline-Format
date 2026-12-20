@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 9f45f756f · [Upper nasal link](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 高音の /a/ から /mi/・/ni/ への補正。2設定の時刻・ピッチ曲線、区間再開、PCM上限を確認。追加の先読み・状態形式変更・既定出音変更・SDK公開API変更なし。
+
 2026-12-21 · 2b4c35a00 · [Nasal link](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 下降時の母音末尾と鼻音の補正、専用再開状態、シンガー設定間の時刻一致を検証。既定音声・仕様・SDK公開APIの変更なし。
 
 2026-12-21 · 35355a572 · [Low curved entry](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 5音高の母音冒頭、追加先読み45 ms、差分と途中再開を検証。既定音声・仕様・SDK公開APIの変更なし。

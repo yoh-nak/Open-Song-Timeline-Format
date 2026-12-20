@@ -1,4 +1,12 @@
 {
+  "singingUpperNasal": {
+    "branch": "develop",
+    "verifiedSource": "9f45f756f0be64ddafc3439abe3da7f8d85ad312",
+    "scope": "examples/sdk/offline-singing/continuous.py --upper-nasal-link and check_upper_nasal.py, optional reference 0.2",
+    "verified": "Windows Python 3.12.14. 16 paired renders. 12 MIDI 76 cases reduced tail loss, four MIDI 67 controls unchanged. Both singer settings and both nasals at 76 to 64 matched full, partial and split PCM. 24 matched pairs checked. PCM boundary tests passed.",
+    "limits": "No listening ratings, real-time or external DAW tests. E staging due to full C drive.",
+    "next": "Measure the sustained high nasal into /i/ for a second dip after support ends. Compare intermediate rises."
+  },
   "singingNasalLink": {
     "branch": "develop",
     "verifiedSource": "2b4c35a004d01662e8de39392aee64d2809f5527",
