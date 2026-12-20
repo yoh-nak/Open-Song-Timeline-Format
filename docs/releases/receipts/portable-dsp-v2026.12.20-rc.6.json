@@ -5,7 +5,7 @@
   "file": "portable-dsp-2026.12.20-rc.6-d4144c6574e9.zip",
   "sha256": "6a2c8478346705b119c18e6299c7982b7f488bf520b3468467c4e15e9a53d0bb",
   "byteLength": 1274334,
-  "status": "verified-awaiting-owner-approval",
+  "status": "published-prerelease",
   "channel": "preview",
   "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.6",
   "environment": "Windows x64, Node.js 24.22.3 and Python 3.12.14 reference hosts only. Node uses built-ins and its own DSP. No OSTF SDK or SDK extension needed. No SDK compatibility credit.",
@@ -25,5 +25,20 @@
   "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
   "reclaimedBytes": 12027781,
   "cleanup": "Successful TemporaryDirectory replay 405 files, 8707243 logical bytes to zero. Six duplicate artifacts/pitch-node-replay/{controlled,vocal}{up,down,ramp}.wav files, 3320538 bytes to zero. No credit for interrupted run. Original sessions and both ZIPs retained.",
-  "documentation": "New anchor and examples match in all four guides. Global reader checks reported 88 failures including score-recognition sources and reader drift. No full pass claimed."
+  "documentation": "New anchor and examples match in all four guides. Global reader checks reported 88 failures including score-recognition sources and reader drift. No full pass claimed.",
+  "tag": "portable-dsp-v2026.12.20-rc.6",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/portable-dsp-v2026.12.20-rc.6/portable-dsp-2026.12.20-rc.6-d4144c6574e9.zip",
+  "publishedAt": "2026-12-20T10:10:35Z",
+  "releaseId": 489903052,
+  "publicVerification": {
+    "freeBytes": 330022912,
+    "estimatedBytes": 48000000,
+    "checks": [
+      "Unauthenticated GitHub download matched approved 1274334 bytes and SHA-256. Remote tag matched sourceCommit. Verified 383 unique ZIP entries, CRC, 382 member digests and SOURCE.json.",
+      "Fresh temporary extraction, empty PATH and NODE_PATH. Six Node-only WAVs and receipts matched. Isolated Python verifier ran all three fixtures, 12 exact renders and 48 refusals.",
+      "Separate checkout follow-up: zero-cent Node render reproduced both controlled and vocal WAV bytes exactly."
+    ],
+    "reclaimedBytes": 11088722,
+    "cleanup": "Public verification temporary directory 406 files, 9981577 bytes to zero. Zero-cent check 4 temporary files, 1107145 bytes to zero. Approved ZIP retained."
+  }
 }

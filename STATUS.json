@@ -48,6 +48,9 @@
     "next": "python -B alternate.py --check alternating then instrument thread CPU time separately from elapsed DSP time."
   },
   "pitchNodeReplay": {
+    "status": "published-prerelease",
+    "publicRelease": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.6",
+    "publicChecks": "Downloaded exact ZIP, 6 Node reopens and 12 cross-engine matches, 48 refusals. Zero-cent follow-up matched both WAVs.",
     "branch": "develop",
     "verifiedCommit": "d4144c6574e9f8f103f587507336c3a424adb355",
     "version": "2026.12.20-rc.6",

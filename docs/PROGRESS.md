@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[Portable DSP 2026.12.20-rc.6](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.6) をプレリリースとして公開。タグは d4144c657 を指す。公開ZIPのサイズとSHA-256、全383項目を照合し、Windows x64の隔離環境でNode単独6本と双方向12件が一致、48件を拒否。次の検証として0セントで制御音と実歌唱の原音WAVが完全一致した。聴感と実DAWは未検証。次は実ホストでの再読込を確認する。[公開記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
+
 ### 2026-12-20 · develop · 7794c4f0d · 歌唱の再開時に起音を保つ
 
 [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#ja) の任意指定 `--adaptive` を追加。Windows の Node 24.19.0 と Python 3.12.14 で2配置・5ジャンプ・連続分割・主配置の再合成一致と拒否7件（CLI単独2件を含む）を確認。主旋律の再開後5 msの低下は /s/ 3.26→0.70 dB、/i/ 1.52→0.62 dB。既存の区間表と時刻は変わらない。聴感・実DAW・リアルタイムは未検証。次は低音と声部が逆位相に近い入力を追加し、`PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_transport.py PROJECT PIN` で比較する。
