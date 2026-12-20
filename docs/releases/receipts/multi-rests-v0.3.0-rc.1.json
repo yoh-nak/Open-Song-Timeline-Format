@@ -1,0 +1,37 @@
+{
+  "unit": "multi-rests",
+  "version": "0.3.0-rc.1",
+  "sourceCommit": "faef5807f045b9f597e2741aad087ff1be451233",
+  "file": "multi-rests-0.3.0-rc.1-faef5807f045.zip",
+  "sha256": "5bedbd72322c8e9d244c93a00e64710360b35bf6562dc519a806028005a55cbb",
+  "byteLength": 32626,
+  "status": "verified-local",
+  "channel": "preview",
+  "freeBytesBeforeStage": 1271656448,
+  "sdkWheelSha256": "e1115b858c0007755f17324243be993e3f0c832fa69a4dfaf9812c4bfdae08ea",
+  "architecture": "AMD64",
+  "reproducible": true,
+  "hostVersion": "CPython 3.12.14",
+  "commands": [
+    "python -ESB check.py",
+    "python -ESB check_edits.py",
+    "README Python snippets",
+    "check_note_entry.py with published SDK 1.1.27 wheel"
+  ],
+  "independent": "Standalone reveal uses only local modules and standard library. Note entry is a separate SDK 1.1.27 reference example, no SDK exports or ABI checks.",
+  "scope": "D6-113, one part, no DAW or renderer",
+  "preflight": {
+    "outputFree": 1276227584,
+    "tempFree": 1276227584,
+    "estimateEach": 2097152
+  },
+  "members": 14,
+  "os": "10.0.22621",
+  "python": "3.12.14",
+  "checks": "11 measures, 22 events, 4 groups, 2 visits, source attack 10080, played attack 16800\nOSTF and MusicXML round trips passed. Four missing groups and symbol style loss diagnosed.\nSelected groups, resize, split, merge, clear, exact undo/redo and CLI checks passed.\nSDK 1.1.27 entry and undo passed. Repeat attacks [480, 7200] tied note leaves groups ((1, 4), (6, 8))\n",
+  "host": "CLI only, no DAW",
+  "reclaimedBytes": 0,
+  "approval": "pending, no tag or publication",
+  "reproduce": "python tools/release_units.py multi-rests 0.3.0-rc.1 --commit faef5807f045b9f597e2741aad087ff1be451233",
+  "additionalChecks": "Two identical ZIP builds. Checked all 14 members, source bytes, 4 language anchors, local links and examples. The isolated reader and editor tests ran without ostf_sdk. Only the optional entry host used the public wheel."
+}
