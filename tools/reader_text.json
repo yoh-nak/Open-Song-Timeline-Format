@@ -1,4 +1,22 @@
 {
+  "別の録音でピアノの持続音の倍音変動と新しい発音を区別できるか検証する。": {
+    "en": "Test whether harmonic modulation separates sustained piano notes from new attacks on other recordings.",
+    "ja": "別の録音でピアノの持続音の倍音変動と新しい発音を区別できるか検証する。",
+    "es": "Comprobar en otras grabaciones si la modulación de los armónicos distingue notas sostenidas de nuevos ataques de piano.",
+    "zh": "在其他录音中检验能否通过泛音变化区分钢琴持续音和新起音。"
+  },
+  "The audio-analysis example measures local level and first differences, then checks phase candidates against active notes without changing guides.": {
+    "en": "The audio-analysis example measures local level and first differences, then checks phase candidates against active notes without changing guides.",
+    "ja": "audio-analysisの参照例で局所的な音量と波形の一次差分を測り、位相から追加した候補を発音中の音符と照合する。編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis mide el nivel local y las primeras diferencias y contrasta los candidatos de fase con notas activas sin cambiar las guías.",
+    "zh": "audio-analysis 示例测量局部电平和一阶差分，再将相位候选与正在发声的音符对照。编辑建议保持不变。"
+  },
+  "audio-analysisの関連試験9件がWindowsで通過した。MusicNetの6録音の別区間で減衰中の候補を除くと、50 ms以内の照合で余分な検出が168件から163件に減り、正しい検出も2件失った。音量がほぼ一定で一致しなかった追加候補59件中44件は注釈上の音符の途中だった。": {
+    "en": "Nine Windows audio-analysis tests passed. In six separate MusicNet passages level filtering reduced extras from 168 to 163 at 50 ms but lost two matches. Of 59 unmatched steady additions, 44 fell inside annotated notes.",
+    "ja": "audio-analysisの関連試験9件がWindowsで通過した。MusicNetの6録音の別区間で減衰中の候補を除くと、50 ms以内の照合で余分な検出が168件から163件に減り、正しい検出も2件失った。音量がほぼ一定で一致しなかった追加候補59件中44件は注釈上の音符の途中だった。",
+    "es": "Pasaron nueve pruebas de audio-analysis en Windows. En seis pasajes distintos de MusicNet el filtro de nivel redujo las detecciones adicionales de 168 a 163 a 50 ms y perdió dos aciertos. De 59 candidatos adicionales de nivel estable sin coincidencia, 44 cayeron dentro de notas anotadas.",
+    "zh": "Windows 上的 9 项 audio-analysis 测试通过。在 MusicNet 六段录音的不同区间中，排除衰减候选后，50 ms 内的多检从 168 降至 163，同时损失两次正确匹配。59 个电平稳定且未匹配的新增候选中，44 个位于标注音符内。"
+  },
   "Portable DSP rc.5の例395bbb1e4で48 kHzの2種類のパケット分割をオフライン再生。メーターの中央値は3億3660万、3億4020万サイクルでディレイは各1560万。メーター入力をまとめる効果は安定せず、通常処理は維持。15件通過。": {
     "en": "Portable DSP rc.5 host 395bbb1e4 replayed two 48 kHz packet schedules offline. Meter medians were 336.6 and 340.2 million cycles versus 15.6 million for feedback delay. Grouping meter input gave inconsistent elapsed times. Fifteen tests passed.",
     "ja": "Portable DSP rc.5の例395bbb1e4で48 kHzの2種類のパケット分割をオフライン再生。メーターの中央値は3億3660万、3億4020万サイクルでディレイは各1560万。メーター入力をまとめる効果は安定せず、通常処理は維持。15件通過。",

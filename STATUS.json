@@ -1,4 +1,12 @@
 {
+  "onsetEnvelope": {
+    "branch": "develop",
+    "verifiedSource": "6648fa93cec4fd0a085a1d0351cdfb9defcf8870",
+    "scope": "examples/sdk/audio-analysis/onset_envelope.py, envelope.md, test_onset_envelope.py. Offline onset-envelope/1 only. No SDK export or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Nine tests passed. Both CLI modes, phase replay, annotation audit and local links checked. Synthetic 24/44.1/48 kHz, six 44.1 kHz piano recordings. At 50 ms on disjoint passages phase TP/FP/FN 230/168/138 vs level 228/163/140. Same 16 of 21 repeats.",
+    "limits": "The same recordings used in separate intervals. Level trends describe mixed PCM, not individual notes. No DAW, realtime or voice testing.",
+    "next": "Test sustained harmonic modulation on other recordings. Set OSTF_BALANCED_MUSICNET to the six pairs and run python -m unittest test_onset_envelope test_onset_balanced in examples/sdk/audio-analysis."
+  },
   "multiRestRevoice10": {
     "branch": "develop",
     "base": "45ea6ed49",

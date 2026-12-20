@@ -36,7 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
-Compare weak onset candidates against sustained and decaying piano notes to explain extra detections before changing guide generation.
+Test whether harmonic modulation separates sustained piano notes from new attacks on other recordings.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>
 ### Audio Analysis delivery order and evidence

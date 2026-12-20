@@ -1025,6 +1025,8 @@ El ejemplo audio-analysis compara cambios de fase en distintas bandas durante el
 
 El ejemplo audio-analysis compara seis tomas de piano con cuatro repeticiones cada una e informa recuentos por intérprete, F1 medio por toma y resultados al excluir cada grabación.
 
+El ejemplo audio-analysis mide el nivel local y las primeras diferencias y contrasta los candidatos de fase con notas activas sin cambiar las guías.
+
 El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.
 
 El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.
