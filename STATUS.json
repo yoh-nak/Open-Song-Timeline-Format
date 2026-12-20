@@ -3876,7 +3876,12 @@
     "contract": "KeysState 1, C++17 source only, exact namespace, plugin ID and version, staged readback",
     "checks": "MSVC 2022 x64 independent 512/127 frame hosts, identical stereo float32 at 48 kHz, 9 altered fixtures, state and continuity controls, 30 unchanged WAVs",
     "limits": "WASAPI 480 frames, one deadline overrun per 300 for each of 8 and 32 voices. Muted output, no DAW or other OS certification.",
-    "next": "Stage and replay the independent ZIP before seeking approval."
+    "sourceCommit": "5c0e0eaa917386149d37865720b3c3d1d7c67d34",
+    "asset": "instrument-dsp-0.26.0-rc.1-5c0e0eaa9173.zip",
+    "byteLength": 105384,
+    "sha256": "7eb4147a197077413ed9d02bbaf76bac73cfda30b51b35d9d377253fdf65c4f1",
+    "verification": "41 members and links, clean minimal consumer and state tests, separate writer and reader, identical audio and nine rejection controls passed",
+    "next": "Await explicit approval for this exact candidate before public release."
   },
   "instrumentDSP025Candidate": {
     "version": "0.25.0-rc.1",

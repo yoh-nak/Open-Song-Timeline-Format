@@ -18864,3 +18864,7 @@ origin/develop で f72704f5b14af14d9edcc138ba96605a08e045ed を確認。tools/re
 ### 2026-12-20 · develop · Keys 0.26.0-rc.1 · 状態の引き継ぎ
 
 基準 c20b185b4。[KeysState 1](../sdk/instrument-dsp/STATE_TRANSFER.ja.md) を独立 C++17 配布単位に追加。state_transfer.hpp で識別と版、破損、適用失敗、読み戻し失敗を区別。save_host.cpp と restore_consumer.cpp を別々にビルド。48 kHz、通常版 512 と高速版 127 フレーム、左右 72000 フレームが完全一致。check_rejections.py の 9 例、state_tests.cpp、host_controls.cpp、minimal_host.cpp、既存 tests.cpp と demo.cpp を確認。旧候補の WAV 30 件と一致。Windows 11 の WASAPI 共有モードで 480 フレーム、8 音と 32 音それぞれ 300 回中 1 回処理超過。意図的な供給中断後は両条件でキュー再充填を確認。市販 DAW、他 OS、聴感は未確認。次は python tools/release_units.py instrument-dsp 0.26.0-rc.1 と ZIP 単体からの再試験。
+
+### 2026-12-20 · develop · Keys 0.26.0-rc.1 の独立配布検証
+
+origin/develop で 5c0e0eaa917386149d37865720b3c3d1d7c67d34 を確認。instrument-dsp-0.26.0-rc.1-5c0e0eaa9173.zip（105384 bytes、SHA-256 7eb4147a197077413ed9d02bbaf76bac73cfda30b51b35d9d377253fdf65c4f1）を作成し 41 メンバーと参照先を検査。空の場所へ展開した ZIP のみから Windows x64 MSVC 2022 で両実行ファイルをビルド。状態とイベントの照合、左右誤差 0、拒否 9 例、state_tests、minimal_host を確認。候補と証拠を保持、削除 0 bytes。公開は明示承認待ち。
