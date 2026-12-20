@@ -1445,6 +1445,49 @@ def _recover_mi(audio, start, duration, attenuation, rest_weight):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(lift*weight/20)))
 
 
+def _release_steps(signal, widths):
+    ms = RATE//1000
+    energy = [0]
+    for value in signal:
+        energy.append(energy[-1]+value*value)
+    for width in widths:
+        worst = 1.
+        for t in range(width, len(signal)-width+1, ms//2):
+            left = energy[t]-energy[t-width]
+            right = energy[t+width]-energy[t]
+            worst = max(worst, max(left, right)/max(1, min(left, right)))
+        yield worst
+
+
+def _long_falling_no(audio, start, duration, cents, midi):
+    """Spread an abrupt late opening over the interior of descending /n/."""
+    ms = RATE//1000
+    depth = _ease((duration-48*ms)/(10*ms))*_ease((90*ms-duration)/(15*ms))
+    depth *= _ease((cents-50)/150)*_ease((midi-59)/5)
+    if not depth:
+        return
+    x = struct.unpack_from(f"<{duration}h", audio, 2*start)
+    width = 10*ms
+    low = sum(v*v for v in x[:width])
+    high = sum(v*v for v in x[-width:])
+    if low < width*100**2 or high<=low:
+        return
+    depth *= _ease((10*math.log10(high/low)-3)/3)
+    if not depth:
+        return
+    lo,hi = duration*2//5,duration-2*ms
+    y = list(x)
+    for i in range(lo,hi):
+        t = (i-lo)/(hi-lo)
+        gain = depth*1.25*math.sin(2*math.pi*t)*math.sin(math.pi*t)**2
+        y[i] = round(x[i]*10**(gain/20))
+    if max(map(abs,y))>max(map(abs,x)):
+        return
+    windows = (5*ms,8*ms,10*ms)
+    if all(a<b for a,b in zip(_release_steps(y,windows),_release_steps(x,windows))):
+        struct.pack_into(f"<{duration}h",audio,2*start,*y)
+
+
 def _falling_no(audio, start, duration, cents):
     """Redistribute a steep release inside a short descending /n/ before /o/."""
     ms = RATE//1000
@@ -1472,16 +1515,7 @@ def _falling_no(audio, start, duration, cents):
         return
 
     def changes(signal):
-        energy = [0]
-        for value in signal:
-            energy.append(energy[-1]+value*value)
-        for width in (4*ms, 5*ms, 7*ms, 8*ms):
-            worst = 1.
-            for t in range(width, duration-width+1, ms//2):
-                left = energy[t]-energy[t-width]
-                right = energy[t+width]-energy[t]
-                worst = max(worst, max(left, right)/max(1, min(left, right)))
-            yield worst
+        return _release_steps(signal, (4*ms, 5*ms, 7*ms, 8*ms))
 
     # Reject a new abrupt drop as well as a displaced rise.
     if all(wet < dry for wet, dry in zip(changes(y), changes(x))):
@@ -5816,6 +5850,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _balance_low_no(audio, start-origin, stop-start, note["midi"], -history[-1])
             if caps.get("fallingNo") and history[-1] > 0:
                 _falling_no(audio, start-origin, stop-start, history[-1])
+                if caps.get("longFallingNo"):
+                    _long_falling_no(audio, start-origin, stop-start, history[-1], note["midi"])
         if (caps.get("maContrast") and nasal_mix and opening and symbol == "m" and next_symbol == "a"
                 and curve is None and event.get("namespace") is None and following.get("namespace") is None
                 and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
@@ -6287,6 +6323,8 @@ if __name__ == "__main__":
                         help="retain vocal level across sub-40 ms rests before m or n")
     parser.add_argument("--upper-no", action="store_true",
                         help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
+    parser.add_argument("--long-falling-no", action="store_true",
+                        help="spread a steep late opening within sustained descending n before o")
     parser.add_argument("--slide-mi-closure", action="store_true",
                         help="adapt connected upper mi closure to pitch movement")
     parser.add_argument("--extend-mi-closure", action="store_true",
@@ -6979,6 +7017,8 @@ if __name__ == "__main__":
         parser.error("--brief-overlap requires --short-vowels")
     if args.upper_no and not (args.upper_o and args.linked_no):
         parser.error("--upper-no requires --upper-o and --linked-no")
+    if args.long_falling_no and not args.falling_no:
+        parser.error("--long-falling-no requires --falling-no")
     if args.slide_mi_closure and not (args.extend_mi_closure and args.nasal_slide):
         parser.error("--slide-mi-closure requires --extend-mi-closure and --nasal-slide")
     if args.extend_mi_closure and not args.brief_mi_closure:
@@ -7975,6 +8015,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead))
     if args.slide_mi_closure:
         caps = dict(caps, engineId=caps["engineId"]+"-slidemi/1", slideMiClosure=True)
+    if args.long_falling_no:
+        caps = dict(caps, engineId=caps["engineId"]+"-longfallingno/1", longFallingNo=True)
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
     if args.gap_nasal_power:
