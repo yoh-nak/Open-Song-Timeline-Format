@@ -3829,3 +3829,5 @@ Portable DSP 2026.12.20-rc.1 adds offline Room and Plate in both directions thro
 [Keys 0.26.0-rc.1 public verification](releases/receipts/Keys-0.26.0-rc.1.json) covers the independent Windows x64 source consumer, offline audio equivalence and rejection controls. Real-time deadline guarantees and commercial DAW coverage remain open.
 
 Portable DSP C ABI 1 offline-reverb-v1 replays six 48 kHz plans from 641dae018. The separate C++ gain and meter probes do not guarantee deadlines. Fixed selection and live history use portable-dsp.loudness/1 at 44100 and 48000 Hz.
+
+Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 44100 and 48000 Hz. Rebuild C++ clients. No DAW timing guarantee.

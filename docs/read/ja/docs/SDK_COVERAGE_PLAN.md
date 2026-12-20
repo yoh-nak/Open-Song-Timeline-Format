@@ -3842,3 +3842,5 @@ Portable DSP 2026.12.20-rc.1のReverbPlan.spaceでRoomとPlateを通常と逆方
 Portable DSP C ABI 1のoffline-reverb-v1で641dae018の48 kHzプラン6件を再現した。別途検証したC++ゲインとメーターは処理期限を保証しない。固定区間とライブ履歴はportable-dsp.loudness/1の44100 Hzと48000 Hzで検証した。
 
 [OSTF Tools · 試聴とMIDIテイク採用](../../../../examples/sdk/tool-session/README.md#ja) · SDK 1.1.27 · 独立環境で11件が通過。試聴の能力照会と2ホストの一括編集・Undoを検証。実DAWと音声は未検証。
+
+Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 Hzで確認した。C++利用側は再ビルドが必要。DAWの処理期限は未保証。

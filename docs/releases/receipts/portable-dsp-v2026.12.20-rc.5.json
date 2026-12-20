@@ -1,0 +1,60 @@
+{
+  "unit": "portable-dsp",
+  "version": "2026.12.20-rc.5",
+  "sourceCommit": "3c28cec634e9e1b390492fca437a05039c0883d6",
+  "file": "portable-dsp-2026.12.20-rc.5-3c28cec634e9.zip",
+  "sha256": "0278f2c01010d582dd0ee62875dd98fd3a876eb6f11f26af7e8242fb44c8ea40",
+  "byteLength": 1267856,
+  "status": "published-prerelease",
+  "channel": "preview",
+  "freeBytesBeforeStage": 1346875392,
+  "tag": "portable-dsp-v2026.12.20-rc.5",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/portable-dsp-v2026.12.20-rc.5/portable-dsp-2026.12.20-rc.5-3c28cec634e9.zip",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6 -O2, CMake 4.5.1 Ninja 1.13.2 Release. Standalone, no DAW or device.",
+  "checks": [
+    "381 members, ZIP byte length, SHA-256 and manifest, clean install, identical restaging from sourceCommit.",
+    "18 C reverb checks and six native checks passed on both the candidate and public ZIP. 69 C exports and 39 capability IDs. Callback object checks passed.",
+    "All 24 aggregate meter checksums matched installed rc.3. No changes to the API, window definitions, or floating point mode. Independent C++17 source unit, no TS or Python SDK dependency."
+  ],
+  "probe": "sdk/portable-dsp/examples/probe_meter_cost.cpp",
+  "comparison": "Eight post-hit conditions versus installed rc.3. Median cycles reduced 74 to 81 percent. Timing overhead included. No inference of OS wait duration or real-time qualification.",
+  "trialsPerRun": 49152,
+  "runs": {
+    "rc3": {
+      "overInterval": 92,
+      "withinTwiceMedianCyclesAmongLate": 74
+    },
+    "development": {
+      "overInterval": 46,
+      "withinTwiceMedianCyclesAmongLate": 19
+    },
+    "candidate": {
+      "overInterval": 32,
+      "withinTwiceMedianCyclesAmongLate": 15
+    },
+    "public": {
+      "overInterval": 21,
+      "withinTwiceMedianCyclesAmongLate": 6
+    }
+  },
+  "space": {
+    "stagingEstimate": 4405821,
+    "publicBuildBudget": 100000000,
+    "publicBuildFree": 1319034880,
+    "tempFree": 1319034880,
+    "reclaimedBytes": 0
+  },
+  "commands": [
+    "python tools/release_units.py portable-dsp 2026.12.20-rc.5 --commit 3c28cec634e9e1b390492fca437a05039c0883d6",
+    "cmake -G Ninja -S . -B b -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=ON",
+    "cmake --build b --target portable_dsp_c portable_dsp_loudness_tests portable_dsp_prepared_heap_tests portable_dsp_c_example_runtime",
+    "cmake --install b --prefix \"$PWD/i\"",
+    "cmake -G Ninja -S examples/reverb-c -B c -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=\"$PWD/i\" -DREVERB_WINDOWS_GOLDEN=ON",
+    "cmake --build c",
+    "ctest --test-dir c --output-on-failure",
+    "ctest --test-dir b -R \"prepared_heap|contract_|^portable_dsp_loudness$|^portable_dsp_c_example$\"",
+    "python tests/check_callback_objects.py b",
+    "clang++ -std=c++17 -O2 -Ii/include examples/probe_meter_cost.cpp -o probe.exe",
+    "./probe.exe > probe.csv"
+  ]
+}

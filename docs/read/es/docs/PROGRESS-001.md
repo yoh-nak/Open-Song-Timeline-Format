@@ -818,3 +818,5 @@ El ejemplo audio-analysis/1 pasó ocho pruebas en Windows. Ocho ataques sintéti
 Pasaron las 11 pruebas de audio-analysis en Windows. Las lecturas de 317 y 192000 fotogramas dieron resultados idénticos para 9 ataques a 120 BPM. El informe v1 a 48 kHz coincidió byte por byte. Faltan pruebas con grabaciones reales y DAW.
 
 Pasaron 15 pruebas de audio-analysis en Windows. En cuatro pasajes de MusicNet coincidieron 91 de 257 ataques espectrales a 20 ms y 166 a 50 ms, con 52 detecciones adicionales a 50 ms. Las guías no cambian.
+
+Portable DSP 2026.12.20-rc.5 se publicó desde 3c28cec63 tras la aprobación. En Windows x64 las 24 sumas coincidieron con rc.3. La mediana de ciclos del hilo durante el silencio tras un golpe bajó entre el 74 y el 81 por ciento en ocho casos. Persisten retrasos.

@@ -1,4 +1,11 @@
 {
+  "portableDspQuietTail": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "3c28cec634e9e1b390492fca437a05039c0883d6",
+    "receipt": "docs/releases/receipts/portable-dsp-v2026.12.20-rc.5.json",
+    "verified": "Public Windows x64 replay, 24 aggregate checksums and 18+6 tests. No DAW. Timing overruns remain.",
+    "next": "Run examples/probe_meter_cost.cpp with a variable-block host trace to isolate scheduling delays."
+  },
   "onsetComparison": {
     "branch": "develop",
     "verifiedSource": "7b692c5fee6341751a01b780718d79062134ffe3",

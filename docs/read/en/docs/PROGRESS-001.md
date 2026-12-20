@@ -818,3 +818,5 @@ The audio-analysis/1 example passed eight Windows tests. Its eight synthetic att
 All 11 Windows audio-analysis tests passed. Reads of 317 and 192000 frames yielded identical results for 9 attacks at 120 BPM. A 48 kHz v1 report matched the earlier bytes. Real recordings and DAWs remain untested.
 
 Windows passed 15 audio-analysis tests. Across four MusicNet passages, spectral peaks matched 91 of 257 starts within 20 ms and 166 within 50 ms, with 52 extra detections at 50 ms. Guides remain unchanged.
+
+Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.

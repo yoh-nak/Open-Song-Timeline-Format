@@ -818,3 +818,5 @@ audio-analysis/1 通过了 8 项 Windows 测试。8 个合成起音得到 120 BP
 Windows 上的 11 项 audio-analysis 测试通过。每次读取 317 帧和 192000 帧均得到相同结果，9 次起音，120 BPM。48 kHz 的 v1 报告与之前逐字节一致。尚未验证实际录音和 DAW。
 
 Windows 上的 15 项 audio-analysis 测试通过。四段 MusicNet 独奏共 257 个标注，频谱法在 20 ms 内匹配 91 个，在 50 ms 内匹配 166 个，多检 52 个。编辑建议不变。
+
+经批准从 3c28cec63 发布 Portable DSP 2026.12.20-rc.5 预览版。Windows x64 的 24 个响度表汇总值与 rc.3 一致。八组打击后静音的线程周期中位数下降 74% 到 81%。仍有超时。
