@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 5bfd8c99a · [High /i/ resonance](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の /mi/ と /ni/ の倍音・時刻・再開状態を検証。曲線付きと上位共鳴に近い条件を保護。既定出音・仕様・SDK公開API変更なし。
+
 2026-12-21 · 8d8762091 · [Nasal release](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 同音・上行・下降時に2設定で検証。音素時刻・ピッチ曲線・再開状態・後続母音PCMを維持。既定音声、公開仕様、SDK公開APIに変更なし。
 
 2026-12-21 · 9f45f756f · [Upper nasal link](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 高音の /a/ から /mi/・/ni/ への補正。2設定の時刻・ピッチ曲線、区間再開、PCM上限を確認。追加の先読み・状態形式変更・既定出音変更・SDK公開API変更なし。

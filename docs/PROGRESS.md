@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 5bfd8c99a · 高い /i/ の基音の立ち上がり
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--i-resonance で20条件中12条件の初めの30 msだけ変化。冒頭10 msのH1が9.32〜11.59 dB増加、H3の変化は絶対値0.21 dB以内。指定周期近傍の自己相関（10〜26 ms、放物線補間）で補正後のずれは1セント未満。77の両設定・両鼻音で全体・差分・7分割のPCM一致。60セントのカーブ付きは補正なし。無効時のWAVと状態は前回と一致。24組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_i_resonance.py NEW_DIR` の母音長を変え、短音とF2付近での入りと抜けを比較。
+
 ### 2026-12-21 · develop · 8d8762091 · 鼻音中央の音量変化
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-release の20条件中11条件で鼻音内部のみ変化。同音の /n/ の冒頭と中央の差は3.981→1.174、4.105→1.280 dB。76→77の両鼻音・両設定で全体と差分・7分割のPCMが一致。22組未聴。C空き不足のためEで実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_release.py NEW_DIR` の /i/ 冒頭10 msを持続部と比較。77のcompact-unroundedと80のextendedでは冒頭が約8 dB弱く、倍音別に調査する。

@@ -1,4 +1,12 @@
 {
+  "singingIResonance": {
+    "branch": "develop",
+    "verifiedSource": "5bfd8c99a5e0db9fb65e4a2a85960aa590cd1260",
+    "scope": "examples/sdk/offline-singing/continuous.py --i-resonance, check_i_resonance.py, optional example 0.2",
+    "verified": "Windows Python 3.12.14. 20 paired cases, 12 modified within the initial 30 ms of /i/. Score-guided local lag within one cent in the changed cases. Both singer settings and both nasals at MIDI 77 matched full, partial and seven-piece PCM. Two +60 cent curve controls bypassed. Disabled WAV and states matched the preceding milestone. 24 unrated pairs.",
+    "limits": "No listener ratings, real-time or external DAW evidence. C full, E staging.",
+    "next": "Compare high /i/ entry and release across note durations, particularly short notes and near F2. Inspect the spectrum through connected phrases."
+  },
   "singingNasalRelease": {
     "branch": "develop",
     "verifiedSource": "8d87620916226c2f0048e1da750e1944f848b319",
