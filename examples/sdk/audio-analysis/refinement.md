@@ -1,6 +1,6 @@
 # Attack timing · onset-refinement/1
 
-[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [Audio Analysis](README.md)
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [Candidates / 発音候補 / Candidatos / 起音候选](candidates.md) · [Audio Analysis](README.md)
 
 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
