@@ -921,6 +921,40 @@ def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
 
 
+def _linked_i_reference(audio, edge, duration):
+    """Encode the previous vowel's RMS in 0.1 dB steps, or keep marker 3."""
+    ms = RATE//1000
+    if duration<60*ms:
+        return 3
+    x = struct.unpack_from(f"<{40*ms}h",audio,2*(edge-60*ms))
+    power = sum(v*v for v in x)/(len(x)*32768**2)
+    if power<.001:
+        return 3
+    return min(255,4+round(10*(30+10*math.log10(power))))
+
+
+def _balance_linked_i(audio, start, duration, code):
+    """Ease a sustained loss without lifting a rest, breath or final closure."""
+    ms = RATE//1000
+    if code<4 or duration<=90*ms or duration>=260*ms:
+        return
+    span = duration-10*ms
+    x = struct.unpack_from(f"<{span}h",audio,2*start)
+    body = x[15*ms:75*ms]
+    power = sum(v*v for v in body)/(len(body)*32768**2)
+    if power<.001:
+        return
+    deficit = (code-4)/10-30-10*math.log10(power)
+    lift = min(3.5,max(0.,deficit-2.5))*_ease((duration-90*ms)/(20*ms))
+    lift *= _ease((260*ms-duration)/(60*ms))
+    if lift<=0:
+        return
+    weights = [lift*_ease(i/(15*ms))*_ease((span-1-i)/(25*ms)) for i in range(span)]
+    _limit_entry_gain(x,weights,ceiling_pcm=24000)
+    for i,(v,w) in enumerate(zip(x,weights)):
+        struct.pack_into("<h",audio,2*(start+i),round(v*10**(w/20)))
+
+
 def _lift_linked_i(audio, start, length):
     """Support a weak /i/ entry without altering its pitch or next gate."""
     ms = RATE//1000
@@ -3199,7 +3233,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+tap-arrival/1")
     state_format = state_format.removesuffix("+nbody/1")
     state_format = state_format.removesuffix("+oilevel/1")
-    unrounded = state_format.endswith("+nasal-core/3")
+    linked_body = state_format.endswith("+nasal-core/4")
+    unrounded = linked_body or state_format.endswith("+nasal-core/3")
+    state_format = state_format.removesuffix("+nasal-core/4")
     nu_onset = unrounded or state_format.endswith("+nasal-core/2")
     state_format = state_format.removesuffix("+nasal-core/3")
     nasal_core = nu_onset or state_format.endswith("+nasal-core/1")
@@ -6643,8 +6679,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _tap_cut(audio, stop-origin-room, room, depth)
                     history[tail_index] = depth
         if nasal_core:
-            if caps.get("linkedI") and history[core_index] == 3 and symbol == "i":
+            marker = history[core_index]
+            if caps.get("linkedI") and symbol=="i" and (marker==3 or (linked_body and marker>3)):
                 _lift_linked_i(audio, start-origin, stop-start)
+                if linked_body and not (air_in or breath or hold_in or repeat_in):
+                    _balance_linked_i(audio,start-origin,stop-start,marker)
             # Version 2 distinguishes the preceding nasal on a vowel-only resume.
             nu = back_out or (nu_onset and symbol == "n" and next_symbol == "u")
             history[core_index] = (2 if nu else 1)*int(nasal_mix and opening and (symbol == "m" or nu)
@@ -6665,7 +6704,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and event["alphabet"] == right["alphabet"] == "ipa"
                         and right["unit_id"] != event["unit_id"]
                         and target_note["id"] not in curves and target_note["midi"] > note["midi"]):
-                    history[core_index] = 3
+                    history[core_index] = (_linked_i_reference(audio,stop-origin,stop-start)
+                                           if linked_body else 3)
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -6807,6 +6847,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--linked-i-body",action="store_true",
+                        help="balance a weak sustained /i/ after contiguous rising /ɯ/ with --linked-i")
     parser.add_argument("--nasal-phase-lead",action="store_true",
                         help="blend H1 quadrature on drops above two octaves with --wide-nasal-period")
     parser.add_argument("--wide-nasal-period",action="store_true",
@@ -7773,6 +7815,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.linked_i_body and not args.linked_i:
+        parser.error("--linked-i-body requires --linked-i")
     if args.nasal_phase_lead and not args.wide_nasal_period:
         parser.error("--nasal-phase-lead requires --wide-nasal-period")
     if args.wide_nasal_period and not args.nasal_period:
@@ -8773,6 +8817,12 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-widenasalperiod/1",wideNasalPeriod=True)
     if args.nasal_phase_lead:
         caps = dict(caps,engineId=caps["engineId"]+"-nasalphaselead/1",nasalPhaseLead=True)
+    if args.linked_i_body:
+        fmt = caps["range"]["stateFormat"]
+        if fmt.count("+nasal-core/3")!=1:
+            parser.error("--linked-i-body requires nasal-core/3")
+        caps = dict(caps,engineId=caps["engineId"]+"-linkedibody/1",linkedIBody=True,
+                    range=dict(caps["range"],stateFormat=fmt.replace("+nasal-core/3","+nasal-core/4")))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

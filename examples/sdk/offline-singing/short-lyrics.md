@@ -74,6 +74,7 @@ python examples/sdk/offline-singing/check_nasal_period.py nasal-period
 python examples/sdk/offline-singing/check_wide_nasal_period.py wide-period
 python examples/sdk/offline-singing/check_nasal_phase.py wide-period
 python examples/sdk/offline-singing/check_nasal_phase_lead.py phase-lead
+python examples/sdk/offline-singing/check_linked_i_body.py phrase-balance
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -685,7 +686,21 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 5 ms | 111.93 → 107.87 | 109.92 → 107.18 |
 | 6 ms | 120.20 → 117.45 | 111.46 → 111.17 |
 
+[ぬ → y · /ɯ/ → /i/](check_linked_i_body.py) · `--linked-i-body` + `--linked-i` · `linkedIBody=true` · `-linkedibody/1` · `balance.json` · `phrase-balance/compare.html`
+
+| MIDI | compact-unrounded · Δ RMS (dB) | extended · Δ RMS (dB) |
+|---|---:|---:|
+| 65 → 65 | 1.07 → 1.07 | -0.35 → -0.35 |
+| 65 → 67 | 2.16 → 2.16 | 1.63 → 1.63 |
+| 65 → 69 | 5.01 → 2.49 | 1.66 → 1.66 |
+| 65 → 70 | 4.75 → 2.49 | 3.07 → 2.55 |
+| 65 → 72 | 6.20 → 2.70 | 2.76 → 2.55 |
+| 65 → 74 | 3.81 → 2.49 | 2.32 → 2.32 |
+| 65 → 76 | 3.54 → 2.49 | 1.91 → 1.91 |
+
 ## ja
+
+表は連続する上行で前の /ɯ/（境界の60〜20 ms前）から /i/（15〜75 ms後）への音量低下量。左が補正前、右が補正後。90 ms超260 ms未満の /i/ で2.5 dBを超える低下を最大3.5 dB補う。再開用に直前の音量を保存するため、設定変更時は nasal-core/3 の状態を破棄して /4 で再合成する。下声と二声の比較は未聴。
 
 2オクターブを超えて下降する短い /n/ で、発振周期に沿って推定した基音の一部を90度進めて混ぜる（最大10%）。表は8開始位相の平均絶対偏差（オフ→オン）。φは等位相、msは中心合わせの固定窓。固定窓80通りのうち51通りで減少。音量も変わるため、音程の聴感評価は別に行う。32組と短縮版6組は未聴。
 
@@ -817,6 +832,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+The table shows level loss from /ɯ/ (60–20 ms before the boundary) to /i/ (15–75 ms after), off → on. On a connected rise, lift losses beyond 2.5 dB by up to 3.5 dB for /i/ longer than 90 and shorter than 260 ms. Rebuild nasal-core/3 checkpoints as /4 to store the previous level. Lower voice and duet comparisons are unrated.
+
 On short /n/ drops over two octaves, blend up to 10% of the estimated fundamental with a quarter-cycle lead. The table averages absolute deviations over eight launch phases, off → on. φ uses phase resampling and ms denotes centered time windows. Deviation decreased in 51 of 80 time-window comparisons. Level also changes. 32 unrated pairs and six focused excerpts.
 
 The plot shows the change in mean absolute deviation with --wide-nasal-period. Negative teal values indicate a reduction, positive orange an increase. Rows add a fraction of a cycle at the preceding /i/ onset. Columns vary the window width. Matching the window centers on a half-sample grid changes the previous 4 ms method. Nine shared lag peaks per cell, eight with *. Run wide-period first and pass that same directory. The internal phase probes never export modified host checkpoints.
@@ -947,6 +964,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+La tabla muestra la caída de nivel de /ɯ/ (60–20 ms antes del cambio) a /i/ (15–75 ms después), sin y con ajuste. En ascensos ligados con /i/ de más de 90 y menos de 260 ms se compensan hasta 3,5 dB de la caída que excede 2,5 dB. Regenera los estados nasal-core/3 como /4 para guardar el nivel anterior. Voz inferior y dúo sin evaluar.
+
 En descensos breves de /n/ de más de dos octavas se mezcla hasta un 10 % de la fundamental estimada adelantada un cuarto de ciclo. La tabla promedia desviaciones absolutas en ocho fases iniciales, sin y con ajuste. φ indica remuestreo por fase y ms ventanas centradas. La desviación disminuyó en 51 de 80 comparaciones temporales. El nivel también cambia. 32 pares y seis extractos sin evaluar.
 
 El gráfico muestra el cambio de la desviación absoluta media con --wide-nasal-period. Verde azulado negativo indica reducción y naranja positivo aumento. Las filas añaden una fracción de ciclo al inicio de /i/ y las columnas varían la ventana. Los centros se alinean a media muestra, a diferencia del método anterior de 4 ms. Se comparan nueve puntos comunes u ocho con *. Genere primero wide-period y use el mismo directorio. No se exportan estados alterados al anfitrión.
@@ -1076,6 +1095,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+表中为 /ɯ/（交界前 60–20 ms）到 /i/（交界后 15–75 ms）的电平降幅，关闭→开启。连贯上行时，若 /i/ 长于 90 ms 且短于 260 ms，对超过 2.5 dB 的降幅最多补偿 3.5 dB。请重新合成，将 nasal-core/3 检查点更新为 /4 以保存前一元音的电平。低声部与二重唱尚未听评。
 
 短 /n/ 下行超过两个八度时，将估计基频分量的一部分提前四分之一个周期后混入，比例最高 10%。表中为八种起始相位下的平均绝对偏差（关闭→开启）。φ 表示等相位重采样，ms 表示中心对齐的时间窗。80 次时间窗比较中 51 次偏差减小。电平也会变化。32 组和 6 组短片段尚未听评。
 
