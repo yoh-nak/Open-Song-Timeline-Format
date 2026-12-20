@@ -19,6 +19,7 @@ python examples/sdk/offline-singing/check_upper_no.py upper-no
 python examples/sdk/offline-singing/check_wind_path.py wind-path
 python examples/sdk/offline-singing/check_mi_gap.py mi-gap
 python examples/sdk/offline-singing/check_mi_glide.py mi-glide
+python examples/sdk/offline-singing/check_ni_rise.py ni-rise
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -120,7 +121,16 @@ python examples/sdk/offline-singing/check_mi_glide.py mi-glide
 | Extended | 2.02 → 0.16 | 452 → 451 → 437 | 666 → 556 → 447 |
 | Compact | 1.96 → 0.16 | 452 → 452 → 438 | 666 → 555 → 447 |
 
+[ni-rise · こ、ni](check_ni_rise.py) · `--gap-nasal-rise` · requires `--gap-nasal-power --rest-nasal-slide --nasal-n` · `gapNasalRise=true` · engineId suffix `-gapnasalrise/1`
+
+| C4 → A4 · 125 BPM · 1 tick | /n/ · Δ dB | PCM · Hz · before | PCM · Hz · after |
+|---|---:|---:|---:|
+| Extended | 3.66 → 0.80 | 405 → 429 → 438 | 269 → 327 → 429 |
+| Compact | 4.19 → 0.78 | 405 → 429 → 438 | 269 → 328 → 429 |
+
 ## ja
+
+「はなのこ、ni me mira, ni me nota」の /n/ で、直前の母音から目標音まで上がる動きを残す。同じフレーズで休符が20 ms未満、上行幅が2半音超12半音以内のときに適用する。ピッチカーブ指定時は対象外。表は連続歌唱とのRMS差の絶対値と、鼻音内の12 ms窓3か所で測った周波数ピーク。無音24サンプルを維持した。`ni-rise/compare.html` に音量を合わせた4組を収録。聴感は未評価。
 
 「はなのこ、mi camino」で1 tickの無音を保ち、/m/ の中で音程を下げる。同じフレーズで母音から /m/・/n/ に移り、休符が20 ms未満、下行幅が4半音超12半音以内の場合に従来の移行を拡張する。ピッチカーブ指定時は対象外。表は連続歌唱とのRMS差の絶対値と、鼻音内の12 ms窓3か所で測った周波数ピーク。`mi-glide/compare.html` に音量を合わせた4組を収録。聴感は未評価。
 
@@ -148,6 +158,8 @@ python examples/sdk/offline-singing/check_mi_glide.py mi-glide
 
 ## en
 
+In “ni me mira, ni me nota”, /n/ rises from the preceding vowel toward the target. This applies within a phrase for rests under 20 ms and rises greater than two and at most twelve semitones, without authored pitch curves. The table shows absolute RMS differences from connected singing and spectral peaks in three 12 ms windows. All 24 silent samples remain. The four matched pairs in `ni-rise/compare.html` have no ratings yet.
+
 The lead descends within /m/ after one silent tick. Within a phrase this extends the existing vowel-to-/m/ or /n/ glide for rests under 20 ms and descents greater than four and at most twelve semitones. Authored pitch curves are excluded. The table shows absolute RMS differences from connected singing and spectral peaks in three 12 ms windows. The four matched pairs in `mi-glide/compare.html` have no ratings yet.
 
 A one-tick gap separates Japanese /e/ and Spanish /mi/ in the lead. The table gives absolute RMS differences from connected singing, rounded to two decimals. Within a phrase, rests shorter than 40 ms between a vowel and /m/ or /n/ retain a fading contribution from the previous gain follower. All 24 samples remain silent. The four unrated pairs in `mi-gap/compare.html` use the same gapped score on both sides.
@@ -174,6 +186,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+En «ni me mira, ni me nota», la /n/ asciende desde la vocal anterior hacia la nota de destino. Se aplica dentro de una frase con pausas menores de 20 ms y ascensos de más de dos y hasta doce semitonos, sin curvas de tono escritas. La tabla muestra diferencias absolutas de RMS respecto al canto ligado y picos espectrales en tres ventanas de 12 ms. Las 24 muestras siguen en silencio. Los cuatro pares de `ni-rise/compare.html` tienen niveles igualados y siguen sin valoraciones.
+
 La melodía desciende durante /m/ tras un tick de silencio. Dentro de la frase se amplía el deslizamiento de vocal a /m/ o /n/ con pausas menores de 20 ms y descensos de más de cuatro y hasta doce semitonos, sin curvas de tono escritas. La tabla muestra diferencias absolutas de RMS respecto al canto ligado y picos espectrales en tres ventanas de 12 ms. Los cuatro pares de `mi-glide/compare.html` tienen niveles igualados, aún sin valoraciones.
 
 Se añadió un tick de silencio entre /e/ y /mi/ en la melodía. La tabla muestra diferencias absolutas de RMS respecto al canto ligado, con dos decimales. En una misma frase, si la pausa entre una vocal y /m/ o /n/ dura menos de 40 ms, se conserva parte del nivel previo para ajustar la ganancia. Las 24 muestras siguen en silencio. Los cuatro pares de `mi-gap/compare.html` usan la misma pausa, sin valoraciones auditivas.
@@ -199,6 +213,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+在“ni me mira, ni me nota”中，/n/ 从前一元音的音高升向目标音。适用于同一乐句中停顿短于 20 ms、上行超过 2 个半音且不超过 12 个半音、未指定音高曲线的情况。表中为相对连唱的 RMS 差值绝对值及三个 12 ms 窗口的频谱峰值。保留了 24 个静音采样点。`ni-rise/compare.html` 提供四组音量匹配的对比，尚无听评结果。
 
 主旋律在一个 tick 的静音后于 /m/ 内下行。同一乐句中，元音到 /m/ 或 /n/ 的停顿短于 20 ms、下行超过 4 个半音且不超过 12 个半音时，扩展原有滑音。指定音高曲线时不启用。表中为相对连唱的 RMS 差值绝对值和三个 12 ms 窗口的频谱峰值。`mi-glide/compare.html` 提供四组音量匹配的对比，尚无听评结果。
 

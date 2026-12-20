@@ -306,7 +306,7 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, 
     return 1.
 
 
-def _rest_nasal_offset(left, right, notes, curves, vowels, nasals, *, glide=False):
+def _rest_nasal_offset(left, right, notes, curves, vowels, nasals, *, glide=False, rise=False):
     """A small residual interval after silence, in cents at nasal onset."""
     start, end = right["startFrame"], right["endFrame"]
     gap = start-left["endFrame"]
@@ -322,6 +322,9 @@ def _rest_nasal_offset(left, right, notes, curves, vowels, nasals, *, glide=Fals
             or abs(delta) > 12 or end-start > RATE//4):
         return 0.
     depth = 95*math.tanh(delta/4)
+    if rise and right["symbol"] == "n" and delta < -2:
+        # Reconnect the rise inside /n/ without voicing the intervening rest.
+        depth += (100*delta-depth)*_ease((-delta-2)/3)*_ease(1-gap/(.020*RATE))
     if glide:
         # With almost no silence, approach the connected pitch excursion.
         # Leave the existing rest gesture unchanged beyond 20 ms.
@@ -3130,7 +3133,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Persist the incoming offset in the existing slide slot so
                 # a resume at the nasal needs no preceding audio or event.
                 history[-1] = _rest_nasal_offset(events[ordinal-1], event, notes, curves, vowels, nasals,
-                                                 glide=caps.get("gapNasalGlide", False))
+                                                 glide=caps.get("gapNasalGlide", False),
+                                                 rise=caps.get("gapNasalRise", False))
         elif pickup_slide:
             # A phrase boundary resets the breath. Retain just a fraction
             # of the preceding pitch, tapering to dry and fully separated gates.
@@ -6144,6 +6148,8 @@ if __name__ == "__main__":
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
+    parser.add_argument("--gap-nasal-rise", action="store_true",
+                        help="retain ascending pitch through very short rests before n")
     parser.add_argument("--gap-nasal-glide", action="store_true",
                         help="retain wide descents through very short rests before nasal consonants")
     parser.add_argument("--gap-nasal-power", action="store_true",
@@ -6541,6 +6547,8 @@ if __name__ == "__main__":
         parser.parse_args("--syllable-slide --vowel-blend --vowel-level".split(), namespace=args)
     if args.long_breath and not args.rest_dynamics:
         parser.error("--long-breath requires --rest-dynamics")
+    if args.gap_nasal_rise and not (args.gap_nasal_power and args.rest_nasal_slide and args.nasal_n):
+        parser.error("--gap-nasal-rise requires --gap-nasal-power, --rest-nasal-slide and --nasal-n")
     if args.gap_nasal_glide and not (args.gap_nasal_power and args.rest_nasal_slide):
         parser.error("--gap-nasal-glide requires --gap-nasal-power and --rest-nasal-slide")
     if args.gap_nasal_power and not (args.glottal and args.rest_dynamics and (args.nasal_m or args.nasal_n)):
@@ -7805,6 +7813,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-gapnasalpower/1", gapNasalPower=True)
     if args.gap_nasal_glide:
         caps = dict(caps, engineId=caps["engineId"]+"-gapnasalglide/1", gapNasalGlide=True)
+    if args.gap_nasal_rise:
+        caps = dict(caps, engineId=caps["engineId"]+"-gapnasalrise/1", gapNasalRise=True)
     if args.upper_no:
         caps = dict(caps, engineId=caps["engineId"]+"-upperno/1", upperNo=True)
     if args.low_no_balance:

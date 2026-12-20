@@ -28,7 +28,7 @@ def variant(gap, midi=69):
     return encode(data)
 
 
-def measure(name, connected, old, new):
+def measure(name, connected, old, new, *, rising=False):
     ref, prior, points = previous(old,0)
     job, raw, states = previous(new,0)
     assert ref["capabilities"]["engineId"] != job["capabilities"]["engineId"]
@@ -44,7 +44,10 @@ def measure(name, connected, old, new):
         return 1200*math.log2(((p[k+1]-p[k])%1)*48000/440)
     offsets = [cents(phase,k) for k in (0,1152,2303)]
     print(name,offsets,flush=True)
-    assert 750 < offsets[0] < 810 and offsets[0] > offsets[1] > offsets[2]
+    if rising:
+        assert -910 < offsets[0] < -850 and offsets[0] < offsets[1] < offsets[2]
+    else:
+        assert 750 < offsets[0] < 810 and offsets[0] > offsets[1] > offsets[2]
     assert abs(offsets[-1]) < 2 and abs(cents(old_phase,0)) < 100
     m,i = 124416-25920,126720-25920
     a,b = samples(prior),samples(raw)
@@ -55,39 +58,47 @@ def measure(name, connected, old, new):
     c = samples(dry)
     # Three 12 ms windows in the actual waveform, independent of the phase trace.
     def peaks(x):
-        return [ridge(x[m+k:m+k+576],440,700) for k in (0,864,1728)]
+        return [ridge(x[m+k:m+k+576],260 if rising else 440,440 if rising else 700) for k in (0,864,1728)]
     reference, before, after = map(peaks,(c,a,b))
-    assert after[0] > after[1] > after[2]
+    if rising:
+        assert after[0] < after[1] < after[2]
+    else:
+        assert after[0] > after[1] > after[2]
     assert abs(after[-1]-440) < 15
     assert max(abs(f-g) for f,g in zip(reference,after)) < 30
     row = dict(name=name,cents=offsets,baseCents=cents(old_phase,0),
                connectedHz=reference,beforeHz=before,afterHz=after)
-    for label,s,e in (("m",m,i),("i",i,i+6336)):
+    nasal = "n" if rising else "m"
+    for label,s,e in ((nasal,m,i),("i",i,i+6336)):
         levels = [db(x[s:e]) for x in (c,a,b)]
         row[label] = levels
-        assert abs(levels[2]-levels[0]) < .4
-        if label=="m":
+        # A silent gap retains its own attack ramp in the rising nasal.
+        limit = 1.2 if rising and label==nasal else .4
+        assert abs(levels[2]-levels[0]) < limit
+        if label==nasal:
             assert abs(levels[2]-levels[0]) < abs(levels[1]-levels[0])
     print(row,flush=True)
     return row
 
 
-def verify(root):
+def verify(root, make_score=variant, *, rising=False):
     root.mkdir(parents=True)
-    data, edit = variant(1),variant(1,70)
+    data, edit = make_score(1),make_score(1,70)
     (root/"duet.ostf").write_bytes(data)
     (root/"edit.ostf").write_bytes(edit)
-    (root/"connected.ostf").write_bytes(variant(0))
+    (root/"connected.ostf").write_bytes(make_score(0))
     rows = []
     for name in PROFILES:
         cmd = engine(name)+["--close-support","--short-close-support","--front-i","--gap-nasal-power",
                             "--rest-nasal-slide","--gap-nasal-glide"]
+        if rising:
+            cmd.append("--gap-nasal-rise")
         old,new = root/(name+"-base"),root/(name+"-revised")
         connected = root/(name+"-connected")
-        run(variant(0),connected,cmd,strict=True,mix=True)
+        run(make_score(0),connected,cmd,strict=True,mix=True)
         run(data,old,cmd[:-1],strict=True,mix=True)
         run(data,new,cmd,strict=True,mix=True)
-        rows.append(measure(name,connected,old,new))
+        rows.append(measure(name,connected,old,new,rising=rising))
         partial,fresh = root/(name+"-partial"),root/(name+"-fresh")
         reports = run(edit,partial,cmd,strict=True,mix=True,reuse=new)
         assert [r["mode"] for r in reports] == ["partial","reused"]
