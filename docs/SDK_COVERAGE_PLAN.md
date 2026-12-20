@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 9f4046202 · [Japanese vowel recovery](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 and ipa-map/1. 未対応の診断、言語限定の近似、シンガー切り替え後の再合成を検証。公開SDK・仕様・既定音声の変更なし。
+
 2026-12-21 · 78876433a · [High close vowels before silence](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 休符前の /i u/ と発音編集後の差分合成を照合。既定音声・SDK・仕様の変更なし。
 
 2026-12-21 · 12b76c70c · [Pre-rest breath on medium vowels](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 example. 語尾の減衰、休符、音符長変更後の再合成を照合。既定音声・SDK・仕様の変更なし。

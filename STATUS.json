@@ -1,4 +1,12 @@
 {
+  "singingUnroundedSwitch": {
+    "branch": "develop",
+    "verifiedSource": "9f4046202e877ca932378d89f2392cd65531354c",
+    "scope": "examples/sdk/offline-singing/check_unrounded_switch.py, offline-singing/0.2 and ipa-map/1 reference example.",
+    "verified": "Windows Python 3.12.14 render loop, verify and listen pack checks. Two voices with Japanese and Spanish. Compact strict rejection and language-scoped approximation, native recovery on Compact-unrounded and Extended. Compact-unrounded matched fresh including mix. Mid-vowel splits at frame 166020 matched all three lead excerpts.",
+    "limits": "Six unrated pairs. No external DAW, real-time, listening or broad language coverage. E: staging against 8fb08b658 due to full C: drive.",
+    "next": "Compare consonant to vowel level transitions for nɯ and nu across registers, keeping singer routing explicit."
+  },
   "singingRestCloseTail": {
     "branch": "develop",
     "verifiedSource": "78876433a0ee83bc9986ebbcc301d3739672101e",

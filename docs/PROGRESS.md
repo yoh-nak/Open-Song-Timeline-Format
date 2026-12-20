@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 9f4046202 · ぬの代替発音とシンガー切り替え
+
+[試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。Compact で両声部の /ɯ/ 未対応を診断し、厳格モードで出力なし。スペイン語規則は適用せず、日本語の明示的な /u/ 近似から対応2設定に替えると /ɯ/ に復帰。Compact-unrounded で新規合成と両声部・ミックスが一致。3設定の母音中央分割も一致。比較6組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unrounded_switch.py NEW_DIR` の出力で鼻音から母音への音量変化を比較する。
+
 ### 2026-12-21 · develop · 78876433a · 休符前の高い ni と nu
 
 [試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) で Windows Python 3.12.14、2設定の MIDI 76 で最後の隣接10 msの音量差が1.79〜2.68 dB縮小。MIDI 64、位相、125 msの無音を維持。両声部の発音編集後の差分合成は全体と一致。終端480フレーム前の分割も4例一致。単独母音60条件中8条件で落差が縮小、52条件は波形不変。比較8組の聴感は未評価。C容量不足でEドライブ使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_close_tail.py NEW_DIR` の発音変更例から /ɯ/ の対応可否と診断を検証する。
