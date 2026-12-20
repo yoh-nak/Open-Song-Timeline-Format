@@ -1,4 +1,12 @@
 {
+  "singingLinkedNasal": {
+    "branch": "develop",
+    "verifiedSource": "3dfd0c826ac96afa7392f08ceae8b95d2ffcbf02",
+    "scope": "examples/sdk/offline-singing/linked_nasal.py combines four existing controls in a new offline-singing/0.2 reference recipe. No SDK or default engine change.",
+    "verified": "Windows Python 3.12.14 linked_nasal.py and check_linked_nasal.py. Two singers and two parts in both directions. Glottal phase traces and PCM peaks, full regeneration on state change, four partial stems vs fresh, eight balanced pairs, 16 embedded WAVs, local links and inventory checked.",
+    "limits": "Rising lower nasal level fell by 1.67 to 1.80 dB relative to the vowel. No listener results, browser interaction, external DAW or realtime verification.",
+    "next": "Assess lower nasal support in other registers and check whether any lift preserves the opening and the pitch contour."
+  },
   "singingLinkedSRelease": {
     "branch": "develop",
     "verifiedSource": "e2d048384f12cdae760b233ba2b8ff442c458bb6",

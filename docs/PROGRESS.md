@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 3dfd0c826 · 鼻音を通る完全4度の上行と下行
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で既存の鼻音処理を組み合わせた。Windows Python 3.12.14 で2歌手・2声部・上下行の声門位相とPCMのピーク推移、状態形式変更時の全体合成と歌詞編集4件の差分一致を確認。匿名試聴8組の埋め込みWAV16本を照合。上行の主旋律で鼻音と母音の差は約13→4 dB、低声部では約1.7〜1.8 dB拡大。試聴回答なし。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/linked_nasal.py NEW_DIR` を基に低声部を複数音域で確認する。
+
 ### 2026-12-20 · develop · e2d048384 · ささのは、su casa
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の任意指定 `--linked-s-release` で次の /s/ が強い場合だけ短い母音の末尾を補正。Windows Python 3.12.14。8境界中3件で音量差が縮小、5件は不変。16件の途中再開、歌詞編集後の4声部分の差分合成、比較6組を確認。先読みを9 ms追加し最低18 ms。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_linked_s.py NEW_DIR` を基に連続音節の強弱と他の子音への移行を測る。

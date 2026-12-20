@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · 3dfd0c826 · [Nasal fourths](../examples/sdk/offline-singing/short-lyrics.md#en) combines existing reference controls in a bilingual example. PCM direction and blind audio pairs verified. No API change. 鼻音の音程移行は参照例のみ。試聴評価は未実施。
+
 2026-12-20 · e2d048384 · [Medial /s/](../examples/sdk/offline-singing/short-lyrics.md#en) optional reference-engine release support with declared lookahead. No SDK or schema change. 日本語とスペイン語の二声で子音のPCMと時刻を保持。聴感未評価。
 
 2026-12-20 · 81b36048b · [Short /u/ balance](../examples/sdk/offline-singing/short-lyrics.md#en) optional reference engine gain correction with the first 10 ms preserved. No SDK or schema change. 音域・長さ・子音別の試験は単体検証。実スコアは2種類で聴感は未評価。
