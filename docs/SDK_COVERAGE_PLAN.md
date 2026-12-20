@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · 81b36048b · [Short /u/ balance](../examples/sdk/offline-singing/short-lyrics.md#en) optional reference engine gain correction with the first 10 ms preserved. No SDK or schema change. 音域・長さ・子音別の試験は単体検証。実スコアは2種類で聴感は未評価。
+
 2026-12-20 · 130329c4f · [Short /su/](../examples/sdk/offline-singing/short-lyrics.md#en) optional resonance adjustment in the offline-singing/0.2 reference. Phase trace, sine control and PCM estimates are separate. No public API change. 歌唱時刻は既存の区間表を維持。聞こえる音程と自然さは未評価。
 
 2026-12-20 · 433fed831 · [Short vowels](../examples/sdk/offline-singing/short-lyrics.md#en) in the offline-singing/0.2 reference only. Short /so/ and /su/ measured with two profiles. Final comparison recovered separately after disk exhaustion. 短音の出音を検証。公開API変更なし。試聴未評価。

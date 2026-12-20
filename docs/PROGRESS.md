@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 81b36048b · 短い /u/ の声量
+
+[試験と比較](../examples/sdk/offline-singing/short-lyrics.md#ja) の任意指定 `--short-u-balance` を追加。Windows Python 3.12.14 で2スコア、4組の比較、4件の再開、差分編集を照合。/suk/ と /sut/ の96条件で共鳴調整なしに対する音量差の絶対値は平均0.369→0.057 dB。14条件では最大0.057 dB悪化。/tuk/ 48条件は同一。聴感未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_u_balance.py NEW_DIR` を基に短母音が続く歌詞の強弱と閉鎖への移行を確認する。
+
 ### 2026-12-20 · develop · 130329c4f · 短い /su/ の音源周期と出力の推定音程
 
 [試験と比較](../examples/sdk/offline-singing/short-lyrics.md#ja) の任意指定 `--short-u-resonance` を追加。Windows Python 3.12.14 で前回中断した一括試験が完走し比較6本は復旧版と一致。2声部と2シンガーで声門位相、母音外のPCM、途中再開を照合。休符後の差分編集は全体合成と一致。Compact主旋律の14 ms地点の推定差は−20.19→−11.15セント。同位相の正弦波も−4.14セント。Extendedの起音の音量差は約0.26 dB増加。試聴未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_u.py NEW_DIR` の音域と長さを増やす。

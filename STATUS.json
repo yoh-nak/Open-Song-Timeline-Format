@@ -1,4 +1,12 @@
 {
+  "singingShortUBalance": {
+    "branch": "develop",
+    "verifiedSource": "81b36048b1403b2b9ed23c1595bd08604edb0252",
+    "scope": "examples/sdk/offline-singing/continuous.py --short-u-balance, offline-singing/0.2 reference only.",
+    "verified": "Windows Python 3.12.14 check_short_u_balance.py. Two full duets, four RMS-matched pairs, four resumes and a partial edit vs fresh. 96 /suk/ and /sut/ probes, 48 /tuk/ controls, 20 impulse checks, missing prerequisite rejection, links and inventory checked.",
+    "limits": "Mean absolute level change 0.369 to 0.057 dB vs resonance off. 14 of 96 cases worsened by at most 0.057 dB. No perceptual, external host or realtime finding.",
+    "next": "Compare repeated short vowels with changing dynamics in a complete phrase and measure the handoff to following stops."
+  },
   "singingShortUResonance": {
     "branch": "develop",
     "verifiedSource": "130329c4fc1dab2f3f79f0df254f8cbbefee970b",
