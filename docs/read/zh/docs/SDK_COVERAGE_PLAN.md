@@ -3945,3 +3945,5 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 [表头输入与读取](../../../../examples/sdk/effects-host/README.md#zh)采用 44.1 kHz 合成分包与 48 kHz 实测包长。仅离线复制状态，未验证 DAW。
 
 [Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#zh)离线生成 PCM24 对比音频并测量静音、切断与尾音。未验证 DAW。
+
+[Ping Pong Delay 跳转](../../../../examples/sdk/effects-host/README.md#zh)在停止播放时重建原声和增益变化。后退从零开始。未验证 DAW 时限。

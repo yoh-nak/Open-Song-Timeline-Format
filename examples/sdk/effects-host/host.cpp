@@ -184,6 +184,8 @@ void compare_feedback(unsigned hz) {
 
 enum class Stage { chain, gainOnly, delayOnly, meterOnly, packetMeter, pushOnly };
 
+enum class Source { tone, pingLeft, pingRight };
+
 struct Session {
     unsigned rate, length;
     std::vector<float> audio, reference, dry;
@@ -193,13 +195,15 @@ struct Session {
     FeedbackDelay loop;
     const unsigned lag;
     const bool feedback;
+    const Source source;
     std::array<float,1024> wet{};
     LoudnessMeter meter;
     unsigned used{}, pos{}, cursor{};
     std::array<GainRampEvent,4> events;
 
-    explicit Session(unsigned hz, bool withEcho=false, bool repeats=false, unsigned seconds=5) : rate(hz), length(seconds*hz), audio(2*length),
-        reference(2*length), packets(length/16+32), lag(withEcho ? (hz+4)/8 : 0), feedback(repeats),
+    explicit Session(unsigned hz, bool withEcho=false, bool repeats=false, unsigned seconds=5,
+                     Source fixture=Source::tone) : rate(hz), length(seconds*hz), audio(2*length),
+        reference(2*length), packets(length/16+32), lag(withEcho ? (hz+4)/8 : 0), feedback(repeats), source(fixture),
         events{{{31,0,128},{hz/2,1,256},{hz+1,.25f,0},{4*hz+7,1,64}}} {
         for (unsigned i=0;i<length;++i) {
             // Independent linear reference, including the first step on the event frame.
@@ -209,10 +213,12 @@ struct Session {
             if (i>=hz+1) g=.25;
             if (i>=4*hz+7) g=.25+.75*std::min(64u,i-4*hz-6)/64.;
             const float x=input(i);
-            reference[2*i]=float(x*g);
-            reference[2*i+1]=float(-.5*x*g);
+            reference[2*i]=source==Source::pingRight ? 0.f : float(x*g);
+            reference[2*i+1]=source==Source::tone ? float(-.5*x*g) :
+                             source==Source::pingRight ? float(x*g) : 0.f;
         }
         REQUIRE(!feedback || lag);
+        REQUIRE(source==Source::tone || feedback);
         if (lag) {
             dry=reference;
             if (feedback) REQUIRE(loop.prepare(hz,lag));
@@ -221,13 +227,15 @@ struct Session {
             // callback boundaries or circular storage in this calculation.
             std::vector<float> sends(dry.size());
             for (unsigned i=0;i<dry.size();++i) {
-                const float delayed=i>=2*lag ? sends[i-2*lag] : 0.f;
+                const float delayed=i>=2*lag ? sends[(i-2*lag)^(source==Source::tone ? 0u : 1u)] : 0.f;
                 sends[i]=feedback ? dry[i]+.5f*delayed : dry[i];
                 reference[i]=.5f*dry[i]+.5f*delayed;
             }
         }
     }
     float input(unsigned i) const {
+        // The second impulse falls on step 32 of the 64-frame gain ramp.
+        if (source!=Source::tone) return (i==rate-1 || i==4*rate+38) ? 1.f : 0.f;
         // The feedback fixture captures four delay periods, not infinite decay.
         if (lag ? (i>=length-(feedback ? 4 : 1)*lag) : (i>rate+128 && i<4*rate)) return 0;
         return float(.5*std::sin(6.283185307179586*997*i/rate));
@@ -241,8 +249,8 @@ struct Session {
         pos=used=cursor=0;
         for (unsigned i=0;i<length;++i) {
             const float x=input(i);
-            audio[2*i]=x;
-            audio[2*i+1]=-.5f*x;
+            audio[2*i]=source==Source::pingRight ? 0.f : x;
+            audio[2*i+1]=source==Source::tone ? -.5f*x : source==Source::pingRight ? x : 0.f;
         }
     }
     // No device access, wait, logging, allocation or state preparation here.
@@ -269,7 +277,9 @@ struct Session {
             }
             if constexpr (stage!=Stage::pushOnly && stage!=Stage::meterOnly && stage!=Stage::gainOnly) {
                 if (feedback) {
-                    if (!loop.process(block,n)) return false;
+                    if (source==Source::tone) {
+                        if (!loop.process(block,n)) return false;
+                    } else if (!loop.process<true>(block,n)) return false;
                 } else if (lag) {
                     std::copy_n(block,2*n,wet.data());
                     if (!echo.process(wet.data(),n)) return false;
@@ -300,6 +310,13 @@ struct Session {
         hidden.discarded=true;
         ++used;
         return true;
+    }
+    // Offline only. Rebuild a backward seek from the immutable source.
+    // A target is the first frame to emit, never part of the hidden interval.
+    bool seek_to(unsigned target) {
+        if (!lag || target>=length) return false;
+        if (target<pos) prepare();
+        return target==pos || advance_to(target);
     }
     bool verify() const {
         if (pos!=length || audio!=reference) return false;
@@ -521,6 +538,58 @@ void check_advance(unsigned hz) {
                             s.reference.begin()+2*resume));
     }
     std::printf("advance hz=%u boundaries=8/8 invalid-targets=rejected missed-step/reset=detected\n",hz);
+}
+
+void ping_seek(unsigned hz,unsigned side) {
+    const auto source=side ? Source::pingRight : Source::pingLeft;
+    Session s(hz,true,true,5,source);
+    s.prepare();
+    const unsigned hit=hz-1, second=4*hz+38, lag=s.lag;
+    // Reference prefix meter advances on the uninterrupted absolute waveform.
+    LoudnessMeter oracle;
+    unsigned end=0;
+    REQUIRE(oracle.reset(hz,2,s.length));
+    const unsigned targets[]{hit+lag-1,hit+lag,hit+lag+1,hit+2*lag,hit+5*lag,
+                             4*hz+7,second,second+lag,second+3*lag,hit+lag,0,second+2*lag};
+    for (auto target:targets) {
+        const auto from=s.pos;
+        const unsigned begin=target<from ? 0 : from;
+        REQUIRE(s.seek_to(target) && s.pos==target);
+        if (target>begin) {
+            const auto& hidden=s.packets[s.used-1];
+            REQUIRE(hidden.discarded && hidden.start==begin && hidden.frames==target-begin);
+        }
+        // An unchanged target is a no-op, an invalid one cannot consume audio.
+        const unsigned used=s.used;
+        REQUIRE(s.seek_to(target) && !s.seek_to(s.length) && s.used==used && s.pos==target);
+        if (target<end) {
+            REQUIRE(oracle.reset(hz,2,s.length));
+            end=0;
+        }
+        if (target>end) REQUIRE(oracle.push(s.reference.data()+2*end,target-end));
+        if (target) REQUIRE(same_reading(s.meter.read_live().value(),oracle.read_live().value()));
+        else REQUIRE(!s.meter.read_live());
+        const unsigned n=std::min(257u,s.length-target);
+        auto& packet=s.packets.at(s.used++);
+        REQUIRE(s.process(n,packet) && !packet.discarded && packet.start==target);
+        REQUIRE(std::equal(s.audio.begin()+2*target,s.audio.begin()+2*s.pos,s.reference.begin()+2*target));
+        REQUIRE(oracle.push(s.reference.data()+2*target,n));
+        end=s.pos;
+        REQUIRE(same_reading(packet.reading,oracle.read_live().value()));
+        std::printf("%u,%u,%u,%u,%u,%u,%.9g,%.9g,%u\n",hz,side,from,target,target-begin,n,
+                    s.audio[2*target],s.audio[2*target+1],packet.reading.frames);
+    }
+    REQUIRE(s.process(s.length-s.pos,s.packets.at(s.used++)) && s.verify());
+    // Resetting at the destination or dropping the ramp must change the echo.
+    for (unsigned fault=0;fault<2;++fault) {
+        s.prepare();
+        if (fault) s.events[3].frame_offset=s.length;
+        REQUIRE(s.seek_to(second+lag));
+        if (!fault) s.loop.reset();
+        REQUIRE(s.process(1,s.packets.at(s.used++)));
+        const unsigned wet=2*(second+lag)+(1-side);
+        REQUIRE(s.audio[wet]!=s.reference[wet]);
+    }
 }
 
 void ping_tail(unsigned hz) {
@@ -812,6 +881,11 @@ int main(int argc,char** argv) try {
     REQUIRE(argc==2);
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
+    if (std::string_view(argv[1])=="--ping-seek") {
+        std::puts("hz,side,from,target,replayed,frames,left,right,meter_end");
+        for (unsigned hz:{44100u,48000u}) for (unsigned side:{0u,1u}) ping_seek(hz,side);
+        return 0;
+    }
     if (std::string_view(argv[1])=="--ping-tail") {
         std::puts("hz,trial,signal,lag,frames,last_peak,elapsed_us,cycles");
         ping_tail(44100);

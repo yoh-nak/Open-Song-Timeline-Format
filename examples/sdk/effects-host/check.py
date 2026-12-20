@@ -286,7 +286,38 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
+def check_ping_seek(rows):
+    """Predict the first resumed sample by summing discrete impulse returns."""
+    if len(rows) != 48:
+        raise ValueError("Incomplete seek schedule")
+    for i, row in enumerate(rows):
+        hz = (44100, 48000)[i//24]
+        side = i//12 % 2
+        lag = (hz+4)//8
+        hit, second = hz-1, 4*hz+38
+        targets = (hit+lag-1, hit+lag, hit+lag+1, hit+2*lag, hit+5*lag,
+                   4*hz+7, second, second+lag, second+3*lag, hit+lag, 0, second+2*lag)
+        step = i % len(targets)
+        target = targets[step]
+        start = targets[step-1]+257 if step else 0
+        replay = target if target < start else target-start
+        fields = ("hz", "side", "from", "target", "replayed", "frames", "meter_end")
+        if tuple(int(row[k]) for k in fields) != (hz, side, start, target, replay, 257, target+257):
+            raise ValueError(f"Incorrect seek or history at row {i+1}")
+        levels = [0., 0.]
+        for onset, gain in ((hit, 1.), (second, .25+.75*32/64)):
+            tap, offset = divmod(target-onset, lag)
+            if tap >= 0 and not offset:
+                levels[side ^ (tap % 2)] += gain * .5**max(1, tap)
+        if [float(row["left"]), float(row["right"])] != levels:
+            raise ValueError(f"Incorrect return at row {i+1}")
+    return len(rows)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-seek":
+        print(check_ping_seek(read_trace(sys.argv[2])), "seek positions verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--cpu":
         rows = read_trace(sys.argv[2])
         validate_trace(sys.argv[2], rows, continuous=True, profile=True)

@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例8639d6f9eで44.1/48 kHzのPing Pong Delayのシーク48件をオフライン検証。再開波形とライブ履歴が一致し、遅延の消去とゲイン変更の欠落を検出した。18件通過。": {
+    "en": "Portable DSP rc.5 host 8639d6f9e checked 48 offline ping-pong seeks at 44.1/48 kHz. Resumed audio and live history matched. Clearing the delay or losing a gain ramp changed the echo. Eighteen tests passed.",
+    "ja": "Portable DSP rc.5の例8639d6f9eで44.1/48 kHzのPing Pong Delayのシーク48件をオフライン検証。再開波形とライブ履歴が一致し、遅延の消去とゲイン変更の欠落を検出した。18件通過。",
+    "es": "El ejemplo 8639d6f9e de Portable DSP rc.5 verificó 48 saltos sin conexión a 44,1/48 kHz. Coincidieron audio e historial. Se detectaron el borrado del retardo y la rampa omitida. Dieciocho pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 8639d6f9e 在 44.1/48 kHz 离线核对 48 次跳转。恢复波形与实时历史一致，检测到延迟清空与增益渐变缺失。十八项测试通过。"
+  },
+  "[Ping Pong Delay seeks](../examples/sdk/effects-host/README.md#en) replay retained input and automation with transport stopped. Rewinds restart at zero. No DAW timing claim.": {
+    "en": "[Ping Pong Delay seeks](../examples/sdk/effects-host/README.md#en) replay retained input and automation with transport stopped. Rewinds restart at zero. No DAW timing claim.",
+    "ja": "[Ping Pong Delayのシーク](../examples/sdk/effects-host/README.md#ja)は停止中に原音とゲイン変更を再処理し、後退時は曲頭から復元する。実DAWの処理期限は未検証。",
+    "es": "[Saltos de Ping Pong Delay](../examples/sdk/effects-host/README.md#es) reconstruyen audio y ganancia con transporte detenido. El retroceso parte de cero. Sin garantía en DAW.",
+    "zh": "[Ping Pong Delay 跳转](../examples/sdk/effects-host/README.md#zh)在停止播放时重建原声和增益变化。后退从零开始。未验证 DAW 时限。"
+  },
   "弱いピアノの発音の直前と直後の解析窓の間で、短い過渡音を測る。": {
     "en": "Measure short bursts between the two spectral windows around weak piano attacks.",
     "ja": "弱いピアノの発音の直前と直後の解析窓の間で、短い過渡音を測る。",
