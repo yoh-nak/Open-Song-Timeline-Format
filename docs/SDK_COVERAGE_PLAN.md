@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · b3b7adfa2 · [Nasal period](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の30 ms鼻音で指定周期近傍の波形推定・位相積分・再開を確認。既定音声、再開形式、仕様、SDK公開APIの変更なし。
+
 2026-12-21 · ee87637b9 · [High /i/ to /n/](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の75 ms母音と30 ms先行鼻音、再開、カーブ付き対照を検証。既定出音・再開形式・仕様・SDK公開API変更なし。
 
 2026-12-21 · 5768033fd · [Brief /i/ resonance](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定で30〜120 msの /i/ と後続 /n/ の先行30 ms、区間再開と長音対照を検証。既定出音・仕様・SDK公開APIに変更なし。

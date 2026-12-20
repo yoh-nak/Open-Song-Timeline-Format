@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · b3b7adfa2 · 下降する鼻音の周期
+
+[測定図と固定窓の表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-period は短い /n/ の両端1周期を残して隣接周期を混合。前回の24条件を対照に、下降12条件は等位相・固定4 ms窓の平均絶対偏差がともに減少。残る12条件はPCM不変。鼻音の音量差は最大0.814 dB。MIDI 78→48・71では2設定で全体・差分・7分割一致。等位相の測定は既知の±80・0セントと無音を確認。大幅下降の固定窓では102.6〜122.5セント残る。24組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_period.py NEW_DIR` の固定窓自体の偏りを既知波形で測定し、発振と共鳴の遅れを分離。
+
 ### 2026-12-21 · develop · ee87637b9 · 高音の /i/ から /n/ への接続
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--i-nasal-link は第3倍音がF2に近いときの減衰を測り既存の補正量バイトを使用。24条件中8条件が変化。母音末尾の差がcompact-unroundedの80で7.52→4.66、extendedの78で7.65→4.79 dB。両設定の同音と7半音下降で全体・差分・7分割のPCMが一致。70セントのカーブ付きは補正せず。後続 /o/ の冒頭10 msと50〜70 msの差は24条件で3 dB以内。16組未聴。Cの容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_i_nasal_link.py NEW_DIR` の鼻音内部で音程と周期性を測る。

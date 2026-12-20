@@ -1,4 +1,12 @@
 {
+  "singingNasalPeriod": {
+    "branch": "develop",
+    "verifiedSource": "b3b7adfa24ccedcf4d02696f642f349e819e72fd",
+    "scope": "examples/sdk/offline-singing/continuous.py --nasal-period and check_nasal_period.py, optional reference 0.2",
+    "verified": "Windows Python 3.12.14. Reused 24 prior controls. Both local lag metrics improved on 12 descending /n/ cases, 12 unison or rising cases unchanged. At 78 to 48 and 71 both singers matched full, incremental and seven-piece PCM. 24 unrated pairs.",
+    "limits": "Score-guided estimates only. Fixed-window residual 102.6 to 122.5 cents on large falls. No perceptual ratings or external DAW or real-time tests. E staging.",
+    "next": "Use known synthetic glides to quantify fixed-window bias, then inspect residual ringing and pulse alignment across the widest descents."
+  },
   "singingINasalLink": {
     "branch": "develop",
     "verifiedSource": "ee87637b9540fecca786b884cc025e1791d710bd",
