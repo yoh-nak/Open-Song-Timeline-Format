@@ -1876,7 +1876,7 @@ def _balance_s_attack(audio, start, duration, weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*w/20)))
 
 
-def _ease_s_voicing(audio, start, duration, friction):
+def _ease_s_voicing(audio, start, duration, friction, period=None):
     """Redistribute a steep first pulse after a short /s/ without moving it."""
     ms = RATE//1000
     room = _ease((duration-12*ms)/(8*ms))*_ease((friction-6*ms)/(2*ms))
@@ -1890,19 +1890,37 @@ def _ease_s_voicing(audio, start, duration, friction):
         return
     # Ignore a single strong pulse followed by a weak vowel.
     depth = room*min(4.,max(0.,10*math.log10(min(pulse,body)/head)-12.))
-    if not depth:
+    blend = target = 0.
+    if period:
+        # Use a pitch-relative window only where a 3 ms block misses
+        # part of the opening cycle. Leave bends to the fixed-window path.
+        blend = _ease((period-3*ms)/ms)*_ease((7*ms-period)/ms)
+        blend *= _ease((duration-2*period)/(4*ms))
+        if blend:
+            cycles = struct.unpack_from(f"<{2*period}h",audio,2*start)
+            first = sum(v*v for v in cycles[:period])
+            second = sum(v*v for v in cycles[period:])
+            if first>=period*100**2 and second>first:
+                target = room*min(3.,max(0.,10*math.log10(second/first)-8.))
+    if not (depth or target):
         return
     peak = min(32767,max(map(abs,x)))
+    scale = 1.
     weights = []
     for i,v in enumerate(x[:2*block]):
         lift = _ease(i/ms)*_ease((4*ms-i)/(1.5*ms))
         trim = _ease((i-3*ms)/ms)*_ease((6*ms-i)/(2*ms))
-        weight = lift-.45*trim
+        # Removing the old trim alone can steepen the first 3 ms step.
+        # Distribute part of its level change over the earlier samples.
+        weight = depth*((1.+.35*blend)*lift-.45*(1.-blend)*trim)
+        if target:
+            broad = _ease(i/ms)*_ease((min(period,6*ms)-i)/(2*ms))
+            weight = max(weight,blend*target*broad)
         if v and weight>0:
-            depth = min(depth,max(0.,20*math.log10(peak/abs(v)))/weight)
+            scale = min(scale,max(0.,20*math.log10(peak/abs(v)))/weight)
         weights.append(weight)
     for i,(v,w) in enumerate(zip(x,weights)):
-        gain = 10**(depth*w/20)
+        gain = 10**(scale*w/20)
         struct.pack_into("<h",audio,2*(start+i),round(v*gain))
 
 
@@ -6197,7 +6215,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 weight = _sustain_curve_weight(curve, start, 40, allow_offset=True) if curve else 1.
                 _balance_s_attack(audio, start-origin, stop-start, weight)
             if caps.get("sVoicingEase") and symbol=="a" and event["alphabet"]=="ipa":
-                _ease_s_voicing(audio,start-origin,stop-start,history[0])
+                period = None
+                if caps.get("sCycleRise") and curve is None:
+                    period = round(RATE/(440*2**((note["midi"]-69)/12)))
+                _ease_s_voicing(audio,start-origin,stop-start,history[0],period)
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -6477,6 +6498,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--s-cycle-rise", action="store_true",
+                        help="use nominal pitch periods for low straight /a/ entries with --s-voicing-ease")
     parser.add_argument("--s-voicing-ease", action="store_true",
                         help="ease steep IPA /a/ entries after short /s/ with --s-rise-control")
     parser.add_argument("--brief-s-join", action="store_true",
@@ -7415,6 +7438,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.s_cycle_rise and not args.s_voicing_ease:
+        parser.error("--s-cycle-rise requires --s-voicing-ease")
     if args.s_voicing_ease and not args.s_rise_control:
         parser.error("--s-voicing-ease requires --s-rise-control")
     if args.brief_s_join and not (args.linked_s_release and args.linked_i):
@@ -8321,6 +8346,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-shortures/1", shortUResonance=True)
     if args.short_u_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-shortubalance/1", shortUBalance=True)
+    if args.s_cycle_rise:
+        caps = dict(caps, engineId=caps["engineId"]+"-scyclerise/1", sCycleRise=True)
     if args.s_voicing_ease:
         caps = dict(caps, engineId=caps["engineId"]+"-svoicing/1", sVoicingEase=True)
     if args.brief_s_join:

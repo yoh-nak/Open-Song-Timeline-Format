@@ -59,6 +59,7 @@ python examples/sdk/offline-singing/check_short_entry.py short-entry
 python examples/sdk/offline-singing/check_sibilant_entry.py sibilant-entry
 python examples/sdk/offline-singing/check_brief_s_join.py brief-s-join
 python examples/sdk/offline-singing/check_s_voicing.py s-voicing
+python examples/sdk/offline-singing/check_s_cycle.py s-cycle
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -496,7 +497,19 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 175 lead | -3.505 → -1.351 | 14.218 → 11.623 |
 | 200 extended lower | -5.546 → -1.658 | 17.332 → 12.642 |
 
+[s-cycle · /s a/](check_s_cycle.py) · `--s-cycle-rise` + `--s-voicing-ease` · `sCycleRise=true` · `-scyclerise/1` · `cycles.json` · `s-cycle/compare.html`
+
+| MIDI | period / lag (frames) | second − first (dB) | 3–6 ms − 0–3 ms (dB) |
+|---:|---:|---:|---:|
+| 53 | 275 / 275 | 3.898 → 3.365 | 13.801 → 13.028 |
+| 54 | 259 / 260 | 4.637 → 3.940 | 13.823 → 13.781 |
+| 55 | 245 / 245 | 6.508 → 5.052 | 11.769 → 11.697 |
+| 56 | 231 / 231 | 9.560 → 8.270 | 3.210 → 2.246 |
+| 57 | 218 / 218 | 13.223 → 10.996 | 5.324 → 2.506 |
+
 ## ja
+
+ピッチカーブのない /a/ で、ノートの音高から求めた周期が3 ms超7 ms未満なら、冒頭2周期分の音量も比較して最初の6 ms以内を調整する。表は旧補正→併用時。周期の右は30〜70 msの波形から測った繰り返し間隔。MIDI 53・54のピークは旧補正より1 dB未満上昇し、未補正時以下。人工的な開始位相8通り×5音高は別試験。試聴は通常合成の10組で未評価。
 
 短い /s/（6 ms超16 ms未満）の後でIPA /a/ が急に強くなる場合に、最初の6 msだけを調整する。冒頭3 msより次の3 msとその次の3 msがともに12 dBを超えて強い場合が対象。表は変化した声部のみ。200 BPMで低声部を extended に切り替えても発音時刻は同一。compact は /ɯ/ が未対応で厳格モードでは出力前に停止。12組は未聴。
 
@@ -598,6 +611,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+For /a/ without a pitch curve and a nominal period between 3 and 7 ms, compare two period-length windows and adjust only the first 6 ms. The table compares the prior envelope with both options enabled. Lag is estimated from the waveform at 30–70 ms. Peaks at MIDI 53 and 54 rose by less than 1 dB within the untreated peak. Eight synthetic starting phases per pitch were tested separately. Ten ordinary render pairs await listening.
+
 After /s/ longer than 6 ms and shorter than 16 ms, adjust only the first 6 ms of IPA /a/ if both following 3 ms blocks exceed the initial 3 ms by more than 12 dB. Only changed stems appear. Switching the lower voice to extended at 200 BPM preserved timing. Strict mode blocked compact before output for missing /ɯ/. Twelve pairs await listening.
 
 `--brief-s-join` ramps release support over 6–9 ms of /s/ instead of 9–12 ms for a steeply fading IPA /i/ longer than 50 ms. The first 16 ticks use 200 BPM. Rounding absolute endpoints separately can give the two voices different frame counts for 32 ticks. Hiss PCM stays intact. Retiming rebuilds that voice, then a pitch edit resumes it. Ten pairs await listening.
@@ -698,6 +713,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Para /a/ sin curva de altura y con periodo nominal entre 3 y 7 ms, se comparan dos ventanas de un periodo y se ajustan solo los primeros 6 ms. La tabla compara el ajuste anterior con ambos activados. El retardo se estima entre 30 y 70 ms. En MIDI 53 y 54 el pico subió menos de 1 dB sin superar el original. Se probaron aparte ocho fases por altura. Diez pares normales sin evaluar.
+
 Tras /s/ de más de 6 y menos de 16 ms, solo se ajustan los primeros 6 ms de /a/ en IPA si los dos bloques de 3 ms siguientes superan al primero en más de 12 dB. Solo se muestran voces modificadas. A 200 BPM, extended conservó los tiempos de la voz grave. El modo estricto bloqueó compact por falta de /ɯ/. Doce pares sin evaluar.
 
 Con `--brief-s-join`, si /i/ en IPA supera 50 ms y cae bruscamente, el refuerzo crece entre 6 y 9 ms de /s/ en vez de 9 a 12 ms. Los primeros 16 ticks usan 200 BPM. Al redondear los extremos por separado, 32 ticks pueden diferir en una muestra entre voces. El PCM de /s/ se conserva. El cambio de tiempo regenera esa voz y el de altura permite reanudarla. Diez pares sin evaluar.
@@ -797,6 +814,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+对无音高曲线且标称周期在 3 至 7 毫秒之间的 /a/，比较前两个等长周期窗口，仅调整前 6 毫秒。表中为原补偿与两项同时启用时的结果。重复间隔通过 30 至 70 毫秒的波形估算。MIDI 53 和 54 峰值增加不到 1 dB，未超过未处理峰值。每个音高另测八种人工起始相位。十组常规合成尚未听评。
 
 当 /s/ 长于 6 毫秒且短于 16 毫秒，IPA /a/ 的第二、第三个 3 毫秒段均比首段高出 12 dB 以上时，仅调整开头 6 毫秒。表中只列出有变化的声部。200 BPM 下低声部换成 extended 后发音时刻不变。compact 不支持 /ɯ/，严格模式在输出前停止。十二组尚未听评。
 
