@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 96f4294a7 · 端数フレームを含む歌唱時刻
+
+[小数BPMの受け渡し](../examples/sdk/offline-singing/variants-transfer.md#ja)で Python と Node.js の12034地点が一致。256区間で個別丸めとの差は23フレーム。125ミリ秒指定の実測は5996フレーム、両声部の母音は87491から。全8ファイル、途中再開12件、従来の変速・受け渡し試験、比較WAVの実効値とリンクを確認。容量不足は解消し未完成出力70バイトを削除、書込失敗の模擬試験も合格。960 PPQの段階変速のみ。実DAWと聴感は未確認。次はPPQ違いの同一時刻を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_fractional_clock.py` を実行する。
+
 ### 2026-12-20 · develop · 279c86b88 · 変速点をまたぐ子音
 
 [ミリ秒での先行指定](../examples/sdk/offline-singing/variants-transfer.md#ja)で /s/ の途中に60→120 BPMの変速を配置。125ミリ秒は144ティック、6000フレーム。両声部の母音は106800フレームから始まり、下声2本は不変。Windows の Python 3.12.14 と Node.js 24.19.0 で全8ファイルと途中再開4件が全体合成と一致。従来の子音編集と受け渡し試験、比較用WAVの実効値、リンクと機能表も確認。聴感と実DAWは未評価。次は端数フレームが生じるテンポを加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_tempo_onset.py` を実行する。

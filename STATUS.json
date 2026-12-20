@@ -1,4 +1,12 @@
 {
+  "singingFractionalClock": {
+    "branch": "develop",
+    "verifiedCommit": "96f4294a72196f8caef89441832d3228882c13be",
+    "scope": "examples/sdk/offline-singing/receive_transfer.mjs and make_transfer.py --mixed --fractional. Reference singing-transfer/2, offline-singing/0.2 and OSTFP 2.0.0 only. No SDK export or release unit.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0. check_fractional_clock.py, check_tempo_onset.py, check_transfer.py passed. 12034 positions matched including exact half frames. All eight members and twelve ranges matched fresh synthesis. Both preview halves -14.555 dBFS RMS. Links and inventory checked.",
+    "limits": "960 PPQ step tempos only. No real DAW, listening, realtime, conversion or external model evidence. Temporary disk exhaustion resolved. Removed 70 logical bytes of failed output and verified cleanup on simulated write failure.",
+    "next": "Check additional PPQ resolutions against the same absolute timing in examples/sdk/offline-singing/check_fractional_clock.py."
+  },
   "portableDspEchoReplay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "e5b043871e870164b3ee1349bd2afc6bc9c2e13f",
