@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 860ae35f0 · 低声部の鼻音の強弱
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) に `--low-no-balance` を追加。「ささのは、se nota」の低声部で鼻音の前後差は4件とも縮小。鼻音全体のRMS変化は0.001 dB未満。Windows Python 3.12.14 で音域50条件、包絡220条件、下行4件、発音時刻・音程移行・途中再開・差分編集を確認。重複試験出力の整理は論理サイズ計12,306,762バイト。空き容量の純増は未確認。匿名試聴4組の回答は未収集。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_no.py NEW_DIR` を基に /no/ の長さと旋律の音程差を変えて検証する。
+
 ### 2026-12-20 · develop · 3dfd0c826 · 鼻音を通る完全4度の上行と下行
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で既存の鼻音処理を組み合わせた。Windows Python 3.12.14 で2歌手・2声部・上下行の声門位相とPCMのピーク推移、状態形式変更時の全体合成と歌詞編集4件の差分一致を確認。匿名試聴8組の埋め込みWAV16本を照合。上行の主旋律で鼻音と母音の差は約13→4 dB、低声部では約1.7〜1.8 dB拡大。試聴回答なし。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/linked_nasal.py NEW_DIR` を基に低声部を複数音域で確認する。

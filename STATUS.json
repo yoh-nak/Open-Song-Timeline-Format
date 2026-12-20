@@ -1,4 +1,12 @@
 {
+  "singingLowNoBalance": {
+    "branch": "develop",
+    "verifiedSource": "860ae35f0ffcd98a259b0a42c3401ea078005951",
+    "scope": "examples/sdk/offline-singing/continuous.py --low-no-balance with --linked-no, offline-singing/0.2 reference only.",
+    "verified": "Windows Python 3.12.14 check_low_no.py. Two profiles, Japanese and Spanish /no/, unchanged lead and vowels, phase and resumed PCM, two partial edits vs fresh, four matched pairs. 50 register probes, 220 envelope guards, four descending controls, option rejection, links and inventory checked.",
+    "limits": "RMS and spectral checks on one bilingual phrase. Listening results, external host and realtime use unverified.",
+    "next": "Compare nasal closure and vowel prominence across short and long /no/ with varied timing and melodic intervals."
+  },
   "singingLinkedNasal": {
     "branch": "develop",
     "verifiedSource": "3dfd0c826ac96afa7392f08ceae8b95d2ffcbf02",
