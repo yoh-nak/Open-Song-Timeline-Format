@@ -1,4 +1,12 @@
 {
+  "singingSettledNo": {
+    "branch": "develop",
+    "verifiedSource": "3fb00e1269d999b7393f65958334581afc14148b",
+    "scope": "examples/sdk/offline-singing/continuous.py permits --no-arrival with --long-falling-no. Existing optional offline-singing/0.2 example processing, no SDK change.",
+    "verified": "Windows Python 3.12.14 check_long_falling_no.py --arrival via render_pairs and verify. 11/20 smaller 0-20 vs 60-80 ms level gaps. Absolute opening H2/H1 change below 0.001 dB. Phase replay, previous four stems, both pitch edits resumed at 115200 vs fresh, minimum configuration replay, CLI guard and four matched pairs. Two 33120-frame excerpts split at 160200 matched.",
+    "limits": "No listening, external DAW or real-time verification. Regenerate checkpoints on capability change. E: staging against 6dafa4fb2 because C: full.",
+    "next": "Measure level and breath at the sustained vowel release into the following rest, including soft dynamics."
+  },
   "singingLongFallingNo": {
     "branch": "develop",
     "verifiedSource": "defc155dd8caa4afe2217fdc38f853123ef69f01",

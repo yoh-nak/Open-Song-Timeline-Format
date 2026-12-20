@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 3fb00e126 · 鼻音補正後の母音の立ち上がり
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) で既存の --no-arrival と --long-falling-no を併用。Windows Python 3.12.14で20か所中11か所の /o/ の冒頭と60 ms後の音量差が縮小。第2倍音と基音の比の変化は最大0.001 dB未満。再開位置、位相、音程編集2件、母音先頭で分割した33,120フレームを照合。匿名比較4組の聴感は未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_falling_no.py NEW_DIR --arrival` を基に休符直前の母音の減衰と息を調べる。
+
 ### 2026-12-21 · develop · defc155dd · 下降する「み→の」の鼻音
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の60 msの /n/ で隣接10 ms間の最大音量差が Extended 3.63→2.57 dB、Compact 2.79→2.33 dB。Windows Python 3.12.14で5・8 ms窓、ピーク、前後の波形と低声部、再開位相、2件の音程編集と全体再合成を照合。補正中に分割した33,120フレームも一致。30条件の追加試験では17件に適用。匿名比較4組の聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_falling_no.py NEW_DIR` で子音直後の /o/ の音量推移を比較する。
