@@ -13,6 +13,29 @@ int main() {
     static_assert(!Meter::capabilities(96000, 2).offline && !Meter::capabilities(44100, 3).playback);
     Meter meter;
     CHECK(!meter.progress() && !meter.read_live());
+    // A hit followed by long silence must retain programme peaks, then
+    // recover a quiet signal even at the lower end of normal binary32.
+    for (unsigned rate : {44100u,48000u}) for (unsigned channels : {1u,2u}) {
+        const unsigned quiet = rate*4/10;
+        std::vector<float> gap(rate*8*channels);
+        gap[0] = .5f;
+        std::vector<float> signal(quiet*channels);
+        for (unsigned i=0; i<quiet; ++i)
+            signal[i*channels] = (i%2 ? -1.f : 1.f)*0x1p-120f;
+        Meter fresh;
+        CHECK(meter.reset(rate,channels,rate*8+quiet) && fresh.reset(rate,channels,quiet));
+        CHECK(meter.push(gap.data(),rate*8));
+        const auto silence = meter.read_live();
+        CHECK(silence && !silence->momentary_lufs && !silence->short_term_lufs);
+        CHECK(silence->sample_peak==.5 && silence->max_momentary_lufs);
+        CHECK(fresh.push(signal.data(),quiet));
+        for (unsigned n=0; n<quiet; n+=127)
+            CHECK(meter.push(signal.data()+n*channels,std::min(127u,quiet-n)));
+        const auto resumed = meter.read_live();
+        CHECK(resumed && resumed->momentary_lufs && resumed->momentary_lufs==fresh.read_live()->momentary_lufs);
+        CHECK(resumed->true_peak==silence->true_peak && meter.read()->integrated_lufs);
+    }
+    meter = Meter{};
     for (unsigned hz : {44100u, 48000u}) {
         const std::uint64_t start = (1ULL << 33) + 19;
         const auto size = hz*4;

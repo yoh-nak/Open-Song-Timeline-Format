@@ -42,6 +42,23 @@ dry + wet -> L0 R0 L1 R1 ...
 
 どちらも portable-dsp.loudness/1 で44100 Hzと48000 Hzのモノラル・ステレオを検証しました。固定区間は先頭でリセットし [start,end) を入力します。readは履歴を走査して統合値を求め、read_rangeはメモリを確保して並べ替え、LRAを求めます。ライブのpushとread_liveはリセット以降に受理した範囲のピークと10 ms刻みの最大値を保持します。瞬時値と短時間値は100 ms刻みで400 msと3秒の窓が揃ってから表示します。ライブでは統合値とLRAは返しません。容量超過時はブロック全体を拒否し、リセットで履歴を消去します。
 
+打音のあとに無音が続くと、K特性フィルターの内部に極小値が残り、処理負荷が増える場合があります。各フィルターの入力がゼロで内部状態2つの絶対値がともに1e−200未満になったとき、そのフィルターだけをクリアします。ホストの浮動小数点設定、測定窓、API、プランは維持します。C++アプリは再ビルドしてください。
+
+Windows x64のClang 23.1.6で44100/48000 Hz、モノラル・ステレオ、64/256フレームを測定しました。4秒以上の準備後、各条件でpushとread_liveを2048回実行しました。打音後の無音8条件でスレッドのCPUサイクル数の中央値が74〜81%低下し、24条件の読み値の集計値がrc.3と一致しました。各49152回中、ブロックの再生時間を超えた回数は変更前92回、変更後46回でした。サイクル数には計測負荷を含み、待機時間は特定できません。実DAWでの処理期限は未検証です。
+
+[probe_meter_cost.cpp](../../../../../sdk/portable-dsp/examples/probe_meter_cost.cpp) · [rc.3 CSV](../../../../../sdk/portable-dsp/examples/meter-tail-before.csv) · [CSV](../../../../../sdk/portable-dsp/examples/meter-tail-after.csv)
+
+```text
+48 kHz L/R 256     median thread cycles after hit
+rc.3               ###################### 340316
+updated            ####                    63040
+```
+
+```sh
+clang++ -std=c++17 -O2 -Iinclude examples/probe_meter_cost.cpp -o probe.exe
+./probe.exe > meter.csv
+```
+
 [loudness-v1.json](../../../../../sdk/portable-dsp/loudness-v1.json) · [playback_callbacks.cpp](../../../../../sdk/portable-dsp/tests/playback_callbacks.cpp)
 
 ```sh

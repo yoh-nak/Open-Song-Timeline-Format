@@ -42,6 +42,23 @@ dry + wet -> L0 R0 L1 R1 ...
 
 两者均使用 portable-dsp.loudness/1，验证了 44100 和 48000 Hz 的单声道和立体声。固定区间在 [start,end) 起点重置，read 扫描历史计算综合响度，read_range 分配内存并排序计算 LRA。实时 push 和 read_live 记录重置后已接受的前缀，包括峰值和每 10 ms 更新的最大值。瞬时和短时值使用每 100 ms 更新的完整 400 ms 和 3 秒窗口。实时不返回综合响度和 LRA。超出容量时拒绝整个块。重置清除历史。
 
+打击声后的静音可能让 K 加权滤波器持续处理极小残值。仅当该滤波器输入为零且两个状态的绝对值都小于 1e−200 时才清空该滤波器。宿主浮点设置、测量窗口、API 和方案均不变。请重新编译 C++ 客户端。
+
+在 Windows x64 Clang 23.1.6 下测试 44100/48000 Hz、单声道和立体声、64/256 帧。预热至少四秒后每组调用 push 和 read_live 共 2048 次。八组打击后静音的线程周期中位数下降 74–81%。24 组读数汇总值与 rc.3 相同。两轮各 49152 次，超时分别为 92 和 46 次。周期数包含测量开销，无法确定等待时间。未验证真实 DAW 的处理期限。
+
+[probe_meter_cost.cpp](../../../../../sdk/portable-dsp/examples/probe_meter_cost.cpp) · [rc.3 CSV](../../../../../sdk/portable-dsp/examples/meter-tail-before.csv) · [CSV](../../../../../sdk/portable-dsp/examples/meter-tail-after.csv)
+
+```text
+48 kHz L/R 256     median thread cycles after hit
+rc.3               ###################### 340316
+updated            ####                    63040
+```
+
+```sh
+clang++ -std=c++17 -O2 -Iinclude examples/probe_meter_cost.cpp -o probe.exe
+./probe.exe > meter.csv
+```
+
 [loudness-v1.json](../../../../../sdk/portable-dsp/loudness-v1.json) · [playback_callbacks.cpp](../../../../../sdk/portable-dsp/tests/playback_callbacks.cpp)
 
 ```sh

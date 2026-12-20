@@ -236,6 +236,13 @@ private:
     struct Filter {
         double z1{}, z2{};
         double apply(double x, double b0, double b1, double b2, double a1, double a2) noexcept {
+            // On digital silence the recursive tail can stick at subnormal
+            // doubles. Both states must be far below even the squared-energy
+            // floor. Never change the host floating-point mode or gate input.
+            if (x == 0 && std::abs(z1) < 1e-200 && std::abs(z2) < 1e-200) {
+                z1 = z2 = 0;
+                return 0;
+            }
             const double y = b0*x + z1;
             z1 = b1*x - a1*y + z2;
             z2 = b2*x - a2*y;

@@ -38,6 +38,23 @@ Prepare and reset off the callback. After seeking, reset and replay events. Test
 
 Both paths use portable-dsp.loudness/1 at 44100 and 48000 Hz, mono and stereo. Fixed selection resets at the first frame and consumes [start,end). read scans integrated loudness and read_range allocates and sorts for LRA. Live push and read_live cover only the accepted prefix since reset, including peak history and 10 ms maxima. Momentary and short-term use complete 400 ms and 3 s windows on a 100 ms grid. No live integrated value or LRA. Capacity overflow rejects the whole block. Reset clears history.
 
+After a hit, the K-weighting filters can keep processing tiny residuals throughout silence. With zero filter input and both states below 1e−200 in magnitude, we clear just that filter. The host floating-point mode and measurement windows stay unchanged. Rebuild C++ clients. No API or plan change.
+
+Windows x64 Clang 23.1.6, 44100/48000 Hz, mono/stereo, 64/256 frames. After four seconds of warm-up, each case measures 2048 calls to push and read_live. Median thread cycles after a hit fell by 74–81% across eight cases. All 24 aggregate reading checksums matched rc.3. The two runs exceeded the block interval 92 and 46 times in 49152 calls each. Cycles include timing overhead and do not measure wait time. No DAW or deadline guarantee.
+
+[probe_meter_cost.cpp](examples/probe_meter_cost.cpp) · [rc.3 CSV](examples/meter-tail-before.csv) · [CSV](examples/meter-tail-after.csv)
+
+```text
+48 kHz L/R 256     median thread cycles after hit
+rc.3               ###################### 340316
+updated            ####                    63040
+```
+
+```sh
+clang++ -std=c++17 -O2 -Iinclude examples/probe_meter_cost.cpp -o probe.exe
+./probe.exe > meter.csv
+```
+
 [loudness-v1.json](loudness-v1.json) · [playback_callbacks.cpp](tests/playback_callbacks.cpp)
 
 ```sh

@@ -42,6 +42,23 @@ Prepare y reinicie fuera del callback. Tras un salto reinicie y reaplique evento
 
 Ambos usan portable-dsp.loudness/1 a 44100 y 48000 Hz en mono y estéreo. La selección fija reinicia en el inicio de [start,end). read recorre el historial para el valor integrado y read_range reserva y ordena para LRA. En vivo push y read_live cubren el prefijo aceptado desde el reinicio con picos y máximos cada 10 ms. Las ventanas de 400 ms y 3 s avanzan cada 100 ms. No se ofrecen valor integrado ni LRA en vivo. Superar la capacidad rechaza el bloque completo. El reinicio borra el historial.
 
+Tras un golpe pueden quedar residuos muy pequeños en los filtros de ponderación K. Si la entrada del filtro vale cero y ambos estados tienen magnitud inferior a 1e−200, solo se borra ese filtro. Se conservan el modo de coma flotante, las ventanas, la API y los planes. Recompile los clientes C++.
+
+Windows x64 Clang 23.1.6, 44100/48000 Hz, mono y estéreo, 64/256 fotogramas. Tras al menos cuatro segundos se midieron 2048 llamadas a push y read_live por caso. La mediana de ciclos del hilo tras el golpe bajó un 74–81% en ocho casos. Las 24 sumas coincidieron con rc.3. Se superó el intervalo 92 y 46 veces en 49152 llamadas por ejecución. Los ciclos incluyen el coste de medir y no indican el tiempo de espera. Sin garantía de plazos en DAW.
+
+[probe_meter_cost.cpp](../../../../../sdk/portable-dsp/examples/probe_meter_cost.cpp) · [rc.3 CSV](../../../../../sdk/portable-dsp/examples/meter-tail-before.csv) · [CSV](../../../../../sdk/portable-dsp/examples/meter-tail-after.csv)
+
+```text
+48 kHz L/R 256     median thread cycles after hit
+rc.3               ###################### 340316
+updated            ####                    63040
+```
+
+```sh
+clang++ -std=c++17 -O2 -Iinclude examples/probe_meter_cost.cpp -o probe.exe
+./probe.exe > meter.csv
+```
+
 [loudness-v1.json](../../../../../sdk/portable-dsp/loudness-v1.json) · [playback_callbacks.cpp](../../../../../sdk/portable-dsp/tests/playback_callbacks.cpp)
 
 ```sh
