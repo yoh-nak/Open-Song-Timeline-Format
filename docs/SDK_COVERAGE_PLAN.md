@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · aa4930546 · [Nasal opening before close back vowels](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. /m/ の音量変化と先行音の編集後の再合成を確認。既定音声・公開SDK・仕様の変更なし。
+
 2026-12-21 · bdffc6031 · [Labial resonance](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. /mu/ と /mɯ/ の共鳴補正、編集と分割合成を検証。公開SDK・仕様・既定音声の変更なし。
 
 2026-12-21 · 37f15d378 · [Nasal edits and transcription](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 日本語の鼻音編集と取り消し、再開状態の照合、聞き取りと自然さの別集計。公開SDK・仕様・既定音声は変更なし。

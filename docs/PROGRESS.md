@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · aa4930546 · 下行時の「む」の音量変化
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。既存の /ma/ 処理を直接使うと一部の上行で段差が増えたため、/mu/ と /mɯ/ の急な上昇に限定。前音を半音刻みで±12変えた区間試験100件中30件で段差縮小、70件で波形不変。/ma/ の人工信号30件は前版と一致。低声部の MIDI 68→64 で段差が5.83→4.29、5.40→3.78 dB。主旋律再利用、低声部の差分合成、鼻音途中の分割を照合。4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mu_release.py NEW_DIR` を基に /n/ の上行と下行を比較する。
+
 ### 2026-12-21 · develop · bdffc6031 · 低声部の「む」の響き
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定で /m/ の10〜30 msの推定基音は275 Hz、基音に対する第4倍音が2.52 dB増加。鼻音全体の音量変化は0.001 dB未満。主旋律・母音・再開状態は不変。「ぬ」からの差分合成と鼻音途中の分割を照合。人工信号168条件で47件変化、最大音量差0.00144 dB。試聴4組は未評価。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mu_pole.py NEW_DIR` を基に上行・下行時の響きと音量の連続性を照合する。

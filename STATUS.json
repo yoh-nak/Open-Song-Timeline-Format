@@ -1,4 +1,12 @@
 {
+  "singingMuRelease": {
+    "branch": "develop",
+    "verifiedSource": "aa4930546bd38220175b0c4f0d509c32f3c9e00c",
+    "scope": "examples/sdk/offline-singing/continuous.py --mu-release with --mu-pole, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_mu_release.py render_pairs and verify, both settings. Low 68 to 64 RMS step reduced, 60 to 64 unchanged. Lead reused, partial low stem and mix matched fresh. Split at 159240 matched whole. CLI dependency rejection, 100 interval probes and 30 prior ma controls.",
+    "limits": "Four unrated pairs. No human listening, external DAW or realtime verification. E: staging against 92948a8e3 due to full C: drive.",
+    "next": "Compare transitions into n before native and mapped vowels on the same descending and ascending intervals."
+  },
   "singingMuPole": {
     "branch": "develop",
     "verifiedSource": "bdffc6031a8ac62ed29384846b2838b652119cf4",
