@@ -20,7 +20,7 @@ def check(root, package, pin):
         data = dict(plan,spans=spans)
         src, dest = root/(name+".json"), root/name
         src.write_text(json.dumps(data),encoding="utf8")
-        mode = "adaptive-curvature" if adaptive=="curvature" else "adaptive" if adaptive else None
+        mode = "adaptive-"+adaptive if isinstance(adaptive,str) else "adaptive" if adaptive else None
         subprocess.run(["node",HERE/"transport.mjs",package,pin,src,dest,*cast,"allow-approximation",
                         str(fade),*(["--"+mode] if mode else []),*([python] if python else [])],check=True)
         report = json.loads((dest/"transport.json").read_bytes())
@@ -78,6 +78,9 @@ def check(root, package, pin):
     _,tiny = run("tiny",short,96)
     assert [v.get("fadeFramesPerSide") for v in tiny] == [None,1,0]
     assert run("tiny-auto",short,96,adaptive=True)[1] == tiny
+    tiny_pcm,split = run("tiny-split",short,96,adaptive="split")
+    assert [(v["fadeOutFrames"],v["fadeInFrames"]) for v in split if v["jump"]] == [(1,1),(0,0)]
+    assert tiny_pcm == run("tiny-ref",short,96)[0]
     run("swapped",[[103188,111003],[112823,125000],[103188,111003]],cast=normal[::-1],python=sys.executable)
     for changes in (dict(rateHz=44100),dict(spans=[]),dict(spans=[[1,1]]),
                     dict(spans=[[0,800000],[0,800000]]),dict(spans=[[1,2]]*33)):

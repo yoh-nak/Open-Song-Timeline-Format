@@ -30,7 +30,7 @@ function schedule(plan) {
 export function transport(bundle,plan,{cast,policy,python,fadeFrames=0,adaptive=false}) {
   const visits = schedule(plan);
   assert.ok(Number.isInteger(fadeFrames) && fadeFrames>=0 && fadeFrames<=480,"invalid fade");
-  assert.ok([false,true,"curvature"].includes(adaptive) && (!adaptive || fadeFrames>0),"adaptive requires a positive fade");
+  assert.ok([false,true,"curvature","split"].includes(adaptive) && (!adaptive || fadeFrames>0),"adaptive requires a positive fade");
   const frameCount = visits.at(-1).outputStartFrame+visits.at(-1).frameCount;
   const tracks = [Buffer.alloc(frameCount*2),Buffer.alloc(frameCount*2)];
   let preflight;
@@ -51,8 +51,10 @@ export function transport(bundle,plan,{cast,policy,python,fadeFrames=0,adaptive=
     const at = visit.outputStartFrame;
     const limit = Math.min(fadeFrames,Math.floor((at-boundaries[i])/2),
       Math.floor((boundaries[i+2]-at)/2));
-    visit.fadeFramesPerSide = applyJump(tracks,at,limit,
+    const widths = applyJump(tracks,at,limit,
       Math.min(at-boundaries[i],boundaries[i+2]-at),adaptive);
+    if (adaptive==="split") Object.assign(visit,widths);
+    else visit.fadeFramesPerSide = widths;
   }
   const files = new Map();
   const outputs = [...tracks,mixPcm(...tracks)].map((pcm,i)=>{
@@ -62,17 +64,18 @@ export function transport(bundle,plan,{cast,policy,python,fadeFrames=0,adaptive=
     return {file,sha256:hash(audio)};
   });
   return {files,report:{profile:plan.profile,preflight,scoreOriginFrame:plan.origin,fadeFrames,
-    ...(adaptive ? {fadeMode:adaptive==="curvature" ? "adaptive-curvature" : "adaptive"} : {}),
+    ...(adaptive ? {fadeMode:adaptive===true ? "adaptive" : "adaptive-"+adaptive} : {}),
     output:{startFrame:0,frameCount,rateHz:48000,channels:1,format:"s16le"},outputs,visits}};
 }
 
 if (process.argv[1]===fileURLToPath(import.meta.url)) {
   const [file,pin,planFile,out,lead,lower,policy,fade,...args] = process.argv.slice(2);
-  const adaptive = args[0]==="--adaptive-curvature" ? "curvature" : args[0]==="--adaptive";
+  const adaptive = args[0]==="--adaptive-split" ? "split" :
+    args[0]==="--adaptive-curvature" ? "curvature" : args[0]==="--adaptive";
   if (adaptive) args.shift();
   const [python] = args;
   assert.ok(args.length<=1 && !python?.startsWith("--") && /^\d+$/.test(fade),
-    "expected PACKAGE SHA256 PLAN DIRECTORY LEAD LOWER POLICY FADE_FRAMES [--adaptive|--adaptive-curvature] [PYTHON]");
+    "expected PACKAGE SHA256 PLAN DIRECTORY LEAD LOWER POLICY FADE_FRAMES [--adaptive|--adaptive-curvature|--adaptive-split] [PYTHON]");
   const bytes = readFileSync(planFile);
   const bundle = await openVariants(readFileSync(file),pin);
   const {files,report} = transport(bundle,JSON.parse(bytes),{cast:[lead,lower],policy,python,fadeFrames:Number(fade),adaptive});
