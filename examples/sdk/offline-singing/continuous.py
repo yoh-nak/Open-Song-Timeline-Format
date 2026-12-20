@@ -1601,7 +1601,7 @@ def _balance_s_attack(audio, start, duration, weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*w/20)))
 
 
-def _smooth_s_rise(audio, start, duration):
+def _smooth_s_rise(audio, start, duration, *, curved=False):
     """Spread a remaining steep rise over the first 20 ms of voicing."""
     ms = RATE//1000
     strength = _ease((duration-20*ms)/(20*ms))
@@ -1614,11 +1614,16 @@ def _smooth_s_rise(audio, start, duration):
         return
     rise = 10*math.log10(late/early)
     depth = strength*min(4., 1.3*max(0., rise-6.))
+    if curved:
+        # Keep the first breath intact and distribute the remaining rise
+        # across the following cycles. Do not change oscillator phase.
+        depth = strength*min(6., 1.15*max(0., rise-4.5))
     if not depth:
         return
     # Preserve initial air and let the existing level return before sustain.
     for i in range(5*ms//2, len(x)):
-        weight = _ease((i-2.5*ms)/(4*ms))*_ease((len(x)-1-i)/(12*ms))
+        attack = (i-4*ms)/(2.5*ms) if curved else (i-2.5*ms)/(4*ms)
+        weight = _ease(attack)*_ease((len(x)-1-i)/(12*ms))
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
 
 
@@ -5579,7 +5584,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 weight = _sustain_curve_weight(curve, start) if curve else 1.
                 _settle_s_sustain(audio, start-origin, stop-start, weight)
             if caps.get("sRiseControl") and full_attack and level_entry:
-                _smooth_s_rise(audio, start-origin, stop-start)
+                _smooth_s_rise(audio, start-origin, stop-start,
+                               curved=curve is not None and caps.get("sCurveEase"))
             if caps.get("sAttackBalance") and full_attack and (curve is None or caps.get("bentSAttack")):
                 weight = _sustain_curve_weight(curve, start, 40, allow_offset=True) if curve else 1.
                 _balance_s_attack(audio, start-origin, stop-start, weight)
@@ -5817,6 +5823,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--s-curve-ease", action="store_true",
+                        help="spread the voiced rise on pitch curves with --s-curve-tract and --s-rise-control")
     parser.add_argument("--s-curve-tract", action="store_true",
                         help="retain s tract opening and enabled full-onset controls on pitch curves with --s-tract-bridge")
     parser.add_argument("--s-tract-bridge", action="store_true",
@@ -6641,6 +6649,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.s_curve_ease and not (args.s_curve_tract and args.s_rise_control):
+        parser.error("--s-curve-ease requires --s-curve-tract and --s-rise-control")
     if args.s_curve_tract and not args.s_tract_bridge:
         parser.error("--s-curve-tract requires --s-tract-bridge")
     if args.s_tract_bridge and not args.s_release:
@@ -7495,6 +7505,8 @@ if __name__ == "__main__":
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+portamento-level/1"))
     if args.s_curve_tract:
         caps = dict(caps, engineId=caps["engineId"]+"-scurvetract/1", sCurveTract=True)
+    if args.s_curve_ease:
+        caps = dict(caps, engineId=caps["engineId"]+"-scurveease/1", sCurveEase=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
