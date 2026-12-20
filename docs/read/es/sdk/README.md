@@ -1,4 +1,6 @@
 <a id="ostf-sdk"></a>
+
+[SDK 1.1.27 · Candidato integrado](../docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
 # SDK de OSTF
 
 [![English](../../../images/nav/lang-en.svg)](../../en/sdk/README.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/sdk/README.md) [![Español](../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/sdk/README.md)

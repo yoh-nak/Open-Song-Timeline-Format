@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · distribution checks pending · no publication.
+
 ### 2026-12-20 · develop · OSTF Toolsの拍グループごとのコード指定
 
 [scoped-generation-v3](../examples/sdk/scoped-generation/README.md#group-chords) はTools revision 1の参照例。5/4から7/8へ進むF・Dm・B♭で既存のコードを保持した。WindowsでSDK 1.1.26のTypeScriptビルドとPythonの11試験が通過。新規3選択×2シードでJavaScript側の再計算と一致し、B案を適用してUndoで元のバイト列を復元。v2への暗黙の切り替えやグループ途中の変更を拒否した。実DAWと音声は未検証。次は通常拍子との混在を追加し、PYTHONPATH=sdk/python/src で python examples/sdk/scoped-generation/test_scoped.py を再実行する。

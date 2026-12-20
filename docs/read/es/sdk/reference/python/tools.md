@@ -582,7 +582,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **Devuelve** `bytes`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/scoped-generation/scoped.py#L29)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/scoped-generation/scoped.py#L39)
 
 ## inspect_draft_core_comp_note_links
 
@@ -758,7 +758,7 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **Devuelve** `ToolProposalRequest`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/scoped-generation/scoped.py#L76)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/scoped-generation/scoped.py#L91)
 
 ## parse_draft_velocity_changes
 

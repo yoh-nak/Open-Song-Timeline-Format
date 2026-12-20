@@ -1,4 +1,6 @@
 <a id="開発引き継ぎ記録"></a>
+
+[SDK 1.1.27 · 統合候補](releases/SDK-1.1.27.md) · OSTF 6.0.0
 # 開発・検証の引き継ぎ記録
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-036.md) [![日本語](../../../images/nav/lang-ja.svg)](PROGRESS-036.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-036.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-036.md)

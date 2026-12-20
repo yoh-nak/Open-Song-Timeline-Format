@@ -24,6 +24,8 @@ SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と
 
 [機能別API構成とSDK 1.0への移行案](API_ARCHITECTURE.ja.md)
 
+[SDK 1.1.27 統合候補](../docs/releases/SDK-1.1.27.md)
+
 [SDK 1.1.26リリースノート](../docs/releases/SDK-1.1.26.md)
 
 ## 目的別の図解

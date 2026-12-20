@@ -74,7 +74,8 @@ def package(prefix, library, output):
             raise ValueError(f"Use an installation containing regular files: {relative}")
         if path.is_file():
             if (path.suffix not in {".h", ".hpp", ".dll", ".so", ".dylib", ".lib", ".a", ".cmake", ".pc"}
-                    and relative != "share/portable-dsp/LICENSE"):
+                    and relative not in {"share/portable-dsp/LICENSE", "share/portable-dsp/FEATURES.tsv",
+                                         "share/portable-dsp/loudness-v1.json"}):
                 raise ValueError(f"Unexpected file in the installed Portable DSP prefix: {relative}")
             members["install/" + relative] = read_relative(prefix, relative)
     header = prefix / "include/portable_dsp/c_api.h"

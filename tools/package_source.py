@@ -110,7 +110,7 @@ def package_edition() -> int:
     index.extend(["## Feature inventories", "",
                   "Public interfaces, OS scope, host evidence and maturity by distribution.", ""])
     for directory in ("", "python/src/ostf_sdk/", "typescript/", "instrument-dsp/",
-                      "portable-dsp/", "source-separation/"):
+                      "portable-dsp/", "source-separation/", "grouped-meter/", "score-layout/"):
         inventory = "sdk/" + directory + "FEATURES.tsv"
         if inventory not in members:
             raise ValueError(f"Missing {inventory}")

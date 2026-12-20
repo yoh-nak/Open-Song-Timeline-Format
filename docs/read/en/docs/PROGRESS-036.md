@@ -1,4 +1,6 @@
 <a id="開発引き継ぎ記録"></a>
+
+[SDK 1.1.27 · Integrated candidate](releases/SDK-1.1.27.md) · OSTF 6.0.0
 # Development and verification log
 
 [![English](../../../images/nav/lang-en.svg)](PROGRESS-036.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-036.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-036.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-036.md)

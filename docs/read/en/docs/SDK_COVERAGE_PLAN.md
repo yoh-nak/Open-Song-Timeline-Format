@@ -1,4 +1,6 @@
 <a id="sdk-coverage-plan--sdk対応範囲計画"></a>
+
+[SDK 1.1.27 · Integrated candidate](releases/SDK-1.1.27.md) · OSTF 6.0.0
 # SDK coverage by operation
 
 [![English](../../../images/nav/lang-en.svg)](SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)

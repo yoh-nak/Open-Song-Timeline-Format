@@ -1,5 +1,7 @@
 # OSTF SDK
 
+[SDK 1.1.27 · Integrated candidate](../docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
+
 [![English](../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/sdk/README.md) [![Español](../../../images/nav/lang-es.svg)](../../es/sdk/README.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/sdk/README.md)
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../sdk/README.md)

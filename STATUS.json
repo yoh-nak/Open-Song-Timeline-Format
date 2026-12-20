@@ -1,4 +1,5 @@
 {
+  "integrated127": {"branch":"develop","base":"f4c6ca34520a25288ffdfab3d97b5defc991435d","scope":"docs/releases/SDK-1.1.27.md","status":"candidate; distribution CI and explicit approval pending","next":"Check SDK distribution conformance for this commit."},
   "groupChordBindings": {
     "branch": "develop",
     "base": "94123f696b11c781407476e4ba30c1688d297d9a",

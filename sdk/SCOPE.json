@@ -2,14 +2,14 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.26",
-  "pythonPackageVersion": "1.1.26",
+  "sdkVersion": "1.1.27",
+  "pythonPackageVersion": "1.1.27",
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.26.md",
+    "notes": "docs/releases/SDK-1.1.27.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "OSTFP retained-audio and opaque companion binding diagnostics and reviewed recovery"
+    "previewScope": "Reviewed native state restoration and optional multi-measure rest suggestions. Independent source modules and example transports retain their own maturity."
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

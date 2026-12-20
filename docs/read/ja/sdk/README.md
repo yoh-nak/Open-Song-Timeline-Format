@@ -1,5 +1,7 @@
 # OSTF SDK
 
+[SDK 1.1.27 · 統合候補](../docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
+
 [![English](../../../images/nav/lang-en.svg)](../../en/sdk/README.md) [![日本語](../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../images/nav/lang-es.svg)](../../es/sdk/README.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/sdk/README.md)
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../sdk/README.md)

@@ -342,7 +342,7 @@ parseDraftToolProposalRequest(source)
 
 **Returns** `ToolProposalRequest`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L32) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/scoped-generation/review.mjs#L29)
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L32) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/scoped-generation/review.mjs#L31)
 
 ## parseDraftVelocityChanges
 
