@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[PDF楽譜の五線検出](../examples/sdk/score-recognition/README.md) · develop 121889f18 を基点に Windows で検証。図形、模擬スキャン、縮小・移動した画像でCore候補が一致。画像の音符欠損は未読、小節線欠損は拒否。次は実機の傾斜を含む資料で検証する。
+
 ### 2026-12-20 · develop · d26cc9c81 · 変拍子の範囲指定生成
 
 [独立した拍グループ計算 0.1.0-rc.1](releases/receipts/grouped-meter-v0.1.0-rc.1.json) を承認後に公開。公開ZIPを再取得し、全10項目と Python・Node.js の隔離実行を確認した。検証用の展開先2件を片付け、論理サイズ計15,204バイトを解放した。

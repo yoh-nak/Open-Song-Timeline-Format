@@ -1,0 +1,3 @@
+Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Single staff and measure coordinates	Independent source	layout.py P5 CLI 0.1	Windows build 22621	Python 3.12.14 CLI only, no DAW	Preview	layout.py
+Geometry checks	Reference example	check.py, no stable API	Windows build 22621	Python 3.12.14, three layouts and five rejections	Example	check.py

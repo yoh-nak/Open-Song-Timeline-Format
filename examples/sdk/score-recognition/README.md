@@ -36,3 +36,28 @@ The test opens both PDFs, compares extracted signs and rest, injects errors afte
 ## Source and rights
 
 The melody, engraved paths and two PDF fixtures are original to this example and dedicated under [CC0 1.0](../../../LICENSE). No third-party score or recording was imported. [generate.py](generate.py) draws the study from coordinates with ReportLab 4.4.9 and uses Poppler pdftoppm at 144 dpi and Pillow to create a one-bit image-only PDF. The scan simulates clean raster input with no skew or dirt. Regeneration overwrites the two example PDFs. The checked-in PDFs are sufficient for verification.
+
+## Staff detection · 五線の検出 · Detección del pentagrama · 五线谱检测
+
+[Layout CLI](../../../sdk/score-layout/README.md) · [PDF reader](staff.py) · [Reproducible checks](check_staff.py)
+
+~~~sh
+python examples/sdk/score-recognition/check_staff.py
+python examples/sdk/score-recognition/staff.py examples/sdk/score-recognition/scan.pdf
+~~~
+
+Use Poppler pdftoppm 26.11.0 on PATH and the Python dependencies above including ReportLab. The second command emits RESULT JSON for the existing review workflow. Use only the two-bar study family. The reader renders page one and estimates positions from measured line spacing and barlines. It assumes the original clef gutter, uniform beat spacing and symbol shapes. Other scores may be misread. Confidence is a binary match. No change to the 0.1 contract.
+
+| PDF | First beat left x / 左端 | Core SHA-256 prefix |
+|---|---:|---|
+| study.pdf | 0.15938 | f7ffeb6a4071 |
+| scan.pdf | 0.15947 | f7ffeb6a4071 |
+| shifted scan | 0.30855 | f7ffeb6a4071 |
+
+**日本語**　五線と小節線を検出して読み取るため、余白と縮尺を変えても同じ候補を得られました。画像から第4拍の音符を消すと未読になり、第3拍の休符は残ります。中央の小節線を消した場合は拒否します。付属の2小節専用です。
+
+**English** · Changing margins and scale preserved the candidate. Removing the fourth note position in the pixels leaves beat 4 unread and beat 3 a rest. Removing the middle barline blocks import.
+
+**Español** · El cambio de márgenes y escala conservó el resultado. Al borrar la nota del cuarto pulso, el tercero sigue siendo un silencio y el cuarto queda sin resolver. Sin la barra central se rechaza la lectura. Solo para este estudio.
+
+**简体中文** · 改变边距和缩放比例后，候选结果仍相同。擦除第四拍的音符后，第三拍仍是休止符，第四拍标为未读。缺少中间小节线时拒绝导入。仅适用于这首两小节练习曲。

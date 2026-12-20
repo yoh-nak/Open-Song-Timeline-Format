@@ -1,4 +1,17 @@
 {
+  "scoreLayout": {
+    "branch": "develop",
+    "base": "121889f18",
+    "unit": "sdk/score-layout",
+    "version": "0.1.0-rc.1",
+    "checks": [
+      "python sdk/score-layout/check.py",
+      "python examples/sdk/score-recognition/check_staff.py"
+    ],
+    "result": "Windows pass, three layouts, five rejections, identical reviewed Core bytes for three renders and repaired missing note",
+    "limits": "Two-bar study reader, no real scanner or DAW",
+    "next": "Verify independent CLI ZIP and evaluate physical scans"
+  },
   "groupedGeneration": {
     "branch": "develop",
     "verifiedCommit": "d26cc9c81fc34bef19f868aa37a7e62085ab2016",
