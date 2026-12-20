@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · d8686f547 · 音域別の基音補正
+
+[実測表と手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --turn-balance でMIDI 65の初期RMS差＋0.96→＋0.13 dB、20 msの倍音比差−2.75→−0.51 dB。MIDI 60では頂点の差が0.66セント増加。5音域3条件、位相、声部再利用、区間と全合成を照合。8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_turn_balance.py NEW_DIR` の上昇時間を延ばし、母音末尾と後続音節の音量・倍音を調べる。
+
 ### 2026-12-21 · develop · 376a37baa · 母音の音程の頂点と共鳴
 
 [手順と比較表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --vowel-turn v3 でF0がF1を上回る場合に上昇を最長3 ms延長。＋400、809フレームで頂点の9 ms窓の差が旧版−38.66→−31.26セント。同位相の正弦波は−16.95。4時刻で位相とPCMを確認し、最短・最長で区間再開も一致。時刻8組、音程幅6組、旧版比較4組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_crest.py NEW_DIR` の最短の折り返しで音域を変え、倍音と強弱を比較する。

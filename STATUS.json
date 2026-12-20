@@ -1,4 +1,12 @@
 {
+  "singingTurnBalance": {
+    "branch": "develop",
+    "verifiedSource": "d8686f54764871a2d62049ec4567ca732557bc83",
+    "scope": "examples/sdk/offline-singing/continuous.py --turn-balance, check_turn_balance.py. Optional reference 0.2, requires --vowel-turn.",
+    "verified": "Windows Python 3.12.14. Three modes at MIDI 60, 62, 64, 65 and 68. Early RMS and H2–H6 power relative to H1 at 20, 40 and 70 ms moved closer to tracking-off in four active registers. MIDI 68 unchanged. Phase, lead, partial lower stem, resumed slices and fresh MIDI 65 mix checked.",
+    "limits": "Eight unrated pairs. MIDI 60 crest absolute residual increased 28.10 to 28.76 cents. No lyric intelligibility, third-party DAW or real-time evaluation. E: staging due to full C: drive.",
+    "next": "Test compensation against longer rises and subsequent syllables, checking for audible-level pumping and spectral changes near release."
+  },
   "singingVowelCrest": {
     "branch": "develop",
     "verifiedSource": "376a37baac7387991e6887d14b0b24d146c336f1",
