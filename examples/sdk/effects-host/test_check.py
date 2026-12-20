@@ -1,13 +1,41 @@
 # SPDX-License-Identifier: MIT
 import csv
+import io
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
 
+from alternate import captures, compare, write_summary
 from check import summarize, clock_report
 
 
 class TraceTest(unittest.TestCase):
+    def test_alternating_summary(self):
+        folder = Path(__file__).with_name("alternating")
+        runs = compare(folder)
+        self.assertEqual([r["capacity_frames"] for r in runs], [1440, 2880]*3)
+        out = io.StringIO()
+        write_summary(runs, out)
+        self.assertEqual(out.getvalue(), (folder/"summary.csv").read_text())
+
+    def test_alternating_evidence(self):
+        folder = Path(__file__).with_name("alternating")
+        with tempfile.TemporaryDirectory() as tmp:
+            targets = [p for _, p in captures(Path(tmp))]
+            def copy(source, dest):
+                shutil.copyfile(folder/targets[source].name, targets[dest])
+            copy(1, 0)
+            with self.assertRaisesRegex(ValueError, "capacity"):
+                compare(Path(tmp))
+            copy(0, 0)
+            with self.assertRaises(FileNotFoundError):
+                compare(Path(tmp))
+            copy(1, 1)
+            copy(0, 2)
+            with self.assertRaisesRegex(ValueError, "out-of-order"):
+                compare(Path(tmp))
+
     def test_continuous(self):
         for name, capacity, empty in (("continuous.csv", 1440, 2), ("buffered.csv", 2880, 0)):
             path = Path(__file__).with_name(name)

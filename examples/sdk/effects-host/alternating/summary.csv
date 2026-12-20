@@ -1,0 +1,7 @@
+run,hz,capacity_frames,max_wait_us,empty_after_long_wait,packets,empty,dsp_p99_us,dsp_over_packet,service_over_period,service_over_padding
+01-continuous.csv,48000,1440,50077.300,1,2983,3,658.200,1,1,0
+02-buffered.csv,48000,2880,57473.800,0,2962,0,663.200,0,0,0
+03-continuous.csv,48000,1440,25871.200,0,2985,1,881.600,0,2,1
+04-buffered.csv,48000,2880,39538.300,0,2976,0,1008.000,1,1,0
+05-continuous.csv,48000,1440,58073.100,10,2959,11,867.500,0,0,0
+06-buffered.csv,48000,2880,50803.100,0,2986,0,786.000,0,1,1
