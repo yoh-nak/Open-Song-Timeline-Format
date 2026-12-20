@@ -175,6 +175,34 @@ python sdk/portable-dsp/examples/c-api/measure_pitch_range.py artifacts/pitch-vo
 python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
 ```
 
+<a id="pitch-session-v1"></a>
+
+**保存分析并按不同曲线重新渲染**
+
+Python 3.12 离线示例。单声道 PCM16 WAV，16–48 kHz。最多 64 个连续区间 `[起始帧,结束帧,类型]`，总长不超过两秒，以原始第零帧为基准，右端不含。`mono` 使用共用的 `analyze_pcm_window`，窗长 W = 4 × ceil(采样率/80)，步长 W/4，包含末窗。`unvoiced` 由宿主标记，保留原音。无 F0、周期性低于 0.95 或长度不足 W 的区间按 `undetected` 保留。拒绝区间空隙、重叠和已声明的多音。不能保证识别未声明混音。
+
+`analysis.json` 记录完整 WAV 的 SHA-256、采样率和帧数。每份 `pitch-curve-v1` 用 `analysisSha256` 绑定分析文件原始字节。在起点和结束边界间按升序指定 2–256 个 `[原始帧,整数音分]` 点，在 ±600 音分内线性插值。修改曲线副本即可从原音重新渲染。各有声段独立重置相位，不跨界读取。两端各保留一个周期，在内侧两个周期混合。无有声段时拒绝输出。采样率和长度不变，对齐延迟和尾音为零帧。不保留附加块或共振峰。
+
+另一 Node 宿主调用相同 Python 渲染器，对照可信记录核对原音、分析、曲线、范围、选区 PCM 和完整 WAV。不匹配时不输出。将两个演示目录放在 `pitch_session.html` 旁，试听移调、颤音、清音及边界。静音操作测试不算听感评价。
+
+`examples/c-api/` · [VocalSet WAV](https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/f1_long_straight_a.wav) · [JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
+
+```sh
+python pitch_session_demo.py controlled
+python verify_pitch_reopen.py controlled
+python pitch_session_demo.py vocal --vocal f1_long_straight_a.wav
+python verify_pitch_reopen.py vocal
+python pitch_session.py render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json changed.wav
+python pitch_session.py analyze controlled/source.wav repeated.json '[[1600,17600,"mono"],[17600,20800,"unvoiced"],[20800,24000,"mono"],[24000,30400,"mono"]]'
+python pitch_session.py render controlled/source.wav repeated.json controlled/up.curve.json repeated.wav
+```
+
+`controlled/ramp.curve.json` · `analysisSha256` = SHA-256(`controlled/analysis.json`)
+
+```json
+{"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
+```
+
 <a id="build-and-run"></a>
 ## 构建与运行
 

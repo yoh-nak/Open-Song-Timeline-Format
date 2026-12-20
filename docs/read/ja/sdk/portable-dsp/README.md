@@ -175,6 +175,34 @@ VocalSetの歌手4名から安定した区間を選び、原音と移調音を�
 python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
 ```
 
+<a id="pitch-session-v1"></a>
+
+**解析を保存し、カーブを変えて再レンダーする**
+
+Python 3.12のオフライン参考例です。16〜48 kHzのモノラルPCM16 WAVで、原音の先頭を0とする半開区間 `[開始,終了,種別]` を連続して最大64個、合計2秒以内で指定します。`mono` は共通の `analyze_pcm_window` で幅 W = 4 × ceil(標本化周波数/80) の窓を W/4 間隔で測り、末尾の窓も含めます。`unvoiced` はホスト指定の無声音です。F0未検出、周期性0.95未満、幅W未満の区間は `undetected` とします。どちらも原音を保持します。区間の隙間、重複、複数音の申告は拒否します。未申告の混音を自動判別する保証はありません。
+
+`analysis.json` はWAV全体のSHA-256、標本化周波数、総フレーム数を記録します。別ファイルの `pitch-curve-v1` は `analysisSha256` で解析ファイルの全バイトと結び付けます。始点から終了境界まで `[原音フレーム,整数セント]` を昇順に2〜256点指定し、±600セント以内で線形補間します。カーブのコピーを変更して同じ原音から再レンダーできます。有声区間ごとに位相差をリセットし、境界を越えて読みません。両端1周期は原音、内側2周期で混合します。有声区間がなければ出力しません。出力は同じ標本化周波数、同じ長さで、配置の遅延と末尾余韻は0フレームです。処理時間は別です。付加チャンクとフォルマントは保持しません。
+
+別のNodeホストで同じPythonレンダラーを呼び、原音、解析、カーブ、範囲、区間PCM、WAV全体の照合を必須とします。照合用の記録は信頼できる場所に別途保管します。不一致時は出力を作りません。試聴には `pitch_session.html` のコピーと同じ場所に2つのデモフォルダーを置き、移調、ビブラート、無声音と継ぎ目を比較します。ミュートの操作確認は聴感評価に含めません。
+
+`examples/c-api/` · [VocalSet WAV](https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/f1_long_straight_a.wav) · [JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
+
+```sh
+python pitch_session_demo.py controlled
+python verify_pitch_reopen.py controlled
+python pitch_session_demo.py vocal --vocal f1_long_straight_a.wav
+python verify_pitch_reopen.py vocal
+python pitch_session.py render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json changed.wav
+python pitch_session.py analyze controlled/source.wav repeated.json '[[1600,17600,"mono"],[17600,20800,"unvoiced"],[20800,24000,"mono"],[24000,30400,"mono"]]'
+python pitch_session.py render controlled/source.wav repeated.json controlled/up.curve.json repeated.wav
+```
+
+`controlled/ramp.curve.json` · `analysisSha256` = SHA-256(`controlled/analysis.json`)
+
+```json
+{"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
+```
+
 <a id="build-and-run"></a>
 ## ビルドと実行
 

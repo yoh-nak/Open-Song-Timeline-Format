@@ -175,6 +175,34 @@ Prepara ocho pares aleatorios con cuatro cantantes de VocalSet. Descarga los cua
 python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
 ```
 
+<a id="pitch-session-v1"></a>
+
+**Guardar un análisis y renderizar varias curvas**
+
+Ejemplo sin conexión para Python 3.12. WAV mono PCM16 a 16–48 kHz. Hasta 64 intervalos contiguos `[inicio,fin,tipo]` de dos segundos en total, desde el fotograma cero y sin incluir el final. `mono` usa `analyze_pcm_window` con W = 4 × ceil(frecuencia/80), paso W/4 y ventana final. `unvoiced` conserva la región indicada por el host. Sin F0, con periodicidad inferior a 0,95 o con menos de W fotogramas se conserva como `undetected`. Se rechazan huecos, solapamientos y polifonía declarada. No se garantiza detectar mezclas.
+
+`analysis.json` registra SHA-256 del WAV completo, frecuencia y longitud. Cada `pitch-curve-v1` enlaza los bytes del análisis mediante `analysisSha256`. Define de 2 a 256 puntos crecientes `[fotograma,cents enteros]` entre ambos límites, interpolados linealmente en ±600 cents. Cambia una copia y vuelve al original. La fase se reinicia por tramo sonoro. Nunca se lee fuera del tramo. Un período seco y dos de mezcla en cada borde. Sin tramo sonoro no hay salida. Duración y frecuencia se mantienen, sin desfase ni cola. Sin preservar metadatos auxiliares ni formantes.
+
+Otro host Node usa el mismo motor Python. Comprueba original, análisis, curva, intervalo, PCM y WAV completo con el recibo de confianza. Rechaza sin salida. Junto a `pitch_session.html` coloca las dos carpetas para escuchar transposición, vibrato, ruido y uniones. Una prueba silenciada no acredita calidad.
+
+`examples/c-api/` · [VocalSet WAV](https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/f1_long_straight_a.wav) · [JSON](../../../../../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
+
+```sh
+python pitch_session_demo.py controlled
+python verify_pitch_reopen.py controlled
+python pitch_session_demo.py vocal --vocal f1_long_straight_a.wav
+python verify_pitch_reopen.py vocal
+python pitch_session.py render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json changed.wav
+python pitch_session.py analyze controlled/source.wav repeated.json '[[1600,17600,"mono"],[17600,20800,"unvoiced"],[20800,24000,"mono"],[24000,30400,"mono"]]'
+python pitch_session.py render controlled/source.wav repeated.json controlled/up.curve.json repeated.wav
+```
+
+`controlled/ramp.curve.json` · `analysisSha256` = SHA-256(`controlled/analysis.json`)
+
+```json
+{"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
+```
+
 <a id="build-and-run"></a>
 ## Compilar y ejecutar
 

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSTF | 再レンダー試聴</title>
+<style>
+body{margin:4vw auto;padding:0 20px;max-width:850px;background:#f5f5ee;color:#163739;font:16px/1.65 system-ui}
+h1{font-size:28px}header{font-size:14px;letter-spacing:.16em;color:#156759;font-weight:bold}
+section{background:white;padding:18px 24px;border-radius:16px;margin:14px 0}h2{font-size:19px;margin:0}
+label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+button,select{border:1px solid #92aaa3;background:white;padding:8px 12px;border-radius:9px;font:inherit}
+button{cursor:pointer}button.active,#save{background:#075c52;color:white}button:disabled{opacity:.45}
+audio{width:100%;margin:12px 0}small{color:#496760}nav{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<header>OSTF　/　PITCH SESSION</header>
+<h1>元音声と再レンダーの聴き比べ</h1>
+<p>小さな音量から始めます。音源を選ぶと該当部分を再生します。音程の動きと、音の継ぎ目を確認してください。回答は端末内でのみ扱います。</p>
+<main></main>
+<button id="save" disabled>回答を保存</button> <span></span>
+<p><small>制御音の無声音は人工ノイズです。歌唱音源の出典と加工内容は <a href="vocal/CREDITS.txt">VocalSet クレジット</a> を参照してください。</small></p>
+<script>
+const tasks=[
+ ['移調 ｜ 実歌唱','vocal',1.23,1.98,'1.500〜1.675秒の音が指定方向に動き、音色に不自然な変化がないか。'],
+ ['ビブラート ｜ 制御音','controlled',0,1.13,'0.100〜1.100秒。音程の揺れの速さや深さが原音と比べて変わらないか。'],
+ ['無声音と未検出区間 ｜ 制御音','controlled',0.86,1.76,'1.100〜1.300秒のノイズと、その直後の無音に加工音が漏れていないか。'],
+ ['編集境界 ｜ 制御音','controlled',0,2,'0.100秒と1.900秒の継ぎ目にクリックや音の途切れがないか。'],
+ ['編集境界 ｜ 実歌唱','vocal',1.18,2,'1.500秒と1.675秒の継ぎ目でプツッという音が増えていないか。']
+];
+const choices=[['source','原音'],['up','＋200 cent'],['down','−200 cent'],['ramp','−100 → ＋100 → 0']];
+const fields=[],save=document.querySelector('#save');
+function refresh(){let n=fields.filter(f=>f.select.value).length;save.disabled=n!==fields.length;document.querySelector('span').textContent=n+' / '+fields.length}
+for(const [name,folder,start,end,description] of tasks){
+ const box=document.createElement('section');
+ box.innerHTML='<h2>'+name+'</h2><p>'+description+'</p><nav></nav><audio controls></audio>';
+ const audio=box.querySelector('audio');
+ audio.ontimeupdate=()=>{if(audio.currentTime>=end)audio.pause()};
+ for(const [id,title] of choices){
+  const b=document.createElement('button');b.textContent=title;
+  b.onclick=()=>{
+   document.querySelectorAll('audio').forEach(a=>a.pause());
+   box.querySelectorAll('button').forEach(v=>v.classList.toggle('active',v===b));
+   audio.src=folder+'/'+id+'.wav';audio.currentTime=start;audio.play().catch(()=>{b.title='再生ボタンを押してください'});
+  };
+  box.querySelector('nav').append(b);
+  if(id==='source')continue;
+  const label=document.createElement('label');label.textContent=title;
+  const select=document.createElement('select');
+  for(const text of ['未評価','問題なし','違和感あり','判断保留'])select.add(new Option(text,text==='未評価'?'':text));
+  select.onchange=refresh;label.append(select);box.append(label);
+  fields.push({name,id,folder,select});
+ }
+ document.querySelector('main').append(box);
+}
+refresh();
+save.onclick=()=>{
+ const answers=fields.map(({name,id,folder,select})=>({name,id,folder,rating:select.value}));
+ const a=document.createElement('a');a.download='pitch-listening.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(answers,null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script></html>

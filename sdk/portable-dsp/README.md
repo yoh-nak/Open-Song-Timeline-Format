@@ -163,6 +163,34 @@ Prepare eight randomized A/B pairs from four VocalSet singers. Download the four
 python sdk/portable-dsp/examples/c-api/pitch_listen.py artifacts/pitch-listen-v1 artifacts/pitch-listen-v1/review
 ```
 
+<a id="pitch-session-v1"></a>
+
+**Save one analysis and render several curves**
+
+Offline Python 3.12 reference. Analyze one declared monophonic PCM16 WAV (16–48 kHz). Up to 64 adjacent source-frame regions span at most two seconds. The half-open triples `[start,end,kind]` use zero-based original frames. `mono` uses shared `analyze_pcm_window` observations over W = 4 × ceil(rate/80) frames every W/4 frames plus the final full window. `unvoiced` is a host label and stays dry. Missing F0, periodicity below 0.95 and spans shorter than W stay dry as `undetected`. Gaps between declarations, overlapping ranges and declared polyphony fail. Undeclared mixtures cannot be reliably recognized.
+
+`analysis.json` binds the complete WAV SHA-256, sample rate and frames. Each separate `pitch-curve-v1` document binds the exact analysis bytes by `analysisSha256`. Supply 2–256 increasing `[sourceFrame,integerCents]` points from the first start to the exclusive end, linearly interpolated within ±600 cents. Edit a copy of the curve to render again. Only render from the original. Displacement follows local periods, resets at each voiced run and never reads across a boundary. The outer period stays dry with a two-period blend inside. No voiced span means no output. Output rate and length are unchanged, with zero alignment delay and tail. Processing is offline. WAV metadata and formants are not preserved.
+
+Reopen in a separate Node host using the same Python renderer. Require matching source, analysis, curve, range, selection and complete WAV digest. Keep the receipt trusted separately. Rejection must publish no output. For listening, put the two demo folders beside a copy of `pitch_session.html`. Compare transposition, vibrato, noise and joins. Muted playback is not a listening score.
+
+`examples/c-api/` · [VocalSet WAV](https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/f1_long_straight_a.wav) · [JSON](examples/c-api/pitch_session_results.json)
+
+```sh
+python pitch_session_demo.py controlled
+python verify_pitch_reopen.py controlled
+python pitch_session_demo.py vocal --vocal f1_long_straight_a.wav
+python verify_pitch_reopen.py vocal
+python pitch_session.py render controlled/source.wav controlled/analysis.json controlled/ramp.curve.json changed.wav
+python pitch_session.py analyze controlled/source.wav repeated.json '[[1600,17600,"mono"],[17600,20800,"unvoiced"],[20800,24000,"mono"],[24000,30400,"mono"]]'
+python pitch_session.py render controlled/source.wav repeated.json controlled/up.curve.json repeated.wav
+```
+
+`controlled/ramp.curve.json` · `analysisSha256` = SHA-256(`controlled/analysis.json`)
+
+```json
+{"format":"pitch-curve-v1","analysisSha256":"260ba7604480208e6c013d51682df941ef85c5ab27ed504b4455ad1778ea7ab3","points":[[1600,-100],[16000,100],[30400,0]]}
+```
+
 ## Build and run
 
 Use this directory as the working directory. Build, run the unit test, and install to a local prefix.

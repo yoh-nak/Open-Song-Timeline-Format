@@ -1,0 +1,148 @@
+{
+  "scope": "Offline mono PCM16. Controlled signal and one selected sustained VocalSet excerpt. No human ratings.",
+  "host": "Windows Python 3.12.14 and Node.js 24.22.3 with same Python renderer. Three identical reopened WAVs and four refused mutations per session.",
+  "measurement": "Absolute cents residual in aligned shared analysis windows. Modulation depth is the 5 Hz amplitude over four cycles. Rate resolution 1.25 Hz. Unvoiced fixture uses synthetic noise, undetected fixture is silence. Ramp checked for identity and boundaries only.",
+  "controlled": {
+    "source": {
+      "sha256": "38c35ae6cbdf39d63de080109e4209acd9f8ee31cc87a452af6fccfb98fffc4e",
+      "sampleRateHz": 16000,
+      "frames": 32000
+    },
+    "regions": [
+      [
+        1600,
+        17600,
+        "mono"
+      ],
+      [
+        17600,
+        20800,
+        "unvoiced"
+      ],
+      [
+        20800,
+        24000,
+        "mono"
+      ],
+      [
+        24000,
+        30400,
+        "mono"
+      ]
+    ],
+    "metrics": {
+      "up": {
+        "frames": 32000,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "unvoicedEqual": true,
+        "silentGapEqual": true,
+        "meanAbsCents": 0.46676628226088646,
+        "maxAbsCents": 1.2808168876234731,
+        "input": {
+          "depthCents": 28.357877191366555,
+          "rateHz": 5
+        },
+        "output": {
+          "depthCents": 28.019512803462646,
+          "rateHz": 5
+        }
+      },
+      "down": {
+        "frames": 32000,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "unvoicedEqual": true,
+        "silentGapEqual": true,
+        "meanAbsCents": 0.4231786175021668,
+        "maxAbsCents": 1.1363474486527991,
+        "input": {
+          "depthCents": 28.357877191366555,
+          "rateHz": 5
+        },
+        "output": {
+          "depthCents": 28.50579530763635,
+          "rateHz": 5
+        }
+      },
+      "ramp": {
+        "frames": 32000,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "unvoicedEqual": true,
+        "silentGapEqual": true
+      }
+    }
+  },
+  "vocal": {
+    "source": {
+      "sha256": "e1ff90d89de7e30a4dd717dd642173e57b083832f38e74eb8033d349c02bc340",
+      "sampleRateHz": 44100,
+      "frames": 521379
+    },
+    "regions": [
+      [
+        66150,
+        73878,
+        "mono"
+      ]
+    ],
+    "metrics": {
+      "up": {
+        "frames": 521379,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "meanAbsCents": 0.05346726594591189,
+        "maxAbsCents": 0.08508679619825443
+      },
+      "down": {
+        "frames": 521379,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "meanAbsCents": 0.3248097548523958,
+        "maxAbsCents": 0.6611863938877605
+      },
+      "ramp": {
+        "frames": 521379,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ]
+      }
+    }
+  }
+}
