@@ -5,7 +5,7 @@ from pathlib import Path
 import ostf_sdk as sdk
 from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
-from note_entry import stage_note_entry, stage_note_delete, stage_note_change
+from note_entry import stage_note_entry, stage_note_delete, stage_note_change, stage_chord_change
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -27,15 +27,17 @@ def check():
         {"id": "inserted", "start": 12960, "duration": 480, "pitch": 55}]
     # 480 ticks of pickup, then two repeated measures. Only one Core onset.
     repeated = enter(source, 480, 960, "voice")
-    visits = original["performancePlans"][0]["visits"]
-    cursor, attacks = 0, []
-    for visit in visits:
-        segment = visit["sourceRange"]
-        for note in json.loads(repeated.after)["tracks"][0]["clips"][0]["notes"]:
-            if segment["start"] <= note["start"] < segment["start"] + segment["duration"]:
-                attacks.append(cursor + note["start"] - segment["start"])
-        cursor += segment["duration"]
-    assert attacks == [480, 7200]
+    def played_attacks(data):
+        cursor, attacks = 0, []
+        for visit in data["performancePlans"][0]["visits"]:
+            segment = visit["sourceRange"]
+            for note in data["tracks"][0]["clips"][0]["notes"]:
+                if segment["start"] <= note["start"] < segment["start"] + segment["duration"]:
+                    attacks.append(cursor + note["start"] - segment["start"])
+            cursor += segment["duration"]
+        return attacks
+
+    assert played_attacks(json.loads(repeated.after)) == [480, 7200]
 
     # Seven silent bars for a two-sided split and an exact bar-end exclusion.
     piano = sdk.stage_piano_score(8, [sdk.CoreNotePlacement("cross", 0, 480, 64)], [], ["cross"]).copy_bytes()
@@ -122,9 +124,54 @@ def check():
     rejected("UNCHANGED_NOTE", lambda: change(source, pitch=48))
     rejected("STALE_SOURCE", lambda: stage_note_change(source, read(longer.after),
              voice_id="lower-voice", note_id="low", pitch=60))
+    for end in (960, 4320, 7200):
+        edit = change(repeated.after, "inserted", "voice", pitch=57, end_tick_exclusive=end)
+        result = json.loads(edit.after)
+        assert result["performancePlans"] == original["performancePlans"]
+        assert played_attacks(result) == [480, 7200]
+        attack, = result["tracks"][0]["clips"][0]["notes"]
+        assert attack == dict(id="inserted", pitch=57, start=480, duration=end-480)
+        assert edit.undo(edit.after) == repeated.after
+
+    def harmony(data, key="e", **kwargs):
+        return stage_chord_change(data, read(data), voice_id="voice", note_id=key, **kwargs)
+
+    triad = sdk.stage_notation_melody(6, [
+        sdk.CoreNotePlacement(key, 1440, 1920, pitch)
+        for key, pitch in zip("ceg", (60, 64, 67))] + [sdk.CoreNotePlacement("next", 9600, 10080, 72)],
+        lower_voice=[sdk.CoreNotePlacement("bass", 1440, 1920, 48)], allow_chords=True).copy_bytes()
+    saved = sdk.stage_notation_multi_measure_rests(triad, [(1, 5)]).copy_bytes()
+    extended = harmony(saved, semitones=2, end_tick_exclusive=2400)
+    result = json.loads(extended.after)
+    assert result["tracks"][1] == json.loads(saved)["tracks"][1]
+    assert result["tracks"][0]["clips"][0]["notes"] == [
+        dict(id=k, pitch=p, start=1440, duration=960) for k, p in zip("ceg", (62, 66, 69))
+    ] + [dict(id="next", pitch=72, start=9600, duration=480)]
+    ties = [s for s in result["notation"]["spans"] if s["kind"] == "tie"]
+    assert len(ties) == 3
+    assert {(s["start"]["eventId"], s["end"]["eventId"]) for s in ties} == {
+        (f"event:{key}:0", f"event:{key}:1") for key in "ceg"}
+    assert sdk.read_notation_multi_measure_rests(extended.after) == ((2, 5),)
+    assert extended.undo(extended.after) == saved and extended.redo(saved) == extended.after
+    assert harmony(extended.after, "g", semitones=-2, end_tick_exclusive=1920,
+                   regroup=[f"bar:{i}" for i in range(5)]).after == saved
+    assert harmony(saved, semitones=4).after == harmony(saved, "c", semitones=4).after
+    rejected("INVALID_PITCH", lambda: harmony(saved, semitones=61))
+    rejected("INVALID_SEMITONES", lambda: harmony(saved, semitones=True))
+    rejected("NOT_A_CHORD", lambda: harmony(saved, "next", semitones=2))
+    rejected("NOTE_OVERLAP", lambda: harmony(saved, end_tick_exclusive=9840))
+    rejected("UNCHANGED_NOTE", lambda: harmony(saved))
+    loop = sdk.stage_notation_repeats(triad, [(0, 2, 2)]).copy_bytes()
+    boundary = harmony(loop, end_tick_exclusive=3840)
+    assert played_attacks(json.loads(boundary.after)) == [1440]*3 + [5280]*3 + [13440]
+    assert json.loads(boundary.after)["performancePlans"] == json.loads(loop)["performancePlans"]
+    rejected("PLAYBACK_BOUNDARY", lambda: harmony(loop, end_tick_exclusive=4080))
+    rejected("STALE_SOURCE", lambda: stage_chord_change(extended.after, read(saved),
+             voice_id="voice", note_id="c", semitones=1))
+    print("Chord: three ties, second voice unchanged, exact regroup and undo. Repeat endpoints passed.")
     print("Change: resize, repitch, tie, regroup, protected boundaries and undo passed.")
     print("Delete: tied and repeated notes, chords, two voices, protected dynamics and exact undo passed.")
-    print("SDK", sdk.SDK_VERSION, "entry and undo passed. Repeat attacks", attacks,
+    print("SDK", sdk.SDK_VERSION, "entry and undo passed. Repeat attacks", played_attacks(json.loads(repeated.after)),
           "tied note leaves groups", sdk.read_notation_multi_measure_rests(tied.after))
 
 

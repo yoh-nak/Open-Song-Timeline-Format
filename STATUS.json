@@ -1,4 +1,23 @@
 {
+  "multiRestChord06": {
+    "branch": "develop",
+    "base": "ed7caa18f",
+    "unit": "sdk/multi-rests",
+    "version": "0.6.0-rc.1",
+    "scope": "note_entry.py stage_chord_change, optional SDK 1.1.27 host example. D6-113 preview. No SDK export or normative change.",
+    "preflight": {
+      "outputFree": 1087139840,
+      "tempFree": 1087139840,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py OSTF/MusicXML round trips",
+      "check_edits.py CLI",
+      "check_note_entry.py published 1.1.27 wheel, triad, three ties, second voice, exact undo, repeat endpoints 960/4320/7200 and chord 3840 vs 4080"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
+    "next": "python tools/release_units.py multi-rests 0.6.0-rc.1"
+  },
   "onsetTransient": {
     "branch": "develop",
     "verifiedSource": "235f8fa100e439a9822a879ce7d56602d34717e6",
@@ -45,7 +64,7 @@
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
     "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.5.0-rc.1",
     "followUp": "Verified pitch 57 at source 480 ending at 960, 4320 or 7200 on preview.ostf. Performance visits retained attacks at 480 and 7200. Exact undo.",
-    "next": "Add these repeat endpoints to sdk/multi-rests/check_note_entry.py for the next candidate."
+    "completed": "Repeat endpoints added to sdk/multi-rests/check_note_entry.py in 0.6.0-rc.1."
   },
   "singingFractionalClock": {
     "branch": "develop",
