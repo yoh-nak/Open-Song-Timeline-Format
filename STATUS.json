@@ -1,4 +1,12 @@
 {
+  "singingLowIBody": {
+    "branch": "develop",
+    "verifiedSource": "c06984d234b80b196d8b33ae69d19a9f18c397af",
+    "scope": "examples/sdk/offline-singing/continuous.py --low-i-body with --glottal. Offline-singing/0.2 reference only. No default, schema or SDK export change.",
+    "verified": "Windows Python 3.12.14 check_low_i.py. Two profiles, two voices, 28 vowel windows, stable peak frequencies, unchanged non-i PCM and checkpoints. Two partial lower edits vs fresh, four matched blind pairs, prior baseline identity, 14 duration checks and invalid CLI.",
+    "limits": "Authored Japanese and Spanish phrase only. Relative harmonic energy is not intelligibility. No listener, DAW or realtime evidence. E: staging against eec5b0aa3 because C: full.",
+    "next": "Check pitch bends across the first formant and short repeated /i/ notes for level modulation and repeatable resume."
+  },
   "singingSwapBalance": {
     "branch": "develop",
     "verifiedSource": "8d2a7e67db3ce552a71208754a016e08a3eeec1c",

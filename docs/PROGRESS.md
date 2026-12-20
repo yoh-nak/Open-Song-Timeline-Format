@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · c06984d23 · /i/ の基音と上側の共鳴
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の6音節目で低声部のRMSは Extended −1.37 dB、Compact −1.00 dB。基音に対する1.9〜3.3 kHzの倍音は各6.54、5.10 dB増加。主旋律にも対象の /i/ が2か所ある。Windows Python 3.12.14 で全28区間の音程ピーク、ほかの音素のPCM、再開状態、低声部編集2件と全体合成、匿名比較4組を照合。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_i.py NEW_DIR` を基に第1フォルマントを横切るベンドと短い反復を確認する。
+
 ### 2026-12-20 · develop · 8d2a7e67d · 歌手を片方ずつ切り替える二声
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) を Windows Python 3.12.14 で実行。4回の切り替えで変更した声部だけを再合成し、新規合成の声部・状態・ミックス・配置計画に一致。試聴専用の別出力で6音節目「み」の声量差が最大3.09→1.02 dB。4組で計22母音を調整し、範囲外のPCMは標準ミックスと同一。匿名比較4組、聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_swap_balance.py NEW_DIR` の低声部で C4 周辺の /i/ の共鳴を調べる。

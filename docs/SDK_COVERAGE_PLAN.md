@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · c06984d23 · [Low /i/ body](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference resonance control. 二声の音域別共鳴と途中合成を照合。SDK・仕様・既定音声は変更なし。
+
 2026-12-20 · 8d2a7e67d · [Singer switching and balance](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 host example. 歌手の切り替えと別出力の試聴用ミックスを検証。標準ミックス・SDK・仕様は変更なし。
 
 2026-12-20 · 86dfc18e2 · [Alternating nasal glides](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 reference example with three tempi. 両声部の先行子音と差分合成を照合。SDK・仕様・既定音声は変更なし。
