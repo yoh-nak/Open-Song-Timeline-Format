@@ -4440,6 +4440,24 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
                     and following["endFrame"]-stop >= .060*RATE)
         back_in = unrounded and symbol == "ɯ" and history[core_index] == 2
+        # Follow a fast rise near F1 without changing the excitation phase.
+        # Tempo knots subdivide a linear segment but are not authored turns.
+        turn_lift = 0.
+        if (caps.get("vowelTurn") and back_in and curve and curve["interpolation"] == "linear"
+                and start == note["startFrame"] and event.get("namespace") is None):
+            knots = [p for p in curve["points"] if not p.get("derived")]
+            if len(knots) >= 3 and knots[0]["frame"] == start:
+                first, peak, after = knots[:3]
+                turn_span = peak["frame"]-start
+                rise = peak["value"]-first["value"]
+                fall = peak["value"]-after["value"]
+                if (rise > 100 and fall > 0 and .008*RATE < turn_span < .040*RATE
+                        and stop-peak["frame"] >= .040*RATE):
+                    top = 440*2**((note["midi"]-69+peak["value"]/100)/12)
+                    turn_lift = (32.*_ease((rise-100)/200.)*_ease(fall/80.)
+                                 *_ease((90.-abs(top-source[0]))/50.)
+                                 *_ease((turn_span-.008*RATE)/(.006*RATE))
+                                 *_ease((.040*RATE-turn_span)/(.012*RATE)))
         crossing_n = 0.
         if (caps.get("backCrossing") and back_out and descent_in
                 and approach > .025*RATE and not nasal_damping):
@@ -5243,7 +5261,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 y1, y2 = decay*(a*y1 - decay*b*y2) + c*pulse, y1
                 z1, z2 = decay*(d*z1 - decay*e*z2) + f*pulse, z1
             else:
-                y1, y2 = a*y1 - b*y2 + c*pulse, y1
+                if turn_lift and frame-start < turn_span+.028*RATE:
+                    elapsed = frame-start
+                    lift = turn_lift*_ease(elapsed/turn_span)*_ease(1-(elapsed-turn_span)/(.028*RATE))
+                    ta, tb, tc = coefficients((source[0]+lift,))[0]
+                    y1, y2 = ta*y1 - tb*y2 + tc*pulse, y1
+                else:
+                    y1, y2 = a*y1 - b*y2 + c*pulse, y1
                 if crossing_n:
                     # Shorten just the second pole memory and return to the
                     # original filter at both edges of the nasal.
@@ -6688,6 +6712,8 @@ if __name__ == "__main__":
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--phrase-level", action="store_true",
                         help="moderate strong and weak vowel bodies inside a phrase")
+    parser.add_argument("--vowel-turn", action="store_true",
+                        help="follow a fast rising bend into a turn on linked /nɯ/")
     parser.add_argument("--back-crossing", action="store_true",
                         help="damp the high n resonance during a falling harmonic crossing before ɯ")
     parser.add_argument("--unrounded-join", action="store_true",
@@ -6895,6 +6921,8 @@ if __name__ == "__main__":
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.phrase_level and not args.phrase_dynamics:
         parser.error("--phrase-level requires --phrase-dynamics")
+    if args.vowel_turn and not args.unrounded_join:
+        parser.error("--vowel-turn requires --unrounded-join")
     if args.back_crossing and not (args.unrounded_join and args.wide_n_descent and args.nasal_curve):
         parser.error("--back-crossing requires --unrounded-join, --wide-n-descent and --nasal-curve")
     if args.unrounded_join and not args.nu_onset:
@@ -7595,6 +7623,8 @@ if __name__ == "__main__":
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
+    if args.vowel_turn:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelturn/1", vowelTurn=True)
     if args.back_crossing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing4/1", backCrossing=True)
     if args.wide_n_descent:
