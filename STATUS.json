@@ -1,4 +1,12 @@
 {
+  "onsetPhase": {
+    "branch": "develop",
+    "verifiedSource": "dc2a328921ac17f791e04c5d8b21c65cf2108a5b",
+    "scope": "examples/sdk/audio-analysis/onset_phase.py, phase.md, test_onset_phase.py. Offline onset-phase/1 comparison only. No SDK export or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Twelve tests passed. Both CLI modes, replay and local links checked. Recovered one prior miss. At 50 ms on four other passages repeat matches rose 20 to 22 of 27, extra detections 43 to 59. Equal-count height control matched 20 repeats.",
+    "limits": "Annotation-selected intervals, same recordings. Post-hoc reference-centered shallow matches rose from 6 to 7 of 9. No repeat gain at 20 ms. No DAW, voice or realtime testing.",
+    "next": "Check coincidence across harmonics. Set OSTF_MUSICNET to the six pairs and run python -m unittest test_onset_phase test_onset_repeat test_onset_compare in examples/sdk/audio-analysis."
+  },
   "multiRestAdd07": {
     "verifiedCommit": "1d693891ca05361a537a726d9371901c1f37baab",
     "receipt": "docs/releases/receipts/multi-rests-v0.7.0-rc.1.json",

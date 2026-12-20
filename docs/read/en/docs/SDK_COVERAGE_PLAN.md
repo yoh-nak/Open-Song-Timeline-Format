@@ -1007,6 +1007,8 @@ The audio-analysis example measures dominant peak spread, shared harmonics and l
 
 The audio-analysis example traces missed repeats to source-frame candidates and compares level-dip timing and weaker peaks without changing guides.
 
+The audio-analysis phase example compares weak peaks by harmonic phase change or relative height at equal counts. It tracks repeated starts with shallow level dips without changing guides.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

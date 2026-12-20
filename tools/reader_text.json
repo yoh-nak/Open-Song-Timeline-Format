@@ -1,4 +1,22 @@
 {
+  "複数の倍音で同時に起きる位相変化を調べ、別区間で同音再発音を維持しながら余分な検出を減らせるか検証する。": {
+    "en": "Test whether phase changes shared by multiple harmonics reduce extra detections while preserving repeated attacks on other passages.",
+    "ja": "複数の倍音で同時に起きる位相変化を調べ、別区間で同音再発音を維持しながら余分な検出を減らせるか検証する。",
+    "es": "Evaluar si los cambios de fase simultáneos en varios armónicos reducen detecciones adicionales sin perder repeticiones en otros pasajes.",
+    "zh": "在其他片段上验证多个谐波同时发生的相位变化能否减少多检并保留同音再发音。"
+  },
+  "The audio-analysis phase example compares weak peaks by harmonic phase change or relative height at equal counts. It tracks repeated starts with shallow level dips without changing guides.": {
+    "en": "The audio-analysis phase example compares weak peaks by harmonic phase change or relative height at equal counts. It tracks repeated starts with shallow level dips without changing guides.",
+    "ja": "audio-analysisの参照例で倍音の位相変化と山の相対的な強さから同数の候補を選び、音量の落ち込みが小さい同音再発音を追跡する。編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis compara igual número de picos por cambio de fase o altura relativa y sigue repeticiones con pequeñas caídas de nivel. No modifica las guías.",
+    "zh": "audio-analysis 示例按谐波相位变化与峰值相对高度选取相同数量的候选，跟踪音量下降较小的同音再发音，不修改编辑建议。"
+  },
+  "audio-analysisの関連試験12件がWindowsで通過した。MusicNetの4区間で倍音の位相を使うと同音再発音27件中50 ms以内の一致が20件から22件に増えた。余分な検出は43件から59件に増え、20 ms以内の同音再発音は11件のままだった。": {
+    "en": "Twelve Windows audio-analysis tests passed. In four MusicNet passages phase evidence raised repeat matches within 50 ms from 20 to 22 of 27. Extra detections rose from 43 to 59. At 20 ms repeats stayed at 11.",
+    "ja": "audio-analysisの関連試験12件がWindowsで通過した。MusicNetの4区間で倍音の位相を使うと同音再発音27件中50 ms以内の一致が20件から22件に増えた。余分な検出は43件から59件に増え、20 ms以内の同音再発音は11件のままだった。",
+    "es": "Pasaron 12 pruebas de audio-analysis en Windows. En cuatro pasajes de MusicNet la fase elevó las repeticiones detectadas a 50 ms de 20 a 22 de 27. Las detecciones adicionales subieron de 43 a 59. A 20 ms se mantuvieron 11 repeticiones.",
+    "zh": "Windows 上的 12 项 audio-analysis 测试通过。在 MusicNet 四个片段中，谐波相位使 27 次同音再发音在 50 ms 内的匹配从 20 增至 22。多检从 43 增至 59，20 ms 内仍匹配 11 次同音再发音。"
+  },
   "Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに30秒連続試験した。30 msでは52.89 msと35.93 msの待機後にキューが空になった。60 msでは空にならず、通知後の処理が1回12.20 msに達した。10件通過。": {
     "en": "Portable DSP rc.5 example 64509e1b6 ran uninterrupted feedback for 30 s per capacity at 48 kHz in silent WASAPI. At 30 ms two empty queues followed waits of 52.89 and 35.93 ms. At 60 ms none emptied but one service took 12.20 ms. Ten tests passed.",
     "ja": "Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに30秒連続試験した。30 msでは52.89 msと35.93 msの待機後にキューが空になった。60 msでは空にならず、通知後の処理が1回12.20 msに達した。10件通過。",

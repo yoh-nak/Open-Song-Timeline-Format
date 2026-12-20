@@ -37,7 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
-Evaluar si los cambios de fase de los armónicos permiten detectar repeticiones sin una caída clara de nivel.
+Evaluar si los cambios de fase simultáneos en varios armónicos reducen detecciones adicionales sin perder repeticiones en otros pasajes.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>
 ### Orden y evidencia del análisis de audio
