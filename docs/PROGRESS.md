@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 9e2929dde · 下降時に鼻音の共鳴が残る時間を短縮
+
+[測定・試聴例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。159120フレームの12 ms窓で人工信号−1.08、補正前+56.72、補正後−0.98セント。初案は16 ms窓で推定保留となり、基音を補って再測定。20 msは前後とも推定保留。鼻音12窓の絶対差最大56.72→23.53、中央値8.52→6.64セント。6〜12半音の区間試験7条件で最大値と中央値が縮小。上行と低声部の波形不変、差分・分割合成一致。試聴2組は未評価。C容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_back_crossing.py NEW_DIR` の子音長と下降速度を変えて調べる。
+
 ### 2026-12-21 · develop · b655e7efe · /nɯ/ の基音と出力PCMの周期
 
 [試聴・測定例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。主旋律のPCMのみで周期を推定し位相と照合。下行49窓の約1オクターブ差が3→0件、母音境界4窓の第2倍音対基音中央値が16.77→6.94 dB。共通46窓の絶対差中央値は2.65→2.71セント。全体の音高精度向上は未確認。差分・分割合成を照合し、試聴4組は未評価。C容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unrounded_join.py NEW_DIR` の159120フレーム付近を異なる窓長と人工信号で調べる。

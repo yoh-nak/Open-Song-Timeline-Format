@@ -1,4 +1,12 @@
 {
+  "singingBackCrossing": {
+    "branch": "develop",
+    "verifiedSource": "9e2929dde3648947ac6b20fd04b0512339e834d9",
+    "scope": "examples/sdk/offline-singing/continuous.py --back-crossing and check_back_crossing.py, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 render_pairs and verify. Compact-unrounded downward glide, 12 nasal estimates using 12 ms windows. Maximum absolute difference from glottal phase 56.72 to 23.53 cents, median 8.52 to 6.64. Checked 9/12/16/20 ms against a synthetic glide, seven intervals, CLI guard, estimator controls, phase, rise, lower stem, edit and three split points.",
+    "limits": "20 ms periodicity weak on both renders at 159120. Two unrated pairs. No human listening, external DAW or realtime verification. E: staging against 4766b46d4 due to full C: drive.",
+    "next": "Test the same harmonic crossing at different consonant durations and rates of descent, with voiced onset and vowel level controls."
+  },
   "singingUnroundedJoin": {
     "branch": "develop",
     "verifiedSource": "b655e7efee9e6d9cfa47c0e41ba1b3fdce76b2c1",
