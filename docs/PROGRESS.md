@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · ee87637b9 · 高音の /i/ から /n/ への接続
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--i-nasal-link は第3倍音がF2に近いときの減衰を測り既存の補正量バイトを使用。24条件中8条件が変化。母音末尾の差がcompact-unroundedの80で7.52→4.66、extendedの78で7.65→4.79 dB。両設定の同音と7半音下降で全体・差分・7分割のPCMが一致。70セントのカーブ付きは補正せず。後続 /o/ の冒頭10 msと50〜70 msの差は24条件で3 dB以内。16組未聴。Cの容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_i_nasal_link.py NEW_DIR` の鼻音内部で音程と周期性を測る。
+
 ### 2026-12-21 · develop · 5768033fd · 短い /i/ の立ち上がり
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--brief-i-resonance で18条件のうち12条件の母音冒頭が変化。MIDI 77で45〜120 msの冒頭10 msのH1最大差が8.196→0.115、8.123→0.144 dB。45・75 msで6分割、MIDI 80で差分と全体の一致を確認。長音への影響を修正後、18母音区間を再照合し、MIDI 74〜76の120 msでPCM・状態不変を確認。24組未聴。Cの容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_i_resonance.py NEW_DIR` の /i/ 末尾から /n/ をF2付近で調べ、後続音高の影響を分ける。

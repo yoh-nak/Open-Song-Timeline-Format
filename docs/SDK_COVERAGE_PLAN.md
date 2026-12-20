@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · ee87637b9 · [High /i/ to /n/](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の75 ms母音と30 ms先行鼻音、再開、カーブ付き対照を検証。既定出音・再開形式・仕様・SDK公開API変更なし。
+
 2026-12-21 · 5768033fd · [Brief /i/ resonance](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定で30〜120 msの /i/ と後続 /n/ の先行30 ms、区間再開と長音対照を検証。既定出音・仕様・SDK公開APIに変更なし。
 
 2026-12-21 · 5bfd8c99a · [High /i/ resonance](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の /mi/ と /ni/ の倍音・時刻・再開状態を検証。曲線付きと上位共鳴に近い条件を保護。既定出音・仕様・SDK公開API変更なし。

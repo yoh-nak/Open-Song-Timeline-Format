@@ -1,4 +1,12 @@
 {
+  "singingINasalLink": {
+    "branch": "develop",
+    "verifiedSource": "ee87637b9540fecca786b884cc025e1791d710bd",
+    "scope": "examples/sdk/offline-singing/continuous.py --i-nasal-link and check_i_nasal_link.py, optional reference 0.2",
+    "verified": "Windows Python 3.12.14. 24 paired cases, 8 changed. Both settings matched full, incremental and seven-piece renders at unison and seven semitones down near F2. Two curved controls bypassed. 16 unrated pairs checked.",
+    "limits": "No perceptual ratings, external DAW or real-time evidence. E staging due to low C space.",
+    "next": "Measure pitch trajectories and periodicity across the nasal slide, separating waveform pitch from score targets and level."
+  },
   "singingBriefIResonance": {
     "branch": "develop",
     "verifiedSource": "5768033fd33d21024e33dae1ad569481907fd2c8",
