@@ -54,6 +54,7 @@ python examples/sdk/offline-singing/check_vowel_turn.py vowel-turn
 python examples/sdk/offline-singing/check_vowel_crest.py vowel-crest
 python examples/sdk/offline-singing/check_turn_balance.py turn-balance
 python examples/sdk/offline-singing/check_vowel_link.py vowel-link
+python examples/sdk/offline-singing/check_vowel_pair.py vowel-pair
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -436,7 +437,18 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 80 | 25 | 176711 | 177911 | +0.036 | 0 |
 | 400 | 125 | 171911 | 177911 | +0.037 | 0 |
 
+[vowel-pair · ぬ → y](check_vowel_pair.py) · `--linked-i` + `--unrounded-join` + `--front-i` · `pairs.json` · `vowel-pair/compare.html`
+
+| MIDI | /i/ 10–30 ms (dBFS) | 65–85 ms minus 10–30 ms (dB) |
+|---:|---:|---:|
+| 67 | -15.56 → -14.77 | 1.61 → 0.91 |
+| 69 | -19.34 → -17.64 | 2.50 → 0.99 |
+| 72 | -20.46 → -18.77 | 2.49 → 0.99 |
+| 76 | -18.84 → -16.28 | 3.42 → 1.15 |
+
 ## ja
+
+日本語の「ぬ」からスペイン語の「y」へ上がる例。/i/ が100 msを超え、冒頭の音量が後半より0.75 dBを超えて低い場合に、最初の90 msだけ最大3.5 dB補う。表は補正オフ→オン。同音、1 tickの隙間、/a/ はPCMと保存状態が一致。MIDI 72は母音境界から再開した音声も一致。低声部と二声の8組は未聴。
 
 日本語の「ぬ」からスペイン語の「tu」へ。80 msの母音にだけ基音の音量補正をかけ、最後の28 msで元の音量追跡に戻す。共鳴追従は両条件とも有効。補正の有無で母音後の低声部とミックス、保存状態が一致した。連続発音と1 tickの隙間では区間再開も確認。低声部と二声の8組は未聴。
 
@@ -528,6 +540,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Japanese ぬ rises into Spanish y. For /i/ longer than 100 ms with an early deficit above 0.75 dB, lift only the first 90 ms by up to 3.5 dB. Off → on. Equal pitches, a one-tick gap and /a/ retained identical PCM and states. MIDI 72 also matched on resume at the vowel boundary. Eight lower and duet pairs are unrated.
+
 Japanese ぬ to Spanish tu. Keep gain compensation local to the 80 ms vowel and return to the original gain envelope over its last 28 ms. Resonance tracking stays on in both versions. With and without compensation, checkpoints matched and lower and mixed PCM were identical after the vowel. Resumed slices matched at zero and one tick gaps. Eight lower and duet pairs are unrated.
 
 Transpose /mi nɯ/. Compare resonance tracking alone → tracking with gain compensation. dB changes are relative to tracking off. A phase-referenced 16 ms Hann window compares summed H2–H6 power to H1. Crest errors compare 9 ms PCM estimates with glottal phase. MIDI 60 shows a small increase at the crest. All three PCM versions match at 68. Eight lower and duet pairs remain unrated, with lyric intelligibility untested.
@@ -618,6 +632,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+De ぬ en japonés a la conjunción española y en ascenso. En /i/ de más de 100 ms, si el comienzo queda más de 0,75 dB por debajo del cuerpo se elevan hasta 3,5 dB los primeros 90 ms. Sin → con ajuste. PCM y estados idénticos al mantener la nota, dejar un tick o pasar a /a/. La reanudación en MIDI 72 coincidió. Ocho pares sin evaluar.
+
 De ぬ en japonés a tu en español. Se compensa la ganancia solo en la vocal de 80 ms y se recupera la envolvente original durante los últimos 28 ms. El seguimiento de resonancia sigue activo. Con y sin compensación coinciden los estados y el PCM de la voz grave y la mezcla tras la vocal. Reanudación verificada con pausas de cero y un tick. Ocho pares sin evaluar.
 
 Se transpone /mi nɯ/. Seguimiento de resonancia → seguimiento con compensación de ganancia. Cambios en dB respecto a la señal sin seguimiento. Se compara la potencia de H2–H6 con H1 usando la fase y una ventana Hann de 16 ms. En el giro se compara el PCM de 9 ms con la fase glótica. La diferencia aumenta un poco en MIDI 60. PCM idéntico en 68. Ocho pares sin evaluar. No se ha comprobado la inteligibilidad.
@@ -707,6 +723,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+从日语「ぬ」上行至西班牙语「y」。当 /i/ 超过 100 ms 且起始段比后段低 0.75 dB 以上时，仅在前 90 ms 最多提升 3.5 dB。表中为关→开。同音、间隔 1 tick 和转到 /a/ 时 PCM 和保存状态相同。MIDI 72 从元音边界恢复也一致。八组尚未听评。
 
 从日语「ぬ」接到西班牙语「tu」。仅在 80 ms 的元音内补偿增益，最后 28 ms 恢复原增益包络。两种条件都启用共振峰跟随。补偿开关前后，保存状态及元音结束后的低声部与混音 PCM 相同。连续发音和间隔 1 tick 均验证了分段恢复。八组尚未听评。
 

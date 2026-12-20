@@ -921,6 +921,29 @@ def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
 
 
+def _lift_linked_i(audio, start, length):
+    """Support a weak /i/ entry without altering its pitch or next gate."""
+    ms = RATE//1000
+    if length < 100*ms:
+        return
+    span = 90*ms
+    x = struct.unpack_from(f"<{span}h", audio, start*2)
+    early = sum(v*v for v in x[10*ms:30*ms])
+    body = sum(v*v for v in x[65*ms:85*ms])
+    if early < 20*ms*100**2 or body <= early:
+        return
+    deficit = 10*math.log10(body/early)-.75
+    if deficit <= 0:
+        return
+    limit = 20*math.log10(32000/max(map(abs, x)))
+    gain = min(3.5, deficit, limit)*_ease(deficit)*_ease((length-100*ms)/(20*ms))
+    if gain <= 0:
+        return
+    for i, value in enumerate(x):
+        weight = _ease(i/(10*ms))*_ease((span-1-i)/(75*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(value*10**(gain*weight/20)))
+
+
 def _bridge_tap(audio, start, length, body, support):
     """Check the approach against the preceding vowel, even after a resume."""
     ms = RATE//1000
@@ -6284,6 +6307,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _tap_cut(audio, stop-origin-room, room, depth)
                     history[tail_index] = depth
         if nasal_core:
+            if caps.get("linkedI") and history[core_index] == 3 and symbol == "i":
+                _lift_linked_i(audio, start-origin, stop-start)
             # Version 2 distinguishes the preceding nasal on a vowel-only resume.
             nu = back_out or (nu_onset and symbol == "n" and next_symbol == "u")
             history[core_index] = (2 if nu else 1)*int(nasal_mix and opening and (symbol == "m" or nu)
@@ -6291,6 +6316,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                       and event.get("namespace") is None and stop == note["startFrame"]
                                       and following["startFrame"] == stop and following["unit_id"] == event["unit_id"]
                                       and following["resolvedNoteId"] == note["id"])
+            # Marker 3 identifies an adjacent rising /ɯ/ → /i/ pair even
+            # when a resumed request starts on the second vowel.
+            if (caps.get("linkedI") and symbol == "ɯ" and ordinal+1 < len(events)
+                    and stop == note["endFrame"] and event.get("namespace") is None
+                    and (curve is None or (curve["points"][-1]["frame"] == stop
+                                           and curve["points"][-1]["value"] == 0))):
+                right = events[ordinal+1]
+                target_note = notes[right["resolvedNoteId"]]
+                if (right["symbol"] == "i" and right.get("namespace") is None
+                        and right["startFrame"] == stop == target_note["startFrame"]
+                        and event["alphabet"] == right["alphabet"] == "ipa"
+                        and right["unit_id"] != event["unit_id"]
+                        and target_note["id"] not in curves and target_note["midi"] > note["midi"]):
+                    history[core_index] = 3
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -6737,6 +6776,8 @@ if __name__ == "__main__":
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--phrase-level", action="store_true",
                         help="moderate strong and weak vowel bodies inside a phrase")
+    parser.add_argument("--linked-i", action="store_true",
+                        help="support a weak rising /i/ immediately after /ɯ/")
     parser.add_argument("--turn-balance", action="store_true",
                         help="compensate the F0 gain change during linked /ɯ/ pitch turns")
     parser.add_argument("--vowel-turn", action="store_true",
@@ -6948,6 +6989,8 @@ if __name__ == "__main__":
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.phrase_level and not args.phrase_dynamics:
         parser.error("--phrase-level requires --phrase-dynamics")
+    if args.linked_i and not (args.unrounded_join and args.front_i):
+        parser.error("--linked-i requires --unrounded-join and --front-i")
     if args.turn_balance and not args.vowel_turn:
         parser.error("--turn-balance requires --vowel-turn")
     if args.vowel_turn and not args.unrounded_join:
@@ -7652,6 +7695,8 @@ if __name__ == "__main__":
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
+    if args.linked_i:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-linkedi/1", linkedI=True)
     if args.turn_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-turnbalance2/1", turnBalance=True)
     if args.vowel_turn:
