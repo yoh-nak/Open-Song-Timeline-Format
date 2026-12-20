@@ -1,4 +1,12 @@
 {
+  "singingStepIEntry": {
+    "branch": "develop",
+    "verifiedSource": "ab6b5ba610ecfb1441530279bbec6f1695d54199",
+    "scope": "examples/sdk/offline-singing/continuous.py --step-i-entry and check_step_i_entry.py, optional offline-singing/0.2 example",
+    "verified": "Windows Python 3.12.14. Four full duet cases at 120/160 BPM with a 6.25 ms gap. Mean absolute differences from joined at 10-25 ms fell from 2.007 to 0.508 dB, 50-90 ms from 0.646 to 0.189. First 10 ms identical. Five-piece parity and old state rejection. 144 BPM isolated probes: 10 closer and 4 unchanged. Eight full and eight short pairs checked.",
+    "limits": "Two-semitone IPA ɯ to i within a phrase, before host velocity. No listener ratings, real DAW or real-time tests. E staging.",
+    "next": "Compare different vowel pairs, descending lines and complete phrases for unintended onset changes and pitch stability."
+  },
   "singingGapIBody": {
     "branch": "develop",
     "verifiedSource": "81412e1617917e1ba557dbbf2747ec5d70e0e581",

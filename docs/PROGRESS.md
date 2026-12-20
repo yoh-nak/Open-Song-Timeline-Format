@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · ab6b5ba61 · 全音上行の休符後の母音
+
+[測定表と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定×120・160 BPMの二声で連続音と6.25 ms休符後の /i/ を比較。平均絶対差10〜25 msは2.007→0.508 dB、50〜90 msは0.646→0.189 dB。冒頭10 msと98 ms以降のPCM、主旋律は不変。5分割一致と旧状態拒否を確認。144 BPMの独立区間14条件は10条件で縮小、4条件不変。ホストの弱音処理前。全体8組と600 ms抜粋8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_step_i_entry.py NEW_DIR` を基に別母音・下行・フレーズ全体で立ち上がりと音程を検査する。
+
 ### 2026-12-21 · develop · 81412e161 · 短い休符後の /i/ の音量
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定で休符5 msの65→72と連続音との音量差は−1.007→+0.079、+0.991→−0.081 dB。20 msは差が約0.72〜0.76 dB残り、0・40 msは無変更。5・20 msで休符途中を含む5分割一致、旧状態拒否、主旋律と休符の保存、弱音6 dB維持を確認。5 msの音高別部分合成は10/12で差が縮小、2/12は無変更。8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_gap_i_body.py soft-notes NEW_DIR` の比較を別の旋律とテンポで行い、2半音上行の立ち上がりと持続部を測る。
