@@ -41,7 +41,7 @@ function project(j, variant) {
 }
 
 export async function openVariants(bytes, pin) {
-  const {transfer, stem} = await readTransfer(bytes, pin, "singing-transfer/2");
+  const {transfer, stem, score} = await readTransfer(bytes, pin, "singing-transfer/2");
   assert.deepEqual(transfer.voices.map(v => v.request.voice.id), ["voice.lead","voice.lower"]);
   const voices = transfer.voices.map(({request:j, renders}) => {
     assert.deepEqual(renders.map(r => r.singer), names);
@@ -52,7 +52,7 @@ export async function openVariants(bytes, pin) {
               changes:r.decisions.filter(d => d.action === "approximation")};
     });
   });
-  return {transfer, voices};
+  return {transfer, voices, score};
 }
 
 function context(v, start, end, engineHash) {

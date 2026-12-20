@@ -1,5 +1,6 @@
 """Build a two-voice exchange fixture with one or two confirmed casts."""
 import argparse
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -20,16 +21,25 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode()
 
 
+class InexactTicks(ValueError):
+    def __init__(self, source, target, issues):
+        self.report = dict(sourcePpq=source, targetPpq=target, issues=issues)
+        super().__init__(json.dumps(self.report, ensure_ascii=True))
+
+
 def _fixture_ppq(score, ppq):
     """Scale only the known fixture fields. Never round an authored position."""
     if type(ppq) is not int or not 1 <= ppq <= 960000:
         raise ValueError("expected integer PPQ in [1, 960000]")
-    def scale(item, field, path):
-        ticks, remainder = divmod(item[field]*ppq, score["ppq"])
-        if remainder:
-            raise ValueError(f'{path}/{field}: {item[field]} ticks at {score["ppq"]} PPQ '
-                             f'cannot be represented exactly at {ppq} PPQ')
-        item[field] = ticks
+    changes, issues = [], []
+
+    def scale(item, field, path, **ids):
+        value = Fraction(item[field]*ppq, score["ppq"])
+        if value.denominator != 1:
+            issues.append(dict(path=f"{path}/{field}", sourceTicks=item[field],
+                               targetTicks=str(value), **ids))
+        else:
+            changes.append((item, field, value.numerator))
 
     def gates(items, path):
         for i, item in enumerate(items):
@@ -52,10 +62,18 @@ def _fixture_ppq(score, ppq):
             gates(clip["notes"],f"{path}/{k}/notes")
             for n, perf in enumerate(clip["vocalPerformances"]):
                 base = f"{path}/{k}/vocalPerformances/{n}"
-                gates(perf["phonemeEvents"],base+"/phonemeEvents")
+                for e, event in enumerate(perf["phonemeEvents"]):
+                    for field in ("start","duration"):
+                        scale(event,field,f"{base}/phonemeEvents/{e}",voiceId=perf["voiceId"],
+                              eventId=event["id"],unitId=event["unitId"])
                 for c, curve in enumerate(perf["pitchCurves"]):
                     for p, point in enumerate(curve["points"]):
-                        scale(point,"at",f"{base}/pitchCurves/{c}/points/{p}")
+                        scale(point,"at",f"{base}/pitchCurves/{c}/points/{p}",
+                              voiceId=perf["voiceId"],curveId=curve["id"],noteId=curve["targetNoteId"])
+    if issues:
+        raise InexactTicks(score["ppq"],ppq,issues)
+    for item, field, ticks in changes:
+        item[field] = ticks
     score["ppq"] = ppq
 
 

@@ -148,7 +148,7 @@ export async function readTransfer(bytes, trustedHash, profile) {
     assert.equal(wav.readUInt32LE(40), raw.length);
     return {j, wav, raw};
   }
-  return {transfer, stem};
+  return {transfer, stem, score:data};
 }
 
 export async function receive(bytes, trustedHash) {

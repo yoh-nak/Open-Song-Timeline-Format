@@ -37,12 +37,25 @@ $short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --sylla
 
 [解像度の試験 · Resolution checks · Pruebas de resolución · 分辨率测试](check_singing_ppq.py)
 
+[換算前の診断 · PPQ preflight · Diagnóstico de PPQ · 换算前检查](inspect_ppq.mjs) · [Test](check_ppq_preflight.py)
+
 ```powershell
 $pin480 = & $python "$d/make_transfer.py" mixed480.ostfp --mixed --tempo-onset --ppq 480
 $edit480 = & $python "$d/edit_variants.py" mixed480.ostfp $pin480 edited480.ostfp --syllable u.2 sí sí s i --advance-ms 125 | ConvertFrom-Json
 $edit480.onsets
 & $python "$d/check_singing_ppq.py"
+$base = & $python "$d/make_transfer.py" source960.ostfp --mixed --tempo-onset
+$odd = & $python "$d/edit_variants.py" source960.ostfp $base odd.ostfp --syllable u.2 sí sí s i --advance-ms 101.5 | ConvertFrom-Json
+node "$d/inspect_ppq.mjs" odd.ostfp $odd.sha256 480
+& $python "$d/check_ppq_preflight.py" source960.ostfp $base
 ```
+
+| check_ppq_preflight.py | 960 PPQ | 480 PPQ |
+|---|---:|---:|
+| a.lead.1 · duration | 839 | 839/2 |
+| s.lead.2 · start | 1799 | 1799/2 |
+| s.lead.2 · duration | 121 | 121/2 |
+| curve.lower · points/1/at (additional test) | 481 | 481/2 |
 
 | PPQ | 125 ms · ticks | 125 ms · frames | 101.5 ms · ticks | 101.5 ms · frames |
 |---:|---:|---:|---:|---:|
@@ -112,6 +125,8 @@ $r.onsets
 
 ## ja
 
+**読み取り専用の診断**　`inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ` に確認済みの原本のハッシュを渡す。odd.ostfp は上表の先頭3件、下声のピッチ点も動かした試験では4件を報告する。exactFixtureTicks が false の場合、issues でスコア内のパス、元のティック数、換算後の分数、歌唱イベントのIDを確認できる。既存の相対位置はそのまま扱う。requiredPpqMultiple は調べた時刻を全て整数で表すための最小の刻みで、この例では960の倍数を選ぶ。verifiedStoredStems は元の時間軸で検証できた保存音声を示す。診断だけでは変換や再合成を行わない。
+
 **異なるPPQでの受け渡し**　混在言語の参照スコアを生成するときに、四分音符あたりのティック数を指定できる。既定は960。元の時刻を整数ティックで表現できない場合は項目のパスを表示し、出力しない。例えば --fractional の1111ティックの変速点は480 PPQに収まらない。任意のスコアを変換する機能は含まない。
 
 上表の125ミリ秒では、主旋律の /s/ は絶対フレーム100800、両声部の母音は106800から始まる。3解像度で各4本のWAVと再開状態が一致し、途中再合成12件も一致した。101.5ミリ秒の列は編集時の最寄りティックへの換算結果。指定が同じでも、整数ティックの刻みで発音時刻が変わる。
@@ -139,6 +154,8 @@ $r.onsets
 別経路で確認したパッケージの SHA-256 を渡す。出力名は未使用のものを選ぶ。exact は近似を拒否する。allow-approximation と比較用スクリプトは表の4件を許可し、元の記号、置換先、言語、発音区間を報告する。原文と時刻は維持する。音源がない場合や再合成に失敗した場合は選んだ声部とシンガーの保存音声だけを使う。未登録のシンガーは拒否する。判定は各声部の route と reason に出る。
 
 ## en
+
+**Read-only preflight.** Run `inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ` with an independently trusted archive digest. A successful inspection returns JSON even when exactFixtureTicks is false. Check issues for the score path, sourceTicks, reduced signed targetTicks and applicable voice, event, unit, curve or note IDs. Values retain their authored origins. The first three rows occur in odd.ostfp. The fourth is added by the pitch test. Choose a multiple of requiredPpqMultiple within the supported PPQ bounds to represent the inspected fields exactly. verifiedStoredStems describes verified source audio only. Invalid pins and invalid targets fail without a report. No conversion or synthesis runs during inspection. Coverage is limited to the mixed fixture's authored fields.
 
 **PPQ.** The mixed fixture generator accepts --ppq with an integer from 1 to 960000 (default 960). It scales the fixture's timeline, harmony, clips, notes, phoneme offsets including negative starts, and curve points before rendering. Nonintegral positions fail with a field path before writing. For example, the fractional fixture's tempo change at tick 1111 cannot be represented at 480 PPQ. This is a fixture generator only. The older transfer/1 probe stays at 960 PPQ.
 
@@ -172,6 +189,8 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
+**Diagnóstico de solo lectura.** Ejecute `inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ` con el resumen verificado del archivo. Si exactFixtureTicks es falso, issues indica las rutas, los valores originales, las fracciones de destino y los identificadores. odd.ostfp presenta tres incidencias. La prueba de tono añade la cuarta. Elija un múltiplo de requiredPpqMultiple. verifiedStoredStems describe el audio original verificado. El diagnóstico no convierte ni sintetiza.
+
 **Resolución.** --ppq especifica los pulsos por negra del ejemplo multilingüe. El valor predeterminado es 960. Si una posición original no cabe en pulsos enteros se indica la ruta y no se genera el archivo. Con 125 ms, la /s/ empieza en 100800 y las dos vocales en 106800. Coincidieron los cuatro WAV, los estados y doce tramos reanudados. La columna de 101,5 ms muestra solo el cálculo del pulso más cercano para una edición nueva.
 
 **Fotogramas fraccionarios.** En fractional.wav se compara la /s/ original con una solicitud de 125 ms. El pulso entero más cercano da 5996 fotogramas (124,917 ms). Ambas vocales empiezan en 87491. El intervalo con cola es [19688,168272). Se acumulan fracciones y solo se redondea la posición absoluta, al entero par en caso de empate. En 256 tramos se evitó un desfase de 23 fotogramas. No se admiten rampas de tempo.
@@ -189,6 +208,8 @@ El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms 
 exact rechaza sustituciones. La comparación y allow-approximation aceptan las cuatro aproximaciones de la tabla e indican evento, idioma, símbolos y tiempos. Se conservan la letra y los tiempos originales. Si falta el motor o falla la reproducción exacta, solo se utiliza el WAV verificado de esa voz y cantante. Un cantante desconocido se rechaza. Consulte route y reason por voz.
 
 ## zh
+
+**只读检查**　运行 `inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ`，传入单独确认的文件摘要。若 exactFixtureTicks 为 false，issues 会列出路径、原始拍点、换算后的分数和相关标识符。odd.ostfp 包含前三项，音高测试增加第四项。可选择 requiredPpqMultiple 的整数倍。verifiedStoredStems 只表示已验证的原始音频。检查不会转换或重新合成。
 
 **分辨率**　--ppq 指定混合语言示例中每个四分音符的拍点数，默认960。若原始位置不能用整数拍点表示，程序会报告字段路径并停止输出。指定125毫秒时，/s/ 从第100800帧开始，两个声部的元音均从第106800帧开始。四个 WAV、恢复状态和十二个区间的合成结果均一致。101.5毫秒一栏仅展示新编辑时按最近整数拍点计算的结果。
 

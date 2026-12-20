@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+singing-transfer/2 PPQ preflight	Reference example	inspect_ppq.mjs PACKAGE SHA256 TARGET_PPQ, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	Mixed fixture diagnostics and original-clock playback	check_ppq_preflight.py
 singing-transfer/2 PPQ	Reference example	make_transfer.py --mixed --ppq, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	480, 960 and 1920 PPQ with twelve resumed slices	check_singing_ppq.py
 singing-transfer/2 fractional clock	Reference example	--fractional and absolute frame checks, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	12034 positions at 960 PPQ and twelve resumed slices	check_fractional_clock.py
 singing-transfer/2 tempo onset	Reference example	--advance-ms and --tempo-onset, no SDK export	Windows	Python 3.12.14 and Node.js 24.19.0, no DAW	One tempo boundary inside a timed consonant	check_tempo_onset.py
