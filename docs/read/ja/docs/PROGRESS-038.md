@@ -14,6 +14,8 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
+[和音の一部を移調する](../../../../sdk/multi-rests/README.md#transpose-tones) · 0.9.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミとソを同時に3半音上げると、ド・ソ・ラ♯になります。タイ、強弱記号、後続の長休符を保ちます。実DAWでは未検証です。
+
 [和音から複数の音を削除する](../../../../sdk/multi-rests/README.md#delete-tones) · [公開プレビュー 0.8.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.8.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。三和音からミとソを一度に削除しても、ドのタイと強弱記号は残ります。全音を削除して範囲を指定すると、全声部が休む小節を長休符にまとめます。実DAWでは未検証です。
 
 [和音に音を追加する](../../../../sdk/multi-rests/README.md#add-tone) · [公開プレビュー 0.7.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.7.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。小節線をまたぐレにファ♯を重ねると、両方にタイが付きます。声部と表示先の譜表を引き継ぎ、後ろの長休符を保ちます。実DAWでは未検証です。

@@ -96,16 +96,23 @@ def stage_chord_delete(source: bytes, report: dict, *, voice_id: str, note_ids: 
     return _delete_selection(source, report, voice_id, note_ids, regroup)
 
 
-def _delete_selection(source, report, voice_id, note_ids, regroup):
-    checked, n, lines, track, note = _selected_note(source, report, voice_id, note_ids[0])
+def _selection_targets(line, note, note_ids):
     require(all(isinstance(key, str) and key for key in note_ids), "INVALID_NOTE_ID")
     selected = set(note_ids)
     require(len(selected) == len(note_ids), "DUPLICATE_SELECTION")
-    targets = [a for a in lines[track] if a.id in selected]
+    targets = [a for a in line if a.id in selected]
     require(len(targets) == len(selected), "NOTE_NOT_IN_VOICE")
     start, end = note.start_tick, note.end_tick_exclusive
     require(all((a.start_tick, a.end_tick_exclusive) == (start, end) for a in targets),
             "DIFFERENT_CHORDS")
+    return targets
+
+
+def _delete_selection(source, report, voice_id, note_ids, regroup):
+    checked, n, lines, track, note = _selected_note(source, report, voice_id, note_ids[0])
+    targets = _selection_targets(lines[track], note, note_ids)
+    selected = set(note_ids)
+    start, end = note.start_tick, note.end_tick_exclusive
     touched = {m["measureId"] for m in checked["measures"]
                if m["startTick"] < end and m["endTickExclusive"] > start}
     lines[track] = [a for a in lines[track] if a.id not in selected]
@@ -230,7 +237,16 @@ def stage_chord_add(source: bytes, report: dict, *, voice_id: str, note_id: str,
     return RestEdit(source, after)
 
 
-def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regroup, chord, semitones):
+def stage_chord_transpose(source: bytes, report: dict, *, voice_id: str, note_ids: list[str],
+                          semitones: int) -> RestEdit:
+    """Shift selected pitches simultaneously, keeping the chord's timing and other members."""
+    require(isinstance(note_ids, list) and 2 <= len(note_ids) <= 8, "INVALID_SELECTION")
+    return _change(source, report, voice_id, note_ids[0], None, None, None, True, semitones,
+                   selection=note_ids)
+
+
+def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regroup, chord, semitones,
+            *, selection=None):
     checked, n, lines, track, note = _selected_note(source, report, voice_id, note_id)
     rows = checked["measures"]
     line = lines[track]
@@ -238,7 +254,9 @@ def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regrou
     end = old_end if end_tick_exclusive is None else end_tick_exclusive
     if chord:
         require(type(semitones) is int, "INVALID_SEMITONES")
-        prior = {a.id: a.pitch for a in line if a.start_tick == start}
+        members = (_selection_targets(line, note, selection) if selection is not None
+                   else [a for a in line if a.start_tick == start])
+        prior = {a.id: a.pitch for a in members}
         require(len(prior) >= 2, "NOT_A_CHORD")
         updated = {key: value + semitones for key, value in prior.items()}
     else:
@@ -252,7 +270,7 @@ def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regrou
             continue
         if other.start_tick == start:
             require(end == old_end, "CHORD_DURATION")
-            require(other.pitch != updated[note_id], "DUPLICATE_PITCH")
+            require(other.pitch not in updated.values(), "DUPLICATE_PITCH")
         else:
             require(other.end_tick_exclusive <= start or end <= other.start_tick, "NOTE_OVERLAP")
     for m in rows:

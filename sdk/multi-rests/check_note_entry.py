@@ -6,7 +6,7 @@ import ostf_sdk as sdk
 from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
-                        stage_chord_change, stage_chord_add, stage_chord_delete)
+                        stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -248,6 +248,55 @@ def check():
     rejected("INVALID_NOTE_ID", lambda: remove(saved, ["e", None]))
     rejected("STALE_SOURCE", lambda: stage_chord_delete(saved, read(triad), voice_id="voice",
              note_ids=["c", "e"]))
+    ids = [f"n{i}" for i in range(8)]
+    eight = harmony(wide.after, "n4", semitones=-12).after
+    for size in (7, 8):
+        deletion = remove(eight, ids[:size], [f"bar:{i}" for i in range(6)])
+        score = json.loads(deletion.after)
+        survivor = [dict(id="n7", pitch=62, start=1440, duration=2880)] if size == 7 else []
+        assert score["tracks"][0]["clips"][0]["notes"] == survivor
+        assert len([s for s in score["notation"]["spans"] if s["kind"] == "tie"]) == 2*(8-size)
+        assert sdk.read_notation_multi_measure_rests(deletion.after) == ((3 if size == 7 else 0, 6),)
+        assert deletion.undo(deletion.after) == eight and deletion.redo(eight) == deletion.after
+
+    def shift(data, keys, steps):
+        return stage_chord_transpose(data, read(data), voice_id="voice", note_ids=keys, semitones=steps)
+
+    upper = ["third", "fifth"]
+    shifted = shift(marked_root, upper, 3)  # E moves to G as G moves to A-sharp.
+    moved = json.loads(shifted.after)
+    assert {n["id"]: n["pitch"] for n in moved["tracks"][0]["clips"][0]["notes"]} == {
+        "root": 60, "third": 67, "fifth": 70}
+    written_pitches = {e["id"]: e["writtenPitch"] for e in moved["notation"]["events"]
+                       if e["kind"] == "note"}
+    assert written_pitches == {
+        f"event:{key}:{part}": dict(step=step, octave=4, alter=dict(numerator=alter, denominator=1))
+        for key, step, alter in [("root", "C", 0), ("third", "G", 0), ("fifth", "A", 1)]
+        for part in range(3)}
+    assert moved["notation"]["marks"] == json.loads(marked_root)["notation"]["marks"]
+    assert moved["notation"]["spans"] == json.loads(marked_root)["notation"]["spans"]
+    assert sdk.read_notation_multi_measure_rests(shifted.after) == ((3, 6),)
+    assert shift(marked_root, upper[::-1], 3).after == shifted.after
+    assert shift(shifted.after, upper, -3).after == marked_root
+    assert shifted.undo(shifted.after) == marked_root and shifted.redo(marked_root) == shifted.after
+    assert shift(eight, ids, 12).after == wide.after
+    moved_mark = shift(marked_root, ["root", "third"], -1)
+    assert json.loads(moved_mark.after)["notation"]["marks"] == moved["notation"]["marks"]
+    assert moved_mark.undo(moved_mark.after) == marked_root
+    repeated_shift = json.loads(shift(fourth.after, ["e", "g"], 1).after)
+    assert played_attacks(repeated_shift) == [1440]*4 + [5280]*4 + [13440]
+    assert repeated_shift["tracks"][1] == json.loads(fourth.after)["tracks"][1]
+    rejected("DUPLICATE_PITCH", lambda: shift(marked_root, upper[::-1], -4))
+    rejected("INVALID_PITCH", lambda: shift(marked_root, upper, 61))
+    rejected("INVALID_SEMITONES", lambda: shift(marked_root, upper, True))
+    rejected("UNCHANGED_NOTE", lambda: shift(marked_root, upper, 0))
+    rejected("DIFFERENT_CHORDS", lambda: shift(saved, ["c", "next"], 1))
+    rejected("NOTE_NOT_IN_VOICE", lambda: shift(saved, ["c", "bass"], 1))
+    rejected("DUPLICATE_SELECTION", lambda: shift(saved, ["e", "e"], 1))
+    rejected("INVALID_SELECTION", lambda: shift(saved, ["e"], 1))
+    rejected("STALE_SOURCE", lambda: stage_chord_transpose(shifted.after, read(marked_root),
+             voice_id="voice", note_ids=upper, semitones=1))
+    print("Selection transpose: simultaneous pitches, ties, marks, repeats, collision and undo passed.")
     print("Chord deletion: chained entry, surviving ties and dynamic, repeats, regroup and undo passed.")
     print("Add: tied pair, marked note, repeated chord, eight attacks, 16 ties and exact inverse passed.")
     print("Chord: three ties, second voice unchanged, exact regroup and undo. Repeat endpoints passed.")
