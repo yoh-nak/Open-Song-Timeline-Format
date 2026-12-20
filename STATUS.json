@@ -14,6 +14,9 @@
     "next": "Compare external structural observations using the 0.2 request and inspect CLI"
   },
   "separationResultV1": {
+    "verifiedCommit": "01061df5f1f75d098ec6e32fddea2200bc9b3bf7",
+    "state": "verified-awaiting-owner-approval",
+    "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.2.json",
     "branch": "develop",
     "version": "2026.12.20-rc.2",
     "baseline": "6adcde9455a251a576d23f5a912e8567c74cf8f5",

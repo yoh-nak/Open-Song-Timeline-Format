@@ -1,0 +1,43 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.20-rc.2",
+  "sourceCommit": "01061df5f1f75d098ec6e32fddea2200bc9b3bf7",
+  "file": "source-separation-2026.12.20-rc.2-01061df5f1f7.zip",
+  "sha256": "a36cfd0e0c1dd47a82abe555f9fe81d144458744403bee3d3afc6ae6c6609fd8",
+  "byteLength": 33033,
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.2",
+  "environment": "Windows x64 LLVM-MinGW Clang 23.1.6, Release, Ninja",
+  "capabilities": {
+    "harmonic-percussive": {
+      "method": "hpss",
+      "revision": "2",
+      "roles": [
+        "harmonic",
+        "percussive"
+      ],
+      "model": null
+    },
+    "instrument-stems": {
+      "available": false,
+      "conformance": "unevaluated",
+      "reason": "No qualified method and corresponding licensed evaluation set."
+    }
+  },
+  "scope": "Independent source, installed C ABI plus optional separation-result/1 Python example. Existing HPSS DSP unchanged. No DAW, Linux or macOS test.",
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.20-rc.2",
+    "ctest --test-dir build-client -C Release -V",
+    "python examples/result.py LIBRARY output --origin 4294967313",
+    "python tests/check_result.py LIBRARY",
+    "python tests/check_quality.py LIBRARY"
+  ],
+  "reclaimedBytes": 134766503,
+  "cleanup": "artifacts/hpss-result-rc2/guide.tar and guide-check/ only, 2752 temporary files to zero. Previous candidate, active source, installs and output retained.",
+  "status": "verified-awaiting-owner-approval",
+  "checks": [
+    "24 ZIP entries, 23 member hashes, size, digest and source metadata verified. Fresh shared install, installed FEATURES.tsv matched. CTest library 1/1 and separate installed C host 1/1. Static and shared passed before staging.",
+    "Stereo 16 kHz, 2880037 frames per output, 44 blocks matched whole-clip PCM, peak absolute error 2.98023224e-8. Read/write failure and cancellation after 4093 accepted frames, unsupported family without input reads, overflow rejection.",
+    "PCM16 demo at 48 kHz: start 4294967313, two 192000-frame WAVs with matching hashes. Manifest reproduced. Peak decoded error 3.0517578125e-5. Failed metadata write published nothing. Synthetic chord and vibrato regression passed.",
+    "Standalone guides regenerated and checked in four languages. SDK API generator rerun on isolated source copy. Disk full interrupted first static configuration and WAV output; both reruns passed."
+  ]
+}

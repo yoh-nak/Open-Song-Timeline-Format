@@ -2,7 +2,7 @@
 
 [位置付き楽譜レビュー0.2](../examples/sdk/score-recognition/README.md#review-02) · develop e0269b7da を基点に Windows で電子PDF・模擬スキャンPDF・PNGを検証。再現用の読み違い8件から小節・声部2件、訂正後0件で同一Core候補。構造候補は試験用。初回の一時容量不足と再生例の変数参照を解消し再実行。次は独立エンジンの構造候補を照合する。
 
-[分離結果の確認](../sdk/source-separation/README.md#separation-result) · HPSSの調波・打楽器成分と楽器別ステムの能力を分離。Windows x64で独立Cホストの共有・静的両構成、44分割、途中失敗、PythonでWAVとJSONの一括保存・失敗時の破棄を検証。楽器別の方式は未提供・未評価。 develop で次に別OSの python tests/check_result.py LIBRARY を確認する。
+[分離結果の確認](../sdk/source-separation/README.md#separation-result) · HPSSの調波・打楽器成分と楽器別ステムの能力を分離。Windows x64で独立Cホストの共有・静的両構成、44分割、途中失敗、PythonでWAVとJSONの一括保存・失敗時の破棄を検証。楽器別の方式は未提供・未評価。[01061df5f の独立配布候補](releases/receipts/source-separation-v2026.12.20-rc.2.json) はZIPから2本のWAVとJSONを再現。容量不足後の再試験が通過し一時ファイル134,766,503バイトを回収。公開承認待ち。 develop で次に別OSの python tests/check_result.py LIBRARY を確認する。
 
 [単音の解析・編集カーブ・再レンダー](../sdk/portable-dsp/README.md#pitch-session-v1) · develop b46867daf。WindowsでPythonからNodeへセッションを移し、共通レンダラーで6本のWAVが一致、8件の変更を拒否。隔離環境で11試験が通過。制御音のビブラートは5 Hzを維持。実歌唱の選択区間でも移調と境界を測定した。次は pitch_session.html で4項目の聴感を評価する。実DAWと人による試聴は未確認。[未公開の配布候補](releases/receipts/portable-dsp-v2026.12.20-rc.4.json)
 
