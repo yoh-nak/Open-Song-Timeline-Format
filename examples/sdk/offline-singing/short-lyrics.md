@@ -80,6 +80,8 @@ python examples/sdk/offline-singing/check_gap_i_body.py soft-notes gap-rest
 python examples/sdk/offline-singing/check_step_i_entry.py step-entry
 python examples/sdk/offline-singing/check_falling_vowel_entry.py vowel-lines
 python examples/sdk/offline-singing/check_restart_host.py restart-match
+python examples/sdk/offline-singing/check_restart_contour.py vowel-contour
+python examples/sdk/offline-singing/restart_host.py apply --contour vowel-contour/extended-68-dry.ostf vowel-contour/extended-68-joined.ostf vowel-contour/extended-68-dry vowel-contour/extended-68-joined contour-output voice.lower lower.12.p1
 python examples/sdk/offline-singing/restart_host.py prepare restart-match/extended-ea-base.ostf comparison.ostf voice.lower lower.12.p1
 python examples/sdk/offline-singing/restart_host.py apply restart-match/extended-ea-base.ostf restart-match/extended-ea-joined.ostf restart-match/extended-ea-base restart-match/extended-ea-joined matched voice.lower lower.12.p1
 python examples/sdk/offline-singing/velocity_host.py soft-notes/extended-16.ostf soft-notes/extended-16-base soft-output
@@ -751,7 +753,17 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | compact-unrounded | -0.179 → -0.009 |
 | extended | +0.292 → +0.015 |
 
+[ね → a · 70 → 68](check_restart_contour.py) · [restart_host.py](restart_host.py) `apply --contour` · `vowel-contour/levels.json` · `vowel-contour/scan.json` · `vowel-contour/compare.html` · `vowel-contour/focus/compare.html`
+
+| ms | compact-unrounded · Δ RMS (dB) | extended · Δ RMS (dB) |
+|---|---:|---:|
+| 10–25 | +0.814 → +0.061 | +1.482 → +0.103 |
+| 25–50 | +1.249 → +0.073 | +1.730 → +0.050 |
+| 50–90 | +0.262 → +0.039 | +0.588 → +0.152 |
+
 ## ja
+
+表は18.75 ms休符後と連続音の差（従来→延長あり）。100 msを超える母音で、10〜25 msと25〜50 msの両方が強い場合に最大2.4 dB減衰。3区間のどれかで差が拡大するときは調整を弱めるか従来処理に戻す。途中再開には母音冒頭90 msの両音声と元の母音長を使う。54条件中19条件で延長、35条件はPCM不変。10〜25 msの平均絶対差0.396→0.108 dB。二声と下声の計4組と抜粋4組未聴。
 
 表は二声の下声と連続音の差（ホスト処理前→後）。prepare は前のノートと末尾母音を伸ばして30 ms未満の休符を埋める比較用スコアを新規作成。原本と比較用を同じエンジンで別々に合成し、apply には各音声に対応する実ファイルと信頼済みの結果を渡す。上の apply 例は試験で合成済みの組を使う。同じフレーズ内でピッチカーブのないIPA母音が対象。10〜25 msのエネルギー差の95%を目標に最大±0.6 dB調整。短区間36条件の平均絶対差0.589→0.301 dB、最大残差1.608 dB。全体4組と抜粋4組未聴。
 
@@ -895,6 +907,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Signed difference from a joined take after an 18.75 ms gap, standard → extended. For vowels over 100 ms with excess in both 10–25 and 25–50 ms, attenuate by up to 2.4 dB. Reduce the adjustment or revert if any measured window worsens. Resume with both 90 ms onsets and the original vowel duration. Extended in 19 of 54 probes, 35 identical PCM. Mean absolute 10–25 ms difference 0.396 → 0.108 dB. Four full pairs and four excerpts unrated.
+
 Signed lower-stem difference from a joined take, before → after. prepare writes a new comparison score extending the preceding note and final vowel across a gap under 30 ms. Render both files with the same engine. Pass their exact files and trusted receipts to apply. The example uses the pre-rendered test pair. For unbent IPA vowels in one phrase, target 95% of the 10–25 ms energy difference, capped at ±0.6 dB. In 36 isolated probes mean absolute difference fell from 0.589 to 0.301 dB, maximum residual 1.608 dB. Four full pairs and four excerpts unrated.
 
 Mean absolute level difference from connected vowels after a 6.25 ms rest, off → on. On a descending whole tone between distinct IPA vowels a e i o u ɯ, ease the swell within 10–98 ms below MIDI 69. Across four lower stems the correlation-based pitch estimate changed by at most 0.12 cents. At 10–25 ms, 25 of 26 isolated probes moved closer. Compact-unrounded /e/ → /a/ worsened from 0.040 to 0.338 dB. Ten controls retained identical PCM. Rebuild nasal-core/7 checkpoints. Eight full pairs and eight excerpts unrated.
@@ -1037,6 +1051,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Diferencia frente a la toma ligada tras 18,75 ms de pausa, normal → extendida. En vocales de más de 100 ms con exceso entre 10–25 y 25–50 ms se atenúan hasta 2,4 dB. Si empeora alguna ventana se reduce o se descarta el ajuste. Para reanudar se usan ambos inicios de 90 ms y la duración original. Se extendieron 19 de 54 pruebas y 35 conservaron el PCM. Diferencia absoluta media de 10–25 ms de 0,396 a 0,108 dB. Cuatro pares y cuatro extractos sin evaluar.
+
 Diferencia de la voz inferior frente a la toma ligada, antes → después. prepare crea una copia que prolonga la nota y vocal anteriores sobre una pausa inferior a 30 ms. Sintetiza ambos archivos con el mismo motor y entrega los archivos exactos y resultados fiables a apply. El ejemplo usa el par de prueba ya sintetizado. Para vocales IPA sin curvas en una frase, se intenta compensar el 95 % de la diferencia de energía entre 10 y 25 ms con límite ±0,6 dB. En 36 pruebas la diferencia absoluta media pasó de 0,589 a 0,301 dB, máximo residual 1,608 dB. Cuatro pares y cuatro extractos sin evaluar.
 
 Diferencia absoluta media respecto al canto ligado tras 6,25 ms de pausa, sin y con ajuste. Al bajar un tono entre vocales IPA distintas a e i o u ɯ se suaviza el aumento entre 10 y 98 ms por debajo de MIDI 69. El tono estimado por correlación cambió como máximo 0,12 cents en cuatro voces inferiores. Entre 10 y 25 ms mejoraron 25 de 26 pruebas aisladas. En compact-unrounded /e/ → /a/ pasó de 0,040 a 0,338 dB. Diez controles sin cambios de PCM. Regenera estados nasal-core/7. Ocho pares completos y ocho extractos sin evaluar.
@@ -1178,6 +1194,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+表中为停顿 18.75 ms 后相对连唱的电平差，标准→延长。元音长于 100 ms 且 10–25 和 25–50 ms 均偏强时，最多衰减 2.4 dB。若任一时间窗差距扩大则减弱或放弃延长。恢复时需两份元音开头 90 ms 的音频及原始元音时长。54 项中 19 项延长，35 项 PCM 不变。10–25 ms 平均绝对差从 0.396 降至 0.108 dB。4 组完整音频与 4 组片段尚未听评。
 
 表中为低声部相对连唱的有符号差值，处理前→后。prepare 新建对照文件，延长前一音符和末尾元音以填补短于 30 ms 的停顿。用同一引擎分别合成两个文件，再将实际使用的文件和可信合成结果交给 apply。示例使用已合成的测试对。仅处理同一乐句内无音高曲线的 IPA 元音，目标补偿 10–25 ms 能量差的 95%，上限 ±0.6 dB。36 项短片段平均绝对差从 0.589 降至 0.301 dB，最大剩余差 1.608 dB。4 组完整音频和 4 组片段尚未听评。
 

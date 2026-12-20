@@ -82,7 +82,68 @@ def match(pcm, reference, pos):
                            beforeDb=10*math.log10(a/b),afterDb=10*math.log10(energy(z)/b))
 
 
-def apply(source, reference, dry, joined, dest, voice_id, event_id):
+def match_contour(pcm, reference, pos, duration):
+    """Ease a sustained excess only when all measured windows retain or improve balance."""
+    base,metrics = match(pcm,reference,pos)
+    if duration < 4800 or metrics["beforeDb"] <= .6:
+        return base,metrics
+    start = 2*(pos+480)
+    windows = ((0,720),(720,1920),(1920,3840))
+    def powers(raw):
+        x = struct.unpack_from("<3840h",raw,start)
+        return [sum(v*v for v in x[a:b])/(b-a) for a,b in windows]
+    target = powers(reference)
+    dry = powers(pcm)
+    if min(target+dry) < .001*32768**2:
+        return base,metrics
+    def differences(values):
+        return [10*math.log10(a/b) for a,b in zip(values,target)]
+    errors = differences(dry)
+    if errors[1] <= 0:
+        return base,metrics
+    def ease(t):
+        t = min(1.,max(0.,t))
+        return t*t*(3-2*t)
+    amount = (ease((errors[0]-.6)/.5)*ease(errors[1]/.5)
+              *ease((duration-4800)/960))
+    if not amount:
+        return base,metrics
+    # Fade from the original onset adjustment to a slower release. The
+    # last shoulder reaches unity before the next phoneme or closure.
+    attack = min(2.4,errors[0]*1.16)
+    middle = min(2.4,errors[1])
+    tail = min(middle,max(0.,errors[2]))
+    stop = 3840 if tail else 1920
+    knots = [(0,0.),(240,attack),(480,attack),(1296,middle)]
+    if tail:
+        knots.append((2496,tail))
+    knots.append((stop-1,0.))
+    gains = []
+    for (a,u),(b,v) in zip(knots,knots[1:]):
+        gains.extend(u+(v-u)*ease((i-a)/(b-a)) for i in range(a,b))
+    gains.append(0.)
+    original = struct.unpack_from(f"<{stop}h",pcm,start)
+    legacy = struct.unpack_from(f"<{stop}h",base,start)
+    prior = differences(powers(base))
+    for fraction in (amount,amount/2,amount/4):
+        values = [round(y+fraction*(x*10**(-g/20)-y))
+                  for x,y,g in zip(original,legacy,gains)]
+        candidate = bytearray(base)
+        struct.pack_into(f"<{stop}h",candidate,start,*values)
+        residual = differences(powers(candidate))
+        if (abs(residual[0]) < abs(prior[0]) and abs(residual[1]) < abs(prior[1])
+                and abs(residual[2]) <= abs(prior[2])):
+            peak = min((1-fraction)*10**(metrics["peakGainDb"]*w/20)
+                       +fraction*10**(-g/20) for i,g in enumerate(gains)
+                       for w in [ease(min(i,719-i)/240)])
+            metrics.update(peakGainDb=20*math.log10(peak),afterDb=residual[0],
+                           contour=dict(beforeDb=errors,afterDb=residual,
+                                        fraction=fraction,endOffsetFrames=480+stop))
+            return bytes(candidate),metrics
+    return base,metrics
+
+
+def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=False):
     expected, edge = joined_score(source,voice_id,event_id)
     if _wire(json.loads(reference)) != expected:
         raise ValueError("reference must differ only by closing the selected gap")
@@ -99,8 +160,14 @@ def apply(source, reference, dry, joined, dest, voice_id, event_id):
         if job["pcm"] != ref["pcm"] or job["capabilities"] != ref["capabilities"]:
             raise ValueError("engine or PCM layout changed")
         if job["voice"]["id"] == voice_id:
-            z,report = match(x,y,edge-job["pcm"]["startFrame"])
-            report.update(voiceId=voice_id,eventId=event_id,startFrame=edge+480,endFrame=edge+1200,
+            pos = edge-job["pcm"]["startFrame"]
+            if contour:
+                event, = [e for e in job["phonemes"] if e["id"] == event_id]
+                z,report = match_contour(x,y,pos,event["endFrame"]-edge)
+            else:
+                z,report = match(x,y,pos)
+            end = edge+report.get("contour",{}).get("endOffsetFrames",1200)
+            report.update(voiceId=voice_id,eventId=event_id,startFrame=edge+480,endFrame=end,
                           dryRequest=job["requestId"],joinedRequest=ref["requestId"],
                           dryPcm=digest(x),joinedPcm=digest(y))
         else:
@@ -123,6 +190,7 @@ if __name__ == "__main__":
     actions = parser.add_subparsers(dest="action",required=True)
     prepare = actions.add_parser("prepare",help="write a comparison score to a new file")
     render = actions.add_parser("apply",help="use corresponding trusted render directories")
+    render.add_argument("--contour",action="store_true",help="ease sustained excess up to 90 ms")
     for action in (prepare,render):
         action.add_argument("score",type=Path)
         action.add_argument("reference",type=Path)
@@ -138,4 +206,4 @@ if __name__ == "__main__":
         with args.reference.open("xb") as stream:
             stream.write(comparison)
     else:
-        apply(source,args.reference.read_bytes(),args.dry,args.joined,args.output,args.voice,args.event)
+        apply(source,args.reference.read_bytes(),args.dry,args.joined,args.output,args.voice,args.event,contour=args.contour)
