@@ -1313,6 +1313,35 @@ def _shape_nasal_closure(audio, start, duration, *, fundamental=None):
         struct.pack_into("<h", audio, 2*(start+i), round(x+w*(gain*y-x)))
 
 
+def _ease_rising_n_attack(audio, start, duration, rise):
+    """Ease a slow restart without extending voicing into the gap."""
+    ms = RATE//1000
+    room = _ease((duration-20*ms)/(12*ms))*_ease((rise-100)/300)
+    if not room:
+        return
+    width = 8*ms
+    x = struct.unpack_from(f"<{2*width}h", audio, 2*start)
+    first = sum(v*v for v in x[:width])
+    second = sum(v*v for v in x[width:])
+    if first < width*100**2 or second <= first:
+        return
+    step = 10*math.log10(second/first)
+    # Shorten the attack only where the first two windows differ strongly.
+    # Keep the first millisecond, the peak and the entire second window.
+    lift = room*min(4.,max(0.,step-3.))*_ease((step-3.)/2.)
+    if not lift:
+        return
+    peak = min(32767,max(map(abs,x)))
+    shape = []
+    for k,v in enumerate(x[:width]):
+        weight = _ease((k-ms)/(2*ms))*_ease((width-1-k)/(3*ms))
+        if weight and v:
+            lift = min(lift,max(0.,20*math.log10(peak/abs(v))/weight))
+        shape.append(weight)
+    for k,(v,w) in enumerate(zip(x[:width],shape)):
+        struct.pack_into("<h",audio,2*(start+k),round(v*10**(lift*w/20)))
+
+
 def _recover_mi(audio, start, duration, attenuation, rest_weight):
     """Soften steep rises without reading across the /m/ boundary."""
     ms = RATE//1000
@@ -5707,6 +5736,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _ma_contrast(audio, start-origin, stop-start)
             if caps.get("maRelease"):
                 _ease_ma_release(audio, stop-origin, stop-start)
+        if (caps.get("gapNasalOnset") and symbol == "n" and approach and entry_gain == 0
+                and history[-1] < -100 and stop == note["startFrame"]):
+            _ease_rising_n_attack(audio, start-origin, stop-start, -history[-1])
         if (caps.get("miRecovery") and nasal_attack and nasal_mix
                 and symbol == "m" and next_symbol == "i"
                 and following["unit_id"] == event["unit_id"]
@@ -6148,6 +6180,8 @@ if __name__ == "__main__":
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
+    parser.add_argument("--gap-nasal-onset", action="store_true",
+                        help="ease a weak first 8 ms of n on a rising restart")
     parser.add_argument("--gap-nasal-rise", action="store_true",
                         help="retain ascending pitch through very short rests before n")
     parser.add_argument("--gap-nasal-glide", action="store_true",
@@ -6547,6 +6581,8 @@ if __name__ == "__main__":
         parser.parse_args("--syllable-slide --vowel-blend --vowel-level".split(), namespace=args)
     if args.long_breath and not args.rest_dynamics:
         parser.error("--long-breath requires --rest-dynamics")
+    if args.gap_nasal_onset and not args.gap_nasal_rise:
+        parser.error("--gap-nasal-onset requires --gap-nasal-rise")
     if args.gap_nasal_rise and not (args.gap_nasal_power and args.rest_nasal_slide and args.nasal_n):
         parser.error("--gap-nasal-rise requires --gap-nasal-power, --rest-nasal-slide and --nasal-n")
     if args.gap_nasal_glide and not (args.gap_nasal_power and args.rest_nasal_slide):
@@ -7815,6 +7851,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-gapnasalglide/1", gapNasalGlide=True)
     if args.gap_nasal_rise:
         caps = dict(caps, engineId=caps["engineId"]+"-gapnasalrise/1", gapNasalRise=True)
+    if args.gap_nasal_onset:
+        caps = dict(caps, engineId=caps["engineId"]+"-gapnasalonset/1", gapNasalOnset=True)
     if args.upper_no:
         caps = dict(caps, engineId=caps["engineId"]+"-upperno/1", upperNo=True)
     if args.low_no_balance:
