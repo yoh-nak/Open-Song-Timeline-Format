@@ -11,3 +11,4 @@ Spectral persistence and quiet starts	Reference example	onset-persistence/1 JSON
 Transient evidence and short starts	Reference example	onset-transient/1 JSON, no SDK export	Windows x64	Python 3.12, six calibration and five separate MusicNet recordings	Offline comparison only	transient.md
 Harmonic continuity and repeated starts	Reference example	onset-harmonics/1 JSON, no SDK export	Windows x64	Python 3.12, five calibration and four separate MusicNet recordings	Offline comparison only	harmonics.md
 Repeated onset diagnostics	Reference example	onset-repeat/1 JSON, no SDK export	Windows x64	Python 3.12, four calibration and four disjoint MusicNet passages	Offline comparison only	repeat.md
+Harmonic phase and repeat evidence	Reference example	onset-phase/1 JSON, no SDK export	Windows x64	Python 3.12, four calibration and four separate MusicNet passages	Offline comparison only	phase.md

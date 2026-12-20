@@ -24,7 +24,7 @@ REVERSE = [int(f"{i:010b}"[::-1], 2) for i in range(SIZE)]
 ROOTS = [cmath.exp(-2j*math.pi*i/SIZE) for i in range(SIZE//2)]
 
 
-def spectrum(samples, start):
+def complex_spectrum(samples, start):
     """Bit-reversed input followed by radix-2 FFT, excluding DC and Nyquist."""
     bins = [samples[start+i]*WINDOW[i] for i in REVERSE]
     half = 1
@@ -36,7 +36,11 @@ def spectrum(samples, start):
                 a, b = bins[i], bins[i+half]*ROOTS[k*stride]
                 bins[i], bins[i+half] = a+b, a-b
         half *= 2
-    return [math.log1p(abs(z)) for z in bins[1:SIZE//2]]
+    return bins[1:SIZE//2]
+
+
+def spectrum(samples, start):
+    return [math.log1p(abs(z)) for z in complex_spectrum(samples, start)]
 
 
 def flux_peaks(samples):

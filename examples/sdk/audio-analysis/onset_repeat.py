@@ -93,11 +93,11 @@ def compare(peaks, labels, repeats, start):
                 trace50=[diagnose(f, peaks, original) for f in repeats])
 
 
-def aggregate(rows):
+def aggregate(rows, methods=("guarded", "retimed", "expanded")):
     totals = []
     for i, tolerance in enumerate((2*HOP, 5*HOP)):
         entry = dict(toleranceFrames=tolerance, repeats=sum(len(r["repeats"]) for r in rows))
-        for name in ("guarded", "retimed", "expanded"):
+        for name in methods:
             tp = fp = fn = matches = gained = lost = 0
             for row in rows:
                 a = row["methods"]["guarded"]["scores"][i]
