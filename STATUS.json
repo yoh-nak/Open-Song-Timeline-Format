@@ -1,4 +1,13 @@
 {
+  "pitchGuidedSeparation": {
+    "branch": "develop",
+    "base": "ef86b8b83995f8a46b8217d3ec291f19ffb20fb7",
+    "version": "2026.12.20-rc.3",
+    "scope": "Standalone pitch-guided / pitch-comb/1 C ABI and optional --guide example. No SDK dependency or file format change.",
+    "evidence": "sdk/source-separation/tests/pitch-measurements.json",
+    "checks": "Windows x64 shared/static C host. 96017 stereo frames, 3 block sizes, peak reconstruction error 1.49011612e-8. Initial six-cycle near-harmonic test failed; adaptive context passed unchanged limit. Four VocalSet vowels with 277 Hz interference. Unison and octave pass through.",
+    "next": "Run python tests/check_pitch.py LIBRARY --voices WAV_DIRECTORY on another platform. Measure moving pitch and attacks before instrument claims."
+  },
   "singingTransport": {
     "branch": "develop",
     "verifiedCommit": "fb3985cc7d82fa8b2cae4544a068e36ed2baf0b9",

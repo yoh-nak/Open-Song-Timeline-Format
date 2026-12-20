@@ -101,7 +101,10 @@ static int verify_result(Host *host) {
     return 0;
 }
 
+int check_pitch(void);
+
 int main(void) {
+    CHECK(!check_pitch());
     const char *method = ostf_separation_method_v1(0);
     CHECK(method && !strcmp(method, "hpss") && !ostf_separation_method_v1(1));
     CHECK(!strcmp(ostf_separation_role_v1(method, 0), "harmonic"));

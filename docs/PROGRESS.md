@@ -1,5 +1,7 @@
 # 開発引き継ぎ記録
 
+[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。 develop で次は tests/check_pitch.py を別OSで実行する。
+
 ### 2026-12-20 · develop · fb3985cc7 · 歌唱のループとジャンプ
 
 [再生順の指定](../examples/sdk/offline-singing/variants-transfer.md#ja)で8区間と5回のジャンプを再現。WindowsのPython 3.12.14とNode.js 24.19.0で反復PCM、二配役、連続区間の分割不変性、短区間、拒否5件、従来の配置12件を確認。96フレームのフェードで5境界の隣接サンプル差はゼロ、比較音声の各実効値は−14.722 dBFS。実DAW・聴感は未確認。次は子音と母音の音量への影響を測る。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_transport.py PROJECT PIN` を実行する。

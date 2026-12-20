@@ -34,7 +34,51 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
-HPSSの出力は順に harmonic（持続音成分）と percussive（打楽器成分。打音と残差を含む）の2つです。方式と各出力をそれぞれ0からNULLまで列挙します。未知の方式にはNULLを返します。現在は hpss のみです。新しい関数がない旧版では従来の一括処理を利用できます。
+<a id="pitch-guided"></a>
+
+## pitch-guided
+
+2026.12.20-rc.3で音高ガイドによる抽出を追加。独立したC++17ライブラリとPython標準ライブラリの例で、OSTF SDKパッケージへの依存はありません。検証はWindows x64のみで、実DAWと聴感評価は未実施です。
+
+メロディーの練習には、各音の基本周波数を指定します。オフラインCPU方式 pitch-comb/1 はチャンネルごとに同じ位相のサンプルを平均します。学習モデルは不要です。同じ高さや倍音に重なる別の音も通ります。音高を持たない子音は残りの音声に入ることがあります。
+
+```text
+0                    96000                  192000 frames @ 48000 Hz
+|------ 220 Hz -------|------- 330 Hz -------|
+PCM → pitched-target + residual ≈ PCM
+```
+
+OSTF_SEPARATION_PITCH の索引0を照会し、未対応ならガイド抽出を無効にします。クリップ先頭を0とし、重ならない区間を時刻順に1件以上指定して下の関数を呼びます。ガイドを渡せない従来の関数は pitch-comb に5を返します。HPSSの関数と楽器別ステムの提供状況は変わりません。
+
+```c
+#include <ostf_separation.h>
+typedef struct {
+    uint64_t start_frame;
+    uint64_t frames;
+    double frequency_hz;
+} ostf_pitch_span_v1;
+
+int ostf_separation_run_pitch_v1(const ostf_pitch_span_v1 *guide, size_t count,
+                                 uint64_t input_start, uint64_t frames, unsigned channels,
+                                 unsigned sample_rate_hz, size_t block_frames, void *user,
+                                 ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                                 ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+モノラルまたはステレオ、8000～192000 Hzに対応。各区間は50～1600 Hzの音を6周期以上含めます。両端で約3 msのフェードをかけ、空白区間は残りの音声にそのまま渡します。読み取りは前後最大100 msまで広がります。分割と失敗時の扱いは下記と共通です。不正なガイドは読取前に1を返します。
+
+```sh
+python examples/result.py build/libostf_separation.so guided --guide examples/pitch.json
+python tests/check_pitch.py build/libostf_separation.so
+```
+
+220 Hzを指定したとき、277 Hzの音の混入は−38.77 dB、同音と1オクターブ上では約−0.02 dBでした。VocalSetの持続母音4件に277 Hzを重ねた試験で、フェードを含む抽出誤差は各原音に対し−16.64～−8.16 dBでした。音高は独唱から指定しました。楽器別分離の適合判定には使えません。
+
+[C](../../../../../sdk/source-separation/examples/installed-c/pitch.c) · [JSON](../../../../../sdk/source-separation/examples/pitch.json) · [Python](../../../../../sdk/source-separation/tests/check_pitch.py) · [VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [JSON](../../../../../sdk/source-separation/tests/pitch-measurements.json)
+
+## HPSS
+
+従来のHPSS列挙関数が返すのは hpss と、順に harmonic（調波成分）、percussive（打楽器成分）の2出力です。ほかの方式は能力照会を使います。
 
 ```c
 const char *ostf_separation_method_v1(size_t index);

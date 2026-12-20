@@ -59,6 +59,25 @@ int ostf_separation_run_v1(const char *capability, const char *method,
                            unsigned sample_rate_hz, size_t block_frames, void *user,
                            ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
                            ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+
+#define OSTF_SEPARATION_PITCH "pitch-guided"
+
+// Ordered, non-overlapping half-open spans relative to the first input frame.
+// One fundamental per span. Supply at least six periods per note.
+typedef struct {
+    uint64_t start_frame;
+    uint64_t frames;
+    double frequency_hz;
+} ostf_pitch_span_v1;
+
+// Offline pitch-comb/1. Reads may overlap. Both outputs keep the input clock.
+// Outside spans, pitched-target is silent and residual equals the input.
+// Guide storage must remain valid and unchanged throughout this call.
+int ostf_separation_run_pitch_v1(const ostf_pitch_span_v1 *guide, size_t count,
+                                 uint64_t input_start, uint64_t frames, unsigned channels,
+                                 unsigned sample_rate_hz, size_t block_frames, void *user,
+                                 ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                                 ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
 #ifdef __cplusplus
 }
 #endif

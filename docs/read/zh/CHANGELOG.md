@@ -5,6 +5,8 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../CHANGELOG.md)
 
+[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3。Windows x64 动态及静态 C 宿主的三种分块结果一致。已测量四段 VocalSet 录音。同音及谐波会通过。未验证乐器分离、其他系统或实际 DAW。
+
 
 [五线谱与小节位置检测 0.1.0-rc.1 预览版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 · Python 3.12.14 · [3 + 5](../../releases/receipts/score-layout-v0.1.0-rc.1.json)
 

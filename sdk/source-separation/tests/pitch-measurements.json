@@ -1,0 +1,85 @@
+{
+  "method": "pitch-comb/1",
+  "platform": "Windows x64, Clang 23.1.6 Release",
+  "source": "tests/check_pitch.py --voices, see voice-sources.json for recording hashes and rights",
+  "metrics": "10 log10 of error or isolated leakage energy divided by clean source energy over all frames. Peak error is absolute in normalized PCM.",
+  "results": {
+    "separate": {
+      "guide_hz": 220,
+      "backing_hz": 277,
+      "frames": 48000,
+      "sample_rate_hz": 48000,
+      "peak_error": 1.4901161193847656e-8,
+      "target_error_db": -27.158838662729448,
+      "residual_error_db": -23.63700870252712,
+      "target_into_residual_db": -27.29364038530059,
+      "backing_into_target_db": -38.77426745336067
+    },
+    "unison": {
+      "guide_hz": 220,
+      "backing_hz": 220,
+      "frames": 48000,
+      "sample_rate_hz": 48000,
+      "peak_error": 1.4901161193847656e-8,
+      "target_error_db": -3.5220988578108434,
+      "residual_error_db": -0.0002611798945967636,
+      "target_into_residual_db": -27.29364038530059,
+      "backing_into_target_db": -0.018496788631333867
+    },
+    "octave": {
+      "guide_hz": 220,
+      "backing_hz": 440,
+      "frames": 48000,
+      "sample_rate_hz": 48000,
+      "peak_error": 1.4901161193847656e-8,
+      "target_error_db": -3.52350008322869,
+      "residual_error_db": -0.001684222707906437,
+      "target_into_residual_db": -27.29364038530059,
+      "backing_into_target_db": -0.01999156475974769
+    },
+    "f1_long_straight_a.wav": {
+      "guide_hz": 262.392,
+      "backing_hz": 277,
+      "frames": 7728,
+      "sample_rate_hz": 44100,
+      "peak_error": 1.4901161193847656e-8,
+      "target_error_db": -9.24934886619372,
+      "residual_error_db": -9.915515183820228,
+      "target_into_residual_db": -9.476325138225269,
+      "backing_into_target_db": -18.391140906980997
+    },
+    "f2_long_straight_a.wav": {
+      "guide_hz": 524.932,
+      "backing_hz": 277,
+      "frames": 7728,
+      "sample_rate_hz": 44100,
+      "peak_error": 7.450580596923828e-9,
+      "target_error_db": -16.64394614287175,
+      "residual_error_db": -16.335688947939452,
+      "target_into_residual_db": -16.731657146570246,
+      "backing_into_target_db": -38.409840329486855
+    },
+    "m1_long_straight_a.wav": {
+      "guide_hz": 127.739,
+      "backing_hz": 277,
+      "frames": 7728,
+      "sample_rate_hz": 44100,
+      "peak_error": 1.4901161193847656e-8,
+      "target_error_db": -8.15580228205419,
+      "residual_error_db": -9.975873433229863,
+      "target_into_residual_db": -8.31667100727745,
+      "backing_into_target_db": -22.927726618864718
+    },
+    "m2_long_straight_a.wav": {
+      "guide_hz": 124.576,
+      "backing_hz": 277,
+      "frames": 7728,
+      "sample_rate_hz": 44100,
+      "peak_error": 1.4901161193847656e-8,
+      "target_error_db": -10.394861721240174,
+      "residual_error_db": -9.465620170970992,
+      "target_into_residual_db": -10.51075383812531,
+      "backing_into_target_db": -24.69052524410288
+    }
+  }
+}

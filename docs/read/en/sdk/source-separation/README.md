@@ -34,7 +34,51 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
-HPSS returns exactly two estimates in order: harmonic (sustained sound), then percussive (attacks and residual). Enumerate methods from zero to NULL and query each output the same way. Unknown methods return NULL. Only hpss is available. Older libraries without these symbols still support the original whole-clip call.
+<a id="pitch-guided"></a>
+
+## pitch-guided
+
+2026.12.20-rc.3 adds optional pitch-guided extraction. The standalone C++17 library and Python standard library example require no OSTF SDK package. Windows x64 only tested. No DAW or listening panel.
+
+To rehearse a known melody, supply one fundamental per note. The offline CPU method pitch-comb/1 averages samples at matching phases, independently in each channel. It needs no learned model. Other sources at the same pitch or its harmonics also pass. Unpitched consonants may stay in the residual.
+
+```text
+0                    96000                  192000 frames @ 48000 Hz
+|------ 220 Hz -------|------- 330 Hz -------|
+PCM → pitched-target + residual ≈ PCM
+```
+
+Query OSTF_SEPARATION_PITCH at index 0. If absent, disable guided extraction. Call the function below with a nonempty, sorted array of nonoverlapping clip-relative spans. The older unguided call returns 5 for pitch-comb. The HPSS entry points and instrument-stems availability are unchanged.
+
+```c
+#include <ostf_separation.h>
+typedef struct {
+    uint64_t start_frame;
+    uint64_t frames;
+    double frequency_hz;
+} ostf_pitch_span_v1;
+
+int ostf_separation_run_pitch_v1(const ostf_pitch_span_v1 *guide, size_t count,
+                                 uint64_t input_start, uint64_t frames, unsigned channels,
+                                 unsigned sample_rate_hz, size_t block_frames, void *user,
+                                 ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                                 ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+Mono or stereo at 8000–192000 Hz. Each span covers at least six periods at 50–1600 Hz. The target fades over 3 ms at each edge. Gaps pass unchanged to residual. Reads may extend by up to 100 ms on either side. Use the block and failure rules below. Invalid guides return 1 before reading.
+
+```sh
+python examples/result.py build/libostf_separation.so guided --guide examples/pitch.json
+python tests/check_pitch.py build/libostf_separation.so
+```
+
+With a 220 Hz guide, leakage of a 277 Hz tone was −38.77 dB. Unison and octave tones leaked at about −0.02 dB. Four VocalSet vowels mixed with a 277 Hz tone had target error of −16.64 to −8.16 dB relative to the isolated vowel, including fades. Each guide used the isolated recording. These probes do not establish instrument separation.
+
+[C](../../../../../sdk/source-separation/examples/installed-c/pitch.c) · [JSON](../../../../../sdk/source-separation/examples/pitch.json) · [Python](../../../../../sdk/source-separation/tests/check_pitch.py) · [VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [JSON](../../../../../sdk/source-separation/tests/pitch-measurements.json)
+
+## HPSS
+
+The original HPSS enumeration lists only hpss and its two roles in order, harmonic and percussive. Use the capability query for other methods.
 
 ```c
 const char *ostf_separation_method_v1(size_t index);

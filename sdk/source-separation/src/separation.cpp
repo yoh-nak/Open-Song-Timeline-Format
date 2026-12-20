@@ -27,6 +27,13 @@ const ostf_separation_info_v1 hpss = {
     "windows-x86_64", "identity", 2, roles
 };
 
+const char* const pitch_roles[] = {"pitched-target", "residual"};
+const ostf_separation_info_v1 pitch = {
+    OSTF_SEPARATION_PITCH, "pitch-comb", "1",
+    nullptr, nullptr, nullptr, "MIT", "offline-cpu", os, arch,
+    "windows-x86_64", "identity", 2, pitch_roles
+};
+
 struct Host {
     void* user;
     ostf_hpss_read_v1 read;
@@ -53,8 +60,9 @@ int cancelled(void* opaque) {
 
 extern "C" const ostf_separation_info_v1* ostf_separation_query_v1(
     const char* capability, size_t index) {
-    return capability && index == 0 && std::strcmp(capability, hpss.capability) == 0
-        ? &hpss : nullptr;
+    if (!capability || index != 0) return nullptr;
+    if (std::strcmp(capability, hpss.capability) == 0) return &hpss;
+    return std::strcmp(capability, pitch.capability) == 0 ? &pitch : nullptr;
 }
 
 extern "C" int ostf_separation_run_v1(
@@ -66,7 +74,7 @@ extern "C" int ostf_separation_run_v1(
     *result = {nullptr, OSTF_HPSS_INVALID, input_start, frames, 0, channels, rate};
     if (!capability || !method) return result->status;
     const auto* info = ostf_separation_query_v1(capability, 0);
-    if (!info || std::strcmp(method, info->method) != 0) {
+    if (info != &hpss || std::strcmp(method, info->method) != 0) {
         result->status = OSTF_SEPARATION_UNSUPPORTED;
         return result->status;
     }

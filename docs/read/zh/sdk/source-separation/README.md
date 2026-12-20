@@ -34,7 +34,51 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
-HPSS 按顺序返回两路估计结果，即 harmonic（持续音）和 percussive（打击音及残差）。从零开始枚举方法和各路输出，直到返回 NULL。未知方法返回 NULL。目前只有 hpss。缺少新符号的旧版仍可整段处理。
+<a id="pitch-guided"></a>
+
+## pitch-guided
+
+2026.12.20-rc.3 增加音高引导提取。独立 C++17 库和 Python 标准库示例不依赖 OSTF SDK 软件包。仅测试 Windows x64，未测试实际 DAW 或听感。
+
+练习已知旋律时，为每个音指定基频。离线 CPU 方法 pitch-comb/1 在各声道内对同相位采样取平均，无需训练模型。同音高及其谐波上的其他声源也会通过。清辅音可能留在余量中。
+
+```text
+0                    96000                  192000 frames @ 48000 Hz
+|------ 220 Hz -------|------- 330 Hz -------|
+PCM → pitched-target + residual ≈ PCM
+```
+
+查询 OSTF_SEPARATION_PITCH 的索引 0。缺失时禁用引导提取。按时间顺序传入至少一个相对片段起点且不重叠的区间。无引导参数的旧接口对 pitch-comb 返回 5。HPSS 及乐器分轨可用性不变。
+
+```c
+#include <ostf_separation.h>
+typedef struct {
+    uint64_t start_frame;
+    uint64_t frames;
+    double frequency_hz;
+} ostf_pitch_span_v1;
+
+int ostf_separation_run_pitch_v1(const ostf_pitch_span_v1 *guide, size_t count,
+                                 uint64_t input_start, uint64_t frames, unsigned channels,
+                                 unsigned sample_rate_hz, size_t block_frames, void *user,
+                                 ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                                 ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+支持 8000 至 192000 Hz 的单声道或立体声。每段基频 50 至 1600 Hz，至少六个周期，两端各渐变约 3 ms。空白处余量保留原音。前后最多各读 100 ms。分块及错误规则见下文。无效引导在读取前返回 1。
+
+```sh
+python examples/result.py build/libostf_separation.so guided --guide examples/pitch.json
+python tests/check_pitch.py build/libostf_separation.so
+```
+
+指定 220 Hz 时，277 Hz 的泄漏为 −38.77 dB，同音和高八度均约为 −0.02 dB。将四段 VocalSet 持续元音与 277 Hz 混合，含渐变的提取误差相对于各原始元音为 −16.64 至 −8.16 dB。基频取自独唱录音。此测试不能判定乐器分轨合格。
+
+[C](../../../../../sdk/source-separation/examples/installed-c/pitch.c) · [JSON](../../../../../sdk/source-separation/examples/pitch.json) · [Python](../../../../../sdk/source-separation/tests/check_pitch.py) · [VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [JSON](../../../../../sdk/source-separation/tests/pitch-measurements.json)
+
+## HPSS
+
+原有 HPSS 枚举仅返回 hpss 以及 harmonic 和 percussive 两路。其他方法请使用能力查询。
 
 ```c
 const char *ostf_separation_method_v1(size_t index);

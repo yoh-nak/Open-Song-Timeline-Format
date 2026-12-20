@@ -1,4 +1,52 @@
 {
+  "To rehearse a known melody, supply one fundamental per note. The offline CPU method pitch-comb/1 averages samples at matching phases, independently in each channel. It needs no learned model. Other sources at the same pitch or its harmonics also pass. Unpitched consonants may stay in the residual.": {
+    "en": "To rehearse a known melody, supply one fundamental per note. The offline CPU method pitch-comb/1 averages samples at matching phases, independently in each channel. It needs no learned model. Other sources at the same pitch or its harmonics also pass. Unpitched consonants may stay in the residual.",
+    "ja": "メロディーの練習には、各音の基本周波数を指定します。オフラインCPU方式 pitch-comb/1 はチャンネルごとに同じ位相のサンプルを平均します。学習モデルは不要です。同じ高さや倍音に重なる別の音も通ります。音高を持たない子音は残りの音声に入ることがあります。",
+    "es": "Para ensayar una melodía conocida indique la frecuencia fundamental de cada nota. El método de CPU sin conexión pitch-comb/1 promedia muestras de la misma fase en cada canal. No usa modelos. También pasan fuentes al unísono o en sus armónicos. Las consonantes sordas pueden quedar en el residuo.",
+    "zh": "练习已知旋律时，为每个音指定基频。离线 CPU 方法 pitch-comb/1 在各声道内对同相位采样取平均，无需训练模型。同音高及其谐波上的其他声源也会通过。清辅音可能留在余量中。"
+  },
+  "Query OSTF_SEPARATION_PITCH at index 0. If absent, disable guided extraction. Call the function below with a nonempty, sorted array of nonoverlapping clip-relative spans. The older unguided call returns 5 for pitch-comb. The HPSS entry points and instrument-stems availability are unchanged.": {
+    "en": "Query OSTF_SEPARATION_PITCH at index 0. If absent, disable guided extraction. Call the function below with a nonempty, sorted array of nonoverlapping clip-relative spans. The older unguided call returns 5 for pitch-comb. The HPSS entry points and instrument-stems availability are unchanged.",
+    "ja": "OSTF_SEPARATION_PITCH の索引0を照会し、未対応ならガイド抽出を無効にします。クリップ先頭を0とし、重ならない区間を時刻順に1件以上指定して下の関数を呼びます。ガイドを渡せない従来の関数は pitch-comb に5を返します。HPSSの関数と楽器別ステムの提供状況は変わりません。",
+    "es": "Consulte OSTF_SEPARATION_PITCH en el índice 0. Desactive la extracción guiada si falta. Pase al menos un intervalo relativo al clip, en orden y sin solapamiento. La llamada sin guía devuelve 5 para pitch-comb. HPSS y la disponibilidad de pistas por instrumento no cambian.",
+    "zh": "查询 OSTF_SEPARATION_PITCH 的索引 0。缺失时禁用引导提取。按时间顺序传入至少一个相对片段起点且不重叠的区间。无引导参数的旧接口对 pitch-comb 返回 5。HPSS 及乐器分轨可用性不变。"
+  },
+  "Mono or stereo at 8000–192000 Hz. Each span covers at least six periods at 50–1600 Hz. The target fades over 3 ms at each edge. Gaps pass unchanged to residual. Reads may extend by up to 100 ms on either side. Use the block and failure rules below. Invalid guides return 1 before reading.": {
+    "en": "Mono or stereo at 8000–192000 Hz. Each span covers at least six periods at 50–1600 Hz. The target fades over 3 ms at each edge. Gaps pass unchanged to residual. Reads may extend by up to 100 ms on either side. Use the block and failure rules below. Invalid guides return 1 before reading.",
+    "ja": "モノラルまたはステレオ、8000～192000 Hzに対応。各区間は50～1600 Hzの音を6周期以上含めます。両端で約3 msのフェードをかけ、空白区間は残りの音声にそのまま渡します。読み取りは前後最大100 msまで広がります。分割と失敗時の扱いは下記と共通です。不正なガイドは読取前に1を返します。",
+    "es": "Mono o estéreo entre 8000 y 192000 Hz. Cada intervalo abarca al menos seis ciclos de 50 a 1600 Hz. Se aplican fundidos de 3 ms. En los huecos el residuo conserva la entrada. Se lee hasta 100 ms a cada lado. Rigen las reglas de bloques y errores indicadas abajo. Las guías inválidas devuelven 1 antes de leer.",
+    "zh": "支持 8000 至 192000 Hz 的单声道或立体声。每段基频 50 至 1600 Hz，至少六个周期，两端各渐变约 3 ms。空白处余量保留原音。前后最多各读 100 ms。分块及错误规则见下文。无效引导在读取前返回 1。"
+  },
+  "The original HPSS enumeration lists only hpss and its two roles in order, harmonic and percussive. Use the capability query for other methods.": {
+    "en": "The original HPSS enumeration lists only hpss and its two roles in order, harmonic and percussive. Use the capability query for other methods.",
+    "ja": "従来のHPSS列挙関数が返すのは hpss と、順に harmonic（調波成分）、percussive（打楽器成分）の2出力です。ほかの方式は能力照会を使います。",
+    "es": "La enumeración original solo devuelve hpss y sus dos roles, harmonic y percussive. Para otros métodos consulte la capacidad.",
+    "zh": "原有 HPSS 枚举仅返回 hpss 以及 harmonic 和 percussive 两路。其他方法请使用能力查询。"
+  },
+  "With a 220 Hz guide, leakage of a 277 Hz tone was −38.77 dB. Unison and octave tones leaked at about −0.02 dB. Four VocalSet vowels mixed with a 277 Hz tone had target error of −16.64 to −8.16 dB relative to the isolated vowel, including fades. Each guide used the isolated recording. These probes do not establish instrument separation.": {
+    "en": "With a 220 Hz guide, leakage of a 277 Hz tone was −38.77 dB. Unison and octave tones leaked at about −0.02 dB. Four VocalSet vowels mixed with a 277 Hz tone had target error of −16.64 to −8.16 dB relative to the isolated vowel, including fades. Each guide used the isolated recording. These probes do not establish instrument separation.",
+    "ja": "220 Hzを指定したとき、277 Hzの音の混入は−38.77 dB、同音と1オクターブ上では約−0.02 dBでした。VocalSetの持続母音4件に277 Hzを重ねた試験で、フェードを含む抽出誤差は各原音に対し−16.64～−8.16 dBでした。音高は独唱から指定しました。楽器別分離の適合判定には使えません。",
+    "es": "Con guía de 220 Hz, la fuga del tono de 277 Hz fue de −38,77 dB. Al unísono y a la octava fue de unos −0,02 dB. Con cuatro vocales de VocalSet y un tono de 277 Hz, el error relativo a la vocal aislada, incluidos los fundidos, fue de −16,64 a −8,16 dB. La guía procede de cada voz aislada. No acredita separación instrumental.",
+    "zh": "指定 220 Hz 时，277 Hz 的泄漏为 −38.77 dB，同音和高八度均约为 −0.02 dB。将四段 VocalSet 持续元音与 277 Hz 混合，含渐变的提取误差相对于各原始元音为 −16.64 至 −8.16 dB。基频取自独唱录音。此测试不能判定乐器分轨合格。"
+  },
+  "pitch-guided": {
+    "en": "pitch-guided",
+    "ja": "pitch-guided",
+    "es": "pitch-guided",
+    "zh": "pitch-guided"
+  },
+  "HPSS": {
+    "en": "HPSS",
+    "ja": "HPSS",
+    "es": "HPSS",
+    "zh": "HPSS"
+  },
+  "2026.12.20-rc.3 adds optional pitch-guided extraction. The standalone C++17 library and Python standard library example require no OSTF SDK package. Windows x64 only tested. No DAW or listening panel.": {
+    "en": "2026.12.20-rc.3 adds optional pitch-guided extraction. The standalone C++17 library and Python standard library example require no OSTF SDK package. Windows x64 only tested. No DAW or listening panel.",
+    "ja": "2026.12.20-rc.3で音高ガイドによる抽出を追加。独立したC++17ライブラリとPython標準ライブラリの例で、OSTF SDKパッケージへの依存はありません。検証はWindows x64のみで、実DAWと聴感評価は未実施です。",
+    "es": "2026.12.20-rc.3 añade extracción guiada por tono. La biblioteca C++17 y el ejemplo con la biblioteca estándar de Python no requieren el paquete OSTF SDK. Solo se probó Windows x64, sin DAW ni panel de escucha.",
+    "zh": "2026.12.20-rc.3 增加音高引导提取。独立 C++17 库和 Python 标准库示例不依赖 OSTF SDK 软件包。仅测试 Windows x64，未测试实际 DAW 或听感。"
+  },
   "複数の倍音で同時に起きる位相変化を調べ、別区間で同音再発音を維持しながら余分な検出を減らせるか検証する。": {
     "en": "Test whether phase changes shared by multiple harmonics reduce extra detections while preserving repeated attacks on other passages.",
     "ja": "複数の倍音で同時に起きる位相変化を調べ、別区間で同音再発音を維持しながら余分な検出を減らせるか検証する。",

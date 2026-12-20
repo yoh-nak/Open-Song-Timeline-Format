@@ -34,19 +34,48 @@ Read = c.CFUNCTYPE(c.c_size_t, c.c_void_p, c.c_uint64, c.c_size_t, Sample)
 Write = c.CFUNCTYPE(c.c_int, c.c_void_p, c.c_uint64, c.c_size_t, c.POINTER(Sample), c.c_size_t)
 
 
-def process(lib, data, channels, rate, origin):
+class PitchSpan(c.Structure):
+    _fields_ = [("start_frame", c.c_uint64), ("frames", c.c_uint64), ("frequency_hz", c.c_double)]
+
+
+def pitch_args(guide, frames):
+    if not isinstance(guide, list) or not guide:
+        raise ValueError("Expected a nonempty pitch guide")
+    spans = (PitchSpan * len(guide))()
+    for i, note in enumerate(guide):
+        if not isinstance(note, dict) or set(note) != {"start_frame", "frames", "frequency_hz"}:
+            raise ValueError("Invalid pitch span fields")
+        start, length, hz = note["start_frame"], note["frames"], note["frequency_hz"]
+        if (type(start) is not int or type(length) is not int or start < 0 or length <= 0
+                or start + length > frames or type(hz) not in (int, float) or not 50 <= hz <= 1600):
+            raise ValueError("Invalid pitch span")
+        spans[i] = PitchSpan(start, length, hz)
+    return spans
+
+
+def process(lib, data, channels, rate, origin, guide=None):
     frames = len(data) // channels
     if not 0 <= origin <= 2**64 - 1 - frames:
         raise ValueError("Invalid input frame range")
     query = lib.ostf_separation_query_v1
     query.argtypes = [c.c_char_p, c.c_size_t]
     query.restype = c.POINTER(Info)
-    family = b"harmonic-percussive"
+    family = b"pitch-guided" if guide is not None else b"harmonic-percussive"
     selected = query(family, 0)
-    if not selected or selected.contents.method != b"hpss":
-        raise ValueError("HPSS unavailable")
-    run = lib.ostf_separation_run_v1
-    run.argtypes = [c.c_char_p, c.c_char_p, c.c_uint64, c.c_uint64, c.c_uint,
+    method = b"pitch-comb" if guide is not None else b"hpss"
+    if not selected or selected.contents.method != method:
+        raise ValueError(f"{method.decode()} unavailable")
+    if guide is None:
+        run = lib.ostf_separation_run_v1
+        prefix = [c.c_char_p, c.c_char_p]
+        request = (family, method)
+        roles_expected = ["harmonic", "percussive"]
+    else:
+        run = lib.ostf_separation_run_pitch_v1
+        prefix = [c.POINTER(PitchSpan), c.c_size_t]
+        request = (pitch_args(guide, frames), len(guide))
+        roles_expected = ["pitched-target", "residual"]
+    run.argtypes = prefix + [c.c_uint64, c.c_uint64, c.c_uint,
                     c.c_uint, c.c_size_t, c.c_void_p, Read, Write, c.c_void_p, c.POINTER(Result)]
     run.restype = c.c_int
     signals = [array.array("f") for _ in range(selected.contents.output_count)]
@@ -75,7 +104,7 @@ def process(lib, data, channels, rate, origin):
             return 1
 
     result = Result()
-    status = run(family, b"hpss", origin, frames, channels, rate, 65521, None,
+    status = run(*request, origin, frames, channels, rate, 65521, None,
                  read_pcm, stage, None, c.byref(result))
     if errors:
         raise errors[0]
@@ -89,7 +118,9 @@ def process(lib, data, channels, rate, origin):
                 for value in [getattr(info, key)]}
     metadata.update({key: getattr(result, key) for key, _ in Result._fields_ if key != "info"})
     roles = [info.roles[i].decode() for i in range(info.output_count)]
-    if roles != ["harmonic", "percussive"]:
+    if guide is not None:
+        metadata["guide"] = guide
+    if roles != roles_expected:
         raise ValueError("Unexpected output roles")
     return metadata, dict(zip(roles, signals))
 
@@ -124,10 +155,14 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("wav", type=Path, nargs="?")
     parser.add_argument("--origin", type=int, default=0, help="placement of the first input frame")
+    parser.add_argument("--guide", type=Path, help="JSON pitch spans relative to the input")
     parser.add_argument("--dll-dir", type=Path)
     args = parser.parse_args()
     if args.dll_dir:
         runtime = os.add_dll_directory(str(args.dll_dir.resolve()))
     library = c.CDLL(str(args.library.resolve()))
     audio = load(args.wav) if args.wav else demo()
-    save(args.output, *process(library, *audio, args.origin))
+    guide = json.loads(args.guide.read_text(encoding="utf8")) if args.guide else None
+    if args.guide and guide is None:
+        parser.error("Expected pitch spans, not null")
+    save(args.output, *process(library, *audio, args.origin, guide))

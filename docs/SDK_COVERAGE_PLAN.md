@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3. Three partitions matched in shared and static Windows x64 C hosts. Measured four VocalSet excerpts. Unison and harmonics pass. No instrument isolation, other OS or DAW qualification.
+
 2026-12-20 · develop fb3985cc7 · [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#en) supports ordered offline windows, repeated visits and optional cosine fades across discontinuities. Two casts and five jumps checked at 48 kHz. No SDK export, release unit, real host or listening claim. Next measure attack and vowel energy around cuts.
 
 2026-12-20 · develop e255f3739 · [singing-placement/1](../examples/sdk/offline-singing/variants-transfer.md#en) places verified stems and a fixed-gain mix by host frame while retaining off-grid tick diagnostics. Twelve windows tested at 48 kHz, including five contiguous blocks and negative origin. Repository example only. No DAW, realtime or listening evidence. Next compare repeated and discontinuous transport ranges.

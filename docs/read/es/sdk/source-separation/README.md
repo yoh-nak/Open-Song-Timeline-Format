@@ -34,7 +34,51 @@ python examples/separate.py build/libostf_separation.so demo
 python examples/separate.py build/libostf_separation.so stems input.wav
 ```
 
-HPSS devuelve dos estimaciones en orden: harmonic (sonido sostenido) y percussive (ataques y residuo). Enumere métodos y salidas desde cero hasta NULL. Un método desconocido devuelve NULL. Solo existe hpss. Las versiones anteriores conservan la llamada para el clip completo.
+<a id="pitch-guided"></a>
+
+## pitch-guided
+
+2026.12.20-rc.3 añade extracción guiada por tono. La biblioteca C++17 y el ejemplo con la biblioteca estándar de Python no requieren el paquete OSTF SDK. Solo se probó Windows x64, sin DAW ni panel de escucha.
+
+Para ensayar una melodía conocida indique la frecuencia fundamental de cada nota. El método de CPU sin conexión pitch-comb/1 promedia muestras de la misma fase en cada canal. No usa modelos. También pasan fuentes al unísono o en sus armónicos. Las consonantes sordas pueden quedar en el residuo.
+
+```text
+0                    96000                  192000 frames @ 48000 Hz
+|------ 220 Hz -------|------- 330 Hz -------|
+PCM → pitched-target + residual ≈ PCM
+```
+
+Consulte OSTF_SEPARATION_PITCH en el índice 0. Desactive la extracción guiada si falta. Pase al menos un intervalo relativo al clip, en orden y sin solapamiento. La llamada sin guía devuelve 5 para pitch-comb. HPSS y la disponibilidad de pistas por instrumento no cambian.
+
+```c
+#include <ostf_separation.h>
+typedef struct {
+    uint64_t start_frame;
+    uint64_t frames;
+    double frequency_hz;
+} ostf_pitch_span_v1;
+
+int ostf_separation_run_pitch_v1(const ostf_pitch_span_v1 *guide, size_t count,
+                                 uint64_t input_start, uint64_t frames, unsigned channels,
+                                 unsigned sample_rate_hz, size_t block_frames, void *user,
+                                 ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
+                                 ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+```
+
+Mono o estéreo entre 8000 y 192000 Hz. Cada intervalo abarca al menos seis ciclos de 50 a 1600 Hz. Se aplican fundidos de 3 ms. En los huecos el residuo conserva la entrada. Se lee hasta 100 ms a cada lado. Rigen las reglas de bloques y errores indicadas abajo. Las guías inválidas devuelven 1 antes de leer.
+
+```sh
+python examples/result.py build/libostf_separation.so guided --guide examples/pitch.json
+python tests/check_pitch.py build/libostf_separation.so
+```
+
+Con guía de 220 Hz, la fuga del tono de 277 Hz fue de −38,77 dB. Al unísono y a la octava fue de unos −0,02 dB. Con cuatro vocales de VocalSet y un tono de 277 Hz, el error relativo a la vocal aislada, incluidos los fundidos, fue de −16,64 a −8,16 dB. La guía procede de cada voz aislada. No acredita separación instrumental.
+
+[C](../../../../../sdk/source-separation/examples/installed-c/pitch.c) · [JSON](../../../../../sdk/source-separation/examples/pitch.json) · [Python](../../../../../sdk/source-separation/tests/check_pitch.py) · [VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [JSON](../../../../../sdk/source-separation/tests/pitch-measurements.json)
+
+## HPSS
+
+La enumeración original solo devuelve hpss y sus dos roles, harmonic y percussive. Para otros métodos consulte la capacidad.
 
 ```c
 const char *ostf_separation_method_v1(size_t index);

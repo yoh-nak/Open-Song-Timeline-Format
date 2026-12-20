@@ -1,0 +1,12 @@
+[
+  {
+    "start_frame": 0,
+    "frames": 96000,
+    "frequency_hz": 220
+  },
+  {
+    "start_frame": 96000,
+    "frames": 96000,
+    "frequency_hz": 330
+  }
+]
