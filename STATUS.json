@@ -1,4 +1,18 @@
 {
+  "groupedGeneration": {
+    "branch": "develop",
+    "verifiedCommit": "d26cc9c81fc34bef19f868aa37a7e62085ab2016",
+    "sdk": "Python and TypeScript 1.1.26 source, Core 6.0.0",
+    "releaseReceipt": "docs/releases/receipts/grouped-meter-v0.1.0-rc.1.json",
+    "scope": "examples/sdk/scoped-generation/ reference hosts only. Tools revision 1 with example.org/scoped-generation-v2 for 5/4 and 7/8 parts, v1 unchanged.",
+    "checks": [
+      "npm --prefix sdk/typescript run build",
+      "python examples/sdk/scoped-generation/test_scoped.py (8 passed, 10 cross-process selections x two seeds, matching SHA-256 and Undo)",
+      "Local README links and language anchors"
+    ],
+    "limits": "No real DAW, audio or full suite. Single triad per pitched bar. No grouped chord-only generation.",
+    "next": "Add explicit chord boundaries within the bar and rerun python examples/sdk/scoped-generation/test_scoped.py with PYTHONPATH=sdk/python/src."
+  },
   "multiRestSuggestions": {
     "branch": "develop",
     "specification": "D6-113 on develop, no wire change",

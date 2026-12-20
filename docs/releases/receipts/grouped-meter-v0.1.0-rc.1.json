@@ -1,0 +1,24 @@
+{
+  "unit": "grouped-meter",
+  "version": "0.1.0-rc.1",
+  "sourceCommit": "5c32fa9fcb5249884c4a7340a05210c852ea9c9c",
+  "file": "grouped-meter-0.1.0-rc.1-5c32fa9fcb52.zip",
+  "sha256": "bd876528b5edd112d3ef7c3f371ed33ae5fb7bd09051b9c3a4a4c5d276655363",
+  "byteLength": 6134,
+  "status": "verified-public",
+  "entries": 10,
+  "temporaryBytes": 7602,
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/grouped-meter-v0.1.0-rc.1",
+  "published": "2026-12-20T00:42:27Z",
+  "asset": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/grouped-meter-v0.1.0-rc.1/grouped-meter-0.1.0-rc.1-5c32fa9fcb52.zip",
+  "id": 489584702,
+  "tag": "grouped-meter-v0.1.0-rc.1",
+  "os": "Windows 11 build 22621",
+  "host": "Python 3.12.14 and Node.js 24.19.0 CLI only, no DAW",
+  "checks": [
+    "Anonymous download, approved size and SHA-256, tag commit, 10 ZIP entries, manifest and Git bytes",
+    "Fresh extraction without PYTHONPATH or NODE_PATH, python -ESB check.py and node check.mjs, 5 valid and 8 invalid cases per runtime"
+  ],
+  "reclaimedLogicalBytes": 15204,
+  "cleanup": "Two disposable extraction roots, ten files and 7602 logical bytes each. Both ZIP copies retained."
+}

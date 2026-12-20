@@ -1,5 +1,11 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · d26cc9c81 · 変拍子の範囲指定生成
+
+[独立した拍グループ計算 0.1.0-rc.1](releases/receipts/grouped-meter-v0.1.0-rc.1.json) を承認後に公開。公開ZIPを再取得し、全10項目と Python・Node.js の隔離実行を確認した。検証用の展開先2件を片付け、論理サイズ計15,204バイトを解放した。
+
+[生成ホストの参照例](../examples/sdk/scoped-generation/README.md) は別途 develop で検証。SDK 1.1.26 のビルドと8試験が通過した。5/4から7/8へ移る区間を含む10通りで2案ずつ出力を照合し、一括適用とUndoを確認した。実DAW・音声・全体試験は未実施。次は小節内のコード境界を扱い、PYTHONPATH=sdk/python/src で python examples/sdk/scoped-generation/test_scoped.py を再実行する。
+
 ### 2026-12-20 · develop · ebb224a6c · 三声の長音
 
 OSTF 6.0.0 offline-singing/0.2 [三声の位相選択](../examples/sdk/offline-singing/trio_vibrato.py)。日仏混在の各36音、両配役を10レンダー。主旋律を固定し各フレーズ5,184通りを比較した。長音の音程偏差の相関の絶対値は三組の最大で0.960～0.993から0.514～0.544に低下し、主旋律との個別の相関は増加。上声と下声を再利用し中声だけを部分合成した結果が全体合成と一致。聴感、外部製品、変換、リアルタイムは未検証。次は `py -3 examples/sdk/offline-singing/trio_vibrato.py OUT --verify` 後、三声の子音と発声開始が重なる部分を測る。
