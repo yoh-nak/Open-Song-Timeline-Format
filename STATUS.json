@@ -1,4 +1,23 @@
 {
+  "multiRestChange05": {
+    "branch": "develop",
+    "base": "91defc138",
+    "unit": "sdk/multi-rests",
+    "version": "0.5.0-rc.1",
+    "scope": "edit_rests.py Source Tick reveal and note_entry.py pitch/end example, D6-113 preview only. No SDK export or normative change.",
+    "preflight": {
+      "outputFree": 1153331200,
+      "tempFree": 1153331200,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py OSTF/MusicXML round trips",
+      "check_edits.py CLI and tick bounds",
+      "check_note_entry.py published 1.1.27 wheel, one attack, tie, exact undo, dynamics and repeat boundary"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
+    "next": "python tools/release_units.py multi-rests 0.5.0-rc.1"
+  },
   "singingFractionalClock": {
     "branch": "develop",
     "verifiedCommit": "96f4294a72196f8caef89441832d3228882c13be",

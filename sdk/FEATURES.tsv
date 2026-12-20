@@ -10,3 +10,5 @@ Reveal grouped measures	Independent source	stage_reveal and CLI 0.3	Windows x64 
 Note entry inside grouped rests	Reference example	stage_note_entry, requires public Python SDK 1.1.27	Windows x64 build 22621	Python 3.12.14, no DAW	Example	multi-rests/note_entry.py
 Regroup selected bars	Independent source	stage_regroup and CLI 0.4	Windows x64 build 22621	CPython 3.12.14, no DAW	Preview	multi-rests/edit_rests.py
 Delete one Core note	Reference example	stage_note_delete, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14, no DAW	Example	multi-rests/note_entry.py
+Reveal by Source Tick	Independent source	stage_reveal_ticks and edit_rests.py CLI 0.5	Windows x64 build 22621	CPython 3.12.14 isolated CLI, no DAW	Preview	multi-rests/edit_rests.py
+Change pitch or duration	Reference example	stage_note_change 0.5, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py

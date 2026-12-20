@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from edit_rests import stage_rests, stage_reveal, stage_regroup
+from edit_rests import stage_rests, stage_reveal, stage_regroup, stage_reveal_ticks
 from multi_rests import inspect_rests, LEGACY
 
 HERE = Path(__file__).resolve().parent
@@ -39,6 +39,14 @@ def check():
     all_groups = stage_rests(base, report, add=groups[::-1])
     assert all_groups.after == preview
     first, second, third, last = groups
+    ticks = stage_reveal_ticks(preview, read(preview), 10080, 12960)
+    assert ticks.after == stage_reveal(preview, read(preview), last[:1]).after
+    assert ticks.undo(ticks.after) == preview
+    assert stage_reveal_ticks(preview, read(preview), 10080, 12961).after == stage_reveal(
+        preview, read(preview), last).after
+    for a, b in [(False, 960), (-1, 960), (480, 480), (0, 15841)]:
+        rejected("INVALID_TICKS", lambda: stage_reveal_ticks(preview, read(preview), a, b))
+    rejected("NO_GROUP_IN_RANGE", lambda: stage_reveal_ticks(preview, read(preview), 10080, 11520))
     opened = stage_reveal(preview, read(preview), [first[1], last[0]])
     assert [g["measureIds"] for g in read(opened.after)["saved"]] == [second, third, last[1:]]
     assert opened.undo(opened.after) == preview and opened.redo(preview) == opened.after
@@ -145,6 +153,8 @@ def check():
         assert json.loads(failed.stderr)["error"] == "STALE_SOURCE"
         request.write_bytes(pack(dict(report=read(preview), reveal=[first[1], last[0]])))
         assert subprocess.check_output(cmd, input=preview) == opened.after
+        request.write_bytes(pack(dict(report=read(preview), revealTicks=[10080, 12960])))
+        assert subprocess.check_output(cmd, input=preview) == ticks.after
         request.write_bytes(pack(dict(report=report, regroup=all_ids)))
         assert subprocess.check_output(cmd, input=base) == preview
         request.write_bytes(pack(dict(report=read(preview), reveal=last, remove=[first])))
