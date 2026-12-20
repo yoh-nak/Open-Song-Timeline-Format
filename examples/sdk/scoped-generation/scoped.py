@@ -11,9 +11,10 @@ from ostf_sdk.tools import encode_draft_tool_proposal_request, parse_draft_tool_
 LIMIT = 262144
 OP = "example.org/scoped-generation-v1"
 GROUPED = "example.org/scoped-generation-v2"
+BOUND = "example.org/scoped-generation-v3"
 TARGET = "core-selection"
 CAPS = dict(revisions=[1], operations=[dict(operation=op, target=TARGET, requiredHostFeatures=["edit-transaction"])
-                                     for op in (OP, GROUPED)])
+                                     for op in (OP, GROUPED, BOUND)])
 PITCH = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 PARTS = ("melody", "bass", "rhythm")
 
@@ -27,8 +28,14 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+def operation(context):
+    if "chordIds" in context:
+        return BOUND
+    return GROUPED if "groups" in context else OP
+
+
 def request(context, host=CAPS):
-    op = GROUPED if "groups" in context else OP
+    op = operation(context)
     return encode_draft_tool_proposal_request(host, CAPS, TARGET, ["edit-transaction"], op, encode(context))
 
 
@@ -73,7 +80,8 @@ def melody_provider(seed, previous, following):
         choices = [(seed + i) % 3 for i in range(count)]
         for i, pitch in ((0, previous), (-1, following)):
             if pitch is not None:
-                choices[i] = min(range(3), key=lambda j: abs(ctx.chord_pitches[j] - pitch))
+                tones = ctx.group_triads[i] if hasattr(ctx, "group_triads") else ctx.chord_pitches
+                choices[i] = min(range(3), key=lambda j: abs(tones[j] - pitch))
         return sdk.MelodyProviderResult("example.scoped", "1", tuple(choices))
     return choose
 
@@ -83,19 +91,28 @@ def propose(source, revision, wire):
     envelope = parse_draft_tool_proposal_request(wire)
     q = json.loads(wire)["input"]
     require(isinstance(q, dict), "expected operation input")
-    op = GROUPED if "groups" in q else OP
+    op = operation(q)
+    bindings = {}
+    if op == BOUND:
+        require(isinstance(q["chordIds"], dict) and q["chordIds"]
+                and any(r in q.get("parts", []) for r in ("melody", "bass")), "pitched groups required")
+        bindings = q["chordIds"].copy()
     groups = None
-    if op == GROUPED:
-        require(isinstance(q["groups"], dict) and q["groups"] and q.get("parts") != ["chords"],
+    if op in (GROUPED, BOUND):
+        require(isinstance(q.get("groups"), dict) and q["groups"] and q.get("parts") != ["chords"],
                 "grouped part selection required")
         groups = q["groups"].copy()
     require(envelope == dict(revision=1, operation=op, target=TARGET, input=q), "wrong operation")
-    require(set(q) - {"groups"} == {"revision", "sha256", "section", "key", "meters", "chords", "roles",
+    require(set(q) - {"groups", "chordIds"} == {"revision", "sha256", "section", "key", "meters", "chords", "roles",
                        "start", "end", "parts", "seed"}, "unexpected request fields")
     require(isinstance(revision, str) and revision and revision == q["revision"]
             and sha256(source).hexdigest() == q["sha256"], "stale base")
     score = json.loads(source)
     require(type(score["ppq"]) is int and score["ppq"] > 0, "integer PPQ required")
+    if op == BOUND:
+        ids = [c.get("id") for c in score["harmony"]["chords"]]
+        require(all(isinstance(cid, str) and cid for cid in ids) and len(set(ids)) == len(ids),
+                "unique chord IDs required")
     timeline = score["timeline"]
     start, stop, seed = q["start"], q["end"], q["seed"]
     require(all(type(x) is int for x in (start, stop, seed)) and 0 <= start < stop
@@ -131,6 +148,19 @@ def propose(source, revision, wire):
         for index, (at, until, spans) in enumerate(bars(score, start, stop, groups)):
             require(index < 32, "selection too long")
             requests = {}
+            roots = []
+            if "melody" in parts or "bass" in parts:
+                windows = spans if spans and op == BOUND else [(0, until-at)]
+                for offset, length in windows:
+                    left, right = at + offset, at + offset + length
+                    chord = single((c for c in score["harmony"]["chords"]
+                                    if c["start"] < right and end(c) > left), "ambiguous chord")
+                    require(chord["start"] <= left and end(chord) >= right, "chord must cover window")
+                    if spans and op == BOUND:
+                        cid = bindings.pop(str(left), None)
+                        require(isinstance(cid, str) and cid and cid == chord["id"], "wrong group chord")
+                    root = chord["root"]
+                    roots.append((PITCH[root["step"]] + root["alter"]) % 12)
             for role in parts:
                 binding = roles[role]
                 track = single((t for t in score["tracks"] if t["id"] == binding["track"]), "unknown track")
@@ -142,10 +172,7 @@ def propose(source, revision, wire):
                     requests[role] = sdk.RhythmGenerationRequest(*args, track["drumKitId"], *binding["slots"],
                                                                 velocity=velocity)
                 else:
-                    chord = single((c for c in q["chords"] if c["start"] < until and end(c) > at), "ambiguous chord")
-                    require(chord["start"] <= at and end(chord) >= until, "chord must cover bar")
-                    root = chord["root"]
-                    pc = (PITCH[root["step"]] + root["alter"]) % 12
+                    pc = roots[0]
                     if role == "melody":
                         if index == 0:
                             previous = neighbor(track, at, True)
@@ -158,7 +185,7 @@ def propose(source, revision, wire):
                 changes.append(dict(track=track["id"], clip=clip["id"], role=role, start=at, end=until))
             if spans is not None:
                 for role, req in requests.items():
-                    work, last = grouped_part(work, json.loads(work), req, role, until, spans,
+                    work, last = grouped_part(work, json.loads(work), req, role, until, spans, roots,
                                               provider if role == "melody" else None, LIMIT)
                     if role == "melody":
                         previous = last
@@ -175,6 +202,7 @@ def propose(source, revision, wire):
                     work = materialize(work, req, candidate, LIMIT).output.copy_bytes()
                     if role == "melody":
                         previous = candidate.notes[-1].pitch
+    require(not bindings, "unused group chord")
     require(not groups, "unused group declarations")
     return dict(request=envelope, changes=changes, resultSha256=sha256(work).hexdigest(),
                 score=work.decode("utf8"))

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {appendValidatedArrayMembers} from "../../../sdk/typescript/dist/json.js";
 import {inspectEditionCore, readCoreNoteWindow} from "../../../sdk/typescript/dist/validation.js";
 
-export function groupedPart(bytes, role, req, until, spans, provider, limit) {
+export function groupedPart(bytes, role, req, until, spans, roots, provider, limit) {
   const score = JSON.parse(Buffer.from(bytes));
   assert.equal(score.version, "6.0.0");
   for (const key of ["clipChoices", "takeGroups", "generation", "extensions"]) assert(!(key in score));
@@ -31,14 +31,18 @@ export function groupedPart(bytes, role, req, until, spans, provider, limit) {
     assert(slots.every(s => kits[0].soundSlotIds.includes(s) && score.soundSlots.some(row => row.id === s)));
     values = spans.map((_, i) => slots[i % 2]);
   } else {
-    const active = score.harmony.chords.filter(c => c.start < until && c.start + c.duration > at);
-    assert.equal(active.length, 1);
-    const chord = active[0];
-    assert(chord.start <= at && chord.start + chord.duration >= until);
-    assert(["0,3,6","0,3,7","0,4,7","0,4,8"].includes(chord.intervals.join(",")));
-    const chordPitches = chord.intervals.map(x => req.rootPitch + x);
-    const indices = role === "bass" ? [0,2,0] : provider({beatsPerBar:spans.length, chordPitches}).pitchIndices;
-    values = indices.map(i => chordPitches[i]);
+    const groupTriads = spans.map(([offset, length], i) => {
+      const left = at + offset;
+      const active = score.harmony.chords.filter(c => c.start < left + length && c.start + c.duration > left);
+      assert.equal(active.length, 1);
+      const chord = active[0];
+      assert(chord.start <= left && chord.start + chord.duration >= left + length);
+      assert(chord.intervals.every(Number.isInteger) && ["0,3,6","0,3,7","0,4,7","0,4,8"].includes(chord.intervals.join(",")));
+      const pitch = roots.length ? req.rootPitch - roots[0] + roots[i] : req.rootPitch;
+      return chord.intervals.map(x => pitch + x);
+    });
+    const indices = role === "bass" ? [0,2,0] : provider({beatsPerBar:spans.length, groupTriads}).pitchIndices;
+    values = indices.slice(0, spans.length).map((index, i) => groupTriads[i][index]);
   }
   const notes = spans.map(([offset, duration], i) => {
     const id = req.id + ".note." + (i+1);

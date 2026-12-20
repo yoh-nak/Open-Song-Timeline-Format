@@ -73,7 +73,71 @@ def grouped_fixture(parts):
     return score, q
 
 
+def changes_fixture(parts):
+    score, q = grouped_fixture(parts)
+    q["chords"][1]["duration"] = 1440
+    q["chords"].extend([
+        dict(id="dm", label="Dm", start=3360, duration=1920,
+             root=dict(step="D", alter=0), intervals=[0, 3, 7]),
+        dict(id="bb", label="Bb", start=5280, duration=720,
+             root=dict(step="B", alter=-1), intervals=[0, 4, 7]),
+    ])
+    q["chordIds"] = {"1920": "f", "3360": "dm", "4320": "dm", "4800": "dm", "5280": "bb"}
+    return score, q
+
+
 class GroupedAcceptance(unittest.TestCase):
+    def test_group_chords(self):
+        for parts in (["melody"], ["bass"], ["melody", "bass", "rhythm"]):
+            score, q = changes_fixture(parts)
+            source, wire = prepare(score, q)
+            a = propose(source, "r17", wire)
+            b = propose(source, "r17", request(dict(q, seed=2)))
+            result = json.loads(a["score"])
+            self.assertEqual(result["harmony"], score["harmony"])
+            for role in parts:
+                track = next(t for t in result["tracks"] if t["id"] == q["roles"][role]["track"])
+                notes = [n for c in track["clips"][:2] for n in c["notes"]]
+                if role == "bass":
+                    self.assertEqual([n["pitch"] for n in notes], [41, 45, 38, 45, 46])
+                if role == "melody":
+                    self.assertEqual([n["pitch"] for n in notes], [72, 69, 69, 62, 70])
+            subprocess.run(["node", HERE / "review.mjs"], input=encode(dict(
+                source=source.decode(), revision="r17", input=q, candidates=[a, b])), check=True)
+
+    def test_reject_group_chords(self):
+        for case in ("missing", "extra", "wrong", "gap", "overlap", "inside", "duplicate", "v2", "rhythm"):
+            score, q = changes_fixture(["rhythm"] if case == "rhythm" else ["bass"])
+            if case == "missing":
+                del q["chordIds"]["4800"]
+            if case == "extra":
+                q["chordIds"]["6000"] = "bb"
+            if case == "wrong":
+                q["chordIds"]["4320"] = "f"
+            if case in ("gap", "overlap", "inside"):
+                q["chords"][1]["duration"] += -1 if case == "gap" else 1
+            if case == "inside":
+                q["chords"][2]["start"] += 1
+                q["chords"][2]["duration"] -= 1
+            if case == "duplicate":
+                q["chords"][0]["id"] = "dm"
+            if case == "v2":
+                del q["chordIds"]
+            source, wire = prepare(score, q)
+            with self.subTest(case=case), self.assertRaises((ValueError, sdk.SdkError)):
+                propose(source, "r17", wire)
+            self.assertEqual(source, encode(score))
+
+    def test_no_chord_binding_downgrade(self):
+        score, q = changes_fixture(["bass"])
+        source, wire = prepare(score, q)
+        old = dict(revisions=[1], operations=[dict(operation="example.org/scoped-generation-v2",
+                                                  target="core-selection", requiredHostFeatures=[])])
+        with self.assertRaises(sdk.SdkError):
+            request(q, host=old)
+        with self.assertRaises(ValueError):
+            propose(source, "r17", wire.replace(b"generation-v3", b"generation-v2"))
+
     def test_grouped_hosts(self):
         for parts in (["melody"], ["bass"], ["rhythm"], ["melody", "bass", "rhythm"]):
             with self.subTest(parts=parts):

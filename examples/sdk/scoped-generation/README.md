@@ -102,3 +102,29 @@ Add `"groups":{"1920":[3,2],"4320":[2,2,3]}` to the input in [grouped_fixture](t
 The wrapper negotiates operation v2 on Tools revision 1. Keys are decimal absolute Source Ticks. Values count denominator units. Every selected odd bar requires exactly one entry and no other entry is allowed. Each group has two or three units. 7/8 requires even PPQ. Grouping never changes the authored meter map. Without this field v1 remains unchanged.
 
 The [Python adapter](grouped.py) and [JavaScript receiver](grouped.mjs) use the [standalone timing source](../../../sdk/grouped-meter/README.md) plus repository-internal validation and JSON append helpers. These examples require the repository checkout. No public SDK signature or Core schema changed. Only kick and snare sound in grouped bars. All three role slots must still resolve. One triad must cover each pitched bar. Host comparison covers one part or all three, with two seeds and a single in-memory Undo.
+
+<a id="group-chords"></a>
+## Chord changes · example.org/scoped-generation-v3
+
+日本語　5/4の後半でFからDmに移り、7/8の最後のまとまりでB♭に移ります。各グループの開始Tickに、スコアにあるコードのIDを指定します。小節をまたいで伸ばすDmには同じIDを繰り返します。グループ途中の変更は拒否します。
+
+English · Move from F to Dm in the second group of 5/4 and to B♭ in the last group of 7/8. Bind each group start to the existing chord ID. Repeat the Dm ID across the bar line. A change inside a group fails.
+
+Español · Pasa de fa a re menor en el segundo grupo de 5/4 y a si bemol en el último de 7/8. Indica el ID del acorde existente al inicio de cada grupo. Repite el ID de re menor al cruzar la barra de compás. Se rechazan los cambios dentro de un grupo.
+
+简体中文　在 5/4 的第二组从 F 转到 Dm，在 7/8 的最后一组转到 B♭。为每组的起始 Tick 指定已有的和弦 ID。跨小节延续的 Dm 重复使用同一 ID。组内的和弦变化会被拒绝。
+
+```text
+Source Tick   1920    3360   | 4320   4800   5280   | 6000
+Chord         F       Dm     | Dm     Dm     B♭     |
+Melody MIDI   72      69     | 69     62     70     |
+Bass MIDI     41      45     | 38     45     46     |
+```
+
+[changes_fixture and test_group_chords](test_scoped.py) · 480 PPQ, seed 1. Add this field alongside v2 groups for melody or bass, optionally with drums.
+
+```json
+{"chordIds":{"1920":"f","3360":"dm","4320":"dm","4800":"dm","5280":"bb"}}
+```
+
+Each decimal absolute group start must occur in the map, including held chords. One structured triad must cover the entire group. IDs must be unique in the score. Missing, extra or mismatched bindings, gaps and overlaps fail before Apply. The melody uses the first and last groups’ own triads for neighboring notes. Other meters keep the whole-bar rule. Tools revision 1 requires v3 support for this field. Omit it for v2 with a single triad per bar. No automatic downgrade or score conversion.

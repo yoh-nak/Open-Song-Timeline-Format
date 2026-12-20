@@ -33,7 +33,7 @@ def check_meter_map(score, stop):
         raise ValueError("invalid timeline")
 
 
-def grouped_part(source, score, req, role, until, spans, provider, limit):
+def grouped_part(source, score, req, role, until, spans, roots, provider, limit):
     if (_inspect_edition_core(ByteSequence.capture(source, limit)).version != "6.0.0"
             or any(k in score for k in ("clipChoices", "takeGroups", "generation", "extensions"))):
         raise ValueError("unsupported score dependencies")
@@ -52,9 +52,14 @@ def grouped_part(source, score, req, role, until, spans, provider, limit):
                 or any(n.get("soundSlotId") not in members for c in track["clips"] for n in c["notes"])):
             raise ValueError("invalid kit members")
     else:
-        triad = _chord_pitches(score["harmony"], at, until, req.root_pitch, part)
+        octave = req.root_pitch - roots[0]
+        if len(roots) == 1:
+            roots = roots * len(spans)
+        triads = [_chord_pitches(score["harmony"], at+offset, at+offset+length,
+                                 octave + roots[i], part)
+                  for i, (offset, length) in enumerate(spans)]
         if role == "melody":
-            choices = provider(SimpleNamespace(beats_per_bar=len(spans), chord_pitches=triad)).pitch_indices
+            choices = provider(SimpleNamespace(beats_per_bar=len(spans), group_triads=triads)).pitch_indices
         else:
             choices = [0, 2, 0]
     notes = []
@@ -63,7 +68,7 @@ def grouped_part(source, score, req, role, until, spans, provider, limit):
         if role == "rhythm":
             note.update(soundSlotId=slots[i % 2], duration=max(1, score["ppq"] // 4))
         else:
-            note.update(pitch=triad[choices[i]])
+            note.update(pitch=triads[i][choices[i]])
         note["velocity"] = req.velocity
         notes.append(note)
     output = _append_validated_array_members(source, ("tracks", ti, "clips", ci, "notes"), notes, limit)

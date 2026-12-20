@@ -1,4 +1,12 @@
 {
+  "groupChordBindings": {
+    "branch": "develop",
+    "base": "94123f696b11c781407476e4ba30c1688d297d9a",
+    "scope": "examples/sdk/scoped-generation/ only. Tools revision 1 example.org/scoped-generation-v3, Core 6.0.0, SDK 1.1.26. No SDK export or schema change.",
+    "checks": "Windows npm --prefix sdk/typescript run build and 11 tests passed. Three new selections x two seeds, independent JS recomputation, Apply and byte-exact in-memory Undo. Local guide links, anchors and JSON checked.",
+    "limits": "5/4 and 7/8 group boundaries only. No DAW, audio or full SDK suite.",
+    "next": "Add mixed regular and grouped bar coverage and rerun python examples/sdk/scoped-generation/test_scoped.py with PYTHONPATH=sdk/python/src."
+  },
   "hpssTransientPreview": {
     "verifiedCommit": "6adcde9455a251a576d23f5a912e8567c74cf8f5",
     "state": "verified-awaiting-owner-approval",

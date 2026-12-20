@@ -29,7 +29,8 @@ function adjacent(track, tick, left) {
 
 async function review(candidate, expected) {
   const envelope = parseDraftToolProposalRequest(Buffer.from(JSON.stringify(candidate.request)));
-  assert.deepEqual(envelope, {revision:1, operation:expected.groups ? "example.org/scoped-generation-v2" : "example.org/scoped-generation-v1",
+  assert.deepEqual(envelope, {revision:1, operation:Object.hasOwn(expected, "chordIds") ? "example.org/scoped-generation-v3" :
+    expected.groups ? "example.org/scoped-generation-v2" : "example.org/scoped-generation-v1",
     target:"core-selection", input:expected});
   const q = envelope.input;
   assert.equal(q.sha256, digest(source));
@@ -41,6 +42,14 @@ async function review(candidate, expected) {
   assert(q.start >= q.section.start && q.end <= end(q.section));
   let bytes = Buffer.from(source), previous;
   const changes = [];
+  const bound = Object.hasOwn(q, "chordIds");
+  if (bound) {
+    const ids = base.harmony.chords.map(c => c.id);
+    assert(ids.every(id => typeof id === "string" && id) && new Set(ids).size === ids.length);
+    assert(q.groups && Object.keys(q.groups).length && q.parts.some(r => ["melody","bass"].includes(r)));
+    assert(q.chordIds && typeof q.chordIds === "object" && !Array.isArray(q.chordIds));
+  }
+  const bindings = new Map(Object.entries(q.chordIds ?? {}));
   const unused = new Set(Object.keys(q.groups ?? {}));
   if (q.parts[0] === "chords") {
     const req = {id:"h-"+q.start, startTick:q.start, key:q.key.tonic.step, mode:q.key.mode, seed:q.seed};
@@ -59,6 +68,18 @@ async function review(candidate, expected) {
       assert(!q.meters.some(m => m.at > at && m.at < until));
       const spans = odd ? groupSpans(base.ppq, meter.numerator, meter.denominator, q.groups?.[at]) : null;
       if (odd) assert(unused.delete(String(at)));
+      const groupRoots = [];
+      if (spans && bound) for (const [offset, length] of spans) {
+        const tick = at + offset;
+        const rows = base.harmony.chords.filter(c => c.start < tick + length && end(c) > tick);
+        assert.equal(rows.length, 1);
+        const {id, root} = rows[0];
+        assert(rows[0].start <= tick && end(rows[0]) >= tick + length);
+        assert(typeof id === "string" && id && bindings.get(String(tick)) === id, "wrong group chord");
+        bindings.delete(String(tick));
+        assert(Object.hasOwn(pitches, root.step) && Number.isInteger(root.alter) && Math.abs(root.alter) <= 2);
+        groupRoots.push((pitches[root.step]+root.alter+12)%12);
+      }
       for (const role of q.parts) {
         const binding = q.roles[role];
         const track = base.tracks.find(t => t.id === binding.track);
@@ -70,8 +91,8 @@ async function review(candidate, expected) {
           const [kickSlotId, snareSlotId, hatSlotId] = binding.slots;
           Object.assign(req, {kitId:track.drumKitId, kickSlotId, snareSlotId, hatSlotId});
         } else {
-          const {root} = q.chords.find(c => c.start <= at && end(c) >= until);
-          req.rootPitch = (role === "melody" ? 60 : 36) + (pitches[root.step]+root.alter+12)%12;
+          const root = q.chords.find(c => c.start <= at && end(c) >= until)?.root;
+          req.rootPitch = (role === "melody" ? 60 : 36) + (groupRoots[0] ?? (pitches[root.step]+root.alter+12)%12);
           if (role === "melody") {
             if (!i) previous = adjacent(track, at, true);
             const next = until === q.end ? adjacent(track, until, false) : undefined;
@@ -80,7 +101,7 @@ async function review(candidate, expected) {
               const pitchIndices = Array.from({length:ctx.beatsPerBar ?? 4}, (_, k) => (q.seed+offset+i+k)%3);
               for (const [k, pitch] of [[0, previous], [pitchIndices.length-1, next]]) {
                 if (pitch === undefined) continue;
-                const distances = ctx.chordPitches.map(p => Math.abs(p-pitch));
+                const distances = (ctx.groupTriads?.[k] ?? ctx.chordPitches).map(p => Math.abs(p-pitch));
                 pitchIndices[k] = distances.indexOf(Math.min(...distances));
               }
               return {engineId:"example.scoped", engineVersion:"1", pitchIndices};
@@ -89,7 +110,7 @@ async function review(candidate, expected) {
         }
         let result;
         if (spans) {
-          result = groupedPart(bytes, role, req, until, spans, provider, limit);
+          result = groupedPart(bytes, role, req, until, spans, groupRoots, provider, limit);
           bytes = result.bytes;
         } else {
           const [generate, materialize] = operations[role];
@@ -102,6 +123,7 @@ async function review(candidate, expected) {
       at = until;
     }
   }
+  assert.equal(bindings.size, 0);
   assert.equal(unused.size, 0);
   assert.deepEqual(candidate.changes, changes);
   assert.equal(digest(candidate.score), candidate.resultSha256);
@@ -120,6 +142,14 @@ function revert() {
   assert(undo && current.revision === revision+"-applied");
   current = {score:undo.score, revision:revision+"-undone"};
   undo = undefined;
+}
+if (input.chordIds) {
+  // Even a matching local selection and envelope cannot override the score.
+  const stale = structuredClone(input);
+  stale.chordIds[Object.keys(stale.chordIds)[0]] = "unknown";
+  const forged = structuredClone(candidates[0]);
+  forged.request.input = stale;
+  await assert.rejects(review(forged, stale), /wrong group chord/);
 }
 const a = await review(candidates[0], input);
 const b = await review(candidates[1], {...input, seed:input.seed + 1});
