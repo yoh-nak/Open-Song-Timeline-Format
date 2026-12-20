@@ -38,6 +38,7 @@ python examples/sdk/offline-singing/check_rest_close_tail.py close-rest
 python examples/sdk/offline-singing/check_unrounded_switch.py switch-ja
 python examples/sdk/offline-singing/check_nu_onset.py nu-entry
 python examples/sdk/offline-singing/check_nasal_edit.py nasal-edit
+python examples/sdk/offline-singing/check_mu_pole.py mu-pole
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -278,7 +279,16 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 `nasal-edit/compare.html` → `responses.json` → `python examples/sdk/offline-singing/check_nasal_edit.py nasal-edit --responses responses.json`
 
+[mu-pole · む](check_mu_pole.py) · `--m-closure --mu-pole` · `muPole=true` · MIDI 64
+
+| /m/ · 10…30 ms | F0 (Hz) | H4/F0 (dB) | 800…1350 Hz / 50…4000 Hz (dB) | Δ RMS · 60 ms (dB) |
+|---|---:|---:|---:|---:|
+| compact | 275 → 275 | -19.60 → -17.08 | -18.88 → -16.47 | -0.0007 |
+| compact-unrounded | 275 → 275 | -19.60 → -17.08 | -18.88 → -16.47 | -0.0008 |
+
 ## ja
+
+「む」の /m/ の響きが弱いときに、同じノートの /u/ または /ɯ/ に入る前に1,040 Hz付近の成分を補う。表は低声部の鼻音が始まって10〜30 msの基音と第4倍音、帯域別のエネルギー比、鼻音全体の音量変化。主旋律、鼻音の最後の24 msと母音は変わらない。mu-pole/compare.html の低声部と二重唱4組は聴感未評価。
 
 「ぬ」と「む」を入れ替えると、子音の約24 ms前から波形が変わる。表は最初と最後の差を含む範囲。編集と取り消しの差分合成は新規合成と一致した。試聴4組では最後の音節だけを「ぬ」「む」または nu、mu で記録し、回答を別の場所に保存する。集計は正答、取り違え、その他、空欄を区別する。自然さは独立した5段階評価。実回答なし。
 
@@ -340,6 +350,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Support weak resonance near 1040 Hz during /m/ before /u/ or /ɯ/ on the same note. The table gives the lower voice fundamental, fourth harmonic and band energy ratios at 10–30 ms, plus the level change over the full nasal. The lead, last 24 ms of /m/ and vowel stay unchanged. Four lower voice and duet pairs in mu-pole/compare.html await listening.
+
 Changing the nasal affects audio about 24 ms before its onset. The table bounds the first and last differing samples. Edits and undo match fresh renders. For each of four pairs enter only the final syllable as nu or mu and save responses separately. Counts distinguish correct, confused, other and blank. Naturalness is rated independently from 1 to 5. No listener responses yet.
 
 Bring in the fundamental earlier for high /u/ following /n/ on the same note. Native /ɯ/ stays unchanged. Compare the largest adjacent RMS step across four 10 ms windows starting 10 ms before the vowel. MIDI 64 stays identical. The new checkpoint distinguishes the preceding nasal. Do not reuse older states. Four pairs in nu-entry/compare.html await listening.
@@ -400,6 +412,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Se refuerza la resonancia débil cerca de 1040 Hz en /m/ antes de /u/ o /ɯ/ en la misma nota. La tabla muestra la fundamental de la voz grave, el cuarto armónico y la energía relativa por bandas entre 10 y 30 ms, y el cambio de nivel de toda la nasal. No cambian la voz principal, los últimos 24 ms de /m/ ni la vocal. Quedan cuatro pares por escuchar en mu-pole/compare.html.
+
 Cambiar la nasal afecta al audio unos 24 ms antes de su inicio. La tabla delimita las diferencias. La edición y su reversión coinciden con síntesis completas. En cada uno de los cuatro pares escribe solo la última sílaba, nu o mu, y guarda las respuestas por separado. Se distinguen aciertos, confusiones, otras respuestas y blancos. La naturalidad se puntúa aparte de 1 a 5. Sin respuestas reales.
 
 Se adelanta la fundamental de /u/ aguda tras /n/ en la misma nota. No se modifica /ɯ/. Se compara el mayor salto de nivel RMS entre cuatro ventanas consecutivas de 10 ms desde 10 ms antes de la vocal. MIDI 64 no cambia. El nuevo estado distingue la nasal anterior y no admite estados antiguos. Quedan cuatro pares por escuchar en nu-entry/compare.html.
@@ -459,6 +473,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+同一音符内 /m/ 接 /u/ 或 /ɯ/ 时，补强偏弱的 1040 Hz 附近共鸣。表中列出低声部鼻音起始后 10 至 30 ms 的基频、第四谐波和频带能量比，以及整个鼻音的电平变化。主声部、鼻音末尾 24 ms 和元音不变。mu-pole/compare.html 中低声部和二重唱共四组尚未听评。
 
 替换鼻音会影响起音前约 24 ms 的波形。表中范围包含首尾差异样本。编辑和撤销后的增量合成均与完整合成一致。听四组对比时只填写末音节 nu 或 mu，另存回答。统计分为正确、混淆、其他和空白。自然度单独按 1 至 5 分评价。暂无实际听评。
 

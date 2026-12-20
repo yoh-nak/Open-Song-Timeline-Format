@@ -1267,7 +1267,7 @@ def _ni_resonance(pitch, f2, upper):
     return depth
 
 
-def _shape_nasal_closure(audio, start, duration, *, fundamental=None):
+def _shape_nasal_closure(audio, start, duration, *, fundamental=None, mu_pole=False):
     """Support the m pole or an obscured high n fundamental before opening."""
     ms = RATE//1000
     strength = _ease((duration-48*ms)/(16*ms))*_ease((160*ms-duration)/(40*ms))
@@ -1300,6 +1300,10 @@ def _shape_nasal_closure(audio, start, duration, *, fundamental=None):
     ratio = math.sqrt(sum(w*y*y for w, y in zip(weights, pole))/power)
     if fundamental is None:
         amount = .72*strength*_ease((.18-ratio)/.10)
+        if mu_pole:
+            # Give a weak labial resonance room before the close back vowel.
+            # Taper back to the original response at either extreme.
+            amount += .74*strength*_ease((ratio-.025)/.035)*_ease((.14-ratio)/.065)
     else:
         # H2 can coincide with the 1740 Hz nasal resonance. Recover the
         # existing F0 without generating a subharmonic or changing the clock.
@@ -5905,7 +5909,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and stop == note["startFrame"] == following["startFrame"]
                 and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]):
             fundamental = 440*2**((note["midi"]-69)/12) if symbol == "n" else None
-            _shape_nasal_closure(audio, start-origin, stop-start, fundamental=fundamental)
+            mu_pole = caps.get("muPole") and symbol == "m" and next_symbol in ("u", "ɯ")
+            _shape_nasal_closure(audio, start-origin, stop-start, fundamental=fundamental, mu_pole=mu_pole)
         if (caps.get("clarifyE") and symbol == "e" and event.get("namespace") is None
                 and symbol in vowels and start >= note["startFrame"] and stop <= note["endFrame"]):
             # The reverse e-i sequence can lose contrast with extra H2/H3.
@@ -6593,6 +6598,8 @@ if __name__ == "__main__":
                         help="damp high pre-note m descents beyond an octave into open vowels")
     parser.add_argument("--descending-no", action="store_true",
                         help="damp low resonances on steep descending pre-note n into o")
+    parser.add_argument("--mu-pole", action="store_true",
+                        help="support a weak m resonance before linked u or ɯ")
     parser.add_argument("--m-closure", action="store_true",
                         help="support weak nasal resonance inside pre-note m closures")
     parser.add_argument("--mi-recovery", action="store_true",
@@ -6788,6 +6795,8 @@ if __name__ == "__main__":
         parser.error("--wide-m requires --phrase-v6")
     if args.descending_no and not (args.phrase_v6 and args.nasal_blend):
         parser.error("--descending-no requires --phrase-v6")
+    if args.mu_pole and not args.m_closure:
+        parser.error("--mu-pole requires --m-closure")
     if args.m_closure and not (args.nasal_m and args.nasal_blend):
         parser.error("--m-closure requires --nasal-m and --nasal-blend")
     if args.mi_recovery and not (args.nasal_m and args.nasal_reentry and args.mi_opening):
@@ -7494,6 +7503,8 @@ if __name__ == "__main__":
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
+    if args.mu_pole:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mupole/1", muPole=True)
     if args.mi_recovery:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mirecovery2/1",
                     miRecovery=True)
