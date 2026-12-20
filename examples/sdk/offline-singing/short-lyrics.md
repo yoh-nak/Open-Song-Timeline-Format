@@ -75,6 +75,8 @@ python examples/sdk/offline-singing/check_wide_nasal_period.py wide-period
 python examples/sdk/offline-singing/check_nasal_phase.py wide-period
 python examples/sdk/offline-singing/check_nasal_phase_lead.py phase-lead
 python examples/sdk/offline-singing/check_linked_i_body.py phrase-balance
+python examples/sdk/offline-singing/check_velocity_host.py soft-notes
+python examples/sdk/offline-singing/velocity_host.py soft-notes/extended-16.ostf soft-notes/extended-16-base soft-output
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -698,7 +700,20 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 65 → 74 | 3.81 → 2.49 | 2.32 → 2.32 |
 | 65 → 76 | 3.54 → 2.49 | 1.91 → 1.91 |
 
+[velocity_host.py](velocity_host.py) · [check_velocity_host.py](check_velocity_host.py) · `velocity_host.py SCORE.ostf DRY_DIR NEW_DIR` · `velocity.json` · `soft-notes/compare.html`
+
+`velocity=48` · /i/ · 48 kHz · [177911, 183551) · RMS [178391, 183071)
+
+| ms | compact-unrounded · dBFS | extended · dBFS |
+|---:|---:|---:|
+| 0 | -14.97 → -20.97 | -15.89 → -21.89 |
+| 5 | -15.98 → -21.98 | -14.90 → -20.90 |
+| 20 | -15.98 → -21.98 | -14.90 → -20.90 |
+| 40 | -16.08 → -22.08 | -15.01 → -21.01 |
+
 ## ja
+
+弱音を付けるホスト例。表は直前の休符長と母音の実測値（処理前→後）。元スコアと一致する標準の合成結果を使い、ノート頭から始まる30 ms以上の単一IPA母音に、両端10 msの移行を付ける。velocity 1〜95は (値−96)/8 dB、未指定と96以上は変更なし。この換算は例独自のもの。velocityDeviation、不一致、対象外の弱音は拒否する。出力は声部別WAV、mix.wav、処理記録。16組未聴。
 
 表は連続する上行で前の /ɯ/（境界の60〜20 ms前）から /i/（15〜75 ms後）への音量低下量。左が補正前、右が補正後。90 ms超260 ms未満の /i/ で2.5 dBを超える低下を最大3.5 dB補う。再開用に直前の音量を保存するため、設定変更時は nasal-core/3 の状態を破棄して /4 で再合成する。下声と二声の比較は未聴。
 
@@ -832,6 +847,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Host example for soft notes. Rows show preceding rest duration and measured vowel levels before → after. Use matching standard dry receipts. For a single IPA vowel starting at the gate and lasting ≥30 ms, taper both ends over 10 ms. Local policy only: velocities 1–95 give (v−96)/8 dB. Missing or ≥96 stays dry. Reject velocityDeviation, mismatches and unsupported soft targets. Outputs are stem WAVs, mix.wav and an audit. 16 unrated pairs.
+
 The table shows level loss from /ɯ/ (60–20 ms before the boundary) to /i/ (15–75 ms after), off → on. On a connected rise, lift losses beyond 2.5 dB by up to 3.5 dB for /i/ longer than 90 and shorter than 260 ms. Rebuild nasal-core/3 checkpoints as /4 to store the previous level. Lower voice and duet comparisons are unrated.
 
 On short /n/ drops over two octaves, blend up to 10% of the estimated fundamental with a quarter-cycle lead. The table averages absolute deviations over eight launch phases, off → on. φ uses phase resampling and ms denotes centered time windows. Deviation decreased in 51 of 80 time-window comparisons. Level also changes. 32 unrated pairs and six focused excerpts.
@@ -964,6 +981,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Ejemplo de notas suaves en el anfitrión. La tabla muestra pausa previa y nivel antes → después. Se requieren resultados originales coincidentes. Una sola vocal IPA de al menos 30 ms desde el inicio de la nota lleva transiciones de 10 ms. Regla local para velocity de 1 a 95, (v−96)/8 dB. Sin valor o desde 96 no cambia. Se rechazan velocityDeviation, discrepancias y destinos suaves incompatibles. Se generan WAV por voz, mix.wav y registro. 16 pares sin evaluar.
+
 La tabla muestra la caída de nivel de /ɯ/ (60–20 ms antes del cambio) a /i/ (15–75 ms después), sin y con ajuste. En ascensos ligados con /i/ de más de 90 y menos de 260 ms se compensan hasta 3,5 dB de la caída que excede 2,5 dB. Regenera los estados nasal-core/3 como /4 para guardar el nivel anterior. Voz inferior y dúo sin evaluar.
 
 En descensos breves de /n/ de más de dos octavas se mezcla hasta un 10 % de la fundamental estimada adelantada un cuarto de ciclo. La tabla promedia desviaciones absolutas en ocho fases iniciales, sin y con ajuste. φ indica remuestreo por fase y ms ventanas centradas. La desviación disminuyó en 51 de 80 comparaciones temporales. El nivel también cambia. 32 pares y seis extractos sin evaluar.
@@ -1095,6 +1114,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+宿主弱音示例。表中为前置休止时长与处理前后元音电平。使用与原始文件一致的标准合成结果。单个 IPA 元音须从音符起点开始且持续至少 30 ms，两端各过渡 10 ms。仅本例将 velocity 1–95 换算为 (v−96)/8 dB，未指定或 ≥96 则保持原样。拒绝 velocityDeviation、不匹配的文件及不支持的弱音目标。输出分声部 WAV、mix.wav 和处理记录。16 组尚未听评。
 
 表中为 /ɯ/（交界前 60–20 ms）到 /i/（交界后 15–75 ms）的电平降幅，关闭→开启。连贯上行时，若 /i/ 长于 90 ms 且短于 260 ms，对超过 2.5 dB 的降幅最多补偿 3.5 dB。请重新合成，将 nasal-core/3 检查点更新为 /4 以保存前一元音的电平。低声部与二重唱尚未听评。
 
