@@ -19445,3 +19445,5 @@ Portable DSP rc.5の例884427fb8で左右に交互に返る125 msの反復音を
 ### 2026-12-21 · develop · Keys の WASAPI 受け渡し
 
 基準 d063dd2012373c2e78d7e5f13122f9d013ece937。[計測手順と記録](../examples/sdk/keys-recovery/README.md#handoff) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で save_host、clock_recovery の --handoff と --release-probe を実行。12 試行で転送元 569760 ステレオフレーム一致。1111 回の取得・転送・解放合計はパケット長以内。対照で ReleaseBuffer が 9.4988 ms の例があり、通常時は描画込みで末尾 80 フレームの 1 回だけパケット長を超えた。python -B handoff.py、timed_replay.py と unittest 34 件通過。無音出力で OS 内部の原因や音切れは未確認。次は --handoff の連続時間を延ばし、解放時間の外れ値の頻度を調べる。
+
+Portable DSP rc.5の例8639d6f9eで44.1/48 kHzのPing Pong Delayのシーク48件をオフライン検証。再開波形とライブ履歴が一致し、遅延の消去とゲイン変更の欠落を検出した。18件通過。

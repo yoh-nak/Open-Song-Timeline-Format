@@ -870,3 +870,5 @@ El ejemplo 395bbb1e4 de Portable DSP rc.5 reprodujo dos secuencias de paquetes a
 El ejemplo 0b631908b de Portable DSP rc.5 midió 30 s de eco sin conexión. La entrada necesitó entre 33 y 37 veces los ciclos de la lectura en tres secuencias. Coincidieron los campos en vivo, la sonoridad integrada y el rango. Dieciséis pruebas superadas.
 
 El ejemplo 884427fb8 de Portable DSP rc.5 verificó seis ecos alternos de 125 ms en ambos sentidos a 44,1 y 48 kHz. A 48 kHz las medianas para cuatro segundos de silencio y cola fueron 44,0 y 43,5 millones de ciclos. Diecisiete pruebas superadas.
+
+El ejemplo 8639d6f9e de Portable DSP rc.5 verificó 48 saltos sin conexión a 44,1/48 kHz. Coincidieron audio e historial. Se detectaron el borrado del retardo y la rampa omitida. Dieciocho pruebas superadas.

@@ -3922,3 +3922,5 @@ Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 
 [メーター入力と読み出し](../../../../examples/sdk/effects-host/README.md#ja)は44.1 kHzの合成分割と48 kHzの実測分割を使用。状態コピーはオフライン限定。実DAW未検証。
 
 [Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#ja)はオフラインでPCM24比較音を生成し、無音、出力停止、残響のメーター負荷を測定。実DAW未検証。
+
+[Ping Pong Delayのシーク](../../../../examples/sdk/effects-host/README.md#ja)は停止中に原音とゲイン変更を再処理し、後退時は曲頭から復元する。実DAWの処理期限は未検証。
