@@ -1876,11 +1876,12 @@ def _balance_s_attack(audio, start, duration, weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*w/20)))
 
 
-def _nasal_link_gain(audio, edge, duration, nasal_frames, descent):
-    """Keep a natural closure but soften a deep loss before an anticipated /m/."""
+def _nasal_link_gain(audio, edge, duration, nasal_frames, descent, *, upper=0., phone="m"):
+    """Keep a natural closure but soften a deep loss before an anticipated nasal."""
     ms = RATE//1000
     room = _ease((duration-60*ms)/(20*ms))*_ease((nasal_frames-16*ms)/(8*ms))
-    room *= _ease((descent-7)/5)
+    legacy = _ease((descent-7)/5) if phone=="m" else 0.
+    room *= max(legacy,upper)
     if not room:
         return 0
     x = struct.unpack_from(f"<{60*ms}h",audio,2*(edge-60*ms))
@@ -1892,14 +1893,16 @@ def _nasal_link_gain(audio, edge, duration, nasal_frames, descent):
     return round(255*depth/4)
 
 
-def _shape_nasal_link(audio, edge, code, before):
+def _shape_nasal_link(audio, edge, code, before, *, upper=0.):
     if not code:
         return
     ms = RATE//1000
     span = (20 if before else 16)*ms
     start = edge-span if before else edge
     x = struct.unpack_from(f"<{span}h",audio,2*start)
-    weights = [code*4/255*_ease((i if before else span-1-i)/(span-1)) for i in range(span)]
+    # Reach the same bounded peak earlier when the high vowel loses energy.
+    ramp = (span-1)*(1.-.45*upper) if before else span-1
+    weights = [code*4/255*_ease((i if before else span-1-i)/ramp) for i in range(span)]
     _limit_entry_gain(x,weights,ceiling_pcm=32767)
     for i,(v,w) in enumerate(zip(x,weights)):
         struct.pack_into("<h",audio,2*(start+i),round(v*10**(w/20)))
@@ -6556,18 +6559,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[slide_level_index:slide_level_index+2] = (slide_power, round(255*slide_crest))
         if nasal_link:
             code = history[link_index]
-            if code and symbol=="m" and stop-start>=RATE*16//1000:
+            upper_link = caps.get("upperNasalLink",False)
+            phones = ("m","n") if upper_link else ("m",)
+            if code and symbol in phones and stop-start>=RATE*16//1000:
                 _shape_nasal_link(audio,start-origin,code,False)
             history[link_index] = 0
             if symbol=="a" and ordinal+1<len(events):
                 link = events[ordinal+1]
-                if (link["symbol"]=="m" and event["alphabet"]==link["alphabet"]=="ipa"
+                if (link["symbol"] in phones and event["alphabet"]==link["alphabet"]=="ipa"
                         and event.get("namespace") is None and link.get("namespace") is None
                         and link["unit_id"]!=event["unit_id"] and link["startFrame"]==stop
                         and link["endFrame"]==note["endFrame"]==notes[link["resolvedNoteId"]]["startFrame"]):
                     descent = note["midi"]-notes[link["resolvedNoteId"]]["midi"]
-                    code = _nasal_link_gain(audio,stop-origin,stop-start,link["endFrame"]-stop,descent)
-                    _shape_nasal_link(audio,stop-origin,code,True)
+                    upper = _ease((note["midi"]-70)/6)*_ease((descent+4)/4) if upper_link else 0.
+                    code = _nasal_link_gain(audio,stop-origin,stop-start,link["endFrame"]-stop,
+                                            descent,upper=upper,phone=link["symbol"])
+                    _shape_nasal_link(audio,stop-origin,code,True,upper=upper)
                     history[link_index] = code
         if slide_phones:
             history[-1] = carry
@@ -6640,6 +6647,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--upper-nasal-link",action="store_true",
+                        help="support high /a/ into /m/ and /n/ with --nasal-link-level and --nasal-n")
     parser.add_argument("--nasal-link-level",action="store_true",
                         help="support a fading /a/ across a descending /m/ with --nasal-m and --nasal-slide")
     parser.add_argument("--s-entry-envelope", action="store_true",
@@ -7586,6 +7595,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.upper_nasal_link and not (args.nasal_link_level and args.nasal_n):
+        parser.error("--upper-nasal-link requires --nasal-link-level and --nasal-n")
     if args.nasal_link_level and not (args.nasal_m and args.nasal_slide):
         parser.error("--nasal-link-level requires --nasal-m and --nasal-slide")
     if args.s_entry_envelope and not args.s_cycle_bend:
@@ -8558,6 +8569,8 @@ if __name__ == "__main__":
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
                     range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+nasal-link/1"),
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*44//1000))
+    if args.upper_nasal_link:
+        caps = dict(caps,engineId=caps["engineId"]+"-uppernasal/1",upperNasalLink=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
