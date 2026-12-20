@@ -86,6 +86,7 @@ python examples/sdk/offline-singing/check_restart_recovery.py duet-restarts vowe
 python examples/sdk/offline-singing/morning_sea.py morning-sea
 python examples/sdk/offline-singing/check_settled_release.py morning-sea phrase-release
 python examples/sdk/offline-singing/check_pickup_mi.py phrase-release nasal-pickup
+python examples/sdk/offline-singing/check_pickup_ramp.py nasal-pickup pickup-ramp
 python examples/sdk/offline-singing/restart_host.py batch morning-sea/morning-sea.ostf morning-sea/extended-dry sea-output --recover --velocity --target voice.lead lead.7.0 morning-sea/lead.7.0.ostf morning-sea/extended-lead.7.0 --target voice.lower lower.12.0 morning-sea/lower.12.0.ostf morning-sea/extended-lower.12.0
 python examples/sdk/offline-singing/restart_host.py apply --recover duet-restarts/duet.ostf duet-restarts/lead.14.p1.ostf duet-restarts/extended-base duet-restarts/extended-lead.14.p1 recovered voice.lead lead.14.p1
 python examples/sdk/offline-singing/restart_host.py batch duet-restarts/duet.ostf duet-restarts/extended-base duet-output --contour --target voice.lead lead.12.p1 duet-restarts/lead.12.p1.ostf duet-restarts/extended-lead.12.p1 --target voice.lower lower.14.p1 duet-restarts/lower.14.p1.ostf duet-restarts/extended-lower.14.p1
@@ -808,7 +809,21 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | voice.lower · compact-unrounded | -15.65 → -15.65 | -13.84 → -13.84 | 1.81 → 1.81 |
 | voice.lower · extended | -15.65 → -15.65 | -13.30 → -13.30 | 2.36 → 2.36 |
 
+[Mira · 75–100 ms](check_pickup_ramp.py) · `--pickup-mi --smooth-pickup-mi` · `smoothPickupMi=true` · `-smoothpickupmi/1` · `pickup-ramp/sweep.json` · `pickup-ramp/compare.html` · `pickup-ramp/focus/compare.html`
+
+| 48 kHz · compact-unrounded · MIDI 65 | /m/ 10–25 ms · RMS dBFS |
+|---|---:|
+| 3600 frames | -18.8516 → -18.8516 |
+| 3900 frames | -18.8516 → -18.5606 |
+| 4200 frames | -18.8516 → -17.9200 |
+| 4500 frames | -18.8516 → -17.2788 |
+| 4752 frames | -18.8516 → -16.9959 |
+| 4799 frames | -18.8516 → -16.9871 |
+| 4800 frames | -16.9871 → -16.9871 |
+
 ## ja
+
+休符75〜100 msで /mi/ の補正上限を滑らかに増やす。表はエンジン内部で休符を変えた測定（オフ→オン）。2設定×7音高で4799→4800フレーム間の最大差は1.8662 dB未満から0.000006 dB未満に縮小。試聴用スコアでは直前の /a/ とノートを213 tick延ばし、休符を4750フレームにした。主旋律と二声の全体・抜粋は未聴。
 
 曲頭または100 ms以上の休符後、同じ音節の /i/ に先行する /m/ の急な立ち上がりを最大2 dB補う。表は子音開始からのRMSと後半−前半の差（オフ→オン）。「Mira」では主旋律の3〜45 ms内だけ変化。下声2設定と母音は不変。4分割一致。音量を揃えた主旋律と二声の全体・抜粋は未聴。
 
@@ -964,6 +979,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+Ramp the /mi/ gain limit over 75–100 ms of silence. Internal rest probes, off → on. Across two profiles and seven pitches the largest 4799→4800 frame step fell from 1.8661 dB to under 0.000006 dB. Listening score extends the preceding /a/ and note by 213 ticks for a 4750-frame rest. Full and excerpt lead and duet pairs unrated.
+
 At song start or after at least 100 ms of rest, support steep /m/ attacks before same-syllable /i/ by up to 2 dB. RMS from consonant onset and late minus early levels, off → on. Only 3–45 ms of the Mira lead changed. Both lower settings and vowel unchanged. Four-piece parity. Matched lead and duet pairs, full and excerpt, unrated.
 
 After the linear bend on /i/ returns to zero cents, restore the existing breath treatment over 60–120 ms. Off → on levels relative to rest onset. withoutAir disables the release noise source, airDelta measures the PCM difference from that rerender, and total is the full output. The difference does not measure human airflow. Both takes use the same velocities. Four-part parity through the next /a/. Four full pairs and four excerpts unrated.
@@ -1118,6 +1135,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+El límite de refuerzo de /mi/ aumenta entre 75 y 100 ms de pausa. Pruebas internas sin y con ajuste. Dos perfiles y siete alturas, salto máximo de 4799 a 4800 muestras de 1,8661 a menos de 0,000006 dB. Se alargan /a/ y su nota 213 ticks para dejar 4750 muestras de pausa. Voz y dúo completos y breves sin evaluar.
+
 Al inicio o tras una pausa de al menos 100 ms, se refuerza hasta 2 dB el ataque brusco de /m/ ante /i/ de la misma sílaba. RMS desde el inicio de /m/ y diferencia final menos inicial, sin y con ajuste. Solo cambió la voz principal de Mira entre 3 y 45 ms. Vocal y dos configuraciones graves idénticas. Cuatro segmentos coinciden. Comparaciones niveladas de voz y dúo completas y breves sin evaluar.
 
 Al volver la curva lineal de /i/ a cero cents se recupera el tratamiento de aire entre 60 y 120 ms después. Niveles sin y con ajuste, relativos al inicio de la pausa. withoutAir desactiva el ruido final, airDelta mide la diferencia de PCM con esa síntesis y total es la salida completa. No se mide el flujo respiratorio humano. Misma dinámica y paridad en cuatro segmentos hasta /a/. Cuatro pares y cuatro extractos sin evaluar.
@@ -1271,6 +1290,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+休止 75–100 ms 时逐渐提高 /mi/ 的增益上限。表为内部测试（关闭→开启）。两种配置、七个音高，4799→4800 帧的最大差值从 1.8661 dB 降至 0.000006 dB 以下。试听用曲将前一 /a/ 和音符延长 213 tick，留下 4750 帧休止。主声部及二重唱全曲与片段均未听评。
 
 曲首或休止至少 100 ms 后，同音节 /i/ 前的 /m/ 若起音上升过快，最多补偿 2 dB。表中为从辅音起点计时的 RMS 和后段减前段的差值（关闭→开启）。仅 Mira 主声部 3–45 ms 内改变。两种低声部及元音不变。四段合成一致。主声部和二重唱的等响度全曲与片段尚未听评。
 
