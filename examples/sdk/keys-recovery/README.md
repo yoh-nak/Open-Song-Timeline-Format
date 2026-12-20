@@ -137,3 +137,33 @@ flowchart LR
 **Español** · El reloj continuo mide µs desde el inicio de la última consulta pendiente A. B confirma el vaciado y C lo comprueba tras una espera simulada. Los límites solo describen esa demora. H incluye el sondeo y coincidió con el final en 2 de 30 pruebas. Los intervalos se superponen y p99 por rango más próximo coincide con el máximo. La canción avanza según el dispositivo y se pausa durante la recuperación. Coincidieron los 1395360 fotogramas estéreo posteriores. Prueba silenciosa sin medir el inicio audible, el tiempo de CPU ni los plazos.
 
 **简体中文** · 连续时钟从最后一次未播放完的查询开始时刻 A 起计微秒。B 确认播放完毕，C 在人为等待后复查。检测延迟上下界仅适用于该模拟。H 包含轮询延迟，30 次中有 2 次首次观察到进度时已到末尾。各行区间有重叠，最近秩法 p99 等于最大值。曲目仅按设备帧差推进，恢复期间暂停。恢复后的 1395360 个立体声帧完全一致。静音测试未测量实际发声时刻、CPU 时间或实时期限。
+
+<a id="event-comparison"></a>
+## WASAPI · Event vs polling
+
+[60 measurements](compare.tsv) · [paired analysis](compare.py) · [tests](test_compare.py)
+
+Use the Windows build above with the same state, MIDI and original.f32. Copy compare.py and timing.py to the build directory. Run in cmd.exe. Keep the recorded files in the source directory for the last command.
+
+```bat
+clock_recovery.exe --compare > paired.tsv
+python -B compare.py paired.tsv
+python -B -m unittest test_timing test_compare
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · shared float32 stereo · 48000 Hz · DSP 480 frames · queue 1440 frames · 384000 ticks/s
+
+|Metric · diagram above|Sleep(1) median|Event median|Sleep(1) p99 / max|Event p99 / max|
+|---|---:|---:|---:|---:|
+|Drain observation window A–B (ms)|15.973|10.0345|42.889|15.516|
+|Start to first observed progress G–H (ms)|26.559|16.4845|35.079|20.147|
+|Delayed check to observed progress C–H (ms)|31.4225|21.039|48.388|43.090|
+|First positive stream position (frames)|543.5|2|1440|154|
+
+**日本語**　30・60・90 ms の待機ごとに同じ出力先で両方式を続けて試し、3 条件を一巡するたびに順序を反転しました。各方式 30 件のため最近順位法の p99 は最大値と同じです。イベント方式は再始動前に古い通知を消し、通知後も残量と位置を確認します。初回と再始動の両方で通知を観測できた組だけを比較対象とし、欠けた組があれば集計全体を拒否します。G–H は 30 組中 24 組でイベント方式が短く、組ごとの差（イベント方式からポーリング方式を引いた値）の中央値は −9.428 ms でした。最初に観測した位置は 28 組で小さく、すでに末尾だったのはポーリング 1 回、イベント 0 回です。実測した欠落長は組内でも異なり、再開後は各自の位置から 1403040 / 1406400 ステレオフレームがそれぞれ許容差 0 で一致しました。無音出力での観測結果です。実際の発音遅延や期限適合は未検証です。
+
+**English** · Each cycle pairs both modes at 30, 60 and 90 ms on the same endpoint, reversing order each cycle. The probe clears stale events and checks padding and position after notification. Analysis rejects missing wakes or incomplete pairs. With 30 trials per mode nearest-rank p99 equals max. G–H was shorter with events in 24 pairs, with median paired difference −9.428 ms. First position was lower in 28 pairs. Actual gaps varied. All 1403040 polling and 1406400 event stereo suffix frames matched their respective reference offsets exactly. Silent observations cannot establish audible latency or deadline compliance.
+
+**Español** · Se alternó el orden de los dos métodos por ciclo de 30, 60 y 90 ms en la misma salida. Se borran avisos anteriores y se comprueban la cola y la posición. Se rechazan pares incompletos o sin avisos. Con 30 pruebas por método, p99 por rango más próximo coincide con el máximo. G–H fue menor con avisos en 24 pares y la mediana de las diferencias fue −9.428 ms. La primera posición fue menor en 28 pares. Los intervalos variaron. Coincidieron exactamente 1403040 y 1406400 fotogramas estéreo desde sus respectivas posiciones. La prueba silenciosa no verifica la latencia audible ni los plazos.
+
+**简体中文** · 在同一设备上按 30、60、90 毫秒配对测试，每轮交换顺序。清除旧通知，收到事件后检查队列和位置。缺少通知或配对不完整时拒绝统计。每种方式 30 次，最近秩法 p99 等于最大值。事件方式在 24 组中 G–H 更短，配对差的中位数为 −9.428 毫秒，28 组首次观测的位置更靠前。实际间隔不同。轮询和事件方式分别从各自恢复位置比较了 1403040 和 1406400 个立体声帧，均完全一致。静音测试未验证实际发声延迟或实时期限。

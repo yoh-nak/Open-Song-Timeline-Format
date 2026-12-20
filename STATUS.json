@@ -109,6 +109,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysEventComparison": {
+    "branch": "develop",
+    "base": "66f46f79521b62ed9d3b120ad83d3eb2c669ccd2",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --compare",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "checks": "Windows 11 x64 MSVC 2022, 48 kHz, 480 DSP frames, 1440 queued. 30 pairs. Median Start to observed progress 26.559 ms polling vs 16.4845 ms event. All 2809440 stereo suffix frames matched. Six Python tests passed.",
+    "limits": "Silent position observations on one endpoint. Actual device intervals vary. No audible latency, DAW or deadline claim.",
+    "next": "Measure continuous event-driven refills after recovery and compare the output against the same saved state and MIDI."
+  },
   "keysRestartTiming": {
     "branch": "develop",
     "base": "93c9cc990d76e5e9a1a4f195d1931ba9c4012a3c",

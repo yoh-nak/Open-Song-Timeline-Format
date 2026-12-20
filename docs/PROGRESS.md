@@ -18956,3 +18956,7 @@ Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケ
 ### 2026-12-20 · develop · Keys の再始動時間
 
 基準 93c9cc990d76e5e9a1a4f195d1931ba9c4012a3c。[計測例](../examples/sdk/keys-recovery/README.md) で公開 0.26.0-rc.1 の ZIP と基準波形のハッシュを確認。MSVC 2022 x64 /O2 で clock_recovery.exe の通常 3 条件と --timing の 30 条件を実行。後者の再開後 1395360 ステレオフレームで最大誤差 0。python timing.py で復元中央値 1.7695 ms、再始動指示から位置進行の初回観測まで中央値 24.7835 ms。python -B -m unittest test_timing の異常系 4 件合格。無音で照会遅れを含み、発音復帰や期限適合は未検証。次はイベント通知方式で測り、python timing.py new.tsv で比較する。
+
+### 2026-12-20 · develop · Keys のイベント通知比較
+
+基準 66f46f79521b62ed9d3b120ad83d3eb2c669ccd2。[比較記録](../examples/sdk/keys-recovery/README.md#event-comparison) を追加。公開 Keys 0.26.0-rc.1 の ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で clock_recovery.exe の通常 3 件、--timing 30 件、--compare 30 組を実行。48 kHz、480 フレームで再始動から位置進行の観測までの中央値はポーリング 26.559 ms、イベント 16.4845 ms。比較の再開後 2809440 ステレオフレームが完全一致。python -B compare.py と python -B -m unittest test_timing test_compare を実行し 6 件合格。無音の単一出力先で、可聴遅延や期限適合は未検証。次は再始動後の連続補充を実装し、clock_recovery.exe --compare の単発補充と比較する。

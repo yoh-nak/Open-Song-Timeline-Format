@@ -13,7 +13,10 @@ def read_trials(path):
         reader = csv.reader(source, delimiter="\t")
         if next(reader, None) != HEADER:
             raise ValueError("unexpected clock log header")
-        rows = list(reader)
+        return validate_trials(list(reader))
+
+
+def validate_trials(rows):
     if len(rows) != 30:
         raise ValueError("expected ten complete 30/60/90 ms cycles")
     trials = []
