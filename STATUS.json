@@ -1,4 +1,12 @@
 {
+  "singingLinkedIBody": {
+    "branch": "develop",
+    "verifiedSource": "73c85cc675ed1ffd918d7d3eb52bb2928bfd77b2",
+    "scope": "examples/sdk/offline-singing/continuous.py --linked-i-body and check_linked_i_body.py, optional example 0.2",
+    "verified": "Windows Python 3.12.14. Japanese to Spanish vowel link, seven pitches and two profiles. Seven local level drops reduced, seven unchanged PCM. Six tempo entries, aligned duet, 155 ms isolated rest control. MIDI 72 full and incremental PCM matched with six-piece excerpt parity and incompatible checkpoint rejection. 14 listening pairs checked.",
+    "limits": "No listener ratings, external DAW, broader language or real-time evidence. E staging due to C space.",
+    "next": "Test a different phrase with intentional soft accents and short rests."
+  },
   "singingNasalPhaseLead": {
     "branch": "develop",
     "verifiedSource": "3e24f161601746de377247c6b59def5b24dbadf5",

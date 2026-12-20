@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 73c85cc67 · 上行で弱くなる /i/
+
+[測定表と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。日本語「ぬ」からスペイン語「y」への連続音。7音高×2設定で7条件の低下量が縮小、7条件のPCMは不変。65→72で6.20→2.70 dB、2.76→2.55 dB。テンポ6点と二声の時刻、155 ms休符の独立試験、72の全体・差分・区間6分割一致と旧状態の拒否を確認。下声と二声計14組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_linked_i_body.py NEW_DIR` を基に別フレーズの弱音指定と短い休符を検査する。
+
 ### 2026-12-21 · develop · 3e24f1616 · 急な下降での基音位相
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-phase-lead で2オクターブ超の16条件のみ変化。14 ms時点のH1位相は1.51〜6.46度進み振幅は0.22〜0.89 dB減、H2振幅差は絶対値0.064 dB以内。等位相偏差は16/16、旧4 ms窓では10/16で減少。81→48の8位相×2設定で中心合わせの窓は51/80で減少。78→50・81→48で全体・差分・7分割が一致。32組と短縮6組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_phase_lead.py NEW_DIR` のフレーズ全体で通常の音程移行と休符を含めた明瞭度・音量を比較する。
