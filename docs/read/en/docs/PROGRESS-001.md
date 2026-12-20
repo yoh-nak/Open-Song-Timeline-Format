@@ -823,6 +823,8 @@ Eight Windows audio-analysis onset tests passed. On two separate MusicNet string
 
 All 12 Windows audio-analysis onset tests passed. Across six new MusicNet passages with 405 starts, 20 ms matches totaled 116 raw, 147 fixed and 137 local. Individual estimates remain experimental.
 
+Windows passed eight audio-analysis tests. At 50 ms on six new MusicNet passages, persistence reduced extra detections from 89 to 70 and retained the same 81 quiet matches out of 115, but total matches fell from 326 to 314.
+
 All 16 Windows audio-analysis onset tests passed. On six MusicNet evaluation passages with 433 labels, ranked peaks reduced misses from 148 to 120 at 50 ms but increased extra detections from 91 to 113.
 
 Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.

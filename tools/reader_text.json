@@ -1,4 +1,22 @@
 {
+  "持続性の判定で失う短い発音を分類し、別の録音で瞬間的な立ち上がりを判定する根拠を検証する。": {
+    "en": "Check which short attacks the persistence rule rejects and test separate evidence for transients on fresh recordings.",
+    "ja": "持続性の判定で失う短い発音を分類し、別の録音で瞬間的な立ち上がりを判定する根拠を検証する。",
+    "es": "Clasificar ataques breves descartados por persistencia y evaluar indicios de transitorios en otras grabaciones.",
+    "zh": "分类分析持续性判定丢失的短促起音，在其他录音上验证瞬态依据。"
+  },
+  "The audio-analysis example measures sustained spectral increases and tracks low-level annotation matches by source frame. This offline study does not change guides.": {
+    "en": "The audio-analysis example measures sustained spectral increases and tracks low-level annotation matches by source frame. This offline study does not change guides.",
+    "ja": "audio-analysisの参照例はスペクトルの増加が続く割合を測り、低音量の注釈との一致を元音声のフレームで追跡する。オフライン評価専用で編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis mide aumentos espectrales sostenidos y sigue coincidencias de bajo nivel por fotograma de origen. No modifica las guías.",
+    "zh": "audio-analysis 示例测量频谱持续增强的比例，按源帧跟踪低音量标注匹配情况。仅用于离线评估，不修改编辑建议。"
+  },
+  "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの新しい6区間で持続性を判定すると、50 ms以内の照合で余分な検出は89件から70件に減り、低音量の注釈115件中同じ81件を維持した。全体の一致は326件から314件に減った。": {
+    "en": "Windows passed eight audio-analysis tests. At 50 ms on six new MusicNet passages, persistence reduced extra detections from 89 to 70 and retained the same 81 quiet matches out of 115, but total matches fell from 326 to 314.",
+    "ja": "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの新しい6区間で持続性を判定すると、50 ms以内の照合で余分な検出は89件から70件に減り、低音量の注釈115件中同じ81件を維持した。全体の一致は326件から314件に減った。",
+    "es": "Pasaron ocho pruebas de audio-analysis en Windows. En seis pasajes nuevos de MusicNet a 50 ms, la persistencia redujo detecciones adicionales de 89 a 70 y conservó los mismos 81 de 115 inicios suaves. Los aciertos bajaron de 326 a 314.",
+    "zh": "Windows 上的 8 项 audio-analysis 测试通过。MusicNet 六个新片段在 50 ms 容差下，多检从 89 降至 70，低音量标注 115 个中保留了原有的 81 个匹配。总匹配数从 326 降至 314。"
+  },
   "エフェクト用ホストe5b043871で原音の位置を固定して3回供給を止め、6000フレームのステレオエコーを保持した。48 kHzで全240000フレームとメーターの読取494件が一致した。履歴を消したオフライン対照6件で差を検出した。デバイス出力は無音。": {
     "en": "Effects host e5b043871 retained a 6000-frame stereo echo across three forced stalls with source time paused. At 48 kHz all 240000 source frames and 494 meter snapshots matched. Six offline controls detected cleared delay history. The endpoint received silence.",
     "ja": "エフェクト用ホストe5b043871で原音の位置を固定して3回供給を止め、6000フレームのステレオエコーを保持した。48 kHzで全240000フレームとメーターの読取494件が一致した。履歴を消したオフライン対照6件で差を検出した。デバイス出力は無音。",
