@@ -1,4 +1,12 @@
 {
+  "singingUpperO": {
+    "branch": "develop",
+    "verifiedSource": "08b6013d24985bb3fd56001d62dc4e5e15b9ad4c",
+    "scope": "examples/sdk/offline-singing/continuous.py --upper-o with --glottal. Offline-singing/0.2 reference only. No default, schema or export change.",
+    "verified": "Windows Python 3.12.14 check_upper_o.py. 30 ms F5 vowel in two profiles, phase trace, repeated suffix, unchanged surrounding PCM and harmony, two pitch edits vs fresh stems and mix. Four matched pairs, embedded WAVs, 24 duration and pitch probes and invalid option checked.",
+    "limits": "No listening ratings, realtime, commercial host or language coverage claim. C: full. Staged on E: against 500642d6e.",
+    "next": "Check high /n/ continuity into /o/ on different intervals and bends using check_upper_o.py NEW_DIR."
+  },
   "singingNoLength": {
     "branch": "develop",
     "verifiedSource": "7db44b699c9a7debeedcd3d8c3c18465821ee3f7",

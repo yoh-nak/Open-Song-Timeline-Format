@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 08b6013d2 · 高音の短い /o/
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の F5 で前後の母音とのレベル差は Extended 9.23→2.65 dB、Compact 7.91→2.23 dB。Windows Python 3.12.14 で声門位相、母音外のPCM、差分合成2件と全体合成、匿名比較4組を確認。追加24条件では15 msのMIDI 72でExtendedの差が最大7 PCM単位、80 msは全件無変化。聴感未評価。Cドライブ満杯のためEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_o.py NEW_DIR` を基に高い鼻音のつながりを音程とベンドを変えて確認する。
+
 ### 2026-12-20 · develop · 7db44b699 · /o/ の長さと音程変更の再開
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) を Windows Python 3.12.14 で実行。15〜100 msの5条件と2歌手で、時刻変更は低声部全体を再合成し、その後の音程変更は20600フレーム目から再開。各1320フレームを照合し、両段階で新規合成と二声・状態・ミックスが一致。聴感は未評価。Cドライブ満杯のためEドライブで記録。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_no_length.py NEW_DIR` の短い /o/ から /t/ への移行を異なる音程でも比較する。
