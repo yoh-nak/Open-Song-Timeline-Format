@@ -1893,6 +1893,44 @@ def _nasal_link_gain(audio, edge, duration, nasal_frames, descent, *, upper=0., 
     return round(255*depth/4)
 
 
+def _nasal_phase_lead(audio, start, phase, weight):
+    """Blend a small quadrature component into H1 on very fast descents."""
+    import bisect
+    import cmath
+    if not weight or phase[-1]-phase[0]<6:
+        return
+    x = struct.unpack_from(f"<{len(phase)}h",audio,2*start)
+    # Project onto the oscillator using a two-cycle Hann window. Resample
+    # only the analysis grid, never the phone or its host clock.
+    grid = []
+    for j in range(int((phase[-1]-phase[0])*32)+1):
+        t = phase[0]+j/32
+        k = bisect.bisect_right(phase,t)-1
+        v = x[k]
+        if k+1<len(x):
+            v += (x[k+1]-v)*(t-phase[k])/(phase[k+1]-phase[k])
+        grid.append(v*cmath.exp(-1j*math.tau*j/32))
+    window = [(1+math.cos(math.pi*j/32))/32 for j in range(-32,32)]
+    h1 = [sum(w*v for w,v in zip(window,grid[j:j+64])) for j in range(len(grid)-63)]
+    delta = []
+    scale = 1.
+    for i,p in enumerate(phase):
+        t = p-phase[0]
+        edge = min(t,phase[-1]-p)
+        if edge<=1.1:
+            continue
+        u = 32*t-32
+        k = int(u)
+        h = h1[k]+(u-k)*(h1[k+1]-h1[k])
+        mix = .10*weight*_ease((edge-1.1)/1.5)
+        change = mix*(h*cmath.exp(1j*math.tau*t)*(-1+1j)).real
+        if change:
+            scale = min(scale,max(0.,(24000-abs(x[i]))/abs(change)))
+            delta.append((i,change))
+    for i,change in delta:
+        struct.pack_into("<h",audio,2*(start+i),round(x[i]+scale*change))
+
+
 def _steady_nasal(audio, start, phase, weight, *, wide=0.):
     """Average adjacent cycles on the actual oscillator clock within one phone."""
     import bisect
@@ -6695,6 +6733,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if cycle_weight:
             wide = _ease((history[-1]-1200)/600) if caps.get("wideNasalPeriod") else 0.
             _steady_nasal(audio,start-origin,cycle_phase,cycle_weight,wide=wide)
+            if caps.get("nasalPhaseLead") and history[-1]>2400:
+                _nasal_phase_lead(audio,start-origin,cycle_phase,
+                                  cycle_weight*_ease((history[-1]-2400)/600))
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -6766,6 +6807,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--nasal-phase-lead",action="store_true",
+                        help="blend H1 quadrature on drops above two octaves with --wide-nasal-period")
     parser.add_argument("--wide-nasal-period",action="store_true",
                         help="extend --nasal-period to two neighbors per side on drops over an octave")
     parser.add_argument("--nasal-period",action="store_true",
@@ -7730,6 +7773,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.nasal_phase_lead and not args.wide_nasal_period:
+        parser.error("--nasal-phase-lead requires --wide-nasal-period")
     if args.wide_nasal_period and not args.nasal_period:
         parser.error("--wide-nasal-period requires --nasal-period")
     if args.nasal_period and not (args.nasal_slide and args.nasal_n):
@@ -8726,6 +8771,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-nasalperiod/1",nasalPeriod=True)
     if args.wide_nasal_period:
         caps = dict(caps,engineId=caps["engineId"]+"-widenasalperiod/1",wideNasalPeriod=True)
+    if args.nasal_phase_lead:
+        caps = dict(caps,engineId=caps["engineId"]+"-nasalphaselead/1",nasalPhaseLead=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
