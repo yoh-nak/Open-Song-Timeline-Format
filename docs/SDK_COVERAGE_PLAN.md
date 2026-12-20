@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 278463fcb · [Restart comparison host](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 host. Requires exact source and comparison renders with matching capabilities. No SDK API, normative format, engine or checkpoint changes.
+
 2026-12-21 · 2f3db9c63 · [Descending vowels](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. nasal-core/7 reserves gap code 2 for descending whole tones. Regenerate checkpoints. No SDK API, normative format or default audio change.
 
 2026-12-21 · ab6b5ba61 · [Whole-tone restart](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. nasal-core/6 reserves code 1 in the gap-level byte for local entry shaping. Rebuild checkpoints on changes. No SDK API, normative format or default PCM change.

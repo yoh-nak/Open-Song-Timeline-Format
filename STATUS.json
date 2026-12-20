@@ -1,4 +1,12 @@
 {
+  "singingRestartHost": {
+    "branch": "develop",
+    "verifiedSource": "278463fcb420cb48737b0b5366442718a0389c86",
+    "scope": "examples/sdk/offline-singing/restart_host.py and check_restart_host.py, optional offline-singing/0.2 host",
+    "verified": "Windows Python 3.12.14. Two e to a duet cases, matching resumed 30 ms windows, same-engine comparison score CLI round trip, stale and wrong-singer rejection. In 36 isolated cases mean absolute 10-25 ms difference fell from 0.589 to 0.301 dB. Prior regression 0.338 to 0.016 dB. Four full pairs and four excerpt pairs.",
+    "limits": "Needs a second trusted render. 1.608 dB maximum residual at the 0.6 dB gain limit. No listener ratings, real DAW or live validation. E staging.",
+    "next": "Investigate larger residuals in high-register phrases and compare pitch and onset balance across engines."
+  },
   "singingFallingVowelEntry": {
     "branch": "develop",
     "verifiedSource": "2f3db9c638850f7e660b8e2bd9a01498772f0af3",
