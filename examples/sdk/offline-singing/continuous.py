@@ -1420,6 +1420,45 @@ def _linked_no(audio, start, duration, rise):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
+def _ease_upper_no(audio, end, duration, midi, rise):
+    """Move energy from a late /n/ crest into the dip before high /o/."""
+    ms = RATE//1000
+    room = _ease((duration-18*ms)/(9*ms))*_ease((60*ms-duration)/(15*ms))
+    room *= _ease((midi-72)/4)*_ease((82-midi)/4)*_ease((rise-100)/300)
+    if not room:
+        return
+    span = 18*ms
+    x = struct.unpack_from(f"<{span}h", audio, 2*(end-span))
+    block = 6*ms
+    before = sum(v*v for v in x[block:2*block])
+    after = sum(v*v for v in x[2*block:])
+    if after < block*100**2 or before <= after:
+        return
+    loss = 10*math.log10(before/after)
+    depth = room*_ease((loss-1.)/3.)*.45
+    if not depth:
+        return
+    # Complementary smooth ramps, flat at the vowel checkpoint. No lookahead.
+    early, late = [], []
+    for k in range(span):
+        t = k/ms
+        cross = _ease((t-10)/4)
+        early.append(_ease(t/6)*(1-cross))
+        late.append(cross*_ease((span-1-k)/(2*ms)))
+    donor = sum(v*v*w for v,w in zip(x,early))
+    receiver = sum(v*v*w for v,w in zip(x,late))
+    if not donor or not receiver:
+        return
+    boost = min(1.6,depth*(before/after-1))
+    boost = min(boost,.48*donor/receiver)
+    weights = [b-a*receiver/donor for a,b in zip(early,late)]
+    for v,w in zip(x,weights):
+        if w>0 and v:
+            boost = min(boost,max(0.,(32767/v)**2-1)/w)
+    for k,(v,w) in enumerate(zip(x,weights)):
+        struct.pack_into("<h",audio,2*(end-span+k),round(v*math.sqrt(1+boost*w)))
+
+
 def _balance_low_no(audio, start, duration, midi, rise):
     """Redistribute a late /n/ swell without changing total nasal energy."""
     ms = RATE//1000
@@ -5625,6 +5664,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]
                 and following.get("namespace") is None):
             _level_brief_nasal(audio, start-origin, stop-start, history[-1], nasal_cycles)
+        if (caps.get("upperNo") and opening and approach and history[-1] < 0
+                and symbol == "n" and next_symbol == "o" and stop == note["startFrame"]
+                and event.get("namespace") is None and following.get("namespace") is None
+                and event["unit_id"] == following["unit_id"] and following["resolvedNoteId"] == note["id"]
+                and following["startFrame"] == stop):
+            _ease_upper_no(audio, stop-origin, stop-start, note["midi"], -history[-1])
         if ((caps.get("linkedNo") or caps.get("fallingNo")) and opening
                 and symbol == "n" and next_symbol == "o"
                 and approach and stop == note["startFrame"] and curve is None
@@ -6085,6 +6130,8 @@ if __name__ == "__main__":
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
+    parser.add_argument("--upper-no", action="store_true",
+                        help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
     parser.add_argument("--upper-o", action="store_true",
                         help="support brief sung o between its first two resonances with --glottal")
     parser.add_argument("--rounded-level", action="store_true",
@@ -6757,6 +6804,8 @@ if __name__ == "__main__":
         parser.error("--vowel-core requires --brief-overlap")
     if args.brief_overlap and not args.short_vowels:
         parser.error("--brief-overlap requires --short-vowels")
+    if args.upper_no and not (args.upper_o and args.linked_no):
+        parser.error("--upper-no requires --upper-o and --linked-no")
     if args.upper_o and not args.glottal:
         parser.error("--upper-o requires --glottal")
     if args.rounded_level and not args.glottal:
@@ -7730,6 +7779,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
+    if args.upper_no:
+        caps = dict(caps, engineId=caps["engineId"]+"-upperno/1", upperNo=True)
     if args.low_no_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-lownobalance/1", lowNoBalance=True)
     job = json.load(sys.stdin)
