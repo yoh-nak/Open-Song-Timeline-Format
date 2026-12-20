@@ -5038,6 +5038,31 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 El ejemplo suma un tono de 750 Hz al mismo ruido sintético y agrupa tres celdas por banda. Un cambio positivo indica mayor potencia. La diferencia no identifica la fuente ni determina la relación señal-ruido. El audio se conserva. La posición indica el inicio de la ventana de máxima potencia.
 
+<a id="check-an-independent-meter-and-measure-playback-cost"></a>
+## Verificar otro medidor y medir el coste de reproducción
+
+Ejecuta desde sdk/portable-dsp con Python y NumPy 2.3.5. La referencia calcula la ponderación K a partir de los parámetros, realiza convolución directa y evalúa umbrales y percentiles en PCM16. Comparte el comparador. Sin la grabación CC0 de la sección siguiente, omite --recording y --emit y salta el comando de comparación. Usa un archivo de salida nuevo.
+
+```sh
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/check_independent_loudness.py ./loudness_meter --recording timp_snare.wav --emit independent.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json independent.json
+c++ -std=c++17 -O2 -Iinclude examples/loudness_playback_cost.cpp -o playback_cost
+./playback_cost
+```
+
+```text
+Windows x64 · Clang 23.1.6 -O2 · push + read_live
+48000 Hz LR     p50 us    p99 us     max us   > interval / 4096
+ 32               2.9       3.3      3670.5      1
+ 64               5.0      71.8      7943.8      6
+128               9.2      35.4      4480.2      6
+256              17.8      98.7      5010.4      0
+512              34.9     190.2      4612.1      0
+```
+
+En ambas frecuencias y configuraciones, las 12 selecciones generadas y la grabación coincidieron dentro de 1e−7 LU o dB. Posiciones, recuentos y picos lineales fueron idénticos. Tras 3 s de calentamiento se midieron 4096 bloques por caso con reloj monotónico. Los 20 casos están en examples/loudness-playback-windows.csv. En 35 de 81920 llamadas se superó la duración del bloque. La planificación del sistema influye y no permite predecir cortes en un DAW.
+
 <a id="compare-loudness-reports-between-hosts"></a>
 ## Comparar informes de sonoridad entre aplicaciones
 

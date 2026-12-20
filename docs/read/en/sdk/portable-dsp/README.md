@@ -4856,6 +4856,31 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 The example adds a 750 Hz tone to identical synthetic noise. Each band covers three bins. A positive change means more measured power. This difference cannot identify the source, establish a signal-to-noise ratio or remove noise. The peak position marks the start of a window, not the exact sample of an event.
 
+<a id="check-an-independent-meter-and-measure-playback-cost"></a>
+## Check an independent meter and measure playback cost
+
+Run from sdk/portable-dsp with Python and NumPy 2.3.5. The reference computes K weighting from filter parameters, applies direct convolution and evaluates gates and percentiles on complete PCM16 selections. It shares the report comparator with the worker. Without the separately obtained CC0 file below, omit --recording and --emit and skip the comparison command. Use a fresh output path.
+
+```sh
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/check_independent_loudness.py ./loudness_meter --recording timp_snare.wav --emit independent.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json independent.json
+c++ -std=c++17 -O2 -Iinclude examples/loudness_playback_cost.cpp -o playback_cost
+./playback_cost
+```
+
+```text
+Windows x64 · Clang 23.1.6 -O2 · push + read_live
+48000 Hz LR     p50 us    p99 us     max us   > interval / 4096
+ 32               2.9       3.3      3670.5      1
+ 64               5.0      71.8      7943.8      6
+128               9.2      35.4      4480.2      6
+256              17.8      98.7      5010.4      0
+512              34.9     190.2      4612.1      0
+```
+
+Across both rates and layouts, 12 generated selections and one recording agreed within 1e−7 LU or dB. Frame positions, counts and linear peaks matched exactly. After 3 s of warm-up the standalone loop measured 4096 blocks per setting with a monotonic clock. See examples/loudness-playback-windows.csv for all 20 settings. Wall time exceeded the block duration 35 times in 81920 calls. Scheduling affects the tails. These measurements cannot predict DAW dropouts.
+
 <a id="compare-loudness-reports-between-hosts"></a>
 ## Compare loudness reports between hosts
 

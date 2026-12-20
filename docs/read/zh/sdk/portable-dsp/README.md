@@ -5038,6 +5038,31 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 示例在相同的合成噪声上加入 750 Hz 单音，每个频带汇总三个频点。正值表示测量段功率更大。差值无法单独确定声源或信噪比。音频保持不变。峰值位置表示窗口起点，无法精确定位事件样本。
 
+<a id="check-an-independent-meter-and-measure-playback-cost"></a>
+## 核对独立实现并测量播放开销
+
+在 sdk/portable-dsp 中使用 Python 和 NumPy 2.3.5。参考实现根据滤波器参数计算 K 加权，直接卷积计算峰值，并对 PCM16 选区计算门限和百分位数。两者共用报告比较器。若无下一节的 CC0 录音，省略 --recording 和 --emit，并跳过比较命令。输出路径必须是新文件。
+
+```sh
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/check_independent_loudness.py ./loudness_meter --recording timp_snare.wav --emit independent.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json independent.json
+c++ -std=c++17 -O2 -Iinclude examples/loudness_playback_cost.cpp -o playback_cost
+./playback_cost
+```
+
+```text
+Windows x64 · Clang 23.1.6 -O2 · push + read_live
+48000 Hz LR     p50 us    p99 us     max us   > interval / 4096
+ 32               2.9       3.3      3670.5      1
+ 64               5.0      71.8      7943.8      6
+128               9.2      35.4      4480.2      6
+256              17.8      98.7      5010.4      0
+512              34.9     190.2      4612.1      0
+```
+
+两种采样率和声道配置下，12 个生成选区与一段录音的差异均在 1e−7 LU 或 dB 以内。位置、计数、线性峰值完全一致。独立循环预热至少 3 秒后使用单调时钟测量每种设置的 4096 个块。全部 20 组数据见 examples/loudness-playback-windows.csv。81920 次调用中有 35 次超过块时长。结果受系统调度影响，不能据此判断 DAW 中是否发生音频中断。
+
 <a id="compare-loudness-reports-between-hosts"></a>
 ## 在不同工作站之间比较响度报告
 

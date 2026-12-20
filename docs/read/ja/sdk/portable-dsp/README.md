@@ -5038,6 +5038,31 @@ c++ -std=c++17 -O2 -Iinclude examples/noise_profile.cpp -o noise_profile
 
 例では同一の合成ノイズに750 Hzの音を加え、中心とその両隣の3ビンを合算します。正の値は比較区間のパワーが大きいことを示します。この差だけでは音源や信号対雑音比は判定できません。音声は加工しません。最大値の位置は窓の先頭で、音が発生した正確な時刻とは異なります。
 
+<a id="check-an-independent-meter-and-measure-playback-cost"></a>
+## 別実装との照合と再生処理の負荷測定
+
+sdk/portable-dspでPythonとNumPy 2.3.5を使用します。参照例はPCM16の選択区間に対し、K特性をフィルターの設計値から求め、直接畳み込みでピークを測り、ゲートとパーセンタイルを計算します。レポート比較器は共通です。次節のCC0音源がない場合は--recordingと--emitを省き、比較コマンドを飛ばします。出力には新規のファイル名を指定してください。
+
+```sh
+c++ -std=c++17 -O2 -Iinclude examples/loudness_meter.cpp -o loudness_meter
+python examples/c-api/check_independent_loudness.py ./loudness_meter --recording timp_snare.wav --emit independent.json
+python examples/c-api/compare_loudness.py examples/c-api/timp-snare.loudness.json independent.json
+c++ -std=c++17 -O2 -Iinclude examples/loudness_playback_cost.cpp -o playback_cost
+./playback_cost
+```
+
+```text
+Windows x64 · Clang 23.1.6 -O2 · push + read_live
+48000 Hz LR     p50 us    p99 us     max us   > interval / 4096
+ 32               2.9       3.3      3670.5      1
+ 64               5.0      71.8      7943.8      6
+128               9.2      35.4      4480.2      6
+256              17.8      98.7      5010.4      0
+512              34.9     190.2      4612.1      0
+```
+
+両レートと両チャンネル構成で、生成した12区間と録音1件の差は1e−7 LUまたはdB以内でした。位置、件数、線形ピークは完全一致しました。単体ループで3秒以上処理してから各条件4096ブロックの経過時間を単調時計で測りました。全20条件はexamples/loudness-playback-windows.csvに収録しています。81920回中35回はブロックの再生時間を超えました。経過時間にはOSの待ち時間も含まれ、DAWでの音切れは判定できません。
+
 <a id="compare-loudness-reports-between-hosts"></a>
 ## DAW間でラウドネスの測定結果を比較する
 
