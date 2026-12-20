@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例f765dce08で44.1/48 kHzのステレオ反復音を6回照合した。48 kHzのWASAPI無音試験では意図した停止3回でキューが空になった。保持した16800フレームを再処理し、反復音のピークを再現した。記録の試験7件が通過。音切れの有無は未検証。": {
+    "en": "Portable DSP rc.5 example f765dce08 verified six stereo feedback returns at 44.1/48 kHz. In silent 48 kHz WASAPI, three forced stalls emptied the queue. Replaying 16800 retained frames reproduced the wet peaks. Seven trace tests passed. No audible continuity claim.",
+    "ja": "Portable DSP rc.5の例f765dce08で44.1/48 kHzのステレオ反復音を6回照合した。48 kHzのWASAPI無音試験では意図した停止3回でキューが空になった。保持した16800フレームを再処理し、反復音のピークを再現した。記録の試験7件が通過。音切れの有無は未検証。",
+    "es": "El ejemplo f765dce08 de Portable DSP rc.5 verificó seis ecos estéreo a 44,1 y 48 kHz. En WASAPI silencioso a 48 kHz tres pausas vaciaron la cola. Se recuperaron los picos al reprocesar 16800 cuadros. Pasaron siete pruebas. Sin garantía de continuidad audible.",
+    "zh": "Portable DSP rc.5 示例 f765dce08 在 44.1/48 kHz 验证六次立体声回声。48 kHz WASAPI 静音测试中三次强制暂停均使队列清空。重算保留的 16800 帧后峰值一致。七项记录测试通过。未验证听觉连续性。"
+  },
+  "[Feedback delay](../examples/sdk/effects-host/README.md#en) combines installed rc.5 Delay with 50% feedback at 125 ms. Four tail periods measured. Offline PCM24 comparisons only. DAW deadlines unverified.": {
+    "en": "[Feedback delay](../examples/sdk/effects-host/README.md#en) combines installed rc.5 Delay with 50% feedback at 125 ms. Four tail periods measured. Offline PCM24 comparisons only. DAW deadlines unverified.",
+    "ja": "[フィードバックディレイ](../examples/sdk/effects-host/README.md#ja)は導入済みrc.5のDelayを使い、125 msで50%を戻す。末尾4周期を測定。PCM24試聴音はオフライン生成。実DAWの処理期限は未検証。",
+    "es": "[Retardo con realimentación](../examples/sdk/effects-host/README.md#es) usa Delay de rc.5 instalado a 125 ms y 50 %. Se midieron cuatro periodos de cola. PCM24 sin conexión. Plazos en DAW sin verificar.",
+    "zh": "[反馈延迟](../examples/sdk/effects-host/README.md#zh)使用已安装的 rc.5 Delay，延迟 125 ms，反馈 50%。测量四个尾音周期。PCM24 试听文件离线生成。尚未验证 DAW 处理时限。"
+  },
   "別録音で倍音の連続性を調べ、再発音と持続音の揺れを区別できるか検証する。": {
     "en": "Test whether harmonic continuity distinguishes repeated attacks from within-note fluctuations on separate recordings.",
     "ja": "別録音で倍音の連続性を調べ、再発音と持続音の揺れを区別できるか検証する。",

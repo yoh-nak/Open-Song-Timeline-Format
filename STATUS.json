@@ -1,4 +1,13 @@
 {
+  "portableDspFeedbackEcho": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "f765dce083a9d8a5fb25217b4078794a33d28a79",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. 458 packets, 2762 output blocks, 112 replay blocks, 3 forced empty queues. DSP p99 3559.9 us. Seven trace tests passed. Offline stereo PCM24 comparisons checked.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python check.py --feedback feedback.csv then compare block processing cost against the frame loop."
+  },
   "onsetTransient": {
     "branch": "develop",
     "verifiedSource": "235f8fa100e439a9822a879ce7d56602d34717e6",

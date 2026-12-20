@@ -838,3 +838,5 @@ El anfitrión 4347b434c usó WASAPI en silencio a 48 kHz. Los 500 paquetes norma
 El anfitrión e5b043871 mantuvo un eco estéreo de 6000 fotogramas al pausar la fuente tres veces. A 48 kHz coincidieron 240000 fotogramas y 494 lecturas. Se detectaron seis borrados de historial sin conexión. El dispositivo recibió silencio.
 
 El anfitrión 0433b4d68 procesó 16800 fotogramas omitidos en tres saltos a 48 kHz. Coincidieron 240000 fotogramas estéreo y el historial. Dos vaciados adicionales no causaron saltos. Pasaron seis pruebas. WASAPI en silencio.
+
+El ejemplo f765dce08 de Portable DSP rc.5 verificó seis ecos estéreo a 44,1 y 48 kHz. En WASAPI silencioso a 48 kHz tres pausas vaciaron la cola. Se recuperaron los picos al reprocesar 16800 cuadros. Pasaron siete pruebas. Sin garantía de continuidad audible.

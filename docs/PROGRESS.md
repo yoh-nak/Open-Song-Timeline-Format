@@ -18982,3 +18982,5 @@ Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケ
 ### 2026-12-20 · develop · Keys 再始動後の連続補充
 
 基準 6a9bb00f4bd5eb24bddcb85ae1c5ebc13f0c04a1。[計測例と全パケット](../examples/sdk/keys-recovery/README.md#continuous-refill) を追加。公開 0.26.0-rc.1 の ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2、48 kHz で clock_recovery.exe --refill と --refill-wide を各 2 回実行。全 24 試行で再開後 1123680 ステレオフレームが一致。通常時の補充前残量 0 は 1440 で 2/566、2880 で 0/551。遅延対照 12 回すべてで残量 0 を観測。--compare の 30 組を再実行。python -B refill.py と python -B -m unittest test_timing test_compare test_refill の 8 件合格。無音試験で可聴出力や期限適合は未確認。次は --refill の補充ごとに通知遅れとスレッド CPU 時間を分離する。
+
+Portable DSP rc.5の例f765dce08で44.1/48 kHzのステレオ反復音を6回照合した。48 kHzのWASAPI無音試験では意図した停止3回でキューが空になった。保持した16800フレームを再処理し、反復音のピークを再現した。記録の試験7件が通過。音切れの有無は未検証。

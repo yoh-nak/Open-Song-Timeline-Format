@@ -3892,3 +3892,5 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 [Reanudación del eco estéreo](../../../../examples/sdk/effects-host/README.md#es) combina ganancia, retardo y sonoridad de Portable DSP rc.5. Pasaron cinco pruebas. Solo continuidad de la fuente, sin DAW ni verificación audible.
 
 [Reanudación con avance](../../../../examples/sdk/effects-host/README.md#es) usa Portable DSP rc.5 instalado y destinos explícitos. Ocho límites por frecuencia a 44,1 y 48 kHz. Sin cambios de API ni verificación en DAW.
+
+[Retardo con realimentación](../../../../examples/sdk/effects-host/README.md#es) usa Delay de rc.5 instalado a 125 ms y 50 %. Se midieron cuatro periodos de cola. PCM24 sin conexión. Plazos en DAW sin verificar.

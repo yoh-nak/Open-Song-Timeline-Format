@@ -3870,3 +3870,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Stereo echo replay](../../../../examples/sdk/effects-host/README.md#en) combines gain, delay and loudness from Portable DSP rc.5. Five trace tests passed. Source continuity only, no DAW or audible recovery claim.
 
 [Advancing echo replay](../../../../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5 and explicit resume frames. Eight offline boundaries per rate at 44.1 and 48 kHz. No SDK API change or DAW qualification.
+
+[Feedback delay](../../../../examples/sdk/effects-host/README.md#en) combines installed rc.5 Delay with 50% feedback at 125 ms. Four tail periods measured. Offline PCM24 comparisons only. DAW deadlines unverified.

@@ -3875,3 +3875,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Advancing echo replay](../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5 and explicit resume frames. Eight offline boundaries per rate at 44.1 and 48 kHz. No SDK API change or DAW qualification.
 
 [Keys continuous refill](../examples/sdk/keys-recovery/README.md#continuous-refill) extends the independent 0.26.0-rc.1 host. After restart, 24 silent WASAPI trials reached stream end with exact in-memory output. At 48 kHz, normal zero-padding observations were 2/566 at 1440 frames and 0/551 at 2880. No SDK export, package change, audible dropout or deadline qualification.
+
+[Feedback delay](../examples/sdk/effects-host/README.md#en) combines installed rc.5 Delay with 50% feedback at 125 ms. Four tail periods measured. Offline PCM24 comparisons only. DAW deadlines unverified.
