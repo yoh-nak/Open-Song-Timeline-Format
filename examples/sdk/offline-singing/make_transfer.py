@@ -1,0 +1,66 @@
+"""Build an offline-singing/0.1 exchange fixture from an existing two-voice score."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from host import run
+
+HERE = Path(__file__).resolve().parent
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def encode(obj):
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode()
+
+
+def build(path):
+    score = json.loads((HERE / "phrase.ostf").read_bytes())
+    for track in score["tracks"]:
+        clip = track["clips"][0]
+        # End the fourth vowel a quarter beat early. Keep the last attack fixed.
+        clip["notes"][3]["duration"] -= 240
+        clip["vocalPerformances"][0]["phonemeEvents"][-2]["duration"] -= 240
+    source = encode(score)
+    engine = HERE / "tone.py"
+    contract = dict(profile="singing-transfer/1", scoreSha256=digest(source),
+                    engine=dict(id="tone", version="1", sha256=digest(engine.read_bytes())),
+                    voicebank=None, model=None, voices=[])
+    assets = []
+    files = {"score.ostf": source}
+
+    def add(key, name, data, purpose, media):
+        files[name] = data
+        assets.append(dict(id=key, path=name, purpose=purpose, mediaType=media,
+                           sizeBytes=len(data), sha256=digest(data)))
+
+    with TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "dry"
+        results = run(source, dest, [sys.executable, str(engine)])
+        for i, (job, report, raw) in enumerate(results):
+            if report["diagnostics"]:
+                raise ValueError(report["diagnostics"])
+            key = job["voice"]["id"]
+            data = (dest / f"{i}.wav").read_bytes()
+            add(key, f"assets/{key}.wav", data, "audioSource", "audio/wav")
+            contract["voices"].append(dict(request=job, assetId=key, wavSha256=digest(data),
+                                           pcmSha256=digest(raw), diagnostics=report["diagnostics"]))
+    add("transfer", "assets/transfer.json", encode(contract), "other", "application/json")
+    manifest = dict(packageFormat="OSTFP", packageVersion="2.0.0", projectId="singing-transfer",
+                    title="Two voices with a rest", documents=[], bindings=[], assets=assets,
+                    score=dict(path="score.ostf", format="OSTF", version="6.0.0", sha256=digest(source)))
+    with ZipFile(path, "x") as archive:
+        archive.writestr("mimetype", b"application/vnd.ostf-project+zip")
+        archive.writestr("manifest.json", encode(manifest))
+        for name, data in files.items():
+            archive.writestr(name, data)
+    return digest(path.read_bytes())
+
+
+if __name__ == "__main__":
+    print(build(Path(sys.argv[1])))
