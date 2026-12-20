@@ -1,4 +1,12 @@
 {
+  "singingCurvedNJoin": {
+    "branch": "develop",
+    "verifiedSource": "370dae3fbe9884632dfaf441689d51f88ee626d8",
+    "scope": "examples/sdk/offline-singing/check_wide_n_descent.py --curves and bend-n.svg, offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 render_change, verify and step_boundary run in stages. Fixed MIDI 82 and 78. Two profiles, linear rise and fall, 12300 phase increments per trajectory within 0.001 cent. Compact-unrounded step at nasal boundary in both directions. Partial lead, lower reuse, fresh mix, split resumes, four listening pairs and 206 SVG points checked.",
+    "limits": "Internal excitation pitch only. No human listening, external DAW or real-time verification. E: staging against 97f743d3f due to full C: drive.",
+    "next": "Estimate fundamental from the rendered PCM across the nasal transition and compare it to the phase trace, flagging uncertain windows."
+  },
   "singingWideNDescent": {
     "branch": "develop",
     "verifiedSource": "c0b6b2751159e40b91315da19a1bb1959d300e98",

@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 370dae3fb · 同じノートでピッチカーブだけを変える「み→ぬ」
+
+[実測図](../examples/sdk/offline-singing/bend-n.svg) と[試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja)。Windows Python 3.12.14。MIDI 82→78のまま実音が3半音上がる例と11半音下がる例を照合。各12,300フレームの振動位相から求めた音高の誤差は0.001セント未満。下行の最大段差は12.35→4.98 dB。先行子音開始と同時のstepはCompact-unroundedで直前の音から補間。差分合成、3点分割、図の206点を照合。比較4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_n_descent.py NEW_DIR --curves` のPCMから基音を推定し、確度と位相との差を調べる。
+
 ### 2026-12-21 · develop · c0b6b2751 · 高音から下がる /n/ の共鳴
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。2設定の MIDI 87→76 で鼻音冒頭10 msが−36.16→−21.48 dBFS、隣接10 msの最大段差は11.14→6.08 dB。位相、低声部再利用、主旋律差分合成と3点分割を照合。区間試験100件中16件で段差縮小、84件不変。従来の /m/ と /n/ 4区間も一致。比較4組未聴。C容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_n_descent.py NEW_DIR` の前音と到達音にピッチカーブを追加し実音程での動作を検証する。
