@@ -1,0 +1,41 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.21-rc.1",
+  "sourceCommit": "4175a3ba046ebeb03ee6df8cb0f4926b89205628",
+  "file": "source-separation-2026.12.21-rc.1-4175a3ba046e.zip",
+  "sha256": "9501a219ec01206b3ac3d34fa2350444ffd29b30e84fa2794b898df751766a85",
+  "byteLength": 59927,
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1",
+  "channel": "preview",
+  "scope": "Optional --refine-harmonics in the Python standard library example, partial-consensus/1. Unchanged C ABI, default and steady-phase/3. No SDK dependencies or SDK compatibility claims.",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, CMake 4.5.1 Ninja shared Release, installed C consumer ostf_hpss_example and Python 3.12.14",
+  "space": {
+    "output": 135118848,
+    "temp": 135184384,
+    "estimatedBuild": 16777216,
+    "beforeStage": 130797568,
+    "beforeReplay": 130727936,
+    "estimatedStage": 194530
+  },
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.21-rc.1 --commit 4175a3ba046ebeb03ee6df8cb0f4926b89205628",
+    "ctest --test-dir build-client -V",
+    "python tests/check_partials.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_decay.py LIBRARY",
+    "python tests/check_nearby.py",
+    "python tests/check_refinement.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_pitch.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_result.py LIBRARY",
+    "python tests/check_quality.py LIBRARY"
+  ],
+  "limits": "Four short VocalSet vowels reused with a 277 Hz tone. Other sources with related harmonics can mislead the estimator. No held-out recordings, continuous tracking, instrument identification, DAW, listening panel, Linux, macOS or static build qualification for this candidate.",
+  "status": "verified-awaiting-owner-approval",
+  "checks": [
+    "Two identical archives. Verified 38 entries, 37 member hashes, SOURCE.json, installed FEATURES.tsv and guide links in four languages.",
+    "Clean shared build and installed C host passed. HPSS 2880037 stereo frames over 44 blocks, peak error 2.98023224e-8. Guided 96017 frames over three partitions, peak error 1.49011612e-8. HPSS quality, rollback and previous pitch, refinement, decay and nearby JSON reports reproduced.",
+    "New CLI recovered the missing fundamental in inverted stereo. Two outputs retained 9600 frames and input origin 9876543210. Missing guide and mutually exclusive options rejected. All 36 measurement rows replayed.",
+    "Four hash-checked VocalSet excerpts, each with 277 Hz backing and 0, 9 and 18 dB/s synthetic fades. All 12 reference guides unchanged. Across 24 offsets of ±25 cents, arithmetic mean target error fell from -2.82 to -10.84 dB, target leakage into residual from -2.92 to -11.02 dB. Backing leakage into target rose in 12 cases by up to 2.49 dB, mean changed from -25.91 to -26.10 dB."
+  ],
+  "reclaimedBytes": 1348917,
+  "cleanup": "artifacts/partials-rc1/verified/{lib,client}: 59 files, 1348917 logical bytes to zero. Both archives, sources, install and reports retained. Free space after cleanup 128376832 bytes."
+}

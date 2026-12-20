@@ -913,7 +913,9 @@
   "partialGuideRefinement": {
     "version": "2026.12.21-rc.1",
     "branch": "develop",
-    "state": "local-checks-passed",
+    "state": "verified-awaiting-owner-approval",
+    "verifiedCommit": "4175a3ba046ebeb03ee6df8cb0f4926b89205628",
+    "receipt": "docs/releases/receipts/source-separation-v2026.12.21-rc.1.json",
     "scope": "Optional partial-consensus/1 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/partials.json",
     "checks": "24/24 detuned VocalSet conditions improved target error, 12 reference guides unchanged. Worst backing leakage increase 2.49 dB. Four excerpts reused.",
