@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · fb3985cc7 · 歌唱のループとジャンプ
+
+[再生順の指定](../examples/sdk/offline-singing/variants-transfer.md#ja)で8区間と5回のジャンプを再現。WindowsのPython 3.12.14とNode.js 24.19.0で反復PCM、二配役、連続区間の分割不変性、短区間、拒否5件、従来の配置12件を確認。96フレームのフェードで5境界の隣接サンプル差はゼロ、比較音声の各実効値は−14.722 dBFS。実DAW・聴感は未確認。次は子音と母音の音量への影響を測る。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_transport.py PROJECT PIN` を実行する。
+
 ### 2026-12-20 · develop · e255f3739 · 歌唱のホスト配置
 
 [ホスト上の配置](../examples/sdk/offline-singing/variants-transfer.md#ja)で編集用のPPQと再生用の絶対フレームを分離。WindowsのPython 3.12.14とNode.js 24.19.0で12区間を照合し、480と960 PPQのミックス、5区間の連結、保存音声と再合成が一致した。負の原点、余韻、無音、拒否5件、出力ハッシュ、リンクと機能表も確認。48 kHzの元テンポのみ。実DAW・聴感は未評価。次はループと再生位置の飛びを加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_ppq_preflight.py` を実行する。

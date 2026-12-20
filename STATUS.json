@@ -1,4 +1,12 @@
 {
+  "singingTransport": {
+    "branch": "develop",
+    "verifiedCommit": "fb3985cc7d82fa8b2cae4544a068e36ed2baf0b9",
+    "scope": "examples/sdk/offline-singing/transport.mjs and transport.json, singing-transport/1 offline reference for singing-transfer/2. No new SDK export or independent package.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0 check_transport.py and check_placement.py passed. Eight visits, five jumps, identical repeated raw PCM, two casts, merged block invariance, short fades, five rejections and twelve prior placement windows. Matched A/B -14.722 dBFS RMS. Links and inventory checked.",
+    "limits": "48 kHz mono, fixed source tempo, offline only. No listening, real DAW, realtime, rate conversion or external model tests.",
+    "next": "Measure the effect of short fades on vowel energy and consonant attacks in examples/sdk/offline-singing/check_transport.py."
+  },
   "onsetPhase": {
     "branch": "develop",
     "verifiedSource": "dc2a328921ac17f791e04c5d8b21c65cf2108a5b",
