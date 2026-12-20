@@ -200,7 +200,7 @@ def _adjust(source, originals, voice_id, event_id, reference, joined, contour, r
     return selected
 
 
-def _write(source, originals, edits, dest, *, single=False):
+def _write(source, originals, edits, dest, *, single=False, velocity=False):
     # Always measure from the dry take. Merge only the verified windows,
     # allowing simultaneous edits on different voices.
     stems = [bytearray(x) for _,x in originals]
@@ -213,6 +213,19 @@ def _write(source, originals, edits, dest, *, single=False):
         previous_end[i] = b
         rows.append(row)
     report = rows[0] if single else dict(changes=rows)
+    if velocity:
+        from velocity_host import soften
+        # Compare dry voices first. A deliberate soft note must retain its
+        # attenuation even if the comparison take has a louder onset.
+        tracks = {t["id"]: t for t in json.loads(source)["tracks"]}
+        report["velocityStems"] = []
+        for i,(job,_) in enumerate(originals):
+            clip, = tracks[job["voice"]["trackId"]]["clips"]
+            notes = {n["id"]: n for n in clip["notes"]}
+            before = digest(stems[i])
+            stems[i],changes = soften(job,notes,stems[i])
+            report["velocityStems"].append(dict(voiceId=job["voice"]["id"],
+                matchedPcmSha256=before,changes=changes))
     results = [(job,None,pcm) for (job,_),pcm in zip(originals,stems,strict=True)]
     layout = _mix_plan([(None,j) for j,_,_ in results])
     mix = _mix_pcm(layout,results)
@@ -226,13 +239,13 @@ def _write(source, originals, edits, dest, *, single=False):
     return report
 
 
-def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=False, recover=False):
+def apply(source, reference, dry, joined, dest, voice_id, event_id, *, contour=False, recover=False, velocity=False):
     originals = list(_verified(source,dry))
     edit = _adjust(source,originals,voice_id,event_id,reference,joined,contour,recover)
-    return _write(source,originals,[edit],dest,single=True)
+    return _write(source,originals,[edit],dest,single=True,velocity=velocity)
 
 
-def batch(source, dry, dest, targets, *, contour=False, recover=False):
+def batch(source, dry, dest, targets, *, contour=False, recover=False, velocity=False):
     """Each (voice, event, reference bytes, directory) closes just one gap."""
     originals = list(_verified(source,dry))
     seen, edits = set(), []
@@ -243,7 +256,7 @@ def batch(source, dry, dest, targets, *, contour=False, recover=False):
         edits.append(_adjust(source,originals,voice,event,reference,folder,contour,recover))
     if not edits:
         raise ValueError("select at least one restart")
-    return _write(source,originals,edits,dest)
+    return _write(source,originals,edits,dest,velocity=velocity)
 
 
 if __name__ == "__main__":
@@ -267,6 +280,8 @@ if __name__ == "__main__":
     group.add_argument("--target",nargs=4,action="append",required=True,
                        metavar=("VOICE","EVENT","REFERENCE","JOINED"))
     for action in (render,group):
+        action.add_argument("--velocity",action="store_true",
+                            help="apply authored soft note velocities on all voices after matching")
         action.add_argument("--recover",action="store_true",
                             help="include contour matching and restore weak entries with peak protection")
     args = parser.parse_args()
@@ -277,6 +292,6 @@ if __name__ == "__main__":
             stream.write(comparison)
     elif args.action == "batch":
         targets = ((v,e,Path(r).read_bytes(),Path(j)) for v,e,r,j in args.target)
-        batch(source,args.dry,args.output,targets,contour=args.contour,recover=args.recover)
+        batch(source,args.dry,args.output,targets,contour=args.contour,recover=args.recover,velocity=args.velocity)
     else:
-        apply(source,args.reference.read_bytes(),args.dry,args.joined,args.output,args.voice,args.event,contour=args.contour,recover=args.recover)
+        apply(source,args.reference.read_bytes(),args.dry,args.joined,args.output,args.voice,args.event,contour=args.contour,recover=args.recover,velocity=args.velocity)

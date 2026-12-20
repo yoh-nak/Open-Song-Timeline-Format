@@ -83,6 +83,8 @@ python examples/sdk/offline-singing/check_restart_host.py restart-match
 python examples/sdk/offline-singing/check_restart_contour.py vowel-contour
 python examples/sdk/offline-singing/check_restart_batch.py duet-restarts
 python examples/sdk/offline-singing/check_restart_recovery.py duet-restarts vowel-recovery
+python examples/sdk/offline-singing/morning_sea.py morning-sea
+python examples/sdk/offline-singing/restart_host.py batch morning-sea/morning-sea.ostf morning-sea/extended-dry sea-output --recover --velocity --target voice.lead lead.7.0 morning-sea/lead.7.0.ostf morning-sea/extended-lead.7.0 --target voice.lower lower.12.0 morning-sea/lower.12.0.ostf morning-sea/extended-lower.12.0
 python examples/sdk/offline-singing/restart_host.py apply --recover duet-restarts/duet.ostf duet-restarts/lead.14.p1.ostf duet-restarts/extended-base duet-restarts/extended-lead.14.p1 recovered voice.lead lead.14.p1
 python examples/sdk/offline-singing/restart_host.py batch duet-restarts/duet.ostf duet-restarts/extended-base duet-output --contour --target voice.lead lead.12.p1 duet-restarts/lead.12.p1.ostf duet-restarts/extended-lead.12.p1 --target voice.lower lower.14.p1 duet-restarts/lower.14.p1.ostf duet-restarts/extended-lower.14.p1
 python examples/sdk/offline-singing/restart_host.py apply --contour vowel-contour/extended-68-dry.ostf vowel-contour/extended-68-joined.ostf vowel-contour/extended-68-dry vowel-contour/extended-68-joined contour-output voice.lower lower.12.p1
@@ -781,7 +783,16 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 72 · n=4 | 1.288 → 0.006 |
 | 74 · n=4 | 0.854 → 0.289 |
 
+[朝の海 · Mira esa arena](morning_sea.py) · [restart_host.py](restart_host.py) `apply --velocity` · `batch --velocity` · `morning-sea/morning-sea.ostf` · `morning-sea/compare.html` · `morning-sea/focus/compare.html`
+
+| 10–25 ms | compact-unrounded · Δ RMS (dB) | extended · Δ RMS (dB) | velocity |
+|---|---:|---:|---:|
+| lead.7.0 | +2.537 → +0.410 | +2.537 → +0.410 | 64 · −4 dB |
+| lower.12.0 | +1.288 → +0.044 | +0.968 → +0.120 | 72 · −3 dB |
+
 ## ja
+
+「あさのうみ、あおいそら。Mira esa arena」の二声。表は弱音適用前の連続音との差。下声のみ設定を切り替える。--velocity は発音補正の後で全声部の明示された弱音を反映し、velocityStems に記録する。非対応の弱音や velocityDeviation は出力前に拒否。試聴の両側に同じ弱音を適用。各声部10子音と5休符のPCM、32セントのカーブ、母音単位の再開を確認した。息遣いと明瞭度は未評価。全体4組と抜粋4組。
 
 表は4種類の休符後の /i/ と連続音の平均絶対差（--contour → --recover）。延長処理を含み、100 msを超える母音で10〜25 msと25〜50 msがともに弱いとき、最大2.4 dBまで補う。従来音声と比較音声の大きい方のピークを上限とし、余裕がなければ従来処理に戻す。36条件中8条件で補正、28条件はPCM不変。二声で共通の主旋律は−1.343→−0.101 dB。主旋律と二声の2組と抜粋2組は未聴。
 
@@ -931,6 +942,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+A Japanese and Spanish duet. The table shows differences from joined takes before velocity, varying the lower profile only. --velocity applies authored soft notes across all voices after matching and records velocityStems. Unsupported soft notes and velocityDeviation fail before output. Both listening versions include identical velocity instructions. Verified ten consonants and five gaps per voice, a 32-cent arc and vowel resumes. Breathing and intelligibility remain unrated. Four full pairs and four excerpts.
+
 Mean absolute difference from joined /i/ across four rests, --contour → --recover. Includes contour matching. For vowels over 100 ms with a deficit in both 10–25 and 25–50 ms, restore up to 2.4 dB. Use the louder peak of the previous and joined windows as a ceiling. Retain previous output without headroom. Eight of 36 probes changed, 28 identical PCM. The common lead changed from −1.343 to −0.101 dB. Lead and duet pairs plus two excerpts unrated.
 
 Two events per voice. The table gives start frames and signed 10–25 ms differences from joined takes, before → after. Columns vary the lower voice only. Repeat --target with a separate comparison score closing only that gap and its matching same-engine render. The shorter CLI example selects two events. Duplicate or mismatched inputs fail before output. restart.json records windows and reference bindings in changes. Four full pairs and four simultaneous excerpts unrated.
@@ -1079,6 +1092,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Dúo en japonés y español. La tabla compara con tomas ligadas antes de aplicar velocity. Solo cambia el perfil inferior. --velocity aplica las notas suaves de todas las voces tras el ajuste y registra velocityStems. Se rechazan notas suaves incompatibles y velocityDeviation antes de escribir. Ambas versiones tienen la misma dinámica indicada. Se verificaron diez consonantes y cinco pausas por voz, una curva de 32 cents y la reanudación por vocal. Cuatro pares y cuatro extractos sin evaluación de respiración ni de inteligibilidad.
+
 Diferencia absoluta media respecto a /i/ ligada con cuatro pausas, --contour → --recover. Incluye el ajuste prolongado. En vocales de más de 100 ms con déficit en 10–25 y 25–50 ms, recupera hasta 2,4 dB. El límite es el mayor pico entre la ventana previa y la ligada. Sin margen se conserva la salida previa. Cambiaron 8 de 36 pruebas, 28 con PCM idéntico. La voz principal común pasó de −1,343 a −0,101 dB. Dos pares y dos extractos sin evaluar.
 
 Dos entradas por voz. La tabla indica el inicio en muestras y la diferencia de 10 a 25 ms frente a la toma ligada, antes → después. Solo cambia la voz inferior entre columnas. Repite --target con una copia que cierre solo esa pausa y su síntesis con el mismo motor. El comando abreviado selecciona dos entradas. Se rechazan duplicados y discrepancias antes de escribir. changes en restart.json registra intervalos y referencias. Cuatro pares y cuatro extractos simultáneos sin evaluar.
@@ -1226,6 +1241,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+日语与西班牙语二重唱。表中为应用力度前相对连唱的差值，仅切换低声部。--velocity 在发音修正后处理所有声部明确指定的弱音，记录在 velocityStems 中。写入前拒绝不支持的弱音及 velocityDeviation。两版试听使用相同力度。已检查每声部十个辅音和五处休止、32 音分的曲线及元音恢复。4 组完整音频与 4 组片段的呼吸感和清晰度尚未听评。
 
 表中为四种休止后 /i/ 相对连唱的平均绝对差，--contour → --recover。包含延长处理。元音长于 100 ms 且 10–25 与 25–50 ms 均偏弱时，最多提升 2.4 dB。以原处理和连唱窗口的较高峰值为上限，无余量则保持原处理。36 项中 8 项调整，28 项 PCM 不变。共同主声部由 −1.343 变为 −0.101 dB。主声部与二重唱共 2 组及 2 组片段尚未听评。
 
