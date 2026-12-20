@@ -1,4 +1,12 @@
 {
+  "singingWideNDescent": {
+    "branch": "develop",
+    "verifiedSource": "c0b6b2751159e40b91315da19a1bb1959d300e98",
+    "scope": "examples/sdk/offline-singing/continuous.py --wide-n-descent with nasal register, n support and slide, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_wide_n_descent.py render_pairs and verify. Two settings, MIDI 87 to 76. Glottal phase, partial lead with reused lower stem, fresh mix and three split points checked. Four earlier m/n excerpts, CLI guard and 100 interval probes checked.",
+    "limits": "Four unrated pairs. No human listening, third-party DAW or real-time verification. E: staging against 8ff6fb42b due to full C: drive.",
+    "next": "Test the transition with authored pitch curves that change the actual interval relative to the MIDI notes."
+  },
   "singingNuRelease": {
     "branch": "develop",
     "verifiedSource": "55cc43f77c070b22169733f300bb9d8d6999270b",
