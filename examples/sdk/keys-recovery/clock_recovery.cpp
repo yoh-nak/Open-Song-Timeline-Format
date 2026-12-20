@@ -86,7 +86,7 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 
 enum class Refill { off, normal, delayed, startup, startupDelayed,
                     waitFirst, fillFirst, waitLate, fillLate,
-                    wait480, fill480, wait960, fill960 };
+                    wait480, fill480, wait960, fill960, release, releaseDelayed };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -137,7 +137,11 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         UINT32 queued,count,delay;
         long long ns,waitNs,sleepNs,gapNs;
         UINT64 cycles;
+        UINT32 remaining;
+        long long renderNs;
     };
+    const bool probe=mode==Refill::release || mode==Refill::releaseDelayed;
+    bool blocked=false;
     const auto resume=player.position();
     std::vector<float> left(frames),right(frames);
     std::vector<Packet> packets(frames-resume);
@@ -156,12 +160,25 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
             const auto n=std::min<UINT64>(block,at+count-pos);
             CHECK(player.render(pos,left.data()+pos,right.data()+pos,n)==R::ok);
         }
+        UINT32 remaining=0;
+        long long renderNs=0;
+        if (probe && used) {
+            // Delay only the control, after rendering and before acquiring a buffer.
+            if (mode==Refill::releaseDelayed && !blocked && at>=resume+9600 && queued) {
+                delay=35;
+                Sleep(delay);
+                blocked=true;
+            }
+            CHECK(client->GetCurrentPadding(&remaining)==S_OK && remaining<=queued);
+            renderNs=elapsed(start,Clock::now());
+        }
         CHECK(prime(sink,count)==0);
         const auto finish=Clock::now();
         if (paired && used==1) firstRelease=finish;
         if (profile) CHECK(QueryThreadCycleTime(GetCurrentThread(),&c1) && c1>=c0);
         const auto gap=used ? elapsed(previous,start) : 0;
-        packets[used++]={at,queued,count,delay,elapsed(start,finish),waitNs,sleepNs,gap,c1-c0};
+        packets[used++]={at,queued,count,delay,elapsed(start,finish),waitNs,sleepNs,gap,c1-c0,
+                         remaining,renderNs};
         previous=finish;
         waitNs=sleepNs=0;
         return 0;
@@ -252,6 +269,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     const auto runNs=elapsed(runStart,Clock::now());
     if (profile) CHECK(threadTime(cpu1) && cpu1>=cpu0);
     CHECK(used>1 && injected==(mode==Refill::delayed));
+    CHECK(blocked==(mode==Refill::releaseDelayed));
     for (auto i=resume;i<frames;++i)
         CHECK(left[i]==reference[2*i] && right[i]==reference[2*i+1]);
     if (paired) {
@@ -297,9 +315,10 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     }
     for (std::size_t i=0;i<used;++i) {
         const auto& p=packets[i];
-        std::cout<<waitMs<<'\t'<<(injected ? "delayed" : "normal")<<'\t'<<capacity
+        std::cout<<waitMs<<'\t'<<(blocked ? "blocked" : injected ? "delayed" : "normal")<<'\t'<<capacity
                  <<'\t'<<i<<'\t'<<p.at<<'\t'<<p.queued<<'\t'<<p.count<<'\t'<<p.delay
                  <<'\t'<<p.ns;
+        if (probe) std::cout<<'\t'<<p.remaining<<'\t'<<p.renderNs;
         if (profile)
             std::cout<<'\t'<<p.waitNs<<'\t'<<p.sleepNs<<'\t'<<p.gapNs<<'\t'<<p.cycles
                      <<'\t'<<(i ? 0 : runNs)<<'\t'<<(i ? 0 : cpu1-cpu0);
@@ -413,6 +432,17 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
+    if (refillPeriods==-1) {
+        std::cout<<"wait_ms\tmode\tcapacity\tpacket\tat\tqueued\tcount\tdelay_ms\tsubmit_ns"
+                   "\tremaining\tprobe_ns\n";
+        for (int round=0;round<3;++round)
+            for (int q=0;q<2;++q)
+                for (int j=0;j<2;++j)
+                    CHECK(trial(endpoint.Get(),prepared,events,reference,30,false,false,true,
+                                (round+j)%2 ? Refill::releaseDelayed : Refill::release,
+                                (round+q)%2 ? 6 : 3)==0);
+        return 0;
+    }
     if (early || framePairs) {
         std::cout<<"capacity\tfrequency\tresume\thold_ms\tpolicy\tstart_ns\tcheck_ns"
                    "\tpadding\tticks\tearly_frames\tbefore_wait\tafter_wait\twait_ns"
@@ -485,7 +515,8 @@ int main(int argc,char** argv) {
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--refill" || option=="--profile" || option=="--observe" ? 3 :
+    const int periods=option=="--release-probe" ? -1 :
+                      option=="--refill" || option=="--profile" || option=="--observe" ? 3 :
                       option=="--refill-wide" || option=="--profile-wide" ||
                       option=="--observe-wide" ? 6 : 0;
     const bool startup=option=="--startup";

@@ -19080,3 +19080,7 @@ Portable DSP rc.5の例395bbb1e4で48 kHzの2種類のパケット分割をオ�
 基準 f2311e14f98ee0e90a6b7030c2da0613b8b45de2。[オフライン比較](../examples/sdk/keys-recovery/README.md#queue-replay) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。python -B queue_replay.py で 30 履歴の両方式を生成し、MSVC 2022 x64 /O2 で save_host.exe と queue_replay.exe を実行。計 2804160 ステレオフレーム一致。補充前の残量 0 は各方式 21 回。初回通知までの 64 件で追加消費は仮定として分離。Python 27 件と C++ の途中切れ・容量超過拒否を確認。実デバイス再測定はなし。次は queue_replay.py に補充処理の実測所要時間を与えて、解放前の枯渇とちょうど使い切る場合を分ける。
 
 Portable DSP rc.5の例0b631908bで30秒の反復音をオフライン測定。3条件でメーター入力のサイクル数は独立した読み出しの33～37倍。ライブ値の全項目、最終統合ラウドネスと範囲が一致し、16件通過。
+
+### 2026-12-20 · develop · Keys の描画中のキュー残量
+
+基準 5bab341b452ea0f13515c4bdf339f730f25eb514。[推定と実測](../examples/sdk/keys-recovery/README.md#timed-replay) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で clock_recovery.exe --release-probe と --refill を実行。過去 3297 件は開始時に空 20 件。新規 12 試行の再開後 576960 ステレオフレームが完全一致。通常 575 件では描画中の正から 0 への変化はなく、待機対照 6 回のうち 5 回で確認。python -B timed_replay.py、refill.py と unittest 31 件通過。無音試験でバッファ取得後の枯渇と可聴出力は未検証。次は --release-probe で GetBuffer と ReleaseBuffer の所要時間を分けて測る。

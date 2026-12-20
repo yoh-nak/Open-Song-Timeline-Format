@@ -485,3 +485,44 @@ flowchart LR
 **Español** · Ambas políticas reciben las mismas retiradas en 30 historiales completos. Dos entregas anticipadas no cambiaron los tamaños. Ambas registraron 21 colas vacías antes de escribir y coincidieron exactamente los 2804160 fotogramas estéreo en total. En otras 64 esperas iniciales, 18 colas ya estaban vacías. La segunda tabla supone entrega instantánea y demanda adicional antes de rellenar al recibir el aviso. Agotar exactamente la cola no deja demanda pendiente. No se conoce la demanda real posterior ni se verificaron cortes audibles o plazos.
 
 **简体中文** · 两种策略按相同顺序重放 30 份完整记录的队列消耗量。两次提前写入未改变分包。两种策略均在写入前观察到 21 次空队列，合计 2804160 个立体声帧完全一致。另有 64 次首次等待，其中 18 次在决定时已为空。第二张表假设立即完成写入，并在首次通知补充前增加消耗需求。恰好耗尽时未满足需求仍为零。队列空后实际需求未知，不能据此推断可听中断或实时期限。
+
+<a id="timed-replay"></a>
+## Timed refill replay
+
+[Probe log](release.tsv) · [Replay](timed_replay.py) · [Boundary tests](test_timed_replay.py) · [Earlier CPU logs](#refill-cpu)
+
+Use the Windows build and saved state, MIDI and original.f32 above. Run the first command in the build directory. Run the remaining commands in the source directory. Set BUILD to the same absolute build directory in cmd.exe.
+
+```bat
+clock_recovery.exe --release-probe > new-release.tsv
+python -B timed_replay.py "%BUILD%\new-release.tsv"
+python -B timed_replay.py
+python -B -m unittest test_timed_replay
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · public Keys 0.26.0-rc.1 · shared WASAPI silent float32 stereo · 48000 Hz · DSP ≤480 frames · 3 runs per row
+
+```mermaid
+flowchart LR
+ A[Read queued frames] --> B[Render Keys]
+ B --> C[Optional 35 ms sleep once]
+ C --> D[Read remaining frames]
+ D --> E[GetBuffer and release silence]
+```
+
+|Queue frames|Control|Refills|Already empty A|Positive A to zero D|B through D µs median / p99 / max|
+|---:|---|---:|---:|---:|---:|
+|1440|Normal|295|0|0|128.3 / 1486.2 / 5633.1|
+|2880|Normal|280|0|0|126.65 / 3496.9 / 3944.1|
+|1440|Blocked|287|1|3|128.6 / 45619.8 / 50957.1|
+|2880|Blocked|275|0|2|127.8 / 46893.8 / 54101.6|
+
+**日本語**　補充ごとに実測残量を起点にします。初回充填は除外します。開始時に空なら already_empty、残量 × 10⁹ と経過 ns × 48000 が等しければ exact、後者が大きければ late、小さければ covered です。連続的に毎秒 48000 フレーム消費すると仮定した推定です。過去の cpu-a～f の submit_ns は E までで、3297 件中 20 件は開始時から空、3277 件は covered でした。過去のログには D の実測がありません。
+
+新しい試験は probe_ns で B から D までを測定し、残量が正から 0 になるか照合しました。対照では再開後 9600 フレーム以上を送った後、初めて残量が正の補充で描画後に一度だけ 35 ms 待ちます。表は待機を含む経過時間で、p99 は最近順位法です。6 回の待機のうち 5 回で残量が 0 になり、残る 1 回は 480 フレーム残りました。対照の別の補充 1 回は開始時から空でした。1137 件で推定と観測の分類に相違はなく、12 試行の再開後 576960 ステレオフレームが許容差 0 で一致しました。残量 0 だけでは投入済み末尾到達や実際の音切れは判定できません。D 以降の枯渇や OS の待機原因も未確認です。
+
+**English** · Re-anchor each refill to measured padding and exclude prefill. At 48000 frames/s, compare queued frames × 10⁹ with elapsed ns × 48000. Separate initially empty, exact exhaustion, late and covered. Earlier logs through E had 20 initially empty and 3277 covered entries. The new probe measures B through D. Each control sleeps once after rendering with positive padding. Five of six sleeps reached zero and one left 480 frames. Another refill started empty. All 1137 classifications agreed with the second reading. All 576960 stereo frames matched exactly. A zero reading cannot establish audible loss or predict the interval after D.
+
+**Español** · Se parte de la reserva medida antes de cada entrega, sin precarga. A 48000 fotogramas/s se distinguen cola ya vacía, agotamiento exacto, retraso y margen positivo. Los registros anteriores hasta E tenían 20 colas ya vacías y 3277 entregas con margen. Ahora se mide de B a D. De seis pausas tras la síntesis, cinco agotaron la cola y una dejó 480 fotogramas. Otra entrega empezó con la cola vacía. Las 1137 clasificaciones coincidieron con la segunda lectura y los 576960 fotogramas estéreo fueron idénticos. No se verificó una pérdida audible ni el intervalo posterior a D.
+
+**简体中文** · 每次补充以实测余量为起点，排除预填。按每秒 48000 帧区分开始时已空、恰好耗尽、超时和仍有余量。以前测至 E 的记录中，20 次开始时已空，3277 次仍有余量。新试验测量 B 至 D。渲染后人为等待 6 次，5 次余量归零，1 次剩余 480 帧。另有一次补充开始时已空。1137 次分类与第二次读取一致，576960 个立体声帧完全吻合。未验证实际可听中断或 D 之后的情况。
