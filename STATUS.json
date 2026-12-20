@@ -1,4 +1,12 @@
 {
+  "singingTempoOnset": {
+    "branch": "develop",
+    "verifiedCommit": "279c86b88560772b63abcd96677b81d3869032da",
+    "scope": "examples/sdk/offline-singing/edit_variants.py --advance-ms and receive_transfer.mjs, singing-transfer/2, offline-singing/0.2, OSTFP 2.0.0 reference example. No SDK export, release unit or normative change.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0. check_tempo_onset.py, check_syllable_edits.py and check_transfer.py passed. 60 to 120 BPM inside /s/, 125 ms = 144 ticks = 6000 frames, both vowels at 106800. Eight members and four resumed slices matched fresh. Both lower WAVs unchanged. Preview halves -14.632 and -14.632 dBFS RMS. Links and inventory checked.",
+    "limits": "960 PPQ, integer BPM with integral frames per tick in receiver. No listening, external model, DAW, conversion or realtime evidence.",
+    "next": "Compare fractional frames per tick using exact accumulated time in examples/sdk/offline-singing/check_tempo_onset.py."
+  },
   "multiRestDelete04": {
     "verifiedCommit": "58fd33e55901d3abac20c04c08570200327c17a2",
     "receipt": "docs/releases/receipts/multi-rests-v0.4.0-rc.1.json",

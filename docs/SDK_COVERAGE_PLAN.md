@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · develop 279c86b88 · [Tempo-crossing singing onset](../examples/sdk/offline-singing/variants-transfer.md#en) checks absolute millisecond timing and shared PCM bounds across a 60→120 BPM change. Eight members and four resumed intervals matched. Reference receiver only, integral frames per tick at 960 PPQ. No listening or real DAW claim. Next test fractional frame clocks.
+
 2026-12-20 · develop 8f99295f5 · [Syllable edits](../examples/sdk/offline-singing/variants-transfer.md#en) preserve a vowel-only harmony while editing an existing /s/ and vowel. Retiming regenerates the lead and reuses the lower WAV. Both stages matched all fresh members and eight resumed slices. Reference example only. No new API, release unit, DAW or listening claim. Next test onset timing across tempo changes.
 
 2026-12-20 · develop 4c14ef006 · [Incremental singing edits](../examples/sdk/offline-singing/variants-transfer.md#en) rebuild the reference OSTFP after a MIDI pitch or shared single-vowel edit. Both stages matched full rendering for every member including checkpoints. No public API, independent release, general package editor, listening or DAW claim. Next test explicit consonant-vowel edits.

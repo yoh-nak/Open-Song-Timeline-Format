@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 279c86b88 · 変速点をまたぐ子音
+
+[ミリ秒での先行指定](../examples/sdk/offline-singing/variants-transfer.md#ja)で /s/ の途中に60→120 BPMの変速を配置。125ミリ秒は144ティック、6000フレーム。両声部の母音は106800フレームから始まり、下声2本は不変。Windows の Python 3.12.14 と Node.js 24.19.0 で全8ファイルと途中再開4件が全体合成と一致。従来の子音編集と受け渡し試験、比較用WAVの実効値、リンクと機能表も確認。聴感と実DAWは未評価。次は端数フレームが生じるテンポを加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_tempo_onset.py` を実行する。
+
 ### 2026-12-20 · develop · 8f99295f5 · 主旋律の先行子音と下声の母音
 
 [歌詞編集例](../examples/sdk/offline-singing/variants-transfer.md#ja)で「sí」を「su」に変更し、次に /s/ を125から100ミリ秒へ短縮。母音は両声部とも108000フレーム、時刻変更で下声2本は不変。Windows の Python 3.12.14 と Node.js 24.19.0 で両段階の全8ファイル、途中再開8件、拒否6件、音程と母音の回帰試験、比較音声2本の実効値、リンクと機能表を確認。実DAW・聴感は未検証。次は変速点をまたぐ子音の先行時間を加え、PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_syllable_edits.py` を実行する。
