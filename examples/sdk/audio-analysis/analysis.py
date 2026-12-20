@@ -114,13 +114,33 @@ class _Windows:
         del self.pending[:used]
 
 
+class _RmsOnsets:
+    """Shared baseline for the exchange host and the recording benchmark."""
+
+    def __init__(self, start, hz):
+        self.hz = hz
+        self.energy = _Windows(start, hz*CONFIG["onset"]["hopMs"]//1000)
+        self.previous = None
+        self.hits = []
+
+    def feed(self, samples):
+        rule = CONFIG["onset"]
+        step = self.energy.size
+        previous, hits = self.previous, self.hits
+        for frame, window in self.energy.feed(samples):
+            rms = math.sqrt(sum(v*v for v in window)/step)
+            if (previous is not None and rms >= rule["floor"] and rms > previous*rule["ratio"]
+                    and (not hits or frame-hits[-1]["value"] >= self.hz*rule["holdMs"]//1000)):
+                hits.append(observe("onset", frame-step, frame+step, frame,
+                                    dict(previousRms=previous, currentRms=rms, resolutionFrames=step)))
+            previous = rms
+        self.previous = previous
+
+
 def _features(blocks, start, hz, channel, channels, digest):
-    rule = CONFIG["onset"]
-    step = hz*rule["hopMs"]//1000
     pitch = _Windows(start, WINDOW)
-    energy = _Windows(start, step)
-    events, hits = [], []
-    previous = None
+    onsets = _RmsOnsets(start, hz)
+    events = []
     for block in blocks:
         samples = block[channel::channels]
         if sys.byteorder == "big":
@@ -134,14 +154,8 @@ def _features(blocks, start, hz, channel, channels, digest):
             quality = None if periodicity is None else dict(metric="one-minus-CMND", score=periodicity)
             events.append(observe("pitch", frame, frame+WINDOW, item["pitchHz"],
                                   dict(rms=item["rms"], periodicity=periodicity), item["reason"], quality))
-        for frame, window in energy.feed(samples):
-            rms = math.sqrt(sum(v*v for v in window)/step)
-            if (previous is not None and rms >= rule["floor"] and rms > previous*rule["ratio"]
-                    and (not hits or frame-hits[-1]["value"] >= hz*rule["holdMs"]//1000)):
-                hits.append(observe("onset", frame-step, frame+step, frame,
-                                    dict(previousRms=previous, currentRms=rms, resolutionFrames=step)))
-            previous = rms
-    return events, hits
+        onsets.feed(samples)
+    return events, onsets.hits
 
 
 def tempo(hits, first, last, hz):

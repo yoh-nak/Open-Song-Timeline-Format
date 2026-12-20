@@ -1,4 +1,12 @@
 {
+  "onsetComparison": {
+    "branch": "develop",
+    "verifiedSource": "7b692c5fee6341751a01b780718d79062134ffe3",
+    "scope": "examples/sdk/audio-analysis/onset_compare.py, musicnet.json, onsets.md. Offline onset-comparison/1 reference only. No SDK export, format or guide change.",
+    "verified": "Windows x64 Python 3.12.14. 11 exchange and block tests plus 4 comparison tests passed. Checked local links and four MusicNet SHA-256 pairs. At 50 ms RMS TP/FP/FN 1/1/256 and log-flux 166/52/91.",
+    "limits": "Four 11.8 s scored solo passages. Score alignment can be inaccurate. No DAW, realtime or generalization claim.",
+    "next": "Compare signed offsets on held-out strings. From examples/sdk/audio-analysis run python -m unittest test_onset_compare and python onset_compare.py PAIRS NEW.json."
+  },
   "multiRestEdit02": {
     "verifiedCommit": "25d69082162b36df3f9bef2b7e6561d1dcc97944",
     "receipt": "docs/releases/receipts/multi-rests-v0.2.0-rc.1.json",

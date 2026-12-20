@@ -816,3 +816,5 @@ Portable DSP 2026.12.20-rc.3 se publicó desde aeb999e4e tras la aprobación. Wi
 El ejemplo audio-analysis/1 pasó ocho pruebas en Windows. Ocho ataques sintéticos dieron 120 BPM. La capa de cuatro guías aprobadas se reprodujo byte a byte. La primera nota editada se desvió 0,0192 cents y la reconstrucción HPSS tuvo un error RMS de 0,0000002413 FS. Se midieron ocho notas de voz sintética. Sin pruebas de voz real ni DAW.
 
 Pasaron las 11 pruebas de audio-analysis en Windows. Las lecturas de 317 y 192000 fotogramas dieron resultados idénticos para 9 ataques a 120 BPM. El informe v1 a 48 kHz coincidió byte por byte. Faltan pruebas con grabaciones reales y DAW.
+
+Pasaron 15 pruebas de audio-analysis en Windows. En cuatro pasajes de MusicNet coincidieron 91 de 257 ataques espectrales a 20 ms y 166 a 50 ms, con 52 detecciones adicionales a 50 ms. Las guías no cambian.

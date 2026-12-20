@@ -1,0 +1,42 @@
+{
+  "dataset": "https://zenodo.org/records/5120004",
+  "mirror": "https://huggingface.co/datasets/DreamyWanderer/MusicNet/resolve/15078b3037afe83bdcacb9cea14232e4debffd2b/data/{split}/{id}.{wav,csv}",
+  "takes": [
+    {
+      "id": "2310",
+      "split": "train",
+      "instrument": "Solo Piano",
+      "source": "Kimiko Ishizaka",
+      "program": 1,
+      "wavSha256": "b3c2dddf16afbce395b7cc66c047161bc6b3c07456f3fd8c90c1ee4aaa48e05e",
+      "csvSha256": "2d2b93c7aee00e862ab33ce50ff780e972bdc0e318d7e7ee05c82841399ee7d4"
+    },
+    {
+      "id": "2204",
+      "split": "train",
+      "instrument": "Solo Flute",
+      "source": "Scott Goff",
+      "program": 74,
+      "wavSha256": "d9c3c8f6f5f176570e0b1f54c6b75436dc87c2128f308c39a76f19fe50dadf56",
+      "csvSha256": "e98470f11521ebaa924f18445095d1fafd23108e4680edf3bfd167053e8d3996"
+    },
+    {
+      "id": "2191",
+      "split": "test",
+      "instrument": "Solo Violin",
+      "source": "Oliver Colbentston",
+      "program": 41,
+      "wavSha256": "34a3c1df0e377007a21b639a59090fbdf8b694b003afc2a6cbc704868a3f19ca",
+      "csvSha256": "31748c938bfac985d58ebd989c060611fb423defaa798e3ea7530af4c977016c"
+    },
+    {
+      "id": "2298",
+      "split": "test",
+      "instrument": "Solo Cello",
+      "source": "European Archive",
+      "program": 43,
+      "wavSha256": "f681f82fd4a5e4365d450a3def9affc2d46c2ebbe10b58e6f72f85426ad8b3aa",
+      "csvSha256": "2c555fd3f04e0950d26c1a2bde753d821775acf57a452e40bbc6a4f4d2e757d9"
+    }
+  ]
+}

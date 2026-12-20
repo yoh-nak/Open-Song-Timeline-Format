@@ -1,4 +1,22 @@
 {
+  "別の弦楽器録音で発音位置の前後方向のずれを測り、スペクトル変化方式を編集候補に使えるか検証する。": {
+    "en": "Test signed timing errors on separate string recordings before considering spectral onsets for guides.",
+    "ja": "別の弦楽器録音で発音位置の前後方向のずれを測り、スペクトル変化方式を編集候補に使えるか検証する。",
+    "es": "Medir el desfase con signo en otras grabaciones de cuerda antes de usar ataques espectrales como guías.",
+    "zh": "使用其他弦乐录音测量起音的提前和滞后，再评估是否生成编辑建议。"
+  },
+  "The audio-analysis example compares RMS and spectral attacks against four MusicNet solos. The experimental detector produces benchmark results only.": {
+    "en": "The audio-analysis example compares RMS and spectral attacks against four MusicNet solos. The experimental detector produces benchmark results only.",
+    "ja": "audio-analysisの参照例でMusicNetの独奏4曲に対して音量とスペクトルの変化による発音検出を比較できる。試作方式は評価専用。",
+    "es": "El ejemplo audio-analysis compara ataques por RMS y espectro en cuatro solos de MusicNet. El detector experimental solo genera métricas.",
+    "zh": "audio-analysis 示例在四段 MusicNet 独奏中比较均方根和频谱起音检测。实验方法仅供评估。"
+  },
+  "audio-analysisのWindows試験15件が通過した。MusicNetの独奏4区間でスペクトル変化方式は注釈257件中、20 ms以内で91件、50 ms以内で166件と一致した。50 msで余分な検出は52件。編集候補の生成は変更していない。": {
+    "en": "Windows passed 15 audio-analysis tests. Across four MusicNet passages, spectral peaks matched 91 of 257 starts within 20 ms and 166 within 50 ms, with 52 extra detections at 50 ms. Guides remain unchanged.",
+    "ja": "audio-analysisのWindows試験15件が通過した。MusicNetの独奏4区間でスペクトル変化方式は注釈257件中、20 ms以内で91件、50 ms以内で166件と一致した。50 msで余分な検出は52件。編集候補の生成は変更していない。",
+    "es": "Pasaron 15 pruebas de audio-analysis en Windows. En cuatro pasajes de MusicNet coincidieron 91 de 257 ataques espectrales a 20 ms y 166 a 50 ms, con 52 detecciones adicionales a 50 ms. Las guías no cambian.",
+    "zh": "Windows 上的 15 项 audio-analysis 测试通过。四段 MusicNet 独奏共 257 个标注，频谱法在 20 ms 内匹配 91 个，在 50 ms 内匹配 166 个，多检 52 个。编辑建议不变。"
+  },
   "不確かな発音位置を独立した注釈付き録音と照合し、楽器別に誤検出を測る。": {
     "en": "Compare uncertain attacks with independently annotated recordings and measure false detections by instrument.",
     "ja": "不確かな発音位置を独立した注釈付き録音と照合し、楽器別に誤検出を測る。",
