@@ -1,4 +1,12 @@
 {
+  "singingSoftVelocityHost": {
+    "branch": "develop",
+    "verifiedSource": "eb57cb0437183128d871f2153129518ea2fef4e1",
+    "scope": "examples/sdk/offline-singing/velocity_host.py and check_velocity_host.py, optional offline-singing/0.2 host example",
+    "verified": "Windows Python 3.12.14. Two profiles x four gaps, exact dry source matching, 6 dB reduction within 0.001 dB on the vowel body at velocity 48. Unchanged adjacent PCM and lead, sample-checked mix, 16 listening pairs. Stale score rejected.",
+    "limits": "Local gain policy for single vowels, no velocityDeviation. No listener ratings, external DAW or real-time evidence. E staging.",
+    "next": "Measure and smooth loudness discontinuities between connected notes and very short rests without changing gate timing or authored attenuation."
+  },
   "singingLinkedIBody": {
     "branch": "develop",
     "verifiedSource": "73c85cc675ed1ffd918d7d3eb52bb2928bfd77b2",

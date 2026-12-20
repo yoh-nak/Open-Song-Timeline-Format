@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · eb57cb043 · [Soft velocity host](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. The host reads authored velocity from the exact score after dry synthesis. Attenuation is a local policy for aligned single vowels, not a transport field or a normative mapping. No SDK API or default rendering change.
+
 2026-12-21 · 73c85cc67 · [Linked /i/ level](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. --linked-i-body requires --linked-i and uses nasal-core/4 for the preceding vowel level. Regenerate checkpoints on changes. No default PCM, SDK API or format change. Offline reference only.
 
 2026-12-21 · 3e24f1616 · [Nasal phase lead](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の基音位相・振幅・第2倍音、位相変更と再開を検証。既定音声、再開形式、仕様、SDK公開APIは不変。

@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · eb57cb043 · 指定した弱音と短い休符
+
+[ホスト例と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。別の旋律で日本語「ぬ」からスペイン語「y」への休符0・5・20・40 ms×2設定を合成。velocity 48で /i/ 中央部が6 dB低下（誤差0.001 dB未満）。主旋律、休符、先行子音を含む対象外PCMは不変。全サンプルの二声ミックスを照合。未指定・96・127は無変更、旧スコア不一致と範囲外・変動指定を拒否。16組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_velocity_host.py NEW_DIR` の0→5 msで設定により逆方向に約1 dB動く母音レベルを細かく測定する。
+
 ### 2026-12-21 · develop · 73c85cc67 · 上行で弱くなる /i/
 
 [測定表と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。日本語「ぬ」からスペイン語「y」への連続音。7音高×2設定で7条件の低下量が縮小、7条件のPCMは不変。65→72で6.20→2.70 dB、2.76→2.55 dB。テンポ6点と二声の時刻、155 ms休符の独立試験、72の全体・差分・区間6分割一致と旧状態の拒否を確認。下声と二声計14組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_linked_i_body.py NEW_DIR` を基に別フレーズの弱音指定と短い休符を検査する。
