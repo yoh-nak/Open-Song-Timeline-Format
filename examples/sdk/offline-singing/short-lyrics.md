@@ -9,6 +9,7 @@ $env:PYTHONPATH="sdk/python/src"
 python examples/sdk/offline-singing/check_short_lyrics.py short-lyrics
 python examples/sdk/offline-singing/check_short_u.py short-u
 python examples/sdk/offline-singing/check_short_u_balance.py short-u-balance
+python examples/sdk/offline-singing/check_linked_s.py linked-s
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -43,7 +44,18 @@ python examples/sdk/offline-singing/check_short_u_balance.py short-u-balance
 | Extended · 48 | 0.388 → 0.054 | 1.387 → 0.169 |
 | Compact · 48 | 0.349 → 0.060 | 1.343 → 0.205 |
 
+[linked-s · ささのは、su casa](check_linked_s.py) · `--linked-s-release` · requires `--soft-s` · `linkedSRelease=true` · engineId suffix `-linkedsrelease/1`
+
+| 48 kHz · Δ RMS (dB) · 3 ms | さ→さ · frame 17600 | ca→sa · frame 55280 |
+|---|---:|---:|
+| extended-0.wav | +5.41 → +0.57 | −1.71 → −1.71 |
+| extended-1.wav | +3.58 → +0.36 | −1.00 → −1.00 |
+| compact-0.wav | +2.19 → +0.17 | −0.71 → −0.71 |
+| compact-1.wav | −2.60 → −2.60 | −1.91 → −1.91 |
+
 ## ja
+
+`linked-s` の `extended-mix.wav` と `compact-mix.wav` は従来版、無音0.5秒、変更版の順。各テイクの約0.067秒と0.852秒にある /s/ の直後3 msと直前3 msの音量差を示す。20 ms超50 ms未満の母音が急に弱まり、次の音節の /s/ が強い場合だけ、母音の末尾6 ms以内を補う。子音が9 ms以下なら変更しない。子音のPCMと時刻は同一。先読みは既存値に9 msを加え、最低18 ms。歌詞を「su cosa」に替えた差分合成を全体と照合した。聴感未評価。
 
 第3の比較 `short-u-balance` は、基音に対する2つの共鳴器の応答差から、/u/ の中ほどの音量を補う。最初の10 msは変更しない。各シンガー内で同じスコアの共鳴調整版と音量補正版を順に聴ける。2人の主旋律の音高は表の通り異なる。下表はエンジン単体で共鳴調整なしを基準に母音全体のRMSを比較した値。96件中58件は基準に近づき、24件は同じ、14件は最大0.057 dB遠ざかった。対照の /tuk/ 48件はPCM一致。聴感は未評価。
 
@@ -53,6 +65,8 @@ python examples/sdk/offline-singing/check_short_u_balance.py short-u-balance
 
 ## en
 
+In `linked-s`, each matched mix plays the old take, 0.5 s of silence and the new take. The table subtracts the 3 ms before /s/ from the 3 ms after its onset at 0.067 and 0.852 s per take. Support only the final 6 ms of a steeply fading vowel lasting strictly between 20 and 50 ms when the next syllable's /s/ is louder and exceeds 9 ms. Consonant PCM and timing stay fixed. Lookahead increases by 9 ms with an 18 ms minimum. Partial edits to “su cosa” matched fresh renders. Listening is pending.
+
 In `short-u-balance`, the response ratio of the two resonators at the fundamental adjusts the vowel body after the first 10 ms. Each matched pair plays resonance alone then resonance with balance on the same score. Lead notes differ between singers as shown. The lower table compares whole-vowel RMS with resonance off in isolated engine probes. Of 96 cases, 58 moved closer, 24 were unchanged and 14 moved farther by at most 0.057 dB. All 48 /tuk/ controls retained identical PCM. Listening is pending.
 
 The second comparison, `short-u`, mixes a parallel 260 Hz bandwidth resonance driven by the same glottal pulse when a linearly bent /u/ after /s/ lasts strictly between 20 and 40 ms and the fundamental approaches the first formant. Files such as `compact-lead.wav` play matched before and after takes with 0.5 s silence. Glottal phase increments followed the score. The 15 ms correlation window spans the glide even for a sine with identical phase. PCM estimates do not establish perceived pitch. Extended onset contrast rose by about 0.26 dB. Listening is pending.
@@ -61,6 +75,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+En `linked-s` se escucha la versión anterior, 0,5 s de silencio y la nueva con volumen igualado. La tabla resta el nivel de los 3 ms anteriores a /s/ del nivel de sus primeros 3 ms a los 0,067 y 0,852 s. Si la vocal dura más de 20 y menos de 50 ms y cae bruscamente, se refuerzan sus últimos 6 ms solo cuando la /s/ siguiente es más fuerte y dura más de 9 ms. Se conservan el PCM y los tiempos de las consonantes. La anticipación aumenta 9 ms con un mínimo de 18 ms. La edición parcial a «su cosa» coincidió con la síntesis completa. Falta la evaluación auditiva.
+
 En `short-u-balance`, la relación de respuesta de ambos resonadores en la frecuencia fundamental ajusta el cuerpo de la vocal tras los primeros 10 ms. Cada par reproduce la misma canción primero con resonancia y luego con compensación. La nota principal varía entre cantantes. La tabla inferior compara el RMS de la vocal con la referencia sin ajuste de resonancia. De 96 pruebas aisladas, 58 se acercaron, 24 quedaron iguales y 14 se alejaron hasta 0,057 dB. Los 48 controles /tuk/ conservaron el PCM. Falta la evaluación auditiva.
 
 En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más de 20 y menos de 40 ms incorpora una resonancia paralela de 260 Hz de ancho de banda cuando la fundamental se acerca al primer formante. En `compact-lead.wav` se oye primero la versión previa y luego la nueva, con 0,5 s de silencio. La fase glótica sigue la curva. La ventana de correlación de 15 ms incluye la transición incluso en una sinusoide con la misma fase. Falta evaluar la percepción del tono. El salto inicial de Extended aumentó unos 0,26 dB.
@@ -68,6 +84,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+`linked-s` 先播放旧版，静音 0.5 秒后播放电平匹配的新版。表中为每段约 0.067 秒和 0.852 秒处 /s/ 起始后 3 毫秒与之前 3 毫秒的电平差。元音持续超过 20 毫秒且不足 50 毫秒、尾音骤弱、下一音节的 /s/ 更响且长于 9 毫秒时，仅补偿元音最后 6 毫秒以内的音量。辅音 PCM 和时序不变。前瞻增加 9 毫秒，最少 18 毫秒。改成「su cosa」后的局部合成与完整合成一致。尚未评估听感。
 
 `short-u-balance` 根据两个共振器在基频处的响应比，在前 10 毫秒之后调整元音主体的音量。每组先播放共振调整版，再播放同一歌曲的音量补偿版。两位歌手的主唱音高如表所示。下表以关闭共振调整时的元音整体 RMS 为基准。96 个独立测试中，58 个更接近基准，24 个不变，14 个偏差增加，增幅不超过 0.057 dB。48 个 /tuk/ 对照的 PCM 相同。尚未评估听感。
 

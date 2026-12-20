@@ -1671,6 +1671,35 @@ def _short_s_curve(audio, start, duration):
         struct.pack_into("<h",audio,2*(start+i),round(x[i]*gain))
 
 
+def _support_before_s(audio, edge, duration, consonant_frames):
+    """Ease a steep loss of voicing before a separate /s/ without moving it."""
+    ms = RATE//1000
+    room = _ease((duration-20*ms)/(5*ms))*_ease((50*ms-duration)/(10*ms))
+    room *= _ease((consonant_frames-9*ms)/(3*ms))
+    if not room:
+        return
+    block = 3*ms
+    x = struct.unpack_from(f"<{3*block}h",audio,2*(edge-3*block))
+    early,mid,late = (sum(v*v for v in x[i:i+block]) for i in range(0,len(x),block))
+    if not early>mid>late or late<block*80**2:
+        return
+    # Use the release's own slope, leaving already gentle tails alone.
+    onset = struct.unpack_from(f"<{block}h",audio,2*edge)
+    hiss = sum(v*v for v in onset)
+    if hiss<=late:
+        return
+    depth = room*min(5.,10*math.log10(hiss/late),max(0.,10*math.log10(mid/late)-5.))
+    if not depth:
+        return
+    weights = [_ease(i/(4*ms))*_ease((2*block-1-i)/ms) for i in range(2*block)]
+    peak = min(32767,max(map(abs,x)))
+    for v,w in zip(x[block:],weights):
+        if v and w:
+            depth = min(depth,max(0.,20*math.log10(peak/abs(v)))/w)
+    for i,(v,w) in enumerate(zip(x[block:],weights)):
+        struct.pack_into("<h",audio,2*(edge-2*block+i),round(v*10**(depth*w/20)))
+
+
 def _balance_s_release(audio, edge, span, duration):
     """Soften excess friction over a quiet vowel onset, without changing the vowel."""
     window = RATE//1000
@@ -2979,6 +3008,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     pending_jet = None
     pending_tap = None
     pending_s = None
+    pending_release = None
     for ordinal, event in enumerate(events):
         preceding_jet, pending_jet = pending_jet, None
         preceding_tap, pending_tap = pending_tap, None
@@ -5697,6 +5727,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and start == note["startFrame"] and stop <= note["endFrame"]
                 and event.get("namespace") is None):
             _ease_voiced_rise(audio, start-origin, stop-start, air_in, gradual=caps.get("gradualRise"))
+        # Only revise a vowel rendered in this request. A resume on the
+        # consonant has no preceding PCM to patch. Read 3 ms into /s/.
+        if pending_release:
+            boundary,duration = pending_release
+            if symbol=="s" and start==boundary and stop-start>=RATE*9//1000:
+                _support_before_s(audio,start-origin,duration,stop-start)
+            pending_release = None
+        if (caps.get("linkedSRelease") and symbol in vowels and release
+                and event.get("namespace") is None and ordinal+1<len(events)):
+            consonant = events[ordinal+1]
+            if (consonant["symbol"]=="s" and consonant["alphabet"]=="ipa"
+                    and consonant.get("namespace") is None and consonant["unit_id"]!=event["unit_id"]
+                    and consonant["startFrame"]==stop<consonant["endFrame"]==note["endFrame"]
+                    and note["endFrame"]==notes[consonant["resolvedNoteId"]]["startFrame"]):
+                pending_release = (stop,stop-start)
         if (caps.get("stopClosure") and symbol in vowels and stop-start >= RATE*50//1000
                 and ordinal+1 < len(events) and event.get("namespace") is None):
             consonant = events[ordinal+1]
@@ -5911,6 +5956,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--linked-s-release", action="store_true",
+                        help="support a short vowel releasing into the next syllable's /s/ with --soft-s")
     parser.add_argument("--short-u-balance", action="store_true",
                         help="match fundamental gain with --short-u-resonance")
     parser.add_argument("--short-u-resonance", action="store_true",
@@ -6743,6 +6790,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.linked_s_release and not args.soft_s:
+        parser.error("--linked-s-release requires --soft-s")
     if args.short_u_balance and not args.short_u_resonance:
         parser.error("--short-u-balance requires --short-u-resonance")
     if args.short_u_resonance and not args.short_s_curve:
@@ -7613,6 +7662,12 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-shortures/1", shortUResonance=True)
     if args.short_u_balance:
         caps = dict(caps, engineId=caps["engineId"]+"-shortubalance/1", shortUBalance=True)
+    if args.linked_s_release:
+        # The earliest changed sample is 6 ms before the consonant. Its
+        # duration gate reads 12 ms, and its first 3 ms may have lookahead.
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-linkedsrelease/1", linkedSRelease=True,
+                    timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
