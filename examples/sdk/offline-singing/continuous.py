@@ -707,6 +707,18 @@ def _vibrato_cents(frame, onset, end, rate, phase, *, evolving=False, delay=0., 
     return depth * math.sin(phase + math.tau*rate*elapsed + .12*math.sin(math.tau*.8*elapsed) + offset)
 
 
+def _settled_release(curve, stop):
+    """Ramp in the existing breath tail after 60–120 ms at zero cents."""
+    if curve.get("unit") != "cents" or curve.get("interpolation") != "linear":
+        return 0.
+    settled = stop
+    for point in reversed(curve["points"]):
+        if point["value"] != 0:
+            break
+        settled = point["frame"]
+    return _ease((stop-settled-.060*RATE)/(.060*RATE))
+
+
 def _release_air(amount, air_drive, noise_sample):
     return .16*amount*air_drive*noise_sample
 
@@ -4680,7 +4692,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if release_weight:
                     exhale = min(RATE*60//1000, ending, (stop-start)//2)
                     air_share = release_weight*_ease((gap-ENTRY_DRY)/(RATE*.13))*_ease(exhale/(RATE*.05))
-                    if (caps.get("breathTail") and swell_start == start and curve is None
+                    settled = 1. if curve is None else 0.
+                    if (caps.get("settledRelease") and curve is not None and event["alphabet"] == "ipa"
+                            and start == note["startFrame"] and not (hold_in or repeat_in)):
+                        settled = _settled_release(curve, stop)
+                    if (caps.get("breathTail") and swell_start == start and settled
                             and event.get("namespace") is None and stop == note["endFrame"]):
                         sustained = _ease((stop-start-.45*RATE)/(.25*RATE))
                         breath_tail = air_share*sustained
@@ -4689,12 +4705,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             # pressure of the existing air source inside the gate.
                             medium = _ease((stop-start-.16*RATE)/(.12*RATE))
                             breath_tail += min(.45, air_share)*medium*(1-sustained)
+                        breath_tail *= settled
                         if (caps.get("restCloseTail") and close_support and symbol in ("i","u","ɯ")
                                 and start == note["startFrame"] and stop == close_end):
                             # Keep the upper vowel resonance through the last pulses,
                             # with no change to the air source or the gate.
                             hz_tail = 440*2**((note["midi"]-69)/12)
-                            rest_support = (_ease((hz_tail-440)/90)*_ease((gap-ENTRY_DRY)/(.060*RATE))
+                            rest_support = (settled*_ease((hz_tail-440)/90)*_ease((gap-ENTRY_DRY)/(.060*RATE))
                                           *_ease((stop-start-.16*RATE)/(.10*RATE)))
                         release -= round(breath_tail*max(0, release-RATE*.011))
                     release_seed = _friction_seed(initial_seed, stop-exhale)
@@ -7343,6 +7360,8 @@ if __name__ == "__main__":
                         help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
+    parser.add_argument("--settled-release", action="store_true",
+                        help="restore breath tails once a linear bend has returned to zero cents")
     parser.add_argument("--breath-tail", action="store_true",
                         help="ease sustained vowels into breath before a rest")
     parser.add_argument("--clear-rest-e", action="store_true",
@@ -7558,6 +7577,8 @@ if __name__ == "__main__":
         parser.error("--rest-close-tail requires --medium-breath-tail and --close-support")
     if args.medium_breath_tail and not args.breath_tail:
         parser.error("--medium-breath-tail requires --breath-tail")
+    if args.settled_release and not args.breath_tail:
+        parser.error("--settled-release requires --breath-tail")
     if args.breath_tail and not (args.gradual_release and args.soft_ending):
         parser.error("--breath-tail requires --gradual-release and --soft-ending")
     if args.clear_rest_e and not (args.breath_tail and args.vibrato):
@@ -8944,6 +8965,8 @@ if __name__ == "__main__":
         fmt = caps["range"]["stateFormat"].replace("+nasal-core/6","+nasal-core/7")
         caps = dict(caps,engineId=caps["engineId"]+"-fallingvowel/1",fallingVowelEntry=True,
                     range=dict(caps["range"],stateFormat=fmt))
+    if args.settled_release:
+        caps = dict(caps,engineId=caps["engineId"]+"-settledrelease/1",settledRelease=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

@@ -84,6 +84,7 @@ python examples/sdk/offline-singing/check_restart_contour.py vowel-contour
 python examples/sdk/offline-singing/check_restart_batch.py duet-restarts
 python examples/sdk/offline-singing/check_restart_recovery.py duet-restarts vowel-recovery
 python examples/sdk/offline-singing/morning_sea.py morning-sea
+python examples/sdk/offline-singing/check_settled_release.py morning-sea phrase-release
 python examples/sdk/offline-singing/restart_host.py batch morning-sea/morning-sea.ostf morning-sea/extended-dry sea-output --recover --velocity --target voice.lead lead.7.0 morning-sea/lead.7.0.ostf morning-sea/extended-lead.7.0 --target voice.lower lower.12.0 morning-sea/lower.12.0.ostf morning-sea/extended-lower.12.0
 python examples/sdk/offline-singing/restart_host.py apply --recover duet-restarts/duet.ostf duet-restarts/lead.14.p1.ostf duet-restarts/extended-base duet-restarts/extended-lead.14.p1 recovered voice.lead lead.14.p1
 python examples/sdk/offline-singing/restart_host.py batch duet-restarts/duet.ostf duet-restarts/extended-base duet-output --contour --target voice.lead lead.12.p1 duet-restarts/lead.12.p1.ostf duet-restarts/extended-lead.12.p1 --target voice.lower lower.14.p1 duet-restarts/lower.14.p1.ostf duet-restarts/extended-lower.14.p1
@@ -790,7 +791,17 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | lead.7.0 | +2.537 → +0.410 | +2.537 → +0.410 | 64 · −4 dB |
 | lower.12.0 | +1.288 → +0.044 | +0.968 → +0.120 | 72 · −3 dB |
 
+[朝の海 · /i/](check_settled_release.py) · `--settled-release` + `--breath-tail` · `settledRelease=true` · `-settledrelease/1` · `phrase-release/release.json` · `phrase-release/compare.html` · `phrase-release/focus/compare.html`
+
+| 48 kHz | −20…−10 ms · withoutAir · dBFS | −10…0 ms · airDelta · dBFS | −10…0 ms · total · dBFS |
+|---|---:|---:|---:|
+| voice.lead · compact-unrounded | -24.26 → -27.90 | -51.16 → -44.15 | -31.20 → -32.43 |
+| voice.lower · compact-unrounded | -24.93 → -28.58 | -50.35 → -42.12 | -34.82 → -35.00 |
+| voice.lower · extended | -24.62 → -28.25 | -50.23 → -42.09 | -34.09 → -34.71 |
+
 ## ja
+
+「あさのうみ」の /i/ で線形ピッチカーブが0セントに戻り、60〜120 ms経過する間に従来の息の処理を段階的に戻す。表は休符開始を0 msとしたオフ→オンの実測値。withoutAir は語尾のノイズ源を止めた再合成、airDelta は通常合成との差分、total は出力全体。差分は実際の呼気の測定ではない。両側に同じ弱音を適用し、休符後の /a/ まで4分割で一致。全体4組と抜粋4組未聴。
 
 「あさのうみ、あおいそら。Mira esa arena」の二声。表は弱音適用前の連続音との差。下声のみ設定を切り替える。--velocity は発音補正の後で全声部の明示された弱音を反映し、velocityStems に記録する。非対応の弱音や velocityDeviation は出力前に拒否。試聴の両側に同じ弱音を適用。各声部10子音と5休符のPCM、32セントのカーブ、母音単位の再開を確認した。息遣いと明瞭度は未評価。全体4組と抜粋4組。
 
@@ -942,6 +953,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+After the linear bend on /i/ returns to zero cents, restore the existing breath treatment over 60–120 ms. Off → on levels relative to rest onset. withoutAir disables the release noise source, airDelta measures the PCM difference from that rerender, and total is the full output. The difference does not measure human airflow. Both takes use the same velocities. Four-part parity through the next /a/. Four full pairs and four excerpts unrated.
+
 A Japanese and Spanish duet. The table shows differences from joined takes before velocity, varying the lower profile only. --velocity applies authored soft notes across all voices after matching and records velocityStems. Unsupported soft notes and velocityDeviation fail before output. Both listening versions include identical velocity instructions. Verified ten consonants and five gaps per voice, a 32-cent arc and vowel resumes. Breathing and intelligibility remain unrated. Four full pairs and four excerpts.
 
 Mean absolute difference from joined /i/ across four rests, --contour → --recover. Includes contour matching. For vowels over 100 ms with a deficit in both 10–25 and 25–50 ms, restore up to 2.4 dB. Use the louder peak of the previous and joined windows as a ceiling. Retain previous output without headroom. Eight of 36 probes changed, 28 identical PCM. The common lead changed from −1.343 to −0.101 dB. Lead and duet pairs plus two excerpts unrated.
@@ -1092,6 +1105,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Al volver la curva lineal de /i/ a cero cents se recupera el tratamiento de aire entre 60 y 120 ms después. Niveles sin y con ajuste, relativos al inicio de la pausa. withoutAir desactiva el ruido final, airDelta mide la diferencia de PCM con esa síntesis y total es la salida completa. No se mide el flujo respiratorio humano. Misma dinámica y paridad en cuatro segmentos hasta /a/. Cuatro pares y cuatro extractos sin evaluar.
+
 Dúo en japonés y español. La tabla compara con tomas ligadas antes de aplicar velocity. Solo cambia el perfil inferior. --velocity aplica las notas suaves de todas las voces tras el ajuste y registra velocityStems. Se rechazan notas suaves incompatibles y velocityDeviation antes de escribir. Ambas versiones tienen la misma dinámica indicada. Se verificaron diez consonantes y cinco pausas por voz, una curva de 32 cents y la reanudación por vocal. Cuatro pares y cuatro extractos sin evaluación de respiración ni de inteligibilidad.
 
 Diferencia absoluta media respecto a /i/ ligada con cuatro pausas, --contour → --recover. Incluye el ajuste prolongado. En vocales de más de 100 ms con déficit en 10–25 y 25–50 ms, recupera hasta 2,4 dB. El límite es el mayor pico entre la ventana previa y la ligada. Sin margen se conserva la salida previa. Cambiaron 8 de 36 pruebas, 28 con PCM idéntico. La voz principal común pasó de −1,343 a −0,101 dB. Dos pares y dos extractos sin evaluar.
@@ -1241,6 +1256,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+当 /i/ 的线性音高曲线回到零音分后，在第 60–120 ms 逐步恢复原有气声处理。表中以休止起点为零，显示关闭→开启的电平。withoutAir 关闭尾音噪声源，airDelta 为与该次重合成的 PCM 差值，total 为完整输出。差值不代表人体呼气流量。两版采用相同力度，至下一个 /a/ 的四段合成一致。4 组完整音频与 4 组片段尚未听评。
 
 日语与西班牙语二重唱。表中为应用力度前相对连唱的差值，仅切换低声部。--velocity 在发音修正后处理所有声部明确指定的弱音，记录在 velocityStems 中。写入前拒绝不支持的弱音及 velocityDeviation。两版试听使用相同力度。已检查每声部十个辅音和五处休止、32 音分的曲线及元音恢复。4 组完整音频与 4 组片段的呼吸感和清晰度尚未听评。
 
