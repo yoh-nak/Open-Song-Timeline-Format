@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · 095a6cd1e · [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#en) supports separate fadeOutFrames and fadeInFrames in optional adaptive-split mode. The existing timeline still applies. No SDK export or format changes. 前後の幅を別々に選ぶオフライン参照例。既存の再生区間と時刻を保持。聴感未評価。
+
 [Portable DSP 2026.12.20-rc.7](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.7) · Published the C++17 offline pitch header and optional Node worker. Verified the public ZIP and installed header on Windows x64. No pitch C ABI, DAW or listening qualification.
 
 [C++17 offline pitch](../sdk/portable-dsp/README.md#pitch-cpp) · Independent header-only render of verified mono PCM16 spans and absolute frame curves. The optional Node worker retains the existing receipt contract and source-frame diagrams. No C ABI or SDK package export change.

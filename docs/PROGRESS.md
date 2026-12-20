@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 095a6cd1e · 歌唱再開前後のフェードを個別に選択
+
+[singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#ja) に任意指定 `--adaptive-split` を追加。Windows Node 24.19.0 と Python 3.12.14 で正弦波540件の差分基準超過0件。両配置で区間分割に依存せず主配置で保存・再合成PCMが一致。曲率制限付きの共通幅と比べ、再開後5 msの主旋律の低下は /s/ 1.31→0.86 dB、/i/ 0.62→0.58 dB。聴感・実DAWは未検証。次は短い連続区間や音素内の再開位置を増やし、`node examples/sdk/offline-singing/check_jump_fade.mjs` と `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_transport.py PROJECT PIN` で比較する。
+
 [Portable DSP 2026.12.20-rc.7](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.7) をプレリリースとして公開。タグは f2311e14f を指す。公開ZIPのサイズ、SHA-256、全386項目を照合。Windows x64で隔離展開後にCTestが通過し、導入したC++ヘッダーで再ビルドして12件の一致と48件の拒否を確認。次の対象はオフラインCインターフェースの検討と聴感確認。現行の c_api.h にピッチ編集の入口はない。[公開記録](releases/receipts/portable-dsp-v2026.12.20-rc.7.json)
 
 [C++17の単音ピッチ編集](../sdk/portable-dsp/README.md#pitch-cpp) · develop f2311e14f。Windows x64で隔離展開後にCTestを実行し、導入したヘッダーで実行例をビルド。3素材でWAVと記録12件が一致し、48件を拒否した。Node単独の既存経路も同じ結果。実DAWと試聴は未確認。次はネイティブホスト境界の検討と試聴回答の収集。[配布候補の記録](releases/receipts/portable-dsp-v2026.12.20-rc.7.json)

@@ -8,6 +8,14 @@
     "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
     "next": "python -B stages.py --meter --check cpu.csv cpu-meter.csv then compare meter input cost on silence and active tails."
   },
+  "singingSplitFades": {
+    "branch": "develop",
+    "verifiedSource": "095a6cd1e134eda41723851cc954e8ffea688c35",
+    "scope": "examples/sdk/offline-singing/transport.mjs and jump_fade.mjs, singing-transport/1 --adaptive-split example only.",
+    "verified": "Windows Node 24.19.0 check_jump_fade.mjs and Python 3.12.14 check_transport.py. All 540 sine probes within bounds. 123 shorter on at least one side. Two casts split invariant, primary stored and resynthesized PCM identical. Five plan and two manual CLI rejections. Links and inventory checked.",
+    "limits": "One OSTFP and synthetic phase cases. No listening, external DAW, new language or realtime evidence.",
+    "next": "Measure retention across more consonant and vowel offsets, including short adjacent runs."
+  },
   "onsetEnvelope": {
     "branch": "develop",
     "verifiedSource": "6648fa93cec4fd0a085a1d0351cdfb9defcf8870",
