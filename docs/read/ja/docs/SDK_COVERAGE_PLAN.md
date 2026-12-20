@@ -5,7 +5,7 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
-[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。
+[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。
 
 [分離結果の確認](../sdk/source-separation/README.md#separation-result) · HPSSの調波・打楽器成分と楽器別ステムの能力を分離。Windows x64で独立Cホストの共有・静的両構成、44分割、途中失敗、PythonでWAVとJSONの一括保存・失敗時の破棄を検証。楽器別の方式は未提供・未評価。
 

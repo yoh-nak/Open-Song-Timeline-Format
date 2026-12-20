@@ -11,7 +11,9 @@
   },
   "pitchGuidedSeparation": {
     "verifiedCommit": "73c38f54c138afbc8cd0ab94798ecdc2ddeca0a8",
-    "state": "verified-awaiting-owner-approval",
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3",
+    "publicChecks": "Anonymous ZIP, clean shared C host, seven pitch measurements, WAVs, manifest and HPSS rollback passed. See receipt for guide sensitivity.",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.3.json",
     "branch": "develop",
     "base": "ef86b8b83995f8a46b8217d3ec291f19ffb20fb7",

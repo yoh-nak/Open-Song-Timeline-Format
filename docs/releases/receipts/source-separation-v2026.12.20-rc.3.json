@@ -28,10 +28,42 @@
     "python tests/check_quality.py LIBRARY"
   ],
   "limits": "Controlled tones and short sustained vowels with supplied pitch. Not instrument separation. Unison and harmonics pass. No DAW, listening panel, other operating systems or live callback qualification.",
-  "status": "verified-awaiting-owner-approval",
+  "status": "published-prerelease",
   "checks": [
     "Two separate outputs from the full source commit matched byte length and SHA-256. Verified all 29 ZIP entries, 28 member digests, metadata, installed FEATURES.tsv, and fresh shared CMake installation. Both shared and static consumers passed before staging.",
     "Installed C host: 96017 stereo frames identical across 257, 4093 and 65536 frame blocks. Reconstruction peak 1.49011612e-8 and interior target error -41.221 dB. Overlap, invalid guide, read/write and cancel controls passed. Existing HPSS 2880037-frame test passed.",
     "Replayed all seven pitch measurements including four externally supplied VocalSet recordings. Guided demo WAVs and result.json matched original generation. HPSS rollback and quality checks passed. API generator checked on isolated copy and four localized module guides verified."
-  ]
+  ],
+  "publicVerification": {
+    "releaseId": 489886197,
+    "assetId": 909983164,
+    "publishedAt": "2026-12-20T09:45:47Z",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/source-separation-v2026.12.20-rc.3/source-separation-2026.12.20-rc.3-73c38f54c138.zip",
+    "freeOutputBytes": 919244800,
+    "freeTempBytes": 919244800,
+    "estimatedBytes": 83886080,
+    "checks": [
+      "Tag resolved to sourceCommit. Anonymous download into an empty directory matched byteLength and sha256. Checked all 29 entries, 28 member hashes and SOURCE.json.",
+      "CMake 4.5.1 Release with BUILD_SHARED_LIBS=ON. Fresh install matched FEATURES.tsv. Library and independent examples/installed-c passed CTest. HPSS 2880037 stereo frames in 44 blocks matched bitwise, peak 2.98023224e-8. Pitch 96017 stereo frames over three partitions matched, peak 1.49011612e-8.",
+      "All seven pitch measurements reproduced with separately supplied VocalSet excerpts. Both guided WAVs and result.json matched. HPSS rollback, chord and vibrato checks passed."
+    ],
+    "guideSensitivity": {
+      "recipe": "tests/check_pitch.py probe with the 48000-frame 220 Hz tone from check(), 277 Hz backing, guide Hz = 220 * 2**(cents/1200). Exploratory synthetic measurement only.",
+      "cents": [
+        0,
+        -25,
+        25,
+        -50,
+        50
+      ],
+      "targetErrorDb": [
+        -27.159,
+        -11.554,
+        -11.098,
+        -2.889,
+        -2.698
+      ]
+    },
+    "cleanup": "artifacts/pitch-rc3-public/verified/{lib-ON,client-ON} removed after testing. 59 files, 1349927 logical bytes to zero. Free space after cleanup 902217728 bytes. Download, source, install and results retained."
+  }
 }

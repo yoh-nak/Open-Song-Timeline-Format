@@ -5,7 +5,7 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
-[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3. Three partitions matched in shared and static Windows x64 C hosts. Measured four VocalSet excerpts. Unison and harmonics pass. No instrument isolation, other OS or DAW qualification.
+[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3). Three partitions matched in shared and static Windows x64 C hosts. Measured four VocalSet excerpts. Unison and harmonics pass. No instrument isolation, other OS or DAW qualification.
 
 [Separation results](../sdk/source-separation/README.md#separation-result) · Separate HPSS and instrument-stem capabilities. Windows x64 installed C hosts passed shared and static builds, 44 blocks and partial failures. Python verified paired WAV and JSON delivery and rollback. Instrument methods are unavailable and unevaluated.
 

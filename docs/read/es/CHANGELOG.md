@@ -5,7 +5,7 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../CHANGELOG.md)
 
-[Extracción guiada por tono](sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3. Tres particiones coincidieron en clientes C estático y dinámico en Windows x64. Cuatro muestras de VocalSet. Pasan unísonos y armónicos. Sin validación por instrumento, otro sistema ni DAW.
+[Extracción guiada por tono](sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3). Tres particiones coincidieron en clientes C estático y dinámico en Windows x64. Cuatro muestras de VocalSet. Pasan unísonos y armónicos. Sin validación por instrumento, otro sistema ni DAW.
 
 
 [Vista previa de detección de pentagramas 0.1.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 · Python 3.12.14 · [3 + 5](../../releases/receipts/score-layout-v0.1.0-rc.1.json)

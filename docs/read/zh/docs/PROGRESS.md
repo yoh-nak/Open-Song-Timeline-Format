@@ -5,7 +5,7 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · Source Separation 2026.12.20-rc.3。Windows x64 动态及静态 C 宿主的三种分块结果一致。已测量四段 VocalSet 录音。同音及谐波会通过。未验证乐器分离、其他系统或实际 DAW。
+[按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64 动态及静态 C 宿主的三种分块结果一致。已测量四段 VocalSet 录音。同音及谐波会通过。未验证乐器分离、其他系统或实际 DAW。
 
 [分离结果](../sdk/source-separation/README.md#separation-result) · HPSS 和乐器分轨为独立能力。在 Windows x64 上验证了动态及静态 C 宿主、44 个分块、中途失败，以及 Python 同时保存或丢弃两个 WAV 和 JSON。乐器分轨尚未提供或评估。
 
