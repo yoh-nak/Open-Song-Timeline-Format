@@ -64,6 +64,7 @@ python examples/sdk/offline-singing/check_s_bend.py s-bend
 python examples/sdk/offline-singing/check_s_turn.py s-turn
 python examples/sdk/offline-singing/check_friction_length.py friction-length
 python examples/sdk/offline-singing/check_s_envelope.py s-envelope
+python examples/sdk/offline-singing/check_nasal_link.py nasal-link
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -556,7 +557,23 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 56 | 3.523 → 0.920 | 0.991 → 0.025 | 0.734 → 0.120 | 0.429 → 0.053 |
 | 57 | 2.038 → 0.230 | 0.520 → 0.158 | 0.348 → 0.121 | 0.393 → 0.037 |
 
+[nasal-link · さ mi](check_nasal_link.py) · `--nasal-link-level` + `--nasal-m` + `--nasal-slide` · `nasalLinkLevel=true` · `-nasallink/1` · `closure.json` · `nasal-link/compare.html`
+
+| MIDI → 53 | compact-unrounded (dB) | extended (dB) |
+|---:|---:|---:|
+| 48 | -0.127 → -0.127 | 0.584 → 0.584 |
+| 54 | 0.806 → 0.806 | 2.017 → 2.017 |
+| 55 | 1.241 → 1.241 | 1.747 → 1.747 |
+| 60 | 0.325 → 0.325 | 0.569 → 0.569 |
+| 65 | 3.717 → 2.600 | 4.871 → 2.917 |
+| 67 | 5.530 → 3.211 | 6.000 → 3.431 |
+| 69 | 3.020 → 2.459 | 1.094 → 1.094 |
+| 72 | 1.745 → 1.745 | 2.988 → 2.427 |
+| 76 | 8.551 → 5.874 | 8.904 → 6.252 |
+
 ## ja
+
+表は /a/ の末尾60〜30 ms前と最後の12 msの音量差（オフ→オン）。7半音を超える下降で、先行する /m/ に向けて母音が2.25 dBを超えて弱まるとき、母音末尾20 msと鼻音冒頭16 msに最大4 dBを加える。先読みを44 ms追加。再開形式 `+nasal-link/1` は滑音の音程差の直前に補正量1バイト（0〜255で0〜4 dB）を保持。旧状態は再利用しない。16組は未聴。
 
 表は /s/ を40→41 tickに延ばしたときの低声部 /a/ の音量差（dB、補正オフ→オン）。ピッチカーブのある低音で25〜45 msを基準に冒頭24 ms以内を調整。先読みは45 ms追加、合計は最低65 ms。MIDI 55の10 ms、54の15 msでは差が少し増えた。主声部・子音・24 ms以降は同一。20組は未聴。
 
@@ -668,6 +685,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+The table compares /a/ at 60–30 ms before its end with the last 12 ms, off → on. On descents over seven semitones into anticipated /m/, support fades deeper than 2.25 dB by up to 4 dB over the last 20 ms and first 16 ms of /m/. Add 44 ms lookahead. State suffix `+nasal-link/1` adds one byte (0–255 for 0–4 dB) before the slide offset. Do not reuse older checkpoints. Sixteen unrated pairs.
+
 Absolute lower /a/ level differences in dB for a 40→41 tick /s/ edit, off → on. For low bent entries, use 25–45 ms to shape the first 24 ms. Add 45 ms of lookahead, with a 65 ms total minimum. Differences grew slightly at MIDI 55 over 10 ms and 54 over 15 ms. Lead, consonant and audio from 24 ms matched. Twenty unrated pairs.
 
 Ramp the entry controls for curved /a/ over 10–14 ms of preceding /s/. Across the 12 ms threshold (38 to 39 ticks), the lower voice’s first 10 ms level difference fell from 3.68 to 0.66 dB. The /h/ and /z/ controls were unchanged. Fixed-phase tests are separate. Pass trusted `continuous.py` from 123f1dcf6 after the output directory for eight revision pairs. Intelligibility unrated.
@@ -778,6 +797,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Se compara el nivel de /a/ entre 60 y 30 ms antes del final con los últimos 12 ms, sin y con ajuste. En descensos mayores de siete semitonos hacia /m/ anticipada, si la caída supera 2.25 dB se refuerzan hasta 4 dB los últimos 20 ms y los primeros 16 ms de /m/. Se añaden 44 ms de anticipación. El estado `+nasal-link/1` añade un byte (0–255 para 0–4 dB) antes del desplazamiento tonal. No reutilizar estados anteriores. Dieciséis pares sin evaluar.
+
 Diferencias absolutas en dB de la /a/ grave al alargar /s/ de 40 a 41 ticks, sin y con ajuste. Para graves con curva se usan los 25–45 ms como referencia para los primeros 24 ms. Se añaden 45 ms de anticipación, mínimo total 65 ms. La diferencia creció en MIDI 55 a 10 ms y 54 a 15 ms. Voz principal, consonante y audio desde 24 ms idénticos. Veinte pares sin evaluar.
 
 El ajuste del inicio de /a/ con curva crece al durar la /s/ anterior de 10 a 14 ms. Al pasar de 38 a 39 ticks, la diferencia de nivel en los primeros 10 ms de la voz grave bajó de 3.68 a 0.66 dB. Los controles /h/ y /z/ no cambiaron. La fase fija se probó aparte. Añada la ruta de confianza a `continuous.py` de 123f1dcf6 tras el directorio de salida para ocho pares. Sin evaluación auditiva.
@@ -887,6 +908,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+表中比较 /a/ 结束前 60 至 30 毫秒与最后 12 毫秒的电平差（关闭→开启）。下行超过七个半音且进入提前的 /m/ 前衰减超过 2.25 dB 时，元音末尾 20 毫秒和鼻音开头 16 毫秒最多补偿 4 dB。增加 44 毫秒前瞻。`+nasal-link/1` 在滑音偏移量之前增加一个字节（0–255 对应 0–4 dB）。不复用旧状态。十六组尚未听评。
 
 表中为 /s/ 从 40 改为 41 tick 时低声部 /a/ 的绝对电平差（dB，关闭→开启）。带音高曲线的低音以 25 至 45 毫秒为参考，仅调整前 24 毫秒。额外前瞻 45 毫秒，总计至少 65 毫秒。MIDI 55 的前 10 毫秒与 54 的前 15 毫秒差异略增。主声部、辅音和 24 毫秒后的音频一致。二十组尚未听评。
 

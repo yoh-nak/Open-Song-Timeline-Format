@@ -1876,9 +1876,38 @@ def _balance_s_attack(audio, start, duration, weight=1.):
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*w/20)))
 
 
-def _limit_entry_gain(x, weights):
+def _nasal_link_gain(audio, edge, duration, nasal_frames, descent):
+    """Keep a natural closure but soften a deep loss before an anticipated /m/."""
     ms = RATE//1000
-    peak = min(32767,max(map(abs,x)))
+    room = _ease((duration-60*ms)/(20*ms))*_ease((nasal_frames-16*ms)/(8*ms))
+    room *= _ease((descent-7)/5)
+    if not room:
+        return 0
+    x = struct.unpack_from(f"<{60*ms}h",audio,2*(edge-60*ms))
+    body = sum(v*v for v in x[:30*ms])/(30*ms)
+    end = sum(v*v for v in x[-12*ms:])/(12*ms)
+    if min(body,end)<100**2:
+        return 0
+    depth = room*min(4.,max(0.,10*math.log10(body/end)-2.25))
+    return round(255*depth/4)
+
+
+def _shape_nasal_link(audio, edge, code, before):
+    if not code:
+        return
+    ms = RATE//1000
+    span = (20 if before else 16)*ms
+    start = edge-span if before else edge
+    x = struct.unpack_from(f"<{span}h",audio,2*start)
+    weights = [code*4/255*_ease((i if before else span-1-i)/(span-1)) for i in range(span)]
+    _limit_entry_gain(x,weights,ceiling_pcm=32767)
+    for i,(v,w) in enumerate(zip(x,weights)):
+        struct.pack_into("<h",audio,2*(start+i),round(v*10**(w/20)))
+
+
+def _limit_entry_gain(x, weights, *, ceiling_pcm=None):
+    ms = RATE//1000
+    peak = ceiling_pcm if ceiling_pcm is not None else min(32767,max(map(abs,x)))
     # A peak entering the last sample of the lift must not cancel
     # the entire attack. Limit gain in dB near each loud sample,
     # relaxing quadratically with distance (4 dB at one ms).
@@ -3043,6 +3072,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    nasal_link = state_format.endswith("+nasal-link/1")
+    state_format = state_format.removesuffix("+nasal-link/1")
     slide_level = state_format.endswith("+portamento-level/1")
     state_format = state_format.removesuffix("+portamento-level/1")
     ei_bridge = state_format.endswith("+ei-bridge/1")
@@ -3372,6 +3403,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(5)
         if entry:
             reset += bytes(5)
+    if nasal_link:
+        # One byte of gain shared by the two sides of the phone boundary.
+        link_index = len(codec.unpack(initial))-10
+        codec = struct.Struct(codec.format+"B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -6516,6 +6554,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 slide_samples = struct.unpack_from(f"<{span}h", audio, 2*(stop-origin-span))
                 slide_power = round(sum(v*v for v in slide_samples)/span)
             history[slide_level_index:slide_level_index+2] = (slide_power, round(255*slide_crest))
+        if nasal_link:
+            code = history[link_index]
+            if code and symbol=="m" and stop-start>=RATE*16//1000:
+                _shape_nasal_link(audio,start-origin,code,False)
+            history[link_index] = 0
+            if symbol=="a" and ordinal+1<len(events):
+                link = events[ordinal+1]
+                if (link["symbol"]=="m" and event["alphabet"]==link["alphabet"]=="ipa"
+                        and event.get("namespace") is None and link.get("namespace") is None
+                        and link["unit_id"]!=event["unit_id"] and link["startFrame"]==stop
+                        and link["endFrame"]==note["endFrame"]==notes[link["resolvedNoteId"]]["startFrame"]):
+                    descent = note["midi"]-notes[link["resolvedNoteId"]]["midi"]
+                    code = _nasal_link_gain(audio,stop-origin,stop-start,link["endFrame"]-stop,descent)
+                    _shape_nasal_link(audio,stop-origin,code,True)
+                    history[link_index] = code
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -6587,6 +6640,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--nasal-link-level",action="store_true",
+                        help="support a fading /a/ across a descending /m/ with --nasal-m and --nasal-slide")
     parser.add_argument("--s-entry-envelope", action="store_true",
                         help="steady low curved /a/ attacks after /s/ with --s-cycle-bend")
     parser.add_argument("--s-cycle-bend", action="store_true",
@@ -7531,6 +7586,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.nasal_link_level and not (args.nasal_m and args.nasal_slide):
+        parser.error("--nasal-link-level requires --nasal-m and --nasal-slide")
     if args.s_entry_envelope and not args.s_cycle_bend:
         parser.error("--s-entry-envelope requires --s-cycle-bend")
     if args.s_cycle_bend and not args.s_cycle_rise:
@@ -8495,6 +8552,12 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-sentryenvelope/1", sEntryEnvelope=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*65//1000,ahead+RATE*45//1000)))
+    if args.nasal_link_level:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps,engineId=caps["engineId"]+"-nasallink/1", nasalLinkLevel=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
+                    range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+nasal-link/1"),
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*44//1000))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
