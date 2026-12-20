@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 74f4c7ead · 短い /i/ と後続の /k/
+
+[手順と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--linked-i v2 の補正を70〜110 msで徐々に有効化。100 msで冒頭と基準の差2.271→1.191 dB。8条件で母音末尾15 ms以降の低声部・ミックスが補正オフと同一。80・100 msで区間再開、150 msの4音高で旧版PCMとの一致を確認。8組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_entry.py NEW_DIR` の後続を鼻音・摩擦音に変え、閉鎖と摩擦の影響を調べる。
+
 ### 2026-12-21 · develop · febd3cfd4 · 「ぬ」から上行する「y」の音量
 
 [試聴と手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--linked-i の4音高で /i/ の10〜30 msと65〜85 msの音量差が縮小。MIDI 72で2.49→0.99 dB。差分・一括・区間再開を照合。同音、1 tickの隙間、/a/ はPCMと保存状態が同一。ページ関数の読み込み修正後に試聴8組の整合性を確認、未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_pair.py NEW_DIR` の /i/ を短くし、100〜120 ms付近と次の子音への影響を検証する。

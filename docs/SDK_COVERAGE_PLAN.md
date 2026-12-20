@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 74f4c7ead · [Short entry](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 短い /i/ と /k/ の接続、1 tick差、分割再開を照合。既定音声・仕様・SDK公開APIの変更なし。
+
 2026-12-21 · febd3cfd4 · [Vowel pair](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 上行する /ɯ/ → /i/ の音量、区間再開と対照3例を確認。既定音声・仕様・SDK公開APIの変更なし。
 
 2026-12-21 · cb4f44445 · [Vowel link](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 日本語とスペイン語の接続で補正後のPCM、保存状態、区間再開を照合。既定音声・仕様・SDK公開APIの変更なし。

@@ -1,4 +1,12 @@
 {
+  "singingShortEntry": {
+    "branch": "develop",
+    "verifiedSource": "74f4c7eade03c1d0062c9bae92cb7f545297c211",
+    "scope": "examples/sdk/offline-singing/continuous.py --linked-i v2, check_short_entry.py and check_vowel_pair.py. Reference 0.2 only.",
+    "verified": "Windows Python 3.12.14. Eight /i/ durations from 70 to 120 ms including +/- one tick at 100 ms. Last 15 ms and subsequent PCM matched with and without compensation in lower stem and mix. Split resumes at 80 and 100 ms. 150 ms prior PCM matched for four pitches. Eight paired clips checked.",
+    "limits": "Unrated. No human intelligibility, external DAW or real-time verification. E: staging while C: is full.",
+    "next": "Check the short vowel reference window with following nasals and fricatives, including early closure and sibilance."
+  },
   "singingVowelPair": {
     "branch": "develop",
     "verifiedSource": "febd3cfd46a53c62e326bc0ab966e52bb6a75fc5",
