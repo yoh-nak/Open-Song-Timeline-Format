@@ -3874,3 +3874,5 @@ Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 
 [曲の時間を進めるエコー再開例](../../../../examples/sdk/effects-host/README.md#ja)は導入済みのPortable DSP rc.5と明示した再開位置を使う。44.1 kHzと48 kHzで各8件の境界を検証した。SDK APIの変更はなく、DAWは未検証。
 
 [フィードバックディレイ](../../../../examples/sdk/effects-host/README.md#ja)は導入済みrc.5のDelayを使い、125 msで50%を戻す。末尾4周期を測定。PCM24試聴音はオフライン生成。実DAWの処理期限は未検証。
+
+[反復音のブロック処理](../../../../examples/sdk/effects-host/README.md#ja)で512フレーム未満の端数を次回に引き継ぐ。再開時3回のピークは旧記録と一致。実DAWでの処理期限は未保証。

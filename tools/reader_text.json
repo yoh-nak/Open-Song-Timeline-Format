@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例43d23aaceで反復音が44.1/48 kHzとも従来版とビット一致。48 kHzの5秒分のディレイ単体処理の中央値は3395.9から818.5 µsに短縮。記録試験8件通過。WASAPI無音試験で意図した停止3回のほかに供給間隔36.05 msでキューが1回空になった。": {
+    "en": "Portable DSP rc.5 example 43d23aace matched per-frame feedback bitwise at 44.1/48 kHz. At 48 kHz the median for five seconds of delay fell from 3395.9 to 818.5 µs. Eight trace tests passed. Silent WASAPI had three forced empty queues and one unforced after 36.05 ms.",
+    "ja": "Portable DSP rc.5の例43d23aaceで反復音が44.1/48 kHzとも従来版とビット一致。48 kHzの5秒分のディレイ単体処理の中央値は3395.9から818.5 µsに短縮。記録試験8件通過。WASAPI無音試験で意図した停止3回のほかに供給間隔36.05 msでキューが1回空になった。",
+    "es": "Portable DSP rc.5, ejemplo 43d23aace, coincidió bit a bit a 44,1 y 48 kHz. A 48 kHz la mediana para cinco segundos de retardo bajó de 3395,9 a 818,5 µs. Pasaron ocho pruebas. WASAPI en silencio registró tres vaciados forzados y otro tras 36,05 ms.",
+    "zh": "Portable DSP rc.5 示例 43d23aace 在 44.1/48 kHz 与旧版逐位一致。48 kHz 五秒延迟处理耗时中位数从 3395.9 降至 818.5 µs。八项测试通过。WASAPI 静音测试中除三次强制暂停外，另一次供给间隔为 36.05 ms，队列为空。"
+  },
+  "[Batched feedback](../examples/sdk/effects-host/README.md#en) retains partial 512-frame batches across callbacks. Three resume peaks matched the earlier recording. No DAW deadline guarantee.": {
+    "en": "[Batched feedback](../examples/sdk/effects-host/README.md#en) retains partial 512-frame batches across callbacks. Three resume peaks matched the earlier recording. No DAW deadline guarantee.",
+    "ja": "[反復音のブロック処理](../examples/sdk/effects-host/README.md#ja)で512フレーム未満の端数を次回に引き継ぐ。再開時3回のピークは旧記録と一致。実DAWでの処理期限は未保証。",
+    "es": "[Realimentación por bloques](../examples/sdk/effects-host/README.md#es) conserva lotes parciales de 512 cuadros. Los tres picos al reanudar coincidieron con el registro anterior. Sin garantía de plazos en DAW.",
+    "zh": "[分块反馈](../examples/sdk/effects-host/README.md#zh)保留不足 512 帧的部分。三次恢复峰值与旧记录一致。未保证 DAW 处理时限。"
+  },
   "見逃した同音再発音3件を候補選択と時刻推定の段階に分けて調べ、別の区間で再検出を検証する。": {
     "en": "Trace the three missed repeated starts to candidate selection or timing and test recovery on other passages.",
     "ja": "見逃した同音再発音3件を候補選択と時刻推定の段階に分けて調べ、別の区間で再検出を検証する。",
