@@ -96,6 +96,8 @@ def take(folder, part):
 
 
 def blind(root, seed, *, cases=None, reader=take, controls=frozenset()):
+    # Only the original default trial uses an alias for the lower stem.
+    legacy = cases is None
     rng = random.Random(seed)
     cases = list(cases) if cases is not None else [
         ("extended", "lead"), ("compact", "lead"),
@@ -135,7 +137,7 @@ def blind(root, seed, *, cases=None, reader=take, controls=frozenset()):
             out.setparams((1, 2, 48000, 0, "NONE", "NONE"))
             out.writeframes(clips[0]+bytes(48000)+clips[1])
         digest = hashlib.sha256((folder / name).read_bytes()).hexdigest()
-        key.append(dict(file=name, wavSha256=digest, profile=profile if part != "lower" else "compact-wide",
+        key.append(dict(file=name, wavSha256=digest, profile="compact-wide" if legacy and part == "lower" else profile,
                         part=part, order=modes, rms=target,
                         pcmSha256=[hashlib.sha256(c).hexdigest() for c in clips]))
         sheet.append(dict(file=name, wavSha256=digest, heardA=None, heardB=None, naturalnessA=None,

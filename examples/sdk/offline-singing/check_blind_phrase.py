@@ -19,6 +19,8 @@ from reuse import previous
 
 
 def check_pack(root, cases=None, *, reader=take, frames=209280):
+    # Only the original default trial uses an alias for the lower stem.
+    legacy = cases is None
     listen = root / "listen"
     key = json.loads((root / "key.json").read_bytes())["pairs"]
     sheet = json.loads((listen / "responses.json").read_bytes())
@@ -44,7 +46,7 @@ def check_pack(root, cases=None, *, reader=take, frames=209280):
             assert stream.readframes(24000) == bytes(48000)
             b = stream.readframes(frames)
         assert a != b and abs(rms(samples(a))-rms(samples(b))) < 1
-        profile = "extended" if row["part"] == "lower" else row["profile"]
+        profile = "extended" if legacy and row["part"] == "lower" else row["profile"]
         for pcm, mode, digest in zip((a, b), row["order"], row["pcmSha256"], strict=True):
             assert hashlib.sha256(pcm).hexdigest() == digest
             raw = reader(root / f"{profile}-{mode}", row["part"])
