@@ -177,6 +177,8 @@ void compare_feedback(unsigned hz) {
                 hz,length,serial[5],batched[5]);
 }
 
+enum class Stage { chain, gainOnly, delayOnly, meterOnly, packetMeter };
+
 struct Session {
     unsigned rate, length;
     std::vector<float> audio, reference, dry;
@@ -239,6 +241,7 @@ struct Session {
         }
     }
     // No device access, wait, logging, allocation or state preparation here.
+    template<Stage stage=Stage::chain>
     bool process(unsigned frames, Packet& packet, bool omit=false) noexcept {
         constexpr unsigned widths[]{1,7,64,127,257,512};
         if (!frames || frames>length-pos) return false;
@@ -248,25 +251,35 @@ struct Session {
         const auto end=pos+frames;
         while (pos<end) {
             const unsigned n=std::min(end-pos,widths[cursor++%6]);
-            GainRampEvent local[4]{};
-            unsigned count=0;
-            for (auto e:events) {
-                if (e.frame_offset<pos || e.frame_offset>=pos+n || (omit && e.frame_offset==31)) continue;
-                e.frame_offset-=pos;
-                local[count++]=e;
-            }
             float* block=audio.data()+2*pos;
-            if (!gain.process(block,n,2,local,count)) return false;
-            if (feedback) {
-                if (!loop.process(block,n)) return false;
-            } else if (lag) {
-                std::copy_n(block,2*n,wet.data());
-                if (!echo.process(wet.data(),n)) return false;
-                for (unsigned i=0;i<2*n;++i) block[i]=.5f*block[i]+.5f*wet[i];
+            if constexpr (stage!=Stage::meterOnly && stage!=Stage::delayOnly) {
+                GainRampEvent local[4]{};
+                unsigned count=0;
+                for (auto e:events) {
+                    if (e.frame_offset<pos || e.frame_offset>=pos+n || (omit && e.frame_offset==31)) continue;
+                    e.frame_offset-=pos;
+                    local[count++]=e;
+                }
+                if (!gain.process(block,n,2,local,count)) return false;
             }
-            if (!meter.push(block,n)) return false;
+            if constexpr (stage!=Stage::meterOnly && stage!=Stage::gainOnly) {
+                if (feedback) {
+                    if (!loop.process(block,n)) return false;
+                } else if (lag) {
+                    std::copy_n(block,2*n,wet.data());
+                    if (!echo.process(wet.data(),n)) return false;
+                    for (unsigned i=0;i<2*n;++i) block[i]=.5f*block[i]+.5f*wet[i];
+                }
+            }
+            if constexpr (stage==Stage::chain || stage==Stage::meterOnly) {
+                if (!meter.push(block,n)) return false;
+            }
             pos+=n;
             ++packet.parts;
+        }
+        if constexpr (stage==Stage::gainOnly || stage==Stage::delayOnly) return true;
+        if constexpr (stage==Stage::packetMeter) {
+            if (!meter.push(audio.data()+2*packet.start,frames)) return false;
         }
         auto live=meter.read_live();
         if (!live) return false;
@@ -305,6 +318,55 @@ struct Session {
                meter.read_range().range_lu==oracle.read_range().range_lu;
     }
 };
+
+// Offline replay only. Retain the packet boundaries from a validated trace,
+// rotating the stage order to balance cache and scheduling effects.
+template<Stage stage>
+void measure(Session& s, const std::vector<unsigned>& sizes, unsigned trial, const char* name) {
+    s.prepare();
+    if constexpr (stage==Stage::delayOnly) s.audio=s.dry;
+    if constexpr (stage==Stage::meterOnly) s.audio=s.reference;
+    ULONG64 first=0,last=0;
+    REQUIRE(QueryThreadCycleTime(GetCurrentThread(),&first));
+    const auto start=Clock::now();
+    for (auto n:sizes) REQUIRE(s.process<stage>(n,s.packets[s.used++]));
+    const auto stop=Clock::now();
+    REQUIRE(QueryThreadCycleTime(GetCurrentThread(),&last) && last>first);
+    REQUIRE(s.pos==s.length);
+    if constexpr (stage==Stage::gainOnly) REQUIRE(s.audio==s.dry);
+    else if constexpr (stage==Stage::delayOnly) REQUIRE(s.audio==s.reference);
+    else REQUIRE(s.verify());
+    if (trial) {
+        const auto us=std::chrono::duration<double,std::micro>(stop-start).count();
+        std::printf("%u,%s,%u,%u,%u,%u,%.3f,%llu\n",
+                    trial,name,s.rate,s.length,s.used,s.cursor,us,last-first);
+    }
+}
+
+void stages() {
+    unsigned hz=0;
+    REQUIRE(std::scanf("%u",&hz)==1 && (hz==44100 || hz==48000));
+    Session s(hz,true,true,30);
+    std::vector<unsigned> sizes;
+    unsigned n=0,total=0;
+    while (std::scanf("%u",&n)==1) {
+        REQUIRE(n && n<=s.length-total && sizes.size()<s.packets.size());
+        sizes.push_back(n);
+        total+=n;
+    }
+    REQUIRE(std::feof(stdin) && total==s.length);
+    using Run=void (*)(Session&,const std::vector<unsigned>&,unsigned,const char*);
+    constexpr Run runs[]{measure<Stage::gainOnly>,measure<Stage::delayOnly>,
+                         measure<Stage::meterOnly>,measure<Stage::chain>,measure<Stage::packetMeter>};
+    constexpr const char* names[]{"gain","delay","meter","chain","packet_meter"};
+    std::puts("trial,stage,hz,frames,packets,blocks,elapsed_us,cycles");
+    for (unsigned trial=0;trial<=5;++trial) {
+        for (unsigned i=0;i<5;++i) {
+            const auto k=(trial+i)%5;
+            runs[k](s,sizes,trial,names[k]);
+        }
+    }
+}
 
 void replay(unsigned hz) {
     Session s(hz);
@@ -594,6 +656,7 @@ void device(unsigned stalls, bool advance, bool feedback, bool buffered, bool pr
 int main(int argc,char** argv) try {
     if (argc==1) { compare_feedback(44100); compare_feedback(48000); replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); check_advance(44100); check_advance(48000); check_feedback(44100); check_feedback(48000); return 0; }
     REQUIRE(argc==2);
+    if (std::string_view(argv[1])=="--stages") { stages(); return 0; }
     if (std::string_view(argv[1])=="--listen") { listen(); return 0; }
     const bool delayed=std::string_view(argv[1])=="--delayed";
     const bool repeat=std::string_view(argv[1])=="--repeat";

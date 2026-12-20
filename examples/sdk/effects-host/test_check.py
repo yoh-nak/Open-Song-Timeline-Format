@@ -6,11 +6,29 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from stages import schedule, summarize_stages
 from alternate import captures, compare, write_summary
 from check import summarize, clock_report, cpu_report, read_trace, validate_trace
 
 
 class TraceTest(unittest.TestCase):
+    def test_stage_replay(self):
+        folder = Path(__file__).parent
+        for name, expected in (("cpu", 336582024), ("cpu-buffered", 340236928)):
+            spec = schedule(folder/(name+".csv"))
+            rows = read_trace(folder/(name+"-stages.csv"))
+            result = summarize_stages(rows, *spec)
+            self.assertEqual(result["meter"][1], expected)
+            with self.assertRaises(ValueError):
+                summarize_stages(rows[:-1], *spec)
+            for key, value in (("trial", "0"), ("stage", "gain"), ("packets", "1"),
+                               ("blocks", "1"), ("hz", "44100"), ("frames", "1"),
+                               ("elapsed_us", "nan"), ("cycles", "0")):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    summarize_stages([dict(rows[0], **{key: value}), *rows[1:]], *spec)
+        with self.assertRaises(ValueError):
+            summarize_stages(rows, *schedule(folder/"cpu.csv"))
+
     def test_cpu_traces(self):
         for name, count, late, peak, typical in (
                 ("cpu.csv", 2973, 0, 595066, 156006),

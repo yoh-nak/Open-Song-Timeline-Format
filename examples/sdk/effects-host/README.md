@@ -31,6 +31,8 @@ Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無
 
 CPU診断は --cpu（3周期）と --cpu-buffered（6周期）で各30秒。DSPの経過時間を測る区間のすぐ外側で、処理スレッドのカーネル時間とユーザー時間の合計、サイクル数を読む。照会の負荷は取得と返却の時間に含まれ、通常の交互試験とは分ける。CPU時間は100 ns単位だが、今回の最小の正の差は15.625 msだった。差がゼロでもCPUは動いている。60 ms設定で10 msを超えた2件は同じ480フレームの中央値139111サイクルを上回った。サイクル数を時間に換算したり、経過時間との差をOSの待機時間とみなしたりはできない。
 
+処理別の測定は前のCPU診断からパケット長を順に読み、同じ30秒の音源とゲイン変更をオフラインで再生成する。ゲインには原音、ディレイにはゲイン適用後、メーターには反復音を含む波形を渡す。chain は全段、packet_meter は全段のうちメーター入力だけをパケット単位にまとめる。どちらもパケット末で履歴を読む。準備と照合を除き、予備実行後に順番を変えて5回測った中央値を示す。全サンプルとメーター履歴を照合した。各段の測定は独立しており、経過時間は加算できない。メーターのサイクル数が最も多く、まとめ処理の短縮効果は再現しなかった。実機の待ち時間や処理期限は再現しない。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -57,6 +59,8 @@ For three pairs, start a new host for each 30 s input, alternating three and six
 In the alternating set alone, empty counts totaled 15 at 30 ms and zero at 60 ms. DSP exceeded packet duration once per setting. The larger buffer does not guarantee deadlines.
 
 Use --cpu (three periods) and --cpu-buffered (six) for separate 30 s diagnostics. Sample thread kernel plus user time and cycles just outside the DSP wall timer. Queries add overhead to acquisition and release, so keep these runs separate from alternating trials. CPU units are 100 ns but the smallest positive delta observed was 15.625 ms. Zero deltas can accompany CPU work. Both 60 ms overruns exceeded the 480-frame median of 139111 cycles. Do not convert cycles to time or infer OS wait by subtraction.
+
+Offline replay uses the packet sizes from each CPU trace and regenerates the same 30 s signal and automation. Gain receives dry input, delay receives gained audio, and the meter receives the feedback mix. Both full chains read live history at packet ends. Only packet_meter groups meter input by packet. Medians cover five rotations after warm-up, excluding preparation and verification of samples and meter history. Independent elapsed times are not additive. Meter cycles dominated. Grouping did not consistently save time. Device waits and deadlines are outside this replay.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -85,6 +89,8 @@ En la serie alternada se observaron 15 colas vacías con 30 ms y ninguna con 60 
 
 Use --cpu (tres periodos) y --cpu-buffered (seis) durante 30 s por separado. Se miden tiempo de núcleo más usuario y ciclos del hilo justo fuera del intervalo DSP. Las consultas afectan a la adquisición y devolución. No mezcle con la serie alternada. La unidad es 100 ns pero el menor incremento positivo fue 15,625 ms. Un cero no descarta trabajo. Con 60 ms los dos excesos superaron la mediana de 139111 ciclos para 480 cuadros. No convierta ciclos a tiempo ni deduzca la espera del sistema por resta.
 
+La prueba sin conexión regenera 30 s con la automatización y los tamaños de paquete de cada registro. La ganancia recibe el original, el retardo la señal con ganancia y el medidor la mezcla con ecos. Ambas cadenas leen el historial al final del paquete. Solo packet_meter agrupa la entrada del medidor. Se muestran medianas de cinco rotaciones tras el calentamiento, sin preparación ni verificación de muestras e historial. Los tiempos independientes no se suman. El medidor consumió más ciclos. Agrupar no redujo el tiempo de forma consistente. No se reproducen esperas ni plazos del dispositivo.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -111,6 +117,18 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 仅统计交替测试，30 ms 下队列为空共 15 次，60 ms 下为零。两种设置下 DSP 耗时各有一次超过包时长。较大缓冲区也不能保证处理时限。
 
 --cpu（三周期）与 --cpu-buffered（六周期）各诊断 30 秒。在 DSP 计时区间外紧邻两端读取线程内核与用户时间之和及周期数。查询开销计入获取与归还，不能与交替测试混合。CPU 时间单位为 100 ns，但实测最小正增量为 15.625 ms。增量为零仍可能执行了计算。60 ms 设置下两次超时的周期数均高于 480 帧的中位数 139111。不能把周期换算为时间，也不能相减推算系统等待时间。
+
+离线重放按 CPU 记录中的包长重新生成 30 秒信号和自动化。增益接收原声，延迟接收增益处理后的信号，表头接收含回声的混音。两条完整链均在包末读取历史，仅 packet_meter 按包合并表头输入。预热后轮换顺序测量五次，取中位数，排除准备和采样及历史核对时间。各项独立耗时不能相加。表头周期数最高，合并输入未能稳定缩短时间。不重现设备等待和处理时限。
+
+[stages.py](stages.py) · 48 kHz · 1,440,000 frames · median ms / million cycles
+
+| Stage | [cpu-stages.csv](cpu-stages.csv) | [cpu-buffered-stages.csv](cpu-buffered-stages.csv) | [cpu-buffered-repeat-stages.csv](cpu-buffered-repeat-stages.csv) |
+|---|---:|---:|---:|
+| gain | 1.486 / 4.644 | 1.409 / 4.513 | 1.279 / 4.248 |
+| delay | 9.485 / 15.613 | 4.753 / 15.612 | 9.580 / 16.564 |
+| meter | 195.840 / 336.582 | 147.886 / 340.237 | 203.709 / 337.844 |
+| chain | 167.429 / 362.146 | 167.623 / 356.316 | 249.245 / 353.663 |
+| packet_meter | 190.701 / 355.897 | 168.063 / 358.884 | 155.427 / 353.947 |
 
 [GetThreadTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getthreadtimes) · [QueryThreadCycleTime](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-querythreadcycletime)
 
@@ -226,5 +244,10 @@ python -B alternate.py --check alternating
 ./host.exe --cpu-buffered > profile6.csv
 python -B check.py --cpu profile3.csv
 python -B check.py --cpu profile6.csv
+python -B stages.py ./host.exe cpu.csv new-stages.csv
+python -B stages.py ./host.exe cpu-buffered.csv new-buffered-stages.csv
+python -B stages.py --check cpu.csv cpu-stages.csv
+python -B stages.py --check cpu-buffered.csv cpu-buffered-stages.csv
+python -B stages.py --check cpu-buffered.csv cpu-buffered-repeat-stages.csv
 python -B test_check.py
 ```
