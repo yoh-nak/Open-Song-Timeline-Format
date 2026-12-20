@@ -4,6 +4,10 @@
 
 <!-- measured-log:begin -->
 
+## 2026-12-20 OSTFPの操作別判定と復元を公開SDKで照合
+
+Windows x64でSDK 1.1.27の公開wheel・npmと、公開ソースから作ったPackage C ABI 1を隔離実行した。プリセットの欠落・不一致・供給後の再検査、異常レンダー7件、WAVの再オープン・Undoが一致した。同じ保存状態を参照CLAPに適用し、静的ゲイン6フレームの一致と不正状態の拒否を確認した。Portable DSPのオフライン処理は保存済みPCM16の30,000フレームと一致した。SDK 1.0の安定9操作の存在と旧OSTFPの原本保持を確認した。編集とリアルタイム実行は操作固有の検証が残る。次は同じ受入ZIPを他の独立ホストで再実行し、自動化付きネイティブ出力を照合する。 [ホスト向け判定と再現手順](SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in)
+
 ## 2026-12-20 · develop · OSTF Toolsの拍グループごとのコード指定
 
 [scoped-generation-v3](../examples/sdk/scoped-generation/README.md#group-chords) はTools revision 1の参照例。5/4から7/8へ進むF・Dm・B♭で既存のコードを保持した。WindowsでSDK 1.1.26のTypeScriptビルドとPythonの11試験が通過。新規3選択×2シードでJavaScript側の再計算と一致し、B案を適用してUndoで元のバイト列を復元。v2への暗黙の切り替えやグループ途中の変更を拒否した。実DAWと音声は未検証。次は通常拍子との混在を追加し、PYTHONPATH=sdk/python/src で python examples/sdk/scoped-generation/test_scoped.py を再実行する。

@@ -955,6 +955,8 @@ The C, Python and TypeScript opening reports expose verifiedExternalAssets when 
 
 The Plugin API native restore preview binds an observed renderer to a reviewed OSTFP, selected active device and saved state identity. If the project records a namespace, the observation must match it. A separate host check establishes version compatibility and actual state restoration. [Native restore preflight](SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in)
 
+The SDK 1.1.27 acceptance replay checks operation status and diagnostic locations across Python, JavaScript and Package C. Receiver matching, native state application, static output verification and retained-WAV replay have separate evidence.
+
 Portable DSP provides a C++17 streaming spectrum analyzer for one channel with 1024 samples per window and a 256-sample hop. Host timing and multichannel synchronization remain unverified.
 
 The C++17 spectral profile tracks mean and maximum power per bin and compares bands across selected passages. Noise removal and automatic classification remain outside this measurement.
@@ -3818,5 +3820,11 @@ Portable DSP offline_reverb.hpp supports offline 48 kHz Hall and Reverse Reverb,
 [Standalone C++17 source](../../../../sdk/instrument-dsp/README.md) adds optional INSTRUMENT_KEYS_FAST_SINE and a [minimal host example](../../../../sdk/instrument-dsp/minimal_host.cpp). [Windows evidence](../sdk/instrument-dsp/FAST_SINE.ja.md) covers 12 continuous render comparisons and muted WASAPI shared output. Deadline misses remain. No DAW or other OS qualification. The SDK export surface and format diagrams are unchanged because the switch only changes internal oscillator arithmetic.
 
 Portable DSP 2026.12.20-rc.1 adds offline Room and Plate in both directions through ReverbPlan.space. Rebuild C++ clients. The installed reverb-consumer checks reflection timing and v1 replay. No real-time host tests.
+
+## 2026-12-20 · Instrument DSP KeysState 1
+
+[State exchange and playback evidence](../sdk/instrument-dsp/STATE_TRANSFER.ja.md) covers the standalone C++17 Keys 0.26.0-rc.1 source only. Identity and state readback precede activation. [Independent consumer](../../../../sdk/instrument-dsp/restore_consumer.cpp) and [writer](../../../../sdk/instrument-dsp/save_host.cpp) use distinct local adapters. The fixture validates offline output, not arbitrary native plug-in state or DAW support. Windows shared audio overruns remain. No OSTF schema or TypeScript/Python API change. Existing SDK diagrams still describe the same exported surfaces.
+
+[Keys 0.26.0-rc.1 public verification](../../../releases/receipts/Keys-0.26.0-rc.1.json) covers the independent Windows x64 source consumer, offline audio equivalence and rejection controls. Real-time deadline guarantees and commercial DAW coverage remain open.
 
 Portable DSP C ABI 1 offline-reverb-v1 replays six 48 kHz plans from 641dae018. The separate C++ gain and meter probes do not guarantee deadlines. Fixed selection and live history use portable-dsp.loudness/1 at 44100 and 48000 Hz.

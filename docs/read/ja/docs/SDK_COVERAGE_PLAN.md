@@ -955,6 +955,8 @@ C、Python、TypeScriptの開封結果は、許可した素材のバイト列が
 
 Plugin APIの復元プレビューは、観測したレンダラーを照合済みのOSTFP、選択中の有効なデバイス、保存状態の識別情報と結び付けます。保存された名前空間があれば観測値との一致を要求します。版の互換性と復元結果はホストが別途検証します。 [ネイティブ復元の事前判定](SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in)
 
+SDK 1.1.27の受入再現は、Python・JavaScript・Package Cで操作の状態と診断位置を照合します。受け側の照合、ネイティブ状態の適用、静的出力の検証、代替WAVの再現はそれぞれ証拠を分けます。
+
 Portable DSPのC++17スペクトル解析器は1チャンネルの連続音声を1024サンプルの窓で256サンプルごとに解析する。ホスト上の処理時間と多チャンネル同期は未検証。
 
 C++17のSpectralProfileで周波数ごとの平均と最大パワーを記録し、選択区間の帯域差を測れる。ノイズの自動判別と除去は対象外。
@@ -3816,5 +3818,11 @@ Portable DSPのoffline_reverb.hppは48 kHzの通常リバーブとReverse Reverb
 [独立した C++17 ソース](../../../../sdk/instrument-dsp/README.md) では INSTRUMENT_KEYS_FAST_SINE と次の例を追加しました。 [最小ホスト例](../../../../sdk/instrument-dsp/minimal_host.cpp). [Windows の検証結果](../sdk/instrument-dsp/FAST_SINE.ja.md) は連続再生12条件と消音 WASAPI 共有出力で確認。期限超過が残り、他 OS・DAW は未確認。内部発振器だけの変更で既存 API と図は同じです。
 
 Portable DSP 2026.12.20-rc.1のReverbPlan.spaceでRoomとPlateを通常と逆方向に選択できる。C++アプリの再ビルドが必要。reverb-consumerで反射時刻とv1設定の復元を確認した。オフライン専用で実ホスト試験は未実施。
+
+## 2026-12-20 · Instrument DSP KeysState 1
+
+[状態交換と再生の検証記録](../sdk/instrument-dsp/STATE_TRANSFER.ja.md) の対象はC++17のスタンドアロンKeys 0.26.0-rc.1のソースです。有効化の前に識別情報と状態の読み戻しを照合します。 [独立コンシューマー](../../../../sdk/instrument-dsp/restore_consumer.cpp) そして、 [writer](../../../../sdk/instrument-dsp/save_host.cpp) には別々のローカルアダプターを使います。この試験はオフライン出力を検証します。任意のネイティブ状態とDAW対応は対象外です。Windowsの共有音声では処理期限超過が残っています。OSTFスキーマとTypeScript・Python APIに変更はなく、既存図は同じ公開範囲を示します。
+
+[Keys 0.26.0-rc.1の公開検証](../../../releases/receipts/Keys-0.26.0-rc.1.json) は、Windows x64の独立ソースコンシューマー、オフライン音声の一致、拒否対照を検証しています。リアルタイム期限の保証と商用DAWでの確認は今後の課題です。
 
 Portable DSP C ABI 1のoffline-reverb-v1で641dae018の48 kHzプラン6件を再現した。別途検証したC++ゲインとメーターは処理期限を保証しない。固定区間とライブ履歴はportable-dsp.loudness/1の44100 Hzと48000 Hzで検証した。

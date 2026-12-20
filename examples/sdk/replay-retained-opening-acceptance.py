@@ -67,6 +67,51 @@ def compare_opening(name, report, expected):
         raise ValueError(f"The verified Score overview is missing for {name}.")
 
 
+def compare_handoff_opening(original, peer, project_path, preset_path, native_consumer, expected):
+    """Replay the same reviewed project before and after the user supplies its preset."""
+    preset = preset_path.read_bytes()
+    wrong_path = preset_path.with_name("incorrect-preset.bin")
+    wrong_path.write_bytes(bytes([preset[0] ^ 1]) + preset[1:])
+    pin = identity(original)["sha256"]
+    cases = {}
+    for case, supplied in (("missing", None), ("mismatch", wrong_path), ("recovered", preset_path)):
+        reference = expected[case]
+        script_operations = dict(reference["operations"])
+        if case == "recovered":
+            script_operations["read"] = {"status": "ready", "reason": "bounded-edition-read"}
+        assets = {"required-preset": supplied.read_bytes()} if supplied is not None else None
+        script = preflight_edition_ostfp(original, LIMITS, external_assets=assets, include_score_overview=True,
+                                        expected_archive_sha256=pin)
+        if script != peer[case]:
+            raise ValueError(f"Python and JavaScript disagree on {case}.")
+        if script["operations"] != script_operations:
+            raise ValueError(f"Script SDK operation evidence differs on {case}.")
+        evidence = {key: script[key] for key in ("originalIdentity", "operations", "findings")}
+        if native_consumer is not None:
+            args = [native_consumer, project_path, "--opening", "--expected-archive-sha256", pin, "--external-assets"]
+            if supplied is not None:
+                args += ["required-preset", supplied]
+            native = json.loads(subprocess.check_output(args, cwd=native_consumer.parent, timeout=30))
+            # C reports bounded package inspection. Script SDKs can additionally validate edition companions.
+            if native["operations"] != reference["operations"]:
+                raise ValueError(f"Package C operation evidence differs on {case}.")
+            for key in ("originalIdentity", "scoreOverview"):
+                if native[key] != script[key]:
+                    raise ValueError(f"Package C {key} differs on {case}.")
+            if native.get("verifiedExternalAssets", []) != script.get("verifiedExternalAssets", []):
+                raise ValueError(f"Package C external asset evidence differs on {case}.")
+            if native["findings"] != script["findings"]:
+                raise ValueError(f"Package C diagnostics differ on {case}.")
+            evidence["packageCRead"] = native["operations"]["read"]
+        if case == "recovered":
+            evidence["verifiedExternalAssets"] = script["verifiedExternalAssets"]
+        elif [{key: value for key, value in finding.items() if key != "cause"}
+              for finding in script["findings"]] != expected[case]["findings"]:
+            raise ValueError(f"The opening diagnostic changed on {case}.")
+        cases[case] = evidence
+    return cases
+
+
 def compare_native_restore(original, preset, javascript_sdk, project_path, preset_path):
     from ostf_sdk import inspect_edition_ostfp
     from ostf_sdk.plugin import assess_ostfp_native_restore
@@ -126,6 +171,25 @@ def check_existing_output(root, project, preset, receipt):
     return outcome["code"]
 
 
+def describe_restore_stages(reports):
+    # These are observations of the SDK preflight, scoped to the reviewed archive and device.
+    match_status = {"apply-and-verify-native-state": "matched", "renderer-unavailable": "blocked",
+                    "archive-review-required": "not-run"}
+    return {
+        case: {
+            "targetId": report["deviceId"],
+            "scope": {"archiveIdentity": report["archiveIdentity"], "channelId": report["channelId"]},
+            "savedState": ({"status": "verified", "identity": report["savedState"]} if "savedState" in report
+                           else {"status": "not-run"}),
+            "receiverMatch": {"status": match_status[report["reason"]], "reason": report["reason"]},
+            "apply": {"status": "not-run", "next": report["reason"]},
+            "verifyAfterApply": {"status": "not-run", "next": "verify-state-readback-or-audition"},
+            "findings": report["findings"],
+        }
+        for case, report in reports.items()
+    }
+
+
 def replay(source, pin, javascript_sdk, native_consumer=None, *, check_native_restore=False):
     source_identity, files, expected = load_bundle(source, pin)
     preset = files[PRESET]
@@ -166,6 +230,9 @@ def replay(source, pin, javascript_sdk, native_consumer=None, *, check_native_re
                 if native["scoreOverview"] != report["scoreOverview"] or candidate_path.read_bytes() != package:
                     raise ValueError(f"Native opening changed the project or Score identity for {name}.")
 
+        opening = (compare_handoff_opening(original, peer, project_path, preset_path, native_consumer,
+                   json.loads(files["expected-opening.json"])["crossLanguage"]["cases"])
+                   if check_native_restore else None)
         restore = (compare_native_restore(original, preset, javascript_sdk, project_path, preset_path)
                    if check_native_restore else None)
         output_protection = (check_existing_output(root, project_path, preset_path,
@@ -182,7 +249,9 @@ def replay(source, pin, javascript_sdk, native_consumer=None, *, check_native_re
     return {"pythonSdkVersion": SDK_VERSION, "bundle": source_identity,
             "readers": ["Python", "JavaScript", *(["Package C"] if native_consumer is not None else [])],
             "retainedRenderCases": list(expected), "playbackRecovery": playback,
-            **({"nativeRestorePreflight": restore, "existingOutput": output_protection} if restore is not None else {})}
+            **({"handoffOpening": opening, "nativeRestorePreflight": restore,
+                "stateRestore": describe_restore_stages(restore),
+                "existingOutput": output_protection} if restore is not None else {})}
 
 
 def main():
@@ -192,7 +261,7 @@ def main():
     parser.add_argument("--javascript-sdk", type=Path, default=HERE / "../../sdk/typescript/dist/index.js")
     parser.add_argument("--native-consumer", type=Path, help="Optional check_ostfp_package_c executable")
     parser.add_argument("--check-native-restore", action="store_true",
-                        help="Also check the develop Plugin API against the same verified archive.")
+                        help="Also compare operation evidence and the Plugin API restore preflight.")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run the playback acceptance check without Python optimization.")

@@ -10,7 +10,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [3701–3723](PROGRESS-038.md) | 2026-12-20 | 2026-12-20 · develop · OSTF Toolsの拍グループごとのコード指定 |
+| [3701–3724](PROGRESS-038.md) | 2026-12-20 | 2026-12-20 OSTFPの操作別判定と復元を公開SDKで照合 |
 | [3601–3700](PROGRESS-037.md) | 2026-12-19 – 2026-12-20 | 2026-12-20 · mano から「あの」への声帯音源と音量 |
 | [3501–3600](PROGRESS-036.md) | 2026-12-17 – 2026-12-19 | 「かさ」と「かざ」の短い子音 |
 | [3401–3500](PROGRESS-035.md) | — | Use the reviewed OSTFP identity before reading retained delivery files |

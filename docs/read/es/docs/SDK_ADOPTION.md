@@ -293,6 +293,10 @@ python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
 ```
 
+`handoffOpening` registra el preset ausente, incorrecto y verificado para un mismo archivo. `operations` conserva el estado y el motivo por operación, y `packageCRead` conserva la decisión de lectura de Package C. Los diagnósticos mantienen el código, el ID y la ubicación. Cuando Package C devuelve `edition-companion-validation-required`, valida los mismos bytes, límites y recursos verificados con el SDK de scripts antes de actualizar la decisión de lectura.
+
+`stateRestore` separa la verificación de bytes guardados, la coincidencia del receptor, la aplicación y la verificación posterior. Para aplicar el estado nativo se requiere un adaptador del host. Tras aplicarlo, el host relee el estado o mide la señal pertinente. Un WAV conservado y verificado respalda la ruta de audición revisada. La edición y el procesamiento en tiempo real tienen requisitos propios.
+
 <a id="check-native-restore-before-loading-a-plug-in"></a>
 ### Comprobar la restauración nativa antes de cargar un complemento
 

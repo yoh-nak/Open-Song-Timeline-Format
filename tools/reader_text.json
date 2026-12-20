@@ -1,4 +1,64 @@
 {
+  "2026-12-20 · Instrument DSP KeysState 1": {
+    "en": "2026-12-20 · Instrument DSP KeysState 1",
+    "ja": "2026-12-20 · Instrument DSP KeysState 1",
+    "es": "2026-12-20 · Instrument DSP KeysState 1",
+    "zh": "2026-12-20 · Instrument DSP KeysState 1"
+  },
+  "Independent consumer": {
+    "en": "Independent consumer",
+    "ja": "独立コンシューマー",
+    "es": "Consumidor independiente",
+    "zh": "独立使用方"
+  },
+  "Keys 0.26.0-rc.1 public verification": {
+    "en": "Keys 0.26.0-rc.1 public verification",
+    "ja": "Keys 0.26.0-rc.1の公開検証",
+    "es": "Verificación pública de Keys 0.26.0-rc.1",
+    "zh": "Keys 0.26.0-rc.1 公开验证"
+  },
+  "State exchange and playback evidence": {
+    "en": "State exchange and playback evidence",
+    "ja": "状態交換と再生の検証記録",
+    "es": "Verificación del intercambio de estado y la reproducción",
+    "zh": "状态交换与播放验证记录"
+  },
+  "covers the independent Windows x64 source consumer, offline audio equivalence and rejection controls. Real-time deadline guarantees and commercial DAW coverage remain open.": {
+    "en": "covers the independent Windows x64 source consumer, offline audio equivalence and rejection controls. Real-time deadline guarantees and commercial DAW coverage remain open.",
+    "ja": "は、Windows x64の独立ソースコンシューマー、オフライン音声の一致、拒否対照を検証しています。リアルタイム期限の保証と商用DAWでの確認は今後の課題です。",
+    "es": "cubre el consumidor independiente desde código fuente en Windows x64, la equivalencia de audio sin conexión y los controles de rechazo. Quedan pendientes las garantías de tiempo real y las pruebas en DAW comerciales.",
+    "zh": "涵盖 Windows x64 独立源码使用方、离线音频一致性和拒绝对照。实时期限保证与商用 DAW 验证仍待完成。"
+  },
+  "covers the standalone C++17 Keys 0.26.0-rc.1 source only. Identity and state readback precede activation.": {
+    "en": "covers the standalone C++17 Keys 0.26.0-rc.1 source only. Identity and state readback precede activation.",
+    "ja": "の対象はC++17のスタンドアロンKeys 0.26.0-rc.1のソースです。有効化の前に識別情報と状態の読み戻しを照合します。",
+    "es": "cubre el código fuente autónomo de Keys 0.26.0-rc.1 para C++17. La identidad y la relectura del estado preceden a la activación.",
+    "zh": "范围为独立 C++17 Keys 0.26.0-rc.1 源码。激活前核验标识和状态回读。"
+  },
+  "use distinct local adapters. The fixture validates offline output, not arbitrary native plug-in state or DAW support. Windows shared audio overruns remain. No OSTF schema or TypeScript/Python API change. Existing SDK diagrams still describe the same exported surfaces.": {
+    "en": "use distinct local adapters. The fixture validates offline output, not arbitrary native plug-in state or DAW support. Windows shared audio overruns remain. No OSTF schema or TypeScript/Python API change. Existing SDK diagrams still describe the same exported surfaces.",
+    "ja": "には別々のローカルアダプターを使います。この試験はオフライン出力を検証します。任意のネイティブ状態とDAW対応は対象外です。Windowsの共有音声では処理期限超過が残っています。OSTFスキーマとTypeScript・Python APIに変更はなく、既存図は同じ公開範囲を示します。",
+    "es": "usan adaptadores locales distintos. El caso valida la salida sin conexión. Los estados arbitrarios de complementos nativos y la compatibilidad con DAW quedan fuera del alcance. Persisten desbordamientos del audio compartido en Windows. El esquema OSTF y las API de TypeScript y Python conservan el mismo alcance ilustrado.",
+    "zh": "使用不同的本地适配器。此用例验证离线输出。任意原生插件状态及 DAW 支持超出范围。Windows 共享音频仍有超时。OSTF 架构与 TypeScript、Python API 未变，现有示意图继续描述同一公开范围。"
+  },
+  "The SDK 1.1.27 acceptance replay checks operation status and diagnostic locations across Python, JavaScript and Package C. Receiver matching, native state application, static output verification and retained-WAV replay have separate evidence.": {
+    "en": "The SDK 1.1.27 acceptance replay checks operation status and diagnostic locations across Python, JavaScript and Package C. Receiver matching, native state application, static output verification and retained-WAV replay have separate evidence.",
+    "ja": "SDK 1.1.27の受入再現は、Python・JavaScript・Package Cで操作の状態と診断位置を照合します。受け側の照合、ネイティブ状態の適用、静的出力の検証、代替WAVの再現はそれぞれ証拠を分けます。",
+    "es": "La prueba de SDK 1.1.27 coteja estados por operación y ubicaciones de diagnóstico en Python, JavaScript y Package C. La coincidencia del receptor, la aplicación nativa, la verificación de salida estática y la reproducción del WAV conservado tienen pruebas separadas.",
+    "zh": "SDK 1.1.27 的验收复现核对 Python、JavaScript 和 Package C 的逐项状态与诊断位置。接收端匹配、原生状态应用、静态输出验证和保留 WAV 复现各有独立证据。"
+  },
+  "The acceptance replay's `handoffOpening` records missing, mismatched and verified presets against one archive identity. `operations` retains each Script SDK status and reason, `packageCRead` retains the narrower C read decision, and the findings preserve the diagnostic code, target ID and location. When Package C returns `edition-companion-validation-required`, validate the same bytes, limits and verified assets with the Script SDK before promoting the read decision.": {
+    "en": "The acceptance replay's `handoffOpening` records missing, mismatched and verified presets against one archive identity. `operations` retains each Script SDK status and reason, `packageCRead` retains the narrower C read decision, and the findings preserve the diagnostic code, target ID and location. When Package C returns `edition-companion-validation-required`, validate the same bytes, limits and verified assets with the Script SDK before promoting the read decision.",
+    "ja": "`handoffOpening` は同じアーカイブの識別情報を使い、プリセットの欠落・不一致・照合成功を記録します。`operations` はScript SDKの操作別の状態と理由を、`packageCRead` はPackage Cの読込判定を保持します。診断コード、対象ID、位置も保持します。Package Cが `edition-companion-validation-required` を返した場合は、同じバイト列、上限、照合済み素材をScript SDKで検証してから読込判定を更新します。",
+    "es": "`handoffOpening` registra el preset ausente, incorrecto y verificado para un mismo archivo. `operations` conserva el estado y el motivo por operación, y `packageCRead` conserva la decisión de lectura de Package C. Los diagnósticos mantienen el código, el ID y la ubicación. Cuando Package C devuelve `edition-companion-validation-required`, valida los mismos bytes, límites y recursos verificados con el SDK de scripts antes de actualizar la decisión de lectura.",
+    "zh": "`handoffOpening` 使用同一个归档标识记录预设缺失、不匹配和核验成功。`operations` 保留脚本 SDK 的逐项状态和原因，`packageCRead` 保留 Package C 的读取结论。诊断保留代码、目标 ID 和位置。如果 Package C 返回 `edition-companion-validation-required`，先用脚本 SDK 验证相同字节、限制与已核验素材，再更新读取结论。"
+  },
+  "The replay's `stateRestore` separates verification of saved bytes, receiver matching, host application and verification after application. Applying native state requires a host adapter. After applying it, the host verifies state readback or measures the relevant signal. A verified retained WAV establishes the reviewed audition route. Editing and real-time processing retain their own requirements.": {
+    "en": "The replay's `stateRestore` separates verification of saved bytes, receiver matching, host application and verification after application. Applying native state requires a host adapter. After applying it, the host verifies state readback or measures the relevant signal. A verified retained WAV establishes the reviewed audition route. Editing and real-time processing retain their own requirements.",
+    "ja": "再現結果の `stateRestore` は、保存バイトの照合、受け側との一致、ホストによる適用、適用後の検証を分けます。ネイティブ状態の適用にはホストアダプターが必要です。適用後は、状態の読み戻しや対象信号の測定で検証します。検証済みの代替WAVは審査した試聴経路を裏付けます。編集やリアルタイム処理にはそれぞれ固有の確認条件があります。",
+    "es": "`stateRestore` separa la verificación de bytes guardados, la coincidencia del receptor, la aplicación y la verificación posterior. Para aplicar el estado nativo se requiere un adaptador del host. Tras aplicarlo, el host relee el estado o mide la señal pertinente. Un WAV conservado y verificado respalda la ruta de audición revisada. La edición y el procesamiento en tiempo real tienen requisitos propios.",
+    "zh": "`stateRestore` 分别记录保存字节核验、接收端匹配、宿主应用和应用后验证。应用原生状态需要宿主适配器。应用后由宿主回读状态或测量相应信号。已核验的备用 WAV 可用于经审查的试听路径。编辑与实时处理仍各自有独立条件。"
+  },
   "承認後にaeb999e4eからPortable DSP 2026.12.20-rc.3をプレリリース公開した。Windowsで公開ZIPを検証し、リバーブのC試験18件と関連試験6件が通過した。ライブメーターの単体測定で81920回中56回がブロックの再生時間を超えた。実DAWは未検証。": {
     "en": "Portable DSP 2026.12.20-rc.3 was published from aeb999e4e after approval. Windows verified the public ZIP, 18 C reverb checks and six related checks. The standalone live meter exceeded the interval in 56 of 81920 calls. No DAW qualification.",
     "ja": "承認後にaeb999e4eからPortable DSP 2026.12.20-rc.3をプレリリース公開した。Windowsで公開ZIPを検証し、リバーブのC試験18件と関連試験6件が通過した。ライブメーターの単体測定で81920回中56回がブロックの再生時間を超えた。実DAWは未検証。",

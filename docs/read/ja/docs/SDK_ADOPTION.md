@@ -293,6 +293,10 @@ python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
 ```
 
+`handoffOpening` は同じアーカイブの識別情報を使い、プリセットの欠落・不一致・照合成功を記録します。`operations` はScript SDKの操作別の状態と理由を、`packageCRead` はPackage Cの読込判定を保持します。診断コード、対象ID、位置も保持します。Package Cが `edition-companion-validation-required` を返した場合は、同じバイト列、上限、照合済み素材をScript SDKで検証してから読込判定を更新します。
+
+再現結果の `stateRestore` は、保存バイトの照合、受け側との一致、ホストによる適用、適用後の検証を分けます。ネイティブ状態の適用にはホストアダプターが必要です。適用後は、状態の読み戻しや対象信号の測定で検証します。検証済みの代替WAVは審査した試聴経路を裏付けます。編集やリアルタイム処理にはそれぞれ固有の確認条件があります。
+
 <a id="check-native-restore-before-loading-a-plug-in"></a>
 ### プラグインを読み込む前に復元条件を確認する
 

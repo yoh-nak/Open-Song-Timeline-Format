@@ -293,6 +293,10 @@ python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
 ```
 
+`handoffOpening` 使用同一个归档标识记录预设缺失、不匹配和核验成功。`operations` 保留脚本 SDK 的逐项状态和原因，`packageCRead` 保留 Package C 的读取结论。诊断保留代码、目标 ID 和位置。如果 Package C 返回 `edition-companion-validation-required`，先用脚本 SDK 验证相同字节、限制与已核验素材，再更新读取结论。
+
+`stateRestore` 分别记录保存字节核验、接收端匹配、宿主应用和应用后验证。应用原生状态需要宿主适配器。应用后由宿主回读状态或测量相应信号。已核验的备用 WAV 可用于经审查的试听路径。编辑与实时处理仍各自有独立条件。
+
 <a id="check-native-restore-before-loading-a-plug-in"></a>
 ### 加载插件前检查原生状态恢复
 

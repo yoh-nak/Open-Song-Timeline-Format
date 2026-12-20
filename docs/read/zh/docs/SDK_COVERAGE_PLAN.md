@@ -955,6 +955,8 @@ On develop at 445b4b950, [the optional preview](../examples/sdk/offline-singing/
 
 Plugin API 的原生恢复预览将观察到的渲染器与已核验的 OSTFP、选中的活动设备和保存状态的标识绑定。如果项目记录了命名空间，则观察结果必须与之匹配。宿主另行检查版本兼容性并验证实际恢复。 [原生状态恢复预检](SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in)
 
+SDK 1.1.27 的验收复现核对 Python、JavaScript 和 Package C 的逐项状态与诊断位置。接收端匹配、原生状态应用、静态输出验证和保留 WAV 复现各有独立证据。
+
 Portable DSP 的 C++17 频谱分析器以 1024 个样本为窗口、256 个样本为步长处理单声道连续音频。尚未验证宿主内的处理时间及多声道同步。
 
 C++17 频谱配置记录各频点平均和最大功率，比较所选片段的频带差异。暂不自动分类或去除噪声。
@@ -3839,5 +3841,11 @@ Portable DSP 的 offline_reverb.hpp 支持离线 48 kHz 普通与反向混响、
 [独立 C++17 源码](../../../../sdk/instrument-dsp/README.md) 新增可选 INSTRUMENT_KEYS_FAST_SINE 及 [最小宿主示例](../../../../sdk/instrument-dsp/minimal_host.cpp). [Windows 验证](../sdk/instrument-dsp/FAST_SINE.ja.md) 覆盖 12 项连续播放比较及静音 WASAPI 共享输出。仍有超时，未验证其他系统或 DAW。接口和图示不变。
 
 Portable DSP 2026.12.20-rc.1 通过 ReverbPlan.space 新增离线正反向 Room 和 Plate。需重新编译 C++ 客户端。reverb-consumer 已验证反射时刻和 v1 恢复。未测试实时宿主。
+
+## 2026-12-20 · Instrument DSP KeysState 1
+
+[状态交换与播放验证记录](../sdk/instrument-dsp/STATE_TRANSFER.ja.md) 范围为独立 C++17 Keys 0.26.0-rc.1 源码。激活前核验标识和状态回读。 [独立使用方](../../../../sdk/instrument-dsp/restore_consumer.cpp) 和 [writer](../../../../sdk/instrument-dsp/save_host.cpp) 使用不同的本地适配器。此用例验证离线输出。任意原生插件状态及 DAW 支持超出范围。Windows 共享音频仍有超时。OSTF 架构与 TypeScript、Python API 未变，现有示意图继续描述同一公开范围。
+
+[Keys 0.26.0-rc.1 公开验证](../../../releases/receipts/Keys-0.26.0-rc.1.json) 涵盖 Windows x64 独立源码使用方、离线音频一致性和拒绝对照。实时期限保证与商用 DAW 验证仍待完成。
 
 Portable DSP C ABI 1 的 offline-reverb-v1 复现了 641dae018 的六个 48 kHz 方案。独立 C++ 增益与响度表测试不保证处理期限。固定区间与实时历史使用 portable-dsp.loudness/1，已验证 44100 和 48000 Hz。

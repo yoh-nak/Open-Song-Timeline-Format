@@ -279,6 +279,10 @@ python examples/sdk/check-sdk-adoption.py comparison.json --source-commit COMMIT
   --capture Linux LINUX_CAPTURE --capture Darwin MACOS_CAPTURE --capture Windows WINDOWS_CAPTURE
 ```
 
+The acceptance replay's `handoffOpening` records missing, mismatched and verified presets against one archive identity. `operations` retains each Script SDK status and reason, `packageCRead` retains the narrower C read decision, and the findings preserve the diagnostic code, target ID and location. When Package C returns `edition-companion-validation-required`, validate the same bytes, limits and verified assets with the Script SDK before promoting the read decision.
+
+The replay's `stateRestore` separates verification of saved bytes, receiver matching, host application and verification after application. Applying native state requires a host adapter. After applying it, the host verifies state readback or measures the relevant signal. A verified retained WAV establishes the reviewed audition route. Editing and real-time processing retain their own requirements.
+
 ### Check native restore before loading a plug-in
 
 Use the Plugin API `assessOstfpNativeRestore` or `assess_ostfp_native_restore` with an inspected OSTFP, its reviewed archive hash, a channel ID, a device ID and the renderer observed by the receiving host. Use `renderer: null` for a completed scan with no match. The result ties the saved state hash and byte length to that device and reports a stable code and request pointer for a refusal.

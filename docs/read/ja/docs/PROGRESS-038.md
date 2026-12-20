@@ -8,9 +8,13 @@
 
 [SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
-[記録一覧](PROGRESS.md) · 3701–3723
+[記録一覧](PROGRESS.md) · 3701–3724
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
+
+## 2026-12-20 OSTFPの操作別判定と復元を公開SDKで照合
+
+Windows x64でSDK 1.1.27の公開wheel・npmと、公開ソースから作ったPackage C ABI 1を隔離実行した。プリセットの欠落・不一致・供給後の再検査、異常レンダー7件、WAVの再オープン・Undoが一致した。同じ保存状態を参照CLAPに適用し、静的ゲイン6フレームの一致と不正状態の拒否を確認した。Portable DSPのオフライン処理は保存済みPCM16の30,000フレームと一致した。SDK 1.0の安定9操作の存在と旧OSTFPの原本保持を確認した。編集とリアルタイム実行は操作固有の検証が残る。次は同じ受入ZIPを他の独立ホストで再実行し、自動化付きネイティブ出力を照合する。 [ホスト向け判定と再現手順](SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in)
 
 ## 2026-12-20 · develop · OSTF Toolsの拍グループごとのコード指定
 

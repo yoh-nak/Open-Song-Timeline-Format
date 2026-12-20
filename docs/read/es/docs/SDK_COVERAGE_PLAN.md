@@ -955,6 +955,8 @@ Los informes de apertura de C, Python y TypeScript devuelven verifiedExternalAss
 
 La vista previa de restauración de la API Plugin vincula el motor observado con un OSTFP revisado, un dispositivo activo seleccionado y la identidad del estado guardado. Si el proyecto guarda un espacio de nombres, la observación debe coincidir. El host comprueba por separado la compatibilidad de versiones y la restauración efectiva. [Comprobación previa a la restauración nativa](SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in)
 
+La prueba de SDK 1.1.27 coteja estados por operación y ubicaciones de diagnóstico en Python, JavaScript y Package C. La coincidencia del receptor, la aplicación nativa, la verificación de salida estática y la reproducción del WAV conservado tienen pruebas separadas.
+
 El analizador C++17 de Portable DSP procesa un canal en ventanas de 1024 muestras con salto de 256. Quedan por verificar los tiempos en el host y la sincronización multicanal.
 
 El perfil espectral C++17 mide potencia media y máxima por celda y compara bandas entre pasajes. No clasifica ni elimina ruido.
@@ -3840,5 +3842,11 @@ Portable DSP offline_reverb.hpp admite Hall y Reverse Reverb sin conexión a 48 
 [Código C++17 independiente](../../../../sdk/instrument-dsp/README.md) añade INSTRUMENT_KEYS_FAST_SINE opcional y un [ejemplo mínimo de host](../../../../sdk/instrument-dsp/minimal_host.cpp). [Pruebas en Windows](../sdk/instrument-dsp/FAST_SINE.ja.md) cubre 12 comparaciones y WASAPI compartido en silencio. Persisten retrasos. Sin pruebas de DAW u otros sistemas. API y diagramas sin cambios.
 
 Portable DSP 2026.12.20-rc.1 añade Room y Plate sin conexión en ambos sentidos mediante ReverbPlan.space. Recompile los clientes C++. reverb-consumer comprueba los reflejos y la restauración v1. Sin pruebas de anfitrión en tiempo real.
+
+## 2026-12-20 · Instrument DSP KeysState 1
+
+[Verificación del intercambio de estado y la reproducción](../sdk/instrument-dsp/STATE_TRANSFER.ja.md) cubre el código fuente autónomo de Keys 0.26.0-rc.1 para C++17. La identidad y la relectura del estado preceden a la activación. [Consumidor independiente](../../../../sdk/instrument-dsp/restore_consumer.cpp) y [writer](../../../../sdk/instrument-dsp/save_host.cpp) usan adaptadores locales distintos. El caso valida la salida sin conexión. Los estados arbitrarios de complementos nativos y la compatibilidad con DAW quedan fuera del alcance. Persisten desbordamientos del audio compartido en Windows. El esquema OSTF y las API de TypeScript y Python conservan el mismo alcance ilustrado.
+
+[Verificación pública de Keys 0.26.0-rc.1](../../../releases/receipts/Keys-0.26.0-rc.1.json) cubre el consumidor independiente desde código fuente en Windows x64, la equivalencia de audio sin conexión y los controles de rechazo. Quedan pendientes las garantías de tiempo real y las pruebas en DAW comerciales.
 
 Portable DSP C ABI 1 offline-reverb-v1 reproduce seis planes de 48 kHz de 641dae018. Las pruebas separadas de ganancia y medidor C++ no garantizan plazos. La selección fija y el historial en vivo usan portable-dsp.loudness/1 a 44100 y 48000 Hz.

@@ -1,4 +1,36 @@
 {
+  "ostfpCapability127": {
+    "sdkVersion": "1.1.27",
+    "sdkSourceCommit": "3c0c143b745afa5e3158a67bd0100c90a3409611",
+    "branch": "develop",
+    "developBase": "cb2da5d02eb81cc319e57d8a9a11278ef5099256",
+    "scope": "OSTF 6.0.0 / OSTFP 2.0 / Package C ABI 1, independent Windows x64 consumer",
+    "reference": "examples/sdk/replay-retained-opening-acceptance.py",
+    "cleanup": {
+      "removed": [
+        "dsp",
+        "source",
+        "install",
+        "npm-cache"
+      ],
+      "logicalBytes": 15038053.0,
+      "files": 774,
+      "driveFreeBefore": 2283466752,
+      "driveFreeAfter": 2297163776
+    },
+    "guide": "docs/SDK_ADOPTION.md#check-native-restore-before-loading-a-plug-in",
+    "verification": "Public wheel and npm, Package C and optional CLAP reference built from the public source ZIP. Three preset cases and seven malformed retained-render cases agreed across readers. The full C acceptance also ran the two-required-assets cases. The approved retained WAV matched on reopen and Undo. Portable DSP matched 30000 retained PCM16 frames. CLAP applied the reviewed state, reproduced six stereo frames with saved static gain and refused the invalid-state control. Nine stable contract operations were present in both installed SDKs, and OSTFP 1.4 original bytes were preserved.",
+    "limits": "Package C still asks for edition companion validation after asset recovery. Edit requires a scoped proposal. Automated native audio and real-time scheduling were not verified. No third-party DAW, release, schema, stable API or ABI change.",
+    "next": "Repeat the same SHA-256-pinned acceptance ZIP using --check-native-restore and --native-consumer in another independent host; then check an automated native render with exact state and signal readback.",
+    "evidenceSha256": {
+      "three-reader-replay.json": "2e9e7a6617a434a4f5fd7ddc4e3d278bfc60da1e99fe34db30f4e4f6091be67d",
+      "package-c-public-check.json": "4fb5c0b516346f0630d9d6af8a369dad3782e85caae5558c0353023f58a60e81",
+      "clap-observed.json": "cf0f9763e06bc935fa0b96afbfcfb1d3bcf6f92900837f725e5bf19529da0369",
+      "clap-static-verified.json": "06f4dcb962ec39775850ae57d04af859a30dd0cd78cdf72dfb878b58c3d95ce5",
+      "portable-offline-observed.json": "37fb9b82e95d4fa0df4cfe837f8bbf3851f23967c7e732ddad6f0417c5001754",
+      "stable-contract-smoke.json": "23a76d94c583cc44e9add9d25e439d59caf71bffafe36bd09642b788391e7da3"
+    }
+  },
   "portableDspReverbC": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "aeb999e4ea9439e2b64c2c60b3364d7f850aa5c8",
