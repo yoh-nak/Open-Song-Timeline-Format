@@ -3113,6 +3113,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and event["symbol"] in ("m", "n"))
         if prior is not None:
             history[3], breath_mix = _carry_breath(prior[3], gap, breath_mix, breath_limit)
+            if (caps.get("gapNasalPower") and gap < RATE*.040
+                    and event["symbol"] in ("m", "n") and event["symbol"] in nasals
+                    and events[ordinal-1]["symbol"] in vowels
+                    and all(p["alphabet"]=="ipa" and p.get("namespace") is None
+                            for p in (events[ordinal-1],event))):
+                # Carry only the gain follower across a brief silence.
+                # Save it before the nasal checkpoint for sample-exact resume.
+                weight = _ease(1-gap/(RATE*.040))
+                history[1] += weight*(prior[1]-history[1])
             if caps.get("restNasalSlide") and nasal_slide:
                 # Persist the incoming offset in the existing slide slot so
                 # a resume at the nasal needs no preceding audio or event.
@@ -6130,6 +6139,8 @@ if __name__ == "__main__":
                         help="retain the central resonance of a short timed vowel")
     parser.add_argument("--brief-overlap", action="store_true",
                         help="shorten vowel overlap when the gate leaves enough voiced cycles")
+    parser.add_argument("--gap-nasal-power", action="store_true",
+                        help="retain vocal level across sub-40 ms rests before m or n")
     parser.add_argument("--upper-no", action="store_true",
                         help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
     parser.add_argument("--upper-o", action="store_true",
@@ -6523,6 +6534,8 @@ if __name__ == "__main__":
         parser.parse_args("--syllable-slide --vowel-blend --vowel-level".split(), namespace=args)
     if args.long_breath and not args.rest_dynamics:
         parser.error("--long-breath requires --rest-dynamics")
+    if args.gap_nasal_power and not (args.glottal and args.rest_dynamics and (args.nasal_m or args.nasal_n)):
+        parser.error("--gap-nasal-power requires --glottal, --rest-dynamics and --nasal-m or --nasal-n")
     if args.rest_dynamics and not args.phrase_dynamics:
         parser.error("--rest-dynamics requires --phrase-dynamics")
     if args.ni_range and not args.ni_balance:
@@ -7779,6 +7792,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"],lookaheadFrames=max(RATE*18//1000,ahead+RATE*9//1000)))
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
+    if args.gap_nasal_power:
+        caps = dict(caps, engineId=caps["engineId"]+"-gapnasalpower/1", gapNasalPower=True)
     if args.upper_no:
         caps = dict(caps, engineId=caps["engineId"]+"-upperno/1", upperNo=True)
     if args.low_no_balance:
