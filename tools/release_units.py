@@ -8,7 +8,7 @@ import tempfile
 
 from package_source import ROOT, committed_sources, sha, write_verified_source_zip
 
-UNITS = {"instrument-dsp", "portable-dsp", "source-separation"}
+UNITS = {"grouped-meter", "instrument-dsp", "portable-dsp", "source-separation"}
 
 
 def check_table(members):

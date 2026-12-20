@@ -1,0 +1,3 @@
+Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Python group spans	Independent source	group_spans v0.1	Windows 11 build 22621	Python 3.12.14 CLI only	Preview	check.py
+JavaScript group spans	Independent source	groupSpans v0.1	Windows 11 build 22621	Node.js 24.19.0 CLI only	Preview	check.mjs
