@@ -47,6 +47,10 @@ def validate(pdf, bars, result):
     expected = request(pdf, bars)
     require(result["request"] == expected and type(result["request"]["page"]) is int
             and type(result["request"]["bars"]) is int, "request")
+    return _validate_cells(bars, result)
+
+
+def _validate_cells(bars, result):
     for key in ("engine", "version"):
         require(type(result[key]) is str and re.fullmatch(r"[A-Za-z0-9._:-]{1,96}", result[key]), key)
     cells = result["cells"]
@@ -73,6 +77,10 @@ def validate(pdf, bars, result):
 def _prepare(pdf, bars, result_bytes, corrections):
     result = parse(result_bytes)
     pending = validate(pdf, bars, result)
+    return _convert(bars, result_bytes, result, pending, corrections)
+
+
+def _convert(bars, result_bytes, result, pending, corrections):
     cells = result["cells"]
     require(type(corrections) is dict and corrections.keys() <= {c["id"] for c in cells}, "corrections")
     notes, rows, state = [], [], {}

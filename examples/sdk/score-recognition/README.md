@@ -61,3 +61,42 @@ Use Poppler pdftoppm 26.11.0 on PATH and the Python dependencies above including
 **Español** · El cambio de márgenes y escala conservó el resultado. Al borrar la nota del cuarto pulso, el tercero sigue siendo un silencio y el cuarto queda sin resolver. Sin la barra central se rechaza la lectura. Solo para este estudio.
 
 **简体中文** · 改变边距和缩放比例后，候选结果仍相同。擦除第四拍的音符后，第三拍仍是休止符，第四拍标为未读。缺少中间小节线时拒绝导入。仅适用于这首两小节练习曲。
+
+## Review 0.2
+
+[Contract](../../../sdk/score-recognition/README.md#located-review-02) · [Replay](replay.py) · [Checks](check_review.py) · [Original PDF](study.pdf) · [Image-only PDF](scan.pdf) · [PNG](study-scan.png)
+
+![Two measures, a rest at beat three and a sharp on the first F / 第3拍に休符、最初のFにシャープがある2小節](study-scan.png)
+
+**日本語**　入力の種別を指定し、元ページの左上を原点とする確認範囲を表示します。候補、確信度、訂正後の値は同じIDで対応します。第2小節と声部が未確定なら、ほかを訂正しても出力できません。連桁や反復が実際にある場合は変換範囲外です。
+
+**English** · Display each box from the top left of the source page. Match choices, confidence and corrections by ID. Unresolved bar 2 and its voice block staging even after other edits. Actual beams and repeats remain unsupported.
+
+**Español** · Las regiones se miden desde la esquina superior izquierda. Cada ID vincula opciones, confianza y correcciones. El segundo compás y su voz deben quedar resueltos. Las barras de unión y repeticiones reales impiden la conversión.
+
+**简体中文** · 以页面左上角为原点显示待确认区域。按 ID 关联候选、置信度与修正值。第二小节及其声部未确定时不能输出。实际存在的连桁和反复记号仍不支持转换。
+
+The CC0 PNG is the original one-bit image extracted from scan.pdf with pypdf. All fixtures are synthetic. From this folder run the following in a byte-preserving shell.
+
+~~~sh
+python check_review.py
+python replay.py scan-png study-scan.png > observed.json
+python ../../../sdk/score-recognition/review.py inspect study-scan.png scan-png 2 observed.json
+~~~
+
+The observation command reads the study family only. It measures geometry and beat patterns. Unclassified structure is left unread. If alignment fails the whole page becomes a search area. Inspect with the host before supplying any edits. Do not reuse the following fixture edits for observed.json.
+
+The checked-in [recognition](review-cases/scan-png.json) and [corrections](review-cases/scan-png.fixes.json) exercise specific mistakes. These replay inputs combine measured positions and note reads with intentionally authored alternatives, structural values and confidence scores. They are not measurements of structural recognition accuracy. Use Python with Pillow, pypdf, ReportLab and Poppler versions above to regenerate in a fresh directory with python replay.py NEW_FOLDER. Replaying the stored JSON directly needs only the checkout and Python.
+
+~~~sh
+python ../../../sdk/score-recognition/review.py inspect study-scan.png scan-png 2 review-cases/scan-png.json
+python ../../../sdk/score-recognition/review.py correct study-scan.png scan-png 2 review-cases/scan-png.json review-cases/scan-png.fixes.json > reviewed.json
+# Only after checking the entire response against the page
+python ../../../sdk/score-recognition/review.py stage study-scan.png scan-png 2 review-cases/scan-png.json review-cases/scan-png.fixes.json reviewed.json > reviewed.ostf
+~~~
+
+~~~text
+8   layout  meter  key  beam  measure  voice  repeat  note    blocked / 保留
+2                             measure  voice                 blocked / 保留
+0                                                            ready / 候補可
+~~~

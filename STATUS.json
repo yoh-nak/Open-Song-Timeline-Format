@@ -1,4 +1,18 @@
 {
+  "locatedReview": {
+    "branch": "develop",
+    "base": "e0269b7da",
+    "profile": "ostf.score-recognition/0.2",
+    "source": "sdk/score-recognition/review.py",
+    "checks": [
+      "python examples/sdk/score-recognition/check_review.py",
+      "python examples/sdk/score-recognition/check_staff.py",
+      "python examples/sdk/score-recognition/verify.py"
+    ],
+    "result": "Windows Python 3.12.14, electronic PDF and simulated PNG/PDF scans, seeded issues 8/2/0, reviewed Core SHA-256 f7ffeb6a4071fdf4f0a18386170921bb8fa051d0840b0658aacefebb15e0cf8d",
+    "limits": "Study layout only. Authored structural hypotheses. No physical scan or independent engine.",
+    "next": "Compare external structural observations using the 0.2 request and inspect CLI"
+  },
   "audioAnalysisExchangeV1": {
     "branch": "develop",
     "verifiedCommit": "9926756d98becb27c443843ae60ea2902e6fb3c2",

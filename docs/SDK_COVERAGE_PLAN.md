@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[Located review 0.2](../sdk/score-recognition/README.md#located-review-02) · Source-tree CLI using the Python SDK, no independent distribution or stable export. Three study inputs verify positional diagnostics, partial edits and stale approval refusal. Structural mistakes are authored fixtures. No general OMR, real scanner, multi-voice or repeat conversion.
+
 [Offline pitch session](../sdk/portable-dsp/README.md#pitch-session-v1) · Separate source-bound analysis, integer-cent curves and render receipts. Two reference hosts reopened six identical WAVs with one engine. Listening acceptance remains open. Existing frame diagrams apply because all positions use the original PCM clock. [Measurements](../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
 
 [Staged arrangement](../examples/sdk/scoped-generation/README.md#staged) is a Python checkout example using Tools revision 1. The selected template, harmony and part chain produces a detached preview. Verified local and simulated AI offers share a record. Existing SDK figures and declarations are unchanged. Staged JS replay, live AI and DAW adoption are open.

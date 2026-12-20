@@ -1,0 +1,125 @@
+"""Source-tree recognition review 0.2. An engine proposes, a host approves."""
+from hashlib import sha256
+import re
+import sys
+
+import bridge
+from bridge import dump, fields, number, parse, read, require
+
+PROFILE = "ostf.score-recognition/0.2"
+SIGNATURES = {"electronic-pdf": b"%PDF-", "scan-pdf": b"%PDF-",
+              "scan-png": b"\x89PNG\r\n\x1a\n"}
+HEADER = {"layout": "single-system", "meter": "4/4", "key": "0"}
+PER_BAR = {"measure": "complete", "voice": "single", "beam": "none", "repeat": "none"}
+
+
+def request(source, kind, bars):
+    require(kind in SIGNATURES and type(source) is bytes and len(source) <= 16 << 20
+            and source.startswith(SIGNATURES[kind]), "source type")
+    require(type(bars) is int and 1 <= bars <= 16, "bars")
+    return dict(profile=PROFILE, sourceType=kind, sha256=sha256(source).hexdigest(),
+                page=1, bars=bars)
+
+
+def structure(bars):
+    yield from HEADER.items()
+    for i in range(1, bars+1):
+        for category, supported in PER_BAR.items():
+            yield f"m{i}.{category}", supported
+
+
+def review(req, raw, fixes=None):
+    result = parse(raw)
+    fields(result, "request engine version cells marks", "result")
+    require(dump(result["request"]) == dump(req), "stale source")
+    bars = req["bars"]
+    bridge._validate_cells(bars, result)
+    marks = result["marks"]
+    expected = dict(structure(bars))
+    require(type(marks) is dict and marks.keys() == expected.keys(), "structural coverage")
+    digest = sha256(raw).hexdigest()
+    edits = {}
+    if fixes is not None:
+        fields(fixes, "resultSha256 edits", "fixes")
+        require(fixes["resultSha256"] == digest, "stale fixes")
+        edits = fixes["edits"]
+    ids = set(marks) | {c["id"] for c in result["cells"]}
+    require(type(edits) is dict and edits.keys() <= ids, "edit IDs")
+    diagnostics, items, events = [], [], {}
+
+    def assess(key, item, supported=None):
+        options = item["choices"]
+        category = key.split(".")[-1] if supported else "event"
+        if supported:
+            fields(item, "page box confidence choices", key)
+            box = item["box"]
+            require(type(item["page"]) is int and item["page"] == 1
+                    and type(box) is list and len(box) == 4 and all(map(number, box))
+                    and box[0] < box[2] and box[1] < box[3]
+                    and number(item["confidence"]), key + ".location")
+            require(type(options) is list and len(options) <= 8
+                    and all(type(x) is str and re.fullmatch(r"[A-Za-z0-9/+.:-]{1,48}", x)
+                            for x in options) and len(set(options)) == len(options), key)
+        value = options[0] if len(options) == 1 else None
+        reason = None
+        if key in edits:
+            value = edits[key]
+            if supported:
+                require(type(value) is str and re.fullmatch(r"[A-Za-z0-9/+.:-]{1,48}", value), key)
+            else:
+                bridge.choice(value, key)
+        elif not options:
+            reason = "unread"
+        elif len(options) > 1:
+            reason = "ambiguous"
+        elif item["confidence"] < .8:
+            reason = "low-confidence"
+        if supported and value is not None and value != supported:
+            reason = "unsupported"
+        location = dict(id=key, category=category, page=item["page"], box=item["box"])
+        items.append(dict(**location, choices=options, confidence=item["confidence"],
+                          effective=value, corrected=key in edits, needsReview=bool(reason)))
+        if reason:
+            diagnostics.append(dict(**location, code=category+"."+reason,
+                                    blocking=True, supported=supported))
+        elif not supported and key in edits:
+            events[key] = value
+
+    for key, supported in expected.items():
+        require(type(marks[key]) is dict and "choices" in marks[key], key)
+        assess(key, marks[key], supported)
+    for cell in result["cells"]:
+        assess(cell["id"], cell)
+    report = dict(request=req, engine=result["engine"], version=result["version"],
+                  resultSha256=digest, items=items, diagnostics=diagnostics,
+                  canStage=not diagnostics, candidate=None)
+    data = None
+    if not diagnostics:
+        pending = [c["id"] for c in result["cells"] if len(c["choices"]) != 1]
+        summary, data = bridge._convert(bars, raw, result, pending, events)
+        report["candidate"] = {k: summary[k] for k in ("rows", "candidateSha256", "bpmDefault", "omitted")}
+    return report, data
+
+
+def main(op, path, kind, bars, *files):
+    require(op in ("request", "inspect", "correct", "stage")
+            and len(files) == ("request", "inspect", "correct", "stage").index(op), "arguments")
+    req = request(read(path, 16 << 20), kind, int(bars))
+    if op == "request":
+        print(dump(req))
+        return
+    report, data = review(req, read(files[0]), parse(read(files[1])) if len(files)>1 else None)
+    if op == "stage":
+        require(data is not None, "blocked review")
+        require(dump(report) == dump(parse(read(files[2]))), "stale approval")
+        sys.stdout.buffer.write(data)
+    else:
+        print(dump(report))
+
+
+if __name__ == "__main__":
+    try:
+        require(len(sys.argv) >= 5, "operation source sourceType bars [result [fixes [approval]]]")
+        main(*sys.argv[1:])
+    except (ValueError, OSError, RecursionError) as exc:
+        sys.exit(str(exc))

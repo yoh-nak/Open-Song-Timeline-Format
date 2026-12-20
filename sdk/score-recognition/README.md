@@ -34,3 +34,36 @@ RESULT contains request (exact echo), engine and version (each 1–96 ASCII lett
 ~~~
 
 Output uses PPQ 480 and a default 120 BPM. Core note IDs equal cell IDs. Reviewed rests consume time without attacks. The report retains spelling and explicit rests. The Core file omits print layout, recognition evidence and Notation. No existing score is edited. No automatic conversion of other rhythms, pickup bars, polyphony, repeat signs or additional pages. Use a different negotiated profile for those cases.
+
+## Located review 0.2
+
+[Source-tree CLI](review.py) · [Reproducible inputs](../../examples/sdk/score-recognition/README.md#review-02)
+
+An opt-in sibling of 0.1. Existing clients keep bridge.py. Use review.py when a host must display uncertain symbols before adopting a Core candidate. No package export, SDK ABI or score schema changes. This tool depends on the checkout and the existing Python SDK.
+
+~~~text
+python review.py request SOURCE TYPE BARS
+python review.py inspect SOURCE TYPE BARS RESULT
+python review.py correct SOURCE TYPE BARS RESULT FIXES
+python review.py stage SOURCE TYPE BARS RESULT FIXES APPROVAL
+~~~
+
+TYPE is electronic-pdf, scan-pdf or scan-png. Declare provenance explicitly. A PDF header alone cannot distinguish scans. The request binds sourceType, original SHA-256, page 1, bars and profile ostf.score-recognition/0.2. The same file with a different type invalidates the review. The engine must decode the source. Same size and JSON limits as 0.1.
+
+RESULT echoes the request and carries engine, version and cells as in 0.1, plus a marks object. Each mandatory mark has page, box, confidence and choices with the same coordinates and ranges as cells. Use [] for unknown, never omit an unlocated measure or voice. Give the best available search area, up to the entire page. Supply four cell placeholders per unresolved measure. Malformed wire data is rejected separately from musical diagnostics. Structural choices are distinct nonempty ASCII tokens of at most 48 characters, up to eight. For example, meter may have ["3/4","4/4"]. The following table specifies all values representable by this converter.
+
+| Mandatory ID | Supported interpretation |
+|---|---|
+| layout | single-system |
+| meter | 4/4 |
+| key | 0 (no signature, written accidentals still apply) |
+| mN.measure | complete |
+| mN.voice | single |
+| mN.beam | none |
+| mN.repeat | none |
+
+N starts at 1. These marks describe one system, a constant meter and key, and per-measure properties. Report changes, partial measures, extra voices, beams and repeats explicitly as unsupported values or unresolved alternatives. Never discard them to obtain output.
+
+inspect and correct return the full items list with original choices, engine confidence, effective value, corrected and needsReview flags. For each blocking issue diagnostics gives id, category, code, page, box and supported value. IDs refer to the original source. The order is layout, meter, key, measure/voice/beam/repeat per bar, then written beats. Empty choices yield unread, alternatives ambiguous, and a single proposal below 0.8 low-confidence. A single unsupported value takes precedence even after editing. This threshold is a review policy for the preview profile, not a calibrated accuracy estimate.
+
+FIXES is {"resultSha256":"<raw RESULT SHA-256>","edits":{"meter":"4/4","m2.voice":"single"}}. Submit the complete cumulative edit set each time. A host may explicitly confirm a low-confidence value. Beat edits use the complete 0.1 event object. Never supply a supported token unless the source warrants it. An unresolved interpretation gives canStage=false and candidate=null even when the command succeeds. Otherwise candidate includes effective ticks, pitch, omissions and the proposed digest. Present the whole response for approval. stage checks that exact response again and writes only the Core bytes. Approval is local host consent, not a signature. The same output limitations as 0.1 apply.

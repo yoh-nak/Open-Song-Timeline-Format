@@ -15,6 +15,13 @@ def recognize(pdf, request):
     page = subprocess.run(["pdftoppm", "-f", "1", "-singlefile", "-gray",
                            "-scale-to", "1920", "-"], input=pdf, stdout=subprocess.PIPE,
                           check=True, timeout=15).stdout
+    cells, _ = read_page(page)
+    result = dict(request=request, engine="staff-grid", version="0.1", cells=cells)
+    bridge.validate(pdf, 2, result)
+    return result
+
+
+def read_page(page):
     layout = locate(page, 2)
     width, height = layout["width"], layout["height"]
     left, middle, right = layout["barlines"]
@@ -59,9 +66,7 @@ def recognize(pdf, request):
             choices.append(dict(kind="rest"))
         cells.append(dict(id=f"m{i//4+1}b{i%4+1}", page=1, box=box,
                           choices=choices, confidence=int(len(choices) == 1)))
-    result = dict(request=request, engine="staff-grid", version="0.1", cells=cells)
-    bridge.validate(pdf, 2, result)
-    return result
+    return cells, layout
 
 
 if __name__ == "__main__":
