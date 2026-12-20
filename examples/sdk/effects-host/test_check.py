@@ -4,13 +4,51 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from check import summarize
+from check import summarize, clock_report
 
 
 class TraceTest(unittest.TestCase):
     def test_recordings(self):
         self.assertEqual(summarize(Path(__file__).with_name("normal.csv")), 1)
         self.assertEqual(summarize(Path(__file__).with_name("delayed.csv"), True), 1)
+
+    def test_clocks(self):
+        self.assertEqual(summarize(Path(__file__).with_name("clock-normal.csv")), 0)
+        path = Path(__file__).with_name("clock-delayed.csv")
+        self.assertEqual(summarize(path, True), 1)
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        freq, _, windows = clock_report(rows, 48000)
+        self.assertEqual(freq, 384000)
+        start, immediate, later = windows[0]
+        self.assertEqual(start, 48000)
+        self.assertEqual(immediate, (138.2144, 2337, 4297.2912))
+        self.assertTrue(4700 < later[2] < 4900)
+        pivot = next(i for i, r in enumerate(rows) if r["forced"] == "1")
+        self.assertIsNone(clock_report(rows[:pivot+2], 48000)[2][0][2])
+        for key, bad in (("clock_hz", "0"), ("clock_hz", "48000"), ("position", "-1"),
+                         ("position", "0"), ("qpc_100ns", "1"), ("position", str(2**64)),
+                         ("qpc_100ns", "")):
+            with self.subTest(key=key, bad=bad):
+                broken = [r.copy() for r in rows]
+                broken[pivot][key] = bad
+                with self.assertRaises(ValueError):
+                    clock_report(broken, 48000)
+        del rows[0]["position"]
+        with self.assertRaises(ValueError):
+            clock_report(rows, 48000)
+
+    def test_clock_units(self):
+        # Synthetic 44.1 kHz input with a non-frame clock and a large origin.
+        base = 2**60
+        rows = [dict(clock_hz="1000000", position=str(base+i*10000),
+                     qpc_100ns=str(base+i*100000), queued="1", start=str(i*441))
+                for i in range(3)]
+        self.assertEqual(clock_report(rows,44100)[1], (20,882,0))
+        rows[-1]["position"] = rows[0]["position"]
+        rows[1]["position"] = rows[0]["position"]
+        with self.assertRaises(ValueError):
+            clock_report(rows,44100)
 
     def test_faults(self):
         with Path(__file__).with_name("delayed.csv").open() as stream:

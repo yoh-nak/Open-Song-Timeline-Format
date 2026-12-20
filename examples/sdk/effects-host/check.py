@@ -6,9 +6,64 @@ from pathlib import Path
 import sys
 
 
+CLOCK_FIELDS = {"clock_hz", "position", "qpc_100ns"}
+
+
+def clock_report(rows, hz):
+    """Return clock intervals, never infer missing samples from padding."""
+    fields = set(rows[0])
+    if fields == {"hz", "capacity", "period_100ns", "start", "frames", "queued",
+                  "parts", "dsp_us", "service_us", "gap_us", "forced"}:
+        return None  # Original traces contain no audio clock.
+    if not CLOCK_FIELDS <= fields:
+        raise ValueError("Incomplete clock columns")
+
+    def counter(row, key):
+        value = row.get(key)
+        if not value or not value.isascii() or not value.isdecimal() or int(value) >= 2**64:
+            raise ValueError(f"Invalid {key}")
+        return int(value)
+
+    freq = counter(rows[0], "clock_hz")
+    if not freq:
+        raise ValueError("Zero clock frequency")
+    positions, stamps = [], []
+    for r in rows:
+        if counter(r, "clock_hz") != freq:
+            raise ValueError("Clock frequency changed")
+        position = counter(r, "position")
+        stamp = counter(r, "qpc_100ns")
+        if positions and (position < positions[-1] or stamp < stamps[-1]):
+            raise ValueError("Clock moved backwards")
+        positions.append(position)
+        stamps.append(stamp)
+    if positions[-1] == positions[0] or stamps[-1] == stamps[0]:
+        raise ValueError("No clock progress")
+
+    def interval(i, j):
+        ticks = stamps[j] - stamps[i]
+        units = positions[j] - positions[i]
+        # Subtract as integers before conversion, including large QPC origins.
+        residual = (ticks*freq - units*10_000_000)*hz / (freq*10_000_000)
+        return ticks/10_000, units*hz/freq, residual
+
+    result = []
+    for i, row in enumerate(rows):
+        if int(row["queued"]) or not i:
+            continue
+        j = next((k for k in range(i+1, len(rows)) if stamps[k]-stamps[i] >= 2_000_000), None)
+        # Keep the pre-gap anchor fixed. A second starvation contaminates the window.
+        later = None if j is None or any(int(r["queued"]) == 0 for r in rows[i+1:j+1]) else interval(i-1,j)
+        result.append((int(row["start"]), interval(i-1,i), later))
+    return freq, interval(0,len(rows)-1), result
+
+
 def summarize(path, delayed=False):
     with Path(path).open(encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        if len(set(reader.fieldnames or [])) != len(reader.fieldnames or []) or any(None in r for r in rows):
+            raise ValueError("Duplicate or extra columns")
     if not rows:
         raise ValueError("No packets")
     hz, capacity, period = (int(rows[0][key]) for key in ("hz", "capacity", "period_100ns"))
@@ -55,6 +110,14 @@ def summarize(path, delayed=False):
     print(f"{path}: {hz} Hz, {pos} frames, {len(rows)} packets, {cursor} DSP blocks, "
           f"p99={sorted(times)[math.ceil(.99*len(times))-1]:.3f} us, max={max(times):.3f} us, "
           f"DSP>packet={late}, service>period={service_late}, service>positive padding={low}, empty={empty}, gaps_us={gaps}, forced={forced}")
+    clocks = clock_report(rows, hz)
+    if clocks is not None:
+        freq, total, windows = clocks
+        print(f"clock={freq} units/s, first-to-last QPC={total[0]:.4f} ms, device={total[1]:.3f} frames")
+        for start, immediate, later in windows:
+            settled = "unavailable" if later is None else f"{later[2]:.3f} frames"
+            print(f"  source={start} QPC={immediate[0]:.4f} ms, device={immediate[1]:.3f} frames, "
+                  f"QPC minus device={immediate[2]:.3f} frames, after >=200 ms={settled}")
     return empty
 
 

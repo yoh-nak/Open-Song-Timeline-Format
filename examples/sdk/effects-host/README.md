@@ -11,12 +11,16 @@
 
 Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無音だけを送ります。通常の5秒分で497パケットを2988ブロックに分けました。DSP時間の99パーセンタイルは407.3 µs、最大は2433.1 µsで、各パケットの再生時間以内でした。一方、前回の供給完了から次の通知を受けるまで約33.05 ms空き、キューが1回空になりました。容量は30 msです。遅延試験では1秒経過後にホスト側で意図的に供給を止め、約134.36 ms後に空のキューを検出しました。通知間隔には待機とOSのスケジューリングが含まれます。原因、欠落フレーム数、聴感、実DAWの処理期限は判定できません。
 
+デバイス時計を追加した別の測定では、通常の500パケットでキューは空になりませんでした。遅延対照では、原音位置48000の直前から次の計測までにQPCが138.2144 ms進み、IAudioClockは2337フレーム進みました。デバイス位置の単位は毎秒384000です。遅延直前を起点に、再開から200 ms以上たった最初の計測で時計差は4798.552フレーム相当でした。途中で再びキューが空になる場合や記録が短い場合は再開後の差を報告しません。差は欠落サンプル数を示すものではありません。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
 This C++17 reference host links the public static library. Frame-based gain events run across repeating 1, 7, 64, 127, 257 and 512 frame blocks clipped at packet ends. Offline replay resets to the start at 44.1/48 kHz and detects an omitted event. Every sample is checked against independently calculated gain. Meter readings are checked against the same SDK processing unsplit packets.
 
 Windows x64, Clang 23.1.6, shared WASAPI at 48 kHz. Only silence reaches the endpoint. The normal five seconds of source audio used 497 packets and 2988 blocks. DSP p99 was 407.3 µs and maximum 2433.1 µs, always within packet duration. The queue was empty once after a 33.05 ms gap between release and the next serviced notification. Capacity was 30 ms. The delayed run intentionally paused supply after one source second and observed empty padding after 134.36 ms. Gaps include waiting and scheduling. These observations cannot identify the cause, missing frames, audible glitches or DAW deadline compliance.
+
+A separate clock run had no empty queue in 500 normal packets. Across the forced gap at source frame 48000, QPC advanced 138.2144 ms while IAudioClock advanced 2337 frames at 384000 clock units/s. Keep the pre-gap anchor and compare again at the first observation at least 200 ms after resuming. The difference was 4798.552 frame equivalents. A second empty queue or insufficient history suppresses that comparison. Clock divergence alone cannot establish missing samples.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -25,12 +29,16 @@ Este anfitrión C++17 enlaza la biblioteca estática publicada. Aplica eventos p
 
 Windows x64, Clang 23.1.6, WASAPI compartido a 48 kHz. Solo se envía silencio. En cinco segundos de audio se procesaron 497 paquetes en 2988 bloques. El percentil 99 fue 407,3 µs y el máximo 2433,1 µs, dentro de la duración del paquete. La cola de 30 ms se vació una vez tras un intervalo de 33,05 ms. Una pausa deliberada tras el primer segundo dejó la cola vacía tras 134,36 ms. El intervalo incluye espera y planificación. No determina la causa, fotogramas perdidos, sonido ni plazos de una DAW.
 
+Otra medición con reloj no registró vacíos en 500 paquetes normales. En la pausa provocada en el fotograma 48000, QPC avanzó 138,2144 ms e IAudioClock avanzó 2337 fotogramas a 384000 unidades por segundo. Desde la misma referencia anterior a la pausa, la primera lectura tras al menos 200 ms de reanudación mostró una diferencia equivalente a 4798,552 fotogramas. Si la cola vuelve a vaciarse o falta historial, se omite esa comparación. La diferencia no permite determinar las muestras perdidas.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
 独立 C++17 宿主链接公开静态库。按帧应用增益事件，依次以 1、7、64、127、257、512 帧分块，在包末截短。离线测试在 44.1/48 kHz 下重置并从头播放，能检测缺失事件。逐样本与独立计算的增益比较。响度读数与同一 SDK 不拆包时的结果比较。
 
 Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音。正常五秒源音频共 497 包、2988 块。DSP 时间第 99 百分位为 407.3 µs，最大 2433.1 µs，均在包时长内。容量 30 ms 的队列在一次 33.05 ms 的供给间隔后为空。延迟对照在一秒后故意暂停供给，134.36 ms 后检测到空队列。间隔包含等待及系统调度，不能判断原因、丢帧数、听感或 DAW 期限。
+
+另一次时钟测量中，正常播放的 500 个包均未出现空队列。在源帧 48000 处人为延迟时，QPC 前进 138.2144 ms，IAudioClock 以每秒 384000 个单位前进了相当于 2337 帧的位置。从暂停前同一时刻算起，恢复至少 200 ms 后的首次测量显示时钟差相当于 4798.552 帧。若队列再次为空或历史不足，则不报告该差值。时钟差不能确定实际丢失的采样数。
 
 [host.cpp](host.cpp) · [check.py](check.py) · [normal.csv](normal.csv) · [delayed.csv](delayed.csv)
 
@@ -40,6 +48,13 @@ ReleaseBuffer            next service
      ├────────────────┤ 33.05 ms normal
      ├──────────────────────────────────────────────────────────────────┤ 134.36 ms delayed
 ```
+
+[clock-normal.csv](clock-normal.csv) · [clock-delayed.csv](clock-delayed.csv)
+
+    QPC frames    = Δqpc_100ns × hz / 10000000
+    device frames = Δposition × hz / clock_hz
+    6634.2912 − 2337 = 4297.2912 frames
+    ≥ 200 ms          4798.552 frames
 
 Windows x64 · LLVM-MinGW · PowerShell 7 · Python 3 · Ninja
 ($env:DSP_SOURCE = extracted Portable DSP root, working directory = examples/sdk/effects-host)
@@ -53,5 +68,6 @@ clang++ -std=c++17 -O2 -static -Iinstall/include host.cpp install/lib/libportabl
 ./host.exe --wasapi > run.csv
 ./host.exe --delayed > control.csv
 python check.py run.csv control.csv
+python check.py clock-normal.csv clock-delayed.csv
 python -B test_check.py
 ```

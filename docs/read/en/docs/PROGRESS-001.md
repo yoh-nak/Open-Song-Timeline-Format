@@ -826,3 +826,5 @@ All 12 Windows audio-analysis onset tests passed. Across six new MusicNet passag
 Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.
 
 Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter history in 497 silent WASAPI packets at 48 kHz. No DSP packet overrun. The 30 ms queue was empty once after a 33.05 ms service gap. The forced control measured 134.36 ms. Cause and lost frames remain unknown.
+
+Effects host 4347b434c used muted 48 kHz WASAPI. All 500 normal packets had positive padding. After the forced gap the clock difference reached 4798.552 frame equivalents at the first observation at least 200 ms after resuming. Four trace tests passed. Missing audio is unverified.
