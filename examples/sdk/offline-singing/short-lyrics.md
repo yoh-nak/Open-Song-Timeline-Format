@@ -18,6 +18,7 @@ python examples/sdk/offline-singing/check_upper_o.py upper-o
 python examples/sdk/offline-singing/check_upper_no.py upper-no
 python examples/sdk/offline-singing/check_wind_path.py wind-path
 python examples/sdk/offline-singing/check_mi_gap.py mi-gap
+python examples/sdk/offline-singing/check_mi_glide.py mi-glide
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -112,7 +113,16 @@ python examples/sdk/offline-singing/check_mi_gap.py mi-gap
 | Extended | 2.00 → 0.33 | 0.48 → 0.04 |
 | Compact | 3.64 → 0.26 | 1.31 → 0.00 |
 
+[mi-glide · こ、mi](check_mi_glide.py) · `--gap-nasal-glide` · requires `--gap-nasal-power --rest-nasal-slide` · `gapNasalGlide=true` · engineId suffix `-gapnasalglide/1`
+
+| F5 → A4 · 125 BPM · 1 tick | /m/ · Δ dB | PCM · Hz · before | PCM · Hz · after |
+|---|---:|---:|---:|
+| Extended | 2.02 → 0.16 | 452 → 451 → 437 | 666 → 556 → 447 |
+| Compact | 1.96 → 0.16 | 452 → 452 → 438 | 666 → 555 → 447 |
+
 ## ja
+
+「はなのこ、mi camino」で1 tickの無音を保ち、/m/ の中で音程を下げる。同じフレーズで母音から /m/・/n/ に移り、休符が20 ms未満、下行幅が4半音超12半音以内の場合に従来の移行を拡張する。ピッチカーブ指定時は対象外。表は連続歌唱とのRMS差の絶対値と、鼻音内の12 ms窓3か所で測った周波数ピーク。`mi-glide/compare.html` に音量を合わせた4組を収録。聴感は未評価。
 
 「ね」から「mi」へ移る主旋律に1 tickの隙間を入れた。表は連続歌唱とのRMS差の絶対値（小数第2位まで）。同じフレーズ内で母音から /m/ または /n/ に移るとき、40 ms未満の休符では直前の声量をゲイン調整に使う。隙間の24サンプルは無音のまま。`mi-gap/compare.html` は隙間ありの同一スコアで補正前後を比べる4組。聴感は未評価。
 
@@ -138,6 +148,8 @@ python examples/sdk/offline-singing/check_mi_gap.py mi-gap
 
 ## en
 
+The lead descends within /m/ after one silent tick. Within a phrase this extends the existing vowel-to-/m/ or /n/ glide for rests under 20 ms and descents greater than four and at most twelve semitones. Authored pitch curves are excluded. The table shows absolute RMS differences from connected singing and spectral peaks in three 12 ms windows. The four matched pairs in `mi-glide/compare.html` have no ratings yet.
+
 A one-tick gap separates Japanese /e/ and Spanish /mi/ in the lead. The table gives absolute RMS differences from connected singing, rounded to two decimals. Within a phrase, rests shorter than 40 ms between a vowel and /m/ or /n/ retain a fading contribution from the previous gain follower. All 24 samples remain silent. The four unrated pairs in `mi-gap/compare.html` use the same gapped score on both sides.
 
 A four-note pattern repeats four times, switching from Japanese to Spanish. The table follows the lead in order and measures the effect of adding the existing `--close-support --short-close-support --front-i` options. A4 after the rest changed less. The lower part was identical. A late pitch edit and singer switch matched fresh renders. The four level-matched pairs in `wind-path/compare.html` have no listener ratings yet.
@@ -162,6 +174,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+La melodía desciende durante /m/ tras un tick de silencio. Dentro de la frase se amplía el deslizamiento de vocal a /m/ o /n/ con pausas menores de 20 ms y descensos de más de cuatro y hasta doce semitonos, sin curvas de tono escritas. La tabla muestra diferencias absolutas de RMS respecto al canto ligado y picos espectrales en tres ventanas de 12 ms. Los cuatro pares de `mi-glide/compare.html` tienen niveles igualados, aún sin valoraciones.
+
 Se añadió un tick de silencio entre /e/ y /mi/ en la melodía. La tabla muestra diferencias absolutas de RMS respecto al canto ligado, con dos decimales. En una misma frase, si la pausa entre una vocal y /m/ o /n/ dura menos de 40 ms, se conserva parte del nivel previo para ajustar la ganancia. Las 24 muestras siguen en silencio. Los cuatro pares de `mi-gap/compare.html` usan la misma pausa, sin valoraciones auditivas.
 
 El motivo de cuatro notas se repite cuatro veces y pasa del japonés al español. La tabla sigue la melodía en orden al activar las opciones existentes `--close-support --short-close-support --front-i`. El cambio fue menor en la4 después del silencio. La voz grave quedó idéntica. La edición de altura y el cambio de cantante coincidieron con las síntesis nuevas. Los cuatro pares de `wind-path/compare.html` tienen niveles igualados y aún no se han evaluado de oído.
@@ -185,6 +199,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+主旋律在一个 tick 的静音后于 /m/ 内下行。同一乐句中，元音到 /m/ 或 /n/ 的停顿短于 20 ms、下行超过 4 个半音且不超过 12 个半音时，扩展原有滑音。指定音高曲线时不启用。表中为相对连唱的 RMS 差值绝对值和三个 12 ms 窗口的频谱峰值。`mi-glide/compare.html` 提供四组音量匹配的对比，尚无听评结果。
 
 在主旋律的日语 /e/ 和西班牙语 /mi/ 之间加入 1 tick 的间隔。表中数字是相对连唱的 RMS 差值绝对值，保留两位小数。在同一乐句内，元音与 /m/ 或 /n/ 之间的停顿短于 40 ms 时，增益控制会部分沿用之前的电平。24 个采样点均保持静音。`mi-gap/compare.html` 中四组对比使用相同的停顿，尚无听评结果。
 
