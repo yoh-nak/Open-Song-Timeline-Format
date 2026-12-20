@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · defc155dd · 下降する「み→の」の鼻音
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の60 msの /n/ で隣接10 ms間の最大音量差が Extended 3.63→2.57 dB、Compact 2.79→2.33 dB。Windows Python 3.12.14で5・8 ms窓、ピーク、前後の波形と低声部、再開位相、2件の音程編集と全体再合成を照合。補正中に分割した33,120フレームも一致。30条件の追加試験では17件に適用。匿名比較4組の聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_long_falling_no.py NEW_DIR` で子音直後の /o/ の音量推移を比較する。
+
 ### 2026-12-21 · develop · 3b882feb0 · 先読み付きの区間試聴
 
 [使用例](../examples/sdk/offline-singing/short-lyrics.md#ja) の checkpoint_excerpt.py は保存済み状態から宣言された先読みと境界をまたぐ音素の終端まで合成し、指定区間だけを元のPCMと照合して保存。Windows Python 3.12.14で2方向×2設定×2声部×3区間を実行。各21,200フレームが全曲と一致し、先読みなしで /n/ 直後を切ると末尾1,430〜1,438フレームから差が出た。単一区間CLI、無効範囲、状態欠落、能力変更拒否、末尾1フレームも確認。聴感・他社DAW未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_checkpoint_excerpt.py slide-mi-down NEW_DIR` を基に /i n o/ の音程移行を比較する。

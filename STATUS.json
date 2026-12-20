@@ -1,4 +1,12 @@
 {
+  "singingLongFallingNo": {
+    "branch": "develop",
+    "verifiedSource": "defc155dd8caa4afe2217fdc38f853123ef69f01",
+    "scope": "examples/sdk/offline-singing/continuous.py --long-falling-no with --falling-no, optional offline-singing/0.2 example.",
+    "verified": "Windows Python 3.12.14 check_long_falling_no.py. Three window sizes per profile, exact surrounding PCM and lower stems, phase replay, two pitch edits resumed at 126720 vs fresh, four matched pairs. Extra 30 release probes, 17 changed. Prior four stems identical with option off. CLI rejection and 33120-frame split at 159360 checked for both profiles.",
+    "limits": "Descending /n/ before /o/ only, 48-90 ms exclusive. No listening evaluation, external DAW or real-time evidence. E: staging against afd3a74f2 because C: full.",
+    "next": "Compare how the sustained /o/ settles after the consonant across upper and lower pitches."
+  },
   "singingCheckpointExcerpt": {
     "branch": "develop",
     "verifiedSource": "3b882feb0e7277344d8dbc0e5bac89792fe281ef",
