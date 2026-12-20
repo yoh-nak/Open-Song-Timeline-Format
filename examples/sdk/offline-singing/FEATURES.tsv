@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 wind-path	Reference example	No SDK export	Windows	Python 3.12.14, no DAW	16 syllables, two profiles and a singer switch, four unrated pairs	check_wind_path.py
 offline-singing/0.2 --upper-no	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	F4 to F5 nasal dip and bend edits, four unrated pairs	check_upper_no.py
 offline-singing/0.2 --upper-o	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	F5 short /o/ in two profiles, four unrated pairs	check_upper_o.py
 offline-singing/0.2 /o/ duration edits	Reference example	No SDK export	Windows	Python 3.12.14, no DAW	Two profiles, timing and pitch reuse checks	check_no_length.py
