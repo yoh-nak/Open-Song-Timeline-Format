@@ -5,7 +5,7 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
-[Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.6 · El ejemplo Python steady-phase/3 acepta tonos estables con decaimiento exponencial. La corrección de +25 cents en un tono sintético de 220 Hz pasó de 6 a 12 de 12 casos. No hubo correcciones erróneas en 96 pruebas con tonos cercanos.
+[Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) · El ejemplo Python steady-phase/3 acepta tonos estables con decaimiento exponencial. La corrección de +25 cents en un tono sintético de 220 Hz pasó de 6 a 12 de 12 casos. No hubo correcciones erróneas en 96 pruebas con tonos cercanos.
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) · El ejemplo Python usa steady-phase/2 para reducir correcciones erróneas. Al mezclar 220 Hz con 218 o 222 Hz, los cambios de una guía correcta bajaron de 30 a 0 en 48 casos.
 

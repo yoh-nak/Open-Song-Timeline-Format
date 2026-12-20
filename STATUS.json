@@ -205,7 +205,9 @@
   "decayGuideRefinement": {
     "version": "2026.12.20-rc.6",
     "branch": "develop",
-    "state": "verified-awaiting-owner-approval",
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6",
+    "publicChecks": "Anonymous ZIP, installed C host, HPSS, both demos, 12 decay and 96 neighbor cases passed. Eight artificially faded VocalSet probes retained the guide.",
     "verifiedCommit": "cff7366ecadda3b1156e1ae7057daf92595be2eb",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.6.json",
     "scope": "Optional steady-phase/3 Python example. No ABI change. Windows x64, Python 3.12.14.",

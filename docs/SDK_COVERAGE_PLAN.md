@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[C ABI usage and outcomes](../sdk/abi/README.md) · [使う場面と得られる結果](../sdk/abi/README.ja.md) · Four languages cover 83 functions. Portable DSP has seven task groups. No export changes.
+
 [C ABI reference](../sdk/abi/README.md) · [C ABIリファレンス](../sdk/abi/README.ja.md) · 83 public declarations across OSTFP, Portable DSP, HPSS and separation. Header coverage only. 各配布版の対応機能は個別に確認してください。
 
 [Portable DSP 2026.12.20-rc.8](../sdk/portable-dsp/README.md#pitch-c-abi) · 283c472ca · [Published preview](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.8), public download and clean installation verified. ABI 1 adds portable_dsp_c_pitch_render for offline mono PCM16. Installed Windows x64 C99 client verified against Python via Node. No SDK Core or file format changes. 原音照合はホスト側。実DAW・聴感は未検証。[Evidence](releases/receipts/portable-dsp-v2026.12.20-rc.8.json)
@@ -18,7 +20,7 @@
 
 [Node pitch rendering](../sdk/portable-dsp/README.md#pitch-node) · Node 24 independently renders pitch-session curves without Python. Existing v1 source-frame diagrams still apply. Windows fixture checks cover 16, 44.1 and 48 kHz. Analysis, listening and native DAW integration remain separate.
 
-[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.6 · The Python example steady-phase/3 accepts stable pitches with exponential decay. Corrections of a +25 cent offset on a synthetic 220 Hz tone rose from 6 to 12 of 12 cases. No false corrections occurred in 96 neighbor tests.
+[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) · The Python example steady-phase/3 accepts stable pitches with exponential decay. Corrections of a +25 cent offset on a synthetic 220 Hz tone rose from 6 to 12 of 12 cases. No false corrections occurred in 96 neighbor tests.
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) · The Python example uses steady-phase/2 to reduce false corrections. With a 220 Hz target and a 218 or 222 Hz neighbor, changes to the correct guide fell from 30 to 0 across 48 cases.
 

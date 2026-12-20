@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 8f48468f9278c0bc9d3f4b0bf25e381b9f7f75ba · C ABIの用途と結果
+
+[ABIリファレンス](../sdk/abi/README.ja.md)の83関数に使う場面と得られる結果を追加。tools/abi_usage.tsv と tools/build_abi_reference.py から生成。WindowsのPython 3.12.14で4言語の表、ページ内リンク、宣言行、更新前とのコード一致を確認。実装変更なし。バイナリ試験と全資料検査は未実施。次回は説明を更新後、`python tools/build_abi_reference.py --write` と `python tools/build_abi_reference.py` を実行。
+
 ### 2026-12-20 · develop · 417efdd1264eb2ce7086083a99d5594fc4c4ecaf · C ABIリファレンス
 
 [公開ヘッダー4本の索引](../sdk/abi/README.ja.md)をGitHubトップと資料一覧に追加。WindowsのPython 3.12.14で4言語の再生成結果、SVG、実行例へのリンク、各83件の宣言行と署名を照合。公開宣言と音声処理に変更はなく、既存の図を継続使用。バイナリ試験は未実施。全体の tools/check_reader_editions.py は楽譜認識のコード差異、履歴件数、翻訳ページ不足など104件で未合格。ヘッダー変更時は `python tools/build_abi_reference.py --write` で更新し、同じコマンドから `--write` を外して確認する。
@@ -28,7 +32,7 @@
 
 [Node単独のピッチ再レンダー](../sdk/portable-dsp/README.md#pitch-node) · develop d4144c657。Windows x64の独立レンダラー2種で3素材、12件のWAVと記録が一致。48件の不一致・不正入力・上書きを拒否した。空の検索パスでもNode単独で6本を再現。試聴と実DAWの検証は未完了。次は実際の試聴回答を収集する。[配布候補と検証記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
 
-[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.6 · Python例の steady-phase/3 は音高が安定したまま減衰する音も補正します。220 Hzの合成音で、+25セントのずれを補正できた条件は12件中6件から12件に増えました。近接音96条件で誤補正はありませんでした。 [cff7366ec の配布候補](releases/receipts/source-separation-v2026.12.20-rc.6.json) は独立Cホストと測定の再現を確認。公開承認待ち。次は実録音の減衰と音高変化を検証。
+[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) · Python例の steady-phase/3 は音高が安定したまま減衰する音も補正します。220 Hzの合成音で、+25セントのずれを補正できた条件は12件中6件から12件に増えました。近接音96条件で誤補正はありませんでした。 [cff7366ec の公開記録](releases/receipts/source-separation-v2026.12.20-rc.6.json) は独立Cホストと測定の再現を確認。公開ZIPからも合成減衰音12条件の補正と近接音96条件の誤補正0件を再現。VocalSetの4例に毎秒9、18 dBの人工減衰を加えた8条件では補正なし。次は自然な減衰と音高変化を検証。
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) · Python例の steady-phase/2 は近接音による誤補正を抑えます。220 Hzに218 Hzまたは222 Hzを重ねた48条件で、正しいガイドを変更した件数が30件から0件に減りました。 [53d6a474e の公開記録](releases/receipts/source-separation-v2026.12.20-rc.5.json) は独立Cホストで検証済み。近接音のJSONは改行をLFに揃えて一致。公開ZIPを再取得し、独立Cホストと近接音48条件の結果を再現。毎秒9 dB減衰する220 Hzの音で、+25セントのずれを0.25秒では補正し、0.5秒と1秒では見送った。次は減衰とうなりを区別する。
 
