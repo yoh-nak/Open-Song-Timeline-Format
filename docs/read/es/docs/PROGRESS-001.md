@@ -862,3 +862,5 @@ El ejemplo 53538717a de Portable DSP rc.5 alternó tres pares de 30 s en WASAPI 
 El ejemplo 205d8d357 de Portable DSP rc.5 midió tiempo y ciclos del hilo en WASAPI silencioso a 48 kHz. Con 60 ms dos paquetes de 480 cuadros tardaron 10,9478 y 13,9539 ms sin cambio del contador de tiempo de CPU. Incremento positivo mínimo de 15,625 ms. Catorce pruebas superadas.
 
 El ejemplo 395bbb1e4 de Portable DSP rc.5 reprodujo dos secuencias de paquetes a 48 kHz sin conexión. Medianas del medidor de 336,6 y 340,2 millones de ciclos frente a 15,6 del retardo. Agrupar no redujo el tiempo de forma estable. Quince pruebas superadas.
+
+El ejemplo 0b631908b de Portable DSP rc.5 midió 30 s de eco sin conexión. La entrada necesitó entre 33 y 37 veces los ciclos de la lectura en tres secuencias. Coincidieron los campos en vivo, la sonoridad integrada y el rango. Dieciséis pruebas superadas.

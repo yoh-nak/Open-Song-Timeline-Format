@@ -3931,3 +3931,5 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 [反馈 CPU 诊断](../../../../examples/sdk/effects-host/README.md#zh)将计数器测量与交替试验分开。未估算系统等待时间，未验证 DAW。
 
 [分段测量](../../../../examples/sdk/effects-host/README.md#zh)轮换五次核对增益波形、反馈与表头历史。离线结果不能验证设备处理时限。
+
+[表头输入与读取](../../../../examples/sdk/effects-host/README.md#zh)采用 44.1 kHz 合成分包与 48 kHz 实测包长。仅离线复制状态，未验证 DAW。

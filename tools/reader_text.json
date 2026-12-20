@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例0b631908bで30秒の反復音をオフライン測定。3条件でメーター入力のサイクル数は独立した読み出しの33～37倍。ライブ値の全項目、最終統合ラウドネスと範囲が一致し、16件通過。": {
+    "en": "Portable DSP rc.5 example 0b631908b measured 30 s feedback offline. Meter input used 33–37 times the cycles of isolated reads across three schedules. All live fields and final integrated loudness and range matched. Sixteen tests passed.",
+    "ja": "Portable DSP rc.5の例0b631908bで30秒の反復音をオフライン測定。3条件でメーター入力のサイクル数は独立した読み出しの33～37倍。ライブ値の全項目、最終統合ラウドネスと範囲が一致し、16件通過。",
+    "es": "El ejemplo 0b631908b de Portable DSP rc.5 midió 30 s de eco sin conexión. La entrada necesitó entre 33 y 37 veces los ciclos de la lectura en tres secuencias. Coincidieron los campos en vivo, la sonoridad integrada y el rango. Dieciséis pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 0b631908b 离线测量 30 秒反馈音频。三种分包下输入周期数为独立读取的 33 至 37 倍。全部实时读数及最终综合响度和范围一致。十六项测试通过。"
+  },
+  "[Meter input and reads](../examples/sdk/effects-host/README.md#en) uses synthetic 44.1 kHz and recorded 48 kHz packet sizes. Prefix copies are offline only. No DAW timing evidence.": {
+    "en": "[Meter input and reads](../examples/sdk/effects-host/README.md#en) uses synthetic 44.1 kHz and recorded 48 kHz packet sizes. Prefix copies are offline only. No DAW timing evidence.",
+    "ja": "[メーター入力と読み出し](../examples/sdk/effects-host/README.md#ja)は44.1 kHzの合成分割と48 kHzの実測分割を使用。状態コピーはオフライン限定。実DAW未検証。",
+    "es": "[Entrada y lectura del medidor](../examples/sdk/effects-host/README.md#es) utiliza paquetes sintéticos a 44,1 kHz y registrados a 48 kHz. Copias solo sin conexión. Sin pruebas en DAW.",
+    "zh": "[表头输入与读取](../examples/sdk/effects-host/README.md#zh)采用 44.1 kHz 合成分包与 48 kHz 实测包长。仅离线复制状态，未验证 DAW。"
+  },
   "別の録音でピアノの持続音の倍音変動と新しい発音を区別できるか検証する。": {
     "en": "Test whether harmonic modulation separates sustained piano notes from new attacks on other recordings.",
     "ja": "別の録音でピアノの持続音の倍音変動と新しい発音を区別できるか検証する。",

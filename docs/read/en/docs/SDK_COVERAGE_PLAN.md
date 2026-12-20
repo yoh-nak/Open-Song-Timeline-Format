@@ -3910,3 +3910,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Feedback CPU diagnostics](../../../../examples/sdk/effects-host/README.md#en) isolate instrumented runs from alternating trials. No OS wait estimate or DAW guarantee.
 
 [Feedback stage replay](../../../../examples/sdk/effects-host/README.md#en) checks gained samples, feedback and meter history over five rotations. Offline results do not establish device deadlines.
+
+[Meter input and reads](../../../../examples/sdk/effects-host/README.md#en) uses synthetic 44.1 kHz and recorded 48 kHz packet sizes. Prefix copies are offline only. No DAW timing evidence.
