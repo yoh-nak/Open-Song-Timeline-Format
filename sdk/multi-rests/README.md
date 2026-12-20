@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.6.0-rc.1
+# OSTF multi-rests 0.7.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -7,7 +7,9 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[和音の移調と音価変更](#chord) · 0.6.0-rc.1 候補。公開 Python SDK 1.1.27 を使う参照例です。上声のミを選んでド・ミ・ソを長2度上げ、小節線を越えて伸ばすと、レ・ファ♯・ラの各音にタイが付きます。下声と後ろの3小節の長休符は保たれます。実DAWでは未検証です。
+[和音に音を追加する](#add-tone) · 0.7.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。小節線をまたぐレにファ♯を重ねると、両方にタイが付きます。声部と表示先の譜表を引き継ぎ、後ろの長休符を保ちます。実DAWでは未検証です。
+
+[和音の移調と音価変更](#chord) · 0.6.0-rc.1。公開 Python SDK 1.1.27 を使う参照例です。上声のミを選んでド・ミ・ソを長2度上げ、小節線を越えて伸ばすと、レ・ファ♯・ラの各音にタイが付きます。下声と後ろの3小節の長休符は保たれます。実DAWでは未検証です。
 
 [Source Tick での小節展開と音符の変更](#change) · 0.5.0-rc.1。単体で指定区間と重なる長休符の小節を展開できます。公開 Python SDK 1.1.27 を使う参照例では、開始位置を保ったまま音高と長さを変更できます。下声の音を伸ばすとタイが付き、後ろの2小節は長休符のままです。実際のDAWでは未検証です。
 
@@ -26,7 +28,9 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Transpose and resize a chord](#chord) · 0.6.0-rc.1 candidate. In the Python SDK 1.1.27 example, select E to raise C–E–G by two semitones and extend it across a barline. D–F♯–A each get a tie. The lower voice and a three-bar rest remain intact. No DAW tested.
+[Add a chord member](#add-tone) · 0.7.0-rc.1 candidate. In the Python SDK 1.1.27 example, add F♯ to a D crossing the barline. Both pitches have ties on the same display staff and in the same voice. The following grouped rest stays intact. No DAW tested.
+
+[Transpose and resize a chord](#chord) · 0.6.0-rc.1. In the Python SDK 1.1.27 example, select E to raise C–E–G by two semitones and extend it across a barline. D–F♯–A each get a tie. The lower voice and a three-bar rest remain intact. No DAW tested.
 
 [Reveal by Source Tick and change a note](#change) · 0.5.0-rc.1. The standalone tool reveals grouped bars in a selection. The Python SDK 1.1.27 example changes pitch and duration at a fixed onset. Extending the lower note adds one tie and leaves two bars grouped. No DAW tested.
 
@@ -45,7 +49,9 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Transportar un acorde y cambiar su duración](#chord) · Candidato 0.6.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, seleccione mi para subir do–mi–sol dos semitonos y prolongar el acorde hasta el compás siguiente. Re, fa♯ y la reciben una ligadura cada uno. Se conservan la voz inferior y el silencio de tres compases. Sin prueba en una DAW.
+[Añadir una nota al acorde](#add-tone) · Candidato 0.7.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al añadir fa♯ a un re que cruza la barra de compás, ambas notas quedan ligadas en la misma voz y pentagrama. Se conserva el silencio de varios compases que sigue. Sin prueba en una DAW.
+
+[Transportar un acorde y cambiar su duración](#chord) · 0.6.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, seleccione mi para subir do–mi–sol dos semitonos y prolongar el acorde hasta el compás siguiente. Re, fa♯ y la reciben una ligadura cada uno. Se conservan la voz inferior y el silencio de tres compases. Sin prueba en una DAW.
 
 [Desplegar por Source Tick y modificar una nota](#change) · 0.5.0-rc.1. La herramienta independiente despliega los compases agrupados que toca la selección. El ejemplo con el SDK de Python 1.1.27 cambia la altura y la duración sin mover el inicio. Al prolongar la voz inferior se añade una ligadura de prolongación y quedan dos compases agrupados. Sin prueba en una DAW.
 
@@ -64,7 +70,9 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[和弦移调与时值调整](#chord) · 0.6.0-rc.1 候选版。Python SDK 1.1.27 示例中，选中 E，将 C–E–G 上移两个半音并延长至下一小节。D、F♯、A 各有一条延音线，低声部和后面的三小节休止符保持不变。尚未在实际 DAW 中测试。
+[向和弦添加音符](#add-tone) · 0.7.0-rc.1 候选版。Python SDK 1.1.27 示例中，给跨小节的 D 加上 F♯，两个音各有一条延音线。新增音沿用原声部及显示谱表，后面的多小节休止符保持不变。尚未在实际 DAW 中测试。
+
+[和弦移调与时值调整](#chord) · 0.6.0-rc.1。Python SDK 1.1.27 示例中，选中 E，将 C–E–G 上移两个半音并延长至下一小节。D、F♯、A 各有一条延音线，低声部和后面的三小节休止符保持不变。尚未在实际 DAW 中测试。
 
 [按 Source Tick 展开小节并修改音符](#change) · 0.5.0-rc.1。独立工具可展开与选区相交的多小节休止符所涵盖的小节。Python SDK 1.1.27 示例可在保持起点的同时更改音高和时值。延长低声部音符后会添加一条延音线，后两个小节仍合并显示。尚未在实际 DAW 中测试。
 
@@ -377,3 +385,45 @@ INVALID_PITCH rejects the entire edit if any result falls outside MIDI 0–127.
 UNCHANGED_NOTE, NOTE_OVERLAP and PLAYBACK_BOUNDARY leave the input untouched.
 In the separate two-bar repeat test, ending at 3840 keeps all three attacks together at 1440 and 5280 on playback. Extending to 4080 fails.
 This is a reference example only. The independent CLI, SDK exports and published OSTF 6.0.0 remain unchanged.
+
+<a id="add-tone"></a>
+## Add one pitch to a note or chord · 0.7.0-rc.1
+
+**stage_chord_add(source: bytes, report: dict, *, voice_id: str, note_id: str, new_note_id: str, pitch: int) -> RestEdit**
+
+Use the optional [Python host example](note_entry.py) with OSTF Python SDK 1.1.27.
+Select an existing Core note by voice and ID. Supply a fresh Core ID and a distinct MIDI pitch from 0 to 127.
+The new note inherits the selected note's onset, full duration, voice and display staff, including cross-staff placement.
+One Core attack can produce several tied fragments. Existing markings stay on their original notes.
+
+~~~py
+from pathlib import Path
+from multi_rests import inspect_rests
+from note_entry import stage_note_change, stage_chord_add, stage_note_delete
+
+def read(data):
+    return inspect_rests(data, origin_tick=0)
+
+src = Path("preview.ostf").read_bytes()
+held = stage_note_change(src, read(src), voice_id="lower-voice", note_id="low",
+                         pitch=50, end_tick_exclusive=12000).after
+pair = stage_chord_add(held, read(held), voice_id="lower-voice", note_id="low",
+                       new_note_id="third", pitch=54)
+assert read(pair.after)["saved"] == read(held)["saved"]
+assert pair.undo(pair.after) == held
+assert stage_note_delete(pair.after, read(pair.after), voice_id="lower-voice",
+                         note_id="third").after == held
+~~~
+
+~~~text
+Source Tick     10080         11520     12000       12960
+new F♯3         F♯3         ~ | F♯3
+held D3         D3          ~ | D3        rest      | [2 bars]
+~~~
+
+Use a fresh report after each edit (STALE_SOURCE). UNKNOWN_VOICE and NOTE_NOT_IN_VOICE identify selection errors.
+INVALID_NOTE_ID, DUPLICATE_NOTE_ID, INVALID_PITCH and DUPLICATE_PITCH reject invalid input.
+CHORD_FULL rejects a ninth note. SDK restrictions on identifiers and rhythm still apply (SdkError).
+UNRELATED_CHANGE rejects edits that rewrite unrelated score data.
+The same single-part, origin-zero scope as [note changes](#change) applies.
+The standalone CLI and published SDK exports are unchanged. D6-113 remains a preview.

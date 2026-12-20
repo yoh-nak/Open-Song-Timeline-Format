@@ -1,4 +1,23 @@
 {
+  "multiRestAdd07": {
+    "branch": "develop",
+    "base": "920b26b64",
+    "unit": "sdk/multi-rests",
+    "version": "0.7.0-rc.1",
+    "scope": "note_entry.py stage_chord_add, optional SDK 1.1.27 host example. D6-113 preview. No SDK export or normative change.",
+    "preflight": {
+      "outputFree": 997040128,
+      "tempFree": 997040128,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py OSTF/MusicXML round trips",
+      "check_edits.py CLI",
+      "check_note_entry.py published 1.1.27 wheel, cross-staff and tied additions, repeats, eight attacks with 16 ties, limits, exact inverse and undo"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
+    "next": "python tools/release_units.py multi-rests 0.7.0-rc.1"
+  },
   "singingHostPlacement": {
     "branch": "develop",
     "verifiedCommit": "e255f3739ef8401e866972993c8684618b120b07",
@@ -70,7 +89,7 @@
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
     "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.6.0-rc.1",
     "followUp": "SDK 1.1.27 eight-note chord, MIDI 48 to 62 by twos, onset 1440, end 1920 to 4320, transpose +12. Eight attacks, 16 ties, three bars grouped. Inverse with regroup and undo both byte-exact.",
-    "next": "Add the eight-note two-barline case to sdk/multi-rests/check_note_entry.py."
+    "completed": "Eight-note two-barline regression added in 0.7.0-rc.1."
   },
   "onsetTransient": {
     "branch": "develop",

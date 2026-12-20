@@ -5,7 +5,8 @@ from pathlib import Path
 import ostf_sdk as sdk
 from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
-from note_entry import stage_note_entry, stage_note_delete, stage_note_change, stage_chord_change
+from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
+                        stage_chord_change, stage_chord_add)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -168,6 +169,47 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: harmony(loop, end_tick_exclusive=4080))
     rejected("STALE_SOURCE", lambda: stage_chord_change(extended.after, read(saved),
              voice_id="voice", note_id="c", semitones=1))
+    def add(data, key, new_id, pitch, voice="voice"):
+        return stage_chord_add(data, read(data), voice_id=voice, note_id=key,
+                               new_note_id=new_id, pitch=pitch)
+
+    crossed = add(grouped, "cross", "partner", 67)
+    written = [e for e in json.loads(crossed.after)["notation"]["events"] if e["kind"] == "note"]
+    assert len(written) == 2 and written[0]["staffId"] == written[1]["staffId"]
+    assert all(e["voiceId"] == "voice" for e in written)
+    assert erase(crossed.after, voice="voice", key="partner").after == grouped
+    pair = add(longer.after, "low", "third", 54, "lower-voice")
+    pair_doc = json.loads(pair.after)
+    assert len([s for s in pair_doc["notation"]["spans"] if s["kind"] == "tie"]) == 2
+    assert dict(id="third", start=10080, duration=1920, pitch=54) in pair_doc["tracks"][1]["clips"][0]["notes"]
+    assert pair.undo(pair.after) == longer.after and pair.redo(longer.after) == pair.after
+    assert erase(pair.after, key="third").after == longer.after
+    assert erase(add(marked, "inserted", "below", 50, "lower-voice").after, key="below").after == marked
+    fourth = add(boundary.after, "e", "seventh", 71)
+    assert played_attacks(json.loads(fourth.after)) == [1440]*4 + [5280]*4 + [13440]
+    assert erase(fourth.after, voice="voice", key="seventh").after == boundary.after
+    rejected("DUPLICATE_NOTE_ID", lambda: add(saved, "e", "bass", 71))
+    rejected("DUPLICATE_PITCH", lambda: add(saved, "e", "again", 60))
+    rejected("INVALID_PITCH", lambda: add(saved, "e", "bad", True))
+    rejected("NOTE_NOT_IN_VOICE", lambda: add(saved, "bass", "bad", 60))
+    rejected("STALE_SOURCE", lambda: stage_chord_add(saved, read(triad), voice_id="voice",
+             note_id="e", new_note_id="seventh", pitch=71))
+
+    # Build to the limit one member at a time, then cross two barlines.
+    one = sdk.stage_notation_melody(6, [sdk.CoreNotePlacement("n0", 1440, 1920, 48)]).copy_bytes()
+    full = sdk.stage_notation_multi_measure_rests(one, [(1, 6)]).copy_bytes()
+    for i in range(1, 8):
+        full = add(full, "n0", f"n{i}", 48 + 2*i).after
+    rejected("CHORD_FULL", lambda: add(full, "n0", "n8", 64))
+    wide = harmony(full, "n4", semitones=12, end_tick_exclusive=4320)
+    data = json.loads(wide.after)
+    assert len(data["tracks"][0]["clips"][0]["notes"]) == 8
+    assert len([s for s in data["notation"]["spans"] if s["kind"] == "tie"]) == 16
+    assert sdk.read_notation_multi_measure_rests(wide.after) == ((3, 6),)
+    assert wide.undo(wide.after) == full
+    assert harmony(wide.after, "n0", semitones=-12, end_tick_exclusive=1920,
+                   regroup=[f"bar:{i}" for i in range(6)]).after == full
+    print("Add: tied pair, marked note, repeated chord, eight attacks, 16 ties and exact inverse passed.")
     print("Chord: three ties, second voice unchanged, exact regroup and undo. Repeat endpoints passed.")
     print("Change: resize, repitch, tie, regroup, protected boundaries and undo passed.")
     print("Delete: tied and repeated notes, chords, two voices, protected dynamics and exact undo passed.")

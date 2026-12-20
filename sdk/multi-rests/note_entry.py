@@ -12,13 +12,17 @@ def _lines(doc):
     return lines
 
 
-def _rebuild(n, lines, opened):
+def _rebuild(n, lines, opened, *, follow_staff=None):
     count = len(n["measures"])
     if len(n["staves"]) == 2:
         defaults = {v["id"]: v["defaultStaffId"] for v in n["voices"]}
         crossed = [e["id"][len("event:"):-2] for e in n["events"]
                    if e["kind"] == "note" and "grace" not in e and e["id"].endswith(":0")
                    and e["staffId"] != defaults[e["voiceId"]]]
+        if follow_staff is not None:
+            anchor_id, new_id = follow_staff
+            if anchor_id in crossed:
+                crossed.append(new_id)
         retained = {note.id for line in lines for note in line}
         crossed = [key for key in crossed if key in retained]
         candidate = sdk.stage_piano_score(count, lines[0], lines[1], crossed, opened)
@@ -179,7 +183,7 @@ def stage_chord_change(source: bytes, report: dict, *, voice_id: str, note_id: s
     return _change(source, report, voice_id, note_id, None, end_tick_exclusive, regroup, True, semitones)
 
 
-def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regroup, chord, semitones):
+def _selected_note(source, report, voice_id, note_id):
     require(sdk.SDK_VERSION == "1.1.27", "UNSUPPORTED_SDK")
     doc, checked = _checked(source, report)
     rows = checked["measures"]
@@ -194,6 +198,39 @@ def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regrou
     line = lines[track]
     note = next((a for a in line if a.id == note_id), None)
     require(note is not None, "NOTE_NOT_IN_VOICE")
+    return checked, n, lines, track, note
+
+
+def stage_chord_add(source: bytes, report: dict, *, voice_id: str, note_id: str,
+                    new_note_id: str, pitch: int) -> RestEdit:
+    """Add a distinct pitch at the selected attack, inheriting its complete tied duration."""
+    _, n, lines, track, anchor = _selected_note(source, report, voice_id, note_id)
+    require(isinstance(new_note_id, str) and new_note_id, "INVALID_NOTE_ID")
+    require(type(pitch) is int and 0 <= pitch <= 127, "INVALID_PITCH")
+    require(all(a.id != new_note_id for line in lines for a in line), "DUPLICATE_NOTE_ID")
+    start, end = anchor.start_tick, anchor.end_tick_exclusive
+    members = [a for a in lines[track] if a.start_tick == start]
+    require(all(a.pitch != pitch for a in members), "DUPLICATE_PITCH")
+    require(len(members) < 8, "CHORD_FULL")
+    lines[track].append(sdk.CoreNotePlacement(new_note_id, start, end, pitch))
+    after = _rebuild(n, lines, source, follow_staff=(note_id, new_note_id))
+
+    # Only the new note and its ties may appear. A newly formed chord also
+    # adds a chordGroup to each written fragment of the original single note.
+    projected = _without_targets(after, track, voice_id, {new_note_id: pitch}, set(), start, end)
+    if len(members) == 1:
+        for event in projected["notation"]["events"]:
+            if (event["voiceId"] == voice_id and event["kind"] == "note" and "grace" not in event
+                    and event["id"].rsplit(":", 1)[0] == "event:" + note_id):
+                require(event.pop("chordGroup", None), "MISSING_CHORD_GROUP")
+    require(projected == json.loads(source), "UNRELATED_CHANGE")
+    return RestEdit(source, after)
+
+
+def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regroup, chord, semitones):
+    checked, n, lines, track, note = _selected_note(source, report, voice_id, note_id)
+    rows = checked["measures"]
+    line = lines[track]
     start, old_end = note.start_tick, note.end_tick_exclusive
     end = old_end if end_tick_exclusive is None else end_tick_exclusive
     if chord:

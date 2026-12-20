@@ -13,3 +13,4 @@ Delete one Core note	Reference example	stage_note_delete, requires OSTF Python S
 Reveal by Source Tick	Independent source	stage_reveal_ticks and edit_rests.py CLI 0.5	Windows x64 build 22621	CPython 3.12.14 isolated CLI, no DAW	Preview	multi-rests/edit_rests.py
 Change pitch or duration	Reference example	stage_note_change 0.5, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
 Transpose or resize a chord	Reference example	stage_chord_change 0.6, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
+Add one chord member	Reference example	stage_chord_add 0.7, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
