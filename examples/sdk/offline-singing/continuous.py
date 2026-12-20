@@ -4153,6 +4153,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         terminal_depth = 0.
         breath_fade = 0.
         close_tail = 0.
+        rest_support = 0.
         if (caps.get("closeTail") and close_support and ending and ordinal+1 == len(events)
                 and symbol in ("i", "u", "ɯ") and curve is None and event.get("namespace") is None
                 and start == swell_start == note["startFrame"] and stop == close_end == note["endFrame"]):
@@ -4237,6 +4238,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                             # pressure of the existing air source inside the gate.
                             medium = _ease((stop-start-.16*RATE)/(.12*RATE))
                             breath_tail += min(.45, air_share)*medium*(1-sustained)
+                        if (caps.get("restCloseTail") and close_support and symbol in ("i","u","ɯ")
+                                and start == note["startFrame"] and stop == close_end):
+                            # Keep the upper vowel resonance through the last pulses,
+                            # with no change to the air source or the gate.
+                            hz_tail = 440*2**((note["midi"]-69)/12)
+                            rest_support = (_ease((hz_tail-440)/90)*_ease((gap-ENTRY_DRY)/(.060*RATE))
+                                          *_ease((stop-start-.16*RATE)/(.10*RATE)))
                         release -= round(breath_tail*max(0, release-RATE*.011))
                     release_seed = _friction_seed(initial_seed, stop-exhale)
         (a, b, c), (d, e, f), (g, h, k) = coefficients(tap_from or source)
@@ -5362,6 +5370,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if close_tail:
                     support_ramp -= close_tail*(support_ramp-.021*RATE)
                 envelope = _ease(min((frame-close_start)/attack_ramp, (close_end-1-frame)/support_ramp))
+                if rest_support and support_ramp > .011*RATE and frame >= close_end-support_ramp:
+                    fast = _ease((close_end-1-frame)/(.011*RATE))
+                    envelope += rest_support*(fast-envelope)
                 if upper_i and frame-close_start < attack_ramp:
                     envelope += front_i*upper_i*(math.sqrt(envelope)-envelope)
                 # Retain the upper resonances as the power follower reacts to F0.
@@ -6581,6 +6592,8 @@ if __name__ == "__main__":
                         help="coordinate high final i/u/ɯ resonance and breath decay")
     parser.add_argument("--smooth-cadence", action="store_true",
                         help="graduate vibrato depth and relax the pitch of the last separate vowel")
+    parser.add_argument("--rest-close-tail", action="store_true",
+                        help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
     parser.add_argument("--breath-tail", action="store_true",
@@ -6774,6 +6787,8 @@ if __name__ == "__main__":
         parser.error("--smooth-cadence is for separate vowels and cannot use --vibrato-join")
     if args.smooth_cadence and not (args.vibrato and args.phrase_dynamics):
         parser.error("--smooth-cadence requires --vibrato and --phrase-dynamics")
+    if args.rest_close_tail and not (args.medium_breath_tail and args.close_support):
+        parser.error("--rest-close-tail requires --medium-breath-tail and --close-support")
     if args.medium_breath_tail and not args.breath_tail:
         parser.error("--medium-breath-tail requires --breath-tail")
     if args.breath_tail and not (args.gradual_release and args.soft_ending):
@@ -7477,6 +7492,9 @@ if __name__ == "__main__":
     if args.medium_breath_tail:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mediumtail/1",
                     mediumBreathTail=True)
+    if args.rest_close_tail:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restclosetail/1",
+                    restCloseTail=True)
     if args.clear_rest_e:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-clearreste3/1", clearRestE=True)
     if args.falling_no:
