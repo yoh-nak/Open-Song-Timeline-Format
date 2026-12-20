@@ -15,6 +15,10 @@ Windows x64、Clang 23.1.6、WASAPI共有出力、48 kHz。デバイスには無
 
 **ステレオエコーの履歴を保って再開する**　--repeat はゲイン変更後の原音と約125 ms前の音を半分ずつ混ぜます。遅延は48 kHzで6000フレーム、44.1 kHzで5513フレームです。末尾に遅延と同じ長さの無音を確保して最後の反射まで比較します。原音の1、2、4秒を越えた最初のパケット境界で供給を止めます。停止中は曲の位置を固定し、再開後もディレイを保持します。実デバイスに送るのは無音だけです。下表は48 kHzの494パケット、2982ブロックの実測です。再開後の遅延音ピークは最初の6000フレームの混合音から原音成分を引いて求めました。各停止の直前を起点に再開から200 ms以上たった時点の時計差を示します。全サンプルと各パケットのメーター履歴は基準と一致しました。オフラインで履歴を消した対照は2レート計6件すべてで差を検出しました。実際に聴こえる復帰や欠落数は未検証です。
 
+**曲が進む場合の再開**　--advance は停止前の状態を保ったまま、ホストが指定した再開フレームの直前まで原音とゲイン変更を処理し、その区間を出力しません。原音全体と変更履歴が必要です。ラウドネスは出力から除いた区間も含む曲全体を測ります。キュー残量やデバイス時計から再開位置は推定しません。停止中の処理は通常のコールバック外で行います。
+
+48 kHzで全240000フレームの波形とメーター履歴が基準に一致しました。うち16800フレームを内部で処理し、223200フレーム分を無音で供給しました。下表の3回のほかにもキューが2回空になりましたが、明示された移動がないため曲の位置は飛ばしていません。44.1/48 kHzで各8件の境界を検査し、区間内のゲイン変更の欠落と履歴の消去を検出しました。聴感とDAWの処理期限は未検証です。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -25,6 +29,10 @@ Windows x64, Clang 23.1.6, shared WASAPI at 48 kHz. Only silence reaches the end
 A separate clock run had no empty queue in 500 normal packets. Across the forced gap at source frame 48000, QPC advanced 138.2144 ms while IAudioClock advanced 2337 frames at 384000 clock units/s. Keep the pre-gap anchor and compare again at the first observation at least 200 ms after resuming. The difference was 4798.552 frame equivalents. A second empty queue or insufficient history suppresses that comparison. Clock divergence alone cannot establish missing samples.
 
 **Resume a stereo echo**　--repeat mixes equal parts of the automated dry signal and its single echo after 6000 frames at 48 kHz or 5513 at 44.1 kHz. Reserve one delay of silence for the final reflection. At the first packet boundary at or after 1, 2 and 4 seconds, pause supply and freeze source time without clearing delay memory. Only silence reaches the endpoint. The table covers 494 packets and 2982 blocks at 48 kHz. Subtract the dry contribution over the first 6000 frames after each stall to measure the wet peak. Each clock difference uses its own pre-stall anchor and the first observation at least 200 ms after resuming. All samples and per-packet meter readings matched. Clearing delay history was detected in six offline controls across both rates. Audible recovery and missing frames remain unverified.
+
+**Resume with advancing source time**　--advance keeps the pre-gap state and silently processes the complete input and gain events up to the exclusive resume frame supplied by the host. This requires retained audio and automation. The meter covers the source including skipped output. Queue depth and device time never set the target. Catch-up runs outside the regular callback.
+
+At 48 kHz the waveform and meter history matched the reference across 240000 frames. The host processed 16800 frames internally and supplied 223200 frames of silence. Two additional empty queues had no explicit source jump. Eight boundary cases per rate at 44.1/48 kHz passed. Controls detected a missing gain step and cleared delay history. Audible recovery and DAW deadlines are unverified.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -37,6 +45,10 @@ Otra medición con reloj no registró vacíos en 500 paquetes normales. En la pa
 
 **Reanudar el eco estéreo**　--repeat mezcla a partes iguales la señal automatizada y su eco tras 6000 fotogramas a 48 kHz o 5513 a 44,1 kHz. Se reserva silencio al final para la última reflexión. Al alcanzar 1, 2 y 4 segundos se pausa el suministro en el siguiente límite de paquete, conservando el tiempo de la fuente y el historial. Solo se envía silencio. La tabla cubre 494 paquetes y 2982 bloques a 48 kHz. Se resta la señal directa durante los primeros 6000 fotogramas tras cada pausa. La diferencia de reloj se mide desde antes de cada pausa hasta al menos 200 ms después de reanudar. Coincidieron muestras y lecturas. Se detectaron seis borrados de historial sin conexión. Sin verificación audible ni recuento de pérdidas.
 
+**Reanudar con avance de la fuente**　--advance conserva el estado y procesa sin salida el audio y los eventos de ganancia hasta el fotograma de reanudación indicado por el anfitrión, sin incluirlo. Se necesitan el audio y la automatización completos. El medidor incluye los intervalos omitidos. La cola y el reloj del dispositivo no determinan el destino. La recuperación ocurre fuera del callback.
+
+A 48 kHz coincidieron las muestras y el historial de 240000 fotogramas. Se procesaron 16800 internamente y se enviaron 223200 en silencio. Dos vaciados adicionales no provocaron saltos. Pasaron ocho casos por frecuencia a 44,1/48 kHz. Se detectaron un cambio omitido y el borrado del retardo. Sin verificación audible ni de plazos en DAW.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -47,6 +59,18 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 另一次时钟测量中，正常播放的 500 个包均未出现空队列。在源帧 48000 处人为延迟时，QPC 前进 138.2144 ms，IAudioClock 以每秒 384000 个单位前进了相当于 2337 帧的位置。从暂停前同一时刻算起，恢复至少 200 ms 后的首次测量显示时钟差相当于 4798.552 帧。若队列再次为空或历史不足，则不报告该差值。时钟差不能确定实际丢失的采样数。
 
 **恢复立体声回声**　--repeat 等量混合自动增益后的原音和延迟音。48 kHz 延迟 6000 帧，44.1 kHz 延迟 5513 帧，末尾预留同样长度的静音。源时间达到 1、2、4 秒后的首个包边界暂停供给，冻结源位置并保留延迟历史。设备仅收到静音。下表为 48 kHz 的 494 包、2982 块实测。每次恢复后前 6000 帧减去干声分量，测得回声峰值。每次从暂停前计算至恢复至少 200 ms 后的首次时钟差。全部采样和逐包读数一致。两个采样率下共六次清空历史的离线对照均检测到差异。未验证听觉恢复和丢帧数。
+
+**源时间继续前进时恢复**　--advance 保留暂停前的状态，在常规回调外处理到宿主指定的恢复帧之前，不输出该区间。需要完整原音与增益事件。响度历史包含跳过的源区间。恢复位置不从队列或设备时钟推算。
+
+48 kHz 下全部 240000 帧波形和响度历史与基准一致。内部处理 16800 帧，向设备提供 223200 帧静音。另两次队列为空时没有明确的跳转指令，未跳过源帧。44.1/48 kHz 各通过八个边界测试，并检测到增益事件缺失和延迟历史清空。未验证听感和 DAW 期限。
+
+[advance.csv](advance.csv) · 48 kHz · 453 packets · 2744 output blocks + 112 catch-up blocks
+
+| Source [first, resume) | Skipped frames | Catch-up (µs) | Wet peak (linear) |
+|---|---:|---:|---:|
+| [48000, 50400) | 2400 | 173.1 | 0.2500 |
+| [96000, 102000) | 6000 | 489.3 | 0.0625 |
+| [192240, 200640) | 8400 | 617.4 | 0.2500 |
 
 [repeat.csv](repeat.csv) · 48 kHz · DSP p99 404.9 µs · max 830.7 µs
 
@@ -87,5 +111,8 @@ python check.py run.csv control.csv
 python check.py clock-normal.csv clock-delayed.csv
 ./host.exe --repeat > echo.csv
 python check.py --repeat echo.csv
+./host.exe --advance > resumed.csv
+python check.py --advance resumed.csv
+python check.py --advance advance.csv
 python -B test_check.py
 ```

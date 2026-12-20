@@ -58,7 +58,7 @@ def clock_report(rows, hz):
     return freq, interval(0,len(rows)-1), result
 
 
-def summarize(path, delayed=False, *, repeat=False):
+def summarize(path, delayed=False, *, repeat=False, advance=False):
     with Path(path).open(encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
@@ -69,8 +69,13 @@ def summarize(path, delayed=False, *, repeat=False):
     hz, capacity, period = (int(rows[0][key]) for key in ("hz", "capacity", "period_100ns"))
     if hz not in (44100, 48000) or min(capacity, period) <= 0:
         raise ValueError("Invalid stream")
-    if delayed and repeat:
+    if sum((delayed, repeat, advance)) > 1:
         raise ValueError("Choose one delay schedule")
+    repeat = repeat or advance
+    recovery = {"skipped", "catchup_parts", "catchup_us"}
+    has_recovery = recovery <= set(rows[0])
+    if (advance or recovery & set(rows[0])) and not has_recovery:
+        raise ValueError("Incomplete recovery evidence")
     schedule = (hz, 2*hz, 4*hz) if repeat else (hz,) if delayed else ()
     echo_fields = {"echo_frames", "resume_wet_peak"}
     if repeat and not (CLOCK_FIELDS | echo_fields) <= set(rows[0]):
@@ -81,17 +86,42 @@ def summarize(path, delayed=False, *, repeat=False):
     pos = cursor = empty = late = service_late = low = 0
     times, gaps, forced = [], [], 0
     widths = (1, 7, 64, 127, 257, 512)
+    def partition(count, index):
+        while count:
+            count -= min(count, widths[index % len(widths)])
+            index += 1
+        return index
+
+    hidden = hidden_parts = 0
+    recoveries = []
     for r in rows:
         if tuple(int(r[k]) for k in ("hz", "capacity", "period_100ns")) != (hz, capacity, period):
             raise ValueError("Stream changed")
         n, queued = int(r["frames"]), int(r["queued"])
+        due = forced < len(schedule) and pos >= schedule[forced]
+        if has_recovery:
+            skipped, parts = int(r["skipped"]), int(r["catchup_parts"])
+            elapsed = float(r["catchup_us"])
+            if not math.isfinite(elapsed) or not 0 <= elapsed <= float(r["gap_us"]):
+                raise ValueError("Invalid catch-up time")
+            if advance and due:
+                count = (hz*(50,125,175)[forced]+500)//1000
+                if skipped != count or pos+skipped >= 5*hz:
+                    raise ValueError("Incorrect source advance")
+                end = partition(skipped, cursor)
+                if end-cursor != parts:
+                    raise ValueError("Incorrect recovery partition")
+                recoveries.append((pos, pos+skipped, elapsed))
+                pos += skipped
+                hidden += skipped
+                hidden_parts += parts
+                cursor = end
+            elif skipped or parts or elapsed:
+                raise ValueError("Unexpected catch-up")
         if int(r["start"]) != pos or not 0 <= queued < capacity or n != min(capacity-queued, 5*hz-pos) or n <= 0:
             raise ValueError("Invalid packet or gap")
-        remaining = n
         first = cursor
-        while remaining:
-            remaining -= min(remaining, widths[cursor % len(widths)])
-            cursor += 1
+        cursor = partition(n, cursor)
         if cursor-first != int(r["parts"]):
             raise ValueError("Partition mismatch")
         pos += n
@@ -101,7 +131,6 @@ def summarize(path, delayed=False, *, repeat=False):
         gap, flag = float(r["gap_us"]), int(r["forced"])
         if not math.isfinite(gap) or gap < 0 or flag not in (0, 1):
             raise ValueError("Invalid service gap")
-        due = forced < len(schedule) and pos-n >= schedule[forced]
         if bool(flag) != due:
             raise ValueError("Unexpected stall position")
         if "echo_frames" in r:
@@ -113,8 +142,12 @@ def summarize(path, delayed=False, *, repeat=False):
                 # Before the first stall gain is unity, then one quarter.
                 # A packet may straddle the gain event. Require the known
                 # pre-event peak only if at least 10 ms of that history remains.
-                expected = .25 if forced == 0 else .0625
+                expected = .25 if forced == 0 or (advance and forced == 2) else .0625
                 history = schedule[forced] - (pos-n-lag)
+                # After a 175 ms skip the entire echo comes from after the
+                # final ramp. A 125 ms skip begins at quarter gain.
+                if advance and forced in (1, 2) and not math.isclose(peak, expected, abs_tol=.0001):
+                    raise ValueError("Wrong gain after source advance")
                 if not .01 < peak <= .25 or pos-n+lag > 5*hz or (
                         history >= hz//100 and (peak < expected-.0001 or
                             (forced != 2 or pos-n <= schedule[forced]+7) and peak > expected+.0001)):
@@ -137,7 +170,11 @@ def summarize(path, delayed=False, *, repeat=False):
         raise ValueError("Unexpected delay marker count")
     if pos != 5*hz:
         raise ValueError("Truncated trace")
-    print(f"{path}: {hz} Hz, {pos} frames, {len(rows)} packets, {cursor} DSP blocks, "
+    if advance:
+        print(f"source={pos}, submitted={pos-hidden}, replayed={hidden}, replay blocks={hidden_parts}")
+        for begin, end, elapsed in recoveries:
+            print(f"  [{begin},{end}) catch-up={elapsed:.3f} us")
+    print(f"{path}: {hz} Hz, {pos-hidden} frames, {len(rows)} packets, {cursor-hidden_parts} DSP blocks, "
           f"p99={sorted(times)[math.ceil(.99*len(times))-1]:.3f} us, max={max(times):.3f} us, "
           f"DSP>packet={late}, service>period={service_late}, service>positive padding={low}, empty={empty}, gaps_us={gaps}, forced={forced}")
     clocks = clock_report(rows, hz)
@@ -154,8 +191,8 @@ def summarize(path, delayed=False, *, repeat=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--repeat":
-        summarize(sys.argv[2], repeat=True)
+    if len(sys.argv) == 3 and sys.argv[1] in ("--repeat", "--advance"):
+        summarize(sys.argv[2], repeat=sys.argv[1]=="--repeat", advance=sys.argv[1]=="--advance")
         sys.exit(0)
     if len(sys.argv) not in (2, 3):
         raise SystemExit("Usage: python check.py normal.csv [delayed.csv]")
