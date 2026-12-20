@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · e3ff9b470 · [Settled pitch release](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. Requires --breath-tail. Linear cents curves only. No SDK API, protocol, checkpoint layout or default output change.
+
 2026-12-21 · 8eb7a3925 · [Morning Sea](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 reference host. Optional --velocity applies velocity_host.py attenuation after matching on all voices. Existing default and SDK API unchanged. Resume the full vowel before cropping.
 
 2026-12-21 · 56342e36d · [Weak vowel recovery](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 host CLI. --recover includes contour matching and limits additional gain by window peaks. Existing modes, SDK API and engine protocol unchanged.

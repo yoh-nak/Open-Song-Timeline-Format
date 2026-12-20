@@ -1,4 +1,12 @@
 {
+  "singingSettledRelease": {
+    "branch": "develop",
+    "verifiedSource": "e3ff9b47050c1899e84b9b6d1d8a3a553558bdcf",
+    "scope": "examples/sdk/offline-singing/continuous.py --settled-release and check_settled_release.py, optional offline-singing/0.2 reference engine",
+    "verified": "Windows Python 3.12.14. Morning Sea: three voice/profile combinations. Changes confined to 60 ms before the first rest. Last 10 ms release-noise difference increased 7.01 to 8.22 dB, total fell 0.18 to 1.23 dB. Four-piece resume through the next vowel, unchanged checkpoints, unresolved bend and late-zero controls. Four full and four excerpt pairs.",
+    "limits": "Noise-source comparison only. No human breathing measurement, perceptual ratings, real DAW or live tests. E staging.",
+    "next": "Compare vowel and nasal pickups after the long rests, checking onset level and pitch against the lead and lower voice."
+  },
   "singingMorningSea": {
     "branch": "develop",
     "verifiedSource": "8eb7a39257fe4ffea84bba99900868bd98b82f83",
