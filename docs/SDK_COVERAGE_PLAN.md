@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · 433fed831 · [Short vowels](../examples/sdk/offline-singing/short-lyrics.md#en) in the offline-singing/0.2 reference only. Short /so/ and /su/ measured with two profiles. Final comparison recovered separately after disk exhaustion. 短音の出音を検証。公開API変更なし。試聴未評価。
+
 
 2026-12-20 · 6734148e5 · [offline-singing/0.2](../examples/sdk/offline-singing/s-curve-tract.md#en) optional curved onset control in the reference engine. The /se/ score clock is unchanged. Five-vowel probes cover two pitch ramps. No public API change. 5母音の音程移行を測定。実スコアの /se/ と単独の音素試験を区別し、聴感評価は保留。
 

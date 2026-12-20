@@ -1,4 +1,6 @@
 # Offline singing I/O · offline-singing/0.1
+[短い母音の歌唱 · Short sung vowels · Vocales breves · 短元音演唱](short-lyrics.md)
+
 
 [ピッチカーブ付きの /se/ · Pitch-automated /se/ · /se/ con curva de tono · 带音高曲线的 /se/](s-curve-tract.md)
 

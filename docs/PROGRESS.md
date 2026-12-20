@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 433fed831 · 「そらから、su casa」の短母音
+
+[比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) の /so/ と /su/ で冒頭の最大音量差の平均は10.43→6.81 dB。Windows Python 3.12.14で16件の再開、休符ありの差分編集、休符なしの全体再合成、コーラス再利用を確認。容量不足で最後の比較WAV書き込みが中断。保存音声から再作成し比較6組と測定値を別途確認。途中版5件の論理サイズ計11,529,467バイトを整理。空き容量の純増は未確認。聴感未評価。次は空き容量確保後に `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_lyrics.py NEW_DIR` を再実行し14 ms地点の音程を検証する。
+
 
 ### 2026-12-20 · develop · 6734148e5 · 歌い出しの音程移行と5母音
 

@@ -1,4 +1,12 @@
 {
+  "shortSungLyrics": {
+    "branch": "develop",
+    "verifiedSource": "433fed831c844e456d080829b2f21c54ef4ae92f",
+    "scope": "examples/sdk/offline-singing/continuous.py --short-s-curve and check_short_lyrics.py, reference only.",
+    "verified": "Windows Python 3.12.14. Eight short entries, 16 resumes, full vs partial with rest and reused harmony. Compact mix comparison write interrupted by disk full. Rebuilt from saved renders, rechecked six matched pairs and rebuilt measurements separately.",
+    "limits": "No uninterrupted end-to-end pass. Max pitch estimate deviation 20.2 cents at 14 ms. No listening, external DAW or realtime evidence.",
+    "next": "Recheck short vowel pitch trajectory and repeat in a fresh directory with sufficient space."
+  },
   "singingCurveEase": {
     "branch": "develop",
     "verifiedSource": "6734148e528bababa5aacea122e5ecacf0c5ee81",
