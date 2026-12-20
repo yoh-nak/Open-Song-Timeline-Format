@@ -6469,3 +6469,7 @@ For a host that opens the DAWproject archive directly, set inputMode to dawproje
 - Reproducible acceptance. The published SDK 1.0.0 has distribution evidence for Windows, Ubuntu and macOS. Development evidence includes replayable files for byte identity, musical state, offline PCM and separately measured callback behavior. The next release needs evidence for its exact candidate commit, and the complete multi-vendor qualification remains open.
 
 [SDK coverage and evidence](SDK_COVERAGE_PLAN.md) · [Development status](../STATUS.json)
+
+## Audition and adopt MIDI takes
+
+[Run the two Tools consumers](../examples/sdk/tool-session/README.md). Check discovery separately from execution, route temporary MIDI to the selected instrument and verify a saved Comp switch with one Undo. The optional revision 1 examples use the SDK 1.1.27 packages.

@@ -3852,3 +3852,5 @@ Portable DSP 2026.12.20-rc.1 añade Room y Plate sin conexión en ambos sentidos
 [Verificación pública de Keys 0.26.0-rc.1](../../../releases/receipts/Keys-0.26.0-rc.1.json) cubre el consumidor independiente desde código fuente en Windows x64, la equivalencia de audio sin conexión y los controles de rechazo. Quedan pendientes las garantías de tiempo real y las pruebas en DAW comerciales.
 
 Portable DSP C ABI 1 offline-reverb-v1 reproduce seis planes de 48 kHz de 641dae018. Las pruebas separadas de ganancia y medidor C++ no garantizan plazos. La selección fija y el historial en vivo usan portable-dsp.loudness/1 a 44100 y 48000 Hz.
+
+[OSTF Tools · Escucha y selección de tomas MIDI](../../../../examples/sdk/tool-session/README.md#es) · SDK 1.1.27 · Pasaron 11 pruebas aisladas de capacidades de escucha, edición atómica y deshacer en dos consumidores. Sin pruebas de audio ni DAW real.

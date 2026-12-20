@@ -6694,3 +6694,5 @@ python examples/sdk/check-retained-dawproject-capture.py --prepare-receiving-med
 - 可复现的验收。已发布的 SDK 1.0.0 有 Windows、Ubuntu 和 macOS 的分发记录。开发证据包括可重放的字节一致性、音乐状态、离线 PCM 和独立测量的回调行为。下一次发布需要固定候选提交后的证据，完整的多厂商适合性检查也仍在进行。
 
 [SDK 覆盖范围与证据](SDK_COVERAGE_PLAN.md) · [开发状态](../../../../STATUS.json)
+
+[OSTF Tools · 试听与 MIDI 录音版本选用](../../../../examples/sdk/tool-session/README.md#zh) · SDK 1.1.27 · 通过 11 项隔离测试，覆盖试听能力查询及两个宿主的原子编辑和撤销。尚未验证真实 DAW 和音频。

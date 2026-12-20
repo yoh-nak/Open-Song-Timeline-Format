@@ -4,6 +4,10 @@
 
 <!-- measured-log:begin -->
 
+## 2026-12-20 · develop · OSTF Toolsの試聴とテイク採用
+
+[共通手順](../examples/sdk/tool-session/README.md#ja) · 1b6b146d6。Windowsで作業ツリーと公開SDK 1.1.27の隔離環境の各11件が通過。試聴の3能力、選択変更、別接続の保存、ロールバック、既存2テイク保持、採用変更、再接続後のUndoを確認した。最初の隔離実行で不足したsaxesとxmlcharsはロック版を照合して同梱せず一時コピーした。成功時の一時ファイル6,240,588バイトを削除。次は python examples/sdk/tool-session/replay.py SDK_ASSETS 後に実DAWで発見・音源出力を測る。
+
 [複小節休符の読取API 0.1.0-rc.1](../sdk/multi-rests/README.md#ja) · Windows、Python 3.12.14で2声11小節の4区間を確認。公開SDK 1.1.27と一致。弱起・拍子・反復・声部不一致を識別し、MusicXML 4.0との往復で表示範囲の消失と記号の描き分けの損失を区別した。実DAW未検証。
 
 ## 2026-12-20 OSTFPの操作別判定と復元を公開SDKで照合

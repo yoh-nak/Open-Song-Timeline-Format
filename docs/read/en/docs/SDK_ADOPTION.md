@@ -6473,3 +6473,5 @@ For a host that opens the DAWproject archive directly, set inputMode to dawproje
 - Reproducible acceptance. The published SDK 1.0.0 has distribution evidence for Windows, Ubuntu and macOS. Development evidence includes replayable files for byte identity, musical state, offline PCM and separately measured callback behavior. The next release needs evidence for its exact candidate commit, and the complete multi-vendor qualification remains open.
 
 [SDK coverage and evidence](SDK_COVERAGE_PLAN.md) · [Development status](../../../../STATUS.json)
+
+[OSTF Tools · Audition and MIDI take adoption](../../../../examples/sdk/tool-session/README.md#en) · SDK 1.1.27 · 11 isolated checks passed for audition capabilities and two consumers with atomic editing and Undo. No DAW or audio test.

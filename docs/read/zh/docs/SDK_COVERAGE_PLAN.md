@@ -3851,3 +3851,5 @@ Portable DSP 2026.12.20-rc.1 通过 ReverbPlan.space 新增离线正反向 Room 
 [Keys 0.26.0-rc.1 公开验证](../../../releases/receipts/Keys-0.26.0-rc.1.json) 涵盖 Windows x64 独立源码使用方、离线音频一致性和拒绝对照。实时期限保证与商用 DAW 验证仍待完成。
 
 Portable DSP C ABI 1 的 offline-reverb-v1 复现了 641dae018 的六个 48 kHz 方案。独立 C++ 增益与响度表测试不保证处理期限。固定区间与实时历史使用 portable-dsp.loudness/1，已验证 44100 和 48000 Hz。
+
+[OSTF Tools · 试听与 MIDI 录音版本选用](../../../../examples/sdk/tool-session/README.md#zh) · SDK 1.1.27 · 通过 11 项隔离测试，覆盖试听能力查询及两个宿主的原子编辑和撤销。尚未验证真实 DAW 和音频。

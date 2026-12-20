@@ -6694,3 +6694,5 @@ DAWprojectを直接開けるホストでは、記録のinputModeをdawprojectに
 - 再現可能な受入試験。公開済みSDK 1.0.0にはWindows、Ubuntu、macOSの配布記録があります。開発版ではバイトの同一性、音楽状態、オフラインPCM、個別に計測したコールバックの結果を再照合できるファイルを揃えました。次の正式版では対象コミットの検証が必要で、複数メーカーでの適合確認全体も継続中です。
 
 [SDKの対応範囲と証拠](SDK_COVERAGE_PLAN.md) · [開発状況](../../../../STATUS.json)
+
+[OSTF Tools · 試聴とMIDIテイク採用](../../../../examples/sdk/tool-session/README.md#ja) · SDK 1.1.27 · 独立環境で11件が通過。試聴の能力照会と2ホストの一括編集・Undoを検証。実DAWと音声は未検証。

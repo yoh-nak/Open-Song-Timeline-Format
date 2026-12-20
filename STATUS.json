@@ -1,4 +1,12 @@
 {
+  "toolSessionV1": {
+    "branch": "develop",
+    "verifiedCommit": "1b6b146d69ae15559462bed486de9835d6c82ee0",
+    "scope": "examples/sdk/tool-session/ · optional Tools revision 1 audition-midi-v1 and add-adopt-midi-take-v1. Core 6.0.0. No SDK ABI or schema change.",
+    "checks": "Windows Python 3.12.14 Node 24.19.0. 11 tests passed from checkout and 11 after isolated SDK 1.1.27 wheel/npm replay. First isolated attempt lacked saxes. Replay now copies installed saxes and xmlchars at lockfile versions. 6240588 temporary logical bytes removed on successful run.",
+    "limits": "MIDI callbacks, memory and SQLite, no native DAW, audio or VST3 run for these operations.",
+    "next": "python examples/sdk/tool-session/replay.py SDK_ASSETS then collect native discovery and track-instrument output evidence from two DAWs."
+  },
   "multiRestReader": {
     "branch": "develop",
     "base": "fd9c007c5",

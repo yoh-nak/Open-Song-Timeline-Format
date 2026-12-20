@@ -3828,3 +3828,5 @@ Portable DSP 2026.12.20-rc.1のReverbPlan.spaceでRoomとPlateを通常と逆方
 [Keys 0.26.0-rc.1の公開検証](../../../releases/receipts/Keys-0.26.0-rc.1.json) は、Windows x64の独立ソースコンシューマー、オフライン音声の一致、拒否対照を検証しています。リアルタイム期限の保証と商用DAWでの確認は今後の課題です。
 
 Portable DSP C ABI 1のoffline-reverb-v1で641dae018の48 kHzプラン6件を再現した。別途検証したC++ゲインとメーターは処理期限を保証しない。固定区間とライブ履歴はportable-dsp.loudness/1の44100 Hzと48000 Hzで検証した。
+
+[OSTF Tools · 試聴とMIDIテイク採用](../../../../examples/sdk/tool-session/README.md#ja) · SDK 1.1.27 · 独立環境で11件が通過。試聴の能力照会と2ホストの一括編集・Undoを検証。実DAWと音声は未検証。

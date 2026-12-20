@@ -6694,3 +6694,5 @@ Si el DAW abre directamente el archivo DAWproject, configura inputMode como dawp
 - Aceptación reproducible. El SDK 1.0.0 publicado tiene evidencia de distribución para Windows, Ubuntu y macOS. La evidencia en desarrollo contiene archivos reproducibles para identidad de bytes, estado musical, PCM sin conexión y comportamiento de llamadas medido por separado. La próxima publicación requiere evidencia del commit candidato exacto. La aptitud completa entre fabricantes sigue pendiente.
 
 [Cobertura y evidencia del SDK](SDK_COVERAGE_PLAN.md) · [Estado del desarrollo](../../../../STATUS.json)
+
+[OSTF Tools · Escucha y selección de tomas MIDI](../../../../examples/sdk/tool-session/README.md#es) · SDK 1.1.27 · Pasaron 11 pruebas aisladas de capacidades de escucha, edición atómica y deshacer en dos consumidores. Sin pruebas de audio ni DAW real.

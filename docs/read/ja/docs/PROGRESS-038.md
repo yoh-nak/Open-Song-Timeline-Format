@@ -261,3 +261,5 @@ develop 4647d61d3f9731406558eb62be9aa93fa11e4cdf · OSTF 6.0.0 offline-singing/0
 develop 2adbe59ea912027262c54947252fc5af3e0d5cca · OSTF 6.0.0 offline-singing/0.2
 
 [比較例](../../../../examples/sdk/offline-singing/check_open_bridge.py) で生成と --verify を実施。extended の主旋律で境界の音量低下が4.948 → 3.810 dB。位相更新が出力前なので試験の参照位置を1フレーム修正し、各声部7000フレームでカーブと一致。声帯の気流ノイズを除くと補正判定も変わるため、補正量を固定した再合成との差を測定。判定を再実行すると残差比が最大約0.14 dB変化。途中再開、差分と全体、既存版、6本のRMS差0.001 dB未満、リンクを確認。聴感未評価。次は `rg -n 'cents\(' examples/sdk/offline-singing -g 'check_nasal*.py' -g 'check_crossing*.py'` で鼻音の比較位置を点検し再測定する。
+
+[OSTF Tools · 試聴とMIDIテイク採用](../../../../examples/sdk/tool-session/README.md#ja) · SDK 1.1.27 · 独立環境で11件が通過。試聴の能力照会と2ホストの一括編集・Undoを検証。実DAWと音声は未検証。
