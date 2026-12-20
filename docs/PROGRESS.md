@@ -18860,3 +18860,7 @@ origin/develop で f72704f5b14af14d9edcc138ba96605a08e045ed を確認。tools/re
 承認後に641dae018からPortable DSP 2026.12.20-rc.1をプレリリース公開した。公開ZIPの全350項目、Windows試験7件、WAV比較7本が合格した。従来のHallの通常と逆方向で設定と出力が一致した。
 
 承認後にc225bfe59からPortable DSP 2026.12.20-rc.2をプレリリース公開した。公開ZIP全353項目を検査。Windowsで別実装との照合13件と追加の測定窓境界24件を通過した。公開ZIPの単体測定では81920回中20回がブロックの再生時間を超えた。
+
+### 2026-12-20 · develop · Keys 0.26.0-rc.1 · 状態の引き継ぎ
+
+基準 c20b185b4。[KeysState 1](../sdk/instrument-dsp/STATE_TRANSFER.ja.md) を独立 C++17 配布単位に追加。state_transfer.hpp で識別と版、破損、適用失敗、読み戻し失敗を区別。save_host.cpp と restore_consumer.cpp を別々にビルド。48 kHz、通常版 512 と高速版 127 フレーム、左右 72000 フレームが完全一致。check_rejections.py の 9 例、state_tests.cpp、host_controls.cpp、minimal_host.cpp、既存 tests.cpp と demo.cpp を確認。旧候補の WAV 30 件と一致。Windows 11 の WASAPI 共有モードで 480 フレーム、8 音と 32 音それぞれ 300 回中 1 回処理超過。意図的な供給中断後は両条件でキュー再充填を確認。市販 DAW、他 OS、聴感は未確認。次は python tools/release_units.py instrument-dsp 0.26.0-rc.1 と ZIP 単体からの再試験。

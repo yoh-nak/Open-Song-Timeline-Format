@@ -1,5 +1,5 @@
 #pragma once
-#include "shared_keys.hpp"
+#include "state_transfer.hpp"
 #include <algorithm>
 
 // Host-owned instance. Configure outside the callback, one caller at a time.
@@ -16,10 +16,32 @@ public:
         constexpr std::size_t routes[]={0,0,1,1};
         if (!c.block || c.block>Engine::maxFrames || !engine.prepare(c.rate,routes,4)) return false;
         config=c;
-        return start();
+        preparedState.reset();
+        if (!start()) return false;
+        preparedState=engine;
+        return true;
+    }
+    using Transfer=instrument::StateTransfer;
+    Transfer::Result prepareState(int rate,std::size_t block,std::string_view bytes,
+                                  const Transfer::Identity* installed,Transfer::Confirm confirm=nullptr) {
+        if (!block || block>Engine::maxFrames) return Transfer::Result::invalidBlock;
+        Engine candidate;
+        const auto result=Transfer::restore(candidate,rate,bytes,installed,confirm);
+        if (result!=Transfer::Result::ok) return result;
+        preparedState=candidate;
+        config={rate,block,false};
+        return start() ? result : Transfer::Result::applyFailed;
+    }
+    Transfer::Result capture(std::string& bytes) const {
+        return Transfer::save(!running && preparedState ? *preparedState : engine,bytes);
     }
     bool start() noexcept {
         if (!config.block) return false;
+        if (preparedState) {
+            engine=*preparedState;
+            running=true;
+            return true;
+        }
         engine.reset();
         for (std::size_t p=0;p<2;++p) {
             if (!engine.setReleaseReuse(p,config.reuse) ||
@@ -46,6 +68,7 @@ public:
 private:
     Config config{};
     Engine engine;
+    std::optional<Engine> preparedState;
     Engine::StereoBlock audio;
     bool running{};
 };

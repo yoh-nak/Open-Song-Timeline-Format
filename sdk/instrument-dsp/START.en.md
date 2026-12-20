@@ -1,4 +1,4 @@
-# Keys 0.25.0-rc.1 · Play a two-part keyboard arrangement
+# Keys 0.26.0-rc.1 · Play a two-part keyboard arrangement
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
 
@@ -22,3 +22,11 @@ For 0.25.0-rc.1, the optional INSTRUMENT_KEYS_FAST_SINE build computes six harmo
 ```bat
 cl /nologo /EHsc /std:c++17 /W4 /O2 /DINSTRUMENT_KEYS_FAST_SINE minimal_host.cpp && minimal_host.exe
 ```
+
+## [StateTransfer](state_transfer.hpp) · KeysState 1
+
+Match format, namespace, plug-in ID and version exactly. Adapters resolve local handles. Verify readback on a temporary instance before swapping. Offline agreement does not certify realtime playback.
+
+48 kHz · 512 → 127 frames · max ≤ 1e-6 · RMS ≤ 1e-7
+
+[API / 日本語](STATE_TRANSFER.ja.md) · [Save](save_host.cpp) · [Restore](restore_consumer.cpp) · [Verify](verify_handoff.py) · [KeysState](handoff/keys.state) · [MIDI](handoff/keys.events)

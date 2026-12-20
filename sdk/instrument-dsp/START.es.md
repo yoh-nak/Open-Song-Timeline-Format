@@ -1,4 +1,4 @@
-# Keys 0.25.0-rc.1 · Tocar un arreglo para teclado a dos partes
+# Keys 0.26.0-rc.1 · Tocar un arreglo para teclado a dos partes
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
 
@@ -22,3 +22,11 @@ En 0.25.0-rc.1, la opción INSTRUMENT_KEYS_FAST_SINE calcula seis armónicos a p
 ```bat
 cl /nologo /EHsc /std:c++17 /W4 /O2 /DINSTRUMENT_KEYS_FAST_SINE minimal_host.cpp && minimal_host.exe
 ```
+
+## [StateTransfer](state_transfer.hpp) · KeysState 1
+
+El formato, el espacio de nombres, el ID y la versión deben coincidir. Los adaptadores resuelven identificadores locales. Se verifica la lectura antes de sustituir la instancia. El tiempo real se evalúa por separado.
+
+48 kHz · 512 → 127 frames · max ≤ 1e-6 · RMS ≤ 1e-7
+
+[API / 日本語](STATE_TRANSFER.ja.md) · [Save](save_host.cpp) · [Restore](restore_consumer.cpp) · [Verify](verify_handoff.py) · [KeysState](handoff/keys.state) · [MIDI](handoff/keys.events)

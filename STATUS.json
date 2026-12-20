@@ -3868,6 +3868,16 @@
     "notRun": "External DAW comparison, host deadlines, new EBU run, full suite and other platforms. No OSTF file change.",
     "next": "Compare v1 reports from independent implementations and measure playback cost at fixed block sizes. Run python sdk/portable-dsp/examples/c-api/compare_loudness.py reference.json candidate.json"
   },
+  "instrumentDSP026Candidate": {
+    "version": "0.26.0-rc.1",
+    "branch": "develop",
+    "base": "c20b185b4",
+    "path": "sdk/instrument-dsp",
+    "contract": "KeysState 1, C++17 source only, exact namespace, plugin ID and version, staged readback",
+    "checks": "MSVC 2022 x64 independent 512/127 frame hosts, identical stereo float32 at 48 kHz, 9 altered fixtures, state and continuity controls, 30 unchanged WAVs",
+    "limits": "WASAPI 480 frames, one deadline overrun per 300 for each of 8 and 32 voices. Muted output, no DAW or other OS certification.",
+    "next": "Stage and replay the independent ZIP before seeking approval."
+  },
   "instrumentDSP025Candidate": {
     "version": "0.25.0-rc.1",
     "branch": "develop",

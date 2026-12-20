@@ -7,6 +7,7 @@
 namespace instrument {
 class SharedKeys {
     friend class SharedSetup;
+    friend class StateTransfer;
 public:
     static constexpr std::size_t maxTracks = 16, maxFrames = 512, maxEvents = 64;
     enum class Action { on, off, pedalDown, pedalUp, select, midi, releaseTrack };

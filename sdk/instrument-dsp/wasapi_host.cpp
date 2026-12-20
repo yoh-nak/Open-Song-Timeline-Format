@@ -17,7 +17,7 @@ using namespace playback;
 #define TRY(x) do { const HRESULT status=(x); if (FAILED(status)) { \
     std::cerr << #x << " HRESULT " << std::hex << status << '\n'; return 1; } } while(false)
 
-int exercise(int voices) {
+int exercise(int voices,bool starve) {
     ComPtr<IMMDeviceEnumerator> devices;
     ComPtr<IMMDevice> endpoint;
     ComPtr<IAudioClient> client;
@@ -50,6 +50,11 @@ int exercise(int voices) {
     if (!frames || frames>S::maxFrames || capacity<frames || !verify(rate,frames,voices)) return 3;
     Player player;
     if (!player.host.prepare({rate,frames,true})) return 4;
+    // State loading and readback finish before the endpoint is started.
+    std::string snapshot;
+    using Transfer=instrument::StateTransfer;
+    if (player.host.capture(snapshot)!=Transfer::Result::ok ||
+        player.host.prepareState(rate,frames,snapshot,&Transfer::keys)!=Transfer::Result::ok) return 8;
     TRY(client->GetService(IID_PPV_ARGS(&sink)));
     HANDLE ready=CreateEventW(nullptr,FALSE,FALSE,nullptr);
     if (!ready) return 5;
@@ -62,17 +67,26 @@ int exercise(int voices) {
     std::size_t empty=0,skipped=0,refills=0;
     UINT32 available=0;
     bool valid=true;
+    bool delayed=false,observedGap=false,recovered=false;
     TRY(client->Start());
     for (std::size_t k=0;k<elapsed.size();) {
         // Refill all complete periods available at notification time. Bound
         // the burst by that snapshot even if the device consumes more audio.
         if (available<frames) {
+            // Optional negative control outside the timed DSP call. Do not
+            // enable this deliberate device starvation in normal playback.
+            if (starve && k>=100 && !delayed) {
+                delayed=true;
+                Sleep(static_cast<DWORD>(1000ull*capacity/rate+60));
+            }
             if (WaitForSingleObject(ready,2000)!=WAIT_OBJECT_0 || skipped>600) return 6;
             UINT32 queued=0;
             TRY(client->GetCurrentPadding(&queued));
             available=capacity-queued;
             if (available<frames) { ++skipped; continue; }
             if (!queued) ++empty;
+            if (delayed && !queued) observedGap=true;
+            if (observedGap && queued) recovered=true;
         } else ++refills;
         available-=frames;
         TRY(sink->GetBuffer(frames,&data));
@@ -98,13 +112,16 @@ int exercise(int voices) {
               << " median=" << (elapsed[149]+elapsed[150])/2 << " p99=" << elapsed[296]
               << " max=" << elapsed.back() << " over=" << std::count_if(elapsed.begin(),elapsed.end(),
                     [=](double t){return t>budget;}) << " empty=" << empty << " skipped=" << skipped
-              << " refills=" << refills << std::endl;
-    return valid ? 0 : 7;
+              << " refills=" << refills << " forced=" << starve
+              << " gap=" << observedGap << " resumed=" << recovered << std::endl;
+    return valid && (!starve || (observedGap && recovered)) ? 0 : 7;
 }
-int main() {
+int main(int argc,char** argv) {
+    const bool starve=argc==2 && std::string_view(argv[1])=="--starve";
+    if (!starve && argc!=1) return 9;
     TRY(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
-    int result=exercise(8);
-    if (!result) result=exercise(32);
+    int result=exercise(8,starve);
+    if (!result) result=exercise(32,starve);
     CoUninitialize();
     return result;
 }

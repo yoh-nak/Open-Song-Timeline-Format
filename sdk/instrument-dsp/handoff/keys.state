@@ -1,0 +1,16 @@
+e8d7f354
+KeysState 1
+cpp17-source
+org.open-song-timeline-format
+instrument.keys
+0.26.0-rc.1
+10
+SharedKeys 4
+routes 3 0 0 1
+part adsr 5 120 0.72 140 bypass
+part adsr 3 80 0.63 90 lowPass 620 0.8
+bend 3 50 vibrato 6.25 42
+bend 2 0 vibrato 5 50
+channels 3 11
+glide on 90
+glide off 100

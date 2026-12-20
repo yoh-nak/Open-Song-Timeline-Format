@@ -22,6 +22,7 @@ struct Portamento {
 
 class Keys {
     friend class SharedSetup;
+    friend class StateTransfer;
     friend class SharedKeys;
     static constexpr double tau = 6.283185307179586;
     struct Partial {

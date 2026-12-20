@@ -1,6 +1,8 @@
-# Instrument DSP · Keys 0.25.0-rc.1
+# Instrument DSP · Keys 0.26.0-rc.1
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
+
+[ホスト間の状態引き継ぎ契約と再現手順](STATE_TRANSFER.ja.md) · [状態](handoff/keys.state) · [MIDI イベント](handoff/keys.events)
 
 独立した C++17 の鍵盤音源。標準ライブラリだけで動作し、OSTF 文書やホストを必要としません。
 [デモ](demo.cpp) は Cmaj7 → Am7 → Fmaj7 → G7 に旋律を重ねます。
