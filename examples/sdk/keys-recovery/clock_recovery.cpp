@@ -86,17 +86,38 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 
 enum class Refill { off, normal, delayed };
 
+static bool threadTime(UINT64& ticks) {
+    FILETIME created,exited,kernel,user;
+    if (!GetThreadTimes(GetCurrentThread(),&created,&exited,&kernel,&user)) return false;
+    auto value=[](FILETIME t) { return (UINT64(t.dwHighDateTime)<<32)+t.dwLowDateTime; };
+    ticks=value(kernel)+value(user);
+    return true;
+}
+
+static long long elapsed(Time from,Time to) {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(to-from).count();
+}
+
 // After the initial seek, preserve every song frame even if the queue empties again.
 // No logging, comparison or allocation in the running stream.
 static int continuous(T& player, const std::vector<float>& reference, IAudioClient* client,
                       IAudioRenderClient* sink, IAudioClock* stream, HANDLE ready,
-                      UINT32 capacity, UINT64 frequency, DWORD waitMs, Refill mode) {
-    struct Packet { UINT64 at; UINT32 queued, count, delay; long long ns; };
+                      UINT32 capacity, UINT64 frequency, DWORD waitMs, Refill mode, bool profile) {
+    struct Packet {
+        UINT64 at;
+        UINT32 queued,count,delay;
+        long long ns,waitNs,sleepNs,gapNs;
+        UINT64 cycles;
+    };
     const auto resume=player.position();
     std::vector<float> left(frames),right(frames);
     std::vector<Packet> packets(frames-resume);
     std::size_t used=0;
+    long long waitNs=0,sleepNs=0;
+    Time previous{};
     auto submit=[&](UINT32 queued,UINT32 delay) {
+        UINT64 c0=0,c1=0;
+        if (profile) CHECK(QueryThreadCycleTime(GetCurrentThread(),&c0));
         const auto start=Clock::now();
         const auto at=player.position();
         const auto count=static_cast<UINT32>(std::min<UINT64>(capacity-queued,frames-at));
@@ -107,23 +128,34 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
             CHECK(player.render(pos,left.data()+pos,right.data()+pos,n)==R::ok);
         }
         CHECK(prime(sink,count)==0);
-        const auto ns=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-start);
-        packets[used++]={at,queued,count,delay,ns.count()};
+        const auto finish=Clock::now();
+        if (profile) CHECK(QueryThreadCycleTime(GetCurrentThread(),&c1) && c1>=c0);
+        const auto gap=used ? elapsed(previous,start) : 0;
+        packets[used++]={at,queued,count,delay,elapsed(start,finish),waitNs,sleepNs,gap,c1-c0};
+        previous=finish;
+        waitNs=sleepNs=0;
         return 0;
     };
     CHECK(submit(0,0)==0);
     CHECK(ResetEvent(ready));
+    UINT64 cpu0=0,cpu1=0;
+    if (profile) CHECK(threadTime(cpu0));
+    const auto runStart=Clock::now();
     CHECK(client->Start()==S_OK);
     const auto deadline=Clock::now()+std::chrono::seconds(5);
     const UINT64 end=(frames-resume)*(frequency/rate);
     bool injected=false;
     for (;;) {
+        const auto waiting=Clock::now();
         CHECK(Clock::now()<deadline && WaitForSingleObject(ready,1000)==WAIT_OBJECT_0);
+        if (profile) waitNs+=elapsed(waiting,Clock::now());
         UINT32 delay=0;
         if (mode==Refill::delayed && !injected && player.position()>=resume+9600 &&
             player.position()<frames) {
             delay=90;
+            const auto pause=Clock::now();
             Sleep(delay);
+            if (profile) sleepNs=elapsed(pause,Clock::now());
             injected=true;
         }
         UINT32 queued=0;
@@ -137,6 +169,8 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         } else CHECK(!delay);
     }
     CHECK(client->Stop()==S_OK);
+    const auto runNs=elapsed(runStart,Clock::now());
+    if (profile) CHECK(threadTime(cpu1) && cpu1>=cpu0);
     CHECK(used>1 && injected==(mode==Refill::delayed));
     for (auto i=resume;i<frames;++i)
         CHECK(left[i]==reference[2*i] && right[i]==reference[2*i+1]);
@@ -144,7 +178,11 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         const auto& p=packets[i];
         std::cout<<waitMs<<'\t'<<(injected ? "delayed" : "normal")<<'\t'<<capacity
                  <<'\t'<<i<<'\t'<<p.at<<'\t'<<p.queued<<'\t'<<p.count<<'\t'<<p.delay
-                 <<'\t'<<p.ns<<'\n';
+                 <<'\t'<<p.ns;
+        if (profile)
+            std::cout<<'\t'<<p.waitNs<<'\t'<<p.sleepNs<<'\t'<<p.gapNs<<'\t'<<p.cycles
+                     <<'\t'<<(i ? 0 : runNs)<<'\t'<<(i ? 0 : cpu1-cpu0);
+        std::cout<<'\n';
     }
     return 0;
 }
@@ -152,7 +190,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
 static int trial(IMMDevice* endpoint, const KeysHost& prepared,
                  const std::vector<T::Message>& events, const std::vector<float>& reference,
                  DWORD waitMs, bool timing, bool compare, bool eventDriven,
-                 Refill refill=Refill::off, int periods=3) {
+                 Refill refill=Refill::off, int periods=3, bool profile=false) {
     std::unique_ptr<void,decltype(&CloseHandle)> ready(
         eventDriven ? CreateEventW(nullptr,FALSE,FALSE,nullptr) : nullptr,CloseHandle);
     CHECK(!eventDriven || ready);
@@ -200,7 +238,11 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     CHECK(client->Stop()==S_OK);
     CHECK(before==after && before==endTicks);
     UINT64 resume=0;
-    CHECK(target(first,last,resume));
+    if (!target(first,last,resume)) {
+        std::cerr<<"recovery rejected: wait_ms="<<waitMs<<" capacity="<<capacity
+                 <<" device="<<first<<".."<<last<<" max_gap="<<T::maxGap<<'\n';
+        return 1;
+    }
     const auto begin=Clock::now();
     CHECK(player.recover(resume)==R::ok && player.position()==resume);
     const auto recovered=Clock::now();
@@ -209,7 +251,7 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     CHECK(stream->GetPosition(&reset,nullptr)==S_OK && reset==0);
     if (refill!=Refill::off)
         return continuous(player,reference,client.Get(),sink.Get(),stream.Get(),ready.get(),
-                          capacity,frequency,waitMs,refill);
+                          capacity,frequency,waitMs,refill,profile);
     CHECK(compareUntil(player,reference,resume+capacity)==0);
     CHECK(prime(sink.Get(),capacity)==0);
     CHECK(drain(client.Get(),stream.Get(),endTicks,restart,ready.get())==0);
@@ -236,7 +278,7 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     return 0;
 }
 
-static int run(bool timing, bool compare, int refillPeriods) {
+static int run(bool timing, bool compare, int refillPeriods, bool profile) {
     UINT64 pos=0;
     CHECK(!target(5,5,pos) && !target(5,4,pos) && !target(5,6+T::maxGap,pos) && pos==0);
     CHECK(target(5,5+T::maxGap,pos) && pos==anchor+T::maxGap);
@@ -250,11 +292,14 @@ static int run(bool timing, bool compare, int refillPeriods) {
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
     if (refillPeriods) {
-        std::cout<<"wait_ms\tmode\tcapacity\tpacket\tat\tqueued\tcount\tdelay_ms\tsubmit_ns\n";
+        std::cout<<"wait_ms\tmode\tcapacity\tpacket\tat\tqueued\tcount\tdelay_ms\tsubmit_ns";
+        if (profile)
+            std::cout<<"\twait_ns\tsleep_ns\tgap_ns\tsubmit_cycles\trun_ns\tcpu_100ns";
+        std::cout<<'\n';
         for (DWORD ms : {30,60,90})
             for (auto mode : {Refill::normal,Refill::delayed})
                 CHECK(trial(endpoint.Get(),prepared,events,reference,ms,false,false,true,
-                            mode,refillPeriods)==0);
+                            mode,refillPeriods,profile)==0);
         return 0;
     }
     if (timing) {
@@ -274,11 +319,13 @@ static int run(bool timing, bool compare, int refillPeriods) {
 
 int main(int argc,char** argv) {
     const bool compare=argc==2 && std::string(argv[1])=="--compare";
-    const int periods=argc==2 && std::string(argv[1])=="--refill" ? 3 :
-                      argc==2 && std::string(argv[1])=="--refill-wide" ? 6 : 0;
+    const std::string option=argc==2 ? argv[1] : "";
+    const bool profile=option=="--profile" || option=="--profile-wide";
+    const int periods=option=="--refill" || option=="--profile" ? 3 :
+                      option=="--refill-wide" || option=="--profile-wide" ? 6 : 0;
     CHECK(argc==1 || compare || periods || (argc==2 && std::string(argv[1])=="--timing"));
     CHECK(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
-    const int result=run(argc==2,compare,periods);
+    const int result=run(argc==2,compare,periods,profile);
     CoUninitialize();
     return result;
 }

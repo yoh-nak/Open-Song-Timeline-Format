@@ -211,3 +211,49 @@ flowchart LR
 **Español** · Tras ajustar la posición una vez con el reloj del dispositivo, se rellena la cola con cada aviso sin saltar fotogramas si vuelve a vaciarse. Los 12 controles esperaron 90 ms tras enviar al menos 9600 fotogramas y observaron una cola vacía. El tiempo desde la síntesis hasta la entrega silenciosa excluye la precarga, el vaciado final y las esperas. p99 usa el rango más próximo. Las 24 pruebas alcanzaron el final y coincidieron exactamente 1123680 fotogramas estéreo en memoria. Pasar de 30 a 60 ms aumenta la anticipación. No se verificaron cortes audibles, latencia ni plazos.
 
 **简体中文** · 按设备时钟定位一次，随后按事件补充队列。再次空队列时不跳过曲目帧。发送至少 9600 帧后，在首次通知时等待 90 毫秒，12 次对照均观测到空队列。从渲染到提交静音包的耗时不含预填、最终排空及等待。p99 使用最近秩法。24 次试验均到达流末尾，内存中 1123680 个立体声帧完全一致。容量从 30 增至 60 毫秒会增加预读量。未验证可听中断、实际延迟或实时期限。
+
+<a id="refill-cpu"></a>
+## Refill CPU and event waits
+
+[Analysis](refill_cpu.py) · [Tests](test_refill_cpu.py) · 1440 [A](cpu-a.tsv) [D](cpu-d.tsv) [E](cpu-e.tsv) · 2880 [B](cpu-b.tsv) [C](cpu-c.tsv) [F](cpu-f.tsv) · [Uninstrumented retry](legacy-retry.tsv)
+
+Use the same Windows build, state, events and original.f32 as above. Copy refill.py and refill_cpu.py beside the executable. In cmd.exe run the following pair three times with fresh filenames. The recorded order was small, wide, wide, small, small, wide. Run the last three commands in the source directory to check the archived data.
+
+```bat
+clock_recovery.exe --profile > small.tsv
+clock_recovery.exe --profile-wide > wide.tsv
+python -B refill_cpu.py small.tsv wide.tsv
+python -B refill_cpu.py
+python -B refill.py legacy-retry.tsv
+python -B -m unittest test_timing test_compare test_refill test_refill_cpu
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · WASAPI shared stereo float32 · 48000 Hz · DSP ≤480 frames · 9 runs per row · 1683840 stereo frames matched exactly
+
+```mermaid
+flowchart LR
+ A[Previous release] --> B[WaitForSingleObject]
+ B --> C[Optional Sleep]
+ C --> D[Read padding]
+ D --> E[Render and release silent packet]
+ E --> B
+```
+
+|Queue|Stall ms|Empty / refills|Wait ms median / p99 / max|Submit ms median / p99 / max|Run CPU ms total|
+|---:|---:|---:|---|---|---:|
+|1440|0|0 / 859|9.8704 / 15.7771 / 22.2074|0.1286 / 1.0457 / 2.1006|78.125|
+|1440|90|11 / 823|9.8696 / 18.1953 / 60.1053|0.1282 / 2.6082 / 15.0242|93.75|
+|2880|0|0 / 830|9.8716 / 16.044 / 20.7728|0.1305 / 1.3580 / 11.0336|93.75|
+|2880|90|9 / 785|9.8736 / 14.8812 / 17.0907|0.1299 / 1.7719 / 4.6949|62.5|
+
+**日本語**　初回充填を集計から除き、B の待機時間を補充間で合算し、C の実測値と E の処理時間を別に記録します。gap_ns は前回解放から次の描画開始までで、初回は Start も含みます。B は通常の通知待ちと再スケジュールを含むため、OS だけの遅延は特定できません。先頭行の run_ns と cpu_100ns は Start 直前から Stop 直後までの経過時間と GetThreadTimes のカーネル＋ユーザー時間です。後者は今回 15.625 ms 刻みで、0 でも処理は行われています。補充単位の QueryThreadCycleTime の差を秒に換算しません。p99 は最近順位法です。
+
+遅延対照の全 18 回で残量 0 を観測。さらに 1440 の対照で、曲位置 67600 と 68560 の直前は補充が 0.0614 / 0.0585 ms、次の通知待ちが 33.9914 / 60.1053 ms で、いずれも 30 ms の容量を超えてから残量 0 でした。全 3297 補充でパケット長相当を超えたのは 2880 の通常試験の 1 回です。位置 59920 で 480 フレームに 11.0336 ms かかり、開始時の残量は 2400 フレーム（50 ms）でした。正の残量相当時間を超えた補充は 0 件です。実際の音切れや期限適合は判定しません。
+
+従来の --refill は別試行で再開位置を拒否しました。時計の値は残っていないため原因は未確定です。拒否時に両位置を表示するよう変更後、再試行は完走し、通常 278 回中 2 回で残量 0 でした。前回や計測なしの枯渇原因には遡及できません。
+
+**English** · B sums event waits between submissions, including scheduling. C and E are timed separately. The first row stores elapsed and kernel plus user time from Start through Stop. CPU readings occurred in 15.625 ms steps. Per-submit cycles are not seconds. Exclude prefill and use nearest-rank p99. All 18 stalls emptied the queue. Two additional empty observations in 1440-frame controls followed waits of 33.9914 and 60.1053 ms. One of 3297 submissions exceeded packet duration, none exceeded positive padding duration. An unprofiled run rejected the resume position for an unknown reason. A retry with rejection diagnostics saw 2/278 normal refills empty. Silent tests cannot isolate scheduler delay or establish audible dropout.
+
+**Español** · B suma esperas de eventos incluida la planificación. C y E se miden por separado. La primera fila guarda tiempo transcurrido y CPU del hilo entre Start y Stop en pasos de CPU de 15.625 ms. Los ciclos no se convierten en segundos. Se excluye la precarga y se usa p99 por rango más próximo. Los 18 retrasos vaciaron la cola. En dos casos adicionales de control con 1440 fotogramas se esperaron 33.9914 y 60.1053 ms. Una de 3297 entregas superó la duración del paquete y ninguna superó la reserva positiva. Una ejecución sin perfil rechazó la posición sin causa determinada. Al repetir hubo 2/278 colas vacías en condiciones normales. No se aísla la demora del sistema ni se verifica el sonido audible.
+
+**简体中文** · B 累计事件等待时间，包含调度。C 和 E 分别计时。首行记录 Start 到 Stop 的经过时间和线程内核及用户 CPU 时间。CPU 读数步长为 15.625 毫秒，不将单次周期数换算为秒。排除预填，p99 使用最近秩法。18 次人为延迟均观测到空队列。1440 帧对照中另有两次等待 33.9914 和 60.1053 毫秒后队列为空。3297 次补充中一次超过数据包时长，没有一次超过正的剩余缓存时长。未启用分析的一次试验因恢复位置被拒绝，原因未定。重试时正常补充有 2/278 次空队列。无法单独确定调度延迟或实际可听中断。

@@ -13,7 +13,10 @@ def read_log(path):
         reader = csv.reader(source, delimiter="\t")
         if next(reader, None) != HEADER:
             raise ValueError("unexpected refill header")
-        rows = list(reader)
+        return validate_rows(list(reader))
+
+
+def validate_rows(rows):
     if any(len(row) != len(HEADER) for row in rows):
         raise ValueError("invalid packet fields")
     runs = [(key, list(group)) for key, group in groupby(rows, lambda r: r[:2])]

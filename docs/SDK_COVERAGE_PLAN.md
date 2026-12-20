@@ -3881,3 +3881,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys continuous refill](../examples/sdk/keys-recovery/README.md#continuous-refill) extends the independent 0.26.0-rc.1 host. After restart, 24 silent WASAPI trials reached stream end with exact in-memory output. At 48 kHz, normal zero-padding observations were 2/566 at 1440 frames and 0/551 at 2880. No SDK export, package change, audible dropout or deadline qualification.
 
 [Feedback delay](../examples/sdk/effects-host/README.md#en) combines installed rc.5 Delay with 50% feedback at 125 ms. Four tail periods measured. Offline PCM24 comparisons only. DAW deadlines unverified.
+
+[Keys refill profiling](../examples/sdk/keys-recovery/README.md#refill-cpu) separates event waits, injected sleep, submission time, cycles and run-level CPU in a silent 0.26.0-rc.1 consumer. Two additional empty observations in 1440-frame controls followed waits longer than queue capacity. Scheduler-only attribution and audible latency remain unverified. No SDK or package change.
