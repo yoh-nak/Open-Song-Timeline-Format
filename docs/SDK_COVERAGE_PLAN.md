@@ -3885,3 +3885,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Feedback delay](../examples/sdk/effects-host/README.md#en) combines installed rc.5 Delay with 50% feedback at 125 ms. Four tail periods measured. Offline PCM24 comparisons only. DAW deadlines unverified.
 
 [Keys refill profiling](../examples/sdk/keys-recovery/README.md#refill-cpu) separates event waits, injected sleep, submission time, cycles and run-level CPU in a silent 0.26.0-rc.1 consumer. Two additional empty observations in 1440-frame controls followed waits longer than queue capacity. Scheduler-only attribution and audible latency remain unverified. No SDK or package change.
+
+[Batched feedback](../examples/sdk/effects-host/README.md#en) retains partial 512-frame batches across callbacks. Three resume peaks matched the earlier recording. No DAW deadline guarantee.

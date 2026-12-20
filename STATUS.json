@@ -1,4 +1,13 @@
 {
+  "portableDspBatchDelay": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "43d23aace8a3d34096a28110b627eb29b40e6406",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. Bitwise stereo match, identical PCM24 WAV. 455 packets, 2750 blocks. Three forced empty queues plus one unforced. Eight trace tests passed.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python check.py --feedback feedback-block.csv then isolate unforced service gaps in uninterrupted playback."
+  },
   "onsetHarmonics": {
     "branch": "develop",
     "verifiedSource": "29501752f807e6a1225a395d1eff2f31a48d42c5",

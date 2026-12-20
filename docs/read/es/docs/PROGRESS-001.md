@@ -842,3 +842,5 @@ El anfitrión e5b043871 mantuvo un eco estéreo de 6000 fotogramas al pausar la 
 El anfitrión 0433b4d68 procesó 16800 fotogramas omitidos en tres saltos a 48 kHz. Coincidieron 240000 fotogramas estéreo y el historial. Dos vaciados adicionales no causaron saltos. Pasaron seis pruebas. WASAPI en silencio.
 
 El ejemplo f765dce08 de Portable DSP rc.5 verificó seis ecos estéreo a 44,1 y 48 kHz. En WASAPI silencioso a 48 kHz tres pausas vaciaron la cola. Se recuperaron los picos al reprocesar 16800 cuadros. Pasaron siete pruebas. Sin garantía de continuidad audible.
+
+Portable DSP rc.5, ejemplo 43d23aace, coincidió bit a bit a 44,1 y 48 kHz. A 48 kHz la mediana para cinco segundos de retardo bajó de 3395,9 a 818,5 µs. Pasaron ocho pruebas. WASAPI en silencio registró tres vaciados forzados y otro tras 36,05 ms.

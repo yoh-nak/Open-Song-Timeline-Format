@@ -3897,3 +3897,5 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 [源时间前进时的回声恢复](../../../../examples/sdk/effects-host/README.md#zh)采用已安装的 Portable DSP rc.5 和明确的恢复位置。44.1 和 48 kHz 各验证八个边界。未更改 SDK API，未验证 DAW。
 
 [反馈延迟](../../../../examples/sdk/effects-host/README.md#zh)使用已安装的 rc.5 Delay，延迟 125 ms，反馈 50%。测量四个尾音周期。PCM24 试听文件离线生成。尚未验证 DAW 处理时限。
+
+[分块反馈](../../../../examples/sdk/effects-host/README.md#zh)保留不足 512 帧的部分。三次恢复峰值与旧记录一致。未保证 DAW 处理时限。

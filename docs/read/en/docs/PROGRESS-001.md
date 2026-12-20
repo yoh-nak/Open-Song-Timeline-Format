@@ -842,3 +842,5 @@ Effects host e5b043871 retained a 6000-frame stereo echo across three forced sta
 Effects host 0433b4d68 replayed 16800 skipped source frames across three advances at 48 kHz. All 240000 stereo frames and loudness history matched. Two other empty queues did not trigger skips. Six trace tests passed. Silent WASAPI only.
 
 Portable DSP rc.5 example f765dce08 verified six stereo feedback returns at 44.1/48 kHz. In silent 48 kHz WASAPI, three forced stalls emptied the queue. Replaying 16800 retained frames reproduced the wet peaks. Seven trace tests passed. No audible continuity claim.
+
+Portable DSP rc.5 example 43d23aace matched per-frame feedback bitwise at 44.1/48 kHz. At 48 kHz the median for five seconds of delay fell from 3395.9 to 818.5 µs. Eight trace tests passed. Silent WASAPI had three forced empty queues and one unforced after 36.05 ms.
