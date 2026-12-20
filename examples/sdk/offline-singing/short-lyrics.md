@@ -67,6 +67,7 @@ python examples/sdk/offline-singing/check_s_envelope.py s-envelope
 python examples/sdk/offline-singing/check_nasal_link.py nasal-link
 python examples/sdk/offline-singing/check_upper_nasal.py upper-nasal
 python examples/sdk/offline-singing/check_nasal_release.py nasal-release
+python examples/sdk/offline-singing/check_i_resonance.py i-resonance
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -601,7 +602,19 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | /a n i/ | 76 → 80 | 1.671 → 1.671 | 0.440 → 0.440 |
 | /a n i/ | 76 → 64 | 0.070 → 0.070 | 0.295 → 0.295 |
 
+[i-resonance · さ ni](check_i_resonance.py) · `--i-resonance` + `--front-i` · `iResonance=true` · `-iresonance/1` · `harmonics.json` · `i-resonance/compare.html`
+
+| /ni/ MIDI | compact-unrounded H1 (dBFS) | extended H1 (dBFS) |
+|---:|---:|---:|
+| 76 | -29.99 → -20.67 | -31.22 → -20.45 |
+| 77 | -31.51 → -20.68 | -31.69 → -20.51 |
+| 78 | -32.24 → -20.65 | -31.79 → -31.79 |
+| 80 | -32.53 → -32.53 | -30.52 → -20.88 |
+| 64 | -7.08 → -7.08 | -7.94 → -7.94 |
+
 ## ja
+
+直上の表は /ni/ の /i/ 冒頭10 msで指定基音を測った値（オフ→オン、Hann窓）。JSONの各配列はRMSと第1〜6倍音の順。持続部は50〜60 ms。600〜920 Hzの範囲で第2フォルマントから最寄りの倍音が70 Hzを超えて離れると低い共鳴を早める。ピッチカーブ付きの音には適用せず、`--upper-i` と併用不可。24組未聴。
 
 直上の表は鼻音の冒頭（0〜6 ms）と中央（12〜18 ms）の音量差（オフ→オン）。負値は音量の上昇。20 msを超える補正済みの鼻音で1 dBを超えて弱まるときだけ、4〜30 msの範囲で最大3 dB補い、既存補正と合わせて4 dB以内に収める。後続の /i/ は変更しない。試聴評価は未実施。
 
@@ -719,6 +732,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+The last table shows the nominal fundamental over the first 10 ms of /i/ in /ni/ (off → on, Hann window). JSON arrays hold RMS then H1–H6. Sustain uses 50–60 ms. Advance low resonance at 600–920 Hz when the nearest harmonic is over 70 Hz from F2. Skip pitch curves. Incompatible with `--upper-i`. 24 unrated pairs.
+
 The last table compares nasal RMS at 0–6 and 12–18 ms, off → on. Negative means rising. For linked nasals longer than 20 ms with a drop over 1 dB, add up to 3 dB within 4–30 ms, capped at 4 dB including the link. Following /i/ unchanged. Unrated.
 
 The table above shows the /a/ body-to-tail drop with nasal link alone and with upper support. The extra effect ramps in from MIDI 70 to 76 and fades out across rises of four semitones. Reach up to 4 dB up to 9 ms earlier before anticipated /m/ or /n/. Same checkpoint layout, distinct engine ID. 24 unrated pairs.
@@ -835,6 +850,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+La última tabla muestra la fundamental nominal de /i/ en /ni/ durante los primeros 10 ms (sin → con ajuste, ventana Hann). Los datos JSON contienen RMS y H1–H6. Tramo estable de 50 a 60 ms. Se adelanta la resonancia grave entre 600 y 920 Hz si el armónico más próximo dista más de 70 Hz de F2. Se omiten las curvas de tono. Incompatible con `--upper-i`. 24 pares sin evaluar.
+
 La última tabla compara el nivel RMS nasal a 0–6 y 12–18 ms, sin y con ajuste. Un valor negativo indica aumento. Si la nasal enlazada dura más de 20 ms y pierde más de 1 dB, se añaden hasta 3 dB entre 4 y 30 ms, con un máximo total de 4 dB. La /i/ siguiente no cambia. Sin evaluación auditiva.
 
 La tabla anterior muestra la caída al final de /a/ antes y después del refuerzo agudo. Aumenta entre MIDI 70 y 76 y desaparece al subir cuatro semitonos. El refuerzo de hasta 4 dB alcanza su máximo hasta 9 ms antes al enlazar con /m/ o /n/ anticipadas. Mismo formato de estado, otro identificador de motor. 24 pares sin escuchar.
@@ -950,6 +967,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+最后一表为 /ni/ 中 /i/ 前 10 毫秒的标称基频幅度（关闭→开启，Hann 窗）。JSON 数组依次为 RMS 和 H1–H6，持续段取 50–60 毫秒。基频在 600–920 Hz 且最近谐波与第二共振峰相距超过 70 Hz 时提前引入低频共鸣。跳过带音高曲线的音符。不能与 `--upper-i` 同用。24 组尚未听评。
 
 最后一表比较鼻音 0–6 与 12–18 毫秒的均方根电平差（关闭→开启）。负值表示上升。已衔接的鼻音超过 20 毫秒且下降超过 1 dB 时，在 4–30 毫秒内最多补偿 3 dB，合计不超过 4 dB。后续 /i/ 不变。尚未听评。
 
