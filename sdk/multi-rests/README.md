@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.5.0-rc.1
+# OSTF multi-rests 0.6.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -7,7 +7,9 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[Source Tick での小節展開と音符の変更](#change) · 0.5.0-rc.1 候補。単体で指定区間と重なる長休符の小節を展開できます。公開 Python SDK 1.1.27 を使う参照例では、開始位置を保ったまま音高と長さを変更できます。下声の音を伸ばすとタイが付き、後ろの2小節は長休符のままです。実際のDAWでは未検証です。
+[和音の移調と音価変更](#chord) · 0.6.0-rc.1 候補。公開 Python SDK 1.1.27 を使う参照例です。上声のミを選んでド・ミ・ソを長2度上げ、小節線を越えて伸ばすと、レ・ファ♯・ラの各音にタイが付きます。下声と後ろの3小節の長休符は保たれます。実DAWでは未検証です。
+
+[Source Tick での小節展開と音符の変更](#change) · 0.5.0-rc.1。単体で指定区間と重なる長休符の小節を展開できます。公開 Python SDK 1.1.27 を使う参照例では、開始位置を保ったまま音高と長さを変更できます。下声の音を伸ばすとタイが付き、後ろの2小節は長休符のままです。実際のDAWでは未検証です。
 
 [選択範囲の再グループ化と音符削除](#delete)を0.4で追加しました。全声部が休む区間を選択範囲内でまとめ直し、拍子変更や反復で区切ります。既存の長休符の一部だけを選んだ場合は範囲を広げてください。公開Python SDK 1.1.27を使う参照例では、履歴がなくても声部と音符のIDで1音を削除できます。削除だけなら元の区切りを保ち、範囲を指定した場合だけ再グループ化します。入力音に付いた強弱記号を失う場合は編集を拒否します。
 
@@ -24,7 +26,9 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Reveal by Source Tick and change a note](#change) · 0.5.0-rc.1 candidate. The standalone tool reveals grouped bars in a selection. The Python SDK 1.1.27 example changes pitch and duration at a fixed onset. Extending the lower note adds one tie and leaves two bars grouped. No DAW tested.
+[Transpose and resize a chord](#chord) · 0.6.0-rc.1 candidate. In the Python SDK 1.1.27 example, select E to raise C–E–G by two semitones and extend it across a barline. D–F♯–A each get a tie. The lower voice and a three-bar rest remain intact. No DAW tested.
+
+[Reveal by Source Tick and change a note](#change) · 0.5.0-rc.1. The standalone tool reveals grouped bars in a selection. The Python SDK 1.1.27 example changes pitch and duration at a fixed onset. Extending the lower note adds one tie and leaves two bars grouped. No DAW tested.
 
 Version 0.4 adds [selection regrouping and note deletion](#delete). Regroup silent runs across all voices inside the selection, splitting at meter and repeat boundaries. Include the whole of each touched group. The optional Python SDK 1.1.27 example deletes one attack by voice and note ID without prior history. Existing boundaries stay intact unless a regroup range is given. A dependent dynamic prevents deletion.
 
@@ -41,7 +45,9 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Desplegar por Source Tick y modificar una nota](#change) · Candidato 0.5.0-rc.1. La herramienta independiente despliega los compases agrupados que toca la selección. El ejemplo con el SDK de Python 1.1.27 cambia la altura y la duración sin mover el inicio. Al prolongar la voz inferior se añade una ligadura de prolongación y quedan dos compases agrupados. Sin prueba en una DAW.
+[Transportar un acorde y cambiar su duración](#chord) · Candidato 0.6.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, seleccione mi para subir do–mi–sol dos semitonos y prolongar el acorde hasta el compás siguiente. Re, fa♯ y la reciben una ligadura cada uno. Se conservan la voz inferior y el silencio de tres compases. Sin prueba en una DAW.
+
+[Desplegar por Source Tick y modificar una nota](#change) · 0.5.0-rc.1. La herramienta independiente despliega los compases agrupados que toca la selección. El ejemplo con el SDK de Python 1.1.27 cambia la altura y la duración sin mover el inicio. Al prolongar la voz inferior se añade una ligadura de prolongación y quedan dos compases agrupados. Sin prueba en una DAW.
 
 La versión 0.4 añade [reagrupación y borrado de notas](#delete). Agrupa silencios de todas las voces solo dentro de la selección y separa cambios de compás y repeticiones. Incluya los grupos completos. El ejemplo con Python SDK 1.1.27 elimina una nota por voz e identificador sin historial. Solo reagrupa si se indica un intervalo. Una dinámica vinculada impide borrar la nota.
 
@@ -58,7 +64,9 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[按 Source Tick 展开小节并修改音符](#change) · 0.5.0-rc.1 候选版。独立工具可展开与选区相交的多小节休止符所涵盖的小节。Python SDK 1.1.27 示例可在保持起点的同时更改音高和时值。延长低声部音符后会添加一条延音线，后两个小节仍合并显示。尚未在实际 DAW 中测试。
+[和弦移调与时值调整](#chord) · 0.6.0-rc.1 候选版。Python SDK 1.1.27 示例中，选中 E，将 C–E–G 上移两个半音并延长至下一小节。D、F♯、A 各有一条延音线，低声部和后面的三小节休止符保持不变。尚未在实际 DAW 中测试。
+
+[按 Source Tick 展开小节并修改音符](#change) · 0.5.0-rc.1。独立工具可展开与选区相交的多小节休止符所涵盖的小节。Python SDK 1.1.27 示例可在保持起点的同时更改音高和时值。延长低声部音符后会添加一条延音线，后两个小节仍合并显示。尚未在实际 DAW 中测试。
 
 0.4 版新增[选区重新分组和删除音符](#delete)。仅在选区内合并所有声部都休止的区间，遇到拍号变化或反复边界时分开。选区必须完整包含所涉及的旧分组。使用 Python SDK 1.1.27 的示例可在没有历史记录时按声部和音符 ID 删除单个音符。默认保留原分组，只有指定范围才重新分组。存在关联力度记号时拒绝删除。
 
@@ -330,3 +338,42 @@ conflicts within one voice (NOTE_OVERLAP, DUPLICATE_PITCH, CHORD_DURATION) and e
 Refresh a stale report (STALE_SOURCE). SDK grid errors raise SdkError. Unrelated rewrites fail with UNRELATED_CHANGE.
 The example changes Core and notation together. Display alone uses the D6-113 preview rules above.
 No change to published OSTF 6.0.0 or SDK exports.
+
+<a id="chord"></a>
+## Change a chord in one edit · 0.6.0-rc.1
+
+Optional [Python host example](note_entry.py) with the published OSTF Python SDK 1.1.27.
+**stage_chord_change(source: bytes, report: dict, *, voice_id: str, note_id: str, semitones: int = 0, end_tick_exclusive: int | None = None, regroup: list[str] | None = None) -> RestEdit**
+
+Select any Core note ID in a chord. All 2–8 notes at that onset in that voice move by the same signed number of semitones.
+The absolute exclusive end in Source Tick defaults to the old end. Onset and IDs stay fixed.
+Use stage_note_change as before for a single pitch. Its CHORD_DURATION guard still applies.
+The origin, SDK grid, optional regroup selection and stale report rules are the same as [single-note edits](#change).
+
+~~~py
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_chord_change
+notes = [sdk.CoreNotePlacement(k, 1440, 1920, p) for k, p in zip("ceg", (60, 64, 67))]
+base = sdk.stage_notation_melody(6, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 1440, 1920, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(1, 5)]).copy_bytes()
+edit = stage_chord_change(src, inspect_rests(src, origin_tick=0),
+    voice_id="voice", note_id="e", semitones=2, end_tick_exclusive=2400)
+assert sdk.read_notation_multi_measure_rests(edit.after) == ((2, 5),)
+assert edit.undo(edit.after) == src
+~~~
+
+~~~text
+Source Tick         1440     1920     2400         3840
+before              C E G    |[         4 bars                 ]
+after               D F♯ A   | D F♯ A   rest       |[  3 bars  ]
+                      3 ties across the barline
+lower voice         C3       | rest                | ...
+~~~
+
+NOT_A_CHORD rejects a single note. INVALID_SEMITONES rejects non-integers including booleans.
+INVALID_PITCH rejects the entire edit if any result falls outside MIDI 0–127.
+UNCHANGED_NOTE, NOTE_OVERLAP and PLAYBACK_BOUNDARY leave the input untouched.
+In the separate two-bar repeat test, ending at 3840 keeps all three attacks together at 1440 and 5280 on playback. Extending to 4080 fails.
+This is a reference example only. The independent CLI, SDK exports and published OSTF 6.0.0 remain unchanged.

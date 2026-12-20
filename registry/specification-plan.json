@@ -28,6 +28,7 @@
     "independentEditor": "sdk/multi-rests/edit_rests.py",
     "noteEntryExample": "sdk/multi-rests/note_entry.py",
       "noteChangeExample": "sdk/multi-rests/README.md#change",
+      "chordChangeExample": "sdk/multi-rests/README.md#chord",
     "regroupAndDeleteExample": "sdk/multi-rests/README.md#delete",
     "noteEntryCheck": "sdk/multi-rests/check_note_entry.py",
     "editChecks": "sdk/multi-rests/check_edits.py",
