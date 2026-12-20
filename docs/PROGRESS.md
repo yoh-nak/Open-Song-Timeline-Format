@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 6734148e5 · 歌い出しの音程移行と5母音
+
+[比較例](../examples/sdk/offline-singing/s-curve-tract.md#ja) の `--s-curve-ease` で母音の音量上昇を分散。Windows Python 3.12.14、5母音×2声部×2シンガーの試験で最大音量差の平均は6.21→5.23 dB。音程推定120地点で誤差4.85セント未満。母音からの再開20件と差分編集が一致。完全なスコアでの対象は /se/。試聴未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_curve_ease.py NEW_DIR` を基に短い音符と他の歌詞を含むフレーズで確認する。
+
 ### 2026-12-20 · develop · 7cb764e9d · ピッチカーブ付きの /se/
 
 [比較例](../examples/sdk/offline-singing/s-curve-tract.md#ja) の任意指定 `--s-curve-tract` を実装。Windows Python 3.12.14 で日本語とスペイン語の二声を合成。隣接5 msの最大音量差は主旋律で13.81→6.81、13.18→6.44 dB。母音開始は両声部57600フレーム。8件の途中再開と主旋律の差分編集は全体合成と一致。比較6組のRMS差は0.001 dB未満。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_curve_tract.py NEW_DIR` の音程移行中の測定と他の母音を追加する。

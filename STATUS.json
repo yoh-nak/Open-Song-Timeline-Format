@@ -1,4 +1,12 @@
 {
+  "singingCurveEase": {
+    "branch": "develop",
+    "verifiedSource": "6734148e528bababa5aacea122e5ecacf0c5ee81",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-curve-ease, offline-singing/0.2 reference only. No SDK or format changes.",
+    "verified": "Windows Python 3.12.14 check_s_curve_ease.py. Five vowel probes across two voices and two profiles, 20 resumes, 120 sampled estimates within 4.85 cents. Partial edit matched fresh and reused harmony. Six RMS-matched pairs within 0.001 dB. Prior renders, unbent controls, missing prerequisite, links and inventory checked.",
+    "listening": "Pending. Full Japanese/Spanish duet only for /se/. Other vowels were engine probes. No external DAW or realtime test.",
+    "next": "Render other s-initial syllables in complete lyrics with shorter note lengths and compare onset and release."
+  },
   "singingCurveTract": {
     "branch": "develop",
     "verifiedSource": "7cb764e9d1dea81eda586c6e954c16c1c88b5e57",
