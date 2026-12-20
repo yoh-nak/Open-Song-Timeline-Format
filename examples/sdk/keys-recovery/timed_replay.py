@@ -25,7 +25,9 @@ def budget(queued, duration_ns):
     return ("late" if margin < 0 else "covered"), margin
 
 
-def load(path, fields=FIELDS):
+def load(path, fields=FIELDS, *, sustained=False):
+    length = 11*72000 if sustained else 72000
+    rounds = 2 if sustained else 3
     with Path(path).open(encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source, delimiter="\t")
         if next(reader, None) != fields:
@@ -43,8 +45,8 @@ def load(path, fields=FIELDS):
             raise ValueError("missing prefill")
         runs[-1].append(p)
     sizes = sorted({r["capacity"] for r in rows})
-    if len(runs) != 12 or len(sizes) != 2 or not 0 < sizes[0] < sizes[1] <= 22000:
-        raise ValueError("expected three rounds with two capacities and two modes")
+    if len(runs) != 4*rounds or len(sizes) != 2 or not 0 < sizes[0] < sizes[1] <= 22000:
+        raise ValueError(f"expected {rounds} rounds with two capacities and two modes")
     for i, run in enumerate(runs):
         cap = sizes[(i//4+i//2) % 2]
         mode = ("normal", "blocked")[(i//4+i) % 2]
@@ -58,7 +60,7 @@ def load(path, fields=FIELDS):
             due = mode == "blocked" and not blocked and pos-resume >= 9600 and q > 0
             if (p["capacity"] != cap or p["mode"] != mode or p["wait_ms"] != 30
                     or p["packet"] != j or pos != p["at"] or not 0 <= left <= q <= available
-                    or not 0 < n == min(cap-q, 72000-pos)
+                    or not 0 < n == min(cap-q, length-pos)
                     or p["delay_ms"] != (35 if due else 0)
                     or not 0 <= p["probe_ns"] <= p["submit_ns"]
                     or (j == 0 and p["probe_ns"])):
@@ -67,7 +69,7 @@ def load(path, fields=FIELDS):
             # The remaining queue and the new packet bound the next queue reading.
             available = left+n
             pos += n
-        if pos != 72000 or blocked != (mode == "blocked"):
+        if pos != length or blocked != (mode == "blocked"):
             raise ValueError("missing tail or control")
     return rows
 

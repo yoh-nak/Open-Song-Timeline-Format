@@ -569,3 +569,45 @@ flowchart LR
 **Español** · Se excluye la precarga y se suma D–F por entrega. Cada control espera 35 ms una vez tras la síntesis. Ninguna transferencia superó la duración del paquete. Las 571 entregas normales conservaron datos en ambas lecturas. El último paquete de 80 fotogramas tardó 4.7151 ms con síntesis y 960 en cola. En un control, ReleaseBuffer tardó 9.4988 ms sin pausa en ese paquete. La cola marcó 960 antes y después de añadir 480 y el flujo avanzó 457. Coincidieron los 569760 fotogramas estéreo de origen. La salida silenciosa y las lecturas sucesivas no determinan la causa ni los cortes audibles.
 
 **简体中文** · 排除预填，逐次计算 D–F 总耗时。每组对照在渲染后人为等待一次 35 毫秒。全部传输耗时均未超过包时长。571 次正常补充的前后余量均为正。一次末尾 80 帧含渲染耗时 4.7151 毫秒，开始时余量为 960 帧。对照中一次未人为等待的 ReleaseBuffer 耗时 9.4988 毫秒。增加 480 帧后余量仍为 960 帧，流位置推进 457 帧。源内存的 569760 个立体声帧完全一致。静音输出和顺序读数不能确定系统原因或可听中断。
+
+<a id="sustained"></a>
+## Sustained WASAPI handoff
+
+[Packet log](sustained.tsv) · [Analysis](sustained.py) · [Tests](test_sustained.py) · [Short comparison](#handoff)
+
+Use the Windows build and saved fixtures above. Run the first command in the build directory in cmd.exe. Set BUILD to that directory and run the remaining commands from the source directory.
+
+```bat
+clock_recovery.exe --sustained > new-sustained.tsv
+python -B sustained.py "%BUILD%\new-sustained.tsv"
+python -B sustained.py
+python -B -m unittest discover -p "test_*.py"
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · public Keys 0.26.0-rc.1 · shared WASAPI silent float32 stereo · 48000 Hz · DSP ≤480 frames · two runs per row · ReleaseBuffer elapsed µs · nearest-rank p99
+
+```mermaid
+flowchart LR
+ A[20 MIDI events × 11] --> B[Continuous offline render · 127 frames]
+ A --> C[Recover once and stream · up to 480 frames]
+ C --> D[Measure each silent handoff]
+ B --> E[Compare stereo source samples]
+ D --> E
+```
+
+|Queue frames|Mode|Refills|Median µs|p99 µs|Max µs|Empty at entry|Positive to zero before GetBuffer|
+|---:|---|---:|---:|---:|---:|---:|---:|
+|1440|Normal|3186|1.2|3.3|130.4|4|1|
+|2880|Normal|3180|1.2|3.1|163.2|0|0|
+|1440|Blocked|3192|1.2|3.2|101.4|1|2|
+|2880|Blocked|3174|1.1|3.2|627.5|0|0|
+
+**日本語**　保存した 20 イベントを 72000 フレーム間隔で 11 回並べ、境界で音源をリセットせずに描画します。127 フレーム単位のオフライン基準の先頭を original.f32 と照合し、再開後は約 16 秒ずつ計 8 回、転送元の左右 6147040 フレームが基準と完全一致しました。初回充填を除き、対照は各試行で描画後に 1 回だけ 35 ms 待ちます。1 試行の記録上限は初回充填込み 65536 件です。
+
+ReleaseBuffer は 12732 回すべて 1 ms 未満で、前回の 9.4988 ms は再現しませんでした。通常試験の 1 本目、曲位置 475120 の 480 フレームでは、描画区間の経過時間が 28.5481 ms で残量は 960 から 0 になり、転送直前にストリーム位置が投入済み末尾に達しました。この回の解放は 1.9 µs です。通常時のほかの 4 件は補充開始時から残量 0 で、うち 1 件が転送直前に末尾に達していました。経過時間はスレッドの待機を含み得ます。無音出力のため、CPU 実行時間、可聴音切れや他のホストでの適合は判定できません。
+
+**English** · Repeat the 20 events eleven times without resetting. Check the first phrase of the 127-frame offline control against original.f32. All 6147040 stereo source frames after recovery matched across eight runs of about 16 seconds. Exclude prefill. Each blocked run pauses once for 35 ms after rendering. All 12732 releases took less than 1 ms. At song frame 475120 in run 1, rendering elapsed time was 28.5481 ms, padding dropped from 960 to zero and the stream reached the submitted end. Release took 1.9 µs. Silent wall-time measurements cannot establish thread CPU time, audible loss or DAW support.
+
+**Español** · Los 20 eventos se repiten once veces sin reiniciar el motor. Se coteja la primera frase de la referencia de 127 fotogramas con original.f32. Coincidieron 6147040 fotogramas estéreo de origen en ocho pruebas de unos 16 segundos. Se excluye la precarga. Cada control espera 35 ms una vez tras la síntesis. Las 12732 liberaciones duraron menos de 1 ms. En el fotograma 475120 transcurrieron 28.5481 ms durante la síntesis, la reserva pasó de 960 a cero y el flujo llegó al final enviado. La liberación duró 1.9 µs. La prueba silenciosa no determina el tiempo de CPU, los cortes audibles ni la compatibilidad con un DAW.
+
+**简体中文** · 20 个事件连续重复 11 次，不重置音源。以 127 帧为单位生成离线基准，并与 original.f32 核对首段。8 次试验每次约 16 秒，恢复后的 6147040 个立体声源帧全部一致。排除预填，每次对照在渲染后等待一次 35 毫秒。12732 次释放均低于 1 毫秒。在曲目第 475120 帧，渲染区间耗时 28.5481 毫秒，余量从 960 降至零，流位置到达已提交末尾。释放耗时 1.9 微秒。静音测试无法确定 CPU 执行时间、可听中断或 DAW 兼容性。

@@ -10,8 +10,8 @@ FIELDS = timing.FIELDS + ["dsp_ns", *STAGES, "frequency", "before_ticks",
                           "after_ticks", "after_padding"]
 
 
-def load(path):
-    rows = timing.load(path, FIELDS)
+def load(path, *, sustained=False):
+    rows = timing.load(path, FIELDS, sustained=sustained)
     for i, p in enumerate(rows, 1):
         if any(p[k] < 0 for k in FIELDS if k != "mode"):
             raise ValueError(f"negative reading at {i}")

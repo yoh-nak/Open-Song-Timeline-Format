@@ -4140,3 +4140,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys WASAPI handoff](../examples/sdk/keys-recovery/README.md#handoff) measures buffer acquisition, stereo interleaving and silent release separately in the independent 0.26.0-rc.1 consumer. All 1111 handoffs fit their packet duration. Source-memory checks only. No SDK or package change.
 
 [Ping Pong Delay seeks](../examples/sdk/effects-host/README.md#en) replay retained input and automation with transport stopped. Rewinds restart at zero. No DAW timing claim.
+
+[Keys sustained handoff](../examples/sdk/keys-recovery/README.md#sustained) extends the 0.26.0-rc.1 reference consumer to eleven MIDI phrases without resetting the engine. All 12732 silent releases took less than 1 ms. A normal 480-frame render interval reached 28.5481 ms with zero padding before acquisition. No CPU attribution, audible dropout qualification, SDK or package change.

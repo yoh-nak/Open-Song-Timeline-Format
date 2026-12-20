@@ -19447,3 +19447,7 @@ Portable DSP rc.5の例884427fb8で左右に交互に返る125 msの反復音を
 基準 d063dd2012373c2e78d7e5f13122f9d013ece937。[計測手順と記録](../examples/sdk/keys-recovery/README.md#handoff) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で save_host、clock_recovery の --handoff と --release-probe を実行。12 試行で転送元 569760 ステレオフレーム一致。1111 回の取得・転送・解放合計はパケット長以内。対照で ReleaseBuffer が 9.4988 ms の例があり、通常時は描画込みで末尾 80 フレームの 1 回だけパケット長を超えた。python -B handoff.py、timed_replay.py と unittest 34 件通過。無音出力で OS 内部の原因や音切れは未確認。次は --handoff の連続時間を延ばし、解放時間の外れ値の頻度を調べる。
 
 Portable DSP rc.5の例8639d6f9eで44.1/48 kHzのPing Pong Delayのシーク48件をオフライン検証。再開波形とライブ履歴が一致し、遅延の消去とゲイン変更の欠落を検出した。18件通過。
+
+### 2026-12-21 · develop · Keys の連続再生時の解放時間
+
+基準 43cbc4b0d5ebab1b661568af89bea58f5dd91e0b。[実測と再現手順](../examples/sdk/keys-recovery/README.md#sustained) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で save_host.exe、clock_recovery.exe --sustained と --handoff を実行。長時間 8 試行で 6147040 ステレオフレーム一致。12732 回の解放は全件 1 ms 未満。通常の曲位置 475120 で描画区間が 28.5481 ms、残量 960 から 0、解放 1.9 µs。短時間再試験は 579840 フレーム一致。python -B sustained.py、handoff.py、unittest 37 件通過。無音の経過時間測定で CPU 寄与と可聴出力は未確認。次は --sustained の描画サイクルを記録し、曲位置 475120 の前後を再検証する。

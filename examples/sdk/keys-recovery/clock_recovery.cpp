@@ -101,6 +101,36 @@ static long long elapsed(Time from,Time to) {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(to-from).count();
 }
 
+// Preserve voices, controllers and tails across phrase boundaries. Generate the
+// extended control off the device thread with a different block partition.
+static int extendFixture(const KeysHost& prepared, std::vector<T::Message>& events,
+                         std::vector<float>& reference) {
+    constexpr std::size_t length=11*frames;
+    const auto phrase=events;
+    for (std::size_t offset=frames;offset<length;offset+=frames)
+        for (auto item : phrase) {
+            item.at+=offset;
+            events.push_back(item);
+        }
+    T offline;
+    CHECK(offline.prepare(prepared,127,length,events));
+    std::vector<float> audio(length*2);
+    std::array<float,127> l{},r{};
+    while (offline.position()<length) {
+        const auto at=offline.position();
+        const auto n=std::min<std::size_t>(127,length-at);
+        CHECK(offline.render(at,l.data(),r.data(),n)==R::ok);
+        for (std::size_t i=0;i<n;++i) {
+            CHECK(std::isfinite(l[i]) && std::isfinite(r[i]));
+            audio[2*(at+i)]=l[i];
+            audio[2*(at+i)+1]=r[i];
+        }
+    }
+    CHECK(std::equal(reference.begin(),reference.end(),audio.begin()));
+    reference.swap(audio);
+    return 0;
+}
+
 // After the initial seek, preserve every song frame even if the queue empties again.
 // No logging, comparison or allocation in the running stream.
 static int continuous(T& player, const std::vector<float>& reference, IAudioClient* client,
@@ -151,9 +181,12 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     const bool probe=handoff || mode==Refill::release || control;
     bool blocked=false;
     const auto resume=player.position();
-    std::vector<float> left(frames),right(frames);
-    std::vector<Packet> packets(frames-resume);
-    std::vector<Transfer> transfers(handoff ? frames-resume : 0);
+    const auto length=reference.size()/2;
+    std::vector<float> left(length),right(length);
+    // A shorter packet cadence than this explicit trace limit fails before writing.
+    const auto slots=std::min<std::size_t>(length-resume,65536);
+    std::vector<Packet> packets(slots);
+    std::vector<Transfer> transfers(handoff ? slots : 0);
     std::size_t used=0;
     long long waitNs=0,sleepNs=0;
     Time previous{},firstRelease{},checked{};
@@ -162,7 +195,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         if (profile) CHECK(QueryThreadCycleTime(GetCurrentThread(),&c0));
         const auto start=Clock::now();
         const auto at=player.position();
-        const auto count=static_cast<UINT32>(std::min<UINT64>(capacity-queued,frames-at));
+        const auto count=static_cast<UINT32>(std::min<UINT64>(capacity-queued,length-at));
         CHECK(count && used<packets.size());
         while (player.position()<at+count) {
             const auto pos=player.position();
@@ -257,8 +290,8 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         }
         // Keep any pending wake. The loop reads padding again before every write.
     }
-    const auto deadline=Clock::now()+std::chrono::seconds(5);
-    const UINT64 end=(frames-resume)*(frequency/rate);
+    const auto deadline=Clock::now()+std::chrono::seconds(5+2*((length-resume)/rate));
+    const UINT64 end=(length-resume)*(frequency/rate);
     bool injected=false;
     for (;;) {
         Snapshot before{},after{};
@@ -274,7 +307,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         }
         UINT32 delay=0;
         if (mode==Refill::delayed && !injected && player.position()>=resume+9600 &&
-            player.position()<frames) {
+            player.position()<length) {
             delay=90;
             const auto pause=Clock::now();
             Sleep(delay);
@@ -289,7 +322,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         }
         UINT32 queued=after.padding;
         if (!observer) CHECK(client->GetCurrentPadding(&queued)==S_OK && queued<=capacity);
-        if (player.position()==frames) {
+        if (player.position()==length) {
             UINT64 position=after.ticks;
             if (!observer) CHECK(stream->GetPosition(&position,nullptr)==S_OK);
             CHECK(position<=end);
@@ -303,7 +336,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     if (profile) CHECK(threadTime(cpu1) && cpu1>=cpu0);
     CHECK(used>1 && injected==(mode==Refill::delayed));
     CHECK(blocked==control);
-    for (auto i=resume;i<frames;++i)
+    for (auto i=resume;i<length;++i)
         CHECK(left[i]==reference[2*i] && right[i]==reference[2*i+1]);
     if (paired) {
         CHECK(recorded && intervals[0].at==resume+capacity+earlyFrames);
@@ -398,7 +431,7 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     CHECK(stream->GetFrequency(&frequency)==S_OK && frequency>0 && frequency%rate==0);
     const UINT64 endTicks=capacity*(frequency/rate);
     T player;
-    CHECK(player.prepare(prepared,block,frames,events));
+    CHECK(player.prepare(prepared,block,reference.size()/2,events));
     CHECK(compareUntil(player,reference,anchor)==0);
     Playback initial{},restart{};
     CHECK(prime(sink.Get(),capacity)==0);
@@ -470,8 +503,10 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
-    if (refillPeriods==-1 || refillPeriods==-2) {
-        const bool handoff=refillPeriods==-2;
+    if (refillPeriods<0) {
+        const bool sustained=refillPeriods==-3;
+        const bool handoff=refillPeriods!=-1;
+        if (sustained) CHECK(extendFixture(prepared,events,reference)==0);
         std::cout<<"wait_ms\tmode\tcapacity\tpacket\tat\tqueued\tcount\tdelay_ms\tsubmit_ns"
                    "\tremaining\tprobe_ns";
         if (handoff)
@@ -480,7 +515,7 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
         std::cout<<'\n';
         const auto normal=handoff ? Refill::handoff : Refill::release;
         const auto delayed=handoff ? Refill::handoffDelayed : Refill::releaseDelayed;
-        for (int round=0;round<3;++round)
+        for (int round=0;round<(sustained ? 2 : 3);++round)
             for (int q=0;q<2;++q)
                 for (int j=0;j<2;++j)
                     CHECK(trial(endpoint.Get(),prepared,events,reference,30,false,false,true,
@@ -560,7 +595,8 @@ int main(int argc,char** argv) {
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
+    const int periods=option=="--sustained" ? -3 :
+                      option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
                       option=="--refill" || option=="--profile" || option=="--observe" ? 3 :
                       option=="--refill-wide" || option=="--profile-wide" ||
                       option=="--observe-wide" ? 6 : 0;
