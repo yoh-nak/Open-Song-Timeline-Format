@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+offline-singing/0.2 --back-crossing	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Nasal harmonic crossing, four analysis windows and two unrated pairs	check_back_crossing.py
 offline-singing/0.2 --unrounded-join	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Unrounded vowel resonance, PCM period estimates and four unrated pairs	check_unrounded_join.py
 offline-singing/0.2 curved n join	Reference example	check_wide_n_descent.py --curves, no SDK export	Windows	Python 3.12.14, no DAW	Linear and stepped nasal pitch joins, phase trace and four unrated pairs	check_wide_n_descent.py
 offline-singing/0.2 --wide-n-descent	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Wide descending n resonance, pitch edit and four unrated pairs	check_wide_n_descent.py

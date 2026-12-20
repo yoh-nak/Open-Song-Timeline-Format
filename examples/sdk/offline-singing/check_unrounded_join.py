@@ -18,19 +18,20 @@ def render_pairs(root):
     render_change(root, score(False), score(True), command)
 
 
-def estimate(window):
-    """Centered normalized difference, 12 ms at 48 kHz. No pitch target."""
-    if len(window) != 576:
-        raise ValueError("expected 576 samples")
+def estimate(window, *, window_ms=12):
+    """Centered normalized difference, 9–20 ms at 48 kHz. No pitch target."""
+    if window_ms not in (9, 12, 16, 20) or len(window) != 48*window_ms:
+        raise ValueError("expected 9, 12, 16 or 20 ms of 48 kHz PCM")
+    span = len(window)-216
     mean = sum(window)/len(window)
     x = [v-mean for v in window]
     if sum(v*v for v in x) < len(x)*32**2:
         return dict(status="quiet")
 
     def similarity(lag):
-        start = (len(x)-lag-360)//2
-        left = x[start:start+360]
-        right = x[start+lag:start+lag+360]
+        start = (len(x)-lag-span)//2
+        left = x[start:start+span]
+        right = x[start+lag:start+lag+span]
         power = sum(a*a+b*b for a,b in zip(left,right))
         return 2*sum(a*b for a,b in zip(left,right))/power if power else 0.
 

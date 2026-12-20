@@ -4440,6 +4440,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]
                     and following["endFrame"]-stop >= .060*RATE)
         back_in = unrounded and symbol == "ɯ" and history[core_index] == 2
+        crossing_n = 0.
+        if (caps.get("backCrossing") and back_out and descent_in and approach == stop-start
+                and stop-start >= .040*RATE and not nasal_damping):
+            # A falling second harmonic can leave F2 ringing after it passes.
+            # Use the sounding endpoints, including the authored arrival bend.
+            arrival_hz = 440*2**((note["midi"]-69+history[arrival_index]/100)/12)
+            departure_hz = arrival_hz*2**(history[-1]/1200)
+            crossing_n = (descent_in*_ease((2*departure_hz-source[1])/300.)
+                          *_ease((source[1]-2*arrival_hz)/300.))
         ni_lead = 0
         ni_in = ni_balance and history[high_index+3]
         if ni_in and (ni_in != 1 or symbol != "i" or not close_elapsed):
@@ -5230,7 +5239,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 z1, z2 = decay*(d*z1 - decay*e*z2) + f*pulse, z1
             else:
                 y1, y2 = a*y1 - b*y2 + c*pulse, y1
-                z1, z2 = d*z1 - e*z2 + f*pulse, z1
+                if crossing_n:
+                    # Shorten just the second pole memory and return to the
+                    # original filter at both edges of the nasal.
+                    weight = (crossing_n*_ease((550.-abs(2*hz-source[1]))/300.)
+                              *_ease((frame-start)/(.010*RATE))*_ease((stop-1-frame)/(.010*RATE)))
+                    # Retain low-pole excitation as F2 loses energy.
+                    y1 += .08*weight*c*pulse
+                    decay = math.exp(-math.pi*350*weight/RATE)
+                    z1, z2 = decay*(d*z1-decay*e*z2)+f*(1+.70*weight)*pulse, z1
+                else:
+                    z1, z2 = d*z1 - e*z2 + f*pulse, z1
             w1, w2 = g*w1 - h*w2 + k*pulse, w1
             if voiced_stop and frame < stop:
                 # Preserve a low periodic voice bar through the closure.
@@ -6664,6 +6683,8 @@ if __name__ == "__main__":
                         help="ease a short same-phrase rest into a pre-note m or n")
     parser.add_argument("--phrase-level", action="store_true",
                         help="moderate strong and weak vowel bodies inside a phrase")
+    parser.add_argument("--back-crossing", action="store_true",
+                        help="damp the high n resonance during a falling harmonic crossing before ɯ")
     parser.add_argument("--unrounded-join", action="store_true",
                         help="retain the fundamental across a linked n to ɯ")
     parser.add_argument("--nu-onset", action="store_true",
@@ -6869,6 +6890,8 @@ if __name__ == "__main__":
         parser.error("--rest-nasal-slide requires --nasal-slide and --rest-dynamics")
     if args.phrase_level and not args.phrase_dynamics:
         parser.error("--phrase-level requires --phrase-dynamics")
+    if args.back_crossing and not (args.unrounded_join and args.wide_n_descent and args.nasal_curve):
+        parser.error("--back-crossing requires --unrounded-join, --wide-n-descent and --nasal-curve")
     if args.unrounded_join and not args.nu_onset:
         parser.error("--unrounded-join requires --nu-onset")
     if args.nu_onset and not (args.nasal_core and args.nasal_n_support):
@@ -7567,6 +7590,8 @@ if __name__ == "__main__":
     if args.m_closure:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-mclosure/1", mClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*160//1000, caps["timing"]["lookaheadFrames"])))
+    if args.back_crossing:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-backcrossing/1", backCrossing=True)
     if args.wide_n_descent:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-widendescent/1", wideNDescent=True)
     if args.nu_release:
