@@ -1,4 +1,14 @@
 {
+  "hpssTransientPreview": {
+    "branch": "develop",
+    "base": "2840cb0c384125e3a2104869665b43e472221d1f",
+    "version": "2026.12.20-rc.1",
+    "scope": "Standalone HPSS C ABI v1. Same roles, new estimates. No format change.",
+    "evidence": "sdk/source-separation/tests/comparison.json",
+    "checks": "Windows x64 Clang 23.1.6 Release, shared and static C tests and installed consumer, identical 44-block output. Four SHA-256 checked VocalSet excerpts, synthetic chord, vibrato and strikes. Prior library rejected by new fixture bounds.",
+    "limits": "Development fixtures. No listening panel, DAW, Linux or macOS verification.",
+    "next": "Check an independent percussion corpus and run python tests/check_quality.py LIBRARY from sdk/source-separation."
+  },
   "pitchListening": {
     "branch": "develop",
     "verifiedCommit": "e92e8f06fe7be2209789999b5bb7430c23b4179b",

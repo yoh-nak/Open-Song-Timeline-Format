@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
+[HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · Misma ABI C y dos salidas. Los clientes dinámico y estático de Windows x64 coincidieron en 44 bloques. La fuga de cuatro vocales de VocalSet hacia la percusión bajó 2,46–7,60 dB. Sin DAW ni escucha ciega.
+
 [Las salidas armónica y percusiva de HPSS](../sdk/source-separation/README.md) coincidieron bit a bit con el proceso completo en un cliente C independiente con instalaciones dinámica y estática trasladadas en Windows x64. Conservó 2 880 037 cuadros estéreo a 16 kHz en 44 bloques. Se probaron tres cancelaciones, lectura corta y escritura rechazada. La fuga de golpes sintéticos al componente armónico fue de −3,69 dB. Faltan grabaciones y otros sistemas.
 
 

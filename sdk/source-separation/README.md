@@ -12,7 +12,7 @@ int ostf_hpss_v1(const float *input, size_t frames, unsigned channels,
 
 Pass three disjoint buffers of frames × channels interleaved floats. Use positive frames and Hz, one or two channels and finite input in [-1, 1]. Both outputs keep the input clock and length. Peaks can exceed unity. Return codes are 0 for success, 1 for invalid arguments and 2 for allocation failure. Errors leave both outputs unchanged.
 
-HPSS uses 1024-sample Hann windows every 256 samples at all rates. Nine-point time and frequency medians of channel-summed power give a shared soft mask. The remainder includes attacks and any leakage. Short clips have little context. This does not isolate vocals or individual instruments.
+A 1024-sample Hann window advances by 256 samples. Both channels share a mask. Across nine frames, the lower quartile replaces the median power only with full context and a median above eight times that quartile. Power exceeding four times the sustained estimate strengthens the attack. Short clips have limited context. The C ABI and output order are unchanged, but estimates change. Keep previous renders for exact recall.
 
 ```text
 PCM ──┬── HPSS ────────── H ──────┬── H + P ≈ PCM
@@ -52,14 +52,8 @@ write            [H + P aligned] [next ...]
 The MIT example synthesizes its own chord and eight decaying strikes at 48 kHz. Solo leakage is energy in the wrong output relative to the input. Mixture error compares each estimate with its clean reference. Measure peak change from −5 to +20 ms around each onset and energy change in the first 10 ms.
 
 ```sh
-python examples/measure_hpss.py install/lib/libostf_separation.so
+python examples/measure_hpss.py build/libostf_separation.so
 ```
-
-In the Windows x64 synthetic test, leakage was −12.20 dB into percussive and −3.69 dB into harmonic. All eight peak positions were unchanged, but peaks fell by 2.33–2.94 dB and initial energy by 4.88–5.81 dB. These measurements do not characterize recordings.
-
-Future model methods require separate IDs, ordered source roles, licensed references and per-role leakage, distortion and transient measurements. HPSS results do not measure vocal, drum or bass isolation.
-
-[C](examples/installed-c/main.c) · [Python](examples/measure_hpss.py) · [JSON](tests/quality.json)
 
 ## Install for an external C project
 
@@ -73,5 +67,26 @@ ctest --test-dir build-client -C Release --output-on-failure
 ```
 
 Link to the imported CMake target OSTFSeparation::ostf_separation and call ostf_hpss_v1 on a PCM buffer. The install includes the C header and the MIT license. [External C example](examples/installed-c/CMakeLists.txt)
+
+On Windows x64 the chord leaked into percussion at −21.03 dB, versus −12.20 dB previously. Strike leakage into sustained sound fell from −3.69 to −10.94 dB. All eight peak times matched. Initial energy loss fell from 4.88–5.81 to 1.47–1.98 dB.
+
+```text
+                         2026.12.18-rc.1    2026.12.20-rc.1
+H → P (dB)                 −12.20      →       −21.03
+P → H (dB)                  −3.69      →       −10.94
+```
+
+For the optional voice check, place the four original WAVs listed in voice-sources.json in voices/. Each hash is checked before taking 7728 frames at 44.1 kHz and adding a synthetic broadband strike. Leakage from these sustained vowels into percussion dropped by 2.46–7.60 dB. These are development fixtures, not a blind listening test or vocal isolation. Omit --voices to run only synthetic probes.
+
+```sh
+python tests/check_quality.py install/lib/libostf_separation.so --voices voices
+python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_separation.so --voices voices
+```
+
+[VocalSet](tests/voice-sources.json) · [Python](examples/compare_hpss.py) · [JSON](tests/comparison.json)
+
+Future model methods require separate IDs, ordered source roles, licensed references and per-role leakage, distortion and transient measurements. HPSS results do not measure vocal, drum or bass isolation.
+
+[C](examples/installed-c/main.c) · [Python](examples/measure_hpss.py) · [JSON](tests/quality.json)
 
 [C](tests/hpss.c) · [Python](examples/separate.py) · [ostf_hpss.h](include/ostf_hpss.h)

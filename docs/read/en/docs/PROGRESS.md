@@ -5,6 +5,8 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
+[HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · The C ABI and two roles are unchanged. Windows x64 shared and static consumers matched 44 blocks. On four VocalSet vowel excerpts, leakage into percussion fell by 2.46–7.60 dB. No DAW or blind listening test.
+
 
 [HPSS sustained and percussive components](../sdk/source-separation/README.md) passed on relocated Windows x64 shared and static libraries. An independent C host processed 2,880,037 stereo frames at 16 kHz in 44 blocks, with both outputs bit-identical to whole-clip processing. Three cancellation points, short reads and refused writes passed. Synthetic-hit leakage into sustained output was −3.69 dB. Recordings and other OSs remain untested. Next, run ctest --test-dir build-client -C Release -V on Linux and macOS.
 

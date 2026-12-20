@@ -16,7 +16,7 @@ int ostf_hpss_v1(const float *input, size_t frames, unsigned channels,
 
 三个互不重叠的缓冲区各含帧数乘以声道数个交错 float。帧数和采样率须为正，限单声道或立体声，输入为 −1 到 1 的有限值。输出保留原始时钟和长度，峰值可能超过 1。返回值 0 表示成功，1 表示参数无效，2 表示内存分配失败。出错时两路输出保持不变。
 
-所有采样率均使用 1024 点 Hann 窗，步长 256。对各声道功率之和沿时间和频率各取九点中值，得到共享软掩码。余量包含打击音和串音。短片段上下文有限。此功能无法单独提取人声或某一种乐器。
+1024 点 Hann 窗步长为 256，左右共享掩码。仅当九个时间窗完整且功率中位数超过下四分位数的八倍时，才采用下四分位数。超过持续音估计功率四倍的部分增强打击音。短片段上下文有限。C ABI 和输出顺序不变，但波形不同，请保留旧版输出以精确重放。
 
 ```text
 PCM ──┬── HPSS ────────── H ──────┬── H + P ≈ PCM
@@ -56,14 +56,8 @@ write            [H + P aligned] [next ...]
 MIT 示例以 48 kHz 自行合成和弦和八个衰减打击音。单独输入时以错误输出能量与输入能量之比衡量泄漏。混合时将各估计与干净参考比较。测量起音前 5 ms 至后 20 ms 的峰值变化及前 10 ms 能量变化。
 
 ```sh
-python examples/measure_hpss.py install/lib/libostf_separation.so
+python examples/measure_hpss.py build/libostf_separation.so
 ```
-
-Windows x64 合成测试中，漏入打击音为 −12.20 dB，漏入持续音为 −3.69 dB。八个峰值位置均未改变，但峰值降低 2.33 至 2.94 dB，初始能量降低 4.88 至 5.81 dB。尚未评估实际录音。
-
-将来的模型须单独定义方法 ID、输出角色顺序和授权参考音源，逐角色测量泄漏、失真及瞬态。HPSS 结果不能代表人声、鼓或贝斯分离质量。
-
-[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 
 <a id="install-for-an-external-c-project"></a>
 ## 为外部 C 项目安装
@@ -78,5 +72,26 @@ ctest --test-dir build-client -C Release --output-on-failure
 ```
 
 链接 CMake 导入目标 OSTFSeparation::ostf_separation，并将 PCM 缓冲区传给 ostf_hpss_v1。安装内容包括 C 头文件和 MIT 许可证。 [外部 C 示例](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
+
+Windows x64 测量中，和弦漏入打击音从 −12.20 降至 −21.03 dB，打击音漏入持续音从 −3.69 降至 −10.94 dB。八次峰值时间均一致。初始能量损失从 4.88–5.81 降至 1.47–1.98 dB。
+
+```text
+                         2026.12.18-rc.1    2026.12.20-rc.1
+H → P (dB)                 −12.20      →       −21.03
+P → H (dB)                  −3.69      →       −10.94
+```
+
+如需测试歌声，将 voice-sources.json 所列四个原始 WAV 放在 voices/。校验哈希后按 44.1 kHz 各取 7728 帧，加入合成宽带打击音。四段持续元音漏入打击音降低了 2.46–7.60 dB。这是开发用样本测量，未做盲听或人声分离。省略 --voices 可仅测合成音。
+
+```sh
+python tests/check_quality.py install/lib/libostf_separation.so --voices voices
+python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_separation.so --voices voices
+```
+
+[VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [Python](../../../../../sdk/source-separation/examples/compare_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/comparison.json)
+
+将来的模型须单独定义方法 ID、输出角色顺序和授权参考音源，逐角色测量泄漏、失真及瞬态。HPSS 结果不能代表人声、鼓或贝斯分离质量。
+
+[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 
 [C](../../../../../sdk/source-separation/tests/hpss.c) · [Python](../../../../../sdk/source-separation/examples/separate.py) · [ostf_hpss.h](../../../../../sdk/source-separation/include/ostf_hpss.h)

@@ -87,7 +87,15 @@ struct Analyzer {
                     time[j] = ring[index % width].power[k];
                     frequency[j] = f.power[std::clamp(k + j - radius, 0, bins - 1)];
                 }
-                const double sustain = median(time), attack = median(frequency);
+                // A few loud windows can raise the median during a decaying hit.
+                // Use the lower quartile only for strong changes with full context.
+                const double mid = median(time);
+                std::nth_element(time.begin(), time.begin() + 2, time.end());
+                const bool transient = t >= radius && t + radius < count && mid > 8 * time[2];
+                const double sustain = transient ? time[2] : mid;
+                // Keep stable partials, even when neighboring bins are also strong.
+                const double excess = std::max(0.0, f.power[k] - 4 * sustain);
+                const double attack = std::max(0.25 * median(frequency), excess);
                 const double mask = sustain + attack > 0 ? sustain / (sustain + attack) : 0.5;
                 for (unsigned c = 0; c < channels; ++c) {
                     auto& a = f.channel[c];

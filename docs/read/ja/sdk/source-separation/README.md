@@ -16,7 +16,7 @@ int ostf_hpss_v1(const float *input, size_t frames, unsigned channels,
 
 重ならない3領域に各フレーム数×チャンネル数のfloatを交互配置します。フレーム数とHzは正、モノラルかステレオで、入力は有限の−1～1です。出力は原音と同じ時刻と長さで、振幅は1を超える場合があります。戻り値は成功0、引数不正1、メモリ確保失敗2です。失敗時は両出力を保持します。
 
-全サンプルレートで1024サンプルのHann窓を256サンプルずつ移動します。左右の合計パワーから時間・周波数方向に各9点の中央値を求め、共通のマスクで持続音を推定します。残りには打音と漏れが含まれ、短い素材では前後の情報が不足します。歌声や個別の楽器を取り出す機能はありません。
+1024サンプルのHann窓を256サンプルずつ移動し、左右に共通のマスクを使います。前後を含む9区間がそろい、パワーの中央値が第1四分位数の8倍を超えるときだけ第1四分位数を使います。持続音の推定パワーの4倍を超える部分を打音側に寄せます。短い素材では前後の情報が不足します。C ABIと出力順は従来どおりですが、波形は変わるため、完全な再現には旧版の出力を保存してください。
 
 ```text
 PCM ──┬── HPSS ────────── H ──────┬── H + P ≈ PCM
@@ -56,14 +56,8 @@ write            [H + P aligned] [next ...]
 MITの測定例は48 kHzで和音と減衰する打音8回を自前で合成します。単独入力時の漏れは、反対側の出力エネルギーと入力エネルギーの比です。混合時の誤差は各推定と元の成分を比較します。各打音の開始5 ms前から20 ms後までのピーク変化と、開始10 msのエネルギー変化を測ります。
 
 ```sh
-python examples/measure_hpss.py install/lib/libostf_separation.so
+python examples/measure_hpss.py build/libostf_separation.so
 ```
-
-Windows x64の合成音試験では打楽器側への漏れが−12.20 dB、持続音側への漏れが−3.69 dBでした。8回ともピーク位置は一致しましたが、ピークは2.33～2.94 dB、初期エネルギーは4.88～5.81 dB低下しました。実録音の評価は未実施です。
-
-将来モデル方式を追加する場合は別ID、順序付きの出力役割、権利確認済みの参照音源、役割別の漏れ・歪み・過渡音評価を定義します。HPSSの結果からボーカル、ドラム、ベースの分離精度は判断できません。
-
-[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 
 <a id="install-for-an-external-c-project"></a>
 ## 外部Cプロジェクトへの導入
@@ -78,5 +72,26 @@ ctest --test-dir build-client -C Release --output-on-failure
 ```
 
 インポートしたCMakeターゲットOSTFSeparation::ostf_separationをリンクし、PCMバッファーをostf_hpss_v1に渡します。インストールにはCヘッダーとMITライセンスが含まれます。 [外部Cサンプル](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
+
+Windows x64で和音から打楽器側への漏れは−12.20 dBから−21.03 dB、打音から持続音側への漏れは−3.69 dBから−10.94 dBになりました。ピーク時刻は8回とも一致し、初期エネルギーの低下は4.88～5.81 dBから1.47～1.98 dBに縮まりました。
+
+```text
+                         2026.12.18-rc.1    2026.12.20-rc.1
+H → P (dB)                 −12.20      →       −21.03
+P → H (dB)                  −3.69      →       −10.94
+```
+
+歌声も確認する場合は voice-sources.json に記載した4つの元WAVを voices/ に置きます。ハッシュ照合後に44.1 kHzで7728フレームずつ取り出し、合成した広帯域の打音を加えます。4人の持続母音から打楽器側への漏れは2.46～7.60 dB減りました。開発用の素材での測定です。ブラインド試聴やボーカル分離は行っていません。合成音だけの試験では --voices を省略します。
+
+```sh
+python tests/check_quality.py install/lib/libostf_separation.so --voices voices
+python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_separation.so --voices voices
+```
+
+[VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [Python](../../../../../sdk/source-separation/examples/compare_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/comparison.json)
+
+将来モデル方式を追加する場合は別ID、順序付きの出力役割、権利確認済みの参照音源、役割別の漏れ・歪み・過渡音評価を定義します。HPSSの結果からボーカル、ドラム、ベースの分離精度は判断できません。
+
+[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 
 [C](../../../../../sdk/source-separation/tests/hpss.c) · [Python](../../../../../sdk/source-separation/examples/separate.py) · [ostf_hpss.h](../../../../../sdk/source-separation/include/ostf_hpss.h)

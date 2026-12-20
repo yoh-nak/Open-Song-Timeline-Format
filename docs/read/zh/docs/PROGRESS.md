@@ -5,6 +5,8 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
+[HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · C ABI 和两路输出保持不变。Windows x64 动态库和静态库的 44 块结果均与整段一致。四段 VocalSet 持续元音漏入打击音降低 2.46–7.60 dB。尚未进行实际 DAW 测试及盲听。
+
 
 [HPSS 持续声和打击成分](../sdk/source-separation/README.md) 在 Windows x64 上验证了迁移后的共享库和静态库。独立 C 宿主将 16 kHz 的 2,880,037 个立体声帧分为 44 块，两路输出与整段处理逐位一致。验证了三个取消点、短读及拒绝写入。合成敲击泄漏到持续声的量为 −3.69 dB。真实录音与其他系统待验证。下一步在 Linux 和 macOS 上运行 ctest --test-dir build-client -C Release -V。
 

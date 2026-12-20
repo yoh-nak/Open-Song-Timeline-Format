@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
+[HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · Misma ABI C y dos salidas. Los clientes dinámico y estático de Windows x64 coincidieron en 44 bloques. La fuga de cuatro vocales de VocalSet hacia la percusión bajó 2,46–7,60 dB. Sin DAW ni escucha ciega.
+
 
 [Componentes sostenidos y percusivos de HPSS](../sdk/source-separation/README.md) se verificó en Windows x64 con bibliotecas compartidas y estáticas reubicadas. Un host C independiente procesó 2.880.037 cuadros estéreo a 16 kHz en 44 bloques. Ambas salidas coincidieron bit a bit con el clip completo. Se verificaron tres puntos de cancelación, lecturas cortas y escrituras rechazadas. La fuga de golpes sintéticos a la salida sostenida fue −3,69 dB. Faltan grabaciones y otros sistemas. Sigue ctest --test-dir build-client -C Release -V en Linux y macOS.
 

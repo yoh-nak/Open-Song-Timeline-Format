@@ -16,7 +16,7 @@ int ostf_hpss_v1(const float *input, size_t frames, unsigned channels,
 
 Use tres búferes disjuntos de frames × channels valores float intercalados. Indique cuadros y Hz positivos, uno o dos canales y entrada finita entre −1 y 1. Se conservan reloj y longitud. Los picos pueden superar la unidad. Devuelve 0 en caso de éxito, 1 por argumentos inválidos y 2 por falta de memoria. Los errores conservan las dos salidas.
 
-HPSS usa ventanas Hann de 1024 muestras con salto de 256 a cualquier frecuencia de muestreo. Las medianas de nueve puntos en tiempo y frecuencia de la potencia sumada dan una máscara común. El resto incluye ataques y filtraciones. Los clips breves aportan poco contexto. No aísla voces ni instrumentos concretos.
+La ventana Hann de 1024 muestras avanza 256. Ambos canales comparten máscara. Solo con nueve intervalos completos se usa el primer cuartil si la mediana de potencia lo supera en más de ocho veces. El exceso sobre cuatro veces la potencia sostenida refuerza el ataque. Los clips cortos ofrecen poco contexto. Se conservan ABI C y orden, pero cambia la señal. Guarde los resultados previos para reproducirlos exactamente.
 
 ```text
 PCM ──┬── HPSS ────────── H ──────┬── H + P ≈ PCM
@@ -56,14 +56,8 @@ write            [H + P aligned] [next ...]
 El ejemplo MIT sintetiza un acorde y ocho golpes con decaimiento a 48 kHz. La fuga compara la energía de la salida incorrecta con la entrada aislada. En mezcla se mide el error respecto a cada fuente limpia. Se compara el pico entre −5 y +20 ms y la energía de los primeros 10 ms.
 
 ```sh
-python examples/measure_hpss.py install/lib/libostf_separation.so
+python examples/measure_hpss.py build/libostf_separation.so
 ```
-
-En la prueba sintética de Windows x64, la fuga hacia percusión fue de −12,20 dB y hacia sonidos sostenidos de −3,69 dB. Los ocho picos conservaron su posición pero bajaron de 2,33 a 2,94 dB y la energía inicial de 4,88 a 5,81 dB. No se evaluaron grabaciones.
-
-Cada modelo futuro requiere otro identificador, roles ordenados, referencias autorizadas y mediciones por rol de fuga, distorsión y transitorios. HPSS no mide aislamiento de voz, batería o bajo.
-
-[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 
 <a id="install-for-an-external-c-project"></a>
 ## Instalación para un proyecto externo en C
@@ -78,5 +72,26 @@ ctest --test-dir build-client -C Release --output-on-failure
 ```
 
 Enlaza con el objetivo importado de CMake OSTFSeparation::ostf_separation y llama a ostf_hpss_v1 con un búfer PCM. La instalación incluye la cabecera de C y la licencia MIT. [Ejemplo externo en C](../../../../../sdk/source-separation/examples/installed-c/CMakeLists.txt)
+
+En Windows x64 la fuga del acorde hacia la percusión pasó de −12,20 a −21,03 dB y la inversa de −3,69 a −10,94 dB. Se mantuvieron los ocho tiempos de pico. La pérdida inicial de energía bajó de 4,88–5,81 a 1,47–1,98 dB.
+
+```text
+                         2026.12.18-rc.1    2026.12.20-rc.1
+H → P (dB)                 −12.20      →       −21.03
+P → H (dB)                  −3.69      →       −10.94
+```
+
+Para probar voces, coloque los cuatro WAV originales de voice-sources.json en voices/. Se verifica cada hash, se extraen 7728 cuadros a 44,1 kHz y se añade un golpe sintético de banda ancha. La fuga de las vocales sostenidas a la percusión bajó 2,46–7,60 dB. Son pruebas de desarrollo sin escucha ciega ni aislamiento vocal. Omita --voices para usar solo síntesis.
+
+```sh
+python tests/check_quality.py install/lib/libostf_separation.so --voices voices
+python examples/compare_hpss.py old/libostf_separation.so install/lib/libostf_separation.so --voices voices
+```
+
+[VocalSet](../../../../../sdk/source-separation/tests/voice-sources.json) · [Python](../../../../../sdk/source-separation/examples/compare_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/comparison.json)
+
+Cada modelo futuro requiere otro identificador, roles ordenados, referencias autorizadas y mediciones por rol de fuga, distorsión y transitorios. HPSS no mide aislamiento de voz, batería o bajo.
+
+[C](../../../../../sdk/source-separation/examples/installed-c/main.c) · [Python](../../../../../sdk/source-separation/examples/measure_hpss.py) · [JSON](../../../../../sdk/source-separation/tests/quality.json)
 
 [C](../../../../../sdk/source-separation/tests/hpss.c) · [Python](../../../../../sdk/source-separation/examples/separate.py) · [ostf_hpss.h](../../../../../sdk/source-separation/include/ostf_hpss.h)

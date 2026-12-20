@@ -1,0 +1,27 @@
+{
+  "credits": "VocalSet: A Singing Voice Dataset (Wilkins, Seetharaman, Wahl & Pardo, 2018), https://zenodo.org/records/1442513 · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "sourceDirectory": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/",
+  "usage": "7728 frames from each recording mixed with synthetic attacks for HPSS measurement. No audio included.",
+  "voices": [
+    {
+      "file": "f1_long_straight_a.wav",
+      "sourceSha256": "e1ff90d89de7e30a4dd717dd642173e57b083832f38e74eb8033d349c02bc340",
+      "startFrame": 66150
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "sourceSha256": "2ec3b7655fc7e9500d74fb21fc9c38c35153fd8bd548bfe654f10f2dd7b0ef2e",
+      "startFrame": 264600
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "sourceSha256": "27abc074bca36086b1abc0093e920bc750e30ac37a52bd22ae9de1e89620dd72",
+      "startFrame": 88200
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "sourceSha256": "d82342655730126bfe78d0f351714a0bab8438bb23a4a4dccd6426633eb3610e",
+      "startFrame": 44100
+    }
+  ]
+}

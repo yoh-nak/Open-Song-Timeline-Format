@@ -1,0 +1,211 @@
+{
+  "platform": "Windows x64, LLVM-MinGW Clang 23.1.6 Release, installed shared library",
+  "baselineSource": "ba0158ddc50df46c13a93169320c4518bdb51312",
+  "candidateVersion": "2026.12.20-rc.1",
+  "voiceSources": "voice-sources.json",
+  "measurement": "examples/compare_hpss.py",
+  "baseline": {
+    "chord": {
+      "rate_hz": 48000,
+      "frames": 192017,
+      "transients": 8,
+      "peak_reconstruction_error": 1.4901161193847656e-8,
+      "solo_harmonic_into_percussive_db": -12.196815872218743,
+      "solo_percussive_into_harmonic_db": -3.690913527474236,
+      "mix_harmonic_error_db": -10.412761417814204,
+      "mix_percussive_error_db": 0.2748021742438278,
+      "peak_shift_frames": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak_change_db": [
+        -2.7138029525495426,
+        -2.9402655571241,
+        -2.6855646363754984,
+        -2.3294210019192887,
+        -2.429036870042451,
+        -2.7141439466887194,
+        -2.8453551363048213,
+        -2.767032887481366
+      ],
+      "first_10ms_energy_change_db": [
+        -4.882909592666945,
+        -5.6030372889196665,
+        -5.756111595562868,
+        -5.558905063445792,
+        -4.875772390358289,
+        -5.6140748436118475,
+        -5.807857435086059,
+        -5.589743718464567
+      ]
+    },
+    "vibrato": {
+      "frames": 48000,
+      "rate_hz": 48000,
+      "sustain_into_percussive_db": -31.761937103929263,
+      "strike_into_harmonic_db": -14.623116154155355,
+      "mix_harmonic_error_db": -29.845865531336464,
+      "mix_percussive_error_db": -9.294761807881608,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.7948674736044605,
+      "first_10ms_energy_change_db": -0.8882567101276574,
+      "peak_reconstruction_error": 1.862645149230957e-8
+    },
+    "f1_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -22.212311668703766,
+      "strike_into_harmonic_db": -16.108928586772045,
+      "mix_harmonic_error_db": -19.569955697274917,
+      "mix_percussive_error_db": -8.846291861419044,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.4250993464311717,
+      "first_10ms_energy_change_db": -0.8683850242461422,
+      "peak_reconstruction_error": 1.4901161193847656e-8
+    },
+    "f2_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -22.17957019565815,
+      "strike_into_harmonic_db": -16.108928586772045,
+      "mix_harmonic_error_db": -20.27754619003573,
+      "mix_percussive_error_db": -8.579469793851294,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.9414422244898837,
+      "first_10ms_energy_change_db": -0.9011045850993239,
+      "peak_reconstruction_error": 1.4901161193847656e-8
+    },
+    "m1_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -10.228529675986156,
+      "strike_into_harmonic_db": -16.108928586772045,
+      "mix_harmonic_error_db": -9.99197323940402,
+      "mix_percussive_error_db": -0.4221946578535177,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.5288610988284685,
+      "first_10ms_energy_change_db": -0.4605962474879211,
+      "peak_reconstruction_error": 1.4901161193847656e-8
+    },
+    "m2_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -10.84155985678235,
+      "strike_into_harmonic_db": -16.108928586772045,
+      "mix_harmonic_error_db": -10.719195450826938,
+      "mix_percussive_error_db": 1.5999441940498873,
+      "peak_shift_frames": 0,
+      "peak_change_db": 0.1513269367275933,
+      "first_10ms_energy_change_db": -0.3834131506618901,
+      "peak_reconstruction_error": 2.9802322387695312e-8
+    }
+  },
+  "candidate": {
+    "chord": {
+      "rate_hz": 48000,
+      "frames": 192017,
+      "transients": 8,
+      "peak_reconstruction_error": 2.9802322387695312e-8,
+      "solo_harmonic_into_percussive_db": -21.027708033086064,
+      "solo_percussive_into_harmonic_db": -10.943609314753575,
+      "mix_harmonic_error_db": -16.96728151535014,
+      "mix_percussive_error_db": -6.279717925330313,
+      "peak_shift_frames": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak_change_db": [
+        -0.545492483160381,
+        -0.743254920366347,
+        -0.9255287456561545,
+        -0.516121171429325,
+        -0.48284969721948856,
+        -0.6939436094697637,
+        -0.9642769329998614,
+        -0.6157010225589309
+      ],
+      "first_10ms_energy_change_db": [
+        -1.4681168288901407,
+        -1.530526000624105,
+        -1.9782654465997216,
+        -1.6334210792334987,
+        -1.469579646143925,
+        -1.5344899464844857,
+        -1.9845783948551576,
+        -1.6335171700322904
+      ]
+    },
+    "vibrato": {
+      "frames": 48000,
+      "rate_hz": 48000,
+      "sustain_into_percussive_db": -34.63826713201146,
+      "strike_into_harmonic_db": -19.24029842712109,
+      "mix_harmonic_error_db": -32.80443490806546,
+      "mix_percussive_error_db": -12.25333123251347,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.013568249933783905,
+      "first_10ms_energy_change_db": -0.20829002291461615,
+      "peak_reconstruction_error": 2.4796463549137115e-8
+    },
+    "f1_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -25.15837407851658,
+      "strike_into_harmonic_db": -20.209246365622842,
+      "mix_harmonic_error_db": -21.051533081857823,
+      "mix_percussive_error_db": -10.327869249037818,
+      "peak_shift_frames": 0,
+      "peak_change_db": 0.1073006319920747,
+      "first_10ms_energy_change_db": -0.574254785873979,
+      "peak_reconstruction_error": 1.4901161193847656e-8
+    },
+    "f2_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -24.63934661527752,
+      "strike_into_harmonic_db": -20.209246365622842,
+      "mix_harmonic_error_db": -21.63911022293418,
+      "mix_percussive_error_db": -9.94103384411562,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.3392996249990924,
+      "first_10ms_energy_change_db": -0.5889655312405949,
+      "peak_reconstruction_error": 2.2351741790771484e-8
+    },
+    "m1_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -17.010713398868635,
+      "strike_into_harmonic_db": -20.209246365622842,
+      "mix_harmonic_error_db": -15.948857179465923,
+      "mix_percussive_error_db": -6.379078608789934,
+      "peak_shift_frames": 0,
+      "peak_change_db": 0.16985534491130094,
+      "first_10ms_energy_change_db": -0.42965413560910654,
+      "peak_reconstruction_error": 2.3283064365386963e-8
+    },
+    "m2_long_straight_a.wav": {
+      "frames": 7728,
+      "rate_hz": 44100,
+      "sustain_into_percussive_db": -18.44655563382974,
+      "strike_into_harmonic_db": -20.209246365622842,
+      "mix_harmonic_error_db": -17.773982714331027,
+      "mix_percussive_error_db": -5.454843074333642,
+      "peak_shift_frames": 0,
+      "peak_change_db": 0.2666362370032629,
+      "first_10ms_energy_change_db": -0.38006868649165115,
+      "peak_reconstruction_error": 1.4901161193847656e-8
+    }
+  }
+}

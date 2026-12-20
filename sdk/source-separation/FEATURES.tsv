@@ -2,3 +2,5 @@ Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (n
 HPSS whole clip	Independent source	C ABI v1 ostf_hpss_v1	Windows x64	C consumer, synthetic stereo; no DAW	Preview; two estimates only	include/ostf_hpss.h
 HPSS roles and blocks	Independent source	C ABI v1 ostf_separation_method_v1, ostf_separation_role_v1, ostf_hpss_blocks_v1	Windows x64	Installed C consumer, 44 blocks, cancellation and I/O rejection; no DAW	Preview; check symbols on older libraries	examples/installed-c/main.c
 PCM16 audition	Reference example	No SDK API; Python CLI	Windows	Synthetic WAV only; no DAW	Example; no instrument isolation	examples/separate.py
+HPSS transient weighting	Independent source	C ABI v1 ostf_hpss_v1, ostf_hpss_blocks_v1	Windows x64	Clang 23.1.6 installed C host; no DAW	Preview; revised PCM estimates	src/hpss.cpp
+HPSS quality comparison	Reference example	Python CLI, no SDK export	Windows x64	Python ctypes, generated signals and four VocalSet excerpts; no DAW	Fixture measurements only	examples/compare_hpss.py
