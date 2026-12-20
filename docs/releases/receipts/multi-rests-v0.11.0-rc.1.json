@@ -1,0 +1,37 @@
+{
+  "unit": "multi-rests",
+  "version": "0.11.0-rc.1",
+  "sourceCommit": "2c09fdc7c331f77fa26c3cc413e184cf19fd1ac6",
+  "file": "multi-rests-0.11.0-rc.1-2c09fdc7c331.zip",
+  "sha256": "1fc8f8c1d3d8d62348f2c2c48aa63dcf0b8bbe151e308beb656fe68d3644943e",
+  "byteLength": 49811,
+  "status": "verified-local",
+  "channel": "preview",
+  "freeBytesBeforeStage": 158662656,
+  "sdkWheelSha256": "e1115b858c0007755f17324243be993e3f0c832fa69a4dfaf9812c4bfdae08ea",
+  "architecture": "AMD64",
+  "reproducible": true,
+  "hostVersion": "CPython 3.12.14",
+  "commands": [
+    "python -ESB check.py",
+    "python -ESB check_edits.py",
+    "README Python snippets",
+    "check_note_entry.py with published SDK 1.1.27 wheel"
+  ],
+  "independent": "Standalone tick reveal uses only local modules and standard library. Note and chord movement, chord member addition, selection deletion, transposition and revoicing, note entry, change and deletion are a separate SDK 1.1.27 reference example, no SDK exports or ABI checks.",
+  "scope": "D6-113, one part, no DAW or renderer",
+  "preflight": {
+    "outputFree": 170455040,
+    "tempFree": 170455040,
+    "estimateEach": 2097152
+  },
+  "members": 14,
+  "os": "10.0.22621",
+  "python": "3.12.14",
+  "checks": "11 measures, 22 events, 4 groups, 2 visits, source attack 10080, played attack 16800\nOSTF and MusicXML round trips passed. Four missing groups and symbol style loss diagnosed.\nSelection, resize, split, merge, clear, regroup, exact undo/redo and CLI checks passed.\nMove: tied triad, lower voice, repeat visits, rest boundaries, exact regroup and undo passed.\nRevoice: pitch boundaries, crossings, swaps, stable ties, marks, repeated attacks and undo passed.\nSelection transpose: simultaneous pitches, ties, marks, repeats, collision and undo passed.\nChord deletion: chained entry, surviving ties and dynamic, repeats, regroup and undo passed.\nAdd: tied pair, marked note, repeated chord, eight attacks, 16 ties and exact inverse passed.\nChord: three ties, second voice unchanged, exact regroup and undo. Repeat endpoints passed.\nChange: resize, repitch, tie, regroup, protected boundaries and undo passed.\nDelete: tied and repeated notes, chords, two voices, protected dynamics and exact undo passed.\nSDK 1.1.27 entry and undo passed. Repeat attacks [480, 7200] tied note leaves groups ((1, 4), (6, 8))\n",
+  "host": "CLI only, no DAW",
+  "reclaimedBytes": 0,
+  "approval": "pending, no tag or publication",
+  "reproduce": "python tools/release_units.py multi-rests 0.11.0-rc.1 --commit 2c09fdc7c331f77fa26c3cc413e184cf19fd1ac6",
+  "additionalChecks": "Two byte-identical builds, 14 ZIP members, member checksums and source comparison, README links and snippets, separate wheel-only SDK example."
+}

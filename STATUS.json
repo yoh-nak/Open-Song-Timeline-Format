@@ -1,5 +1,7 @@
 {
   "multiRestMove11": {
+    "verifiedCommit": "2c09fdc7c331f77fa26c3cc413e184cf19fd1ac6",
+    "receipt": "docs/releases/receipts/multi-rests-v0.11.0-rc.1.json",
     "branch": "develop",
     "base": "e6b0080e5",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py published 1.1.27 wheel, triad move, three ties, meter crossing at 4320, repeat attacks 4080 and 10800, grouping, exact inverse, undo, eight-pitch rotation"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.11.0-rc.1"
+    "next": "Await separate approval for 0.11.0-rc.1. Reproduce with the receipt command."
   },
   "portableDspPingPong": {
     "branch": "codex/portable-dsp-effects",
