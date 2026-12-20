@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 3e24f1616 · 急な下降での基音位相
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-phase-lead で2オクターブ超の16条件のみ変化。14 ms時点のH1位相は1.51〜6.46度進み振幅は0.22〜0.89 dB減、H2振幅差は絶対値0.064 dB以内。等位相偏差は16/16、旧4 ms窓では10/16で減少。81→48の8位相×2設定で中心合わせの窓は51/80で減少。78→50・81→48で全体・差分・7分割が一致。32組と短縮6組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_phase_lead.py NEW_DIR` のフレーズ全体で通常の音程移行と休符を含めた明瞭度・音量を比較する。
+
 ### 2026-12-21 · develop · 1244f0d67 · 位相と窓幅で変わる鼻音の推定値
 
 [測定図](../examples/sdk/offline-singing/nasal-phase.svg) Windows Python 3.12.14。前回の2下降を各8位相、2設定、2〜6 ms窓で再検証。半サンプル単位で中心をそろえるため旧4 ms推定とは区別する。--wide-nasal-period の平均絶対偏差が78→55で78/80、81→48で63/80減少。等位相では32/32減少。実音1439/1440点、既知波形6457/6480点で推定可能。位相無変更で保存PCM一致。時間の一律先取りは他の下降で悪化したため採用せず。合成音変更・聴感評価なし。C容量不足でEを使用。次は既存出力に `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_phase.py wide-period` を実行し、81→48後半の共鳴と声門周期を分けて比較。

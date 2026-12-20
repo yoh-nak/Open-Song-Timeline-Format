@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 3e24f1616 · [Nasal phase lead](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の基音位相・振幅・第2倍音、位相変更と再開を検証。既定音声、再開形式、仕様、SDK公開APIは不変。
+
 2026-12-21 · 1244f0d67 · [Nasal phase](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 internal diagnostic. 位相回転は試験用のみ。再開状態の外部出力、音声生成処理、仕様、SDK公開APIに変更なし。
 
 2026-12-21 · 760c48d3a · [Wide nasal period](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 2設定の30 ms鼻音で前後2周期の混合、既知波形での測定誤差、再開、短縮版試聴用ファイルを検証。既定出音・仕様・SDK公開API変更なし。

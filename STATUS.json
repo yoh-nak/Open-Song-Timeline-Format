@@ -1,4 +1,12 @@
 {
+  "singingNasalPhaseLead": {
+    "branch": "develop",
+    "verifiedSource": "3e24f161601746de377247c6b59def5b24dbadf5",
+    "scope": "examples/sdk/offline-singing/continuous.py --nasal-phase-lead and check_nasal_phase_lead.py, optional example 0.2",
+    "verified": "Windows Python 3.12.14. 16 of 24 changed, phase-aligned deviations decreased on all 16, legacy 4 ms on 10. At 81 to 48, 16 of 16 phase-aligned and 51 of 80 centered window comparisons decreased. Both settings matched full, partial and seven-piece PCM at 78 to 50 and 81 to 48. 32 pairs and 6 focused excerpts checked.",
+    "limits": "Residual deviations and mild level changes remain. No listener ratings, external DAW or real-time validation. E staging.",
+    "next": "Compare articulation and loudness across full phrases, ordinary intervals and breath gaps, including a bypass control and level-matched listening."
+  },
   "singingNasalPhase": {
     "branch": "develop",
     "verifiedSource": "1244f0d67fec5517c3633c795567a004cf693e40",
