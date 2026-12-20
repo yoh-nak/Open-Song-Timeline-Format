@@ -8,6 +8,8 @@
 
 [先行子音の試験 · Onset checks · Pruebas de consonantes · 先行辅音测试](check_syllable_edits.py)
 
+[変速点の試験 · Tempo crossing · Cambio de tempo · 变速点测试](check_tempo_onset.py)
+
 ```powershell
 npm --prefix sdk/typescript run build
 $env:PYTHONPATH="sdk/python/src"
@@ -30,6 +32,24 @@ $short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --sylla
 & $python "$d/preview_variants.py" su.ostfp $su.sha256 onset.wav --against short.ostfp $short.sha256
 & $python "$d/check_syllable_edits.py" mixed.ostfp $pin
 ```
+
+### --tempo-onset · 120 → 60 → 120 BPM
+
+```powershell
+$t = & $python "$d/make_transfer.py" tempo.ostfp --mixed --tempo-onset
+$m = & $python "$d/edit_variants.py" tempo.ostfp $t longer.ostfp --syllable u.2 sí sí s i --advance-ms 125 | ConvertFrom-Json
+$m.onsets
+node "$d/receive_variants.mjs" longer.ostfp $m.sha256 crossing- extended compact allow-approximation --frames 101001 110001 $python
+& $python "$d/preview_variants.py" tempo.ostfp $t tempo-ab.wav --against longer.ostfp $m.sha256
+& $python "$d/check_tempo_onset.py" tempo.ostfp $t
+```
+
+| tempo-ab.wav | /s/ tick | /s/ frame | 60 BPM | 120 BPM | /i/ frame |
+|---|---:|---:|---:|---:|---:|
+| A · 100 ms | 2760 | 102000 | 75 ms | 25 ms | 106800 |
+| B · 125 ms | 2736 | 100800 | 100 ms | 25 ms | 106800 |
+
+### mixed.ostfp · 120 → 60 BPM
 
 | 48 kHz mono | voice.lead | voice.lower | RMS dBFS |
 |---|---|---|---|
@@ -58,6 +78,10 @@ $short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --sylla
 
 ## ja
 
+**変速点をまたぐ子音**　上の tempo-ab.wav では「sí」の /s/ の長さを100ミリ秒から125ミリ秒へ変えた。変速点は2832ティック、105600フレーム。母音の開始は両声部とも106800フレーム。下声のWAVは不変。変速例の出力範囲は [21000, 179280) で、最後の480フレームは余韻。ほかの表の時刻は通常の mixed.ostfp に対応する。
+
+`--advance-ms` は正の十進数で指定し、`--advance-ticks` と併用しない。母音の開始から逆算し、指定した長さに最も近いフレーム位置の整数ティックを選ぶ。同じ差なら短い子音を選ぶ。0ティックへの丸め、直前の母音を消す指定は拒否する。onsets に実際の開始・終了フレーム、ティック数、フレーム数を返す。受け側の時計は960 PPQで1ティックが整数フレームに収まる整数BPMの段階変化に限定している。
+
 **子音を先行させる歌詞**　上の syllable.wav は「sí」と「su」、onset.wav は同じ「su」の /s/ が125ミリ秒と100ミリ秒の例を比較する。主旋律は /s/ と母音、下声は母音だけを発音する。両声部とも母音の開始は絶対フレーム108000。試験では主旋律の子音が102000から103200へ移動し、下声のPCMは両シンガーとも不変だった。
 
 `--syllable` には共有ユニットID、表記、読み、s、母音の順で指定する。既存の /s/ を使い、下声に子音を追加しない。`--advance-ticks` は母音に何ティック先行するかを正の整数で指定する。省略時は元の時刻を保つ。長さを変える場合は直前に接する母音との境界だけを移し、前の母音が残らない指定は拒否する。時刻を変えた声部は全体を再合成する。
@@ -75,6 +99,10 @@ $short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --sylla
 別経路で確認したパッケージの SHA-256 を渡す。出力名は未使用のものを選ぶ。exact は近似を拒否する。allow-approximation と比較用スクリプトは表の4件を許可し、元の記号、置換先、言語、発音区間を報告する。原文と時刻は維持する。音源がない場合や再合成に失敗した場合は選んだ声部とシンガーの保存音声だけを使う。未登録のシンガーは拒否する。判定は各声部の route と reason に出る。
 
 ## en
+
+**Tempo crossing.** In tempo-ab.wav the /s/ in sí lasts 100 then 125 ms. Tempo changes at tick 2832 (frame 105600). The vowel stays at frame 106800 in both voices. Both harmony WAVs remain unchanged. Only the tempo fixture uses [21000,179280) including 480 tail frames. The original mixed.ostfp bounds apply elsewhere.
+
+Use a positive decimal `--advance-ms` instead of a simultaneous tick argument. Invert the absolute frame clock from the vowel onset. Choose the nearest integer tick by frame distance, preferring a shorter consonant on a tie. Reject zero-tick results and loss of the previous vowel. The onsets array reports actual startFrame, exclusive endFrame, ticks and frames per timed consonant. The independent receiver accepts 960 PPQ step changes with integer BPM and integral frames per tick. It derives shared PCM bounds from the note and phoneme gates.
 
 **Consonant before the note.** Use `--syllable UNIT_ID TEXT READING s VOWEL` with an existing /s/ plus one vowel, keeping the language, note links and each part's authored consonant presence. A vowel-only part stays vowel-only. Optional `--advance-ticks N` sets the total positive lead in ticks. Moving the boundary requires a contiguous previous vowel with positive remaining duration. Timing changes require a full render of that part. With unchanged timing, the sender replaces the lead from frame 100560 and the lower part from 106560 for the sí → su edit.
 
@@ -96,6 +124,8 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
+**Cambio de tempo.** tempo-ab.wav compara 100 y 125 ms de /s/ en «sí». El tempo cambia en el fotograma 105600 y ambas vocales empiezan en 106800. El intervalo de este ejemplo es [21000,179280), con 480 fotogramas de cola. Use un decimal positivo en `--advance-ms` sin `--advance-ticks`. Se elige el pulso entero más cercano en fotogramas y, en caso de empate, la consonante más corta. Se rechaza una duración nula o la eliminación de la vocal anterior. onsets informa de los tiempos efectivos. El receptor admite 960 PPQ y cambios escalonados de BPM enteros con fotogramas enteros por pulso de reloj.
+
 **Consonante anticipada.** syllable.wav compara «sí» y «su». onset.wav compara 125 y 100 ms de /s/. Con `--syllable` indique ID, texto, lectura, s y vocal. La voz inferior conserva solo la vocal. El parámetro opcional `--advance-ticks` fija la anticipación total en pulsos de reloj positivos. Se desplaza el límite con la vocal anterior contigua sin eliminarla. La consonante pasó del fotograma 102000 al 103200. Ambas vocales siguen en 108000. Solo la voz con tiempos modificados se sintetiza por completo. Los dos WAV inferiores se conservaron.
 
 **Edición.** Cree otro OSTFP a partir del ejemplo con ambos cantantes disponibles. Indique el ID de nota y el tono MIDI, o el ID compartido, texto, lectura y vocal IPA (a, i, u, e, o). Cada voz debe tener un único evento de esa vocal. Se conservan el idioma y los tiempos. Se comprueba el solapamiento y se sustituye desde 1440 fotogramas antes del cambio hasta la cola. Si falla la síntesis no se sustituye por audio anterior. Los ocho archivos coincidieron con la síntesis completa en cada paso. edits.wav compara antes y después con el mismo reparto.
@@ -107,6 +137,8 @@ El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms 
 exact rechaza sustituciones. La comparación y allow-approximation aceptan las cuatro aproximaciones de la tabla e indican evento, idioma, símbolos y tiempos. Se conservan la letra y los tiempos originales. Si falta el motor o falla la reproducción exacta, solo se utiliza el WAV verificado de esa voz y cantante. Un cantante desconocido se rechaza. Consulte route y reason por voz.
 
 ## zh
+
+**跨变速点的辅音**　tempo-ab.wav 比较「sí」中100和125毫秒的 /s/。速度在第105600帧变化，两个声部的元音都从第106800帧开始。此示例的区间为 [21000,179280)，包含480帧尾音。用正十进制数指定 `--advance-ms`，不能同时指定 `--advance-ticks`。按帧距离选取最近的整数拍点，距离相同时选较短的辅音。拒绝零长度或消除前一元音的操作。onsets 返回实际时刻和长度。接收端限于960 PPQ、整数 BPM 的阶梯变速，每拍点须对应整数帧。
 
 **先行辅音**　syllable.wav 比较「sí」和「su」。onset.wav 比较「su」中125和100毫秒的 /s/。使用 `--syllable` 依次指定单元 ID、文本、读音、s 和元音。下声部仍只唱元音。可选的 `--advance-ticks` 用正整数指定提前的总拍点数。仅移动与前一个相邻元音的边界，必须保留该元音的有效时长。辅音从第102000帧移动到第103200帧。两个声部的元音仍从第108000帧开始。时刻改变的声部完整重新合成，两个下声部 WAV 保持不变。
 

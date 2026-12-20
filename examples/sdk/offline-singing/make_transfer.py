@@ -19,8 +19,12 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode()
 
 
-def build(path, mixed=False):
+def build(path, mixed=False, tempo_onset=False):
     score = json.loads((HERE / ("mixed.ostf" if mixed else "phrase.ostf")).read_bytes())
+    if tempo_onset:
+        if not mixed:
+            raise ValueError("tempo onset requires mixed voices")
+        score["timeline"]["tempoChanges"].append(dict(at=2832, bpm=120))
     for track in score["tracks"]:
         clip = track["clips"][0]
         # End the fourth vowel a quarter beat early. Keep the last attack fixed.
@@ -74,6 +78,6 @@ def tone_stems(source, engine, add, contract):
 
 
 if __name__ == "__main__":
-    if sys.argv[2:] not in ([], ["--mixed"]):
-        raise SystemExit("make_transfer.py OUTPUT.ostfp [--mixed]")
-    print(build(Path(sys.argv[1]), mixed=bool(sys.argv[2:])))
+    if sys.argv[2:] not in ([], ["--mixed"], ["--mixed", "--tempo-onset"]):
+        raise SystemExit("make_transfer.py OUTPUT.ostfp [--mixed [--tempo-onset]]")
+    print(build(Path(sys.argv[1]), mixed=bool(sys.argv[2:]), tempo_onset="--tempo-onset" in sys.argv))

@@ -1,11 +1,12 @@
 """Create a new mixed transfer candidate after note, vowel or /s/ onset edits."""
 import argparse
+from fractions import Fraction
 import json
 from pathlib import Path
 
 from make_transfer import HERE, digest, encode, package
 from ostf_sdk import OstfpLimits, open_project
-from ostf_sdk._offline_singing import _requests
+from ostf_sdk._offline_singing import _clock, _requests
 from ostf_sdk._singing_transport import _wire
 
 
@@ -47,7 +48,30 @@ def read_prior(path, pin):
     return json.loads(source), prior
 
 
-def syllable_events(lyrics, clip, unit_id, original, advance):
+def advance_for_ms(frame, tick, ms):
+    """Invert the absolute frame clock. Prefer the shorter lead on a tie."""
+    if not isinstance(ms, (str, int)) or isinstance(ms, bool) or len(str(ms)) > 16:
+        raise ValueError("expected milliseconds")
+    parts = str(ms).split(".")
+    if len(parts) > 2 or not all(p.isascii() and p.isdigit() for p in parts):
+        raise ValueError("expected decimal milliseconds")
+    target = frame(tick) - Fraction(str(ms))*48
+    if not 0 <= target < frame(tick):
+        raise ValueError("advance outside score")
+    lo, hi = 0, tick
+    while lo < hi:
+        mid = (lo+hi)//2
+        if frame(mid) < target:
+            lo = mid+1
+        else:
+            hi = mid
+    start = min((lo, max(0,lo-1)), key=lambda t: abs(frame(t)-target))
+    if start == tick:
+        raise ValueError("advance rounds to zero ticks")
+    return tick-start
+
+
+def syllable_events(lyrics, clip, unit_id, original, advance, ms, frame, timings):
     perf, = clip["vocalPerformances"]
     link, = [a for a in lyrics["alignments"] if a["voiceId"] == perf["voiceId"]
              and a["unitIds"] == [unit_id]]
@@ -62,6 +86,9 @@ def syllable_events(lyrics, clip, unit_id, original, advance):
         raise ValueError("expected aligned /s/ and vowel or vowel-only part")
     if len(group) == 2:
         onset, nucleus = group
+        tick = clip["start"] + nucleus["start"]
+        if ms is not None:
+            advance = advance_for_ms(frame, tick, ms)
         if onset["start"] + onset["duration"] != nucleus["start"]:
             raise ValueError("noncontiguous onset")
         if advance is not None and advance != onset["duration"]:
@@ -76,14 +103,21 @@ def syllable_events(lyrics, clip, unit_id, original, advance):
                 raise ValueError("advance requires an adjacent vowel with remaining duration")
             previous["duration"] = start - previous["start"]
             onset.update(start=start, duration=advance)
+        if timings is not None:
+            start = frame(clip["start"] + onset["start"])
+            timings.append(dict(voiceId=perf["voiceId"], eventId=onset["id"], startFrame=start,
+                                endFrame=frame(tick), ticks=onset["duration"], frames=frame(tick)-start))
     return group
 
 
-def edit(score, pitch=None, vowel=None, syllable=None, advance_ticks=None):
+def edit(score, pitch=None, vowel=None, syllable=None, advance_ticks=None, advance_ms=None, timings=None):
     if vowel and syllable:
         raise ValueError("choose one lyric edit")
     if advance_ticks is not None and (not syllable or type(advance_ticks) is not int or advance_ticks <= 0):
         raise ValueError("positive advance ticks require a syllable")
+    if advance_ms is not None and (not syllable or advance_ticks is not None):
+        raise ValueError("choose one advance unit for a syllable")
+    frame = _clock(score)
     clips = [track["clips"][0] for track in score["tracks"]]
     if pitch:
         note_id, midi = pitch
@@ -112,7 +146,7 @@ def edit(score, pitch=None, vowel=None, syllable=None, advance_ticks=None):
         has_onset = False
         for c in clips:
             if syllable:
-                group = syllable_events(lyrics, c, unit_id, original, advance_ticks)
+                group = syllable_events(lyrics, c, unit_id, original, advance_ticks, advance_ms, frame, timings)
                 has_onset |= len(group) == 2
                 event = group[-1]
             else:
@@ -128,14 +162,15 @@ def edit(score, pitch=None, vowel=None, syllable=None, advance_ticks=None):
     return encode(score)
 
 
-def update(path, pin, output, pitch=None, vowel=None, syllable=None, advance_ticks=None):
+def update(path, pin, output, pitch=None, vowel=None, syllable=None, advance_ticks=None, advance_ms=None):
     if not pitch and not vowel and not syllable:
         raise ValueError("specify an edit")
     score, prior = read_prior(path, pin)
-    source = edit(score, pitch, vowel, syllable, advance_ticks)
+    timings = []
+    source = edit(score, pitch, vowel, syllable, advance_ticks, advance_ms, timings)
     reports = {}
     new_pin = package(output, source, True, prior, reports)
-    return dict(sha256=new_pin, renders=reports)
+    return dict(sha256=new_pin, renders=reports, **({"onsets":timings} if timings else {}))
 
 
 if __name__ == "__main__":
@@ -147,4 +182,5 @@ if __name__ == "__main__":
     parser.add_argument("--vowel", nargs=4, metavar=("UNIT_ID","TEXT","READING","IPA"))
     parser.add_argument("--syllable", nargs=5, metavar=("UNIT_ID","TEXT","READING","ONSET","VOWEL"))
     parser.add_argument("--advance-ticks", type=int)
+    parser.add_argument("--advance-ms")
     print(json.dumps(update(**vars(parser.parse_args()))))

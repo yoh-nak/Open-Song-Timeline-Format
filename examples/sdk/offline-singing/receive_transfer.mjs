@@ -10,14 +10,39 @@ const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const engine = fileURLToPath(new URL("./tone.py", import.meta.url));
 const limits = { maxArchiveBytes: 2_000_000, maxExpandedBytes: 2_000_000, maxMembers: 8 };
 
-function verifyScore(score, j, voice) {
+// Bounded reference clock: only step tempos with integral frames per tick.
+function scoreClock(score, profile) {
+  const tempos = score.timeline.tempoChanges;
+  assert.equal(score.ppq,960);
+  if (profile === "singing-transfer/1")
+    assert.deepEqual(tempos,[{at:0,bpm:120},{at:1440,bpm:60}]);
+  assert.ok(tempos.length>0 && tempos.length<=256);
+  const segments = [];
+  for (const item of tempos) {
+    const {at,bpm} = item, prior = segments.at(-1);
+    assert.deepEqual(item,{at,bpm});
+    assert.ok(Number.isSafeInteger(at) && (prior ? at>prior.at : at===0));
+    const step = 48000*60/(score.ppq*bpm);
+    assert.ok(Number.isInteger(bpm) && bpm>=1 && bpm<=1000 && Number.isSafeInteger(step));
+    const base = prior ? prior.base+(at-prior.at)*prior.step : 0;
+    assert.ok(Number.isSafeInteger(base));
+    segments.push({at,step,base});
+  }
+  return tick => {
+    assert.ok(Number.isSafeInteger(tick) && tick>=0);
+    const s = segments.findLast(segment => segment.at<=tick);
+    const f = s.base+(tick-s.at)*s.step;
+    assert.ok(Number.isSafeInteger(f));
+    return f;
+  };
+}
+
+function verifyScore(score, j, voice, frame) {
   assert.equal(j.protocol, "offline-singing/0.1");
   assert.deepEqual(j.voice, voice);
   assert.equal(j.ppq, score.ppq);
   assert.equal(j.ppq, 960);
   assert.deepEqual(j.tempos, score.timeline.tempoChanges);
-  assert.deepEqual(j.tempos, [{at: 0, bpm: 120}, {at: 1440, bpm: 60}]);
-  const frame = t => 25*Math.min(t, 1440) + 50*Math.max(0, t-1440);
   const [clip] = score.tracks.find(t => t.id === voice.trackId).clips;
   const perf = clip.vocalPerformances.find(p => p.voiceId === voice.id);
   assert.deepEqual([j.clipId, j.clipStartTick, j.performanceId], [clip.id, clip.start, perf.id]);
@@ -46,18 +71,17 @@ function verifyScore(score, j, voice) {
     assert.equal(c.unit, "cents");
     assert.ok(["step","linear"].includes(c.interpolation));
     const points = c.points.map(p => ({...p, frame:frame(t+p.at)}));
-    const at = 1440-t;
-    if (c.interpolation === "linear") {
+    if (c.interpolation === "linear") for (const change of j.tempos.slice(1)) {
+      const at = change.at-t;
       const i = points.findIndex(p => p.at > at);
       if (i > 0 && points[i-1].at < at) {
         const a = points[i-1], b = points[i];
-        points.splice(i, 0, {at, frame:frame(1440), derived:true,
+        points.splice(i, 0, {at, frame:frame(change.at), derived:true,
           value:a.value+(b.value-a.value)*(at-a.at)/(b.at-a.at)});
       }
     }
     return {...c, points};
   }));
-  assert.deepEqual(j.pcm, {startFrame:21000, frameCount:231000, rateHz:48000, channels:1, format:"s16le"});
 }
 
 export async function readTransfer(bytes, trustedHash, profile) {
@@ -71,10 +95,22 @@ export async function readTransfer(bytes, trustedHash, profile) {
   assert.equal(transfer.scoreSha256, hash(score));
   assert.equal(transfer.voices.length, 2);
   assert.equal(data.lyrics.voices.length, 2);
+  const frame = scoreClock(data,profile);
+  let startFrame = Infinity, endFrame = 0;
   for (const [i,{request:j}] of transfer.voices.entries()) {
     assert.equal(j.sourceSha256, hash(score));
-    verifyScore(data, j, data.lyrics.voices[i]);
+    verifyScore(data, j, data.lyrics.voices[i],frame);
+    for (const gate of [...j.notes,...j.phonemes]) {
+      assert.ok(gate.startFrame<gate.endFrame);
+      startFrame = Math.min(startFrame,gate.startFrame);
+      endFrame = Math.max(endFrame,gate.endFrame);
+    }
   }
+  const frameCount = endFrame-startFrame;
+  assert.ok(frameCount>0 && frameCount<=30*48000);
+  if (profile==="singing-transfer/1") assert.deepEqual([startFrame,frameCount],[21000,231000]);
+  for (const {request:j} of transfer.voices)
+    assert.deepEqual(j.pcm,{startFrame,frameCount,rateHz:48000,channels:1,format:"s16le"});
   function stem(j, {assetId, wavSha256, pcmSha256, diagnostics}, key, tail) {
     assert.deepEqual(diagnostics, []);
     assert.equal(assetId, key);
