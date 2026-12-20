@@ -4749,8 +4749,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # A nearby harmonic already supplies energy at the second formant.
                 f0 = 440*2**((note["midi"]-69)/12)
                 distance = abs(source[1]-round(source[1]/f0)*f0)
+                # The short-vowel ramp already scales with duration. Let its
+                # low component meet the long-vowel attack time continuously.
+                i_duration_weight = _ease((run_frames-.080*RATE)/(.030*RATE))
+                if caps.get("briefIResonance"):
+                    i_duration_weight = _ease((run_frames-.030*RATE)/(.015*RATE))
                 i_weight = (_ease((f0-600)/55)*_ease((920-f0)/70)
-                            *_ease((distance-70)/85)*_ease((run_frames-.080*RATE)/(.030*RATE)))
+                            *_ease((distance-70)/85)*i_duration_weight)
             core_advance = 0.
             core_mix = 1.
             core_dry = core_wet = 0.
@@ -5786,7 +5791,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Advance only the low resonance, leaving the follower and
                     # upper formants on their original clocks.
                     t = (frame-start)/attack_ramp
-                    advance = _ease(t/.37)-_ease(t)
+                    i_attack_fraction = .37
+                    if caps.get("briefIResonance") and short_close:
+                        # Normalize only the duration term. Preserve front_i's
+                        # pitch-dependent attack and the entire long-note path.
+                        i_attack_fraction = min(1.,.37*(.100*RATE/run_frames))
+                    advance = _ease(t/i_attack_fraction)-_ease(t)
                     sample += i_weight*3.4*depth*lift*.42*close_low1*advance
                 if turn_lift and caps.get("turnBalance") and frame < stop:
                     # Keep the unbalanced gain follower in the checkpoint.
@@ -7003,6 +7013,8 @@ if __name__ == "__main__":
                         help="support deep e/i transitions with --phrase-v6 and --upper-i")
     parser.add_argument("--upper-i", action="store_true",
                         help="extend --front-i resonance timing into the upper register")
+    parser.add_argument("--brief-i-resonance",action="store_true",
+                        help="match short /i/ low-resonance timing with --i-resonance and --short-close-support")
     parser.add_argument("--i-resonance",action="store_true",
                         help="advance high /i/ F0 away from F2 harmonics with --front-i, without --upper-i")
     parser.add_argument("--front-i", action="store_true",
@@ -7328,6 +7340,8 @@ if __name__ == "__main__":
         parser.error("--fricative-level requires --close-support and either --sibilant or --fricative-sh")
     if args.ei_bridge and not (args.open_bridge and args.ei_level and args.upper_i):
         parser.error("--ei-bridge requires --open-bridge, --ei-level and --upper-i")
+    if args.brief_i_resonance and not (args.i_resonance and args.short_close_support):
+        parser.error("--brief-i-resonance requires --i-resonance and --short-close-support")
     if args.i_resonance and (not args.front_i or args.upper_i):
         parser.error("--i-resonance requires --front-i and excludes --upper-i")
     if args.upper_i and not args.front_i:
@@ -8628,6 +8642,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-nasalrelease/1",nasalRelease=True)
     if args.i_resonance:
         caps = dict(caps,engineId=caps["engineId"]+"-iresonance/1",iResonance=True)
+    if args.brief_i_resonance:
+        caps = dict(caps,engineId=caps["engineId"]+"-briefiresonance/1",briefIResonance=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
