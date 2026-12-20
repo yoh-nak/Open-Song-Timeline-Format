@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.9.0-rc.1
+# OSTF multi-rests 0.10.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -7,7 +7,9 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[和音の一部を移調する](#transpose-tones) · 0.9.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミとソを同時に3半音上げると、ド・ソ・ラ♯になります。タイ、強弱記号、後続の長休符を保ちます。実DAWでは未検証です。
+[和音の各音に別々の音高を指定する](#revoice) · 0.10.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミを残し、ドをラに、ソをファに一度で変更できます。音の高低が入れ替わっても、タイと強弱記号は元の音符IDに結び付きます。実DAWでは未検証です。
+
+[和音の一部を移調する](#transpose-tones) · 0.9.0-rc.1。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミとソを同時に3半音上げると、ド・ソ・ラ♯になります。タイ、強弱記号、後続の長休符を保ちます。実DAWでは未検証です。
 
 [和音から複数の音を削除する](#delete-tones) · 0.8.0-rc.1。公開 Python SDK 1.1.27 の参照例です。三和音からミとソを一度に削除しても、ドのタイと強弱記号は残ります。全音を削除して範囲を指定すると、全声部が休む小節を長休符にまとめます。実DAWでは未検証です。
 
@@ -32,7 +34,9 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Transpose selected chord members](#transpose-tones) · 0.9.0-rc.1 candidate. In the Python SDK 1.1.27 example, raising E and G together by three semitones changes C–E–G to C–G–A♯. Ties, dynamics and the following grouped rest remain intact. No DAW tested.
+[Assign individual chord pitches](#revoice) · 0.10.0-rc.1 candidate. The Python SDK 1.1.27 example holds E in C–E–G while moving C to A and G to F in one edit. Ties and dynamics follow note IDs across pitch crossings. No DAW tested.
+
+[Transpose selected chord members](#transpose-tones) · 0.9.0-rc.1. In the Python SDK 1.1.27 example, raising E and G together by three semitones changes C–E–G to C–G–A♯. Ties, dynamics and the following grouped rest remain intact. No DAW tested.
 
 [Delete several chord members](#delete-tones) · 0.8.0-rc.1. In the Python SDK 1.1.27 example, deleting E and G together preserves the ties and dynamic on C. Delete all members and specify a range to group bars silent in all voices. No DAW tested.
 
@@ -57,7 +61,9 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Transportar notas seleccionadas de un acorde](#transpose-tones) · Candidato 0.9.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, subir mi y sol tres semitonos a la vez transforma do–mi–sol en do–sol–la♯. Se conservan las ligaduras, la dinámica y el silencio de varios compases que sigue. Sin prueba en una DAW.
+[Asignar alturas individuales a un acorde](#revoice) · Candidato 0.10.0-rc.1. El ejemplo con el SDK de Python 1.1.27 mantiene mi en do–mi–sol y cambia do por la y sol por fa en una operación. Las ligaduras y la dinámica conservan su vínculo con cada nota aunque cambie el orden de las alturas. Sin prueba en una DAW.
+
+[Transportar notas seleccionadas de un acorde](#transpose-tones) · 0.9.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, subir mi y sol tres semitonos a la vez transforma do–mi–sol en do–sol–la♯. Se conservan las ligaduras, la dinámica y el silencio de varios compases que sigue. Sin prueba en una DAW.
 
 [Eliminar varias notas de un acorde](#delete-tones) · 0.8.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al borrar mi y sol a la vez se conservan las ligaduras y la dinámica de do. Al borrar todas las notas del acorde, indique un rango para agrupar los compases en silencio en todas las voces. Sin prueba en una DAW.
 
@@ -82,7 +88,9 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[移调和弦中的选定音符](#transpose-tones) · 0.9.0-rc.1 候选版。Python SDK 1.1.27 示例中，将 E 和 G 同时升高三个半音，C–E–G 变为 C–G–A♯。延音线、力度记号和后面的多小节休止符均保留。尚未在实际 DAW 中测试。
+[分别指定和弦中各音的音高](#revoice) · 0.10.0-rc.1 候选版。Python SDK 1.1.27 示例中，保留 C–E–G 中的 E，同时把 C 改为 A、G 改为 F。音高顺序改变后，延音线和力度记号仍与原音符 ID 关联。尚未在实际 DAW 中测试。
+
+[移调和弦中的选定音符](#transpose-tones) · 0.9.0-rc.1。Python SDK 1.1.27 示例中，将 E 和 G 同时升高三个半音，C–E–G 变为 C–G–A♯。延音线、力度记号和后面的多小节休止符均保留。尚未在实际 DAW 中测试。
 
 [同时删除和弦中的多个音](#delete-tones) · 0.8.0-rc.1。Python SDK 1.1.27 示例中，同时删除 E 和 G 后，C 的延音线和力度记号仍然保留。删除整个和弦并指定范围后，仅合并所有声部都休止的小节。尚未在实际 DAW 中测试。
 
@@ -524,3 +532,45 @@ The [selection errors](#delete-tones) and STALE_SOURCE checks apply. No partial 
 Use [stage_note_change](#change) for one pitch and [stage_chord_change](#chord) to resize a whole chord.
 This one-part, origin-zero example requires Python SDK 1.1.27. The CLI, SDK exports and published
 OSTF 6.0.0 remain unchanged. D6-113 remains a preview.
+
+<a id="revoice"></a>
+## Assign individual chord pitches · 0.10.0-rc.1
+
+**stage_chord_revoice(source: bytes, report: dict, *, voice_id: str, pitches: dict[str, int]) -> RestEdit**
+
+Map two to eight Core note IDs from the same voice, onset and end to absolute MIDI pitches.
+The final pitches are checked together, so swapping two notes works in either input order.
+Omitted notes stay at their original pitches. Timing, voice and Core IDs stay fixed.
+When pitches cross, match ties by ID and endpoints because the SDK can reorder the spans array.
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_chord_revoice
+notes = [sdk.CoreNotePlacement(k, 1440, 4320, p) for k, p in zip("ceg", (60, 64, 67))]
+base = sdk.stage_notation_melody(6, notes, allow_chords=True).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(3, 6)]).copy_bytes()
+edit = stage_chord_revoice(src, inspect_rests(src, origin_tick=0),
+                           voice_id="voice", pitches={"c": 69, "g": 65})
+notes = json.loads(edit.after)["tracks"][0]["clips"][0]["notes"]
+assert {n["id"]: n["pitch"] for n in notes} == {"c": 69, "e": 64, "g": 65}
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+~~~text
+Core ID   Before      After by Source Tick
+                       1440   1920   3840   4320
+c         C4           A4  ~  A4  ~  A4     end
+e         E4           E4  ~  E4  ~  E4     end
+g         G4           F4  ~  F4  ~  F4     end
+~~~
+
+INVALID_SELECTION rejects the wrong container or count. INVALID_PITCH rejects non-integers,
+booleans and pitches outside 0–127. DUPLICATE_PITCH rejects collisions within the mapping
+or with an unselected member. UNCHANGED_NOTE rejects a complete no-op.
+The [selection errors](#delete-tones), stale report checks and SDK score restrictions apply.
+UNRELATED_CHANGE rejects changes to span content. No intermediate edit is returned.
+Use [stage_chord_transpose](#transpose-tones) for a shared interval or [stage_note_change](#change) for one note.
+This [one-part reference example](note_entry.py) requires Python SDK 1.1.27 and origin 0.
+The CLI, SDK exports and published OSTF 6.0.0 remain unchanged. D6-113 remains a preview.

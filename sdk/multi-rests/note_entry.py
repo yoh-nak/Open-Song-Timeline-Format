@@ -245,8 +245,17 @@ def stage_chord_transpose(source: bytes, report: dict, *, voice_id: str, note_id
                    selection=note_ids)
 
 
+def stage_chord_revoice(source: bytes, report: dict, *, voice_id: str,
+                        pitches: dict[str, int]) -> RestEdit:
+    """Assign absolute MIDI pitches to two or more members of one chord simultaneously."""
+    require(isinstance(pitches, dict) and 2 <= len(pitches) <= 8, "INVALID_SELECTION")
+    keys = list(pitches)
+    return _change(source, report, voice_id, keys[0], None, None, None, True, 0,
+                   selection=keys, pitches=pitches)
+
+
 def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regroup, chord, semitones,
-            *, selection=None):
+            *, selection=None, pitches=None):
     checked, n, lines, track, note = _selected_note(source, report, voice_id, note_id)
     rows = checked["measures"]
     line = lines[track]
@@ -258,11 +267,13 @@ def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regrou
                    else [a for a in line if a.start_tick == start])
         prior = {a.id: a.pitch for a in members}
         require(len(prior) >= 2, "NOT_A_CHORD")
-        updated = {key: value + semitones for key, value in prior.items()}
+        updated = (dict(pitches) if pitches is not None else
+                   {key: value + semitones for key, value in prior.items()})
     else:
         prior = {note_id: note.pitch}
         updated = {note_id: note.pitch if pitch is None else pitch}
     require(all(type(p) is int and 0 <= p <= 127 for p in updated.values()), "INVALID_PITCH")
+    require(len(set(updated.values())) == len(updated), "DUPLICATE_PITCH")
     require(type(end) is int and start < end <= rows[-1]["endTickExclusive"], "INVALID_TICKS")
     require(prior != updated or old_end != end, "UNCHANGED_NOTE")
     for other in line:
@@ -285,6 +296,12 @@ def _change(source, report, voice_id, note_id, pitch, end_tick_exclusive, regrou
         if member.id in updated:
             line[index] = sdk.CoreNotePlacement(member.id, start, end, updated[member.id])
     after = _rebuild(n, lines, opened)
+    if selection is not None:
+        # Crossing pitches can reorder ties. Compare complete spans by stable ID.
+        def spans(notation):
+            return sorted(notation["spans"], key=lambda span: span["id"])
+
+        require(spans(n) == spans(json.loads(after)["notation"]), "UNRELATED_CHANGE")
     require(_without_targets(opened, track, voice_id, prior, touched, start, old_end) ==
             _without_targets(after, track, voice_id, updated, touched, start, end), "UNRELATED_CHANGE")
     return _finish(source, after, touched, regroup)

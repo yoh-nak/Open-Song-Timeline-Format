@@ -32,6 +32,7 @@
       "chordAddExample": "sdk/multi-rests/README.md#add-tone",
       "chordDeleteExample": "sdk/multi-rests/README.md#delete-tones",
       "chordTransposeExample": "sdk/multi-rests/README.md#transpose-tones",
+      "chordRevoiceExample": "sdk/multi-rests/README.md#revoice",
     "regroupAndDeleteExample": "sdk/multi-rests/README.md#delete",
     "noteEntryCheck": "sdk/multi-rests/check_note_entry.py",
     "editChecks": "sdk/multi-rests/check_edits.py",

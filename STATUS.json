@@ -1,4 +1,23 @@
 {
+  "multiRestRevoice10": {
+    "branch": "develop",
+    "base": "45ea6ed49",
+    "unit": "sdk/multi-rests",
+    "version": "0.10.0-rc.1",
+    "scope": "note_entry.py stage_chord_revoice, optional SDK 1.1.27 host example. D6-113 preview. No SDK export or normative change.",
+    "preflight": {
+      "outputFree": 113147904,
+      "tempFree": 113147904,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py OSTF/MusicXML round trips",
+      "check_edits.py CLI",
+      "check_note_entry.py published 1.1.27 wheel, independent pitches, crossings, exchanges, ties by ID, dynamics, repeats, lower voice, MIDI limits, exact undo"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
+    "next": "python tools/release_units.py multi-rests 0.10.0-rc.1"
+  },
   "nativePitchReplay": {
     "status": "published-prerelease",
     "publicRelease": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.7",
@@ -58,7 +77,7 @@
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
     "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.9.0-rc.1",
     "followUp": "Public ZIP and SDK 1.1.27. Hold 60, move 64 and 67 at 1440..4320 to 0/3 or 124/127. Crossing below 60 changes tie array order. All spans match by ID. Exact inverse and undo. Shifts -65 and +61 rejected with INVALID_PITCH.",
-    "next": "Add MIDI boundaries and tie identity across pitch crossings to sdk/multi-rests/check_note_entry.py."
+    "completed": "MIDI boundaries and tie identity across pitch crossings covered in 0.10.0-rc.1."
   },
   "portableDspFeedbackCpu": {
     "branch": "codex/portable-dsp-effects",

@@ -16,3 +16,4 @@ Transpose or resize a chord	Reference example	stage_chord_change 0.6, requires O
 Add one chord member	Reference example	stage_chord_add 0.7, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
 Delete selected chord members	Reference example	stage_chord_delete 0.8, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
 Transpose selected chord members	Reference example	stage_chord_transpose 0.9, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
+Assign individual chord pitches	Reference example	stage_chord_revoice 0.10, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py

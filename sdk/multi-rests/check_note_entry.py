@@ -6,7 +6,8 @@ import ostf_sdk as sdk
 from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
-                        stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose)
+                        stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
+                        stage_chord_revoice)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -296,6 +297,50 @@ def check():
     rejected("INVALID_SELECTION", lambda: shift(saved, ["e"], 1))
     rejected("STALE_SOURCE", lambda: stage_chord_transpose(shifted.after, read(marked_root),
              voice_id="voice", note_ids=upper, semitones=1))
+    def revoice(data, pitches):
+        return stage_chord_revoice(data, read(data), voice_id="voice", pitches=pitches)
+
+    def by_id(data):
+        return sorted(json.loads(data)["notation"]["spans"], key=lambda span: span["id"])
+
+    for delta in (-64, 60):
+        edge = shift(marked_root, upper, delta)
+        assert edge.after == revoice(marked_root, {"third": 64+delta, "fifth": 67+delta}).after
+        assert by_id(edge.after) == by_id(marked_root)
+        assert shift(edge.after, upper, -delta).after == marked_root
+        assert edge.undo(edge.after) == marked_root
+    rejected("INVALID_PITCH", lambda: shift(marked_root, upper, -65))
+
+    # C-E-G becomes A-E-F. The root crosses the stationary E and the moving fifth.
+    voicing = revoice(marked_root, {"root": 69, "fifth": 65})
+    result = json.loads(voicing.after)
+    assert {a["id"]: a["pitch"] for a in result["tracks"][0]["clips"][0]["notes"]} == {
+        "root": 69, "third": 64, "fifth": 65}
+    assert {e["id"]: e["writtenPitch"]["step"] for e in result["notation"]["events"]
+            if e["kind"] == "note"} == {
+        f"event:{key}:{part}": step for key, step in zip(all_keys, "AEF") for part in range(3)}
+    assert result["notation"]["marks"] == json.loads(marked_root)["notation"]["marks"]
+    assert by_id(voicing.after) == by_id(marked_root)
+    assert revoice(marked_root, {"fifth": 65, "root": 69}).after == voicing.after
+    assert revoice(voicing.after, {"root": 60, "fifth": 67}).after == marked_root
+    assert voicing.undo(voicing.after) == marked_root and voicing.redo(marked_root) == voicing.after
+    swap = revoice(marked_root, {"root": 67, "fifth": 60})
+    assert by_id(swap.after) == by_id(marked_root)
+    assert revoice(swap.after, {"root": 60, "fifth": 67}).after == marked_root
+    repeated_voicing = json.loads(revoice(fourth.after, {"e": 63, "seventh": 70}).after)
+    assert played_attacks(repeated_voicing) == [1440]*4 + [5280]*4 + [13440]
+    assert repeated_voicing["tracks"][1] == json.loads(fourth.after)["tracks"][1]
+    rejected("DUPLICATE_PITCH", lambda: revoice(saved, {"c": 62, "e": 62}))
+    rejected("DUPLICATE_PITCH", lambda: revoice(saved, {"c": 62, "e": 67}))
+    rejected("INVALID_PITCH", lambda: revoice(saved, {"c": True, "e": 62}))
+    rejected("INVALID_PITCH", lambda: revoice(saved, {"c": 0, "e": 128}))
+    rejected("INVALID_SELECTION", lambda: revoice(saved, {"c": 60}))
+    rejected("UNCHANGED_NOTE", lambda: revoice(saved, {"c": 60, "e": 64}))
+    rejected("DIFFERENT_CHORDS", lambda: revoice(saved, {"c": 61, "next": 72}))
+    rejected("NOTE_NOT_IN_VOICE", lambda: revoice(saved, {"c": 61, "bass": 52}))
+    rejected("STALE_SOURCE", lambda: stage_chord_revoice(saved, read(triad), voice_id="voice",
+             pitches={"c": 62, "e": 66}))
+    print("Revoice: pitch boundaries, crossings, swaps, stable ties, marks, repeated attacks and undo passed.")
     print("Selection transpose: simultaneous pitches, ties, marks, repeats, collision and undo passed.")
     print("Chord deletion: chained entry, surviving ties and dynamic, repeats, regroup and undo passed.")
     print("Add: tied pair, marked note, repeated chord, eight attacks, 16 ties and exact inverse passed.")
