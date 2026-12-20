@@ -8,6 +8,8 @@
 [分离结果](../sdk/source-separation/README.md#separation-result) · HPSS 和乐器分轨为独立能力。在 Windows x64 上验证了动态及静态 C 宿主、44 个分块、中途失败，以及 Python 同时保存或丢弃两个 WAV 和 JSON。乐器分轨尚未提供或评估。
 
 
+[五线谱与小节位置检测 0.1.0-rc.1 预览版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 · Python 3.12.14 · [3 + 5](../../../releases/receipts/score-layout-v0.1.0-rc.1.json)
+
 [SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 

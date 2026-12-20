@@ -38236,5 +38236,11 @@
     "ja": "sdk-v1.1.27",
     "es": "sdk-v1.1.27",
     "zh": "sdk-v1.1.27"
+  },
+  "Score layout 0.1.0-rc.1 preview": {
+    "en": "Score layout 0.1.0-rc.1 preview",
+    "ja": "五線・小節位置検出 0.1.0-rc.1 プレビュー",
+    "es": "Vista previa de detección de pentagramas 0.1.0-rc.1",
+    "zh": "五线谱与小节位置检测 0.1.0-rc.1 预览版"
   }
 }

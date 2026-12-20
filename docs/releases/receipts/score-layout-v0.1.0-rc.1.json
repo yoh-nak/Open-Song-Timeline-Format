@@ -5,7 +5,7 @@
   "file": "score-layout-0.1.0-rc.1-94e953c315e4.zip",
   "sha256": "3ba22a5e755358bbda35eb75bf9f1212abb5c7899490b98f7bc5ebef9ec07a5b",
   "byteLength": 5909,
-  "status": "verified-awaiting-approval",
+  "status": "published-preview-verified",
   "entries": 7,
   "os": "Windows build 22621",
   "host": "Python 3.12.14 -ESB CLI only",
@@ -32,5 +32,30 @@
   },
   "reclaimedLogicalBytes": 930513,
   "limits": "Single horizontal staff on P5. No PDF engine bundled, physical scanner or DAW tested.",
-  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1"
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1",
+  "channel": "preview",
+  "tag": "score-layout-v0.1.0-rc.1",
+  "releaseId": 489751381,
+  "assetId": 909286699,
+  "publishedAt": "2026-12-20T06:00:13Z",
+  "sdk10": "Independent Python standard-library CLI. No SDK import or SDK 1.0 API change. SDK compatibility suite not applicable.",
+  "guides": "sdk/score-layout/README.md (en, ja, es, zh)",
+  "history": "docs/PROGRESS.md at sourceCommit",
+  "inventory": "sdk/score-layout/FEATURES.tsv",
+  "postRelease": "Tag matched sourceCommit. Public download matched approved SHA-256 and size, all six internal hashes, SOURCE.json and ZIP CRC. Fresh extraction, Python 3.12.14 AMD64 -ESB check.py on Windows 10.0.22621, three layouts and five rejection cases passed.",
+  "cleanupAfterApproval": {
+    "freeBytesBeforeStaging": [
+      1395441664,
+      1386364928
+    ],
+    "removedBelow": "artifacts/release-units/",
+    "paths": [
+      "score-layout-0.1.0-rc.1-94e953c315e4-2ck3xy27/clean",
+      "score-layout-0.1.0-rc.1-94e953c315e4-7igwxp4m/public/score-layout-0.1.0-rc.1-94e953c315e4"
+    ],
+    "files": 14,
+    "logicalBytesBefore": 17794,
+    "logicalBytesAfter": 0,
+    "retained": "Published archives, reproduction inputs and held candidates"
+  }
 }

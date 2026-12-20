@@ -11,6 +11,7 @@ from collections import Counter
 import hashlib
 from io import BytesIO
 import json
+import shutil
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
@@ -20,6 +21,17 @@ from urllib.parse import quote
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_space(directory: Path, required: int) -> int:
+    """Check the output volume before writing. Never remove other candidates."""
+    while not directory.exists():
+        directory = directory.parent
+    free = shutil.disk_usage(directory).free
+    print(f"Available {free} bytes, estimated staging requirement {required} bytes", file=sys.stderr)
+    if free < required:
+        raise OSError("Insufficient staging space. Review disposable outputs before retrying.")
+    return free
 TOP_DIRECTORIES = {"baseline", "docs", "examples", "prompts", "registry", "sdk", "spec", "tools", ".github"}
 ROOT_FILES = {"README.md", "README.ja.md", "START_HERE.ja.md", "AGENTS.md", "STATUS.json", "baseline.lock.json", "LICENSE", "LICENSE-CODE", "LICENSE-POLICY.md", "NOTICE.md", "CHANGELOG.md", "FILE_INDEX.md", "SHA256SUMS.txt", ".gitignore", ".gitattributes", ".editorconfig"}
 SKIP_PARTS = {".git", "node_modules", "dist", "build", "__pycache__", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache", "coverage"}
@@ -86,6 +98,7 @@ def write_verified_source_zip(archive: Path, stem: str, members: dict[str, bytes
 def package_edition() -> int:
     commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True).strip()
     members, modes = committed_sources(commit)
+    check_space(ROOT / "artifacts", sum(map(len, members.values())) + 512 * len(members))
     plan = json.loads(members["registry/specification-plan.json"])
     edition = plan["targetSpecificationVersion"]
     if not isinstance(edition, str) or len(edition.split(".")) != 3 or not all(
@@ -159,6 +172,7 @@ def package_portable_dsp() -> int:
 
     artifacts = ROOT / "artifacts"
     artifacts.mkdir(exist_ok=True)
+    check_space(artifacts, sum(map(len, members.values())) + 512 * len(members))
     target = Path(tempfile.mkdtemp(prefix="portable-dsp-source-", dir=artifacts))
     stem = f"Portable-DSP-source-{commit[:12]}"
     archive = target / (stem + ".zip")

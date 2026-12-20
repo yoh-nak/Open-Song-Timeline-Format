@@ -18,6 +18,8 @@
 
 [Python 参照API](../examples/sdk/scoped-generation/README.md#staged) は SDK 1.1.27 の内部処理に依存する開発例。構成と役割、コード、各演奏の順に選び、選択した候補だけを適用前に検証する。TypeScript ビルドと18試験（段階型7件）が通過した。既存和声の保持、複数小節の保持と拍内変更、ブリッジだけの再生成、保存候補の復元を確認。外部AIは固定応答で、実接続・実DAW・音声・全体試験は未実施。次は PYTHONPATH=sdk/python/src で python examples/sdk/scoped-generation/test_staged.py を実行し、別の JavaScript ホストで選択案を再検証する。
 
+[Score layout 0.1.0-rc.1 preview](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 · Python 3.12.14 · [3 + 5](releases/receipts/score-layout-v0.1.0-rc.1.json)
+
 [SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 
 <!-- measured-log:begin -->
