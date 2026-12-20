@@ -15,7 +15,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
-[Añadir una nota al acorde](../../../../sdk/multi-rests/README.md#add-tone) · Candidato 0.7.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al añadir fa♯ a un re que cruza la barra de compás, ambas notas quedan ligadas en la misma voz y pentagrama. Se conserva el silencio de varios compases que sigue. Sin prueba en una DAW.
+[Añadir una nota al acorde](../../../../sdk/multi-rests/README.md#add-tone) · [versión preliminar pública 0.7.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.7.0-rc.1). En el ejemplo con el SDK de Python 1.1.27, al añadir fa♯ a un re que cruza la barra de compás, ambas notas quedan ligadas en la misma voz y pentagrama. Se conserva el silencio de varios compases que sigue. Sin prueba en una DAW.
 
 [Transportar un acorde y cambiar su duración](../../../../sdk/multi-rests/README.md#chord) · [versión preliminar pública 0.6.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.6.0-rc.1). En el ejemplo con el SDK de Python 1.1.27, seleccione mi para subir do–mi–sol dos semitonos y prolongar el acorde hasta el compás siguiente. Re, fa♯ y la reciben una ligadura cada uno. Se conservan la voz inferior y el silencio de tres compases. Sin prueba en una DAW.
 

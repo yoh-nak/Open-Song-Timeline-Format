@@ -60,7 +60,7 @@
 
 [共通手順](../examples/sdk/tool-session/README.md#ja) · 1b6b146d6。Windowsで作業ツリーと公開SDK 1.1.27の隔離環境の各11件が通過。試聴の3能力、選択変更、別接続の保存、ロールバック、既存2テイク保持、採用変更、再接続後のUndoを確認した。最初の隔離実行で不足したsaxesとxmlcharsはロック版を照合して同梱せず一時コピーした。成功時の一時ファイル6,240,588バイトを削除。次は python examples/sdk/tool-session/replay.py SDK_ASSETS 後に実DAWで発見・音源出力を測る。
 
-[和音に音を追加する](../sdk/multi-rests/README.md#add-tone) · 0.7.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。小節線をまたぐレにファ♯を重ねると、両方にタイが付きます。声部と表示先の譜表を引き継ぎ、後ろの長休符を保ちます。実DAWでは未検証です。
+[和音に音を追加する](../sdk/multi-rests/README.md#add-tone) · [公開プレビュー 0.7.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.7.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。小節線をまたぐレにファ♯を重ねると、両方にタイが付きます。声部と表示先の譜表を引き継ぎ、後ろの長休符を保ちます。実DAWでは未検証です。
 
 [和音の移調と音価変更](../sdk/multi-rests/README.md#chord) · [公開プレビュー 0.6.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.6.0-rc.1)。公開 Python SDK 1.1.27 を使う参照例です。上声のミを選んでド・ミ・ソを長2度上げ、小節線を越えて伸ばすと、レ・ファ♯・ラの各音にタイが付きます。下声と後ろの3小節の長休符は保たれます。実DAWでは未検証です。
 
@@ -19012,3 +19012,7 @@ Portable DSP rc.5の例43d23aaceで反復音が44.1/48 kHzとも従来版とビ�
 基準 40533e9d7be7ec706a8627abf8a531aec67a75c0。[位置計測と比較ログ](../examples/sdk/keys-recovery/README.md#wait-position) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で --observe、--observe-wide、--refill、--refill-wide を各 2 回実行し 48 試行で 2246400 ステレオフレーム一致。--profile も再実行。通常 1440 の 1 件は初回通知待ち前から残量 0、前後とも 640 / 1440 フレーム。位置計測付き遅延対照 12 件は投入済み末尾に到達。python -B observe.py、refill.py、refill_cpu.py と unittest 13 件合格。無音、逐次照会で可聴音切れや OS 単独の遅延は未確認。次は clock_recovery.exe --observe の Start 前後と最初の待機開始を比較する。
 
 Portable DSP rc.5の例64509e1b6で48 kHzのWASAPI無音出力を容量ごとに30秒連続試験した。30 msでは52.89 msと35.93 msの待機後にキューが空になった。60 msでは空にならず、通知後の処理が1回12.20 msに達した。10件通過。
+
+### 2026-12-20 · develop · Keys の再始動と初回通知
+
+基準 83af5e5f3f92c8f2044ffd0d49b8137ab9dcf484。[再始動の4点計測](../examples/sdk/keys-recovery/README.md#startup) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で --startup 24 試行、再開後 1161120 ステレオフレーム完全一致。通常 12 件は初回通知後まで残量あり。対照 1 件は Start に 33.2404 ms を要し、意図的な待機前から残量 0 で位置は 662 / 1440。別の --observe は通常補充 276 件中 3 件で残量 0、うち 1 件で末尾到達。python -B startup.py、observe.py wake-regression.tsv、unittest 16 件通過。可聴出力と OS 内部の原因は未確認。次は clock_recovery.exe --startup を基準に Start 直後の空き領域への即時補充と初回通知待ちを比較する。

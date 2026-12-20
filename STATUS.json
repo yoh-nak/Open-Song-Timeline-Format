@@ -17,8 +17,10 @@
       "check_edits.py CLI",
       "check_note_entry.py published 1.1.27 wheel, cross-staff and tied additions, repeats, eight attacks with 16 ties, limits, exact inverse and undo"
     ],
-    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "Await separate approval for 0.7.0-rc.1. Reproduce with the receipt command."
+    "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
+    "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.7.0-rc.1",
+    "followUp": "Public ZIP with SDK 1.1.27. Add MIDI 64 to 60 at 1440..4320 then 67 via 64. Six ties, unchanged grouped rest, exact two-step undo and redo, deleting 64 then 67 restored source bytes.",
+    "next": "Add chained selection and deletion order to sdk/multi-rests/check_note_entry.py."
   },
   "portableDspContinuousFeedback": {
     "branch": "codex/portable-dsp-effects",
@@ -284,6 +286,15 @@
     "checks": "Windows Python 3.12.14 and Node 24.19.0. check_variant_edits.py with pinned prior archive, check_variants.py, preview_variants.py --against, links and inventory. Lead pitch then shared vowel. All eight members identical to fresh at each step, two edited receiver ranges per step, 32 legacy windows. Rejected stale pin, foreign state and unsupported vowel. Both preview halves -14.446 dBFS RMS.",
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
+  },
+  "keysStartup": {
+    "branch": "develop",
+    "base": "83af5e5f3f92c8f2044ffd0d49b8137ab9dcf484",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --startup",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "checks": "Windows 11 x64, 48 kHz, DSP up to 480, 1440/2880 queued. 24 silent restarts, 1161120 stereo frames matched. One zero-padding reading immediately after Start at 662 of 1440 frames before the injected delay. Separate --observe run and 16 Python tests passed.",
+    "limits": "Sequential observations cannot locate the exact transition, identify an OS cause or verify audible dropouts.",
+    "next": "Compare immediate post-Start refill with waiting for the first event when capacity is available."
   },
   "keysWaitPosition": {
     "branch": "develop",

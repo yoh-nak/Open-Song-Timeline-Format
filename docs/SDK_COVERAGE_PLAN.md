@@ -37,7 +37,7 @@
 
 [Tools audition and take adoption](../examples/sdk/tool-session/README.md#en) · Optional revision 1 examples use existing SDK 1.1.27 negotiation and Core reads. Memory and SQLite verified the same saved Comp switch and exact Undo. The new MIDI diagram illustrates playback eligibility. Native VST3 and actual DAW audio remain open.
 
-[Add a chord member](../sdk/multi-rests/README.md#add-tone) · 0.7.0-rc.1 candidate. In the Python SDK 1.1.27 example, add F♯ to a D crossing the barline. Both pitches have ties on the same display staff and in the same voice. The following grouped rest stays intact. No DAW tested.
+[Add a chord member](../sdk/multi-rests/README.md#add-tone) · [public preview 0.7.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.7.0-rc.1). In the Python SDK 1.1.27 example, add F♯ to a D crossing the barline. Both pitches have ties on the same display staff and in the same voice. The following grouped rest stays intact. No DAW tested.
 
 [Transpose and resize a chord](../sdk/multi-rests/README.md#chord) · [public preview 0.6.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.6.0-rc.1). In the Python SDK 1.1.27 example, select E to raise C–E–G by two semitones and extend it across a barline. D–F♯–A each get a tie. The lower voice and a three-bar rest remain intact. No DAW tested.
 
@@ -3897,3 +3897,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys wait positions](../examples/sdk/keys-recovery/README.md#wait-position) adds per-wake device and stream clocks and queue readings to the independent Keys 0.26.0-rc.1 consumer. One empty queue still had stream progress pending. No SDK export, package change or audible dropout qualification.
 
 [Continuous feedback](../examples/sdk/effects-host/README.md#en) separates waits, acquisition, DSP and release. One silent run per capacity, no DAW or audible dropout assessment.
+
+[Keys restart observations](../examples/sdk/keys-recovery/README.md#startup) bracket Start and the first event wait in the independent 0.26.0-rc.1 consumer. One post-Start reading showed zero padding with 662 of 1440 stream frames elapsed. Silent timing evidence only. No SDK API or package change.
