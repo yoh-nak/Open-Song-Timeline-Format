@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 0fdb8007f · 短い休符と鼻音の声量
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で同一フレーズ内の短い休符の前後にゲイン調整の値を引き継ぐ。Windows Python 3.12.14 で1 tickの隙間による /m/ のRMS差は Extended 2.00→0.33 dB、Compact 3.64→0.26 dB。無音24サンプル、再開時の位相と波形、差分合成2件と新規合成の一致、比較4組を確認。追加36条件で /m/・/n/・/s/ を検証。聴感は未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mi_gap.py NEW_DIR` から前の母音と音程を変え、弱い声の後に過補正がないか確認する。
+
 ### 2026-12-20 · develop · e43b9bde7 · 16音節の二声と歌手切り替え
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で4音の旋律を反復。Windows Python 3.12.14 で日西2言語、100→125 BPM、2歌手、二声の時刻、音程変更2件、歌手切り替え1件を確認。既存の共鳴補正で主旋律の C5・D5 の /i/ は1.54〜2.10 dB上昇。休符明けの A4 は0.05〜0.67 dB。低声部は同一。匿名比較4組、聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wind_path.py NEW_DIR` の A4 を同じ長さ・音高で休符の有無を変えて比較する。

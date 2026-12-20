@@ -1,4 +1,12 @@
 {
+  "singingMiGap": {
+    "branch": "develop",
+    "verifiedSource": "0fdb8007fbdd13558b3e64ed3b3e373a991b960a",
+    "scope": "examples/sdk/offline-singing/continuous.py --gap-nasal-power, optional offline-singing/0.2 reference engine change only.",
+    "verified": "Windows Python 3.12.14 check_mi_gap.py. Two profiles, A4 after one tick of silence vs connected singing. Preserved 24 silent samples, phase trace, checkpoint resume, lower PCM and two partial renders vs fresh. Four matched pairs. 36 m/n/s controls, invalid flag and measured table checked.",
+    "limits": "Listening, realtime and third-party DAWs unverified. Full phrase comparisons used /mi/. E: staging against 66131deb3 because C: full.",
+    "next": "Test whether the retained level overcorrects after weak vowels, including different intervals and /n/ onsets."
+  },
   "singingWindPath": {
     "branch": "develop",
     "verifiedSource": "e43b9bde7d1c060c69ea40257e97fffd364f27c0",
