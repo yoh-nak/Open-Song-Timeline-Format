@@ -1033,6 +1033,8 @@ The audio-analysis example measures local level and first differences, then chec
 
 The audio-analysis example measures partial growth in fixed bands and compares matched and unmatched candidates within each recording.
 
+The audio-analysis example measures emerging peaks on base detections and weak phase additions using the same source windows.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

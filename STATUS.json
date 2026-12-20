@@ -1,4 +1,12 @@
 {
+  "onsetEmergence": {
+    "branch": "develop",
+    "verifiedSource": "03c04252c3f65b9bb0d83564e1c4e06f4f649d16",
+    "scope": "examples/sdk/audio-analysis/onset_emergence.py, onset_growth.py, emergence.md, test_onset_emergence.py. Offline onset-emergence/1 only.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests passed including 13 MusicNet piano recordings. Links checked. At 50 ms persistent peaks passed in 350/688 matched and 55/147 unmatched base detections, 0/98 weak phase additions.",
+    "limits": "Same passages as onset-growth/1. No SDK change, voice, DAW or realtime verification.",
+    "next": "Measure transients between windows. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_emergence test_onset_growth in examples/sdk/audio-analysis."
+  },
   "multiRestMove11": {
     "verifiedCommit": "2c09fdc7c331f77fa26c3cc413e184cf19fd1ac6",
     "receipt": "docs/releases/receipts/multi-rests-v0.11.0-rc.1.json",
