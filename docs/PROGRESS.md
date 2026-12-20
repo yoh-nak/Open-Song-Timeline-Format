@@ -68,7 +68,7 @@
 
 [共通手順](../examples/sdk/tool-session/README.md#ja) · 1b6b146d6。Windowsで作業ツリーと公開SDK 1.1.27の隔離環境の各11件が通過。試聴の3能力、選択変更、別接続の保存、ロールバック、既存2テイク保持、採用変更、再接続後のUndoを確認した。最初の隔離実行で不足したsaxesとxmlcharsはロック版を照合して同梱せず一時コピーした。成功時の一時ファイル6,240,588バイトを削除。次は python examples/sdk/tool-session/replay.py SDK_ASSETS 後に実DAWで発見・音源出力を測る。
 
-[和音から複数の音を削除する](../sdk/multi-rests/README.md#delete-tones) · 0.8.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。三和音からミとソを一度に削除しても、ドのタイと強弱記号は残ります。全音を削除して範囲を指定すると、全声部が休む小節を長休符にまとめます。実DAWでは未検証です。
+[和音から複数の音を削除する](../sdk/multi-rests/README.md#delete-tones) · [公開プレビュー 0.8.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.8.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。三和音からミとソを一度に削除しても、ドのタイと強弱記号は残ります。全音を削除して範囲を指定すると、全声部が休む小節を長休符にまとめます。実DAWでは未検証です。
 
 [和音に音を追加する](../sdk/multi-rests/README.md#add-tone) · [公開プレビュー 0.7.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.7.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。小節線をまたぐレにファ♯を重ねると、両方にタイが付きます。声部と表示先の譜表を引き継ぎ、後ろの長休符を保ちます。実DAWでは未検証です。
 
