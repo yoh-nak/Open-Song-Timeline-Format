@@ -1,4 +1,22 @@
 {
+  "ピアノの発音時に新しく現れるスペクトルのピークと既存の倍音の変化を比較する。": {
+    "en": "Compare the appearance of new spectral peaks against changes in existing partials at piano attacks.",
+    "ja": "ピアノの発音時に新しく現れるスペクトルのピークと既存の倍音の変化を比較する。",
+    "es": "Comparar los nuevos picos espectrales con los cambios de parciales existentes al inicio de notas de piano.",
+    "zh": "比较钢琴起音时新出现的频谱峰与已有分音的变化。"
+  },
+  "The audio-analysis example measures partial growth in fixed bands and compares matched and unmatched candidates within each recording.": {
+    "en": "The audio-analysis example measures partial growth in fixed bands and compares matched and unmatched candidates within each recording.",
+    "ja": "audio-analysisの参照例で固定帯域の倍音の変化を測り、同じ録音内で注釈と一致した候補と未一致の候補を比較する。",
+    "es": "El ejemplo audio-analysis mide el crecimiento de parciales en bandas fijas y compara aciertos y candidatos sin coincidencia en cada toma.",
+    "zh": "audio-analysis 示例测量固定频带中分音的增幅，并在同一录音内比较匹配与未匹配的候选。"
+  },
+  "audio-analysisの関連試験9件がWindowsで通過した。2帯域で3 dB以上の上昇を求めるとMusicNetのピアノ6録音で位相から追加した75件中0件、別の7録音で23件中1件が残った。既定の検出処理は変更していない。": {
+    "en": "Nine Windows audio-analysis tests passed. Requiring 3 dB growth in two bands retained 0/75 phase additions on six MusicNet piano takes and 1/23 on seven others. The default detector is unchanged.",
+    "ja": "audio-analysisの関連試験9件がWindowsで通過した。2帯域で3 dB以上の上昇を求めるとMusicNetのピアノ6録音で位相から追加した75件中0件、別の7録音で23件中1件が残った。既定の検出処理は変更していない。",
+    "es": "Pasaron nueve pruebas de audio-analysis en Windows. Exigir 3 dB de aumento en dos bandas conservó 0/75 candidatos de fase en seis tomas de piano de MusicNet y 1/23 en otras siete. El detector predeterminado no cambia.",
+    "zh": "Windows 上的 9 项 audio-analysis 测试通过。要求两个频带至少上升 3 dB 后，MusicNet 六段钢琴录音的相位新增候选保留 0/75 个，另七段保留 1/23 个。默认检测器不变。"
+  },
   "Portable DSP rc.5の例0b631908bで30秒の反復音をオフライン測定。3条件でメーター入力のサイクル数は独立した読み出しの33～37倍。ライブ値の全項目、最終統合ラウドネスと範囲が一致し、16件通過。": {
     "en": "Portable DSP rc.5 example 0b631908b measured 30 s feedback offline. Meter input used 33–37 times the cycles of isolated reads across three schedules. All live fields and final integrated loudness and range matched. Sixteen tests passed.",
     "ja": "Portable DSP rc.5の例0b631908bで30秒の反復音をオフライン測定。3条件でメーター入力のサイクル数は独立した読み出しの33～37倍。ライブ値の全項目、最終統合ラウドネスと範囲が一致し、16件通過。",

@@ -1027,6 +1027,8 @@ The audio-analysis example compares six unused piano takes with four annotated r
 
 The audio-analysis example measures local level and first differences, then checks phase candidates against active notes without changing guides.
 
+The audio-analysis example measures partial growth in fixed bands and compares matched and unmatched candidates within each recording.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

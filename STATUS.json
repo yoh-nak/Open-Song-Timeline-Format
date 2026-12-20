@@ -1,4 +1,12 @@
 {
+  "onsetGrowth": {
+    "branch": "develop",
+    "verifiedSource": "11bbf7678dee47f7febc08f5d24d2575970425a1",
+    "scope": "examples/sdk/audio-analysis/onset_growth.py, growth.md, test_onset_growth.py. Offline onset-growth/1. No SDK export or detector change.",
+    "verified": "Windows x64 Python 3.12.14. Nine tests passed including replay of 13 pinned piano recordings. Local links checked. At 50 ms joint growth retained 0/75 and 1/23 phase additions. Matched candidates outranked inside-note misses in 28/75 and 9/21 same-take pairs.",
+    "limits": "Only four and two takes contributed pairs. Candidates recur across pairs. No DAW, realtime or voice testing.",
+    "next": "Compare new spectral peaks with existing partials. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_growth in examples/sdk/audio-analysis."
+  },
   "portableDspPitchCAbi": {
     "branch": "develop",
     "verifiedCommit": "283c472ca72214ac76108266fe4ee2aa4433a39b",
