@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 760c48d3a · 急な下降の周期と測定の偏り
+
+[比較表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--wide-nasal-period で24条件のうち20条件の鼻音内部を変更。4 ms窓は既知波形144件で最大59.35セントの平均絶対偏差。実音の20条件平均は95.40→81.08、等位相は44.88→32.17セント。extendedの78→55と81→48では固定窓で悪化。78→50・55の両設定で全体・差分・7分割が一致。40組と短縮版6組は未聴。C空き不足のためEで実施。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_nasal_period.py NEW_DIR` の2条件で窓幅と開始位相を変えて比較する。
+
 ### 2026-12-21 · develop · b3b7adfa2 · 下降する鼻音の周期
 
 [測定図と固定窓の表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--nasal-period は短い /n/ の両端1周期を残して隣接周期を混合。前回の24条件を対照に、下降12条件は等位相・固定4 ms窓の平均絶対偏差がともに減少。残る12条件はPCM不変。鼻音の音量差は最大0.814 dB。MIDI 78→48・71では2設定で全体・差分・7分割一致。等位相の測定は既知の±80・0セントと無音を確認。大幅下降の固定窓では102.6〜122.5セント残る。24組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_period.py NEW_DIR` の固定窓自体の偏りを既知波形で測定し、発振と共鳴の遅れを分離。

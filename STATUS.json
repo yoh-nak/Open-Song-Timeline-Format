@@ -1,4 +1,12 @@
 {
+  "singingWideNasalPeriod": {
+    "branch": "develop",
+    "verifiedSource": "760c48d3a7702e66c9b5f8aeabbcab8893544628",
+    "scope": "examples/sdk/offline-singing/continuous.py --wide-nasal-period and check_wide_nasal_period.py, optional reference 0.2",
+    "verified": "Windows Python 3.12.14. 144 controls, 24 paired cases. Across 20 wide descents phase-aligned mean absolute deviation was 44.88 to 32.17 cents and fixed-window 95.40 to 81.08. Four shorter interval controls unchanged. Both settings matched full, incremental and seven-piece PCM at 78 to 50 and 55. 40 pairs plus six short excerpts checked.",
+    "limits": "Fixed-window deviation increased for extended 78 to 55 and 81 to 48. Known glides measured up to 59.35 cents in fixed windows. No listening, external DAW or real-time validation. E staging.",
+    "next": "Vary the analysis window and launch phase for the two disagreements, and check whether either reflects a repeatable acoustic regression."
+  },
   "singingNasalPeriod": {
     "branch": "develop",
     "verifiedSource": "b3b7adfa24ccedcf4d02696f642f349e819e72fd",
