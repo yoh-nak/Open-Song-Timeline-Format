@@ -1,0 +1,37 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.20-rc.3",
+  "sourceCommit": "73c38f54c138afbc8cd0ab94798ecdc2ddeca0a8",
+  "file": "source-separation-2026.12.20-rc.3-73c38f54c138.zip",
+  "sha256": "90633b3e8267ee6decf285cfe06a8d68ac73f337e56e09906dca6a65778ca1bf",
+  "byteLength": 42011,
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3",
+  "channel": "preview",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, Ninja, Release, installed C consumer ostf_hpss_example from rc.3, Python 3.12.14",
+  "space": {
+    "output": 941580288,
+    "temp": 941580288,
+    "estimate": 230686720,
+    "beforeStage": 784089088,
+    "estimatedStage": 116385,
+    "beforeReplay": 798310400
+  },
+  "reclaimedBytes": 143753913,
+  "cleanup": "artifacts/hpss-guide-rc3/guide-check and guide.tar. 2890 temporary files, 140163835 logical bytes before, zero after. Both candidate archives and verification sources retained. Additional disk exhaustion during evidence commit: removed 124 regenerable files (3590078 bytes to zero) under artifacts/hpss-guide-rc3/{demo,lib-ON,lib-OFF,client-ON,client-OFF}. Rechecked 921026560 bytes free.",
+  "scope": "Independent source. C++17 standard library and optional Python standard library with ctypes. No OSTF SDK imports or extensions; not counted as SDK compatibility tests.",
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.20-rc.3 --commit 73c38f54c138afbc8cd0ab94798ecdc2ddeca0a8",
+    "ctest --test-dir build-client -C Release -V",
+    "python tests/check_pitch.py LIBRARY --voices WAV_DIRECTORY",
+    "python examples/result.py LIBRARY guided --guide examples/pitch.json",
+    "python tests/check_result.py LIBRARY",
+    "python tests/check_quality.py LIBRARY"
+  ],
+  "limits": "Controlled tones and short sustained vowels with supplied pitch. Not instrument separation. Unison and harmonics pass. No DAW, listening panel, other operating systems or live callback qualification.",
+  "status": "verified-awaiting-owner-approval",
+  "checks": [
+    "Two separate outputs from the full source commit matched byte length and SHA-256. Verified all 29 ZIP entries, 28 member digests, metadata, installed FEATURES.tsv, and fresh shared CMake installation. Both shared and static consumers passed before staging.",
+    "Installed C host: 96017 stereo frames identical across 257, 4093 and 65536 frame blocks. Reconstruction peak 1.49011612e-8 and interior target error -41.221 dB. Overlap, invalid guide, read/write and cancel controls passed. Existing HPSS 2880037-frame test passed.",
+    "Replayed all seven pitch measurements including four externally supplied VocalSet recordings. Guided demo WAVs and result.json matched original generation. HPSS rollback and quality checks passed. API generator checked on isolated copy and four localized module guides verified."
+  ]
+}
