@@ -3865,3 +3865,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys event comparison](../examples/sdk/keys-recovery/README.md#event-comparison) measures 30 alternating silent WASAPI pairs against the same Keys 0.26.0-rc.1 fixture. The existing timeline diagram still applies to both wait strategies. No SDK export or package change. Continuous refill after restart and audible latency remain unverified.
 
 [Stereo echo replay](../examples/sdk/effects-host/README.md#en) combines gain, delay and loudness from Portable DSP rc.5. Five trace tests passed. Source continuity only, no DAW or audible recovery claim.
+
+[Advancing echo replay](../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5 and explicit resume frames. Eight offline boundaries per rate at 44.1 and 48 kHz. No SDK API change or DAW qualification.

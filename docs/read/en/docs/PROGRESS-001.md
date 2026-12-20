@@ -834,3 +834,5 @@ Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter histor
 Effects host 4347b434c used muted 48 kHz WASAPI. All 500 normal packets had positive padding. After the forced gap the clock difference reached 4798.552 frame equivalents at the first observation at least 200 ms after resuming. Four trace tests passed. Missing audio is unverified.
 
 Effects host e5b043871 retained a 6000-frame stereo echo across three forced stalls with source time paused. At 48 kHz all 240000 source frames and 494 meter snapshots matched. Six offline controls detected cleared delay history. The endpoint received silence.
+
+Effects host 0433b4d68 replayed 16800 skipped source frames across three advances at 48 kHz. All 240000 stereo frames and loudness history matched. Two other empty queues did not trigger skips. Six trace tests passed. Silent WASAPI only.

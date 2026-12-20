@@ -3862,3 +3862,5 @@ Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 
 [エフェクト用ホストの時計](../../../../examples/sdk/effects-host/README.md#ja)でPortable DSP rc.5利用時のIAudioClock位置とQPCを比較した。Windows共有出力のみ。SDK APIの変更はなく、DAWは未検証。
 
 [ステレオエコーの再開試験](../../../../examples/sdk/effects-host/README.md#ja)でPortable DSP rc.5のゲイン、ディレイ、ラウドネスを組み合わせた。記録の検査5件が通過した。原音の連続性のみを確認し、実DAWと聴感は未検証。
+
+[曲の時間を進めるエコー再開例](../../../../examples/sdk/effects-host/README.md#ja)は導入済みのPortable DSP rc.5と明示した再開位置を使う。44.1 kHzと48 kHzで各8件の境界を検証した。SDK APIの変更はなく、DAWは未検証。

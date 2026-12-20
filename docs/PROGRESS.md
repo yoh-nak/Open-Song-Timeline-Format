@@ -18968,3 +18968,5 @@ Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケ
 基準 66f46f79521b62ed9d3b120ad83d3eb2c669ccd2。[比較記録](../examples/sdk/keys-recovery/README.md#event-comparison) を追加。公開 Keys 0.26.0-rc.1 の ZIP と基準波形のハッシュを照合。Windows 11 x64 MSVC 2022 /O2 で clock_recovery.exe の通常 3 件、--timing 30 件、--compare 30 組を実行。48 kHz、480 フレームで再始動から位置進行の観測までの中央値はポーリング 26.559 ms、イベント 16.4845 ms。比較の再開後 2809440 ステレオフレームが完全一致。python -B compare.py と python -B -m unittest test_timing test_compare を実行し 6 件合格。無音の単一出力先で、可聴遅延や期限適合は未検証。次は再始動後の連続補充を実装し、clock_recovery.exe --compare の単発補充と比較する。
 
 エフェクト用ホストe5b043871で原音の位置を固定して3回供給を止め、6000フレームのステレオエコーを保持した。48 kHzで全240000フレームとメーターの読取494件が一致した。履歴を消したオフライン対照6件で差を検出した。デバイス出力は無音。
+
+エフェクト用ホスト0433b4d68で48 kHzの3回の位置移動に伴う16800フレームを内部処理した。ステレオ全240000フレームとラウドネス履歴が一致した。別のキュー枯渇2回では位置を飛ばさなかった。記録の検査6件が通過した。WASAPI出力は無音。
