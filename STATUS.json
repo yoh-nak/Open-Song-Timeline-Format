@@ -1,4 +1,12 @@
 {
+  "singingPpqPreflight": {
+    "branch": "develop",
+    "verifiedCommit": "d4764dbcf172dcfd5057cd138d71c9ea934be4b8",
+    "scope": "examples/sdk/offline-singing/inspect_ppq.mjs and make_transfer.py. Read-only singing-transfer/2 PPQ preflight for the mixed OSTFP 2.0.0 example. No SDK export or independent release unit.",
+    "checks": "Windows Python 3.12.14 and Node 24.19.0 check_ppq_preflight.py and check_singing_ppq.py. Three phoneme fields and one pitch point matched at 480 PPQ, negative offset at 101 PPQ, score and archive unchanged. Stored and fresh original-clock WAVs matched. All twelve prior resumed slices passed. Links and feature inventory checked.",
+    "limits": "Known fixture fields only. No arbitrary score conversion, real DAW, audition, external model or realtime tests.",
+    "next": "Test per-voice PCM placement on a host whose project grid cannot represent the authored ticks using examples/sdk/offline-singing/check_ppq_preflight.py."
+  },
   "portableDspFeedbackEcho": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "f765dce083a9d8a5fb25217b4078794a33d28a79",
