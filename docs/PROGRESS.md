@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 64b7ef6c5 · 二声の子音中にテンポ変更
+
+[試験と実測時刻表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。100→200 BPM、低声部52.5 ms・主旋律27.5 ms先行。159840フレームで母音が一致。同時と両順序の差分編集で全合成と同一。声部別位相・分割合成・ミックス278280フレームを照合。明示した低声部の試聴条件名を保持し、既定の別名は試験信号で確認。comparison/compare.html の4組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_duet_clock.py NEW_DIR` を基に1 tickが整数フレームにならない減速時の境界を検証。
+
 ### 2026-12-21 · develop · 82720acdd · 下降開始時の共鳴
 
 [試験手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。任意の --back-crossing v4。35 msで第2倍音が1740 Hzを横切る2例の9 ms窓の最大絶対差はオフ→オンで37.51→27.15、43.13→20.81セント。旧係数を使った区間試算は33.75、25.26。非交差2例は主旋律PCMと保存状態が同一。nearは差分ミックスと全合成が一致。[151560,171840) は一致、先読みの203692フレーム以降に差があり、計算用末尾は出力対象外。4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_nasal_interval.py NEW_DIR` を基にテンポ変更前後で両声部のピッチ編集を照合。

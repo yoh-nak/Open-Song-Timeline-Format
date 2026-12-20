@@ -1,4 +1,12 @@
 {
+  "singingDuetClock": {
+    "branch": "develop",
+    "verifiedSource": "64b7ef6c58f171cd317cd5247e3e5dd7a13f4b48",
+    "scope": "examples/sdk/offline-singing/check_duet_clock.py, blind_phrase.py and check_blind_phrase.py, 0.2 reference only.",
+    "verified": "Windows Python 3.12.14. render_edits and verify. Two edits together and in both orders matched fresh PCM, states and mix. 100 to 200 BPM during two different nasal leads, phase at each glide frame, split clips, entire 278280-frame mix and score hashes checked. Custom lower trial label and default alias tested.",
+    "limits": "Four unrated phrasing pairs. No change to the engine or public SDK, no DAW or real-time test. E: staging due to full C: drive.",
+    "next": "Check non-integral tick durations and tempo deceleration inside anticipatory consonants, including pitch interpolation at the boundary."
+  },
   "singingNasalInterval": {
     "branch": "develop",
     "verifiedSource": "82720acdd2e3b3e4dc724ff4c549d11b6c91fbc5",

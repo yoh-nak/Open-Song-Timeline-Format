@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 64b7ef6c5 · [Duet clock](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 二声を別々に編集した場合の時刻、スコアとの対応、差分ミックス、試聴条件名を照合。エンジン・仕様・SDK公開APIの変更なし。
+
 2026-12-21 · 82720acdd · [Nasal interval](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 第2倍音が共鳴を横切る例と横切らない例、差分ミックスを確認。既定音声・SDK公開API・仕様は変更なし。
 
 2026-12-21 · 41c6dc4f6 · [Short descents](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example. 元の波形の周期推定とスコアに沿った時間軸補正を区別。公開SDK・既定音声・仕様は変更なし。
