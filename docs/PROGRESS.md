@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 8eb7a3925 · 朝の海と弱音指定
+
+[実測値と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。日西二声の新曲を生成し、5点のテンポ、各声部10子音・5休符のPCM、32セント指定の頂点付近31.104〜31.292セント、発音補正後の−4・−3 dB、母音途中再開用の全母音再合成と二声ミックスを照合。主旋律共通で下声2設定。単一・一括CLI、既存出力との一致を確認。全体4組と抜粋4組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/morning_sea.py NEW_DIR` で休符直前の声と息のエネルギーと休符後の子音を検査する。
+
 ### 2026-12-21 · develop · 56342e36d · 休符後の弱い母音とピーク保護
 
 [測定表と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--recover で主旋律 /i/ の連続音との差が−1.343→−0.101 dB、補正窓のピーク9386、推定音程差最大0.016セント。下声2設定、90 ms再開、単一・一括CLI、短音と正負の最大振幅での保護を確認。9音高×4休符のうち8条件で補正、28条件はPCM不変。主旋律と二声の2組・抜粋2組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_restart_recovery.py duet-restarts NEW_DIR` を基に別の歌詞と旋律で子音、音程、息と強弱の維持を測定する。

@@ -1,4 +1,12 @@
 {
+  "singingMorningSea": {
+    "branch": "develop",
+    "verifiedSource": "8eb7a39257fe4ffea84bba99900868bd98b82f83",
+    "scope": "examples/sdk/offline-singing/restart_host.py apply/batch --velocity and morning_sea.py, optional offline-singing/0.2 host",
+    "verified": "Windows Python 3.12.14. Japanese and Spanish duet with 17 units, 5 tempo points, two lower profiles. Preserved 10 consonants and 5 silent gaps per voice. Measured 31.10 to 31.30 cents near a 32-cent target. Applied -4 and -3 dB after matching, resumed vowels and mixed PCM matched. Single and batch CLI checked. Four full and four focused listening pairs.",
+    "limits": "One shared lead profile. No intelligibility, breathing or naturalness ratings, external DAW or live tests. E staging.",
+    "next": "Compare vowel releases before phrase breaks, voiced and breath energy and consonant pickup after silence."
+  },
   "singingRestartRecovery": {
     "branch": "develop",
     "verifiedSource": "56342e36da590264519cd8b3e9b5eaec90ce5ca6",
