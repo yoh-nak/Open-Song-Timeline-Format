@@ -1,6 +1,8 @@
 # Harmonic phase · onset-phase/1
 
-[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [Audio Analysis](README.md)
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
+
+[Harmonic coincidence / 位相変化の同時性 / Coincidencia armónica / 谐波同步变化](coincidence.md) · [Audio Analysis](README.md)
 
 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 

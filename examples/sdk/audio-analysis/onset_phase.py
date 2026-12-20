@@ -21,7 +21,7 @@ def residual(a, b, c):
     return abs(cmath.phase(c*a*b.conjugate()**2))
 
 
-def evidence(samples, peak):
+def evidence(samples, peak, *, include_steps=False):
     left = [peak+h*HOP-SIZE//2 for h in OFFSETS]
     if left[0] < 0 or left[-1]+SIZE > len(samples):
         raise ValueError("Incomplete phase context")
@@ -44,8 +44,11 @@ def evidence(samples, peak):
                 not stable[j-1] < stable[j] >= stable[j+1]):
             continue
         w, x, y, z = (frame[j] for frame in windows)
-        radians = max(residual(w, x, y), residual(x, y, z))
-        result["partials"].append(dict(order=order, bin=j+1, radians=radians))
+        steps = [residual(w, x, y), residual(x, y, z)]
+        partial = dict(order=order, bin=j+1, radians=max(steps))
+        if include_steps:
+            partial["steps"] = steps
+        result["partials"].append(partial)
     if len(result["partials"]) >= 2:
         result["radians"] = median(p["radians"] for p in result["partials"])
     return result
@@ -73,7 +76,7 @@ def additions(candidates):
     return dict(guarded=[], height=sorted(height[:budget]), phase=sorted(phase[:budget]))
 
 
-def analyze(samples, start):
+def analyze(samples, start, *, include_steps=False):
     peaks = decide(samples, start)
     base = [p["frame"] for p in peaks if p["stage"] == "kept"]
     candidates = []
@@ -82,11 +85,12 @@ def analyze(samples, start):
                 any(abs(p["frame"]-f) < SPACING for f in base)):
             continue
         candidates.append(dict(peak=p["peak"], frame=p["frame"], relativeHeight=p["relativeHeight"],
-                               level=p["dip"], evidence=evidence(samples, p["peak"]-start)))
+                               level=p["dip"], evidence=evidence(samples, p["peak"]-start,
+                                                                 include_steps=include_steps)))
     return dict(base=base, candidates=candidates, additions=additions(candidates))
 
 
-def evaluate(analysis, labels, repeats, start, samples):
+def evaluate(analysis, labels, repeats, start, samples, *, methods_to_score=METHODS):
     # Reference-centered diagnostics include misses and never feed the detector.
     levels = []
     for frame in repeats:
@@ -95,7 +99,7 @@ def evaluate(analysis, labels, repeats, start, samples):
         levels.append(dict(frame=frame, ratio=ratio, level=level))
     shallow = {e["frame"] for e in levels if e["ratio"] is not None and e["ratio"] > 0.65}
     methods = {}
-    for name in METHODS:
+    for name in methods_to_score:
         frames = sorted(analysis["base"]+analysis["additions"][name])
         result = timing(labels, frames, 0, start=start)
         for score in result["scores"]:
