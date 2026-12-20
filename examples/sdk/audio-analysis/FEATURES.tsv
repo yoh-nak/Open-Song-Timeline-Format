@@ -15,3 +15,4 @@ Harmonic phase and repeat evidence	Reference example	onset-phase/1 JSON, no SDK 
 Coincident phase changes	Reference example	onset-coincidence/1 JSON, no SDK export	Windows x64	Python 3.12, four calibration and four disjoint MusicNet passages	Offline comparison only	coincidence.md
 Balanced repeat evaluation	Reference example	onset-balanced/1 JSON, no SDK export	Windows x64	Python 3.12, six MusicNet piano recordings and two performers	Offline comparison only	balanced.md
 Onset level and decay audit	Reference example	onset-envelope/1 JSON, no SDK export	Windows x64	Python 3.12, six piano takes and three synthetic rates	Offline diagnostics only	envelope.md
+Partial growth at phase additions	Reference example	onset-growth/1 JSON, no SDK export	Windows x64	Python 3.12, 13 MusicNet piano takes	Offline comparison only	growth.md
