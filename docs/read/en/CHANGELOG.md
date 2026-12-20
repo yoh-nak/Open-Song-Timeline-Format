@@ -1,12 +1,12 @@
 <a id="changelog"></a>
-
-[SDK 1.1.27 · Integrated candidate](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
 # Change log
 
 [![English](../../images/nav/lang-en.svg)](CHANGELOG.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/CHANGELOG.md) [![Español](../../images/nav/lang-es.svg)](../es/CHANGELOG.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/CHANGELOG.md)
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../CHANGELOG.md)
 
+
+[SDK 1.1.27](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · distribution checks pending · no publication.
 
 
 ## SDK 1.1.26

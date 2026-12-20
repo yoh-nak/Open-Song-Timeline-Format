@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../examples/README.md)
 
 
+[Review PDF recognition before staging Core](sdk/score-recognition/README.md)
+
 
 [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
 

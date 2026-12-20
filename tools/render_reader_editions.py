@@ -212,6 +212,27 @@ def slug(s):
     return re.sub(r"[^\w -]", "", s.lower()).replace(" ", "-")
 
 
+@lru_cache(None)
+def measured_records(source):
+    """Preserve the original observations, even when history pagination splits the log."""
+    if source not in {HISTORY, Path("docs/SDK_COVERAGE_PLAN.md")}:
+        return frozenset()
+    data = read(ROOT / source)
+    if "<!-- measured-log:begin -->" not in data:
+        return frozenset()
+    _, records = data.split("<!-- measured-log:begin -->", 1)
+    records, _ = records.split("<!-- measured-log:end -->", 1)
+    return frozenset(records.splitlines())
+
+
+LOG_NOTE = {
+    "ja": "開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。",
+    "en": "Measurements retain their original wording. Follow each entry’s link for the localized procedure and test conditions.",
+    "es": "Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.",
+    "zh": "测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。",
+}
+
+
 class Reader:
     def __init__(self, sources, catalog):
         self.sources = set(sources)
@@ -374,6 +395,14 @@ class Reader:
             page = edition(source, language)
         if data is None:
             data = read(ROOT / source)
+        multilingual = (
+            source.is_relative_to("examples/sdk/offline-singing")
+            or source in {Path("examples/sdk/scoped-generation/README.md"),
+                          Path("examples/sdk/score-recognition/README.md"),
+                          Path("sdk/score-layout/README.md"), Path("sdk/grouped-meter/README.md")}
+        ) and all(label in data for label in LANGUAGES.values())
+        records = measured_records(source)
+        introduced = False
         lines = []
         fence = None
         diagram = False
@@ -393,6 +422,22 @@ class Reader:
                     if diagram:
                         line = self.diagram_labels(line, language)
                     lines.append(line)
+                continue
+            if line in {"<!-- measured-log:begin -->", "<!-- measured-log:end -->"}:
+                continue
+            if multilingual or line in records:
+                # Authored editions share code, figures, tables and in-page language anchors.
+                line = re.sub(r"\]\(([^()\s]+)\)",
+                              lambda m: "](" + self.destination(source, page, m[1], language) + ")", line)
+                if not multilingual and not introduced:
+                    lines.extend(["> " + LOG_NOTE[language], ""])
+                    introduced = True
+                lines.append(line)
+                if line.startswith("# ") and multilingual:
+                    lines.extend(["", switcher(source, page), "",
+                                  f"{BANNER[language]} · [{SOURCE[language]}]({relative(page, source)})", ""])
+                    if f'id="{language}"' in data or f"## {language}\n" in data:
+                        lines.extend([f"[{LANGUAGES[language]}](#{language})", ""])
                 continue
             h = re.match(r"^(#{1,6} )(.+)", line)
             if h:

@@ -1,0 +1,137 @@
+# Scoped offline generation · Core 6.0.0
+
+[![English](../../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/examples/sdk/scoped-generation/README.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/examples/sdk/scoped-generation/README.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/examples/sdk/scoped-generation/README.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../examples/sdk/scoped-generation/README.md)
+
+[English](#en)
+
+
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
+Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助
+
+<a id="ja"></a>
+## 日本語
+
+空のクリップを選び、既存のコードを保ったまま伴奏を試すための開発用サンプルです。
+[Python](../../../../../../examples/sdk/scoped-generation/scoped.py) が提案を作り、[JavaScript](../../../../../../examples/sdk/scoped-generation/review.mjs) が個別の生成APIで再計算します。
+下図の F は2小節で1個です。前後の旋律に最も近い和音構成音を境界に置きます。
+[受入試験](../../../../../../examples/sdk/scoped-generation/test_scoped.py) は2案を比較し、B案を一括適用して元のバイト列に戻します。
+
+<a id="en"></a>
+## English
+
+Select empty clips to propose accompaniment while retaining the existing chords.
+[Python](../../../../../../examples/sdk/scoped-generation/scoped.py) proposes edits. [JavaScript](../../../../../../examples/sdk/scoped-generation/review.mjs) recomputes each part independently.
+One F chord spans both bars. Boundary pitches use the nearest triad tone to each adjacent melody note.
+The [acceptance test](../../../../../../examples/sdk/scoped-generation/test_scoped.py) compares two options, applies B once and restores the original bytes.
+
+<a id="es"></a>
+## Español
+
+Selecciona clips vacíos para proponer acompañamiento sin cambiar los acordes.
+[Python](../../../../../../examples/sdk/scoped-generation/scoped.py) genera las propuestas y [JavaScript](../../../../../../examples/sdk/scoped-generation/review.mjs) recalcula cada parte.
+Un acorde de fa abarca ambos compases. En los extremos se elige la nota de la tríada más cercana a la melodía contigua.
+La [prueba](../../../../../../examples/sdk/scoped-generation/test_scoped.py) compara dos opciones, aplica B en un paso y recupera los bytes originales.
+
+<a id="zh"></a>
+## 简体中文
+
+选择空片段，在保留原有和弦的前提下生成伴奏候选。[Python](../../../../../../examples/sdk/scoped-generation/scoped.py) 提出候选，
+[JavaScript](../../../../../../examples/sdk/scoped-generation/review.mjs) 独立重算各声部。一个 F 和弦持续两个小节，边界音选择最接近相邻旋律的三和弦音。
+[测试](../../../../../../examples/sdk/scoped-generation/test_scoped.py) 比较两种方案，一次应用 B，再撤销并恢复原始字节。
+
+```text
+Source Tick        1920           3360           4800
+             Intro | Verse                       | Outro
+               4/4 | 3/4          | 6/8          | 4/4
+Harmony            | F ------------------------- |
+MIDI pitch      71 | 72 ...                  65  | 66
+```
+
+### Run / 実行 / Ejecutar / 运行
+
+From the repository root with the locked TypeScript dependencies installed and Python 3.12 on PATH (PowerShell).
+
+```powershell
+npm --prefix sdk/typescript run build
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/test_scoped.py
+```
+
+### Draft operation · example.org/scoped-generation-v1
+
+Internal example only. No SDK export, registered operation or file format change.
+Use `request(context) -> bytes` and `propose(source: bytes, revision: str, wire: bytes) -> dict`.
+See [fixture and host calls](../../../../../../examples/sdk/scoped-generation/test_scoped.py) and the [original two-bar score](../../../../../../examples/sdk/phrase-two-bars.ostf).
+The negotiated Tools revision is 1, target `core-selection`, feature `edit-transaction`.
+The original request accompanies each result as `request.input`.
+
+| Input | Checked meaning |
+| --- | --- |
+| revision, sha256 | Host revision and exact UTF-8 Core bytes |
+| section, key, meters, chords | Entire selected section object, song key, meter map and authored chords including durations |
+| start, end | Half-open Source Tick interval within a single section, whole bars only |
+| parts, roles | Either `["chords"]` or a nonempty subset of melody, bass, rhythm. Each role binds a track and a clip ID per absolute bar start. Rhythm slots are kick, snare, hat in order. |
+| seed | Unsigned 32-bit integer. Pin both SDK builds and this adapter revision for replay. |
+
+`changes` lists affected intervals and the chord path or role, track and clip IDs.
+`score` is detached UTF-8 text. `resultSha256` binds its bytes. Keep both candidates outside the live document.
+The second process checks the local request, recomputes the output and commits one snapshot only after review.
+Undo restores the original bytes with a fresh revision. This in-memory example assumes a single writer.
+
+Fixed natural tonic, major or minor, no scale rows or key changes. One empty clip per targeted bar and role.
+Chord-only generation needs four empty bars in one meter. Pitched parts require one triad covering each entire bar.
+Part generation supports up to 32 bars with 4/4, 3/4 or 6/8 changes at bar boundaries.
+The v1 operation rejects 5/4 inside the selection, partial bars, stale inputs and conflicting occupied clips.
+Limits are 65,536 request bytes and 262,144 score bytes. Contract violations raise ValueError or SDK errors.
+The receiver is a test host for trusted local requests. No DAW, audio rendering or subjective listening test is involved.
+
+## Grouped bars · example.org/scoped-generation-v2
+
+日本語　5/4 と 7/8 では、各小節の開始 Tick に拍のまとまりを指定します。下図は同じ F コードを保ったまま、メロディーとベースの長さ、キックとスネアの位置を変えた例です。指定がない場合は補いません。コードだけの生成には v1 を使います。
+
+English · Bind each 5/4 and 7/8 bar start to its groups. The held F stays in place while melody and bass gates and alternating kick/snare attacks follow the groups. Missing groups fail. Use v1 for chords alone.
+
+Español · Indica los grupos al inicio de cada compás de 5/4 y 7/8. El acorde de fa se mantiene mientras cambian las duraciones de melodía y bajo y los ataques alternos de bombo y caja. Se rechazan los grupos ausentes. Usa v1 para generar solo acordes.
+
+简体中文　为每个 5/4 和 7/8 小节的起始 Tick 指定分组。保持 F 和弦不变，旋律和贝斯的时值、底鼓和军鼓交替起音的位置随分组变化。缺少分组会被拒绝。仅生成和弦时使用 v1。
+
+```text
+Source Tick · 480 PPQ
+            1920       3360    4320    4800    5280       6000
+             |  3 × ♩   | 2 × ♩ | 2 × ♪ | 2 × ♪ |  3 × ♪   |
+             |       5/4        |           7/8            |
+Harmony      | F ------------------------------------------|
+```
+
+Add `"groups":{"1920":[3,2],"4320":[2,2,3]}` to the input in [grouped_fixture](../../../../../../examples/sdk/scoped-generation/test_scoped.py).
+The wrapper negotiates operation v2 on Tools revision 1. Keys are decimal absolute Source Ticks. Values count denominator units. Every selected odd bar requires exactly one entry and no other entry is allowed. Each group has two or three units. 7/8 requires even PPQ. Grouping never changes the authored meter map. Without this field v1 remains unchanged.
+
+The [Python adapter](../../../../../../examples/sdk/scoped-generation/grouped.py) and [JavaScript receiver](../../../../../../examples/sdk/scoped-generation/grouped.mjs) use the [standalone timing source](../../../sdk/grouped-meter/README.md) plus repository-internal validation and JSON append helpers. These examples require the repository checkout. No public SDK signature or Core schema changed. Only kick and snare sound in grouped bars. All three role slots must still resolve. One triad must cover each pitched bar. Host comparison covers one part or all three, with two seeds and a single in-memory Undo.
+
+<a id="group-chords"></a>
+## Chord changes · example.org/scoped-generation-v3
+
+日本語　5/4の後半でFからDmに移り、7/8の最後のまとまりでB♭に移ります。各グループの開始Tickに、スコアにあるコードのIDを指定します。小節をまたいで伸ばすDmには同じIDを繰り返します。グループ途中の変更は拒否します。
+
+English · Move from F to Dm in the second group of 5/4 and to B♭ in the last group of 7/8. Bind each group start to the existing chord ID. Repeat the Dm ID across the bar line. A change inside a group fails.
+
+Español · Pasa de fa a re menor en el segundo grupo de 5/4 y a si bemol en el último de 7/8. Indica el ID del acorde existente al inicio de cada grupo. Repite el ID de re menor al cruzar la barra de compás. Se rechazan los cambios dentro de un grupo.
+
+简体中文　在 5/4 的第二组从 F 转到 Dm，在 7/8 的最后一组转到 B♭。为每组的起始 Tick 指定已有的和弦 ID。跨小节延续的 Dm 重复使用同一 ID。组内的和弦变化会被拒绝。
+
+```text
+Source Tick   1920    3360   | 4320   4800   5280   | 6000
+Chord         F       Dm     | Dm     Dm     B♭     |
+Melody MIDI   72      69     | 69     62     70     |
+Bass MIDI     41      45     | 38     45     46     |
+```
+
+[changes_fixture and test_group_chords](../../../../../../examples/sdk/scoped-generation/test_scoped.py) · 480 PPQ, seed 1. Add this field alongside v2 groups for melody or bass, optionally with drums.
+
+```json
+{"chordIds":{"1920":"f","3360":"dm","4320":"dm","4800":"dm","5280":"bb"}}
+```
+
+Each decimal absolute group start must occur in the map, including held chords. One structured triad must cover the entire group. IDs must be unique in the score. Missing, extra or mismatched bindings, gaps and overlaps fail before Apply. The melody uses the first and last groups’ own triads for neighboring notes. Other meters keep the whole-bar rule. Tools revision 1 requires v3 support for this field. Omit it for v2 with a single triad per bar. No automatic downgrade or score conversion.

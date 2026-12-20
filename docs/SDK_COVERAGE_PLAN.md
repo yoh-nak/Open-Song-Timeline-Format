@@ -2,6 +2,8 @@
 
 [SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · distribution checks pending · no publication.
 
+<!-- measured-log:begin -->
+
 [HPSS 2026.12.20-rc.1](../sdk/source-separation/README.md) · The C ABI and two roles are unchanged. Windows x64 shared and static consumers matched 44 blocks. On four VocalSet vowel excerpts, leakage into percussion fell by 2.46–7.60 dB. No DAW or blind listening test.
 
 [Pitch boundary listening pairs](../sdk/portable-dsp/README.md#pitch-listen) · Windows Python example with four additional singers and a local CSV rating page. Eight pairs matched the measured records after isolated extraction. No human ratings or DAW claims. The existing frame diagrams still apply because the edit and clock are unchanged.
@@ -939,6 +941,8 @@ On develop at 445b4b950, [the optional preview](../examples/sdk/offline-singing/
 [Offline singing I/O draft](../examples/sdk/offline-singing/README.md) covers timed phonemes, pitch curves and placed PCM for two test engines. It leaves the earlier preview and its figures unchanged. No stable API or specification change.
 
 [Internal Python singing preview](../examples/sdk/singing/README.md) renders a bounded constant-tempo IPA subset to PCM and writes a lyric SMF example. Timed vocal performances, full language coverage, live switching and native project conversion remain open. Existing window diagrams still describe the unchanged SDK readers.
+
+<!-- measured-log:end -->
 
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
 

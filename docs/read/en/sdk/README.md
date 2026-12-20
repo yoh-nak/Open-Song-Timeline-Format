@@ -1,14 +1,12 @@
 # OSTF SDK
 
-[SDK 1.1.27 · Integrated candidate](../docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
-
 [![English](../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/sdk/README.md) [![Español](../../../images/nav/lang-es.svg)](../../es/sdk/README.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/sdk/README.md)
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../sdk/README.md)
 
 
 
-[Keys 0.24.0 · Play a two-part keyboard arrangement](../../../../sdk/instrument-dsp/START.en.md)
+[Keys 0.25.0-rc.1 · Play a two-part keyboard arrangement](../../../../sdk/instrument-dsp/START.en.md)
 
 [Separate sustained sounds and attacks offline](source-separation/README.md)
 
@@ -29,6 +27,8 @@ To read notes in playback order, specify a fixed, finite Performance Plan and a 
 [Illustrated API reference](../../../../sdk/reference/README.md)
 
 [Functional API groups and migration to SDK 1.0](API_ARCHITECTURE.ja.md)
+
+[SDK 1.1.27 integrated candidate](../docs/releases/SDK-1.1.27.md)
 
 [SDK 1.1.26 release notes](../docs/releases/SDK-1.1.26.md)
 

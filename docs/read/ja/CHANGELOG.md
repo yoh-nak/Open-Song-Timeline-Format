@@ -1,12 +1,12 @@
 <a id="changelog"></a>
-
-[SDK 1.1.27 · 統合候補](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
 # 変更履歴
 
 [![English](../../images/nav/lang-en.svg)](../en/CHANGELOG.md) [![日本語](../../images/nav/lang-ja.svg)](CHANGELOG.md) [![Español](../../images/nav/lang-es.svg)](../es/CHANGELOG.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/CHANGELOG.md)
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../CHANGELOG.md)
 
+
+[SDK 1.1.27](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · 配布検証中、未公開。
 
 
 ## SDK 1.1.26

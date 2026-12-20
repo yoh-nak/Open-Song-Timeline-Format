@@ -1,6 +1,4 @@
 <a id="開発引き継ぎ記録"></a>
-
-[SDK 1.1.27 · 集成候选版](releases/SDK-1.1.27.md) · OSTF 6.0.0
 # 开发与验证记录
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-036.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-036.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-036.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-036.md)
@@ -8,16 +6,707 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
 
-[HPSS 持续声和打击成分](../sdk/source-separation/README.md) 在 Windows x64 上验证了迁移后的共享库和静态库。独立 C 宿主将 16 kHz 的 2,880,037 个立体声帧分为 44 块，两路输出与整段处理逐位一致。验证了三个取消点、短读及拒绝写入。合成敲击泄漏到持续声的量为 −3.69 dB。真实录音与其他系统待验证。下一步在 Linux 和 macOS 上运行 ctest --test-dir build-client -C Release -V。
+[SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · 索引已核实。三声部八处，两种分配的局部与完整 PCM 一致。配布验证中。
 
-[单音歌声区间编辑](../sdk/portable-dsp/README.md#pitch-range-v1) 已在 develop 的 a74088f09 上验证。Windows 通过六项编辑和十三项分析测试。一位歌手的四次录音平均绝对误差为 0.792 音分，最大 3.489。八处边界均无跳变变化，全长和区间外 PCM 一致。尚未进行听感与 DAW 测试。下一步用多位歌手录音做边界盲听。
+[全部记录](PROGRESS.md) · 3501–3600
 
-[核查并修正 PDF 乐谱](../examples/sdk/score-recognition/README.md) 已在 develop 实现。在 Windows 上运行 python examples/sdk/score-recognition/verify.py，核对了矢量与模拟扫描中两小节的七个音符、一个休止符、临时记号以及拒绝无法读取或冲突的数据。修正后的 Core 候选逐字节一致。实际扫描和外部引擎待验证。下一步使用授权明确的实际扫描件。
+> 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
-[选区生成验收测试](../examples/sdk/scoped-generation/README.md) 已在 develop 的 0a3cea3c0 验证。SDK 1.1.26 TypeScript 构建及四项测试通过。Python 和 JavaScript 核对六种选区各两个方案、一次性应用方案 B，并通过撤销恢复原字节。验证了 3/4 到 6/8、持续的 F 音以及周围旋律和选区外数据的保留。实际 DAW 与全套测试待运行。下一步定义 5/4 拍组后重测。
+## 「かさ」と「かざ」の短い子音
 
-[离线歌声接入示例](../examples/sdk/offline-singing/README.md) 在 Windows 上用 Python 和 Node.js 验证了辅音提前、速度变化、两声部 PCM 位置及音高变化。使用了测试音。歌唱质量、多语种发音与实时处理尚未评估。下一步验证延迟补偿。
+develop 05b217944 の [比較例](../examples/sdk/offline-singing/fricative-z.md) で check_brief_s.py と check_sibilant.py が通過。任意の --brief-s で12.5 msの /s/ が Extended で−26.41→−24.71 dBFS。3音源で母音のPCM、途中再開、歌詞変更後の差分ミックスが一致。基本周波数成分の差を確認、聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_s.py brief-s-next を基準に後続母音と休符を変えて検証する。
 
+## 音域と /z/ の摩擦音
+
+develop b90a972e2 で [日仏の比較](../examples/sdk/offline-singing/wind-song.md) に任意の --z-balance を追加。check_z_balance.py と check_fricative_z.py が通過。3音源48条件で高域比率の幅が各音源で縮小、区間の音量幅の変化は最大0.11 dB。両方の /z/ 以外のPCM、途中再開、編集後ミックスの一致を確認。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_z_balance.py z-register-next を基準に同じ旋律の /s/ と /z/ の区別を検証する。
+
+## 短い /z/ に入る前後の音量
+
+develop 394629e0d の [比較例](../examples/sdk/offline-singing/wind-song.md) で check_wide_z.py が通過。Extended の46.875 msで全体の振れ幅は9.02→7.22 dB。試作でPCM情報を上書きした不具合を修正し、3音源63条件で音程とPCM情報を確認。補正あり15条件で幅が縮小、残り48条件はPCM一致。途中再開と編集後のミックスも一致。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py brief-z-next を基準に周辺音域で摩擦音と母音の強さを調べる。
+
+## 短い /z/ での音程の飛び
+
+develop ae3eb4c1b の [比較例](../examples/sdk/offline-singing/wind-song.md) で check_wide_z.py が通過。14半音下降で48 msの入りに残っていた7半音の飛びを修正。3音源、着地3音、先行7通りで声帯音源の最大変化は1サンプル0.013半音未満。途中再開も一致。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py short-z-next で46.875 msの区間全体の音量幅が7.98→9.02 dBになった原因を調べる。
+
+## 下降中の /z/ の音量補正
+
+develop 24a79693f の [比較例](../examples/sdk/offline-singing/wind-song.md) で check_wide_z.py が通過。声帯音と摩擦音を一緒に補い、MIDI 80→62 の Extended で区間の音量幅が11.91→9.38 dB。76→62 では幅は変わらず。音程、摩擦帯域、部分合成、コーラス再利用を確認。聴感未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py wide-z-next を基準に着地音高と先行時間を変える。
+
+## 「musique」の /z/ での広い下降
+
+develop の c494a0e4d で [日仏の比較](../examples/sdk/offline-singing/wind-song.md) に任意の --wide-z-slide を追加。check_wide_z.py と check_fricative_z.py が通過。13〜18半音下降の3音源全18条件で入りの音量段差が縮小。18音節の Extended で先行75 msの声帯音源は MIDI 76→69→62、途中再開と編集後のミックスは再合成と一致。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wide_z.py wide-z-demo を基準に、区間全体で広がった音量幅を抑える。
+
+## 「musique」の高い円唇母音
+
+develop の 96a4b9c9b で [円唇母音の比較](../examples/sdk/offline-singing/wind-song.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py に任意の --rounded-level を追加。check_rounded_level.py が通過。Extended の「ma」と「mu」の差が8.770から5.140 dBに縮小。2設定各6音高で /y/ と /u/ の倍音構成の距離が補正前の95%超。Compact は /u/ の近似。50 msの対象外動作、--glottal 指定漏れの診断、再開と声部再利用、Extended の差分ミックスを確認。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_rounded_level.py rounded-demo` を実行し、後続 /z/ への急な音量変化を調べる。
+
+## 日仏の歌詞で長い「ma」から「mu」へ下がる移行
+
+develop の cec7d5fbe で [18音の比較](../examples/sdk/offline-singing/wind-song.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で高い /a/ から /m/ への下降をデシベルで補正。check_wind_fall.py、check_falling_nasals.py が通過。2設定で先行15〜160 msの12組すべてで2 msごとの最大音量変化が縮小。途中再開、声部再利用、差分ミックス一致を確認。Extended の比較音声後半でスコアのフレーム175200と189240から30 msずつ測ると「mu」は「ma」より8.77 dB弱い。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_wind_fall.py wind-fall-demo` を実行し、/u/ との響きの違いを保って /y/ の弱さを改善する。
+
+## 「女 mais ね」の連続する下降
+
+develop の 0f48ceeab で [下降中の鼻音の比較](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で先行する高い /m/ の最低共鳴を下降幅で補正。check_falling_nasals.py、check_bent_closure.py、check_nasal_support.py が通過。下降20組すべてで /m/ 全体の変動幅が縮小。入りは最大0.55 dB、例の後続 /n/ は最大0.05 dB増加。位相、先行2700フレーム、再開、コーラス再利用、カーブ編集後の差分ミックスを確認。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_falling_nasals.py fall-demo` を実行し、長い歌詞で子音長を変えて /m/ の入りと後続母音を測る。
+
+## ピッチカーブのある短母音と鼻音
+
+develop の 39ecade8c で [「mais ね」の音程移行](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py でカーブのある鼻音接続にも音量補正を適用。check_bent_closure.py、check_nasal_curve.py、check_upper_n.py が通過。32組すべてで入りの2 msごとの最大音量変化が縮小。鼻音全体の変動幅は最大0.037 dB増加。水平カーブの有無でPCMが一致。位相から音高を測定し、カーブ編集後の差分ミックスと再合成の一致を確認。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_bent_closure.py bend-demo` を実行し、前の音節にカーブがある /m/ と /n/ の下降を調べる。
+
+## 高い「ね」の鼻音と母音の音量差
+
+develop の aaf30bc4b で [高音の /n/ の比較](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で鼻音の最低共鳴を補い、母音に移るときに戻す。check_upper_n.py、py_compile、check_brief_closure.py が通過。戻し方の最終調整前に check_nasal_n_support.py も通過。高音20組中19組で鼻音全体の変動幅が縮小。Compact の MIDI 80 の /e/ は0.34 dB増加。位相、先行時刻、途中再開、声部再利用と編集後のミックスを確認。聞き取り、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_upper_n.py upper-demo` を実行し、音程差とピッチカーブのある高音の /n/ を調べる。
+
+## 先行する鼻音と短い母音の音量
+
+develop の b73cead45 で [4言語の比較](../examples/sdk/offline-singing/mixed-nasal.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で短母音と /m/、/n/ の相関を考慮。check_brief_closure.py が通過。対象を次の音符の先行子音に絞る前に check_mixed_nasal.py と check_nasal_entry.py も通過。24組中19組が改善し、最大増加0.179 dB。位相、先行2700フレーム、余韻480フレーム、コーラス再利用と差分ミックスを確認。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_brief_closure.py closure-demo` を実行し、音域を変えて /e/ と開母音から鼻音への移行を調べる。
+
+## 「ou」の響きと次の母音への移行
+
+develop の 658e28ea4 で [異なる音程差を使った比較](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で短い /u/ の補強の移行時刻を調整。check_back_exit.py、check_back_arrival.py、check_back_step.py が通過。24組中19組で戻りの変動幅が減り、3組は同一、2組は最大0.035 dB増加。中央の倍音構成は全組で /i/ より /u/ に近い。途中再開と差分ミックスの一致を確認。聞き取り、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_back_exit.py exit-demo` を実行し、混在歌詞で子音直前の短母音の響きを比較する。
+
+## 「sí」から「ou」に下がるフレーズ
+
+develop の d8aa35f35 で [先行歌詞を含む比較](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で1〜2半音下降するときに基音の補強を維持。check_back_arrival.py、check_back_step.py が通過。両設定で短母音補正を明示し、48組中12組の入りが改善、36組は同一。戻りは最大0.420 dB悪化。双方で途中再開と差分ミックスが一致。聴感、外部製品、リアルタイムは未検証。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_back_arrival.py arrival-demo` を実行し、前後の音程差が異なるフレーズで戻り際と母音の区別を調べる。
+
+## 短い「ou」で音程が動くときの移行
+
+develop の ef730d2d8 で [比較音声の生成例](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で /i/ と /u/ の短い音程移行を補う。check_back_step.py、check_back_join.py、check_front_step.py が通過。2設定で計72組の両境界の変動幅合計が縮小。部分合成と全体再合成のミックスは一致。聴感、外部製品、リアルタイムは未評価。次は SDK の Python パスを設定して `python examples/sdk/offline-singing/check_back_step.py back-step-demo` を実行し、片側の揺れが増える例をフレーズ全体で調べる。
+
+## 高い /i/ と /u/ の移行方向と基音
+
+develop の 46dcf7075 で [高音の /i/ と /u/ の比較例](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py backjoin は同音高の基音を移行方向と第2フォルマントに応じて補強する。check_back_join.py と check_rounded_line.py が通過。2音源の88境界中58か所で変動幅が縮小し、30か所は同じ。MIDI 81の /u/ から /i/ で9.843から3.681 dB。中心音程、カーブ・休符・音程差の対照、再開PCM、コーラスと編集後ミックスも確認。聴感、他社エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_back_join.py back-demo を基に音程差のある高音の /i/ と /u/ を測る。
+
+## 短い高音の1〜3半音移行
+
+develop の 54c19a25e で [短い高音の上昇と下降](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py frontslide で高音の /i/ と /y/ の間に最大10 msの移行を補う。check_front_step.py で48フレーズの中心音程と境界の音量、62.5 ms対照、再開PCM、差分ミックスを確認。追加の bypass() は個別に実行し、低音、4半音差、指定ピッチカーブ、休符の対照はPCM一致。聴感、外部エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_front_step.py step-demo を基に第2フォルマントが低い /u/ への移行を測る。
+
+## 同音高の短い /i/ と /y/ のつながり
+
+develop の 53148de04 で [高音の母音移行](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py briefjoin でMIDI 73以上の同音高の /i/ と /y/ に基音の補強を引き継ぐ。check_front_join.py で2音源、5音高、2音長、前後の計40条件の変動幅が縮小。MIDI 72 と /u/ の対照、音程、再開PCM、差分ミックスを確認。容量不足で中断した check_rounded_line.py は検証用の重複コーラスをハードリンクでまとめて再実行し通過。聴感、他社エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_front_join.py front-demo の短い母音に音程差を付けて測る。
+
+## 円唇母音の直接合成と短い高音
+
+develop の 87a55d777 で [円唇母音の比較](../examples/sdk/offline-singing/rounded-line.md) を追加。OSTF 6.0.0 offline-singing/0.2 の mixed_entries.py --line compact-wide で /y/ を直接扱い、continuous.py の briefcore で短い高音の基音を早めに補強する。check_rounded_line.py とCLIを実行。25 msの /i y u/ をMIDI 74・76・79で測り、9条件で伸ばした母音との倍音振幅の距離が縮小した。再開PCM、コーラス、編集後ミックスの一致を確認。声調、聴感、他社エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rounded_line.py demo から高音の母音移行で音量と音程を測る。
+
+## シンガー切り替えで同じ母音になる箇所
+
+develop の ae02af6b6 で [8音の切り替え例](../examples/sdk/offline-singing/mixed-entries.md) を追加。OSTF 6.0.0 offline-singing/0.2 の mixed_entries.py --line compact は明示した近似で同音になる別の歌詞に歌い直しを指定する。check_mapped_line.py の切り替え、再開PCM、差分ミックス、追加の短音検証と境界条件を実行。両CLIのコーラスWAVハッシュは一致。check_mixed_entries.py も通過。compact は /y/ を /i/ に近似し、声調、聴感、他社エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mapped_line.py demo を基に円唇母音を直接扱える音源と比較する。
+
+## 多言語の8音をつなぐ音量
+
+develop の f5037fb55 で [母音をつなぐ比較例](../examples/sdk/offline-singing/vowel-level.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py で --vowel-level と --syllable-slide 併用時に音程移行中の声量も調整。check_vowel_line.py で7境界の音量の行き戻りの総和は extended で21.34から10.71 dB、compact で15.50から9.02 dB。再開PCM、音程、コーラス再利用と編集後ミックスの一致を確認。mixed.ostf の frame 204000 もメモリ内で再測定。聴感、他社エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_vowel_line.py line-demo で compact が同じ母音に変換する箇所の音程を調べる。
+
+## 息から声に移るときの音量
+
+develop の ee8a7c6ec で [再発声の比較例](../examples/sdk/offline-singing/rest-entry.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py に任意設定 --rest-entry-level を追加。先読みが105 ms増える。check_rest_entry_level.py の15条件と編集後のミックスを検証し、追加の check_curve も個別実行。休符100 ms、MIDI 64 の「ah」の突出は extended で1.553から0.493 dB、compact で0.981から0.512 dB。最初の14 msと70 ms以後は一致。聴感、他社エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_entry_level.py level-demo を基に長いフレーズで複数母音を比較する。
+
+## 休符直前の母音波形
+
+develop の 2b4bdb13b で [休符直前の波形](../examples/sdk/offline-singing/short-rest.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py shortrest2 では母音の残響を休符前の最大3 msでゼロに戻す。check_rest_edge.py の2音源の測定と check_rest_fall.py の check_edit(240) を個別実行。休符あり12条件で終端ゼロ、次の発音と再開PCM、編集後ミックスの一致を確認。日本語4条件はメモリ内で測定。空き容量が約8 MBのため check_short_rest.py 全体のファイル出力は未実行。聴感、外部エンジン、リアルタイム未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_edge.py edge-demo の発声直後の音量を測る。
+
+## 休符前の短い下降音
+
+develop の 86e80b760 で [休符前の下降例](../examples/sdk/offline-singing/reattack-core.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py repeatcore6 では休符の長さが0から12 msになるにつれて着地の補正を強める。check_rest_fall.py で休符なしの一致と6種類の休符、次の母音のPCM一致を検証。時刻変更時はリード全体、音程変更時は一部を再合成し、コーラスを再利用したミックスが両方とも全曲合成と一致した。check_short_fall.py の声部末尾の測定も再実行。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_fall.py rest-demo の短い休符で減衰と再発声を測る。
+
+## 短い下降の語尾
+
+develop の bc70d3cd0 で [下降の比較例](../examples/sdk/offline-singing/reattack-core.md) を追加。OSTF 6.0.0 offline-singing/0.2 の continuous.py repeatcore5 は声部末尾の短い下降音で着地後の突出を最大1.5 dB抑える。check_short_fall.py で7半音下降する87.5 msの母音の突出が extended で1.070から0.333 dB、compact で1.109から0.476 dBに減少。開始6 msと減衰、差分合成、コーラス再利用と全曲ミックスの一致を確認。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_fall.py fall-demo と休符前の同じ母音を比較する。
+
+## 片側だけ音程が動く三音節
+
+develop の d9b420039 で [片側の移行例](../examples/sdk/offline-singing/reattack-core.md) を追加。OSTF 6.0.0 の offline-singing/0.2 参照例 continuous.py の repeatcore4 で片側が同音の場合にも中央3分の1を確保。check_single_slide.py の8条件で中央付近の最大偏差が85から25セントに減少。check_reattack_core.py で両側移行の2シンガーの差分合成とミックスも確認。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_single_slide.py slide-demo で生成する例の音量変化を測る。
+
+## 同音で歌い直す三音節
+
+develop の 41e3c8df4 で [同音の比較例](../examples/sdk/offline-singing/unison-core.md) を追加。OSTF 6.0.0 の offline-singing/0.2 参照例 continuous.py の repeatcore3 では、歌い直しの両境界を使って母音の移行時間を決める。check_unison_core.py で3音域×3音長を測定し、50 ms と62.5 ms で倍音比の変動幅が半分以下になった。100 ms と compact の対照は PCM 一致。check_reattack_core.py で両シンガーの差分合成とミックス一致を再確認。聴感、外部エンジン、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_unison_core.py unison-demo を基に片側だけ音程が変化する場合を測る。
+
+## 三音節の中央母音の響き
+
+develop の bc025cd6e で [中央母音の比較](../examples/sdk/offline-singing/reattack-core.md) を検証。repeatcore2 で /y/ から /i/ への移行を最後の3分の1に制限。音程処理を固定した extended の中央5点で第4・第6倍音比の変動幅は4.37→0.23 dB、RMS変動幅は1.04→0.40 dB。compact の比較WAVは前回と一致。両歌手で二境界の再開と半音編集が全合成と一致。比較3組のRMS差は0.001 dB未満。聴感、母音識別、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_core.py core-demo` を実行し、母音長と音域を変えて検証する。
+
+## 三音節の中央音
+
+develop の 1d8872b7f で [三音節の比較](../examples/sdk/offline-singing/reattack-core.md) を検証。「sí」「雨」「y」の中央62.5 msの母音を中心から±10 msの5点で測定し、最大偏差は extended 60→10、compact 55→5セント。二境界からの再開と三音目を半音下げた差分合成が両歌手で全合成と一致。比較WAVのRMS差0.001 dB未満。別途 extended の単一スライド二例はPCM不変。聴感、発音精度、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_core.py core-demo` を実行し、中央音の音量と母音の違いを比較する。
+
+## 短い狭母音での再発音
+
+develop の 76dc0a8a4 で [短い音節の比較](../examples/sdk/offline-singing/brief-reattack.md) を検証。5言語のIPA付きスコアで75 msの「sí」と62.5 msの「雨」を接続。境界は両歌手とも7130セント。音量の谷は extended 9.25 dB、compact 11.30 dB。二境界の再開と次音の半音編集は両歌手とも全合成に一致。比較WAVのRMS差0.001 dB未満。別途 extended の47、48、95、96、120 tickを検査。聴感、発音精度、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_brief_reattack.py brief-demo` を実行し、三音節で連続する再発音を検証する。
+
+## シンガー切り替えと異なる狭母音の再発音
+
+develop の 8cf42b97e で [歌手と狭母音](../examples/sdk/offline-singing/close-reattack.md) を検証。5言語のIPA付きスコア「sí」→「雨」で extended は /i/→/y/、compact は /i/→/i/。完全5度上昇で音程7点が一致、下降で最大10セント差。両歌手の上下4条件で再開PCMと状態が一致。比較4組のRMS差は0.001 dB未満。別途下降で同一単位、独自名前空間、compact の無変化を確認。聴感、発音精度、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_close_reattack.py singer-demo` を実行し、混在言語の短い音節をメモリ上で検証する。
+
+## 音程移動後の母音の音量
+
+develop の c66b2bdcd で [スライド後の音量](../examples/sdk/offline-singing/slide-landing.md) を検証。compact の「sí」→「雨」で20〜80 msの最大RMSと安定部の差はオクターブ下降1.856→0.707 dB、上昇0.957→0.686 dB。各7点の音程（10セント刻み）と途中再開のPCMが一致。上下の完全5度は波形不変。比較WAVのRMS差は0.001 dB未満。聴感、発音精度、他の歌手、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_slide_landing.py landing-demo` を再現し、/y/ を直接扱う場合と /i/ に近似する場合の差をメモリ上で比較する。
+
+## 広い音程移動と再発音
+
+develop の bbbecf90a で [完全5度とオクターブ](../examples/sdk/offline-singing/wide-reentry.md) を検証。compact の「sí」→「雨」でスライドを72、96 msに延長。境目前後12 msの音程差は完全5度上行490→350、下行510→370、オクターブ上行690→460、下行790→420セント。4条件で境界再開のPCMと状態が一致。+1、−2、+13半音の波形は従来と一致。比較WAVのRMS差0.001 dB未満。聴感、発音精度、他の歌手、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_wide_reentry.py wide-demo` を実行し、空き容量に配慮して広い下降時の音量をメモリ上で測る。
+
+## 音程の異なる音節の再発音
+
+develop の 6b7796d35 で [上下半音の比較](../examples/sdk/offline-singing/reattack-slide-support.md) を検証。compact の「sí」→「雨」で48 msのスライドを指定。基音の落ち込みは下降30.69→9.03 dB、上昇29.99→8.60 dB。両方向の境界再開、下降から上昇への主声差分と下声再利用は全合成と一致。比較WAVのRMS差0.001 dB未満。聴感、発音精度、他の音程幅、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_slide_support.py slide-demo` を再現し、空き容量が約5 MBのため広い音程幅の測定にはメモリ上の合成を使う。
+
+## 同じ母音に近似した音節の区切り
+
+develop の b253a9650 で [混在言語の比較](../examples/sdk/offline-singing/reattack-support.md) を検証。5言語のIPA付きスコアで extended と compact を切り替え、歌詞とPCM配置を維持。compact の「sí」→「雨」で基音の落ち込みは30.18→8.31 dB。後続音節の冒頭240 msの最大偏差0.43セント。三境界の再開、半音編集の主声差分と下声再利用は全合成と一致。比較3組のRMS差0.001 dB未満。聴感、発音の正確さ、自動読み付け、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_reattack_support.py mapped-demo` を実行し、音程が違う音節で明示的なしゃくりを指定した場合を測る。
+
+## 短い保持音から曲線への移行
+
+develop の c6492ab39 で [短い保持音](../examples/sdk/offline-singing/curve-vibrato-exit.md) を検証。日本語「み」の250 ms区間で compact と extended の最大偏差は10.07、10.15セント、240 ms地点は0.45、0.49セント。比較WAVのRMS差は0.001 dB未満。100＋150 ms分割と途中再開の波形が一致。末尾編集では主声全体を再合成、下声を再利用して全合成と一致。別途 compact で140 msの無変化、599/600/601 msの先頭480 ms一致、設定不足の拒否を確認。聴感、他言語、外部接続、変換、リアルタイムは未検証。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_curve_vibrato_exit.py exit-demo` を実行し、混在言語の歌唱でビブラート前後の発音を検証する。
+
+## 曲線から自動ビブラートへの移行
+
+develop の 7509dfc21 で [曲線後のビブラート](../examples/sdk/offline-singing/curve-vibrato-entry.md) を検証。「み」の曲線なし区間の最初の240 msで compact と extended の最大偏差は21.79、21.86セント。前後の曲線を各2点で測定。二境界からの再開、明示的な0セント曲線による揺れの抑制、再発音と1セント不一致での待ち時間のリセットを確認。中央の曲線追加は主声全体を再合成。別途 extended の最終点を50セント下げた場合は差分合成と全合成が一致。比較WAVのRMS差は0.001 dB未満。聴感、他言語、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_curve_vibrato_entry.py vibrato-demo` を実行し、短い保持音から曲線に戻る際の揺れを調べる。
+
+## ピッチカーブと保持音の強弱
+
+develop の 043419f3f で [曲線付き保持音](../examples/sdk/offline-singing/curve-swell.md) を検証。120→60 BPM の「み」で compact と extended とも一本と三本の曲線の主声PCM、二境界からの再開、末音編集の差分合成と全合成が一致。5セント刻みの8点で指定音程に一致し、編集点の前後50 msは7805→7905セント。比較WAVのRMS差は0.001 dB未満。必須設定の欠落を拒否。聴感、他言語、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_curve_swell.py curve-demo` を実行し、曲線なしの音との接続を比較する。
+
+## 保持音の強弱と声門閉鎖
+
+develop の 73cc626df で [保持音の比較](../examples/sdk/offline-singing/swell-voice.md) を検証。120→60 BPM の「み」で compact と extended とも一音と三音のPCM、二境界からの再開、末音編集の差分合成と全合成が一致。母音中央の倍音比は固定時より3.69、2.60 dB上昇。計10窓で推定音程差0.30セント未満。比較WAVのRMS差0.001 dB未満。必要な設定の欠落を拒否。聴感、他言語、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_swell_voice.py swell-demo` を再現し、明示的なピッチカーブ付き保持音を調べる。
+
+## 弱声の倍音
+
+develop の 0b97c2a72 で [弱声の二声比較](../examples/sdk/offline-singing/soft-voice.md) を検証。日本語とスペイン語の母音24区間で設定0、0.5、1の順に第5〜12倍音と第1〜4倍音のパワー比が低下。最大設定時の平均変化は主声−6.21、下声−5.78 dB、推定音程差は最大0.24セント未満。範囲外、NaN、声門処理なしの非ゼロ値を拒否。設定変更時の再合成、主声編集時の差分・全合成一致、比較WAVの音量を確認。聴感、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_soft_voice.py soft-demo` を再現し、保持音の途中で強弱を変える。
+
+## 弱声時の吸気音量
+
+develop の 78b1afa86 で [弱声の三声比較](../examples/sdk/offline-singing/inhale-level.md) を検証。ホストで18 dB下げると主声の母音平均は−34.90 dBFS、吸気は固定時−40.00、追従時−56.90 dBFS。通常音量の吸気、子音、無音、主声の後半だけの変更、逆順を検査。比較WAVのRMS差は0.001 dB未満。聴感、発声の力加減、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_inhale_level.py quiet-demo` を再現し、同一音量で弱声時の母音の倍音を比較する。
+
+## 三声の吸気と子音保護
+
+develop の ffa4bfc0e で [三声の比較例](../examples/sdk/offline-singing/chorus-inhale.md) を検証。48 kHz で主声と中声の吸気の重なりは8064から2208フレームに減少。子音区間、声部の逆順、従来の二声出力は各比較で一致。中声の入りを15 ms遅らせた場合は下声の吸気を157800から再生成し、全合成と一致。各吸気のPCMハッシュを照合。聴感、外部接続、変換、リアルタイムは未評価。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_chorus_inhale.py chorus-demo` を再現し、弱声時の吸気音量を比較する。
+
+## develop ee9e9f5c8 · 交互の息継ぎ
+
+[二声の比較](../examples/sdk/offline-singing/staggered-inhale.md)で --protect-voices を検証。下声の吸気と主声の /kʲ/ の重なり35 msを解消。主声の発音時刻を25 ms遅らせた際、主声は全体合成、下声の原音は再利用。下声の吸気位置を再計算し、全体合成との一致を確認。単独コマンドと従来の単声出力を再現。聴感と三声以上は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_staggered_inhale.py relay-demo を基に三声の子音の重なりを検証する。
+
+## develop bd89d8864 · 吸気音の別トラック
+
+[ホストの試聴例](../examples/sdk/offline-singing/inhale-preview.md)で無音区間の両端を音素IDで指定し、吸気用の合成ノイズを独立WAVとJSONに出力。48 kHz二声で120 msの休符は拒否。160、250、500 msで測定し、250 msの休符では193、194 msの吸気を生成。既存音、音素の介在、未対応音素を拒否し、原音保護、CLI再現性、カーブ差分編集後の一致を確認。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_inhale_preview.py inhale-demo を基に他声部が歌い続ける間の息継ぎを検証。
+
+## develop 74c725dc3 · 音程の折り返しと息継ぎ
+
+[試聴例](../examples/sdk/offline-singing/bend-turn.md)で bentsustain2 を検証。日西混在の /o/ が±30セントから戻り、吐息は末尾60 ms以内、250 msの休符は無音。折り返しを255〜257ティックに移したときの補正量の差は0.001 dB未満。再開4件と差分ミックスは全体合成に一致。前回のスコアとWAV 3本を再現。吸気音の生成と聴感評価は未実施。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bend_turn.py reprise-demo を基に休符長ごとの吐息を比較する。
+
+## develop 2312997bb · 語尾の上行と下行
+
+[試聴例](../examples/sdk/offline-singing/bent-sustain.md)で --bent-sustain を検証。日西混在の語尾 /o/ で主声が半音上行、下声が半音下行。出だしと持続部の差は主声1.504→0.745 dB、下声1.663→0.766 dB。全50,400フレームの声帯音源を指定音高と照合。80 ms以降は不変。途中再開4件とカーブ差分編集は全体合成に一致。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_bent_sustain.py ending-demo を基に折り返しと息継ぎを伴う持続母音を検証。
+
+## develop 4cd1430bf · きみと、pasito a paso
+
+[混在歌詞とピッチカーブ](../examples/sdk/offline-singing/pasito.md)で --bent-air-level を検証。48 kHz、最初の pa で120→100 BPM。6カーブ計46,320フレームをシンガー交換前後で照合し、声帯音源の音程誤差は0.001セント未満。母音5件の突出を軽減し1件は不変。再開6件とカーブのみの差分編集が全体合成に一致。主声・二声の比較WAVを再現。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_pasito.py pasito-demo を基に持続母音で上行・下行するカーブを検証。
+
+## develop 30f6c68e3 · きみとちいさなほし
+
+[試聴例](../examples/sdk/offline-singing/little-star.md)で --short-air-level を検証。二声18音、120→100 BPM。「と・さ・ほ」の母音6件で前半と持続部の差は0.713〜0.788 dB。「ちい」の音程移行は主声−300、下声−400セント。再開6件と主声の差分ミックスは全体合成に一致。CLIでスコアと比較WAV 2本の同一バイトを確認。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_little_star.py stars-demo を基にピッチカーブと混在言語の境界を検証する。
+
+## develop 47cabf07d · 「き・ち・し」の長短と語尾
+
+[試聴例](../examples/sdk/offline-singing/ki-chi-shi.md)で palatalilevel2 を検証。48 kHz、二声の固定音高で10音の母音前半と持続部の差は0.607〜0.652 dB、短い語尾2音は不変。母音開始からの再開12件と主声編集後の差分ミックスは全体合成に一致。前回の /çi/ 比較音声も再現。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_ki_chi_shi.py ki-demo を基に音程変化のある歌詞で検証。
+
+## develop 6989281ca · 「ひ」の出だし
+
+[試聴例](../examples/sdk/offline-singing/palatal-i-level.md)で --palatal-i-level を検証。別スコアに /çi/ を明記し、元の /hi/ は保持。48 kHz、120→100→80 BPMの二声で下声の母音前半と持続部の差は1.882から0.639 dBに縮小し、主声は不変。部分合成8音高、再開2件、下声編集後の差分ミックス、全体版WAVの再生成を確認。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_palatal_i_level.py sky-demo を基に他の口蓋音後の短い /i/ を調べる。
+
+## develop 1b605ef08 · 二行の歌唱と短い「み」
+
+[二行の歌唱例](../examples/sdk/offline-singing/phrase-v1.md)で --phrase-v1 と mirecovery2 を検証。日西混在、異なるシンガーの二声、120→100→80 BPM。28音の母音周期から測った最大誤差は0.227セント。途中再開6件と主声の差分ミックスは全体合成に一致。1行目の下声の /mi/ の音量上昇は比較元より0.186 dB増加。前回のスコアとWAV 3本を同一バイトで再生成。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_phrase_v1.py phrase-demo を基に異なる子音を含む別の旋律を検証する。
+
+## develop d53a0239d · 「み」と主声の切替
+
+[比較試聴例](../examples/sdk/offline-singing/mi-recovery.md)で --mi-recovery を検証。日西混在、48 kHz、120→80 BPMの /mi/ 4件で鼻音内の音量上昇が0.88〜1.47 dB縮小。母音PCMと途中再開が一致。主声をcompactからextendedに切り替えて下声を再利用し、全体合成との一致を確認。CLIでWAV 3本とスコアを同一バイトで再生成。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_mi_recovery.py mi-demo を基に長い歌唱で各調整の組み合わせを検証する。
+
+## develop 69dbb369c · 言語とテンポの切替時の /me/
+
+[比較試聴例](../examples/sdk/offline-singing/me-recovery.md)で --me-recovery を検証。「なみのね、me mece」の最初の /m/ 内で120から80 BPMに変更。二声×2設定の8件で子音開始10〜20 msから40〜50 msの実効値上昇が0.82〜1.54 dB縮小。母音PCMは不変。途中再開8件とcompactの差分ミックスは全体合成に一致。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_me_recovery.py me-demo を基に短い休符後の /mi/ とシンガー切替を検証。
+
+## develop 93da419a8 · 休符後の音程移行
+
+[--rest-nasal-slide の比較試聴](../examples/sdk/offline-singing/rest-nasal-slide.md)で /na/ の上行と下行を合成。2設定×二声×7音の母音安定部でPCM推定誤差0.1セント未満。8か所の再開とcompactの差分ミックスが全体合成に一致。別途、主声のカーブ指定とフレーズ境界で補正が無効になることを確認。聴感と /m/ は未検証。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_rest_nasal_slide.py rest-na-demo を基に言語・テンポ変更を伴う /m/ を調べる。
+
+## develop 386daf953 · 短い休符の後の「な」
+
+[naattack2](../examples/sdk/offline-singing/na-attack.md) の補正開始を休符80 msから40 msに変更。125 BPM、48 kHzで2設定×二声×7音を測定。休符80 msと90 msの母音・鼻音の音量差の変動は約0.4 dBから0.09 dB未満に縮小。母音PCMと途中再開8件が一致。前回の二行の測定値も再現。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_na.py short-na-demo を基に音程の異なる再発声を調べる。
+
+## develop edc6deb3a · 「な」の歌い出し
+
+[比較試聴例](../examples/sdk/offline-singing/na-attack.md)の --na-attack で曲頭と240 ms休符後の /n/ を調整。日西混在2行で /a/ と /n/ のRMS差は8件で −0.164〜0.491 dB から 1.895〜2.528 dB に変化。対象外PCM、途中再開4件、差分合成が一致。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_na_attack.py na-demo を基に短い休符と子音を検証。
+
+## develop 1c7e34e1e · 二行の歌い終わり
+
+[OSTF 6.0.0 の比較試聴例](../examples/sdk/offline-singing/wave-lines.md)で continuous.py の任意指定 --s-sustain を検証。日西混在の二声、2設定、48 kHzで語尾8件の母音前半と持続部の実効値差は 1.150–2.064 dB から 0.692–0.858 dB に縮小。途中再開8件と差分ミックスは全体合成に一致し、比較用WAV 4本の再生成も一致。聴感は未評価。次は PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wave_lines.py lines-demo で240 ms休符後の発声を比較する。
+
+## 2026-12-19 · 言語の切り替わりと短い休符
+
+develop の 8ed199ab4 で OSTF 6.0.0 / offline-singing/0.2 の[日西混在の比較例](../examples/sdk/offline-singing/bilingual-gaps.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_bilingual_gaps.py gap-demo`。2声部と2プロファイルで休符0、2.5、10、20、40、80ミリ秒を測定。10ミリ秒の休符で直前10ミリ秒のRMSは2.75〜5.20 dB増加し、休符の無音と後続子音は不変。別フレーズ、カーブ、位相、16か所の再開、4本のWAV再現、引数とリンクを確認。聴感、他言語、外部製品、変換、リアルタイムは未検証。次はより長い混在言語のフレーズで連続する単語と区切りを比較する。
+
+## 2026-12-19 · 休符を挟む「させ」の摩擦音
+
+develop の 586c0097e で OSTF 6.0.0 / offline-singing/0.2 の[摩擦音の比較例](../examples/sdk/offline-singing/repeated-s.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_repeated_s.py repeated-demo`。既存の --friction-clock で波形の反復が解消し、--s-flow で中央部の5ミリ秒RMSの最大変動幅が主声1.76→1.31 dB、下声1.90→1.67 dBに縮小。2プロファイル、休符、短音、16か所の再開、8本のWAV再現、引数とリンクを確認。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は短い隙間を含む混在言語のフレーズを検証する。
+
+## 2026-12-19 · /s/ 直後の母音の立ち上がり
+
+develop の 00d0c4645 で OSTF 6.0.0 / offline-singing/0.2 の[母音の比較例](../examples/sdk/offline-singing/s-onset-level.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_s_onset_level.py onset-demo`。日西混在スコアの2声部と2プロファイルで /s/ のPCMと冒頭ピークを維持し、4か所の再開、編集後の差分と全体合成、6本のWAV再現、従来の出力、引数とリンクを確認。5母音・4音高のエンジン試験では40条件中39条件で段差が縮小し1条件は不変。聴感、他言語、外部製品、変換、リアルタイムは未検証。次はフレーズ中と休符後で /s/ が繰り返される場合を確認する。
+
+## 2026-12-19 · 日西混在の「なみのね、me mece」
+
+develop の 8184902dc で OSTF 6.0.0 / offline-singing/0.2 の[混在言語の比較例](../examples/sdk/offline-singing/wave-release.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_wave_release.py wave-demo`。2プロファイルと2声部で12か所の再開、主声切り替え、下声再利用、差分と全体合成の一致、4つのWAV再現、引数とリンクを確認。48条件で隣接周期の段差は縮小したが、下声「ね」の5ミリ秒窓では増加。後続 /se/ 以降の16ビットPCM差は最大3。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は /s/ の明瞭さを保ちながら /e/ の立ち上がりを調べる。
+
+## 2026-12-19 · 低声部の「に」を声帯振動の周期で比較
+
+develop の 409d955fd で OSTF 6.0.0 / offline-singing/0.2 の[低音の試聴例](../examples/sdk/offline-singing/low-ni.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_low_ni.py low-demo`。5音、2プロファイル、4位相で隣接周期の最大音量差は縮小したが、E3の固定5ミリ秒窓では約0.030/0.035 dB増加した。C3とC4、短音、カーブ、E3再開、WAV再現、check_linked_nasals.py の回帰、引数とリンクを確認。日本語の例のみ。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は複数の母音を含む混在言語フレーズで位相と発音を検証する。
+
+## 2026-12-19 · 連続する「み」「に」の上行と下行
+
+develop の 148f5d757 で OSTF 6.0.0 / offline-singing/0.2 の[二声の鼻音比較](../examples/sdk/offline-singing/linked-nasals.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_linked_nasals.py linked-demo`。120→100 BPM、2プロファイル、2声部で位相、8か所の再開、37.5ミリ秒の鼻音と25セントのカーブ、4つの比較WAVの再現、引数とリンクを確認。最大音量差は6条件で縮小、C5の2条件は不変。日本語の例のみ。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は下行E3で差が0.02 dB未満だった箇所を声帯振動の周期に合わせて測る。
+
+## 2026-12-19 · 「み」の鼻音と声帯振動
+
+develop の 665944c54 で OSTF 6.0.0 / offline-singing/0.2 の[鼻音の比較例](../examples/sdk/offline-singing/mi-opening.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_mi_opening.py mi-demo`。G4で出力の周期推定差39.06セントを再現し、声帯振動は一定と確認。鼻音を補強した処理に対して、隣接5ミリ秒の最大音量差は14条件で縮小、1条件は不変、1条件は約0.005 dB増加。2プロファイルの母音からの再開、短い鼻音と「ま」の対照、比較WAV再現、引数とリンクを確認。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は連続歌唱の /m/ と /n/ から /i/ への移行をメモリ上で比較する。
+
+## 2026-12-19 · テンポ変更をまたぐ再発音
+
+develop の 181d288ce で OSTF 6.0.0 / offline-singing/0.2 の[二声の比較例](../examples/sdk/offline-singing/even-hold.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_even_hold.py even-demo`。120→60 BPM、主声9音と下声2音、2プロファイルで全16か所の途中再開、4つのWAVの再現、引数とリンクを確認。主声の再発音の強さの幅は4.13 dBから0.14/0.13 dBに縮小。日本語「み」のみ。聴感、他言語、外部製品、変換、リアルタイムは未検証。次は変更前からある鼻音の推定差最大39.06セントを声帯振動の位相と照合する。空き容量が少ないため中間音声はメモリ上で扱う。
+
+## 2026-12-19 · 短い母音の再発音
+
+develop の f1cca8c02 で OSTF 6.0.0 / offline-singing/0.2 の[短音の試聴例](../examples/sdk/offline-singing/short-hold.md)を追加。PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_short_hold.py short-demo`。日本語「み」G4の主声、2プロファイル、6種類の音長で測定。99.48ミリ秒と100ミリ秒の境界直後の音量差は0.018 dB未満。75ミリ秒の両境界からの再開、従来の長音PCMと状態、比較WAVの再現、引数とリンクを確認。中間音声はメモリで処理。聴感、他言語、外部製品、変換、リアルタイムは未検証。次はテンポ変更をまたいで長さが交互に変わる短音を調べる。
+
+## 2026-12-19 · 同一歌詞の軽い再発音
+
+develop の 1d4fc718d で OSTF 6.0.0 / offline-singing/0.2 の[再発音例](../examples/sdk/offline-singing/hold-attack.md)を追加。examples/sdk/offline-singing/check_hold_attack.py の prepare と verify、check_reattack.py、引数の競合、リンクを確認。初回の容量不足後、重複出力を整理して再試験した。日西混在の主声で音高推定差は最大2.04セント。振動位相は完全一致し、境界からの再開と差分編集も全体合成に一致した。聴感、外部製品、変換、リアルタイムは未検証。次は中間WAVを減らし、短いノートで検証する。再現は空き容量のある出力先で PYTHONPATH=sdk/python/src を設定し `python examples/sdk/offline-singing/check_hold_attack.py attack-demo`。
+
+## 2026-12-19 · 伸ばし音の分割位置が異なる二声
+
+develop の 445b4b950 で OSTF 6.0.0 / offline-singing/0.2 の[試聴例](../examples/sdk/offline-singing/phrase-holds.md)を更新。examples/sdk/offline-singing/check_phrase_holds.py を新規出力先で2回実行し、両プロファイルの比較WAVが再現した。先行子音、テンポ変更、再発音指定の除外、下声末尾の差分合成、単音版の再検証、ガイドのリンクを確認。音高推定の最大変化は境界前後で8.32セント/10 ms。聴感、外部製品、変換、リアルタイムは未検証。次は PYTHONPATH=sdk/python/src で `python examples/sdk/offline-singing/check_phrase_holds.py hold-demo` を基準に同じ位置で歌い直した実音と比較する。
+
+[フレーズ内のユニゾン](../examples/sdk/offline-singing/phrase-unison.md) を develop ba5d00257 で検証。日西混在の「み」「no」でテンポ変更をまたぐ二声の音量差が主声2設定で縮小。「no」の下声をF4からD4に変更後、差分と全体の出力が一致。先行子音と語尾、オクターブを保護。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_phrase_unison.py phrase-demo を実行後、フレーズ内で複数ノートにまたがる母音を検証する。
+
+[ユニゾンの候補比較](../examples/sdk/offline-singing/unison-mix.md) を develop 3f4941053 で検証。15条件のうち従来2方式の良いほうより音量差が0.1 dB超縮小したのは3条件。C4の mi の最大帯域偏差は位相先行より0.159 dB増えた。試聴用12組を出力、聴感は未評価。次は既存の vowel-demo と PYTHONPATH=sdk/python/src で python examples/sdk/offline-singing/check_unison_mix.py vowel-demo joint-demo を実行し、日西混在の連続歌唱での適用を検討する。
+
+[持続母音の帯域補正](../examples/sdk/offline-singing/balanced-hold.md) を develop a2978cd41 で検証。前回見送った4条件の音量差が縮小。E5の mo は補正量を半分にして8.41→6.26 dB。主声の最終音をF♯5に変更すると補正が外れ、差分と全体の出力が一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_balanced_hold.py hold-demo を実行後、位相と帯域補正の組み合わせを音域別に比較する。
+
+[ユニゾンの5母音と3音域](../examples/sdk/offline-singing/unison-vowels.md) を develop c8a4e7b07 で検証。スペイン語の単音節15条件、位相4候補ずつを合成。3帯域の最大偏差を増やさずに11条件で音量差が縮小。4条件は元の音を維持。再解析結果が一致し、比較WAV24本の音量と長さを確認。連続歌唱と聴感は未評価。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_unison_vowels.py vowel-demo を実行後、E5の mi・mo・mu とG4の ma のうなりを調べる。
+
+[持続ユニゾンの位相選択](../examples/sdk/offline-singing/unison-phase.md) を develop c489b85ff で検証。G4の /i/ でビブラート3設定、位相4候補を比較。下声5.75 Hzでは母音の音量差11.38→4.11 dB、母音試聴補正を加えると2.31 dB。短三度を除外。主声の最終音編集は全体合成と一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_unison_phase.py unison-demo を実行後、ほかの母音と音域を検証する。
+
+[二声の鼻音の干渉](../examples/sdk/offline-singing/nasal-motion.md) を develop 41efef77b で検証。9半音差の「の」で5 ms窓の最大上昇が5.59→3.25、6.64→4.11 dB。オクターブの「の」と編集後の「ma」は補正を見送り、差分と全体のプレビューが一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_nasal_motion.py motion-demo を実行後、母音に移った後のうなりを測定する。
+
+[鼻音から母音への移行](../examples/sdk/offline-singing/oral-opening.md) を develop a3222f12c で検証。「の」の主声は5 ms窓の最大上昇が4.15→2.33、3.09→2.12 dB。二声では20 ms窓で低下したが5 ms窓では増えたため選択式。声帯位相、6地点からの再開、スペイン語「ma」の音程編集を照合。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_oral_opening.py opening-demo を実行後、音程差ごとに二声の短時間変動を調べる。
+
+[二声の鼻音](../examples/sdk/offline-singing/duet-nasals.md) を develop b70b85247 で検証。日西混在の冒頭 /n/ は最大減衰5.62→2.62 dB。「Mi」の下声を2半音上げ、差分と全体の合成が一致。再生成した8 WAVも一致。未試聴。保存エラー後にガイドを復元。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_duet_nasals.py nasals-demo を実行後、鼻音から母音への音量変化を検証する。
+
+[HPSSの持続音・打楽器成分](../sdk/source-separation/README.md) を Windows x64 の移設済み共有・静的ライブラリで検証。独立Cホストで16 kHzのステレオ2,880,037フレームを44分割し、両出力が一括処理とビット一致。3地点のキャンセル、読取不足、書込拒否を確認。合成打音から持続音側への漏れは−3.69 dB。実録音と他OSは未検証。 develop で次は Linux と macOS の ctest --test-dir build-client -C Release -V を実施する。
+
+[単音歌唱の範囲編集](../sdk/portable-dsp/README.md#pitch-range-v1) を develop の a74088f09 で検証。Windows で編集6件と解析13件が通過。歌手1名の4テイクで平均絶対誤差0.792セント、最大3.489セント。境界8か所で段差の変化はなく、全長と区間外PCMが一致した。聴感と各DAWでの実機確認は未実施。次は複数歌手で境界のブラインド試聴を行う。
+
+[PDF楽譜の確認と修正](../examples/sdk/score-recognition/README.md) を develop で実装。Windows で python examples/sdk/score-recognition/verify.py を実行し、ベクターと模擬スキャンで2小節の7音と1休符、臨時記号、未読・競合の拒否、修正後のCore候補のバイト一致を確認。実機スキャンと外部製エンジンは未検証。次は権利確認済みの実機画像で検証する。
+
+[範囲指定生成の受入試験](../examples/sdk/scoped-generation/README.md) を develop 向けに 0a3cea3c0 で実施。SDK 1.1.26 の TypeScript ビルドと4試験が通過。Python と JavaScript で6種類の選択を各2案照合し、B案を一括適用、Undo で元のバイト列を復元した。3/4 から 6/8 への移行、保持した F、前後の旋律と範囲外の保持を確認。実DAWと全体試験は未実施。次は 5/4 の拍のまとまりを定義し、同じ試験を再実行する。
+
+[二声の破裂音](../examples/sdk/offline-singing/duet-bursts.md) を develop abc5d7ab5 で検証。日本語とスペイン語の /k/・/t/ で主声ごとに6か所中3か所を補正。破裂後5 msの偏差は−1.529〜−0.562 dBから±0.001 dB以内。補正外のPCM、差分と全体の合成、再試行のWAVが一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_duet_bursts.py bursts-demo を実行後、重なる鼻音の入りを確認する。
+
+[和声が変わる二声](../examples/sdk/offline-singing/harmony-phase.md) を develop 98a71f474 で検証。日西混在の下声16候補を主声ごとに選び、無音の休符で接続。母音の偏差は extended 0.895→0.350 dB、compact 0.715→0.690 dB。残響と開始ずれを拒否。最終音の差分合成と全体合成、再試行の比較WAVが一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_harmony_phase.py harmony-demo を実行後、二声で先行子音の強さを測定する。
+
+[二声の位相](../examples/sdk/offline-singing/pulse-phase.md) を develop 138ecac4b で検証。日西混在の月の二声で下声の位相を8通り比較。5/8周期で主声2設定のうち大きい方の母音のRMS偏差は3.92→1.16 dB。4地点の再開と最終音編集でPCMと状態が一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_pulse_phase.py pulse-demo を実行後、和音が変わる区間を比較する。
+
+[ひびき聴く](../examples/sdk/offline-singing/hibiki.md) を develop 0ba543dfe で検証。「び・き・き」の音量差は主旋律4.10→1.29 / 4.75→0.65 dB、下声2.54→0.80 dB。音高12種、9地点の再開と両声の部分編集、従来C5の4例を確認。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_hibiki.py hibiki-demo を実行後、長い旋律の抑揚と子音の明瞭さを比較する。
+
+[C5の「び・み」](../examples/sdk/offline-singing/periodic-i.md) を develop 949656743 で検証。2曲で先行子音8種を調べ、compact の「び」は−19.43→−16.08 dBFS、「み」は−23.80→−16.03 dBFS。下声と区間外PCM、12地点の再開、差分合成を確認。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_periodic_i.py periodic-demo を実行後、音高が連続して変化する旋律で音節間の強弱を比較する。
+
+[ひびく vida](../examples/sdk/offline-singing/vida.md) を develop bda2a1b4f で検証。主旋律の短い「び」を3.04 / 4.54 dB補い、下声と後続PCMは一致。音高7種、歌手切替、代替母音、9地点の再開と部分編集を確認。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_vida.py vida-demo を実行後、compact の MIDI 72 で残る /i/ の弱さを子音別に検証する。
+
+[まなびばで](../examples/sdk/offline-singing/manabi.md) を develop 6f3be1cee で検証。二声の短い母音6箇所で同音高の延長音との倍音分布の距離が減少。音源位相、再開、最終音の部分編集、旧スコアを確認。未試聴。次は PYTHONPATH に sdk/python/src を設定して python examples/sdk/offline-singing/check_manabi.py manabi-demo を実行し、混在言語の短母音でシンガーと音程を変えて検証する。
+
+[「ぶ」の母音](../examples/sdk/offline-singing/b-opening.md) を develop 459227fc5 で検証。/b/ の発音と母音開始22 ms以降を保ち、主旋律の冒頭と持続部の音量差は1.43→0.81 dB、1.56→0.85 dB。子音長4種、3声種の再開と差分編集、旧設定を確認。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_b_opening.py opening-demo を実行後、速い有声音節で母音の識別に関わる共鳴を比較する。
+
+[三日月と Mi mano](../examples/sdk/offline-singing/moon.md) を develop 0aa8b6763 で検証。日西の休符後4箇所で主旋律の /m/ と /i/ の差は絶対値0.05〜0.38 dB。シンガー切替、3箇所の発音候補、6地点の再開、最終音の差分編集、比較試聴4組を検証。聴取回答なし。次は PYTHONPATH に sdk/python/src を設定して python examples/sdk/offline-singing/check_moon.py moon-demo を実行し、シンガー切替時の短い有声子音と母音を比較する。
+
+[なみのまに](../examples/sdk/offline-singing/waves.md) を develop 893ab4460 で検証。A4→E4の /m/ 冒頭20 msが2.62 dB上がり、下声のPCMと両声部の音源位相は不変。6地点の再開と最終音の部分編集が全体合成に一致。未試聴。次は PYTHONPATH に sdk/python/src を設定し python examples/sdk/offline-singing/check_waves.py waves-demo を実行後、長めの混在言語の旋律で連続する鼻音と休符後の鼻音を組み合わせて比較する。
+
+[休符後の鼻音](../examples/sdk/offline-singing/nasal-reentry.md) を develop a285ab3ab で検証。62.5 ms休符後の /m/ の音量上昇は主旋律5.48→3.64 dB、下声6.10→4.04 dB。37.5 msへの時刻変更は全体合成、最終音の音高変更は部分合成と下声再利用。未試聴。次は PYTHONPATH に sdk/python/src を指定し python examples/sdk/offline-singing/check_nasal_reentry.py rest-demo を実行し、鼻音が連続する旋律と比較する。
+
+[語末の強弱](../examples/sdk/offline-singing/tide.md) を develop 8daa09a89 で検証。check_tide.py で二声の語末60〜40 ms前を約2.5 dB減衰。275 msの休符、余韻480フレーム、母音と弾き音での再開、最終音編集の差分と全体の一致を確認。聴感は未評価。次は PYTHONPATH に sdk/python/src を指定し python examples/sdk/offline-singing/check_tide.py tide-demo を実行、短い休符後の再発声を比較する。
+
+[瑠璃いろの mar](../examples/sdk/offline-singing/ruri.md) を develop の 0c8b1a8bb で検証。主旋律にだけ /ɯ/ の第2候補 /u/ を指定。compact で「りい」の音量差2.98→0.08 dB、弾き音の上昇4.96→1.96 dB。切り替え、復元、差分合成を検証。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_ruri.py ruri-demo を実行し、長めの混在言語の旋律で息遣いと強弱を検証。
+
+[歌い出しの弾き音](../examples/sdk/offline-singing/tap-entry.md) を develop の 6b94180c2 で検証。曲頭と休符後の二声で閉鎖前の音量を4.33〜6.99 dB抑え、閉鎖中央と後続母音を保持。先行長20条件、再開8件、最終音の差分合成を検証。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_entry.py entry-demo を実行し、異なる後続母音の歌詞とシンガー切り替えを検証。
+
+[連続する弾き音](../examples/sdk/offline-singing/repeated-taps.md) を develop の f1f4e59bc で検証。120→60 BPM の二声で8か所中3か所に作用。主旋律の3音目直前は2.90→1.32 dB。指定ピッチカーブの対照、途中再開、4音目編集の差分合成と全体合成の一致を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_repeated_taps.py repeated-demo を実行し、先行母音のない最初の弾き音を長さ別に検証。
+
+[弾き音の開放](../examples/sdk/offline-singing/tap-release.md) を develop の e18e85807 で検証。Pira の開放音が後続母音を上回る幅は主旋律2.36→0.84 dB、下声1.49→0.63 dB。10条件中4件に作用。Piro への母音編集で両声部の部分合成、再開状態、ミックスが全体合成と一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_release.py tap-demo を実行し、音高の変わる短い連続した弾き音を検証。
+
+[休符前の語尾](../examples/sdk/offline-singing/staggered-preview.md) を develop の bd0326062 で検証。日西混在の二声で発音開始を+25、−30、−37.5 msずらし、90 msの空白前120 msと子音を保持。時刻編集では下声全体、母音編集では両声部の一部を再合成し、全体合成と一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_staggered_preview.py staggered-demo を実行し、下声の弾き音の閉鎖と開放を測定。
+
+[子音と語尾の保護](../examples/sdk/offline-singing/vowel-preview.md) を develop の ad9134383 で検証。日西混在の和声とユニゾンで子音と末尾220 ms を保持。母音編集の差分と全体の試聴ミックスが一致。別の G4 の音量変動幅は7.56→4.18 dB。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_preview.py protected-demo を実行し、声部間でずれる音節と途中の語尾を検証。
+
+[二声の揺れと音量](../examples/sdk/offline-singing/vibrato-duet.md) を develop の 5f37986af で検証。G4 ユニゾンの試聴ミックスで音量変動幅7.56→3.80 dB。下声5.75 Hzでは11.38→7.64 dB。短3度の測定区間は元ミックスと同一。部分合成と全体合成の試聴ミックスも一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vibrato_duet.py duet-demo を実行し、混在言語の子音と語尾で影響を調べる。
+
+[長母音の揺れ](../examples/sdk/offline-singing/evolving-vibrato.md) を develop の a1a40f944 で検証。G5 の「み」を120→60 BPM で合成し、2設定で揺れ幅31.57〜48.39セント。1音と3音、途中再開、差分ミックスが一致。[低音90条件](../examples/sdk/offline-singing/low-air-flow.md) の最初の2周期の音量差は58件で縮小、17件で拡大、15件で同一。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_evolving_vibrato.py evolving-demo を実行し、二声で揺れと音量を検証。
+
+[低音の発声](../examples/sdk/offline-singing/low-air-flow.md) を develop の 9e0888f9a で検証。実験用 --low-air-flow により下声の最初の公称周期で B3 /ka/ +0.24 dB、G3 /pi/ +0.34 dB。主旋律不変。両声部の部分合成と全体合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_low_air_flow.py low-demo を実行し、別母音とシンガーで過大な立ち上がりを調べる。
+
+[母音編集と子音の再合成](../examples/sdk/offline-singing/vowel-context.md) を develop の 64db1e1c7 で検証。部分合成と全体合成の両声部、再開状態、ミックスが一致。旧 F4 /pa/ の状態による4.45 dBの谷は実際の A4 /pu/ では発生せず。75条件中15件で谷が縮小し60件は同一。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_context.py context-demo を実行し、G3 /pi/ を周期単位で検証。
+
+[息から声への移行](../examples/sdk/offline-singing/air-handoff.md) を develop の 82e4f71f6 で検証。para の主旋律で冒頭の低下が2.885から0.873 dB、2.080から0.660 dB に縮小。下声と /p/ は一致し、二声には元から同じ低下なし。途中再開6か所と差分合成を確認。状態固定の75条件中30条件で低下が縮小、45条件で同一波形。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_air_handoff.py air-demo を実行し、A4 の /pu/ を子音から合成して確かめる。
+
+[/k/ の破裂と息](../examples/sdk/offline-singing/k-burst.md) を develop の 593856baf で検証。Toca の破裂と息の差が3声部で9.83～11.20 dB から7.38～7.82 dB に縮小。開放全体は声部別で0.001 dB 未満の差、二声で約0.20 dB 低下。母音別15条件、再開6か所、差分合成、/t/ の回帰、4組の試聴ページを確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_k_burst.py velar-demo を実行し、para の /pa/ の開放から発声までを声部別に調べる。
+
+[短い母音の出だし](../examples/sdk/offline-singing/brief-entry.md) を develop の c785e39f8 で検証。日西の /o/ 各90 ms で冒頭と後続部分の差が1.40～2.11 dB から1.10～1.21 dB に縮小。各声部の2か所の冒頭40 ms 以外は一致。途中再開6か所、差分合成、長い母音の回帰試験、4組の比較ページを確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_brief_entry.py brief-demo を実行し、Toca の /k/ の破裂音を調べる。
+
+[A5 の倍音の絶対レベル](../examples/sdk/offline-singing/high-vowel-level.md) を develop の 081814721 で検証。第3倍音が前回より0.96、0.97 dB 上昇し、両設定の音量幅が縮小。compact-wide の最大5 ms 変化は0.31から0.42 dB に増加。前回版の保存音声と2組の比較を照合し、対象外10ミックスの一致を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_high_vowel_level.py high-demo を実行し、日本語からスペイン語に切り替わる音節の強弱と発音時刻を調べる。
+
+[高音の音量と響き](../examples/sdk/offline-singing/high-vowel-level.md) を develop の a47d609fa で検証。G5 と A5 の全6条件で5 ms ごとの最大音量変化が減少。G5 の2設定では音量幅が最大0.14 dB 増加。A5 の2設定では倍音比が約8～10 dB 低下。途中再開18か所、差分合成、12組の比較ページを確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_high_vowel_level.py high-demo を実行し、A5 の倍音ごとの絶対レベルを調べる。
+
+[1オクターブの上行](../examples/sdk/offline-singing/rising-carry.md) を develop の 2c6ea3422 で検証。E4 → E5 の移行を48 ms から62.5 ms に延長。3設定で最大音程変化と音量幅が縮小。追加18条件中4条件では音量幅が最大0.27 dB 増加。72 ms 移行、途中再開、差分合成、6組の試聴ページを確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_rising_carry.py octave-demo を実行し、G4 → G5 の音量変化を調べる。
+
+[歌声のブラインド試聴](../examples/sdk/offline-singing/blind-turn.md) を develop の 01f0a9848 で検証。3設定×4条件で出だしと下行の PCM 差分が独立。9か所からの再開、差分合成、従来の4組と新規6組の試験が通過。オフラインで再生と回答保存を確認。試聴評価なし。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_blind_turn.py turn-listening を実行し、E4 → E5 の上行速度と響きを調べる。
+
+[「ひゅ」の立ち上がり](../examples/sdk/offline-singing/palatal-rise.md) を develop の a5ec2a0d1 で検証。C4 で母音冒頭の突出が 2.42～2.68 dB から 0.47～0.64 dB に縮小。音域別33条件、適用外12条件、途中再開、下声再利用と差分合成を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_palatal_rise.py opening-demo を実行し、発音と音程移行を組み合わせたブラインド比較に進む。
+
+[ピッチカーブへの連結](../examples/sdk/offline-singing/carry-arrival.md) を develop の ab1b716ec で検証。A4 → E5 → F4 の折り返しで3設定の音量幅が 0.85～1.66 dB に縮小。開始値変更では主旋律全体、後半のノート変更では一部を再合成し、下声を再利用。全体合成と一致。比較音源6本と測定結果の再現を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_carry_arrival.py turn-demo を実行し、/ç/ 直後の母音の立ち上がりを音域別に調べる。
+
+[高音からの下行](../examples/sdk/offline-singing/falling-carry.md) を develop の efcfb1317 で検証。3設定で E5 → F4 の音程変化と音量幅が縮小。追加12条件のうち5条件では音量幅が最大0.094 dB 増加。途中再開、差分合成、下声再利用が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_falling_carry.py fall-demo を実行し、上行から下行に折り返す連結を調べる。
+
+[E5の倍音](../examples/sdk/offline-singing/carry-focus.md) を develop の 7fa86d4ed で検証。check_carry_focus.py が通過。従来の共鳴補正に比べ30条件中10条件で音量の振れ幅が縮小し、20条件で PCM が一致。下声再利用、途中再開、差分ミックスを確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_carry_focus.py focus-demo を実行し、高音から中音域に下がる長母音のつながりを調べる。
+
+[C5への上行](../examples/sdk/offline-singing/deep-carry.md) を develop の bb14d1581 で検証。check_deep_carry.py が通過。30組中7組の RMS の振れ幅が縮小、23組は PCM 不変。音程推定差は生波形で最大 21.53 セント、音量正規化後 0.299 セント。ゼロ交差と再開結果が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_deep_carry.py high-demo を実行し、A4 → E5 の倍音と音量変化を調べる。
+
+[高い長母音](../examples/sdk/offline-singing/upper-carry.md) を develop の 9fcf031cf で検証。check_upper_carry.py が通過。30組中21組で RMS の振れ幅が縮小、9組は PCM 不変。生波形の推定音程差は最大 4.23 セントで当初の目安 3 セントを超過。音量正規化後は最大 0.074 セント、位相とゼロ交差は一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_upper_carry.py upper-demo を実行し、F4 → C5 の落ち込みと倍音を調べる。
+
+[日西混在の比較試聴](../examples/sdk/offline-singing/blind-phrase.md) を develop の 7cc41955e で検証。check_blind_phrase.py が通過。匿名4組の元波形と音量、両声部各30音素の時刻、再発音からの再開、差分ミックスの一致を確認。試聴回答は未収集。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_blind_phrase.py ana-demo を実行し、F4 → A4 で主旋律の「う」が 2.23 dB 下がる箇所を調べる。
+
+[「と」の破裂音](../examples/sdk/offline-singing/t-burst.md) を develop の 4d911a845 で検証。check_t_burst.py、check_wind_sustain.py、check_wind_song.py、check_release_bridge.py が通過。「と」の破裂と息の差は二声で 8.71 → 7.23 dB。閉鎖、後続母音、下声、途中再開の PCM が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_t_burst.py burst-demo を実行し、別の混在言語フレーズで累積変更のブラインド比較を準備する。
+
+[「う」から「ひゅ」へ](../examples/sdk/offline-singing/linked-palatal.md) を develop の 74aad2f65 で検証。check_linked_palatal.py、check_wind_sustain.py、check_palatal_flow.py が通過。3種のシンガーで各4種のノイズを測定。二声で対象の15 ms 以外の PCM と再開用の状態が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_linked_palatal.py linked-demo を実行し、続く「と」の閉鎖と破裂を確認する。
+
+[低い長母音](../examples/sdk/offline-singing/low-carry.md) を develop の 51fb38128 で検証。check_low_carry.py と check_wind_sustain.py が通過。下声2か所の RMS の振れ幅が縮小。12組中10組の PCM は不変。両境界での再開と差分ミックスの一致を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_low_carry.py low-demo を実行し、2回目の「ひゅ」の摩擦音を確認する。
+
+[「ひゅう」の長母音](../examples/sdk/offline-singing/wind-sustain.md) を develop の f6127a5ec で検証。wind_song.py wind-held --sustain と check_wind_sustain.py held-ab が通過。主旋律3種、下声再利用、2境界での再開と差分ミックスを確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_sustain.py held-ab を実行し、下声の共鳴と音量変化を比較する。
+
+[母音の出だし](../examples/sdk/offline-singing/settle-entry.md) を develop の 0140c3fb9 で検証。check_settle_entry.py、check_wind_song.py、check_wind_breath.py、check_air_level.py が通過。冒頭の主旋律の差は 3.29 → 1.40 dB。二声の再開と差分ミックスが全体合成に一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_settle_entry.py entry-demo を実行し、連続する「ひゅう」の音程移行を調べる。
+
+[風の歌の息継ぎ](../examples/sdk/offline-singing/wind-breath.md) を develop の d3bac95f2 で検証。check_wind_breath.py、check_wind_song.py、check_stop_ending.py、check_stop_air.py が通過。休符前後8点再開と差分ミックス一致。Oh の母音開始後20～40 ms は主旋律 +0.83 dB、下声 +0.81 dB。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_breath.py breath-demo を実行し、短い休符後の「か」の母音冒頭を測定。
+
+[語末の気流](../examples/sdk/offline-singing/stop-air.md) を develop の 00a5d6671 で検証。check_stop_air.py、check_stop_ending.py、長さ72条件が通過。二声の /k/ の冒頭10 ms は一致、末尾4 ms は通常6.26 dB、時刻連動7.68 dB減衰。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_stop_air.py air-demo を実行し、日仏フレーズ間の息の回復を確認。
+
+[「musique」の語尾](../examples/sdk/offline-singing/stop-ending.md) を develop の 8121ea6a7 で検証。check_stop_ending.py、check_wind_song.py、check_soft_ending.py、check_breath_release.py が通過。音量合わせ後の二声で /i/ の末尾160 ms が 1.72 dB 減衰。時刻変更は主旋律全体を再合成し、その後の音程編集は差分ミックスが一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_stop_ending.py ending-demo を実行し、摩擦音の時刻処理を含めて語末を比較。
+
+[破裂後の気流](../examples/sdk/offline-singing/voiced-stop-clock.md) を develop の 39c27d408 で検証。check_voiced_stop_clock.py と短い子音36条件が通過。冒頭4 ms と母音、再開状態は旧版と一致。反復後半の波形の相関は依然高く未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py wind-demo を実行し、時刻に合わせた摩擦音と全フレーズの強弱を比較。
+
+[「が」の有声閉鎖](../examples/sdk/offline-singing/wind-song.md) を develop の a632107ae で検証。check_wind_song.py、check_velar_g.py、check_voiced_stop_clock.py、check_mora_stop.py が通過。破裂前後の差が 12.49 → 8.37 dB。反復時の波形の相関は上昇。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_voiced_stop_clock.py voiced-demo を実行し、破裂中の周期成分とノイズを分けて測定。
+
+[「ぜ」の強弱](../examples/sdk/offline-singing/wind-song.md) を develop の bb61422bb で検証。check_wind_song.py、check_z_blend.py が通過。20条件で最大上昇幅が縮小し、対象外の PCM と再開状態は旧版と一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py wind-demo を実行し、「ぜが」の閉鎖中の有声音を確認。
+
+[風の歌の /z/](../examples/sdk/offline-singing/wind-song.md) を develop の 1cd774005 で検証。下声の推定範囲修正後に check_wind_song.py が通過。check_z_slide.py、check_z_blend.py も通過。8点で最大音程差が縮小、36点再開と差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py wind-demo を実行し、下声の「ぜ」の音量上昇を窓位置を変えて確認。
+
+[風の歌の音程移行](../examples/sdk/offline-singing/wind-song.md) を develop の 24c6d6039 で検証。check_wind_song.py、check_nasal_slide.py、check_nasal_curve.py が通過。主旋律3種の /m/ で10 ms ごとの最大音程差は 1.65–1.80 → 0.59–0.73 半音。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py wind-demo を実行し、両言語の /z/ を測定。
+
+[風の歌の鼻音](../examples/sdk/offline-singing/wind-song.md) を develop の 91aaba9ee で検証。check_wind_song.py で主旋律3種の /m/ 入口6点の音量差が縮小。下声再利用、20点再開、差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py を実行し、鼻音前後の音程を測定。
+
+[はじき音の強弱](../examples/sdk/offline-singing/tap-level.md) を develop の d46a9f208 で検証。「ひろ」の接触前の上昇は 5.46 → 3.11 dB。24条件、6点再開、差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_level.py を実行し、wind_song.py の鼻音入口を測定。
+
+[「ばだが」の反復](../examples/sdk/offline-singing/voiced-stop-clock.md) を develop の 70bbb2194 で検証。check_voiced_stop_clock.py、check_lip_stops.py、check_alveolar_d.py、check_velar_g.py、check_stop_clock.py が通過。破裂直後4 msのRMS差は0.41 dB未満。閉鎖・母音、54条件の境界、再開、差分ミックス一致。「おんがくを」の鼻音からの移行で位相由来の音程5地点が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_voiced_stop_clock.py を実行し、長い歌詞での声の途切れと急な音量変化を測る。
+
+[「ぱたか」の反復](../examples/sdk/offline-singing/stop-clock.md) を develop の 8a75b12f5 で検証。check_stop_clock.py、check_friction_clock.py、check_release_bridge.py、check_affricate_clock.py が通過。破裂と息の測定区間の音量差は0.91 dB未満。54条件で母音直前からPCM一致。再開と差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_stop_clock.py を実行し、/b d g/ の破裂と閉鎖区間の声帯振動を調べる。
+
+[「ち」「つ」の反復](../examples/sdk/offline-singing/affricate-clock.md) を develop の 708d6b569 で検証。check_affricate_clock.py、check_friction_clock.py、check_affricate_ts.py、check_affricate_tch.py が通過。破裂・摩擦の反復間相関は絶対値で最大0.306、0.091未満。閉鎖・母音PCM、再開、差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_affricate_clock.py を実行し、/p t k/ の反復と息の接続を調べる。
+
+[「し」の反復](../examples/sdk/offline-singing/sh-clock.md) を develop の 32a98ca33 で検証。check_sh_clock.py と check_friction_clock.py が通過。2種の歌声で摩擦音中央20 msの反復間相関は絶対値で最大0.07211。母音と再開データは一致。境界移動で主旋律全体を再合成し、音程編集では差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_sh_clock.py を実行し、/t͡ɕ/ と /t͡s/ の閉鎖・破裂・摩擦を調べる。
+
+[子音長と歌い出し](../examples/sdk/offline-singing/fricative-level.md) を develop の 2aac8b21c で検証。check_fricative_level.py が通過。高音24組の最大差は1.07から0.16 dBに縮小。MIDI 69の12組はPCM一致。別位置の上昇音では1.00 dBを保持。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_fricative_level.py を実行し、休符後の /ɕ/ で同じ摩擦音が反復されるかを調べる。
+
+[し と sí](../examples/sdk/offline-singing/shi-entry.md) を develop の 5a8637b2c で検証。check_shi_entry.py と check_fricative_sh.py が通過。子音入れ替え時の母音の冒頭対持続部の差は同じ位置で0.24 dB未満。別位置の上昇音では2.07 dB残った。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_shi_entry.py を実行し、同じ音高の「し」を繰り返して子音長と位置の影響を調べる。
+
+[共鳴と音程変化](../examples/sdk/offline-singing/s-resonance.md) を develop の 0f7ad4165 で検証。check_s_entry.py と check_s_resonance.py が通過。要求の1600フレームで測り直した8カーブは推定偏差±2セント以内。固定音の Compact Wide MIDI 79 は前版より絶対差が0.02 dB増加。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_s_resonance.py を実行し、/ɕi/ と /si/ を比較する。
+
+[摩擦音後の高音](../examples/sdk/offline-singing/s-entry.md) を develop の 0f0635594 で検証。check_s_entry.py と check_sibilant_support.py が通過。72条件で子音PCMが一致。15音×2種の声で冒頭と持続部の平均絶対差は縮小し、Extended の MIDI 78、85 は拡大。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_s_entry.py を実行し、共鳴付近の音量差とピッチ変化を調べる。
+
+[高音の立ち上がり](../examples/sdk/offline-singing/voiced-entry.md) を develop の 69a21ad53 で検証。check_voiced_entry.py の72条件と check_breath_curve.py が通過。主旋律の差分合成と下声再利用で全体再合成と一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_voiced_entry.py を実行し、摩擦音後と比較する。
+
+[母音の気流音](../examples/sdk/offline-singing/glottal-air.md) を develop の 1261b8c7d で検証。100 ms休符後の同音反復で、2声種の差分波形の相関が0.950以上から0.170未満に低下。修正前の保存音源から比較WAVを照合。途中再開と差分合成、check_glottal_air.py、check_breath_variation.py、check_long_breath.py が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_glottal_air.py を実行し、音高・休符長・声種を変えて反復時の発声を調べる。
+
+[長いフレーズの強弱](../examples/sdk/offline-singing/long-breath.md) を develop の 87a5e1355 で検証。Extendedの8.75秒の主旋律で、20、125、250 ms休符後の実効値差は−1.82、−1.03、0 dB。6地点の音程差は0.1セント未満。再開・差分合成、check_long_breath.py と check_rest_dynamics.py が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_long_breath.py を実行し、複数声種と連続する短い休符での回復を比較する。
+
+[息継ぎと音程](../examples/sdk/offline-singing/breath-curve.md) を develop の a74ce0171 で検証。次の音のセント値が息の長さを上書きし、正の補正で停止する問題を修正。125 ms休符後の3表記で主旋律PCMが一致。2声種の再開・差分合成、check_breath_curve.py、check_breath_variation.py、check_rounded_bend.py が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_breath_curve.py を実行し、4秒以上歌った後の強弱と回復を測る。
+
+[連続する s](../examples/sdk/offline-singing/s-chain.md) を develop の 4a2fa81c7 で検証。120 → 100 BPMの2声部で計8か所の音量の谷が2.52〜5.78 dB浅くなった。中央の母音編集で両声部が差分合成され、新規合成と一致。check_s_chain.py、check_sibilant.py、check_sibilant_support.py、check_s_balance.py が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_s_chain.py を実行し、長いフレーズの強弱と息継ぎを検証する。
+
+[弱い母音への移行](../examples/sdk/offline-singing/s-balance.md) を develop の 5288eaf7d で検証。check_s_balance.py から check_s_release.check も実行。192条件の境界の平均絶対差は3.94 dBから2.71 dBに低下。母音PCM、途中再開、差分合成を照合。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_s_balance.py を実行し、s が続く歌詞の母音編集を検証する。
+
+[s の末尾](../examples/sdk/offline-singing/s-release.md) を develop の e2e523db4 で検証。2声種の実スコアで境界前後1 msの実効値差は最大18.42 dBから5.46 dBへ低下。12条件の切り出し、休符、再開、差分合成、check_sibilant.py、check_sibilant_support.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_s_release.py を実行し、他の母音とノイズ系列で検証する。
+
+[s と母音の共鳴](../examples/sdk/offline-singing/sibilant-support.md) を develop の 1e784f926 で検証。オプション併用時に s の処理が消える問題を修正。2声種で先頭3000サンプル、再開、差分合成を照合。check_sibilant.py、check_brief_slide.py、check_slide_close.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_sibilant_support.py を実行し、母音の長さを変えて摩擦音末尾の音量を測る。
+
+[短い音節のスライド](../examples/sdk/offline-singing/brief-slide.md) を develop の ef5b7d503 で検証。2声種で100 ms境界の1サンプル編集による基本波の変化は最大29.566 dBから0.002 dB未満へ低下。60 ms境界、途中再開、差分合成、check_slide_close.py と check_syllable_slide.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_brief_slide.py を実行し、s と短い母音の接続を測る。
+
+[下降と上昇](../examples/sdk/offline-singing/slide-close.md) を develop の e3e27c43e で検証。2声種で u → i の境界の10 ms実効値が4.72、3.77 dB上昇。計20地点で目標付近のピークの最大偏差は12セント。再開、差分合成、check_syllable_slide.py と check_graded_close.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_slide_close.py を実行し、スライドの100 ms境界を調べる。
+
+[短い i → u](../examples/sdk/offline-singing/graded-close.md) を develop の ddd0cde07 で検証。2声種・3音高・左右計12条件で1サンプル編集による基本波の変化が最大3.558 dBから0.009 dB未満に低下。再開、差分合成、check_brief_vowel_join.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_graded_close.py を実行し、下降する u → i の強弱と音程を測る。
+
+[短い母音の連結](../examples/sdk/offline-singing/brief-vowel-join.md) を develop の 6235c6b3f で検証。75 ms の i → y を2声種で合成。左右の片方を4799から4800フレームへ伸ばしたときの基本波の変化は0.001 dB未満。途中再開と差分合成が一致し、check_short_close.py と check_bend_hold.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_brief_vowel_join.py を実行し、高音の i → u に試験を広げる。
+
+[同じ高さで母音を変える](../examples/sdk/offline-singing/plain-vowel.md) を develop の e785be9f6 で検証。カーブなしの i→y で基本波が約15 / 18 dB回復。2地点からの再開と半音編集の差分合成が一致。近似した i→i の歌い直しで中央の実効値が8.68 dB低下。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_plain_vowel.py を実行し、100 ms前後で1サンプル編集の影響を調べる。
+
+[母音を変えて音高を保つ](../examples/sdk/offline-singing/vowel-hold.md) を develop の a914e595c で検証。2声種で i→y の基本波が境界で約15 / 18 dB回復。0セント明記版、境界からの再開、1セント編集後の差分合成と全体合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_hold.py を実行し、両側ともカーブのない同音高での狭母音変化を測る。
+
+[一定音高とカーブ](../examples/sdk/offline-singing/bend-hold.md) を develop の cb6185407 で検証。2声種で750 msと93.75 msの「み」の1音版、3音版、中央0セント版が一致。8地点からの再開と3音目の開始を1セント変えた差分合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_bend_hold.py を実行し、異なる狭母音をまたぐ一定音高とカーブを測る。
+
+[短い高音の母音](../examples/sdk/offline-singing/short-close.md) を develop の 00ebd8dfe で検証。50 msの i と y（近似時は i）を2声種で測り、高音24区間で基本波の相対強度が上昇。8地点からの再開と音程変更の差分合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_short_close.py を実行し、音程カーブと連結ノートでの変化を測る。
+
+[4言語の鼻音](../examples/sdk/offline-singing/mixed-nasal.md) を develop の f159f8a19 で検証。指定IPAの3音を診断後、明示した近似で歌声を切替。mais の m 中央5 msは1.60/1.53 dB上昇。16地点の再開、切替復帰、音程変更の差分合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mixed_nasal.py を実行し、高く短い i と y を比較する。
+
+[高音の n](../examples/sdk/offline-singing/nasal-n-support.md) を develop の 83483dda0 で検証。2声種9音高。MIDI 71の o→n の低下は15.51→8.96 dB、14.65→7.87 dB。440 Hzの第4倍音と基本波の振幅比は n と m で約29.6 dB差。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_n_support.py を実行し、混在言語と歌声切替での鼻音を検証する。
+
+[高音の m](../examples/sdk/offline-singing/nasal-support.md) を develop の 15e6ee9e5 で検証。2声種9音高。A4の o→m の低下は13.05→6.49 dB、10.82→4.42 dB。声帯音源の位相、10地点からの再開と音程編集後の差分合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_support.py を実行し、同じ音域と母音で n を比較する。
+
+[母音から鼻音へ](../examples/sdk/offline-singing/nasal-entry.md) を develop の f8867816c で検証。母音959→960フレームで境界前後の実効値比の変化は最大2.680→0.028 dB。12地点からの再開と音程編集後の差分合成が一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_entry.py を実行し、o→m で残る13.05 / 10.82 dBの低下を音域別に調べる。
+
+[そのままに](../examples/sdk/offline-singing/nasal-flow.md) を develop の c3cddc04f で検証。鼻音799→800フレームで母音開始前後の実効値比の変化は最大3.363→0.026 dB。16地点からの再開と音程編集後の差分合成が一致。音素時刻編集は主旋律全体を再合成。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_flow.py を実行し、母音から鼻音に入る区間も測る。
+
+[短い鼻音](../examples/sdk/offline-singing/short-nasal.md) を develop の a599da480 で検証。extended で同じ音高の書き分けによる差が54,145サンプルから0に減少。長い鼻音は2声種とも旧版と一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_short_nasal.py を実行し、速い反復音節の母音への移行と音量を測る。
+
+[鼻音の音程](../examples/sdk/offline-singing/nasal-curve.md) を develop の 769537940 で検証。「さめたなら」の2声種で m の上昇と n の下降を測定。4地点の再開、音高の等価表現、差分合成と全体合成の一致を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_curve.py を実行し、短い鼻音の到達音高を検証。
+
+[舌音の音程](../examples/sdk/offline-singing/tap-curve.md) を develop の 993457141 で検証。「さらさらと」の直線・段階カーブを2種類の歌声で測定。等価なノート・カーブのPCM、4地点の再開、50セント編集後の差分ミックスが一致。check_short_tap.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_curve.py を実行し、指定カーブに接する鼻音の音高を調べる。
+
+[さらさらと](../examples/sdk/offline-singing/short-tap.md) を develop の 7467cd383 で検証。2種類の歌声で12.5 msと33.33 msのɾを測定。4地点の再開と差分ミックス、check_tap_smooth.py が通過。旧版b72136682と同じ設定でも比較。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_short_tap.py を実行し、指定ピッチカーブに接するɾを測る。
+
+[高音の移行](../examples/sdk/offline-singing/high-round.md) を develop の cf8655558 で検証。MIDI 84の sí → où を旧版d04a96278と比較。31地点の基音の音量幅は11.28→2.77、6.26→1.01 dB。MIDI 83と逆方向は合成器試験。2地点の再開と差分ミックスが一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_high_round.py を実行し、短い音節が続く歌詞の有声区間を調べる。
+
+[円唇母音への移行](../examples/sdk/offline-singing/rounded-bend.md) を develop の 4b4c1f3c3 で検証。MIDI 76の sí → où で基音の音量幅が7.14→3.92、9.60→3.46 dB。2地点の再開、差分ミックス、check_harmonic_blend.py も通過。高音の一部は最大約0.22 dB拡大。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_rounded_bend.py を実行し、MIDI 83・84の移行中の落ち込みを調べる。
+
+[母音の倍音](../examples/sdk/offline-singing/harmonic-blend.md) を develop の 52a8275a7 で検証。i → y の同一設定で旧版640e8028eと比較し、境界の3階差分の最大絶対値が341→64、1946→250。逆向きの合成器試験、2地点の再開、差分合成も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_harmonic_blend.py を実行し、第2共鳴の低い円唇母音への移行を調べる。
+
+[異なる高音母音](../examples/sdk/offline-singing/native-curve.md) を develop の 39c198211 で検証。5言語スコアで i → y の基音の音量幅が2種類の歌声で15.29→1.56、18.24→1.03 dB。逆向きの合成器試験、2地点の再開、差分合成、check_mixed_curve.py も通過。発音・自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_native_curve.py を実行し、母音変化中の上位倍音を調べる。
+
+[歌声切替と再発音](../examples/sdk/offline-singing/mixed-curve.md) を develop の bad298b89 で検証。5言語スコアで「sí」から「雨」への近似後の基音低下が30.08→8.25 dB。3地点の再開、コーラス、差分合成、歌声を戻したミックス、check_curve_join.py も通過。発音・自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mixed_curve.py を実行し、近似しない i → y の高音移行を調べる。
+
+[ピッチカーブの接続](../examples/sdk/offline-singing/curve-join.md) を develop の d0290666f で検証。日本語「み」の3音と等価な1音が2種類の歌声で一致。各8地点で音高を測定。1セントの段差、歌い直し、4地点の再開、差分ミックス、check_vowel_chain.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_curve_join.py を実行し、混在言語と歌声切替での接続・再発音を調べる。
+
+[連続する短音](../examples/sdk/offline-singing/vowel-chain.md) を develop の 5c2d7eff5 で検証。25 msの音を3つ挟んだ「み」の同音5分割と1音が2種類の歌声で一致。スコア8地点と合成器36地点で再開、差分ミックス、check_short_vibrato.py も通過。旧キャッシュは再生成。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_chain.py を実行し、指定ピッチカーブの境界を測る。
+
+[短い経過音](../examples/sdk/offline-singing/short-vibrato.md) を develop の 5393a3dcc で検証。「み」の中央50 msで共鳴を維持し、2種類の歌声で同音3分割と1音が一致。末音のビブラート幅は44.50、44.62セント。4地点の再開、差分ミックス、check_close_join.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_short_vibrato.py を実行し、50 ms未満の連続音を調べる。
+
+[高音をつなぐ](../examples/sdk/offline-singing/close-join.md) を develop の 604ea3ae0 で検証。120→60 BPM の「み」を2種類の歌声で合成。同音3分割と1音が一致。上行・下行5地点の基音の音量幅は 7.36–8.94 → 0.44–1.13 dB。4地点の再開と差分ミックスが全合成と一致。check_high_join.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_close_join.py を実行し、ビブラートとの併用を検証する。
+
+[高音の母音](../examples/sdk/offline-singing/close-support.md) を develop の 5f5c8b615 で検証。日本語二声の i・ɯ 各14音高で音量幅が 5.90–8.65 → 2.97–3.46 dB。12地点の再開と差分ミックスが全合成と一致。check_syllable_balance.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_close_support.py を実行し、高音の連続ノート境界を測る。
+
+[子音と母音](../examples/sdk/offline-singing/syllable-balance.md) を develop の 50b66c48e で検証。日本語二声の反復間の音量比の差は 1.51–2.19 → 0.58–1.32 dB。12地点の再開と音程編集後の差分ミックスが全合成と一致。check_jet_balance.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_syllable_balance.py を実行し、下声の「ひ」の音域差を調べる。
+
+[息の音量](../examples/sdk/offline-singing/jet-balance.md) を develop の 2ca240b5e で検証。check_jet_balance.py と check_phrase_air.py が通過。12位置の変動幅は全6組で0.85 dB未満。曲中の下声の反復差は増加。母音PCM・再開・差分ミックスは一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_jet_balance.py を実行し、反復時の子音と母音の音量比を両声部で比較。
+
+[はな、はな](../examples/sdk/offline-singing/phrase-air.md) を develop の a3cc0b9a8 で検証。check_phrase_air.py、check_breath_variation.py、check_rest_dynamics.py が通過。h・ç・ɸの反復波形相関の絶対値は0.14未満。12か所の再開と差分ミックスが一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_phrase_air.py を実行し、子音位置と音程別の音量差を確認。
+
+[短母音の語尾](../examples/sdk/offline-singing/gradual-release.md) を develop の cc22f7a7c で検証。check_gradual_release.py と check_breath_release.py が通過。99.5→100 msの相対波形差は6.40～12.62%から0.95～1.66%。別の休符あり72件で縮小、休符なし12件は同一。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_gradual_release.py を実行し、繰り返す短い歌詞で休符に応じた強弱を確認。
+
+[休符前の息](../examples/sdk/offline-singing/breath-release.md) を develop の 48a680eb2 で検証。check_breath_release.py、check_soft_ending.py、check_short_rest.py が通過。90・150 msの休符前で2声とも末尾0、後続波形は同一。音程編集は差分ミックス一致、休符削除は主旋律を全合成。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_breath_release.py を実行し、休符長と母音別の息の量を確認。
+
+[長音の音量調整](../examples/sdk/offline-singing/carry-balance.md) を develop の 97274a6f3 で検証。check_carry_balance.py と check_carry_sweep.py が通過。G5のɯの変動幅は3.49→1.48、3.45→1.50 dB。移行外PCMと状態は同一。別の51条件で2件微増。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_carry_balance.py を実行し、日仏の歌い出し前の息と語尾を確認。
+
+[高音母音の匿名試聴](../examples/sdk/offline-singing/blind-vowels.md) を develop の d89031326 で検証。check_blind_vowels.py と check_carry_resonance.py が通過。72音源と再開・差分ミックスを確認。前回補正より倍音の最小距離は拡大したが G5 の ɯ の音量変動も増加。聴取評価なし。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_blind_vowels.py を実行し、G5 の音量変動を抑える。
+
+[高音の長音](../examples/sdk/offline-singing/carry-resonance.md) を develop の 593ec3a83 で検証。check_carry_resonance.py、既存の check_high_join.py と check_long_vowel.py が通過。39条件で音量変動幅が28件縮小、11件はPCM同一。冒頭編集は全合成、2回目の編集は差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_carry_resonance.py を実行し、高音母音の響きの差とブラインド試聴用音源を確認。
+
+[長音の音程移行](../examples/sdk/offline-singing/long-vowel.md) を develop の 165fe9c94 で検証。check_long_vowel.py、check_legato.py、check_reentry_slide.py が通過。6か所の上行と編集後の下行、再開、差分ミックスを確認。音量変動幅は2か所で微増。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_long_vowel.py を実行し、他の音程の長音でも音量を確認。
+
+[風の歌](../examples/sdk/offline-singing/wind-song.md) を develop の 318d8d3a7 で検証。check_wind_song.py が通過。日仏混在の各31音素で主旋律の代替発音9件を記録。下声再利用と差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_wind_song.py を実行し、ひゅうの長音をまたぐ音程変化を確認。
+
+[拗音の息と声](../examples/sdk/offline-singing/palatal-flow.md) を develop の 25155ea73 で検証。check_palatal_flow.py と check_opening.py が通過。長いひょの谷は2.46→1.67 dB、ひゃは2.26→1.04 dB。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_palatal_flow.py を実行し、混在言語の旋律でシンガー切り替えを確認。
+
+[ひゃ・ひゅ・ひょ](../examples/sdk/offline-singing/opening.md) を develop の c34eac5f4 で検証。check_opening.py、check_palatal_h.py、check_palatal_k.py が通過。12条件の平均の谷は0.64→0.49 dB。長い2例は悪化。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_opening.py を実行し、長いひょ・ひゃを複数音程で調整。
+
+[ひの摩擦音](../examples/sdk/offline-singing/palatal-h.md) を develop の 6a63b3f42 で検証。check_palatal_h.py、check_fricative_sh.py、check_blue_sky.py が通過。両声部で60 ms先行し、母音は440.01、261.67 Hz。差分ミックス一致。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_palatal_h.py を実行し、ひゃ・ひゅ・ひょへの接続を確認。
+
+[あおいそらへ](../examples/sdk/offline-singing/blue-sky.md) を develop の 8ea726b9d で検証。各声部18音・31音素。120→100→80 BPMの途中で指定した20セント上昇、休符、語尾のビブラート、6か所の途中再開、差分ミックスの一致を確認。実行例と試験の音声も一致。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_blue_sky.py を実行し、「ひ」の h i と ç i を比較する。
+
+[破裂音から母音へ](../examples/sdk/offline-singing/release-bridge.md) を develop の 440d0f24b で検証。「ぱたぱたと」の10例で開放中の音量の谷が縮小。両端5 msと母音は波形不変。高域の違い、途中再開、差分ミックスと反復試聴音源を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_release_bridge.py を実行し、発声と破裂音の補正をテンポ変化のある長い日本語フレーズで検証する。
+
+[カ行の母音の音量](../examples/sdk/offline-singing/air-level.md) を develop の 808dce06c で検証。「かくすかげ」の4例で冒頭10 msの実効値が前回比2.75～2.78 dB低下し、周期性の指標を満たす時刻は維持。子音、す、途中再開、差分ミックスと反復試聴音源を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_air_level.py を実行し、t と p の破裂音の違いと後続母音を比較する。
+
+[子音後の短母音](../examples/sdk/offline-singing/quick-voicing.md) を develop の 433b7e6f4 で検証。「かくすかげ」の6例で周期性の指標を満たす窓が1～3 ms早まり、冒頭10 msの実効値も増加。二声の整列、途中再開、差分ミックスと反復試聴音源を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_quick_voicing.py を実行し、k の後の音量上昇を抑えつつ周期性を維持できるか比較する。
+
+[短母音の響き](../examples/sdk/offline-singing/vowel-core.md) を develop の 6b51fd70f で検証。25・35・40 ms の30条件で中央の倍音が合成した基準の y に近づき、50 ms の10条件は波形不変。休符、指定カーブ、短い後続音、途中再開、差分合成を確認。聞き取りは未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_core.py を実行し、速い日本語フレーズで子音に続く短母音の立ち上がりを比較する。
+
+[短母音の重なり](../examples/sdk/offline-singing/brief-overlap.md) を develop の dab113b18 で検証。50 ms の y → ɛ は休符後と連続発声の両歌手で音量変動が減少。短い試験片では20条件のうち15件減少、4件不変、1件増加。途中再開と音程編集後の差分ミックスが一致。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_brief_overlap.py を実行し、MIDI 65 を含め母音中央の倍音を前後の i と ɛ で比較する。
+
+[母音の重なりと声量](../examples/sdk/offline-singing/vowel-level.md) を develop の c267cfc40 で検証。y → ɛ の音量の行き戻りは20条件中12件で減少、8件で変化なし。1フレーム編集、指定カーブと休符の保護、再開、差分合成を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_level.py を実行し、50 msの母音で単独発声と前の音からつなげた場合を比較する。
+
+[混在歌詞の母音](../examples/sdk/offline-singing/compact-wide.md) を develop の 81bf77d7f で検証。mixed.ostf の両声部で ɑ・y・ɛ を含む全指定音素を近似なしで合成。母音の接続3か所、下声のみの切り替え、途中再開、差分合成を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_compact_wide.py を実行し、移調や音の長さによる y → ɛ の音量変化を比較する。
+
+[「く」の母音 ɯ](../examples/sdk/offline-singing/unrounded-ku.md) を develop の 823f6e735 で検証。compact-unrounded は ɯ を直接合成。5言語の例で近似が4件から3件に減り、歌手復帰時の二声、途中再開、差分合成が一致。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_unrounded_ku.py を実行し、同じ混在スコアで ɑ・y・ɛ の直接合成と近似を比較する。
+
+[撥音から有声破裂音へ](../examples/sdk/offline-singing/mora-stop.md) を develop の e7915a1dc で検証。「おんがくを」の ɴ → ɡ で隣接サンプルの差が 8155 → 521。二歌手、指定ピッチの保護、再開、差分ミックスの一致を確認。聴感は未評価。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mora_stop.py を実行し、k ɯ 指定時の歌手切り替えを比較する。
+
+[語中の撥音](../examples/sdk/offline-singing/mora-release.md) を develop の c96d5b67f で検証。「えいえんを」の ɴ → o の音量の行き戻りが extended で 7.50 → 3.48 dB、compact で 6.46 → 2.94 dB。下声の再利用、再開と差分ミックスの一致を確認。自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mora_release.py を実行し、「おんがく」の撥音から有声破裂音への移行を比較する。
+
+[撥音](../examples/sdk/offline-singing/mora-nasal.md) を develop の 5b53e0e90 で検証。「あおいほん」の ɴ は二声とも 48 kHz の [204000,252000) に収まり、主旋律は 329.63 Hz。未対応診断、再開、差分ミックスの一致を確認。自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_mora_nasal.py を実行し、語中の撥音から母音への移行を歌手別に比較する。
+
+[半母音の声量](../examples/sdk/offline-singing/glide-balance.md) を develop の 0695c8881 で検証。声量の往復変動は「かや」で11.88→1.89 dB、「かわ」で11.20→4.19 dB。「よわいかぜ」の2歌手を含む6か所、倍音差、短い発音、休符、再開、下声部、差分ミックスと既存2試験を確認。揺れは残り未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_glide_balance.py を実行し、時刻付きIPAで日本語の「ん」を持続する際の音程と共鳴を測定する。
+
+[半母音 j・w](../examples/sdk/offline-singing/semivowels.md) を develop の 93377c2ab で検証。「かや／かわ」の倍音比は13.68／−14.20 dBから後続母音で−23.16／−23.20 dBへ変化。母音は349.23 Hz。「よわいかぜ」の2歌手、個別診断、各200フレーム、4か所の再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_semivowels.py を実行し、半母音の音色の違いを保ったまま移行中の声量変動を抑える。
+
+[両唇破裂音 p・b](../examples/sdk/offline-singing/lip-stops.md) を develop の 34571c0cf で検証。「かぱ／かば」の閉鎖中の実効値は0／1800.06、後続母音は349.23 Hz。「パパとぼく」の2歌手と ɯ → u の代替、個別診断、各200フレームの発音、4か所の再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_lip_stops.py を実行し、日本語の半母音 j・w から母音に移るときの共鳴を測定する。
+
+[ガ行の破裂音 ɡ](../examples/sdk/offline-singing/velar-g.md) を develop の edfa4db72 で検証。「かか／かだ／かが」の開放直後5 msの高域比は22.83／23.35／7.86％。「かげのなか」の2歌手、未対応診断、200フレームの発音、再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_velar_g.py を実行し、両唇の破裂音 p・b の閉鎖と開放を歌声で比較する。
+
+[有声破裂音 d](../examples/sdk/offline-singing/alveolar-d.md) を develop の 60e4068b2 で検証。「かた／かだ」の閉鎖中の実効値は0／1948.72、後続母音は349.23 Hz。「まどのそと」の2歌手、未対応診断、200フレームの発音、再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_alveolar_d.py を実行して、軟口蓋の有声破裂音 ɡ の開放音を d・k と比較する。
+
+[短い母音の響き](../examples/sdk/offline-singing/short-vowels.md) を develop の f8e2e785f で検証。i → y で1フレームの編集によるPCM16差分の実効値は前の母音60 msで2217.90→2.51、後の母音30 msで2773.50→0.12。25 msの母音、休符、再開、下声部、差分ミックスと従来版を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_short_vowels.py を実行し、日本語の有声破裂音 d の閉鎖と開放を t と比較する。
+
+[異なる母音の響き](../examples/sdk/offline-singing/vowel-blend.md) を develop の 06df5d51f で検証。i → y の声量変動のうち両端の差を除く部分は下行5.33→0.29 dB、上行3.74→0.00 dB。y → ɛ、音程、4か所の再開、下声部、差分ミックス、既存2試験も確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_vowel_blend.py を実行して、短い母音での処理切り替えを1フレーム単位で調べる。
+
+[歌い直しの音程](../examples/sdk/offline-singing/reentry-slide.md) を develop の a9d578381 で検証。「sí 雨」下行の境界前後9 msと中央は517.06、508.54、500.29 Hz。上行、両側のカーブ優先、再開、差分ミックス、従来2試験とCLI再生成のハッシュ一致を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_reentry_slide.py を実行して、代替なしの i → y で声量と共鳴の移行を調べる。
+
+[混在言語と歌い直し](../examples/sdk/offline-singing/mixed-entries.md) を develop の 1064590ef で検証。5言語タグ、未対応4音の診断と明示代替、120→60 BPM、125 ms休符、下声部、再開と差分ミックスを確認。「sí 雨」の後の母音の冒頭4 msは−8.62 dB。CP932の表示を修正し元スコアでも実行。未試聴。次は sdk/python/src を PYTHONPATH に設定し python examples/sdk/offline-singing/check_mixed_entries.py を実行して歌い直し時の音程軌跡を調べる。
+
+[繰り返す母音の息遣い](../examples/sdk/offline-singing/breath-variation.md) を develop の 0cfac96f6 で検証。「ああ、あまい」の2・3音目の冒頭5 msの正規化内積は1から0.436に変化。冒頭3音は329.63 Hz。200 msの母音でビブラートの影響を分離し、休符、再開、下声部、差分ミックスと既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_breath_variation.py を実行し、混在言語のフレーズで最近の発音と息の処理を組み合わせ、IPA代替と2歌手の切り替えを確認する。
+
+[摩擦音と声帯の分離](../examples/sdk/offline-singing/friction-clock.md) を develop の 0d83c8350 で検証。一定音程で s・z を1フレーム延ばした際の母音開始後200〜300 msの波形差は実効値38.27・38.19からともにゼロに低下。高域比、負の開始位置の乱数、二声、再開、差分ミックス、既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_friction_clock.py を実行し、休符後に同じ息遣いが繰り返されるか測定する。
+
+[有声子音の音程移行](../examples/sdk/offline-singing/voiced-smooth.md) を develop の ff4eac022 で検証。「かぜのむき」の36 ms境界で1フレームの編集による位相差は z・n・m とも0.0001周期未満。z 直前6 msの実効値の変化は1882.40から22.96に低下。二声、再開、差分ミックス、既存2試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_voiced_smooth.py を実行し、z の長さを変えた際の摩擦音と声帯の乱数の干渉を測定する。
+
+[ラ行の長さと音の変化](../examples/sdk/offline-singing/tap-smooth.md) を develop の c1891730f で検証。1フレームの編集で生じるPCM16差分の実効値は46 ms同音高で2296.84から3.04、36 ms上行で5254.59から10.24に低下。二声、再開、差分ミックスと従来版の回帰試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_smooth.py を実行し、m・n・z の先行音程も一つのフレーズで測定、調整する。
+
+[ラ行の直前の母音](../examples/sdk/offline-singing/tap-carry.md) を develop の 97108c0b4 で検証。「そらのこえ」の同音高で、持続した o と最初に異なる位置は子音開始の854フレーム前から3132フレーム後に移動。二声、短い発音、再開、差分ミックスと従来版の回帰試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_carry.py を実行し、46 ms付近での音色の段差を調べる。
+
+[ラ行のはじき音](../examples/sdk/offline-singing/tap-r.md) を develop の cdc54d055 で検証。「から」の接触中の実効値は2歌手で1964/1791、母音は349.23 Hz。「そらのこえ」の二声、子音と母音からの再開、差分ミックスと z・鼻音の回帰試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_tap_r.py を実行し、長い子音区間で直前の母音を保つ処理を比較する。
+
+[短い休符をまたぐ強弱](../examples/sdk/offline-singing/rest-dynamics.md) を develop の 1a472f6c7 で検証。check_rest_dynamics.py の「ああ、あまい」で25/125 ms休符後80〜120 msの音量が2.21/1.27 dB上昇。0/250 msと別フレーズは不変。連続する休符の再開、無音、下声部、差分ミックスと回帰試験2件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_rest_dynamics.py を実行し、日本語ラ行の IPA ɾ で短い閉鎖と有声部分を測る。
+
+[休符後の母音](../examples/sdk/offline-singing/rest-entry.md) を develop の 221f99001 で検証。check_rest_entry.py で「ああ、あまい」の47→48ティックの休符後の冒頭10 msの差は17.48→0.20 dB。直接測定で休符2399→2400フレームは17.48→0.004 dB、母音4799→4800フレームは14.56→0.010 dB。2種類×5母音、無音、再開、下声部、差分ミックスと回帰試験3件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_rest_entry.py を実行し、短い休符を挟むときのフレーズ強弱のリセットを測る。
+
+[短い休符前の減衰](../examples/sdk/offline-singing/short-rest.md) を develop の 2609758b6 で検証。check_short_rest.py の25/125 ms休符前で主旋律の実効値は約6.79/4.26 dB上昇。無音、後続PCM、下声部を保持。音素時刻の編集は主旋律を全体再合成、音程のみの編集は108000フレームから再開し全体合成と一致。回帰試験3件通過。未試聴。別測定で2399→2400フレームの休符後の母音冒頭10 msが約17.48 dB低下。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_short_rest.py を実行し、50 ms前後の母音の立ち上がりを滑らかにする。
+
+[持続音の強弱](../examples/sdk/offline-singing/phrase-join.md) を develop の 3295b5acc で検証。check_phrase_join.py で2種類ともビブラート、強弱、柔らかい語尾を有効にし、最初の母音IDを合わせて単音と同音3分割のPCMが一致。200 msの最終ノートを含む4条件、途中再開、下声部、差分ミックスと回帰試験3件も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_phrase_join.py を実行し、短い休符前の減衰と無音区間を測る。
+
+[持続母音のビブラート](../examples/sdk/offline-singing/vibrato-join.md) を develop の 1da3c093a で検証。check_vibrato_join.py で2種類のシンガーの境界後10〜250 msの推定音程幅は0.19〜0.39から44.33〜44.58セント。最初の母音IDを合わせ、フレーズ強弱なしで単音と同音3分割のPCMが一致。短音、再開、下声部、差分ミックスと回帰試験3件も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vibrato_join.py を実行し、フレーズ強弱を有効にした持続音の音量変動を測る。
+
+[高い母音の連続合成](../examples/sdk/offline-singing/high-join.md) を develop の dd3f968ed で検証。check_high_join.py でテンポ120→60の「み」をビブラートなしで3音に分割し、2種類とも単音と全サンプル一致。上行・下行の境界の基音は7.06〜22.98 dB増加。再開、下声部、差分ミックスも一致。check_high_vowels.py、check_legato.py、check_melisma.py 通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_high_join.py を実行し、持続音のビブラート位相と深さの引き継ぎを検証する。
+
+[高音域の母音](../examples/sdk/offline-singing/high-vowels.md) を develop の 2c838d3f0 で検証。check_high_vowels.py で「ねえ、きみに」の MIDI 79 の /i/ の第3倍音と基音の差は extended +20.64→−2.09 dB、compact +25.79→+1.00 dB。単独の /a u e o/ と下声部、再開、差分ミックスの一致を確認。check_vibrato_level.py と check_palatal_k.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_high_vowels.py を実行し、高い持続母音を複数ノートに分けたときの基音の落ち込みを測る。
+
+[ビブラート中の音量補正](../examples/sdk/offline-singing/vibrato-level.md) を develop の 3cba2bc58 で検証。check_vibrato_level.py で「ねえ、きみに」の MIDI 79 の「い」の振れ幅が extended 2.52→1.29 dB、compact 2.22→1.14 dB。4音×2種類の推定音程の変化は最大0.21セント未満。下声部、再開状態、差分ミックスの一致を確認。check_vibrato.py と check_z_blend.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vibrato_level.py を実行し、高音域の母音の倍音バランスを比較する。
+
+[母音と z の音量補間](../examples/sdk/offline-singing/z-blend.md) を develop の a6a94798d で検証。check_z_blend.py で「かぜのこえ」の隣接5 msの最大音量差は上行の入り5.41→2.55 dB、戻り2.40→1.99 dB、下行は5.41→2.57 dB、5.10→1.75 dB。中央71 msと後続母音、再開、下声部、差分ミックスの一致を確認。check_z_slide.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_z_blend.py を実行し、複数の音域とシンガーで伸ばした母音の音量とビブラートを測る。
+
+[IPA z をまたぐ音程移行](../examples/sdk/offline-singing/z-slide.md) を develop の 31f8932b1 で検証。check_z_slide.py で「かぜのこえ」の子音開始14〜96 msの推定音程は上行332.33→369.83 Hz、下行329.00→293.75 Hz。再開、下声部、差分ミックス、カーブ指定時の一致を確認。check_nasal_slide.py と check_fricative_z.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_z_slide.py を実行し、母音と z の境界で音量の変動を測る。
+
+[IPA z の有声摩擦音](../examples/sdk/offline-singing/fricative-z.md) を develop の 4da852fc4 で検証。check_fricative_z.py で「かさ・かざ」の後続母音はともに349.22 Hz。「かぜのこえ」の下声部、再開、差分ミックスの一致を確認。check_fricative_sh.py と check_sibilant.py も通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_fricative_z.py を実行し、有声子音をまたぐ上行と下行の音程変化を測る。
+
+[IPA ɕ の摩擦音](../examples/sdk/offline-singing/fricative-sh.md) を develop の 99f181f90 で検証。check_fricative_sh.py で「さ・しゃ・ちゃ」の違い、短音、母音からの再開、差分ミックス、回帰試験3件を確認。5言語例の「し」と「sí」の高域比は extended 41.21/87.38%、compact 41.16/87.38%。3母音は明示的な近似。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_fricative_sh.py を実行し、IPA z の有声摩擦と s を比較する。
+
+[IPA t͡ɕ の破擦音](../examples/sdk/offline-singing/affricate-tch.md) を develop の 242dba087 で検証。check_affricate_tch.py で「つぁ」「ちゃ」の高域比84.67/55.85%、母音開始78000フレーム。未対応診断、短音、母音からの再開、差分ミックス、5言語混在例の両声部とミックスの一致、回帰試験3件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_affricate_tch.py を実行し、IPA ɕ と t͡ɕ、s を比較する。
+
+[IPA t͡s の破擦音](../examples/sdk/offline-singing/affricate-ts.md) を develop の a7e968123 で検証。check_affricate_ts.py で「かつ」の閉鎖と摩擦の実効値0/2701、母音開始78000フレーム。短音、未対応診断、明示的な ɯ → u 近似、母音からの再開、差分ミックス、「つきのこえ」の下声と回帰試験3件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_affricate_ts.py を実行し、IPA t͡ɕ と t͡s を比較する。
+
+[IPA t の破裂音](../examples/sdk/offline-singing/alveolar-t.md) を develop の 5e3f37876 で検証。check_alveolar_t.py で「かか」「かた」の破裂直後5 msの高域比22.83/80.36%、母音開始78000フレーム。短い子音、未対応診断、再開、差分ミックス、「きみのうた」の下声と回帰試験3件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_alveolar_t.py を実行し、IPA t͡s と t、s を比較する。
+
+[IPA kʲ の口蓋化](../examples/sdk/offline-singing/palatal-k.md) を develop の dfe74d9ee で検証。check_palatal_k.py で「かか」「かきゃ」の2音目の母音開始78000フレーム、安定部349.23 Hz。通常の k、シンガー切り替え、未対応診断、再開、差分ミックスと回帰試験2件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_palatal_k.py を実行し、IPA t と k の破裂音を比較する。
+
+[IPA k の閉鎖と破裂](../examples/sdk/offline-singing/velar-k.md) を develop の fc5459441 で検証。check_velar_k.py で「きみのこえ」の破裂位置22500/154464、母音開始24000/156000フレーム。母音からの再開、未対応診断、短い子音、下声と差分ミックスの一致、h・ɸ・鼻音回帰試験を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_velar_k.py を実行し、明示した口蓋化音 kʲ と k を比較する。
+
+[母音から鼻音への移行](../examples/sdk/offline-singing/nasal-closure.md) を develop の d1ff2de71 で検証。check_nasal_closure.py で声帯音源と出力の推定音程の最大差が e→n で9.77→5.24 Hz、a→m で31.31→1.25 Hz。10通りの接続、共有歌詞を編集した両声部の差分合成と全合成の一致、鼻音の回帰試験2件を確認。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_closure.py を実行し、IPA k の閉鎖・破裂・母音への移行を追加する。
+
+[鼻音から母音への共振の切り替え](../examples/sdk/offline-singing/nasal-blend.md) を develop の 7d29918bd で検証。check_nasal_blend.py で声帯周期と出力の推定音程の最大差が n→a で15.13→0.54 Hz、m→a で24.77→3.07 Hz。母音長を保って10通りの音量、下声、差分ミックスを確認。鼻音回帰試験2件が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_blend.py を実行し、母音から鼻音への移行を測定する。
+
+[先行鼻音の音程移行](../examples/sdk/offline-singing/nasal-slide.md) を develop の a39f9a737 で検証。check_nasal_slide.py で125 msの先行、90 msまでの上行・下行、鼻音からの再開、カーブ保護、下声と差分ミックスを確認。鼻音と母音間移行の回帰試験が通過。初回の100 msまでの下行判定は失敗。110 msで m の推定値が両版とも約387 Hzまで上がる。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_nasal_slide.py を再実行し、声帯周期と共振後の出力を比較する。
+
+[異なる母音間の音程移行](../examples/sdk/offline-singing/syllable-slide.md) を develop の a6d56d528 で検証。check_syllable_slide.py で「あおい」の上行と下行を各5地点で測定。中央の音のカーブによる両境界の保護、歌い直し、下声と差分ミックスの一致を確認。歌い直しとレガートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_syllable_slide.py を実行し、先行鼻音への音程移行を改善する。
+
+[母音の歌い直し](../examples/sdk/offline-singing/reattack.md) を develop の 8b6de7024 で検証。check_reattack.py で「ああ、あまい」の境界直後4 msが−8.28 dB。前24 ms・後32 msの範囲外、下声、伸ばし音、境界からの再開、差分ミックスの一致を確認。母音開始とレガートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_reattack.py を実行し、別の音節へ移るときの音程を滑らかにする。
+
+[母音の歌い出し](../examples/sdk/offline-singing/vowel-entry.md) を develop の 75dc52e05 で検証。check_vowel_entry.py で冒頭と125 ms空白後の最初の10 msが−16.29/−17.48 dB。25 ms空白後、子音のある例、下声と差分ミックスの一致を確認。語尾と強弱の回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vowel_entry.py を実行し、同じ母音を歌い直すときの明瞭度を改善する。
+
+[語尾の声と息](../examples/sdk/offline-singing/soft-ending.md) を develop の 6570711e5 で検証。check_soft_ending.py で3母音6区間の音程差0.58セント未満、音量差0.64 dB未満。75 msの母音、下声と差分ミックスの一致を確認。声帯音源と強弱の回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_soft_ending.py を実行し、休符直後の母音の立ち上がりを改善する。
+
+[歌唱の強弱と語尾](../examples/sdk/offline-singing/dynamics.md) を develop の a66e3a3f3 で検証。check_dynamics.py で「ふう、さむい」の最後の母音が終わる75〜35 ms前に−8.67 dB、5地点で音程差0.26セント未満。休符後のリセット、下声、差分ミックス、原点変更と既存WAVの一致を確認。両唇摩擦音、ビブラート、レガートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_dynamics.py を実行し、語尾の声帯波形と息の配分を調整する。
+
+[「ふ」の摩擦音](../examples/sdk/offline-singing/bilabial.md) を develop の 43add5755 で検証。check_bilabial.py で「ふふ」の母音からの再開、差分ミックス、明示的な ɯ → u 近似、二声の「ふう、さむい」の下声一致を確認。h、s、ビブラートの回帰試験が通過。未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_bilabial.py を実行し、winter.ostf で強弱と語尾を比較する。
+
+[IPA h から母音への移行](../examples/sdk/offline-singing/aspirate.md) を develop の ebed26b10 で検証。「はは」の母音開始2地点からの再合成、母音変更後の差分ミックスが全合成と一致。check_aspirate.py、ビブラート、鼻音、s の回帰試験が通過。「はな」の比較は未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_aspirate.py を再実行し、「ふ」の IPA ɸ を追加する。
+
+[長い母音のビブラート](../examples/sdk/offline-singing/vibrato.md) を develop の 1ad1c651f で検証。48 kHz「ねえ、なまえ」の最後の e で開始100〜230 msの差は最大0.24セント、490〜880 msは−22.32〜＋22.11セント。check_vibrato.py と鼻音・レガート・声帯音源・ピッチ指定の回帰試験が通過。差分と全合成のミックス一致。自然さは未試聴。次は sdk/python/src を PYTHONPATH に設定して python examples/sdk/offline-singing/check_vibrato.py を再実行し、IPA h から母音への移行を追加する。
+
+[鼻音 m と n の比較](../examples/sdk/offline-singing/nasal-n.md) を develop の 29a4e65be で検証。Windows で check_nasal_n.py と関連4件が通過。「まめ」「まね」の2音目は349.237、349.238 Hz。第5倍音と第3倍音の比は−22.33、＋15.70 dB。下声再利用・差分合成を確認。旧版の m とWAV一致。聴感・明瞭度・リアルタイムは未検証。次は長い母音の途中から緩やかに入るビブラートを検証する。
+
+[鼻音 m と前後の母音](../examples/sdk/offline-singing/nasal.md) を develop の 322cee4da で検証。Windows で check_nasal.py と関連4件が通過。「さあ前へ」の m は中央60 msで391.99 Hz。2種類の歌声、短い先行音、休符、再開と差分合成を確認。音量を合わせた比較用WAVを生成。聴感・明瞭度・リアルタイムは未検証。次は歯茎鼻音 n と m の音色を分け、母音への接続を検証する。
+
+[子音 s と母音の接続](../examples/sdk/offline-singing/sibilant.md) を develop の 6090b802e で検証。Windows で check_sibilant.py と関連4件が通過。「さ」「せ」の母音開始を保持し、子音の帯域分布、休符、母音先頭からの再合成と差分合成を確認。主旋律の実効音量をそろえた試聴例を生成。自然さ・明瞭度・リアルタイムは未検証。次は有声の鼻音 m と母音への接続を実装する。
+
+[自然な歌声の目標と母音の音程移行](../examples/sdk/offline-singing/legato.md) を develop の 138f45965 で検証。歌詞の聞き取りやすさ、音程、息遣い、強弱を試聴と測定で別々に評価する。Windows で check_legato.py と関連3件が通過。上行・下行の2境界を測定。指定カーブと差分合成を維持。主旋律の実効音量をそろえた試聴例を生成。聴感・言語精度・実機DAW・リアルタイムは未検証。次は子音 s から母音への接続を改善する。
+
+[声帯音源の比較](../examples/sdk/offline-singing/glottal.md) を develop の 32ca8f8a2 で検証。Windows で check_glottal.py と関連5件が通過。主旋律5母音の実効音量差が12.72から4.58 dBへ縮小。語尾の最後5 msのRMSが13340から1468へ低下。既定方式は旧版と同じWAV。聴感・言語精度・実機DAW・リアルタイムは未検証。次は明示されたピッチの指定を守りながら、同じ母音の音程のつながりを滑らかにする。
+
+[母音の急な減衰](../examples/sdk/offline-singing/vowel-gaps.md#levels) を develop の c6c97aac5 で検証。Windows で check_level_dips.py と関連3件が通過。24、30 dBの減衰を22.97、29.87 dBと測定。12 dBと緩やかなフェードは対象外。完全無音との重複なし。聴感、実機DAW、リアルタイムは未検証。次は5ミリ秒の測定枠からずれた区間の検出精度を検証する。
+
+[母音の無音区間](../examples/sdk/offline-singing/vowel-gaps.md) を develop の 41892d495 で検証。Windows で check_vowel_gaps.py と関連3件が通過。人工的な96、96、480フレームの無音を検出し、95フレームは除外。ノート境界をまたぐ1件を含む。音程推定2件を保留。微小音量、聴感、実機DAW・リアルタイムは未検証。次は微小音量と完全無音を分けて検証する。
+
+[音程判定の保留](../examples/sdk/offline-singing/compare-pitch.md#confidence) を develop の 331f4e047 で検証。Windows で check_pitch_confidence.py と関連2件が通過。目標純音8件を測定し、2倍・3倍の周波数16件と雑音2件は判定保留。未対応母音3イベントの6か所で音程差を省略。任意の雑音、歌唱品質、実機DAW、リアルタイムは未検証。次は持続母音内の短い音切れを検証する。
+
+[2エンジンの音程比較](../examples/sdk/offline-singing/compare-pitch.md) を develop の add9a96fe で検証。Windows で check_pitch_comparison.py と関連2件が通過。6か所の差は最大約0.38セント。開始位置の異なるWAVを照合し、Node.js の両声部は遅延補正後24,000フレーム目から発音。音質・多言語精度・実機DAW・リアルタイムは未検証。次は未対応母音と推定困難な波形の判定を追加検証する。
+
+[ピッチ区間と実測](../examples/sdk/offline-singing/pitch-plan.md) を develop の df33a1b45 で検証。Windows で check_pitch_plan.py と関連4件が通過。120から60 BPMに変わる36,000フレームで100セント。母音の6か所で目標との差が0.1 Hz未満。カーブ編集後も差分合成と全体合成が一致。実機DAW・言語品質・リアルタイムは未検証。次は異なる実装で同じカーブを測る。
+
+[複数ノートの母音再選択](../examples/sdk/offline-singing/melisma.md#reselect) を develop の e80bdb01d で検証。Windows で check_melisma_selection.py と関連5件が通過。3音は293.67、359.46、433.69 Hz、中央音の編集後は403.48 Hz。下声を再利用し、比較用全体合成とWAVが一致。実機DAW・発音品質・リアルタイムは未検証。次はノート内で変化するピッチカーブを検証する。
+
+[代替候補がない場合の診断](../examples/sdk/offline-singing/preflight.md#timing-recovery) を develop の 28b69cc90 で検証。Windows で check_timing_recovery.py と関連4件が通過。分割境界を36,000から39,000フレームへ移し、結合開始21,000を保持。6イベントの未解決時に停止し、設定後は差分・全体・CLIのWAVが一致。実機DAW、発音品質、リアルタイムは未検証。次は複数ノートにまたがる明示的な分割を検証する。
+
+[切り替え後の一括診断](../examples/sdk/offline-singing/selection.md#recovery) を develop の 9ba4af0d5 で検証。Windows で check_selection_routes.py と関連3件が通過。再利用1件、競合2件、未選択2件を一度に返し、再合成後に独立した診断と照合。全231,960フレームを確認。実機DAW・発音品質・リアルタイムは未検証。次は候補が空の歌詞と音素時刻の変更を組み合わせて確認する。
+
+[声部別エンジンの切り替え](../examples/sdk/offline-singing/selection.md) を develop の 5c7593f09 で検証。Windows で check_selection_routes.py と関連3件が通過。Python 主旋律を再利用し、Node.js のコーラスだけを合成。48 kHz の全231,960フレームを照合。保存選択の競合2件と追加診断2件を確認。実機DAW・言語品質・リアルタイムは未検証。次は新規の問題と選択の競合を一度に返す。
+
+[代替発音の適用](../examples/sdk/offline-singing/selection.md) を develop の ef79cc42c で検証。Windows で check_selection.py と関連6件が通過。2声部の3件の選択を5イベントに反映し、差分合成と全体合成のミックスがバイト単位で一致。古い選択は合成前に拒否。実機DAW・自然さ・一般的な言語対応・リアルタイム性能は未検証。次は声部ごとに異なるエンジンでの再照合を検証する。
+
+[全声部の事前診断](../examples/sdk/offline-singing/preflight.md) を develop の ac0948612 で検証。Windows で check_preflight.py と関連7件が通過。二声の3歌詞単位・5音素イベントを一括報告。厳格モードは終了コード2、合成要求0件。明示した代替候補と近似規則のミックスが一致。実DAWと自然さは未評価。次はスコアやエンジンの変更後に古い選択結果を拒否する処理を検証する。
+
+[声部別の発音設定](../examples/sdk/offline-singing/voice-choices.md) を develop の 8d3876a55 で検証。Windows で check_voice_choices.py と関連5件が通過。5言語のタグを含む二声で主旋律の歌手だけを変更し、下声のPCMと選択結果を保持。下声のみの発音変更は全体再合成と一致。自然さと言語ごとの精度は未評価。次は複数声部に未解決の候補がある場合の一括診断を検証する。
+
+[歌手別の発音候補](../examples/sdk/offline-singing/ranked.md) を develop の 120b4be9f で検証。Windows で check_ranked.py と関連6件が通過。同じスコアから Extended は s ɯ、Compact は s u を選択。後続母音は共に349.23 Hz。歌手を戻すとミックスが一致し、母音だけの変更では先行子音を保持。多言語全般の精度と自然さは未評価。次は混在歌詞で声部ごとに候補順を変えて検証する。
+
+[先行子音の後の母音の立ち上がり](../examples/sdk/offline-singing/onset.md) を develop の 53f9f5496 で検証。Windows で check_onset.py と関連5件が通過。3種類の長さの s で子音波形を保持。後続母音は349.23 Hz。78000フレームからの再開結果が一括合成と一致。自然さや他の子音は未評価。次はシンガーと後続母音を切り替え、子音前後の処理を併用して比較する。
+
+[母音から先行子音への接続](../examples/sdk/offline-singing/join.md) を develop の d52d8f785 で検証。Windows で check_join.py と関連4件が通過。「さす」の主旋律で境界の振幅差が135から10に低下。子音中央の2000サンプルは一致し、母音の音高466.16 Hzを維持。自然さと他の子音は未評価。次は s の長さを変え、後続母音への接続を測定する。
+
+[語尾の音高](../examples/sdk/offline-singing/coda.md) を develop の 728ec9181 で検証。Windows で check_coda.py と関連6件が通過。ノート終端を越えた母音で主旋律466.16 Hz、下声369.99 Hzを実測。語尾の s はPythonで6000フレームの発音区間を確認し、Nodeでは未対応診断と無音を確認。自然さと実時間動作は未評価。次は後続ノートの先行子音への接続を検証する。
+
+[声部別の終端と余韻](../examples/sdk/offline-singing/voice-ends.md) を develop の faf60e951 で検証。Windows で check_voice_ends.py と関連5件が通過。四声の余韻を残し、1拍長い五声目だけを追加合成。全186480フレームが計算値と一致。別の試験では下声の余韻のみが残る最後の230フレームを確認。実DAWと実時間処理は未検証。次は最終ノートを越える音素のPCMを検証する。
+
+[WAV開始位置の固定](../examples/sdk/offline-singing/origin.md) を develop の e026b9a4b で検証。Windows で check_origin.py と関連5件が通過。四声目の先行子音で自動開始が21000から18000フレームへ移動。18000に固定すると追加時の合成は1件、削除時は0件。四声の全138960フレームが一括合成と一致。実DAWと実時間動作は未検証。次は後から終わる声部を加え、共通終端と余韻を検証する。
+
+[三声の並べ替え](../examples/sdk/offline-singing/trio.md) を develop の f58e52c2e で検証。Windows で check_trio.py と関連5件が通過。声部IDで照合し、追加した中声だけを合成。順序反転では合成要求0件。下声のエンジン切替と中声の差分編集がそれぞれ全体再合成と一致。4声以上と実DAWは未検証。次は声部追加で共通のPCM開始位置が動く場合を検証する。
+
+[二声の同期とミックス](../examples/sdk/offline-singing/held-duet.md) を develop の f7bc32d03 で検証。Windows で check_duet.py と関連4件が通過。主旋律3音と下声2音を別エンジンで合成し、余韻を含む135960サンプルが計算値と一致。下声の差分編集も全体再合成と一致。実DAWと実時間動作は未検証。次は3声とルーティング順の変更を検証する。
+
+[歌手切替と持続母音](../examples/sdk/offline-singing/switch.md) を develop の d022beb01 で検証。Windows で check_switch.py と関連5件が通過。5言語のタグを含む2声で主旋律の3音に同じ発音を選択。下声を再利用し、歌手を戻すと両WAVが元と一致。自然さと実時間処理は未評価。次は両声部の母音を同時に展開して確認する。
+
+[長い母音の展開](../examples/sdk/offline-singing/sustain.md) を develop の 78d73d4c8 で検証。Windows で check_sustain.py と既存9件が通過。120→60 BPM、先行子音62.5 ms、3音の母音を含む2声で、各エンジンのWAVがノート別入力と一致。自然さと実時間処理は未評価。次は明示したIPA候補と歌手切替の併用を検証する。
+
+[メリスマ](../examples/sdk/offline-singing/melisma.md) を develop の 3def8e1f9 で確認。Windows で check_melisma.py、check_timing.py、check_choices.py、check_mapping.py と厳格合成を実行。上声3音の実測は293.67、359.46、433.69 Hz。同音高の3音は単音のWAVに一致。自然さ・他社製品・実時間は未検証。次は1件の母音イベントが複数音符にまたがる場合の明示的な対応を検討する。
+
+[音素の分割と統合](../examples/sdk/offline-singing/timing.md) を develop の 415018cf8 で確認。Windows で check_timing.py、既存の7試験、厳格合成とWAV比較を実行。2つの子音は各3,000フレーム。テンポ変更をまたぐ分割、先行子音を含む統合、元のミックスへの復帰を確認。自動配分・複数音符・聴感・実製品・実時間は未検証。次は複数音符にまたがる発音のノート対応を調べる。
+
+[声部別の発音選択](../examples/sdk/offline-singing/choices.md) を develop の 2e6eeead7 で確認。Windows で check_choices.py、既存の6試験、CLI事前確認と厳格合成を実行。上声のみ部分合成し、下声を再利用。両WAVが一括合成と一致し、選択解除で元のミックスに復帰。自動読み・声調・自然さ・外部製品・実時間は未検証。次は音素数が異なる候補に発音時刻を明示する方法を検討する。
+
+[シンガー切り替えと音素変換](../examples/sdk/offline-singing/mapping.md) を develop の fed0565bf で確認。Windows で check_mapping.py、既存の5試験、--inspect と --strict --ipa-map を実行。5言語タグの明示IPAを2声で処理し、各4音素を近似。切り戻し後のミックスはバイト一致。読み推定・声調・聴感・他社製品・実時間は未検証。次は複数の言語候補を明示選択する例を検討する。
+
+[母音の先読み](../examples/sdk/offline-singing/lookahead.md) を develop の 76d655669 で確認。Windows で check_lookahead.py と既存の4試験および --strict --reuse を実行。2編集・4 WAVと保存状態が一括合成に一致し、照合区間の1バイトの差を拒否。自然さ・他言語・実製品・実時間は未検証。次は声の切替時の明示的な音素対応を検証する。
+
+[状態を引き継ぐ歌声合成](../examples/sdk/offline-singing/continuous.md) を develop の 0cc3ca11f で確認。Windows で check_continuous.py、check_range.py、check_negotiation.py、check.py、--strict --reuse を実行。連続3編集、6 WAVと保存状態が一括合成と一致。実製品、聴感、多言語、実時間は未検証。次は先読みを伴う状態の扱いを検証する。
+
+[歌声の部分合成](../examples/sdk/offline-singing/range.md) を develop の dcde75578 で確認。Windows の Python と Node.js の検査音で5編集・10 WAVが一括処理とバイト一致。check_range.py、check_negotiation.py、check.py と --reuse を実行。改変PCMを拒否。実製品・歌唱品質・実時間・処理時間短縮は未検証。次は音素間で状態を保持するエンジンの引き継ぎを調べる。
+
+[歌声合成の能力照会と遅延補正](../examples/sdk/offline-singing/negotiation.md) を develop の e0c75f71e で確認。Windows の Python と Node.js を声部別に接続し、先読み64、模擬遅延256、余韻960フレームで両母音が24,000に整列。check_negotiation.py と check.py、照会・厳格モードの例を実行。実機・聴感・多言語・実時間は未検証。次は部分合成で前後の音素を確認する。
+
+[オフライン歌声接続例](../examples/sdk/offline-singing/README.md) を Windows で検証。Python と Node.js の2系統で先行子音、テンポ変更、2声のPCM配置と音高変化を確認。検査音を使用し、歌唱品質・多言語の読み・実時間処理は未評価。次は遅延補正を検証する。
+
+
+
+多小节休止符建议会保留已保存的分组边界。两个 SDK 在 Windows 上各通过了 39 项记谱测试，并复现了六小节示例。
 
 使用同一组八个文件验证了已发布的 OSTF 6.0.0 和开发中的 D6-113。通过已发布的 SDK 1.1.25 和开发版重新打开，确认保留了两个声部、八个小节、拍号变化和反复后的发音位置。开发版保留旧扩展，支持显式迁移并报告显示损失。
 
@@ -481,8 +1170,6 @@ Windows VST3 参考宿主在新进程中重新打开了 48 kHz 单声道和 44.1
 跟踪现在按相同回调边界记录左右声道输出。在 48 kHz 设备播放中，REAPER 和 Transit 从起点开始的 32,765 帧在两个声道上都与参考 PCM 逐字节一致。处理主体最大耗时分别为 4.4 和 3.7 微秒。44.1 kHz 软件播放共有的 28,669 帧也在两个声道上一致。含 49 个文件的 ZIP 移至另一目录后复现了结果，并拒绝右声道 PCM 被修改、截短或缺少设备记录的情况。本次采集点为插件输出，尚未验证物理输出和 DAW 整体时限。
 
 在 48 kHz 下比较了同一次播放中的 VST3 输出和 WASAPI 进程回环。Transit 的 32,765 帧双声道样本值一致，右声道字节差异仅涉及零的符号。REAPER 主输出的左右样本值与 VST3 输出一致，但此前的进程回环信号少了 928 帧，而同时采集主输出的复测符合前 512 帧线性增益模型。两次比较区间均无数据包异常标志。将含 45 个文件的 ZIP 解压到另一位置后复现了结果。严格比较未通过 REAPER 的结果，修改进程 ID 或采集就绪时间的记录也被拒绝。
-
-[全部记录](PROGRESS.md) · 3501–3532
 
 <a id="2026-12-18-sdk-1126を正式公開"></a>
 ## 2026-12-18 正式发布 SDK 1.1.26

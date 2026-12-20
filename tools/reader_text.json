@@ -1,4 +1,682 @@
 {
+  "1 ブロックごとの正確な CPU 時間と OS 待ち時間の分布は未取得": {
+    "ja": "1 ブロックごとの正確な CPU 時間と OS 待ち時間の分布は未取得",
+    "en": "Per-block CPU and scheduler delay distributions remain unmeasured.",
+    "es": "Faltan distribuciones por bloque de CPU y espera.",
+    "zh": "尚未测得各块的 CPU 和调度等待分布。"
+  },
+  "2026-12-18、独立開発リポジトリの DSP 基準コミット 0ccdf7d。旧版の測定記録です。現行の出力キュー補充と測定は": {
+    "ja": "2026-12-18、独立開発リポジトリの DSP 基準コミット 0ccdf7d。旧版の測定記録です。現行の出力キュー補充と測定は",
+    "en": "2026-12-18 · DSP 0ccdf7d. Historical measurements. For current queue refill results see",
+    "es": "2026-12-18 · DSP 0ccdf7d. Mediciones anteriores. Véanse los resultados de recarga actuales en",
+    "zh": "2026-12-18 · DSP 0ccdf7d 的历史测量。当前队列补充结果见"
+  },
+  "2026-12-20 · develop · Keys 0.25.0-rc.1 配布候補検証": {
+    "ja": "2026-12-20 · develop · Keys 0.25.0-rc.1 配布候補検証",
+    "en": "2026-12-20 · develop · Keys 0.25.0-rc.1 candidate checks",
+    "es": "2026-12-20 · develop · Pruebas de Keys 0.25.0-rc.1",
+    "zh": "2026-12-20 · develop · Keys 0.25.0-rc.1 候选验证"
+  },
+  "2026-12-20、Windows 11 x64 22621.4317、Intel Core i5-6600、Visual Studio 2022 x64 /O2。今回の指標は実行待ちを含む経過時間。CPU 占有時間や市販 DAW 対応の証拠には使えません。": {
+    "ja": "2026-12-20、Windows 11 x64 22621.4317、Intel Core i5-6600、Visual Studio 2022 x64 /O2。今回の指標は実行待ちを含む経過時間。CPU 占有時間や市販 DAW 対応の証拠には使えません。",
+    "en": "2026-12-20 · Windows 11 x64 22621.4317 · Intel Core i5-6600 · Visual Studio 2022 x64 /O2. Elapsed time includes scheduling delays. CPU occupancy and DAW support were not tested.",
+    "es": "2026-12-20 · Windows 11 x64 22621.4317 · Intel Core i5-6600 · Visual Studio 2022 x64 /O2. El tiempo incluye esperas. No se midió la ocupación de CPU ni la compatibilidad con DAW.",
+    "zh": "2026-12-20 · Windows 11 x64 22621.4317 · Intel Core i5-6600 · Visual Studio 2022 x64 /O2。耗时含等待，不能据此推断 CPU 占用或 DAW 兼容性。"
+  },
+  "32 音": {
+    "ja": "32 音",
+    "en": "32 voices",
+    "es": "32 voces",
+    "zh": "32 声"
+  },
+  "32 音時の中央値は約 59% 短縮しました。8 音では高速版の p99 と超過数が増えました。通常版、高速版を順に 1 回ずつ実行した結果で、OS の負荷を固定していません。どちらも期限内の動作保証はありません。": {
+    "ja": "32 音時の中央値は約 59% 短縮しました。8 音では高速版の p99 と超過数が増えました。通常版、高速版を順に 1 回ずつ実行した結果で、OS の負荷を固定していません。どちらも期限内の動作保証はありません。",
+    "en": "Median time fell about 59% at 32 voices. At eight voices the fast path increased p99 and misses. No real-time guarantee.",
+    "es": "Con 32 voces la mediana bajó un 59 %. Con ocho subieron el p99 y los retrasos. Sin garantía de tiempo real.",
+    "zh": "32 声时中位耗时降低约 59%。8 声时快速模式的 p99 和超时次数增加。不保证实时性。"
+  },
+  "8 音": {
+    "ja": "8 音",
+    "en": "8 voices",
+    "es": "8 voces",
+    "zh": "8 声"
+  },
+  "8 音と 32 音で停止中の無音と再開後の先頭ブロック一致を確認。32 音で再利用オフなら再打鍵を拒否して無音、オンなら成功。": {
+    "ja": "8 音と 32 音で停止中の無音と再開後の先頭ブロック一致を確認。32 音で再利用オフなら再打鍵を拒否して無音、オンなら成功。",
+    "en": "Both loads stopped silently and restarted identically. At 32 voices retrigger succeeded only with reuse enabled.",
+    "es": "Ambas cargas se detuvieron en silencio y reiniciaron igual. Con 32 voces fue necesario reutilizar voces para repetir notas.",
+    "zh": "两种负载均在停止时静音，重启首块一致。32 声时须启用复用才能重新触发。"
+  },
+  "A host can review one monophonic page with any local or external recognizer and stage a new Core 6.0.0 score. This source-tree Python CLI has no PDF parser dependency. No installed SDK declarations or format versions change. The host selects the engine and passes original PDF bytes plus the request object separately. No engine code is loaded by the bridge. Keep the source bytes, raw result, corrections and approval together outside Core.": {
+    "en": "A host can review one monophonic page with any local or external recognizer and stage a new Core 6.0.0 score. This source-tree Python CLI has no PDF parser dependency. No installed SDK declarations or format versions change. The host selects the engine and passes original PDF bytes plus the request object separately. No engine code is loaded by the bridge. Keep the source bytes, raw result, corrections and approval together outside Core.",
+    "ja": "ホストは認識エンジンと原本を別に管理し、単旋律1ページを確認して Core 6.0.0 の候補を作ります。Python CLI に PDF 解析器は不要です。原本、結果、修正、承認は Core 外に保持します。SDK 宣言と形式の変更はありません。",
+    "es": "El host revisa una página monofónica y prepara Core 6.0.0. La CLI Python no carga motores ni necesita un lector PDF. Entrega al motor el PDF y la solicitud por separado. Conserva original, resultado, correcciones y aprobación fuera de Core. No cambia la API instalada.",
+    "zh": "宿主使用独立识别引擎审查单声部单页，生成 Core 6.0.0 候选。Python CLI 不载入引擎，也无需解析 PDF。原始 PDF 和请求分开提交，原件、结果、更正和批准保存在 Core 外。已安装接口不变。"
+  },
+  "C++ のホストから設定して連続処理できた。Windows の共有出力でもブロックを供給できた。期限超過が残り、安定したリアルタイム再生を保証できる組み合わせは今回なし。市販 DAW 内のプラグイン読み込み、ASIO、他 OS、長時間運転、聴感は未確認。GM・GM2 の音色は追加していない。": {
+    "ja": "C++ のホストから設定して連続処理できた。Windows の共有出力でもブロックを供給できた。期限超過が残り、安定したリアルタイム再生を保証できる組み合わせは今回なし。市販 DAW 内のプラグイン読み込み、ASIO、他 OS、長時間運転、聴感は未確認。GM・GM2 の音色は追加していない。",
+    "en": "The C++ consumer and shared Windows output ran continuously with deadline misses. DAWs, ASIO, other OSes, long runs and listening remain untested. No GM/GM2 sounds.",
+    "es": "El host C++ y la salida compartida funcionaron con retrasos. Sin pruebas de DAW, ASIO, otros sistemas, uso prolongado ni escucha. Sin sonidos GM/GM2.",
+    "zh": "C++ 宿主和 Windows 共享输出可连续运行，但有超时。未测试 DAW、ASIO、其他系统、长时间运行或听感。没有 GM/GM2 音色。"
+  },
+  "CPU µs/回": {
+    "ja": "CPU µs/回",
+    "en": "CPU µs/call",
+    "es": "CPU µs/llamada",
+    "zh": "CPU 微秒/次"
+  },
+  "CPU 実行時間とスケジューリングの切り分け": {
+    "ja": "CPU 実行時間とスケジューリングの切り分け",
+    "en": "CPU time and scheduling",
+    "es": "Tiempo de CPU y planificación",
+    "zh": "CPU 时间与调度"
+  },
+  "Example request for study.pdf": {
+    "en": "Example request for study.pdf",
+    "ja": "study.pdf の要求例",
+    "es": "Solicitud para study.pdf",
+    "zh": "study.pdf 请求示例"
+  },
+  "FIXES maps existing IDs to complete events of the same shape. Use {} if unneeded. A reviewer may supply a new interpretation. Example for a missed F and a disputed sharp follows.": {
+    "en": "FIXES maps existing IDs to complete events of the same shape. Use {} if unneeded. A reviewer may supply a new interpretation. Example for a missed F and a disputed sharp follows.",
+    "ja": "FIXES は既存 ID を完全な修正イベントに対応させます。不要なら {}。確認者は別の解釈も指定できます。下は未読の F と臨時記号の修正例です。",
+    "es": "FIXES asocia ID existentes a eventos completos. Usa {} si no hay cambios. El revisor puede aportar otra interpretación. Ejemplo con un fa omitido y un sostenido dudoso.",
+    "zh": "FIXES 将已有 ID 映射到完整修正事件。无需更正时用 {}。确认者可另作解释。示例修正漏读的 F 和有争议的升号。"
+  },
+  "Instrument DSP Keys C++ headers, example setup, programs and tests": {
+    "en": "Instrument DSP Keys C++ headers, example setup, programs and tests",
+    "ja": "Instrument DSP Keys の C++ ヘッダー、設定例、プログラムと試験",
+    "es": "Cabeceras C++, configuración, programas y pruebas de Instrument DSP Keys",
+    "zh": "Instrument DSP Keys 的 C++ 头文件、设置示例、程序和测试"
+  },
+  "Keys 0.24.0-dev の連続再生とホスト組み込み": {
+    "ja": "Keys 0.24.0-dev の連続再生とホスト組み込み",
+    "en": "Keys 0.24.0-dev continuous playback and host integration",
+    "es": "Reproducción continua e integración de Keys 0.24.0-dev",
+    "zh": "Keys 0.24.0-dev 连续播放与宿主集成"
+  },
+  "Keys 0.25.0-rc.1 · 2 パートの連続再生": {
+    "ja": "Keys 0.25.0-rc.1 · 2 パートの連続再生",
+    "en": "Keys 0.25.0-rc.1 · Two-part playback",
+    "es": "Keys 0.25.0-rc.1 · Reproducción a dos partes",
+    "zh": "Keys 0.25.0-rc.1 · 双声部播放"
+  },
+  "Keys 0.25.0-rc.1 · Play a two-part keyboard arrangement": {
+    "en": "Keys 0.25.0-rc.1 · Play a two-part keyboard arrangement",
+    "ja": "Keys 0.25.0-rc.1 · 2パートの鍵盤演奏",
+    "es": "Keys 0.25.0-rc.1 · Teclado a dos partes",
+    "zh": "Keys 0.25.0-rc.1 · 双声部键盘演奏"
+  },
+  "MIT, see": {
+    "en": "MIT, see",
+    "ja": "MIT、参照先",
+    "es": "MIT, véase",
+    "zh": "MIT，见"
+  },
+  "OS ビルド": {
+    "ja": "OS ビルド",
+    "en": "OS build",
+    "es": "Compilación del sistema",
+    "zh": "系统版本"
+  },
+  "Output uses PPQ 480 and a default 120 BPM. Core note IDs equal cell IDs. Reviewed rests consume time without attacks. The report retains spelling and explicit rests. The Core file omits print layout, recognition evidence and Notation. No existing score is edited. No automatic conversion of other rhythms, pickup bars, polyphony, repeat signs or additional pages. Use a different negotiated profile for those cases.": {
+    "en": "Output uses PPQ 480 and a default 120 BPM. Core note IDs equal cell IDs. Reviewed rests consume time without attacks. The report retains spelling and explicit rests. The Core file omits print layout, recognition evidence and Notation. No existing score is edited. No automatic conversion of other rhythms, pickup bars, polyphony, repeat signs or additional pages. Use a different negotiated profile for those cases.",
+    "ja": "PPQ 480、既定120 BPM。音符 ID はセル ID と同じで、休符は時間だけを進めます。綴りと休符は報告に残し、印刷配置・認識証跡・Notation は Core に含めません。元のスコアは変更しません。他のリズム、弱起、多声、反復、複数ページは別プロファイルが必要です。",
+    "es": "PPQ 480 y 120 BPM por defecto. El ID de nota corresponde a la celda. Los silencios avanzan sin ataque. El informe conserva escritura y silencios. Core omite diseño, pruebas y Notation. No se edita el original. Otros ritmos, anacrusas, polifonía, repeticiones y más páginas requieren otro perfil.",
+    "zh": "PPQ 480，默认 120 BPM。音符 ID 对应单元格，休止只推进时间。报告保留音名与休止，Core 不含排版、识别证据或 Notation。原文件不变。其他节奏、弱起、多声、反复和多页需另用配置。"
+  },
+  "RESULT contains request (exact echo), engine and version (each 1–96 ASCII letters, digits or . _ : -), and cells (array). One cell per quarter in 4/4, sorted m1b1 through m1b4, m2b1 and so on. A missing, repeated, reordered or extra beat is invalid. Each ID fixes both onset and duration. One example cell follows.": {
+    "en": "RESULT contains request (exact echo), engine and version (each 1–96 ASCII letters, digits or . _ : -), and cells (array). One cell per quarter in 4/4, sorted m1b1 through m1b4, m2b1 and so on. A missing, repeated, reordered or extra beat is invalid. Each ID fixes both onset and duration. One example cell follows.",
+    "ja": "RESULT は要求の完全な複製 request、engine と version（各1～96文字、英数字と . _ : -）、cells 配列です。4/4 の各拍に1セル、m1b1～m1b4、m2b1 の順で、欠落・重複・順序違い・余分な拍は拒否します。ID は発音位置と長さを決めます。",
+    "es": "RESULT contiene request idéntico, engine y version (1–96 caracteres ASCII alfanuméricos o . _ : -) y cells. Una celda por negra en 4/4 en orden m1b1 a m1b4, m2b1 y siguientes. Se rechazan omisiones, duplicados, desorden o pulsos extra. El ID fija inicio y duración.",
+    "zh": "RESULT 含原样 request、engine 和 version（各 1–96 个 ASCII 字母数字或 . _ : -）及 cells。4/4 每拍一格，从 m1b1 到 m1b4，再到 m2b1。拒绝遗漏、重复、乱序或多余拍。ID 确定起点和时长。"
+  },
+  "Review PDF recognition before staging Core": {
+    "en": "Review PDF recognition before staging Core",
+    "ja": "Core 候補の作成前に PDF 認識を確認",
+    "es": "Revisar el PDF antes de preparar Core",
+    "zh": "生成 Core 候选前审查 PDF 识别"
+  },
+  "Run Python on": {
+    "en": "Run Python on",
+    "ja": "Python で実行するファイル",
+    "es": "Ejecuta Python con",
+    "zh": "使用 Python 运行"
+  },
+  "SDK 1.1.27 統合候補": {
+    "ja": "SDK 1.1.27 統合候補",
+    "en": "SDK 1.1.27 integrated candidate",
+    "es": "Candidato integrado SDK 1.1.27",
+    "zh": "SDK 1.1.27 集成候选版"
+  },
+  "Score recognition · experimental JSON interface 0.1": {
+    "en": "Score recognition · experimental JSON interface 0.1",
+    "ja": "楽譜認識 · 実験用 JSON インターフェース 0.1",
+    "es": "Reconocimiento de partituras · Interfaz JSON experimental 0.1",
+    "zh": "乐谱识别 · 实验性 JSON 接口 0.1"
+  },
+  "Standalone C++17 source": {
+    "en": "Standalone C++17 source",
+    "ja": "独立した C++17 ソース",
+    "es": "Código C++17 independiente",
+    "zh": "独立 C++17 源码"
+  },
+  "Two PDF readers and verification": {
+    "en": "Two PDF readers and verification",
+    "ja": "2種類の PDF リーダーと検証",
+    "es": "Dos lectores de PDF y pruebas",
+    "zh": "两种 PDF 读取器及验证"
+  },
+  "Visual Studio 2022 x64 開発者コマンドプロンプトで実行。最後のコマンドだけ既定の出力デバイスを共有モードで使用する。": {
+    "ja": "Visual Studio 2022 x64 開発者コマンドプロンプトで実行。最後のコマンドだけ既定の出力デバイスを共有モードで使用する。",
+    "en": "Use the Visual Studio 2022 x64 developer prompt. Only the last command opens the shared default output.",
+    "es": "Usa la consola de Visual Studio 2022 x64. Solo el último comando abre la salida compartida predeterminada.",
+    "zh": "使用 Visual Studio 2022 x64 开发人员命令提示符。仅最后一条命令打开默认共享输出。"
+  },
+  "WASAPI の計測": {
+    "ja": "WASAPI の計測",
+    "en": "WASAPI measurements",
+    "es": "Mediciones WASAPI",
+    "zh": "WASAPI 测量"
+  },
+  "Windows 22621.4317・48 kHz・480 フレーム": {
+    "ja": "Windows 22621.4317・48 kHz・480 フレーム",
+    "en": "Windows 22621.4317 · 48 kHz · 480 frames",
+    "es": "Windows 22621.4317 · 48 kHz · 480 muestras por canal",
+    "zh": "Windows 22621.4317 · 48 kHz · 480 帧"
+  },
+  "Windows evidence": {
+    "en": "Windows evidence",
+    "ja": "Windows の検証結果",
+    "es": "Pruebas en Windows",
+    "zh": "Windows 验证"
+  },
+  "Windows の音声エンジンを使った連続再生": {
+    "ja": "Windows の音声エンジンを使った連続再生",
+    "en": "Continuous Windows audio playback",
+    "es": "Reproducción continua en Windows",
+    "zh": "Windows 音频连续播放"
+  },
+  "Windows 共有出力での結果": {
+    "ja": "Windows 共有出力での結果",
+    "en": "Windows shared output results",
+    "es": "Resultados de salida compartida en Windows",
+    "zh": "Windows 共享输出结果"
+  },
+  "Wire contract": {
+    "en": "Wire contract",
+    "ja": "通信仕様",
+    "es": "Contrato de intercambio",
+    "zh": "传输约定"
+  },
+  "adds optional INSTRUMENT_KEYS_FAST_SINE and a": {
+    "en": "adds optional INSTRUMENT_KEYS_FAST_SINE and a",
+    "ja": "では INSTRUMENT_KEYS_FAST_SINE と次の例を追加しました。",
+    "es": "añade INSTRUMENT_KEYS_FAST_SINE opcional y un",
+    "zh": "新增可选 INSTRUMENT_KEYS_FAST_SINE 及"
+  },
+  "box gives left, top, right, bottom in [0,1] relative to the visible rotated page, origin top left, positive width and height. Use the expected region even for unread beats. Confidence is a finite engine-local number in [0,1], never automatic approval.": {
+    "en": "box gives left, top, right, bottom in [0,1] relative to the visible rotated page, origin top left, positive width and height. Use the expected region even for unread beats. Confidence is a finite engine-local number in [0,1], never automatic approval.",
+    "ja": "box は回転後のページ左上を原点に左、上、右、下を [0,1] で指定します。幅・高さは正で、未読でも領域は必要です。confidence は [0,1] の有限値で、自動承認には使いません。",
+    "es": "box indica izquierda, arriba, derecha y abajo en [0,1] desde la esquina superior izquierda tras girar la página. Ancho y alto positivos incluso sin lectura. confidence es finito en [0,1] y no aprueba automáticamente.",
+    "zh": "box 为旋转后从左上角起算的左、上、右、下坐标，范围 [0,1]，宽高为正。漏读也需给出区域。confidence 为 [0,1] 有限值，不能自动批准。"
+  },
+  "checks the echoed request, provenance and all cells. Returns unresolved IDs in written order. Structural success can include unread beats.": {
+    "en": "checks the echoed request, provenance and all cells. Returns unresolved IDs in written order. Structural success can include unread beats.",
+    "ja": "は要求、来歴、全セルを検査し、未確定 ID を記載順に返します。形式検査の成功後も未読拍が残る場合があります。",
+    "es": "verifica solicitud, procedencia y celdas. Devuelve ID pendientes en orden. Una estructura válida puede tener pulsos sin leer.",
+    "zh": "核对请求、来源和所有单元，按顺序返回待确认 ID。结构有效仍可有漏读拍。"
+  },
+  "choices holds 0–8 distinct hypotheses. Empty means unread. Multiple means unresolved. One is a proposal. A rest is exactly {\"kind\":\"rest\"}. A note uses uppercase A–G, integer octave 0–8 (C4 = MIDI 60), accidental none, sharp, flat or natural. No key signature or transposition. An explicit sign replaces the alteration for that step and octave until the next bar or another sign. None inherits. A rest does not clear the state.": {
+    "en": "choices holds 0–8 distinct hypotheses. Empty means unread. Multiple means unresolved. One is a proposal. A rest is exactly {\"kind\":\"rest\"}. A note uses uppercase A–G, integer octave 0–8 (C4 = MIDI 60), accidental none, sharp, flat or natural. No key signature or transposition. An explicit sign replaces the alteration for that step and octave until the next bar or another sign. None inherits. A rest does not clear the state.",
+    "ja": "choices は異なる候補0～8件で、空は未読、複数は未解決、1件も提案です。休符は {\"kind\":\"rest\"}。音符は A～G、オクターブ0～8、臨時記号 none、sharp、flat、natural。調号・移調は扱いません。記号は同じ音名とオクターブに小節内で継承され、休符で消えません。",
+    "es": "choices admite de 0 a 8 hipótesis distintas. Cero indica falta de lectura, varias indican duda y una es propuesta. Silencio {\"kind\":\"rest\"}. Notas A–G, octava 0–8, accidental none, sharp, flat o natural. Sin armadura ni transposición. La alteración rige en la misma nota y octava hasta otra señal o compás, incluso tras silencios.",
+    "zh": "choices 含 0–8 个不同候选。空为漏读，多个为未确定，单个仍是提议。休止为 {\"kind\":\"rest\"}。音符用 A–G、八度 0–8，变音为 none、sharp、flat、natural。无调号或移调。同音名同八度的临时记号延续至下一记号或小节，休止不清除。"
+  },
+  "covers 12 continuous render comparisons and muted WASAPI shared output. Deadline misses remain. No DAW or other OS qualification. The SDK export surface and format diagrams are unchanged because the switch only changes internal oscillator arithmetic.": {
+    "en": "covers 12 continuous render comparisons and muted WASAPI shared output. Deadline misses remain. No DAW or other OS qualification. The SDK export surface and format diagrams are unchanged because the switch only changes internal oscillator arithmetic.",
+    "ja": "は連続再生12条件と消音 WASAPI 共有出力で確認。期限超過が残り、他 OS・DAW は未確認。内部発振器だけの変更で既存 API と図は同じです。",
+    "es": "cubre 12 comparaciones y WASAPI compartido en silencio. Persisten retrasos. Sin pruebas de DAW u otros sistemas. API y diagramas sin cambios.",
+    "zh": "覆盖 12 项连续播放比较及静音 WASAPI 共享输出。仍有超时，未验证其他系统或 DAW。接口和图示不变。"
+  },
+  "emits the exact request below. PDF must start with %PDF- and fit 16 MiB. BARS is the host-confirmed number of complete measures on page 1, integer 1–16. Only page 1 is in scope. The bridge checks identity and the header. The engine must check PDF validity, page availability and supported musical layout and refuse incompatible input. Never round subdivisions into beats.": {
+    "en": "emits the exact request below. PDF must start with %PDF- and fit 16 MiB. BARS is the host-confirmed number of complete measures on page 1, integer 1–16. Only page 1 is in scope. The bridge checks identity and the header. The engine must check PDF validity, page availability and supported musical layout and refuse incompatible input. Never round subdivisions into beats.",
+    "ja": "は次の要求を出力します。PDF は %PDF- で始まる16 MiB以内のファイル。BARS は確認済みの第1ページの完全小節数1～16。ヘッダーと同一性はブリッジ、妥当性と配置はエンジンが確認します。細分を拍に丸めません。",
+    "es": "emite la solicitud siguiente. PDF empieza por %PDF- y no supera 16 MiB. BARS indica 1–16 compases completos confirmados de la primera página. El puente verifica cabecera e identidad y el motor valida página y diseño. No redondear subdivisiones.",
+    "zh": "生成以下请求。PDF 以 %PDF- 开始，最大 16 MiB。BARS 是确认的首页完整小节数 1–16。桥接器核对头部和身份，引擎核验文件、页和布局。不得把细分四舍五入为整拍。"
+  },
+  "minimal host example": {
+    "en": "minimal host example",
+    "ja": "最小ホスト例",
+    "es": "ejemplo mínimo de host",
+    "zh": "最小宿主示例"
+  },
+  "recomputes pitch and timing after corrections. Returns a review object with original cells, effective events, correction flags, engine, request, result and candidate SHA-256, tempo default and omissions. Any remaining ambiguity stops preview. Show this report to the reviewer.": {
+    "en": "recomputes pitch and timing after corrections. Returns a review object with original cells, effective events, correction flags, engine, request, result and candidate SHA-256, tempo default and omissions. Any remaining ambiguity stops preview. Show this report to the reviewer.",
+    "ja": "は修正後の音高と時刻を再計算し、元セル、確定イベント、修正、エンジン、要求、結果、候補の SHA-256、テンポと省略内容を返します。未解決なら停止します。",
+    "es": "recalcula tono y tiempo y devuelve celdas, eventos, cambios, motor, hashes de solicitud, resultado y candidato, tempo y omisiones. Las dudas bloquean la vista previa.",
+    "zh": "更正后重算音高和时间，返回原始单元、事件、更正标记、引擎、请求、结果和候选的 SHA-256、速度及省略项。有歧义即停止。"
+  },
+  "requires the exact reviewed preview object. Pass it only after explicit confirmation. The bridge recomputes it before returning candidate bytes. Approval is a freshness check, not authentication. The caller controls review and adoption. Never redirect into an existing project.": {
+    "en": "requires the exact reviewed preview object. Pass it only after explicit confirmation. The bridge recomputes it before returning candidate bytes. Approval is a freshness check, not authentication. The caller controls review and adoption. Never redirect into an existing project.",
+    "ja": "は確認済みのプレビューと完全一致する内容を再検査して候補を返します。明示確認後のみ渡してください。同一性の確認は認証ではありません。採用は呼び出し側が管理します。",
+    "es": "exige la vista revisada tras confirmación explícita y vuelve a calcularla. Verifica vigencia, no identidad del usuario. El cliente controla la adopción.",
+    "zh": "仅在明确确认后提交完整预览。返回候选前重新计算，检查时效性而非身份认证。调用方控制采用。"
+  },
+  "with the following positional arguments. Each file after BARS is UTF-8 JSON without duplicate keys, at most 256 KiB. All object fields below are required and closed. Success writes one response to stdout. Reject nonzero exit status and discard stdout on error. Diagnostics on stderr identify the failing field or beat. Capture bytes directly for stage.": {
+    "en": "with the following positional arguments. Each file after BARS is UTF-8 JSON without duplicate keys, at most 256 KiB. All object fields below are required and closed. Success writes one response to stdout. Reject nonzero exit status and discard stdout on error. Diagnostics on stderr identify the failing field or beat. Capture bytes directly for stage.",
+    "ja": "に以下の位置引数を指定します。BARS より後の各ファイルは重複キーのない UTF-8 JSON、最大256 KiB。必須項目以外は不可。成功時は標準出力に応答1件を返します。終了値が非ゼロなら出力を破棄します。",
+    "es": "con los argumentos indicados. Tras BARS cada archivo es JSON UTF-8 sin claves duplicadas, máximo 256 KiB. Campos obligatorios y cerrados. Una respuesta en stdout. Descarta la salida si el código no es cero.",
+    "zh": "并传入以下位置参数。BARS 后每个文件为无重复键的 UTF-8 JSON，最多 256 KiB。字段必填，不接受额外字段。成功向 stdout 输出一个响应。非零退出须丢弃输出。"
+  },
+  "· OSTF 6.0.0 · develop · f4c6ca345 · API index verified · 3 voices × 8 stops · full and partial PCM matched for both casts · distribution checks pending · no publication.": {
+    "en": "· OSTF 6.0.0 · develop · f4c6ca345 · API index verified · 3 voices × 8 stops · full and partial PCM matched for both casts · distribution checks pending · no publication.",
+    "ja": "· OSTF 6.0.0 · develop · f4c6ca345 · API 索引確認済み。3声8か所で両配役とも部分・全体 PCM 一致。配布検証中。",
+    "es": "· OSTF 6.0.0 · develop · f4c6ca345 · Índice verificado. PCM parcial y completo idéntico en ambos repartos, tres voces y ocho ataques. En verificación.",
+    "zh": "· OSTF 6.0.0 · develop · f4c6ca345 · 索引已核实。三声部八处，两种分配的局部与完整 PCM 一致。配布验证中。"
+  },
+  "· OSTF 6.0.0 · develop · f4c6ca345 · distribution checks pending · no publication.": {
+    "en": "· OSTF 6.0.0 · develop · f4c6ca345 · distribution checks pending · no publication.",
+    "ja": "· OSTF 6.0.0 · develop · f4c6ca345 · 配布検証中、未公開。",
+    "es": "· OSTF 6.0.0 · develop · f4c6ca345 · Verificación pendiente, sin publicar.",
+    "zh": "· OSTF 6.0.0 · develop · f4c6ca345 · 正在验证，尚未发布。"
+  },
+  "origin/develop で f72704f5b14af14d9edcc138ba96605a08e045ed を確認。tools/release_units.py で instrument-dsp-0.25.0-rc.1-f72704f5b14a.zip（88,261 bytes、SHA-256 c1255d83a31642db20b56db19a4d294a831cbaf6d6aa2b74b03fb149bde7dbb7）を作成。全 31 メンバー、内部チェックサム、ローカルリンク先を検査。空のディレクトリに展開し MSVC 2022 x64 で minimal_host.cpp の通常・高速版と高速版 host_controls.cpp 12 条件が成功。候補と検証記録を保持し削除 0 bytes。タグ・公開は未実施。次はこの ZIP の明示承認待ち。": {
+    "ja": "origin/develop で f72704f5b14af14d9edcc138ba96605a08e045ed を確認。tools/release_units.py で instrument-dsp-0.25.0-rc.1-f72704f5b14a.zip（88,261 bytes、SHA-256 c1255d83a31642db20b56db19a4d294a831cbaf6d6aa2b74b03fb149bde7dbb7）を作成。全 31 メンバー、内部チェックサム、ローカルリンク先を検査。空のディレクトリに展開し MSVC 2022 x64 で minimal_host.cpp の通常・高速版と高速版 host_controls.cpp 12 条件が成功。候補と検証記録を保持し削除 0 bytes。タグ・公開は未実施。次はこの ZIP の明示承認待ち。",
+    "en": "Keys 0.25.0-rc.1 · 31 files, checksums and links verified. Clean MSVC x64 consumer passed. Pending approval.",
+    "es": "Keys 0.25.0-rc.1 · 31 archivos, hashes y enlaces comprobados. Prueba limpia con MSVC x64 superada. Pendiente de aprobación.",
+    "zh": "Keys 0.25.0-rc.1 · 已核对 31 个文件、校验和与链接。独立 MSVC x64 测试通过。待批准。"
+  },
+  "。p99 は小さい順の 594 番目。待機なしで実行し、ファイルの読み書きは計測外です。期限はブロック長 ÷ レートです。": {
+    "ja": "。p99 は小さい順の 594 番目。待機なしで実行し、ファイルの読み書きは計測外です。期限はブロック長 ÷ レートです。",
+    "en": ". p99 is rank 594. No waits or file I/O timed. Deadline = frames / sample rate.",
+    "es": ". p99 ocupa la posición 594. Sin esperas ni E/S de archivos. Plazo = muestras por canal / frecuencia.",
+    "zh": "。p99 为第 594 位。计时不含等待或文件读写。期限为帧数除以采样率。"
+  },
+  "。p99 は昇順 297 番目。予算はフレーム数 ÷ レート。停止中の無音ブロックも含む。": {
+    "ja": "。p99 は昇順 297 番目。予算はフレーム数 ÷ レート。停止中の無音ブロックも含む。",
+    "en": ". p99 is rank 297. Budget = frames / sample rate, including silent blocks.",
+    "es": ". p99 ocupa el puesto 297. Presupuesto = muestras por canal / frecuencia, con bloques de silencio.",
+    "zh": "。p99 为第 297 位。预算为帧数除以采样率，含静音块。"
+  },
+  "。処理超過を CPU だけに帰属させることはできない。": {
+    "ja": "。処理超過を CPU だけに帰属させることはできない。",
+    "en": ". CPU alone cannot explain the overruns.",
+    "es": ". Los retrasos no se atribuyen solo a la CPU.",
+    "zh": "。不能仅归因于 CPU。"
+  },
+  "が既定の出力を WASAPI 共有モードで開き、イベント通知に応じて 2 チャンネルの float バッファに書き込んだ。容量 1,440 フレーム、処理単位 480 フレーム、予算 10,000 µs。開始時は無音で充填。生成波形はメモリー上で検査し、出力時は AUDCLNT_BUFFERFLAGS_SILENT を指定した。実際のスピーカー再生や録音は行っていない。": {
+    "ja": "が既定の出力を WASAPI 共有モードで開き、イベント通知に応じて 2 チャンネルの float バッファに書き込んだ。容量 1,440 フレーム、処理単位 480 フレーム、予算 10,000 µs。開始時は無音で充填。生成波形はメモリー上で検査し、出力時は AUDCLNT_BUFFERFLAGS_SILENT を指定した。実際のスピーカー再生や録音は行っていない。",
+    "en": "used shared default stereo float output, 1440 frames in 480-frame blocks at 10 ms. Silence was prefilled. Samples were checked in memory and submitted with AUDCLNT_BUFFERFLAGS_SILENT. No playback or recording.",
+    "es": "usó la salida compartida estéreo float de 1440 muestras por canal en bloques de 480 a 10 ms. Se precargó silencio y se verificó en memoria con AUDCLNT_BUFFERFLAGS_SILENT, sin escucha ni grabación.",
+    "zh": "使用默认共享浮点立体声输出，容量 1440 帧，每块 480 帧，期限 10 ms。预填静音，在内存检查后以 AUDCLNT_BUFFERFLAGS_SILENT 提交，未播放或录制。"
+  },
+  "そこで同じ演奏をタイマー待ちなしで 150 ブロックずつ 100 区間処理した。各区間の合計を 150 で割った値を 1 観測とする。残差は経過時間から CPU 時間を引いた推定値で、実行待ちのほか時計の粒度・計測誤差も含む。各分布は独立に集計した。表の超過は区間平均が 10,000 µs を超えた区間数で、上の WASAPI の個別超過とは比較できない。": {
+    "ja": "そこで同じ演奏をタイマー待ちなしで 150 ブロックずつ 100 区間処理した。各区間の合計を 150 で割った値を 1 観測とする。残差は経過時間から CPU 時間を引いた推定値で、実行待ちのほか時計の粒度・計測誤差も含む。各分布は独立に集計した。表の超過は区間平均が 10,000 µs を超えた区間数で、上の WASAPI の個別超過とは比較できない。",
+    "en": "Measured 100 windows of 150 blocks without timer waits. Each observation is a window average. Elapsed minus CPU includes scheduling and clock error. Windows averaging over 10 ms cannot be compared with individual WASAPI misses.",
+    "es": "Se midieron 100 ventanas de 150 bloques sin espera. El residuo incluye espera y error del reloj. Las medias superiores a 10 ms no se comparan con retrasos individuales WASAPI.",
+    "zh": "不等待定时器，测量 100 组各 150 块的平均值。耗时减 CPU 时间含调度与计时误差。平均超 10 ms 的组数不能与 WASAPI 单次超时比较。"
+  },
+  "で 48 / 96 / 192 kHz × 64 / 127 / 480 / 512 フレームを検査した。": {
+    "ja": "で 48 / 96 / 192 kHz × 64 / 127 / 480 / 512 フレームを検査した。",
+    "en": "tested 48 / 96 / 192 kHz × 64 / 127 / 480 / 512 frames.",
+    "es": "probó 48 / 96 / 192 kHz × 64 / 127 / 480 / 512 muestras por canal.",
+    "zh": "测试 48 / 96 / 192 kHz × 64 / 127 / 480 / 512 帧。"
+  },
+  "で 48 kHz、480 フレーム、2 チャンネル、容量 1440 フレーム、各 300 ブロック。生成音声を検査して消音で返しました。処理時間にはイベント生成、描画、インターリーブを含みます。10 ms 超過と通知時にキューが空だった回数を分けました。": {
+    "ja": "で 48 kHz、480 フレーム、2 チャンネル、容量 1440 フレーム、各 300 ブロック。生成音声を検査して消音で返しました。処理時間にはイベント生成、描画、インターリーブを含みます。10 ms 超過と通知時にキューが空だった回数を分けました。",
+    "en": "used 48 kHz stereo, 480 frames, capacity 1440, 300 blocks. Muted after verification. Event generation, rendering and interleaving were timed. Empty queues and 10 ms misses are separate.",
+    "es": "usó estéreo a 48 kHz, 480 muestras por canal, capacidad 1440, 300 bloques. Salida silenciada. Se midieron eventos, síntesis e intercalado. Se separan colas vacías y retrasos superiores a 10 ms.",
+    "zh": "使用 48 kHz 立体声，480 帧，容量 1440，共 300 块。验证后静音。计时含事件生成、渲染及交织。空队列与 10 ms 超时分开统计。"
+  },
+  "では 48 kHz 480 フレームの 32 音で中央値 1568.05 → 636.25 µs、超過 8 → 3 回。高速版でキュー空 2 回。8 音の超過は 1 → 4 回。DAW 実機と他 OS は未確認。公開保留。次は python tools/release_units.py instrument-dsp 0.25.0-rc.1 と空の場所での消費側検証。": {
+    "ja": "では 48 kHz 480 フレームの 32 音で中央値 1568.05 → 636.25 µs、超過 8 → 3 回。高速版でキュー空 2 回。8 音の超過は 1 → 4 回。DAW 実機と他 OS は未確認。公開保留。次は python tools/release_units.py instrument-dsp 0.25.0-rc.1 と空の場所での消費側検証。",
+    "en": "at 48 kHz / 480 frames, 32 voices: median 1568.05 → 636.25 µs, misses 8 → 3, two empty queues. Eight voices: 1 → 4 misses. Other OSes and DAWs untested. Pending approval.",
+    "es": "a 48 kHz y 480 muestras por canal, 32 voces: mediana 1568.05 → 636.25 µs, retrasos 8 → 3, dos colas vacías. Ocho voces: 1 → 4 retrasos. Sin pruebas de DAW u otros sistemas. Pendiente.",
+    "zh": "在 48 kHz、480 帧、32 声时，中位数 1568.05 → 636.25 µs，超时 8 → 3，空队列两次。8 声超时 1 → 4。其他系统及 DAW 未验证。待批准。"
+  },
+  "のカーネル時間とユーザー時間の合計を使用した。この環境で連続読取り時の非ゼロ増分は 15,625 µs。10 ms の期限より粗い。スケジューラーのコンテキスト切り替えを取得する ETW の開始はアクセス拒否（5）。権限設定は変更していない。": {
+    "ja": "のカーネル時間とユーザー時間の合計を使用した。この環境で連続読取り時の非ゼロ増分は 15,625 µs。10 ms の期限より粗い。スケジューラーのコンテキスト切り替えを取得する ETW の開始はアクセス拒否（5）。権限設定は変更していない。",
+    "en": "combined kernel and user time. The 15,625 µs increment exceeds 10 ms. ETW access was denied (5). Permissions unchanged.",
+    "es": "sumó tiempos de núcleo y usuario. El paso de 15 625 µs supera 10 ms. ETW denegado (5). Permisos intactos.",
+    "zh": "合计内核与用户时间。15,625 µs 粒度超过 10 ms。ETW 被拒绝（5），权限未改。"
+  },
+  "は 32 音、再打鍵、ペダル、停止・再開を含む": {
+    "ja": "は 32 音、再打鍵、ペダル、停止・再開を含む",
+    "en": "tests 32 voices, retriggers, pedal, stop and restart in",
+    "es": "prueba 32 voces, repetición, pedal, parada y reinicio en",
+    "zh": "以 32 声、重复触发、踏板、停止及重启测试"
+  },
+  "は 4 トラックを 2 パートに分け、片側 4 音または 16 音を同時に開始する。再打鍵時は各パートの高音側だけ解放し、同フレームで打鍵する。32 音時には一時的に最大 8 音のフェードが重なる。ペダルをブロック中央で踏み、末尾で離鍵、後の先頭でペダルを戻す。150 ブロックのうち最後の 8 ブロックは全停止し、次の周期で再開する。通常はブロックをまたいで状態を保ち、全停止だけはホストが明示的にリセットする。": {
+    "ja": "は 4 トラックを 2 パートに分け、片側 4 音または 16 音を同時に開始する。再打鍵時は各パートの高音側だけ解放し、同フレームで打鍵する。32 音時には一時的に最大 8 音のフェードが重なる。ペダルをブロック中央で踏み、末尾で離鍵、後の先頭でペダルを戻す。150 ブロックのうち最後の 8 ブロックは全停止し、次の周期で再開する。通常はブロックをまたいで状態を保ち、全停止だけはホストが明示的にリセットする。",
+    "en": "routes four tracks to two parts with 4 or 16 voices each. Upper voices retrigger in the same frame with up to eight fades. Pedal and release span blocks. The final eight of 150 blocks stop and reset before restart.",
+    "es": "asigna cuatro pistas a dos partes de 4 o 16 voces. Las voces altas se repiten con hasta ocho fundidos. El pedal atraviesa bloques. Los últimos ocho de 150 se detienen y reinician el estado.",
+    "zh": "四条轨道分配到两个各 4 或 16 声的声部。高音同帧重触发，最多八个淡出。踏板跨块。150 块中末八块停止并重置。"
+  },
+  "は高分解能の待機タイマーで絶対予定時刻を追う。遅れてもブロックを捨てず順に処理する。OS の音声デバイスは使わない。各条件 300 回、各欄は": {
+    "ja": "は高分解能の待機タイマーで絶対予定時刻を追う。遅れてもブロックを捨てず順に処理する。OS の音声デバイスは使わない。各条件 300 回、各欄は",
+    "en": "uses an absolute high-resolution timer without dropping late blocks or using a device. Each condition runs 300 times. Columns show",
+    "es": "usa un temporizador de alta resolución sin descartar bloques ni usar dispositivo. 300 repeticiones por condición. Columnas",
+    "zh": "使用高精度绝对计时器，不丢弃迟到块，不用音频设备。各条件 300 次。各列为"
+  },
+  "を参照してください。全行の OS は Windows 11 x64 10.0.22621.4317、CPU は Intel Core i5-6600 3.30 GHz、ビルドは Visual Studio 2022 x64 /O2。OS、レート、ブロック長、同時発音数、実行経路が異なる条件には結果を外挿しない。": {
+    "ja": "を参照してください。全行の OS は Windows 11 x64 10.0.22621.4317、CPU は Intel Core i5-6600 3.30 GHz、ビルドは Visual Studio 2022 x64 /O2。OS、レート、ブロック長、同時発音数、実行経路が異なる条件には結果を外挿しない。",
+    "en": ". Windows 11 x64 10.0.22621.4317, Intel Core i5-6600 3.30 GHz, Visual Studio 2022 x64 /O2. Results apply only to the tested configurations.",
+    "es": ". Windows 11 x64 10.0.22621.4317, Intel Core i5-6600 3.30 GHz, Visual Studio 2022 x64 /O2. Solo configuraciones probadas.",
+    "zh": "。Windows 11 x64 10.0.22621.4317，Intel Core i5-6600 3.30 GHz，Visual Studio 2022 x64 /O2。仅限已测配置。"
+  },
+  "を各 600 ブロック実行します。表は": {
+    "ja": "を各 600 ブロック実行します。表は",
+    "en": "runs 600 blocks per case. Columns show",
+    "es": "ejecuta 600 bloques por caso. Columnas",
+    "zh": "每项 600 块。表中为"
+  },
+  "キュー空": {
+    "ja": "キュー空",
+    "en": "Empty queue",
+    "es": "Cola vacía",
+    "zh": "空队列"
+  },
+  "フレーム": {
+    "ja": "フレーム",
+    "en": "Frames",
+    "es": "Muestras por canal",
+    "zh": "帧"
+  },
+  "ペダル保持と押鍵継続の波形一致、ペダルなしで早く離鍵した対照との差、打鍵前の無音を確認。": {
+    "ja": "ペダル保持と押鍵継続の波形一致、ペダルなしで早く離鍵した対照との差、打鍵前の無音を確認。",
+    "en": "Pedal sustain matched held keys and differed from early release. Silence before onset was verified.",
+    "es": "El pedal coincidió con teclas sostenidas y difirió de la liberación temprana. Silencio inicial verificado.",
+    "zh": "踏板维持与持续按键一致，和提前释放有差异。起音前静音已验证。"
+  },
+  "両チャンネルの float 出力の最大絶対差はこの試験では 0、判定上限は 1e-6 です。5 レートで両版の tests.cpp が成功し、demo.cpp の WAV 30 件は両版で SHA-256 一致。高速版の host_controls.cpp は 3 レート × 4 ブロック長で成功しました。": {
+    "ja": "両チャンネルの float 出力の最大絶対差はこの試験では 0、判定上限は 1e-6 です。5 レートで両版の tests.cpp が成功し、demo.cpp の WAV 30 件は両版で SHA-256 一致。高速版の host_controls.cpp は 3 レート × 4 ブロック長で成功しました。",
+    "en": "Both channels had zero maximum absolute difference against a 1e-6 limit. Five rates and 30 WAVs matched.",
+    "es": "Diferencia máxima cero en ambos canales con límite 1e-6. Coincidencia en cinco frecuencias y 30 WAV.",
+    "zh": "两声道最大绝对差为零，限值 1e-6。五种采样率和 30 个 WAV 一致。"
+  },
+  "中央値 / p99 / 最大値（µs）/ 予算超過数": {
+    "ja": "中央値 / p99 / 最大値（µs）/ 予算超過数",
+    "en": "Median / p99 / max (µs) / over budget",
+    "es": "Mediana / p99 / máximo (µs) / excesos",
+    "zh": "中位数 / p99 / 最大值（µs）/ 超预算数"
+  },
+  "中央値 / p99 / 最大値（µs）/ 期限超過数": {
+    "ja": "中央値 / p99 / 最大値（µs）/ 期限超過数",
+    "en": "Median / p99 / max (µs) / deadline misses",
+    "es": "Mediana / p99 / máximo (µs) / retrasos",
+    "zh": "中位数 / p99 / 最大值（µs）/ 超时数"
+  },
+  "中央値 µs": {
+    "ja": "中央値 µs",
+    "en": "Median µs",
+    "es": "Mediana µs",
+    "zh": "中位数 µs"
+  },
+  "予算 µs": {
+    "ja": "予算 µs",
+    "en": "Budget µs",
+    "es": "Presupuesto µs",
+    "zh": "预算 µs"
+  },
+  "全 18 条件と WASAPI の 2 条件で、同じイベント列をイベント境界と最大 37 フレームで分割し直した別インスタンスと、左右全サンプルを照合した。これとは別に": {
+    "ja": "全 18 条件と WASAPI の 2 条件で、同じイベント列をイベント境界と最大 37 フレームで分割し直した別インスタンスと、左右全サンプルを照合した。これとは別に",
+    "en": "For 18 cases and two WASAPI runs both channels matched a second instance split at events and every 37 frames at most. Separately,",
+    "es": "En 18 casos y dos pruebas WASAPI ambos canales coincidieron con otra instancia dividida en eventos y cada 37 muestras como máximo. Además,",
+    "zh": "18 项及两项 WASAPI 测试中，双声道与按事件及最多 37 帧分段的另一实例一致。另外，"
+  },
+  "再現": {
+    "ja": "再現",
+    "en": "Reproduce",
+    "es": "Reproducir",
+    "zh": "复现"
+  },
+  "処理経過": {
+    "ja": "処理経過",
+    "en": "Processing time",
+    "es": "Procesamiento",
+    "zh": "处理耗时"
+  },
+  "処理経過は再生制御と DSP、左右へのコピーを含む。事前のイベント生成と後段の検査は含まない。": {
+    "ja": "処理経過は再生制御と DSP、左右へのコピーを含む。事前のイベント生成と後段の検査は含まない。",
+    "en": "Includes transport, DSP and stereo copy. Event preparation and validation excluded.",
+    "es": "Incluye transporte, DSP y copia estéreo. Excluye preparación y validación.",
+    "zh": "含播放控制、DSP 与立体声复制，不含准备与验证。"
+  },
+  "初回の高速版 32 音でキュー空を 5 回観測したため、通知時点で空いている完全なブロック数まで順に補充するようホスト例を変更しました。上表は変更後の再測定です。追加補充は同じ通知で 2 回目以降に書いたブロック数です。キュー空は実際の可聴ノイズ数を表しません。": {
+    "ja": "初回の高速版 32 音でキュー空を 5 回観測したため、通知時点で空いている完全なブロック数まで順に補充するようホスト例を変更しました。上表は変更後の再測定です。追加補充は同じ通知で 2 回目以降に書いたブロック数です。キュー空は実際の可聴ノイズ数を表しません。",
+    "en": "Five empty queues on the first fast 32-voice run led to refilling all available full blocks. The table shows the rerun. Extra refills count additional blocks per event. Empty queues do not measure audible glitches.",
+    "es": "Tras cinco colas vacías con 32 voces rápidas se rellenaron todos los bloques disponibles. La tabla muestra la repetición y bloques extra por evento. No mide cortes audibles.",
+    "zh": "首次 32 声快速模式出现五次空队列，改为填充所有可用整块。表为复测结果，额外补充指同一通知后的追加块。空队列不等于可闻中断。"
+  },
+  "判定": {
+    "ja": "判定",
+    "en": "Result",
+    "es": "Resultado",
+    "zh": "判定"
+  },
+  "各 300 回、音声時間 3 秒。両条件とも検査成功、空き不足で見送った通知 0。計測はバッファ取得後からイベント生成、演奏、インターリーブ完了まで。通知待ち、バッファ取得・返却と検査は含まない。キュー空は書き込み前の GetCurrentPadding が 0 だった回数。バッファの先行分があるので、処理超過やキュー空から可聴の音切れ回数は決められない。": {
+    "ja": "各 300 回、音声時間 3 秒。両条件とも検査成功、空き不足で見送った通知 0。計測はバッファ取得後からイベント生成、演奏、インターリーブ完了まで。通知待ち、バッファ取得・返却と検査は含まない。キュー空は書き込み前の GetCurrentPadding が 0 だった回数。バッファの先行分があるので、処理超過やキュー空から可聴の音切れ回数は決められない。",
+    "en": "300 blocks over three seconds each. Both passed with no skipped events. Timing covers events, rendering and interleaving only. Empty means GetCurrentPadding returned zero before writing. Audible dropouts cannot be inferred.",
+    "es": "300 bloques en tres segundos. Ambas pruebas sin eventos omitidos. Solo se cronometraron eventos, síntesis e intercalado. Cola vacía indica GetCurrentPadding cero antes de escribir. No mide cortes audibles.",
+    "zh": "每项 300 块、三秒，均通过且未跳过通知。仅计事件、渲染及交织。空队列指写入前 GetCurrentPadding 为零，不能推断可闻中断。"
+  },
+  "各条件で 300 ブロックの演奏を合計 1 秒以上繰り返した。意図的な待機を除いた別走行の平均値。前表の個々のコールバックに対応付けることはできない。": {
+    "ja": "各条件で 300 ブロックの演奏を合計 1 秒以上繰り返した。意図的な待機を除いた別走行の平均値。前表の個々のコールバックに対応付けることはできない。",
+    "en": "Repeated 300-block runs for at least one second per case. Separate no-wait averages cannot be paired with individual callbacks.",
+    "es": "Series de 300 bloques durante al menos un segundo. Las medias sin espera no corresponden a llamadas individuales.",
+    "zh": "各项重复 300 块至至少一秒。独立无等待平均值不能对应单次回调。"
+  },
+  "同じ 18 条件の待機なし区間": {
+    "ja": "同じ 18 条件の待機なし区間",
+    "en": "Same 18 cases without waits",
+    "es": "Los mismos 18 casos sin espera",
+    "zh": "相同 18 项无等待测试"
+  },
+  "同じイベント列を使った波形照合": {
+    "ja": "同じイベント列を使った波形照合",
+    "en": "Waveform comparison with identical events",
+    "es": "Comparación con eventos idénticos",
+    "zh": "相同事件的波形比较"
+  },
+  "回数": {
+    "ja": "回数",
+    "en": "Count",
+    "es": "Cantidad",
+    "zh": "次数"
+  },
+  "基準 968fe37a1。sdk/instrument-dsp/keys.hpp に任意の倍音漸化式を追加。既定の計算とスコア仕様は維持。Windows 11 x64 MSVC で通常版と高速版の tests.cpp、demo.cpp、compare_render.cpp を実行。5 レート成功、WAV 30 件一致、32 音の連続 12 条件で最大絶対差 0。高速版の minimal_host.cpp、host_controls.cpp も成功。": {
+    "ja": "基準 968fe37a1。sdk/instrument-dsp/keys.hpp に任意の倍音漸化式を追加。既定の計算とスコア仕様は維持。Windows 11 x64 MSVC で通常版と高速版の tests.cpp、demo.cpp、compare_render.cpp を実行。5 レート成功、WAV 30 件一致、32 音の連続 12 条件で最大絶対差 0。高速版の minimal_host.cpp、host_controls.cpp も成功。",
+    "en": "Base 968fe37a1. Optional recurrence in keys.hpp retains defaults and format. Windows x64 MSVC, five rates, 30 identical WAVs and zero difference across 12 continuous 32-voice tests. Fast host examples passed.",
+    "es": "Base 968fe37a1. Recurrencia opcional en keys.hpp sin cambiar valores ni formato. Windows x64 MSVC, cinco frecuencias, 30 WAV iguales y diferencia cero en 12 pruebas de 32 voces. Ejemplos rápidos correctos.",
+    "zh": "基于 968fe37a1。keys.hpp 可选递推不改默认值与格式。Windows x64 MSVC 五采样率、30 个 WAV 一致，12 项连续 32 声测试差异为零。快速宿主示例通过。"
+  },
+  "完了": {
+    "ja": "完了",
+    "en": "Completion",
+    "es": "Finalización",
+    "zh": "完成"
+  },
+  "完了は予定時刻から処理終了まで。繰り越された遅れも含むので、処理経過の超過数と足し合わせない。": {
+    "ja": "完了は予定時刻から処理終了まで。繰り越された遅れも含むので、処理経過の超過数と足し合わせない。",
+    "en": "Completion includes accumulated delay from the scheduled start. Do not add these misses to processing overruns.",
+    "es": "La finalización incluye retrasos acumulados desde el inicio previsto. No sumar los excesos de procesamiento.",
+    "zh": "完成时间含计划起点以来的累积延迟。不要与处理超时相加。"
+  },
+  "引数なしで 18 条件、数値 3 個でレート・フレーム・通常発音数をその中から選択する。--windows は上記の 150 ブロック単位の集計。WASAPI は既定のミックス形式が float32、2 チャンネル以上、1 周期 512 フレーム以内の場合に限る。終了コード 0 は処理と波形検査の成功を示す。期限超過は別途集計する。": {
+    "ja": "引数なしで 18 条件、数値 3 個でレート・フレーム・通常発音数をその中から選択する。--windows は上記の 150 ブロック単位の集計。WASAPI は既定のミックス形式が float32、2 チャンネル以上、1 周期 512 フレーム以内の場合に限る。終了コード 0 は処理と波形検査の成功を示す。期限超過は別途集計する。",
+    "en": "No arguments runs 18 cases. Supply rate, frames and voices to select one. --windows groups 150 blocks. WASAPI requires float32, at least two channels and at most 512 frames per period. Exit 0 verifies processing and samples only.",
+    "es": "Sin argumentos se ejecutan 18 casos. Indica frecuencia, muestras y voces para uno. --windows agrupa 150 bloques. WASAPI exige float32, dos canales como mínimo y períodos de hasta 512 muestras. El código 0 solo valida proceso y muestras.",
+    "zh": "无参数运行 18 项。指定采样率、帧、声数可选单项。--windows 每组 150 块。WASAPI 需 float32、至少两声道、周期最多 512 帧。退出码 0 仅表示处理与采样验证通过。"
+  },
+  "指標": {
+    "ja": "指標",
+    "en": "Metric",
+    "es": "Métrica",
+    "zh": "指标"
+  },
+  "既存の tests.cpp と demo.cpp は別に実行。5 レートで合格し WAV 30 件の SHA-256 は再生成前後で一致。独立ホストの判定には WAV を使わない。": {
+    "ja": "既存の tests.cpp と demo.cpp は別に実行。5 レートで合格し WAV 30 件の SHA-256 は再生成前後で一致。独立ホストの判定には WAV を使わない。",
+    "en": "Separate tests.cpp and demo.cpp runs passed at five rates and matched 30 WAV hashes. The host test does not use WAVs.",
+    "es": "tests.cpp y demo.cpp pasaron en cinco frecuencias con 30 hashes WAV iguales. El host no usa WAV.",
+    "zh": "单独执行 tests.cpp 和 demo.cpp，五采样率通过，30 个 WAV 哈希一致。宿主测试不用 WAV。"
+  },
+  "最大 µs": {
+    "ja": "最大 µs",
+    "en": "Max µs",
+    "es": "Máximo µs",
+    "zh": "最大 µs"
+  },
+  "残差": {
+    "ja": "残差",
+    "en": "Residual",
+    "es": "Residuo",
+    "zh": "残差"
+  },
+  "残差 µs/回": {
+    "ja": "残差 µs/回",
+    "en": "Residual µs/call",
+    "es": "Residuo µs/llamada",
+    "zh": "残差 µs/次"
+  },
+  "演奏と検査方法": {
+    "ja": "演奏と検査方法",
+    "en": "Performance and checks",
+    "es": "Interpretación y pruebas",
+    "zh": "演奏与检查"
+  },
+  "独立した定周期ホスト": {
+    "ja": "独立した定周期ホスト",
+    "en": "Standalone periodic host",
+    "es": "Host periódico independiente",
+    "zh": "独立周期宿主"
+  },
+  "空の作業コピーで次の順に実行します。reference.bin は通常版が上書きする一時データです。比較には同じビルド環境を使います。出力デバイスの試験は末尾の 2 行です。": {
+    "ja": "空の作業コピーで次の順に実行します。reference.bin は通常版が上書きする一時データです。比較には同じビルド環境を使います。出力デバイスの試験は末尾の 2 行です。",
+    "en": "Run in order in a clean copy with the same toolchain. The default build overwrites reference.bin. Only the last two lines test the device.",
+    "es": "Ejecuta en una copia limpia con las mismas herramientas. La versión normal sobrescribe reference.bin. Solo las últimas dos líneas prueban el dispositivo.",
+    "zh": "在空白副本中按顺序使用相同工具链。默认版本覆盖 reference.bin。仅末两行测试设备。"
+  },
+  "経過": {
+    "ja": "経過",
+    "en": "Elapsed",
+    "es": "Transcurrido",
+    "zh": "耗时"
+  },
+  "経過 µs/回": {
+    "ja": "経過 µs/回",
+    "en": "Elapsed µs/call",
+    "es": "Tiempo µs/llamada",
+    "zh": "耗时 µs/次"
+  },
+  "計算": {
+    "ja": "計算",
+    "en": "Computation",
+    "es": "Cálculo",
+    "zh": "计算"
+  },
+  "超過": {
+    "ja": "超過",
+    "en": "Overruns",
+    "es": "Excesos",
+    "zh": "超时"
+  },
+  "追加補充": {
+    "ja": "追加補充",
+    "en": "Extra refills",
+    "es": "Recargas extra",
+    "zh": "额外补充"
+  },
+  "通常": {
+    "ja": "通常",
+    "en": "Default",
+    "es": "Normal",
+    "zh": "默认"
+  },
+  "通常発音数": {
+    "ja": "通常発音数",
+    "en": "Normal voices",
+    "es": "Voces normales",
+    "zh": "常规声数"
+  },
+  "連続演奏": {
+    "ja": "連続演奏",
+    "en": "continuous performance",
+    "es": "interpretación continua",
+    "zh": "连续演奏"
+  },
+  "開始遅れ": {
+    "ja": "開始遅れ",
+    "en": "Start delay",
+    "es": "Retraso inicial",
+    "zh": "启动延迟"
+  },
+  "開始遅れは予定時刻から実際の処理開始まで。OS の起床遅れに加え、前ブロックの処理や検査の遅れが累積する。処理中のスレッド待ち時間とは別の量。": {
+    "ja": "開始遅れは予定時刻から実際の処理開始まで。OS の起床遅れに加え、前ブロックの処理や検査の遅れが累積する。処理中のスレッド待ち時間とは別の量。",
+    "en": "Start delay includes OS wake-up and accumulated earlier processing and checks. It differs from waiting within the callback.",
+    "es": "El retraso inicial incluye activación del sistema y demoras anteriores. Difiere de la espera dentro de la llamada.",
+    "zh": "启动延迟包括系统唤醒与先前处理检查的累积延迟，不同于回调内部等待。"
+  },
+  "音": {
+    "ja": "音",
+    "en": "Voices",
+    "es": "Voces",
+    "zh": "声数"
+  },
+  "高速": {
+    "ja": "高速",
+    "en": "Fast",
+    "es": "Rápido",
+    "zh": "快速"
+  },
+  "0.25.0-rc.1": {
+    "en": "0.25.0-rc.1",
+    "ja": "0.25.0-rc.1",
+    "es": "0.25.0-rc.1",
+    "zh": "0.25.0-rc.1"
+  },
+  "2026-12-20 · Instrument DSP 0.25.0-rc.1": {
+    "en": "2026-12-20 · Instrument DSP 0.25.0-rc.1",
+    "ja": "2026-12-20 · Instrument DSP 0.25.0-rc.1",
+    "es": "2026-12-20 · Instrument DSP 0.25.0-rc.1",
+    "zh": "2026-12-20 · Instrument DSP 0.25.0-rc.1"
+  },
+  "2026-12-20 · develop · Instrument DSP 0.25.0-rc.1": {
+    "en": "2026-12-20 · develop · Instrument DSP 0.25.0-rc.1",
+    "ja": "2026-12-20 · develop · Instrument DSP 0.25.0-rc.1",
+    "es": "2026-12-20 · develop · Instrument DSP 0.25.0-rc.1",
+    "zh": "2026-12-20 · develop · Instrument DSP 0.25.0-rc.1"
+  },
+  "Español": {
+    "en": "Español",
+    "ja": "Español",
+    "es": "Español",
+    "zh": "Español"
+  },
+  "简体中文": {
+    "en": "简体中文",
+    "ja": "简体中文",
+    "es": "简体中文",
+    "zh": "简体中文"
+  },
+  "This integrated candidate targets OSTF 6.0.0. The nine stable operations retain their scope.": {
+    "en": "This integrated candidate targets OSTF 6.0.0. The nine stable operations retain their scope.",
+    "ja": "OSTF 6.0.0 向けの統合候補です。安定版の9操作は従来の範囲を維持します。",
+    "es": "Candidato integrado para OSTF 6.0.0. Se mantiene el alcance de las nueve operaciones estables.",
+    "zh": "此集成候选版适用于 OSTF 6.0.0，保留九项稳定操作的原有范围。"
+  },
+  "Python and TypeScript can propose multi-measure rests and assess native restore requirements before opening an OSTFP. A successful assessment does not load a plug-in.": {
+    "en": "Python and TypeScript can propose multi-measure rests and assess native restore requirements before opening an OSTFP. A successful assessment does not load a plug-in.",
+    "ja": "Python と TypeScript で長休符の候補を取得し、OSTFP を開く前に音源の復元条件を確認できます。確認だけでプラグインは起動しません。",
+    "es": "Python y TypeScript proponen silencios de varios compases y comprueban los requisitos de restauración antes de abrir un OSTFP. La comprobación no carga el complemento.",
+    "zh": "Python 和 TypeScript 可建议多小节休止符，并在打开 OSTFP 前评估原生恢复条件。评估不会加载插件。"
+  },
+  "The source ZIP includes Keys, Portable DSP and HPSS with separate maturity levels. Score layout detection, pitch audition, three-voice synthesis and grouped chord generation are reference examples. Third-party DAW operation and real-time deadlines are unverified.": {
+    "en": "The source ZIP includes Keys, Portable DSP and HPSS with separate maturity levels. Score layout detection, pitch audition, three-voice synthesis and grouped chord generation are reference examples. Third-party DAW operation and real-time deadlines are unverified.",
+    "ja": "ソース ZIP には独立した Keys、Portable DSP、HPSS を各機能の成熟度とともに収録します。楽譜の五線・小節線検出、ピッチ試聴、3声合成、拍グループごとのコード生成は参考例です。第三者 DAW の動作とリアルタイム処理の期限は未確認です。",
+    "es": "El ZIP incluye Keys, Portable DSP y HPSS con su propia madurez. La detección de pentagramas, la escucha de afinación, la síntesis a tres voces y la generación de acordes por grupos son ejemplos. No se han verificado DAW de terceros ni plazos en tiempo real.",
+    "zh": "源码 ZIP 包含独立的 Keys、Portable DSP 和 HPSS，各自标明成熟度。五线谱布局检测、音高试听、三声部合成和按拍组生成和弦均为参考示例。尚未验证第三方 DAW 或实时期限。"
+  },
   "A 1024-sample Hann window advances by 256 samples. Both channels share a mask. Across nine frames, the lower quartile replaces the median power only with full context and a median above eight times that quartile. Power exceeding four times the sustained estimate strengthens the attack. Short clips have limited context. The C ABI and output order are unchanged, but estimates change. Keep previous renders for exact recall.": {
     "en": "A 1024-sample Hann window advances by 256 samples. Both channels share a mask. Across nine frames, the lower quartile replaces the median power only with full context and a median above eight times that quartile. Power exceeding four times the sustained estimate strengthens the attack. Short clips have limited context. The C ABI and output order are unchanged, but estimates change. Keep previous renders for exact recall.",
     "ja": "1024サンプルのHann窓を256サンプルずつ移動し、左右に共通のマスクを使います。前後を含む9区間がそろい、パワーの中央値が第1四分位数の8倍を超えるときだけ第1四分位数を使います。持続音の推定パワーの4倍を超える部分を打音側に寄せます。短い素材では前後の情報が不足します。C ABIと出力順は従来どおりですが、波形は変わるため、完全な再現には旧版の出力を保存してください。",

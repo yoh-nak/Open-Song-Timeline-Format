@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../examples/README.md)
 
 
+[Revisar el PDF antes de preparar Core](sdk/score-recognition/README.md)
+
 
 [Leer la consonante que precede a una nota](../../../guides/es/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
 

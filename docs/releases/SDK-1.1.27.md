@@ -1,6 +1,6 @@
 # OSTF SDK 1.1.27
 
-[English](../read/en/docs/releases/SDK-1.1.27.md) · [日本語](../read/ja/docs/releases/SDK-1.1.27.md) · [Español](../read/es/docs/releases/SDK-1.1.27.md) · [简体中文](../read/zh/docs/releases/SDK-1.1.27.md)
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-1.1.27.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-1.1.27.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-1.1.27.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-1.1.27.md)
 
 This integrated candidate targets OSTF 6.0.0. The nine stable operations retain their scope.
 

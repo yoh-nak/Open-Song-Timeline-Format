@@ -6,6 +6,8 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../examples/README.md)
 
 
+[生成 Core 候选前审查 PDF 识别](sdk/score-recognition/README.md)
+
 
 [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 

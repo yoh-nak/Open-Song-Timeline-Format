@@ -1,14 +1,12 @@
 # OSTF SDK
 
-[SDK 1.1.27 · 統合候補](../docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
-
 [![English](../../../images/nav/lang-en.svg)](../../en/sdk/README.md) [![日本語](../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../images/nav/lang-es.svg)](../../es/sdk/README.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/sdk/README.md)
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../sdk/README.md)
 
 
 
-[Keys 0.24.0 · 2パートの鍵盤音源を鳴らす](../../../../sdk/instrument-dsp/START.ja.md)
+[Keys 0.25.0-rc.1 · 2パートの鍵盤演奏](../../../../sdk/instrument-dsp/START.en.md)
 
 [持続音と打音をオフラインで分ける](source-separation/README.md)
 
@@ -29,6 +27,8 @@ SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と
 [図解APIリファレンス](../../../../sdk/reference/README.ja.md)
 
 [機能別API構成とSDK 1.0への移行案](API_ARCHITECTURE.ja.md)
+
+[SDK 1.1.27 統合候補](../docs/releases/SDK-1.1.27.md)
 
 [SDK 1.1.26リリースノート](../docs/releases/SDK-1.1.26.md)
 

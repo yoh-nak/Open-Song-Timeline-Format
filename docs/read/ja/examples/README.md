@@ -6,6 +6,8 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../examples/README.md)
 
 
+[PDF楽譜の確認・修正とCore候補の出力](sdk/score-recognition/README.md)
+
 
 [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 

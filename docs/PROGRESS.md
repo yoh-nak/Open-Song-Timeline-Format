@@ -2,7 +2,9 @@
 
 [SDK 1.1.27](releases/SDK-1.1.27.md) · OSTF 6.0.0 · develop · f4c6ca345 · API index verified · 3 voices × 8 stops · full and partial PCM matched for both casts · distribution checks pending · no publication.
 
-### 2026-12-20 · develop · OSTF Toolsの拍グループごとのコード指定
+<!-- measured-log:begin -->
+
+## 2026-12-20 · develop · OSTF Toolsの拍グループごとのコード指定
 
 [scoped-generation-v3](../examples/sdk/scoped-generation/README.md#group-chords) はTools revision 1の参照例。5/4から7/8へ進むF・Dm・B♭で既存のコードを保持した。WindowsでSDK 1.1.26のTypeScriptビルドとPythonの11試験が通過。新規3選択×2シードでJavaScript側の再計算と一致し、B案を適用してUndoで元のバイト列を復元。v2への暗黙の切り替えやグループ途中の変更を拒否した。実DAWと音声は未検証。次は通常拍子との混在を追加し、PYTHONPATH=sdk/python/src で python examples/sdk/scoped-generation/test_scoped.py を再実行する。
 
@@ -1379,6 +1381,8 @@ develop の 445b4b950 で OSTF 6.0.0 / offline-singing/0.2 の[試聴例](../exa
 [歌声合成の能力照会と遅延補正](../examples/sdk/offline-singing/negotiation.md) を develop の e0c75f71e で確認。Windows の Python と Node.js を声部別に接続し、先読み64、模擬遅延256、余韻960フレームで両母音が24,000に整列。check_negotiation.py と check.py、照会・厳格モードの例を実行。実機・聴感・多言語・実時間は未検証。次は部分合成で前後の音素を確認する。
 
 [オフライン歌声接続例](../examples/sdk/offline-singing/README.md) を Windows で検証。Python と Node.js の2系統で先行子音、テンポ変更、2声のPCM配置と音高変化を確認。検査音を使用し、歌唱品質・多言語の読み・実時間処理は未評価。次は遅延補正を検証する。
+
+<!-- measured-log:end -->
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 

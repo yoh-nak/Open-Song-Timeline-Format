@@ -1,6 +1,4 @@
 <a id="ostf-sdk"></a>
-
-[SDK 1.1.27 · Candidato integrado](../docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
 # SDK de OSTF
 
 [![English](../../../images/nav/lang-en.svg)](../../en/sdk/README.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/sdk/README.md) [![Español](../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/sdk/README.md)
@@ -9,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-[Keys 0.24.0 · Tocar un arreglo para teclado a dos partes](../../../../sdk/instrument-dsp/START.es.md)
+[Keys 0.25.0-rc.1 · Teclado a dos partes](../../../../sdk/instrument-dsp/START.en.md)
 
 [Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)
 
@@ -30,6 +28,8 @@ Para leer las notas en orden de reproducción, indica un Performance Plan fijo y
 [Referencia ilustrada de las API](../../../../sdk/reference/README.es.md)
 
 [Grupos funcionales de API y migración al SDK 1.0](API_ARCHITECTURE.ja.md)
+
+[Candidato integrado SDK 1.1.27](../docs/releases/SDK-1.1.27.md)
 
 [Notas de la versión SDK 1.1.26](../docs/releases/SDK-1.1.26.md)
 

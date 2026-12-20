@@ -1,0 +1,68 @@
+# PDF → OSTF Core · recognition review
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/examples/sdk/score-recognition/README.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/examples/sdk/score-recognition/README.md) [![Español](../../../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/examples/sdk/score-recognition/README.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../examples/sdk/score-recognition/README.md)
+
+
+[JSON interface and limits](../../../sdk/score-recognition/README.md) · [Vector PDF](../../../../../../examples/sdk/score-recognition/study.pdf) · [Synthetic scan PDF](../../../../../../examples/sdk/score-recognition/scan.pdf) · [Readers](../../../../../../examples/sdk/score-recognition/readers.py) · [Checks](../../../../../../examples/sdk/score-recognition/verify.py)
+
+**日本語**　自作の2小節を図形と画素から別々に読み取ります。第1小節の第3拍は休符です。テストで第4拍を未読にし、第1拍の♯に別候補を加えます。両方を確認・修正すると、同一のCoreスコア候補が得られます。実機スキャンの精度は未検証です。
+
+**English** · The two readers extract the same original study from paths and pixels. Beat 3 is a rest. Tests remove beat 4’s note and add a competing reading for the first sharp. Resolving both gives identical Core bytes. No physical scanner was tested.
+
+**Español** · Los lectores extraen la misma melodía de trazados y píxeles. El tercer pulso es un silencio. La prueba omite la cuarta nota del primer compás en su posición de pulso 4 y añade una alternativa al primer sostenido. Al revisar ambos casos se obtienen los mismos bytes de Core. No se probó un escáner físico.
+
+**简体中文** · 两个读取器分别从矢量路径和像素识别这段原创旋律。第一小节第三拍是休止符。测试模拟漏读第四拍，并为第一个升号添加另一种候选。确认并修正两处后，Core 候选文件逐字节一致。未测试实体扫描仪。
+
+Machine-assisted reading notes · 機械支援による説明 · Traducción asistida · 机器辅助说明
+
+~~~text
+             1      2      3      4   |   1      2      3      4
+source      F♯4    F4     rest   F4   |  F4     B♭4    B♮4    G4
+review      ♯/♮    F4     rest    ?   |  F4     B♭4    B♮4    G4
+Core MIDI    66     66     —      66  |   65     70     71     67
+~~~
+
+## Run from the repository root
+
+Use Python with pypdf 6.21.4 and Pillow 13.0.0 for the fixture readers. Use a fresh output folder. The first command runs the complete checks including the CLI. The remaining commands illustrate manual review in a byte-preserving shell.
+
+~~~sh
+python examples/sdk/score-recognition/verify.py review-demo
+python sdk/score-recognition/bridge.py validate examples/sdk/score-recognition/study.pdf 2 review-demo/vector/result.json
+python sdk/score-recognition/bridge.py preview examples/sdk/score-recognition/study.pdf 2 review-demo/vector/result.json review-demo/vector/fixes.json > review-demo/check.json
+# Inspect check.json and the PDF. Run the next command only if approved.
+python sdk/score-recognition/bridge.py stage examples/sdk/score-recognition/study.pdf 2 review-demo/vector/result.json review-demo/vector/fixes.json review-demo/check.json > review-demo/candidate.ostf
+~~~
+
+The test opens both PDFs, compares extracted signs and rest, injects errors after extraction, rejects bad bounds, lengths, pitches, IDs, stale reviews and mismatched files, and reads the staged notes through the Python SDK. Each measure is 1,920 ticks. The reviewed candidate SHA-256 on Windows was f7ffeb6a4071fdf4f0a18386170921bb8fa051d0840b0658aacefebb15e0cf8d. The fixed-layout readers only demonstrate the interface on these fixtures. Confidence is a binary pattern match. No accuracy benchmark, staff detection or arbitrary PDF support is implied.
+
+## Source and rights
+
+The melody, engraved paths and two PDF fixtures are original to this example and dedicated under [CC0 1.0](../../../../../../LICENSE). No third-party score or recording was imported. [generate.py](../../../../../../examples/sdk/score-recognition/generate.py) draws the study from coordinates with ReportLab 4.4.9 and uses Poppler pdftoppm at 144 dpi and Pillow to create a one-bit image-only PDF. The scan simulates clean raster input with no skew or dirt. Regeneration overwrites the two example PDFs. The checked-in PDFs are sufficient for verification.
+
+## Staff detection · 五線の検出 · Detección del pentagrama · 五线谱检测
+
+[Layout CLI](../../../sdk/score-layout/README.md) · [PDF reader](../../../../../../examples/sdk/score-recognition/staff.py) · [Reproducible checks](../../../../../../examples/sdk/score-recognition/check_staff.py)
+
+~~~sh
+python examples/sdk/score-recognition/check_staff.py
+python examples/sdk/score-recognition/staff.py examples/sdk/score-recognition/scan.pdf
+~~~
+
+Use Poppler pdftoppm 26.11.0 on PATH and the Python dependencies above including ReportLab. The second command emits RESULT JSON for the existing review workflow. Use only the two-bar study family. The reader renders page one and estimates positions from measured line spacing and barlines. It assumes the original clef gutter, uniform beat spacing and symbol shapes. Other scores may be misread. Confidence is a binary match. No change to the 0.1 contract.
+
+| PDF | First beat left x / 左端 | Core SHA-256 prefix |
+|---|---:|---|
+| study.pdf | 0.15938 | f7ffeb6a4071 |
+| scan.pdf | 0.15947 | f7ffeb6a4071 |
+| shifted scan | 0.30855 | f7ffeb6a4071 |
+
+**日本語**　五線と小節線を検出して読み取るため、余白と縮尺を変えても同じ候補を得られました。画像から第4拍の音符を消すと未読になり、第3拍の休符は残ります。中央の小節線を消した場合は拒否します。付属の2小節専用です。
+
+**English** · Changing margins and scale preserved the candidate. Removing the fourth note position in the pixels leaves beat 4 unread and beat 3 a rest. Removing the middle barline blocks import.
+
+**Español** · El cambio de márgenes y escala conservó el resultado. Al borrar la nota del cuarto pulso, el tercero sigue siendo un silencio y el cuarto queda sin resolver. Sin la barra central se rechaza la lectura. Solo para este estudio.
+
+**简体中文** · 改变边距和缩放比例后，候选结果仍相同。擦除第四拍的音符后，第三拍仍是休止符，第四拍标为未读。缺少中间小节线时拒绝导入。仅适用于这首两小节练习曲。

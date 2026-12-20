@@ -13,6 +13,7 @@ The license texts in `LICENSE` and `LICENSE-CODE` are preserved from the OSTF 5.
 | Original TypeScript/Python SDK scaffold, code examples/tests, project configuration and Python authoring/packaging tools | MIT, as provided in `LICENSE-CODE` |
 | Unicode 15.0.0 derived data in both SDKs | Both packages ship Unicode License V3. [Unicode data notice](../../../sdk/python/UNICODE-LICENSE) |
 | XML parser used by the TypeScript/JavaScript SDK | The npm SDK depends on saxes, which uses xmlchars. The npm archive includes both notices. [Third-party notices](../../../sdk/typescript/THIRD-PARTY-NOTICES) |
+| Instrument DSP Keys C++ headers, example setup, programs and tests | MIT, see [license](../../../sdk/instrument-dsp/LICENSE) |
 | Portable DSP standalone C++ library, code examples and tests | MIT, with a copy of `LICENSE-CODE` shipped as `sdk/portable-dsp/LICENSE` |
 | Optional CLAP example dependency | The official CLAP 1.2.7 headers are obtained separately and retain the [upstream MIT license](https://github.com/free-audio/clap/blob/1.2.7/LICENSE). The source tree does not bundle the headers. |
 | Root guidance/prompts and development instructions | CC0 1.0 |

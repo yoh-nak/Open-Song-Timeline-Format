@@ -1,14 +1,12 @@
 # OSTF SDK
 
-[SDK 1.1.27 · 集成候选版](../docs/releases/SDK-1.1.27.md) · OSTF 6.0.0
-
 [![English](../../../images/nav/lang-en.svg)](../../en/sdk/README.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/sdk/README.md) [![Español](../../../images/nav/lang-es.svg)](../../es/sdk/README.md) [![简体中文](../../../images/nav/lang-zh.svg)](README.md)
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../sdk/README.md)
 
 
 
-[Keys 0.24.0 · 演奏双声部键盘编曲](../../../../sdk/instrument-dsp/START.zh.md)
+[Keys 0.25.0-rc.1 · 双声部键盘演奏](../../../../sdk/instrument-dsp/START.en.md)
 
 [离线分离持续音和打击音](source-separation/README.md)
 
@@ -29,6 +27,8 @@ SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放
 [图解 API 参考](../../../../sdk/reference/README.zh.md)
 
 [功能 API 分组与 SDK 1.0 迁移](API_ARCHITECTURE.ja.md)
+
+[SDK 1.1.27 集成候选版](../docs/releases/SDK-1.1.27.md)
 
 [SDK 1.1.26 发布说明](../docs/releases/SDK-1.1.26.md)
 
