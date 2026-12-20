@@ -2,8 +2,35 @@
 import json
 
 import ostf_sdk as sdk
-from edit_rests import RestEdit, _checked, stage_reveal
+from edit_rests import RestEdit, _checked, _regroup_changes, stage_rests, stage_reveal
 from multi_rests import inspect_rests, require
+
+
+def _lines(doc):
+    lines = [[sdk.CoreNotePlacement(a["id"], a["start"], a["start"] + a["duration"], a["pitch"])
+              for a in t["clips"][0]["notes"]] for t in doc["tracks"]]
+    return lines
+
+
+def _rebuild(n, lines, opened):
+    count = len(n["measures"])
+    if len(n["staves"]) == 2:
+        defaults = {v["id"]: v["defaultStaffId"] for v in n["voices"]}
+        crossed = [e["id"][len("event:"):-2] for e in n["events"]
+                   if e["kind"] == "note" and "grace" not in e and e["id"].endswith(":0")
+                   and e["staffId"] != defaults[e["voiceId"]]]
+        retained = {note.id for line in lines for note in line}
+        crossed = [key for key in crossed if key in retained]
+        candidate = sdk.stage_piano_score(count, lines[0], lines[1], crossed, opened)
+    else:
+        candidate = sdk.stage_notation_melody(count, lines[0], opened, allow_chords=True,
+                                              lower_voice=lines[1] if len(lines) == 2 else None)
+    after = candidate.copy_bytes()
+    sdk.read_notation_multi_measure_rests(after)
+    require(inspect_rests(after, origin_tick=0)["saved"] ==
+            inspect_rests(opened, origin_tick=0)["saved"], "GROUP_MISMATCH")
+
+    return after
 
 
 def stage_note_entry(source: bytes, report: dict, *, voice_id: str, note_id: str,
@@ -25,25 +52,11 @@ def stage_note_entry(source: bytes, report: dict, *, voice_id: str, note_id: str
     voices = [v["id"] for v in n["voices"]]
     require(voice_id in voices, "UNKNOWN_VOICE")
     track = voices.index(voice_id)
-    lines = [[sdk.CoreNotePlacement(a["id"], a["start"], a["start"] + a["duration"], a["pitch"])
-              for a in t["clips"][0]["notes"]] for t in doc["tracks"]]
+    lines = _lines(doc)
     require(all(a.id != note_id for line in lines for a in line), "DUPLICATE_NOTE_ID")
     lines[track].append(sdk.CoreNotePlacement(note_id, start_tick, end_tick_exclusive, pitch))
     opened = stage_reveal(source, checked, touched).after
-    count = len(n["measures"])
-    if len(n["staves"]) == 2:
-        defaults = {v["id"]: v["defaultStaffId"] for v in n["voices"]}
-        crossed = [e["id"][len("event:"):-2] for e in n["events"]
-                   if e["kind"] == "note" and "grace" not in e and e["id"].endswith(":0")
-                   and e["staffId"] != defaults[e["voiceId"]]]
-        candidate = sdk.stage_piano_score(count, lines[0], lines[1], crossed, opened)
-    else:
-        candidate = sdk.stage_notation_melody(count, lines[0], opened, allow_chords=True,
-                                              lower_voice=lines[1] if len(lines) == 2 else None)
-    after = candidate.copy_bytes()
-    sdk.read_notation_multi_measure_rests(after)
-    require(inspect_rests(after, origin_tick=0)["saved"] ==
-            inspect_rests(opened, origin_tick=0)["saved"], "GROUP_MISMATCH")
+    after = _rebuild(n, lines, opened)
 
     # Compare all non-target data, including other voices, surviving rests and visit ranges.
     before_doc, after_doc = json.loads(opened), json.loads(after)
@@ -64,3 +77,58 @@ def stage_note_entry(source: bytes, report: dict, *, voice_id: str, note_id: str
                               if e["voiceId"] != voice_id or e["measureId"] not in touched]
     require(before_doc == after_doc, "UNRELATED_CHANGE")
     return RestEdit(source, after)
+
+
+def stage_note_delete(source: bytes, report: dict, *, voice_id: str, note_id: str,
+                      regroup: list[str] | None = None) -> RestEdit:
+    """Delete one Core attack and its tied notation, optionally regrouping a written range."""
+    require(sdk.SDK_VERSION == "1.1.27", "UNSUPPORTED_SDK")
+    doc, checked = _checked(source, report)
+    require(checked["measures"][0]["startTick"] == 0, "UNSUPPORTED_ORIGIN")
+    sdk.read_notation_multi_measure_rests(source)
+    n = doc["notation"]
+    voices = [v["id"] for v in n["voices"]]
+    require(voice_id in voices, "UNKNOWN_VOICE")
+    require(isinstance(note_id, str) and note_id, "INVALID_NOTE_ID")
+    track = voices.index(voice_id)
+    lines = _lines(doc)
+    matches = [note for note in lines[track] if note.id == note_id]
+    require(len(matches) == 1, "NOTE_NOT_IN_VOICE")
+    note = matches[0]
+    touched = {m["measureId"] for m in checked["measures"]
+               if m["startTick"] < note.end_tick_exclusive and m["endTickExclusive"] > note.start_tick}
+    lines[track].remove(note)
+    try:
+        flat = _rebuild(n, lines, source)
+    except sdk.SdkError as exc:
+        raise ValueError("DEPENDENT_NOTATION") from exc
+
+    # Compare the full score except the deleted attack, its ties and local rest spelling.
+    # A remaining chord member may lose the chord marker when it becomes a single note.
+    original, updated = json.loads(source), json.loads(flat)
+    original["tracks"][track]["clips"][0]["notes"].remove(
+        dict(id=note.id, start=note.start_tick, duration=note.end_tick_exclusive-note.start_tick,
+             pitch=note.pitch))
+    old = original["notation"]
+    removed = {e["id"] for e in old["events"] if e["kind"] == "note" and "grace" not in e
+               and e["voiceId"] == voice_id and e["id"].rsplit(":", 1)[0] == "event:" + note_id}
+    require(removed, "MISSING_WRITTEN_NOTE")
+    old["events"] = [e for e in old["events"] if e["id"] not in removed]
+    old["spans"] = [s for s in old["spans"] if not (
+        s["kind"] == "tie" and s["start"].get("eventId") in removed and s["end"].get("eventId") in removed)]
+    for score in (original, updated):
+        events = score["notation"]["events"]
+        for event in events:
+            if event["voiceId"] == voice_id and event["measureId"] in touched:
+                event.pop("chordGroup", None)
+        score["notation"]["events"] = [e for e in events if not (
+            e["kind"] == "rest" and e["voiceId"] == voice_id and e["measureId"] in touched)]
+    require(original == updated, "UNRELATED_CHANGE")
+    if regroup is not None:
+        review = inspect_rests(flat, origin_tick=0)
+        remove, add = _regroup_changes(review, regroup)
+        require(touched.issubset(regroup), "OUTSIDE_SELECTION")
+        if remove or add:
+            flat = stage_rests(flat, review, remove=remove, add=add).after
+            sdk.read_notation_multi_measure_rests(flat)
+    return RestEdit(source, flat)

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import ostf_sdk as sdk
 from check_edits import read, rejected
-from note_entry import stage_note_entry
+from note_entry import stage_note_entry, stage_note_delete
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -58,6 +58,42 @@ def check():
         assert err.diagnostic.code == "SDK.INVALID_ARGUMENT"
     else:
         raise AssertionError("Off-grid note accepted")
+    # Reopen the saved bytes without relying on the entry history.
+    def erase(data, ids=None, voice="lower-voice", key="inserted"):
+        return stage_note_delete(data, read(data), voice_id=voice, note_id=key, regroup=ids)
+
+    bars = [f"bar:{i}" for i in range(1, 8)]
+    ungrouped = erase(tied.after)
+    assert sdk.read_notation_multi_measure_rests(ungrouped.after) == ((1, 4), (6, 8))
+    assert not [s for s in json.loads(ungrouped.after)["notation"]["spans"] if s["kind"] == "tie"]
+    restored = erase(tied.after, bars)
+    assert restored.after == grouped
+    assert restored.undo(restored.after) == tied.after and restored.redo(tied.after) == grouped
+    assert erase(middle.after, ["bar:8", "bar:9", "bar:10"]).after == source
+    assert erase(repeated.after, ["bar:1", "bar:2"], "voice").after == source
+    rejected("PARTIAL_GROUP", lambda: erase(tied.after, bars[1:]))
+    rejected("OUTSIDE_SELECTION", lambda: erase(tied.after, bars[:3]))
+    rejected("NOTE_NOT_IN_VOICE", lambda: erase(tied.after, voice="voice"))
+    rejected("STALE_SOURCE", lambda: stage_note_delete(tied.after, read(grouped),
+             voice_id="lower-voice", note_id="inserted"))
+    chord = sdk.stage_notation_melody(3, [sdk.CoreNotePlacement("a", 0, 480, 60),
+        sdk.CoreNotePlacement("b", 0, 480, 64)], allow_chords=True).copy_bytes()
+    remaining = erase(chord, ["bar:0", "bar:1", "bar:2"], "voice", "a").after
+    assert json.loads(remaining)["tracks"][0]["clips"][0]["notes"] == [
+        {"id": "b", "start": 0, "duration": 480, "pitch": 64}]
+    assert sdk.read_notation_multi_measure_rests(remaining) == ((1, 3),)
+    dual = sdk.stage_notation_melody(5, [sdk.CoreNotePlacement("high", 3840, 4320, 72)],
+        lower_voice=[sdk.CoreNotePlacement("bass", 3840, 4320, 43)]).copy_bytes()
+    selected = [f"bar:{i}" for i in range(5)]
+    bass_only = erase(dual, selected, "voice", "high")
+    assert sdk.read_notation_multi_measure_rests(bass_only.after) == ((0, 2), (3, 5))
+    assert json.loads(bass_only.after)["tracks"][1] == json.loads(dual)["tracks"][1]
+    silent = erase(bass_only.after, selected, key="bass")
+    assert sdk.read_notation_multi_measure_rests(silent.after) == ((0, 5),)
+    assert bass_only.undo(silent.undo(silent.after)) == dual
+    marked = sdk.stage_notation_marks(middle.after, [("inserted", "p")], []).copy_bytes()
+    rejected("DEPENDENT_NOTATION", lambda: erase(marked))
+    print("Delete: tied and repeated notes, chords, two voices, protected dynamics and exact undo passed.")
     print("SDK", sdk.SDK_VERSION, "entry and undo passed. Repeat attacks", attacks,
           "tied note leaves groups", sdk.read_notation_multi_measure_rests(tied.after))
 

@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from edit_rests import stage_rests, stage_reveal
+from edit_rests import stage_rests, stage_reveal, stage_regroup
 from multi_rests import inspect_rests, LEGACY
 
 HERE = Path(__file__).resolve().parent
@@ -125,6 +125,16 @@ def check():
     del missing["notation"]["spans"]
     raw = pack(missing)
     assert read(stage_rests(raw, read(raw), add=[first]).after)["saved"] == report["candidates"][:1]
+    all_ids = [m["measureId"] for m in report["measures"]]
+    assert stage_regroup(base, report, all_ids).after == preview
+    assert stage_regroup(opened.after, read(opened.after), all_ids).after == preview
+    assert stage_regroup(pair, read(pair), second+third).after == merged.after
+    partial = stage_regroup(base, report, second+third).after
+    assert [g["measureIds"] for g in read(partial)["saved"]] == [second, third]
+    rejected("PARTIAL_GROUP", lambda: stage_regroup(preview, read(preview), last[1:]))
+    rejected("UNCHANGED_SELECTION", lambda: stage_regroup(preview, read(preview), all_ids))
+    rejected("STALE_SOURCE", lambda: stage_regroup(base, read(preview), first))
+    rejected("NONCONTIGUOUS", lambda: stage_regroup(base, report, first+third))
     with tempfile.TemporaryDirectory() as temp:
         request = Path(temp) / "edit.json"
         request.write_bytes(pack(dict(report=report, add=groups)))
@@ -135,11 +145,13 @@ def check():
         assert json.loads(failed.stderr)["error"] == "STALE_SOURCE"
         request.write_bytes(pack(dict(report=read(preview), reveal=[first[1], last[0]])))
         assert subprocess.check_output(cmd, input=preview) == opened.after
+        request.write_bytes(pack(dict(report=report, regroup=all_ids)))
+        assert subprocess.check_output(cmd, input=base) == preview
         request.write_bytes(pack(dict(report=read(preview), reveal=last, remove=[first])))
         denied = subprocess.run(cmd, input=preview, capture_output=True)
         assert denied.returncode == 2 and not denied.stdout
         assert json.loads(denied.stderr)["error"] == "INVALID_REQUEST"
-    print("Selected groups, resize, split, merge, clear, exact undo/redo and CLI checks passed.")
+    print("Selection, resize, split, merge, clear, regroup, exact undo/redo and CLI checks passed.")
 
 
 if __name__ == "__main__":

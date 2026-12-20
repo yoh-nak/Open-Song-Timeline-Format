@@ -138,6 +138,42 @@ def stage_reveal(source: bytes, report: dict, measure_ids: list[str]) -> RestEdi
     return stage_rests(source, report, remove=remove, add=add)
 
 
+def _regroup_changes(report, measure_ids):
+    rows = report["measures"]
+    order = {m["measureId"]: i for i, m in enumerate(rows)}
+    selection, = _ranges([measure_ids], order)
+    selected = set(selection)
+    old = set()
+    for group in report["saved"]:
+        ids = group["measureIds"]
+        if not selected.isdisjoint(ids):
+            require(selected.issuperset(ids), "PARTIAL_GROUP")
+            old.add(tuple(ids))
+    new = set()
+    run = []
+    for key in selection:
+        row = rows[order[key]]
+        # These two flags describe the previous grouping, not musical obstacles.
+        blocked = set(row["blocked"]) - {"ALREADY_GROUPED", "TOO_SHORT"}
+        if blocked or row["cutBefore"]:
+            if len(run) >= 2:
+                new.add(tuple(run))
+            run = []
+        if not blocked:
+            run.append(key)
+    if len(run) >= 2:
+        new.add(tuple(run))
+    return sorted(old - new), sorted(new - old)
+
+
+def stage_regroup(source: bytes, report: dict, measure_ids: list[str]) -> RestEdit:
+    """Recompute complete silent runs only inside an explicit written selection."""
+    _, checked = _checked(source, report)
+    remove, add = _regroup_changes(checked, measure_ids)
+    require(remove or add, "UNCHANGED_SELECTION")
+    return stage_rests(source, checked, remove=remove, add=add)
+
+
 def stage_rests(source: bytes, report: dict, *, remove=(), add=()) -> RestEdit:
     """Stage exact saved ID sequences to remove and ordered new ID sequences to add."""
     doc, checked = _checked(source, report)
@@ -203,7 +239,10 @@ if __name__ == "__main__":
         request = json.loads(raw, object_pairs_hook=unique)
         require(isinstance(request, dict) and "report" in request, "INVALID_REQUEST")
         source = sys.stdin.buffer.read(LIMIT+1)
-        if "reveal" in request:
+        if "regroup" in request:
+            require(set(request) == {"report", "regroup"}, "INVALID_REQUEST")
+            edit = stage_regroup(source, request["report"], request["regroup"])
+        elif "reveal" in request:
             require(set(request) == {"report", "reveal"}, "INVALID_REQUEST")
             edit = stage_reveal(source, request["report"], request["reveal"])
         else:

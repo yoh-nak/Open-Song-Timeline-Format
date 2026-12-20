@@ -14,6 +14,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Reagrupar y borrar](../../../../sdk/multi-rests/README.md#delete) · 0.4.0-rc.1. Con el SDK 1.1.27 quedaron dos grupos de dos compases alrededor de la voz restante. Al borrar la última nota se agruparon cinco compases. Deshacer restauró el original. Sin prueba en DAW.
+
 [Abrir compases e insertar una nota](../../../../sdk/multi-rests/README.md#entry) · 0.3.0-rc.1. Apertura independiente y ejemplo con SDK 1.1.27. Una nota ligada dejó grupos de tres y dos compases. Deshacer recuperó el original. Sin prueba en DAW.
 
 [Edición de silencios 0.2.0-rc.1](../../../../sdk/multi-rests/README.md#edit) · Versión preliminar independiente. Selección, cambio de rango, eliminación y deshacer en dos voces y 11 compases. Cuatro operaciones coincidieron byte a byte con el SDK 1.1.27. Sin prueba en DAW.

@@ -1,4 +1,23 @@
 {
+  "multiRestDelete04": {
+    "branch": "develop",
+    "base": "236ddc87b",
+    "unit": "sdk/multi-rests",
+    "version": "0.4.0-rc.1",
+    "scope": "Independent stage_regroup and optional stage_note_delete example. No change to D6-113 or SDK exports.",
+    "preflight": {
+      "outputFree": 1219104768,
+      "tempFree": 1219104768,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "python -ESB sdk/multi-rests/check.py",
+      "python -ESB sdk/multi-rests/check_edits.py",
+      "check_note_entry.py with published Python SDK 1.1.27 on Windows AMD64 CPython 3.12.14. Verified tied, repeated and chord notes, two voices, protected dynamic, exact undo."
+    ],
+    "limits": "Single part. No DAW or rendering test. Earlier candidates retained.",
+    "next": "python tools/release_units.py multi-rests 0.4.0-rc.1"
+  },
   "onsetRefinement": {
     "branch": "develop",
     "verifiedSource": "75e14ace78e9db07c45f5dc4c751784ccf2d8a82",

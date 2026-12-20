@@ -8,3 +8,5 @@ Multi-measure rest inspection	Independent source	Python and JSON CLI 0.1	Windows
 Multi-measure rest editing	Independent source	Python and JSON CLI 0.2	Windows x64 build 22621	Python 3.12.14, no DAW	Preview	multi-rests/edit_rests.py
 Reveal grouped measures	Independent source	stage_reveal and CLI 0.3	Windows x64 build 22621	Python 3.12.14, no DAW	Preview	multi-rests/edit_rests.py
 Note entry inside grouped rests	Reference example	stage_note_entry, requires public Python SDK 1.1.27	Windows x64 build 22621	Python 3.12.14, no DAW	Example	multi-rests/note_entry.py
+Regroup selected bars	Independent source	stage_regroup and CLI 0.4	Windows x64 build 22621	CPython 3.12.14, no DAW	Preview	multi-rests/edit_rests.py
+Delete one Core note	Reference example	stage_note_delete, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14, no DAW	Example	multi-rests/note_entry.py
