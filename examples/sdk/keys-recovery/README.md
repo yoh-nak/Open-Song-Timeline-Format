@@ -301,3 +301,46 @@ flowchart LR
 **Español** · Las lecturas del dispositivo, flujo y cola son sucesivas. Las esperas incluyen avisos sin escritura y excluyen las pausas de control y el vaciado final. Los máximos son independientes. Solo se cuenta la cola vacía antes de rellenar. En A normal ya estaba vacía antes de la primera espera, con el flujo en 640 de 1440 fotogramas. Las 12 pausas alcanzaron el final enviado y el dispositivo avanzó 4320–4800 fotogramas. Coincidieron exactamente 1121280 fotogramas estéreo con medición y 1125120 de referencia. Las pruebas silenciosas separadas no aíslan el efecto de medir, los cortes audibles ni la demora del sistema.
 
 **简体中文** · 依次读取设备位置、流位置和队列余量。等待统计包含无写入的通知，不含人为暂停和末尾排空。各列最大值独立统计，仅在实际补充前统计空队列。正常试验 A 在第一次等待前队列已空，等待前后流位置均为已提交 1440 帧中的第 640 帧。12 次人为暂停后均达到已提交末尾，设备推进 4320～4800 帧。位置测量组 1121280 个立体声帧和基线组 1125120 个立体声帧均完全一致。分开的静音试验无法确定测量开销的影响、实际可听中断或系统调度延迟。
+
+<a id="startup"></a>
+## Restart before the first wait
+
+[24 restarts](startup.tsv) · [Analysis](startup.py) · [Separate continuous run](wake-regression.tsv) · [Tests](test_startup.py)
+
+Use the Windows build above with the same saved state, MIDI events and original.f32. Copy startup.py into the build directory. Run in cmd.exe. Run the last two commands in the source directory.
+
+```bat
+clock_recovery.exe --startup > new-startup.tsv
+python -B startup.py new-startup.tsv
+python -B observe.py wake-regression.tsv
+python -B -m unittest test_timing test_compare test_refill test_refill_cpu test_observe test_startup
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · Keys 0.26.0-rc.1 · shared float32 stereo · 48000 Hz · DSP ≤480 frames · 384000 ticks/s · 30 ms initial gap request · 6 runs per row
+
+```mermaid
+flowchart LR
+ A[pre · full queue] --> B[Start]
+ B --> C[post · first reading]
+ C --> D[Optional Sleep 45 ms]
+ D --> E[before · read again]
+ E --> F[First notification wait]
+ F --> G[after · read before refill]
+```
+
+|Queue frames|Requested hold ms|Start median / max ms|First zero at post|First zero at before|First zero at after|Submitted end reached by before|
+|---:|---:|---:|---:|---:|---:|---:|
+|1440|0|0.477 / 0.7423|0|0|0|0|
+|1440|45|1.68965 / 33.2404|1|5|0|6|
+|2880|0|0.54205 / 1.3689|0|0|0|0|
+|2880|45|0.6286 / 1.3738|0|1|0|0|
+
+**日本語**　各点でデバイス位置、ストリーム位置、残量を順次取得します。start_ns は Start 呼び出しの経過時間、to_wait_ns は復帰から初回待機開始までの照会と任意の待機を含む時間です。残量 0 を最初に観測した点を 1 回だけ数えます。通常 12 回は初回通知後まで残量がありました。23 回目は Start に 33.2404 ms を要し、意図的な待機に入る前の post ですでに残量 0、ストリーム位置は 662 / 1440 フレームでした。13 回目は before で残量 0 でも 1938 / 2880 フレームでした。24 回とも曲末まで到達し、再開後の 1161120 ステレオフレームがメモリ上で完全一致しました。
+
+別の --observe 試験では 1440 の通常補充 276 回中 3 回で残量 0、そのうち 1 回は 66.9743 ms 待った後に投入済み末尾に達していました。起動時と演奏中は別集計です。無音での逐次照会のため、残量が変わった正確な瞬間、OS 内部の原因、実際の音切れは判定できません。
+
+**English** · Each point reads device position, stream ticks and padding sequentially. Count only the first zero. The optional hold follows post. All 12 ordinary restarts retained padding through the first wait. Trial 23 already had zero padding at post after a 33.2404 ms Start call, at 662 of 1440 frames. Trial 13 reached zero at before with only 1938 of 2880 frames played. All 1161120 stereo suffix frames matched exactly. A separate continuous run saw zero padding in 3 of 276 ordinary refills, once at the submitted end. Silent observations cannot establish exact transition times, OS causes or audible gaps.
+
+**Español** · En cada punto se leen en orden el dispositivo, el flujo y la cola. Solo se cuenta el primer cero. La pausa opcional sigue a post. Los 12 reinicios normales conservaron datos hasta la primera notificación. En la prueba 23, tras 33.2404 ms en Start, la cola ya estaba vacía en post con 662 de 1440 fotogramas. En la prueba 13 se vació en before con 1938 de 2880. Coincidieron los 1161120 fotogramas estéreo. En otra prueba continua hubo 3 colas vacías en 276 entregas normales y solo una alcanzó el final enviado. No se determinaron el instante exacto, la causa interna ni los cortes audibles.
+
+**简体中文** · 各点依次读取设备位置、流位置和队列余量，只统计首次为零的时点。人为等待在 post 之后开始。12 次正常重启在首次等待结束时均有余量。第 23 次 Start 耗时 33.2404 毫秒，post 时队列已空，流位置为 662 / 1440 帧。第 13 次在 before 时队列为空，流位置为 1938 / 2880 帧。恢复后的 1161120 个立体声帧完全一致。另一组连续试验中，276 次正常补充有 3 次队列为空，仅 1 次达到已提交末尾。静音观测无法确定精确时刻、系统内部原因或可听中断。

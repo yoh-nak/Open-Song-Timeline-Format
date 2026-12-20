@@ -84,7 +84,7 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
     return 1;
 }
 
-enum class Refill { off, normal, delayed };
+enum class Refill { off, normal, delayed, startup, startupDelayed };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -105,6 +105,9 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
                       UINT32 capacity, UINT64 frequency, DWORD waitMs, Refill mode, bool profile,
                       IAudioClock2* observer) {
     struct Snapshot { UINT64 device,ticks; UINT32 padding; };
+    const bool startup=mode==Refill::startup || mode==Refill::startupDelayed;
+    const DWORD hold=mode==Refill::startupDelayed ? 45 : 0;
+    Snapshot pre{},post{};
     struct Interval { UINT64 at; Snapshot before,after; long long ns; bool stall; };
     // Keep every wake, including those without a refill and the final drain.
     std::vector<Interval> intervals(observer ? 4096 : 0);
@@ -150,10 +153,20 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     };
     CHECK(submit(0,0)==0);
     CHECK(ResetEvent(ready));
+    if (startup) {
+        CHECK(observer && snapshot(pre)==0);
+        CHECK(pre.padding==capacity && pre.ticks==0);
+    }
     UINT64 cpu0=0,cpu1=0;
     if (profile) CHECK(threadTime(cpu0));
     const auto runStart=Clock::now();
     CHECK(client->Start()==S_OK);
+    const auto started=Clock::now();
+    Time waitStart{};
+    if (startup) {
+        CHECK(snapshot(post)==0);
+        if (hold) Sleep(hold);
+    }
     const auto deadline=Clock::now()+std::chrono::seconds(5);
     const UINT64 end=(frames-resume)*(frequency/rate);
     bool injected=false;
@@ -161,6 +174,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         Snapshot before{},after{};
         if (observer) CHECK(recorded<intervals.size() && snapshot(before)==0);
         const auto waiting=Clock::now();
+        if (startup && !recorded) waitStart=waiting;
         CHECK(Clock::now()<deadline && WaitForSingleObject(ready,1000)==WAIT_OBJECT_0);
         const auto wake=Clock::now();
         if (profile) waitNs+=elapsed(waiting,wake);
@@ -200,6 +214,17 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     CHECK(used>1 && injected==(mode==Refill::delayed));
     for (auto i=resume;i<frames;++i)
         CHECK(left[i]==reference[2*i] && right[i]==reference[2*i+1]);
+    if (startup) {
+        CHECK(recorded && intervals[0].at==resume+capacity);
+        const auto& first=intervals[0];
+        std::cout<<capacity<<'\t'<<frequency<<'\t'<<resume<<'\t'<<hold
+                 <<'\t'<<elapsed(runStart,started)<<'\t'<<elapsed(started,waitStart)
+                 <<'\t'<<first.ns;
+        for (const auto& s : {pre,post,first.before,first.after})
+            std::cout<<'\t'<<s.device<<'\t'<<s.ticks<<'\t'<<s.padding;
+        std::cout<<'\t'<<used-1<<'\t'<<intervals[recorded-1].after.ticks<<'\n';
+        return 0;
+    }
     if (observer) {
         for (std::size_t i=0;i<recorded;++i) {
             const auto& r=intervals[i];
@@ -316,7 +341,8 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     return 0;
 }
 
-static int run(bool timing, bool compare, int refillPeriods, bool profile, bool observe) {
+static int run(bool timing, bool compare, int refillPeriods, bool profile, bool observe,
+               bool startup) {
     UINT64 pos=0;
     CHECK(!target(5,5,pos) && !target(5,4,pos) && !target(5,6+T::maxGap,pos) && pos==0);
     CHECK(target(5,5+T::maxGap,pos) && pos==anchor+T::maxGap);
@@ -329,6 +355,22 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
+    if (startup) {
+        std::cout<<"capacity\tfrequency\tresume\thold_ms\tstart_ns\tto_wait_ns\twait_ns";
+        for (auto name : {"pre","post","before","after"})
+            std::cout<<'\t'<<name<<"_device\t"<<name<<"_ticks\t"<<name<<"_padding";
+        std::cout<<"\trefills\tend_ticks\n";
+        // Alternate queue order and control order to spread startup effects.
+        for (int round=0;round<6;++round)
+            for (int q=0;q<2;++q)
+                for (int j=0;j<2;++j) {
+                    const auto mode=(round+j)%2 ? Refill::startupDelayed : Refill::startup;
+                    const int periods=(round+q)%2 ? 6 : 3;
+                    CHECK(trial(endpoint.Get(),prepared,events,reference,30,false,false,true,
+                                mode,periods,false,true)==0);
+                }
+        return 0;
+    }
     if (refillPeriods) {
         if (observe)
             std::cout<<"wait_ms\tmode\tcapacity\tfrequency\tresume\tindex\tat\tkind\tns"
@@ -366,9 +408,10 @@ int main(int argc,char** argv) {
     const int periods=option=="--refill" || option=="--profile" || option=="--observe" ? 3 :
                       option=="--refill-wide" || option=="--profile-wide" ||
                       option=="--observe-wide" ? 6 : 0;
-    CHECK(argc==1 || compare || periods || (argc==2 && std::string(argv[1])=="--timing"));
+    const bool startup=option=="--startup";
+    CHECK(argc==1 || compare || periods || startup || option=="--timing");
     CHECK(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
-    const int result=run(argc==2,compare,periods,profile,observe);
+    const int result=run(argc==2,compare,periods,profile,observe,startup);
     CoUninitialize();
     return result;
 }
