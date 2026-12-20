@@ -77,6 +77,36 @@ class TraceTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         summarize(bad, repeat=True)
 
+    def test_advance(self):
+        path = Path(__file__).with_name("advance.csv")
+        self.assertGreaterEqual(summarize(path, advance=True), 3)
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        with self.assertRaises(ValueError):
+            summarize(path, repeat=True)
+        with self.assertRaises(ValueError):
+            summarize(path.with_name("repeat.csv"), advance=True)
+        self.assertEqual(sum(int(r["frames"]) for r in rows), 223200)
+        self.assertEqual([(int(r["start"])-int(r["skipped"]), int(r["start"]))
+                          for r in rows if int(r["forced"])],
+                         [(48000,50400), (96000,102000), (192240,200640)])
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.csv"
+            for index, key, value in ((0,"skipped","1"), (1,"start","102001"),
+                                      (1,"skipped","5999"), (1,"catchup_parts","39"),
+                                      (1,"catchup_us","nan"), (1,"catchup_us","9999999"),
+                                      (2,"resume_wet_peak",".0625"), (2,"forced","0")):
+                with self.subTest(index=index, key=key):
+                    broken = [r.copy() for r in rows]
+                    target = broken[0] if index == 0 else [r for r in broken if r["forced"]=="1"][index]
+                    target[key] = value
+                    with bad.open("w", newline="") as stream:
+                        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+                        writer.writeheader()
+                        writer.writerows(broken)
+                    with self.assertRaises(ValueError):
+                        summarize(bad, advance=True)
+
     def test_faults(self):
         with Path(__file__).with_name("delayed.csv").open() as stream:
             source = list(csv.DictReader(stream))

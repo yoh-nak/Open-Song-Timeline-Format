@@ -41,6 +41,9 @@ struct Packet {
     UINT64 position, timestamp;
     Reading reading;
     float wet_peak{};
+    bool discarded{};
+    unsigned skipped{}, catchup_parts{};
+    double catchup_us{};
 };
 
 struct Session {
@@ -89,6 +92,7 @@ struct Session {
         if (lag) echo.reset();
         REQUIRE(gain.reset() && meter.reset_selection(rate,2,0,length));
         REQUIRE(!meter.read_live());
+        std::fill_n(packets.begin(),used,Packet{});
         pos=used=cursor=0;
         for (unsigned i=0;i<length;++i) {
             const float x=input(i);
@@ -127,6 +131,16 @@ struct Session {
         auto live=meter.read_live();
         if (!live) return false;
         packet.reading=*live;
+        return true;
+    }
+    // The transport supplies a known exclusive end. Replay only while this
+    // stream is quiescent. The source and its full automation must be available.
+    bool advance_to(unsigned target) {
+        if (!lag || target<=pos || target>=length || used>=packets.size()) return false;
+        auto& hidden=packets[used];
+        if (!process(target-pos,hidden)) return false;
+        hidden.discarded=true;
+        ++used;
         return true;
     }
     bool verify() const {
@@ -187,7 +201,48 @@ void echo_replay(unsigned hz) {
     std::printf("echo hz=%u lag=%u frames=%u cleared-history=3/3 detected\n",hz,s.lag,s.length);
 }
 
-void device(unsigned stalls) {
+unsigned skip_frames(unsigned hz, unsigned index) {
+    // Round half up at 44.1 kHz, matching the delay convention.
+    constexpr unsigned milliseconds[]{50,125,175};
+    return (hz*milliseconds[index]+500)/1000;
+}
+
+void check_advance(unsigned hz) {
+    Session s(hz,true);
+    // The half-open gap can end on an event, cut a ramp or cross the
+    // entire delay line. Exercise the gap at the start and near the tail too.
+    const std::array<std::array<unsigned,2>,8> cases{{
+        {0,31}, {31,32}, {hz/2-1,hz/2+33}, {hz,hz+1},
+        {hz,hz+skip_frames(hz,0)}, {2*hz,2*hz+s.lag},
+        {4*hz,4*hz+skip_frames(hz,2)}, {s.length-s.lag-1,s.length-1}
+    }};
+    for (auto gap:cases) {
+        s.prepare();
+        if (gap[0]) REQUIRE(s.process(gap[0],s.packets.at(s.used++)));
+        REQUIRE(!s.advance_to(s.pos) && !s.advance_to(0) && !s.advance_to(s.length));
+        REQUIRE(s.pos==gap[0] && s.advance_to(gap[1]));
+        REQUIRE(s.pos==gap[1]);
+        while (s.pos<s.length)
+            REQUIRE(s.process(std::min(257u,s.length-s.pos),s.packets.at(s.used++)));
+        REQUIRE(s.verify());
+    }
+    // Negative controls inspect the resumed output, not just the discarded PCM.
+    for (unsigned fault=0;fault<2;++fault) {
+        s.prepare();
+        REQUIRE(s.process(hz,s.packets.at(s.used++)));
+        const auto resume=hz+skip_frames(hz,0);
+        if (fault==0) s.events[2].frame_offset=s.length; // miss the step inside the gap
+        REQUIRE(s.advance_to(resume));
+        s.events[2].frame_offset=hz+1;
+        if (fault==1) s.echo.reset();
+        REQUIRE(s.process(s.length-resume,s.packets.at(s.used++)));
+        REQUIRE(!std::equal(s.audio.begin()+2*resume,s.audio.begin()+2*(resume+s.lag),
+                            s.reference.begin()+2*resume));
+    }
+    std::printf("advance hz=%u boundaries=8/8 invalid-targets=rejected missed-step/reset=detected\n",hz);
+}
+
+void device(unsigned stalls, bool advance) {
     Event ready;
     REQUIRE(ready.handle);
     Com<IMMDeviceEnumerator> enumerator;
@@ -226,10 +281,21 @@ void device(unsigned stalls) {
     constexpr unsigned at[]{1,2,4};
     unsigned injected=0;
     bool pending=false;
+    unsigned skipped=0, catchup_parts=0;
+    double catchup_us=0;
     while (s.pos<s.length) {
         // Deliberate host-side stall, never part of the timed DSP callback.
         if (!pending && injected<stalls && s.pos>=at[injected]*hz) {
-            Sleep(static_cast<DWORD>(1000ull*capacity/hz+100));
+            skipped=advance ? skip_frames(hz,injected) : 0;
+            const auto pause_ms=advance ? (1000ull*skipped+hz/2)/hz : 100;
+            Sleep(static_cast<DWORD>(1000ull*capacity/hz+pause_ms));
+            if (advance) {
+                // The requested position is independent of wake-up jitter.
+                const auto start=Clock::now();
+                REQUIRE(s.advance_to(s.pos+skipped));
+                catchup_us=std::chrono::duration<double,std::micro>(Clock::now()-start).count();
+                catchup_parts=s.packets[s.used-1].parts;
+            }
             ++injected;
             pending=true;
         }
@@ -252,6 +318,11 @@ void device(unsigned stalls) {
         p.queued=queued;
         p.gap_us=std::chrono::duration<double,std::micro>(begin-previous).count();
         p.forced=pending;
+        if (pending) {
+            p.skipped=skipped;
+            p.catchup_parts=catchup_parts;
+            p.catchup_us=catchup_us;
+        }
         pending=false;
         HR(sink->GetBuffer(n,&data));
         const auto before=Clock::now();
@@ -278,25 +349,27 @@ void device(unsigned stalls) {
         }
         REQUIRE(std::any_of(s.audio.end()-2*s.lag,s.audio.end(),[](float x){return std::abs(x)>.01f;}));
     }
-    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns,echo_frames,resume_wet_peak");
+    std::puts("hz,capacity,period_100ns,start,frames,queued,parts,dsp_us,service_us,gap_us,forced,clock_hz,position,qpc_100ns,echo_frames,resume_wet_peak,skipped,catchup_parts,catchup_us");
     for (unsigned i=0;i<s.used;++i) {
         const auto& p=s.packets[i];
-        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu,%u,%.9g\n",hz,capacity,(long long)period,
+        if (p.discarded) continue;
+        std::printf("%u,%u,%lld,%u,%u,%u,%u,%.3f,%.3f,%.3f,%d,%llu,%llu,%llu,%u,%.9g,%u,%u,%.3f\n",hz,capacity,(long long)period,
                     p.start,p.frames,p.queued,p.parts,p.dsp_us,p.service_us,p.gap_us,int(p.forced),
                     (unsigned long long)frequency,(unsigned long long)p.position,
-                    (unsigned long long)p.timestamp,s.lag,p.wet_peak);
+                    (unsigned long long)p.timestamp,s.lag,p.wet_peak,p.skipped,p.catchup_parts,p.catchup_us);
     }
 }
 }
 int main(int argc,char** argv) try {
-    if (argc==1) { replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); return 0; }
+    if (argc==1) { replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); check_advance(44100); check_advance(48000); return 0; }
     REQUIRE(argc==2);
     const bool delayed=std::string_view(argv[1])=="--delayed";
     const bool repeat=std::string_view(argv[1])=="--repeat";
-    REQUIRE(repeat || delayed || std::string_view(argv[1])=="--wasapi");
+    const bool advance=std::string_view(argv[1])=="--advance";
+    REQUIRE(advance || repeat || delayed || std::string_view(argv[1])=="--wasapi");
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup() { CoUninitialize(); } } cleanup;
-    device(repeat ? 3 : delayed ? 1 : 0);
+    device((advance || repeat) ? 3 : delayed ? 1 : 0,advance);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

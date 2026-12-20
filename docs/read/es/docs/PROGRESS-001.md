@@ -834,3 +834,5 @@ El anfitrión e5b88b43e de Portable DSP rc.5 verificó ganancia estéreo e histo
 El anfitrión 4347b434c usó WASAPI en silencio a 48 kHz. Los 500 paquetes normales tuvieron cola positiva. Tras la pausa, la diferencia de reloj equivalió a 4798,552 fotogramas en la primera lectura al menos 200 ms después de reanudar. Cuatro pruebas pasaron. No se verificó la pérdida de audio.
 
 El anfitrión e5b043871 mantuvo un eco estéreo de 6000 fotogramas al pausar la fuente tres veces. A 48 kHz coincidieron 240000 fotogramas y 494 lecturas. Se detectaron seis borrados de historial sin conexión. El dispositivo recibió silencio.
+
+El anfitrión 0433b4d68 procesó 16800 fotogramas omitidos en tres saltos a 48 kHz. Coincidieron 240000 fotogramas estéreo y el historial. Dos vaciados adicionales no causaron saltos. Pasaron seis pruebas. WASAPI en silencio.

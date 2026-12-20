@@ -3887,3 +3887,5 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 [效果宿主时钟](../../../../examples/sdk/effects-host/README.md#zh)比较 Portable DSP rc.5 下的 IAudioClock 与 QPC。仅验证 Windows 共享输出。SDK API 未更改，未验证 DAW。
 
 [立体声回声恢复](../../../../examples/sdk/effects-host/README.md#zh)组合了 Portable DSP rc.5 的增益、延迟和响度。五项记录检查通过。仅验证源连续性，未验证 DAW 或听觉恢复。
+
+[源时间前进时的回声恢复](../../../../examples/sdk/effects-host/README.md#zh)采用已安装的 Portable DSP rc.5 和明确的恢复位置。44.1 和 48 kHz 各验证八个边界。未更改 SDK API，未验证 DAW。

@@ -1,4 +1,16 @@
 {
+  "エフェクト用ホスト0433b4d68で48 kHzの3回の位置移動に伴う16800フレームを内部処理した。ステレオ全240000フレームとラウドネス履歴が一致した。別のキュー枯渇2回では位置を飛ばさなかった。記録の検査6件が通過した。WASAPI出力は無音。": {
+    "en": "Effects host 0433b4d68 replayed 16800 skipped source frames across three advances at 48 kHz. All 240000 stereo frames and loudness history matched. Two other empty queues did not trigger skips. Six trace tests passed. Silent WASAPI only.",
+    "ja": "エフェクト用ホスト0433b4d68で48 kHzの3回の位置移動に伴う16800フレームを内部処理した。ステレオ全240000フレームとラウドネス履歴が一致した。別のキュー枯渇2回では位置を飛ばさなかった。記録の検査6件が通過した。WASAPI出力は無音。",
+    "es": "El anfitrión 0433b4d68 procesó 16800 fotogramas omitidos en tres saltos a 48 kHz. Coincidieron 240000 fotogramas estéreo y el historial. Dos vaciados adicionales no causaron saltos. Pasaron seis pruebas. WASAPI en silencio.",
+    "zh": "效果宿主 0433b4d68 在 48 kHz 三次跳转中内部处理 16800 帧。全部 240000 帧立体声与响度历史一致。另两次空队列未触发跳转。六项测试通过。WASAPI 仅输出静音。"
+  },
+  "[Advancing echo replay](../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5 and explicit resume frames. Eight offline boundaries per rate at 44.1 and 48 kHz. No SDK API change or DAW qualification.": {
+    "en": "[Advancing echo replay](../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5 and explicit resume frames. Eight offline boundaries per rate at 44.1 and 48 kHz. No SDK API change or DAW qualification.",
+    "ja": "[曲の時間を進めるエコー再開例](../examples/sdk/effects-host/README.md#ja)は導入済みのPortable DSP rc.5と明示した再開位置を使う。44.1 kHzと48 kHzで各8件の境界を検証した。SDK APIの変更はなく、DAWは未検証。",
+    "es": "[Reanudación con avance](../examples/sdk/effects-host/README.md#es) usa Portable DSP rc.5 instalado y destinos explícitos. Ocho límites por frecuencia a 44,1 y 48 kHz. Sin cambios de API ni verificación en DAW.",
+    "zh": "[源时间前进时的回声恢复](../examples/sdk/effects-host/README.md#zh)采用已安装的 Portable DSP rc.5 和明确的恢复位置。44.1 和 48 kHz 各验证八个边界。未更改 SDK API，未验证 DAW。"
+  },
   "持続性の判定で失う短い発音を分類し、別の録音で瞬間的な立ち上がりを判定する根拠を検証する。": {
     "en": "Check which short attacks the persistence rule rejects and test separate evidence for transients on fresh recordings.",
     "ja": "持続性の判定で失う短い発音を分類し、別の録音で瞬間的な立ち上がりを判定する根拠を検証する。",

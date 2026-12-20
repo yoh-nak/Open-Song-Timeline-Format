@@ -1,4 +1,13 @@
 {
+  "portableDspAdvancingEcho": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "0433b4d68beeaaef982570a6bbf87813a2aac1ec",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. 453 packets. 16800 catch-up and 223200 submitted frames. Full source reference and six trace tests passed. Two unplanned empty queues.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python check.py --advance advance.csv then verify source recovery for feedback delay."
+  },
   "multiRestChange05": {
     "verifiedCommit": "5c0d2e4dbb24ba6c9c601428932d8b4392cec516",
     "receipt": "docs/releases/receipts/multi-rests-v0.5.0-rc.1.json",
