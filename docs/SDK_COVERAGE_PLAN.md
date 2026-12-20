@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-20 · 7cb764e9d · [offline-singing/0.2](../examples/sdk/offline-singing/s-curve-tract.md#en) optional reference engine colouring and onset control for /se/ with pitch curves. No SDK export or schema change. ピッチカーブ付きの /se/ で発音時刻と再開を検証。聞き取りと自然さの評価は未実施。
+
 [C ABI usage and outcomes](../sdk/abi/README.md) · [使う場面と得られる結果](../sdk/abi/README.ja.md) · Four languages cover 83 functions. Portable DSP has seven task groups. No export changes.
 
 [C ABI reference](../sdk/abi/README.md) · [C ABIリファレンス](../sdk/abi/README.ja.md) · 83 public declarations across OSTFP, Portable DSP, HPSS and separation. Header coverage only. 各配布版の対応機能は個別に確認してください。

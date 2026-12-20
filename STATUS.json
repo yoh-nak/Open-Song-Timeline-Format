@@ -1,4 +1,12 @@
 {
+  "singingCurveTract": {
+    "branch": "develop",
+    "verifiedSource": "7cb764e9d1dea81eda586c6e954c16c1c88b5e57",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-curve-tract, offline-singing/0.2 reference only. Public SDK and format unchanged.",
+    "verified": "Windows Python 3.12.14 check_s_curve_tract.py. Two profiles, two voices, eight exact resumes, unchanged no-curve control, partial edit vs fresh and reused harmony, six matched pairs within 0.001 dB. Four-language links, inventory and invalid option checked.",
+    "listening": "Pending. One Japanese/Spanish duet and /se/ only. No intelligibility, naturalness, external host or realtime finding.",
+    "next": "Measure the pitch glide before the plateau and compare more vowels and onset durations."
+  },
   "cAbiReference": {
     "branch": "develop",
     "verifiedSource": "6ced85681f5cdab0e88c19a0ce84be4e564e705b",

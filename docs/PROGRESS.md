@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-20 · develop · 7cb764e9d · ピッチカーブ付きの /se/
+
+[比較例](../examples/sdk/offline-singing/s-curve-tract.md#ja) の任意指定 `--s-curve-tract` を実装。Windows Python 3.12.14 で日本語とスペイン語の二声を合成。隣接5 msの最大音量差は主旋律で13.81→6.81、13.18→6.44 dB。母音開始は両声部57600フレーム。8件の途中再開と主旋律の差分編集は全体合成と一致。比較6組のRMS差は0.001 dB未満。聴感は未評価。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_curve_tract.py NEW_DIR` の音程移行中の測定と他の母音を追加する。
+
 ### 2026-12-20 · develop · 8f48468f9278c0bc9d3f4b0bf25e381b9f7f75ba · C ABIの用途と結果
 
 [ABIリファレンス](../sdk/abi/README.ja.md)の83関数に使う場面と得られる結果を追加。tools/abi_usage.tsv と tools/build_abi_reference.py から生成。WindowsのPython 3.12.14で4言語の表、ページ内リンク、宣言行、更新前とのコード一致を確認。実装変更なし。バイナリ試験と全資料検査は未実施。次回は説明を更新後、`python tools/build_abi_reference.py --write` と `python tools/build_abi_reference.py` を実行。
