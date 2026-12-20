@@ -11,6 +11,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)
 
+[Comparar mediciones y revisar guías de edición](../../../../examples/sdk/audio-analysis/README.md)
+
 Instala la versión estable SDK 1.1.27 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.
 
 [Leer los mensajes MIDI durante una nota sostenida](../../../guides/es/score.md#midi-messages) · [Leer la consonante que precede a una nota](../../../guides/es/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)

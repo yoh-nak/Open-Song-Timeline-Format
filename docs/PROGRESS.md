@@ -18890,3 +18890,5 @@ origin/develop で 5c0e0eaa917386149d37865720b3c3d1d7c67d34 を確認。instrume
 [プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.26.0-rc.1) を承認済みコミット 5c0e0eaa917386149d37865720b3c3d1d7c67d34 から公開。[公開記録](releases/receipts/Keys-0.26.0-rc.1.json) の ZIP を認証なしで取得し、105384 バイト、SHA-256、内部チェックサムと 41 メンバーを確認。空の場所へ展開した公開物だけで保存・復元を再ビルド。48 kHz 左右 72000 フレームで最大・RMS 誤差 0。拒否試験 9 件、状態テストと最小例も成功。実 DAW と他 OS は未検証。次は continuous_host.exe 48000 64 32 で期限超過を追跡する。
 
 承認後にaeb999e4eからPortable DSP 2026.12.20-rc.3をプレリリース公開した。Windowsで公開ZIPを検証し、リバーブのC試験18件と関連試験6件が通過した。ライブメーターの単体測定で81920回中56回がブロックの再生時間を超えた。実DAWは未検証。
+
+audio-analysis/1のWindows試験8件を通過した。合成打音8回から120 BPMを得て、4種類の承認済みガイドの再作成結果がバイト単位で一致した。編集後の第1音は目標から0.0192セント差、HPSS再合成誤差はRMSで0.0000002413 FSだった。合成歌声8音を測定した。実歌唱とDAWは未検証。

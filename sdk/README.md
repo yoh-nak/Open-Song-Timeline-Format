@@ -6,6 +6,8 @@
 
 [Separate sustained sounds and attacks offline](source-separation/README.md)
 
+[Compare audio measurements and review edit guides](../examples/sdk/audio-analysis/README.md)
+
 正式版のSDK 1.1.27はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。
 
 [Read the MIDI messages under a held note](../docs/guides/en/score.md#midi-messages) · [Read the consonant before a note](../docs/guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../docs/guides/en/score.md#lyric-window)

@@ -810,3 +810,5 @@ Portable DSP 2026.12.20-rc.1 was published from 641dae018 after approval. The pu
 Published Portable DSP 2026.12.20-rc.2 from c225bfe59 after approval. All 353 archive entries checked. The Windows replay matched 13 independent reports and 24 additional window boundaries. Standalone timing exceeded the block interval 20 times in 81920 calls from the public ZIP.
 
 Portable DSP 2026.12.20-rc.3 was published from aeb999e4e after approval. Windows verified the public ZIP, 18 C reverb checks and six related checks. The standalone live meter exceeded the interval in 56 of 81920 calls. No DAW qualification.
+
+The audio-analysis/1 example passed eight Windows tests. Its eight synthetic attacks gave 120 BPM. The approved four-guide layer replayed byte for byte. The shifted first note differed by 0.0192 cents from target. HPSS reconstruction RMS was 0.0000002413 FS. All eight synthetic singing notes were measured. No real voice or DAW evaluation.

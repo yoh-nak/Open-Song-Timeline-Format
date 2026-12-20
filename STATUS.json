@@ -1,4 +1,11 @@
 {
+  "audioAnalysisExchangeV1": {
+    "branch": "develop",
+    "verifiedCommit": "9926756d98becb27c443843ae60ea2902e6fb3c2",
+    "scope": "examples/sdk/audio-analysis/contract-v1.json and analysis.py. Repository reference host across Python SDK 1.1.27 sources and portable-dsp.loudness/1. No standalone release unit, SDK export, Tools adoption or OSTF schema change.",
+    "checks": "The audio-analysis/1 example passed eight Windows tests. Its eight synthetic attacks gave 120 BPM. The approved four-guide layer replayed byte for byte. The shifted first note differed by 0.0192 cents from target. HPSS reconstruction RMS was 0.0000002413 FS. All eight synthetic singing notes were measured. No real voice or DAW evaluation. 44.1 kHz fixture, 48 kHz pitch edit and HPSS, 24 kHz warm voice. No loudness at 24 kHz. Synthetic inputs only. No original byte edits. No full suite.",
+    "next": "Test continuity across analysis budgets and compare uncertain attacks against independently labeled recordings. Run python -m unittest test_exchange in examples/sdk/audio-analysis with OSTF_LOUDNESS_EXE set."
+  },
   "pitchSession": {
     "branch": "develop",
     "verifiedCommit": "b46867daf4dad8a54c0ee878ec071a218a06d068",

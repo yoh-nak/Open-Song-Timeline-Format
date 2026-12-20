@@ -10,6 +10,8 @@
 
 [离线分离持续音和打击音](source-separation/README.md)
 
+[比较音频测量结果并审核编辑建议](../../../../examples/sdk/audio-analysis/README.md)
+
 可从 GitHub Releases 安装正式版 SDK 1.1.27。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。
 
 [读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)

@@ -10,6 +10,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 [Separate sustained sounds and attacks offline](source-separation/README.md)
 
+[Compare audio measurements and review edit guides](../../../../examples/sdk/audio-analysis/README.md)
+
 Install the stable SDK 1.1.27 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.
 
 [Read the MIDI messages under a held note](../../../guides/en/score.md#midi-messages) · [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)

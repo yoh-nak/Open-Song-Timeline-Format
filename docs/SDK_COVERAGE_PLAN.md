@@ -976,6 +976,8 @@ The C++17 band meter sums consecutive spectral bins for mono, Mid, Side or stere
 
 Portable DSP 2026.12.20-rc.2 adds a Python PCM16 reference for loudness v1 and a standalone C++ timing probe for 32 to 512 frames. These examples do not qualify DAW scheduling.
 
+The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.
+
 The portable-dsp.loudness/1 SDK contract covers 44.1 and 48 kHz mono and stereo, selection and processed frames, units and missing values. Playback exposes peaks, M, S and maxima. Integrated loudness and LRA use offline queries. WAV reports bind the selected PCM by SHA-256.
 
 The offline Python examples optionally reuse pitch windows by decoded PCM digest and analysis settings. The bounded cache lives in memory and makes no claim about the identity of the entire file.

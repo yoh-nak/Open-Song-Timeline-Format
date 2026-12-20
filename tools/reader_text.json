@@ -1,4 +1,28 @@
 {
+  "audio-analysis/1のWindows試験8件を通過した。合成打音8回から120 BPMを得て、4種類の承認済みガイドの再作成結果がバイト単位で一致した。編集後の第1音は目標から0.0192セント差、HPSS再合成誤差はRMSで0.0000002413 FSだった。合成歌声8音を測定した。実歌唱とDAWは未検証。": {
+    "en": "The audio-analysis/1 example passed eight Windows tests. Its eight synthetic attacks gave 120 BPM. The approved four-guide layer replayed byte for byte. The shifted first note differed by 0.0192 cents from target. HPSS reconstruction RMS was 0.0000002413 FS. All eight synthetic singing notes were measured. No real voice or DAW evaluation.",
+    "ja": "audio-analysis/1のWindows試験8件を通過した。合成打音8回から120 BPMを得て、4種類の承認済みガイドの再作成結果がバイト単位で一致した。編集後の第1音は目標から0.0192セント差、HPSS再合成誤差はRMSで0.0000002413 FSだった。合成歌声8音を測定した。実歌唱とDAWは未検証。",
+    "es": "El ejemplo audio-analysis/1 pasó ocho pruebas en Windows. Ocho ataques sintéticos dieron 120 BPM. La capa de cuatro guías aprobadas se reprodujo byte a byte. La primera nota editada se desvió 0,0192 cents y la reconstrucción HPSS tuvo un error RMS de 0,0000002413 FS. Se midieron ocho notas de voz sintética. Sin pruebas de voz real ni DAW.",
+    "zh": "audio-analysis/1 通过了 8 项 Windows 测试。8 个合成起音得到 120 BPM。重新生成的四种参考编辑逐字节一致。编辑后首音偏差为 0.0192 音分，HPSS 重建均方根误差为 0.0000002413 FS。已测量 8 个合成歌声音符。尚未测试真实演唱或 DAW。"
+  },
+  "The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.": {
+    "en": "The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.",
+    "ja": "リポジトリの参照例audio-analysis/1は音高、オンセット、テンポ、統合ラウドネスを元音声のフレーム、根拠、未解析区間に結び付ける。スコアと明示した配置から分数のSource Tickを求める。承認したガイド、WAVの書き出し、スコア編集を分けて扱う。",
+    "es": "El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.",
+    "zh": "仓库示例 audio-analysis/1 将音高、起音、速度和整体响度与原始帧、依据及未分析区间关联。提供曲谱和明确位置后计算分数 Source Tick。确认后的参考层与 WAV 渲染和曲谱编辑分开处理。"
+  },
+  "解析範囲を分割したときの連続性を検証し、不確かな発音位置を独立した注釈付き録音と照合する。": {
+    "en": "Test continuity across analysis budgets and compare uncertain attacks against independently labeled recordings.",
+    "ja": "解析範囲を分割したときの連続性を検証し、不確かな発音位置を独立した注釈付き録音と照合する。",
+    "es": "Verificar la continuidad entre bloques de análisis y contrastar ataques inciertos con grabaciones anotadas de forma independiente.",
+    "zh": "验证分段分析的连续性，并使用独立标注的录音核对不确定的起音。"
+  },
+  "Compare audio measurements and review edit guides": {
+    "en": "Compare audio measurements and review edit guides",
+    "ja": "オーディオ解析結果を比較して編集候補を確認する",
+    "es": "Comparar mediciones y revisar guías de edición",
+    "zh": "比较音频测量结果并审核编辑建议"
+  },
   "2026-12-20 · Instrument DSP KeysState 1": {
     "en": "2026-12-20 · Instrument DSP KeysState 1",
     "ja": "2026-12-20 · Instrument DSP KeysState 1",
