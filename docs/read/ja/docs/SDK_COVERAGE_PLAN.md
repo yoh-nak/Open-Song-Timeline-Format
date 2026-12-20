@@ -3848,3 +3848,5 @@ Portable DSP C ABI 1のoffline-reverb-v1で641dae018の48 kHzプラン6件を再
 [OSTF Tools · 試聴とMIDIテイク採用](../../../../examples/sdk/tool-session/README.md#ja) · SDK 1.1.27 · 独立環境で11件が通過。試聴の能力照会と2ホストの一括編集・Undoを検証。実DAWと音声は未検証。
 
 Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 Hzで確認した。C++利用側は再ビルドが必要。DAWの処理期限は未保証。
+
+[エフェクトのホスト例](../../../../examples/sdk/effects-host/README.md#ja)は導入済みのPortable DSP rc.5を使う。44.1 kHzと48 kHzでリセットとイベント欠落のオフライン試験を通過した。WASAPI共有出力は48 kHzで無音にした。実DAWと処理期限は未保証。

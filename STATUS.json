@@ -1,4 +1,13 @@
 {
+  "portableDspEffectsHost": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "e5b88b43e95c71d9c1fa7fa751d924ba00972410",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed, SHA-256 verified",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, muted 48 kHz WASAPI shared. 497 packets and 2988 blocks per run. Normal DSP p99 407.3 us. One empty queue per run. Seven altered trace cases rejected.",
+    "limits": "No DAW, lost-frame measurement or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python check.py normal.csv delayed.csv then correlate service gaps with device position."
+  },
   "onsetTiming": {
     "branch": "develop",
     "verifiedSource": "3935e07f29bd7d4f97bbc5cc1e4197de2724b3fe",

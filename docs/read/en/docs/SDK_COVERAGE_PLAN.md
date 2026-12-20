@@ -3850,3 +3850,5 @@ Portable DSP C ABI 1 offline-reverb-v1 replays six 48 kHz plans from 641dae018. 
 [OSTF Tools · Audition and MIDI take adoption](../../../../examples/sdk/tool-session/README.md#en) · SDK 1.1.27 · 11 isolated checks passed for audition capabilities and two consumers with atomic editing and Undo. No DAW or audio test.
 
 Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 44100 and 48000 Hz. Rebuild C++ clients. No DAW timing guarantee.
+
+[Effects host](../../../../examples/sdk/effects-host/README.md#en) uses installed Portable DSP rc.5. Offline 44.1 and 48 kHz reset and omitted-event checks passed. Shared WASAPI at 48 kHz used muted output. No DAW or deadline qualification.

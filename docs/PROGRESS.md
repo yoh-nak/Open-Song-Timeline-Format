@@ -18930,3 +18930,5 @@ audio-analysisの発音試験8件がWindowsで通過した。MusicNetの別の�
 ### 2026-12-20 · develop · Keys の供給停止後の再開
 
 基準 bbd3a0e23。[独立ホスト例](../examples/sdk/keys-recovery/README.md) を追加。公開済み instrument-dsp-v0.26.0-rc.1 の ZIP の SHA-256 を照合し、展開したソースで save_host.cpp、recovery.cpp を MSVC 2022 x64 /O2 でビルドして実行。4 ブロック長 × 9 区間で再開後 1,938,944 ステレオフレームが完全一致。イベントを落とした対照では差を検出。python listen.py は 156000 フレームの WAV を生成し、欠落区間外の一致を確認。公開物と状態形式は変更なし。実デバイスの欠落数測定は未検証。次は recovery.exe の基準とデバイス位置を用いる再生を比較する。
+
+Portable DSP rc.5のホスト例e5b88b43eで48 kHzのWASAPI無音出力497パケットのステレオゲイン変更とメーター履歴を照合した。DSP時間は各パケットの長さ以内だった。供給間隔33.05 msで容量30 msのキューが1回空になった。遅延対照は134.36 msだった。原因と欠落フレーム数は未特定。

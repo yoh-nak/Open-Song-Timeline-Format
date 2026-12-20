@@ -3871,3 +3871,5 @@ Portable DSP C ABI 1 的 offline-reverb-v1 复现了 641dae018 的六个 48 kHz 
 [OSTF Tools · 试听与 MIDI 录音版本选用](../../../../examples/sdk/tool-session/README.md#zh) · SDK 1.1.27 · 通过 11 项隔离测试，覆盖试听能力查询及两个宿主的原子编辑和撤销。尚未验证真实 DAW 和音频。
 
 Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测。请重新编译 C++ 客户端。未保证 DAW 处理期限。
+
+[效果宿主示例](../../../../examples/sdk/effects-host/README.md#zh)使用已安装的 Portable DSP rc.5。在 44.1 和 48 kHz 下通过离线重置与事件缺失测试。WASAPI 共享输出为 48 kHz 静音。未保证 DAW 和处理期限。
