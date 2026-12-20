@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · 7db44b699 · [Vowel duration](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 reference only. Full lower stem after retiming, partial after pitch edit. 2歌手×5条件で新規合成と照合。SDK・仕様・既定音声は変更なし。
+
 2026-12-20 · 860ae35f0 · [Low rising /no/](../examples/sdk/offline-singing/short-lyrics.md#en) optional energy redistribution in the reference engine. No SDK export or schema change. 低声部の鼻音内だけを調整。既存の区間と音程を保ち、聴感は未評価。
 
 2026-12-20 · 3dfd0c826 · [Nasal fourths](../examples/sdk/offline-singing/short-lyrics.md#en) combines existing reference controls in a bilingual example. PCM direction and blind audio pairs verified. No API change. 鼻音の音程移行は参照例のみ。試聴評価は未実施。

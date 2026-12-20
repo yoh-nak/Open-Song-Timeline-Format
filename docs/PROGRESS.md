@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · 7db44b699 · /o/ の長さと音程変更の再開
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) を Windows Python 3.12.14 で実行。15〜100 msの5条件と2歌手で、時刻変更は低声部全体を再合成し、その後の音程変更は20600フレーム目から再開。各1320フレームを照合し、両段階で新規合成と二声・状態・ミックスが一致。聴感は未評価。Cドライブ満杯のためEドライブで記録。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_no_length.py NEW_DIR` の短い /o/ から /t/ への移行を異なる音程でも比較する。
+
 ### 2026-12-20 · develop · 860ae35f0 · 低声部の鼻音の強弱
 
 [比較例](../examples/sdk/offline-singing/short-lyrics.md#ja) に `--low-no-balance` を追加。「ささのは、se nota」の低声部で鼻音の前後差は4件とも縮小。鼻音全体のRMS変化は0.001 dB未満。Windows Python 3.12.14 で音域50条件、包絡220条件、下行4件、発音時刻・音程移行・途中再開・差分編集を確認。重複試験出力の整理は論理サイズ計12,306,762バイト。空き容量の純増は未確認。匿名試聴4組の回答は未収集。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_low_no.py NEW_DIR` を基に /no/ の長さと旋律の音程差を変えて検証する。

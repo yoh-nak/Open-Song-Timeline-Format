@@ -1,4 +1,12 @@
 {
+  "singingNoLength": {
+    "branch": "develop",
+    "verifiedSource": "7db44b699c9a7debeedcd3d8c3c18465821ee3f7",
+    "scope": "examples/sdk/offline-singing/check_no_length.py, offline-singing/0.2, regression only.",
+    "verified": "Windows Python 3.12.14, two profiles and five vowel lengths. Retiming rebuilt the lower voice, then a pitch-only edit resumed at frame 20600 with 1320 verified frames. Both edits matched fresh stems, checkpoints and mix in all ten cases.",
+    "limits": "No listening ratings, commercial DAW, realtime or external engine test. C: full. Staged on E: against de0754cac.",
+    "next": "Run check_no_length.py NEW_DIR and compare the short /o/ to /t/ release under different intervals."
+  },
   "singingLowNoBalance": {
     "branch": "develop",
     "verifiedSource": "860ae35f0ffcd98a259b0a42c3401ea078005951",
