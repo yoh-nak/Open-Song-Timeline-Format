@@ -26,6 +26,7 @@ python examples/sdk/offline-singing/check_swap_balance.py swap-balance
 python examples/sdk/offline-singing/check_low_i.py low-i
 python examples/sdk/offline-singing/check_bent_i.py bent-i
 python examples/sdk/offline-singing/check_repeat_mi.py repeat-mi
+python examples/sdk/offline-singing/check_repeat_mi.py slow-mi --slow
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -181,7 +182,16 @@ python examples/sdk/offline-singing/check_repeat_mi.py repeat-mi
 | Extended | -0.28 → 2.64 | -0.02 → 2.90 |
 | Compact | -1.31 → 1.61 | -1.32 → 1.60 |
 
+[slow-mi · み /mi/](check_repeat_mi.py) · `--brief-mi-closure --extend-mi-closure` · `extendMiClosure=true` · engineId + `-extendmi/1` · ≥ 9840 frames @ 48 kHz
+
+| 100 BPM · RMS /i/ − /m/ (dB) | mi 2 | mi 3 |
+|---|---:|---:|
+| Extended | 0.59 → 2.17 | 0.60 → 2.19 |
+| Compact | -0.61 → 0.98 | -0.56 → 1.03 |
+
 ## ja
+
+遅めの「み」の反復では、上の声部の /m/ が35 ms超90 ms未満、続く /i/ が115 ms未満なら最大1.65 dBの補正も試せる。従来の短音用の補正と強い方だけを使う。表は各音素の中央1/3の差。100 msの休符後の最初の「み」と低声部は同じ波形。試聴用の4組は `slow-mi/compare.html`。聴感未評価。
 
 高い音域で「み」を続けて歌うとき、母音を聞き取りやすくするため、つながった /m/ の中央を最大3.1 dB下げる。MIDI 64超、/m/ が12 ms超65 ms未満、直後の /i/ が90 ms未満の場合が対象。前後2 msは保つ。表は各音素の中央1/3の音量差。主旋律と二声の4組を `repeat-mi/compare.html` で比較できる。聴感未評価。
 
@@ -223,6 +233,8 @@ python examples/sdk/offline-singing/check_repeat_mi.py repeat-mi
 
 ## en
 
+For slower repeats in the upper register, try up to 1.65 dB of attenuation when /m/ lasts over 35 and under 90 ms and /i/ lasts under 115 ms. Only the stronger of the two envelopes applies. Compare the middle thirds. The first mi after a 100 ms rest and the lower voice stayed identical. Four pairs in `slow-mi/compare.html` await listening.
+
 To separate short upper syllables, attenuate the center of connected /m/ by up to 3.1 dB above MIDI 64 when /m/ lasts over 12 and under 65 ms and the next /i/ lasts under 90 ms. Keep 2 ms at both ends. The table compares the middle thirds of each phone. Four lead and duet pairs in `repeat-mi/compare.html` await listening.
 
 For a three-point linear pitch reversal spanning /i/, each side must exceed 70 ms. Interpolate the levels 35 ms inside each end and subtract the level at the turn, using 30 ms RMS windows. Positive values indicate a dip. Lift is capped at 0.75 dB. The three repeated 60 ms vowels were unchanged. The four lower-stem and duet pairs in `bent-i/compare.html` are unrated.
@@ -263,6 +275,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+En repeticiones agudas más lentas, se atenúa hasta 1,65 dB si /m/ dura más de 35 y menos de 90 ms e /i/ dura menos de 115 ms. Solo se aplica la envolvente más intensa. La tabla compara los tercios centrales. La primera sílaba tras 100 ms de silencio y la voz grave no cambiaron. Quedan cuatro pares por escuchar en `slow-mi/compare.html`.
+
 Para distinguir sílabas agudas breves, se atenúa hasta 3,1 dB el centro de /m/ enlazada por encima de MIDI 64 si dura más de 12 y menos de 65 ms y la /i/ siguiente dura menos de 90 ms. Se conservan 2 ms por extremo. La tabla compara los tercios centrales. Quedan por escuchar cuatro pares de voz principal y dúo en `repeat-mi/compare.html`.
 
 Para una curva lineal de tres puntos que invierte la dirección durante /i/, cada tramo debe superar 70 ms. Se interpolan los niveles a 35 ms de cada extremo y se resta el nivel del giro, con ventanas RMS de 30 ms. Un valor positivo indica una caída. El realce se limita a 0,75 dB. Las tres vocales de 60 ms quedaron idénticas. Los cuatro pares de voz grave y dúo en `bent-i/compare.html` siguen sin valoraciones.
@@ -302,6 +316,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+高音区慢速重复时，若 /m/ 长于 35 ms 且短于 90 ms，后接的 /i/ 短于 115 ms，可选用最大 1.65 dB 的衰减。两种包络只取较强者。表中比较各音素的中间三分之一。休止 100 ms 后的首个 mi 及低声部波形均保持不变。`slow-mi/compare.html` 中的四组对比尚未听评。
 
 为区分高音区的短音节，当 MIDI 音高大于 64、连唱的 /m/ 长于 12 ms 且短于 65 ms、紧接的 /i/ 短于 90 ms 时，将 /m/ 中部最多降低 3.1 dB。两端各保留 2 ms。表中比较各音素中间三分之一的电平。主唱与二声混音共四组，见 `repeat-mi/compare.html`，尚未听评。
 

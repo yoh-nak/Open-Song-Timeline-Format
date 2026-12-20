@@ -1384,10 +1384,16 @@ def _bend_i_body(audio, offset, start, stop, curve, midi, f1):
         struct.pack_into("<h",audio,2*(offset+k),round(v*10**(depth*w/20)))
 
 
-def _brief_mi_closure(audio, offset, duration, midi, short_i):
+def _brief_mi_closure(audio, offset, duration, midi, vowel, extend):
     """Keep both joins intact while softening the core of short upper /m/."""
     ms = RATE//1000
+    short_i = _ease((90*ms-vowel)/(30*ms))
     strength = short_i*_ease((midi-64)/8)*_ease((65*ms-duration)/(41*ms))
+    if extend:
+        # Use the stronger envelope, never sum the two attenuations.
+        medium = _ease((duration-35*ms)/(15*ms))*_ease((90*ms-duration)/(25*ms))
+        medium *= _ease((115*ms-vowel)/(30*ms))*_ease((midi-64)/8)
+        strength = max(strength, (1.65/3.1)*medium)
     strength *= _ease((duration-12*ms)/(12*ms))
     if not strength:
         return
@@ -6091,9 +6097,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and event.get("namespace") is None and following.get("namespace") is None
                 and stop == note["startFrame"] == following["startFrame"]
                 and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]):
-            short_i = _ease((90*RATE//1000-(following["endFrame"]-stop))/(30*RATE//1000))
-            if short_i:
-                _brief_mi_closure(audio, start-origin, stop-start, note["midi"], short_i)
+            _brief_mi_closure(audio, start-origin, stop-start, note["midi"],
+                              following["endFrame"]-stop, caps.get("extendMiClosure"))
         if i_body and curve and caps.get("bendIBody"):
             _bend_i_body(audio, start-origin, start, stop, curve, note["midi"], source[0])
         if brief_repeat:
@@ -6270,6 +6275,8 @@ if __name__ == "__main__":
                         help="retain vocal level across sub-40 ms rests before m or n")
     parser.add_argument("--upper-no", action="store_true",
                         help="ease a late nasal dip on rising high no with --linked-no and --upper-o")
+    parser.add_argument("--extend-mi-closure", action="store_true",
+                        help="extend upper mi closure to slower connected syllables")
     parser.add_argument("--brief-mi-closure", action="store_true",
                         help="soften the center of short connected upper m before i")
     parser.add_argument("--bend-i-body", action="store_true",
@@ -6958,6 +6965,8 @@ if __name__ == "__main__":
         parser.error("--brief-overlap requires --short-vowels")
     if args.upper_no and not (args.upper_o and args.linked_no):
         parser.error("--upper-no requires --upper-o and --linked-no")
+    if args.extend_mi_closure and not args.brief_mi_closure:
+        parser.error("--extend-mi-closure requires --brief-mi-closure")
     if args.brief_mi_closure and not (args.nasal_m and args.nasal_blend):
         parser.error("--brief-mi-closure requires --nasal-m and --nasal-blend")
     if args.bend_i_body and not args.low_i_body:
@@ -7943,6 +7952,10 @@ if __name__ == "__main__":
         # A closure under 65 ms depends on up to 90 ms of the next vowel.
         ahead = max(caps["timing"]["lookaheadFrames"], RATE*155//1000)
         caps = dict(caps, engineId=caps["engineId"]+"-briefmi/1", briefMiClosure=True,
+                    timing=dict(caps["timing"], lookaheadFrames=ahead))
+    if args.extend_mi_closure:
+        ahead = max(caps["timing"]["lookaheadFrames"], RATE*205//1000)
+        caps = dict(caps, engineId=caps["engineId"]+"-extendmi/1", extendMiClosure=True,
                     timing=dict(caps["timing"], lookaheadFrames=ahead))
     if args.upper_o:
         caps = dict(caps, engineId=caps["engineId"]+"-uppero/1", upperO=True)
