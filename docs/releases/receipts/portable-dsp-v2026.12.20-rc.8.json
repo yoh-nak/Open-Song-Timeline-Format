@@ -5,7 +5,7 @@
   "file": "portable-dsp-2026.12.20-rc.8-283c472ca722.zip",
   "sha256": "9a4c3093095e20fdf97d80bf8b26ce314d3ad5493bc21511ad9400d06eae6a64",
   "byteLength": 1284579,
-  "status": "approval-pending",
+  "status": "published-prerelease",
   "channel": "preview",
   "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.8",
   "environment": "Windows x64, LLVM-MinGW Clang 23.1.6 C99 / C++17, CMake 4.5.1 Ninja Release, Node.js 24.22.3 host and Python 3.12.14 verifier.",
@@ -37,5 +37,20 @@
     "python -E -s -S -B examples/c-api/verify_pitch_node.py --native <consumer>/pitch_worker.exe --node <node> <controlled> <vocal>"
   ],
   "limitations": "Host verifies source identity and voiced mono plan. Offline PCM16 only. No real DAW, device, listening, realtime or formant qualification. Standalone C ABI with bundled C++ implementation. No SDK package or extension required.",
-  "cleanup": "TemporaryDirectory cleanup after successful runs. Checkout build and copied fixtures 134 files / 10689717 logical bytes, isolated extraction and consumer 523 files / 14944590 logical bytes. Both temporary trees removed on exit. Both candidate directories retained."
+  "cleanup": "TemporaryDirectory cleanup after successful runs. Checkout build and copied fixtures 134 files / 10689717 logical bytes, isolated extraction and consumer 523 files / 14944590 logical bytes. Both temporary trees removed on exit. Both candidate directories retained.",
+  "tag": "portable-dsp-v2026.12.20-rc.8",
+  "releaseId": 489966907,
+  "publishedAt": "2026-12-20T11:40:33Z",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/portable-dsp-v2026.12.20-rc.8/portable-dsp-2026.12.20-rc.8-283c472ca722.zip",
+  "publicVerification": {
+    "freeBytes": 40099840,
+    "estimatedBytes": 32000000,
+    "checks": [
+      "Remote tag matched the approved commit. Unauthenticated download matched approved length and SHA-256. Verified CRC, 389 unique entries, all 388 member hashes and SOURCE.json.",
+      "Fresh build and install from public ZIP on Windows x64. C++ pitch, installed C99 example and pitch CTest passed. Verified 70 exports and 40 capabilities. Node with C99 worker matched all 12 WAVs and receipts across three fixtures and refused 48 invalid calls.",
+      "Audition fixture check for up, down and ramp on controlled and vocal inputs. All six WAVs matched receipts, duration and exterior PCM. Both samples straddling each of 21 boundaries matched the source. Unvoiced and undetected control spans were unchanged. No listening assessment."
+    ],
+    "reclaimedBytes": 16229201,
+    "cleanup": "Temporary public download, build, install and copied fixtures removed on exit. 524 files to zero. Approved candidates preserved."
+  }
 }

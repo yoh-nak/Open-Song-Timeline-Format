@@ -2,7 +2,7 @@
 
 ### 2026-12-20 · develop · 283c472ca72214ac76108266fe4ee2aa4433a39b · ピッチ編集のC ABI 1
 
-[Portable DSP 2026.12.20-rc.8](releases/receipts/portable-dsp-v2026.12.20-rc.8.json) は公開承認待ち。sdk/portable-dsp/src/c_pitch.cpp で offline-pitch-v1 を追加。Windows x64 の新規導入でC99、既存C例、C++試験が合格。Node 24.22.3 と Python 3.12.14 で実歌唱を含む3素材を照合し、再開9件と変更3件が一致、拒否48件。実DAWと試聴は未検証。次は試聴で子音と境界を確認。再検証コマンドは `python -E -s -S -B examples/c-api/verify_pitch_node.py --native <consumer>/pitch_worker.exe --node <node> <controlled> <vocal>`。
+[Portable DSP 2026.12.20-rc.8](releases/receipts/portable-dsp-v2026.12.20-rc.8.json) を[プレリリースとして公開](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.8)。公開ZIPを認証なしで再取得し、承認済みSHA-256と全ファイルを照合。試聴用6音源の境界延べ21か所で前後のサンプルが原音と一致。sdk/portable-dsp/src/c_pitch.cpp で offline-pitch-v1 を追加。Windows x64 の新規導入でC99、既存C例、C++試験が合格。Node 24.22.3 と Python 3.12.14 で実歌唱を含む3素材を照合し、再開9件と変更3件が一致、拒否48件。実DAWと試聴は未検証。次は試聴で子音と境界を確認。再検証コマンドは `python -E -s -S -B examples/c-api/verify_pitch_node.py --native <consumer>/pitch_worker.exe --node <node> <controlled> <vocal>`。
 
 ### 2026-12-20 · develop · 095a6cd1e · 歌唱再開前後のフェードを個別に選択
 

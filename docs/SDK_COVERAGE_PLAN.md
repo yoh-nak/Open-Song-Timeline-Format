@@ -1,6 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
 
-[Portable DSP 2026.12.20-rc.8](../sdk/portable-dsp/README.md#pitch-c-abi) · 283c472ca · ABI 1 adds portable_dsp_c_pitch_render for offline mono PCM16. Installed Windows x64 C99 client verified against Python via Node. No SDK Core or file format changes. 原音照合はホスト側。実DAW・聴感は未検証。[Evidence](releases/receipts/portable-dsp-v2026.12.20-rc.8.json)
+[Portable DSP 2026.12.20-rc.8](../sdk/portable-dsp/README.md#pitch-c-abi) · 283c472ca · [Published preview](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.8), public download and clean installation verified. ABI 1 adds portable_dsp_c_pitch_render for offline mono PCM16. Installed Windows x64 C99 client verified against Python via Node. No SDK Core or file format changes. 原音照合はホスト側。実DAW・聴感は未検証。[Evidence](releases/receipts/portable-dsp-v2026.12.20-rc.8.json)
 
 2026-12-20 · 095a6cd1e · [singing-transport/1](../examples/sdk/offline-singing/variants-transfer.md#en) supports separate fadeOutFrames and fadeInFrames in optional adaptive-split mode. The existing timeline still applies. No SDK export or format changes. 前後の幅を別々に選ぶオフライン参照例。既存の再生区間と時刻を保持。聴感未評価。
 
