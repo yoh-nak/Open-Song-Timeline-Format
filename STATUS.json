@@ -1,4 +1,12 @@
 {
+  "singingBriefIResonance": {
+    "branch": "develop",
+    "verifiedSource": "5768033fd33d21024e33dae1ad569481907fd2c8",
+    "scope": "examples/sdk/offline-singing/continuous.py --brief-i-resonance and check_brief_i_resonance.py, optional reference example 0.2",
+    "verified": "Windows Python 3.12.14. 18 pairs, 12 changed. At MIDI 77 over 45-120 ms, onset H1 spread fell from 8.196 to 0.115 dB and 8.123 to 0.144 dB. Six-piece parity at 45 and 75 ms, full vs incremental at MIDI 80. After the long-note fix all 18 vowel excerpts matched and six MIDI 74-76 controls retained PCM and checkpoints.",
+    "limits": "24 unrated listening pairs. No external DAW or real-time evidence. E staging due to low C space.",
+    "next": "Investigate the high /i/ release near F2 before /n/ using adjacent pitches and smaller descents."
+  },
   "singingIResonance": {
     "branch": "develop",
     "verifiedSource": "5bfd8c99a5e0db9fb65e4a2a85960aa590cd1260",

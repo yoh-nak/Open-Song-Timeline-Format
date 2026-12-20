@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 5768033fd · 短い /i/ の立ち上がり
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--brief-i-resonance で18条件のうち12条件の母音冒頭が変化。MIDI 77で45〜120 msの冒頭10 msのH1最大差が8.196→0.115、8.123→0.144 dB。45・75 msで6分割、MIDI 80で差分と全体の一致を確認。長音への影響を修正後、18母音区間を再照合し、MIDI 74〜76の120 msでPCM・状態不変を確認。24組未聴。Cの容量不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_brief_i_resonance.py NEW_DIR` の /i/ 末尾から /n/ をF2付近で調べ、後続音高の影響を分ける。
+
 ### 2026-12-21 · develop · 5bfd8c99a · 高い /i/ の基音の立ち上がり
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--i-resonance で20条件中12条件の初めの30 msだけ変化。冒頭10 msのH1が9.32〜11.59 dB増加、H3の変化は絶対値0.21 dB以内。指定周期近傍の自己相関（10〜26 ms、放物線補間）で補正後のずれは1セント未満。77の両設定・両鼻音で全体・差分・7分割のPCM一致。60セントのカーブ付きは補正なし。無効時のWAVと状態は前回と一致。24組未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_i_resonance.py NEW_DIR` の母音長を変え、短音とF2付近での入りと抜けを比較。
