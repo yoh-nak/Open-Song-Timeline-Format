@@ -27,12 +27,50 @@
     "python tests/check_quality.py LIBRARY"
   ],
   "limits": "No continuous pitch tracking or instrument identification. Nearby stronger pitches can bias estimates. No real DAW, listening panel, Linux, macOS or static build tested for this candidate.",
-  "status": "verified-awaiting-owner-approval",
+  "status": "published-prerelease",
   "checks": [
     "Two identical archives. All 31 entries checked including 30 member digests, SOURCE.json and installed FEATURES.tsv. Four localized guide link sets checked.",
     "Clean shared build and C host passed. HPSS 2880037 stereo frames across 44 blocks, peak error 2.98023224e-8. Guided 96017 frames across three partitions, peak 1.49011612e-8. Seven original measurements, WAVs and manifest matched. Rollback and HPSS quality passed.",
     "New CLI wrote requested and effective guides. Refinement report reproduced byte for byte. Five synthetic offsets reached -27.16 dB target error. Stereo strike remained at frame 72000 with peak ratio 0.95833. Four VocalSet excerpts at +25 cents remained unchanged."
   ],
   "reclaimedBytes": 1348785,
-  "cleanup": "artifacts/pitch-rc4/verified/{lib-ON,client-ON}: 59 files, 1348785 logical bytes to zero. Both staged archives, source, install and results retained."
+  "cleanup": "artifacts/pitch-rc4/verified/{lib-ON,client-ON}: 59 files, 1348785 logical bytes to zero. Both staged archives, source, install and results retained.",
+  "publicVerification": {
+    "releaseId": 489914676,
+    "assetId": 910135285,
+    "publishedAt": "2026-12-20T10:27:08Z",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/source-separation-v2026.12.20-rc.4/source-separation-2026.12.20-rc.4-a1651921bc41.zip",
+    "freeOutputBytes": 214962176,
+    "freeTempBytes": 214962176,
+    "estimatedBytes": 83886080,
+    "checks": [
+      "Tag resolved to sourceCommit. Anonymous download into an empty directory matched byteLength and sha256. All 31 entries verified including SOURCE.json and 30 hashes.",
+      "Fresh shared Release build and install from public ZIP matched FEATURES.tsv. Library and independent C host passed CTest. Guided 96017 stereo frames across three partitions, peak 1.49011612e-8. HPSS 2880037 stereo frames over 44 blocks, peak 2.98023224e-8.",
+      "Seven pitch measurements and refinement report reproduced with separately supplied VocalSet excerpts. Both default and refined demo WAVs and result.json matched. HPSS rollback, chord and vibrato passed."
+    ],
+    "nearbyTone": {
+      "recipe": "examples/result.py refine_guide with one 220 Hz span covering 48000 mono frames at 48000 Hz. PCM = round(32768 * (0.15*sin(2*pi*220*t) + 0.30*cos(2*pi*f*t))), t = frame/48000. Exploratory, one phase and level per frequency.",
+      "interferenceHz": [
+        220,
+        222,
+        224,
+        226,
+        228,
+        230,
+        240,
+        277
+      ],
+      "correctionCents": [
+        0,
+        12.989,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cleanup": "artifacts/pitch-rc4-public/verified/{lib-ON,client-ON} removed after testing. 59 files, 1349933 logical bytes to zero. Free space after cleanup 204644352 bytes. Archive, sources, install and results retained."
+  }
 }

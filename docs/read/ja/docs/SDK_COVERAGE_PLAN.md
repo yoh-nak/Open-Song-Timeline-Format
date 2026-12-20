@@ -5,7 +5,7 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
-[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.4 · Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。
+[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) · Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。
 

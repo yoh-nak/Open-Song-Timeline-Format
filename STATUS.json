@@ -72,13 +72,15 @@
   "steadyGuideRefinement": {
     "version": "2026.12.20-rc.4",
     "branch": "develop",
-    "state": "verified-awaiting-owner-approval",
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4",
+    "publicChecks": "Anonymous ZIP, C host, HPSS and guided demos passed. A stronger 222 Hz tone shifted a correct 220 Hz guide by +12.989 cents.",
     "verifiedCommit": "a1651921bc41002e2f14c46e5aa952b8506752c6",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.20-rc.4.json",
     "scope": "Optional Python example only. No ABI change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/refinement.json",
     "checks": "Five synthetic offsets, stereo strike, four unchanged VocalSet vowels, CLI manifest and rollback.",
-    "next": "Measure within-note drift and neighboring pitch interference. No DAW or other OS tested."
+    "next": "Test stability across phases and levels for 220/222 Hz, then within-note drift. No DAW or other OS tested."
   },
   "pitchGuidedSeparation": {
     "verifiedCommit": "73c38f54c138afbc8cd0ab94798ecdc2ddeca0a8",

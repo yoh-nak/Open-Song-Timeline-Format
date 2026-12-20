@@ -8,7 +8,7 @@
 
 [Node単独のピッチ再レンダー](../sdk/portable-dsp/README.md#pitch-node) · develop d4144c657。Windows x64の独立レンダラー2種で3素材、12件のWAVと記録が一致。48件の不一致・不正入力・上書きを拒否した。空の検索パスでもNode単独で6本を再現。試聴と実DAWの検証は未完了。次は実際の試聴回答を収集する。[配布候補と検証記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
 
-[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · 2026.12.20-rc.4 · Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。 [a1651921b の配布候補](releases/receipts/source-separation-v2026.12.20-rc.4.json) は2回生成したZIPが一致し、独立Cホストと補正の測定を再現。公開承認待ち。次は近接音と音高変化を検証。
+[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) · Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。 [a1651921b の公開記録](releases/receipts/source-separation-v2026.12.20-rc.4.json) は2回生成したZIPが一致し、独立Cホストと補正の測定を再現。公開ZIPの再取得後も独立Cホスト、補正前後のWAVとJSONが一致。220 Hzに振幅2倍の222 Hzを重ねると正しいガイドが+12.989セントずれた。次は位相と音量を変えて検証。
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。 [73c38f54c の公開記録](releases/receipts/source-separation-v2026.12.20-rc.3.json) は2回生成したZIPが一致し、7件の測定とWAVを再現。公開ZIPを再取得し、独立Cホストと失敗時の復旧を再確認。220 Hzの合成音でガイドを25セント上げると対象音の誤差は−27.16 dBから−11.10 dBに増加。候補検証で143,753,913バイト、公開後に1,349,927バイトの一時出力を回収。develop で次は tests/check_pitch.py を別OSで実行する。
 
