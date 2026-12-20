@@ -71,6 +71,7 @@ python examples/sdk/offline-singing/check_i_resonance.py i-resonance
 python examples/sdk/offline-singing/check_brief_i_resonance.py brief-i
 python examples/sdk/offline-singing/check_i_nasal_link.py i-nasal
 python examples/sdk/offline-singing/check_nasal_period.py nasal-period
+python examples/sdk/offline-singing/check_wide_nasal_period.py wide-period
 ~~~
 
 `--short-s-curve` · requires `--s-curve-ease` · engineId suffix `-shortscurve/1` · `shortSCurve=true`
@@ -650,7 +651,26 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | 80 → 48 | 130.0 → 111.3 | 130.5 → 102.6 |
 | 80 → 73 | 12.9 → 11.0 | 8.8 → 7.7 |
 
+[wide-period · ni no](check_wide_nasal_period.py) · `--wide-nasal-period` + `--nasal-period` · `wideNasalPeriod=true` · `-widenasalperiod/1` · `period.json` · `controls.json` · `wide-period/compare.html` · `wide-period/focus/compare.html`
+
+| MIDI | H1 + H2 · cent | compact-unrounded · cent | extended · cent |
+|---|---:|---:|---:|
+| 78 → 48 | 23.5–42.0 | 122.5 → 105.4 | 120.1 → 100.1 |
+| 78 → 71 | 1.8–3.7 | 15.3 → 15.3 | 12.1 → 12.1 |
+| 78 → 78 | 0.0–0.0 | 3.5 → 3.5 | 7.5 → 7.5 |
+| 78 → 50 | 18.7–47.8 | 107.5 → 80.1 | 104.0 → 80.0 |
+| 78 → 52 | 12.5–33.0 | 71.7 → 48.4 | 73.5 → 53.5 |
+| 78 → 55 | 12.6–23.5 | 57.3 → 46.7 | 52.8 → 54.5 |
+| 78 → 59 | 4.8–20.0 | 41.3 → 29.6 | 49.1 → 39.2 |
+| 77 → 48 | 12.8–44.5 | 115.9 → 101.9 | 109.3 → 76.9 |
+| 79 → 48 | 24.1–59.3 | 115.5 → 101.9 | 98.5 → 83.1 |
+| 80 → 48 | 16.5–59.2 | 111.3 → 90.0 | 102.6 → 100.2 |
+| 81 → 48 | 15.9–58.1 | 110.5 → 104.7 | 104.8 → 107.2 |
+| 82 → 48 | 21.8–58.6 | 122.1 → 107.3 | 117.5 → 111.0 |
+
 ## ja
+
+短い /n/ が1オクターブを超えて下降するとき、前後2周期まで混ぜる。表は4 ms窓の平均絶対偏差。左の範囲は指定どおりに発振した既知波形（初期位相4通り、第2倍音の振幅比0・0.4・1）、右の2列は追加補正オフ→オン。既知波形の偏りは差し引かない。数値が増えた条件も含む。40組と、そのうち下声のみ6組を0.6秒に切り出した短縮版は未聴。
 
 短い下降の /n/ 内で発振器の位相に合わせて前後1周期の音を混ぜ、両端の1周期は残す。図は指定した下降に沿って波形を等位相間隔に並べたときの周期のずれと相関 r。窓が収まる区間のみ表示。表は別途、元のPCMを4 ms窓で測った平均絶対偏差（オフ→オン）。どちらも指定音程付近の推定値で、聴感上の音程を保証しない。24組未聴。
 
@@ -776,6 +796,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+On short /n/ drops over an octave, blend up to two cycles either side. Mean absolute deviations use 4 ms windows. H1 + H2 gives the range for exact glides at four starting phases and second harmonic ratios 0, 0.4 and 1. Singer columns show the added option off → on, including increases. No bias subtraction. 40 unrated pairs and six 0.6 s lower-voice excerpts from that set.
+
 Blend adjacent oscillator cycles within short descending /n/, retaining one cycle at both ends. The plot shows local deviation and correlation r after resampling along the nominal glide, only where complete windows fit. The table separately reports mean absolute deviation from 4 ms windows of original PCM, off → on. Both estimates search near the intended period. Neither measures perceived pitch. 24 unrated pairs.
 
 The last table compares /i/ RMS 50–30 ms before its end with the last 10 ms, extra option off → on. If H3 is within 155 Hz of F2 and the loss exceeds 4.5 dB before anticipated /n/, add up to 3 dB. Skip curved /i/. Reuse the existing nasal gain byte. 16 unrated pairs.
@@ -900,6 +922,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+En descensos breves de /n/ de más de una octava se mezclan hasta dos ciclos por lado. Desviación absoluta media con ventanas de 4 ms. H1 + H2 indica el rango de deslizamientos exactos con cuatro fases iniciales y proporciones del segundo armónico de 0, 0,4 y 1. Las voces muestran el ajuste adicional desactivado → activado, incluidos los aumentos, sin restar el sesgo. 40 pares sin evaluar y seis extractos de 0,6 s de la voz grave.
+
 Se mezclan ciclos adyacentes dentro de /n/ descendente breve y se conserva un ciclo en cada extremo. El gráfico muestra desviación y correlación r tras remuestrear según el descenso previsto, solo con ventanas completas. La tabla usa ventanas de 4 ms del PCM original y muestra la desviación absoluta media sin y con ajuste. Ambas estimaciones buscan cerca del período previsto y no miden la percepción. 24 pares sin evaluar.
 
 La última tabla compara el nivel RMS de /i/ entre 50 y 30 ms antes del final con los últimos 10 ms, sin y con ajuste. Si H3 dista menos de 155 Hz de F2 y se pierden más de 4,5 dB antes de /n/ anticipada, se añaden hasta 3 dB. Se omiten las curvas de tono y se reutiliza el byte de ganancia nasal. 16 pares sin evaluar.
@@ -1023,6 +1047,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+短 /n/ 下行超过一个八度时，向两侧各混合最多两个周期。表中用 4 毫秒窗口测量平均绝对偏差。H1 + H2 列为准确滑音在四种初始相位和三种第二谐波振幅比（0、0.4、1）下的范围。两种歌手设置列出附加补偿关闭→开启的结果，包含偏差增大的情况，不扣除测量偏差。40 组及其中 6 组低声部的 0.6 秒片段尚未听评。
 
 在短下行 /n/ 内按振荡器相位混合相邻周期，两端各保留一个周期。图中沿预定滑音等相位重采样，仅在完整窗口内展示局部偏差与相关系数 r。表中另用原始 PCM 的 4 毫秒窗口计算平均绝对偏差（关闭→开启）。两者均在预定周期附近估计，不能代表听感音高。24 组尚未听评。
 

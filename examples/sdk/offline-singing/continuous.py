@@ -1893,7 +1893,7 @@ def _nasal_link_gain(audio, edge, duration, nasal_frames, descent, *, upper=0., 
     return round(255*depth/4)
 
 
-def _steady_nasal(audio, start, phase, weight):
+def _steady_nasal(audio, start, phase, weight, *, wide=0.):
     """Average adjacent cycles on the actual oscillator clock within one phone."""
     import bisect
     if not weight or phase[-1]<=2:
@@ -1909,6 +1909,11 @@ def _steady_nasal(audio, start, phase, weight):
         # Keep at least one full cycle at each join. Read only the dry signal.
         mix = .30*weight*_ease((edge-1)/.75)
         v = x[i]+mix*(at(t+1)+at(t-1)-2*x[i])
+        if wide and edge>2:
+            # For rapid falls use two more dry cycles. At full strength
+            # the five nonnegative weights are .20, .18, .24, .18, .20.
+            outer = .40*weight*wide*_ease(edge-2)
+            v += outer*(.5*(at(t+2)+at(t-2))-v)
         struct.pack_into("<h",audio,2*(start+i),round(v))
 
 
@@ -6688,7 +6693,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _shape_nasal_link(audio,stop-origin,code,True,upper=upper)
                     history[link_index] = code
         if cycle_weight:
-            _steady_nasal(audio,start-origin,cycle_phase,cycle_weight)
+            wide = _ease((history[-1]-1200)/600) if caps.get("wideNasalPeriod") else 0.
+            _steady_nasal(audio,start-origin,cycle_phase,cycle_weight,wide=wide)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -6760,6 +6766,8 @@ if __name__ == "__main__":
                         help="ease a remaining rapid rise during the first 20 ms after s")
     parser.add_argument("--s-onset-level", action="store_true",
                         help="ease a steep first voiced rise after s without modifying the s")
+    parser.add_argument("--wide-nasal-period",action="store_true",
+                        help="extend --nasal-period to two neighbors per side on drops over an octave")
     parser.add_argument("--nasal-period",action="store_true",
                         help="blend adjacent cycles inside short descending /n/ with --nasal-slide and --nasal-n")
     parser.add_argument("--i-nasal-link",action="store_true",
@@ -7722,6 +7730,8 @@ if __name__ == "__main__":
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
         parser.error("--s-onset-level requires --s-release and --soft-onset")
+    if args.wide_nasal_period and not args.nasal_period:
+        parser.error("--wide-nasal-period requires --nasal-period")
     if args.nasal_period and not (args.nasal_slide and args.nasal_n):
         parser.error("--nasal-period requires --nasal-slide and --nasal-n")
     if args.i_nasal_link and not args.nasal_release:
@@ -8714,6 +8724,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-inasallink/1",iNasalLink=True)
     if args.nasal_period:
         caps = dict(caps,engineId=caps["engineId"]+"-nasalperiod/1",nasalPeriod=True)
+    if args.wide_nasal_period:
+        caps = dict(caps,engineId=caps["engineId"]+"-widenasalperiod/1",wideNasalPeriod=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
