@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 0e8de2709 · ピッチ折り返し時の音量の段差
+
+[実測表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-cycle-bend v2 はピーク周辺で増幅量を制限。−300セントの折り返しを14→15 tickに移した際の冒頭3 msの差が d6c8e55ff の2.825から0.013 dBに縮小。±500セント保持部の推定誤差+4.42/−0.51セント。dip15とlongUpの区間再開・差分合成一致。既存の直線7例の冒頭は旧版と一致。オン・オフ14組と旧版比較6組は未聴。C空き不足でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_turn.py NEW_DIR` の摩擦音の長さ・種類を変えて比較。
+
 ### 2026-12-21 · develop · af1bb82ab · ピッチカーブのある /a/ の立ち上がり
 
 [測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-cycle-bend で発振器の位相増分を積算し、長さの異なる2周期の平均パワーを比較。MIDI 55で水平とカーブなしの冒頭3 msの差1.359→0.013 dB。カーブなしでは設定オン・オフでPCM・状態が一致。7条件の周期境界を等比級数で照合し、±300セントで差分と途中再開が全体合成と一致。10組未聴。C空き不足でEに保存。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_bend.py NEW_DIR` で2周期内の折り返しと長いベンドを試す。

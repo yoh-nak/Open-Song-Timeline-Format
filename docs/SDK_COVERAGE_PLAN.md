@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 0e8de2709 · [Pitch reversals](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 1 tickの折り返し編集、長いベンドの保持音高、旧版比較と再開を検証。既定音声・仕様・SDK公開APIの変更なし。
+
 2026-12-21 · af1bb82ab · [Bent vowel attack](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 水平・上昇・下降カーブでの周期別補正、カーブ削除、区間再開を検証。既定音声・仕様・SDK公開APIの変更なし。
 
 2026-12-21 · c75d105ae · [Low vowel attack](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. ピッチカーブのない母音の周期別補正、開始位相、音高編集と途中再開を検証。既定音声・仕様・SDK公開APIの変更なし。

@@ -1,4 +1,12 @@
 {
+  "singingSTurn": {
+    "branch": "develop",
+    "verifiedSource": "0e8de2709c54ce1dc52c84b25641649fb470b579",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-cycle-bend v2, check_s_turn.py and check_s_bend.py, optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. Seven turn and bend scores. Against d6c8e55ff, the 14/15 tick level jump dropped from 2.825 to 0.013 dB. Integer-lag estimates for +/-500 cent holds. Split and partial parity on dip15 and longUp. Previous seven linear onset windows matched. 14 off/on and six revision pairs checked.",
+    "limits": "No human listening, external DAW, broader language or real-time evidence. Estimates cover holds only. E staging.",
+    "next": "Test longer consonants and pitch turns after different fricatives. Check amplitude continuity and consonant intelligibility separately."
+  },
   "singingSCycleBend": {
     "branch": "develop",
     "verifiedSource": "af1bb82ab631b6b11d796bee64a607378aa84957",
