@@ -33,6 +33,23 @@ $short = & $python "$d/edit_variants.py" su.ostfp $su.sha256 short.ostfp --sylla
 & $python "$d/check_syllable_edits.py" mixed.ostfp $pin
 ```
 
+### --ppq · 480 / 960 / 1920
+
+[解像度の試験 · Resolution checks · Pruebas de resolución · 分辨率测试](check_singing_ppq.py)
+
+```powershell
+$pin480 = & $python "$d/make_transfer.py" mixed480.ostfp --mixed --tempo-onset --ppq 480
+$edit480 = & $python "$d/edit_variants.py" mixed480.ostfp $pin480 edited480.ostfp --syllable u.2 sí sí s i --advance-ms 125 | ConvertFrom-Json
+$edit480.onsets
+& $python "$d/check_singing_ppq.py"
+```
+
+| PPQ | 125 ms · ticks | 125 ms · frames | 101.5 ms · ticks | 101.5 ms · frames |
+|---:|---:|---:|---:|---:|
+| 480 | 72 | 6000 | 61 | 4900 |
+| 960 | 144 | 6000 | 121 | 4850 |
+| 1920 | 288 | 6000 | 243 | 4875 |
+
 ### --tempo-onset · 120 → 60 → 120 BPM
 
 ```powershell
@@ -95,6 +112,10 @@ $r.onsets
 
 ## ja
 
+**異なるPPQでの受け渡し**　混在言語の参照スコアを生成するときに、四分音符あたりのティック数を指定できる。既定は960。元の時刻を整数ティックで表現できない場合は項目のパスを表示し、出力しない。例えば --fractional の1111ティックの変速点は480 PPQに収まらない。任意のスコアを変換する機能は含まない。
+
+上表の125ミリ秒では、主旋律の /s/ は絶対フレーム100800、両声部の母音は106800から始まる。3解像度で各4本のWAVと再開状態が一致し、途中再合成12件も一致した。101.5ミリ秒の列は編集時の最寄りティックへの換算結果。指定が同じでも、整数ティックの刻みで発音時刻が変わる。
+
 **端数フレーム**　fractional.wav の前半は元の子音、後半は125ミリ秒を指定した結果。音素の開始位置は整数ティックに限るため、最も近い長さは5996フレーム（約124.917ミリ秒）になる。両声部の母音は87491フレームから始まる。出力範囲は余韻込みで [19688, 168272)。各区間の長さを分数で加算し、絶対位置をフレームに換算するときに一度だけ丸める。ちょうど半分なら偶数を選ぶ。256区間の試験では区間ごとの丸めによる23フレームのずれを回避した。連続的なテンポ変化は対象外。
 
 **変速点をまたぐ子音**　上の tempo-ab.wav では「sí」の /s/ の長さを100ミリ秒から125ミリ秒へ変えた。変速点は2832ティック、105600フレーム。母音の開始は両声部とも106800フレーム。下声のWAVは不変。変速例の出力範囲は [21000, 179280) で、最後の480フレームは余韻。ほかの表の時刻は通常の mixed.ostfp に対応する。
@@ -118,6 +139,10 @@ $r.onsets
 別経路で確認したパッケージの SHA-256 を渡す。出力名は未使用のものを選ぶ。exact は近似を拒否する。allow-approximation と比較用スクリプトは表の4件を許可し、元の記号、置換先、言語、発音区間を報告する。原文と時刻は維持する。音源がない場合や再合成に失敗した場合は選んだ声部とシンガーの保存音声だけを使う。未登録のシンガーは拒否する。判定は各声部の route と reason に出る。
 
 ## en
+
+**PPQ.** The mixed fixture generator accepts --ppq with an integer from 1 to 960000 (default 960). It scales the fixture's timeline, harmony, clips, notes, phoneme offsets including negative starts, and curve points before rendering. Nonintegral positions fail with a field path before writing. For example, the fractional fixture's tempo change at tick 1111 cannot be represented at 480 PPQ. This is a fixture generator only. The older transfer/1 probe stays at 960 PPQ.
+
+At 125 ms, all three resolutions placed /s/ at frame 100800 and both vowels at 106800. All four WAVs and checkpoint sequences matched across resolutions before and after editing. Twelve resumed slices matched. The 101.5 ms columns show nearest-tick calculations only. Exact rescaling of authored ticks and quantization of a new millisecond edit are separate operations.
 
 **Fractional frames.** For singing-transfer/2 at 960 PPQ, use 1–256 ordered steps at 1–1000 BPM. The receiver uses the decimal representation of each parsed BPM, accumulates rational frame offsets with BigInt and rounds absolute positions to nearest with ties to even. No tempo ramps. The 256-step test ended at frame 119831. Rounding individual durations would give 119808. Python and Node agreed at 12034 queried ticks across both fixtures.
 
@@ -147,6 +172,8 @@ Use exact to reject substitutions. The preview and allow-approximation accept on
 
 ## es
 
+**Resolución.** --ppq especifica los pulsos por negra del ejemplo multilingüe. El valor predeterminado es 960. Si una posición original no cabe en pulsos enteros se indica la ruta y no se genera el archivo. Con 125 ms, la /s/ empieza en 100800 y las dos vocales en 106800. Coincidieron los cuatro WAV, los estados y doce tramos reanudados. La columna de 101,5 ms muestra solo el cálculo del pulso más cercano para una edición nueva.
+
 **Fotogramas fraccionarios.** En fractional.wav se compara la /s/ original con una solicitud de 125 ms. El pulso entero más cercano da 5996 fotogramas (124,917 ms). Ambas vocales empiezan en 87491. El intervalo con cola es [19688,168272). Se acumulan fracciones y solo se redondea la posición absoluta, al entero par en caso de empate. En 256 tramos se evitó un desfase de 23 fotogramas. No se admiten rampas de tempo.
 
 **Cambio de tempo.** tempo-ab.wav compara 100 y 125 ms de /s/ en «sí». El tempo cambia en el fotograma 105600 y ambas vocales empiezan en 106800. El intervalo de este ejemplo es [21000,179280), con 480 fotogramas de cola. Use un decimal positivo en `--advance-ms` sin `--advance-ticks`. Se elige el pulso entero más cercano en fotogramas y, en caso de empate, la consonante más corta. Se rechaza una duración nula o la eliminación de la vocal anterior. onsets informa de los tiempos efectivos. El receptor admite cambios escalonados de tempo a 960 PPQ.
@@ -162,6 +189,8 @@ El ejemplo añade un silencio de 240 ticks. La comparación reproduce A, 500 ms 
 exact rechaza sustituciones. La comparación y allow-approximation aceptan las cuatro aproximaciones de la tabla e indican evento, idioma, símbolos y tiempos. Se conservan la letra y los tiempos originales. Si falta el motor o falla la reproducción exacta, solo se utiliza el WAV verificado de esa voz y cantante. Un cantante desconocido se rechaza. Consulte route y reason por voz.
 
 ## zh
+
+**分辨率**　--ppq 指定混合语言示例中每个四分音符的拍点数，默认960。若原始位置不能用整数拍点表示，程序会报告字段路径并停止输出。指定125毫秒时，/s/ 从第100800帧开始，两个声部的元音均从第106800帧开始。四个 WAV、恢复状态和十二个区间的合成结果均一致。101.5毫秒一栏仅展示新编辑时按最近整数拍点计算的结果。
 
 **非整数帧**　fractional.wav 前半段使用原始 /s/，后半段指定125毫秒。按整数拍点定位后，最接近的长度为5996帧（约124.917毫秒）。两个声部的元音都从第87491帧开始。含尾音的范围为 [19688,168272)。以分数累加各段时长，只在转换绝对位置时取整，恰好半帧时选偶数。256段测试避免了逐段取整造成的23帧偏差。不支持连续变速。
 

@@ -19,9 +19,11 @@ function gcd(a,b) {
 // Round once at each queried tick, with half frames going to the even frame.
 export function scoreClock(score, profile) {
   const tempos = score.timeline.tempoChanges;
-  assert.equal(score.ppq,960);
-  if (profile === "singing-transfer/1")
+  assert.ok(Number.isInteger(score.ppq) && score.ppq>=1 && score.ppq<=960000);
+  if (profile === "singing-transfer/1") {
+    assert.equal(score.ppq,960);
     assert.deepEqual(tempos,[{at:0,bpm:120},{at:1440,bpm:60}]);
+  }
   assert.ok(tempos.length>0 && tempos.length<=256);
   const segments = [];
   let denominator = 1n;
@@ -61,7 +63,6 @@ function verifyScore(score, j, voice, frame) {
   assert.equal(j.protocol, "offline-singing/0.1");
   assert.deepEqual(j.voice, voice);
   assert.equal(j.ppq, score.ppq);
-  assert.equal(j.ppq, 960);
   assert.deepEqual(j.tempos, score.timeline.tempoChanges);
   const [clip] = score.tracks.find(t => t.id === voice.trackId).clips;
   const perf = clip.vocalPerformances.find(p => p.voiceId === voice.id);

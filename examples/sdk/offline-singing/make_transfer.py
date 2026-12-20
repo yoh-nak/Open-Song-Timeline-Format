@@ -1,4 +1,5 @@
 """Build a two-voice exchange fixture with one or two confirmed casts."""
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -19,7 +20,46 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode()
 
 
-def build(path, mixed=False, tempo_onset=False, fractional=False):
+def _fixture_ppq(score, ppq):
+    """Scale only the known fixture fields. Never round an authored position."""
+    if type(ppq) is not int or not 1 <= ppq <= 960000:
+        raise ValueError("expected integer PPQ in [1, 960000]")
+    def scale(item, field, path):
+        ticks, remainder = divmod(item[field]*ppq, score["ppq"])
+        if remainder:
+            raise ValueError(f'{path}/{field}: {item[field]} ticks at {score["ppq"]} PPQ '
+                             f'cannot be represented exactly at {ppq} PPQ')
+        item[field] = ticks
+
+    def gates(items, path):
+        for i, item in enumerate(items):
+            for field in ("start","duration"):
+                scale(item,field,f"{path}/{i}")
+
+    timeline = score["timeline"]
+    for field in ("duration","barOrigin"):
+        scale(timeline,field,"/timeline")
+    for name in ("tempoChanges","meterChanges"):
+        for i, item in enumerate(timeline[name]):
+            scale(item,"at",f"/timeline/{name}/{i}")
+    gates(timeline["sections"],"/timeline/sections")
+    for name in ("chords","scales"):
+        gates(score["harmony"][name],"/harmony/"+name)
+    for i, track in enumerate(score["tracks"]):
+        path = f"/tracks/{i}/clips"
+        gates(track["clips"],path)
+        for k, clip in enumerate(track["clips"]):
+            gates(clip["notes"],f"{path}/{k}/notes")
+            for n, perf in enumerate(clip["vocalPerformances"]):
+                base = f"{path}/{k}/vocalPerformances/{n}"
+                gates(perf["phonemeEvents"],base+"/phonemeEvents")
+                for c, curve in enumerate(perf["pitchCurves"]):
+                    for p, point in enumerate(curve["points"]):
+                        scale(point,"at",f"{base}/pitchCurves/{c}/points/{p}")
+    score["ppq"] = ppq
+
+
+def build(path, mixed=False, tempo_onset=False, fractional=False, ppq=960):
     score = json.loads((HERE / ("mixed.ostf" if mixed else "phrase.ostf")).read_bytes())
     if fractional:
         if not mixed or tempo_onset:
@@ -36,6 +76,9 @@ def build(path, mixed=False, tempo_onset=False, fractional=False):
         # End the fourth vowel a quarter beat early. Keep the last attack fixed.
         clip["notes"][3]["duration"] -= 240
         clip["vocalPerformances"][0]["phonemeEvents"][-2]["duration"] -= 240
+    if not mixed and ppq != 960:
+        raise ValueError("alternate PPQ requires --mixed")
+    _fixture_ppq(score, ppq)
     return package(path, encode(score), mixed)
 
 
@@ -90,7 +133,14 @@ def tone_stems(source, engine, add, contract):
 
 
 if __name__ == "__main__":
-    if sys.argv[2:] not in ([], ["--mixed"], ["--mixed", "--tempo-onset"], ["--mixed", "--fractional"]):
-        raise SystemExit("make_transfer.py OUTPUT.ostfp [--mixed [--tempo-onset | --fractional]]")
-    print(build(Path(sys.argv[1]), mixed=bool(sys.argv[2:]), tempo_onset="--tempo-onset" in sys.argv,
-                fractional="--fractional" in sys.argv))
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("path",type=Path)
+    parser.add_argument("--mixed",action="store_true")
+    parser.add_argument("--ppq",type=int,default=960)
+    tempo = parser.add_mutually_exclusive_group()
+    tempo.add_argument("--tempo-onset",action="store_true")
+    tempo.add_argument("--fractional",action="store_true")
+    try:
+        print(build(**vars(parser.parse_args())))
+    except ValueError as error:
+        parser.error(str(error))
