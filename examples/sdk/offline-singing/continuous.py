@@ -3909,6 +3909,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         index = 0
         nasal = symbol in nasals
         nasal_attack = 0.
+        # The saved gap also represents a fully rested song start.
+        pickup_mi = caps.get("pickupMi") and history[gap_index] == ENTRY_AIR
         if (caps.get("nasalReentry") and nasal and symbol in ("m", "n")
                 and event.get("namespace") is None and curve is None):
             # Reuse the rest-entry checkpoint. Zero means connected or dry,
@@ -6828,6 +6830,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
             history[z_elapsed_index] = z_advance
         if reentry_slide:
             history[reentry_index] = outgoing
+        if (pickup_mi and entry_gain == 0 and nasal_mix and opening
+                and symbol == "m" and next_symbol == "i" and curve is None
+                and event.get("namespace") is None and following.get("namespace") is None
+                and stop == note["startFrame"] == following["startFrame"]
+                and following["unit_id"] == event["unit_id"] and following["resolvedNoteId"] == note["id"]):
+            # Leave short vowels and sustained hums to their own envelopes.
+            ms = RATE//1000
+            amount = _ease((following["endFrame"]-stop-80*ms)/(40*ms))
+            amount *= _ease((90*ms-(stop-start))/(25*ms))
+            if amount:
+                _recover_mi(audio, start-origin, stop-start, 2.*amount, 0.)
         if (caps.get("briefMiClosure") and entry_gain > 0 and nasal_mix and opening
                 and symbol == "m" and next_symbol == "i" and curve is None
                 and event.get("namespace") is None and following.get("namespace") is None
@@ -7360,6 +7373,8 @@ if __name__ == "__main__":
                         help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
+    parser.add_argument("--pickup-mi", action="store_true",
+                        help="ease steep /mi/ attacks at song start or after a full rest")
     parser.add_argument("--settled-release", action="store_true",
                         help="restore breath tails once a linear bend has returned to zero cents")
     parser.add_argument("--breath-tail", action="store_true",
@@ -7577,6 +7592,8 @@ if __name__ == "__main__":
         parser.error("--rest-close-tail requires --medium-breath-tail and --close-support")
     if args.medium_breath_tail and not args.breath_tail:
         parser.error("--medium-breath-tail requires --breath-tail")
+    if args.pickup_mi and not (args.rest_entry and args.nasal_m and args.nasal_blend):
+        parser.error("--pickup-mi requires --rest-entry --nasal-m --nasal-blend")
     if args.settled_release and not args.breath_tail:
         parser.error("--settled-release requires --breath-tail")
     if args.breath_tail and not (args.gradual_release and args.soft_ending):
@@ -8967,6 +8984,8 @@ if __name__ == "__main__":
                     range=dict(caps["range"],stateFormat=fmt))
     if args.settled_release:
         caps = dict(caps,engineId=caps["engineId"]+"-settledrelease/1",settledRelease=True)
+    if args.pickup_mi:
+        caps = dict(caps, engineId=caps["engineId"]+"-pickupmi/1", pickupMi=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
