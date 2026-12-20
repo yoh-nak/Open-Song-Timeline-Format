@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstring>
 #include <cmath>
 #include <cstdio>
 #include <memory>
@@ -50,7 +51,7 @@ struct Packet {
 
 // The cached return accounts for one frame of the requested delay.
 // Keep both channels independent. No allocation inside process().
-struct FeedbackDelay {
+struct FrameFeedbackDelay {
     Delay line;
     std::array<float,2> returned{};
     bool prepare(unsigned hz,unsigned frames) {
@@ -75,6 +76,87 @@ struct FeedbackDelay {
         return true;
     }
 };
+
+// Keep 512 frames of the delay here. Each consumed return is replaced
+// with the corresponding send. Only exchange complete batches with Delay,
+// regardless of host packet boundaries. Partial batches survive callbacks.
+struct FeedbackDelay {
+    static constexpr unsigned batch=512;
+    Delay line;
+    std::array<float,2*batch> pending{};
+    unsigned cursor{};
+    bool prepare(unsigned hz,unsigned frames) {
+        if (frames<=batch || !line.prepare({double(hz),batch,2},frames-batch)) return false;
+        pending.fill(0);
+        cursor=0;
+        return true;
+    }
+    void reset() noexcept {
+        pending.fill(0);
+        cursor=0;
+        line.reset();
+    }
+    bool process(float* audio,unsigned frames) noexcept {
+        while (frames) {
+            const unsigned count=std::min(frames,batch-cursor);
+            auto* slot=pending.data()+2*cursor;
+            for (unsigned i=0;i<2*count;++i) {
+                const float dry=audio[i], wet=.5f*slot[i];
+                slot[i]=dry+wet;
+                audio[i]=.5f*dry+wet;
+            }
+            cursor+=count;
+            if (cursor==batch) {
+                if (!line.process(pending.data(),batch)) return false;
+                cursor=0;
+            }
+            audio+=2*count;
+            frames-=count;
+        }
+        return true;
+    }
+};
+
+void compare_feedback(unsigned hz) {
+    FrameFeedbackDelay frame;
+    FeedbackDelay block;
+    const unsigned lag=(hz+4)/8;
+    REQUIRE(frame.prepare(hz,lag) && block.prepare(hz,lag));
+    const unsigned length=5*hz;
+    std::vector<float> input(2*length), a(input.size()), b(input.size());
+    for (unsigned i=0;i<length-4*lag;++i) {
+        input[2*i]=float(.4*std::sin(.13*i));
+        input[2*i+1]=float(.3*std::cos(.19*i));
+    }
+    // Reset with a partial batch containing both pending sends and returns.
+    a=input;
+    REQUIRE(block.process(a.data(),lag+17));
+    constexpr unsigned widths[]{1,7,64,127,257,512,511,513,1025};
+    auto run=[&](auto& engine,auto& samples) {
+        engine.reset();
+        samples=input;
+        const auto start=Clock::now();
+        for (unsigned i=0,k=0;i<length;++k) {
+            const unsigned n=std::min(length-i,widths[k%std::size(widths)]);
+            REQUIRE(engine.process(samples.data()+2*i,n));
+            i+=n;
+        }
+        return std::chrono::duration<double,std::micro>(Clock::now()-start).count();
+    };
+    // One warm-up, then alternate the order. Exclude setup and comparison.
+    std::array<double,11> serial{}, batched{};
+    for (unsigned trial=0;trial<=serial.size();++trial) {
+        double x,y;
+        if (trial%2) { x=run(frame,a); y=run(block,b); }
+        else { y=run(block,b); x=run(frame,a); }
+        REQUIRE(std::memcmp(a.data(),b.data(),a.size()*sizeof(float))==0);
+        if (trial) { serial[trial-1]=x; batched[trial-1]=y; }
+    }
+    std::sort(serial.begin(),serial.end());
+    std::sort(batched.begin(),batched.end());
+    std::printf("feedback comparison hz=%u frames=%u identical median_us frame=%.3f batch=%.3f\n",
+                hz,length,serial[5],batched[5]);
+}
 
 struct Session {
     unsigned rate, length;
@@ -475,7 +557,7 @@ void device(unsigned stalls, bool advance, bool feedback) {
 }
 }
 int main(int argc,char** argv) try {
-    if (argc==1) { replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); check_advance(44100); check_advance(48000); check_feedback(44100); check_feedback(48000); return 0; }
+    if (argc==1) { compare_feedback(44100); compare_feedback(48000); replay(44100); replay(48000); echo_replay(44100); echo_replay(48000); check_advance(44100); check_advance(48000); check_feedback(44100); check_feedback(48000); return 0; }
     REQUIRE(argc==2);
     if (std::string_view(argv[1])=="--listen") { listen(); return 0; }
     const bool delayed=std::string_view(argv[1])=="--delayed";

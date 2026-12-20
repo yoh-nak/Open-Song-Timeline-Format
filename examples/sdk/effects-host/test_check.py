@@ -8,6 +8,21 @@ from check import summarize, clock_report
 
 
 class TraceTest(unittest.TestCase):
+    def test_feedback_block(self):
+        path = Path(__file__).with_name("feedback-block.csv")
+        self.assertEqual(summarize(path, feedback=True), 4)
+        def recovery(trace):
+            with trace.open() as f:
+                return [(r["start"], r["skipped"], r["resume_wet_peak"])
+                        for r in csv.DictReader(f) if r["forced"] == "1"]
+        # These two captures have the same source targets, despite different
+        # packet boundaries and an additional empty queue in the batch run.
+        self.assertEqual(recovery(path), recovery(path.with_name("feedback.csv")))
+        with path.open() as f:
+            extra = [int(r["start"]) for r in csv.DictReader(f)
+                     if not int(r["forced"]) and not int(r["queued"])]
+        self.assertEqual(extra, [156240])
+
     def test_feedback(self):
         path = Path(__file__).with_name("feedback.csv")
         self.assertGreaterEqual(summarize(path, feedback=True), 3)
