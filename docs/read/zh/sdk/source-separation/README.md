@@ -38,6 +38,28 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.1
+
+Python 示例新增 --refine-harmonics。四段 VocalSet 元音的 24 种偏调条件下，目标误差均降低，伴奏泄漏最多增加 2.49 dB。
+
+适用于基频较弱的持续音。必须提供 --guide，不能与 --refine-guide 同用。在音符中央最多 200 ms 内分析第 2 至第 8 次谐波。至少三个估计值须位于 8 音分范围内，谐波序号的最大公约数须为 1。仅在偏差中位数的绝对值为 6 至 50 音分时校正。少于 16 个周期或证据不足时保留指定值。result.json 中 requested_guide 为输入，guide 为应用值，guide_refinement 为 partial-consensus/1。默认处理和 C ABI 不变。不支持连续追踪或乐器识别。
+
+下表为 ±25 音分、277 Hz 伴奏及每秒 0、9、18 dB 衰减条件下的 dB 算术平均值。12 个基准引导值未变。测试重复使用四段短录音。
+
+```text
+dB (24)               steady-phase/3    partial-consensus/1
+target error               -2.82              -10.84
+target → residual          -2.92              -11.02
+backing → target          -25.91              -26.10
+```
+
+```sh
+python examples/result.py LIBRARY out input.wav --guide notes.json --refine-harmonics
+python tests/check_partials.py LIBRARY --voices voices
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_partials.py) · [JSON](../../../../../sdk/source-separation/tests/partials.json) · [VocalSet CC BY 4.0](../../../../../sdk/source-separation/tests/voice-sources.json)
+
 ### 2026.12.20-rc.6
 
 Python 示例 steady-phase/3 支持音高稳定且呈指数衰减的声音。对 220 Hz 合成音的 +25 音分偏差，12 种条件中的成功校正数从 6 增至 12。96 种近邻音条件均无误校正。

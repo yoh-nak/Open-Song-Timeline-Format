@@ -361,6 +361,8 @@
 
 [Node単独のピッチ再レンダー](../sdk/portable-dsp/README.md#pitch-node) · develop d4144c657。Windows x64の独立レンダラー2種で3素材、12件のWAVと記録が一致。48件の不一致・不正入力・上書きを拒否した。空の検索パスでもNode単独で6本を再現。試聴と実DAWの検証は未完了。次は実際の試聴回答を収集する。[配布候補と検証記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
 
+[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · 2026.12.21-rc.1 · Python例に倍音から音高を補正する --refine-harmonics を追加。VocalSetの母音4例で±25セントずらした24条件すべてで対象音の誤差が減り、伴奏の漏れは最大2.49 dB増えました。
+
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) · Python例の steady-phase/3 は音高が安定したまま減衰する音も補正します。220 Hzの合成音で、+25セントのずれを補正できた条件は12件中6件から12件に増えました。近接音96条件で誤補正はありませんでした。 [cff7366ec の公開記録](releases/receipts/source-separation-v2026.12.20-rc.6.json) は独立Cホストと測定の再現を確認。公開ZIPからも合成減衰音12条件の補正と近接音96条件の誤補正0件を再現。VocalSetの4例に毎秒9、18 dBの人工減衰を加えた8条件では補正なし。次は自然な減衰と音高変化を検証。
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) · Python例の steady-phase/2 は近接音による誤補正を抑えます。220 Hzに218 Hzまたは222 Hzを重ねた48条件で、正しいガイドを変更した件数が30件から0件に減りました。 [53d6a474e の公開記録](releases/receipts/source-separation-v2026.12.20-rc.5.json) は独立Cホストで検証済み。近接音のJSONは改行をLFに揃えて一致。公開ZIPを再取得し、独立Cホストと近接音48条件の結果を再現。毎秒9 dB減衰する220 Hzの音で、+25セントのずれを0.25秒では補正し、0.5秒と1秒では見送った。次は減衰とうなりを区別する。

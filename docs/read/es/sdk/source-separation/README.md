@@ -38,6 +38,28 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.1
+
+El ejemplo Python añade --refine-harmonics. Bajó el error del objetivo en los 24 casos desafinados con cuatro vocales de VocalSet. La filtración del acompañamiento aumentó hasta 2,49 dB.
+
+Para notas sostenidas con fundamental débil. Requiere --guide y excluye --refine-guide. Se analizan los armónicos 2–8 en hasta 200 ms del centro. Se exigen tres o más estimaciones en un intervalo de 8 cents e índices con máximo común divisor 1. Solo se aplica la mediana si la magnitud es de 6 a 50 cents. Con menos de 16 períodos o evidencia insuficiente se conserva la guía. En result.json, requested_guide es la entrada, guide el valor aplicado y guide_refinement es partial-consensus/1. Sin cambios en el modo por defecto ni en la ABI C. Sin seguimiento continuo ni identificación instrumental.
+
+Medias aritméticas en dB para ±25 cents con fondo de 277 Hz y caídas de 0, 9 o 18 dB/s. Se conservaron las 12 guías de referencia. Se reutilizaron cuatro fragmentos breves.
+
+```text
+dB (24)               steady-phase/3    partial-consensus/1
+target error               -2.82              -10.84
+target → residual          -2.92              -11.02
+backing → target          -25.91              -26.10
+```
+
+```sh
+python examples/result.py LIBRARY out input.wav --guide notes.json --refine-harmonics
+python tests/check_partials.py LIBRARY --voices voices
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_partials.py) · [JSON](../../../../../sdk/source-separation/tests/partials.json) · [VocalSet CC BY 4.0](../../../../../sdk/source-separation/tests/voice-sources.json)
+
 ### 2026.12.20-rc.6
 
 El ejemplo Python steady-phase/3 acepta tonos estables con decaimiento exponencial. La corrección de +25 cents en un tono sintético de 220 Hz pasó de 6 a 12 de 12 casos. No hubo correcciones erróneas en 96 pruebas con tonos cercanos.

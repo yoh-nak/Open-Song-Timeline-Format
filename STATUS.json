@@ -902,6 +902,15 @@
     "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
     "next": "python verify_pitch_node.py controlled vocal from sdk/portable-dsp/examples/c-api. Collect actual listening responses and test independent DAW recall."
   },
+  "partialGuideRefinement": {
+    "version": "2026.12.21-rc.1",
+    "branch": "develop",
+    "state": "local-checks-passed",
+    "scope": "Optional partial-consensus/1 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",
+    "evidence": "sdk/source-separation/tests/partials.json",
+    "checks": "24/24 detuned VocalSet conditions improved target error, 12 reference guides unchanged. Worst backing leakage increase 2.49 dB. Four excerpts reused.",
+    "next": "Evaluate competing harmonic sources and held-out recordings. No DAW or other OS tested."
+  },
   "decayGuideRefinement": {
     "version": "2026.12.20-rc.6",
     "branch": "develop",

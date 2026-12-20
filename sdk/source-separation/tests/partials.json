@@ -1,0 +1,977 @@
+{
+  "stereo_hz": 219.9991582217797,
+  "voices": [
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 262.392,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.24934886619372,
+        "residual_error_db": -9.915515183820228,
+        "target_into_residual_db": -9.476325138225269,
+        "backing_into_target_db": -18.391140906980997
+      },
+      "harmonics": {
+        "guide_hz": 262.392,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.24934886619372,
+        "residual_error_db": -9.915515183820228,
+        "target_into_residual_db": -9.476325138225269,
+        "backing_into_target_db": -18.391140906980997
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 258.6301380175961,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.9802322387695312e-08,
+        "target_error_db": -2.6204162268960305,
+        "residual_error_db": -3.286607360171034,
+        "target_into_residual_db": -2.6742564104077737,
+        "backing_into_target_db": -20.891960182680936
+      },
+      "harmonics": {
+        "guide_hz": 262.32304326826977,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.326390933864687,
+        "residual_error_db": -9.992557848822583,
+        "target_into_residual_db": -9.555889452625795,
+        "backing_into_target_db": -18.416289762548395
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 266.20857952492673,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -2.547211086821661,
+        "residual_error_db": -3.2134017183153034,
+        "target_into_residual_db": -2.73176606463182,
+        "backing_into_target_db": -16.1593056798942
+      },
+      "harmonics": {
+        "guide_hz": 262.32304326826977,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.326390933864687,
+        "residual_error_db": -9.992557848822583,
+        "target_into_residual_db": -9.555889452625795,
+        "backing_into_target_db": -18.416289762548395
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 262.392,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.101984324808459,
+        "residual_error_db": -10.536197182794282,
+        "target_into_residual_db": -9.415707057305266,
+        "backing_into_target_db": -18.391140906980997
+      },
+      "harmonics": {
+        "guide_hz": 262.392,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.101984324808459,
+        "residual_error_db": -10.536197182794282,
+        "target_into_residual_db": -9.415707057305266,
+        "backing_into_target_db": -18.391140906980997
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 258.6301380175961,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -2.555628126978679,
+        "residual_error_db": -3.9898255593914635,
+        "target_into_residual_db": -2.623635715707511,
+        "backing_into_target_db": -20.891960182680936
+      },
+      "harmonics": {
+        "guide_hz": 262.3420299706511,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.136237429996658,
+        "residual_error_db": -10.570450310789951,
+        "target_into_residual_db": -9.451143962106867,
+        "backing_into_target_db": -18.40947184235789
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 266.20857952492673,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -2.573862256403095,
+        "residual_error_db": -4.008055250129232,
+        "target_into_residual_db": -2.801303361696057,
+        "backing_into_target_db": -16.1593056798942
+      },
+      "harmonics": {
+        "guide_hz": 262.34202997065114,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.136237429996658,
+        "residual_error_db": -10.570450310789951,
+        "target_into_residual_db": -9.451143962106867,
+        "backing_into_target_db": -18.40947184235789
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 262.392,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.925633723834677,
+        "residual_error_db": -11.082383265985873,
+        "target_into_residual_db": -9.334777575877567,
+        "backing_into_target_db": -18.391140906980997
+      },
+      "harmonics": {
+        "guide_hz": 262.392,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.925633723834677,
+        "residual_error_db": -11.082383265985873,
+        "target_into_residual_db": -9.334777575877567,
+        "backing_into_target_db": -18.391140906980997
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 258.6301380175961,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -2.494619700455358,
+        "residual_error_db": -4.651400566419653,
+        "target_into_residual_db": -2.578453816392861,
+        "backing_into_target_db": -20.891960182680936
+      },
+      "harmonics": {
+        "guide_hz": 262.36123508595995,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.934558018408362,
+        "residual_error_db": -11.091307414250462,
+        "target_into_residual_db": -9.343582953775751,
+        "backing_into_target_db": -18.402930443357018
+      }
+    },
+    {
+      "file": "f1_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 266.20857952492673,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -2.597471346602331,
+        "residual_error_db": -4.754241540806142,
+        "target_into_residual_db": -2.8737930937749168,
+        "backing_into_target_db": -16.1593056798942
+      },
+      "harmonics": {
+        "guide_hz": 262.36123508596,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.934558018408362,
+        "residual_error_db": -11.091307414250462,
+        "target_into_residual_db": -9.343582953775751,
+        "backing_into_target_db": -18.402930443357018
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 524.932,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 7.450580596923828e-09,
+        "target_error_db": -16.64394614287175,
+        "residual_error_db": -16.335688947939452,
+        "target_into_residual_db": -16.731657146570246,
+        "backing_into_target_db": -38.409840329486855
+      },
+      "harmonics": {
+        "guide_hz": 524.932,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 7.450580596923828e-09,
+        "target_error_db": -16.64394614287175,
+        "residual_error_db": -16.335688947939452,
+        "target_into_residual_db": -16.731657146570246,
+        "backing_into_target_db": -38.409840329486855
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 517.406154188591,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -3.2507237180263138,
+        "residual_error_db": -2.9425125259392133,
+        "target_into_residual_db": -3.2734812682801957,
+        "backing_into_target_db": -38.309519163409426
+      },
+      "harmonics": {
+        "guide_hz": 525.0226035669601,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.0710209608078003e-08,
+        "target_error_db": -16.64381740248021,
+        "residual_error_db": -16.33556129095549,
+        "target_into_residual_db": -16.730207066685516,
+        "backing_into_target_db": -38.43301326513499
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 532.5673117594242,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -3.3214653143023547,
+        "residual_error_db": -3.013254892911821,
+        "target_into_residual_db": -3.3395997343080603,
+        "backing_into_target_db": -38.537561256309274
+      },
+      "harmonics": {
+        "guide_hz": 525.0226035669602,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.0710209608078003e-08,
+        "target_error_db": -16.64381740248021,
+        "residual_error_db": -16.33556129095549,
+        "target_into_residual_db": -16.730207066685516,
+        "backing_into_target_db": -38.43301326513499
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 524.932,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.257285475730896e-08,
+        "target_error_db": -16.702269121973448,
+        "residual_error_db": -17.166203485718537,
+        "target_into_residual_db": -16.803388551702884,
+        "backing_into_target_db": -38.409840329486855
+      },
+      "harmonics": {
+        "guide_hz": 524.932,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.257285475730896e-08,
+        "target_error_db": -16.702269121973448,
+        "residual_error_db": -17.166203485718537,
+        "target_into_residual_db": -16.803388551702884,
+        "backing_into_target_db": -38.409840329486855
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 517.406154188591,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -3.230020108519966,
+        "residual_error_db": -3.6939557922897235,
+        "target_into_residual_db": -3.2545961164430004,
+        "backing_into_target_db": -38.309519163409426
+      },
+      "harmonics": {
+        "guide_hz": 525.046613472313,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.3969838619232178e-08,
+        "target_error_db": -16.695250295055576,
+        "residual_error_db": -17.159178217732148,
+        "target_into_residual_db": -16.79494016889012,
+        "backing_into_target_db": -38.43292721950818
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 532.5673117594242,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -3.3303329078937494,
+        "residual_error_db": -3.7942616496694734,
+        "target_into_residual_db": -3.350670726599847,
+        "backing_into_target_db": -38.537561256309274
+      },
+      "harmonics": {
+        "guide_hz": 525.046613472313,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.3969838619232178e-08,
+        "target_error_db": -16.695250295055576,
+        "residual_error_db": -17.159178217732148,
+        "target_into_residual_db": -16.79494016889012,
+        "backing_into_target_db": -38.43292721950818
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 524.932,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4435499906539917e-08,
+        "target_error_db": -16.692655622195332,
+        "residual_error_db": -17.880533633894906,
+        "target_into_residual_db": -16.808227160226018,
+        "backing_into_target_db": -38.409840329486855
+      },
+      "harmonics": {
+        "guide_hz": 524.932,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4435499906539917e-08,
+        "target_error_db": -16.692655622195332,
+        "residual_error_db": -17.880533633894906,
+        "target_into_residual_db": -16.808227160226018,
+        "backing_into_target_db": -38.409840329486855
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 517.406154188591,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -3.212328873414288,
+        "residual_error_db": -4.40023712977819,
+        "target_into_residual_db": -3.23877442551767,
+        "backing_into_target_db": -38.309519163409426
+      },
+      "harmonics": {
+        "guide_hz": 525.0668856829413,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 9.313225746154785e-09,
+        "target_error_db": -16.679626568874525,
+        "residual_error_db": -17.86750974381335,
+        "target_into_residual_db": -16.793712778196948,
+        "backing_into_target_db": -38.432847887145726
+      }
+    },
+    {
+      "file": "f2_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 532.5673117594242,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -3.340772884766134,
+        "residual_error_db": -4.528685406698612,
+        "target_into_residual_db": -3.363498776750758,
+        "backing_into_target_db": -38.537561256309274
+      },
+      "harmonics": {
+        "guide_hz": 525.0668856829413,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 9.313225746154785e-09,
+        "target_error_db": -16.679626568874525,
+        "residual_error_db": -17.86750974381335,
+        "target_into_residual_db": -16.793712778196948,
+        "backing_into_target_db": -38.432847887145726
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 127.739,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.15580228205419,
+        "residual_error_db": -9.975873433229863,
+        "target_into_residual_db": -8.31667100727745,
+        "backing_into_target_db": -22.927726618864718
+      },
+      "harmonics": {
+        "guide_hz": 127.739,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.15580228205419,
+        "residual_error_db": -9.975873433229863,
+        "target_into_residual_db": -8.31667100727745,
+        "backing_into_target_db": -22.927726618864718
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 125.90763133109893,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.9802322387695312e-08,
+        "target_error_db": -3.823671608238128,
+        "residual_error_db": -5.643780511782259,
+        "target_into_residual_db": -3.9604590992822066,
+        "backing_into_target_db": -23.708214616051823
+      },
+      "harmonics": {
+        "guide_hz": 128.10023390643528,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.28929195917814,
+        "residual_error_db": -10.109375560528386,
+        "target_into_residual_db": -8.437268310434014,
+        "backing_into_target_db": -22.572095795511117
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 129.59700653958436,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.2351741790771484e-08,
+        "target_error_db": -3.5512244140919824,
+        "residual_error_db": -5.371329378033302,
+        "target_into_residual_db": -3.7150079268787466,
+        "backing_into_target_db": -20.101897497798063
+      },
+      "harmonics": {
+        "guide_hz": 128.10023390643528,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.28929195917814,
+        "residual_error_db": -10.109375560528386,
+        "target_into_residual_db": -8.437268310434014,
+        "backing_into_target_db": -22.572095795511117
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 127.739,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -7.99035571017484,
+        "residual_error_db": -10.590615424601445,
+        "target_into_residual_db": -8.176651308370312,
+        "backing_into_target_db": -22.927726618864718
+      },
+      "harmonics": {
+        "guide_hz": 127.739,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -7.99035571017484,
+        "residual_error_db": -10.590615424601445,
+        "target_into_residual_db": -8.176651308370312,
+        "backing_into_target_db": -22.927726618864718
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 125.90763133109893,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.862645149230957e-08,
+        "target_error_db": -3.904884278274946,
+        "residual_error_db": -6.505136531640172,
+        "target_into_residual_db": -4.062440408737683,
+        "backing_into_target_db": -23.708214616051823
+      },
+      "harmonics": {
+        "guide_hz": 128.0861053276351,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.015500288261839,
+        "residual_error_db": -10.615748192205476,
+        "target_into_residual_db": -8.186380621394708,
+        "backing_into_target_db": -22.58888698958507
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 129.59700653958436,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.2351741790771484e-08,
+        "target_error_db": -3.4882429356899136,
+        "residual_error_db": -6.088483033253514,
+        "target_into_residual_db": -3.6780839636160065,
+        "backing_into_target_db": -20.101897497798063
+      },
+      "harmonics": {
+        "guide_hz": 128.07929746258228,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -8.021759562147917,
+        "residual_error_db": -10.622007641421146,
+        "target_into_residual_db": -8.192787053076101,
+        "backing_into_target_db": -22.596838118609032
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 127.739,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -7.819877180705803,
+        "residual_error_db": -11.154791655948157,
+        "target_into_residual_db": -8.033989188980598,
+        "backing_into_target_db": -22.927726618864718
+      },
+      "harmonics": {
+        "guide_hz": 127.739,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -7.819877180705803,
+        "residual_error_db": -11.154791655948157,
+        "target_into_residual_db": -8.033989188980598,
+        "backing_into_target_db": -22.927726618864718
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 125.90763133109893,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.0489096641540527e-08,
+        "target_error_db": -3.99282932351521,
+        "residual_error_db": -7.3277635249947135,
+        "target_into_residual_db": -4.173385993644981,
+        "backing_into_target_db": -23.708214616051823
+      },
+      "harmonics": {
+        "guide_hz": 128.0706821012024,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -7.744125564335528,
+        "residual_error_db": -11.079037745465236,
+        "target_into_residual_db": -7.939957637162394,
+        "backing_into_target_db": -22.60585568213091
+      }
+    },
+    {
+      "file": "m1_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 129.59700653958436,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.2351741790771484e-08,
+        "target_error_db": -3.4216038859118165,
+        "residual_error_db": -6.756530172945126,
+        "target_into_residual_db": -3.6400963949021294,
+        "backing_into_target_db": -20.101897497798063
+      },
+      "harmonics": {
+        "guide_hz": 128.06460597444618,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -7.7505662109268805,
+        "residual_error_db": -11.085478278518874,
+        "target_into_residual_db": -7.946595017626342,
+        "backing_into_target_db": -22.612896534163696
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 124.576,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -10.394861721240174,
+        "residual_error_db": -9.465620170970992,
+        "target_into_residual_db": -10.51075383812531,
+        "backing_into_target_db": -24.69052524410288
+      },
+      "harmonics": {
+        "guide_hz": 124.576,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -10.394861721240174,
+        "residual_error_db": -9.465620170970992,
+        "target_into_residual_db": -10.51075383812531,
+        "backing_into_target_db": -24.69052524410288
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 122.7899786338,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.2351741790771484e-08,
+        "target_error_db": -1.4869006781053202,
+        "residual_error_db": -0.5576516578812775,
+        "target_into_residual_db": -1.514743623479958,
+        "backing_into_target_db": -26.028803413349912
+      },
+      "harmonics": {
+        "guide_hz": 124.29726341704747,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.527155475083118,
+        "residual_error_db": -8.597910497572641,
+        "target_into_residual_db": -9.628111277862182,
+        "backing_into_target_db": -24.96220391139504
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 0,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 126.38799964517695,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 2.2351741790771484e-08,
+        "target_error_db": -2.0063713049360774,
+        "residual_error_db": -1.0771209474546033,
+        "target_into_residual_db": -2.023609109429404,
+        "backing_into_target_db": -23.51500690577497
+      },
+      "harmonics": {
+        "guide_hz": 124.29726341704749,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.527155475083118,
+        "residual_error_db": -8.597910497572641,
+        "target_into_residual_db": -9.628111277862182,
+        "backing_into_target_db": -24.96220391139504
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 124.576,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -10.320422394061339,
+        "residual_error_db": -10.183957997088878,
+        "target_into_residual_db": -10.458772142836633,
+        "backing_into_target_db": -24.69052524410288
+      },
+      "harmonics": {
+        "guide_hz": 124.576,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -10.320422394061339,
+        "residual_error_db": -10.183957997088878,
+        "target_into_residual_db": -10.458772142836633,
+        "backing_into_target_db": -24.69052524410288
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 122.7899786338,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -1.4995068957703608,
+        "residual_error_db": -1.3630390345249352,
+        "target_into_residual_db": -1.5307288951023357,
+        "backing_into_target_db": -26.028803413349912
+      },
+      "harmonics": {
+        "guide_hz": 124.29161729232426,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.542135095910224,
+        "residual_error_db": -9.405673040518046,
+        "target_into_residual_db": -9.662960961029354,
+        "backing_into_target_db": -24.96829356803683
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 9,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 126.38799964517695,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -1.9947837174066898,
+        "residual_error_db": -1.858316693707935,
+        "target_into_residual_db": -2.0167306392808793,
+        "backing_into_target_db": -23.51500690577497
+      },
+      "harmonics": {
+        "guide_hz": 124.29161729232426,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.542135095910224,
+        "residual_error_db": -9.405673040518046,
+        "target_into_residual_db": -9.662960961029354,
+        "backing_into_target_db": -24.96829356803683
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 0,
+      "steady": {
+        "guide_hz": 124.576,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -10.212925597193356,
+        "residual_error_db": -10.820116739162565,
+        "target_into_residual_db": -10.374795285740495,
+        "backing_into_target_db": -24.69052524410288
+      },
+      "harmonics": {
+        "guide_hz": 124.576,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -10.212925597193356,
+        "residual_error_db": -10.820116739162565,
+        "target_into_residual_db": -10.374795285740495,
+        "backing_into_target_db": -24.69052524410288
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": -25,
+      "steady": {
+        "guide_hz": 122.7899786338,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -1.5137680715802606,
+        "residual_error_db": -2.1209608252207115,
+        "target_into_residual_db": -1.5485251871725199,
+        "backing_into_target_db": -26.028803413349912
+      },
+      "harmonics": {
+        "guide_hz": 124.28622820267181,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.51636790035663,
+        "residual_error_db": -10.123547353768817,
+        "target_into_residual_db": -9.657613648376758,
+        "backing_into_target_db": -24.97400217001079
+      }
+    },
+    {
+      "file": "m2_long_straight_a.wav",
+      "decay_db_s": 18,
+      "offset_cents": 25,
+      "steady": {
+        "guide_hz": 126.38799964517695,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -1.9962075722450943,
+        "residual_error_db": -2.603404940381563,
+        "target_into_residual_db": -2.023650957683669,
+        "backing_into_target_db": -23.51500690577497
+      },
+      "harmonics": {
+        "guide_hz": 124.28622820267182,
+        "backing_hz": 277,
+        "frames": 7728,
+        "sample_rate_hz": 44100,
+        "peak_error": 1.4901161193847656e-08,
+        "target_error_db": -9.51636790035663,
+        "residual_error_db": -10.123547353768817,
+        "target_into_residual_db": -9.657613648376758,
+        "backing_into_target_db": -24.97400217001079
+      }
+    }
+  ]
+}

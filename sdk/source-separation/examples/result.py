@@ -55,7 +55,7 @@ def pitch_args(guide, frames):
     return spans
 
 
-def refine_guide(data, channels, rate, guide):
+def refine_guide(data, channels, rate, guide, *, harmonics=False):
     """Estimate one shared frequency per sustained note without moving its edges."""
     spans = pitch_args(guide, len(data) // channels)
     refined = []
@@ -66,7 +66,10 @@ def refine_guide(data, channels, rate, guide):
             raise ValueError("Overlapping or short pitch span")
         end = span.start_frame + span.frames
         hop = round(8 * rate / hz)
-        if span.frames >= 5 * hop:
+        if harmonics:
+            from partials import harmonic_frequency
+            hz = harmonic_frequency(data, channels, rate, span.start_frame, span.frames, hz)
+        elif span.frames >= 5 * hop:
             start = span.start_frame + (span.frames - 5 * hop) // 2
             candidate = steady_frequency(data, channels, rate, start, hop, hz)
             if candidate != hz and coherent_tone(data, channels, rate, span, hop, candidate):
@@ -260,7 +263,9 @@ if __name__ == "__main__":
     parser.add_argument("wav", type=Path, nargs="?")
     parser.add_argument("--origin", type=int, default=0, help="placement of the first input frame")
     parser.add_argument("--guide", type=Path, help="JSON pitch spans relative to the input")
-    parser.add_argument("--refine-guide", action="store_true", help="adjust steady pitches by up to 50 cents")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--refine-harmonics", action="store_true", help="adjust notes using agreeing upper harmonics")
+    modes.add_argument("--refine-guide", action="store_true", help="adjust steady pitches by up to 50 cents")
     parser.add_argument("--dll-dir", type=Path)
     args = parser.parse_args()
     if args.dll_dir:
@@ -270,10 +275,12 @@ if __name__ == "__main__":
     guide = json.loads(args.guide.read_text(encoding="utf8")) if args.guide else None
     if args.guide and guide is None:
         parser.error("Expected pitch spans, not null")
-    if args.refine_guide and guide is None:
-        parser.error("--refine-guide requires --guide")
-    effective = refine_guide(*audio, guide) if args.refine_guide else guide
+    refine = args.refine_guide or args.refine_harmonics
+    if refine and guide is None:
+        parser.error("pitch refinement requires --guide")
+    effective = refine_guide(*audio, guide, harmonics=args.refine_harmonics) if refine else guide
     metadata, signals = process(library, *audio, args.origin, effective)
-    if args.refine_guide:
-        metadata.update(requested_guide=guide, guide_refinement="steady-phase/3")
+    if refine:
+        method = "partial-consensus/1" if args.refine_harmonics else "steady-phase/3"
+        metadata.update(requested_guide=guide, guide_refinement=method)
     save(args.output, metadata, signals)

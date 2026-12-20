@@ -38,6 +38,28 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.1
+
+Python例に倍音から音高を補正する --refine-harmonics を追加。VocalSetの母音4例で±25セントずらした24条件すべてで対象音の誤差が減り、伴奏の漏れは最大2.49 dB増えました。
+
+基音が弱い持続音に使います。--guide が必須で、--refine-guide とは併用できません。各音の中央200 ms以内で第2～8倍音を調べ、3つ以上の推定値が8セント幅に収まり、倍音番号の最大公約数が1なら、ずれの中央値が6～50セントのときだけ補正します。16周期未満や判定不能時は指定値を保ちます。result.json の requested_guide が指定値、guide が適用値、guide_refinement が partial-consensus/1 です。既定の処理とC ABIは変わりません。楽器識別や連続追従には未対応です。
+
+下表は277 Hzの伴奏を加え、減衰を毎秒0、9、18 dBとした24条件のdB値の算術平均です。基準音高の12条件では変更なし。4人の短い抜粋を繰り返し使用しました。
+
+```text
+dB (24)               steady-phase/3    partial-consensus/1
+target error               -2.82              -10.84
+target → residual          -2.92              -11.02
+backing → target          -25.91              -26.10
+```
+
+```sh
+python examples/result.py LIBRARY out input.wav --guide notes.json --refine-harmonics
+python tests/check_partials.py LIBRARY --voices voices
+```
+
+[Python](../../../../../sdk/source-separation/tests/check_partials.py) · [JSON](../../../../../sdk/source-separation/tests/partials.json) · [VocalSet CC BY 4.0](../../../../../sdk/source-separation/tests/voice-sources.json)
+
 ### 2026.12.20-rc.6
 
 Python例の steady-phase/3 は音高が安定したまま減衰する音も補正します。220 Hzの合成音で、+25セントのずれを補正できた条件は12件中6件から12件に増えました。近接音96条件で誤補正はありませんでした。

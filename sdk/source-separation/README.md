@@ -34,6 +34,28 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.1
+
+The Python example adds --refine-harmonics. Target error fell in all 24 detuned cases across four VocalSet vowels. Backing leakage increased by up to 2.49 dB.
+
+Try this on sustained notes with a weak fundamental. Requires --guide and excludes --refine-guide. Over at most 200 ms at the note center, check harmonics 2–8. Require at least three estimates within an 8 cent range and harmonic indices with greatest common divisor 1. Apply the median offset only for magnitudes of 6–50 cents. Keep the input for fewer than 16 periods or insufficient evidence. In result.json, requested_guide is the input, guide the applied value and guide_refinement is partial-consensus/1. Defaults and C ABI are unchanged. No continuous tracking or instrument identification.
+
+Arithmetic means of dB values for ±25 cents with 277 Hz backing and 0, 9 or 18 dB/s fades. Twelve reference guides stayed unchanged. These conditions reuse four short excerpts.
+
+```text
+dB (24)               steady-phase/3    partial-consensus/1
+target error               -2.82              -10.84
+target → residual          -2.92              -11.02
+backing → target          -25.91              -26.10
+```
+
+```sh
+python examples/result.py LIBRARY out input.wav --guide notes.json --refine-harmonics
+python tests/check_partials.py LIBRARY --voices voices
+```
+
+[Python](tests/check_partials.py) · [JSON](tests/partials.json) · [VocalSet CC BY 4.0](tests/voice-sources.json)
+
 ### 2026.12.20-rc.6
 
 The Python example steady-phase/3 accepts stable pitches with exponential decay. Corrections of a +25 cent offset on a synthetic 220 Hz tone rose from 6 to 12 of 12 cases. No false corrections occurred in 96 neighbor tests.
