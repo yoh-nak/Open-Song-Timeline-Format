@@ -131,7 +131,30 @@ function nearestEven(value) {
   return value - n === 0.5 ? n + (n & 1) : Math.round(value);
 }
 
-function render(wav, analysisBytes, curveBytes) {
+// Only an explicit host argument may choose a local executable, never the session.
+function nativeSelection(executable, rate, start, end, points, runs, sample) {
+  const voiced = runs.filter(r => r[2] === "voiced");
+  const fields = [1, rate, start, end - start, points.length, voiced.length];
+  for (const [i, cents] of points) fields.push(i, cents);
+  for (const [a, b, , contour] of voiced) {
+    fields.push(a, b, contour.length);
+    for (const [i, hz] of contour) fields.push(i, hz);
+  }
+  for (let i = start; i < end; i++) fields.push(sample(i));
+  const job = require("node:child_process").spawnSync(executable, [], {
+    input: fields.join(" ") + "\n", windowsHide: true, timeout: 30000, maxBuffer: 192000
+  });
+  check(!job.error && job.status === 0 && job.stdout.length === 2 * (end - start), "native-render-failed");
+  for (const [a, b, state] of runs) {
+    for (let i = a; i < b; i++) {
+      if (state !== "voiced" || i === a || i === b - 1)
+        check(job.stdout.readInt16LE(2 * (i - start)) === sample(i), "native-boundary-mismatch");
+    }
+  }
+  return job.stdout;
+}
+
+function render(wav, analysisBytes, curveBytes, executable) {
   const source = sourceIdentity(wav);
   const analysis = document(analysisBytes), curve = document(curveBytes, true);
   const analysisSha256 = hash(analysisBytes);
@@ -149,7 +172,9 @@ function render(wav, analysisBytes, curveBytes) {
   const output = Buffer.from(wav);
   const offset = frame => 44 + 2 * frame;
   const sample = frame => wav.readInt16LE(offset(frame));
-  for (const [a, b, state, contour] of runs) {
+  if (executable) {
+    nativeSelection(executable, rate, start, end, points, runs, sample).copy(output, offset(start));
+  } else for (const [a, b, state, contour] of runs) {
     if (state !== "voiced") continue;
     const pitch = interpolate(contour);
     function at(t) {
@@ -181,13 +206,20 @@ function render(wav, analysisBytes, curveBytes) {
   return { output, receipt };
 }
 
-function main([action, source, analysis, curve, target, prior, ...extra]) {
+function main(argv) {
+  let executable;
+  if (argv[0] === "--native") {
+    check(argv[1] && path.isAbsolute(argv[1]), "absolute-native-path-required");
+    executable = argv[1];
+    argv = argv.slice(2);
+  }
+  const [action, source, analysis, curve, target, prior, ...extra] = argv;
   check(target && !extra.length && (action === "render" && !prior || action === "reopen" && prior),
     "render source analysis curve new.wav | reopen source analysis curve new.wav receipt");
   const json = p => snapshot(p, 1048576);
   const expected = prior && document(json(prior));
   const args = [snapshot(source, 64 * 1024 * 1024), json(analysis), json(curve)];
-  const { output, receipt } = render(...args);
+  const { output, receipt } = render(...args, executable);
   if (prior) check(equal(receipt, expected), "receipt-mismatch");
   const stage = fs.mkdtempSync(path.join(path.dirname(target), ".pitch-"));
   const file = path.join(stage, "checked.wav");

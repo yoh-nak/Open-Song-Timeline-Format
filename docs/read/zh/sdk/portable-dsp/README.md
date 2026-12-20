@@ -234,6 +234,35 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+<a id="pitch-cpp"></a>
+
+**2026.12.20-rc.7 · C++17 离线音高编辑**
+
+要保留辅音并移调人声，请包含 `portable_dsp/offline_pitch.hpp`，仅传入从原始绝对帧 `first` 开始的单声道 PCM16 选区。`rate_hz` 为 16000–48000 Hz，最长两秒。`curve` 从起点到右侧不含的结束边界，按升序包含 2–256 个整数音分点（±600）。`voiced` 指定按顺序排列且不重叠的有声区间，每段至少 4 × ceil(rate_hz/80) 帧，并提供按绝对帧升序排列的 80–1000 Hz 测量值。点间线性插值，端点保持最近值。宿主核对原音并排除清音、未检测和多音重叠区间。未指定部分保留原音。各段重置相位，两端保留一个周期，再混合两个周期。长度不变，无对齐延迟或尾音。计划无效时返回 false 且不修改输出。分配内存可能抛出异常。不保证保留共振峰。
+
+从 Portable DSP 根目录使用上述测试会话。`--native` 仅接受可信本地程序的绝对路径。C++ 处理 PCM，Node 核对记录并保存 WAV。省略此参数仍用 JavaScript。内部数据流不是公开 ABI。无需 SDK 包或扩展。仅验证 Windows 测试素材，未验证实际 DAW、实时处理或听感。
+
+[portable_dsp::render_offline_pitch](../../../../../sdk/portable-dsp/include/portable_dsp/offline_pitch.hpp) · [C++17](../../../../../sdk/portable-dsp/tests/offline_pitch.cpp)
+
+```cpp
+#include <portable_dsp/offline_pitch.hpp>
+
+// bool portable_dsp::render_offline_pitch(const OfflinePitchPlan& plan,
+//     const std::vector<std::int16_t>& input, std::vector<std::int16_t>& output);
+bool transpose(const std::vector<std::int16_t>& selection, std::vector<std::int16_t>& edited) {
+    // [4800,14400) at 48 kHz. Keep [8400,10800) dry.
+    portable_dsp::OfflinePitchPlan plan{48000, 4800, {{4800, 200}, {14400, 200}},
+        {{4800, 8400, {{6000, 220.0}}}, {10800, 14400, {{12000, 330.0}}}}};
+    return portable_dsp::render_offline_pitch(plan, selection, edited);
+}
+```
+
+```sh
+clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -Iinclude examples/pitch_pcm.cpp -o pitch_pcm.exe
+node examples/c-api/pitch_render.cjs --native "$PWD/pitch_pcm.exe" reopen examples/c-api/controlled/source.wav examples/c-api/controlled/analysis.json examples/c-api/controlled/up.curve.json native.wav examples/c-api/controlled/up.receipt.json
+python examples/c-api/verify_pitch_node.py --native ./pitch_pcm.exe examples/c-api/controlled examples/c-api/vocal
+```
+
 <a id="build-and-run"></a>
 ## 构建与运行
 

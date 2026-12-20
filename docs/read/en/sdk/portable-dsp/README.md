@@ -225,6 +225,35 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+<a id="pitch-cpp"></a>
+
+**2026.12.20-rc.7 · Offline C++17 pitch editing**
+
+A host can transpose a selected mono PCM16 vocal while retaining the consonants. Include `portable_dsp/offline_pitch.hpp`. Pass just the selection, starting at absolute source frame `first` and sampled at `rate_hz` (16000–48000). The maximum is two seconds. `curve` has 2–256 strictly increasing integer-cent points (±600) from `first` to the exclusive end. List only ordered disjoint `voiced` spans with increasing absolute frame positions and measured 80–1000 Hz values. Each span must cover at least 4 × ceil(rate_hz/80) frames. Pitch is interpolated between measurements and held at the edges. The host verifies the source and excludes unvoiced, undetected or overlapping material. Omitted samples are copied. Each span resets phase, stays dry for one period at both ends and blends over the next two. The result has the same number of frames, zero alignment delay and no tail. Invalid plans return false without changing output. Allocation can throw. Offline only, no formant guarantee.
+
+Run from the Portable DSP root with the controlled session above. Only pass an absolute path to a trusted local worker. The optional `--native` flag selects C++ for PCM. Node verifies the session and receipt and publishes the WAV. Existing commands still use JavaScript. The private worker stream is not a public ABI. No SDK packages or extensions are required. Windows fixtures only, no DAW, real-time or listener acceptance.
+
+[portable_dsp::render_offline_pitch](../../../../../sdk/portable-dsp/include/portable_dsp/offline_pitch.hpp) · [C++17](../../../../../sdk/portable-dsp/tests/offline_pitch.cpp)
+
+```cpp
+#include <portable_dsp/offline_pitch.hpp>
+
+// bool portable_dsp::render_offline_pitch(const OfflinePitchPlan& plan,
+//     const std::vector<std::int16_t>& input, std::vector<std::int16_t>& output);
+bool transpose(const std::vector<std::int16_t>& selection, std::vector<std::int16_t>& edited) {
+    // [4800,14400) at 48 kHz. Keep [8400,10800) dry.
+    portable_dsp::OfflinePitchPlan plan{48000, 4800, {{4800, 200}, {14400, 200}},
+        {{4800, 8400, {{6000, 220.0}}}, {10800, 14400, {{12000, 330.0}}}}};
+    return portable_dsp::render_offline_pitch(plan, selection, edited);
+}
+```
+
+```sh
+clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -Iinclude examples/pitch_pcm.cpp -o pitch_pcm.exe
+node examples/c-api/pitch_render.cjs --native "$PWD/pitch_pcm.exe" reopen examples/c-api/controlled/source.wav examples/c-api/controlled/analysis.json examples/c-api/controlled/up.curve.json native.wav examples/c-api/controlled/up.receipt.json
+python examples/c-api/verify_pitch_node.py --native ./pitch_pcm.exe examples/c-api/controlled examples/c-api/vocal
+```
+
 ## Build and run
 
 Use this directory as the working directory. Build, run the unit test, and install to a local prefix.

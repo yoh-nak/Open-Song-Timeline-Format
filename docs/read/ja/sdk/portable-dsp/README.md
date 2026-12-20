@@ -234,6 +234,35 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+<a id="pitch-cpp"></a>
+
+**2026.12.20-rc.7 · C++17によるオフラインのピッチ編集**
+
+歌声の選択区間で子音を残し、有声音を移調できます。`portable_dsp/offline_pitch.hpp` を読み込み、原音の絶対フレーム `first` から始まるモノラルPCM16の選択区間だけを渡します。`rate_hz` は16000〜48000、最長2秒です。`curve` は始点から終了境界まで昇順に2〜256点、整数で±600セントです。`voiced` は重ならない有声区間を昇順に並べ、各区間に絶対フレーム順の80〜1000 Hzの測定点を指定します。最短区間は 4 × ceil(rate_hz/80) フレームです。測定点間は線形補間し、両端は最寄りの値を使います。原音の照合と無声音・未検出・重複音の除外はホストが担当します。指定外は原音を保持します。区間ごとに位相をリセットし、両端の1周期は原音、その内側2周期で混合します。出力は同じ長さで、配置遅延と末尾の余韻は0フレームです。不正な計画は出力を変更せずfalseを返します。メモリ確保時は例外が発生し得ます。フォルマント保持は保証しません。
+
+上記の制御音を使い、Portable DSPのルートで実行します。`--native` には信頼できるローカル実行ファイルの絶対パスだけを指定します。指定時はC++が波形処理を、Nodeが原音と記録の照合およびWAV保存を担当します。省略時は従来通りJavaScriptで処理します。内部の入出力形式は公開ABIの対象外です。SDKパッケージや拡張は不要です。検証はWindowsのテスト素材に限り、実DAW・リアルタイム動作・聴感は未確認です。
+
+[portable_dsp::render_offline_pitch](../../../../../sdk/portable-dsp/include/portable_dsp/offline_pitch.hpp) · [C++17](../../../../../sdk/portable-dsp/tests/offline_pitch.cpp)
+
+```cpp
+#include <portable_dsp/offline_pitch.hpp>
+
+// bool portable_dsp::render_offline_pitch(const OfflinePitchPlan& plan,
+//     const std::vector<std::int16_t>& input, std::vector<std::int16_t>& output);
+bool transpose(const std::vector<std::int16_t>& selection, std::vector<std::int16_t>& edited) {
+    // [4800,14400) at 48 kHz. Keep [8400,10800) dry.
+    portable_dsp::OfflinePitchPlan plan{48000, 4800, {{4800, 200}, {14400, 200}},
+        {{4800, 8400, {{6000, 220.0}}}, {10800, 14400, {{12000, 330.0}}}}};
+    return portable_dsp::render_offline_pitch(plan, selection, edited);
+}
+```
+
+```sh
+clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -Iinclude examples/pitch_pcm.cpp -o pitch_pcm.exe
+node examples/c-api/pitch_render.cjs --native "$PWD/pitch_pcm.exe" reopen examples/c-api/controlled/source.wav examples/c-api/controlled/analysis.json examples/c-api/controlled/up.curve.json native.wav examples/c-api/controlled/up.receipt.json
+python examples/c-api/verify_pitch_node.py --native ./pitch_pcm.exe examples/c-api/controlled examples/c-api/vocal
+```
+
 <a id="build-and-run"></a>
 ## ビルドと実行
 

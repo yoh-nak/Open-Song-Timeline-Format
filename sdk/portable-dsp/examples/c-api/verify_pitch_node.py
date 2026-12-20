@@ -27,7 +27,7 @@ def save(path, data):
     path.write_bytes(json.dumps(data, separators=(",", ":")).encode())
 
 
-def compare(node, folder):
+def compare(node, folder, native=None):
     engine = Path(__file__).with_name("pitch_render.cjs").resolve()
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
@@ -37,7 +37,7 @@ def compare(node, folder):
             shutil.copyfile(folder / name, file)
 
         def call(error=None, *, fresh=False):
-            args = [node, engine, "render" if fresh else "reopen", src, analysis, curve, dest]
+            args = [node, engine, *(["--native", native] if native else []), "render" if fresh else "reopen", src, analysis, curve, dest]
             if not fresh:
                 args.append(receipt)
             proc = subprocess.run(args, cwd=work, capture_output=True, text=True)
@@ -99,7 +99,7 @@ def compare(node, folder):
         print("3 reopens, 1 reverse render, 16 refusals passed")
 
 
-def dropout(node):
+def dropout(node, native=None):
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         source, analysis = folder / "source.wav", folder / "analysis.json"
@@ -119,14 +119,15 @@ def dropout(node):
             save(folder / (variant + ".receipt.json"), receipt)
             _, (a, b, _), _ = info["spans"]
             check(source.read_bytes()[44+2*a:44+2*b] == dest.read_bytes()[44+2*a:44+2*b], "wet gap")
-        compare(node, folder)
+        compare(node, folder, native)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sessions", nargs="*", type=Path)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--native", type=lambda value: Path(value).resolve())
     args = parser.parse_args()
-    dropout(args.node)
+    dropout(args.node, args.native)
     for session in args.sessions:
-        compare(args.node, session)
+        compare(args.node, session, args.native)

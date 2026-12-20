@@ -234,6 +234,35 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+<a id="pitch-cpp"></a>
+
+**2026.12.20-rc.7 · Edición de tono sin conexión en C++17**
+
+Para transportar la voz conservando consonantes, incluye `portable_dsp/offline_pitch.hpp` y pasa la selección mono PCM16 desde el fotograma absoluto `first`, a `rate_hz` de 16000–48000 Hz, hasta dos segundos. `curve` contiene 2–256 puntos crecientes en cents enteros (±600), desde el inicio hasta el final exclusivo. `voiced` enumera tramos ordenados sin solapamiento, de al menos 4 × ceil(rate_hz/80) fotogramas, con posiciones absolutas crecientes y medidas de 80–1000 Hz. Se interpola linealmente y se mantiene el valor más próximo en los extremos. El host verifica la fuente y excluye sonidos sordos, no detectados o superpuestos. Las zonas omitidas se copian. Cada tramo reinicia la fase, conserva un período y mezcla durante dos más en cada borde. Se mantiene la longitud sin retardo ni cola. Un plan inválido devuelve false sin cambiar la salida. La asignación puede lanzar excepciones. Sin garantía de formantes.
+
+Ejecuta desde la raíz de Portable DSP con la sesión anterior. Usa solo la ruta absoluta de un ejecutable de confianza en `--native`. C++ procesa PCM y Node verifica el recibo y escribe el WAV. Sin la opción sigue JavaScript. El flujo interno no es una ABI pública. No requiere paquetes SDK ni extensiones. Solo se verificaron muestras en Windows, sin DAW, tiempo real ni pruebas de escucha.
+
+[portable_dsp::render_offline_pitch](../../../../../sdk/portable-dsp/include/portable_dsp/offline_pitch.hpp) · [C++17](../../../../../sdk/portable-dsp/tests/offline_pitch.cpp)
+
+```cpp
+#include <portable_dsp/offline_pitch.hpp>
+
+// bool portable_dsp::render_offline_pitch(const OfflinePitchPlan& plan,
+//     const std::vector<std::int16_t>& input, std::vector<std::int16_t>& output);
+bool transpose(const std::vector<std::int16_t>& selection, std::vector<std::int16_t>& edited) {
+    // [4800,14400) at 48 kHz. Keep [8400,10800) dry.
+    portable_dsp::OfflinePitchPlan plan{48000, 4800, {{4800, 200}, {14400, 200}},
+        {{4800, 8400, {{6000, 220.0}}}, {10800, 14400, {{12000, 330.0}}}}};
+    return portable_dsp::render_offline_pitch(plan, selection, edited);
+}
+```
+
+```sh
+clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -Iinclude examples/pitch_pcm.cpp -o pitch_pcm.exe
+node examples/c-api/pitch_render.cjs --native "$PWD/pitch_pcm.exe" reopen examples/c-api/controlled/source.wav examples/c-api/controlled/analysis.json examples/c-api/controlled/up.curve.json native.wav examples/c-api/controlled/up.receipt.json
+python examples/c-api/verify_pitch_node.py --native ./pitch_pcm.exe examples/c-api/controlled examples/c-api/vocal
+```
+
 <a id="build-and-run"></a>
 ## Compilar y ejecutar
 
