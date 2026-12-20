@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-20 · develop · e43b9bde7 · 16音節の二声と歌手切り替え
+
+[検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で4音の旋律を反復。Windows Python 3.12.14 で日西2言語、100→125 BPM、2歌手、二声の時刻、音程変更2件、歌手切り替え1件を確認。既存の共鳴補正で主旋律の C5・D5 の /i/ は1.54〜2.10 dB上昇。休符明けの A4 は0.05〜0.67 dB。低声部は同一。匿名比較4組、聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_wind_path.py NEW_DIR` の A4 を同じ長さ・音高で休符の有無を変えて比較する。
+
 ### 2026-12-20 · develop · e9e5da934 · 上行する /no/ とベンド
 
 [検証例](../examples/sdk/offline-singing/short-lyrics.md#ja) で高音の /n/ 末尾18 ms内の強弱を調整した。Windows Python 3.12.14 で2歌手、ベンド有無の4条件を確認。末尾の落差は6.30〜7.49 dBから2.34〜3.33 dB。鼻音全体のRMS差は0.001 dB未満だが、Compactのベンドなしで局所ピークは13506から13602に上昇。声門位相、声部同期、差分と新規合成、匿名比較4組を照合。聴感未評価。Cドライブ満杯につきEドライブで作業。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_no.py NEW_DIR` を基に、より長い歌詞と狭い音程で異なる母音への移行を比較する。

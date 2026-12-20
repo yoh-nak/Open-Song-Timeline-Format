@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-20 · e43b9bde7 · [Wind and path](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 example combining existing close-vowel options. 混在歌詞と歌手変更の再合成例。SDK・仕様・既定音声の変更なし。
+
 2026-12-20 · e9e5da934 · [Upper nasal release](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference adjustment with and without a bend. 高音の鼻音末尾とベンドの差分合成を検証。既定音声・SDK・仕様は変更なし。
 
 2026-12-20 · 08b6013d2 · [Short upper /o/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference resonance, two F5 takes and four unrated pairs. 既定音声・SDK・仕様は変更なし。高音の短い母音だけを対象に検証。

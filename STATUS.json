@@ -1,4 +1,12 @@
 {
+  "singingWindPath": {
+    "branch": "develop",
+    "verifiedSource": "e43b9bde7d1c060c69ea40257e97fffd364f27c0",
+    "scope": "examples/sdk/offline-singing/check_wind_path.py offline-singing/0.2 reference combination. No engine, schema or SDK default change.",
+    "verified": "Windows Python 3.12.14. 16 authored Japanese and Spanish syllables, two voices, 100 to 125 BPM, repeated four-note pattern. Eight lead vowel comparisons, same lower PCM, two partial edits and one Extended to Compact switch vs fresh WAVs and states. Four matched blind pairs and embedded audio checked.",
+    "limits": "No listening ratings, general pronunciation, commercial DAW or realtime evidence. C: full, staged on E: against fa4195c5c.",
+    "next": "Measure A4 /mi/ after the rest against continuous /mi/ at the same pitch, duration and singer."
+  },
   "singingUpperNo": {
     "branch": "develop",
     "verifiedSource": "e9e5da934fa888588bd0c9cead449a0cb7c8fcaf",
