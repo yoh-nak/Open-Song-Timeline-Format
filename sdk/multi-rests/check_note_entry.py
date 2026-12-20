@@ -6,7 +6,7 @@ import ostf_sdk as sdk
 from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
-                        stage_chord_change, stage_chord_add)
+                        stage_chord_change, stage_chord_add, stage_chord_delete)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -209,6 +209,46 @@ def check():
     assert wide.undo(wide.after) == full
     assert harmony(wide.after, "n0", semitones=-12, end_tick_exclusive=1920,
                    regroup=[f"bar:{i}" for i in range(6)]).after == full
+    def remove(data, ids, regroup=None):
+        return stage_chord_delete(data, read(data), voice_id="voice", note_ids=ids, regroup=regroup)
+
+    root = sdk.stage_notation_melody(6, [sdk.CoreNotePlacement("root", 1440, 4320, 60)]).copy_bytes()
+    root = sdk.stage_notation_multi_measure_rests(root, [(3, 6)]).copy_bytes()
+    third = add(root, "root", "third", 64)
+    fifth = add(third.after, "third", "fifth", 67)
+    assert third.undo(fifth.undo(fifth.after)) == root
+    assert fifth.redo(third.redo(root)) == fifth.after
+    without_third = erase(fifth.after, voice="voice", key="third")
+    assert erase(without_third.after, voice="voice", key="fifth").after == root
+    partial = remove(fifth.after, ["third", "fifth"])
+    assert partial.after == root == remove(fifth.after, ["fifth", "third"]).after
+    assert partial.undo(root) == fifth.after and partial.redo(fifth.after) == root
+    marked_root = sdk.stage_notation_marks(fifth.after, [("root", "p")], []).copy_bytes()
+    assert remove(marked_root, ["third", "fifth"]).after == sdk.stage_notation_marks(
+        root, [("root", "p")], []).copy_bytes()
+    rejected("DEPENDENT_NOTATION", lambda: remove(marked_root, ["third", "root"]))
+    all_keys = ["root", "third", "fifth"]
+    assert sdk.read_notation_multi_measure_rests(remove(fifth.after, all_keys).after) == ((3, 6),)
+    silent = remove(fifth.after, all_keys, [f"bar:{i}" for i in range(6)])
+    assert sdk.read_notation_multi_measure_rests(silent.after) == ((0, 6),)
+    assert not json.loads(silent.after)["tracks"][0]["clips"][0]["notes"]
+    assert silent.undo(silent.after) == fifth.after
+    two = remove(fourth.after, ["e", "seventh"])
+    assert played_attacks(json.loads(two.after)) == [1440]*2 + [5280]*2 + [13440]
+    assert json.loads(two.after)["tracks"][1] == json.loads(fourth.after)["tracks"][1]
+    upper_silent = remove(saved, ["c", "e", "g"], [f"bar:{i}" for i in range(5)])
+    assert sdk.read_notation_multi_measure_rests(upper_silent.after) == ((1, 5),)
+    assert json.loads(upper_silent.after)["tracks"][1] == json.loads(saved)["tracks"][1]
+    assert upper_silent.undo(upper_silent.after) == saved
+    rejected("OUTSIDE_SELECTION", lambda: remove(fifth.after, all_keys, ["bar:0", "bar:1"]))
+    rejected("DIFFERENT_CHORDS", lambda: remove(saved, ["c", "next"]))
+    rejected("NOTE_NOT_IN_VOICE", lambda: remove(saved, ["e", "bass"]))
+    rejected("DUPLICATE_SELECTION", lambda: remove(saved, ["e", "e"]))
+    rejected("INVALID_SELECTION", lambda: remove(saved, ["e"]))
+    rejected("INVALID_NOTE_ID", lambda: remove(saved, ["e", None]))
+    rejected("STALE_SOURCE", lambda: stage_chord_delete(saved, read(triad), voice_id="voice",
+             note_ids=["c", "e"]))
+    print("Chord deletion: chained entry, surviving ties and dynamic, repeats, regroup and undo passed.")
     print("Add: tied pair, marked note, repeated chord, eight attacks, 16 ties and exact inverse passed.")
     print("Chord: three ties, second voice unchanged, exact regroup and undo. Repeat endpoints passed.")
     print("Change: resize, repitch, tie, regroup, protected boundaries and undo passed.")

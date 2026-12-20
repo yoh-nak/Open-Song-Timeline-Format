@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.7.0-rc.1
+# OSTF multi-rests 0.8.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -7,7 +7,9 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[和音に音を追加する](#add-tone) · 0.7.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。小節線をまたぐレにファ♯を重ねると、両方にタイが付きます。声部と表示先の譜表を引き継ぎ、後ろの長休符を保ちます。実DAWでは未検証です。
+[和音から複数の音を削除する](#delete-tones) · 0.8.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。三和音からミとソを一度に削除しても、ドのタイと強弱記号は残ります。全音を削除して範囲を指定すると、全声部が休む小節を長休符にまとめます。実DAWでは未検証です。
+
+[和音に音を追加する](#add-tone) · 0.7.0-rc.1。公開 Python SDK 1.1.27 の参照例です。小節線をまたぐレにファ♯を重ねると、両方にタイが付きます。声部と表示先の譜表を引き継ぎ、後ろの長休符を保ちます。実DAWでは未検証です。
 
 [和音の移調と音価変更](#chord) · 0.6.0-rc.1。公開 Python SDK 1.1.27 を使う参照例です。上声のミを選んでド・ミ・ソを長2度上げ、小節線を越えて伸ばすと、レ・ファ♯・ラの各音にタイが付きます。下声と後ろの3小節の長休符は保たれます。実DAWでは未検証です。
 
@@ -28,7 +30,9 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Add a chord member](#add-tone) · 0.7.0-rc.1 candidate. In the Python SDK 1.1.27 example, add F♯ to a D crossing the barline. Both pitches have ties on the same display staff and in the same voice. The following grouped rest stays intact. No DAW tested.
+[Delete several chord members](#delete-tones) · 0.8.0-rc.1 candidate. In the Python SDK 1.1.27 example, deleting E and G together preserves the ties and dynamic on C. Delete all members and specify a range to group bars silent in all voices. No DAW tested.
+
+[Add a chord member](#add-tone) · 0.7.0-rc.1. In the Python SDK 1.1.27 example, add F♯ to a D crossing the barline. Both pitches have ties on the same display staff and in the same voice. The following grouped rest stays intact. No DAW tested.
 
 [Transpose and resize a chord](#chord) · 0.6.0-rc.1. In the Python SDK 1.1.27 example, select E to raise C–E–G by two semitones and extend it across a barline. D–F♯–A each get a tie. The lower voice and a three-bar rest remain intact. No DAW tested.
 
@@ -49,7 +53,9 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Añadir una nota al acorde](#add-tone) · Candidato 0.7.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al añadir fa♯ a un re que cruza la barra de compás, ambas notas quedan ligadas en la misma voz y pentagrama. Se conserva el silencio de varios compases que sigue. Sin prueba en una DAW.
+[Eliminar varias notas de un acorde](#delete-tones) · Candidato 0.8.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al borrar mi y sol a la vez se conservan las ligaduras y la dinámica de do. Al borrar todas las notas del acorde, indique un rango para agrupar los compases en silencio en todas las voces. Sin prueba en una DAW.
+
+[Añadir una nota al acorde](#add-tone) · 0.7.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al añadir fa♯ a un re que cruza la barra de compás, ambas notas quedan ligadas en la misma voz y pentagrama. Se conserva el silencio de varios compases que sigue. Sin prueba en una DAW.
 
 [Transportar un acorde y cambiar su duración](#chord) · 0.6.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, seleccione mi para subir do–mi–sol dos semitonos y prolongar el acorde hasta el compás siguiente. Re, fa♯ y la reciben una ligadura cada uno. Se conservan la voz inferior y el silencio de tres compases. Sin prueba en una DAW.
 
@@ -70,7 +76,9 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[向和弦添加音符](#add-tone) · 0.7.0-rc.1 候选版。Python SDK 1.1.27 示例中，给跨小节的 D 加上 F♯，两个音各有一条延音线。新增音沿用原声部及显示谱表，后面的多小节休止符保持不变。尚未在实际 DAW 中测试。
+[同时删除和弦中的多个音](#delete-tones) · 0.8.0-rc.1 候选版。Python SDK 1.1.27 示例中，同时删除 E 和 G 后，C 的延音线和力度记号仍然保留。删除整个和弦并指定范围后，仅合并所有声部都休止的小节。尚未在实际 DAW 中测试。
+
+[向和弦添加音符](#add-tone) · 0.7.0-rc.1。Python SDK 1.1.27 示例中，给跨小节的 D 加上 F♯，两个音各有一条延音线。新增音沿用原声部及显示谱表，后面的多小节休止符保持不变。尚未在实际 DAW 中测试。
 
 [和弦移调与时值调整](#chord) · 0.6.0-rc.1。Python SDK 1.1.27 示例中，选中 E，将 C–E–G 上移两个半音并延长至下一小节。D、F♯、A 各有一条延音线，低声部和后面的三小节休止符保持不变。尚未在实际 DAW 中测试。
 
@@ -427,3 +435,44 @@ CHORD_FULL rejects a ninth note. SDK restrictions on identifiers and rhythm stil
 UNRELATED_CHANGE rejects edits that rewrite unrelated score data.
 The same single-part, origin-zero scope as [note changes](#change) applies.
 The standalone CLI and published SDK exports are unchanged. D6-113 remains a preview.
+
+<a id="delete-tones"></a>
+## Delete selected chord members · 0.8.0-rc.1
+
+**stage_chord_delete(source: bytes, report: dict, *, voice_id: str, note_ids: list[str], regroup: list[str] | None = None) -> RestEdit**
+
+In a score editor, select two to eight Core note IDs with the same onset and end in one voice.
+Selection order is immaterial. All tied fragments of each selected pitch disappear in one undoable edit.
+For one pitch keep using [stage_note_delete](#delete). This [reference example](note_entry.py)
+requires the published Python SDK 1.1.27 and the same one-part, origin-zero score subset as note entry.
+The standalone CLI, SDK exports and published OSTF 6.0.0 remain unchanged.
+
+~~~py
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_chord_delete
+notes = [sdk.CoreNotePlacement(k, 1440, 4320, p) for k, p in zip("ceg", (60, 64, 67))]
+base = sdk.stage_notation_melody(6, notes, allow_chords=True).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(3, 6)]).copy_bytes()
+report = inspect_rests(src, origin_tick=0)
+one = stage_chord_delete(src, report, voice_id="voice", note_ids=["e", "g"])
+assert one.undo(one.after) == src and one.redo(src) == one.after
+silent = stage_chord_delete(src, report, voice_id="voice", note_ids=["c", "e", "g"],
+                            regroup=[f"bar:{i}" for i in range(6)])
+assert sdk.read_notation_multi_measure_rests(silent.after) == ((0, 6),)
+~~~
+
+~~~text
+Bar ID                 0       1       2      3    4    5
+Before               CEG  ~  CEG  ~  CEG    [     3     ]
+Delete E and G         C  ~    C  ~    C    [     3     ]
+Delete all             r       r       r    [     3     ]
+Delete all + regroup [                6                 ]
+~~~
+
+Each row starts from the same score. Pass all touched bars and complete intersecting groups in regroup.
+Omitting it preserves existing rest groups. A sounding lower voice prevents grouping that bar.
+INVALID_SELECTION rejects an invalid list or count. DUPLICATE_SELECTION, INVALID_NOTE_ID,
+NOTE_NOT_IN_VOICE and DIFFERENT_CHORDS reject inconsistent selections. Refresh stale reports (STALE_SOURCE).
+DEPENDENT_NOTATION or UNRELATED_CHANGE stops the entire edit if notation cannot be preserved.
+The [regrouping rules](#delete) still apply, including OUTSIDE_SELECTION and PARTIAL_GROUP.

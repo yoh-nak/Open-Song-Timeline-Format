@@ -14,6 +14,8 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
+[同时删除和弦中的多个音](../../../../sdk/multi-rests/README.md#delete-tones) · 0.8.0-rc.1 候选版。Python SDK 1.1.27 示例中，同时删除 E 和 G 后，C 的延音线和力度记号仍然保留。删除整个和弦并指定范围后，仅合并所有声部都休止的小节。尚未在实际 DAW 中测试。
+
 [向和弦添加音符](../../../../sdk/multi-rests/README.md#add-tone) · [公开预览版 0.7.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.7.0-rc.1)。Python SDK 1.1.27 示例中，给跨小节的 D 加上 F♯，两个音各有一条延音线。新增音沿用原声部及显示谱表，后面的多小节休止符保持不变。尚未在实际 DAW 中测试。
 
 [和弦移调与时值调整](../../../../sdk/multi-rests/README.md#chord) · [公开预览版 0.6.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.6.0-rc.1)。Python SDK 1.1.27 示例中，选中 E，将 C–E–G 上移两个半音并延长至下一小节。D、F♯、A 各有一条延音线，低声部和后面的三小节休止符保持不变。尚未在实际 DAW 中测试。

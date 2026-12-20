@@ -86,47 +86,50 @@ def stage_note_entry(source: bytes, report: dict, *, voice_id: str, note_id: str
 def stage_note_delete(source: bytes, report: dict, *, voice_id: str, note_id: str,
                       regroup: list[str] | None = None) -> RestEdit:
     """Delete one Core attack and its tied notation, optionally regrouping a written range."""
-    require(sdk.SDK_VERSION == "1.1.27", "UNSUPPORTED_SDK")
-    doc, checked = _checked(source, report)
-    require(checked["measures"][0]["startTick"] == 0, "UNSUPPORTED_ORIGIN")
-    sdk.read_notation_multi_measure_rests(source)
-    n = doc["notation"]
-    voices = [v["id"] for v in n["voices"]]
-    require(voice_id in voices, "UNKNOWN_VOICE")
-    require(isinstance(note_id, str) and note_id, "INVALID_NOTE_ID")
-    track = voices.index(voice_id)
-    lines = _lines(doc)
-    matches = [note for note in lines[track] if note.id == note_id]
-    require(len(matches) == 1, "NOTE_NOT_IN_VOICE")
-    note = matches[0]
+    return _delete_selection(source, report, voice_id, [note_id], regroup)
+
+
+def stage_chord_delete(source: bytes, report: dict, *, voice_id: str, note_ids: list[str],
+                       regroup: list[str] | None = None) -> RestEdit:
+    """Delete two or more selected members of one chord in a single edit."""
+    require(isinstance(note_ids, list) and 2 <= len(note_ids) <= 8, "INVALID_SELECTION")
+    return _delete_selection(source, report, voice_id, note_ids, regroup)
+
+
+def _delete_selection(source, report, voice_id, note_ids, regroup):
+    checked, n, lines, track, note = _selected_note(source, report, voice_id, note_ids[0])
+    require(all(isinstance(key, str) and key for key in note_ids), "INVALID_NOTE_ID")
+    selected = set(note_ids)
+    require(len(selected) == len(note_ids), "DUPLICATE_SELECTION")
+    targets = [a for a in lines[track] if a.id in selected]
+    require(len(targets) == len(selected), "NOTE_NOT_IN_VOICE")
+    start, end = note.start_tick, note.end_tick_exclusive
+    require(all((a.start_tick, a.end_tick_exclusive) == (start, end) for a in targets),
+            "DIFFERENT_CHORDS")
     touched = {m["measureId"] for m in checked["measures"]
-               if m["startTick"] < note.end_tick_exclusive and m["endTickExclusive"] > note.start_tick}
-    lines[track].remove(note)
+               if m["startTick"] < end and m["endTickExclusive"] > start}
+    lines[track] = [a for a in lines[track] if a.id not in selected]
     try:
         flat = _rebuild(n, lines, source)
     except sdk.SdkError as exc:
         raise ValueError("DEPENDENT_NOTATION") from exc
 
-    # Compare the full score except the deleted attack, its ties and local rest spelling.
-    # A remaining chord member may lose the chord marker when it becomes a single note.
-    original, updated = json.loads(source), json.loads(flat)
-    original["tracks"][track]["clips"][0]["notes"].remove(
-        dict(id=note.id, start=note.start_tick, duration=note.end_tick_exclusive-note.start_tick,
-             pitch=note.pitch))
+    # Only a sole survivor loses chord membership. Keep all other events and marks.
+    original = _without_targets(source, track, voice_id, {a.id: a.pitch for a in targets},
+                                set(), start, end, deleting=True)
+    updated = json.loads(flat)
     old = original["notation"]
-    removed = {e["id"] for e in old["events"] if e["kind"] == "note" and "grace" not in e
-               and e["voiceId"] == voice_id and e["id"].rsplit(":", 1)[0] == "event:" + note_id}
-    require(removed, "MISSING_WRITTEN_NOTE")
-    old["events"] = [e for e in old["events"] if e["id"] not in removed]
-    old["spans"] = [s for s in old["spans"] if not (
-        s["kind"] == "tie" and s["start"].get("eventId") in removed and s["end"].get("eventId") in removed)]
-    for score in (original, updated):
-        events = score["notation"]["events"]
-        for event in events:
-            if event["voiceId"] == voice_id and event["measureId"] in touched:
-                event.pop("chordGroup", None)
-        score["notation"]["events"] = [e for e in events if not (
-            e["kind"] == "rest" and e["voiceId"] == voice_id and e["measureId"] in touched)]
+    remaining = [a for a in lines[track] if a.start_tick == start]
+    if len(remaining) == 1:
+        for e in old["events"]:
+            if (e["voiceId"] == voice_id and e["kind"] == "note" and "grace" not in e
+                    and e["id"].rsplit(":", 1)[0] == "event:" + remaining[0].id):
+                e.pop("chordGroup", None)
+    if not remaining:
+        for score in (original, updated):
+            events = score["notation"]["events"]
+            score["notation"]["events"] = [e for e in events if not (
+                e["kind"] == "rest" and e["voiceId"] == voice_id and e["measureId"] in touched)]
     require(original == updated, "UNRELATED_CHANGE")
     return _finish(source, flat, touched, regroup)
 
@@ -142,7 +145,7 @@ def _finish(source, flat, touched, regroup):
     return RestEdit(source, flat)
 
 
-def _without_targets(data, track, voice_id, pitches, touched, start, end):
+def _without_targets(data, track, voice_id, pitches, touched, start, end, *, deleting=False):
     """Exclude selected attacks, their own ordinary ties and automatic rests only."""
     doc = json.loads(data)
     notes = doc["tracks"][track]["clips"][0]["notes"]
@@ -163,7 +166,7 @@ def _without_targets(data, track, voice_id, pitches, touched, start, end):
         e["kind"] == "rest" and e["voiceId"] == voice_id and e["measureId"] in touched
         and e["id"].startswith(("rest:", "lower-voice:rest:")))]
     n["spans"] = [s for s in n["spans"] if not (
-        s["kind"] == "tie" and not s["id"].startswith(("split:", "splitd:"))
+        s["kind"] == "tie" and (deleting or not s["id"].startswith(("split:", "splitd:")))
         and s["start"].get("eventId") in fragments
         and fragments[s["start"]["eventId"]] == fragments.get(s["end"].get("eventId")))]
     return doc
