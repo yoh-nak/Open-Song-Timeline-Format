@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · c75d105ae · [Low vowel attack](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. ピッチカーブのない母音の周期別補正、開始位相、音高編集と途中再開を検証。既定音声・仕様・SDK公開APIの変更なし。
+
 2026-12-21 · ed9fe7be1 · [Voicing after s](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 母音立ち上がり、声部単位のシンガー変更、未対応IPA、ピッチ編集と区間再開を検証。既定音声・仕様・SDK公開APIの変更なし。
 
 2026-12-21 · 85ab13e69 · [Brief s join](../examples/sdk/offline-singing/short-lyrics.md#en) offline-singing/0.2 optional example. 子音中のテンポ変化、声部ごとのフレーム丸め、時刻変更と音高変更で異なる再合成範囲を検証。既定音声・仕様・SDK公開APIの変更なし。

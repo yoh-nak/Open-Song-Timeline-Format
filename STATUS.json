@@ -1,4 +1,12 @@
 {
+  "singingSCycle": {
+    "branch": "develop",
+    "verifiedSource": "c75d105ae7399ff8b24cf12da1469393ce1e2355",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-cycle-rise and check_s_cycle.py, optional reference 0.2.",
+    "verified": "Windows Python 3.12.14. MIDI 53-57, two voices. Lower first two nominal periods and 3 ms rises decreased. Waveform repetition lag within one frame at 30-70 ms. Separate 40 synthetic phase cases. Partial vs full and split resumes at 53/57. Prior 55 off PCM and states matched. Ten matched pairs checked.",
+    "limits": "Peaks at 53 and 54 higher than the old envelope by under 1 dB, within untreated peak. No listening ratings, external DAW, language expansion or real-time validation. E staging.",
+    "next": "Measure behavior at the edges of the period window and compare flat and bent pitch curves."
+  },
   "singingSVoicing": {
     "branch": "develop",
     "verifiedSource": "ed9fe7be1c768adc4cb759cd6ea77547acddafa9",

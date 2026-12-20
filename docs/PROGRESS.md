@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · c75d105ae · 低音 /a/ の周期と立ち上がり
+
+[測定表と試聴手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-cycle-rise で音高から求めた周期を使用。MIDI 53〜57の冒頭2区間の差は全て縮小し、57で13.223→10.996 dB。53・54のピークは旧補正より1 dB未満増、未補正時以下。独立した人工位相40条件、53・57の途中再開と全体合成、55の旧版とのオフ時一致を確認。通常合成10組は未聴。C空き不足でEに保存。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_cycle.py NEW_DIR` の周期境界と水平・変化するピッチカーブを比較。
+
 ### 2026-12-21 · develop · ed9fe7be1 · 短い /s/ から /a/ への立ち上がり
 
 [実行手順・測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python 3.12.14。--s-voicing-ease で母音の最初の6 msだけを調整。200 BPMの低声部で境界の差5.329→1.498 dB。6テンポ・二声、extendedへの低声部切り替え、compactの /ɯ/ 不足を確認。3条件の区間再開と半音上げた差分合成が一致。音量を合わせた12組は未評価。C空き不足でEに保存。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_s_voicing.py NEW_DIR` の音高と開始位相を変え、周期ごとの強さを調べる。
