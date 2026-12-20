@@ -1,4 +1,12 @@
 {
+  "onsetHarmonics": {
+    "branch": "develop",
+    "verifiedSource": "29501752f807e6a1225a395d1eff2f31a48d42c5",
+    "scope": "examples/sdk/audio-analysis/onset_harmonics.py, harmonics.json, harmonics.md, test_onset_harmonics.py. Offline onset-harmonics/1 comparison only. No SDK or guide changes.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests passed. Both CLI modes and local links checked. Five calibration and four evaluation recordings. At 50 ms all 232 evaluation pairs preserved, extras 41 to 37. Same six of nine repeated starts matched.",
+    "limits": "Annotation-selected 48–60 s interval. All four removals came from piano 2232. No improvement on evaluation flute. No voice, realtime or DAW validation.",
+    "next": "Trace unmatched repeated starts. Set OSTF_MUSICNET to nine evaluation and calibration pairs and run python -m unittest test_onset_harmonics test_onset_transient in examples/sdk/audio-analysis."
+  },
   "singingPpqPreflight": {
     "branch": "develop",
     "verifiedCommit": "d4764dbcf172dcfd5057cd138d71c9ea934be4b8",

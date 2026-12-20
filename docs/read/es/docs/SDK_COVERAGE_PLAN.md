@@ -1001,6 +1001,8 @@ El ejemplo audio-analysis mide aumentos espectrales sostenidos y sigue coinciden
 
 El ejemplo audio-analysis mide primeras diferencias cerca de picos espectrales y registra inicios breves perdidos y recuperados. La comparación no modifica las guías.
 
+El ejemplo audio-analysis mide variación de frecuencia dominante, armónicos comunes y caídas de nivel. Sigue ataques repetidos sin modificar las guías.
+
 El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.
 
 El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.

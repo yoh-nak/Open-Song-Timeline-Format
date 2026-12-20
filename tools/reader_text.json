@@ -1,4 +1,22 @@
 {
+  "見逃した同音再発音3件を候補選択と時刻推定の段階に分けて調べ、別の区間で再検出を検証する。": {
+    "en": "Trace the three missed repeated starts to candidate selection or timing and test recovery on other passages.",
+    "ja": "見逃した同音再発音3件を候補選択と時刻推定の段階に分けて調べ、別の区間で再検出を検証する。",
+    "es": "Localizar las tres repeticiones omitidas en la selección o temporización y evaluar su recuperación en otros pasajes.",
+    "zh": "从候选选择和时间定位两步追踪漏检的三次同音再发音，并在其他片段验证补检。"
+  },
+  "The audio-analysis example measures dominant peak spread, shared harmonics and level dips around transient candidates. It tracks repeated starts without changing guides.": {
+    "en": "The audio-analysis example measures dominant peak spread, shared harmonics and level dips around transient candidates. It tracks repeated starts without changing guides.",
+    "ja": "audio-analysisの参照例は発音候補前後の主な周波数の幅、共通の倍音と音量の落ち込みを測り、同音再発音を追跡する。編集候補は変更しない。",
+    "es": "El ejemplo audio-analysis mide variación de frecuencia dominante, armónicos comunes y caídas de nivel. Sigue ataques repetidos sin modificar las guías.",
+    "zh": "audio-analysis 示例测量瞬态候选前后的主峰频率变化、共同谐波和音量下降，跟踪同音再发音，不修改编辑建议。"
+  },
+  "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの別録音4本で倍音の連続性を判定し、50 ms以内の一致232件を維持した。同音再発音は9件中6件が一致した。余分な検出は全体で41件から37件に減り、改善はピアノ1録音に限られた。": {
+    "en": "Eight Windows audio-analysis tests passed. On four separate MusicNet takes harmonic continuity preserved 232 matches within 50 ms, including six of nine repeats. Extras fell from 41 to 37 on one piano take alone.",
+    "ja": "audio-analysisの関連試験8件がWindowsで通過した。MusicNetの別録音4本で倍音の連続性を判定し、50 ms以内の一致232件を維持した。同音再発音は9件中6件が一致した。余分な検出は全体で41件から37件に減り、改善はピアノ1録音に限られた。",
+    "es": "Pasaron ocho pruebas de audio-analysis en Windows. En cuatro grabaciones distintas de MusicNet se conservaron 232 coincidencias a 50 ms, incluidas seis de nueve repeticiones. Las detecciones adicionales bajaron de 41 a 37 por una única toma de piano.",
+    "zh": "Windows 上的 8 项 audio-analysis 测试通过。在另外四段 MusicNet 录音中，谐波连续性判定保留了 50 ms 内的 232 个匹配，包括 9 次同音再发音中的 6 次。多检从 41 降至 37，改善仅来自一段钢琴录音。"
+  },
   "Portable DSP rc.5の例f765dce08で44.1/48 kHzのステレオ反復音を6回照合した。48 kHzのWASAPI無音試験では意図した停止3回でキューが空になった。保持した16800フレームを再処理し、反復音のピークを再現した。記録の試験7件が通過。音切れの有無は未検証。": {
     "en": "Portable DSP rc.5 example f765dce08 verified six stereo feedback returns at 44.1/48 kHz. In silent 48 kHz WASAPI, three forced stalls emptied the queue. Replaying 16800 retained frames reproduced the wet peaks. Seven trace tests passed. No audible continuity claim.",
     "ja": "Portable DSP rc.5の例f765dce08で44.1/48 kHzのステレオ反復音を6回照合した。48 kHzのWASAPI無音試験では意図した停止3回でキューが空になった。保持した16800フレームを再処理し、反復音のピークを再現した。記録の試験7件が通過。音切れの有無は未検証。",

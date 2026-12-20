@@ -827,6 +827,8 @@ Windows passed eight audio-analysis tests. At 50 ms on six new MusicNet passages
 
 Eight Windows audio-analysis tests passed. On five separate MusicNet recordings the transient rule recovered 5 of 10 lost matches at 50 ms, including 2 of 6 short starts. Extra detections rose from 52 to 58.
 
+Eight Windows audio-analysis tests passed. On four separate MusicNet takes harmonic continuity preserved 232 matches within 50 ms, including six of nine repeats. Extras fell from 41 to 37 on one piano take alone.
+
 All 16 Windows audio-analysis onset tests passed. On six MusicNet evaluation passages with 433 labels, ranked peaks reduced misses from 148 to 120 at 50 ms but increased extra detections from 91 to 113.
 
 Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.
