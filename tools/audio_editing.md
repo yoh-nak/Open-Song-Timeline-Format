@@ -89,3 +89,44 @@ OSTF Studio · working files inspected with HEAD `dfbdc10371b69e285a838a2dccc104
 - EN　Keep current behavior while testing source/output coordinate round trips on independent fixtures. No playback equivalence or host interoperability is established.
 - ES　Conservar el comportamiento actual y verificar la ida y vuelta de las posiciones con casos independientes. No se ha demostrado equivalencia sonora ni interoperabilidad.
 - ZH　保留现有行为，先用独立样例验证源位置与输出位置的双向转换。尚未证实声音等价或宿主互操作性。
+
+<a id="reselect"></a>
+## Reselect · 区間の再指定 · Cambiar intervalo · 重新选区
+
+[Offline Python CLI](pitch_reselect.py) · [Regression test](test_pitch_reselect.py) · [Session](../sdk/portable-dsp/README.md#pitch-session-v1) · [Takes and offsets](pitch_edge_study.md#offsets)
+
+```sh
+python -B tools/test_pitch_reselect.py takes offsets
+```
+
+```python
+# Run from the repository root with the f2 VocalSet take in takes/.
+import json, subprocess, sys
+
+source = "takes/f2_long_straight_a.wav"
+session = "sdk/portable-dsp/examples/c-api/pitch_session.py"
+receipt = json.loads(subprocess.check_output([
+    sys.executable, "-B", session, "analyze", source, "first.json",
+    json.dumps([[264600, 272328, "mono"]])]))
+updated = json.loads(subprocess.check_output([
+    sys.executable, "-B", "tools/pitch_reselect.py", source, "first.json",
+    receipt["analysisSha256"], json.dumps([[264600, 272548, "mono"]]), "second.json"]))
+print(updated["reused"], updated["measured"])
+```
+
+- JA　保存時の信頼できる解析ハッシュと元WAV全体を照合し、同じ元フレーム区間の測定だけを再利用します。末尾を220フレーム延ばす例では新しい最終窓を測定します。無声音は測定せず、未検出区間は再判定します。解析だけを新規保存し、カーブは新しい範囲と analysisSha256 に合わせて別途作成します。既存ファイルは上書きしません。保存先はハードリンク対応が必要です。
+- EN　Supply a trusted prior analysis digest and the original WAV. Reuse only exact source windows after checking the complete source hash and measurement settings. Moving the end by 220 frames adds a new final window. Skip unvoiced regions and rebuild undetected spans. Write analysis only to a fresh path with hard link support. Create curves separately for the new bounds and analysisSha256.
+- ES　Verificar el resumen de confianza del análisis previo y el WAV completo. Reutilizar solo ventanas idénticas con los mismos parámetros. Al ampliar 220 fotogramas se mide la nueva ventana final. Omitir tramos sordos y recalcular los no detectados. Guardar solo el análisis en una ruta nueva con enlaces físicos. Crear curvas con los nuevos límites y analysisSha256.
+- ZH　核对可信的旧分析摘要和完整原始 WAV。仅复用参数和源帧范围相同的窗口。终点后移 220 帧时测量新的末窗。跳过清音并重新划分未检出段。仅将分析写入支持硬链接的新路径。另按新边界和 analysisSha256 创建曲线。
+
+Windows x64 · Python 3.12.14 · Node 24.22.3 · VocalSet · mono PCM16 · 44100 Hz
+
+| Selections | Reused | Measured | Baseline WAV SHA-256 | Stale curves refused |
+|---|---:|---:|---:|---:|
+| 4 original | 44 | 0 | 12/12 | — |
+| 48 moved | 184 | 360 | 144/144 | 48/48 |
+
+- JA　上の例は11窓を再利用、1窓を測定。Nodeで旧カーブを拒否し、新カーブで基準WAVと一致。16 kHzの合成音で無声音と未検出部分を保持。試聴・実DAW未確認。SDK配布物に変更なし。
+- EN　The example reuses 11 windows and measures one. Node rejected the old curve and matched the baseline WAV with the new curve. A 16 kHz synthetic test preserved unvoiced and undetected samples. No listening, DAW or distribution change.
+- ES　El ejemplo reutiliza 11 ventanas y mide una. Node rechazó la curva anterior y reprodujo el WAV de referencia con la nueva. Una prueba sintética a 16 kHz conservó los tramos sordos y sin detección. Sin escucha, DAW ni cambios en la distribución.
+- ZH　示例复用 11 窗并测量 1 窗。Node 拒绝旧曲线，新曲线结果与基准 WAV 一致。16 kHz 合成音的清音和未检出段保持不变。未试听或验证实际 DAW，发行包不变。

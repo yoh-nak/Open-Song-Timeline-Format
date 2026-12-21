@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[String spacing / 弦楽器の発音間隔 / Intervalos de cuerda / 弦乐起音间隔](string-spacing.md)
+
 [Weak peak ranking / 弱いピークの選別 / Selección de picos débiles / 弱峰筛选](string-ranking.md)
 
 [Repeated string starts / 弦楽器の同音再発音 / Repeticiones de cuerda / 弦乐同音再发音](string-misses.md)

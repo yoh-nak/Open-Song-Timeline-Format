@@ -1,4 +1,19 @@
 {
+  "pitchReselection": {
+    "branch": "develop",
+    "verifiedSource": "8577de77fd12d69b58ea68cf14fb91585368d278",
+    "scope": "tools/pitch_reselect.py and tools/test_pitch_reselect.py. Offline external preview only. No SDK or ABI change.",
+    "verified": "Windows x64 Python 3.12.14. Four VocalSet takes, 52 ranges, 156 exact baseline WAVs, 48 stale curve refusals. Node 24.22.3 reopened one extended selection. No DAW or listening acceptance.",
+    "next": "Compare the changed selections by ear and check exchanges with explicit unvoiced and undetected boundaries."
+  },
+  "onsetStringSpacing": {
+    "branch": "develop",
+    "verifiedSource": "e1fda91abfe372116306493bfae5f162ecc41804",
+    "scope": "examples/sdk/audio-analysis/onset_string_spacing.py, onset_string_ranking.py, string-spacing.md, test_onset_string_spacing.py. Offline onset-string-spacing/1.",
+    "verified": "Windows x64 Python 3.12.14. Eight analysis tests, two catalog tests, generator check, CLI, 18 measured table cells and prior unrestricted scores. With five additions per excerpt a 90 ms gap reduced false positives by 19 at 50 ms but added two at 20 ms versus zero gap.",
+    "limits": "Same 20 excerpts and four recordings. No SDK export, automatic changes, DAW, listening or realtime verification.",
+    "next": "Compare against no additions on separate passages. Run python onset_string_spacing.py MUSICNET_DIR NEW_REPORT.json and set OSTF_SPACING_REPORT to the result for python -m unittest test_onset_string_spacing in examples/sdk/audio-analysis."
+  },
   "portableDspDelayCrossfadeReversal": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "bd13f231e8b46ad2385c87a9fc643f48b67faa55",
@@ -145,10 +160,10 @@
   },
   "sdkCatalogLayout": {
     "branch": "develop",
-    "verifiedSource": "0b21308bad1249b4ff31ee3e302cfab3703594b2",
-    "scope": "sdk/features/README*.md in en, ja, es, zh. Section 1 lists 13 feature descriptions and usage links. Section 2 separates maturity and 17 verification records in five groups.",
-    "verified": "Windows Python 3.12.14. Checked table widths, language selectors, old link retention, local targets, anchors and numeric values in each edition. No SDK behavior, package or host coverage changes. No runtime or device tests.",
-    "next": "Keep usage in #features and update the matching #development record with version, platform, host, observed results, limits and evidence."
+    "verifiedSource": "570c492c720536611b198ca14367be40cc397d19",
+    "scope": "sdk/features/data/*.json owns 34 operation IDs in seven topics. The SDK catalog index links to generated topic pages and standalone compatibility tables. See sdk/features/EDITING.txt.",
+    "verified": "Windows Python 3.12.14. Four languages, 36 pages. Original anchors and link destinations retained. Local links checked. Duplicate ID, history, long field and direct Markdown edit regressions passed. Documentation only. SDK, host and distribution status unchanged. No runtime tests.",
+    "next": "Replace the existing status and evidence by ID. Run python tools/build_feature_catalog.py --write then check without --write and run python tools/test_feature_catalog.py."
   },
   "portableDspDualAutomationSeek": {
     "branch": "codex/portable-dsp-effects",
@@ -499,12 +514,12 @@
   },
   "singingSmfImport": {
     "branch": "develop",
-    "base": "21fb1d195216bc1b9bc5ffc22e32c2e255285e01",
+    "base": "570c492c720536611b198ca14367be40cc397d19",
     "unit": "examples/sdk/singing/import_smf.py",
     "export": "examples/sdk/singing/export_smf.py",
-    "scope": "singing-smf/0.8 reference CLIs, disjoint clips restored with matching export report, distinct channels by order, ID or matched MIDI, fixed or matching source click intervals, 1-4096 events each for meter and tempo, SMF 1 and Core 6.0.0 in both directions",
-    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos and 4096 meters separately, simultaneous changes, 24/12/36 clocks after lyric and pitch edits, channels 3/16 after clip splits, reorder and lyric edits, two clips at 120 and 810 ticks, 115 MIDI, 9 clip report and 55 export rejections plus 3 CLI rejections",
-    "remaining": "No native project adapters, external host or full schema checks. Next evaluate shared channel note collisions. Reclaimed 6442276 bytes of old build objects. C: full, verified on E: working copy. Reclaimed 63605288 bytes from obsolete Git temporary files.",
+    "scope": "singing-smf/0.9 reference CLIs, disjoint clips restored with matching export report, channels by order, ID or matched MIDI, optional sharing with same-pitch checks, fixed or matching source click intervals, 1-4096 events each for meter and tempo, SMF 1 and Core 6.0.0 in both directions",
+    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos and 4096 meters separately, simultaneous changes, 24/12/36 clocks after lyric and pitch edits, channels 3/16 after clip splits, reorder and lyric edits, two clips at 120 and 810 ticks, 115 MIDI, 9 clip report and 59 export rejections plus 5 channel CLI rejections, shared channel 3 at ticks 239/240/241 in both orders",
+    "remaining": "No native project adapters, external host or full schema checks. Next cover note-off velocity. Reclaimed 6442276 bytes of old build objects. Verified on a separate checkout. Reclaimed 63605288 bytes from obsolete Git temporary files.",
     "next": "PYTHONPATH=sdk/python/src python examples/sdk/singing/check_import_smf.py"
   },
   "multiRestPhraseMove14": {
@@ -26308,6 +26323,9 @@
       "check_note_entry.py with SDK 1.1.27: cross-staff release on both visits"
     ],
     "limits": "Windows x64 CPython 3.12.14. One part and fixed visits. No DAW or renderer. No publication.",
-    "next": "python tools/release_units.py multi-rests 0.22.0-rc.1"
+    "verifiedCommit": "51a39301d6f4e776e0ba9c5e94c3debef5add741",
+    "receipt": "docs/releases/receipts/multi-rests-v0.22.0-rc.1.json",
+    "catalog": "Four notation pages and indexes verified. Unrelated extra pitch rows preserved.",
+    "next": "Await separate approval before publication"
   }
 }

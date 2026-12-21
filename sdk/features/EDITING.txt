@@ -1,0 +1,24 @@
+SDK feature catalog · 更新方法
+
+機能を更新する場合は sdk/features/data/ の分野別 JSON で既存の機能 ID を探し、
+en・ja・es・zh の同じ項目を置き換える。README と分野別 Markdown は生成物。
+版や測定のたびに新しい行、段落、日付、履歴を追加しない。
+
+name は操作名、purpose は利用目的、status は現時点の対応版・環境・実測範囲・制限、
+links は使い方と根拠へのリンク。測定の詳細は試験資料、配布ハッシュは受領記録、
+変更の履歴は Git に残す。該当パッケージの FEATURES.tsv も併せて更新する。
+新たに選べる独立した操作だけを tools/build_feature_catalog.py の REGISTER に登録する。
+compatibility*.md は対応表。対応可否が変わる場合のみ該当セルを4言語で更新する。
+
+Edit one existing ID in data/<topic>.json in en, ja, es and zh. Replace status in place.
+Keep name and purpose about the operation. Summarize current coverage in status, including
+version, environment, measured scope and limits. Use links for examples and evidence.
+Keep benchmark detail in test reports, hashes in receipts and history in Git. Update the
+owning FEATURES.tsv when applicable. Only register a new ID for a distinct user operation.
+Update compatibility*.md cells only for changes in support. Do not append test logs.
+
+python tools/build_feature_catalog.py --write
+python tools/build_feature_catalog.py
+python tools/test_feature_catalog.py
+
+status 上限 / Maximum status length: ja, zh 180 · en, es 340.

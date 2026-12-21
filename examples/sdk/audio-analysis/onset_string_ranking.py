@@ -15,8 +15,7 @@ BUDGETS = (1, 3, 5)
 RANKINGS = ("height", "flux", "rebound", "rankSum")
 
 
-def rank(peaks, start):
-    """Rank below-threshold peaks without annotations or changes to kept events."""
+def _pool(peaks, start):
     base, weak = [], []
     left = start + FIRST
     seen = set()
@@ -39,6 +38,12 @@ def rank(peaks, start):
             raise ValueError("Invalid ranking evidence")
         weak.append(dict(frame=frame, position=pos, height=p["relativeHeight"], flux=p["flux"],
                          rebound=dip["after"]/max(dip["minimum"], 1e-6), rankSum=0))
+    return sorted(base), weak
+
+
+def rank(peaks, start):
+    """Rank below-threshold peaks without annotations or changes to kept events."""
+    base, weak = _pool(peaks, start)
     for key in RANKINGS[:-1]:
         for i, item in enumerate(sorted(weak, key=lambda e: (-e[key], e["position"]))):
             item["rankSum"] += i
@@ -46,7 +51,7 @@ def rank(peaks, start):
     for key in RANKINGS:
         sign = 1 if key == "rankSum" else -1
         ordered[key] = sorted(weak, key=lambda e: (sign*e[key], e["position"]))[:max(BUDGETS)]
-    return sorted(base), len(weak), ordered
+    return base, len(weak), ordered
 
 
 def evaluate(take, start, labels, peaks, repeats):

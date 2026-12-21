@@ -202,6 +202,34 @@ def restore_clips(source, raw_report, ppq, tracks, channels):
         track["clips"] = clips
 
 
+def shared_channel_info(tracks, channels):
+    """Use absolute ticks. The caller has checked monophony within each part."""
+    shared = sorted({ch for ch in channels if channels.count(ch) > 1})
+    gates = {}
+    for track, channel in zip(tracks, channels):
+        if channel not in shared:
+            continue
+        for clip in track["clips"]:
+            for note in clip["notes"]:
+                start = int(clip["start"] + note["start"])
+                end = start + int(note["duration"])
+                key = (channel, int(note["pitch"]))
+                gates.setdefault(key, []).append((start, end, track["id"], note["id"]))
+    first = None
+    for (channel, pitch), rows in gates.items():
+        rows.sort()
+        for previous, current in zip(rows, rows[1:]):
+            start, _, track, note = current
+            if previous[2] == track or start > previous[1]:
+                continue
+            if first is None or start < first["at"]:
+                first = dict(at=start, channel=channel + 1, pitch=pitch,
+                             kind="same-tick" if start == previous[1] else "overlap",
+                             tracks=[previous[2], track], notes=[previous[3], note])
+            break
+    return dict(sharedChannels=[ch + 1 for ch in shared], firstChannelConflict=first)
+
+
 def convert(source, extend=False, *, clip_report=None):
     if len(source) > LIMIT:
         raise ValueError("input exceeds 1 MiB")
@@ -245,6 +273,7 @@ def convert(source, extend=False, *, clip_report=None):
                   generated=["title", "IDs", "one concatenated phrase per track"],
                   omitted=["channel routing", "metronome settings in standalone Core"],
                   unavailable=["phonetics", "timbre", "original alignment IDs"])
+    report.update(shared_channel_info(tracks, channels))
     report["clipMode"] = "single" if clip_report is None else "report"
     if clip_report is not None:
         report["clipReportSha256"] = hashlib.sha256(clip_report).hexdigest()

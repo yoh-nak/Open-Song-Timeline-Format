@@ -133,6 +133,39 @@ swapped["lyrics"]["phrases"][0]["text"] = "おa"
 lyric_edit, _ = export(json.dumps(swapped).encode(), channel_source=pair)
 assert convert(lyric_edit)[1]["channelsZeroBased"] == [15, 2]
 assert json.loads(convert(lyric_edit)[0])["lyrics"]["units"][1]["text"] == "お"
+# Same channel, different pitches can sound together. Track A's pitch 60
+# begins at tick 240. Check the exact boundary against a second track.
+shared_high = bytes.fromhex("00 ff0301 41 00 ff0501 75 00 924555 8360 824500 8458 ff2f00")
+safe_pair = duet(part, shared_high)
+safe_core, safe_info = convert(safe_pair)
+assert safe_info["sharedChannels"] == [3] and safe_info["firstChannelConflict"] is None
+assert pair_info["sharedChannels"] == [] and pair_info["firstChannelConflict"] is None
+routed_pair, shared_info = export(pair_core, channel_map={"t1": 3, "t2": 3}, allow_shared_channels=True)
+assert routed_pair == safe_pair and shared_info["sharedChannels"] == [3]
+assert export(safe_core, channel_source=safe_pair, allow_shared_channels=True)[0] == safe_pair
+assert export(safe_core)[0] != safe_pair
+earlier = bytes.fromhex("00 ff0301 42 00 ff0501 75 00 923c55")
+off = bytes.fromhex("823c00")
+gap = earlier + bytes.fromhex("816f") + off + bytes.fromhex("8649 ff2f00")
+touch = earlier + bytes.fromhex("8170") + off + bytes.fromhex("8648 ff2f00")
+overlap = earlier + bytes.fromhex("8171") + off + bytes.fromhex("8647 ff2f00")
+for event, kind in [(gap, None), (touch, "same-tick"), (overlap, "overlap")]:
+    for sequence in [duet(part, event), duet(event, part)]:
+        core, detail = convert(sequence)
+        conflict = detail["firstChannelConflict"]
+        if kind is None:
+            assert conflict is None
+            assert export(core, channel_source=sequence, allow_shared_channels=True)[0] == sequence
+            continue
+        assert (conflict["kind"], conflict["at"], conflict["pitch"], conflict["channel"]) == (kind, 240, 60, 3)
+        assert set(conflict["tracks"]) == {"t1", "t2"}
+        assert export(core)[1]["sharedChannels"] == []
+        try:
+            export(core, channel_source=sequence, allow_shared_channels=True)
+        except ValueError as exc:
+            assert f"channel 3 pitch 60 {kind} at tick 240" in str(exc)
+        else:
+            raise AssertionError("unsafe same-pitch channel reuse")
 shared = duet(part, part)
 channel_errors = [
     (pair_core, dict(channel_map=m)) for m in (
@@ -420,6 +453,17 @@ with tempfile.TemporaryDirectory() as folder:
     manual = Path(folder) / "manual"
     subprocess.run([*route_cmd[:-1], str(manual), "--channel", "t1=1", "--channel", "t2=16"], check=True)
     assert (manual / "voices.mid").read_bytes() == assigned
+    shared_target = Path(folder) / "shared"
+    shared_cmd = [*route_cmd[:-1], str(shared_target), "--channel", "t1=3", "--channel", "t2=3"]
+    assert subprocess.run(shared_cmd, capture_output=True).returncode == 2 and not shared_target.exists()
+    subprocess.run([*shared_cmd, "--allow-shared-channels"], check=True)
+    assert (shared_target / "voices.mid").read_bytes() == duet(shared_high, part)
+    unsafe_target = Path(folder) / "conflict"
+    unsafe_score = Path(folder) / "touch.ostf"
+    unsafe_score.write_bytes(convert(duet(part, touch))[0])
+    refusal = subprocess.run([*route_cmd[:2], str(unsafe_score), str(unsafe_target), "--channel",
+                              "t1=3", "--channel", "t2=3", "--allow-shared-channels"], capture_output=True)
+    assert refusal.returncode == 2 and b"same-tick at tick 240" in refusal.stderr and not unsafe_target.exists()
     split_path = Path(folder) / "split.mid"
     split_path.write_bytes(split_midi)
     layout_path = Path(folder) / "layout.json"
@@ -434,6 +478,7 @@ with tempfile.TemporaryDirectory() as folder:
     restored_duet = Path(folder) / "restored-duet"
     subprocess.run([*route_cmd[:-1], str(restored_duet), "--channels-from", str(duet_path)], check=True)
     assert (restored_duet / "voices.mid").read_bytes() == parts_midi
+print("Shared channel 3: independent bytes, 239/240/241 in both orders, 4 refusals + 2 CLI")
 print("Split channels: 3/16 restored, swapped lyric edit, CLI, 7 stale cases rejected")
 print("Clips: independent bytes, local offsets, rests, CLI, 9 report and 5 export rejections")
 print("Channels: 3/16, reordered, lyric edit, explicit 1/16,", len(channel_errors), "rejections + 3 CLI")

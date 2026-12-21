@@ -1,4 +1,16 @@
 {
+  "別の弦楽器区間で弱いピークを追加しない場合と比較し、候補の追加を見送る条件を検証する。": {
+    "en": "Evaluate when to skip weak peaks entirely by comparing with no additions on separate string passages.",
+    "ja": "別の弦楽器区間で弱いピークを追加しない場合と比較し、候補の追加を見送る条件を検証する。",
+    "es": "Evaluar cuándo omitir picos débiles comparando con la detección sin adiciones en otros fragmentos de cuerda.",
+    "zh": "在其他弦乐片段上与不增加候选的结果比较，检验何时应放弃添加弱峰。"
+  },
+  "The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.": {
+    "en": "The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.",
+    "ja": "audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。",
+    "es": "El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.",
+    "zh": "audio-analysis 示例以三种与已有弦乐起音的最小间隔比较相同数量的弱峰。"
+  },
   "既存の発音候補に近い弱いピークを除くと、同じ追加件数で余分な検出が減るか検証する。": {
     "en": "Test whether excluding weak peaks near retained events reduces false positives at equal addition counts.",
     "ja": "既存の発音候補に近い弱いピークを除くと、同じ追加件数で余分な検出が減るか検証する。",

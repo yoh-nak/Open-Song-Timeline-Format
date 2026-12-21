@@ -1,0 +1,132 @@
+{
+  "pitch": {
+    "en": {
+      "name": "Pitch editing",
+      "purpose": "Retune a measured monophonic phrase with a cents curve while preserving frame count.",
+      "status": "Windows x64, Node 24 + installed C ABI 1 or C++17, 12 exact replays each. Single voiced span, mono 44.1 kHz. External experiment, no DAW or listening checks.",
+      "links": "[C99 edge study](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+    },
+    "ja": {
+      "name": "ピッチ編集",
+      "purpose": "単旋律の測定音高を基にセント単位で音程を変え、元のフレーム数を保ちます。",
+      "status": "Windows x64、Node 24 と導入済み C ABI 1 または C++17 で各12件一致。44.1 kHz モノラルの単一有声区間。SDK外の試作。実DAW・聴感未確認。",
+      "links": "[C99境界試験](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.ja.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+    },
+    "es": {
+      "name": "Edición de tono",
+      "purpose": "Afina una frase monofónica medida con una curva en cents y conserva su duración.",
+      "status": "Windows x64, Node 24 con C ABI 1 instalado o C++17, 12 coincidencias por ruta. Un intervalo sonoro mono de 44,1 kHz. Ensayo externo sin DAW ni escucha.",
+      "links": "[Prueba de bordes C99](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.es.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+    },
+    "zh": {
+      "name": "音高编辑",
+      "purpose": "根据单声部测量值用音分曲线调整音高，保持帧数。",
+      "status": "Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。",
+      "links": "[C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+    }
+  },
+  "audition": {
+    "en": {
+      "name": "A/B",
+      "purpose": "Compare the original phrase with the pitch edit.",
+      "status": "f2 +200 cents, Edge 159 muted, 6 synthetic ratings only.",
+      "links": "[A/B](../../tools/pitch_edge_study.md#edge-listen)"
+    },
+    "ja": {
+      "name": "聴き比べ",
+      "purpose": "原音と音程を変更した音声を比較します。",
+      "status": "f2 ＋200セント、Edge 159で消音再生、模擬回答6件のみ。",
+      "links": "[聴き比べ](../../tools/pitch_edge_study.md#edge-listen)"
+    },
+    "es": {
+      "name": "A/B",
+      "purpose": "Compara el original con la edición de tono.",
+      "status": "f2 +200 cents, Edge 159 sin sonido, 6 respuestas simuladas.",
+      "links": "[A/B](../../tools/pitch_edge_study.md#edge-listen)"
+    },
+    "zh": {
+      "name": "试听对比",
+      "purpose": "比较原声与音高编辑结果。",
+      "status": "f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。",
+      "links": "[试听对比](../../tools/pitch_edge_study.md#edge-listen)"
+    }
+  },
+  "offsets": {
+    "en": {
+      "name": "Offset study",
+      "purpose": "Compare candidate edit boundaries.",
+      "status": "52 overlapping ranges, 156 C99 replays, 14 of 312 ends adjusted. Edge preview muted only.",
+      "links": "[Offset study](../../tools/pitch_edge_study.md#offsets)"
+    },
+    "ja": {
+      "name": "編集位置の比較",
+      "purpose": "編集区間の端をどこに置くか比較します。",
+      "status": "重複を含む52区間、C99で156件再現。312端中14端を調整。Edgeは消音再生のみ。",
+      "links": "[編集位置の比較](../../tools/pitch_edge_study.md#offsets)"
+    },
+    "es": {
+      "name": "Desplazamientos",
+      "purpose": "Compara límites de edición.",
+      "status": "52 intervalos solapados, 156 reproducciones C99, 14 de 312 extremos ajustados. Edge sin sonido.",
+      "links": "[Desplazamientos](../../tools/pitch_edge_study.md#offsets)"
+    },
+    "zh": {
+      "name": "编辑位置对比",
+      "purpose": "比较编辑区间的边界。",
+      "status": "52 个重叠区间，C99 重现 156 项，调整 312 个端点中的 14 个。Edge 仅静音播放。",
+      "links": "[编辑位置对比](../../tools/pitch_edge_study.md#offsets)"
+    }
+  },
+  "smoothing": {
+    "en": {
+      "name": "C99 smoothing",
+      "purpose": "Smooth transitions at edit boundaries.",
+      "status": "156 WAV hashes matched Python, 4 changed, 308 ends unchanged.",
+      "links": "[C99 smoothing](../../tools/pitch_edge_study.md#smooth-native)"
+    },
+    "ja": {
+      "name": "C99平滑化",
+      "purpose": "編集区間と原音の境目を滑らかにします。",
+      "status": "WAV全156件がPythonと一致。4端を調整、308端は不変。",
+      "links": "[C99平滑化](../../tools/pitch_edge_study.md#smooth-native)"
+    },
+    "es": {
+      "name": "Suavizado C99",
+      "purpose": "Suaviza las transiciones en los límites.",
+      "status": "156 WAV coinciden con Python, 4 extremos ajustados y 308 intactos.",
+      "links": "[Suavizado C99](../../tools/pitch_edge_study.md#smooth-native)"
+    },
+    "zh": {
+      "name": "C99 平滑",
+      "purpose": "平滑编辑边界。",
+      "status": "156 个 WAV 与 Python 一致，4 端调整，308 端不变。",
+      "links": "[C99 平滑](../../tools/pitch_edge_study.md#smooth-native)"
+    }
+  },
+  "audio-editing": {
+    "en": {
+      "name": "Audio Editing",
+      "purpose": "Inspect analysis windows before editing audio.",
+      "status": "Python preview, 44 + 12 measurements checked, 12 replays. Warp rendering planned.",
+      "links": "[Audio Editing](../../tools/audio_editing.md#en)"
+    },
+    "ja": {
+      "name": "Audio Editing",
+      "purpose": "音声編集に使う解析区間を確認します。",
+      "status": "Python試作で44窓と12窓を照合、12件再現。ワープ処理は計画段階。",
+      "links": "[Audio Editing](../../tools/audio_editing.md#ja)"
+    },
+    "es": {
+      "name": "Audio Editing",
+      "purpose": "Examina las ventanas de análisis antes de editar.",
+      "status": "Vista previa Python, 44 y 12 mediciones, 12 reproducciones. Renderizado warp previsto.",
+      "links": "[Audio Editing](../../tools/audio_editing.md#es)"
+    },
+    "zh": {
+      "name": "Audio Editing",
+      "purpose": "检查音频编辑所用的分析窗口。",
+      "status": "Python 预览核对44和12个测量窗，重现12次。变速渲染处于规划阶段。",
+      "links": "[Audio Editing](../../tools/audio_editing.md#zh)"
+    }
+  }
+}
