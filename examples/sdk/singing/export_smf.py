@@ -8,7 +8,7 @@ from pathlib import Path
 import struct
 
 from ostf_sdk import SdkError, read_core_lyric_window, validate_core_vocal_references
-from import_smf import END, LIMIT, convert
+from import_smf import END, LIMIT, convert, shared_channel_info
 from preview import vlq
 
 CORE_LIMIT = 32 * LIMIT
@@ -160,7 +160,7 @@ def channel_identity(track):
             end, sorted(notes, key=lambda n: n["start"]))
 
 
-def resolve_channels(tracks, report, channel_map, channel_source):
+def resolve_channels(tracks, report, channel_map, channel_source, allow_shared_channels):
     ids = [track["id"] for track in tracks]
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate track IDs")
@@ -185,13 +185,14 @@ def resolve_channels(tracks, report, channel_map, channel_source):
     values = list(channel_map.values())
     if any(type(n) is not int or not 1 <= n <= 16 for n in values):
         raise ValueError("MIDI channels must be integers from 1 to 16")
-    if len(set(values)) != len(values):
-        raise ValueError("shared channels are unsupported for vocal export")
+    if len(set(values)) != len(values) and allow_shared_channels is not True:
+        raise ValueError("repeated channel assignment requires --allow-shared-channels")
     report["channelMap"] = {key: channel_map[key] for key in ids}
     return [channel_map[key] - 1 for key in ids]
 
 
-def export(source, *, click_source=None, clocks_per_click=None, channel_map=None, channel_source=None):
+def export(source, *, click_source=None, clocks_per_click=None, channel_map=None, channel_source=None,
+           allow_shared_channels=False):
     validate_core_vocal_references(source, CORE_LIMIT)
     score = json.loads(source, parse_float=Decimal)
     timeline, tracks, ppq = score["timeline"], score["tracks"], score["ppq"]
@@ -205,12 +206,18 @@ def export(source, *, click_source=None, clocks_per_click=None, channel_map=None
                            "harmony", "sections", "other score data"])
     data = bytearray(struct.pack(">4sIHHH", b"MThd", 6, 1, len(tracks) + 1, ppq))
     data += conductor(timeline, duration, report, click_source, clocks_per_click)
-    channels = resolve_channels(tracks, report, channel_map, channel_source)
+    channels = resolve_channels(tracks, report, channel_map, channel_source, allow_shared_channels)
     for track, channel in zip(tracks, channels):
         data += vocal(source, track, channel, duration, report)
         if len(data) > LIMIT:
             raise ValueError("SMF exceeds 1 MiB")
     report["midiSha256"] = hashlib.sha256(data).hexdigest()
+    report.update(shared_channel_info(tracks, channels))
+    conflict = report["firstChannelConflict"]
+    if conflict:
+        raise ValueError(f"channel {conflict['channel']} pitch {conflict['pitch']} "
+                         f"{conflict['kind']} at tick {conflict['at']} between "
+                         f"{conflict['tracks'][0]} and {conflict['tracks'][1]}")
     return bytes(data), report
 
 
@@ -236,9 +243,11 @@ def main():
     clicks.add_argument("--clocks-per-click", type=int, help="fixed MIDI clocks per click (1–255, default 24)")
     channels = parser.add_mutually_exclusive_group()
     channels.add_argument("--channel", action="append", metavar="TRACK_ID=N",
-                          help="repeat for every track, with distinct channels 1–16")
+                          help="repeat for every track, channels 1–16, distinct by default")
     channels.add_argument("--channels-from", type=Path, metavar="MIDI",
                           help="restore channels from matching imported tracks by ID")
+    parser.add_argument("--allow-shared-channels", action="store_true",
+                        help="allow separate tracks on one channel if equal pitches never overlap or touch")
     args = parser.parse_args()
     try:
         with args.score.open("rb") as stream:
@@ -252,7 +261,8 @@ def main():
             with args.channels_from.open("rb") as stream:
                 channel_source = stream.read(LIMIT + 1)
         data, report = export(source, click_source=donor, clocks_per_click=args.clocks_per_click,
-                              channel_map=parse_channels(args.channel), channel_source=channel_source)
+                              channel_map=parse_channels(args.channel), channel_source=channel_source,
+                              allow_shared_channels=args.allow_shared_channels)
         args.output.mkdir()
         (args.output / "source.ostf").write_bytes(source)
         (args.output / "voices.mid").write_bytes(data)

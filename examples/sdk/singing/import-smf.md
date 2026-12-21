@@ -11,6 +11,7 @@ python examples/sdk/singing/export_smf.py examples/sdk/singing/voices.ostf expor
 python examples/sdk/singing/import_smf.py export-out/voices.mid import-out --clip-report export-out/report.json
 python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out --clicks-from import-out/source.mid --channels-from import-out/source.mid
 python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --clocks-per-click 36 --channel t1=3 --channel t2=16 --channel t3=1
+python examples/sdk/singing/export_smf.py import-out/candidate.ostf shared-out --channel t1=3 --channel t2=16 --channel t3=3 --allow-shared-channels
 ```
 
 <a id="ja"></a>
@@ -24,7 +25,9 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --
 
 書出では原本 `source.ostf`、`voices.mid`、`report.json` を保存します。各声部に、重ならない複数のクリップを置けます。各クリップに音符が必要です。末尾の休符と指定済みベロシティを保持し、未指定の場合だけ88を使います。`extendMissingLyrics` が真なら再取込に `--extend-missing-lyrics` を付けます。既定ではトラック順にチャンネルを割り当てます。
 
-元のチャンネルに戻すには `--channels-from` で取込元のMIDIを指定します。PPQ、トラックID・名前、音符ID・曲頭からの位置・長さ・音高・ベロシティ、トラック終端が一致すれば、声部の並べ替えや歌詞編集の後も復元できます。音符やトラック名を変更した場合は、全トラックに `--channel ID=番号` を指定してください。番号は1～16で重複できません。
+元のチャンネルに戻すには `--channels-from` で取込元のMIDIを指定します。PPQ、トラックID・名前、音符ID・曲頭からの位置・長さ・音高・ベロシティ、トラック終端が一致すれば、声部の並べ替えや歌詞編集の後も復元できます。音符やトラック名を変更した場合は、全トラックに `--channel ID=番号` を指定してください。番号は1～16です。
+
+複数の声部を同じ音源で鳴らす場合は `--channel` または `--channels-from` と一緒に `--allow-shared-channels` を指定します。同じチャンネルの別声部で同じ音高を使う場合は、前の終了と次の開始を1 Tick以上離してください。取込は衝突を報告し、共有書出は拒否します。別チャンネルへ割り当て直せます。
 
 歌詞付きの単音トラックを声部ごとに分け、編集用のスコア候補を作るPython実行例です。出力先は新規フォルダーを指定します。原本は `source.mid`、候補は `candidate.ostf`、両者のSHA-256、テンポの丸め、チャンネルと省略項目は `report.json` に残ります。音高・位置・長さ・発音時のベロシティを保持します。声部ごとに歌詞を連結し、IDを新しく作ります。発音、声質、元のIDは復元できません。
 
@@ -41,7 +44,9 @@ Both directions accept up to 4096 events per map including tick zero. The meter 
 
 Export saves the original `source.ostf`, `voices.mid` and `report.json`. Each part accepts multiple nonoverlapping clips containing notes. Trailing rests and authored velocities survive. Missing velocities use 88. When `extendMissingLyrics` is true, reimport with `--extend-missing-lyrics`. Channels default to track order.
 
-Use `--channels-from` with the original MIDI after reordering tracks or editing lyrics. Match PPQ, track IDs and names, note IDs, absolute starts, durations, pitches, velocities and track ends. After changing notes or track names, use `--channel ID=N` for every track. Use distinct channels from 1 to 16.
+Use `--channels-from` with the original MIDI after reordering tracks or editing lyrics. Match PPQ, track IDs and names, note IDs, absolute starts, durations, pitches, velocities and track ends. After changing notes or track names, use `--channel ID=N` for every track. Use channels 1–16.
+
+To share a sound across parts, add `--allow-shared-channels` to `--channel` or `--channels-from`. For the same pitch in different tracks on one channel, leave at least one tick between note-off and note-on. Import reports conflicts. Shared export rejects them. Assign separate channels to keep the gates.
 
 This Python example creates an editable score candidate from monophonic vocal tracks. Use a new directory. It contains the original `source.mid`, `candidate.ostf` and `report.json` with both SHA-256 digests, tempo rounding, channels and omissions. Pitch, tick positions, duration and attack velocity survive import. Each track gets one concatenated phrase and new IDs. Pronunciation, timbre and original IDs cannot be recovered.
 
@@ -58,7 +63,9 @@ Ambas direcciones admiten hasta 4096 eventos por mapa, incluido el inicial. En l
 
 La exportación guarda el original `source.ostf`, `voices.mid` y `report.json`. Cada voz admite varios clips con notas sin solapamiento entre clips. Se mantienen los silencios finales y las velocidades de ataque indicadas. Si faltan se usa 88. Si `extendMissingLyrics` es verdadero, reimporte con `--extend-missing-lyrics`. Por defecto, los canales siguen el orden de las pistas.
 
-Use `--channels-from` con el MIDI original tras reordenar las pistas o editar la letra. Deben coincidir los PPQ, ID, nombres y finales de pista, así como los ID, inicios absolutos, duraciones, alturas y velocidades de las notas. Si cambia notas o nombres, indique `--channel ID=N` para cada pista con números distintos del 1 al 16.
+Use `--channels-from` con el MIDI original tras reordenar las pistas o editar la letra. Deben coincidir los PPQ, ID, nombres y finales de pista, así como los ID, inicios absolutos, duraciones, alturas y velocidades de las notas. Si cambia notas o nombres, indique `--channel ID=N` para cada pista con números del 1 al 16.
+
+Para compartir canal, añada `--allow-shared-channels` a `--channel` o `--channels-from`. Deje al menos un tick entre el final y el inicio de notas de igual altura en distintas pistas del mismo canal. La importación informa de conflictos. La exportación compartida los rechaza. Puede asignar canales separados.
 
 Este ejemplo de Python crea una propuesta de partitura con pistas vocales monofónicas. En una carpeta nueva guarda el original `source.mid`, la propuesta `candidate.ostf` y `report.json` con ambos SHA-256, redondeo del tempo, canales y omisiones. Conserva altura, posición, duración y velocidad de ataque. Concatena la letra por pista y crea identificadores nuevos. No recupera pronunciación, timbre ni identificadores originales.
 
@@ -75,7 +82,9 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 
 导出保存原件 `source.ostf`、`voices.mid` 和 `report.json`。每声部支持多个互不重叠且含音符的片段。保留末尾休止和指定力度，未指定时使用 88。若 `extendMissingLyrics` 为真，重新导入时请加上 `--extend-missing-lyrics`。默认按轨道顺序分配通道。
 
-重排轨道或编辑歌词后，可使用 `--channels-from` 指定原始 MIDI。PPQ、轨道 ID、名称和结束位置，以及音符 ID、绝对起点、时长、音高和力度必须一致。修改音符或轨道名称后，请为所有轨道分别指定 `--channel ID=N`，通道编号为 1 至 16，不可重复。
+重排轨道或编辑歌词后，可使用 `--channels-from` 指定原始 MIDI。PPQ、轨道 ID、名称和结束位置，以及音符 ID、绝对起点、时长、音高和力度必须一致。修改音符或轨道名称后，请为所有轨道分别指定 `--channel ID=N`，通道编号为 1 至 16。
+
+要共享通道，请将 `--allow-shared-channels` 与 `--channel` 或 `--channels-from` 一起使用。同一通道不同轨道上的同音高音符，前音结束和后音开始至少相隔 1 Tick。导入会报告冲突，共享导出会拒绝冲突。可改用不同通道。
 
 此 Python 示例将单音歌唱轨转换为可编辑的候选曲谱。在新目录中保存原件 `source.mid`、候选文件 `candidate.ostf` 和记录两份 SHA-256、速度舍入、通道及省略项的 `report.json`。保留音高、位置、时长和起音力度。逐轨拼接歌词并生成新 ID。无法恢复发音、音色和原 ID。
 
@@ -99,12 +108,20 @@ PPQ 480    Clip [start, end)   Note [start, end)   Local onset
 2          [810, 1080)         [840, 960)           30
 ```
 
+```text
+Channel 3 · MIDI 60 · Track B starts at tick 240
+Track A ends    Gap (ticks)    Shared export
+239             +1             OK
+240              0             same-tick
+241             -1             overlap
+```
+
 ### SMF 1 · 1 MiB · PPQ 1–32767
 
 - Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 1–255, 8), either order → 0–4095 additional events of each type, strictly increasing within each type before score end → FF 2F
 - `meterMap[]` · Both reports list `at`, `numerator`, `denominator`. At a shared tick either input order is accepted. Export writes meter first. Nonzero `barOrigin` and `beatGroups` are unsupported.
 - `tracks[].clips[]` · Export lists absolute `start`, `duration` and note count `notes` in chronological order. Import accepts a matching report up to 32 MiB. Use the original report. The MIDI digest checks the file pairing and cannot authenticate edits to the report. Clip names, original IDs and other clip metadata are omitted.
-- `channelMap` · Track ID → 1–16 in both reports. Existing `channelsZeroBased` and `tracks[].channelZeroBased` remain 0–15. Export reports `channelMode` (track-order, explicit, source) and `channelSourceSha256` in source mode. Shared channels can be read but require distinct assignments on export. Click and channel settings are independent.
+- `channelMap` · Track ID → 1–16 in both reports. Existing `channelsZeroBased` and `tracks[].channelZeroBased` remain 0–15. Export reports `channelMode` (track-order, explicit, source) and `channelSourceSha256` in source mode. `sharedChannels` lists shared channels (1–16). `firstChannelConflict` is null or records the earliest conflict with tick, channel, pitch, kind (`same-tick` or `overlap`), tracks and notes. Click and channel settings are independent.
 - `clickMap[]` · `at` (source tick), `clocksPerClick` (MIDI clocks). Export records `clickMode` (default, fixed, source) and `clickSourceSha256` for source mode. The source must pass the vocal SMF importer. Only click intervals are copied.
 - Import · `tempoMap[]` records source tick `at`, `microsecondsPerQuarter`, `elapsedMicroseconds` [numerator, denominator] and `bpmRounded` per event. Top-level rate refers to tick 0 and the rounding flag covers any event. Score duration includes `conductorEndTick`.
 - Export · Core ≤32 MiB, explicit duration, delta ticks < 2²⁸. `tempoMap[]` records `at`, `sourceBpm`, `microsecondsPerQuarter` (nearest integer, ties to even), and `rounded`. Rates outside 60000–16777215 after rounding fail. Only consecutive notes may share a lyric alignment.
