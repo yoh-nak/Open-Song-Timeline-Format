@@ -1,4 +1,13 @@
 {
+  "portableDspDualAutomation": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "03161b8b83a45aab4323457b55a6285ed64107ce",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, 72 simultaneous checks plus subsequent echoes, 36 feedback positions and their next returns, 38 mix positions, 252 redirects, 420 automation, 128 loop and 48 seek positions. PCM24 comparison and 24 tests passed.",
+    "limits": "Independent concurrent 64-frame linear ramps. No output limiter. No DAW or scheduling guarantee. No SDK export or archive change.",
+    "next": "python -B check.py --ping-both ping-both.csv then verify simultaneous control replay after a seek."
+  },
   "savedArrangementSession": {
     "branch": "develop",
     "verifiedCommit": "5dba6b8f3f1979456eecbf6d0f37ca2b08331476",
