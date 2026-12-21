@@ -1,4 +1,13 @@
 {
+  "singingBatchPcm": {
+    "branch": "develop",
+    "verifiedSource": "c30b57f47a74971a409e3fbc452f685ba2364a64",
+    "scope": "examples/sdk/offline-singing/checkpoint_batch.py, check_repeat_fall.py, batch-pcm.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, Repeated descending octaves with 6000 silent frames. 28 selections in four render groups and four mid-rest resumes matched. Final semitone edit reused lead and partially rendered lower voice. Both stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-batch-pcm-example.zip SHA-256 4dc63e5b90b62c119f317aea3a261be99807e684399e19f27bbb3c1ea1075054",
+    "next": "Review repeat-test/compare.html blind and verify separate nonadjacent range groups."
+  },
   "singingSweepFall": {
     "branch": "develop",
     "verifiedSource": "fdd59c0f3b785529d323d44cd9366123041be605",
