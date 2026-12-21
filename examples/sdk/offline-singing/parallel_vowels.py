@@ -10,7 +10,8 @@ import zlib
 from continuous import ANTICIPATE, ONSET_STATE, PROFILES, _friction_seed, coefficients, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False, join_si=False, ease_si=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False, join_si=False, ease_si=False, cycle_si=False):
+    ease_si=ease_si or cycle_si
     join_si=join_si or ease_si
     soft_si=soft_si or join_si
     steady_entry=steady_entry or soft_si
@@ -59,6 +60,8 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
         caps=dict(caps,engineId=f"formants-{singer}-parallel-join-si/1",joinSI=True)
     if ease_si:
         caps=dict(caps,engineId=f"formants-{singer}-parallel-ease-si/1",easeSI=True)
+    if cycle_si:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-cycle-si/1",cycleSI=True)
     return caps
 
 
@@ -136,7 +139,29 @@ def _phrase_entry(audio,origin,body,phones,points,vowels,voice_id,steady=False):
             _steady_attack(audio,start,dry)
 
 
-def _ease_si(samples,start,duration,strength):
+def _si_period(job,event):
+    """Nominal glottal period at the vowel boundary, including the note's cents curve."""
+    frame=event["startFrame"]
+    note=next(n for n in job["notes"] if n["id"]==event["resolvedNoteId"])
+    cents=0.
+    if note["startFrame"]<=frame<note["endFrame"]:
+        for curve in job["pitchCurves"]:
+            if curve["targetNoteId"]!=note["id"]:
+                continue
+            points=curve["points"]
+            index=0
+            while index+1<len(points) and points[index+1]["frame"]<=frame:
+                index+=1
+            p=points[index]
+            cents=p["value"]
+            if curve["interpolation"]=="linear" and index+1<len(points) and frame>p["frame"]:
+                q=points[index+1]
+                cents+=(q["value"]-cents)*(frame-p["frame"])/(q["frame"]-p["frame"])
+            break
+    return 48000/(440*2**((note["midi"]+cents/100-69)/12))
+
+
+def _ease_si(samples,start,duration,strength,period=0):
     """Spread an abrupt first voiced crest without tracking individual cycles."""
     if duration<=2688:
         return
@@ -148,12 +173,19 @@ def _ease_si(samples,start,duration,strength):
     depth=min(6,max(0,excess)*.65)*strength*_smooth((duration-2688)/960)
     if not depth:
         return
+    # Crossfade over roughly 131–152 Hz. Constrain the lift to the first 10 ms.
+    period=min(period,480)
+    low=_smooth((period-315)/52)
     for i in range(24,span):
-        weight=_smooth((i-24)/264)*_smooth((span-1-i)/(span-480))-.8*_smooth((i-24)/52)*_smooth((228-i)/96)
+        release=_smooth((i-24)/264)*_smooth((span-1-i)/(span-480))
+        weight=release-.8*_smooth((i-24)/52)*_smooth((228-i)/96)
+        if low:
+            attack=_smooth((i-24)/72)*_smooth((.68*period-i)/(.35*period))
+            weight+=low*(.16*release-2*attack-weight)
         value=samples[start+i]
         gain=10**(-depth*weight/20)
         if gain>1:
-            gain=1+(gain-1)*(1-abs(value)/32768)
+            gain=1+(gain-1)*(1-abs(value)/32768)**(1+.65*low)
         samples[start+i]=round(value*gain)
 
 
@@ -190,7 +222,8 @@ def _join_si(samples,job,points):
             room=1-abs(value)/32768
             samples[k]=value+round(max(-32767,min(32767,gain*x*w))*room)
         if job["capabilities"].get("easeSI"):
-            _ease_si(samples,onset-origin,event["endFrame"]-onset,strength)
+            period=_si_period(job,event) if job["capabilities"].get("cycleSI") else 0
+            _ease_si(samples,onset-origin,event["endFrame"]-onset,strength,period)
 
 
 def render_balanced(job,caps,vowels):
@@ -266,6 +299,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--cycle-si",action="store_true",help="shape low /si/ attacks by the first pitch period")
     mode.add_argument("--ease-si",action="store_true",help="ease abrupt voiced attacks after joined /si/")
     mode.add_argument("--join-si",action="store_true",help="continue friction across the /si/ boundary")
     mode.add_argument("--soft-si",action="store_true",help="ease high frequencies at the end of IPA /s/ before /i/")
@@ -280,7 +314,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si,join_si=args.join_si,ease_si=args.ease_si)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si,join_si=args.join_si,ease_si=args.ease_si,cycle_si=args.cycle_si)
     job=json.loads(sys.stdin.buffer.read().decode("utf8"))
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")

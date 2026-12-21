@@ -31,11 +31,15 @@ extended WAV                     16.86 →  8.70  10.37 → 6.64   1.57 → 1.52
 
 ## ja
 
+[低音の発音と周期](cycle-si.md#ja)
+
 [従来モード](join-si.md#ja)に比べ、/s/ の直後に /i/ が急に強くなるとき、冒頭を少し持ち上げて最初の山を最大6 dB抑えます。56 ms以下の母音は変更しません。既定動作は維持します。外部プロセスでの音程編集と母音先頭からの再開は両例で全合成と一致。WAVの音程誤差は28地点で最大0.04セントでした。
 
 別途、MIDI 45〜85の41音×2シンガー×子音長と位置の2組をエンジン単体で確認。母音先頭128 ms内の隣り合う同じ長さの窓で実効値の最大上昇を測りました。MIDI 45・46・48の一部では最大約0.38 dB増えました。言語別の聴感、実機DAW、リアルタイム動作は未検証です。
 
 ## en
+
+[Low vowel periods](cycle-si.md#en)
 
 Compared with the [prior mode](join-si.md#en), support the beginning of an abruptly rising /i/ after /s/ and attenuate the first crest by up to 6 dB. Vowels up to 56 ms and defaults are unchanged. Both external pitch edits and vowel seeks matched full renders. Peak pitch error was 0.04 cents at 28 WAV probes.
 
@@ -43,11 +47,15 @@ Separate engine tests covered MIDI 45–85 × two singers × two duration/offset
 
 ## es
 
+[Períodos graves](cycle-si.md#es)
+
 Respecto al [modo anterior](join-si.md#es), se refuerza el inicio de /i/ tras /s/ si sube bruscamente y se atenúa el primer máximo hasta 6 dB. Sin cambios en vocales de hasta 56 ms ni en los valores predeterminados. En ambos ejemplos externos, las ediciones de tono y el inicio desde la vocal coincidieron con la síntesis completa. Error máximo de 0,04 cents en 28 puntos WAV.
 
 Pruebas aisladas con MIDI 45–85 × dos voces × dos pares de duración y posición. Se midió el mayor aumento RMS entre ventanas iguales consecutivas en los primeros 128 ms de la vocal. Algunos casos MIDI 45, 46 y 48 empeoraron hasta unos 0,38 dB. Sin evaluar escucha por idioma, DAW real ni tiempo real.
 
 ## zh
+
+[低音周期](cycle-si.md#zh)
 
 与[原模式](join-si.md#zh)相比，若 /s/ 后的 /i/ 音量骤升，则略微加强开头并将第一个峰值最多衰减6 dB。不改变时长不超过56毫秒的元音和默认行为。两个外部进程示例的音高编辑及从元音开头恢复均与完整合成一致。WAV共28处音高误差最大0.04音分。
 
