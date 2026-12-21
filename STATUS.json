@@ -1,4 +1,18 @@
 {
+  "stagedArrangementReview": {
+    "branch": "develop",
+    "verifiedCommit": "eb03d5be7cdaa7e1655a7808746e232803ac5faf",
+    "scope": "examples/sdk/scoped-generation/staged-review.mjs, staged.py, grouped.mjs. Core 6.0.0, Tools revision 1 staged-arrangement-v1, SDK 1.1.27 checkout reference only.",
+    "environment": "Windows, CPython 3.12.14, Node.js 24.19.0",
+    "checks": [
+      "npm --prefix sdk/typescript run build",
+      "python -m unittest discover -s examples/sdk/scoped-generation -p test_*.py (22 passed including 4 independent staged replay cases)",
+      "Four catalog editions, FEATURES.tsv and new example links checked"
+    ],
+    "evidence": "Two verified selections per case. Matching Python and JS score hashes, event comparisons, one in-memory Apply and byte-exact Undo. New layout, altered progression, simulated provider and bridge regeneration. Stale and invalid handles rejected.",
+    "limits": "Single writer, one undo level, no live AI, audio, DAW, full SDK suite or new distribution.",
+    "next": "Run python examples/sdk/scoped-generation/test_staged_review.py with PYTHONPATH=sdk/python/src, then verify durable host recovery after restart."
+  },
   "scoreHeaderRecognition": {
     "branch": "develop",
     "base": "1c8f40e3d",
