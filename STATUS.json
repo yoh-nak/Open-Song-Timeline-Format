@@ -1,4 +1,13 @@
 {
+  "portableDspDelayTimeSeek": {
+    "branch": "develop",
+    "verifiedCommit": "0cf56d79a68bee3f921c2f82b7f68ff09e05d420",
+    "source": "examples/sdk/effects-host/host.cpp",
+    "dependency": "Portable DSP 2026.12.20-rc.5 installed",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Stereo 44.1/48 kHz, 44 offline seeks across 64-frame output crossfades, PCM and meter history compared with continuous playback. Eight prior trace suites and 26 Python tests passed.",
+    "limits": "Two independent fixed delays, stopped seek with retained input. No continuous delay sweep or DAW deadline claim. Reference host only. Build staged on alternate local disk due to full system disk. Removed 12194816 bytes of duplicate PCM and regenerable binary.",
+    "next": "python -B check.py --ping-time-seek ping-time-seek.csv then exercise reversals during a crossfade."
+  },
   "phraseGridQuantize": {
     "branch": "develop",
     "verifiedSource": "0b73f93aacea9b500426778abf46eba33bdd8746",
