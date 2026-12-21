@@ -72,7 +72,7 @@ Lectura y escritura operan sobre los datos. Importar y exportar conectan flujos 
 | [OSTF Core](../reference/python/archive.md#open_project) | Partitura | Cambios acotados | Lite | Lite | Comprueba la recuperación al expandir Lite. |
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | Partitura y recursos | OSTFP | Guarda con el SDK. La comprobación de C solo informa. |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | Acordes, melodía y secciones. Revisa las omisiones al reducir Core. |
-| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Eventos Core / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#es) | [.mid¹](../../examples/sdk/singing/README.md) | ¹ Ejemplo vocal en Python. Tempo y compás fijos, voces monofónicas. Sin fonética ni timbre. No se ha implementado la conversión directa de SVP, VSQ/VSQX, VPR ni UST/USTX. |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Eventos Core / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#es) | [.mid¹](../../examples/sdk/singing/README.md) | ¹ Ejemplo vocal en Python. Voces monofónicas y compás fijo. Se importan cambios de tempo. La exportación requiere tempo fijo. Sin fonética ni timbre. No se ha implementado la conversión directa de SVP, VSQ/VSQX, VPR ni UST/USTX. |
 | [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | Tempo y repeticiones | — | Core / OSTFP | — | Previsualiza y prepara repeticiones. Ida y vuelta completa sin verificar. |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Ejemplo sin conexión. Comprueba frecuencia y canales por efecto. |
 

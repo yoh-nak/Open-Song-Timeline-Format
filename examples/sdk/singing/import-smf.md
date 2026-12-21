@@ -14,12 +14,16 @@ python examples/sdk/singing/import_smf.py preview-out/voices.mid import-out --ex
 <a id="ja"></a>
 ## 日本語
 
+取込では拍子を固定し、冒頭を含め最大4096件のテンポを扱います。例では「あ」の途中のTick 480で120から80 BPMに変わり、次の「a」はTick 720（875 ms）で始まります。書出と試聴は一定テンポ限定です。
+
 歌詞付きの単音トラックを声部ごとに分け、編集用のスコア候補を作るPython実行例です。出力先は新規フォルダーを指定します。原本は `source.mid`、候補は `candidate.ostf`、両者のSHA-256、テンポの丸め、チャンネルと省略項目は `report.json` に残ります。音高・位置・長さ・発音時のベロシティを保持します。声部ごとに歌詞を連結し、IDを新しく作ります。発音、声質、元のIDは復元できません。
 
 歌詞のない音符は既定で拒否します。前の歌詞を伸ばす意図がある場合だけ `--extend-missing-lyrics` を指定します。冒頭の歌詞は必須です。下の図は独立した試験入力の再読込結果です。歌詞と声部の参照を検査します。一般のMIDIや専用プロジェクトの互換性は未確認です。
 
 <a id="en"></a>
 ## English
+
+Import accepts up to 4096 tempo events including tick zero, with a fixed meter. The tempo falls from 120 to 80 BPM during あ at tick 480. The next lyric a starts at tick 720 (875 ms). Export and preview require constant tempo.
 
 This Python example creates an editable score candidate from monophonic vocal tracks. Use a new directory. It contains the original `source.mid`, `candidate.ostf` and `report.json` with both SHA-256 digests, tempo rounding, channels and omissions. Pitch, tick positions, duration and attack velocity survive import. Each track gets one concatenated phrase and new IDs. Pronunciation, timbre and original IDs cannot be recovered.
 
@@ -28,12 +32,16 @@ Use `--extend-missing-lyrics` only when an unlabelled note continues the previou
 <a id="es"></a>
 ## Español
 
+Se importan hasta 4096 eventos de tempo, incluido el inicial, con compás fijo. Durante あ el tempo baja de 120 a 80 BPM en el tick 480. La siguiente sílaba a comienza en el tick 720 (875 ms). La exportación y la escucha requieren tempo fijo.
+
 Este ejemplo de Python crea una propuesta de partitura con pistas vocales monofónicas. En una carpeta nueva guarda el original `source.mid`, la propuesta `candidate.ostf` y `report.json` con ambos SHA-256, redondeo del tempo, canales y omisiones. Conserva altura, posición, duración y velocidad de ataque. Concatena la letra por pista y crea identificadores nuevos. No recupera pronunciación, timbre ni identificadores originales.
 
 Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba anterior. La primera requiere letra. El diagrama muestra la lectura de la prueba independiente. Se comprueban referencias de letra y voz. No se ha verificado la compatibilidad general con MIDI ni con proyectos nativos.
 
 <a id="zh"></a>
 ## 简体中文
+
+导入支持固定拍号及最多 4096 个速度事件（含起点）。在「あ」持续期间，速度于 Tick 480 从 120 降至 80 BPM。下一个音节「a」从 Tick 720（875 毫秒）开始。导出和试听仍要求固定速度。
 
 此 Python 示例将单音歌唱轨转换为可编辑的候选曲谱。在新目录中保存原件 `source.mid`、候选文件 `candidate.ostf` 和记录两份 SHA-256、速度舍入、通道及省略项的 `report.json`。保留音高、位置、时长和起音力度。逐轨拼接歌词并生成新 ID。无法恢复发音、音色和原 ID。
 
@@ -49,6 +57,7 @@ MIDI 62                          [a · 64 )
 
 ### SMF 1 · 1 MiB · PPQ 1–32767
 
-- Track 0 · Tick 0 · FF 51 (≤1000 BPM) → FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 24, 8) → FF 2F
+- Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 24, 8), either order → 0–4095 FF 51 events at strictly increasing ticks before score end → FF 2F
+- `report.json` · `tempoMap[]` records source tick `at`, `microsecondsPerQuarter`, `elapsedMicroseconds` [numerator, denominator] and `bpmRounded` per event. Top-level rate refers to tick 0 and the rounding flag covers any event. Score duration includes `conductorEndTick`.
 - Tracks 1–8 · FF 03 (UTF-8, tick 0) → (FF 05 UTF-8 + simultaneous 9n → 8n velocity 0) × 1–2048 → FF 2F
 - One channel per track, explicit status bytes, positive gates, no other events. No channel routing or metronome settings in Core. The preview exporter uses velocity 88 and omits trailing silence.

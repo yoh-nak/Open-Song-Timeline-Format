@@ -72,7 +72,7 @@
 | [OSTF Core](../reference/python/archive.md#open_project) | スコア | 指定範囲 | Lite | Lite | Liteに縮小する前に再展開で内容が戻るか確認。 |
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | スコア・素材 | OSTFP | 保存にはSDKを使用。Cの事前確認は可否を報告します。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | コード進行、メロディー、セクション。Coreから縮小するときは省略を確認。 |
-| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/README.md) | ¹ 歌声のPython実行例。一定テンポ・拍子、各声部は単音。発音・声質は対象外。 SVP・VSQ/VSQX・VPR・UST/USTXの直接入出力は未実装です。 |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/README.md) | ¹ 歌声のPython実行例。各声部は単音、拍子は一定。取込はテンポ変更対応、書出は一定テンポ。発音・声質は対象外。 SVP・VSQ/VSQX・VPR・UST/USTXの直接入出力は未実装です。 |
 | [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | テンポ・反復 | — | Core / OSTFP | — | 反復を確認後に候補を作成。楽譜全体の往復は未確認。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | オフライン処理例。レートとチャンネル数は処理ごとに確認。 |
 

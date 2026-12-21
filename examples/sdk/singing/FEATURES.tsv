@@ -1,2 +1,2 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
-singing-smf/0.1	Reference example	import_smf.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Bounded SMF 1 to Core 6.0.0 candidate	check_import_smf.py
+singing-smf/0.2	Reference example	import_smf.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	SMF 1 tempo map to Core 6.0.0 candidate, fixed meter	check_import_smf.py

@@ -52,16 +52,48 @@ class Reader:
         return value
 
 
-def conductor(reader):
-    reader.expect(b"\0\xff\x51\x03")
-    micros = int.from_bytes(reader.take(3), "big")
-    reader.expect(b"\0\xff\x58\x04")
-    numerator, exponent = reader.take(2)
-    reader.expect(b"\x18\x08\0" + END)
-    reader.finish()
-    if micros < 60000 or not 1 <= numerator <= 64 or exponent > 5:
-        raise ValueError("unsupported tempo or meter")
-    return micros, dict(at=0, numerator=numerator, denominator=2**exponent)
+def conductor(reader, ppq):
+    changes, timing = [], []
+    meter = None
+    tick = elapsed = 0
+    while True:
+        delta = reader.vlq()
+        tick += delta
+        reader.expect(b"\xff")
+        kind = reader.take(1)[0]
+        if kind == 47:
+            reader.expect(b"\0")
+            reader.finish()
+            if not changes or meter is None:
+                raise ValueError("tempo and meter required at tick 0")
+            return changes, timing, meter, tick
+        if kind == 88:
+            if tick or meter is not None:
+                raise ValueError("only one meter at tick 0 is supported")
+            reader.expect(b"\x04")
+            numerator, exponent = reader.take(2)
+            reader.expect(b"\x18\x08")
+            if not 1 <= numerator <= 64 or exponent > 5:
+                raise ValueError("unsupported meter")
+            meter = dict(at=0, numerator=numerator, denominator=2**exponent)
+            continue
+        if kind != 81 or len(changes) >= 4096:
+            raise ValueError(f"unsupported conductor event or tempo limit at tick {tick}")
+        if (not changes and tick) or (changes and not delta):
+            raise ValueError("tempo ticks must start at zero and strictly increase")
+        reader.expect(b"\x03")
+        micros = int.from_bytes(reader.take(3), "big")
+        if micros < 60000:
+            raise ValueError(f"unsupported tempo at tick {tick}")
+        if timing:
+            elapsed += delta * timing[-1]["microsecondsPerQuarter"]
+        # Integrate the original MIDI clock before converting any rate to BPM.
+        time = Fraction(elapsed, ppq)
+        bpm = 60000000 / micros
+        changes.append(dict(at=tick, bpm=bpm))
+        timing.append(dict(at=tick, microsecondsPerQuarter=micros,
+                           elapsedMicroseconds=[time.numerator, time.denominator],
+                           bpmRounded=Fraction(str(bpm)) != Fraction(60000000, micros)))
 
 
 def vocal(reader, index, lyrics, extend):
@@ -128,8 +160,7 @@ def convert(source, extend=False):
     count, ppq = struct.unpack(">HH", reader.take(4))
     if not 2 <= count <= 9 or not 1 <= ppq <= 32767:
         raise ValueError("expected PPQ and 1–8 vocal tracks")
-    micros, meter = conductor(reader.chunk())
-    bpm = 60000000 / micros
+    changes, timing, meter, conductor_end = conductor(reader.chunk(), ppq)
     lyrics = {key: [] for key in ("documents", "phrases", "units", "voices", "alignments")}
     tracks, channels = [], []
     for index in range(1, count):
@@ -140,17 +171,21 @@ def convert(source, extend=False):
         tracks.append(track)
         channels.append(channel)
     reader.finish()
-    duration = max(t["clips"][0]["duration"] for t in tracks)
+    duration = max(conductor_end, max(t["clips"][0]["duration"] for t in tracks))
+    if changes[-1]["at"] >= duration:
+        raise ValueError("last tempo must precede the end of the score")
     score = dict(format="OSTF", version="6.0.0", ppq=ppq, song=dict(title="Imported vocals"),
                  timeline=dict(duration=duration, sections=[], meterChanges=[meter],
-                               tempoChanges=[dict(at=0, bpm=bpm)]),
+                               tempoChanges=changes),
                  tracks=tracks, lyrics=lyrics, harmony=dict(chords=[], scales=[]),
                  resources=[], soundSlots=[])
     candidate = json.dumps(score, ensure_ascii=False, indent=2).encode()
     validate_core_vocal_references(candidate, len(candidate))
     report = dict(sourceSha256=hashlib.sha256(source).hexdigest(),
                   candidateSha256=hashlib.sha256(candidate).hexdigest(),
-                  microsecondsPerQuarter=micros, bpmRounded=Fraction(str(bpm)) != Fraction(60000000, micros),
+                  microsecondsPerQuarter=timing[0]["microsecondsPerQuarter"],
+                  bpmRounded=any(t["bpmRounded"] for t in timing), tempoMap=timing,
+                  conductorEndTick=conductor_end,
                   channelsZeroBased=channels, extendMissingLyrics=extend,
                   generated=["title", "IDs", "one concatenated phrase per track"],
                   omitted=["channel routing", "metronome settings"],
