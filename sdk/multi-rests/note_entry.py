@@ -332,6 +332,44 @@ def stage_phrase_move(source: bytes, report: dict, *, voice_id: str, source_star
                         None, moving=True, regroup=regroup)
 
 
+def _complete_attacks(line, left, right):
+    members = {a.id: a for a in line if a.start_tick < right and a.end_tick_exclusive > left}
+    require(members, "EMPTY_SELECTION")
+    require(all(left <= a.start_tick and a.end_tick_exclusive <= right for a in members.values()),
+            "PARTIAL_NOTE")
+    return members
+
+
+def _check_playback_edges(rows, left, right):
+    for row in rows:
+        if left < row["startTick"] < right:
+            require(not {"REPEAT", "VISIT_EDGE", "NAVIGATION"}.intersection(row["cutBefore"]),
+                    "PLAYBACK_BOUNDARY")
+
+
+def stage_phrase_delete(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                        source_end_tick_exclusive: int, regroup: list[str] | None = None) -> RestEdit:
+    """Erase whole attacks in a written range without closing the gap in time."""
+    checked, n, lines, track = _selected_voice(source, report, voice_id)
+    rows = checked["measures"]
+    left, right = source_start_tick, source_end_tick_exclusive
+    require(type(left) is int and type(right) is int
+            and 0 <= left < right <= rows[-1]["endTickExclusive"], "INVALID_TICKS")
+    members = _complete_attacks(lines[track], left, right)
+    _check_playback_edges(rows, left, right)
+    targets = list(members.values())
+    touched = {m["measureId"] for m in rows if any(
+        a.start_tick < m["endTickExclusive"] and a.end_tick_exclusive > m["startTick"] for a in targets)}
+    lines[track] = [a for a in lines[track] if a.id not in members]
+    try:
+        flat = _rebuild(n, lines, source)
+    except sdk.SdkError as exc:
+        raise ValueError("DEPENDENT_NOTATION") from exc
+    require(_without_placements(source, track, voice_id, targets, touched, deleting=True) ==
+            _without_placements(flat, track, voice_id, [], touched), "UNRELATED_CHANGE")
+    return _finish(source, flat, touched, regroup)
+
+
 def _place_range(source, selected, left, right, start_tick, new_ids, *, moving=False, regroup=None):
     checked, n, lines, track = selected
     voice_id = n["voices"][track]["id"]
@@ -341,18 +379,12 @@ def _place_range(source, selected, left, right, start_tick, new_ids, *, moving=F
             and 0 <= left < right <= limit and 0 <= start_tick <= limit - (right-left), "INVALID_TICKS")
     offset = start_tick - left
     end = right + offset
-    members = {a.id: a for a in lines[track] if a.start_tick < right and a.end_tick_exclusive > left}
-    require(members, "EMPTY_SELECTION")
-    require(all(left <= a.start_tick and a.end_tick_exclusive <= right for a in members.values()),
-            "PARTIAL_NOTE")
+    members = _complete_attacks(lines[track], left, right)
     require(not moving or offset != 0, "UNCHANGED_NOTE")
     require(all(a.end_tick_exclusive <= start_tick or end <= a.start_tick
                 for a in lines[track] if not moving or a.id not in members),
             "NOTE_OVERLAP")
-    for row in rows:
-        if min(left, start_tick) < row["startTick"] < max(right, end):
-            require(not {"REPEAT", "VISIT_EDGE", "NAVIGATION"}.intersection(row["cutBefore"]),
-                    "PLAYBACK_BOUNDARY")
+    _check_playback_edges(rows, min(left, start_tick), max(right, end))
     if moving:
         prior = list(members.values())
         lines[track] = [a for a in lines[track] if a.id not in members]

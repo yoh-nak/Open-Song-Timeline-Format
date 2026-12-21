@@ -21,6 +21,7 @@ Versión de desarrollo del 21-12-2026. Busca una tarea musical y comprueba cómo
 |---|---|---|
 | MIDI / OSTF | Consulta notas y eventos MIDI por ticks y conserva los bytes originales del proyecto. | [MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
 | Notación y MusicXML | Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
+| Borrar una frase | Borre un acorde y notas posteriores de una voz sin desplazar los compases ni las demás voces. Puede agrupar los compases vacíos en silencios de varios compases. 0.15.0-rc.1 · Candidato. Una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) |
 | Portable DSP | Ajusta nivel, timbre y espacio mediante bloques o ejemplos WAV. | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
 | Síntesis de canto | Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
 | Edición de tono | Afina una frase monofónica medida con una curva en cents y conserva su duración. | [offline-pitch-v1](../abi/README.es.md#portable_dsp_c_pitch_render) |

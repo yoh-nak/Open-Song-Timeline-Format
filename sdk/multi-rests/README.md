@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.14.0-rc.1
+# OSTF multi-rests 0.15.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[フレーズ削除](#delete-phrase) · 1声部の和音と後続音をまとめて削除し、後続の小節や他声部の位置を保ちます。空いた小節は指定範囲で複小節休符にまとめられます。 0.15.0-rc.1 · 候補。1パート限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [フレーズ移動](#move-phrase) · 0.14.0-rc.1 候補。上声部の和音と次の音を間隔ごと移動します。元の範囲と重なっても音符 ID と下声部を保ち、小節線でタイを付け直します。 (Python SDK 1.1.27, Windows x64 CLI)
 
@@ -42,6 +44,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Delete a phrase](#delete-phrase) · Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Move a phrase](#move-phrase) · 0.14.0-rc.1 candidate. Shift a chord and the following note together, even across their old positions. Keep IDs, spacing and the lower voice. Rebuild ties at barlines. (Python SDK 1.1.27, Windows x64 CLI)
 
 [Copy a phrase](#phrase) · 0.13.0-rc.1 candidate. The Python SDK 1.1.27 example copies a triad and a later note with their leading silence and spacing. The bass stays in place. A note anywhere in the destination voice within the target range blocks the entire edit. No DAW tested.
@@ -77,6 +81,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Borrar una frase](#delete-phrase) · Borre un acorde y notas posteriores de una voz sin desplazar los compases ni las demás voces. Puede agrupar los compases vacíos en silencios de varios compases. 0.15.0-rc.1 · Candidato. Una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Mover una frase](#move-phrase) · Candidato 0.14.0-rc.1. Desplace un acorde y la nota siguiente incluso sobre su posición anterior. Se conservan los identificadores, la separación y la voz inferior. Las ligaduras de prolongación se recalculan en las barras de compás. (Python SDK 1.1.27, Windows x64 CLI)
 
 [Copiar una frase](#phrase) · Candidato 0.13.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada y una nota posterior conservando el silencio inicial y la separación. El bajo se mantiene. Si hay una nota en el intervalo de destino de la misma voz, se rechaza toda la operación. Sin prueba en una DAW.
@@ -111,6 +117,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[删除乐句](#delete-phrase) · 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [移动乐句](#move-phrase) · 0.14.0-rc.1 候选版。一起移动和弦与后续音符，允许与原范围重叠。保留音符 ID、间隔和低声部，跨小节时重新生成延音线。 (Python SDK 1.1.27, Windows x64 CLI)
 
@@ -783,3 +791,48 @@ a zero offset (UNCHANGED_NOTE), empty or clipped selections (EMPTY_SELECTION, PA
 an unselected attack anywhere in the destination voice span (NOTE_OVERLAP), crossing a repeat
 or visit edge (PLAYBACK_BOUNDARY), incomplete regroup coverage (OUTSIDE_SELECTION)
 or unrelated notation changes (UNRELATED_CHANGE). No DAW or renderer was exercised.
+
+<a id="delete-phrase"></a>
+## Delete a phrase · 0.15.0-rc.1
+
+`note_entry.stage_phrase_delete(source: bytes, report: dict, *, voice_id: str, source_start_tick: int, source_end_tick_exclusive: int, regroup: list[str] | None = None) -> RestEdit`
+
+Optional Python reference example. Use the current report for the original bytes.
+Select complete attacks in one voice by integer Source Tick, including the left edge and excluding the right.
+Delete their written fragments and ties together. Omit regroup to leave newly empty measures open.
+To recompute groups, supply contiguous measure IDs covering the affected bars.
+Existing single-note and chord deletion calls stay unchanged. No new SDK export or schema field.
+
+上声部の三和音と次の単音を消すと、第4小節の低音を挟んで休みが二つに分かれます。
+After erasing the upper phrase, the bass in bar 4 separates two groups of rests.
+
+~~~text
+Bar         1   2   3   4   5   6   7   8   9
+Upper      CEG  -   D   -   -   -   -   -   -
+Lower       -   -   -   C   -   -   -   -   -
+Regroup    [ 3 bars ]   C  [     5 bars      ]
+~~~
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_phrase_delete
+notes = [sdk.CoreNotePlacement(k, 480, 960, p) for k, p in zip("ceg", (60, 64, 67))]
+notes.append(sdk.CoreNotePlacement("d", 3840, 4320, 62))
+base = sdk.stage_notation_melody(9, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 7200, 7680, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(4, 9)]).copy_bytes()
+report = inspect_rests(src, origin_tick=0)
+edit = stage_phrase_delete(src, report, voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=4800,
+    regroup=[m["measureId"] for m in report["measures"]])
+assert sdk.read_notation_multi_measure_rests(edit.after) == ((0, 3), (4, 9))
+assert json.loads(edit.after)["tracks"][1] == json.loads(src)["tracks"][1]
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+A stale report (STALE_SOURCE), invalid bounds (INVALID_TICKS), empty selection (EMPTY_SELECTION),
+clipped attack (PARTIAL_NOTE), repeat or visit boundary (PLAYBACK_BOUNDARY), unsupported
+dependent marks (DEPENDENT_NOTATION), unrelated changes (UNRELATED_CHANGE) or insufficient
+regroup coverage (OUTSIDE_SELECTION) abort the edit. See [tests](check_note_entry.py).

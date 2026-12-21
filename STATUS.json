@@ -1,4 +1,22 @@
 {
+  "multiRestPhraseDelete15": {
+    "branch": "develop",
+    "unit": "sdk/multi-rests",
+    "version": "0.15.0-rc.1",
+    "scope": "note_entry.py stage_phrase_delete, D6-113 preview. No SDK export or schema change.",
+    "preflight": {
+      "outputFree": 59428864,
+      "tempFree": 59428864,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check_note_entry.py with published wheel 1.1.27",
+      "check_edits.py",
+      "check.py"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. One part and voice per edit. No DAW or renderer. No publication.",
+    "next": "python tools/release_units.py multi-rests 0.15.0-rc.1"
+  },
   "portableDspDryWet": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "a9e6e4ed085d1daf418c46bc7b5f13f8e40a40f6",

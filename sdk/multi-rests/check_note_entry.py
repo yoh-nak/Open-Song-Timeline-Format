@@ -7,7 +7,8 @@ from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
-                        stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move)
+                        stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move,
+                        stage_phrase_delete)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -517,6 +518,35 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: slide(repeated.after, 7200, 480, 960))
     rejected("STALE_SOURCE", lambda: stage_phrase_move(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800, start_tick=8880))
+    def cut(data, left=0, right=4800, regroup=None, voice="voice"):
+        return stage_phrase_delete(data, read(data), voice_id=voice, source_start_tick=left,
+                                   source_end_tick_exclusive=right, regroup=regroup)
+
+    # Removing a second, tied phrase restores the source, including its display groups.
+    restored = cut(pair_copy.after, 8880, 13680, bars[4:])
+    assert restored.after == phrase
+    assert restored.undo(phrase) == pair_copy.after and restored.redo(pair_copy.after) == phrase
+    cleared = cut(phrase, regroup=bars).after
+    assert sdk.read_notation_multi_measure_rests(cleared) == ((0, 3), (4, 9))
+    assert json.loads(cleared)["tracks"][1] == json.loads(phrase)["tracks"][1]
+    assert not json.loads(cleared)["tracks"][0]["clips"][0]["notes"]
+    assert sdk.read_notation_multi_measure_rests(cut(phrase).after) == ((4, 9),)
+    bass_cut = cut(phrase, 7200, 7680, bars, "lower-voice").after
+    assert json.loads(bass_cut)["tracks"][0] == json.loads(phrase)["tracks"][0]
+    assert sdk.read_notation_multi_measure_rests(bass_cut) == ((3, 9),)
+    single = cut(phrase, 480, 3840).after
+    assert json.loads(single)["tracks"][0]["clips"][0]["notes"] == [dict(id="d", start=3840, duration=480, pitch=62)]
+    rejected("DEPENDENT_NOTATION", lambda: cut(sdk.stage_notation_marks(phrase, [("d", "p")], []).copy_bytes()))
+    rejected("PARTIAL_NOTE", lambda: cut(pair_copy.after, 9600, 13680))
+    rejected("PARTIAL_NOTE", lambda: cut(phrase, 0, 4080))
+    rejected("EMPTY_SELECTION", lambda: cut(phrase, 960, 3840))
+    rejected("INVALID_TICKS", lambda: cut(phrase, False))
+    rejected("INVALID_TICKS", lambda: cut(phrase, 0, 17281))
+    rejected("OUTSIDE_SELECTION", lambda: cut(phrase, regroup=bars[:2]))
+    rejected("PLAYBACK_BOUNDARY", lambda: cut(repeated.after, 0, 7680))
+    rejected("STALE_SOURCE", lambda: stage_phrase_delete(phrase, read(raw), voice_id="voice",
+             source_start_tick=0, source_end_tick_exclusive=4800))
+    print("Phrase delete: four ties, preserved bass, half-open range, regroup and exact restoration passed.")
     print("Phrase move: overlap, stable IDs, four ties, second voice, regroup, inverse and undo passed.")
     print("Phrase copy: relative timing, fresh IDs, independent ties, silent gaps and exact undo passed.")
     print("Copy: original retained, fresh IDs, tied triad, marks, staff, repeat visits and undo passed.")
