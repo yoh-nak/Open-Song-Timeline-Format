@@ -1,4 +1,13 @@
 {
+  "pitchEdgeListening": {
+    "branch": "develop",
+    "verifiedCommit": "01c0194f60c12c6dbce3a0e964e59690f7364e1a",
+    "scope": "Internal tools/pitch_edge_listen.py and .html, pitch-edge-answers/1. Pinned f2/up only. No public SDK, ABI, DSP or release changes.",
+    "evidence": "tools/pitch_edge_study.md#edge-listen",
+    "verified": "Windows x64 Python 3.12.14, three tests and overwrite refusal. Node 24 synthetic UI checks including stale events and duplicate response keys. Edge 159.0.4402.55 headless offline muted at 390 px, twelve plays and six simulated choices exported and verified. No human listening or DAW evidence.",
+    "cleanup": "Browser preflight on E: 259984326656 bytes free, 150000000 estimated. Temporary tree removed with two remaining files (345 bytes). Separate synthetic file removed (236 bytes). Local HTML and key retained.",
+    "next": "After human playback, python -B tools/pitch_edge_listen.py artifacts/pitch-listen-v1/f2_long_straight_a.wav artifacts/pitch-edge-replay-v2/f2-up.json --check artifacts/pitch-edge-listen-v1/key.json <downloaded-answers.json>"
+  },
   "onsetInstruments": {
     "branch": "develop",
     "verifiedSource": "2fb644c13486fbfd9f85cf794ecf564e8799538e",
