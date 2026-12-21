@@ -849,6 +849,8 @@ Five Windows audio-analysis tests passed. On 13 MusicNet piano takes, a 6 dB ris
 
 Ten Windows audio-analysis tests passed. Across 13 MusicNet piano takes estimated attacks raised 20 ms matches from 376 to 420. A 10 ms shift reached 437 but worsened 296 of 688 original pairs. Defaults are unchanged.
 
+Nine Windows audio-analysis tests passed. On 13 separate MusicNet piano passages a 10 ms delay raised 20 ms matches from 403 to 466. At 50 ms two repeat matches were gained and two lost. Defaults are unchanged.
+
 Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.
 
 Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter history in 497 silent WASAPI packets at 48 kHz. No DSP packet overrun. The 30 ms queue was empty once after a 33.05 ms service gap. The forced control measured 134.36 ms. Cause and lost frames remain unknown.

@@ -1,4 +1,22 @@
 {
+  "ピアノの発音候補がすでに遅れている場合を、補正前の波形のエネルギーから判別できるか検証する。": {
+    "en": "Test whether pre-onset energy can flag already late piano candidates before shifting them.",
+    "ja": "ピアノの発音候補がすでに遅れている場合を、補正前の波形のエネルギーから判別できるか検証する。",
+    "es": "Comprobar si la energía previa al ataque permite identificar candidatos de piano ya tardíos antes de desplazarlos.",
+    "zh": "检验能否在偏移前通过起音前的能量识别已经偏晚的钢琴候选。"
+  },
+  "The audio-analysis example tracks gained, lost and reassigned matches after shifting piano detections, including repeated starts.": {
+    "en": "The audio-analysis example tracks gained, lost and reassigned matches after shifting piano detections, including repeated starts.",
+    "ja": "audio-analysisの参照例でピアノの発音時刻の補正に伴う一致の増減と対応の変更を同音再発音も含めて追跡する。",
+    "es": "El ejemplo audio-analysis sigue aciertos ganados, perdidos y reasignados al desplazar los ataques de piano, incluidas las repeticiones.",
+    "zh": "audio-analysis 示例跟踪钢琴起音偏移后的新增、丢失及重新分配的匹配，包括同音再发音。"
+  },
+  "audio-analysisの関連試験9件がWindowsで通過した。MusicNetのピアノ13録音の別区間で10 ms遅らせると20 ms以内の一致は403件から466件に増えた。50 ms以内の同音再発音は2件を拾い、別の2件を失った。既定の処理は維持した。": {
+    "en": "Nine Windows audio-analysis tests passed. On 13 separate MusicNet piano passages a 10 ms delay raised 20 ms matches from 403 to 466. At 50 ms two repeat matches were gained and two lost. Defaults are unchanged.",
+    "ja": "audio-analysisの関連試験9件がWindowsで通過した。MusicNetのピアノ13録音の別区間で10 ms遅らせると20 ms以内の一致は403件から466件に増えた。50 ms以内の同音再発音は2件を拾い、別の2件を失った。既定の処理は維持した。",
+    "es": "Pasaron nueve pruebas de audio-analysis en Windows. En 13 pasajes distintos de piano de MusicNet un retraso de 10 ms elevó los aciertos a 20 ms de 403 a 466. A 50 ms se ganaron dos repeticiones y se perdieron dos. Se mantienen los valores predeterminados.",
+    "zh": "Windows 上的 9 项 audio-analysis 测试通过。在 13 段 MusicNet 钢琴录音的不同区间中，延后 10 ms 使 20 ms 内的匹配从 403 增至 466。50 ms 内的同音再发音新增和丢失各两次匹配。默认处理不变。"
+  },
   "Portable DSP rc.5の例accc1008bでPing Pong Delayの入力ゲインを折り返し前後で連続変更。44.1/48 kHzで自動変更420地点と従来128地点が一致。20件通過。": {
     "en": "Portable DSP rc.5 host accc1008b carried input gain ramps across ping-pong loop wraps. At 44.1/48 kHz 420 automated positions and 128 earlier positions matched. Twenty tests passed.",
     "ja": "Portable DSP rc.5の例accc1008bでPing Pong Delayの入力ゲインを折り返し前後で連続変更。44.1/48 kHzで自動変更420地点と従来128地点が一致。20件通過。",

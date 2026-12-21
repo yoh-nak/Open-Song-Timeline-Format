@@ -1,4 +1,12 @@
 {
+  "onsetShift": {
+    "branch": "develop",
+    "verifiedSource": "d5cf520e991c4d0127d4df64c33b4e8d6b40177c",
+    "scope": "examples/sdk/audio-analysis/onset_shift.py, onset_attack.py, shift.md, test_onset_shift.py. Offline onset-shift/1 only.",
+    "verified": "Windows x64 Python 3.12.14. Nine tests passed including new and previous 13-passage replays. CLI and links checked. On 874 candidates a 441-frame delay changed 20 ms matches from 403 to 466. At 50 ms repeats gained two and lost two.",
+    "limits": "Disjoint passages from the same takes. No SDK change, voice, listening, DAW or realtime verification.",
+    "next": "Test energy before late detections. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_shift test_onset_attack in examples/sdk/audio-analysis."
+  },
   "pitchEdgeReplay": {
     "branch": "develop",
     "verifiedCommit": "58ac54237e550621350f6c5e04a63839f467c5bc",
