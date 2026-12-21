@@ -1,4 +1,13 @@
 {
+  "studioIntegrationReport": {
+    "branch": "develop",
+    "verifiedSource": "43b1e9e9512994314a2475f07b752c4b591e8f23",
+    "scope": "docs/STUDIO_INTEGRATION*.md and sdk/features/README*.md section 7. Informative application report only.",
+    "studioMain": "ae6476f2a04c92701912068b6607ea4a75af04df",
+    "studioLocal": "87b637c83ce4f78d70f940496534361d1e202200",
+    "verified": "Windows Python 3.12.14. Four editions, 34 operations each, totals, navigation, local evidence lines and public Studio source comparisons. No new runtime or device tests.",
+    "next": "Compare the next Studio source revision against the 34 named operations before changing statuses."
+  },
   "macPluginBundles": {
     "branch": "develop",
     "verifiedCommit": "36d2e5f01091344da981789276270dd6834e2eda",

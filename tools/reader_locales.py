@@ -15,6 +15,7 @@ GUIDES = Path("docs/guides")
 READERS = Path("docs/read")
 HISTORY = Path("docs/PROGRESS.md")
 SIBLING_EDITIONS = {
+    Path("docs/STUDIO_INTEGRATION.md"),
     Path("sdk/features/README.md"),
     Path("sdk/abi/README.md"),
     Path("docs/OVERVIEW.md"),

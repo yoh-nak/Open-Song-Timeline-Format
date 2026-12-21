@@ -8,6 +8,7 @@
 - [Propuesta de Music Generation Engine](../../MUSIC_GENERATION_ENGINE.es.md)
 - [Cómo encajan las piezas de OSTF](../../OVERVIEW.es.md)
 - [Especificaciones de Open Song Timeline Format](docs/SPECIFICATION.md)
+- [Integración del SDK en OSTF Studio](../../STUDIO_INTEGRATION.es.md)
 - [Referencia de la ABI de C del SDK de OSTF](../../../sdk/abi/README.es.md)
 - [Catálogo de funciones y compatibilidad del SDK](../../../sdk/features/README.es.md)
 - [Referencia ilustrada de la API de OSTF](../../../sdk/reference/README.es.md)

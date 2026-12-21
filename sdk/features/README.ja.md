@@ -109,14 +109,14 @@
 <a id="integration"></a>
 ## 7. 統合・検証状況一覧
 
-各欄は確認した経路または試験へのリンクです。参照ホストでの成功はその接続に限ります。Studio統合は全項目で未確認です。アプリのビルド、再現手順、実測結果がそろった場合に統合済みと判定します。
+[Studioの操作別結合状況](../../docs/STUDIO_INTEGRATION.ja.md) · Studio欄から公開mainとローカル開発版の接続経路を確認できます。参照ホストの試験結果はそのホストに限ります。
 
 | 対象 | 単体 | C ABI | 外部アプリ・参照ホスト | Studio |
 |---|---|---|---|---|
-| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | — |
-| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 外部楽譜ソフトの書出結果とMIDI再生順を照合 | — |
-| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | — |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) | — |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | — |
-| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | — |
-| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | — |
+| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [SDK接続](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) |
+| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 外部楽譜ソフトの書出結果とMIDI再生順を照合 | [独自・開発版でSDK接続](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) |
+| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [開発版でオフライン接続](../../docs/STUDIO_INTEGRATION.ja.md#dsp) |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) | [Studio独自](../../docs/STUDIO_INTEGRATION.ja.md#pitch) |
+| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | [未確認](../../docs/STUDIO_INTEGRATION.ja.md#separation) |
+| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Studio独自](../../docs/STUDIO_INTEGRATION.ja.md#singing) |
+| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3接続](../../docs/STUDIO_INTEGRATION.ja.md#tools) |

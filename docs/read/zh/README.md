@@ -8,6 +8,7 @@
 - [Music Generation Engine 设计提案](../../MUSIC_GENERATION_ENGINE.zh.md)
 - [认识 OSTF 的整体结构](../../OVERVIEW.zh.md)
 - [Open Song Timeline Format 规范导读](docs/SPECIFICATION.md)
+- [OSTF Studio 与 SDK 集成状态及判定标准](../../STUDIO_INTEGRATION.zh.md)
 - [OSTF SDK C ABI 参考](../../../sdk/abi/README.zh.md)
 - [SDK 功能目录与支持情况](../../../sdk/features/README.zh.md)
 - [OSTF SDK 图解 API 参考](../../../sdk/reference/README.zh.md)

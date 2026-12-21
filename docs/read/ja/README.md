@@ -8,6 +8,7 @@
 - [Music Generation Engine 設計案](../../MUSIC_GENERATION_ENGINE.ja.md)
 - [OSTFの全体像](../../OVERVIEW.ja.md)
 - [Open Song Timeline Format 規格案内](docs/SPECIFICATION.md)
+- [OSTF StudioとSDKの結合状況・判定基準](../../STUDIO_INTEGRATION.ja.md)
 - [OSTF SDK C ABIリファレンス](../../../sdk/abi/README.ja.md)
 - [SDK機能カタログと対応状況](../../../sdk/features/README.ja.md)
 - [OSTF SDK 図解APIリファレンス](../../../sdk/reference/README.ja.md)
