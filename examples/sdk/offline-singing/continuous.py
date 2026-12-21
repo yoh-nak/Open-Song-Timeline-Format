@@ -5527,6 +5527,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # at the boundary. Keep the gate and pitch trajectory unchanged.
         light_out = repeat_out and following["id"] in light_ids
         light_in = repeat_in and event["id"] in light_ids
+        # For brief light articulations both sides use the same duration
+        # saved by briefReattack. Preserve the central vowel and timing.
+        light_fall = .42
+        light_lift = 0.
+        if caps.get("briefLight"):
+            light_fall -= .11*_ease((.100*RATE-out_room)/(.040*RATE))
+            light_lift = .11*_ease((.100*RATE-in_room)/(.040*RATE))
         fall_repeat = out_room*24//100
         rise_repeat = in_room*32//100
         # Measure the dry vowel after glottal normalization. Keep phrase
@@ -6712,10 +6719,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if hold_in and frame < start+rise_frames:
                 sample *= (1-rise_depth) + rise_depth*_ease((frame-start)/rise_frames)
             if repeat_out and frame >= stop-fall_repeat:
-                sample *= 1 - (.42 if light_out else .66)*_ease((frame-stop+fall_repeat)/fall_repeat)
+                sample *= 1 - (light_fall if light_out else .66)*_ease((frame-stop+fall_repeat)/fall_repeat)
             if repeat_in and frame < start+rise_repeat:
                 progress = _ease((frame-start)/rise_repeat)
-                sample *= (.58 + .42*progress) if light_in else (.34 + .66*progress)
+                sample *= (.58 + light_lift + (.42-light_lift)*progress) if light_in else (.34 + .66*progress)
             if rest_taper and frame >= swell_end-rest_taper:
                 # Taper residual filter energy inside the gate, never into the rest.
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
@@ -7695,6 +7702,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
+    parser.add_argument("--brief-light", action="store_true",
+                        help="ease selected light reattacks on close vowels shorter than 100 ms")
     parser.add_argument("--light-reattack", action="append", default=[], metavar="EVENT_ID",
                         help="use a shallower dip at a selected --reattack event")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
@@ -8517,6 +8526,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.brief_light and not (args.brief_reattack and args.light_reattack):
+        parser.error("--brief-light requires --brief-reattack and --light-reattack")
     if not set(args.light_reattack).issubset(args.reattack):
         parser.error("--light-reattack requires the same EVENT_ID in --reattack")
     if args.reattack_core and not args.brief_reattack:
@@ -9144,6 +9155,8 @@ if __name__ == "__main__":
     if args.reattack_core:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore6/1",
                     reattackCore=True, reattackVowelCore=True, shortFallLanding=True)
+    if args.brief_light:
+        caps = dict(caps, engineId=caps["engineId"]+"-brieflight/1", briefLight=True)
     if args.brief_reattack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/1"))
