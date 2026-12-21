@@ -11,7 +11,7 @@ from check_held_vibrato_ramp import (source, POLICY, COMPACT, EXTENDED, CONNECTE
 from check_full_tap_slide import arrival
 
 
-def save(root,name,cmd,wide,*,middle=79,reuse=None):
+def save(root,name,cmd,wide,*,middle=79,reuse=None,level=False):
     data=json.loads(source(816,60))
     notes=data["tracks"][0]["clips"][0]["notes"]
     for note,pitch in zip(notes,(66,middle,66),strict=True):
@@ -25,6 +25,8 @@ def save(root,name,cmd,wide,*,middle=79,reuse=None):
     times=[840,960,1200,1488,1776]
     row["timing"].update(sourceTicks=times,ticks=times)
     flags=CONNECTED+["--held-vibrato-ramp"]+(["--wide-held-slide"] if wide else [])
+    if level:
+        flags.append("--held-slide-level")
     run(raw,root/name,EXTENDED+CONNECTED,routes={"voice.lead":cmd+flags},
         strict=True,mix=True,ipa_choices=encode(policy),reuse=reuse)
 

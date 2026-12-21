@@ -2941,7 +2941,7 @@ def _balance_carry(audio, end, length):
             struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
 
 
-def _smooth_rise(audio, end, length, strength):
+def _smooth_rise(audio, end, length, strength, *, support=False):
     """Ease residual short peaks and dips without flattening the overall crescendo."""
     ms = RATE//1000
     if length < 32*ms or strength <= 0:
@@ -2959,15 +2959,26 @@ def _smooth_rise(audio, end, length, strength):
     levels = [level(i) for i in range(steps+1)]
     if min(levels) < 40:
         return
-    ceiling = min(1., 20*math.log10(32767/max(map(abs, x))))
+    ceiling = min(4. if support else 1., 20*math.log10(32767/max(map(abs, x))))
+    if support and ceiling <= 0:
+        return
     gains = []
     for i, value in enumerate(levels):
         trend = levels[0]+(levels[-1]-levels[0])*i/steps
-        gains.append(max(-1., min(ceiling, trend-value)))
+        if support:
+            # Leave minor ripple and level peaks alone. Do not chase individual
+            # cycles as the fundamental moves across the vowel resonances.
+            gains.append(max(0., min(ceiling, trend-value-.75)))
+        else:
+            gains.append(max(-1., min(ceiling, trend-value)))
+    if support:
+        gains = [sum(gains[max(0,i-3):i+4])/7 for i in range(steps+1)]
     for i in range(width//2, length-width//2):
         t = (i-width//2)*steps/(length-width)
         k = int(t)
         gain = gains[k]+(gains[k+1]-gains[k])*(t-k)
+        if support:
+            gain *= _ease(min(t,steps-t)/4)
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
@@ -6620,6 +6631,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _apply_lift(audio, stop-origin-rise, rise, gain_db, True)
             # Store inactive lifts as positive zero in every mode.
             history[lift_index] = gain_db or 0.
+        if (caps.get("heldSlideLevel") and glide and abs(interval)>600
+                and following and following["id"] in wide_ids and curve is None
+                and following["resolvedNoteId"] not in curves):
+            strength = _ease((abs(interval)-600)/600)*_ease((glide-.032*RATE)/(.016*RATE))
+            _smooth_rise(audio, stop-origin, glide, strength, support=True)
         if tune_out and caps.get("carryBalance"):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
@@ -7351,6 +7367,8 @@ if __name__ == "__main__":
                         help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--held-slide-level", action="store_true",
+                        help="support level dips during wide held vowel slides")
     parser.add_argument("--wide-held-slide", action="store_true",
                         help="connect unscored held vowels up to 18 semitones")
     parser.add_argument("--held-vibrato-ramp", action="store_true",
@@ -8042,6 +8060,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
         parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
+    if args.held_slide_level and not args.wide_held_slide:
+        parser.error("--held-slide-level requires --wide-held-slide")
     if args.wide_held_slide and not args.held_vibrato_ramp:
         parser.error("--wide-held-slide requires --held-vibrato-ramp")
     if args.held_vibrato_ramp and not args.vibrato_join:
@@ -8672,6 +8692,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
+    if args.held_slide_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldslidelevel/1",
+                    heldSlideLevel=True)
     if args.wide_held_slide:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-wideheldslide/1",
                     wideHeldSlide=True)
