@@ -50,7 +50,7 @@ Bloque procesa un flujo por partes. Comprueba los plazos de tiempo real en el an
 | Procesador | Canales | Ruta | Resultado y límite |
 |---|---|---|---|
 | [Gain / Clip / tanh](../abi/README.es.md#portable_dsp_c_process_gain) | Float32 × N | Bloque | Modifica muestras directamente. La ganancia fija no recorta por sí sola. |
-| [Gain ramp / Delay](../abi/README.es.md#portable_dsp_c_delay_create) | N | Bloque | Suaviza volumen o retrasa fotogramas fijos. Conserva el historial. |
+| [Gain ramp / Delay](../abi/README.es.md#portable_dsp_c_delay_create) | N | Bloque | Suaviza volumen o retrasa fotogramas fijos. Conserva el historial. [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · rc.5 · Ejemplo estéreo sin conexión en Windows x64 a 44,1/48 kHz. Dry/Wet conserva la realimentación. Sin garantía de plazos en DAW. |
 | [LPF / Biquad / FIR](../abi/README.es.md#portable_dsp_c_biquad_create) | N | Bloque | Moldea el timbre. Prepara coeficientes de estante, rechazo o paso de banda. |
 | [Compressor](../abi/README.es.md#portable_dsp_c_compressor_process_sidechain) | N + M/S | Bloque | Ganancia vinculada. El bombo externo puede atenuar el bajo. |
 | [Limiter](../abi/README.es.md#portable_dsp_c_sample_peak_limiter_drain) | N | Bloque | Limita picos de muestra. Compensa la anticipación y recupera la cola. |

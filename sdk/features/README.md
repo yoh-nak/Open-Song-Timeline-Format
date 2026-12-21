@@ -50,7 +50,7 @@ Block means a prepared processing path for a stream. Check callback deadlines on
 | Processor | Channels | Path | Result and limit |
 |---|---|---|---|
 | [Gain / Clip / tanh](../abi/README.md#portable_dsp_c_process_gain) | Float32 × N | Block | Scale or distort samples in place. Fixed gain does not clip automatically. |
-| [Gain ramp / Delay](../abi/README.md#portable_dsp_c_delay_create) | N | Block | Smooth volume changes or delay by fixed frames. Retain history across blocks. |
+| [Gain ramp / Delay](../abi/README.md#portable_dsp_c_delay_create) | N | Block | Smooth volume changes or delay by fixed frames. Retain history across blocks. [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · rc.5 · Offline stereo example on Windows x64, 44.1/48 kHz. Dry/Wet ramps preserve feedback. No DAW timing guarantee. |
 | [LPF / Biquad / FIR](../abi/README.md#portable_dsp_c_biquad_create) | N | Block | Shape tone. Prepare coefficients before processing. Shelf, notch and band-pass designs are available. |
 | [Compressor](../abi/README.md#portable_dsp_c_compressor_process_sidechain) | N + M/S | Block | Link gain across channels. A separate detector can duck bass on kick hits. |
 | [Limiter](../abi/README.md#portable_dsp_c_sample_peak_limiter_drain) | N | Block | Limit sample peaks. Compensate lookahead latency and drain the tail. |

@@ -7,18 +7,22 @@ import sys
 import wave
 
 
-def main(exe, folder, ping=False, loop=False, automate=False, redirect=False):
+MODES = {
+    "": ("--listen", ("dry", "single", "feedback")),
+    "--ping": ("--listen-ping", ("dry", "feedback", "ping-pong")),
+    "--mix": ("--listen-mix", ("dry", "fixed", "automated")),
+    **{"--"+mode: ("--listen-"+mode, ("dry", "reset", "carry"))
+       for mode in ("loop", "automation", "redirect")},
+}
+
+
+def main(exe, folder, option=""):
+    mode, names = MODES[option]
     audio = array("f")
-    mode = "--listen-loop" if loop else "--listen-ping" if ping else "--listen"
-    if automate or redirect:
-        mode = "--listen-redirect" if redirect else "--listen-automation"
     audio.frombytes(subprocess.check_output([str(exe.resolve()), mode]))
     if len(audio) != 3*2*48000*5:
         raise ValueError("Unexpected five-second stereo render length")
     folder.mkdir()
-    names = ("dry", "feedback", "ping-pong") if ping else ("dry", "single", "feedback")
-    if loop or automate or redirect:
-        names = ("dry", "reset", "carry")
     for mode, name in enumerate(names):
         samples = audio[mode*480000:(mode+1)*480000]
         data = b"".join(round(x*8388608).to_bytes(3, "little", signed=True) for x in samples)
@@ -28,7 +32,7 @@ def main(exe, folder, ping=False, loop=False, automate=False, redirect=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] not in ("--ping", "--loop", "--automation", "--redirect")):
-        raise SystemExit("Usage: python listen.py HOST_EXE NEW_FOLDER [--ping|--loop|--automation|--redirect]")
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] == ["--ping"], sys.argv[3:] == ["--loop"],
-         sys.argv[3:] == ["--automation"], sys.argv[3:] == ["--redirect"])
+    option = sys.argv[3] if len(sys.argv) == 4 else ""
+    if len(sys.argv) not in (3, 4) or option not in MODES:
+        raise SystemExit("Usage: python listen.py HOST_EXE NEW_FOLDER [--ping|--loop|--automation|--redirect|--mix]")
+    main(Path(sys.argv[1]), Path(sys.argv[2]), option)

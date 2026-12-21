@@ -45,6 +45,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 --redirect の carry.wav と --automation の carry.wav を1.125秒から聴き比べます。新しい試聴例では2周目以降、折り返しでフェードを中断し、直前のゲイン0.625から2048フレームで1に戻します。反復音は前の入力レベルを保ちます。--ping-redirect のオフライン試験は折り返しから0、1、31フレーム後に64フレームの下降を中断し、16フレームで1に戻します。イベント位置が最初の1ステップです。4周分の左右の音とメーター履歴を照合し、最後に4周期の余韻を収録します。
 
+--mix は同じ演奏から原音 dry.wav、50%固定の fixed.wav、Dry/Wet を変える automated.wav を作ります。1秒で右に鳴る原音と、1.125秒で左に返る音を聴き比べてください。2秒の音は原音が消え、2.125秒に反復音が返ります。混合比は直線的に64フレームかけて変更し、原音だけの区間も内部への入力と50%のフィードバックを維持します。--ping-mix は別の検査信号を使い、固定64フレームと1～1025フレームの可変分割で、出力とメーター履歴を照合します。オフラインの実装例です。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -85,6 +87,8 @@ Compare reset.wav and carry.wav just after 1, 2 and 3 seconds. Four passes of a 
 With --automation, listen for the first note on pass two at 25% amplitude while the previous echo continues. dry.wav includes input gain. reset.wav clears only the delay at each wrap and carry.wav preserves it. Restore unity at each midpoint. Start an 8192-frame fade to 0.25 with 4096 frames left. The --ping-automation test uses 32 frames on each side of the wrap, starting on the event frame. Each echo retains its original input gain.
 
 Compare carry.wav from --redirect and --automation at 1.125 s. From pass two the new audition interrupts the fade at each wrap and rises from the previous gain of 0.625 to unity in 2048 frames. Echoes keep their original input levels. The offline --ping-redirect test interrupts a 64-frame fade at offsets 0, 1 and 31 from the wrap. A 16-frame rise takes its first step on the event frame. Check stereo audio and meter history across four passes plus four delay periods of tail.
+
+--mix renders dry.wav, fixed.wav at 50% wet and automated.wav from one performance. Listen for the right note at 1 s returning on the left at 1.125 s. The direct note at 2 s is muted but its echo arrives at 2.125 s. Linear mix ramps last 64 frames. Input and 50% feedback continue while dry. --ping-mix uses separate test signals and compares output and meter history for fixed 64-frame and variable 1–1025-frame blocks. Offline example only.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -127,6 +131,8 @@ Con --automation la primera nota de la segunda vuelta suena al 25 % mientras con
 
 Compare carry.wav de --redirect y --automation desde 1,125 s. A partir de la segunda vuelta, el nuevo ejemplo interrumpe la bajada en el límite y vuelve de 0,625 a 1 en 2048 cuadros. Los ecos conservan su nivel original. --ping-redirect interrumpe una bajada de 64 cuadros a 0, 1 y 31 cuadros del límite. La subida de 16 cuadros empieza en el evento. Se comparan estéreo e historial durante cuatro vueltas y cuatro periodos de cola sin conexión.
 
+--mix genera dry.wav, fixed.wav con 50 % de efecto y automated.wav. La nota derecha de 1 s vuelve a la izquierda a 1,125 s. La señal directa de 2 s se silencia pero vuelve a 2,125 s. La mezcla cambia linealmente en 64 cuadros. La entrada y la realimentación del 50 % siguen activas incluso en seco. --ping-mix usa otras señales para comparar audio e historial con bloques fijos de 64 cuadros y variables de 1 a 1025. Solo sin conexión.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -167,6 +173,15 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 使用 --automation 试听第二遍的首音，振幅降至 25%，上一遍的回声继续。dry.wav 已应用输入增益，reset.wav 仅在折返时清空延迟，carry.wav 保留历史。每遍中点恢复增益 1，在末尾前 4096 帧开始用 8192 帧降至 0.25。--ping-automation 测试在折返前后各用 32 帧，从事件帧开始变化。回声保留原输入增益。
 
 从 1.125 秒开始比较 --redirect 与 --automation 的 carry.wav。新示例从第二遍开始在折返处中断渐弱，从前一帧的增益 0.625 用 2048 帧恢复到 1，已有回声保留原输入电平。--ping-redirect 离线测试在折返后第 0、1、31 帧中断 64 帧渐弱，从事件帧开始用 16 帧恢复到 1。核对四遍立体声音频和表头历史，末尾保留四个延迟周期。
+
+--mix 使用同一演奏生成原声 dry.wav、固定 50% 湿声的 fixed.wav 和自动混合的 automated.wav。第 1 秒的右声道原声在 1.125 秒从左侧返回。第 2 秒的原声静音，但回声在 2.125 秒出现。混合比例在 64 帧内线性变化。纯干声时仍保持输入与 50% 反馈。--ping-mix 另用测试信号，以固定 64 帧和可变 1 至 1025 帧核对输出和表头历史。仅离线示例。
+
+[ping-mix.csv](ping-mix.csv) · 44.1/48 kHz · 19 positions × 2 rates
+
+    output = (1 - wet) × dry + wet × delayed
+    send   = dry + 0.5 × delayed
+    48 kHz · frame      0     47999     53999     54031    143999
+    wet                50%       0%       50%      100%       50%
 
 [ping-redirect.csv](ping-redirect.csv) · 44.1/48 kHz · 2 channels × 3 offsets × 3 wraps × 7 positions × 2 rates
 
@@ -373,5 +388,9 @@ python -B listen.py ./host.exe automated-listen --automation
 python -B check.py --ping-redirect new-ping-redirect.csv
 python -B check.py --ping-redirect ping-redirect.csv
 python -B listen.py ./host.exe redirect-listen --redirect
+./host.exe --ping-mix > new-ping-mix.csv
+python -B check.py --ping-mix new-ping-mix.csv
+python -B check.py --ping-mix ping-mix.csv
+python -B listen.py ./host.exe mix-listen --mix
 python -B test_check.py
 ```

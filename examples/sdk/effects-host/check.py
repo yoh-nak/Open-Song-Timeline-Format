@@ -286,6 +286,36 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
+def check_ping_mix(rows):
+    """Sum alternating taps using the mix at output, never at the input onset."""
+    if len(rows) != 38:
+        raise ValueError("Incomplete mix schedule")
+    for i, row in enumerate(rows):
+        hz = (44100, 48000)[i//19]
+        lag = (hz+4)//8
+        start = hz+lag-32
+        at = (hz-65, hz-64, hz-33, hz-1, hz, start-1, start, start+31,
+              start+32, start+63, start+64, hz+2*lag, 2*hz, 2*hz+lag,
+              3*hz-65, 3*hz-64, 3*hz-33, 3*hz-1, 3*hz)[i%19]
+        if (int(row["hz"]), int(row["at"])) != (hz, at):
+            raise ValueError("Unexpected mix position")
+        def ramp(first):
+            return min(1., max(0., (at-first+1)/64))
+        wet = .5 - .5*ramp(hz-64) + ramp(start) - .5*ramp(3*hz-64)
+        def source(frame):
+            return (.25 if frame < hz else .5 if frame == hz else 0.,
+                    -.125 if frame >= 2*hz else 0.)
+        levels = [(1-wet)*x for x in source(at)]
+        for tap, onset in enumerate(range(at-lag, -1, -lag), 1):
+            for ch, x in enumerate(source(onset)):
+                levels[ch ^ (tap%2)] += wet*x*.5**(tap-1)
+        for key, value in zip(("wet", "in_left", "in_right", "left", "right"),
+                              (wet, *source(at), *levels)):
+            if not math.isclose(float(row[key]), value, rel_tol=0, abs_tol=5e-8):
+                raise ValueError(f"Wrong {key} at row {i+1}")
+    return len(rows)
+
+
 def check_ping_redirect(rows):
     """Reconstruct gain frame by frame, then sum taps at their original levels."""
     if len(rows) != 252:
@@ -413,6 +443,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-mix":
+        print(check_ping_mix(read_trace(sys.argv[2])), "mix positions verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-redirect":
         print(check_ping_redirect(read_trace(sys.argv[2])), "redirect positions verified")
         sys.exit(0)
