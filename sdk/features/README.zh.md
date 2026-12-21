@@ -103,7 +103,7 @@
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内置合成示例 | 无需 |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | Node.js + Python | 可信外部进程，按声部提供引擎。 | 取决于引擎 |
-| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立 CPU 库。引导模式需要音符区间及频率。 | 无需 |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立 CPU 库。引导模式需要音符区间及频率。 Windows x64，已安装的 rc.3 和 Python 3.12.14。对一名歌手的四次录音进行[36 项测试](../../tools/separation_attacks.md)。前 40 毫秒的人声有效值下降 2.18–10.33 dB。未测试快速演唱。 | 无需 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 单独构建，C 调用方需启用 C ABI。 | 无需 |
 | [Tools](../../examples/sdk/tool-session/README.md) | 宿主与适配器 | 需要兼容模块、宿主授权及协商操作。 | 取决于插件 |
 

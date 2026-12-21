@@ -103,7 +103,7 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Internal synthesis example | None |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | Node.js + Python | Trusted worker per voice. Supply the chosen engine. | Engine dependent |
-| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Separate CPU library. Guided mode needs note spans and Hz. | None |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Separate CPU library. Guided mode needs note spans and Hz. Windows x64, installed rc.3 and Python 3.12.14. [36 recording starts](../../tools/separation_attacks.md) from four takes of one singer. First 40 ms RMS loss 2.18–10.33 dB. Rapid singing untested. | None |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | Build separately. Enable C ABI for C consumers. | None |
 | [Tools](../../examples/sdk/tool-session/README.md) | Host + adapter | Compatible module, host permission and negotiated operations. | Plug-in dependent |
 

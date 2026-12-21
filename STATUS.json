@@ -1233,7 +1233,8 @@
     "scope": "Optional partial-consensus/3 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/short.json",
     "checks": "False corrections 16 to 0 on 64 synthetic cases. 16 solo offsets corrected. Both tracks matched isolated renders across six consecutive notes at 44.1 and 48 kHz. Prior 48 singing cases unchanged.",
-    "next": "Measure short recorded attacks and rapid singing. No DAW or other OS tested."
+    "recordingStarts": "tools/separation_attacks.json, tools/check_separation_attacks.py --check. Windows x64 installed rc.3, four MIT takes of one singer, 36 conditions. First 40 ms voice RMS loss 2.180 to 10.326 dB. Five corrections reduced target error, backing leakage increased by up to 0.760 dB.",
+    "next": "Compare shorter pitch-comb context near note boundaries against both leakage directions. Rapid singing, DAW and other OS untested here."
   },
   "competingGuideRefinement": {
     "version": "2026.12.21-rc.2",

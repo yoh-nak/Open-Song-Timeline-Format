@@ -103,7 +103,7 @@
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内蔵合成の実行例 | 不要 |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | Node.js + Python | 信頼できる外部ワーカー。声部ごとの処理エンジンを用意します。 | エンジン次第 |
-| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立したCPUライブラリ。音高指定時は区間と周波数が必要です。 | 不要 |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立したCPUライブラリ。音高指定時は区間と周波数が必要です。 Windows x64、インストール済みrc.3とPython 3.12.14で、歌手1人の4テイクを[36条件で測定](../../tools/separation_attacks.md)。冒頭40ミリ秒の声の実効値は2.18〜10.33 dB低下。高速歌唱は未検証です。 | 不要 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 別途ビルド。Cから使う場合はC ABIを有効化。 | 不要 |
 | [Tools](../../examples/sdk/tool-session/README.md) | ホスト＋アダプター | 対応モジュール、ホストの許可、合意した操作が必要です。 | プラグイン次第 |
 
