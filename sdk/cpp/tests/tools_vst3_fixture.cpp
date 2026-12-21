@@ -247,8 +247,13 @@ private:
 };
 }
 
+#ifdef __APPLE__
+extern "C" SMTG_EXPORT_SYMBOL bool bundleEntry(void* bundle) { return bundle != nullptr; }
+extern "C" SMTG_EXPORT_SYMBOL bool bundleExit() { return true; }
+#else
 extern "C" SMTG_EXPORT_SYMBOL bool InitDll() { return true; }
 extern "C" SMTG_EXPORT_SYMBOL bool ExitDll() { return true; }
+#endif
 extern "C" SMTG_EXPORT_SYMBOL IPluginFactory* PLUGIN_API GetPluginFactory() {
     static Factory factory;
     factory.addRef();

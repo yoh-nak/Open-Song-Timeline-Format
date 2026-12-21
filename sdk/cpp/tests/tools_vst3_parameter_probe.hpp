@@ -4,7 +4,9 @@
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "../../portable-dsp/examples/common/gain_session.hpp"
+#ifdef _WIN32
 #include "../../portable-dsp/examples/common/windows_process_observation.hpp"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -197,6 +199,7 @@ inline const char* check(IComponent& component) {
     });
 }
 
+#ifdef _WIN32
 struct SidechainProcessObservation {
     portable_dsp_example::HeapObservation heap;
     portable_dsp_example::IoObservation io;
@@ -490,6 +493,8 @@ inline const char* checkPaddedSidechain(IComponent& component, bool allowDuplica
         return "non-silent detector padding was not refused without changing output";
     return nullptr;
 }
+
+#endif
 
 // The dedicated fixture stores its processor's exact normalized gain in V3AP state.
 inline std::optional<ParamValue> automationGain(const std::string& state) {

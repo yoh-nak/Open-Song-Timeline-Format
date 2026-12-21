@@ -1,0 +1,50 @@
+name: macOS plug-in bundles
+on:
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/mac-plugins.yml'
+      - 'sdk/cpp/tests/**'
+      - 'sdk/cpp/include/ostf/tools_vst3_draft.hpp'
+      - 'sdk/portable-dsp/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac-plugins:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: free-audio/clap
+          ref: 29ffcc273be7c7c651f6c9953b99e69700e2387a
+          path: clap-sdk
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: steinbergmedia/vst3_pluginterfaces
+          ref: 4f547e8e102b47de4a8b8aaf343c73b700786372
+          path: vst3-headers/pluginterfaces
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and sign local reference bundles
+        run: |
+          work="$RUNNER_TEMP/mac-plugins"
+          uname -m
+          cmake -S sdk/portable-dsp -B "$work/core" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DPORTABLE_DSP_BUILD_C_API=ON
+          cmake --build "$work/core" --parallel 3
+          cmake --install "$work/core" --prefix "$work/install"
+          cmake -S sdk/cpp/tests/macos -B "$work/test" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+            -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include" \
+            -DVST3_SDK_ROOT="$GITHUB_WORKSPACE/vst3-headers"
+          cmake --build "$work/test" --parallel 3 --target mac_plugins
+      - name: Discover, edit, undo and restore in a new process
+        run: ctest --test-dir "$RUNNER_TEMP/mac-plugins/test" -R '^mac_plugins$' --no-tests=error -V

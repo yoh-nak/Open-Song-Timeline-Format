@@ -298,8 +298,13 @@ private:
 
 } // namespace
 
+#ifdef __APPLE__
+extern "C" SMTG_EXPORT_SYMBOL bool bundleEntry(void* bundle) { return bundle != nullptr; }
+extern "C" SMTG_EXPORT_SYMBOL bool bundleExit() { return true; }
+#else
 extern "C" SMTG_EXPORT_SYMBOL bool InitDll() { return true; }
 extern "C" SMTG_EXPORT_SYMBOL bool ExitDll() { return true; }
+#endif
 extern "C" SMTG_EXPORT_SYMBOL Steinberg::IPluginFactory* PLUGIN_API GetPluginFactory() {
     static portable_dsp_vst3::FixtureFactory<Component> factory(instrument_id, instrument_name, PlugType::kInstrumentSynth);
     factory.addRef();

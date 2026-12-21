@@ -4185,7 +4185,14 @@ int main(int argc, char** argv) {
     if (!library) return 2;
     const auto* entry = reinterpret_cast<const clap_plugin_entry_t*>(GetProcAddress(library, "clap_entry"));
 #else
-    const auto library = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
+    std::filesystem::path executable(argv[1]);
+#ifdef __APPLE__
+    // Keep the bundle path for clap_entry.init; dlopen needs the inner Mach-O.
+    if (std::filesystem::is_directory(executable)) {
+        executable = executable / "Contents" / "MacOS" / executable.stem();
+    }
+#endif
+    const auto library = dlopen(executable.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (!library) return 2;
     const auto* entry = static_cast<const clap_plugin_entry_t*>(dlsym(library, "clap_entry"));
 #endif
