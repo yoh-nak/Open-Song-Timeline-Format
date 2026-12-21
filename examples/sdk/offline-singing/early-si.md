@@ -33,11 +33,15 @@ turn        mean          max          worse
 
 ## ja
 
+[位相差](residual-si.md#ja)
+
 [25 msの例](turn-si.md#ja)の折り返しを12.5 msに早める。prior は周期を重ねる前、linear は従来の線形補間、tracked は4点ラグランジュ補間。母音の外に点が必要なら線形に戻す。指定音程の補間はすべて折れ線のまま。正弦波の試験は補間単体の精度を示す。早い折り返しの linear と tracked の差は16ビットで最大6と小さい。
 
 スペイン語 /si/ の二声で配役を交換し、各条件16音を測定。15 ms幅の自己相関は頂点の前後を含むため、表の差から瞬間音程の精度は判断できない。部分と全体のPCMは一致。共通コードのオフライン例で、自然さ、一般の言語対応、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Phase](residual-si.md#en)
 
 Move the [25 ms turn](turn-si.md#en) to 12.5 ms. Compare prior (before cycle blending), linear (previous interpolation) and tracked (four-point Lagrange, linear at vowel boundaries). Score segments remain linear. The sine test isolates interpolation. The early linear and tracked mixes differ by at most six signed 16-bit units.
 
@@ -45,11 +49,15 @@ Two swapped Spanish /si/ parts give 16 notes per condition. The 15 ms autocorrel
 
 ## es
 
+[Fase](residual-si.md#es)
+
 El [giro de 25 ms](turn-si.md#es) pasa a 12,5 ms. Compare prior (antes de mezclar ciclos), linear (interpolación previa) y tracked (Lagrange de cuatro puntos, lineal en los límites de la vocal). Los segmentos de tono siguen siendo lineales. La prueba sinusoidal aísla la interpolación. Las mezclas tempranas linear y tracked difieren como máximo en seis unidades de 16 bits.
 
 Se midieron 16 notas por condición con dos voces intercambiadas en /si/ español. La autocorrelación de 15 ms incluye ambos lados del giro y no mide el tono instantáneo. El PCM parcial coincidió con el completo. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[相位差](residual-si.md#zh)
 
 将[25 ms 转折](turn-si.md#zh)提前到 12.5 ms。prior 为叠加周期之前，linear 使用原线性插值，tracked 使用四点拉格朗日插值，元音边界处回退到线性插值。音高曲线仍为分段线性。正弦波单独测试插值精度。提前转折时 linear 与 tracked 的 16 位采样差值最大为 6。
 
