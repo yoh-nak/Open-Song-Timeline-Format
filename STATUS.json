@@ -1072,13 +1072,15 @@
   "shortGuideRefinement": {
     "version": "2026.12.21-rc.3",
     "branch": "develop",
-    "state": "verified-awaiting-owner-approval",
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3",
+    "publicChecks": "Anonymous ZIP, installed host, 48 singing cases, 64 short mixtures, 16 solo controls and both sequences reproduced. Additional interval probe retained 64 correct guides.",
     "verifiedCommit": "b582d608318d91318e401219b467e62b4a2e1954",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.21-rc.3.json",
     "scope": "Optional partial-consensus/3 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/short.json",
     "checks": "False corrections 16 to 0 on 64 synthetic cases. 16 solo offsets corrected. Both tracks matched isolated renders across six consecutive notes at 44.1 and 48 kHz. Prior 48 singing cases unchanged.",
-    "next": "Measure other intervals and short recorded attacks. No DAW or other OS tested."
+    "next": "Measure short recorded attacks and rapid singing. No DAW or other OS tested."
   },
   "competingGuideRefinement": {
     "version": "2026.12.21-rc.2",

@@ -5,7 +5,7 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../CHANGELOG.md)
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · 2026.12.21-rc.3 · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
+[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
 
 [音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.2 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2) · Python例の --refine-harmonics で競合する倍音を確認し、合成音32条件で誤補正を16件から0件に減らしました。別の歌手の4テイクでは、音高をずらした8条件中7件で補正前より抽出誤差が減りました。
 

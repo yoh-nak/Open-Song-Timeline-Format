@@ -31,7 +31,7 @@
     "python tests/check_quality.py LIBRARY"
   ],
   "limits": "Short-note tests are synthetic development fixtures. The comparison does not demonstrate isolation or accuracy on rapid recorded singing. No continuous pitch tracking, instrument identification, DAW, listening panel, Linux, macOS or static build qualification for this candidate.",
-  "status": "verified-awaiting-owner-approval",
+  "status": "published-prerelease",
   "checks": [
     "Two identical archives. Verified 45 entries, 44 member hashes, SOURCE.json, installed FEATURES.tsv and four localized guide link sets. Serial clean build with 11665408 bytes free in workspace and 11530240 in temp.",
     "Clean shared build and installed C host passed. HPSS 2880037 stereo frames over 44 blocks, peak error 2.98023224e-8. Guided 96017 frames over three partitions, peak error 1.49011612e-8. CLI, rollback, HPSS quality, pitch, refinement, decay and nearby reports passed. All 48 prior singing and 32 competing cases matched.",
@@ -55,5 +55,41 @@
     "450 disposable CMake files, 10789644 bytes to zero under artifacts/hpss-dev-01/build, hpss-1218/{build,host}-{ON,OFF}, hpss-1220/{lib-ON,lib-OFF,verified/lib-ON}, hpss-result-rc2/{lib-ON,lib-OFF,client-OFF,verified/lib-ON,verified/client-ON}, hpss-guide-rc3/verified/{lib-ON,client-ON}.",
     "22 generated pitched-target.wav and residual.wav duplicates, 8448968 bytes to zero in artifacts/pitch-rc{4,5,6} and their -public directories under verified/{cli,guided}. Retained hash-identical pitch-rc6-public/verified/cli WAVs and all manifests.",
     "artifacts/partials-rc3/verified/{lib,client}: 59 files, 1348933 logical bytes to zero. Archives, sources, install and measured results retained. Free space after cleanup 11128832 bytes."
-  ]
+  ],
+  "publicVerification": {
+    "releaseId": 490604034,
+    "assetId": 913520758,
+    "publishedAt": "2026-12-21T02:03:23Z",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/source-separation-v2026.12.21-rc.3/source-separation-2026.12.21-rc.3-b582d608318d.zip",
+    "freeOutputBytes": 19668992,
+    "freeTempBytes": 19668992,
+    "estimatedBytes": 8388608,
+    "checks": [
+      "Tag resolved to sourceCommit. Anonymous download into an empty directory matched byteLength and sha256. All 45 entries verified including SOURCE.json and 44 hashes.",
+      "Clean shared Release build and install matched FEATURES.tsv. Library and independent C host passed CTest. HPSS 2880037 stereo frames over 44 blocks, peak error 2.98023224e-8. Guided 96017 frames over three partitions, peak error 1.49011612e-8. Aligned WAVs, rollback, HPSS quality and pitch, refinement, decay and nearby measurements passed.",
+      "64 short mixtures, 16 solo corrections, adjacent stereo sequences at 44100 and 48000 Hz, 36 VocalSet cases, 12 cases on four other takes and 32 earlier competing mixtures reproduced. The waveform probe matched on the public DLL, including mean competitor leakage of -10.37 dB for the 16 previously shifted cases."
+    ],
+    "intervalProbe": {
+      "recipe": "tests/check_short.py synth at 48000 Hz mono with correct 220 Hz guide. Use neighbors at both signs of each interval, amplitude ratio 2 and four phases. Exploratory guide decisions only.",
+      "durationMs": [
+        80,
+        120
+      ],
+      "absoluteIntervalHz": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "phaseDegrees": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "cases": 64,
+      "falseChanges": 0
+    },
+    "cleanup": "artifacts/partials-rc3-public/verified/{lib,client} removed after testing. 59 files, 1350089 logical bytes to zero. Free space after cleanup 11227136 bytes. Archive, sources, install and results retained."
+  }
 }
