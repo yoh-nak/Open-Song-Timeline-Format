@@ -5045,6 +5045,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Leave the oscillator, the resonance tail and authored bends alone.
             hz = 440*2**((note["midi"]-69)/12)
             span = min(.036*RATE,7*RATE/hz)
+            if caps.get("balancedCycles"):
+                # A time floor keeps the decay from collapsing near G4.
+                # Return to the original high-register envelope over one octave.
+                floor = .028-.010*_ease((note["midi"]-69)/12)
+                span = max(span,floor*RATE)
             weight = _ease((stop-start-.300*RATE)/(.200*RATE))
             release += round(weight*max(0,span-release))
         coda_span = 0
@@ -7797,8 +7802,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
-    parser.add_argument("--cycle-release", action="store_true",
-                        help="spread a low sustained vowel release over up to seven cycles")
+    parser.add_argument("--cycle-release", nargs="?", const="low", choices=("low","balanced"),
+                        help="sustain the final vowel decay in the low or low and middle registers")
     parser.add_argument("--quick-recovery", action="store_true",
                         help="ease early level peaks after short marked vowels")
     parser.add_argument("--quick-level", action="store_true",
@@ -9280,6 +9285,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*9//1000))
     if args.cycle_release:
         caps = dict(caps, engineId=caps["engineId"]+"-cycles/1",cycleRelease=True)
+        if args.cycle_release=="balanced":
+            caps = dict(caps, engineId=caps["engineId"][:-1]+"2",balancedCycles=True)
     if args.quick_recovery:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-recovery/1",quickRecovery=True,

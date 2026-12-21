@@ -84,6 +84,12 @@ def check(folder,label,singer):
 
 
 def verify(root):
+    for label,singer in (("extended",FULL),("compact",SMALL)):
+        check(root/label,label,singer)
+    listen_lower(root)
+
+
+def listen_lower(root):
     import secrets
     from blind_phrase import blind
     from blind_turn import page
@@ -94,8 +100,6 @@ def verify(root):
     def reader(folder,part):
         profile,mode=folder.name.split("-")
         return struct.unpack(f"<{frames}h",previous(root/profile/mode,1)[1])
-    for label,singer in (("extended",FULL),("compact",SMALL)):
-        check(root/label,label,singer)
     blind(root,secrets.randbits(63),cases=cases,reader=reader)
     page(root,cases,frames=frames)
     check_pack(root,cases,reader=reader,frames=frames)
