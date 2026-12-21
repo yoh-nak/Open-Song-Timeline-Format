@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-21 · develop · 43b1e9e9512994314a2475f07b752c4b591e8f23 基点 · 歌声MIDIの双方向変換
+
+[singing-smf/0.3](../examples/sdk/singing/import-smf.md#ja) に export_smf.py を追加。試聴から独立して可変テンポと末尾の休符、指定済みベロシティをSMF 1へ書き出す。Windows Python 3.12.14で独立バイト列、4096件のテンポ往復、長い曲、歌詞継続、24音、取込107件・書出12件の拒否とCLIを確認。既存図は同じ音符位置を示す。SDK公開宣言・規格は変更なし。外部ホスト・全スキーマは未検証。次は拍子変更の双方向試験。sdk/python/src を PYTHONPATH に設定して `python examples/sdk/singing/check_import_smf.py`。
+
 ### 2026-12-21 · develop · 36d2e5f01091344da981789276270dd6834e2eda 基点 · 歌声MIDIのテンポ変更
 
 [singing-smf/0.2](../examples/sdk/singing/import-smf.md#ja) の import_smf.py が固定拍子・最大4096件のテンポをCore 6.0.0候補へ取り込み、原時刻を分数で記録。Windows Python 3.12.14でTick 480と720の歌詞、Tick 721の端数、4096件の上限、24音往復、107件拒否とCLIを確認。既存図の音符位置は不変。SDK公開宣言・規格変更なし。外部ホスト・全スキーマは未検証。次は試聴から独立した可変テンポ書出。sdk/python/src を PYTHONPATH に設定し `python examples/sdk/singing/check_import_smf.py`。

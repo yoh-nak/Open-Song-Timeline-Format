@@ -10,11 +10,12 @@
   },
   "singingSmfImport": {
     "branch": "develop",
-    "base": "36d2e5f01091344da981789276270dd6834e2eda",
+    "base": "43b1e9e9512994314a2475f07b752c4b591e8f23",
     "unit": "examples/sdk/singing/import_smf.py",
-    "scope": "singing-smf/0.2 reference CLI, fixed meter and 1-4096 tempo events, SMF 1 to Core 6.0.0 candidate",
-    "checked": "Windows Python 3.12.14, 24 events matched, 107 rejections, PPQ 480 tempo boundaries, exact elapsed times and CLI",
-    "remaining": "No native project adapters, external host or full schema checks. Next export changing tempos independently of audio preview.",
+    "export": "examples/sdk/singing/export_smf.py",
+    "scope": "singing-smf/0.3 reference CLIs, fixed meter and 1-4096 tempo events, SMF 1 and Core 6.0.0 in both directions",
+    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos, long score, continuation, CLI, 107 import and 12 export rejections",
+    "remaining": "No native project adapters, external host or full schema checks. Next cover meter changes in both directions.",
     "next": "PYTHONPATH=sdk/python/src python examples/sdk/singing/check_import_smf.py"
   },
   "multiRestPhraseMove14": {

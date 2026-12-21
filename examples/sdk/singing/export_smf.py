@@ -1,0 +1,146 @@
+"""Export bounded Core 6.0.0 vocal tracks to SMF 1 without rendering audio."""
+import argparse
+from decimal import Decimal
+from fractions import Fraction
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+from ostf_sdk import SdkError, read_core_lyric_window, validate_core_vocal_references
+from import_smf import END, LIMIT
+from preview import vlq
+
+CORE_LIMIT = 32 * LIMIT
+
+
+def chunk(data, tail):
+    data += vlq(tail) + END
+    return b"MTrk" + struct.pack(">I", len(data)) + data
+
+
+def conductor(timeline, duration, report):
+    meters = timeline["meterChanges"]
+    if not isinstance(meters, list) or len(meters) != 1:
+        raise ValueError("expected a single meter")
+    meter = meters[0]
+    num, den = meter["numerator"], meter["denominator"]
+    if (set(meter) != {"at", "numerator", "denominator"} or type(meter["at"]) is not int
+            or meter["at"] != 0 or type(num) is not int or not 1 <= num <= 64
+            or type(den) is not int or den not in (1, 2, 4, 8, 16, 32)):
+        raise ValueError("expected simple meter at tick zero")
+    data = bytearray(b"\0\xff\x58\x04" + bytes([num, den.bit_length() - 1, 24, 8]))
+    changes = timeline["tempoChanges"]
+    if not isinstance(changes, list) or not 1 <= len(changes) <= 4096:
+        raise ValueError("expected 1–4096 tempo events")
+    last = 0
+    for index, change in enumerate(changes):
+        tick, bpm = change["at"], change["bpm"]
+        if (set(change) != {"at", "bpm"} or type(tick) is not int or tick >= duration
+                or (tick <= last if index else tick != 0)
+                or type(bpm) not in (int, Decimal) or not 0 < bpm <= 1000):
+            raise ValueError(f"invalid tempo event {index}")
+        rate = 60000000 / Fraction(bpm)
+        micros = round(rate)
+        if not 60000 <= micros <= 0xffffff:
+            raise ValueError(f"tempo outside SMF range at tick {tick}")
+        data += vlq(tick - last) + b"\xff\x51\x03" + micros.to_bytes(3, "big")
+        report["tempoMap"].append(dict(at=tick, sourceBpm=str(bpm),
+                                       microsecondsPerQuarter=micros, rounded=micros != rate))
+        last = tick
+    return chunk(data, duration - last)
+
+
+def vocal(source, track, channel, duration, report):
+    clips = track["clips"]
+    if len(clips) != 1 or clips[0].get("vocalPerformances"):
+        raise ValueError("expected one vocal clip without performance overrides")
+    clip = clips[0]
+    stop = clip["start"] + clip["duration"]
+    if clip["start"] != 0 or not 0 < stop <= duration or not 1 <= len(clip["notes"]) <= 2048:
+        raise ValueError("expected 1–2048 notes in a clip starting at zero within the score")
+    window = read_core_lyric_window(source, track["id"], 0, duration, CORE_LIMIT, 2000000)
+    notes = sorted(window.notes, key=lambda n: n.start_tick)
+    if len(notes) != len(clip["notes"]):
+        raise ValueError("disabled or out-of-range notes")
+    links = {}
+    positions = {n.id: i for i, n in enumerate(notes)}
+    for group in window.alignments:
+        if len(group.unit_ids) != 1:
+            raise ValueError("expected one lyric unit per alignment")
+        start = positions.get(group.note_ids[0])
+        for offset, key in enumerate(group.note_ids):
+            if start is None or positions.get(key) != start + offset or key in links:
+                raise ValueError("ambiguous or nonconsecutive lyric alignment")
+            links[key] = (group.unit_ids[0], offset)
+    name = track["name"]
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("expected a nonempty track name")
+    encoded = name.encode()
+    data = bytearray(b"\0\xff\x03" + vlq(len(encoded)) + encoded)
+    last = 0
+    for note in notes:
+        if (note.id not in links or note.pitch is None or note.probability != 1
+                or note.start_tick < last or note.end_tick > stop):
+            raise ValueError(f"unsupported gate, pitch, probability or lyrics for {note.id}")
+        data += vlq(note.start_tick - last)
+        unit, offset = links[note.id]
+        if not offset:
+            lyric = window.unit_text[unit].encode()
+            if not window.unit_text[unit].strip():
+                raise ValueError("empty lyric")
+            data += b"\xff\x05" + vlq(len(lyric)) + lyric + b"\0"
+        else:
+            report["extendMissingLyrics"] = True
+        if note.velocity is None:
+            report["defaultVelocityNotes"].append(note.id)
+        data += bytes([144 + channel, note.pitch, note.velocity or 88])
+        data += vlq(note.end_tick - note.start_tick) + bytes([128 + channel, note.pitch, 0])
+        if len(data) > LIMIT:
+            raise ValueError("SMF exceeds 1 MiB")
+        last = note.end_tick
+    report["tracks"].append(dict(id=track["id"], channelZeroBased=channel, notes=len(notes)))
+    return chunk(data, stop - last)
+
+
+def export(source):
+    validate_core_vocal_references(source, CORE_LIMIT)
+    score = json.loads(source, parse_float=Decimal)
+    timeline, tracks, ppq = score["timeline"], score["tracks"], score["ppq"]
+    duration = timeline.get("duration")
+    if (score["version"] != "6.0.0" or type(ppq) is not int or not 1 <= ppq <= 32767
+            or type(duration) is not int or not 1 <= duration < 2**53 or not 1 <= len(tracks) <= 8):
+        raise ValueError("expected Core 6.0.0, SMF PPQ, explicit duration and 1–8 vocal tracks")
+    report = dict(sourceSha256=hashlib.sha256(source).hexdigest(), tempoMap=[], tracks=[],
+                  defaultVelocity=88, defaultVelocityNotes=[], extendMissingLyrics=False,
+                  omitted=["original IDs", "phonetics", "timbre", "expression", "channel routing",
+                           "harmony", "sections", "other score data"])
+    data = bytearray(struct.pack(">4sIHHH", b"MThd", 6, 1, len(tracks) + 1, ppq))
+    data += conductor(timeline, duration, report)
+    for channel, track in enumerate(tracks):
+        data += vocal(source, track, channel, duration, report)
+        if len(data) > LIMIT:
+            raise ValueError("SMF exceeds 1 MiB")
+    report["midiSha256"] = hashlib.sha256(data).hexdigest()
+    return bytes(data), report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("score", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    try:
+        with args.score.open("rb") as stream:
+            source = stream.read(CORE_LIMIT + 1)
+        data, report = export(source)
+        args.output.mkdir()
+        (args.output / "source.ostf").write_bytes(source)
+        (args.output / "voices.mid").write_bytes(data)
+        (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    except (SdkError, ValueError, OSError, KeyError, TypeError, IndexError, AttributeError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

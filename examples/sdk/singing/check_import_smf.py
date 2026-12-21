@@ -6,7 +6,8 @@ import subprocess
 import sys
 import tempfile
 
-from ostf_sdk import read_core_lyric_window
+from ostf_sdk import SdkError, read_core_lyric_window
+from export_smf import export
 from ostf_sdk._singing import _plan
 from import_smf import convert
 from preview import midi
@@ -53,6 +54,17 @@ last = bytes.fromhex("01 ff5103 061a80")
 end = bytes.fromhex("00 ff2f00")
 mapped = fixture(part, initial + slow + change + last + bytes.fromhex("835f ff2f00"))
 result, timing = convert(mapped)
+written, export_report = export(result)
+# The writer assigns channel zero, while the independent fixture uses channel two.
+expected_part = bytes.fromhex("00 ff0301 41 8170 ff0503 e38182 00 903c50 8360 803c00 "
+                              "00 ff0501 61 00 903e40 8170 803e00 78 ff2f00")
+assert written == fixture(expected_part, initial + slow + change + last + bytes.fromhex("835f ff2f00"))
+assert convert(written)[0] == result
+assert not export_report["defaultVelocityNotes"]
+assert [t["rounded"] for t in export_report["tempoMap"]] == [False, False, True, False]
+legato = convert(extended, True)[0]
+legato_midi, legato_report = export(legato)
+assert legato_report["extendMissingLyrics"] and convert(legato_midi, True)[0] == legato
 timeline = json.loads(result)["timeline"]
 assert timeline["duration"] == timing["conductorEndTick"] == 1200
 assert timeline["tempoChanges"] == [dict(at=0, bpm=120), dict(at=480, bpm=80),
@@ -71,7 +83,10 @@ for tick, start, stop, pitch, word in [(480, 240, 720, 60, "あ"), (720, 720, 96
     assert window.unit_text == {link.unit_ids[0]: word}
 
 step = bytes.fromhex("01 ff5103 07a120")
-assert len(convert(fixture(part, initial + step * 4095 + bytes.fromhex("01 ff2f00")))[1]["tempoMap"]) == 4096
+maximum = fixture(part, initial + step * 4095 + bytes.fromhex("01 ff2f00"))
+maximum_score, maximum_report = convert(maximum)
+assert len(maximum_report["tempoMap"]) == 4096
+assert convert(export(maximum_score)[0])[0] == maximum_score
 bad += [fixture(part, data + end) for data in (
     initial + step * 4096, initial + b"\0" + step[1:], initial + step[:4] + bytes(3),
     initial + step[:4] + (59999).to_bytes(3, "big"), initial + initial[:8],
@@ -89,6 +104,49 @@ sequence = midi(json.loads(original), _plan(original, tracks), tracks)
 restored, _ = convert(sequence, True)
 rows = events(restored, ["t1", "t2", "t3"])
 assert len(rows) == 24 and rows == events(original, tracks)
+direct, direct_report = export(original)
+assert len(direct_report["defaultVelocityNotes"]) == 24
+assert events(convert(direct)[0], ["t1", "t2", "t3"]) == rows
+
+# A separate Core-authored case exceeds the preview's duration and pitch limits.
+edited = json.loads(result)
+edited["timeline"]["duration"] = 100000
+edited["timeline"]["tempoChanges"] = [dict(at=0, bpm=123), dict(at=90000, bpm=60)]
+edited["tracks"][0]["clips"][0]["notes"][0]["pitch"] = 24
+song, changes = export(json.dumps(edited).encode())
+assert changes["tempoMap"][0]["microsecondsPerQuarter"] == 487805
+assert changes["tempoMap"][0]["rounded"]
+again = json.loads(convert(song)[0])
+assert again["timeline"]["duration"] == 100000
+assert again["timeline"]["tempoChanges"][1] == dict(at=90000, bpm=60)
+assert again["tracks"] == edited["tracks"] and again["lyrics"] == edited["lyrics"]
+
+def reject_edit(mutator):
+    score = json.loads(result)
+    mutator(score)
+    try:
+        export(json.dumps(score).encode())
+    except (ValueError, SdkError):
+        return
+    raise AssertionError(score)
+
+
+edits = [
+    lambda s: s.update(ppq=32768),
+    lambda s: s["timeline"]["tempoChanges"][0].update(at=1),
+    lambda s: s["timeline"]["tempoChanges"][2].update(at=480),
+    lambda s: s["timeline"]["tempoChanges"][3].update(at=1200),
+    lambda s: s["timeline"]["tempoChanges"][1].update(bpm=3),
+    lambda s: s["timeline"]["tempoChanges"][1].update(bpm=True),
+    lambda s: s["timeline"].update(duration=2**29),
+    lambda s: s["timeline"]["meterChanges"][0].update(denominator=3),
+    lambda s: s["tracks"][0]["clips"][0]["notes"][1].update(start=719),
+    lambda s: s["tracks"][0]["clips"][0]["notes"][1].update(probability=0.5),
+    lambda s: s["lyrics"]["alignments"].pop(),
+    lambda s: s["lyrics"]["alignments"][0]["noteIds"].append("n.t1.1"),
+]
+for edit in edits:
+    reject_edit(edit)
 
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder) / "song.mid"
@@ -109,4 +167,15 @@ with tempfile.TemporaryDirectory() as folder:
     saved = json.loads((output / "report.json").read_bytes())
     assert saved["sourceSha256"] == hashlib.sha256(source).hexdigest()
     assert saved["candidateSha256"] == hashlib.sha256(candidate).hexdigest()
+    destination = Path(folder) / "export"
+    export_cmd = [sys.executable, str(Path(__file__).with_name("export_smf.py")),
+                  str(mapped_output / "candidate.ostf"), str(destination)]
+    subprocess.run(export_cmd, check=True)
+    assert subprocess.run(export_cmd, capture_output=True).returncode == 2
+    assert (destination / "source.ostf").read_bytes() == result
+    assert (destination / "voices.mid").read_bytes() == written
+    saved_export = json.loads((destination / "report.json").read_bytes())
+    assert saved_export["sourceSha256"] == hashlib.sha256(result).hexdigest()
+    assert saved_export["midiSha256"] == hashlib.sha256(written).hexdigest()
+print("SMF export: 4096 tempos, independent bytes, long score, continuation,", len(edits), "rejections")
 print(sys.version.split()[0], "24 events matched,", len(bad) + len(source), "invalid inputs rejected, CLI OK")

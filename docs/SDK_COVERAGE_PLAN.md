@@ -1,5 +1,17 @@
 # SDK coverage plan / SDK対応範囲計画
 
+## Bidirectional file conversion / 双方向ファイル変換
+
+2026-12-21 · [Format matrix](../sdk/features/README.md) · [対応一覧](../sdk/features/README.ja.md) · Track each direction separately. Check external bytes against independent fixtures and compare musical fields after reimport. Record defaults, rounding, omissions and refusals.
+
+| Format | Import to Core | Export from Core | Remaining work |
+|---|---|---|---|
+| [SMF 1](../examples/sdk/singing/import-smf.md) | Monophonic vocal tracks, lyrics and tempo map | Same scope, one clip per track, assigned channels | Meter changes in both directions, broader event support and public SDK integration |
+| [MusicXML](../examples/sdk/musicxml-playback/README.md) | Opening tempo and bounded repeats | No general writer | Define and test a common note, rest, lyric and tempo subset in both directions |
+| SVP, VSQ/VSQX, VPR, UST/USTX | No direct reader | No direct writer | Document common timing, lyric, pronunciation and curve semantics with independent fixtures. Product adapters stay outside this repository. |
+
+[singing-smf/0.3](../examples/sdk/singing/export_smf.py) · Python reference CLI. Windows Python 3.12.14 verified independent bytes, 4096 tempo events, continuation, long duration, attack velocities, trailing rests, 24 events and 107 import / 12 export refusals. No public SDK declaration or DAW test.
+
 2026-12-21 · [singing-smf/0.2](../examples/sdk/singing/import-smf.md) · Python reference import now accepts 1–4096 SMF 1 tempo events at fixed meter. Windows Python 3.12.14 verified exact source timing, lyric boundaries, 24 constant-tempo events, 107 rejections and CLI output. Export and preview remain constant-tempo only. No SDK API change.
 
 [Mac plug-in matrix](MAC_PLUGINS.md#en) · Four ad hoc signed Universal 2 reference bundles ran on macOS 15 natively and through Rosetta. VST3 discovery and proposals, CLAP native notes and both gain sessions were checked. No external DAW or Intel hardware claim. Existing SDK figures still apply because the changes concern loading and controller input.

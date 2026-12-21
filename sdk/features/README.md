@@ -72,7 +72,7 @@ Read and write refer to the named data. Import and export refer to moving it bet
 | [OSTF Core](../reference/python/archive.md#open_project) | Score | Scoped edits | Lite | Lite | Check whether expansion restores the logical content. |
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | Score + assets | OSTFP | Use the SDK to save. C preflight only reports readiness. |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | Chords, melody and sections. Review omissions when reducing Core. |
-| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core events / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | [.mid¹](../../examples/sdk/singing/README.md) | ¹ Python singing example. Monophonic parts, fixed meter. Import supports tempo changes. Export requires constant tempo. No phonetics or timbre. Direct SVP, VSQ/VSQX, VPR and UST/USTX conversion is unimplemented. |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core events / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | ¹ Python singing example. Monophonic parts, fixed meter. Both directions support tempo changes. No phonetics or timbre. Direct SVP, VSQ/VSQX, VPR and UST/USTX conversion is unimplemented. |
 | [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | Tempo / repeats | — | Core / OSTFP | — | Preview, then stage supported repeats. Full notation round trip unverified. |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Offline effects example. Check rate and channel limits per effect. |
 
