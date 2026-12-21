@@ -8,7 +8,7 @@ from pathlib import Path
 import struct
 
 from ostf_sdk import SdkError, read_core_lyric_window, validate_core_vocal_references
-from import_smf import END, LIMIT
+from import_smf import END, LIMIT, convert
 from preview import vlq
 
 CORE_LIMIT = 32 * LIMIT
@@ -19,12 +19,30 @@ def chunk(data, tail):
     return b"MTrk" + struct.pack(">I", len(data)) + data
 
 
-def conductor(timeline, duration, report):
+def conductor(timeline, duration, report, click_source, clocks_per_click):
     meters = timeline["meterChanges"]
     if not isinstance(meters, list) or not 1 <= len(meters) <= 4096:
         raise ValueError("expected 1–4096 meter events")
     if timeline.get("barOrigin", 0) != 0:
         raise ValueError("nonzero bar origin cannot be represented")
+    if click_source is not None:
+        if clocks_per_click is not None:
+            raise ValueError("choose either a click source or a fixed interval")
+        # Re-read the MIDI bytes, never trust an editable report. Lyric continuations
+        # in the donor do not affect its meter map or the destination lyrics.
+        _, donor = convert(click_source, extend=True)
+        if donor["ppq"] != report["ppq"] or donor["meterMap"] != meters:
+            raise ValueError("click source requires identical PPQ and meter events")
+        report["clickSourceSha256"] = donor["sourceSha256"]
+        report["clickMode"] = "source"
+        intervals = [event["clocksPerClick"] for event in donor["clickMap"]]
+    else:
+        report["clickMode"] = "default" if clocks_per_click is None else "fixed"
+        clocks = 24 if clocks_per_click is None else clocks_per_click
+        if type(clocks) is not int or not 1 <= clocks <= 255:
+            raise ValueError("expected 1–255 MIDI clocks per click")
+        intervals = [clocks] * len(meters)
+    report["clickMap"] = []
     events = []
     last = 0
     for index, meter in enumerate(meters):
@@ -34,7 +52,9 @@ def conductor(timeline, duration, report):
                 or type(num) is not int or not 1 <= num <= 64
                 or type(den) is not int or den not in (1, 2, 4, 8, 16, 32)):
             raise ValueError(f"invalid or unsupported meter event {index}")
-        events.append((tick, b"\xff\x58\x04" + bytes([num, den.bit_length() - 1, 24, 8])))
+        clocks = intervals[index]
+        report["clickMap"].append(dict(at=tick, clocksPerClick=clocks))
+        events.append((tick, b"\xff\x58\x04" + bytes([num, den.bit_length() - 1, clocks, 8])))
         last = tick
     report["meterMap"] = meters
     changes = timeline["tempoChanges"]
@@ -116,7 +136,7 @@ def vocal(source, track, channel, duration, report):
     return chunk(data, stop - last)
 
 
-def export(source):
+def export(source, *, click_source=None, clocks_per_click=None):
     validate_core_vocal_references(source, CORE_LIMIT)
     score = json.loads(source, parse_float=Decimal)
     timeline, tracks, ppq = score["timeline"], score["tracks"], score["ppq"]
@@ -124,12 +144,12 @@ def export(source):
     if (score["version"] != "6.0.0" or type(ppq) is not int or not 1 <= ppq <= 32767
             or type(duration) is not int or not 1 <= duration < 2**53 or not 1 <= len(tracks) <= 8):
         raise ValueError("expected Core 6.0.0, SMF PPQ, explicit duration and 1–8 vocal tracks")
-    report = dict(sourceSha256=hashlib.sha256(source).hexdigest(), tempoMap=[], tracks=[],
+    report = dict(sourceSha256=hashlib.sha256(source).hexdigest(), ppq=ppq, tempoMap=[], tracks=[],
                   defaultVelocity=88, defaultVelocityNotes=[], extendMissingLyrics=False,
                   omitted=["original IDs", "phonetics", "timbre", "expression", "channel routing",
                            "harmony", "sections", "other score data"])
     data = bytearray(struct.pack(">4sIHHH", b"MThd", 6, 1, len(tracks) + 1, ppq))
-    data += conductor(timeline, duration, report)
+    data += conductor(timeline, duration, report, click_source, clocks_per_click)
     for channel, track in enumerate(tracks):
         data += vocal(source, track, channel, duration, report)
         if len(data) > LIMIT:
@@ -142,11 +162,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path)
     parser.add_argument("output", type=Path)
+    clicks = parser.add_mutually_exclusive_group()
+    clicks.add_argument("--clicks-from", type=Path, metavar="MIDI",
+                        help="copy click intervals from a matching vocal SMF 1 file")
+    clicks.add_argument("--clocks-per-click", type=int, help="fixed MIDI clocks per click (1–255, default 24)")
     args = parser.parse_args()
     try:
         with args.score.open("rb") as stream:
             source = stream.read(CORE_LIMIT + 1)
-        data, report = export(source)
+        donor = None
+        if args.clicks_from is not None:
+            with args.clicks_from.open("rb") as stream:
+                donor = stream.read(LIMIT + 1)
+        data, report = export(source, click_source=donor, clocks_per_click=args.clocks_per_click)
         args.output.mkdir()
         (args.output / "source.ostf").write_bytes(source)
         (args.output / "voices.mid").write_bytes(data)

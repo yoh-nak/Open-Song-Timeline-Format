@@ -76,7 +76,7 @@
 | [OSTF Core](../reference/python/archive.md#open_project) | 乐曲 | 限定编辑 | Lite | Lite | 缩减为 Lite 前检查展开后能否还原内容。 |
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | 乐曲与素材 | OSTFP | 使用 SDK 保存。C 预检仅报告可用性。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | 和弦、旋律与段落。从 Core 缩减时核对省略项。 |
-| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，双向支持速度及拍号变化。[Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py)分别验证了两类事件各 4096 条。未测试 DAW。不含发音及音色。 尚未实现 SVP、VSQ/VSQX、VPR 和 UST/USTX 的直接导入导出。 |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，双向支持速度及拍号变化。使用匹配的原始 MIDI 恢复每次点击 24、12、36 个时钟脉冲的设置。[Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py)分别验证了两类事件各 4096 条。未测试 DAW。不含发音及音色。 尚未实现 SVP、VSQ/VSQX、VPR 和 UST/USTX 的直接导入导出。 |
 | [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | 速度与反复 | — | Core / OSTFP | — | 预览后生成反复候选。未验证完整乐谱往返。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | 离线效果示例。按效果检查采样率和声道限制。 |
 

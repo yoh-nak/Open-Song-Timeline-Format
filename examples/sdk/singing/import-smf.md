@@ -9,11 +9,14 @@
 python examples/sdk/singing/check_import_smf.py
 python examples/sdk/singing/export_smf.py examples/sdk/singing/voices.ostf export-out
 python examples/sdk/singing/import_smf.py export-out/voices.mid import-out
-python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out
+python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out --clicks-from import-out/source.mid
+python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --clocks-per-click 36
 ```
 
 <a id="ja"></a>
 ## 日本語
+
+クリック間隔は四分音符を24とするMIDIクロック数です。取込時に `report.json` の `clickMap` に記録し、スコア単体には保存しません。書出時に `--clicks-from` で元の歌声MIDIを指定すると、歌詞や音高を編集した後も間隔を復元できます。PPQと全拍子の位置・分子・分母が一致しない場合は拒否します。全区間を同じ間隔にするには `--clocks-per-click` で1～255を指定します。省略時は24です。
 
 取込・書出ともに、冒頭を含めテンポと拍子をそれぞれ最大4096件扱います。拍子変更の試験例ではTick 480で1/4から1/8へ、Tick 720で6/8へ変わります。Tick 720でテンポが120から80 BPMに変わり、次の「a」は750 msで始まります。音声試聴は一定テンポ限定です。
 
@@ -26,6 +29,8 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out
 <a id="en"></a>
 ## English
 
+There are 24 MIDI clocks per quarter note. Import records the interval in `report.json` under `clickMap`, outside standalone Core. Use `--clicks-from` with the original vocal MIDI after lyric or pitch edits. PPQ and every meter tick, numerator and denominator must match. Alternatively set `--clocks-per-click` to 1–255 for all meters. The default is 24.
+
 Both directions accept up to 4096 events per map including tick zero. The meter test moves from 1/4 to 1/8 at tick 480 and to 6/8 at tick 720. At tick 720 the tempo drops from 120 to 80 BPM and the next lyric a starts at 750 ms. Audio preview requires constant tempo.
 
 Export saves the original `source.ostf`, `voices.mid` and `report.json`. Use one clip per part starting at tick zero. Trailing rests and authored velocities survive. Missing velocities use 88. When `extendMissingLyrics` is true, reimport with `--extend-missing-lyrics`. Channels are reassigned in track order.
@@ -37,6 +42,8 @@ Use `--extend-missing-lyrics` only when an unlabelled note continues the previou
 <a id="es"></a>
 ## Español
 
+Una negra equivale a 24 pulsos de reloj MIDI. La importación guarda el intervalo en `clickMap` de `report.json`, fuera de Core. Tras editar la letra o la altura, use `--clicks-from` con el MIDI vocal original. Deben coincidir los PPQ, la posición y la fracción de cada compás indicado. Para un intervalo fijo use `--clocks-per-click` de 1 a 255. El valor predeterminado es 24.
+
 Ambas direcciones admiten hasta 4096 eventos por mapa, incluido el inicial. En la prueba el compás pasa de 1/4 a 1/8 en el tick 480 y a 6/8 en el tick 720. En el tick 720 el tempo baja de 120 a 80 BPM y la sílaba a comienza a los 750 ms. La escucha requiere tempo fijo.
 
 La exportación guarda el original `source.ostf`, `voices.mid` y `report.json`. Use un clip por voz desde el tick cero. Se mantienen los silencios finales y las velocidades de ataque indicadas. Si faltan se usa 88. Si `extendMissingLyrics` es verdadero, reimporte con `--extend-missing-lyrics`. Los canales se reasignan en el orden de las pistas.
@@ -47,6 +54,8 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 
 <a id="zh"></a>
 ## 简体中文
+
+每个四分音符有 24 个 MIDI 时钟脉冲。导入时将节拍器间隔记录在 `report.json` 的 `clickMap` 中，单独的 Core 文件不保存该间隔。编辑歌词或音高后，使用 `--clicks-from` 指定原始歌声 MIDI。PPQ 以及每个拍号的位置、分子和分母必须一致。也可用 `--clocks-per-click` 为全曲指定 1 至 255 的固定间隔，默认值为 24。
 
 导入和导出均支持速度和拍号事件各 4096 条（含起点）。测试中拍号在 Tick 480 从 1/4 变为 1/8，在 Tick 720 变为 6/8。此时速度从 120 降至 80 BPM，音节「a」从 750 毫秒开始。试听仍要求固定速度。
 
@@ -61,6 +70,7 @@ PPQ 480
 Tick     0       240     480     720     960 1080
 Meter    1/4             1/8     6/8
 BPM      120                     80
+Clocks   24              12      36
 ms       0       250     500     750     1125
          |-------|---------------|-------|---|
 MIDI 60          [ あ · vel 80   )
@@ -69,8 +79,9 @@ MIDI 62                          [a · 64 )
 
 ### SMF 1 · 1 MiB · PPQ 1–32767
 
-- Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 24, 8), either order → 0–4095 additional events of each type, strictly increasing within each type before score end → FF 2F
+- Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 1–255, 8), either order → 0–4095 additional events of each type, strictly increasing within each type before score end → FF 2F
 - `meterMap[]` · Both reports list `at`, `numerator`, `denominator`. At a shared tick either input order is accepted. Export writes meter first. Nonzero `barOrigin` and `beatGroups` are unsupported.
+- `clickMap[]` · `at` (source tick), `clocksPerClick` (MIDI clocks). Export records `clickMode` (default, fixed, source) and `clickSourceSha256` for source mode. The source must pass the vocal SMF importer. Only click intervals are copied.
 - Import · `tempoMap[]` records source tick `at`, `microsecondsPerQuarter`, `elapsedMicroseconds` [numerator, denominator] and `bpmRounded` per event. Top-level rate refers to tick 0 and the rounding flag covers any event. Score duration includes `conductorEndTick`.
 - Export · Core ≤32 MiB, explicit duration, delta ticks < 2²⁸. `tempoMap[]` records `at`, `sourceBpm`, `microsecondsPerQuarter` (nearest integer, ties to even), and `rounded`. Rates outside 60000–16777215 after rounding fail. Only consecutive notes may share a lyric alignment.
 - Tracks 1–8 · FF 03 (UTF-8, tick 0) → (FF 05 UTF-8 + simultaneous 9n → 8n velocity 0) × 1–2048 → FF 2F

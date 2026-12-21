@@ -104,6 +104,46 @@ assert mixed_out == fixture(expected_part, opening + eighth + compound + tail)
 reopened, reopened_report = convert(mixed_out)
 assert reopened == mixed_core and reopened_report["tempoMap"] == mixed_report["tempoMap"]
 
+# A quarter, an eighth, then a dotted quarter. No change to the Core clock.
+click_events = bytes.fromhex("00 ff5804 01021808 00 ff5103 07a120 "
+                             "8360 ff5804 01030c08 8170 ff5804 06032408 00 ff5103 0b71b0")
+donor = fixture(part, click_events + tail)
+clicked_core, clicked_report = convert(donor)
+assert clicked_core == mixed_core and clicked_report["tempoMap"] == mixed_report["tempoMap"]
+assert clicked_report["clickMap"] == [dict(at=0, clocksPerClick=24), dict(at=480, clocksPerClick=12),
+                                      dict(at=720, clocksPerClick=36)]
+assert mixed_export["clickMode"] == "default" and mixed_export["clickMap"] == mixed_report["clickMap"]
+restored_clicks, click_report = export(clicked_core, click_source=donor)
+assert restored_clicks == fixture(expected_part, click_events + tail)
+assert click_report["clickSourceSha256"] == hashlib.sha256(donor).hexdigest()
+assert click_report["clickMode"] == "source" and click_report["clickMap"] == clicked_report["clickMap"]
+changed = json.loads(clicked_core)
+changed["tracks"][0]["clips"][0]["notes"][0]["pitch"] = 67
+changed["lyrics"]["units"][0]["text"] = "お"
+changed["lyrics"]["phrases"][0]["text"] = "おa"
+edited_midi, _ = export(json.dumps(changed).encode(), click_source=donor)
+edited_core, edited_report = convert(edited_midi)
+assert json.loads(edited_core) == changed and edited_report["clickMap"] == click_report["clickMap"]
+for interval in (1, 36, 255):
+    fixed, fixed_report = export(clicked_core, clocks_per_click=interval)
+    assert fixed_report["clickMode"] == "fixed"
+    assert [c["clocksPerClick"] for c in convert(fixed)[1]["clickMap"]] == [interval] * 3
+invalid_clicks = [
+    dict(clocks_per_click=0), dict(clocks_per_click=256), dict(clocks_per_click=True),
+    dict(click_source=donor, clocks_per_click=24), dict(click_source=donor[:-1]),
+    dict(click_source=donor[:12] + bytes.fromhex("03c0") + donor[14:]),
+    dict(click_source=fixture(part, click_events.replace(b"\x83\x60", b"\x83\x61") + tail)),
+    dict(click_source=fixture(part, click_events.replace(b"\x06\x03", b"\x03\x03") + tail)),
+    dict(click_source=source),
+]
+for options in invalid_clicks:
+    try:
+        export(clicked_core, **options)
+    except ValueError:
+        continue
+    raise AssertionError(options)
+bad.append(fixture(part, opening + bytes.fromhex("01 ff5804 04020008") + end))
+
 meter_step = bytes.fromhex("01 ff5804 04021808")
 meter_limit = fixture(part, initial + meter_step * 4095 + bytes.fromhex("01 ff2f00"))
 full_score, full_report = convert(meter_limit)
@@ -217,6 +257,19 @@ with tempfile.TemporaryDirectory() as folder:
     assert saved_export["sourceSha256"] == hashlib.sha256(mixed_core).hexdigest()
     assert saved_export["midiSha256"] == hashlib.sha256(mixed_out).hexdigest()
     assert saved_export["meterMap"] == meters
+    donor_path = Path(folder) / "clicks.mid"
+    donor_path.write_bytes(donor)
+    target = Path(folder) / "with-clicks"
+    cli = [*export_cmd[:-1], str(target)]
+    assert subprocess.run([*cli, "--clicks-from", str(path)], capture_output=True).returncode == 2
+    assert not target.exists()
+    subprocess.run([*cli, "--clicks-from", str(donor_path)], check=True)
+    assert (target / "voices.mid").read_bytes() == restored_clicks
+    assert json.loads((target / "report.json").read_bytes()) == click_report
+    fixed_target = Path(folder) / "fixed"
+    subprocess.run([*export_cmd[:-1], str(fixed_target), "--clocks-per-click", "36"], check=True)
+    assert (fixed_target / "voices.mid").read_bytes() == export(mixed_core, clocks_per_click=36)[0]
+print("Clicks: 24/12/36, edits, fixed 1/36/255, CLI,", len(invalid_clicks), "export rejections")
 print("Meter round trip: 4096 events, tick 720 at 750000 us, independent bytes OK")
 print("SMF export: 4096 tempos, independent bytes, long score, continuation,", len(edits), "rejections")
 print(sys.version.split()[0], "24 events matched,", len(bad) + len(source), "invalid inputs rejected, CLI OK")

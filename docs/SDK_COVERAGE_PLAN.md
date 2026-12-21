@@ -12,11 +12,11 @@
 
 | Format | Import to Core | Export from Core | Remaining work |
 |---|---|---|---|
-| [SMF 1](../examples/sdk/singing/import-smf.md) | Monophonic vocal tracks, lyrics, tempo and meter maps | Same scope, one clip per track, assigned channels | Broader event support, metronome settings and public SDK integration |
+| [SMF 1](../examples/sdk/singing/import-smf.md) | Monophonic vocal tracks, lyrics, tempo and meter maps, clicks in report | One clip per track, assigned channels, fixed or matching MIDI clicks | Broader event support, channel mapping and public SDK integration |
 | [MusicXML](../examples/sdk/musicxml-playback/README.md) | Opening tempo and bounded repeats | No general writer | Define and test a common note, rest, lyric and tempo subset in both directions |
 | SVP, VSQ/VSQX, VPR, UST/USTX | No direct reader | No direct writer | Document common timing, lyric, pronunciation and curve semantics with independent fixtures. Product adapters stay outside this repository. |
 
-[singing-smf/0.4](../examples/sdk/singing/check_import_smf.py) · Windows Python 3.12.14 reference CLIs. Independent bytes, separate 4096-event tempo and meter tests, simultaneous changes at tick 720 (750 ms), 24 vocal events, 114 import and 20 export refusals. No SDK export or external DAW test.
+[singing-smf/0.5](../examples/sdk/singing/check_import_smf.py) · Windows Python 3.12.14 reference CLIs. Independent bytes, separate 4096-event tempo and meter tests, simultaneous changes at tick 720 (750 ms), 24 vocal events, 24/12/36 MIDI clocks per click after lyric and pitch edits, 115 import and 29 export refusals. No SDK export or external DAW test.
 
 2026-12-21 · [singing-smf/0.2](../examples/sdk/singing/import-smf.md) · Python reference import now accepts 1–4096 SMF 1 tempo events at fixed meter. Windows Python 3.12.14 verified exact source timing, lyric boundaries, 24 constant-tempo events, 107 rejections and CLI output. Export and preview remain constant-tempo only. No SDK API change.
 

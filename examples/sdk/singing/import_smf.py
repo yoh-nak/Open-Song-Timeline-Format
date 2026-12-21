@@ -54,7 +54,7 @@ class Reader:
 
 def conductor(reader, ppq):
     changes, timing = [], []
-    meters = []
+    meters, clicks = [], []
     tick = elapsed = 0
     while True:
         delta = reader.vlq()
@@ -66,18 +66,20 @@ def conductor(reader, ppq):
             reader.finish()
             if not changes or not meters:
                 raise ValueError("tempo and meter required at tick 0")
-            return changes, timing, meters, tick
+            return changes, timing, meters, clicks, tick
         if kind == 88:
             if len(meters) >= 4096:
                 raise ValueError("more than 4096 meter events")
             if (not meters and tick) or (meters and tick <= meters[-1]["at"]):
                 raise ValueError("meter ticks must start at zero and strictly increase")
             reader.expect(b"\x04")
-            numerator, exponent = reader.take(2)
-            reader.expect(b"\x18\x08")
+            numerator, exponent, clocks, thirty_seconds = reader.take(4)
+            if not clocks or thirty_seconds != 8:
+                raise ValueError(f"unsupported metronome or notation scale at tick {tick}")
             if not 1 <= numerator <= 64 or exponent > 5:
                 raise ValueError("unsupported meter")
             meters.append(dict(at=tick, numerator=numerator, denominator=2**exponent))
+            clicks.append(dict(at=tick, clocksPerClick=clocks))
             continue
         if kind != 81 or len(changes) >= 4096:
             raise ValueError(f"unsupported conductor event or tempo limit at tick {tick}")
@@ -163,7 +165,7 @@ def convert(source, extend=False):
     count, ppq = struct.unpack(">HH", reader.take(4))
     if not 2 <= count <= 9 or not 1 <= ppq <= 32767:
         raise ValueError("expected PPQ and 1–8 vocal tracks")
-    changes, timing, meters, conductor_end = conductor(reader.chunk(), ppq)
+    changes, timing, meters, clicks, conductor_end = conductor(reader.chunk(), ppq)
     lyrics = {key: [] for key in ("documents", "phrases", "units", "voices", "alignments")}
     tracks, channels = [], []
     for index in range(1, count):
@@ -190,10 +192,10 @@ def convert(source, extend=False):
                   candidateSha256=hashlib.sha256(candidate).hexdigest(),
                   microsecondsPerQuarter=timing[0]["microsecondsPerQuarter"],
                   bpmRounded=any(t["bpmRounded"] for t in timing), tempoMap=timing,
-                  conductorEndTick=conductor_end, meterMap=meters,
+                  conductorEndTick=conductor_end, meterMap=meters, ppq=ppq, clickMap=clicks,
                   channelsZeroBased=channels, extendMissingLyrics=extend,
                   generated=["title", "IDs", "one concatenated phrase per track"],
-                  omitted=["channel routing", "metronome settings"],
+                  omitted=["channel routing", "metronome settings in standalone Core"],
                   unavailable=["phonetics", "timbre", "original alignment IDs"])
     return candidate, report
 
