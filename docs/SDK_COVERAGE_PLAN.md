@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 8b8399c75 · [Connected syllable attenuation](../examples/sdk/offline-singing/joined-s.md#en) Windows, two assignments, 24 mixes, 12 rest controls, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 6c96b5b96 · [Level-aware vowel focus](../examples/sdk/offline-singing/weighted-s.md#en) Windows, two assignments, 4 offsets, 3 faders, 48 mixes, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · bc83784c0 · [Staggered vowel focus](../examples/sdk/offline-singing/focus-s.md#en) Windows, two assignments, 75 ms overlap, 2 velocities, exact full PCM, CPython 3.12.14. Listening pending.
