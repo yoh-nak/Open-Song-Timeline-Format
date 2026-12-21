@@ -3,7 +3,7 @@
 
 [![English](../../images/nav/lang-en.svg)](CHANGELOG.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/CHANGELOG.md) [![Español](../../images/nav/lang-es.svg)](../es/CHANGELOG.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/CHANGELOG.md)
 
-[ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · 2026.12.21-rc.4 · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test.
+[ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test.
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../CHANGELOG.md)
 

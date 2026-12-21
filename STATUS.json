@@ -83,8 +83,10 @@
     "checks": "Windows x64 LLVM-MinGW Clang 23.1.6 Release shared and static, hpss, ostf_hpss_installed and ostf_planar_module passed. Mono/stereo 24017 frames, HPSS and pitch-comb, rollback at zero, 4093 and final frame, invalid PCM, capacity and overlap.",
     "verifiedSource": "ce461599b172542fd4755d73df601122dc9396a7",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.21-rc.4.json",
-    "state": "approval-pending",
-    "next": "Publish only upon approval of the exact rc.4 asset. Real DAW and VST3 untested."
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4",
+    "publicChecks": "Anonymous ZIP, shared build, independent module, callback parity and two concurrent cancellation checks passed on Windows x64.",
+    "next": "Verify rejection of stale host edits during offline separation. DAW and VST3 untested."
   },
   "singingStoredHost": {
     "branch": "develop",

@@ -7,7 +7,7 @@
   "byteLength": 75859,
   "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4",
   "channel": "preview",
-  "status": "approval-pending",
+  "status": "published-prerelease",
   "scope": "Independent source, planar C ABI v1 and dynamic module example. No dependency on the TypeScript or Python SDK packages. No change to HPSS or pitch-comb DSP.",
   "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, CMake 4.5.1 Ninja Release. planar_host and clip_worker rc.4. Python 3.12.14 ctypes for parity.",
   "space": {
@@ -34,5 +34,18 @@
     "24017 frames at 48 kHz, mono and stereo, both methods. Cancel at 0, 4093 and total. Late NaN, overlapping outputs, short capacity and incorrect guide leave destinations unchanged.",
     "Additional local ctypes check on clean DLL. Both outputs bit-identical to callback API with 13037 frames at 44.1 kHz, block 1133 versus 65521, mono and stereo, HPSS and two adjacent pitch spans. Unknown method rejected."
   ],
-  "limits": "Offline only. Stages two entire outputs. No actual DAW, VST3, audio callback, instrument model, macOS or Linux verification. Native module is a test fixture."
+  "limits": "Offline only. Stages two entire outputs. No actual DAW, VST3, audio callback, instrument model, macOS or Linux verification. Native module is a test fixture.",
+  "publicVerification": {
+    "releaseId": 490785694,
+    "assetId": 914356988,
+    "publishedAt": "2026-12-21T06:21:24Z",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/source-separation-v2026.12.21-rc.4/source-separation-2026.12.21-rc.4-ce461599b172.zip",
+    "freeOutputBytes": 39784448,
+    "checks": [
+      "Public tag points to sourceCommit. Anonymous download matched 75859 bytes and SHA-256. Verified 48 ZIP entries, 47 member hashes and source metadata.",
+      "Windows x64 clean shared Release build and install passed hpss, ostf_hpss_installed and ostf_planar_module. Installed feature inventory identical. Mono and stereo HPSS and pitch-comb passed cancellation, rollback and alignment.",
+      "HPSS 2880037 stereo frames over 44 blocks identical, peak 2.98023224e-8. Pitch-comb 96017 stereo frames identical over three partitions, peak 1.49011612e-8. Both planar outputs identical to callbacks in four comparisons."
+    ],
+    "concurrency": "Local Python ctypes probe on public DLL. Two independent mono jobs at 48 kHz with separate buffers, synchronized after 2048 of 13037 frames. Alternating which job cancelled preserved its destinations and left the other job sample-identical to its reference in both runs. No DAW test."
+  }
 }
