@@ -1,4 +1,13 @@
 {
+  "singingFreshTicks": {
+    "branch": "develop",
+    "verifiedSource": "a180c9a67edf1ca9db67afb36537286836e8bf48",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_fresh_ticks.py, fresh-ticks.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick resynthesis. PPQ 960 and 960000 at fractional BPM, 22 selections, 44 stems and 22 mixes exact. Both stems rejoined to 148104 frames. 15 invalid tick inputs rejected. 42/44 state resumes. Missing Python rejected at both PPQs.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-fresh-ticks-example.zip SHA-256 009e9d8305171cb86d52c298c687d4a8267429aabf63a82d0e40b5c8035240b8",
+    "next": "Check singer switches with explicit IPA approximations across fractional tempo boundaries."
+  },
   "singingStoredTicks": {
     "branch": "develop",
     "verifiedSource": "afe0038906a42dbc86bb3a1e2a85c5a8bb6934fa",

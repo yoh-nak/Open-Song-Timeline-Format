@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · a180c9a67 · [OSTFP strict tick resynthesis](../examples/sdk/offline-singing/fresh-ticks.md#en) Windows Node 24.19.0, 22 selections, two voices, 42 state resumes, CPython 3.12.14. Listening pending.
+
 2026-12-22 · afe003890 · [OSTFP tick ranges](../examples/sdk/offline-singing/stored-ticks.md#en) Windows Node 24.19.0, 22 selections, two voices, playback only. Listening pending.
 
 2026-12-22 · 60373c9d5 · [OSTFP stored ranges](../examples/sdk/offline-singing/stored-ranges.md#en) Windows Node 24.19.0, 16 selections, two voices, playback only. Listening pending.
