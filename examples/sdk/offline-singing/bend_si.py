@@ -28,18 +28,28 @@ def bent():
 
 def positions(note,curve):
     """Find equal phase at least 14 ms later on a linear cents trajectory."""
-    points=curve["points"]
+    points=curve.get("points",[])
     start=note["startFrame"]
     length=note["endFrame"]-start
     if (curve.get("unit")!="cents" or curve.get("interpolation")!="linear"
-            or [p["frame"] for p in points]!=[start,start+length] or length<1440):
+            or not isinstance(points,list) or len(points)<2 or length<1440
+            or any(not isinstance(p,dict) or type(p.get("frame")) is not int for p in points)):
         return []
-    first,last=[p["value"] for p in points]
-    if max(abs(first),abs(last))>100:
+    frames=[p["frame"]-start for p in points]
+    values=[p.get("value") for p in points]
+    if (frames[0]!=0 or frames[-1]!=length
+            or any(a>=b for a,b in zip(frames,frames[1:]))
+            or any(type(v) not in (int,float) or not -100<=v<=100 for v in values)):
         return []
     cycles=[0.]
+    segment=0
     for i in range(min(length-1,2200)):
-        cents=first+(last-first)*i/length
+        while i>=frames[segment+1]:
+            segment+=1
+        left,right=frames[segment:segment+2]
+        first,last=values[segment:segment+2]
+        # Phase is continuous even where the pitch slope changes sign.
+        cents=first+(last-first)*(i-left)/(right-left)
         cycles.append(cycles[-1]+440*2**((note["midi"]-69+cents/100)/12)/48000)
     count=math.ceil(max(cycles[i+672]-cycles[i] for i in range(720)))
     if cycles[719]+count>=cycles[-1]:
@@ -87,6 +97,15 @@ def track(job,samples,events):
         for i in range(72,720):
             weight=strength*smooth((i-72)/120)*smooth((719-i)/336)
             result[a+i]=round(x[i]+weight*(future[i]*smooth(i/192)-x[i]))
+        if len(curves[0]["points"])>2:
+            # Match the entry energy without introducing a step at either edge.
+            before,after=rms(x[:480]),rms(result[a:a+480])
+            if min(before,after)>=128:
+                ratio=before/after
+                gain=max(.75,min(1.25,ratio/max(.93,min(1.07,ratio))))
+                for i in range(72,720):
+                    taper=smooth((i-72)/120)*smooth((719-i)/239)
+                    result[a+i]=round(result[a+i]*(1+(gain-1)*taper))
         changes.append(dict(noteId=key,curveId=curves[0]["id"],strength=strength,
                             startFrame=a+72+job["pcm"]["startFrame"],
                             endFrame=a+720+job["pcm"]["startFrame"],
@@ -94,9 +113,9 @@ def track(job,samples,events):
     return result,changes
 
 
-def audition(folder):
+def audition(folder,*,expected=None):
     source=(folder/"paired.ostf").read_bytes()
-    if source!=bent():
+    if source!=(bent() if expected is None else expected):
         raise ValueError("expected the bent /si/ score")
     takes=previous_by_voice(folder/"edit")
     _,_,x=compare(takes,source)

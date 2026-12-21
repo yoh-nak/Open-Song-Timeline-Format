@@ -25,11 +25,15 @@ center         −0.75 ms           center            +0.75 ms
 
 ## ja
 
+[折り返し](turn-si.md#ja)
+
 [母音の立ち上がり](settle-si.md#ja)で従来は見送っていたピッチカーブ付きのスペイン語 /si/ を比較します。指定周波数をフレームごとに積算し、同じ母音内で整数周期先の波形を補間して重ねます。対象はノート両端に1点ずつある線形の cents カーブで、各点が±100以内の場合です。最初の1.5 msと15 ms以降は保持します。
 
 2通りの配置で12音すべての上昇・下降方向を維持しました。表は測定窓の中心での指定値との比較です。108点中13点で差が広がりました。差分と全体のPCMは一致しました。共通コードを使う参照実装で、聴感、言語別の明瞭度、他社製品、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Turns](turn-si.md#en)
 
 Compare curved Spanish /si/ entries previously skipped by the [onset example](settle-si.md#en). Accumulate cycles from the requested frequency each frame. Interpolate later samples at an integer cycle offset within the same vowel. Only two-point linear cents curves at note endpoints within ±100 qualify. Preserve the first 1.5 ms and audio from 15 ms onward.
 
@@ -37,11 +41,15 @@ All 12 bends across two assignments retained their direction. The table compares
 
 ## es
 
+[Giros](turn-si.md#es)
+
 Compare los ataques de /si/ en español con curvas omitidas por el [ejemplo anterior](settle-si.md#es). Se acumulan ciclos según la frecuencia indicada en cada cuadro y se interpolan muestras posteriores de la misma vocal a un número entero de ciclos. Solo se admiten curvas lineales en cents con dos puntos en los extremos de la nota dentro de ±100. Se conservan los primeros 1,5 ms y la señal desde 15 ms.
 
 Las 12 curvas en dos repartos mantuvieron la dirección. Se compara el tono estimado con el objetivo en el centro de la ventana. El error aumentó en 13 de 108 mediciones. Coincidieron el PCM parcial y completo. Los procesos comparten código. Sin evaluar escucha, inteligibilidad por idioma, terceros, DAW ni tiempo real.
 
 ## zh
+
+[转折](turn-si.md#zh)
 
 比较[旧起音示例](settle-si.md#zh)跳过的带音高曲线的西班牙语 /si/。逐帧按指定频率累积周期，在同一元音内向后偏移整数个周期并插值混合。仅处理音符首尾各有一点、范围在±100音分内的线性曲线。保留前1.5毫秒及15毫秒以后的波形。
 
