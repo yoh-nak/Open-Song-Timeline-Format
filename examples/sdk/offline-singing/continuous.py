@@ -1428,6 +1428,32 @@ def _sustain_curve_weight(curve, start, window_ms=160, *, allow_offset=False):
     return entry*_ease((800-fastest)/400)*_ease(1.-min(up, down)/15.)
 
 
+def _support_s_i(audio, start, duration):
+    """Lift a weak voiced /i/ after /s/ without raising the preceding hiss."""
+    ms = RATE//1000
+    room = _ease((duration-100*ms)/(40*ms))
+    if not room:
+        return
+    x = struct.unpack_from(f"<{80*ms}h", audio, 2*start)
+    early = sum(v*v for v in x[8*ms:20*ms])/(12*ms)
+    body = sum(v*v for v in x[48*ms:])/(32*ms)
+    if early <= 100**2 or body <= early:
+        return
+    deficit = 10*math.log10(body/early)-2.
+    if deficit <= 0:
+        return
+    # Keep the original attack contour. Use one headroom limit for the
+    # whole gain envelope instead of clipping individual waveform peaks.
+    room *= _ease((10*math.log10(early/32768**2)+36)/10)
+    peak = max(map(abs,x[4*ms:44*ms]))
+    boost = min(2.5, .7*deficit, 20*math.log10(32767/peak))
+    if boost <= 0:
+        return
+    for i in range(4*ms,44*ms):
+        shape = _ease((i-4*ms)/(8*ms))*_ease((44*ms-1-i)/(26*ms))
+        struct.pack_into("<h",audio,2*(start+i),round(x[i]*10**(boost*room*shape/20)))
+
+
 def _ease_s_vowel_crest(audio, start, duration):
     """Reduce a delayed voiced crest without masking the initial /s/ release."""
     ms = RATE//1000
@@ -6780,6 +6806,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _ease_s_voicing(audio,start-origin,stop-start,history[0],period,second_end)
                 if caps.get("sEntryEnvelope") and second_end is not None:
                     _steady_s_entry(audio,start-origin,stop-start,history[0],period)
+            if caps.get("sIEntry") and event["alphabet"] == "ipa" and symbol == "i":
+                _support_s_i(audio,start-origin,stop-start)
             if caps.get("sVowelCrest") and event["alphabet"] == "ipa" and symbol in ("a","o"):
                 _ease_s_vowel_crest(audio,start-origin,stop-start)
         if (onset and caps.get("upperRestE") and symbol == "e"
@@ -7131,6 +7159,8 @@ if __name__ == "__main__":
                         help="strengthen mid-front e resonances inside sustained vowels")
     parser.add_argument("--bent-s-attack", action="store_true",
                         help="extend post-s attack balancing to gentle linear pitch curves")
+    parser.add_argument("--s-i-entry", action="store_true",
+                        help="support weak voicing in /si/ after the consonant release")
     parser.add_argument("--s-vowel-crest", action="store_true",
                         help="ease a delayed voiced peak on /sa/ and /so/")
     parser.add_argument("--s-attack-balance", action="store_true",
@@ -8137,6 +8167,8 @@ if __name__ == "__main__":
         parser.error("--s-rise-control requires --s-onset-level")
     if args.bent_s_attack and not args.s_attack_balance:
         parser.error("--bent-s-attack requires --s-attack-balance")
+    if args.s_i_entry and not args.s_onset_level:
+        parser.error("--s-i-entry requires --s-onset-level")
     if args.s_vowel_crest and not args.s_onset_level:
         parser.error("--s-vowel-crest requires --s-onset-level")
     if args.s_attack_balance and not args.s_onset_level:
@@ -9192,6 +9224,11 @@ if __name__ == "__main__":
     if args.s_vowel_crest:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps,engineId=caps["engineId"]+"-svowelcrest/1",sVowelCrest=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
+    if args.s_i_entry:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps,engineId=caps["engineId"]+"-sientry/1",sIEntry=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
     job = json.load(sys.stdin)
