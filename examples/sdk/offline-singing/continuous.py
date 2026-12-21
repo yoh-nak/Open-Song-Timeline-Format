@@ -3667,8 +3667,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
     vowel_blend = state_format.endswith("+vowel-blend/1")
     state_format = state_format.removesuffix("+vowel-blend/1")
     wide_slide = caps.get("wideReentrySlide", False)
-    brief_repeat = state_format.endswith("+brief-reattack/1")
-    state_format = state_format.removesuffix("+brief-reattack/1")
+    quick_light = state_format.endswith("+brief-reattack/2")
+    repeat_suffix = "+brief-reattack/2" if quick_light else "+brief-reattack/1"
+    brief_repeat = state_format.endswith(repeat_suffix)
+    state_format = state_format.removesuffix(repeat_suffix)
     reentry_slide = state_format.endswith("+reentry-slide/1")
     state_format = state_format.removesuffix("+reentry-slide/1")
     breath_variation = state_format.endswith("+breath-variation/1")
@@ -4187,7 +4189,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         repeat_out = False
         out_room = RATE//10
         in_room = history[repeat_index] if brief_repeat and repeat_in else RATE//10
-        if not RATE//20 <= in_room <= RATE//10:
+        # The incoming marker is available even when resuming on the
+        # second phone. Only v2 light markers admit a sub-50 ms gate.
+        minimum_room = RATE//25 if quick_light and event["id"] in light_ids else RATE//20
+        if not minimum_room <= in_room <= RATE//10:
             raise ValueError("invalid reattack duration")
         hold_in = entry and history[4] >= 3
         if hold_in:
@@ -4605,6 +4610,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                               and vowels[following["symbol"]][0] < 400
                               and event["alphabet"] == "ipa")
                 minimum = RATE//20 if brief_repeat and close_pair else RATE//10
+                if quick_light and close_pair and following["id"] in light_ids:
+                    minimum = RATE//25
                 repeat_out = _can_repeat(event, following, notes, close_pair=close_pair, minimum=minimum)
                 if brief_repeat and repeat_out:
                     out_room = min(out_room, stop-start, following["endFrame"]-stop)
@@ -7702,6 +7709,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
+    parser.add_argument("--quick-light", action="store_true",
+                        help="allow selected light close-vowel boundaries down to 40 ms")
     parser.add_argument("--brief-light", action="store_true",
                         help="ease selected light reattacks on close vowels shorter than 100 ms")
     parser.add_argument("--light-reattack", action="append", default=[], metavar="EVENT_ID",
@@ -8526,6 +8535,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.quick_light and not (args.brief_light and args.reattack_core):
+        parser.error("--quick-light requires --brief-light and --reattack-core")
     if args.brief_light and not (args.brief_reattack and args.light_reattack):
         parser.error("--brief-light requires --brief-reattack and --light-reattack")
     if not set(args.light_reattack).issubset(args.reattack):
@@ -9158,8 +9169,11 @@ if __name__ == "__main__":
     if args.brief_light:
         caps = dict(caps, engineId=caps["engineId"]+"-brieflight/1", briefLight=True)
     if args.brief_reattack:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/1"))
+        version = "2" if args.quick_light else "1"
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/"+version,
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/"+version))
+        if args.quick_light:
+            caps = dict(caps, engineId=caps["engineId"]+"-quicklight/1",quickLight=True)
     if args.slide_landing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-slidelanding/1", slideLanding=True)
     if args.wide_reentry_slide:
