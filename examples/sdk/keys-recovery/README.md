@@ -821,3 +821,53 @@ Windows 11 x64 · MSVC 2022 /O2 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo 
 **Español** · Coincidieron 552960 fotogramas estéreo de origen en 256 reinicios silenciosos. Start fue la etapa más larga en los 35 intervalos superiores a 10 ms y por sí sola superó ese tiempo 24 veces. El avance observado del reloj se mide aparte. Se desconocen el inicio audible y la espera del sistema. Una prueba anterior en modo clásico falló al validar la pausa y pasó al repetirla. Ahora se registran ambas lecturas en caso de error.
 
 **简体中文** · 256 次静音恢复中，552960 个立体声源帧完全一致。总耗时超过 10 毫秒的 35 次均以 Start 耗时最长，其中 24 次仅 Start 就超过 10 毫秒。时钟首次观测到前进的时间单独统计。无法确定实际出声时间或系统等待。旧模式有一次空白区间检查失败，重试通过。当时没有记录时钟读数，现已加入错误输出。
+
+<a id="refill-pairs"></a>
+## Empty queue recovery with the stream running
+
+[Host](clock_recovery.cpp) · [Analysis](refill_pairs.py) · [Tests](test_refill_pairs.py) · Completed captures [4](pairs4.tsv), [6](pairs6.tsv), [8](pairs8.tsv) · [Restart stages](#restart-stages)
+
+Use the preceding Windows build, saved state and MIDI. In cmd.exe from a separate build folder, set SRC to this source folder. Omit the path argument to summarize the archived captures.
+
+```bat
+clock_recovery.exe --refill-pairs > new.tsv && python -B "%SRC%\refill_pairs.py" new.tsv
+python -B "%SRC%\refill_pairs.py"
+```
+
+```mermaid
+flowchart LR
+ A[Confirm empty queue and stationary stream] --> B[Stop, recover MIDI, Reset]
+ A --> C[Recover MIDI while running]
+ B --> D[Submit and Start from zero]
+ C --> E[Submit at previous end]
+ D --> F[Observe advance beyond origin]
+ E --> F
+```
+
+Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · MSVC 2022 /O2 · 48 kHz stereo · 480-frame DSP blocks. Alternate order across four rounds per capture. Each mode uses its own prepared player and four consecutive gaps, with the same requested holds of 55 / 35 / 55 / 35 ms. Actual device deltas and song positions may differ. Advance only by the observed empty interval. The running stream must advance beyond the previous submitted end, then reach exactly the new end.
+
+Each row covers 48 recoveries. Times are elapsed ms, median / nearest-rank p99 / maximum. Total starts after confirming the hold ended with zero padding. It includes Stop where applicable, recovery, source comparison and transfer, ending at Start return or running ReleaseBuffer return. Observed adds the wait to the first positive stream advance. Both thresholds are strictly above 10 ms. This is a block-duration comparison, not audible latency.
+
+|Queue|Mode|Total ms|>10 ms|Observed ms|>10 ms|
+|---:|---|---|---:|---|---:|
+|1440|Restart|14.1153 / 141.1656 / 141.1656|30|27.64145 / 141.1673 / 141.1673|48|
+|1440|Running|1.94355 / 11.923 / 11.923|2|18.1752 / 29.8943 / 29.8943|48|
+|2880|Restart|14.88025 / 187.0741 / 187.0741|26|24.69335 / 187.0761 / 187.0761|48|
+|2880|Running|2.858 / 24.5715 / 24.5715|6|19.13395 / 41.0208 / 41.0208|48|
+
+Four of seven attempted captures stopped at the 8192-frame guard. Excluded in full, including successful prefixes. Capture 2 was never launched after 1 failed. The separate legacy --restarts check rejected 8640 frames once and passed on retry. The --restart-stages check passed.
+
+|Capture|Mode at rejection|Queue|Device first → last|Gap frames|
+|---:|---|---:|---|---:|
+|1|Restart|2880|2880 → 12480|9600|
+|3|Running|1440|21120 → 31680|10560|
+|5|Running|1440|40800 → 51840|11040|
+|7|Running|1440|10080 → 19680|9600|
+
+**日本語**　キューが空でストリーム時計が進んでいないことを確認し、音源の状態を進めて、稼働中のストリームに直接再充填しました。7 試行中 4 試行は空白が上限を超えて中断しました。完走した 3 試行では転送元 414720 ステレオフレームが original.f32 と完全一致しました。10 ms 超は再起動で 96 回中 56 回、停止なしで 96 回中 8 回でした。時計の進行を観測するまでの時間は全件で 10 ms を超えました。無音試験であり、実際の出音や DAW 適合は未確認です。
+
+**English** · Refill the running stream after recovering skipped MIDI. Four of seven captures exceeded the gap bound. In the three complete captures all 414720 stereo source frames matched original.f32 exactly. Totals exceeded 10 ms in 56/96 restarts and 8/96 running refills. All observed advances took over 10 ms from confirmation. Silent trials cannot establish audible continuity or DAW support.
+
+**Español** · Se repone la cola sin detener el flujo tras recuperar el MIDI omitido. Cuatro de siete pruebas superaron el límite de la pausa. En las tres completas coincidieron los 414720 fotogramas estéreo con original.f32. El total superó 10 ms en 56/96 reinicios y 8/96 recargas sin parar. Observar el avance siempre llevó más de 10 ms desde la confirmación. No se verificaron la salida audible ni los DAW.
+
+**简体中文** · 补算空白期间的 MIDI 后直接向运行中的流填充数据。7 次采集中有 4 次因空白超限而中止。其余 3 次共 414720 个立体声源帧与 original.f32 完全一致。重启有 56/96 次超过 10 毫秒，不停流填充有 8/96 次。自确认空队列到观测到时钟前进均超过 10 毫秒。静音测试未验证实际出声或 DAW 兼容性。

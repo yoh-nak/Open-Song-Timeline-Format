@@ -52,12 +52,17 @@ struct Playback {
 };
 
 static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Playback& sample,
-                 HANDLE ready) {
+                 HANDLE ready, UINT64 origin=0, Time submitted={}) {
     // A notification from before Stop must not count as a restart observation.
-    if (ready) CHECK(ResetEvent(ready));
-    sample.start=Clock::now();
-    CHECK(client->Start()==S_OK);
-    sample.started=Clock::now();
+    if (origin) {
+        // The running stream retains its clock and may already have advanced.
+        sample.start=sample.started=submitted;
+    } else {
+        if (ready) CHECK(ResetEvent(ready));
+        sample.start=Clock::now();
+        CHECK(client->Start()==S_OK);
+        sample.started=Clock::now();
+    }
     sample.lastPending=sample.start;
     do {
         const auto poll=Clock::now();
@@ -66,7 +71,8 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
         UINT64 position=0;
         CHECK(stream->GetPosition(&position,nullptr)==S_OK && position<=endTicks);
         const auto observed=Clock::now();
-        if (position && !sample.firstTicks) {
+        CHECK(position>=origin);
+        if (position>origin && !sample.firstTicks) {
             sample.progress=observed;
             sample.firstTicks=position;
         }
@@ -87,7 +93,7 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 enum class Refill { off, normal, delayed, startup, startupDelayed,
                     waitFirst, fillFirst, waitLate, fillLate,
                     wait480, fill480, wait960, fill960, release, releaseDelayed,
-                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed, restarts, restartStages };
+                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed, restarts, restartStages, pairedStop, pairedRun };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -416,7 +422,10 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
 static int restarts(T& player, const std::vector<float>& reference,
                     IAudioClient* client, IAudioRenderClient* sink, IAudioClock* stream,
                     IAudioClock2* device, HANDLE ready, UINT32 capacity, UINT64 frequency,
-                    DWORD round, bool stages) {
+                    DWORD round, Refill mode) {
+    const bool running=mode==Refill::pairedRun;
+    const bool paired=running || mode==Refill::pairedStop;
+    const bool stages=mode==Refill::restartStages;
     CHECK(capacity<=2880 && anchor+4*(T::maxGap+capacity)<=frames);
     const UINT64 ticks=capacity*(frequency/rate);
     std::vector<float> left(capacity),right(capacity);
@@ -443,7 +452,7 @@ static int restarts(T& player, const std::vector<float>& reference,
         }
         if (stages) copied=Clock::now();
         CHECK(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT)==S_OK);
-        if (stages) released=Clock::now();
+        if (stages || paired) released=Clock::now();
         return 0;
     };
     CHECK(packet()==0);
@@ -457,9 +466,11 @@ static int restarts(T& player, const std::vector<float>& reference,
         CHECK(device->GetDevicePosition(&first,nullptr)==S_OK);
         Sleep(delay);
         CHECK(device->GetDevicePosition(&last,nullptr)==S_OK);
-        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==ticks);
+        const UINT64 prior=running ? (i+1)*ticks : ticks;
+        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==prior);
         CHECK(client->GetCurrentPadding(&padding)==S_OK && !padding);
-        CHECK(client->Stop()==S_OK);
+        const auto detected=paired ? Clock::now() : Time{};
+        if (!running) CHECK(client->Stop()==S_OK);
         if (last<=first || last-first>T::maxGap || last-first>frames-at) {
             std::cerr<<"restart gap rejected: round="<<round<<" capacity="<<capacity
                      <<" gap="<<i<<" at="<<at<<" device="<<first<<".."<<last
@@ -470,18 +481,26 @@ static int restarts(T& player, const std::vector<float>& reference,
         const auto begin=Clock::now();
         CHECK(player.recover(resume)==R::ok && player.position()==resume);
         const auto recovered=Clock::now();
-        CHECK(client->Reset()==S_OK);
+        const UINT64 origin=running ? prior : 0;
+        if (running) { CHECK(ResetEvent(ready)); }
+        else { CHECK(client->Reset()==S_OK); }
         const auto reset=stages ? Clock::now() : Time{};
-        CHECK(stream->GetPosition(&position,nullptr)==S_OK && !position);
+        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==origin);
         const auto verified=stages ? Clock::now() : Time{};
         CHECK(packet()==0);
         Playback playback{};
-        CHECK(drain(client,stream,ticks,playback,ready)==0);
-        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==ticks);
+        CHECK(drain(client,stream,origin+ticks,playback,ready,origin,released)==0);
+        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==origin+ticks);
         std::cout<<round<<'\t'<<capacity<<'\t'<<i<<'\t'<<at<<'\t'<<delay
                  <<'\t'<<first<<'\t'<<last<<'\t'<<resume<<'\t'<<player.position()
                  <<'\t'<<frequency<<'\t'<<position<<'\t'<<elapsed(begin,recovered)
                  <<'\t'<<elapsed(begin,playback.started);
+        if (paired) {
+            CHECK(playback.firstTicks>origin);
+            std::cout<<'\t'<<(running ? "running" : "restart")<<'\t'<<origin
+                     <<'\t'<<playback.firstTicks<<'\t'<<elapsed(detected,begin)
+                     <<'\t'<<elapsed(begin,released)<<'\t'<<elapsed(playback.started,playback.progress);
+        }
         if (stages) {
             CHECK(playback.firstTicks>0);
             // Adjacent timestamps partition recovery through Start. The first
@@ -537,9 +556,10 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     const UINT64 endTicks=capacity*(frequency/rate);
     T player;
     CHECK(player.prepare(prepared,block,reference.size()/2,events));
-    if (refill==Refill::restarts || refill==Refill::restartStages)
+    if (refill==Refill::restarts || refill==Refill::restartStages ||
+        refill==Refill::pairedStop || refill==Refill::pairedRun)
         return restarts(player,reference,client.Get(),sink.Get(),stream.Get(),device.Get(),
-                        ready.get(),capacity,frequency,restartRound,refill==Refill::restartStages);
+                        ready.get(),capacity,frequency,restartRound,refill);
     CHECK(compareUntil(player,reference,anchor)==0);
     Playback initial{},restart{};
     CHECK(prime(sink.Get(),capacity)==0);
@@ -711,6 +731,18 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
+    if (refillPeriods==-10) {
+        std::cout<<"round\tcapacity\tgap\tat\tdelay_ms\tfirst\tlast\tresume\tend"
+                   "\tfrequency\tticks\trecover_ns\tready_ns\tmode\torigin\tfirst_ticks"
+                   "\tbefore_ns\tsubmit_ns\tprogress_ns\n";
+        for (DWORD round=0;round<4;++round)
+            for (int q=0;q<2;++q)
+                for (int j=0;j<2;++j)
+                    CHECK(trial(endpoint.Get(),prepared,events,reference,0,false,false,true,
+                                (round+j)%2 ? Refill::pairedRun : Refill::pairedStop,
+                                (round+q)%2 ? 6 : 3,false,false,round)==0);
+        return 0;
+    }
     if (refillPeriods==-8 || refillPeriods==-9) {
         const bool stages=refillPeriods==-9;
         std::cout<<"round\tcapacity\tgap\tat\tdelay_ms\tfirst\tlast\tresume\tend"
@@ -825,7 +857,7 @@ int main(int argc,char** argv) {
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--restart-stages" ? -9 : option=="--restarts" ? -8 : option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
+    const int periods=option=="--refill-pairs" ? -10 : option=="--restart-stages" ? -9 : option=="--restarts" ? -8 : option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
                       option=="--sustained" ? -3 :
                       option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
                       option=="--refill" || option=="--profile" || option=="--observe" ? 3 :

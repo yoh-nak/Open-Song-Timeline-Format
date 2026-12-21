@@ -74,7 +74,7 @@
 
 | 機能 | 対応版・検証範囲・制限 | 根拠 |
 |---|---|---|
-| <a id="keys"></a>Keys DSP · 0.26.0-rc.1 | 保存状態とMIDIから遅延した6か所を再描画。Windows 11 x64、48 kHz、480フレーム。オフライン720区間で左右が完全一致。CPU時間の差分は15.625 ms刻みで、OS待ち時間とDAW適合は未確認。 無音WASAPIの区間別測定256回で転送元552960ステレオフレームが一致。10 ms超の35回はすべてStartが最長。 | [WASAPI](../../examples/sdk/keys-recovery/README.md#restart-stages) · [TSV](../../examples/sdk/keys-recovery/cpu_batch.tsv) |
+| <a id="keys"></a>Keys DSP · 0.26.0-rc.1 | Windows 11 x64、48 kHz、480フレーム、無音WASAPI。7試行中4試行は空白が8192フレームを超えて中断。完走分は転送元414720ステレオフレームが一致。復帰処理の10 ms超は再起動56/96、停止なし8/96。時計の進行確認までは全件10 ms超。出音とDAW適合は未確認。 | [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
 | <a id="delay"></a>Ping Pong Delay | rc.5 · Windows x64のステレオ実装例。44.1/48 kHzでDry/Wet変更中の反復音をオフライン検証。実DAWの処理期限は未検証。 | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) |
 | <a id="feedback"></a>Feedback | Dry/Wet 50%固定でフィードバック変更36地点と次の反復音を照合。リミッターなし。 | [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) |
 | <a id="both"></a>Dry/Wet + Feedback | Dry/Wetとフィードバックの同時変更を72地点とその次の反復音で検算。 | [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) |

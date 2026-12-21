@@ -1913,6 +1913,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysRunningRefill": {
+    "branch": "develop",
+    "base": "87725e3f1c0957df6d57d66881cef642483e03c2",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --refill-pairs and refill_pairs.py",
+    "checks": "Windows 11 x64, 48 kHz, 480 frames, queues 1440/2880. 3/7 complete, 414720 exact stereo frames. Above 10 ms from empty confirmation to ready: restart 56/96, running 8/96. 53 tests passed.",
+    "limits": "Four captures rejected gaps above 8192 frames. Legacy restart rejected once, retry and stage check passed. All observed advances over 10 ms. Silent only.",
+    "next": "Test explicit long-gap recovery on a suspended control thread while keeping the bounded callback path unchanged."
+  },
   "keysRestartStages": {
     "branch": "develop",
     "base": "8ec16e89f8c378da2ce2fe46106fa565bb61f933",

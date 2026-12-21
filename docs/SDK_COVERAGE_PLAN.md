@@ -4258,3 +4258,7 @@ Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480 frames. On
 ### [Keys restart stage timing](../examples/sdk/keys-recovery/README.md#restart-stages)
 
 Windows 11 x64, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. Eight silent WASAPI captures. Start was the longest of ten measured stages in all 35 of 256 recoveries above 10 ms. Elapsed time does not identify scheduler waits or audible latency. One separate legacy gap check failed before a successful retry.
+
+### [Keys running refill](../examples/sdk/keys-recovery/README.md#refill-pairs)
+
+Windows 11 x64, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. Three complete silent comparisons, four stopped by the 8192-frame gap guard. Running refill exceeded 10 ms in 8/96 cases versus 56/96 with restart including Stop. All first observed advances exceeded 10 ms from confirmation. No audible or third-party host qualification.
