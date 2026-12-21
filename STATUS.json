@@ -1,4 +1,11 @@
 {
+  "pitchNativeSmooth": {
+    "branch": "develop",
+    "verifiedSource": "c93f49f6990164f918ff268a1805d1920ceb981e",
+    "scope": "Experimental tools/pitch_edge_worker.c and pitch_edge_replay.cjs --native ... --smooth. Distribution unchanged.",
+    "verified": "Windows x64 Node 24.22.3, Python 3.12.14 and Clang 23.1.6. 156/156 WAV hashes, four changes, 17 synthetic settings. Wrong hash refused, one verified save and overwrite refusal. No DAW or listening evidence.",
+    "next": "Listen to the four comparisons from tools/pitch_edge_smooth.py before considering SDK integration."
+  },
   "onsetStringRanking": {
     "branch": "develop",
     "verifiedSource": "5b57ccf91dca0dfb099c5a23eec3f5545374eb44",

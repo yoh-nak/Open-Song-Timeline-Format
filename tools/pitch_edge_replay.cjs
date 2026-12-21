@@ -70,7 +70,7 @@ function protect(wav, output, frame, direction) {
   return 0;
 }
 
-function nativeEdges(worker, wav, output, a, b) {
+function nativeEdges(worker, wav, output, a, b, smooth = false) {
   const ends = [[a-1, 1], [b, -1]];
   const packet = Buffer.alloc(8 * (guard+1));
   let cursor = 0;
@@ -82,7 +82,7 @@ function nativeEdges(worker, wav, output, a, b) {
     }
   }
   const size = 2 * (1 + 2*edge);
-  const job = spawnSync(worker, [], {
+  const job = spawnSync(worker, smooth ? ["--smooth"] : [], {
     input: packet, maxBuffer: size, timeout: 30000, windowsHide: true
   });
   requireThat(!job.error && job.status === 0 && job.stdout.length === size, "edge-worker-failed");
@@ -94,7 +94,7 @@ function nativeEdges(worker, wav, output, a, b) {
       const offset = 44 + 2*(start + i*direction);
       const sample = job.stdout.readInt16LE(cursor);
       cursor += 2;
-      if (!step || i === 1) requireThat(output.readInt16LE(offset) === sample, "invalid-edge-pcm");
+      if (!step || i === 1 || (smooth && i === edge)) requireThat(output.readInt16LE(offset) === sample, "invalid-edge-pcm");
       output.writeInt16LE(sample, offset);
     }
     return step;
@@ -108,6 +108,13 @@ function replay(args) {
     requireThat(pitchWorker && edgeWorker && path.isAbsolute(pitchWorker) &&
       path.isAbsolute(edgeWorker), "absolute-worker-paths-required");
     args = args.slice(3);
+  }
+  let expected;
+  if (args[0] === "--smooth") {
+    expected = args[1];
+    requireThat(edgeWorker && typeof expected === "string" && /^[a-f0-9]{64}$/.test(expected),
+      "native-and-trusted-smooth-hash-required");
+    args = args.slice(2);
   }
   const [source, record, trusted, target, ...extra] = args;
   requireThat(source && record && trusted && !extra.length, "source.wav record.json trustedSha256 [new.wav]");
@@ -151,6 +158,15 @@ function replay(args) {
     const selectionSha256 = hash(output.subarray(44+2*a, 44+2*b)), wavSha256 = hash(output);
     requireThat(equal(steps16, saved.steps16) && selectionSha256 === saved.selectionSha256 &&
       wavSha256 === saved.wavSha256, "edge-mismatch");
+    let result = {steps16, selectionSha256, wavSha256};
+    if (expected) {
+      // The previous WAV is verified before the optional second pass.
+      const smoothSteps16 = nativeEdges(edgeWorker, wav, output, a, b, true);
+      requireThat(hash(output) === expected && smoothSteps16.every((s, i) => !s || !steps16[i]),
+        "smooth-mismatch");
+      result = {steps16, smoothSteps16, previousSha256: wavSha256,
+        selectionSha256: hash(output.subarray(44+2*a, 44+2*b)), wavSha256: expected};
+    }
     if (target) {
       // Publish only a fully verified file, without replacing existing paths.
       const stage = fs.mkdtempSync(path.join(path.dirname(target), ".edge-"));
@@ -163,7 +179,7 @@ function replay(args) {
         fs.rmdirSync(stage);
       }
     }
-    return {steps16, selectionSha256, wavSha256};
+    return result;
   } finally {
     for (const name of ["analysis.json", "curve.json", "base.wav"])
       fs.rmSync(path.join(dir, name), {force:true});
