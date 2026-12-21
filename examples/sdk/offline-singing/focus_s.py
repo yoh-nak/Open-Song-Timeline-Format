@@ -13,13 +13,14 @@ def windows(lead, lower):
     phones = lead["phonemes"]
     for s, v in zip(phones, phones[1:]):
         start = v["startFrame"]
-        if (s["alphabet"] != "ipa" or v["alphabet"] != "ipa"
+        if (s.get("namespace") is not None or v.get("namespace") is not None
+                or s["alphabet"] != "ipa" or v["alphabet"] != "ipa"
                 or s["symbol"] != "s" or v["symbol"] not in vowels
                 or s["endFrame"] != start or s["resolvedNoteId"] != v["resolvedNoteId"]):
             continue
         for held in lower["phonemes"]:
             end = min(start + 3840, v["endFrame"], held["endFrame"])
-            if (held["alphabet"] == "ipa" and held["symbol"] in vowels
+            if (held.get("namespace") is None and held["alphabet"] == "ipa" and held["symbol"] in vowels
                     and held["startFrame"] <= start - 3840 and end - start >= 2304):
                 yield dict(lead=v["id"], lower=held["id"], startFrame=start, endFrame=end)
 
@@ -33,13 +34,13 @@ def focus(samples, origin, spans):
             raise ValueError("unordered, overlapping or out-of-range vowel spans")
         for i in range(a, b):
             t = min(i - a, b - 1 - i, 1152) / 1152
-            gain = 10 ** (-6 * (1 - math.cos(math.pi * t)) / 40)
+            gain = 10 ** (-span.get("depthDb", 6) * (1 - math.cos(math.pi * t)) / 40)
             out[i] = round(samples[i] * gain)
         last = b
     return out
 
 
-def render(takes, source):
+def prepare(takes, source):
     lead, lower = (takes[k][0] for k in ("voice.lead", "voice.lower"))
     spans = list(windows(lead, lower))
     stems = {}
@@ -50,6 +51,12 @@ def render(takes, source):
         return data, changes
 
     _, _, before = compare(takes, source, processor=process)
+    return stems, spans, before
+
+
+def render(takes, source):
+    stems, spans, before = prepare(takes, source)
+    lower = takes["voice.lower"][0]
     attenuated = focus(stems["voice.lower"], lower["pcm"]["startFrame"], spans)
 
     def replay(job, samples, events):
