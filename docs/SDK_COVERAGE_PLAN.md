@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 4222997d5 · [Sustain preview](../examples/sdk/offline-singing/sustain-preview.md#en) Windows, two singers, 208 pitch samples, four partial matches, Node 24.19.0, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 5df7f07ae · [Steady entry](../examples/sdk/offline-singing/steady-entry.md#en) Windows, two singers, 384 repeated attacks, two exact resumes, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 41718f1d7 · [Phrase entry](../examples/sdk/offline-singing/phrase-entry.md#en) Windows, two singers, 96 attack probes, two exact resumes, CPython 3.12.14. Listening pending.

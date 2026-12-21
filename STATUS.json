@@ -1,4 +1,13 @@
 {
+  "singingSustainPreview": {
+    "branch": "develop",
+    "verifiedSource": "4222997d5b5c0a9ebc8a1a5c58b07df1caddeaa4",
+    "scope": "examples/sdk/offline-singing/sustain_preview.py, receive_transfer.mjs, check_sustain_receiver.py, check_sustain_preview.py, sustain-preview.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 208 pitch samples across two casts, max 0.741 cents, 4 partial PCM exact. Node 24.19.0 TS SDK 1.1.27 transfer/2 original engine same score 2259499 bytes, 6 selections rejoined 247539 frames, 3000001 bytes rejected.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sustain-preview-example.zip SHA-256 30e48e294739d85ae35a0088910211b3e98f950e200fab067b9e21a542b3dd96",
+    "next": "Measure sustained vowel level across vibrato cycles and pitch changes."
+  },
   "singingSteadyEntry": {
     "branch": "develop",
     "verifiedSource": "5df7f07ae3c7401b18bb15719fafebf45cd757c9",
