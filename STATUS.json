@@ -1,4 +1,13 @@
 {
+  "singingBatchContext": {
+    "branch": "develop",
+    "verifiedSource": "534b5d03db08b1a315bd343174137b391fbec89f",
+    "scope": "examples/sdk/offline-singing/checkpoint_batch.py --share-context, check_batch_context.py, batch-context.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 54 selections matched saved PCM across six batches. Extended lower voice nine selections, 8 to 3 render calls, 830160 to 411120 body frames. Compact edited CLI outputs checked. No wall time claim.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-batch-context-example.zip SHA-256 a4553f1bc1e066d84ba2f676cb0dd59b1d130411ffdaa4d52e84a78240cc9005",
+    "next": "Check leading silence before the first available checkpoint."
+  },
   "singingBatchPcm": {
     "branch": "develop",
     "verifiedSource": "c30b57f47a74971a409e3fbc452f685ba2364a64",
