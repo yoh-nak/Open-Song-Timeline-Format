@@ -2620,6 +2620,26 @@ def _quick_gain(audio, start, code, *, arriving):
         struct.pack_into("<h",audio,pos,round(value))
 
 
+def _balance_vowel_end(audio, edge, tail, depth):
+    """Bound extreme changes in the last 5 ms relative to the same vowel."""
+    ms = RATE//1000
+    def power(at):
+        samples = struct.unpack_from(f"<{5*ms}h",audio,2*at)
+        return sum(x*x for x in samples)/(5*ms)
+    body,end = power(edge-50*ms),power(edge-5*ms)
+    if body < 100**2 or end < 16**2 or end >= body:
+        return
+    delta = 10*math.log10(body/end)-23
+    db = depth*math.copysign(min(2.5,max(0.,abs(delta)-.75)),delta)
+    if not db:
+        return
+    for frame in range(edge-14*ms,edge+tail):
+        gain = 10**(db*_ease((frame-edge+14*ms)/(10*ms))/20)
+        v, = struct.unpack_from("<h",audio,2*frame)
+        value = v*gain/math.sqrt(1+(max(1.,gain*gain)-1)*(v/32768)**2)
+        struct.pack_into("<h",audio,2*frame,round(value))
+
+
 def _quick_recovery(audio, start, room, duration):
     """Ease a local overshoot after a short vowel, without lifting quiet PCM."""
     ms = RATE//1000
@@ -5038,6 +5058,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         span -= round(rest_blend*(PHRASE_END-RATE*55//1000))
                         end_weight -= .78*rest_blend
                 ending = min(span, (swell_end-swell_start)//2)
+        balance_end = 0.
         if (caps.get("cycleRelease") and release and ending and symbol in vowels
                 and event.get("namespace") is None and curve is None
                 and stop == end == swell_end == note["endFrame"] and not caps.get("finalBreath")):
@@ -5052,6 +5073,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 span = max(span,floor*RATE)
             weight = _ease((stop-start-.300*RATE)/(.200*RATE))
             release += round(weight*max(0,span-release))
+            if caps.get("vowelRelease"):
+                # Avoid sub-cycle windows in the bass and leave high notes alone.
+                balance_end = weight*_ease((hz-250)/100)*_ease((600-hz)/120)
         coda_span = 0
         if (soft_end and caps.get("stopEnding") and symbol in vowels and ordinal+2 == len(events)
                 and event.get("namespace") is None and swell_end == stop and swell_start == start):
@@ -7529,6 +7553,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if code:
                 _quick_gain(audio,stop-origin-RATE*9//1000,code,arriving=False)
             history[dip_index] = code
+        if balance_end:
+            _balance_vowel_end(audio,stop-origin,tail,balance_end)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -7802,8 +7828,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
-    parser.add_argument("--cycle-release", nargs="?", const="low", choices=("low","balanced"),
-                        help="sustain the final vowel decay in the low or low and middle registers")
+    parser.add_argument("--cycle-release", nargs="?", const="low", choices=("low","balanced","vowel"),
+                        help="extend final decay in low or middle registers, optionally balance vowel levels")
     parser.add_argument("--quick-recovery", action="store_true",
                         help="ease early level peaks after short marked vowels")
     parser.add_argument("--quick-level", action="store_true",
@@ -9285,8 +9311,10 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*9//1000))
     if args.cycle_release:
         caps = dict(caps, engineId=caps["engineId"]+"-cycles/1",cycleRelease=True)
-        if args.cycle_release=="balanced":
+        if args.cycle_release in ("balanced","vowel"):
             caps = dict(caps, engineId=caps["engineId"][:-1]+"2",balancedCycles=True)
+            if args.cycle_release=="vowel":
+                caps = dict(caps,engineId=caps["engineId"][:-1]+"3",vowelRelease=True)
     if args.quick_recovery:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-recovery/1",quickRecovery=True,
