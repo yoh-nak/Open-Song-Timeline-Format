@@ -38,13 +38,13 @@ def peak(raw,edge):
     return max(level(raw,edge-1920+k*48,240) for k in range(36))-body
 
 
-def trace(part,caps,label):
+def trace(part,caps,label,*,lead_frames=2400):
     pulse=continuous.glottal_pulse
     edge=part["phonemes"][-1]["startFrame"]
     hz=[]
     def watch(*args,**kwargs):
         local=sys._getframe(1).f_locals
-        if edge-2400<=local["frame"]<edge+480:
+        if edge-lead_frames<=local["frame"]<edge+480:
             hz.append(local["hz"])
         return pulse(*args,**kwargs)
     continuous.glottal_pulse=watch
@@ -52,7 +52,7 @@ def trace(part,caps,label):
         reply=continuous.render(part,caps,continuous.PROFILES[label])
     finally:
         continuous.glottal_pulse=pulse
-    assert len(hz)==2880
+    assert len(hz)==lead_frames+480
     return hz,base64.b64decode(reply["audio"])
 
 

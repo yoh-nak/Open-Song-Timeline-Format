@@ -2679,27 +2679,37 @@ def _bridge_sweep_dip(audio, edge, interval):
                 struct.pack_into("<h",audio,2*(edge-16*hop+j),v)
 
 
-def _ease_swept_peak(audio, edge, code=0):
+def _sweep_hops(interval,glide,duration):
+    """Extend the 40 ms window into a long descent, in 2 ms steps."""
+    hop = RATE*2//1000
+    room = min(36,glide//hop,(duration-32*(RATE//1000))//hop)
+    return 20+round(max(0,room-20)*_ease((-interval-400)/800))
+
+
+def _ease_swept_peak(audio, edge, code=0, *, hops=20):
     """Reduce excess power inside a connected vowel sweep, before the new gate."""
     ms = RATE//1000
     hop = 2*ms
-    samples = struct.unpack_from(f"<{72*ms}h",audio,2*(edge-72*ms))
+    span = hops*hop
+    # Place the reference 12 ms before the start of the correction.
+    count = span+32*ms
+    samples = struct.unpack_from(f"<{count}h",audio,2*(edge-count))
     body = sum(x*x for x in samples[:20*ms])/(20*ms)
     if body < 100**2:
         return
-    cuts = [0.]*21
-    for k in range(2,19):
+    cuts = [0.]*(hops+1)
+    for k in range(2,hops-1):
         start = (14+k)*hop
         power = sum(x*x for x in samples[start:start+4*hop])/(4*hop)
         if power>body:
             cuts[k] = min(4.,max(0.,10*math.log10(power/body)-1.75))
-    for i in range(40*ms):
+    for i in range(span):
         k,j = divmod(i,hop)
         cut = cuts[k]+(cuts[k+1]-cuts[k])*_ease(j/hop)
         if cut or code:
-            mix = _ease((40*ms-i-1)/(6*ms))
+            mix = _ease((span-i-1)/(6*ms))
             gain = 10**(-(cut*mix+code*.01*(1-mix))/20)
-            struct.pack_into("<h",audio,2*(edge-40*ms+i),_sweep_sample(samples[32*ms+i],gain))
+            struct.pack_into("<h",audio,2*(edge-span+i),_sweep_sample(samples[32*ms+i],gain))
 
 
 def _balance_vowel_end(audio, edge, tail, depth):
@@ -7107,7 +7117,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and following["endFrame"]-stop>=RATE//4):
                     cut = _sweep_lift(audio,stop-origin)
                 history[sweep_index] = cut
-            _ease_swept_peak(audio,stop-origin,cut)
+            hops = _sweep_hops(interval,glide,stop-start) if caps.get("sweepFall") else 20
+            _ease_swept_peak(audio,stop-origin,cut,hops=hops)
             if (caps.get("sweepBridge") and interval>800 and not cut
                     and min(stop-start,following["endFrame"]-stop)>=RATE//4):
                 _bridge_sweep_dip(audio,stop-origin,interval)
@@ -7908,7 +7919,7 @@ if __name__ == "__main__":
                         help="recover weak high IPA y and u before phrase dynamics")
     parser.add_argument("--vowel-rise", action="store_true",
                         help="spread a late level rise before a connected vowel")
-    parser.add_argument("--sweep-level", nargs="?", const="out", choices=("out","joined","supported","bridge"),
+    parser.add_argument("--sweep-level", nargs="?", const="out", choices=("out","joined","supported","bridge","adaptive"),
                         help="ease peaks before a connected vowel change on the swept tract")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
@@ -10037,12 +10048,14 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*120//1000))
     if args.tap_fall_decay:
         caps = dict(caps, engineId=caps["engineId"]+"-tapfalldecay/1", tapFallDecay=True)
-    if args.sweep_level in ("joined","supported","bridge"):
+    if args.sweep_level in ("joined","supported","bridge","adaptive"):
         version = "1" if args.sweep_level=="joined" else "2"
         caps=dict(caps,engineId=caps["engineId"]+"-sweepjoin/"+version,
                   range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+sweep-join/"+version))
-    if args.sweep_level=="bridge":
+    if args.sweep_level in ("bridge","adaptive"):
         caps=dict(caps,engineId=caps["engineId"]+"-sweepbridge/1",sweepBridge=True)
+    if args.sweep_level=="adaptive":
+        caps=dict(caps,engineId=caps["engineId"]+"-sweepfall/1",sweepFall=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
