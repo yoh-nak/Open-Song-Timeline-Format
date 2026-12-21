@@ -1,4 +1,14 @@
 {
+  "singingVowelDynamics": {
+    "localStorage": "Deduplicated 118448984 logical bytes of generated WAV intermediates with SHA-256 matched hard links. Observed free space increased from 0 to 102125568 bytes.",
+    "branch": "develop",
+    "verifiedSource": "48d57ede09e58e79270011bdf07064d9370d5810",
+    "scope": "examples/sdk/offline-singing/dynamics_s.py, shift_s.py, check_dynamics_s.py, dynamics-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 32 MIDI 81 entries across four turns and two velocities. Phase RMS 4.413 to 1.938 and 2.707 to 1.442 degrees. Mean peak deviation 1.782 to 1.386 and 1.662 to 1.363 cents, one worse per velocity. 7 dB contrast at 35-45 ms on stems, 1.042 to 1.989 dB on mixed /so/. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-dynamics-s-example.zip SHA-256 880b76bc87b8331046307a9396bebe28ea9fc797666a5ae12b96e2dfd5d9ff46",
+    "next": "Inspect voice overlap at /so/ and test staggered entries."
+  },
   "singingLocalShift": {
     "branch": "develop",
     "verifiedSource": "ef7b7aadca335db88626185b3bb77c30f08b1533",

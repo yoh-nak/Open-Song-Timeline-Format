@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 48d57ede0 · [High vowel dynamics](../examples/sdk/offline-singing/dynamics-s.md#en) Windows, two assignments, 32 high vowels, 2 velocities, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · ef7b7aadc · [Local vowel shifts](../examples/sdk/offline-singing/shift-s.md#en) Windows, two assignments, 48 high vowels, 3 lengths, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 51d92556a · [High vowel lengths](../examples/sdk/offline-singing/length-s.md#en) Windows, two assignments, 48 high vowels, 3 lengths, exact full PCM, CPython 3.12.14. Listening pending.
