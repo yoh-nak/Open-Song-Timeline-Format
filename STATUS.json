@@ -1,4 +1,13 @@
 {
+  "singingBriefTapBridge": {
+    "branch": "develop",
+    "verifiedSource": "8c5e3a5bce4b2923380e759205c3e8a5984b6430",
+    "scope": "examples/sdk/offline-singing/continuous.py --brief-tap-bridge, check_brief_tap_bridge.py, brief-tap-bridge.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Mira. 961 approach lengths, ten exact excerpts, lower pre-contact rise 4.72 to 2.23 dB, alternate route 5.46 to 2.99 dB. Partial lower and reused lead matched full WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-brief-tap-bridge-example.zip SHA-256 151d2cafcbc932ea4655cfddf80e6d5452d8d2fa5be34dd2a1ae05fd1442a595",
+    "next": "Review taps/focus/compare.html blind. Check continuity across short contact and release durations."
+  },
   "singingFastSi": {
     "branch": "develop",
     "verifiedSource": "960273b9a9ca40b8eb9323415f8f2bfb3e21b1a0",

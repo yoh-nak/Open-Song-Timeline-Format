@@ -17,7 +17,7 @@ Audition aligned syllables as WAV or send individual voices to a worker.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · Internal singing, constant tempo, limited phonemes, up to 60 s. Offline example · high /e/ after a rest with pitch lanes, listening pending · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/2 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) · [Vowel balance after /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#en) · [Short and sustained /si/](../../examples/sdk/offline-singing/fast-si.md#en) |
+| Preview · Internal singing, constant tempo, limited phonemes, up to 60 s. Offline example · high /e/ after a rest with pitch lanes, listening pending · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/2 · brieftapbridge/1 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) · [Vowel balance after /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#en) · [Short and sustained /si/](../../examples/sdk/offline-singing/fast-si.md#en) · [Brief voiced taps](../../examples/sdk/offline-singing/brief-tap-bridge.md#en) |
 
 <a id="singing"></a>
 ## singing-host/1
