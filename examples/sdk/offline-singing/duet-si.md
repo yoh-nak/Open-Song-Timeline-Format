@@ -31,16 +31,24 @@ B WAV                          −0.293      −1.699      −3.950
 
 ## ja
 
+[外部エンジンでの /si/](engine-si.md#ja)
+
 [2声の入力](duet-fader.md#ja)。同じ音符のIPA /s/ が /i/ に直接つながる場合に、主旋律の摩擦音の末尾最大75 msを対称5タップで滑らかにします。60 ms以下は対象外、90 msまで段階的に適用します。組み立て済みの声部を使い、母音、下声、先頭の /s/ はミックス前に保持。全体合成と差分合成で一致しました。2配役の同じ摩擦音を測定し、各母音の開始400 ms後も20 msずつ比較しました。聴感、言語別の明瞭度、実機DAW、リアルタイム動作は未検証です。
 
 ## en
+
+[External engine /si/](engine-si.md#en)
 
 [Duet input](duet-fader.md#en). Smooth up to the last 75 ms of lead IPA /s/ directly before /i/ on the same note with five symmetric taps. Skip durations up to 60 ms and increase the effect through 90 ms. Use assembled stems. Vowels, backing and initial /s/ are unchanged before mixing. Full and resumed results matched. Both casts share the measured friction source. The test also compares 20 ms starting 400 ms into each vowel. Listening, language intelligibility, actual DAWs and real time remain untested.
 
 ## es
 
+[Motor externo /si/](engine-si.md#es)
+
 [Entrada del dúo](duet-fader.md#es). Se suavizan hasta los últimos 75 ms de la /s/ IPA principal justo antes de /i/ en la misma nota con cinco coeficientes simétricos. Sin efecto hasta 60 ms, aumenta hasta 90 ms. Se usan pistas ensambladas. Las vocales, la voz grave y la /s/ inicial no cambian antes de mezclar. Coincidieron la síntesis completa y la parcial. Ambos repartos comparten la fuente de fricción medida. También se comparan 20 ms desde los 400 ms de cada vocal. Sin pruebas auditivas, de inteligibilidad por idioma, DAW real ni tiempo real.
 
 ## zh
+
+[外部引擎 /si/](engine-si.md#zh)
 
 [二重唱输入](duet-fader.md#zh)。同一音符的主旋律IPA /s/ 紧接 /i/ 时，使用对称五抽头滤波器平滑末尾最多75毫秒。时长不超过60毫秒时跳过，到90毫秒逐步增强。处理拼接完成的声部，混音前保留元音、低声部和开头的 /s/。全曲和局部合成结果一致。两种分工共用被测摩擦声源。另比较每个元音开始400毫秒后的20毫秒。尚未验证听感、各语言清晰度、真实DAW和实时运行。

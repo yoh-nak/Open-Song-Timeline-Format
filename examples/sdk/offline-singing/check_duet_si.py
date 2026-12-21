@@ -3,7 +3,8 @@ from copy import deepcopy
 from pathlib import Path
 import sys
 
-from duet_si import apply,calibrate,rms,soften,stems
+from duet_si import soften
+from duet_fader import apply,calibrate,rms,stems
 from duet_vowel_gain import read
 import math
 

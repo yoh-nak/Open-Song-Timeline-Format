@@ -10,7 +10,8 @@ import zlib
 from continuous import ANTICIPATE, ONSET_STATE, PROFILES, _friction_seed, coefficients, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False):
+    steady_entry=steady_entry or soft_si
     phrase_entry=phrase_entry or steady_entry
     rest_release=rest_release or phrase_entry
     graded_s=graded_s or rest_release
@@ -49,6 +50,9 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
         caps=dict(caps,engineId=f"formants-{singer}-parallel-phrase-entry/1",phraseEntry=True)
     if steady_entry:
         caps=dict(caps,engineId=f"formants-{singer}-parallel-steady-entry/1",steadyEntry=True)
+    if soft_si:
+        # The final 75 ms depend on the next phone, inside the existing 154 ms bound.
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-soft-si/1",softSI=True)
     return caps
 
 
@@ -184,6 +188,10 @@ def render_balanced(job,caps,vowels):
                 struct.pack_into("<h",audio,pos,round(value*_smooth(i/(span-1))))
     if caps.get("phraseEntry"):
         _phrase_entry(audio,origin,body,phones,result["checkpoints"],vowels,job["voice"]["id"],caps.get("steadyEntry",False))
+    if caps.get("softSI"):
+        from duet_si import soften
+        samples=list(struct.unpack(f"<{len(audio)//2}h",audio))
+        audio=struct.pack(f"<{len(samples)}h",*soften(job,samples))
     result["audio"]=base64.b64encode(audio).decode("ascii")
     return result
 
@@ -192,6 +200,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--soft-si",action="store_true",help="ease high frequencies at the end of IPA /s/ before /i/")
     mode.add_argument("--steady-entry",action="store_true",help="stabilize breath level at vowel entry")
     mode.add_argument("--phrase-entry",action="store_true",help="add a soft breath on fresh vowel attacks")
     mode.add_argument("--rest-release",action="store_true",help="fade voiced resonance before internal rests")
@@ -203,7 +212,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si)
     job=json.load(sys.stdin)
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")

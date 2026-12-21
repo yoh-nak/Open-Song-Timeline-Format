@@ -4,7 +4,6 @@ import struct
 import sys
 import wave
 
-from duet_fader import apply,calibrate,rms,stems
 
 
 def soften(request,x):
@@ -35,6 +34,7 @@ def soften(request,x):
 
 
 def audition(root):
+    from duet_fader import apply,calibrate,rms,stems
     for tag in "AB":
         folder=root/tag
         pair=list(stems(folder/"moving"))
