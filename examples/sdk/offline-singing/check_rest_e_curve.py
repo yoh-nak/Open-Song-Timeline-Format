@@ -72,7 +72,7 @@ def compare(prior,root):
         j,x,_ = previous(root/"base",i)
         k,y,_ = previous(root/"revised",i)
         assert {key for key in j if j[key] != k[key]} == {"capabilities","requestId"}
-        assert k["capabilities"]["engineId"].endswith("-upperreste/2")
+        assert k["capabilities"]["engineId"].endswith("-upperreste/3")
         e = j["phonemes"][19]
         edge,end = e["startFrame"],e["endFrame"]
         pos = edge-j["pcm"]["startFrame"]

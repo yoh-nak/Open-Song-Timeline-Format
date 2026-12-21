@@ -1979,15 +1979,29 @@ def _shape_air_entry(audio, start, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
 
 
-def _rest_e_curve_weight(curve):
-    """Keep flat lanes neutral. Fade support on wide excursions from the note."""
+def _rest_e_curve_weight(curve, start, stop):
+    """Bound the actual cents heard on [start, stop), including clipped ramps."""
     if curve is None:
         return 1.
-    depth = max(abs(point["value"]) for point in curve["points"])
-    # Step lanes also approach full support continuously at zero depth.
-    if curve["interpolation"] == "step":
-        return _ease((35-depth)/30.)
-    return _ease((65-depth)/30.)
+    points = curve["points"]
+    step = curve["interpolation"] == "step"
+    # Each segment is monotone. Its extrema occur on the first and last
+    # audible frames. Hold the outer points as in the pitch oscillator.
+    depth = 0.
+    for i, p in enumerate(points):
+        if i and p["frame"] >= stop:
+            break
+        q = points[i+1] if i+1 < len(points) else None
+        left = max(start, p["frame"]) if i else start
+        right = min(stop, q["frame"]) if q else stop
+        if left >= right:
+            continue
+        for frame in (left, right-1):
+            value = p["value"]
+            if not step and q and frame > p["frame"]:
+                value += (q["value"]-value)*(frame-p["frame"])/(q["frame"]-p["frame"])
+            depth = max(depth, abs(value))
+    return _ease(((35 if step else 65)-depth)/30.)
 
 
 def _support_upper_e(audio, offset, duration, midi, air):
@@ -6745,7 +6759,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
             _support_upper_e(audio, start-origin, stop-start, note["midi"],
-                             air_weight*_rest_e_curve_weight(curve))
+                             air_weight*_rest_e_curve_weight(curve, start, stop))
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -9141,7 +9155,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-shorttapopening/1", shortTapOpening=True)
     if args.upper_rest_e:
         ahead = caps["timing"]["lookaheadFrames"]
-        caps = dict(caps, engineId=caps["engineId"]+"-upperreste/2", upperRestE=True,
+        caps = dict(caps, engineId=caps["engineId"]+"-upperreste/3", upperRestE=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*90//1000))
     job = json.load(sys.stdin)
