@@ -871,3 +871,41 @@ Four of seven attempted captures stopped at the 8192-frame guard. Excluded in fu
 **Español** · Se repone la cola sin detener el flujo tras recuperar el MIDI omitido. Cuatro de siete pruebas superaron el límite de la pausa. En las tres completas coincidieron los 414720 fotogramas estéreo con original.f32. El total superó 10 ms en 56/96 reinicios y 8/96 recargas sin parar. Observar el avance siempre llevó más de 10 ms desde la confirmación. No se verificaron la salida audible ni los DAW.
 
 **简体中文** · 补算空白期间的 MIDI 后直接向运行中的流填充数据。7 次采集中有 4 次因空白超限而中止。其余 3 次共 414720 个立体声源帧与 original.f32 完全一致。重启有 56/96 次超过 10 毫秒，不停流填充有 8/96 次。自确认空队列到观测到时钟前进均超过 10 毫秒。静音测试未验证实际出声或 DAW 兼容性。
+
+<a id="long-gap"></a>
+## Long gaps with playback stopped
+
+[Stopped recovery helper](fixture.hpp) · [Boundary tests](recovery.cpp) · [WASAPI host](clock_recovery.cpp) · [Capture](long_gap.tsv) · [Analysis](long_gap.py) · [Tests](test_long_gap.py) · [Original gap rejections](#refill-pairs)
+
+Use the build above with the updated fixture.hpp and saved state, MIDI and original.f32. Run from the build folder in an x64 MSVC prompt with SRC pointing to this example directory.
+
+```bat
+cl /nologo /EHsc /std:c++17 /W4 /O2 recovery.cpp && recovery.exe
+cl /nologo /EHsc /std:c++17 /W4 /O2 clock_recovery.cpp && clock_recovery.exe --long-gap > new.tsv && python -B "%SRC%\long_gap.py" new.tsv
+```
+
+```mermaid
+flowchart LR
+ A[Stop client and suspend callbacks] --> B[Copy player for gaps over 8192]
+ B --> C[Replay MIDI in up to four chunks]
+ C -->|Any failure| D[Keep original cursor and voices]
+ C -->|All succeed| E[Move candidate into player]
+ E --> F[Reset client and refill]
+```
+
+The reference helper R recoverStopped(T& player, T::Frame target) runs on the control thread only. Copying the event list may allocate and throw. A backward target returns wrongPosition. A target beyond the song or more than 32768 frames ahead returns outOfRange. MIDI failures propagate without committing earlier chunks. Only events before target are replayed. The transaction ends before device Reset and transfer. The public 0.26.0-rc.1 headers and the 8192-frame limit of Timeline::recover are unchanged.
+
+Windows 11 x64 · MSVC 2022 /O2 · 48 kHz stereo · 480 frames. Four rounds per queue, each with separate trials requesting 200, 350 and 550 ms of empty queue time at frame 22000. Device deltas ranged from 9600 to 28800 frames. Eight cases each used two, three and four chunks. Times in ms are median / nearest-rank p99 / maximum for 12 observations per queue. Restart spans recovery through Start return, excluding Stop and the hold. Progress measures the subsequent wait to observe the stream clock advance.
+
+|Queue frames|Recovery|>10 ms|Restart|>10 ms|Progress|>10 ms|
+|---:|---|---:|---|---:|---|---:|
+|1440|8.03365 / 11.6097 / 11.6097|2|20.3874 / 59.791 / 59.791|9|4.89355 / 16.5798 / 16.5798|4|
+|2880|10.2655 / 14.8643 / 14.8643|6|17.07455 / 48.1397 / 48.1397|11|6.1399 / 13.674 / 13.674|4|
+
+**日本語**　前回中断した 4 区間をオフラインで再現し、2 区間目の不正な MIDI と曲末超過で元の音源とイベント位置が保たれることを確認しました。停止中に限り最大 32768 フレームを処理します。無音再生 24 回で再充填元 51840 ステレオフレームと曲末までのオフライン出力 700320 フレームが original.f32 と完全一致しました。復帰だけで 8 回が 10 ms を超えました。実際の出音や DAW 適合は未確認です。
+
+**English** · Replayed the four previously rejected gaps offline. Invalid MIDI in chunk two and an out-of-song target preserved the original state. The stopped path accepts up to 32768 frames. All 24 silent trials matched original.f32 exactly for 51840 stereo refill frames and 700320 offline suffix frames. Recovery alone exceeded 10 ms eight times. Audible output and DAWs remain unverified.
+
+**Español** · Se reprodujeron sin conexión las cuatro pausas rechazadas. Un MIDI inválido en el segundo tramo y un destino fuera de la canción conservaron el estado original. Con la reproducción detenida se admiten hasta 32768 fotogramas. En 24 pruebas silenciosas coincidieron exactamente con original.f32 los 51840 fotogramas estéreo de recarga y los 700320 restantes sin conexión. La recuperación superó 10 ms ocho veces. No se verificaron la salida audible ni los DAW.
+
+**简体中文** · 离线重现此前被拒绝的四段空白。第二段 MIDI 无效或目标越过曲末时，原始状态和事件位置均保持不变。停止播放后最多处理 32768 帧。24 次静音试验的 51840 个立体声填充源帧和后续 700320 个离线帧均与 original.f32 完全一致。恢复本身有 8 次超过 10 毫秒。未验证实际出声和 DAW 兼容性。

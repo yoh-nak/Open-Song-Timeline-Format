@@ -93,7 +93,7 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 enum class Refill { off, normal, delayed, startup, startupDelayed,
                     waitFirst, fillFirst, waitLate, fillLate,
                     wait480, fill480, wait960, fill960, release, releaseDelayed,
-                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed, restarts, restartStages, pairedStop, pairedRun };
+                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed, restarts, restartStages, pairedStop, pairedRun, longGap };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -422,10 +422,11 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
 static int restarts(T& player, const std::vector<float>& reference,
                     IAudioClient* client, IAudioRenderClient* sink, IAudioClock* stream,
                     IAudioClock2* device, HANDLE ready, UINT32 capacity, UINT64 frequency,
-                    DWORD round, Refill mode) {
+                    DWORD round, Refill mode, DWORD holdMs) {
+    const bool extended=mode==Refill::longGap;
     const bool running=mode==Refill::pairedRun;
     const bool paired=running || mode==Refill::pairedStop;
-    const bool stages=mode==Refill::restartStages;
+    const bool stages=mode==Refill::restartStages || extended;
     CHECK(capacity<=2880 && anchor+4*(T::maxGap+capacity)<=frames);
     const UINT64 ticks=capacity*(frequency/rate);
     std::vector<float> left(capacity),right(capacity);
@@ -458,9 +459,10 @@ static int restarts(T& player, const std::vector<float>& reference,
     CHECK(packet()==0);
     Playback initial{};
     CHECK(drain(client,stream,ticks,initial,ready)==0);
-    for (unsigned i=0;i<4;++i) {
+    const auto limit=extended ? stoppedLimit : T::maxGap;
+    for (unsigned i=0;i<(extended ? 1u : 4u);++i) {
         const auto at=player.position();
-        const DWORD delay=i%2 ? 35 : 55;
+        const DWORD delay=extended ? holdMs : (i%2 ? 35 : 55);
         UINT64 first=0,last=0,position=0;
         UINT32 padding=0;
         CHECK(device->GetDevicePosition(&first,nullptr)==S_OK);
@@ -471,15 +473,16 @@ static int restarts(T& player, const std::vector<float>& reference,
         CHECK(client->GetCurrentPadding(&padding)==S_OK && !padding);
         const auto detected=paired ? Clock::now() : Time{};
         if (!running) CHECK(client->Stop()==S_OK);
-        if (last<=first || last-first>T::maxGap || last-first>frames-at) {
+        if (last<=first || last-first>limit || last-first>frames-at-capacity) {
             std::cerr<<"restart gap rejected: round="<<round<<" capacity="<<capacity
                      <<" gap="<<i<<" at="<<at<<" device="<<first<<".."<<last
-                     <<" max_gap="<<T::maxGap<<" remaining="<<frames-at<<'\n';
+                     <<" max_gap="<<limit<<" remaining="<<frames-at-capacity<<'\n';
             return 1;
         }
         const auto resume=at+(last-first);
         const auto begin=Clock::now();
-        CHECK(player.recover(resume)==R::ok && player.position()==resume);
+        const auto status=extended ? recoverStopped(player,resume) : player.recover(resume);
+        CHECK(status==R::ok && player.position()==resume);
         const auto recovered=Clock::now();
         const UINT64 origin=running ? prior : 0;
         if (running) { CHECK(ResetEvent(ready)); }
@@ -557,9 +560,9 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     T player;
     CHECK(player.prepare(prepared,block,reference.size()/2,events));
     if (refill==Refill::restarts || refill==Refill::restartStages ||
-        refill==Refill::pairedStop || refill==Refill::pairedRun)
+        refill==Refill::pairedStop || refill==Refill::pairedRun || refill==Refill::longGap)
         return restarts(player,reference,client.Get(),sink.Get(),stream.Get(),device.Get(),
-                        ready.get(),capacity,frequency,restartRound,refill);
+                        ready.get(),capacity,frequency,restartRound,refill,waitMs);
     CHECK(compareUntil(player,reference,anchor)==0);
     Playback initial{},restart{};
     CHECK(prime(sink.Get(),capacity)==0);
@@ -743,13 +746,21 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
                                 (round+q)%2 ? 6 : 3,false,false,round)==0);
         return 0;
     }
-    if (refillPeriods==-8 || refillPeriods==-9) {
-        const bool stages=refillPeriods==-9;
+    if (refillPeriods==-8 || refillPeriods==-9 || refillPeriods==-11) {
+        const bool stages=refillPeriods!=-8;
         std::cout<<"round\tcapacity\tgap\tat\tdelay_ms\tfirst\tlast\tresume\tend"
                    "\tfrequency\tticks\trecover_ns\trestart_ns";
         if (stages) std::cout<<"\treset_ns\tclock_ns\trender_ns\tcompare_ns\tget_ns\tcopy_ns"
                                "\trelease_ns\tready_ns\tstart_ns\tprogress_ns\tfirst_ticks";
         std::cout<<'\n';
+        if (refillPeriods==-11) {
+            for (DWORD round=0;round<4;++round)
+                for (DWORD hold : {200u,350u,550u})
+                    for (int q=0;q<2;++q)
+                        CHECK(trial(endpoint.Get(),prepared,events,reference,hold,false,false,true,
+                                    Refill::longGap,(round+q)%2 ? 6 : 3,false,false,round)==0);
+            return 0;
+        }
         for (DWORD round=0;round<4;++round)
             for (int q=0;q<2;++q)
                 CHECK(trial(endpoint.Get(),prepared,events,reference,0,false,false,true,
@@ -857,7 +868,7 @@ int main(int argc,char** argv) {
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--refill-pairs" ? -10 : option=="--restart-stages" ? -9 : option=="--restarts" ? -8 : option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
+    const int periods=option=="--long-gap" ? -11 : option=="--refill-pairs" ? -10 : option=="--restart-stages" ? -9 : option=="--restarts" ? -8 : option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
                       option=="--sustained" ? -3 :
                       option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
                       option=="--refill" || option=="--profile" || option=="--observe" ? 3 :

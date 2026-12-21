@@ -68,6 +68,43 @@ int main() {
         }
         std::cout<<"block="<<width<<" gaps="<<std::size(cases)<<" max_recovery_us="<<longest<<'\n';
     }
+    // Reproduce the four device deltas rejected by --refill-pairs, then
+    // exercise chunk edges and events exactly at the recovery destination.
+    const Gap longCases[]={{22000,31600},{35920,46480},{22000,33040},{29200,38800},
+                           {22000,30192},{22000,30193},{22000,36217},{22000,38384},
+                           {22000,42000},{22000,54768}};
+    auto matchUntil=[&](std::size_t end) {
+        while (player.position()<end) {
+            const auto at=player.position();
+            const auto n=std::min<T::Frame>(480,end-at);
+            CHECK(player.render(at,left.data(),right.data(),n)==R::ok);
+            for (std::size_t i=0;i<n;++i)
+                CHECK(left[i]==reference[2*(at+i)] && right[i]==reference[2*(at+i)+1]);
+        }
+        return 0;
+    };
+    for (auto gap : longCases) {
+        CHECK(player.prepare(prepared,480,frames,events));
+        CHECK(matchUntil(gap.first)==0);
+        if (gap.end-gap.first>T::maxGap)
+            CHECK(player.recover(gap.end)==R::outOfRange && player.position()==gap.first);
+        CHECK(recoverStopped(player,gap.end)==R::ok && player.position()==gap.end);
+        CHECK(matchUntil(frames)==0);
+    }
+    invalid=events;
+    invalid.push_back({31000,E::midi(0,0,{0x90,60,90})});
+    std::stable_sort(invalid.begin(),invalid.end(),[](const auto& x,const auto& y){return x.at<y.at;});
+    CHECK(player.prepare(prepared,480,frames,invalid));
+    CHECK(matchUntil(22000)==0);
+    CHECK(recoverStopped(player,21999)==R::wrongPosition);
+    CHECK(recoverStopped(player,22000+stoppedLimit+1)==R::outOfRange);
+    CHECK(recoverStopped(player,33040)==R::rejected && player.position()==22000);
+    CHECK(matchUntil(31000)==0);
+    CHECK(player.prepare(prepared,480,frames,events));
+    CHECK(matchUntil(50000)==0);
+    CHECK(recoverStopped(player,frames+1)==R::outOfRange && player.position()==50000);
+    CHECK(matchUntil(frames)==0);
+    std::cout<<"stopped_cases="<<std::size(longCases)<<" rollback=ok\n";
     // Negative control: dropping the pedal-up and bass events cannot reproduce the suffix.
     auto dropped=events;
     dropped.erase(std::remove_if(dropped.begin(),dropped.end(),

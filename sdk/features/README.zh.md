@@ -76,7 +76,7 @@
 
 | 功能 | 版本、验证范围与限制 | 依据 |
 |---|---|---|
-| <a id="keys"></a>Keys DSP · 0.26.0-rc.1 | Windows 11 x64，48 kHz，480 帧，静音 WASAPI。7 次采集中 4 次空白超过 8192 帧而中止。完成的试验共 414720 个立体声源帧完全一致。重启有 56/96 次超过 10 毫秒，不停流填充有 8/96 次。观测时钟前进均超过 10 毫秒。未验证实际出声和 DAW 兼容性。 | [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| <a id="keys"></a>Keys DSP · 0.26.0-rc.1 | Windows 11 x64，48 kHz，480 帧。常规恢复最多 8192 帧，停止播放后最多 32768 帧，失败时保留原始状态。24 次静音 WASAPI 填充源帧均一致。恢复有 8 次超过 10 毫秒。未验证实际出声和 DAW 兼容性。 | [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
 | <a id="delay"></a>Ping Pong Delay | rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。 | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) |
 | <a id="feedback"></a>Feedback | 固定 50% 混合，核对 36 个反馈变化位置与后续回声。无限幅器。 | [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) |
 | <a id="both"></a>Dry/Wet + Feedback | 同时调整 Dry/Wet 与反馈，核对 72 处及后续回声。 | [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) |

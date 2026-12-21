@@ -1978,6 +1978,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysStoppedLongGap": {
+    "branch": "develop",
+    "base": "c0d8f3b7ec33bf8ecd2cbc164f22b950fabbefef",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "unit": "examples/sdk/keys-recovery/fixture.hpp recoverStopped, clock_recovery.cpp --long-gap, recovery.cpp and long_gap.py",
+    "checks": "Windows 11 x64, 48 kHz, 480 frames. Ten offline cases including four rejected gaps, rollback checks and 55 Python tests passed. 24 silent WASAPI trials matched 51840 stereo refill frames and 700320 offline suffix frames.",
+    "limits": "Control thread with callbacks suspended, up to 32768 frames. Recovery alone exceeded 10 ms in 8/24 trials. No audible or DAW qualification.",
+    "next": "Measure the handoff from bounded running refill to stopped recovery across the 8192-frame boundary."
+  },
   "keysRunningRefill": {
     "branch": "develop",
     "base": "87725e3f1c0957df6d57d66881cef642483e03c2",

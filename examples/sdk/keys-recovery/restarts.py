@@ -13,7 +13,9 @@ STAGES = ("recover_ns reset_ns clock_ns render_ns compare_ns get_ns copy_ns "
 EXTRA = STAGES[1:] + ["progress_ns", "first_ticks"]
 
 
-def load(path, *, stages=False):
+def load(path, *, stages=False, long_gap=False):
+    stages = stages or long_gap
+    limit = 32768 if long_gap else 8192
     fields = FIELDS + EXTRA if stages else FIELDS
     with Path(path).open(encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source, delimiter="\t")
@@ -24,16 +26,21 @@ def load(path, *, stages=False):
             if len(raw) != len(fields):
                 raise ValueError("incomplete restart row")
             p = dict(zip(fields, map(int, raw)))
-            turn, j = divmod(i, 8)
-            q, gap = divmod(j, 4)
+            if long_gap:
+                turn, j = divmod(i, 6)
+                q, gap, delay = j % 2, 0, (200, 350, 550)[j//2]
+            else:
+                turn, j = divmod(i, 8)
+                q, gap = divmod(j, 4)
+                delay = 35 if gap % 2 else 55
             cap = (1440, 2880)[(turn+q) % 2]
             if (p["round"], p["capacity"], p["gap"], p["delay_ms"]) != (
-                    turn, cap, gap, 35 if gap % 2 else 55):
+                    turn, cap, gap, delay):
                 raise ValueError("unexpected trial order")
             if p["at"] != (rows[-1]["end"] if gap else 22000):
                 raise ValueError("song cursor discontinuity")
             delta = p["last"] - p["first"]
-            if (p["first"] < 0 or not 0 < delta <= 8192
+            if (p["first"] < 0 or not 0 < delta <= limit
                     or (gap and p["first"] < rows[-1]["last"])
                     or p["resume"] != p["at"] + delta):
                 raise ValueError("invalid device interval")
@@ -51,7 +58,7 @@ def load(path, *, stages=False):
                 if not 0 < p["first_ticks"] <= p["ticks"]:
                     raise ValueError("invalid first stream progress")
             rows.append(p)
-    if len(rows) != 32:
+    if len(rows) != (24 if long_gap else 32):
         raise ValueError("incomplete restart trials")
     return rows
 

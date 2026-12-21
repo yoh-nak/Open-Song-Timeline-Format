@@ -4272,3 +4272,7 @@ Windows 11 x64, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. Eight si
 ### [Keys running refill](../examples/sdk/keys-recovery/README.md#refill-pairs)
 
 Windows 11 x64, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. Three complete silent comparisons, four stopped by the 8192-frame gap guard. Running refill exceeded 10 ms in 8/96 cases versus 56/96 with restart including Stop. All first observed advances exceeded 10 ms from confirmation. No audible or third-party host qualification.
+
+### [Keys stopped long-gap recovery](../examples/sdk/keys-recovery/README.md#long-gap)
+
+Windows 11 x64 reference host, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. The suspended control thread replays up to four bounded chunks on a private player. Ten offline cases and rollback checks passed. All 24 silent WASAPI trials matched the saved stereo source. Eight recoveries exceeded 10 ms. The SDK and running refill limit remain unchanged.

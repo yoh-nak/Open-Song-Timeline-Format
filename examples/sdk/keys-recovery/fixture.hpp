@@ -1,5 +1,7 @@
 #pragma once
 #include "timeline.hpp"
+#include <type_traits>
+#include <utility>
 #include <chrono>
 #include <cmath>
 #include <fstream>
@@ -36,4 +38,22 @@ inline int loadFixture(KeysHost& prepared, std::vector<T::Message>& events,
     CHECK(expected.peek()==std::char_traits<char>::eof());
     CHECK(std::all_of(reference.begin(),reference.end(),[](float x){return std::isfinite(x);}));
     return 0;
+}
+
+// Reference host only. The caller must stop playback and suspend callbacks.
+// Copying the event vector can allocate. Keep the original until every chunk succeeds.
+constexpr T::Frame stoppedLimit=4*T::maxGap;
+inline R recoverStopped(T& player,T::Frame target) {
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    if (target<player.position()) return R::wrongPosition;
+    if (target-player.position()>stoppedLimit) return R::outOfRange;
+    if (target-player.position()<=T::maxGap) return player.recover(target);
+    T candidate=player;
+    while (candidate.position()<target) {
+        const auto step=std::min(T::maxGap,target-candidate.position());
+        const auto result=candidate.recover(candidate.position()+step);
+        if (result!=R::ok) return result;
+    }
+    player=std::move(candidate);
+    return R::ok;
 }
