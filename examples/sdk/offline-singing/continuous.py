@@ -664,6 +664,15 @@ def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, p
     return end, last
 
 
+def _nucleus_depth(event, note, curve):
+    """Fade in pitch motion on a vowel that leaves room for a final consonant."""
+    start, stop = event["startFrame"], event["endFrame"]
+    if (curve is not None or event.get("namespace") is not None
+            or start < note["startFrame"] or stop >= note["endFrame"]):
+        return 0.
+    return _ease((stop-start-.400*RATE)/(.200*RATE))
+
+
 def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False):
     """Look through short gates only as far as the onset and fade require."""
     event = events[index]
@@ -5432,10 +5441,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if "vibratoRateHz" in caps:
                     motion = (motion[0], motion[1], caps["vibratoRateHz"], motion[3])
                 balance = level_vibrato
+        # A following consonant shortens the nucleus without shortening the
+        # note. Use the vowel clock and the same ramp as full-note cadences.
+        nucleus = 0.
+        if (vibrato and not vibrato_join and caps.get("nucleusVibrato") and motion is None and symbol in vowels
+                and not (hold_in or hold_out or repeat_in or repeat_out)):
+            nucleus = _nucleus_depth(event, note, curve)
+            if nucleus:
+                motion_depth = nucleus
+                motion = _vibrato_window(event, note, None, job["voice"]["id"], short_exit=True)
+                if "vibratoRateHz" in caps:
+                    motion = (motion[0], motion[1], caps["vibratoRateHz"], motion[3])
+                balance = level_vibrato
         air_pitch = fall_pitch = 0.
         if (caps.get("phraseContour") and symbol in vowels and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
-                and stop <= note["endFrame"] and not (hold_in or repeat_in) and (not motion or cadence)):
+                and stop <= note["endFrame"] and not (hold_in or repeat_in) and (not motion or cadence or nucleus)):
             # Keep scored curves, legato slides and sustained vibrato independent.
             # The incoming air span and breath age are checkpointed.
             length = stop-start
@@ -5448,6 +5469,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if ending and swell_end == stop and swell_start == start and not (outgoing or glide):
                 fall_span = min(ending, .120*RATE)
                 fall_pitch = 24*room*end_weight*_ease((fall_span-.030*RATE)/(.060*RATE))
+        if nucleus:
+            air_pitch *= 1-nucleus
+            fall_pitch *= 1-nucleus
         held_release = 0.
         if cadence:
             # Blend from the short-note contour without doubling its pitch fall.
@@ -7314,6 +7338,8 @@ if __name__ == "__main__":
                         help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--nucleus-vibrato", action="store_true",
+                        help="grade vibrato by vowel duration before a note ends")
     parser.add_argument("--vibrato", action="store_true",
                         help="gradually introduce vibrato on long vowels without a pitch curve")
     parser.add_argument("--aspirate", action="store_true",
@@ -7999,6 +8025,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
         parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
+    if args.nucleus_vibrato and (not args.vibrato or args.vibrato_join):
+        parser.error("--nucleus-vibrato requires --vibrato without --vibrato-join")
     if args.evolving_vibrato and not args.vibrato:
         parser.error("--evolving-vibrato requires --vibrato")
     if args.vibrato_level and not args.vibrato:
@@ -8576,6 +8604,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
+    if args.nucleus_vibrato:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nucleusvib/1", nucleusVibrato=True)
     if args.soft_voice:
         amount_id = struct.pack(">d", args.soft_voice).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-soft{amount_id}/1",
