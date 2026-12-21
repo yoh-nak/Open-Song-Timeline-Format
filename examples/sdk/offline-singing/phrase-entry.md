@@ -29,11 +29,15 @@ MIDI 48 59 69 76 × a i u × 60 / 250 ms × 2 singers × vowel / s + vowel
 
 ## ja
 
+[母音を繰り返すときの音量](steady-entry.md#ja)
+
 [休符前の減衰](rest-release.md#ja)に加え、発振器と共鳴が初期状態の母音に弱い息を重ねます。声部IDと絶対位置から息の波形を決め、母音の共鳴を通します。対象は曲頭や休符後の最初の母音の最大16ミリ秒、音素長の3分の1以内です。dry と wet は同じスコアの処理前後です。
 
 母音開始48条件で最初の4ミリ秒の実効値が6.57〜8.85 dB下がり、先行 /s/ ありの48条件はPCMが一致しました。表の差は線形値です。extended の最初の2区間の差は9.57から10.00 dBに増えました。両歌手で41760フレーム目から再開したPCMと差分合成がそれぞれ全体合成に一致しました。聴感、明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[Repeated attack levels](steady-entry.md#en)
 
 In addition to [rest release](rest-release.md#en), vowels with a reset oscillator and tract receive a breath filtered through their resonances. Voice ID and absolute frame determine the noise. The effect lasts at most 16 ms and one third of the phone, including at song start. Compare dry and wet on the same score.
 
@@ -41,11 +45,15 @@ First 4 ms RMS fell by 6.57–8.85 dB in 48 vowel entries. All 48 /s/ controls h
 
 ## es
 
+[Ataques repetidos](steady-entry.md#es)
+
 Además del [final de vocal](rest-release.md#es), se añade aire filtrado por las resonancias de la vocal al reiniciarse el oscilador y el tracto. La voz y el fotograma absoluto determinan el ruido. Dura como máximo 16 ms y un tercio del fonema, incluido el inicio de la canción. Compare dry y wet.
 
 El RMS inicial de 4 ms bajó 6,57–8,85 dB en 48 entradas. Los 48 controles con /s/ conservaron el PCM. La tabla usa unidades lineales. La diferencia inicial de extended pasó de 9,57 a 10,00 dB. Ambos cantantes igualaron el PCM completo al retomar el fotograma 41760 y tras ediciones parciales. Sin evaluar escucha, inteligibilidad, DAW ni tiempo real.
 
 ## zh
+
+[重复起音音量](steady-entry.md#zh)
 
 在[休止前渐弱](rest-release.md#zh)基础上，振荡器和声道重置后的元音叠加经元音共振滤波的气声。声部标识和绝对帧决定噪声。作用时间最长16毫秒且不超过音素的三分之一，包含歌曲开头。请比较 dry 和 wet。
 

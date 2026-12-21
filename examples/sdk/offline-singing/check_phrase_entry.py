@@ -54,10 +54,15 @@ def check(path,root):
     root.mkdir()
     source=path.read_bytes()
     probes(source)
+    audition(path,root,"rest-release","phrase-entry")
+
+
+def audition(path,root,baseline,mode):
+    source=path.read_bytes()
     policy=json.loads((HERE/"compact.json").read_bytes())
     rows=policy["engines"].pop("formants-compact/1")
     policy["engines"]={f"formants-compact-parallel-{mode}/1":rows
-                       for mode in ("rest-release","phrase-entry")}
+                       for mode in (baseline,mode)}
     mapping=encode(policy)
     (root/"map.json").write_bytes(mapping)
     for singer in ("compact","extended"):
@@ -68,8 +73,8 @@ def check(path,root):
             reports=run(score,dest,cmd,strict=True,mix=True,reuse=prior,ipa_map=mapping)
             return {r["voiceId"]:(r,read(dest/f"{i}.wav"),json.loads((dest/f"{i}.request.json").read_bytes()))
                     for i,r in enumerate(reports)}
-        dry=host("dry","rest-release",source)
-        wet=host("wet","phrase-entry",source)
+        dry=host("dry",baseline,source)
+        wet=host("wet",mode,source)
         report,x,job=wet["voice.lead"]
         edge=41760-job["pcm"]["startFrame"]
         y=dry["voice.lead"][1]
@@ -84,8 +89,8 @@ def check(path,root):
         context=_prepare(dict(job,pcm=shape,resume=point,phonemes=job["phonemes"][-1:]),caps)
         resumed=render_balanced(context,caps,PROFILES[singer])
         assert samples(base64.b64decode(resumed["audio"]))==x[edge:]
-        edited=host("edited","phrase-entry",(path.parent/"after.ostf").read_bytes(),folder/"wet")
-        full=host("full","phrase-entry",(path.parent/"after.ostf").read_bytes())
+        edited=host("edited",mode,(path.parent/"after.ostf").read_bytes(),folder/"wet")
+        full=host("full",mode,(path.parent/"after.ostf").read_bytes())
         assert edited["voice.lead"][0]["mode"]=="partial" and edited["voice.lower"][0]["mode"]=="reused"
         for key,(r,data,_) in edited.items():
             assert data==full[key][1] and r["checkpoints"]==full[key][0]["checkpoints"]

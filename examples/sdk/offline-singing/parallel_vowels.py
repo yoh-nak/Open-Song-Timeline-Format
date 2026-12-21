@@ -10,7 +10,8 @@ import zlib
 from continuous import ANTICIPATE, ONSET_STATE, PROFILES, _friction_seed, coefficients, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False):
+    phrase_entry=phrase_entry or steady_entry
     rest_release=rest_release or phrase_entry
     graded_s=graded_s or rest_release
     balanced=balanced or graded_s
@@ -46,6 +47,8 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
         caps=dict(caps,engineId=f"formants-{singer}-parallel-rest-release/1",restRelease=True)
     if phrase_entry:
         caps=dict(caps,engineId=f"formants-{singer}-parallel-phrase-entry/1",phraseEntry=True)
+    if steady_entry:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-steady-entry/1",steadyEntry=True)
     return caps
 
 
@@ -54,7 +57,37 @@ def _smooth(t):
     return t*t*(3-2*t)
 
 
-def _phrase_entry(audio,origin,body,phones,points,vowels,voice_id):
+def _steady_attack(audio,start,dry):
+    """Limit onset variation from the interaction of breath and pitched sound."""
+    span=len(dry)
+    if span<=192:
+        return
+    length=min(span,384)
+    wet=struct.unpack_from(f"<{length}h",audio,2*start)
+    # Estimate independent breath and voiced powers in two 2 ms windows.
+    air=.01*sum(x*x for x in dry)/span
+    targets=[]
+    gains=[]
+    for offset in (0,96):
+        target=0.
+        for i in range(offset,offset+96):
+            t=_smooth(i/(span-1))
+            target+=((.35+.65*t)*dry[i])**2+air*(_smooth(i/48)*(1-t))**2
+        targets.append(target)
+    # Keep the first window within 7 dB of the expected second window.
+    targets[0]=max(targets[0],targets[1]*10**(-.7))
+    for offset,target in zip((0,96),targets):
+        actual=sum(x*x for x in wet[offset:offset+96])
+        gains.append(max(-5.,min(5.,10*math.log10((target+96)/(actual+96)))))
+    depth=_smooth((span-192)/192)
+    for i,x in enumerate(wet):
+        db=gains[0]+(gains[1]-gains[0])*_smooth((i-56)/80)
+        db*=depth*(1-_smooth((i-144)/(length-145)))
+        value=round(x*10**(db/20))
+        struct.pack_into("<h",audio,2*(start+i),max(-32768,min(32767,value)))
+
+
+def _phrase_entry(audio,origin,body,phones,points,vowels,voice_id,steady=False):
     """Shape fresh vowel attacks using only local PCM and the incoming checkpoint."""
     for event,point in zip(phones,points,strict=True):
         symbol=event["symbol"]
@@ -89,6 +122,8 @@ def _phrase_entry(audio,origin,body,phones,points,vowels,voice_id):
             breath=scale*y*_smooth(i/48)*(1-_smooth(t))
             value=x+depth*((_smooth(t)-1)*.65*x+breath)
             struct.pack_into("<h",audio,2*(start+i),max(-32768,min(32767,round(value))))
+        if steady:
+            _steady_attack(audio,start,dry)
 
 
 def render_balanced(job,caps,vowels):
@@ -148,7 +183,7 @@ def render_balanced(job,caps,vowels):
                 value=struct.unpack_from("<h",audio,pos)[0]
                 struct.pack_into("<h",audio,pos,round(value*_smooth(i/(span-1))))
     if caps.get("phraseEntry"):
-        _phrase_entry(audio,origin,body,phones,result["checkpoints"],vowels,job["voice"]["id"])
+        _phrase_entry(audio,origin,body,phones,result["checkpoints"],vowels,job["voice"]["id"],caps.get("steadyEntry",False))
     result["audio"]=base64.b64encode(audio).decode("ascii")
     return result
 
@@ -157,6 +192,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--steady-entry",action="store_true",help="stabilize breath level at vowel entry")
     mode.add_argument("--phrase-entry",action="store_true",help="add a soft breath on fresh vowel attacks")
     mode.add_argument("--rest-release",action="store_true",help="fade voiced resonance before internal rests")
     mode.add_argument("--graded-s",action="store_true",help="ease /s/ gain near duration limits")
@@ -167,7 +203,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry)
     job=json.load(sys.stdin)
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")
