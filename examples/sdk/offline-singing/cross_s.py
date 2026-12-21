@@ -11,9 +11,10 @@ from paired_s import paired
 HERE=Path(__file__).resolve().parent
 
 
-def render(root,*,reverse=False):
+def render(root,*,reverse=False,source=None):
     root.mkdir()
-    source=paired()
+    if source is None:
+        source=paired()
     prior=json.loads(source)
     prior["tracks"][1]["clips"][0]["notes"][6]["pitch"]+=2
     initial=encode(prior)

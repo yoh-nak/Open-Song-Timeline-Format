@@ -14,21 +14,29 @@ def bridge(job,raw):
     y=list(x)
     edges=[]
     for s,v in zip(job["phonemes"],job["phonemes"][1:]):
+        duration=s["endFrame"]-s["startFrame"]
         if ((s["symbol"],v["symbol"])!=("s","i") or s["endFrame"]!=v["startFrame"]
                 or any(p["alphabet"]!="ipa" or p.get("namespace") is not None for p in (s,v))
-                or s["endFrame"]-s["startFrame"]<960 or v["endFrame"]-v["startFrame"]<960):
+                or duration<=480 or v["endFrame"]-v["startFrame"]<960):
             continue
         t=v["startFrame"]-job["pcm"]["startFrame"]
-        if not 960<=t<=len(x)-960:
+        if not duration<=t<=len(x)-960:
             raise ValueError("invalid /si/ boundary")
         core=rms(x[t-480:t-96])
         gap=rms(x[t-24:t+24])
         attack=rms(x[t:t+240])
-        if core<128 or attack<core or gap>=.35*core:
+        if core<128 or gap>=.35*core or attack<.25*core:
             continue
-        strength=smooth((.35-gap/core)/.2)
+        # A weak vowel can still need friction across a short /s/ edge.
+        # Fade back to the original eligibility for longer consonants.
+        short=1-smooth((duration-900)/60)
+        weight=short*smooth((attack/core-.25)/.5)+(1-short)*float(attack>=core)
+        if not weight:
+            continue
+        strength=smooth((.35-gap/core)/.2)*weight*smooth((duration-480)/120)
         # Reuse a single earlier band of friction, with 2 ms in and 5 ms out.
-        tail=friction_band(x[t-928:t-560])
+        offset=min(928,duration-32)
+        tail=friction_band(x[t-offset:t-offset+368])
         scale=strength*min(1.,.48*core/max(1.,rms(tail)))
         depth=strength*min(.35,max(0.,1-2.5*core/attack))
         for i in range(-96,576):
