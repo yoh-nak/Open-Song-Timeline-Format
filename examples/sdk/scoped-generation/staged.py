@@ -90,6 +90,11 @@ class Arrangement:
     def candidate(self, cid):
         return json.loads(self._store[cid])
 
+    def export_record(self, cid):
+        """Exact digest input for a receiver. Keep the trusted ID separately."""
+        item = self.candidate(cid)
+        return encode(dict(request=item["request"], payload=item["payload"]))
+
     def _parents(self, stage):
         require(stage in self._order, "unknown stage")
         parents = self._order[:min(self._order.index(stage), 2)]

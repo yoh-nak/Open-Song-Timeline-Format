@@ -19,6 +19,7 @@
 
 | Task | What you can do | Start here |
 |---|---|---|
+| Staged arrangement | Compare two Python selections in JavaScript, apply one and undo. Four Windows in-memory cases cover new and reused harmony, layout changes and bridge regeneration. Reference example only, no real DAW or live AI. SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) |
 | MIDI / OSTF | Inspect notes and controller events in a tick range. Keep the original project bytes for comparison. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
 | Notation / MusicXML | Inspect score layout and preview an initial tempo or repeats before staging an edit. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
 | Delete a phrase | Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
