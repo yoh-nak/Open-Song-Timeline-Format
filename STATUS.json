@@ -1,4 +1,13 @@
 {
+  "singingSaPeak": {
+    "branch": "develop",
+    "verifiedSource": "8fc856f5a383599eda3b74b9a5802667c76e8de3",
+    "scope": "examples/sdk/offline-singing/peak_sa.py, register_sa.py, check_peak_sa.py, peak-sa.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 4 high sa notes at MIDI 81. Phase RMS 4.304 to 0.459 degrees. Phase-slope mean deviation 4.921 to 0.815 cents, autocorrelation 16.825 to 17.112 cents. 144 sine turns and 48 flat controls. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-peak-sa-example.zip SHA-256 426e9e3d8060fc470c7c14482b3e6088a44c59fcc5c432bc2c1b4172ef389d6a",
+    "next": "Check harmonic-rich controls and high vowel timbre before expanding correction."
+  },
   "singingSaRegister": {
     "branch": "develop",
     "verifiedSource": "44bf2c797001dd3ad902a444e783decd474fd1c0",
