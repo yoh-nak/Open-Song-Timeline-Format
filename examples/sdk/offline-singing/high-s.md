@@ -35,11 +35,15 @@ Blackman · 3 periods                     4.62      1.92      0.64
 
 ## ja
 
+[母音長](length-s.md#ja)
+
 [高音の位相補正](peak-sa.md#ja)を /sa se so su/ で比較する。基本波に対する第2〜第5倍音のレベルを下限−40 dBで測定。5 ms幅の9区間を2.5 msずつずらし、変化が0.5 dBを超える場合は補正を弱めるか見送る。表は見送りも含む。窓外の変化や音色の知覚まで保証しない。
 
 既知の倍音波形288例で推定器を比較。高音の評価には3周期を使う。低音の一部で平均誤差が増えた。実声の瞬間音程は未確定。二声の配役を交換し部分と全体のPCMが一致。共通コードのオフライン例で聴感、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Length](length-s.md#en)
 
 Compare [high phase correction](peak-sa.md#en) on /sa se so su/. Measure H2–H5 relative to H1 with a −40 dB floor. Across nine 5 ms windows spaced 2.5 ms apart, reduce or skip correction if any change exceeds 0.5 dB. Results include bypasses. This does not guarantee preservation outside those windows or perceived timbre.
 
@@ -47,11 +51,15 @@ Compare estimators on 288 known harmonic signals. Use three periods for high not
 
 ## es
 
+[Duración](length-s.md#es)
+
 Se compara el [ajuste de fase agudo](peak-sa.md#es) en /sa se so su/. Se miden H2–H5 respecto a H1 con un mínimo de −40 dB. En nueve ventanas de 5 ms cada 2,5 ms se reduce u omite el ajuste si algún cambio supera 0,5 dB. La tabla incluye las omisiones. No garantiza el timbre percibido ni lo que ocurre fuera de esas ventanas.
 
 Se comparan estimadores con 288 señales armónicas conocidas. Se usan tres periodos para agudos. Aumentó el error medio en algunos graves. El tono vocal instantáneo sigue siendo incierto. Coincidieron el PCM parcial y el completo con voces intercambiadas. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[时长](length-s.md#zh)
 
 在 /sa se so su/ 上比较[高音相位修正](peak-sa.md#zh)。以基频为参照测量第二至第五谐波，最低为 −40 dB。使用九个间隔 2.5 ms、宽 5 ms 的窗口，任一变化超过 0.5 dB 时减弱或跳过修正。表中包含跳过的情况。不能保证窗口外的变化或感知音色不变。
 
