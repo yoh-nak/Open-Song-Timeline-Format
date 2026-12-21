@@ -1,4 +1,13 @@
 {
+  "singingRestNOpening": {
+    "branch": "develop",
+    "verifiedSource": "edb1232c8383fd6b85dd1828eb277b0fd9ba45ae",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-n-opening, check_rest_n_opening.py, rest-n-opening.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. 75 ms pre-note n, peak 4 ms RMS rise 0.916-1.155 to 0.817-0.930 dB after 100 ms. 48 excerpts exact including 725 ms rests. Full lead and reused lower matched fresh WAVs. 16 gap and length controls, four previous m renders exact. Renderer sweep 23/24 smaller, Extended ne MIDI 60 +0.006 dB.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-n-opening-example.zip SHA-256 9b555f251c516ceb3883757b36f5d64c76d7e1c5b6be43c741095dda250bc54c",
+    "next": "Review nasal/e/compare.html and nasal/o/compare.html blind and check high-register nasal tone."
+  },
   "singingRestMOpening": {
     "branch": "develop",
     "verifiedSource": "8b73240b8e20b55eacd2af3310453f9964504b25",
