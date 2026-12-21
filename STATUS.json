@@ -1,4 +1,12 @@
 {
+  "onsetStrings": {
+    "branch": "develop",
+    "verifiedSource": "b93a1e5df79fff836dfc5325f040ebc30839538a",
+    "scope": "examples/sdk/audio-analysis/onset_strings.py, onset_shift.py, strings-advance.md, test_onset_strings.py. Offline onset-strings/1.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests passed including CLI report checks and piano regression. Catalog and example links checked. On 20 disjoint excerpts 20 ms matches rose from 432 to 513, repeat matches from four to five with two gained and one lost.",
+    "limits": "Same four recordings. No SDK export, automatic correction, DAW, listening or realtime verification.",
+    "next": "Diagnose missed string repeats. Run python onset_strings.py MUSICNET_DIR NEW_REPORT.json and set OSTF_STRING_REPORT to the result for python -m unittest test_onset_strings in examples/sdk/audio-analysis."
+  },
   "multiRestPhraseTranspose17": {
     "branch": "develop",
     "unit": "sdk/multi-rests",

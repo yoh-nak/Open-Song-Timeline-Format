@@ -1,4 +1,16 @@
 {
+  "弦楽器の同音再発音の取りこぼしを、ピークの不在、候補の除外、時刻のずれに分けて調べる。": {
+    "en": "Trace missed string repeats to absent peaks, rejected candidates or timing mismatches.",
+    "ja": "弦楽器の同音再発音の取りこぼしを、ピークの不在、候補の除外、時刻のずれに分けて調べる。",
+    "es": "Distinguir repeticiones de cuerda perdidas por ausencia de picos, rechazo de candidatos o desfase temporal.",
+    "zh": "区分弦乐同音再发音漏检中的峰值缺失、候选被排除和时间偏差。"
+  },
+  "The audio-analysis example tracks repeated string starts and signed errors before and after a 10 ms advance on separate excerpts.": {
+    "en": "The audio-analysis example tracks repeated string starts and signed errors before and after a 10 ms advance on separate excerpts.",
+    "ja": "audio-analysisの参照例で弦楽器の別区間を使い、10 ms早める前後の同音再発音と符号付き時刻誤差を追跡する。",
+    "es": "El ejemplo audio-analysis sigue repeticiones de cuerda y errores con signo antes y después de adelantar 10 ms en otros fragmentos.",
+    "zh": "audio-analysis 示例在不同弦乐片段上跟踪提前 10 ms 前后的同音再发音和有符号时间误差。"
+  },
   "弦楽器の別区間で10 ms早める補正を再検証し、同音再発音の取りこぼしを集計する。": {
     "en": "Check the exploratory 10 ms advance on disjoint string passages and quantify losses on repeated starts.",
     "ja": "弦楽器の別区間で10 ms早める補正を再検証し、同音再発音の取りこぼしを集計する。",
