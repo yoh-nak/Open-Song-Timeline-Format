@@ -1,4 +1,13 @@
 {
+  "singingFricativeBalance": {
+    "branch": "develop",
+    "verifiedSource": "9d454c3b8f386607f02441a08b6888eb52796b83",
+    "scope": "examples/sdk/offline-singing/band_s.py, short_s.py, measure_band_s.py, check_band_s.py, band-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 resumed pairs matched full PCM. All 33 corrected phones chose 40 frames. Mean absolute relative 4-10 kHz drift 0.219 to 0.126 dB on 21 new phones and 0.173 to 0.094 on 12 earlier phones. Separate 5-9 kHz WAV DFT improved 18 and worsened 3, max 0.467 to 0.540 dB.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-band-s-example.zip SHA-256 d7c3dbde3baa3e7eaf2ec2e9a947256f602ba6e7614a24fd05752d1672ce623a",
+    "next": "Investigate the three 5-9 kHz regressions without changing vowel samples."
+  },
   "singingShortConsonantSupport": {
     "branch": "develop",
     "verifiedSource": "f6acb6d538801d96fde9b0a42849f3aaf4eef00b",
