@@ -1,4 +1,13 @@
 {
+  "singingDuetSi": {
+    "branch": "develop",
+    "verifiedSource": "47e988cdbc5beaa8508ce5cfed0d2f984c5cd5e5",
+    "scope": "examples/sdk/offline-singing/duet_si.py, check_duet_si.py, duet-si.md. Optional reference postprocess only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, two casts sharing one friction source, WAV 6-10 kHz delta -3.953 and -3.950 dB over 20 ms before /i/, full and assembled partial stems identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-duet-si-example.zip SHA-256 75ce1cc9ba2c6181cb7e06811ac5c43c9ed24d545f3db25e4df983dc70345c86",
+    "next": "Verify sibilant transitions across independent pitches, durations and score offsets."
+  },
   "singingDuetFader": {
     "branch": "develop",
     "verifiedSource": "045aab9d446a626f4c198390237216ea610231e1",
