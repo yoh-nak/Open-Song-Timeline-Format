@@ -29,11 +29,15 @@ max |estimate − actual| (cents)          2.044     1.443    0.482
 
 ## ja
 
+[倍音](high-s.md#ja)
+
 [音域比較](register-sa.md#ja)の高音 /sa/ だけで、指定カーブに沿う基本波の位相から母音内の読み出し位置を最大6サンプルずらす。3.75〜30 msに限定し、先行子音と他の音符は保持。基本波が弱い場合や5 msの実効値差が5%を超える場合は見送る。測定した実効値比は0.9936〜1.0099。二声の配役を交換し、部分と全体のPCMが一致。
 
 推定には音声、基準のMIDI音高、折り返し時刻を使う。前後の位相変化を2種類の幅で測り、ピークまで外挿する。正弦波144例と一定音48例で確認。従来の窓では平均偏差が増えた。実際の歌声の瞬間音程は未確定。共通コードのオフライン例で、聴感、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Harmonics](high-s.md#en)
 
 For high /sa/ in the [register comparison](register-sa.md#en), shift read positions by up to six samples using fundamental phase relative to the score. Limit changes to 3.75–30 ms in the vowel. Preserve consonants and other notes. Bypass weak fundamentals and 5 ms RMS changes over 5%. Measured ratios were 0.9936–1.0099. Resumed and full PCM matched with swapped parts.
 
@@ -41,11 +45,15 @@ Estimate the peak from audio, nominal MIDI and turn time by extrapolating symmet
 
 ## es
 
+[Armónicos](high-s.md#es)
+
 En el /sa/ agudo de la [comparación de registros](register-sa.md#es), la fase fundamental respecto al tono indicado desplaza la lectura hasta seis muestras entre 3,75 y 30 ms de la vocal. Se conservan consonantes y demás notas. Se omite el ajuste con fundamental débil o cambios RMS superiores al 5% en 5 ms. Razones medidas de 0,9936 a 1,0099. El PCM parcial coincidió con el completo al intercambiar las voces.
 
 Se extrapolan pendientes de fase simétricas de dos anchos usando audio, MIDI nominal e instante de giro. Se probaron 144 giros sinusoidales y 48 controles constantes. La ventana anterior mostró mayor desviación media. El tono vocal instantáneo sigue siendo incierto. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[谐波](high-s.md#zh)
 
 仅对[音区比较](register-sa.md#zh)中的高音 /sa/，依据基频相对指定音高的相位调整读取位置，最多六个采样点。仅处理元音的 3.75–30 ms，保留辅音与其他音符。基频弱或 5 ms 均方根变化超过 5% 时跳过。实测比值为 0.9936–1.0099。交换声部后局部和完整合成 PCM 一致。
 
