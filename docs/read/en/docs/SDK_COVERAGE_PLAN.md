@@ -3946,3 +3946,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Looping Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#en) wraps source frames only. Offline PCM24 comparison, no crossfade or DAW guarantee.
 
 [Loop gain](../../../../examples/sdk/effects-host/README.md#en) changes the input before feedback. Offline comparisons only. Existing echoes retain their input gain.
+
+[Interrupted gain ramps](../../../../examples/sdk/effects-host/README.md#en) start from the last applied gain and preserve prior echoes. Offline comparison only.

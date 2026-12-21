@@ -1,4 +1,13 @@
 {
+  "portableDspLoopRedirect": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "5dc6e6886595d28ccafeec177b728c6697fd2f77",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, 252 interrupted ramp samples, 420 automation, 128 loop and 48 seek positions. PCM24 comparison and twenty-one tests passed.",
+    "limits": "No DAW or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python -B check.py --ping-redirect ping-redirect.csv then compare wet mix changes against input gain."
+  },
   "macToolInstances": {
     "branch": "develop",
     "verifiedCommit": "04b2f4d372cd0ff53d38c9699b304c7a7e2c198e",

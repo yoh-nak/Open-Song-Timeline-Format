@@ -4207,3 +4207,5 @@ Reference host only, instrument-dsp-v0.26.0-rc.1. The Windows 11 x64 fixture com
 ### 2026-12-21 · [Keys scheduler windows](../examples/sdk/keys-recovery/README.md#scheduler)
 
 Windows 11 x64 reference only, instrument-dsp-v0.26.0-rc.1. The host recorded QPC render windows at 48 kHz. Six 480-frame refills exceeded 10 ms. ETW access was denied (5), so switch correlation has synthetic coverage only. No SDK export, CPU attribution or DAW qualification.
+
+[Interrupted gain ramps](../examples/sdk/effects-host/README.md#en) start from the last applied gain and preserve prior echoes. Offline comparison only.

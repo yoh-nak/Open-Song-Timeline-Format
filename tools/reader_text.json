@@ -89,6 +89,18 @@
     "es": " . Estado, alcance de verificación, límites y evidencia por función.",
     "zh": "：各功能的状态、验证范围、限制及证据。"
   },
+  "Portable DSP rc.5の例5dc6e6886で折り返しから0、1、31フレーム後にゲイン変更を中断。44.1/48 kHzで252地点の反復音が独立計算と一致。21件通過。": {
+    "en": "Portable DSP rc.5 host 5dc6e6886 interrupted gain ramps at offsets 0, 1 and 31 after a wrap. At 44.1/48 kHz 252 positions matched independently summed echoes. Twenty-one tests passed.",
+    "ja": "Portable DSP rc.5の例5dc6e6886で折り返しから0、1、31フレーム後にゲイン変更を中断。44.1/48 kHzで252地点の反復音が独立計算と一致。21件通過。",
+    "es": "El ejemplo 5dc6e6886 de Portable DSP rc.5 interrumpió rampas a 0, 1 y 31 cuadros de la vuelta. Se verificaron 252 posiciones a 44,1/48 kHz con cálculo independiente. Veintiuna pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 5dc6e6886 在折返后第 0、1、31 帧中断增益渐变。44.1/48 kHz 下 252 个位置的回声与独立计算一致。二十一项测试通过。"
+  },
+  "[Interrupted gain ramps](../examples/sdk/effects-host/README.md#en) start from the last applied gain and preserve prior echoes. Offline comparison only.": {
+    "en": "[Interrupted gain ramps](../examples/sdk/effects-host/README.md#en) start from the last applied gain and preserve prior echoes. Offline comparison only.",
+    "ja": "[ゲイン変更の中断](../examples/sdk/effects-host/README.md#ja)は直前のゲインから次の変化を開始し、既存の反復音を保持する。オフライン比較限定。",
+    "es": "[Rampas interrumpidas](../examples/sdk/effects-host/README.md#es) parten de la última ganancia y conservan los ecos anteriores. Solo sin conexión.",
+    "zh": "[中断增益渐变](../examples/sdk/effects-host/README.md#zh)从前一帧增益开始并保留已有回声。仅供离线比较。"
+  },
   "ピアノの発音候補がすでに遅れている場合を、補正前の波形のエネルギーから判別できるか検証する。": {
     "en": "Test whether pre-onset energy can flag already late piano candidates before shifting them.",
     "ja": "ピアノの発音候補がすでに遅れている場合を、補正前の波形のエネルギーから判別できるか検証する。",
