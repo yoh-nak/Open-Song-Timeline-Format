@@ -1,4 +1,13 @@
 {
+  "singingStoredRanges": {
+    "branch": "develop",
+    "verifiedSource": "60373c9d5c72d8dbc5c42ce905a4e0e2c157845c",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_stored_ranges.py, stored-ranges.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP direct playback without engine files. 16 selections, 32 stem WAVs and 16 mixes exact, 8 rejection cases. No resynthesis tested.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-stored-ranges-example.zip SHA-256 969610fd08e93b937835a1b3c7f3470e912e7591f417b3e420c49fe042c4e3e7",
+    "next": "Check stored range placement under fractional tempo edits."
+  },
   "singingEmptyPlayback": {
     "branch": "develop",
     "verifiedSource": "d4adcdbb0e7397d0dfee4a23e6e76a65c8a51f49",
