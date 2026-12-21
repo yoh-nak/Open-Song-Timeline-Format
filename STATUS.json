@@ -1,4 +1,13 @@
 {
+  "singingStoredTicks": {
+    "branch": "develop",
+    "verifiedSource": "afe0038906a42dbc86bb3a1e2a85c5a8bb6934fa",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_stored_ticks.py, stored-ticks.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick playback. PPQ 960 and 960000 at fractional BPM, 22 selections, 44 stems and 22 mixes exact. Both stems rejoined to 148104 frames. 15 invalid tick inputs rejected. Frame regression 16 selections and 8 rejections. No resynthesis tested.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-stored-ticks-example.zip SHA-256 7a677dfe95dc799f728e5cd86d497b3c03583e6a16fd3239b3f842ec8e6d7638",
+    "next": "Compare stored and regenerated tick windows at fractional tempos."
+  },
   "singingStoredRanges": {
     "branch": "develop",
     "verifiedSource": "60373c9d5c72d8dbc5c42ce905a4e0e2c157845c",
