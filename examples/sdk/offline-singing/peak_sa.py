@@ -9,7 +9,7 @@ from rotate_s import adaptive
 from bend_si import cycle_sample,smooth,rms
 
 
-def align(wave,note,curve):
+def align(wave,note,curve,*,scale=None):
     """Bounded intra-vowel phase correction for the 48 kHz high /a/ fixture."""
     if note["midi"]!=81 or len(wave)<1600:
         return wave
@@ -35,11 +35,18 @@ def align(wave,note,curve):
     if max(map(abs,offsets))>6:
         return wave
     out=wave[:]
+    previous=179
     for i in range(180,1440):
         j,u=divmod(i-180,60)
         shift=offsets[j]+(offsets[j+1]-offsets[j])*u/60
         shift*=smooth((i-180)/120)*smooth((1439-i)/300)
-        out[i]=round(cycle_sample(wave,0,i+shift,len(wave)))
+        if scale is not None:
+            shift*=scale[i]
+        position=i+shift
+        if not previous<position<1440:
+            return wave
+        previous=position
+        out[i]=round(cycle_sample(wave,0,position,len(wave)))
     if max(map(abs,out))>32767:
         return wave
     for t in range(0,1201,120):

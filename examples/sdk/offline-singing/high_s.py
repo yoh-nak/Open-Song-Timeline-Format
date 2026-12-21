@@ -79,7 +79,9 @@ def preserve(wave,note,curve,*,measure=spectrum):
     return wave,0.,0.
 
 
-def correct(job,samples,events,*,dense=False):
+def correct(job,samples,events,*,dense=False,local=None):
+    if local and not dense:
+        raise ValueError("local shift requires sliding windows")
     size=1680 if dense else 1600
     result,changes=adaptive(job,samples,events)
     for row in changes:
@@ -91,19 +93,24 @@ def correct(job,samples,events,*,dense=False):
         curve=next(c for c in job["pitchCurves"] if c["id"]==row["curveId"])
         start=note["startFrame"]-job["pcm"]["startFrame"]
         wave=result[start:start+size]
-        out,weight,delta=preserve(wave,note,curve,measure=sliding if dense else spectrum)
+        if local:
+            out,weight,delta=local(wave,note,curve)
+            row["minShiftScale"]=weight
+        else:
+            out,weight,delta=preserve(wave,note,curve,measure=sliding if dense else spectrum)
+            row["phaseWeight"]=weight
         result[start:start+size]=out
-        row.update(phaseStatus="applied" if weight else "bypassed",phaseWeight=weight,maxHarmonicChangeDb=delta,outputRms=rms(out[:480]))
+        row.update(phaseStatus="applied" if weight else "bypassed",maxHarmonicChangeDb=delta,outputRms=rms(out[:480]))
     return result,changes
 
 
-def audition(folder,source,*,dense=False):
-    name="sliding" if dense else "high"
+def audition(folder,source,*,dense=False,local=None):
+    name="local" if local else "sliding" if dense else "high"
     if (folder/"paired.ostf").read_bytes()!=source:
         raise ValueError("unexpected vowel rotation")
     takes=previous_by_voice(folder/"edit")
     def processor(job,samples,events):
-        return correct(job,samples,events,dense=dense)
+        return correct(job,samples,events,dense=dense,local=local)
     changes,_,mix=compare(takes,source,processor=processor)
     job=takes["voice.lead"][0]
     gain=2048/rms(mix)

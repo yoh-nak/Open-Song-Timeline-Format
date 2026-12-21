@@ -26,7 +26,8 @@ def direct(wave,sign,t):
     return [20*math.log10(max(.01,v/max(.5,a[0]))) for v in a[1:]]
 
 
-def check(folder,order,ticks):
+def check(folder,order,ticks,*,local=None):
+    name='local' if local else 'sliding'
     source=score(order,ticks)
     assert (folder/"paired.ostf").read_bytes()==source
     song=json.loads(source)
@@ -49,8 +50,8 @@ def check(folder,order,ticks):
 
     def inspect(job,samples,events):
         before=adaptive(job,samples,events)[0]
-        old=correct(job,samples,events)[0]
-        after,log=correct(job,samples,events,dense=True)
+        old=correct(job,samples,events,dense=local is not None)[0]
+        after,log=correct(job,samples,events,dense=True,local=local)
         n=job["notes"][7]
         c=job["pitchCurves"][2]
         assert n["endFrame"]-n["startFrame"]==ticks*75//2 and n["midi"]==81
@@ -74,15 +75,15 @@ def check(folder,order,ticks):
         phase=[rms(residuals(w,n,c)) for w in waves]
         errors=[abs(windowed(w,81)-55*sign) for w in waves]
         assert after[a+1440:a+ticks*75//2]==before[a+1440:a+ticks*75//2]
-        rows.append((delta,phase,errors,row.get("phaseWeight",0),min(ratios),max(ratios)))
+        rows.append((delta,phase,errors,row.get("minShiftScale" if local else "phaseWeight",0),min(ratios),max(ratios)))
         return after,log
 
     changes,_,mix=compare(full,source,processor=inspect)
-    report=json.loads((folder/"sliding.json").read_bytes())
+    report=json.loads((folder/f"{name}.json").read_bytes())
     assert report["voices"]==changes and report["startFrame"]==28800
     assert report["sourceSha256"]==full["voice.lead"][0]["sourceSha256"]
     assert report["frameCount"]==len(mix)==162480 and report["gain"]==2048/rms(mix)
-    saved=read(folder/"sliding.wav")
+    saved=read(folder/f"{name}.wav")
     assert saved==[round(v*report["gain"]) for v in mix] and abs(rms(saved)-2048)<.1
     return rows
 
