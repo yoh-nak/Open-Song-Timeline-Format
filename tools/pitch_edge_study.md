@@ -210,3 +210,25 @@ Windows x64 · Python 3.12.14 · VocalSet f2 +200 cents · mono PCM16 44100 Hz
 - EN　Replay the pinned sweep into a new folder. Only four retained ends use a Hann-weighted symmetric 1:2:1 average inside 10 ms. Choose the first of 16 mixes meeting the dry step limit, unchanged or lower 25 ms peak and ±0.25 dB level bound. Otherwise keep the previous output. Across 156 renders the other 308 ends, join samples, exterior and length stayed exact. One start repeats. Compare original, previous and smoothed clips in compare.html and verify hashes in report.json. External Python experiment only, no DAW or listening evidence.
 - ES　En 156 renderizados, solo cuatro extremos conservados usan una media simétrica 1:2:1 con ventana Hann de 10 ms. Se elige la primera mezcla de 16 que respeta el máximo original, no aumenta el de 25 ms y queda dentro de ±0,25 dB. Si ninguna cumple se conserva la salida. Los otros 308 extremos, las uniones, el exterior y la duración siguen intactos. Un inicio se repite. La carpeta nueva contiene compare.html y report.json. Ensayo externo sin DAW ni escucha.
 - ZH　重现156次渲染，仅对先前保留的4个端点在10毫秒内使用汉恩窗加权的对称三点平均（1:2:1）。从16档中选择满足原音差值上限、25毫秒峰值不增加且电平差在±0.25 dB以内的最低档，否则保持原结果。其余308个端点、连接样本、区间外和长度不变。一个起点重复。新目录包含 compare.html 和 report.json。仅为外部实验，未验证实际 DAW 或听感。
+
+<a id="smooth-native"></a>
+## Native replay · C99での再現 · Reproducción C99 · C99 重渲染
+
+[Node](pitch_edge_replay.cjs) · [C99](pitch_edge_worker.c) · [Test](test_pitch_native_smooth.py) · [Build](#edge-native) · [Python input](#smooth)
+
+```sh
+python -B tools/test_pitch_native_smooth.py takes offsets smooth/report.json edge-bin/pitch_worker.exe edge-bin/pitch_edge_worker.exe --node node
+node tools/pitch_edge_replay.cjs --native ABS_PITCH_WORKER ABS_EDGE_WORKER --smooth EXPECTED_WAV_SHA256 source.wav record.json RECORD_SHA256
+```
+
+- JA　前節のレポートで同じ record の sha256 を指定します。信頼できる offsets/index.json の編集記録ハッシュは別に渡します。従来の波形を照合後、原音の最大差を超えた端だけ再処理します。末尾に新しい WAV のパスを付けると照合成功後に保存します。一時領域と保存先にはハードリンク対応が必要です。指定なしの従来動作は維持します。
+- EN　Use sha256 for the matching record in the trusted smoothing report and the separate record digest in offsets/index.json. After verifying the previous WAV, only ends above the dry peak qualify. Append a new WAV path to save after verification. Temporary and output directories need hard link support. Omitting --smooth retains the old policy.
+- ES　Use el sha256 del registro correspondiente en el informe de confianza y el resumen del registro en offsets/index.json. Tras verificar el WAV previo se procesan solo los extremos que superan el máximo original. Añada una ruta WAV nueva para guardar tras verificar. Las carpetas temporal y de destino necesitan enlaces físicos. Sin --smooth se conserva la política anterior.
+- ZH　从可信报告中选取相同 record 对应的 sha256，另从 offsets/index.json 取得编辑记录摘要。核对原渲染后，仅处理超过原音上限的端点。末尾可加新 WAV 路径，核对成功后保存。临时和输出目录需支持硬链接。省略 --smooth 沿用原处理。
+
+Windows x64 · Node 24.22.3 · LLVM-MinGW Clang 23.1.6 C99 · Python 3.12.14 · 44.1 kHz mono · 156/156 WAV SHA-256 · 4 changed · 0–16 synthetic steps · 1 wrong digest refused
+
+- JA　1件で保存と上書き拒否を確認。実DAWと聴感は未検証。SDK配布物の変更なし。
+- EN　One save and overwrite refusal verified. No real DAW or listening evidence. Distribution unchanged.
+- ES　Un guardado y un rechazo de sobrescritura verificados. Sin DAW ni escucha. Distribución sin cambios.
+- ZH　验证了一次保存和拒绝覆盖。未验证实际 DAW 或听感。发行包未变。

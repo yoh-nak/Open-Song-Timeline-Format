@@ -29,7 +29,7 @@ static double energy(const int16_t *x) {
     return total;
 }
 
-static int protect(const int16_t *source, int16_t *base) {
+static int protect(const int16_t *source, int16_t *base, int smooth) {
     if (source[0] != base[0] || source[1] != base[1]) return -1;
     const int limit = peak(source, EDGE);
     const double power = energy(base);
@@ -39,6 +39,14 @@ static int protect(const int16_t *source, int16_t *base) {
     memcpy(trial, base, sizeof trial);
     for (int step = 1; step <= 16; ++step) {
         for (int i = 1; i <= EDGE; ++i) {
+            if (smooth) {
+                /* Read only the verified first pass, never a preceding trial sample. */
+                if (i == 1 || i == EDGE) continue;
+                const double w = (1 - cos(2 * 3.141592653589793 * (i-1) / (EDGE-1))) / 2;
+                const double delta = w * (base[i-1] - 2 * base[i] + base[i+1]) / 4;
+                trial[i] = (int16_t)nearbyint(base[i] + (step / 16.0) * delta);
+                continue;
+            }
             const double mix = (step / 16.0) * (1 + cos(3.141592653589793 * (i-1) / EDGE)) / 2;
             /* The standalone process starts in round-to-nearest, ties-to-even. */
             trial[i] = (int16_t)nearbyint(base[i] + mix * (source[i] - base[i]));
@@ -64,7 +72,9 @@ static int read_window(int16_t *samples) {
     return 1;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    const int smooth = argc == 2 && !strcmp(argv[1], "--smooth");
+    if (argc != 1 && !smooth) return 2;
 #ifdef _WIN32
     if (_setmode(_fileno(stdin), _O_BINARY) == -1 ||
         _setmode(_fileno(stdout), _O_BINARY) == -1) return 3;
@@ -73,7 +83,7 @@ int main(void) {
     int steps[2];
     for (int end = 0; end < 2; ++end) {
         if (!read_window(original) || !read_window(edited[end])) return 2;
-        steps[end] = protect(original, edited[end]);
+        steps[end] = protect(original, edited[end], smooth);
         if (steps[end] < 0) return 2;
     }
     if (getchar() != EOF || ferror(stdin)) return 2;

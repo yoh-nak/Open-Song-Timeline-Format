@@ -81,7 +81,7 @@
 | <a id="feedback"></a>Feedback | 固定 50% 混合，核对 36 个反馈变化位置与后续回声。无限幅器。 | [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) |
 | <a id="both"></a>Dry/Wet + Feedback | 同时调整 Dry/Wet 与反馈，核对 72 处及后续回声。 | [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) |
 | <a id="seek"></a>播放定位 | 两条渐变曲线同时启用时，停止播放后跳转 36 处，波形和电平表历史与连续播放一致。 rc.5 · Windows x64 · 44.1/48 kHz · 两条固定延迟线采用 64 帧交叉淡化。离线跳转 44 处，波形和电平表历史一致。未验证实际 DAW 的处理时限。 | [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) |
-| <a id="pitch"></a>Pitch | [C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。 [试听对比](../../tools/pitch_edge_study.md#edge-listen) · f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。 [编辑位置对比](../../tools/pitch_edge_study.md#offsets) · 52 个重叠区间，C99 重现 156 项，调整 312 个端点中的 14 个。Edge 仅静音播放。 [平滑](../../tools/pitch_edge_study.md#smooth) · 仅 Python，剩余4端达标，308端不变。 | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
+| <a id="pitch"></a>Pitch | [C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。 [试听对比](../../tools/pitch_edge_study.md#edge-listen) · f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。 [编辑位置对比](../../tools/pitch_edge_study.md#offsets) · 52 个重叠区间，C99 重现 156 项，调整 312 个端点中的 14 个。Edge 仅静音播放。 [C99 平滑](../../tools/pitch_edge_study.md#smooth-native) · 156 个 WAV 与 Python 一致，4 端调整，308 端不变。 | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
 
 #### 歌声合成与 MIDI
 
