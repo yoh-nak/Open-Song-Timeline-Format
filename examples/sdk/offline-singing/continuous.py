@@ -2633,6 +2633,23 @@ def _sweep_cut(audio, edge):
     return round(100*min(2.5,max(0.,10*math.log10(end/body)-1.75)))
 
 
+def _sweep_lift(audio, edge):
+    """Return a negative cut in centi-dB only for a deep voiced dip."""
+    ms = RATE//1000
+    samples = struct.unpack_from(f"<{90*ms}h",audio,2*(edge-90*ms))
+    body = sum(x*x for x in samples[:20*ms])/(20*ms)
+    end = sum(x*x for x in samples[-5*ms:])/(5*ms)
+    if end < 100**2 or body <= end:
+        return 0
+    return -round(100*min(3.,max(0.,10*math.log10(body/end)-2.5)))
+
+
+def _sweep_sample(v,gain):
+    if gain<=1:
+        return round(v*gain)
+    return round(v*gain/math.sqrt(1+(gain*gain-1)*(v/32768)**2))
+
+
 def _ease_swept_peak(audio, edge, code=0):
     """Reduce excess power inside a connected vowel sweep, before the new gate."""
     ms = RATE//1000
@@ -2653,7 +2670,7 @@ def _ease_swept_peak(audio, edge, code=0):
         if cut or code:
             mix = _ease((40*ms-i-1)/(6*ms))
             gain = 10**(-(cut*mix+code*.01*(1-mix))/20)
-            struct.pack_into("<h",audio,2*(edge-40*ms+i),round(samples[32*ms+i]*gain))
+            struct.pack_into("<h",audio,2*(edge-40*ms+i),_sweep_sample(samples[32*ms+i],gain))
 
 
 def _balance_vowel_end(audio, edge, tail, depth):
@@ -3715,7 +3732,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
     light_ids = set(caps.get("lightReattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
-    joined_sweep = state_format.endswith("+sweep-join/1")
+    supported_sweep = state_format.endswith("+sweep-join/2")
+    joined_sweep = supported_sweep or state_format.endswith("+sweep-join/1")
+    state_format = state_format.removesuffix("+sweep-join/2")
     state_format = state_format.removesuffix("+sweep-join/1")
     tap_fall = state_format.endswith("+tap-fall/1")
     state_format = state_format.removesuffix("+tap-fall/1")
@@ -4100,10 +4119,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
             reset += bytes(2)
     if joined_sweep:
         sweep_index = len(codec.unpack(initial))-10
-        codec = struct.Struct(codec.format+"B")
-        initial += bytes(1)
+        width = 2 if supported_sweep else 1
+        codec = struct.Struct(codec.format+("h" if supported_sweep else "B"))
+        initial += bytes(width)
         if entry:
-            reset += bytes(1)
+            reset += bytes(width)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -7034,14 +7054,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if joined_sweep:
             code = history[sweep_index]
             if code:
-                if code>250 or symbol not in vowels or stop-start<RATE//10 or curve is not None:
+                if (not -300<=code<=250 or symbol not in vowels or stop-start<RATE//10
+                        or curve is not None or (code<0 and stop-start<RATE//4)):
                     raise ValueError("invalid sweep checkpoint")
-                span = RATE*30//1000
+                span = RATE*(90 if code<0 else 30)//1000
                 for i in range(span):
                     pos = 2*(start-origin+i)
                     v, = struct.unpack_from("<h",audio,pos)
                     gain = 10**(-code*_ease(1-i/(span-1))/2000)
-                    struct.pack_into("<h",audio,pos,round(v*gain))
+                    struct.pack_into("<h",audio,pos,_sweep_sample(v,gain))
             history[sweep_index] = 0
         if (caps.get("sweepLevel") and not blend_vowels and glide and transition
                 and symbol in vowels and next_symbol in vowels and symbol!=next_symbol
@@ -7053,6 +7074,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             cut = 0
             if joined_sweep and interval>0:
                 cut = _sweep_cut(audio,stop-origin)
+                if (supported_sweep and not cut and interval>=500 and stop-start>=RATE//4
+                        and following["endFrame"]-stop>=RATE//4):
+                    cut = _sweep_lift(audio,stop-origin)
                 history[sweep_index] = cut
             _ease_swept_peak(audio,stop-origin,cut)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
@@ -7852,7 +7876,7 @@ if __name__ == "__main__":
                         help="recover weak high IPA y and u before phrase dynamics")
     parser.add_argument("--vowel-rise", action="store_true",
                         help="spread a late level rise before a connected vowel")
-    parser.add_argument("--sweep-level", nargs="?", const="out", choices=("out","joined"),
+    parser.add_argument("--sweep-level", nargs="?", const="out", choices=("out","joined","supported"),
                         help="ease peaks before a connected vowel change on the swept tract")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
@@ -9981,9 +10005,10 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*120//1000))
     if args.tap_fall_decay:
         caps = dict(caps, engineId=caps["engineId"]+"-tapfalldecay/1", tapFallDecay=True)
-    if args.sweep_level=="joined":
-        caps=dict(caps,engineId=caps["engineId"]+"-sweepjoin/1",
-                  range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+sweep-join/1"))
+    if args.sweep_level in ("joined","supported"):
+        version = "2" if args.sweep_level=="supported" else "1"
+        caps=dict(caps,engineId=caps["engineId"]+"-sweepjoin/"+version,
+                  range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+sweep-join/"+version))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
