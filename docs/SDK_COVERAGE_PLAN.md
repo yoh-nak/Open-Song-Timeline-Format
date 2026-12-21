@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 3ade659be · [Adaptive vowel filters](../examples/sdk/offline-singing/adaptive.md#en) Windows, 112 DSP cases, three partial PCM matches, old pin playback only, CPython 3.12.14. Listening pending.
+
 2026-12-22 · de697699a · [Rapid vowel filters](../examples/sdk/offline-singing/rapid.md#en) Windows, 96 DSP cases, two partial PCM matches, CPython 3.12.14. Listening pending.
 
 2026-12-22 · b09b7fb52 · [Brief vowel filters](../examples/sdk/offline-singing/brief.md#en) Windows, 96 DSP cases, two partial PCM matches, CPython 3.12.14. Listening pending.

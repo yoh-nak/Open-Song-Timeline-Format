@@ -156,3 +156,4 @@ singing-transfer/2 pitch preview	Reference example	approach_preview.py CLI, no S
 offline-singing/0.2 parallel vowels	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 singers, 4 partial PCM exact, 48 ms lookahead, 8 IPA refusals	check_parallel_vowels.py
 offline-singing/0.2 brief vowels	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 singers, 96 DSP cases, two lower edits exact, 48 ms lookahead	check_brief_vowels.py
 offline-singing/0.2 rapid vowels	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	96 DSP cases, 6 pitches, MIDI 48 fixed RMS reversal increased	check_rapid_vowels.py
+offline-singing/0.2 adaptive vowels	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	112 unequal pairs, 3 partial matches, older engine pins playback only	check_adaptive_vowels.py

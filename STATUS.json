@@ -1,4 +1,13 @@
 {
+  "singingAdaptiveVowels": {
+    "branch": "develop",
+    "verifiedSource": "3ade659beebb4a8bb52228fd978dcd2b2b9e9a7c",
+    "scope": "examples/sdk/offline-singing/continuous.py, parallel_vowels.py, check_adaptive_vowels.py, adaptive.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 112 unequal pairs at MIDI 59. Three modes resumed at frame 24000 and matched full PCM. 192 prior DSP cases passed. Node 24.19.0 old pin: 3 stored windows exact, fresh denied. New default 4 stored and 9 regenerated WAVs exact vs previous. Older pins require matching continuous.py for regeneration.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-adaptive-example.zip SHA-256 d244bb8594468a6828f8a76a163799fd59cb1e5e8d18c728f976ad88dc864962",
+    "next": "Measure consonant clarity and vowel onset across rapid and sustained phrases."
+  },
   "singingRapidVowels": {
     "branch": "develop",
     "verifiedSource": "de697699a5d84a0876ee647a9391e1a0c4e4e368",
