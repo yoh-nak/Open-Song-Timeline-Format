@@ -11,7 +11,7 @@ from checkpoint_excerpt import plan
 import continuous
 
 
-def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=(),nasal_ticks=0,nasal="m",last_midi=66,bend=None):
+def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=(),nasal_ticks=0,nasal="m",last_midi=66,bend=None,stepped=False):
     data=json.loads(source(816,60))
     lyrics=data["lyrics"]
     first,second,reading={"e":("め","え","メ"),"o":("も","お","モ")}[vowel]
@@ -48,10 +48,12 @@ def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=(),nasal_ticks
                              start=432+gap,duration=nasal_ticks))
     if bend is not None:
         note=clip["notes"][2]
+        points=(((0,0),(97,bend),(193,0),(288,0)) if stepped else
+                ((0,0),(48,0),(144,bend),(240,0),(288,0)))
         clip["vocalPerformances"][0]["pitchCurves"]=[dict(
-            id="bend.after",targetNoteId=note["id"],unit="cents",interpolation="linear",
+            id="bend.after",targetNoteId=note["id"],unit="cents",interpolation="step" if stepped else "linear",
             points=[dict(at=note["start"]+t,value=c)
-                    for t,c in ((0,0),(48,0),(144,bend),(240,0),(288,0))])]
+                    for t,c in points])]
     raw=encode(data)
     validate_core_vocal_references(raw,1048576)
     (folder/(name+".ostf")).write_bytes(raw)

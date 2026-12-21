@@ -4280,6 +4280,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         mid_gain = 0.
         track_mid = False
+        step_balance = False
         if (caps.get("midVowelBalance") and symbol in ("e","o") and symbol in vowels
                 and event.get("namespace") is None
                 and start == note["startFrame"] and stop == note["endFrame"]):
@@ -4287,6 +4288,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 mid_gain = _mid_vowel_balance(source, 440*2**((note["midi"]-69)/12), stop-start)
             elif caps.get("midVowelCurve") and stop-start > .100*RATE:
                 track_mid = True
+                step_balance = caps.get("midVowelStep") and curve["interpolation"] == "step"
+                if step_balance:
+                    step_fast = step_slow = step_mean = step_mix = 0.
+                    step_edge = None
                 mid_alpha = 1-math.exp(-1/(.008*RATE))
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
@@ -5728,6 +5733,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Use the authored cents before automatic gestures. Sample
                 # the response every millisecond and smooth even step curves.
                 # A checkpoint always resumes at the phone boundary.
+                if step_balance:
+                    if frame > start and cents != step_previous:
+                        # Do not reset the envelope on closely spaced changes.
+                        depth = _ease((abs(cents-step_previous)-50.)/100.)
+                        depth *= _ease((frame-start-.020*RATE)/(.025*RATE))
+                        depth *= _ease((note["midi"]-69)/7)
+                        if depth:
+                            step_edge = frame
+                            step_depth = depth
+                    step_previous = cents
                 if (frame-start) % (RATE//1000) == 0:
                     mid_pitch = 440*2**((note["midi"]-69+cents/100)/12)
                     mid_target = _mid_vowel_balance(source, mid_pitch, stop-start)
@@ -6650,6 +6665,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if mid_gain and frame < stop:
                 window = _ease(min((frame-start)/(.045*RATE), (stop-1-frame)/(.055*RATE)))
                 sample *= 10**(mid_gain*window/20)
+            if step_balance and frame < stop:
+                # Track the uncorrected signal after vowel and phrase shaping. A pair
+                # of short filters suppresses individual glottal cycles.
+                step_fast += (sample*sample-step_fast)/(.003*RATE)
+                step_slow += (step_fast-step_slow)/(.003*RATE)
+                step_mean += (step_slow-step_mean)/(.045*RATE)
+                if step_edge is not None:
+                    elapsed = (frame-step_edge)/RATE
+                    target_mix = step_depth*_ease((.100-elapsed)/.045)
+                    step_mix += (target_mix-step_mix)/(.002*RATE)
+                    error_db = 10*math.log10((step_mean+.001)/(step_slow+.001))
+                    gain_db = max(-3., min(3., .65*error_db))*_ease((abs(error_db)-1.5)/1.5)
+                    taper = _ease((stop-1-frame)/(.025*RATE))
+                    sample *= 10**(gain_db*step_mix*taper/20)
             if na_depth:
                 position = (frame-start)/(stop-start-1)
                 fade *= 10**(-na_depth*_ease((position-.06)/.22)*_ease((1-position)/.58)/20)
@@ -7861,6 +7890,8 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--mid-vowel-step", action="store_true",
+                        help="ease sudden level changes at stepped /e/ and /o/ pitch points")
     parser.add_argument("--mid-vowel-curve", action="store_true",
                         help="track explicit pitch curves in sustained /e/ and /o/ balance")
     parser.add_argument("--mid-vowel-balance", action="store_true",
@@ -8104,6 +8135,8 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry_level and not args.rest_entry:
         parser.error("--rest-entry-level requires --rest-entry")
+    if args.mid_vowel_step and not args.mid_vowel_curve:
+        parser.error("--mid-vowel-step requires --mid-vowel-curve")
     if args.mid_vowel_curve and not args.mid_vowel_balance:
         parser.error("--mid-vowel-curve requires --mid-vowel-balance")
     if args.high_rest_n and not (args.rest_n_opening and args.nasal_register and args.n_fundamental):
@@ -8844,6 +8877,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.mid_vowel_step:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelstep/1",
+                    midVowelStep=True)
     if args.mid_vowel_curve:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelcurve/1",
                     midVowelCurve=True)
