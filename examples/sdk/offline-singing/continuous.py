@@ -886,15 +886,22 @@ def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal, vowe
         struct.pack_into("<h", audio, pos, round(value*10**(-cut*weight/20)))
 
 
-def _tap_opening(audio, edge, duration, tap_frames):
+def _tap_opening(audio, edge, duration, tap_frames, *, short=False):
     """Ease a shared release crest. Derive gain from the resumable vowel alone."""
     ms = RATE//1000
-    weight = _ease((duration-50*ms)/(20*ms))*_ease((tap_frames-34*ms)/(10*ms))
+    # On a short gate the final fade can dominate a fixed 20–50 ms
+    # reference. Crossfade powers, keeping the same maximum lookahead.
+    blend = _ease((duration-65*ms)/(35*ms)) if short else 1.
+    weight = (_ease((duration-38*ms)/(14*ms)) if short else _ease((duration-50*ms)/(20*ms)))
+    weight *= _ease((tap_frames-28*ms)/(14*ms)) if short else _ease((tap_frames-34*ms)/(10*ms))
     if not weight:
         return
-    x = struct.unpack_from(f"<{50*ms}h", audio, 2*edge)
+    span = (50 if blend else 30)*ms
+    x = struct.unpack_from(f"<{span}h", audio, 2*edge)
     attack = sum(v*v for v in x[:6*ms])/(6*ms)
-    body = sum(v*v for v in x[20*ms:])/(30*ms)
+    body = blend*sum(v*v for v in x[20*ms:])/(30*ms)
+    if blend < 1.:
+        body += (1.-blend)*sum(v*v for v in x[20*ms:30*ms])/(10*ms)
     if body < 100**2 or attack <= body:
         return
     cut = weight*min(2.5, 10*math.log10(attack/body)-.8)
@@ -6883,7 +6890,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                            if linked_body else 3)
         if tap_opening:
             if history[tap_length_index] and symbol in vowels and curve is None and event.get("namespace") is None:
-                _tap_opening(audio, start-origin, stop-start, history[tap_length_index])
+                _tap_opening(audio, start-origin, stop-start, history[tap_length_index],
+                             short=caps.get("shortTapOpening", False))
             history[tap_length_index] = 0
             if (tap_from and target and curve is None and event.get("namespace") is None
                     and following.get("namespace") is None and stop == following["startFrame"]
@@ -7442,6 +7450,8 @@ if __name__ == "__main__":
                         help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
+    parser.add_argument("--short-tap-opening", action="store_true",
+                        help="exclude the final fade from short post-tap vowel measurements")
     parser.add_argument("--tap-opening", action="store_true",
                         help="ease a strong vowel opening across a connected IPA tap")
     parser.add_argument("--upper-mi-body", action="store_true",
@@ -7667,6 +7677,8 @@ if __name__ == "__main__":
         parser.error("--rest-close-tail requires --medium-breath-tail and --close-support")
     if args.medium_breath_tail and not args.breath_tail:
         parser.error("--medium-breath-tail requires --breath-tail")
+    if args.short_tap_opening and not args.tap_opening:
+        parser.error("--short-tap-opening requires --tap-opening")
     if args.tap_opening and not args.tap_smooth:
         parser.error("--tap-opening requires --tap-smooth")
     if args.upper_mi_body and not args.smooth_pickup_mi:
@@ -9076,6 +9088,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-tapopening/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-opening/1"),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*59//1000))
+    if args.short_tap_opening:
+        caps = dict(caps, engineId=caps["engineId"]+"-shorttapopening/1", shortTapOpening=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
