@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 67a1fa3c7 · [Rising vowel transition](../examples/sdk/offline-singing/sweep-join.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
+
 2026-12-22 · 30560c83a · [Vowel transition peaks](../examples/sdk/offline-singing/swept-level.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
 
 2026-12-22 · 16748da14 · [Vowel release balance](../examples/sdk/offline-singing/vowel-release.md#en) Windows CPython 3.12.14, two voices, 4 external excerpts and two profiles. Listening pending.
