@@ -4925,6 +4925,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         target, next_attenuation = vowels[next_symbol], (0., 0., 0.)
                 elif vowel_ahead and not nasal:
                     target = vowels.get(following["symbol"])
+                    if caps.get("adaptiveVowelOverlap") and target and target != source:
+                        # Keep half the outgoing vowel steady when possible. The
+                        # incoming duration matters only inside the 48 ms bound.
+                        room_frames = min((stop-start)//2, following["endFrame"]-stop)
+                        transition = min(transition, max(RATE*30//1000, room_frames))
                     if (caps.get("reattackVowelCore") and repeat_in and repeat_out
                             and target and target != source):
                         # Keep the central third on its own vowel tract. Move

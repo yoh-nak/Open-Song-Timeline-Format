@@ -28,11 +28,15 @@ rapid-test/{brief,rapid}.wav · 100 → 125 BPM · 16770 frames · RMS 2048 ± 0
 
 ## ja
 
+[長短が混ざるフレーズ](adaptive.md#ja)
+
 速いフレーズ向けに [--brief](brief.md#ja) の代わりに --rapid を選べます。全母音の混合に使う先読みを30ミリ秒にします。長音にも適用されるため、既定値は変えていません。ホストの先読みは48ミリ秒を維持します。音源IDごとに再開状態と置換表を区別してください。
 
 表は内部合成の実効値が全体の増減と逆方向に動いた量です。固定窓と、同じ中心位置で設定音高の整数周期に近づけた窓で測定しました。MIDI 48の固定窓では増えました。別の外部プロセス試験で、両方式の先行 /s/ のPCMと音素境界の発振位相が一致し、下声の編集後は7200フレーム目から再開して全体合成と一致しました。聴感、発音の明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[Unequal durations](adaptive.md#en)
 
 Select --rapid instead of [--brief](brief.md#en) for a fast phrase. Its 30 ms vowel overlap also affects long gates. Defaults stay unchanged and host lookahead remains 48 ms. Separate states and IPA maps by engine ID.
 
@@ -40,11 +44,15 @@ The table measures RMS movement against the net direction in DSP probes. Fixed w
 
 ## es
 
+[Duraciones desiguales](adaptive.md#es)
+
 Elija --rapid en lugar de [--brief](brief.md#es) para frases rápidas. El solapamiento de 30 ms afecta también a vocales largas. Se mantienen el modo predeterminado y la anticipación de 48 ms del anfitrión. Separe estados y mapas IPA por identificador de motor.
 
 La tabla mide cambios RMS opuestos a la dirección neta. Las ventanas fijas y las de ciclos enteros aproximados comparten centros. MIDI 48 empeoró con ventanas fijas. En otra prueba por proceso externo coincidieron el PCM de /s/ inicial y la fase en límites fonéticos. Ambos modos retomaron la edición inferior en el fotograma 7200 e igualaron el PCM completo. Sin evaluar escucha, inteligibilidad, DAW ni tiempo real.
 
 ## zh
+
+[长短音混合](adaptive.md#zh)
 
 快速乐句可用 --rapid 替代 [--brief](brief.md#zh)。30毫秒的元音混合也影响长音。默认模式不变，宿主前瞻仍为48毫秒。按引擎标识分开管理恢复状态和 IPA 映射。
 

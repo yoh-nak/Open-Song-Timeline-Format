@@ -36,12 +36,7 @@ def reversal(x):
 
 def check(root,*,rapid=False):
     from ostf_sdk._offline_singing import _requests
-    from ostf_sdk._singing_mapping import _map_phones,_read_map
-    from ostf_sdk._singing_transport import _prepare
     from make_transfer import _fixture_ppq,encode
-    from negotiate import exchange
-    from reuse import render as receive
-    import wave
 
     here=Path(__file__).resolve().parent
     root.mkdir()
@@ -67,11 +62,24 @@ def check(root,*,rapid=False):
                 assert all(baseline[k][1]==graded[k][1] for k in keys)
             else:
                 assert sum(b)<sum(a) and max(b)<max(a)
+    audition(root,score,("brief","rapid") if rapid else ("original","brief"))
+
+
+def audition(root,score,modes):
+    from ostf_sdk._offline_singing import _requests
+    from ostf_sdk._singing_mapping import _map_phones,_read_map
+    from ostf_sdk._singing_transport import _prepare
+    from make_transfer import encode
+    from negotiate import exchange
+    from reuse import render as receive
+    import wave
+
+    here=Path(__file__).resolve().parent
+    jobs=_requests(encode(score))
     score["tracks"][1]["clips"][0]["notes"][2]["pitch"]+=1
     edited=_requests(encode(score))
     policy=json.loads((here/"compact.json").read_bytes())
     rows=policy["engines"].pop("formants-compact/1")
-    modes=("brief","rapid") if rapid else ("original","brief")
     policy["engines"]={"formants-compact-parallel"+("-"+m if m!="original" else "")+"/1":rows for m in modes}
     (root/"map.json").write_bytes(encode(policy))
     rules=_read_map(encode(policy))
@@ -90,7 +98,7 @@ def check(root,*,rapid=False):
             prepared=prepare(j)
             _,reply,raw=receive(cmd,prepared,None,exchange)
             voices.append(samples(raw))
-            if rapid:
+            if "original" not in modes:
                 phase=[(p["frame"],struct.unpack_from("<d",base64.b64decode(p["state"]))[0])
                        for p in reply["checkpoints"]]
                 assert phases.setdefault(key,phase)==phase
