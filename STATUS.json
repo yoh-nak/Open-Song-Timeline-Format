@@ -1,4 +1,13 @@
 {
+  "singingWideHeldSlide": {
+    "branch": "develop",
+    "verifiedSource": "4c74b15bc94491bd13bfb202bb9779e510cbcb6b",
+    "scope": "examples/sdk/offline-singing/continuous.py --wide-held-slide, check_wide_held_slide.py, wide-held-slide.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese mi, two singers, 120 to 60 BPM. MIDI 66-79-66 maximum oscillator step 1300 to 0.65 cent per frame. Four exact resumes. MIDI 78 edit, full lead and reused lower matched fresh WAVs. Eligibility tested 1-19 semitones.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-wide-held-slide-example.zip SHA-256 557dfb71a14f674fcc365a0c1b05fd41120a012cbad47a164c28c1a5b309e3ad",
+    "next": "Review wide/compare.html blind and measure level through wide pitch changes."
+  },
   "singingHeldVibratoRamp": {
     "branch": "develop",
     "verifiedSource": "c664eaa4c94946f2a9a0902e46582f3396def265",

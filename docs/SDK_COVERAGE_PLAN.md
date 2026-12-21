@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 4c74b15bc · [Wide held vowel slides](../examples/sdk/offline-singing/wide-held-slide.md#en) Windows CPython 3.12.14, two voices, 4 resumes and lower reuse. Listening pending.
+
 2026-12-21 · c664eaa4c · [Held vibrato across note splits](../examples/sdk/offline-singing/held-vibrato-ramp.md#en) Windows CPython 3.12.14, two voices, 8 resumes and lower reuse. Listening pending.
 
 2026-12-21 · 8fa20f69f · [Nucleus vibrato across tempo edits](../examples/sdk/offline-singing/nucleus-vibrato.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and partial edit equality. Listening pending.
