@@ -1,4 +1,13 @@
 {
+  "singingHeldVibratoRamp": {
+    "branch": "develop",
+    "verifiedSource": "c664eaa4c94946f2a9a0902e46582f3396def265",
+    "scope": "examples/sdk/offline-singing/continuous.py --held-vibrato-ramp, check_held_vibrato_ramp.py, held-vibrato-ramp.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese mi, two singers, 120 to 60.01 BPM. One and three same-pitch notes matched PCM at 500 and 599.9375 ms. Eight exact audio and state resumes. Full lead and reused lower matched fresh WAVs. check_vibrato_join.py passed. Four additional renderer-only MIDI 75-79-75 resumes matched audio and state.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-held-vibrato-ramp-example.zip SHA-256 f7b1578853ecb21366e81d31415188f680380f89ed0807f7b56b3ad3dd5c6307",
+    "next": "Review held/compare.html blind and measure short transitions between different pitches."
+  },
   "singingNucleusVibrato": {
     "branch": "develop",
     "verifiedSource": "8fa20f69f0a7f008a6b93a21319a1fe188954423",
