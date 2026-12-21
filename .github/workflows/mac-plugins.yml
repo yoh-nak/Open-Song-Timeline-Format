@@ -49,7 +49,7 @@ jobs:
           cmake --build "$work/test" --parallel 3 --target mac_plugins
           for binary in "$work"/test/plugins/*/Contents/MacOS/*; do
             lipo -info "$binary"
-            lipo -verify_arch arm64 x86_64 "$binary"
+            lipo "$binary" -verify_arch arm64 x86_64
           done
       - name: Discover, edit, undo and restore in a new process
         run: ctest --test-dir "$RUNNER_TEMP/mac-plugins/test" -R '^mac_plugins$' --no-tests=error -V
