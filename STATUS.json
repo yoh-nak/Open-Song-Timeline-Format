@@ -1,4 +1,13 @@
 {
+  "singingPairedS": {
+    "branch": "develop",
+    "verifiedSource": "92c16af82892795e2645aba116e0a6ae5dc1364c",
+    "scope": "examples/sdk/offline-singing/paired_mix.py, paired_s.py, check_paired_s.py, paired-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Four casts, shared friction design. 48 windows of 20 ms, 4-10 kHz relative to strongest stem at mix gain +1.867 to +3.351 dB before, -0.085 to +1.474 dB after. Unchanged outside overlaps. Two backing resumes at 100800 matched full.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-paired-s-example.zip SHA-256 4bdbc921b76b3f57b7c80126dede4c66b3fdd55c43bfcc9fc0f5170f7bd69f8c",
+    "next": "Probe independently varied sibilant duration, phase and gain at overlap thresholds."
+  },
   "singingStaggeredVoices": {
     "branch": "develop",
     "verifiedSource": "eecd7a555121eb7641e1d00ba9d77a34c0cc8cc9",
