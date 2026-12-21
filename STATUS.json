@@ -1,4 +1,13 @@
 {
+  "singingEmptyPlayback": {
+    "branch": "develop",
+    "verifiedSource": "d4adcdbb0e7397d0dfee4a23e6e76a65c8a51f49",
+    "scope": "examples/sdk/offline-singing/checkpoint_excerpt.py and checkpoint_batch.py, check_empty_playback.py, empty-playback.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Extended lower voice, trusted external fixture exit 42. Single and batch verified-stem playback matched 2999 frames. Mixed playback and resynthesis distinguished. Other codes, nonempty refusal, stale PCM and mismatched render rejected. Local receipt only, no direct OSTFP route.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-empty-playback-example.zip SHA-256 d1db4095fcbb8d343d85d48b8ff2efa1e95c9f6fcea5131bc40613fa9b79ff0e",
+    "next": "Verify independently pinned OSTFP stems for playback-only range selections."
+  },
   "singingLeadingAudio": {
     "branch": "develop",
     "verifiedSource": "14e2984420aa85b65a8c4e595184243f9e61972c",
