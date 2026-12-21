@@ -1,4 +1,16 @@
 {
+  "弦楽器の弱いピークの選び方を、区間ごとの追加候補数をそろえて比較する。": {
+    "en": "Compare weak string peak selection methods with the same number of additions per passage.",
+    "ja": "弦楽器の弱いピークの選び方を、区間ごとの追加候補数をそろえて比較する。",
+    "es": "Comparar métodos de selección de picos débiles de cuerda con igual número de candidatos añadidos por fragmento.",
+    "zh": "在每个片段新增候选数量相同的条件下比较弦乐弱峰的筛选方法。"
+  },
+  "The audio-analysis example traces repeated string starts and compares rejected peak classes at 20 and 50 ms.": {
+    "en": "The audio-analysis example traces repeated string starts and compares rejected peak classes at 20 and 50 ms.",
+    "ja": "audio-analysisの参照例で弦楽器の同音再発音を追跡し、除外段階ごとに候補を戻した結果を20 msと50 msで比較する。",
+    "es": "El ejemplo audio-analysis sigue repeticiones de cuerda y compara las clases de picos rechazados a 20 y 50 ms.",
+    "zh": "audio-analysis 示例跟踪弦乐同音再发音，并在 20 和 50 ms 容差下比较各类被排除的峰。"
+  },
   "弦楽器の同音再発音の取りこぼしを、ピークの不在、候補の除外、時刻のずれに分けて調べる。": {
     "en": "Trace missed string repeats to absent peaks, rejected candidates or timing mismatches.",
     "ja": "弦楽器の同音再発音の取りこぼしを、ピークの不在、候補の除外、時刻のずれに分けて調べる。",

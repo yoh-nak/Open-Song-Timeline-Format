@@ -1,4 +1,12 @@
 {
+  "onsetStringMisses": {
+    "branch": "develop",
+    "verifiedSource": "68624ec168ec789c18e6c39c5a23be8329c13c3f",
+    "scope": "examples/sdk/audio-analysis/onset_string_misses.py, string-misses.md, test_onset_string_misses.py. Offline onset-string-misses/1.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests passed. CLI and independent peak replay matched the prior guarded and advanced assignments. Four catalog entries and links checked. At 20 ms 11 of 19 repeat misses had rejected candidates. Restoring all weak peaks gained nine repeat matches and 1697 false positives across all starts. Removed 1518134 bytes of disposable peak cache.",
+    "limits": "Same 20 passages on four recordings. Proximity does not establish note identity. No SDK export, automatic correction, DAW, listening or realtime verification.",
+    "next": "Compare equal budgets per passage. Run python onset_string_misses.py MUSICNET_DIR NEW_REPORT.json and set OSTF_MISS_REPORT to the result for python -m unittest test_onset_string_misses in examples/sdk/audio-analysis."
+  },
   "portableDspDualAutomationSeek": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "0c9da13cf330cb1a7c7c2c8bc2da60ba61eddb63",

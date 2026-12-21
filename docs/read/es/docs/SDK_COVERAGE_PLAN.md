@@ -1067,6 +1067,8 @@ El ejemplo audio-analysis compara el inicio de piano, flauta, violín y violonch
 
 El ejemplo audio-analysis sigue repeticiones de cuerda y errores con signo antes y después de adelantar 10 ms en otros fragmentos.
 
+El ejemplo audio-analysis sigue repeticiones de cuerda y compara las clases de picos rechazados a 20 y 50 ms.
+
 El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.
 
 El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.
