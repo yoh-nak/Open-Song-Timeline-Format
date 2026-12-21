@@ -21,7 +21,7 @@
 
 | 機能 | できること | 使い方 | 開発状況 |
 |---|---|---|---|
-| 段階型の編曲 | Pythonで選んだ2案をJavaScriptで比較し、一括適用とUndoを行います。 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) | [状況](#arrangement) |
+| 段階型の編曲 | Pythonで選んだ2案をJavaScriptで比較し、一括適用とUndoを行います。 モチーフを反復・変奏し、ベースとドラムを付けます。 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) | [状況](#arrangement) |
 | MIDI / OSTF | 指定したTick範囲のノートやMIDI操作を調べ、比較用に元のプロジェクトを保持します。 | [MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
 | 楽譜編集・MusicXML | 楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [状況](#xml-status) |
 | 楽譜認識 | PDFやPNGの楽譜からCoreスコアの候補を作ります。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#sloping-beams) | [状況](#recognition) |
@@ -65,7 +65,7 @@
 
 | 機能 | 対応版・検証範囲・制限 | 根拠 |
 |---|---|---|
-| <a id="arrangement"></a>段階型の編曲 | Windowsのメモリ内参照ホストで新規和声、既存コード、構成変更、ブリッジ再生成の4例を検証。実DAW・外部AI接続は未検証。 SQLiteの8試験で再起動を挟む3段階のUndo・Redoと、分岐後の旧候補の保持を確認。 SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) |
+| <a id="arrangement"></a>段階型の編曲 | Windowsのメモリ内参照ホストで新規和声、既存コード、構成変更、ブリッジ再生成の4例を検証。実DAW・外部AI接続は未検証。 SQLiteの8試験で再起動を挟む3段階のUndo・Redoと、分岐後の旧候補の保持を確認。 SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 4小節の例でブリッジへの跳躍が8半音から5半音に変化。聴感は未評価。 | [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) · [test_patterns.py](../../examples/sdk/scoped-generation/test_patterns.py) |
 | <a id="delete"></a>フレーズ削除 | 0.15.0-rc.1 · 候補。1パート限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | <a id="stretch"></a>フレーズの伸縮 | 0.16.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
 | <a id="transpose"></a>フレーズの移調 | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公開プレビュー。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |

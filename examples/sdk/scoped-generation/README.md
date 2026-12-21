@@ -283,3 +283,42 @@ Original  <---->  Arrangement  <---->  Bridge melody  <---->  Bridge bass
 - `candidate(use, name, stage, round)` reads the original candidate by zero-based round, including displaced branches. Omit round for the latest staged choices. These are not necessarily the currently applied selection.
 - Existing v1 records remain readable. The first successful Stage or Redo upgrades the checkpoint within the same SQLite namespace. Older readers cannot reopen the upgraded record. No Core or OSTFP change.
 - Up to 128 history events and 4 MiB total per key. Stage, Apply, Undo and Redo each consume one event. A write exceeding either bound fails. Start a fresh key from the latest score before reaching the limit. Full replay is intended for short histories.
+
+<a id="motif"></a>
+## Motif and accompaniment · local patterns v1
+
+日本語　4小節のスコアで、最初の2小節に「ド・ミ・ソ・ミ」を繰り返し、最後を「ド・ソ・ミ・ド」に変えます。3小節目の途中でAmからGに移ると、ベースはGのルートを弾きます。ドラムはコード変更に合わせて打ち直さず、拍を保ちます。この例でセクション境界の旋律の跳躍は8半音から5半音になりました。聴感評価は行っていません。
+
+English · Repeat C–E–G–E twice and answer with C–G–E–C in the last bar. When Am moves to G inside bar three the bass lands on G while drums keep the pulse. In this example the melodic leap into the bridge changes from eight semitones to five. No listening assessment.
+
+Español · Repite do–mi–sol–mi dos veces y responde con do–sol–mi–do en el último compás. Al pasar de Am a G en el tercer compás, el bajo toca sol y la batería mantiene el pulso. En este ejemplo el salto al puente pasa de ocho a cinco semitonos. Sin evaluación auditiva.
+
+简体中文　前两小节重复两次 C–E–G–E，末小节以 C–G–E–C 回应。第三小节中途从 Am 转到 G 时，贝斯落在 G，鼓保持原拍点。本例进入桥段时的旋律跳进由八个半音变为五个半音。未进行听感评测。
+
+```text
+Source Tick    1920         3840         5760  6480     7680          9600
+Chords         | C                       | Am   G       | C            |
+Melody A       | 64 67 60 64 | 64 67 60 64 | 72 76 67 71 74 | 64 67 60 64 |
+Melody B       | 60 64 67 64 | 60 64 67 64 | 69 72 67 71 67 | 60 67 64 60 |
+```
+
+[Generate A and B](motif_demo.py) · [Pattern rules](patterns.py) · [Replay checks](test_patterns.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/motif_demo.py OUT
+npm --prefix sdk/typescript run build
+python examples/sdk/scoped-generation/test_patterns.py
+```
+
+Use an empty output directory. Compare baseline.ostf and answer.ostf at 480 PPQ, 112 BPM, starting at Tick 1920. The first bar is reserved for the intro. The demo writes detached scores only.
+
+Pass these optional settings to the existing Python Arrangement.offer after selecting structure and harmony. Keep the returned candidate ID for choose. Omit pattern to preserve the original recipe. No new wire fields outside settings, public SDK exports or installation requirements.
+
+| Part | Example settings | Rule |
+| --- | --- | --- |
+| melody | `{"seed":1,"pattern":"motif-v1","motif":[0,1,2,1],"variation":"answer","ending":"root"}` | Supply 2–8 indices into each active triad. Default motif is shown. The default answer alternates by section and two-bar block. It varies interior notes on grids of at least three attacks. Use repeat to disable this variation. The default ending is motif. Root ends on the last chord root. |
+| bass | `{"seed":1,"pattern":"root-approach-v1"}` | Start bars and chords on their roots. Alternate root and fifth, choosing a close approach tone when a free attack precedes a chord change. |
+| rhythm | `{"seed":1,"pattern":"backbeat-v1"}` | Kick on the first pulse, then alternate snare and hat. The pulse follows the meter or explicit odd-meter groups. |
+
+The melody uses the nearest available triad tone to an unambiguous adjoining note at the selection edges. The following note takes precedence over the requested ending. Internal section entries use the previous generated pitch. The fixed register and triads limit available pitches. Unsupported patterns, extra pattern settings and invalid indices raise ValueError. The seed controls bar velocity and breaks variation ties. Pattern names and settings travel with the selected records. Replay uses retained performance choices.
