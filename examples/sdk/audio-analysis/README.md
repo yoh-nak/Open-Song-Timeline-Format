@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Onset shift audit / 発音時刻の補正検証 / Ajuste de ataques / 起音偏移核对](shift.md)
+
 [Attack timing / 発音時刻 / Tiempo de ataque / 起音时刻](attack.md)
 
 [Short bursts / 短い過渡音 / Transitorios breves / 短暂瞬态](burst.md)

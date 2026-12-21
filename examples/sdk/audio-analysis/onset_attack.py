@@ -84,13 +84,13 @@ def fixed(rows):
     return result
 
 
-def study(folder, *, baseline=False):
+def _measure(source, passages):
     rows = []
-    for take,start,samples,labels in _passages(folder,baseline):
+    for take,start,samples,labels in passages:
         events = [attack(samples,p["frame"],start=start) for p in decide(samples,start)
                   if p["stage"] == "kept"]
         points = positions(events,start+LAST)
-        repeats = annotations(folder,take,start)
+        repeats = annotations(source,take,start)
         methods = {}
         for name,frames in points.items():
             result = timing(labels,frames,0,start=start)
@@ -102,6 +102,11 @@ def study(folder, *, baseline=False):
                    held=[e["frame"] for e in events if e["fluxPeak"] >= start+LAST])
         row["fixed50"] = fixed([row])
         rows.append(row)
+    return rows
+
+
+def study(folder, *, baseline=False):
+    rows = _measure(folder, _passages(folder,baseline))
     return dict(contract="onset-attack/1", detector="onset-phase/1:guarded", sampleRateHz=RATE,
                 role="baseline" if baseline else "comparison", differenceCount=WIDTH,
                 minRiseDb=MIN_DB, recordings=rows, overall=aggregate(rows,METHODS),
