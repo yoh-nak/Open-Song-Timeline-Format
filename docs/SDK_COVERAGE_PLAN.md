@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 7a111c351 · [Lead release before chorus end](../examples/sdk/offline-singing/chain-exit.md#en) Windows CPython 3.12.14, two voices, 12 external excerpts and two profiles. Listening pending.
+
 2026-12-22 · 1faccfc91 · [Vowel onset recovery](../examples/sdk/offline-singing/quick-recovery.md#en) Windows CPython 3.12.14, two voices, 12 resumes and two profiles. Listening pending.
 
 2026-12-22 · d0516306e · [Short vowel boundary gain](../examples/sdk/offline-singing/quick-level.md#en) Windows CPython 3.12.14, two voices, 12 resumes and two profiles. Listening pending.

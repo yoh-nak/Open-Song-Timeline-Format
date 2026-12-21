@@ -1,4 +1,13 @@
 {
+  "singingChainExit": {
+    "branch": "develop",
+    "verifiedSource": "7a111c3515dcd8d07cc00ff1ed5e310d0dbea293",
+    "scope": "examples/sdk/offline-singing/continuous.py --short-rest + --rest-edge, check_chain_exit.py, chain-exit.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Last sample before silence 21, 7, -84, 29 to zero. Changes confined to final 144 frames. 12 adjacent external process extracts and four 9000-frame clips exact. Both edited stems and mix matched fresh renders. Same lookahead.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-chain-exit-example.zip SHA-256 d279af23648bd9b6866b210c225f6b9d76ee078a6be0df766d0813cef8711dd5",
+    "next": "Review exit-test/compare.html blind and check vocal endings at the actual PCM tail."
+  },
   "singingQuickRecovery": {
     "branch": "develop",
     "verifiedSource": "1faccfc919e238a4d9ea79f5e52ad7d157dec0a3",
