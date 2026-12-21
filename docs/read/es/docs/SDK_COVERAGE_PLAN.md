@@ -1037,6 +1037,8 @@ El ejemplo audio-analysis mide el crecimiento de parciales en bandas fijas y com
 
 El ejemplo audio-analysis mide picos emergentes en detecciones base y candidatos de fase con las mismas ventanas.
 
+El ejemplo audio-analysis compara el contraste y el aumento de transitorios en candidatos y picos de flujo sin mover eventos.
+
 El ejemplo sin conexión audio-analysis/2 admite hasta 1920000 fotogramas por solicitud. Conserva ventanas de tono e historial de ataques entre lecturas y los reinicia en cada solicitud.
 
 El ejemplo audio-analysis/1 vincula altura, ataques, tempo y sonoridad integrada a fotogramas originales, evidencias e intervalos sin analizar. La partitura y la posición explícita permiten Source Ticks racionales. Las guías aprobadas se separan del renderizado WAV y la edición de la partitura.

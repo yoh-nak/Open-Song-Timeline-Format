@@ -845,6 +845,8 @@ Nine Windows audio-analysis tests passed. Requiring 3 dB growth in two bands ret
 
 Eight Windows audio-analysis tests passed. Across 13 MusicNet piano takes a persistent 12 dB rise occurred in 350/688 matched base events and 55/147 unmatched ones, but in none of 98 phase additions. Detection is unchanged.
 
+Five Windows audio-analysis tests passed. On 13 MusicNet piano takes, a 6 dB rise at the flux peak gained one match and three extras at 50 ms. Repeated starts did not improve. Defaults are unchanged.
+
 Portable DSP 2026.12.20-rc.5 was published from 3c28cec63 after approval. On Windows x64 all 24 meter checksums matched rc.3. Median thread cycles during silence after a hit fell by 74 to 81 percent across eight cases. Deadline overruns remain.
 
 Portable DSP rc.5 host e5b88b43e verified automated stereo gain and meter history in 497 silent WASAPI packets at 48 kHz. No DSP packet overrun. The 30 ms queue was empty once after a 33.05 ms service gap. The forced control measured 134.36 ms. Cause and lost frames remain unknown.

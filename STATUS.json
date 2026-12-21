@@ -1,4 +1,12 @@
 {
+  "onsetBurst": {
+    "branch": "develop",
+    "verifiedSource": "405a19274fa6f10646ba2af3e12c197cafd78790",
+    "scope": "examples/sdk/audio-analysis/onset_burst.py, burst.md, test_onset_burst.py. Offline onset-burst/1 only.",
+    "verified": "Windows x64 Python 3.12.14. Five tests passed including 13 MusicNet piano recordings and exhaustive window comparison. Links checked. At 50 ms risePeak gained one match and three extras. At 20 ms zero gains and four extras.",
+    "limits": "Reused passages. One-sided rise explored after two-sided contrast. No SDK change, voice, DAW or realtime verification.",
+    "next": "Compare attack timing from proposed frame through flux peak. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_burst in examples/sdk/audio-analysis."
+  },
   "portableDspPingSeek": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "8639d6f9e5bdbfcf2e122501e059bd032e306b37",
