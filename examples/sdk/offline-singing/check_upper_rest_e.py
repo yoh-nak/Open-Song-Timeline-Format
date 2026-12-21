@@ -73,8 +73,27 @@ def fixture(root):
         routes={"voice.lower":command(1,True)},strict=True,mix=True)
 
 
+def verify_edit(root):
+    # A real note edit after the rest must invalidate the right checkpoint.
+    data = json.loads((root/"baseline"/"short-tap.ostf").read_bytes())
+    data["tracks"][0]["clips"][0]["notes"][12]["pitch"] -= 1
+    source = encode(data)
+    for name,prior in [("edit",root/"revised-dry"),("fresh",None)]:
+        run(source,root/name,cmd(0),routes={"voice.lower":cmd(1)},strict=True,mix=True,reuse=prior)
+    for name in ("0.wav","1.wav","mix.wav"):
+        assert (root/"edit"/name).read_bytes() == (root/"fresh"/name).read_bytes()
+    assert (root/"edit"/"0.wav").read_bytes() != (root/"revised-dry"/"0.wav").read_bytes()
+    for i in range(2):
+        report = json.loads((root/"edit"/f"{i}.report.json").read_bytes())
+        assert report["mode"] == ("reused" if i else "partial")
+        if not i:
+            assert report["resumedAt"] == 186031 and report["replacedFrames"] == [213509,337680]
+        print(i,report["mode"],report.get("resumedAt"),report.get("replacedFrames"),flush=True)
+
+
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     root.mkdir(parents=True)
     fixture(root/"baseline")
     verify(root/"baseline",root)
+    verify_edit(root)

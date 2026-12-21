@@ -34,3 +34,4 @@ En este dúo japonés y español, la /e/ aguda de «esa» pierde fuerza tras la 
 - Optional --upper-rest-e requires --rest-entry. Engine ID suffix -upperreste/1, upperRestE=true, +4320 frames lookahead. Default unchanged. Regenerate cached requests after switching. No SDK or format change.
 - Unnamespaced /e/ at note start with a breath onset and no pitch curve. MIDI >74, duration >100 ms, smoothly weighted up to MIDI 79 and 150 ms. Voiced RMS measured at 50–90 ms. No boost at or above −16 dBFS. Near silence excluded.
 - Windows x64 · CPython 3.12.14 · compact-unrounded / extended · 8 checkpoint excerpts matched PCM. Maximum measured pitch change 0.098 cent at 10/35/60 ms. No DAW, realtime or listening claims.
+- MIDI 81 to 80: lead resumed at 186031, replaced [213509,337680). Lower reused. Both edited stems and mix matched full WAV files.
