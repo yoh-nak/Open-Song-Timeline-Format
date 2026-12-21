@@ -1,12 +1,17 @@
-// Independent process. Only IPA a is in this probe's inventory.
+// Independent process. The default probe supports only IPA a.
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 const r = JSON.parse(readFileSync(0, "utf8"));
-const caps = { protocol: "offline-singing/0.2", operation: "capabilities", engineId: "harmonic/1",
+const mixed = process.argv[2] === "--mixed-ipa";
+// Harmonic weights for a timing probe, not a language model.
+const colors = new Map([["ɯ", .15], ["ɑ", .35], ["i", .08], ["y", .12], ["ɛ", .28]]);
+const inventory = mixed ? ["s", ...colors.keys()] : ["a"];
+const caps = { protocol: "offline-singing/0.2", operation: "capabilities", engineId: mixed ? "harmonic-mixed/1" : "harmonic/1",
   range: { mode: "independent-phonemes/1", tailHistoryFrames: 256 },
-  endPitchModes: ["hold-last-frame/1"], supportedIPA: ["a"], formats: [{ rateHz: 48000, channels: 1, format: "s16le" }],
+  endPitchModes: ["hold-last-frame/1"], supportedIPA: inventory, formats: [{ rateHz: 48000, channels: 1, format: "s16le" }],
   timing: { latencyFrames: 256, lookaheadFrames: 64, tailFrames: 960 } };
 const negotiated = r.protocol === caps.protocol;
+if (mixed && !negotiated) throw Error("mixed requires offline-singing/0.2");
 if (negotiated && r.operation === "capabilities") {
   console.log(JSON.stringify(caps));
 } else {
@@ -22,7 +27,7 @@ function render() {
   const samples = Buffer.alloc(2 * pcm.frameCount);
   const diagnostics = [];
   for (const e of r.phonemes) {
-    if (e.alphabet !== "ipa" || e.symbol !== "a") {
+    if (e.alphabet !== "ipa" || !inventory.includes(e.symbol)) {
       diagnostics.push({ code: "unsupported-phoneme", eventId: e.id, action: "silence",
         alphabet: e.alphabet, symbol: e.symbol });
       continue;
@@ -42,11 +47,12 @@ function render() {
           cents += (b.value - a.value) * (f - a.frame) / (b.frame - a.frame);
       }
       phase += 2 * Math.PI * 440 * 2 ** ((note.midi - 69 + cents / 100) / 12) / pcm.rateHz;
-      const v = 8000 * Math.sin(phase) + 2000 * Math.sin(2 * phase);
+      const v = e.symbol === "s" ? 3000 * Math.sin(2 * Math.PI * 3500 * (f - e.startFrame + 1) / pcm.rateHz)
+        : 8000 * (Math.sin(phase) + (colors.get(e.symbol) ?? .25) * Math.sin(2 * phase));
       samples.writeInt16LE(Math.round(v), 2 * (f - pcm.startFrame));
     }
   }
-  const reply = { protocol, requestId, pcm, voiceId: r.voice.id, supportedIPA: ["a"], diagnostics };
+  const reply = { protocol, requestId, pcm, voiceId: r.voice.id, supportedIPA: inventory, diagnostics };
   if ("endPitch" in r) reply.endPitch = r.endPitch;
   let output = samples;
   if (negotiated) {
