@@ -3,9 +3,9 @@ import argparse
 import json
 from pathlib import Path
 
-from checkpoint_excerpt import plan, save
+from checkpoint_excerpt import plan, save, _context_audio
 from negotiate import _wire, exchange
-from reuse import previous, render
+from reuse import previous
 
 
 def groups(ranges,shape):
@@ -56,7 +56,7 @@ def contexts(job,states,unions,share):
         yield pending,indices
 
 
-def batch(folder,index,ranges,command,*,share_context=False):
+def batch(folder,index,ranges,command,*,share_context=False,empty_exit_code=None):
     if type(index) is not int or index<0:
         raise ValueError("expected a nonnegative stem index")
     job,saved,states=previous(folder,index)
@@ -67,7 +67,7 @@ def batch(folder,index,ranges,command,*,share_context=False):
         raise ValueError("engine capabilities changed")
     result=[None]*len(ranges)
     for request,indices in contexts(job,states,unions,share_context):
-        _,reply,audio=render(command,request,None,exchange)
+        audio,info=_context_audio(command,request,job,saved,states,empty_exit_code,exchange)
         for i in indices:
             a,b=ranges[i]
             offset=2*(a-request["pcm"]["startFrame"])
@@ -76,9 +76,9 @@ def batch(folder,index,ranges,command,*,share_context=False):
             clip=audio[offset:offset+size]
             if len(clip)!=size or clip!=saved[pos:pos+size]:
                 raise ValueError("batch differs from the verified stem")
-            report=dict(requestId=job["requestId"],contextRequestId=reply["requestId"],
+            report=dict(requestId=job["requestId"],**info,
                         contextPcm=request["pcm"],pcm=dict(shape,startFrame=a,frameCount=b-a),
-                        voiceId=job["voice"]["id"],diagnostics=reply["diagnostics"])
+                        voiceId=job["voice"]["id"])
             result[i]=(clip,report)
     return result
 
@@ -87,6 +87,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--share-context",action="store_true",
                         help="reuse a containing render within one stem and batch")
+    parser.add_argument("--empty-exit-code",type=int,choices=range(1,126),metavar="N",
+                        help="trusted adapter refusal code for empty leading contexts only")
     parser.add_argument("folder",type=Path)
     parser.add_argument("index",type=int)
     parser.add_argument("ranges",type=Path)
@@ -98,7 +100,8 @@ if __name__=="__main__":
     if args.dest.exists():
         parser.error("destination already exists")
     ranges=json.loads(args.ranges.read_bytes())
-    clips=batch(args.folder,args.index,ranges,args.engine,share_context=args.share_context)
+    clips=batch(args.folder,args.index,ranges,args.engine,share_context=args.share_context,
+                empty_exit_code=args.empty_exit_code)
     args.dest.mkdir(parents=True)
     for i,(clip,report) in enumerate(clips):
         save(args.dest/str(i),clip,report)

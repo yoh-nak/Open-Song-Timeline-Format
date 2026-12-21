@@ -6,6 +6,7 @@ import wave
 from unittest.mock import patch
 
 import checkpoint_batch as host
+import checkpoint_excerpt as backend
 from check_repeat_fall import FULL, SMALL, FLAGS, lower
 
 
@@ -27,10 +28,10 @@ def check(folder,index,cmd,delta,baseline=False):
     assert 1<len(shared)<len(plans)
     assert all(p["requestId"] in original for p,_ in shared)
     if baseline:
-        with patch.object(host,"render",wraps=host.render) as calls:
+        with patch.object(backend,"render",wraps=backend.render) as calls:
             separate=host.batch(folder,index,selected,cmd)
             assert calls.call_count==len(plans)
-    with patch.object(host,"render",wraps=host.render) as calls:
+    with patch.object(backend,"render",wraps=backend.render) as calls:
         clips=host.batch(folder,index,selected,cmd,share_context=True)
         assert calls.call_count==len(shared)
     for i,((a,b),(clip,report)) in enumerate(zip(selected,clips,strict=True)):
