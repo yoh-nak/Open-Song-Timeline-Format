@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · a890d663c · [C++ offline duet](../examples/sdk/offline-singing/hybrid-duet.md#en) Windows x64, CPython 3.12.14, 13 cases passed. Per-voice exact regeneration or verified stored playback. No SDK ABI change.
+
 2026-12-21 · c08c1ff63 · [Vocal edge smoothing](../tools/pitch_edge_study.md#smooth) · Windows x64 Python 3.12.14 external trial, 156 replays, 4 retained ends met limits and 308 unchanged. Listen for clicks and timbre changes next. No DAW, listening or SDK adoption claim.
 2026-12-21 · be3708ac4 · [Native stored singing](../examples/sdk/offline-singing/stored-duet.md#en) Windows x64 C++17 stored ZIP32 playback via a separately trusted singing-playback/1 receipt. Three casts and extracted kit checked. No public ABI or specification change.
 

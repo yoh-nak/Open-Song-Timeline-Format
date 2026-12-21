@@ -50,7 +50,7 @@
 | <a id="xml-status"></a>MusicXML | 実装済み | 既存スコアへ冒頭テンポや反復を取り込む候補を作成。 |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | 導入版で使えるC ABIと機能IDを照会して選択。 |
 | <a id="ipa"></a>WAV / IPA | Preview | 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 |
-| singing-host/1 | Experimental | Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。 [状況](#singing) |
+| singing-host/1 | Experimental | Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。 [状況](#singing)  [声部別の再合成と保存音声の切替](../../examples/sdk/offline-singing/hybrid-duet.md#ja) · Windows x64 C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1 |
 | <a id="tools-status"></a>[OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | ホストとの任意の連携仕様とオフライン解析例で必要条件が異なります。 [audio-analysis](#analysis) |
 | instrument-stems / AAX | 未対応 | 楽器別ステムの適格な方式は未登録。AAXはToolsアダプターの対象外です。 |
 

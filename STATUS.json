@@ -1,4 +1,12 @@
 {
+  "singingHybridDuet": {
+    "branch": "develop",
+    "verifiedSource": "a890d663cc51d3802c24e7741779e1b0388ab833",
+    "scope": "examples/sdk/offline-singing/hybrid_duet.hpp, hybrid_duet.cpp, hybrid_voice.py, check_hybrid_duet.py and hybrid-duet.md. Reference example only.",
+    "verified": "Windows x64 LLVM-MinGW 23.1.6 CPython 3.12.14, continuous/1. All 13 cases passed including mixed routing, strict failure, wrong identity, offset, length and PCM drift. Two stems and floor mix matched for 148584 frames from frame 19688.",
+    "limits": "Trusted singing-playback/1 receipt and singing-transfer/2 two-voice fixture only. No real DAW, language quality, naturalness or real-time tests. No release.",
+    "next": "Run check_hybrid_duet.py with a second independently implemented renderer and verify the same refusal paths."
+  },
   "pitchEdgeSmooth": {
     "branch": "develop",
     "verifiedSource": "c08c1ff636259d323c78f450046d775d72b256fe",

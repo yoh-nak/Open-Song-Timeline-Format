@@ -50,7 +50,7 @@
 | <a id="xml-status"></a>MusicXML | 已实现 | 为现有乐曲准备起始速度及反复信息。 |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
 | <a id="ipa"></a>WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |
-| singing-host/1 | Experimental | Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。 [状态](#singing) |
+| singing-host/1 | Experimental | Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。 [状态](#singing)  [逐声部重新合成或播放已存音频](../../examples/sdk/offline-singing/hybrid-duet.md#zh) · Windows x64 C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1 |
 | <a id="tools-status"></a>[OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | 可选宿主协议和离线分析示例的要求不同。 [audio-analysis](#analysis) |
 | instrument-stems / AAX | 未支持 | 尚无合格的按乐器分轨方法。AAX 不在 Tools 适配范围内。 |
 
