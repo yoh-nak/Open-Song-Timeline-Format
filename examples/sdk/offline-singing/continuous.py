@@ -1979,6 +1979,35 @@ def _shape_air_entry(audio, start, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
 
 
+def _support_upper_e(audio, offset, duration, midi, air):
+    """Keep the breath dry and lift only a weak voiced /e/ after a rest."""
+    ms = RATE//1000
+    weight = air*_ease((midi-74)/5)*_ease((duration-100*ms)/(50*ms))
+    if weight <= 0:
+        return
+    core = struct.unpack_from(f"<{40*ms}h", audio, 2*(offset+50*ms))
+    power = sum(v*v for v in core)/len(core)
+    # Reject near-silence. Do not normalize different singers to the same RMS.
+    if power <= 100**2:
+        return
+    level = 10*math.log10(power/32768**2)
+    gain = 3.5*weight*_ease((level+42)/10)*_ease((-16-level)/7)
+    if gain <= 0:
+        return
+    for i in range(12*ms, duration):
+        envelope = _ease((i-12*ms)/(36*ms))*_ease((duration-i)/(40*ms))
+        at = 2*(offset+i)
+        sample, = struct.unpack_from("<h", audio, at)
+        # Leave full-scale peaks untouched, with a monotone soft knee.
+        scale = 10**(gain*envelope/20)
+        value = sample*scale
+        if abs(value) > 22000:
+            ceiling = 32767 if sample >= 0 else 32768
+            excess = (abs(value)-22000)/(ceiling*scale-22000)
+            value = math.copysign(22000+(ceiling-22000)*excess, sample)
+        struct.pack_into("<h", audio, at, round(value))
+
+
 def _clarify_e(audio, start, duration, f2, hz=None):
     """Support the lower harmonics and the mid-front vowel's upper resonance."""
     room = _ease((duration-.060*RATE)/(.060*RATE))
@@ -6701,6 +6730,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _ease_s_voicing(audio,start-origin,stop-start,history[0],period,second_end)
                 if caps.get("sEntryEnvelope") and second_end is not None:
                     _steady_s_entry(audio,start-origin,stop-start,history[0],period)
+        if (onset and caps.get("upperRestE") and symbol == "e" and curve is None
+                and event.get("namespace") is None and start == note["startFrame"]
+                and stop <= note["endFrame"]):
+            _support_upper_e(audio, start-origin, stop-start, note["midi"], air_weight)
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -7450,6 +7483,8 @@ if __name__ == "__main__":
                         help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
+    parser.add_argument("--upper-rest-e", action="store_true",
+                        help="support a quiet high /e/ after a breath")
     parser.add_argument("--short-tap-opening", action="store_true",
                         help="exclude the final fade from short post-tap vowel measurements")
     parser.add_argument("--tap-opening", action="store_true",
@@ -7679,6 +7714,8 @@ if __name__ == "__main__":
         parser.error("--medium-breath-tail requires --breath-tail")
     if args.short_tap_opening and not args.tap_opening:
         parser.error("--short-tap-opening requires --tap-opening")
+    if args.upper_rest_e and not args.rest_entry:
+        parser.error("--upper-rest-e requires --rest-entry")
     if args.tap_opening and not args.tap_smooth:
         parser.error("--tap-opening requires --tap-smooth")
     if args.upper_mi_body and not args.smooth_pickup_mi:
@@ -9090,6 +9127,11 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*59//1000))
     if args.short_tap_opening:
         caps = dict(caps, engineId=caps["engineId"]+"-shorttapopening/1", shortTapOpening=True)
+    if args.upper_rest_e:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-upperreste/1", upperRestE=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*90//1000))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
