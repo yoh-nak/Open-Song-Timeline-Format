@@ -42,7 +42,7 @@ def compare(dest,source):
         j,x,_ = previous(dest/"base",i)
         k,y,_ = previous(dest/"revised",i)
         assert {f for f in j if j[f]!=k[f]} == {"capabilities","requestId"}
-        assert k["capabilities"]["engineId"].endswith("-sientry/1")
+        assert k["capabilities"]["engineId"].endswith("-sientry/2")
         s,a,s2,vowel = j["phonemes"][20:24]
         assert [e["symbol"] for e in (s,a,s2,vowel)] == ["s","a","s","i"]
         assert all(l["endFrame"]==r["startFrame"] for l,r in [(s,a),(a,s2),(s2,vowel)])
@@ -96,9 +96,9 @@ def limits():
             before = bytes(audio)
             _support_s_i(audio,0,length)
             assert audio[:192*2]==before[:192*2] and audio[2112*2:]==before[2112*2:]
-            if length<=4800 or amp<=95 or amp>=8000:
+            if length<=2688 or amp<=95 or amp>=8000:
                 assert audio==before
-            elif length>=6720 and amp==1000:
+            elif length>=3648 and amp==1000:
                 assert audio!=before
     for peak in (-32768,32767):
         audio = bytearray(struct.pack("<h",1500)*1056+struct.pack("<h",9000)*6144)

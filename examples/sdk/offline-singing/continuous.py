@@ -1431,26 +1431,39 @@ def _sustain_curve_weight(curve, start, window_ms=160, *, allow_offset=False):
 def _support_s_i(audio, start, duration):
     """Lift a weak voiced /i/ after /s/ without raising the preceding hiss."""
     ms = RATE//1000
-    room = _ease((duration-100*ms)/(40*ms))
+    room = _ease((duration-56*ms)/(20*ms))
     if not room:
         return
-    x = struct.unpack_from(f"<{80*ms}h", audio, 2*start)
+    # A following consonant can already be closing a short /i/ at 60 ms.
+    # Blend bounded gains so a loud reference cannot dominate a quiet one.
+    blend = _ease((duration-80*ms)/(20*ms))
+    release = _ease((duration-100*ms)/(40*ms))
+    span = (80 if blend else 48)*ms
+    x = struct.unpack_from(f"<{span}h", audio, 2*start)
     early = sum(v*v for v in x[8*ms:20*ms])/(12*ms)
-    body = sum(v*v for v in x[48*ms:])/(32*ms)
-    if early <= 100**2 or body <= early:
+    if early <= 100**2:
         return
-    deficit = 10*math.log10(body/early)-2.
-    if deficit <= 0:
-        return
+
+    def correction(samples):
+        body = sum(v*v for v in samples)/len(samples)
+        if body <= early:
+            return 0.
+        return min(2.5, .7*max(0., 10*math.log10(body/early)-2.))
+
+    requested = (1.-blend)*correction(x[32*ms:48*ms])
+    if blend:
+        requested += blend*correction(x[48*ms:])
     # Keep the original attack contour. Use one headroom limit for the
     # whole gain envelope instead of clipping individual waveform peaks.
     room *= _ease((10*math.log10(early/32768**2)+36)/10)
     peak = max(map(abs,x[4*ms:44*ms]))
-    boost = min(2.5, .7*deficit, 20*math.log10(32767/peak))
+    boost = min(requested, 20*math.log10(32767/peak))
     if boost <= 0:
         return
-    for i in range(4*ms,44*ms):
-        shape = _ease((i-4*ms)/(8*ms))*_ease((44*ms-1-i)/(26*ms))
+    # Only extend the envelope once the early reference is out of use.
+    end = 32*ms+round(12*ms*release)
+    for i in range(4*ms,end):
+        shape = _ease((i-4*ms)/(8*ms))*_ease((end-1-i)/(end-18*ms))
         struct.pack_into("<h",audio,2*(start+i),round(x[i]*10**(boost*room*shape/20)))
 
 
@@ -9228,7 +9241,7 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
     if args.s_i_entry:
         ahead = caps["timing"]["lookaheadFrames"]
-        caps = dict(caps,engineId=caps["engineId"]+"-sientry/1",sIEntry=True,
+        caps = dict(caps,engineId=caps["engineId"]+"-sientry/2",sIEntry=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
     job = json.load(sys.stdin)
