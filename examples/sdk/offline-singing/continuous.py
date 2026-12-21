@@ -673,7 +673,7 @@ def _nucleus_depth(event, note, curve):
     return _ease((stop-start-.400*RATE)/(.200*RATE))
 
 
-def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False):
+def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False, ramp=False):
     """Look through short gates only as far as the onset and fade require."""
     event = events[index]
     note = notes[event["resolvedNoteId"]]
@@ -685,7 +685,7 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_
     limit = end + RATE*110//1000
     if not saved[0]:
         limit = max(limit, start + RATE*600//1000)
-    if curve_exit and saved[0]:
+    if (curve_exit or ramp) and saved[0]:
         # Reconstruct the depth from the saved onset even on short split notes.
         limit = max(limit, saved[1]+RATE*340//1000)
     end, last = _held_end(events, index, notes, curves, repeats, limit)
@@ -699,7 +699,7 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_
         motion = (saved[1], end, saved[2], saved[3])
     else:
         motion = _vibrato_window(dict(event, endFrame=end), dict(note, endFrame=end), None, voice,
-                                 short_exit=short_exit)
+                                 short_exit=short_exit or ramp)
     return motion, bool(motion and end > event["endFrame"])
 
 
@@ -4131,14 +4131,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 saved = history[motion_index:motion_index+7]
                 motion, continue_motion = _held_vibrato(
                     events, ordinal, notes, curves, repeat_ids, job["voice"]["id"], saved,
-                    curve_exit=caps.get("curveVibratoExit", False))
+                    curve_exit=caps.get("curveVibratoExit", False),
+                    ramp=caps.get("heldVibratoRamp", False))
                 # A connected bend already supplied part of the vowel attack.
                 # Start the depth ramp no earlier than the first unscored frame.
                 if (motion and not saved[0] and caps.get("curveVibratoEntry")
                         and "vibratoOnsetMs" not in caps):
                     vibrato_onset = max(start, motion[0]-history[swell_index])
                     motion = (vibrato_onset, *motion[1:])
-                if motion and caps.get("curveVibratoExit"):
+                if motion and (caps.get("curveVibratoExit") or caps.get("heldVibratoRamp")):
                     # The stored clock stays at 260 ms across split notes.
                     # Count usable time from the requested envelope onset.
                     # Reach full depth by 600 ms even for a late entrance,
@@ -7338,6 +7339,8 @@ if __name__ == "__main__":
                         help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--held-vibrato-ramp", action="store_true",
+                        help="grade vibrato over the total connected vowel duration")
     parser.add_argument("--nucleus-vibrato", action="store_true",
                         help="grade vibrato by vowel duration before a note ends")
     parser.add_argument("--vibrato", action="store_true",
@@ -8025,6 +8028,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
         parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
+    if args.held_vibrato_ramp and not args.vibrato_join:
+        parser.error("--held-vibrato-ramp requires --vibrato-join")
     if args.nucleus_vibrato and (not args.vibrato or args.vibrato_join):
         parser.error("--nucleus-vibrato requires --vibrato without --vibrato-join")
     if args.evolving_vibrato and not args.vibrato:
@@ -8651,6 +8656,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
+    if args.held_vibrato_ramp:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldvibramp/1",
+                    heldVibratoRamp=True)
     if args.phrase_join:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrasejoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(SWELL_FRAMES, caps["timing"]["lookaheadFrames"])),
