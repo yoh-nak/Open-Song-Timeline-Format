@@ -18,7 +18,7 @@ def dip(raw,at,length):
     return max(a+(b-a)*k/(length-480)-db(k) for k in range(0,length-479,96))
 
 
-def compare(folder,label):
+def compare(folder,label,*,metric=dip):
     j,x,_=previous(folder/"base",0)
     job,y,states=previous(folder/"revised",0)
     hz=measure(folder/"base",label)
@@ -30,9 +30,12 @@ def compare(folder,label):
     for i,length in [(2,3000),(3,3456)]:
         start=job["phonemes"][i]["startFrame"]
         pos=start-job["pcm"]["startFrame"]
-        before,after=[dip(raw,pos,length) for raw in (x,y)]
+        before,after=[metric(raw,pos,length) for raw in (x,y)]
         print(label,i,before,after,flush=True)
-        assert after<before-2 and after<2.6
+        if metric is dip:
+            assert after<before-2 and after<2.6
+        else:
+            assert after<before-.75 and after<1.9
         assert x[2*last:2*(pos-length+240)]==y[2*last:2*(pos-length+240)]
         last=pos-240
         angle=0.

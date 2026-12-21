@@ -11,8 +11,19 @@ from check_held_vibrato_ramp import (source, POLICY, COMPACT, EXTENDED, CONNECTE
 from check_full_tap_slide import arrival
 
 
-def save(root,name,cmd,wide,*,middle=79,reuse=None,level=False):
+def save(root,name,cmd,wide,*,middle=79,reuse=None,level=False,vowel="i",crest=False):
     data=json.loads(source(816,60))
+    if vowel!="i":
+        kana,reading={"e":("め","メ"),"o":("も","モ")}[vowel]
+        data["lyrics"]["phrases"][0]["text"]=kana
+        unit=data["lyrics"]["units"][0]
+        unit.update(text=kana,pronunciation=reading)
+        unit["phonetics"][0]["symbols"]=["m",vowel]
+        for track in data["tracks"]:
+            events=track["clips"][0]["vocalPerformances"][0]["phonemeEvents"]
+            for event in events:
+                if event["symbol"]=="i":
+                    event["symbol"]=vowel
     notes=data["tracks"][0]["clips"][0]["notes"]
     for note,pitch in zip(notes,(66,middle,66),strict=True):
         note["pitch"]=pitch
@@ -21,12 +32,14 @@ def save(root,name,cmd,wide,*,middle=79,reuse=None,level=False):
     (root/(name+".ostf")).write_bytes(raw)
     policy=json.loads(POLICY)
     row=policy["choices"][0]
-    row.update(sourceSymbols=["m","i","i","i"],symbols=["m","i"])
+    row.update(sourceSymbols=["m",vowel,vowel,vowel],symbols=["m",vowel])
     times=[840,960,1200,1488,1776]
     row["timing"].update(sourceTicks=times,ticks=times)
     flags=CONNECTED+["--held-vibrato-ramp"]+(["--wide-held-slide"] if wide else [])
     if level:
         flags.append("--held-slide-level")
+    if crest:
+        flags.append("--held-slide-crest")
     run(raw,root/name,EXTENDED+CONNECTED,routes={"voice.lead":cmd+flags},
         strict=True,mix=True,ipa_choices=encode(policy),reuse=reuse)
 

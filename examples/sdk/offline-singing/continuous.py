@@ -2941,7 +2941,7 @@ def _balance_carry(audio, end, length):
             struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
 
 
-def _smooth_rise(audio, end, length, strength, *, support=False):
+def _smooth_rise(audio, end, length, strength, *, support=False, crest=False):
     """Ease residual short peaks and dips without flattening the overall crescendo."""
     ms = RATE//1000
     if length < 32*ms or strength <= 0:
@@ -2963,12 +2963,15 @@ def _smooth_rise(audio, end, length, strength, *, support=False):
     if support and ceiling <= 0:
         return
     gains = []
+    # The quieter endpoint can be far below the other one on high vowels.
+    # Only trim a crest that also exceeds the louder endpoint.
+    reference = max(levels[0],levels[-1])
     for i, value in enumerate(levels):
         trend = levels[0]+(levels[-1]-levels[0])*i/steps
         if support:
-            # Leave minor ripple and level peaks alone. Do not chase individual
-            # cycles as the fundamental moves across the vowel resonances.
-            gains.append(max(0., min(ceiling, trend-value-.75)))
+            lift = max(0., min(ceiling, trend-value-.75))
+            cut = min(4., max(0., value-reference-1.25)) if crest else 0.
+            gains.append(lift-cut)
         else:
             gains.append(max(-1., min(ceiling, trend-value)))
     if support:
@@ -6635,7 +6638,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 and following and following["id"] in wide_ids and curve is None
                 and following["resolvedNoteId"] not in curves):
             strength = _ease((abs(interval)-600)/600)*_ease((glide-.032*RATE)/(.016*RATE))
-            _smooth_rise(audio, stop-origin, glide, strength, support=True)
+            _smooth_rise(audio, stop-origin, glide, strength, support=True,
+                         crest=caps.get("heldSlideCrest", False))
         if tune_out and caps.get("carryBalance"):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
@@ -7367,6 +7371,8 @@ if __name__ == "__main__":
                         help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--held-slide-crest", action="store_true",
+                        help="ease peaks above both endpoints of a wide held slide")
     parser.add_argument("--held-slide-level", action="store_true",
                         help="support level dips during wide held vowel slides")
     parser.add_argument("--wide-held-slide", action="store_true",
@@ -8060,6 +8066,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
         parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
+    if args.held_slide_crest and not args.held_slide_level:
+        parser.error("--held-slide-crest requires --held-slide-level")
     if args.held_slide_level and not args.wide_held_slide:
         parser.error("--held-slide-level requires --wide-held-slide")
     if args.wide_held_slide and not args.held_vibrato_ramp:
@@ -8692,6 +8700,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
+    if args.held_slide_crest:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldslidecrest/1",
+                    heldSlideCrest=True)
     if args.held_slide_level:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldslidelevel/1",
                     heldSlideLevel=True)
