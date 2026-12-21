@@ -7,6 +7,13 @@
     "limits": "Reused passages. No SDK change, voice, listening, DAW or realtime verification.",
     "next": "Check midpoint on separate intervals. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_attack test_onset_burst in examples/sdk/audio-analysis."
   },
+  "pitchEdgeStudy": {
+    "branch": "develop",
+    "verifiedCommit": "b7508cb04ba1f30f1de0b066e467a93630535df3",
+    "scope": "Internal tools/pitch_edge_study.py only. No SDK, pitch-render-v1 or release changes.",
+    "verified": "Windows x64 Python 3.12.14, four unit tests and 12 in-memory edits. Only f2/up changed. 32 interior errors retained to 4 decimals. Embedded WAV lengths verified. No listening, real DAW or cross-host trial.",
+    "next": "python -B tools/pitch_edge_study.py takes --preview compare.html"
+  },
   "portableDspPingLoop": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "5df30934af8ccce29c8a28aae2f922dd77aa6578",
