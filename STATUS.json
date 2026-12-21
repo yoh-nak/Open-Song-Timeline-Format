@@ -1,4 +1,13 @@
 {
+  "singingSweepSupport": {
+    "branch": "develop",
+    "verifiedSource": "391fff3d71867c834292c053c781285033f6e28b",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level=supported, check_sweep_support.py, sweep-support.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to E5 across /o/. Extended 10 ms dip 6.16 to 3.29 dB and 6.19 to 3.31 dB at 100 and 90 BPM. Compact bypass. Missing and invalid signed checkpoint values rejected. Oscillator trace unchanged over 60 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sweep-support-example.zip SHA-256 7dcd0d05d0a1ac35c60bd0a682e9fc4ec4b23e5224b6eceba05d96bbf255fb61",
+    "next": "Review support-test/compare.html blind and measure octave leaps."
+  },
   "singingSweepJoin": {
     "branch": "develop",
     "verifiedSource": "67a1fa3c7c50497889ad9314499d7621d3444882",
