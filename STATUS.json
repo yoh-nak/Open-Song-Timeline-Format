@@ -1,4 +1,13 @@
 {
+  "singingCastRanges": {
+    "branch": "develop",
+    "verifiedSource": "cb33de8cdaed4bfedd82e330402d00ae03b5042a",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_cast_ranges.py, cast-ranges.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick resynthesis. PPQ 960 fractional BPM. Swapped compact and extended across 16 selections, 32 regenerated stems and 16 mixes exact before gain. Four IPA mappings, two exact policy refusals. Matched A/B 148104 frames each, RMS 2048.001 and 2048.006.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cast-ranges-example.zip SHA-256 adb84c30ea22f366b4e5da7e6c6ce8687bb0c871b231d32ee4268e0e914162db",
+    "next": "Measure voiced pitch and transition continuity across the matched casts."
+  },
   "singingFreshTicks": {
     "branch": "develop",
     "verifiedSource": "a180c9a67edf1ca9db67afb36537286836e8bf48",
