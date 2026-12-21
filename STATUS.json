@@ -15,7 +15,9 @@
       "check.py"
     ],
     "limits": "Windows x64 CPython 3.12.14. One part and voice per edit. No DAW or renderer. No publication.",
-    "next": "python tools/release_units.py multi-rests 0.15.0-rc.1"
+    "verifiedCommit": "8e4ddc4b5f09eb6ca25f04a8cff635e6c50dde78",
+    "receipt": "docs/releases/receipts/multi-rests-v0.15.0-rc.1.json",
+    "next": "Await separate approval before publication"
   },
   "portableDspDryWet": {
     "branch": "codex/portable-dsp-effects",

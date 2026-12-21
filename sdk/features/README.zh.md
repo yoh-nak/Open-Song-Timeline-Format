@@ -21,7 +21,7 @@
 |---|---|---|
 | MIDI / OSTF | 按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
 | 乐谱编辑与 MusicXML | 检查乐谱布局，预览起始速度或反复记号后生成候选修改。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
-| 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) |
+| 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | Portable DSP | 调节音量、音色及空间感，在下表选择分块处理或 WAV 示例。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
 | 歌声合成 | 用 WAV 试听已对齐的音节，或将各声部交给外部进程。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
 | 音高编辑 | 根据单声部测量值用音分曲线调整音高，保持帧数。 | [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) |

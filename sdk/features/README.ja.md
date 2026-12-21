@@ -21,7 +21,7 @@
 |---|---|---|
 | MIDI / OSTF | 指定したTick範囲のノートやMIDI操作を調べ、比較用に元のプロジェクトを保持します。 | [MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
 | 楽譜編集・MusicXML | 楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
-| フレーズ削除 | 1声部の和音と後続音をまとめて削除し、後続の小節や他声部の位置を保ちます。空いた小節は指定範囲で複小節休符にまとめられます。 0.15.0-rc.1 · 候補。1パート限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) |
+| フレーズ削除 | 1声部の和音と後続音をまとめて削除し、後続の小節や他声部の位置を保ちます。空いた小節は指定範囲で複小節休符にまとめられます。 0.15.0-rc.1 · 候補。1パート限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | Portable DSP | 音量や音色を調整し、残響を加えます。下の表でブロック処理とWAVの実行例を選べます。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
 | 歌声合成 | 歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
 | ピッチ編集 | 単旋律の測定音高を基にセント単位で音程を変え、元のフレーム数を保ちます。 | [offline-pitch-v1](../abi/README.ja.md#portable_dsp_c_pitch_render) |
