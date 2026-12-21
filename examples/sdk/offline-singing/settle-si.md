@@ -25,11 +25,15 @@ center       max             mean             increased
 
 ## ja
 
+[音程変化](bend-si.md#ja)
+
 [子音の強弱](adaptive-si.md#ja)を適用した同じスペイン語 /si/ で、母音の出だしを比較します。指定音程の整数周期分だけ後ろの波形を、同じ母音の範囲内で補間して重ねます。最初の1.5 msと15 ms以降は声部の元の波形を保ちます。波形の相関が低い場合、参照区間が足りない場合、対象にピッチカーブがある場合は処理を見送ります。低音では量を減らし、100 Hz以下では適用しません。
 
 2通りの配置で20か所中18か所を処理し、母音冒頭10 msのRMS変化は−0.477〜+0.796 dBでした。表は各時刻を中心にした推定値で、瞬間音程ではありません。差分と全体のPCMは一致しました。共通コードを使う参照実装で、聴感、言語別の明瞭度、他社製品、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Bends](bend-si.md#en)
 
 Compare Spanish /si/ after [consonant gain](adaptive-si.md#en). Interpolate later samples from the same vowel at an integer number of nominal cycles. Preserve the first 1.5 ms and the stem from 15 ms onward. Skip poor correlation, insufficient context and target pitch curves. Reduce support at low pitches and bypass at or below 100 Hz.
 
@@ -37,11 +41,15 @@ Across two assignments 18 of 20 entries changed. First 10 ms RMS shifted by −0
 
 ## es
 
+[Curvas](bend-si.md#es)
+
 Compare /si/ en español tras el [ajuste consonántico](adaptive-si.md#es). Se interpolan muestras posteriores de la misma vocal a un número entero de períodos nominales. Se conservan los primeros 1,5 ms y la señal desde 15 ms. Se omiten correlaciones bajas, contexto insuficiente y notas con curva de tono. La mezcla disminuye en graves y se omite a 100 Hz o menos.
 
 Cambiaron 18 de 20 entradas en dos repartos. El RMS inicial de 10 ms varió entre −0,477 y +0,796 dB. La tabla estima el tono por ventanas. Coincidieron el PCM parcial y completo. Los procesos comparten código. Sin evaluar escucha, inteligibilidad por idioma, terceros, DAW ni tiempo real.
 
 ## zh
+
+[音高变化](bend-si.md#zh)
 
 在[辅音力度处理](adaptive-si.md#zh)后比较西班牙语 /si/。按目标音高的整数个周期，从同一元音后段插值并混合采样。保留声部最初1.5毫秒及15毫秒之后的波形。相关性低、后续信号不足或目标带音高曲线时跳过。低音降低混合量，100 Hz及以下不处理。
 

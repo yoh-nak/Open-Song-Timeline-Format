@@ -49,13 +49,13 @@ def settle(job,samples,events):
     return result,changes
 
 
-def compare(takes,source):
+def compare(takes,source,*,processor=settle):
     before,after,changes={},{},{}
     for key,(job,pcm,_) in takes.items():
         dry,_=bridge(job,pcm)
         wet,_,rows=expression(job,dry,source)
         x,events=follow(job,dry,wet,rows,adaptive=True)
-        y,changes[key]=settle(job,x,events)
+        y,changes[key]=processor(job,x,events)
         for dest,data in ((before,x),(after,y)):
             dest[key]=(job,struct.pack(f"<{len(data)}h",*data),None)
     def bus(stems):
