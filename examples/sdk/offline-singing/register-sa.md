@@ -28,11 +28,15 @@ MIDI   original   fixed   selected    target 55 at +18.75 ms
 
 ## ja
 
+[高音](peak-sa.md#ja)
+
 [母音順の例](rotate-s.md#ja)で両声部の /sa/ の音高だけを変更。ファイル名の前半は配役、後半は周期補正前・固定補正・補正量選択を表す。各音域で同じ区間 [57600,86400) を切り出し、先頭10 msをフェードイン。低音では選択方式、中音では固定方式で位相差が小さく、高音では同じ補正を選んだ。
 
 右列は同じカーブの正弦波を両方向、各8初期位相で測った結果。15 ms幅の自己相関は折り返しを含むため、瞬間値との差を合成誤差とみなせない。二声と配役交換で12音を比較し、部分と全体のPCMが一致。共通コードのオフライン例。聴感、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[High](peak-sa.md#en)
 
 Change only the /sa/ pitches in both parts of the [rotation example](rotate-s.md#en). Filename prefix selects the assignment. Suffix selects pre-blend, fixed or adaptive processing. Each excerpt uses [57600,86400) with a 10 ms fade-in. Adaptive had lower phase deviation at 57, fixed at 69. Both chose the same correction at 81.
 
@@ -40,11 +44,15 @@ The last column measures sine waves following the same curve in both directions 
 
 ## es
 
+[Agudo](peak-sa.md#es)
+
 Solo cambia el tono de /sa/ en ambas voces del [ejemplo de rotación](rotate-s.md#es). El prefijo identifica el reparto y el sufijo indica la señal previa, fija o adaptativa. Cada fragmento usa [57600,86400) con entrada gradual de 10 ms. La desviación de fase fue menor con el ajuste adaptativo en 57 y el fijo en 69. En 81 coincidieron.
 
 La última columna mide sinusoides con la misma curva en ambos sentidos y ocho fases iniciales por sentido. La ventana de autocorrelación de 15 ms abarca el giro. La diferencia respecto al pico instantáneo no determina el error de síntesis. Coincidieron el PCM parcial y el completo en 12 notas con voces intercambiadas. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[高音](peak-sa.md#zh)
 
 仅改变[轮换示例](rotate-s.md#zh)中两个声部的 /sa/ 音高。文件名前半表示声部分配，后半表示周期混合前、固定修正或自适应修正。每段截取 [57600,86400)，开头淡入 10 ms。57 音的自适应相位偏差较小，69 音的固定修正较小，81 音两者相同。
 
