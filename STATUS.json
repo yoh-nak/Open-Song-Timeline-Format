@@ -1,4 +1,18 @@
 {
+  "savedArrangementRounds": {
+    "branch": "develop",
+    "verifiedCommit": "02a02d298bd780437e9b29231ea9d78addd73baa",
+    "scope": "examples/sdk/scoped-generation/saved-arrangement.mjs and saved-session.mjs. staged-session/2 outside OSTFP, SDK 1.1.27 reference only, v1 read compatibility.",
+    "environment": "Windows, CPython 3.12.14, Node.js 24.19.0",
+    "checks": [
+      "npm --prefix sdk/typescript run build",
+      "python -m unittest discover -s examples/sdk/scoped-generation -p test_*.py (30 passed, eight SQLite cases)",
+      "Four catalog editions, FEATURES.tsv and new links checked"
+    ],
+    "evidence": "Full arrangement, bridge melody then bridge bass. Three Undo and three Redo across processes matched all score bytes. Displaced choice retained after branch, stale base rejected.",
+    "limits": "128 history events, 4 MiB checkpoint, trusted local SQLite. No real DAW, power-loss, live AI or full SDK suite. No new package.",
+    "next": "Run python examples/sdk/scoped-generation/test_saved_session.py with PYTHONPATH=sdk/python/src, then check history rollover and retained selections near the storage limit."
+  },
   "scoreBeamSlopes": {
     "branch": "develop",
     "base": "31b6102c7",
