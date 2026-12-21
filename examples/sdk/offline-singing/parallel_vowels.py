@@ -5,11 +5,13 @@ import math
 import struct
 import json
 import sys
+import zlib
 
-from continuous import ANTICIPATE, PROFILES, render
+from continuous import ANTICIPATE, ONSET_STATE, PROFILES, _friction_seed, coefficients, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False):
+    rest_release=rest_release or phrase_entry
     graded_s=graded_s or rest_release
     balanced=balanced or graded_s
     sibilant=sibilant or balanced
@@ -42,12 +44,51 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
                   timing=dict(caps["timing"],lookaheadFrames=7392))
     if rest_release:
         caps=dict(caps,engineId=f"formants-{singer}-parallel-rest-release/1",restRelease=True)
+    if phrase_entry:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-phrase-entry/1",phraseEntry=True)
     return caps
 
 
 def _smooth(t):
     t=max(0.,min(1.,t))
     return t*t*(3-2*t)
+
+
+def _phrase_entry(audio,origin,body,phones,points,vowels,voice_id):
+    """Shape fresh vowel attacks using only local PCM and the incoming checkpoint."""
+    for event,point in zip(phones,points,strict=True):
+        symbol=event["symbol"]
+        if (symbol not in vowels or event["alphabet"]!="ipa" or event.get("namespace") is not None):
+            continue
+        # A reset tract is also observable when the first event is resumed.
+        state=ONSET_STATE.unpack(base64.b64decode(point["state"],validate=True))
+        if any(state[:9]) or state[-1]:
+            continue
+        start=event["startFrame"]-origin
+        span=min(768,(event["endFrame"]-event["startFrame"])//3)
+        if span<96 or start<0 or start+span>body:
+            continue
+        dry=struct.unpack_from(f"<{span}h",audio,2*start)
+        # Drive the singer's own three vowel resonances with a local noise stream.
+        seed=_friction_seed(zlib.crc32(voice_id.encode("utf8")),event["startFrame"])
+        poles=coefficients(vowels[symbol])
+        last=[0.]*3
+        prior=[0.]*3
+        air=[]
+        for i in range(-192,span):
+            seed=(22695477*seed+1)&0xffffffff
+            noise=seed/2**31-1
+            for k,(a,b,c) in enumerate(poles):
+                last[k],prior[k]=a*last[k]-b*prior[k]+c*noise,last[k]
+            if i>=0:
+                air.append(last[0]+.7*last[1]+.4*last[2])
+        scale=.10*math.sqrt(sum(x*x for x in dry)/(sum(x*x for x in air)+1e-12))
+        depth=_smooth((span-96)/288)
+        for i,(x,y) in enumerate(zip(dry,air)):
+            t=i/(span-1)
+            breath=scale*y*_smooth(i/48)*(1-_smooth(t))
+            value=x+depth*((_smooth(t)-1)*.65*x+breath)
+            struct.pack_into("<h",audio,2*(start+i),max(-32768,min(32767,round(value))))
 
 
 def render_balanced(job,caps,vowels):
@@ -106,6 +147,8 @@ def render_balanced(job,caps,vowels):
                 pos=2*(end-1-i)
                 value=struct.unpack_from("<h",audio,pos)[0]
                 struct.pack_into("<h",audio,pos,round(value*_smooth(i/(span-1))))
+    if caps.get("phraseEntry"):
+        _phrase_entry(audio,origin,body,phones,result["checkpoints"],vowels,job["voice"]["id"])
     result["audio"]=base64.b64encode(audio).decode("ascii")
     return result
 
@@ -114,6 +157,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--phrase-entry",action="store_true",help="add a soft breath on fresh vowel attacks")
     mode.add_argument("--rest-release",action="store_true",help="fade voiced resonance before internal rests")
     mode.add_argument("--graded-s",action="store_true",help="ease /s/ gain near duration limits")
     mode.add_argument("--balanced",action="store_true",help="support weak /s/ relative to the following vowel")
@@ -123,7 +167,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry)
     job=json.load(sys.stdin)
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")
