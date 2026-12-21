@@ -5,6 +5,8 @@
 #include <atomic>
 #include <chrono>
 #include <thread>
+#include <poll.h>
+#include <unistd.h>
 #include <vector>
 
 namespace {
@@ -20,7 +22,30 @@ struct Preview {
     Event schedule[128]{};
     int count = 0, next = 0, frames = 0, cursor = 0, calls = 0;
     std::vector<float> capture;
-    std::atomic<int> status{0};
+    std::atomic<int> status{0}, progress{0}, stopRequested{0};
+    int stoppedAt = -1;
+
+    // Callback thread only. Reconstruct active IDs from the consumed prefix.
+    // Preserve the schedule until every corresponding note-off has been built.
+    void cancel() {
+        int active[65]{};
+        for (int i = 0; i < next; ++i) {
+            const auto& e = schedule[i];
+            if (e.type == Event::kNoteOnEvent) active[e.noteOn.noteId] = e.noteOn.pitch + 1;
+            else active[e.noteOff.noteId] = 0;
+        }
+        stoppedAt = cursor;
+        count = next = 0;
+        for (int id = 1; id <= 64; ++id) {
+            if (!active[id]) continue;
+            Event off{};
+            off.type = Event::kNoteOffEvent;
+            off.sampleOffset = cursor;
+            off.noteOff.noteId = id;
+            off.noteOff.pitch = active[id] - 1;
+            schedule[count++] = off;
+        }
+    }
 
     bool prepare(int rate) {
         if (!(std::cin >> frames >> count) || frames < 1 || frames > 10 * rate ||
@@ -56,6 +81,7 @@ struct Preview {
     }
 
     bool process(float* left, float* right, int size) {
+        if (stoppedAt < 0 && stopRequested.load()) cancel();
         const int begin = next;
         while (next < count && schedule[next].sampleOffset < cursor + size) {
             schedule[next++].sampleOffset -= cursor;
@@ -78,6 +104,7 @@ struct Preview {
             if (mute) std::fill_n(channels[ch], size, 0.f);
         }
         cursor += size;
+        progress.store(cursor);
         return true;
     }
 };
@@ -125,8 +152,10 @@ struct Unit {
 };
 
 bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
-    const bool hardware = mode != "--pull";
-    Preview p{processor, mode == "--device-check"};
+    const bool hardware = mode != "--pull" && mode != "--pull-stop";
+    const bool control = mode == "--device-control" || mode == "--play-control";
+    const bool muted = mode == "--device-check" || mode == "--device-control";
+    Preview p{processor, muted};
     if (!p.prepare(rate)) return false;
     if (hardware) {
         AudioObjectPropertyAddress address{kAudioHardwarePropertyDefaultOutputDevice,
@@ -137,8 +166,8 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
             return false;
         if (device == kAudioObjectUnknown) {
             std::cerr << "No Core Audio default output device\n";
-            if (mode == "--device-check") std::cout << "unavailable\n";
-            return mode == "--device-check";
+            if (muted) std::cout << "unavailable\n";
+            return muted;
         }
     }
     Unit unit;
@@ -167,9 +196,26 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
         if (AudioOutputUnitStart(unit.handle) != noErr) return false;
         unit.started = true;
         const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(15);
-        while (!p.status.load() && std::chrono::steady_clock::now() < until)
-            std::this_thread::sleep_for(std::chrono::milliseconds(5));
-        if (mode == "--play") std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        bool announced = false;
+        while (!p.status.load() && std::chrono::steady_clock::now() < until) {
+            if (control && !p.stopRequested.load()) {
+                if (!announced && p.progress.load() > 0) {
+                    std::cout << "playing" << std::endl;
+                    announced = true;
+                }
+                // The controller sends one byte after "playing". No pipe I/O
+                // or waiting for the controller on the audio thread.
+                pollfd input{STDIN_FILENO, POLLIN, 0};
+                if (announced && poll(&input, 1, 0) > 0) {
+                    char command;
+                    const auto n = read(STDIN_FILENO, &command, 1);
+                    if (n < 0 || (n && command != 'S')) return false;
+                    p.stopRequested.store(1); // EOF also disconnects the voice.
+                }
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        if (!muted) std::this_thread::sleep_for(std::chrono::milliseconds(100));
         if (AudioOutputUnitStop(unit.handle) != noErr) return false;
         unit.started = false;
     } else {
@@ -179,6 +225,7 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
         float left[slice], right[slice];
         struct Stereo { UInt32 count; AudioBuffer channels[2]; };
         for (int start = 0; start < p.frames; start += slice) {
+            if (mode == "--pull-stop" && start == 5 * slice) p.stopRequested.store(1);
             Stereo data{2, {{1, sizeof(left), left}, {1, sizeof(right), right}}};
             AudioUnitRenderActionFlags flags = 0;
             stamp.mSampleTime = start;
@@ -192,6 +239,10 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
         }
     }
     if (p.status.load() != 1 || !p.calls || p.next != p.count) return false;
+    if (control || mode == "--pull-stop") {
+        std::cout << p.stoppedAt << '\n';
+        std::cerr << mode << " stop frame " << p.stoppedAt << '\n';
+    }
     std::cerr << mode << " " << rate << " Hz " << p.frames << " frames " << p.calls << " callbacks\n";
     std::cout.write(reinterpret_cast<const char*>(p.capture.data()), p.capture.size() * sizeof(float));
     return bool(std::cout);

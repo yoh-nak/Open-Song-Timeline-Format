@@ -2,7 +2,9 @@
 """Run the same independent acceptance against an instantiated Mac VST3 Tool."""
 import json
 import math
+import select
 import struct
+import time
 from dataclasses import replace
 from pathlib import Path
 import subprocess
@@ -64,7 +66,36 @@ class NativeAcceptance(consumer.Acceptance):
     def test_default_output(self):
         self.compare_callback(48000, "--play" if play else "--device-check")
 
-    def compare_callback(self, rate, mode):
+    def test_pull_stop(self):
+        for rate in (44100, 48000, 96000):
+            with self.subTest(rate=rate):
+                self.compare_callback(rate, "--pull-stop")
+
+    def test_device_stop(self):
+        self.compare_callback(48000, "--play-control" if play_stop else "--device-control")
+
+    def test_device_disconnect(self):
+        self.compare_callback(48000, "--device-control", disconnect=True)
+
+    def controlled_output(self, command_line, request, disconnect):
+        with subprocess.Popen(command_line, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as device:
+            try:
+                device.stdin.write(request)
+                device.stdin.flush()
+                self.assertTrue(select.select([device.stdout], [], [], 15)[0], "no playback handshake")
+                ready = device.stdout.readline(64)
+                if ready == b"unavailable\n" and "--device-control" in command_line:
+                    self.skipTest("no Core Audio default output device")
+                self.assertEqual(ready, b"playing\n")
+                time.sleep(0.08)
+                pcm, _ = device.communicate(b"" if disconnect else b"S", timeout=20)
+                self.assertEqual(device.returncode, 0)
+                return pcm
+            finally:
+                if device.poll() is None:
+                    device.kill()
+
+    def compare_callback(self, rate, mode, disconnect=False):
         host = InstrumentHost("melody", instrument_command, rate)
         self.addCleanup(host.close)
         host.scope = replace(consumer.TRACK, start=240, end=720)
@@ -78,15 +109,32 @@ class NativeAcceptance(consumer.Acceptance):
         events = list(host.pending)
         frames = events[-1][0] + host.tail + 32
         request = f"{frames} {len(events)}\n" + "".join("%d %d %d %d\n" % e for e in events)
-        result = subprocess.run([*instrument_command[:-1], mode, str(rate)], input=request.encode("ascii"),
-                                stdout=subprocess.PIPE, check=True, timeout=25)
-        if mode == "--device-check" and result.stdout == b"unavailable\n":
-            self.skipTest("no Core Audio default output device")
-        expected = host.render(frames, 257)
-        session.stop()
+        command_line = [*instrument_command[:-1], mode, str(rate)]
+        if mode.endswith("-control"):
+            pcm = self.controlled_output(command_line, request.encode("ascii"), disconnect)
+        else:
+            pcm = subprocess.run(command_line, input=request.encode("ascii"),
+                                 stdout=subprocess.PIPE, check=True, timeout=25).stdout
+            if mode == "--device-check" and pcm == b"unavailable\n":
+                self.skipTest("no Core Audio default output device")
+        if mode.endswith("-control") or mode == "--pull-stop":
+            position, pcm = pcm.split(b"\n", 1)
+            at = int(position)
+            if mode == "--pull-stop":
+                self.assertEqual(at, 5 * 769)
+            self.assertTrue(0 < at < events[1][0])
+            expected = host.render(at, 257)
+            session.stop()
+            self.assertTrue(any(host.release[:host.tail]))
+            self.assertFalse(any(host.release[host.tail:]))
+            expected.extend(host.release)
+            expected.extend([0.0] * (frames - len(expected)))
+        else:
+            expected = host.render(frames, 257)
+            session.stop()
         self.assertTrue(any(expected) and not any(expected[-32:]))
-        self.assertEqual(len(result.stdout), frames * 8)
-        self.assertTrue(result.stdout == struct.pack(f"<{frames}f", *expected) * 2,
+        self.assertEqual(len(pcm), frames * 8)
+        self.assertTrue(pcm == struct.pack(f"<{frames}f", *expected) * 2,
                         "Core Audio callback PCM differs from offline VST3")
         self.assertEqual(original, host.snapshot())
         self.assertFalse(host.history)
@@ -203,8 +251,12 @@ class NativeAcceptance(consumer.Acceptance):
 
 if __name__ == "__main__":
     root = Path(sys.argv[1]).resolve()
+    play_stop = sys.argv[2:] == ["--play-stop"]
     play = sys.argv[2:] == ["--play"]
     prefix = ["arch", "-x86_64"] if sys.argv[2:] == ["--intel"] else []
     command = [*prefix, root / "ostf_mac_host", root / "plugins/ToolsGain.vst3", "--midi-session"]
     instrument_command = [*prefix, root / "ostf_mac_host", root / "plugins/NoteInstrument.vst3", "--audition"]
-    unittest.main(argv=sys.argv[:1] + (["NativeAcceptance.test_default_output"] if play else []), verbosity=2)
+    selected = ["NativeAcceptance.test_default_output"] if play else []
+    if play_stop:
+        selected = ["NativeAcceptance.test_device_stop"]
+    unittest.main(argv=sys.argv[:1] + selected, verbosity=2)
