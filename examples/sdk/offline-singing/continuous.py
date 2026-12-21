@@ -4893,8 +4893,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     release = max(release, round(RATE*.024*strength))
         rest_taper = min(144, (swell_end-swell_start)//2) if rest_blend else 0
         taper_depth = _ease(2*rest_blend)
-        if (caps.get("restEdge") and symbol in vowels and last_gate+1 < len(events)
-                and events[last_gate+1]["startFrame"] > swell_end):
+        # A bounded excerpt may end in the gap before the next onset is
+        # visible. The PCM body still establishes silence after this gate.
+        gap_after = (events[last_gate+1]["startFrame"] > swell_end
+                     if last_gate+1 < len(events) else
+                     caps.get("restEdgeOnly") and swell_end < end)
+        if caps.get("restEdge") and symbol in vowels and gap_after:
             # The vocal tract resets at silence even when the phrase fade
             # is already deep. Keep its residual from ending on a step.
             rest_taper = min(RATE*3//1000, max(1, (swell_end-swell_start)//2))
@@ -7691,6 +7695,8 @@ if __name__ == "__main__":
                         help="shape a held vowel as one swell across connected notes")
     parser.add_argument("--brief-gap-release", action="store_true",
                         help="retain voicing before short in-phrase rests leading to a vowel, m, n or s")
+    parser.add_argument("--rest-edge", action="store_true",
+                        help="taper residual vowel energy in the last 3 ms before silence")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
     parser.add_argument("--ni-range", action="store_true",
@@ -8012,6 +8018,8 @@ if __name__ == "__main__":
         parser.error("--rest-entry requires --vowel-entry")
     if args.brief_gap_release and not (args.short_rest and args.breath_release and args.rest_dynamics):
         parser.error("--brief-gap-release requires --short-rest, --breath-release and --rest-dynamics")
+    if args.rest_edge and not args.legato:
+        parser.error("--rest-edge requires --legato")
     if args.short_rest and not args.phrase_dynamics:
         parser.error("--short-rest requires --phrase-dynamics")
     if args.phrase_join and not (args.phrase_dynamics and args.legato):
@@ -8531,6 +8539,9 @@ if __name__ == "__main__":
     if args.even_hold_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-even-hold/1",
                     evenHoldAttack=True)
+    if args.rest_edge:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restedge/1",
+                    restEdge=True, restEdgeOnly=True)
     if args.short_rest:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest2/1", restEdge=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(
