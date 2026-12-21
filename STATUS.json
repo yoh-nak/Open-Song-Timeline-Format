@@ -7,6 +7,14 @@
     "limits": "Disjoint passages from the same takes. No SDK change, voice, listening, DAW or realtime verification.",
     "next": "Test energy before late detections. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_shift test_onset_attack in examples/sdk/audio-analysis."
   },
+  "sdkFeatureGuide": {
+    "branch": "develop",
+    "verifiedSource": "92540e6126ef51b67279c01bf6ba0ca76a283797",
+    "source": "sdk/features/README*.md",
+    "scope": "Seven SDK reference tables, 49 rows per language. 2026-12-21 development snapshot.",
+    "verified": "Windows Python 3.12.14. Four localized landing buttons and directories, SVG, 336 links including anchors, and table shapes checked. No runtime, DAW or Studio tests in this documentation change.",
+    "next": "Review sdk/features/README*.md against updated host, format and engine evidence when coverage changes."
+  },
   "pitchEdgeReplay": {
     "branch": "develop",
     "verifiedCommit": "58ac54237e550621350f6c5e04a63839f467c5bc",

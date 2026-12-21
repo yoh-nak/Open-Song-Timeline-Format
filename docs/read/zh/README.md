@@ -9,6 +9,7 @@
 - [认识 OSTF 的整体结构](../../OVERVIEW.zh.md)
 - [Open Song Timeline Format 规范导读](docs/SPECIFICATION.md)
 - [OSTF SDK C ABI 参考](../../../sdk/abi/README.zh.md)
+- [SDK 功能目录与支持情况](../../../sdk/features/README.zh.md)
 - [OSTF SDK 图解 API 参考](../../../sdk/reference/README.zh.md)
 - [OSTF 的 AI 连接与断开草案](spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
 - [DAW 扩展的 OSTF 互操作](spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)

@@ -9,6 +9,7 @@
 - [OSTFの全体像](../../OVERVIEW.ja.md)
 - [Open Song Timeline Format 規格案内](docs/SPECIFICATION.md)
 - [OSTF SDK C ABIリファレンス](../../../sdk/abi/README.ja.md)
+- [SDK機能カタログと対応状況](../../../sdk/features/README.ja.md)
 - [OSTF SDK 図解APIリファレンス](../../../sdk/reference/README.ja.md)
 - [OSTFクライアントのAI接続・切断仕様案](../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
 - [DAW拡張機能のOSTF相互運用仕様案](../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)

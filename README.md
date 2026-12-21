@@ -6,7 +6,7 @@
 
 Open Song Timeline Format (OSTF) is an open standard for describing and exchanging song timelines, notes, harmony, lyrics, and performance and production information across DAWs and music tools. This is the official repository for the specification, schemas, SDKs, validation and conversion tools, and examples.
 
-[![OSTF overview](docs/images/nav/overview-en.svg)](docs/OVERVIEW.md) [![Files & runtime](docs/images/nav/structure-en.svg)](docs/OVERVIEW.md#file-structure) [![API reference](docs/images/nav/api-en.svg)](sdk/reference/README.md) [![ABI reference](docs/images/nav/abi-en.svg)](sdk/abi/README.md) [![All documentation](docs/images/nav/library-en.svg)](docs/read/en/README.md)
+[![OSTF overview](docs/images/nav/overview-en.svg)](docs/OVERVIEW.md) [![Files & runtime](docs/images/nav/structure-en.svg)](docs/OVERVIEW.md#file-structure) [![SDK feature reference](docs/images/nav/features-en.svg)](sdk/features/README.md) [![API reference](docs/images/nav/api-en.svg)](sdk/reference/README.md) [![ABI reference](docs/images/nav/abi-en.svg)](sdk/abi/README.md) [![All documentation](docs/images/nav/library-en.svg)](docs/read/en/README.md)
 
 ## Specification and demo songs
 

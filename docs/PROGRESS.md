@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-21 · develop · 92540e6126ef51b67279c01bf6ba0ca76a283797 · SDK機能一覧
+
+[機能カタログと対応状況](../sdk/features/README.ja.md)を4言語のトップと資料一覧から参照可能にした。Windows Python 3.12.14で各7表49行、計336リンク、言語切替とSVGを確認。既存の処理図と実行例を参照し、公開宣言と実装の変更なし。実機・Studio試験と全資料検査は未実施。次は `git diff -- sdk/features docs/SDK_COVERAGE_PLAN.md` で対応範囲の変更を照合する。
+
 ### 2026-12-21 · develop · 58ac54237 · 試作したピッチ境界処理を別ホストで再現
 
 [手順と範囲](../tools/pitch_edge_study.md#pitch-edge-replay1) Windows x64 Python 3.12.14 で4人分の編集記録12件を2度出力し全バイト一致。Node 24.22.3 で原音から再計算し両端の係数、選択PCM、WAV全体、区間外、時間長が一致。f2/up は開始1/16、終了3/16。ほか11件は境界調整なし。境界4試験、再現2試験（拒否11件を含む）合格。既存の出力フォルダーも保護。実DAW、別マシン、聴感は未確認。次は `python -B tools/test_pitch_edge_replay.py takes saved node` を別環境で実行。

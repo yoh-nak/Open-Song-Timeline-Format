@@ -9,6 +9,7 @@
 - [How OSTF fits together](../../OVERVIEW.md)
 - [Open Song Timeline Format specifications](docs/SPECIFICATION.md)
 - [OSTF SDK C ABI reference](../../../sdk/abi/README.md)
+- [SDK feature reference](../../../sdk/features/README.md)
 - [OSTF SDK illustrated API reference](../../../sdk/reference/README.md)
 - [OSTF AI connection and disconnection draft](spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
 - [OSTF interoperability for DAW extensions](spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)

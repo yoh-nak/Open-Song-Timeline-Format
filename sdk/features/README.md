@@ -1,0 +1,118 @@
+# SDK feature reference
+
+[![English](../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](README.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](README.zh.md)
+
+[API](../reference/README.md) · [C ABI](../abi/README.md) · [SDK](../README.md)
+
+2026-12-21 · Development snapshot. Start with a musical task, then check the delivery method and limits before choosing a library. Examples may require a separate build. Machine-assisted text.
+
+1. [Feature reference](#features)
+2. [Capability matrix](#capabilities)
+3. [DSP and effects catalog](#dsp)
+4. [Format compatibility matrix](#formats)
+5. [Host and plug-in compatibility](#hosts)
+6. [Engines and dependencies](#engines)
+7. [Integration and verification](#integration)
+
+<a id="features"></a>
+## 1. Feature reference
+
+| Task | What you can do | Start here |
+|---|---|---|
+| MIDI / OSTF | Inspect notes and controller events in a tick range. Keep the original project bytes for comparison. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
+| Notation / MusicXML | Inspect score layout and preview an initial tempo or repeats before staging an edit. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
+| Portable DSP | Control level, shape tone and add space. Choose a block processor or a WAV example below. | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
+| Singing synthesis | Audition aligned syllables as WAV or send individual voices to a worker. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
+| Pitch editing | Retune a measured monophonic phrase with a cents curve while preserving frame count. | [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) |
+| Separation and analysis | Separate attacks from sustained sound, extract a guided pitch or estimate onsets. | [HPSS](../source-separation/README.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| OSTF Tools | Discover a tool, negotiate a revision and ask the host to confirm or undo an edit. | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+
+<a id="capabilities"></a>
+## 2. Capability matrix
+
+Implemented means the named operation exists. Preview interfaces can change. Experimental entries are reproducible examples. Unsupported means the specified route is unavailable. A dash elsewhere means no evidence in this review.
+
+| Operation | Maturity | Boundary |
+|---|---|---|
+| [Core / OSTFP / Lite](../reference/README.md) | Implemented | Read, scoped edits and supported projections. Review losses before accepting. |
+| MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
+| Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
+| WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
+| singing-host/1 | Experimental | External worker required for this route. Voice callbacks are host supplied. |
+| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. |
+| instrument-stems / AAX | Unsupported | No qualified instrument-stems method. AAX is outside the Tools adapter scope. |
+
+<a id="dsp"></a>
+## 3. DSP and effects catalog
+
+Block means a prepared processing path for a stream. Check callback deadlines on the target host. File means an offline example. Channel counts refer to this path only. M = mono, S = stereo, N = configured channels.
+
+| Processor | Channels | Path | Result and limit |
+|---|---|---|---|
+| [Gain / Clip / tanh](../abi/README.md#portable_dsp_c_process_gain) | Float32 × N | Block | Scale or distort samples in place. Fixed gain does not clip automatically. |
+| [Gain ramp / Delay](../abi/README.md#portable_dsp_c_delay_create) | N | Block | Smooth volume changes or delay by fixed frames. Retain history across blocks. |
+| [LPF / Biquad / FIR](../abi/README.md#portable_dsp_c_biquad_create) | N | Block | Shape tone. Prepare coefficients before processing. Shelf, notch and band-pass designs are available. |
+| [Compressor](../abi/README.md#portable_dsp_c_compressor_process_sidechain) | N + M/S | Block | Link gain across channels. A separate detector can duck bass on kick hits. |
+| [Limiter](../abi/README.md#portable_dsp_c_sample_peak_limiter_drain) | N | Block | Limit sample peaks. Compensate lookahead latency and drain the tail. |
+| [Sine](../abi/README.md#portable_dsp_c_sine_voice_pool_render) | N | Block | Render single notes or chords up to the prepared voice count. |
+| [Pitch](../abi/README.md#portable_dsp_c_pitch_render) | M | File | PCM16, 16–48 kHz, ≤2 s. Supply voiced spans and measurements. |
+| [Room / Hall / Plate / Reverse](../abi/README.md#portable_dsp_c_reverb_inspect) | M/S → S | File | Render 48 kHz reverb. Inspect tail size first. Wet ducking requires a key signal. |
+| [Overdrive / Fuzz](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | M/S | File | Compare drive settings on PCM16/24 at 16–96 kHz. |
+| [Dynamic EQ](../portable-dsp/README.md#dynamic-eq-for-one-band) · [3-band](../portable-dsp/README.md#three-band-compressor) | M/S | File | Control one EQ band or compress three bands. Keep crossovers at least 200 Hz apart for the latter. |
+| [Chorus](../portable-dsp/README.md#stereo-chorus) · [Flanger](../portable-dsp/README.md#stereo-flanger) · [Phaser](../portable-dsp/README.md#stereo-phaser) | S | File | Compare modulation in the stereo examples. Check mono compatibility separately. |
+| [Imager](../portable-dsp/README.md#stereo-imager) · [Ducker](../portable-dsp/README.md#sidechain-ducker) | S / M,S | File | Adjust stereo width or lower backing audio. The ducker requires aligned inputs of equal length and rate. |
+
+<a id="formats"></a>
+## 4. Format compatibility matrix
+
+Read and write refer to the named data. Import and export refer to moving it between workflows. Only the listed paths are covered.
+
+| Format | Read | Write | Import | Export | Conversion and limits |
+|---|---|---|---|---|---|
+| [OSTF Core](../reference/python/archive.md#open_project) | Score | Scoped edits | Lite | Lite | Check whether expansion restores the logical content. |
+| [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | Score + assets | OSTFP | Use the SDK to save. C preflight only reports readiness. |
+| [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | Chords, melody and sections. Review omissions when reducing Core. |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core events | SMF 1¹ | — | [.mid¹](../../examples/sdk/singing/README.md) | ¹ Singing example only. Lyrics and notes omit phonetics and timbre. |
+| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | Tempo / repeats | — | Core / OSTFP | — | Preview, then stage supported repeats. Full notation round trip unverified. |
+| [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Offline effects example. Check rate and channel limits per effect. |
+
+<a id="hosts"></a>
+## 5. Host and plug-in compatibility
+
+Reference fixtures only. A saved state is evidence for recall. It does not establish preset browsing, portable preset exchange or compatibility with arbitrary third-party plug-ins.
+
+| Format | Discover | Load | Read parameters | Change | Presets / state | Multiple instances |
+|---|---|---|---|---|---|---|
+| VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Two instances of one product |
+| CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with VST3 |
+| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | CLAP pairing test defined |
+| AUv2 | — | — | — | — | — | — |
+| AAX | × | × | × | × | × | × |
+
+✓ Reference test · × Outside Tools scope. A saved aax identifier describes a device. See [scope](../../docs/DEVELOPMENT_PLAN.ja.md), [native tests](../../docs/SDK_COVERAGE_PLAN.md) and [host procedures](../../docs/SDK_ADOPTION.md).
+
+<a id="engines"></a>
+## 6. Engines and dependencies
+
+| Route | Runs in | External requirements | Model |
+|---|---|---|---|
+| [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Internal synthesis example | None |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | Node.js + Python | Trusted worker per voice. Supply the chosen engine. | Engine dependent |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Separate CPU library. Guided mode needs note spans and Hz. | None |
+| [Portable DSP](../portable-dsp/README.md) | C++17 | Build separately. Enable C ABI for C consumers. | None |
+| [Tools](../../examples/sdk/tool-session/README.md) | Host + adapter | Compatible module, host permission and negotiated operations. | Plug-in dependent |
+
+<a id="integration"></a>
+## 7. Integration and verification
+
+Each cell names an observed route or links to its test. A sample host establishes only that connection. Studio integration is unconfirmed for every row. Mark it integrated only with an application build, a reproducible operation and its observed result.
+
+| Task | Standalone | C ABI | External app or reference host | Studio |
+|---|---|---|---|---|
+| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | — |
+| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Notation export compared with MIDI playback | — |
+| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | — |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) | — |
+| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | — |
+| Singing | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | — |
+| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | — |
