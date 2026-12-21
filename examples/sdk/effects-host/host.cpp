@@ -119,6 +119,8 @@ struct FeedbackDelay {
     bool process(float* audio,unsigned frames,const float* mix=nullptr,
                  const float* feedback=nullptr) noexcept {
         // Reject a bad control block before touching either samples or history.
+        if (mix) for (unsigned i=0;i<frames;++i)
+            if (!(mix[i]>=0.f && mix[i]<=1.f)) return false;
         if (feedback) for (unsigned i=0;i<frames;++i)
             if (!(feedback[i]>=0.f && feedback[i]<1.f)) return false;
         while (frames) {
@@ -838,59 +840,81 @@ void listen_loop(bool automate,bool redirect=false) {
     REQUIRE(std::fflush(stdout)==0);
 }
 
-enum class Automation { fixed, mix, feedback };
+enum class Automation { fixed, mix, feedback, both };
 
-// Drive either the output balance or the return path. Keep the other at 50%.
+// Independent control lanes. The demo schedules use non-overlapping linear
+// ramps within a lane. Events in the other lane may coincide or overlap.
+struct ControlLane {
+    GainSmoother gain;
+    std::vector<GainRampEvent> events;
+    std::array<float,1025> values{};
+
+    float reference(unsigned frame) const {
+        float value=.5f;
+        for (auto e:events) {
+            if (frame<e.frame_offset) break;
+            const auto steps=frame-e.frame_offset+1;
+            if (steps<e.ramp_frames)
+                return value+(e.linear_gain-value)*float(steps)/float(e.ramp_frames);
+            value=e.linear_gain;
+        }
+        return value;
+    }
+    const float* render(unsigned first,unsigned n) {
+        if (events.empty()) return nullptr;
+        GainRampEvent local[4]{};
+        REQUIRE(events.size()<=4 && n<=values.size());
+        unsigned count=0;
+        for (auto event:events) {
+            if (event.frame_offset<first || event.frame_offset>=first+n) continue;
+            event.frame_offset-=first;
+            local[count++]=event;
+        }
+        std::fill_n(values.data(),n,1.f);
+        REQUIRE(gain.process(values.data(),n,1,local,count));
+        for (unsigned j=0;j<n;++j) REQUIRE(values[j]==reference(first+j));
+        return values.data();
+    }
+};
+
 std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode) {
-    const bool returns=mode==Automation::feedback;
     const unsigned lag=(hz+4)/8, length=5*hz;
     REQUIRE(input.size()==2*length);
-    const unsigned down=hz-64, up=returns ? 2*hz-32 : hz+lag-32;
-    const unsigned back=returns ? 3*hz+4*lag-32 : 3*hz-64;
-    const float high=returns ? .75f : 1.f;
-    const GainRampEvent events[]{{down,0.f,64},{up,high,64},{back,high-.5f,64}};
-    std::vector<float> curve(length), expected(input.size()), send(input.size());
+    ControlLane balance,feedback;
+    const unsigned down=hz-64, up=hz+lag-32, back=3*hz-64;
+    if (mode==Automation::mix)
+        balance.events={{down,0.f,64},{up,1.f,64},{back,.5f,64}};
+    if (mode==Automation::feedback)
+        feedback.events={{down,0.f,64},{2*hz-32,.75f,64},{3*hz+4*lag-32,.25f,64}};
+    const unsigned reveal=hz+2*lag-64, drop=2*hz+lag-64;
+    if (mode==Automation::both) {
+        balance.events={{down,0.f,64},{reveal,1.f,64},{drop+32,.25f,64},{back,.5f,64}};
+        feedback.events={{down,.75f,64},{drop,0.f,64},{back,.5f,64}};
+    }
+    std::vector<float> expected(input.size()), send(input.size());
     for (unsigned i=0;i<length;++i) {
-        float value=.5f;
-        if (i>=down) value=.5f-std::min(64u,i-down+1)/128.f;
-        if (i>=up) value=high*std::min(64u,i-up+1)/64.f;
-        if (i>=back) value=high-std::min(64u,i-back+1)/128.f;
-        curve[i]=value;
-        const float wet=returns ? .5f : value;
+        const float wet=balance.reference(i), amount=feedback.reference(i);
         for (unsigned ch=0;ch<2;++ch) {
             const unsigned j=2*i+ch;
             const float delayed=i>=lag ? send[(j-2*lag)^1u] : 0.f;
-            send[j]=input[j]+(returns ? value : .5f)*delayed;
+            send[j]=input[j]+amount*delayed;
             expected[j]=(1.f-wet)*input[j]+wet*delayed;
         }
     }
     FeedbackDelay delay;
-    GainSmoother control;
     REQUIRE(delay.prepare(hz,lag));
     auto output=input;
     constexpr unsigned widths[]{1,7,64,127,257,512,1025};
     for (unsigned pass=0;pass<2;++pass) {
         delay.reset();
-        REQUIRE(control.reset(.5f));
+        REQUIRE(balance.gain.reset(.5f) && feedback.gain.reset(.5f));
         output=input;
         LoudnessMeter meter,oracle;
         REQUIRE(meter.reset(hz,2,length) && oracle.reset(hz,2,length));
-        std::array<float,1025> weights{};
         for (unsigned i=0,k=0;i<length;++k) {
             const unsigned n=std::min(length-i,pass ? widths[k%7] : 64u);
-            GainRampEvent local[3]{};
-            unsigned count=0;
-            for (auto event:events) {
-                if (event.frame_offset<i || event.frame_offset>=i+n) continue;
-                event.frame_offset-=i;
-                local[count++]=event;
-            }
-            std::fill_n(weights.data(),n,1.f);
-            REQUIRE(control.process(weights.data(),n,1,local,count));
-            REQUIRE(std::equal(weights.begin(),weights.begin()+n,curve.begin()+i));
             auto* block=output.data()+2*i;
-            REQUIRE(delay.process<true>(block,n,returns ? nullptr : weights.data(),
-                                        returns ? weights.data() : nullptr));
+            REQUIRE(delay.process<true>(block,n,balance.render(i,n),feedback.render(i,n)));
             REQUIRE(meter.push(block,n) && oracle.push(expected.data()+2*i,n));
             REQUIRE(same_reading(meter.read_live().value(),oracle.read_live().value()));
             i+=n;
@@ -898,21 +922,54 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
         REQUIRE(output==expected && same_reading(meter.read().value(),oracle.read().value()));
         REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
     }
-    if (report && returns) {
-        for (unsigned start:{down,up,back}) {
+    if (report && mode==Automation::both) {
+        for (unsigned start:{down,hz+lag,reveal,drop,drop+32,back}) {
+            for (unsigned i:{start-1,start,start+31,start+32,start+63,start+64}) {
+                const auto next=i+lag;
+                std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,balance.reference(i),
+                            feedback.reference(i),output[2*i],output[2*i+1],
+                            output[2*next],output[2*next+1]);
+            }
+        }
+    } else if (report && mode==Automation::feedback) {
+        for (unsigned start:{down,2*hz-32,3*hz+4*lag-32}) {
             for (unsigned i:{start-1,start,start+31,start+32,start+63,start+64}) {
                 const unsigned next=i+lag;
-                std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,curve[i],output[2*i],
+                std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,feedback.reference(i),output[2*i],
                             output[2*i+1],output[2*next],output[2*next+1]);
             }
         }
     } else if (report) {
         for (unsigned i:{down-1,down,down+31,hz-1,hz,up-1,up,up+31,up+32,up+63,up+64,
                         hz+2*lag,2*hz,2*hz+lag,back-1,back,back+31,3*hz-1,3*hz})
-            std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,curve[i],input[2*i],input[2*i+1],
+            std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,balance.reference(i),input[2*i],input[2*i+1],
                         output[2*i],output[2*i+1]);
     }
     return output;
+}
+
+void check_both(unsigned hz) {
+    const unsigned lag=(hz+4)/8;
+    std::vector<float> input(10*hz);
+    input[2*hz]=.5f;
+    for (unsigned i=2*hz-64;i<3*hz;++i) input[2*i+1]=-.25f;
+    const auto out=control_replay(hz,input,true,Automation::both);
+    REQUIRE(out[2*hz]==.5f && out[2*(hz+lag)+1]==0.f);
+    REQUIRE(out[2*(hz+2*lag)]==.375f && out[2*(hz+3*lag)+1]==.28125f);
+    FeedbackDelay delay;
+    REQUIRE(delay.prepare(hz,lag));
+    std::vector<float> impulse(2*(lag+1));
+    impulse[0]=1;
+    REQUIRE(delay.process<true>(impulse.data(),lag));
+    for (float bad:{-.01f,1.01f,NAN,INFINITY}) {
+        float guard[]{1,2,3,4};
+        const float wet[]{1,bad}, amount[]{0,.5f};
+        REQUIRE(!delay.process<true>(guard,2,wet,amount));
+        REQUIRE(guard[0]==1 && guard[1]==2 && guard[2]==3 && guard[3]==4);
+    }
+    const float wet=1, amount=0;
+    REQUIRE(delay.process<true>(impulse.data()+2*lag,1,&wet,&amount));
+    REQUIRE(impulse[2*lag+1]==1.f);
 }
 
 void check_mix(unsigned hz) {
@@ -1182,6 +1239,13 @@ int main(int argc,char** argv) try {
     REQUIRE(argc==2);
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
+    if (std::string_view(argv[1])=="--listen-both") { listen(true,Automation::both); return 0; }
+    if (std::string_view(argv[1])=="--ping-both") {
+        std::puts("hz,at,wet,feedback,left,right,next_left,next_right");
+        check_both(44100);
+        check_both(48000);
+        return 0;
+    }
     if (std::string_view(argv[1])=="--listen-mix") { listen(true,Automation::mix); return 0; }
     if (std::string_view(argv[1])=="--listen-returns") { listen(true,Automation::feedback); return 0; }
     if (std::string_view(argv[1])=="--ping-returns") {

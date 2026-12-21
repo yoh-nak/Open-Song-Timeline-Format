@@ -55,7 +55,7 @@
 | 处理器 | 声道 | 路径 | 效果及限制 |
 |---|---|---|---|
 | [Gain / Clip / tanh](../abi/README.zh.md#portable_dsp_c_process_gain) | Float32 × N | 分块 | 原地缩放或失真，固定增益不会自动削波。 |
-| [Gain ramp / Delay](../abi/README.zh.md#portable_dsp_c_delay_create) | N | 分块 | 平滑音量或固定帧延迟，跨块保持历史。 [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。 [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) · 固定 50% 混合，核对 36 个反馈变化位置与后续回声。无限幅器。 |
+| [Gain ramp / Delay](../abi/README.zh.md#portable_dsp_c_delay_create) | N | 分块 | 平滑音量或固定帧延迟，跨块保持历史。 [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。 [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) · 固定 50% 混合，核对 36 个反馈变化位置与后续回声。无限幅器。 [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) · 同时调整 Dry/Wet 与反馈，核对 72 处及后续回声。 |
 | [LPF / Biquad / FIR](../abi/README.zh.md#portable_dsp_c_biquad_create) | N | 分块 | 调整音色，预先准备搁架、陷波或带通等系数。 |
 | [Compressor](../abi/README.zh.md#portable_dsp_c_compressor_process_sidechain) | N + M/S | 分块 | 各声道联动，可用外部底鼓信号压低贝斯。 |
 | [Limiter](../abi/README.zh.md#portable_dsp_c_sample_peak_limiter_drain) | N | 分块 | 限制采样峰值，前瞻时补偿延迟并取出尾部。 |

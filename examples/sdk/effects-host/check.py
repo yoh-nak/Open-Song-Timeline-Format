@@ -286,6 +286,47 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
+def check_ping_both(rows):
+    """Sum past sends with their feedback products and today's output mix."""
+    if len(rows) != 72:
+        raise ValueError("Incomplete simultaneous automation trace")
+    for i, row in enumerate(rows):
+        hz = (44100, 48000)[i//36]
+        lag = (hz+4)//8
+        down, reveal, drop, back = hz-64, hz+2*lag-64, 2*hz+lag-64, 3*hz-64
+        starts = (down, hz+lag, reveal, drop, drop+32, back)
+        at = starts[i//6%6]+(-1, 0, 31, 32, 63, 64)[i%6]
+        if (int(row["hz"]), int(row["at"])) != (hz, at):
+            raise ValueError("Wrong simultaneous automation position")
+
+        def controls(t):
+            def ramp(start):
+                return min(1., max(0., (t-start+1)/64))
+            wet = .5-.5*ramp(down)+ramp(reveal)-.75*ramp(drop+32)+.25*ramp(back)
+            feedback = .5+.25*ramp(down)-.75*ramp(drop)+.5*ramp(back)
+            return wet, feedback
+
+        def stereo(t):
+            wet, _ = controls(t)
+            levels = [0., 0.]
+            product = 1.
+            for tap, onset in enumerate(range(t, -1, -lag)):
+                weight = product*wet if tap else 1-wet
+                if onset == hz:
+                    levels[tap%2] += .5*weight
+                if 2*hz-64 <= onset < 3*hz:
+                    levels[1-tap%2] -= .25*weight
+                if tap:
+                    product *= controls(onset)[1]
+            return levels
+
+        keys = ("wet", "feedback", "left", "right", "next_left", "next_right")
+        for key, value in zip(keys, (*controls(at), *stereo(at), *stereo(at+lag))):
+            if not math.isclose(float(row[key]), value, rel_tol=0, abs_tol=5e-8):
+                raise ValueError(f"Wrong {key} at row {i+1}")
+    return len(rows)
+
+
 def check_ping_returns(rows):
     """Sum dry and earlier taps. The current feedback affects the next return."""
     if len(rows) != 36:
@@ -478,6 +519,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-both":
+        print(check_ping_both(read_trace(sys.argv[2])), "combined positions and returns verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-returns":
         print(check_ping_returns(read_trace(sys.argv[2])), "feedback positions and next returns verified")
         sys.exit(0)

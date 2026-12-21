@@ -49,6 +49,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 --returns の fixed.wav と automated.wav はどちらもDry/Wetを50%に固定します。固定版のフィードバックは50%です。自動版では1秒の音は1回だけ返り、2秒の音は振幅が前回の75%ずつ残ります。3.5秒付近で25%へ下げると、次の反復から速く減衰します。各変更は64フレームです。フィードバックは戻ってきた音を次に送る量なので、0%でも今の反復音は消えません。係数は有限の0以上1未満に限定し、不正値があればブロック全体を処理前に拒否します。出力のクリッピング防止機能はありません。
 
+--both の automated.wav では、1秒の右の音に注目してください。Wetを0%に下げながらフィードバックを75%に上げます。1.125秒の反復音は聞こえませんが、内部では減衰が続き、Wetが100%に戻る1.25秒で右に、1.375秒で左に反復音が現れます。次はフィードバックを0%へ下げ、その32フレーム後からWetを25%へ下げます。3秒で両方とも50%に戻ります。各変更は64フレームの直線補間です。Wetは0～100%、フィードバックは0%以上100%未満の有限値に限ります。--ping-both は試聴音と別の検査信号で各設定と次の反復を検算します。出力リミッターなしのオフライン例です。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -93,6 +95,8 @@ Compare carry.wav from --redirect and --automation at 1.125 s. From pass two the
 --mix renders dry.wav, fixed.wav at 50% wet and automated.wav from one performance. Listen for the right note at 1 s returning on the left at 1.125 s. The direct note at 2 s is muted but its echo arrives at 2.125 s. Linear mix ramps last 64 frames. Input and 50% feedback continue while dry. --ping-mix uses separate test signals and compares output and meter history for fixed 64-frame and variable 1–1025-frame blocks. Offline example only.
 
 Compare fixed.wav and automated.wav from --returns. Both keep Dry/Wet at 50%. The fixed version uses 50% feedback. In the automated version the 1 s note echoes once. The 2 s note retains 75% amplitude per repeat. Around 3.5 s the amount drops to 25%, shortening later echoes. Each ramp takes 64 frames. Zero feedback still plays the current return. Only finite values in [0, 1) are accepted. Invalid blocks fail before processing. No output limiter.
+
+In automated.wav from --both, follow the right note at 1 s. Wet falls to 0% as feedback rises to 75%. The 1.125 s return is silent but continues to decay internally. With Wet back at 100%, echoes appear on the right at 1.25 s and left at 1.375 s. Feedback then falls to zero and Wet starts moving to 25% 32 frames later. Both reach 50% at 3 s. Ramps are linear over 64 frames. Finite Wet values include both endpoints of [0, 1]. Feedback excludes 1. --ping-both checks controls and subsequent echoes on a separate test signal. Offline example without limiting.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -139,6 +143,8 @@ Compare carry.wav de --redirect y --automation desde 1,125 s. A partir de la seg
 
 Compare fixed.wav y automated.wav de --returns con Dry/Wet al 50 %. La versión fija usa realimentación del 50 %. En la automática la nota de 1 s vuelve una vez. La de 2 s conserva el 75 % de amplitud por eco. Cerca de 3,5 s baja al 25 % y los ecos siguientes decaen más rápido. Cada rampa dura 64 cuadros. Con 0 % aún se oye el retorno actual. Solo se aceptan valores finitos en [0, 1). Se rechaza el bloque inválido antes de procesarlo. Sin limitador de salida.
 
+En automated.wav de --both, siga la nota derecha de 1 s. Wet baja al 0 % y la realimentación sube al 75 %. El eco de 1,125 s se oculta pero sigue decayendo. Con Wet al 100 % vuelve por la derecha a 1,25 s y por la izquierda a 1,375 s. La realimentación baja a cero y 32 cuadros después Wet comienza a bajar al 25 %. Ambos alcanzan el 50 % a los 3 s. Las rampas lineales duran 64 cuadros. Wet admite valores finitos en [0, 1], la realimentación en [0, 1). --ping-both usa otra señal para comprobar los controles y los ecos siguientes. Ejemplo sin conexión ni limitador.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -183,6 +189,15 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 --mix 使用同一演奏生成原声 dry.wav、固定 50% 湿声的 fixed.wav 和自动混合的 automated.wav。第 1 秒的右声道原声在 1.125 秒从左侧返回。第 2 秒的原声静音，但回声在 2.125 秒出现。混合比例在 64 帧内线性变化。纯干声时仍保持输入与 50% 反馈。--ping-mix 另用测试信号，以固定 64 帧和可变 1 至 1025 帧核对输出和表头历史。仅离线示例。
 
 比较 --returns 生成的 fixed.wav 和 automated.wav，两者的 Dry/Wet 均为 50%。固定版反馈为 50%。自动版第 1 秒的音只返回一次，第 2 秒的音每次保留前一次振幅的 75%。约 3.5 秒时降至 25%，后续回声衰减加快。每次渐变持续 64 帧。反馈为零时仍能听到当前回声。仅接受 [0, 1) 内的有限值，处理前拒绝含非法值的整块。无输出限幅器。
+
+试听 --both 的 automated.wav，注意第 1 秒的右声道音符。Wet 降至 0%，反馈升至 75%。1.125 秒的回声听不见，但内部仍在衰减。Wet 恢复至 100% 后，1.25 秒从右侧、1.375 秒从左侧返回。随后反馈降至零，32 帧后 Wet 开始降至 25%。第 3 秒两者均回到 50%。线性渐变持续 64 帧。Wet 接受 [0, 1] 内有限值，反馈接受 [0, 1) 内有限值。--ping-both 另用测试信号核对参数及后续回声。仅离线示例，无输出限幅器。
+
+[ping-both.csv](ping-both.csv) · 44.1/48 kHz · 72 checks + 72 delayed returns
+
+    automated.wav · 48 kHz · absolute PCM24 peaks over 100 ms
+    start (s)    1.000    1.125    1.250    1.375    1.500
+    L                0        0    16583  2193900     9328
+    R          3900266        0  2925200    12437  1645425
 
 [ping-returns.csv](ping-returns.csv) · 44.1/48 kHz · 36 positions + 36 delayed returns
 
@@ -414,5 +429,9 @@ python -B listen.py ./host.exe mix-listen --mix
 python -B check.py --ping-returns new-ping-returns.csv
 python -B check.py --ping-returns ping-returns.csv
 python -B listen.py ./host.exe returns-listen --returns
+./host.exe --ping-both > new-ping-both.csv
+python -B check.py --ping-both new-ping-both.csv
+python -B check.py --ping-both ping-both.csv
+python -B listen.py ./host.exe both-listen --both
 python -B test_check.py
 ```

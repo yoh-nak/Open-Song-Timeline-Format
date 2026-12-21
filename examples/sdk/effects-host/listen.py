@@ -10,6 +10,7 @@ import wave
 MODES = {
     "": ("--listen", ("dry", "single", "feedback")),
     "--ping": ("--listen-ping", ("dry", "feedback", "ping-pong")),
+    "--both": ("--listen-both", ("dry", "fixed", "automated")),
     "--returns": ("--listen-returns", ("dry", "fixed", "automated")),
     "--mix": ("--listen-mix", ("dry", "fixed", "automated")),
     **{"--"+mode: ("--listen-"+mode, ("dry", "reset", "carry"))
@@ -35,5 +36,5 @@ def main(exe, folder, option=""):
 if __name__ == "__main__":
     option = sys.argv[3] if len(sys.argv) == 4 else ""
     if len(sys.argv) not in (3, 4) or option not in MODES:
-        raise SystemExit("Usage: python listen.py HOST_EXE NEW_FOLDER [--ping|--loop|--automation|--redirect|--mix|--returns]")
+        raise SystemExit("Usage: python listen.py HOST_EXE NEW_FOLDER [--ping|--loop|--automation|--redirect|--mix|--returns|--both]")
     main(Path(sys.argv[1]), Path(sys.argv[2]), option)
