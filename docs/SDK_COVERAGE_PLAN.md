@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 0b01e3b3c · [Dual-band consonant balance](../examples/sdk/offline-singing/dual-s.md#en) Windows, two assignments, 24 mixes, 3 corrected consonants, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 9d454c3b8 · [Fricative balance](../examples/sdk/offline-singing/band-s.md#en) Windows, two assignments, 48 mixes, 33 corrected consonants, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · f6acb6d53 · [Short consonant support](../examples/sdk/offline-singing/short-s.md#en) Windows, two assignments, 24 mixes, 6.25 and 12.5 ms, exact full PCM, CPython 3.12.14. Listening pending.

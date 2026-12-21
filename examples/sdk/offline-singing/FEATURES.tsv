@@ -212,3 +212,4 @@ offline-singing/0.2 connected syllables	Reference example	joined_s.py CLI, no SD
 offline-singing/0.2 three syllables	Reference example	chain_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	24 mixes, 12 corrected transitions, full PCM match	check_chain_s.py
 offline-singing/0.2 short consonant support	Reference example	short_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	24 mixes, 6.25 and 12.5 ms, full PCM match	check_short_s.py
 offline-singing/0.2 fricative balance	Reference example	band_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	48 mixes, 33 corrected consonants, full PCM match	check_band_s.py
+offline-singing/0.2 dual band	Reference example	dual_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	24 mixes, 3 corrected consonants, full PCM match	check_dual_s.py

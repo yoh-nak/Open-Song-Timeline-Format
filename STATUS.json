@@ -1,4 +1,13 @@
 {
+  "singingDualBand": {
+    "branch": "develop",
+    "verifiedSource": "0b01e3b3cd8d72818b8f307e48da4ea6a8a952ed",
+    "scope": "examples/sdk/offline-singing/dual_s.py, band_s.py, measure_band_s.py, check_dual_s.py, dual-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM. 3 of 21 boosted consonants changed. Their maximum 5-9 kHz drift fell from 0.540 to 0.182 dB. All three also improved at 4-10 kHz. One 10-14 kHz drift rose from 0.123 to 0.149 dB. Same tuning and verification inputs.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-dual-s-example.zip SHA-256 42123ea70cbc3f611192e7c408d8b9252e5898c0a1d177c768e5e83acd8afabb",
+    "next": "Check unseen vowel orders and avoid upper band drift on other inputs."
+  },
   "singingFricativeBalance": {
     "branch": "develop",
     "verifiedSource": "9d454c3b8f386607f02441a08b6888eb52796b83",
