@@ -1,4 +1,22 @@
 {
+  "multiRestPhraseStretch16": {
+    "branch": "develop",
+    "unit": "sdk/multi-rests",
+    "version": "0.16.0-rc.1",
+    "scope": "note_entry.py stage_phrase_stretch, D6-113 preview. No SDK export or schema change.",
+    "preflight": {
+      "outputFree": 15433728,
+      "tempFree": 15433728,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check_note_entry.py with published wheel 1.1.27",
+      "check_edits.py",
+      "check.py"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Integer boundaries, one part and voice per edit. No DAW or renderer. No publication.",
+    "next": "python tools/release_units.py multi-rests 0.16.0-rc.1"
+  },
   "portableDspFeedbackControl": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "550029f2888aa629e843d876b3104cacd6d2d72e",

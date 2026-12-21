@@ -29,6 +29,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 > Measurements retain their original wording. Follow each entry’s link for the localized procedure and test conditions.
 
+[Stretch a phrase](../../../../sdk/multi-rests/README.md#stretch-phrase) · Scale durations and spacing around the fixed selection start. Reject fractional ticks. 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Delete a phrase](../../../../sdk/multi-rests/README.md#delete-phrase) · Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Move a phrase](../../../../sdk/multi-rests/README.md#move-phrase) · 0.14.0-rc.1 candidate. Shift a chord and the following note together, even across their old positions. Keep IDs, spacing and the lower voice. Rebuild ties at barlines. (Python SDK 1.1.27, Windows x64 CLI)

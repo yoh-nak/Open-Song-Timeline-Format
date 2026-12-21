@@ -8,7 +8,7 @@ from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
                         stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move,
-                        stage_phrase_delete)
+                        stage_phrase_delete, stage_phrase_stretch)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -546,6 +546,43 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: cut(repeated.after, 0, 7680))
     rejected("STALE_SOURCE", lambda: stage_phrase_delete(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800))
+    def stretch(data, end, left=0, right=4800, regroup=None):
+        return stage_phrase_stretch(data, read(data), voice_id="voice", source_start_tick=left,
+                                    source_end_tick_exclusive=right, target_end_tick_exclusive=end,
+                                    regroup=regroup)
+
+    expanded = stretch(phrase, 9600)
+    doc = json.loads(expanded.after)
+    assert doc["tracks"][1] == json.loads(phrase)["tracks"][1]
+    assert doc["tracks"][0]["clips"][0]["notes"] == [
+        dict(id=k, start=t, duration=960, pitch=p)
+        for k, t, p in zip("cegd", (960, 960, 960, 7680), (60, 64, 67, 62))]
+    assert sdk.read_notation_multi_measure_rests(expanded.after) == ((5, 9),)
+    assert expanded.undo(expanded.after) == phrase and expanded.redo(phrase) == expanded.after
+    assert stretch(expanded.after, 4800, right=9600, regroup=bars).after == phrase
+    compressed = stretch(phrase, 2400).after
+    assert stretch(compressed, 4800, right=2400).after == phrase
+    # With the origin at tick 480, only the triad crosses a barline.
+    tied_scale = stretch(phrase, 2400, 480, 960).after
+    assert {(s["start"]["eventId"], s["end"]["eventId"])
+            for s in json.loads(tied_scale)["notation"]["spans"] if s["kind"] == "tie"} == {
+        (f"event:{k}:{i}", f"event:{k}:{i+1}") for k in "ceg" for i in (0, 1)}
+    assert json.loads(tied_scale)["tracks"][0]["clips"][0]["notes"][:3] == [
+        dict(id=k, start=480, duration=1920, pitch=p) for k, p in zip("ceg", (60, 64, 67))]
+    assert stretch(tied_scale, 960, 480, 2400).after == phrase
+    rejected("FRACTIONAL_TICK", lambda: stretch(phrase, 4801))
+    rejected("FRACTIONAL_TICK", lambda: stretch(phrase, 1441, 480, 1440))
+    rejected("EMPTY_SELECTION", lambda: stretch(phrase, 1920, 960, 3840))
+    rejected("OUTSIDE_SELECTION", lambda: stretch(phrase, 9600, regroup=bars[:3]))
+    rejected("INVALID_TICKS", lambda: stretch(phrase, None))
+    rejected("INVALID_TICKS", lambda: stretch(phrase, 17281))
+    rejected("UNCHANGED_NOTE", lambda: stretch(phrase, 4800))
+    rejected("PARTIAL_NOTE", lambda: stretch(phrase, 7200, 720))
+    rejected("NOTE_OVERLAP", lambda: stretch(phrase, 4080, right=1920))
+    rejected("PLAYBACK_BOUNDARY", lambda: stretch(repeated.after, 7680, 480, 960))
+    rejected("STALE_SOURCE", lambda: stage_phrase_stretch(phrase, read(raw), voice_id="voice",
+             source_start_tick=0, source_end_tick_exclusive=4800, target_end_tick_exclusive=9600))
+    print("Phrase stretch: exact expansion, compression, fixed origin, six ties, regroup and undo passed.")
     print("Phrase delete: four ties, preserved bass, half-open range, regroup and exact restoration passed.")
     print("Phrase move: overlap, stable IDs, four ties, second voice, regroup, inverse and undo passed.")
     print("Phrase copy: relative timing, fresh IDs, independent ties, silent gaps and exact undo passed.")

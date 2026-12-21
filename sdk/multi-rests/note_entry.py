@@ -370,17 +370,29 @@ def stage_phrase_delete(source: bytes, report: dict, *, voice_id: str, source_st
     return _finish(source, flat, touched, regroup)
 
 
-def _place_range(source, selected, left, right, start_tick, new_ids, *, moving=False, regroup=None):
+def stage_phrase_stretch(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                         source_end_tick_exclusive: int, target_end_tick_exclusive: int,
+                         regroup: list[str] | None = None) -> RestEdit:
+    """Scale all attack boundaries about the selection start without rounding Source Ticks."""
+    selected = _selected_voice(source, report, voice_id)
+    require(type(target_end_tick_exclusive) is int, "INVALID_TICKS")
+    return _place_range(source, selected, source_start_tick, source_end_tick_exclusive,
+                        source_start_tick, None, moving=True, regroup=regroup,
+                        target_end=target_end_tick_exclusive)
+
+
+def _place_range(source, selected, left, right, start_tick, new_ids, *, moving=False, regroup=None,
+                 target_end=None):
     checked, n, lines, track = selected
     voice_id = n["voices"][track]["id"]
     rows = checked["measures"]
     limit = rows[-1]["endTickExclusive"]
     require(all(type(t) is int for t in (left, right, start_tick))
-            and 0 <= left < right <= limit and 0 <= start_tick <= limit - (right-left), "INVALID_TICKS")
-    offset = start_tick - left
-    end = right + offset
+            and 0 <= left < right <= limit, "INVALID_TICKS")
+    end = start_tick + (right - left) if target_end is None else target_end
+    require(type(end) is int and 0 <= start_tick < end <= limit, "INVALID_TICKS")
     members = _complete_attacks(lines[track], left, right)
-    require(not moving or offset != 0, "UNCHANGED_NOTE")
+    require(not moving or (start_tick, end) != (left, right), "UNCHANGED_NOTE")
     require(all(a.end_tick_exclusive <= start_tick or end <= a.start_tick
                 for a in lines[track] if not moving or a.id not in members),
             "NOTE_OVERLAP")
@@ -395,8 +407,14 @@ def _place_range(source, selected, left, right, start_tick, new_ids, *, moving=F
         fresh = set(new_ids.values())
         require(len(fresh) == len(members) and not any(a.id in fresh for line in lines for a in line),
                 "DUPLICATE_NOTE_ID")
-    copies = [sdk.CoreNotePlacement(a.id if moving else new_ids[a.id], a.start_tick + offset,
-                                    a.end_tick_exclusive + offset, a.pitch) for a in members.values()]
+
+    def mapped(tick):
+        delta, remainder = divmod((tick - left) * (end - start_tick), right - left)
+        require(not remainder, "FRACTIONAL_TICK")
+        return start_tick + delta
+
+    copies = [sdk.CoreNotePlacement(a.id if moving else new_ids[a.id], mapped(a.start_tick),
+                                    mapped(a.end_tick_exclusive), a.pitch) for a in members.values()]
     touched = {m["measureId"] for m in rows if any(
         a.start_tick < m["endTickExclusive"] and a.end_tick_exclusive > m["startTick"] for a in prior + copies)}
     expose = [key for key in _grouped_ticks(checked, start_tick, end) if key in touched]

@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.15.0-rc.1
+# OSTF multi-rests 0.16.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[フレーズの伸縮](#stretch-phrase) · 選択範囲の始点を固定し、音の長さと間隔を同じ比率で伸縮します。整数 Tick に収まらない場合は変更しません。 0.16.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [フレーズ削除](#delete-phrase) · 1声部の和音と後続音をまとめて削除し、後続の小節や他声部の位置を保ちます。空いた小節は指定範囲で複小節休符にまとめられます。 0.15.0-rc.1 · 候補。1パート限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -44,6 +46,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Stretch a phrase](#stretch-phrase) · Scale durations and spacing around the fixed selection start. Reject fractional ticks. 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Delete a phrase](#delete-phrase) · Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Move a phrase](#move-phrase) · 0.14.0-rc.1 candidate. Shift a chord and the following note together, even across their old positions. Keep IDs, spacing and the lower voice. Rebuild ties at barlines. (Python SDK 1.1.27, Windows x64 CLI)
@@ -81,6 +85,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Estirar o comprimir una frase](#stretch-phrase) · Ajuste las duraciones y los intervalos de tiempo sin mover el inicio de la selección. Se rechazan los ticks fraccionarios. 0.16.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Borrar una frase](#delete-phrase) · Borre un acorde y notas posteriores de una voz sin desplazar los compases ni las demás voces. Puede agrupar los compases vacíos en silencios de varios compases. 0.15.0-rc.1 · Candidato. Una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Mover una frase](#move-phrase) · Candidato 0.14.0-rc.1. Desplace un acorde y la nota siguiente incluso sobre su posición anterior. Se conservan los identificadores, la separación y la voz inferior. Las ligaduras de prolongación se recalculan en las barras de compás. (Python SDK 1.1.27, Windows x64 CLI)
@@ -117,6 +123,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[伸缩乐句](#stretch-phrase) · 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [删除乐句](#delete-phrase) · 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -836,3 +844,51 @@ A stale report (STALE_SOURCE), invalid bounds (INVALID_TICKS), empty selection (
 clipped attack (PARTIAL_NOTE), repeat or visit boundary (PLAYBACK_BOUNDARY), unsupported
 dependent marks (DEPENDENT_NOTATION), unrelated changes (UNRELATED_CHANGE) or insufficient
 regroup coverage (OUTSIDE_SELECTION) abort the edit. See [tests](check_note_entry.py).
+
+<a id="stretch-phrase"></a>
+## Stretch a phrase · 0.16.0-rc.1
+
+`note_entry.stage_phrase_stretch(source: bytes, report: dict, *, voice_id: str, source_start_tick: int, source_end_tick_exclusive: int, target_end_tick_exclusive: int, regroup: list[str] | None = None) -> RestEdit`
+
+Optional Python reference example. Use a fresh report for the original bytes. Select complete attacks
+in one voice by integer Source Ticks [L, R). Set the new exclusive end T within the score.
+Each start and end x becomes L + (x - L) × (T - L) / (R - L), including leading silence in the scale.
+Core note IDs and pitches stay fixed. Ties are rebuilt. Other voices and the tempo map stay in place.
+Omit regroup to leave newly empty bars open, or provide contiguous measure IDs covering all changed bars.
+Existing move and copy calls keep their signatures. No file migration or new SDK export.
+
+上声部の音の長さと間隔を2倍にしても、下声部の低音は7200 Tick のままです。
+Doubling the upper phrase keeps the bass at tick 7200. The D opens bar 5, leaving bars 6–9 grouped.
+
+~~~text
+Source Tick      C E G          D             bass
+[0,4800)         480..960       3840..4320    7200..7680
+[0,9600)         960..1920      7680..8640    7200..7680
+~~~
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_phrase_stretch
+notes = [sdk.CoreNotePlacement(k, 480, 960, p) for k, p in zip("ceg", (60, 64, 67))]
+notes.append(sdk.CoreNotePlacement("d", 3840, 4320, 62))
+base = sdk.stage_notation_melody(9, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 7200, 7680, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(4, 9)]).copy_bytes()
+report = inspect_rests(src, origin_tick=0)
+edit = stage_phrase_stretch(src, report, voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=4800, target_end_tick_exclusive=9600)
+tracks = json.loads(edit.after)["tracks"]
+assert [n["start"] for n in tracks[0]["clips"][0]["notes"]] == [960, 960, 960, 7680]
+assert tracks[1] == json.loads(src)["tracks"][1]
+assert sdk.read_notation_multi_measure_rests(edit.after) == ((5, 9),)
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+Reject non-integral note boundaries (FRACTIONAL_TICK), invalid bounds (INVALID_TICKS),
+unchanged length (UNCHANGED_NOTE), empty or clipped selections (EMPTY_SELECTION, PARTIAL_NOTE),
+other attacks anywhere in the target span of this voice (NOTE_OVERLAP), repeat or visit edges
+(PLAYBACK_BOUNDARY), stale reports (STALE_SOURCE), insufficient regroup coverage (OUTSIDE_SELECTION)
+or unrelated changes (UNRELATED_CHANGE). The SDK may also reject unsupported written durations.
+See [tests](check_note_entry.py).
