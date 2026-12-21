@@ -31,11 +31,15 @@ supported         −3.000 ± 0.001 dB
 
 ## ja
 
+[短い子音](short-s.md#ja)
+
 新しい出力先で[連続発音](joined-s.md#ja)を /so sa su/ に拡張。音節別の調整を基準に、連続処理で /s/ の合唱RMSが3 dBを超えて下がった分だけ、合唱全体を最大3 dB持ち上げる。前後10 msで滑らかに変え、16ビットの余裕を超えず、無音は保持する。3 dBはこの例の試験値。休符をまたぐ補正はしない。
 
 声部比は合唱前に各声部を分けて測定。合唱後の共通倍率で声部比の改善は主張しない。8組で途中再開と全体合成のPCMが一致。共通コードによる2声例。聞き取りやすさ、自然さ、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Short consonants](short-s.md#en)
 
 Use a fresh directory. Extend [connected syllables](joined-s.md#en) to /so sa su/. If joined mix RMS during /s/ drops by more than 3 dB relative to per-syllable processing, restore the excess loss on the whole mix. Use 10 ms shoulders, at most 3 dB and available s16 headroom. Keep silence and skip transitions across rests. The threshold is experimental.
 
@@ -43,11 +47,15 @@ Measure the voice ratio on separate stems before mixing. Common gain makes no cl
 
 ## es
 
+[Consonantes breves](short-s.md#es)
+
 Use una carpeta nueva. Se amplían las [sílabas continuas](joined-s.md#es) a /so sa su/. Si el RMS de la mezcla durante /s/ cae más de 3 dB frente al ajuste por sílaba, se compensa el exceso en toda la mezcla. Transiciones de 10 ms, máximo 3 dB y límite s16. Se conserva el silencio y no se enlazan pausas. El umbral es experimental.
 
 La relación entre voces se mide antes de mezclar. La ganancia común no demuestra mayor separación. Ocho pares parciales coincidieron con el PCM completo. Dos voces con código común. Sin evaluar inteligibilidad, naturalidad, cobertura lingüística general, DAW ni tiempo real.
 
 ## zh
+
+[短辅音](short-s.md#zh)
 
 使用新目录，将[连续音节](joined-s.md#zh)扩展为 /so sa su/。与逐音节处理相比，若 /s/ 期间混音 RMS 下降超过 3 dB，则对整个混音补偿超出部分。两端各平滑过渡 10 ms，增益最多 3 dB，受 s16 余量限制。保留静音，不跨休止连接。阈值仅供本例试验。
 
