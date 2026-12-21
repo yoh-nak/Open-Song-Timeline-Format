@@ -25,14 +25,23 @@ def plan(job, points, start, stop):
     # In a rest, restore the preceding event, never the next onset.
     first = next((k for k in reversed(range(len(events)))
                   if events[k]["startFrame"]<=start), None)
+    # Before the first event the engine owns the leading audio. Start at
+    # the original PCM origin, without borrowing state from a future onset.
+    context=dict(job)
     if first is None:
-        raise ValueError("no checkpoint at or before the requested start")
-    begin = events[first]["startFrame"]
+        if "resume" in job:
+            raise ValueError("leading audio requires an original render")
+        begin=origin
+        first=0
+    else:
+        begin=events[first]["startFrame"]
+        context["resume"]=points[first]
     limit = min(end, stop+caps["timing"]["lookaheadFrames"])
     phones = [p for p in events[first:] if p["startFrame"]<limit]
-    limit = max(limit, phones[-1]["endFrame"])
+    if phones:
+        limit = max(limit, phones[-1]["endFrame"])
     pcm = dict(shape, startFrame=begin, frameCount=limit-begin)
-    return _prepare(dict(job, resume=points[first], phonemes=phones, pcm=pcm), caps)
+    return _prepare(dict(context, phonemes=phones, pcm=pcm), caps)
 
 
 def excerpt(folder, index, start, stop, command):
