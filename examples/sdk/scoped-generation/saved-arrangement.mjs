@@ -28,34 +28,83 @@ function review(host, data, name) {
   return host.review(data.context,data.selections[name],data.records,data.context.use);
 }
 
-function advance(host, data, action, choice) {
-  let selected;
-  if (action === "apply") {
-    const handle = review(host,data,choice);
-    selected = handle.selected;
-    host.apply(handle);
-  } else {
-    assert.equal(action,"undo");
-    assert.equal(choice,undefined);
-    host.undo();
+const extended = "staged-session/2";
+const maxEvents = 128;
+
+function captureRound(context, selections, records) {
+  const names = Object.keys(selections);
+  assert(names.length > 0 && names.length <= 16);
+  const retained = Object.create(null);
+  for (const ids of Object.values(selections)) {
+    for (const id of Object.values(ids)) {
+      const raw = records[id];
+      assert(typeof raw === "string" && Buffer.byteLength(raw) <= 262144 && digest(raw) === id,
+        "missing or damaged candidate");
+      retained[id] = raw;
+    }
   }
-  const {revision,sha256} = snapshot(host);
-  return action === "apply" ? {action,choice,selected,revision,sha256} : {action,revision,sha256};
+  return structuredClone({context,selections,records:retained});
+}
+
+// Rebuild the active path from the immutable base. Redo restores a verified
+// snapshot, never a fresh provider call. New commits cut only the redo path.
+function advance(state, action, choice) {
+  const {data,path} = state;
+  const event = {action};
+  if (action === "stage") {
+    const round = data.rounds[state.round++];
+    assert(round && round.context.use === data.context.use, "wrong use");
+    assert(round.context.revision === state.current.revision &&
+      round.context.sha256 === state.current.sha256, "stale generation base");
+    state.pending = true;
+    event.round = state.round;
+  } else {
+    if (action === "apply") {
+      assert(state.pending,"stale selection");
+      const host = new ReviewHost(decode(state.current.score),state.current.revision);
+      const handle = review(host,state.round ? data.rounds[state.round-1] : data,choice);
+      host.apply(handle);
+      path.splice(++state.cursor,Infinity,snapshot(host));
+      Object.assign(event,{choice,selected:handle.selected});
+      if (state.round) event.round = state.round;
+    } else if (action === "undo") {
+      assert(state.cursor > 0,"stale undo");
+      state.cursor--;
+    } else {
+      assert.equal(action,"redo");
+      assert(state.cursor+1 < path.length,"stale redo");
+      state.cursor++;
+    }
+    state.pending = false;
+    state.current = {...path[state.cursor], revision:state.current.revision+":"+ ++state.sequence};
+  }
+  return {...event,revision:state.current.revision,sha256:state.current.sha256};
 }
 
 function recover(data, use) {
-  assert.equal(data.schema,schema);
+  assert(data.schema === schema || data.schema === extended);
   assert.equal(data.context.use,use,"wrong use");
   const original = decode(data.original);
   assert.equal(digest(original),data.context.sha256,"wrong source");
-  const host = new ReviewHost(original,data.context.revision);
-  assert(data.history.length <= 2);
-  for (const [index,event] of data.history.entries()) {
-    assert.equal(event.action,index === 0 ? "apply" : "undo");
-    assert.deepEqual(advance(host,data,event.action,event.choice),event,"inconsistent history");
+  const current = snapshot(new ReviewHost(original,data.context.revision));
+  const state = {data,current,path:[current],cursor:0,round:0,sequence:0,pending:true};
+  assert(data.history.length <= maxEvents);
+  if (data.schema === schema) {
+    assert(!data.rounds && data.history.length <= 2);
+    assert(data.history.every((e,i) => e.action === (i ? "undo" : "apply")));
   }
-  assert.deepEqual(snapshot(host),data.current,"inconsistent saved score");
-  return host;
+  for (const event of data.history) {
+    assert.deepEqual(advance(state,event.action,event.choice),event,"inconsistent history");
+  }
+  assert.equal(state.round,data.rounds?.length ?? 0);
+  assert.deepEqual(state.current,data.current,"inconsistent saved score");
+  return state;
+}
+
+function roundAt(data, round = data.rounds?.length ?? 0) {
+  const index = Number(round);
+  assert(Number.isSafeInteger(index) && index >= 0 && index <= (data.rounds?.length ?? 0),"unknown round");
+  return index ? data.rounds[index-1] : data;
 }
 
 export class SavedArrangement {
@@ -69,6 +118,7 @@ export class SavedArrangement {
   close() { this.#store.close(); }
 
   async #save(data, previous) {
+    assert(data.history.length <= maxEvents,"history limit");
     const next = String(data.history.length+1);
     const bytes = ByteSequence.capture(Buffer.from(JSON.stringify(data)),limit);
     const result = await this.#store.replace(this.#key,previous,bytes,operation(next));
@@ -77,37 +127,27 @@ export class SavedArrangement {
   }
 
   #summary(data,version) {
-    return {version,...data.current, history:data.history, selections:data.selections};
+    return {version,...data.current, history:data.history, selections:roundAt(data).selections};
   }
 
   async #load(use) {
     const row = await this.#store.read(this.#key);
     assert(row,"unknown session");
     const {revision,bytes} = row;
-    assert(["1","2","3"].includes(revision));
+    assert(Number(revision) >= 1 && Number(revision) <= maxEvents+1);
     const prior = revision === "1" ? undefined : String(Number(revision)-1);
     const receipt = await this.#store.readSaveReceipt(this.#key,prior,bytes,operation(revision));
     assert.equal(receipt?.revision,revision,"missing or inconsistent receipt");
     const data = JSON.parse(Buffer.from(bytes.copyBytes()));
     assert.equal(String(data.history.length+1),revision);
-    return {data,version:revision,host:recover(data,use)};
+    return {data,version:revision,state:recover(data,use)};
   }
 
   async saveCandidates(source, context, selections, records) {
-    const names = Object.keys(selections);
-    assert(names.length > 0 && names.length <= 16);
-    const retained = Object.create(null);
-    for (const ids of Object.values(selections)) {
-      for (const id of Object.values(ids)) {
-        const raw = records[id];
-        assert(typeof raw === "string" && Buffer.byteLength(raw) <= 262144 && digest(raw) === id,
-          "missing or damaged candidate");
-        retained[id] = raw;
-      }
-    }
+    const round = captureRound(context,selections,records);
     const host = new ReviewHost(source,context.revision);
     const current = snapshot(host);
-    const data = structuredClone({schema,original:current.score,current,context,selections,records:retained,history:[]});
+    const data = {schema,original:current.score,current,...round,history:[]};
     recover(data,context.use);
     assert(!await this.#store.read(this.#key),"session already exists");
     return this.#save(data,undefined);
@@ -118,8 +158,8 @@ export class SavedArrangement {
     return this.#summary(data,version);
   }
 
-  async candidate(use, name, stage) {
-    const {data} = await this.#load(use);
+  async candidate(use, name, stage, round) {
+    const data = roundAt((await this.#load(use)).data,round);
     assert(Object.hasOwn(data.selections,name), "unknown selection");
     const ids = data.selections[name];
     assert(Object.hasOwn(ids,stage), "unknown stage");
@@ -128,28 +168,47 @@ export class SavedArrangement {
     return {id,...JSON.parse(raw)};
   }
 
+  async stage(use, expectedVersion, context, selections, records) {
+    const round = captureRound(context,selections,records);
+    const {state,version,data} = await this.#load(use);
+    assert.equal(version,expectedVersion,"stale checkpoint");
+    data.schema = extended;
+    (data.rounds ??= []).push(round);
+    data.history.push(advance(state,"stage"));
+    return this.#save(data,version);
+  }
+
   async compare(use, left, right) {
-    const {host,data,version} = await this.#load(use);
-    assert.equal(version,"1","selection is closed");
-    const a = review(host,data,left), b = review(host,data,right);
+    const {state,data,version} = await this.#load(use);
+    assert(state.pending,"selection is closed");
+    const host = new ReviewHost(decode(state.current.score),state.current.revision);
+    const round = roundAt(data);
+    const a = review(host,round,left), b = review(host,round,right);
     return {version,left:a.resultSha256,right:b.resultSha256,...host.compare(a,b)};
   }
 
   async apply(use, expectedVersion, name, expectedDigest) {
-    const {host,data,version} = await this.#load(use);
-    assert(version === "1" && version === expectedVersion,"stale selection");
-    const event = advance(host,data,"apply",name);
+    const {state,data,version} = await this.#load(use);
+    assert(state.pending && version === expectedVersion,"stale selection");
+    const event = advance(state,"apply",name);
     assert.equal(event.sha256,expectedDigest,"reviewed result changed");
     data.history.push(event);
-    data.current = snapshot(host);
+    data.current = state.current;
     return this.#save(data,version);
   }
 
-  async undo(use, expectedVersion) {
-    const {host,data,version} = await this.#load(use);
-    assert(version === "2" && version === expectedVersion,"stale undo");
-    data.history.push(advance(host,data,"undo"));
-    data.current = snapshot(host);
+  async #move(use, expectedVersion, action) {
+    const {state,data,version} = await this.#load(use);
+    assert.equal(version,expectedVersion,"stale "+action);
+    if (action === "redo") {
+      data.schema = extended;
+      data.rounds ??= [];
+    }
+    data.history.push(advance(state,action));
+    data.current = state.current;
     return this.#save(data,version);
   }
+
+  undo(use, expectedVersion) { return this.#move(use,expectedVersion,"undo"); }
+  redo(use, expectedVersion) { return this.#move(use,expectedVersion,"redo"); }
 }

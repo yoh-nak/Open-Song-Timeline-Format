@@ -51,6 +51,86 @@ class SavedTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr.decode(errors="replace"))
         return json.loads(proc.stdout)
 
+    def regenerate(self, saved, role, seed=4):
+        source = b64decode(saved["score"])
+        score = json.loads(source)
+        q = json.loads(encode(self.data["context"]))
+        bridge = score["timeline"]["sections"][-1]
+        roles = q["template"]["layouts"][0]["roles"]
+        q.update(start=bridge["start"], revision=saved["revision"], sha256=saved["sha256"],
+                 harmony="reuse", parts=[role])
+        q["template"]["layouts"] = [dict(sections=[bridge], roles=roles)]
+        track = next(t for t in score["tracks"] if t["id"] == roles[role]["track"])
+        q["replace"] = {c["id"]: [n["id"] for n in c["notes"]] for c in track["clips"][2:]}
+        session = Arrangement(source, q)
+        select(session, "structure")
+        select(session, "harmony")
+        selections, records, outputs = {}, {}, {}
+        for i, name in enumerate(("A", "B")):
+            select(session, role, seed+i)
+            result = session.preflight(source, q["revision"], USE)
+            selections[name] = result["selected"]
+            outputs[name] = result
+            for cid in result["selected"].values():
+                records[cid] = session.export_record(cid).decode("ascii")
+        return dict(context=q, selections=selections, records=records), outputs
+
+    def next_round(self, saved, role, seed=4):
+        data, outputs = self.regenerate(saved, role, seed)
+        staged = self.call("stage", USE, saved["version"], data=data)
+        self.assertEqual(staged["score"], saved["score"])
+        self.assertEqual(staged["revision"], saved["revision"])
+        diff = self.call("compare", USE, "A", "B")
+        self.assertEqual(diff["right"], outputs["B"]["resultSha256"])
+        self.assertTrue(diff["events"])
+        for event in diff["events"]:
+            self.assertEqual(event["after"]["role"], role)
+            self.assertGreaterEqual(event["after"]["start"], data["context"]["start"])
+        applied = self.call("apply", USE, staged["version"], "B", diff["right"])
+        self.assertEqual(b64decode(applied["score"]), outputs["B"]["score"])
+        self.assertNotEqual(saved["score"], applied["score"])
+        return applied
+
+    def test_three_rounds_across_restarts(self):
+        first = self.call("apply", USE, "1", "B", self.expected["B"]["resultSha256"])
+        second = self.next_round(first, "melody")
+        third = self.next_round(second, "bass")
+        cursor = third
+        revisions = {s["revision"] for s in (self.saved,first,second,third)}
+        for action, targets in [("undo", [second,first,self.saved]), ("redo", [first,second,third])]:
+            for target in targets:
+                cursor = self.call(action, USE, cursor["version"])
+                self.assertEqual(cursor["score"], target["score"])
+                self.assertNotIn(cursor["revision"], revisions)
+                revisions.add(cursor["revision"])
+            self.call(action, USE, cursor["version"], reject="stale "+action)
+        self.assertEqual(self.call("open", USE), cursor)
+        self.assertEqual(self.call("candidate", USE, "B", "melody", "0")["id"], first["selections"]["B"]["melody"])
+        self.assertEqual(self.call("candidate", USE, "B", "melody", "1")["id"], second["selections"]["B"]["melody"])
+        self.assertEqual(self.call("candidate", USE, "B", "bass", "2")["id"], third["selections"]["B"]["bass"])
+
+    def test_branch_retains_old_candidate(self):
+        first = self.call("apply", USE, "1", "A", self.expected["A"]["resultSha256"])
+        stale, _ = self.regenerate(first, "bass")
+        second = self.next_round(first, "melody")
+        restored = self.call("undo", USE, second["version"])
+        self.assertEqual(restored["score"], first["score"])
+        self.call("stage", USE, restored["version"], data=stale, reject="stale generation base")
+        self.assertEqual(self.call("open", USE), restored)
+        alternate = self.next_round(restored, "bass", 8)
+        self.call("redo", USE, alternate["version"], reject="stale redo")
+        self.assertEqual(self.call("candidate", USE, "B", "melody", "1")["id"], second["selections"]["B"]["melody"])
+        self.assertEqual(self.call("undo", USE, alternate["version"])["score"], first["score"])
+
+    def test_redo_from_original_session(self):
+        first = self.call("apply", USE, "1", "B", self.expected["B"]["resultSha256"])
+        self.call("undo", USE, "2")
+        self.call("redo", USE, "2", reject="stale redo")
+        again = self.call("redo", USE, "3")
+        self.assertEqual(again["score"], first["score"])
+        self.assertNotEqual(again["revision"], first["revision"])
+        self.assertEqual(self.call("open", USE), again)
+
     def test_restart(self):
         self.assertEqual(self.call("open", USE), self.saved)
         diff = self.call("compare", USE, "A", "B")
