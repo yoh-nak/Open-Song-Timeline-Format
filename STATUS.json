@@ -1,4 +1,13 @@
 {
+  "singingLocalShift": {
+    "branch": "develop",
+    "verifiedSource": "ef7b7aadca335db88626185b3bb77c30f08b1533",
+    "scope": "examples/sdk/offline-singing/shift_s.py, high_s.py, peak_sa.py, check_shift_s.py, shift-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 MIDI 81 attacks repeated at 50, 100 and 250 ms. Four improved per duration, 12 unchanged. Max H2-H5 change 0.486 to 0.464 dB over 1441 centers. Phase RMS 1.779 to 1.328 degrees and mean peak deviation 1.741 to 0.747 cents. Full and resumed PCM identical. Sliding regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-shift-s-example.zip SHA-256 bc991453aa26b2d1a2686df9488e12ea23d10eef79ad2ce8745853d261ca0fe3",
+    "next": "Check local time shifts with other pitch shapes and dynamics outside the tuning fixture."
+  },
   "singingVowelLengths": {
     "branch": "develop",
     "verifiedSource": "51d92556ab74708b8e2ba2f29ce156be26bf7e00",
