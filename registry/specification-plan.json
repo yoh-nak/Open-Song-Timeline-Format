@@ -35,6 +35,7 @@
       "chordRevoiceExample": "sdk/multi-rests/README.md#revoice",
       "noteMoveExample": "sdk/multi-rests/README.md#move",
       "noteCopyExample": "sdk/multi-rests/README.md#copy",
+      "restPlayheadExample": "sdk/multi-rests/README.md#rest-playhead",
       "playheadExample": "sdk/multi-rests/README.md#playhead",
       "phraseVisitExample": "sdk/multi-rests/README.md#phrase-visits",
       "phraseTransposeExample": "sdk/multi-rests/README.md#transpose-phrase",

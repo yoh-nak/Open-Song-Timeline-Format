@@ -26291,5 +26291,23 @@
     "verifiedCommit": "739b5e61059d592d37e0ac94b9ff90688385ba79",
     "receipt": "docs/releases/receipts/multi-rests-v0.21.0-rc.1.json",
     "next": "Retain the verified candidate pending exact publication approval. Evaluate swing-grid quantize with explicit grid boundaries."
+  },
+  "multiRestCursor22": {
+    "branch": "develop",
+    "unit": "sdk/multi-rests",
+    "version": "0.22.0-rc.1",
+    "scope": "multi_rests.py inspect_rest_playhead for saved groups, D6-113 preview. No SDK export or schema change.",
+    "preflight": {
+      "outputFree": 15912960,
+      "tempFree": 15912960,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py: pickup, meter change, repeat, 3-bar group, end, OSTF and MusicXML round trips",
+      "check_edits.py",
+      "check_note_entry.py with SDK 1.1.27: cross-staff release on both visits"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. One part and fixed visits. No DAW or renderer. No publication.",
+    "next": "python tools/release_units.py multi-rests 0.22.0-rc.1"
   }
 }

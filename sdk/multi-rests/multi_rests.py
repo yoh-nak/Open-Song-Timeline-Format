@@ -221,6 +221,46 @@ def _inspect(doc, origin, target):
                 candidates=candidates, saved=saved, measures=measures, diagnostics=diagnostics)
 
 
+def inspect_rest_playhead(source: bytes, *, origin_tick: int, plan_id: str,
+                          performance_tick: int) -> dict | None:
+    """Resolve a fixed playback tick to a saved multi-measure rest, without expanding it."""
+    integer(performance_tick)
+    report = inspect_rests(source, origin_tick=origin_tick)
+    plans = [p for p in json.loads(source).get("performancePlans", []) if p.get("id") == plan_id]
+    require(isinstance(plan_id, str) and plan_id and len(plans) == 1, "UNKNOWN_PLAN")
+    plan = plans[0]
+    visits = plan.get("visits")
+    require(plan.get("mode") == "orderedFinite" and plan.get("defaultRealization") == "fixed"
+            and isinstance(visits, list) and visits, "UNSUPPORTED_PLAN")
+    cursor, seen, selected = 0, set(), None
+    for index, visit in enumerate(visits):
+        key = visit.get("id")
+        require(isinstance(key, str) and key and key not in seen
+                and type(visit.get("ordinal")) is int and visit["ordinal"] == index
+                and visit.get("parts") == [], "UNSUPPORTED_VISIT")
+        seen.add(key)
+        span = visit["sourceRange"]
+        start, length = integer(span["start"]), integer(span["duration"])
+        require(length > 0 and origin_tick <= start
+                and start + length <= report["measures"][-1]["endTickExclusive"], "VISIT_OUT_OF_RANGE")
+        end = integer(cursor + length)
+        if cursor <= performance_tick < end:
+            selected = (key, start + performance_tick - cursor)
+        cursor = end
+    if selected is None:
+        return None
+    visit_id, tick = selected
+    group = next((g for g in report["saved"] if g["startTick"] <= tick < g["endTickExclusive"]), None)
+    if group is None:
+        return None
+    bar = next(b for b in report["measures"] if b["startTick"] <= tick < b["endTickExclusive"])
+    ids = group["measureIds"]
+    return dict(visitId=visit_id, performanceTick=performance_tick, sourceTick=tick,
+                measureId=bar["measureId"], tickInMeasure=tick - bar["startTick"],
+                measureNumberInRest=ids.index(bar["measureId"]) + 1, measureCount=len(ids),
+                measureIds=ids)
+
+
 def compare_display(before: bytes, after: bytes, *, origin_tick: int) -> list[dict]:
     """Report missing saved groups after reopening the same score, matched by IDs and ticks."""
     original = inspect_rests(before, origin_tick=origin_tick)

@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.20.0-rc.1
+# OSTF multi-rests 0.22.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[複小節休符の再生位置](#rest-playhead) · 演奏順の Tick から、保存済みの複小節休符の何小節目にいるかを取得します。 0.22.0-rc.1 · 候補。1パート、固定の演奏順に限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [再生位置から音符を探す](#playhead) · 再生中の声部で、タイのどの音符を強調表示するかを小節・譜表・イベント ID から判断できます。 [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · 公開プレビュー。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -52,6 +54,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Follow a multi-measure rest](#rest-playhead) · Locate the current bar within a saved rest group by Performance Tick. 0.22.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [Locate sounding notes](#playhead) · Find the measure, staff and current tied fragment for each sounding note in a voice. [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Inspect repeated notes](#phrase-visits) · Find the playback positions of a written selection by voice, retaining note IDs and visit IDs. 0.18.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -97,6 +101,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Seguir un silencio de varios compases](#rest-playhead) · Localice el compás actual dentro de un silencio guardado a partir del tick de reproducción. 0.22.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [Localizar notas en reproducción](#playhead) · Identifique el compás, el pentagrama y el fragmento de cada nota ligada que suena en una voz. [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Consultar notas repetidas](#phrase-visits) · Localice cada aparición de las notas de una voz en la reproducción mediante los identificadores de nota y de visita. 0.18.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -141,6 +147,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[跟踪多小节休止符](#rest-playhead) · 根据演奏 Tick 确定当前位于已保存的多小节休止符中的第几小节。 0.22.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [定位正在演奏的音符](#playhead) · 按播放位置查找指定声部的音符所在的小节、谱表和延音线连接的当前音符。 [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -1094,3 +1102,42 @@ assert locate(7680) == []
 STALE_SOURCE, UNKNOWN_VOICE and INVALID_PERFORMANCE_TICKS reject invalid requests.
 PLAYBACK_MISMATCH, MISSING_WRITTEN_NOTE or AMBIGUOUS_WRITTEN_NOTE prevent an uncertain highlight.
 SDK errors for unsupported scores, plans and budgets propagate. See [tests](check_note_entry.py).
+
+<a id="rest-playhead"></a>
+## Follow a multi-measure rest · 0.22.0-rc.1
+
+`multi_rests.inspect_rest_playhead(source: bytes, *, origin_tick: int, plan_id: str, performance_tick: int) -> dict | None`
+
+Standalone Python reader. Use the first written bar's Source Tick as origin_tick. Performance Tick
+starts at zero and follows a named orderedFinite plan with fixed realization, consecutive ordinals
+from zero and empty visit parts. Each visit uses one sourceRange. End ticks are exclusive.
+The result carries visitId, performanceTick, sourceTick, measureId, tickInMeasure, measureIds,
+measureCount and one-based measureNumberInRest. None means outside a saved group or beyond the plan.
+Unsaved candidates never become display groups. No edit, migration or SDK installation is needed.
+Use [inspect_playhead](#playhead) for sounding note fragments.
+
+弱起の後の2小節休みは、反復で再び1小節目から数えます。元の小節と休符は変わりません。
+The two-bar rest after the pickup starts counting again on the repeat. Written bars and rests stay intact.
+
+~~~text
+Performance Tick   Visit     Source Tick    Measure    Position
+ 480               visit:0       480        bar:1       1 / 2
+2400               visit:0      2400        bar:2       2 / 2
+7200               visit:1       480        bar:1       1 / 2
+9120               visit:1      2400        bar:2       2 / 2
+~~~
+
+~~~python
+from pathlib import Path
+from multi_rests import inspect_rest_playhead
+score = Path("preview.ostf").read_bytes()
+def locate(t):
+    return inspect_rest_playhead(score, origin_tick=0, plan_id="notation-repeat", performance_tick=t)
+assert [locate(t)["measureNumberInRest"] for t in (480, 2400, 7200, 9120)] == [1, 2, 1, 2]
+assert locate(7200)["sourceTick"] == 480
+assert locate(16800) is None
+~~~
+
+Invalid ticks raise INVALID_INTEGER. An absent or ambiguous plan raises UNKNOWN_PLAN.
+UNSUPPORTED_PLAN, UNSUPPORTED_VISIT and VISIT_OUT_OF_RANGE reject unsupported routing or
+invalid spans, even in later visits. Existing inspect_rests validation applies. See [tests](check.py).

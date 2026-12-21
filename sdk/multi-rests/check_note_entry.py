@@ -722,6 +722,17 @@ def check():
         rejected("INVALID_PERFORMANCE_TICKS", lambda: cursor(bad))
     rejected("STALE_SOURCE", lambda: inspect_playhead(moved_loop.after, read(marked_loop),
              voice_id="voice", plan_id="notation-repeat", performance_tick=5760, max_checks=100000))
+    crossed_score = sdk.stage_piano_score(6, [sdk.CoreNotePlacement("cross", 1440, 2400, 64)],
+                                          [sdk.CoreNotePlacement("bass", 1440, 1920, 48)], ["cross"]).copy_bytes()
+    crossed_loop = sdk.stage_notation_repeats(crossed_score, [(0, 2, 2)]).copy_bytes()
+    for offset in (0, 3840):
+        for tick, fragment in [(1440, 0), (1920, 1)]:
+            hit, = cursor(offset + tick, data=crossed_loop)
+            assert (hit["voiceId"], hit["staffId"], hit["eventId"], hit["sourceTick"]) == (
+                "voice", "bass", f"event:cross:{fragment}", tick)
+        assert [h["noteId"] for h in cursor(offset + 1440, "lower-voice", crossed_loop)] == ["bass"]
+        assert cursor(offset + 1920, "lower-voice", crossed_loop) == []
+    print("Cross-staff playhead: upper voice on bass staff and lower release passed on both visits.")
     print("Playhead: both visits, tied chord, barline, bass release, silence and transpose passed.")
     print("Phrase visits: marked tied chord, two passes, window overlap, bass and inverse passed.")
     print("Phrase transpose: both voices, tied written pitches, marks, range limits and inverse passed.")

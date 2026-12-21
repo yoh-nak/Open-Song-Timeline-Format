@@ -6,7 +6,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-from multi_rests import CODE, LEGACY, LOSS, inspect_rests, compare_display, compare_musicxml
+from multi_rests import CODE, LEGACY, LOSS, inspect_rests, inspect_rest_playhead, compare_display, compare_musicxml
 
 HERE = Path(__file__).resolve().parent
 BASE = (HERE / "acceptance.ostf").read_bytes()
@@ -233,6 +233,34 @@ def check():
     cli = [sys.executable, str(HERE / "multi_rests.py"), "--origin-tick", "0"]
     assert json.loads(subprocess.check_output(cli, input=BASE)) == src
     assert subprocess.run(cli, input=b"{}", capture_output=True).returncode == 2
+    def locate(tick, data=PREVIEW):
+        return inspect_rest_playhead(data, origin_tick=0, plan_id="notation-repeat", performance_tick=tick)
+
+    assert locate(479) is None and locate(480, BASE) is None
+    for first, visit in [(480, "visit:0"), (7200, "visit:1")]:
+        for delta in (0, 1919, 1920, 3839):
+            index = delta // 1920 + 1
+            assert locate(first + delta) == dict(
+                visitId=visit, performanceTick=first + delta, sourceTick=480 + delta,
+                measureId=f"bar:{index}", tickInMeasure=delta % 1920,
+                measureNumberInRest=index, measureCount=2, measureIds=["bar:1", "bar:2"])
+        assert locate(first + 3840)["measureId"] == "bar:3"
+        assert locate(first + 5280)["measureNumberInRest"] == 2
+    assert locate(7199)["tickInMeasure"] == 1439
+    assert locate(16800) is None and locate(22560) is None
+    assert locate(22559)["measureNumberInRest"] == 3
+    for change, reason in [({"parts": [{}]}, "UNSUPPORTED_VISIT"),
+                           ({"id": "visit:0"}, "UNSUPPORTED_VISIT"),
+                           ({"sourceRange": {"start": 480, "duration": 20000}}, "VISIT_OUT_OF_RANGE")]:
+        broken = json.loads(PREVIEW)
+        broken["performancePlans"][0]["visits"][1].update(change)
+        try:
+            locate(480, pack(broken))
+        except ValueError as exc:
+            assert str(exc) == reason
+        else:
+            raise AssertionError("Invalid later visit accepted")
+    print("Rest playhead: pickup, meter change, repeat restart, three-bar rest and release passed.")
     print("11 measures, 22 events, 4 groups, 2 visits, source attack 10080, played attack 16800")
     print("OSTF and MusicXML round trips passed. Four missing groups and symbol style loss diagnosed.")
 
