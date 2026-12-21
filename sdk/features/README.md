@@ -44,7 +44,7 @@ Implemented means the named operation exists. Preview interfaces can change. Exp
 | Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
 | WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
 | singing-host/1 | Experimental | Offline voice routes require trusted engines and Python. Local source kit rebuilt after extraction. No release. |
-| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. [Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · Windows x64, Python 3.12.14 offline, 26 passages from 13 mono piano recordings at 44.1 kHz. No DAW verification or automatic edits. |
+| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. Windows x64, Python 3.12.14 offline, 44.1 kHz mono. No DAW verification or automatic edits. [Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · 26 piano excerpts from 13 recordings. [Instrument timing](../../examples/sdk/audio-analysis/instruments.md) · Four solo instruments, 8 recordings, 16 excerpts. |
 | instrument-stems / AAX | Unsupported | No qualified instrument-stems method. AAX is outside the Tools adapter scope. |
 
 <a id="dsp"></a>

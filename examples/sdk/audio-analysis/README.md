@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Instrument timing / 楽器別の発音時刻 / Tiempo por instrumento / 分乐器起音时间](instruments.md)
+
 [Pre-onset level / 発音直前の音量 / Nivel previo / 起音前电平](prelevel.md)
 
 [Onset shift audit / 発音時刻の補正検証 / Ajuste de ataques / 起音偏移核对](shift.md)

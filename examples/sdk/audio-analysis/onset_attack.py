@@ -63,16 +63,16 @@ def positions(events, stop):
     return points
 
 
-def fixed(rows):
+def fixed(rows, *, methods=METHODS):
     """Freeze original 50 ms pairs, retaining errors beyond the matching tolerance."""
-    errors = {name: [] for name in METHODS}
+    errors = {name: [] for name in methods}
     for row in rows:
-        methods = row["methods"]
-        base = methods["guarded"]
+        results = row["methods"]
+        base = results["guarded"]
         indices = {f:i for i,f in enumerate(base["detected"])}
         for ref,frame in base["scores"][1]["pairs"]:
-            for name in METHODS:
-                errors[name].append(methods[name]["detected"][indices[frame]]-ref)
+            for name in errors:
+                errors[name].append(results[name]["detected"][indices[frame]]-ref)
     result = {}
     for name, residuals in errors.items():
         delta = [abs(x)-abs(y) for x,y in zip(residuals,errors["guarded"])]
