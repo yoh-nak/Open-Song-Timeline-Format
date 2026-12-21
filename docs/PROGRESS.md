@@ -1,4 +1,9 @@
 # 開発引き継ぎ記録
+
+### 2026-12-21 · develop · 63f7d7523 · 4人の持続母音でピッチ編集を再検証
+
+[試聴と測定](../tools/pitch_vocal_audition.md#ja) Windows Python 3.12.14 と Node 24.22.3 で12件のWAVと記録が一致。新旧各3試験合格、旧識別子を維持。模擬回答24件を再照合し、一時回答867バイトを削除。実ブラウザー、聴感、実DAWは未確認。f2上げの終了境界付近で最大隣接差800→816、m1下げで最大絶対誤差2.6889セント。次はこの2箇所を優先して試聴後、`python tools/pitch_vocal_audition.py artifacts/pitch-listen-v1 --check <回答JSON>` で照合。
+
 ### 2026-12-21 · develop · e5d65115a · 高音域の /mi/
 
 [比較手順と測定表](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python。2設定×11音高。スペイン語部分を1オクターブ上げた二声で主旋律 /m/ 前半と /i/ のRMS差10.60→7.62 dB。下声・母音・状態不変、4分割と二声ミックス一致。全体と抜粋各2組未聴。C容量不足で音声はE。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_upper_mi.py NEW_DIR` で続く /ɾ/ と母音の音量を測る。

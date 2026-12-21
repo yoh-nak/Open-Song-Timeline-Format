@@ -1,4 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
+
+2026-12-21 · 63f7d7523 · [Four vocal takes](../tools/pitch_vocal_audition.md#en) · Internal Windows x64 Python/Node evidence for pitch-render-v1. Twelve exact reopens, 32 audition clips, no listener or DAW acceptance. [4人の持続母音](../tools/pitch_vocal_audition.md#ja) で固定移調と境界を測定。既存の処理図とSDK、ABIに変更なし。
+
 2026-12-21 · e5d65115a · [Upper /mi/](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference example. Requires --smooth-pickup-mi. Separate engine identity, no default, protocol, checkpoint layout or SDK API change.
 
 

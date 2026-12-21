@@ -1,4 +1,12 @@
 {
+  "pitchVocalAudition": {
+    "branch": "develop",
+    "verifiedCommit": "63f7d75233b1d66f8079826ec56054a64aba6d87",
+    "scope": "Internal tools/pitch_vocal_audition.py, pitch-ratings/1. No changes to SDK, ABI, published rc.8 or normative text.",
+    "results": "tools/pitch_vocal_results.json",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four sustained vowels, 12 identical WAV and receipt reopens. All exterior samples and frame counts unchanged. Both suites passed 3 tests each. Prior session digest unchanged. Mock DOM saved 24 synthetic ratings and --check verified them. No real browser, human ratings, DAW or C ABI test in this run.",
+    "next": "After listening, python tools/pitch_vocal_audition.py artifacts/pitch-listen-v1 --check <downloaded-pitch-ratings.json>"
+  },
   "onsetBurst": {
     "branch": "develop",
     "verifiedSource": "405a19274fa6f10646ba2af3e12c197cafd78790",
