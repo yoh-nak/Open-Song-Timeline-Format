@@ -1,0 +1,38 @@
+{
+  "unit": "multi-rests",
+  "version": "0.18.0-rc.1",
+  "sourceCommit": "2321deee3a3c35de3f0469b0bc84d674ee80ca3c",
+  "file": "multi-rests-0.18.0-rc.1-2321deee3a3c.zip",
+  "sha256": "7948f35b14a2e6fc6e23b3f4c06ad057df635c3fe9ac12b42eb3ba706d92f8c9",
+  "byteLength": 61227,
+  "status": "verified-local",
+  "channel": "preview",
+  "freeBytesBeforeStage": 1929216,
+  "sdkWheelSha256": "e1115b858c0007755f17324243be993e3f0c832fa69a4dfaf9812c4bfdae08ea",
+  "architecture": "AMD64",
+  "reproducible": true,
+  "hostVersion": "CPython 3.12.14",
+  "commands": [
+    "python -ESB check.py",
+    "python -ESB check_edits.py",
+    "README Python snippets",
+    "check_note_entry.py with published SDK 1.1.27 wheel"
+  ],
+  "independent": "Standalone tick reveal uses only local modules and standard library. Phrase, note and chord copying and movement, chord member addition, phrase visit inspection, phrase transposition, phrase stretching, phrase and selection deletion, transposition and revoicing, note entry, change and deletion are a separate SDK 1.1.27 reference example, no SDK exports or ABI checks.",
+  "scope": "D6-113, one part, no DAW or renderer",
+  "preflight": {
+    "outputFree": 1937408,
+    "tempFree": 1937408,
+    "estimateEach": 2097152
+  },
+  "members": 14,
+  "os": "10.0.22621",
+  "python": "3.12.14",
+  "checks": "11 measures, 22 events, 4 groups, 2 visits, source attack 10080, played attack 16800\nOSTF and MusicXML round trips passed. Four missing groups and symbol style loss diagnosed.\nSelection, resize, split, merge, clear, regroup, exact undo/redo and CLI checks passed.\nPhrase visits: marked tied chord, two passes, window overlap, bass and inverse passed.\nPhrase transpose: both voices, tied written pitches, marks, range limits and inverse passed.\nPhrase stretch: exact expansion, compression, fixed origin, six ties, regroup and undo passed.\nPhrase delete: four ties, preserved bass, half-open range, regroup and exact restoration passed.\nPhrase move: overlap, stable IDs, four ties, second voice, regroup, inverse and undo passed.\nPhrase copy: relative timing, fresh IDs, independent ties, silent gaps and exact undo passed.\nCopy: original retained, fresh IDs, tied triad, marks, staff, repeat visits and undo passed.\nMove: tied triad, lower voice, repeat visits, rest boundaries, exact regroup and undo passed.\nRevoice: pitch boundaries, crossings, swaps, stable ties, marks, repeated attacks and undo passed.\nSelection transpose: simultaneous pitches, ties, marks, repeats, collision and undo passed.\nChord deletion: chained entry, surviving ties and dynamic, repeats, regroup and undo passed.\nAdd: tied pair, marked note, repeated chord, eight attacks, 16 ties and exact inverse passed.\nChord: three ties, second voice unchanged, exact regroup and undo. Repeat endpoints passed.\nChange: resize, repitch, tie, regroup, protected boundaries and undo passed.\nDelete: tied and repeated notes, chords, two voices, protected dynamics and exact undo passed.\nSDK 1.1.27 entry and undo passed. Repeat attacks [480, 7200] tied note leaves groups ((1, 4), (6, 8))\n",
+  "host": "CLI only, no DAW",
+  "reclaimedBytes": 0,
+  "approval": "pending, no tag or publication",
+  "reproduce": "python tools/release_units.py multi-rests 0.18.0-rc.1 --commit 2321deee3a3c35de3f0469b0bc84d674ee80ca3c",
+  "additionalChecks": "Byte-identical builds, internal checksums, member comparison with Git, README links and snippets, separate wheel-only SDK example.",
+  "cleanup": "artifacts/musicxml-final-doc-check-{a2e97d161dfe4c6b9a8b7883ed632754,52910879de6d4fd5bd25405cca438a44}/reference-* duplicate WAV test outputs matching retained exports, 30 files, 3457320 logical bytes to 0."
+}

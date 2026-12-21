@@ -26093,6 +26093,8 @@
     ],
     "limits": "Windows x64 CPython 3.12.14. One voice, explicit finite plan. No DAW or renderer. No publication.",
     "cleanup": "artifacts/release-units/multi-rests-0.13 through 0.17 temporary verification extractions only, 70 files matching retained ZIPs, 1003641 logical bytes to 0.",
-    "next": "python tools/release_units.py multi-rests 0.18.0-rc.1"
+    "verifiedCommit": "2321deee3a3c35de3f0469b0bc84d674ee80ca3c",
+    "receipt": "docs/releases/receipts/multi-rests-v0.18.0-rc.1.json",
+    "next": "Await separate approval before publication"
   }
 }
