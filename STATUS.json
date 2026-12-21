@@ -1,4 +1,13 @@
 {
+  "singingShortRegisters": {
+    "branch": "develop",
+    "verifiedSource": "2313da68e7c4e6e31165d355d6d8939a24b59a1c",
+    "scope": "examples/sdk/offline-singing/register_si.py, swap_si.py, cross_s.py, check_register_si.py, register-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 16 short Spanish si gates. Stem boundary RMS 202-432 to 663-1321. Center pitch error up to 0.42 cents, unchanged. High notes still weak. Both backing resumes at 100800 matched full.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-register-si-example.zip SHA-256 450dc9e115643123589b2c3fd963726f81a02d75040fc21e460e04211352f670",
+    "next": "Compare high vowel levels against nearby context without flattening dynamics."
+  },
   "singingSwappedDuet": {
     "branch": "develop",
     "verifiedSource": "78e6eb2261ebac7e6b79b2bfed26c0606dd89a11",
