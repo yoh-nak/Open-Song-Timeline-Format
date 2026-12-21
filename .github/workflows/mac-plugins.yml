@@ -7,6 +7,7 @@ on:
       - 'sdk/cpp/tests/**'
       - 'sdk/cpp/include/ostf/tools_vst3_draft.hpp'
       - 'sdk/portable-dsp/**'
+      - 'examples/sdk/tools-editing/check_mac_checkpoints.py'
   workflow_dispatch:
 
 permissions:
@@ -53,6 +54,12 @@ jobs:
           done
       - name: Discover, edit, undo and restore in a new process
         run: ctest --test-dir "$RUNNER_TEMP/mac-plugins/test" -R '^mac_plugins$' --no-tests=error -V
+      - name: Save and replay VST3 pair and VST3 plus CLAP with per-device OSTFP checks
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          python3 examples/sdk/tools-editing/check_mac_checkpoints.py \
+            "$RUNNER_TEMP/mac-plugins/test" "$RUNNER_TEMP/mac-checkpoints" "$GITHUB_SHA"
       - name: Exercise Intel slices when translation is available
         run: |
           if arch -x86_64 /usr/bin/true; then

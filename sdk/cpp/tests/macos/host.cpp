@@ -12,6 +12,48 @@ using namespace Steinberg;
 namespace draft = ostf::tools::vst3_draft;
 using ostf::fixture::StateStream;
 
+std::string captureState(Vst::IComponent& device) {
+    StateStream stream({}, true);
+    if (device.getState(&stream) != kResultOk || stream.writeFailed()) return {};
+    return stream.bytes();
+}
+
+// Keep both processors active in the same address space, including during Undo.
+bool isolatedPair(IPluginFactory& factory, const TUID cid, Vst::IComponent& lead) {
+    using namespace parameter_probe;
+    void* raw = nullptr;
+    if (factory.createInstance(cid, INLINE_UID_OF(Vst::IComponent), &raw) != kResultOk || !raw) return false;
+    std::unique_ptr<Vst::IComponent, Release> backing(static_cast<Vst::IComponent*>(raw));
+    if (backing.get() == &lead || backing->initialize(nullptr) != kResultOk) return false;
+    const auto initial = captureState(lead);
+    const auto error = withGain(lead, [&](auto& a, const auto& pa, GainBlock& left) {
+        return withGain(*backing, [&](auto& b, const auto& pb, GainBlock& right) -> const char* {
+            const auto update = [](auto& control, auto id, GainBlock& block, double gain) {
+                SingleChange change(id, gain);
+                return control.setParamNormalized(id, gain) == kResultOk && block.matches(&change, gain);
+            };
+            const auto both = [&](double x, double y) {
+                return a.getParamNormalized(pa.id) == x && b.getParamNormalized(pb.id) == y &&
+                       left.matches(nullptr, x) && right.matches(nullptr, y);
+            };
+            if (initial.empty() || initial != captureState(*backing) || !both(.35, .35))
+                return "initial pair differs";
+            if (!update(a, pa.id, left, .25) || !both(.25, .35) || captureState(*backing) != initial)
+                return "lead edit crossed instances";
+            const auto edited = captureState(lead);
+            if (edited.empty() || edited == initial || !update(b, pb.id, right, .75) ||
+                !both(.25, .75) || captureState(lead) != edited) return "backing edit crossed instances";
+            if (!update(b, pb.id, right, .35) || !both(.25, .35) || captureState(lead) != edited ||
+                captureState(*backing) != initial || !update(a, pa.id, left, .35) ||
+                !both(.35, .35) || captureState(lead) != initial || captureState(*backing) != initial)
+                return "pair Undo mismatch";
+            return nullptr;
+        });
+    });
+    if (error) std::cerr << error << '\n';
+    return backing->terminate() == kResultOk && !error;
+}
+
 bool probe(IPluginFactory& factory, bool instrument) {
     const auto count = factory.countClasses();
     if (count != (instrument ? 1 : 2)) return false;
@@ -47,11 +89,12 @@ bool probe(IPluginFactory& factory, bool instrument) {
                      notes->getNoteExpressionValueByString(0, 0, Vst::kTuningTypeID, u"12x", value) == kInvalidArgument;
             } else {
                 ++gains;
-                const auto capture = [&] {
-                    StateStream stream({}, true);
-                    if (c->getState(&stream) != kResultOk || stream.writeFailed()) return std::string{};
-                    return stream.bytes();
-                };
+                if (!isolatedPair(factory, info.cid, *c)) {
+                    c->terminate();
+                    return false;
+                }
+                std::cerr << "Same-process VST3 pair: isolated controller, PCM and state after edits and Undo\n";
+                const auto capture = [&] { return captureState(*c); };
                 const auto restore = [&](Vst::IEditController& controller, const std::string& state) {
                     StateStream stream(state);
                     return c->setState(&stream) == kResultOk &&
@@ -71,7 +114,10 @@ bool probe(IPluginFactory& factory, bool instrument) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 2 && !(argc == 3 && std::strcmp(argv[2], "--instrument") == 0)) return 1;
+    const bool instrument = argc == 3 && std::strcmp(argv[2], "--instrument") == 0;
+    const bool parameterSession = argc == 4 && std::strcmp(argv[2], "--fixture") == 0 &&
+                                  std::strcmp(argv[3], "--parameter-session") == 0;
+    if (argc != 2 && !instrument && !parameterSession) return 1;
     auto url = CFURLCreateFromFileSystemRepresentation(nullptr, reinterpret_cast<const UInt8*>(argv[1]),
                                                       std::strlen(argv[1]), true);
     if (!url) return 2;
@@ -86,7 +132,7 @@ int main(int argc, char** argv) {
         auto get = reinterpret_cast<Factory>(CFBundleGetFunctionPointerForName(bundle, CFSTR("GetPluginFactory")));
         if (enter && leave && get && enter(bundle)) {
             if (auto factory = get()) {
-                ok = probe(*factory, argc == 3);
+                ok = probe(*factory, instrument);
                 factory->release();
             }
             ok = leave() && ok;
