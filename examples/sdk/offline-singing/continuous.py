@@ -4281,7 +4281,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
         mid_gain = 0.
         track_mid = False
         step_balance = False
-        if (caps.get("midVowelBalance") and symbol in ("e","o") and symbol in vowels
+        if (caps.get("midVowelBalance") and symbol in vowels
+                and (symbol in ("e","o") or (symbol=="ɛ" and caps.get("openMidBalance")))
                 and event.get("namespace") is None
                 and start == note["startFrame"] and stop == note["endFrame"]):
             if curve is None:
@@ -7890,6 +7891,8 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--open-mid-balance", action="store_true",
+                        help="use the singer's native /ɛ/ resonances for mid-vowel balance")
     parser.add_argument("--mid-vowel-step", action="store_true",
                         help="ease sudden level changes at stepped /e/ and /o/ pitch points")
     parser.add_argument("--mid-vowel-curve", action="store_true",
@@ -8135,6 +8138,8 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry_level and not args.rest_entry:
         parser.error("--rest-entry-level requires --rest-entry")
+    if args.open_mid_balance and not args.mid_vowel_balance:
+        parser.error("--open-mid-balance requires --mid-vowel-balance")
     if args.mid_vowel_step and not args.mid_vowel_curve:
         parser.error("--mid-vowel-step requires --mid-vowel-curve")
     if args.mid_vowel_curve and not args.mid_vowel_balance:
@@ -8877,6 +8882,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.open_mid_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openmidbalance/1",
+                    openMidBalance=True)
     if args.mid_vowel_step:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelstep/1",
                     midVowelStep=True)
