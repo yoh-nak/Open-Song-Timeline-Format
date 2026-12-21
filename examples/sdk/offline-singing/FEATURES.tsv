@@ -209,3 +209,4 @@ offline-singing/0.2 vowel dynamics	Reference example	dynamics_s.py CLI, no SDK e
 offline-singing/0.2 staggered vowel focus	Reference example	focus_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	75 ms overlap, 2 velocities, full PCM match	check_focus_s.py
 offline-singing/0.2 level-aware vowel focus	Reference example	weighted_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 offsets, 3 faders, 48 mixes, full PCM match	check_weighted_s.py
 offline-singing/0.2 connected syllables	Reference example	joined_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	24 mixes, 12 rest controls, full PCM match	check_joined_s.py
+offline-singing/0.2 three syllables	Reference example	chain_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	24 mixes, 12 corrected transitions, full PCM match	check_chain_s.py

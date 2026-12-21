@@ -1,4 +1,13 @@
 {
+  "singingChainSupport": {
+    "branch": "develop",
+    "verifiedSource": "c5375d3f6e659515cb08746fab94cc1a2d0ae86d",
+    "scope": "examples/sdk/offline-singing/chain_s.py, joined_s.py, check_chain_s.py, chain-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM. Of 24 mixes, 16 unchanged. 12 of 18 connected transitions corrected. Mix RMS loss vs per-syllable processing fell from 3.175-5.392 to 3.000 dB. Isolated lead over backing 26.392-34.375 dB in 4-10 kHz. Silence, gain cap and s16 peak probes passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-chain-s-example.zip SHA-256 019baaa754bb212fc0333a91b6fabd164a9e163413633145e5b5a6fdc57b8644",
+    "next": "Measure vowel-to-consonant edges and shorter consonants with changing note stress."
+  },
   "singingConnectedAttenuation": {
     "branch": "develop",
     "verifiedSource": "8b8399c7581bd516a2bfd73a29a602510e6bcac6",
