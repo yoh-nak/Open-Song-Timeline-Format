@@ -27,11 +27,15 @@ plan.json + parent.json + trusted SHA-256 of plan.json
 
 ## ja
 
+[結合](cache-velocity.md#ja)
+
 先に[全体の受信例](receive-velocity.md#ja)で transfer と $pin を作ります。送信側は全体の保存音声を照合し、開始位置と終了位置を絶対フレームで指定して区間を書き出します。受信側には該当区間の素材だけを渡します。replay ではスコアと全体の発音時刻を保持し、強弱の変化を元の音符の途中から計算します。開始位置は plan.json の pcm.startFrame にあります。WAV の先頭をこの位置に配置します。区間端にはフェードを加えません。
 
 2通りの歌手配置と2経路で各19区間を逆順に受信しました。1フレームの区間と余韻を含め、時刻順に連結したPCMが全体と一致しました。範囲外、空区間、経路や親計画の不一致を拒否します。同一Windows環境での強弱の再現例です。歌声の再合成、聴感、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Cache](cache-velocity.md#en)
 
 Create transfer and $pin with the [full example](receive-velocity.md#en). The sender verifies the full stored audio and exports an absolute frame range. Only the requested audio travels. Replay retains the score and original gate times so the envelope continues mid-note. Place WAV sample zero at pcm.startFrame from plan.json. No edge fades are added.
 
@@ -39,11 +43,15 @@ Two voice assignments and two modes each received 19 ranges in reverse order. Or
 
 ## es
 
+[Caché](cache-velocity.md#es)
+
 Cree transfer y $pin con el [ejemplo completo](receive-velocity.md#es). El emisor verifica el audio guardado y exporta un intervalo de cuadros absolutos. Solo se envía el audio solicitado. Replay conserva la canción y los tiempos originales para continuar la envolvente dentro de la nota. Coloque la primera muestra WAV en pcm.startFrame de plan.json. No se añaden fundidos.
 
 Se recibieron 19 intervalos en orden inverso por cada combinación de dos repartos y dos modos. El PCM ordenado, incluidos cuadros individuales y la cola, coincidió con el total. Se rechazaron intervalos vacíos o fuera de rango, modos incorrectos y planes originales distintos. Solo se reprodujo la ganancia en un equipo Windows. Sin evaluar nueva síntesis, escucha, DAW ni tiempo real.
 
 ## zh
+
+[缓存](cache-velocity.md#zh)
 
 先按[完整接收示例](receive-velocity.md#zh)生成 transfer 和 $pin。发送端验证完整保存音频并按绝对帧导出区间。仅传输所需区间的音频。replay 保留歌曲和原始发音时刻，从音符中间继续计算力度包络。将 WAV 首个采样放在 plan.json 的 pcm.startFrame 处。区间边缘不加淡入淡出。
 
