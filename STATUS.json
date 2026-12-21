@@ -22,10 +22,12 @@
       "check_edits.py",
       "check.py"
     ],
-    "limits": "Windows x64 CPython 3.12.14. Integer semitones, one part and voice per edit. No DAW or renderer. No publication.",
+    "limits": "Windows x64 CPython 3.12.14. Integer semitones, one part and voice per edit. No DAW or renderer.",
     "verifiedCommit": "256a91f04b54f9665c5f4047009884a8aa2561a7",
     "receipt": "docs/releases/receipts/multi-rests-v0.17.0-rc.1.json",
-    "next": "Await separate approval before publication"
+    "publicPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1",
+    "verification": "Public ZIP matched all candidate checks. Separate local repeat probe, +2 semitones at [480,960), preserved played ticks 480 and 7200. Inverse restored the original bytes.",
+    "next": "Extend repeat checks to a marked chord across both visits in sdk/multi-rests/check_note_entry.py"
   },
   "portableDspDualAutomation": {
     "branch": "codex/portable-dsp-effects",

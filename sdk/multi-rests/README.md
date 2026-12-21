@@ -7,7 +7,7 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[フレーズの移調](#transpose-phrase) · 指定した声部の和音と後続音を半音単位でまとめて移調します。タイ、強弱記号、他声部と調号を保ちます。 0.17.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+[フレーズの移調](#transpose-phrase) · 指定した声部の和音と後続音を半音単位でまとめて移調します。タイ、強弱記号、他声部と調号を保ちます。 [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公開プレビュー。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [フレーズの伸縮](#stretch-phrase) · 選択範囲の始点を固定し、音の長さと間隔を同じ比率で伸縮します。整数 Tick に収まらない場合は変更しません。 0.16.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -48,7 +48,7 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Transpose a phrase](#transpose-phrase) · Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. 0.17.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+[Transpose a phrase](#transpose-phrase) · Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Stretch a phrase](#stretch-phrase) · Scale durations and spacing around the fixed selection start. Reject fractional ticks. 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -89,7 +89,7 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Transportar una frase](#transpose-phrase) · Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. 0.17.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+[Transportar una frase](#transpose-phrase) · Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Estirar o comprimir una frase](#stretch-phrase) · Ajuste las duraciones y los intervalos de tiempo sin mover el inicio de la selección. Se rechazan los ticks fraccionarios. 0.16.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -130,7 +130,7 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[乐句移调](#transpose-phrase) · 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 0.17.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+[乐句移调](#transpose-phrase) · 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [伸缩乐句](#stretch-phrase) · 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
