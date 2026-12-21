@@ -109,14 +109,14 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 <a id="integration"></a>
 ## 7. Integración y verificación
 
-Cada celda indica una ruta observada o su prueba. Un anfitrión de referencia solo acredita esa conexión. La integración con Studio está sin confirmar en todas las filas. Se requieren versión, pasos y resultado observado.
+[Integración de Studio por operación](../../docs/STUDIO_INTEGRATION.es.md) · La columna Studio enlaza con el análisis de main y el desarrollo local. Cada prueba de anfitrión solo acredita esa conexión.
 
 | Tarea | Prueba aislada | ABI de C | Aplicación o anfitrión | Studio |
 |---|---|---|---|---|
-| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | — |
-| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Comparación con MIDI exportado por un editor | — |
-| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | — |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) | — |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | — |
-| Canto | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | — |
-| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | — |
+| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [SDK](../../docs/STUDIO_INTEGRATION.es.md#ostfp) |
+| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Comparación con MIDI exportado por un editor | [Propio y SDK (des.)](../../docs/STUDIO_INTEGRATION.es.md#musicxml) |
+| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [SDK sin conexión (des.)](../../docs/STUDIO_INTEGRATION.es.md#dsp) |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) | [Propio](../../docs/STUDIO_INTEGRATION.es.md#pitch) |
+| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | [Sin confirmar](../../docs/STUDIO_INTEGRATION.es.md#separation) |
+| Canto | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Propio](../../docs/STUDIO_INTEGRATION.es.md#singing) |
+| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3](../../docs/STUDIO_INTEGRATION.es.md#tools) |

@@ -1,0 +1,112 @@
+# Integración del SDK en OSTF Studio
+
+[![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
+
+[Catálogo del SDK](../sdk/features/README.es.md#integration)
+
+21-12-2026 · Informe de aplicación basado en código y pruebas existentes. No define requisitos de conformidad ni de publicación de OSTF. Texto con asistencia automática.
+
+| Studio | SDK conectado | Parcial | Propio de Studio | Sin confirmar |
+|---|---:|---:|---:|---:|
+| main | 8 | 0 | 7 | 19 |
+| Desarrollo local | 21 | 1 | 7 | 5 |
+
+- [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
+- Desarrollo local · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
+
+Las columnas comparan las mismas 34 operaciones. Los enlaces públicos corresponden a main. Los archivos y líneas locales identifican una revisión sin publicar. No implican disponibilidad en paquetes.
+
+## Criterios de evaluación
+
+- **SDK conectado**　La aplicación usa el SDK o el contrato común de Tools en esta operación.
+- **Parcial**　Solo se conecta la etapa indicada. Verifica por separado el resto.
+- **Propio de Studio**　Studio dispone de una implementación propia. La similitud no acredita una llamada al SDK.
+- **Sin confirmar**　Falta evidencia directa. No se descarta compatibilidad.
+
+Hay pruebas previas en Windows x64 de WAV con cadena lateral y copias MusicXML. No se repitieron pruebas de aplicación o hardware. Registra compilación, SDK, sistema, entrada, acción y resultado observado.
+
+[OSTFP](#ostfp) · [MIDI y partituras](#score) · [MusicXML](#musicxml) · [Portable DSP](#dsp) · [Edición de tono](#pitch) · [HPSS / pitch-comb](#separation) · [Canto](#singing) · [OSTF Tools](#tools)
+
+<a id="ostfp"></a>
+## OSTFP
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Abrir partitura o paquete y consultar versiones y resumen | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · DEV `README.md:42` |
+| Extraer los bytes originales de la partitura | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L9) · DEV `README.md:43` |
+| Extraer un WAV incluido según el manifiesto | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L11) · DEV `README.md:46` |
+| Verificar un recurso local elegido sin acceder a su URI | Sin confirmar | SDK conectado | DEV `README.md:5` |
+| Consultar manifiestos rechazados sin abrir el proyecto | Sin confirmar | SDK conectado | DEV `HANDOFF.md:13` |
+| Guardar una alternativa WAV verificada | Sin confirmar | SDK conectado | DEV `HANDOFF.md:19` |
+| Evaluar la restauración del dispositivo y el preajuste. Aplicación y reproducción sin verificar | Sin confirmar | Parcial | DEV `SDK_REPLACEMENT_AUDIT.md:10` |
+| Recuperar un punto de control de un proyecto candidato | Sin confirmar | SDK conectado | DEV `README.md:39` |
+| Intercambiar elementos mediante archivos, sin transporte de red | Sin confirmar | SDK conectado | DEV `README.md:25` |
+
+<a id="score"></a>
+## MIDI y partituras
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Consultar clips, notas y posiciones en fotogramas | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L13) · DEV `README.md:56` |
+| Expandir Lite y revisar la conversión desde Core | Sin confirmar | SDK conectado | DEV `README.md:29` |
+| Consultar el estado MIDI al iniciar una visita. Saltos arbitrarios sin verificar | Sin confirmar | SDK conectado | DEV `README.md:35` |
+| Revisar tomas y clips elegidos | Sin confirmar | SDK conectado | DEV `README.md:31` |
+| Crear una copia de frase con clips seleccionados | Sin confirmar | SDK conectado | DEV `HANDOFF.md:71` |
+
+<a id="musicxml"></a>
+## MusicXML
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Importar notación con el lector de Studio | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L13) · DEV `MusicXmlImport.cpp:13` |
+| Preparar el tempo inicial en una copia de Core 6.0 | Sin confirmar | SDK conectado | DEV `sdk_writer.py:703` |
+| Preparar repeticiones con un mapa de compases en Core 6.0 u OSTFP 2.0 | Sin confirmar | SDK conectado | DEV `HANDOFF.md:83` |
+
+<a id="dsp"></a>
+## Portable DSP
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Renderizar un grafo en serie a WAV sin conexión con Python | Sin confirmar | SDK conectado | DEV `sdk_writer.py:361` |
+| Comprimir sin conexión con otro WAV como detector | Sin confirmar | SDK conectado | DEV `HANDOFF.md:53` |
+| Procesar efectos y medidores en tiempo real en Studio | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · DEV `README.md:64` |
+| Reverberación en vivo. Los planes Room y Plate del SDK usan otra ruta | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · DEV `SDK_REPLACEMENT_AUDIT.md:12` |
+| Procesar bloques mediante la ABI de C de Portable DSP | Sin confirmar | Sin confirmar | Referencia · DEV `SDK_REPLACEMENT_AUDIT.md:52` |
+
+<a id="pitch"></a>
+## Edición de tono
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Cambiar tono con AudioPitchWarp. offline-pitch-v1 sin confirmar | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
+| Analizar el tono con el detector de Studio | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` |
+
+<a id="separation"></a>
+## HPSS / pitch-comb
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Separar instrumentos con StemSeparator de Studio | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/StemSeparator.cpp#L6) · DEV `StemSeparator.cpp:6` |
+| Separar componentes armónicos y percusivos con HPSS | Sin confirmar | Sin confirmar | Referencia · DEV `SDK_REPLACEMENT_AUDIT.md:15` |
+| Extraer un tono guiado con pitch-comb | Sin confirmar | Sin confirmar | Referencia · DEV `LocalStemAnalysis.h:8` |
+
+<a id="singing"></a>
+## Canto
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Sintetizar canto con Singer de Studio | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
+| Invocar el ejemplo IPA o un proceso externo de canto del SDK | Sin confirmar | Sin confirmar | Referencia · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
+
+<a id="tools"></a>
+## OSTF Tools
+
+| Operación | main | Desarrollo local | Evidencia |
+|---|---|---|---|
+| Descubrir herramientas VST3 y solicitar propuestas de edición | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · DEV `README.md:62` |
+| Validar propuestas de velocidad para notas seleccionadas | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · DEV `README.md:60` |
+| Validar Note Split y deshacer en Studio | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · DEV `README.md:57` |
+| Proponer una escala para un compás. Studio gestiona sustitución y borrado | SDK conectado | SDK conectado | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L20) · DEV `README.md:63` |
+| Recibir propuestas por CLAP o AUv3 | Sin confirmar | Sin confirmar | Referencia · DEV `SdkToolProposals.cpp:23` |
+
+DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `HANDOFF.md` · `src/ui/sdk_writer.py`

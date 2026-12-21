@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-21 · develop · 43b1e9e9512994314a2475f07b752c4b591e8f23 · Studio結合状況
+
+[34操作の判定基準と根拠](STUDIO_INTEGRATION.ja.md)を4言語で追加し、sdk/features/README*.md 第7節からリンク。Studio公開main ae6476fとローカル開発版87b637cを区別した。Windows Python 3.12.14で4言語の操作、集計、リンク、ソースの参照行を照合。既存の実装と図に変更なし。アプリ・実機の再試験は未実施。次回はStudio側で `git diff ae6476f HEAD -- third_party/ostf-sdk src HANDOFF.md` を確認し、更新された経路を再判定する。
+
 ### 2026-12-21 · develop · 36d2e5f01091344da981789276270dd6834e2eda 基点 · 歌声MIDIのテンポ変更
 
 [singing-smf/0.2](../examples/sdk/singing/import-smf.md#ja) の import_smf.py が固定拍子・最大4096件のテンポをCore 6.0.0候補へ取り込み、原時刻を分数で記録。Windows Python 3.12.14でTick 480と720の歌詞、Tick 721の端数、4096件の上限、24音往復、107件拒否とCLIを確認。既存図の音符位置は不変。SDK公開宣言・規格変更なし。外部ホスト・全スキーマは未検証。次は試聴から独立した可変テンポ書出。sdk/python/src を PYTHONPATH に設定し `python examples/sdk/singing/check_import_smf.py`。

@@ -6,7 +6,7 @@
 
 2026-12-21 · [singing-smf/0.1](../examples/sdk/singing/import-smf.md) · Python reference CLI only. SMF 1 to Core 6.0.0 candidate, constant tempo and meter, 1–8 monophonic vocal tracks. Windows Python 3.12.14 matched 24 note and lyric events and rejected 98 invalid or unsupported inputs. No SDK export, native project conversion or external host evidence. Next cover tempo changes.
 
-[SDK feature reference](../sdk/features/README.md) · [SDK機能一覧](../sdk/features/README.ja.md) · [Español](../sdk/features/README.es.md) · [简体中文](../sdk/features/README.zh.md) · 2026-12-21. The seven tables separate SDK exports, native libraries, reference hosts and offline examples. Studio integration remains unverified.
+[SDK feature reference](../sdk/features/README.md) · [SDK機能一覧](../sdk/features/README.ja.md) · [Español](../sdk/features/README.es.md) · [简体中文](../sdk/features/README.zh.md) · 2026-12-21. The seven tables separate SDK exports, native libraries, reference hosts and offline examples. [Studio integration by operation](STUDIO_INTEGRATION.md) · [Studio結合状況](STUDIO_INTEGRATION.ja.md) · [Español](STUDIO_INTEGRATION.es.md) · [简体中文](STUDIO_INTEGRATION.zh.md). Source-level findings are separate from SDK conformance.
 
 2026-12-21 · 58ac54237 · [Pitch edge replay](../tools/pitch_edge_study.md#pitch-edge-replay1) · Internal Python to Node replay of 12 saved edits, canonical mono PCM16 at 44.1 kHz. No SDK, ABI or pitch-render-v1 changes. 既存の境界処理の図と測定条件を維持。実DAW・聴感未確認。
 
