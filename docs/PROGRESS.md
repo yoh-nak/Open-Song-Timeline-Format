@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 316659397 · 外部ホストからの歌声合成
+
+[接続契約と実行例](../examples/sdk/offline-singing/singing-host.md#ja) Windows、Node.js 24.19.0、Python 3.12.14、SDKソース1.1.27。singing-host/1 試案。外部ホストが声部ごとに関数を登録し、Pythonの母音合成とNode.jsの時刻確認信号で二声を生成。子音21000、ノート24000、テンポ変更36000、末端60960フレーム。直接出力と遅延除去後の全PCM、混合、6区間の読み出し、未対応音素・古い計画・破損応答の拒否を確認。C空き不足でEにローカルキットを作成。展開後の手順例と検査を実行しWAV・計画とも同一。実DAW、ネイティブABI、実時間、聴感は未検証。次は `node examples/sdk/offline-singing/check_singing_host.mjs python NEW_OUTPUT` と独立したネイティブホストの照合。
+
 ### 2026-12-21 · develop · 2dd55a29b · 短い弾き音と母音
 
 [実測と比較手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python。52件の内部試験。弾き音52 msで母音長50〜100 msの9条件に対する主旋律の冒頭RMSの幅は2.131→0.183 dB。母音長38・52・65・100 msの各前後1フレームの幅は最大0.0011 dB未満。短い「Mira」二声の4分割、休符9931フレーム、状態とミックス一致。全体と抜粋各2組未聴。C空き0でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_tap_opening.py tap-opening NEW_DIR` の試験を後続休符なしの短い連続音節に拡張する。

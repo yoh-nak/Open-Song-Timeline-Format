@@ -1,0 +1,91 @@
+"""One offline host transaction on stdin/stdout. Never loads a plugin or runs a command."""
+import base64
+import hashlib
+import json
+import sys
+
+from negotiate import _mix_pcm, _mix_plan, _plan_voice, _project_score, _VERSION, _wire
+from reuse import render
+
+PROTOCOL = "singing-host/1"
+
+
+def send(kind, **fields):
+    sys.stdout.buffer.write(_wire(dict(protocol=PROTOCOL, kind=kind, **fields))+b"\n")
+    sys.stdout.buffer.flush()
+
+
+def receive():
+    line = sys.stdin.buffer.readline(64*1024*1024+1)
+    if not line.endswith(b"\n") or len(line) > 64*1024*1024:
+        raise ValueError("missing or oversized message")
+    data = json.loads(line)
+    if not isinstance(data, dict) or data.get("protocol") != PROTOCOL:
+        raise ValueError("host protocol mismatch")
+    return data
+
+
+def transaction():
+    request = receive()
+    mode = request.get("kind")
+    if mode not in ("inspect", "render"):
+        raise ValueError("expected inspect or render")
+    fields = {"protocol","kind","score"} | ({"planId"} if mode == "render" else set())
+    if set(request) != fields:
+        raise ValueError("unexpected request fields")
+    source = base64.b64decode(request["score"], validate=True)
+    voices, expansions = _project_score(source)
+    sequence = 0
+
+    def exchange(voice, message):
+        nonlocal sequence
+        sequence += 1
+        send("call", sequence=sequence, voiceId=voice, message=message)
+        reply = receive()
+        if (reply.get("kind") != "reply" or type(reply.get("sequence")) is not int
+                or reply["sequence"] != sequence or reply.get("voiceId") != voice
+                or not isinstance(reply.get("message"),dict)):
+            raise ValueError("engine reply does not match call")
+        return reply["message"]
+
+    jobs, plans = [], []
+    seen = set()
+    for voice in voices:
+        key = voice["voice"]["id"]
+        if key in seen:
+            raise ValueError("duplicate voice ID")
+        seen.add(key)
+        caps = exchange(key,dict(protocol=_VERSION,operation="capabilities"))
+        job, details = _plan_voice(voice,caps,{}, {},expansions,False,False)
+        jobs.append((key,job))
+        plans.append(dict(job=job, **details))
+    if not jobs:
+        raise ValueError("no singing voices")
+    layout = _mix_plan(jobs)
+    plan_id = hashlib.sha256(_wire([j["requestId"] for _,j in jobs])).hexdigest()
+    blocked = any(job["unsupported"] for _,job in jobs)
+    if mode == "inspect":
+        send("plan", planId=plan_id, sourceSha256=layout["sourceSha256"], ready=not blocked,
+             voices=plans, pcm=layout["pcm"])
+        return
+    if request["planId"] != plan_id:
+        send("error", code="stale-plan")
+        return
+    if blocked:
+        send("error", code="unsupported-phoneme", voices=plans)
+        return
+    # No audio leaves the worker until every reply passes the transport checks.
+    results = [render(key,job,None,exchange) for key,job in jobs]
+    stems = [dict(voiceId=key, requestId=job["requestId"], engineId=report["engineId"],
+                  pcm=report["outputPcm"], diagnostics=report["diagnostics"],
+                  audio=base64.b64encode(raw).decode("ascii"))
+             for (key,_),(job,report,raw) in zip(jobs,results,strict=True)]
+    send("audio",planId=plan_id,sourceSha256=layout["sourceSha256"],stems=stems,
+         pcm=layout["pcm"],audio=base64.b64encode(_mix_pcm(layout,results)).decode("ascii"))
+
+
+if __name__ == "__main__":
+    try:
+        transaction()
+    except (ValueError, KeyError, TypeError, IndexError, OverflowError, AttributeError) as exc:
+        send("error",code="invalid-exchange",detail=str(exc)[:256])

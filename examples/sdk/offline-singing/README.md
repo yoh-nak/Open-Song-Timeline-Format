@@ -1,4 +1,7 @@
 # Offline singing I/O · offline-singing/0.1
+
+[外部ホストからの合成 · External host · Aplicación externa · 外部宿主](singing-host.md)
+
 [短い母音の歌唱 · Short sung vowels · Vocales breves · 短元音演唱](short-lyrics.md)
 
 
