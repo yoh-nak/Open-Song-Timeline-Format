@@ -18,6 +18,8 @@
 
 [separation-host/2](../examples/sdk/separation-host/README.md#blocks) · Windows x64 rc.4 block host. 8 kHz mono 180 s and stereo 90 s plus 37 frames. Temporary files, offline only.
 
+[separation-host/3](../examples/sdk/separation-host/README.md#wav) · Windows x64 Python 3.12.14, rc.4. Two PCM16 WAVs matched the whole-clip reference on 12 renders. Eight rollback cases. No project import.
+
 
 2026-12-21 · 01c0194f6 · [Pitch edge A/B](../tools/pitch_edge_study.md#edge-listen) · Internal f2/up comparison on Windows x64. Balanced start and end pairs with separate identical controls. Muted Edge 159 playback and synthetic answer round trip only. 現行版と試作版の比較用。人の聴感と実DAWは未確認。既存の境界処理とSDKは変更なし。
 2026-12-21 · d6df50e74 · [Native singing host](../examples/sdk/offline-singing/native-singing.md#en) singing-host/1 reference example. Windows x64 C++17 embedding CPython 3.12, Node.js parity for two stems, mix and six block reads. Extracted source kit rebuilt locally. Shared projection, no public ABI or real DAW verification.

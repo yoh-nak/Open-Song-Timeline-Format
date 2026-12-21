@@ -172,3 +172,90 @@ No real DAW, physical disk exhaustion or non-Windows host was tested.
 フレーム数で、プロセスの使用メモリは未測定です。48 kHzでは13,037フレームを
 末尾側から最大997フレームずつ取り出し、両出力とも全体処理との完全一致を確認
 しました。実DAW、ディスク満杯時、Windows以外の環境は未検証です。
+
+<a id="wav"></a>
+## WAV delivery · separation-host/3
+
+[wav_host.py](wav_host.py) · [check_wav_host.py](check_wav_host.py) · [separation-result/1](../../../sdk/source-separation/README.md#separation-result)
+
+Run from the repository root with Python 3.12 and the installed rc.4 shared library.
+Replace LIBRARY with its path. On Windows add --dll-dir RUNTIME if needed.
+Use a new folder for each render. The Python example calls the block C ABI
+directly and imports the repository's [ctypes definitions](../../../sdk/source-separation/examples/result.py).
+It needs no Python SDK package or model.
+
+~~~sh
+python examples/sdk/separation-host/wav_host.py LIBRARY input.wav attacks --origin 96000
+python examples/sdk/separation-host/wav_host.py LIBRARY input.wav notes --guide guide.json --block 4093
+python examples/sdk/separation-host/check_wav_host.py LIBRARY
+~~~
+
+Example guide.json for a 48 kHz source of at least 24,000 frames
+
+~~~json
+[{"start_frame":0,"frames":24000,"frequency_hz":220}]
+~~~
+
+~~~text
+PCM16 WAV → snapshot → overlapping reads → two float tracks → one shared scale
+                                                            ↓
+source + guide check → publish folder ← result.json + two PCM16 WAVs
+~~~
+
+Without a guide the roles are harmonic and percussive. A guide selects
+pitched-target and residual. Import each file at its input_start on the original
+sample clock. Check the WAV hashes and original file input_sha256. To recover
+the amplitude before quantization, divide signed PCM16 samples by pcm16_scale.
+Both roles share one scale. The output preserves audio length and placement,
+not ancillary RIFF chunks. Use a host that reads 64-bit frame integers exactly.
+
+The source is copied to scratch storage using 64 KiB reads. Reserve the source
+file size plus 12 bytes per channel per frame and filesystem overhead. The
+block size (1–65536 frames) limits writes. Input reads include context.
+The optional Python progress(staged, total) callback can return true to cancel
+at a block boundary. The original file is hashed again before publication and
+the guide bytes and file revisions are checked. Keep exclusive control of the
+destination and serialize edits at final handoff. These checks do not lock
+external writers or detect every possible edit followed by an exact restore.
+A folder rename publishes closed files together. No DAW project is modified.
+
+### 日本語
+
+リポジトリ直下で上のコマンドを実行します。LIBRARY を公開版rc.4の共有ライブラリの
+パスに置き換えます。入力はモノラルまたはステレオのPCM16 WAVです。ガイドなしでは
+調波成分と打楽器成分、音高ガイド付きでは指定音高の成分と残差を保存します。
+出力先には未作成のフォルダーを指定してください。result.json の input_start に
+2本を同じ開始位置で配置します。元の振幅に換算するには符号付き整数のサンプル値を
+共通の pcm16_scale で割ります。入力のコピーに加え、チャンネルごとに1フレーム
+12バイトと管理領域が必要です。保存直前に入力とガイドを再確認します。外部の書き込みは
+ロックしないため、最終反映時の編集と保存先の管理はホスト側で行います。
+
+### Español
+
+Use una carpeta nueva y una entrada WAV PCM16 mono o estéreo. Sin guía se
+guardan las componentes armónica y percusiva. Con guía se guardan el objetivo
+tonal y el residuo. Coloque ambas pistas en input_start y divida las muestras
+enteras por pcm16_scale. Reserve espacio para la copia original y 12 bytes por
+canal y fotograma. Se comprueban fuente y guía al final. El anfitrión debe
+serializar la publicación y controlar la carpeta de destino.
+
+### 简体中文
+
+输入为单声道或立体声 PCM16 WAV，输出目录必须尚不存在。无引导时保存谐波与打击
+成分，有引导时保存目标音高成分与残差。将两条音轨放在 input_start，整数采样值除以
+pcm16_scale 可换算振幅。除输入副本外，每声道每帧需预留 12 字节及文件系统开销。
+发布前会复核输入和引导文件。宿主应控制目标目录并同步最后的编辑与发布操作。
+
+### Replay evidence / 再現試験
+
+On Windows x64 with Python 3.12.14 and the installed rc.4 DLL, the CLI produced
+byte-identical WAVs to the whole-clip example for both methods, mono and stereo
+at 48 kHz (70,037 frames, 4,093-frame blocks). Peak reconstruction error after
+PCM16 conversion was 3.141 × 10⁻⁵ or less. Add --takes DIRECTORY to the check
+command for the four [pinned MIT recordings](../../../sdk/source-separation/tests/other-voices.json)
+(Human Voice Dataset, Copyright © 2014 vocobox). All eight 44.1 kHz renders
+matched the reference hashes. These compare delivery, not separation quality.
+
+48 kHzの合成音4条件と44.1 kHzの歌声8条件で一括処理と一致しました。
+途中・最終ブロックのキャンセル、入力・ガイドの変更、WAVの欠損、メタデータ・
+2本目の保存失敗、既存出力先の計8条件で、不完全な結果は公開されませんでした。

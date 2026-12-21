@@ -9,6 +9,8 @@
 
 [separation-host/2](../../../../examples/sdk/separation-host/README.md#blocks) · Windows x64 上的 rc.4 分块示例。8 kHz 下验证单声道 180 秒和立体声 90 秒，各加 37 帧。使用临时文件，仅供离线处理。
 
+[separation-host/3](../../../../examples/sdk/separation-host/README.md#wav) · Windows x64、Python 3.12.14 和 rc.4。12 项验证中两路 PCM16 WAV 均与整段处理一致，另验证 8 项失败回滚。未验证导入 DAW。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
