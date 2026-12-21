@@ -31,11 +31,15 @@ BPM             60 |   250   |    60
 
 ## ja
 
+[先行子音 /s/](parallel-sibilant.md#ja)
+
 [固定の混合時間](rapid.md#ja)に対し、--adaptive は隣接する母音の長さから30〜48ミリ秒の混合時間を選びます。既存の短音処理でさらに短くなる場合があります。表は12ミリ秒窓で測った、全体の増減と逆向きの実効値変化です。試聴用スコアでは3方式とも下声の編集後に24000フレーム目から再開し、全体合成と一致しました。先行 /s/ と音素境界の発振位相も一致しました。
 
 continuous.py のハッシュが変わります。旧版のハッシュを固定したOSTFPは確認済み音声を再生できます。厳密な再合成には一致する旧版を使うか、元スコアから別の新版パッケージを作成してください。旧版の固定値は書き換えません。聴感、言語別の明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[Pickup /s/](parallel-sibilant.md#en)
 
 Unlike the [fixed span](rapid.md#en), --adaptive uses both adjacent durations to request 30–48 ms. Existing short-gate logic can shorten it further. The table measures RMS motion against the net direction in 12 ms windows. All three modes resumed the lower edit at frame 24000 and matched full PCM. Pickup /s/ and checkpoint phases matched across modes.
 
@@ -43,11 +47,15 @@ The continuous.py digest changes. Verified playback remains available for older 
 
 ## es
 
+[Anticipación de /s/](parallel-sibilant.md#es)
+
 Frente al [intervalo fijo](rapid.md#es), --adaptive solicita 30–48 ms según las dos duraciones. Las reglas de vocales breves pueden acortarlo. La tabla mide cambios RMS opuestos a la dirección neta en ventanas de 12 ms. Los tres modos retomaron la edición inferior en el fotograma 24000 e igualaron el PCM completo. Coincidieron la /s/ inicial y las fases en los límites.
 
 Cambia el hash de continuous.py. Se conserva la reproducción verificada de OSTFP anteriores. Para regenerar use la versión anterior coincidente o cree otro paquete desde la fuente. Conserve los hashes originales. Sin evaluar escucha, inteligibilidad por idioma, DAW ni tiempo real.
 
 ## zh
+
+[先行辅音 /s/](parallel-sibilant.md#zh)
 
 与[固定时长](rapid.md#zh)相比，--adaptive 根据相邻两个元音的长度选择30至48毫秒，短音规则可能进一步缩短。表中用12毫秒窗口统计与整体方向相反的 RMS 变化。三种模式编辑下声部后均从第24000帧恢复，与完整合成 PCM 一致。先行 /s/ 和音素边界振荡器相位也一致。
 
