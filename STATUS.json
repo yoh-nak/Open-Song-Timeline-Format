@@ -1,4 +1,13 @@
 {
+  "singingEaseSi": {
+    "branch": "develop",
+    "verifiedSource": "bf99733867d6b15b9dacbf332ba0855f060de417",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --ease-si, check_ease_si.py, check_si_levels.py, ease-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 164 isolated gates, worst 4 ms RMS rise 17.63 to 10.74 dB. Some MIDI 45/46/48 cases worse by up to approx 0.38 dB. Two pitch resumes and vowel seeks matched full. 28 WAV probes max 0.04 cents.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-ease-si-example.zip SHA-256 10cae92f9beada1e30f22272629aedc21a8bf2e7bd3b6810a718be191978b2c6",
+    "next": "Measure pitch-period-aware onset envelopes for low notes and compare low-register outliers."
+  },
   "singingJoinSi": {
     "branch": "develop",
     "verifiedSource": "72989b0f323dca7726fde2eda9d6bedd38da76e9",

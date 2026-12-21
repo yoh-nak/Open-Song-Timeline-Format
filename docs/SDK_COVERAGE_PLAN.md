@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · bf9973386 · [Vowel attack](../examples/sdk/offline-singing/ease-si.md#en) Windows, two vowel seeks, 164 isolated gates, low-note exceptions, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 72989b0f3 · [Vowel seek](../examples/sdk/offline-singing/join-si.md#en) Windows, two vowel seeks, six controls, 28 WAV probes, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 2140a71fe · [External /si/](../examples/sdk/offline-singing/engine-si.md#en) Windows, two external pitch resumes, 28 WAV probes, CPython 3.12.14. Listening pending.
