@@ -1,4 +1,12 @@
 {
+  "onsetStringSpacing": {
+    "branch": "develop",
+    "verifiedSource": "e1fda91abfe372116306493bfae5f162ecc41804",
+    "scope": "examples/sdk/audio-analysis/onset_string_spacing.py, onset_string_ranking.py, string-spacing.md, test_onset_string_spacing.py. Offline onset-string-spacing/1.",
+    "verified": "Windows x64 Python 3.12.14. Eight analysis tests, two catalog tests, generator check, CLI, 18 measured table cells and prior unrestricted scores. With five additions per excerpt a 90 ms gap reduced false positives by 19 at 50 ms but added two at 20 ms versus zero gap.",
+    "limits": "Same 20 excerpts and four recordings. No SDK export, automatic changes, DAW, listening or realtime verification.",
+    "next": "Compare against no additions on separate passages. Run python onset_string_spacing.py MUSICNET_DIR NEW_REPORT.json and set OSTF_SPACING_REPORT to the result for python -m unittest test_onset_string_spacing in examples/sdk/audio-analysis."
+  },
   "portableDspDelayCrossfadeReversal": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "bd13f231e8b46ad2385c87a9fc643f48b67faa55",
