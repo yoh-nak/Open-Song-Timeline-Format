@@ -449,6 +449,49 @@ def stage_phrase_stretch(source: bytes, report: dict, *, voice_id: str, source_s
                         target_end=target_end_tick_exclusive)
 
 
+def stage_phrase_quantize(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                          source_end_tick_exclusive: int, grid_ticks: int) -> RestEdit:
+    """Snap complete onsets to a Source Tick grid anchored at zero, keeping durations."""
+    require(type(grid_ticks) is int and grid_ticks > 0, "INVALID_GRID")
+    checked, n, lines, track, members = _phrase_selection(
+        source, report, voice_id, source_start_tick, source_end_tick_exclusive)
+    prior, placed = [], []
+    attacks = set()
+    updated = []
+    for note in lines[track]:
+        start, end = note.start_tick, note.end_tick_exclusive
+        position = start
+        if note.id in members:
+            quotient, remainder = divmod(start, grid_ticks)
+            position = (quotient + (2 * remainder >= grid_ticks)) * grid_ticks
+            require(source_start_tick <= position and position + end - start <= source_end_tick_exclusive,
+                    "OUTSIDE_SELECTION")
+        destination = sdk.CoreNotePlacement(note.id, position, position + end - start, note.pitch)
+        # Members of the same original chord share a tuple; different attacks may never merge.
+        attacks.add((position, start, destination.end_tick_exclusive))
+        updated.append(destination)
+        if position != start:
+            prior.append(note)
+            placed.append(destination)
+    require(bool(placed), "UNCHANGED_NOTE")
+    previous_end = 0
+    for start, _, end in sorted(attacks):
+        require(previous_end <= start, "NOTE_OVERLAP")
+        previous_end = end
+
+    touched = {m["measureId"] for m in checked["measures"] if any(
+        a.start_tick < m["endTickExclusive"] and a.end_tick_exclusive > m["startTick"]
+        for a in prior + placed)}
+    expose = [key for key in _grouped_ticks(checked, source_start_tick, source_end_tick_exclusive)
+              if key in touched]
+    opened = stage_reveal(source, checked, expose).after if expose else source
+    lines[track] = updated
+    after = _rebuild(n, lines, opened)
+    require(_without_placements(opened, track, voice_id, prior, touched) ==
+            _without_placements(after, track, voice_id, placed, touched), "UNRELATED_CHANGE")
+    return RestEdit(source, after)
+
+
 def _place_range(source, selected, left, right, start_tick, new_ids, *, moving=False, regroup=None,
                  target_end=None):
     checked, n, lines, track = selected

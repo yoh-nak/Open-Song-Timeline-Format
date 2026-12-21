@@ -9,7 +9,7 @@ from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
                         stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move,
                         stage_phrase_delete, stage_phrase_stretch, stage_phrase_transpose,
-                        inspect_phrase_visits)
+                        inspect_phrase_visits, stage_phrase_quantize)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -583,6 +583,34 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: stretch(repeated.after, 7680, 480, 960))
     rejected("STALE_SOURCE", lambda: stage_phrase_stretch(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800, target_end_tick_exclusive=9600))
+    def quantize(data, grid, left=0, right=4800):
+        return stage_phrase_quantize(data, read(data), voice_id="voice", source_start_tick=left,
+                                     source_end_tick_exclusive=right, grid_ticks=grid)
+
+    quantized = quantize(phrase, 960)
+    edited = json.loads(quantized.after)
+    assert edited["tracks"][0]["clips"][0]["notes"] == [
+        dict(id=key, start=tick, duration=480, pitch=pitch)
+        for key, tick, pitch in zip("cegd", (960, 960, 960, 3840), (60, 64, 67, 62))]
+    assert edited["tracks"][1] == json.loads(phrase)["tracks"][1]
+    assert quantized.undo(quantized.after) == phrase and quantized.redo(phrase) == quantized.after
+    earlier = json.loads(quantize(phrase, 1440).after)
+    assert [a["start"] for a in earlier["tracks"][0]["clips"][0]["notes"]] == [0, 0, 0, 4320]
+    tie_source = sdk.stage_notation_melody(4, [sdk.CoreNotePlacement("tied", 1440, 2400, 60)]).copy_bytes()
+    moved_tie = quantize(tie_source, 960, right=2880)
+    assert json.loads(moved_tie.after)["tracks"][0]["clips"][0]["notes"] == [
+        dict(id="tied", start=1920, duration=960, pitch=60)]
+    assert moved_tie.undo(moved_tie.after) == tie_source
+    rejected("INVALID_GRID", lambda: quantize(phrase, True))
+    rejected("INVALID_GRID", lambda: quantize(phrase, 0))
+    rejected("UNCHANGED_NOTE", lambda: quantize(phrase, 480))
+    rejected("OUTSIDE_SELECTION", lambda: quantize(phrase, 960, 480, 960))
+    rejected("NOTE_OVERLAP", lambda: quantize(phrase, 9600, right=9600))
+    rejected("PARTIAL_NOTE", lambda: quantize(phrase, 960, 720))
+    rejected("PLAYBACK_BOUNDARY", lambda: quantize(repeated.after, 960, right=7680))
+    rejected("STALE_SOURCE", lambda: stage_phrase_quantize(phrase, read(raw), voice_id="voice",
+             source_start_tick=0, source_end_tick_exclusive=4800, grid_ticks=960))
+
     def transpose(data, steps, left=0, right=4800, voice="voice"):
         return stage_phrase_transpose(data, read(data), voice_id=voice, source_start_tick=left,
                                       source_end_tick_exclusive=right, semitones=steps)
@@ -659,6 +687,7 @@ def check():
     print("Phrase visits: marked tied chord, two passes, window overlap, bass and inverse passed.")
     print("Phrase transpose: both voices, tied written pitches, marks, range limits and inverse passed.")
     print("Phrase stretch: exact expansion, compression, fixed origin, six ties, regroup and undo passed.")
+    print("Phrase quantize: grid midpoint, chord duration, other voice, exact undo/redo and refusals passed.")
     print("Phrase delete: four ties, preserved bass, half-open range, regroup and exact restoration passed.")
     print("Phrase move: overlap, stable IDs, four ties, second voice, regroup, inverse and undo passed.")
     print("Phrase copy: relative timing, fresh IDs, independent ties, silent gaps and exact undo passed.")

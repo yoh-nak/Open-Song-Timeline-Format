@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.18.0-rc.1
+# OSTF multi-rests 0.19.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -996,3 +996,26 @@ follow the [phrase selection rules](#transpose-phrase). Invalid performance wind
 INVALID_PERFORMANCE_TICKS. Inconsistent Core attacks raise PLAYBACK_MISMATCH. SDK errors for
 unsupported plans, invalid arguments and exhausted budgets propagate. A written edit affects
 all visits, even when the query shows only one. See [tests](check_note_entry.py).
+
+<a id="phrase-quantize"></a>
+## Snap note onsets to a grid · クオンタイズ · Cuantizar inicios · 量化起点
+
+- **日本語**　選択した1声部の完全な発音を、スコア先頭を原点とする Source Tick グリッドにそろえます。中間点は後ろに丸め、音の長さ・音高・IDを保ちます。選択外にはみ出す移動、別の発音との重なり、反復・Visit境界を含む選択は拒否します。
+- **English**　Snap complete attacks in one voice to the nearest Source Tick grid point, measured from tick zero. Ties between grid points round forward. The candidate keeps note lengths, pitches and IDs. It rejects partial notes, movement outside the selection, overlapping attacks and selections across repeat or Visit boundaries.
+- **Español**　Ajusta los ataques completos de una voz a la cuadrícula de ticks de origen desde el tick cero. Los empates se redondean hacia delante. Conserva duración, altura e ID. Rechaza notas parciales, salidas de la selección, superposiciones y selecciones que cruzan límites de repetición o de visita.
+- **简体中文**　将一个声部中完整的发音对齐到以零刻为原点的源时间刻网格。等距时向后取整，保留音长、音高与 ID。拒绝不完整音符、越出选区、发音重叠以及跨越反复或访问边界的选区。
+
+```python
+from ostf_sdk import CoreNotePlacement, stage_notation_melody
+from multi_rests import inspect_rests
+from note_entry import stage_phrase_quantize
+
+source = stage_notation_melody(3, [CoreNotePlacement("a", 480, 960, 60)]).copy_bytes()
+edit = stage_phrase_quantize(
+    source, inspect_rests(source, origin_tick=0), voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=1920, grid_ticks=960,
+)
+assert edit.undo(edit.after) == source
+```
+
+Expected onset / 開始位置 / Inicio esperado / 预期起点: 960 ticks. Verified with the SDK 1.1.27 Python wheel. This reference produces a standalone candidate for a supported Core score. / 対応する単体Coreの候補を作る参照例です。 / Ejemplo de candidato Core autónomo. / 此示例生成独立 Core 候选。

@@ -25,7 +25,7 @@ def check_table(members):
         names.add(row[0])
 
 
-def stage(unit, version, revision="HEAD"):
+def stage(unit, version, revision="HEAD", *, output_dir=None):
     if unit not in UNITS or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?", version):
         raise ValueError("Expected a known unit and numeric version")
     if revision != "HEAD" and not re.fullmatch("[0-9a-f]{40}", revision):
@@ -47,7 +47,7 @@ def stage(unit, version, revision="HEAD"):
         f"{sha(data)}  {name}\n" for name, data in sorted(members.items())
     ).encode()
     modes.update({"SOURCE.json": 0o100644, "SHA256SUMS.txt": 0o100644})
-    base = ROOT / "artifacts" / "release-units"
+    base = output_dir if output_dir is not None else ROOT / "artifacts" / "release-units"
     free = check_space(base, sum(map(len, members.values())) + 512 * len(members) + 4096)
     base.mkdir(parents=True, exist_ok=True)
     stem = f"{unit}-{version}-{commit[:12]}"
@@ -66,5 +66,6 @@ if __name__ == "__main__":
     parser.add_argument("unit", choices=sorted(UNITS))
     parser.add_argument("version")
     parser.add_argument("--commit", default="HEAD", help="Reproduce a unit from a full commit ID")
+    parser.add_argument("--output-dir", type=Path, help="Stage under an alternate output directory")
     args = parser.parse_args()
-    stage(args.unit, args.version, args.commit)
+    stage(args.unit, args.version, args.commit, output_dir=args.output_dir)
