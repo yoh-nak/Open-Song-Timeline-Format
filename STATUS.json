@@ -1,4 +1,13 @@
 {
+  "portableDspFeedbackControl": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "550029f2888aa629e843d876b3104cacd6d2d72e",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, 36 feedback positions and their next returns, 38 mix positions, 252 redirects, 420 automation, 128 loop and 48 seek positions. PCM24 comparison and 23 tests passed.",
+    "limits": "Fixed 50% mix with changing feedback. No output limiter. No DAW or scheduling guarantee. No SDK export or archive change.",
+    "next": "python -B check.py --ping-returns ping-returns.csv then test simultaneous mix and feedback automation."
+  },
   "scoreHeaderRecognition": {
     "branch": "develop",
     "base": "1c8f40e3d",
