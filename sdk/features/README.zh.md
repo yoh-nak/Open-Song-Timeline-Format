@@ -99,7 +99,7 @@
 
 ✓ 参考测试，× 不在 Tools 范围内。保存的 aax 仅描述设备格式。[范围](../../docs/DEVELOPMENT_PLAN.ja.md) · [原生测试](../../docs/SDK_COVERAGE_PLAN.md) · [宿主步骤](../../docs/SDK_ADOPTION.md)
 
-[Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) 仅限 Mac 离线参考宿主。已在 44.1、48 和 96 kHz 下验证变速 VST3 试听和提前停止。 Core Audio 输出待验证。
+[Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。尚未验证外部 DAW 和扬声器。
 
 <a id="engines"></a>
 ## 6. 引擎与外部依赖

@@ -99,7 +99,7 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 
 ✓ Prueba de referencia · × Fuera de Tools. El identificador aax describe el dispositivo guardado. [Alcance](../../docs/DEVELOPMENT_PLAN.ja.md) · [Pruebas](../../docs/SDK_COVERAGE_PLAN.md) · [Procedimientos](../../docs/SDK_ADOPTION.md)
 
-[Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es) Escucha VST3 con cambios de tempo y parada anticipada a 44,1, 48 y 96 kHz en el host de referencia sin conexión. Salida Core Audio pendiente de verificación.
+[Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es) [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · Se verificaron los cambios de tempo VST3 y la parada anticipada sin conexión a 44,1, 48 y 96 kHz. Ambos canales coincidieron antes de silenciar la salida predeterminada a 48 kHz. Sin pruebas en DAW externos ni altavoces.
 
 <a id="engines"></a>
 ## 6. Motores y dependencias

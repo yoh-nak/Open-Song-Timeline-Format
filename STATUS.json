@@ -1,4 +1,14 @@
 {
+  "macCoreAudioAudition": {
+    "branch": "develop",
+    "verifiedCommit": "31b6102c758d4adbc938df1586c8db201ecf2174",
+    "scope": "Tools revision 1 reference host sdk/cpp/tests/macos/output.cpp and examples/sdk/tool-session/vst3_consumer.py",
+    "evidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50745624151",
+    "verified": "macOS 15 arm64 and Rosetta, 18 tests each. Core Audio manual pulls at 44.1/48/96 kHz and muted 48 kHz default output (42512 frames in 84 callbacks) matched offline stereo PCM.",
+    "limits": "No speaker, external DAW or live cancellation test. No SDK ABI or distribution change.",
+    "cleanup": "31953737 logical bytes reclaimed from 17 generated objects and one intermediate static library in artifacts/ostfp-capability-127.",
+    "next": "Check live stop and release during default output. For audible playback after building see docs/MAC_PLUGINS.md#core-audio."
+  },
   "singingNativePlayback": {
     "branch": "develop",
     "verifiedSource": "be3708ac4be417e2bf701b53f7ac5675a1b5cb8f",

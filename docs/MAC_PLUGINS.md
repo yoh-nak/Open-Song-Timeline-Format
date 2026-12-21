@@ -7,6 +7,8 @@
 <a id="ja"></a>
 ## 日本語
 
+[Core Audio](#core-audio) · VST3の可変テンポ試聴とオフライン途中停止を44.1・48・96 kHzで確認。既定出力は48 kHzで消音前の左右PCMが一致。実DAWとスピーカーは未検証。
+
 同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴案を選択トラックのNoteInstrument.vst3で鳴らし、2音のPCMと途中停止後の無音を確認しました。選択範囲の途中でテンポを変え、44.1・48・96 kHzでフレームを直接指定した場合と全サンプルが一致しました。オフライン試験です。実DAWとスピーカー出力は未検証です。
 
 4つのバンドルはUniversal 2です。Apple Siliconのネイティブ実行とRosetta経由のx86_64実行で確認しました。Intel Mac実機は未検証です。
@@ -18,6 +20,8 @@ macOSで参照ホストがバンドルを読み込み、ゲインを変更して
 <a id="en"></a>
 ## English
 
+[Core Audio](#core-audio) · VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. External DAWs and speakers remain untested.
+
 Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition drove NoteInstrument.vst3 on the selected track. The offline host checked two tones and silence following early stop at 44.1, 48 and 96 kHz. With tempo changes inside the selection, every sample matched direct frame scheduling. No external DAW or speaker test.
 
 All four Universal 2 bundles ran on Apple Silicon natively and as x86_64 under Rosetta. Physical Intel Macs remain untested.
@@ -27,6 +31,8 @@ The macOS reference hosts load bundles, check gain against audio, reject a stale
 <a id="es"></a>
 ## Español
 
+[Core Audio](#core-audio) · Se verificaron los cambios de tempo VST3 y la parada anticipada sin conexión a 44,1, 48 y 96 kHz. Ambos canales coincidieron antes de silenciar la salida predeterminada a 48 kHz. Sin pruebas en DAW externos ni altavoces.
+
 Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. ToolsGain envió dos notas a NoteInstrument.vst3 en la pista seleccionada. Se verificaron el PCM y el silencio tras la parada anticipada a 44,1, 48 y 96 kHz. Con cambios de tempo dentro de la selección, cada muestra coincidió con la programación directa por fotogramas de audio. Prueba sin conexión, sin DAW externo ni altavoces.
 
 Los cuatro paquetes Universal 2 se ejecutaron en Apple Silicon de forma nativa y como x86_64 mediante Rosetta. No se probó un Mac Intel físico.
@@ -35,6 +41,8 @@ Los hosts de referencia de macOS cargan los paquetes, comparan la ganancia con e
 
 <a id="zh"></a>
 ## 简体中文
+
+[Core Audio](#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。尚未验证外部 DAW 和扬声器。
 
 在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听提案通过所选音轨的 NoteInstrument.vst3 发声。离线验证了两个音的 PCM 和提前停止后的静音。在选区内更改速度后，44.1、48 和 96 kHz 的输出与直接指定采样帧的结果逐样本一致。未测试外部 DAW 或扬声器。
 
@@ -132,3 +140,23 @@ python3 examples/sdk/tool-session/vst3_consumer.py "$work/test" --intel
 ```
 
 The VST3 pair and MIDI cases ran natively and through Rosetta. The OSTFP checkpoint runs used arm64. The VST3 Tool uses Foundation JSON on the control thread. The host still authorizes edits and owns the selected instrument route and undo history.
+
+<a id="core-audio"></a>
+## Core Audio · 2026-12-21
+
+[macOS 15 run 50745624151](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50745624151) · `31b6102c758d4adbc938df1586c8db201ecf2174` · 18 tests each on arm64 and x86_64 via Rosetta.
+
+| Audio Unit | Hz | Frames | Callbacks per run |
+| --- | ---: | ---: | ---: |
+| Generic Output | 44100 | 39061 | 51 |
+| Generic Output | 48000 | 42512 | 56 |
+| Generic Output | 96000 | 84992 | 111 |
+| Default Output (muted) | 48000 | 42512 | 84 |
+
+The [callback](../sdk/cpp/tests/macos/output.cpp) feeds the selected NoteInstrument.vst3 in blocks of up to 512 frames. The [consumer](../examples/sdk/tool-session/vst3_consumer.py) compares both float channels against the offline render including release. Generic Output uses manual pulls. Default Output uses device callbacks and captures PCM before muting. Counts may vary by device. Without a default device the muted test skips. The finite example supports up to 64 notes and 10 seconds including release. Live cancellation, latency and arbitrary plug-ins have not been tested.
+
+ビルド後に音量を下げて試聴 · Lower the volume before audible playback after building · Baje el volumen antes de escuchar tras compilar · 构建后请调低音量再试听
+
+```sh
+PYTHONPATH=sdk/python/src python3 examples/sdk/tool-session/vst3_consumer.py "$work/test" --play
+```
