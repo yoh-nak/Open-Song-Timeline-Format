@@ -1,4 +1,13 @@
 {
+  "singingTapFallDecay": {
+    "branch": "develop",
+    "verifiedSource": "53f552f8f72e7d3d02214e3edd23dea7b832822a",
+    "scope": "examples/sdk/offline-singing/continuous.py --tap-fall-decay, check_tap_fall_decay.py, tap-fall-decay.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 72 to 104 BPM, five vowels, 12 exact excerpts. First two 20 ms window differences 1.169 to 0.247 dB /i/ and 0.726 to 0.235 dB /u/ lead. Eight stems unchanged. Prior /i/ mode identical. PCM unchanged outside first 64 ms. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-tap-fall-decay-example.zip SHA-256 2dfe7b4f3bdd672e694b62374406cacd2cff1b0a58bd591dacc891e2b00c90c6",
+    "next": "Review slow/i/focus/compare.html blind and measure sustained vowel pitch motion."
+  },
   "singingTapFall": {
     "branch": "develop",
     "verifiedSource": "efa03a9e851c916a001432bf85de44255b39e380",

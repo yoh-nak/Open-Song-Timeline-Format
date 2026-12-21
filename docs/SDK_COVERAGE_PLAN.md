@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 53f552f8f · [Rapid vowel decay after descending tap](../examples/sdk/offline-singing/tap-fall-decay.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and partial edit equality. Listening pending.
+
 2026-12-21 · efa03a9e8 · [Vowel after descending tap](../examples/sdk/offline-singing/tap-fall.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and partial edit equality. Listening pending.
 
 2026-12-21 · 3b40620f9 · [Octave-crossing tap](../examples/sdk/offline-singing/wide-tap-slide.md#en) Windows CPython 3.12.14, two voices, 10 excerpts and partial edit equality. Listening pending.
