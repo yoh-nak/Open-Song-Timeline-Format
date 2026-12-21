@@ -19,6 +19,7 @@
 
 | 任务 | 可以做什么 | 操作示例 |
 |---|---|---|
+| 分阶段编曲 | 在 JavaScript 中比较 Python 选出的两个方案，一次应用并撤销。在 Windows 内存参考宿主上验证了新和弦、沿用和弦、结构变更及桥段重生成四例。未测试真实 DAW 或在线 AI。 SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) |
 | MIDI / OSTF | 按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
 | 乐谱编辑与 MusicXML | 检查乐谱布局，预览起始速度或反复记号后生成候选修改。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
 | 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |

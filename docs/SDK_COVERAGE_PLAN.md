@@ -271,7 +271,7 @@
 
 [Offline pitch session](../sdk/portable-dsp/README.md#pitch-session-v1) · Separate source-bound analysis, integer-cent curves and render receipts. Two reference hosts reopened six identical WAVs with one engine. Listening acceptance remains open. Existing frame diagrams apply because all positions use the original PCM clock. [Measurements](../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
 
-[Staged arrangement](../examples/sdk/scoped-generation/README.md#staged) is a Python checkout example using Tools revision 1. The selected template, harmony and part chain produces a detached preview. Verified local and simulated AI offers share a record. Existing SDK figures and declarations are unchanged. Staged JS replay, live AI and DAW adoption are open.
+[Staged arrangement](../examples/sdk/scoped-generation/README.md#staged) is a Python checkout example using Tools revision 1. The selected template, harmony and part chain produces a detached preview. Verified local and simulated AI offers share a record. Existing SDK figures and declarations are unchanged. [Staged JavaScript replay](../examples/sdk/scoped-generation/README.md#staged-review) matched both Python result digests in four Windows cases. Single-writer in-memory Apply and one Undo were checked. Live AI and DAW adoption remain open.
 
 [Score layout 0.1.0-rc.1 preview](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 · Python 3.12.14 · [3 + 5](releases/receipts/score-layout-v0.1.0-rc.1.json)
 

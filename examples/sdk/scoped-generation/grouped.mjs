@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {appendValidatedArrayMembers} from "../../../sdk/typescript/dist/json.js";
 import {inspectEditionCore, readCoreNoteWindow} from "../../../sdk/typescript/dist/validation.js";
 
-export function groupedPart(bytes, role, req, until, spans, roots, provider, limit) {
+export function groupedPart(bytes, role, req, until, spans, roots, provider, limit, selectedIndices) {
   const score = JSON.parse(Buffer.from(bytes));
   assert.equal(score.version, "6.0.0");
   for (const key of ["clipChoices", "takeGroups", "generation", "extensions"]) assert(!(key in score));
@@ -29,7 +29,7 @@ export function groupedPart(bytes, role, req, until, spans, roots, provider, lim
     assert.equal(kits.length, 1);
     assert.equal(new Set(slots).size, 3);
     assert(slots.every(s => kits[0].soundSlotIds.includes(s) && score.soundSlots.some(row => row.id === s)));
-    values = spans.map((_, i) => slots[i % 2]);
+    values = spans.map((_, i) => slots[selectedIndices?.[i] ?? (i % 2)]);
   } else {
     const groupTriads = spans.map(([offset, length], i) => {
       const left = at + offset;
@@ -41,7 +41,8 @@ export function groupedPart(bytes, role, req, until, spans, roots, provider, lim
       const pitch = roots.length ? req.rootPitch - roots[0] + roots[i] : req.rootPitch;
       return chord.intervals.map(x => pitch + x);
     });
-    const indices = role === "bass" ? [0,2,0] : provider({beatsPerBar:spans.length, groupTriads}).pitchIndices;
+    const indices = selectedIndices ?? (role === "bass" ? [0,2,0] :
+      provider({beatsPerBar:spans.length, groupTriads}).pitchIndices);
     values = indices.slice(0, spans.length).map((index, i) => groupTriads[i][index]);
   }
   const notes = spans.map(([offset, duration], i) => {

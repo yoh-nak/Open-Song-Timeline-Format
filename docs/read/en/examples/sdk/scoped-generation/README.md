@@ -193,3 +193,34 @@ The [input fixture](../../../../../../examples/sdk/scoped-generation/test_staged
 Both paths retain `{id, request, payload}`. The request includes upstream IDs and payloads, settings, provider ID/version, optional allowedUses, existing section and chord maps, PPQ and relevant clips for part generation. The callback receives musical material. Only connect an authorized provider and keep credentials outside settings. Capture model revision, prompt, decoding options and seed when applicable. Replaying saved output does not imply a remote model can reproduce it.
 
 Structure payloads select an allowed layout. Harmony payloads are ordered Core triads. Each part returns one row per bar with absolute start, velocity 1–127 and one index per requested window. Indices 0–2 address triad tones or the three assigned drum slots. Pitched gates split at chord changes. Drums keep their own pulse. Unsupported dependencies, missing selections, changed source, prohibited usage or nonmatching note lists fail before returning a score. Unknown candidate IDs raise KeyError. Invalid musical requests raise ValueError or SDK errors. Whole bars only, up to 32 bars and 64 pitched windows per bar. Replace only complete simple clip note lists explicitly authorized by ID. Ambiguous shared IDs are rejected conservatively. No network, actual AI service, DAW or audio rendering is exercised.
+
+<a id="staged-review"></a>
+## Staged review · Tools revision 1
+
+日本語　Python で選んだ2組の候補を JavaScript で再構成します。3パートの例では50音のうちメロディー17音に差がありました。既存コードに合わせた例では10音中5音、ブリッジだけを作り直した例では9音中9音が変わりました。比較後はB案だけを一括適用し、Undoで元のスコアのバイト列に戻します。Windows のメモリ内参照ホストで検証しました。実DAWと外部AI接続は未検証です。
+
+English · JavaScript rebuilds both Python selections. The three-part example changes 17 melody events out of 50. The existing-chord example changes 5 of 10. Regenerating just the bridge changes all 9 targeted events. Apply B once and undo to restore the original bytes. Windows in-memory reference hosts only. No live AI or DAW test.
+
+Español · JavaScript reconstruye las dos selecciones de Python. Cambian 17 de 50 eventos en el arreglo de tres partes, 5 de 10 con los acordes existentes y los 9 de la melodía del puente. Se aplica B en un paso y se recuperan los bytes originales al deshacer. Pruebas en memoria en Windows, sin DAW ni servicio de IA real.
+
+简体中文　JavaScript 重新构建 Python 选出的两组方案。三声部示例的 50 个音中有 17 个旋律音发生变化。保留和弦时为 10 个音中的 5 个，仅重生成桥段时为全部 9 个目标音。一次应用 B 后，撤销可恢复原始字节。只在 Windows 内存参考宿主中验证，未连接真实 DAW 或 AI 服务。
+
+```text
+Source Tick 1920 · existing harmony · melody velocity
+A   81   |================    |
+B   95   |=================== |
+```
+
+[Python sender](../../../../../../examples/sdk/scoped-generation/test_staged_review.py) · [JavaScript receiver](../../../../../../examples/sdk/scoped-generation/staged-review.mjs) · [Apply and Undo checks](../../../../../../examples/sdk/scoped-generation/check-staged-review.mjs)
+
+```powershell
+npm --prefix sdk/typescript run build
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/test_staged_review.py
+```
+
+- `Arrangement.export_record(cid) -> bytes` returns the exact ASCII JSON used for the ID. Keep IDs in a trusted host selection. Pass records as a map from ID to the original JSON string. Do not reserialize it. Hashes do not authenticate a sender.
+- `new ReviewHost(source, revision)` copies the Core bytes. `review(context, selected, records, use)` takes the receiving host's authorized context and IDs. Only selected records are read. It rebuilds the score without calling the provider. The immutable review handle reports the result digest and per-clip counts.
+- `compare(a,b)` returns section and chord change flags and changed generated events keyed by track and absolute Source Tick. Each event carries before and after values, including duration, velocity and pitch or drum slot. A missing side is null. This is a comparison between two candidate arrangements.
+- `apply(handle)` commits one checked snapshot. `undo()` restores one previous snapshot. Both invalidate outstanding handles and advance the revision. `snapshot()` returns a copy of source bytes and the current revision. Stale, foreign or edited handles and invalid selected records raise errors without changing the score.
+- Run in a source checkout with SDK 1.1.27. This example uses internal modules. It adds no public export or file format. The fourth case changes both the layout and progression. The provider fixture exercises saved output only.
