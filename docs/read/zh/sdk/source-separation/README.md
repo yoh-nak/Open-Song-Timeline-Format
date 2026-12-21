@@ -38,6 +38,25 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.2
+
+Python 示例 --refine-harmonics 在 32 种合成混音中将误校正从 16 次减至 0 次。另一位歌手的四次录音中，8 种偏调条件有 7 种比未校正时的目标误差更低。
+
+partial-consensus/2 在至少两个原引导谐波与候选峰相隔至少两个频率格且功率不低于对应峰的 1/16 时保留原值。过近或过弱的竞争音仍可能漏检。默认处理和 C ABI 不变。复现旧结果时用 --guide 传入已保存的 guide 数组并省略校正。
+
+下表是 277 Hz 伴奏下 ±25 音分共八种条件的 dB 算术平均值。四个参考音高均未改变。伴奏泄漏最多增加 0.54 dB。用 --takes 指定含清单中 WAV 的目录。
+
+```text
+dB (8)                 guide    partial-consensus/2
+target error           -7.35         -13.85
+target → residual      -7.35         -14.14
+backing → target      -27.27         -27.23
+```
+
+`python tests/check_competing.py LIBRARY --takes takes`
+
+[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSON](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON](../../../../../sdk/source-separation/tests/competing.json) · [Human Voice Dataset WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
+
 ### 2026.12.21-rc.1
 
 Python 示例新增 --refine-harmonics。四段 VocalSet 元音的 24 种偏调条件下，目标误差均降低，伴奏泄漏最多增加 2.49 dB。

@@ -1,0 +1,39 @@
+{
+  "sourceDirectory": "https://raw.githubusercontent.com/vocobox/human-voice-dataset/77248fc69fd93c40a69d49c0cade4144c5d7a9f4/data/voices/martin/notes/exports/mono/",
+  "license": "https://github.com/vocobox/human-voice-dataset/blob/77248fc69fd93c40a69d49c0cade4144c5d7a9f4/LICENSE",
+  "description": "Human Voice Dataset, martin. MIT, Copyright (c) 2014 vocobox. Four takes of one singer. Reference frequencies and windows from portable-dsp pitch_range_voice.json. PCM not included.",
+  "takes": [
+    {
+      "file": "A3.wav",
+      "sourceSha256": "015bd7c8e36f62301886faed572073bff0aae3330ad92471b168bc9b70d076e1",
+      "startFrame": 17646,
+      "frameCount": 7728,
+      "sampleRateHz": 44100,
+      "sourceHz": 109.802
+    },
+    {
+      "file": "A3-2.wav",
+      "sourceSha256": "6380ade77803daf4355cc088c7d64dccef08d32c689a8686a1ff1bb7cf2a213c",
+      "startFrame": 16542,
+      "frameCount": 7728,
+      "sampleRateHz": 44100,
+      "sourceHz": 109.753
+    },
+    {
+      "file": "A3-3.wav",
+      "sourceSha256": "b8e4edd886d077cb69e6bbb41637d6ab25763c9d950f8cccf589c4f63c178da6",
+      "startFrame": 13230,
+      "frameCount": 7728,
+      "sampleRateHz": 44100,
+      "sourceHz": 109.575
+    },
+    {
+      "file": "A3-4.wav",
+      "sourceSha256": "f2a55affdd66a7a23abd8c06079b56089ca6e5925f3012204430c73965810057",
+      "startFrame": 24270,
+      "frameCount": 7728,
+      "sampleRateHz": 44100,
+      "sourceHz": 108.91
+    }
+  ]
+}

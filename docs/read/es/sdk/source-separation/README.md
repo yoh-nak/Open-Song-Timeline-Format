@@ -38,6 +38,25 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.2
+
+El ejemplo Python --refine-harmonics redujo los ajustes falsos de 16 a 0 en 32 mezclas sintéticas. En cuatro tomas de otro cantante, el error bajó en 7 de 8 casos desafinados frente a la guía sin corregir.
+
+partial-consensus/2 conserva la guía si al menos dos armónicos solicitados están a dos o más intervalos de frecuencia de los picos candidatos y conservan al menos 1/16 de su potencia. Los tonos débiles o sin resolver pueden pasar inadvertidos. Se mantienen los valores predeterminados y la ABI C. Para repetir un resultado use la guía guardada con --guide sin corrección.
+
+Medias en dB de ocho casos de ±25 cents con fondo de 277 Hz. Se conservaron las cuatro guías de referencia. La filtración aumentó hasta 0,54 dB. Pase la carpeta de los WAV indicados a --takes.
+
+```text
+dB (8)                 guide    partial-consensus/2
+target error           -7.35         -13.85
+target → residual      -7.35         -14.14
+backing → target      -27.27         -27.23
+```
+
+`python tests/check_competing.py LIBRARY --takes takes`
+
+[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSON](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON](../../../../../sdk/source-separation/tests/competing.json) · [Human Voice Dataset WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
+
 ### 2026.12.21-rc.1
 
 El ejemplo Python añade --refine-harmonics. Bajó el error del objetivo en los 24 casos desafinados con cuatro vocales de VocalSet. La filtración del acompañamiento aumentó hasta 2,49 dB.

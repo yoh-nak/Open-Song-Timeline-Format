@@ -38,6 +38,25 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.2
+
+Python例の --refine-harmonics で競合する倍音を確認し、合成音32条件で誤補正を16件から0件に減らしました。別の歌手の4テイクでは、音高をずらした8条件中7件で補正前より抽出誤差が減りました。
+
+partial-consensus/2 は、指定音高の倍音が2つ以上残っていると補正を見送ります。判定には候補ピークとの間隔が周波数ビン2個分以上で、そのピークの1/16以上のパワーを持つ成分を使います。分解できない近接音や弱い成分には限界があります。既定の処理とC ABIは変更していません。旧版の結果を再現するには保存した guide を --guide に渡し、補正を省略します。
+
+下表は277 Hzの伴奏を加え、±25セントずらした8条件のdB値の算術平均です。基準音高の4条件は変更なし。伴奏の漏れは最大0.54 dB増えました。--takes には下記の録音一覧にあるWAVを置いたフォルダーを指定します。
+
+```text
+dB (8)                 guide    partial-consensus/2
+target error           -7.35         -13.85
+target → residual      -7.35         -14.14
+backing → target      -27.27         -27.23
+```
+
+`python tests/check_competing.py LIBRARY --takes takes`
+
+[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSON](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON](../../../../../sdk/source-separation/tests/competing.json) · [Human Voice Dataset WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
+
 ### 2026.12.21-rc.1
 
 Python例に倍音から音高を補正する --refine-harmonics を追加。VocalSetの母音4例で±25セントずらした24条件すべてで対象音の誤差が減り、伴奏の漏れは最大2.49 dB増えました。

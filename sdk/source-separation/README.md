@@ -34,6 +34,25 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.2
+
+The Python --refine-harmonics example reduced false guide changes from 16 to 0 in 32 synthetic mixtures. Across four takes by another singer, target error fell in 7 of 8 detuned cases compared with the uncorrected guide.
+
+partial-consensus/2 keeps the guide when two or more requested harmonics remain at least two frequency bins from the candidate peaks with at least 1/16 of their power. Unresolved or weak competitors can escape detection. Defaults and C ABI are unchanged. Replay an old result with its saved guide array via --guide and no refinement.
+
+Arithmetic means in dB for eight ±25 cent cases with 277 Hz backing. All four reference guides stayed unchanged. Backing leakage increased by up to 0.54 dB. Pass the folder containing the listed WAVs to --takes.
+
+```text
+dB (8)                 guide    partial-consensus/2
+target error           -7.35         -13.85
+target → residual      -7.35         -14.14
+backing → target      -27.27         -27.23
+```
+
+`python tests/check_competing.py LIBRARY --takes takes`
+
+[Python](tests/check_competing.py) · [rc.1 JSON](tests/competing-rc1.json) · [rc.2 JSON](tests/competing.json) · [Human Voice Dataset WAV / MIT](tests/other-voices.json)
+
 ### 2026.12.21-rc.1
 
 The Python example adds --refine-harmonics. Target error fell in all 24 detuned cases across four VocalSet vowels. Backing leakage increased by up to 2.49 dB.

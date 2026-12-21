@@ -71,7 +71,7 @@ def check_cli(library, dll_dir):
                 raise ValueError("Invalid CLI combination accepted")
         subprocess.run(cmd + ["--guide", "guide.json"], cwd=root, check=True)
         meta = json.loads((root / "out/result.json").read_text(encoding="utf8"))
-        if (meta["guide_refinement"] != "partial-consensus/1" or
+        if (meta["guide_refinement"] != "partial-consensus/2" or
                 meta["requested_guide"] != guide or meta["accepted_frames"] != 9600 or
                 abs(meta["guide"][0]["frequency_hz"] - 220) > 0.1 or
                 [x["role"] for x in meta["outputs"]] != ["pitched-target", "residual"]):
