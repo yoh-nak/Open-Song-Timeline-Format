@@ -341,12 +341,12 @@
   },
   "singingSmfImport": {
     "branch": "develop",
-    "base": "2479b0028174ff79a836b27059fd287b5bb8d026",
+    "base": "5ff1a1525189d218cf792bdbb827305110a37385",
     "unit": "examples/sdk/singing/import_smf.py",
     "export": "examples/sdk/singing/export_smf.py",
-    "scope": "singing-smf/0.6 reference CLIs, distinct channels by order, ID or matched MIDI, fixed or matching source click intervals, 1-4096 events each for meter and tempo, SMF 1 and Core 6.0.0 in both directions",
-    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos and 4096 meters separately, simultaneous changes, 24/12/36 clocks after lyric and pitch edits, channels 3/16 after reorder, 115 import and 43 export rejections plus 3 CLI rejections",
-    "remaining": "No native project adapters, external host or full schema checks. Next cover multiple clips per vocal track. Reclaimed 63605288 bytes from obsolete Git temporary files.",
+    "scope": "singing-smf/0.7 reference CLIs, disjoint clips restored with matching export report, distinct channels by order, ID or matched MIDI, fixed or matching source click intervals, 1-4096 events each for meter and tempo, SMF 1 and Core 6.0.0 in both directions",
+    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos and 4096 meters separately, simultaneous changes, 24/12/36 clocks after lyric and pitch edits, channels 3/16 after reorder, two clips at 120 and 810 ticks, 115 MIDI, 9 clip report and 48 export rejections plus 3 CLI rejections",
+    "remaining": "No native project adapters, external host or full schema checks. Next cover channel restoration across clip splits. Reclaimed 63605288 bytes from obsolete Git temporary files.",
     "next": "PYTHONPATH=sdk/python/src python examples/sdk/singing/check_import_smf.py"
   },
   "multiRestPhraseMove14": {

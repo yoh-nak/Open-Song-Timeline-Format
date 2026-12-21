@@ -275,6 +275,54 @@ edits = [
 for edit in edits:
     reject_edit(edit)
 
+# Reverse storage order, leading silence, a gap, two local offsets and a tail.
+split = json.loads(candidate)
+voice = split["tracks"][0]
+first, second = voice["clips"][0]["notes"]
+voice["clips"] = [
+    dict(id="later", start=810, duration=270, notes=[dict(second, start=30, duration=120)]),
+    dict(id="early", start=120, duration=600, notes=[dict(first, start=120)]),
+]
+split_bytes = json.dumps(split).encode()
+split_midi, split_report = export(split_bytes)
+split_layout = json.dumps(split_report).encode()
+split_part = bytes.fromhex("00 ff0301 41 8170 ff0503 e38182 00 903c50 8360 803c00 "
+                           "78 ff0501 61 00 903e40 78 803e00 78 ff2f00")
+assert split_midi == fixture(split_part, tempo[7:-4] + tempo[:7] + bytes.fromhex("8838 ff2f00"))
+flat, flat_info = convert(split_midi)
+assert flat_info["clipMode"] == "single" and len(json.loads(flat)["tracks"][0]["clips"]) == 1
+rebuilt, info = convert(split_midi, clip_report=split_layout)
+assert info["clipReportSha256"] == hashlib.sha256(split_layout).hexdigest()
+rebuilt_clips = json.loads(rebuilt)["tracks"][0]["clips"]
+assert [(c["start"], c["duration"], c["notes"][0]["start"]) for c in rebuilt_clips] == [
+    (120, 600, 120), (810, 270, 30)]
+assert events(flat, ["t1"]) == events(rebuilt, ["t1"]) == [
+    (240, 720, 60, "あ", False), (840, 960, 62, "a", False)]
+assert export(rebuilt)[0] == split_midi
+
+bad_layouts = [json.dumps(export_report).encode(), b"{}", b'{"ppq":480,"ppq":480}']
+for index, fields in [(0, dict(start=True)), (0, dict(duration=599)), (0, dict(notes=2)),
+                      (1, dict(start=710)), (1, dict(duration=269)), (1, dict(notes=0))]:
+    broken = json.loads(split_layout)
+    broken["tracks"][0]["clips"][index].update(fields)
+    bad_layouts.append(json.dumps(broken).encode())
+for broken in bad_layouts:
+    try:
+        convert(split_midi, clip_report=broken)
+    except (ValueError, SdkError):
+        continue
+    raise AssertionError("accepted a mismatched clip report")
+
+for index, fields in [(0, dict(start=700)), (1, dict(duration=599)), (1, dict(notes=[])),
+                      (0, dict(duration=271)), (0, dict(enabled=False))]:
+    broken = json.loads(split_bytes)
+    broken["tracks"][0]["clips"][index].update(fields)
+    try:
+        export(json.dumps(broken).encode())
+    except (ValueError, SdkError):
+        continue
+    raise AssertionError("accepted invalid clips")
+
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder) / "song.mid"
     output = Path(folder) / "result"
@@ -332,6 +380,17 @@ with tempfile.TemporaryDirectory() as folder:
     manual = Path(folder) / "manual"
     subprocess.run([*route_cmd[:-1], str(manual), "--channel", "t1=1", "--channel", "t2=16"], check=True)
     assert (manual / "voices.mid").read_bytes() == assigned
+    split_path = Path(folder) / "split.mid"
+    split_path.write_bytes(split_midi)
+    layout_path = Path(folder) / "layout.json"
+    restored_path = Path(folder) / "restored"
+    restore_cmd = [*cmd[:2], str(split_path), str(restored_path), "--clip-report", str(layout_path)]
+    layout_path.write_bytes(bad_layouts[0])
+    assert subprocess.run(restore_cmd, capture_output=True).returncode == 2 and not restored_path.exists()
+    layout_path.write_bytes(split_layout)
+    subprocess.run(restore_cmd, check=True)
+    assert (restored_path / "candidate.ostf").read_bytes() == rebuilt
+print("Clips: independent bytes, local offsets, rests, CLI, 9 report and 5 export rejections")
 print("Channels: 3/16, reordered, lyric edit, explicit 1/16,", len(channel_errors), "rejections + 3 CLI")
 print("Clicks: 24/12/36, edits, fixed 1/36/255, CLI,", len(invalid_clicks), "export rejections")
 print("Meter round trip: 4096 events, tick 720 at 750000 us, independent bytes OK")

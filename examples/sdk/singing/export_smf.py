@@ -86,15 +86,22 @@ def conductor(timeline, duration, report, click_source, clocks_per_click):
 
 def vocal(source, track, channel, duration, report):
     clips = track["clips"]
-    if len(clips) != 1 or clips[0].get("vocalPerformances"):
-        raise ValueError("expected one vocal clip without performance overrides")
-    clip = clips[0]
-    stop = clip["start"] + clip["duration"]
-    if clip["start"] != 0 or not 0 < stop <= duration or not 1 <= len(clip["notes"]) <= 2048:
-        raise ValueError("expected 1–2048 notes in a clip starting at zero within the score")
+    if not clips or not 1 <= sum(len(c["notes"]) for c in clips) <= 2048:
+        raise ValueError("expected 1–2048 notes per vocal track")
+    bounds, layout = {}, []
+    stop = 0
+    for clip in sorted(clips, key=lambda c: c["start"]):
+        start, length = clip["start"], clip["duration"]
+        if (type(start) is not int or type(length) is not int or start < stop
+                or length <= 0 or start + length > duration or not clip["notes"]
+                or clip.get("vocalPerformances")):
+            raise ValueError("expected nonempty, nonoverlapping clips without vocal overrides")
+        stop = start + length
+        bounds[clip["id"]] = (start, stop)
+        layout.append(dict(start=start, duration=length, notes=len(clip["notes"])))
     window = read_core_lyric_window(source, track["id"], 0, duration, CORE_LIMIT, 2000000)
     notes = sorted(window.notes, key=lambda n: n.start_tick)
-    if len(notes) != len(clip["notes"]):
+    if len(notes) != sum(c["notes"] for c in layout):
         raise ValueError("disabled or out-of-range notes")
     links = {}
     positions = {n.id: i for i, n in enumerate(notes)}
@@ -113,8 +120,9 @@ def vocal(source, track, channel, duration, report):
     data = bytearray(b"\0\xff\x03" + vlq(len(encoded)) + encoded)
     last = 0
     for note in notes:
+        begin, end = bounds[note.clip_id]
         if (note.id not in links or note.pitch is None or note.probability != 1
-                or note.start_tick < last or note.end_tick > stop):
+                or note.start_tick < max(last, begin) or note.end_tick > end):
             raise ValueError(f"unsupported gate, pitch, probability or lyrics for {note.id}")
         data += vlq(note.start_tick - last)
         unit, offset = links[note.id]
@@ -132,7 +140,7 @@ def vocal(source, track, channel, duration, report):
         if len(data) > LIMIT:
             raise ValueError("SMF exceeds 1 MiB")
         last = note.end_tick
-    report["tracks"].append(dict(id=track["id"], channelZeroBased=channel, notes=len(notes)))
+    report["tracks"].append(dict(id=track["id"], channelZeroBased=channel, notes=len(notes), clips=layout))
     return chunk(data, stop - last)
 
 
@@ -177,7 +185,7 @@ def export(source, *, click_source=None, clocks_per_click=None, channel_map=None
         raise ValueError("expected Core 6.0.0, SMF PPQ, explicit duration and 1–8 vocal tracks")
     report = dict(sourceSha256=hashlib.sha256(source).hexdigest(), ppq=ppq, tempoMap=[], tracks=[],
                   defaultVelocity=88, defaultVelocityNotes=[], extendMissingLyrics=False,
-                  omitted=["original IDs", "phonetics", "timbre", "expression", "port routing",
+                  omitted=["original IDs", "clip boundaries in standalone MIDI", "phonetics", "timbre", "expression", "port routing",
                            "harmony", "sections", "other score data"])
     data = bytearray(struct.pack(">4sIHHH", b"MThd", 6, 1, len(tracks) + 1, ppq))
     data += conductor(timeline, duration, report, click_source, clocks_per_click)

@@ -8,7 +8,7 @@
 # Repository root, Python 3.11+, sdk/python/src on PYTHONPATH
 python examples/sdk/singing/check_import_smf.py
 python examples/sdk/singing/export_smf.py examples/sdk/singing/voices.ostf export-out
-python examples/sdk/singing/import_smf.py export-out/voices.mid import-out
+python examples/sdk/singing/import_smf.py export-out/voices.mid import-out --clip-report export-out/report.json
 python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out --clicks-from import-out/source.mid --channels-from import-out/source.mid
 python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --clocks-per-click 36 --channel t1=3 --channel t2=16 --channel t3=1
 ```
@@ -16,11 +16,13 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --
 <a id="ja"></a>
 ## 日本語
 
+書出時の `report.json` を `--clip-report` で指定すると、MIDIのSHA-256と各音符の範囲を確認し、クリップの位置と長さを復元します。IDは新しくなります。レポートなしでは各声部を1クリップにまとめます。下の例では曲頭から840 Tickの音符が、2番目のクリップ内では30 Tickに戻ります。複数クリップの復元後はチャンネルを `--channel` で指定してください。
+
 クリック間隔は四分音符を24とするMIDIクロック数です。取込時に `report.json` の `clickMap` に記録し、スコア単体には保存しません。書出時に `--clicks-from` で元の歌声MIDIを指定すると、歌詞や音高を編集した後も間隔を復元できます。PPQと全拍子の位置・分子・分母が一致しない場合は拒否します。全区間を同じ間隔にするには `--clocks-per-click` で1～255を指定します。省略時は24です。
 
 取込・書出ともに、冒頭を含めテンポと拍子をそれぞれ最大4096件扱います。拍子変更の試験例ではTick 480で1/4から1/8へ、Tick 720で6/8へ変わります。Tick 720でテンポが120から80 BPMに変わり、次の「a」は750 msで始まります。音声試聴は一定テンポ限定です。
 
-書出では原本 `source.ostf`、`voices.mid`、`report.json` を保存します。各声部はTick 0からの1クリップにまとめてください。末尾の休符と指定済みベロシティを保持し、未指定の場合だけ88を使います。`extendMissingLyrics` が真なら再取込に `--extend-missing-lyrics` を付けます。既定ではトラック順にチャンネルを割り当てます。
+書出では原本 `source.ostf`、`voices.mid`、`report.json` を保存します。各声部に、重ならない複数のクリップを置けます。各クリップに音符が必要です。末尾の休符と指定済みベロシティを保持し、未指定の場合だけ88を使います。`extendMissingLyrics` が真なら再取込に `--extend-missing-lyrics` を付けます。既定ではトラック順にチャンネルを割り当てます。
 
 元のチャンネルに戻すには `--channels-from` で取込元のMIDIを指定します。PPQとIDごとのトラック内容が一致すれば、声部の並べ替えや歌詞編集の後も復元できます。音符やトラック名を変更した場合は、全トラックに `--channel ID=番号` を指定してください。番号は1～16で重複できません。
 
@@ -31,11 +33,13 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --
 <a id="en"></a>
 ## English
 
+Pass the export `report.json` to `--clip-report` to restore clip positions and lengths after checking the MIDI SHA-256 and note bounds. IDs are regenerated. Without it each part becomes one clip. In the example below the note at song tick 840 returns to local tick 30 in clip 2. After restoring multiple clips, use `--channel` for channel assignments.
+
 There are 24 MIDI clocks per quarter note. Import records the interval in `report.json` under `clickMap`, outside standalone Core. Use `--clicks-from` with the original vocal MIDI after lyric or pitch edits. PPQ and every meter tick, numerator and denominator must match. Alternatively set `--clocks-per-click` to 1–255 for all meters. The default is 24.
 
 Both directions accept up to 4096 events per map including tick zero. The meter test moves from 1/4 to 1/8 at tick 480 and to 6/8 at tick 720. At tick 720 the tempo drops from 120 to 80 BPM and the next lyric a starts at 750 ms. Audio preview requires constant tempo.
 
-Export saves the original `source.ostf`, `voices.mid` and `report.json`. Use one clip per part starting at tick zero. Trailing rests and authored velocities survive. Missing velocities use 88. When `extendMissingLyrics` is true, reimport with `--extend-missing-lyrics`. Channels default to track order.
+Export saves the original `source.ostf`, `voices.mid` and `report.json`. Each part accepts multiple nonoverlapping clips containing notes. Trailing rests and authored velocities survive. Missing velocities use 88. When `extendMissingLyrics` is true, reimport with `--extend-missing-lyrics`. Channels default to track order.
 
 Use `--channels-from` with the original MIDI after reordering tracks or editing lyrics. PPQ and complete tracks matched by ID must agree. After changing notes or track names, use `--channel ID=N` for every track. Use distinct channels from 1 to 16.
 
@@ -46,11 +50,13 @@ Use `--extend-missing-lyrics` only when an unlabelled note continues the previou
 <a id="es"></a>
 ## Español
 
+Indique el `report.json` de exportación con `--clip-report` para recuperar posiciones y duraciones tras verificar el SHA-256 del MIDI y los límites de las notas. Se generan nuevos ID. Sin informe se crea un clip por voz. En el ejemplo, la nota del tick 840 vuelve al tick local 30 del segundo clip. Tras recuperar varios clips, asigne canales con `--channel`.
+
 Una negra equivale a 24 pulsos de reloj MIDI. La importación guarda el intervalo en `clickMap` de `report.json`, fuera de Core. Tras editar la letra o la altura, use `--clicks-from` con el MIDI vocal original. Deben coincidir los PPQ, la posición y la fracción de cada compás indicado. Para un intervalo fijo use `--clocks-per-click` de 1 a 255. El valor predeterminado es 24.
 
 Ambas direcciones admiten hasta 4096 eventos por mapa, incluido el inicial. En la prueba el compás pasa de 1/4 a 1/8 en el tick 480 y a 6/8 en el tick 720. En el tick 720 el tempo baja de 120 a 80 BPM y la sílaba a comienza a los 750 ms. La escucha requiere tempo fijo.
 
-La exportación guarda el original `source.ostf`, `voices.mid` y `report.json`. Use un clip por voz desde el tick cero. Se mantienen los silencios finales y las velocidades de ataque indicadas. Si faltan se usa 88. Si `extendMissingLyrics` es verdadero, reimporte con `--extend-missing-lyrics`. Por defecto, los canales siguen el orden de las pistas.
+La exportación guarda el original `source.ostf`, `voices.mid` y `report.json`. Cada voz admite varios clips con notas sin solapamiento entre clips. Se mantienen los silencios finales y las velocidades de ataque indicadas. Si faltan se usa 88. Si `extendMissingLyrics` es verdadero, reimporte con `--extend-missing-lyrics`. Por defecto, los canales siguen el orden de las pistas.
 
 Use `--channels-from` con el MIDI original tras reordenar las pistas o editar la letra. Deben coincidir los PPQ y el contenido de cada pista por ID. Si cambia notas o nombres, indique `--channel ID=N` para cada pista con números distintos del 1 al 16.
 
@@ -61,11 +67,13 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 <a id="zh"></a>
 ## 简体中文
 
+用 `--clip-report` 指定导出的 `report.json`，校验 MIDI 的 SHA-256 和音符范围后恢复片段位置和长度。ID 会重新生成。不提供报告时，每声部合并为一个片段。下例中，全曲 Tick 840 的音符在第二个片段内恢复到 Tick 30。恢复多个片段后请用 `--channel` 指定通道。
+
 每个四分音符有 24 个 MIDI 时钟脉冲。导入时将节拍器间隔记录在 `report.json` 的 `clickMap` 中，单独的 Core 文件不保存该间隔。编辑歌词或音高后，使用 `--clicks-from` 指定原始歌声 MIDI。PPQ 以及每个拍号的位置、分子和分母必须一致。也可用 `--clocks-per-click` 为全曲指定 1 至 255 的固定间隔，默认值为 24。
 
 导入和导出均支持速度和拍号事件各 4096 条（含起点）。测试中拍号在 Tick 480 从 1/4 变为 1/8，在 Tick 720 变为 6/8。此时速度从 120 降至 80 BPM，音节「a」从 750 毫秒开始。试听仍要求固定速度。
 
-导出保存原件 `source.ostf`、`voices.mid` 和 `report.json`。每声部使用一个从 Tick 0 开始的片段。保留末尾休止和指定力度，未指定时使用 88。若 `extendMissingLyrics` 为真，重新导入时请加上 `--extend-missing-lyrics`。默认按轨道顺序分配通道。
+导出保存原件 `source.ostf`、`voices.mid` 和 `report.json`。每声部支持多个互不重叠且含音符的片段。保留末尾休止和指定力度，未指定时使用 88。若 `extendMissingLyrics` 为真，重新导入时请加上 `--extend-missing-lyrics`。默认按轨道顺序分配通道。
 
 重排轨道或编辑歌词后，可使用 `--channels-from` 指定原始 MIDI。PPQ 和按 ID 匹配的各轨道内容必须一致。修改音符或轨道名称后，请为所有轨道分别指定 `--channel ID=N`，通道编号为 1 至 16，不可重复。
 
@@ -85,10 +93,17 @@ MIDI 60          [ あ · vel 80   )
 MIDI 62                          [a · 64 )
 ```
 
+```text
+PPQ 480    Clip [start, end)   Note [start, end)   Local onset
+1          [120, 720)          [240, 720)          120
+2          [810, 1080)         [840, 960)           30
+```
+
 ### SMF 1 · 1 MiB · PPQ 1–32767
 
 - Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 1–255, 8), either order → 0–4095 additional events of each type, strictly increasing within each type before score end → FF 2F
 - `meterMap[]` · Both reports list `at`, `numerator`, `denominator`. At a shared tick either input order is accepted. Export writes meter first. Nonzero `barOrigin` and `beatGroups` are unsupported.
+- `tracks[].clips[]` · Export lists absolute `start`, `duration` and note count `notes` in chronological order. Import accepts a matching report up to 32 MiB. Use the original report. The MIDI digest checks the file pairing and cannot authenticate edits to the report. Clip names, original IDs and other clip metadata are omitted.
 - `channelMap` · Track ID → 1–16 in both reports. Existing `channelsZeroBased` and `tracks[].channelZeroBased` remain 0–15. Export reports `channelMode` (track-order, explicit, source) and `channelSourceSha256` in source mode. Shared channels can be read but require distinct assignments on export. Click and channel settings are independent.
 - `clickMap[]` · `at` (source tick), `clocksPerClick` (MIDI clocks). Export records `clickMode` (default, fixed, source) and `clickSourceSha256` for source mode. The source must pass the vocal SMF importer. Only click intervals are copied.
 - Import · `tempoMap[]` records source tick `at`, `microsecondsPerQuarter`, `elapsedMicroseconds` [numerator, denominator] and `bpmRounded` per event. Top-level rate refers to tick 0 and the rounding flag covers any event. Score duration includes `conductorEndTick`.

@@ -7,8 +7,10 @@ from pathlib import Path
 import struct
 
 from ostf_sdk import SdkError, validate_core_vocal_references
+from ostf_sdk._json import parse_json
 
 LIMIT = 1 << 20
+REPORT_LIMIT = 32 * LIMIT
 END = b"\xff\x2f\x00"
 
 
@@ -157,7 +159,50 @@ def vocal(reader, index, lyrics, extend):
     return dict(id=key, name=name, trackType="melodic", clips=[clip]), channel
 
 
-def convert(source, extend=False):
+def restore_clips(source, raw_report, ppq, tracks, channels):
+    if len(raw_report) > REPORT_LIMIT:
+        raise ValueError("clip report exceeds 32 MiB")
+    # Reject duplicate keys, excessive nesting and unsafe numbers before using
+    # the original integer tokens for clip offsets and counts.
+    parse_json(raw_report)
+    saved = json.loads(raw_report)
+    if (not isinstance(saved, dict) or saved.get("midiSha256") != hashlib.sha256(source).hexdigest()
+            or type(saved.get("ppq")) is not int or saved["ppq"] != ppq
+            or not isinstance(saved.get("tracks"), list) or len(saved["tracks"]) != len(tracks)):
+        raise ValueError("clip report does not match MIDI bytes, PPQ or track count")
+    for track, channel, row in zip(tracks, channels, saved["tracks"]):
+        flat = track["clips"][0]
+        notes = flat["notes"]
+        if (not isinstance(row, dict) or type(row.get("channelZeroBased")) is not int
+                or row["channelZeroBased"] != channel or type(row.get("notes")) is not int
+                or row["notes"] != len(notes) or not isinstance(row.get("clips"), list)
+                or not 1 <= len(row["clips"]) <= len(notes)):
+            raise ValueError("invalid track in clip report")
+        clips = []
+        cursor = stop = 0
+        for index, entry in enumerate(row["clips"], 1):
+            if (not isinstance(entry, dict) or set(entry) != {"start", "duration", "notes"}
+                    or any(type(v) is not int for v in entry.values())):
+                raise ValueError("invalid clip fields")
+            start, length, count = entry["start"], entry["duration"], entry["notes"]
+            if (start < stop or length <= 0 or start + length > flat["duration"]
+                    or count <= 0 or cursor + count > len(notes)):
+                raise ValueError("invalid clip interval or note count")
+            stop = start + length
+            local = []
+            for note in notes[cursor:cursor + count]:
+                if note["start"] < start or note["start"] + note["duration"] > stop:
+                    raise ValueError("note outside reported clip")
+                local.append(dict(note, start=note["start"] - start))
+            cursor += count
+            key = flat["id"] if len(row["clips"]) == 1 else f'{flat["id"]}.{index}'
+            clips.append(dict(id=key, start=start, duration=length, notes=local))
+        if cursor != len(notes) or stop != flat["duration"]:
+            raise ValueError("clip report does not cover the MIDI track")
+        track["clips"] = clips
+
+
+def convert(source, extend=False, *, clip_report=None):
     if len(source) > LIMIT:
         raise ValueError("input exceeds 1 MiB")
     reader = Reader(source)
@@ -177,6 +222,8 @@ def convert(source, extend=False):
         channels.append(channel)
     reader.finish()
     duration = max(conductor_end, max(t["clips"][0]["duration"] for t in tracks))
+    if clip_report is not None:
+        restore_clips(source, clip_report, ppq, tracks, channels)
     if changes[-1]["at"] >= duration:
         raise ValueError("last tempo must precede the end of the score")
     if meters[-1]["at"] >= duration:
@@ -198,6 +245,9 @@ def convert(source, extend=False):
                   generated=["title", "IDs", "one concatenated phrase per track"],
                   omitted=["channel routing", "metronome settings in standalone Core"],
                   unavailable=["phonetics", "timbre", "original alignment IDs"])
+    report["clipMode"] = "single" if clip_report is None else "report"
+    if clip_report is not None:
+        report["clipReportSha256"] = hashlib.sha256(clip_report).hexdigest()
     return candidate, report
 
 
@@ -206,11 +256,16 @@ def main():
     parser.add_argument("midi", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--extend-missing-lyrics", action="store_true")
+    parser.add_argument("--clip-report", type=Path, help="restore clip timing from the matching export report")
     args = parser.parse_args()
     try:
         with args.midi.open("rb") as stream:
             source = stream.read(LIMIT + 1)
-        candidate, report = convert(source, args.extend_missing_lyrics)
+        layout = None
+        if args.clip_report is not None:
+            with args.clip_report.open("rb") as stream:
+                layout = stream.read(REPORT_LIMIT + 1)
+        candidate, report = convert(source, args.extend_missing_lyrics, clip_report=layout)
         args.output.mkdir()
         (args.output / "source.mid").write_bytes(source)
         (args.output / "candidate.ostf").write_bytes(candidate)

@@ -78,7 +78,7 @@
 | [OSTF Core](../reference/python/archive.md#open_project) | スコア | 指定範囲 | Lite | Lite | Liteに縮小する前に再展開で内容が戻るか確認。 |
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | スコア・素材 | OSTFP | 保存にはSDKを使用。Cの事前確認は可否を報告します。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | コード進行、メロディー、セクション。Coreから縮小するときは省略を確認。 |
-| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | ¹ 歌声のPython実行例。各声部は単音。テンポ・拍子変更を双方向に変換。元MIDIのPPQと拍子列が一致する場合に24・12・36クロックのクリック間隔を復元。トラックIDごとに1～16を重複なく指定。並べ替え後も元MIDIから3番・16番を復元。[Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py)で各4096件を個別に確認。DAW未検証。発音・声質は対象外。 SVP・VSQ/VSQX・VPR・UST/USTXの直接入出力は未実装です。 |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | ¹ 歌声のPython実行例。各声部は単音。テンポ・拍子変更を双方向に変換。元MIDIのPPQと拍子列が一致する場合に24・12・36クロックのクリック間隔を復元。トラックIDごとに1～16を重複なく指定。並べ替え後も元MIDIから3番・16番を復元。重ならない2クリップを書出レポートで復元。MIDI単体では各声部1クリップ。[Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py)で各4096件を個別に確認。DAW未検証。発音・声質は対象外。 SVP・VSQ/VSQX・VPR・UST/USTXの直接入出力は未実装です。 |
 | [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | テンポ・反復 | — | Core / OSTFP | — | 反復を確認後に候補を作成。楽譜全体の往復は未確認。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | オフライン処理例。レートとチャンネル数は処理ごとに確認。 |
 
