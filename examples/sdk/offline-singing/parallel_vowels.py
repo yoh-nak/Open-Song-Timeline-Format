@@ -9,7 +9,8 @@ import sys
 from continuous import ANTICIPATE, PROFILES, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False):
+    graded_s=graded_s or rest_release
     balanced=balanced or graded_s
     sibilant=sibilant or balanced
     base=ANTICIPATE
@@ -39,6 +40,8 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
         # Up to 66 ms of /s/, 40 ms of vowel and 48 ms of filter context.
         caps=dict(caps,engineId=f"formants-{singer}-parallel-graded-s/1",gradedSLevel=True,
                   timing=dict(caps["timing"],lookaheadFrames=7392))
+    if rest_release:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-rest-release/1",restRelease=True)
     return caps
 
 
@@ -86,6 +89,23 @@ def render_balanced(job,caps,vowels):
         for i,x in enumerate(consonant):
             t=min(1.,i/ramp,(n-1-i)/ramp)
             struct.pack_into("<h",audio,2*(a+i),round(x*(1+(gain-1)*t*t*(3-2*t))))
+    if caps.get("restRelease"):
+        for left,right in zip(phones,phones[1:]):
+            gap=right["startFrame"]-left["endFrame"]
+            if (gap<=0 or left["symbol"] not in vowels or left["alphabet"]!="ipa"
+                    or left.get("namespace") is not None):
+                continue
+            # The resonators can remain audible after the drive has faded.
+            # Taper only the last quarter at most, never the engine tail or rest.
+            end=left["endFrame"]-origin
+            duration=left["endFrame"]-left["startFrame"]
+            span=min(duration//4,144+round(432*_smooth(gap/1200)))
+            if span<2 or end>body or end<span:
+                continue
+            for i in range(span):
+                pos=2*(end-1-i)
+                value=struct.unpack_from("<h",audio,pos)[0]
+                struct.pack_into("<h",audio,pos,round(value*_smooth(i/(span-1))))
     result["audio"]=base64.b64encode(audio).decode("ascii")
     return result
 
@@ -94,6 +114,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--rest-release",action="store_true",help="fade voiced resonance before internal rests")
     mode.add_argument("--graded-s",action="store_true",help="ease /s/ gain near duration limits")
     mode.add_argument("--balanced",action="store_true",help="support weak /s/ relative to the following vowel")
     mode.add_argument("--sibilant",action="store_true",help="adaptive vowels with shaped /s/ and a soft attack")
@@ -102,7 +123,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release)
     job=json.load(sys.stdin)
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")
