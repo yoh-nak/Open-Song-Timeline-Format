@@ -286,6 +286,41 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
+def check_ping_automation(rows):
+    """Reconstruct every overlapping tap from the gain at its original onset."""
+    if len(rows) != 420:
+        raise ValueError("Incomplete automation schedule")
+    for i, row in enumerate(rows):
+        hz = (44100, 48000)[i//210]
+        side = i//105 % 2
+        lag = (hz+4)//8
+        span = lag-1+i//35%3
+        wrap = i//5%7+1
+        at = wrap*span + (-1, 0, 31, 32, span//2)[i%5]
+        if tuple(int(row[k]) for k in ("hz", "side", "span", "wrap", "at")) != (
+                hz, side, span, wrap, at):
+            raise ValueError(f"Wrong automation position at row {i+1}")
+
+        def dry(frame):
+            # Relative to the nearest wrap, the fade occupies [-32, 32).
+            boundary = (frame+(span-1)//2)//span
+            offset = frame-boundary*span
+            if not boundary or offset < -32 or frame%span == span//2:
+                return .5
+            return .5 - .375*min(64, offset+33)/64
+
+        levels = [0., 0.]
+        for tap, onset in enumerate(range(at, -1, -lag)):
+            levels[side ^ (tap%2)] += dry(onset)*.5**max(1, tap)
+        # A loop one frame longer than the delay already has a return on
+        # its last frame, before the next reset. No older pass can contribute.
+        reset = .5*dry(at-lag) if at%span >= lag else 0.
+        for field, expected in zip(("dry", "left", "right", "reset_wet"), (dry(at), *levels, reset)):
+            if not math.isclose(float(row[field]), expected, rel_tol=0, abs_tol=1e-9):
+                raise ValueError(f"Incorrect {field} at row {i+1}")
+    return len(rows)
+
+
 def check_ping_loop(rows):
     """Sum the discrete echoes of each input impulse, including overlaps."""
     if len(rows) != 128:
@@ -340,6 +375,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-automation":
+        print(check_ping_automation(read_trace(sys.argv[2])), "automated positions verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-loop":
         print(check_ping_loop(read_trace(sys.argv[2])), "loop positions verified")
         sys.exit(0)

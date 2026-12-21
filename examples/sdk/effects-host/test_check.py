@@ -10,10 +10,24 @@ import unittest
 
 from stages import schedule, summarize_stages
 from alternate import captures, compare, write_summary
-from check import check_ping_loop, check_ping_seek, summarize, clock_report, cpu_report, read_trace, validate_trace
+from check import check_ping_automation, check_ping_loop, check_ping_seek, summarize, clock_report, cpu_report, read_trace, validate_trace
 
 
 class TraceTest(unittest.TestCase):
+    def test_ping_automation(self):
+        rows = read_trace(Path(__file__).with_name("ping-automation.csv"))
+        self.assertEqual(check_ping_automation(rows), 420)
+        self.assertEqual([float(rows[i]["reset_wet"]) for i in (70, 71)], [.25, 0.])
+        with self.assertRaises(ValueError):
+            check_ping_automation(rows[:-1])
+        for i, field, bad in ((1, "dry", ".5"), (2, "dry", "0"), (4, "dry", ".125"),
+                              (70, "reset_wet", "0"), (71, "right", "0"), (72, "right", ".0625"),
+                              (110, "side", "0"), (419, "at", "0")):
+            broken = rows.copy()
+            broken[i] = dict(rows[i], **{field: bad})
+            with self.subTest(i=i, field=field), self.assertRaises(ValueError):
+                check_ping_automation(broken)
+
     def test_ping_loop(self):
         rows = read_trace(Path(__file__).with_name("ping-loop.csv"))
         self.assertEqual(check_ping_loop(rows), 128)

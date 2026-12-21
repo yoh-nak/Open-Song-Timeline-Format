@@ -666,9 +666,14 @@ struct LoopRender {
 };
 
 LoopRender render_loop(unsigned hz,const std::vector<float>& source,unsigned begin,
-                       unsigned end,unsigned passes,unsigned tail) {
+                       unsigned end,unsigned passes,unsigned tail,unsigned halfRamp=0) {
     REQUIRE(begin<end && end<=source.size()/2 && passes>0);
     const unsigned span=end-begin, lag=(hz+4)/8;
+    REQUIRE(halfRamp<span/2);
+    // Each pass restores unity at its midpoint, then starts a fade to 1/4
+    // half a ramp before the wrap. Only the source cursor rewinds.
+    const GainRampEvent events[]{{span/2,1.f,0},{span-halfRamp,.25f,2*halfRamp}};
+    GainSmoother gain;
     const auto total=UINT64(span)*passes+tail;
     REQUIRE(total<=30ull*hz);
     const unsigned length=static_cast<unsigned>(total), stop=length-tail;
@@ -678,8 +683,17 @@ LoopRender render_loop(unsigned hz,const std::vector<float>& source,unsigned beg
     out.kept.resize(2*length);
     // Expand the input independently of the packet reader. For the reference
     // use absolute frame indices instead of the SDK delay or batch cache.
-    for (unsigned i=0;i<stop;++i)
-        std::copy_n(source.data()+2*(begin+i%span),2,out.dry.data()+2*i);
+    for (unsigned i=0;i<stop;++i) {
+        const unsigned f=i%span;
+        float g=1;
+        if (halfRamp) {
+            if (f>=span-halfRamp) g=1.f-.75f*(f-(span-halfRamp)+1)/(2*halfRamp);
+            else if (i>=span && f<span/2)
+                g=1.f-.75f*std::min(2*halfRamp,halfRamp+f+1)/(2*halfRamp);
+        }
+        for (unsigned ch=0;ch<2;++ch)
+            out.dry[2*i+ch]=g*source[2*(begin+f)+ch];
+    }
     auto sends=out.dry, expected=out.dry;
     for (unsigned i=0;i<2*length;++i) {
         const float wet=i<2*lag ? 0.f : .5f*sends[(i-2*lag)^1u];
@@ -706,6 +720,18 @@ LoopRender render_loop(unsigned hz,const std::vector<float>& source,unsigned beg
             auto* cleared=out.cut.data()+2*pos;
             if (pos<stop) {
                 std::copy_n(source.data()+2*read,2*n,block);
+                if (halfRamp) {
+                    const unsigned f=read-begin;
+                    GainRampEvent local[2]{};
+                    unsigned count=0;
+                    for (auto event:events) {
+                        if (event.frame_offset<f || event.frame_offset>=f+n) continue;
+                        event.frame_offset-=f;
+                        local[count++]=event;
+                    }
+                    REQUIRE(gain.process(block,n,2,local,count));
+                    REQUIRE(std::equal(block,block+2*n,out.dry.data()+2*pos));
+                }
                 read+=n;
             }
             std::copy_n(block,2*n,cleared);
@@ -741,7 +767,23 @@ void ping_loop(unsigned hz) {
     }
 }
 
-void listen_loop() {
+void ping_automation(unsigned hz) {
+    const unsigned lag=(hz+4)/8, begin=37, passes=8;
+    for (unsigned side:{0u,1u}) for (unsigned span:{lag-1,lag,lag+1}) {
+        std::vector<float> source(2*(begin+span+1));
+        for (unsigned i=0;i<span;++i) source[2*(begin+i)+side]=.5f;
+        auto out=render_loop(hz,source,begin,begin+span,passes,4*lag,32);
+        for (unsigned lap=1;lap<passes;++lap) {
+            for (unsigned f:{span-1,span,span+31,span+32,span+span/2}) {
+                const auto at=(lap-1)*span+f;
+                std::printf("%u,%u,%u,%u,%u,%.9g,%.9g,%.9g,%.9g\n",hz,side,span,lap,at,
+                            out.dry[2*at+side],out.kept[2*at],out.kept[2*at+1],out.cut[2*at+1-side]);
+            }
+        }
+    }
+}
+
+void listen_loop(bool automate) {
     constexpr unsigned hz=48000;
     std::vector<float> source(2*hz);
     constexpr double notes[]{220,329.63,440};
@@ -751,7 +793,7 @@ void listen_loop() {
         source[2*(starts[k]+n)+k%2]=float(std::min(1.,n/40.)*std::exp(-50*t)*
             std::min(1.,(4799-n)/240.)*(.55*std::sin(phase)+.15*std::sin(3*phase)));
     }
-    const auto out=render_loop(hz,source,0,hz,4,hz);
+    const auto out=render_loop(hz,source,0,hz,4,hz,automate ? 4096 : 0);
     REQUIRE(_setmode(_fileno(stdout),_O_BINARY)!=-1);
     for (const auto* clip:{&out.dry,&out.cut,&out.kept})
         REQUIRE(std::fwrite(clip->data(),sizeof(float),clip->size(),stdout)==clip->size());
@@ -980,7 +1022,14 @@ int main(int argc,char** argv) try {
     REQUIRE(argc==2);
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
-    if (std::string_view(argv[1])=="--listen-loop") { listen_loop(); return 0; }
+    if (std::string_view(argv[1])=="--listen-loop") { listen_loop(false); return 0; }
+    if (std::string_view(argv[1])=="--listen-automation") { listen_loop(true); return 0; }
+    if (std::string_view(argv[1])=="--ping-automation") {
+        std::puts("hz,side,span,wrap,at,dry,left,right,reset_wet");
+        ping_automation(44100);
+        ping_automation(48000);
+        return 0;
+    }
     if (std::string_view(argv[1])=="--ping-loop") {
         std::puts("hz,side,span,lag,pass,at,left,right,reset_wet");
         ping_loop(44100);
