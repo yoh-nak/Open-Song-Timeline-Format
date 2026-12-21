@@ -83,7 +83,6 @@ struct Preview {
     }
 
     bool process(float* left, float* right, int size) {
-        if (stoppedAt < 0 && stopRequested.load()) cancel();
         const int begin = next;
         while (next < count && schedule[next].sampleOffset < cursor + size) {
             schedule[next++].sampleOffset -= cursor;
@@ -131,6 +130,8 @@ OSStatus pull(void* context, AudioUnitRenderActionFlags*, const AudioTimeStamp*,
     if (p.status.load() != 0) return noErr;
     ++p.calls;
     for (int offset = 0; offset < static_cast<int>(n) && p.cursor < p.end;) {
+        // Cancellation can shorten the last block below 512 frames (441 + 32 at 44.1 kHz).
+        if (p.stoppedAt < 0 && p.stopRequested.load()) p.cancel();
         const int size = std::min({block, static_cast<int>(n) - offset, p.end - p.cursor});
         if (!p.process(output[0] + offset, output[1] + offset, size)) {
             for (auto channel : output) std::fill_n(channel, n, 0.f);
