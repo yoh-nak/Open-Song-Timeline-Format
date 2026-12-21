@@ -188,3 +188,4 @@ offline-singing/0.2 legato velocity	Reference example	remix_si.py --then CLI, no
 offline-singing/0.2 velocity replay	Reference example	receive_velocity.mjs CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Node 24.19.0, stored and replay byte-identical WAV	check_receive_velocity.py
 offline-singing/0.2 velocity ranges	Reference example	receive_velocity.mjs CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Node 24.19.0, 76 ranges, exact concatenated PCM	check_slice_velocity.py
 offline-singing/0.2 velocity cache	Reference example	cache_velocity.mjs CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Node 24.19.0, overlap rejection and exact loop PCM	check_cache_velocity.py
+offline-singing/0.2 velocity refresh	Reference example	VelocityCache.refresh reference method, no SDK export	Windows x64	CPython 3.12.14, no DAW	Node 24.19.0, 151200 reused, 11280 refreshed, full PCM match	check_refresh_velocity.py

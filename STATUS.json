@@ -1,4 +1,13 @@
 {
+  "singingVelocityRefresh": {
+    "branch": "develop",
+    "verifiedSource": "fef398b323f8de71ac3fe3e092dace660c4159d0",
+    "scope": "examples/sdk/offline-singing/refresh_velocity.py, cache_velocity.mjs, check_refresh_velocity.py, refresh-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0, velocity 64 to 24. Both casts reused 151200 frames, refreshed 11280 including preceding 480 frames. Exact fresh full PCM after host gains. Sender needs complete target monitor.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-refresh-velocity-example.zip SHA-256 7c6ab554b4cca453115592143bcf82f85baa2746591d3d1fa832e823dc0a90b4",
+    "next": "Check adjacent edits across the tempo boundary and cache reuse for a continuous phrase."
+  },
   "singingVelocityCache": {
     "branch": "develop",
     "verifiedSource": "fa17761b89bab5be5b43d1030cc02b444331fad9",
