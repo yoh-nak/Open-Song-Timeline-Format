@@ -17,7 +17,7 @@ Estimate note onsets and inspect weak or repeated attacks.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python 3.12.14 · 44.1 kHz mono offline. Piano: 13 takes / 26 excerpts. Four instruments: 8 takes / 16 excerpts. Strings: 4 takes, 20 excerpts, −10 ms, 24 repeats and four ranking methods with 1/3/5 additions. No automatic edits or DAW test. | [Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · [Instrument timing](../../examples/sdk/audio-analysis/instruments.md) · [String advance](../../examples/sdk/audio-analysis/strings-advance.md) · [Repeat diagnostics](../../examples/sdk/audio-analysis/string-misses.md) · [Weak peak ranking](../../examples/sdk/audio-analysis/string-ranking.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64 · Python 3.12.14 · 44.1 kHz mono offline. Piano 13 takes / 26 excerpts, four instruments 8 / 16. Strings 4 / 20, −10 ms, 24 repeats, four rankings, 1/3/5 additions. onset-string-spacing/1 compares 0/50/90 ms gaps. No automatic edits or DAW test. | [Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · [Instrument timing](../../examples/sdk/audio-analysis/instruments.md) · [String advance](../../examples/sdk/audio-analysis/strings-advance.md) · [Repeat diagnostics](../../examples/sdk/audio-analysis/string-misses.md) · [Weak peak ranking](../../examples/sdk/audio-analysis/string-ranking.md) · [Peak spacing](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb

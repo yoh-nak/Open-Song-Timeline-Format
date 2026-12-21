@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64、Python 3.12.14、44.1 kHz 单声道离线。钢琴 13 次录音 26 段，四种独奏乐器 8 次录音 16 段。弦乐 4 次录音 20 段，提前 10 ms、24 次重复起音，比较增加 1/3/5 个候选的四种方式。无自动应用，未验证 DAW。 | [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64、Python 3.12.14、44.1 kHz 单声道离线。钢琴13段录音26个片段，4种乐器8段录音16个片段。弦乐4段录音20个片段，提前10 ms，24次同音再发音，4种方法新增1/3/5个候选。onset-string-spacing/1 比较0/50/90 ms间隔。无自动编辑，未验证DAW。 | [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [峰值间隔](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb

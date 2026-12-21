@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64・Python 3.12.14・44.1 kHzモノのオフライン解析。ピアノ13録音26区間、独奏4楽器8録音16区間。弦4録音20区間で10 ms前倒し、再発音24件、候補1・3・5件を追加する4方式を比較。自動適用なし。DAW未検証。 | [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64・Python 3.12.14・44.1 kHzモノのオフライン解析。ピアノ13録音26区間、独奏4楽器8録音16区間。弦4録音20区間で10 ms前倒し、再発音24件、4方式で1・3・5件追加。onset-string-spacing/1で最小間隔0・50・90 msを比較。自動適用なし。DAW未検証。 | [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [ピークの間隔](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb

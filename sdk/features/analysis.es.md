@@ -17,7 +17,7 @@ Estima el inicio de notas y examina ataques débiles o repetidos.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · Python 3.12.14 · mono 44,1 kHz sin conexión. Piano: 13 tomas y 26 fragmentos. Cuatro instrumentos: 8 tomas y 16 fragmentos. Cuerdas: 4 tomas, 20 fragmentos, −10 ms y 24 repeticiones. Cuatro métodos con 1/3/5 candidatos. Sin edición automática ni DAW. | [Nivel previo](../../examples/sdk/audio-analysis/prelevel.md) · [Tiempo por instrumento](../../examples/sdk/audio-analysis/instruments.md) · [Adelanto en cuerdas](../../examples/sdk/audio-analysis/strings-advance.md) · [Diagnóstico de repeticiones](../../examples/sdk/audio-analysis/string-misses.md) · [Selección de picos débiles](../../examples/sdk/audio-analysis/string-ranking.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64 · Python 3.12.14 · 44,1 kHz mono sin conexión. Piano 13 tomas / 26 fragmentos, cuatro instrumentos 8 / 16. Cuerdas 4 / 20, −10 ms, 24 repeticiones, cuatro métodos, 1/3/5 adiciones. onset-string-spacing/1 compara distancias de 0/50/90 ms. Sin edición automática ni pruebas en DAW. | [Nivel previo](../../examples/sdk/audio-analysis/prelevel.md) · [Tiempo por instrumento](../../examples/sdk/audio-analysis/instruments.md) · [Adelanto en cuerdas](../../examples/sdk/audio-analysis/strings-advance.md) · [Diagnóstico de repeticiones](../../examples/sdk/audio-analysis/string-misses.md) · [Selección de picos débiles](../../examples/sdk/audio-analysis/string-ranking.md) · [Distancia entre picos](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb
