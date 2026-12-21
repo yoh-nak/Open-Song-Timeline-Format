@@ -24,6 +24,8 @@ observed   −36.51…−36.35   −1.22…−0.53   +33.98…+35.83
 
 ## ja
 
+[弱音](soft-si.md#ja)
+
 [強弱の編集](remix-si.md#ja)
 
 [高音補正](support-si.md#ja)を使うとき、ホストが同じフォルダーの paired.ostf と合成要求の SHA-256 を照合し、不一致なら停止します。エンジンにはピッチカーブを渡します。弱音はホストが処理し、高音補正の対象から外します。参照例の規則では velocity が1〜95なら (velocity−96)/8 dB、96〜127なら減衰なしです。30 ms以上の整列した単一母音に前後10 msのランプを使います。velocityDeviation は未対応です。
@@ -31,6 +33,8 @@ observed   −36.51…−36.35   −1.22…−0.53   +33.98…+35.83
 各フォルダー内で強弱と高音補正の適用前後を比較できます。減衰はランプを除く声部単独で誤差0.001 dB未満です。表の音程は自己相関による12点の測定です。コーラスを100800フレームから再合成した結果と全体合成が一致しました。共通コードを使う参照実装2本での検証です。聴感、言語別の明瞭度、他社製品、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Soft /s/](soft-si.md#en)
 
 [Remix](remix-si.md#en)
 
@@ -40,6 +44,8 @@ Compare the files within each folder before and after both changes. Stem attenua
 
 ## es
 
+[/s/ suave](soft-si.md#es)
+
 [Remezcla](remix-si.md#es)
 
 Con el [refuerzo de agudos](support-si.md#es), el anfitrión exige que el SHA-256 de paired.ostf coincida con la solicitud. El motor recibe las curvas de tono. El anfitrión excluye las notas suaves del refuerzo. El ejemplo aplica (velocity−96)/8 dB entre 1 y 95, sin atenuación de 96 a 127. Requiere una sola vocal alineada de al menos 30 ms con rampas de 10 ms. Rechaza velocityDeviation.
@@ -47,6 +53,8 @@ Con el [refuerzo de agudos](support-si.md#es), el anfitrión exige que el SHA-25
 Compare los archivos de cada carpeta antes y después de ambos ajustes. Error de atenuación por voz inferior a 0,001 dB sin rampas. Se midió el tono en 12 puntos por autocorrelación. Reanudar en el cuadro 100800 coincidió con la síntesis completa. Los procesos comparten código. Sin evaluar escucha, inteligibilidad por idioma, terceros, DAW ni tiempo real.
 
 ## zh
+
+[弱音](soft-si.md#zh)
 
 [力度编辑](remix-si.md#zh)
 
