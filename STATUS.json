@@ -1,4 +1,11 @@
 {
+  "pitchEdgeSmooth": {
+    "branch": "develop",
+    "verifiedSource": "c08c1ff636259d323c78f450046d775d72b256fe",
+    "scope": "tools/pitch_edge_smooth.py, external pitch-edge-smooth/1 only. No release change.",
+    "verified": "Windows x64 Python 3.12.14. Five tests, 156 replays, 4 retained ends met limits, 308 unchanged. Repeat report and HTML exact, 12 WAVs decoded. No DAW or listening acceptance.",
+    "next": "python -B tools/pitch_edge_smooth.py takes offsets smooth then compare timbre and clicks in smooth/compare.html"
+  },
   "onsetStringMisses": {
     "branch": "develop",
     "verifiedSource": "68624ec168ec789c18e6c39c5a23be8329c13c3f",
