@@ -114,3 +114,4 @@ offline-singing/0.2 --tap-fall-decay	Reference example	continuous.py CLI, no SDK
 offline-singing/0.2 --nucleus-vibrato	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 12 excerpts, partial edit, listening pending	check_nucleus_vibrato.py
 offline-singing/0.2 --held-vibrato-ramp	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 8 resumes, lower reuse, listening pending	check_held_vibrato_ramp.py
 offline-singing/0.2 --wide-held-slide	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 4 resumes, lower reuse, listening pending	check_wide_held_slide.py
+offline-singing/0.2 --held-slide-level	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 4 resumes, lower reuse, listening pending	check_held_slide_level.py

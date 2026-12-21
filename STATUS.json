@@ -1,4 +1,13 @@
 {
+  "singingHeldSlideLevel": {
+    "branch": "develop",
+    "verifiedSource": "4d3747c6d8bae203b1c94807eebbaaa568d78e52",
+    "scope": "examples/sdk/offline-singing/continuous.py --held-slide-level, check_held_slide_level.py, held-slide-level.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese mi, two singers, 120 to 60 BPM. MIDI 66-79-66 RMS dips 4.41-6.06 to 1.64-2.48 dB. Identical oscillator frequencies, harmonic shares within 0.68 percentage points. Four exact resumes. MIDI 78 edit, full lead and reused lower matched fresh WAVs. Five level controls.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-held-slide-level-example.zip SHA-256 2ef1930d33d3eef344028090433efa9158d31649d06a65e46dd6c10780404bfc",
+    "next": "Review balance/compare.html blind and compare wider vowel inventories."
+  },
   "singingWideHeldSlide": {
     "branch": "develop",
     "verifiedSource": "4c74b15bc94491bd13bfb202bb9779e510cbcb6b",
