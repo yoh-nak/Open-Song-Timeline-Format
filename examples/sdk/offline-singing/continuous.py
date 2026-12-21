@@ -4281,10 +4281,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         mid_gain = 0.
         track_mid = False
         step_balance = False
+        # Open vowels can end before the gate when a consonant leads
+        # into the next syllable. Use only the actual vowel duration.
+        open_vowel = caps.get("openVowelBalance") and symbol in ("a","ɑ")
         if (caps.get("midVowelBalance") and symbol in vowels
-                and (symbol in ("e","o") or (symbol=="ɛ" and caps.get("openMidBalance")))
-                and event.get("namespace") is None
-                and start == note["startFrame"] and stop == note["endFrame"]):
+                and (open_vowel or symbol in ("e","o") or (symbol=="ɛ" and caps.get("openMidBalance")))
+                and event.get("namespace") is None and start == note["startFrame"]
+                and (stop == note["endFrame"] or (open_vowel and stop < note["endFrame"]))):
             if curve is None:
                 mid_gain = _mid_vowel_balance(source, 440*2**((note["midi"]-69)/12), stop-start)
             elif caps.get("midVowelCurve") and stop-start > .100*RATE:
@@ -7893,6 +7896,8 @@ if __name__ == "__main__":
                         help="ease early voiced peaks on aspirated vowel entries")
     parser.add_argument("--open-mid-balance", action="store_true",
                         help="use the singer's native /ɛ/ resonances for mid-vowel balance")
+    parser.add_argument("--open-vowel-balance", action="store_true",
+                        help="use the singer's /ɑ/ and /a/ resonances for mid-vowel balance")
     parser.add_argument("--mid-vowel-step", action="store_true",
                         help="ease sudden level changes at stepped /e/ and /o/ pitch points")
     parser.add_argument("--mid-vowel-curve", action="store_true",
@@ -8140,6 +8145,8 @@ if __name__ == "__main__":
         parser.error("--rest-entry-level requires --rest-entry")
     if args.open_mid_balance and not args.mid_vowel_balance:
         parser.error("--open-mid-balance requires --mid-vowel-balance")
+    if args.open_vowel_balance and not args.mid_vowel_balance:
+        parser.error("--open-vowel-balance requires --mid-vowel-balance")
     if args.mid_vowel_step and not args.mid_vowel_curve:
         parser.error("--mid-vowel-step requires --mid-vowel-curve")
     if args.mid_vowel_curve and not args.mid_vowel_balance:
@@ -8885,6 +8892,9 @@ if __name__ == "__main__":
     if args.open_mid_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openmidbalance/1",
                     openMidBalance=True)
+    if args.open_vowel_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openvowelbalance/1",
+                    openVowelBalance=True)
     if args.mid_vowel_step:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelstep/1",
                     midVowelStep=True)

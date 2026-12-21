@@ -15,25 +15,25 @@ from reuse import previous
 from checkpoint_excerpt import plan
 
 
-def score(depth=400):
+def score(depth=400,*,english=False):
     data=json.loads(SCORE)
     clip=data["tracks"][0]["clips"][0]
-    note=clip["notes"][-1]
+    note=clip["notes"][1 if english else -1]
     note["pitch"]=81
     clip["vocalPerformances"][0]["pitchCurves"].append(dict(
-        id="est.step",targetNoteId=note["id"],unit="cents",interpolation="step",
+        id="ah.step" if english else "est.step",targetNoteId=note["id"],unit="cents",interpolation="step",
         points=[dict(at=note["start"]+t,value=c)
                 for t,c in ((0,0),(241,depth),(481,0),(960,0))]))
     return encode(data)
 
 
-def save(root,name,profile,enabled,prior=None):
-    raw=score()
+def save(root,name,profile,enabled,prior=None,*,english=False):
+    raw=score(english=english)
     lead=_requests(raw)[0]
     cmd,_=line_route(lead,profile)
     cmd+=["--mid-vowel-balance","--mid-vowel-curve","--mid-vowel-step"]
     if enabled:
-        cmd.append("--open-mid-balance")
+        cmd.append("--open-vowel-balance" if english else "--open-mid-balance")
     policy=mapping(cmd)[1] if profile=="compact" else None
     return run(raw,root/name,FULL,routes={"voice.lead":cmd},strict=True,
                mix=True,ipa_map=policy,reuse=prior)
@@ -61,27 +61,37 @@ def compare(folder):
     assert after["phonemes"][-1]["symbol"]=="ɛ"
 
 
-def listen(root):
+def listen(root,*,english=False):
     import secrets
     from blind_phrase import blind
     from blind_turn import page
     from check_blind_phrase import check_pack
     from check_blind_turn import check_page
     cases=[("compact-wide","lead"),("extended","lead")]
+    if english:
+        cases=[(profile,part) for profile in ("extended","compact-wide","compact")
+               for part in ("lead","duet")]
     output=root/"comparison"
     output.mkdir()
     frames=231480  # Include the 480-frame release tail.
     def reader(folder,part):
         profile,mode=folder.name.rsplit("-",1)
-        return struct.unpack("<%dh"%frames,previous(root/profile/mode,0)[1])
+        source=root/("mapped" if profile=="compact" else profile)/mode
+        if part=="duet":
+            import wave
+            with wave.open(str(source/"mix.wav")) as stream:
+                assert (stream.getframerate(),stream.getnchannels(),stream.getsampwidth(),
+                        stream.getnframes())==(48000,1,2,frames)
+                return struct.unpack("<%dh"%frames,stream.readframes(frames))
+        return struct.unpack("<%dh"%frames,previous(source,0)[1])
     blind(output,secrets.randbits(63),cases=cases,reader=reader)
     page(output,cases,frames=frames)
     check_pack(output,cases,reader=reader,frames=frames)
     check_page(output,cases,frames=frames)
 
 
-def verify(root):
-    raw=score()
+def verify(root,*,english=False):
+    raw=score(english=english)
     assert (root/"mixed-step.ostf").read_bytes()==raw
     source=json.loads(encode(_requests(raw)[0]))  # Compare the JSON wire representation.
     cmd,_=line_route(source,"compact")
@@ -93,8 +103,9 @@ def verify(root):
         assert not (root/"blocked").exists()
     else:
         raise AssertionError("missing unsupported IPA diagnostics")
-    for profile in ("extended","compact-wide"):
-        compare(root/profile)
+    if not english:
+        for profile in ("extended","compact-wide"):
+            compare(root/profile)
     for filename in ("0.wav","1.wav","mix.wav"):
         assert (root/"compact"/filename).read_bytes()==(root/"fresh"/filename).read_bytes()
     lower=previous(root/"extended/base",1)[1]
@@ -119,7 +130,8 @@ def verify(root):
         else:
             assert job["phonemes"]==source["phonemes"]
         origin=job["pcm"]["startFrame"]
-        for edge in (156000,204000,216050,228050):
+        edges=(60000,72050,84050,102000) if english else (156000,204000,216050,228050)
+        for edge in edges:
             a,b=edge-120,edge+1440
             part=plan(job,states,a,b)
             out=continuous.render(part,part["capabilities"],continuous.PROFILES[profile])
@@ -127,7 +139,7 @@ def verify(root):
             assert (base64.b64decode(out["audio"])[2*skip:2*(skip+b-a)]
                     ==pcm[2*(a-origin):2*(b-origin)])
         print(profile,"timing, lower voice and four excerpts exact",flush=True)
-    listen(root)
+    listen(root,english=english)
 
 
 if __name__=="__main__":
