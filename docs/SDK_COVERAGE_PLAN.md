@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 92f76388b · [Japanese phrase dynamics](../examples/sdk/offline-singing/morning-arc.md#en) Windows, two assignments, 40 stem and 20 mix joins, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 10284a72c · [Japanese phrase release](../examples/sdk/offline-singing/blue-morning.md#en) Windows, two assignments, 15 notes per voice, 2 rests, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · fb1104bdd · [Mixed consonant lengths](../examples/sdk/offline-singing/varied-s.md#en) Windows, two assignments, 24 mixes, 4 lengths, exact full PCM, CPython 3.12.14. Listening pending.

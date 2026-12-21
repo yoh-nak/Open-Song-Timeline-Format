@@ -1,4 +1,13 @@
 {
+  "singingMorningArc": {
+    "branch": "develop",
+    "verifiedSource": "92f76388be8e93078d941eabddb75c983a340b62",
+    "scope": "examples/sdk/offline-singing/morning_arc.py, blue_morning.py, check_morning_arc.py, morning-arc.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. Mean absolute 30 ms RMS step fell from 1.508 to 0.572 dB on 40 stem joins and 0.924 to 0.317 on 20 mix joins. Three increases on stems 70-100 ms away. Autocorrelation pitch estimate difference below 0.01 cent at 60 vowel centers.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-arc-example.zip SHA-256 aa84890fbe7fa8c956a74dc5578471ab029908c9390eff0b35be5f8981e68088",
+    "next": "Check wider transition windows and phrase emphasis on other melodic contours."
+  },
   "singingBlueMorning": {
     "branch": "develop",
     "verifiedSource": "10284a72c03182f1704c96f297830f970b32fbda",
