@@ -22,3 +22,4 @@ Attack timing comparison	Reference example	onset-attack/1 JSON, no SDK export	Wi
 Onset shift audit	Reference example	onset-shift/1 JSON, no SDK export	Windows x64	Python 3.12, 13 disjoint MusicNet piano passages	Offline comparison only	shift.md
 Pre-onset level and selective delay	Reference example	onset-prelevel/1 JSON, no SDK export	Windows x64	Python 3.12.14, 26 passages from 13 mono piano recordings at 44.1 kHz, no DAW	Experimental offline comparison, no automatic edits	prelevel.md
 Instrument onset timing	Reference example	onset-instruments/1 JSON, no SDK export	Windows x64	Python 3.12.14, 16 excerpts from 8 mono solo recordings at 44.1 kHz, no DAW	Experimental offline comparison, no automatic edits	instruments.md
+String onset advance	Reference example	onset-strings/1 JSON, no SDK export	Windows x64	Python 3.12.14, 20 disjoint excerpts from 4 mono string recordings at 44.1 kHz, no DAW	Experimental offline comparison, no automatic edits	strings-advance.md

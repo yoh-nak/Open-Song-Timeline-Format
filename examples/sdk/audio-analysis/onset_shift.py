@@ -36,9 +36,9 @@ def passages(folder):
         yield take,start,samples,labels
 
 
-def audit(row, index):
+def audit(row, index, *, method="midpoint"):
     """Compare optimal assignments and follow each original event past the tolerance."""
-    base,shift = (row["methods"][name] for name in ("guarded","midpoint"))
+    base,shift = (row["methods"][name] for name in ("guarded",method))
     before,after = base["detected"],shift["detected"]
     if len(before) != len(after) or any(
             a >= b for seq in (before,after) for a,b in zip(seq,seq[1:])):
