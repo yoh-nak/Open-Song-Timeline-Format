@@ -62,8 +62,13 @@ for (const [i,[start,end]] of ranges.entries()) {
   const stems=voices.map((v,k)=>{
     const name=k===0?"lead.wav":"lower.wav";
     writeFileSync(join(dir,name),wav(v.wav,audio[k]),{flag:"wx"});
+    // Clip only the diagnostic view. Approval still covers the entire voice.
+    const selectionApproximations=v.changes
+      .filter(g=>g.startFrame<end && start<g.endFrame)
+      .map(g=>({...g,offsetFrames:Math.max(start,g.startFrame)-start,
+        frameCount:Math.min(end,g.endFrame)-Math.max(start,g.startFrame)}));
     return {file:name,voiceId:v.job.voice.id,singer:v.singer,engineId:v.job.capabilities.engineId,
-      approximations:v.changes,pcmSha256:digest(audio[k])};
+      approximations:v.changes,selectionApproximations,pcmSha256:digest(audio[k])};
   });
   const mix=mixPcm(...audio);
   writeFileSync(join(dir,"mix.wav"),wav(voices[0].wav,mix),{flag:"wx"});
