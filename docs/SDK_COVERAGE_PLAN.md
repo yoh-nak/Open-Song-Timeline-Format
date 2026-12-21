@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 0d686d476 · [Light syllable reattack](../examples/sdk/offline-singing/light-reattack.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
 2026-12-22 · 28b068daf · [Spanish si onset](../examples/sdk/offline-singing/s-i-rise.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
 
 2026-12-22 · 3bc650069 · [Open vowel to s transition](../examples/sdk/offline-singing/open-s-release.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.

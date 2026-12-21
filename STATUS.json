@@ -1,4 +1,13 @@
 {
+  "singingLightReattack": {
+    "branch": "develop",
+    "verifiedSource": "0d686d47694d2da0ddb097da81387a450c74b4f4",
+    "scope": "examples/sdk/offline-singing/continuous.py --light-reattack, check_light_reattack.py, light-reattack.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. Spanish i to Mandarin y. Normal vs light marked boundary dip 8.81 to 4.39 and 8.83 to 4.42 dB with identical oscillator traces over 2976 frames per profile. Compact retained regular i to i with previous stems and mix exact.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-light-reattack-example.zip SHA-256 0fb894564d57ae8265755795ce264bdf8d79535503ea89ee16ae07c708fb9dcf",
+    "next": "Review syllables/comparison/compare.html blind and test consecutive marked syllables."
+  },
   "singingSiRise": {
     "branch": "develop",
     "verifiedSource": "28b068daf3111ba0b13bb85e3ce132449734dd87",
