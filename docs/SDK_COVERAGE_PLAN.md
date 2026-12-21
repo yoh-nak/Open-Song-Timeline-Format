@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 2140a71fe · [External /si/](../examples/sdk/offline-singing/engine-si.md#en) Windows, two external pitch resumes, 28 WAV probes, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 47e988cdb · [Duet /si/](../examples/sdk/offline-singing/duet-si.md#en) Windows, two casts, one friction source, 20 ms WAV spectra, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 045aab9d4 · [Duet balance](../examples/sdk/offline-singing/duet-fader.md#en) Windows, two casts, ten shared gates, 20 held-out windows, CPython 3.12.14. Listening pending.

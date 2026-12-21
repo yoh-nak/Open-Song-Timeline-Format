@@ -1,4 +1,13 @@
 {
+  "singingEngineSi": {
+    "branch": "develop",
+    "verifiedSource": "2140a71fecce1985e352646a53b17f67a689b262",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --soft-si, duet_si.py, check_engine_si.py, check_duet_si.py, engine-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 50, 75, 125 ms /s/, MIDI 60 and 76. Two pitch resumes matched full PCM, checkpoints and mix. Two boundary edits required full lead renders. 28 WAV probes max 0.04 cents.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-engine-si-example.zip SHA-256 4b9875e6780772c9a4f091b2a595580bd6ebcce178458f8efa06de99824cf26d",
+    "next": "Measure and improve the transition from consonant noise into voiced onset at different pitches."
+  },
   "singingDuetSi": {
     "branch": "develop",
     "verifiedSource": "47e988cdbc5beaa8508ce5cfed0d2f984c5cd5e5",
