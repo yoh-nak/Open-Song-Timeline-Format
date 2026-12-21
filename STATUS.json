@@ -15,7 +15,9 @@
       "check.py"
     ],
     "limits": "Windows x64 CPython 3.12.14. Integer boundaries, one part and voice per edit. No DAW or renderer. No publication.",
-    "next": "python tools/release_units.py multi-rests 0.16.0-rc.1"
+    "verifiedCommit": "f71a92c85e33c18b07231440e59eee7100484f88",
+    "receipt": "docs/releases/receipts/multi-rests-v0.16.0-rc.1.json",
+    "next": "Await separate approval before publication"
   },
   "portableDspFeedbackControl": {
     "branch": "codex/portable-dsp-effects",
