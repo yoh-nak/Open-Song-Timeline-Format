@@ -1,4 +1,13 @@
 {
+  "singingSweptLevel": {
+    "branch": "develop",
+    "verifiedSource": "30560c83aa2e960c85a4f8c11f32cf62536d39d0",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level, check_swept_level.py, swept-level.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to G4 before /o/. 5 ms peak above reference in dB at 100 and 90 BPM, Extended 5.06 to 2.44 and 5.16 to 2.54, Compact 5.95 to 2.25 and 6.08 to 2.26. Oscillator trace unchanged over 60 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-swept-level-example.zip SHA-256 908717c175e6974f146638f4dc903a00b8e1585b495630d4a630398f7a327976",
+    "next": "Review sweep-test/compare.html blind and measure ascending transitions."
+  },
   "singingVowelRelease": {
     "branch": "develop",
     "verifiedSource": "16748da14114bc2299fc837d875c444aab0c4135",
