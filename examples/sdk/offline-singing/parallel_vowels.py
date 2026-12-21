@@ -10,7 +10,8 @@ import zlib
 from continuous import ANTICIPATE, ONSET_STATE, PROFILES, _friction_seed, coefficients, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False, join_si=False, ease_si=False, cycle_si=False, phase_si=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False, join_si=False, ease_si=False, cycle_si=False, phase_si=False, connected_s=False):
+    phase_si=phase_si or connected_s
     cycle_si=cycle_si or phase_si
     ease_si=ease_si or cycle_si
     join_si=join_si or ease_si
@@ -65,6 +66,8 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
         caps=dict(caps,engineId=f"formants-{singer}-parallel-cycle-si/1",cycleSI=True)
     if phase_si:
         caps=dict(caps,engineId=f"formants-{singer}-parallel-phase-si/1",phaseSI=True)
+    if connected_s:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-connected-s/1",connectedS=True)
     return caps
 
 
@@ -256,8 +259,23 @@ def _join_si(samples,job,points):
                 _balance_si(samples,onset-origin,event["endFrame"]-onset,strength,period)
 
 
+def _release_before_s(samples,end,duration,friction):
+    """Ease the last loud vowel cycles without crossing the phone boundary."""
+    strength=_smooth((duration-2400)/1440)*_smooth((friction-576)/864)
+    if not strength:
+        return
+    level=math.sqrt(sum(x*x for x in samples[end-480:end])/480)
+    prior=math.sqrt(sum(x*x for x in samples[end-960:end-480])/480)
+    depth=min(7,max(0,20*math.log10(max(level/3200,prior/6900,1))))*strength
+    if not depth:
+        return
+    for back in range(48,1920):
+        w=_smooth((1920-back)/1152)*_smooth((back-48)/192)
+        samples[end-back]=round(samples[end-back]*10**(-depth*w/20))
+
+
 def render_balanced(job,caps,vowels):
-    """Change only the middle of a complete /s/. Preserve synthesis checkpoints."""
+    """Apply the negotiated PCM envelopes without modifying synthesis checkpoints."""
     result=render(job,caps,vowels)
     if not caps.get("relativeSLevel"):
         return result
@@ -320,6 +338,12 @@ def render_balanced(job,caps,vowels):
         samples=soften(job,samples)
         if caps.get("joinSI"):
             _join_si(samples,job,result["checkpoints"])
+        if caps.get("connectedS"):
+            for p,q in zip(phones,phones[1:]):
+                if (p["symbol"] in vowels and q["symbol"]=="s" and p["endFrame"]==q["startFrame"]
+                        and all(e["alphabet"]=="ipa" and e.get("namespace") is None for e in (p,q))):
+                    _release_before_s(samples,p["endFrame"]-origin,p["endFrame"]-p["startFrame"],
+                                      q["endFrame"]-q["startFrame"])
         audio=struct.pack(f"<{len(samples)}h",*samples)
     result["audio"]=base64.b64encode(audio).decode("ascii")
     return result
@@ -329,6 +353,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--connected-s",action="store_true",help="ease the end of a loud vowel before /s/")
     mode.add_argument("--phase-si",action="store_true",help="reduce phase-dependent level variation after /s/")
     mode.add_argument("--cycle-si",action="store_true",help="shape low /si/ attacks by the first pitch period")
     mode.add_argument("--ease-si",action="store_true",help="ease abrupt voiced attacks after joined /si/")
@@ -345,7 +370,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si,join_si=args.join_si,ease_si=args.ease_si,cycle_si=args.cycle_si,phase_si=args.phase_si)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si,join_si=args.join_si,ease_si=args.ease_si,cycle_si=args.cycle_si,phase_si=args.phase_si,connected_s=args.connected_s)
     job=json.loads(sys.stdin.buffer.read().decode("utf8"))
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")

@@ -32,11 +32,15 @@ first nominal period             1.179         0.587
 
 ## ja
 
+[連続フレーズの母音末尾](connected-s.md#ja)
+
 [従来の処理](cycle-si.md#ja)に加え、低音の /i/ 冒頭4 msと最初の1周期の音量を第3〜4周期と比較して調整します。既定動作は維持します。位相変更はエンジン内部の試験専用です。ホストは保存状態を変更しません。MIDI 41〜51×2シンガーの各組で12位相の実効値をdBに変換し、標準偏差を求めて22組で平均しました。MIDI 60の24条件は従来と一致。隣接4 msの上昇幅は最大0.41 dB悪化しました。
 
 6回版は同じ子音と6位相の母音を並べた試験音で、音量はファイル全体で合わせました。外部プロセスの音程編集と母音からの再開は全合成と一致。言語別の聴感、実機DAW、リアルタイム動作は未検証です。
 
 ## en
+
+[Connected releases](connected-s.md#en)
 
 Extend the [previous mode](cycle-si.md#en) by comparing the first 4 ms and first period of low /i/ with cycles three and four. Defaults stay unchanged. Only the internal test varies phase. Hosts keep checkpoint bytes opaque. For each singer and MIDI note 41–51, take the population SD of RMS in dB over 12 phases, then average across 22 groups. All 24 MIDI 60 controls were identical. The largest regression in adjacent 4 ms rise was 0.41 dB.
 
@@ -44,11 +48,15 @@ The six-attack fixture pairs one consonant with six vowel phases and matches RMS
 
 ## es
 
+[Finales de vocal](connected-s.md#es)
+
 Se amplía el [modo anterior](cycle-si.md#es) comparando los primeros 4 ms y el primer período de /i/ grave con los ciclos tercero y cuarto. Sin cambios predeterminados. Solo la prueba interna varía la fase. El anfitrión conserva los estados intactos. Para cada voz y nota MIDI 41–51 se calculó la desviación típica poblacional del RMS en dB en 12 fases y se promediaron 22 grupos. Los 24 controles MIDI 60 fueron idénticos. El aumento entre ventanas de 4 ms empeoró hasta 0,41 dB.
 
 La prueba de seis ataques combina una consonante con seis fases vocálicas y ajusta el RMS por archivo. Las ediciones de tono y el inicio desde la vocal en procesos externos coincidieron con la síntesis completa. Sin evaluar escucha por idioma, DAW real ni tiempo real.
 
 ## zh
+
+[连续乐句的元音收尾](connected-s.md#zh)
 
 在[原模式](cycle-si.md#zh)基础上，将低音 /i/ 的前4毫秒和首周期音量分别与第三、四周期比较并调整。默认行为不变。只有内部试验改变相位，宿主保留检查点原始数据。每位歌手在MIDI 41至51各音高上计算12个相位的RMS分贝总体标准差，再对22组取平均。MIDI 60的24个对照结果一致。相邻4毫秒窗口的增幅最多恶化0.41 dB。
 
