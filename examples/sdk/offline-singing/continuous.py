@@ -2620,6 +2620,32 @@ def _quick_gain(audio, start, code, *, arriving):
         struct.pack_into("<h",audio,pos,round(value))
 
 
+def _quick_recovery(audio, start, room, duration):
+    """Ease a local overshoot after a short vowel, without lifting quiet PCM."""
+    ms = RATE//1000
+    strength = _ease((60*ms-room)/(10*ms))*_ease((duration-60*ms)/(10*ms))
+    if not strength:
+        return
+    hop = 2*ms
+    samples = struct.unpack_from(f"<{16*hop}h",audio,2*start)
+    energy = [sum(v*v for v in samples[k:k+2*hop])/(2*hop)
+              for k in range(0,15*hop,hop)]
+    cuts = [0.]*16
+    for i in range(3,12):
+        floor = min(energy[i+1:i+5])
+        if floor >= 100**2 and energy[i] > floor:
+            drop = 10*math.log10(energy[i]/floor)
+            cuts[i+1] = strength*min(1.6,.8*max(0.,drop-.25))
+    # Ease the gain in dB between window centers. Never extend into the release.
+    for k in range(1,14):
+        a,b = [(cuts[j-1]+2*cuts[j]+cuts[j+1])/4 for j in (k,k+1)]
+        if a or b:
+            for i in range(hop):
+                frame = k*hop+i
+                gain = 10**(-(a+(b-a)*_ease(i/hop))/20)
+                struct.pack_into("<h",audio,2*(start+frame),round(samples[frame]*gain))
+
+
 def _support_before_s(audio, edge, duration, consonant_frames, *, front=False, brief=False, open_vowel=False):
     """Ease a steep loss of voicing before a separate /s/ without moving it."""
     ms = RATE//1000
@@ -7483,6 +7509,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 raise ValueError("invalid light reattack gain")
             if code:
                 _quick_gain(audio,start-origin,code,arriving=True)
+            if light_in and caps.get("quickRecovery"):
+                _quick_recovery(audio,start-origin,in_room,stop-start)
             code = _quick_dip(audio,stop-origin,out_room) if light_out else 0
             if code:
                 _quick_gain(audio,stop-origin-RATE*9//1000,code,arriving=False)
@@ -7760,6 +7788,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
+    parser.add_argument("--quick-recovery", action="store_true",
+                        help="ease early level peaks after short marked vowels")
     parser.add_argument("--quick-level", action="store_true",
                         help="ease deep level dips across short marked light reattacks")
     parser.add_argument("--quick-light", action="store_true",
@@ -8588,6 +8618,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.quick_recovery and not args.quick_level:
+        parser.error("--quick-recovery requires --quick-level")
     if args.quick_level and not args.quick_light:
         parser.error("--quick-level requires --quick-light")
     if args.quick_light and not (args.brief_light and args.reattack_core):
@@ -9233,6 +9265,10 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-quicklevel/1",quickLevel=True,
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*9//1000))
+    if args.quick_recovery:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-recovery/1",quickRecovery=True,
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*32//1000))
     if args.slide_landing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-slidelanding/1", slideLanding=True)
     if args.wide_reentry_slide:
