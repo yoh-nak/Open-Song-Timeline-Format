@@ -1,4 +1,13 @@
 {
+  "singingSaRegister": {
+    "branch": "develop",
+    "verifiedSource": "44bf2c797001dd3ad902a444e783decd474fd1c0",
+    "scope": "examples/sdk/offline-singing/register_sa.py, check_s_vowels.py, check_register_sa.py, register-sa.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 12 sa entries with only note pitch varied. Adaptive phase RMS 0.374, 0.416 and 4.304 degrees at MIDI 57, 69 and 81. Fixed better at 69. 48 sine controls estimated 38.00 to 39.66 cents for a 55 cent turn. Six matched reels. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-register-sa-example.zip SHA-256 4c9aa8116c086ece3d4d797566068f09acf7242cea743afde7738b1518e3a7a4",
+    "next": "Test a varying-frequency phase estimator on known curves before comparing high-register attacks."
+  },
   "singingVowelRotations": {
     "branch": "develop",
     "verifiedSource": "8c1e6cfef3c16a33641bce1077cc6b5373fc0685",
