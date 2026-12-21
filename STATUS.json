@@ -1,4 +1,13 @@
 {
+  "macInstrumentAudition": {
+    "branch": "develop",
+    "verifiedCommit": "4e094c1e97da643a539f9f3dfc2b351929e5befc",
+    "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50727529954/job/156533669474",
+    "scope": "Tools revision 1 example.org/audition-midi-v1. examples/sdk/tool-session/instrument.py and sdk/cpp/tests/macos/audition.hpp. No public SDK change.",
+    "checks": "macOS 15 arm64 and Rosetta x86_64 each passed 14 tests. 329.630 and 493.897 Hz, identical stereo PCM at 257 and 480 frames per block. Stop at 4097 frames, 480-frame release, no later attack. Score and history unchanged.",
+    "limits": "Offline reference instrument at 48 kHz, 480 PPQ, fixed 120 BPM. No DAW or device playback.",
+    "next": "Use the tempo map for selections spanning a change. Run PYTHONPATH=sdk/python/src python3 examples/sdk/tool-session/vst3_consumer.py BUILD."
+  },
   "singingNativeHost": {
     "branch": "develop",
     "verifiedSource": "d6df50e7471526a812c4b670832db033320b5870",
@@ -77,7 +86,7 @@
     "checks": "macOS 15 arm64 and Rosetta x86_64, simultaneous VST3 controller/PCM/state isolation and 12 MIDI tests each. arm64 VST3 pair and VST3/CLAP OSTFP save, restart, stale rejection, Undo and device binding replay. Windows JS consumer 11 tests.",
     "limits": "No physical Intel Mac, real DAW or instrument sound in the MIDI test. Development signatures only.",
     "cleanup": "Removed 53370341 logical bytes of duplicate SDK 1.1.27 source ZIP after SHA-256 comparison. Original retained in integrated release assets.",
-    "next": "Connect the selected-track MIDI callback to a native instrument and measure PCM onset and stop. Run python3 examples/sdk/tool-session/vst3_consumer.py BUILD with PYTHONPATH=sdk/python/src."
+    "next": "Completed by macInstrumentAudition for the fixed-clock reference instrument. Run python3 examples/sdk/tool-session/vst3_consumer.py BUILD with PYTHONPATH=sdk/python/src."
   },
   "studioIntegrationReport": {
     "branch": "develop",

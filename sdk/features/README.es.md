@@ -95,7 +95,7 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 
 ✓ Prueba de referencia · × Fuera de Tools. El identificador aax describe el dispositivo guardado. [Alcance](../../docs/DEVELOPMENT_PLAN.ja.md) · [Pruebas](../../docs/SDK_COVERAGE_PLAN.md) · [Procedimientos](../../docs/SDK_ADOPTION.md)
 
-[Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es) Escucha con instrumento VST3 implementada, PCM pendiente de verificación.
+[Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es) Host de referencia sin conexión a 48 kHz. Dos notas VST3 y silencio tras la parada anticipada verificados.
 
 <a id="engines"></a>
 ## 6. Motores y dependencias

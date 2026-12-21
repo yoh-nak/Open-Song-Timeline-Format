@@ -95,7 +95,7 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 
 ✓ Reference test · × Outside Tools scope. A saved aax identifier describes a device. See [scope](../../docs/DEVELOPMENT_PLAN.ja.md), [native tests](../../docs/SDK_COVERAGE_PLAN.md) and [host procedures](../../docs/SDK_ADOPTION.md).
 
-[Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) VST3 instrument audition implemented, PCM verification pending.
+[Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) 48 kHz offline reference host only. Two VST3 tones and silence after early stop verified.
 
 <a id="engines"></a>
 ## 6. Engines and dependencies

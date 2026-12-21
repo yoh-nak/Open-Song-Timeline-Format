@@ -4,7 +4,7 @@
 
 2026-12-21 · 1a9c423fc · [Native pitch edge study](../tools/pitch_edge_study.md#edge-native) · Windows x64, the same 12 saved vocal edits matched Python via Node alone, the installed rc.8 C ABI client plus C99 edges, and C++17 plus C99 edges. No SDK surface or renderer change. 境界処理はSDK外の比較試験で、実DAWと聴感は未確認。
 
-[Mac native Tools](MAC_PLUGINS.md#en) · Revision 1, two concurrent VST3 instances, VST3 and CLAP OSTFP recall, audition and MIDI take adoption through the existing proposal IID. The new gain diagram records the two controller paths. No SDK declaration change. Native instrument output for audition remains open.
+[Mac native Tools](MAC_PLUGINS.md#en) · Revision 1, two concurrent VST3 instances, VST3 and CLAP OSTFP recall, audition and MIDI take adoption through the existing proposal IID. The new gain diagram records the two controller paths. No SDK declaration change. [Selected-track VST3 audition](MAC_PLUGINS.md#audition) verified two tones, matching PCM across block sizes and early stop on macOS 15 arm64 and Rosetta. Only offline 48 kHz at 480 PPQ and fixed 120 BPM. Device playback and variable tempo remain open.
 
 ## Bidirectional file conversion / 双方向ファイル変換
 
