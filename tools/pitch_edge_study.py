@@ -82,7 +82,25 @@ def audition(raw, a, b, versions, credits):
     return '\n'.join(body) + '<p><small>' + html.escape(credits) + '</small></p></html>'
 
 
-def run(directory):
+def save_replay(directory, name, raw, analysis, edit, a, b, pcm, protected, details):
+    """Keep the exact inner JSON bytes and both output identities in a local test record."""
+    final = struct.pack(f"<{b-a}h", *protected[1:-1])
+    start, stop = 44 + 2*a, 44 + 2*b
+
+    def wav_hash(data):
+        return _sha(raw[:start] + data + raw[stop:])
+
+    record = dict(format="pitch-edge-replay/1", policy="cosine-441-1103-16-025/1",
+                  analysis=analysis, curve=json.dumps(edit, indent=2) + "\n",
+                  baselineSha256=wav_hash(pcm), steps16=[end["steps16"] for end in details],
+                  selectionSha256=_sha(final), wavSha256=wav_hash(final))
+    data = json.dumps(record, separators=(",", ":")).encode()
+    with (directory / (name + ".json")).open("xb") as stream:
+        stream.write(data)
+    return _sha(data)
+
+
+def run(directory, sessions=None):
     fixtures = json.loads((EXAMPLES / "pitch_listen.json").read_bytes())
     reference = json.loads(Path(__file__).with_name("pitch_vocal_results.json").read_bytes())["results"]
     results, preview = {}, None
@@ -101,7 +119,8 @@ def run(directory):
             x = list(struct.unpack(f"<{b-a+2}h", f.readframes(b-a+2)))
         identity = dict(sha256=row["sourceSha256"], sampleRateHz=RATE, frames=row["inputFrames"])
         info = _analyze(x[1:-1], identity, [[a, b, "mono"]])
-        digest = _sha((json.dumps(info, indent=2, allow_nan=False) + "\n").encode())
+        analysis = json.dumps(info, indent=2, allow_nan=False) + "\n"
+        digest = _sha(analysis.encode())
         for key, cents in (("up", 200), ("down", -200), ("ramp", None)):
             points = ([[a, cents], [b, cents]] if cents is not None else
                       [[a, -100], [(a+b)//2, 100], [b, 0]])
@@ -123,6 +142,9 @@ def run(directory):
                 measured = measure(z, windows, cents)
                 _require(measured["errorsCents"] == expected["errorsCents"], "interior pitch drift")
                 record.update(measured)
+            if sessions is not None:
+                record["replaySha256"] = save_replay(
+                    sessions, name + "-" + key, raw, analysis, edit, a, b, pcm, z, details)
             results[name + "/" + key] = record
             if name == "f2" and key == "up":
                 preview = audition(raw, a, b, [("原音", x[1:-1]), ("現行版", y[1:-1]),
@@ -135,9 +157,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--preview", type=Path)
+    parser.add_argument("--sessions", type=Path, help="new directory for experimental replay files")
     args = parser.parse_args()
     try:
-        records, content = run(args.directory)
+        if args.sessions is not None:
+            args.sessions.mkdir()
+        records, content = run(args.directory, args.sessions)
+        if args.sessions is not None:
+            with (args.sessions / "measurements.json").open("x", encoding="utf8", newline="\n") as index:
+                json.dump(records, index, indent=2)
         print(json.dumps(records), flush=True)
         if args.preview:
             with args.preview.open("x", encoding="utf8") as stream:

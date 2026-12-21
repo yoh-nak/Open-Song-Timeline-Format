@@ -43,3 +43,26 @@ python -B tools/pitch_edge_study.py takes --preview compare.html
 Windows x64 · Python 3.12.14 · 12 edits · 665 samples changed in f2/up only · 11 identical selections · interior MAE 0.1171 cents for f2/up · 32 fixed-shift window errors unchanged to four decimals. The ramp has no pitch score. The existing rendering diagram and pitch-render-v1 remain unchanged. No SDK export, saved-session change or new release.
 
 12件中11件は選択区間が一致。f2/up のみ665サンプルが変化。固定移調32窓の内部誤差は小数4桁まで一致。変化カーブの音程精度は未評価。現行SDKと保存済みセッションのレンダー契約には未採用。
+
+## pitch-edge-replay/1
+
+[Node 24](pitch_edge_replay.cjs) · [Tests](test_pitch_edge_replay.py) · [pitch-render-v1](../sdk/portable-dsp/examples/c-api/pitch_render.cjs)
+
+- JA　内部試験用。Python は新しいフォルダーに12件の記録を保存します。原音と対象の JSON を別ホストへ移し、信頼できる別経路で保管した `measurements.json` の該当する `replaySha256` を指定します。下の例は f2/up です。出力先省略時は照合のみ。指定時は一致した WAV だけを新規作成します。既存ファイルは上書きしません。
+- EN　Internal test. Transfer the original and one of the 12 records to a second host. Supply the matching `replaySha256` from a separately trusted copy of `measurements.json`. The example uses f2/up. Omit the output to verify only. A successful replay can write a new WAV without overwriting files.
+- ES　Prueba interna. Transfiera el original y uno de los 12 registros a otro anfitrión. Use el `replaySha256` correspondiente de una copia de confianza de `measurements.json` guardada por separado. El ejemplo usa f2/up. Sin destino solo verifica. El WAV nuevo no sustituye archivos existentes.
+- ZH　内部测试。将原音和 12 份记录中的一份移至另一宿主。请从单独保管的可信 `measurements.json` 获取对应的 `replaySha256`。下例使用 f2/up。省略输出路径时仅核对，指定时仅在一致后新建 WAV，不覆盖现有文件。
+
+```sh
+python -B tools/pitch_edge_study.py takes --sessions saved
+node tools/pitch_edge_replay.cjs takes/f2_long_straight_a.wav saved/f2-up.json 3dbec224ca78781279d43deee731eedecb029da27d6eeac9756d0fb4a36f7e89
+node tools/pitch_edge_replay.cjs takes/f2_long_straight_a.wav saved/f2-up.json 3dbec224ca78781279d43deee731eedecb029da27d6eeac9756d0fb4a36f7e89 new.wav
+python -B tools/test_pitch_edge_replay.py takes saved node
+```
+
+`original.wav + saved analysis + saved curve → pitch-render-v1 → independent edge search → steps16 + selectionSha256 + wavSha256`
+
+- JA　44.1 kHz の単音モノラル PCM16、両端に原音が残る単一有声区間限定。作業・出力先ともハードリンクが必要です。記録は元のバイト列のまま使います。再整形、原音や処理条件の変更、照合失敗は終了コード2。新しい設定は原音から別の記録を作ります。
+- EN　Canonical 44.1 kHz mono PCM16. A single voiced interval needs original context at both ends. Temporary and destination filesystems must support hard links. Preserve exact record bytes. Reformatting, stale inputs, changed policy or any mismatch exit with 2. Use a fresh record from the original for different settings.
+- ES　PCM16 mono a 44,1 kHz, un intervalo sonoro con contexto en ambos extremos. Se requieren enlaces físicos en los directorios temporal y de salida. Conserve los bytes exactos. Cambios de formato, original o reglas y discrepancias devuelven 2. Para otros ajustes genere otro registro desde el original.
+- ZH　仅限 44.1 kHz 单声道 PCM16 和两端留有原音的单个有声区间。临时目录和输出目录都需支持硬链接。记录须保留原始字节。重新格式化、原音或策略改变、结果不符时返回 2。更改设置时从原音生成新记录。
