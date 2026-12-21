@@ -347,9 +347,7 @@ def _check_playback_edges(rows, left, right):
                     "PLAYBACK_BOUNDARY")
 
 
-def stage_phrase_delete(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
-                        source_end_tick_exclusive: int, regroup: list[str] | None = None) -> RestEdit:
-    """Erase whole attacks in a written range without closing the gap in time."""
+def _phrase_selection(source, report, voice_id, source_start_tick, source_end_tick_exclusive):
     checked, n, lines, track = _selected_voice(source, report, voice_id)
     rows = checked["measures"]
     left, right = source_start_tick, source_end_tick_exclusive
@@ -357,6 +355,52 @@ def stage_phrase_delete(source: bytes, report: dict, *, voice_id: str, source_st
             and 0 <= left < right <= rows[-1]["endTickExclusive"], "INVALID_TICKS")
     members = _complete_attacks(lines[track], left, right)
     _check_playback_edges(rows, left, right)
+    return checked, n, lines, track, members
+
+
+def stage_phrase_transpose(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                           source_end_tick_exclusive: int, semitones: int) -> RestEdit:
+    """Transpose complete attacks in one voice, retaining written timing and ties."""
+    _, n, lines, track, members = _phrase_selection(
+        source, report, voice_id, source_start_tick, source_end_tick_exclusive)
+    require(type(semitones) is int, "INVALID_SEMITONES")
+    require(semitones != 0, "UNCHANGED_NOTE")
+    pitches = {key: a.pitch + semitones for key, a in members.items()}
+    require(all(0 <= pitch <= 127 for pitch in pitches.values()), "INVALID_PITCH")
+    lines[track] = [sdk.CoreNotePlacement(a.id, a.start_tick, a.end_tick_exclusive, pitches[a.id])
+                    if a.id in members else a for a in lines[track]]
+    after = _rebuild(n, lines, source)
+
+    # Compare the whole score, including every tied fragment, except selected pitch values.
+    def without_pitches(data, expected):
+        doc = json.loads(data)
+        notes = doc["tracks"][track]["clips"][0]["notes"]
+        actual = {a["id"]: a.pop("pitch") for a in notes if a["id"] in expected}
+        require(actual == expected, "PLAYBACK_MISMATCH")
+        owners = {"event:" + key for key in expected}
+        found = set()
+        for event in doc["notation"]["events"]:
+            if event["voiceId"] != voice_id or event["kind"] != "note" or "grace" in event:
+                continue
+            owner = event["id"].rsplit(":", 1)[0]
+            if owner in owners:
+                require("writtenPitch" in event, "MISSING_WRITTEN_NOTE")
+                del event["writtenPitch"]
+                found.add(owner)
+        require(found == owners, "MISSING_WRITTEN_NOTE")
+        return doc
+
+    require(without_pitches(source, {k: a.pitch for k, a in members.items()}) ==
+            without_pitches(after, pitches), "UNRELATED_CHANGE")
+    return RestEdit(source, after)
+
+
+def stage_phrase_delete(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                        source_end_tick_exclusive: int, regroup: list[str] | None = None) -> RestEdit:
+    """Erase whole attacks in a written range without closing the gap in time."""
+    checked, n, lines, track, members = _phrase_selection(
+        source, report, voice_id, source_start_tick, source_end_tick_exclusive)
+    rows = checked["measures"]
     targets = list(members.values())
     touched = {m["measureId"] for m in rows if any(
         a.start_tick < m["endTickExclusive"] and a.end_tick_exclusive > m["startTick"] for a in targets)}

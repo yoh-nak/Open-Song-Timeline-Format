@@ -31,6 +31,8 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
+[乐句移调](../../../../sdk/multi-rests/README.md#transpose-phrase) · 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 0.17.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [伸缩乐句](../../../../sdk/multi-rests/README.md#stretch-phrase) · 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [删除乐句](../../../../sdk/multi-rests/README.md#delete-phrase) · 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)

@@ -31,6 +31,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Transportar una frase](../../../../sdk/multi-rests/README.md#transpose-phrase) · Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. 0.17.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Estirar o comprimir una frase](../../../../sdk/multi-rests/README.md#stretch-phrase) · Ajuste las duraciones y los intervalos de tiempo sin mover el inicio de la selección. Se rechazan los ticks fraccionarios. 0.16.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Borrar una frase](../../../../sdk/multi-rests/README.md#delete-phrase) · Borre un acorde y notas posteriores de una voz sin desplazar los compases ni las demás voces. Puede agrupar los compases vacíos en silencios de varios compases. 0.15.0-rc.1 · Candidato. Una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)

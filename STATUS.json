@@ -1,4 +1,22 @@
 {
+  "multiRestPhraseTranspose17": {
+    "branch": "develop",
+    "unit": "sdk/multi-rests",
+    "version": "0.17.0-rc.1",
+    "scope": "note_entry.py stage_phrase_transpose, D6-113 preview. No SDK export or schema change.",
+    "preflight": {
+      "outputFree": 88125440,
+      "tempFree": 88125440,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check_note_entry.py with published wheel 1.1.27",
+      "check_edits.py",
+      "check.py"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Integer semitones, one part and voice per edit. No DAW or renderer. No publication.",
+    "next": "python tools/release_units.py multi-rests 0.17.0-rc.1"
+  },
   "portableDspDualAutomation": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "03161b8b83a45aab4323457b55a6285ed64107ce",

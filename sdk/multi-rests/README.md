@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.16.0-rc.1
+# OSTF multi-rests 0.17.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[フレーズの移調](#transpose-phrase) · 指定した声部の和音と後続音を半音単位でまとめて移調します。タイ、強弱記号、他声部と調号を保ちます。 0.17.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [フレーズの伸縮](#stretch-phrase) · 選択範囲の始点を固定し、音の長さと間隔を同じ比率で伸縮します。整数 Tick に収まらない場合は変更しません。 0.16.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -46,6 +48,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Transpose a phrase](#transpose-phrase) · Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. 0.17.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Stretch a phrase](#stretch-phrase) · Scale durations and spacing around the fixed selection start. Reject fractional ticks. 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Delete a phrase](#delete-phrase) · Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -85,6 +89,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Transportar una frase](#transpose-phrase) · Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. 0.17.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Estirar o comprimir una frase](#stretch-phrase) · Ajuste las duraciones y los intervalos de tiempo sin mover el inicio de la selección. Se rechazan los ticks fraccionarios. 0.16.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Borrar una frase](#delete-phrase) · Borre un acorde y notas posteriores de una voz sin desplazar los compases ni las demás voces. Puede agrupar los compases vacíos en silencios de varios compases. 0.15.0-rc.1 · Candidato. Una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -123,6 +129,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[乐句移调](#transpose-phrase) · 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 0.17.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [伸缩乐句](#stretch-phrase) · 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -892,3 +900,49 @@ other attacks anywhere in the target span of this voice (NOTE_OVERLAP), repeat o
 (PLAYBACK_BOUNDARY), stale reports (STALE_SOURCE), insufficient regroup coverage (OUTSIDE_SELECTION)
 or unrelated changes (UNRELATED_CHANGE). The SDK may also reject unsupported written durations.
 See [tests](check_note_entry.py).
+
+<a id="transpose-phrase"></a>
+## Transpose a phrase · 0.17.0-rc.1
+
+`note_entry.stage_phrase_transpose(source: bytes, report: dict, *, voice_id: str, source_start_tick: int, source_end_tick_exclusive: int, semitones: int) -> RestEdit`
+
+Optional Python reference example. Use a fresh report for the original bytes, with Source Tick origin 0.
+Select complete attacks in one voice within [source_start_tick, source_end_tick_exclusive).
+Positive integers raise pitch and negative integers lower it. The SDK writes the pitches for all tied
+fragments. Spelling follows the SDK. There is no key change or enharmonic spelling control.
+For selected members of a single chord, keep using stage_chord_transpose. No SDK export or schema change.
+
+上声部だけを全音上げると、ド・ミ・ソはレ・ファ♯・ラに、次のレはミになります。下声部のドは変わりません。
+Raise only the upper voice by two semitones. The triad becomes D, F-sharp and A, followed by E. The bass stays on C.
+
+~~~text
+Source Tick      480          3840       7200 (bass)
+Original         C4 E4 G4     D4         C3
++2 semitones     D4 F#4 A4    E4         C3
+~~~
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_phrase_transpose
+notes = [sdk.CoreNotePlacement(k, 480, 960, p) for k, p in zip("ceg", (60, 64, 67))]
+notes.append(sdk.CoreNotePlacement("d", 3840, 4320, 62))
+base = sdk.stage_notation_melody(9, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 7200, 7680, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(4, 9)]).copy_bytes()
+report = inspect_rests(src, origin_tick=0)
+edit = stage_phrase_transpose(src, report, voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=4800, semitones=2)
+tracks = json.loads(edit.after)["tracks"]
+assert [n["pitch"] for n in tracks[0]["clips"][0]["notes"]] == [62, 66, 69, 64]
+assert tracks[1] == json.loads(src)["tracks"][1]
+assert sdk.read_notation_multi_measure_rests(edit.after) == ((4, 9),)
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+Reject stale reports (STALE_SOURCE), unknown voices (UNKNOWN_VOICE), invalid bounds (INVALID_TICKS),
+empty or clipped selections (EMPTY_SELECTION, PARTIAL_NOTE), repeat or visit edges (PLAYBACK_BOUNDARY),
+non-integer or zero steps (INVALID_SEMITONES, UNCHANGED_NOTE) and any pitch outside 0–127 (INVALID_PITCH).
+A mismatched Core pitch (PLAYBACK_MISMATCH), missing written note (MISSING_WRITTEN_NOTE) or other
+score change (UNRELATED_CHANGE) aborts the whole edit. See [tests](check_note_entry.py).

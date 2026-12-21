@@ -8,7 +8,7 @@ from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
                         stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move,
-                        stage_phrase_delete, stage_phrase_stretch)
+                        stage_phrase_delete, stage_phrase_stretch, stage_phrase_transpose)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -582,6 +582,46 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: stretch(repeated.after, 7680, 480, 960))
     rejected("STALE_SOURCE", lambda: stage_phrase_stretch(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800, target_end_tick_exclusive=9600))
+    def transpose(data, steps, left=0, right=4800, voice="voice"):
+        return stage_phrase_transpose(data, read(data), voice_id=voice, source_start_tick=left,
+                                      source_end_tick_exclusive=right, semitones=steps)
+
+    marked_phrase = sdk.stage_notation_marks(phrase, [("d", "p")], []).copy_bytes()
+    raised = transpose(marked_phrase, 2)
+    changed = json.loads(raised.after)
+    original = json.loads(marked_phrase)
+    assert changed["tracks"][1] == original["tracks"][1]
+    assert changed["tracks"][0]["clips"][0]["notes"] == [
+        dict(a, pitch=a["pitch"] + 2) for a in original["tracks"][0]["clips"][0]["notes"]]
+    assert sdk.read_notation_multi_measure_rests(raised.after) == ((4, 9),)
+    assert transpose(raised.after, -2).after == marked_phrase
+    assert raised.undo(raised.after) == marked_phrase and raised.redo(marked_phrase) == raised.after
+    tied_up = transpose(moved_phrase.after, 2, 8880, 13680).after
+    written = json.loads(tied_up)["notation"]
+    assert written["spans"] == json.loads(moved_phrase.after)["notation"]["spans"]
+    for event in written["events"]:
+        if event["kind"] == "note" and event["voiceId"] == "voice":
+            p = event["writtenPitch"]
+            assert (p["step"], p["alter"]["numerator"], p["octave"]) == {
+                "c": ("D", 0, 4), "e": ("F", 1, 4), "g": ("A", 0, 4), "d": ("E", 0, 4)
+            }[event["id"].split(":")[1]]
+    assert transpose(tied_up, -2, 8880, 13680).after == moved_phrase.after
+    low = transpose(phrase, -48, 7200, 7680, "lower-voice").after
+    assert json.loads(low)["tracks"][1]["clips"][0]["notes"][0]["pitch"] == 0
+    assert json.loads(low)["tracks"][0] == json.loads(phrase)["tracks"][0]
+    high = transpose(phrase, 60, 480, 3840).after
+    assert [a["pitch"] for a in json.loads(high)["tracks"][0]["clips"][0]["notes"]] == [120, 124, 127, 62]
+    rejected("INVALID_PITCH", lambda: transpose(phrase, 61))
+    rejected("INVALID_PITCH", lambda: transpose(phrase, -61))
+    rejected("INVALID_SEMITONES", lambda: transpose(phrase, True))
+    rejected("UNCHANGED_NOTE", lambda: transpose(phrase, 0))
+    rejected("INVALID_TICKS", lambda: transpose(phrase, 1, -1))
+    rejected("EMPTY_SELECTION", lambda: transpose(phrase, 1, 960, 3840))
+    rejected("PARTIAL_NOTE", lambda: transpose(moved_phrase.after, 1, 9600, 13680))
+    rejected("PLAYBACK_BOUNDARY", lambda: transpose(repeated.after, 1, 0, 7680))
+    rejected("STALE_SOURCE", lambda: stage_phrase_transpose(phrase, read(raw), voice_id="voice",
+             source_start_tick=0, source_end_tick_exclusive=4800, semitones=2))
+    print("Phrase transpose: both voices, tied written pitches, marks, range limits and inverse passed.")
     print("Phrase stretch: exact expansion, compression, fixed origin, six ties, regroup and undo passed.")
     print("Phrase delete: four ties, preserved bass, half-open range, regroup and exact restoration passed.")
     print("Phrase move: overlap, stable IDs, four ties, second voice, regroup, inverse and undo passed.")
