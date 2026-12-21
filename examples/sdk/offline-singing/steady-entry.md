@@ -30,11 +30,15 @@ levels/{compact,extended}/{dry,wet}.wav · duet · RMS 2048 ± 0.1
 
 ## ja
 
+[持続母音のビブラート](sustain-preview.md#ja)
+
 [母音開始時の息](phrase-entry.md#ja)と有声音の重なりで音量がばらつくため、最初の2区間で両者のパワーを別々に見積もり、最大±5 dBで補正します。補正は8ミリ秒以内で終わります。音量を合わせた before / after は反復音、dry / wet は同一スコアの2声です。
 
 2声の休符後に最初の2区間の差は extended で10.00から7.79 dBに縮まり、compact では6.85から6.97 dBに増えました。両歌手で41760フレーム目からの再開と差分合成が全体合成に一致しました。聴感、明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[Sustained vowels](sustain-preview.md#en)
 
 Estimate separate voiced and [breath](phrase-entry.md#en) powers in the first two windows to limit level variation. Correction stays within ±5 dB and ends within 8 ms. The matched before / after files repeat a vowel. The dry / wet pairs use the same duet score.
 
@@ -42,11 +46,15 @@ After the duet rest, the first step fell from 10.00 to 7.79 dB for extended and 
 
 ## es
 
+[Vocales sostenidas](sustain-preview.md#es)
+
 Se estiman por separado la potencia de la voz y del [aire](phrase-entry.md#es) en las dos primeras ventanas. La corrección se limita a ±5 dB y termina en 8 ms. Los archivos igualados before / after repiten una vocal. Los pares dry / wet usan el mismo dúo.
 
 Tras el silencio del dúo, el primer salto bajó de 10,00 a 7,79 dB en extended y subió de 6,85 a 6,97 dB en compact. Ambos cantantes coincidieron con el PCM completo al retomar el fotograma 41760 y tras ediciones parciales. Sin evaluar escucha, inteligibilidad, DAW ni tiempo real.
 
 ## zh
+
+[持续元音](sustain-preview.md#zh)
 
 在前两个窗口分别估计有声音和[气声](phrase-entry.md#zh)的功率，补偿限制在±5 dB以内，最长8毫秒。音量匹配的 before / after 为重复元音，dry / wet 使用同一双声部文件。
 

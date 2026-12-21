@@ -109,7 +109,10 @@ function verifyScore(score, j, voice, frame) {
 
 export async function readTransfer(bytes, trustedHash, profile) {
   assert.equal(hash(bytes), trustedHash, "unconfirmed project");
-  const project = await openProject(bytes, limits);
+  // Four confirmed WAVs plus the per-voice curve samples in transfer/2.
+  const budget = profile === "singing-transfer/2"
+    ? { ...limits, maxArchiveBytes: 3_000_000, maxExpandedBytes: 3_000_000 } : limits;
+  const project = await openProject(bytes, budget);
   const read = path => Buffer.from(project.readMember(path).copyBytes());
   const manifest = JSON.parse(read("manifest.json"));
   const score = read("score.ostf"), data = JSON.parse(score);
