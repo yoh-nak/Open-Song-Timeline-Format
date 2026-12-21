@@ -1,9 +1,18 @@
 {
+  "singingMidVowelStep": {
+    "branch": "develop",
+    "verifiedSource": "784dee1d3f361e2305a61d2b07ebb788e51745c3",
+    "scope": "examples/sdk/offline-singing/continuous.py --mid-vowel-step, check_mid_vowel_step.py, mid-vowel-step.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. MIDI 81 ne and 78 no, 64 excerpts exact, reused lower and full lead matched fresh WAVs. Oscillator trace identical for +400 cent return. Step +/-200 and +/-400 cents reduced 20 ms RMS span by 0.017-5.071 dB in 16 cases. Flat, +50 cents, linear and absent curves unchanged. 12 further rapid-step excerpts exact.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-mid-vowel-step-example.zip SHA-256 47bce8a10d6f6a4fe4cecd2ac1bd58b11c5963a8c743a259c119cb6289ddccd5",
+    "next": "Review steps/e/compare.html and steps/o/compare.html blind and test mixed-language phrases."
+  },
   "singingMidVowelCurve": {
     "branch": "develop",
     "verifiedSource": "0750b31bb0df34b604a9a7bacd491d9f1b4ead02",
     "scope": "examples/sdk/offline-singing/continuous.py --mid-vowel-curve, check_mid_vowel_curve.py, mid-vowel-curve.md. Reference CLI only.",
-    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. MIDI 81 ne and 78 no, 64 excerpts exact, reused lower and full lead matched fresh WAVs. Oscillator trace identical for +400 cent return. Linear +/-400 cent arcs reduced 20 ms RMS span by 0.83-3.31 dB. Flat and +/-100 controls measured, absent curves byte exact. Step curves untested. Renderer sweep MIDI 77-90 reduced RMS span by 3.92-4.43 dB across four profile/vowel pairs. MIDI 66 controls unchanged.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. MIDI 81 ne and 78 no, 64 excerpts exact, reused lower and full lead matched fresh WAVs. Oscillator trace identical for +400 cent return. Linear +/-400 cent arcs reduced 20 ms RMS span by 0.83-3.31 dB. Flat and +/-100 controls measured, absent curves byte exact. Step curves untested.",
     "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
     "candidate": "Local source overlay OSTF-mid-vowel-curve-example.zip SHA-256 8ad0175afbe73748786232a609daad6efca15c4fe6aff6371e26bc4a149662b9",
     "next": "Review bend/e/compare.html and bend/o/compare.html blind and check step interpolation."
