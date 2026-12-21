@@ -286,6 +286,41 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
+def check_ping_returns(rows):
+    """Sum dry and earlier taps. The current feedback affects the next return."""
+    if len(rows) != 36:
+        raise ValueError("Incomplete feedback schedule")
+    for i, row in enumerate(rows):
+        hz = (44100, 48000)[i//18]
+        lag = (hz+4)//8
+        starts = (hz-64, 2*hz-32, 3*hz+4*lag-32)
+        at = starts[i//6%3] + (-1, 0, 31, 32, 63, 64)[i%6]
+        if (int(row["hz"]), int(row["at"])) != (hz, at):
+            raise ValueError("Unexpected feedback position")
+
+        def amount(t):
+            def ramp(start):
+                return min(1., max(0., (t-start+1)/64))
+            return .5-.5*ramp(starts[0])+.75*ramp(starts[1])-.5*ramp(starts[2])
+
+        def stereo(t):
+            result = [0., 0.]
+            weight = .5
+            for tap, onset in enumerate(range(t, -1, -lag)):
+                if onset < 3*hz:
+                    result[tap%2] += .25*weight
+                    result[1-tap%2] -= .125*weight
+                if tap:
+                    weight *= amount(onset)
+            return result
+
+        keys = ("feedback", "left", "right", "next_left", "next_right")
+        for key, expected in zip(keys, (amount(at), *stereo(at), *stereo(at+lag))):
+            if not math.isclose(float(row[key]), expected, abs_tol=5e-8, rel_tol=0):
+                raise ValueError(f"Wrong {key} at row {i+1}")
+    return len(rows)
+
+
 def check_ping_mix(rows):
     """Sum alternating taps using the mix at output, never at the input onset."""
     if len(rows) != 38:
@@ -443,6 +478,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-returns":
+        print(check_ping_returns(read_trace(sys.argv[2])), "feedback positions and next returns verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-mix":
         print(check_ping_mix(read_trace(sys.argv[2])), "mix positions verified")
         sys.exit(0)

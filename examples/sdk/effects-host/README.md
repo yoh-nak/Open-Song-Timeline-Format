@@ -47,6 +47,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 --mix は同じ演奏から原音 dry.wav、50%固定の fixed.wav、Dry/Wet を変える automated.wav を作ります。1秒で右に鳴る原音と、1.125秒で左に返る音を聴き比べてください。2秒の音は原音が消え、2.125秒に反復音が返ります。混合比は直線的に64フレームかけて変更し、原音だけの区間も内部への入力と50%のフィードバックを維持します。--ping-mix は別の検査信号を使い、固定64フレームと1～1025フレームの可変分割で、出力とメーター履歴を照合します。オフラインの実装例です。
 
+--returns の fixed.wav と automated.wav はどちらもDry/Wetを50%に固定します。固定版のフィードバックは50%です。自動版では1秒の音は1回だけ返り、2秒の音は振幅が前回の75%ずつ残ります。3.5秒付近で25%へ下げると、次の反復から速く減衰します。各変更は64フレームです。フィードバックは戻ってきた音を次に送る量なので、0%でも今の反復音は消えません。係数は有限の0以上1未満に限定し、不正値があればブロック全体を処理前に拒否します。出力のクリッピング防止機能はありません。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -89,6 +91,8 @@ With --automation, listen for the first note on pass two at 25% amplitude while 
 Compare carry.wav from --redirect and --automation at 1.125 s. From pass two the new audition interrupts the fade at each wrap and rises from the previous gain of 0.625 to unity in 2048 frames. Echoes keep their original input levels. The offline --ping-redirect test interrupts a 64-frame fade at offsets 0, 1 and 31 from the wrap. A 16-frame rise takes its first step on the event frame. Check stereo audio and meter history across four passes plus four delay periods of tail.
 
 --mix renders dry.wav, fixed.wav at 50% wet and automated.wav from one performance. Listen for the right note at 1 s returning on the left at 1.125 s. The direct note at 2 s is muted but its echo arrives at 2.125 s. Linear mix ramps last 64 frames. Input and 50% feedback continue while dry. --ping-mix uses separate test signals and compares output and meter history for fixed 64-frame and variable 1–1025-frame blocks. Offline example only.
+
+Compare fixed.wav and automated.wav from --returns. Both keep Dry/Wet at 50%. The fixed version uses 50% feedback. In the automated version the 1 s note echoes once. The 2 s note retains 75% amplitude per repeat. Around 3.5 s the amount drops to 25%, shortening later echoes. Each ramp takes 64 frames. Zero feedback still plays the current return. Only finite values in [0, 1) are accepted. Invalid blocks fail before processing. No output limiter.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -133,6 +137,8 @@ Compare carry.wav de --redirect y --automation desde 1,125 s. A partir de la seg
 
 --mix genera dry.wav, fixed.wav con 50 % de efecto y automated.wav. La nota derecha de 1 s vuelve a la izquierda a 1,125 s. La señal directa de 2 s se silencia pero vuelve a 2,125 s. La mezcla cambia linealmente en 64 cuadros. La entrada y la realimentación del 50 % siguen activas incluso en seco. --ping-mix usa otras señales para comparar audio e historial con bloques fijos de 64 cuadros y variables de 1 a 1025. Solo sin conexión.
 
+Compare fixed.wav y automated.wav de --returns con Dry/Wet al 50 %. La versión fija usa realimentación del 50 %. En la automática la nota de 1 s vuelve una vez. La de 2 s conserva el 75 % de amplitud por eco. Cerca de 3,5 s baja al 25 % y los ecos siguientes decaen más rápido. Cada rampa dura 64 cuadros. Con 0 % aún se oye el retorno actual. Solo se aceptan valores finitos en [0, 1). Se rechaza el bloque inválido antes de procesarlo. Sin limitador de salida.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -175,6 +181,18 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 从 1.125 秒开始比较 --redirect 与 --automation 的 carry.wav。新示例从第二遍开始在折返处中断渐弱，从前一帧的增益 0.625 用 2048 帧恢复到 1，已有回声保留原输入电平。--ping-redirect 离线测试在折返后第 0、1、31 帧中断 64 帧渐弱，从事件帧开始用 16 帧恢复到 1。核对四遍立体声音频和表头历史，末尾保留四个延迟周期。
 
 --mix 使用同一演奏生成原声 dry.wav、固定 50% 湿声的 fixed.wav 和自动混合的 automated.wav。第 1 秒的右声道原声在 1.125 秒从左侧返回。第 2 秒的原声静音，但回声在 2.125 秒出现。混合比例在 64 帧内线性变化。纯干声时仍保持输入与 50% 反馈。--ping-mix 另用测试信号，以固定 64 帧和可变 1 至 1025 帧核对输出和表头历史。仅离线示例。
+
+比较 --returns 生成的 fixed.wav 和 automated.wav，两者的 Dry/Wet 均为 50%。固定版反馈为 50%。自动版第 1 秒的音只返回一次，第 2 秒的音每次保留前一次振幅的 75%。约 3.5 秒时降至 25%，后续回声衰减加快。每次渐变持续 64 帧。反馈为零时仍能听到当前回声。仅接受 [0, 1) 内的有限值，处理前拒绝含非法值的整块。无输出限幅器。
+
+[ping-returns.csv](ping-returns.csv) · 44.1/48 kHz · 36 positions + 36 delayed returns
+
+    output = 0.5 × dry + 0.5 × delayed
+    send   = dry + feedback × delayed
+    48 kHz · automated.wav · PCM24 absolute peaks
+    note       direct      +125 ms    +250 ms    +375 ms    +500 ms    +625 ms
+    1 s        1950133     1950133          0          0          0          0
+    2 s        1933594     1933594    1450195    1087646     815735     611801
+    3 s        1982494     1982494    1486871    1115153     836365     209091
 
 [ping-mix.csv](ping-mix.csv) · 44.1/48 kHz · 19 positions × 2 rates
 
@@ -392,5 +410,9 @@ python -B listen.py ./host.exe redirect-listen --redirect
 python -B check.py --ping-mix new-ping-mix.csv
 python -B check.py --ping-mix ping-mix.csv
 python -B listen.py ./host.exe mix-listen --mix
+./host.exe --ping-returns > new-ping-returns.csv
+python -B check.py --ping-returns new-ping-returns.csv
+python -B check.py --ping-returns ping-returns.csv
+python -B listen.py ./host.exe returns-listen --returns
 python -B test_check.py
 ```

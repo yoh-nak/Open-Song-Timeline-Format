@@ -116,7 +116,11 @@ struct FeedbackDelay {
         line.reset();
     }
     template<bool cross=false>
-    bool process(float* audio,unsigned frames,const float* mix=nullptr) noexcept {
+    bool process(float* audio,unsigned frames,const float* mix=nullptr,
+                 const float* feedback=nullptr) noexcept {
+        // Reject a bad control block before touching either samples or history.
+        if (feedback) for (unsigned i=0;i<frames;++i)
+            if (!(feedback[i]>=0.f && feedback[i]<1.f)) return false;
         while (frames) {
             const unsigned count=std::min(frames,batch-cursor);
             auto* slot=pending.data()+2*cursor;
@@ -127,7 +131,8 @@ struct FeedbackDelay {
             for (unsigned i=0;i<2*count;++i) {
                 // Output automation never changes the feedback coefficient.
                 const float dry=audio[i], delayed=slot[i];
-                slot[i]=dry+.5f*delayed;
+                const float amount=feedback ? feedback[i/2] : .5f;
+                slot[i]=dry+amount*delayed;
                 const float wet=mix ? mix[i/2] : .5f;
                 audio[i]=(1.f-wet)*dry+wet*delayed;
             }
@@ -138,6 +143,7 @@ struct FeedbackDelay {
             }
             audio+=2*count;
             if (mix) mix+=count;
+            if (feedback) feedback+=count;
             frames-=count;
         }
         return true;
@@ -832,23 +838,29 @@ void listen_loop(bool automate,bool redirect=false) {
     REQUIRE(std::fflush(stdout)==0);
 }
 
-// Output-only linear mix. Keep the delay running even at 100% dry.
-std::vector<float> mix_replay(unsigned hz,const std::vector<float>& input,bool report) {
+enum class Automation { fixed, mix, feedback };
+
+// Drive either the output balance or the return path. Keep the other at 50%.
+std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode) {
+    const bool returns=mode==Automation::feedback;
     const unsigned lag=(hz+4)/8, length=5*hz;
     REQUIRE(input.size()==2*length);
-    const unsigned down=hz-64, up=hz+lag-32, back=3*hz-64;
-    const GainRampEvent events[]{{down,0.f,64},{up,1.f,64},{back,.5f,64}};
-    std::vector<float> mix(length), expected(input.size()), send(input.size());
+    const unsigned down=hz-64, up=returns ? 2*hz-32 : hz+lag-32;
+    const unsigned back=returns ? 3*hz+4*lag-32 : 3*hz-64;
+    const float high=returns ? .75f : 1.f;
+    const GainRampEvent events[]{{down,0.f,64},{up,high,64},{back,high-.5f,64}};
+    std::vector<float> curve(length), expected(input.size()), send(input.size());
     for (unsigned i=0;i<length;++i) {
-        float wet=.5f;
-        if (i>=down) wet=.5f-std::min(64u,i-down+1)/128.f;
-        if (i>=up) wet=std::min(64u,i-up+1)/64.f;
-        if (i>=back) wet=1.f-std::min(64u,i-back+1)/128.f;
-        mix[i]=wet;
+        float value=.5f;
+        if (i>=down) value=.5f-std::min(64u,i-down+1)/128.f;
+        if (i>=up) value=high*std::min(64u,i-up+1)/64.f;
+        if (i>=back) value=high-std::min(64u,i-back+1)/128.f;
+        curve[i]=value;
+        const float wet=returns ? .5f : value;
         for (unsigned ch=0;ch<2;++ch) {
             const unsigned j=2*i+ch;
             const float delayed=i>=lag ? send[(j-2*lag)^1u] : 0.f;
-            send[j]=input[j]+.5f*delayed;
+            send[j]=input[j]+(returns ? value : .5f)*delayed;
             expected[j]=(1.f-wet)*input[j]+wet*delayed;
         }
     }
@@ -875,9 +887,10 @@ std::vector<float> mix_replay(unsigned hz,const std::vector<float>& input,bool r
             }
             std::fill_n(weights.data(),n,1.f);
             REQUIRE(control.process(weights.data(),n,1,local,count));
-            REQUIRE(std::equal(weights.begin(),weights.begin()+n,mix.begin()+i));
+            REQUIRE(std::equal(weights.begin(),weights.begin()+n,curve.begin()+i));
             auto* block=output.data()+2*i;
-            REQUIRE(delay.process<true>(block,n,weights.data()));
+            REQUIRE(delay.process<true>(block,n,returns ? nullptr : weights.data(),
+                                        returns ? weights.data() : nullptr));
             REQUIRE(meter.push(block,n) && oracle.push(expected.data()+2*i,n));
             REQUIRE(same_reading(meter.read_live().value(),oracle.read_live().value()));
             i+=n;
@@ -885,10 +898,18 @@ std::vector<float> mix_replay(unsigned hz,const std::vector<float>& input,bool r
         REQUIRE(output==expected && same_reading(meter.read().value(),oracle.read().value()));
         REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
     }
-    if (report) {
+    if (report && returns) {
+        for (unsigned start:{down,up,back}) {
+            for (unsigned i:{start-1,start,start+31,start+32,start+63,start+64}) {
+                const unsigned next=i+lag;
+                std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,curve[i],output[2*i],
+                            output[2*i+1],output[2*next],output[2*next+1]);
+            }
+        }
+    } else if (report) {
         for (unsigned i:{down-1,down,down+31,hz-1,hz,up-1,up,up+31,up+32,up+63,up+64,
                         hz+2*lag,2*hz,2*hz+lag,back-1,back,back+31,3*hz-1,3*hz})
-            std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,mix[i],input[2*i],input[2*i+1],
+            std::printf("%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g\n",hz,i,curve[i],input[2*i],input[2*i+1],
                         output[2*i],output[2*i+1]);
     }
     return output;
@@ -902,12 +923,40 @@ void check_mix(unsigned hz) {
         input[2*i]=i<hz ? .25f : i==hz ? .5f : 0.f;
         input[2*i+1]=i>=2*hz ? -.125f : 0.f;
     }
-    const auto output=mix_replay(hz,input,true);
+    const auto output=control_replay(hz,input,true,Automation::mix);
     REQUIRE(output[2*hz]==.5f && output[2*hz+1]==0.f);
     REQUIRE(output[2*(hz+lag)+1]>.25f && output[2*(hz+2*lag)]>.25f);
 }
 
-void listen(bool ping,bool automateMix=false) {
+void check_returns(unsigned hz) {
+    const unsigned lag=(hz+4)/8;
+    std::vector<float> input(10*hz);
+    for (unsigned i=0;i<3*hz;++i) {
+        input[2*i]=.25f;
+        input[2*i+1]=-.125f;
+    }
+    const auto output=control_replay(hz,input,true,Automation::feedback);
+    // A zero return coefficient stops recirculation, not the delayed signal.
+    REQUIRE(output[2*(hz+lag)]==.0625f && output[2*(hz+lag)+1]==.0625f);
+    FeedbackDelay delay;
+    REQUIRE(delay.prepare(hz,lag));
+    std::vector<float> hit(2*(3*lag+1));
+    hit[0]=1;
+    REQUIRE(delay.process<true>(hit.data(),lag));
+    for (float bad:{-1.f,1.f,1.1f,NAN,INFINITY}) {
+        const float control[]{0.f,bad};
+        float guard[]{1,2,3,4};
+        REQUIRE(!delay.process<true>(guard,2,nullptr,control));
+        REQUIRE(guard[0]==1 && guard[1]==2 && guard[2]==3 && guard[3]==4);
+    }
+    const float zero=0;
+    REQUIRE(delay.process<true>(hit.data()+2*lag,1,nullptr,&zero));
+    REQUIRE(hit[2*lag+1]==.5f);
+    REQUIRE(delay.process<true>(hit.data()+2*(lag+1),2*lag));
+    REQUIRE(std::all_of(hit.begin()+2*(lag+1),hit.end(),[](float x){return x==0;}));
+}
+
+void listen(bool ping,Automation mode=Automation::fixed) {
     constexpr unsigned hz=48000, lag=6000;
     std::vector<float> dry(2*5*hz);
     constexpr double notes[]{220,329.63,293.66,440};
@@ -936,9 +985,9 @@ void listen(bool ping,bool automateMix=false) {
         loop.reset();
         REQUIRE(loop.process<true>(repeated.data(),5*hz));
     } else for (unsigned i=0;i<dry.size();++i) once[i]=.5f*(once[i]+dry[i]);
-    if (automateMix) {
+    if (mode!=Automation::fixed) {
         once=repeated;
-        repeated=mix_replay(hz,dry,false);
+        repeated=control_replay(hz,dry,false,mode);
     }
     REQUIRE(_setmode(_fileno(stdout),_O_BINARY)!=-1);
     for (const auto* clip:{&dry,&once,&repeated})
@@ -1133,7 +1182,14 @@ int main(int argc,char** argv) try {
     REQUIRE(argc==2);
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
-    if (std::string_view(argv[1])=="--listen-mix") { listen(true,true); return 0; }
+    if (std::string_view(argv[1])=="--listen-mix") { listen(true,Automation::mix); return 0; }
+    if (std::string_view(argv[1])=="--listen-returns") { listen(true,Automation::feedback); return 0; }
+    if (std::string_view(argv[1])=="--ping-returns") {
+        std::puts("hz,at,feedback,left,right,next_left,next_right");
+        check_returns(44100);
+        check_returns(48000);
+        return 0;
+    }
     if (std::string_view(argv[1])=="--ping-mix") {
         std::puts("hz,at,wet,in_left,in_right,left,right");
         check_mix(44100);
