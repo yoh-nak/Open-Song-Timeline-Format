@@ -1,5 +1,8 @@
 """Opt-in monitor gain for weak upper-register /i/ after /s/."""
+import hashlib
+import struct
 import json
+from velocity_host import soften
 import math
 from pathlib import Path
 import sys
@@ -7,7 +10,7 @@ import sys
 from swap_si import bridge,monitor,previous_by_voice,rms,save,smooth
 
 
-def support(job,stem):
+def support(job,stem,*,protected=()):
     """Use one bounded gain per vowel. Leave the friction and first 5 ms alone."""
     output=stem.copy()
     changes=[]
@@ -24,7 +27,7 @@ def support(job,stem):
                 or not 480<=s["endFrame"]-s["startFrame"]<=4800):
             continue
         note=notes.get(v["resolvedNoteId"])
-        if (not note or note["midi"]<=64 or note["id"] in curved or None in curved
+        if (not note or note["id"] in protected or note["midi"]<=64 or note["id"] in curved or None in curved
                 or note["startFrame"]!=v["startFrame"] or note["endFrame"]!=v["endFrame"]):
             continue
         r,a,b=[p["startFrame"]-origin for p in (s,v)]+[v["endFrame"]-origin]
@@ -49,13 +52,36 @@ def support(job,stem):
     return output,changes
 
 
-def mix(takes):
+def expression(job,stem,source):
+    """Resolve authored velocities from the exact score behind the receipt."""
+    if hashlib.sha256(source).hexdigest()!=job["sourceSha256"]:
+        raise ValueError("score does not match rendered source")
+    track,=[t for t in json.loads(source)["tracks"] if t["id"]==job["voice"]["trackId"]]
+    clip,=[c for c in track["clips"] if c["id"]==job["clipId"]]
+    notes={n["id"]:n for n in clip["notes"]}
+    raw=struct.pack(f"<{len(stem)}h",*stem)
+    wet,rows=soften(job,notes,raw)
+    protected={row["noteId"] for row in rows}
+    adjusted,events=support(job,stem,protected=protected)
+    for row in rows:
+        a=row["startFrame"]-job["pcm"]["startFrame"]
+        b=row["endFrame"]-job["pcm"]["startFrame"]
+        adjusted[a:b]=struct.unpack_from(f"<{b-a}h",wet,2*a)
+    return adjusted,events,rows
+
+
+def mix(takes,*,source=None):
     info,_,before=monitor(takes)
     after=before.copy()
     info["vowelSupport"]={}
     for key,(job,pcm,_) in takes.items():
         stem,_=bridge(job,pcm)
-        adjusted,events=support(job,stem)
+        if source is None:
+            adjusted,events=support(job,stem)
+        else:
+            adjusted,events,rows=expression(job,stem,source)
+            if rows:
+                info.setdefault("softNotes",{})[key]=rows
         info["vowelSupport"][key]=events
         for i,(x,y) in enumerate(zip(stem,adjusted)):
             after[i]+=(y-x)/2
@@ -65,7 +91,7 @@ def mix(takes):
 
 
 def audition(folder):
-    info,x,y=mix(previous_by_voice(folder/"edit"))
+    info,x,y=mix(previous_by_voice(folder/"edit"),source=(folder/"paired.ostf").read_bytes())
     (folder/"support.json").write_text(json.dumps(info,indent=2)+"\n",encoding="utf8")
     save(folder/"supported.wav",y)
     for name,data in (("prior",x),("lifted",y)):
