@@ -1,4 +1,13 @@
 {
+  "singingVowelEnvelope": {
+    "branch": "develop",
+    "verifiedSource": "dd8501f8c772d7170aaf6a694c0f68826dd61152",
+    "scope": "examples/sdk/offline-singing/envelope_si.py, bend_si.py, check_envelope_si.py, envelope-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 48 Spanish si turns. Mean absolute onset RMS deviation 6.717% to 0.062% at 10 ms, shifted 5 ms windows 7.543% to 1.501%. Mean pitch and phase deviations rose from 5.599 to 5.746 cents and 1.040 to 1.050 degrees. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-envelope-si-example.zip SHA-256 baaaf3727bbc8bf0511112fdfcf1e7d27b1c945b791ac7be1924344bd8d49e8e",
+    "next": "Compare pitch and phase with and without envelope normalization in the estimator."
+  },
   "singingResidualPhase": {
     "branch": "develop",
     "verifiedSource": "c7e8894a0e947ad50a172fff98221e168c10a55f",
