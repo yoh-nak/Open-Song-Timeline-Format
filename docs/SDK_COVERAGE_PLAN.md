@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 78e6eb226 · [Swapped duet](../examples/sdk/offline-singing/swap-si.md#en) Windows, two assignments, 20 boundaries, full PCM match, CPython 3.12.14. Listening pending.
+
 2026-12-22 · cb2f83e88 · [Routed duet](../examples/sdk/offline-singing/cross-s.md#en) Windows, two reference processes, 12 spectral windows, full PCM match, CPython 3.12.14. Listening pending.
 
 2026-12-22 · f96192906 · [Level-dependent sibilant control](../examples/sdk/offline-singing/local-deess.md#en) Windows, 4 casts, 48 spectral windows, 6 kHz peak step 40 to 1, CPython 3.12.14. Listening pending.

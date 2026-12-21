@@ -1,4 +1,13 @@
 {
+  "singingSwappedDuet": {
+    "branch": "develop",
+    "verifiedSource": "78e6eb2261ebac7e6b79b2bfed26c0606dd89a11",
+    "scope": "examples/sdk/offline-singing/swap_si.py, cross_s.py, check_swap_si.py, swap-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Compact stem 1 ms boundary RMS 180-458 to 599-856 across 10 transitions. Other 10 bypassed. Both backing resumes at 100800 matched full.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-swap-si-example.zip SHA-256 e1c7d0800a8a85cc900bcc190d4f517e4a30b372e7dcda2bb94f09ecb78b2106",
+    "next": "Check pitch periodicity and short IPA si transitions across note registers."
+  },
   "singingRoutedDuet": {
     "branch": "develop",
     "verifiedSource": "cb2f83e88b6260c9740c7ae6c6eec376fbabbf7e",

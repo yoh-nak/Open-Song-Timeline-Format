@@ -179,3 +179,4 @@ offline-singing/0.2 staggered voices	Reference example	connected_mix.py --voice-
 offline-singing/0.2 paired s	Reference example	paired_mix.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 casts, 48 spectral windows, unchanged outside overlaps	check_paired_s.py
 offline-singing/0.2 local deess	Reference example	paired_mix.py --local CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 casts, 48 spectral windows, level and phase sweeps	check_local_deess.py
 offline-singing/0.2 routed duet	Reference example	cross_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 reference processes, 12 spectral windows, partial equals full	check_cross_s.py
+offline-singing/0.2 swapped duet	Reference example	swap_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 assignments, 10 of 20 boundaries processed, partial equals full	check_swap_si.py
