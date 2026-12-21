@@ -217,3 +217,42 @@ python examples/sdk/scoped-generation/test_staged_review.py
 - `compare(a,b)` returns section and chord change flags and changed generated events keyed by track and absolute Source Tick. Each event carries before and after values, including duration, velocity and pitch or drum slot. A missing side is null. This is a comparison between two candidate arrangements.
 - `apply(handle)` commits one checked snapshot. `undo()` restores one previous snapshot. Both invalidate outstanding handles and advance the revision. `snapshot()` returns a copy of source bytes and the current revision. Stale, foreign or edited handles and invalid selected records raise errors without changing the score.
 - Run in a source checkout with SDK 1.1.27. This example uses internal modules. It adds no public export or file format. The fourth case changes both the layout and progression. The provider fixture exercises saved output only.
+
+<a id="saved-session"></a>
+## Saved arrangement · staged-session/1
+
+日本語　初回に元スコア、候補と選択条件をホスト側のSQLiteに保存します。別プロセスで2案を比較し、B案を適用しました。再起動後のUndoで元のバイト列を復元し、履歴とシードを読み戻しました。1セッションで適用とUndoは各1回です。保存先はOSTFPの外にあります。
+
+English · Save the original score, choices and context in a host-owned SQLite file outside OSTFP. A new process compared A and B and another applied B. After restart, Undo restored the exact input bytes and retained the history and seed. One Apply and one Undo per session.
+
+Español · Guarda el original, las propuestas y el contexto en SQLite fuera del OSTFP. Otros procesos compararon A y B y aplicaron B. Tras reiniciar, deshacer recuperó los bytes originales y conservó el historial y la semilla. Una aplicación y una operación de deshacer por sesión.
+
+简体中文　原始乐曲、候选方案和上下文保存在 OSTFP 之外的宿主 SQLite 文件中。新进程比较 A 和 B，另一进程应用 B。重启后撤销可恢复原始字节，并保留历史和种子。每个会话可应用一次、撤销一次。
+
+```text
+SQLite version      1                    2                   3
+Score revision     r17       Apply B    r17:1      Undo     r17:1:2
+Score bytes         original  -------->  B          ------>  original
+History             []                   [apply]             [apply, undo]
+```
+
+[Storage adapter](saved-arrangement.mjs) · [Process commands](saved-session.mjs) · [Restart and failure tests](test_saved_session.py)
+
+```powershell
+npm --prefix sdk/typescript run build
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/test_saved_session.py
+```
+
+Use `new SavedArrangement(path, project)` with a fresh host session key per review round. Call `close()` in a finally block. These methods return promises.
+
+| Call | Result |
+| --- | --- |
+| `saveCandidates(source, context, selections, records)` | Save 1–16 named selections and their exact candidate records. The checkpoint limit is 4 MiB. |
+| `open(use)` | Read storage version, score revision, base64 score, digest, selected IDs and history. Read again after a lost acknowledgement. |
+| `candidate(use, name, stage)` | Read one saved stage including provider, settings and payload. |
+| `compare(use, left, right)` | Rebuild both named selections and return the version, result digests and musical differences. |
+| `apply(use, version, name, expectedDigest)` | Recheck the selected result and atomically save it with the choice and revision. |
+| `undo(use, version)` | Replay the saved Apply, restore the original score and retain both events with a fresh revision. |
+
+Windows CLI reference with Node.js 24.19.0 and SDK 1.1.27 source. Concurrent different choices produced one winner. An injected receipt failure rolled back the write. Missing receipts, corrupted checkpoint bytes and stale operations were rejected. The host trusts its local database and initial authorization. Receipts detect inconsistent writes and do not authenticate a database owner. The file contains musical material and provider settings in plain form. Keep credentials out. No live AI, DAW, power-loss or cross-platform test.
