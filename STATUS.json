@@ -1,4 +1,13 @@
 {
+  "singingGradedS": {
+    "branch": "develop",
+    "verifiedSource": "79213b747975d76dec8f6a6f1af9f84ee9b28c86",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_graded_s.py, graded-s.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 36 duration probes at MIDI 59. At 6 ms the largest measured one-frame correction step fell from 2.96811 to 0.00175 dB. Vowel PCM and states exact. 154 ms lookahead. Eight edits matched full PCM. Strict compact map and 192 prior probes passed, four prior WAVs identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-graded-s-example.zip SHA-256 23bf2a64d06e95ac5aa7c93b5cb745f61115c247e0e91401395a28b215d62af8",
+    "next": "Verify expression changes on the next vowel invalidate dependent consonant audio."
+  },
   "singingRelativeS": {
     "branch": "develop",
     "verifiedSource": "1159f117542f9cbe7be815bbcca37171e7405cfa",
