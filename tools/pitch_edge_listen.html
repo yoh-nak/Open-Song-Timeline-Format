@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSTF ｜ 歌声の継ぎ目を聴き比べる</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:5vh 18px;max-width:680px;background:#f1f4ef;color:#183c38;font:16px/1.65 system-ui}
+h1{font-size:clamp(22px,5vw,30px);margin:6px 0}header{font-size:13px;letter-spacing:.14em;font-weight:700}
+main{background:white;border:1px solid #d0dbd4;border-radius:20px;padding:22px;margin:20px 0}
+progress{accent-color:#0a7065;width:100%;height:10px}nav,fieldset,footer{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;flex:1;cursor:pointer;border-radius:12px;background:#fff;color:inherit;padding:12px;border:1px solid #75968e}
+nav button,#save{background:#09665e;color:white}nav button{font-size:20px}button[aria-pressed=true]{background:#d2eee6;border-color:#086458}
+button:disabled{cursor:default;opacity:.45}fieldset{margin:16px 0;padding:0;border:none}fieldset button{flex:1 0 44%}
+legend{padding:0 0 10px;font-weight:700}small{color:#47665f;overflow-wrap:anywhere}input{vertical-align:middle;accent-color:#09665e}
+#status{min-height:2em;font-size:14px}label{display:block;margin:14px 0}#save[hidden]{display:none}
+</style>
+<header>OSTF　/　LISTENING</header>
+<h1>歌声の継ぎ目を聴き比べる</h1>
+<p>音量を下げて始めてください。AとBはそれぞれ短い歌声を2回再生します。中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。同じ音の組もあります。</p>
+<main>
+<strong id="count"></strong><progress max="6" value="0" aria-label="回答済み"></progress>
+<label>音量　<input type="range" min="0" max="100" value="25"></label>
+<nav><button id="A">▶ A</button><button id="B">▶ B</button></nav>
+<p id="status" role="status"></p>
+<fieldset><legend>どちらの継ぎ目が自然ですか？</legend>
+<button>A のほう</button><button>B のほう</button><button>差を感じない</button><button>判断保留</button>
+</fieldset>
+<footer><button id="prev">戻る</button><button id="next">次へ</button><button id="save" hidden>回答を保存</button></footer>
+</main>
+<small>音声と回答は外部に送信されません。保存すると回答の JSON ファイルがダウンロードされます。</small>
+<details><summary>音源とライセンス</summary><small>@CREDITS@</small></details>
+<script>
+const data = @STATE@;
+const get = s => document.querySelector(s);
+const values = ['A','B','same','unsure'];
+const options = [...document.querySelectorAll('fieldset button')];
+const heard = data.trials.map(() => new Set()), answers = data.trials.map(() => null);
+let position = 0, current = null;
+function refresh() {
+  const complete = answers.filter(Boolean).length;
+  get('#count').textContent = '第 ' + (position+1) + ' 組 / 6　・　回答済み ' + complete;
+  get('progress').value = complete;
+  for (const side of ['A','B']) get('#'+side).textContent = '▶ '+side+(heard[position].has(side)?'　✓':'');
+  options.forEach((button,i) => {
+    button.disabled = heard[position].size !== 2;
+    button.setAttribute('aria-pressed',String(answers[position] === values[i]));
+  });
+  get('#prev').disabled = position === 0;
+  get('#next').hidden = position === 5;
+  get('#next').disabled = !answers[position] || position === 5;
+  get('#save').hidden = position !== 5;
+  get('#save').disabled = complete !== 6;
+}
+function stop() {
+  if (current) current.pause();
+  current = null;
+}
+function play(side) {
+  stop();
+  const index = data.trials[position][side === 'A' ? 0 : 1];
+  const audio = new Audio('data:audio/wav;base64,'+data.audio[index]);
+  current = audio;
+  audio.volume = get('input').value/100;
+  get('#status').textContent = side + ' を再生中';
+  audio.onended = () => {
+    if (audio !== current || !audio.ended) return;
+    current = null;
+    if (audio.volume > 0) heard[position].add(side);
+    get('#status').textContent = heard[position].size === 2 ? '何度でも聴き直せます。' : 'AとBを音が聴こえる音量で最後まで聴いてください。';
+    refresh();
+  };
+  audio.play().catch(() => {
+    if (current === audio) get('#status').textContent = '再生できません。もう一度お試しください。';
+  });
+}
+get('input').oninput = () => { if (current) current.volume = get('input').value/100; };
+for (const side of ['A','B']) get('#'+side).onclick = () => play(side);
+options.forEach((button,i) => button.onclick = () => {
+  if (!button.disabled) { answers[position] = values[i]; refresh(); }
+});
+function move(delta) {
+  stop();
+  position += delta;
+  get('#status').textContent = 'AとBを最後まで聴いてください。';
+  refresh();
+}
+get('#prev').onclick = () => move(-1);
+get('#next').onclick = () => move(1);
+get('#save').onclick = () => {
+  if (!answers.every(Boolean)) return;
+  const report = {format:'pitch-edge-answers/1', session:data.session, answers};
+  const a = document.createElement('a');
+  a.download = 'pitch-edge-answers.json';
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)], {type:'application/json'}));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),1000);
+};
+move(0);
+</script></html>

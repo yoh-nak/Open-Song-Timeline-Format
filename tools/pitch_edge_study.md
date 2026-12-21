@@ -109,3 +109,31 @@ node tools/pitch_edge_replay.cjs --native "$bin/pitch_worker.exe" "$bin/pitch_ed
 - EN　Same four recordings on all paths. One voiced interval with context on both sides, 44.1 kHz mono PCM16 only. f2/up used 1/16 and 3/16, with no blend for the other 11. Synthetic inputs covered all 17 steps. No DAW, other OS or listening qualification.
 - ES　Las mismas cuatro grabaciones en las tres rutas. Un intervalo sonoro con contexto a ambos lados, mono PCM16 a 44,1 kHz. f2/up usó 1/16 y 3/16. Las otras 11 ediciones no cambiaron. Pruebas sintéticas en los 17 niveles. Sin pruebas en DAW, otros sistemas ni escucha.
 - ZH　三条路径使用相同的四份录音。仅限 44.1 kHz 单声道 PCM16、两端留有原音的单个有声区间。f2/up 的比例为 1/16 和 3/16，其余 11 项未混合。合成信号覆盖 17 个档位。未验证实际 DAW、其他系统或听感。
+
+<a id="edge-listen"></a>
+
+## pitch-edge-answers/1 · A/B
+
+[Python](pitch_edge_listen.py) · [HTML](pitch_edge_listen.html) · [PCM tests](test_pitch_edge_listen.py) · [Simulated UI](test_pitch_edge_listen.cjs)
+
+- JA　前節の `saved/f2-up.json` と指定録音を使用します。新しいフォルダーに生成した `listen.html` だけを試聴者に渡し、`key.json` は評価者が別に保管します。小音量でAとBを聴き、継ぎ目が自然な方を選びます。「差を感じない」と「判断保留」は別の回答です。保存した回答を下のコマンドで照合します。音声はHTMLに含まれ、回答は端末内で保存されます。
+- EN　Use the pinned take and the preceding f2/up export. Give the listener only the generated `listen.html`. Keep `key.json` separately. At low volume, choose the more natural join, no perceived difference or unsure. Check the downloaded file below. Audio is embedded and answers stay local.
+- ES　Use la toma indicada y el registro f2/up anterior. Entregue solo `listen.html` y guarde `key.json` por separado. A bajo volumen elija la unión más natural, sin diferencia perceptible o sin decisión. Verifique el archivo descargado. El audio está integrado y las respuestas quedan en el equipo.
+- ZH　使用指定录音和上文导出的 f2/up 记录。只将生成的 `listen.html` 交给试听者，另存 `key.json`。低音量比较两个衔接，选择更自然的一方、听不出差别或暂不能判断。按下方命令核对下载文件。音频内嵌，回答保存在本机。
+
+```sh
+python -B tools/pitch_edge_listen.py takes/f2_long_straight_a.wav saved/f2-up.json --build listen
+python -B tools/pitch_edge_listen.py takes/f2_long_straight_a.wav saved/f2-up.json --check listen/key.json pitch-edge-answers.json
+python -B tools/test_pitch_edge_listen.py takes/f2_long_straight_a.wav saved/f2-up.json
+node tools/test_pitch_edge_listen.cjs listen/listen.html
+```
+
+| f2 · 44.1 kHz · +200 cents | Frames [start, end) | Join | A/B pairs |
+| --- | --- | ---: | --- |
+| Start | [257985, 271215) | 264600 | baseline/trial, trial/baseline, baseline/baseline |
+| End | [265713, 278943) | 272328 | baseline/trial, trial/baseline, baseline/baseline |
+
+- JA　各300 msの外端220フレームだけをフェードし、200 msの無音を挟んで2回再生。6組の順は生成ごとに無作為化します。`preferences` は両端別の選択数、`identicalPairs` は同一音への回答です。同一音は選択数から除外します。照合は録音、編集、試聴順と回答の対応を確認するもので、本人の試聴や優劣を証明しません。最後のNodeコマンドは試験用の架空回答を出力します。
+- EN　Fade only the outer 220 frames of each 300 ms excerpt. Play twice with 200 ms silence. Shuffle the six pairs per build. `preferences` counts each join separately. `identicalPairs` reports controls separately. Matching a report to the recording, edit and presentation order cannot prove attendance or superiority. The last Node command emits synthetic answers only.
+- ES　Fundidos en los 220 fotogramas extremos de cada fragmento de 300 ms. Dos repeticiones con 200 ms de silencio. Se barajan seis pares por página. `preferences` cuenta cada unión y `identicalPairs` muestra los controles aparte. La verificación no certifica escucha ni superioridad. El último comando genera respuestas ficticias.
+- ZH　每段 300 毫秒，仅在首尾 220 帧淡入淡出。播放两次，中间静音 200 毫秒。每次生成时打乱六组顺序。`preferences` 分别统计两端，`identicalPairs` 单独列出相同音频组。核对结果不能证明实际试听或优劣。最后一条 Node 命令仅生成模拟回答。
