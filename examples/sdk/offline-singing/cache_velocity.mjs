@@ -68,6 +68,33 @@ export class VelocityCache {
     return {accepted:n-reused,reused,total};
   }
 
+  refresh(file,indexPin,targetPin) {
+    const bytes=readFileSync(file);
+    if (hash(bytes)!==indexPin) throw Error('stale block index');
+    const index=JSON.parse(bytes);
+    const size=240;
+    if (index.format!=='paired-velocity-blocks/1' || index.previous!==this.#pin ||
+        index.target!==targetPin || index.blockFrames!==size ||
+        !Array.isArray(index.blocks) || index.blocks.length!==(limit-origin)/size ||
+        ![index.target,index.monitorSha256,...index.blocks].every(
+          value=>typeof value==='string' && /^[a-f0-9]{64}$/.test(value)))
+      throw Error('incompatible block index');
+    // Keep the original cache readable while the caller requests the new gaps.
+    const next=new VelocityCache(targetPin);
+    for (const [i,digest] of index.blocks.entries()) {
+      const a=i*size, b=a+size;
+      if (this.#valid.subarray(a,b).includes(0)) continue;
+      const data=this.#samples.subarray(2*a,2*b);
+      if (hash(data)!==digest) continue;
+      data.copy(next.#samples,2*a);
+      next.#valid.fill(1,a,b);
+      next.#count+=size;
+    }
+    if (next.#count===limit-origin && hash(next.#samples)!==index.monitorSha256)
+      throw Error('whole monitor mismatch');
+    return next;
+  }
+
   missing(a,b) {
     interval(a,b);
     const gaps=[];

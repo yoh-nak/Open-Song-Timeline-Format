@@ -25,11 +25,15 @@ loop    [86100,119200)            33100 frames
 
 ## ja
 
+[更新](refresh-velocity.md#ja)
+
 先に[区間受信の例](slice-velocity.md#ja)で transfer、$pin、part、$part、rebuilt-part.wav を作ります。同じ全体計画の区間を順不同で渡せます。区間ごとに plan.json、parent.json と受信済みWAVを照合します。重複部分はPCMが一致した場合だけ再利用し、全体が揃った時点で全体のハッシュも確認します。不一致の区間は丸ごと拒否します。
 
 Node.js の参照例で new VelocityCache(pin) を作り、add(folder,pin,wavFile) で登録します。missing(a,b) は不足区間の配列を返します。wav(a,b) は絶対フレームで指定した範囲をWAVの Buffer として返し、不足時は例外になります。2通りの歌手配置で全体とループ範囲のPCMが一致しました。メモリー内の固定長の例です。音源の再合成、聴感、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Reuse](refresh-velocity.md#en)
 
 First create transfer, $pin, part, $part and rebuilt-part.wav with the [range example](slice-velocity.md#en). Submit ranges from one parent in any order. Each received WAV is checked against plan.json and parent.json. Overlaps must match exactly. Completing coverage also checks the full PCM hash. A conflict rejects the entire incoming range.
 
@@ -37,11 +41,15 @@ In Node.js use new VelocityCache(pin) and add(folder,pin,wavFile). missing(a,b) 
 
 ## es
 
+[Reúso](refresh-velocity.md#es)
+
 Primero genere transfer, $pin, part, $part y rebuilt-part.wav con el [ejemplo de intervalos](slice-velocity.md#es). Envíe intervalos del mismo plan en cualquier orden. Se comprueba cada WAV con plan.json y parent.json. Los solapamientos deben coincidir y al completar la cobertura se verifica el resumen del PCM total. Un conflicto rechaza todo el intervalo entrante.
 
 En Node.js use new VelocityCache(pin) y add(folder,pin,wavFile). missing(a,b) devuelve intervalos pendientes. wav(a,b) devuelve un Buffer WAV para cuadros absolutos o falla si faltan datos. Coincidieron el PCM total y el bucle en dos repartos. Ejemplo de longitud fija en memoria. Sin evaluar nueva síntesis, escucha, DAW ni tiempo real.
 
 ## zh
+
+[复用](refresh-velocity.md#zh)
 
 先用[区间示例](slice-velocity.md#zh)生成 transfer、$pin、part、$part 和 rebuilt-part.wav。同一原计划的区间可乱序提交。根据 plan.json 和 parent.json 核对每个已接收的 WAV。重叠采样须完全一致，全部到齐时还要核对完整 PCM 的哈希。冲突时拒绝整个新到区间。
 
