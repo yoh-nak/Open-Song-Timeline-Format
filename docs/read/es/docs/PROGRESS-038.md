@@ -14,6 +14,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Mover una frase](../../../../sdk/multi-rests/README.md#move-phrase) · Candidato 0.14.0-rc.1. Desplace un acorde y la nota siguiente incluso sobre su posición anterior. Se conservan los identificadores, la separación y la voz inferior. Las ligaduras de prolongación se recalculan en las barras de compás. (Python SDK 1.1.27, Windows x64 CLI)
+
 [Copiar una frase](../../../../sdk/multi-rests/README.md#phrase) · Candidato 0.13.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada y una nota posterior conservando el silencio inicial y la separación. El bajo se mantiene. Si hay una nota en el intervalo de destino de la misma voz, se rechaza toda la operación. Sin prueba en una DAW.
 
 [Copiar una nota o un acorde](../../../../sdk/multi-rests/README.md#copy) · [versión preliminar pública 0.12.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.12.0-rc.1). El ejemplo con el SDK de Python 1.1.27 copia una tríada sobre una barra de compás con tres ligaduras de prolongación. Las notas originales, el bajo y la dinámica se mantienen en su lugar. Sin prueba en una DAW.

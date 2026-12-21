@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.13.0-rc.1
+# OSTF multi-rests 0.14.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[フレーズ移動](#move-phrase) · 0.14.0-rc.1 候補。上声部の和音と次の音を間隔ごと移動します。元の範囲と重なっても音符 ID と下声部を保ち、小節線でタイを付け直します。 (Python SDK 1.1.27, Windows x64 CLI)
 
 [フレーズを複製する](#phrase) · 0.13.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。先頭の休みを含めて三和音と後続音をまとめて複製し、音の間隔と下声を保ちます。複製先の範囲に同じ声部の音があれば、操作全体を拒否します。実DAWでは未検証です。
 
@@ -40,6 +42,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Move a phrase](#move-phrase) · 0.14.0-rc.1 candidate. Shift a chord and the following note together, even across their old positions. Keep IDs, spacing and the lower voice. Rebuild ties at barlines. (Python SDK 1.1.27, Windows x64 CLI)
+
 [Copy a phrase](#phrase) · 0.13.0-rc.1 candidate. The Python SDK 1.1.27 example copies a triad and a later note with their leading silence and spacing. The bass stays in place. A note anywhere in the destination voice within the target range blocks the entire edit. No DAW tested.
 
 [Copy a note or chord](#copy) · 0.12.0-rc.1. The Python SDK 1.1.27 example copies a triad across a barline with three new ties. The original notes, bass and dynamics stay in place. No DAW tested.
@@ -73,6 +77,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Mover una frase](#move-phrase) · Candidato 0.14.0-rc.1. Desplace un acorde y la nota siguiente incluso sobre su posición anterior. Se conservan los identificadores, la separación y la voz inferior. Las ligaduras de prolongación se recalculan en las barras de compás. (Python SDK 1.1.27, Windows x64 CLI)
+
 [Copiar una frase](#phrase) · Candidato 0.13.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada y una nota posterior conservando el silencio inicial y la separación. El bajo se mantiene. Si hay una nota en el intervalo de destino de la misma voz, se rechaza toda la operación. Sin prueba en una DAW.
 
 [Copiar una nota o un acorde](#copy) · 0.12.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada sobre una barra de compás con tres ligaduras de prolongación. Las notas originales, el bajo y la dinámica se mantienen en su lugar. Sin prueba en una DAW.
@@ -105,6 +111,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[移动乐句](#move-phrase) · 0.14.0-rc.1 候选版。一起移动和弦与后续音符，允许与原范围重叠。保留音符 ID、间隔和低声部，跨小节时重新生成延音线。 (Python SDK 1.1.27, Windows x64 CLI)
 
 [复制乐句](#phrase) · 0.13.0-rc.1 候选版。Python SDK 1.1.27 示例保留开头的休止和音符间隔，同时复制三和弦与后续音符。低声部保持不变。目标范围内同一声部已有音符时拒绝整次操作。尚未在实际 DAW 中测试。
 
@@ -727,3 +735,51 @@ rejects crossing repeat, visit or navigation cuts. The [single-onset copy](#copy
 grid errors and stale report checks apply. No intermediate edit is returned.
 This [reference example](note_entry.py) requires Python SDK 1.1.27, origin zero and a single part.
 The standalone CLI and SDK exports are unchanged. D6-113 grouping remains a preview.
+
+<a id="move-phrase"></a>
+## Move a phrase · 0.14.0-rc.1
+
+`note_entry.stage_phrase_move(source: bytes, report: dict, *, voice_id: str, source_start_tick: int, source_end_tick_exclusive: int, start_tick: int, regroup: list[str] | None = None) -> RestEdit`
+
+Optional Python example for one part using D6-113 preview data. No new SDK export or file field.
+Unlike [copy](#phrase), move keeps the original IDs. The destination starts at the new position
+of the selection's left edge, including leading silence. All positions are integer Source Ticks.
+Only bars receiving notes need to open. Pass contiguous measure IDs covering all changed bars
+to recompute rest groups, or omit regroup to leave newly empty bars open.
+
+移動先は先頭の休みを含む選択範囲の左端です。下の例では上声部の4音が小節線をまたぎます。
+The four upper notes cross barlines after the move. The bass stays at tick 7200.
+
+Las cuatro notas superiores cruzan barras de compás. El bajo permanece en el tick 7200.
+
+移动后，高声部的四个音符跨越小节线。低声部仍从第 7200 Tick 开始。
+
+~~~text
+Source Tick     C E G      D     bass    ties
+[0,4800)          480    3840    7200      0
+[8880,13680)     9360   12720    7200      4
+~~~
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_phrase_move
+notes = [sdk.CoreNotePlacement(k, 480, 960, p) for k, p in zip("ceg", (60, 64, 67))]
+notes.append(sdk.CoreNotePlacement("d", 3840, 4320, 62))
+base = sdk.stage_notation_melody(9, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 7200, 7680, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(4, 9)]).copy_bytes()
+edit = stage_phrase_move(src, inspect_rests(src, origin_tick=0), voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=4800, start_tick=8880)
+notes = json.loads(edit.after)["tracks"][0]["clips"][0]["notes"]
+assert [a["start"] for a in notes] == [9360, 9360, 9360, 12720]
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+assert [a["id"] for a in notes] == list("cegd")
+~~~
+
+Refresh the report after each edit (STALE_SOURCE). Reject invalid bounds (INVALID_TICKS),
+a zero offset (UNCHANGED_NOTE), empty or clipped selections (EMPTY_SELECTION, PARTIAL_NOTE),
+an unselected attack anywhere in the destination voice span (NOTE_OVERLAP), crossing a repeat
+or visit edge (PLAYBACK_BOUNDARY), incomplete regroup coverage (OUTSIDE_SELECTION)
+or unrelated notation changes (UNRELATED_CHANGE). No DAW or renderer was exercised.

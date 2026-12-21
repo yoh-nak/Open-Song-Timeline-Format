@@ -1,4 +1,24 @@
 {
+  "multiRestPhraseMove14": {
+    "branch": "develop",
+    "base": "aa3142526507204eed2fe9e94e7bb90acf365dab",
+    "unit": "sdk/multi-rests",
+    "version": "0.14.0-rc.1",
+    "scope": "stage_phrase_move in note_entry.py, stable IDs and overlapping ranges, D6-113 preview. No SDK or schema change.",
+    "preflight": {
+      "outputFree": 21524480,
+      "tempFree": 21524480,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check_note_entry.py with published wheel 1.1.27",
+      "check_edits.py",
+      "check.py"
+    ],
+    "cleanup": "1025 ignored build cache pyc files with corresponding source, 24676744 bytes removed",
+    "limits": "Windows x64 CPython 3.12.14. Single part and voice per edit. No DAW or rendering test. No release.",
+    "next": "python tools/release_units.py multi-rests 0.14.0-rc.1"
+  },
   "onsetShift": {
     "branch": "develop",
     "verifiedSource": "d5cf520e991c4d0127d4df64c33b4e8d6b40177c",

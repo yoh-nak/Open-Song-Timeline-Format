@@ -7,7 +7,7 @@ from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
-                        stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy)
+                        stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -489,6 +489,35 @@ def check():
     rejected("DUPLICATE_NOTE_ID", lambda: paste(phrase, names=dict(keys, d="bass")))
     rejected("INVALID_TICKS", lambda: paste(phrase, tick=12481))
     rejected("PLAYBACK_BOUNDARY", lambda: paste(repeated.after, 480, 960, 7200, {"inserted": "echo"}))
+    def slide(data, tick, left=0, right=4800, regroup=None):
+        return stage_phrase_move(data, read(data), voice_id="voice", source_start_tick=left,
+                                 source_end_tick_exclusive=right, start_tick=tick, regroup=regroup)
+
+    moved_phrase = slide(phrase, 8880)
+    result = json.loads(moved_phrase.after)
+    assert result["tracks"][1] == json.loads(phrase)["tracks"][1]
+    assert result["tracks"][0]["clips"][0]["notes"] == [
+        dict(id=k, start=t, duration=480, pitch=p)
+        for k, t, p in zip("cegd", (9360, 9360, 9360, 12720), (60, 64, 67, 62))]
+    assert {(s["start"]["eventId"], s["end"]["eventId"]) for s in result["notation"]["spans"]
+            if s["kind"] == "tie"} == {(f"event:{k}:0", f"event:{k}:1") for k in "cegd"}
+    assert sdk.read_notation_multi_measure_rests(moved_phrase.after) == ((7, 9),)
+    assert moved_phrase.undo(moved_phrase.after) == phrase and moved_phrase.redo(phrase) == moved_phrase.after
+    bars = [m["measureId"] for m in read(phrase)["measures"]]
+    grouped = slide(phrase, 8880, regroup=bars).after
+    assert sdk.read_notation_multi_measure_rests(grouped) == ((0, 3), (7, 9))
+    assert slide(grouped, 0, 8880, 13680, bars).after == phrase
+    nudged = slide(phrase, 240).after
+    assert slide(nudged, 0, 240, 5040).after == phrase
+    rejected("UNCHANGED_NOTE", lambda: slide(phrase, 0))
+    rejected("NOTE_OVERLAP", lambda: slide(phrase, 2880, 0, 1920))
+    rejected("PARTIAL_NOTE", lambda: slide(phrase, 240, 720))
+    rejected("EMPTY_SELECTION", lambda: slide(phrase, 0, 960, 3840))
+    rejected("INVALID_TICKS", lambda: slide(phrase, 12481))
+    rejected("PLAYBACK_BOUNDARY", lambda: slide(repeated.after, 7200, 480, 960))
+    rejected("STALE_SOURCE", lambda: stage_phrase_move(phrase, read(raw), voice_id="voice",
+             source_start_tick=0, source_end_tick_exclusive=4800, start_tick=8880))
+    print("Phrase move: overlap, stable IDs, four ties, second voice, regroup, inverse and undo passed.")
     print("Phrase copy: relative timing, fresh IDs, independent ties, silent gaps and exact undo passed.")
     print("Copy: original retained, fresh IDs, tied triad, marks, staff, repeat visits and undo passed.")
     print("Move: tied triad, lower voice, repeat visits, rest boundaries, exact regroup and undo passed.")

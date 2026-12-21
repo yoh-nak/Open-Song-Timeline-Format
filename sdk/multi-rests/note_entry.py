@@ -313,17 +313,26 @@ def stage_note_copy(source: bytes, report: dict, *, voice_id: str, note_id: str,
     """Duplicate one onset with fresh Core IDs. Keep marks on their original anchors."""
     selected = _selected_note(source, report, voice_id, note_id)
     _, _, _, _, note = selected
-    return _copy_range(source, selected[:4], note.start_tick, note.end_tick_exclusive, start_tick, new_ids)
+    return _place_range(source, selected[:4], note.start_tick, note.end_tick_exclusive, start_tick, new_ids)
 
 
 def stage_phrase_copy(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
                       source_end_tick_exclusive: int, start_tick: int, new_ids: dict[str, str]) -> RestEdit:
     """Copy complete attacks and their relative offsets into a silent span in one voice."""
     selected = _selected_voice(source, report, voice_id)
-    return _copy_range(source, selected, source_start_tick, source_end_tick_exclusive, start_tick, new_ids)
+    return _place_range(source, selected, source_start_tick, source_end_tick_exclusive, start_tick, new_ids)
 
 
-def _copy_range(source, selected, left, right, start_tick, new_ids):
+def stage_phrase_move(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                      source_end_tick_exclusive: int, start_tick: int,
+                      regroup: list[str] | None = None) -> RestEdit:
+    """Shift complete attacks together, preserving IDs and relative offsets in one voice."""
+    selected = _selected_voice(source, report, voice_id)
+    return _place_range(source, selected, source_start_tick, source_end_tick_exclusive, start_tick,
+                        None, moving=True, regroup=regroup)
+
+
+def _place_range(source, selected, left, right, start_tick, new_ids, *, moving=False, regroup=None):
     checked, n, lines, track = selected
     voice_id = n["voices"][track]["id"]
     rows = checked["measures"]
@@ -336,28 +345,35 @@ def _copy_range(source, selected, left, right, start_tick, new_ids):
     require(members, "EMPTY_SELECTION")
     require(all(left <= a.start_tick and a.end_tick_exclusive <= right for a in members.values()),
             "PARTIAL_NOTE")
-    require(all(a.end_tick_exclusive <= start_tick or end <= a.start_tick for a in lines[track]),
+    require(not moving or offset != 0, "UNCHANGED_NOTE")
+    require(all(a.end_tick_exclusive <= start_tick or end <= a.start_tick
+                for a in lines[track] if not moving or a.id not in members),
             "NOTE_OVERLAP")
     for row in rows:
         if min(left, start_tick) < row["startTick"] < max(right, end):
             require(not {"REPEAT", "VISIT_EDGE", "NAVIGATION"}.intersection(row["cutBefore"]),
                     "PLAYBACK_BOUNDARY")
-    require(isinstance(new_ids, dict) and new_ids.keys() == members.keys(), "INCOMPLETE_ID_MAP")
-    require(all(isinstance(key, str) and key for key in new_ids.values()), "INVALID_NOTE_ID")
-    fresh = set(new_ids.values())
-    require(len(fresh) == len(members) and not any(a.id in fresh for line in lines for a in line),
-            "DUPLICATE_NOTE_ID")
-    copies = [sdk.CoreNotePlacement(new_ids[a.id], a.start_tick + offset,
+    if moving:
+        prior = list(members.values())
+        lines[track] = [a for a in lines[track] if a.id not in members]
+    else:
+        prior = []
+        require(isinstance(new_ids, dict) and new_ids.keys() == members.keys(), "INCOMPLETE_ID_MAP")
+        require(all(isinstance(key, str) and key for key in new_ids.values()), "INVALID_NOTE_ID")
+        fresh = set(new_ids.values())
+        require(len(fresh) == len(members) and not any(a.id in fresh for line in lines for a in line),
+                "DUPLICATE_NOTE_ID")
+    copies = [sdk.CoreNotePlacement(a.id if moving else new_ids[a.id], a.start_tick + offset,
                                     a.end_tick_exclusive + offset, a.pitch) for a in members.values()]
     touched = {m["measureId"] for m in rows if any(
-        a.start_tick < m["endTickExclusive"] and a.end_tick_exclusive > m["startTick"] for a in copies)}
+        a.start_tick < m["endTickExclusive"] and a.end_tick_exclusive > m["startTick"] for a in prior + copies)}
     expose = [key for key in _grouped_ticks(checked, start_tick, end) if key in touched]
     opened = stage_reveal(source, checked, expose).after if expose else source
     lines[track].extend(copies)
     after = _rebuild(n, lines, opened, follow_staff=new_ids)
-    require(_without_placements(opened, track, voice_id, [], touched) ==
+    require(_without_placements(opened, track, voice_id, prior, touched) ==
             _without_placements(after, track, voice_id, copies, touched), "UNRELATED_CHANGE")
-    return RestEdit(source, after)
+    return _finish(source, after, touched, regroup)
 
 
 def _destination(selected, start_tick):
