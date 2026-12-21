@@ -4,6 +4,7 @@
 #include "pluginterfaces/vst/ivstcomponent.h"
 #include "pluginterfaces/vst/ivstnoteexpression.h"
 #include "tools_vst3_parameter_probe.hpp"
+#include "audition.hpp"
 #include <CoreFoundation/CoreFoundation.h>
 #include <iostream>
 
@@ -69,7 +70,7 @@ bool midiSession(Vst::IComponent& component, const std::string& description) {
     return false;
 }
 
-bool probe(IPluginFactory& factory, bool instrument, bool midi) {
+bool probe(IPluginFactory& factory, bool instrument, bool midi, bool audition) {
     const auto count = factory.countClasses();
     if (count != (instrument ? 1 : 2)) return false;
     int tools = 0, gains = 0;
@@ -98,7 +99,9 @@ bool probe(IPluginFactory& factory, bool instrument, bool midi) {
                  proposal == R"({"clipId":"clip1","startTick":120})";
             std::cerr << description << '\n' << proposal << '\n';
         } else if (result == kNoInterface && stage == draft::DiscoveryStage::queryInterface) {
-            if (instrument) {
+            if (audition) {
+                ok = audition::run(*c);
+            } else if (instrument) {
                 auto notes = parameter_probe::query<Vst::INoteExpressionController>(
                     *c, INLINE_UID_OF(Vst::INoteExpressionController));
                 double value{};
@@ -133,7 +136,8 @@ bool probe(IPluginFactory& factory, bool instrument, bool midi) {
 }
 
 int main(int argc, char** argv) {
-    const bool instrument = argc == 3 && std::strcmp(argv[2], "--instrument") == 0;
+    const bool audition = argc == 3 && std::strcmp(argv[2], "--audition") == 0;
+    const bool instrument = audition || (argc == 3 && std::strcmp(argv[2], "--instrument") == 0);
     const bool parameterSession = argc == 4 && std::strcmp(argv[2], "--fixture") == 0 &&
                                   std::strcmp(argv[3], "--parameter-session") == 0;
     const bool midi = argc == 3 && std::strcmp(argv[2], "--midi-session") == 0;
@@ -152,7 +156,7 @@ int main(int argc, char** argv) {
         auto get = reinterpret_cast<Factory>(CFBundleGetFunctionPointerForName(bundle, CFSTR("GetPluginFactory")));
         if (enter && leave && get && enter(bundle)) {
             if (auto factory = get()) {
-                ok = probe(*factory, instrument, midi);
+                ok = probe(*factory, instrument, midi, audition);
                 factory->release();
             }
             ok = leave() && ok;

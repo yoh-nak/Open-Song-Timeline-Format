@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: MIT
 """Run the same independent acceptance against an instantiated Mac VST3 Tool."""
 import json
+import math
+from dataclasses import replace
 from pathlib import Path
 import subprocess
 import sys
 import unittest
 
 import consumer
+from instrument import InstrumentHost
 from session import EDIT, LISTEN, Session
 
 
@@ -51,6 +54,53 @@ class NativeAcceptance(consumer.Acceptance):
         self.tool = NativeTool(self)
         self.session = Session(self.host, self.tool)
 
+    def test_track_audio(self):
+        host = InstrumentHost("melody", instrument_command)
+        self.addCleanup(host.close)
+        host.scope = replace(consumer.TRACK, start=240, end=720)
+        base = host.snapshot()
+        session = Session(host, self.tool)
+        self.addCleanup(session.disconnect)
+        plan = session.prepare(LISTEN, host.scope)
+        session.apply(plan)
+        pcm = host.render(24512)
+        session.stop()
+        self.assertTrue(all(math.isfinite(x) for x in pcm))
+        self.assertTrue(any(pcm[:100]))
+        self.assertTrue(any(pcm[24000:24480]))
+        self.assertFalse(any(pcm[24480:]))
+        for midi, start in ((64, 0), (71, 12000)):
+            body = pcm[start+1000:start+11000]
+            crossings = [i for i in range(1, len(body)) if body[i-1] <= 0 < body[i]]
+            self.assertGreater(len(crossings), 50)
+            hz = 48000 * (len(crossings)-1) / (crossings[-1]-crossings[0])
+            self.assertAlmostEqual(hz, 440 * 2 ** ((midi-69)/12), delta=.15)
+            print(f"VST3 audition MIDI {midi} at {start} frames: {hz:.3f} Hz", flush=True)
+        session.apply(plan)
+        self.assertEqual(host.render(24512, 480), pcm)
+        session.stop()
+        self.assertEqual(host.snapshot(), base)
+        self.assertFalse(host.history)
+
+    def test_stop_before_second_note(self):
+        host = InstrumentHost("melody", instrument_command)
+        self.addCleanup(host.close)
+        host.scope = consumer.TRACK
+        session = Session(host, self.tool)
+        self.assertNotIn(LISTEN, session.available(replace(host.scope, track="other")))
+        session.apply(session.prepare(LISTEN, host.scope))
+        with self.assertRaises(ValueError):
+            host.output(host.voice, "other", [])
+        self.assertTrue(any(host.render(4097)))
+        session.disconnect()
+        self.assertTrue(any(host.release[:480]))
+        self.assertFalse(any(host.release[480:]))
+        self.assertFalse(host.pending or host.active)
+        for _ in range(90):
+            self.assertFalse(any(host.block(512, [])))
+        self.assertEqual(host.snapshot().score, consumer.ORIGINAL)
+        self.assertFalse(host.history)
+
     def test_native_refusal(self):
         context = dict(trackId="melody", revision=7, startTick=0, endTick=961)
         request = dict(operation=LISTEN, target="track-tick-range", revision=1, input=context)
@@ -65,4 +115,5 @@ if __name__ == "__main__":
     root = Path(sys.argv[1]).resolve()
     prefix = ["arch", "-x86_64"] if sys.argv[2:] == ["--intel"] else []
     command = [*prefix, root / "ostf_mac_host", root / "plugins/ToolsGain.vst3", "--midi-session"]
+    instrument_command = [*prefix, root / "ostf_mac_host", root / "plugins/NoteInstrument.vst3", "--audition"]
     unittest.main(argv=sys.argv[:1], verbosity=2)
