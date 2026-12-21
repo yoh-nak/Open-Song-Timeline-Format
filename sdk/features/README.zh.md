@@ -28,7 +28,7 @@
 | 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [状态](#delete) |
 | 伸缩乐句 | 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [状态](#stretch) |
 | 乐句移调 | 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [状态](#transpose) |
-| 量化音符起点 | 将选定声部的起点对齐网格，保留音长与 ID。 | [stage_phrase_quantize](../multi-rests/README.md#phrase-quantize) | [0.19.0-rc.1](../../docs/releases/receipts/multi-rests-v0.19.0-rc.1.json) |
+| 量化音符起点 | 将选定声部的起点对齐网格，保留音长与 ID。 | [stage_phrase_quantize](../multi-rests/README.md#phrase-quantize) | [0.19.0-rc.1](../../docs/releases/receipts/multi-rests-v0.19.0-rc.1.json) Windows x64 · 候选 ZIP 已验证 · 仅限受支持的 Core 单声部 · 未验证外部 DAW 和音频。 |
 | 检查反复演奏位置 | 按声部查看选中音符在演奏顺序中的位置，保留原音符 ID 和访问 ID。 0.18.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [inspect_phrase_visits](../multi-rests/README.md#phrase-visits) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.18.0-rc.1.json) |
 | Keys DSP | 根据保存的音源状态和 MIDI 重建音频，比较播放延迟处的声音。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) | [状态](#keys) |
 | Portable DSP | 调整录音的音量、音色或添加混响。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) | [DSP](#dsp-status) · [Delay](#delay) |

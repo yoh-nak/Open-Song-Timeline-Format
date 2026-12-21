@@ -1,0 +1,37 @@
+{
+  "unit": "multi-rests",
+  "version": "0.19.0-rc.1",
+  "sourceCommit": "0b73f93aacea9b500426778abf46eba33bdd8746",
+  "file": "multi-rests-0.19.0-rc.1-0b73f93aacea.zip",
+  "sha256": "f1cacee3aafdda116513570e5d1b906788af53e018bd4394856499a1930c6888",
+  "byteLength": 63027,
+  "status": "verified-local",
+  "channel": "preview",
+  "freeBytesBeforeStage": 259909746688,
+  "approval": "pending",
+  "sdkWheelSha256": "e1115b858c0007755f17324243be993e3f0c832fa69a4dfaf9812c4bfdae08ea",
+  "reproducible": true,
+  "members": 14,
+  "scope": "Windows x64, CPython 3.12.14, published Python SDK 1.1.27. Standalone Core notation preview, one voice. No external DAW or audio render.",
+  "checks": [
+    "check.py",
+    "check_edits.py",
+    "check_note_entry.py",
+    "README quantization example",
+    "all internal checksums",
+    "byte-identical independent staging"
+  ],
+  "cleanup": {
+    "removed": [
+      "native/CMakeFiles",
+      "clap/CMakeFiles",
+      "consumer"
+    ],
+    "parent": "artifacts/ostfp-capability-127",
+    "logicalBytes": 5235653.0,
+    "files": 369,
+    "driveFreeBefore": 0,
+    "driveFreeAfter": 0
+  },
+  "reproduce": "python tools/release_units.py multi-rests 0.19.0-rc.1 --commit 0b73f93aacea9b500426778abf46eba33bdd8746 --output-dir OUTPUT"
+}
