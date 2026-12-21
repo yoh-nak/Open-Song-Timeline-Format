@@ -1,0 +1,54 @@
+{
+  "tools-status": {
+    "en": {
+      "name": "OSTF Tools",
+      "purpose": "Discover a tool, negotiate a revision and ask the host to confirm or undo an edit.",
+      "status": "Experimental · Optional host contracts and offline analysis examples have separate requirements.",
+      "links": "[Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+    },
+    "ja": {
+      "name": "OSTF Tools",
+      "purpose": "ツールを検出し、共通の版を選び、ホスト側で編集提案の確認や取り消しを行います。",
+      "status": "Experimental · ホストとの任意の連携仕様とオフライン解析例で必要条件が異なります。",
+      "links": "[Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+    },
+    "es": {
+      "name": "OSTF Tools",
+      "purpose": "Descubre herramientas, negocia una revisión y confirma o deshaz cambios en el anfitrión.",
+      "status": "Experimental · Los contratos opcionales y el análisis sin conexión tienen requisitos distintos.",
+      "links": "[Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+    },
+    "zh": {
+      "name": "OSTF Tools",
+      "purpose": "发现工具、协商版本，由宿主确认或撤销编辑。",
+      "status": "Experimental · 可选宿主协议和离线分析示例的要求不同。",
+      "links": "[Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+    }
+  },
+  "mac-playback": {
+    "en": {
+      "name": "macOS · VST3",
+      "purpose": "Audition a selection, stop and replay another range with the same instrument.",
+      "status": "Core Audio · Apple Silicon / Rosetta reference hosts. Stereo matched a fresh instance. Tempo and offline stop at 44.1/48/96 kHz. Muted 48 kHz output: stop and disconnect preserved the tail, then silence. No external DAW or speaker test.",
+      "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en)"
+    },
+    "ja": {
+      "name": "macOS · VST3",
+      "purpose": "区間を試聴して停止し、同じ音源で別の区間を再生します。",
+      "status": "Core Audio参照ホスト。同一音源の再試聴で新規音源と左右PCMが一致。44.1・48・96 kHzで可変テンポと途中停止を確認。48 kHz消音出力では停止・切断後に余韻を残して無音。実DAW・スピーカー未検証。",
+      "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Macの参照ホストでゲイン変更・逆操作・状態復元を検証。Apple SiliconとRosettaでの結果](../../docs/MAC_PLUGINS.md#ja)"
+    },
+    "es": {
+      "name": "macOS · VST3",
+      "purpose": "Escucha un fragmento y reproduce otro con el mismo instrumento tras detenerlo.",
+      "status": "Core Audio. El estéreo coincide con una instancia nueva. Tempo y parada sin conexión a 44,1/48/96 kHz. Salida silenciada a 48 kHz: parada y desconexión respetan la cola y el silencio. Sin DAW externo ni altavoces.",
+      "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es)"
+    },
+    "zh": {
+      "name": "macOS · VST3",
+      "purpose": "停止试听后用同一音源播放另一区间。",
+      "status": "Core Audio 参考宿主。复用音源与新实例双声道 PCM 一致。44.1/48/96 kHz 验证变速与离线停止。48 kHz 静音输出下停止及断开后保留尾音并静音。未测试外部 DAW 和扬声器。",
+      "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh)"
+    }
+  }
+}

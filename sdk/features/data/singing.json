@@ -1,0 +1,132 @@
+{
+  "ipa": {
+    "en": {
+      "name": "WAV / IPA",
+      "purpose": "Audition aligned syllables as WAV or send individual voices to a worker.",
+      "status": "Preview · Internal singing, constant tempo, limited phonemes, up to 60 s.",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md)"
+    },
+    "ja": {
+      "name": "WAV / IPA",
+      "purpose": "歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。",
+      "status": "Preview · 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md)"
+    },
+    "es": {
+      "name": "WAV / IPA",
+      "purpose": "Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.",
+      "status": "Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s.",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md)"
+    },
+    "zh": {
+      "name": "WAV / IPA",
+      "purpose": "用 WAV 试听已对齐的音节，或将各声部交给外部进程。",
+      "status": "Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md)"
+    }
+  },
+  "singing": {
+    "en": {
+      "name": "singing-host/1",
+      "purpose": "Node.js verifies singing-transfer/2 and can regenerate voices. C++17 plays the confirmed cast without an interpreter. Separate synthesis requires CPython.",
+      "status": "Experimental source only. Local receiver kit rebuilt after extraction. Windows x64. Two stems, mix and six block reads matched. No DAW or realtime test.",
+      "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
+    },
+    "ja": {
+      "name": "singing-host/1",
+      "purpose": "Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。",
+      "status": "試験用ソースのみ。 受信用キットは展開後に再ビルド済み。 Windows x64で2声・ミックス・6区間の一致を確認。実DAWと実時間は未検証。",
+      "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
+    },
+    "es": {
+      "name": "singing-host/1",
+      "purpose": "Node.js verifica singing-transfer/2 y regenera voces. C++17 reproduce el reparto confirmado sin intérprete. La síntesis requiere CPython.",
+      "status": "Solo fuentes experimentales. Kit receptor recompilado tras la extracción. Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real.",
+      "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
+    },
+    "zh": {
+      "name": "singing-host/1",
+      "purpose": "Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。",
+      "status": "仅提供实验源码。 接收端源码包已解压并重新构建。 Windows x64 已核对两个声部、混音和六个区块。未验证真实 DAW 或实时运行。",
+      "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
+    }
+  },
+  "hybrid": {
+    "en": {
+      "name": "Per-voice regeneration or stored playback",
+      "purpose": "Choose saved audio or resynthesis separately for each voice.",
+      "status": "Windows x64 · C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1",
+      "links": "[Per-voice regeneration or stored playback](../../examples/sdk/offline-singing/hybrid-duet.md#en)"
+    },
+    "ja": {
+      "name": "声部別の再合成と保存音声の切替",
+      "purpose": "声部ごとに保存音声と再合成を切り替えます。",
+      "status": "Windows x64 · C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1",
+      "links": "[声部別の再合成と保存音声の切替](../../examples/sdk/offline-singing/hybrid-duet.md#ja)"
+    },
+    "es": {
+      "name": "Síntesis o audio guardado por voz",
+      "purpose": "Elige audio guardado o resíntesis para cada voz.",
+      "status": "Windows x64 · C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1",
+      "links": "[Síntesis o audio guardado por voz](../../examples/sdk/offline-singing/hybrid-duet.md#es)"
+    },
+    "zh": {
+      "name": "逐声部重新合成或播放已存音频",
+      "purpose": "为每个声部选择保存音频或重新合成。",
+      "status": "Windows x64 · C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1",
+      "links": "[逐声部重新合成或播放已存音频](../../examples/sdk/offline-singing/hybrid-duet.md#zh)"
+    }
+  },
+  "audition-duet": {
+    "en": {
+      "name": "Independent offline audition",
+      "purpose": "Compare voices rendered by different engines offline.",
+      "status": "Windows x64 · Node 24.19.0 · offline · harmonic-mixed/1",
+      "links": "[Independent offline audition](../../examples/sdk/offline-singing/audition-duet.md#en)"
+    },
+    "ja": {
+      "name": "別エンジンのオフライン試聴",
+      "purpose": "異なるエンジンで合成した声部をオフラインで聴き比べます。",
+      "status": "Windows x64 · Node 24.19.0 · offline · harmonic-mixed/1",
+      "links": "[別エンジンのオフライン試聴](../../examples/sdk/offline-singing/audition-duet.md#ja)"
+    },
+    "es": {
+      "name": "Prueba sin conexión con otro motor",
+      "purpose": "Compara sin conexión voces de distintos motores.",
+      "status": "Windows x64 · Node 24.19.0 · offline · harmonic-mixed/1",
+      "links": "[Prueba sin conexión con otro motor](../../examples/sdk/offline-singing/audition-duet.md#es)"
+    },
+    "zh": {
+      "name": "其他引擎离线试听",
+      "purpose": "离线比较不同引擎合成的声部。",
+      "status": "Windows x64 · Node 24.19.0 · offline · harmonic-mixed/1",
+      "links": "[其他引擎离线试听](../../examples/sdk/offline-singing/audition-duet.md#zh)"
+    }
+  },
+  "midi": {
+    "en": {
+      "name": "MIDI · SMF 1",
+      "purpose": "Exchange monophonic vocal parts with tempo and meter changes. Restore non-overlapping clips with the matching export report.",
+      "status": "Windows Python 3.12.14 · 4096 events per type. Restored channels 3 and 16 and two clips, rejected seven mismatches. Matching PPQ and meter restored 24/12/36 clocks per click. MIDI alone gives one clip per part. No DAW test.",
+      "links": "[Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#en)"
+    },
+    "ja": {
+      "name": "MIDI · SMF 1",
+      "purpose": "テンポや拍子の変化を含む単音の歌声パートを受け渡し、対応する書き出しレポートから複数クリップを復元します。",
+      "status": "Windows Python 3.12.14で各4096件を確認。編集後の3・16チャンネルと2クリップを復元し、不一致7件を拒否。元MIDIとPPQ・拍子列が一致すればクリック間隔24・12・36クロックを復元。MIDI単体では各声部1クリップ。DAW未検証。",
+      "links": "[Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#ja)"
+    },
+    "es": {
+      "name": "MIDI · SMF 1",
+      "purpose": "Intercambia voces monofónicas con cambios de tempo y compás. Recupera clips separados con el informe de exportación.",
+      "status": "Windows Python 3.12.14 · 4096 eventos por tipo. Canales 3 y 16 y dos clips recuperados, siete discrepancias rechazadas. PPQ y compás coincidentes recuperan 24/12/36 pulsos por clic. Solo MIDI da un clip por voz. Sin DAW.",
+      "links": "[Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#es)"
+    },
+    "zh": {
+      "name": "MIDI · SMF 1",
+      "purpose": "交换带速度和拍号变化的单音声部，用匹配的导出报告恢复不重叠的片段。",
+      "status": "Windows Python 3.12.14 每类 4096 项。恢复通道 3、16 和两个片段，拒绝 7 个不符输入。PPQ 与拍号匹配时恢复每次点击 24/12/36 个时钟。仅 MIDI 时每声部一个片段。未验证 DAW。",
+      "links": "[Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#zh)"
+    }
+  }
+}

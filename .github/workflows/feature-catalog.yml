@@ -1,0 +1,27 @@
+name: SDK feature catalog
+on:
+  push:
+    paths:
+      - 'sdk/features/**'
+      - 'tools/build_feature_catalog.py'
+      - 'tools/test_feature_catalog.py'
+      - 'tools/reader_locales.py'
+      - '.github/workflows/feature-catalog.yml'
+  pull_request:
+    paths:
+      - 'sdk/features/**'
+      - 'tools/build_feature_catalog.py'
+      - 'tools/test_feature_catalog.py'
+      - 'tools/reader_locales.py'
+      - '.github/workflows/feature-catalog.yml'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the published catalog against its feature records
+        run: python3 tools/build_feature_catalog.py
+      - name: Exercise catalog safeguards
+        run: python3 tools/test_feature_catalog.py
