@@ -1,4 +1,13 @@
 {
+  "singingUpperBand": {
+    "branch": "develop",
+    "verifiedSource": "bc7989e62abf871eca8422cb4d88d250970a9b35",
+    "scope": "examples/sdk/offline-singing/upper_s.py, dual_s.py, check_upper_s.py, upper-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 resumed pairs matched full PCM. Held-out MIDI 62 and 74, 13 of 21 phones adjusted. Mean 10-14 kHz drift 0.0776 to 0.0099 dB. Prior inputs 15 of 21, 0.0959 to 0.0095 dB. Held-out WAV 5-9 kHz drift rose in 11 cases by up to 0.0051 dB.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-upper-s-example.zip SHA-256 251b9696711ad7d8ae815915efb9055090710a2f583b8e161c3785032298d3ff",
+    "next": "Check longer consonants and compare matched phrase excerpts for perceptual evaluation."
+  },
   "singingDualBand": {
     "branch": "develop",
     "verifiedSource": "0b01e3b3cd8d72818b8f307e48da4ea6a8a952ed",
