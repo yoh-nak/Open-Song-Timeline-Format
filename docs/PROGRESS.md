@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-21 · develop · 04b2f4d37 · MacのVST3複数台とMIDI提案
+
+[実行手順](MAC_PLUGINS.md#ja) · [macOS 15の検証記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50719873300/job/156509382684)。同一プロセスにVST3を2台開き、値・音声・状態の分離を確認。arm64ではVST3同士とCLAP併用のOSTFP保存・再起動・競合拒否・Undoを照合。試聴とテイク採用はarm64とRosettaで各12件、WindowsのJS版は11件が通過。実DAWとMIDIの実音源出力は未検証。公開SDK 1.1.27の重複検証用ZIPは原本とのSHA-256一致を確認して53,370,341バイト削除。次は選択トラックの音源で発音・停止を測り、PYTHONPATH=sdk/python/src で python3 examples/sdk/tool-session/vst3_consumer.py BUILD を再実行する。
+
 ### 2026-12-21 · develop · 43b1e9e9512994314a2475f07b752c4b591e8f23 基点 · 歌声MIDIの双方向変換
 
 [singing-smf/0.3](../examples/sdk/singing/import-smf.md#ja) に export_smf.py を追加。試聴から独立して可変テンポと末尾の休符、指定済みベロシティをSMF 1へ書き出す。Windows Python 3.12.14で独立バイト列、4096件のテンポ往復、長い曲、歌詞継続、24音、取込107件・書出12件の拒否とCLIを確認。既存図は同じ音符位置を示す。SDK公開宣言・規格は変更なし。外部ホスト・全スキーマは未検証。次は拍子変更の双方向試験。sdk/python/src を PYTHONPATH に設定して `python examples/sdk/singing/check_import_smf.py`。

@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[Mac native Tools](MAC_PLUGINS.md#en) · Revision 1, two concurrent VST3 instances, VST3 and CLAP OSTFP recall, audition and MIDI take adoption through the existing proposal IID. The new gain diagram records the two controller paths. No SDK declaration change. Native instrument output for audition remains open.
+
 ## Bidirectional file conversion / 双方向ファイル変換
 
 2026-12-21 · [Format matrix](../sdk/features/README.md) · [対応一覧](../sdk/features/README.ja.md) · Track each direction separately. Check external bytes against independent fixtures and compare musical fields after reimport. Record defaults, rounding, omissions and refusals.
