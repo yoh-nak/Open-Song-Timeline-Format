@@ -62,6 +62,15 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "macCoreAudioReplay": {
+    "branch": "develop",
+    "verifiedCommit": "4eeebfc0dec1087b44802bedce89c0d63825dd2f",
+    "scope": "Tools revision 1 reference only. sdk/cpp/tests/macos/host.cpp and output.cpp, examples/sdk/tool-session/vst3_consumer.py. No SDK ABI or distribution change.",
+    "evidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50774111219",
+    "verified": "macOS 15 arm64 and Rosetta, 23 tests each. Same active processor replay matched fresh stereo PCM at 44.1/48/96 kHz (manual pulls) and 48 kHz (muted default device). Fixed the 473-frame stop boundary at 44.1 kHz.",
+    "limits": "Reopens Core Audio. No gapless, speaker, external DAW or latency measurements.",
+    "next": "Exercise multiple consecutive restarts without reopening the output unit. Reproduce with docs/MAC_PLUGINS.md#replay."
+  },
   "macCoreAudioStop": {
     "branch": "develop",
     "verifiedCommit": "87725e3f1c0957df6d57d66881cef642483e03c2",

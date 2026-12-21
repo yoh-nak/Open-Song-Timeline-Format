@@ -102,7 +102,7 @@
 
 | 功能 | 版本、验证范围与限制 | 依据 |
 |---|---|---|
-| <a id="mac-playback"></a>macOS · VST3 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · 再次试听待验证。 在 48 kHz 静音输出下，停止和断开连接均保留了尾音，并取消了下一个音符。 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。尚未验证外部 DAW 和扬声器。 | [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) |
+| <a id="mac-playback"></a>macOS · VST3 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · 停止后用同一 VST3 音源试听另一区间，双声道 PCM 与新实例完全一致。 在 48 kHz 静音输出下，停止和断开连接均保留了尾音，并取消了下一个音符。 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。尚未验证外部 DAW 和扬声器。 | [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) |
 
 <a id="dsp"></a>
 ## 3. DSP 与效果目录
