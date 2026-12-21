@@ -91,17 +91,22 @@ def separation(rows):
                 rankFraction=(wins+ties/2)/pairs if pairs else None)
 
 
-def _recordings(folder, baseline, detector, methods):
+def _passages(folder, baseline):
     previous = manifest("balanced.json")
     other = [t for filename in ("harmonics.json", "transients.json")
              for t in manifest(filename) if t["instrument"] == "Solo Piano"]
     for field in ("id", "wavSha256", "csvSha256"):
         if len({t[field] for t in previous+other}) != len(previous+other):
             raise ValueError("Duplicate recording")
-    rows = []
     for take in previous if baseline else other:
         start = (WINDOWS[take["id"]] if baseline else 36)*RATE
         samples, labels = read_take(folder, take, start=start)
+        yield take, start, samples, labels
+
+
+def _recordings(folder, baseline, detector, methods):
+    rows = []
+    for take, start, samples, labels in _passages(folder, baseline):
         analysis = detector(analyze(samples, start), samples, start)
         notes = read_notes(folder, take)
         result = evaluate(analysis, labels, reference(notes, start), start, samples,
