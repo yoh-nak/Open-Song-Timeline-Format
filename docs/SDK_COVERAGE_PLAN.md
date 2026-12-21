@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 0b2afe506 · [Parallel vowel filters](../examples/sdk/offline-singing/parallel.md#en) Windows, two casts, four partial PCM matches, CPython 3.12.14. Listening pending.
+
 2026-12-22 · baf21ff63 · [OSTFP pitch approach](../examples/sdk/offline-singing/approach.md#en) Windows Node 24.19.0, 3 ranges, two casts, four partial WAVs exact, CPython 3.12.14. Listening pending.
 
 2026-12-22 · cb33de8cd · [OSTFP selected IPA](../examples/sdk/offline-singing/cast-ranges.md#en) Windows Node 24.19.0, 16 selections, two casts, four IPA mappings, CPython 3.12.14. Listening pending.

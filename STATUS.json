@@ -1,4 +1,13 @@
 {
+  "singingParallelVowels": {
+    "branch": "develop",
+    "verifiedSource": "0b2afe50665f1377f75c65577462ceede6181f5d",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_parallel_vowels.py, parallel.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 4 partial PCM exact, phase matched at checkpoints. Lower rise wideband differences 113.46 to 23.10 and 98.57 to 20.40 cents. Local RMS up to +3.22 dB. Strict rejected 8 events, explicit compact mapping rendered both voices.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-approach-example.zip SHA-256 acd483008133c45fba5bdd780065d8126bec98860d65177f21165ab60187f89b",
+    "next": "Check local level and pitch across additional vowel transitions and durations."
+  },
   "singingApproachPreview": {
     "branch": "develop",
     "verifiedSource": "baf21ff632684075797c0ee9cdac7f0a97eef7ff",
