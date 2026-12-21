@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 3b40620f9 · [Octave-crossing tap](../examples/sdk/offline-singing/wide-tap-slide.md#en) Windows CPython 3.12.14, two voices, 10 excerpts and partial edit equality. Listening pending.
+
 2026-12-21 · e1b9294e7 · [Short tap pitch](../examples/sdk/offline-singing/full-tap-slide.md#en) Windows CPython 3.12.14, two voices, 10 excerpts and partial edit equality. Listening pending.
 
 2026-12-21 · 8c5e3a5bc · [Brief voiced tap](../examples/sdk/offline-singing/brief-tap-bridge.md#en) Windows CPython 3.12.14, two lower routes, 10 excerpts and partial edit equality. Listening pending.

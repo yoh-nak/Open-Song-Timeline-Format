@@ -1,4 +1,13 @@
 {
+  "singingWideTapSlide": {
+    "branch": "develop",
+    "verifiedSource": "3b40620f92616fd953dec80c692715c19b4d1135",
+    "scope": "examples/sdk/offline-singing/continuous.py --wide-tap-slide, check_wide_tap_slide.py, wide-tap-slide.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 126 offset cases, 2880 prior offset cases, 10 exact excerpts. 1201 and 1245 cent descents, maximum oscillator step below 0.76 cent. PCM arrival within 0.09 cent. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-wide-tap-slide-example.zip SHA-256 90a3e97a88b529520a83c5369642286545f0b4f3560c4655a334811612b94445",
+    "next": "Review fall/focus/compare.html blind and check vowel balance after wide descents."
+  },
   "singingFullTapSlide": {
     "branch": "develop",
     "verifiedSource": "e1b9294e789b775e17246be796e9f1324383d650",
