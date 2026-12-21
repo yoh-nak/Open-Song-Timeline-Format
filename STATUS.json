@@ -1,4 +1,13 @@
 {
+  "singingSmfImport": {
+    "branch": "develop",
+    "base": "8eda010904495ad8f1aef6a0b4e5177eb0119b70",
+    "unit": "examples/sdk/singing/import_smf.py",
+    "scope": "singing-smf/0.1 reference CLI, fixed meter and tempo SMF 1 to Core 6.0.0 candidate",
+    "checked": "Windows Python 3.12.14, 24 events matched, 98 rejections, independent PPQ 480 fixture and CLI",
+    "remaining": "No native project adapters, external host or full schema checks. Next add independent tempo-map cases.",
+    "next": "PYTHONPATH=sdk/python/src python examples/sdk/singing/check_import_smf.py"
+  },
   "multiRestPhraseMove14": {
     "branch": "develop",
     "base": "aa3142526507204eed2fe9e94e7bb90acf365dab",

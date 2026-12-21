@@ -1,5 +1,7 @@
 # Offline singing preview · OSTF 6.0.0
 
+[SMF 1 → OSTF Core 6.0.0](import-smf.md) · [日本語](import-smf.md#ja) · [Español](import-smf.md#es) · [简体中文](import-smf.md#zh)
+
 [![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/examples/sdk/singing/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/examples/sdk/singing/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/examples/sdk/singing/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/examples/sdk/singing/README.md)
 
 ```sh

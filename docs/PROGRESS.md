@@ -1,5 +1,9 @@
 # 開発引き継ぎ記録
 
+### 2026-12-21 · develop · 8eda010904495ad8f1aef6a0b4e5177eb0119b70 基点 · 歌声SMF 1取込
+
+[singing-smf/0.1](../examples/sdk/singing/import-smf.md#ja) は原本を保持し、一定テンポ・拍子の単音声部からCore 6.0.0候補を作るPython実行例。Windows Python 3.12.14で独立入力、3声部24音の往復、98件の拒否とCLIを確認。図は独立入力の再読込値。SDK公開宣言・規格の変更なし。専用形式は未実装、外部ホスト・全スキーマは未検証。次はテンポ変更の独立例を追加し、sdk/python/src を PYTHONPATH に設定して `python examples/sdk/singing/check_import_smf.py`。
+
 ### 2026-12-21 · develop · 92540e6126ef51b67279c01bf6ba0ca76a283797 · SDK機能一覧
 
 [機能カタログと対応状況](../sdk/features/README.ja.md)を4言語のトップと資料一覧から参照可能にした。Windows Python 3.12.14で各7表49行、計336リンク、言語切替とSVGを確認。既存の処理図と実行例を参照し、公開宣言と実装の変更なし。実機・Studio試験と全資料検査は未実施。次は `git diff -- sdk/features docs/SDK_COVERAGE_PLAN.md` で対応範囲の変更を照合する。

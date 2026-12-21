@@ -1,0 +1,180 @@
+"""Bounded SMF 1 singing example. See import-smf.md for the accepted event order."""
+import argparse
+from fractions import Fraction
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+from ostf_sdk import SdkError, validate_core_vocal_references
+
+LIMIT = 1 << 20
+END = b"\xff\x2f\x00"
+
+
+class Reader:
+    def __init__(self, data):
+        self.data = data
+        self.pos = 0
+
+    def take(self, size):
+        start = self.pos
+        if start + size > len(self.data):
+            raise ValueError(f"truncated data at offset {start}")
+        self.pos += size
+        return self.data[start:self.pos]
+
+    def expect(self, value):
+        if self.take(len(value)) != value:
+            raise ValueError(f"expected {value.hex()} ending at offset {self.pos}")
+
+    def finish(self):
+        if self.pos != len(self.data):
+            raise ValueError("unexpected trailing bytes")
+
+    def chunk(self):
+        self.expect(b"MTrk")
+        return Reader(self.take(int.from_bytes(self.take(4), "big")))
+
+    def vlq(self):
+        value = 0
+        for _ in range(4):
+            byte = self.take(1)[0]
+            value = (value << 7) | (byte & 127)
+            if byte < 128:
+                return value
+        raise ValueError("oversized MIDI variable length quantity")
+
+    def text(self):
+        value = self.take(self.vlq()).decode("utf8")
+        if not value.strip():
+            raise ValueError("empty name or lyric")
+        return value
+
+
+def conductor(reader):
+    reader.expect(b"\0\xff\x51\x03")
+    micros = int.from_bytes(reader.take(3), "big")
+    reader.expect(b"\0\xff\x58\x04")
+    numerator, exponent = reader.take(2)
+    reader.expect(b"\x18\x08\0" + END)
+    reader.finish()
+    if micros < 60000 or not 1 <= numerator <= 64 or exponent > 5:
+        raise ValueError("unsupported tempo or meter")
+    return micros, dict(at=0, numerator=numerator, denominator=2**exponent)
+
+
+def vocal(reader, index, lyrics, extend):
+    reader.expect(b"\0\xff\x03")
+    name = reader.text()
+    key = f"t{index}"
+    doc, phrase, voice = "d." + key, "p." + key, "v." + key
+    lyrics["documents"].append(dict(id=doc))
+    lyrics["voices"].append(dict(id=voice, trackId=key, documentId=doc))
+    notes, words = [], []
+    tick = 0
+    channel = None
+    while True:
+        tick += reader.vlq()
+        status = reader.take(1)[0]
+        text = None
+        if status == 255:
+            kind = reader.take(1)[0]
+            if kind == 47:
+                reader.expect(b"\0")
+                reader.finish()
+                break
+            if kind != 5:
+                raise ValueError(f"unsupported meta event {kind} at tick {tick}")
+            text = reader.text()
+            reader.expect(b"\0")
+            status = reader.take(1)[0]
+        if not 144 <= status <= 159 or channel not in (None, status - 144):
+            raise ValueError(f"expected single-channel note-on at tick {tick}")
+        channel = status - 144
+        pitch, velocity = reader.take(2)
+        duration = reader.vlq()
+        if pitch > 127 or not 1 <= velocity <= 127 or not duration:
+            raise ValueError("invalid note-on or duration")
+        reader.expect(bytes([128 + channel, pitch, 0]))
+        if len(notes) >= 2048:
+            raise ValueError("more than 2048 notes in one track")
+        suffix = f"{key}.{len(notes)}"
+        note = "n." + suffix
+        notes.append(dict(id=note, pitch=pitch, velocity=velocity, start=tick, duration=duration))
+        if text is not None:
+            words.append(text)
+            unit = "u." + suffix
+            lyrics["units"].append(dict(id=unit, phraseId=phrase, text=text))
+            lyrics["alignments"].append(dict(id="a." + suffix, voiceId=voice,
+                                             unitIds=[unit], noteIds=[note]))
+        elif extend and words:
+            lyrics["alignments"][-1]["noteIds"].append(note)
+        else:
+            raise ValueError(f"missing lyric at tick {tick}")
+        tick += duration
+    if not notes:
+        raise ValueError("empty vocal track")
+    lyrics["phrases"].append(dict(id=phrase, documentId=doc, text="".join(words)))
+    clip = dict(id="c." + key, start=0, duration=tick, notes=notes)
+    return dict(id=key, name=name, trackType="melodic", clips=[clip]), channel
+
+
+def convert(source, extend=False):
+    if len(source) > LIMIT:
+        raise ValueError("input exceeds 1 MiB")
+    reader = Reader(source)
+    reader.expect(b"MThd\0\0\0\x06\0\x01")
+    count, ppq = struct.unpack(">HH", reader.take(4))
+    if not 2 <= count <= 9 or not 1 <= ppq <= 32767:
+        raise ValueError("expected PPQ and 1–8 vocal tracks")
+    micros, meter = conductor(reader.chunk())
+    bpm = 60000000 / micros
+    lyrics = {key: [] for key in ("documents", "phrases", "units", "voices", "alignments")}
+    tracks, channels = [], []
+    for index in range(1, count):
+        try:
+            track, channel = vocal(reader.chunk(), index, lyrics, extend)
+        except ValueError as exc:
+            raise ValueError(f"track {index}: {exc}") from exc
+        tracks.append(track)
+        channels.append(channel)
+    reader.finish()
+    duration = max(t["clips"][0]["duration"] for t in tracks)
+    score = dict(format="OSTF", version="6.0.0", ppq=ppq, song=dict(title="Imported vocals"),
+                 timeline=dict(duration=duration, sections=[], meterChanges=[meter],
+                               tempoChanges=[dict(at=0, bpm=bpm)]),
+                 tracks=tracks, lyrics=lyrics, harmony=dict(chords=[], scales=[]),
+                 resources=[], soundSlots=[])
+    candidate = json.dumps(score, ensure_ascii=False, indent=2).encode()
+    validate_core_vocal_references(candidate, len(candidate))
+    report = dict(sourceSha256=hashlib.sha256(source).hexdigest(),
+                  candidateSha256=hashlib.sha256(candidate).hexdigest(),
+                  microsecondsPerQuarter=micros, bpmRounded=Fraction(str(bpm)) != Fraction(60000000, micros),
+                  channelsZeroBased=channels, extendMissingLyrics=extend,
+                  generated=["title", "IDs", "one concatenated phrase per track"],
+                  omitted=["channel routing", "metronome settings"],
+                  unavailable=["phonetics", "timbre", "original alignment IDs"])
+    return candidate, report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("midi", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--extend-missing-lyrics", action="store_true")
+    args = parser.parse_args()
+    try:
+        with args.midi.open("rb") as stream:
+            source = stream.read(LIMIT + 1)
+        candidate, report = convert(source, args.extend_missing_lyrics)
+        args.output.mkdir()
+        (args.output / "source.mid").write_bytes(source)
+        (args.output / "candidate.ostf").write_bytes(candidate)
+        (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    except (ValueError, OSError, SdkError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
