@@ -374,13 +374,13 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False, *, wide_
 
 
 def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
-                   wide_nasal=False, full_short_slide=False, full_tap=False):
+                   wide_nasal=False, full_short_slide=False, full_tap=False, wide_tap=False):
     """Offsets relative to the receiving note, for an enabled pre-note consonant."""
     if right["symbol"] not in phones:
         return 0., 0.
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     outgoing, incoming = curves.get(a["id"]), curves.get(b["id"])
-    if not (short_nasal or outgoing or incoming or full_tap):
+    if not (short_nasal or outgoing or incoming or full_tap or wide_tap):
         return 0., 0.
     for note, curve in ((a, outgoing), (b, incoming)):
         if curve and (curve["points"][0]["frame"] != note["startFrame"]
@@ -403,8 +403,11 @@ def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
     arrival = incoming["points"][0]["value"] if incoming else 0.
     interval = 100*(a["midi"]-b["midi"]) + departure-arrival
     # A voiced nasal interpolates in cents between the two sounding pitches.
-    # Crossing an octave must not discard either endpoint. Keep the tap limit.
-    if abs(interval) > 1200 and not (short_nasal and wide_nasal):
+    # A small authored bend can take an octave past 1200 cents. Use the
+    # full interval only where the tap reaches both endpoints at full weight.
+    wide_join = (wide_tap and right["symbol"] == "ɾ" and abs(interval) <= 1800
+                 and 0 < right["endFrame"]-cut <= RATE*220//1000)
+    if abs(interval) > 1200 and not (short_nasal and wide_nasal) and not wide_join:
         return 0., 0.
     weight = _consonant_weight(left, right, notes, phones, True, short_nasal,
                                curved_z=right["symbol"] == "z", full_tap=full_tap)
@@ -4395,11 +4398,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 short_nasal = short_nasals and phone in ("m", "n")
                 full_tap = (phone == "ɾ" and caps.get("fullTapSlide")
                             and following["endFrame"]-stop < RATE*12//1000)
-                if phone in curved_phones and (full_tap or short_nasal or curve or following["resolvedNoteId"] in curves):
+                wide_tap = phone == "ɾ" and caps.get("wideTapSlide")
+                if phone in curved_phones and (full_tap or wide_tap or short_nasal or curve
+                                               or following["resolvedNoteId"] in curves):
                     carry, bend_arrival = _pre_note_bend(
                         event, following, notes, curves, slide_phones, short_nasal,
                         wide_nasal=caps.get("wideNasalSlide", False),
-                        full_short_slide=caps.get("fullShortNasalSlide", False), full_tap=full_tap)
+                        full_short_slide=caps.get("fullShortNasalSlide", False),
+                        full_tap=full_tap, wide_tap=wide_tap)
                 if (anticipate_z and phone == "z" and curve is None
                         and symbol in vowels and event["alphabet"] == "ipa"):
                     z_duration = following["endFrame"]-stop
@@ -7471,6 +7477,8 @@ if __name__ == "__main__":
                         help="balance isolated tap lead-ins and releases against the incoming vowel")
     parser.add_argument("--tap-release", action="store_true",
                         help="ease out of a voiced tap into the adjacent vowel")
+    parser.add_argument("--wide-tap-slide", action="store_true",
+                        help="allow voiced tap slides through 1800 cents including bends")
     parser.add_argument("--full-tap-slide", action="store_true",
                         help="retain both pitch endpoints on short pre-note IPA taps")
     parser.add_argument("--tap-curve", action="store_true", help="join authored pitches through a pre-note tap")
@@ -7952,6 +7960,8 @@ if __name__ == "__main__":
         parser.error("--tap-entry requires --tap-release")
     if args.tap_release and not args.tap_smooth:
         parser.error("--tap-release requires --tap-smooth")
+    if args.wide_tap_slide and not args.full_tap_slide:
+        parser.error("--wide-tap-slide requires --full-tap-slide")
     if args.full_tap_slide and not args.tap_curve:
         parser.error("--full-tap-slide requires --tap-curve")
     if args.tap_curve and not args.tap_smooth:
@@ -9273,6 +9283,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-brieftapbridge/1",briefTapBridge=True)
     if args.full_tap_slide:
         caps = dict(caps,engineId=caps["engineId"]+"-fulltapslide/1",fullTapSlide=True)
+    if args.wide_tap_slide:
+        caps = dict(caps,engineId=caps["engineId"]+"-widetapslide/1",wideTapSlide=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

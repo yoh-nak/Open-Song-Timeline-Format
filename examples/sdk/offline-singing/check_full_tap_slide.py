@@ -46,11 +46,11 @@ def render_pair(root,source):
         print(name,flush=True)
 
 
-def oscillator(folder,i):
+def oscillator(folder,i,index=17):
     # Measure the engine's excitation frequency, not a perceived pitch
     # estimate from a contact lasting only a few cycles.
     job,raw,states = previous(folder,i)
-    tap = job["phonemes"][17]
+    tap = job["phonemes"][index]
     a,b = tap["startFrame"],tap["endFrame"]
     context = plan(job,states,a-1,b+1)
     origin = context["pcm"]["startFrame"]
