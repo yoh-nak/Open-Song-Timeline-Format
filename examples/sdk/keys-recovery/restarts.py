@@ -8,16 +8,22 @@ from refill_cpu import stats
 FIELDS = "round capacity gap at delay_ms first last resume end frequency ticks recover_ns restart_ns".split()
 
 
-def load(path):
+STAGES = ("recover_ns reset_ns clock_ns render_ns compare_ns get_ns copy_ns "
+          "release_ns ready_ns start_ns").split()
+EXTRA = STAGES[1:] + ["progress_ns", "first_ticks"]
+
+
+def load(path, *, stages=False):
+    fields = FIELDS + EXTRA if stages else FIELDS
     with Path(path).open(encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source, delimiter="\t")
-        if next(reader, None) != FIELDS:
+        if next(reader, None) != fields:
             raise ValueError("unexpected restart header")
         rows = []
         for i, raw in enumerate(reader):
-            if len(raw) != len(FIELDS):
+            if len(raw) != len(fields):
                 raise ValueError("incomplete restart row")
-            p = dict(zip(FIELDS, map(int, raw)))
+            p = dict(zip(fields, map(int, raw)))
             turn, j = divmod(i, 8)
             q, gap = divmod(j, 4)
             cap = (1440, 2880)[(turn+q) % 2]
@@ -39,6 +45,11 @@ def load(path):
                 raise ValueError("invalid stream clock")
             if not 0 <= p["recover_ns"] <= p["restart_ns"]:
                 raise ValueError("invalid recovery timing")
+            if stages:
+                if any(p[k] < 0 for k in EXTRA) or sum(p[k] for k in STAGES) != p["restart_ns"]:
+                    raise ValueError("inconsistent restart stages")
+                if not 0 < p["first_ticks"] <= p["ticks"]:
+                    raise ValueError("invalid first stream progress")
             rows.append(p)
     if len(rows) != 32:
         raise ValueError("incomplete restart trials")

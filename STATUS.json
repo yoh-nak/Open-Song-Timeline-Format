@@ -1827,6 +1827,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysRestartStages": {
+    "branch": "develop",
+    "base": "8ec16e89f8c378da2ce2fe46106fa565bb61f933",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --restart-stages and restart_stages.py",
+    "checks": "Windows 11 x64, 48 kHz, 480 frames, queues 1440/2880. 256 silent recoveries matched 552960 stereo source frames. Start longest in all 35 intervals over 10 ms, alone over 10 ms 24 times. 51 tests passed.",
+    "limits": "One separate legacy run rejected the device interval, original readings unavailable, retry passed. Elapsed times only, no audible or scheduler attribution.",
+    "next": "Compare restarting the client with refilling the running empty stream using the same device clock and MIDI."
+  },
   "keysConsecutiveRestarts": {
     "branch": "develop",
     "base": "71d474fda8c3228e4b32e410634a211acb21bb04",

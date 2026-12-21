@@ -774,3 +774,50 @@ Times in ms are median / nearest-rank p99 / maximum for 32 recoveries per queue.
 **Español** · Las 16 pruebas incluyeron la liberación del pedal en 22999 y el fin e inicio simultáneos del bajo en 24000 durante la recuperación. La nota de 36217 cayó en cuatro pausas y doce recargas. Los 138240 fotogramas estéreo de origen coincidieron exactamente con original.f32. La salida silenciosa no verifica la latencia audible, los cortes ni la compatibilidad con un DAW.
 
 **简体中文** · 每次试验使用同一音源连续恢复四次。16 次试验均在恢复期间经过 22999 处的踏板释放和 24000 处同时发生的低音关音与开音。36217 处的音符有 4 次落在空白区间，12 次落在重新填充区间。恢复后的 138240 个立体声源帧与 original.f32 完全一致。静音试验未验证实际出声延迟、可听中断或 DAW 兼容性。
+
+<a id="restart-stages"></a>
+## WASAPI restart stage timing
+
+[Protocol](#restarts) · [Analysis](restart_stages.py) · [Tests](test_restart_stages.py) · Captures [1](stages1.tsv) · [2](stages2.tsv) · [3](stages3.tsv) · [4](stages4.tsv) · [5](stages5.tsv) · [6](stages6.tsv) · [7](stages7.tsv) · [8](stages8.tsv)
+
+Use the same build and saved state as above. In cmd.exe with SRC pointing to the source folder, analyze a fresh capture or omit the file argument for the eight archived captures.
+
+```bat
+clock_recovery.exe --restart-stages > stages.tsv && python -B "%SRC%\restart_stages.py" stages.tsv
+python -B "%SRC%\restart_stages.py"
+```
+
+```mermaid
+flowchart LR
+ A[Recover MIDI] --> B[Reset and check clock]
+ B --> C[Render and compare]
+ C --> D[GetBuffer, copy, ReleaseBuffer]
+ D --> E[Prepare notification]
+ E --> F[Start returns]
+ F -. separate interval .-> G[First observed clock advance]
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480 frames. Each capture has eight trials of four restarts. Values are elapsed µs, median / nearest-rank p99 / maximum for 128 observations per queue. The final column counts intervals strictly above 10 ms for 1440 / 2880 frames. The first ten stages sum to restart_ns in each row. Stop and the deliberate hold precede timing.
+
+|Stage|1440 frames|2880 frames|>10 ms|
+|---|---:|---:|---:|
+|Recover|919.75 / 6278.1 / 7288.6|820.3 / 3834.1 / 3842.4|0 / 0|
+|Reset|2.4 / 15.4 / 3075.5|2.3 / 10.3 / 12.4|0 / 0|
+|Check clock|0.7 / 1.2 / 1.3|0.7 / 11.3 / 13.4|0 / 0|
+|Render|517.6 / 5018.3 / 5299.7|794.15 / 6402.4 / 6505.0|0 / 0|
+|Compare|2.7 / 3.9 / 4.2|5.3 / 19.4 / 20.2|0 / 0|
+|GetBuffer|1.75 / 62.3 / 128.3|2.45 / 23.3 / 51.1|0 / 0|
+|Copy|1.3 / 1.9 / 1.9|2.7 / 13.3 / 15.1|0 / 0|
+|ReleaseBuffer|1.7 / 2.5 / 2.6|2.8 / 3.9 / 50.4|0 / 0|
+|Prepare notification|2.7 / 4.6 / 4.9|2.8 / 3.9 / 4.0|0 / 0|
+|Start|909 / 54573.4 / 58019|792.3 / 50686.9 / 78136|13 / 11|
+|Recovery through Start|2625.75 / 56091 / 64003.4|3147.8 / 51832.5 / 82094.9|15 / 20|
+|After Start to observed progress|13124.45 / 23736.7 / 24750.8|13664.25 / 21254.5 / 21260.7|101 / 101|
+
+**日本語**　無音の復帰 256 回で転送元 552960 ステレオフレームが完全一致しました。復帰から Start 完了まで 10 ms を超えた 35 回はすべて Start が最長で、24 回は Start 単独でも超えました。再生時計の進行を初めて観測するまでの時間は別計測です。音が出る時刻や OS 待ちの内訳は判定できません。別の従来モードで空白区間の範囲検査に一度失敗し、再試行は通過しました。失敗時の時計値は不明で、以後は標準エラーに出力します。
+
+**English** · All 552960 stereo source frames matched across 256 silent restarts. Start was longest in all 35 intervals exceeding 10 ms and alone exceeded it 24 times. Observed clock progress is separate. Audible onset and OS waits remain unknown. A separate legacy run failed the device gap bounds check once and passed on retry. The original values were unavailable. Future failures print both readings.
+
+**Español** · Coincidieron 552960 fotogramas estéreo de origen en 256 reinicios silenciosos. Start fue la etapa más larga en los 35 intervalos superiores a 10 ms y por sí sola superó ese tiempo 24 veces. El avance observado del reloj se mide aparte. Se desconocen el inicio audible y la espera del sistema. Una prueba anterior en modo clásico falló al validar la pausa y pasó al repetirla. Ahora se registran ambas lecturas en caso de error.
+
+**简体中文** · 256 次静音恢复中，552960 个立体声源帧完全一致。总耗时超过 10 毫秒的 35 次均以 Start 耗时最长，其中 24 次仅 Start 就超过 10 毫秒。时钟首次观测到前进的时间单独统计。无法确定实际出声时间或系统等待。旧模式有一次空白区间检查失败，重试通过。当时没有记录时钟读数，现已加入错误输出。

@@ -87,7 +87,7 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 enum class Refill { off, normal, delayed, startup, startupDelayed,
                     waitFirst, fillFirst, waitLate, fillLate,
                     wait480, fill480, wait960, fill960, release, releaseDelayed,
-                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed, restarts };
+                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed, restarts, restartStages };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -416,11 +416,12 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
 static int restarts(T& player, const std::vector<float>& reference,
                     IAudioClient* client, IAudioRenderClient* sink, IAudioClock* stream,
                     IAudioClock2* device, HANDLE ready, UINT32 capacity, UINT64 frequency,
-                    DWORD round) {
+                    DWORD round, bool stages) {
     CHECK(capacity<=2880 && anchor+4*(T::maxGap+capacity)<=frames);
     const UINT64 ticks=capacity*(frequency/rate);
     std::vector<float> left(capacity),right(capacity);
     CHECK(compareUntil(player,reference,anchor-capacity)==0);
+    Time rendered{},checked{},acquired{},copied{},released{};
     auto packet=[&]() {
         const auto at=player.position();
         CHECK(at+capacity<=frames);
@@ -428,16 +429,21 @@ static int restarts(T& player, const std::vector<float>& reference,
             const auto n=std::min(block,capacity-i);
             CHECK(player.render(at+i,left.data()+i,right.data()+i,n)==R::ok);
         }
+        if (stages) rendered=Clock::now();
         for (UINT32 i=0;i<capacity;++i)
             CHECK(left[i]==reference[2*(at+i)] && right[i]==reference[2*(at+i)+1]);
+        if (stages) checked=Clock::now();
         BYTE* data=nullptr;
         CHECK(sink->GetBuffer(capacity,&data)==S_OK);
+        if (stages) acquired=Clock::now();
         auto* stereo=reinterpret_cast<float*>(data);
         for (UINT32 i=0;i<capacity;++i) {
             stereo[2*i]=left[i];
             stereo[2*i+1]=right[i];
         }
+        if (stages) copied=Clock::now();
         CHECK(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT)==S_OK);
+        if (stages) released=Clock::now();
         return 0;
     };
     CHECK(packet()==0);
@@ -454,13 +460,20 @@ static int restarts(T& player, const std::vector<float>& reference,
         CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==ticks);
         CHECK(client->GetCurrentPadding(&padding)==S_OK && !padding);
         CHECK(client->Stop()==S_OK);
-        CHECK(last>first && last-first<=T::maxGap && last-first<=frames-at);
+        if (last<=first || last-first>T::maxGap || last-first>frames-at) {
+            std::cerr<<"restart gap rejected: round="<<round<<" capacity="<<capacity
+                     <<" gap="<<i<<" at="<<at<<" device="<<first<<".."<<last
+                     <<" max_gap="<<T::maxGap<<" remaining="<<frames-at<<'\n';
+            return 1;
+        }
         const auto resume=at+(last-first);
         const auto begin=Clock::now();
         CHECK(player.recover(resume)==R::ok && player.position()==resume);
         const auto recovered=Clock::now();
         CHECK(client->Reset()==S_OK);
+        const auto reset=stages ? Clock::now() : Time{};
         CHECK(stream->GetPosition(&position,nullptr)==S_OK && !position);
+        const auto verified=stages ? Clock::now() : Time{};
         CHECK(packet()==0);
         Playback playback{};
         CHECK(drain(client,stream,ticks,playback,ready)==0);
@@ -468,7 +481,21 @@ static int restarts(T& player, const std::vector<float>& reference,
         std::cout<<round<<'\t'<<capacity<<'\t'<<i<<'\t'<<at<<'\t'<<delay
                  <<'\t'<<first<<'\t'<<last<<'\t'<<resume<<'\t'<<player.position()
                  <<'\t'<<frequency<<'\t'<<position<<'\t'<<elapsed(begin,recovered)
-                 <<'\t'<<elapsed(begin,playback.started)<<'\n';
+                 <<'\t'<<elapsed(begin,playback.started);
+        if (stages) {
+            CHECK(playback.firstTicks>0);
+            // Adjacent timestamps partition recovery through Start. The first
+            // observed stream advance is a separate, post-Start measurement.
+            Time previous=recovered;
+            for (auto end : {reset,verified,rendered,checked,acquired,copied,released,
+                             playback.start,playback.started}) {
+                std::cout<<'\t'<<elapsed(previous,end);
+                previous=end;
+            }
+            std::cout<<'\t'<<elapsed(playback.started,playback.progress)
+                     <<'\t'<<playback.firstTicks;
+        }
+        std::cout<<'\n';
     }
     CHECK(client->Stop()==S_OK);
     CHECK(compareUntil(player,reference,frames)==0);
@@ -510,9 +537,9 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     const UINT64 endTicks=capacity*(frequency/rate);
     T player;
     CHECK(player.prepare(prepared,block,reference.size()/2,events));
-    if (refill==Refill::restarts)
+    if (refill==Refill::restarts || refill==Refill::restartStages)
         return restarts(player,reference,client.Get(),sink.Get(),stream.Get(),device.Get(),
-                        ready.get(),capacity,frequency,restartRound);
+                        ready.get(),capacity,frequency,restartRound,refill==Refill::restartStages);
     CHECK(compareUntil(player,reference,anchor)==0);
     Playback initial{},restart{};
     CHECK(prime(sink.Get(),capacity)==0);
@@ -684,13 +711,17 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
-    if (refillPeriods==-8) {
+    if (refillPeriods==-8 || refillPeriods==-9) {
+        const bool stages=refillPeriods==-9;
         std::cout<<"round\tcapacity\tgap\tat\tdelay_ms\tfirst\tlast\tresume\tend"
-                   "\tfrequency\tticks\trecover_ns\trestart_ns\n";
+                   "\tfrequency\tticks\trecover_ns\trestart_ns";
+        if (stages) std::cout<<"\treset_ns\tclock_ns\trender_ns\tcompare_ns\tget_ns\tcopy_ns"
+                               "\trelease_ns\tready_ns\tstart_ns\tprogress_ns\tfirst_ticks";
+        std::cout<<'\n';
         for (DWORD round=0;round<4;++round)
             for (int q=0;q<2;++q)
                 CHECK(trial(endpoint.Get(),prepared,events,reference,0,false,false,true,
-                            Refill::restarts,(round+q)%2 ? 6 : 3,false,false,round)==0);
+                            stages ? Refill::restartStages : Refill::restarts,(round+q)%2 ? 6 : 3,false,false,round)==0);
         return 0;
     }
     if (refillPeriods<0) {
@@ -794,7 +825,7 @@ int main(int argc,char** argv) {
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--restarts" ? -8 : option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
+    const int periods=option=="--restart-stages" ? -9 : option=="--restarts" ? -8 : option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
                       option=="--sustained" ? -3 :
                       option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
                       option=="--refill" || option=="--profile" || option=="--observe" ? 3 :

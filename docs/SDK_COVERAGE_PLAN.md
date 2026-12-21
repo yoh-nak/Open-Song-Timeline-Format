@@ -4245,3 +4245,7 @@ Windows 11 x64 reference host, instrument-dsp-v0.26.0-rc.1. Six late 48 kHz posi
 ### [Keys consecutive restarts](../examples/sdk/keys-recovery/README.md#restarts)
 
 Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480 frames. One player per four empty-queue recoveries. Both silent WASAPI captures passed source comparison for all 138240 resumed frames. Seven of 64 recovery-to-Start intervals exceeded 10 ms including validation. No audible output or external DAW evidence.
+
+### [Keys restart stage timing](../examples/sdk/keys-recovery/README.md#restart-stages)
+
+Windows 11 x64, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. Eight silent WASAPI captures. Start was the longest of ten measured stages in all 35 of 256 recoveries above 10 ms. Elapsed time does not identify scheduler waits or audible latency. One separate legacy gap check failed before a successful retry.
