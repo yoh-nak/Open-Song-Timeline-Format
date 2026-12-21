@@ -1,4 +1,13 @@
 {
+  "singingPhraseEntry": {
+    "branch": "develop",
+    "verifiedSource": "41718f1d7ebab4f1c41d50be80043a05989c4d8d",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_phrase_entry.py, phrase-entry.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 48 fresh vowels, 48 unchanged s pickups. Linear RMS steps fell, first extended dB step rose from 9.57 to 10.00. Both singers resumed exactly at 41760, partial PCM exact, lower reused. Prior rest mixes identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-phrase-entry-example.zip SHA-256 7f5dcdba2c1aeea8bce5afae025ddcc6e8a071442855f2ad8504f14c218c9edc",
+    "next": "Check onset variation across repeated vowels and voice IDs at matched levels."
+  },
   "singingRestRelease": {
     "branch": "develop",
     "verifiedSource": "1b2de3483ba90a68d79661ec8bb80d32b92cc840",
