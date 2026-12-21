@@ -1,5 +1,7 @@
 {
   "multiRestCopy12": {
+    "verifiedCommit": "ead7b4dffb888761523718e38ba64156547a2e03",
+    "receipt": "docs/releases/receipts/multi-rests-v0.12.0-rc.1.json",
     "branch": "develop",
     "base": "7fa5e3e3a",
     "unit": "sdk/multi-rests",
@@ -16,7 +18,7 @@
       "check_note_entry.py published 1.1.27 wheel, original retained, three new ties, repeats, staff, dynamics on source, ID mapping, exact undo, eight-note move to end"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.12.0-rc.1"
+    "next": "Await separate approval for 0.12.0-rc.1. Reproduce with the receipt command."
   },
   "pitchVocalAudition": {
     "branch": "develop",
