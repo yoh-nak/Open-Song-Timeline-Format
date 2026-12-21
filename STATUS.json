@@ -1,4 +1,13 @@
 {
+  "singingMorningMinimum": {
+    "branch": "develop",
+    "verifiedSource": "6b8328d9416225b02373fb9c74bccf058a41bef0",
+    "scope": "examples/sdk/offline-singing/morning_timing.py, morning_pitch.py, check_morning_timing.py, morning-timing.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. --minimum lengthened 14 of 34 transitions. All four semitone widths decreased, mean 33.35 to 21.78 cents. Eight widths increased overall. Mean absolute midpoint error 10.14 to 10.04 cents, 14 increased. Default regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-minimum-example.zip SHA-256 ab2e8ddd34276c1fc4d7784330c6ad5b30ba01382638be9281453bae7b296d2e",
+    "next": "Measure the two stems separately at the largest gate errors with check_morning_timing.py."
+  },
   "singingMorningTiming": {
     "branch": "develop",
     "verifiedSource": "ac6993e610e6bd72f3562026acaf6814ec4ac453",
