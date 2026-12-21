@@ -194,7 +194,7 @@ def _held_pair(event, following, notes):
             and notes[following["resolvedNoteId"]]["startFrame"] == stop)
 
 
-def _legato(event, following, notes, curves, carry=False, arrival=False):
+def _legato(event, following, notes, curves, carry=False, arrival=False, *, wide=False):
     """Anticipate the next gate only for one uninterrupted, explicitly timed vowel."""
     stop = event["endFrame"]
     if carry:
@@ -224,8 +224,13 @@ def _legato(event, following, notes, curves, carry=False, arrival=False):
             return 0, 0
         pitches.append(100 * note["midi"] + (curve["points"][0]["value"] if curve else 0))
     delta = pitches[1] - pitches[0]
-    length = min(LEGATO_FRAMES, (stop - max(left["startFrame"], event["startFrame"])) // 2)
-    if not 0 < abs(delta) <= 1200 or length < RATE // 100:
+    extend = wide and not carry and left["id"] not in curves and right["id"] not in curves
+    span = LEGATO_FRAMES
+    if extend:
+        # Spread large intervals over up to 72 ms, retaining half the gate.
+        span += round((SLIDE_FRAMES-LEGATO_FRAMES)*_ease((abs(delta)-600)/600))
+    length = min(span, (stop - max(left["startFrame"], event["startFrame"])) // 2)
+    if not 0 < abs(delta) <= (1800 if extend else 1200) or length < RATE // 100:
         return 0, 0
     return length, delta
 
@@ -643,7 +648,7 @@ def _matching_pitch(left, right, curves, allow_plain=False):
     return departure == 100*right["midi"] + (b["points"][0]["value"] if b else 0)
 
 
-def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, plain_hold=False):
+def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, plain_hold=False, *, wide_ids=()):
     event = events[index]
     end = min(event["endFrame"], notes[event["resolvedNoteId"]]["endFrame"])
     left = event
@@ -657,7 +662,7 @@ def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, p
             if not join_curves or not _matching_pitch(prev_note, next_note, curves, plain_hold):
                 break
         elif (prev_note["midi"] != next_note["midi"]
-              and not _legato(left, right, notes, curves)[0]):
+              and not _legato(left, right, notes, curves, wide=right["id"] in wide_ids)[0]):
             break
         end = min(right["endFrame"], next_note["endFrame"])
         left, last = right, i
@@ -673,7 +678,7 @@ def _nucleus_depth(event, note, curve):
     return _ease((stop-start-.400*RATE)/(.200*RATE))
 
 
-def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False, ramp=False):
+def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False, ramp=False, wide_ids=()):
     """Look through short gates only as far as the onset and fade require."""
     event = events[index]
     note = notes[event["resolvedNoteId"]]
@@ -688,7 +693,7 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_
     if (curve_exit or ramp) and saved[0]:
         # Reconstruct the depth from the saved onset even on short split notes.
         limit = max(limit, saved[1]+RATE*340//1000)
-    end, last = _held_end(events, index, notes, curves, repeats, limit)
+    end, last = _held_end(events, index, notes, curves, repeats, limit, wide_ids=wide_ids)
     short_exit = False
     if curve_exit and last+1 < len(events) and end < start+RATE*600//1000:
         left, right = events[last:last+2]
@@ -3924,6 +3929,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     ahead = caps["timing"]["lookaheadFrames"]
     vowel_ahead = caps.get("vowelLookaheadFrames", ahead)
     events = job["phonemes"]
+    # Use identical eligibility for the glide, vibrato clock and level followers.
+    wide_ids = set()
+    if caps.get("wideHeldSlide"):
+        wide_ids = {right["id"] for left,right in zip(events, events[1:])
+                    if left["alphabet"] == "ipa" and left["symbol"] in vowels
+                    and right["id"] not in repeat_ids and right["id"] not in hold_ids
+                    and _held_pair(left, right, notes)}
     pending_jet = None
     pending_tap = None
     pending_s = None
@@ -4132,7 +4144,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 motion, continue_motion = _held_vibrato(
                     events, ordinal, notes, curves, repeat_ids, job["voice"]["id"], saved,
                     curve_exit=caps.get("curveVibratoExit", False),
-                    ramp=caps.get("heldVibratoRamp", False))
+                    ramp=caps.get("heldVibratoRamp", False), wide_ids=wide_ids)
                 # A connected bend already supplied part of the vowel attack.
                 # Start the depth ramp no earlier than the first unscored frame.
                 if (motion and not saved[0] and caps.get("curveVibratoEntry")
@@ -4504,7 +4516,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 marked = ((event["id"], following["id"]) in long_vowels
                           and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
                 glide, interval = _legato(event, following, notes, curves, carry=marked,
-                                           arrival=caps.get("carryArrival", False))
+                                           arrival=caps.get("carryArrival", False), wide=following["id"] in wide_ids)
                 if caps.get("fallingCarry") and marked and glide and interval < -400:
                     # Reserve at least half the sung gate at the written pitch.
                     available = stop-max(start, note["startFrame"])
@@ -4715,7 +4727,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Only the first 1.5 s and the last 750 ms affect the swell.
             limit = max(swell_start+SWELL_FRAMES, stop+SWELL_FRAMES//2)
             swell_end, last_gate = _held_end(events, ordinal, notes, curves, repeat_ids, limit,
-                                             curve_swell, caps.get("plainHold", False))
+                                             curve_swell, caps.get("plainHold", False), wide_ids=wide_ids)
         close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
                          and not (tune_carry or high_vowels))
         close_elapsed = 0
@@ -4730,7 +4742,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             close_start -= close_elapsed
             limit = max(close_start+RATE//10, stop+RATE*30//1000)
             close_end, close_last = _held_end(events, ordinal, notes, curves, repeat_ids, limit,
-                                              join_curves, caps.get("plainHold", False))
+                                              join_curves, caps.get("plainHold", False), wide_ids=wide_ids)
             if not dynamics and not phrase_join:
                 swell_start, swell_end, last_gate = close_start, close_end, close_last
             # A separate lyric with a marked reattack has its own voiced dip.
@@ -7339,6 +7351,8 @@ if __name__ == "__main__":
                         help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--wide-held-slide", action="store_true",
+                        help="connect unscored held vowels up to 18 semitones")
     parser.add_argument("--held-vibrato-ramp", action="store_true",
                         help="grade vibrato over the total connected vowel duration")
     parser.add_argument("--nucleus-vibrato", action="store_true",
@@ -8028,6 +8042,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
         parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
+    if args.wide_held_slide and not args.held_vibrato_ramp:
+        parser.error("--wide-held-slide requires --held-vibrato-ramp")
     if args.held_vibrato_ramp and not args.vibrato_join:
         parser.error("--held-vibrato-ramp requires --vibrato-join")
     if args.nucleus_vibrato and (not args.vibrato or args.vibrato_join):
@@ -8656,6 +8672,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
+    if args.wide_held_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-wideheldslide/1",
+                    wideHeldSlide=True)
     if args.held_vibrato_ramp:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldvibramp/1",
                     heldVibratoRamp=True)
