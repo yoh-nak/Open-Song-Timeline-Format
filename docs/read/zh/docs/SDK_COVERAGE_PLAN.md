@@ -7,6 +7,8 @@
 
 [separation-host/1](../../../../examples/sdk/separation-host/README.md#zh) · Windows x64 上使用 rc.4 的 C++17 离线示例。编辑、撤销、重新执行或重新打开后丢弃过期结果。复制整个片段，未测试实际 DAW。
 
+[separation-host/2](../../../../examples/sdk/separation-host/README.md#blocks) · Windows x64 上的 rc.4 分块示例。8 kHz 下验证单声道 180 秒和立体声 90 秒，各加 37 帧。使用临时文件，仅供离线处理。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。

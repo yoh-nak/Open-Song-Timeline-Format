@@ -252,7 +252,9 @@
     "hostExample": "examples/sdk/separation-host/clip_job.hpp and main.cpp, separation-host/1. Repository reference only, uses the installed public rc.4 DLL. No SDK export or release change.",
     "hostChecks": "Windows x64 Clang 23.1.6 CMake Release, ctest --repeat until-fail:3 passed. HPSS and pitch-comb mono/stereo at 48 kHz, 13037 frames. Paused workers after 4093 frames for cancellation, replacement, edit, undo and reopen. Late cancellation, invalid guide, wrong slot and pair reconstruction checked.",
     "cleanup": "artifacts/planar-rc4/{dev-ON,dev-OFF,shared,clean}/lib only. Removed 112 generated files, 2704118 logical bytes to zero. Retained installation prefixes, archives and verification inputs.",
-    "next": "Exercise bounded-memory host delivery for long clips. No real-time, DAW, VST3 or project persistence verification."
+    "blockHost": "separation-host/2, examples/sdk/separation-host/block_job.hpp and blocks.cpp, reference example only. Existing rc.4 callback ABI, temporary paired tracks, no SDK export change.",
+    "blockChecks": "Windows x64 installed public rc.4 DLL, Clang 23.1.6 Ninja Release. CTest 3/3. 8 kHz synthetic 1440037 mono and 720037 stereo frames. Largest read 69859 frames. Peak reconstruction error 2.98023e-8. 48 kHz mono/stereo sample parity, cancellation, stale completion, I/O exceptions, missing temp storage and cleanup verified.",
+    "next": "Exercise a host-owned file reader with revision checks. No DAW, VST3, real-time or durable project transaction verification."
   },
   "singingStoredHost": {
     "branch": "develop",
