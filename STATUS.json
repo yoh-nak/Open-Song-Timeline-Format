@@ -1,4 +1,13 @@
 {
+  "singingVowelRotations": {
+    "branch": "develop",
+    "verifiedSource": "8c1e6cfef3c16a33641bce1077cc6b5373fc0685",
+    "scope": "examples/sdk/offline-singing/rotate_s.py, s_vowels.py, check_rotate_s.py, rotate-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 64 entries across four vowel rotations. Initial sa phase RMS 0.516 to 0.374 degrees. Overall phase RMS 1.852 to 1.834 degrees, mean pitch deviation 15.567 to 15.800 cents. Phase worse on 6 and pitch worse on 20 vs fixed. Prior syllable regression passed. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rotate-s-example.zip SHA-256 63ab2c72abb015b48897214b2597da53b446b9c7261b694bb70bf7f48183a120",
+    "next": "Isolate pitch from note length and phonetic context by transposing the same syllable."
+  },
   "singingSVowels": {
     "branch": "develop",
     "verifiedSource": "5841c3aa1d18decee353b00e3e22f425b9b19a3b",
