@@ -1,4 +1,19 @@
 {
+  "timedArrangementParts": {
+    "branch": "develop",
+    "verifiedCommit": "b66d326b8ba1824fde03cea707707d6ef337fa86",
+    "scope": "examples/sdk/scoped-generation/rhythm_demo.py, staged.py, staged-review.mjs, grouped.py and grouped.mjs. Tools revision 1 staged-arrangement-v2, Core 6.0.0, SDK 1.1.27 checkout example.",
+    "environment": "Windows, CPython 3.12.14, Node.js 24.19.0",
+    "checks": [
+      "python -m unittest discover -s examples/sdk/scoped-generation -p test_*.py (38 passed using existing compiled SDK)",
+      "npm --prefix sdk/typescript ci --offline --ignore-scripts --no-audit --no-fund and npm --prefix sdk/typescript run build, then python examples/sdk/scoped-generation/test_rhythm_demo.py (4 passed)",
+      "Four catalog editions and new links checked"
+    ],
+    "evidence": "50 vs 43 attacks. Straight v1 bytes unchanged. Timed SHA-256 2a1154e34c3c204bdf32cc9de661d8e032657a4bd9847dc4506e89ac6c9e2adc. Node replay and Undo, rejection of cross-chord gate. Local WAVs use a separate synthetic audition.",
+    "cleanup": "Initial build failed with ENOSPC. Removed 292 compiler outputs and cache files (4737427 logical bytes) and 132 locked compiler files (23625066 bytes) from this checkout. Dependencies and build restored, no net free space claim.",
+    "limits": "Explicit timing per bar. No cross-bar gates, listening test, DAW, live AI, SDK-wide suite or new distribution.",
+    "next": "Run python examples/sdk/scoped-generation/test_rhythm_demo.py with PYTHONPATH=sdk/python/src and develop reusable meter-aware timing patterns."
+  },
   "scorePrintedSpacing": {
     "branch": "develop",
     "base": "2fa5c04a7",
