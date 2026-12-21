@@ -1979,6 +1979,17 @@ def _shape_air_entry(audio, start, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
 
 
+def _rest_e_curve_weight(curve):
+    """Keep flat lanes neutral. Fade support on wide excursions from the note."""
+    if curve is None:
+        return 1.
+    depth = max(abs(point["value"]) for point in curve["points"])
+    # Step lanes also approach full support continuously at zero depth.
+    if curve["interpolation"] == "step":
+        return _ease((35-depth)/30.)
+    return _ease((65-depth)/30.)
+
+
 def _support_upper_e(audio, offset, duration, midi, air):
     """Keep the breath dry and lift only a weak voiced /e/ after a rest."""
     ms = RATE//1000
@@ -6730,10 +6741,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _ease_s_voicing(audio,start-origin,stop-start,history[0],period,second_end)
                 if caps.get("sEntryEnvelope") and second_end is not None:
                     _steady_s_entry(audio,start-origin,stop-start,history[0],period)
-        if (onset and caps.get("upperRestE") and symbol == "e" and curve is None
+        if (onset and caps.get("upperRestE") and symbol == "e"
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
-            _support_upper_e(audio, start-origin, stop-start, note["midi"], air_weight)
+            _support_upper_e(audio, start-origin, stop-start, note["midi"],
+                             air_weight*_rest_e_curve_weight(curve))
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -9129,7 +9141,7 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-shorttapopening/1", shortTapOpening=True)
     if args.upper_rest_e:
         ahead = caps["timing"]["lookaheadFrames"]
-        caps = dict(caps, engineId=caps["engineId"]+"-upperreste/1", upperRestE=True,
+        caps = dict(caps, engineId=caps["engineId"]+"-upperreste/2", upperRestE=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*90//1000))
     job = json.load(sys.stdin)
