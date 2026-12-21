@@ -27,11 +27,15 @@ phase vs 25 ms (degrees)          1.040     1.050    308/720
 
 ## ja
 
+[重複窓](contour-si.md#ja)
+
 [位相補正例](residual-si.md#ja)の母音で、周期を重ねる前の声部ごとの強弱を目標にする。5 msごとの実効値を4回比較してゲインを滑らかにつなぐ。小音量、16ビットの範囲超過、元のピークの112%を超える場合は従来音を使う。冒頭10 msの実効値比は0.9975〜1.0011、15 ms内のピーク比は最大1.104。音程と位相の平均偏差はわずかに増えた。表は音量合わせ前の声部を測定。音程の推定窓は15 msで、瞬間値の測定には使えない。
 
 スペイン語 /si/ の二声を入れ替え、3種類の折り返しで部分再合成と全体のPCMが一致。参照コードを共有するオフライン例。聴感、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Overlap](contour-si.md#en)
 
 Starting with the [phase example](residual-si.md#en), match each stem to its pre-blend RMS in three 5 ms windows using four smooth gain passes. Keep the previous audio for low levels, signed 16-bit overflow or peaks above 112% of the original. First 10 ms RMS ratios were 0.9975–1.0011. Peak ratio reached 1.104 within 15 ms. Mean pitch and phase differences increased slightly. Measurements precede mix normalization. The 15 ms pitch window cannot resolve instantaneous pitch.
 
@@ -39,11 +43,15 @@ Full and resumed PCM matched across three turns and two swapped Spanish /si/ par
 
 ## es
 
+[Solape](contour-si.md#es)
+
 A partir del [ejemplo de fase](residual-si.md#es), se ajusta cada voz al RMS previo a la mezcla de ciclos en tres ventanas de 5 ms con cuatro pasadas suaves. Se conserva el audio anterior si el nivel es bajo, se exceden los 16 bits con signo o el pico supera el 112% del original. La razón RMS inicial de 10 ms fue de 0,9975 a 1,0011 y la razón de pico llegó a 1,104 en 15 ms. Las desviaciones medias de tono y fase aumentaron ligeramente. Se midieron las voces antes de normalizar. La ventana de 15 ms no mide el tono instantáneo.
 
 El PCM parcial coincidió con el completo en tres giros al intercambiar dos voces en /si/ español. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[重叠窗](contour-si.md#zh)
 
 在[相位示例](residual-si.md#zh)上，以叠加周期前各声部的均方根为目标，分三个 5 ms 窗口平滑调节四次增益。电平过低、超出有符号 16 位范围或峰值超过原始值的 112% 时保留之前的音频。前 10 ms 均方根比为 0.9975 至 1.0011，15 ms 内峰值比最高为 1.104。音高与相位平均偏差略有增加。测量在混音归一化之前进行。15 ms 窗口无法测出瞬时音高。
 

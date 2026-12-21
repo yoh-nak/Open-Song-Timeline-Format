@@ -81,7 +81,7 @@ def linear_sample(samples,start,pos,length):
     return left+(right-left)*(pos-j)
 
 
-def track(job,samples,events,*,sample=cycle_sample,reinforce=False):
+def track(job,samples,events,*,sample=cycle_sample,reinforce=False,contour=False):
     result,changes=settle(job,samples,events)
     if any(not c.get("targetNoteId") for c in job["pitchCurves"]):
         return result,changes
@@ -110,10 +110,15 @@ def track(job,samples,events,*,sample=cycle_sample,reinforce=False):
         strength=.7*smooth((similarity-.9)/.08)
         if reinforce and len(curves[0]["points"])>2:
             strength=.9*smooth((similarity-.88)/.08)
+        fade=336
+        if contour and len(curves[0]["points"])>2:
+            # Keep the phase-matched cycle through 10 ms, then taper over 5 ms.
+            strength=.9*smooth((similarity-.85)/.11)
+            fade=240
         if not strength:
             continue
         for i in range(72,720):
-            weight=strength*smooth((i-72)/120)*smooth((719-i)/336)
+            weight=strength*smooth((i-72)/120)*smooth((719-i)/fade)
             result[a+i]=round(x[i]+weight*(future[i]*smooth(i/192)-x[i]))
         if len(curves[0]["points"])>2:
             # Match the entry energy without introducing a step at either edge.
