@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+
+2026-12-21 · 78e12d4ed · [Pitch edge positions](../tools/pitch_edge_study.md#offsets) · Windows x64, 156 C99 replays from four overlapping vocal sweeps. Fixed-context f2/up player. 312か所中14か所を調整し、4か所は条件を満たさず現行版を保持。実DAW・聴感は未確認。
 2026-12-21 · 1445a93fe · [Stored singing host](../examples/sdk/offline-singing/singing-project.md#en) Node.js reference adapter for verified singing-transfer/2 renders. Stored-only playback, hybrid per-voice routing, strict reproduction, short windows and async timeout tested. No SDK export, native package host or published format change.
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test.

@@ -1,4 +1,12 @@
 {
+  "pitchEdgeOffsets": {
+    "branch": "develop",
+    "verifiedCommit": "78e12d4eddc0159b5680ba30d6e368e1ee5dc4f5",
+    "scope": "tools/pitch_edge_offsets.py and tools/pitch_offset_preview.py, pitch-edge-offsets/1 internal study only. No public DSP, ABI or file-format change.",
+    "evidence": "tools/pitch_edge_study.md#offsets",
+    "verified": "Windows x64 Python 3.12.14, Node 24.22.3 and rc.8 C ABI 1 with C99 edge worker. 52 overlapping ranges on four sustained vowels, 156 matching WAVs with original duration and exterior. 294 ends within limits, 14 adjusted, 4 retained. Three sweep tests and three preview tests passed. Edge 159.0.4402.55 offline muted, 13 positions and 15 plays. No DAW or listener scores.",
+    "next": "python -B tools/pitch_offset_preview.py takes offsets positions.html, then compare f2/up start -220 against the reference and inspect the end."
+  },
   "onsetStrings": {
     "branch": "develop",
     "verifiedSource": "b93a1e5df79fff836dfc5325f040ebc30839538a",
