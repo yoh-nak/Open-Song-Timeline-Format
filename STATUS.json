@@ -1,4 +1,13 @@
 {
+  "singingRestRelease": {
+    "branch": "develop",
+    "verifiedSource": "1b2de3483ba90a68d79661ec8bb80d32b92cc840",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_rest_release.py, rest-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 8 internal rests (50 to 6000 frames) ended vowels at zero, 2 contiguous controls unchanged. At 25 ms both singers preserved post-rest PCM and checkpoint state after pitch edits, lower reused, partial mixes exact. Previous pitch edit WAVs identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-release-example.zip SHA-256 6a23aaaa0605255175963581e67cadeb6792bac134f70fcb32e1726c37ba6198",
+    "next": "Measure attacks after rests and compare sustained vowels with consonant pickups."
+  },
   "singingPitchDependency": {
     "branch": "develop",
     "verifiedSource": "8a1a7086507deaeff286105dad0f7a4a474eb110",
