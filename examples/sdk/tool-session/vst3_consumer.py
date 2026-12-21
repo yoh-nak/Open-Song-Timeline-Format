@@ -2,6 +2,7 @@
 """Run the same independent acceptance against an instantiated Mac VST3 Tool."""
 import json
 import math
+import struct
 from dataclasses import replace
 from pathlib import Path
 import subprocess
@@ -53,6 +54,50 @@ class NativeAcceptance(consumer.Acceptance):
         super().setUp()
         self.tool = NativeTool(self)
         self.session = Session(self.host, self.tool)
+
+    def test_core_audio_pull(self):
+        # The Generic Output unit runs even when the Mac has no default device.
+        for rate in (44100, 48000, 96000):
+            with self.subTest(rate=rate):
+                self.compare_callback(rate, "--pull")
+
+    def test_default_output(self):
+        self.compare_callback(48000, "--play" if play else "--device-check")
+
+    def compare_callback(self, rate, mode):
+        host = InstrumentHost("melody", instrument_command, rate)
+        self.addCleanup(host.close)
+        host.scope = replace(consumer.TRACK, start=240, end=720)
+        score = json.loads(consumer.ORIGINAL)
+        score["timeline"]["tempoChanges"] = [dict(at=0, bpm=120), dict(at=360, bpm=60)]
+        host.now = replace(host.now, score=json.dumps(score).encode())
+        original = host.snapshot()
+        session = Session(host, self.tool)
+        self.addCleanup(session.disconnect)
+        session.apply(session.prepare(LISTEN, host.scope))
+        events = list(host.pending)
+        frames = events[-1][0] + host.tail + 32
+        request = f"{frames} {len(events)}\n" + "".join("%d %d %d %d\n" % e for e in events)
+        result = subprocess.run([*instrument_command[:-1], mode, str(rate)], input=request.encode("ascii"),
+                                stdout=subprocess.PIPE, check=True, timeout=25)
+        if mode == "--device-check" and result.stdout == b"unavailable\n":
+            self.skipTest("no Core Audio default output device")
+        expected = host.render(frames, 257)
+        session.stop()
+        self.assertTrue(any(expected) and not any(expected[-32:]))
+        self.assertEqual(len(result.stdout), frames * 8)
+        self.assertTrue(result.stdout == struct.pack(f"<{frames}f", *expected) * 2,
+                        "Core Audio callback PCM differs from offline VST3")
+        self.assertEqual(original, host.snapshot())
+        self.assertFalse(host.history)
+
+    def test_invalid_output_plan(self):
+        for request in (b"1024 129\n", b"1024 2\n0 1 60 90\n100 2 60 0\n",
+                        b"1024 2\n0 1 60 90\n1000 1 60 0\n"):
+            result = subprocess.run([*instrument_command[:-1], "--pull", "48000"], input=request,
+                                    stdout=subprocess.PIPE, timeout=10)
+            self.assertEqual(result.returncode, 4)
+            self.assertEqual(result.stdout, b"")
 
     def test_tempo_map_audio(self):
         # Ticks 240..480 last 1/8 + 1/4 s, 480..720 last 1/6 + 1/8 s.
@@ -158,7 +203,8 @@ class NativeAcceptance(consumer.Acceptance):
 
 if __name__ == "__main__":
     root = Path(sys.argv[1]).resolve()
+    play = sys.argv[2:] == ["--play"]
     prefix = ["arch", "-x86_64"] if sys.argv[2:] == ["--intel"] else []
     command = [*prefix, root / "ostf_mac_host", root / "plugins/ToolsGain.vst3", "--midi-session"]
     instrument_command = [*prefix, root / "ostf_mac_host", root / "plugins/NoteInstrument.vst3", "--audition"]
-    unittest.main(argv=sys.argv[:1], verbosity=2)
+    unittest.main(argv=sys.argv[:1] + (["NativeAcceptance.test_default_output"] if play else []), verbosity=2)

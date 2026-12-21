@@ -56,9 +56,10 @@ inline bool render(IAudioProcessor& processor, int rate) {
     return false;
 }
 
-inline bool run(IComponent& device, int rate) {
+template<class Render>
+inline bool withProcessor(IComponent& device, int rate, int32 mode, Render renderBlocks) {
     auto processor = parameter_probe::query<IAudioProcessor>(device, INLINE_UID_OF(IAudioProcessor));
-    ProcessSetup setup{kOffline, kSample32, maxFrames, static_cast<double>(rate)};
+    ProcessSetup setup{mode, kSample32, maxFrames, static_cast<double>(rate)};
     SpeakerArrangement stereo = SpeakerArr::kStereo;
     if (!processor || processor->setBusArrangements(nullptr, 0, &stereo, 1) != kResultOk ||
         processor->setupProcessing(setup) != kResultOk ||
@@ -67,9 +68,13 @@ inline bool run(IComponent& device, int rate) {
         device.setActive(true) != kResultOk) return false;
     bool ok = processor->setProcessing(true) == kResultOk;
     if (ok) {
-        ok = render(*processor, rate);
+        ok = renderBlocks(*processor, rate);
         ok = processor->setProcessing(false) == kResultOk && ok;
     }
     return device.setActive(false) == kResultOk && ok;
+}
+
+inline bool run(IComponent& device, int rate) {
+    return withProcessor(device, rate, kOffline, render);
 }
 } // namespace audition

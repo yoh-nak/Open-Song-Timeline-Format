@@ -8,6 +8,8 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <iostream>
 
+bool renderOutput(Steinberg::Vst::IComponent&, int, std::string_view);
+
 namespace {
 using namespace Steinberg;
 namespace draft = ostf::tools::vst3_draft;
@@ -70,7 +72,7 @@ bool midiSession(Vst::IComponent& component, const std::string& description) {
     return false;
 }
 
-bool probe(IPluginFactory& factory, bool instrument, bool midi, int auditionRate) {
+bool probe(IPluginFactory& factory, bool instrument, bool midi, int auditionRate, std::string_view mode) {
     const auto count = factory.countClasses();
     if (count != (instrument ? 1 : 2)) return false;
     int tools = 0, gains = 0;
@@ -100,7 +102,8 @@ bool probe(IPluginFactory& factory, bool instrument, bool midi, int auditionRate
             std::cerr << description << '\n' << proposal << '\n';
         } else if (result == kNoInterface && stage == draft::DiscoveryStage::queryInterface) {
             if (auditionRate) {
-                ok = audition::run(*c, auditionRate);
+                ok = mode == "--audition" ? audition::run(*c, auditionRate)
+                                           : renderOutput(*c, auditionRate, mode);
             } else if (instrument) {
                 auto notes = parameter_probe::query<Vst::INoteExpressionController>(
                     *c, INLINE_UID_OF(Vst::INoteExpressionController));
@@ -137,7 +140,9 @@ bool probe(IPluginFactory& factory, bool instrument, bool midi, int auditionRate
 
 int main(int argc, char** argv) {
     int auditionRate = 0;
-    if ((argc == 3 || argc == 4) && std::strcmp(argv[2], "--audition") == 0) {
+    const std::string_view mode = argc >= 3 ? argv[2] : "";
+    if ((argc == 3 || argc == 4) && (mode == "--audition" || mode == "--pull" ||
+                                    mode == "--device-check" || mode == "--play")) {
         const std::string_view rate = argc == 4 ? argv[3] : "48000";
         if (rate == "44100") auditionRate = 44100;
         else if (rate == "48000") auditionRate = 48000;
@@ -163,7 +168,7 @@ int main(int argc, char** argv) {
         auto get = reinterpret_cast<Factory>(CFBundleGetFunctionPointerForName(bundle, CFSTR("GetPluginFactory")));
         if (enter && leave && get && enter(bundle)) {
             if (auto factory = get()) {
-                ok = probe(*factory, instrument, midi, auditionRate);
+                ok = probe(*factory, instrument, midi, auditionRate, mode);
                 factory->release();
             }
             ok = leave() && ok;
