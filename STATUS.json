@@ -1,4 +1,13 @@
 {
+  "singingVelocityRanges": {
+    "branch": "develop",
+    "verifiedSource": "0627824e49a897280e32b60c27feb9c5d7a5155a",
+    "scope": "examples/sdk/offline-singing/slice_velocity.py, receive_velocity.mjs, check_slice_velocity.py, slice-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0, 19 ranges delivered in reverse per cast and mode, 76 exact PCM slices. Stored and gain replay, single-frame cuts, joins, tempo change and tail. Full regression passed. No voice regeneration.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-slice-velocity-example.zip SHA-256 71771219db6bc1019ee6dfe50ec97670bb7ffd4c7415fa36957df39c8cddd1ea",
+    "next": "Check overlapping DAW requests and parent-aware assembly of cached ranges."
+  },
   "singingVelocityReceiver": {
     "branch": "develop",
     "verifiedSource": "abb4fff5e62b152b661a186cd6b09873dc4c248d",
