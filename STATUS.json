@@ -1,4 +1,13 @@
 {
+  "singingMorningPitch": {
+    "branch": "develop",
+    "verifiedSource": "995fab6b1aee4a5c94ecc5ee9ff6daefdaf3886e",
+    "scope": "examples/sdk/offline-singing/morning_pitch.py, morning_arc.py, check_morning_pitch.py, morning-pitch.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. 34 narrower changes across +/-15 ms. Rising mean 219.00 to 113.87 cents, falling 230.12 to 122.21. 4 uncertain baseline gates excluded from midpoint only. 8 of 30 midpoint deviations increased. Original and existing curves retained.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-pitch-example.zip SHA-256 b9daafb1f73cecf6aacdcc35f150ae6d4c9284bbb882e500b75c58e1b6ebe4d3",
+    "next": "Check midpoint deviations and phrase balance on varied intervals and timings."
+  },
   "singingMorningArc": {
     "branch": "develop",
     "verifiedSource": "92f76388be8e93078d941eabddb75c983a340b62",
