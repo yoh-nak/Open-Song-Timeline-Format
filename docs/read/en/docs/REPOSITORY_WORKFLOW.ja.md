@@ -29,7 +29,7 @@ Use the following record.
 | `registry/specification-plan.json` | Standard Design Machine Readable List |
 | `docs/SDK_COVERAGE_PLAN.md` | 17 The implementation of the API is scheduled and the current scope |
 | `STATUS.json` | This work tree. |
-| `docs/PROGRESS.md` | The work I did and the next hand. |
+| [SDK feature catalog](../../../../sdk/features/README.md) | Feature status and verification scope |
 
 <a id="過去の資料は元の形で保持する"></a>
 ## The past documents are kept in their original form.
@@ -55,4 +55,4 @@ Until the actual publication is determined, we will not describe the temporary p
 <a id="開発再開時に読む順番"></a>
 ## Read when it starts again.
 
-The current user instructions,`AGENTS.md`、`STATUS.json`、`docs/PROGRESS.md`Read the target mile, the standard section of the target. Check the difference and code during work, do not re-create the previous completed work and move to the next unfinished part.
+The current user instructions,`AGENTS.md`、`STATUS.json`, the SDK feature catalog, the relevant milestone and the applicable normative sections. Review the diff and work in progress before continuing from the next unfinished task.

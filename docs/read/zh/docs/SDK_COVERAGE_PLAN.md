@@ -3325,7 +3325,7 @@ Fixed Distributed Session 0.7 的独立历史验证,将输入可靠的准备文�
 
 在本地SQLite分布测试中,TypeScript在Python中重新打开了关闭的DB,并将Python确定的事件重新阅读到TypeScript。主持人提供的参与者ID和手表安卡将SDK验证输入。參與者認證,時鐘同步期,通信傳送和產品獨特的障礙恢復需要個別適合考試。
 
-Rust SDK 的 Asset 参考、Score 概述、Prepared Session 和 Package Evidence 的已完成阅读范围为符合性记录。 `rustReaderEvidence` 参见。书簿检查符合考试的位置。考试结果是 [进展记录](PROGRESS.md) 要记录。
+Rust SDK 的 Asset 参考、Score 概述、Prepared Session 和 Package Evidence 的已完成阅读范围为符合性记录。 `rustReaderEvidence`. 当前覆盖范围见 [SDK 功能目录](../../../../sdk/features/README.zh.md).
 
 此表地图显示了通过的 OSTF 5.4 SDK 合同实施工作中的十七个概念入门点。它不是一个实施档案,也不是这些API执行的证据。方法名称是概念性的; Python、TypeScript 和后续链接可以使用语言公约,同时保持可观察的语法。
 

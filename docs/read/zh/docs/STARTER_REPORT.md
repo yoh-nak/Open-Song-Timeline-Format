@@ -67,4 +67,4 @@ Git 的初步化、远程连接、Commit Push、GitHub Releases 或 npm/PyPI 没
 
 發展計劃:[DEVELOPMENT_PLAN.ja.md](DEVELOPMENT_PLAN.ja.md)
 
-进展:[STATUS.json](../../../../STATUS.json)・[PROGRESS.md](PROGRESS.md)
+进展:[STATUS.json](../../../../STATUS.json)・[SDK 功能目录](../../../../sdk/features/README.zh.md)

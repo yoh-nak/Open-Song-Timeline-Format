@@ -269,7 +269,7 @@ If the publication is already directed or permitted, the same approval will not 
 
 The standard version retains the original license and history. The new specifications and scema materials and the scope of application of the code are in accordance with the root license policy. The new SDK code is MIT, and the standard document is a configuration that inherits the existing CC0 policy. If you’ve introduced external dependence or third-party asset, the actual license will be recorded separately.
 
-The final state of publicity, unrealized things, the next work. `STATUS.json` and `docs/PROGRESS.md` I will leave it. Standard document completion, SDK implementation completion, operation confirmation, and external publication are not summarized into one "complete" flag.
+The final state of publicity, unrealized things, the next work. `STATUS.json` and [SDK feature catalog](../../../../sdk/features/README.md) I will leave it. Standard document completion, SDK implementation completion, operation confirmation, and external publication are not summarized into one "complete" flag.
 
 <a id="8-2026-11-27の正式版準備の照合"></a>
 ## The official version of 2026-11-27 is prepared.
@@ -282,7 +282,7 @@ The final state of publicity, unrealized things, the next work. `STATUS.json` an
 | Compatibility and Real Operation. | There was a test scheme verification tool for AJV, which confirmed the local use and exchange of SQLite in source tests. | AJV verification, the implementation of all modules and the mechanical verification, the interaction between sound and external implementation. |
 | Use first. | The development plan is listed. | Check the implementation of C++ and Rust and the interaction of independent hosts in real environment. |
 
-Details about this point are recorded in STATUS.json, SDK_COVERAGE_PLAN.md and the latest PROGRESS.md. External publication follows separate instructions.
+Record details in STATUS.json, SDK_COVERAGE_PLAN.md and the SDK feature catalog. Follow separate publication instructions.
 
 The common trial transition, reverse projection and alternative Render adoption case is fixed to sdk/fixtures/draft-interop-cases.json. Individual entries are in a range of 2,000,000 bytes and 100 members, fixed cases 03 to 05 and deal with small PCM cases. 5.4 reverse projection ZIP is identified individually with the previous ZIP that is ⁇ ined. Node’s source running has been confirmed, Python running, TypeScript’s official building, AJV’s entire scheme verification has not been obtained.
 

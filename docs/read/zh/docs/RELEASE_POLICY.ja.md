@@ -269,7 +269,7 @@ node tools/check_public_schema_layout.mjs NEW_DIRECTORY AJV_2020_MODULE_PATH
 
 标准版保留原始许可证和历史。新规格、图表文件和代码的应用范围符合路线许可政策。新SDK代码是MIT,标准文件是继承现有CC0政策的组成部分。如果您引入了外部依赖或第三方资产,则将单独记录其实际许可证。
 
-最后的公开状态、未执行事项、下一个工作 `STATUS.json` 和 `docs/PROGRESS.md` 我会留下。標準文件完成、SDK的實施完成、運作確認、外部公開並不被整合到一個“完成”旗帜。
+最后的公开状态、未执行事项、下一个工作 `STATUS.json` 和 [SDK 功能目录](../../../../sdk/features/README.zh.md) 我会留下。標準文件完成、SDK的實施完成、運作確認、外部公開並不被整合到一個“完成”旗帜。
 
 <a id="8-2026-11-27の正式版準備の照合"></a>
 ## 8、2026-11-27正式版的准备
@@ -282,7 +282,7 @@ node tools/check_public_schema_layout.mjs NEW_DIRECTORY AJV_2020_MODULE_PATH
 | 合适性和实用性 | AJV 有一个试用程序验证工具,并通过源测试确认了SQLite的本地采用和交换。 | AJV验证、所有模块的实施、实机验证、音频和外部执行之间的相互操作。 |
 | 使用先 | 开发计划的内容已被列入。 | C++ 和 Rust 的实施与独立主机的相互操作在实质环境中进行验证。 |
 
-此时此刻的详细信息将记录在STATUS.json、SDK_COVERAGE_PLAN.md 和最新PROGRESS.md。外部公开应遵循不同的指示。
+将详情记录在 STATUS.json、SDK_COVERAGE_PLAN.md 和 SDK 功能目录。发布遵循单独指示。
 
 将常见的试用转移、逆投影、替代Render接收案例固定到 sdk/fixtures/draft-interop-cases.json。個別入口範圍為 2,000,000 位元和 100 名成員,處理固定案例 03 至 05 和小型 PCM 案件。5.4 的逆投影 ZIP 与保留的原始 ZIP 单独识别。Node 的源运行已确认,Python 运行,TypeScript 的正式构建,AJV 全程验证未获得。
 

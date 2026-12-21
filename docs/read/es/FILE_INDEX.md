@@ -49,7 +49,7 @@ Las cifras y los valores SHA-256 identifican esta distribución de fuentes; no s
 | [El libro / Readme.md](baseline/README.md) |
 | [Docs/CODEX_SETUP_NOTES.md](docs/CODEX_SETUP_NOTES.md) |
 | [Docs/DEVELOPMENT_PLAN.ja.md](docs/DEVELOPMENT_PLAN.ja.md) |
-| [Título: PROGRESS.md](docs/PROGRESS.md) |
+| [sdk/features/README.md](../../../sdk/features/README.es.md) |
 | [Docs/RELEASE_POLICY.ja.md](docs/RELEASE_POLICY.ja.md) |
 | [Docs/REPOSITORY_WORKFLOW.ja.md](docs/REPOSITORY_WORKFLOW.ja.md) |
 | [Doces/SCHEMA_AND_DOCUMENTACIÓN.md](docs/SCHEMA_AND_DOCUMENTATION.md) |

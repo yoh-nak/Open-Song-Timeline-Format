@@ -14,11 +14,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from reader_history import history_parts, render_history
 from reader_figures import PLOT_SET, localized_figures, plot_path
 from reader_locales import (
     AUTHORED_MANUALS,
-    HISTORY,
     JAPANESE_DRAFTS,
     ROOT,
     READERS,
@@ -195,7 +193,7 @@ def sources():
             originals.update(
                 ROOT / base / name for name in files if name.endswith(".md")
             )
-    excluded = set(LANDINGS.values()) | (AUTHORED - HANDWRITTEN) | SHARED_WALKTHROUGHS
+    excluded = set(LANDINGS.values()) | (AUTHORED - HANDWRITTEN) | SHARED_WALKTHROUGHS | {Path("docs/PROGRESS.md")}
     return sorted(
         path.relative_to(ROOT)
         for path in originals
@@ -215,7 +213,7 @@ def slug(s):
 @lru_cache(None)
 def measured_records(source):
     """Preserve the original observations, even when history pagination splits the log."""
-    if source not in {HISTORY, Path("docs/SDK_COVERAGE_PLAN.md")}:
+    if source != Path("docs/SDK_COVERAGE_PLAN.md"):
         return frozenset()
     data = read(ROOT / source)
     if "<!-- measured-log:begin -->" not in data:
@@ -305,10 +303,7 @@ class Reader:
             and path.parts[2] in LANGUAGES
         ):
             target = Path(*path.parts[3:])
-            if target == Path("README.md") or (
-                target.parent == HISTORY.parent
-                and re.fullmatch(r"PROGRESS-\d{3}\.md", target.name)
-            ):
+            if target == Path("README.md"):
                 path = READERS / lang / target
             else:
                 path = target
@@ -488,23 +483,12 @@ def main():
     parser.add_argument("catalog", type=Path)
     parser.add_argument("--only", nargs="+", help="Restrict source paths by prefix")
     parser.add_argument(
-        "--history-pages", nargs="+", type=int,
-        help="Refresh selected development history archive numbers and their index rows",
-    )
-    parser.add_argument(
         "--pending", type=Path, help="Save missing segments to this JSON file"
     )
     parser.add_argument(
         "--pending-by-source", type=Path, help="In collect mode, record missing segment counts by file and target language"
     )
     args = parser.parse_args()
-    history_numbers = set(args.history_pages or ())
-    if history_numbers:
-        if args.only:
-            parser.error("--history-pages cannot be combined with --only")
-        available = {(first - 1) // 100 + 1 for first, _, _, _ in history_parts("ja")}
-        if not history_numbers <= available:
-            parser.error("--history-pages contains an unknown archive number")
     if args.pending_by_source and args.action != "collect":
         parser.error("--pending-by-source requires collect")
     catalog = {}
@@ -516,15 +500,10 @@ def main():
     all_needed = set()
     by_source = {}
     for source in sorted(reader.sources - HANDWRITTEN):
-        if history_numbers and source != HISTORY:
-            continue
         if args.only and not source.as_posix().startswith(tuple(args.only)):
             continue
         for lang in LANGUAGES:
-            if source == HISTORY:
-                pages.update(render_history(reader, lang, archive_numbers=history_numbers or None))
-            else:
-                pages[edition(source, lang)] = reader.render(source, lang)
+            pages[edition(source, lang)] = reader.render(source, lang)
         if args.pending_by_source:
             counts = Counter(lang for _, lang, key in reader.needed if key not in catalog[lang])
             if counts:
@@ -544,12 +523,11 @@ def main():
         raise SystemExit(
             "Missing translations. Run collect to list them before updating the pages."
         )
-    if not args.only and not history_numbers:
+    if not args.only:
         for lang in LANGUAGES:
             pages[READERS / lang / "README.md"] = catalog_page(reader, lang, pages)
     files = {path: body.encode() for path, body in pages.items()}
-    if not history_numbers:
-        files.update(localized_figures())
+    files.update(localized_figures())
     if args.action == "write":
         for path, content in files.items():
             put(ROOT / path, content)

@@ -22,7 +22,7 @@
 
 5.4 的结构、必定意义和转变规则保持。根据这个规则,计划的变化,6.0的格式识别器,原始损失报告的添加,目前为零。在未来的转换中,目标方向的规则将被定义为单独,如果可能适用 5.4 Interchange 或 Lite 的默认报告,则将重复使用。
 
-標準的 `examples/02-expanded-song.ostf` 例如,Core 5.4.0、曲名、PPQ。`original` 将其存储在另一个文件中。M1的来源在两种语言中进行了这条路径和OSTFP的先驱本地标题的测试。测试限制在 SDK API 中列出。这是M1的第一例。目前的考试结果是[發展進步](../../docs/PROGRESS.md)要记录。
+標準的 `examples/02-expanded-song.ostf` 例如,Core 5.4.0、曲名、PPQ。`original` 保存到独立文件。M1 用两种语言实现此流程及 OSTFP 首个本地文件头检查。检查范围见 SDK API。本段说明 M1 的初始示例。当前覆盖范围见[SDK 功能目录](../../../../../sdk/features/README.zh.md)参见。
 
 [SDK API](../../sdk/API_REFERENCE.md) · [兼容性和转移](COMPATIBILITY_AND_MIGRATION.md)
 

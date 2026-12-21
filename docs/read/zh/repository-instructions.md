@@ -12,7 +12,7 @@
 
 此存储库从正确的 OSTF 5.4.0 书面发布开始 OSTF 6 开发。发布的 6.0.0 版本包含了该基线和其通过的变更。使用目前的规格、实施范围和释放证据进行正在进行的开发。保持名字 **首頁 〉外文書 〉歌曲 〉時間表格**是的向项目所有者以日本语回复,除非另有要求。
 
-读取 `START_HERE.ja.md`, `STATUS.json`, `docs/PROGRESS.md` 相应的中程 `docs/DEVELOPMENT_PLAN.ja.md`是的机器可读的规格计划是 `registry/specification-plan.json`是的SDK 覆盖文档 `docs/SDK_COVERAGE_PLAN.md`.
+读取 `START_HERE.ja.md`, `STATUS.json`但是,The [SDK 功能目录](../../../sdk/features/README.zh.md) 相应的中程 `docs/DEVELOPMENT_PLAN.ja.md`是的机器可读的规格计划是 `registry/specification-plan.json`是的SDK 覆盖文档 `docs/SDK_COVERAGE_PLAN.md`.
 
 5.4 巴特的权威 `baseline/OSTF_5.4.0_GitHub_Release.zip`被包装在 `baseline.lock.json`是的把它们准备好 `python tools/bootstrap_baseline.py`使用Windows `py -3` 如果适当。生成的 `reference/ostf-5.4.0/` 只是参考。在实施之前,请阅读其主规格、SDK合同、实施资料和相关规范章节。寻找具体的图表定义和例子;避免不必要加载多兆巴特产生的参考。
 
@@ -78,7 +78,7 @@ OSTF 6.0 和更高版本的永久官方存储库 `https://github.com/yoh-nak/Ope
 
 保留 `main` 官方版本。使用 Git 标签和 GitHub 发布权限的正式发布。常规开发压力不允许发布标签、正式发布或存储库可见性更改。
 
-更新 `STATUS.json`, `docs/PROGRESS.md`,相关的特区决策,SDK覆盖和相同变化的例子。记录什么改变,什么实际上运行,什么没有运行,任何混凝土阻塞器,以及下一个可操作的步骤。包含准确的源路径和版本;不要发明发布、承诺、测试过渡或兼容性结果。
+所有 OSTF SDK 对话都必须更新相关 [SDK 功能目录](../../../sdk/features/README.zh.md) 条目，以及对应模块维护的 `FEATURES.tsv` 行，并在实现、验证或分发状态变化时更新。保持日英西中四版一致，记录已验证的平台、宿主范围、限制和证据。 `docs/PROGRESS.md` 是已停止更新的历史日志。请勿追加或重新生成各语言阅读版。按需更新 `STATUS.json`，并按需更新相关规范决策、SDK 覆盖范围和示例。记录变更、已做和尚未做的验证、阻碍及下一步。写明准确的路径和版本，按实际情况记录发布、提交、测试与兼容性结果。
 
 保持项目规则紧密。在适用的规格或开发文件中保留详细的解释。使用 `python tools/package_source.py --edition` 从当前 Git 承诺的 ZIP 源头,并记录 SDK 两种版本。原始启动包装命令仍可用,没有理由。编辑和出版是单独的操作。
 

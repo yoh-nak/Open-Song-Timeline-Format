@@ -62,7 +62,7 @@ Descarga `OSTF-6.0.0-specification.zip`, extráelo y abre `reference/index.html`
 - [Especificación 6.0.0](../read/es/spec/6.0/SPECIFICATION.md) · [Migración y compatibilidad (japonés)](../read/es/spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [Arquitectura](../read/es/spec/6.0/ARCHITECTURE.md) · [Decisiones de diseño](../read/es/spec/6.0/DECISIONS.md)
 - [Instalación del SDK](../read/es/sdk/README.md) · [Índice de la API](../read/es/sdk/PUBLIC_API_INDEX.md) · [Ejemplos](../../examples/sdk/)
 - [Crear DAW y herramientas con asistentes de IA (japonés)](../read/es/docs/AI_DEVELOPMENT_GUIDE.ja.md) · [Borrador de OSTF Tools (japonés)](../read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
-- [Documentación heredada](../read/es/docs/SCHEMA_AND_DOCUMENTATION.md) · [Registro de desarrollo (japonés)](../read/es/docs/PROGRESS.md) · [Plan de desarrollo (japonés)](../read/es/docs/DEVELOPMENT_PLAN.ja.md)
+- [Documentación heredada](../read/es/docs/SCHEMA_AND_DOCUMENTATION.md) · [Plan de desarrollo (japonés)](../read/es/docs/DEVELOPMENT_PLAN.ja.md)
 
 ## Licencias
 

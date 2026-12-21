@@ -29,7 +29,7 @@
 | `registry/specification-plan.json` | 標準設計機械可閱讀的列表 |
 | `docs/SDK_COVERAGE_PLAN.md` | 17 合同API的实施计划及目前范围 |
 | `STATUS.json` | 这个工作树的状态。 |
-| `docs/PROGRESS.md` | 事实上,我做的工作和下一个手。 |
+| [SDK 功能目录](../../../../sdk/features/README.zh.md) | 各功能的状态与验证范围 |
 
 <a id="過去の資料は元の形で保持する"></a>
 ## 過去的資料保留在原始形式
@@ -55,4 +55,4 @@
 <a id="開発再開時に読む順番"></a>
 ## 發展開始時再閱讀。
 
-目前的用户指示,`AGENTS.md`、`STATUS.json`、`docs/PROGRESS.md`对象的米尔石,对象的规则段。检查差异和工作途中代码,不要重新创建以前完成的工作,然后转到下一个未完成的部分。
+目前的用户指示,`AGENTS.md`、`STATUS.json`、SDK 功能目录、相关里程碑及适用规范条款。检查改动和进行中的工作，再继续下一项未完成工作。

@@ -3326,7 +3326,7 @@ La verificación independiente de la Sesión Distribuida Fasta 0.7 incluye los d
 
 En el experimento de distribución local SQLite, se reabrió el DB cerrado por TypeScript en Python y se reabrió el evento identificado por Python en TypeScript. El ID de los participantes y el ancar del reloj que el anfitrión entrega se introducen en la verificación SDK. La certificación de los participantes, la sincronización del reloj, la entrega de comunicaciones y el restablecimiento de obstáculos específicos del producto requieren un examen individual de adecuación.
 
-Rust SDK se refiere a los activos, el resumen de los resultados, la sesión preparada y la evidencia del paquete. `rustReaderEvidence` Ver el . El registro de los exámenes corresponde a la ubicación del examen. El resultado del examen es [Los registros de progreso](PROGRESS.md) y en el registro.
+Rust SDK se refiere a los activos, el resumen de los resultados, la sesión preparada y la evidencia del paquete. `rustReaderEvidence`. La cobertura actual se indica en el [Catálogo de funciones del SDK](../../../../sdk/features/README.es.md).
 
 Esta tabla muestra los setenta puntos de entrada conceptuales en el Acuerdo OSTF 5.4 SDK adoptado para el trabajo de ejecución. No es un perfil de implementación y no es prueba de que estas APIs ejecuten. Los nombres de métodos son conceptuales; Python, TypeScript y los vínculos posteriores pueden utilizar sus convenciones lingüísticas mientras conservan semánticas observables.
 

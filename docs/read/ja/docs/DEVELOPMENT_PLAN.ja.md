@@ -272,7 +272,7 @@ Coreスコアの指定した声部とクリップから、元の時間軸の選�
 ## 2. 進捗の正本
 
 - [「.../STATUS.JSON」](../../../../STATUS.json)：現在の対象バージョン、段階、作業状態、未実施事項。
-- [「プログレース.md」](PROGRESS.md)：変更したファイル、判断の根拠、実施した作業、次の具体的な一手。
+- [SDK機能カタログ](../../../../sdk/features/README.ja.md)：機能ごとの対応状況、検証範囲、制限、根拠。
 - [「SDK_COVERAGE_PLAN.md」](SDK_COVERAGE_PLAN.md)：概念APIとモジュールの実装計画。実際の能力宣言を兼ねません。
 - `spec/6.0/`：6.0の設計ドラフトと互換性・変更判断。
 
@@ -313,7 +313,7 @@ python tools/bootstrap_baseline.py
 
 環境によってPythonの実行名が `python3` や `py` の場合は、利用可能なものを使います。展開先は `reference/ostf-5.4.0/` です。これは同梱資料の展開であり、仕様の適合性検証やSDKの動作試験ではありません。
 
-最初に読む順序は、ルートの `AGENTS.md` と `START_HERE.ja.md`、`STATUS.json` と `docs/PROGRESS.md`、基準版の `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` です。詳細は対象機能の文書・スキーマ・サンプルへ進みます。巨大な全項目リファレンスを毎回最初から読み直す必要はありません。
+最初に読む順序は、ルートの `AGENTS.md` と `START_HERE.ja.md`、`STATUS.json` と [SDK機能カタログ](../../../../sdk/features/README.ja.md)、基準版の `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` です。詳細は対象機能の文書・スキーマ・サンプルへ進みます。巨大な全項目リファレンスを毎回最初から読み直す必要はありません。
 
 元のZIPと、採用済みの5.4規範は編集しません。疑義が見つかった場合は、ファイル名、節、JSON Pointer、実例を記録し、6.0での訂正案と5.4の互換扱いを区別します。
 

@@ -3541,7 +3541,7 @@ Ubuntu・macOSの候補OSTFP試験で、Chord IDの重複拒否（46243278644）
 
 ローカルSQLiteの配布試験では、TypeScriptが閉じたDBをPythonで開き直し、Pythonが確定したイベントをTypeScriptで再読込した。ホストが渡す参加者IDと時計アンカーをSDKの検証入力とする。参加者認証、時計同期、通信配送、および製品固有の障害復旧は個別に適合試験を要する。
 
-Rust SDKの素材参照、Score概要、Prepared Session、Package Evidenceの実行済み読取範囲は、適合性台帳の `rustReaderEvidence` を参照。台帳検査は試験の所在を照合する。試験結果は [進捗記録](PROGRESS.md) に記録する。
+Rust SDKの素材参照、Score概要、Prepared Session、Package Evidenceの実行済み読取範囲は、適合性台帳の `rustReaderEvidence` を参照。台帳検査は試験の所在を照合する。現在の対応状況は [SDK機能カタログ](../sdk/features/README.ja.md) を参照。
 
 This table maps the seventeen conceptual entry points in the adopted OSTF 5.4 SDK Contract to implementation work. It is not an Implementation Profile and is not evidence that those APIs execute. Method names are conceptual; Python, TypeScript and later bindings may use their language conventions while preserving observable semantics.
 

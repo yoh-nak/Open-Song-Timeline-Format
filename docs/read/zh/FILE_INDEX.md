@@ -49,7 +49,7 @@ ZIP 包含 1 个关闭 `OSTF6_Codex_Starter/` 导演打开包含 AGENTS.md 的�
 | [首页 / 阅读 / 阅读 / 阅读](baseline/README.md) |
 | [docs/CODEX_SETUP_NOTES.md](docs/CODEX_SETUP_NOTES.md) |
 | [docs/DEVELOPMENT_PLAN.ja.md](docs/DEVELOPMENT_PLAN.ja.md) |
-| [docs/PROGRESS.md](docs/PROGRESS.md) |
+| [sdk/features/README.md](../../../sdk/features/README.zh.md) |
 | [docs/RELEASE_POLICY.ja.md](docs/RELEASE_POLICY.ja.md) |
 | [docs/REPOSITORY_WORKFLOW.ja.md](docs/REPOSITORY_WORKFLOW.ja.md) |
 | [docs/SCHEMA_AND_DOCUMENTATION.md](docs/SCHEMA_AND_DOCUMENTATION.md) |

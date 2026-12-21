@@ -309,7 +309,7 @@ Standard drawings, SDK codes, response range and execution records are updated p
 ## The original progress.
 
 - [`../STATUS.json`](../../../../STATUS.json)Current target version, stage, work status, unrealized things.
-- [`PROGRESS.md`](PROGRESS.md)Changed files, the basis of judgment, the work carried out, the following specific one hand.
+- [SDK feature catalog](../../../../sdk/features/README.md). Feature status, verification scope, limits and evidence.
 - [`SDK_COVERAGE_PLAN.md`](SDK_COVERAGE_PLAN.md)Concept API and module implementation plan. No real capacity declaration.
 - `spec/6.0/`6.0 design draft and compatibility and change judgment.
 
@@ -353,7 +353,7 @@ python tools/bootstrap_baseline.py
 
 The name of the Python environment. `python3` and `py` In this case, use what is available. advance is `reference/ostf-5.4.0/` is . This is the implementation of co-packed materials and not the conformity verification of specifications or the SDK operation test.
 
-The first order to read is the root. `AGENTS.md` and `START_HERE.ja.md`、`STATUS.json` and `docs/PROGRESS.md`The standard version. `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` is . For more information, go to the document scheme sample of the target function. You don’t need to read the huge all-item references every time from the beginning.
+The first order to read is the root. `AGENTS.md` and `START_HERE.ja.md`、`STATUS.json` and [SDK feature catalog](../../../../sdk/features/README.md)The standard version. `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` is . For more information, go to the document scheme sample of the target function. You don’t need to read the huge all-item references every time from the beginning.
 
 The original ZIP and the adopted 5.4 standards are not edited. If any doubt is found, record the file name, section, JSON Pointer, and examples and distinguish the correction in 6.0 and 5.4 compatibility.
 

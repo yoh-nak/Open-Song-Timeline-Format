@@ -49,7 +49,7 @@ ZIPには1つの閉鎖が含まれています。 `OSTF6_Codex_Starter/` ディ�
 | [トップページ / 読書](baseline/README.md) |
 | [ドック/CODEX_SETUP_NOTES.md](docs/CODEX_SETUP_NOTES.md) |
 | [docs/DEVELOPMENT_PLAN.ja.md](docs/DEVELOPMENT_PLAN.ja.md) |
-| [プロジェクト / プロジェクト / プロジェクト / プロジェクト / プロジェクト](docs/PROGRESS.md) |
+| [sdk/features/README.md](../../../sdk/features/README.ja.md) |
 | [docs/RELEASE_POLICY.ja.md](docs/RELEASE_POLICY.ja.md) |
 | [docs/REPOSITORY_WORKFLOW.ja.md](docs/REPOSITORY_WORKFLOW.ja.md) |
 | [ドキュメンタリー/SCHEMA_AND_DOCUMENTATION.md](docs/SCHEMA_AND_DOCUMENTATION.md) |

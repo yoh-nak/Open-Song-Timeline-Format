@@ -21,7 +21,7 @@
 
 5.4 の構造、必須意味、移行規則は維持する。この規則によるスキーマ変更、6.0 の形式識別子、ネイティブ損失報告の追加は現時点でゼロ。将来の変換では対象方向の規則を個別に定義し、5.4の Interchange または Lite の既定報告を適用できる場合は再利用する。
 
-基準の `examples/02-expanded-song.ostf` を対象とする例では、Core 5.4.0、曲名、PPQ を取得し、`original` を別ファイルに保存する。M1 のソースはこの経路と OSTFP の先頭ローカルヘッダーの検査を両言語で実装した。検査の限界は SDK API に記載する。この段落はM1当初の例である。現在の試験結果は[開発進捗](../../docs/PROGRESS.md)に記録する。
+基準の `examples/02-expanded-song.ostf` を対象とする例では、Core 5.4.0、曲名、PPQ を取得し、`original` を別ファイルに保存する。M1 のソースはこの経路と OSTFP の先頭ローカルヘッダーの検査を両言語で実装した。検査の限界は SDK API に記載する。この段落はM1当初の例である。現在の対応状況は[SDK機能カタログ](../../../../../sdk/features/README.ja.md)を参照。
 
 [SDK API](../../sdk/API_REFERENCE.md) · [互換性と移行](COMPATIBILITY_AND_MIGRATION.md)
 

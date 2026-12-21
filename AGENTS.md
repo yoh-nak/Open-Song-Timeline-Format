@@ -6,7 +6,7 @@
 
 This repository starts OSTF 6 development from the exact OSTF 5.4.0 written release. The published 6.0.0 edition incorporates that baseline and its adopted changes. Use the current specification, implementation scope and release evidence for ongoing development. Keep the name **Open Song Timeline Format**. Reply to the project owner in Japanese unless requested otherwise.
 
-Read `START_HERE.ja.md`, `STATUS.json`, `docs/PROGRESS.md` and the relevant milestone in `docs/DEVELOPMENT_PLAN.ja.md`. The machine-readable specification plan is `registry/specification-plan.json`. SDK coverage is documented in `docs/SDK_COVERAGE_PLAN.md`.
+Read `START_HERE.ja.md`, `STATUS.json`, the [SDK feature catalog](sdk/features/README.md) and the relevant milestone in `docs/DEVELOPMENT_PLAN.ja.md`. The machine-readable specification plan is `registry/specification-plan.json`. SDK coverage is documented in `docs/SDK_COVERAGE_PLAN.md`.
 
 The authoritative 5.4 bytes are `baseline/OSTF_5.4.0_GitHub_Release.zip`, pinned in `baseline.lock.json`. Prepare them with `python tools/bootstrap_baseline.py`; on Windows use `py -3` if appropriate. The generated `reference/ostf-5.4.0/` is reference-only. Read its master specification, SDK contract, implementation profiles and relevant normative chapters before implementing. Search specific schema definitions and examples; avoid loading multi-megabyte generated references unnecessarily.
 
@@ -66,7 +66,7 @@ The permanent official repository for OSTF 6.0 and later versions is `https://gi
 
 Reserve `main` for official versions. Use Git tags and GitHub Releases for authorized formal releases. Routine development pushes do not authorize release tags, formal releases or repository visibility changes.
 
-Update `STATUS.json`, `docs/PROGRESS.md`, relevant spec decisions, SDK coverage and examples in the same change. Record what changed, what was actually run, what was not run, any concrete blocker, and the next actionable step. Include exact source paths and versions; do not invent a release, commit, test pass or compatibility result.
+Every OSTF SDK chat must update the affected [SDK feature catalog](sdk/features/README.md) entries and the owning `FEATURES.tsv` rows where maintained whenever implementation, verification or distribution status changes. Keep English, Japanese, Spanish and Simplified Chinese catalog pages aligned. Record verified platforms, host scope, limitations and evidence in the existing entries. `docs/PROGRESS.md` is a frozen historical log. Do not append to it or recreate its reader editions. Update `STATUS.json`, relevant spec decisions, SDK coverage and examples when applicable. Record what changed, what was actually run, what was not run, any concrete blocker, and the next actionable step. Include exact source paths and versions; do not invent a release, commit, test pass or compatibility result.
 
 Keep project rules concise. Store detailed reasoning in the applicable specification or development document. Use `python tools/package_source.py --edition` to stage a source ZIP from the current Git commit and record both SDK versions. The original starter packaging command remains available without arguments. Staging and publication are separate operations.
 

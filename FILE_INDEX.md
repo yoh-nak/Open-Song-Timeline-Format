@@ -42,7 +42,7 @@ Counts and SHA-256 values identify this source distribution; they are not runtim
 | [baseline/README.md](baseline/README.md) |
 | [docs/CODEX_SETUP_NOTES.md](docs/CODEX_SETUP_NOTES.md) |
 | [docs/DEVELOPMENT_PLAN.ja.md](docs/DEVELOPMENT_PLAN.ja.md) |
-| [docs/PROGRESS.md](docs/PROGRESS.md) |
+| [sdk/features/README.md](sdk/features/README.md) |
 | [docs/RELEASE_POLICY.ja.md](docs/RELEASE_POLICY.ja.md) |
 | [docs/REPOSITORY_WORKFLOW.ja.md](docs/REPOSITORY_WORKFLOW.ja.md) |
 | [docs/SCHEMA_AND_DOCUMENTATION.md](docs/SCHEMA_AND_DOCUMENTATION.md) |

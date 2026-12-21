@@ -55,7 +55,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 | Validator / Converter | 両言語のCLIで、対応する形式と構成の検証・抽出・移行を開発しています。 |
 | OSTF Tools | DAWとツール間の任意の相互運用契約を策定中です。最小Windowsホストと試験用モジュールでVST3の発見を検証済みです。 |
 
-規格とSDKは独立したバージョンで管理します。試作形式・APIを利用する際は、対応する版、操作、検証範囲を確認してください。 [開発状況](STATUS.json) · [検証・進捗記録](docs/read/ja/docs/PROGRESS.md) · [SDK対応範囲](docs/read/ja/docs/SDK_COVERAGE_PLAN.md)
+規格とSDKは独立したバージョンで管理します。試作形式・APIを利用する際は、対応する版、操作、検証範囲を確認してください。 [開発状況](STATUS.json) · [SDK対応範囲](docs/read/ja/docs/SDK_COVERAGE_PLAN.md)
 
 ## 仕様・開発者資料
 

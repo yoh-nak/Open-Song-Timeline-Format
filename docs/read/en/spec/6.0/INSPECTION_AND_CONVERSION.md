@@ -22,7 +22,7 @@ In the implementation that receives single Score and OSTFP at a common SDK entra
 
 5.4 Structure, mandatory meaning and transition rules shall be ⁇ ined. Scheme changes by this rule, 6.0 format identificator, and the addition of native loss reports is zero at the moment. The future conversions will define the target direction rules individually and reuse if the default report for 5.4 Interchange or Lite can be applied.
 
-The standards. `examples/02-expanded-song.ostf` For example, Core 5.4.0, the song name, PPQ, and`original` Save it in another file. The M1 source implemented this pathway and the OSTFP’s top local header testing in both languages. The limitations of the test are listed in the SDK API. This paragraph is the first example of M1. The current exam results.[The development progress.](../../docs/PROGRESS.md)to record it.
+The standards. `examples/02-expanded-song.ostf` For example, Core 5.4.0, the song name, PPQ, and`original` in a separate file. The M1 source implemented this path and an OSTFP first-local-header check in both languages. See the SDK API for the inspection limits. This describes the initial M1 example. For current coverage see the[SDK feature catalog](../../../../../sdk/features/README.md)to see.
 
 [SDK API](../../sdk/API_REFERENCE.md) · [Compatibility and Transition.](COMPATIBILITY_AND_MIGRATION.md)
 

@@ -13,7 +13,6 @@ LANDINGS = dict(
 )
 GUIDES = Path("docs/guides")
 READERS = Path("docs/read")
-HISTORY = Path("docs/PROGRESS.md")
 SIBLING_EDITIONS = {
     Path("docs/STUDIO_INTEGRATION.md"),
     Path("sdk/features/README.md"),
@@ -52,8 +51,6 @@ def switcher(source, page):
     for code, name in LANGUAGES.items():
         icon = relative(page, Path(f"docs/images/nav/lang-{code}.svg"))
         target_page = edition(source, code)
-        if source == HISTORY:
-            target_page = target_page.with_name(page.name)
         target = relative(page, target_page)
         buttons.append(f"[![{name}]({icon})]({target})")
     return " ".join(buttons)

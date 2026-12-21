@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-En este repositorio. `develop` Desarrollar el estándar 6.0 y SDK. La primera vez que lo lee.[Normas del texto](spec/6.0/SPECIFICATION.md)、[Introducción de imágenes de SDK.](../../guides/es/start.md)y[El desarrollo que usamos.](../../guides/es/build.md)、[Los registros de progreso](docs/PROGRESS.md)Por favor abríaslo. A continuación se muestran los procedimientos para el inicio de la fase de lanzamiento.
+En este repositorio. `develop` Desarrollar el estándar 6.0 y SDK. La primera vez que lo lee.[Normas del texto](spec/6.0/SPECIFICATION.md)、[Introducción de imágenes de SDK.](../../guides/es/start.md)y[El desarrollo que usamos.](../../guides/es/build.md)、[Catálogo de funciones del SDK](../../../sdk/features/README.es.md)Por favor abríaslo. A continuación se muestran los procedimientos para el inicio de la fase de lanzamiento.
 
 <a id="1-zipを展開する"></a>
 ## 1 . Desarrollar el ZIP
@@ -60,7 +60,7 @@ En esta etapa, no es necesario hacer una síntesis sonora, DSP, hasta la convers
 <a id="5-開発を再開するとき"></a>
 ## 5. cuando se vuelve a desarrollar.
 
-[Páginas en la categoría: CODEX.ja.txt](../../../prompts/RESUME_CODEX.ja.txt) Yo lo utilizo. El progreso `STATUS.json` y `docs/PROGRESS.md` Dejo lo dejo. No depende sólo de la memoria del chat, y la próxima vez se reinicia con la diferencia entre el archivo y la realidad.
+[Páginas en la categoría: CODEX.ja.txt](../../../prompts/RESUME_CODEX.ja.txt) describe cómo reanudar el trabajo. Actualiza el estado del SDK en el [Catálogo de funciones del SDK](../../../sdk/features/README.es.md) cuando cambie la disponibilidad. Retoma el trabajo a partir de los archivos y cambios reales, junto con el contexto del chat.
 
 <a id="6-規格とsdkの番号"></a>
 ## Normas y números de SDK

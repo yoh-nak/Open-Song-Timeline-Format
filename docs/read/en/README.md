@@ -366,7 +366,6 @@
 - [OSTF 6.0 development plan](docs/DEVELOPMENT_PLAN.ja.md)
 - [OSTF Tools Discovery and Installation Draft](docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md)
 - [OSTF Tools multi-format plug-in operation design](docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
-- [Development and verification log](docs/PROGRESS.md)
 - [OSTF releases and distribution policy](docs/RELEASE_POLICY.ja.md)
 - [Maintain the specification and SDK together](docs/REPOSITORY_WORKFLOW.ja.md)
 - [Maintaining schemas and documentation](docs/SCHEMA_AND_DOCUMENTATION.md)

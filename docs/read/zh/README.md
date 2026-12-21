@@ -366,7 +366,6 @@
 - [OSTF 6.0 开发计划](docs/DEVELOPMENT_PLAN.ja.md)
 - [OSTF Tools 发现与安装草案](docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md)
 - [OSTF Tools 多格式插件操作设计](docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
-- [开发与验证记录](docs/PROGRESS.md)
 - [OSTF 发布状态与分发政策](docs/RELEASE_POLICY.ja.md)
 - [统一维护规范与 SDK](docs/REPOSITORY_WORKFLOW.ja.md)
 - [模式与文档的维护](docs/SCHEMA_AND_DOCUMENTATION.md)

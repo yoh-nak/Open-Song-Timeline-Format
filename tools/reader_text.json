@@ -1,4 +1,94 @@
 {
+  ", relevant spec decisions, SDK coverage and examples when applicable. Record what changed, what was actually run, what was not run, any concrete blocker, and the next actionable step. Include exact source paths and versions; do not invent a release, commit, test pass or compatibility result.": {
+    "en": ", relevant spec decisions, SDK coverage and examples when applicable. Record what changed, what was actually run, what was not run, any concrete blocker, and the next actionable step. Include exact source paths and versions; do not invent a release, commit, test pass or compatibility result.",
+    "ja": "、関連する仕様判断、SDKの対応範囲、例も必要に応じて更新します。変更点、実施した検証、未実施の確認、具体的な阻害要因と次の作業を記録します。正確なパスと版を示し、公開・コミット・試験・互換性の結果は事実に基づいて記載します。",
+    "es": "y, cuando corresponda, las decisiones de especificación, la cobertura del SDK y los ejemplos. Registra los cambios, verificaciones realizadas y pendientes, impedimentos y el siguiente paso. Indica las rutas y versiones exactas. Usa únicamente resultados comprobados de publicación, commits, pruebas y compatibilidad.",
+    "zh": "，并按需更新相关规范决策、SDK 覆盖范围和示例。记录变更、已做和尚未做的验证、阻碍及下一步。写明准确的路径和版本，按实际情况记录发布、提交、测试与兼容性结果。"
+  },
+  "Every OSTF SDK chat must update the affected": {
+    "en": "Every OSTF SDK chat must update the affected",
+    "ja": "全OSTF SDKチャットは、担当する",
+    "es": "Todos los chats del SDK de OSTF deben actualizar las",
+    "zh": "所有 OSTF SDK 对话都必须更新相关"
+  },
+  "SDK feature catalog": {
+    "en": "SDK feature catalog",
+    "ja": "SDK機能カタログ",
+    "es": "Catálogo de funciones del SDK",
+    "zh": "SDK 功能目录"
+  },
+  "SDK機能カタログ": {
+    "en": "SDK feature catalog",
+    "ja": "SDK機能カタログ",
+    "es": "Catálogo de funciones del SDK",
+    "zh": "SDK 功能目录"
+  },
+  "entries and the owning": {
+    "en": "entries and the owning",
+    "ja": "の項目と、管理している場合は担当の",
+    "es": "entradas del catálogo y las filas correspondientes de",
+    "zh": "条目，以及对应模块维护的"
+  },
+  "is a frozen historical log. Do not append to it or recreate its reader editions. Update": {
+    "en": "is a frozen historical log. Do not append to it or recreate its reader editions. Update",
+    "ja": "は更新を終了した履歴です。追記や各言語の閲覧版の再生成は行いません。必要に応じて",
+    "es": "es un registro histórico cerrado. No añadas entradas ni regeneres sus ediciones. Actualiza",
+    "zh": "是已停止更新的历史日志。请勿追加或重新生成各语言阅读版。按需更新"
+  },
+  "rows where maintained whenever implementation, verification or distribution status changes. Keep English, Japanese, Spanish and Simplified Chinese catalog pages aligned. Record verified platforms, host scope, limitations and evidence in the existing entries.": {
+    "en": "rows where maintained whenever implementation, verification or distribution status changes. Keep English, Japanese, Spanish and Simplified Chinese catalog pages aligned. Record verified platforms, host scope, limitations and evidence in the existing entries.",
+    "ja": "の行を、実装・検証・配布の状況が変わったときに更新します。日英西中のカタログをそろえ、確認した環境、ホストの範囲、制限、根拠を既存項目に記録します。",
+    "es": "cuando cambie el estado de implementación, verificación o distribución. Mantén sincronizadas las cuatro ediciones y registra plataformas verificadas, alcance del host, límites y evidencia en las entradas existentes.",
+    "zh": "行，并在实现、验证或分发状态变化时更新。保持日英西中四版一致，记录已验证的平台、宿主范围、限制和证据。"
+  },
+  "sdk/features/README.md": {
+    "en": "sdk/features/README.md",
+    "ja": "sdk/features/README.md",
+    "es": "sdk/features/README.md",
+    "zh": "sdk/features/README.md"
+  },
+  "、SDK機能カタログ、対象マイルストーン、対象の規範節を読みます。差分と作業途中のコードを確認し、前回の完了した作業を作り直さず、次の未完了部分へ進みます。": {
+    "en": ", the SDK feature catalog, the relevant milestone and the applicable normative sections. Review the diff and work in progress before continuing from the next unfinished task.",
+    "ja": "、SDK機能カタログ、対象マイルストーン、対象の規範節を読みます。差分と作業途中のコードを確認し、前回の完了した作業を作り直さず、次の未完了部分へ進みます。",
+    "es": "，el catálogo de funciones, el hito pertinente y las secciones normativas aplicables. Revisa los cambios y el trabajo en curso antes de continuar con la siguiente tarea pendiente.",
+    "zh": "、SDK 功能目录、相关里程碑及适用规范条款。检查改动和进行中的工作，再继续下一项未完成工作。"
+  },
+  "この時点の詳細はSTATUS.json、SDK_COVERAGE_PLAN.md、SDK機能カタログに記録する。外部公開は別途指示に従う。": {
+    "en": "Record details in STATUS.json, SDK_COVERAGE_PLAN.md and the SDK feature catalog. Follow separate publication instructions.",
+    "ja": "この時点の詳細はSTATUS.json、SDK_COVERAGE_PLAN.md、SDK機能カタログに記録する。外部公開は別途指示に従う。",
+    "es": "Registra los detalles en STATUS.json, SDK_COVERAGE_PLAN.md y el catálogo de funciones del SDK. Sigue las instrucciones de publicación por separado.",
+    "zh": "将详情记录在 STATUS.json、SDK_COVERAGE_PLAN.md 和 SDK 功能目录。发布遵循单独指示。"
+  },
+  "で更新します。チャットの記憶だけに依存せず、次回はファイルと実際の差分から再開します。": {
+    "en": "when support changes. Resume from the files and actual diffs as well as the chat context.",
+    "ja": "で更新します。チャットの記憶だけに依存せず、次回はファイルと実際の差分から再開します。",
+    "es": "cuando cambie la disponibilidad. Retoma el trabajo a partir de los archivos y cambios reales, junto con el contexto del chat.",
+    "zh": "随支持情况变化更新。恢复工作时以文件和实际改动为依据。"
+  },
+  "を使います。SDKの対応状況は": {
+    "en": "contains the resume procedure. Update current SDK support in the",
+    "ja": "を使います。SDKの対応状況は",
+    "es": "describe cómo reanudar el trabajo. Actualiza el estado del SDK en el",
+    "zh": "说明如何恢复工作。SDK 当前支持状态在"
+  },
+  "を別ファイルに保存する。M1 のソースはこの経路と OSTFP の先頭ローカルヘッダーの検査を両言語で実装した。検査の限界は SDK API に記載する。この段落はM1当初の例である。現在の対応状況は": {
+    "en": "in a separate file. The M1 source implemented this path and an OSTFP first-local-header check in both languages. See the SDK API for the inspection limits. This describes the initial M1 example. For current coverage see the",
+    "ja": "を別ファイルに保存する。M1 のソースはこの経路と OSTFP の先頭ローカルヘッダーの検査を両言語で実装した。検査の限界は SDK API に記載する。この段落はM1当初の例である。現在の対応状況は",
+    "es": "en un archivo independiente. M1 implementó esta ruta y la comprobación de la primera cabecera local de OSTFP en ambos idiomas. La API del SDK describe los límites. Este es el ejemplo inicial de M1. Consulta la cobertura actual en el",
+    "zh": "保存到独立文件。M1 用两种语言实现此流程及 OSTFP 首个本地文件头检查。检查范围见 SDK API。本段说明 M1 的初始示例。当前覆盖范围见"
+  },
+  "機能ごとの対応状況と検証範囲": {
+    "en": "Feature status and verification scope",
+    "ja": "機能ごとの対応状況と検証範囲",
+    "es": "Estado y alcance de verificación por función",
+    "zh": "各功能的状态与验证范围"
+  },
+  "：機能ごとの対応状況、検証範囲、制限、根拠。": {
+    "en": ". Feature status, verification scope, limits and evidence.",
+    "ja": "：機能ごとの対応状況、検証範囲、制限、根拠。",
+    "es": " . Estado, alcance de verificación, límites y evidencia por función.",
+    "zh": "：各功能的状态、验证范围、限制及证据。"
+  },
   "ピアノの発音候補がすでに遅れている場合を、補正前の波形のエネルギーから判別できるか検証する。": {
     "en": "Test whether pre-onset energy can flag already late piano candidates before shifting them.",
     "ja": "ピアノの発音候補がすでに遅れている場合を、補正前の波形のエネルギーから判別できるか検証する。",

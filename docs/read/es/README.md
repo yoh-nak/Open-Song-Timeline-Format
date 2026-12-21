@@ -366,7 +366,6 @@
 - [Plan de desarrollo de OSTF 6.0](docs/DEVELOPMENT_PLAN.ja.md)
 - [Borrador de descubrimiento e instalación de OSTF Tools](docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md)
 - [Diseño de operaciones multiformato de OSTF Tools](docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
-- [Registro de desarrollo y verificación](docs/PROGRESS.md)
 - [Versiones de OSTF y política de distribución](docs/RELEASE_POLICY.ja.md)
 - [Mantener juntos la especificación y el SDK](docs/REPOSITORY_WORKFLOW.ja.md)
 - [Mantenimiento de esquemas y documentación](docs/SCHEMA_AND_DOCUMENTATION.md)

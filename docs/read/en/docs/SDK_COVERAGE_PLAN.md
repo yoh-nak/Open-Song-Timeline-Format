@@ -3309,7 +3309,7 @@ Independent history verification of Fixed Distributed Session 0.7 includes the i
 
 In the local SQLite distribution test, TypeScript reopened the closed DB in Python and re-readed the events identified by Python in TypeScript. The participant ID and the watch anchor provided by the host are entered in SDK verification. Participant certification, clock synchronization, communication delivery, and product-indicated failure recovery require individual appropriate testing.
 
-Rust SDK’s asset references, Score Summary, Prepared Session, and Package Evidence’s run read range are in the correspondence book. `rustReaderEvidence` to see. The bookbook examination complies with the location of the exam. The exam results. [The progress record.](PROGRESS.md) to record it.
+Rust SDK’s asset references, Score Summary, Prepared Session, and Package Evidence’s run read range are in the correspondence book. `rustReaderEvidence`. Current coverage is listed in the [SDK feature catalog](../../../../sdk/features/README.md).
 
 This table maps the seventeen conceptual entry points in the adopted OSTF 5.4 SDK Contract to implementation work. It is not an Implementation Profile and is not evidence that those APIs execute. Method names are conceptual; Python, TypeScript and later bindings may use their language conventions while preserving observable semantics.
 

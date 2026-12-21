@@ -29,7 +29,7 @@ Utilice el siguiente registro.
 | `registry/specification-plan.json` | Diseño de máquinas estándar para leer. |
 | `docs/SDK_COVERAGE_PLAN.md` | 17 Proyectos de implementación del API y el alcance actual |
 | `STATUS.json` | Este trabajo en el árbol. |
-| `docs/PROGRESS.md` | De hecho, el trabajo y la próxima mano. |
+| [Catálogo de funciones del SDK](../../../../sdk/features/README.es.md) | Estado y alcance de verificación por función |
 
 <a id="過去の資料は元の形で保持する"></a>
 ## Los documentos anteriores se mantienen en su forma original.
@@ -55,4 +55,4 @@ Hasta que se determine la fecha de publicación real, no se explicará el nombre
 <a id="開発再開時に読む順番"></a>
 ## La lectura en el momento de reinicio.
 
-Instrucciones de usuario actuales,`AGENTS.md`、`STATUS.json`、`docs/PROGRESS.md`Lea la letra de la meta, los objetivos. Verificar las diferencias y el código en el camino de trabajo, no volver a crear las tareas completadas anteriores y avanzar hacia la siguiente parte no completada.
+Instrucciones de usuario actuales,`AGENTS.md`、`STATUS.json`，el catálogo de funciones, el hito pertinente y las secciones normativas aplicables. Revisa los cambios y el trabajo en curso antes de continuar con la siguiente tarea pendiente.

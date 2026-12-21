@@ -310,7 +310,7 @@ JavaScript 和 Python 从 music/rehearsal.ostf 中导出四个和弦，逐项记
 ## 二、进展的原文
 
 - [首頁 〉外文書 〉西洋文學 〉Status.json](../../../../STATUS.json)目前的对象版本、阶段、工作状态、未执行事项。
-- [首页 > 编辑 > MD](PROGRESS.md): 修改的文件,判断基础,执行的工作,下一个具体的手。
+- [SDK 功能目录](../../../../sdk/features/README.zh.md)：各功能的状态、验证范围、限制及证据。
 - [`SDK_COVERAGE_PLAN.md` 的内容](SDK_COVERAGE_PLAN.md)概念API和模块的实施计划。没有真正的能力声明。
 - `spec/6.0/`6.0的设计和兼容性和变更判断。
 
@@ -354,7 +354,7 @@ python tools/bootstrap_baseline.py
 
 以 Python 的名称为环境。 `python3` 是的 `py` 在这种情况下,使用可用的东西。展开前 `reference/ostf-5.4.0/` 是的。这是包装材料的部署,而不是规格兼容性验证或SDK操作测试。
 
-第一個順序是路由。 `AGENTS.md` 和 `START_HERE.ja.md`、`STATUS.json` 和 `docs/PROGRESS.md`標準版本 `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` 是的。详细信息将转到对象功能的文档和计划样本。你不需要从一开始就每次重新阅读一个巨大的所有项目参考。
+第一個順序是路由。 `AGENTS.md` 和 `START_HERE.ja.md`、`STATUS.json` 和 [SDK 功能目录](../../../../sdk/features/README.zh.md)標準版本 `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` 是的。详细信息将转到对象功能的文档和计划样本。你不需要从一开始就每次重新阅读一个巨大的所有项目参考。
 
 原始的 ZIP 和采用 5.4 标准不编辑。如果有疑问,请记录文件名、节点、JSON Pointer 和例子,并区分 6.0 的修正案和 5.4 的兼容性。
 

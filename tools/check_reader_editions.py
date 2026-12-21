@@ -14,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from reader_locales import (
     AUTHORED_MANUALS,
-    HISTORY,
     ROOT,
     LANDINGS,
     LANGUAGES,
@@ -23,7 +22,6 @@ from reader_locales import (
     edition,
     switcher,
 )
-from reader_history import history_parts
 from reader_figures import localized_figures
 from render_reader_editions import HANDWRITTEN, Reader, TOOLS_DISCOVERY_GUIDE, sources, slug
 
@@ -148,26 +146,6 @@ def main():
             anchors, blocks, names, prose = inspect(page)
             if switcher(source, page) not in prose:
                 failures.append(f"Missing language choices: {page}")
-            if source == HISTORY:
-                blocks = list(blocks)
-                for first, last, archive, _ in history_parts(lang):
-                    if not (ROOT / archive).is_file():
-                        failures.append(f"Missing history page: {archive}")
-                        continue
-                    checked.add(archive)
-                    _, part_blocks, part_names, part_prose = inspect(archive)
-                    if switcher(source, archive) not in part_prose:
-                        failures.append(f"Missing history language choices: {archive}")
-                    blocks.extend(part_blocks)
-                    expected = last - first + 1
-                    if len(part_names) != expected:
-                        failures.append(
-                            f"History range {first}–{last} incomplete: {archive} "
-                            f"has {len(part_names)} of {expected} entries"
-                        )
-                    index_link = f"[{first}–{last}]({archive.name})"
-                    if not any(line.startswith(f"| {index_link} |") for line in prose.splitlines()):
-                        failures.append(f"Missing history index range {index_link}: {page}")
             if source in AUTHORED_MANUALS:
                 if comparable_manual_blocks(blocks) != comparable_manual_blocks(inspect(source)[1]):
                     failures.append(f"Code or Mermaid structure differs from source: {page}")

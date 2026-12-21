@@ -7,7 +7,7 @@
 
 
 
-这个记录。 `develop` 在 6.0 标准和 SDK 开发。第一次阅读的人[標準本文](spec/6.0/SPECIFICATION.md)、[SDK 插入图像](../../guides/zh/start.md)・[AI 使用的开发实习](../../guides/zh/build.md)、[进展记录](docs/PROGRESS.md)请打开。下面是初步启动初步启动的步骤。
+这个记录。 `develop` 在 6.0 标准和 SDK 开发。第一次阅读的人[標準本文](spec/6.0/SPECIFICATION.md)、[SDK 插入图像](../../guides/zh/start.md)・[AI 使用的开发实习](../../guides/zh/build.md)、[SDK 功能目录](../../../sdk/features/README.zh.md)请打开。下面是初步启动初步启动的步骤。
 
 <a id="1-zipを展開する"></a>
 ## 1。将ZIP部署。
@@ -60,7 +60,7 @@ python tools/bootstrap_baseline.py
 <a id="5-開発を再開するとき"></a>
 ## 5、重新开始发展时
 
-[标签 / 回复_CODEX.ja.txt](../../../prompts/RESUME_CODEX.ja.txt) 我用它。进展是 `STATUS.json` 和 `docs/PROGRESS.md` 我会留下。不只依赖于聊天的记忆,下次从文件和实际差异重新启动。
+[标签 / 回复_CODEX.ja.txt](../../../prompts/RESUME_CODEX.ja.txt) 说明如何恢复工作。SDK 当前支持状态在 [SDK 功能目录](../../../sdk/features/README.zh.md) 随支持情况变化更新。恢复工作时以文件和实际改动为依据。
 
 <a id="6-規格とsdkの番号"></a>
 ## 6、标准和SDK号码

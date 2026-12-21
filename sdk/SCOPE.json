@@ -419,7 +419,7 @@
   },
   "canonicalProgressFiles": [
     "../STATUS.json",
-    "../docs/PROGRESS.md"
+    "features/README.md"
   ],
   "liteCandidateRoundTrip": {
     "liteVersion": "1.0.0",

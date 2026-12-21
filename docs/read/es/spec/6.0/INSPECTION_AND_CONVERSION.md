@@ -22,7 +22,7 @@ En la implementación que recibe un solo Score y OSTFP en una entrada SDK común
 
 5.4 La estructura, el significado obligatorio y las reglas de transición se mantienen. Los cambios en el esquema de esta regla, los identificadores de formato de 6.0 y la adición de los informes de pérdidas nativas son actualmente cero. La conversión futura define las reglas de la dirección del objeto individualmente y se reutilizará si se puede aplicar el informe estándar de Interchange o Lite 5.4.
 
-Los estándares `examples/02-expanded-song.ostf` En el caso de que se trate de Core 5.4.0, el nombre de la canción y el PPQ.`original` Conservarlo en otro archivo. La fuente de M1 realizó este recorrido y el examen de los header locales de la OSTFP en ambos idiomas. Los límites de la prueba se especifican en la API SDK. Este punto es el primer ejemplo de M1. Los resultados del examen actual son[Progreso de desarrollo](../../docs/PROGRESS.md)y en el registro.
+Los estándares `examples/02-expanded-song.ostf` En el caso de que se trate de Core 5.4.0, el nombre de la canción y el PPQ.`original` en un archivo independiente. M1 implementó esta ruta y la comprobación de la primera cabecera local de OSTFP en ambos idiomas. La API del SDK describe los límites. Este es el ejemplo inicial de M1. Consulta la cobertura actual en el[Catálogo de funciones del SDK](../../../../../sdk/features/README.es.md)Ver el .
 
 [SDK API](../../sdk/API_REFERENCE.md) · [Compatibilidad y transición.](COMPATIBILITY_AND_MIGRATION.md)
 

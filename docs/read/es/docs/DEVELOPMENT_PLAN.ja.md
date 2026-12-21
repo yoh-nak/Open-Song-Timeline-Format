@@ -310,7 +310,7 @@ Los rastros de estándares, el código SDK, el rango de respuesta y los registro
 ## 2 El progreso original
 
 - [El estado.json](../../../../STATUS.json)Versiones actuales, etapas, estado de trabajo y no implementados.
-- [«Primera.md»](PROGRESS.md)El archivo modificado, la base de la decisión, el trabajo realizado, la siguiente mano específica.
+- [Catálogo de funciones del SDK](../../../../sdk/features/README.es.md) . Estado, alcance de verificación, límites y evidencia por función.
 - ['SDK_COVERAGE_PLAN.md'](SDK_COVERAGE_PLAN.md)• Plano de implementación de la API y el módulo. No hay declaración de capacidad real.
 - `spec/6.0/`6.0 Drafto de diseño y compatibilidad y modificación.
 
@@ -354,7 +354,7 @@ python tools/bootstrap_baseline.py
 
 En el medio ambiente se llama Python. `python3` Y `py` En el caso, se utilizan las cosas disponibles. El desarrollo primero `reference/ostf-5.4.0/` Y es. Esto es la implementación de los materiales de paquete y no la verificación de conformidad de las especificaciones o el examen de funcionamiento de SDK.
 
-La primera vez que se lee, es la ruta. `AGENTS.md` y `START_HERE.ja.md`、`STATUS.json` y `docs/PROGRESS.md`La versión estándar. `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` Y es. Para obtener más información, visite el modelo de documento y esquema de funciones. No es necesario revisar todas las referencias en el tema desde el principio.
+La primera vez que se lee, es la ruta. `AGENTS.md` y `START_HERE.ja.md`、`STATUS.json` y [Catálogo de funciones del SDK](../../../../sdk/features/README.es.md)La versión estándar. `docs/SPECIFICATION.md`、`docs/SDK_CONTRACT.md`、`docs/IMPLEMENTATION_PROFILES.md`、`docs/PACKAGE_AND_MIGRATION.md` Y es. Para obtener más información, visite el modelo de documento y esquema de funciones. No es necesario revisar todas las referencias en el tema desde el principio.
 
 El ZIP original y el estándar 5.4 adoptado no se editan. Si se encuentra una duda, grabar el nombre de archivo, la sección, JSON Pointer y los ejemplos para distinguir la corrección en 6.0 y la compatibilidad en 5.4.
 

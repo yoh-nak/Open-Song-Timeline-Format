@@ -366,7 +366,6 @@
 - [OSTF 6.0 開発計画](docs/DEVELOPMENT_PLAN.ja.md)
 - [OSTF Toolsの発見・インストール仕様案](docs/OSTF_TOOLS_DISCOVERY_INSTALLATION_DRAFT.ja.md)
 - [OSTF Toolsのマルチプラグイン操作設計](docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
-- [開発・検証の引き継ぎ記録](docs/PROGRESS.md)
 - [OSTFの公開状態と配布方針](docs/RELEASE_POLICY.ja.md)
 - [規格とSDKを一緒に管理する方法](docs/REPOSITORY_WORKFLOW.ja.md)
 - [スキーマと資料の保守](docs/SCHEMA_AND_DOCUMENTATION.md)

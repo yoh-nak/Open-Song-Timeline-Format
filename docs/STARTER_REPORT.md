@@ -56,4 +56,4 @@ Gitの初期化、リモート接続、コミット・プッシュ、GitHub Rele
 
 開発計画：[DEVELOPMENT_PLAN.ja.md](DEVELOPMENT_PLAN.ja.md)
 
-進捗：[STATUS.json](../STATUS.json)・[PROGRESS.md](PROGRESS.md)
+進捗：[STATUS.json](../STATUS.json)・[SDK機能カタログ](../sdk/features/README.ja.md)

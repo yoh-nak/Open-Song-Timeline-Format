@@ -269,7 +269,7 @@ Si la publicación ya está habida instrucciones o permiso, no se solicita la mi
 
 Las versiones estándar conservan la licencia original y el historial. Las nuevas especificaciones, los materiales de esquema y el ámbito de aplicación de los códigos están conformes con la política de licencia de la raíz. El nuevo código SDK es MIT, y los materiales estándar son la configuración que heredará las políticas CC0 existentes. Si se ha introducido una dependencia externa o un activo de terceros, la licencia real será registrada por separado.
 
-El trabajo final, el no realizado y el siguiente. `STATUS.json` y `docs/PROGRESS.md` Dejo lo dejo. El cumplimiento de los documentos de la norma, el cumplimiento de la implementación del SDK, la confirmación de la operación y la publicación externa no se suman en una sola bandera "completada".
+El trabajo final, el no realizado y el siguiente. `STATUS.json` y [Catálogo de funciones del SDK](../../../../sdk/features/README.es.md) Dejo lo dejo. El cumplimiento de los documentos de la norma, el cumplimiento de la implementación del SDK, la confirmación de la operación y la publicación externa no se suman en una sola bandera "completada".
 
 <a id="8-2026-11-27の正式版準備の照合"></a>
 ## La versión oficial de 2026-11-27 está preparada
@@ -282,7 +282,7 @@ El trabajo final, el no realizado y el siguiente. `STATUS.json` y `docs/PROGRESS
 | Compatibilidad y funcionamiento real. | Hay una herramienta de verificación de esquemas de prueba para AJV, que ha confirmado la utilización y intercambio local de SQLite en un test de fuente. | La verificación AJV, la implementación y la verificación de todos los módulos, la interacción entre el sonido y la implementación externa. |
 | Utilice primero | Se ha escrito sobre el plan de desarrollo. | Verificar la implementación de C++ y Rust y la interacción de los anfitriones independientes en un entorno real. |
 
-Los detalles de este momento se registran en STATUS.json, SDK_COVERAGE_PLAN.md y el PROGRESS.md más reciente. La publicidad externa sigue las instrucciones separadas.
+Registra los detalles en STATUS.json, SDK_COVERAGE_PLAN.md y el catálogo de funciones del SDK. Sigue las instrucciones de publicación por separado.
 
 Se ha fijado el caso de transferencia de prueba común, reversa y Render alternativo en sdk/fixtures/draft-interop-cases.json. Las entradas individuales tienen un rango de 2.000.000 bytes y 100 miembros, tratando los casos fijos 03 a 05 y los pequeños casos de PCM. 5.4 ZIP de retroproyección se identifica individualmente con el ZIP original conservado. La fuente de Node se ha confirmado, Python se ha llevado a cabo, la construcción oficial de TypeScript, la verificación de todo el esquema de AJV no se ha obtenido.
 

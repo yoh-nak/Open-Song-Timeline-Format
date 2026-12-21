@@ -67,4 +67,4 @@ The first instructions:[START_CODEX.ja.txt](../../../../prompts/START_CODEX.ja.t
 
 The development plan:[DEVELOPMENT_PLAN.ja.md](DEVELOPMENT_PLAN.ja.md)
 
-The progress:[STATUS.json](../../../../STATUS.json)and[PROGRESS.md](PROGRESS.md)
+The progress:[STATUS.json](../../../../STATUS.json)and[SDK feature catalog](../../../../sdk/features/README.md)

@@ -53,7 +53,7 @@ Questions, specification proposals, and bug reports are welcome in [GitHub Issue
 | Validator and Converter | Both SDKs have development CLIs for validation, extraction, and migration of supported formats and document combinations. |
 | OSTF Tools | The optional interoperability contract is in development. VST3 discovery was verified with a test module in a minimal Windows host. |
 
-The specification and SDK versions are managed independently. Check the supported format, operation, and verification scope before relying on a draft format or API. [Project status](STATUS.json) · [Development and verification log](docs/read/en/docs/PROGRESS.md) · [SDK coverage](docs/read/en/docs/SDK_COVERAGE_PLAN.md)
+The specification and SDK versions are managed independently. Check the supported format, operation, and verification scope before relying on a draft format or API. [Project status](STATUS.json) · [SDK coverage](docs/read/en/docs/SDK_COVERAGE_PLAN.md)
 
 ## Specification and developer resources
 

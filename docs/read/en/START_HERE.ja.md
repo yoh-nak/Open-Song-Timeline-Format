@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-This repository. `develop` Develop the 6.0 standard and SDK. Who to read for the first time[The standard text.](spec/6.0/SPECIFICATION.md)、[Imaging the SDK image.](../../guides/en/start.md)and[I used the development practice.](../../guides/en/build.md)、[The progress record.](docs/PROGRESS.md)Please open it. The following are the steps to implement the initial starter.
+This repository. `develop` Develop the 6.0 standard and SDK. Who to read for the first time[The standard text.](spec/6.0/SPECIFICATION.md)、[Imaging the SDK image.](../../guides/en/start.md)and[I used the development practice.](../../guides/en/build.md)、[SDK feature catalog](../../../sdk/features/README.md)Please open it. The following are the steps to implement the initial starter.
 
 <a id="1-zipを展開する"></a>
 ## 1 . Develop the ZIP.
@@ -60,7 +60,7 @@ At this stage, you don’t need to make a sound synthesis, DSP, or complete spec
 <a id="5-開発を再開するとき"></a>
 ## When to start the development again.
 
-[prompts/RESUME_CODEX.ja.txt](../../../prompts/RESUME_CODEX.ja.txt) I use it. Progress is `STATUS.json` and `docs/PROGRESS.md` I will leave it. Not just depend on the memory of the chat, and next time it starts again from the file and the real difference.
+[prompts/RESUME_CODEX.ja.txt](../../../prompts/RESUME_CODEX.ja.txt) contains the resume procedure. Update current SDK support in the [SDK feature catalog](../../../sdk/features/README.md) when support changes. Resume from the files and actual diffs as well as the chat context.
 
 <a id="6-規格とsdkの番号"></a>
 ## Standard and SDK number.

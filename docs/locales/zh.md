@@ -62,7 +62,7 @@ Open Song Timeline Format（OSTF）是一个开放标准，用来在 DAW 和音�
 - [6.0.0 规范正文](../read/zh/spec/6.0/SPECIFICATION.md) · [迁移与兼容（日语）](../read/zh/spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [架构](../read/zh/spec/6.0/ARCHITECTURE.md) · [设计决策](../read/zh/spec/6.0/DECISIONS.md)
 - [安装 SDK](../read/zh/sdk/README.md) · [API 索引](../read/zh/sdk/PUBLIC_API_INDEX.md) · [使用示例](../../examples/sdk/)
 - [使用 AI 助手开发 DAW 和工具（日语）](../read/zh/docs/AI_DEVELOPMENT_GUIDE.ja.md) · [OSTF Tools 草案（日语）](../read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
-- [继承的规范资料](../read/zh/docs/SCHEMA_AND_DOCUMENTATION.md) · [开发记录（日语）](../read/zh/docs/PROGRESS.md) · [开发计划（日语）](../read/zh/docs/DEVELOPMENT_PLAN.ja.md)
+- [继承的规范资料](../read/zh/docs/SCHEMA_AND_DOCUMENTATION.md) · [开发计划（日语）](../read/zh/docs/DEVELOPMENT_PLAN.ja.md)
 
 ## 许可证
 
