@@ -1,4 +1,13 @@
 {
+  "singingHeldSlideCrest": {
+    "branch": "develop",
+    "verifiedSource": "ac8700deb007ec2db1dfcd75766285c95396dbc8",
+    "scope": "examples/sdk/offline-singing/continuous.py --held-slide-crest, check_held_slide_crest.py, held-slide-crest.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. RMS peaks over louder endpoint 2.47-5.63 to 1.35-1.75 dB. Identical oscillator frequencies. Eight exact resumes. Previous four mi renders identical. Renderer-only a i u unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-held-slide-crest-example.zip SHA-256 848fe44a5379e8592b4136889ce1b0514bd0448d0c5be225ef1cbafeefa9ade8",
+    "next": "Review crest/e/compare.html and crest/o/compare.html blind and measure high vowel sustain."
+  },
   "singingHeldSlideLevel": {
     "branch": "develop",
     "verifiedSource": "4d3747c6d8bae203b1c94807eebbaaa568d78e52",

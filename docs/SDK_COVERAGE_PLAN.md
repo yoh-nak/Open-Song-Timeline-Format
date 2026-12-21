@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · ac8700deb · [Held vowel slide peaks](../examples/sdk/offline-singing/held-slide-crest.md#en) Windows CPython 3.12.14, two voices, 8 resumes and two vowels. Listening pending.
+
 2026-12-21 · 4d3747c6d · [Held vowel slide level](../examples/sdk/offline-singing/held-slide-level.md#en) Windows CPython 3.12.14, two voices, 4 resumes and lower reuse. Listening pending.
 
 2026-12-21 · 4c74b15bc · [Wide held vowel slides](../examples/sdk/offline-singing/wide-held-slide.md#en) Windows CPython 3.12.14, two voices, 4 resumes and lower reuse. Listening pending.
