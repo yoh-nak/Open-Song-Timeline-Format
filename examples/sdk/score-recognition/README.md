@@ -131,3 +131,33 @@ python ../../../sdk/score-recognition/review.py inspect study.pdf electronic-pdf
 The reference masks come from patterns() in check_header.py using Poppler 26.11.0. The test changes only the header of the CC0 study, leaving the four-beat body deliberately unchanged. At widths 1280 and 1920 it checks 3/4 with one sharp, 4/4 with one flat, 2/4 with a damaged mark, a missing lower digit and 4/3. The 1920 variants also supply the templates. These are regression checks, not independent accuracy measurements. Font substitution can change template bytes.
 
 The example engine staff-grid 0.3 samples 10 points per staff space on each axis, masks horizontal rules and compares binary ink by Dice similarity. A match needs 0.75 and a lead of 0.12. The weaker digit sets meter confidence. Zero or one dark sample in the key area yields "0" at 0.65, below the review threshold. Hosts must still inspect measure, voice, beam and repeat per bar. Confirming the nine original study decisions yields the same reviewed Core hash as above. The previous eight-issue replay injects its own header readings.
+
+## Eighth notes
+
+[Original CC0 study with a beamed pair](eighths.pdf) · [Recognition](rhythm.py) · [Review contract](../../../sdk/score-recognition/README.md#eighth-pairs-03) · [End-to-end check](check_rhythm.py)
+
+From this folder, using the Python libraries and Poppler versions above, run the following commands in a byte-preserving shell.
+
+~~~sh
+python -B check_rhythm.py
+python replay.py --eighth-pairs electronic-pdf eighths.pdf > pair.json
+python ../../../sdk/score-recognition/review.py --eighth-pairs inspect eighths.pdf electronic-pdf 2 pair.json
+~~~
+
+Use the eight decisions in run_case only for this study. The test checks the corrected review, approval and Core readback. The PDF overlays two stems, a beam and note material on the original study using variant(). The grayscale PNG is generated in memory. The measured boundaries are exclusive at the right.
+
+~~~text
+Tick           0           480       720       960             1440        1920
+Bar 1          | F#4       | F#4     | G4      | rest           | F#4       |
+Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
+~~~
+
+**日本語**　付属の2小節で、第2拍の連桁と2つの符頭・符幹を照合します。第1拍の♯は第2拍のファにも有効です。2音を別々に保存し、次の休符の位置を維持します。連桁の途切れや二重の連桁、符幹の欠損、2音目の臨時記号は確認が必要です。
+
+**English** · staff-grid 0.4 checks two noteheads, both stems and a horizontal beam on the study grid. The first sharp carries to the next F. Two attacks preserve the following rest. A broken or double beam, missing stem or suspected second accidental leaves the beat unread.
+
+**Español** · El sostenido inicial se aplica al siguiente fa. Las dos corcheas conservan el silencio posterior. Una barra rota o doble, una plica ausente o una alteración en la segunda nota requieren revisión.
+
+**简体中文** · 第一个升号对下一次出现的 F 仍然有效。两个八分音符分别保存，后面的休止位置保持不变。连桁断裂、双连桁、缺少符干或第二个音带临时记号时须复核。
+
+Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads, upward stems and fixed horizontal beam height. No general duration detection, slanted beams, real scan or DAW was tested. Default 0.2 review leaves a detected pair unread. The historical fixed readers are for their original fixtures only.

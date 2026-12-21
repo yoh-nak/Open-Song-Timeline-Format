@@ -39,7 +39,7 @@ Implemented means the named operation exists. Preview interfaces can change. Exp
 | Operation | Maturity | Boundary |
 |---|---|---|
 | [Core / OSTFP / Lite](../reference/README.md) | Implemented | Read, scoped edits and supported projections. Review losses before accepting. |
-| [Score recognition](../../examples/sdk/score-recognition/README.md#header-recognition) | Experimental | Windows Python CLI, three synthetic sources. Meter and key checks on one engraving. No physical scanner or DAW. |
+| [Score recognition](../../examples/sdk/score-recognition/README.md#eighth-notes) | Experimental | Windows Python CLI, study meter and key, one beamed eighth pair. PDF and synthetic PNG gave identical Core notes. No real scans or DAW. |
 | MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
 | Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
 | WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |

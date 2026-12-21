@@ -50,7 +50,7 @@ def validate(pdf, bars, result):
     return _validate_cells(bars, result)
 
 
-def _validate_cells(bars, result):
+def _validate_cells(bars, result, validate_choice=choice):
     for key in ("engine", "version"):
         require(type(result[key]) is str and re.fullmatch(r"[A-Za-z0-9._:-]{1,96}", result[key]), key)
     cells = result["cells"]
@@ -67,7 +67,7 @@ def _validate_cells(bars, result):
         options = cell["choices"]
         require(type(options) is list and len(options) <= 8, key + ".choices")
         for j, option in enumerate(options):
-            choice(option, key)
+            validate_choice(option, key)
             require(option not in options[:j], key + ".duplicate")
         if len(options) != 1:
             pending.append(key)
@@ -80,7 +80,7 @@ def _prepare(pdf, bars, result_bytes, corrections):
     return _convert(bars, result_bytes, result, pending, corrections)
 
 
-def _convert(bars, result_bytes, result, pending, corrections):
+def _convert(bars, result_bytes, result, pending, corrections, validate_choice=choice):
     cells = result["cells"]
     require(type(corrections) is dict and corrections.keys() <= {c["id"] for c in cells}, "corrections")
     notes, rows, state = [], [], {}
@@ -90,21 +90,28 @@ def _convert(bars, result_bytes, result, pending, corrections):
         key, options = cell["id"], cell["choices"]
         if key in corrections:
             event = corrections[key]
-            choice(event, key)
+            validate_choice(event, key)
         elif key in pending:
             # An unread beat may change accidental state for the rest of this bar.
             raise ValueError("unresolved " + key)
         else:
             event = options[0]
-        row = dict(id=key, event=event, startTick=i * 480, corrected=key in corrections)
-        if event["kind"] == "note":
-            step, octave = event["step"], event["octave"]
-            if event["accidental"] != "none":
-                state[step, octave] = ALTER[event["accidental"]]
-            pitch = 12 * (octave + 1) + (0, 2, 4, 5, 7, 9, 11)[STEPS.index(step)] + state.get((step, octave), 0)
-            row["pitch"] = pitch
-            notes.append(CoreNotePlacement(key, i * 480, (i + 1) * 480, pitch))
-        rows.append(row)
+        group = event["notes"] if event["kind"] == "eighthPair" else [event]
+        duration = 480 // len(group)
+        for index, event in enumerate(group):
+            start = i * 480 + index * duration
+            note_id = key if len(group) == 1 else f"{key}.{index+1}"
+            row = dict(id=note_id, event=event, startTick=start, corrected=key in corrections)
+            if event["kind"] == "note":
+                step, octave = event["step"], event["octave"]
+                if event["accidental"] != "none":
+                    state[step, octave] = ALTER[event["accidental"]]
+                pitch = 12 * (octave + 1) + (0, 2, 4, 5, 7, 9, 11)[STEPS.index(step)] + state.get((step, octave), 0)
+                row["pitch"] = pitch
+                notes.append(CoreNotePlacement(note_id, start, start + duration, pitch))
+            rows.append(row)
+            if len(group) == 2:
+                row.update(sourceId=key, durationTick=duration)
     # Core-only output avoids re-spelling flats or reconstructing printed rests.
     score = json.loads(stage_notation_melody(bars, notes).copy_bytes())
     del score["notation"]

@@ -39,7 +39,7 @@
 | 操作 | 成熟度 | 适用范围 |
 |---|---|---|
 | [Core / OSTFP / Lite](../reference/README.zh.md) | 已实现 | 读取、限定范围编辑及受支持的转换，采用前检查损失。 |
-| [乐谱识别](../../examples/sdk/score-recognition/README.md#header-recognition) | Experimental | Windows Python CLI 验证了三种合成输入。拍号与调号识别仅限示例版式。未测试实体扫描仪或 DAW。 |
+| [乐谱识别](../../examples/sdk/score-recognition/README.md#eighth-notes) | Experimental | Windows Python CLI 验证了示例拍号、调号和一组带连桁的八分音符。PDF 与模拟 PNG 的 Core 候选一致。未测试实体扫描仪或 DAW。 |
 | MusicXML | 已实现 | 为现有乐曲准备起始速度及反复信息。 |
 | Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
 | WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |

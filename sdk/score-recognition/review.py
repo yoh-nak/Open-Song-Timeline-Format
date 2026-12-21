@@ -1,4 +1,4 @@
-"""Source-tree recognition review 0.2. An engine proposes, a host approves."""
+"""Source-tree recognition review 0.2 and opt-in 0.3. An engine proposes, a host approves."""
 from hashlib import sha256
 import re
 import sys
@@ -7,17 +7,29 @@ import bridge
 from bridge import dump, fields, number, parse, read, require
 
 PROFILE = "ostf.score-recognition/0.2"
+PAIR_PROFILE = "ostf.score-recognition/0.3"
 SIGNATURES = {"electronic-pdf": b"%PDF-", "scan-pdf": b"%PDF-",
               "scan-png": b"\x89PNG\r\n\x1a\n"}
 HEADER = {"layout": "single-system", "meter": "4/4", "key": "0"}
 PER_BAR = {"measure": "complete", "voice": "single", "beam": "none", "repeat": "none"}
 
 
-def request(source, kind, bars):
+def rhythm_choice(value, path):
+    if type(value) is dict and value.get("kind") == "eighthPair":
+        fields(value, "kind notes", path)
+        require(type(value["notes"]) is list and len(value["notes"]) == 2, path)
+        for note in value["notes"]:
+            bridge.choice(note, path)
+            require(note["kind"] == "note", path)
+    else:
+        bridge.choice(value, path)
+
+
+def request(source, kind, bars, *, pairs=False):
     require(kind in SIGNATURES and type(source) is bytes and len(source) <= 16 << 20
             and source.startswith(SIGNATURES[kind]), "source type")
     require(type(bars) is int and 1 <= bars <= 16, "bars")
-    return dict(profile=PROFILE, sourceType=kind, sha256=sha256(source).hexdigest(),
+    return dict(profile=PAIR_PROFILE if pairs else PROFILE, sourceType=kind, sha256=sha256(source).hexdigest(),
                 page=1, bars=bars)
 
 
@@ -33,7 +45,9 @@ def review(req, raw, fixes=None):
     fields(result, "request engine version cells marks", "result")
     require(dump(result["request"]) == dump(req), "stale source")
     bars = req["bars"]
-    bridge._validate_cells(bars, result)
+    pairs = req["profile"] == PAIR_PROFILE
+    check = rhythm_choice if pairs else bridge.choice
+    bridge._validate_cells(bars, result, check)
     marks = result["marks"]
     expected = dict(structure(bars))
     require(type(marks) is dict and marks.keys() == expected.keys(), "structural coverage")
@@ -67,14 +81,15 @@ def review(req, raw, fixes=None):
             if supported:
                 require(type(value) is str and re.fullmatch(r"[A-Za-z0-9/+.:-]{1,48}", value), key)
             else:
-                bridge.choice(value, key)
+                check(value, key)
         elif not options:
             reason = "unread"
         elif len(options) > 1:
             reason = "ambiguous"
         elif item["confidence"] < .8:
             reason = "low-confidence"
-        if supported and value is not None and value != supported:
+        pair_beam = pairs and category == "beam" and value in ("pair-b1","pair-b2","pair-b3","pair-b4")
+        if supported and value is not None and value != supported and not pair_beam:
             reason = "unsupported"
         location = dict(id=key, category=category, page=item["page"], box=item["box"])
         items.append(dict(**location, choices=options, confidence=item["confidence"],
@@ -90,21 +105,35 @@ def review(req, raw, fixes=None):
         assess(key, marks[key], supported)
     for cell in result["cells"]:
         assess(cell["id"], cell)
+    if pairs:
+        by_id = {item["id"]:item for item in items}
+        for n in range(1, bars+1):
+            beam = by_id[f"m{n}.beam"]
+            beats = [by_id[f"m{n}b{i}"] for i in range(1,5)]
+            if beam["needsReview"] or any(b["needsReview"] for b in beats):
+                continue
+            found = [f"pair-b{i}" for i,b in enumerate(beats,1)
+                     if b["effective"]["kind"] == "eighthPair"]
+            expected_pairs = [] if beam["effective"] == "none" else [beam["effective"]]
+            if found != expected_pairs:
+                beam["needsReview"] = True
+                diagnostics.append(dict(id=beam["id"], page=1, box=beam["box"], category="beam",
+                                        code="beam.rhythm-conflict", blocking=True, supported=None))
     report = dict(request=req, engine=result["engine"], version=result["version"],
                   resultSha256=digest, items=items, diagnostics=diagnostics,
                   canStage=not diagnostics, candidate=None)
     data = None
     if not diagnostics:
         pending = [c["id"] for c in result["cells"] if len(c["choices"]) != 1]
-        summary, data = bridge._convert(bars, raw, result, pending, events)
+        summary, data = bridge._convert(bars, raw, result, pending, events, check)
         report["candidate"] = {k: summary[k] for k in ("rows", "candidateSha256", "bpmDefault", "omitted")}
     return report, data
 
 
-def main(op, path, kind, bars, *files):
+def main(op, path, kind, bars, *files, pairs=False):
     require(op in ("request", "inspect", "correct", "stage")
             and len(files) == ("request", "inspect", "correct", "stage").index(op), "arguments")
-    req = request(read(path, 16 << 20), kind, int(bars))
+    req = request(read(path, 16 << 20), kind, int(bars), pairs=pairs)
     if op == "request":
         print(dump(req))
         return
@@ -120,6 +149,8 @@ def main(op, path, kind, bars, *files):
 if __name__ == "__main__":
     try:
         require(len(sys.argv) >= 5, "operation source sourceType bars [result [fixes [approval]]]")
-        main(*sys.argv[1:])
+        use_pairs = sys.argv[1] == "--eighth-pairs"
+        require(not use_pairs or len(sys.argv) >= 6, "missing arguments")
+        main(*sys.argv[2 if use_pairs else 1:], pairs=use_pairs)
     except (ValueError, OSError, RecursionError) as exc:
         sys.exit(str(exc))

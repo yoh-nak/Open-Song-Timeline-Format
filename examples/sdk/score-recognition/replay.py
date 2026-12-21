@@ -9,13 +9,14 @@ from PIL import Image
 from staff import bridge, read_page
 import review
 from header_marks import detect
+from rhythm import read_pairs
 
 HERE = Path(__file__).resolve().parent
 SOURCES = {"electronic-pdf": "study.pdf", "scan-png": "study-scan.png", "scan-pdf": "scan.pdf"}
 
 
-def capture(source, kind):
-    req = review.request(source, kind, 2)
+def capture(source, kind, *, pairs=False):
+    req = review.request(source, kind, 2, pairs=pairs)
     if kind == "scan-png":
         image = Image.open(BytesIO(source))
         if image.width*image.height > 16_000_000 or image.format != "PNG" or image.n_frames != 1:
@@ -33,7 +34,7 @@ def capture(source, kind):
             return dict(page=1, box=[0,0,1,1], confidence=0, choices=[])
         cells = [dict(id=f"m{i//4+1}b{i%4+1}", **missing()) for i in range(8)]
         marks = {key:missing() for key,_ in review.structure(2)}
-        return dict(request=req, engine="staff-grid", version="0.3", cells=cells, marks=marks)
+        return dict(request=req, engine="staff-grid", version="0.4", cells=cells, marks=marks)
     width, height = layout["width"], layout["height"]
     left, mid, end = layout["barlines"]
     space = layout["space"]
@@ -54,7 +55,8 @@ def capture(source, kind):
         marks[f"m{bar}.voice"] = mark(a,b,[],0)
         marks[f"m{bar}.beam"] = mark(a,b,[],0,-1.5,1.5)
         marks[f"m{bar}.repeat"] = mark(b-space,b+space,[],0)
-    return dict(request=req, engine="staff-grid", version="0.3", cells=cells, marks=marks)
+    read_pairs(page, layout, cells, marks, pairs)
+    return dict(request=req, engine="staff-grid", version="0.4", cells=cells, marks=marks)
 
 
 def example(kind):
@@ -81,8 +83,11 @@ def example(kind):
 
 
 if __name__ == "__main__":
+    pairs = sys.argv[1:2] == ["--eighth-pairs"]
+    if pairs:
+        del sys.argv[1]
     if len(sys.argv) == 3:
-        result = capture(bridge.read(sys.argv[2],16 << 20),sys.argv[1])
+        result = capture(bridge.read(sys.argv[2],16 << 20),sys.argv[1],pairs=pairs)
         print(bridge.dump(result))
         sys.exit(0)
     directory = Path(sys.argv[1])

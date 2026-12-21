@@ -1,4 +1,19 @@
 {
+  "scoreEighthPairs": {
+    "branch": "develop",
+    "engine": "staff-grid 0.4",
+    "profile": "ostf.score-recognition/0.3",
+    "source": "examples/sdk/score-recognition/rhythm.py",
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_header.py",
+      "python -B examples/sdk/score-recognition/verify.py"
+    ],
+    "result": "Windows CLI, electronic PDF and synthetic PNG. F#4 480-720 and G4 720-960, one pair per bar. Broken, double, missing stem and second accidental blocked.",
+    "limits": "Study layout only, no real scan, SDK export or release.",
+    "next": "Check sloping beams on independent examples."
+  },
   "macTempoAudition": {
     "branch": "develop",
     "verifiedCommit": "3ccd14c09e3011a7cee46bc0de32dbcc80d692d9",

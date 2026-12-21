@@ -67,3 +67,17 @@ N starts at 1. These marks describe one system, a constant meter and key, and pe
 inspect and correct return the full items list with original choices, engine confidence, effective value, corrected and needsReview flags. For each blocking issue diagnostics gives id, category, code, page, box and supported value. IDs refer to the original source. The order is layout, meter, key, measure/voice/beam/repeat per bar, then written beats. Empty choices yield unread, alternatives ambiguous, and a single proposal below 0.8 low-confidence. A single unsupported value takes precedence even after editing. This threshold is a review policy for the preview profile, not a calibrated accuracy estimate.
 
 FIXES is {"resultSha256":"<raw RESULT SHA-256>","edits":{"meter":"4/4","m2.voice":"single"}}. Submit the complete cumulative edit set each time. A host may explicitly confirm a low-confidence value. Beat edits use the complete 0.1 event object. Never supply a supported token unless the source warrants it. An unresolved interpretation gives canStage=false and candidate=null even when the command succeeds. Otherwise candidate includes effective ticks, pitch, omissions and the proposed digest. Present the whole response for approval. stage checks that exact response again and writes only the Core bytes. Approval is local host consent, not a signature. The same output limitations as 0.1 apply.
+
+## Eighth pairs 0.3
+
+Opt in with `review.py --eighth-pairs` before each operation. The default remains 0.2. Regenerate the request, engine result, fixes and approval together. Version 0.3 uses profile `ostf.score-recognition/0.3` and the same clocks, source identity and validation rules. [Measured example](../../examples/sdk/score-recognition/README.md#eighth-notes).
+
+One quarter-beat cell can represent a single beamed pair. Use this same choice shape when correcting the entire beat.
+
+~~~json
+{"kind":"eighthPair","notes":[{"kind":"note","step":"F","octave":4,"accidental":"none"},{"kind":"note","step":"G","octave":4,"accidental":"none"}]}
+~~~
+
+Exactly two pitched events in written order share the beat box and confidence. The corresponding mN.beam value must be pair-b1, pair-b2, pair-b3 or pair-b4 for that beat. Use none if no pair occurs. At most one pair per bar. A mismatch or additional pair blocks staging with beam.rhythm-conflict once the affected beats and beam resolve. Fix both fields together when regrouping. Keep unread beats empty. No nested groups or rests inside the pair.
+
+For beat m1b2 the candidate rows have IDs m1b2.1 and m1b2.2, sourceId m1b2 and durationTick 240 at PPQ 480. Apply accidentals in order. The Core notes retain timing and pitch. Keep the review for beam engraving, written spelling and image provenance. No Notation or stable SDK export is added.
