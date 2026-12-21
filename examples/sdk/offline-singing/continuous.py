@@ -55,6 +55,27 @@ def coefficients(frequencies):
     return result
 
 
+def _mid_vowel_balance(source, pitch, duration):
+    """Estimate harmonic energy in the parallel vowel filters once per note."""
+    weight = (_ease((pitch-600.)/120.)*_ease((1600.-pitch)/160.)
+              *_ease((duration-.100*RATE)/(.080*RATE)))
+    if not weight:
+        return 0.
+    poles = coefficients(source)
+    energy = 0.
+    for k in range(1, 6):
+        angle = math.tau*pitch*k/RATE
+        z = complex(math.cos(angle), -math.sin(angle))
+        response = sum(w*g/(1-a*z+b*z*z)
+                       for w,(a,b,g) in zip((1.,.7,.4), poles))
+        energy += abs(response/k)**2
+    # Compensate only part of the predicted loss. Preserve dynamics and
+    # leave headroom for vibrato and differences from the ideal source.
+    target = -21. if source[1] > 1500 else -18.
+    db = .42*(target-10*math.log10(max(energy, 1e-12)))
+    return weight*max(-2., min(3., db))
+
+
 def _breath_onset(voice_id, event_id):
     """Stable aspiration texture, ±1 dB and a 72–84% voicing crossover."""
     key = json.dumps([voice_id, event_id], ensure_ascii=False, separators=(",", ":"))
@@ -4257,6 +4278,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                     *_ease((departure_hz-440)/30)*_ease((clearance-8)/27))
                     late_share += long_descent*(.65-late_share)*_ease(clearance/35)**2
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
+        mid_gain = 0.
+        if (caps.get("midVowelBalance") and symbol in ("e","o") and symbol in vowels
+                and curve is None and event.get("namespace") is None
+                and start == note["startFrame"] and stop == note["endFrame"]):
+            mid_gain = _mid_vowel_balance(source, 440*2**((note["midi"]-69)/12), stop-start)
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
         transition = vowel_ahead
@@ -6601,6 +6627,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Taper residual filter energy inside the gate, never into the rest.
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
             fade = min(1, (end+tail-1-frame)/tail)
+            if mid_gain and frame < stop:
+                window = _ease(min((frame-start)/(.045*RATE), (stop-1-frame)/(.055*RATE)))
+                sample *= 10**(mid_gain*window/20)
             if na_depth:
                 position = (frame-start)/(stop-start-1)
                 fade *= 10**(-na_depth*_ease((position-.06)/.22)*_ease((1-position)/.58)/20)
@@ -7812,6 +7841,8 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--mid-vowel-balance", action="store_true",
+                        help="balance sustained high /e/ and /o/ against the singer's harmonic response")
     parser.add_argument("--high-rest-n", action="store_true",
                         help="support high pre-note /n/ after a rest before /e/ or /o/")
     parser.add_argument("--rest-n-opening", action="store_true",
@@ -8789,6 +8820,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.mid_vowel_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelbalance/1",
+                    midVowelBalance=True)
     if args.high_rest_n:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highrestn/1",
                     highRestN=True)

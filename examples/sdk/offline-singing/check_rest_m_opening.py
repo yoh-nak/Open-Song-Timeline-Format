@@ -37,12 +37,18 @@ def check(folder,label,nasal="m",*,changed_frames=2160):
     assert x[:2*(at-changed_frames)]==y[:2*(at-changed_frames)]
     before,after=rise(x,at),rise(y,at)
     print(folder.parent.name,label,before,after,flush=True)
-    assert after<before-.05
+    if changed_frames:
+        assert after<before-.05
+    else:
+        # A vowel-only gain must preserve oscillator and filter state.
+        assert x!=y and previous(folder/"base",0)[2]==previous(folder/"revised",0)[2]
     for name in ("revised","long"):
         job,raw,states=previous(folder/name,0)
         a,b=[p["startFrame"] for p in job["phonemes"][3:]]
         assert b-a==3600 and not any(raw[2*(34800-origin):2*(a-origin)])
         cuts=(a-1,a,a+480,b-2160,b-1,b,b+2400)
+        if not changed_frames:
+            cuts+=(b+9600,job["phonemes"][-1]["endFrame"])
         for start,stop in zip(cuts,cuts[1:]):
             part=plan(job,states,start,stop)
             out=continuous.render(part,part["capabilities"],continuous.PROFILES[label])
