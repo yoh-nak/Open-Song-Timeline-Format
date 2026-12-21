@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 4c9565a38 · [Mixed-language vowel balance](../examples/sdk/offline-singing/open-mid-balance.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
 2026-12-21 · 784dee1d3 · [Stepped vowel balance](../examples/sdk/offline-singing/mid-vowel-step.md#en) Windows CPython 3.12.14, two voices, 76 excerpts and two vowels. Listening pending.
 
 2026-12-21 · 0750b31bb · [Curved vowel balance](../examples/sdk/offline-singing/mid-vowel-curve.md#en) Windows CPython 3.12.14, two voices, 64 excerpts and two vowels. Listening pending.

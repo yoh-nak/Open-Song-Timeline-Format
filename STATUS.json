@@ -1,4 +1,13 @@
 {
+  "singingMixedOpenMid": {
+    "branch": "develop",
+    "verifiedSource": "4c9565a387eada7abc0918e2a4e53b90045361d0",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-mid-balance, check_mixed_open_mid.py, open-mid-balance.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. Native French epsilon 20 ms RMS range 16.68 to 10.13 and 6.40 to 4.46 dB. Compact strict rejection and four explicit approximations, fresh mix exact with lower stem reuse. Last oscillator matched +400 cent step timing.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-mid-balance-example.zip SHA-256 70f753e2645496bd055ddce8278b887001e6b9e40454a8d56b3f03439d425895",
+    "next": "Review mixed-test/comparison/compare.html blind and check rising and falling high open vowels."
+  },
   "singingMidVowelStep": {
     "branch": "develop",
     "verifiedSource": "784dee1d3f361e2305a61d2b07ebb788e51745c3",
