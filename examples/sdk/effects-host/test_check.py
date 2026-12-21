@@ -14,6 +14,19 @@ from check import check_ping_both, check_ping_returns, check_ping_mix, check_pin
 
 
 class TraceTest(unittest.TestCase):
+    def test_ping_both_seek(self):
+        rows = read_trace(Path(__file__).with_name("ping-both-seek.csv"))
+        self.assertEqual(check_ping_both(rows, seek=True), 36)
+        with self.assertRaises(ValueError):
+            check_ping_both(rows[:-1], seek=True)
+        for i, key, value in ((1, "wet", ".5"), (5, "left", "0"), (8, "replayed", "0"),
+                              (9, "feedback", ".75"), (16, "from", "0"), (17, "frames", "257"),
+                              (24, "right", "0"), (28, "last_left", "nan"), (35, "meter_end", "0")):
+            bad = rows.copy()
+            bad[i] = dict(rows[i], **{key: value})
+            with self.subTest(i=i, key=key), self.assertRaises(ValueError):
+                check_ping_both(bad, seek=True)
+
     def test_ping_both(self):
         rows = read_trace(Path(__file__).with_name("ping-both.csv"))
         self.assertEqual(check_ping_both(rows), 72)

@@ -286,18 +286,32 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
-def check_ping_both(rows):
+def check_ping_both(rows, seek=False):
     """Sum past sends with their feedback products and today's output mix."""
-    if len(rows) != 72:
+    count = 18 if seek else 36
+    if len(rows) != 2*count:
         raise ValueError("Incomplete simultaneous automation trace")
     for i, row in enumerate(rows):
-        hz = (44100, 48000)[i//36]
+        hz = (44100, 48000)[i//count]
         lag = (hz+4)//8
         down, reveal, drop, back = hz-64, hz+2*lag-64, 2*hz+lag-64, 3*hz-64
-        starts = (down, hz+lag, reveal, drop, drop+32, back)
-        at = starts[i//6%6]+(-1, 0, 31, 32, 63, 64)[i%6]
-        if (int(row["hz"]), int(row["at"])) != (hz, at):
-            raise ValueError("Wrong simultaneous automation position")
+        if seek:
+            targets = (down, down+31, hz, hz+lag, reveal+31, hz+2*lag, hz+3*lag,
+                       drop+31, drop+32, drop+48, drop+63, drop+64, back+31, 3*hz,
+                       hz+2*lag, 0, 257, 5*hz-1)
+            index = i % count
+            at = targets[index]
+            start = targets[index-1]+257 if index else 0
+            replayed = at if at < start else at-start
+            end = min(at+257, 5*hz)
+            fields = ("hz", "from", "target", "replayed", "frames", "meter_end")
+            if tuple(int(row[k]) for k in fields) != (hz, start, at, replayed, end-at, end):
+                raise ValueError(f"Wrong seek interval at row {i+1}")
+        else:
+            starts = (down, hz+lag, reveal, drop, drop+32, back)
+            at = starts[i//6%6]+(-1, 0, 31, 32, 63, 64)[i%6]
+            if (int(row["hz"]), int(row["at"])) != (hz, at):
+                raise ValueError("Wrong simultaneous automation position")
 
         def controls(t):
             def ramp(start):
@@ -320,8 +334,9 @@ def check_ping_both(rows):
                     product *= controls(onset)[1]
             return levels
 
-        keys = ("wet", "feedback", "left", "right", "next_left", "next_right")
-        for key, value in zip(keys, (*controls(at), *stereo(at), *stereo(at+lag))):
+        pair = ("last_left", "last_right") if seek else ("next_left", "next_right")
+        keys = ("wet", "feedback", "left", "right", *pair)
+        for key, value in zip(keys, (*controls(at), *stereo(at), *stereo(end-1 if seek else at+lag))):
             if not math.isclose(float(row[key]), value, rel_tol=0, abs_tol=5e-8):
                 raise ValueError(f"Wrong {key} at row {i+1}")
     return len(rows)
@@ -519,6 +534,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-both-seek":
+        print(check_ping_both(read_trace(sys.argv[2]), seek=True), "combined seeks verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-both":
         print(check_ping_both(read_trace(sys.argv[2])), "combined positions and returns verified")
         sys.exit(0)

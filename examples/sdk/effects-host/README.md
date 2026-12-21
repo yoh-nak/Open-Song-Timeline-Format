@@ -51,6 +51,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 --both の automated.wav では、1秒の右の音に注目してください。Wetを0%に下げながらフィードバックを75%に上げます。1.125秒の反復音は聞こえませんが、内部では減衰が続き、Wetが100%に戻る1.25秒で右に、1.375秒で左に反復音が現れます。次はフィードバックを0%へ下げ、その32フレーム後からWetを25%へ下げます。3秒で両方とも50%に戻ります。各変更は64フレームの直線補間です。Wetは0～100%、フィードバックは0%以上100%未満の有限値に限ります。--ping-both は試聴音と別の検査信号で各設定と次の反復を検算します。出力リミッターなしのオフライン例です。
 
+停止中のシークを --ping-both-seek で再現します。5秒の入力と両方のイベント列を保持し、前進時は現在位置から、巻き戻し時はディレイ、両ランプ、メーターをリセットして先頭から、移動先の直前まで出力せずに処理します。移動先を含む最大257フレームの左右波形とメーター履歴を連続再生と照合します。巻き戻しの負荷は移動先までの長さに比例します。実DAWの処理期限は未検証です。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -97,6 +99,8 @@ Compare carry.wav from --redirect and --automation at 1.125 s. From pass two the
 Compare fixed.wav and automated.wav from --returns. Both keep Dry/Wet at 50%. The fixed version uses 50% feedback. In the automated version the 1 s note echoes once. The 2 s note retains 75% amplitude per repeat. Around 3.5 s the amount drops to 25%, shortening later echoes. Each ramp takes 64 frames. Zero feedback still plays the current return. Only finite values in [0, 1) are accepted. Invalid blocks fail before processing. No output limiter.
 
 In automated.wav from --both, follow the right note at 1 s. Wet falls to 0% as feedback rises to 75%. The 1.125 s return is silent but continues to decay internally. With Wet back at 100%, echoes appear on the right at 1.25 s and left at 1.375 s. Feedback then falls to zero and Wet starts moving to 25% 32 frames later. Both reach 50% at 3 s. Ramps are linear over 64 frames. Finite Wet values include both endpoints of [0, 1]. Feedback excludes 1. --ping-both checks controls and subsequent echoes on a separate test signal. Offline example without limiting.
+
+Run --ping-both-seek with transport stopped. Keep five seconds of PCM and both event lists. Advance silently from the cursor or, for a backward seek, reset the delay, both ramps and meter and replay from zero. Stop before the target. Compare up to 257 stereo frames starting there and meter history with uninterrupted playback. Backward work grows with target time. DAW deadlines are untested.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -145,6 +149,8 @@ Compare fixed.wav y automated.wav de --returns con Dry/Wet al 50 %. La versión 
 
 En automated.wav de --both, siga la nota derecha de 1 s. Wet baja al 0 % y la realimentación sube al 75 %. El eco de 1,125 s se oculta pero sigue decayendo. Con Wet al 100 % vuelve por la derecha a 1,25 s y por la izquierda a 1,375 s. La realimentación baja a cero y 32 cuadros después Wet comienza a bajar al 25 %. Ambos alcanzan el 50 % a los 3 s. Las rampas lineales duran 64 cuadros. Wet admite valores finitos en [0, 1], la realimentación en [0, 1). --ping-both usa otra señal para comprobar los controles y los ecos siguientes. Ejemplo sin conexión ni limitador.
 
+Con el transporte detenido, --ping-both-seek conserva cinco segundos de PCM y ambas listas de eventos. Avanza sin emitir audio desde el cursor. Al retroceder reinicia el retardo, ambas rampas y el medidor y procesa desde cero hasta justo antes del destino. Compara hasta 257 cuadros estéreo desde el destino y el historial del medidor con la reproducción continua. El coste al retroceder crece con la posición de destino. Sin pruebas de plazos en un DAW.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -191,6 +197,17 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 比较 --returns 生成的 fixed.wav 和 automated.wav，两者的 Dry/Wet 均为 50%。固定版反馈为 50%。自动版第 1 秒的音只返回一次，第 2 秒的音每次保留前一次振幅的 75%。约 3.5 秒时降至 25%，后续回声衰减加快。每次渐变持续 64 帧。反馈为零时仍能听到当前回声。仅接受 [0, 1) 内的有限值，处理前拒绝含非法值的整块。无输出限幅器。
 
 试听 --both 的 automated.wav，注意第 1 秒的右声道音符。Wet 降至 0%，反馈升至 75%。1.125 秒的回声听不见，但内部仍在衰减。Wet 恢复至 100% 后，1.25 秒从右侧、1.375 秒从左侧返回。随后反馈降至零，32 帧后 Wet 开始降至 25%。第 3 秒两者均回到 50%。线性渐变持续 64 帧。Wet 接受 [0, 1] 内有限值，反馈接受 [0, 1) 内有限值。--ping-both 另用测试信号核对参数及后续回声。仅离线示例，无输出限幅器。
+
+停止播放后运行 --ping-both-seek，保留五秒 PCM 和两组事件。前进时从当前位置静默处理，后退时重置延迟、两条渐变曲线和电平表，从零开始处理到目标帧之前。将从目标帧开始的最多 257 帧立体声及电平表历史与连续播放比较。后退的计算量随目标位置增加。未验证实际 DAW 的处理时限。
+
+[ping-both-seek.csv](ping-both-seek.csv) · 18 × 2 · 44.1/48 kHz
+
+| 48 kHz · from → target | replayed | Wet | feedback | L | R | meter end |
+|---|---:|---:|---:|---:|---:|---:|
+| 48257 → 54000 | 5743 | 0 | 0.75 | 0 | 0 | 54257 |
+| 60224 → 60000 | 60000 | 1 | 0.75 | 0.375 | 0 | 60257 |
+| 60257 → 66000 | 5743 | 1 | 0.75 | 0 | 0.28125 | 66257 |
+| 144257 → 60000 | 60000 | 1 | 0.75 | 0.375 | 0 | 60257 |
 
 [ping-both.csv](ping-both.csv) · 44.1/48 kHz · 72 checks + 72 delayed returns
 
@@ -433,5 +450,8 @@ python -B listen.py ./host.exe returns-listen --returns
 python -B check.py --ping-both new-ping-both.csv
 python -B check.py --ping-both ping-both.csv
 python -B listen.py ./host.exe both-listen --both
+./host.exe --ping-both-seek > new-ping-both-seek.csv
+python -B check.py --ping-both-seek new-ping-both-seek.csv
+python -B check.py --ping-both-seek ping-both-seek.csv
 python -B test_check.py
 ```

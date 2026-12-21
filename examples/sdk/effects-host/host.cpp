@@ -877,7 +877,63 @@ struct ControlLane {
     }
 };
 
-std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode) {
+// Stopped transport only. Retain the source and both event lists across seeks.
+void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector<float>& expected,
+                   ControlLane& balance,ControlLane& feedback) {
+    const unsigned lag=(hz+4)/8, length=5*hz;
+    const unsigned down=hz-64, reveal=hz+2*lag-64, drop=2*hz+lag-64, back=3*hz-64;
+    FeedbackDelay delay;
+    REQUIRE(delay.prepare(hz,lag));
+    LoudnessMeter meter,oracle;
+    unsigned pos=0,k=0;
+    auto reset=[&] {
+        delay.reset();
+        REQUIRE(balance.gain.reset(.5f) && feedback.gain.reset(.5f));
+        REQUIRE(meter.reset(hz,2,length));
+        pos=k=0;
+    };
+    reset();
+    auto process=[&](float* block,unsigned n) {
+        std::copy_n(input.data()+2*pos,2*n,block);
+        REQUIRE(delay.process<true>(block,n,balance.render(pos,n),feedback.render(pos,n)));
+        REQUIRE(std::equal(block,block+2*n,expected.data()+2*pos));
+        REQUIRE(meter.push(block,n));
+        pos+=n;
+    };
+    auto seek=[&](unsigned target) {
+        if (target>=length) return false;
+        if (target<pos) reset();
+        constexpr unsigned widths[]{1,7,64,127,257,512,1025};
+        float scratch[2050];
+        while (pos<target) process(scratch,std::min(target-pos,widths[k++%7]));
+        return true;
+    };
+    for (unsigned target:{down,down+31,hz,hz+lag,reveal+31,hz+2*lag,hz+3*lag,
+                          drop+31,drop+32,drop+48,drop+63,drop+64,back+31,3*hz,
+                          hz+2*lag,0u,257u,length-1}) {
+        const unsigned from=pos, n=std::min(257u,length-target);
+        REQUIRE(!seek(length) && pos==from);
+        REQUIRE(seek(target) && pos==target);
+        // Oracle always consumes the uninterrupted prefix in one call.
+        REQUIRE(oracle.reset(hz,2,length));
+        if (target) {
+            REQUIRE(oracle.push(expected.data(),target));
+            REQUIRE(same_reading(meter.read_live().value(),oracle.read_live().value()));
+        }
+        float resumed[514];
+        process(resumed,n);
+        REQUIRE(oracle.push(expected.data()+2*target,n));
+        const auto reading=meter.read_live().value();
+        REQUIRE(same_reading(reading,oracle.read_live().value()));
+        REQUIRE(same_reading(meter.read().value(),oracle.read().value()));
+        REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
+        std::printf("%u,%u,%u,%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%u\n",hz,from,target,
+                    target<from ? target : target-from,n,balance.values[0],feedback.values[0],
+                    resumed[0],resumed[1],resumed[2*n-2],resumed[2*n-1],reading.frames);
+    }
+}
+
+std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode,bool seek=false) {
     const unsigned lag=(hz+4)/8, length=5*hz;
     REQUIRE(input.size()==2*length);
     ControlLane balance,feedback;
@@ -922,6 +978,7 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
         REQUIRE(output==expected && same_reading(meter.read().value(),oracle.read().value()));
         REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
     }
+    if (seek) seek_controls(hz,input,output,balance,feedback);
     if (report && mode==Automation::both) {
         for (unsigned start:{down,hz+lag,reveal,drop,drop+32,back}) {
             for (unsigned i:{start-1,start,start+31,start+32,start+63,start+64}) {
@@ -948,12 +1005,12 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
     return output;
 }
 
-void check_both(unsigned hz) {
+void check_both(unsigned hz,bool seek=false) {
     const unsigned lag=(hz+4)/8;
     std::vector<float> input(10*hz);
     input[2*hz]=.5f;
     for (unsigned i=2*hz-64;i<3*hz;++i) input[2*i+1]=-.25f;
-    const auto out=control_replay(hz,input,true,Automation::both);
+    const auto out=control_replay(hz,input,!seek,Automation::both,seek);
     REQUIRE(out[2*hz]==.5f && out[2*(hz+lag)+1]==0.f);
     REQUIRE(out[2*(hz+2*lag)]==.375f && out[2*(hz+3*lag)+1]==.28125f);
     FeedbackDelay delay;
@@ -1240,6 +1297,12 @@ int main(int argc,char** argv) try {
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
     if (std::string_view(argv[1])=="--listen-both") { listen(true,Automation::both); return 0; }
+    if (std::string_view(argv[1])=="--ping-both-seek") {
+        std::puts("hz,from,target,replayed,frames,wet,feedback,left,right,last_left,last_right,meter_end");
+        check_both(44100,true);
+        check_both(48000,true);
+        return 0;
+    }
     if (std::string_view(argv[1])=="--ping-both") {
         std::puts("hz,at,wet,feedback,left,right,next_left,next_right");
         check_both(44100);
