@@ -54,7 +54,22 @@ bool isolatedPair(IPluginFactory& factory, const TUID cid, Vst::IComponent& lead
     return backing->terminate() == kResultOk && !error;
 }
 
-bool probe(IPluginFactory& factory, bool instrument) {
+bool midiSession(Vst::IComponent& component, const std::string& description) {
+    std::cout << description << std::endl;
+    std::string wire, reply;
+    while (std::getline(std::cin, wire)) {
+        if (wire == "quit") return true;
+        if (wire.size() > draft::max_description_bytes ||
+            draft::readToolProposal(component, wire, reply) != kResultOk) {
+            std::cout << "declined" << std::endl;
+        } else {
+            std::cout << reply << std::endl;
+        }
+    }
+    return false;
+}
+
+bool probe(IPluginFactory& factory, bool instrument, bool midi) {
     const auto count = factory.countClasses();
     if (count != (instrument ? 1 : 2)) return false;
     int tools = 0, gains = 0;
@@ -72,6 +87,10 @@ bool probe(IPluginFactory& factory, bool instrument) {
         const auto result = draft::readToolDescription(*c, description, &stage);
         bool ok = false;
         if (result == kResultOk && !instrument) {
+            if (midi) {
+                const bool served = midiSession(*c, description);
+                return c->terminate() == kResultOk && served;
+            }
             ++tools;
             const auto request = R"({"revision":1,"operation":"example.org/quantize-clip-v1","target":"clip-selection","input":{"clipId":"clip1","startTick":121}})";
             ok = description.find("example.org/quantize-clip-v1") != std::string::npos &&
@@ -87,7 +106,7 @@ bool probe(IPluginFactory& factory, bool instrument) {
                      notes && notes->getNoteExpressionValueByString(0, 0, Vst::kTuningTypeID, u"-12.5", value) == kResultOk &&
                      std::abs(value - (.5 - 12.5 / 240)) < 1e-12 &&
                      notes->getNoteExpressionValueByString(0, 0, Vst::kTuningTypeID, u"12x", value) == kInvalidArgument;
-            } else {
+            } else if (!midi) {
                 ++gains;
                 if (!isolatedPair(factory, info.cid, *c)) {
                     c->terminate();
@@ -117,7 +136,8 @@ int main(int argc, char** argv) {
     const bool instrument = argc == 3 && std::strcmp(argv[2], "--instrument") == 0;
     const bool parameterSession = argc == 4 && std::strcmp(argv[2], "--fixture") == 0 &&
                                   std::strcmp(argv[3], "--parameter-session") == 0;
-    if (argc != 2 && !instrument && !parameterSession) return 1;
+    const bool midi = argc == 3 && std::strcmp(argv[2], "--midi-session") == 0;
+    if (argc != 2 && !instrument && !parameterSession && !midi) return 1;
     auto url = CFURLCreateFromFileSystemRepresentation(nullptr, reinterpret_cast<const UInt8*>(argv[1]),
                                                       std::strlen(argv[1]), true);
     if (!url) return 2;
@@ -132,7 +152,7 @@ int main(int argc, char** argv) {
         auto get = reinterpret_cast<Factory>(CFBundleGetFunctionPointerForName(bundle, CFSTR("GetPluginFactory")));
         if (enter && leave && get && enter(bundle)) {
             if (auto factory = get()) {
-                ok = probe(*factory, instrument);
+                ok = probe(*factory, instrument, midi);
                 factory->release();
             }
             ok = leave() && ok;

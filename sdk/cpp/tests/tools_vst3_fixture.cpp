@@ -13,6 +13,9 @@
 
 using namespace Steinberg;
 namespace draft = ostf::tools::vst3_draft;
+#ifdef OSTF_MIDI_FIXTURE
+tresult midiProposal(std::string_view body, char* buffer, uint32 capacity, uint32* size);
+#endif
 namespace {
 
 constexpr TUID toolId = INLINE_UID(0x5db12f1b, 0x37c44ee1, 0xa660e331, 0x8c0d79a7);
@@ -35,6 +38,10 @@ constexpr char description[] =
     R"(,{"operation":"edit-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-edit"]})"
     R"(,{"operation":"insert-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-insert"]})"
     R"(,{"operation":"remove-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-remove"]})"
+#endif
+#ifdef OSTF_MIDI_FIXTURE
+    R"(,{"operation":"example.org/audition-midi-v1","target":"track-tick-range","requiredHostFeatures":["audition-start","audition-stop","track-instrument-output"]})"
+    R"(,{"operation":"example.org/add-adopt-midi-take-v1","target":"track-tick-range","requiredHostFeatures":["midi-take-add","comp-select","edit-transaction","undo"]})"
 #endif
     "]}";
 
@@ -147,6 +154,8 @@ public:
             return readProjectSync(buffer, capacity, size);
         }
         return editing_profile_fixture::propose(body, buffer, capacity, size);
+#elif defined(OSTF_MIDI_FIXTURE)
+        return midiProposal(body, buffer, capacity, size);
 #else
         return kResultFalse;
 #endif

@@ -8,6 +8,7 @@ on:
       - 'sdk/cpp/include/ostf/tools_vst3_draft.hpp'
       - 'sdk/portable-dsp/**'
       - 'examples/sdk/tools-editing/check_mac_checkpoints.py'
+      - 'examples/sdk/tool-session/**'
   workflow_dispatch:
 
 permissions:
@@ -60,11 +61,18 @@ jobs:
         run: |
           python3 examples/sdk/tools-editing/check_mac_checkpoints.py \
             "$RUNNER_TEMP/mac-plugins/test" "$RUNNER_TEMP/mac-checkpoints" "$GITHUB_SHA"
+      - name: Negotiate MIDI audition and take adoption on the loaded VST3 instance
+        env:
+          PYTHONPATH: sdk/python/src
+        run: python3 examples/sdk/tool-session/vst3_consumer.py "$RUNNER_TEMP/mac-plugins/test"
       - name: Exercise Intel slices when translation is available
+        env:
+          PYTHONPATH: sdk/python/src
         run: |
           if arch -x86_64 /usr/bin/true; then
             python3 sdk/cpp/tests/macos/verify.py "$RUNNER_TEMP/mac-plugins/test/plugins" \
               "$RUNNER_TEMP/mac-plugins/test/ostf_mac_host" "$RUNNER_TEMP/mac-plugins/test/clap/portable_dsp_clap_test" --intel
+            python3 examples/sdk/tool-session/vst3_consumer.py "$RUNNER_TEMP/mac-plugins/test" --intel
           else
             echo "::notice::Intel slices verified by lipo only. No Rosetta available."
           fi

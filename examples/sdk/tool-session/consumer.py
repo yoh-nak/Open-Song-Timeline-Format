@@ -219,12 +219,15 @@ class Acceptance(unittest.TestCase):
 
     def test_discovery_without_execution(self):
         descriptor = json.loads(self.tool.describe())
+        # A native class may also offer unrelated operations.
+        descriptor["operations"] = [row for row in descriptor["operations"]
+                                    if row["operation"] in (LISTEN, EDIT)]
         self.tool.describe = lambda: json.dumps(descriptor).encode()
         self.assertEqual(len(self.session.discover()["operations"]), 2)
         descriptor["revisions"] = [2]
         self.assertFalse(self.session.available(TRACK))
         descriptor["revisions"] = [1]
-        row = descriptor["operations"][0]
+        row = next(row for row in descriptor["operations"] if row["operation"] == LISTEN)
         row["target"] = "another-target"
         self.assertFalse(self.session.available(TRACK))
         row["target"] = "track-tick-range"
