@@ -17,7 +17,9 @@
     ],
     "cleanup": "1025 ignored build cache pyc files with corresponding source, 24676744 bytes removed",
     "limits": "Windows x64 CPython 3.12.14. Single part and voice per edit. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.14.0-rc.1"
+    "verifiedCommit": "767560992002da1a54b828b1923fc9a4eca48e16",
+    "receipt": "docs/releases/receipts/multi-rests-v0.14.0-rc.1.json",
+    "next": "Await separate approval before publication"
   },
   "onsetShift": {
     "branch": "develop",
