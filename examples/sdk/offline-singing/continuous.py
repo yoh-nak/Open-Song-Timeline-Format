@@ -924,6 +924,29 @@ def _tap_opening(audio, edge, duration, tap_frames, *, short=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
 
 
+def _settle_tap_fall(audio, edge, duration, strength):
+    """Trim only a measured onset excess on a sustained vowel after a fall."""
+    ms = RATE//1000
+    if duration <= 90*ms or not strength:
+        return
+    def power(offset, width):
+        values = struct.unpack_from(f"<{width*ms}h", audio, 2*(edge+offset*ms))
+        return sum(x*x for x in values)/len(values)
+    body = power(50, 40)
+    onset = power(0, 20)
+    if body < 100**2 or onset <= body:
+        return
+    excess = 10*math.log10(onset/body)-.2
+    if excess <= 0:
+        return
+    depth = min(1.2, excess)*strength*_ease((duration-90*ms)/(30*ms))
+    for i in range(64*ms):
+        at = 2*(edge+i)
+        value, = struct.unpack_from("<h", audio, at)
+        weight = _ease(i/(4*ms))*_ease((64*ms-1-i)/(48*ms))
+        struct.pack_into("<h", audio, at, round(value*10**(-depth*weight/20)))
+
+
 def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
     """Tame a voiced release only when it exceeds both vowel onset and body."""
     ms = RATE//1000
@@ -3485,6 +3508,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    tap_fall = state_format.endswith("+tap-fall/1")
+    state_format = state_format.removesuffix("+tap-fall/1")
     tap_opening = state_format.endswith("+tap-opening/1")
     state_format = state_format.removesuffix("+tap-opening/1")
     nasal_link = state_format.endswith("+nasal-link/1")
@@ -3707,6 +3732,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         codec = struct.Struct(codec.format + "H")
         initial += struct.pack("<H", ENTRY_AIR)
         reset += bytes(2)
+    if tap_fall:
+        fall_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if tap_opening:
         tap_length_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "H")
@@ -7047,6 +7078,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and following.get("namespace") is None and stop == following["startFrame"]
                     and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]):
                 history[tap_length_index] = min(stop-start, RATE)
+        if tap_fall:
+            if symbol in vowels and event.get("namespace") is None:
+                _settle_tap_fall(audio, start-origin, stop-start, history[fall_index]/255.)
+            history[fall_index] = 0
+            if (tap_from and target and approach and event.get("namespace") is None
+                    and following.get("namespace") is None and stop == following["startFrame"]
+                    and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]):
+                history[fall_index] = round(255*_ease((history[-1]-900.)/300.))
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -7477,6 +7516,8 @@ if __name__ == "__main__":
                         help="balance isolated tap lead-ins and releases against the incoming vowel")
     parser.add_argument("--tap-release", action="store_true",
                         help="ease out of a voiced tap into the adjacent vowel")
+    parser.add_argument("--tap-fall", action="store_true",
+                        help="balance a sustained vowel after a descending tap slide")
     parser.add_argument("--wide-tap-slide", action="store_true",
                         help="allow voiced tap slides through 1800 cents including bends")
     parser.add_argument("--full-tap-slide", action="store_true",
@@ -7960,6 +8001,8 @@ if __name__ == "__main__":
         parser.error("--tap-entry requires --tap-release")
     if args.tap_release and not args.tap_smooth:
         parser.error("--tap-release requires --tap-smooth")
+    if args.tap_fall and not args.wide_tap_slide:
+        parser.error("--tap-fall requires --wide-tap-slide")
     if args.wide_tap_slide and not args.full_tap_slide:
         parser.error("--wide-tap-slide requires --full-tap-slide")
     if args.full_tap_slide and not args.tap_curve:
@@ -9285,6 +9328,11 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-fulltapslide/1",fullTapSlide=True)
     if args.wide_tap_slide:
         caps = dict(caps,engineId=caps["engineId"]+"-widetapslide/1",wideTapSlide=True)
+    if args.tap_fall:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-tapfall/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-fall/1"),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*120//1000))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
