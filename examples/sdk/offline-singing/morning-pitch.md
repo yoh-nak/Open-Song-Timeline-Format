@@ -30,11 +30,15 @@ gate vs midpoint     36.15 →  12.89 (20)    17.02 →   8.52 (10)
 
 ## ja
 
+[移行時間](morning-timing.md#ja)
+
 [フレーズの抑揚](morning-arc.md#ja)を両方に適用。新しい出力先を使う。連続する母音の1〜4半音の移行を、境界の前後40〜40.625 msに分ける。元のスコアを保存し、既存のカーブがあるノート、休符、子音は対象外。最初の上昇は0.450秒と10.785秒付近。
 
 境界の前後15 msの変化幅は全34か所で減少。境界そのものは旧音声の下降4か所で自己相関のピークが不確かで除外。比較可能な30か所のうち8か所は中間音程との差が増加した。前後60 msの指定音程との差は最大0.105セント。両配役で部分と全体のPCMが一致。手入力の日本語IPA、compact の /ɯ/ → /u/ 代替を含む共通コード例。自然さ、明瞭さ、日本語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Glide timing](morning-timing.md#en)
 
 Use [phrase dynamics](morning-arc.md#en) on both takes and fresh directories. Spread 1–4 semitone moves between adjacent vowels across 40–40.625 ms on each side. Keep the original score and skip notes with existing curves, rests and consonants. Listen near 0.450 and 10.785 s.
 
@@ -42,11 +46,15 @@ All 34 changes across ±15 ms narrowed. Four baseline falling gates had uncertai
 
 ## es
 
+[Duración del enlace](morning-timing.md#es)
+
 Use [dinámica de frase](morning-arc.md#es) en ambas tomas y carpetas nuevas. Se reparten cambios de 1–4 semitonos entre vocales contiguas en 40–40,625 ms por lado. Se guarda el original y se omiten notas con curvas, silencios y consonantes. Escuche cerca de 0,450 y 10,785 s.
 
 Disminuyeron los 34 cambios entre ±15 ms. Se excluyeron cuatro descensos originales con picos inciertos solo al comparar el punto medio. Ocho de 30 se alejaron del punto medio. Desviación máxima a ±60 ms de 0,105 cents. Ambas síntesis parciales coincidieron con las completas. Código común con IPA japonés manual y sustitución de /ɯ/ por /u/ en compact. Sin evaluar naturalidad, inteligibilidad, japonés general, DAW ni tiempo real.
 
 ## zh
+
+[过渡时长](morning-timing.md#zh)
 
 两段均应用[乐句力度](morning-arc.md#zh)，请使用新目录。连续元音间的 1–4 个半音变化分布在交界两侧各 40–40.625 ms 内。保留原始曲目，跳过已有曲线的音符、休止和辅音。可试听 0.450 和 10.785 秒附近。
 

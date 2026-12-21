@@ -7,7 +7,7 @@ from blue_morning import render as synthesize
 from morning_arc import encode, previous_by_voice, render, rms, save, song
 
 
-def glide():
+def glide(*, timing=None):
     # The example's two tempi have integral ticks for quarter-ramps near 40 ms.
     data = json.loads(song())
     tempos = data["timeline"]["tempoChanges"]
@@ -36,6 +36,8 @@ def glide():
             tick = clip["start"]+boundary
             bpm = next(t["bpm"] for t in reversed(tempos) if t["at"] <= tick)
             step = round(data["ppq"]*bpm/6000)
+            if timing is not None:
+                step = timing(data, clip, boundary, delta, bpm)
             if (min(a["duration"],b["duration"]) < 10*step
                     or any(abs(t["at"]-tick) < 4*step for t in tempos)):
                 continue
@@ -66,11 +68,11 @@ def generate(root):
         synthesize(root/label,reverse=label=="reverse",source=source)
 
 
-def audition(original, root):
+def compare_scores(original, root, before, after, report_name):
     for label in ("original","reverse"):
         folder = root/label
         parts, reports = [], []
-        for name, take, source in (("arc",original/label,song()), ("glide",folder,glide())):
+        for (name, source), take in zip((before,after), (original/label,folder), strict=True):
             if (take/"paired.ostf").read_bytes() != source:
                 raise ValueError("unexpected score")
             takes = previous_by_voice(take/"edit")
@@ -84,7 +86,11 @@ def audition(original, root):
             reports.append(dict(sourceSha256=job["sourceSha256"], startFrame=job["pcm"]["startFrame"],
                                 frameCount=len(mix), gain=gain, voices=changes))
         save(folder/"compare.wav",parts[0]+[0]*24000+parts[1])
-        (folder/"glide.json").write_bytes(encode(reports))
+        (folder/report_name).write_bytes(encode(reports))
+
+
+def audition(original, root):
+    compare_scores(original, root, ("arc",song()), ("glide",glide()), "glide.json")
 
 
 if __name__ == "__main__":
