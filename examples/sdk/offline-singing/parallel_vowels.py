@@ -6,18 +6,24 @@ import sys
 from continuous import ANTICIPATE, PROFILES, render
 
 
-def capabilities(singer):
+def capabilities(singer, brief=False):
     base=ANTICIPATE
-    return dict(base,engineId=f"formants-{singer}-parallel/1",supportedIPA=[*PROFILES[singer],"s"],
+    caps=dict(base,engineId=f"formants-{singer}-parallel/1",supportedIPA=[*PROFILES[singer],"s"],
                 timing=dict(base["timing"],lookaheadFrames=2304),
                 range=dict(base["range"],stateFormat=base["range"]["stateFormat"]+"+vowel-blend/1"))
+    if brief:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-brief/1",briefOverlap=True,
+                  range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+short-vowels/1"))
+    return caps
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
-    singer=parser.parse_args().singer
-    caps=capabilities(singer)
+    parser.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
+    args=parser.parse_args()
+    singer=args.singer
+    caps=capabilities(singer,args.brief)
     job=json.load(sys.stdin)
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")
