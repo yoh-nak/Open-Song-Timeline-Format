@@ -1,4 +1,13 @@
 {
+  "singingMidVowelBalance": {
+    "branch": "develop",
+    "verifiedSource": "49b73a6a6d779efc9f7e7dc764d0eb6774fd309d",
+    "scope": "examples/sdk/offline-singing/continuous.py --mid-vowel-balance, check_mid_vowel_balance.py, mid-vowel-balance.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. MIDI 81 ne and 78 no, 64 excerpts exact, reused lower and full lead matched fresh WAVs. Local correlation lag 55 and 65 samples unchanged. Renderer sweep MIDI 77-90 reduced RMS span by 3.92-4.43 dB across four profile/vowel pairs. MIDI 66 controls unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-mid-vowel-balance-example.zip SHA-256 6c87b545b25aec71605a9a8b522c401b85d6aeb37f5dda78b969717ecbc4f31a",
+    "next": "Review mid/e/compare.html and mid/o/compare.html blind and test explicit curves."
+  },
   "singingHighRestN": {
     "branch": "develop",
     "verifiedSource": "aa65709db755a285ec0e121f7f8073ec2a124382",
