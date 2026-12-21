@@ -17,7 +17,7 @@ Audition aligned syllables as WAV or send individual voices to a worker.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · Internal singing, constant tempo, limited phonemes, up to 60 s. Offline example · high /e/ after a rest, listening pending · Windows x64 CPython 3.12.14. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) |
+| Preview · Internal singing, constant tempo, limited phonemes, up to 60 s. Offline example · high /e/ after a rest with pitch lanes, listening pending · Windows x64 CPython 3.12.14. · upperreste/2 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) |
 
 <a id="singing"></a>
 ## singing-host/1
