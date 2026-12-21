@@ -31,11 +31,15 @@ resume   ↑                           ↑
 
 ## ja
 
+[母音に合わせた子音の音量](relative-s.md#ja)
+
 [母音別の調整](adaptive.md#ja)に /s/ の帯域整形、母音直前の息と緩やかな立ち上がりを加える選択肢です。再開状態には直前の子音の長さを含めます。音源IDと状態形式を確認し、compact の置換表は明示的に渡します。
 
 表は中央5ミリ秒のハン窓で測った帯域電力の割合と、各区間の実効値の平均です。/s/ 全体の音量は下がりました。母音開始20〜40ミリ秒の差は全48条件で0.2 dB未満です。別の2声の試験では8回の差分合成が全体合成と一致しました。聴感、言語別の明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[Relative consonant level](relative-s.md#en)
 
 This option adds filtered /s/, a breath into the vowel and a softer attack to [adaptive vowels](adaptive.md#en). Resume state includes the previous consonant length. Match engine ID and state format and explicitly supply the compact map.
 
@@ -43,11 +47,15 @@ The table averages band power share in a central 5 ms Hann window and RMS levels
 
 ## es
 
+[Nivel relativo de la consonante](relative-s.md#es)
+
 Esta opción añade /s/ filtrada, aire antes de la vocal y un ataque suave a las [vocales adaptativas](adaptive.md#es). El estado conserva la duración de la consonante previa. Compruebe el identificador y formato de estado y proporcione el mapa de compact.
 
 La tabla promedia la proporción de potencia en una ventana Hann central de 5 ms y los niveles RMS indicados. Bajó el nivel global de /s/. La diferencia RMS entre 20 y 40 ms de la vocal fue inferior a 0,2 dB en los 48 casos. Ocho síntesis parciales de dos voces coincidieron con el PCM completo. Sin evaluar escucha, inteligibilidad por idioma, DAW ni tiempo real.
 
 ## zh
+
+[辅音相对音量](relative-s.md#zh)
 
 该模式在[自适应元音](adaptive.md#zh)基础上增加 /s/ 滤波、进入元音前的气流和柔和起音。恢复状态包含前一辅音时长。请匹配引擎标识和状态格式，并明确提供 compact 映射表。
 

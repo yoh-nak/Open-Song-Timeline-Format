@@ -65,6 +65,11 @@ def check(score_path,root):
     jobs=list(_requests(source))
     lead,=[v for v in jobs if v["voice"]["id"]=="voice.lead"]
     probe(lead)
+    audition(source,root,("adaptive","sibilant"))
+
+
+def audition(source,root,modes):
+    jobs=list(_requests(source))
     score=json.loads(source)
     edits=[]
     for index in (2,3):
@@ -75,13 +80,13 @@ def check(score_path,root):
         note["pitch"]-=1
     policy=json.loads((HERE/"compact.json").read_bytes())
     rows=policy["engines"].pop("formants-compact/1")
-    policy["engines"]={f"formants-compact-parallel-{m}/1":rows for m in ("adaptive","sibilant")}
+    policy["engines"]={f"formants-compact-parallel-{m}/1":rows for m in modes}
     (root/"map.json").write_bytes(encode(policy))
     rules=_read_map(encode(policy))
     phases={}
     original={}
     for tag,cast in [("A",("extended","compact")),("B",("compact","extended"))]:
-        for mode in ("adaptive","sibilant"):
+        for mode in modes:
             voices=[]
             for j in jobs:
                 key=j["voice"]["id"]
@@ -96,10 +101,20 @@ def check(score_path,root):
                             for p in reply["checkpoints"]]
                 assert phases.setdefault((key,singer),phases_now)==phases_now
                 voices.append(samples(raw))
-                if mode=="adaptive":
+                if mode==modes[0]:
                     original[key,singer]=raw
                 else:
                     assert (original[key,singer]==raw)==(key=="voice.lower")
+                if mode=="balanced":
+                    last=0
+                    for e in j["phonemes"]:
+                        if e["symbol"]=="s":
+                            a=2*(e["startFrame"]-j["pcm"]["startFrame"])
+                            b=2*(e["endFrame"]-j["pcm"]["startFrame"])
+                            assert raw[last:a+2]==original[key,singer][last:a+2]
+                            print(tag,e["startFrame"],db(samples(original[key,singer][a:b])),db(samples(raw[a:b])),flush=True)
+                            last=b-2
+                    assert raw[last:]==original[key,singer][last:]
                 if key=="voice.lead":
                     for edit,expected in zip(edits,(24000,26880)):
                         changed=prepare(edit)
@@ -108,7 +123,8 @@ def check(score_path,root):
                         print(tag,mode,part["mode"],part.get("resumedAt"),flush=True)
                         assert part["mode"]=="partial" and updated==reference and updated!=raw
                         assert part["checkpoints"]==full["checkpoints"]
-                        assert part["resumedAt"]==expected
+                        if mode!="balanced":
+                            assert part["resumedAt"]==expected
             mix=[(a+b)//2 for a,b in zip(*voices,strict=True)]
             gain=2048/rms(mix)
             data=[round(x*gain) for x in mix]
