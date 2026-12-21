@@ -85,11 +85,15 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 |---|---|---|---|---|---|---|
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Dos del mismo producto |
 | CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Junto con VST3 |
-| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Prueba con CLAP definida |
+| VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Sin verificar |
+| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Junto con AUv3 |
+| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Junto con CLAP |
 | AUv2 | — | — | — | — | — | — |
 | AAX | × | × | × | × | × | × |
 
 ✓ Prueba de referencia · × Fuera de Tools. El identificador aax describe el dispositivo guardado. [Alcance](../../docs/DEVELOPMENT_PLAN.ja.md) · [Pruebas](../../docs/SDK_COVERAGE_PLAN.md) · [Procedimientos](../../docs/SDK_ADOPTION.md)
+
+[Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es)
 
 <a id="engines"></a>
 ## 6. Motores y dependencias

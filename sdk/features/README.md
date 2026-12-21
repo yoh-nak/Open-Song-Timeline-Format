@@ -85,11 +85,15 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 |---|---|---|---|---|---|---|
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Two instances of one product |
 | CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with VST3 |
-| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | CLAP pairing test defined |
+| VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Untested |
+| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with AUv3 |
+| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with CLAP |
 | AUv2 | — | — | — | — | — | — |
 | AAX | × | × | × | × | × | × |
 
 ✓ Reference test · × Outside Tools scope. A saved aax identifier describes a device. See [scope](../../docs/DEVELOPMENT_PLAN.ja.md), [native tests](../../docs/SDK_COVERAGE_PLAN.md) and [host procedures](../../docs/SDK_ADOPTION.md).
+
+[Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en)
 
 <a id="engines"></a>
 ## 6. Engines and dependencies

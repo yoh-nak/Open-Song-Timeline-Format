@@ -85,11 +85,15 @@
 |---|---|---|---|---|---|---|
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 同产品两个实例 |
 | CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 与 VST3 并用 |
-| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 已定义与 CLAP 并用测试 |
+| VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 未验证 |
+| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 与 AUv3 并用 |
+| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 与 CLAP 并用 |
 | AUv2 | — | — | — | — | — | — |
 | AAX | × | × | × | × | × | × |
 
 ✓ 参考测试，× 不在 Tools 范围内。保存的 aax 仅描述设备格式。[范围](../../docs/DEVELOPMENT_PLAN.ja.md) · [原生测试](../../docs/SDK_COVERAGE_PLAN.md) · [宿主步骤](../../docs/SDK_ADOPTION.md)
+
+[Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh)
 
 <a id="engines"></a>
 ## 6. 引擎与外部依赖
