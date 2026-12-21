@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · a3c2537ea · [Relative open vowel balance](../examples/sdk/offline-singing/open-relative.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
 2026-12-21 · 405f972ae · [Open vowels before s](../examples/sdk/offline-singing/open-vowel-balance.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
 
 2026-12-21 · 4c9565a38 · [Mixed-language vowel balance](../examples/sdk/offline-singing/open-mid-balance.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.

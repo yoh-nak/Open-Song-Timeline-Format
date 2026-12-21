@@ -1,4 +1,13 @@
 {
+  "singingOpenRelative": {
+    "branch": "develop",
+    "verifiedSource": "a3c2537ea1fef91da27bedeb14b1ed35f175a77c",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-relative, check_mixed_ah.py, open-relative.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. English ah -400 cents before a 125 ms s. Oscillator timing and following PCM exact. Isolated vowel RMS ranges vs uncorrected 19 narrower, 5 same. Versus previous 13 narrower, 9 same, 2 wider by up to 0.095 dB.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-relative-example.zip SHA-256 aa09ac57a2eaf467a56fb6e35fb03ca1e86673a57e0e9867ed8819cd1bb60082",
+    "next": "Review fall-test/comparison/compare.html blind and test transitions between syllables."
+  },
   "singingMixedAh": {
     "branch": "develop",
     "verifiedSource": "405f972aee57f2eb99bcec0fdda3bec2f3540bb0",
