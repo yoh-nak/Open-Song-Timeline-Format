@@ -64,7 +64,7 @@ def verify(folder,label):
     assert previous(folder/"base",1)[1]==previous(folder/"revised",1)[1]
 
 
-def listen(root):
+def listen(root,frames=36000):
     import secrets
     import struct
     from blind_phrase import blind
@@ -72,7 +72,6 @@ def listen(root):
     from check_blind_phrase import check_pack
     from check_blind_turn import check_page
     cases=[("compact","lead"),("extended","lead")]
-    frames=36000
     def reader(folder,part):
         profile,mode=folder.name.split("-")
         raw=previous(root/profile/mode,0)[1]

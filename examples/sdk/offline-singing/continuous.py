@@ -5357,6 +5357,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 transition += round(carry_fraction*blend_amount*max(0, width-transition)*_ease((boundary_hz-900)/80.))
         support = 0.
         join_out = False
+        recover_mid = (caps.get("highMidRecovery") and symbol in ("e","o")
+                       and curve is None and event.get("namespace") is None)
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
             fundamental, support = _high_support(note["midi"], source)
             if support:
@@ -6321,6 +6323,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Track vocal energy smoothly without boosting a quiet release indefinitely.
                 power = history[1]
                 tau = .018 if sample*sample > power else .065
+                if recover_mid and tau == .065:
+                    # Above the first resonance, the previous loud glide can
+                    # suppress the new vowel. Release on the actual pitch clock
+                    # so splitting a held vowel never restarts an attack.
+                    tau -= .045*_ease((hz/source[0]-1.08)/.32)*_ease((hz-560.)/160.)
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
                 if close_support and i_weight and frame < stop and frame-start < attack_ramp:
@@ -7371,6 +7378,8 @@ if __name__ == "__main__":
                         help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--high-mid-recovery", action="store_true",
+                        help="let high /e/ and /o/ recover sooner after a loud glide")
     parser.add_argument("--held-slide-crest", action="store_true",
                         help="ease peaks above both endpoints of a wide held slide")
     parser.add_argument("--held-slide-level", action="store_true",
@@ -8066,6 +8075,8 @@ if __name__ == "__main__":
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
         parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
+    if args.high_mid_recovery and not args.held_slide_crest:
+        parser.error("--high-mid-recovery requires --held-slide-crest")
     if args.held_slide_crest and not args.held_slide_level:
         parser.error("--held-slide-crest requires --held-slide-level")
     if args.held_slide_level and not args.wide_held_slide:
@@ -8700,6 +8711,9 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
+    if args.high_mid_recovery:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highmidrecovery/1",
+                    highMidRecovery=True)
     if args.held_slide_crest:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldslidecrest/1",
                     heldSlideCrest=True)

@@ -11,7 +11,7 @@ from check_held_vibrato_ramp import (source, POLICY, COMPACT, EXTENDED, CONNECTE
 from check_full_tap_slide import arrival
 
 
-def save(root,name,cmd,wide,*,middle=79,reuse=None,level=False,vowel="i",crest=False):
+def save(root,name,cmd,wide,*,middle=79,reuse=None,level=False,vowel="i",crest=False,extra_ticks=0,recovery=False):
     data=json.loads(source(816,60))
     if vowel!="i":
         kana,reading={"e":("め","メ"),"o":("も","モ")}[vowel]
@@ -27,19 +27,26 @@ def save(root,name,cmd,wide,*,middle=79,reuse=None,level=False,vowel="i",crest=F
     notes=data["tracks"][0]["clips"][0]["notes"]
     for note,pitch in zip(notes,(66,middle,66),strict=True):
         note["pitch"]=pitch
+    if extra_ticks:
+        events=data["tracks"][0]["clips"][0]["vocalPerformances"][0]["phonemeEvents"]
+        for left,right in [(notes[1],notes[2]),(events[2],events[3])]:
+            left["duration"]+=extra_ticks
+            right["start"]+=extra_ticks
     raw=encode(data)
     validate_core_vocal_references(raw,1048576)
     (root/(name+".ostf")).write_bytes(raw)
     policy=json.loads(POLICY)
     row=policy["choices"][0]
     row.update(sourceSymbols=["m",vowel,vowel,vowel],symbols=["m",vowel])
-    times=[840,960,1200,1488,1776]
+    times=[840,960,1200,1488+extra_ticks,1776+extra_ticks]
     row["timing"].update(sourceTicks=times,ticks=times)
     flags=CONNECTED+["--held-vibrato-ramp"]+(["--wide-held-slide"] if wide else [])
     if level:
         flags.append("--held-slide-level")
     if crest:
         flags.append("--held-slide-crest")
+    if recovery:
+        flags.append("--high-mid-recovery")
     run(raw,root/name,EXTENDED+CONNECTED,routes={"voice.lead":cmd+flags},
         strict=True,mix=True,ipa_choices=encode(policy),reuse=reuse)
 
