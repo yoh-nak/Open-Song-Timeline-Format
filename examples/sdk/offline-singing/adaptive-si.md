@@ -25,11 +25,15 @@ monitor.wav [28800,191280)    levels.json   velocity 32   /i/ −8 dB
 
 ## ja
 
+[起音](settle-si.md#ja)
+
 [従来の弱音処理](soft-si.md#ja)と同じスコアで比較します。新方式では /s/ の中央と後続の /i/ の音量を声部ごとに測ります。子音の相対音量が−20から−6 dBに上がるにつれて、母音の減衰量の25%から100%まで使います。10 ms以下は補正せず、15 msまで徐々に有効にします。極端に弱い音では補正を浅くします。表は試聴用の音量合わせ前に測った値です。
 
 2通りの配置でスペイン語 /si/ 計20か所を確認しました。母音中央の推定音程と、差分・全体合成のPCMは一致しました。一定振幅2000の試験信号では、1439から1440フレームに延ばした際の子音中央の振幅差が950から0になりました。設定値は試験用です。共通コードを使う参照実装で、聴感、言語別の明瞭度、他社製品、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Onset](settle-si.md#en)
 
 Compare [fixed control](soft-si.md#en) and adaptive control on the same score. Measure the central /s/ and following /i/ separately per stem. From −20 to −6 dB relative level, use 25% to 100% of the vowel attenuation in dB. Skip up to 10 ms, fade in through 15 ms and reduce correction for very faint input. Values precede listening normalization.
 
@@ -37,11 +41,15 @@ Twenty Spanish /si/ events across two assignments retained center vowel pitch es
 
 ## es
 
+[Ataque](settle-si.md#es)
+
 Compare el [control fijo](soft-si.md#es) y el adaptativo en la misma canción. Se mide el centro de /s/ y la /i/ siguiente por voz. Entre −20 y −6 dB relativos se aplica del 25% al 100% de la atenuación vocálica en dB. Se omite hasta 10 ms, se activa gradualmente hasta 15 ms y se reduce para señales muy débiles. Las medidas preceden al ajuste de escucha.
 
 En 20 casos de /si/ en español con dos repartos coincidieron el tono central estimado y el PCM parcial y completo. Con amplitud constante 2000, el salto central al pasar de 1439 a 1440 cuadros bajó de 950 a cero. Ajustes experimentales y procesos con código compartido. Sin evaluar escucha, inteligibilidad por idioma, terceros, DAW ni tiempo real.
 
 ## zh
+
+[起音](settle-si.md#zh)
 
 在同一首歌上比较[固定处理](soft-si.md#zh)与自适应处理。分别测量各声部 /s/ 中段与后续 /i/ 的音量。相对电平从−20升至−6 dB时，采用元音分贝衰减量的25%至100%。不超过10毫秒时跳过，随后渐入至15毫秒，极弱信号降低处理力度。表中数值在试听音量匹配前测量。
 
