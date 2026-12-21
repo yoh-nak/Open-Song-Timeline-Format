@@ -1,4 +1,13 @@
 {
+  "singingOpenSRelease": {
+    "branch": "develop",
+    "verifiedSource": "3bc65006922c2cdde5071d7a15633b30cd10241f",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-s-release, check_mixed_s_release.py, open-s-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. English ah before Spanish s, support restricted to final 6 ms, terminal 3 ms RMS up 1.93-4.64 dB. Following PCM, peak bound and checkpoints verified. Descending probe 6.69 to 2.24 dB in extended, two profiles unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-s-release-example.zip SHA-256 72de9b4eb16d974c3d63ae96157e183ff83adf52e027acba4d31d63cb345a386",
+    "next": "Review join-test/comparison/compare.html blind and measure s to i entry."
+  },
   "singingOpenRelative": {
     "branch": "develop",
     "verifiedSource": "a3c2537ea1fef91da27bedeb14b1ed35f175a77c",
