@@ -19460,3 +19460,5 @@ Portable DSP rc.5の例8639d6f9eで44.1/48 kHzのPing Pong Delayのシーク48�
 ### 2026-12-21 · develop · Keys の連続再生時の解放時間
 
 基準 43cbc4b0d5ebab1b661568af89bea58f5dd91e0b。[実測と再現手順](../examples/sdk/keys-recovery/README.md#sustained) を追加。公開 0.26.0-rc.1 ZIP と基準波形のハッシュを照合。MSVC 2022 x64 /O2 で save_host.exe、clock_recovery.exe --sustained と --handoff を実行。長時間 8 試行で 6147040 ステレオフレーム一致。12732 回の解放は全件 1 ms 未満。通常の曲位置 475120 で描画区間が 28.5481 ms、残量 960 から 0、解放 1.9 µs。短時間再試験は 579840 フレーム一致。python -B sustained.py、handoff.py、unittest 37 件通過。無音の経過時間測定で CPU 寄与と可聴出力は未確認。次は --sustained の描画サイクルを記録し、曲位置 475120 の前後を再検証する。
+
+Portable DSP rc.5の例5df30934aで44.1/48 kHzのPing Pong Delayを8周再生。16条件で展開済みの波形とメーター履歴が一致し、Pythonで128地点を検算。19件通過。

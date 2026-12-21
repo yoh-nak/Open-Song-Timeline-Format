@@ -3952,3 +3952,5 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 [Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#es) genera comparaciones PCM24 sin conexión y mide silencio, corte y cola. Sin garantía en DAW.
 
 [Saltos de Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#es) reconstruyen audio y ganancia con transporte detenido. El retroceso parte de cero. Sin garantía en DAW.
+
+[Bucle de Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#es) repite solo la fuente. Comparación PCM24 sin conexión, sin fundido ni garantía en DAW.

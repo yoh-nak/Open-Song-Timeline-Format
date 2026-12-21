@@ -3930,3 +3930,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#en) renders offline PCM24 comparisons and measures meter input with silence, cut and tail. No DAW guarantee.
 
 [Ping Pong Delay seeks](../../../../examples/sdk/effects-host/README.md#en) replay retained input and automation with transport stopped. Rewinds restart at zero. No DAW timing claim.
+
+[Looping Ping Pong Delay](../../../../examples/sdk/effects-host/README.md#en) wraps source frames only. Offline PCM24 comparison, no crossfade or DAW guarantee.

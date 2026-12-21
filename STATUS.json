@@ -1,4 +1,13 @@
 {
+  "portableDspPingLoop": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "5df30934af8ccce29c8a28aae2f922dd77aa6578",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, 16 loop cases, 128 returns, 48 seek regression positions, PCM24 wrap windows and nineteen tests passed.",
+    "limits": "No DAW or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python -B check.py --ping-loop ping-loop.csv then test loop-relative gain automation across wraps."
+  },
   "multiRestCopy12": {
     "verifiedCommit": "ead7b4dffb888761523718e38ba64156547a2e03",
     "receipt": "docs/releases/receipts/multi-rests-v0.12.0-rc.1.json",

@@ -4149,3 +4149,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Ping Pong Delay seeks](../examples/sdk/effects-host/README.md#en) replay retained input and automation with transport stopped. Rewinds restart at zero. No DAW timing claim.
 
 [Keys sustained handoff](../examples/sdk/keys-recovery/README.md#sustained) extends the 0.26.0-rc.1 reference consumer to eleven MIDI phrases without resetting the engine. All 12732 silent releases took less than 1 ms. A normal 480-frame render interval reached 28.5481 ms with zero padding before acquisition. No CPU attribution, audible dropout qualification, SDK or package change.
+
+[Looping Ping Pong Delay](../examples/sdk/effects-host/README.md#en) wraps source frames only. Offline PCM24 comparison, no crossfade or DAW guarantee.

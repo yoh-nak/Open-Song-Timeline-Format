@@ -874,3 +874,5 @@ Portable DSP rc.5 example 0b631908b measured 30 s feedback offline. Meter input 
 Portable DSP rc.5 example 884427fb8 checked six alternating 125 ms echoes in both directions at 44.1 and 48 kHz. At 48 kHz four seconds of silence and tail took 44.0 and 43.5 million median meter cycles. Seventeen tests passed.
 
 Portable DSP rc.5 host 8639d6f9e checked 48 offline ping-pong seeks at 44.1/48 kHz. Resumed audio and live history matched. Clearing the delay or losing a gain ramp changed the echo. Eighteen tests passed.
+
+Portable DSP rc.5 host 5df30934a retained ping-pong echoes over eight passes at 44.1/48 kHz. Expanded audio and meter history matched in 16 cases. Python checked 128 returns. Nineteen tests passed.

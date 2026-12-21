@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例5df30934aで44.1/48 kHzのPing Pong Delayを8周再生。16条件で展開済みの波形とメーター履歴が一致し、Pythonで128地点を検算。19件通過。": {
+    "en": "Portable DSP rc.5 host 5df30934a retained ping-pong echoes over eight passes at 44.1/48 kHz. Expanded audio and meter history matched in 16 cases. Python checked 128 returns. Nineteen tests passed.",
+    "ja": "Portable DSP rc.5の例5df30934aで44.1/48 kHzのPing Pong Delayを8周再生。16条件で展開済みの波形とメーター履歴が一致し、Pythonで128地点を検算。19件通過。",
+    "es": "El ejemplo 5df30934a de Portable DSP rc.5 conservó ecos durante ocho vueltas a 44,1/48 kHz. Coincidieron audio e historial en 16 casos. Python verificó 128 retornos. Diecinueve pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 5df30934a 在 44.1/48 kHz 循环八次并保留交替回声。16 种条件下展开波形与表头历史一致。Python 核对 128 个回声位置。十九项测试通过。"
+  },
+  "[Looping Ping Pong Delay](../examples/sdk/effects-host/README.md#en) wraps source frames only. Offline PCM24 comparison, no crossfade or DAW guarantee.": {
+    "en": "[Looping Ping Pong Delay](../examples/sdk/effects-host/README.md#en) wraps source frames only. Offline PCM24 comparison, no crossfade or DAW guarantee.",
+    "ja": "[Ping Pong Delayのループ](../examples/sdk/effects-host/README.md#ja)は原音だけを折り返す。PCM24のオフライン比較用。クロスフェードなし、実DAW未検証。",
+    "es": "[Bucle de Ping Pong Delay](../examples/sdk/effects-host/README.md#es) repite solo la fuente. Comparación PCM24 sin conexión, sin fundido ni garantía en DAW.",
+    "zh": "[Ping Pong Delay 循环](../examples/sdk/effects-host/README.md#zh)仅重复原声。离线 PCM24 对比，不做交叉淡化，未验证 DAW。"
+  },
   "発音候補からスペクトル変化のピークまでの区間で、立ち上がりの時刻とピアノの発音注釈を比較する。": {
     "en": "Compare attack timing against annotated piano starts across the interval from the proposed frame to the flux peak.",
     "ja": "発音候補からスペクトル変化のピークまでの区間で、立ち上がりの時刻とピアノの発音注釈を比較する。",
