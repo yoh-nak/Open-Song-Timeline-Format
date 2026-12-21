@@ -659,6 +659,105 @@ void ping_tail(unsigned hz) {
     }
 }
 
+// Offline [begin,end) playback. Only the source wraps. The meter and delay
+// follow the monotonic output clock, including the final zero-input tail.
+struct LoopRender {
+    std::vector<float> dry, cut, kept;
+};
+
+LoopRender render_loop(unsigned hz,const std::vector<float>& source,unsigned begin,
+                       unsigned end,unsigned passes,unsigned tail) {
+    REQUIRE(begin<end && end<=source.size()/2 && passes>0);
+    const unsigned span=end-begin, lag=(hz+4)/8;
+    const auto total=UINT64(span)*passes+tail;
+    REQUIRE(total<=30ull*hz);
+    const unsigned length=static_cast<unsigned>(total), stop=length-tail;
+    LoopRender out;
+    out.dry.resize(2*length);
+    out.cut.resize(2*length);
+    out.kept.resize(2*length);
+    // Expand the input independently of the packet reader. For the reference
+    // use absolute frame indices instead of the SDK delay or batch cache.
+    for (unsigned i=0;i<stop;++i)
+        std::copy_n(source.data()+2*(begin+i%span),2,out.dry.data()+2*i);
+    auto sends=out.dry, expected=out.dry;
+    for (unsigned i=0;i<2*length;++i) {
+        const float wet=i<2*lag ? 0.f : .5f*sends[(i-2*lag)^1u];
+        sends[i]+=wet;
+        expected[i]=.5f*out.dry[i]+wet;
+    }
+    FeedbackDelay kept,cut;
+    LoudnessMeter meter,oracle;
+    REQUIRE(kept.prepare(hz,lag) && cut.prepare(hz,lag));
+    REQUIRE(meter.reset(hz,2,length) && oracle.reset(hz,2,length));
+    constexpr unsigned widths[]{1,7,64,127,257,512,1025};
+    unsigned pos=0,read=begin,wraps=0;
+    for (unsigned k=0;pos<length;++k) {
+        const auto start=pos;
+        const auto limit=pos+std::min(widths[k%7],length-pos);
+        while (pos<limit) {
+            if (pos<stop && read==end) {
+                read=begin;
+                ++wraps;
+                cut.reset(); // Deliberately wrong comparison, never reset kept.
+            }
+            const auto n=pos<stop ? std::min(end-read,limit-pos) : limit-pos;
+            auto* block=out.kept.data()+2*pos;
+            auto* cleared=out.cut.data()+2*pos;
+            if (pos<stop) {
+                std::copy_n(source.data()+2*read,2*n,block);
+                read+=n;
+            }
+            std::copy_n(block,2*n,cleared);
+            REQUIRE(kept.process<true>(block,n) && cut.process<true>(cleared,n));
+            REQUIRE(meter.push(block,n));
+            pos+=n;
+        }
+        REQUIRE(oracle.push(expected.data()+2*start,pos-start));
+        REQUIRE(same_reading(meter.read_live().value(),oracle.read_live().value()));
+    }
+    REQUIRE(wraps==passes-1 && out.kept==expected);
+    REQUIRE(same_reading(meter.read().value(),oracle.read().value()));
+    REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
+    return out;
+}
+
+void ping_loop(unsigned hz) {
+    const unsigned lag=(hz+4)/8, begin=37, passes=8;
+    for (unsigned side:{0u,1u}) for (unsigned span:{lag-1,lag,lag+1,4*lag+37}) {
+        const unsigned end=begin+span;
+        std::vector<float> source(2*(end+1));
+        source[2*begin-1]=source[2*end]=1; // Outside the selected region.
+        source[2*(end-1)+side]=.5f;
+        const auto out=render_loop(hz,source,begin,end,passes,4*lag);
+        for (unsigned pass=1;pass<=passes;++pass) {
+            const unsigned at=span*pass-1+lag;
+            const auto ch=1-side;
+            REQUIRE(out.kept[2*at+ch]>=.25f);
+            if (pass<passes) REQUIRE(out.cut[2*at+ch]==0);
+            std::printf("%u,%u,%u,%u,%u,%u,%.9g,%.9g,%.9g\n",hz,side,span,lag,pass,at,
+                        out.kept[2*at],out.kept[2*at+1],out.cut[2*at+ch]);
+        }
+    }
+}
+
+void listen_loop() {
+    constexpr unsigned hz=48000;
+    std::vector<float> source(2*hz);
+    constexpr double notes[]{220,329.63,440};
+    constexpr unsigned starts[]{6000,21000,43200};
+    for (unsigned k=0;k<3;++k) for (unsigned n=0;n<4800;++n) {
+        const double t=double(n)/hz, phase=6.283185307179586*notes[k]*t;
+        source[2*(starts[k]+n)+k%2]=float(std::min(1.,n/40.)*std::exp(-50*t)*
+            std::min(1.,(4799-n)/240.)*(.55*std::sin(phase)+.15*std::sin(3*phase)));
+    }
+    const auto out=render_loop(hz,source,0,hz,4,hz);
+    REQUIRE(_setmode(_fileno(stdout),_O_BINARY)!=-1);
+    for (const auto* clip:{&out.dry,&out.cut,&out.kept})
+        REQUIRE(std::fwrite(clip->data(),sizeof(float),clip->size(),stdout)==clip->size());
+    REQUIRE(std::fflush(stdout)==0);
+}
+
 void listen(bool ping) {
     constexpr unsigned hz=48000, lag=6000;
     std::vector<float> dry(2*5*hz);
@@ -881,6 +980,13 @@ int main(int argc,char** argv) try {
     REQUIRE(argc==2);
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
+    if (std::string_view(argv[1])=="--listen-loop") { listen_loop(); return 0; }
+    if (std::string_view(argv[1])=="--ping-loop") {
+        std::puts("hz,side,span,lag,pass,at,left,right,reset_wet");
+        ping_loop(44100);
+        ping_loop(48000);
+        return 0;
+    }
     if (std::string_view(argv[1])=="--ping-seek") {
         std::puts("hz,side,from,target,replayed,frames,left,right,meter_end");
         for (unsigned hz:{44100u,48000u}) for (unsigned side:{0u,1u}) ping_seek(hz,side);

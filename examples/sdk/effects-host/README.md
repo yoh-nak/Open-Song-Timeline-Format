@@ -39,6 +39,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 --ping-seek は停止中に原音とゲイン変更を再生成できる場合のオフライン例です。target は再開時に出力する最初のフレームです。前進では [from, target) を出力せず処理し、後退では状態を初期化して [0, target) を再処理します。同じ位置は何もせず、終端以降は拒否します。巻き戻しの処理量は曲頭からの距離に比例します。左右別に各12地点で、再開後257フレームとメーター履歴を照合します。Python はCSVの位置、先頭の左右振幅、メーターの終了位置を検算します。実DAWやコールバック内でのシークは未検証です。
 
+ループ試聴では reset.wav と carry.wav の1、2、3秒直後を聴き比べます。1秒のフレーズを4回再生し、最後に原音を止めて1秒収録します。carry は選択区間 [begin, end) の原音だけを折り返し、左右に返る音とメーター履歴を保ちます。reset は折り返しでディレイを消す対照です。--ping-loop では音を区間末の1フレームに置き、8周後に4周期分の余韻を記録します。全波形とメーターを展開済みの基準と照合し、Python では各周の初回反復位置で重なる音を合算します。オフライン専用で、原音の継ぎ目にクロスフェードは加えません。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -73,6 +75,8 @@ Meter replay uses 30 s of stereo feedback. The 48 kHz packet sizes come from rec
 Follow the first note of Ping Pong Delay on headphones. Dry stays left. The echo moves right after 125 ms, then left. Dry and the first echo each use half the input amplitude. Later echoes halve each time. --ping renders dry, independent feedback and alternating echoes. --ping-tail uses separate signals for silence throughout, a hard cut after one second and a continuing tail after the source stops. Prime one second, then time only four seconds of meter input in 10 ms blocks. Silence still advances filters and the timeline. Medians cover six runs each, with no DAW timing claim.
 
 --ping-seek is an offline example with a stopped transport and reproducible input and gain events. The first emitted frame is target. Process [from, target) silently when advancing. Reset and replay [0, target) when rewinding. The current position is a no-op and the end or beyond is rejected. Rewind cost grows with the prefix length. For 12 targets per input side the host checks 257 resumed frames and meter history. Python checks CSV positions, first stereo samples and meter ends. No DAW or callback seek qualification.
+
+Compare reset.wav and carry.wav just after 1, 2 and 3 seconds. Four passes of a one-second phrase end with one second of tail. Only the source wraps over [begin, end). Carry preserves alternating echoes and meter history. Reset clears the delay at each wrap as a control. --ping-loop places an impulse on the last selected frame, runs eight passes and captures four more delay periods. Compare audio and meter history with the expanded reference. Python sums overlapping taps at the first return of each impulse. Offline only, without a source crossfade.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -109,6 +113,8 @@ Con auriculares siga la primera nota de Ping Pong Delay. El original queda a la 
 
 --ping-seek funciona sin conexión con transporte detenido, entrada y cambios de ganancia reproducibles. target es el primer cuadro emitido. Al avanzar se procesa [from, target) sin emitir. Al retroceder se reinicia y se procesa [0, target). La posición actual no cambia nada y se rechaza el final o más allá. El coste crece con el prefijo. El anfitrión compara 257 cuadros e historial en 12 destinos por canal. Python verifica posiciones, primer par estéreo y fin del medidor. Sin pruebas en DAW ni en callback.
 
+Compare reset.wav y carry.wav justo después de 1, 2 y 3 segundos. La frase de un segundo suena cuatro veces y queda un segundo de cola. Solo la fuente repite [begin, end). Carry conserva ecos e historial. Reset borra el retardo en cada vuelta. --ping-loop usa un impulso en el último cuadro, ocho vueltas y cuatro periodos de cola. Se comparan audio e historial con la referencia expandida. Python suma los ecos superpuestos en cada primer retorno. Solo sin conexión y sin fundido de la fuente.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -143,6 +149,16 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 戴耳机听 Ping Pong Delay 的首音。原声留在左侧，125 ms 后回声到右侧，再回到左侧。原声与首次回声均为输入振幅的一半，后续逐次减半。--ping 输出原声、独立反馈与交替回声。--ping-tail 另用三种信号测量，全程静音、一秒后切断输出、一秒后停止原声并保留尾音。先建立一秒历史，再按 10 ms 分块测量四秒表头输入。静音时仍推进滤波器和时间轴。各取六次中位数，未验证 DAW 处理时限。
 
 --ping-seek 是停止播放后可重建输入与增益事件的离线示例。target 是恢复输出的首帧。前进时静默处理 [from, target)，后退时重置并重放 [0, target)。当前位置不做处理，拒绝终点及更远的位置。回退成本随前缀长度增加。宿主逐输入声道在 12 个位置核对恢复后的 257 帧及表头历史。Python 核对 CSV 位置、首帧左右振幅和表头结束位置。未验证 DAW 或回调内跳转。
+
+比较 reset.wav 和 carry.wav 在第 1、2、3 秒刚过时的效果。一秒乐句重复四次，末尾保留一秒尾音。仅原声在 [begin, end) 循环。carry 保留交替回声与表头历史，reset 在折返时清空延迟。--ping-loop 在选区末帧放置脉冲，播放八遍并保留四个延迟周期。将波形与表头历史同展开的参考结果比较。Python 在每次首次回声处叠加所有重合回声。仅限离线，不对原声交叉淡化。
+
+[ping-loop.csv](ping-loop.csv) · 44.1/48 kHz · 2 channels × 4 lengths × 8 passes × 2 rates
+
+    48 kHz · L input 0.5 · loop = delay = 6000 frames
+    output frame     11999     17999     23999     29999
+    L                0.250     0.375     0.375     0.40625
+    R                0.250     0.250     0.3125    0.3125
+    R (reset)        0         0         0         0
 
 [ping-seek.csv](ping-seek.csv) · 44.1/48 kHz · 2 input channels × 12 targets × 2 rates
 
@@ -314,5 +330,9 @@ python -B listen.py ./host.exe ping-listen --ping
 ./host.exe --ping-seek > new-ping-seek.csv
 python -B check.py --ping-seek new-ping-seek.csv
 python -B check.py --ping-seek ping-seek.csv
+./host.exe --ping-loop > new-ping-loop.csv
+python -B check.py --ping-loop new-ping-loop.csv
+python -B check.py --ping-loop ping-loop.csv
+python -B listen.py ./host.exe loop-listen --loop
 python -B test_check.py
 ```

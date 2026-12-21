@@ -286,6 +286,31 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
+def check_ping_loop(rows):
+    """Sum the discrete echoes of each input impulse, including overlaps."""
+    if len(rows) != 128:
+        raise ValueError("Incomplete loop schedule")
+    for i, r in enumerate(rows):
+        hz = (44100, 48000)[i//64]
+        lag = (hz+4)//8
+        side, lap = i//32 % 2, i%8+1
+        span = (lag-1, lag, lag+1, 4*lag+37)[i//8 % 4]
+        at = lap*span-1+lag
+        fields = ("hz", "side", "span", "lag", "pass", "at")
+        if tuple(int(r[k]) for k in fields) != (hz, side, span, lag, lap, at):
+            raise ValueError(f"Unexpected loop position at row {i+1}")
+        levels = [0., 0.]
+        for hit in range(span-1, 8*span, span):
+            tap, offset = divmod(at-hit, lag)
+            if tap >= 0 and not offset:
+                levels[side ^ (tap%2)] += .5**(1+max(1, tap))
+        if [float(r["left"]), float(r["right"])] != levels:
+            raise ValueError(f"Incorrect echo sum at row {i+1}")
+        if float(r["reset_wet"]) != (.25 if lap == 8 else 0):
+            raise ValueError(f"Incorrect reset control at row {i+1}")
+    return len(rows)
+
+
 def check_ping_seek(rows):
     """Predict the first resumed sample by summing discrete impulse returns."""
     if len(rows) != 48:
@@ -315,6 +340,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-loop":
+        print(check_ping_loop(read_trace(sys.argv[2])), "loop positions verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-seek":
         print(check_ping_seek(read_trace(sys.argv[2])), "seek positions verified")
         sys.exit(0)
