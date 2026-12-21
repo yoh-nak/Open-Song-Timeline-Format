@@ -1,4 +1,13 @@
 {
+  "singingQuickLevel": {
+    "branch": "develop",
+    "verifiedSource": "d0516306eb726d1c40d0f3879cb67a8a7edda4d3",
+    "scope": "examples/sdk/offline-singing/continuous.py --quick-level, check_quick_level.py, quick-level.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Extended second dip 8.16 to 5.91 dB (edit 8.46 to 6.45). PCM outside +/-9 ms exact. Oscillator trace identical at 100 BPM. Twelve resumes exact. Both edited stems and mix matched fresh renders. 432 extra lookahead frames. State v3 and v2 reject mismatched lengths. Prior frame limits passed.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-quick-level-example.zip SHA-256 a2e731fe9ceb918280f8179f315e532efd23965c799e395e25d2a7e18d632922",
+    "next": "Review level-test/compare.html blind and measure the following vowel recovery."
+  },
   "singingQuickLight": {
     "branch": "develop",
     "verifiedSource": "efcecbe14a867e73837ccfc23ec5a2e6e0b768f9",
