@@ -133,6 +133,23 @@ def _pitch_plan(job):
     return dict(format="offline-pitch-plan/1", notes=notes, pitchCurves=job["pitchCurves"], phonemes=phones)
 
 
+def _pcm_difference(before, after, origin):
+    """Compare aligned mono s16le frames, including the release tail."""
+    if len(before)!=len(after) or len(after)%2:
+        raise ValueError("unaligned PCM comparison")
+    if before==after:
+        return dict(startFrame=None,endFrame=None,changedFrameCount=0)
+    first=last=None
+    count=0
+    for frame,(a,b) in enumerate(zip(memoryview(before).cast("h"),memoryview(after).cast("h")),origin):
+        if a!=b:
+            if first is None:
+                first=frame
+            last=frame
+            count+=1
+    return dict(startFrame=first,endFrame=last+1,changedFrameCount=count)
+
+
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
         ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False, hold_end_pitch=False,
         voice_choices=None, apply_ipa=None, pitch_plan=False):
@@ -211,6 +228,11 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
     dest.mkdir(parents=True, exist_ok=False)
     for index, (job, report, placed) in enumerate(results):
         report.update(decisions[index])
+        # Only the host can compare against the locally verified prior receipt.
+        report.pop("pcmDifference",None)
+        if report["mode"] in ("partial","reused"):
+            previous=prior[job["voice"]["id"]]
+            report["pcmDifference"]=_pcm_difference(previous[1],placed,job["pcm"]["startFrame"])
         if report["voiceId"] in expansions:
             report["holdExpansions"] = expansions[report["voiceId"]]
         for name, data in (("request", job), ("report", report)):

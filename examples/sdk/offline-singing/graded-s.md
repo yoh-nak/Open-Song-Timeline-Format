@@ -32,11 +32,15 @@ A = extended lead + compact lower    B = compact lead + extended lower
 
 ## ja
 
+[音程編集で変化したPCM](pitch-dependency.md#ja)
+
 [母音に合わせる補正](relative-s.md#ja)を音素の長さと子音の実効値に応じて徐々に増減します。6.25ミリ秒の先行子音では補正が弱くなるので、冒頭の /s/ を比較してください。音源IDごとに置換表を確認します。先読みは154ミリ秒です。
 
 表は補正前後の子音実効値の差を、境界前後で比較したものです。2歌手、6境界、各3点で母音PCMと再開状態が一致しました。2声の編集試験は両方式合計8回で全体合成と一致しました。聴感、歌詞の明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[PCM changes after pitch edits](pitch-dependency.md#en)
 
 Fade the [relative gain](relative-s.md#en) according to both durations and consonant RMS. Compare the opening /s/ where the 6.25 ms pickup receives less gain. Check the engine-specific map. Lookahead is 154 ms.
 
@@ -44,11 +48,15 @@ The table compares changes in applied RMS gain, measured against the uncorrected
 
 ## es
 
+[Cambios de PCM](pitch-dependency.md#es)
+
 La [ganancia relativa](relative-s.md#es) varía gradualmente con ambas duraciones y el RMS de la consonante. Compare la /s/ inicial de 6,25 ms que recibe menos ganancia. Revise el mapa del motor. La anticipación es de 154 ms.
 
 La tabla compara variaciones de ganancia RMS respecto a la consonante sin corregir. El PCM vocálico y los estados coincidieron para dos cantantes, seis límites y tres posiciones por límite. Ocho ediciones del dúo en ambos modos igualaron el PCM completo. Sin evaluar escucha, inteligibilidad, DAW ni tiempo real.
 
 ## zh
+
+[音高编辑后的 PCM 变化](pitch-dependency.md#zh)
 
 根据两个音素的长度和辅音有效值渐变[相对增益](relative-s.md#zh)。请对比开头6.25毫秒的 /s/，其增益较小。请核对引擎映射表。前瞻为154毫秒。
 
