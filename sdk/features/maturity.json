@@ -1,0 +1,462 @@
+{
+  "score-io": {
+    "level": "stable",
+    "target": "../SCOPE.json",
+    "en": [
+      "Score and project I/O",
+      "TypeScript and Python. Stability covers only the nine SDK 1.0 contracts."
+    ],
+    "ja": [
+      "スコア・プロジェクト入出力",
+      "TypeScript・Python。安定保証はSDK 1.0で定めた9項目の範囲に限ります。"
+    ],
+    "es": [
+      "Entrada y salida de partituras y proyectos",
+      "TypeScript y Python. La garantía solo cubre los nueve contratos del SDK 1.0."
+    ],
+    "zh": [
+      "乐曲与工程读写",
+      "TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。"
+    ]
+  },
+  "native-package": {
+    "level": "preview",
+    "target": "../FEATURES.tsv",
+    "en": [
+      "Native OSTFP readers",
+      "C ABI and C++ readers have their own version boundary. Rust is read-only."
+    ],
+    "ja": [
+      "OSTFPネイティブ読込",
+      "C ABI・C++は独立した互換範囲です。Rustは読込専用です。"
+    ],
+    "es": [
+      "Lectores nativos de OSTFP",
+      "La ABI de C y C++ tienen límites propios. Rust solo admite lectura."
+    ],
+    "zh": [
+      "OSTFP 原生读取",
+      "C ABI 和 C++ 有独立兼容范围。Rust 仅读取。"
+    ]
+  },
+  "lite": {
+    "level": "scoped",
+    "target": "../reference/README{lang}.md",
+    "en": [
+      "OSTF Lite",
+      "Chords, melody and sections. Check losses before reducing a Core score."
+    ],
+    "ja": [
+      "OSTF Lite",
+      "コード進行、メロディー、セクションを交換。Coreからの縮小時は省略項目を確認します。"
+    ],
+    "es": [
+      "OSTF Lite",
+      "Acordes, melodía y secciones. Revisa las pérdidas al reducir una partitura Core."
+    ],
+    "zh": [
+      "OSTF Lite",
+      "交换和弦、旋律和段落。从 Core 精简时检查省略项。"
+    ]
+  },
+  "musicxml": {
+    "level": "scoped",
+    "target": "notation{lang}.md#xml-status",
+    "en": [
+      "MusicXML exchange",
+      "Initial tempo and repeats for an existing score. Full notation round trips are unverified."
+    ],
+    "ja": [
+      "MusicXML連携",
+      "既存スコアの冒頭テンポと反復に対応。楽譜全体の往復変換は未確認です。"
+    ],
+    "es": [
+      "Intercambio MusicXML",
+      "Tempo inicial y repeticiones en una partitura existente. Sin verificar la ida y vuelta completa."
+    ],
+    "zh": [
+      "MusicXML 交换",
+      "支持现有乐曲的初始速度和反复，未确认完整乐谱往返。"
+    ]
+  },
+  "layout": {
+    "level": "preview",
+    "target": "../score-layout/FEATURES.tsv",
+    "en": [
+      "Score layout",
+      "Coordinates for one staff and measure. No full engraving guarantee."
+    ],
+    "ja": [
+      "楽譜レイアウト",
+      "単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。"
+    ],
+    "es": [
+      "Diseño de partituras",
+      "Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa."
+    ],
+    "zh": [
+      "乐谱布局",
+      "提供单谱表和小节坐标，不保证整谱排版。"
+    ]
+  },
+  "notation": {
+    "level": "preview",
+    "target": "../multi-rests/FEATURES.tsv",
+    "en": [
+      "Multi-measure rests",
+      "Bounded display and editing of grouped measures. Check score and voice constraints."
+    ],
+    "ja": [
+      "複小節休符",
+      "対象小節をまとめた表示と編集に対応。スコアや声部の条件を確認してください。"
+    ],
+    "es": [
+      "Silencios de varios compases",
+      "Visualización y edición limitada de compases agrupados según partitura y voz."
+    ],
+    "zh": [
+      "多小节休止符",
+      "支持有条件的多小节合并显示与编辑，需检查乐曲及声部限制。"
+    ]
+  },
+  "phrase": {
+    "level": "example",
+    "target": "notation{lang}.md#delete",
+    "en": [
+      "Phrase editing",
+      "Python examples for a selected voice. A published example ZIP does not extend SDK guarantees."
+    ],
+    "ja": [
+      "フレーズ編集",
+      "選択声部を編集するPython例。例のZIP公開とSDKの安定保証は別です。"
+    ],
+    "es": [
+      "Edición de frases",
+      "Ejemplos Python para una voz. Publicar el ZIP no amplía la garantía del SDK."
+    ],
+    "zh": [
+      "乐句编辑",
+      "用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。"
+    ]
+  },
+  "recognition": {
+    "level": "experimental",
+    "target": "notation{lang}.md#recognition",
+    "en": [
+      "Score recognition",
+      "PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+    ],
+    "ja": [
+      "楽譜認識",
+      "PDF・PNGからスコア候補を生成。実機スキャンやDAW連携は未検証です。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+    ],
+    "es": [
+      "Reconocimiento de partituras",
+      "Candidatos a partir de PDF y PNG. Sin verificar escáner ni DAW. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+    ],
+    "zh": [
+      "乐谱识别",
+      "从 PDF、PNG 生成候选乐曲，未验证扫描仪及 DAW。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+    ]
+  },
+  "arrangement": {
+    "level": "experimental",
+    "target": "score{lang}.md#arrangement",
+    "en": [
+      "Arrangement generation",
+      "Compare and undo candidates in a reference host. External AI and DAW use unverified."
+    ],
+    "ja": [
+      "編曲生成",
+      "参照ホストで候補の比較と取り消しを検証。外部AIや実DAWとの接続は未検証です。"
+    ],
+    "es": [
+      "Generación de arreglos",
+      "Comparación y deshacer en anfitrión de referencia. Sin verificar IA externa ni DAW."
+    ],
+    "zh": [
+      "编曲生成",
+      "已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。"
+    ]
+  },
+  "dsp": {
+    "level": "preview",
+    "target": "effects{lang}.md#dsp-status",
+    "en": [
+      "Portable DSP effects",
+      "Check the installed library for supported effects. Offline and block processing differ."
+    ],
+    "ja": [
+      "Portable DSPエフェクト",
+      "利用可能な処理は導入版で照会します。オフラインとブロック処理で範囲が異なります。"
+    ],
+    "es": [
+      "Efectos Portable DSP",
+      "Consulta los efectos instalados. El alcance por bloques y sin conexión difiere."
+    ],
+    "zh": [
+      "Portable DSP 效果",
+      "查询已安装库的效果。离线与分块处理范围不同。"
+    ]
+  },
+  "keys": {
+    "level": "candidate",
+    "target": "effects{lang}.md#keys",
+    "en": [
+      "Keys instruments",
+      "Candidate build with playback recovery tests. Real-time deadlines are not guaranteed."
+    ],
+    "ja": [
+      "Keys鍵盤音源",
+      "候補版で再生復帰を検証。実時間の処理期限は保証されません。"
+    ],
+    "es": [
+      "Instrumentos Keys",
+      "Candidato con pruebas de recuperación. Sin garantía de plazos en tiempo real."
+    ],
+    "zh": [
+      "Keys 键盘音源",
+      "候选版已测试播放恢复，不保证实时处理期限。"
+    ]
+  },
+  "pitch": {
+    "level": "preview",
+    "target": "../portable-dsp/FEATURES.tsv",
+    "en": [
+      "Offline pitch processing",
+      "Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate."
+    ],
+    "ja": [
+      "オフライン音程処理",
+      "C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。"
+    ],
+    "es": [
+      "Procesamiento de tono sin conexión",
+      "Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes."
+    ],
+    "zh": [
+      "离线音高处理",
+      "仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。"
+    ]
+  },
+  "audio-editing": {
+    "level": "experimental",
+    "target": "pitch{lang}.md#audio-editing",
+    "en": [
+      "Audio editing",
+      "Prototype for range selection and boundary checks. Warp rendering is planned."
+    ],
+    "ja": [
+      "音声編集",
+      "区間選択や境界の確認は試作段階。ワープ処理は計画段階です。"
+    ],
+    "es": [
+      "Edición de audio",
+      "Prototipo de selección y revisión de límites. Renderizado con deformación previsto."
+    ],
+    "zh": [
+      "音频编辑",
+      "选区与边界检查处于原型阶段，时间变形渲染尚在规划中。"
+    ]
+  },
+  "singing": {
+    "level": "preview",
+    "target": "singing{lang}.md#ipa",
+    "en": [
+      "Built-in singing synthesis",
+      "WAV preview using a limited IPA inventory, constant tempo and up to 60 seconds."
+    ],
+    "ja": [
+      "内蔵歌声合成",
+      "限定したIPA音素と一定テンポで、最長60秒のWAVを生成します。"
+    ],
+    "es": [
+      "Síntesis de canto integrada",
+      "WAV de hasta 60 segundos con tempo fijo e inventario IPA limitado."
+    ],
+    "zh": [
+      "内置歌声合成",
+      "使用部分 IPA 音素及固定速度生成最长 60 秒的 WAV。"
+    ]
+  },
+  "singing-host": {
+    "level": "experimental",
+    "target": "singing{lang}.md#singing",
+    "en": [
+      "External singing engines",
+      "Offline reference workflow. CPython is required for synthesis. No real-time verification."
+    ],
+    "ja": [
+      "外部歌声エンジン連携",
+      "オフラインの参照構成です。合成にはCPythonが必要で、実時間動作は未検証です。"
+    ],
+    "es": [
+      "Motores de canto externos",
+      "Flujo de referencia sin conexión. Requiere CPython para sintetizar. Sin pruebas en tiempo real."
+    ],
+    "zh": [
+      "外部歌声引擎",
+      "离线参考流程，合成需要 CPython，未验证实时运行。"
+    ]
+  },
+  "vocal-midi": {
+    "level": "example",
+    "target": "singing{lang}.md#midi",
+    "en": [
+      "Vocal MIDI exchange",
+      "Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded."
+    ],
+    "ja": [
+      "歌声MIDI連携",
+      "単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。"
+    ],
+    "es": [
+      "Intercambio MIDI vocal",
+      "Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre."
+    ],
+    "zh": [
+      "歌声 MIDI 交换",
+      "单音声部的 Python SMF 1 示例，不含音标及音色。"
+    ]
+  },
+  "hpss": {
+    "level": "preview",
+    "target": "analysis{lang}.md#separation",
+    "en": [
+      "Harmonic and percussive separation",
+      "HPSS produces two offline estimates. They do not identify instruments."
+    ],
+    "ja": [
+      "調波・打撃成分の分離",
+      "HPSSで2成分をオフライン推定。個々の楽器を特定する機能は含みません。"
+    ],
+    "es": [
+      "Separación armónica y percusiva",
+      "HPSS estima dos componentes sin conexión. No identifica instrumentos."
+    ],
+    "zh": [
+      "谐波与打击成分分离",
+      "HPSS 离线估计两种成分，不能据此识别乐器。"
+    ]
+  },
+  "guided": {
+    "level": "preview",
+    "target": "analysis{lang}.md#attacks",
+    "en": [
+      "Pitch-guided extraction",
+      "pitch-comb needs note spans and frequencies. Other sounds can share harmonics."
+    ],
+    "ja": [
+      "音高指定の抽出",
+      "pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。"
+    ],
+    "es": [
+      "Extracción guiada por tono",
+      "pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos."
+    ],
+    "zh": [
+      "音高引导提取",
+      "pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。"
+    ]
+  },
+  "onsets": {
+    "level": "experimental",
+    "target": "analysis{lang}.md#analysis",
+    "en": [
+      "Onset analysis",
+      "Offline mono measurements. Results are not automatically applied to a score. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+    ],
+    "ja": [
+      "発音時刻の解析",
+      "モノラル録音のオフライン解析。結果はスコアへ自動適用しません。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+    ],
+    "es": [
+      "Análisis de ataques",
+      "Mediciones mono sin conexión. No se aplican automáticamente a la partitura. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+    ],
+    "zh": [
+      "起音分析",
+      "离线分析单声道录音，不自动应用到乐曲。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+    ]
+  },
+  "stems": {
+    "level": "unavailable",
+    "target": "../source-separation/README.md",
+    "en": [
+      "Instrument stems",
+      "No qualified method is registered for instrument-stems."
+    ],
+    "ja": [
+      "楽器別ステム分離",
+      "instrument-stemsに適格な方式は登録されていません。"
+    ],
+    "es": [
+      "Separación por instrumento",
+      "No hay métodos aprobados para instrument-stems."
+    ],
+    "zh": [
+      "按乐器分轨",
+      "instrument-stems 暂无合格方法。"
+    ]
+  },
+  "negotiation": {
+    "level": "scoped",
+    "target": "../typescript/FEATURES.tsv",
+    "en": [
+      "OSTF Tools negotiation",
+      "SDK extension for draft contracts. Available functions depend on the host and revision. [Tools](../../examples/sdk/tool-session/README.md)"
+    ],
+    "ja": [
+      "OSTF Tools機能交渉",
+      "草案の契約を扱うSDK拡張です。使える機能はホストと契約版に依存します。 [Tools](../../examples/sdk/tool-session/README.md)"
+    ],
+    "es": [
+      "Negociación de OSTF Tools",
+      "Extensión del SDK para borradores. Depende del anfitrión y de la revisión. [Tools](../../examples/sdk/tool-session/README.md)"
+    ],
+    "zh": [
+      "OSTF Tools 功能协商",
+      "SDK 扩展支持草案协议，功能取决于宿主和协议版本。 [Tools](../../examples/sdk/tool-session/README.md)"
+    ]
+  },
+  "hosts": {
+    "level": "experimental",
+    "target": "hosts{lang}.md#mac-playback",
+    "en": [
+      "Plug-in hosting",
+      "Reference hosts cover selected formats and platforms. See the host table for details."
+    ],
+    "ja": [
+      "プラグインホスト連携",
+      "参照ホストで形式・環境を限定して検証。詳細はホスト対応表を参照してください。"
+    ],
+    "es": [
+      "Integración de complementos",
+      "Anfitriones de referencia en formatos y sistemas concretos. Consulta la tabla de anfitriones."
+    ],
+    "zh": [
+      "插件宿主集成",
+      "仅在指定格式与平台的参考宿主验证，详见宿主表。"
+    ]
+  },
+  "aax": {
+    "level": "excluded",
+    "target": "../../docs/DEVELOPMENT_PLAN.ja.md",
+    "en": [
+      "AAX adapter",
+      "Outside the Tools adapter scope. A saved format identifier can still be present."
+    ],
+    "ja": [
+      "AAXアダプター",
+      "Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。"
+    ],
+    "es": [
+      "Adaptador AAX",
+      "Fuera del alcance de Tools. Puede conservarse el identificador de formato."
+    ],
+    "zh": [
+      "AAX 适配器",
+      "不在 Tools 适配范围内，仍可记录已保存的设备格式名。"
+    ]
+  }
+}

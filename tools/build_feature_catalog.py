@@ -143,6 +143,59 @@ def render(records, lang):
     yield edition(INDEX, lang), "\n".join(index) + "\n"
 
 
+MATURITY = ROOT / BASE / "maturity.json"
+LEVELS = {
+    "stable": ("Stable scope", "安定範囲", "Alcance estable", "稳定范围"),
+    "scoped": ("Limited support", "限定対応", "Soporte limitado", "有限支持"),
+    "preview": ("Preview", "プレビュー", "Vista previa", "预览版"),
+    "candidate": ("Release candidate", "候補版", "Versión candidata", "候选版"),
+    "experimental": ("Experimental", "実験段階", "Experimental", "实验阶段"),
+    "example": ("Reference example", "参照例", "Ejemplo de referencia", "参考示例"),
+    "unavailable": ("Unsupported", "未対応", "Sin soporte", "暂不支持"),
+    "excluded": ("Out of scope", "対象外", "Fuera de alcance", "范围之外"),
+}
+
+GUIDE = {
+    "en": ("Maturity by feature", "Feature | Maturity | Scope and limits",
+           "Stable scope covers guaranteed contracts. Limited support covers implemented extensions with specific limits.",
+           "Preview interfaces may change. A release candidate is packaged for evaluation. Experimental features are prototypes. A reference example covers only the sample.",
+           "Unsupported means no qualifying implementation. Out of scope means deliberately excluded. A dash (—) means no evidence is recorded."),
+    "ja": ("機能別の成熟度", "機能 | 成熟度 | 適用範囲と制限",
+           "安定範囲は互換性を保証する契約、限定対応は条件を絞って実装した拡張機能です。",
+           "プレビューは仕様変更の可能性がある機能、候補版は配布に向けて評価中のパッケージです。実験段階は試作、参照例はサンプル内で使える範囲を示します。",
+           "未対応は条件を満たす実装がない機能、対象外は対応範囲に含めない機能です。表の「—」は確認記録がないことを示します。"),
+    "es": ("Madurez por función", "Función | Madurez | Alcance y límites",
+           "El alcance estable cubre contratos garantizados. El soporte limitado cubre extensiones implementadas con restricciones.",
+           "La vista previa puede cambiar. La versión candidata se distribuye para evaluación. Experimental indica un prototipo. El ejemplo de referencia solo cubre la muestra.",
+           "Sin soporte indica que falta una implementación apta. Fuera de alcance indica una exclusión expresa. Una raya (—) indica que faltan datos."),
+    "zh": ("各功能的成熟度", "功能 | 成熟度 | 适用范围与限制",
+           "稳定范围指有兼容性保证的契约。有限支持指已实现但有使用条件的扩展功能。",
+           "预览版的接口可能变化。候选版是供评估的待发布软件包。实验阶段指原型。参考示例仅涵盖示例中的用法。",
+           "暂不支持表示没有符合条件的实现。范围之外表示明确排除的功能。表中的“—”表示暂无验证记录。"),
+}
+
+
+def maturity_section(lang):
+    rows = json.loads(MATURITY.read_text("utf8"), object_pairs_hook=unique)
+    title, header, *guide = GUIDE[lang]
+    lines = [anchor("capabilities"), "## " + title, "", *("- " + line for line in guide),
+             "", f"| {header} |", "|---|---|---|"]
+    names = set()
+    for key, row in rows.items():
+        if (set(row) != {"level", "target", *LANGS} or row["level"] not in LEVELS
+                or not re.fullmatch(r"[a-z][a-z0-9-]*", key)):
+            raise ValueError(f"Invalid maturity record: {key}")
+        name, scope = row[lang]
+        target = row["target"].format(lang="" if lang == "en" else "." + lang)
+        if (name in names or not all(s.strip() and not re.search(r"[|\r\n]", s)
+                                     for s in (name, scope, target)) or len(scope) > 200):
+            raise ValueError(f"Invalid feature in {lang}: {key}")
+        names.add(name)
+        level = LEVELS[row["level"]][LANGS.index(lang)]
+        lines.append(f"| [{name}]({target}) | {level} | {scope} |")
+    return "\n".join(lines) + "\n\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
@@ -155,6 +208,11 @@ def main():
     for lang in LANGS:
         path = edition(REFERENCE, lang)
         body = (ROOT / path).read_text("utf8")
+        before, start, rest = body.partition(anchor("capabilities"))
+        _, end, after = rest.partition(anchor("dsp"))
+        if not start or not end:
+            raise SystemExit(f"Missing maturity section in {path}")
+        body = before + maturity_section(lang) + end + after
         tables = re.findall(r"(?:^\|.*\|\n)+", body, re.M)
         if len(tables) != 6 or any(len(set(line.count("|") for line in table.splitlines())) != 1 for table in tables):
             raise SystemExit(f"Unexpected compatibility table shape in {path}")

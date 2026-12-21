@@ -1,4 +1,11 @@
 {
+  "sdkFeatureMaturity": {
+    "branch": "develop",
+    "source": "0e358737d84555ef87acf89007523ee6636c0b67",
+    "scope": "sdk/features/maturity.json defines 23 features in eight categories for the four compatibility pages. Audio selection evidence retained in sdk/features/data/pitch.json.",
+    "checks": "Catalog regeneration, local links and generator tests on Windows. Documentation only. SDK runtime and hosts not retested.",
+    "next": "Update the existing feature ID when its supported scope changes."
+  },
   "pitchReselection": {
     "branch": "develop",
     "verifiedSource": "8577de77fd12d69b58ea68cf14fb91585368d278",

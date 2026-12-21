@@ -28,6 +28,20 @@ class CatalogTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             catalog.load_records()
 
+    def test_feature_maturity(self):
+        rows = json.loads(catalog.MATURITY.read_text("utf8"))
+        for lang in catalog.LANGS:
+            lines = catalog.maturity_section(lang).splitlines()
+            labels = [line.split("|")[2].strip() for line in lines if line.startswith("| [")]
+            self.assertEqual(labels, [catalog.LEVELS[r["level"]][catalog.LANGS.index(lang)]
+                                      for r in rows.values()])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "maturity.json"
+            rows["lite"]["level"] = "unknown"
+            path.write_text(json.dumps(rows), encoding="utf8")
+            with patch.object(catalog, "MATURITY", path), self.assertRaises(ValueError):
+                catalog.maturity_section("ja")
+
     def test_direct_append_fails_check_and_is_replaced_on_write(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -44,6 +58,13 @@ class CatalogTests(unittest.TestCase):
                     catalog.main()
                 catalog.main()
                 self.assertEqual(index.read_bytes(), expected)
+                ref = root / catalog.REFERENCE
+                original = ref.read_bytes()
+                ref.write_bytes(original.replace(b"## Maturity", b"Extra log entry\n## Maturity"))
+                with patch.object(sys, "argv", ["catalog"]), self.assertRaisesRegex(SystemExit, "compatibility"):
+                    catalog.main()
+                catalog.main()
+                self.assertEqual(ref.read_bytes(), original)
 
 
 if __name__ == "__main__":

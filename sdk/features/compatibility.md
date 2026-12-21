@@ -5,20 +5,37 @@
 [← SDK feature reference](README.md) · Machine-assisted text.
 
 <a id="capabilities"></a>
-## Maturity by operation
+## Maturity by feature
 
-Implemented means the named operation exists. Preview interfaces can change. Experimental entries are reproducible examples. Unsupported means the specified route is unavailable. A dash elsewhere means no evidence in this review.
+- Stable scope covers guaranteed contracts. Limited support covers implemented extensions with specific limits.
+- Preview interfaces may change. A release candidate is packaged for evaluation. Experimental features are prototypes. A reference example covers only the sample.
+- Unsupported means no qualifying implementation. Out of scope means deliberately excluded. A dash (—) means no evidence is recorded.
 
-| Operation | Maturity | Boundary |
+| Feature | Maturity | Scope and limits |
 |---|---|---|
-| [Core / OSTFP / Lite](../reference/README.md) | Implemented | Read, scoped edits and supported projections. Review losses before accepting. |
-| [Score recognition](../../examples/sdk/score-recognition/README.md#printed-spacing) | Experimental | [Status](notation.md#recognition) |
-| MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
-| Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
-| WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
-| singing-host/1 | Experimental | Node.js verifies singing-transfer/2 and can regenerate voices. C++17 plays the confirmed cast without an interpreter. Separate synthesis requires CPython. [Status](singing.md#singing) |
-| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. [audio-analysis](analysis.md#analysis) |
-| instrument-stems / AAX | Unsupported | No qualified instrument-stems method. AAX is outside the Tools adapter scope. |
+| [Score and project I/O](../SCOPE.json) | Stable scope | TypeScript and Python. Stability covers only the nine SDK 1.0 contracts. |
+| [Native OSTFP readers](../FEATURES.tsv) | Preview | C ABI and C++ readers have their own version boundary. Rust is read-only. |
+| [OSTF Lite](../reference/README.md) | Limited support | Chords, melody and sections. Check losses before reducing a Core score. |
+| [MusicXML exchange](notation.md#xml-status) | Limited support | Initial tempo and repeats for an existing score. Full notation round trips are unverified. |
+| [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |
+| [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Bounded display and editing of grouped measures. Check score and voice constraints. |
+| [Phrase editing](notation.md#delete) | Reference example | Python examples for a selected voice. A published example ZIP does not extend SDK guarantees. |
+| [Score recognition](notation.md#recognition) | Experimental | PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| [Arrangement generation](score.md#arrangement) | Experimental | Compare and undo candidates in a reference host. External AI and DAW use unverified. |
+| [Portable DSP effects](effects.md#dsp-status) | Preview | Check the installed library for supported effects. Offline and block processing differ. |
+| [Keys instruments](effects.md#keys) | Release candidate | Candidate build with playback recovery tests. Real-time deadlines are not guaranteed. |
+| [Offline pitch processing](../portable-dsp/FEATURES.tsv) | Preview | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
+| [Audio editing](pitch.md#audio-editing) | Experimental | Prototype for range selection and boundary checks. Warp rendering is planned. |
+| [Built-in singing synthesis](singing.md#ipa) | Preview | WAV preview using a limited IPA inventory, constant tempo and up to 60 seconds. |
+| [External singing engines](singing.md#singing) | Experimental | Offline reference workflow. CPython is required for synthesis. No real-time verification. |
+| [Vocal MIDI exchange](singing.md#midi) | Reference example | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
+| [Harmonic and percussive separation](analysis.md#separation) | Preview | HPSS produces two offline estimates. They do not identify instruments. |
+| [Pitch-guided extraction](analysis.md#attacks) | Preview | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
+| [Onset analysis](analysis.md#analysis) | Experimental | Offline mono measurements. Results are not automatically applied to a score. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Instrument stems](../source-separation/README.md) | Unsupported | No qualified method is registered for instrument-stems. |
+| [OSTF Tools negotiation](../typescript/FEATURES.tsv) | Limited support | SDK extension for draft contracts. Available functions depend on the host and revision. [Tools](../../examples/sdk/tool-session/README.md) |
+| [Plug-in hosting](hosts.md#mac-playback) | Experimental | Reference hosts cover selected formats and platforms. See the host table for details. |
+| [AAX adapter](../../docs/DEVELOPMENT_PLAN.ja.md) | Out of scope | Outside the Tools adapter scope. A saved format identifier can still be present. |
 
 <a id="dsp"></a>
 ## DSP and effects catalog
