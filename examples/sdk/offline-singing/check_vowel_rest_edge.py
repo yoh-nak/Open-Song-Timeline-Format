@@ -11,7 +11,7 @@ from checkpoint_excerpt import plan
 import continuous
 
 
-def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None):
+def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=()):
     data=json.loads(source(816,60))
     lyrics=data["lyrics"]
     first,second,reading={"e":("め","え","メ"),"o":("も","お","モ")}[vowel]
@@ -50,7 +50,7 @@ def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None):
     flags=CONNECTED+["--held-vibrato-ramp","--wide-held-slide","--held-slide-level",
                      "--held-slide-crest","--high-mid-recovery"]
     run(raw,folder/name,EXTENDED+CONNECTED,
-        routes={"voice.lead":cmd+flags+(["--rest-edge"] if enabled else [])},
+        routes={"voice.lead":cmd+flags+(["--rest-edge"] if enabled else [])+list(extra)},
         strict=True,mix=True,ipa_choices=encode(policy),reuse=reuse)
 
 def verify(folder,label):

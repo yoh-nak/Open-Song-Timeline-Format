@@ -3653,8 +3653,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+rest-dynamics/1")
     phrase_phases = caps.get("phraseVibratoDegrees", {})
     phrase_ids = {u["id"]: u.get("phraseId") for u in job["units"]} if rest_dynamics or phrase_phases else {}
-    rest_entry = state_format.endswith("+rest-entry/1")
-    state_format = state_format.removesuffix("+rest-entry/1")
+    rest_air_span = state_format.endswith("+rest-entry/2")
+    rest_suffix = "+rest-entry/2" if rest_air_span else "+rest-entry/1"
+    rest_entry = state_format.endswith(rest_suffix)
+    state_format = state_format.removesuffix(rest_suffix)
+    entry_limit = FULL_REST if rest_air_span else ENTRY_AIR
     phrase_join = state_format.endswith("+phrase-join/1")
     state_format = state_format.removesuffix("+phrase-join/1")
     vibrato_join = state_format.endswith("+vibrato-join/1")
@@ -3773,7 +3776,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
         gap_index = len(codec.unpack(initial)) - 10
         gap_offset = codec.size
         codec = struct.Struct(codec.format + "H")
-        initial += struct.pack("<H", ENTRY_AIR)
+        initial += struct.pack("<H", entry_limit)
         reset += bytes(2)
     if tap_fall:
         fall_index = len(codec.unpack(initial)) - 10
@@ -3969,7 +3972,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     prior = codec.unpack(state)[10:]
             if prior is None:
                 breath_mix = ()
-            if rest_entry and ordinal and ENTRY_DRY < gap < ENTRY_AIR:
+            if rest_entry and ordinal and ENTRY_DRY < gap < entry_limit:
                 state = bytearray(initial)
                 struct.pack_into("<H", state, gap_offset, gap)
             else:
@@ -4024,6 +4027,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if breath_mix:
             checkpoint = bytes(state)+b"".join(BREATH_POINT.pack(*p) for p in breath_mix)
         checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(checkpoint).decode()))
+        if rest_air_span:
+            # Keep the full gap in the checkpoint, but preserve the old
+            # 100 ms saturation for every other articulation and consonant.
+            air_gap = history[gap_index]
+            history[gap_index] = min(air_gap, ENTRY_AIR)
         symbol = event["symbol"]
         if event["alphabet"] != "ipa" or symbol not in caps["supportedIPA"]:
             diagnostics.append(dict(eventId=event["id"], code="unsupported-phoneme", action="silence",
@@ -4139,6 +4147,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Very short vowels need a voiced core. Ease both the gap and
                 # the available vowel duration, keeping the same pulse clock.
                 air_weight = _ease((history[gap_index]-ENTRY_DRY)/(ENTRY_AIR-ENTRY_DRY))
+                if rest_air_span:
+                    air_weight *= .55+.45*_ease((air_gap-ENTRY_DRY)/(FULL_REST-ENTRY_DRY))
                 air_weight *= _ease((stop-start-VOWEL_DRY)/(VOWEL_AIR-VOWEL_DRY))
             if (rest_entry and air_weight) or (not rest_entry and stop-start >= RATE//10):
                 onset = min(RATE*42//1000, (stop-start)//3)
@@ -7783,6 +7793,8 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--rest-air-span", action="store_true",
+                        help="grade vowel breath through 250 ms of preceding silence")
     parser.add_argument("--rest-entry", action="store_true",
                         help="blend direct and aspirated vowel attacks across 20–100 ms rests")
     parser.add_argument("--long-breath", action="store_true",
@@ -8014,6 +8026,8 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry_level and not args.rest_entry:
         parser.error("--rest-entry-level requires --rest-entry")
+    if args.rest_air_span and not args.rest_entry:
+        parser.error("--rest-air-span requires --rest-entry")
     if args.rest_entry and not args.vowel_entry:
         parser.error("--rest-entry requires --vowel-entry")
     if args.brief_gap_release and not (args.short_rest and args.breath_release and args.rest_dynamics):
@@ -8744,6 +8758,10 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.rest_air_span:
+        fmt = caps["range"]["stateFormat"].removesuffix("+rest-entry/1")
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restairspan/1",
+                    range=dict(caps["range"], stateFormat=fmt+"+rest-entry/2"))
     if args.ni_range:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nirange/1", niRange=True)
     if args.ni_bridge:
