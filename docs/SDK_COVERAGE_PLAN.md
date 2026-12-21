@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · b111bf6c8 · [Connected tap opening](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference example. Requires --tap-smooth. Checkpoint suffix +tap-opening/1 stores two extra bytes for tap length, lookahead increases by 2832 frames at 48 kHz. Rebuild checkpoints for this engine. No SDK API, default or protocol change.
+
 
 2026-12-21 · 63f7d7523 · [Four vocal takes](../tools/pitch_vocal_audition.md#en) · Internal Windows x64 Python/Node evidence for pitch-render-v1. Twelve exact reopens, 32 audition clips, no listener or DAW acceptance. [4人の持続母音](../tools/pitch_vocal_audition.md#ja) で固定移調と境界を測定。既存の処理図とSDK、ABIに変更なし。
 

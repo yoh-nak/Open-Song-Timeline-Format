@@ -88,6 +88,7 @@ python examples/sdk/offline-singing/check_settled_release.py morning-sea phrase-
 python examples/sdk/offline-singing/check_pickup_mi.py phrase-release nasal-pickup
 python examples/sdk/offline-singing/check_pickup_ramp.py nasal-pickup pickup-ramp
 python examples/sdk/offline-singing/check_upper_mi.py high-mi
+python examples/sdk/offline-singing/check_tap_opening.py high-mi tap-opening
 python examples/sdk/offline-singing/restart_host.py batch morning-sea/morning-sea.ostf morning-sea/extended-dry sea-output --recover --velocity --target voice.lead lead.7.0 morning-sea/lead.7.0.ostf morning-sea/extended-lead.7.0 --target voice.lower lower.12.0 morning-sea/lower.12.0.ostf morning-sea/extended-lower.12.0
 python examples/sdk/offline-singing/restart_host.py apply --recover duet-restarts/duet.ostf duet-restarts/lead.14.p1.ostf duet-restarts/extended-base duet-restarts/extended-lead.14.p1 recovered voice.lead lead.14.p1
 python examples/sdk/offline-singing/restart_host.py batch duet-restarts/duet.ostf duet-restarts/extended-base duet-output --contour --target voice.lead lead.12.p1 duet-restarts/lead.12.p1.ostf duet-restarts/extended-lead.12.p1 --target voice.lower lower.14.p1 duet-restarts/lower.14.p1.ostf duet-restarts/extended-lower.14.p1
@@ -833,7 +834,20 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 | extended · 76 | -25.47 → -22.49 | -15.40 → -15.40 | 10.08 → 7.09 |
 | extended · 77 | -24.34 → -21.36 | -14.93 → -14.93 | 9.41 → 6.43 |
 
+[Mira · arena](check_tap_opening.py) · `--tap-opening` + `--tap-smooth` · `+tap-opening/1` · `lookaheadFrames +2832` · `tap-opening/taps.json` · `tap-opening/compare.html` · `tap-opening/focus/compare.html`
+
+| 48 kHz · frame · MIDI | /ɾ/ −6…0 ms · dBFS | 0–6 ms · dBFS | 20–50 ms · dBFS |
+|---|---:|---:|---:|
+| voice.lead · 186031 · 67 · /a/ | -11.83 → -11.83 | -11.66 → -11.66 | -12.09 → -12.09 |
+| voice.lead · 245111 · 79 · /a/ | -8.84 → -10.24 | -8.38 → -10.07 | -10.89 → -10.89 |
+| voice.lead · 295662 · 76 · /e/ | -14.86 → -14.86 | -15.92 → -15.92 | -14.85 → -14.85 |
+| voice.lower · 186031 · 60 · /a/ | -12.08 → -12.08 | -11.94 → -11.94 | -12.07 → -12.07 |
+| voice.lower · 245111 · 72 · /a/ | -14.75 → -14.75 | -14.92 → -14.92 | -14.08 → -14.08 |
+| voice.lower · 295662 · 67 · /e/ | -11.08 → -11.20 | -10.68 → -10.82 | -11.63 → -11.63 |
+
 ## ja
+
+弾き音 /ɾ/ に続く母音の冒頭が安定部より0.8 dBを超えて強い場合、境界の前9 msから後20 msまで最大2.5 dB抑える。表は母音開始基準のRMS（オフ→オン）。再開用に弾き音の長さを2バイト追加し、旧状態は再利用しない。主旋律「Mira」と下声「arena」で4分割一致。全体は主旋律・二声、抜粋は各声部。未聴。
 
 休符後の高い /mi/ で、弱い /m/ を最大3 dB補う。表は子音開始を基準とした内部試験のRMSと母音との差（オフ→オン）。2設定×11音高。試聴用スコアはスペイン語部分を二声とも1オクターブ上げた。主旋律のMIDI 77で差は10.60→7.62 dB。下声と後続母音は不変。全体と抜粋は未聴。
 
@@ -993,6 +1007,8 @@ python examples/sdk/offline-singing/checkpoint_excerpt.py FOLDER INDEX START STO
 
 ## en
 
+When a vowel after /ɾ/ starts over 0.8 dB above its body, ease the boundary by up to 2.5 dB from −9 to +20 ms. RMS relative to vowel onset, off → on. Two extra checkpoint bytes hold the tap duration. Rebuild old states. Four-part parity for Mira lead and arena lower. Full lead and duet pairs and individual excerpts unrated.
+
 Support weak high /m/ before /i/ after rests by up to 3 dB. Internal RMS probes relative to consonant onset and vowel minus nasal levels, off → on. Two profiles, eleven pitches. Both Spanish parts rise an octave in the listening score. Lead MIDI 77 gap 10.60 → 7.62 dB. Lower part and vowel unchanged. Full pairs and excerpts unrated.
 
 Ramp the /mi/ gain limit over 75–100 ms of silence. Internal rest probes, off → on. Across two profiles and seven pitches the largest 4799→4800 frame step fell from 1.8661 dB to under 0.000006 dB. Listening score extends the preceding /a/ and note by 213 ticks for a 4750-frame rest. Full and excerpt lead and duet pairs unrated.
@@ -1151,6 +1167,8 @@ In a new directory, `extended-mix.wav` and `compact-mix.wav` play matched old an
 
 ## es
 
+Si el inicio de la vocal tras /ɾ/ supera al cuerpo en más de 0,8 dB, se atenúa hasta 2,5 dB entre −9 y +20 ms. RMS desde el inicio vocálico, sin y con ajuste. Dos bytes nuevos guardan la duración de /ɾ/. Regenerar estados anteriores. Cuatro segmentos idénticos en Mira y arena. Voz principal y dúo completos y fragmentos individuales sin evaluar.
+
 Se refuerza hasta 3 dB la /m/ débil de /mi/ aguda tras una pausa. RMS desde el inicio consonántico y diferencia vocal menos nasal, sin y con ajuste. Dos perfiles y once alturas. Ambas voces suben una octava en español. Diferencia en MIDI 77 de 10,60 a 7,62 dB. Voz grave y vocal idénticas. Pares y fragmentos sin evaluar.
 
 El límite de refuerzo de /mi/ aumenta entre 75 y 100 ms de pausa. Pruebas internas sin y con ajuste. Dos perfiles y siete alturas, salto máximo de 4799 a 4800 muestras de 1,8661 a menos de 0,000006 dB. Se alargan /a/ y su nota 213 ticks para dejar 4750 muestras de pausa. Voz y dúo completos y breves sin evaluar.
@@ -1308,6 +1326,8 @@ En la segunda comparación, `short-u`, una /u/ con curva lineal tras /s/ de más
 En la carpeta nueva, `extended-mix.wav` y `compact-mix.wav` presentan la versión previa y la nueva con niveles igualados y 0,5 s de silencio. Para vocales con curva tras /s/ de más de 20 y menos de 40 ms, se ajustan los primeros 15 ms. La tabla muestra el máximo salto entre ventanas contiguas de 5 ms desde −5 hasta +15 ms. Los finales y las consonantes siguientes se conservaron. A los 14 ms la desviación estimada alcanzó 20,2 cents. La ventana incluye la transición tonal. Faltan pruebas de inteligibilidad y naturalidad.
 
 ## zh
+
+若 /ɾ/ 后元音的起音比稳定段高出 0.8 dB 以上，在 −9 至 +20 ms 范围内最多衰减 2.5 dB。表中为相对元音起点的 RMS（关闭→开启）。检查点增加两字节记录闪音时长，需重新生成旧状态。Mira 主声部与 arena 低声部四段重合成一致。全曲主声部、二重唱及各声部片段尚未听评。
 
 休止后的高音 /mi/ 中，较弱的 /m/ 最多增强 3 dB。表中为从辅音起点计时的内部测试 RMS 和元音减鼻音的差值（关闭→开启）。两种配置、十一个音高。试听曲西班牙语部分两声部均升高八度。主声部 MIDI 77 差值从 10.60 降至 7.62 dB。低声部和元音不变。全曲及片段尚未听评。
 

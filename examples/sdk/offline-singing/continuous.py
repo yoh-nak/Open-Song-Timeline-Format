@@ -886,6 +886,28 @@ def _settle_voiced_arrival(audio, edge, duration, strength, lead, *, nasal, vowe
         struct.pack_into("<h", audio, pos, round(value*10**(-cut*weight/20)))
 
 
+def _tap_opening(audio, edge, duration, tap_frames):
+    """Ease a shared release crest. Derive gain from the resumable vowel alone."""
+    ms = RATE//1000
+    weight = _ease((duration-50*ms)/(20*ms))*_ease((tap_frames-34*ms)/(10*ms))
+    if not weight:
+        return
+    x = struct.unpack_from(f"<{50*ms}h", audio, 2*edge)
+    attack = sum(v*v for v in x[:6*ms])/(6*ms)
+    body = sum(v*v for v in x[20*ms:])/(30*ms)
+    if body < 100**2 or attack <= body:
+        return
+    cut = weight*min(2.5, 10*math.log10(attack/body)-.8)
+    if cut <= 0:
+        return
+    # On resume the host already owns all samples before the vowel.
+    for i in range(max(-9*ms,-edge),20*ms):
+        envelope = _ease((i+9*ms)/(8*ms))*_ease((20*ms-i)/(17*ms))
+        at = 2*(edge+i)
+        value, = struct.unpack_from("<h", audio, at)
+        struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
+
+
 def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
     """Tame a voiced release only when it exceeds both vowel onset and body."""
     ms = RATE//1000
@@ -3321,6 +3343,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
     repeat_ids = set(caps.get("reattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    tap_opening = state_format.endswith("+tap-opening/1")
+    state_format = state_format.removesuffix("+tap-opening/1")
     nasal_link = state_format.endswith("+nasal-link/1")
     state_format = state_format.removesuffix("+nasal-link/1")
     slide_level = state_format.endswith("+portamento-level/1")
@@ -3541,6 +3565,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
         codec = struct.Struct(codec.format + "H")
         initial += struct.pack("<H", ENTRY_AIR)
         reset += bytes(2)
+    if tap_opening:
+        tap_length_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "H")
+        initial += bytes(2)
+        if entry:
+            reset += bytes(2)
     if tap_carry:
         # Preserve the singer's actual vowel across a resume at the tap.
         tap_index = len(codec.unpack(initial)) - 10
@@ -6851,6 +6881,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         and target_note["id"] not in curves and target_note["midi"] > note["midi"]):
                     history[core_index] = (_linked_i_reference(audio,stop-origin,stop-start)
                                            if linked_body else 3)
+        if tap_opening:
+            if history[tap_length_index] and symbol in vowels and curve is None and event.get("namespace") is None:
+                _tap_opening(audio, start-origin, stop-start, history[tap_length_index])
+            history[tap_length_index] = 0
+            if (tap_from and target and curve is None and event.get("namespace") is None
+                    and following.get("namespace") is None and stop == following["startFrame"]
+                    and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]):
+                history[tap_length_index] = min(stop-start, RATE)
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -7404,6 +7442,8 @@ if __name__ == "__main__":
                         help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
+    parser.add_argument("--tap-opening", action="store_true",
+                        help="ease a strong vowel opening across a connected IPA tap")
     parser.add_argument("--upper-mi-body", action="store_true",
                         help="support weak high /m/ before /i/ after a rest")
     parser.add_argument("--smooth-pickup-mi", action="store_true",
@@ -7627,6 +7667,8 @@ if __name__ == "__main__":
         parser.error("--rest-close-tail requires --medium-breath-tail and --close-support")
     if args.medium_breath_tail and not args.breath_tail:
         parser.error("--medium-breath-tail requires --breath-tail")
+    if args.tap_opening and not args.tap_smooth:
+        parser.error("--tap-opening requires --tap-smooth")
     if args.upper_mi_body and not args.smooth_pickup_mi:
         parser.error("--upper-mi-body requires --smooth-pickup-mi")
     if args.smooth_pickup_mi and not args.pickup_mi:
@@ -9029,6 +9071,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-smoothpickupmi/1", smoothPickupMi=True)
     if args.upper_mi_body:
         caps = dict(caps, engineId=caps["engineId"]+"-uppermibody/1", upperMiBody=True)
+    if args.tap_opening:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-tapopening/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-opening/1"),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*59//1000))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
