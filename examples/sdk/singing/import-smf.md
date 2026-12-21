@@ -16,7 +16,7 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --
 <a id="ja"></a>
 ## 日本語
 
-書出時の `report.json` を `--clip-report` で指定すると、MIDIのSHA-256と各音符の範囲を確認し、クリップの位置と長さを復元します。IDは新しくなります。レポートなしでは各声部を1クリップにまとめます。下の例では曲頭から840 Tickの音符が、2番目のクリップ内では30 Tickに戻ります。複数クリップの復元後はチャンネルを `--channel` で指定してください。
+書出時の `report.json` を `--clip-report` で指定すると、MIDIのSHA-256と各音符の範囲を確認し、クリップの位置と長さを復元します。IDは新しくなります。レポートなしでは各声部を1クリップにまとめます。下の例では曲頭から840 Tickの音符が、2番目のクリップ内では30 Tickに戻ります。複数クリップの復元後も `--channels-from` で元のチャンネルに戻せます。
 
 クリック間隔は四分音符を24とするMIDIクロック数です。取込時に `report.json` の `clickMap` に記録し、スコア単体には保存しません。書出時に `--clicks-from` で元の歌声MIDIを指定すると、歌詞や音高を編集した後も間隔を復元できます。PPQと全拍子の位置・分子・分母が一致しない場合は拒否します。全区間を同じ間隔にするには `--clocks-per-click` で1～255を指定します。省略時は24です。
 
@@ -24,7 +24,7 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --
 
 書出では原本 `source.ostf`、`voices.mid`、`report.json` を保存します。各声部に、重ならない複数のクリップを置けます。各クリップに音符が必要です。末尾の休符と指定済みベロシティを保持し、未指定の場合だけ88を使います。`extendMissingLyrics` が真なら再取込に `--extend-missing-lyrics` を付けます。既定ではトラック順にチャンネルを割り当てます。
 
-元のチャンネルに戻すには `--channels-from` で取込元のMIDIを指定します。PPQとIDごとのトラック内容が一致すれば、声部の並べ替えや歌詞編集の後も復元できます。音符やトラック名を変更した場合は、全トラックに `--channel ID=番号` を指定してください。番号は1～16で重複できません。
+元のチャンネルに戻すには `--channels-from` で取込元のMIDIを指定します。PPQ、トラックID・名前、音符ID・曲頭からの位置・長さ・音高・ベロシティ、トラック終端が一致すれば、声部の並べ替えや歌詞編集の後も復元できます。音符やトラック名を変更した場合は、全トラックに `--channel ID=番号` を指定してください。番号は1～16で重複できません。
 
 歌詞付きの単音トラックを声部ごとに分け、編集用のスコア候補を作るPython実行例です。出力先は新規フォルダーを指定します。原本は `source.mid`、候補は `candidate.ostf`、両者のSHA-256、テンポの丸め、チャンネルと省略項目は `report.json` に残ります。音高・位置・長さ・発音時のベロシティを保持します。声部ごとに歌詞を連結し、IDを新しく作ります。発音、声質、元のIDは復元できません。
 
@@ -33,7 +33,7 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --
 <a id="en"></a>
 ## English
 
-Pass the export `report.json` to `--clip-report` to restore clip positions and lengths after checking the MIDI SHA-256 and note bounds. IDs are regenerated. Without it each part becomes one clip. In the example below the note at song tick 840 returns to local tick 30 in clip 2. After restoring multiple clips, use `--channel` for channel assignments.
+Pass the export `report.json` to `--clip-report` to restore clip positions and lengths after checking the MIDI SHA-256 and note bounds. IDs are regenerated. Without it each part becomes one clip. In the example below the note at song tick 840 returns to local tick 30 in clip 2. After restoring multiple clips, use `--channels-from` to recover the source channels.
 
 There are 24 MIDI clocks per quarter note. Import records the interval in `report.json` under `clickMap`, outside standalone Core. Use `--clicks-from` with the original vocal MIDI after lyric or pitch edits. PPQ and every meter tick, numerator and denominator must match. Alternatively set `--clocks-per-click` to 1–255 for all meters. The default is 24.
 
@@ -41,7 +41,7 @@ Both directions accept up to 4096 events per map including tick zero. The meter 
 
 Export saves the original `source.ostf`, `voices.mid` and `report.json`. Each part accepts multiple nonoverlapping clips containing notes. Trailing rests and authored velocities survive. Missing velocities use 88. When `extendMissingLyrics` is true, reimport with `--extend-missing-lyrics`. Channels default to track order.
 
-Use `--channels-from` with the original MIDI after reordering tracks or editing lyrics. PPQ and complete tracks matched by ID must agree. After changing notes or track names, use `--channel ID=N` for every track. Use distinct channels from 1 to 16.
+Use `--channels-from` with the original MIDI after reordering tracks or editing lyrics. Match PPQ, track IDs and names, note IDs, absolute starts, durations, pitches, velocities and track ends. After changing notes or track names, use `--channel ID=N` for every track. Use distinct channels from 1 to 16.
 
 This Python example creates an editable score candidate from monophonic vocal tracks. Use a new directory. It contains the original `source.mid`, `candidate.ostf` and `report.json` with both SHA-256 digests, tempo rounding, channels and omissions. Pitch, tick positions, duration and attack velocity survive import. Each track gets one concatenated phrase and new IDs. Pronunciation, timbre and original IDs cannot be recovered.
 
@@ -50,7 +50,7 @@ Use `--extend-missing-lyrics` only when an unlabelled note continues the previou
 <a id="es"></a>
 ## Español
 
-Indique el `report.json` de exportación con `--clip-report` para recuperar posiciones y duraciones tras verificar el SHA-256 del MIDI y los límites de las notas. Se generan nuevos ID. Sin informe se crea un clip por voz. En el ejemplo, la nota del tick 840 vuelve al tick local 30 del segundo clip. Tras recuperar varios clips, asigne canales con `--channel`.
+Indique el `report.json` de exportación con `--clip-report` para recuperar posiciones y duraciones tras verificar el SHA-256 del MIDI y los límites de las notas. Se generan nuevos ID. Sin informe se crea un clip por voz. En el ejemplo, la nota del tick 840 vuelve al tick local 30 del segundo clip. Tras recuperar varios clips, restaure los canales con `--channels-from`.
 
 Una negra equivale a 24 pulsos de reloj MIDI. La importación guarda el intervalo en `clickMap` de `report.json`, fuera de Core. Tras editar la letra o la altura, use `--clicks-from` con el MIDI vocal original. Deben coincidir los PPQ, la posición y la fracción de cada compás indicado. Para un intervalo fijo use `--clocks-per-click` de 1 a 255. El valor predeterminado es 24.
 
@@ -58,7 +58,7 @@ Ambas direcciones admiten hasta 4096 eventos por mapa, incluido el inicial. En l
 
 La exportación guarda el original `source.ostf`, `voices.mid` y `report.json`. Cada voz admite varios clips con notas sin solapamiento entre clips. Se mantienen los silencios finales y las velocidades de ataque indicadas. Si faltan se usa 88. Si `extendMissingLyrics` es verdadero, reimporte con `--extend-missing-lyrics`. Por defecto, los canales siguen el orden de las pistas.
 
-Use `--channels-from` con el MIDI original tras reordenar las pistas o editar la letra. Deben coincidir los PPQ y el contenido de cada pista por ID. Si cambia notas o nombres, indique `--channel ID=N` para cada pista con números distintos del 1 al 16.
+Use `--channels-from` con el MIDI original tras reordenar las pistas o editar la letra. Deben coincidir los PPQ, ID, nombres y finales de pista, así como los ID, inicios absolutos, duraciones, alturas y velocidades de las notas. Si cambia notas o nombres, indique `--channel ID=N` para cada pista con números distintos del 1 al 16.
 
 Este ejemplo de Python crea una propuesta de partitura con pistas vocales monofónicas. En una carpeta nueva guarda el original `source.mid`, la propuesta `candidate.ostf` y `report.json` con ambos SHA-256, redondeo del tempo, canales y omisiones. Conserva altura, posición, duración y velocidad de ataque. Concatena la letra por pista y crea identificadores nuevos. No recupera pronunciación, timbre ni identificadores originales.
 
@@ -67,7 +67,7 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 <a id="zh"></a>
 ## 简体中文
 
-用 `--clip-report` 指定导出的 `report.json`，校验 MIDI 的 SHA-256 和音符范围后恢复片段位置和长度。ID 会重新生成。不提供报告时，每声部合并为一个片段。下例中，全曲 Tick 840 的音符在第二个片段内恢复到 Tick 30。恢复多个片段后请用 `--channel` 指定通道。
+用 `--clip-report` 指定导出的 `report.json`，校验 MIDI 的 SHA-256 和音符范围后恢复片段位置和长度。ID 会重新生成。不提供报告时，每声部合并为一个片段。下例中，全曲 Tick 840 的音符在第二个片段内恢复到 Tick 30。恢复多个片段后也可用 `--channels-from` 恢复原始通道。
 
 每个四分音符有 24 个 MIDI 时钟脉冲。导入时将节拍器间隔记录在 `report.json` 的 `clickMap` 中，单独的 Core 文件不保存该间隔。编辑歌词或音高后，使用 `--clicks-from` 指定原始歌声 MIDI。PPQ 以及每个拍号的位置、分子和分母必须一致。也可用 `--clocks-per-click` 为全曲指定 1 至 255 的固定间隔，默认值为 24。
 
@@ -75,7 +75,7 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 
 导出保存原件 `source.ostf`、`voices.mid` 和 `report.json`。每声部支持多个互不重叠且含音符的片段。保留末尾休止和指定力度，未指定时使用 88。若 `extendMissingLyrics` 为真，重新导入时请加上 `--extend-missing-lyrics`。默认按轨道顺序分配通道。
 
-重排轨道或编辑歌词后，可使用 `--channels-from` 指定原始 MIDI。PPQ 和按 ID 匹配的各轨道内容必须一致。修改音符或轨道名称后，请为所有轨道分别指定 `--channel ID=N`，通道编号为 1 至 16，不可重复。
+重排轨道或编辑歌词后，可使用 `--channels-from` 指定原始 MIDI。PPQ、轨道 ID、名称和结束位置，以及音符 ID、绝对起点、时长、音高和力度必须一致。修改音符或轨道名称后，请为所有轨道分别指定 `--channel ID=N`，通道编号为 1 至 16，不可重复。
 
 此 Python 示例将单音歌唱轨转换为可编辑的候选曲谱。在新目录中保存原件 `source.mid`、候选文件 `candidate.ostf` 和记录两份 SHA-256、速度舍入、通道及省略项的 `report.json`。保留音高、位置、时长和起音力度。逐轨拼接歌词并生成新 ID。无法恢复发音、音色和原 ID。
 

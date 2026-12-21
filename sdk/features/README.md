@@ -87,7 +87,7 @@ Results apply only to the listed versions, environments and examples.
 | Feature | Version, test scope and limitations | Evidence |
 |---|---|---|
 | <a id="singing"></a>singing-host/1 | Experimental source only. Local receiver kit rebuilt after extraction. Windows x64. Two stems, mix and six block reads matched. No DAW or realtime test. | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
-| <a id="midi"></a>MIDI · SMF 1 | Matching source MIDI restored 24/12/36 clocks per click. Distinct channels 1–16 by track ID. Restored 3 and 16 after reordering with the original MIDI. Two nonoverlapping clips restored with the export report. MIDI alone yields one clip per part. Windows Python 3.12.14 tests covered 4096 events of each type separately. No DAW test. | [Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) |
+| <a id="midi"></a>MIDI · SMF 1 | Restored channels 3 and 16 after splitting clips, reordering parts and editing lyrics. Seven mismatches rejected. Matching source MIDI restored 24/12/36 clocks per click. Distinct channels 1–16 by track ID. Restored 3 and 16 after reordering with the original MIDI. Two nonoverlapping clips restored with the export report. MIDI alone yields one clip per part. Windows Python 3.12.14 tests covered 4096 events of each type separately. No DAW test. | [Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) |
 
 #### Separation and analysis
 

@@ -87,7 +87,7 @@ Los resultados se limitan a las versiones, entornos y ejemplos indicados.
 | Función | Versión, pruebas y límites | Evidencia |
 |---|---|---|
 | <a id="singing"></a>singing-host/1 | Solo fuentes experimentales. Kit receptor recompilado tras la extracción. Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real. | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
-| <a id="midi"></a>MIDI · SMF 1 | Se recuperaron 24/12/36 pulsos por clic con el MIDI original compatible. Canales distintos del 1 al 16 por ID. Se recuperaron los canales 3 y 16 del MIDI original tras reordenar las pistas. Dos clips sin solapamiento recuperados con el informe. Solo MIDI produce un clip por voz. Pruebas en Windows con Python 3.12.14 con 4096 eventos de cada tipo por separado. Sin prueba en DAW. | [Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) |
+| <a id="midi"></a>MIDI · SMF 1 | Canales 3 y 16 recuperados tras dividir clips, reordenar voces y editar letras. Se rechazaron siete discrepancias. Se recuperaron 24/12/36 pulsos por clic con el MIDI original compatible. Canales distintos del 1 al 16 por ID. Se recuperaron los canales 3 y 16 del MIDI original tras reordenar las pistas. Dos clips sin solapamiento recuperados con el informe. Solo MIDI produce un clip por voz. Pruebas en Windows con Python 3.12.14 con 4096 eventos de cada tipo por separado. Sin prueba en DAW. | [Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) |
 
 #### Separación y análisis
 
