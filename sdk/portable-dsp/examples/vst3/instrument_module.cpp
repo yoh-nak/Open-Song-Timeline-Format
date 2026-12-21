@@ -5,6 +5,10 @@
 #include <pluginterfaces/vst/ivstaudioprocessor.h>
 #include <pluginterfaces/vst/ivsteditcontroller.h>
 #include <charconv>
+#ifdef __APPLE__
+#include <locale>
+#include <sstream>
+#endif
 #include <cstdlib>
 #include <cstring>
 #include <new>
@@ -262,9 +266,19 @@ public:
         }
         if (count == sizeof(text)) return kInvalidArgument;
         double semitones{};
+#ifdef __APPLE__
+        // Apple libc++ can provide floating to_chars without floating from_chars.
+        // This conversion is a controller operation, outside the audio callback.
+        if (!count || text[0] == '+') return kInvalidArgument;
+        std::istringstream input(std::string(text, count));
+        input.imbue(std::locale::classic());
+        if (!(input >> std::noskipws >> semitones) || !input.eof() || !(semitones >= -120 && semitones <= 120))
+            return kInvalidArgument;
+#else
         const auto result = std::from_chars(text, text + count, semitones);
         if (result.ec != std::errc{} || result.ptr != text + count || !(semitones >= -120 && semitones <= 120))
             return kInvalidArgument;
+#endif
         value = semitones / 240 + .5;
         return kResultOk;
     }

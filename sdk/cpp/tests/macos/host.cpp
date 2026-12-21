@@ -2,6 +2,7 @@
 #include "ostf/tools_vst3_draft.hpp"
 #include "tools_vst3_state_stream.hpp"
 #include "pluginterfaces/vst/ivstcomponent.h"
+#include "pluginterfaces/vst/ivstnoteexpression.h"
 #include "tools_vst3_parameter_probe.hpp"
 #include <CoreFoundation/CoreFoundation.h>
 #include <iostream>
@@ -37,7 +38,13 @@ bool probe(IPluginFactory& factory, bool instrument) {
             std::cerr << description << '\n' << proposal << '\n';
         } else if (result == kNoInterface && stage == draft::DiscoveryStage::queryInterface) {
             if (instrument) {
-                ok = bool(parameter_probe::query<Vst::IAudioProcessor>(*c, INLINE_UID_OF(Vst::IAudioProcessor)));
+                auto notes = parameter_probe::query<Vst::INoteExpressionController>(
+                    *c, INLINE_UID_OF(Vst::INoteExpressionController));
+                double value{};
+                ok = parameter_probe::query<Vst::IAudioProcessor>(*c, INLINE_UID_OF(Vst::IAudioProcessor)) &&
+                     notes && notes->getNoteExpressionValueByString(0, 0, Vst::kTuningTypeID, u"-12.5", value) == kResultOk &&
+                     std::abs(value - (.5 - 12.5 / 240)) < 1e-12 &&
+                     notes->getNoteExpressionValueByString(0, 0, Vst::kTuningTypeID, u"12x", value) == kInvalidArgument;
             } else {
                 ++gains;
                 const auto capture = [&] {
