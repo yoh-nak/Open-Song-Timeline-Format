@@ -32,11 +32,15 @@ ticks    cast          local    fixed   weighted
 
 ## ja
 
+[連続発音](joined-s.md#ja)
+
 [固定処理](focus-s.md#ja)との比較用に、新しい出力先を指定する。下声のノート、/s/、母音、ピッチを一緒に移動する。下声のフェーダー設定後に重なりの両端15 msを除いて声部ごとのRMSを測る。無音の声部がある場合や下声が6 dB以上小さい場合は追加で下げない。独自の名前空間がある音素も除外する。
 
 下声が先行・同時の24条件と下声が弱い10条件では調整前のPCMを保持。下声−18 dBでは強弱差をさらに広げず元のバランスを保つ。全16組で途中再開と全体合成が一致。共通コードの2声例で、自然さ、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Connected syllables](joined-s.md#en)
 
 Use a fresh directory to compare [fixed attenuation](focus-s.md#en). Move the lower note, /s/, vowel and pitch together. Measure each stem after the fader, excluding 15 ms at both overlap edges. Skip silent pairs, lower levels at least 6 dB below the lead and namespaced phones.
 
@@ -44,11 +48,15 @@ Earlier or simultaneous entries (24) and quiet backing (10) retained unprocessed
 
 ## es
 
+[Sílabas continuas](joined-s.md#es)
+
 Use una carpeta nueva para comparar la [atenuación fija](focus-s.md#es). Desplace juntos la nota inferior, /s/, vocal y tono. Mida el RMS de cada voz tras ajustar el nivel, excluyendo 15 ms de cada extremo del solapamiento. Se omiten voces en silencio, acompañamiento al menos 6 dB más bajo y fonemas con espacio de nombres.
 
 Las entradas anticipadas o simultáneas (24) y el acompañamiento débil (10) conservaron el PCM original. A −18 dB se conserva el equilibrio sin ampliar el contraste. Coincidieron la síntesis parcial y completa en los 16 pares. Dos voces con código común. Sin evaluar naturalidad, cobertura lingüística general, DAW ni tiempo real.
 
 ## zh
+
+[连续音节](joined-s.md#zh)
 
 使用新目录比较[固定衰减](focus-s.md#zh)。同步移动低声部音符、/s/、元音和音高曲线。推子调整后，去掉重叠两端各 15 ms，测量各声部 RMS。任一声部静音、低声部至少低 6 dB 或音素带命名空间时跳过。
 

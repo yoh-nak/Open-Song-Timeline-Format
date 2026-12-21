@@ -55,7 +55,7 @@ def measure(stems, origin, spans):
     return result
 
 
-def mixes(takes, source):
+def mixes(takes, source, *, connect=None):
     stems, spans, original = prepare(takes, source)
     lead, lower = (takes[k][0] for k in ("voice.lead", "voice.lower"))
     origin = lower["pcm"]["startFrame"]
@@ -75,7 +75,10 @@ def mixes(takes, source):
         dry = original if db == 0 else bus(backing)
         fixed = bus(focus(backing, origin, spans)) if spans else dry
         wet = bus(focus(backing, origin, weighted)) if spans else dry
-        yield db, weighted, dict(local=dry, fixed=fixed, weighted=wet)
+        audio = dict(local=dry, fixed=fixed, weighted=wet)
+        if connect is not None:
+            audio["joined"] = connect(lead, backing, origin, weighted, wet, bus)
+        yield db, weighted, audio
 
 
 def audition(root):
