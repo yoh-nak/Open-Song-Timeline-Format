@@ -26,11 +26,15 @@ first changed frame             original 96587       reverse 96589
 
 ## ja
 
+[子音の強弱](adaptive-si.md#ja)
+
 [母音の強弱](intent-si.md#ja)を先行する /s/ にも反映する試聴例です。スペイン語の /si/ で同じノートと歌詞単位に結び付いた30 ms以上の /s/ が /i/ に接するとき、子音中央の減衰量を母音のdB指定の70%に設定します。隣接する弱い母音があればその末尾から移行します。なければ子音の先頭から10 msかけて変化させます。両方式とも声部の音量調整後に重なる子音を再処理します。
 
 表は音量合わせ前の値です。ミキサーが前後を参照するため、更新には声部の開始時刻より早く変化し得る mixRanges を使います。差のない区間が480フレーム以下ならまとめます。2通りでコーラスを100800フレームから再合成し、全体合成と一致しました。母音中央の推定音程も両方式で一致しました。70%は試聴用の選択です。共通コードを使う参照実装で、聴感、言語別の明瞭度、他社製品、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Adaptive /s/](adaptive-si.md#en)
 
 Extend [vowel dynamics](intent-si.md#en) to an adjacent Spanish IPA /s/ of at least 30 ms sharing the /i/ note and lyric unit. The friction core uses 70% of the vowel attenuation in dB. Transition from the preceding soft vowel if contiguous, otherwise fade in over 10 ms. Both comparisons recompute overlapping sibilant control after stem gain.
 
@@ -38,11 +42,15 @@ Measurements precede listening normalization. Use mixRanges because context anal
 
 ## es
 
+[/s/ adaptable](adaptive-si.md#es)
+
 Aplique la [dinámica vocal](intent-si.md#es) a una /s/ española contigua de al menos 30 ms con la misma nota y unidad de letra que /i/. La fricción central recibe el 70% de la atenuación en dB. Se parte de la vocal suave contigua o se entra en 10 ms. Ambas variantes recalculan la sibilancia tras ajustar las voces.
 
 Las medidas preceden al ajuste de escucha. Use mixRanges porque el análisis puede afectar muestras anteriores. Se unen huecos sin cambios de hasta 480 cuadros. Ambas reanudaciones en el cuadro 100800 coincidieron con la síntesis completa. El tono central estimado coincidió entre variantes. El 70% es experimental. Los procesos comparten código. Sin evaluar escucha, inteligibilidad por idioma, terceros, DAW ni tiempo real.
 
 ## zh
+
+[辅音力度](adaptive-si.md#zh)
 
 将[元音力度](intent-si.md#zh)扩展到与 /i/ 相邻、同一音符及歌词单元且至少30毫秒的西班牙语 /s/。摩擦音中央采用元音分贝衰减量的70%。从相邻弱元音末尾过渡，否则在起始10毫秒内渐入。两种处理均在声部增益调整后重新计算重叠齿音。
 

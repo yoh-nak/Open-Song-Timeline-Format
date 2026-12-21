@@ -1,5 +1,6 @@
 """Follow soft vowel dynamics through the preceding IPA /s/ on a monitor bus."""
 import json
+import math
 from pathlib import Path
 import struct
 import sys
@@ -20,8 +21,8 @@ def phrase():
     return encode(song)
 
 
-def follow(job,dry,wet,rows):
-    """Apply 70% of the vowel's dB reduction to the friction core."""
+def follow(job,dry,wet,rows,*,adaptive=False):
+    """Optionally measure each friction core before applying vowel dynamics."""
     result=wet.copy()
     events=[]
     origin=job["pcm"]["startFrame"]
@@ -32,7 +33,7 @@ def follow(job,dry,wet,rows):
         if (not row or s["symbol"]!="s" or v["symbol"]!="i"
                 or any(p["alphabet"]!="ipa" or p.get("namespace") is not None for p in (s,v))
                 or s["endFrame"]!=v["startFrame"] or s["resolvedNoteId"]!=row["noteId"]
-                or s["unit_id"]!=v["unit_id"] or s["endFrame"]-s["startFrame"]<1440):
+                or s["unit_id"]!=v["unit_id"] or s["endFrame"]-s["startFrame"]<(481 if adaptive else 1440)):
             continue
         a,b=s["startFrame"]-origin,v["startFrame"]-origin
         prior=soft.get(phones[i-1]["id"]) if i else None
@@ -44,23 +45,41 @@ def follow(job,dry,wet,rows):
         left=prior["gainDb"] if prior else 0.
         right=row["gainDb"]
         core=.7*right
+        margin=480
+        weight=1.
+        if adaptive:
+            # Bound analysis to this syllable. Preserve very faint friction and
+            # taper the entire change near the ten-millisecond bypass.
+            margin=min(480,(b-a)//4)
+            level=rms(dry[a+margin:b-margin])
+            vowel=rms(dry[b+480:v["endFrame"]-origin-480])
+            relative=20*math.log10(max(1.,level)/max(1.,vowel))
+            weight=smooth((b-a-480)/240)*smooth((level-64)/192)*smooth((vowel-128)/384)
+            weight*=smooth((relative+28)/8)
+            if not weight:
+                continue
+            core=right*(.25+.75*smooth((relative+20)/14))
         for f in range(start,b+480):
-            enter=smooth((f-start)/(a+479-start))
-            exit_gain=smooth((f-b+480)/959)
+            enter=smooth((f-start)/(a+margin-1-start))
+            exit_gain=smooth((f-b+margin)/(margin+479))
             db=left+(core-left)*enter+(right-core)*exit_gain
-            result[f]=round(dry[f]*10**(db/20))
+            target=dry[f]*10**(db/20)
+            result[f]=round(wet[f]+weight*(target-wet[f])) if adaptive else round(target)
         events.append(dict(eventId=s["id"],noteId=row["noteId"],startFrame=start+origin,
                            consonantFrame=a+origin,vowelFrame=b+origin,endFrame=b+480+origin,
                            priorDb=left,coreDb=core,vowelDb=right))
+        if adaptive:
+            events[-1].update(weight=weight,relativeDb=relative,marginFrames=margin,
+                              coreDb=20*math.log10(1+weight*(10**(core/20)-1)))
     return result,events
 
 
-def compare(takes,source):
+def compare(takes,source,*,adaptive=False):
     separate,linked,changes={},{},{}
     for key,(job,pcm,_) in takes.items():
         dry,_=bridge(job,pcm)
         wet,_,rows=expression(job,dry,source)
-        adjusted,changes[key]=follow(job,dry,wet,rows)
+        adjusted,changes[key]=follow(job,dry,wet,rows,adaptive=adaptive)
         for dest,samples in ((separate,wet),(linked,adjusted)):
             dest[key]=(job,struct.pack(f"<{len(samples)}h",*samples),None)
     # Recalculate the shared sibilant cut from the actual levels on each bus.
