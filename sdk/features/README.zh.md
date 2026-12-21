@@ -40,7 +40,7 @@
 | Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
 | WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |
 | singing-host/1 | Experimental | 此路径需要外部工作进程，声部回调由宿主提供。 |
-| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | 可选宿主协议和离线分析示例的要求不同。 |
+| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | 可选宿主协议和离线分析示例的要求不同。 [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · Windows x64、Python 3.12.14 离线验证了 13 段 44.1 kHz 单声道钢琴录音中的 26 个片段。未验证 DAW，不自动编辑。 |
 | instrument-stems / AAX | 未支持 | 尚无合格的按乐器分轨方法。AAX 不在 Tools 适配范围内。 |
 
 <a id="dsp"></a>

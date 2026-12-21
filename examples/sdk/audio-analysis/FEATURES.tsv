@@ -20,3 +20,4 @@ Emerging spectral peaks	Reference example	onset-emergence/1 JSON, no SDK export	
 Short transient contrast and rise	Reference example	onset-burst/1 JSON, no SDK export	Windows x64	Python 3.12, 13 MusicNet piano takes	Offline comparison only	burst.md
 Attack timing comparison	Reference example	onset-attack/1 JSON, no SDK export	Windows x64	Python 3.12, 13 MusicNet piano takes	Offline comparison only	attack.md
 Onset shift audit	Reference example	onset-shift/1 JSON, no SDK export	Windows x64	Python 3.12, 13 disjoint MusicNet piano passages	Offline comparison only	shift.md
+Pre-onset level and selective delay	Reference example	onset-prelevel/1 JSON, no SDK export	Windows x64	Python 3.12.14, 26 passages from 13 mono piano recordings at 44.1 kHz, no DAW	Experimental offline comparison, no automatic edits	prelevel.md
