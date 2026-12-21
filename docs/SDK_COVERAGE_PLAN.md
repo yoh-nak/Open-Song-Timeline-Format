@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 2dd55a29b · [Short tap opening](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. Requires --tap-opening. Engine identity changes. No added lookahead, checkpoint layout, SDK API, default or protocol change.
+
 
 2026-12-21 - b7508cb04 - [Vocal edge study](../tools/pitch_edge_study.md#en) Internal comparison only. Existing SDK, ABI and pitch-render-v1 unchanged. No real DAW or listener evidence.
 

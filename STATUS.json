@@ -3,11 +3,12 @@
     "verifiedCommit": "4bfded27d98a92805bd34ec0503604896f8a6ce5",
     "receipt": "docs/releases/receipts/multi-rests-v0.13.0-rc.1.json",
     "cleanup": {
-      "logicalBytesBefore": 38954887,
+      "logicalBytesBefore": 47018833,
       "logicalBytesAfter": 0,
-      "files": 1673,
+      "files": 1839,
       "retained": "All archives, receipts and approval-pending candidates. Disk free space varies independently.",
       "verifiedTemporaryCopies": {
+        "artifacts/musicxml-final-doc-check-{52910879de6d4fd5bd25405cca438a44,a2e97d161dfe4c6b9a8b7883ed632754}/diagnostics-12000 identical to artifacts/musicxml-diagnostic-12000-6c6f4306c4f24b829e9c2bc7fd929ef2": [166, 8063946],
         "artifacts/release-units/multi-rests-0.4 through 0.12 verified tmp extractions": [
           126,
           1287665
@@ -59,6 +60,14 @@
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part and voice per edit. No DAW or rendering test. No release.",
     "next": "Await separate approval for 0.13.0-rc.1. Reproduce with the receipt command."
+  },
+  "singingShortTapOpening": {
+    "branch": "develop",
+    "verifiedSource": "2dd55a29b99d469482f2a8d2b6c2a591c7739628",
+    "scope": "examples/sdk/offline-singing/continuous.py --short-tap-opening and check_short_tap_opening.py, optional offline-singing/0.2 example",
+    "verified": "Windows Python. 52 internal probes. Lead onset spread 2.131 to 0.183 dB across nine vowel gates. Two-voice short Mira score, 4-piece resume, silence, checkpoints, mix and pitch correlation checked.",
+    "limits": "Two full and two focus pairs unrated. No live or external DAW tests. E staging because C had zero free bytes.",
+    "next": "Probe rapid adjacent syllables without the following rest."
   },
   "onsetAttack": {
     "branch": "develop",
