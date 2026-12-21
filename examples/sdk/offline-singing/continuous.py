@@ -293,7 +293,7 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
     return length, cents
 
 
-def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, curved_z=False):
+def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, curved_z=False, full_tap=False):
     """Carry the departing voiced pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
     # None rejects the join. Zero still permits a pitch target.
@@ -301,6 +301,10 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, 
     # glottis. Reserve the original onset rule for longer fricatives and stops.
     short_tap = smooth and right["symbol"] == "ɾ"
     minimum = RATE*(0 if short_nasal else 6 if short_tap else 20 if smooth else 36)//1000
+    if full_tap and short_tap and end-start < RATE*12//1000:
+        # The glide already fits in the available frames. Scaling its
+        # interval as well would move the missing cents to the first frame.
+        minimum = 1
     if curved_z:
         minimum = 1
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
@@ -311,6 +315,8 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, 
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     if a["endFrame"] != end or b["startFrame"] != end or start <= a["startFrame"]:
         return None
+    if full_tap and short_tap and end-start < RATE*12//1000:
+        return 1.
     if curved_z:
         # Shorten the glide with the consonant, never scale its endpoints.
         return 1. if end-start <= RATE*220//1000 else None
@@ -368,13 +374,13 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False, *, wide_
 
 
 def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
-                   wide_nasal=False, full_short_slide=False):
+                   wide_nasal=False, full_short_slide=False, full_tap=False):
     """Offsets relative to the receiving note, for an enabled pre-note consonant."""
     if right["symbol"] not in phones:
         return 0., 0.
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     outgoing, incoming = curves.get(a["id"]), curves.get(b["id"])
-    if not (short_nasal or outgoing or incoming):
+    if not (short_nasal or outgoing or incoming or full_tap):
         return 0., 0.
     for note, curve in ((a, outgoing), (b, incoming)):
         if curve and (curve["points"][0]["frame"] != note["startFrame"]
@@ -401,7 +407,7 @@ def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
     if abs(interval) > 1200 and not (short_nasal and wide_nasal):
         return 0., 0.
     weight = _consonant_weight(left, right, notes, phones, True, short_nasal,
-                               curved_z=right["symbol"] == "z")
+                               curved_z=right["symbol"] == "z", full_tap=full_tap)
     if weight is None:
         return 0., 0.
     if short_nasal and full_short_slide and right["endFrame"]-cut < .018*RATE:
@@ -4387,11 +4393,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth,
                                           wide_z=caps.get("wideZSlide"))
                 short_nasal = short_nasals and phone in ("m", "n")
-                if phone in curved_phones and (short_nasal or curve or following["resolvedNoteId"] in curves):
+                full_tap = (phone == "ɾ" and caps.get("fullTapSlide")
+                            and following["endFrame"]-stop < RATE*12//1000)
+                if phone in curved_phones and (full_tap or short_nasal or curve or following["resolvedNoteId"] in curves):
                     carry, bend_arrival = _pre_note_bend(
                         event, following, notes, curves, slide_phones, short_nasal,
                         wide_nasal=caps.get("wideNasalSlide", False),
-                        full_short_slide=caps.get("fullShortNasalSlide", False))
+                        full_short_slide=caps.get("fullShortNasalSlide", False), full_tap=full_tap)
                 if (anticipate_z and phone == "z" and curve is None
                         and symbol in vowels and event["alphabet"] == "ipa"):
                     z_duration = following["endFrame"]-stop
@@ -7463,6 +7471,8 @@ if __name__ == "__main__":
                         help="balance isolated tap lead-ins and releases against the incoming vowel")
     parser.add_argument("--tap-release", action="store_true",
                         help="ease out of a voiced tap into the adjacent vowel")
+    parser.add_argument("--full-tap-slide", action="store_true",
+                        help="retain both pitch endpoints on short pre-note IPA taps")
     parser.add_argument("--tap-curve", action="store_true", help="join authored pitches through a pre-note tap")
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
@@ -7942,6 +7952,8 @@ if __name__ == "__main__":
         parser.error("--tap-entry requires --tap-release")
     if args.tap_release and not args.tap_smooth:
         parser.error("--tap-release requires --tap-smooth")
+    if args.full_tap_slide and not args.tap_curve:
+        parser.error("--full-tap-slide requires --tap-curve")
     if args.tap_curve and not args.tap_smooth:
         parser.error("--tap-curve requires --tap-smooth")
     if args.tap_smooth and not args.tap_r:
@@ -9259,6 +9271,8 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
     if args.brief_tap_bridge:
         caps = dict(caps,engineId=caps["engineId"]+"-brieftapbridge/1",briefTapBridge=True)
+    if args.full_tap_slide:
+        caps = dict(caps,engineId=caps["engineId"]+"-fulltapslide/1",fullTapSlide=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
