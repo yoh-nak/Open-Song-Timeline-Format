@@ -1,4 +1,13 @@
 {
+  "singingUpperSupport": {
+    "branch": "develop",
+    "verifiedSource": "291cfb195e6ce5d6aef86addd262b919f3bea0c6",
+    "scope": "examples/sdk/offline-singing/support_si.py, check_support_si.py, support-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Eight vowels. MIDI 81 RMS deficit vs preceding vowel 13.351-15.154 to 7.267-7.679 dB. Maximum pitch error 0.61 cents at +15 ms, 0.04 at center. Full and partial matched. Intentional dynamics may be compressed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-support-si-example.zip SHA-256 7eec3535e28390a71b920815126887e5c2f51858778eddb55a44db23d4979596",
+    "next": "Test upper vowel level support with authored dynamic changes and pitch contours."
+  },
   "singingShortRegisters": {
     "branch": "develop",
     "verifiedSource": "2313da68e7c4e6e31165d355d6d8939a24b59a1c",
