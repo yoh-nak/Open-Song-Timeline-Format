@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 316659397 · [External singing host](../examples/sdk/offline-singing/singing-host.md#en) singing-host/1 draft, example JSONL worker and Node.js host callbacks. Strict inspect/render, bound request IDs, aligned PCM and block reads. No SDK export, published standard, engine protocol or native ABI change. Missing-engine OSTFP fallback integration remains separate.
+
 2026-12-21 · 2dd55a29b · [Short tap opening](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference engine. Requires --tap-opening. Engine identity changes. No added lookahead, checkpoint layout, SDK API, default or protocol change.
 
 

@@ -1,4 +1,13 @@
 {
+  "singingExternalHost": {
+    "branch": "develop",
+    "verifiedSource": "31665939747f8cb1e08dae78b237177097b0ff2d",
+    "scope": "examples/sdk/offline-singing/singing_bridge.py, singing_host.mjs, check_singing_host.mjs, singing-host.md. singing-host/1 reference draft over offline-singing/0.2.",
+    "verified": "Windows Node 24.19.0, Python 3.12.14, SDK source 1.1.27. External callbacks for continuous.py and harmonic.mjs. Direct PCM equality, all 39960 mixed samples, six block reads, stale plans, invalid replies and unsupported s. Extracted manual example and full check with PYTHONPATH cleared, byte-identical WAV and plan.",
+    "localKit": "OSTF-singing-host-1.zip 606204 bytes SHA-256 455d5ddf02a2cf16d0e3dffdd7530d4810df3dfd9da04411f4c900bebf21f63b. E staging due to full C. No release.",
+    "limits": "No native plug-in ABI, actual DAW, realtime, general language or listening validation. Standalone score only.",
+    "next": "Check an independent native offline host against the same plan and PCM, then link verified stored audio for missing engines."
+  },
   "portableDspLoopGain": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "accc1008b0589787918c18d0e7f4dd247d924c51",
