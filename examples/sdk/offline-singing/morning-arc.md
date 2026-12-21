@@ -29,11 +29,15 @@ stems 70–100 ms away    n=40     2.953       1.299      1.412
 
 ## ja
 
+[音程移行](morning-pitch.md#ja)
+
 [青い朝](blue-morning.md#ja)の語尾を保ち、声部ごとに各母音の中央100 msを測る。level はフレーズ内で大きい母音を最大4.5 dB下げる。arc は中央に向かって強まる1.5 dBの抑揚も加える。境界の前後30 msの差が増す場合は元の音量比を保つ。合唱では両声部が同時に母音を切り替える場合に限る。
 
 境界の差は全60か所で増加が0.001 dB以内。70〜100 ms離れた測定では声部別に3か所で増加。音量合わせ前の子音・休符・語尾を保持し、両配役で部分合成と全体合成が一致。手入力の日本語IPAで compact は /ɯ/ を /u/ に代替。共通コードの例。自然さ、明瞭さ、日本語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Pitch transitions](morning-pitch.md#en)
 
 Keep [Blue Morning](blue-morning.md#en) releases. Measure each vowel over its middle 100 ms per stem. Level attenuates louder vowels by up to 4.5 dB per phrase. Arc adds a 1.5 dB swell toward the middle. Preserve the original local balance if the difference across the two 30 ms windows grows. On the bus this applies only at shared vowel joins.
 
@@ -41,11 +45,15 @@ No increase exceeded 0.001 dB at the 60 joins. Three stem differences grew 70–
 
 ## es
 
+[Transiciones de tono](morning-pitch.md#es)
+
 Se conservan los finales de [Mañana azul](blue-morning.md#es). Se miden los 100 ms centrales de cada vocal por voz. Level atenúa las vocales más fuertes hasta 4,5 dB por frase. Arc añade un realce relativo de 1,5 dB hacia el centro. Si aumenta la diferencia entre las dos ventanas de 30 ms, se conserva el equilibrio local. En la mezcla solo se aplica en uniones simultáneas.
 
 Ningún aumento superó 0,001 dB en las 60 uniones. A 70–100 ms aumentaron tres diferencias por voz. Se conservaron consonantes, pausas y finales antes de normalizar. Ambas síntesis parciales coincidieron con las completas. IPA japonés manual, compact sustituye /ɯ/ por /u/. Código común. Sin evaluar naturalidad, inteligibilidad, japonés general, DAW ni tiempo real.
 
 ## zh
+
+[音高过渡](morning-pitch.md#zh)
 
 保留[蓝色清晨](blue-morning.md#zh)的尾音。按声部测量每个元音中间的 100 ms。Level 将乐句中较响的元音最多降低 4.5 dB。Arc 加入向乐句中部渐强的 1.5 dB 相对起伏。若交界两侧 30 ms 窗口的差异增大，则保留原有局部音量比。混音中仅处理两声部同时换元音的情况。
 
