@@ -383,6 +383,8 @@
 
 [Node単独のピッチ再レンダー](../sdk/portable-dsp/README.md#pitch-node) · develop d4144c657。Windows x64の独立レンダラー2種で3素材、12件のWAVと記録が一致。48件の不一致・不正入力・上書きを拒否した。空の検索パスでもNode単独で6本を再現。試聴と実DAWの検証は未完了。次は実際の試聴回答を収集する。[配布候補と検証記録](releases/receipts/portable-dsp-v2026.12.20-rc.6.json)
 
+[音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · 2026.12.21-rc.3 · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
+
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.2 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2) · Python例の --refine-harmonics で競合する倍音を確認し、合成音32条件で誤補正を16件から0件に減らしました。別の歌手の4テイクでは、音高をずらした8条件中7件で補正前より抽出誤差が減りました。 [16089fd2b の公開記録](releases/receipts/source-separation-v2026.12.21-rc.2.json) は独立Cホストと歌声48条件を再検証。旧版で誤補正した16条件の競合音漏れは平均−0.10 dBから−12.00 dB。公開ZIPから歌声48条件と競合音32条件を再現。220 Hzと223.2 Hzの倍音を重ねる追加試験で、80～150 msの16条件中6件に誤補正があり、175 msと200 msの8条件では変更なし。次は短い音での誤補正を抑える。
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.1 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1) · Python例に倍音から音高を補正する --refine-harmonics を追加。VocalSetの母音4例で±25セントずらした24条件すべてで対象音の誤差が減り、伴奏の漏れは最大2.49 dB増えました。 [4175a3ba0 の公開記録](releases/receipts/source-separation-v2026.12.21-rc.1.json) は独立Cホストと歌声36条件を再検証。公開ZIPから独立Cホストと歌声36条件を再現。220 Hzと223.2 Hzの第2～5倍音を重ね、後者の振幅を2倍にすると4位相すべてで約25セントの誤補正が発生。次は競合する倍音の判別と別録音での評価を進める。

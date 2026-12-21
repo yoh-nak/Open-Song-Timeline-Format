@@ -1,0 +1,121 @@
+{
+  "sourceCommit": "16089fd2b9fa22d575475240dd7e526d7c739731",
+  "method": "partial-consensus/2",
+  "input": "tests/check_short.py competing() with published rc.2 result.py and partials.py",
+  "neighborsHz": [
+    216.8,
+    223.2
+  ],
+  "phaseDegrees": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "rows": [
+    {
+      "duration_ms": 80,
+      "changes_cents": [
+        0,
+        0,
+        -19.521,
+        0,
+        0,
+        0,
+        19.293,
+        0
+      ]
+    },
+    {
+      "duration_ms": 100,
+      "changes_cents": [
+        0,
+        0,
+        -19.956,
+        0,
+        0,
+        0,
+        19.714,
+        0
+      ]
+    },
+    {
+      "duration_ms": 120,
+      "changes_cents": [
+        -27.332,
+        0,
+        -22.237,
+        0,
+        26.909,
+        0,
+        21.946,
+        0
+      ]
+    },
+    {
+      "duration_ms": 150,
+      "changes_cents": [
+        0,
+        -25.413,
+        0,
+        -24.522,
+        0,
+        24.184,
+        0,
+        25.064
+      ]
+    },
+    {
+      "duration_ms": 159,
+      "changes_cents": [
+        -25.015,
+        0,
+        0,
+        0,
+        24.68,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "duration_ms": 160,
+      "changes_cents": [
+        -24.969,
+        0,
+        0,
+        0,
+        24.636,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "duration_ms": 175,
+      "changes_cents": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "duration_ms": 200,
+      "changes_cents": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

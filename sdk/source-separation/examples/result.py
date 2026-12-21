@@ -281,6 +281,6 @@ if __name__ == "__main__":
     effective = refine_guide(*audio, guide, harmonics=args.refine_harmonics) if refine else guide
     metadata, signals = process(library, *audio, args.origin, effective)
     if refine:
-        method = "partial-consensus/2" if args.refine_harmonics else "steady-phase/3"
+        method = "partial-consensus/3" if args.refine_harmonics else "steady-phase/3"
         metadata.update(requested_guide=guide, guide_refinement=method)
     save(args.output, metadata, signals)

@@ -1,5 +1,6 @@
 """Bounded pitch search using agreement among upper harmonics."""
 # SPDX-License-Identifier: MIT
+import cmath
 import math
 
 
@@ -53,6 +54,41 @@ def peaks(data, channels, rate, start, length, hz):
     return result
 
 
+def competing_motion(data, channels, rate, start, size, requested, candidate, peaks):
+    """Test whether the original guide explains variation around the candidate."""
+    width = size // 3
+    window = [math.sin(math.pi * i / width)**2 for i in range(width)]
+    offsets = [i * (size - width) // 4 for i in range(5)]
+    total = variation = explained = 0.0
+    for order, _, _ in peaks:
+        omega = math.tau * order * candidate / rate
+        delta = math.tau * order * (requested - candidate) / rate
+        kernel = [w * cmath.exp(-1j * omega * i) for i, w in enumerate(window)]
+        # In the candidate's phase frame its contribution is constant. The
+        # requested partial rotates at delta. Remove the constant from both.
+        basis = [cmath.exp(1j * delta * n) for n in offsets]
+        mean = sum(basis) / len(basis)
+        basis = [z - mean for z in basis]
+        norm = sum(abs(z)**2 for z in basis)
+        if not norm:
+            continue
+        for ch in range(channels):
+            values = []
+            for n in offsets:
+                at = (start + n) * channels + ch
+                pcm = data[at:at+width*channels:channels]
+                values.append(cmath.exp(-1j * omega * n) * sum(x*z for x, z in zip(pcm, kernel)))
+            total += sum(abs(z)**2 for z in values)
+            mean = sum(values) / len(values)
+            residual = [z - mean for z in values]
+            variation += sum(abs(z)**2 for z in residual)
+            projection = sum(a.conjugate() * z for a, z in zip(basis, residual))
+            explained += abs(projection)**2 / norm
+    # Ignore minor fluctuations. Abstain when the requested series accounts
+    # for most of a material change in complex amplitude.
+    return variation > 0.02 * total and explained > 0.5 * variation
+
+
 def harmonic_frequency(data, channels, rate, start, length, hz):
     """Keep the request unless three or more upper harmonics agree."""
     candidates = peaks(data, channels, rate, start, length, hz)
@@ -69,4 +105,9 @@ def harmonic_frequency(data, channels, rate, start, length, hz):
     cents = (offsets[mid] + offsets[-mid-1]) / 2
     if not 6 <= abs(cents) <= 50:
         return hz
-    return min(1600, max(50, hz * 2**(cents/1200)))
+    candidate = min(1600, max(50, hz * 2**(cents/1200)))
+    size = min(length, rate // 5)
+    if competing_motion(data, channels, rate, start + (length - size) // 2,
+                        size, hz, candidate, candidates):
+        return hz
+    return candidate

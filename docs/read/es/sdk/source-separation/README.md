@@ -38,6 +38,23 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.3
+
+En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
+
+partial-consensus/3 mide amplitud y fase en cinco ventanas dentro de cada nota. Conserva la guía si la variación respecto a la propuesta supera el 2 % de la energía y la guía explica más de la mitad de esa variación. A 44,1 y 48 kHz ambas salidas de seis notas contiguas coincidieron con las notas procesadas por separado. Sin seguimiento continuo. La ABI C y el modo predeterminado se mantienen. Para repetir un resultado pase la guía guardada con --guide sin corrección.
+
+```text
+220 Hz + (216.8 or 223.2 Hz)    × 4 phases
+ms                   80  100  120  150  159  160  175  200
+rc.2 changes / 8      2    2    4    4    2    2    0    0
+rc.3 changes / 8      0    0    0    0    0    0    0    0
+```
+
+`python tests/check_short.py LIBRARY`
+
+[Python](../../../../../sdk/source-separation/tests/check_short.py) · [rc.2 JSON](../../../../../sdk/source-separation/tests/short-rc2.json) · [rc.3 JSON](../../../../../sdk/source-separation/tests/short.json)
+
 ### 2026.12.21-rc.2
 
 El ejemplo Python --refine-harmonics redujo los ajustes falsos de 16 a 0 en 32 mezclas sintéticas. En cuatro tomas de otro cantante, el error bajó en 7 de 8 casos desafinados frente a la guía sin corregir.

@@ -38,6 +38,23 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.3
+
+Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
+
+partial-consensus/3 在每个音的五个窗口中检查谐波振幅和相位。相对候选音的变化超过测量能量的 2% 且原引导值能解释其中一半以上时，保留原值。44.1 和 48 kHz 下，六个相邻音的两路输出均与单独处理后拼接的结果一致。不支持连续追踪。默认行为和 C ABI 不变。复现旧结果时用 --guide 传入保存的 guide 数组并省略校正。
+
+```text
+220 Hz + (216.8 or 223.2 Hz)    × 4 phases
+ms                   80  100  120  150  159  160  175  200
+rc.2 changes / 8      2    2    4    4    2    2    0    0
+rc.3 changes / 8      0    0    0    0    0    0    0    0
+```
+
+`python tests/check_short.py LIBRARY`
+
+[Python](../../../../../sdk/source-separation/tests/check_short.py) · [rc.2 JSON](../../../../../sdk/source-separation/tests/short-rc2.json) · [rc.3 JSON](../../../../../sdk/source-separation/tests/short.json)
+
 ### 2026.12.21-rc.2
 
 Python 示例 --refine-harmonics 在 32 种合成混音中将误校正从 16 次减至 0 次。另一位歌手的四次录音中，8 种偏调条件有 7 种比未校正时的目标误差更低。

@@ -1069,6 +1069,15 @@
     "limitations": "Previously saved analysis required. Canonical mono PCM16 only. No native DAW, device, realtime, listening panel or cross-OS qualification. No other DSP regression run.",
     "next": "python verify_pitch_node.py controlled vocal from sdk/portable-dsp/examples/c-api. Collect actual listening responses and test independent DAW recall."
   },
+  "shortGuideRefinement": {
+    "version": "2026.12.21-rc.3",
+    "branch": "develop",
+    "state": "local-checks-passed",
+    "scope": "Optional partial-consensus/3 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",
+    "evidence": "sdk/source-separation/tests/short.json",
+    "checks": "False corrections 16 to 0 on 64 synthetic cases. 16 solo offsets corrected. Both tracks matched isolated renders across six consecutive notes at 44.1 and 48 kHz. Prior 48 singing cases unchanged.",
+    "next": "Measure other intervals and short recorded attacks. No DAW or other OS tested."
+  },
   "competingGuideRefinement": {
     "version": "2026.12.21-rc.2",
     "branch": "develop",

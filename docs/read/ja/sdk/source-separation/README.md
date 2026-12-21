@@ -38,6 +38,23 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
+### 2026.12.21-rc.3
+
+Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
+
+partial-consensus/3 は各音の範囲内の5か所で倍音の振幅と位相を測ります。補正候補を基準にした変動が全エネルギーの2%を超え、その半分を超える部分を元の指定音高で説明できるときは補正を見送ります。44.1 kHzと48 kHzで連続する6音を一括処理した結果は、個別処理をつないだ結果と両出力とも一致しました。音高の連続追従は未対応です。C ABIと既定動作は変わりません。旧版の再現には保存した guide を --guide で渡し、補正を省きます。
+
+```text
+220 Hz + (216.8 or 223.2 Hz)    × 4 phases
+ms                   80  100  120  150  159  160  175  200
+rc.2 changes / 8      2    2    4    4    2    2    0    0
+rc.3 changes / 8      0    0    0    0    0    0    0    0
+```
+
+`python tests/check_short.py LIBRARY`
+
+[Python](../../../../../sdk/source-separation/tests/check_short.py) · [rc.2 JSON](../../../../../sdk/source-separation/tests/short-rc2.json) · [rc.3 JSON](../../../../../sdk/source-separation/tests/short.json)
+
 ### 2026.12.21-rc.2
 
 Python例の --refine-harmonics で競合する倍音を確認し、合成音32条件で誤補正を16件から0件に減らしました。別の歌手の4テイクでは、音高をずらした8条件中7件で補正前より抽出誤差が減りました。
