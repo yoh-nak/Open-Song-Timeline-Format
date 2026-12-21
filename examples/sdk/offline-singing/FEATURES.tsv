@@ -185,3 +185,4 @@ offline-singing/0.2 upper si	Reference example	support_si.py CLI, no SDK export	
 offline-singing/0.2 velocity and pitch	Reference example	intent_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	velocity 48 and 64, 12 pitch probes, partial equals full	check_intent_si.py
 offline-singing/0.2 velocity remix	Reference example	remix_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	host-only velocity 64 to 32, full PCM match	check_remix_si.py
 offline-singing/0.2 legato velocity	Reference example	remix_si.py --then CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	six edits, three joins per cast, full PCM match	check_legato_velocity.py
+offline-singing/0.2 velocity replay	Reference example	receive_velocity.mjs CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Node 24.19.0, stored and replay byte-identical WAV	check_receive_velocity.py

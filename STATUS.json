@@ -1,4 +1,13 @@
 {
+  "singingVelocityReceiver": {
+    "branch": "develop",
+    "verifiedSource": "abb4fff5e62b152b661a186cd6b09873dc4c248d",
+    "scope": "examples/sdk/offline-singing/export_velocity.py, receive_velocity.mjs, check_receive_velocity.py, receive-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0 isolated stored and replay modes matched 325004 WAV bytes in both assignments. Missing or changed inputs and stale envelope fields rejected. Gain replay only, no voice regeneration or OSTFP extension.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-receive-velocity-example.zip SHA-256 dba34a53eaba0fc95f0c4374ff2fd366b1ec7d5104e2a3d2a0b573fe654414be",
+    "next": "Check replay after partial transfer and range selection across joined vowels."
+  },
   "singingLegatoVelocity": {
     "branch": "develop",
     "verifiedSource": "50a84e58b3d37b3d0c83779214666f17e1d7a3e7",
