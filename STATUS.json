@@ -1,4 +1,13 @@
 {
+  "singingHighMidRecovery": {
+    "branch": "develop",
+    "verifiedSource": "b03501db89ab241384cae5c3c1d2d77de3a1244a",
+    "scope": "examples/sdk/offline-singing/continuous.py --high-mid-recovery, check_high_mid_recovery.py, high-mid-recovery.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 875 ms high note. RMS deficit 3.57-4.82 to 1.33-2.01 dB. Identical oscillator pitches and eight exact resumes. Renderer splits at 250 and 500 ms and +20 cent guard matched PCM.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-high-mid-recovery-example.zip SHA-256 837ef0ed52cc4db1d2ced18e0277613fbf7831f9fa18e081c57015866ece6f52",
+    "next": "Review recovery/e/compare.html and recovery/o/compare.html blind and check short high vowel releases."
+  },
   "singingHeldSlideCrest": {
     "branch": "develop",
     "verifiedSource": "ac8700deb007ec2db1dfcd75766285c95396dbc8",
