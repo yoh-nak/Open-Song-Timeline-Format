@@ -1,4 +1,13 @@
 {
+  "portableDspDryWet": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "a9e6e4ed085d1daf418c46bc7b5f13f8e40a40f6",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, 38 mix positions, 252 redirects, 420 automation, 128 loop and 48 seek positions. PCM24 comparison and 22 tests passed. Reclaimed 17928137 bytes from regenerable binaries and duplicate unpacked files.",
+    "limits": "Linear output mix, fixed 50% feedback. No DAW or scheduling guarantee. No SDK export or archive change.",
+    "next": "python -B check.py --ping-mix ping-mix.csv then compare feedback automation with dry/wet control."
+  },
   "portableDspLoopRedirect": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "5dc6e6886595d28ccafeec177b728c6697fd2f77",
