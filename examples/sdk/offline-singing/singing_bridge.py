@@ -34,7 +34,6 @@ def transaction():
     if set(request) != fields:
         raise ValueError("unexpected request fields")
     source = base64.b64decode(request["score"], validate=True)
-    voices, expansions = _project_score(source)
     sequence = 0
 
     def exchange(voice, message):
@@ -48,6 +47,17 @@ def transaction():
             raise ValueError("engine reply does not match call")
         return reply["message"]
 
+    result = project(source, exchange, request.get("planId") if mode == "render" else None,
+                     inspect_only=mode == "inspect")
+    if result["kind"] == "audio":
+        for item in [result, *result["stems"]]:
+            item["audio"] = base64.b64encode(item["audio"]).decode("ascii")
+    send(**result)
+
+
+def project(source, exchange, expected, *, inspect_only):
+    """Shared preflight and placement. Keep PCM binary until the wire boundary."""
+    voices, expansions = _project_score(source)
     jobs, plans = [], []
     seen = set()
     for voice in voices:
@@ -64,24 +74,21 @@ def transaction():
     layout = _mix_plan(jobs)
     plan_id = hashlib.sha256(_wire([j["requestId"] for _,j in jobs])).hexdigest()
     blocked = any(job["unsupported"] for _,job in jobs)
-    if mode == "inspect":
-        send("plan", planId=plan_id, sourceSha256=layout["sourceSha256"], ready=not blocked,
+    if inspect_only:
+        return dict(kind="plan", planId=plan_id, sourceSha256=layout["sourceSha256"], ready=not blocked,
              voices=plans, pcm=layout["pcm"])
-        return
-    if request["planId"] != plan_id:
-        send("error", code="stale-plan")
-        return
+    if expected != plan_id:
+        return dict(kind="error", code="stale-plan")
     if blocked:
-        send("error", code="unsupported-phoneme", voices=plans)
-        return
+        return dict(kind="error", code="unsupported-phoneme", voices=plans)
     # No audio leaves the worker until every reply passes the transport checks.
     results = [render(key,job,None,exchange) for key,job in jobs]
     stems = [dict(voiceId=key, requestId=job["requestId"], engineId=report["engineId"],
                   pcm=report["outputPcm"], diagnostics=report["diagnostics"],
-                  audio=base64.b64encode(raw).decode("ascii"))
+                  audio=raw)
              for (key,_),(job,report,raw) in zip(jobs,results,strict=True)]
-    send("audio",planId=plan_id,sourceSha256=layout["sourceSha256"],stems=stems,
-         pcm=layout["pcm"],audio=base64.b64encode(_mix_pcm(layout,results)).decode("ascii"))
+    return dict(kind="audio",planId=plan_id,sourceSha256=layout["sourceSha256"],stems=stems,
+         pcm=layout["pcm"],audio=_mix_pcm(layout,results))
 
 
 if __name__ == "__main__":

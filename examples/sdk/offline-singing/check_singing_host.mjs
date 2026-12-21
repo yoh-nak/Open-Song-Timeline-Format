@@ -83,6 +83,8 @@ for (const patch of [{requestId:"wrong"},{audio:"AA=="},{voiceId:"voice.lead"}])
 if (process.argv[3]) {
   const folder = process.argv[3];
   mkdirSync(folder);
+  writeFileSync(join(folder,"lead.s16le"),l.audio);
+  writeFileSync(join(folder,"lower.s16le"),r.audio);
   const header = Buffer.alloc(44);
   header.write("RIFF"); header.writeUInt32LE(36+output.audio.length,4);
   header.write("WAVEfmt ",8); header.writeUInt32LE(16,16);

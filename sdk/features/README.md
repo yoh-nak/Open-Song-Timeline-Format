@@ -40,7 +40,7 @@ Implemented means the named operation exists. Preview interfaces can change. Exp
 | MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
 | Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
 | WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
-| singing-host/1 | Experimental | External worker required for this route. Voice callbacks are host supplied. |
+| singing-host/1 | Experimental | Offline voice routes require trusted engines and Python. |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. [Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · Windows x64, Python 3.12.14 offline, 26 passages from 13 mono piano recordings at 44.1 kHz. No DAW verification or automatic edits. |
 | instrument-stems / AAX | Unsupported | No qualified instrument-stems method. AAX is outside the Tools adapter scope. |
 
@@ -103,7 +103,7 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 | Route | Runs in | External requirements | Model |
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Internal synthesis example | None |
-| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | Node.js + Python | Trusted worker per voice. Supply the chosen engine. | Engine dependent |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) | Node.js / C++17 + CPython 3.12 | Windows x64. Two stems, mix and six block reads matched. No DAW or realtime test. | Engine dependent |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Separate CPU library. Guided mode needs note spans and Hz. Windows x64, installed rc.3 and Python 3.12.14. [36 recording starts](../../tools/separation_attacks.md) from four takes of one singer. First 40 ms RMS loss 2.18–10.33 dB. Rapid singing untested. | None |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | Build separately. Enable C ABI for C consumers. | None |
 | [Tools](../../examples/sdk/tool-session/README.md) | Host + adapter | Compatible module, host permission and negotiated operations. | Plug-in dependent |

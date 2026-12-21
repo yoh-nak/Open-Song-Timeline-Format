@@ -40,7 +40,7 @@ Implementado indica que existe la operación indicada. Preview puede cambiar. Ex
 | MusicXML | Implementado | Prepara tempo inicial y repeticiones para una partitura existente. |
 | Portable DSP / HPSS / pitch-comb | Preview | Consulta las funciones de la biblioteca instalada. |
 | WAV / IPA | Preview | Canto interno con tempo fijo, fonemas limitados y hasta 60 s. |
-| singing-host/1 | Experimental | Requiere proceso externo y funciones de voz del anfitrión. |
+| singing-host/1 | Experimental | Requiere motores de confianza y Python para las voces sin conexión. |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Los contratos opcionales y el análisis sin conexión tienen requisitos distintos. [Nivel previo](../../examples/sdk/audio-analysis/prelevel.md) · Windows x64, Python 3.12.14 sin conexión, 26 pasajes de 13 grabaciones de piano mono a 44,1 kHz. Sin pruebas en DAW ni edición automática. |
 | instrument-stems / AAX | Sin soporte | No hay método aprobado por instrumento. AAX queda fuera de los adaptadores Tools. |
 
@@ -103,7 +103,7 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 | Ruta | Ejecución | Requisitos externos | Modelo |
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Ejemplo de síntesis interna | Ninguno |
-| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | Node.js + Python | Proceso de confianza por voz. Aporta el motor elegido. | Según el motor |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) | Node.js / C++17 + CPython 3.12 | Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real. | Según el motor |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Biblioteca CPU independiente. El modo guiado requiere intervalos y Hz. Windows x64, rc.3 instalado y Python 3.12.14. [36 pruebas](../../tools/separation_attacks.md) con cuatro tomas de un cantante. Pérdida RMS de 2,18–10,33 dB en los primeros 40 ms. Sin pruebas de canto rápido. | Ninguno |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | Compila aparte y activa la ABI para C. | Ninguno |
 | [Tools](../../examples/sdk/tool-session/README.md) | Anfitrión y adaptador | Módulo compatible, permiso y operaciones negociadas. | Según el complemento |

@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Host](singing_host.mjs) · [Worker](singing_bridge.py) · [Test](check_singing_host.mjs) · [Score](duet.ostf) · [Formants](continuous.py) · [Timing probe](harmonic.mjs)
+[C++17](native-singing.md) · [Host](singing_host.mjs) · [Worker](singing_bridge.py) · [Test](check_singing_host.mjs) · [Score](duet.ostf) · [Formants](continuous.py) · [Timing probe](harmonic.mjs)
 
 ~~~powershell
 $python = (Get-Command python).Source
