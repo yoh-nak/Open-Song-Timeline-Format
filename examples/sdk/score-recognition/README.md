@@ -162,6 +162,45 @@ Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
 
 Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads and upward stems. No general duration detection, real scan or DAW was tested.
 
+### Printed spacing
+
+[Run check_spacing.py](check_spacing.py) with python -B check_spacing.py from this folder. The same dependencies as check_rhythm.py apply. The reader staff-grid 0.7 locates the second head on both sides of staff rules and checks whether the beam joins both stems. Opt in with --eighth-pairs as above. Review 0.3, IDs, Core timing and the approval procedure are unchanged.
+
+| Head centers, PDF points / 符頭の間隔 | Right edge on a 640-point page / 確認範囲の右端 | Matching Core / 一致 | Blocked / 保留 |
+|---|---:|---:|---:|
+| 26 | 226 | 8 | 16 |
+| 38 | 238 | 8 | 16 |
+
+**日本語**　音符の間隔が変わると確認範囲の右端も動きます。上向きと下向きの符幹で長さをそれぞれ2.5ポイント伸縮し、2音の音高と長さを確認しました。いずれも第2拍を240 tickずつに分けます。
+
+**English** · The review box follows the second head. For each spacing we varied stem length by ±2.5 points and checked upward and downward groups in PDF and simulated PNG. Each result matched its own direction’s reference pitches and 240-tick gates. Damaged tests used the longer stems. Broken and double beams, a missing stem and a second accidental blocked the beat.
+
+**Español** · El área de revisión sigue la segunda cabeza. Se probaron dos separaciones y plicas hacia arriba y abajo en PDF y PNG simulado. Cada corchea conserva 240 ticks.
+
+**简体中文** · 复核区域随第二个符头移动。用 PDF 和模拟 PNG 测试两种间距以及上下符干，每个八分音符仍为 240 tick。
+
+Windows Python CLI on this two-bar engraving only. The first head stays on the study grid. The tested spacings are examples, not a guarantee for all intervening layouts. No physical scanner, arbitrary score or DAW was tested.
+
+### Downward stems
+
+[Run check_downward.py](check_downward.py) with Python 3.12 and the same dependencies as above. The CC0 generator redraws the second beat of study.pdf in memory. Run python -B check_downward.py from this folder. The 0.3 review contract and group box are unchanged. The reader compares both stem directions and rejects conflicting evidence. Horizontal beams and rises of ±0.50 and ±0.75 staff spaces were tested on this layout.
+
+~~~text
+Tick          480           720           960
+m1b2          | E5 (76)     | D5 (74)     | rest
+Core ID         m1b2.1        m1b2.2
+~~~
+
+**日本語**　下向きの符幹では符頭の左側と五線の下部を調べます。第2拍のミとレをそれぞれ240 tickで保存し、次の休符を維持しました。2音目をドに替えた場合も音高を確認しました。
+
+**English** · Downward stems join the left side of the heads. Only the beam search is reflected. Written pitch stays in page order. Ten PDF and synthetic PNG readings gave identical Core bytes. Broken or double beams, missing stems and a second accidental blocked 40 readings. The second pitch change to C5 was checked separately.
+
+**Español** · Se comprueba la plica a la izquierda y la barra inferior. Diez lecturas de PDF y PNG dieron el mismo Core. Se bloquearon 40 casos dudosos.
+
+**简体中文** · 向下的符干连接在符头左侧。PDF 与模拟 PNG 的十次识别产生相同的 Core 候选，另有四十个异常样例被拦截。
+
+Windows Python in-memory checks on the study only. The tested high pair was E5–D5. No physical scanner, arbitrary engraving or DAW. The following upward-stem evidence remains applicable.
+
 ### Sloping beams
 
 [Run check_rhythm.py](check_rhythm.py) with the same dependencies as above. The 0.3 wire format is unchanged. The candidate preserves note timing. Beam direction stays in the source image. The horizontal study still illustrates the identical timeline.

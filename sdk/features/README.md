@@ -24,7 +24,7 @@ Choose a task in section 1. Use the **Development** column for versions, test re
 | Staged arrangement | Compare two Python selections in JavaScript, apply one and undo. Repeat and vary a motif with bass and drums. | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) | [Status](#arrangement) |
 | MIDI / OSTF | Inspect notes and controller events in a tick range. Keep the original project bytes for comparison. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
 | Notation / MusicXML | Inspect score layout and preview an initial tempo or repeats before staging an edit. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [Status](#xml-status) |
-| Score recognition | Extract a candidate Core score from a PDF or PNG. | [Score recognition](../../examples/sdk/score-recognition/README.md#sloping-beams) | [Status](#recognition) |
+| Score recognition | Extract a candidate Core score from a PDF or PNG. | [Score recognition](../../examples/sdk/score-recognition/README.md#printed-spacing) | [Status](#recognition) |
 | Delete a phrase | Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [Status](#delete) |
 | Stretch a phrase | Scale durations and spacing around the fixed selection start. Reject fractional ticks. | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [Status](#stretch) |
 | Transpose a phrase | Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [Status](#transpose) |
@@ -48,7 +48,7 @@ Implemented means the named operation exists. Preview interfaces can change. Exp
 | Operation | Maturity | Boundary |
 |---|---|---|
 | <a id="core-status"></a>[Core / OSTFP / Lite](../reference/README.md) | Implemented | Read, scoped edits and supported projections. Review losses before accepting. |
-| [Score recognition](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | [Status](#recognition) |
+| [Score recognition](../../examples/sdk/score-recognition/README.md#printed-spacing) | Experimental | [Status](#recognition) |
 | <a id="xml-status"></a>MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
 | <a id="ipa"></a>WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
@@ -70,7 +70,7 @@ Results apply only to the listed versions, environments and examples.
 | <a id="delete"></a>Delete a phrase | 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | <a id="stretch"></a>Stretch a phrase | 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
 | <a id="transpose"></a>Transpose a phrase | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
-| <a id="recognition"></a>Score recognition | Windows Python CLI, study PDF and synthetic PNG. Four slopes, 8 matching Core candidates and 32 blocked cases. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#sloping-beams) |
+| <a id="recognition"></a>Score recognition | Windows Python CLI, study PDF and synthetic PNG. Both stem directions at two spacings. 16 matching Core candidates, 32 blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 
 #### Instruments and audio effects
 

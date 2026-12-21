@@ -24,7 +24,7 @@
 | 段階型の編曲 | Pythonで選んだ2案をJavaScriptで比較し、一括適用とUndoを行います。 モチーフを反復・変奏し、ベースとドラムを付けます。 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) | [状況](#arrangement) |
 | MIDI / OSTF | 指定したTick範囲のノートやMIDI操作を調べ、比較用に元のプロジェクトを保持します。 | [MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
 | 楽譜編集・MusicXML | 楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [状況](#xml-status) |
-| 楽譜認識 | PDFやPNGの楽譜からCoreスコアの候補を作ります。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#sloping-beams) | [状況](#recognition) |
+| 楽譜認識 | PDFやPNGの楽譜からCoreスコアの候補を作ります。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#printed-spacing) | [状況](#recognition) |
 | フレーズ削除 | 1声部の和音と後続音をまとめて削除し、後続の小節や他声部の位置を保ちます。空いた小節は指定範囲で複小節休符にまとめられます。 | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [状況](#delete) |
 | フレーズの伸縮 | 選択範囲の始点を固定し、音の長さと間隔を同じ比率で伸縮します。整数 Tick に収まらない場合は変更しません。 | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [状況](#stretch) |
 | フレーズの移調 | 指定した声部の和音と後続音を半音単位でまとめて移調します。タイ、強弱記号、他声部と調号を保ちます。 | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [状況](#transpose) |
@@ -48,7 +48,7 @@
 | 操作 | 成熟度 | 対応の境界 |
 |---|---|---|
 | <a id="core-status"></a>[Core / OSTFP / Lite](../reference/README.ja.md) | 実装済み | 読み込み、範囲指定の編集、対応範囲の変換。採用前に欠落項目を確認します。 |
-| [楽譜認識](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | [状況](#recognition) |
+| [楽譜認識](../../examples/sdk/score-recognition/README.md#printed-spacing) | Experimental | [状況](#recognition) |
 | <a id="xml-status"></a>MusicXML | 実装済み | 既存スコアへ冒頭テンポや反復を取り込む候補を作成。 |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | 導入版で使えるC ABIと機能IDを照会して選択。 |
 | <a id="ipa"></a>WAV / IPA | Preview | 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 |
@@ -70,7 +70,7 @@
 | <a id="delete"></a>フレーズ削除 | 0.15.0-rc.1 · 候補。1パート限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | <a id="stretch"></a>フレーズの伸縮 | 0.16.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
 | <a id="transpose"></a>フレーズの移調 | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公開プレビュー。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
-| <a id="recognition"></a>楽譜認識 | WindowsのPython CLIで付属PDFと模擬PNGの連桁を検証。傾斜4種でCore候補8件が一致、異常32件を保留。実機スキャン・DAWは未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#sloping-beams) |
+| <a id="recognition"></a>楽譜認識 | WindowsのPython CLIで付属PDFと模擬PNGの上下の符幹・音符間隔2種を検証。Core候補16件が一致、異常32件を保留。実機スキャン・DAWは未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 
 #### 音源・エフェクト
 

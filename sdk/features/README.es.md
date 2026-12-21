@@ -24,7 +24,7 @@ Elige una tarea en la sección 1. Consulta la columna **Desarrollo** para ver ve
 | Arreglo por etapas | Compara en JavaScript dos propuestas de Python, aplica una y deshazla. Repite y varía un motivo con bajo y batería. | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) | [Estado](#arrangement) |
 | MIDI / OSTF | Consulta notas y eventos MIDI por ticks y conserva los bytes originales del proyecto. | [MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
 | Notación y MusicXML | Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [Estado](#xml-status) |
-| Reconocimiento de partituras | Extrae una partitura Core candidata de un PDF o PNG. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#sloping-beams) | [Estado](#recognition) |
+| Reconocimiento de partituras | Extrae una partitura Core candidata de un PDF o PNG. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#printed-spacing) | [Estado](#recognition) |
 | Borrar una frase | Borre un acorde y notas posteriores de una voz sin desplazar los compases ni las demás voces. Puede agrupar los compases vacíos en silencios de varios compases. | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [Estado](#delete) |
 | Estirar o comprimir una frase | Ajuste las duraciones y los intervalos de tiempo sin mover el inicio de la selección. Se rechazan los ticks fraccionarios. | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [Estado](#stretch) |
 | Transportar una frase | Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [Estado](#transpose) |
@@ -48,7 +48,7 @@ Implementado indica que existe la operación indicada. Preview puede cambiar. Ex
 | Operación | Madurez | Alcance |
 |---|---|---|
 | <a id="core-status"></a>[Core / OSTFP / Lite](../reference/README.es.md) | Implementado | Lectura, cambios acotados y conversiones parciales. Revisa las pérdidas. |
-| [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | [Estado](#recognition) |
+| [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#printed-spacing) | Experimental | [Estado](#recognition) |
 | <a id="xml-status"></a>MusicXML | Implementado | Prepara tempo inicial y repeticiones para una partitura existente. |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | Consulta las funciones de la biblioteca instalada. |
 | <a id="ipa"></a>WAV / IPA | Preview | Canto interno con tempo fijo, fonemas limitados y hasta 60 s. |
@@ -70,7 +70,7 @@ Los resultados se limitan a las versiones, entornos y ejemplos indicados.
 | <a id="delete"></a>Borrar una frase | 0.15.0-rc.1 · Candidato. Una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | <a id="stretch"></a>Estirar o comprimir una frase | 0.16.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
 | <a id="transpose"></a>Transportar una frase | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
-| <a id="recognition"></a>Reconocimiento de partituras | CLI de Python en Windows. Cuatro inclinaciones en PDF y PNG sintético, 8 resultados Core idénticos y 32 bloqueos. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#sloping-beams) |
+| <a id="recognition"></a>Reconocimiento de partituras | Python en Windows. Plicas en ambas direcciones y dos separaciones en PDF y PNG sintético. 16 coincidencias y 32 bloqueos. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 
 #### Instrumentos y efectos
 

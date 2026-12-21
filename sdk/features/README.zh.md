@@ -24,7 +24,7 @@
 | 分阶段编曲 | 在 JavaScript 中比较 Python 选出的两个方案，一次应用并撤销。 重复并变化动机，加入贝斯和鼓。 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) | [状态](#arrangement) |
 | MIDI / OSTF | 按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
 | 乐谱编辑与 MusicXML | 检查乐谱布局，预览起始速度或反复记号后生成候选修改。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [状态](#xml-status) |
-| 乐谱识别 | 从 PDF 或 PNG 乐谱提取候选 Core 乐曲。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) | [状态](#recognition) |
+| 乐谱识别 | 从 PDF 或 PNG 乐谱提取候选 Core 乐曲。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#printed-spacing) | [状态](#recognition) |
 | 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [状态](#delete) |
 | 伸缩乐句 | 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [状态](#stretch) |
 | 乐句移调 | 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [状态](#transpose) |
@@ -48,7 +48,7 @@
 | 操作 | 成熟度 | 适用范围 |
 |---|---|---|
 | <a id="core-status"></a>[Core / OSTFP / Lite](../reference/README.zh.md) | 已实现 | 读取、限定范围编辑及受支持的转换，采用前检查损失。 |
-| [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | [状态](#recognition) |
+| [乐谱识别](../../examples/sdk/score-recognition/README.md#printed-spacing) | Experimental | [状态](#recognition) |
 | <a id="xml-status"></a>MusicXML | 已实现 | 为现有乐曲准备起始速度及反复信息。 |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
 | <a id="ipa"></a>WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |
@@ -70,7 +70,7 @@
 | <a id="delete"></a>删除乐句 | 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | <a id="stretch"></a>伸缩乐句 | 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
 | <a id="transpose"></a>乐句移调 | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
-| <a id="recognition"></a>乐谱识别 | Windows Python CLI 验证了示例 PDF 和模拟 PNG。四种连桁斜率的 8 个 Core 候选一致，拦截 32 个异常样例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) |
+| <a id="recognition"></a>乐谱识别 | Windows Python CLI 验证了示例 PDF 和模拟 PNG 的上下符干与两种间距。16 个 Core 候选与基准一致，拦截 32 个异常样例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 
 #### 音源与效果
 

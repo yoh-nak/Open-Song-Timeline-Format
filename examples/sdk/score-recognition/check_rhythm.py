@@ -9,20 +9,20 @@ from replay import HERE, capture, review, bridge
 from check_header import render
 
 
-def variant(mode="pair", pitch=70, rise=0):
+def variant(mode="pair", pitch=70, rise=0, spacing=32, extension=0):
     buf = BytesIO()
     c = Canvas(buf, pagesize=(640,160), invariant=1)
     c.setLineWidth(1.5)
-    c.ellipse(218,pitch-4,230,pitch+4,stroke=0,fill=1)
-    start = 95.5 + max(0,-rise)
+    c.ellipse(186+spacing,pitch-4,198+spacing,pitch+4,stroke=0,fill=1)
+    start = 95.5 + max(0,-rise) + extension
     finish = start + rise
     c.line(197.5,94,197.5,start)
     if mode != "stem":
-        c.line(229.5,pitch,229.5,finish)
+        c.line(197.5+spacing,pitch,197.5+spacing,finish)
     def draw_beam(offset):
         c.setLineWidth(4)
         length = .45 if mode == "broken" else 1
-        c.line(197.5,start-offset,197.5+32*length,start-offset+rise*length)
+        c.line(197.5,start-offset,197.5+spacing*length,start-offset+rise*length)
     draw_beam(0)
     if mode == "double":
         draw_beam(9)
@@ -45,7 +45,7 @@ def scan(pdf):
     return out.getvalue()
 
 
-def run_case(source,kind):
+def run_case(source,kind,expected=(66,67)):
     result = capture(source,kind,pairs=True)
     raw = bridge.dump(result).encode()
     req = result["request"]
@@ -63,7 +63,7 @@ def run_case(source,kind):
     from ostf_sdk.core import read_core_note_window
     notes = read_core_note_window(data,0,3840,100000,10000)
     assert [(n.start_tick,n.end_tick,n.pitch) for n in notes] == [
-        (0,480,66),(480,720,66),(720,960,67),(1440,1920,66),
+        (0,480,66),(480,720,expected[0]),(720,960,expected[1]),(1440,1920,66),
         (1920,2400,65),(2400,2880,70),(2880,3360,71),(3360,3840,67)]
     assert [n.id for n in notes[1:3]] == ["m1b2.1","m1b2.2"]
     for bad in ("none","pair-b3"):

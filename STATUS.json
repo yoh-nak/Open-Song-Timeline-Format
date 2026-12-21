@@ -1,4 +1,20 @@
 {
+  "scorePrintedSpacing": {
+    "branch": "develop",
+    "base": "2fa5c04a7",
+    "engine": "staff-grid 0.7",
+    "source": "examples/sdk/score-recognition/rhythm.py",
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_header.py"
+    ],
+    "evidence": "Windows Python: 10 downward candidates matched, 40 blocked. Additional printed spacing checks: 16 matches, 32 blocked, both stem directions.",
+    "limits": "Reference example only. Fixed opening beat positions, no scanner or DAW.",
+    "next": "Locate first heads independently of beat spacing."
+  },
   "singingDuetAudition": {
     "branch": "develop",
     "verifiedSource": "af4a51d8d6b1c6b06c404affb2e4e8fd8072e304",
