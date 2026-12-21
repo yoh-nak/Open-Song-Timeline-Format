@@ -1,4 +1,19 @@
 {
+  "pitchEdgeNative": {
+    "branch": "develop",
+    "verifiedCommit": "1a9c423fcd16aaa5963702f2f3360ee2cdbc1ea6",
+    "scope": "Internal pitch-edge-replay/1. tools/pitch_edge_worker.c after the installed Portable DSP 2026.12.20-rc.8 ABI 1 C99 client or C++17 renderer. No new public function, package or ABI.",
+    "evidence": "tools/pitch_edge_study.md#edge-native",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Node 24.22.3, Python 3.12.14. Verified rc.8 ZIP SHA-256 before extraction. Each of three paths matched the same 12 vocal WAVs, selections and strengths and refused 11 invalid calls. Synthetic packets covered all 17 blend steps, signed extrema and four malformed packets. Four additional missing, incorrect or relative worker calls left no WAV.",
+    "preflightBytes": {
+      "output": 47443968,
+      "temp": 47443968,
+      "estimate": 24000000
+    },
+    "cleanup": "Temporary extraction, build and install removed on exit, 461 files / 7127411 logical bytes. Local workers retained.",
+    "limits": "44.1 kHz mono PCM16 with one voiced span and context on both sides. No human listening, DAW, realtime, other platform or second-machine acceptance.",
+    "next": "python -B tools/test_pitch_edge_replay.py takes saved node --native <pitch_worker> <pitch_edge_worker> on a second machine"
+  },
   "onsetPrelevel": {
     "branch": "develop",
     "verifiedSource": "73760569b5ecba61c071c14f90c187a737388f19",

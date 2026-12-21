@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-21 · 1a9c423fc · [Native pitch edge study](../tools/pitch_edge_study.md#edge-native) · Windows x64, the same 12 saved vocal edits matched Python via Node alone, the installed rc.8 C ABI client plus C99 edges, and C++17 plus C99 edges. No SDK surface or renderer change. 境界処理はSDK外の比較試験で、実DAWと聴感は未確認。
+
 [Mac native Tools](MAC_PLUGINS.md#en) · Revision 1, two concurrent VST3 instances, VST3 and CLAP OSTFP recall, audition and MIDI take adoption through the existing proposal IID. The new gain diagram records the two controller paths. No SDK declaration change. Native instrument output for audition remains open.
 
 ## Bidirectional file conversion / 双方向ファイル変換
