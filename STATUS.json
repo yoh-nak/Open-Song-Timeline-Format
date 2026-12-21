@@ -1072,7 +1072,9 @@
   "shortGuideRefinement": {
     "version": "2026.12.21-rc.3",
     "branch": "develop",
-    "state": "local-checks-passed",
+    "state": "verified-awaiting-owner-approval",
+    "verifiedCommit": "b582d608318d91318e401219b467e62b4a2e1954",
+    "receipt": "docs/releases/receipts/source-separation-v2026.12.21-rc.3.json",
     "scope": "Optional partial-consensus/3 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/short.json",
     "checks": "False corrections 16 to 0 on 64 synthetic cases. 16 solo offsets corrected. Both tracks matched isolated renders across six consecutive notes at 44.1 and 48 kHz. Prior 48 singing cases unchanged.",
