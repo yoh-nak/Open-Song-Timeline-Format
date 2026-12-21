@@ -1,12 +1,12 @@
 {
   "singingUpperRestE": {
     "branch": "develop",
-    "verifiedSource": "ac4f97feccfba1e2010b661cb02f29b3bfc9a61e",
-    "scope": "examples/sdk/offline-singing/continuous.py --upper-rest-e (upperreste/2), check_upper_rest_e.py, check_rest_e_curve.py, check_rest_e_gaps.py and upper-rest-e.md.",
-    "verified": "Windows x64 CPython 3.12.14. Japanese/Spanish duet: 25-cent bend -22.74 to -19.25 dBFS, eight excerpts, lower unchanged. Flat lead WAV matched no lane. Ten gap probes per singer, step and linear. Partial edit and lower reuse matched full render.",
+    "verifiedSource": "56e06d762488cc6e4eab974c46908d48319f1f14",
+    "scope": "examples/sdk/offline-singing/continuous.py --upper-rest-e (upperreste/3), check_upper_rest_e.py, check_rest_e_curve.py, check_rest_e_gaps.py, check_rest_e_end.py and upper-rest-e.md.",
+    "verified": "Windows x64 CPython 3.12.14. Japanese/Spanish duet. Late 100-cent edit, extended -19.28 to -17.70 dBFS, compact-unrounded -23.01 to -19.51. 4488 windows, 5 excerpts, partial edit, lower reuse, full WAV parity. Previous pitch and gap checks passed.",
     "listening": "Level-matched blind pairs prepared. Intelligibility, naturalness, breath and balance not rated. No real-time or DAW test.",
-    "candidate": "Local overlay OSTF-upper-rest-e-2-example.zip SHA-256 a839040de8fe5292d00621dbd4f21f86163c2870e7f9e454788b9df31127ed97",
-    "next": "Compare bent-folder/focus/compare.html blind and test additional phrase contours and singers."
+    "candidate": "Local overlay OSTF-upper-rest-e-3-example.zip SHA-256 076f4040d5cf0c347066192f54eedd9057d7a52a996a17530ac233531cbb7409",
+    "next": "Compare late-folder/focus/compare.html blind for intelligibility and breath."
   },
   "sdkFeatureMaturity": {
     "branch": "develop",
