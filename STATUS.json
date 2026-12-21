@@ -1,4 +1,13 @@
 {
+  "singingVowelRestEdge": {
+    "branch": "develop",
+    "verifiedSource": "937a66398384e262a9eef2bc410ce56b30298553",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-edge, check_vowel_rest_edge.py, vowel-rest-edge.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 100 ms high note, last sample zero before silence. 48 excerpts across 100 and 725 ms rests matched full PCM. Full lead and reused lower matched fresh WAVs. check_rest_edge.py passed.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-vowel-rest-edge-example.zip SHA-256 48216176ada8da3a79369478d99a3f0ec2df0a57a0e5598876a9e44fe153d688",
+    "next": "Review edge/e/compare.html and edge/o/compare.html blind and compare vowel onsets following rests."
+  },
   "singingHighMidRecovery": {
     "branch": "develop",
     "verifiedSource": "b03501db89ab241384cae5c3c1d2d77de3a1244a",
