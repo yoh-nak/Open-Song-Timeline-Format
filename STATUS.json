@@ -1,4 +1,13 @@
 {
+  "singingStaggeredVoices": {
+    "branch": "develop",
+    "verifiedSource": "eecd7a555121eb7641e1d00ba9d77a34c0cc8cc9",
+    "scope": "examples/sdk/offline-singing/connected_mix.py --voice-ends, connected_si.py, staggered_si.py, check_staggered_si.py, staggered-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two backing pitch resumes at 103200, 4 casts matched full, solo intervals and 480-frame tails preserved. 11 of 20 drops smaller, nine within 0.001 dB at 10 ms, 1 ms hop. Equal-length regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-staggered-si-example.zip SHA-256 b90529bf1f6965a9b5f259042f2da3f555547aa715a42851e70851f7f2ee7ce2",
+    "next": "Measure consonant overlap in independently timed lead and backing syllables."
+  },
   "singingConnectedMix": {
     "branch": "develop",
     "verifiedSource": "d936311c8dccc067ad74e1fb4e363034cb5fb1d6",

@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · eecd7a555 · [Staggered voices](../examples/sdk/offline-singing/staggered-si.md#en) Windows, 4 casts, two independent ends, 2 backing pitch resumes, CPython 3.12.14. Listening pending.
+
 2026-12-22 · d936311c8 · [Duet mix](../examples/sdk/offline-singing/connected-mix.md#en) Windows, 4 casts, 20 transitions, verified render receipts, CPython 3.12.14. Listening pending.
 
 2026-12-22 · bb5a58051 · [Connected releases](../examples/sdk/offline-singing/connected-s.md#en) Windows, two resumed pitch edits, ten lead releases, five duet regressions, six controls, CPython 3.12.14. Listening pending.
