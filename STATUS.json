@@ -1,4 +1,13 @@
 {
+  "macCoreAudioStop": {
+    "branch": "develop",
+    "verifiedCommit": "87725e3f1c0957df6d57d66881cef642483e03c2",
+    "scope": "Tools revision 1 reference only. sdk/cpp/tests/macos/host.cpp and output.cpp, examples/sdk/tool-session/vst3_consumer.py. No SDK ABI or distribution change.",
+    "evidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50755917262",
+    "verified": "macOS 15 arm64 and Rosetta, 21 tests each. Stop and pipe disconnect during muted 48 kHz playback matched both offline channels including release and silence. Generic pulls stopped at frame 3845 at 44.1/48/96 kHz.",
+    "limits": "Finite reference capture continues through the planned end. No latency, speaker or external DAW measurement.",
+    "next": "Test repeated start after cancellation on the same processor. Audible example in docs/MAC_PLUGINS.md#live-stop."
+  },
   "singingHybridDuet": {
     "branch": "develop",
     "verifiedSource": "a890d663cc51d3802c24e7741779e1b0388ab833",

@@ -6,7 +6,7 @@
 <a id="ja"></a>
 ## 日本語
 
-[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3の可変テンポ試聴とオフライン途中停止を44.1・48・96 kHzで確認。既定出力は48 kHzで消音前の左右PCMが一致。実DAWとスピーカーは未検証。
+[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3の可変テンポ試聴とオフライン途中停止を44.1・48・96 kHzで確認。既定出力は48 kHzで消音前の左右PCMが一致。48 kHzの消音出力で、停止指示と切断の両方で余韻の後に無音になり、次の音が鳴らないことを確認。 実DAWとスピーカーは未検証。
 
 同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴案を選択トラックのNoteInstrument.vst3で鳴らし、2音のPCMと途中停止後の無音を確認しました。選択範囲の途中でテンポを変え、44.1・48・96 kHzでフレームを直接指定した場合と全サンプルが一致しました。オフライン試験です。実DAWとスピーカー出力は未検証です。
 
@@ -21,7 +21,7 @@
 <a id="en"></a>
 ## English
 
-[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. External DAWs and speakers remain untested.
+[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. Stop and disconnect released the voice and cancelled the next note on the muted 48 kHz output. External DAWs and speakers remain untested.
 
 Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition drove NoteInstrument.vst3 on the selected track. The offline host checked two tones and silence following early stop at 44.1, 48 and 96 kHz. With tempo changes inside the selection, every sample matched direct frame scheduling. No external DAW or speaker test.
 
@@ -32,7 +32,7 @@ Audition requires separate start, stop and selected-track instrument output capa
 <a id="es"></a>
 ## Español
 
-[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · Se verificaron los cambios de tempo VST3 y la parada anticipada sin conexión a 44,1, 48 y 96 kHz. Ambos canales coincidieron antes de silenciar la salida predeterminada a 48 kHz. Sin pruebas en DAW externos ni altavoces.
+[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · Se verificaron los cambios de tempo VST3 y la parada anticipada sin conexión a 44,1, 48 y 96 kHz. Ambos canales coincidieron antes de silenciar la salida predeterminada a 48 kHz. En la salida silenciada a 48 kHz, al detener o desconectar se comprobó la cola en los datos PCM y no se inició la nota siguiente. Sin pruebas en DAW externos ni altavoces.
 
 Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. ToolsGain envió dos notas a NoteInstrument.vst3 en la pista seleccionada. Se verificaron el PCM y el silencio tras la parada anticipada a 44,1, 48 y 96 kHz. Con cambios de tempo dentro de la selección, cada muestra coincidió con la programación directa por fotogramas de audio. Prueba sin conexión, sin DAW externo ni altavoces.
 
@@ -43,13 +43,15 @@ La escucha exige inicio, parada y salida al instrumento de la pista seleccionada
 <a id="zh"></a>
 ## 简体中文
 
-[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。尚未验证外部 DAW 和扬声器。
+[Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。在 48 kHz 静音输出下，停止和断开连接均保留了尾音，并取消了下一个音符。 尚未验证外部 DAW 和扬声器。
 
 在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听提案通过所选音轨的 NoteInstrument.vst3 发声。离线验证了两个音的 PCM 和提前停止后的静音。在选区内更改速度后，44.1、48 和 96 kHz 的输出与直接指定采样帧的结果逐样本一致。未测试外部 DAW 或扬声器。
 
 VST3 宿主需要在扫描路径中找到兼容的插件包，加载模块，枚举类并创建组件。查询实际组件的发现接口并验证描述信息。执行时还需确认同一实例的提案接口、共同版本、操作、目标和宿主能力。
 
 试听需要分别查询开始、停止和向所选音轨的乐器输出的能力。试听不会改变歌曲或撤销历史。编辑时保留两个原有录音版本，添加第三个版本和独立的播放片段，同时更新选中的 Comp 和播放标志。工程、修订、内容、选区发生变化或缺少必要能力时拒绝应用。一次撤销即可恢复原始字节。
+
+[自動停止の試聴 · Audible stop demo · Parada automática · 自动停止](../../../docs/MAC_PLUGINS.md#live-stop) · `--play-stop`
 
 ## Optional draft contract · revision 1
 

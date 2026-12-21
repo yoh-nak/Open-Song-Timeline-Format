@@ -100,7 +100,7 @@ Results apply only to the listed versions, environments and examples.
 
 | Feature | Version, test scope and limitations | Evidence |
 |---|---|---|
-| <a id="mac-playback"></a>macOS · VST3 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · Live stop pending verification. VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. External DAWs and speakers remain untested. | [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) |
+| <a id="mac-playback"></a>macOS · VST3 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · Stop and disconnect released the voice and cancelled the next note on the muted 48 kHz output. VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. External DAWs and speakers remain untested. | [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) |
 
 <a id="dsp"></a>
 ## 3. DSP and effects catalog
