@@ -1,4 +1,13 @@
 {
+  "singingStaggeredFocus": {
+    "branch": "develop",
+    "verifiedSource": "bc83784c0badf01783048d0bbe0e0641ab963588",
+    "scope": "examples/sdk/offline-singing/focus_s.py, dynamics_s.py, check_focus_s.py, focus-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. Staggered /so/ mix contrast at 35-45 ms rose from 1.989 to 4.141 dB and 1.042 to 2.578 dB. Later onset stayed at 7 dB. Unnormalized samples outside [136800,140400) unchanged. Full and resumed mixes matched.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-focus-s-example.zip SHA-256 e9a65e5e00bd65b3d1e2e1b6928533e91f2bac2ffd52f6360a92278f4f36bb80",
+    "next": "Compare softer fades and guard coincident syllables at additional offsets."
+  },
   "singingVowelDynamics": {
     "localStorage": "Deduplicated 118448984 logical bytes of generated WAV intermediates with SHA-256 matched hard links. Observed free space increased from 0 to 102125568 bytes.",
     "branch": "develop",

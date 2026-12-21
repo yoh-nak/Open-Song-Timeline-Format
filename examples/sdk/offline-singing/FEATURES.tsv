@@ -206,3 +206,4 @@ offline-singing/0.2 high s vowels	Reference example	high_s.py CLI, no SDK export
 offline-singing/0.2 vowel length	Reference example	length_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	48 high vowels, 3 lengths, full PCM match	check_length_s.py
 offline-singing/0.2 local shift	Reference example	shift_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	48 high vowels, 3 lengths, full PCM match	check_shift_s.py
 offline-singing/0.2 vowel dynamics	Reference example	dynamics_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	32 high vowels, 2 velocities, full PCM match	check_dynamics_s.py
+offline-singing/0.2 staggered vowel focus	Reference example	focus_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	75 ms overlap, 2 velocities, full PCM match	check_focus_s.py
