@@ -194,6 +194,7 @@ def convert(source, extend=False):
                   bpmRounded=any(t["bpmRounded"] for t in timing), tempoMap=timing,
                   conductorEndTick=conductor_end, meterMap=meters, ppq=ppq, clickMap=clicks,
                   channelsZeroBased=channels, extendMissingLyrics=extend,
+                  channelMap={track["id"]: channel + 1 for track, channel in zip(tracks, channels)},
                   generated=["title", "IDs", "one concatenated phrase per track"],
                   omitted=["channel routing", "metronome settings in standalone Core"],
                   unavailable=["phonetics", "timbre", "original alignment IDs"])

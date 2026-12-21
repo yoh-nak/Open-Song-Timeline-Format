@@ -104,6 +104,54 @@ assert mixed_out == fixture(expected_part, opening + eighth + compound + tail)
 reopened, reopened_report = convert(mixed_out)
 assert reopened == mixed_core and reopened_report["tempoMap"] == mixed_report["tempoMap"]
 
+# Two tracks with the same name but different notes, on channels 3 and 16.
+def duet(first, second):
+    head = bytes.fromhex("4d546864 00000006 0001 0003 01e0")
+    clock = initial + bytes.fromhex("8838 ff2f00")
+    return head + b"".join(b"MTrk" + len(x).to_bytes(4, "big") + x for x in (clock, first, second))
+
+
+high = bytes.fromhex("00 ff0301 41 00 ff0501 75 00 9f4555 8360 8f4500 8458 ff2f00")
+pair = duet(part, high)
+pair_core, pair_info = convert(pair)
+assert pair_info["channelMap"] == {"t1": 3, "t2": 16} and pair_info["channelsZeroBased"] == [2, 15]
+assert export(pair_core, channel_source=pair)[0] == pair
+swapped = json.loads(pair_core)
+swapped["tracks"].reverse()
+swapped_bytes = json.dumps(swapped).encode()
+reordered, routing = export(swapped_bytes, channel_source=pair)
+assert reordered == duet(high, part)
+assert routing["channelMode"] == "source" and routing["channelMap"] == pair_info["channelMap"]
+assert routing["channelSourceSha256"] == hashlib.sha256(pair).hexdigest()
+assert [t["channelZeroBased"] for t in routing["tracks"]] == [15, 2]
+assigned, assignment = export(swapped_bytes, channel_map={"t1": 1, "t2": 16})
+assert assigned == duet(high, expected_part) and assignment["channelMode"] == "explicit"
+assert convert(assigned)[1]["channelsZeroBased"] == [15, 0]
+assert export(swapped_bytes)[1]["channelMap"] == {"t2": 1, "t1": 2}
+swapped["lyrics"]["units"][0]["text"] = "お"
+swapped["lyrics"]["phrases"][0]["text"] = "おa"
+lyric_edit, _ = export(json.dumps(swapped).encode(), channel_source=pair)
+assert convert(lyric_edit)[1]["channelsZeroBased"] == [15, 2]
+assert json.loads(convert(lyric_edit)[0])["lyrics"]["units"][1]["text"] == "お"
+shared = duet(part, part)
+channel_errors = [
+    (pair_core, dict(channel_map=m)) for m in (
+        {}, {"t1": 1}, {"t1": 3, "t2": 3}, {"t1": 1, "t3": 2}, {"t1": 1, "t2": 2, "x": 5},
+        {"t1": 0, "t2": 2}, {"t1": 1, "t2": 17}, {"t1": True, "t2": 2}, {"t1": "1", "t2": 2})
+] + [
+    (pair_core, dict(channel_source=pair, channel_map=pair_info["channelMap"])),
+    (pair_core, dict(channel_source=pair[:12] + bytes.fromhex("03c0") + pair[14:])),
+    (pair_core, dict(channel_source=duet(high, part))),
+    (pair_core, dict(channel_source=source)),
+    (convert(shared)[0], dict(channel_source=shared)),
+]
+for core, options in channel_errors:
+    try:
+        export(core, **options)
+    except ValueError:
+        continue
+    raise AssertionError(options)
+
 # A quarter, an eighth, then a dotted quarter. No change to the Core clock.
 click_events = bytes.fromhex("00 ff5804 01021808 00 ff5103 07a120 "
                              "8360 ff5804 01030c08 8170 ff5804 06032408 00 ff5103 0b71b0")
@@ -269,6 +317,22 @@ with tempfile.TemporaryDirectory() as folder:
     fixed_target = Path(folder) / "fixed"
     subprocess.run([*export_cmd[:-1], str(fixed_target), "--clocks-per-click", "36"], check=True)
     assert (fixed_target / "voices.mid").read_bytes() == export(mixed_core, clocks_per_click=36)[0]
+    duet_path = Path(folder) / "duet.mid"
+    duet_path.write_bytes(pair)
+    duet_score = Path(folder) / "duet.ostf"
+    duet_score.write_bytes(swapped_bytes)
+    routed = Path(folder) / "routed"
+    route_cmd = [*export_cmd[:2], str(duet_score), str(routed)]
+    for args in (["--channel", "t1=1", "--channel", "t1=3", "--channel", "t2=16"],
+                 ["--channel", "t1=1", "--channels-from", str(duet_path)], ["--channel", "t1=+1"]):
+        assert subprocess.run([*route_cmd, *args], capture_output=True).returncode == 2
+        assert not routed.exists()
+    subprocess.run([*route_cmd, "--channels-from", str(duet_path), "--clicks-from", str(duet_path)], check=True)
+    assert (routed / "voices.mid").read_bytes() == reordered
+    manual = Path(folder) / "manual"
+    subprocess.run([*route_cmd[:-1], str(manual), "--channel", "t1=1", "--channel", "t2=16"], check=True)
+    assert (manual / "voices.mid").read_bytes() == assigned
+print("Channels: 3/16, reordered, lyric edit, explicit 1/16,", len(channel_errors), "rejections + 3 CLI")
 print("Clicks: 24/12/36, edits, fixed 1/36/255, CLI,", len(invalid_clicks), "export rejections")
 print("Meter round trip: 4096 events, tick 720 at 750000 us, independent bytes OK")
 print("SMF export: 4096 tempos, independent bytes, long score, continuation,", len(edits), "rejections")

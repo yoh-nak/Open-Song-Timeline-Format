@@ -136,7 +136,38 @@ def vocal(source, track, channel, duration, report):
     return chunk(data, stop - last)
 
 
-def export(source, *, click_source=None, clocks_per_click=None):
+def resolve_channels(tracks, report, channel_map, channel_source):
+    ids = [track["id"] for track in tracks]
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate track IDs")
+    if channel_source is not None:
+        if channel_map is not None:
+            raise ValueError("choose either a channel source or explicit channels")
+        original, donor = convert(channel_source, extend=True)
+        # Imported IDs are local to a song. Match the actual vocal tracks too.
+        expected = {t["id"]: t for t in json.loads(original)["tracks"]}
+        if donor["ppq"] != report["ppq"] or expected != {t["id"]: t for t in tracks}:
+            raise ValueError("channel source requires matching PPQ and unchanged tracks by ID")
+        channel_map = donor["channelMap"]
+        report["channelSourceSha256"] = donor["sourceSha256"]
+        report["channelMode"] = "source"
+    elif channel_map is not None:
+        report["channelMode"] = "explicit"
+    else:
+        report["channelMode"] = "track-order"
+        channel_map = {key: index for index, key in enumerate(ids, 1)}
+    if not isinstance(channel_map, dict) or set(channel_map) != set(ids):
+        raise ValueError("provide one channel for every track ID, without extra IDs")
+    values = list(channel_map.values())
+    if any(type(n) is not int or not 1 <= n <= 16 for n in values):
+        raise ValueError("MIDI channels must be integers from 1 to 16")
+    if len(set(values)) != len(values):
+        raise ValueError("shared channels are unsupported for vocal export")
+    report["channelMap"] = {key: channel_map[key] for key in ids}
+    return [channel_map[key] - 1 for key in ids]
+
+
+def export(source, *, click_source=None, clocks_per_click=None, channel_map=None, channel_source=None):
     validate_core_vocal_references(source, CORE_LIMIT)
     score = json.loads(source, parse_float=Decimal)
     timeline, tracks, ppq = score["timeline"], score["tracks"], score["ppq"]
@@ -146,16 +177,29 @@ def export(source, *, click_source=None, clocks_per_click=None):
         raise ValueError("expected Core 6.0.0, SMF PPQ, explicit duration and 1–8 vocal tracks")
     report = dict(sourceSha256=hashlib.sha256(source).hexdigest(), ppq=ppq, tempoMap=[], tracks=[],
                   defaultVelocity=88, defaultVelocityNotes=[], extendMissingLyrics=False,
-                  omitted=["original IDs", "phonetics", "timbre", "expression", "channel routing",
+                  omitted=["original IDs", "phonetics", "timbre", "expression", "port routing",
                            "harmony", "sections", "other score data"])
     data = bytearray(struct.pack(">4sIHHH", b"MThd", 6, 1, len(tracks) + 1, ppq))
     data += conductor(timeline, duration, report, click_source, clocks_per_click)
-    for channel, track in enumerate(tracks):
+    channels = resolve_channels(tracks, report, channel_map, channel_source)
+    for track, channel in zip(tracks, channels):
         data += vocal(source, track, channel, duration, report)
         if len(data) > LIMIT:
             raise ValueError("SMF exceeds 1 MiB")
     report["midiSha256"] = hashlib.sha256(data).hexdigest()
     return bytes(data), report
+
+
+def parse_channels(entries):
+    if entries is None:
+        return None
+    result = {}
+    for entry in entries:
+        key, _, number = entry.rpartition("=")
+        if not key or key in result or not number.isascii() or not number.isdecimal():
+            raise ValueError("expected a unique TRACK_ID=CHANNEL for each track")
+        result[key] = int(number)
+    return result
 
 
 def main():
@@ -166,6 +210,11 @@ def main():
     clicks.add_argument("--clicks-from", type=Path, metavar="MIDI",
                         help="copy click intervals from a matching vocal SMF 1 file")
     clicks.add_argument("--clocks-per-click", type=int, help="fixed MIDI clocks per click (1–255, default 24)")
+    channels = parser.add_mutually_exclusive_group()
+    channels.add_argument("--channel", action="append", metavar="TRACK_ID=N",
+                          help="repeat for every track, with distinct channels 1–16")
+    channels.add_argument("--channels-from", type=Path, metavar="MIDI",
+                          help="restore channels from matching imported tracks by ID")
     args = parser.parse_args()
     try:
         with args.score.open("rb") as stream:
@@ -174,7 +223,12 @@ def main():
         if args.clicks_from is not None:
             with args.clicks_from.open("rb") as stream:
                 donor = stream.read(LIMIT + 1)
-        data, report = export(source, click_source=donor, clocks_per_click=args.clocks_per_click)
+        channel_source = None
+        if args.channels_from is not None:
+            with args.channels_from.open("rb") as stream:
+                channel_source = stream.read(LIMIT + 1)
+        data, report = export(source, click_source=donor, clocks_per_click=args.clocks_per_click,
+                              channel_map=parse_channels(args.channel), channel_source=channel_source)
         args.output.mkdir()
         (args.output / "source.ostf").write_bytes(source)
         (args.output / "voices.mid").write_bytes(data)

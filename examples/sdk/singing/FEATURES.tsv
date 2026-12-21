@@ -1,2 +1,2 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
-singing-smf/0.5	Reference example	import_smf.py and export_smf.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	SMF 1 and Core 6.0.0 vocal tracks in both directions, tempo and meter maps, 4096 each tested separately, fixed or matching source clicks 24/12/36	check_import_smf.py
+singing-smf/0.6	Reference example	import_smf.py and export_smf.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	SMF 1 and Core 6.0.0 vocal tracks in both directions, tempo and meter maps, 4096 each tested separately, fixed or matching source clicks 24/12/36, distinct channels by ID or matched source after reorder	check_import_smf.py
