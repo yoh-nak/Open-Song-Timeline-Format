@@ -1,4 +1,13 @@
 {
+  "singingBlueMorning": {
+    "branch": "develop",
+    "verifiedSource": "10284a72c03182f1704c96f297830f970b32fbda",
+    "scope": "examples/sdk/offline-singing/blue_morning.py, varied_s.py, check_blue_morning.py, blue-morning.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. All four raw mix rest jumps reduced from 2072-9439 to zero. Pitch estimate change under 1.14 cents in first 60 ms of each fade.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-blue-morning-example.zip SHA-256 727712699b6446e5d0347f482914ea4e3839729c025bda56b0990d447f381ce4",
+    "next": "Check linked vowel transitions and phrase stress in the Japanese duet."
+  },
   "singingVariedLengths": {
     "branch": "develop",
     "verifiedSource": "fb1104bdd72d031eddbbe68f3c08f1004255104e",

@@ -215,3 +215,4 @@ offline-singing/0.2 fricative balance	Reference example	band_s.py CLI, no SDK ex
 offline-singing/0.2 dual band	Reference example	dual_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	24 mixes, 3 corrected consonants, full PCM match	check_dual_s.py
 offline-singing/0.2 upper band	Reference example	upper_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	48 mixes, 28 corrected consonants, full PCM match	check_upper_s.py
 offline-singing/0.2 mixed consonant lengths	Reference example	varied_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	24 mixes, 4 lengths, full PCM match	check_varied_s.py
+offline-singing/0.2 Japanese phrase release	Reference example	blue_morning.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	15 notes per voice, 2 rests, full PCM match	check_blue_morning.py
