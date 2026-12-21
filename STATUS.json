@@ -1,4 +1,13 @@
 {
+  "singingCycleSi": {
+    "branch": "develop",
+    "verifiedSource": "5d53744c3d55735e148c755e95590e20b424da18",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --cycle-si, check_cycle_si.py, check_cycle_levels.py, check_cycle_pitch.py, cycle-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 192 isolated gates. Held-out 96 mean peak period rise 2.589 to 1.956 dB, 4 ms worst regression 1.004 dB. Two external pitch resumes and vowel seeks matched full. Equal target pitch matched vowel PCM with shared initial state only.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cycle-si-example.zip SHA-256 6ba7734dc9e0a310de20c5ca95b9a3d83a7bd015b45ce8f42c4e0f1092f12e11",
+    "next": "Probe first-cycle phase sensitivity and abrupt 4 ms rises across new onset positions."
+  },
   "singingEaseSi": {
     "branch": "develop",
     "verifiedSource": "bf99733867d6b15b9dacbf332ba0855f060de417",

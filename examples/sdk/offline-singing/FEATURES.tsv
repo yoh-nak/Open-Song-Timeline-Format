@@ -171,3 +171,4 @@ offline-singing/0.2 duet si	Reference example	duet_si.py CLI, no SDK export	Wind
 offline-singing/0.2 engine si	Reference example	parallel_vowels.py --soft-si CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 pitch resumes, 2 full timing edits, 28 WAV pitch probes	check_engine_si.py
 offline-singing/0.2 joined si	Reference example	parallel_vowels.py --join-si CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 pitch resumes, 2 vowel seeks, 28 WAV pitch probes	check_join_si.py
 offline-singing/0.2 eased si	Reference example	parallel_vowels.py --ease-si CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	164 probes, 2 resumed edits and vowel seeks, MIDI 45/46/48 exceptions	check_ease_si.py
+offline-singing/0.2 cycle si	Reference example	parallel_vowels.py --cycle-si CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	192 probes, 2 resumed edits and vowel seeks, 4 ms exceptions	check_cycle_si.py
