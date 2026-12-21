@@ -47,10 +47,10 @@ def phrase():
     return encode(song)
 
 
-def host(source,folder,singer,mode="phase-si",prior=None):
+def host(source,folder,singer,mode="phase-si",prior=None,*,voice_ends=False):
     policy=json.loads((HERE/"compact.json").read_bytes())
     policy["engines"][f"formants-compact-parallel-{mode}/1"]=policy["engines"].pop("formants-compact/1")
     command=[sys.executable,str(HERE/"parallel_vowels.py"),"--singer",singer,"--"+mode]
-    reports=run(source,folder,command,strict=True,mix=True,reuse=prior,ipa_map=encode(policy))
+    reports=run(source,folder,command,strict=True,mix=True,voice_ends=voice_ends,reuse=prior,ipa_map=encode(policy))
     return {r["voiceId"]:(r,read(folder/f"{i}.wav"),json.loads((folder/f"{i}.request.json").read_bytes()))
             for i,r in enumerate(reports)}
