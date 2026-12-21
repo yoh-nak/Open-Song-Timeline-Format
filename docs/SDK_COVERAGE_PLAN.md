@@ -1305,6 +1305,8 @@ The audio-analysis example compares attack timing against constant shifts, repor
 
 The audio-analysis example tracks gained, lost and reassigned matches after shifting piano detections, including repeated starts.
 
+The audio-analysis example compares selective and uniform delays using pre-onset RMS and reports late and early detections separately.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

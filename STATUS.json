@@ -1,4 +1,12 @@
 {
+  "onsetPrelevel": {
+    "branch": "develop",
+    "verifiedSource": "73760569b5ecba61c071c14f90c187a737388f19",
+    "scope": "examples/sdk/audio-analysis/onset_prelevel.py, prelevel.md, test_onset_prelevel.py. Offline onset-prelevel/1 only.",
+    "verified": "Windows x64 Python 3.12.14. Five tests including 26 piano passages. Prior guarded and midpoint scores reproduced. Catalog and example links checked. Separate 20 ms matches uniform 440 vs selective 439. Mean within-take late rank 52.3%.",
+    "limits": "Same 13 recordings. No SDK exports, DAW, voice, listening or realtime verification. Defaults unchanged.",
+    "next": "Compare timing by instrument. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_prelevel in examples/sdk/audio-analysis."
+  },
   "multiRestPhraseDelete15": {
     "branch": "develop",
     "unit": "sdk/multi-rests",

@@ -1,4 +1,16 @@
 {
+  "既定の補正量を決める前に、別区間で楽器ごとの発音時刻の誤差を比較する。": {
+    "en": "Compare onset timing errors by instrument on separate passages before choosing any default delay.",
+    "ja": "既定の補正量を決める前に、別区間で楽器ごとの発音時刻の誤差を比較する。",
+    "es": "Comparar los errores temporales por instrumento en otros pasajes antes de elegir un retraso predeterminado.",
+    "zh": "在确定默认延迟之前，用不同片段比较各乐器的起音时间误差。"
+  },
+  "The audio-analysis example compares selective and uniform delays using pre-onset RMS and reports late and early detections separately.": {
+    "en": "The audio-analysis example compares selective and uniform delays using pre-onset RMS and reports late and early detections separately.",
+    "ja": "audio-analysisの参照例で発音直前の実効値による選択補正と一律補正を比較し、発音候補の遅れと早まりを分けて集計する。",
+    "es": "El ejemplo audio-analysis compara retrasos selectivos y uniformes mediante el nivel eficaz previo y distingue detecciones tardías y anticipadas.",
+    "zh": "audio-analysis 示例使用起音前的有效值比较选择性和统一延迟，并分别统计偏晚和偏早的检测。"
+  },
   ", relevant spec decisions, SDK coverage and examples when applicable. Record what changed, what was actually run, what was not run, any concrete blocker, and the next actionable step. Include exact source paths and versions; do not invent a release, commit, test pass or compatibility result.": {
     "en": ", relevant spec decisions, SDK coverage and examples when applicable. Record what changed, what was actually run, what was not run, any concrete blocker, and the next actionable step. Include exact source paths and versions; do not invent a release, commit, test pass or compatibility result.",
     "ja": "、関連する仕様判断、SDKの対応範囲、例も必要に応じて更新します。変更点、実施した検証、未実施の確認、具体的な阻害要因と次の作業を記録します。正確なパスと版を示し、公開・コミット・試験・互換性の結果は事実に基づいて記載します。",
