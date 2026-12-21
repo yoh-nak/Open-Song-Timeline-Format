@@ -88,7 +88,9 @@ function verifyScore(score, j, voice, frame) {
       startFrame:frame(start_tick), endFrame:frame(end_tick)};
   }));
   assert.deepEqual(j.pitchCurves, perf.pitchCurves.map(c => {
-    const t = j.notes.find(n => n.id === c.targetNoteId).startTick;
+    assert.ok(j.notes.some(n => n.id === c.targetNoteId), "unknown pitch target");
+    // Curve offsets share the clip clock, including curves on later notes.
+    const t = clip.start;
     assert.equal(c.unit, "cents");
     assert.ok(["step","linear"].includes(c.interpolation));
     const points = c.points.map(p => ({...p, frame:frame(t+p.at)}));
