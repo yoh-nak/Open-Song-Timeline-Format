@@ -1,4 +1,13 @@
 {
+  "singingSVowelCrest": {
+    "branch": "develop",
+    "verifiedSource": "60f181f7964a3c7068bd3ff2e0b739c551174fc1",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-vowel-crest, check_s_vowel_crest.py, s-vowel-crest.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Morning Sea Japanese and Spanish. Two lead singers, lower WAV unchanged, eight exact excerpts, 121 ordered accent levels, partial edit and lower reuse matched full render.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-s-vowel-crest-example.zip SHA-256 81ee7e9d6d62824ff2ab455d142f6e7a37eee67c48f8c358339f25d43b0896dd",
+    "next": "Compare comparison/focus/compare.html blind and test rapid sung consonant sequences."
+  },
   "singingUpperRestE": {
     "branch": "develop",
     "verifiedSource": "56e06d762488cc6e4eab974c46908d48319f1f14",

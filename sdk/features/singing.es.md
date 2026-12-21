@@ -17,7 +17,7 @@ Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14. · upperreste/3 · edición tras la vocal | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) |
+| Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) |
 
 <a id="singing"></a>
 ## singing-host/1
