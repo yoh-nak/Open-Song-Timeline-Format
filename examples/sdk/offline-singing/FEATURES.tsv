@@ -154,3 +154,4 @@ singing-transfer/2 require fresh	Reference example	stored_ranges.mjs CLI, no SDK
 singing-transfer/2 selected IPA	Reference example	stored_ranges.mjs CLI, no SDK export	Windows x64	Node 24.19.0 CPython 3.12.14, no DAW	OSTFP 2 voices, 32 stems and 16 mixes exact, two casts, four IPA mappings	check_cast_ranges.py
 singing-transfer/2 pitch preview	Reference example	approach_preview.py CLI, no SDK export	Windows x64	Node 24.19.0 CPython 3.12.14, no DAW	OSTFP 2 voices, 4 partial WAVs exact, 6 pitch comparisons, 3 receiver ranges	check_approach.py
 offline-singing/0.2 parallel vowels	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 singers, 4 partial PCM exact, 48 ms lookahead, 8 IPA refusals	check_parallel_vowels.py
+offline-singing/0.2 brief vowels	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 singers, 96 DSP cases, two lower edits exact, 48 ms lookahead	check_brief_vowels.py

@@ -1,4 +1,13 @@
 {
+  "singingBriefVowels": {
+    "branch": "develop",
+    "verifiedSource": "b09b7fb52cbd5c18c9441759a607daa7942e459c",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_brief_vowels.py, brief.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 96 DSP cases, MIDI 59. Mean level reversal at 72 ms fell from 0.583 to 0.002 dB. 96 and 160 ms PCM unchanged. Two lower edits resumed at frame 7200 and matched full PCM. Strict compact map rendered both voices.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-brief-example.zip SHA-256 52c0ffc092abaa13fc2bcdfe9bdc53efdbdce7217913161279b7d4e26cf7d367",
+    "next": "Investigate residual 60 ms vowel reversals across pitches."
+  },
   "singingParallelVowels": {
     "branch": "develop",
     "verifiedSource": "0b2afe50665f1377f75c65577462ceede6181f5d",
