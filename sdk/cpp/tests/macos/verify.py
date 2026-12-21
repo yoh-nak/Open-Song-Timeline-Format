@@ -38,8 +38,9 @@ def check(args, initial):
 
 
 if __name__ == "__main__":
-    root, vst, clap = map(Path, sys.argv[1:])
-    check([vst, root / "ToolsGain.vst3"], 35)
-    check([clap, root / "PortableGain.clap", "--parameter-session"], 100)
-    subprocess.run([vst, root / "NoteInstrument.vst3", "--instrument"], check=True)
-    subprocess.run([clap, root / "SineInstrument.clap", "--sine-native"], check=True)
+    root, vst, clap = map(Path, sys.argv[1:4])
+    prefix = ["arch", "-x86_64"] if sys.argv[4:] == ["--intel"] else []
+    check([*prefix, vst, root / "ToolsGain.vst3"], 35)
+    check([*prefix, clap, root / "PortableGain.clap", "--parameter-session"], 100)
+    subprocess.run([*prefix, vst, root / "NoteInstrument.vst3", "--instrument"], check=True)
+    subprocess.run([*prefix, clap, root / "SineInstrument.clap", "--sine-native"], check=True)
