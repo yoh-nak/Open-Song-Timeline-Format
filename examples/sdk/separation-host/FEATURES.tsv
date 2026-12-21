@@ -1,0 +1,2 @@
+Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+separation-host/1	Reference example	C++17 Slot using installed ostf_separation_planar_v1 rc.4, no SDK export	Windows x64	Clang 23.1.6 standalone host, 48 kHz, 13037 frames, mono/stereo HPSS and pitch-comb, 3 CTest runs	Offline clip snapshot, stale completion rejection, no DAW or VST3	main.cpp

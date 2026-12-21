@@ -177,7 +177,10 @@
     "state": "published-prerelease",
     "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4",
     "publicChecks": "Anonymous ZIP, shared build, independent module, callback parity and two concurrent cancellation checks passed on Windows x64.",
-    "next": "Verify rejection of stale host edits during offline separation. DAW and VST3 untested."
+    "hostExample": "examples/sdk/separation-host/clip_job.hpp and main.cpp, separation-host/1. Repository reference only, uses the installed public rc.4 DLL. No SDK export or release change.",
+    "hostChecks": "Windows x64 Clang 23.1.6 CMake Release, ctest --repeat until-fail:3 passed. HPSS and pitch-comb mono/stereo at 48 kHz, 13037 frames. Paused workers after 4093 frames for cancellation, replacement, edit, undo and reopen. Late cancellation, invalid guide, wrong slot and pair reconstruction checked.",
+    "cleanup": "artifacts/planar-rc4/{dev-ON,dev-OFF,shared,clean}/lib only. Removed 112 generated files, 2704118 logical bytes to zero. Retained installation prefixes, archives and verification inputs.",
+    "next": "Exercise bounded-memory host delivery for long clips. No real-time, DAW, VST3 or project persistence verification."
   },
   "singingStoredHost": {
     "branch": "develop",
