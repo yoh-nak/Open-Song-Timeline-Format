@@ -12,10 +12,10 @@ from settle_si import settle
 from soft_si import bridge,expression,follow
 
 
-def check(folder,*,order="aeou",selector=None):
+def check(folder,*,order="aeou",selector=None,expected=None):
     processor=selector or process
     source=(folder/"paired.ostf").read_bytes()
-    assert source==phrase(order)
+    assert source==(phrase(order) if expected is None else expected)
     assert json.loads(source)["lyrics"]["phrases"][0]["text"]==f"あ sí え s{order[0]} い s{order[1]} お s{order[2]} う s{order[3]}"
     edit=previous_by_voice(folder/"edit")
     full=previous_by_voice(folder/"full")

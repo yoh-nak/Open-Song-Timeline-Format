@@ -27,11 +27,15 @@ notes                16     2     5     3     38
 
 ## ja
 
+[音域](register-sa.md#ja)
+
 [前回のフレーズ](s-vowels.md#ja)の4か所で母音を順に入れ替え、二声の配役も交換する。元の波形と従来の補正を25%刻みで混ぜ、指定音程に沿った基本波の位相差が小さい候補を選ぶ。MIDI 55〜96が対象。冒頭10 msの実効値差が1%以上、または5 msごとの移動窓で5%を超える候補は除く。基本波が弱ければ元の音を使う。
 
 選択用とは別の窓で位相を検査。先行子音は変わらず、部分と全体のPCMが一致。音程差は18.75 msを中心とする15 ms幅の推定値と指定値の差。音高、長さ、前後の音が同時に変わるため、音域だけの影響は特定できない。参照コードを共有するオフライン例で、聴感、実機DAW、言語全般、リアルタイムは未評価。
 
 ## en
+
+[Range](register-sa.md#en)
 
 Rotate four vowels in the [previous phrase](s-vowels.md#en) and swap both parts. Mix the original and previous correction in 25% steps, minimizing fundamental phase deviation against score pitch. MIDI 55–96 only. Reject candidates with at least 1% RMS change over the first 10 ms or more than 5% over moving 5 ms windows. Keep the original when the fundamental is weak.
 
@@ -39,11 +43,15 @@ Verify phase with separate windows. Leading consonants stayed intact and resumed
 
 ## es
 
+[Registro](register-sa.md#es)
+
 Se rotan cuatro vocales de la [frase anterior](s-vowels.md#es) y se intercambian las dos voces. Se mezcla el original con la corrección previa en pasos del 25% para minimizar la desviación de fase fundamental según el tono indicado. Solo MIDI 55–96. Se descartan cambios de RMS de al menos 1% en los primeros 10 ms o superiores al 5% en ventanas móviles de 5 ms. Se conserva el original si la fundamental es débil.
 
 Se verifica la fase con ventanas distintas. Se conservaron las consonantes y coincidieron el PCM parcial y el completo. Se estima el tono en 15 ms centrados en 18,75 ms. El tono, la duración y los sonidos vecinos varían juntos, sin aislar el registro. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[音区](register-sa.md#zh)
 
 轮换[原短句](s-vowels.md#zh)中四个元音的位置并交换双声部。按 25% 步长混合原音和之前的修正音，选择相对指定音高的基频相位偏差较小的候选。仅适用于 MIDI 55–96。前 10 ms 均方根变化达到 1% 或任一 5 ms 滑动窗口变化超过 5% 时排除候选。基频较弱时保留原音。
 
