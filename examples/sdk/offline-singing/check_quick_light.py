@@ -15,7 +15,7 @@ def score(bpm):
     return encode(data)
 
 
-def save(folder,name,singer,bpm,enabled,prior=None,*,balance=False,recovery=False):
+def chain_command(singer,enabled,balance,recovery,close):
     cmd=singer+FLAGS+MARK+["--close-reattack","--brief-reattack","--reattack=a.lead.4",
         "--reattack-core","--light-reattack=a.lead.3","--light-reattack=a.lead.4","--brief-light"]
     if enabled:
@@ -24,6 +24,13 @@ def save(folder,name,singer,bpm,enabled,prior=None,*,balance=False,recovery=Fals
         cmd.append("--quick-level")
     if recovery:
         cmd.append("--quick-recovery")
+    if close:
+        cmd.append("--rest-edge")
+    return cmd
+
+
+def save(folder,name,singer,bpm,enabled,prior=None,*,balance=False,recovery=False,close=False):
+    cmd=chain_command(singer,enabled,balance,recovery,close)
     policy=mapping(cmd)[1] if singer==SMALL else None
     reports=run(score(bpm),folder/name,FULL+FLAGS,routes={"voice.lead":cmd},
                 ipa_map=policy,strict=True,mix=True,reuse=folder/prior if prior else None)
