@@ -1,10 +1,10 @@
 """Compare measured pitch changes by interval and check the retained score."""
 from collections import defaultdict
+import argparse
 import hashlib
 import json
 from pathlib import Path
 import struct
-import sys
 
 from check_morning_pitch import estimate
 from connected_si import read
@@ -13,10 +13,12 @@ from morning_pitch import glide, previous_by_voice, render, rms, song
 from morning_timing import timed
 
 
-def check_scores(root):
-    assert (root/"fixed.ostf").read_bytes() == glide()
-    assert (root/"timed.ostf").read_bytes() == timed()
-    fixed, variable, original = map(json.loads,(glide(),timed(),song()))
+def check_scores(root, minimum):
+    names = ("timed","minimum") if minimum else ("fixed","timed")
+    sources = (timed(),timed(minimum=True)) if minimum else (glide(),timed())
+    for name,source in zip(names,sources,strict=True):
+        assert (root/(name+".ostf")).read_bytes() == source
+    fixed, variable, original = map(json.loads,(*sources,song()))
     for a,b,c in zip(fixed["tracks"],variable["tracks"],original["tracks"],strict=True):
         def lanes(track):
             return track["clips"][0]["vocalPerformances"][0]["pitchCurves"]
@@ -29,10 +31,11 @@ def check_scores(root):
                 assert p["value"] == q["value"]
                 q["at"] = p["at"]
     assert variable == fixed
+    return names,sources
 
 
-def check(original, root):
-    check_scores(root)
+def check(original, root, *, minimum=False):
+    names,sources = check_scores(root,minimum)
     widths = defaultdict(list)
     durations = defaultdict(set)
     gates, stable = [], []
@@ -40,8 +43,8 @@ def check(original, root):
         folder = root/label
         reports = json.loads((folder/"timing.json").read_bytes())
         refs, parts = [], []
-        for name,path,source,report in zip(("fixed","timed"),(original/label,folder),
-                                            (glide(),timed()),reports,strict=True):
+        for name,path,source,report in zip(names,(original/label,folder),
+                                            sources,reports,strict=True):
             assert (path/"paired.ostf").read_bytes() == source
             full = previous_by_voice(path/"full")
             assert full == previous_by_voice(path/"edit")
@@ -60,7 +63,7 @@ def check(original, root):
             assert wav == [round(v*gain) for v in mix]
             refs.append(full)
             parts.append(wav)
-        assert parts[0] == read(original/label/"glide.wav")
+        assert parts[0] == read(original/label/("timed.wav" if minimum else "glide.wav"))
         assert read(folder/"compare.wav") == parts[0]+[0]*24000+parts[1]
         for key in ("voice.lead","voice.lower"):
             waves = []
@@ -81,6 +84,15 @@ def check(original, root):
                 assert a[-1]["value"] == -b[0]["value"] == 50*step
                 length = frame-a[-5]["frame"]
                 assert length == b[4]["frame"]-frame
+                if minimum:
+                    prior = next(c["points"] for c in baseline["pitchCurves"] if c["targetNoteId"] == left["id"])
+                    old_length = frame-prior[-5]["frame"]
+                    assert length >= 44*48
+                    if old_length >= 44*48:
+                        assert old_length == length
+                    else:
+                        assert length < 48*48
+                        print(label,key,i,(frame-28800)/48000,step,old_length/48,length/48)
                 durations[abs(step)].add(length/48)
                 center = frame-28800
                 mid = (left["midi"]+right["midi"])/2
@@ -98,8 +110,17 @@ def check(original, root):
     print("max stable error",max(stable))
     assert len(gates)==34 and max(stable)<1
     assert len(durations[2])>1
-    assert all(max(durations[k]) < min(durations[k+1]) for k in (1,2,3))
+    if minimum:
+        assert len(widths[1]) == 4
+        assert all(a>b for a,b in widths[1])
+    else:
+        assert all(max(durations[k]) < min(durations[k+1]) for k in (1,2,3))
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]),Path(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("previous",type=Path)
+    parser.add_argument("output",type=Path)
+    parser.add_argument("--minimum",action="store_true")
+    args = parser.parse_args()
+    check(args.previous,args.output,minimum=args.minimum)
