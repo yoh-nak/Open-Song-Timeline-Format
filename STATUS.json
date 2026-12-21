@@ -1,4 +1,13 @@
 {
+  "singingCycleRelease": {
+    "branch": "develop",
+    "verifiedSource": "58474c821bb9cc9b3974e3201e1fd3cdd23f12f2",
+    "scope": "examples/sdk/offline-singing/continuous.py --cycle-release, check_cycle_release.py, cycle-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, Final A3 held 1 s. First 3 to 15 dB fall in ms, Extended 8.5 to 13.5 and 7 to 15, Compact 8 to 13 and 7 to 14. Same 480-frame tail length, lookahead and oscillator trace at 100 BPM. Step curve bypass. Four external final 50 ms clips and resumed tails exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cycle-release-example.zip SHA-256 8e07692c745a752f2884b7851c650353b22478dbaeea83f1787dcc7876f96cb8",
+    "next": "Review cycle-test/compare.html blind and compare release slopes across pitches."
+  },
   "singingChainExit": {
     "branch": "develop",
     "verifiedSource": "7a111c3515dcd8d07cc00ff1ed5e310d0dbea293",
