@@ -31,11 +31,15 @@ window              4 ms     5 ms     8 ms     1 period
 
 ## ja
 
+[開始位相と音量](phase-si.md#ja)
+
 [従来の処理](ease-si.md#ja)から、約152 Hzより低い音で /i/ の先頭の補正を音高に応じて変えます。ノートと母音開始時のセント値から1周期を求めます。既定は変更しません。MIDI 41〜52×2シンガー×子音長と位置の8組で192条件を測定。表は調整に使わなかった96条件で、隣り合う窓の最大上昇幅を平均した値です。4 ms幅で最大約1 dB悪化した条件もあります。
 
 外部プロセスで音程編集と母音からの再開は全合成と一致。エンジン単体でノートを2半音上げ、母音開始から−200セントを指定すると、子音中の状態が異なるため母音のPCMは変わりました。同じチェックポイントからは一致しました。言語別の聴感、実機DAW、リアルタイム動作は未検証です。
 
 ## en
+
+[Onset phase](phase-si.md#en)
 
 Below about 152 Hz, adapt the [previous mode](ease-si.md#en) to the first /i/ period estimated from MIDI and cents at onset. Defaults are unchanged. The 192 engine probes cover MIDI 41–52 × two singers × eight duration/offset pairs. The table averages the largest adjacent-window rise per gate for 96 held-out cases. Some 4 ms results worsened by up to about 1 dB.
 
@@ -43,11 +47,15 @@ External pitch edits and vowel seeks matched full renders. In isolated tests, ra
 
 ## es
 
+[Fase inicial](phase-si.md#es)
+
 Por debajo de unos 152 Hz se adapta el [modo anterior](ease-si.md#es) al primer período de /i/ según MIDI y los cents iniciales. Sin cambios predeterminados. Se probaron 192 casos con MIDI 41–52 × dos voces × ocho pares de duración y posición. La tabla promedia el mayor aumento entre ventanas adyacentes en 96 casos reservados. Algunos resultados de 4 ms empeoraron hasta aproximadamente 1 dB.
 
 Las ediciones de tono y el inicio desde la vocal en procesos externos coincidieron con la síntesis completa. En pruebas aisladas, subir dos semitonos y aplicar −200 cents al iniciar la vocal dio PCM distinto con diferentes estados de la consonante. Con el mismo punto de control coincidió. Sin evaluar escucha por idioma, DAW real ni tiempo real.
 
 ## zh
+
+[起音相位](phase-si.md#zh)
 
 约152 Hz以下，根据MIDI和起音音分计算 /i/ 的首周期，调整[原模式](ease-si.md#zh)。默认行为不变。MIDI 41至52 × 两位歌手 × 八组时长和位置，共192种引擎测试。表中为未参与调整的96种条件下相邻窗口最大增幅的平均值。部分4毫秒结果最多恶化约1 dB。
 
