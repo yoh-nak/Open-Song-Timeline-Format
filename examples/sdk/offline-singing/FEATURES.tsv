@@ -203,3 +203,4 @@ offline-singing/0.2 rotating vowels	Reference example	rotate_s.py CLI, no SDK ex
 offline-singing/0.2 sa register	Reference example	register_sa.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	12 sa entries, 48 sine controls, full PCM match	check_register_sa.py
 offline-singing/0.2 sa peak	Reference example	peak_sa.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 high sa entries, 192 controls, full PCM match	check_peak_sa.py
 offline-singing/0.2 high s vowels	Reference example	high_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	16 high vowels, 288 controls, full PCM match	check_high_s.py
+offline-singing/0.2 vowel length	Reference example	length_s.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	48 high vowels, 3 lengths, full PCM match	check_length_s.py

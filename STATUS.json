@@ -1,4 +1,13 @@
 {
+  "singingVowelLengths": {
+    "branch": "develop",
+    "verifiedSource": "51d92556ab74708b8e2ba2f29ce156be26bf7e00",
+    "scope": "examples/sdk/offline-singing/length_s.py, high_s.py, check_length_s.py, length-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 48 MIDI 81 entries at 50, 100 and 250 ms. Max H2-H5 change 0.756 to 0.486 dB over 1441 centers. Phase RMS 1.695 to 1.779 degrees and mean peak deviation 1.397 to 1.741 cents. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-length-s-example.zip SHA-256 59a817825bb996af9f16fc89d33edfd6997b8142502a04342117844bcc111944",
+    "next": "Check phase-only shifts against waveform crossfades at the same harmonic limit."
+  },
   "singingHighHarmonics": {
     "branch": "develop",
     "verifiedSource": "79bf3e2a47e0c3b05edc30f1d9921f9a4c31de2c",
