@@ -1,0 +1,54 @@
+{
+  "core-status": {
+    "en": {
+      "name": "MIDI / OSTF",
+      "purpose": "Inspect notes and controller events in a tick range. Keep the original project bytes for comparison.",
+      "status": "Implemented · Read, scoped edits and supported projections. Review losses before accepting.",
+      "links": "[MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+    },
+    "ja": {
+      "name": "MIDI / OSTF",
+      "purpose": "指定したTick範囲のノートやMIDI操作を調べ、比較用に元のプロジェクトを保持します。",
+      "status": "実装済み · 読み込み、範囲指定の編集、対応範囲の変換。採用前に欠落項目を確認します。",
+      "links": "[MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+    },
+    "es": {
+      "name": "MIDI / OSTF",
+      "purpose": "Consulta notas y eventos MIDI por ticks y conserva los bytes originales del proyecto.",
+      "status": "Implementado · Lectura, cambios acotados y conversiones parciales. Revisa las pérdidas.",
+      "links": "[MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+    },
+    "zh": {
+      "name": "MIDI / OSTF",
+      "purpose": "按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。",
+      "status": "已实现 · 读取、限定范围编辑及受支持的转换，采用前检查损失。",
+      "links": "[MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+    }
+  },
+  "arrangement": {
+    "en": {
+      "name": "Staged arrangement",
+      "purpose": "Compare two Python selections in JavaScript, apply one and undo. Repeat and vary a motif with bass and drums. Set rests, offbeats and lengths.",
+      "status": "SDK 1.1.27 · Windows, CPython 3.12.14, Node.js 24.19.0. Four in-memory cases and eight SQLite checks cover harmony, layout and three undo levels across restarts. Four bars: bridge leap 8→5 semitones, attacks 50→43. No DAW, external AI or listening test.",
+      "links": "[Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) · [Timing](../../examples/sdk/scoped-generation/README.md#timed-parts) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) · [test_patterns.py](../../examples/sdk/scoped-generation/test_patterns.py) · [test_rhythm_demo.py](../../examples/sdk/scoped-generation/test_rhythm_demo.py)"
+    },
+    "ja": {
+      "name": "段階型の編曲",
+      "purpose": "Pythonで選んだ2案をJavaScriptで比較し、一括適用とUndoを行います。 モチーフを反復・変奏し、ベースとドラムを付けます。 休符・裏拍・音の長さを指定できます。",
+      "status": "SDK 1.1.27 · Windows、CPython 3.12.14、Node.js 24.19.0。メモリ上の4例とSQLiteの8試験で和声・構成の変更、再起動後の3段階のUndo・Redoと分岐前の候補保持を確認。4小節例の跳躍は8→5半音、発音数は50→43。実DAW・外部AI・聴感は未確認。",
+      "links": "[Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) · [Timing](../../examples/sdk/scoped-generation/README.md#timed-parts) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) · [test_patterns.py](../../examples/sdk/scoped-generation/test_patterns.py) · [test_rhythm_demo.py](../../examples/sdk/scoped-generation/test_rhythm_demo.py)"
+    },
+    "es": {
+      "name": "Arreglo por etapas",
+      "purpose": "Compara en JavaScript dos propuestas de Python, aplica una y deshazla. Repite y varía un motivo con bajo y batería. Define silencios, contratiempos y duraciones.",
+      "status": "SDK 1.1.27 · Windows, CPython 3.12.14 y Node.js 24.19.0. Cuatro casos en memoria y ocho pruebas SQLite cubren armonía, estructura y tres niveles de deshacer tras reiniciar. En cuatro compases, salto de 8 a 5 semitonos y de 50 a 43 ataques. Sin DAW, IA externa ni escucha.",
+      "links": "[Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) · [Timing](../../examples/sdk/scoped-generation/README.md#timed-parts) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) · [test_patterns.py](../../examples/sdk/scoped-generation/test_patterns.py) · [test_rhythm_demo.py](../../examples/sdk/scoped-generation/test_rhythm_demo.py)"
+    },
+    "zh": {
+      "name": "分阶段编曲",
+      "purpose": "在 JavaScript 中比较 Python 选出的两个方案，一次应用并撤销。 重复并变化动机，加入贝斯和鼓。 可指定休止、弱拍起音和时长。",
+      "status": "SDK 1.1.27 · Windows、CPython 3.12.14、Node.js 24.19.0。4 个内存案例及 8 项 SQLite 测试覆盖和声、结构和重启后的三级撤销重做。四小节示例跳进从 8 降至 5 个半音，起音从 50 降至 43 个。未验证真实 DAW、外部 AI 或听感。",
+      "links": "[Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) · [Timing](../../examples/sdk/scoped-generation/README.md#timed-parts) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) · [test_patterns.py](../../examples/sdk/scoped-generation/test_patterns.py) · [test_rhythm_demo.py](../../examples/sdk/scoped-generation/test_rhythm_demo.py)"
+    }
+  }
+}

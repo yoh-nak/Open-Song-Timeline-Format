@@ -145,10 +145,10 @@
   },
   "sdkCatalogLayout": {
     "branch": "develop",
-    "verifiedSource": "0b21308bad1249b4ff31ee3e302cfab3703594b2",
-    "scope": "sdk/features/README*.md in en, ja, es, zh. Section 1 lists 13 feature descriptions and usage links. Section 2 separates maturity and 17 verification records in five groups.",
-    "verified": "Windows Python 3.12.14. Checked table widths, language selectors, old link retention, local targets, anchors and numeric values in each edition. No SDK behavior, package or host coverage changes. No runtime or device tests.",
-    "next": "Keep usage in #features and update the matching #development record with version, platform, host, observed results, limits and evidence."
+    "verifiedSource": "570c492c720536611b198ca14367be40cc397d19",
+    "scope": "sdk/features/data/*.json owns 34 operation IDs in seven topics. The SDK catalog index links to generated topic pages and standalone compatibility tables. See sdk/features/EDITING.txt.",
+    "verified": "Windows Python 3.12.14. Four languages, 36 pages. Original anchors and link destinations retained. Local links checked. Duplicate ID, history, long field and direct Markdown edit regressions passed. Documentation only. SDK, host and distribution status unchanged. No runtime tests.",
+    "next": "Replace the existing status and evidence by ID. Run python tools/build_feature_catalog.py --write then check without --write and run python tools/test_feature_catalog.py."
   },
   "portableDspDualAutomationSeek": {
     "branch": "codex/portable-dsp-effects",

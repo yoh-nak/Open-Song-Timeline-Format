@@ -132,6 +132,8 @@ def catalog_page(reader, language, pages):
     lines = ["# " + CATALOG_TITLE[language], "", " ".join(choices), ""]
     groups = {g: [] for g in CATEGORY}
     for source in sorted(reader.sources, key=lambda path: path.as_posix()):
+        if source.parent == Path("sdk/features") and source.name != "README.md":
+            continue  # The feature index links the individual topics.
         if source.parent.parent == Path("sdk/reference") and source.name != "README.md":
             continue
         path = edition(source, language)
