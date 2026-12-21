@@ -25,11 +25,15 @@ middle  18.75 ms     1.690 → 1.160   11.60 →  4.67   35/240
 
 ## ja
 
+[強弱](envelope-si.md#ja)
+
 [折り返しの例](early-si.md#ja)で、似ている後続周期を重ねる比率の上限を70%から90%に変更。相関0.88以下では重ねず、0.96で上限に達する。従来の設定も維持。middle は調整後に追加した確認用で、主声は−50から+55セント、下声は逆向き。
 
 スコアの周波数を積算し、基本波の位相を2周期のハン窓で推定。25 ms地点を基準に6〜20 msを1 msごとに測った。表の右端はずれが増えた測定点。スペイン語 /si/ の二声で配役を交換し、全体と部分再合成のPCMが一致。参照コードを共有するオフライン例で、自然さ、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Levels](envelope-si.md#en)
 
 In the [turn example](early-si.md#en), the optional blend increases the maximum contribution of similar later cycles from 70% to 90%. It starts above correlation 0.88 and saturates at 0.96. The middle case was added after tuning, with −50 to +55 cents on lead and the opposite on lower.
 
@@ -37,11 +41,15 @@ Integrate score frequency and estimate fundamental phase with a two-cycle Hann w
 
 ## es
 
+[Nivel](envelope-si.md#es)
+
 En el [ejemplo de giros](early-si.md#es), la mezcla opcional aumenta del 70% al 90% la contribución máxima de ciclos posteriores similares. Empieza por encima de una correlación de 0,88 y llega al máximo en 0,96. Se añadió middle tras el ajuste, de −50 a +55 cents en la voz principal e inverso en la inferior.
 
 Se integra la frecuencia indicada y se estima la fase fundamental con una ventana Hann de dos ciclos. Se comparan 6–20 ms cada milisegundo respecto a 25 ms. La última columna cuenta las desviaciones absolutas que aumentaron. El PCM parcial coincidió con el completo al intercambiar dos voces en /si/ español. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[强弱](envelope-si.md#zh)
 
 在[转折示例](early-si.md#zh)中，可选混合将相似后续周期的最大占比从 70% 提至 90%。相关性超过 0.88 开始混合，达到 0.96 时取上限。调节完成后新增 middle，主声部从 −50 到 +55 音分，下声部相反。
 
