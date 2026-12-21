@@ -19530,3 +19530,5 @@ Portable DSP rc.5の例accc1008bでPing Pong Delayの入力ゲインを折り返
 ### 2026-12-21 · [Keys の描画時刻とスレッド切り替え](../examples/sdk/keys-recovery/README.md#scheduler)
 
 develop、instrument-dsp-v0.26.0-rc.1。Windows 11 x64、48 kHz の無音再生 8 回で左右 6142240 フレームが一致。480 フレームの補充 12604 件で 10 ms 超は通常 2 件、対照 4 件。MSVC で両構成をビルドし 44 テスト通過。StartTrace がアクセス拒否 (5) のため実行・待機の内訳は未測定。次は計測権限のある環境で switch_trace.exe > traced.tsv を実行し、同一試行の switches.tsv と照合する。
+
+Portable DSP rc.5の例5dc6e6886で折り返しから0、1、31フレーム後にゲイン変更を中断。44.1/48 kHzで252地点の反復音が独立計算と一致。21件通過。

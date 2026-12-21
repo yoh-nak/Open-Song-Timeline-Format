@@ -882,3 +882,5 @@ Portable DSP rc.5 host 8639d6f9e checked 48 offline ping-pong seeks at 44.1/48 k
 Portable DSP rc.5 host 5df30934a retained ping-pong echoes over eight passes at 44.1/48 kHz. Expanded audio and meter history matched in 16 cases. Python checked 128 returns. Nineteen tests passed.
 
 Portable DSP rc.5 host accc1008b carried input gain ramps across ping-pong loop wraps. At 44.1/48 kHz 420 automated positions and 128 earlier positions matched. Twenty tests passed.
+
+Portable DSP rc.5 host 5dc6e6886 interrupted gain ramps at offsets 0, 1 and 31 after a wrap. At 44.1/48 kHz 252 positions matched independently summed echoes. Twenty-one tests passed.
