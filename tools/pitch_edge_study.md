@@ -186,3 +186,27 @@ python -B tools/test_pitch_offset_preview.py takes offsets
 - EN　Count each end separately. Within means no correction needed. Adjusted means all limits met. Retained means no admissible blend. At (−220, 0) the best end peak was 804 versus 800 dry. At (+220, 0) and (+220, +220) the start required at least 0.4524 dB, and at (0, +220) the end required 0.2588 dB, above 0.25 dB. These overlapping windows do not establish perceptual quality.
 - ES　Se cuentan extremos. 294 ya cumplían el límite, 14 se ajustaron y 4 se mantuvieron por las restricciones. En (−220, 0) el mínimo final fue 804 frente a 800. Los otros tres exigían 0,4524 o 0,2588 dB, por encima de 0,25 dB. Las ventanas se solapan y no demuestran calidad perceptiva.
 - ZH　按端点统计。294 个已在原音最大差以内，14 个调整，4 个因不满足约束而保留现行结果。(−220, 0) 终点最小值为 804，原音为 800。其余三处需要 0.4524 或 0.2588 dB，超过 0.25 dB。窗口重叠，不能据此判断听感。
+
+<a id="smooth"></a>
+## Retained ends · 境界の平滑化 · Suavizado · 边界平滑
+
+[Python](pitch_edge_smooth.py) · [Tests](test_pitch_edge_smooth.py) · [Input](#offsets)
+
+```sh
+python -B tools/test_pitch_edge_smooth.py
+python -B tools/pitch_edge_smooth.py takes offsets smooth
+```
+
+Windows x64 · Python 3.12.14 · VocalSet f2 +200 cents · mono PCM16 44100 Hz
+
+| Offset (frames) | End | Mix /16 | Peak step 10 ms (dry / previous / new) | 25 ms (previous / new) | Δ dB | Changed frames |
+|---|---|---:|---|---|---:|---:|
+| −220, 0 | end | 13 | 800 / 824 / 800 | 845 / 845 | −0.03227 | 375 |
+| +220, 0 | start | 5 | 763 / 789 / 759 | 854 / 854 | −0.01462 | 352 |
+| 0, +220 | end | 8 | 774 / 801 / 772 | 876 / 876 | −0.01872 | 362 |
+| +220, +220 | start | 5 | 763 / 789 / 759 | 854 / 854 | −0.01462 | 352 |
+
+- JA　前節の固定入力で156件を再現。従来の調整を見送った4端だけ、10 ms内にハン窓を掛けた対称3点平均（1:2:1）を混ぜ、原音の最大差以下、25 msの最大差を増やさず、音量差±0.25 dB以内になる最小段階を選びます。該当しなければ保持。残り308端、両端の接続サンプル、区間外、長さは不変。開始位置の重複あり。新規フォルダの compare.html で元音声・従来・平滑化を比較し、report.json で照合できます。SDK外の試験で、実DAWと聴感は未確認です。
+- EN　Replay the pinned sweep into a new folder. Only four retained ends use a Hann-weighted symmetric 1:2:1 average inside 10 ms. Choose the first of 16 mixes meeting the dry step limit, unchanged or lower 25 ms peak and ±0.25 dB level bound. Otherwise keep the previous output. Across 156 renders the other 308 ends, join samples, exterior and length stayed exact. One start repeats. Compare original, previous and smoothed clips in compare.html and verify hashes in report.json. External Python experiment only, no DAW or listening evidence.
+- ES　En 156 renderizados, solo cuatro extremos conservados usan una media simétrica 1:2:1 con ventana Hann de 10 ms. Se elige la primera mezcla de 16 que respeta el máximo original, no aumenta el de 25 ms y queda dentro de ±0,25 dB. Si ninguna cumple se conserva la salida. Los otros 308 extremos, las uniones, el exterior y la duración siguen intactos. Un inicio se repite. La carpeta nueva contiene compare.html y report.json. Ensayo externo sin DAW ni escucha.
+- ZH　重现156次渲染，仅对先前保留的4个端点在10毫秒内使用汉恩窗加权的对称三点平均（1:2:1）。从16档中选择满足原音差值上限、25毫秒峰值不增加且电平差在±0.25 dB以内的最低档，否则保持原结果。其余308个端点、连接样本、区间外和长度不变。一个起点重复。新目录包含 compare.html 和 report.json。仅为外部实验，未验证实际 DAW 或听感。
