@@ -40,7 +40,7 @@ Implementado indica que existe la operación indicada. Preview puede cambiar. Ex
 | MusicXML | Implementado | Prepara tempo inicial y repeticiones para una partitura existente. |
 | Portable DSP / HPSS / pitch-comb | Preview | Consulta las funciones de la biblioteca instalada. |
 | WAV / IPA | Preview | Canto interno con tempo fijo, fonemas limitados y hasta 60 s. |
-| singing-host/1 | Experimental | Requiere motores de confianza y Python para las voces sin conexión. |
+| singing-host/1 | Experimental | Requiere motores de confianza y Python para las voces sin conexión. Kit local recompilado tras la extracción. Sin publicar. |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Los contratos opcionales y el análisis sin conexión tienen requisitos distintos. [Nivel previo](../../examples/sdk/audio-analysis/prelevel.md) · Windows x64, Python 3.12.14 sin conexión, 26 pasajes de 13 grabaciones de piano mono a 44,1 kHz. Sin pruebas en DAW ni edición automática. |
 | instrument-stems / AAX | Sin soporte | No hay método aprobado por instrumento. AAX queda fuera de los adaptadores Tools. |
 

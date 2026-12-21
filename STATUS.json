@@ -1,4 +1,13 @@
 {
+  "singingNativeHost": {
+    "branch": "develop",
+    "verifiedSource": "d6df50e7471526a812c4b670832db033320b5870",
+    "scope": "examples/sdk/offline-singing/native_singing.cpp, singing_native.hpp, native_singing.py, singing_bridge.py and check_native_singing.py. Experimental singing-host/1 C++17 embedding example.",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, CPython 3.12.14 and Node.js 24.19.0. Matched plan fields, both stems and 39960 mix frames. Six 257-float reads after interpreter shutdown. Stale source and unsupported IPA refused. Extracted local source kit rebuilt in a path with spaces and matched the first run.",
+    "kit": "OSTF-singing-host-1-cpp17.zip, 616018 bytes, SHA-256 00e780dc3d97791ac2c3968b1495e866966b82599164a3c4053cf24451672c75. E staging, no public release.",
+    "limits": "Shared Python projection and placement. Standalone host only. No DAW, real-time, stable plug-in ABI or listening evidence.",
+    "next": "Connect the missing-engine path to verified stored OSTFP audio and distinguish it from regeneration."
+  },
   "pitchEdgeNative": {
     "branch": "develop",
     "verifiedCommit": "1a9c423fcd16aaa5963702f2f3360ee2cdbc1ea6",
