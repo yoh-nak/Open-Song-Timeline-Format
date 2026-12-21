@@ -1,4 +1,13 @@
 {
+  "singingSweepBridge": {
+    "branch": "develop",
+    "verifiedSource": "debd0f49ed00a01ad730cef039b50021a023a698",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level=bridge, check_sweep_bridge.py, sweep-bridge.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to A5 before /o/. Minimum 5 ms RMS dip at 100 and 90 BPM, Extended 4.09 to 1.72 and 3.95 to 1.74 dB, Compact 5.01 to 3.55 and 5.14 to 3.27 dB. Quiet-window, flat and small-interval bypass. Oscillator trace unchanged over 60 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sweep-bridge-example.zip SHA-256 9d51b5be8b1f4a63dde2b4bf4d2861eff05691d169f9aa40eecfd2a45e7516fd",
+    "next": "Review bridge-test/compare.html blind and check descending octaves."
+  },
   "singingSweepSupport": {
     "branch": "develop",
     "verifiedSource": "391fff3d71867c834292c053c781285033f6e28b",
