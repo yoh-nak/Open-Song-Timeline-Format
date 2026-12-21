@@ -34,13 +34,26 @@ def generate(root):
         synthesize(folder, reverse=cast == "reverse", source=source)
 
 
-def shape(samples, required, *, max_ramp=96):
+def compact_weight(i):
+    """Integral of a unit trapezoid with 8-frame acceleration and braking."""
+    if i < 8:
+        return i*i/512
+    if i <= 32:
+        return (i-4)/32
+    return 1-(40-i)**2/512
+
+
+def shape(samples, required, *, max_ramp=96, compact=False):
     """Fit the requested RMS increase inside one phone, with unity endpoints."""
     size = len(samples)
     ramp = min(max_ramp, size//4)
     if ramp < 2 or required <= 0 or not any(samples):
         return samples.copy(), 0.0, 0
-    envelope = [(1-math.cos(math.pi*min(i, size-1-i, ramp)/ramp))/2 for i in range(size)]
+    if compact and ramp >= 40:
+        ramp = 40
+        envelope = [compact_weight(min(i, size-1-i, ramp)) for i in range(size)]
+    else:
+        envelope = [(1-math.cos(math.pi*min(i, size-1-i, ramp)/ramp))/2 for i in range(size)]
     # Limit only where gain is applied. A full-scale vowel must not silence the boost.
     limit = 3.0
     for sample, weight in zip(samples, envelope):
