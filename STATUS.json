@@ -1,4 +1,13 @@
 {
+  "portableDspDelayCrossfadeReversal": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "bd13f231e8b46ad2385c87a9fc643f48b67faa55",
+    "source": "examples/sdk/effects-host/host.cpp",
+    "dependency": "Portable DSP 2026.12.20-rc.5 installed",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Offline stereo at 44.1 and 48 kHz. 50 stopped seeks with mid-ramp reversals matched continuous PCM and meter history. All nine prior traces matched saved rows. 27 Python tests passed.",
+    "limits": "Two fixed feedback lines, retained PCM and events, no real DAW deadline claim. Reference example only. No SDK exports or release changes.",
+    "next": "python -B check.py --ping-time-reverse ping-time-reverse.csv then verify loop wrap during a reversal."
+  },
   "timedArrangementParts": {
     "branch": "develop",
     "verifiedCommit": "b66d326b8ba1824fde03cea707707d6ef337fa86",
