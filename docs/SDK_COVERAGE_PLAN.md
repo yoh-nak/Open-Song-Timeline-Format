@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 50a84e58b · [Legato velocity](../examples/sdk/offline-singing/legato-velocity.md#en) Windows, two assignments, six measured vowel joins, full PCM match, CPython 3.12.14. Listening pending.
+
 2026-12-22 · cfbbd16df · [Velocity remix](../examples/sdk/offline-singing/remix-si.md#en) Windows, two assignments, no engine process during remix, full PCM match, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 23d0e5f18 · [Dynamics and pitch](../examples/sdk/offline-singing/intent-si.md#en) Windows, two assignments, two velocities, 12 pitch probes, full PCM match, CPython 3.12.14. Listening pending.

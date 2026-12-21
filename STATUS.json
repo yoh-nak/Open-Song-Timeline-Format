@@ -1,4 +1,13 @@
 {
+  "singingLegatoVelocity": {
+    "branch": "develop",
+    "verifiedSource": "50a84e58b3d37b3d0c83779214666f17e1d7a3e7",
+    "scope": "examples/sdk/offline-singing/remix_si.py --then, support_si.py, check_legato_velocity.py, legato-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Six edits, three joins per assignment. Lead gain in 2 ms windows -0.088 to -0.033 dB before, -6.094 to -5.430 dB joined. Engine-free remix matched full renders with same host envelope. Single edit regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-legato-velocity-example.zip SHA-256 3248aa947bda80153345ce06fe57811881ac56229de6d24aa6da5a300347e8ba",
+    "next": "Verify replay of saved envelope choices and stale edit rejection."
+  },
   "singingVelocityRemix": {
     "branch": "develop",
     "verifiedSource": "cfbbd16dfb0526e58722ed094370e291319d09e9",
