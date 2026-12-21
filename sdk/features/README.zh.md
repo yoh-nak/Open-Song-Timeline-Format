@@ -44,7 +44,7 @@
 | MusicXML | 已实现 | 为现有乐曲准备起始速度及反复信息。 |
 | Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
 | WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |
-| singing-host/1 | Experimental | Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。仅提供实验源码。 |
+| singing-host/1 | Experimental | Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。仅提供实验源码。 接收端源码包已解压并重新构建。 |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | 可选宿主协议和离线分析示例的要求不同。 Windows x64、Python 3.12.14，44.1 kHz 单声道离线验证。未验证 DAW，不自动编辑。 [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · 13 段钢琴录音、26 个片段。 [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · 4 种独奏乐器，8 段录音、16 个片段。 [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · 4 段弦乐录音，另选 20 个片段验证提前 10 ms。 |
 | instrument-stems / AAX | 未支持 | 尚无合格的按乐器分轨方法。AAX 不在 Tools 适配范围内。 |
 

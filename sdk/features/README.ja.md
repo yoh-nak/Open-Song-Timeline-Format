@@ -44,7 +44,7 @@
 | MusicXML | 実装済み | 既存スコアへ冒頭テンポや反復を取り込む候補を作成。 |
 | Portable DSP / HPSS / pitch-comb | Preview | 導入版で使えるC ABIと機能IDを照会して選択。 |
 | WAV / IPA | Preview | 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 |
-| singing-host/1 | Experimental | Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。試験用ソースのみ。 |
+| singing-host/1 | Experimental | Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。試験用ソースのみ。 受信用キットは展開後に再ビルド済み。 |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | ホストとの任意の連携仕様とオフライン解析例で必要条件が異なります。 Windows x64、Python 3.12.14で44.1 kHzモノをオフライン検証。DAW未検証、自動適用なし。 [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · ピアノ13録音26区間。 [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · 独奏4楽器、8録音16区間。 [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · 弦楽器4録音の別20区間で10 msの前倒しを検証。 |
 | instrument-stems / AAX | 未対応 | 楽器別ステムの適格な方式は未登録。AAXはToolsアダプターの対象外です。 |
 

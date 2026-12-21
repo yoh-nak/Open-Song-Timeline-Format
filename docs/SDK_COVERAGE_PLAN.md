@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · be3708ac4 · [Native stored singing](../examples/sdk/offline-singing/stored-duet.md#en) Windows x64 C++17 stored ZIP32 playback via a separately trusted singing-playback/1 receipt. Three casts and extracted kit checked. No public ABI or specification change.
+
 
 2026-12-21 · 78e12d4ed · [Pitch edge positions](../tools/pitch_edge_study.md#offsets) · Windows x64, 156 C99 replays from four overlapping vocal sweeps. Fixed-context f2/up player. 312か所中14か所を調整し、4か所は条件を満たさず現行版を保持。実DAW・聴感は未確認。
 2026-12-21 · 1445a93fe · [Stored singing host](../examples/sdk/offline-singing/singing-project.md#en) Node.js reference adapter for verified singing-transfer/2 renders. Stored-only playback, hybrid per-voice routing, strict reproduction, short windows and async timeout tested. No SDK export, native package host or published format change.

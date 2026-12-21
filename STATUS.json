@@ -1,4 +1,13 @@
 {
+  "singingNativePlayback": {
+    "branch": "develop",
+    "verifiedSource": "be3708ac4be417e2bf701b53f7ac5675a1b5cb8f",
+    "scope": "examples/sdk/offline-singing/stored_duet.hpp, stored_duet.cpp, singing_pcm.hpp, playback_receipt.mjs, check_stored_duet.mjs and stored-duet.md. singing-playback/1 reference example.",
+    "verified": "Windows x64 LLVM-MinGW 23.1.6, Node 24.19.0 sender. Native playback with empty PATH, three casts, both stems, mix and 149060 float samples per cast matched. Fifteen native and two sender refusals. Embedded synthesis regression passed. Rebuilt extracted receiver kit and compared all four binary outputs.",
+    "localKit": "OSTF-stored-duet-cpp17.zip 818517 bytes SHA-256 40000a77bdeefc4df3b251662dc86d20da2e566b645432fb7bb52ed691b1fe00, receipt SHA-256 7abb0e9c2dbec2071719dd4928608780fee5b401fc53b8baf28c3fedded64520. No public release.",
+    "limits": "Externally confirmed receipt, two voices in stored ZIP32 singing-transfer/2 only. No regeneration, real DAW or live validation on this path.",
+    "next": "Use the verified stored cast when native regeneration resources are unavailable and report the route per voice."
+  },
   "pitchEdgeOffsets": {
     "branch": "develop",
     "verifiedCommit": "78e12d4eddc0159b5680ba30d6e368e1ee5dc4f5",
