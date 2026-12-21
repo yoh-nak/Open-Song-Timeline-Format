@@ -3934,3 +3934,5 @@ Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 
 [Ping Pong Delayのシーク](../../../../examples/sdk/effects-host/README.md#ja)は停止中に原音とゲイン変更を再処理し、後退時は曲頭から復元する。実DAWの処理期限は未検証。
 
 [Ping Pong Delayのループ](../../../../examples/sdk/effects-host/README.md#ja)は原音だけを折り返す。PCM24のオフライン比較用。クロスフェードなし、実DAW未検証。
+
+[ループ中のゲイン変更](../../../../examples/sdk/effects-host/README.md#ja)は入力にのみ適用し、既存の反復音は元のゲインを保持する。オフライン比較限定。

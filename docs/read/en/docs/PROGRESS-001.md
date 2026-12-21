@@ -878,3 +878,5 @@ Portable DSP rc.5 example 884427fb8 checked six alternating 125 ms echoes in bot
 Portable DSP rc.5 host 8639d6f9e checked 48 offline ping-pong seeks at 44.1/48 kHz. Resumed audio and live history matched. Clearing the delay or losing a gain ramp changed the echo. Eighteen tests passed.
 
 Portable DSP rc.5 host 5df30934a retained ping-pong echoes over eight passes at 44.1/48 kHz. Expanded audio and meter history matched in 16 cases. Python checked 128 returns. Nineteen tests passed.
+
+Portable DSP rc.5 host accc1008b carried input gain ramps across ping-pong loop wraps. At 44.1/48 kHz 420 automated positions and 128 earlier positions matched. Twenty tests passed.

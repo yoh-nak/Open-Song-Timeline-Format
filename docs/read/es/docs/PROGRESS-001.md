@@ -878,3 +878,5 @@ El ejemplo 884427fb8 de Portable DSP rc.5 verificó seis ecos alternos de 125 ms
 El ejemplo 8639d6f9e de Portable DSP rc.5 verificó 48 saltos sin conexión a 44,1/48 kHz. Coincidieron audio e historial. Se detectaron el borrado del retardo y la rampa omitida. Dieciocho pruebas superadas.
 
 El ejemplo 5df30934a de Portable DSP rc.5 conservó ecos durante ocho vueltas a 44,1/48 kHz. Coincidieron audio e historial en 16 casos. Python verificó 128 retornos. Diecinueve pruebas superadas.
+
+El ejemplo accc1008b de Portable DSP rc.5 mantuvo rampas de ganancia entre vueltas. A 44,1 y 48 kHz coincidieron 420 posiciones automatizadas y 128 anteriores. Veinte pruebas superadas.

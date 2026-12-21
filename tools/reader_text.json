@@ -1,4 +1,16 @@
 {
+  "Portable DSP rc.5の例accc1008bでPing Pong Delayの入力ゲインを折り返し前後で連続変更。44.1/48 kHzで自動変更420地点と従来128地点が一致。20件通過。": {
+    "en": "Portable DSP rc.5 host accc1008b carried input gain ramps across ping-pong loop wraps. At 44.1/48 kHz 420 automated positions and 128 earlier positions matched. Twenty tests passed.",
+    "ja": "Portable DSP rc.5の例accc1008bでPing Pong Delayの入力ゲインを折り返し前後で連続変更。44.1/48 kHzで自動変更420地点と従来128地点が一致。20件通過。",
+    "es": "El ejemplo accc1008b de Portable DSP rc.5 mantuvo rampas de ganancia entre vueltas. A 44,1 y 48 kHz coincidieron 420 posiciones automatizadas y 128 anteriores. Veinte pruebas superadas.",
+    "zh": "Portable DSP rc.5 示例 accc1008b 在交替回声循环折返时延续输入增益渐变。44.1/48 kHz 下核对 420 个自动化位置及原有 128 个位置。二十项测试通过。"
+  },
+  "[Loop gain](../examples/sdk/effects-host/README.md#en) changes the input before feedback. Offline comparisons only. Existing echoes retain their input gain.": {
+    "en": "[Loop gain](../examples/sdk/effects-host/README.md#en) changes the input before feedback. Offline comparisons only. Existing echoes retain their input gain.",
+    "ja": "[ループ中のゲイン変更](../examples/sdk/effects-host/README.md#ja)は入力にのみ適用し、既存の反復音は元のゲインを保持する。オフライン比較限定。",
+    "es": "[Ganancia del bucle](../examples/sdk/effects-host/README.md#es) modifica la entrada sin alterar ecos anteriores. Solo comparación sin conexión.",
+    "zh": "[循环增益](../examples/sdk/effects-host/README.md#zh)仅改变输入，保留之前回声的原始增益。仅供离线比较。"
+  },
   "ピアノの別区間で10 msの時刻補正を検証し、同音再発音の一致が失われる場合を集計する。": {
     "en": "Check the 10 ms piano timing shift on separate passages and report losses for repeated starts.",
     "ja": "ピアノの別区間で10 msの時刻補正を検証し、同音再発音の一致が失われる場合を集計する。",

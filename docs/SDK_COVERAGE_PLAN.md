@@ -4166,3 +4166,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 ### 2026-12-21 · [Keys render interval replay](../examples/sdk/keys-recovery/README.md#render-cycles)
 
 Reference host only, instrument-dsp-v0.26.0-rc.1. The Windows 11 x64 fixture compares 480-frame rendering at 48 kHz against a 127-frame offline control. All 2025 repeated blocks met 10 ms. Eight silent WASAPI runs showed three late renders elsewhere, two draining the normal queue. Thread cycles stayed below each corresponding p99. Scheduler attribution and audible output remain unverified. No SDK export, sound change or host certification.
+
+[Loop gain](../examples/sdk/effects-host/README.md#en) changes the input before feedback. Offline comparisons only. Existing echoes retain their input gain.

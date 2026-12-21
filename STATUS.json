@@ -1,4 +1,13 @@
 {
+  "portableDspLoopGain": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "accc1008b0589787918c18d0e7f4dd247d924c51",
+    "source": "examples/sdk/effects-host",
+    "dependency": "portable-dsp-v2026.12.20-rc.5 installed",
+    "verified": "Windows x64 Clang 23.1.6. 44.1/48 kHz offline, 420 automation positions, 128 loop regressions, PCM24 wrap windows and twenty tests passed. Removed 15336595 bytes of hash-matched duplicate intermediate WAV and CSV files.",
+    "limits": "No DAW or scheduling guarantee. Reference example only. No archive or exported API change.",
+    "next": "python -B check.py --ping-automation ping-automation.csv then test a new gain event interrupting a ramp at wrap."
+  },
   "singingShortTapOpening": {
     "branch": "develop",
     "verifiedSource": "2dd55a29b99d469482f2a8d2b6c2a591c7739628",

@@ -3957,3 +3957,5 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 [Ping Pong Delay 跳转](../../../../examples/sdk/effects-host/README.md#zh)在停止播放时重建原声和增益变化。后退从零开始。未验证 DAW 时限。
 
 [Ping Pong Delay 循环](../../../../examples/sdk/effects-host/README.md#zh)仅重复原声。离线 PCM24 对比，不做交叉淡化，未验证 DAW。
+
+[循环增益](../../../../examples/sdk/effects-host/README.md#zh)仅改变输入，保留之前回声的原始增益。仅供离线比较。

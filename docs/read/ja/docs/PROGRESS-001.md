@@ -773,3 +773,5 @@ Portable DSP rc.5の例884427fb8で左右に交互に返る125 msの反復音を
 Portable DSP rc.5の例8639d6f9eで44.1/48 kHzのPing Pong Delayのシーク48件をオフライン検証。再開波形とライブ履歴が一致し、遅延の消去とゲイン変更の欠落を検出した。18件通過。
 
 Portable DSP rc.5の例5df30934aで44.1/48 kHzのPing Pong Delayを8周再生。16条件で展開済みの波形とメーター履歴が一致し、Pythonで128地点を検算。19件通過。
+
+Portable DSP rc.5の例accc1008bでPing Pong Delayの入力ゲインを折り返し前後で連続変更。44.1/48 kHzで自動変更420地点と従来128地点が一致。20件通過。
