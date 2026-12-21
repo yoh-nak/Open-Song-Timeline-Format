@@ -1,4 +1,11 @@
 {
+  "sdkCatalogLayout": {
+    "branch": "develop",
+    "verifiedSource": "0b21308bad1249b4ff31ee3e302cfab3703594b2",
+    "scope": "sdk/features/README*.md in en, ja, es, zh. Section 1 lists 13 feature descriptions and usage links. Section 2 separates maturity and 17 verification records in five groups.",
+    "verified": "Windows Python 3.12.14. Checked table widths, language selectors, old link retention, local targets, anchors and numeric values in each edition. No SDK behavior, package or host coverage changes. No runtime or device tests.",
+    "next": "Keep usage in #features and update the matching #development record with version, platform, host, observed results, limits and evidence."
+  },
   "portableDspDualAutomationSeek": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "0c9da13cf330cb1a7c7c2c8bc2da60ba61eddb63",

@@ -4,10 +4,10 @@
 
 [API](../reference/README.md) · [C ABI](../abi/README.md) · [SDK](../README.md)
 
-2026-12-21 · Development snapshot. Start with a musical task, then check the delivery method and limits before choosing a library. Examples may require a separate build. Machine-assisted text.
+Choose a task in section 1. Use the **Development** column for versions, test results and limits. Some examples require a separate build. Machine-assisted text.
 
 1. [Feature reference](#features)
-2. [Capability matrix](#capabilities)
+2. [Development and verification](#capabilities) · [Test records](#development)
 3. [DSP and effects catalog](#dsp)
 4. [Format compatibility matrix](#formats)
 5. [Host and plug-in compatibility](#hosts)
@@ -15,38 +15,91 @@
 7. [Integration and verification](#integration)
 
 <a id="features"></a>
-## 1. Feature reference
+## 1. Feature catalog
 
-| Task | What you can do | Start here |
-|---|---|---|
-| Staged arrangement | Compare two Python selections in JavaScript, apply one and undo. Four Windows in-memory cases cover new and reused harmony, layout changes and bridge regeneration. Reference example only, no real DAW or live AI. Eight SQLite tests include three levels of Undo and Redo across restarts and retention of displaced choices. SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) |
-| MIDI / OSTF | Inspect notes and controller events in a tick range. Keep the original project bytes for comparison. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
-| Notation / MusicXML | Inspect score layout and preview an initial tempo or repeats before staging an edit. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
-| Delete a phrase | Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
-| Stretch a phrase | Scale durations and spacing around the fixed selection start. Reject fractional ticks. 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
-| Transpose a phrase | Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
-| Keys DSP · 0.26.0-rc.1 | Replay six late positions from saved state and MIDI. Windows 11 x64, 48 kHz, 480 frames. All 720 offline intervals matched both channels. CPU increments of 15.625 ms leave OS waits and DAW support unverified. Across 256 timed silent WASAPI restarts, 552960 stereo source frames matched. Start was longest in all 35 intervals over 10 ms. | [WASAPI](../../examples/sdk/keys-recovery/README.md#restart-stages) · [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [TSV](../../examples/sdk/keys-recovery/cpu_batch.tsv) |
-| Portable DSP | Control level, shape tone and add space. Choose a block processor or a WAV example below. | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
-| Singing synthesis | Audition aligned syllables as WAV or send individual voices to a worker. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
-| Pitch editing | Retune a measured monophonic phrase with a cents curve while preserving frame count. | [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) |
-| Separation and analysis | Separate attacks from sustained sound, extract a guided pitch or estimate onsets. | [HPSS](../source-separation/README.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
-| OSTF Tools | Discover a tool, negotiate a revision and ask the host to confirm or undo an edit. | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+<!-- Keep usage here. Update versions, platforms, test results, limitations and evidence under #development. -->
+
+| Feature | What you can do | How to use | Development |
+|---|---|---|---|
+| Staged arrangement | Compare two Python selections in JavaScript, apply one and undo. | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) | [Status](#arrangement) |
+| MIDI / OSTF | Inspect notes and controller events in a tick range. Keep the original project bytes for comparison. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
+| Notation / MusicXML | Inspect score layout and preview an initial tempo or repeats before staging an edit. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [Status](#xml-status) |
+| Score recognition | Extract a candidate Core score from a PDF or PNG. | [Score recognition](../../examples/sdk/score-recognition/README.md#sloping-beams) | [Status](#recognition) |
+| Delete a phrase | Erase a chord and later notes in one voice. Keep later bars and other voices in place. Optionally group the empty bars into multi-measure rests. | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [Status](#delete) |
+| Stretch a phrase | Scale durations and spacing around the fixed selection start. Reject fractional ticks. | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [Status](#stretch) |
+| Transpose a phrase | Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [Status](#transpose) |
+| Keys DSP | Recreate audio from saved instrument state and MIDI to compare playback after a delay. | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) | [Status](#keys) |
+| Portable DSP | Adjust level and tone or add reverb to a recording. | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) | [DSP](#dsp-status) · [Delay](#delay) |
+| Singing synthesis | Audition aligned syllables as WAV or send individual voices to a worker. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | [IPA](#ipa) · [Host](#singing) |
+| Pitch editing | Retune a measured monophonic phrase with a cents curve while preserving frame count. | [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) | [Status](#pitch) |
+| Separation and analysis | Separate attacks from sustained sound, extract a guided pitch or estimate onsets. | [HPSS](../source-separation/README.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) | [HPSS](#separation) · [Analysis](#analysis) |
+| OSTF Tools | Discover a tool, negotiate a revision and ask the host to confirm or undo an edit. | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) | [Tools](#tools-status) · [Hosts](#hosts) |
 
 <a id="capabilities"></a>
-## 2. Capability matrix
+## 2. Development and verification
+
+### Maturity by operation
 
 Implemented means the named operation exists. Preview interfaces can change. Experimental entries are reproducible examples. Unsupported means the specified route is unavailable. A dash elsewhere means no evidence in this review.
 
 | Operation | Maturity | Boundary |
 |---|---|---|
-| [Core / OSTFP / Lite](../reference/README.md) | Implemented | Read, scoped edits and supported projections. Review losses before accepting. |
-| [Score recognition](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | Windows Python CLI, study PDF and synthetic PNG. Four slopes, 8 matching Core candidates and 32 blocked cases. No scanner or DAW. |
-| MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
-| Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
-| WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
-| singing-host/1 | Experimental | Node.js verifies singing-transfer/2 and can regenerate voices. C++17 plays the confirmed cast without an interpreter. Separate synthesis requires CPython. Experimental source only. Local receiver kit rebuilt after extraction. |
-| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. Windows x64, Python 3.12.14 offline, 44.1 kHz mono. No DAW verification or automatic edits. [Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · 26 piano excerpts from 13 recordings. [Instrument timing](../../examples/sdk/audio-analysis/instruments.md) · Four solo instruments, 8 recordings, 16 excerpts. [String advance](../../examples/sdk/audio-analysis/strings-advance.md) · −10 ms, 4 string takes, 20 separate excerpts. |
+| <a id="core-status"></a>[Core / OSTFP / Lite](../reference/README.md) | Implemented | Read, scoped edits and supported projections. Review losses before accepting. |
+| [Score recognition](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | [Status](#recognition) |
+| <a id="xml-status"></a>MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
+| <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
+| <a id="ipa"></a>WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
+| singing-host/1 | Experimental | Node.js verifies singing-transfer/2 and can regenerate voices. C++17 plays the confirmed cast without an interpreter. Separate synthesis requires CPython. [Status](#singing) |
+| <a id="tools-status"></a>[OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. [audio-analysis](#analysis) |
 | instrument-stems / AAX | Unsupported | No qualified instrument-stems method. AAX is outside the Tools adapter scope. |
+
+<a id="development"></a>
+<!-- 2026-12-21. Keep each result with its tested version, OS, host, limits and evidence. -->
+### Verification records by feature
+
+Results apply only to the listed versions, environments and examples.
+
+#### Arrangement and notation
+
+| Feature | Version, test scope and limitations | Evidence |
+|---|---|---|
+| <a id="arrangement"></a>Staged arrangement | Four Windows in-memory cases cover new and reused harmony, layout changes and bridge regeneration. Reference example only, no real DAW or live AI. Eight SQLite tests include three levels of Undo and Redo across restarts and retention of displaced choices. SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) |
+| <a id="delete"></a>Delete a phrase | 0.15.0-rc.1 · Candidate. One part. No DAW or rendering test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
+| <a id="stretch"></a>Stretch a phrase | 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
+| <a id="transpose"></a>Transpose a phrase | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
+| <a id="recognition"></a>Score recognition | Windows Python CLI, study PDF and synthetic PNG. Four slopes, 8 matching Core candidates and 32 blocked cases. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#sloping-beams) |
+
+#### Instruments and audio effects
+
+| Feature | Version, test scope and limitations | Evidence |
+|---|---|---|
+| <a id="keys"></a>Keys DSP · 0.26.0-rc.1 | Replay six late positions from saved state and MIDI. Windows 11 x64, 48 kHz, 480 frames. All 720 offline intervals matched both channels. CPU increments of 15.625 ms leave OS waits and DAW support unverified. Across 256 timed silent WASAPI restarts, 552960 stereo source frames matched. Start was longest in all 35 intervals over 10 ms. | [WASAPI](../../examples/sdk/keys-recovery/README.md#restart-stages) · [TSV](../../examples/sdk/keys-recovery/cpu_batch.tsv) |
+| <a id="delay"></a>Ping Pong Delay | rc.5 · Offline stereo example on Windows x64, 44.1/48 kHz. Dry/Wet ramps preserve feedback. No DAW timing guarantee. | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) |
+| <a id="feedback"></a>Feedback | Feedback ramps at fixed 50% mix, 36 positions and subsequent echoes. No limiter. | [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) |
+| <a id="both"></a>Dry/Wet + Feedback | Simultaneous Dry/Wet and feedback ramps, 72 checks plus subsequent returns. | [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) |
+| <a id="seek"></a>Seek | 36 stopped seeks during both ramps matched continuous audio and meter history. | [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) |
+| <a id="pitch"></a>Pitch | [C99 edge study](../../tools/pitch_edge_study.md#edge-native) · Windows x64, Node 24 + installed C ABI 1 or C++17, 12 exact replays each. Single voiced span, mono 44.1 kHz. External experiment, no DAW or listening checks. [A/B](../../tools/pitch_edge_study.md#edge-listen) · f2 +200 cents, Edge 159 muted, 6 synthetic ratings only. [Offset study](../../tools/pitch_edge_study.md#offsets) · 52 overlapping ranges, 156 C99 replays, 14 of 312 ends adjusted. Edge preview muted only. | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
+
+#### Singing and MIDI
+
+| Feature | Version, test scope and limitations | Evidence |
+|---|---|---|
+| <a id="singing"></a>singing-host/1 | Experimental source only. Local receiver kit rebuilt after extraction. Windows x64. Two stems, mix and six block reads matched. No DAW or realtime test. | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
+| <a id="midi"></a>MIDI · SMF 1 | Matching source MIDI restored 24/12/36 clocks per click. Distinct channels 1–16 by track ID. Restored 3 and 16 after reordering with the original MIDI. Two nonoverlapping clips restored with the export report. MIDI alone yields one clip per part. Windows Python 3.12.14 tests covered 4096 events of each type separately. No DAW test. | [Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) |
+
+#### Separation and analysis
+
+| Feature | Version, test scope and limitations | Evidence |
+|---|---|---|
+| <a id="analysis"></a>audio-analysis | Windows x64, Python 3.12.14 offline, 44.1 kHz mono. No DAW verification or automatic edits. [Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · 26 piano excerpts from 13 recordings. [Instrument timing](../../examples/sdk/audio-analysis/instruments.md) · Four solo instruments, 8 recordings, 16 excerpts. [String advance](../../examples/sdk/audio-analysis/strings-advance.md) · −10 ms, 4 string takes, 20 separate excerpts. | [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| <a id="attacks"></a>pitch-comb | Windows x64, installed rc.3 and Python 3.12.14. [36 recording starts](../../tools/separation_attacks.md) from four takes of one singer. First 40 ms RMS loss 2.18–10.33 dB. Rapid singing untested. [Offline filter experiment](../../tools/separation_attacks.md#filter) reduced both leakages in 29/36 cases. RMS fell in 11. Outside the SDK. | [HPSS / pitch-comb](../source-separation/README.md) |
+| <a id="separation"></a>HPSS / pitch-comb | [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test. [Public verification](../../docs/releases/receipts/source-separation-v2026.12.21-rc.4.json) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) |
+
+#### Host playback
+
+| Feature | Version, test scope and limitations | Evidence |
+|---|---|---|
+| <a id="mac-playback"></a>macOS · VST3 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. External DAWs and speakers remain untested. | [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) |
 
 <a id="dsp"></a>
 ## 3. DSP and effects catalog
@@ -56,7 +109,8 @@ Block means a prepared processing path for a stream. Check callback deadlines on
 | Processor | Channels | Path | Result and limit |
 |---|---|---|---|
 | [Gain / Clip / tanh](../abi/README.md#portable_dsp_c_process_gain) | Float32 × N | Block | Scale or distort samples in place. Fixed gain does not clip automatically. |
-| [Gain ramp / Delay](../abi/README.md#portable_dsp_c_delay_create) | N | Block | Smooth volume changes or delay by fixed frames. Retain history across blocks. [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · rc.5 · Offline stereo example on Windows x64, 44.1/48 kHz. Dry/Wet ramps preserve feedback. No DAW timing guarantee. [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) · Feedback ramps at fixed 50% mix, 36 positions and subsequent echoes. No limiter. [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) · Simultaneous Dry/Wet and feedback ramps, 72 checks plus subsequent returns. [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · 36 stopped seeks during both ramps matched continuous audio and meter history. |
+| [Gain ramp / Delay](../abi/README.md#portable_dsp_c_delay_create) | N | Block | Smooth volume changes or delay by fixed frames. Retain history across blocks. |
+| [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) | S | File | Alternate echoes between left and right while varying the mix and feedback. [Status](#delay) |
 | [LPF / Biquad / FIR](../abi/README.md#portable_dsp_c_biquad_create) | N | Block | Shape tone. Prepare coefficients before processing. Shelf, notch and band-pass designs are available. |
 | [Compressor](../abi/README.md#portable_dsp_c_compressor_process_sidechain) | N + M/S | Block | Link gain across channels. A separate detector can duck bass on kick hits. |
 | [Limiter](../abi/README.md#portable_dsp_c_sample_peak_limiter_drain) | N | Block | Limit sample peaks. Compensate lookahead latency and drain the tail. |
@@ -78,7 +132,7 @@ Read and write refer to the named data. Import and export refer to moving it bet
 | [OSTF Core](../reference/python/archive.md#open_project) | Score | Scoped edits | Lite | Lite | Check whether expansion restores the logical content. |
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | Score + assets | OSTFP | Use the SDK to save. C preflight only reports readiness. |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | Chords, melody and sections. Review omissions when reducing Core. |
-| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core events / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | ¹ Python singing example. Monophonic parts. Tempo and meter changes in both directions. Matching source MIDI restored 24/12/36 clocks per click. Distinct channels 1–16 by track ID. Restored 3 and 16 after reordering with the original MIDI. Two nonoverlapping clips restored with the export report. MIDI alone yields one clip per part. [Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) covered 4096 events of each type separately. No DAW test. No phonetics or timbre. Direct SVP, VSQ/VSQX, VPR and UST/USTX conversion is unimplemented. |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core events / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | ¹ Python singing example. Monophonic parts. Tempo and meter changes in both directions. Assign distinct channels 1–16 by track ID. No phonetics or timbre. Direct SVP, VSQ/VSQX, VPR and UST/USTX conversion is unimplemented. MIDI alone yields one clip per part. With the paired export report, restore disjoint clips. [Status](#midi) |
 | [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | Tempo / repeats | — | Core / OSTFP | — | Preview, then stage supported repeats. Full notation round trip unverified. |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Offline effects example. Check rate and channel limits per effect. |
 
@@ -99,7 +153,7 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 
 ✓ Reference test · × Outside Tools scope. A saved aax identifier describes a device. See [scope](../../docs/DEVELOPMENT_PLAN.ja.md), [native tests](../../docs/SDK_COVERAGE_PLAN.md) and [host procedures](../../docs/SDK_ADOPTION.md).
 
-[Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. External DAWs and speakers remain untested.
+[macOS · Core Audio](#mac-playback)
 
 <a id="engines"></a>
 ## 6. Engines and dependencies
@@ -107,8 +161,8 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 | Route | Runs in | External requirements | Model |
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Internal synthesis example | None |
-| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | Windows x64. Two stems, mix and six block reads matched. No DAW or realtime test. | Engine dependent |
-| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Separate CPU library. Guided mode needs note spans and Hz. Windows x64, installed rc.3 and Python 3.12.14. [36 recording starts](../../tools/separation_attacks.md) from four takes of one singer. First 40 ms RMS loss 2.18–10.33 dB. Rapid singing untested. [Offline filter experiment](../../tools/separation_attacks.md#filter) reduced both leakages in 29/36 cases. RMS fell in 11. Outside the SDK. | None |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | CPython is needed for synthesis. C++17 can play a confirmed cast without Python. | Engine dependent |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Separate CPU library. Guided mode needs note spans and Hz. [Status](#attacks) | None |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | Build separately. Enable C ABI for C consumers. | None |
 | [Tools](../../examples/sdk/tool-session/README.md) | Host + adapter | Compatible module, host permission and negotiated operations. | Plug-in dependent |
 
@@ -123,7 +177,7 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 | MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Notation export compared with MIDI playback | [Studio + SDK (dev)](../../docs/STUDIO_INTEGRATION.md#musicxml) |
 | Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [Offline SDK (dev)](../../docs/STUDIO_INTEGRATION.md#dsp) |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [C99 edge study](../../tools/pitch_edge_study.md#edge-native) · Windows x64, Node 24 + installed C ABI 1 or C++17, 12 exact replays each. Single voiced span, mono 44.1 kHz. External experiment, no DAW or listening checks. [A/B](../../tools/pitch_edge_study.md#edge-listen) · f2 +200 cents, Edge 159 muted, 6 synthetic ratings only. [Offset study](../../tools/pitch_edge_study.md#offsets) · 52 overlapping ranges, 156 C99 replays, 14 of 312 ends adjusted. Edge preview muted only. | [Studio native](../../docs/STUDIO_INTEGRATION.md#pitch) |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test. [Public verification](../../docs/releases/receipts/source-separation-v2026.12.21-rc.4.json) | [Unconfirmed](../../docs/STUDIO_INTEGRATION.md#separation) |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Status](#pitch) | [Studio native](../../docs/STUDIO_INTEGRATION.md#pitch) |
+| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[Status](#separation) | [Unconfirmed](../../docs/STUDIO_INTEGRATION.md#separation) |
 | Singing | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Studio native](../../docs/STUDIO_INTEGRATION.md#singing) |
 | OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3](../../docs/STUDIO_INTEGRATION.md#tools) |

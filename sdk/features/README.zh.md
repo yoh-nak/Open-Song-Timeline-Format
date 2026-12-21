@@ -4,10 +4,10 @@
 
 [API](../reference/README.zh.md) · [C ABI](../abi/README.zh.md) · [SDK](../README.md)
 
-2026-12-21 开发版快照。先按音乐任务查找功能，再核对交付形式与限制。部分示例需要单独构建。本文使用机器辅助编写。
+在第 1 节按任务选择功能，点击**开发情况**栏的链接查看版本、验证结果和限制。部分示例需单独构建。本文使用机器辅助编写。
 
 1. [功能目录](#features)
-2. [功能成熟度与支持情况](#capabilities)
+2. [开发与验证情况](#capabilities) · [验证记录](#development)
 3. [DSP 与效果目录](#dsp)
 4. [格式兼容性](#formats)
 5. [宿主与插件兼容性](#hosts)
@@ -17,36 +17,89 @@
 <a id="features"></a>
 ## 1. 功能目录
 
-| 任务 | 可以做什么 | 操作示例 |
-|---|---|---|
-| 分阶段编曲 | 在 JavaScript 中比较 Python 选出的两个方案，一次应用并撤销。在 Windows 内存参考宿主上验证了新和弦、沿用和弦、结构变更及桥段重生成四例。未测试真实 DAW 或在线 AI。 八项 SQLite 测试覆盖跨进程重启的三级撤销与重做，以及分支后旧候选的保留。 SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) |
-| MIDI / OSTF | 按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
-| 乐谱编辑与 MusicXML | 检查乐谱布局，预览起始速度或反复记号后生成候选修改。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
-| 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
-| 伸缩乐句 | 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
-| 乐句移调 | 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
-| Keys DSP · 0.26.0-rc.1 | 从保存状态和 MIDI 重放六个超时位置。Windows 11 x64，48 kHz，480 帧。720 个离线区间双声道完全一致。CPU 增量以 15.625 毫秒为单位，系统等待和 DAW 兼容性未验证。 256 次静音 WASAPI 分段测量中，552960 个立体声源帧一致。超过 10 毫秒的 35 次均以 Start 耗时最长。 | [WASAPI](../../examples/sdk/keys-recovery/README.md#restart-stages) · [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [TSV](../../examples/sdk/keys-recovery/cpu_batch.tsv) |
-| Portable DSP | 调节音量、音色及空间感，在下表选择分块处理或 WAV 示例。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
-| 歌声合成 | 用 WAV 试听已对齐的音节，或将各声部交给外部进程。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
-| 音高编辑 | 根据单声部测量值用音分曲线调整音高，保持帧数。 | [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) |
-| 音轨分离与分析 | 分离打击与持续成分、按音高提取声音或估计起音时间。 | [HPSS](../source-separation/README.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
-| OSTF Tools | 发现工具、协商版本，由宿主确认或撤销编辑。 | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+<!-- Keep usage here. Update versions, platforms, test results, limitations and evidence under #development. -->
+
+| 功能 | 功能说明 | 使用方法 | 开发情况 |
+|---|---|---|---|
+| 分阶段编曲 | 在 JavaScript 中比较 Python 选出的两个方案，一次应用并撤销。 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) | [状态](#arrangement) |
+| MIDI / OSTF | 按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
+| 乐谱编辑与 MusicXML | 检查乐谱布局，预览起始速度或反复记号后生成候选修改。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [状态](#xml-status) |
+| 乐谱识别 | 从 PDF 或 PNG 乐谱提取候选 Core 乐曲。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) | [状态](#recognition) |
+| 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [状态](#delete) |
+| 伸缩乐句 | 固定选区起点，按相同比例调整音长与间隔。若出现非整数 Tick，则取消操作。 | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [状态](#stretch) |
+| 乐句移调 | 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [状态](#transpose) |
+| Keys DSP | 根据保存的音源状态和 MIDI 重建音频，比较播放延迟处的声音。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) | [状态](#keys) |
+| Portable DSP | 调整录音的音量、音色或添加混响。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) | [DSP](#dsp-status) · [Delay](#delay) |
+| 歌声合成 | 用 WAV 试听已对齐的音节，或将各声部交给外部进程。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | [IPA](#ipa) · [Host](#singing) |
+| 音高编辑 | 根据单声部测量值用音分曲线调整音高，保持帧数。 | [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) | [状态](#pitch) |
+| 音轨分离与分析 | 分离打击与持续成分、按音高提取声音或估计起音时间。 | [HPSS](../source-separation/README.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) | [HPSS](#separation) · [分析](#analysis) |
+| OSTF Tools | 发现工具、协商版本，由宿主确认或撤销编辑。 | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) | [Tools](#tools-status) · [宿主](#hosts) |
 
 <a id="capabilities"></a>
-## 2. 功能成熟度与支持情况
+## 2. 开发与验证情况
+
+### 各操作的成熟度
 
 已实现仅指所列操作。Preview 接口可能变化，Experimental 为实验示例。未支持指该路径不可用。表中“—”表示本次未找到相应证据。
 
 | 操作 | 成熟度 | 适用范围 |
 |---|---|---|
-| [Core / OSTFP / Lite](../reference/README.zh.md) | 已实现 | 读取、限定范围编辑及受支持的转换，采用前检查损失。 |
-| [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | Windows Python CLI 验证了示例 PDF 和模拟 PNG。四种连桁斜率的 8 个 Core 候选一致，拦截 32 个异常样例。未测试实体扫描仪或 DAW。 |
-| MusicXML | 已实现 | 为现有乐曲准备起始速度及反复信息。 |
-| Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
-| WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |
-| singing-host/1 | Experimental | Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。仅提供实验源码。 接收端源码包已解压并重新构建。 |
-| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | 可选宿主协议和离线分析示例的要求不同。 Windows x64、Python 3.12.14，44.1 kHz 单声道离线验证。未验证 DAW，不自动编辑。 [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · 13 段钢琴录音、26 个片段。 [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · 4 种独奏乐器，8 段录音、16 个片段。 [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · 4 段弦乐录音，另选 20 个片段验证提前 10 ms。 |
+| <a id="core-status"></a>[Core / OSTFP / Lite](../reference/README.zh.md) | 已实现 | 读取、限定范围编辑及受支持的转换，采用前检查损失。 |
+| [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | [状态](#recognition) |
+| <a id="xml-status"></a>MusicXML | 已实现 | 为现有乐曲准备起始速度及反复信息。 |
+| <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
+| <a id="ipa"></a>WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |
+| singing-host/1 | Experimental | Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。 [状态](#singing) |
+| <a id="tools-status"></a>[OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | 可选宿主协议和离线分析示例的要求不同。 [audio-analysis](#analysis) |
 | instrument-stems / AAX | 未支持 | 尚无合格的按乐器分轨方法。AAX 不在 Tools 适配范围内。 |
+
+<a id="development"></a>
+<!-- 2026-12-21. Keep each result with its tested version, OS, host, limits and evidence. -->
+### 各功能的开发与验证记录
+
+结果仅适用于所列版本、环境和示例。
+
+#### 编曲与乐谱编辑
+
+| 功能 | 版本、验证范围与限制 | 依据 |
+|---|---|---|
+| <a id="arrangement"></a>分阶段编曲 | 在 Windows 内存参考宿主上验证了新和弦、沿用和弦、结构变更及桥段重生成四例。未测试真实 DAW 或在线 AI。 八项 SQLite 测试覆盖跨进程重启的三级撤销与重做，以及分支后旧候选的保留。 SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) |
+| <a id="delete"></a>删除乐句 | 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
+| <a id="stretch"></a>伸缩乐句 | 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
+| <a id="transpose"></a>乐句移调 | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
+| <a id="recognition"></a>乐谱识别 | Windows Python CLI 验证了示例 PDF 和模拟 PNG。四种连桁斜率的 8 个 Core 候选一致，拦截 32 个异常样例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) |
+
+#### 音源与效果
+
+| 功能 | 版本、验证范围与限制 | 依据 |
+|---|---|---|
+| <a id="keys"></a>Keys DSP · 0.26.0-rc.1 | 从保存状态和 MIDI 重放六个超时位置。Windows 11 x64，48 kHz，480 帧。720 个离线区间双声道完全一致。CPU 增量以 15.625 毫秒为单位，系统等待和 DAW 兼容性未验证。 256 次静音 WASAPI 分段测量中，552960 个立体声源帧一致。超过 10 毫秒的 35 次均以 Start 耗时最长。 | [WASAPI](../../examples/sdk/keys-recovery/README.md#restart-stages) · [TSV](../../examples/sdk/keys-recovery/cpu_batch.tsv) |
+| <a id="delay"></a>Ping Pong Delay | rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。 | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) |
+| <a id="feedback"></a>Feedback | 固定 50% 混合，核对 36 个反馈变化位置与后续回声。无限幅器。 | [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) |
+| <a id="both"></a>Dry/Wet + Feedback | 同时调整 Dry/Wet 与反馈，核对 72 处及后续回声。 | [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) |
+| <a id="seek"></a>播放定位 | 两条渐变曲线同时启用时，停止播放后跳转 36 处，波形和电平表历史与连续播放一致。 | [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) |
+| <a id="pitch"></a>Pitch | [C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。 [试听对比](../../tools/pitch_edge_study.md#edge-listen) · f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。 [编辑位置对比](../../tools/pitch_edge_study.md#offsets) · 52 个重叠区间，C99 重现 156 项，调整 312 个端点中的 14 个。Edge 仅静音播放。 | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
+
+#### 歌声合成与 MIDI
+
+| 功能 | 版本、验证范围与限制 | 依据 |
+|---|---|---|
+| <a id="singing"></a>singing-host/1 | 仅提供实验源码。 接收端源码包已解压并重新构建。 Windows x64 已核对两个声部、混音和六个区块。未验证真实 DAW 或实时运行。 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
+| <a id="midi"></a>MIDI · SMF 1 | 使用匹配的原始 MIDI 恢复每次点击 24、12、36 个时钟脉冲的设置。按轨道 ID 指定不重复的 1–16 通道。重排后从原始 MIDI 恢复通道 3 和 16。使用导出报告恢复两个不重叠的片段。单独导入 MIDI 时每声部一个片段。Windows Python 3.12.14 测试分别验证了两类事件各 4096 条。未测试 DAW。 | [Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py) |
+
+#### 音源分离与分析
+
+| 功能 | 版本、验证范围与限制 | 依据 |
+|---|---|---|
+| <a id="analysis"></a>audio-analysis | Windows x64、Python 3.12.14，44.1 kHz 单声道离线验证。未验证 DAW，不自动编辑。 [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · 13 段钢琴录音、26 个片段。 [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · 4 种独奏乐器，8 段录音、16 个片段。 [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · 4 段弦乐录音，另选 20 个片段验证提前 10 ms。 | [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| <a id="attacks"></a>pitch-comb | Windows x64，已安装的 rc.3 和 Python 3.12.14。对一名歌手的四次录音进行[36 项测试](../../tools/separation_attacks.md)。前 40 毫秒的人声有效值下降 2.18–10.33 dB。未测试快速演唱。 [实验滤波器](../../tools/separation_attacks.md#filter)在 36 项测试中有 29 项双向泄漏减少，11 项有效值下降。尚未集成到 SDK。 | [HPSS / pitch-comb](../source-separation/README.md) |
+| <a id="separation"></a>HPSS / pitch-comb | [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64 独立 C 宿主加载动态模块，验证共享库和静态库的单声道及立体声 HPSS、pitch-comb、进度与取消。仅限离线处理，未测试实际 DAW 或 VST3。 [公开版验证](../../docs/releases/receipts/source-separation-v2026.12.21-rc.4.json) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) |
+
+#### 宿主播放
+
+| 功能 | 版本、验证范围与限制 | 依据 |
+|---|---|---|
+| <a id="mac-playback"></a>macOS · VST3 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。尚未验证外部 DAW 和扬声器。 | [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) |
 
 <a id="dsp"></a>
 ## 3. DSP 与效果目录
@@ -56,7 +109,8 @@
 | 处理器 | 声道 | 路径 | 效果及限制 |
 |---|---|---|---|
 | [Gain / Clip / tanh](../abi/README.zh.md#portable_dsp_c_process_gain) | Float32 × N | 分块 | 原地缩放或失真，固定增益不会自动削波。 |
-| [Gain ramp / Delay](../abi/README.zh.md#portable_dsp_c_delay_create) | N | 分块 | 平滑音量或固定帧延迟，跨块保持历史。 [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。 [ping-returns.csv](../../examples/sdk/effects-host/ping-returns.csv) · 固定 50% 混合，核对 36 个反馈变化位置与后续回声。无限幅器。 [ping-both.csv](../../examples/sdk/effects-host/ping-both.csv) · 同时调整 Dry/Wet 与反馈，核对 72 处及后续回声。 [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · 两条渐变曲线同时启用时，停止播放后跳转 36 处，波形和电平表历史与连续播放一致。 |
+| [Gain ramp / Delay](../abi/README.zh.md#portable_dsp_c_delay_create) | N | 分块 | 平滑音量或固定帧延迟，跨块保持历史。 |
+| [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) | S | 文件 | 让回声在左右声道交替，调节混合比例与反馈。 [状态](#delay) |
 | [LPF / Biquad / FIR](../abi/README.zh.md#portable_dsp_c_biquad_create) | N | 分块 | 调整音色，预先准备搁架、陷波或带通等系数。 |
 | [Compressor](../abi/README.zh.md#portable_dsp_c_compressor_process_sidechain) | N + M/S | 分块 | 各声道联动，可用外部底鼓信号压低贝斯。 |
 | [Limiter](../abi/README.zh.md#portable_dsp_c_sample_peak_limiter_drain) | N | 分块 | 限制采样峰值，前瞻时补偿延迟并取出尾部。 |
@@ -78,7 +132,7 @@
 | [OSTF Core](../reference/python/archive.md#open_project) | 乐曲 | 限定编辑 | Lite | Lite | 缩减为 Lite 前检查展开后能否还原内容。 |
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | 乐曲与素材 | OSTFP | 使用 SDK 保存。C 预检仅报告可用性。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | 和弦、旋律与段落。从 Core 缩减时核对省略项。 |
-| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，双向支持速度及拍号变化。使用匹配的原始 MIDI 恢复每次点击 24、12、36 个时钟脉冲的设置。按轨道 ID 指定不重复的 1–16 通道。重排后从原始 MIDI 恢复通道 3 和 16。使用导出报告恢复两个不重叠的片段。单独导入 MIDI 时每声部一个片段。[Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py)分别验证了两类事件各 4096 条。未测试 DAW。不含发音及音色。 尚未实现 SVP、VSQ/VSQX、VPR 和 UST/USTX 的直接导入导出。 |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，双向支持速度及拍号变化。 按轨道 ID 指定不重复的 1–16 通道。 不含发音及音色。 尚未实现 SVP、VSQ/VSQX、VPR 和 UST/USTX 的直接导入导出。 单独使用 MIDI 时每声部一个片段。配合导出报告可恢复互不重叠的片段。 [状态](#midi) |
 | [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | 速度与反复 | — | Core / OSTFP | — | 预览后生成反复候选。未验证完整乐谱往返。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | 离线效果示例。按效果检查采样率和声道限制。 |
 
@@ -99,7 +153,7 @@
 
 ✓ 参考测试，× 不在 Tools 范围内。保存的 aax 仅描述设备格式。[范围](../../docs/DEVELOPMENT_PLAN.ja.md) · [原生测试](../../docs/SDK_COVERAGE_PLAN.md) · [宿主步骤](../../docs/SDK_ADOPTION.md)
 
-[Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。尚未验证外部 DAW 和扬声器。
+[macOS · Core Audio](#mac-playback)
 
 <a id="engines"></a>
 ## 6. 引擎与外部依赖
@@ -107,8 +161,8 @@
 | 路径 | 运行位置 | 外部要求 | 模型 |
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内置合成示例 | 无需 |
-| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | Windows x64 已核对两个声部、混音和六个区块。未验证真实 DAW 或实时运行。 | 取决于引擎 |
-| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立 CPU 库。引导模式需要音符区间及频率。 Windows x64，已安装的 rc.3 和 Python 3.12.14。对一名歌手的四次录音进行[36 项测试](../../tools/separation_attacks.md)。前 40 毫秒的人声有效值下降 2.18–10.33 dB。未测试快速演唱。 [实验滤波器](../../tools/separation_attacks.md#filter)在 36 项测试中有 29 项双向泄漏减少，11 项有效值下降。尚未集成到 SDK。 | 无需 |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | 合成需要 CPython。已确认的声部可用 C++17 独立播放。 | 取决于引擎 |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立 CPU 库。引导模式需要音符区间及频率。 [状态](#attacks) | 无需 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 单独构建，C 调用方需启用 C ABI。 | 无需 |
 | [Tools](../../examples/sdk/tool-session/README.md) | 宿主与适配器 | 需要兼容模块、宿主授权及协商操作。 | 取决于插件 |
 
@@ -123,7 +177,7 @@
 | MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 对照外部制谱软件导出的 MIDI 播放顺序 | [自有及开发版 SDK](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) |
 | Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [开发版离线接入](../../docs/STUDIO_INTEGRATION.zh.md#dsp) |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。 [试听对比](../../tools/pitch_edge_study.md#edge-listen) · f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。 [编辑位置对比](../../tools/pitch_edge_study.md#offsets) · 52 个重叠区间，C99 重现 156 项，调整 312 个端点中的 14 个。Edge 仅静音播放。 | [自有](../../docs/STUDIO_INTEGRATION.zh.md#pitch) |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64 独立 C 宿主加载动态模块，验证共享库和静态库的单声道及立体声 HPSS、pitch-comb、进度与取消。仅限离线处理，未测试实际 DAW 或 VST3。 [公开版验证](../../docs/releases/receipts/source-separation-v2026.12.21-rc.4.json) | [未确认](../../docs/STUDIO_INTEGRATION.zh.md#separation) |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [状态](#pitch) | [自有](../../docs/STUDIO_INTEGRATION.zh.md#pitch) |
+| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[状态](#separation) | [未确认](../../docs/STUDIO_INTEGRATION.zh.md#separation) |
 | 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [自有](../../docs/STUDIO_INTEGRATION.zh.md#singing) |
 | OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3 接入](../../docs/STUDIO_INTEGRATION.zh.md#tools) |
