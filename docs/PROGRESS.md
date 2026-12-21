@@ -459,6 +459,8 @@
 
 [共通手順](../examples/sdk/tool-session/README.md#ja) · 1b6b146d6。Windowsで作業ツリーと公開SDK 1.1.27の隔離環境の各11件が通過。試聴の3能力、選択変更、別接続の保存、ロールバック、既存2テイク保持、採用変更、再接続後のUndoを確認した。最初の隔離実行で不足したsaxesとxmlcharsはロック版を照合して同梱せず一時コピーした。成功時の一時ファイル6,240,588バイトを削除。次は python examples/sdk/tool-session/replay.py SDK_ASSETS 後に実DAWで発見・音源出力を測る。
 
+[フレーズを複製する](../sdk/multi-rests/README.md#phrase) · 0.13.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。先頭の休みを含めて三和音と後続音をまとめて複製し、音の間隔と下声を保ちます。複製先の範囲に同じ声部の音があれば、操作全体を拒否します。実DAWでは未検証です。
+
 [音符や和音を複製する](../sdk/multi-rests/README.md#copy) · [公開プレビュー 0.12.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.12.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。上声の三和音を別の位置に複製すると、元の音と下声を保ったまま、複製先の小節線にタイが3本付きます。強弱記号は元の位置だけに残ります。実DAWでは未検証です。
 
 [音符と和音の開始位置を移動する](../sdk/multi-rests/README.md#move) · [公開プレビュー 0.11.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.11.0-rc.1)。公開 Python SDK 1.1.27 の参照例です。上声の三和音を小節線にまたがる位置へ動かすと、3音にタイが付きます。下声は元の位置に残り、後ろの2小節は長休符のままです。実DAWでは未検証です。

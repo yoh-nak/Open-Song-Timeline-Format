@@ -35,6 +35,7 @@
       "chordRevoiceExample": "sdk/multi-rests/README.md#revoice",
       "noteMoveExample": "sdk/multi-rests/README.md#move",
       "noteCopyExample": "sdk/multi-rests/README.md#copy",
+      "phraseCopyExample": "sdk/multi-rests/README.md#phrase",
     "regroupAndDeleteExample": "sdk/multi-rests/README.md#delete",
     "noteEntryCheck": "sdk/multi-rests/check_note_entry.py",
     "editChecks": "sdk/multi-rests/check_edits.py",

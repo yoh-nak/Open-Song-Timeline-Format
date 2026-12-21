@@ -19,3 +19,4 @@ Transpose selected chord members	Reference example	stage_chord_transpose 0.9, re
 Assign individual chord pitches	Reference example	stage_chord_revoice 0.10, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
 Move a note or chord	Reference example	stage_note_move 0.11, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
 Copy a note or chord	Reference example	stage_note_copy 0.12, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
+Copy a phrase	Reference example	stage_phrase_copy 0.13, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py

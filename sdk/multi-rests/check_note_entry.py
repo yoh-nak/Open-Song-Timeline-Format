@@ -7,7 +7,7 @@ from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
-                        stage_chord_revoice, stage_note_move, stage_note_copy)
+                        stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -436,6 +436,60 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: duplicate(repeated.after, "inserted", 7200, {"inserted": "x"}))
     rejected("STALE_SOURCE", lambda: stage_note_copy(saved, read(triad), voice_id="voice",
              note_id="e", start_tick=3600, new_ids=mapping))
+    eight_map = {key: "copy-" + key for key in ids}
+    end_copy = duplicate(eight, "n4", 8640, eight_map)
+    end_doc = json.loads(end_copy.after)
+    assert len(end_doc["tracks"][0]["clips"][0]["notes"]) == 16
+    original_ties = [s for s in json.loads(eight)["notation"]["spans"] if s["kind"] == "tie"]
+    all_ties = [s for s in end_doc["notation"]["spans"] if s["kind"] == "tie"]
+    assert len(original_ties) == 16 and len(all_ties) == 24 and all(t in all_ties for t in original_ties)
+    assert {(s["start"]["eventId"], s["end"]["eventId"]) for s in all_ties if s not in original_ties} == {
+        (f"event:{key}:0", f"event:{key}:1") for key in eight_map.values()}
+    assert remove(end_copy.after, list(eight_map.values()), six[3:]).after == eight
+    rejected("INVALID_TICKS", lambda: duplicate(eight, "n4", 8641, eight_map))
+
+    # Two leading eighths of space, a chord, a silent bar and one note.
+    phrase_notes = [sdk.CoreNotePlacement(k, 480, 960, p) for k, p in zip("ceg", (60, 64, 67))]
+    phrase_notes.append(sdk.CoreNotePlacement("d", 3840, 4320, 62))
+    raw = sdk.stage_notation_melody(9, phrase_notes, allow_chords=True,
+        lower_voice=[sdk.CoreNotePlacement("bass", 7200, 7680, 48)]).copy_bytes()
+    phrase = sdk.stage_notation_multi_measure_rests(raw, [(4, 9)]).copy_bytes()
+    keys = dict(mapping, d="d2")
+
+    def paste(data, left=0, right=4800, tick=8880, names=keys):
+        return stage_phrase_copy(data, read(data), voice_id="voice", source_start_tick=left,
+                                 source_end_tick_exclusive=right, start_tick=tick, new_ids=names)
+
+    pair_copy = paste(phrase)
+    copied_doc = json.loads(pair_copy.after)
+    assert copied_doc["tracks"][1] == json.loads(phrase)["tracks"][1]
+    attacks = copied_doc["tracks"][0]["clips"][0]["notes"]
+    assert attacks[:4] == json.loads(phrase)["tracks"][0]["clips"][0]["notes"]
+    assert attacks[4:] == [dict(id=k, start=t, duration=480, pitch=p) for k, t, p in
+        zip(keys.values(), (9360, 9360, 9360, 12720), (60, 64, 67, 62))]
+    assert {(s["start"]["eventId"], s["end"]["eventId"]) for s in copied_doc["notation"]["spans"]
+            if s["kind"] == "tie"} == {(f"event:{k}:0", f"event:{k}:1") for k in keys.values()}
+    assert sdk.read_notation_multi_measure_rests(pair_copy.after) == ((7, 9),)
+    assert pair_copy.undo(pair_copy.after) == phrase and pair_copy.redo(phrase) == pair_copy.after
+    # A silent gap between copied attacks must stay grouped if at least two bars remain.
+    sparse = sdk.stage_notation_melody(12, [sdk.CoreNotePlacement("a", 0, 480, 64),
+        sdk.CoreNotePlacement("b", 5760, 6240, 65)]).copy_bytes()
+    sparse = sdk.stage_notation_multi_measure_rests(sparse, [(4, 12)]).copy_bytes()
+    spaced = paste(sparse, 0, 6240, 11520, {"a": "aa", "b": "bb"})
+    assert sdk.read_notation_multi_measure_rests(spaced.after) == ((4, 6), (7, 9), (10, 12))
+    assert spaced.undo(spaced.after) == sparse
+    rejected("NOTE_OVERLAP", lambda: paste(phrase, tick=1920))
+    rejected("STALE_SOURCE", lambda: stage_phrase_copy(phrase, read(raw), voice_id="voice",
+             source_start_tick=0, source_end_tick_exclusive=4800, start_tick=8880, new_ids=keys))
+    rejected("PARTIAL_NOTE", lambda: paste(phrase, left=720))
+    rejected("PARTIAL_NOTE", lambda: paste(phrase, right=4080))
+    rejected("EMPTY_SELECTION", lambda: paste(phrase, left=960, right=3840))
+    rejected("NOTE_OVERLAP", lambda: paste(phrase, tick=0))
+    rejected("INCOMPLETE_ID_MAP", lambda: paste(phrase, names=mapping))
+    rejected("DUPLICATE_NOTE_ID", lambda: paste(phrase, names=dict(keys, d="bass")))
+    rejected("INVALID_TICKS", lambda: paste(phrase, tick=12481))
+    rejected("PLAYBACK_BOUNDARY", lambda: paste(repeated.after, 480, 960, 7200, {"inserted": "echo"}))
+    print("Phrase copy: relative timing, fresh IDs, independent ties, silent gaps and exact undo passed.")
     print("Copy: original retained, fresh IDs, tied triad, marks, staff, repeat visits and undo passed.")
     print("Move: tied triad, lower voice, repeat visits, rest boundaries, exact regroup and undo passed.")
     print("Revoice: pitch boundaries, crossings, swaps, stable ties, marks, repeated attacks and undo passed.")
