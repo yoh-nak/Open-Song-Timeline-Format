@@ -3,7 +3,7 @@ import base64
 import json
 from pathlib import Path
 import sys
-import zipfile
+import struct
 
 from check_parallel_vowels import rms,samples
 from parallel_vowels import capabilities
@@ -15,13 +15,13 @@ def levels(x,end):
     return [round(20*log10(rms(x[k:k+576])/32768),3) for k in range(end-2880,end+576,576)]
 
 
-def probe(job,brief):
+def probe(job,brief,*,rapid=False,midi=59,gates=(60,72,84,95,96,160)):
     for name in ("extended","compact"):
-        caps=capabilities(name,brief)
-        for ms in (60,72,84,95,96,160):
+        caps=capabilities(name,brief,rapid=rapid)
+        for ms in gates:
             for pair in ("ai","ia","ei","ie","ou","uo","ae","io"):
                 n=ms*48
-                notes=[dict(v,midi=59,startFrame=i*n,endFrame=(i+1)*n) for i,v in enumerate(job["notes"][:2])]
+                notes=[dict(v,midi=midi,startFrame=i*n,endFrame=(i+1)*n) for i,v in enumerate(job["notes"][:2])]
                 phones=[dict(p,symbol=pair[i],startFrame=i*n,endFrame=(i+1)*n) for i,p in enumerate(job["phonemes"][:2])]
                 j=dict(job,protocol=caps["protocol"],operation="render",capabilities=caps,unsupported=[],
                        pcm=dict(job["pcm"],startFrame=0,frameCount=2*n),notes=notes,phonemes=phones,pitchCurves=[])
@@ -34,14 +34,14 @@ def reversal(x):
     return (sum(abs(a-b) for a,b in zip(x,x[1:]))-abs(x[0]-x[-1]))/2
 
 
-def check(root):
+def check(root,*,rapid=False):
     from ostf_sdk._offline_singing import _requests
     from ostf_sdk._singing_mapping import _map_phones,_read_map
     from ostf_sdk._singing_transport import _prepare
     from make_transfer import _fixture_ppq,encode
     from negotiate import exchange
     from reuse import render as receive
-    import wave,struct
+    import wave
 
     here=Path(__file__).resolve().parent
     root.mkdir()
@@ -53,25 +53,32 @@ def check(root):
     (root/"short.ostf").write_bytes(source)
     jobs=_requests(source)
     job,=[j for j in jobs if j["voice"]["id"]=="voice.lower"]
-    baseline=dict(probe(job,False))
-    graded=dict(probe(job,True))
-    assert len(graded)==len(baseline)==96
-    for ms in (60,72,84,95,96,160):
-        keys=[k for k in baseline if k[1]==ms]
-        a,b=[[reversal(rows[k][0]) for k in keys] for rows in (baseline,graded)]
-        print(ms,round(sum(a)/16,3),round(sum(b)/16,3),round(max(b),3),flush=True)
-        if ms>=96:
-            assert all(baseline[k][1]==graded[k][1] for k in keys)
-        else:
-            assert sum(b)<sum(a) and max(b)<max(a)
+    if rapid:
+        rapid(job)
+    else:
+        baseline=dict(probe(job,False))
+        graded=dict(probe(job,True))
+        assert len(graded)==len(baseline)==96
+        for ms in (60,72,84,95,96,160):
+            keys=[k for k in baseline if k[1]==ms]
+            a,b=[[reversal(rows[k][0]) for k in keys] for rows in (baseline,graded)]
+            print(ms,round(sum(a)/16,3),round(sum(b)/16,3),round(max(b),3),flush=True)
+            if ms>=96:
+                assert all(baseline[k][1]==graded[k][1] for k in keys)
+            else:
+                assert sum(b)<sum(a) and max(b)<max(a)
     score["tracks"][1]["clips"][0]["notes"][2]["pitch"]+=1
     edited=_requests(encode(score))
     policy=json.loads((here/"compact.json").read_bytes())
     rows=policy["engines"].pop("formants-compact/1")
-    policy["engines"]={f"formants-compact-parallel{suffix}/1":rows for suffix in ("","-brief")}
+    modes=("brief","rapid") if rapid else ("original","brief")
+    policy["engines"]={"formants-compact-parallel"+("-"+m if m!="original" else "")+"/1":rows for m in modes}
     (root/"map.json").write_bytes(encode(policy))
     rules=_read_map(encode(policy))
-    for label,flags in (("original",[]),("brief",["--brief"])):
+    phases={}
+    pickups={}
+    for label in modes:
+        flags=[] if label=="original" else ["--"+label]
         voices=[]
         for j in jobs:
             key=j["voice"]["id"]
@@ -83,6 +90,15 @@ def check(root):
             prepared=prepare(j)
             _,reply,raw=receive(cmd,prepared,None,exchange)
             voices.append(samples(raw))
+            if rapid:
+                phase=[(p["frame"],struct.unpack_from("<d",base64.b64decode(p["state"]))[0])
+                       for p in reply["checkpoints"]]
+                assert phases.setdefault(key,phase)==phase
+                if key=="voice.lead":
+                    phone=j["phonemes"][0]
+                    assert phone["symbol"]=="s"
+                    pickup=raw[:2*(phone["endFrame"]-j["pcm"]["startFrame"])]
+                    assert any(pickup) and pickups.setdefault(key,pickup)==pickup
             if key=="voice.lower":
                 changed=prepare(next(v for v in edited if v["voice"]["id"]==key))
                 _,part,updated=receive(cmd,changed,(prepared,raw,reply["checkpoints"]),exchange)
@@ -97,7 +113,7 @@ def check(root):
         with wave.open(str(root/(label+".wav")),"wb") as out:
             out.setparams((1,2,48000,0,"NONE","NONE"))
             out.writeframes(struct.pack(f"<{len(output)}h",*output))
-    assert (root/"original.wav").read_bytes()!=(root/"brief.wav").read_bytes()
+    assert (root/(modes[0]+".wav")).read_bytes()!=(root/(modes[1]+".wav")).read_bytes()
 
 
 if __name__=="__main__":

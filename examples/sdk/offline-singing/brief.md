@@ -29,11 +29,15 @@ original.wav / brief.wav · 16770 frames · RMS 2047.996 / 2048.002
 
 ## ja
 
+[速いフレーズ](rapid.md#ja)
+
 [母音の並列処理](parallel.md#ja)に --brief を付けると、短い母音で混合の割合と長さを段階的に変えます。既定の処理は同じです。再開状態は別管理とし、compact は生成した置換表を確認して指定します。
 
 表は内部の合成処理を直接測った値です。境界の48ミリ秒前から12ミリ秒後までを12ミリ秒ずつ区切り、実効値のdB変化のうち全体の増減と逆向きに動いた量を合計しました。別途、2声のスコアを外部プロセスで合成し、両方式で下声の編集後に7200フレーム目から再開して全体合成とPCMが一致しました。60ミリ秒では揺れが残ります。聴感、言語別の明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[Fast phrases](rapid.md#en)
 
 Add --brief to the [parallel filters](parallel.md#en) to grade the blend amount and duration on short vowels. Defaults are unchanged. Keep resume states separate and review the generated mapping for compact.
 
@@ -41,11 +45,15 @@ The table probes DSP directly. Sum the dB movement opposite to the net change ac
 
 ## es
 
+[Frases rápidas](rapid.md#es)
+
 Añada --brief a los [filtros paralelos](parallel.md#es) para graduar la mezcla y su duración en vocales cortas. El modo predeterminado se conserva. Separe los estados de reanudación y revise el mapa generado para compact.
 
 La tabla mide el DSP directamente. Se suman los cambios en dB opuestos a la variación neta en cinco ventanas RMS de 12 ms entre −48 y +12 ms. En otra prueba de dos voces por proceso externo, ambos modos retomaron la edición inferior en el fotograma 7200 y coincidieron con el PCM completo. Quedan inversiones a 60 ms. Sin evaluar escucha, inteligibilidad por idioma, DAW ni tiempo real.
 
 ## zh
+
+[快速乐句](rapid.md#zh)
 
 为[并行滤波器](parallel.md#zh)添加 --brief，按短元音长度渐变混合量和持续时间。默认处理不变。恢复状态需分开管理，使用 compact 前请核对生成的映射表。
 
