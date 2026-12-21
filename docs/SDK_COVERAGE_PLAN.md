@@ -1,4 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 - b70b074f0 - [Audio Editing direction and pitch evidence](../tools/audio_editing.md) - 44 and 12 observations checked on four vocals, 12 exact baseline replays. Host source review only. Keep pitch first. Time and note rendering remain planned.
 2026-12-21 - c93f49f69 - [Optional C99 pitch smoothing](../tools/pitch_edge_study.md#smooth-native) - Windows x64 Node 24.22.3, 156/156 WAV hashes matched Python, four changed. External study only. Listening and real DAW checks pending.
 2026-12-21 · a890d663c · [C++ offline duet](../examples/sdk/offline-singing/hybrid-duet.md#en) Windows x64, CPython 3.12.14, 13 cases passed. Per-voice exact regeneration or verified stored playback. No SDK ABI change.
 

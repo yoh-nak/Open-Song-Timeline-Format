@@ -1,4 +1,11 @@
 {
+  "audioEditingDirection": {
+    "branch": "develop",
+    "verifiedSource": "b70b074f090ed5783a5d07c684478ad9d9a4040e",
+    "scope": "tools/audio_editing.md, tools/test_pitch_shared_analysis.py. Internal direction and checks only, pitch first. No ABI or distribution change.",
+    "verified": "Windows x64 Python 3.12.14, four vocal takes, 44 pitch windows and 12 general observations matched their own measurement settings. 12 exact baseline WAVs and 12 stale refusals. Host warp and note paths inspected only.",
+    "next": "Listen to the four boundary comparisons. Verify trim, tempo and loop frame mapping on independent fixtures before warp integration."
+  },
   "pitchNativeSmooth": {
     "branch": "develop",
     "verifiedSource": "c93f49f6990164f918ff268a1805d1920ceb981e",

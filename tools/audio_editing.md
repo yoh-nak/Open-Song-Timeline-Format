@@ -1,0 +1,91 @@
+# Audio Editing · 2026-12-21
+
+[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted reading aids
+
+Internal engineering direction. Public preview baseline [Portable DSP 2026.12.20-rc.8](../docs/releases/receipts/portable-dsp-v2026.12.20-rc.8.json). No new format, SDK API, ABI or release.
+
+| Scope | SDK status | Evidence |
+|---|---|---|
+| Audio Model edit plan validation | Implemented | [TypeScript and Python API](../examples/sdk/ostfp-audio-model.md) · [TypeScript](../sdk/typescript/src/package.ts) · [Python](../sdk/python/src/ostf_sdk/_package.py) |
+| Offline mono pitch signal processing | Implemented in published Preview | [C++17](../sdk/portable-dsp/include/portable_dsp/offline_pitch.hpp) · [C ABI 1](../sdk/portable-dsp/include/portable_dsp/c_api.h) · [limits](../sdk/portable-dsp/README.md#pitch-c-abi) |
+| F0, onset, tempo, loudness observations | Preview | [Audio Analysis](../examples/sdk/audio-analysis/analysis.py) · [PCM measurements](../sdk/portable-dsp/examples/c-api/portable_dsp_analysis.py) |
+| Analysis, editable cent curve, render receipt | Preview | [Session](../sdk/portable-dsp/README.md#pitch-session-v1) · [external smoothing trial](pitch_edge_study.md#smooth-native) |
+| Note candidates → score ticks | Preview | [Alignment](../examples/sdk/preview-audio-note-alignment.py) |
+| Portable time map, independent note edits, combined pitch/time rendering | Planned | Design below |
+| Shared warp renderer, per-note PCM relocation, real-time combined processor, formant and independent vibrato controls, polyphonic separation/editing | Not Implemented in reviewed SDK path | No capability advertised |
+
+<a id="ja"></a>
+## 日本語
+
+Implemented は記載した操作に限定します。Preview は公開プレビューまたは試験用の例、Planned は設計目標、Not Implemented は対象経路で利用できない機能です。
+
+1. **Pitchを優先**。単音PCM16のオフライン処理を継続。原音と試聴用バッファを分け、適用直前に原音を再照合します。無声音と未検出部分を保持し、申告された複数音は拒否します。実歌唱の移調、ビブラート、子音、クリップ端の実測と試聴、別ホストでの再現を先に確認します。自動補正、フォルマント、ビブラートの独立制御は段階的に評価します。
+2. **Analysisを共有**。元WAVのSHA-256、サンプルレート、総フレーム数、チャンネル、元の半開区間を固定。解析器、窓、探索帯域が一致したときだけ測定値を再利用します。観測と編集意図を分け、解析の変更で古いカーブを失効させます。
+3. **Timeを独立に表現**。既存の time-warp は元フレームと出力オフセットの単調な対応、両端、preserve / follow-rate を検査します。まずトリム、ループ、テンポ変更、長さと丸めを含む相互変換を検証します。伸縮、マーカー、トランジェント、テンポ同期、量子化、位置と長さの調整はこの対応を利用する計画です。
+4. **Noteを編集対象にする**。音符候補に安定したID、元区間、信頼度を持たせ、採用後の位置・境界・長さ・音程を別に保存します。移動・伸縮・並べ替え・量子化・MIDI連携で元の観測を上書きしません。分離できない重なりは処理対象から除外します。
+5. **レンダーを共通化**。履歴には元音声、解析、編集版、処理順、エンジンの識別情報を記録。Pitch単独、Time単独、併用で入出力長、遅延、末尾、区間外の扱いを区別します。まずオフラインで検証し、リアルタイム処理には別の対応宣言と資源上限を設けます。既存ABIの意味は維持します。
+
+<a id="en"></a>
+## English
+
+Implemented applies only to the named operation. Preview identifies a published preview or reference experiment. Planned is design intent. Not Implemented means unavailable in the reviewed SDK path.
+
+1. Continue offline mono pitch first. Preview separately and recheck original bytes before apply. Keep unvoiced and undetected spans dry. Reject declared polyphony. Measure and audition transposition, vibrato, consonants and clip edges before adding correction or expression controls.
+2. Bind observations to the WAV digest, rate, length, channel and original half-open frames. Reuse only matching engine, window and frequency settings. Invalidate stale curves.
+3. Validate a reversible mapping from original frames to output offsets before adding stretch, trim, marker edits, transients, sync and quantization. Include loops, tempo changes, duration and rounding. Existing time-warp validation checks increasing anchors, endpoints and preserve / follow-rate.
+4. Keep identified note candidates, confidence and source ranges separate from accepted moves, boundaries, lengths, pitches, reordering and MIDI projection. Exclude unresolved overlaps.
+5. Retain source, analysis, edit revision, order and engine in history. Specify lengths, delay, tail and exterior for pitch, time and combined renders separately. Qualify offline first. Require separate real-time capabilities and resource budgets. Keep existing ABI semantics.
+
+<a id="es"></a>
+## Español
+
+Implemented se limita a la operación indicada. Preview señala una versión preliminar o un ejemplo. Planned indica un objetivo. Not Implemented indica ausencia en la ruta revisada.
+
+Primero se mantiene la edición monofónica sin conexión. Separar la escucha previa de la aplicación y volver a verificar el original. Conservar los tramos sordos o sin detección y rechazar la polifonía declarada. Medir y escuchar transposición, vibrato, consonantes y bordes. Reutilizar observaciones solo con la misma fuente, canal, reloj, motor, ventana y banda. Invalidar curvas obsoletas.
+
+Verificar el mapa de fotogramas originales a desplazamientos de salida, con extremos, bucles, tempo y redondeo, antes de añadir estiramiento, recorte, marcadores, transitorios, sincronización y cuantización. Separar los candidatos con identidad y confianza de los cambios aceptados de posición, límites, duración, afinación, orden y proyección MIDI. Excluir solapamientos sin resolver. Conservar fuente, análisis, revisión, orden y motor. Especificar longitud, latencia, cola y exterior por modo. Validar el tiempo real aparte sin cambiar la ABI vigente.
+
+<a id="zh"></a>
+## 简体中文
+
+Implemented 仅指列出的操作。Preview 表示预览版或参考实验。Planned 表示设计目标。Not Implemented 表示所查 SDK 路径尚未实现。
+
+优先继续单音离线编辑。分开预览和应用，应用前核对原文件。保留清音和未检测区间，拒绝已声明的复音。先测量和试听移调、颤音、辅音及片段边界。仅在音源、通道、时钟、引擎、分析窗和频带一致时复用结果，拒绝过期曲线。
+
+先验证原始帧到输出偏移的映射、端点、循环、速度和取整，再扩展伸缩、裁剪、标记、瞬态、同步与量化。将候选音符的标识、置信度与确认后的位置、边界、长度、音高、重排和 MIDI 投影分开保存。排除未分离的重叠。历史记录保留音源、分析、修订、处理顺序与引擎。分模式规定长度、延迟、尾音和区间外行为。实时处理单独验证，保持现有 ABI 语义。
+
+<a id="measure"></a>
+## Shared measurements · 共通測定 · Medición compartida · 共用测量
+
+[Reproducible test](test_pitch_shared_analysis.py) · [Prepare takes and offsets](pitch_edge_study.md#offsets)
+
+```sh
+python -B tools/test_pitch_shared_analysis.py takes offsets
+```
+
+Windows x64 · Python 3.12.14 · 4 VocalSet sustains · mono PCM16 · 44.1 kHz · [start, end)
+
+| Path | Window / hop in frames | Hz | Matched |
+|---|---:|---:|---:|
+| pitch-analysis-v1 | 2208 / 552 + final full window | 80–1000 | 44/44 |
+| Audio Analysis pitch observations | 2048 / 2048 | 100–900 | 12/12 |
+
+- JA　各条件で共通測定器から再計算。素材ごとに同じ解析を3カーブで再利用し、平滑化前のWAV全12件が一致。解析バイト変更時は全12件拒否。試聴・実DAW未確認。
+- EN　Compared each grid with the shared estimator under its own settings. Three curves per analysis reproduced 12 baseline WAVs. All 12 stale bindings failed. No listening or DAW test.
+- ES　Cada rejilla se comparó con el estimador común bajo sus propios ajustes. Tres curvas por análisis reprodujeron 12 WAV de referencia. Se rechazaron 12 vínculos obsoletos. Sin escucha ni DAW.
+- ZH　按各自参数与共用测量器核对。每份分析复用三条曲线，12 个基准 WAV 一致，12 个过期绑定均被拒绝。未试听或验证实际 DAW。
+
+## Internal host review · 実装調査 · Revisión interna · 内部调查
+
+OSTF Studio · working files inspected with HEAD `dfbdc10371b69e285a838a2dccc10463da5b5d59` · source inspection only. No product-specific SDK adapter or acceptance requirement.
+
+| Host source | Observed behavior | Integration risk |
+|---|---|---|
+| `src/core/ClipTiming.h`, `src/ui/OstfpPreview.cpp` | Normalized position/source pairs, cycle ticks, phase, pitch-preserving or rate-based playback. Region fit uses followRate. | Edit-plan follow-rate uses different spelling and scope. Resolve trim, tempo and each loop pass before converting to integer frames. Refuse collapsed anchors. |
+| `src/ui/AudioRegionPlayback.h`, `src/core/AudioPitchWarp.cpp` | Float buffers, integer semitone edits on trimmed source before warp, up to 5 ms fade. Signalsmith Stretch maps destination offsets back to source frames, compensates lookahead and pads the end. | Different sample type, ±24 semitone host range versus ±600 cents in the SDK preview, different boundary rules. No direct call to the SDK pitch renderer found here. |
+| `src/ui/AudioPitchAnalysis.h`, `src/ui/AudioClipEditor.h`, `src/core/AudioNoteTiming.h`, `src/ui/AudioNoteEditing.cpp` | Pitch guide groups observations, note boundaries drive local warps, clip commands operate on regions. | A region or detected guide alone cannot identify an isolated, independently movable voice. Preserve stable source references and explicit acceptance. |
+
+- JA　Studioの既存機能を維持し、まず元位置と出力位置を往復できる独立素材で検証します。既存の再生音との一致、SDK経由の処理、製品間の互換性は未確認です。
+- EN　Keep current behavior while testing source/output coordinate round trips on independent fixtures. No playback equivalence or host interoperability is established.
+- ES　Conservar el comportamiento actual y verificar la ida y vuelta de las posiciones con casos independientes. No se ha demostrado equivalencia sonora ni interoperabilidad.
+- ZH　保留现有行为，先用独立样例验证源位置与输出位置的双向转换。尚未证实声音等价或宿主互操作性。
