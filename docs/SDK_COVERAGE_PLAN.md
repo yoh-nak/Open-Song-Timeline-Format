@@ -192,7 +192,7 @@
 
 [Node pitch rendering](../sdk/portable-dsp/README.md#pitch-node) · Node 24 independently renders pitch-session curves without Python. Existing v1 source-frame diagrams still apply. Windows fixture checks cover 16, 44.1 and 48 kHz. Analysis, listening and native DAW integration remain separate.
 
-[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · 2026.12.21-rc.2 · The Python --refine-harmonics example reduced false guide changes from 16 to 0 in 32 synthetic mixtures. Across four takes by another singer, target error fell in 7 of 8 detuned cases compared with the uncorrected guide.
+[Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.2 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2) · The Python --refine-harmonics example reduced false guide changes from 16 to 0 in 32 synthetic mixtures. Across four takes by another singer, target error fell in 7 of 8 detuned cases compared with the uncorrected guide.
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.1 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1) · The Python example adds --refine-harmonics. Target error fell in all 24 detuned cases across four VocalSet vowels. Backing leakage increased by up to 2.49 dB.
 

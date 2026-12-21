@@ -978,13 +978,15 @@
   "competingGuideRefinement": {
     "version": "2026.12.21-rc.2",
     "branch": "develop",
-    "state": "verified-awaiting-owner-approval",
+    "state": "published-prerelease",
+    "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2",
+    "publicChecks": "Anonymous ZIP, clean installed C host, 48 singing cases and 32 synthetic mixtures reproduced. Six false corrections in 16 additional 80 to 150 ms probes.",
     "verifiedCommit": "16089fd2b9fa22d575475240dd7e526d7c739731",
     "receipt": "docs/releases/receipts/source-separation-v2026.12.21-rc.2.json",
     "scope": "Optional partial-consensus/2 Python example. No C ABI or default change. Windows x64, Python 3.12.14.",
     "evidence": "sdk/source-separation/tests/competing.json",
     "checks": "False changes fell from 16 to 0 across 32 synthetic cases. All 36 VocalSet rows unchanged. Other singer, four takes, 7 of 8 detuned cases improved vs uncorrected. Backing leakage rose up to 0.54 dB.",
-    "next": "Test unresolved harmonics and shorter notes. No DAW or other OS tested."
+    "next": "Reduce short-note ambiguity and recheck correct detuning. No DAW or other OS tested."
   },
   "partialGuideRefinement": {
     "version": "2026.12.21-rc.1",

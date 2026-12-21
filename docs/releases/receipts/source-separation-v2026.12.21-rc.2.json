@@ -30,7 +30,7 @@
     "python tests/check_quality.py LIBRARY"
   ],
   "limits": "Short or unresolved competitors can still bias the decision. Four additional recordings are takes from one singer. No continuous pitch tracking, instrument identification, DAW, listening panel, Linux, macOS or static build qualification for this candidate.",
-  "status": "verified-awaiting-owner-approval",
+  "status": "published-prerelease",
   "checks": [
     "Two identical archives. Verified 42 entries, 41 member hashes, SOURCE.json, installed FEATURES.tsv and four localized module guides.",
     "Clean shared build and installed C host passed. HPSS 2880037 stereo frames over 44 blocks, peak error 2.98023224e-8. Guided 96017 frames over three partitions, peak error 1.49011612e-8. CLI, rollback, HPSS quality, pitch, refinement, decay and nearby reports passed.",
@@ -49,5 +49,75 @@
     ]
   },
   "reclaimedBytes": 1348925,
-  "cleanup": "artifacts/partials-rc2/verified/{lib,client}: 59 files, 1348925 logical bytes to zero. Archives, sources, install and results retained. Free space after cleanup 46956544 bytes."
+  "cleanup": "artifacts/partials-rc2/verified/{lib,client}: 59 files, 1348925 logical bytes to zero. Archives, sources, install and results retained. Free space after cleanup 46956544 bytes.",
+  "publicVerification": {
+    "releaseId": 490556523,
+    "assetId": 913282149,
+    "publishedAt": "2026-12-21T00:50:24Z",
+    "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/source-separation-v2026.12.21-rc.2/source-separation-2026.12.21-rc.2-16089fd2b9fa.zip",
+    "freeOutputBytes": 50331648,
+    "freeTempBytes": 49864704,
+    "estimatedBytes": 16777216,
+    "checks": [
+      "Tag resolved to sourceCommit. Anonymous download into an empty directory matched byteLength and sha256. All 42 entries verified including SOURCE.json and 41 hashes.",
+      "Clean shared Release build and install from public ZIP matched FEATURES.tsv. Library and independent C host passed CTest. HPSS 2880037 stereo frames over 44 blocks, peak error 2.98023224e-8. Guided 96017 frames over three partitions, peak error 1.49011612e-8. Aligned WAVs, rollback, HPSS quality and pitch, refinement, decay and nearby measurements passed.",
+      "Stereo CLI, 36 VocalSet cases, 12 cases on four other takes and all 32 competing mixtures reproduced. The waveform probe matched on the public DLL, including mean competitor leakage of -12.00 dB for the 16 corrected cases."
+    ],
+    "shortNoteProbe": {
+      "recipe": "Use the check_competing.py mixture with 220 Hz guide, 223.2 Hz competitor, amplitude ratio 2, orders 2 through 5, 48000 Hz mono. Vary clip and span length together. Rows are durations, columns are phases. Exploratory only.",
+      "durationMs": [
+        80,
+        100,
+        120,
+        150,
+        175,
+        200
+      ],
+      "phaseDegrees": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "correctionCents": [
+        [
+          0,
+          0,
+          19.293,
+          0
+        ],
+        [
+          0,
+          0,
+          19.714,
+          0
+        ],
+        [
+          26.909,
+          0,
+          21.946,
+          0
+        ],
+        [
+          0,
+          24.184,
+          0,
+          25.064
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "cleanup": "artifacts/partials-rc2-public/verified/{lib,client} removed after testing. 59 files, 1350073 logical bytes to zero. Free space after cleanup 39821312 bytes. Archive, sources, install and results retained."
+  }
 }
