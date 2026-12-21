@@ -15,7 +15,9 @@
       "check.py"
     ],
     "limits": "Windows x64 CPython 3.12.14. Integer semitones, one part and voice per edit. No DAW or renderer. No publication.",
-    "next": "python tools/release_units.py multi-rests 0.17.0-rc.1"
+    "verifiedCommit": "256a91f04b54f9665c5f4047009884a8aa2561a7",
+    "receipt": "docs/releases/receipts/multi-rests-v0.17.0-rc.1.json",
+    "next": "Await separate approval before publication"
   },
   "portableDspDualAutomation": {
     "branch": "codex/portable-dsp-effects",
