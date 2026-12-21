@@ -25,14 +25,14 @@ def rise(raw,at):
     return max(b-a for a,b in zip(db,db[4:]))
 
 
-def check(folder,label):
+def check(folder,label,nasal="m"):
     j,x,_=previous(folder/"base",0)
     job,y,_=previous(folder/"revised",0)
     origin=j["pcm"]["startFrame"]
     assert j["capabilities"]["range"]==job["capabilities"]["range"]
     assert previous(folder/"base",1)[1]==previous(folder/"revised",1)[1]
     m,v=j["phonemes"][3:]
-    assert m["symbol"]=="m" and m["endFrame"]==v["startFrame"]==j["notes"][2]["startFrame"]
+    assert m["symbol"]==nasal and m["endFrame"]==v["startFrame"]==j["notes"][2]["startFrame"]
     at=v["startFrame"]-origin
     assert x[:2*(at-2160)]==y[:2*(at-2160)]
     before,after=rise(x,at),rise(y,at)
@@ -54,7 +54,7 @@ def check(folder,label):
     assert modes==["full","reused"]
 
 
-def controls(folder,label):
+def controls(folder,label,nasal="m"):
     job,_,_=previous(folder/"base",0)
     a=job["phonemes"][2]["endFrame"]
     for gap,width in [(0,3600),(960,3600),(4800,2400),(4800,3072)]:
@@ -66,7 +66,8 @@ def controls(folder,label):
         part=dict(job,notes=job["notes"][:2]+[move(job["notes"][2])],
                   phonemes=job["phonemes"][:3]+[dict(m,startFrame=a+gap,endFrame=onset),move(v)])
         def audio(enabled):
-            caps=dict(job["capabilities"],restMOpening=enabled)
+            caps=dict(job["capabilities"])
+            caps[{"m":"restMOpening","n":"restNOpening"}[nasal]]=enabled
             return continuous.render(part,caps,continuous.PROFILES[label])["audio"]
         assert audio(False)==audio(True)
     print(label,"connected, dry and short controls passed",flush=True)
