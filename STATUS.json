@@ -1,4 +1,13 @@
 {
+  "singingRoutedDuet": {
+    "branch": "develop",
+    "verifiedSource": "cb2f83e88b6260c9740c7ae6c6eec376fbabbf7e",
+    "scope": "examples/sdk/offline-singing/cross_s.py, paired_mix.py, check_cross_s.py, cross-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. One routed duet, shared reference code, Japanese IPA approximation, Spanish s. Backing resumed at 100800, full match. 12 windows, 4-10 kHz vs stronger stem at mix gain -0.801 to +0.765 dB with local control, -0.022 to +0.503 dB with focused control.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cross-s-example.zip SHA-256 a143097066edcbab70777365df2c2f72c5280135b9d8fa4da31190d694884e1f",
+    "next": "Reverse the voice routes and measure consonant-to-vowel transitions."
+  },
   "singingLocalDeess": {
     "branch": "develop",
     "verifiedSource": "f9619290641195c1d947febf830ed034bd530bf6",
