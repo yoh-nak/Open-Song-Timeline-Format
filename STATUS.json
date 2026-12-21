@@ -1,4 +1,13 @@
 {
+  "singingVowelLevel": {
+    "branch": "develop",
+    "verifiedSource": "b386520d94d19c7e28c9a41ccfb1771df81cfb36",
+    "scope": "examples/sdk/offline-singing/duet_vowel_gain.py, check_duet_vowel_gain.py, duet-vowel-gain.md. Optional reference postprocess only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, 20 vowels. Max within-stem spread 11.031 to 5.515 dB. 208 pitch errors below 0.75 cents. 4 assembled partial stems identical to full after processing.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-duet-vowel-gain-example.zip SHA-256 a6540df99eb773ea5e3951c7e69eb973024707de431203e8e2384ba493af810c",
+    "next": "Check inter-voice masking and preservation of intended dynamic contrasts."
+  },
   "singingSustainPreview": {
     "branch": "develop",
     "verifiedSource": "4222997d5b5c0a9ebc8a1a5c58b07df1caddeaa4",

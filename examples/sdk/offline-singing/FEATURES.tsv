@@ -165,3 +165,4 @@ offline-singing/0.2 rest release	Reference example	parallel_vowels.py CLI, no SD
 offline-singing/0.2 phrase entry	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	48 vowel entries, 48 unchanged /s/ controls, 2 resumes exact	check_phrase_entry.py
 offline-singing/0.2 steady entry	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	384 attacks, 24 groups, 2 resumes exact, compact duet step rose	check_steady_entry.py
 offline-singing/0.2 sustain preview	Reference example	sustain_preview.py CLI, no SDK export	Windows x64	CPython 3.12.14 Node 24.19.0, no DAW	208 pitch probes, 4 partial matches, transfer/2 budget 3000000 bytes	check_sustain_preview.py
+offline-singing/0.2 vowel level	Reference example	duet_vowel_gain.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	20 vowel levels, 208 pitch probes, 4 assembled matches	check_duet_vowel_gain.py
