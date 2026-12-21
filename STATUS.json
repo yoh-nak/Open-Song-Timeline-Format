@@ -1,4 +1,13 @@
 {
+  "singingQuickRecovery": {
+    "branch": "develop",
+    "verifiedSource": "1faccfc919e238a4d9ea79f5e52ad7d157dec0a3",
+    "scope": "examples/sdk/offline-singing/continuous.py --quick-recovery, check_quick_recovery.py, quick-recovery.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Maximum early fall over 8 ms at 100 and 90 BPM, Extended 1.321 to 1.026 and 1.003 to 0.659 dB, Compact 0.981 to 0.684 and 0.912 to 0.758 dB. PCM outside the first 28 ms exact. Oscillator trace identical at 100 BPM. Twelve resumes exact. Both edited stems and mix matched fresh renders. 1536 extra lookahead frames. State v3 unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-quick-recovery-example.zip SHA-256 7f8062a400107afb50f1487cbbcf2dc4ae21f1dba812109408dafe10cf50ef6b",
+    "next": "Review recovery-test/compare.html blind and compare the vowel release into silence."
+  },
   "singingQuickLevel": {
     "branch": "develop",
     "verifiedSource": "d0516306eb726d1c40d0f3879cb67a8a7edda4d3",
