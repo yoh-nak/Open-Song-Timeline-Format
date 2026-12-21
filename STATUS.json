@@ -1,4 +1,13 @@
 {
+  "singingVelocityPitch": {
+    "branch": "develop",
+    "verifiedSource": "23d0e5f186f4bc915b168effcbf389aaa74cd408",
+    "scope": "examples/sdk/offline-singing/intent_si.py, support_si.py, check_intent_si.py, intent-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Host velocity 48 and 64 produced -6 and -4 dB within 0.001 dB outside ramps. Linear -60 to +60 cents, 12 probes up to 2.02 cents error. Full and partial equal. Prior no-velocity files byte-identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-intent-si-example.zip SHA-256 d78bf373182d525ec42d4d90118a32dc18d5203e27645cbc79e5d8924e01276d",
+    "next": "Test velocity-only edits against changed score bindings and reusable dry stems."
+  },
   "singingUpperSupport": {
     "branch": "develop",
     "verifiedSource": "291cfb195e6ce5d6aef86addd262b919f3bea0c6",
