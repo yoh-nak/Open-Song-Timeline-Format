@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSTF ｜ 歌声の編集位置</title>
+<style>
+*{box-sizing:border-box}body{margin:4vh auto;padding:0 16px;max-width:790px;background:#f0f4f0;color:#163c38;font:16px/1.65 system-ui}
+header{font-weight:700;letter-spacing:.14em;font-size:13px}h1{font-size:clamp(24px,5vw,32px);margin:5px 0}
+main{background:white;border:1px solid #d6e1d9;border-radius:18px;padding:clamp(14px,4vw,28px)}
+button,select{border:1px solid #699089;border-radius:10px;font:inherit;padding:9px;color:inherit;background:white;min-width:0}
+button{cursor:pointer;flex:1;white-space:nowrap}button[aria-pressed=true]{background:#05655c;color:white}
+nav,.cards{display:flex;flex-wrap:wrap;gap:10px}select{display:block;width:100%;margin:6px 0}
+canvas{width:100%;height:120px;display:block;background:#f2f7f4;border-radius:10px;margin:10px 0}
+small{color:#496762;overflow-wrap:anywhere}section{flex:1 1 260px;border:1px solid #d4ded7;padding:14px;border-radius:12px}
+h2{font-size:17px;margin:0}strong{font-size:23px;display:block;font-variant-numeric:tabular-nums}
+#status{min-height:2em;margin-top:6px}input{accent-color:#086458;vertical-align:middle}
+</style>
+<header>OSTF　/　PITCH　＋200 cent</header>
+<h1>編集位置で継ぎ目はどう変わる？</h1>
+<p>同じ歌声の同じ部分を再生します。編集する区間を少し動かし、現行版と試作版の音を比べてください。まずは基準位置と、開始を1フレーム早めた位置をお試しください。</p>
+<main>
+<label>編集位置の移動量（フレーム）<select id="move"></select></label>
+<small id="frames"></small>
+<canvas aria-label="原音の波形。緑の帯が移調区間です。"></canvas>
+<small>緑の帯が移調区間です。1フレームは約0.023 ms、220フレームは約5 msです。</small>
+<p><label>音量　<input type="range" min="0" max="100" value="25"></label></p>
+<nav><button id="original">原音</button><button id="base">現行版</button><button id="trial">試作版</button><button id="stop">停止</button></nav>
+<div id="status" role="status"></div>
+<div class="cards"></div>
+<p id="note"></p>
+<small>値は各端から内側10 msで隣り合うサンプルの最大差です。小さいほどクリックが聞こえにくいとは限りません。試作版では25 ms内の最大差と10 msの音量変化も確認します。</small>
+</main>
+<details><summary>音源とライセンス</summary><small>@CREDITS@</small></details>
+<script>
+const state = @STATE@;
+const q = s => document.querySelector(s), menu = q('#move');
+const signed = n => n > 0 ? '+' + n : String(n);
+const source = atob(state.clips[state.original]);
+const samples = new DataView(Uint8Array.from(source, c => c.charCodeAt(0)).buffer);
+let active = null;
+function stop(){
+  if(active) active.pause();
+  active = null;
+  q('#status').textContent = '';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed','false'));
+}
+function play(kind){
+  stop();
+  const view = state.views[menu.selectedIndex];
+  const key = kind === 'original' ? state.original : view[kind];
+  const audio = new Audio('data:audio/wav;base64,' + state.clips[key]);
+  active = audio;
+  audio.volume = q('input').value/100;
+  q('#'+kind).setAttribute('aria-pressed','true');
+  q('#status').textContent = q('#'+kind).textContent + ' を再生中';
+  audio.onended = () => { if(active === audio) stop(); };
+  audio.play().catch(()=>{if(active === audio){ stop(); q('#status').textContent='再生できません。'; }});
+}
+function draw(view){
+  const canvas = q('canvas'), w = canvas.width = Math.round(canvas.clientWidth * devicePixelRatio);
+  const h = canvas.height = Math.round(120 * devicePixelRatio);
+  const c = canvas.getContext('2d'), size = state.stop - state.start;
+  c.fillStyle='#badecf';
+  c.fillRect(w*(view.start-state.start)/size,0,w*(view.end-view.start)/size,h);
+  c.fillStyle='#176258';
+  for(let i=0;i<w;i++){
+    let low=0, high=0;
+    for(let j=Math.floor(i*size/w);j<Math.floor((i+1)*size/w);j++){
+      const v=samples.getInt16(44+2*j,true);
+      low=Math.min(low,v); high=Math.max(high,v);
+    }
+    c.fillRect(i,h/2-high*h/65536,1,Math.max(1,(high-low)*h/65536));
+  }
+}
+function show(){
+  stop();
+  const view = state.views[menu.selectedIndex];
+  q('#frames').textContent = '原音フレーム ['+view.start+', '+view.end+')　'+(view.end-view.start)+' フレーム';
+  draw(view);
+  q('.cards').replaceChildren();
+  view.edges.forEach((e,i)=>{
+    const box=document.createElement('section');
+    const why={peak:'調整しても最小 '+e.lowestPeak+' で原音を超過',guard:'25 ms内の最大差が増加',level:'必要な音量変化が最小 '+e.minAbsDb+' dB（上限0.25 dB）',silence:'比較できる音量が不足'};
+    const reason={within:'原音の最大差以内',retained:'現行版を維持。'+why[e.reason],adjusted:'原音の混合率 '+e.steps16+'/16'};
+    box.innerHTML='<h2>'+(i?'終了端':'開始端')+'　現行版 → 試作版</h2><strong>'+e.peak10[1]+' → '+e.peak10[2]+'</strong>原音 '+e.peak10[0]+'　'+reason[e.state]+'<br><small>音量変化 '+signed(e.deltaDb)+' dB</small>';
+    q('.cards').append(box);
+  });
+  q('#note').textContent = view.base===view.trial ? 'この位置では現行版と試作版の音声が一致します。' : 'この位置では境界の音声が変わります。';
+}
+state.views.forEach((v,i)=>menu.add(new Option(i?'開始 '+signed(v.offset[0])+'　終了 '+signed(v.offset[1]):'基準位置（移動なし）',i)));
+menu.onchange=show;
+for(const kind of ['original','base','trial']) q('#'+kind).onclick=()=>play(kind);
+q('#stop').onclick=stop;
+q('input').oninput=()=>{if(active)active.volume=q('input').value/100;};
+window.onresize=()=>draw(state.views[menu.selectedIndex]);
+show();
+</script></html>

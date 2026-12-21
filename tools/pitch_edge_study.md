@@ -137,3 +137,52 @@ node tools/test_pitch_edge_listen.cjs listen/listen.html
 - EN　Fade only the outer 220 frames of each 300 ms excerpt. Play twice with 200 ms silence. Shuffle the six pairs per build. `preferences` counts each join separately. `identicalPairs` reports controls separately. Matching a report to the recording, edit and presentation order cannot prove attendance or superiority. The last Node command emits synthetic answers only.
 - ES　Fundidos en los 220 fotogramas extremos de cada fragmento de 300 ms. Dos repeticiones con 200 ms de silencio. Se barajan seis pares por página. `preferences` cuenta cada unión y `identicalPairs` muestra los controles aparte. La verificación no certifica escucha ni superioridad. El último comando genera respuestas ficticias.
 - ZH　每段 300 毫秒，仅在首尾 220 帧淡入淡出。播放两次，中间静音 200 毫秒。每次生成时打乱六组顺序。`preferences` 分别统计两端，`identicalPairs` 单独列出相同音频组。核对结果不能证明实际试听或优劣。最后一条 Node 命令仅生成模拟回答。
+
+<a id="offsets"></a>
+
+## pitch-edge-offsets/1 · 44.1 kHz · PCM16
+
+[Python](pitch_edge_offsets.py) · [Replay tests](test_pitch_edge_offsets.py) · [Player](pitch_offset_preview.py) · [HTML](pitch_offset_preview.html) · [Clip tests](test_pitch_offset_preview.py)
+
+- JA　上記の4録音で開始端、終了端、両端をそれぞれ前後1または220フレーム動かし、基準を含む13配置を毎回原音から解析します。区間は開始を含み、終了を含みません。単一有声区間以外は記録を出力しません。各配置で±200セントと、開始−100・中間＋100・終了0セントのカーブを検証します。下の例では同じ原音フレーム範囲で f2 の上げ方向を比較できます。音量を下げてから再生してください。位置を変えると解析窓や位相も変わるため、開始だけの変更でも終了端の処理が変わり得ます。
+- EN　For each of four pinned takes, move the start, end or both by ±1 or ±220 frames. Reanalyze all 13 placements including the reference from the original. Each half-open selection must be fully voiced. Test ±200 cents and the −100 → +100 → 0 ramp. The local HTML player holds the listening window fixed for f2 up. Start at low volume. Moving just the start can also affect the end because analysis windows and phase depend on placement.
+- ES　En cada una de las cuatro tomas, mueva el inicio, el final o ambos en ±1 o ±220 fotogramas. Se analizan desde el original 13 posiciones incluida la referencia. Cada intervalo con final excluido debe ser sonoro en su totalidad. Se prueban ±200 cents y la curva −100 → +100 → 0. La página local compara f2 ascendente con la misma ventana de escucha. Empiece a volumen bajo. Cambiar el inicio puede alterar el final por la fase y las ventanas de análisis.
+- ZH　对四份指定录音分别移动起点、终点或两端，偏移 ±1 或 ±220 帧。包含基准位置在内共 13 种位置，每次从原音重新分析。左闭右开区间必须全程有声。测试 ±200 音分和 −100 → +100 → 0 曲线。页面在固定试听窗口内比较 f2 升调，请先调低音量。移动起点会影响分析窗和相位，因此也可能改变终点处理。
+
+```sh
+python -B tools/pitch_edge_offsets.py takes offsets
+python -B tools/test_pitch_edge_offsets.py takes offsets --node node --native edge-bin/pitch_worker.exe edge-bin/pitch_edge_worker.exe
+python -B tools/pitch_offset_preview.py takes offsets positions.html
+python -B tools/test_pitch_offset_preview.py takes offsets
+```
+
+| Take | Ranges | Edits | Changed edits | Within | Adjusted | Retained |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| f1 | 13 | 39 | 0 | 78 | 0 | 0 |
+| f2 | 13 | 39 | 9 | 60 | 14 | 4 |
+| m1 | 13 | 39 | 0 | 78 | 0 | 0 |
+| m2 | 13 | 39 | 0 | 78 | 0 | 0 |
+| Total | 52 | 156 | 9 | 294 | 14 | 4 |
+
+### f2 +200 · 10 ms peak step · source / baseline / trial
+
+| Δ start | Δ end | Start | End | Mix × 16 |
+| ---: | ---: | --- | --- | --- |
+| 0 | 0 | 763 / 770 / 757 | 800 / 816 / 794 | 1, 3 |
+| -220 | 0 | 815 / 815 / 815 | 800 / 824 / 824 | 0, 0 |
+| 0 | -220 | 763 / 770 / 757 | 800 / 750 / 750 | 1, 0 |
+| -220 | -220 | 815 / 815 / 815 | 800 / 750 / 750 | 0, 0 |
+| -1 | 0 | 763 / 762 / 762 | 800 / 798 / 798 | 0, 0 |
+| 0 | -1 | 763 / 770 / 757 | 800 / 816 / 794 | 1, 3 |
+| -1 | -1 | 763 / 762 / 762 | 800 / 798 / 798 | 0, 0 |
+| 1 | 0 | 763 / 776 / 763 | 800 / 819 / 797 | 1, 3 |
+| 0 | 1 | 763 / 770 / 757 | 800 / 816 / 794 | 1, 3 |
+| 1 | 1 | 763 / 776 / 763 | 800 / 819 / 798 | 1, 3 |
+| 220 | 0 | 763 / 789 / 789 | 800 / 813 / 797 | 0, 2 |
+| 0 | 220 | 763 / 770 / 757 | 774 / 801 / 801 | 1, 0 |
+| 220 | 220 | 763 / 789 / 789 | 774 / 789 / 773 | 0, 1 |
+
+- JA　312端のうち294端は原音の最大差以内、14端は調整、4端は条件を満たせず現行版を維持。開始−220の終了端は全16段階で最小804（原音800）。開始＋220の2配置の開始端と終了だけ＋220の終了端では、最大差の両条件を満たす最小音量変化がそれぞれ0.4524、0.2588 dBで、上限0.25 dBを超えました。重複する同じ録音の測定です。音質の優劣を示しません。
+- EN　Count each end separately. Within means no correction needed. Adjusted means all limits met. Retained means no admissible blend. At (−220, 0) the best end peak was 804 versus 800 dry. At (+220, 0) and (+220, +220) the start required at least 0.4524 dB, and at (0, +220) the end required 0.2588 dB, above 0.25 dB. These overlapping windows do not establish perceptual quality.
+- ES　Se cuentan extremos. 294 ya cumplían el límite, 14 se ajustaron y 4 se mantuvieron por las restricciones. En (−220, 0) el mínimo final fue 804 frente a 800. Los otros tres exigían 0,4524 o 0,2588 dB, por encima de 0,25 dB. Las ventanas se solapan y no demuestran calidad perceptiva.
+- ZH　按端点统计。294 个已在原音最大差以内，14 个调整，4 个因不满足约束而保留现行结果。(−220, 0) 终点最小值为 804，原音为 800。其余三处需要 0.4524 或 0.2588 dB，超过 0.25 dB。窗口重叠，不能据此判断听感。
