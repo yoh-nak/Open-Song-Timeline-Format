@@ -9,16 +9,24 @@ from replay import HERE, capture, review, bridge
 from check_header import render
 
 
-def variant(mode="pair", pitch=70):
+def variant(mode="pair", pitch=70, rise=0):
     buf = BytesIO()
     c = Canvas(buf, pagesize=(640,160), invariant=1)
     c.setLineWidth(1.5)
     c.ellipse(218,pitch-4,230,pitch+4,stroke=0,fill=1)
+    start = 95.5 + max(0,-rise)
+    finish = start + rise
+    c.line(197.5,94,197.5,start)
     if mode != "stem":
-        c.line(229.5,pitch,229.5,96)
-    c.rect(197,93.5,14 if mode=="broken" else 33,4,stroke=0,fill=1)
+        c.line(229.5,pitch,229.5,finish)
+    def draw_beam(offset):
+        c.setLineWidth(4)
+        length = .45 if mode == "broken" else 1
+        c.line(197.5,start-offset,197.5+32*length,start-offset+rise*length)
+    draw_beam(0)
     if mode == "double":
-        c.rect(197,84.5,33,4,stroke=0,fill=1)
+        draw_beam(9)
+    c.setLineWidth(1.5)
     if mode == "signed":
         c.line(208,64,208,77)
     c.save()
@@ -77,6 +85,21 @@ def run_case(source,kind):
     return data,raw,fixes,report
 
 
+def check_slopes(reference):
+    for rise in (-7.5,-5,5,7.5):
+        pdf = variant(rise=rise)
+        assert run_case(pdf,"electronic-pdf")[0] == reference
+        assert run_case(scan(pdf),"scan-png")[0] == reference
+        for mode in ("broken","double","stem","signed"):
+            damaged = variant(mode,rise=rise)
+            for source,kind in [(damaged,"electronic-pdf"),(scan(damaged),"scan-png")]:
+                result = capture(source,kind,pairs=True)
+                assert not result["cells"][1]["choices"], (rise,mode,kind)
+                report,data = review.review(result["request"],bridge.dump(result).encode())
+                assert not data and any(d["id"] == "m1b2" for d in report["diagnostics"])
+    print("4 slopes, 8 matching candidates and 32 blocked readings")
+
+
 if __name__ == "__main__":
     import subprocess
     import sys
@@ -87,6 +110,7 @@ if __name__ == "__main__":
     assert run_case(variant(),"electronic-pdf")[0] == data
     changed = capture(variant(pitch=75),"electronic-pdf",pairs=True)
     assert changed["cells"][1]["choices"][0]["notes"][1]["step"] == "A"
+    check_slopes(data)
     for mode in ("broken","double","stem","signed"):
         result = capture(variant(mode),"electronic-pdf",pairs=True)
         assert result["cells"][1]["choices"] == [], mode

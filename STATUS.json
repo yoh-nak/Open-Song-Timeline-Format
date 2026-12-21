@@ -1,4 +1,15 @@
 {
+  "scoreBeamSlopes": {
+    "branch": "develop",
+    "base": "31b6102c7",
+    "engine": "staff-grid 0.5",
+    "source": "examples/sdk/score-recognition/rhythm.py",
+    "test": "examples/sdk/score-recognition/check_rhythm.py",
+    "evidence": "Windows Python in-memory check_slopes on four signed rises, PDF and simulated PNG. 8 Core candidates matched, 32 damaged or unsupported readings blocked. Poppler warned about Symbol and ArialUnicode.",
+    "cleanup": "2484442 logical bytes in 84 disposable cache and preview files",
+    "limits": "Study only. No scanner or DAW.",
+    "next": "Compare independent engravings and downward stems."
+  },
   "macCoreAudioAudition": {
     "branch": "develop",
     "verifiedCommit": "31b6102c758d4adbc938df1586c8db201ecf2174",

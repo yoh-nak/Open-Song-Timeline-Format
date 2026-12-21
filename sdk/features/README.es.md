@@ -40,7 +40,7 @@ Implementado indica que existe la operación indicada. Preview puede cambiar. Ex
 | Operación | Madurez | Alcance |
 |---|---|---|
 | [Core / OSTFP / Lite](../reference/README.es.md) | Implementado | Lectura, cambios acotados y conversiones parciales. Revisa las pérdidas. |
-| [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#eighth-notes) | Experimental | CLI de Python en Windows. Compás, armadura y un par de corcheas del estudio. PDF y PNG simulado dieron el mismo Core. Sin escáner físico ni DAW. |
+| [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#sloping-beams) | Experimental | CLI de Python en Windows. Cuatro inclinaciones en PDF y PNG sintético, 8 resultados Core idénticos y 32 bloqueos. Sin escáner físico ni DAW. |
 | MusicXML | Implementado | Prepara tempo inicial y repeticiones para una partitura existente. |
 | Portable DSP / HPSS / pitch-comb | Preview | Consulta las funciones de la biblioteca instalada. |
 | WAV / IPA | Preview | Canto interno con tempo fijo, fonemas limitados y hasta 60 s. |

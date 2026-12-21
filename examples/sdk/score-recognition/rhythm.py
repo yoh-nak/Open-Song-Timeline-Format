@@ -1,4 +1,4 @@
-"""Study-only horizontal beam and second eighth-note probes."""
+"""Study-only straight beam and second eighth-note probes."""
 
 
 def read_pairs(page, layout, cells, marks, pairs):
@@ -14,18 +14,24 @@ def read_pairs(page, layout, cells, marks, pairs):
             col, row = int(x+dx*unit), int(base-dy*unit)
             return 0 <= col < w and 0 <= row < h and pixels[row*w+col] < 155
 
-        def stem(dx, bottom):
+        def stem(dx, bottom, top):
             return all(any(dark(dx+offset, y/10) for offset in (-.05,0,.05))
-                       for y in range(int(bottom*10)+3,34,2))
+                       for y in range(int(bottom*10)+3,round(top*10),2))
 
-        def band(y):
-            return sum(all(dark(j/10,y+offset) for offset in (-.08,.08))
-                       for j in range(8,36))
+        def trace(left, right, shift=0):
+            # Sample across the entire span, perpendicular thickness excludes staff rules.
+            return sum(all(dark(dx,left+(right-left)*(dx-.55)/3.2+shift+dy)
+                           for dy in (-.10,0,.10))
+                       for dx in (j/20 for j in range(13,74)))
 
         heads = [s for s in range(5) if all(dark(3.2+dx,s/2+dy)
                  for dx in (-.27,0,.27) for dy in (-.19,.19))]
-        upper, lower = band(3.55), band(2.65)
-        if not heads and max(upper,lower) < 5:
+        # Endpoint heights in staff spaces. Require a visible second head
+        # or a substantial line before changing the original beat.
+        fits = [(trace(l,r),l,r) for l in (3.55,3.8,4.05,4.3)
+                for r in (3.55,3.8,4.05,4.3) if abs(l-r) <= .75]
+        upper, left_y, right_y = max(fits)
+        if not heads and upper < 10:
             continue
         # Never leave just the first quarter hypothesis when a group is suspect.
         key = f"m{i//4+1}.beam"
@@ -39,15 +45,15 @@ def read_pairs(page, layout, cells, marks, pairs):
             beam.update(choices=["multiple"],confidence=1)
             continue
         beam.update(box=box.copy(),choices=["broken"],confidence=.5)
-        if lower >= 5:
+        if any(trace(left_y,right_y,-gap) >= 12 for gap in (.8,.9,1.0)):
             beam.update(choices=["double"],confidence=1)
             continue
-        if upper < 27 or len(heads) != 1 or len(original) != 1 or original[0]["kind"] != "note":
+        if upper < 60 or len(heads) != 1 or len(original) != 1 or original[0]["kind"] != "note":
             continue
         first = original[0]
         if first["octave"] != 4 or first["step"] not in "EFGAB":
             continue
-        if not stem(.55,"EFGAB".index(first["step"])/2) or not stem(3.75,heads[0]/2):
+        if not stem(.55,"EFGAB".index(first["step"])/2,left_y) or not stem(3.75,heads[0]/2,right_y):
             continue
         # A sign between stems cannot safely be interpreted as an unmarked note.
         if any(dark(dx/10,dy/10) for dx in range(11,24) for dy in range(-7,31)

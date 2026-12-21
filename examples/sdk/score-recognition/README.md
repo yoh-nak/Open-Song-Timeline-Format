@@ -160,4 +160,23 @@ Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
 
 **简体中文** · 第一个升号对下一次出现的 F 仍然有效。两个八分音符分别保存，后面的休止位置保持不变。连桁断裂、双连桁、缺少符干或第二个音带临时记号时须复核。
 
-Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads, upward stems and fixed horizontal beam height. No general duration detection, slanted beams, real scan or DAW was tested. Default 0.2 review leaves a detected pair unread. The historical fixed readers are for their original fixtures only.
+Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads and upward stems. No general duration detection, real scan or DAW was tested.
+
+### Sloping beams
+
+[Run check_rhythm.py](check_rhythm.py) with the same dependencies as above. The 0.3 wire format is unchanged. The candidate preserves note timing. Beam direction stays in the source image. The horizontal study still illustrates the identical timeline.
+
+| Rise in staff spaces / 五線間隔に対する高低差 | PDF + PNG matching Core / 一致 | Blocked / 保留 |
+|---|---:|---:|
+| -0.75 | 2 | 8 |
+| -0.50 | 2 | 8 |
+| +0.50 | 2 | 8 |
+| +0.75 | 2 | 8 |
+
+**日本語**　staff-grid 0.5 は両端の高さを変えて連桁の太さと連続性を調べ、符幹との接続を確認します。右上がりと右下がりの各2種類で同じ音高と発音位置を確認しました。対象は付属例の配置です。
+
+**English** · The reader tests straight lines between candidate endpoints, checks thickness along the span and verifies both stems. The same two pitches were kept while changing only the beam geometry. Each slope includes broken and double beams, missing stem and a second accidental, in both media.
+
+**Español** · Se verifican el grosor, la continuidad y las dos plicas. Cuatro inclinaciones del ejemplo conservaron los tiempos y las alturas. No se probaron escaneos físicos.
+
+**简体中文** · 检查连桁厚度、连续性及两端符干。示例中四种斜率均保持原音高和起音位置，未测试实体扫描件。 Default 0.2 review leaves a detected pair unread. The historical fixed readers are for their original fixtures only.
