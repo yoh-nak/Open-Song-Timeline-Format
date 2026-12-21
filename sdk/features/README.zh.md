@@ -22,6 +22,7 @@
 | MIDI / OSTF | 按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
 | 乐谱编辑与 MusicXML | 检查乐谱布局，预览起始速度或反复记号后生成候选修改。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
 | 删除乐句 | 删除一个声部的和弦与后续音符，保持后续小节和其他声部的位置。可将空小节合并为多小节休止符。 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
+| Keys DSP · 0.26.0-rc.1 | 从保存状态和 MIDI 重放六个超时位置。Windows 11 x64，48 kHz，480 帧。720 个离线区间双声道完全一致。CPU 增量以 15.625 毫秒为单位，系统等待和 DAW 兼容性未验证。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [TSV](../../examples/sdk/keys-recovery/cpu_batch.tsv) |
 | Portable DSP | 调节音量、音色及空间感，在下表选择分块处理或 WAV 示例。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
 | 歌声合成 | 用 WAV 试听已对齐的音节，或将各声部交给外部进程。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
 | 音高编辑 | 根据单声部测量值用音分曲线调整音高，保持帧数。 | [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) |
@@ -116,6 +117,7 @@
 |---|---|---|---|---|
 | [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [已接入](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) |
 | MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 对照外部制谱软件导出的 MIDI 播放顺序 | [自有及开发版 SDK](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) |
+| Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [开发版离线接入](../../docs/STUDIO_INTEGRATION.zh.md#dsp) |
 | Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。 | [自有](../../docs/STUDIO_INTEGRATION.zh.md#pitch) |
 | HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | [未确认](../../docs/STUDIO_INTEGRATION.zh.md#separation) |

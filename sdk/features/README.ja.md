@@ -22,6 +22,7 @@
 | MIDI / OSTF | 指定したTick範囲のノートやMIDI操作を調べ、比較用に元のプロジェクトを保持します。 | [MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
 | 楽譜編集・MusicXML | 楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
 | フレーズ削除 | 1声部の和音と後続音をまとめて削除し、後続の小節や他声部の位置を保ちます。空いた小節は指定範囲で複小節休符にまとめられます。 0.15.0-rc.1 · 候補。1パート限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) · [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
+| Keys DSP · 0.26.0-rc.1 | 保存状態とMIDIから遅延した6か所を再描画。Windows 11 x64、48 kHz、480フレーム。オフライン720区間で左右が完全一致。CPU時間の差分は15.625 ms刻みで、OS待ち時間とDAW適合は未確認。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [TSV](../../examples/sdk/keys-recovery/cpu_batch.tsv) |
 | Portable DSP | 音量や音色を調整し、残響を加えます。下の表でブロック処理とWAVの実行例を選べます。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
 | 歌声合成 | 歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
 | ピッチ編集 | 単旋律の測定音高を基にセント単位で音程を変え、元のフレーム数を保ちます。 | [offline-pitch-v1](../abi/README.ja.md#portable_dsp_c_pitch_render) |
@@ -116,6 +117,7 @@
 |---|---|---|---|---|
 | [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [SDK接続](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) |
 | MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 外部楽譜ソフトの書出結果とMIDI再生順を照合 | [独自・開発版でSDK接続](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) |
+| Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [開発版でオフライン接続](../../docs/STUDIO_INTEGRATION.ja.md#dsp) |
 | Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [C99境界試験](../../tools/pitch_edge_study.md#edge-native) · Windows x64、Node 24 と導入済み C ABI 1 または C++17 で各12件一致。44.1 kHz モノラルの単一有声区間。SDK外の試作。実DAW・聴感未確認。 | [Studio独自](../../docs/STUDIO_INTEGRATION.ja.md#pitch) |
 | HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | [未確認](../../docs/STUDIO_INTEGRATION.ja.md#separation) |

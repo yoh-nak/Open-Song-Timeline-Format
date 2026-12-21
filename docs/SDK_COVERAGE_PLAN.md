@@ -4215,3 +4215,7 @@ Reference host only, instrument-dsp-v0.26.0-rc.1. The Windows 11 x64 fixture com
 Windows 11 x64 reference only, instrument-dsp-v0.26.0-rc.1. The host recorded QPC render windows at 48 kHz. Six 480-frame refills exceeded 10 ms. ETW access was denied (5), so switch correlation has synthetic coverage only. No SDK export, CPU attribution or DAW qualification.
 
 [Interrupted gain ramps](../examples/sdk/effects-host/README.md#en) start from the last applied gain and preserve prior echoes. Offline comparison only.
+
+### [Keys thread CPU accounting](../examples/sdk/keys-recovery/README.md#cpu-batch)
+
+Windows 11 x64 reference host, instrument-dsp-v0.26.0-rc.1. Six late 48 kHz positions replayed offline. GetThreadTimes returned zero for all 240 individual 480-frame renders. Observed batch CPU deltas were multiples of 15.625 ms. Per-block CPU and scheduler waits still require independent evidence. No SDK export or DAW qualification.

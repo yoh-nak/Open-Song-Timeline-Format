@@ -547,6 +547,59 @@ static int focus(const KeysHost& prepared, std::vector<T::Message>& events,
     return 0;
 }
 
+// Offline replay of all six late scheduler.tsv refills. Keep copying, checking
+// and logging outside each interval. Sleep is an explicit accounting control.
+static int cpuBatch(const KeysHost& prepared, std::vector<T::Message>& events,
+                    std::vector<float>& reference) {
+    CHECK(extendFixture(prepared,events,reference)==0);
+    struct Target { UINT64 resume,at; };
+    constexpr Target targets[]={{23920,126160},{26800,129040},{26800,504880},
+                                {23920,226000},{23920,675280},{23920,304720}};
+    constexpr UINT32 blocks=224;
+    std::vector<float> left(blocks*block),right(blocks*block);
+    std::vector<T> states;
+    for (auto target : targets) {
+        T player;
+        CHECK(player.prepare(prepared,block,reference.size()/2,events));
+        CHECK(compareUntil(player,reference,anchor)==0 && player.recover(target.resume)==R::ok);
+        CHECK((target.at-target.resume)%block==0 && target.at+left.size()<=reference.size()/2);
+        while (player.position()<target.at)
+            CHECK(player.render(player.position(),left.data(),right.data(),block)==R::ok);
+        states.push_back(player);
+    }
+    std::cout<<"pass\tresume\tat\tblocks\tsleep_ms\tcpu_100ns\twall_ns\tsleep_ns\n";
+    for (UINT32 pass=0;pass<40;++pass) {
+        for (size_t j=0;j<states.size();++j) {
+            const auto index=(pass+j)%states.size();
+            const auto target=targets[index];
+            for (UINT32 k=0;k<3;++k) {
+                const auto mode=(pass+k)%3;
+                const UINT32 count=mode ? blocks : 1;
+                const DWORD delay=mode==2 ? 35 : 0;
+                T copy=states[index];
+                UINT64 before,after;
+                const auto start=Clock::now();
+                CHECK(threadTime(before));
+                for (UINT32 n=0;n<count;++n)
+                    CHECK(copy.render(copy.position(),left.data()+n*block,
+                                      right.data()+n*block,block)==R::ok);
+                const auto rendered=Clock::now();
+                if (delay) Sleep(delay);
+                const auto awake=delay ? Clock::now() : rendered;
+                CHECK(threadTime(after) && after>=before);
+                const auto end=Clock::now();
+                for (UINT32 i=0;i<count*block;++i)
+                    CHECK(left[i]==reference[2*(target.at+i)] &&
+                          right[i]==reference[2*(target.at+i)+1]);
+                std::cout<<pass<<'\t'<<target.resume<<'\t'<<target.at<<'\t'<<count
+                         <<'\t'<<delay<<'\t'<<(after-before)<<'\t'<<elapsed(start,end)
+                         <<'\t'<<elapsed(rendered,awake)<<'\n';
+            }
+        }
+    }
+    return 0;
+}
+
 static int run(bool timing, bool compare, int refillPeriods, bool profile, bool observe,
                bool startup, bool early, bool framePairs) {
     UINT64 pos=0;
@@ -556,6 +609,7 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     std::vector<T::Message> events;
     std::vector<float> reference;
     CHECK(loadFixture(prepared,events,reference)==0);
+    if (refillPeriods==-7) return cpuBatch(prepared,events,reference);
     if (refillPeriods==-5) return focus(prepared,events,reference);
     ComPtr<IMMDeviceEnumerator> devices;
     ComPtr<IMMDevice> endpoint;
@@ -663,7 +717,7 @@ int main(int argc,char** argv) {
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
+    const int periods=option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
                       option=="--sustained" ? -3 :
                       option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
                       option=="--refill" || option=="--profile" || option=="--observe" ? 3 :

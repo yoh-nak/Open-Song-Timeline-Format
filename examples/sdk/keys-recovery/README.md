@@ -696,3 +696,42 @@ Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480-frame refi
 **Español** · Ocho pruebas silenciosas reprodujeron exactamente 6142240 fotogramas estéreo de origen. La cola normal se agotó en 304720 y conservó 960 fotogramas en 675280. Se excluyen la transferencia y la pausa de 35 ms. El registro opcional guarda solo los cambios del hilo de síntesis. StartTrace denegó el acceso (5). La correlación solo se probó con datos sintéticos. El tiempo asignado puede incluir interrupciones y el tiempo fuera de CPU incluye esperas en la cola de ejecución. No se verificaron la salida audible ni los DAW.
 
 **简体中文** · 八次静音试验中，6142240 个立体声源帧全部一致。正常播放在 304720 处队列耗尽，在 675280 处还剩 960 帧。计时不含传输和 35 毫秒暂停。可选记录器仅保存渲染线程的切换记录。StartTrace 拒绝访问（错误 5），仅用合成数据验证了关联计算。调度时间可能包含中断，未运行时间也包含就绪等待。未验证可听输出或 DAW 兼容性。
+
+<a id="cpu-batch"></a>
+## Keys thread CPU accounting
+
+[Original six intervals](#scheduler) · [Measurements](cpu_batch.tsv) · [Analysis](cpu_batch.py) · [Tests](test_cpu_batch.py)
+
+Build clock_recovery.cpp with the saved fixtures above. Use cmd.exe in the build folder with SRC pointing to this example source folder. Run cpu_batch.py without arguments for the archived results.
+
+```bat
+clock_recovery.exe --cpu-batch > cpu_batch.tsv && python -B "%SRC%\cpu_batch.py" cpu_batch.tsv
+```
+
+```mermaid
+flowchart LR
+ A[Saved state and MIDI] --> B[Recover and advance to six late blocks]
+ B --> C[Copy state outside timing]
+ C --> D[1 block]
+ C --> E[224 blocks]
+ C --> F[224 blocks then Sleep 35 ms]
+ D --> G[Check stereo samples against 127-frame reference]
+ E --> G
+ F --> G
+```
+
+Windows 11 x64 · MSVC 2022 /O2 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480 frames/block. Each row covers 6 positions × 40 repetitions in rotating order. Times in ms are median / nearest-rank p99 / maximum for the entire interval. CPU is the GetThreadTimes kernel + user delta. Wall time includes both counter reads and any control sleep. State copying, exact sample checks and logging are excluded.
+
+|Blocks|Requested sleep|Wall ms|CPU ms|Zero CPU readings|CPU > wall|
+|---:|---:|---|---|---:|---:|
+|1|0|0.1768 / 4.7914 / 8.2756|0 / 0 / 0|240|0|
+|224|0|44.5301 / 85.9483 / 97.2947|15.625 / 78.125 / 78.125|48|28|
+|224|35 ms|93.1627 / 161.8149 / 165.9264|15.625 / 78.125 / 93.75|54|0|
+
+**日本語**　前回 10 ms を超えた 6 か所を、各試行の復帰位置から再現しました。全 720 区間で左右のサンプルが完全一致し、単独 240 回はすべて 10 ms 以内でした。対照の待機実測中央値は 45.9652 ms です。CPU 差分は 15.625 ms の倍数で、ゼロでも描画処理は行われています。経過時間との差から OS 待ち時間は求められません。連続 224 ブロックの合計では個別の期限超過は判定できません。
+
+**English** · Recreate the six late positions from their recorded recovery points. All 720 intervals matched both channels exactly. All 240 single blocks finished within 10 ms. Median control sleep was 45.9652 ms. CPU deltas came in multiples of 15.625 ms, including zero for actual work. Subtraction cannot establish OS waits. Batch totals cannot establish individual deadlines.
+
+**Español** · Se reconstruyeron los seis retrasos desde sus puntos de recuperación. Los 720 intervalos coincidieron exactamente en ambos canales. Los 240 bloques individuales terminaron en 10 ms o menos. La mediana de la pausa fue 45.9652 ms. Los incrementos de CPU fueron múltiplos de 15.625 ms, incluso cero durante el trabajo. La resta no mide la espera del sistema. Los totales de 224 bloques no determinan el plazo de cada bloque.
+
+**简体中文** · 从各自的恢复点重建六个超时位置。720 个区间的双声道样本全部一致。240 次单块渲染均在 10 毫秒内完成。对照等待中位数为 45.9652 毫秒。CPU 增量均为 15.625 毫秒的整数倍，实际渲染时也可能为零。相减无法确定系统等待时间，连续 224 块的总耗时也无法判定每块是否超时。
