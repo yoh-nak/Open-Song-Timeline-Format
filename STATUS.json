@@ -1,4 +1,13 @@
 {
+  "singingMixedAh": {
+    "branch": "develop",
+    "verifiedSource": "405f972aee57f2eb99bcec0fdda3bec2f3540bb0",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-vowel-balance, check_mixed_ah.py, open-vowel-balance.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. English ah +400 cents before a 125 ms s. RMS span 9.77 to 5.21, 1.70 to 1.61 and 13.20 to 7.71 dB. Subsequent PCM exact. Separate renderer probes narrowed 20 of 24 spans, four falling cases increased by up to 0.15 dB.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-vowel-balance-example.zip SHA-256 3f8f45603fe0d611a5e6f016da1c0be174cf4267aadb4b62c097ccd47fdc51ea",
+    "next": "Review ah-test/comparison/compare.html blind and investigate the four descending cases."
+  },
   "singingMixedOpenMid": {
     "branch": "develop",
     "verifiedSource": "4c9565a387eada7abc0918e2a4e53b90045361d0",
