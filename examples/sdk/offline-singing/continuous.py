@@ -2591,6 +2591,35 @@ def _short_s_curve(audio, start, duration):
         struct.pack_into("<h",audio,2*(start+i),round(x[i]*gain))
 
 
+def _quick_dip(audio, edge, room):
+    """Return a bounded centi-dB correction from the outgoing vowel only."""
+    ms = RATE//1000
+    strength = _ease((60*ms-room)/(10*ms))
+    if not strength:
+        return 0
+    x = struct.unpack_from(f"<{20*ms}h",audio,2*(edge-20*ms))
+    body = sum(v*v for v in x[:8*ms])/(8*ms)
+    end = sum(v*v for v in x[-3*ms:])/(3*ms)
+    if end < 100**2 or body <= end:
+        return 0
+    excess = max(0.,10*math.log10(body/end)-5.)
+    return round(100*strength*min(2.5,.85*excess))
+
+
+def _quick_gain(audio, start, code, *, arriving):
+    """Meet at equal gain, with a soft ceiling for large samples."""
+    if not code:
+        return
+    span = RATE*9//1000
+    for i in range(span):
+        pos = 2*(start+i)
+        v, = struct.unpack_from("<h",audio,pos)
+        t = (span-1-i if arriving else i)/(span-1)
+        gain = 10**(code*_ease(t)/2000)
+        value = v*gain/math.sqrt(1+(gain*gain-1)*(v/32768)**2)
+        struct.pack_into("<h",audio,pos,round(value))
+
+
 def _support_before_s(audio, edge, duration, consonant_frames, *, front=False, brief=False, open_vowel=False):
     """Ease a steep loss of voicing before a separate /s/ without moving it."""
     ms = RATE//1000
@@ -3667,8 +3696,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
     vowel_blend = state_format.endswith("+vowel-blend/1")
     state_format = state_format.removesuffix("+vowel-blend/1")
     wide_slide = caps.get("wideReentrySlide", False)
-    quick_light = state_format.endswith("+brief-reattack/2")
+    quick_level = state_format.endswith("+brief-reattack/3")
+    quick_light = quick_level or state_format.endswith("+brief-reattack/2")
     repeat_suffix = "+brief-reattack/2" if quick_light else "+brief-reattack/1"
+    if quick_level:
+        repeat_suffix = "+brief-reattack/3"
     brief_repeat = state_format.endswith(repeat_suffix)
     state_format = state_format.removesuffix(repeat_suffix)
     reentry_slide = state_format.endswith("+reentry-slide/1")
@@ -3915,6 +3947,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(2)
         reset += bytes(2)
     if brief_repeat:
+        if quick_level:
+            dip_index = len(codec.unpack(initial)) - 10
+            codec = struct.Struct(codec.format + "B")
+            initial += bytes(1)
+            reset += bytes(1)
         # Store the shorter vowel duration for symmetric pitch ramps after resume.
         repeat_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "H")
@@ -3990,6 +4027,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if resume["frame"] != origin or resume["eventId"] != job["phonemes"][0]["id"]:
             raise ValueError("wrong resume point")
         state = base64.b64decode(resume["state"], validate=True)
+        if brief_repeat:
+            extra_bytes = len(state)-codec.size
+            if extra_bytes<0 or (extra_bytes and (not rest_dynamics or extra_bytes % BREATH_POINT.size)):
+                raise ValueError("incompatible reattack checkpoint length")
         if rest_dynamics:
             state, extra = state[:codec.size], state[codec.size:]
             breath_mix = tuple(BREATH_POINT.iter_unpack(extra))
@@ -7436,6 +7477,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("nasalPhaseLead") and history[-1]>2400:
                 _nasal_phase_lead(audio,start-origin,cycle_phase,
                                   cycle_weight*_ease((history[-1]-2400)/600))
+        if quick_level:
+            code = history[dip_index]
+            if code > 250 or (code and (not light_in or in_room >= RATE*60//1000 or stop-start < in_room)):
+                raise ValueError("invalid light reattack gain")
+            if code:
+                _quick_gain(audio,start-origin,code,arriving=True)
+            code = _quick_dip(audio,stop-origin,out_room) if light_out else 0
+            if code:
+                _quick_gain(audio,stop-origin-RATE*9//1000,code,arriving=False)
+            history[dip_index] = code
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -7709,6 +7760,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
+    parser.add_argument("--quick-level", action="store_true",
+                        help="ease deep level dips across short marked light reattacks")
     parser.add_argument("--quick-light", action="store_true",
                         help="allow selected light close-vowel boundaries down to 40 ms")
     parser.add_argument("--brief-light", action="store_true",
@@ -8535,6 +8588,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.quick_level and not args.quick_light:
+        parser.error("--quick-level requires --quick-light")
     if args.quick_light and not (args.brief_light and args.reattack_core):
         parser.error("--quick-light requires --brief-light and --reattack-core")
     if args.brief_light and not (args.brief_reattack and args.light_reattack):
@@ -9169,11 +9224,15 @@ if __name__ == "__main__":
     if args.brief_light:
         caps = dict(caps, engineId=caps["engineId"]+"-brieflight/1", briefLight=True)
     if args.brief_reattack:
-        version = "2" if args.quick_light else "1"
+        version = "3" if args.quick_level else ("2" if args.quick_light else "1")
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/"+version,
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/"+version))
         if args.quick_light:
             caps = dict(caps, engineId=caps["engineId"]+"-quicklight/1",quickLight=True)
+    if args.quick_level:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-quicklevel/1",quickLevel=True,
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*9//1000))
     if args.slide_landing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-slidelanding/1", slideLanding=True)
     if args.wide_reentry_slide:
