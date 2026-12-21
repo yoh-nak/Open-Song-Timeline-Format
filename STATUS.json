@@ -1,4 +1,13 @@
 {
+  "singingSteadyEntry": {
+    "branch": "develop",
+    "verifiedSource": "5df7f07ae3c7401b18bb15719fafebf45cd757c9",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_steady_entry.py, steady-entry.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 384 attacks, mean first-window SD 2.085 to 0.460 dB across 24 groups. Duet extended first step 10.00 to 7.79 dB, compact 6.85 to 6.97. Two exact resumes and partial renders. Prior 96 probes passed and 4 audition files exact.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-steady-entry-example.zip SHA-256 ecf01fb740a0622d0cfdd60ac552ee82a964d41a0b362dbdc1834c27db62880a",
+    "next": "Measure pitch stability and articulation on longer connected phrases with mixed breath and consonant entries."
+  },
   "singingPhraseEntry": {
     "branch": "develop",
     "verifiedSource": "41718f1d7ebab4f1c41d50be80043a05989c4d8d",
