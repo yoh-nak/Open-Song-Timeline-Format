@@ -5071,6 +5071,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     opening_max = _ni_span(hz_at_note, source[0])
             available = min(opening_max, stop-start-RATE*16//1000)
             transition = NASAL_FRAMES + round(room*(available-NASAL_FRAMES))
+            if (caps.get("restMOpening") and symbol=="m" and next_symbol in ("e","o")
+                    and curve is None and following["unit_id"]==event["unit_id"]):
+                # A fresh closure has room for a slower opening. The saved
+                # pause is also available on a resume at the nasal itself.
+                span = min(RATE*46//1000,stop-start-RATE*30//1000)
+                amount = _ease((history[gap_index]-ENTRY_DRY)/(ENTRY_AIR-ENTRY_DRY))
+                transition += round(amount*max(0,span-transition))
         closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
                    and next_symbol in nasals)
         # Sweep nearby first resonances. For a larger opening, estimate
@@ -7793,6 +7800,8 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--rest-m-opening", action="store_true",
+                        help="open pre-note /m/ gradually on a fresh vowel attack")
     parser.add_argument("--rest-air-span", action="store_true",
                         help="grade vowel breath through 250 ms of preceding silence")
     parser.add_argument("--rest-entry", action="store_true",
@@ -8026,6 +8035,8 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry_level and not args.rest_entry:
         parser.error("--rest-entry-level requires --rest-entry")
+    if args.rest_m_opening and not (args.rest_entry and args.nasal_m and args.oral_opening and args.mid_front_opening):
+        parser.error("--rest-m-opening requires --rest-entry, --nasal-m, --oral-opening and --mid-front-opening")
     if args.rest_air_span and not args.rest_entry:
         parser.error("--rest-air-span requires --rest-entry")
     if args.rest_entry and not args.vowel_entry:
@@ -8758,6 +8769,10 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.rest_m_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restmopening/1",
+                    restMOpening=True, timing=dict(caps["timing"],lookaheadFrames=max(
+                        RATE*46//1000,caps["timing"]["lookaheadFrames"])))
     if args.rest_air_span:
         fmt = caps["range"]["stateFormat"].removesuffix("+rest-entry/1")
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restairspan/1",

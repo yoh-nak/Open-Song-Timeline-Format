@@ -11,7 +11,7 @@ from checkpoint_excerpt import plan
 import continuous
 
 
-def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=()):
+def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=(),nasal_ticks=0):
     data=json.loads(source(816,60))
     lyrics=data["lyrics"]
     first,second,reading={"e":("め","え","メ"),"o":("も","お","モ")}[vowel]
@@ -37,6 +37,14 @@ def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=()):
     for seq,index in [(clip["notes"],1),(events,2)]:
         seq[index]["duration"]=192
         seq[index+1]["start"]=432+gap
+    if nasal_ticks:
+        lyrics["phrases"][0]["text"]=first+first
+        lyrics["units"][1].update(text=first,pronunciation=reading)
+        lyrics["units"][1]["phonetics"][0]["symbols"]=["m",vowel]
+        events[3]["start"]+=nasal_ticks
+        clip["notes"][2]["start"]+=nasal_ticks
+        events.insert(3,dict(events[3],id="after.m",symbol="m",
+                             start=432+gap,duration=nasal_ticks))
     raw=encode(data)
     validate_core_vocal_references(raw,1048576)
     (folder/(name+".ostf")).write_bytes(raw)
