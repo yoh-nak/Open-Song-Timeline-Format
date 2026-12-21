@@ -218,3 +218,4 @@ offline-singing/0.2 mixed consonant lengths	Reference example	varied_s.py CLI, n
 offline-singing/0.2 Japanese phrase release	Reference example	blue_morning.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	15 notes per voice, 2 rests, full PCM match	check_blue_morning.py
 offline-singing/0.2 Japanese phrase dynamics	Reference example	morning_arc.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	40 stem and 20 mix joins, full PCM match	check_morning_arc.py
 offline-singing/0.2 Japanese pitch transitions	Reference example	morning_pitch.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	34 pitch transitions, full PCM match	check_morning_pitch.py
+offline-singing/0.2 Japanese glide timing	Reference example	morning_timing.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	34 variable pitch transitions, full PCM match	check_morning_timing.py

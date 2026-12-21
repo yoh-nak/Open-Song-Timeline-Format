@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · ac6993e61 · [Japanese glide timing](../examples/sdk/offline-singing/morning-timing.md#en) Windows, two assignments, 34 variable pitch transitions, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 995fab6b1 · [Japanese pitch transitions](../examples/sdk/offline-singing/morning-pitch.md#en) Windows, two assignments, 34 pitch transitions, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 92f76388b · [Japanese phrase dynamics](../examples/sdk/offline-singing/morning-arc.md#en) Windows, two assignments, 40 stem and 20 mix joins, exact full PCM, CPython 3.12.14. Listening pending.

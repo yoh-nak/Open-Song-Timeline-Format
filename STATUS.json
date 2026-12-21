@@ -1,4 +1,13 @@
 {
+  "singingMorningTiming": {
+    "branch": "develop",
+    "verifiedSource": "ac6993e610e6bd72f3562026acaf6814ec4ac453",
+    "scope": "examples/sdk/offline-singing/morning_timing.py, morning_pitch.py, check_morning_timing.py, morning-timing.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. 34 transitions. Four semitone descent width 253.20 to 189.37 cents across +/-15 ms. Five widths increased. Mean absolute midpoint error 11.15 to 10.14 cents, 11 increased. Original and existing curves retained.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-timing-example.zip SHA-256 3924f6e6fe3bdedd9e2f169c7ab3ad5155daee8735f066dc0f187ed10ef1ebf4",
+    "next": "Compare a minimum transition time for small intervals with morning_timing.py."
+  },
   "singingMorningPitch": {
     "branch": "develop",
     "verifiedSource": "995fab6b1aee4a5c94ecc5ee9ff6daefdaf3886e",
