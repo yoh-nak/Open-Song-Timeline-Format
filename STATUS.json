@@ -1,4 +1,13 @@
 {
+  "singingResidualPhase": {
+    "branch": "develop",
+    "verifiedSource": "c7e8894a0e947ad50a172fff98221e168c10a55f",
+    "scope": "examples/sdk/offline-singing/residual_si.py, bend_si.py, check_residual_si.py, residual-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 48 Spanish si turns. Phase RMS degrees at 12.5, 25 and held-out 18.75 ms: 1.205 to 0.800, 2.854 to 2.223 and 1.690 to 1.160. 87 of 720 probes worse. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-residual-si-example.zip SHA-256 8ac81736c841af1bc3fe88523cada5dd6a91f1d0d8b5ab984bc76afb006595cf",
+    "next": "Measure and limit transient gain changes on the held-out entry."
+  },
   "singingEarlyTurns": {
     "branch": "develop",
     "verifiedSource": "ea9bf2023e49489d21ae4c47846348c2a4c4dc6d",
