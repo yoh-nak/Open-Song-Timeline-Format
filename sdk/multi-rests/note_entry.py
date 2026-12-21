@@ -489,9 +489,11 @@ def stage_phrase_stretch(source: bytes, report: dict, *, voice_id: str, source_s
 
 
 def stage_phrase_quantize(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
-                          source_end_tick_exclusive: int, grid_ticks: int) -> RestEdit:
-    """Snap complete onsets to a Source Tick grid anchored at zero, keeping durations."""
+                          source_end_tick_exclusive: int, grid_ticks: int,
+                          strength_percent: int = 100) -> RestEdit:
+    """Move complete onsets toward a zero-anchored Source Tick grid, keeping durations."""
     require(type(grid_ticks) is int and grid_ticks > 0, "INVALID_GRID")
+    require(type(strength_percent) is int and 0 <= strength_percent <= 100, "INVALID_STRENGTH")
     checked, n, lines, track, members = _phrase_selection(
         source, report, voice_id, source_start_tick, source_end_tick_exclusive)
     prior, placed = [], []
@@ -502,7 +504,9 @@ def stage_phrase_quantize(source: bytes, report: dict, *, voice_id: str, source_
         position = start
         if note.id in members:
             quotient, remainder = divmod(start, grid_ticks)
-            position = (quotient + (2 * remainder >= grid_ticks)) * grid_ticks
+            target = (quotient + (2 * remainder >= grid_ticks)) * grid_ticks
+            blended = start * (100 - strength_percent) + target * strength_percent
+            position = (blended + 50) // 100
             require(source_start_tick <= position and position + end - start <= source_end_tick_exclusive,
                     "OUTSIDE_SELECTION")
         destination = sdk.CoreNotePlacement(note.id, position, position + end - start, note.pitch)

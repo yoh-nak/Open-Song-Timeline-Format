@@ -583,9 +583,10 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: stretch(repeated.after, 7680, 480, 960))
     rejected("STALE_SOURCE", lambda: stage_phrase_stretch(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800, target_end_tick_exclusive=9600))
-    def quantize(data, grid, left=0, right=4800):
+    def quantize(data, grid, left=0, right=4800, *, strength=100):
         return stage_phrase_quantize(data, read(data), voice_id="voice", source_start_tick=left,
-                                     source_end_tick_exclusive=right, grid_ticks=grid)
+                                     source_end_tick_exclusive=right, grid_ticks=grid,
+                                     strength_percent=strength)
 
     quantized = quantize(phrase, 960)
     edited = json.loads(quantized.after)
@@ -594,6 +595,19 @@ def check():
         for key, tick, pitch in zip("cegd", (960, 960, 960, 3840), (60, 64, 67, 62))]
     assert edited["tracks"][1] == json.loads(phrase)["tracks"][1]
     assert quantized.undo(quantized.after) == phrase and quantized.redo(phrase) == quantized.after
+    assert quantized.after == stage_phrase_quantize(
+        phrase, read(phrase), voice_id="voice", source_start_tick=0,
+        source_end_tick_exclusive=4800, grid_ticks=960).after
+    halfway = quantize(phrase, 1440, strength=50)
+    partial = json.loads(halfway.after)
+    assert partial["tracks"][0]["clips"][0]["notes"] == [
+        dict(id=key, start=tick, duration=480, pitch=pitch)
+        for key, tick, pitch in zip("cegd", (240, 240, 240, 4080), (60, 64, 67, 62))]
+    assert partial["tracks"][1] == json.loads(phrase)["tracks"][1]
+    assert halfway.undo(halfway.after) == phrase and halfway.redo(phrase) == halfway.after
+    rejected("UNCHANGED_NOTE", lambda: quantize(phrase, 960, strength=0))
+    for invalid in (True, -1, 101, 50.0):
+        rejected("INVALID_STRENGTH", lambda: quantize(phrase, 960, strength=invalid))
     earlier = json.loads(quantize(phrase, 1440).after)
     assert [a["start"] for a in earlier["tracks"][0]["clips"][0]["notes"]] == [0, 0, 0, 4320]
     tie_source = sdk.stage_notation_melody(4, [sdk.CoreNotePlacement("tied", 1440, 2400, 60)]).copy_bytes()

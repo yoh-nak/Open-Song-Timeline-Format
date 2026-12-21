@@ -26278,5 +26278,14 @@
     "publicPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1",
     "verification": "Unauthenticated public ZIP and all examples matched. Additional cross-staff test passed on both visits.",
     "next": "Extend the cross-staff playhead probe to a permanent regression in sdk/multi-rests/check_note_entry.py"
+  },
+  "multiRestQuantizeStrength": {
+    "branch": "develop",
+    "baseCommit": "0a3a61b7e5e4a7a2c3e93ac91671b3cdb59dbedb",
+    "unit": "sdk/multi-rests",
+    "scope": "Optional integer strength_percent (0–100) for stage_phrase_quantize. The default yields the previous candidate bytes.",
+    "verification": "Windows x64, published Python wheel 1.1.27: check_note_entry.py, check_edits.py, check.py and the two README quantize examples passed. Checked a chord moving from 480 to 240 and a note moving from 3840 to 4080 at 50%, unchanged duration and IDs, other voice, exact Undo and Redo, and invalid strength.",
+    "limits": "Supported single Core voice. Native DAW and audio unverified. Standalone reference example, SDK export and schema unaffected.",
+    "next": "Verify the standalone candidate ZIP in a clean directory with the published Python wheel. For further quantize work, evaluate swing-grid behavior and unsupported notation subdivisions."
   }
 }

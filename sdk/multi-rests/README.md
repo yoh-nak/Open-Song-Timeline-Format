@@ -1028,6 +1028,26 @@ assert edit.undo(edit.after) == source
 
 Expected onset / 開始位置 / Inicio esperado / 预期起点: 960 ticks. Verified with the SDK 1.1.27 Python wheel. This reference produces a standalone candidate for a supported Core score. / 対応する単体Coreの候補を作る参照例です。 / Ejemplo de candidato Core autónomo. / 此示例生成独立 Core 候选。
 
+<a id="phrase-quantize-strength"></a>
+### Quantize strength · クオンタイズ強度 · Intensidad de cuantización · 量化强度
+
+- **日本語**　`strength_percent` に 0〜100 の整数を指定します。既定値の 100 は最寄りのグリッド点、50 は元の位置とグリッド点の中間です。補正後の位置を最寄りの Tick に丸め、ちょうど中間の場合は時間軸の後ろ側を採ります。全音が同じ位置にとどまる場合は `UNCHANGED_NOTE`、範囲外や整数以外は `INVALID_STRENGTH` です。
+- **English**　Set `strength_percent` to an integer from 0 to 100. The default of 100 reaches the grid and 50 moves halfway. Round the resulting position to the nearest tick, with ties toward the later tick. No movement returns `UNCHANGED_NOTE`. Invalid values return `INVALID_STRENGTH`.
+- **Español**　Usa un entero entre 0 y 100 en `strength_percent`. El valor predeterminado 100 ajusta a la cuadrícula y 50 mueve hasta la mitad. Redondea al tick más cercano y, en caso de empate, al posterior. Sin movimiento devuelve `UNCHANGED_NOTE`. Los valores no válidos devuelven `INVALID_STRENGTH`.
+- **简体中文**　`strength_percent` 接受 0 至 100 的整数。默认值 100 移至网格点，50 移至中点。结果取最近的时间刻，等距时取较晚的时间刻。位置不变时返回 `UNCHANGED_NOTE`。无效值返回 `INVALID_STRENGTH`。
+
+```python
+import json
+
+partial = stage_phrase_quantize(
+    source, inspect_rests(source, origin_tick=0), voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=1920, grid_ticks=960,
+    strength_percent=50,
+)
+assert json.loads(partial.after)["tracks"][0]["clips"][0]["notes"][0]["start"] == 720
+assert partial.undo(partial.after) == source
+```
+
 <a id="playhead"></a>
 ## Locate sounding notes · 0.20.0-rc.1
 
