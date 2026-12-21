@@ -13,7 +13,7 @@ python -B -X utf8 "$d/check_bend_si.py" bends
 
 ~~~text
 Windows x64 · CPython 3.12.14 · Python SDK 1.1.27 · 48000 Hz mono s16
-bends/{original,reverse}/prior.wav → tracked.wav    RMS 2048 ±0.1
+bends/{original,reverse}/prior.wav → linear.wav    RMS 2048 ±0.1
 bends.wav [28800,191280)   bends.json    MIDI 57, 69, 81
 linear cents     −60 → +60    +60 → −60    12 vowels
 max absolute error (cents) · 15 ms autocorrelation window
@@ -25,6 +25,8 @@ center         −0.75 ms           center            +0.75 ms
 
 ## ja
 
+[早い折り返し](early-si.md#ja) · linear.wav @ ebd648074 → tracked.wav
+
 [折り返し](turn-si.md#ja)
 
 [母音の立ち上がり](settle-si.md#ja)で従来は見送っていたピッチカーブ付きのスペイン語 /si/ を比較します。指定周波数をフレームごとに積算し、同じ母音内で整数周期先の波形を補間して重ねます。対象はノート両端に1点ずつある線形の cents カーブで、各点が±100以内の場合です。最初の1.5 msと15 ms以降は保持します。
@@ -32,6 +34,8 @@ center         −0.75 ms           center            +0.75 ms
 2通りの配置で12音すべての上昇・下降方向を維持しました。表は測定窓の中心での指定値との比較です。108点中13点で差が広がりました。差分と全体のPCMは一致しました。共通コードを使う参照実装で、聴感、言語別の明瞭度、他社製品、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Early turn](early-si.md#en) · linear.wav @ ebd648074 → tracked.wav
 
 [Turns](turn-si.md#en)
 
@@ -41,6 +45,8 @@ All 12 bends across two assignments retained their direction. The table compares
 
 ## es
 
+[Giro rápido](early-si.md#es) · linear.wav @ ebd648074 → tracked.wav
+
 [Giros](turn-si.md#es)
 
 Compare los ataques de /si/ en español con curvas omitidas por el [ejemplo anterior](settle-si.md#es). Se acumulan ciclos según la frecuencia indicada en cada cuadro y se interpolan muestras posteriores de la misma vocal a un número entero de ciclos. Solo se admiten curvas lineales en cents con dos puntos en los extremos de la nota dentro de ±100. Se conservan los primeros 1,5 ms y la señal desde 15 ms.
@@ -48,6 +54,8 @@ Compare los ataques de /si/ en español con curvas omitidas por el [ejemplo ante
 Las 12 curvas en dos repartos mantuvieron la dirección. Se compara el tono estimado con el objetivo en el centro de la ventana. El error aumentó en 13 de 108 mediciones. Coincidieron el PCM parcial y completo. Los procesos comparten código. Sin evaluar escucha, inteligibilidad por idioma, terceros, DAW ni tiempo real.
 
 ## zh
+
+[提前转折](early-si.md#zh) · linear.wav @ ebd648074 → tracked.wav
 
 [转折](turn-si.md#zh)
 

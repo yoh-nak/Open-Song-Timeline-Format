@@ -62,7 +62,26 @@ def positions(note,curve):
     return result
 
 
-def track(job,samples,events):
+def cycle_sample(samples,start,pos,length):
+    """Four-point Lagrange interpolation, confined to the same vowel."""
+    j=int(pos)
+    t=pos-j
+    left,right=samples[start+j:start+j+2]
+    linear=left+(right-left)*t
+    if j<1 or j+2>=length:
+        return linear
+    prev=samples[start+j-1]
+    after=samples[start+j+2]
+    return linear-t*(1-t)*((2-t)*(prev-2*left+right)+(1+t)*(left-2*right+after))/6
+
+
+def linear_sample(samples,start,pos,length):
+    j=int(pos)
+    left,right=samples[start+j:start+j+2]
+    return left+(right-left)*(pos-j)
+
+
+def track(job,samples,events,*,sample=cycle_sample):
     result,changes=settle(job,samples,events)
     if any(not c.get("targetNoteId") for c in job["pitchCurves"]):
         return result,changes
@@ -82,11 +101,8 @@ def track(job,samples,events):
             continue
         a=note["startFrame"]-job["pcm"]["startFrame"]
         x=samples[a:a+720]
-        future=[]
-        for pos in at:
-            j=int(pos)
-            left,right=samples[a+j:a+j+2]
-            future.append(left+(right-left)*(pos-j))
+        length=note["endFrame"]-note["startFrame"]
+        future=[sample(samples,a,pos,length) for pos in at]
         u,w=x[240:],future[240:]
         if min(rms(u),rms(w))<128:
             continue
@@ -120,12 +136,15 @@ def audition(folder,*,expected=None):
     takes=previous_by_voice(folder/"edit")
     _,_,x=compare(takes,source)
     changes,_,y=compare(takes,source,processor=track)
+    def linear(job,samples,events):
+        return track(job,samples,events,sample=linear_sample)
+    _,_,baseline=compare(takes,source,processor=linear)
     job=takes["voice.lead"][0]
     audit=dict(sourceSha256=job["sourceSha256"],startFrame=job["pcm"]["startFrame"],
                frameCount=len(y),voices=changes)
     (folder/"bends.json").write_bytes(encode(audit))
     save(folder/"bends.wav",y)
-    for name,data in (("prior",x),("tracked",y)):
+    for name,data in (("prior",x),("linear",baseline),("tracked",y)):
         gain=2048/rms(data)
         save(folder/(name+".wav"),[round(v*gain) for v in data])
 

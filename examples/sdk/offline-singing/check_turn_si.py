@@ -1,8 +1,9 @@
 """Probe rising and falling /i/ entries at three centers with ±0.75 ms offsets."""
 from copy import deepcopy
+import math
+from bend_si import cycle_sample,linear_sample
 import json
 from pathlib import Path
-import sys
 
 from turn_si import turns
 from bend_si import compare,positions,previous_by_voice,rms,settle,track
@@ -11,9 +12,23 @@ from connected_si import read
 from soft_si import bridge,expression,follow
 
 
-def check(folder):
+def check_tones():
+    for hz in (1000,4000,8000):
+        def wave(t):
+            return math.sin(2*math.pi*hz*t/48000)
+        samples=[wave(i) for i in range(100)]
+        probes=[i+k/16 for i in range(1,97) for k in range(1,16)]
+        errors=[rms([fn(samples,0,t,len(samples))-wave(t) for t in probes])
+                for fn in (linear_sample,cycle_sample)]
+        print("unit sine RMS error",hz,*errors)
+        assert errors[1]<errors[0]
+    assert cycle_sample([99,0,1,2,3,99],1,2.5,4)==2.5
+    assert cycle_sample([99,0,1,2,3,99],1,.5,4)==.5
+
+
+def check(folder,early):
     source=(folder/"paired.ostf").read_bytes()
-    assert source==turns()
+    assert source==turns(early=early)
     edit=previous_by_voice(folder/"edit")
     full=previous_by_voice(folder/"full")
     assert edit==full
@@ -25,7 +40,11 @@ def check(folder):
     audit=json.loads((folder/"bends.json").read_bytes())
     assert audit["voices"]==events and audit["startFrame"]==28800
     assert read(folder/"bends.wav")==y and len(y)==162480
-    for name,data in (("prior",x),("tracked",y)):
+    def linear(job,samples,events):
+        return track(job,samples,events,sample=linear_sample)
+    baseline=compare(edit,source,processor=linear)[2]
+    assert baseline!=y
+    for name,data in (("prior",x),("linear",baseline),("tracked",y)):
         gain=2048/rms(data)
         saved=read(folder/(name+".wav"))
         assert saved==[round(v*gain) for v in data] and abs(rms(saved)-2048)<.1
@@ -45,7 +64,7 @@ def check(folder):
             midi=n["midi"]
             pts=curve["points"]
             sign=-pts[0]["value"]/70
-            assert abs(sign)==1 and pts[1]["frame"]==n["startFrame"]+1200
+            assert abs(sign)==1 and pts[1]["frame"]==n["startFrame"]+(600 if early else 1200)
             assert [p["value"] for p in pts]==[sign*v for v in ([-70,35,0,-90] if length<5000 else [-70,35,0,0,-90])]
             def target(t):
                 frame=t+n["startFrame"]
@@ -70,11 +89,12 @@ def check(folder):
                 assert abs(actual-phase[i]-cycles)<1e-9
             assert prior[last:a+73]==z[last:a+73] and prior[a:a+720]!=z[a:a+720]
             last=a+719
-            ratio=rms(z[a:a+480])/rms(prior[a:a+480])
-            print(midi,round(ratio,5))
-            assert .89<ratio<1.11
+            assert .89<rms(z[a:a+480])/rms(prior[a:a+480])<1.11
             entry,peak,tail=[sign*pitch(z,a+t,midi) for t in (600,1200,length-600)]
-            assert entry<0<peak and tail<0
+            if early:
+                assert entry>0 and peak>0 and tail<0
+            else:
+                assert entry<0<peak and tail<0
             if length>5000:
                 assert abs(pitch(z,a+length//2,midi))<6
             for center in (600,720,960):
@@ -94,9 +114,15 @@ def check(folder):
 
 
 if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder",type=Path)
+    parser.add_argument("--early",action="store_true")
+    args=parser.parse_args()
+    check_tones()
     probes=[]
     for name in ("original","reverse"):
-        probes.extend(check(Path(sys.argv[1])/name))
+        probes.extend(check(args.folder/name,args.early))
     for shift in (0,-36,36):
         for center in (600,720,960):
             rows=[(x,y) for t,s,x,y in probes if t==center and s==shift]
