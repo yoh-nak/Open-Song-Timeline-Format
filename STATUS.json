@@ -1,12 +1,12 @@
 {
   "singingFastSi": {
     "branch": "develop",
-    "verifiedSource": "540846776ef7c7fc469fce1153dabd4461de697f",
-    "scope": "examples/sdk/offline-singing/continuous.py --s-i-entry, check_fast_si.py, fast-si.md. Reference CLI only.",
-    "verified": "Windows x64 CPython 3.12.14, Mira esa sirena. Two lead singers, lower WAV unchanged, ten exact excerpts, 49 level and length cases and two peak limits. Timing change used full lead, pitch change partial. Both reused lower and matched fresh WAVs.",
+    "verifiedSource": "960273b9a9ca40b8eb9323415f8f2bfb3e21b1a0",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-i-entry (sientry/2), check_fast_si.py, check_short_si.py, fast-si.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14. Short /i/ 3724 frames: compact-unrounded +0.69 dB, extended +0.79 dB. Lower unchanged, ten exact excerpts, partial edit matched fresh audio. 101 synthetic lengths. Long regression: 24 prior WAVs identical.",
     "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
-    "candidate": "Local source overlay OSTF-fast-si-example.zip SHA-256 f92ed2037d81447ce1531aec67b132607359eba4e665d2fa6c02652b9e1c37da",
-    "next": "Compare sirena/focus/compare.html blind and test shorter /i/ gates."
+    "candidate": "Local source overlay OSTF-fast-si-2-example.zip SHA-256 bc74e6c7d4798886c129ea131ff84e89cc4157cf2425ab5072635f3e0310f63a",
+    "next": "Listen blind to short-si/focus/compare.html and check the tap into /e/ on connected notes."
   },
   "singingSVowelCrest": {
     "branch": "develop",
