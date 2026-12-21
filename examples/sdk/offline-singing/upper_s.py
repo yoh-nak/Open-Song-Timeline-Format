@@ -23,7 +23,7 @@ def generate(root):
 
 
 def levels(x):
-    if len(x) != 300 or not any(x):
+    if not 300 <= len(x) <= 1200 or not any(x):
         return None
     high = rms(projection(x, 10000, 14000))
     wide = band_level(x)
@@ -33,12 +33,14 @@ def levels(x):
 
 
 def adjust(source, current):
+    if len(source) != len(current):
+        raise ValueError("mismatched consonant lengths")
     ref, start = levels(source), levels(current)
     if ref is None or start is None or abs(ref[2]-start[2]) <= .02:
         return current, None
     # Apply a small phase-preserving component with zero weight at both ends.
     high = projection(current, 10000, 14000)
-    taper = [compact_weight(min(i, 299-i, 40)) for i in range(300)]
+    taper = [compact_weight(min(i, len(current)-1-i, 40)) for i in range(len(current))]
     increment = min(.08, max(-.08, 10**((ref[2]-start[2])/20)-1))
     peak = min(32767, math.ceil(max(map(abs, source))*10**.15))
     energy = sum(x*x for x in current)

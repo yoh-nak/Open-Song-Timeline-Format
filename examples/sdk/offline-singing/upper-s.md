@@ -26,11 +26,15 @@ prior  15/21     .1186 → .1165     .0777 → .0791     .0959 → .0095
 
 ## ja
 
+[子音長の比較](varied-s.md#ja)
+
 [2帯域の補正](dual-s.md#ja)後の合唱で10〜14 kHzの割合を調整。新規出力先を使う。新しい母音配列と音域を合成する前に処理を固定した。blind は未使用の入力を表し、試聴試験ではない。各組の補正済み子音21か所を測定。MIDI 74 の /so su sa/ は original/0 の2.350秒直前で比較できる。
 
 音量合わせ前は最高域の偏差が0.01 dB以上縮まり、他2帯域の偏差増加が各0.005 dB以内の候補を採用。子音外と両端は保持し、対象のRMS変化は0.0005 dB以内。WAVでは新規素材の5〜9 kHzの偏差が11か所で増加し、最大増加は0.0051 dB。全16組で途中再開と全体合成が一致。共通コードの2声例。自然さ、明瞭さ、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Mixed lengths](varied-s.md#en)
 
 Adjust the 10–14 kHz share after [dual-band processing](dual-s.md#en). Use fresh directories. The algorithm was fixed before generating new orders and registers. The blind folder denotes held-out inputs, not a listening test. Measurements include 21 boosted phones per set. Compare MIDI 74 /so su sa/ in original/0 just before 2.350 s.
 
@@ -38,11 +42,15 @@ Before monitor gain, require at least 0.01 dB less upper drift and at most 0.005
 
 ## es
 
+[Duraciones mixtas](varied-s.md#es)
+
 Se ajusta la proporción de 10–14 kHz tras [dos bandas](dual-s.md#es). Use carpetas nuevas. El algoritmo quedó fijado antes de generar nuevas secuencias y registros. La carpeta blind contiene entradas reservadas, sin prueba auditiva. Se midieron 21 consonantes por grupo. Compare MIDI 74 /so su sa/ en original/0 justo antes de 2,350 s.
 
 Antes de normalizar se exige una reducción mínima de 0,01 dB en la desviación superior y un aumento máximo de 0,005 dB en cada otra banda. Se conservaron extremos y muestras exteriores. El RMS varió hasta 0,0005 dB. En los WAV nuevos la desviación de 5–9 kHz subió en 11 casos hasta 0,0051 dB adicionales. Los 16 pares parciales coincidieron con los completos. Dos voces con código común. Sin evaluar naturalidad, inteligibilidad, cobertura lingüística general, DAW ni tiempo real.
 
 ## zh
+
+[不同辅音时长](varied-s.md#zh)
 
 在[双频段处理](dual-s.md#zh)后调整 10–14 kHz 占比。请使用新目录。生成新元音序列和音域前已固定算法。blind 目录表示预留输入，未进行盲听。每组测量 21 个已增强的辅音。可在 MIDI 74 的 /so su sa/ 中比较 original/0 下 2.350 秒前的片段。
 
