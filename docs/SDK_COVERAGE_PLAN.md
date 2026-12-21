@@ -1,5 +1,9 @@
 # SDK coverage plan / SDK対応範囲計画
 
+2026-12-21 · [singing-smf/0.2](../examples/sdk/singing/import-smf.md) · Python reference import now accepts 1–4096 SMF 1 tempo events at fixed meter. Windows Python 3.12.14 verified exact source timing, lyric boundaries, 24 constant-tempo events, 107 rejections and CLI output. Export and preview remain constant-tempo only. No SDK API change.
+
+[Mac plug-in matrix](MAC_PLUGINS.md#en) · Four ad hoc signed Universal 2 reference bundles ran on macOS 15 natively and through Rosetta. VST3 discovery and proposals, CLAP native notes and both gain sessions were checked. No external DAW or Intel hardware claim. Existing SDK figures still apply because the changes concern loading and controller input.
+
 2026-12-21 · [singing-smf/0.1](../examples/sdk/singing/import-smf.md) · Python reference CLI only. SMF 1 to Core 6.0.0 candidate, constant tempo and meter, 1–8 monophonic vocal tracks. Windows Python 3.12.14 matched 24 note and lyric events and rejected 98 invalid or unsupported inputs. No SDK export, native project conversion or external host evidence. Next cover tempo changes.
 
 [SDK feature reference](../sdk/features/README.md) · [SDK機能一覧](../sdk/features/README.ja.md) · [Español](../sdk/features/README.es.md) · [简体中文](../sdk/features/README.zh.md) · 2026-12-21. The seven tables separate SDK exports, native libraries, reference hosts and offline examples. Studio integration remains unverified.

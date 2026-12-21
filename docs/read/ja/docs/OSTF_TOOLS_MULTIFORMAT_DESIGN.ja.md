@@ -2,6 +2,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![日本語](../../../images/nav/lang-ja.svg)](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
+[macOSでVST3・CLAPを使う場合の互換性表とビルド手順](../../../MAC_PLUGINS.md#ja)
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
 

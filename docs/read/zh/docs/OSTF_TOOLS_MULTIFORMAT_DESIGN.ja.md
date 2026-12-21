@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![简体中文](../../../images/nav/lang-zh.svg)](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
+[macOS 上的 VST3 与 CLAP 兼容性及构建步骤](../../../MAC_PLUGINS.md#zh)
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
 

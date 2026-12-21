@@ -1,11 +1,20 @@
 {
+  "macPluginBundles": {
+    "branch": "develop",
+    "verifiedCommit": "36d2e5f01091344da981789276270dd6834e2eda",
+    "scope": "sdk/cpp/tests/macos/ · VST3 ToolsGain + NoteInstrument and CLAP PortableGain + SineInstrument. Reference only, no SDK API change.",
+    "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50717603545/job/156502227192",
+    "checks": "macOS 15 arm64 and x86_64 via Rosetta. Four signed Universal 2 bundles, lipo, VST3 discovery and quantize, both gain sessions, stale refusal, inverse edit, state byte equality and recall in new processes. VST3 tuning and CLAP native sine.",
+    "limits": "No Intel hardware, DAW scan, commercial plugins or distribution signing.",
+    "next": "ctest --test-dir BUILD -R ^mac_plugins$ -V on Intel hardware. Capture host scan evidence independently."
+  },
   "singingSmfImport": {
     "branch": "develop",
-    "base": "8eda010904495ad8f1aef6a0b4e5177eb0119b70",
+    "base": "36d2e5f01091344da981789276270dd6834e2eda",
     "unit": "examples/sdk/singing/import_smf.py",
-    "scope": "singing-smf/0.1 reference CLI, fixed meter and tempo SMF 1 to Core 6.0.0 candidate",
-    "checked": "Windows Python 3.12.14, 24 events matched, 98 rejections, independent PPQ 480 fixture and CLI",
-    "remaining": "No native project adapters, external host or full schema checks. Next add independent tempo-map cases.",
+    "scope": "singing-smf/0.2 reference CLI, fixed meter and 1-4096 tempo events, SMF 1 to Core 6.0.0 candidate",
+    "checked": "Windows Python 3.12.14, 24 events matched, 107 rejections, PPQ 480 tempo boundaries, exact elapsed times and CLI",
+    "remaining": "No native project adapters, external host or full schema checks. Next export changing tempos independently of audio preview.",
     "next": "PYTHONPATH=sdk/python/src python examples/sdk/singing/check_import_smf.py"
   },
   "multiRestPhraseMove14": {

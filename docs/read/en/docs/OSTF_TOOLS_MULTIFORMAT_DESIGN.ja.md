@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
+[macOS VST3 and CLAP compatibility and build instructions](../../../MAC_PLUGINS.md#en)
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
 

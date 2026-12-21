@@ -21,3 +21,4 @@ Move a note or chord	Reference example	stage_note_move 0.11, requires OSTF Pytho
 Copy a note or chord	Reference example	stage_note_copy 0.12, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
 Copy a phrase	Reference example	stage_phrase_copy 0.13, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
 Move a phrase	Reference example	stage_phrase_move 0.14, requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 and published wheel, no DAW	Example	multi-rests/note_entry.py
+Mac plug-in bundles	Reference example	VST3 draft discovery and proposal IID, CLAP params and state	macOS 15 arm64 and x86_64 under Rosetta	Native reference hosts, gain and instrument fixtures, no external DAW	Experimental	cpp/tests/macos/verify.py

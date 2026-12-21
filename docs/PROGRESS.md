@@ -1,5 +1,13 @@
 # 開発引き継ぎ記録
 
+### 2026-12-21 · develop · 36d2e5f01091344da981789276270dd6834e2eda 基点 · 歌声MIDIのテンポ変更
+
+[singing-smf/0.2](../examples/sdk/singing/import-smf.md#ja) の import_smf.py が固定拍子・最大4096件のテンポをCore 6.0.0候補へ取り込み、原時刻を分数で記録。Windows Python 3.12.14でTick 480と720の歌詞、Tick 721の端数、4096件の上限、24音往復、107件拒否とCLIを確認。既存図の音符位置は不変。SDK公開宣言・規格変更なし。外部ホスト・全スキーマは未検証。次は試聴から独立した可変テンポ書出。sdk/python/src を PYTHONPATH に設定し `python examples/sdk/singing/check_import_smf.py`。
+
+### 2026-12-21 · develop · 36d2e5f01 · macOS版VST3・CLAP
+
+[互換性表とビルド手順](MAC_PLUGINS.md#ja) · [macOS 15 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50717603545/job/156502227192) でUniversal 2の4バンドルを署名・照合し、arm64とRosetta経由のx86_64で実行。VST3の発見・提案と音源の音程入力、CLAPの音源、両形式のゲイン変更・競合拒否・逆操作・別プロセスへの状態復元を確認。Apple libc++の小数読取とlipoの引数順を修正。Intel実機・実DAWは未検証。次はIntel実機で ctest --test-dir BUILD -R ^mac_plugins$ -V を実行する。
+
 ### 2026-12-21 · develop · 8eda010904495ad8f1aef6a0b4e5177eb0119b70 基点 · 歌声SMF 1取込
 
 [singing-smf/0.1](../examples/sdk/singing/import-smf.md#ja) は原本を保持し、一定テンポ・拍子の単音声部からCore 6.0.0候補を作るPython実行例。Windows Python 3.12.14で独立入力、3声部24音の往復、98件の拒否とCLIを確認。図は独立入力の再読込値。SDK公開宣言・規格の変更なし。専用形式は未実装、外部ホスト・全スキーマは未検証。次はテンポ変更の独立例を追加し、sdk/python/src を PYTHONPATH に設定して `python examples/sdk/singing/check_import_smf.py`。
