@@ -1073,6 +1073,8 @@ The audio-analysis example tracks repeated string starts and signed errors befor
 
 The audio-analysis example traces repeated string starts and compares rejected peak classes at 20 and 50 ms.
 
+The audio-analysis example compares four weak peak rankings on string passages with equal numbers of additions.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

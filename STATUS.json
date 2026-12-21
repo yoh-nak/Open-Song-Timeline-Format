@@ -1,4 +1,12 @@
 {
+  "onsetStringRanking": {
+    "branch": "develop",
+    "verifiedSource": "5b57ccf91dca0dfb099c5a23eec3f5545374eb44",
+    "scope": "examples/sdk/audio-analysis/onset_string_ranking.py, string-ranking.md, test_onset_string_ranking.py. Offline onset-string-ranking/1.",
+    "verified": "Windows x64 Python 3.12.14. Eight tests passed. CLI, 24 table cells, prior assignments and catalog links checked. Five flux selections per passage raised 20 ms repeat matches from five to seven and added 83 false positives. Relocated 11199569 bytes of prior temporary reports with matching hashes.",
+    "limits": "Same 20 passages. Both gains on violin. No SDK export, DAW, listening or automatic edits. Original checkout disk full, verified in a separate clone.",
+    "next": "Compare spacing at equal counts. Run python onset_string_ranking.py MUSICNET_DIR NEW_REPORT.json and set OSTF_RANKING_REPORT to the result for python -m unittest test_onset_string_ranking in examples/sdk/audio-analysis."
+  },
   "portableDspDelayTimeSeek": {
     "branch": "develop",
     "verifiedCommit": "0cf56d79a68bee3f921c2f82b7f68ff09e05d420",

@@ -1,4 +1,16 @@
 {
+  "既存の発音候補に近い弱いピークを除くと、同じ追加件数で余分な検出が減るか検証する。": {
+    "en": "Test whether excluding weak peaks near retained events reduces false positives at equal addition counts.",
+    "ja": "既存の発音候補に近い弱いピークを除くと、同じ追加件数で余分な検出が減るか検証する。",
+    "es": "Comprobar si excluir picos débiles cercanos a eventos conservados reduce falsos positivos con igual número de adiciones.",
+    "zh": "验证排除靠近已有起音的弱峰能否在新增数量相同时减少误检。"
+  },
+  "The audio-analysis example compares four weak peak rankings on string passages with equal numbers of additions.": {
+    "en": "The audio-analysis example compares four weak peak rankings on string passages with equal numbers of additions.",
+    "ja": "audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、区間ごとの追加件数をそろえて比較する。",
+    "es": "El ejemplo audio-analysis compara cuatro métodos de selección de picos débiles en cuerdas con igual número de adiciones por fragmento.",
+    "zh": "audio-analysis 示例以相同的每段新增数量比较四种弦乐弱峰筛选方法。"
+  },
   "弦楽器の弱いピークの選び方を、区間ごとの追加候補数をそろえて比較する。": {
     "en": "Compare weak string peak selection methods with the same number of additions per passage.",
     "ja": "弦楽器の弱いピークの選び方を、区間ごとの追加候補数をそろえて比較する。",
