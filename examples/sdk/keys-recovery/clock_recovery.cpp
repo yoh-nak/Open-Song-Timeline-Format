@@ -87,7 +87,7 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 enum class Refill { off, normal, delayed, startup, startupDelayed,
                     waitFirst, fillFirst, waitLate, fillLate,
                     wait480, fill480, wait960, fill960, release, releaseDelayed,
-                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed };
+                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed, restarts };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -411,10 +411,75 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     return 0;
 }
 
+// One prepared instrument and one client. Advance the song only by the
+// device frames observed while the stream is confirmed empty and stationary.
+static int restarts(T& player, const std::vector<float>& reference,
+                    IAudioClient* client, IAudioRenderClient* sink, IAudioClock* stream,
+                    IAudioClock2* device, HANDLE ready, UINT32 capacity, UINT64 frequency,
+                    DWORD round) {
+    CHECK(capacity<=2880 && anchor+4*(T::maxGap+capacity)<=frames);
+    const UINT64 ticks=capacity*(frequency/rate);
+    std::vector<float> left(capacity),right(capacity);
+    CHECK(compareUntil(player,reference,anchor-capacity)==0);
+    auto packet=[&]() {
+        const auto at=player.position();
+        CHECK(at+capacity<=frames);
+        for (UINT32 i=0;i<capacity;i+=block) {
+            const auto n=std::min(block,capacity-i);
+            CHECK(player.render(at+i,left.data()+i,right.data()+i,n)==R::ok);
+        }
+        for (UINT32 i=0;i<capacity;++i)
+            CHECK(left[i]==reference[2*(at+i)] && right[i]==reference[2*(at+i)+1]);
+        BYTE* data=nullptr;
+        CHECK(sink->GetBuffer(capacity,&data)==S_OK);
+        auto* stereo=reinterpret_cast<float*>(data);
+        for (UINT32 i=0;i<capacity;++i) {
+            stereo[2*i]=left[i];
+            stereo[2*i+1]=right[i];
+        }
+        CHECK(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT)==S_OK);
+        return 0;
+    };
+    CHECK(packet()==0);
+    Playback initial{};
+    CHECK(drain(client,stream,ticks,initial,ready)==0);
+    for (unsigned i=0;i<4;++i) {
+        const auto at=player.position();
+        const DWORD delay=i%2 ? 35 : 55;
+        UINT64 first=0,last=0,position=0;
+        UINT32 padding=0;
+        CHECK(device->GetDevicePosition(&first,nullptr)==S_OK);
+        Sleep(delay);
+        CHECK(device->GetDevicePosition(&last,nullptr)==S_OK);
+        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==ticks);
+        CHECK(client->GetCurrentPadding(&padding)==S_OK && !padding);
+        CHECK(client->Stop()==S_OK);
+        CHECK(last>first && last-first<=T::maxGap && last-first<=frames-at);
+        const auto resume=at+(last-first);
+        const auto begin=Clock::now();
+        CHECK(player.recover(resume)==R::ok && player.position()==resume);
+        const auto recovered=Clock::now();
+        CHECK(client->Reset()==S_OK);
+        CHECK(stream->GetPosition(&position,nullptr)==S_OK && !position);
+        CHECK(packet()==0);
+        Playback playback{};
+        CHECK(drain(client,stream,ticks,playback,ready)==0);
+        CHECK(stream->GetPosition(&position,nullptr)==S_OK && position==ticks);
+        std::cout<<round<<'\t'<<capacity<<'\t'<<i<<'\t'<<at<<'\t'<<delay
+                 <<'\t'<<first<<'\t'<<last<<'\t'<<resume<<'\t'<<player.position()
+                 <<'\t'<<frequency<<'\t'<<position<<'\t'<<elapsed(begin,recovered)
+                 <<'\t'<<elapsed(begin,playback.started)<<'\n';
+    }
+    CHECK(client->Stop()==S_OK);
+    CHECK(compareUntil(player,reference,frames)==0);
+    return 0;
+}
+
 static int trial(IMMDevice* endpoint, const KeysHost& prepared,
                  const std::vector<T::Message>& events, const std::vector<float>& reference,
                  DWORD waitMs, bool timing, bool compare, bool eventDriven,
-                 Refill refill=Refill::off, int periods=3, bool profile=false, bool observe=false) {
+                 Refill refill=Refill::off, int periods=3, bool profile=false, bool observe=false,
+                 DWORD restartRound=0) {
     std::unique_ptr<void,decltype(&CloseHandle)> ready(
         eventDriven ? CreateEventW(nullptr,FALSE,FALSE,nullptr) : nullptr,CloseHandle);
     CHECK(!eventDriven || ready);
@@ -445,6 +510,9 @@ static int trial(IMMDevice* endpoint, const KeysHost& prepared,
     const UINT64 endTicks=capacity*(frequency/rate);
     T player;
     CHECK(player.prepare(prepared,block,reference.size()/2,events));
+    if (refill==Refill::restarts)
+        return restarts(player,reference,client.Get(),sink.Get(),stream.Get(),device.Get(),
+                        ready.get(),capacity,frequency,restartRound);
     CHECK(compareUntil(player,reference,anchor)==0);
     Playback initial{},restart{};
     CHECK(prime(sink.Get(),capacity)==0);
@@ -616,6 +684,15 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     CHECK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
+    if (refillPeriods==-8) {
+        std::cout<<"round\tcapacity\tgap\tat\tdelay_ms\tfirst\tlast\tresume\tend"
+                   "\tfrequency\tticks\trecover_ns\trestart_ns\n";
+        for (DWORD round=0;round<4;++round)
+            for (int q=0;q<2;++q)
+                CHECK(trial(endpoint.Get(),prepared,events,reference,0,false,false,true,
+                            Refill::restarts,(round+q)%2 ? 6 : 3,false,false,round)==0);
+        return 0;
+    }
     if (refillPeriods<0) {
         const bool scheduler=refillPeriods==-6;
         const bool renderCycles=scheduler || refillPeriods==-4;
@@ -717,7 +794,7 @@ int main(int argc,char** argv) {
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
+    const int periods=option=="--restarts" ? -8 : option=="--cpu-batch" ? -7 : option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
                       option=="--sustained" ? -3 :
                       option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
                       option=="--refill" || option=="--profile" || option=="--observe" ? 3 :

@@ -735,3 +735,42 @@ Windows 11 x64 · MSVC 2022 /O2 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo 
 **Español** · Se reconstruyeron los seis retrasos desde sus puntos de recuperación. Los 720 intervalos coincidieron exactamente en ambos canales. Los 240 bloques individuales terminaron en 10 ms o menos. La mediana de la pausa fue 45.9652 ms. Los incrementos de CPU fueron múltiplos de 15.625 ms, incluso cero durante el trabajo. La resta no mide la espera del sistema. Los totales de 224 bloques no determinan el plazo de cada bloque.
 
 **简体中文** · 从各自的恢复点重建六个超时位置。720 个区间的双声道样本全部一致。240 次单块渲染均在 10 毫秒内完成。对照等待中位数为 45.9652 毫秒。CPU 增量均为 15.625 毫秒的整数倍，实际渲染时也可能为零。相减无法确定系统等待时间，连续 224 块的总耗时也无法判定每块是否超时。
+
+<a id="restarts"></a>
+## Consecutive silent WASAPI restarts
+
+[First capture](restarts_first.tsv) · [Repeat](restarts.tsv) · [Host](clock_recovery.cpp) · [Analysis](restarts.py) · [Tests](test_restarts.py)
+
+Use the Windows build and saved fixtures above. From a separate build folder in cmd.exe, set SRC to the example source directory. Omit the file argument to analyze both archived captures together.
+
+```bat
+clock_recovery.exe --restarts > new.tsv && python -B "%SRC%\restarts.py" new.tsv
+python -B "%SRC%\restarts.py"
+```
+
+```mermaid
+flowchart LR
+ A[Drain to submitted end] --> B[Observe device frames while empty]
+ B --> C[Stop and recover skipped MIDI]
+ C --> D[Reset client clock to zero]
+ D --> E[Render and compare stereo refill]
+ E --> F[Start silent stream]
+ F --> A
+```
+
+Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · MSVC 2022 /O2 · 48 kHz stereo · 480-frame DSP blocks. Two captures of eight trials. One prepared player and one client per trial, four cycles each. Request 55 / 35 / 55 / 35 ms after draining at song frame 22000 and subsequent packet ends. Advance only by the observed device delta (1–8192 frames). The stream must remain at the submitted end with zero padding. The next refill starts at the recovered position. Check the final suffix through frame 71999 offline.
+
+Times in ms are median / nearest-rank p99 / maximum for 32 recoveries per queue. The 10 ms comparison is one DSP block duration. Restart runs from entry into recovery after Stop through return from Start, including Reset, rendering, exact comparison and buffer transfer. It excludes the deliberate hold, Stop and time to first output.
+
+|Queue frames|Stereo frames after recovery|Recover ms|>10 ms|Restart ms|>10 ms|
+|---:|---:|---|---:|---|---:|
+|1440|46080|1.0108 / 4.7825 / 4.7825|0|2.25425 / 13.6068 / 13.6068|2|
+|2880|92160|0.89705 / 11.8889 / 11.8889|1|3.4097 / 33.4079 / 33.4079|5|
+
+**日本語**　同じ音源を保ったまま、各試行で空のキューから 4 回復帰しました。全 16 試行でペダル解除（22999）とベースの同時離鍵・再打鍵（24000）を復帰処理中に通過しました。36217 の打鍵は空白区間に 4 回、再充填区間に 12 回入りました。復帰直後の転送元 138240 ステレオフレームは保存ホストの original.f32 と完全一致しました。無音試験のため、実際の出音までの遅延、可聴音切れ、DAW 適合は未確認です。
+
+**English** · All 16 trials crossed pedal release at 22999 and the simultaneous bass off/on at 24000 during recovery. The note at 36217 occurred in four gaps and twelve refills. All 138240 resumed stereo source frames matched the saving host's original.f32 exactly. Silent submission leaves audible latency, dropouts and DAW support unverified.
+
+**Español** · Las 16 pruebas incluyeron la liberación del pedal en 22999 y el fin e inicio simultáneos del bajo en 24000 durante la recuperación. La nota de 36217 cayó en cuatro pausas y doce recargas. Los 138240 fotogramas estéreo de origen coincidieron exactamente con original.f32. La salida silenciosa no verifica la latencia audible, los cortes ni la compatibilidad con un DAW.
+
+**简体中文** · 每次试验使用同一音源连续恢复四次。16 次试验均在恢复期间经过 22999 处的踏板释放和 24000 处同时发生的低音关音与开音。36217 处的音符有 4 次落在空白区间，12 次落在重新填充区间。恢复后的 138240 个立体声源帧与 original.f32 完全一致。静音试验未验证实际出声延迟、可听中断或 DAW 兼容性。

@@ -4231,3 +4231,7 @@ Windows 11 x64 reference only, instrument-dsp-v0.26.0-rc.1. The host recorded QP
 ### [Keys thread CPU accounting](../examples/sdk/keys-recovery/README.md#cpu-batch)
 
 Windows 11 x64 reference host, instrument-dsp-v0.26.0-rc.1. Six late 48 kHz positions replayed offline. GetThreadTimes returned zero for all 240 individual 480-frame renders. Observed batch CPU deltas were multiples of 15.625 ms. Per-block CPU and scheduler waits still require independent evidence. No SDK export or DAW qualification.
+
+### [Keys consecutive restarts](../examples/sdk/keys-recovery/README.md#restarts)
+
+Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480 frames. One player per four empty-queue recoveries. Both silent WASAPI captures passed source comparison for all 138240 resumed frames. Seven of 64 recovery-to-Start intervals exceeded 10 ms including validation. No audible output or external DAW evidence.
