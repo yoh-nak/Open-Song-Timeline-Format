@@ -30,11 +30,15 @@ Hz          MIDI n     phones    mean             max
 
 ## ja
 
+[2帯域の補正](dual-s.md#ja)
+
 新規出力先で[短い子音](short-s.md#ja)と比較。補正量の誤差を優先し、0.001 dB以内を同等として、合唱の子音全体に対する4〜10 kHz帯の割合が元に近いフェードを選ぶ。40フレームの候補は最初と最後の8フレームで変化速度を滑らかに調整する。補正は最大3 dB。音量をそろえる前の子音外PCMは保持した。
 
 全33か所で40フレームが選ばれ、固定40フレームに対する利点は未確認。選択に使わない5〜9 kHz帯を試聴WAVの矩形窓DFTで測ると、18か所で差が縮まり3か所で拡大。共通コードの2声例。自然さ、明瞭さ、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Dual band](dual-s.md#en)
 
 Compare [short consonants](short-s.md#en) in fresh directories. Prioritize gain accuracy, treating errors within 0.001 dB as equal. Then minimize the change in the 4–10 kHz share of the whole mixed consonant. The 40-frame candidate eases the gain slope over the first and last eight frames. Boost is capped at 3 dB. Outside-phone PCM stayed intact before monitor gain.
 
@@ -42,11 +46,15 @@ All 33 corrections chose 40 frames. No advantage over fixed 40 frames was shown.
 
 ## es
 
+[Dos bandas](dual-s.md#es)
+
 Compare [consonantes breves](short-s.md#es) en carpetas nuevas. Se prioriza la precisión de la ganancia, considerando equivalentes los errores de hasta 0,001 dB. Después se minimiza el cambio de la proporción de 4–10 kHz en la consonante mezclada. La rampa de 40 muestras suaviza la pendiente en las ocho primeras y últimas. Máximo 3 dB. Se conserva el PCM exterior antes de normalizar.
 
 Los 33 ajustes eligieron 40 muestras. No se demostró ventaja frente a usar siempre 40. Una DFT independiente con ventana rectangular de los WAV a 5–9 kHz mostró 18 desviaciones menores y tres mayores. Dos voces con código común. Sin evaluar naturalidad, inteligibilidad, cobertura lingüística general, DAW ni tiempo real.
 
 ## zh
+
+[双频段](dual-s.md#zh)
 
 在新目录中比较[短辅音](short-s.md#zh)。优先保证增益精度，将 0.001 dB 以内的误差视为相同，再尽量减少混音辅音中 4–10 kHz 占比的变化。40 帧方案在首尾各 8 帧平滑改变增益斜率。增益不超过 3 dB，统一试听音量前保留音素外 PCM。
 
