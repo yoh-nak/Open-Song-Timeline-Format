@@ -1,4 +1,13 @@
 {
+  "singingApproachPreview": {
+    "branch": "develop",
+    "verifiedSource": "baf21ff632684075797c0ee9cdac7f0a97eef7ff",
+    "scope": "examples/sdk/offline-singing/approach_preview.py, receive_transfer.mjs, check_approach_receiver.py, check_approach.py, approach.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick resynthesis. PPQ 960 fractional BPM. Three pitch approaches, six smaller two-point F0 differences, lower rise estimator-dependent. Four partial WAVs match full. Clip-relative pitch verification fixed, three ranges regenerated.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-approach-example.zip SHA-256 e0b541aedf4906e39beb5bdd7fed44c793c709ed3be3a127aadbe0961cc6bd7e",
+    "next": "Investigate the lower rising vowel transition near frame 87491 with separate excitation and filter measurements."
+  },
   "singingCastRanges": {
     "branch": "develop",
     "verifiedSource": "cb33de8cdaed4bfedd82e330402d00ae03b5042a",
