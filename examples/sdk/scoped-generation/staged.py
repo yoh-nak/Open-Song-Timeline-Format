@@ -8,6 +8,7 @@ import ostf_sdk as sdk
 from ostf_sdk._json import _append_validated_array_members, _remove_validated_array_member
 from ostf_sdk._validation import _inspect_edition_core
 from ostf_sdk.tools import encode_draft_tool_proposal_request
+from patterns import perform
 from grouped import check_meter_map, grouped_part
 from scoped import LIMIT, PARTS, PITCH, bars, encode, end, require, single
 
@@ -169,6 +170,11 @@ class Arrangement:
 
     def _local(self, stage, settings):
         q, seed = self._q, settings["seed"]
+        if "pattern" in settings:
+            require(stage in PARTS, "patterns require a performance stage")
+            chords = self._payload("harmony")
+            windows = [(at, stop, *grid_for(chords, at, stop, grid, stage)) for at, stop, grid in self._bars]
+            return perform(stage, settings, self._payload("structure"), self._score, chords, windows)
         if stage == "structure":
             layouts = q["template"]["layouts"]
             return layouts[seed % len(layouts)]

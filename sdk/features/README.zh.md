@@ -21,7 +21,7 @@
 
 | 功能 | 功能说明 | 使用方法 | 开发情况 |
 |---|---|---|---|
-| 分阶段编曲 | 在 JavaScript 中比较 Python 选出的两个方案，一次应用并撤销。 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) | [状态](#arrangement) |
+| 分阶段编曲 | 在 JavaScript 中比较 Python 选出的两个方案，一次应用并撤销。 重复并变化动机，加入贝斯和鼓。 | [Tools v1](../../examples/sdk/scoped-generation/README.md#staged-review) · [SQLite](../../examples/sdk/scoped-generation/README.md#saved-rounds) · [Motif](../../examples/sdk/scoped-generation/README.md#motif) | [状态](#arrangement) |
 | MIDI / OSTF | 按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) | [OSTF](#core-status) · [MIDI](#midi) |
 | 乐谱编辑与 MusicXML | 检查乐谱布局，预览起始速度或反复记号后生成候选修改。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) | [状态](#xml-status) |
 | 乐谱识别 | 从 PDF 或 PNG 乐谱提取候选 Core 乐曲。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#sloping-beams) | [状态](#recognition) |
@@ -64,7 +64,7 @@
 
 | 功能 | 版本、验证范围与限制 | 依据 |
 |---|---|---|
-| <a id="arrangement"></a>分阶段编曲 | 在 Windows 内存参考宿主上验证了新和弦、沿用和弦、结构变更及桥段重生成四例。未测试真实 DAW 或在线 AI。 八项 SQLite 测试覆盖跨进程重启的三级撤销与重做，以及分支后旧候选的保留。 SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 | [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) |
+| <a id="arrangement"></a>分阶段编曲 | 在 Windows 内存参考宿主上验证了新和弦、沿用和弦、结构变更及桥段重生成四例。未测试真实 DAW 或在线 AI。 八项 SQLite 测试覆盖跨进程重启的三级撤销与重做，以及分支后旧候选的保留。 SDK 1.1.27 · CPython 3.12.14 · Node.js 24.19.0 四小节示例进入桥段时的跳进从8个半音变为5个半音。未进行听感评测。 | [test_staged_review.py](../../examples/sdk/scoped-generation/test_staged_review.py) · [test_saved_session.py](../../examples/sdk/scoped-generation/test_saved_session.py) · [test_patterns.py](../../examples/sdk/scoped-generation/test_patterns.py) |
 | <a id="delete"></a>删除乐句 | 0.15.0-rc.1 · 候选版。仅限单个分谱。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.15.0-rc.1.json) |
 | <a id="stretch"></a>伸缩乐句 | 0.16.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.16.0-rc.1.json) |
 | <a id="transpose"></a>乐句移调 | [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [check_note_entry.py](../multi-rests/check_note_entry.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.17.0-rc.1.json) |
