@@ -1,4 +1,13 @@
 {
+  "singingUpperRestE": {
+    "branch": "develop",
+    "verifiedSource": "2974ad235851d067303908f0211e845e8252c120",
+    "scope": "examples/sdk/offline-singing/continuous.py --upper-rest-e, check_upper_rest_e.py, upper-rest-e.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese/Spanish Morning Sea, -23.01 to -19.51 dBFS, lower unchanged, eight excerpt matches. MIDI 81 to 80 partial edit and reused lower matched full WAVs.",
+    "listening": "Level-matched blind pairs prepared. Intelligibility, naturalness, breath and balance not rated. No real-time or DAW test.",
+    "candidate": "Local example overlay OSTF-upper-rest-e-example.zip SHA-256 cff780e6210c1725af5de38bfb687a73257e49ccc40a84fe15b579d0ededf512",
+    "next": "python examples/sdk/offline-singing/check_upper_rest_e.py new-folder and rate compare.html and focus/compare.html blind."
+  },
   "sdkFeatureMaturity": {
     "branch": "develop",
     "source": "0e358737d84555ef87acf89007523ee6636c0b67",

@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
+| Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 离线示例 · 休止后高音 /e/，待听评 · Windows x64 CPython 3.12.14. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) |
 
 <a id="singing"></a>
 ## singing-host/1

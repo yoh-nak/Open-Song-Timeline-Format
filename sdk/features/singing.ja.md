@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Preview · 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
+| Preview · 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 オフライン例 · 休符後の高音 /e/、聴感未評価 · Windows x64 CPython 3.12.14. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#ja) |
 
 <a id="singing"></a>
 ## singing-host/1

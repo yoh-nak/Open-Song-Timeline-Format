@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 2974ad235 · [High /e/ after a rest](../examples/sdk/offline-singing/upper-rest-e.md#en) Windows CPython 3.12.14, optional offline example. Eight excerpt matches and edited duet WAV equality. Listening pending.
+
 2026-12-21 - 8577de77f - [Pitch reselection](../tools/audio_editing.md#reselect) - Python preview, 52 selections and 156 exact baseline WAVs. One Node reopen. No DAW or listening claim.
 2026-12-21 · af4a51d8d · [Offline audition](../examples/sdk/offline-singing/audition-duet.md#en) Windows x64 Python + Node timing probe, C++ verified playback, full render then slice. No SDK API change.
 
