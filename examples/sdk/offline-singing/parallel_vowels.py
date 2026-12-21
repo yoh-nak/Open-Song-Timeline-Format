@@ -10,7 +10,8 @@ import zlib
 from continuous import ANTICIPATE, ONSET_STATE, PROFILES, _friction_seed, coefficients, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False, join_si=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False, join_si=False, ease_si=False):
+    join_si=join_si or ease_si
     soft_si=soft_si or join_si
     steady_entry=steady_entry or soft_si
     phrase_entry=phrase_entry or steady_entry
@@ -56,6 +57,8 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
         caps=dict(caps,engineId=f"formants-{singer}-parallel-soft-si/1",softSI=True)
     if join_si:
         caps=dict(caps,engineId=f"formants-{singer}-parallel-join-si/1",joinSI=True)
+    if ease_si:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-ease-si/1",easeSI=True)
     return caps
 
 
@@ -133,6 +136,27 @@ def _phrase_entry(audio,origin,body,phones,points,vowels,voice_id,steady=False):
             _steady_attack(audio,start,dry)
 
 
+def _ease_si(samples,start,duration,strength):
+    """Spread an abrupt first voiced crest without tracking individual cycles."""
+    if duration<=2688:
+        return
+    # A slow return limits a second surge. Keep at least 8 ms before the next phone.
+    span=min(5760,duration-384)
+    initial=math.sqrt(sum(x*x for x in samples[start:start+144])/144)
+    body=math.sqrt(sum(x*x for x in samples[start+192:start+576])/384)
+    excess=20*math.log10(max(1,body)/max(1600,initial))-5
+    depth=min(6,max(0,excess)*.65)*strength*_smooth((duration-2688)/960)
+    if not depth:
+        return
+    for i in range(24,span):
+        weight=_smooth((i-24)/264)*_smooth((span-1-i)/(span-480))-.8*_smooth((i-24)/52)*_smooth((228-i)/96)
+        value=samples[start+i]
+        gain=10**(-depth*weight/20)
+        if gain>1:
+            gain=1+(gain-1)*(1-abs(value)/32768)
+        samples[start+i]=round(value*gain)
+
+
 def _join_si(samples,job,points):
     """Carry a short, band-limited jet across /s/ into /i/, even on a vowel seek."""
     from continuous import S_BANDS
@@ -165,6 +189,8 @@ def _join_si(samples,job,points):
             value=samples[k]
             room=1-abs(value)/32768
             samples[k]=value+round(max(-32767,min(32767,gain*x*w))*room)
+        if job["capabilities"].get("easeSI"):
+            _ease_si(samples,onset-origin,event["endFrame"]-onset,strength)
 
 
 def render_balanced(job,caps,vowels):
@@ -240,6 +266,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--ease-si",action="store_true",help="ease abrupt voiced attacks after joined /si/")
     mode.add_argument("--join-si",action="store_true",help="continue friction across the /si/ boundary")
     mode.add_argument("--soft-si",action="store_true",help="ease high frequencies at the end of IPA /s/ before /i/")
     mode.add_argument("--steady-entry",action="store_true",help="stabilize breath level at vowel entry")
@@ -253,7 +280,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si,join_si=args.join_si)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si,join_si=args.join_si,ease_si=args.ease_si)
     job=json.loads(sys.stdin.buffer.read().decode("utf8"))
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")
