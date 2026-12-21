@@ -1,4 +1,13 @@
 {
+  "singingFullTapSlide": {
+    "branch": "develop",
+    "verifiedSource": "e1b9294e789b775e17246be796e9f1324383d650",
+    "scope": "examples/sdk/offline-singing/continuous.py --full-tap-slide, check_full_tap_slide.py, full-tap-slide.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Mira. 2880 offset cases, ten exact excerpts, maximum oscillator step below one cent on 388-frame tap in both voices. PCM arrival pitch within 0.2 cents. Partial lower edit matched fresh WAVs. check_tap_curve.py passed.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-full-tap-slide-example.zip SHA-256 93d3516cced1f5635bc54876fb334ce2462aebaea70b31c90c321018b82659e2",
+    "next": "Review slide/focus/compare.html blind and verify descending taps in another phrase."
+  },
   "singingBriefTapBridge": {
     "branch": "develop",
     "verifiedSource": "8c5e3a5bce4b2923380e759205c3e8a5984b6430",

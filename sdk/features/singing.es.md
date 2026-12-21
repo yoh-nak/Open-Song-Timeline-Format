@@ -17,7 +17,7 @@ Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/2 · brieftapbridge/1 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) · [Ataque de /si/ corta y sostenida](../../examples/sdk/offline-singing/fast-si.md#es) · [Vibrantes breves](../../examples/sdk/offline-singing/brief-tap-bridge.md#es) |
+| Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14 · Afinación a dos voces · fulltapslide/1 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) · [Ataque de /si/ corta y sostenida](../../examples/sdk/offline-singing/fast-si.md#es) · [Vibrantes breves](../../examples/sdk/offline-singing/brief-tap-bridge.md#es) · [Afinación de vibrantes breves](../../examples/sdk/offline-singing/full-tap-slide.md#es) |
 
 <a id="singing"></a>
 ## singing-host/1
