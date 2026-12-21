@@ -4279,10 +4279,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     late_share += long_descent*(.65-late_share)*_ease(clearance/35)**2
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
         mid_gain = 0.
+        track_mid = False
         if (caps.get("midVowelBalance") and symbol in ("e","o") and symbol in vowels
-                and curve is None and event.get("namespace") is None
+                and event.get("namespace") is None
                 and start == note["startFrame"] and stop == note["endFrame"]):
-            mid_gain = _mid_vowel_balance(source, 440*2**((note["midi"]-69)/12), stop-start)
+            if curve is None:
+                mid_gain = _mid_vowel_balance(source, 440*2**((note["midi"]-69)/12), stop-start)
+            elif caps.get("midVowelCurve") and stop-start > .100*RATE:
+                track_mid = True
+                mid_alpha = 1-math.exp(-1/(.008*RATE))
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
         transition = vowel_ahead
@@ -5719,6 +5724,21 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if curve["interpolation"] == "linear" and index+1 < len(points) and frame > p["frame"]:
                     q = points[index+1]
                     cents += (q["value"] - cents) * (frame-p["frame"]) / (q["frame"]-p["frame"])
+            if track_mid and frame < stop:
+                # Use the authored cents before automatic gestures. Sample
+                # the response every millisecond and smooth even step curves.
+                # A checkpoint always resumes at the phone boundary.
+                if (frame-start) % (RATE//1000) == 0:
+                    mid_pitch = 440*2**((note["midi"]-69+cents/100)/12)
+                    mid_target = _mid_vowel_balance(source, mid_pitch, stop-start)
+                    if frame == start:
+                        mid_gain = mid_anchor = mid_target
+                        mid_initial = cents
+                    # Avoid turning small inflections into a volume wobble.
+                    # Crossfade from fixed balance over the second semitone.
+                    follow = _ease((abs(cents-mid_initial)-100.)/100.)
+                    mid_target = mid_anchor + follow*(mid_target-mid_anchor)
+                mid_gain += mid_alpha*(mid_target-mid_gain)
             if glide and stop - glide <= frame < stop:
                 # Smoothstep in cents, ending at the next pitch with zero slope.
                 progress = (frame - (stop - glide)) / glide
@@ -7841,6 +7861,8 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--mid-vowel-curve", action="store_true",
+                        help="track explicit pitch curves in sustained /e/ and /o/ balance")
     parser.add_argument("--mid-vowel-balance", action="store_true",
                         help="balance sustained high /e/ and /o/ against the singer's harmonic response")
     parser.add_argument("--high-rest-n", action="store_true",
@@ -8082,6 +8104,8 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry_level and not args.rest_entry:
         parser.error("--rest-entry-level requires --rest-entry")
+    if args.mid_vowel_curve and not args.mid_vowel_balance:
+        parser.error("--mid-vowel-curve requires --mid-vowel-balance")
     if args.high_rest_n and not (args.rest_n_opening and args.nasal_register and args.n_fundamental):
         parser.error("--high-rest-n requires --rest-n-opening, --nasal-register and --n-fundamental")
     if args.rest_n_opening and not (args.rest_entry and args.nasal_n and args.oral_opening and args.mid_front_opening):
@@ -8820,6 +8844,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.mid_vowel_curve:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelcurve/1",
+                    midVowelCurve=True)
     if args.mid_vowel_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelbalance/1",
                     midVowelBalance=True)
