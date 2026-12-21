@@ -15,7 +15,7 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out
 <a id="ja"></a>
 ## 日本語
 
-取込・書出ともに固定拍子で、冒頭を含め最大4096件のテンポを扱います。試験例では「あ」の途中のTick 480で120から80 BPMに変わり、次の「a」はTick 720（875 ms）で始まります。音声試聴は一定テンポ限定です。
+取込・書出ともに、冒頭を含めテンポと拍子をそれぞれ最大4096件扱います。拍子変更の試験例ではTick 480で1/4から1/8へ、Tick 720で6/8へ変わります。Tick 720でテンポが120から80 BPMに変わり、次の「a」は750 msで始まります。音声試聴は一定テンポ限定です。
 
 書出では原本 `source.ostf`、`voices.mid`、`report.json` を保存します。各声部はTick 0からの1クリップにまとめてください。末尾の休符と指定済みベロシティを保持し、未指定の場合だけ88を使います。`extendMissingLyrics` が真なら再取込に `--extend-missing-lyrics` を付けます。チャンネルはトラック順に割り当て直します。
 
@@ -26,7 +26,7 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out
 <a id="en"></a>
 ## English
 
-Both directions support 4096 tempo events including tick zero at fixed meter. In the test, tempo falls from 120 to 80 BPM during あ at tick 480. The next lyric a starts at tick 720 (875 ms). Audio preview requires constant tempo.
+Both directions accept up to 4096 events per map including tick zero. The meter test moves from 1/4 to 1/8 at tick 480 and to 6/8 at tick 720. At tick 720 the tempo drops from 120 to 80 BPM and the next lyric a starts at 750 ms. Audio preview requires constant tempo.
 
 Export saves the original `source.ostf`, `voices.mid` and `report.json`. Use one clip per part starting at tick zero. Trailing rests and authored velocities survive. Missing velocities use 88. When `extendMissingLyrics` is true, reimport with `--extend-missing-lyrics`. Channels are reassigned in track order.
 
@@ -37,7 +37,7 @@ Use `--extend-missing-lyrics` only when an unlabelled note continues the previou
 <a id="es"></a>
 ## Español
 
-Ambas direcciones admiten hasta 4096 eventos de tempo, incluido el inicial, con compás fijo. En la prueba el tempo baja de 120 a 80 BPM durante あ en el tick 480. La siguiente sílaba a comienza en el tick 720 (875 ms). La escucha requiere tempo fijo.
+Ambas direcciones admiten hasta 4096 eventos por mapa, incluido el inicial. En la prueba el compás pasa de 1/4 a 1/8 en el tick 480 y a 6/8 en el tick 720. En el tick 720 el tempo baja de 120 a 80 BPM y la sílaba a comienza a los 750 ms. La escucha requiere tempo fijo.
 
 La exportación guarda el original `source.ostf`, `voices.mid` y `report.json`. Use un clip por voz desde el tick cero. Se mantienen los silencios finales y las velocidades de ataque indicadas. Si faltan se usa 88. Si `extendMissingLyrics` es verdadero, reimporte con `--extend-missing-lyrics`. Los canales se reasignan en el orden de las pistas.
 
@@ -48,7 +48,7 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 <a id="zh"></a>
 ## 简体中文
 
-导入和导出均支持固定拍号及最多 4096 个速度事件（含起点）。测试中，在「あ」持续期间，速度于 Tick 480 从 120 降至 80 BPM。下一个音节「a」从 Tick 720（875 毫秒）开始。试听仍要求固定速度。
+导入和导出均支持速度和拍号事件各 4096 条（含起点）。测试中拍号在 Tick 480 从 1/4 变为 1/8，在 Tick 720 变为 6/8。此时速度从 120 降至 80 BPM，音节「a」从 750 毫秒开始。试听仍要求固定速度。
 
 导出保存原件 `source.ostf`、`voices.mid` 和 `report.json`。每声部使用一个从 Tick 0 开始的片段。保留末尾休止和指定力度，未指定时使用 88。若 `extendMissingLyrics` 为真，重新导入时请加上 `--extend-missing-lyrics`。通道按轨道顺序重新分配。
 
@@ -57,8 +57,11 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 默认拒绝缺少歌词的音符。仅当该音符延续前一个歌词单元时使用 `--extend-missing-lyrics`，首音必须有歌词。下图是独立测试输入的回读结果。已检查歌词与声部引用，尚未验证通用 MIDI 文件和原生工程兼容性。
 
 ```text
-PPQ 480 · 3/4
-Tick     0       240             720     960 1080
+PPQ 480
+Tick     0       240     480     720     960 1080
+Meter    1/4             1/8     6/8
+BPM      120                     80
+ms       0       250     500     750     1125
          |-------|---------------|-------|---|
 MIDI 60          [ あ · vel 80   )
 MIDI 62                          [a · 64 )
@@ -66,7 +69,8 @@ MIDI 62                          [a · 64 )
 
 ### SMF 1 · 1 MiB · PPQ 1–32767
 
-- Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 24, 8), either order → 0–4095 FF 51 events at strictly increasing ticks before score end → FF 2F
+- Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 24, 8), either order → 0–4095 additional events of each type, strictly increasing within each type before score end → FF 2F
+- `meterMap[]` · Both reports list `at`, `numerator`, `denominator`. At a shared tick either input order is accepted. Export writes meter first. Nonzero `barOrigin` and `beatGroups` are unsupported.
 - Import · `tempoMap[]` records source tick `at`, `microsecondsPerQuarter`, `elapsedMicroseconds` [numerator, denominator] and `bpmRounded` per event. Top-level rate refers to tick 0 and the rounding flag covers any event. Score duration includes `conductorEndTick`.
 - Export · Core ≤32 MiB, explicit duration, delta ticks < 2²⁸. `tempoMap[]` records `at`, `sourceBpm`, `microsecondsPerQuarter` (nearest integer, ties to even), and `rounded`. Rates outside 60000–16777215 after rounding fail. Only consecutive notes may share a lyric alignment.
 - Tracks 1–8 · FF 03 (UTF-8, tick 0) → (FF 05 UTF-8 + simultaneous 9n → 8n velocity 0) × 1–2048 → FF 2F

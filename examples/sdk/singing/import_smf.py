@@ -54,7 +54,7 @@ class Reader:
 
 def conductor(reader, ppq):
     changes, timing = [], []
-    meter = None
+    meters = []
     tick = elapsed = 0
     while True:
         delta = reader.vlq()
@@ -64,29 +64,32 @@ def conductor(reader, ppq):
         if kind == 47:
             reader.expect(b"\0")
             reader.finish()
-            if not changes or meter is None:
+            if not changes or not meters:
                 raise ValueError("tempo and meter required at tick 0")
-            return changes, timing, meter, tick
+            return changes, timing, meters, tick
         if kind == 88:
-            if tick or meter is not None:
-                raise ValueError("only one meter at tick 0 is supported")
+            if len(meters) >= 4096:
+                raise ValueError("more than 4096 meter events")
+            if (not meters and tick) or (meters and tick <= meters[-1]["at"]):
+                raise ValueError("meter ticks must start at zero and strictly increase")
             reader.expect(b"\x04")
             numerator, exponent = reader.take(2)
             reader.expect(b"\x18\x08")
             if not 1 <= numerator <= 64 or exponent > 5:
                 raise ValueError("unsupported meter")
-            meter = dict(at=0, numerator=numerator, denominator=2**exponent)
+            meters.append(dict(at=tick, numerator=numerator, denominator=2**exponent))
             continue
         if kind != 81 or len(changes) >= 4096:
             raise ValueError(f"unsupported conductor event or tempo limit at tick {tick}")
-        if (not changes and tick) or (changes and not delta):
+        if (not changes and tick) or (changes and tick <= changes[-1]["at"]):
             raise ValueError("tempo ticks must start at zero and strictly increase")
         reader.expect(b"\x03")
         micros = int.from_bytes(reader.take(3), "big")
         if micros < 60000:
             raise ValueError(f"unsupported tempo at tick {tick}")
         if timing:
-            elapsed += delta * timing[-1]["microsecondsPerQuarter"]
+            # Interleaved meter events consume MIDI deltas but do not reset the tempo clock.
+            elapsed += (tick - timing[-1]["at"]) * timing[-1]["microsecondsPerQuarter"]
         # Integrate the original MIDI clock before converting any rate to BPM.
         time = Fraction(elapsed, ppq)
         bpm = 60000000 / micros
@@ -160,7 +163,7 @@ def convert(source, extend=False):
     count, ppq = struct.unpack(">HH", reader.take(4))
     if not 2 <= count <= 9 or not 1 <= ppq <= 32767:
         raise ValueError("expected PPQ and 1–8 vocal tracks")
-    changes, timing, meter, conductor_end = conductor(reader.chunk(), ppq)
+    changes, timing, meters, conductor_end = conductor(reader.chunk(), ppq)
     lyrics = {key: [] for key in ("documents", "phrases", "units", "voices", "alignments")}
     tracks, channels = [], []
     for index in range(1, count):
@@ -174,8 +177,10 @@ def convert(source, extend=False):
     duration = max(conductor_end, max(t["clips"][0]["duration"] for t in tracks))
     if changes[-1]["at"] >= duration:
         raise ValueError("last tempo must precede the end of the score")
+    if meters[-1]["at"] >= duration:
+        raise ValueError("last meter must precede the end of the score")
     score = dict(format="OSTF", version="6.0.0", ppq=ppq, song=dict(title="Imported vocals"),
-                 timeline=dict(duration=duration, sections=[], meterChanges=[meter],
+                 timeline=dict(duration=duration, sections=[], meterChanges=meters,
                                tempoChanges=changes),
                  tracks=tracks, lyrics=lyrics, harmony=dict(chords=[], scales=[]),
                  resources=[], soundSlots=[])
@@ -185,7 +190,7 @@ def convert(source, extend=False):
                   candidateSha256=hashlib.sha256(candidate).hexdigest(),
                   microsecondsPerQuarter=timing[0]["microsecondsPerQuarter"],
                   bpmRounded=any(t["bpmRounded"] for t in timing), tempoMap=timing,
-                  conductorEndTick=conductor_end,
+                  conductorEndTick=conductor_end, meterMap=meters,
                   channelsZeroBased=channels, extendMissingLyrics=extend,
                   generated=["title", "IDs", "one concatenated phrase per track"],
                   omitted=["channel routing", "metronome settings"],

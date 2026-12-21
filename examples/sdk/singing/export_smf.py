@@ -21,15 +21,22 @@ def chunk(data, tail):
 
 def conductor(timeline, duration, report):
     meters = timeline["meterChanges"]
-    if not isinstance(meters, list) or len(meters) != 1:
-        raise ValueError("expected a single meter")
-    meter = meters[0]
-    num, den = meter["numerator"], meter["denominator"]
-    if (set(meter) != {"at", "numerator", "denominator"} or type(meter["at"]) is not int
-            or meter["at"] != 0 or type(num) is not int or not 1 <= num <= 64
-            or type(den) is not int or den not in (1, 2, 4, 8, 16, 32)):
-        raise ValueError("expected simple meter at tick zero")
-    data = bytearray(b"\0\xff\x58\x04" + bytes([num, den.bit_length() - 1, 24, 8]))
+    if not isinstance(meters, list) or not 1 <= len(meters) <= 4096:
+        raise ValueError("expected 1–4096 meter events")
+    if timeline.get("barOrigin", 0) != 0:
+        raise ValueError("nonzero bar origin cannot be represented")
+    events = []
+    last = 0
+    for index, meter in enumerate(meters):
+        tick, num, den = meter["at"], meter["numerator"], meter["denominator"]
+        if (set(meter) != {"at", "numerator", "denominator"} or type(tick) is not int
+                or tick >= duration or (tick <= last if index else tick != 0)
+                or type(num) is not int or not 1 <= num <= 64
+                or type(den) is not int or den not in (1, 2, 4, 8, 16, 32)):
+            raise ValueError(f"invalid or unsupported meter event {index}")
+        events.append((tick, b"\xff\x58\x04" + bytes([num, den.bit_length() - 1, 24, 8])))
+        last = tick
+    report["meterMap"] = meters
     changes = timeline["tempoChanges"]
     if not isinstance(changes, list) or not 1 <= len(changes) <= 4096:
         raise ValueError("expected 1–4096 tempo events")
@@ -44,9 +51,15 @@ def conductor(timeline, duration, report):
         micros = round(rate)
         if not 60000 <= micros <= 0xffffff:
             raise ValueError(f"tempo outside SMF range at tick {tick}")
-        data += vlq(tick - last) + b"\xff\x51\x03" + micros.to_bytes(3, "big")
+        events.append((tick, b"\xff\x51\x03" + micros.to_bytes(3, "big")))
         report["tempoMap"].append(dict(at=tick, sourceBpm=str(bpm),
                                        microsecondsPerQuarter=micros, rounded=micros != rate))
+        last = tick
+    # Stable ordering writes meter before tempo when both change at the same tick.
+    data = bytearray()
+    last = 0
+    for tick, message in sorted(events, key=lambda event: event[0]):
+        data += vlq(tick - last) + message
         last = tick
     return chunk(data, duration - last)
 

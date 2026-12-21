@@ -83,6 +83,37 @@ for tick, start, stop, pitch, word in [(480, 240, 720, 60, "あ"), (720, 720, 96
     assert window.unit_text == {link.unit_ids[0]: word}
 
 step = bytes.fromhex("01 ff5103 07a120")
+# PPQ 480. One 1/4 bar then one 1/8 bar. The first note crosses the
+# first boundary. At tick 720 both meter and tempo change on the next lyric.
+opening = bytes.fromhex("00 ff5804 01021808 00 ff5103 07a120")
+eighth = bytes.fromhex("8360 ff5804 01031808")
+compound = bytes.fromhex("8170 ff5804 06031808 00 ff5103 0b71b0")
+reversed_pair = bytes.fromhex("8170 ff5103 0b71b0 00 ff5804 06031808")
+tail = bytes.fromhex("8268 ff2f00")
+mixed = fixture(part, opening + eighth + reversed_pair + tail)
+mixed_core, mixed_report = convert(mixed)
+meters = [dict(at=0, numerator=1, denominator=4), dict(at=480, numerator=1, denominator=8),
+          dict(at=720, numerator=6, denominator=8)]
+assert mixed_report["meterMap"] == json.loads(mixed_core)["timeline"]["meterChanges"] == meters
+assert mixed_report["tempoMap"][1]["elapsedMicroseconds"] == [750000, 1]
+assert json.loads(mixed_core)["tracks"] == score["tracks"]
+assert json.loads(mixed_core)["lyrics"] == score["lyrics"]
+mixed_out, mixed_export = export(mixed_core)
+assert mixed_export["meterMap"] == meters
+assert mixed_out == fixture(expected_part, opening + eighth + compound + tail)
+reopened, reopened_report = convert(mixed_out)
+assert reopened == mixed_core and reopened_report["tempoMap"] == mixed_report["tempoMap"]
+
+meter_step = bytes.fromhex("01 ff5804 04021808")
+meter_limit = fixture(part, initial + meter_step * 4095 + bytes.fromhex("01 ff2f00"))
+full_score, full_report = convert(meter_limit)
+assert len(full_report["meterMap"]) == 4096
+assert convert(export(full_score)[0])[0] == full_score
+bad += [fixture(part, data + end) for data in (
+    initial + meter_step * 4096, initial[8:] + eighth, opening + eighth + b"\0" + eighth[2:],
+    opening + bytes.fromhex("8838 ff5804 04021808"),
+    opening + bytes.fromhex("01 ff5804 00021808"), opening + bytes.fromhex("01 ff5804 04061808"),
+    opening + bytes.fromhex("01 ff5804 04021807"))]
 maximum = fixture(part, initial + step * 4095 + bytes.fromhex("01 ff2f00"))
 maximum_score, maximum_report = convert(maximum)
 assert len(maximum_report["tempoMap"]) == 4096
@@ -132,6 +163,14 @@ def reject_edit(mutator):
 
 
 edits = [
+    lambda s: s["timeline"].update(barOrigin=120),
+    lambda s: s["timeline"].update(meterChanges=[]),
+    lambda s: s["timeline"].update(meterChanges=meters + [meters[-1]]),
+    lambda s: s["timeline"].update(meterChanges=[meters[0], meters[2], meters[1]]),
+    lambda s: s["timeline"].update(meterChanges=full_report["meterMap"] + [meters[0]]),
+    lambda s: s["timeline"]["meterChanges"][0].update(at=1),
+    lambda s: s["timeline"]["meterChanges"].append(dict(at=1200, numerator=4, denominator=4)),
+    lambda s: s["timeline"]["meterChanges"][0].update(beatGroups=[1, 2]),
     lambda s: s.update(ppq=32768),
     lambda s: s["timeline"]["tempoChanges"][0].update(at=1),
     lambda s: s["timeline"]["tempoChanges"][2].update(at=480),
@@ -154,11 +193,11 @@ with tempfile.TemporaryDirectory() as folder:
     cmd = [sys.executable, str(Path(__file__).with_name("import_smf.py")), str(path), str(output)]
     path.write_bytes(extended)
     assert subprocess.run(cmd, capture_output=True).returncode == 2 and not output.exists()
-    path.write_bytes(mapped)
+    path.write_bytes(mixed)
     mapped_output = Path(folder) / "mapped"
     subprocess.run([*cmd[:-1], str(mapped_output)], check=True)
-    assert (mapped_output / "candidate.ostf").read_bytes() == result
-    assert json.loads((mapped_output / "report.json").read_bytes()) == timing
+    assert (mapped_output / "candidate.ostf").read_bytes() == mixed_core
+    assert json.loads((mapped_output / "report.json").read_bytes()) == mixed_report
     path.write_bytes(source)
     subprocess.run(cmd, check=True)
     assert subprocess.run(cmd, capture_output=True).returncode == 2
@@ -172,10 +211,12 @@ with tempfile.TemporaryDirectory() as folder:
                   str(mapped_output / "candidate.ostf"), str(destination)]
     subprocess.run(export_cmd, check=True)
     assert subprocess.run(export_cmd, capture_output=True).returncode == 2
-    assert (destination / "source.ostf").read_bytes() == result
-    assert (destination / "voices.mid").read_bytes() == written
+    assert (destination / "source.ostf").read_bytes() == mixed_core
+    assert (destination / "voices.mid").read_bytes() == mixed_out
     saved_export = json.loads((destination / "report.json").read_bytes())
-    assert saved_export["sourceSha256"] == hashlib.sha256(result).hexdigest()
-    assert saved_export["midiSha256"] == hashlib.sha256(written).hexdigest()
+    assert saved_export["sourceSha256"] == hashlib.sha256(mixed_core).hexdigest()
+    assert saved_export["midiSha256"] == hashlib.sha256(mixed_out).hexdigest()
+    assert saved_export["meterMap"] == meters
+print("Meter round trip: 4096 events, tick 720 at 750000 us, independent bytes OK")
 print("SMF export: 4096 tempos, independent bytes, long score, continuation,", len(edits), "rejections")
 print(sys.version.split()[0], "24 events matched,", len(bad) + len(source), "invalid inputs rejected, CLI OK")

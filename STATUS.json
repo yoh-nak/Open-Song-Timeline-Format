@@ -65,12 +65,12 @@
   },
   "singingSmfImport": {
     "branch": "develop",
-    "base": "43b1e9e9512994314a2475f07b752c4b591e8f23",
+    "base": "403cd3bd9a9314c7e0cc8ed5ffdff41e008efa69",
     "unit": "examples/sdk/singing/import_smf.py",
     "export": "examples/sdk/singing/export_smf.py",
-    "scope": "singing-smf/0.3 reference CLIs, fixed meter and 1-4096 tempo events, SMF 1 and Core 6.0.0 in both directions",
-    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos, long score, continuation, CLI, 107 import and 12 export rejections",
-    "remaining": "No native project adapters, external host or full schema checks. Next cover meter changes in both directions.",
+    "scope": "singing-smf/0.4 reference CLIs, 1-4096 events each for meter and tempo, SMF 1 and Core 6.0.0 in both directions",
+    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos and 4096 meters separately, simultaneous changes, CLI, 114 import and 20 export rejections",
+    "remaining": "No native project adapters, external host or full schema checks. Next cover metronome settings. Reclaimed 63605288 bytes from obsolete Git temporary files.",
     "next": "PYTHONPATH=sdk/python/src python examples/sdk/singing/check_import_smf.py"
   },
   "multiRestPhraseMove14": {
