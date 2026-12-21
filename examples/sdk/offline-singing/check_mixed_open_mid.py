@@ -27,7 +27,7 @@ def score(depth=400,*,english=False):
     return encode(data)
 
 
-def save(root,name,profile,enabled,prior=None,*,english=False,depth=400,relative=False):
+def save(root,name,profile,enabled,prior=None,*,english=False,depth=400,relative=False,release=None):
     raw=score(depth,english=english)
     lead=_requests(raw)[0]
     cmd,_=line_route(lead,profile)
@@ -36,6 +36,10 @@ def save(root,name,profile,enabled,prior=None,*,english=False,depth=400,relative
         cmd.append("--open-vowel-balance" if english else "--open-mid-balance")
     if relative:
         cmd.append("--open-relative")
+    if release is not None:
+        cmd.append("--linked-s-release")
+        if release:
+            cmd.append("--open-s-release")
     policy=mapping(cmd)[1] if profile=="compact" else None
     return run(raw,root/name,FULL,routes={"voice.lead":cmd},strict=True,
                mix=True,ipa_map=policy,reuse=prior)
@@ -92,7 +96,7 @@ def listen(root,*,english=False,profiles=None):
     check_page(output,cases,frames=frames)
 
 
-def verify(root,*,english=False,depth=400,profiles=None):
+def verify(root,*,english=False,depth=400,profiles=None,release=False):
     raw=score(depth,english=english)
     assert (root/"mixed-step.ostf").read_bytes()==raw
     source=json.loads(encode(_requests(raw)[0]))  # Compare the JSON wire representation.
@@ -105,7 +109,7 @@ def verify(root,*,english=False,depth=400,profiles=None):
         assert not (root/"blocked").exists()
     else:
         raise AssertionError("missing unsupported IPA diagnostics")
-    if not english:
+    if not english and not release:
         for profile in ("extended","compact-wide"):
             compare(root/profile)
     for filename in ("0.wav","1.wav","mix.wav"):
@@ -133,6 +137,8 @@ def verify(root,*,english=False,depth=400,profiles=None):
             assert job["phonemes"]==source["phonemes"]
         origin=job["pcm"]["startFrame"]
         edges=(60000,72050,84050,102000) if english else (156000,204000,216050,228050)
+        if release:
+            edges=(101712,101856,102000,108000)
         for edge in edges:
             a,b=edge-120,edge+1440
             part=plan(job,states,a,b)
@@ -141,7 +147,7 @@ def verify(root,*,english=False,depth=400,profiles=None):
             assert (base64.b64decode(out["audio"])[2*skip:2*(skip+b-a)]
                     ==pcm[2*(a-origin):2*(b-origin)])
         print(profile,"timing, lower voice and four excerpts exact",flush=True)
-    listen(root,english=english,profiles=profiles)
+    listen(root,english=english or release,profiles=profiles)
 
 
 if __name__=="__main__":
