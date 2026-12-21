@@ -14,7 +14,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 > Measurements retain their original wording. Follow each entry’s link for the localized procedure and test conditions.
 
-[Copy a note or chord](../../../../sdk/multi-rests/README.md#copy) · 0.12.0-rc.1 candidate. The Python SDK 1.1.27 example copies a triad across a barline with three new ties. The original notes, bass and dynamics stay in place. No DAW tested.
+[Copy a note or chord](../../../../sdk/multi-rests/README.md#copy) · [public preview 0.12.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.12.0-rc.1). The Python SDK 1.1.27 example copies a triad across a barline with three new ties. The original notes, bass and dynamics stay in place. No DAW tested.
 
 [Move a note or chord](../../../../sdk/multi-rests/README.md#move) · [public preview 0.11.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.11.0-rc.1). The Python SDK 1.1.27 example moves an upper triad across a barline. All three notes get ties, the bass stays in place and the following two bars stay grouped. No DAW tested.
 

@@ -25,7 +25,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
-[Copiar una nota o un acorde](../../../../sdk/multi-rests/README.md#copy) · Candidato 0.12.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada sobre una barra de compás con tres ligaduras de prolongación. Las notas originales, el bajo y la dinámica se mantienen en su lugar. Sin prueba en una DAW.
+[Copiar una nota o un acorde](../../../../sdk/multi-rests/README.md#copy) · [versión preliminar pública 0.12.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.12.0-rc.1). El ejemplo con el SDK de Python 1.1.27 copia una tríada sobre una barra de compás con tres ligaduras de prolongación. Las notas originales, el bajo y la dinámica se mantienen en su lugar. Sin prueba en una DAW.
 
 [Mover una nota o un acorde](../../../../sdk/multi-rests/README.md#move) · [versión preliminar pública 0.11.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.11.0-rc.1). En el ejemplo con el SDK de Python 1.1.27, al mover la tríada superior sobre una barra de compás, las tres notas reciben ligaduras de prolongación. El bajo queda en su sitio y los dos compases siguientes siguen agrupados. Sin prueba en una DAW.
 

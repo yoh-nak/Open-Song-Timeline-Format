@@ -14,7 +14,7 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
-[复制音符或和弦](../../../../sdk/multi-rests/README.md#copy) · 0.12.0-rc.1 候选版。Python SDK 1.1.27 示例将高声部的三和弦复制到跨小节的位置，副本有三条延音线。原音符、低声部和力度记号保留在原处。尚未在实际 DAW 中测试。
+[复制音符或和弦](../../../../sdk/multi-rests/README.md#copy) · [公开预览版 0.12.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.12.0-rc.1)。Python SDK 1.1.27 示例将高声部的三和弦复制到跨小节的位置，副本有三条延音线。原音符、低声部和力度记号保留在原处。尚未在实际 DAW 中测试。
 
 [移动音符或和弦](../../../../sdk/multi-rests/README.md#move) · [公开预览版 0.11.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.11.0-rc.1)。Python SDK 1.1.27 示例将高声部的三和弦移动到跨小节的位置，三个音各有一条延音线。低声部的位置保持不变，后两小节仍合并显示。尚未在实际 DAW 中测试。
 
