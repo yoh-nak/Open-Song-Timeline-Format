@@ -1,4 +1,13 @@
 {
+  "singingStoredHost": {
+    "branch": "develop",
+    "verifiedSource": "1445a93feb1c0c1a4c412b271385cca32fcdc867",
+    "scope": "examples/sdk/offline-singing/singing_project.mjs, receive_variants.mjs, check_singing_project.mjs and singing-project.md. Optional singing-transfer/2 receiver for Node.js host callbacks.",
+    "verified": "Windows x64 Node 24.19.0, TypeScript SDK 1.1.27 rebuilt. Receiver without Python files or PATH. Python 3.12.14 regenerated one or both voices and two windows with matching PCM. Verified strict errors, missing resources, timeout, wrong output, cast approval and pin rejection. Existing check_variants.mjs passed for both casts.",
+    "fixture": "make_transfer.py --mixed --fractional, OSTFP SHA-256 00dc42b4316c64bac473e0a4f83ce8eccdb70a70ece01264ddd138f37e5e21c4, 48000 Hz start 19688 length 148584 including tail.",
+    "limits": "Two voices, explicit casts. Non-null model or voicebank is playback only. No C++ package integration, live, DAW or listening checks.",
+    "next": "Verify a native host consuming the same confirmed render and absolute frame range."
+  },
   "pitchEdgeListening": {
     "branch": "develop",
     "verifiedCommit": "01c0194f60c12c6dbce3a0e964e59690f7364e1a",
