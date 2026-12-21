@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 1159f1175 · [Relative consonant level](../examples/sdk/offline-singing/relative-s.md#en) Windows, 192 DSP cases, eight partial PCM matches, CPython 3.12.14. Listening pending.
+
 2026-12-22 · ab0b78fe9 · [Sibilant attacks](../examples/sdk/offline-singing/parallel-sibilant.md#en) Windows, 48 DSP cases, eight partial PCM matches, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 3ade659be · [Adaptive vowel filters](../examples/sdk/offline-singing/adaptive.md#en) Windows, 112 DSP cases, three partial PCM matches, old pin playback only, CPython 3.12.14. Listening pending.

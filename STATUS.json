@@ -1,4 +1,13 @@
 {
+  "singingRelativeS": {
+    "branch": "develop",
+    "verifiedSource": "1159f117542f9cbe7be815bbcca37171e7405cfa",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_relative_s.py, relative-s.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 192 probes: 156 raised, 36 unchanged, max 2.951 dB. Vowel PCM and state exact. 148 ms lookahead, balanced edits resumed at 12000, 8 partial PCM matches across both modes. Strict compact map and previous sibilant regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-relative-s-example.zip SHA-256 76a00a59a362980a39e0191435d5be3151a0735fae66d77c963e863c5172f3bf",
+    "next": "Check threshold continuity for very short consonants and vowels."
+  },
   "singingSibilantVowels": {
     "branch": "develop",
     "verifiedSource": "ab0b78fe9703b12d2fd051859c1cfe8ed345e987",
