@@ -30,11 +30,15 @@ reverse                 6.679   6.999   1.042   7.000
 
 ## ja
 
+[声部の重なり](focus-s.md#ja)
+
 [時刻補正](shift-s.md#ja)を日本語の母音とスペイン語の音節が交互に現れるフレーズで比較。空の出力先を新規作成する。各条件内の比較は RMS 2048 に合わせ、強弱比較ではその倍率を戻して前後を同じ倍率で書き出す。各声部で約7 dBの差があっても、合唱の /so/ では差が小さい。
 
 4種類のカーブで頂点の推定音程差が各強弱で1音ずつ増加。先行子音を保持し、途中再開と全体のPCMは一致。共通コードによるオフライン例。自然さ、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Overlap](focus-s.md#en)
 
 Compare [time shifts](shift-s.md#en) on alternating Japanese vowels and Spanish syllables. Use a fresh output directory. Within each velocity, compare at RMS 2048. The reels undo that gain and apply one scale across both excerpts. Individual voices differ by about 7 dB but the mixed /so/ shows less contrast.
 
@@ -42,11 +46,15 @@ Across four contours, estimated peak error rose on one note per velocity. Leadin
 
 ## es
 
+[Solapamiento](focus-s.md#es)
+
 Compare [ajustes temporales](shift-s.md#es) alternando vocales japonesas y sílabas españolas. Use una carpeta nueva. Compare a RMS 2048 dentro de cada intensidad. Las secuencias deshacen esa ganancia y aplican una escala común. Cada voz cambia unos 7 dB, pero el contraste disminuye en la mezcla de /so/.
 
 Con cuatro curvas, aumentó el error de tono estimado en el extremo de una nota por intensidad. Se conservaron las consonantes anticipadas y coincidieron el PCM parcial y el completo. Código común sin conexión. Sin evaluar naturalidad, cobertura lingüística general, DAW ni tiempo real.
 
 ## zh
+
+[声部重叠](focus-s.md#zh)
 
 交替使用日语元音与西班牙语音节比较[时间偏移](shift-s.md#zh)。使用新输出目录。同一力度内按 RMS 2048 比较。试听文件先还原增益，再对两段应用相同倍率。各声部相差约 7 dB，但混音中 /so/ 的差异较小。
 
