@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 8382941db · [Pitch turns](../examples/sdk/offline-singing/turn-si.md#en) Windows, two assignments, 144 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · b6c20e29a · [Pitch bends](../examples/sdk/offline-singing/bend-si.md#en) Windows, two assignments, 108 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 42ba6856e · [Vowel onset](../examples/sdk/offline-singing/settle-si.md#en) Windows, two assignments, 60 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.

@@ -1,4 +1,13 @@
 {
+  "singingPitchTurns": {
+    "branch": "develop",
+    "verifiedSource": "8382941db25465509daa6f45ed6ec6e9969c77a2",
+    "scope": "examples/sdk/offline-singing/turn_si.py, bend_si.py, check_turn_si.py, turn-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 16 Spanish si turns. Mean absolute error 4.10 to 2.31 cents, max 15.70 to 7.74, 27 of 144 probes worsened. Entry RMS ratio 0.926 to 1.082. Full and resumed PCM identical. Linear bend regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-turn-si-example.zip SHA-256 87b4c533cd83970cad410b066e0bdcfd6ac05ee75257d5e86a3c11c8b6129d14",
+    "next": "Probe onset reversals earlier than 15 ms."
+  },
   "singingBentSi": {
     "branch": "develop",
     "verifiedSource": "b6c20e29a3f7008412e9588d8a1dd40f64f42afd",
