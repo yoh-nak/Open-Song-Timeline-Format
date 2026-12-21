@@ -1,4 +1,19 @@
 {
+  "localArrangementPatterns": {
+    "branch": "develop",
+    "verifiedCommit": "0a5e022f40d6ae792a5918d3d89131b800658768",
+    "scope": "examples/sdk/scoped-generation/patterns.py, staged.py, motif_demo.py. motif-v1, root-approach-v1, backbeat-v1. Core 6.0.0, SDK 1.1.27 reference host only.",
+    "environment": "Windows, CPython 3.12.14, Node.js 24.19.0",
+    "checks": [
+      "npm --prefix sdk/typescript run build",
+      "python -m unittest discover -s examples/sdk/scoped-generation -p test_*.py (34 passed including four pattern cases)",
+      "python examples/sdk/scoped-generation/motif_demo.py OUT",
+      "Four catalog editions and new relative links checked"
+    ],
+    "evidence": "Same harmony and timeline, bridge leap 8 to 5 semitones in four-bar fixture. Answer score SHA-256 e64091327d164e4e823b8b7150261268010c0838d9603fa31c0a7baf516ce5b9. Node replay, SQLite Apply and Undo verified.",
+    "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
+    "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
+  },
   "macCoreAudioStop": {
     "branch": "develop",
     "verifiedCommit": "87725e3f1c0957df6d57d66881cef642483e03c2",
