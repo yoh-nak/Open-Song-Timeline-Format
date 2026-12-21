@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 5841c3aa1 · [Connected s vowels](../examples/sdk/offline-singing/s-vowels.md#en) Windows, two assignments, 16 entries, 1 bypass, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · ef5fea14b · [Overlapping envelope](../examples/sdk/offline-singing/contour-si.md#en) Windows, two assignments, 480 RMS windows, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · dd8501f8c · [Vowel envelope](../examples/sdk/offline-singing/envelope-si.md#en) Windows, two assignments, 288 RMS windows, exact full PCM, CPython 3.12.14. Listening pending.

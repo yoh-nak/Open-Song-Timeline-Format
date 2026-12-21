@@ -1,4 +1,13 @@
 {
+  "singingSVowels": {
+    "branch": "develop",
+    "verifiedSource": "5841c3aa1d18decee353b00e3e22f425b9b19a3b",
+    "scope": "examples/sdk/offline-singing/s_vowels.py, bend_si.py, check_s_vowels.py, s-vowels.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 curved sa se so su entries, 15 blended, 1 lower so restored for level. Phase RMS worsened on all four sa notes. Prior si regression passed. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-s-vowels-example.zip SHA-256 45545002b779325dcf7272366bbd0ebc2f4b33e48e6f74bab1dac1d66c4030fd",
+    "next": "Check whether low-register sa benefits from a less aggressive cycle blend."
+  },
   "singingOverlappingEnvelope": {
     "branch": "develop",
     "verifiedSource": "ef5fea14b2f892d2dcdafc5e7eb49f89fa9aaa42",
