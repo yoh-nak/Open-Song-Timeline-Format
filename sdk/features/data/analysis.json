@@ -107,26 +107,26 @@
     "en": {
       "name": "separation-host/2",
       "purpose": "Process long recordings in blocks.",
-      "status": "Windows x64 rc.4 block host. 8 kHz mono 180 s and stereo 90 s plus 37 frames. Temporary files, offline only.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks)"
+      "status": "Windows x64 rc.4 block host. 8 kHz mono 180 s and stereo 90 s plus 37 frames. Temporary files, offline only. Windows x64 Python 3.12.14, rc.4. Two PCM16 WAVs matched the whole-clip reference on 12 renders. Eight rollback cases. No project import.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav)"
     },
     "ja": {
       "name": "separation-host/2",
       "purpose": "長い録音をブロック単位で分離します。",
-      "status": "Windows x64、rc.4のブロック処理例。8 kHzでモノラル180秒・ステレオ90秒に各37フレームを加えて検証。一時ファイルを使うオフライン処理です。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks)"
+      "status": "Windows x64、rc.4のブロック処理例。8 kHzでモノラル180秒・ステレオ90秒に各37フレームを加えて検証。一時ファイルを使うオフライン処理です。 Windows x64、Python 3.12.14、rc.4でWAV保存を検証。12条件で2本のPCM16 WAVが一括処理と一致。失敗時の破棄8件。DAWへの取り込みは未検証。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav)"
     },
     "es": {
       "name": "separation-host/2",
       "purpose": "Separa grabaciones largas por bloques.",
-      "status": "Ejemplo por bloques con rc.4 en Windows x64. A 8 kHz, 180 s mono y 90 s estéreo más 37 fotogramas. Archivos temporales sin conexión.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks)"
+      "status": "Ejemplo por bloques con rc.4 en Windows x64. A 8 kHz, 180 s mono y 90 s estéreo más 37 fotogramas. Archivos temporales sin conexión. Windows x64, Python 3.12.14 y rc.4. Dos WAV PCM16 idénticos al proceso completo en 12 pruebas y ocho casos de descarte. Sin importación a DAW.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav)"
     },
     "zh": {
       "name": "separation-host/2",
       "purpose": "分块分离长录音。",
-      "status": "Windows x64 上的 rc.4 分块示例。8 kHz 下验证单声道 180 秒和立体声 90 秒，各加 37 帧。使用临时文件，仅供离线处理。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks)"
+      "status": "Windows x64 上的 rc.4 分块示例。8 kHz 下验证单声道 180 秒和立体声 90 秒，各加 37 帧。使用临时文件，仅供离线处理。 Windows x64、Python 3.12.14 和 rc.4。12 项验证中两路 PCM16 WAV 均与整段处理一致，另验证 8 项失败回滚。未验证导入 DAW。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav)"
     }
   }
 }

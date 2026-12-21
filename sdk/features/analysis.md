@@ -53,4 +53,4 @@ Process long recordings in blocks.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 rc.4 block host. 8 kHz mono 180 s and stereo 90 s plus 37 frames. Temporary files, offline only. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) |
+| Windows x64 rc.4 block host. 8 kHz mono 180 s and stereo 90 s plus 37 frames. Temporary files, offline only. Windows x64 Python 3.12.14, rc.4. Two PCM16 WAVs matched the whole-clip reference on 12 renders. Eight rollback cases. No project import. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) |

@@ -53,4 +53,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 上的 rc.4 分块示例。8 kHz 下验证单声道 180 秒和立体声 90 秒，各加 37 帧。使用临时文件，仅供离线处理。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) |
+| Windows x64 上的 rc.4 分块示例。8 kHz 下验证单声道 180 秒和立体声 90 秒，各加 37 帧。使用临时文件，仅供离线处理。 Windows x64、Python 3.12.14 和 rc.4。12 项验证中两路 PCM16 WAV 均与整段处理一致，另验证 8 项失败回滚。未验证导入 DAW。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) |

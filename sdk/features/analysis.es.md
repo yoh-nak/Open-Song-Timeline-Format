@@ -53,4 +53,4 @@ Separa grabaciones largas por bloques.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo por bloques con rc.4 en Windows x64. A 8 kHz, 180 s mono y 90 s estéreo más 37 fotogramas. Archivos temporales sin conexión. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) |
+| Ejemplo por bloques con rc.4 en Windows x64. A 8 kHz, 180 s mono y 90 s estéreo más 37 fotogramas. Archivos temporales sin conexión. Windows x64, Python 3.12.14 y rc.4. Dos WAV PCM16 idénticos al proceso completo en 12 pruebas y ocho casos de descarte. Sin importación a DAW. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) |

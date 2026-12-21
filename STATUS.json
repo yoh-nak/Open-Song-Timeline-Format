@@ -318,7 +318,9 @@
     "cleanup": "artifacts/planar-rc4/{dev-ON,dev-OFF,shared,clean}/lib only. Removed 112 generated files, 2704118 logical bytes to zero. Retained installation prefixes, archives and verification inputs.",
     "blockHost": "separation-host/2, examples/sdk/separation-host/block_job.hpp and blocks.cpp, reference example only. Existing rc.4 callback ABI, temporary paired tracks, no SDK export change.",
     "blockChecks": "Windows x64 installed public rc.4 DLL, Clang 23.1.6 Ninja Release. CTest 3/3. 8 kHz synthetic 1440037 mono and 720037 stereo frames. Largest read 69859 frames. Peak reconstruction error 2.98023e-8. 48 kHz mono/stereo sample parity, cancellation, stale completion, I/O exceptions, missing temp storage and cleanup verified.",
-    "next": "Exercise a host-owned file reader with revision checks. No DAW, VST3, real-time or durable project transaction verification."
+    "wavHost": "separation-host/3 in examples/sdk/separation-host/wav_host.py. Repository example using installed rc.4 callback ABI. PCM16 WAV snapshot, two scaled tracks and separation-result/1 with input_sha256. No change to distributed library.",
+    "wavChecks": "Windows x64 Python 3.12.14 check_wav_host.py --takes: matched whole-clip WAV bytes or SHA-256 in 4 generated 48 kHz renders and 8 renders of 4 pinned 44.1 kHz singing takes. Eight rollback cases. Peak generated reconstruction error 3.141e-5 after PCM16.",
+    "next": "Validate track folder ingestion and reject stale or damaged files before project insertion. DAW and VST3 untested."
   },
   "singingStoredHost": {
     "branch": "develop",

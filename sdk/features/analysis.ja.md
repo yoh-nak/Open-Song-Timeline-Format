@@ -53,4 +53,4 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64、rc.4のブロック処理例。8 kHzでモノラル180秒・ステレオ90秒に各37フレームを加えて検証。一時ファイルを使うオフライン処理です。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) |
+| Windows x64、rc.4のブロック処理例。8 kHzでモノラル180秒・ステレオ90秒に各37フレームを加えて検証。一時ファイルを使うオフライン処理です。 Windows x64、Python 3.12.14、rc.4でWAV保存を検証。12条件で2本のPCM16 WAVが一括処理と一致。失敗時の破棄8件。DAWへの取り込みは未検証。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) |
