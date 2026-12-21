@@ -9,7 +9,8 @@ import sys
 from continuous import ANTICIPATE, PROFILES, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False):
+    balanced=balanced or graded_s
     sibilant=sibilant or balanced
     base=ANTICIPATE
     caps=dict(base,engineId=f"formants-{singer}-parallel/1",supportedIPA=[*PROFILES[singer],"s"],
@@ -34,7 +35,16 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
         # 60 ms of /s/ + 40 ms of vowel + 48 ms of vowel lookahead.
         caps=dict(caps,engineId=f"formants-{singer}-parallel-balanced/1",relativeSLevel=True,
                   vowelLookaheadFrames=2304,timing=dict(caps["timing"],lookaheadFrames=7104))
+    if graded_s:
+        # Up to 66 ms of /s/, 40 ms of vowel and 48 ms of filter context.
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-graded-s/1",gradedSLevel=True,
+                  timing=dict(caps["timing"],lookaheadFrames=7392))
     return caps
+
+
+def _smooth(t):
+    t=max(0.,min(1.,t))
+    return t*t*(3-2*t)
 
 
 def render_balanced(job,caps,vowels):
@@ -45,6 +55,8 @@ def render_balanced(job,caps,vowels):
     audio=bytearray(base64.b64decode(result["audio"]))
     origin=job["pcm"]["startFrame"]
     body=job["pcm"]["frameCount"]
+    graded=caps.get("gradedSLevel",False)
+    limit,required=(3168,1536) if graded else (2880,1920)
     phones=job["phonemes"]
     for left,right in zip(phones,phones[1:]):
         if (left["symbol"]!="s" or right["symbol"] not in vowels
@@ -53,7 +65,7 @@ def render_balanced(job,caps,vowels):
             continue
         a,b=left["startFrame"]-origin,left["endFrame"]-origin
         n=b-a
-        if not (288<=n<=2880 and a>=0 and b+1920<=body and right["endFrame"]-origin>=b+1920):
+        if not (288<=n<=limit and a>=0 and b+required<=body and right["endFrame"]-origin>=b+required):
             continue
         consonant=struct.unpack_from(f"<{n}h",audio,2*a)
         vowel=struct.unpack_from("<960h",audio,2*(b+576))
@@ -62,6 +74,12 @@ def render_balanced(job,caps,vowels):
         if level<128 or level>=target:
             continue
         gain=min(10**(3/20),target/level,32767/max(map(abs,consonant)))
+        if graded:
+            # Fade the correction itself, independently of the sample-edge taper.
+            room=min(right["endFrame"]-origin,body)-b
+            weight=(_smooth((n-288)/72)*_smooth((3168-n)/288)
+                    *_smooth((room-1536)/384)*_smooth((level-128)/128))
+            gain=1+(gain-1)*weight
         if gain<=1:
             continue
         ramp=min(96,n//4)
@@ -76,6 +94,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--graded-s",action="store_true",help="ease /s/ gain near duration limits")
     mode.add_argument("--balanced",action="store_true",help="support weak /s/ relative to the following vowel")
     mode.add_argument("--sibilant",action="store_true",help="adaptive vowels with shaped /s/ and a soft attack")
     mode.add_argument("--adaptive",action="store_true",help="choose 30–48 ms per adjoining vowel pair")
@@ -83,7 +102,7 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s)
     job=json.load(sys.stdin)
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")

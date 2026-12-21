@@ -105,7 +105,7 @@ def audition(source,root,modes):
                     original[key,singer]=raw
                 else:
                     assert (original[key,singer]==raw)==(key=="voice.lower")
-                if mode=="balanced":
+                if mode in ("balanced","graded-s"):
                     last=0
                     for e in j["phonemes"]:
                         if e["symbol"]=="s":
@@ -123,7 +123,7 @@ def audition(source,root,modes):
                         print(tag,mode,part["mode"],part.get("resumedAt"),flush=True)
                         assert part["mode"]=="partial" and updated==reference and updated!=raw
                         assert part["checkpoints"]==full["checkpoints"]
-                        if mode!="balanced":
+                        if mode not in ("balanced","graded-s"):
                             assert part["resumedAt"]==expected
             mix=[(a+b)//2 for a,b in zip(*voices,strict=True)]
             gain=2048/rms(mix)
