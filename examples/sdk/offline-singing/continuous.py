@@ -924,7 +924,7 @@ def _tap_opening(audio, edge, duration, tap_frames, *, short=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
 
 
-def _settle_tap_fall(audio, edge, duration, strength):
+def _settle_tap_fall(audio, edge, duration, strength, *, decay=False):
     """Trim only a measured onset excess on a sustained vowel after a fall."""
     ms = RATE//1000
     if duration <= 90*ms or not strength:
@@ -939,12 +939,27 @@ def _settle_tap_fall(audio, edge, duration, strength):
     excess = 10*math.log10(onset/body)-.2
     if excess <= 0:
         return
-    depth = min(1.2, excess)*strength*_ease((duration-90*ms)/(30*ms))
+    amount = strength*_ease((duration-90*ms)/(30*ms))
+    depth = min(1.2, excess)*amount
+    blend = 0.
+    if decay:
+        # A fast release can already be near the sustained level at 20 ms.
+        # Crossfade in dB so the slower envelope cannot carve a second dip.
+        peak = 10*math.log10(max(1.,power(0,10))/body)
+        middle = 10*math.log10(max(1.,power(20,20))/body)
+        blend = _ease((peak-middle-.8)/.6)*_ease((peak-.8)/.6)
+        # The fast envelope averages about 0.62 over the first 20 ms.
+        fast = min(2.4,excess/.62)*amount
     for i in range(64*ms):
         at = 2*(edge+i)
         value, = struct.unpack_from("<h", audio, at)
         weight = _ease(i/(4*ms))*_ease((64*ms-1-i)/(48*ms))
-        struct.pack_into("<h", audio, at, round(value*10**(-depth*weight/20)))
+        cut = depth*weight
+        if blend:
+            envelope = _ease(i/(2*ms))*math.exp(-max(0,i-4*ms)/(13*ms))
+            envelope *= _ease((64*ms-1-i)/(12*ms))
+            cut += blend*(fast*envelope-cut)
+        struct.pack_into("<h", audio, at, round(value*10**(-cut/20)))
 
 
 def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
@@ -7080,7 +7095,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 history[tap_length_index] = min(stop-start, RATE)
         if tap_fall:
             if symbol in vowels and event.get("namespace") is None:
-                _settle_tap_fall(audio, start-origin, stop-start, history[fall_index]/255.)
+                _settle_tap_fall(audio, start-origin, stop-start, history[fall_index]/255.,
+                                 decay=caps.get("tapFallDecay",False))
             history[fall_index] = 0
             if (tap_from and target and approach and event.get("namespace") is None
                     and following.get("namespace") is None and stop == following["startFrame"]
@@ -7516,6 +7532,8 @@ if __name__ == "__main__":
                         help="balance isolated tap lead-ins and releases against the incoming vowel")
     parser.add_argument("--tap-release", action="store_true",
                         help="ease out of a voiced tap into the adjacent vowel")
+    parser.add_argument("--tap-fall-decay", action="store_true",
+                        help="release gain early when a descending tap onset fades rapidly")
     parser.add_argument("--tap-fall", action="store_true",
                         help="balance a sustained vowel after a descending tap slide")
     parser.add_argument("--wide-tap-slide", action="store_true",
@@ -8001,6 +8019,8 @@ if __name__ == "__main__":
         parser.error("--tap-entry requires --tap-release")
     if args.tap_release and not args.tap_smooth:
         parser.error("--tap-release requires --tap-smooth")
+    if args.tap_fall_decay and not args.tap_fall:
+        parser.error("--tap-fall-decay requires --tap-fall")
     if args.tap_fall and not args.wide_tap_slide:
         parser.error("--tap-fall requires --wide-tap-slide")
     if args.wide_tap_slide and not args.full_tap_slide:
@@ -9333,6 +9353,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-tapfall/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-fall/1"),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*120//1000))
+    if args.tap_fall_decay:
+        caps = dict(caps, engineId=caps["engineId"]+"-tapfalldecay/1", tapFallDecay=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
