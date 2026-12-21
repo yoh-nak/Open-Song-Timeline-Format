@@ -1,0 +1,118 @@
+# Catálogo de funciones y compatibilidad del SDK
+
+[![English](../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](README.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](README.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](README.zh.md)
+
+[API](../reference/README.es.md) · [C ABI](../abi/README.es.md) · [SDK](../README.md)
+
+Versión de desarrollo del 21-12-2026. Busca una tarea musical y comprueba cómo se distribuye y qué límites tiene. Algunos ejemplos requieren compilación aparte. Texto con asistencia automática.
+
+1. [Catálogo de funciones](#features)
+2. [Matriz de capacidades](#capabilities)
+3. [Catálogo de DSP y efectos](#dsp)
+4. [Compatibilidad de formatos](#formats)
+5. [Compatibilidad de anfitriones y complementos](#hosts)
+6. [Motores y dependencias](#engines)
+7. [Integración y verificación](#integration)
+
+<a id="features"></a>
+## 1. Catálogo de funciones
+
+| Tarea | Qué puedes hacer | Primeros pasos |
+|---|---|---|
+| MIDI / OSTF | Consulta notas y eventos MIDI por ticks y conserva los bytes originales del proyecto. | [MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
+| Notación y MusicXML | Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
+| Portable DSP | Ajusta nivel, timbre y espacio mediante bloques o ejemplos WAV. | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) |
+| Síntesis de canto | Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) |
+| Edición de tono | Afina una frase monofónica medida con una curva en cents y conserva su duración. | [offline-pitch-v1](../abi/README.es.md#portable_dsp_c_pitch_render) |
+| Separación y análisis | Separa ataques y sonido sostenido, extrae un tono guiado o estima inicios. | [HPSS](../source-separation/README.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| OSTF Tools | Descubre herramientas, negocia una revisión y confirma o deshaz cambios en el anfitrión. | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+
+<a id="capabilities"></a>
+## 2. Matriz de capacidades
+
+Implementado indica que existe la operación indicada. Preview puede cambiar. Experimental identifica ejemplos de prueba. Sin soporte indica una ruta no disponible. «—» indica que no se encontró evidencia.
+
+| Operación | Madurez | Alcance |
+|---|---|---|
+| [Core / OSTFP / Lite](../reference/README.es.md) | Implementado | Lectura, cambios acotados y conversiones parciales. Revisa las pérdidas. |
+| MusicXML | Implementado | Prepara tempo inicial y repeticiones para una partitura existente. |
+| Portable DSP / HPSS / pitch-comb | Preview | Consulta las funciones de la biblioteca instalada. |
+| WAV / IPA | Preview | Canto interno con tempo fijo, fonemas limitados y hasta 60 s. |
+| singing-host/1 | Experimental | Requiere proceso externo y funciones de voz del anfitrión. |
+| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Los contratos opcionales y el análisis sin conexión tienen requisitos distintos. |
+| instrument-stems / AAX | Sin soporte | No hay método aprobado por instrumento. AAX queda fuera de los adaptadores Tools. |
+
+<a id="dsp"></a>
+## 3. Catálogo de DSP y efectos
+
+Bloque procesa un flujo por partes. Comprueba los plazos de tiempo real en el anfitrión. Archivo indica un ejemplo sin conexión. M indica mono, S estéreo y N los canales configurados de esa ruta.
+
+| Procesador | Canales | Ruta | Resultado y límite |
+|---|---|---|---|
+| [Gain / Clip / tanh](../abi/README.es.md#portable_dsp_c_process_gain) | Float32 × N | Bloque | Modifica muestras directamente. La ganancia fija no recorta por sí sola. |
+| [Gain ramp / Delay](../abi/README.es.md#portable_dsp_c_delay_create) | N | Bloque | Suaviza volumen o retrasa fotogramas fijos. Conserva el historial. |
+| [LPF / Biquad / FIR](../abi/README.es.md#portable_dsp_c_biquad_create) | N | Bloque | Moldea el timbre. Prepara coeficientes de estante, rechazo o paso de banda. |
+| [Compressor](../abi/README.es.md#portable_dsp_c_compressor_process_sidechain) | N + M/S | Bloque | Ganancia vinculada. El bombo externo puede atenuar el bajo. |
+| [Limiter](../abi/README.es.md#portable_dsp_c_sample_peak_limiter_drain) | N | Bloque | Limita picos de muestra. Compensa la anticipación y recupera la cola. |
+| [Sine](../abi/README.es.md#portable_dsp_c_sine_voice_pool_render) | N | Bloque | Genera notas o acordes hasta el límite de voces. |
+| [Pitch](../abi/README.es.md#portable_dsp_c_pitch_render) | M | Archivo | PCM16, 16–48 kHz, hasta 2 s. Indica segmentos sonoros y mediciones. |
+| [Room / Hall / Plate / Reverse](../abi/README.es.md#portable_dsp_c_reverb_inspect) | M/S → S | Archivo | Reverberación a 48 kHz. Consulta la cola y aporta una señal de control para atenuarla. |
+| [Overdrive / Fuzz](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | M/S | Archivo | Compara distorsiones en PCM16/24 de 16–96 kHz. |
+| [Dynamic EQ](../portable-dsp/README.md#dynamic-eq-for-one-band) · [3-band](../portable-dsp/README.md#three-band-compressor) | M/S | Archivo | Ajusta una banda o comprime tres. Separa los cruces al menos 200 Hz en el segundo caso. |
+| [Chorus](../portable-dsp/README.md#stereo-chorus) · [Flanger](../portable-dsp/README.md#stereo-flanger) · [Phaser](../portable-dsp/README.md#stereo-phaser) | S | Archivo | Compara la modulación estéreo y verifica aparte la mezcla mono. |
+| [Imager](../portable-dsp/README.md#stereo-imager) · [Ducker](../portable-dsp/README.md#sidechain-ducker) | S / M,S | Archivo | Ajusta la anchura o atenúa la base. Para atenuar, iguala duración y frecuencia de muestreo. |
+
+<a id="formats"></a>
+## 4. Compatibilidad de formatos
+
+Lectura y escritura operan sobre los datos. Importar y exportar conectan flujos de trabajo. Solo se cubren las rutas indicadas.
+
+| Formato | Leer | Escribir | Importar | Exportar | Conversión y límites |
+|---|---|---|---|---|---|
+| [OSTF Core](../reference/python/archive.md#open_project) | Partitura | Cambios acotados | Lite | Lite | Comprueba la recuperación al expandir Lite. |
+| [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | Partitura y recursos | OSTFP | Guarda con el SDK. La comprobación de C solo informa. |
+| [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | Acordes, melodía y secciones. Revisa las omisiones al reducir Core. |
+| [MIDI](../reference/python/score.md#read_core_midi_event_window) | Eventos Core | SMF 1¹ | — | [.mid¹](../../examples/sdk/singing/README.md) | ¹ Solo ejemplo vocal. Exporta letra y notas sin fonética ni timbre. |
+| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | Tempo y repeticiones | — | Core / OSTFP | — | Previsualiza y prepara repeticiones. Ida y vuelta completa sin verificar. |
+| [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Ejemplo sin conexión. Comprueba frecuencia y canales por efecto. |
+
+<a id="hosts"></a>
+## 5. Compatibilidad de anfitriones y complementos
+
+Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajustes, intercambio entre formatos ni compatibilidad universal.
+
+| Formato | Detectar | Cargar | Leer parámetros | Cambiar | Ajustes y estado | Varias instancias |
+|---|---|---|---|---|---|---|
+| VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Dos del mismo producto |
+| CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Junto con VST3 |
+| AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Prueba con CLAP definida |
+| AUv2 | — | — | — | — | — | — |
+| AAX | × | × | × | × | × | × |
+
+✓ Prueba de referencia · × Fuera de Tools. El identificador aax describe el dispositivo guardado. [Alcance](../../docs/DEVELOPMENT_PLAN.ja.md) · [Pruebas](../../docs/SDK_COVERAGE_PLAN.md) · [Procedimientos](../../docs/SDK_ADOPTION.md)
+
+<a id="engines"></a>
+## 6. Motores y dependencias
+
+| Ruta | Ejecución | Requisitos externos | Modelo |
+|---|---|---|---|
+| [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Ejemplo de síntesis interna | Ninguno |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | Node.js + Python | Proceso de confianza por voz. Aporta el motor elegido. | Según el motor |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Biblioteca CPU independiente. El modo guiado requiere intervalos y Hz. | Ninguno |
+| [Portable DSP](../portable-dsp/README.md) | C++17 | Compila aparte y activa la ABI para C. | Ninguno |
+| [Tools](../../examples/sdk/tool-session/README.md) | Anfitrión y adaptador | Módulo compatible, permiso y operaciones negociadas. | Según el complemento |
+
+<a id="integration"></a>
+## 7. Integración y verificación
+
+Cada celda indica una ruta observada o su prueba. Un anfitrión de referencia solo acredita esa conexión. La integración con Studio está sin confirmar en todas las filas. Se requieren versión, pasos y resultado observado.
+
+| Tarea | Prueba aislada | ABI de C | Aplicación o anfitrión | Studio |
+|---|---|---|---|---|
+| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | — |
+| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Comparación con MIDI exportado por un editor | — |
+| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | — |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) | — |
+| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) | — | — |
+| Canto | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | — |
+| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | — |
