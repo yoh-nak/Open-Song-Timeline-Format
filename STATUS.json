@@ -1,4 +1,13 @@
 {
+  "singingSibilantVowels": {
+    "branch": "develop",
+    "verifiedSource": "ab0b78fe9703b12d2fd051859c1cfe8ed345e987",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_sibilant_vowels.py, parallel-sibilant.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 48 probes: 4 to under 12 kHz share increased, overall /s/ RMS decreased. Vowel 20-40 ms within 0.2 dB. Both casts, 8 edits resumed at frames 24000 and 26880, full PCM and checkpoints matched. Strict compact map rendered both voices.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-parallel-sibilant-verified-example.zip SHA-256 e4d66e63a7ceba0cdb93672027fc574056b40f2cd20d00b3b320939a2b8e1c33",
+    "next": "Compare sibilant level across short pickups and sustained vowels at different pitches."
+  },
   "singingAdaptiveVowels": {
     "branch": "develop",
     "verifiedSource": "3ade659beebb4a8bb52228fd978dcd2b2b9e9a7c",
