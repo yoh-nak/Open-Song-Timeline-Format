@@ -1,4 +1,13 @@
 {
+  "singingAdaptiveSi": {
+    "branch": "develop",
+    "verifiedSource": "00ee662756feecdd8a11fe43250e8b31f2005a52",
+    "scope": "examples/sdk/offline-singing/adaptive_si.py, soft_si.py, check_adaptive_si.py, adaptive-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 20 Spanish si gates. 12.5 ms core gains -2.387 to -2.144 dB, 18.75 ms -8 dB. Constant control step at 1440 frames fell from 950 to zero. Center vowel pitch unchanged. Full and resumed PCM identical. Fixed-mode regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-adaptive-si-example.zip SHA-256 3b023a576a505e26e9025c71835fa5460746fb846bd11d59926542430f3875df",
+    "next": "Check pitch and vowel onset continuity when short and sustained consonants share a phrase."
+  },
   "singingSoftSi": {
     "branch": "develop",
     "verifiedSource": "91aac023d2a77a481e829714ddfb0b0a4df47143",
