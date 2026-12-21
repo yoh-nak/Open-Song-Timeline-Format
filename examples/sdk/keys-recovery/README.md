@@ -611,3 +611,48 @@ ReleaseBuffer は 12732 回すべて 1 ms 未満で、前回の 9.4988 ms は再
 **Español** · Los 20 eventos se repiten once veces sin reiniciar el motor. Se coteja la primera frase de la referencia de 127 fotogramas con original.f32. Coincidieron 6147040 fotogramas estéreo de origen en ocho pruebas de unos 16 segundos. Se excluye la precarga. Cada control espera 35 ms una vez tras la síntesis. Las 12732 liberaciones duraron menos de 1 ms. En el fotograma 475120 transcurrieron 28.5481 ms durante la síntesis, la reserva pasó de 960 a cero y el flujo llegó al final enviado. La liberación duró 1.9 µs. La prueba silenciosa no determina el tiempo de CPU, los cortes audibles ni la compatibilidad con un DAW.
 
 **简体中文** · 20 个事件连续重复 11 次，不重置音源。以 127 帧为单位生成离线基准，并与 original.f32 核对首段。8 次试验每次约 16 秒，恢复后的 6147040 个立体声源帧全部一致。排除预填，每次对照在渲染后等待一次 35 毫秒。12732 次释放均低于 1 毫秒。在曲目第 475120 帧，渲染区间耗时 28.5481 毫秒，余量从 960 降至零，流位置到达已提交末尾。释放耗时 1.9 微秒。静音测试无法确定 CPU 执行时间、可听中断或 DAW 兼容性。
+
+<a id="render-cycles"></a>
+## Keys render cycles at song frame 475120
+
+[Original interval](#sustained) · [Replay](focus.tsv) · [WASAPI](cycles.tsv) · [Analysis](render_cycles.py) · [Tests](test_render_cycles.py)
+
+Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480 frames = 10 ms. Use the build and saved fixtures above. Run the executable in the build folder, then run Python from this source folder. Omit the folder argument to analyze the archived measurements.
+
+```bat
+set "BUILD=%CD%"
+clock_recovery.exe --focus > focus.tsv
+clock_recovery.exe --render-cycles > cycles.tsv
+python -B render_cycles.py "%BUILD%"
+python -B -m unittest discover -p "test_*.py"
+```
+
+```mermaid
+flowchart LR
+ A[Recover at 23440] --> B[Save nine pre-block states]
+ B --> C[Copy one state]
+ C --> D[Measure 480 frames]
+ D --> E[Compare both channels with 127-frame control]
+ A --> F[Eight silent runs with variable refills]
+ F --> E
+```
+
+Block counts, timing and cycles cover 480-frame blocks only. Queue observations cover all refill lengths. Prefill is excluded throughout. Each triple is median / p99 / maximum. Queue capacity is in frames. The last two columns distinguish an empty queue at entry from a positive queue falling to zero before GetBuffer.
+
+|Queue / mode|Blocks|Thread cycles|Elapsed µs|>10 ms|Empty at entry|Drained|
+|---|---:|---|---|---:|---:|---:|
+|Offline 475120|225|384258 / 549652 / 593644|114.9 / 914.6 / 3179.0|0|—|—|
+|1440 normal|3169|464504 / 906362 / 1261170|145.6 / 1113.7 / 82896.6|2|1|2|
+|1440 blocked|3158|467620 / 911736 / 1267132|147.1 / 860.0 / 7018.1|0|5|2|
+|2880 normal|3152|468351 / 891900 / 1031484|148.7 / 2744.7 / 5275.6|0|2|0|
+|2880 blocked|3091|462388 / 901826 / 1243764|144.9 / 1694.1 / 37425.6|1|0|2|
+
+**日本語**　前回の 28.5481 ms を調べるため、曲位置 475120 と前後各 4 ブロックの直前状態を複製し、順番をずらして各 225 回描画しました。複製と左右の完全一致検査は計測外です。全 2025 回が 10 ms 以内で、各周の対象サイクル数を周囲 8 件の中央値で割った比の中央値は 1.013 でした。無音連続再生 8 回でも対象は 130.1～137.4 µs、転送元の計 6137920 ステレオフレームが基準と一致しました。
+
+通常時の曲位置 648880 と 727600 で 82.8966 ms と 20.6272 ms を要し、残量は各 960 から 0 に低下しました。対照の 742000 は 37.4256 ms で 2400 から 480 に低下しました。3 件のサイクル数は順に 710628、627240、815572 で各条件の p99 以下でした。描画前後の QueryThreadCycleTime は転送と対照の 35 ms 待機を除きます。CPU 実行時間への換算、OS 待ちの特定、可聴音切れや他社ホストへの適合判定はできません。
+
+**English** · Rotate nine saved states through 225 passes. Copy and exact stereo checks are outside timing. All 2025 renders stayed within 10 ms. The median ratio to the eight neighbors was 1.013. Eight silent runs matched 6137920 source frames. Frame 475120 took 130.1–137.4 µs. At 648880 and 727600 the normal queue emptied. At 742000 the control retained 480 frames. All three late renders used fewer cycles than their group p99. Counters exclude transfer and the 35 ms control pause. Neither CPU duration, OS wait, audible loss nor DAW support is established.
+
+**Español** · Se alternaron nueve estados durante 225 rondas. La copia y la comparación estéreo exacta se hicieron fuera de la medición. Las 2025 síntesis quedaron dentro de 10 ms. La mediana de la razón respecto a los ocho vecinos fue 1.013. Coincidieron 6137920 fotogramas de origen en ocho pruebas silenciosas. El fotograma 475120 tardó 130.1–137.4 µs. La cola se agotó en 648880 y 727600. En 742000 quedaron 480 fotogramas de control. Los tres retrasos quedaron por debajo del p99 de ciclos de su grupo. Se excluyen la transferencia y la pausa de 35 ms. No se determina el tiempo de CPU, la espera del sistema, los cortes audibles ni la compatibilidad con un DAW.
+
+**简体中文** · 轮换九个状态，共 225 轮。复制和双声道逐样本核对均在计时之外。2025 次渲染均未超过 10 毫秒。目标与周围八段周期数中位数之比的中位数为 1.013。八次静音试验共 6137920 个立体声源帧完全一致。第 475120 帧耗时 130.1–137.4 微秒。正常播放在 648880 和 727600 处队列耗尽，对照在 742000 处还剩 480 帧。三次超时的周期数均低于各组 p99。计数不包括传输和 35 毫秒对照等待。无法据此确定 CPU 执行时间、系统等待、可听中断或 DAW 兼容性。

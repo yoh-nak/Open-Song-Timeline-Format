@@ -1358,6 +1358,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysRenderCycles": {
+    "branch": "develop",
+    "base": "2417669c4780e2380f8070edfe5819704c05f53c",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --focus and --render-cycles, render_cycles.py",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "checks": "Windows 11 x64, 48 kHz stereo. 2025 offline blocks within 10 ms. Eight silent WASAPI runs matched 6137920 source frames. Frame 475120 took 130.1 to 137.4 us live. Three other 480-frame renders exceeded 10 ms with thread cycles below group p99. Short handoff rerun and 41 tests passed.",
+    "limits": "Thread cycles and elapsed time only. No attribution of CPU duration or OS waits, audible loss or DAW qualification.",
+    "next": "Correlate render thread IDs and raw performance counter intervals with scheduler context switches in a separate trace."
+  },
   "keysSustainedHandoff": {
     "branch": "develop",
     "base": "43cbc4b0d5ebab1b661568af89bea58f5dd91e0b",

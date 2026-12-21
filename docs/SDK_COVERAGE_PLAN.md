@@ -4155,3 +4155,7 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Keys sustained handoff](../examples/sdk/keys-recovery/README.md#sustained) extends the 0.26.0-rc.1 reference consumer to eleven MIDI phrases without resetting the engine. All 12732 silent releases took less than 1 ms. A normal 480-frame render interval reached 28.5481 ms with zero padding before acquisition. No CPU attribution, audible dropout qualification, SDK or package change.
 
 [Looping Ping Pong Delay](../examples/sdk/effects-host/README.md#en) wraps source frames only. Offline PCM24 comparison, no crossfade or DAW guarantee.
+
+### 2026-12-21 · [Keys render interval replay](../examples/sdk/keys-recovery/README.md#render-cycles)
+
+Reference host only, instrument-dsp-v0.26.0-rc.1. The Windows 11 x64 fixture compares 480-frame rendering at 48 kHz against a 127-frame offline control. All 2025 repeated blocks met 10 ms. Eight silent WASAPI runs showed three late renders elsewhere, two draining the normal queue. Thread cycles stayed below each corresponding p99. Scheduler attribution and audible output remain unverified. No SDK export, sound change or host certification.
