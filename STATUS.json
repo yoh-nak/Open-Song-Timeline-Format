@@ -1,4 +1,13 @@
 {
+  "singingTapFall": {
+    "branch": "develop",
+    "verifiedSource": "efa03a9e851c916a001432bf85de44255b39e380",
+    "scope": "examples/sdk/offline-singing/continuous.py --tap-fall, check_tap_fall.py, tap-fall.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 4 controls, 12 exact excerpts. Vowel onset excess 0.540 to 0.243 dB lead and 0.521 to 0.234 dB lower. PCM unchanged outside first 64 ms. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-tap-fall-example.zip SHA-256 b88ef53c05fc4fb316b35f382c9c4ba99b4b130ce06e6919d7e55a87885b3640",
+    "next": "Review balance/focus/compare.html blind and check other vowels at slower tempi."
+  },
   "singingWideTapSlide": {
     "branch": "develop",
     "verifiedSource": "3b40620f92616fd953dec80c692715c19b4d1135",
