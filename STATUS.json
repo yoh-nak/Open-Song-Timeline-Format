@@ -1,4 +1,13 @@
 {
+  "singingRegisterRelease": {
+    "branch": "develop",
+    "verifiedSource": "36656c413bc67272c338cd276db596e3cd126e81",
+    "scope": "examples/sdk/offline-singing/continuous.py --cycle-release=balanced, check_register_release.py, register-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, Transposed lower voice ending at G4. 3 to 15 dB decay in ms, Extended 8 to 12.5 and 8 to 12, Compact 8.5 to 11.5 and 8 to 11.5. Fixed-state seven-note sweep, identical PCM at A2, A3 and A5. Same oscillator trace at 100 BPM. Step curve bypass. Four external final 50 ms clips and resumed tails exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-register-release-example.zip SHA-256 213c2611824c75793a677d712dcd7b4092737471bb1cb2bf137ade299f125026",
+    "next": "Review register-test/compare.html blind and check vowel-specific release balance."
+  },
   "singingCycleRelease": {
     "branch": "develop",
     "verifiedSource": "58474c821bb9cc9b3974e3201e1fd3cdd23f12f2",
