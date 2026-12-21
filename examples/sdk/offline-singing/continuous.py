@@ -5149,6 +5149,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 descent_in = _ease((history[-1]-400.)/300.)
             if next_symbol == "n":
                 descent_out = _ease((carry-400.)/300.)
+        if (caps.get("highRestN") and symbol=="n" and not approach and opening
+                and next_symbol in ("e","o") and curve is None
+                and event.get("namespace") is None and following.get("namespace") is None
+                and following["unit_id"]==event["unit_id"]
+                and following["resolvedNoteId"]==note["id"]
+                and stop==following["startFrame"]==note["startFrame"]):
+            # After silence there is no departing pitch to carry. Reuse the
+            # high nasal resonance without inserting any pitch bend.
+            descent_in = (_ease((history[gap_index]-ENTRY_DRY)/(ENTRY_AIR-ENTRY_DRY))
+                          *_ease((stop-start-.048*RATE)/(.024*RATE)))
         focus_in = focus_out = 0.
         body_in = body_out = 0.
         if caps.get("nasalFocus"):
@@ -7802,6 +7812,8 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--high-rest-n", action="store_true",
+                        help="support high pre-note /n/ after a rest before /e/ or /o/")
     parser.add_argument("--rest-n-opening", action="store_true",
                         help="open pre-note /n/ gradually into /e/ and /o/ after silence")
     parser.add_argument("--rest-m-opening", action="store_true",
@@ -8039,6 +8051,8 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry_level and not args.rest_entry:
         parser.error("--rest-entry-level requires --rest-entry")
+    if args.high_rest_n and not (args.rest_n_opening and args.nasal_register and args.n_fundamental):
+        parser.error("--high-rest-n requires --rest-n-opening, --nasal-register and --n-fundamental")
     if args.rest_n_opening and not (args.rest_entry and args.nasal_n and args.oral_opening and args.mid_front_opening):
         parser.error("--rest-n-opening requires --rest-entry, --nasal-n, --oral-opening and --mid-front-opening")
     if args.rest_m_opening and not (args.rest_entry and args.nasal_m and args.oral_opening and args.mid_front_opening):
@@ -8775,6 +8789,9 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.high_rest_n:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highrestn/1",
+                    highRestN=True)
     if args.rest_n_opening:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnopening/1",
                     restNOpening=True, timing=dict(caps["timing"],lookaheadFrames=max(

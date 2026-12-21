@@ -25,7 +25,7 @@ def rise(raw,at):
     return max(b-a for a,b in zip(db,db[4:]))
 
 
-def check(folder,label,nasal="m"):
+def check(folder,label,nasal="m",*,changed_frames=2160):
     j,x,_=previous(folder/"base",0)
     job,y,_=previous(folder/"revised",0)
     origin=j["pcm"]["startFrame"]
@@ -34,7 +34,7 @@ def check(folder,label,nasal="m"):
     m,v=j["phonemes"][3:]
     assert m["symbol"]==nasal and m["endFrame"]==v["startFrame"]==j["notes"][2]["startFrame"]
     at=v["startFrame"]-origin
-    assert x[:2*(at-2160)]==y[:2*(at-2160)]
+    assert x[:2*(at-changed_frames)]==y[:2*(at-changed_frames)]
     before,after=rise(x,at),rise(y,at)
     print(folder.parent.name,label,before,after,flush=True)
     assert after<before-.05

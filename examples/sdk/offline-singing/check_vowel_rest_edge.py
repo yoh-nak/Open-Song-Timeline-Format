@@ -11,7 +11,7 @@ from checkpoint_excerpt import plan
 import continuous
 
 
-def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=(),nasal_ticks=0,nasal="m"):
+def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=(),nasal_ticks=0,nasal="m",last_midi=66):
     data=json.loads(source(816,60))
     lyrics=data["lyrics"]
     first,second,reading={"e":("め","え","メ"),"o":("も","お","モ")}[vowel]
@@ -32,7 +32,7 @@ def save(folder,name,cmd,vowel,enabled,*,gap=120,reuse=None,extra=(),nasal_ticks
     clip=data["tracks"][0]["clips"][0]
     events=clip["vocalPerformances"][0]["phonemeEvents"]
     events[3]["unitId"]="after"
-    for n,pitch in zip(clip["notes"],(66,79,66),strict=True):
+    for n,pitch in zip(clip["notes"],(66,79,last_midi),strict=True):
         n["pitch"]=pitch
     for seq,index in [(clip["notes"],1),(events,2)]:
         seq[index]["duration"]=192
