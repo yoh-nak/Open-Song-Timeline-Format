@@ -1,4 +1,13 @@
 {
+  "singingRestMOpening": {
+    "branch": "develop",
+    "verifiedSource": "8b73240b8e20b55eacd2af3310453f9964504b25",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-m-opening, check_rest_m_opening.py, rest-m-opening.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 75 ms pre-note m, peak 4 ms RMS rise 1.373-1.533 to 1.256-1.308 dB after 100 ms. 48 excerpts exact including 725 ms rests. Full lead and reused lower matched fresh WAVs. 16 gap and length controls, four previous vowel renders exact.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-m-opening-example.zip SHA-256 05199c3bc7e44fd26068ff983ddcb035e22a33ed2e499668a72341a3ea20f230",
+    "next": "Review nasal/e/compare.html and nasal/o/compare.html blind and check the transition for n."
+  },
   "singingRestAirSpan": {
     "branch": "develop",
     "verifiedSource": "37dac945054ab1766620da0aee6a8127055d4412",
