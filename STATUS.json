@@ -1,5 +1,47 @@
 {
   "multiRestPhrase13": {
+    "verifiedCommit": "4bfded27d98a92805bd34ec0503604896f8a6ce5",
+    "receipt": "docs/releases/receipts/multi-rests-v0.13.0-rc.1.json",
+    "cleanup": {
+      "logicalBytesBefore": 38954887,
+      "logicalBytesAfter": 0,
+      "files": 1673,
+      "retained": "All archives, receipts and approval-pending candidates. Disk free space varies independently.",
+      "verifiedTemporaryCopies": {
+        "artifacts/release-units/multi-rests-0.4 through 0.12 verified tmp extractions": [
+          126,
+          1287665
+        ],
+        "artifacts/rest-preview-env Python caches with source": [
+          768,
+          9968854
+        ],
+        "artifacts/notation-1f9d76e956 Python caches with source": [
+          84,
+          2487215
+        ],
+        "artifacts/notation-1f9d76e956/src matching src.zip": [
+          170,
+          3727190
+        ],
+        "artifacts/notation-1f9d76e956/consumer/site matching wheel": [
+          92,
+          1971336
+        ],
+        "artifacts/notation-1f9d76e956/src/sdk/python/build/lib matching wheel": [
+          86,
+          1963441
+        ],
+        "artifacts/notation-1f9d76e956/src/sdk/typescript/dist matching tgz": [
+          288,
+          3952990
+        ],
+        "artifacts/musicxml-final-doc-check-a2e97d161dfe4c6b9a8b7883ed632754/diagnostics-48000 WAVs identical to artifacts/musicxml-diagnostic-48000-8c35377c00874494b36af1b059f857af": [
+          59,
+          13596196
+        ]
+      }
+    },
     "branch": "develop",
     "base": "60d98ac49",
     "unit": "sdk/multi-rests",
@@ -16,7 +58,7 @@
       "check_note_entry.py published wheel, phrase timing, gaps, partial selection, collisions, undo, eight-note copy to end"
     ],
     "limits": "Windows x64 CPython 3.12.14. Single part and voice per edit. No DAW or rendering test. No release.",
-    "next": "python tools/release_units.py multi-rests 0.13.0-rc.1"
+    "next": "Await separate approval for 0.13.0-rc.1. Reproduce with the receipt command."
   },
   "onsetAttack": {
     "branch": "develop",
