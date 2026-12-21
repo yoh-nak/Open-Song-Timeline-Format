@@ -44,7 +44,7 @@
 | MusicXML | 実装済み | 既存スコアへ冒頭テンポや反復を取り込む候補を作成。 |
 | Portable DSP / HPSS / pitch-comb | Preview | 導入版で使えるC ABIと機能IDを照会して選択。 |
 | WAV / IPA | Preview | 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 |
-| singing-host/1 | Experimental | Node.jsで確認済みのsinging-transfer/2をPythonなしで再生可能。声部別の代替再生と再合成必須を選択。単体C++例はCPythonが必要。未公開。 |
+| singing-host/1 | Experimental | Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。試験用ソースのみ。 |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | ホストとの任意の連携仕様とオフライン解析例で必要条件が異なります。 Windows x64、Python 3.12.14で44.1 kHzモノをオフライン検証。DAW未検証、自動適用なし。 [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · ピアノ13録音26区間。 [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · 独奏4楽器、8録音16区間。 [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · 弦楽器4録音の別20区間で10 msの前倒しを検証。 |
 | instrument-stems / AAX | 未対応 | 楽器別ステムの適格な方式は未登録。AAXはToolsアダプターの対象外です。 |
 
@@ -107,7 +107,7 @@
 | 経路 | 実行主体 | 外部の必要条件 | モデル |
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内蔵合成の実行例 | 不要 |
-| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) | Node.js / C++17 + CPython 3.12 | Windows x64で2声・ミックス・6区間の一致を確認。実DAWと実時間は未検証。 | エンジン次第 |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | Windows x64で2声・ミックス・6区間の一致を確認。実DAWと実時間は未検証。 | エンジン次第 |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立したCPUライブラリ。音高指定時は区間と周波数が必要です。 Windows x64、インストール済みrc.3とPython 3.12.14で、歌手1人の4テイクを[36条件で測定](../../tools/separation_attacks.md)。冒頭40ミリ秒の声の実効値は2.18〜10.33 dB低下。高速歌唱は未検証です。 [試作フィルター](../../tools/separation_attacks.md#filter)で36条件中29条件の双方向の漏れが減少。11条件で実効値が低下。SDK未搭載です。 | 不要 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 別途ビルド。Cから使う場合はC ABIを有効化。 | 不要 |
 | [Tools](../../examples/sdk/tool-session/README.md) | ホスト＋アダプター | 対応モジュール、ホストの許可、合意した操作が必要です。 | プラグイン次第 |

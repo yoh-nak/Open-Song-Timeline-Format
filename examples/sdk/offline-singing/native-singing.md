@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[CLI](native_singing.cpp) · [C++](singing_native.hpp) · [CPython](native_singing.py) · [Test](check_native_singing.py) · [Node.js](singing-host.md) · [Score](duet.ostf)
+[C++17 OSTFP](stored-duet.md) · [CLI](native_singing.cpp) · [C++](singing_native.hpp) · [CPython](native_singing.py) · [Test](check_native_singing.py) · [Node.js](singing-host.md) · [Score](duet.ostf)
 
 ~~~powershell
 # Windows x64 · CPython 3.12 + headers/python312.lib · LLVM-MinGW · Node.js on PATH

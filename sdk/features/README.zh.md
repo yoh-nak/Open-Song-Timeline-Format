@@ -44,7 +44,7 @@
 | MusicXML | 已实现 | 为现有乐曲准备起始速度及反复信息。 |
 | Portable DSP / HPSS / pitch-comb | Preview | 按已安装库查询 C ABI 和功能 ID。 |
 | WAV / IPA | Preview | 内置歌声合成限固定速度、部分音素及最长 60 秒。 |
-| singing-host/1 | Experimental | Node.js 可在没有 Python 时播放已验证的 singing-transfer/2 声部，支持逐声部回退或强制重合成。独立 C++ 示例需要 CPython。未发布。 |
+| singing-host/1 | Experimental | Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。仅提供实验源码。 |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | 可选宿主协议和离线分析示例的要求不同。 Windows x64、Python 3.12.14，44.1 kHz 单声道离线验证。未验证 DAW，不自动编辑。 [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · 13 段钢琴录音、26 个片段。 [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · 4 种独奏乐器，8 段录音、16 个片段。 [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · 4 段弦乐录音，另选 20 个片段验证提前 10 ms。 |
 | instrument-stems / AAX | 未支持 | 尚无合格的按乐器分轨方法。AAX 不在 Tools 适配范围内。 |
 
@@ -107,7 +107,7 @@
 | 路径 | 运行位置 | 外部要求 | 模型 |
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内置合成示例 | 无需 |
-| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) | Node.js / C++17 + CPython 3.12 | Windows x64 已核对两个声部、混音和六个区块。未验证真实 DAW 或实时运行。 | 取决于引擎 |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | Windows x64 已核对两个声部、混音和六个区块。未验证真实 DAW 或实时运行。 | 取决于引擎 |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立 CPU 库。引导模式需要音符区间及频率。 Windows x64，已安装的 rc.3 和 Python 3.12.14。对一名歌手的四次录音进行[36 项测试](../../tools/separation_attacks.md)。前 40 毫秒的人声有效值下降 2.18–10.33 dB。未测试快速演唱。 [实验滤波器](../../tools/separation_attacks.md#filter)在 36 项测试中有 29 项双向泄漏减少，11 项有效值下降。尚未集成到 SDK。 | 无需 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 单独构建，C 调用方需启用 C ABI。 | 无需 |
 | [Tools](../../examples/sdk/tool-session/README.md) | 宿主与适配器 | 需要兼容模块、宿主授权及协商操作。 | 取决于插件 |

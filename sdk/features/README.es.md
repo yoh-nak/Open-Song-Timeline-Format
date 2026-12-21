@@ -44,7 +44,7 @@ Implementado indica que existe la operación indicada. Preview puede cambiar. Ex
 | MusicXML | Implementado | Prepara tempo inicial y repeticiones para una partitura existente. |
 | Portable DSP / HPSS / pitch-comb | Preview | Consulta las funciones de la biblioteca instalada. |
 | WAV / IPA | Preview | Canto interno con tempo fijo, fonemas limitados y hasta 60 s. |
-| singing-host/1 | Experimental | Node.js reproduce voces verificadas de singing-transfer/2 sin Python. Permite sustitución por voz o resíntesis obligatoria. El ejemplo C++ requiere CPython. Sin publicar. |
+| singing-host/1 | Experimental | Node.js verifica singing-transfer/2 y regenera voces. C++17 reproduce el reparto confirmado sin intérprete. La síntesis requiere CPython. Solo fuentes experimentales. |
 | [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Los contratos opcionales y el análisis sin conexión tienen requisitos distintos. Windows x64, Python 3.12.14 sin conexión, mono a 44,1 kHz. Sin pruebas en DAW ni edición automática. [Nivel previo](../../examples/sdk/audio-analysis/prelevel.md) · 26 fragmentos de 13 grabaciones de piano. [Tiempo por instrumento](../../examples/sdk/audio-analysis/instruments.md) · Cuatro instrumentos solistas, 8 grabaciones, 16 fragmentos. [Adelanto en cuerdas](../../examples/sdk/audio-analysis/strings-advance.md) · −10 ms, 4 tomas de cuerda, 20 fragmentos distintos. |
 | instrument-stems / AAX | Sin soporte | No hay método aprobado por instrumento. AAX queda fuera de los adaptadores Tools. |
 
@@ -107,7 +107,7 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 | Ruta | Ejecución | Requisitos externos | Modelo |
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Ejemplo de síntesis interna | Ninguno |
-| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) | Node.js / C++17 + CPython 3.12 | Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real. | Según el motor |
+| [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real. | Según el motor |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Biblioteca CPU independiente. El modo guiado requiere intervalos y Hz. Windows x64, rc.3 instalado y Python 3.12.14. [36 pruebas](../../tools/separation_attacks.md) con cuatro tomas de un cantante. Pérdida RMS de 2,18–10,33 dB en los primeros 40 ms. Sin pruebas de canto rápido. [Filtro experimental](../../tools/separation_attacks.md#filter) fuera del SDK. Ambas fugas bajaron en 29 de 36 casos. El nivel RMS bajó en 11. | Ninguno |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | Compila aparte y activa la ABI para C. | Ninguno |
 | [Tools](../../examples/sdk/tool-session/README.md) | Anfitrión y adaptador | Módulo compatible, permiso y operaciones negociadas. | Según el complemento |

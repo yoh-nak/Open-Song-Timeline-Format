@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Node.js](singing_project.mjs) · [Test](check_singing_project.mjs) · [Receiver](receive_variants.mjs) · [Host](singing-host.md) · [Sender](make_transfer.py) · [Score](mixed.ostf)
+[C++17 OSTFP](stored-duet.md) · [Node.js](singing_project.mjs) · [Test](check_singing_project.mjs) · [Receiver](receive_variants.mjs) · [Host](singing-host.md) · [Sender](make_transfer.py) · [Score](mixed.ostf)
 
 ~~~powershell
 # Repository root, installed TypeScript build dependencies
@@ -60,4 +60,4 @@ Verificar el SHA-256 completo obtenido por un canal de confianza independiente. 
 * `openSingingProject(bytes, pin, [lead,lower], policy="exact") → Promise<project>`. Optional Node example for the existing bounded, two-voice singing-transfer/2 fixture. Validate before any callback. Only `allow-approximation` permits approved substitutions. Reject invalid archives, unknown casts and unapproved pronunciation changes.
 * `project.inspect(routes=[]) → plan`. Read `storedReady`, `dependencies`, `pcm`, `voices[].job`, `approximations` and `blocker`. A null blocker means a candidate, not a completed render. Supply [voiceId, {engine:{id,version,sha256},model:null,voicebank:null,call}] entries using independently measured local identity and a trusted `(message, AbortSignal) => reply` callback. See [working process routes](check_singing_project.mjs). No executable path comes from the package.
 * `project.render(routes=[], {range,requireFresh=false,timeoutMs=30000}={}) → Promise<result>`. Optional absolute half-open [start,end) inside stored PCM. The deadline is per asynchronous callback, 1–120000 ms. It cannot interrupt synchronous blocking code. Use separate processes for isolation. Results support [readBlock](singing_host.mjs). Check `stems[].route` (stored or resynthesized), `reason`, `resumedAt` and `pcm`. Readiness, callback failures, timeouts and mismatches are per voice. Strict mode rejects the transaction. Equality applies only to requested samples.
-* Verified on Windows x64, Node 24.19.0, SDK 1.1.27 and Python 3.12.14 for generation. Both stored, one regenerated, both regenerated, [88400,112800) and tail [167792,168272). No native C++ package route, real DAW, live synthesis or listening judgment.
+* Verified on Windows x64, Node 24.19.0, SDK 1.1.27 and Python 3.12.14 for generation. Both stored, one regenerated, both regenerated, [88400,112800) and tail [167792,168272). Separate C++ stored playback example. No real DAW, live synthesis or listening judgment.
