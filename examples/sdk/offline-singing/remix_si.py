@@ -1,4 +1,4 @@
-"""Remix verified reference stems for a velocity edit without an engine process."""
+"""Remix verified reference stems for velocity edits without an engine process."""
 import argparse
 import hashlib
 import json
@@ -31,20 +31,28 @@ def project(source,takes):
     return jobs
 
 
-def update(folder,track_id,clip_id,note_id,velocity,dest):
-    if type(velocity) is not int or not 1<=velocity<=127:
-        raise ValueError("velocity must be 1..127")
+def update(folder,track_id,clip_id,note_id,velocity,dest,*,then=()):
     original=(folder/"paired.ostf").read_bytes()
     score=json.loads(original)
     if encode(score)!=original:
         raise ValueError("expected the reference score encoding")
     track,=[t for t in score["tracks"] if t["id"]==track_id]
     clip,=[c for c in track["clips"] if c["id"]==clip_id]
-    note,=[n for n in clip["notes"] if n["id"]==note_id]
-    old=note.get("velocity")
-    if old==velocity:
-        raise ValueError("velocity unchanged")
-    note["velocity"]=velocity
+    edits=[]
+    selected=set()
+    for key,value in [(note_id,velocity),*then]:
+        if type(value) is not int or not 1<=value<=127:
+            raise ValueError("velocity must be 1..127")
+        target=(track_id,clip_id,key)
+        if target in selected:
+            raise ValueError("duplicate velocity edit")
+        selected.add(target)
+        note,=[n for n in clip["notes"] if n["id"]==key]
+        old=note.get("velocity")
+        if old==value:
+            raise ValueError("velocity unchanged")
+        edits.append(dict(trackId=track_id,clipId=clip_id,noteId=key,previous=old,velocity=value))
+        note["velocity"]=value
     source=encode(score)
     takes=previous_by_voice(folder/"edit")
     prior=project(original,takes)
@@ -64,20 +72,27 @@ def update(folder,track_id,clip_id,note_id,velocity,dest):
         bindings.append(dict(voiceId=key,previousRequestId=job["requestId"],requestId=new["requestId"],
                              previousRender=receipt(job,pcm,points),render=report["renderSha256"]))
     _,_,before=mix(takes,source=original)
-    info,_,after=mix(rebound,source=source)
+    info,_,after=mix(rebound,source=source,joined=selected if then else ())
+    if then:
+        _,_,separate=mix(rebound,source=source)
+        info["edits"]=edits
+    else:
+        info["edit"]=edits[0]
     def pack(data):
         return struct.pack(f"<{len(data)}h",*data)
     diff=_pcm_difference(pack(before),pack(after),info["pcm"]["startFrame"])
     if not diff["changedFrameCount"]:
         raise ValueError("velocity edit produced no audible sample change")
     info.update(previousSourceSha256=hashlib.sha256(original).hexdigest(),bindings=bindings,
-                edit=dict(trackId=track_id,clipId=clip_id,noteId=note_id,previous=old,velocity=velocity),
                 pcmDifference=diff,monitorSha256=hashlib.sha256(pack(after)).hexdigest())
     dest.mkdir()
     (dest/"edited.ostf").write_bytes(source)
     (dest/"remix.json").write_bytes(encode(info))
     save(dest/"monitor.wav",after)
-    for label,samples in (("before",before),("after",after)):
+    copies=[("before",before),("after",after)]
+    if then:
+        copies.append(("separate",separate))
+    for label,samples in copies:
         gain=2048/rms(samples)
         save(dest/(label+".wav"),[round(v*gain) for v in samples])
     print(diff)
@@ -90,4 +105,7 @@ if __name__=="__main__":
         parser.add_argument(name)
     parser.add_argument("velocity",type=int)
     parser.add_argument("dest",type=Path)
-    update(**vars(parser.parse_args()))
+    parser.add_argument("--then",action="append",nargs=2,metavar=("NOTE","VELOCITY"),default=[])
+    args=parser.parse_args()
+    args.then=[(key,int(value)) for key,value in args.then]
+    update(**vars(args))

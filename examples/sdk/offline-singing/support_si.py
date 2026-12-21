@@ -52,7 +52,22 @@ def support(job,stem,*,protected=()):
     return output,changes
 
 
-def expression(job,stem,source):
+def join_soft(stem,adjusted,rows,origin,selected):
+    """Interpolate dB only between two explicitly selected touching soft vowels."""
+    ordered=sorted(rows,key=lambda r:r["startFrame"])
+    for left,right in zip(ordered,ordered[1:]):
+        if (left["endFrame"]!=right["startFrame"] or left["noteId"] not in selected
+                or right["noteId"] not in selected):
+            continue
+        edge=right["startFrame"]-origin
+        for i in range(edge-480,edge+480):
+            t=(i-edge+480)/959
+            db=left["gainDb"]+(right["gainDb"]-left["gainDb"])*t*t*(3-2*t)
+            adjusted[i]=round(stem[i]*10**(db/20))
+        right["joinedFrom"]=left["noteId"]
+
+
+def expression(job,stem,source,*,joined=()):
     """Resolve authored velocities from the exact score behind the receipt."""
     if hashlib.sha256(source).hexdigest()!=job["sourceSha256"]:
         raise ValueError("score does not match rendered source")
@@ -67,10 +82,13 @@ def expression(job,stem,source):
         a=row["startFrame"]-job["pcm"]["startFrame"]
         b=row["endFrame"]-job["pcm"]["startFrame"]
         adjusted[a:b]=struct.unpack_from(f"<{b-a}h",wet,2*a)
+    if joined:
+        selected={n for t,c,n in joined if t==track["id"] and c==clip["id"]}
+        join_soft(stem,adjusted,rows,job["pcm"]["startFrame"],selected)
     return adjusted,events,rows
 
 
-def mix(takes,*,source=None):
+def mix(takes,*,source=None,joined=()):
     info,_,before=monitor(takes)
     after=before.copy()
     info["vowelSupport"]={}
@@ -79,7 +97,7 @@ def mix(takes,*,source=None):
         if source is None:
             adjusted,events=support(job,stem)
         else:
-            adjusted,events,rows=expression(job,stem,source)
+            adjusted,events,rows=expression(job,stem,source,joined=joined)
             if rows:
                 info.setdefault("softNotes",{})[key]=rows
         info["vowelSupport"][key]=events
