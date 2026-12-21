@@ -1,4 +1,16 @@
 {
+  "弦楽器の別区間で10 ms早める補正を再検証し、同音再発音の取りこぼしを集計する。": {
+    "en": "Check the exploratory 10 ms advance on disjoint string passages and quantify losses on repeated starts.",
+    "ja": "弦楽器の別区間で10 ms早める補正を再検証し、同音再発音の取りこぼしを集計する。",
+    "es": "Verificar el adelanto de 10 ms en otros pasajes de cuerda y cuantificar las repeticiones perdidas.",
+    "zh": "在其他弦乐片段上验证提前 10 ms 的效果，并统计丢失的同音再发音。"
+  },
+  "The audio-analysis example compares onset timing for piano, flute, violin and cello by recording and interval, with fixed-pair errors.": {
+    "en": "The audio-analysis example compares onset timing for piano, flute, violin and cello by recording and interval, with fixed-pair errors.",
+    "ja": "audio-analysisの参照例でピアノ、フルート、ヴァイオリン、チェロの発音時刻を録音別・区間別に比較し、元の対応を固定した誤差も返す。",
+    "es": "El ejemplo audio-analysis compara el inicio de piano, flauta, violín y violonchelo por grabación e intervalo con errores de pares fijos.",
+    "zh": "audio-analysis 示例按录音和区间比较钢琴、长笛、小提琴和大提琴的起音时刻，并报告固定配对的误差。"
+  },
   "既定の補正量を決める前に、別区間で楽器ごとの発音時刻の誤差を比較する。": {
     "en": "Compare onset timing errors by instrument on separate passages before choosing any default delay.",
     "ja": "既定の補正量を決める前に、別区間で楽器ごとの発音時刻の誤差を比較する。",

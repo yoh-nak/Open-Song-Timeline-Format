@@ -1,4 +1,12 @@
 {
+  "onsetInstruments": {
+    "branch": "develop",
+    "verifiedSource": "2fb644c13486fbfd9f85cf794ecf564e8799538e",
+    "scope": "examples/sdk/audio-analysis/onset_instruments.py, onset_attack.py, instruments.md, test_onset_instruments.py. Offline onset-instruments/1 only.",
+    "verified": "Windows x64 Python 3.12.14. Nine tests including the original piano regression and 16 excerpts from eight solo recordings. CLI, independent pair counts, localized catalog and links checked. Delaying by 10 ms changed 20 ms matches by +4 piano, -2 flute, -10 violin and -8 cello.",
+    "limits": "Two takes per instrument. Advance added after inspecting results. No SDK exports, automatic correction, DAW, listening or realtime verification.",
+    "next": "Check advance on disjoint string excerpts. Set OSTF_GROWTH_MUSICNET to the eight pairs and run python -m unittest test_onset_instruments in examples/sdk/audio-analysis."
+  },
   "multiRestPhraseStretch16": {
     "branch": "develop",
     "unit": "sdk/multi-rests",
