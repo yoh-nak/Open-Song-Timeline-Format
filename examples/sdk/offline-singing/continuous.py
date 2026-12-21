@@ -5038,6 +5038,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         span -= round(rest_blend*(PHRASE_END-RATE*55//1000))
                         end_weight -= .78*rest_blend
                 ending = min(span, (swell_end-swell_start)//2)
+        if (caps.get("cycleRelease") and release and ending and symbol in vowels
+                and event.get("namespace") is None and curve is None
+                and stop == end == swell_end == note["endFrame"] and not caps.get("finalBreath")):
+            # Reserve up to seven cycles for the last voiced decay at low pitches.
+            # Leave the oscillator, the resonance tail and authored bends alone.
+            hz = 440*2**((note["midi"]-69)/12)
+            span = min(.036*RATE,7*RATE/hz)
+            weight = _ease((stop-start-.300*RATE)/(.200*RATE))
+            release += round(weight*max(0,span-release))
         coda_span = 0
         if (soft_end and caps.get("stopEnding") and symbol in vowels and ordinal+2 == len(events)
                 and event.get("namespace") is None and swell_end == stop and swell_start == start):
@@ -7788,6 +7797,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
+    parser.add_argument("--cycle-release", action="store_true",
+                        help="spread a low sustained vowel release over up to seven cycles")
     parser.add_argument("--quick-recovery", action="store_true",
                         help="ease early level peaks after short marked vowels")
     parser.add_argument("--quick-level", action="store_true",
@@ -8618,6 +8629,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.cycle_release and (not args.phrase_dynamics or args.final_breath):
+        parser.error("--cycle-release requires --phrase-dynamics without --final-breath")
     if args.quick_recovery and not args.quick_level:
         parser.error("--quick-recovery requires --quick-level")
     if args.quick_level and not args.quick_light:
@@ -9265,6 +9278,8 @@ if __name__ == "__main__":
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-quicklevel/1",quickLevel=True,
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*9//1000))
+    if args.cycle_release:
+        caps = dict(caps, engineId=caps["engineId"]+"-cycles/1",cycleRelease=True)
     if args.quick_recovery:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps, engineId=caps["engineId"]+"-recovery/1",quickRecovery=True,
