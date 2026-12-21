@@ -1,4 +1,13 @@
 {
+  "singingVariedLengths": {
+    "branch": "develop",
+    "verifiedSource": "fb1104bdd72d031eddbbe68f3c08f1004255104e",
+    "scope": "examples/sdk/offline-singing/varied_s.py, upper_s.py, check_varied_s.py, varied-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM. 24 reference WAVs matched d8521508946c822000a1e651bc849c82ff4eb9be. 9 changed phones across 6 mixes at 12.5, 18.75 and 25 ms. Outside PCM and 6.25 ms preserved.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-varied-s-example.zip SHA-256 eba7d38d510a7a234ffb7266ba1adc57019700d8f98581507e49f5f1fa9cba3c",
+    "next": "Compare consonant-to-vowel articulation in a longer melodic line with rests."
+  },
   "singingUpperBand": {
     "branch": "develop",
     "verifiedSource": "bc7989e62abf871eca8422cb4d88d250970a9b35",
