@@ -1,4 +1,13 @@
 {
+  "singingFastSi": {
+    "branch": "develop",
+    "verifiedSource": "540846776ef7c7fc469fce1153dabd4461de697f",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-i-entry, check_fast_si.py, fast-si.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Mira esa sirena. Two lead singers, lower WAV unchanged, ten exact excerpts, 49 level and length cases and two peak limits. Timing change used full lead, pitch change partial. Both reused lower and matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-fast-si-example.zip SHA-256 f92ed2037d81447ce1531aec67b132607359eba4e665d2fa6c02652b9e1c37da",
+    "next": "Compare sirena/focus/compare.html blind and test shorter /i/ gates."
+  },
   "singingSVowelCrest": {
     "branch": "develop",
     "verifiedSource": "60f181f7964a3c7068bd3ff2e0b739c551174fc1",

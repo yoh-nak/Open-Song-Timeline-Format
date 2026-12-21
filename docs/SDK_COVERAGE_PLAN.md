@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 540846776 · [Rapid /si/](../examples/sdk/offline-singing/fast-si.md#en) Windows CPython 3.12.14, two lead singers, 8 excerpts and partial edit equality. Listening pending.
+
 2026-12-21 · 60f181f79 · [Vowel attacks after /s/](../examples/sdk/offline-singing/s-vowel-crest.md#en) Windows CPython 3.12.14, two lead singers, 8 excerpts and partial edit equality. Listening pending.
 
 2026-12-21 · 56e06d762 · [High /e/ with pitch lanes](../examples/sdk/offline-singing/upper-rest-e.md#en) Windows CPython 3.12.14 upperreste/3. Vowel-end automation, two lead singers, 4488 windows, partial edit WAV equality. Listening pending.

@@ -3,26 +3,26 @@
     "en": {
       "name": "WAV / IPA",
       "purpose": "Audition aligned syllables as WAV or send individual voices to a worker.",
-      "status": "Preview · Internal singing, constant tempo, limited phonemes, up to 60 s. Offline example · high /e/ after a rest with pitch lanes, listening pending · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1",
-      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) · [Vowel balance after /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#en)"
+      "status": "Preview · Internal singing, constant tempo, limited phonemes, up to 60 s. Offline example · high /e/ after a rest with pitch lanes, listening pending · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/1",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) · [Vowel balance after /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#en) · [Fast /si/ onset](../../examples/sdk/offline-singing/fast-si.md#en)"
     },
     "ja": {
       "name": "WAV / IPA",
       "purpose": "歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。",
-      "status": "Preview · 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 オフライン例 · 休符後の高音 /e/ とピッチカーブ、聴感未評価 · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1",
-      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#ja) · [サ行の母音の強さを調整](../../examples/sdk/offline-singing/s-vowel-crest.md#ja)"
+      "status": "Preview · 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 オフライン例 · 休符後の高音 /e/ とピッチカーブ、聴感未評価 · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/1",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#ja) · [サ行の母音の強さを調整](../../examples/sdk/offline-singing/s-vowel-crest.md#ja) · [速い /si/ の発音](../../examples/sdk/offline-singing/fast-si.md#ja)"
     },
     "es": {
       "name": "WAV / IPA",
       "purpose": "Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.",
-      "status": "Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1",
-      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es)"
+      "status": "Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/1",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) · [Ataque rápido de /si/](../../examples/sdk/offline-singing/fast-si.md#es)"
     },
     "zh": {
       "name": "WAV / IPA",
       "purpose": "用 WAV 试听已对齐的音节，或将各声部交给外部进程。",
-      "status": "Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 离线示例 · 休止后高音 /e/ 与音高曲线，待听评 · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1",
-      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh)"
+      "status": "Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 离线示例 · 休止后高音 /e/ 与音高曲线，待听评 · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/1",
+      "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh) · [快速 /si/ 起音](../../examples/sdk/offline-singing/fast-si.md#zh)"
     }
   },
   "singing": {

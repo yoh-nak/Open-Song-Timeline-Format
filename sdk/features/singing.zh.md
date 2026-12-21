@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 离线示例 · 休止后高音 /e/ 与音高曲线，待听评 · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh) |
+| Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 离线示例 · 休止后高音 /e/ 与音高曲线，待听评 · Windows x64 CPython 3.12.14. · upperreste/3 · svowelcrest/1 · sientry/1 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh) · [快速 /si/ 起音](../../examples/sdk/offline-singing/fast-si.md#zh) |
 
 <a id="singing"></a>
 ## singing-host/1
