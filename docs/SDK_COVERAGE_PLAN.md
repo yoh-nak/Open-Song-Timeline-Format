@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 91aac023d · [Soft sibilants](../examples/sdk/offline-singing/soft-si.md#en) Windows, two assignments, 8 gates, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · fef398b32 · [Velocity refresh](../examples/sdk/offline-singing/refresh-velocity.md#en) Windows, Node 24.19.0, two assignments, 630 of 677 blocks reused, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · fa17761b8 · [Velocity cache](../examples/sdk/offline-singing/cache-velocity.md#en) Windows, Node 24.19.0, two assignments, exact loop and full PCM, CPython 3.12.14. Listening pending.

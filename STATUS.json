@@ -1,4 +1,13 @@
 {
+  "singingSoftSi": {
+    "branch": "develop",
+    "verifiedSource": "91aac023d2a77a481e829714ddfb0b0a4df47143",
+    "scope": "examples/sdk/offline-singing/soft_si.py, check_soft_si.py, soft-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 8 Spanish si gates. 100 to 80 BPM. Mix RMS in central 55 ms of s fell 4.947 and 5.318 dB. First mix change 133 or 131 frames before stem change. Center pitch unchanged. Resumed and full PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-soft-si-example.zip SHA-256 109cee445bb80347906ce94baf9f4dac70ba734c0bda9909f8e0f6bba364b13a",
+    "next": "Probe brief and faint consonants and tune the friction level from measured context."
+  },
   "singingVelocityRefresh": {
     "branch": "develop",
     "verifiedSource": "fef398b323f8de71ac3fe3e092dace660c4159d0",
