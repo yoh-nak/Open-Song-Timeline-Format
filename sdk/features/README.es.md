@@ -52,7 +52,7 @@ Implementado indica que existe la operación indicada. Preview puede cambiar. Ex
 | <a id="xml-status"></a>MusicXML | Implementado | Prepara tempo inicial y repeticiones para una partitura existente. |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | Consulta las funciones de la biblioteca instalada. |
 | <a id="ipa"></a>WAV / IPA | Preview | Canto interno con tempo fijo, fonemas limitados y hasta 60 s. |
-| singing-host/1 | Experimental | Node.js verifica singing-transfer/2 y regenera voces. C++17 reproduce el reparto confirmado sin intérprete. La síntesis requiere CPython. [Estado](#singing)  [Síntesis o audio guardado por voz](../../examples/sdk/offline-singing/hybrid-duet.md#es) · Windows x64 C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1 |
+| singing-host/1 | Experimental | Node.js verifica singing-transfer/2 y regenera voces. C++17 reproduce el reparto confirmado sin intérprete. La síntesis requiere CPython. [Estado](#singing)  [Síntesis o audio guardado por voz](../../examples/sdk/offline-singing/hybrid-duet.md#es) · Windows x64 C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1  [Prueba sin conexión con otro motor](../../examples/sdk/offline-singing/audition-duet.md#es) · Windows x64 · Node 24.19.0 · harmonic-mixed/1 |
 | <a id="tools-status"></a>[OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Los contratos opcionales y el análisis sin conexión tienen requisitos distintos. [audio-analysis](#analysis) |
 | instrument-stems / AAX | Sin soporte | No hay método aprobado por instrumento. AAX queda fuera de los adaptadores Tools. |
 

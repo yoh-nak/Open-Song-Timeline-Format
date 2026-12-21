@@ -52,7 +52,7 @@ Implemented means the named operation exists. Preview interfaces can change. Exp
 | <a id="xml-status"></a>MusicXML | Implemented | Stage selected tempo and repeat data into an existing score. |
 | <a id="dsp-status"></a>Portable DSP / HPSS / pitch-comb | Preview | C ABI availability depends on the installed library and capability query. |
 | <a id="ipa"></a>WAV / IPA | Preview | Internal singing, constant tempo, limited phonemes, up to 60 s. |
-| singing-host/1 | Experimental | Node.js verifies singing-transfer/2 and can regenerate voices. C++17 plays the confirmed cast without an interpreter. Separate synthesis requires CPython. [Status](#singing)  [Per-voice regeneration or stored playback](../../examples/sdk/offline-singing/hybrid-duet.md#en) · Windows x64 C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1 |
+| singing-host/1 | Experimental | Node.js verifies singing-transfer/2 and can regenerate voices. C++17 plays the confirmed cast without an interpreter. Separate synthesis requires CPython. [Status](#singing)  [Per-voice regeneration or stored playback](../../examples/sdk/offline-singing/hybrid-duet.md#en) · Windows x64 C++17 + CPython 3.12.14 · 13/13 · offline · continuous/1  [Independent offline audition](../../examples/sdk/offline-singing/audition-duet.md#en) · Windows x64 · Node 24.19.0 · harmonic-mixed/1 |
 | <a id="tools-status"></a>[OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | Optional host contracts and offline analysis examples have separate requirements. [audio-analysis](#analysis) |
 | instrument-stems / AAX | Unsupported | No qualified instrument-stems method. AAX is outside the Tools adapter scope. |
 

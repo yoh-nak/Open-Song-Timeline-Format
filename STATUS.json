@@ -1,4 +1,12 @@
 {
+  "singingDuetAudition": {
+    "branch": "develop",
+    "verifiedSource": "af4a51d8d6b1c6b06c404affb2e4e8fd8072e304",
+    "scope": "examples/sdk/offline-singing/audition_duet.py, harmonic.mjs --mixed-ipa, check_audition_duet.py and audition-duet.md",
+    "verified": "Windows x64 CPython 3.12.14 Node 24.19.0 hybrid.exe. Both voices, 149064 frames from 19688, rising pitch 88 to 92 cycles per 9600 frames, rest, window equality, seven unsupported lead events, failure and receipt refusal.",
+    "limits": "Offline timing probe only. No approved reproduction, DAW, listening, language or real-time verification. No public release.",
+    "next": "Run check_audition_duet.py with a second independently authored score and test nonzero lower voice pickup."
+  },
   "audioEditingDirection": {
     "branch": "develop",
     "verifiedSource": "b70b074f090ed5783a5d07c684478ad9d9a4040e",
