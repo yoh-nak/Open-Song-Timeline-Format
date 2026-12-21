@@ -1,4 +1,13 @@
 {
+  "singingVelocityRemix": {
+    "branch": "develop",
+    "verifiedSource": "cfbbd16dfb0526e58722ed094370e291319d09e9",
+    "scope": "examples/sdk/offline-singing/remix_si.py, check_remix_si.py, remix-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Reused trusted stems without subprocesses. Lower velocity 64 to 32, 4736 and 4694 changed frames only in target gate, matched fresh full renders. Rejected stale pitch, phoneme and PCM.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-remix-si-example.zip SHA-256 8ff3afa45b38570cf5317f548e98a08211a402e09869528b2217e890f5efdcf1",
+    "next": "Check compound dynamic edits and gain continuity across consecutive notes."
+  },
   "singingVelocityPitch": {
     "branch": "develop",
     "verifiedSource": "23d0e5f186f4bc915b168effcbf389aaa74cd408",
