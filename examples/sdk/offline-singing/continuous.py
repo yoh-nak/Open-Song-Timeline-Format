@@ -1428,6 +1428,31 @@ def _sustain_curve_weight(curve, start, window_ms=160, *, allow_offset=False):
     return entry*_ease((800-fastest)/400)*_ease(1.-min(up, down)/15.)
 
 
+def _ease_s_vowel_crest(audio, start, duration):
+    """Reduce a delayed voiced crest without masking the initial /s/ release."""
+    ms = RATE//1000
+    weight = _ease((duration-100*ms)/(40*ms))
+    if not weight:
+        return
+    x = struct.unpack_from(f"<{80*ms}h", audio, 2*start)
+    attack = sum(v*v for v in x[6*ms:18*ms])/(12*ms)
+    body = sum(v*v for v in x[40*ms:])/(40*ms)
+    if body <= 100**2 or attack <= body:
+        return
+    excess = 10*math.log10(attack/body)-1.4
+    if excess <= 0:
+        return
+    # A quiet body can reflect a deliberately soft articulation.
+    weight *= _ease((10*math.log10(body/32768**2)+24)/8)
+    # 4:1 compression above a 0.4 dB soft knee. Its slope never reverses
+    # the order of accents, and the maximum reduction is 2 dB.
+    over = excess**2/.8 if excess < .4 else excess-.2
+    cut = weight*min(2.,.75*over)
+    for i in range(3*ms,40*ms):
+        shape = _ease((i-3*ms)/(5*ms))*_ease((40*ms-1-i)/(24*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-cut*shape/20)))
+
+
 def _settle_s_sustain(audio, start, duration, bend_weight=1.):
     """Preserve the initial air and soften excess level before a sustained vowel."""
     ms = RATE//1000
@@ -6755,6 +6780,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _ease_s_voicing(audio,start-origin,stop-start,history[0],period,second_end)
                 if caps.get("sEntryEnvelope") and second_end is not None:
                     _steady_s_entry(audio,start-origin,stop-start,history[0],period)
+            if caps.get("sVowelCrest") and event["alphabet"] == "ipa" and symbol in ("a","o"):
+                _ease_s_vowel_crest(audio,start-origin,stop-start)
         if (onset and caps.get("upperRestE") and symbol == "e"
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -7104,6 +7131,8 @@ if __name__ == "__main__":
                         help="strengthen mid-front e resonances inside sustained vowels")
     parser.add_argument("--bent-s-attack", action="store_true",
                         help="extend post-s attack balancing to gentle linear pitch curves")
+    parser.add_argument("--s-vowel-crest", action="store_true",
+                        help="ease a delayed voiced peak on /sa/ and /so/")
     parser.add_argument("--s-attack-balance", action="store_true",
                         help="ease strong vowel entries after s relative to the following voiced body")
     parser.add_argument("--s-rise-control", action="store_true",
@@ -8108,6 +8137,8 @@ if __name__ == "__main__":
         parser.error("--s-rise-control requires --s-onset-level")
     if args.bent_s_attack and not args.s_attack_balance:
         parser.error("--bent-s-attack requires --s-attack-balance")
+    if args.s_vowel_crest and not args.s_onset_level:
+        parser.error("--s-vowel-crest requires --s-onset-level")
     if args.s_attack_balance and not args.s_onset_level:
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
@@ -9158,6 +9189,11 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-upperreste/3", upperRestE=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*90//1000))
+    if args.s_vowel_crest:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps,engineId=caps["engineId"]+"-svowelcrest/1",sVowelCrest=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
