@@ -26322,10 +26322,12 @@
       "check_edits.py",
       "check_note_entry.py with SDK 1.1.27: cross-staff release on both visits"
     ],
-    "limits": "Windows x64 CPython 3.12.14. One part and fixed visits. No DAW or renderer. No publication.",
+    "limits": "Windows x64 CPython 3.12.14. One part and fixed visits. No DAW or renderer.",
     "verifiedCommit": "51a39301d6f4e776e0ba9c5e94c3debef5add741",
     "receipt": "docs/releases/receipts/multi-rests-v0.22.0-rc.1.json",
     "catalog": "Four notation pages and indexes verified. Unrelated extra pitch rows preserved.",
-    "next": "Await separate approval before publication"
+    "publicPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1",
+    "verification": "Unauthenticated download and standalone examples passed. Partial reveal preserved source positions and playback order.",
+    "next": "Add a permanent regression for rest cursor updates after partial reveal in sdk/multi-rests/check_edits.py"
   }
 }

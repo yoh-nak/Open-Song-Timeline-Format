@@ -37,7 +37,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 > Measurements retain their original wording. Follow each entry’s link for the localized procedure and test conditions.
 
-[Follow a multi-measure rest](../../../../sdk/multi-rests/README.md#rest-playhead) · Locate the current bar within a saved rest group by Performance Tick. 0.22.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
+[Follow a multi-measure rest](../../../../sdk/multi-rests/README.md#rest-playhead) · Locate the current bar within a saved rest group by Performance Tick. [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · Public preview. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [Locate sounding notes](../../../../sdk/multi-rests/README.md#playhead) · Find the measure, staff and current tied fragment for each sounding note in a voice. [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 

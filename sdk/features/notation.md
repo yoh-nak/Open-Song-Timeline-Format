@@ -98,4 +98,4 @@ Locate the current bar within a saved rest group by Performance Tick.
 
 | Current support | Usage and evidence |
 |---|---|
-| 0.22.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14) | [inspect_rest_playhead](../multi-rests/README.md#rest-playhead) · [check.py](../multi-rests/check.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.22.0-rc.1.json) |
+| 0.22.0-rc.1 · Public preview. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14) | [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · [inspect_rest_playhead](../multi-rests/README.md#rest-playhead) · [check.py](../multi-rests/check.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.22.0-rc.1.json) |

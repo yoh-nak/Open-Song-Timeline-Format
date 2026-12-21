@@ -98,4 +98,4 @@ Localice el compás actual dentro de un silencio guardado a partir del tick de r
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| 0.22.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14) | [inspect_rest_playhead](../multi-rests/README.md#rest-playhead) · [check.py](../multi-rests/check.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.22.0-rc.1.json) |
+| 0.22.0-rc.1 · Versión preliminar pública. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14) | [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · [inspect_rest_playhead](../multi-rests/README.md#rest-playhead) · [check.py](../multi-rests/check.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.22.0-rc.1.json) |
