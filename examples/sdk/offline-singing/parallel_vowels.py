@@ -10,7 +10,8 @@ import zlib
 from continuous import ANTICIPATE, ONSET_STATE, PROFILES, _friction_seed, coefficients, render
 
 
-def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False):
+def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=False, balanced=False, graded_s=False, rest_release=False, phrase_entry=False, steady_entry=False, soft_si=False, join_si=False):
+    soft_si=soft_si or join_si
     steady_entry=steady_entry or soft_si
     phrase_entry=phrase_entry or steady_entry
     rest_release=rest_release or phrase_entry
@@ -53,6 +54,8 @@ def capabilities(singer, brief=False, *, rapid=False, adaptive=False, sibilant=F
     if soft_si:
         # The final 75 ms depend on the next phone, inside the existing 154 ms bound.
         caps=dict(caps,engineId=f"formants-{singer}-parallel-soft-si/1",softSI=True)
+    if join_si:
+        caps=dict(caps,engineId=f"formants-{singer}-parallel-join-si/1",joinSI=True)
     return caps
 
 
@@ -130,6 +133,40 @@ def _phrase_entry(audio,origin,body,phones,points,vowels,voice_id,steady=False):
             _steady_attack(audio,start,dry)
 
 
+def _join_si(samples,job,points):
+    """Carry a short, band-limited jet across /s/ into /i/, even on a vowel seek."""
+    from continuous import S_BANDS
+    origin=job["pcm"]["startFrame"]
+    seed0=zlib.crc32(job["voice"]["id"].encode("utf8")) ^ 0x53494A31
+    for event,point in zip(job["phonemes"],points,strict=True):
+        if event["symbol"]!="i" or event["alphabet"]!="ipa" or event.get("namespace") is not None:
+            continue
+        length=ONSET_STATE.unpack(base64.b64decode(point["state"],validate=True))[-1]
+        onset=event["startFrame"]
+        strength=_smooth((length-576)/864)*_smooth((event["endFrame"]-onset-480)/960)
+        if not strength:
+            continue
+        # Absolute seed and fixed warmup reproduce the right half without prefix PCM.
+        seed=_friction_seed(seed0,onset)
+        a,b,c=S_BANDS[0]
+        u=v=0.
+        jet=[]
+        for i in range(-288,192):
+            seed=(22695477*seed+1)&0xffffffff
+            u,v=a*u-b*v+c*(seed/2**31-1),u
+            if i>=-144:
+                jet.append(u)
+        gain=1050*strength/math.sqrt(sum(x*x for x in jet)/len(jet)+1e-12)
+        for i,x in enumerate(jet,-144):
+            k=onset-origin+i
+            if k<0:
+                continue
+            w=_smooth((i+144)/120)*_smooth((191-i)/168)
+            value=samples[k]
+            room=1-abs(value)/32768
+            samples[k]=value+round(max(-32767,min(32767,gain*x*w))*room)
+
+
 def render_balanced(job,caps,vowels):
     """Change only the middle of a complete /s/. Preserve synthesis checkpoints."""
     result=render(job,caps,vowels)
@@ -191,7 +228,10 @@ def render_balanced(job,caps,vowels):
     if caps.get("softSI"):
         from duet_si import soften
         samples=list(struct.unpack(f"<{len(audio)//2}h",audio))
-        audio=struct.pack(f"<{len(samples)}h",*soften(job,samples))
+        samples=soften(job,samples)
+        if caps.get("joinSI"):
+            _join_si(samples,job,result["checkpoints"])
+        audio=struct.pack(f"<{len(samples)}h",*samples)
     result["audio"]=base64.b64encode(audio).decode("ascii")
     return result
 
@@ -200,6 +240,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--singer",choices=["compact","extended"],required=True)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--join-si",action="store_true",help="continue friction across the /si/ boundary")
     mode.add_argument("--soft-si",action="store_true",help="ease high frequencies at the end of IPA /s/ before /i/")
     mode.add_argument("--steady-entry",action="store_true",help="stabilize breath level at vowel entry")
     mode.add_argument("--phrase-entry",action="store_true",help="add a soft breath on fresh vowel attacks")
@@ -212,8 +253,8 @@ if __name__=="__main__":
     mode.add_argument("--brief",action="store_true",help="grade the blend on short vowels")
     args=parser.parse_args()
     singer=args.singer
-    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si)
-    job=json.load(sys.stdin)
+    caps=capabilities(singer,args.brief,rapid=args.rapid,adaptive=args.adaptive,sibilant=args.sibilant,balanced=args.balanced,graded_s=args.graded_s,rest_release=args.rest_release,phrase_entry=args.phrase_entry,steady_entry=args.steady_entry,soft_si=args.soft_si,join_si=args.join_si)
+    job=json.loads(sys.stdin.buffer.read().decode("utf8"))
     if job["protocol"]!=caps["protocol"]:
         raise ValueError("protocol")
     if job["operation"]=="capabilities":
