@@ -192,3 +192,4 @@ offline-singing/0.2 velocity refresh	Reference example	VelocityCache.refresh ref
 offline-singing/0.2 soft si	Reference example	soft_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	8 IPA si gates, full PCM match	check_soft_si.py
 offline-singing/0.2 adaptive si	Reference example	adaptive_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	20 IPA si gates, 12.5 to 93.75 ms, full PCM match	check_adaptive_si.py
 offline-singing/0.2 settled si	Reference example	settle_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	18 of 20 onsets processed, 60 pitch probes, full PCM match	check_settle_si.py
+offline-singing/0.2 bent si	Reference example	bend_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	12 pitch bends, 108 pitch probes, full PCM match	check_bend_si.py

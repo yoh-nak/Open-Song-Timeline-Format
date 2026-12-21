@@ -1,4 +1,13 @@
 {
+  "singingBentSi": {
+    "branch": "develop",
+    "verifiedSource": "b6c20e29a3f7008412e9588d8a1dd40f64f42afd",
+    "scope": "examples/sdk/offline-singing/bend_si.py, settle_si.py, check_bend_si.py, bend-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 12 Spanish si bends, linear cents -60 to +60 and reverse. Direction preserved. Peak error 11.63 to 4.98 cents, 13 of 108 probes worsened. Full and resumed PCM identical. Fixed onset regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-bend-si-example.zip SHA-256 24616d6ff35ae078d506c37f2086bb4183ef4706e2e0d7cc9656b04193d033c1",
+    "next": "Check multi-point pitch shapes and bends with direction changes."
+  },
   "singingSettledSi": {
     "branch": "develop",
     "verifiedSource": "42ba6856e44049c8b9c7a498f0a292bd208a44cd",
