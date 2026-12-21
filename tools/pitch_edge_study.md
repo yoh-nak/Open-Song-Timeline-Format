@@ -66,3 +66,46 @@ python -B tools/test_pitch_edge_replay.py takes saved node
 - EN　Canonical 44.1 kHz mono PCM16. A single voiced interval needs original context at both ends. Temporary and destination filesystems must support hard links. Preserve exact record bytes. Reformatting, stale inputs, changed policy or any mismatch exit with 2. Use a fresh record from the original for different settings.
 - ES　PCM16 mono a 44,1 kHz, un intervalo sonoro con contexto en ambos extremos. Se requieren enlaces físicos en los directorios temporal y de salida. Conserve los bytes exactos. Cambios de formato, original o reglas y discrepancias devuelven 2. Para otros ajustes genere otro registro desde el original.
 - ZH　仅限 44.1 kHz 单声道 PCM16 和两端留有原音的单个有声区间。临时目录和输出目录都需支持硬链接。记录须保留原始字节。重新格式化、原音或策略改变、结果不符时返回 2。更改设置时从原音生成新记录。
+
+<a id="edge-native"></a>
+
+## pitch-edge-replay/1 · C99 · C++17
+
+[Edge worker](pitch_edge_worker.c) · [Packet tests](test_pitch_edge_worker.py) · [Host tests](test_pitch_edge_replay.py) · [Portable DSP rc.8](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/portable-dsp-v2026.12.20-rc.8)
+
+- JA　リポジトリ内の比較試験です。Node が原音と記録を照合し、指定した C99（C ABI 1）または C++17 のレンダラーで編集します。次に別の C99 プログラムが両端の混合率を原音と編集音から再計算します。境界処理は SDK 外の試作です。信頼できるローカル実行ファイルの絶対パスを、レンダラー、境界処理の順で指定します。実行失敗時は出力しません。指定省略時は従来の JavaScript 版です。
+- EN　Repository experiment. Node verifies the original and record, then runs the C99 client of C ABI 1 or the C++17 renderer. A separate C99 process recomputes the two blends from dry and edited PCM. This edge policy is outside the SDK. Pass absolute paths to trusted local executables, pitch first and edges second. Worker failure produces no output. Without the option, JavaScript remains the default.
+- ES　Prueba del repositorio. Node verifica el original y el registro antes de usar el cliente C99 de C ABI 1 o el motor C++17. Otro proceso C99 calcula las mezclas de ambos extremos a partir del audio original y editado. El ajuste de bordes queda fuera del SDK. Indique rutas absolutas de programas locales de confianza, primero tono y luego bordes. Un fallo no genera salida. Sin la opción se usa JavaScript.
+- ZH　仓库内部实验。Node 核对原音与记录，再调用使用 C ABI 1 的 C99 客户端或 C++17 渲染器。另一个 C99 进程根据原音和编辑后的 PCM 重新计算两端的混合比例。边界策略尚未纳入 SDK。仅使用可信本地程序的绝对路径，先指定音高渲染器，再指定边界处理程序。运行失败时不输出文件。不带选项时默认使用 JavaScript。
+
+### Windows x64 · LLVM-MinGW Clang 23.1.6 · PowerShell
+
+`pitch_worker.exe` + `libportable_dsp_c.dll` / `pitch_pcm.exe` → `pitch_edge_worker.exe` → `steps16` + PCM16LE → Node SHA-256
+
+```powershell
+# Repository root. Set $src to the extracted rc.8 source directory.
+$src = (Resolve-Path ./portable-dsp-2026.12.20-rc.8-283c472ca722).Path
+$bin = (New-Item -ItemType Directory ./edge-bin).FullName
+cmake -S $src -B edge-build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON -DPORTABLE_DSP_BUILD_TESTS=OFF
+cmake --build edge-build --target portable_dsp_c
+cmake --install edge-build --prefix ./edge-install
+Copy-Item ./edge-install/bin/libportable_dsp_c.dll $bin
+clang -std=c99 -O2 -Iedge-install/include "$src/examples/c-api/pitch_worker.c" ./edge-install/lib/libportable_dsp_c.dll.a -o "$bin/pitch_worker.exe"
+clang++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -static -Iedge-install/include "$src/examples/pitch_pcm.cpp" -o "$bin/pitch_pcm.exe"
+clang -std=c99 -O2 -fno-fast-math -ffp-contract=off tools/pitch_edge_worker.c -o "$bin/pitch_edge_worker.exe"
+python -B tools/test_pitch_edge_worker.py "$bin/pitch_edge_worker.exe"
+python -B tools/test_pitch_edge_replay.py takes saved node --native "$bin/pitch_worker.exe" "$bin/pitch_edge_worker.exe"
+python -B tools/test_pitch_edge_replay.py takes saved node --native "$bin/pitch_pcm.exe" "$bin/pitch_edge_worker.exe"
+node tools/pitch_edge_replay.cjs --native "$bin/pitch_worker.exe" "$bin/pitch_edge_worker.exe" takes/f2_long_straight_a.wav saved/f2-up.json 3dbec224ca78781279d43deee731eedecb029da27d6eeac9756d0fb4a36f7e89
+```
+
+| Node 24.22.3 · Python 3.12.14 | WAV + PCM + steps | Refusals |
+| --- | ---: | ---: |
+| JavaScript | 12/12 | 11/11 |
+| C ABI 1 + C99 | 12/12 | 11/11 |
+| C++17 + C99 | 12/12 | 11/11 |
+
+- JA　同じ4録音を3経路で検証。44.1 kHz、モノラル PCM16、両端に前後の音がある単一有声区間のみ。f2/up は 1/16 と 3/16、残り11件は混合なし。合成信号では 0〜16 の全段階を確認。実DAW、他OS、聴感は未確認です。
+- EN　Same four recordings on all paths. One voiced interval with context on both sides, 44.1 kHz mono PCM16 only. f2/up used 1/16 and 3/16, with no blend for the other 11. Synthetic inputs covered all 17 steps. No DAW, other OS or listening qualification.
+- ES　Las mismas cuatro grabaciones en las tres rutas. Un intervalo sonoro con contexto a ambos lados, mono PCM16 a 44,1 kHz. f2/up usó 1/16 y 3/16. Las otras 11 ediciones no cambiaron. Pruebas sintéticas en los 17 niveles. Sin pruebas en DAW, otros sistemas ni escucha.
+- ZH　三条路径使用相同的四份录音。仅限 44.1 kHz 单声道 PCM16、两端留有原音的单个有声区间。f2/up 的比例为 1/16 和 3/16，其余 11 项未混合。合成信号覆盖 17 个档位。未验证实际 DAW、其他系统或听感。

@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const {createHash} = require("node:crypto");
-const {execFileSync} = require("node:child_process");
+const {execFileSync, spawnSync} = require("node:child_process");
 const {isDeepStrictEqual: equal} = require("node:util");
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const edge = 441, guard = 1103;
@@ -70,7 +70,46 @@ function protect(wav, output, frame, direction) {
   return 0;
 }
 
-function replay([source, record, trusted, target, ...extra]) {
+function nativeEdges(worker, wav, output, a, b) {
+  const ends = [[a-1, 1], [b, -1]];
+  const packet = Buffer.alloc(8 * (guard+1));
+  let cursor = 0;
+  for (const [start, direction] of ends) {
+    for (const data of [wav, output]) {
+      for (let i = 0; i <= guard; ++i) {
+        cursor = packet.writeInt16LE(data.readInt16LE(44 + 2*(start + i*direction)), cursor);
+      }
+    }
+  }
+  const size = 2 * (1 + 2*edge);
+  const job = spawnSync(worker, [], {
+    input: packet, maxBuffer: size, timeout: 30000, windowsHide: true
+  });
+  requireThat(!job.error && job.status === 0 && job.stdout.length === size, "edge-worker-failed");
+  cursor = 0;
+  return ends.map(([start, direction]) => {
+    const step = job.stdout[cursor++];
+    requireThat(step <= 16, "invalid-edge-step");
+    for (let i = 1; i <= edge; ++i) {
+      const offset = 44 + 2*(start + i*direction);
+      const sample = job.stdout.readInt16LE(cursor);
+      cursor += 2;
+      if (!step || i === 1) requireThat(output.readInt16LE(offset) === sample, "invalid-edge-pcm");
+      output.writeInt16LE(sample, offset);
+    }
+    return step;
+  });
+}
+
+function replay(args) {
+  let pitchWorker, edgeWorker;
+  if (args[0] === "--native") {
+    [, pitchWorker, edgeWorker] = args;
+    requireThat(pitchWorker && edgeWorker && path.isAbsolute(pitchWorker) &&
+      path.isAbsolute(edgeWorker), "absolute-worker-paths-required");
+    args = args.slice(3);
+  }
+  const [source, record, trusted, target, ...extra] = args;
   requireThat(source && record && trusted && !extra.length, "source.wav record.json trustedSha256 [new.wav]");
   const bytes = read(record, 1048576);
   requireThat(hash(bytes) === trusted, "untrusted-record");
@@ -94,7 +133,7 @@ function replay([source, record, trusted, target, ...extra]) {
     let receipt;
     try {
       receipt = JSON.parse(execFileSync(process.execPath,
-        [renderer, "render", source, info, edit, file],
+        [renderer, ...(pitchWorker ? ["--native", pitchWorker] : []), "render", source, info, edit, file],
         {timeout: 60000, windowsHide: true, stdio: ["ignore", "pipe", "pipe"]}));
     } catch (error) {
       if (error.status === 2) throw Error("render-refused");
@@ -107,7 +146,8 @@ function replay([source, record, trusted, target, ...extra]) {
       receipt.latencyFrames === 0 && receipt.tailFrames === 0, "baseline-mismatch");
     requireThat(a > 0 && b < receipt.outputFrames && b-a >= 2*guard &&
       equal(receipt.spans, [[a,b,"voiced"]]), "unsupported-span");
-    const steps16 = [protect(wav, output, a-1, 1), protect(wav, output, b, -1)];
+    const steps16 = edgeWorker ? nativeEdges(edgeWorker, wav, output, a, b) :
+      [protect(wav, output, a-1, 1), protect(wav, output, b, -1)];
     const selectionSha256 = hash(output.subarray(44+2*a, 44+2*b)), wavSha256 = hash(output);
     requireThat(equal(steps16, saved.steps16) && selectionSha256 === saved.selectionSha256 &&
       wavSha256 === saved.wavSha256, "edge-mismatch");

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Run with the pinned recordings, exported records and Node 24."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ def digest(data):
 
 class Replay(unittest.TestCase):
     def call(self, source, record, trusted, target=None, error=None):
-        args = [NODE, Path(__file__).with_name("pitch_edge_replay.cjs"), source, record, trusted]
+        args = [NODE, Path(__file__).with_name("pitch_edge_replay.cjs"), *WORKERS, source, record, trusted]
         if target is not None:
             args.append(target)
         result = subprocess.run(args, capture_output=True, timeout=90)
@@ -84,5 +85,12 @@ class Replay(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    TAKES, SESSIONS, NODE = Path(sys.argv.pop(1)), Path(sys.argv.pop(1)), sys.argv.pop(1)
-    unittest.main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("takes", type=Path)
+    parser.add_argument("sessions", type=Path)
+    parser.add_argument("node")
+    parser.add_argument("--native", nargs=2, type=Path, metavar=("PITCH", "EDGE"))
+    options, rest = parser.parse_known_args()
+    TAKES, SESSIONS, NODE = options.takes, options.sessions, options.node
+    WORKERS = ["--native", *(p.resolve(strict=True) for p in options.native)] if options.native else []
+    unittest.main(argv=[sys.argv[0], *rest])
