@@ -1,4 +1,4 @@
-"""Verify adjacent or overlapping DAW selections with one render per union."""
+"""Verify DAW selections, optionally sharing already required render contexts."""
 import argparse
 import json
 from pathlib import Path
@@ -30,7 +30,33 @@ def groups(ranges,shape):
     return merged
 
 
-def batch(folder,index,ranges,command):
+def contexts(job,states,unions,share):
+    # Keep only a single pending request. Each replacement must itself be
+    # required by a selection. Never extend a render across an unrequested gap.
+    pending=None
+    indices=[]
+    for start,stop,selected in unions:
+        request=plan(job,states,start,stop)
+        pcm=request["pcm"]
+        begin=pcm["startFrame"]
+        end=begin+pcm["frameCount"]
+        if pending is not None:
+            if share and first<=begin and end<=last:
+                indices.extend(selected)
+                continue
+            if share and begin<=first and last<=end:
+                indices.extend(selected)
+            else:
+                yield pending,indices
+                indices=list(selected)
+        else:
+            indices=list(selected)
+        pending,first,last=request,begin,end
+    if pending is not None:
+        yield pending,indices
+
+
+def batch(folder,index,ranges,command,*,share_context=False):
     if type(index) is not int or index<0:
         raise ValueError("expected a nonnegative stem index")
     job,saved,states=previous(folder,index)
@@ -40,28 +66,27 @@ def batch(folder,index,ranges,command):
     if _wire(caps)!=_wire(job["capabilities"]):
         raise ValueError("engine capabilities changed")
     result=[None]*len(ranges)
-    for start,stop,indices in unions:
-        # Plan from the earliest checkpoint, retaining the full lookahead of
-        # the last selection. Never return the extra context as selected PCM.
-        request=plan(job,states,start,stop)
+    for request,indices in contexts(job,states,unions,share_context):
         _,reply,audio=render(command,request,None,exchange)
-        offset=2*(start-request["pcm"]["startFrame"])
-        pos=2*(start-shape["startFrame"])
-        size=2*(stop-start)
-        block=audio[offset:offset+size]
-        if len(block)!=size or block!=saved[pos:pos+size]:
-            raise ValueError("batch differs from the verified stem")
         for i in indices:
             a,b=ranges[i]
+            offset=2*(a-request["pcm"]["startFrame"])
+            pos=2*(a-shape["startFrame"])
+            size=2*(b-a)
+            clip=audio[offset:offset+size]
+            if len(clip)!=size or clip!=saved[pos:pos+size]:
+                raise ValueError("batch differs from the verified stem")
             report=dict(requestId=job["requestId"],contextRequestId=reply["requestId"],
                         contextPcm=request["pcm"],pcm=dict(shape,startFrame=a,frameCount=b-a),
                         voiceId=job["voice"]["id"],diagnostics=reply["diagnostics"])
-            result[i]=(block[2*(a-start):2*(b-start)],report)
+            result[i]=(clip,report)
     return result
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--share-context",action="store_true",
+                        help="reuse a containing render within one stem and batch")
     parser.add_argument("folder",type=Path)
     parser.add_argument("index",type=int)
     parser.add_argument("ranges",type=Path)
@@ -73,7 +98,7 @@ if __name__=="__main__":
     if args.dest.exists():
         parser.error("destination already exists")
     ranges=json.loads(args.ranges.read_bytes())
-    clips=batch(args.folder,args.index,ranges,args.engine)
+    clips=batch(args.folder,args.index,ranges,args.engine,share_context=args.share_context)
     args.dest.mkdir(parents=True)
     for i,(clip,report) in enumerate(clips):
         save(args.dest/str(i),clip,report)
