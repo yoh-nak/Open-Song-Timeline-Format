@@ -26173,8 +26173,6 @@
     "verifiedCommit": "2321deee3a3c35de3f0469b0bc84d674ee80ca3c",
     "receipt": "docs/releases/receipts/multi-rests-v0.18.0-rc.1.json",
     "next": "Await separate approval before publication"
-  }
-}
   },
   "multiRestPlayhead20": {
     "branch": "develop",
@@ -26193,4 +26191,8 @@
     ],
     "limits": "Windows x64 CPython 3.12.14. One voice, explicit finite plan. No DAW or renderer. No publication.",
     "cleanup": "artifacts/release-units/multi-rests-0.18.0-rc.1-2321deee3a3c-*/tmpjq9ugfwu 14 extracted files matching retained ZIP, 225572 bytes to 0. artifacts/sdk-distribution-{0Bl1gl,2KxIDJ,bPLCam,d2tuop,d5FL8Z,FQOVUa}/candidate-public-layout-replay: 312 generated files identical to retained sibling layouts, 57467178 bytes to 0.",
-    "next": "python tools/release_units.py multi-rests 0.20.0-rc.1"
+    "verifiedCommit": "240bfad21dc90d5471eff7d00bad045fba15b1ca",
+    "receipt": "docs/releases/receipts/multi-rests-v0.20.0-rc.1.json",
+    "next": "Await separate approval before publication"
+  }
+}
