@@ -1,4 +1,13 @@
 {
+  "singingPitchDependency": {
+    "branch": "develop",
+    "verifiedSource": "8a1a7086507deaeff286105dad0f7a4a474eb110",
+    "scope": "examples/sdk/offline-singing/negotiate.py, check_pitch_dependency.py, pitch-dependency.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. MIDI 70 first change 26525 and 26531 before frame 26880. Both casts edit and undo exact vs full, lower reused. MIDI 69 compact control first changed 26889. Negotiation regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-pitch-dependency-example.zip SHA-256 e60025909e19fd9f80095a78c8afd3ab07d09a10072cb030618987c528e55084",
+    "next": "Check dependencies across rest boundaries and verify unchanged phrase PCM after pitch edits."
+  },
   "singingGradedS": {
     "branch": "develop",
     "verifiedSource": "79213b747975d76dec8f6a6f1af9f84ee9b28c86",

@@ -160,3 +160,4 @@ offline-singing/0.2 adaptive vowels	Reference example	parallel_vowels.py CLI, no
 offline-singing/0.2 sibilant	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	48 /s/ probes, 8 partial matches, lower overall /s/ level	check_sibilant_vowels.py
 offline-singing/0.2 relative s	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	192 probes, unchanged vowel PCM, 8 edits exact, 148 ms lookahead	check_relative_s.py
 offline-singing/0.2 graded s	Reference example	parallel_vowels.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	36 duration probes, 8 edits exact, 154 ms lookahead	check_graded_s.py
+offline-singing/0.2 PCM differences	Reference example	negotiate.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 edit and undo matches, 1 unchanged pickup control, per stem	check_pitch_dependency.py
