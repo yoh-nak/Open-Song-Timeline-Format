@@ -1,4 +1,13 @@
 {
+  "singingRapidVowels": {
+    "branch": "develop",
+    "verifiedSource": "de697699a5d84a0876ee647a9391e1a0c4e4e368",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_rapid_vowels.py, rapid.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 96 DSP cases, 60 ms vowels at six pitches. Cycle-window reversal fell at all six, fixed-window MIDI 48 rose 1.9629 to 2.0545 dB. Pickup PCM and checkpoint phases matched. Lower edits resumed at frame 7200 and matched full PCM. Strict compact map rendered both voices. Prior brief 96 cases passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rapid-example.zip SHA-256 81c19b36a972bc3387217a521238c855cebb74718f1693d6f1769c3dc9893d96",
+    "next": "Test uneven neighboring durations and the transition from rapid to sustained vowels."
+  },
   "singingBriefVowels": {
     "branch": "develop",
     "verifiedSource": "b09b7fb52cbd5c18c9441759a607daa7942e459c",
