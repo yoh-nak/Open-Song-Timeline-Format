@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.11.0-rc.1
+# OSTF multi-rests 0.12.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -7,7 +7,9 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[音符と和音の開始位置を移動する](#move) · 0.11.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。上声の三和音を小節線にまたがる位置へ動かすと、3音にタイが付きます。下声は元の位置に残り、後ろの2小節は長休符のままです。実DAWでは未検証です。
+[音符や和音を複製する](#copy) · 0.12.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。上声の三和音を別の位置に複製すると、元の音と下声を保ったまま、複製先の小節線にタイが3本付きます。強弱記号は元の位置だけに残ります。実DAWでは未検証です。
+
+[音符と和音の開始位置を移動する](#move) · 0.11.0-rc.1。公開 Python SDK 1.1.27 の参照例です。上声の三和音を小節線にまたがる位置へ動かすと、3音にタイが付きます。下声は元の位置に残り、後ろの2小節は長休符のままです。実DAWでは未検証です。
 
 [和音の各音に別々の音高を指定する](#revoice) · 0.10.0-rc.1。公開 Python SDK 1.1.27 の参照例です。ド・ミ・ソのミを残し、ドをラに、ソをファに一度で変更できます。音の高低が入れ替わっても、タイと強弱記号は元の音符IDに結び付きます。実DAWでは未検証です。
 
@@ -36,7 +38,9 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Move a note or chord](#move) · 0.11.0-rc.1 candidate. The Python SDK 1.1.27 example moves an upper triad across a barline. All three notes get ties, the bass stays in place and the following two bars stay grouped. No DAW tested.
+[Copy a note or chord](#copy) · 0.12.0-rc.1 candidate. The Python SDK 1.1.27 example copies a triad across a barline with three new ties. The original notes, bass and dynamics stay in place. No DAW tested.
+
+[Move a note or chord](#move) · 0.11.0-rc.1. The Python SDK 1.1.27 example moves an upper triad across a barline. All three notes get ties, the bass stays in place and the following two bars stay grouped. No DAW tested.
 
 [Assign individual chord pitches](#revoice) · 0.10.0-rc.1. The Python SDK 1.1.27 example holds E in C–E–G while moving C to A and G to F in one edit. Ties and dynamics follow note IDs across pitch crossings. No DAW tested.
 
@@ -65,7 +69,9 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Mover una nota o un acorde](#move) · Candidato 0.11.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al mover la tríada superior sobre una barra de compás, las tres notas reciben ligaduras de prolongación. El bajo queda en su sitio y los dos compases siguientes siguen agrupados. Sin prueba en una DAW.
+[Copiar una nota o un acorde](#copy) · Candidato 0.12.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada sobre una barra de compás con tres ligaduras de prolongación. Las notas originales, el bajo y la dinámica se mantienen en su lugar. Sin prueba en una DAW.
+
+[Mover una nota o un acorde](#move) · 0.11.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al mover la tríada superior sobre una barra de compás, las tres notas reciben ligaduras de prolongación. El bajo queda en su sitio y los dos compases siguientes siguen agrupados. Sin prueba en una DAW.
 
 [Asignar alturas individuales a un acorde](#revoice) · 0.10.0-rc.1. El ejemplo con el SDK de Python 1.1.27 mantiene mi en do–mi–sol y cambia do por la y sol por fa en una operación. Las ligaduras y la dinámica conservan su vínculo con cada nota aunque cambie el orden de las alturas. Sin prueba en una DAW.
 
@@ -94,7 +100,9 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[移动音符或和弦](#move) · 0.11.0-rc.1 候选版。Python SDK 1.1.27 示例将高声部的三和弦移动到跨小节的位置，三个音各有一条延音线。低声部的位置保持不变，后两小节仍合并显示。尚未在实际 DAW 中测试。
+[复制音符或和弦](#copy) · 0.12.0-rc.1 候选版。Python SDK 1.1.27 示例将高声部的三和弦复制到跨小节的位置，副本有三条延音线。原音符、低声部和力度记号保留在原处。尚未在实际 DAW 中测试。
+
+[移动音符或和弦](#move) · 0.11.0-rc.1。Python SDK 1.1.27 示例将高声部的三和弦移动到跨小节的位置，三个音各有一条延音线。低声部的位置保持不变，后两小节仍合并显示。尚未在实际 DAW 中测试。
 
 [分别指定和弦中各音的音高](#revoice) · 0.10.0-rc.1。Python SDK 1.1.27 示例中，保留 C–E–G 中的 E，同时把 C 改为 A、G 改为 F。音高顺序改变后，延音线和力度记号仍与原音符 ID 关联。尚未在实际 DAW 中测试。
 
@@ -625,3 +633,47 @@ non-integers and out-of-score positions. UNCHANGED_NOTE rejects a zero move. Ref
 STALE_SOURCE reports. SDK grid errors raise SdkError. UNRELATED_CHANGE guards other notation.
 This [Python example](note_entry.py) uses the one-part, origin-zero subset of SDK 1.1.27.
 The standalone CLI, SDK exports and published OSTF 6.0.0 are unchanged. D6-113 remains a preview.
+
+<a id="copy"></a>
+## Copy a note or chord · 0.12.0-rc.1
+
+**stage_note_copy(source: bytes, report: dict, *, voice_id: str, note_id: str, start_tick: int, new_ids: dict[str, str]) -> RestEdit**
+
+Choose any member of a chord to duplicate its entire onset in the same voice.
+Pass the absolute written Source Tick and a mapping from every source Core note ID
+to a fresh Core ID. For one note the mapping has one entry. The copy retains pitches,
+duration and each member's display staff. Ties are rebuilt at the destination.
+Dynamics and other marks stay on the original anchors. This operation copies sounding notes,
+without duplicating directions or manual engraving choices.
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_note_copy
+notes = [sdk.CoreNotePlacement(k, 1440, 1920, p) for k, p in zip("ceg", (60, 64, 67))]
+base = sdk.stage_notation_melody(6, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 1440, 1920, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(1, 5)]).copy_bytes()
+edit = stage_note_copy(src, inspect_rests(src, origin_tick=0),
+    voice_id="voice", note_id="e", start_tick=3600,
+    new_ids={"c": "c2", "e": "e2", "g": "g2"})
+assert sdk.read_notation_multi_measure_rests(edit.after) == ((3, 5),)
+assert len([s for s in json.loads(edit.after)["notation"]["spans"] if s["kind"] == "tie"]) == 3
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+~~~text
+Source Tick      1440   1920       3600   3840   4080     5760       9600
+Upper before     CEG    |[                 4 bars                     ]
+Upper after      CEG    |          CEG  ~ | CEG    rest   |[  2 bars  ]
+Bass             C3     | rest            |               |
+~~~
+
+INCOMPLETE_ID_MAP rejects missing or extra members. INVALID_NOTE_ID rejects empty or non-string
+IDs and DUPLICATE_NOTE_ID rejects reused note IDs, including IDs in other voices.
+The [move rules](#move) apply to time bounds, the SDK grid and playback boundaries.
+NOTE_OVERLAP also covers overlap with the original. Adjacent endpoints are allowed.
+Refresh STALE_SOURCE reports. UNRELATED_CHANGE protects existing score content.
+The [Python example](note_entry.py) uses the one-part, origin-zero subset of SDK 1.1.27.
+No standalone CLI, SDK export or published OSTF 6.0.0 changes. D6-113 remains a preview.

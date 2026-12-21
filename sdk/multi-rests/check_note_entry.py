@@ -7,7 +7,7 @@ from check_edits import read, rejected
 from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
-                        stage_chord_revoice, stage_note_move)
+                        stage_chord_revoice, stage_note_move, stage_note_copy)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -386,6 +386,57 @@ def check():
         rejected("INVALID_TICKS", lambda: move(saved, "e", tick))
     rejected("STALE_SOURCE", lambda: stage_note_move(saved, read(triad), voice_id="voice",
              note_id="e", start_tick=3600))
+    six = [f"bar:{i}" for i in range(6)]
+    edge = move(eight, "n4", 8640, regroup=six)
+    edge_score = json.loads(edge.after)
+    assert len([s for s in edge_score["notation"]["spans"] if s["kind"] == "tie"]) == 8
+    assert sdk.read_notation_multi_measure_rests(edge.after) == ((0, 4),)
+    assert move(edge.after, "n4", 1440, regroup=six).after == eight
+    assert edge.undo(edge.after) == eight and edge.redo(eight) == edge.after
+    rejected("INVALID_TICKS", lambda: move(eight, "n4", 8641, regroup=six))
+
+    def duplicate(data, key, tick, mapping, voice="voice"):
+        return stage_note_copy(data, read(data), voice_id=voice, note_id=key,
+                               start_tick=tick, new_ids=mapping)
+
+    mapping = {"c": "c2", "e": "e2", "g": "g2"}
+    copied = duplicate(saved, "e", 3600, mapping)
+    score = json.loads(copied.after)
+    assert score["tracks"][1] == json.loads(saved)["tracks"][1]
+    expected = json.loads(saved)["tracks"][0]["clips"][0]["notes"]
+    assert score["tracks"][0]["clips"][0]["notes"] == expected[:3] + [
+        dict(id=k, pitch=p, start=3600, duration=480) for k, p in zip(mapping.values(), (60, 64, 67))
+    ] + expected[3:]
+    assert {(s["start"]["eventId"], s["end"]["eventId"]) for s in score["notation"]["spans"]
+            if s["kind"] == "tie"} == {(f"event:{k}:0", f"event:{k}:1") for k in mapping.values()}
+    assert sdk.read_notation_multi_measure_rests(copied.after) == ((3, 5),)
+    assert copied.undo(copied.after) == saved and copied.redo(saved) == copied.after
+    assert remove(copied.after, list(mapping.values()), six).after == saved
+    assert duplicate(saved, "g", 3600, dict(reversed(list(mapping.items())))).after == copied.after
+    earlier = duplicate(saved, "next", 9120, {"next": "lead"})
+    earlier_notes = json.loads(earlier.after)["tracks"][0]["clips"][0]["notes"]
+    assert [a["start"] for a in earlier_notes] == [1440]*3 + [9120, 9600]
+    assert earlier.undo(earlier.after) == saved
+    loop_copy = duplicate(repeated.after, "inserted", 4080, {"inserted": "echo"})
+    assert played_attacks(json.loads(loop_copy.after)) == [480, 4080, 7200, 10800]
+    assert json.loads(loop_copy.after)["performancePlans"] == original["performancePlans"]
+    marked_copy = duplicate(marked, "inserted", 13440, {"inserted": "echo"}, "lower-voice")
+    assert json.loads(marked_copy.after)["notation"]["marks"] == json.loads(marked)["notation"]["marks"]
+    piano_copy = duplicate(grouped, "cross", 1920, {"cross": "echo"})
+    assert len({e["staffId"] for e in json.loads(piano_copy.after)["notation"]["events"]
+                if e["kind"] == "note"}) == 1
+    rejected("INVALID_TICKS", lambda: duplicate(saved, "e", 11041, mapping))
+    rejected("INCOMPLETE_ID_MAP", lambda: duplicate(saved, "e", 3600, dict(mapping, next="extra")))
+    rejected("INCOMPLETE_ID_MAP", lambda: duplicate(saved, "e", 3600, {"e": "e2"}))
+    rejected("DUPLICATE_NOTE_ID", lambda: duplicate(saved, "e", 3600, dict(mapping, e="bass")))
+    rejected("DUPLICATE_NOTE_ID", lambda: duplicate(saved, "e", 3600, dict(mapping, e="g2")))
+    rejected("INVALID_NOTE_ID", lambda: duplicate(saved, "e", 3600, dict(mapping, e=None)))
+    rejected("NOTE_OVERLAP", lambda: duplicate(saved, "e", 1680, mapping))
+    rejected("NOTE_OVERLAP", lambda: duplicate(saved, "e", 9600, mapping))
+    rejected("PLAYBACK_BOUNDARY", lambda: duplicate(repeated.after, "inserted", 7200, {"inserted": "x"}))
+    rejected("STALE_SOURCE", lambda: stage_note_copy(saved, read(triad), voice_id="voice",
+             note_id="e", start_tick=3600, new_ids=mapping))
+    print("Copy: original retained, fresh IDs, tied triad, marks, staff, repeat visits and undo passed.")
     print("Move: tied triad, lower voice, repeat visits, rest boundaries, exact regroup and undo passed.")
     print("Revoice: pitch boundaries, crossings, swaps, stable ties, marks, repeated attacks and undo passed.")
     print("Selection transpose: simultaneous pitches, ties, marks, repeats, collision and undo passed.")
