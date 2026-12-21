@@ -1,4 +1,23 @@
 {
+  "multiRestPhrase13": {
+    "branch": "develop",
+    "base": "60d98ac49",
+    "unit": "sdk/multi-rests",
+    "version": "0.13.0-rc.1",
+    "scope": "note_entry.py stage_phrase_copy, optional Python SDK 1.1.27 host example, D6-113 preview. No SDK exports or normative changes.",
+    "preflight": {
+      "outputFree": 5509120,
+      "tempFree": 5509120,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check.py OSTF/MusicXML round trips",
+      "check_edits.py CLI",
+      "check_note_entry.py published wheel, phrase timing, gaps, partial selection, collisions, undo, eight-note copy to end"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. Single part and voice per edit. No DAW or rendering test. No release.",
+    "next": "python tools/release_units.py multi-rests 0.13.0-rc.1"
+  },
   "onsetAttack": {
     "branch": "develop",
     "verifiedSource": "3e8518501dff9f8d20f7aeccc7cac7d79ae83cb5",
@@ -52,7 +71,7 @@
     "limits": "Windows x64 CPython 3.12.14. Single part. No DAW or rendering test.",
     "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.12.0-rc.1",
     "followUp": "Public ZIP and SDK 1.1.27. Copy eight notes from 1440..4320 to 8640..11520. All 16 original ties preserved, eight independent new ties. Exact delete with regroup of bars 3..5 and undo/redo. Start 8641 rejected with INVALID_TICKS.",
-    "next": "Add the score-end eight-note copy and independent tie checks to sdk/multi-rests/check_note_entry.py."
+    "completed": "Score-end copy and independent ties covered in 0.13.0-rc.1."
   },
   "pitchVocalAudition": {
     "branch": "develop",

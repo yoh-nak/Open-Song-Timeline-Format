@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.12.0-rc.1
+# OSTF multi-rests 0.13.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -7,7 +7,9 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 <a id="ja"></a>
 ## 日本語
 
-[音符や和音を複製する](#copy) · 0.12.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。上声の三和音を別の位置に複製すると、元の音と下声を保ったまま、複製先の小節線にタイが3本付きます。強弱記号は元の位置だけに残ります。実DAWでは未検証です。
+[フレーズを複製する](#phrase) · 0.13.0-rc.1 候補。公開 Python SDK 1.1.27 の参照例です。先頭の休みを含めて三和音と後続音をまとめて複製し、音の間隔と下声を保ちます。複製先の範囲に同じ声部の音があれば、操作全体を拒否します。実DAWでは未検証です。
+
+[音符や和音を複製する](#copy) · 0.12.0-rc.1。公開 Python SDK 1.1.27 の参照例です。上声の三和音を別の位置に複製すると、元の音と下声を保ったまま、複製先の小節線にタイが3本付きます。強弱記号は元の位置だけに残ります。実DAWでは未検証です。
 
 [音符と和音の開始位置を移動する](#move) · 0.11.0-rc.1。公開 Python SDK 1.1.27 の参照例です。上声の三和音を小節線にまたがる位置へ動かすと、3音にタイが付きます。下声は元の位置に残り、後ろの2小節は長休符のままです。実DAWでは未検証です。
 
@@ -38,7 +40,9 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
-[Copy a note or chord](#copy) · 0.12.0-rc.1 candidate. The Python SDK 1.1.27 example copies a triad across a barline with three new ties. The original notes, bass and dynamics stay in place. No DAW tested.
+[Copy a phrase](#phrase) · 0.13.0-rc.1 candidate. The Python SDK 1.1.27 example copies a triad and a later note with their leading silence and spacing. The bass stays in place. A note anywhere in the destination voice within the target range blocks the entire edit. No DAW tested.
+
+[Copy a note or chord](#copy) · 0.12.0-rc.1. The Python SDK 1.1.27 example copies a triad across a barline with three new ties. The original notes, bass and dynamics stay in place. No DAW tested.
 
 [Move a note or chord](#move) · 0.11.0-rc.1. The Python SDK 1.1.27 example moves an upper triad across a barline. All three notes get ties, the bass stays in place and the following two bars stay grouped. No DAW tested.
 
@@ -69,7 +73,9 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
-[Copiar una nota o un acorde](#copy) · Candidato 0.12.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada sobre una barra de compás con tres ligaduras de prolongación. Las notas originales, el bajo y la dinámica se mantienen en su lugar. Sin prueba en una DAW.
+[Copiar una frase](#phrase) · Candidato 0.13.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada y una nota posterior conservando el silencio inicial y la separación. El bajo se mantiene. Si hay una nota en el intervalo de destino de la misma voz, se rechaza toda la operación. Sin prueba en una DAW.
+
+[Copiar una nota o un acorde](#copy) · 0.12.0-rc.1. El ejemplo con el SDK de Python 1.1.27 copia una tríada sobre una barra de compás con tres ligaduras de prolongación. Las notas originales, el bajo y la dinámica se mantienen en su lugar. Sin prueba en una DAW.
 
 [Mover una nota o un acorde](#move) · 0.11.0-rc.1. En el ejemplo con el SDK de Python 1.1.27, al mover la tríada superior sobre una barra de compás, las tres notas reciben ligaduras de prolongación. El bajo queda en su sitio y los dos compases siguientes siguen agrupados. Sin prueba en una DAW.
 
@@ -100,7 +106,9 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 <a id="zh"></a>
 ## 简体中文
 
-[复制音符或和弦](#copy) · 0.12.0-rc.1 候选版。Python SDK 1.1.27 示例将高声部的三和弦复制到跨小节的位置，副本有三条延音线。原音符、低声部和力度记号保留在原处。尚未在实际 DAW 中测试。
+[复制乐句](#phrase) · 0.13.0-rc.1 候选版。Python SDK 1.1.27 示例保留开头的休止和音符间隔，同时复制三和弦与后续音符。低声部保持不变。目标范围内同一声部已有音符时拒绝整次操作。尚未在实际 DAW 中测试。
+
+[复制音符或和弦](#copy) · 0.12.0-rc.1。Python SDK 1.1.27 示例将高声部的三和弦复制到跨小节的位置，副本有三条延音线。原音符、低声部和力度记号保留在原处。尚未在实际 DAW 中测试。
 
 [移动音符或和弦](#move) · 0.11.0-rc.1。Python SDK 1.1.27 示例将高声部的三和弦移动到跨小节的位置，三个音各有一条延音线。低声部的位置保持不变，后两小节仍合并显示。尚未在实际 DAW 中测试。
 
@@ -677,3 +685,45 @@ NOTE_OVERLAP also covers overlap with the original. Adjacent endpoints are allow
 Refresh STALE_SOURCE reports. UNRELATED_CHANGE protects existing score content.
 The [Python example](note_entry.py) uses the one-part, origin-zero subset of SDK 1.1.27.
 No standalone CLI, SDK export or published OSTF 6.0.0 changes. D6-113 remains a preview.
+
+<a id="phrase"></a>
+## Copy a phrase · 0.13.0-rc.1
+
+**stage_phrase_copy(source: bytes, report: dict, *, voice_id: str, source_start_tick: int, source_end_tick_exclusive: int, start_tick: int, new_ids: dict[str, str]) -> RestEdit**
+
+Use a half-open range of written Source Ticks in one voice. The destination starts at start_tick,
+including leading silence. The complete destination must be silent in this voice, including gaps
+and trailing silence. Supply one fresh ID for each Core note, including all chord members.
+The original notes, directions and dynamics stay in place. Pitches, durations and display staves
+are copied. Only bars touched by new notes open. Ties are regenerated at the new positions.
+
+~~~py
+import json
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import stage_phrase_copy
+notes = [sdk.CoreNotePlacement(k, 480, 960, p) for k, p in zip("ceg", (60, 64, 67))]
+notes.append(sdk.CoreNotePlacement("d", 3840, 4320, 62))
+base = sdk.stage_notation_melody(9, notes, allow_chords=True,
+    lower_voice=[sdk.CoreNotePlacement("bass", 7200, 7680, 48)]).copy_bytes()
+src = sdk.stage_notation_multi_measure_rests(base, [(4, 9)]).copy_bytes()
+edit = stage_phrase_copy(src, inspect_rests(src, origin_tick=0), voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=4800, start_tick=8880,
+    new_ids={"c": "c2", "e": "e2", "g": "g2", "d": "d2"})
+notes = json.loads(edit.after)["tracks"][0]["clips"][0]["notes"]
+assert [a["start"] for a in notes[4:]] == [9360, 9360, 9360, 12720]
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+~~~text
+Source Tick    start    C E G         D       exclusive end
+Original           0      480      3840           4800
+Copy            8880     9360     12720          13680
+~~~
+
+EMPTY_SELECTION rejects silence. PARTIAL_NOTE rejects cuts through sounding notes, including ties.
+NOTE_OVERLAP protects the destination. INVALID_TICKS rejects invalid bounds. PLAYBACK_BOUNDARY
+rejects crossing repeat, visit or navigation cuts. The [single-onset copy](#copy) ID rules, SDK
+grid errors and stale report checks apply. No intermediate edit is returned.
+This [reference example](note_entry.py) requires Python SDK 1.1.27, origin zero and a single part.
+The standalone CLI and SDK exports are unchanged. D6-113 grouping remains a preview.

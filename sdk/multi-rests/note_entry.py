@@ -152,10 +152,16 @@ def _finish(source, flat, touched, regroup):
 
 def _without_targets(data, track, voice_id, pitches, touched, start, end, *, deleting=False):
     """Exclude selected attacks, their own ordinary ties and automatic rests only."""
+    placements = [sdk.CoreNotePlacement(key, start, end, pitch) for key, pitch in pitches.items()]
+    return _without_placements(data, track, voice_id, placements, touched, deleting=deleting)
+
+
+def _without_placements(data, track, voice_id, placements, touched, *, deleting=False):
     doc = json.loads(data)
     notes = doc["tracks"][track]["clips"][0]["notes"]
-    for key, pitch in pitches.items():
-        expected = dict(id=key, start=start, duration=end-start, pitch=pitch)
+    pitches = {a.id: a.pitch for a in placements}
+    for a in placements:
+        expected = dict(id=a.id, start=a.start_tick, duration=a.end_tick_exclusive-a.start_tick, pitch=a.pitch)
         require(notes.count(expected) == 1, "PLAYBACK_MISMATCH")
         notes.remove(expected)
     n = doc["notation"]
@@ -191,7 +197,7 @@ def stage_chord_change(source: bytes, report: dict, *, voice_id: str, note_id: s
     return _change(source, report, voice_id, note_id, None, end_tick_exclusive, regroup, True, semitones)
 
 
-def _selected_note(source, report, voice_id, note_id):
+def _selected_voice(source, report, voice_id):
     require(sdk.SDK_VERSION == "1.1.27", "UNSUPPORTED_SDK")
     doc, checked = _checked(source, report)
     rows = checked["measures"]
@@ -200,9 +206,12 @@ def _selected_note(source, report, voice_id, note_id):
     n = doc["notation"]
     voices = [v["id"] for v in n["voices"]]
     require(voice_id in voices, "UNKNOWN_VOICE")
+    return checked, n, _lines(doc), voices.index(voice_id)
+
+
+def _selected_note(source, report, voice_id, note_id):
+    checked, n, lines, track = _selected_voice(source, report, voice_id)
     require(isinstance(note_id, str) and note_id, "INVALID_NOTE_ID")
-    track = voices.index(voice_id)
-    lines = _lines(doc)
     line = lines[track]
     note = next((a for a in line if a.id == note_id), None)
     require(note is not None, "NOTE_NOT_IN_VOICE")
@@ -295,7 +304,7 @@ def stage_note_move(source: bytes, report: dict, *, voice_id: str, note_id: str,
                     regroup: list[str] | None = None) -> RestEdit:
     """Move one onset and all its chord members to an absolute written Source Tick."""
     selected = _selected_note(source, report, voice_id, note_id)
-    members, end = _destination(selected, start_tick, copying=False)
+    members, end = _destination(selected, start_tick)
     return _rewrite_attack(source, selected, members, members, start_tick, end, regroup)
 
 
@@ -303,40 +312,67 @@ def stage_note_copy(source: bytes, report: dict, *, voice_id: str, note_id: str,
                     start_tick: int, new_ids: dict[str, str]) -> RestEdit:
     """Duplicate one onset with fresh Core IDs. Keep marks on their original anchors."""
     selected = _selected_note(source, report, voice_id, note_id)
-    checked, n, lines, track, _ = selected
-    members, end = _destination(selected, start_tick, copying=True)
+    _, _, _, _, note = selected
+    return _copy_range(source, selected[:4], note.start_tick, note.end_tick_exclusive, start_tick, new_ids)
+
+
+def stage_phrase_copy(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                      source_end_tick_exclusive: int, start_tick: int, new_ids: dict[str, str]) -> RestEdit:
+    """Copy complete attacks and their relative offsets into a silent span in one voice."""
+    selected = _selected_voice(source, report, voice_id)
+    return _copy_range(source, selected, source_start_tick, source_end_tick_exclusive, start_tick, new_ids)
+
+
+def _copy_range(source, selected, left, right, start_tick, new_ids):
+    checked, n, lines, track = selected
+    voice_id = n["voices"][track]["id"]
+    rows = checked["measures"]
+    limit = rows[-1]["endTickExclusive"]
+    require(all(type(t) is int for t in (left, right, start_tick))
+            and 0 <= left < right <= limit and 0 <= start_tick <= limit - (right-left), "INVALID_TICKS")
+    offset = start_tick - left
+    end = right + offset
+    members = {a.id: a for a in lines[track] if a.start_tick < right and a.end_tick_exclusive > left}
+    require(members, "EMPTY_SELECTION")
+    require(all(left <= a.start_tick and a.end_tick_exclusive <= right for a in members.values()),
+            "PARTIAL_NOTE")
+    require(all(a.end_tick_exclusive <= start_tick or end <= a.start_tick for a in lines[track]),
+            "NOTE_OVERLAP")
+    for row in rows:
+        if min(left, start_tick) < row["startTick"] < max(right, end):
+            require(not {"REPEAT", "VISIT_EDGE", "NAVIGATION"}.intersection(row["cutBefore"]),
+                    "PLAYBACK_BOUNDARY")
     require(isinstance(new_ids, dict) and new_ids.keys() == members.keys(), "INCOMPLETE_ID_MAP")
     require(all(isinstance(key, str) and key for key in new_ids.values()), "INVALID_NOTE_ID")
     fresh = set(new_ids.values())
     require(len(fresh) == len(members) and not any(a.id in fresh for line in lines for a in line),
             "DUPLICATE_NOTE_ID")
-    pitches = {new_ids[key]: pitch for key, pitch in members.items()}
-    expose = _grouped_ticks(checked, start_tick, end)
+    copies = [sdk.CoreNotePlacement(new_ids[a.id], a.start_tick + offset,
+                                    a.end_tick_exclusive + offset, a.pitch) for a in members.values()]
+    touched = {m["measureId"] for m in rows if any(
+        a.start_tick < m["endTickExclusive"] and a.end_tick_exclusive > m["startTick"] for a in copies)}
+    expose = [key for key in _grouped_ticks(checked, start_tick, end) if key in touched]
     opened = stage_reveal(source, checked, expose).after if expose else source
-    lines[track].extend(sdk.CoreNotePlacement(key, start_tick, end, pitch)
-                        for key, pitch in pitches.items())
+    lines[track].extend(copies)
     after = _rebuild(n, lines, opened, follow_staff=new_ids)
-    touched = {m["measureId"] for m in checked["measures"]
-               if m["startTick"] < end and m["endTickExclusive"] > start_tick}
-    require(_without_targets(opened, track, voice_id, {}, touched, start_tick, end) ==
-            _without_targets(after, track, voice_id, pitches, touched, start_tick, end),
-            "UNRELATED_CHANGE")
+    require(_without_placements(opened, track, voice_id, [], touched) ==
+            _without_placements(after, track, voice_id, copies, touched), "UNRELATED_CHANGE")
     return RestEdit(source, after)
 
 
-def _destination(selected, start_tick, *, copying):
+def _destination(selected, start_tick):
     checked, _, lines, track, note = selected
     rows = checked["measures"]
     old_start, old_end = note.start_tick, note.end_tick_exclusive
     require(type(start_tick) is int and start_tick >= 0, "INVALID_TICKS")
     end = start_tick + (old_end - old_start)
     require(end <= rows[-1]["endTickExclusive"], "INVALID_TICKS")
-    require(copying or start_tick != old_start, "UNCHANGED_NOTE")
+    require(start_tick != old_start, "UNCHANGED_NOTE")
     members = {}
     for other in lines[track]:
         if other.start_tick == old_start:
             members[other.id] = other.pitch
-        if copying or other.start_tick != old_start:
+        else:
             require(other.end_tick_exclusive <= start_tick or end <= other.start_tick, "NOTE_OVERLAP")
     # A jump over a repeat can change the number of visits even if both endpoints are rests.
     for row in rows:
