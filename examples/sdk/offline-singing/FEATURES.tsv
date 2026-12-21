@@ -220,3 +220,4 @@ offline-singing/0.2 Japanese phrase dynamics	Reference example	morning_arc.py CL
 offline-singing/0.2 Japanese pitch transitions	Reference example	morning_pitch.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	34 pitch transitions, full PCM match	check_morning_pitch.py
 offline-singing/0.2 Japanese glide timing	Reference example	morning_timing.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	34 variable pitch transitions, full PCM match	check_morning_timing.py
 offline-singing/0.2 Japanese glide minimum	Reference example	morning_timing.py --minimum CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4/4 narrower semitone transitions, full PCM match	check_morning_timing.py
+offline-singing/0.2 Japanese stem inspection	Reference example	inspect_morning_gates.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	34 gates, 136 sine controls, full PCM match	inspect_morning_gates.py

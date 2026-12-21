@@ -1,4 +1,13 @@
 {
+  "singingMorningGates": {
+    "branch": "develop",
+    "verifiedSource": "5bfc4dd553d3505c785d632b5949c55cf40cbcf2",
+    "scope": "examples/sdk/offline-singing/inspect_morning_gates.py, check_morning_pitch.py, morning-timing.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. 30 ms mean absolute midpoint deviations at 34 gates in cents, raw 10.23, processed 10.04, 136 sine controls 0.57. 14 increased. Four matched stem excerpts. Window dependent.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-gates-example.zip SHA-256 194c3e2c9db9699c003ae9deee9cf6fca5c0cc85bb0a7ba103aa7fd2a697b467",
+    "next": "Probe the gain envelope through the /a/ to /i/ transition at frame 194400."
+  },
   "singingMorningMinimum": {
     "branch": "develop",
     "verifiedSource": "6b8328d9416225b02373fb9c74bccf058a41bef0",
