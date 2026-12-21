@@ -5,7 +5,7 @@
     "receipt": "docs/releases/receipts/multi-rests-v0.19.0-rc.1.json",
     "scope": "Python reference companion with SDK 1.1.27, standalone Core, one supported notation voice. No SDK API, ABI or schema change.",
     "verified": "Windows x64, CPython 3.12.14. Nearest grid rounding including midpoint, stable note IDs/durations and other voice, tied note, exact Undo/Redo; overlap, grid, stale report, selection and repeat refusals. Isolated candidate ZIP verified and reproduced byte-for-byte.",
-    "limits": "No real DAW, renderer or multi-voice edit. Preview candidate awaiting approval.",
+    "limits": "No real DAW, renderer or multi-voice edit. Preview 0.19.0-rc.1 published and verified using a fresh download.",
     "next": "Reuse the same stage against an independent host edit adapter before claiming DAW support."
   },
   "localArrangementPatterns": {

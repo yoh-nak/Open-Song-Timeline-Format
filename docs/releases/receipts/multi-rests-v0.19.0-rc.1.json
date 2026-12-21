@@ -5,10 +5,10 @@
   "file": "multi-rests-0.19.0-rc.1-0b73f93aacea.zip",
   "sha256": "f1cacee3aafdda116513570e5d1b906788af53e018bd4394856499a1930c6888",
   "byteLength": 63027,
-  "status": "verified-local",
+  "status": "published-and-verified",
   "channel": "preview",
   "freeBytesBeforeStage": 259909746688,
-  "approval": "pending",
+  "approval": "approved",
   "sdkWheelSha256": "e1115b858c0007755f17324243be993e3f0c832fa69a4dfaf9812c4bfdae08ea",
   "reproducible": true,
   "members": 14,
@@ -33,5 +33,22 @@
     "driveFreeBefore": 0,
     "driveFreeAfter": 0
   },
-  "reproduce": "python tools/release_units.py multi-rests 0.19.0-rc.1 --commit 0b73f93aacea9b500426778abf46eba33bdd8746 --output-dir OUTPUT"
+  "reproduce": "python tools/release_units.py multi-rests 0.19.0-rc.1 --commit 0b73f93aacea9b500426778abf46eba33bdd8746 --output-dir OUTPUT",
+  "tag": "multi-rests-v0.19.0-rc.1",
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.19.0-rc.1",
+  "publishedAt": "2026-12-21T08:43:40Z",
+  "assetId": 914863359,
+  "assetUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.19.0-rc.1/multi-rests-0.19.0-rc.1-0b73f93aacea.zip",
+  "postPublication": {
+    "os": "Windows x64",
+    "host": "CPython 3.12.14",
+    "members": 14,
+    "checks": [
+      "check.py",
+      "check_edits.py",
+      "check_note_entry.py",
+      "README quantize (assert onset 960 and byte-exact Undo)"
+    ],
+    "testReportSha256": "172f3395592b7f28779efbc64fa42b491176b09f72edf79193a9c9e3939ff77a"
+  }
 }
