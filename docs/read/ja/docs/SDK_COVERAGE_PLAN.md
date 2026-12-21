@@ -33,7 +33,7 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
-[再生位置から音符を探す](../../../../sdk/multi-rests/README.md#playhead) · 再生中の声部で、タイのどの音符を強調表示するかを小節・譜表・イベント ID から判断できます。 0.20.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+[再生位置から音符を探す](../../../../sdk/multi-rests/README.md#playhead) · 再生中の声部で、タイのどの音符を強調表示するかを小節・譜表・イベント ID から判断できます。 [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · 公開プレビュー。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [反復時の発音位置を確認](../../../../sdk/multi-rests/README.md#phrase-visits) · 選択した声部の音符が演奏順のどこで鳴るかを、元の音符 ID と再生 Tick で確認できます。 0.18.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 

@@ -33,7 +33,7 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
-[定位正在演奏的音符](../../../../sdk/multi-rests/README.md#playhead) · 按播放位置查找指定声部的音符所在的小节、谱表和延音线连接的当前音符。 0.20.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+[定位正在演奏的音符](../../../../sdk/multi-rests/README.md#playhead) · 按播放位置查找指定声部的音符所在的小节、谱表和延音线连接的当前音符。 [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [检查反复演奏位置](../../../../sdk/multi-rests/README.md#phrase-visits) · 按声部查看选中音符在演奏顺序中的位置，保留原音符 ID 和访问 ID。 0.18.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
