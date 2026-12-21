@@ -1557,6 +1557,29 @@ def _support_s_i(audio, start, duration):
         struct.pack_into("<h",audio,2*(start+i),round(x[i]*10**(boost*room*shape/20)))
 
 
+def _spread_s_i_attack(audio, start, duration, friction):
+    """Spread a steep initial rise after sustained /s/ over the first 18 ms."""
+    ms = RATE//1000
+    room = _ease((duration-60*ms)/(40*ms))*_ease((friction-30*ms)/(30*ms))
+    if not room:
+        return
+    x = struct.unpack_from(f"<{18*ms}h", audio, 2*start)
+    head = sum(v*v for v in x[:2*ms])
+    pulse = sum(v*v for v in x[4*ms:6*ms])
+    body = sum(v*v for v in x[6*ms:10*ms])/2
+    if head < 2*ms*100**2 or min(pulse, body) <= head:
+        return
+    # Keep the air at the boundary. Attenuate only if several cycles
+    # confirm the rise, and ease back to unity before the vowel settles.
+    rise = 10*math.log10(min(pulse, body)/head)
+    depth = room*min(3., .65*max(0.,rise-8.))
+    if not depth:
+        return
+    for i in range(ms, len(x)):
+        weight = _ease((i-ms)/(4*ms))*_ease((len(x)-1-i)/(12*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
+
+
 def _ease_s_vowel_crest(audio, start, duration):
     """Reduce a delayed voiced crest without masking the initial /s/ release."""
     ms = RATE//1000
@@ -7094,6 +7117,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _steady_s_entry(audio,start-origin,stop-start,history[0],period)
             if caps.get("sIEntry") and event["alphabet"] == "ipa" and symbol == "i":
                 _support_s_i(audio,start-origin,stop-start)
+                if caps.get("sIRise") and curve is None:
+                    _spread_s_i_attack(audio,start-origin,stop-start,history[0])
             if caps.get("sVowelCrest") and event["alphabet"] == "ipa" and symbol in ("a","o"):
                 _ease_s_vowel_crest(audio,start-origin,stop-start)
         if (onset and caps.get("upperRestE") and symbol == "e"
@@ -7456,6 +7481,8 @@ if __name__ == "__main__":
                         help="strengthen mid-front e resonances inside sustained vowels")
     parser.add_argument("--bent-s-attack", action="store_true",
                         help="extend post-s attack balancing to gentle linear pitch curves")
+    parser.add_argument("--s-i-rise", action="store_true",
+                        help="spread steep /i/ onsets after sustained /s/")
     parser.add_argument("--s-i-entry", action="store_true",
                         help="support weak voicing in /si/ after the consonant release")
     parser.add_argument("--s-vowel-crest", action="store_true",
@@ -8552,6 +8579,8 @@ if __name__ == "__main__":
         parser.error("--s-rise-control requires --s-onset-level")
     if args.bent_s_attack and not args.s_attack_balance:
         parser.error("--bent-s-attack requires --s-attack-balance")
+    if args.s_i_rise and not args.s_i_entry:
+        parser.error("--s-i-rise requires --s-i-entry")
     if args.s_i_entry and not args.s_onset_level:
         parser.error("--s-i-entry requires --s-onset-level")
     if args.s_vowel_crest and not args.s_onset_level:
@@ -9668,6 +9697,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-svowelcrest/1",sVowelCrest=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
+    if args.s_i_rise:
+        caps = dict(caps,engineId=caps["engineId"]+"-sirise/1",sIRise=True)
     if args.s_i_entry:
         ahead = caps["timing"]["lookaheadFrames"]
         caps = dict(caps,engineId=caps["engineId"]+"-sientry/2",sIEntry=True,

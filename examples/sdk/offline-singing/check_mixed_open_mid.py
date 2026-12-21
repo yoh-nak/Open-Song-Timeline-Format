@@ -27,7 +27,7 @@ def score(depth=400,*,english=False):
     return encode(data)
 
 
-def save(root,name,profile,enabled,prior=None,*,english=False,depth=400,relative=False,release=None):
+def save(root,name,profile,enabled,prior=None,*,english=False,depth=400,relative=False,release=None,extra=()):
     raw=score(depth,english=english)
     lead=_requests(raw)[0]
     cmd,_=line_route(lead,profile)
@@ -40,6 +40,7 @@ def save(root,name,profile,enabled,prior=None,*,english=False,depth=400,relative
         cmd.append("--linked-s-release")
         if release:
             cmd.append("--open-s-release")
+    cmd.extend(extra)
     policy=mapping(cmd)[1] if profile=="compact" else None
     return run(raw,root/name,FULL,routes={"voice.lead":cmd},strict=True,
                mix=True,ipa_map=policy,reuse=prior)
@@ -96,7 +97,7 @@ def listen(root,*,english=False,profiles=None):
     check_page(output,cases,frames=frames)
 
 
-def verify(root,*,english=False,depth=400,profiles=None,release=False):
+def verify(root,*,english=False,depth=400,profiles=None,release=False,entry=False):
     raw=score(depth,english=english)
     assert (root/"mixed-step.ostf").read_bytes()==raw
     source=json.loads(encode(_requests(raw)[0]))  # Compare the JSON wire representation.
@@ -139,6 +140,8 @@ def verify(root,*,english=False,depth=400,profiles=None,release=False):
         edges=(60000,72050,84050,102000) if english else (156000,204000,216050,228050)
         if release:
             edges=(101712,101856,102000,108000)
+        if entry:
+            edges=(108000,108144,108480,109152)
         for edge in edges:
             a,b=edge-120,edge+1440
             part=plan(job,states,a,b)
