@@ -2620,6 +2620,28 @@ def _quick_gain(audio, start, code, *, arriving):
         struct.pack_into("<h",audio,pos,round(value))
 
 
+def _ease_swept_peak(audio, edge):
+    """Reduce excess power inside a connected vowel sweep, before the new gate."""
+    ms = RATE//1000
+    hop = 2*ms
+    samples = struct.unpack_from(f"<{72*ms}h",audio,2*(edge-72*ms))
+    body = sum(x*x for x in samples[:20*ms])/(20*ms)
+    if body < 100**2:
+        return
+    cuts = [0.]*21
+    for k in range(2,19):
+        start = (14+k)*hop
+        power = sum(x*x for x in samples[start:start+4*hop])/(4*hop)
+        if power>body:
+            cuts[k] = min(4.,max(0.,10*math.log10(power/body)-1.75))
+    for i in range(40*ms):
+        k,j = divmod(i,hop)
+        cut = cuts[k]+(cuts[k+1]-cuts[k])*_ease(j/hop)
+        if cut:
+            gain = 10**(-cut*_ease((40*ms-i-1)/(6*ms))/20)
+            struct.pack_into("<h",audio,2*(edge-40*ms+i),round(samples[32*ms+i]*gain))
+
+
 def _balance_vowel_end(audio, edge, tail, depth):
     """Bound extreme changes in the last 5 ms relative to the same vowel."""
     ms = RATE//1000
@@ -6986,6 +7008,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     span = min((stop-start)*2//3, RATE*30//1000)
                     _deep_lift(audio, stop-origin-span, span, lift, True)
                     history[oi_index] = lift
+        if (caps.get("sweepLevel") and not blend_vowels and glide and transition
+                and symbol in vowels and next_symbol in vowels and symbol!=next_symbol
+                and stop-start>=RATE//10 and following["endFrame"]-stop>=RATE//10
+                and curve is None and following["resolvedNoteId"] not in curves
+                and stop==note["endFrame"]==following["startFrame"]
+                and event["unit_id"]!=following["unit_id"]
+                and not (hold_in or hold_out or repeat_in or repeat_out)):
+            _ease_swept_peak(audio,stop-origin)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -7783,6 +7813,8 @@ if __name__ == "__main__":
                         help="recover weak high IPA y and u before phrase dynamics")
     parser.add_argument("--vowel-rise", action="store_true",
                         help="spread a late level rise before a connected vowel")
+    parser.add_argument("--sweep-level", action="store_true",
+                        help="ease peaks before a connected vowel change on the swept tract")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
@@ -8647,6 +8679,8 @@ if __name__ == "__main__":
         parser.error("--rounded-level requires --glottal")
     if args.vowel_rise and not args.vowel_level:
         parser.error("--vowel-rise requires --vowel-level")
+    if args.sweep_level and (not args.legato or not args.syllable_slide or args.vowel_blend):
+        parser.error("--sweep-level requires --legato and --syllable-slide without --vowel-blend")
     if args.vowel_level and not args.vowel_blend:
         parser.error("--vowel-level requires --vowel-blend")
     if args.short_vowels and not args.vowel_blend:
@@ -9376,6 +9410,10 @@ if __name__ == "__main__":
                     roundedLevel=True)
     if args.vowel_rise:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelrise/1", vowelRise=True)
+    if args.sweep_level:
+        ahead=max(40*RATE//1000,caps["timing"]["lookaheadFrames"])
+        caps=dict(caps,engineId=caps["engineId"].removesuffix("/1")+"-sweeplevel/1",
+                  timing=dict(caps["timing"],lookaheadFrames=ahead),sweepLevel=True)
     if args.vowel_level:
         suffix = "-vowellevel4/1" if args.syllable_slide else "-vowellevel/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, vowelLevel=True)
