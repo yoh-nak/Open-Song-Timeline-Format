@@ -1,4 +1,13 @@
 {
+  "singingHighRestN": {
+    "branch": "develop",
+    "verifiedSource": "aa65709db755a285ec0e121f7f8073ec2a124382",
+    "scope": "examples/sdk/offline-singing/continuous.py --high-rest-n, check_high_rest_n.py, high-rest-n.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. 75 ms pre-note n at MIDI 84. Nasal RMS +7.43 to +8.96 dB, vowel RMS delta under 0.004 dB. Previous four renders and checkpoints exact. 48 excerpts exact including 725 ms rests. Full lead and reused lower matched fresh WAVs. Renderer controls MIDI 54,60,66,72,78 unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-high-rest-n-example.zip SHA-256 c8f641c1fc078f248b7c7af4e9461466cdd5805a9d5403583bc2e7eed7a684d8",
+    "next": "Review high/e/compare.html and high/o/compare.html blind and check intermediate pitches."
+  },
   "singingRestNOpening": {
     "branch": "develop",
     "verifiedSource": "edb1232c8383fd6b85dd1828eb277b0fd9ba45ae",

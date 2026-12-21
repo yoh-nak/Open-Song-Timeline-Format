@@ -121,3 +121,4 @@ offline-singing/0.2 --rest-edge	Reference example	continuous.py CLI, no SDK expo
 offline-singing/0.2 --rest-air-span	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 40 excerpts, me and mo, listening pending	check_rest_air_span.py
 offline-singing/0.2 --rest-m-opening	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 48 excerpts, me and mo, listening pending	check_rest_m_opening.py
 offline-singing/0.2 --rest-n-opening	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 48 excerpts, ne and no, listening pending	check_rest_n_opening.py
+offline-singing/0.2 --high-rest-n	Reference example	continuous.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	Two voices, 48 excerpts, MIDI 84 ne and no, listening pending	check_high_rest_n.py

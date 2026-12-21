@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · aa65709db · [High pre-note /n/](../examples/sdk/offline-singing/high-rest-n.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
+
 2026-12-21 · edb1232c8 · [Pre-note /n/](../examples/sdk/offline-singing/rest-n-opening.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
 
 2026-12-21 · 8b73240b8 · [Nasal after a rest](../examples/sdk/offline-singing/rest-m-opening.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
