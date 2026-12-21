@@ -1,4 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 - 8577de77f - [Pitch reselection](../tools/audio_editing.md#reselect) - Python preview, 52 selections and 156 exact baseline WAVs. One Node reopen. No DAW or listening claim.
 2026-12-21 · af4a51d8d · [Offline audition](../examples/sdk/offline-singing/audition-duet.md#en) Windows x64 Python + Node timing probe, C++ verified playback, full render then slice. No SDK API change.
 
 2026-12-21 - b70b074f0 - [Audio Editing direction and pitch evidence](../tools/audio_editing.md) - 44 and 12 observations checked on four vocals, 12 exact baseline replays. Host source review only. Keep pitch first. Time and note rendering remain planned.

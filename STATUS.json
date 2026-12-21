@@ -1,4 +1,11 @@
 {
+  "pitchReselection": {
+    "branch": "develop",
+    "verifiedSource": "8577de77fd12d69b58ea68cf14fb91585368d278",
+    "scope": "tools/pitch_reselect.py and tools/test_pitch_reselect.py. Offline external preview only. No SDK or ABI change.",
+    "verified": "Windows x64 Python 3.12.14. Four VocalSet takes, 52 ranges, 156 exact baseline WAVs, 48 stale curve refusals. Node 24.22.3 reopened one extended selection. No DAW or listening acceptance.",
+    "next": "Compare the changed selections by ear and check exchanges with explicit unvoiced and undetected boundaries."
+  },
   "onsetStringSpacing": {
     "branch": "develop",
     "verifiedSource": "e1fda91abfe372116306493bfae5f162ecc41804",
