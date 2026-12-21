@@ -25,11 +25,15 @@ su     4/4       2.685 → 0.880            15.503 → 14.607
 
 ## ja
 
+[母音順](rotate-s.md#ja)
+
 [母音の強弱補正](contour-si.md#ja)を同じ歌詞単位の /s/ に続く /a e o u/ に広げた。先行子音を保持し、母音の最初の15 msだけを対象にする。5 msごとの実効値が元の声部から5%を超えて変わる場合は元に戻す。下声の /so/ 1音は entryLevel で見送り、候補の実効値を candidateRms に保存。冒頭10 msの実効値比は0.99882〜1.00008。
 
 二声の配役を交換し、部分合成と全体のPCMが一致。表には見送りも含む。/sa/ 4音で位相差が増えた。18.75 ms地点を中心とする15 ms幅の推定で音程差が増えたのは1音。共通コードのオフライン例で、聴感、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Rotation](rotate-s.md#en)
 
 Extend [onset shaping](contour-si.md#en) to /a e o u/ immediately after /s/ in the same lyric unit. Preserve the leading consonant and process only the first 15 ms of the vowel. Restore the stem if any 5 ms RMS differs by over 5%. One lower /so/ reverted with entryLevel and candidateRms. First 10 ms RMS ratios ranged from 0.99882 to 1.00008.
 
@@ -37,11 +41,15 @@ Swapped two parts and matched resumed to full PCM. Figures include the bypass. P
 
 ## es
 
+[Rotación](rotate-s.md#es)
+
 El [ajuste inicial](contour-si.md#es) llega a /a e o u/ tras /s/ en la misma unidad de letra. Conserva la consonante y procesa solo los primeros 15 ms de la vocal. Si el RMS de algún tramo de 5 ms cambia más del 5%, recupera la señal original. Se restauró un /so/ grave con entryLevel y candidateRms. Razón RMS inicial de 10 ms entre 0,99882 y 1,00008.
 
 Con dos voces intercambiadas coincidieron el PCM parcial y el completo. La tabla incluye la restauración. Aumentó la desviación de fase en los cuatro /sa/ y la de tono en una nota con ventana de 15 ms centrada en 18,75 ms. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[轮换](rotate-s.md#zh)
 
 将[起音调整](contour-si.md#zh)扩展到同一歌词单元中紧随 /s/ 的 /a e o u/。保留先行辅音，只处理元音前 15 ms。任一 5 ms 区间的均方根变化超过 5% 时恢复原声部。下声部一个 /so/ 恢复原音，记录 entryLevel 和 candidateRms。前 10 ms 均方根比为 0.99882 至 1.00008。
 

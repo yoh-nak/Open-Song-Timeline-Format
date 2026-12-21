@@ -12,22 +12,23 @@ from settle_si import settle
 from soft_si import bridge,expression,follow
 
 
-def check(folder):
+def check(folder,*,order="aeou",selector=None):
+    processor=selector or process
     source=(folder/"paired.ostf").read_bytes()
-    assert source==phrase()
-    assert json.loads(source)["lyrics"]["phrases"][0]["text"]=="あ sí え sa い se お so う su"
+    assert source==phrase(order)
+    assert json.loads(source)["lyrics"]["phrases"][0]["text"]==f"あ sí え s{order[0]} い s{order[1]} お s{order[2]} う s{order[3]}"
     edit=previous_by_voice(folder/"edit")
     full=previous_by_voice(folder/"full")
     reports=[json.loads((folder/f"edit/{i}.report.json").read_bytes()) for i in (0,1)]
     assert [r["mode"] for r in reports]==["reused","partial"] and reports[1]["resumedAt"]==100800
-    changes,dry_mix,mix=compare(edit,source,processor=process)
-    assert edit==full and (changes,dry_mix,mix)==compare(full,source,processor=process)
-    audit=json.loads((folder/"syllables.json").read_bytes())
+    changes,dry_mix,mix=compare(edit,source,processor=processor)
+    assert edit==full and (changes,dry_mix,mix)==compare(full,source,processor=processor)
+    audit=json.loads((folder/("selected.json" if selector else "syllables.json")).read_bytes())
     assert audit["voices"]==changes and audit["startFrame"]==28800
     assert audit["sourceSha256"]==edit["voice.lead"][0]["sourceSha256"]
     assert audit["frameCount"]==len(mix)==162480
-    prior=compare(edit,source)[2]
-    for name,data in (("prior",prior),("syllables",mix)):
+    prior=compare(edit,source,processor=process if selector else settle)[2]
+    for name,data in (("fixed" if selector else "prior",prior),("selected" if selector else "syllables",mix)):
         saved=read(folder/(name+".wav"))
         gain=2048/rms(data)
         assert saved==[round(v*gain) for v in data] and abs(rms(saved)-2048)<.1
@@ -37,11 +38,12 @@ def check(folder):
         wet,_,info=expression(job,dry,source)
         x,events=follow(job,dry,wet,info,adaptive=True)
         before=settle(job,x,events)[0]
-        after,log=process(job,x,events)
+        after,log=processor(job,x,events)
+        fixed=process(job,x,events)[0] if selector else before
         assert log==changes[key] and not job["unsupported"]
-        assert [e["vowelSymbol"] for e in entries(job)]==list("aeou")
+        assert [e["vowelSymbol"] for e in entries(job)]==list(order)
         last=0
-        for symbol,curve in zip("aeou",job["pitchCurves"],strict=True):
+        for symbol,curve in zip(order,job["pitchCurves"],strict=True):
             n=next(n for n in job["notes"] if n["id"]==curve["targetNoteId"])
             s,v=[p for p in job["phonemes"] if p["resolvedNoteId"]==n["id"]]
             unit=next(u for u in job["units"] if u["id"]==v["unit_id"])
@@ -54,24 +56,30 @@ def check(folder):
             assert before[last:a+73]==after[last:a+73]
             last=a+719
             if row["status"]=="unchanged":
-                assert row["reason"]=="entryLevel" and before[a:last]==after[a:last]
+                assert row["reason"] in ("entryLevel","originalSelected") and before[a:last]==after[a:last]
             else:
                 assert row["status"]=="blended" and before[a:last]!=after[a:last]
             ratio=rms(after[a:a+480])/rms(before[a:a+480])
             assert .99<ratio<1.01
             assert all(.95<=rms(after[a+i:a+i+240])/rms(before[a+i:a+i+240])<=1.05
                        for i in (0,240,480))
-            phase=[rms(residuals(w[a:a+2200],n,curve)) for w in (before,after)]
+            phase=[rms(residuals(w[a:a+2200],n,curve)) for w in (before,fixed,after)]
             peak=curve["points"][1]
             assert peak["frame"]==a+28800+900
-            error=[abs(pitch(w,a+900,n["midi"])-peak["value"]) for w in (before,after)]
-            rows.append((symbol,row["status"],ratio,phase,error))
+            error=[abs(pitch(w,a+900,n["midi"])-peak["value"]) for w in (before,fixed,after)]
+            if selector:
+                k=row.get("candidateWeight",0)
+                assert k in (0,.25,.5,.75,1)
+                assert after[a:last]==[round(u+k*(v-u)) for u,v in zip(before[a:last],fixed[a:last])]
+                rows.append((symbol,k,ratio,phase,error))
+            else:
+                rows.append((symbol,row["status"],ratio,phase[1:],error[1:]))
         assert before[last:]==after[last:]
         for field,value in (("namespace","private"),("alphabet","other"),("symbol","?"),
                             ("unit_id","different"),("startFrame",0)):
             bad=deepcopy(job)
             bad["phonemes"][5][field]=value
-            assert [e["vowelSymbol"] for e in entries(bad)]==list("eou")
+            assert [e["vowelSymbol"] for e in entries(bad)]==list(order[1:])
     return rows
 
 

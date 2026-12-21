@@ -9,10 +9,12 @@ from envelope_si import balance
 from residual_si import score_for
 
 
-def phrase():
+def phrase(order="aeou"):
+    if sorted(order)!=list("aeou"):
+        raise ValueError("expected a permutation of aeou")
     song=json.loads(score_for("middle"))
     lyrics=song["lyrics"]
-    for i,symbol in zip((3,5,7,9),"aeou"):
+    for i,symbol in zip((3,5,7,9),order):
         unit=lyrics["units"][i]
         unit["text"]=unit["pronunciation"]="s"+symbol
         unit["phonetics"][0]["symbols"]=["s",symbol]
