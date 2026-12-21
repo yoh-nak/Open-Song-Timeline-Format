@@ -3601,6 +3601,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ç", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
+    light_ids = set(caps.get("lightReattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
     tap_fall = state_format.endswith("+tap-fall/1")
@@ -5522,6 +5523,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             elif incoming_cents or outgoing:
                 moving_half = in_half if incoming_cents else out_half
                 core_ratio = min(1., (stop-start)/(3*moving_half))
+        # Both sides identify the arriving phone, including a resume
+        # at the boundary. Keep the gate and pitch trajectory unchanged.
+        light_out = repeat_out and following["id"] in light_ids
+        light_in = repeat_in and event["id"] in light_ids
         fall_repeat = out_room*24//100
         rise_repeat = in_room*32//100
         # Measure the dry vowel after glottal normalization. Keep phrase
@@ -6707,9 +6712,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if hold_in and frame < start+rise_frames:
                 sample *= (1-rise_depth) + rise_depth*_ease((frame-start)/rise_frames)
             if repeat_out and frame >= stop-fall_repeat:
-                sample *= 1 - .66*_ease((frame-stop+fall_repeat)/fall_repeat)
+                sample *= 1 - (.42 if light_out else .66)*_ease((frame-stop+fall_repeat)/fall_repeat)
             if repeat_in and frame < start+rise_repeat:
-                sample *= .34 + .66*_ease((frame-start)/rise_repeat)
+                progress = _ease((frame-start)/rise_repeat)
+                sample *= (.58 + .42*progress) if light_in else (.34 + .66*progress)
             if rest_taper and frame >= swell_end-rest_taper:
                 # Taper residual filter energy inside the gate, never into the rest.
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
@@ -7689,6 +7695,8 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
+    parser.add_argument("--light-reattack", action="append", default=[], metavar="EVENT_ID",
+                        help="use a shallower dip at a selected --reattack event")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
@@ -8509,6 +8517,8 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if not set(args.light_reattack).issubset(args.reattack):
+        parser.error("--light-reattack requires the same EVENT_ID in --reattack")
     if args.reattack_core and not args.brief_reattack:
         parser.error("--reattack-core requires --brief-reattack")
     if args.brief_reattack and not (args.close_reattack and args.reentry_slide):
@@ -8737,6 +8747,11 @@ if __name__ == "__main__":
         digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-repeat-{digest}/1",
                     reattackEvents=ids, range=dict(caps["range"], stateFormat="glottal-repeat-state-le/1"))
+        if args.light_reattack:
+            light = sorted(set(args.light_reattack))
+            digest = hashlib.sha256(json.dumps(light).encode()).hexdigest()
+            caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-light-{digest}/1",
+                        lightReattackEvents=light)
     if args.hold_attack:
         ids = sorted(set(args.hold_attack))
         digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()

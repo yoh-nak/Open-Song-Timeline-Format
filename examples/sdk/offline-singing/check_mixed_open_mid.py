@@ -97,7 +97,7 @@ def listen(root,*,english=False,profiles=None):
     check_page(output,cases,frames=frames)
 
 
-def verify(root,*,english=False,depth=400,profiles=None,release=False,entry=False):
+def verify(root,*,english=False,depth=400,profiles=None,release=False,entry=False,reattack=False):
     raw=score(depth,english=english)
     assert (root/"mixed-step.ostf").read_bytes()==raw
     source=json.loads(encode(_requests(raw)[0]))  # Compare the JSON wire representation.
@@ -110,7 +110,7 @@ def verify(root,*,english=False,depth=400,profiles=None,release=False,entry=Fals
         assert not (root/"blocked").exists()
     else:
         raise AssertionError("missing unsupported IPA diagnostics")
-    if not english and not release:
+    if not english and not release and not reattack:
         for profile in ("extended","compact-wide"):
             compare(root/profile)
     for filename in ("0.wav","1.wav","mix.wav"):
@@ -142,6 +142,8 @@ def verify(root,*,english=False,depth=400,profiles=None,release=False,entry=Fals
             edges=(101712,101856,102000,108000)
         if entry:
             edges=(108000,108144,108480,109152)
+        if reattack:
+            edges=(154560,156000,156120,157536)
         for edge in edges:
             a,b=edge-120,edge+1440
             part=plan(job,states,a,b)
