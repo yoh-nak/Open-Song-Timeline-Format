@@ -2650,6 +2650,35 @@ def _sweep_sample(v,gain):
     return round(v*gain/math.sqrt(1+(gain*gain-1)*(v/32768)**2))
 
 
+def _bridge_sweep_dip(audio, edge, interval):
+    """Fill a local trough only if the rising vowel has recovered by the gate."""
+    hop = RATE*2//1000
+    samples = struct.unpack_from(f"<{16*hop}h",audio,2*(edge-16*hop))
+    power = [sum(v*v for v in samples[k:k+2*hop])/(2*hop)
+             for k in range(0,15*hop,hop)]
+    left = sum(power[:5])/5
+    right = power[-1]
+    floor = min(left,right)
+    if min(power)<100**2:
+        return
+    depth = _ease((interval-800)/400)
+    boosts = [0.]*17
+    for k in range(5,15):
+        if power[k-1]<floor:
+            loss = 10*math.log10(floor/power[k-1])
+            boosts[k] = depth*min(3.,max(0.,loss-1.))
+    # Smooth the measured envelope before interpolating between window centers.
+    gain_db = [0.]+[(boosts[k-1]+2*boosts[k]+boosts[k+1])/4 for k in range(1,16)]+[0.]
+    for k in range(3,16):
+        a,b = gain_db[k:k+2]
+        if a or b:
+            for i in range(hop):
+                j = k*hop+i
+                gain = 10**((a+(b-a)*_ease(i/hop))/20)
+                v = _sweep_sample(samples[j],gain)
+                struct.pack_into("<h",audio,2*(edge-16*hop+j),v)
+
+
 def _ease_swept_peak(audio, edge, code=0):
     """Reduce excess power inside a connected vowel sweep, before the new gate."""
     ms = RATE//1000
@@ -7079,6 +7108,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     cut = _sweep_lift(audio,stop-origin)
                 history[sweep_index] = cut
             _ease_swept_peak(audio,stop-origin,cut)
+            if (caps.get("sweepBridge") and interval>800 and not cut
+                    and min(stop-start,following["endFrame"]-stop)>=RATE//4):
+                _bridge_sweep_dip(audio,stop-origin,interval)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -7876,7 +7908,7 @@ if __name__ == "__main__":
                         help="recover weak high IPA y and u before phrase dynamics")
     parser.add_argument("--vowel-rise", action="store_true",
                         help="spread a late level rise before a connected vowel")
-    parser.add_argument("--sweep-level", nargs="?", const="out", choices=("out","joined","supported"),
+    parser.add_argument("--sweep-level", nargs="?", const="out", choices=("out","joined","supported","bridge"),
                         help="ease peaks before a connected vowel change on the swept tract")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
@@ -10005,10 +10037,12 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*120//1000))
     if args.tap_fall_decay:
         caps = dict(caps, engineId=caps["engineId"]+"-tapfalldecay/1", tapFallDecay=True)
-    if args.sweep_level in ("joined","supported"):
-        version = "2" if args.sweep_level=="supported" else "1"
+    if args.sweep_level in ("joined","supported","bridge"):
+        version = "1" if args.sweep_level=="joined" else "2"
         caps=dict(caps,engineId=caps["engineId"]+"-sweepjoin/"+version,
                   range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+sweep-join/"+version))
+    if args.sweep_level=="bridge":
+        caps=dict(caps,engineId=caps["engineId"]+"-sweepbridge/1",sweepBridge=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
