@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Each command runs in a separate process. Only the first receives source and candidates.
+// Each command runs in a separate process. Only save receives source bytes.
 import {readFileSync} from "node:fs";
 import {SavedArrangement} from "./saved-arrangement.mjs";
 
@@ -10,8 +10,11 @@ try {
   if (action === "save") {
     const {source,context,selections,records} = JSON.parse(readFileSync(0));
     result = await session.saveCandidates(Buffer.from(source,"base64"),context,selections,records);
+  } else if (action === "stage") {
+    const {context,selections,records} = JSON.parse(readFileSync(0));
+    result = await session.stage(args[0],args[1],context,selections,records);
   } else {
-    if (!["open","candidate","compare","apply","undo"].includes(action)) throw new Error("Unknown command");
+    if (!["open","candidate","compare","apply","undo","redo"].includes(action)) throw new Error("Unknown command");
     result = await session[action](...args);
   }
   process.stdout.write(JSON.stringify(result));

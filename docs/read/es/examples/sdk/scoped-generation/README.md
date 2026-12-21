@@ -228,13 +228,13 @@ python examples/sdk/scoped-generation/test_staged_review.py
 <a id="saved-session"></a>
 ## Saved arrangement · staged-session/1
 
-日本語　初回に元スコア、候補と選択条件をホスト側のSQLiteに保存します。別プロセスで2案を比較し、B案を適用しました。再起動後のUndoで元のバイト列を復元し、履歴とシードを読み戻しました。1セッションで適用とUndoは各1回です。保存先はOSTFPの外にあります。
+日本語　初回に元スコア、候補と選択条件をホスト側のSQLiteに保存します。別プロセスで2案を比較し、B案を適用しました。再起動後のUndoで元のバイト列を復元し、履歴とシードを読み戻しました。v1では適用とUndoは各1回です。保存先はOSTFPの外にあります。
 
-English · Save the original score, choices and context in a host-owned SQLite file outside OSTFP. A new process compared A and B and another applied B. After restart, Undo restored the exact input bytes and retained the history and seed. One Apply and one Undo per session.
+English · Save the original score, choices and context in a host-owned SQLite file outside OSTFP. A new process compared A and B and another applied B. After restart, Undo restored the exact input bytes and retained the history and seed. Version 1 allows one Apply and one Undo.
 
-Español · Guarda el original, las propuestas y el contexto en SQLite fuera del OSTFP. Otros procesos compararon A y B y aplicaron B. Tras reiniciar, deshacer recuperó los bytes originales y conservó el historial y la semilla. Una aplicación y una operación de deshacer por sesión.
+Español · Guarda el original, las propuestas y el contexto en SQLite fuera del OSTFP. Otros procesos compararon A y B y aplicaron B. Tras reiniciar, deshacer recuperó los bytes originales y conservó el historial y la semilla. La versión 1 permite una aplicación y un deshacer.
 
-简体中文　原始乐曲、候选方案和上下文保存在 OSTFP 之外的宿主 SQLite 文件中。新进程比较 A 和 B，另一进程应用 B。重启后撤销可恢复原始字节，并保留历史和种子。每个会话可应用一次、撤销一次。
+简体中文　原始乐曲、候选方案和上下文保存在 OSTFP 之外的宿主 SQLite 文件中。新进程比较 A 和 B，另一进程应用 B。重启后撤销可恢复原始字节，并保留历史和种子。版本 1 可应用一次、撤销一次。
 
 ```text
 SQLite version      1                    2                   3
@@ -251,7 +251,7 @@ $env:PYTHONPATH = "sdk/python/src"
 python examples/sdk/scoped-generation/test_saved_session.py
 ```
 
-Use `new SavedArrangement(path, project)` with a fresh host session key per review round. Call `close()` in a finally block. These methods return promises.
+Use `new SavedArrangement(path, project)` with a fresh key for the first review. See staged-session/2 below for subsequent rounds. Call `close()` in a finally block. These methods return promises.
 
 | Call | Result |
 | --- | --- |
@@ -263,3 +263,30 @@ Use `new SavedArrangement(path, project)` with a fresh host session key per revi
 | `undo(use, version)` | Replay the saved Apply, restore the original score and retain both events with a fresh revision. |
 
 Windows CLI reference with Node.js 24.19.0 and SDK 1.1.27 source. Concurrent different choices produced one winner. An injected receipt failure rolled back the write. Missing receipts, corrupted checkpoint bytes and stale operations were rejected. The host trusts its local database and initial authorization. Receipts detect inconsistent writes and do not authenticate a database owner. The file contains musical material and provider settings in plain form. Keep credentials out. No live AI, DAW, power-loss or cross-platform test.
+
+<a id="saved-rounds"></a>
+## Partial regeneration · staged-session/2
+
+日本語　全体の編曲を採用し、ブリッジのメロディー、ベースの順に再生成します。各操作の間で再起動しても、3回のUndoと3回のRedoで各スコアをバイト単位で復元できます。Undo後に別案を採用すると、旧案は履歴に残り、Redoの対象から外れます。
+
+English · Apply an arrangement, then regenerate only the bridge melody and then the bridge bass. Across process restarts, three Undo and three Redo operations restored each score byte for byte. Applying an alternative after Undo keeps the displaced candidate in history but removes it from Redo.
+
+Español · Aplica el arreglo y regenera primero la melodía y después el bajo del puente. Tras reiniciar entre operaciones, tres pasos de deshacer y tres de rehacer restauraron cada versión byte por byte. Al aplicar otra opción después de deshacer, la opción anterior queda en el historial, fuera de la ruta de rehacer.
+
+简体中文　先应用完整编曲，再依次重生成桥段的旋律和贝斯。每次操作后重启进程，连续撤销三次、重做三次，均逐字节恢复对应版本。撤销后若应用另一方案，旧候选仍保存在历史中，但不能再重做。
+
+```text
+                   Apply         Apply             Apply
+Original  <---->  Arrangement  <---->  Bridge melody  <---->  Bridge bass
+                  round 0             round 1              round 2
+          Undo ←                                         → Redo
+```
+
+[Receiver](../../../../../../examples/sdk/scoped-generation/saved-arrangement.mjs) · [Separate-process tests](../../../../../../examples/sdk/scoped-generation/test_saved_session.py)
+
+- Reuse the original session key. Build a new Python Arrangement from the latest decoded score, revision and digest. Explicitly list the allowed note IDs in the replacement scope.
+- `stage(use, version, context, selections, records)` saves the next round without changing the score. Use its new storage version for comparison and Apply. A new stage supersedes pending selections. A stale version or mismatched score revision or digest fails.
+- `undo(use, version)` and `redo(use, version)` move one applied edit at a time. Both close pending reviews and advance the score revision. Stage alone does not cut the redo path. Only Apply does.
+- `candidate(use, name, stage, round)` reads the original candidate by zero-based round, including displaced branches. Omit round for the latest staged choices. These are not necessarily the currently applied selection.
+- Existing v1 records remain readable. The first successful Stage or Redo upgrades the checkpoint within the same SQLite namespace. Older readers cannot reopen the upgraded record. No Core or OSTFP change.
+- Up to 128 history events and 4 MiB total per key. Stage, Apply, Undo and Redo each consume one event. A write exceeding either bound fails. Start a fresh key from the latest score before reaching the limit. Full replay is intended for short histories.
