@@ -142,6 +142,7 @@ int main(int argc, char** argv) {
     int auditionRate = 0;
     const std::string_view mode = argc >= 3 ? argv[2] : "";
     if ((argc == 3 || argc == 4) && (mode == "--audition" || mode == "--pull" ||
+                                    mode == "--pull-replay" || mode == "--device-replay" ||
                                     mode == "--pull-stop" || mode == "--device-control" ||
                                     mode == "--play-control" || mode == "--device-check" || mode == "--play")) {
         const std::string_view rate = argc == 4 ? argv[3] : "48000";

@@ -77,18 +77,26 @@ class NativeAcceptance(consumer.Acceptance):
     def test_device_disconnect(self):
         self.compare_callback(48000, "--device-control", disconnect=True)
 
-    def controlled_output(self, command_line, request, disconnect):
+    def test_replay_generic(self):
+        for rate in (44100, 48000, 96000):
+            with self.subTest(rate=rate):
+                self.compare_callback(rate, "--pull-replay")
+
+    def test_replay_default(self):
+        self.compare_callback(48000, "--device-replay")
+
+    def controlled_output(self, command_line, request, disconnect, followup=b""):
         with subprocess.Popen(command_line, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as device:
             try:
                 device.stdin.write(request)
                 device.stdin.flush()
                 self.assertTrue(select.select([device.stdout], [], [], 15)[0], "no playback handshake")
                 ready = device.stdout.readline(64)
-                if ready == b"unavailable\n" and "--device-control" in command_line:
+                if ready == b"unavailable\n" and command_line[-2] in ("--device-control", "--device-replay"):
                     self.skipTest("no Core Audio default output device")
                 self.assertEqual(ready, b"playing\n")
                 time.sleep(0.08)
-                pcm, _ = device.communicate(b"" if disconnect else b"S", timeout=20)
+                pcm, _ = device.communicate(b"" if disconnect else b"S" + followup, timeout=30)
                 self.assertEqual(device.returncode, 0)
                 return pcm
             finally:
@@ -110,25 +118,50 @@ class NativeAcceptance(consumer.Acceptance):
         frames = events[-1][0] + host.tail + 32
         request = f"{frames} {len(events)}\n" + "".join("%d %d %d %d\n" % e for e in events)
         command_line = [*instrument_command[:-1], mode, str(rate)]
-        if mode.endswith("-control"):
-            pcm = self.controlled_output(command_line, request.encode("ascii"), disconnect)
+        replay = mode.endswith("-replay")
+        followup = b""
+        if replay:
+            # A fresh instance is the independent oracle for the changed selection.
+            fresh = InstrumentHost("melody", instrument_command, rate)
+            self.addCleanup(fresh.close)
+            fresh.now = original
+            fresh.scope = replace(host.scope, start=0, end=480)
+            reference = Session(fresh, self.tool)
+            self.addCleanup(reference.disconnect)
+            reference.apply(reference.prepare(LISTEN, fresh.scope))
+            second = list(fresh.pending)
+            self.assertNotEqual(events, second)
+            length = second[-1][0] + fresh.tail + 32
+            followup = (f"{length} {len(second)}\n" + "".join("%d %d %d %d\n" % e for e in second)).encode()
+            clean = fresh.render(length, 257)
+            reference.stop()
+            self.assertTrue(any(clean) and not any(clean[-32:]))
+        if mode.endswith("-control") or mode == "--device-replay":
+            pcm = self.controlled_output(command_line, request.encode("ascii"), disconnect, followup)
         else:
-            pcm = subprocess.run(command_line, input=request.encode("ascii"),
+            pcm = subprocess.run(command_line, input=request.encode("ascii") + followup,
                                  stdout=subprocess.PIPE, check=True, timeout=25).stdout
             if mode == "--device-check" and pcm == b"unavailable\n":
                 self.skipTest("no Core Audio default output device")
-        if mode.endswith("-control") or mode == "--pull-stop":
+        if mode.endswith("-control") or mode == "--pull-stop" or replay:
             position, pcm = pcm.split(b"\n", 1)
             at = int(position)
-            if mode == "--pull-stop":
+            if mode in ("--pull-stop", "--pull-replay"):
                 self.assertEqual(at, 5 * 769)
             self.assertTrue(0 < at < events[1][0])
             expected = host.render(at, 257)
             session.stop()
             self.assertTrue(any(host.release[:host.tail]))
             self.assertFalse(any(host.release[host.tail:]))
-            expected.extend(host.release)
-            expected.extend([0.0] * (frames - len(expected)))
+            if replay:
+                frames = at + host.tail + 32
+                expected.extend(host.release[:host.tail + 32])
+                pcm, restarted = pcm[:frames * 8], pcm[frames * 8:]
+                self.assertTrue(restarted == struct.pack(f"<{length}f", *clean) * 2,
+                                "restarted processor differs from a fresh VST3 instance")
+            else:
+                expected.extend(host.release)
+                expected.extend([0.0] * (frames - len(expected)))
         else:
             expected = host.render(frames, 257)
             session.stop()

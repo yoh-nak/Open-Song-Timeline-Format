@@ -23,7 +23,7 @@ struct Preview {
     int count = 0, next = 0, frames = 0, cursor = 0, calls = 0;
     std::vector<float> capture;
     std::atomic<int> status{0}, progress{0}, stopRequested{0};
-    int stoppedAt = -1;
+    int stoppedAt = -1, end = 0, releaseFrames = 0;
 
     // Callback thread only. Reconstruct active IDs from the consumed prefix.
     // Preserve the schedule until every corresponding note-off has been built.
@@ -35,6 +35,7 @@ struct Preview {
             else active[e.noteOff.noteId] = 0;
         }
         stoppedAt = cursor;
+        if (releaseFrames) end = std::min(frames, cursor + releaseFrames);
         count = next = 0;
         for (int id = 1; id <= 64; ++id) {
             if (!active[id]) continue;
@@ -76,6 +77,7 @@ struct Preview {
         }
         for (auto key : active) if (key) return false;
         if (frames - schedule[count-1].sampleOffset < rate / 100) return false;
+        end = frames;
         capture.resize(2 * frames);
         return true;
     }
@@ -128,8 +130,8 @@ OSStatus pull(void* context, AudioUnitRenderActionFlags*, const AudioTimeStamp*,
     }
     if (p.status.load() != 0) return noErr;
     ++p.calls;
-    for (int offset = 0; offset < static_cast<int>(n) && p.cursor < p.frames;) {
-        const int size = std::min({block, static_cast<int>(n) - offset, p.frames - p.cursor});
+    for (int offset = 0; offset < static_cast<int>(n) && p.cursor < p.end;) {
+        const int size = std::min({block, static_cast<int>(n) - offset, p.end - p.cursor});
         if (!p.process(output[0] + offset, output[1] + offset, size)) {
             for (auto channel : output) std::fill_n(channel, n, 0.f);
             p.status.store(-1);
@@ -137,7 +139,7 @@ OSStatus pull(void* context, AudioUnitRenderActionFlags*, const AudioTimeStamp*,
         }
         offset += size;
     }
-    if (p.cursor == p.frames) p.status.store(1);
+    if (p.cursor == p.end) p.status.store(1);
     return noErr;
 }
 
@@ -151,12 +153,14 @@ struct Unit {
     }
 };
 
-bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
+bool run(IAudioProcessor& processor, int rate, std::string_view mode, bool* restart = nullptr) {
     const bool hardware = mode != "--pull" && mode != "--pull-stop";
     const bool control = mode == "--device-control" || mode == "--play-control";
     const bool muted = mode == "--device-check" || mode == "--device-control";
     Preview p{processor, muted};
     if (!p.prepare(rate)) return false;
+    // The fixture has a 10 ms release. Drain it before reopening the output.
+    if (restart) p.releaseFrames = rate / 100 + 32;
     if (hardware) {
         AudioObjectPropertyAddress address{kAudioHardwarePropertyDefaultOutputDevice,
                                            kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain};
@@ -210,6 +214,7 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
                     char command;
                     const auto n = read(STDIN_FILENO, &command, 1);
                     if (n < 0 || (n && command != 'S')) return false;
+                    if (restart && !n) return false; // Never replay on disconnect.
                     p.stopRequested.store(1); // EOF also disconnects the voice.
                 }
             }
@@ -224,7 +229,7 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
         constexpr UInt32 slice = 769;
         float left[slice], right[slice];
         struct Stereo { UInt32 count; AudioBuffer channels[2]; };
-        for (int start = 0; start < p.frames; start += slice) {
+        for (int start = 0; start < p.end; start += slice) {
             if (mode == "--pull-stop" && start == 5 * slice) p.stopRequested.store(1);
             Stereo data{2, {{1, sizeof(left), left}, {1, sizeof(right), right}}};
             AudioUnitRenderActionFlags flags = 0;
@@ -239,17 +244,31 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode) {
         }
     }
     if (p.status.load() != 1 || !p.calls || p.next != p.count) return false;
+    if (restart) {
+        if (p.stoppedAt < 0 || p.end - p.stoppedAt != p.releaseFrames) return false;
+        *restart = true;
+    }
     if (control || mode == "--pull-stop") {
         std::cout << p.stoppedAt << '\n';
         std::cerr << mode << " stop frame " << p.stoppedAt << '\n';
     }
-    std::cerr << mode << " " << rate << " Hz " << p.frames << " frames " << p.calls << " callbacks\n";
-    std::cout.write(reinterpret_cast<const char*>(p.capture.data()), p.capture.size() * sizeof(float));
+    std::cerr << mode << " " << rate << " Hz " << p.end << " frames " << p.calls << " callbacks\n";
+    for (int ch = 0; ch < 2; ++ch)
+        std::cout.write(reinterpret_cast<const char*>(p.capture.data() + ch * p.frames), p.end * sizeof(float));
     return bool(std::cout);
 }
 } // namespace
 
 bool renderOutput(Steinberg::Vst::IComponent& device, int rate, std::string_view mode) {
     return audition::withProcessor(device, rate, Steinberg::Vst::kRealtime,
-        [mode](auto& processor, int hz) { return run(processor, hz, mode); });
+        [mode](auto& processor, int hz) {
+            if (mode != "--pull-replay" && mode != "--device-replay") return run(processor, hz, mode);
+            const bool hardware = mode == "--device-replay";
+            bool restart = false;
+            if (!run(processor, hz, hardware ? "--device-control" : "--pull-stop", &restart)) return false;
+            if (!restart) return true; // Muted probe reported an unavailable device.
+            // Both requests share this active processor, never the cancelled event queue.
+            std::cerr << mode << " restarting same VST3 processor\n";
+            return run(processor, hz, hardware ? "--device-check" : "--pull");
+        });
 }
