@@ -1,4 +1,12 @@
 {
+  "singingTapOpening": {
+    "branch": "develop",
+    "verifiedSource": "b111bf6c83bc6fb6969accabd3533a39d00a58c5",
+    "scope": "examples/sdk/offline-singing/continuous.py --tap-opening and check_tap_opening.py, optional offline-singing/0.2 reference example",
+    "verified": "Windows Python. Six vowel boundaries across two voices, two changed. Mira lead attack above body 2.51 to 0.82 dB. Four-piece resume parity on each changed boundary, old capabilities refused. Exact stem alignment and mix.",
+    "limits": "Two full and two focus pairs unrated. No external DAW or live tests. Audio staged on E due to C capacity.",
+    "next": "Probe short connected taps and vowel durations around the release window."
+  },
   "multiRestCopy12": {
     "verifiedCommit": "ead7b4dffb888761523718e38ba64156547a2e03",
     "receipt": "docs/releases/receipts/multi-rests-v0.12.0-rc.1.json",

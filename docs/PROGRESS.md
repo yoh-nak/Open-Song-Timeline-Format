@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · b111bf6c8 · 弾き音後の母音
+
+[測定と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python。2声の6境界で主旋律「Mira」の /a/ の冒頭と安定部の差が2.51→0.82 dB、下声「arena」の /e/ が0.95→0.80 dB。残り4か所は不変。両変更箇所の4分割一致、旧能力拒否と二声ミックスを確認。全体と抜粋各2組未聴。C容量不足で音声はE。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_tap_opening.py high-mi NEW_DIR` の入力で短い弾き音と母音の長さを変えて検証する。
+
 
 ### 2026-12-21 · develop · 63f7d7523 · 4人の持続母音でピッチ編集を再検証
 
