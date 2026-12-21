@@ -107,7 +107,7 @@
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内蔵合成の実行例 | 不要 |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) | Node.js / C++17 + CPython 3.12 | Windows x64で2声・ミックス・6区間の一致を確認。実DAWと実時間は未検証。 | エンジン次第 |
-| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立したCPUライブラリ。音高指定時は区間と周波数が必要です。 Windows x64、インストール済みrc.3とPython 3.12.14で、歌手1人の4テイクを[36条件で測定](../../tools/separation_attacks.md)。冒頭40ミリ秒の声の実効値は2.18〜10.33 dB低下。高速歌唱は未検証です。 | 不要 |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立したCPUライブラリ。音高指定時は区間と周波数が必要です。 Windows x64、インストール済みrc.3とPython 3.12.14で、歌手1人の4テイクを[36条件で測定](../../tools/separation_attacks.md)。冒頭40ミリ秒の声の実効値は2.18〜10.33 dB低下。高速歌唱は未検証です。 [試作フィルター](../../tools/separation_attacks.md#filter)で36条件中29条件の双方向の漏れが減少。11条件で実効値が低下。SDK未搭載です。 | 不要 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 別途ビルド。Cから使う場合はC ABIを有効化。 | 不要 |
 | [Tools](../../examples/sdk/tool-session/README.md) | ホスト＋アダプター | 対応モジュール、ホストの許可、合意した操作が必要です。 | プラグイン次第 |
 

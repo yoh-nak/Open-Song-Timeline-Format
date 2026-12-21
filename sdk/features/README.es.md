@@ -107,7 +107,7 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 |---|---|---|---|
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Ejemplo de síntesis interna | Ninguno |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) | Node.js / C++17 + CPython 3.12 | Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real. | Según el motor |
-| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Biblioteca CPU independiente. El modo guiado requiere intervalos y Hz. Windows x64, rc.3 instalado y Python 3.12.14. [36 pruebas](../../tools/separation_attacks.md) con cuatro tomas de un cantante. Pérdida RMS de 2,18–10,33 dB en los primeros 40 ms. Sin pruebas de canto rápido. | Ninguno |
+| [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Biblioteca CPU independiente. El modo guiado requiere intervalos y Hz. Windows x64, rc.3 instalado y Python 3.12.14. [36 pruebas](../../tools/separation_attacks.md) con cuatro tomas de un cantante. Pérdida RMS de 2,18–10,33 dB en los primeros 40 ms. Sin pruebas de canto rápido. [Filtro experimental](../../tools/separation_attacks.md#filter) fuera del SDK. Ambas fugas bajaron en 29 de 36 casos. El nivel RMS bajó en 11. | Ninguno |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | Compila aparte y activa la ABI para C. | Ninguno |
 | [Tools](../../examples/sdk/tool-session/README.md) | Anfitrión y adaptador | Módulo compatible, permiso y operaciones negociadas. | Según el complemento |
 

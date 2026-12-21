@@ -1,0 +1,1722 @@
+{
+  "recorded_delta_db": [
+    {
+      "file": "A3.wav",
+      "ms": 80,
+      "cents": 0,
+      "applied": true,
+      "rms": 0.9912,
+      "peak": 0.9804,
+      "voice_leak": -0.6842,
+      "backing_leak": -2.7317,
+      "error": -0.5632
+    },
+    {
+      "file": "A3.wav",
+      "ms": 80,
+      "cents": -25,
+      "applied": true,
+      "rms": -0.0869,
+      "peak": -0.0084,
+      "voice_leak": -0.8305,
+      "backing_leak": -2.4028,
+      "error": -0.8397
+    },
+    {
+      "file": "A3.wav",
+      "ms": 80,
+      "cents": 25,
+      "applied": true,
+      "rms": 1.5683,
+      "peak": 2.3176,
+      "voice_leak": -0.5297,
+      "backing_leak": -2.6961,
+      "error": -0.4726
+    },
+    {
+      "file": "A3.wav",
+      "ms": 120,
+      "cents": 0,
+      "applied": false,
+      "rms": 0.0,
+      "peak": 0.0,
+      "voice_leak": 0.0,
+      "backing_leak": 0.0,
+      "error": 0.0
+    },
+    {
+      "file": "A3.wav",
+      "ms": 120,
+      "cents": -25,
+      "applied": false,
+      "rms": 0.0,
+      "peak": 0.0,
+      "voice_leak": 0.0,
+      "backing_leak": 0.0,
+      "error": 0.0
+    },
+    {
+      "file": "A3.wav",
+      "ms": 120,
+      "cents": 25,
+      "applied": false,
+      "rms": 0.0,
+      "peak": 0.0,
+      "voice_leak": 0.0,
+      "backing_leak": 0.0,
+      "error": 0.0
+    },
+    {
+      "file": "A3.wav",
+      "ms": 200,
+      "cents": 0,
+      "applied": false,
+      "rms": 0.0,
+      "peak": 0.0,
+      "voice_leak": 0.0,
+      "backing_leak": 0.0,
+      "error": 0.0
+    },
+    {
+      "file": "A3.wav",
+      "ms": 200,
+      "cents": -25,
+      "applied": false,
+      "rms": 0.0,
+      "peak": 0.0,
+      "voice_leak": 0.0,
+      "backing_leak": 0.0,
+      "error": 0.0
+    },
+    {
+      "file": "A3.wav",
+      "ms": 200,
+      "cents": 25,
+      "applied": false,
+      "rms": 0.0,
+      "peak": 0.0,
+      "voice_leak": 0.0,
+      "backing_leak": 0.0,
+      "error": 0.0
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 80,
+      "cents": 0,
+      "applied": true,
+      "rms": 2.1549,
+      "peak": 2.2936,
+      "voice_leak": -1.6561,
+      "backing_leak": -2.7317,
+      "error": -1.847
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 80,
+      "cents": -25,
+      "applied": true,
+      "rms": 1.9081,
+      "peak": 2.3254,
+      "voice_leak": -1.4872,
+      "backing_leak": -2.4028,
+      "error": -1.6713
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 80,
+      "cents": 25,
+      "applied": true,
+      "rms": 2.3682,
+      "peak": 3.7078,
+      "voice_leak": -1.3315,
+      "backing_leak": -2.6961,
+      "error": -1.4102
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 120,
+      "cents": 0,
+      "applied": true,
+      "rms": 2.3155,
+      "peak": 2.8712,
+      "voice_leak": -1.4308,
+      "backing_leak": -2.3989,
+      "error": -1.5854
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 120,
+      "cents": -25,
+      "applied": true,
+      "rms": 1.5817,
+      "peak": 1.8345,
+      "voice_leak": -1.5981,
+      "backing_leak": -2.1017,
+      "error": -1.7655
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 120,
+      "cents": 25,
+      "applied": true,
+      "rms": 2.5649,
+      "peak": 4.1431,
+      "voice_leak": -0.9491,
+      "backing_leak": -2.26,
+      "error": -1.024
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 200,
+      "cents": 0,
+      "applied": true,
+      "rms": 1.5645,
+      "peak": 1.7239,
+      "voice_leak": -1.5498,
+      "backing_leak": -1.9243,
+      "error": -1.7081
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 200,
+      "cents": -25,
+      "applied": true,
+      "rms": 1.5819,
+      "peak": 1.8345,
+      "voice_leak": -1.5726,
+      "backing_leak": -1.9692,
+      "error": -1.741
+    },
+    {
+      "file": "A3-2.wav",
+      "ms": 200,
+      "cents": 25,
+      "applied": true,
+      "rms": 2.576,
+      "peak": 4.1567,
+      "voice_leak": -0.7364,
+      "backing_leak": -2.2917,
+      "error": -0.8128
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 80,
+      "cents": 0,
+      "applied": true,
+      "rms": 0.0668,
+      "peak": 5.0625,
+      "voice_leak": -1.3513,
+      "backing_leak": -2.7317,
+      "error": -1.3347
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 80,
+      "cents": -25,
+      "applied": true,
+      "rms": -0.3522,
+      "peak": 2.808,
+      "voice_leak": -1.6888,
+      "backing_leak": -2.4028,
+      "error": -1.8299
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 80,
+      "cents": 25,
+      "applied": true,
+      "rms": 0.9055,
+      "peak": 4.4208,
+      "voice_leak": -1.1087,
+      "backing_leak": -2.6961,
+      "error": -1.1087
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 120,
+      "cents": 0,
+      "applied": true,
+      "rms": 0.4657,
+      "peak": 5.037,
+      "voice_leak": -0.8725,
+      "backing_leak": -2.3989,
+      "error": -0.8791
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 120,
+      "cents": -25,
+      "applied": true,
+      "rms": 0.0353,
+      "peak": 5.1412,
+      "voice_leak": -1.0497,
+      "backing_leak": -2.1017,
+      "error": -1.0966
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 120,
+      "cents": 25,
+      "applied": true,
+      "rms": 1.23,
+      "peak": 4.7541,
+      "voice_leak": -0.7351,
+      "backing_leak": -2.26,
+      "error": -0.7276
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 200,
+      "cents": 0,
+      "applied": true,
+      "rms": 0.4655,
+      "peak": 5.037,
+      "voice_leak": -0.708,
+      "backing_leak": -2.3968,
+      "error": -0.7165
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 200,
+      "cents": -25,
+      "applied": false,
+      "rms": 0.0,
+      "peak": 0.0,
+      "voice_leak": 0.0,
+      "backing_leak": 0.0,
+      "error": 0.0
+    },
+    {
+      "file": "A3-3.wav",
+      "ms": 200,
+      "cents": 25,
+      "applied": true,
+      "rms": 1.2487,
+      "peak": 4.8341,
+      "voice_leak": -0.5387,
+      "backing_leak": -2.2917,
+      "error": -0.5396
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 80,
+      "cents": 0,
+      "applied": true,
+      "rms": -1.9709,
+      "peak": 1.8905,
+      "voice_leak": -2.2335,
+      "backing_leak": -2.7317,
+      "error": -2.5916
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 80,
+      "cents": -25,
+      "applied": true,
+      "rms": -1.0798,
+      "peak": 2.939,
+      "voice_leak": -2.1947,
+      "backing_leak": -2.4028,
+      "error": -2.1596
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 80,
+      "cents": 25,
+      "applied": true,
+      "rms": -1.1532,
+      "peak": 4.104,
+      "voice_leak": -1.8442,
+      "backing_leak": -2.6961,
+      "error": -2.0641
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 120,
+      "cents": 0,
+      "applied": true,
+      "rms": -2.0109,
+      "peak": 2.1302,
+      "voice_leak": -1.6997,
+      "backing_leak": -2.3989,
+      "error": -1.8532
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 120,
+      "cents": -25,
+      "applied": true,
+      "rms": -1.2186,
+      "peak": 2.7484,
+      "voice_leak": -2.365,
+      "backing_leak": -2.1017,
+      "error": -2.2812
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 120,
+      "cents": 25,
+      "applied": true,
+      "rms": -0.7942,
+      "peak": 5.8118,
+      "voice_leak": -1.0963,
+      "backing_leak": -2.26,
+      "error": -1.1314
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 200,
+      "cents": 0,
+      "applied": true,
+      "rms": -1.7671,
+      "peak": 1.8694,
+      "voice_leak": -2.0819,
+      "backing_leak": -2.2356,
+      "error": -2.1759
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 200,
+      "cents": -25,
+      "applied": true,
+      "rms": -1.7671,
+      "peak": 1.8694,
+      "voice_leak": -2.0819,
+      "backing_leak": -2.2356,
+      "error": -2.1759
+    },
+    {
+      "file": "A3-4.wav",
+      "ms": 200,
+      "cents": 25,
+      "applied": true,
+      "rms": -1.7671,
+      "peak": 1.8694,
+      "voice_leak": -2.0819,
+      "backing_leak": -2.2356,
+      "error": -2.1759
+    }
+  ],
+  "tones": [
+    {
+      "hz": 111,
+      "forced_db": -0.2597,
+      "original_db": -0.272,
+      "filtered_db": -0.272
+    },
+    {
+      "hz": 112,
+      "forced_db": -0.6786,
+      "original_db": -0.7443,
+      "filtered_db": -0.7443
+    },
+    {
+      "hz": 113,
+      "forced_db": -1.4435,
+      "original_db": -1.6229,
+      "filtered_db": -1.6229
+    },
+    {
+      "hz": 114,
+      "forced_db": -2.4429,
+      "original_db": -2.8368,
+      "filtered_db": -2.8368
+    },
+    {
+      "hz": 115,
+      "forced_db": -3.6324,
+      "original_db": -4.4031,
+      "filtered_db": -4.4031
+    },
+    {
+      "hz": 116,
+      "forced_db": -4.8825,
+      "original_db": -6.2828,
+      "filtered_db": -6.2828
+    },
+    {
+      "hz": 117,
+      "forced_db": -6.0962,
+      "original_db": -8.5326,
+      "filtered_db": -8.5326
+    },
+    {
+      "hz": 118,
+      "forced_db": -7.0782,
+      "original_db": -10.9327,
+      "filtered_db": -10.9327
+    },
+    {
+      "hz": 119,
+      "forced_db": -7.736,
+      "original_db": -13.2837,
+      "filtered_db": -13.2837
+    },
+    {
+      "hz": 120,
+      "forced_db": -8.2289,
+      "original_db": -15.5557,
+      "filtered_db": -15.5557
+    },
+    {
+      "hz": 121,
+      "forced_db": -8.5065,
+      "original_db": -16.8282,
+      "filtered_db": -16.8282
+    },
+    {
+      "hz": 122,
+      "forced_db": -8.7567,
+      "original_db": -17.8436,
+      "filtered_db": -17.8436
+    },
+    {
+      "hz": 123,
+      "forced_db": -9.0109,
+      "original_db": -18.2579,
+      "filtered_db": -18.2579
+    },
+    {
+      "hz": 124,
+      "forced_db": -9.2112,
+      "original_db": -18.362,
+      "filtered_db": -18.362
+    },
+    {
+      "hz": 125,
+      "forced_db": -9.4977,
+      "original_db": -18.8633,
+      "filtered_db": -18.8633
+    },
+    {
+      "hz": 126,
+      "forced_db": -9.7501,
+      "original_db": -19.0064,
+      "filtered_db": -19.0064
+    },
+    {
+      "hz": 127,
+      "forced_db": -10.0484,
+      "original_db": -19.715,
+      "filtered_db": -19.715
+    },
+    {
+      "hz": 128,
+      "forced_db": -10.4024,
+      "original_db": -20.4903,
+      "filtered_db": -20.4903
+    },
+    {
+      "hz": 129,
+      "forced_db": -10.7148,
+      "original_db": -21.1348,
+      "filtered_db": -21.1348
+    },
+    {
+      "hz": 130,
+      "forced_db": -11.1148,
+      "original_db": -22.3287,
+      "filtered_db": -22.3287
+    },
+    {
+      "hz": 131,
+      "forced_db": -11.4704,
+      "original_db": -22.7027,
+      "filtered_db": -22.7027
+    },
+    {
+      "hz": 132,
+      "forced_db": -11.848,
+      "original_db": -23.4099,
+      "filtered_db": -23.4099
+    },
+    {
+      "hz": 133,
+      "forced_db": -12.2666,
+      "original_db": -23.7663,
+      "filtered_db": -23.7663
+    },
+    {
+      "hz": 134,
+      "forced_db": -12.6327,
+      "original_db": -23.6516,
+      "filtered_db": -23.6516
+    },
+    {
+      "hz": 135,
+      "forced_db": -13.0939,
+      "original_db": -24.1515,
+      "filtered_db": -24.1515
+    },
+    {
+      "hz": 136,
+      "forced_db": -13.5176,
+      "original_db": -23.9116,
+      "filtered_db": -23.9116
+    },
+    {
+      "hz": 137,
+      "forced_db": -13.9893,
+      "original_db": -24.2536,
+      "filtered_db": -24.2536
+    },
+    {
+      "hz": 138,
+      "forced_db": -14.5277,
+      "original_db": -24.6127,
+      "filtered_db": -24.6127
+    },
+    {
+      "hz": 139,
+      "forced_db": -15.0264,
+      "original_db": -24.7041,
+      "filtered_db": -24.7041
+    },
+    {
+      "hz": 140,
+      "forced_db": -15.6516,
+      "original_db": -25.5088,
+      "filtered_db": -25.5088
+    },
+    {
+      "hz": 141,
+      "forced_db": -16.2312,
+      "original_db": -25.5975,
+      "filtered_db": -25.5975
+    },
+    {
+      "hz": 142,
+      "forced_db": -16.8638,
+      "original_db": -26.087,
+      "filtered_db": -26.087
+    },
+    {
+      "hz": 143,
+      "forced_db": -17.5514,
+      "original_db": -26.4285,
+      "filtered_db": -26.4285
+    },
+    {
+      "hz": 144,
+      "forced_db": -18.168,
+      "original_db": -26.2696,
+      "filtered_db": -26.2696
+    },
+    {
+      "hz": 145,
+      "forced_db": -18.9321,
+      "original_db": -26.7054,
+      "filtered_db": -26.7054
+    },
+    {
+      "hz": 146,
+      "forced_db": -19.6077,
+      "original_db": -26.4286,
+      "filtered_db": -26.4286
+    },
+    {
+      "hz": 147,
+      "forced_db": -20.3692,
+      "original_db": -26.5533,
+      "filtered_db": -26.5533
+    },
+    {
+      "hz": 148,
+      "forced_db": -21.2123,
+      "original_db": -26.7382,
+      "filtered_db": -26.7382
+    },
+    {
+      "hz": 149,
+      "forced_db": -21.9575,
+      "original_db": -26.6134,
+      "filtered_db": -26.6134
+    },
+    {
+      "hz": 150,
+      "forced_db": -22.9492,
+      "original_db": -27.0888,
+      "filtered_db": -27.0888
+    },
+    {
+      "hz": 151,
+      "forced_db": -23.7989,
+      "original_db": -27.1228,
+      "filtered_db": -27.1228
+    },
+    {
+      "hz": 152,
+      "forced_db": -24.7541,
+      "original_db": -27.3786,
+      "filtered_db": -27.3786
+    },
+    {
+      "hz": 153,
+      "forced_db": -25.7898,
+      "original_db": -27.6809,
+      "filtered_db": -27.6809
+    },
+    {
+      "hz": 154,
+      "forced_db": -26.5408,
+      "original_db": -27.574,
+      "filtered_db": -27.574
+    },
+    {
+      "hz": 155,
+      "forced_db": -27.5672,
+      "original_db": -27.8316,
+      "filtered_db": -27.8316
+    },
+    {
+      "hz": 156,
+      "forced_db": -28.1655,
+      "original_db": -27.6878,
+      "filtered_db": -27.6878
+    },
+    {
+      "hz": 157,
+      "forced_db": -28.7206,
+      "original_db": -27.621,
+      "filtered_db": -27.621
+    },
+    {
+      "hz": 158,
+      "forced_db": -29.3281,
+      "original_db": -27.7019,
+      "filtered_db": -29.3281
+    },
+    {
+      "hz": 159,
+      "forced_db": -29.4101,
+      "original_db": -27.5187,
+      "filtered_db": -29.4101
+    },
+    {
+      "hz": 160,
+      "forced_db": -29.8322,
+      "original_db": -27.6582,
+      "filtered_db": -29.8322
+    },
+    {
+      "hz": 161,
+      "forced_db": -30.0431,
+      "original_db": -27.7339,
+      "filtered_db": -30.0431
+    },
+    {
+      "hz": 162,
+      "forced_db": -30.0968,
+      "original_db": -27.7538,
+      "filtered_db": -30.0968
+    },
+    {
+      "hz": 163,
+      "forced_db": -30.4579,
+      "original_db": -27.9877,
+      "filtered_db": -30.4579
+    },
+    {
+      "hz": 164,
+      "forced_db": -30.4128,
+      "original_db": -27.9739,
+      "filtered_db": -30.4128
+    },
+    {
+      "hz": 165,
+      "forced_db": -30.4577,
+      "original_db": -28.006,
+      "filtered_db": -30.4577
+    },
+    {
+      "hz": 166,
+      "forced_db": -30.5569,
+      "original_db": -28.0481,
+      "filtered_db": -30.5569
+    },
+    {
+      "hz": 167,
+      "forced_db": -30.2203,
+      "original_db": -27.8165,
+      "filtered_db": -30.2203
+    },
+    {
+      "hz": 168,
+      "forced_db": -30.2641,
+      "original_db": -27.8137,
+      "filtered_db": -30.2641
+    },
+    {
+      "hz": 169,
+      "forced_db": -30.0015,
+      "original_db": -27.6375,
+      "filtered_db": -30.0015
+    },
+    {
+      "hz": 170,
+      "forced_db": -29.6501,
+      "original_db": -27.4568,
+      "filtered_db": -29.6501
+    },
+    {
+      "hz": 171,
+      "forced_db": -29.6789,
+      "original_db": -27.5747,
+      "filtered_db": -29.6789
+    },
+    {
+      "hz": 172,
+      "forced_db": -29.0757,
+      "original_db": -27.3795,
+      "filtered_db": -29.0757
+    },
+    {
+      "hz": 173,
+      "forced_db": -28.7944,
+      "original_db": -27.5145,
+      "filtered_db": -27.5145
+    },
+    {
+      "hz": 174,
+      "forced_db": -28.2564,
+      "original_db": -27.5781,
+      "filtered_db": -27.5781
+    },
+    {
+      "hz": 175,
+      "forced_db": -27.3511,
+      "original_db": -27.4074,
+      "filtered_db": -27.4074
+    },
+    {
+      "hz": 176,
+      "forced_db": -26.732,
+      "original_db": -27.6014,
+      "filtered_db": -27.6014
+    },
+    {
+      "hz": 177,
+      "forced_db": -25.6375,
+      "original_db": -27.2546,
+      "filtered_db": -27.2546
+    },
+    {
+      "hz": 178,
+      "forced_db": -24.7602,
+      "original_db": -27.1708,
+      "filtered_db": -27.1708
+    },
+    {
+      "hz": 179,
+      "forced_db": -23.8267,
+      "original_db": -27.0011,
+      "filtered_db": -27.0011
+    },
+    {
+      "hz": 180,
+      "forced_db": -22.8031,
+      "original_db": -26.547,
+      "filtered_db": -26.547
+    },
+    {
+      "hz": 181,
+      "forced_db": -22.0271,
+      "original_db": -26.6279,
+      "filtered_db": -26.6279
+    },
+    {
+      "hz": 182,
+      "forced_db": -21.0942,
+      "original_db": -26.2384,
+      "filtered_db": -26.2384
+    },
+    {
+      "hz": 183,
+      "forced_db": -20.3358,
+      "original_db": -26.2349,
+      "filtered_db": -26.2349
+    },
+    {
+      "hz": 184,
+      "forced_db": -19.5932,
+      "original_db": -26.3073,
+      "filtered_db": -26.3073
+    },
+    {
+      "hz": 185,
+      "forced_db": -18.8191,
+      "original_db": -25.998,
+      "filtered_db": -25.998
+    },
+    {
+      "hz": 186,
+      "forced_db": -18.1855,
+      "original_db": -26.2537,
+      "filtered_db": -26.2537
+    },
+    {
+      "hz": 187,
+      "forced_db": -17.4639,
+      "original_db": -25.8576,
+      "filtered_db": -25.8576
+    },
+    {
+      "hz": 188,
+      "forced_db": -16.8423,
+      "original_db": -25.6906,
+      "filtered_db": -25.6906
+    },
+    {
+      "hz": 189,
+      "forced_db": -16.2203,
+      "original_db": -25.4743,
+      "filtered_db": -25.4743
+    },
+    {
+      "hz": 190,
+      "forced_db": -15.5918,
+      "original_db": -24.7904,
+      "filtered_db": -24.7904
+    },
+    {
+      "hz": 191,
+      "forced_db": -15.0626,
+      "original_db": -24.6875,
+      "filtered_db": -24.6875
+    },
+    {
+      "hz": 192,
+      "forced_db": -14.4872,
+      "original_db": -24.083,
+      "filtered_db": -24.083
+    },
+    {
+      "hz": 193,
+      "forced_db": -14.0071,
+      "original_db": -23.8589,
+      "filtered_db": -23.8589
+    },
+    {
+      "hz": 194,
+      "forced_db": -13.5394,
+      "original_db": -23.8098,
+      "filtered_db": -23.8098
+    },
+    {
+      "hz": 195,
+      "forced_db": -13.0771,
+      "original_db": -23.4169,
+      "filtered_db": -23.4169
+    },
+    {
+      "hz": 196,
+      "forced_db": -12.6879,
+      "original_db": -23.6088,
+      "filtered_db": -23.6088
+    },
+    {
+      "hz": 197,
+      "forced_db": -12.253,
+      "original_db": -23.2277,
+      "filtered_db": -23.2277
+    },
+    {
+      "hz": 198,
+      "forced_db": -11.8784,
+      "original_db": -22.9692,
+      "filtered_db": -22.9692
+    },
+    {
+      "hz": 199,
+      "forced_db": -11.4921,
+      "original_db": -22.606,
+      "filtered_db": -22.606
+    },
+    {
+      "hz": 200,
+      "forced_db": -11.0993,
+      "original_db": -21.6666,
+      "filtered_db": -21.6666
+    },
+    {
+      "hz": 201,
+      "forced_db": -10.7608,
+      "original_db": -21.1047,
+      "filtered_db": -21.1047
+    },
+    {
+      "hz": 202,
+      "forced_db": -10.3806,
+      "original_db": -20.1013,
+      "filtered_db": -20.1013
+    },
+    {
+      "hz": 203,
+      "forced_db": -10.07,
+      "original_db": -19.4085,
+      "filtered_db": -19.4085
+    },
+    {
+      "hz": 204,
+      "forced_db": -9.771,
+      "original_db": -18.9537,
+      "filtered_db": -18.9537
+    },
+    {
+      "hz": 205,
+      "forced_db": -9.482,
+      "original_db": -18.398,
+      "filtered_db": -18.398
+    },
+    {
+      "hz": 206,
+      "forced_db": -9.2616,
+      "original_db": -18.318,
+      "filtered_db": -18.318
+    },
+    {
+      "hz": 207,
+      "forced_db": -9.0033,
+      "original_db": -17.9538,
+      "filtered_db": -17.9538
+    },
+    {
+      "hz": 208,
+      "forced_db": -8.7901,
+      "original_db": -17.538,
+      "filtered_db": -17.538
+    },
+    {
+      "hz": 209,
+      "forced_db": -8.5489,
+      "original_db": -16.7854,
+      "filtered_db": -16.7854
+    },
+    {
+      "hz": 210,
+      "forced_db": -8.223,
+      "original_db": -15.1837,
+      "filtered_db": -15.1837
+    },
+    {
+      "hz": 211,
+      "forced_db": -7.8067,
+      "original_db": -13.258,
+      "filtered_db": -13.258
+    },
+    {
+      "hz": 212,
+      "forced_db": -7.0771,
+      "original_db": -10.8092,
+      "filtered_db": -10.8092
+    },
+    {
+      "hz": 213,
+      "forced_db": -6.0982,
+      "original_db": -8.4357,
+      "filtered_db": -8.4357
+    },
+    {
+      "hz": 214,
+      "forced_db": -4.9079,
+      "original_db": -6.2839,
+      "filtered_db": -6.2839
+    },
+    {
+      "hz": 215,
+      "forced_db": -3.6105,
+      "original_db": -4.3661,
+      "filtered_db": -4.3661
+    },
+    {
+      "hz": 216,
+      "forced_db": -2.4358,
+      "original_db": -2.8324,
+      "filtered_db": -2.8324
+    },
+    {
+      "hz": 217,
+      "forced_db": -1.4418,
+      "original_db": -1.6329,
+      "filtered_db": -1.6329
+    },
+    {
+      "hz": 218,
+      "forced_db": -0.7016,
+      "original_db": -0.7778,
+      "filtered_db": -0.7778
+    },
+    {
+      "hz": 219,
+      "forced_db": -0.2394,
+      "original_db": -0.2578,
+      "filtered_db": -0.2578
+    },
+    {
+      "hz": 220,
+      "forced_db": -0.0916,
+      "original_db": -0.0917,
+      "filtered_db": -0.0917
+    },
+    {
+      "hz": 221,
+      "forced_db": -0.247,
+      "original_db": -0.2633,
+      "filtered_db": -0.2633
+    },
+    {
+      "hz": 222,
+      "forced_db": -0.6954,
+      "original_db": -0.7687,
+      "filtered_db": -0.7687
+    },
+    {
+      "hz": 223,
+      "forced_db": -1.444,
+      "original_db": -1.6323,
+      "filtered_db": -1.6323
+    },
+    {
+      "hz": 224,
+      "forced_db": -2.4399,
+      "original_db": -2.8388,
+      "filtered_db": -2.8388
+    },
+    {
+      "hz": 225,
+      "forced_db": -3.6466,
+      "original_db": -4.4161,
+      "filtered_db": -4.4161
+    },
+    {
+      "hz": 226,
+      "forced_db": -4.9038,
+      "original_db": -6.2903,
+      "filtered_db": -6.2903
+    },
+    {
+      "hz": 227,
+      "forced_db": -6.1193,
+      "original_db": -8.5083,
+      "filtered_db": -8.5083
+    },
+    {
+      "hz": 228,
+      "forced_db": -7.1219,
+      "original_db": -10.9301,
+      "filtered_db": -10.9301
+    },
+    {
+      "hz": 229,
+      "forced_db": -7.7898,
+      "original_db": -13.264,
+      "filtered_db": -13.264
+    },
+    {
+      "hz": 230,
+      "forced_db": -8.2678,
+      "original_db": -15.459,
+      "filtered_db": -15.459
+    },
+    {
+      "hz": 231,
+      "forced_db": -8.5562,
+      "original_db": -16.8337,
+      "filtered_db": -16.8337
+    },
+    {
+      "hz": 232,
+      "forced_db": -8.796,
+      "original_db": -17.7439,
+      "filtered_db": -17.7439
+    },
+    {
+      "hz": 233,
+      "forced_db": -9.0383,
+      "original_db": -18.2023,
+      "filtered_db": -18.2023
+    },
+    {
+      "hz": 234,
+      "forced_db": -9.2462,
+      "original_db": -18.3436,
+      "filtered_db": -18.3436
+    },
+    {
+      "hz": 235,
+      "forced_db": -9.5153,
+      "original_db": -18.7602,
+      "filtered_db": -18.7602
+    },
+    {
+      "hz": 236,
+      "forced_db": -9.7732,
+      "original_db": -19.0053,
+      "filtered_db": -19.0053
+    },
+    {
+      "hz": 237,
+      "forced_db": -10.0698,
+      "original_db": -19.6327,
+      "filtered_db": -19.6327
+    },
+    {
+      "hz": 238,
+      "forced_db": -10.4155,
+      "original_db": -20.4264,
+      "filtered_db": -20.4264
+    },
+    {
+      "hz": 239,
+      "forced_db": -10.7412,
+      "original_db": -21.1154,
+      "filtered_db": -21.1154
+    },
+    {
+      "hz": 240,
+      "forced_db": -11.1282,
+      "original_db": -22.1707,
+      "filtered_db": -22.1707
+    },
+    {
+      "hz": 241,
+      "forced_db": -11.4924,
+      "original_db": -22.6962,
+      "filtered_db": -22.6962
+    },
+    {
+      "hz": 242,
+      "forced_db": -11.8692,
+      "original_db": -23.284,
+      "filtered_db": -23.284
+    },
+    {
+      "hz": 243,
+      "forced_db": -12.2761,
+      "original_db": -23.6595,
+      "filtered_db": -23.6595
+    },
+    {
+      "hz": 244,
+      "forced_db": -12.6522,
+      "original_db": -23.634,
+      "filtered_db": -23.634
+    },
+    {
+      "hz": 245,
+      "forced_db": -13.0921,
+      "original_db": -23.9876,
+      "filtered_db": -23.9876
+    },
+    {
+      "hz": 246,
+      "forced_db": -13.517,
+      "original_db": -23.8995,
+      "filtered_db": -23.8995
+    },
+    {
+      "hz": 247,
+      "forced_db": -13.9806,
+      "original_db": -24.1608,
+      "filtered_db": -24.1608
+    },
+    {
+      "hz": 248,
+      "forced_db": -14.5009,
+      "original_db": -24.5204,
+      "filtered_db": -24.5204
+    },
+    {
+      "hz": 249,
+      "forced_db": -15.0077,
+      "original_db": -24.693,
+      "filtered_db": -24.693
+    },
+    {
+      "hz": 250,
+      "forced_db": -15.6087,
+      "original_db": -25.3602,
+      "filtered_db": -25.3602
+    },
+    {
+      "hz": 251,
+      "forced_db": -16.1944,
+      "original_db": -25.5843,
+      "filtered_db": -25.5843
+    },
+    {
+      "hz": 252,
+      "forced_db": -16.8208,
+      "original_db": -25.992,
+      "filtered_db": -25.992
+    },
+    {
+      "hz": 253,
+      "forced_db": -17.4964,
+      "original_db": -26.3266,
+      "filtered_db": -26.3266
+    },
+    {
+      "hz": 254,
+      "forced_db": -18.1329,
+      "original_db": -26.2617,
+      "filtered_db": -26.2617
+    },
+    {
+      "hz": 255,
+      "forced_db": -18.8744,
+      "original_db": -26.5686,
+      "filtered_db": -26.5686
+    },
+    {
+      "hz": 256,
+      "forced_db": -19.5705,
+      "original_db": -26.4121,
+      "filtered_db": -26.4121
+    },
+    {
+      "hz": 257,
+      "forced_db": -20.3307,
+      "original_db": -26.4946,
+      "filtered_db": -26.4946
+    },
+    {
+      "hz": 258,
+      "forced_db": -21.163,
+      "original_db": -26.6618,
+      "filtered_db": -26.6618
+    },
+    {
+      "hz": 259,
+      "forced_db": -21.9397,
+      "original_db": -26.6136,
+      "filtered_db": -26.6136
+    },
+    {
+      "hz": 260,
+      "forced_db": -22.9015,
+      "original_db": -27.0053,
+      "filtered_db": -27.0053
+    },
+    {
+      "hz": 261,
+      "forced_db": -23.7815,
+      "original_db": -27.1095,
+      "filtered_db": -27.1095
+    },
+    {
+      "hz": 262,
+      "forced_db": -24.7337,
+      "original_db": -27.3446,
+      "filtered_db": -27.3446
+    },
+    {
+      "hz": 263,
+      "forced_db": -25.754,
+      "original_db": -27.6238,
+      "filtered_db": -27.6238
+    },
+    {
+      "hz": 264,
+      "forced_db": -26.5536,
+      "original_db": -27.5782,
+      "filtered_db": -27.5782
+    },
+    {
+      "hz": 265,
+      "forced_db": -27.5321,
+      "original_db": -27.7784,
+      "filtered_db": -27.7784
+    },
+    {
+      "hz": 266,
+      "forced_db": -28.1685,
+      "original_db": -27.6741,
+      "filtered_db": -27.6741
+    },
+    {
+      "hz": 267,
+      "forced_db": -28.736,
+      "original_db": -27.6203,
+      "filtered_db": -27.6203
+    },
+    {
+      "hz": 268,
+      "forced_db": -29.2979,
+      "original_db": -27.6709,
+      "filtered_db": -29.2979
+    },
+    {
+      "hz": 269,
+      "forced_db": -29.4314,
+      "original_db": -27.5307,
+      "filtered_db": -29.4314
+    },
+    {
+      "hz": 270,
+      "forced_db": -29.833,
+      "original_db": -27.6618,
+      "filtered_db": -29.833
+    },
+    {
+      "hz": 271,
+      "forced_db": -30.016,
+      "original_db": -27.7253,
+      "filtered_db": -30.016
+    },
+    {
+      "hz": 272,
+      "forced_db": -30.1256,
+      "original_db": -27.7847,
+      "filtered_db": -30.1256
+    },
+    {
+      "hz": 273,
+      "forced_db": -30.4364,
+      "original_db": -27.9896,
+      "filtered_db": -30.4364
+    },
+    {
+      "hz": 274,
+      "forced_db": -30.405,
+      "original_db": -27.9886,
+      "filtered_db": -30.405
+    },
+    {
+      "hz": 275,
+      "forced_db": -30.4936,
+      "original_db": -28.0473,
+      "filtered_db": -30.4936
+    },
+    {
+      "hz": 276,
+      "forced_db": -30.5045,
+      "original_db": -28.0414,
+      "filtered_db": -30.5045
+    },
+    {
+      "hz": 277,
+      "forced_db": -30.2709,
+      "original_db": -27.8741,
+      "filtered_db": -30.2709
+    },
+    {
+      "hz": 278,
+      "forced_db": -30.2504,
+      "original_db": -27.8353,
+      "filtered_db": -30.2504
+    },
+    {
+      "hz": 279,
+      "forced_db": -29.9761,
+      "original_db": -27.6586,
+      "filtered_db": -29.9761
+    },
+    {
+      "hz": 280,
+      "forced_db": -29.7221,
+      "original_db": -27.5386,
+      "filtered_db": -29.7221
+    },
+    {
+      "hz": 281,
+      "forced_db": -29.6069,
+      "original_db": -27.5722,
+      "filtered_db": -29.6069
+    },
+    {
+      "hz": 282,
+      "forced_db": -29.1244,
+      "original_db": -27.4598,
+      "filtered_db": -29.1244
+    },
+    {
+      "hz": 283,
+      "forced_db": -28.7948,
+      "original_db": -27.5659,
+      "filtered_db": -27.5659
+    },
+    {
+      "hz": 284,
+      "forced_db": -28.2119,
+      "original_db": -27.5993,
+      "filtered_db": -27.5993
+    },
+    {
+      "hz": 285,
+      "forced_db": -27.3956,
+      "original_db": -27.5189,
+      "filtered_db": -27.5189
+    },
+    {
+      "hz": 286,
+      "forced_db": -26.6674,
+      "original_db": -27.6021,
+      "filtered_db": -27.6021
+    },
+    {
+      "hz": 287,
+      "forced_db": -25.6456,
+      "original_db": -27.3529,
+      "filtered_db": -27.3529
+    },
+    {
+      "hz": 288,
+      "forced_db": -24.7373,
+      "original_db": -27.2334,
+      "filtered_db": -27.2334
+    },
+    {
+      "hz": 289,
+      "forced_db": -23.7869,
+      "original_db": -27.0267,
+      "filtered_db": -27.0267
+    },
+    {
+      "hz": 290,
+      "forced_db": -22.8095,
+      "original_db": -26.6766,
+      "filtered_db": -26.6766
+    },
+    {
+      "hz": 291,
+      "forced_db": -21.983,
+      "original_db": -26.6308,
+      "filtered_db": -26.6308
+    },
+    {
+      "hz": 292,
+      "forced_db": -21.0896,
+      "original_db": -26.3425,
+      "filtered_db": -26.3425
+    },
+    {
+      "hz": 293,
+      "forced_db": -20.3191,
+      "original_db": -26.3133,
+      "filtered_db": -26.3133
+    },
+    {
+      "hz": 294,
+      "forced_db": -19.5692,
+      "original_db": -26.3298,
+      "filtered_db": -26.3298
+    },
+    {
+      "hz": 295,
+      "forced_db": -18.8189,
+      "original_db": -26.1399,
+      "filtered_db": -26.1399
+    },
+    {
+      "hz": 296,
+      "forced_db": -18.1597,
+      "original_db": -26.26,
+      "filtered_db": -26.26
+    },
+    {
+      "hz": 297,
+      "forced_db": -17.4595,
+      "original_db": -25.969,
+      "filtered_db": -25.969
+    },
+    {
+      "hz": 298,
+      "forced_db": -16.8282,
+      "original_db": -25.772,
+      "filtered_db": -25.772
+    },
+    {
+      "hz": 299,
+      "forced_db": -16.2049,
+      "original_db": -25.4992,
+      "filtered_db": -25.4992
+    },
+    {
+      "hz": 300,
+      "forced_db": -15.5907,
+      "original_db": -24.9314,
+      "filtered_db": -24.9314
+    },
+    {
+      "hz": 301,
+      "forced_db": -15.0464,
+      "original_db": -24.6927,
+      "filtered_db": -24.6927
+    },
+    {
+      "hz": 302,
+      "forced_db": -14.4895,
+      "original_db": -24.1838,
+      "filtered_db": -24.1838
+    },
+    {
+      "hz": 303,
+      "forced_db": -14.0051,
+      "original_db": -23.9381,
+      "filtered_db": -23.9381
+    },
+    {
+      "hz": 304,
+      "forced_db": -13.5399,
+      "original_db": -23.8282,
+      "filtered_db": -23.8282
+    },
+    {
+      "hz": 305,
+      "forced_db": -13.0906,
+      "original_db": -23.5473,
+      "filtered_db": -23.5473
+    },
+    {
+      "hz": 306,
+      "forced_db": -12.693,
+      "original_db": -23.6173,
+      "filtered_db": -23.6173
+    },
+    {
+      "hz": 307,
+      "forced_db": -12.2735,
+      "original_db": -23.3241,
+      "filtered_db": -23.3241
+    },
+    {
+      "hz": 308,
+      "forced_db": -11.8947,
+      "original_db": -23.0445,
+      "filtered_db": -23.0445
+    },
+    {
+      "hz": 309,
+      "forced_db": -11.5103,
+      "original_db": -22.6262,
+      "filtered_db": -22.6262
+    },
+    {
+      "hz": 310,
+      "forced_db": -11.125,
+      "original_db": -21.7846,
+      "filtered_db": -21.7846
+    },
+    {
+      "hz": 311,
+      "forced_db": -10.7744,
+      "original_db": -21.109,
+      "filtered_db": -21.109
+    },
+    {
+      "hz": 312,
+      "forced_db": -10.4043,
+      "original_db": -20.1752,
+      "filtered_db": -20.1752
+    },
+    {
+      "hz": 313,
+      "forced_db": -10.0856,
+      "original_db": -19.465,
+      "filtered_db": -19.465
+    },
+    {
+      "hz": 314,
+      "forced_db": -9.7834,
+      "original_db": -18.9634,
+      "filtered_db": -18.9634
+    },
+    {
+      "hz": 315,
+      "forced_db": -9.5002,
+      "original_db": -18.4792,
+      "filtered_db": -18.4792
+    },
+    {
+      "hz": 316,
+      "forced_db": -9.2668,
+      "original_db": -18.3251,
+      "filtered_db": -18.3251
+    },
+    {
+      "hz": 317,
+      "forced_db": -9.0166,
+      "original_db": -18.0078,
+      "filtered_db": -18.0078
+    },
+    {
+      "hz": 318,
+      "forced_db": -8.7963,
+      "original_db": -17.5849,
+      "filtered_db": -17.5849
+    },
+    {
+      "hz": 319,
+      "forced_db": -8.5528,
+      "original_db": -16.7966,
+      "filtered_db": -16.7966
+    },
+    {
+      "hz": 320,
+      "forced_db": -8.2355,
+      "original_db": -15.2504,
+      "filtered_db": -15.2504
+    },
+    {
+      "hz": 321,
+      "forced_db": -7.8033,
+      "original_db": -13.26,
+      "filtered_db": -13.26
+    },
+    {
+      "hz": 322,
+      "forced_db": -7.0869,
+      "original_db": -10.8397,
+      "filtered_db": -10.8397
+    },
+    {
+      "hz": 323,
+      "forced_db": -6.1043,
+      "original_db": -8.4576,
+      "filtered_db": -8.4576
+    },
+    {
+      "hz": 324,
+      "forced_db": -4.9037,
+      "original_db": -6.2848,
+      "filtered_db": -6.2848
+    },
+    {
+      "hz": 325,
+      "forced_db": -3.6181,
+      "original_db": -4.38,
+      "filtered_db": -4.38
+    },
+    {
+      "hz": 326,
+      "forced_db": -2.4366,
+      "original_db": -2.8363,
+      "filtered_db": -2.8363
+    },
+    {
+      "hz": 327,
+      "forced_db": -1.4387,
+      "original_db": -1.631,
+      "filtered_db": -1.631
+    },
+    {
+      "hz": 328,
+      "forced_db": -0.7012,
+      "original_db": -0.778,
+      "filtered_db": -0.778
+    },
+    {
+      "hz": 329,
+      "forced_db": -0.2399,
+      "original_db": -0.2584,
+      "filtered_db": -0.2584
+    },
+    {
+      "hz": 330,
+      "forced_db": -0.0883,
+      "original_db": -0.0885,
+      "filtered_db": -0.0885
+    }
+  ]
+}

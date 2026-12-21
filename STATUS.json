@@ -1326,7 +1326,8 @@
     "evidence": "sdk/source-separation/tests/short.json",
     "checks": "False corrections 16 to 0 on 64 synthetic cases. 16 solo offsets corrected. Both tracks matched isolated renders across six consecutive notes at 44.1 and 48 kHz. Prior 48 singing cases unchanged.",
     "recordingStarts": "tools/separation_attacks.json, tools/check_separation_attacks.py --check. Windows x64 installed rc.3, four MIT takes of one singer, 36 conditions. First 40 ms voice RMS loss 2.180 to 10.326 dB. Five corrections reduced target error, backing leakage increased by up to 0.760 dB.",
-    "next": "Compare shorter pitch-comb context near note boundaries against both leakage directions. Rapid singing, DAW and other OS untested here."
+    "attackExperiment": "tools/separation_attack_filter.py outside the SDK. Windows x64 Python 3.12.14 and installed rc.3. tools/check_separation_filter.py reproduced tools/separation_filter.json. Both leakages fell in 29/36, RMS fell in 11. 220 single-tone controls, stereo boundaries at 44100 and 48000 Hz. Original --check passed.",
+    "next": "Test independent singers and multiple simultaneous backing tones before considering SDK integration. Rapid singing and DAW untested."
   },
   "competingGuideRefinement": {
     "version": "2026.12.21-rc.2",

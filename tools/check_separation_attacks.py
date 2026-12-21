@@ -30,9 +30,8 @@ def transient(lib, signal, rate, hz):
     return ratio_db(wet, dry), 20 * math.log10(max(map(abs, wet)) / max(map(abs, dry)))
 
 
-def measure(lib, folder):
+def excerpts(folder):
     manifest = json.loads((TESTS / "other-voices.json").read_text(encoding="utf8"))
-    rows = []
     for item in manifest["takes"]:
         path = folder / item["file"]
         if hashlib.sha256(path.read_bytes()).hexdigest() != item["sourceSha256"]:
@@ -53,24 +52,30 @@ def measure(lib, folder):
                 # is not a ground-truth annotation for the start of the file.
                 requested = 110 * 2**(cents / 1200)
                 hz = estimate(mix, rate, requested)
-                result = probe(lib, signal, rate, hz, 277)
-                level, peak = transient(lib, signal, rate, hz)
-                baseline = result if hz == requested else probe(lib, signal, rate, requested, 277)
-                dry_level, dry_peak = ((level, peak) if hz == requested else
-                                       transient(lib, signal, rate, requested))
-                rows.append(dict(file=path.name, ms=ms, cents=cents,
-                                 applied_hz=round(hz, 5), attack_rms_db=round(level, 3),
-                                 attack_peak_db=round(peak, 3),
-                                 voice_into_residual_db=round(result["target_into_residual_db"], 3),
-                                 backing_into_target_db=round(result["backing_into_target_db"], 3),
-                                 target_error_db=round(result["target_error_db"], 3),
-                                 reconstruction=max(result["peak_error"], baseline["peak_error"]),
-                                 delta_rms_db=round(level - dry_level, 3),
-                                 delta_peak_db=round(peak - dry_peak, 3),
-                                 delta_target_error_db=round(result["target_error_db"] -
-                                                             baseline["target_error_db"], 3),
-                                 delta_backing_db=round(result["backing_into_target_db"] -
-                                                        baseline["backing_into_target_db"], 3)))
+                yield path.name, rate, signal, ms, cents, requested, hz
+
+
+def measure(lib, folder):
+    rows = []
+    for name, rate, signal, ms, cents, requested, hz in excerpts(folder):
+        result = probe(lib, signal, rate, hz, 277)
+        level, peak = transient(lib, signal, rate, hz)
+        baseline = result if hz == requested else probe(lib, signal, rate, requested, 277)
+        dry_level, dry_peak = ((level, peak) if hz == requested else
+                               transient(lib, signal, rate, requested))
+        rows.append(dict(file=name, ms=ms, cents=cents,
+                         applied_hz=round(hz, 5), attack_rms_db=round(level, 3),
+                         attack_peak_db=round(peak, 3),
+                         voice_into_residual_db=round(result["target_into_residual_db"], 3),
+                         backing_into_target_db=round(result["backing_into_target_db"], 3),
+                         target_error_db=round(result["target_error_db"], 3),
+                         reconstruction=max(result["peak_error"], baseline["peak_error"]),
+                         delta_rms_db=round(level - dry_level, 3),
+                         delta_peak_db=round(peak - dry_peak, 3),
+                         delta_target_error_db=round(result["target_error_db"] -
+                                                     baseline["target_error_db"], 3),
+                         delta_backing_db=round(result["backing_into_target_db"] -
+                                                baseline["backing_into_target_db"], 3)))
     return rows
 
 

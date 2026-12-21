@@ -46,3 +46,52 @@ singing, instrument stems or a DAW.
 漏れる量を測ります。冒頭40ミリ秒の声の実効値は2.180〜10.326 dB低下しました。
 補正が働いたのは200ミリ秒の5条件で、抽出誤差は0.687〜4.703 dB減り、
 伴奏の漏れは最大0.760 dB増えました。高速歌唱や楽器別分離の評価は含みません。
+
+<a id="filter"></a>
+## Short attack filter experiment / 発音直後の短い周期平均
+
+[Filter](separation_attack_filter.py) · [Replay](check_separation_filter.py) · [Measurements](separation_filter.json)
+
+~~~sh
+python tools/check_separation_filter.py install/bin/libostf_separation.dll takes --dll-dir LLVM_BIN
+~~~
+
+Use the same recordings and runtime as above. This offline Python experiment
+runs after a complete pitch-comb/1 render. It changes no installed method,
+ABI or release. The first 80 ms of each note (or the whole shorter note)
+supply a shared decision across channels. For residual samples a and delayed
+samples b, require 2Σab / Σ(a²+b²) below −0.7 at one period and −0.3 at
+three periods. Silence keeps the original. The test reuses the mixture's
+decision and pitch for each isolated source.
+
+The short filter averages three same-phase samples with weights 1:2:1.
+Between the first and second periods the forward window moves to a centered
+one. It retains the 3 ms edge fade and blends back to pitch-comb over
+30–40 ms, earlier when the note ends. Recompute the residual by subtraction.
+
+| 36 paired changes in dB / 36条件の平均変化 | Filter minus original / 試作 − 元の処理 |
+|---|---:|
+| First 40 ms RMS / 冒頭の実効値 | +0.323 |
+| First 40 ms peak / 冒頭のピーク | +2.514 |
+| Voice into residual / 残差への声の漏れ | −1.114 |
+| Backing into target / 抽出側への伴奏の漏れ | −1.922 |
+| Target error / 抽出誤差 | −1.175 |
+
+Both leakages and target error fell in 29 cases. Seven retained the original.
+RMS fell in 11 cases. At a fixed 110 Hz guide, 220 separate 200 ms cosine
+probes (111–330 Hz in 1 Hz steps, zero phase, 44.1 kHz) exposed up to
+11.562 dB more leakage with the short filter forced on. With the decision
+enabled, 30 improved and 190 were unchanged. These development fixtures
+informed the filter design. They do not establish generalization to music.
+Forced stereo renders matched separate mono notes at 44.1 and 48 kHz.
+Both outputs retained length, gaps and samples after 40 ms. Reconstruction
+error stayed within 1e-6.
+
+録音の先頭最大80ミリ秒で、残差が1周期後と3周期後にどちらも強く逆相に
+なるときだけ、冒頭40ミリ秒に短い周期平均を適用します。混合音で決めた
+音高と適用条件を、声と伴奏の単独入力でも固定して比較しました。
+29条件で両方向の漏れと抽出誤差が減り、7条件は元の出力を維持しました。
+声の実効値が下がった条件も11件あります。110 Hzを指定した単音220条件では、
+常時適用時に最大11.562 dB増えた漏れが、条件付きでは30件で減り、190件で
+変化しませんでした。設計に使った素材での測定です。SDKの既定処理は変更せず、
+別の歌手や複数の伴奏音での検証を残しています。
