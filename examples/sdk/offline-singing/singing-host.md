@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[C++17](native-singing.md) · [Host](singing_host.mjs) · [Worker](singing_bridge.py) · [Test](check_singing_host.mjs) · [Score](duet.ostf) · [Formants](continuous.py) · [Timing probe](harmonic.mjs)
+[OSTFP](singing-project.md) · [C++17](native-singing.md) · [Host](singing_host.mjs) · [Worker](singing_bridge.py) · [Test](check_singing_host.mjs) · [Score](duet.ostf) · [Formants](continuous.py) · [Timing probe](harmonic.mjs)
 
 ~~~powershell
 $python = (Get-Command python).Source
@@ -61,7 +61,7 @@ Ejemplo sin conexión para asignar funciones de confianza a las voces fuera del 
 ## Wire · example draft
 
 * `singingHost(python, routes)` accepts an executable path and iterable of [voiceId, callback]. Callback signature `(message, AbortSignal) => reply | Promise<reply>`. Handle `offline-singing/0.2` capabilities and render messages. `processEngine(executable, args)` adapts a trusted single-request JSON process. Use explicit argv, no shell. Model and voicebank versions must be represented in capabilities or engineId for invalidation. Matching metadata alone cannot prove model availability or identical sound.
-* `inspect(scoreBytes) => Promise<plan>` takes exact standalone OSTF bytes in the SDK projection subset. See `voices[].job` for units, alignments, resolvedNoteId, absolute frames, pitchCurves, body pcm, timing and unsupported event IDs. No automatic transliteration or OSTFP fallback here.
+* `inspect(scoreBytes) => Promise<plan>` takes exact standalone OSTF bytes in the SDK projection subset. See `voices[].job` for units, alignments, resolvedNoteId, absolute frames, pitchCurves, body pcm, timing and unsupported event IDs. For verified stored playback use the separate [OSTFP adapter](singing-project.md).
 * `render(scoreBytes, plan) => Promise<result>` repeats negotiation, compares the ordered request IDs via planId, and refuses stale or unsupported input before invoking synthesis. A changed callback must report changed dependencies. Reinspect after edits. Discard the complete transaction on missing route, invalid response, timeout, stale-plan or unsupported-phoneme. Worker errors expose `error.report`. A failure cannot undo a callback already executed.
 * Result and stems have `pcm` and `audio` (Buffer, mono signed 16-bit little endian, 48000 Hz). Place at [startFrame, startFrame+frameCount). Latency prefix removed once. Each tail retained. Mix uses floor(sum / number of voices) with zero fill. `readBlock(resultOrStem, startFrame, Float32Array) => number` overwrites all samples with PCM / 32768 or silence and returns intersecting frames. This reads rendered audio only.
 * Other host languages can launch `python -B -X utf8 singing_bridge.py` with SDK sources on PYTHONPATH. One transaction per process. UTF-8 JSON lines, LF, every envelope has protocol `singing-host/1`. Send `{kind:"inspect",score:base64}` or `{kind:"render",score:base64,planId}`. For each `{kind:"call",sequence,voiceId,message}` send `{kind:"reply",sequence,voiceId,message}` with engine reply. Echo the exact sequence starting at 1. Terminal kind plan, audio (base64), or error. Treat requestId as opaque. Worker input limit 64 MiB including LF per line. Example process engine timeout 30 s, transaction timeout 120 s. Use trusted bounded projects and engines. Full buffers are held in memory. No native ABI or changes to published OSTF, SDK exports or existing engine protocol.

@@ -55,7 +55,7 @@ export async function openVariants(bytes, pin) {
   return {transfer, voices, score};
 }
 
-function context(v, start, end, engineHash) {
+export function context(v, start, end, engineHash) {
   const {job, resumeIndex:index} = v;
   if (index === undefined) return job; // Original v2 packages need a whole render.
   const caps = job.capabilities;
@@ -96,12 +96,18 @@ function reproduce(python, singer, job) {
     {input:JSON.stringify(message), timeout:30000, maxBuffer:4_000_000}));
   const caps = call({protocol:job.protocol, operation:"capabilities"});
   assert.deepEqual(caps, job.capabilities);
-  const result = call(job);
+  return checkedPcm(job,call(job));
+}
+
+export function checkedPcm(job,result) {
+  const caps = job.capabilities;
   for (const key of ["protocol","requestId","pcm"]) assert.deepEqual(result[key],job[key]);
   for (const key of ["engineId","supportedIPA","timing"]) assert.deepEqual(result[key],caps[key]);
   assert.equal(result.voiceId,job.voice.id);
   assert.deepEqual(result.diagnostics,[]);
+  assert.equal(typeof result.audio,"string");
   const pcm = Buffer.from(result.audio,"base64");
+  assert.equal(pcm.toString("base64"),result.audio);
   assert.equal(pcm.length,2*(job.pcm.frameCount+caps.timing.tailFrames));
   if (job.resume) assert.deepEqual(result.checkpoints[0],job.resume);
   return pcm;
