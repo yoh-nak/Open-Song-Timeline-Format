@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 42ba6856e · [Vowel onset](../examples/sdk/offline-singing/settle-si.md#en) Windows, two assignments, 60 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 00ee66275 · [Adaptive sibilants](../examples/sdk/offline-singing/adaptive-si.md#en) Windows, two assignments, 20 gates, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 91aac023d · [Soft sibilants](../examples/sdk/offline-singing/soft-si.md#en) Windows, two assignments, 8 gates, exact full PCM, CPython 3.12.14. Listening pending.

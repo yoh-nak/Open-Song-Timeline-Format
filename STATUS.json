@@ -1,4 +1,13 @@
 {
+  "singingSettledSi": {
+    "branch": "develop",
+    "verifiedSource": "42ba6856e44049c8b9c7a498f0a292bd208a44cd",
+    "scope": "examples/sdk/offline-singing/settle_si.py, check_settle_si.py, settle-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 18 of 20 Spanish si onsets processed. At +12.5 ms peak pitch error fell from 10.54 to 5.03 cents. 5 of 60 windowed probes worsened. First 10 ms RMS change -0.477 to +0.796 dB. Resumed and full PCM identical. Adaptive regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-settle-si-example.zip SHA-256 bbbc0df862354d9d8b739b1a4795b1f2beb7090ce3131edd2ec313458681b995",
+    "next": "Assess early pitch and attack changes across input phase and intentional pitch bends."
+  },
   "singingAdaptiveSi": {
     "branch": "develop",
     "verifiedSource": "00ee662756feecdd8a11fe43250e8b31f2005a52",
