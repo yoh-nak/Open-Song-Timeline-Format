@@ -1,4 +1,13 @@
 {
+  "singingConnectedS": {
+    "branch": "develop",
+    "verifiedSource": "bb5a58051583ead9c6348ee12b1562a4b4bfc141",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --connected-s, connected_si.py, check_connected_si.py, check_connected_controls.py, check_connected_context.py, connected-s.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Ten connected vowel releases, all lead 10 ms drops reduced but five increased in duet. Six unchanged controls. 20 pitch probes max 0.02 cents. Both pitch edits resumed at 136800 with identical PCM, checkpoints and mix to full renders.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-connected-s-example.zip SHA-256 18ba4830ca51bd5bf06db212c266fd7e78430982379d0c87337020d6f9175762",
+    "next": "Investigate mixed-voice cancellation at the five connected release regressions."
+  },
   "singingPhaseSi": {
     "branch": "develop",
     "verifiedSource": "a856c0b848341abbe58515a5b16889b2086a1e01",
