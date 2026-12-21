@@ -53,6 +53,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 停止中のシークを --ping-both-seek で再現します。5秒の入力と両方のイベント列を保持し、前進時は現在位置から、巻き戻し時はディレイ、両ランプ、メーターをリセットして先頭から、移動先の直前まで出力せずに処理します。移動先を含む最大257フレームの左右波形とメーター履歴を連続再生と照合します。巻き戻しの負荷は移動先までの長さに比例します。実DAWの処理期限は未検証です。
 
+--ping-time-seek は短い反復と長い反復を切り替える停止中のシーク例です。短い間隔 L はサンプルレートを8で割って四捨五入したフレーム数、長い間隔は 2L です。両方のフィードバックを常に独立して処理し、出力だけを64フレームで直線的に混ぜます。long_mix は長い方の比率です。途中で巻き戻しても両方の履歴を先頭から復元します。任意の長さへの連続変化や実DAWでの期限は未検証です。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -101,6 +103,8 @@ Compare fixed.wav and automated.wav from --returns. Both keep Dry/Wet at 50%. Th
 In automated.wav from --both, follow the right note at 1 s. Wet falls to 0% as feedback rises to 75%. The 1.125 s return is silent but continues to decay internally. With Wet back at 100%, echoes appear on the right at 1.25 s and left at 1.375 s. Feedback then falls to zero and Wet starts moving to 25% 32 frames later. Both reach 50% at 3 s. Ramps are linear over 64 frames. Finite Wet values include both endpoints of [0, 1]. Feedback excludes 1. --ping-both checks controls and subsequent echoes on a separate test signal. Offline example without limiting.
 
 Run --ping-both-seek with transport stopped. Keep five seconds of PCM and both event lists. Advance silently from the cursor or, for a backward seek, reset the delay, both ramps and meter and replay from zero. Stop before the target. Compare up to 257 stereo frames starting there and meter history with uninterrupted playback. Backward work grows with target time. DAW deadlines are untested.
+
+--ping-time-seek switches between two fixed echo spacings with playback stopped for seeks. L is the sample rate divided by eight, rounded half up to whole frames. Keep independent feedback histories for L and 2L, including the inaudible path. Crossfade only the outputs linearly over 64 frames. long_mix is the share of 2L. Rewind rebuilds both histories from zero. Continuous delay sweeps and DAW deadlines are untested.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -151,6 +155,8 @@ En automated.wav de --both, siga la nota derecha de 1 s. Wet baja al 0 % y la re
 
 Con el transporte detenido, --ping-both-seek conserva cinco segundos de PCM y ambas listas de eventos. Avanza sin emitir audio desde el cursor. Al retroceder reinicia el retardo, ambas rampas y el medidor y procesa desde cero hasta justo antes del destino. Compara hasta 257 cuadros estéreo desde el destino y el historial del medidor con la reproducción continua. El coste al retroceder crece con la posición de destino. Sin pruebas de plazos en un DAW.
 
+--ping-time-seek cambia entre dos intervalos y realiza los saltos con la reproducción detenida. L es la frecuencia de muestreo dividida entre ocho y redondeada al entero más próximo, con empates hacia arriba. Mantiene historiales independientes para L y 2L y mezcla solo las salidas durante 64 cuadros de forma lineal. long_mix indica la proporción de 2L. Al retroceder reconstruye ambos historiales desde cero. Sin pruebas de barrido continuo ni de plazos en un DAW.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -199,6 +205,17 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 试听 --both 的 automated.wav，注意第 1 秒的右声道音符。Wet 降至 0%，反馈升至 75%。1.125 秒的回声听不见，但内部仍在衰减。Wet 恢复至 100% 后，1.25 秒从右侧、1.375 秒从左侧返回。随后反馈降至零，32 帧后 Wet 开始降至 25%。第 3 秒两者均回到 50%。线性渐变持续 64 帧。Wet 接受 [0, 1] 内有限值，反馈接受 [0, 1) 内有限值。--ping-both 另用测试信号核对参数及后续回声。仅离线示例，无输出限幅器。
 
 停止播放后运行 --ping-both-seek，保留五秒 PCM 和两组事件。前进时从当前位置静默处理，后退时重置延迟、两条渐变曲线和电平表，从零开始处理到目标帧之前。将从目标帧开始的最多 257 帧立体声及电平表历史与连续播放比较。后退的计算量随目标位置增加。未验证实际 DAW 的处理时限。
+
+--ping-time-seek 在两种固定延迟间切换，跳转时停止播放。L 为采样率除以八再四舍五入得到的帧数。持续独立处理 L 和 2L 的反馈，只将输出做 64 帧线性交叉淡化。long_mix 为 2L 的比例。后退时从头重建两条路径的历史。未测试连续扫动延迟时间或实际 DAW 的处理时限。
+
+[ping-time-seek.csv](ping-time-seek.csv) · 22 × 2 · 44.1/48 kHz · L = 5513 / 6000
+
+| 48 kHz · target | long_mix | L channel | R channel | meter end |
+|---|---:|---:|---:|---:|
+| 59999 | 0.5 | 0 | 0 | 60256 |
+| 60000 | 0.515625 | 0.181640625 | 0.2578125 | 60257 |
+| 66000 | 1 | 0 | 0 | 66257 |
+| 72000 | 1 | 0.375 | 0 | 72257 |
 
 [ping-both-seek.csv](ping-both-seek.csv) · 18 × 2 · 44.1/48 kHz
 
@@ -453,5 +470,8 @@ python -B listen.py ./host.exe both-listen --both
 ./host.exe --ping-both-seek > new-ping-both-seek.csv
 python -B check.py --ping-both-seek new-ping-both-seek.csv
 python -B check.py --ping-both-seek ping-both-seek.csv
+./host.exe --ping-time-seek > new-ping-time-seek.csv
+python -B check.py --ping-time-seek new-ping-time-seek.csv
+python -B check.py --ping-time-seek ping-time-seek.csv
 python -B test_check.py
 ```

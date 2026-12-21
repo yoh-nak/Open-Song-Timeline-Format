@@ -877,13 +877,49 @@ struct ControlLane {
     }
 };
 
+// Keep both feedback histories warm. Crossfade only their audible outputs.
+struct TimePair {
+    FeedbackDelay shortLine,longLine;
+    unsigned rate{},lag{};
+    bool change{};
+    bool prepare(unsigned hz,unsigned frames,bool enabled) {
+        rate=hz;
+        lag=frames;
+        change=enabled;
+        return shortLine.prepare(hz,lag) && (!change || longLine.prepare(hz,2*lag));
+    }
+    void reset() {
+        shortLine.reset();
+        if (change) longLine.reset();
+    }
+    float blend(unsigned frame) const {
+        auto ramp=[frame](unsigned start) {
+            return frame<start ? 0.f : std::min(64u,frame-start+1)/64.f;
+        };
+        return ramp(rate+2*lag-32)-ramp(2*rate+lag-64)+ramp(3*rate-64);
+    }
+    bool render(unsigned pos,float* audio,unsigned n,const float* wet,const float* amount) {
+        if (!change) return shortLine.process<true>(audio,n,wet,amount);
+        std::array<float,2050> other;
+        if (n>other.size()/2) return false;
+        std::copy_n(audio,2*n,other.data());
+        if (!shortLine.process<true>(audio,n,wet,amount) ||
+            !longLine.process<true>(other.data(),n,wet,amount)) return false;
+        for (unsigned i=0;i<n;++i) {
+            const float x=blend(pos+i);
+            for (unsigned j=2*i;j<2*i+2;++j) audio[j]=(1-x)*audio[j]+x*other[j];
+        }
+        return true;
+    }
+};
+
 // Stopped transport only. Retain the source and both event lists across seeks.
 void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector<float>& expected,
-                   ControlLane& balance,ControlLane& feedback) {
+                   ControlLane& balance,ControlLane& feedback,bool change) {
     const unsigned lag=(hz+4)/8, length=5*hz;
     const unsigned down=hz-64, reveal=hz+2*lag-64, drop=2*hz+lag-64, back=3*hz-64;
-    FeedbackDelay delay;
-    REQUIRE(delay.prepare(hz,lag));
+    TimePair delay;
+    REQUIRE(delay.prepare(hz,lag,change));
     LoudnessMeter meter,oracle;
     unsigned pos=0,k=0;
     auto reset=[&] {
@@ -895,7 +931,7 @@ void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector
     reset();
     auto process=[&](float* block,unsigned n) {
         std::copy_n(input.data()+2*pos,2*n,block);
-        REQUIRE(delay.process<true>(block,n,balance.render(pos,n),feedback.render(pos,n)));
+        REQUIRE(delay.render(pos,block,n,balance.render(pos,n),feedback.render(pos,n)));
         REQUIRE(std::equal(block,block+2*n,expected.data()+2*pos));
         REQUIRE(meter.push(block,n));
         pos+=n;
@@ -908,9 +944,14 @@ void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector
         while (pos<target) process(scratch,std::min(target-pos,widths[k++%7]));
         return true;
     };
-    for (unsigned target:{down,down+31,hz,hz+lag,reveal+31,hz+2*lag,hz+3*lag,
+    const unsigned sw=hz+2*lag-32;
+    const std::vector<unsigned> targets=change ? std::vector<unsigned>{
+        sw-1,sw,sw+31,sw+32,sw+63,sw+64,hz+3*lag,hz+4*lag,
+        drop-1,drop,drop+31,drop+32,drop+63,drop+64,back,back+31,back+63,3*hz,
+        sw+32,0u,257u,length-1} : std::vector<unsigned>{down,down+31,hz,hz+lag,reveal+31,hz+2*lag,hz+3*lag,
                           drop+31,drop+32,drop+48,drop+63,drop+64,back+31,3*hz,
-                          hz+2*lag,0u,257u,length-1}) {
+                          hz+2*lag,0u,257u,length-1};
+    for (unsigned target:targets) {
         const unsigned from=pos, n=std::min(257u,length-target);
         REQUIRE(!seek(length) && pos==from);
         REQUIRE(seek(target) && pos==target);
@@ -927,13 +968,14 @@ void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector
         REQUIRE(same_reading(reading,oracle.read_live().value()));
         REQUIRE(same_reading(meter.read().value(),oracle.read().value()));
         REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
+        if (change) std::printf("%.9g,",delay.blend(target));
         std::printf("%u,%u,%u,%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%u\n",hz,from,target,
                     target<from ? target : target-from,n,balance.values[0],feedback.values[0],
                     resumed[0],resumed[1],resumed[2*n-2],resumed[2*n-1],reading.frames);
     }
 }
 
-std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode,bool seek=false) {
+std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode,bool seek=false,bool change=false) {
     const unsigned lag=(hz+4)/8, length=5*hz;
     REQUIRE(input.size()==2*length);
     ControlLane balance,feedback;
@@ -957,8 +999,20 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
             expected[j]=(1.f-wet)*input[j]+wet*delayed;
         }
     }
-    FeedbackDelay delay;
-    REQUIRE(delay.prepare(hz,lag));
+    TimePair delay;
+    REQUIRE(delay.prepare(hz,lag,change));
+    if (change) {
+        std::fill(send.begin(),send.end(),0.f);
+        for (unsigned i=0;i<length;++i) {
+            const float wet=balance.reference(i), amount=feedback.reference(i), x=delay.blend(i);
+            for (unsigned ch=0;ch<2;++ch) {
+                const unsigned j=2*i+ch;
+                const float echo=i>=2*lag ? send[(j-4*lag)^1u] : 0.f;
+                send[j]=input[j]+amount*echo;
+                expected[j]=(1-x)*expected[j]+x*((1-wet)*input[j]+wet*echo);
+            }
+        }
+    }
     auto output=input;
     constexpr unsigned widths[]{1,7,64,127,257,512,1025};
     for (unsigned pass=0;pass<2;++pass) {
@@ -970,7 +1024,7 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
         for (unsigned i=0,k=0;i<length;++k) {
             const unsigned n=std::min(length-i,pass ? widths[k%7] : 64u);
             auto* block=output.data()+2*i;
-            REQUIRE(delay.process<true>(block,n,balance.render(i,n),feedback.render(i,n)));
+            REQUIRE(delay.render(i,block,n,balance.render(i,n),feedback.render(i,n)));
             REQUIRE(meter.push(block,n) && oracle.push(expected.data()+2*i,n));
             REQUIRE(same_reading(meter.read_live().value(),oracle.read_live().value()));
             i+=n;
@@ -978,7 +1032,7 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
         REQUIRE(output==expected && same_reading(meter.read().value(),oracle.read().value()));
         REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
     }
-    if (seek) seek_controls(hz,input,output,balance,feedback);
+    if (seek) seek_controls(hz,input,output,balance,feedback,change);
     if (report && mode==Automation::both) {
         for (unsigned start:{down,hz+lag,reveal,drop,drop+32,back}) {
             for (unsigned i:{start-1,start,start+31,start+32,start+63,start+64}) {
@@ -1005,13 +1059,18 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
     return output;
 }
 
-void check_both(unsigned hz,bool seek=false) {
+void check_both(unsigned hz,bool seek=false,bool change=false) {
     const unsigned lag=(hz+4)/8;
     std::vector<float> input(10*hz);
     input[2*hz]=.5f;
     for (unsigned i=2*hz-64;i<3*hz;++i) input[2*i+1]=-.25f;
-    const auto out=control_replay(hz,input,!seek,Automation::both,seek);
+    const auto out=control_replay(hz,input,!seek,Automation::both,seek,change);
     REQUIRE(out[2*hz]==.5f && out[2*(hz+lag)+1]==0.f);
+    if (change) {
+        REQUIRE(out[2*(hz+2*lag)]==.375f*31/64 && out[2*(hz+2*lag)+1]==.5f*33/64);
+        REQUIRE(out[2*(hz+3*lag)+1]==0.f && out[2*(hz+4*lag)]==.375f);
+        return;
+    }
     REQUIRE(out[2*(hz+2*lag)]==.375f && out[2*(hz+3*lag)+1]==.28125f);
     FeedbackDelay delay;
     REQUIRE(delay.prepare(hz,lag));
@@ -1297,6 +1356,12 @@ int main(int argc,char** argv) try {
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
     if (std::string_view(argv[1])=="--listen-both") { listen(true,Automation::both); return 0; }
+    if (std::string_view(argv[1])=="--ping-time-seek") {
+        std::puts("long_mix,hz,from,target,replayed,frames,wet,feedback,left,right,last_left,last_right,meter_end");
+        check_both(44100,true,true);
+        check_both(48000,true,true);
+        return 0;
+    }
     if (std::string_view(argv[1])=="--ping-both-seek") {
         std::puts("hz,from,target,replayed,frames,wet,feedback,left,right,last_left,last_right,meter_end");
         check_both(44100,true);

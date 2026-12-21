@@ -286,9 +286,10 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
-def check_ping_both(rows, seek=False):
+def check_ping_both(rows, seek=False, change=False):
     """Sum past sends with their feedback products and today's output mix."""
-    count = 18 if seek else 36
+    seek = seek or change
+    count = 22 if change else 18 if seek else 36
     if len(rows) != 2*count:
         raise ValueError("Incomplete simultaneous automation trace")
     for i, row in enumerate(rows):
@@ -299,6 +300,11 @@ def check_ping_both(rows, seek=False):
             targets = (down, down+31, hz, hz+lag, reveal+31, hz+2*lag, hz+3*lag,
                        drop+31, drop+32, drop+48, drop+63, drop+64, back+31, 3*hz,
                        hz+2*lag, 0, 257, 5*hz-1)
+            if change:
+                sw = hz+2*lag-32
+                targets = (sw-1, sw, sw+31, sw+32, sw+63, sw+64, hz+3*lag, hz+4*lag,
+                           drop-1, drop, drop+31, drop+32, drop+63, drop+64, back, back+31,
+                           back+63, 3*hz, sw+32, 0, 257, 5*hz-1)
             index = i % count
             at = targets[index]
             start = targets[index-1]+257 if index else 0
@@ -320,11 +326,11 @@ def check_ping_both(rows, seek=False):
             feedback = .5+.25*ramp(down)-.75*ramp(drop)+.5*ramp(back)
             return wet, feedback
 
-        def stereo(t):
+        def taps(t, spacing):
             wet, _ = controls(t)
             levels = [0., 0.]
             product = 1.
-            for tap, onset in enumerate(range(t, -1, -lag)):
+            for tap, onset in enumerate(range(t, -1, -spacing)):
                 weight = product*wet if tap else 1-wet
                 if onset == hz:
                     levels[tap%2] += .5*weight
@@ -334,6 +340,24 @@ def check_ping_both(rows, seek=False):
                     product *= controls(onset)[1]
             return levels
 
+        def long_mix(t):
+            if t < drop:
+                fraction = (t-(hz+2*lag)+33)/64
+            elif t < back:
+                fraction = (drop+63-t)/64
+            else:
+                fraction = (t-back+1)/64
+            return min(1., max(0., fraction))
+
+        def stereo(t):
+            short = taps(t, lag)
+            if not change:
+                return short
+            x = long_mix(t)
+            return [(1-x)*a+x*b for a, b in zip(short, taps(t, 2*lag))]
+
+        if change and float(row["long_mix"]) != long_mix(at):
+            raise ValueError(f"Wrong delay blend at row {i+1}")
         pair = ("last_left", "last_right") if seek else ("next_left", "next_right")
         keys = ("wet", "feedback", "left", "right", *pair)
         for key, value in zip(keys, (*controls(at), *stereo(at), *stereo(end-1 if seek else at+lag))):
@@ -534,6 +558,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-time-seek":
+        print(check_ping_both(read_trace(sys.argv[2]), change=True), "delay time seeks verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-both-seek":
         print(check_ping_both(read_trace(sys.argv[2]), seek=True), "combined seeks verified")
         sys.exit(0)
