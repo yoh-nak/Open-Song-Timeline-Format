@@ -1,0 +1,38 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.21-rc.4",
+  "sourceCommit": "ce461599b172542fd4755d73df601122dc9396a7",
+  "file": "source-separation-2026.12.21-rc.4-ce461599b172.zip",
+  "sha256": "f681385935a1730e68fa8e655b041db102c87947b5bba0db2fde1fae24eaaa68",
+  "byteLength": 75859,
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4",
+  "channel": "preview",
+  "status": "approval-pending",
+  "scope": "Independent source, planar C ABI v1 and dynamic module example. No dependency on the TypeScript or Python SDK packages. No change to HPSS or pitch-comb DSP.",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, CMake 4.5.1 Ninja Release. planar_host and clip_worker rc.4. Python 3.12.14 ctypes for parity.",
+  "space": {
+    "output": 136519680,
+    "temp": 136519680,
+    "estimatedBuild": 33554432,
+    "beforeStage": 112308224,
+    "beforeReplay": 109686784,
+    "estimatedStage": 248730
+  },
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.21-rc.4 --commit ce461599b172542fd4755d73df601122dc9396a7",
+    "cmake -S . -B build -DBUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build build",
+    "ctest --test-dir build --output-on-failure",
+    "cmake --install build --prefix PREFIX",
+    "cmake -S examples/installed-c -B client -DCMAKE_PREFIX_PATH=PREFIX -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build client",
+    "ctest --test-dir client -V"
+  ],
+  "checks": [
+    "Two identical ZIPs. Verified 48 entries, 47 member hashes, SOURCE.json, installed FEATURES.tsv and new localized links.",
+    "Shared and static development builds passed. Clean extracted shared library passed hpss, ostf_hpss_installed and ostf_planar_module. Host loaded module dynamically.",
+    "24017 frames at 48 kHz, mono and stereo, both methods. Cancel at 0, 4093 and total. Late NaN, overlapping outputs, short capacity and incorrect guide leave destinations unchanged.",
+    "Additional local ctypes check on clean DLL. Both outputs bit-identical to callback API with 13037 frames at 44.1 kHz, block 1133 versus 65521, mono and stereo, HPSS and two adjacent pitch spans. Unknown method rejected."
+  ],
+  "limits": "Offline only. Stages two entire outputs. No actual DAW, VST3, audio callback, instrument model, macOS or Linux verification. Native module is a test fixture."
+}
