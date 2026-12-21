@@ -1,4 +1,13 @@
 {
+  "singingConnectedMix": {
+    "branch": "develop",
+    "verifiedSource": "d936311c8dccc067ad74e1fb4e363034cb5fb1d6",
+    "scope": "examples/sdk/offline-singing/connected_mix.py, check_connected_mix.py, connected-mix.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 4 casts, 20 releases. Mean peak 10 ms drop 4.557 to 4.172 dB with 1 ms hop. Full and partial PCM identical. Rejected five invalid combinations.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-connected-mix-example.zip SHA-256 6ebb5b9766f8a3069e5f41d26a900ecdd8216d5c94a25b68ed204af0b4612350",
+    "next": "Verify connected transitions with unequal vocal timing and offbeat harmony entrances."
+  },
   "singingConnectedS": {
     "branch": "develop",
     "verifiedSource": "bb5a58051583ead9c6348ee12b1562a4b4bfc141",
