@@ -29,11 +29,15 @@ phase vs 25 ms (degrees)            1.050      0.917     146/720
 
 ## ja
 
+[連続母音](s-vowels.md#ja)
+
 [従来の強弱補正](envelope-si.md#ja)と比較する。後続周期を重ね始める相関の閾値を0.88から0.85に下げ、元の波形へ戻す時間を7から5 msに短縮。5 msの区間を2.5 msずつずらしてゲインを調整し、従来の補正で仕上げる。表の4行目は調整に使わない区間。音程の最大偏差は21.88→22.14セントに増加。両方式とも音量調整だけではサンプルの正負とゼロの位置は変わらなかった。15 ms幅の音程推定は瞬間値を示さない。
 
 スペイン語 /si/ の二声を交換し3種類の折り返しで48音を測定。部分と全体のPCMが一致。共通コードのオフライン例で、実機DAW、聴感、言語全般、リアルタイムは未評価。
 
 ## en
+
+[Vowels](s-vowels.md#en)
 
 Compare with the [previous envelope](envelope-si.md#en). Lower the cycle blend correlation threshold from 0.88 to 0.85 and shorten the fade back from 7 to 5 ms. Fit 5 ms windows every 2.5 ms before the previous gain pass. Row four uses windows outside the fit. Maximum pitch deviation increased from 21.88 to 22.14 cents. Gain alone preserved sample signs and zero positions in both modes. The 15 ms pitch window cannot resolve instantaneous pitch.
 
@@ -41,11 +45,15 @@ Compare with the [previous envelope](envelope-si.md#en). Lower the cycle blend c
 
 ## es
 
+[Vocales](s-vowels.md#es)
+
 Frente al [ajuste anterior](envelope-si.md#es), el umbral de correlación baja de 0,88 a 0,85 y el retorno dura 5 ms en vez de 7. Se ajustan ventanas de 5 ms cada 2,5 ms antes del ajuste anterior. La cuarta fila usa ventanas externas al ajuste. La desviación máxima de tono subió de 21,88 a 22,14 cents. La ganancia conservó signos y ceros en ambos modos. La ventana de 15 ms no mide el tono instantáneo.
 
 48 notas en tres giros con dos voces intercambiadas en /si/ español. El PCM parcial coincidió con el completo. Código común sin conexión. Sin evaluación auditiva, lingüística general, en DAW ni en tiempo real.
 
 ## zh
+
+[元音](s-vowels.md#zh)
 
 相比[原增益调整](envelope-si.md#zh)，周期混合相关阈值从 0.88 降至 0.85，回到原波形的过渡从 7 ms 缩至 5 ms。先每隔 2.5 ms 调节一个 5 ms 窗口，再执行原调整。第四行使用未参与调节的窗口。最大音高偏差从 21.88 增至 22.14 音分。两种模式单独调节增益时均保留了采样符号与零点位置。15 ms 窗口无法测出瞬时音高。
 

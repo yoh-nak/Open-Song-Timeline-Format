@@ -92,7 +92,12 @@ def track(job,samples,events,*,sample=cycle_sample,reinforce=False,contour=False
         note=notes[key]
         if len(curves)!=1 or event["vowelFrame"]!=note["startFrame"]:
             continue
-        if not any(p["resolvedNoteId"]==key and p["symbol"]=="i" and
+        symbol=event.get("vowelSymbol","i")
+        if symbol not in ("a","e","i","o","u"):
+            continue
+        if not any(p["resolvedNoteId"]==key and p["symbol"]==symbol and
+                   p["alphabet"]=="ipa" and p.get("namespace") is None and
+                   ("vowelSymbol" not in event or p["id"]==event["eventId"]) and
                    p["startFrame"]==note["startFrame"] and p["endFrame"]==note["endFrame"]
                    for p in job["phonemes"]):
             continue
