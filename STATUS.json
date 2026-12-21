@@ -1,4 +1,13 @@
 {
+  "singingSiRise": {
+    "branch": "develop",
+    "verifiedSource": "28b068daf3111ba0b13bb85e3ce132449734dd87",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-i-rise, check_mixed_si.py, s-i-rise.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. Spanish si after 125 ms s, maximum 4 ms RMS rise from 8.45 to 6.90 and 6.43 to 5.44 dB. Initial millisecond, PCM from 18 ms and checkpoints exact. Isolated sweep 26 of 30 lower, four equal. Three explicit curves unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-s-i-rise-example.zip SHA-256 02b9b9b2c61b0491bfd428f1d5413f8003ff014cb2f630fd20a661216e1c6148",
+    "next": "Review si-test/comparison/compare.html blind and check the following rounded vowel transition."
+  },
   "singingOpenSRelease": {
     "branch": "develop",
     "verifiedSource": "3bc65006922c2cdde5071d7a15633b30cd10241f",
