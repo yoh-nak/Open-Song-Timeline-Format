@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 79bf3e2a4 · [High vowel harmonics](../examples/sdk/offline-singing/high-s.md#en) Windows, two assignments, 16 high vowels, 288 controls, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 8fc856f5a · [High sa phase](../examples/sdk/offline-singing/peak-sa.md#en) Windows, two assignments, 4 high sa entries, 192 controls, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 44bf2c797 · [Sa register](../examples/sdk/offline-singing/register-sa.md#en) Windows, two assignments, 12 sa entries, 48 sine controls, exact full PCM, CPython 3.12.14. Listening pending.

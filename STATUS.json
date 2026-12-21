@@ -1,4 +1,13 @@
 {
+  "singingHighHarmonics": {
+    "branch": "develop",
+    "verifiedSource": "79bf3e2a47e0c3b05edc30f1d9921f9a4c31de2c",
+    "scope": "examples/sdk/offline-singing/high_s.py, peak_sa.py, check_high_s.py, high-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 MIDI 81 entries. Phase RMS 3.255 to 1.695 degrees. Mean peak deviation 4.682 to 1.397 cents, 2 worse. Max H2-H5 change 0.498 dB in nine windows. 288 harmonic controls. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-high-s-example.zip SHA-256 d8c3c56adf647bacbec327b2aa78f46207183d39da7bdfaf2204f9c59c7db5db",
+    "next": "Probe spectral changes between analysis windows and with alternate vowel lengths."
+  },
   "singingSaPeak": {
     "branch": "develop",
     "verifiedSource": "8fc856f5a383599eda3b74b9a5802667c76e8de3",
