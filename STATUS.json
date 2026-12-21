@@ -1,4 +1,13 @@
 {
+  "singingVelocityCache": {
+    "branch": "develop",
+    "verifiedSource": "fa17761b89bab5be5b43d1030cc02b444331fad9",
+    "scope": "examples/sdk/offline-singing/cache_velocity.mjs, check_cache_velocity.py, cache-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0 fixed in-memory cache. Stored and replayed overlaps reused 18402 frames per assignment. Full PCM and 33100-frame loop matched. Rejected foreign parent, conflicting samples, gaps and whole PCM mismatch.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cache-velocity-example.zip SHA-256 8703d04ce8aaee6fc1e2465f0be5aef944f6a222224cf97c89d2ed872bdd2060",
+    "next": "Validate selective reuse of unaffected frames after a velocity edit."
+  },
   "singingVelocityRanges": {
     "branch": "develop",
     "verifiedSource": "0627824e49a897280e32b60c27feb9c5d7a5155a",
