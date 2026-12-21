@@ -1,4 +1,13 @@
 {
+  "singingBriefLight": {
+    "branch": "develop",
+    "verifiedSource": "324a4da2ffbd7f8132b9b11e807680424be8d1f1",
+    "scope": "examples/sdk/offline-singing/continuous.py --brief-light, check_light_chain.py, brief-light.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Two profiles, 62.5 ms central vowel. Boundary dips narrowed by 1.36-1.41 dB. Middle third and 10800 oscillator frames exact per profile. Six resumes, partial lead and reused lower matched fresh renders. Seven duration probes and independent markers.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-brief-light-example.zip SHA-256 e9ed718fc034228261a986bc9a7406961f9cb59466995705ecdf8a90ba8e68a1",
+    "next": "Review chain-test/compare.html blind and test unequal gates across tempo changes."
+  },
   "singingLightReattack": {
     "branch": "develop",
     "verifiedSource": "0d686d47694d2da0ddb097da81387a450c74b4f4",
