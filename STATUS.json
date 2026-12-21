@@ -1,4 +1,13 @@
 {
+  "singingVowelRelease": {
+    "branch": "develop",
+    "verifiedSource": "16748da14114bc2299fc837d875c444aab0c4135",
+    "scope": "examples/sdk/offline-singing/continuous.py --cycle-release=vowel, check_vowel_release.py, vowel-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, G4 final /o/ drop 25.52 to 23.77 and 26.58 to 24.10 dB at 100 BPM. Fixed-state 6 ms drop range across 8 Extended vowels 4.79 to 2.42 dB, 5 Compact vowels 5.20 to 2.13 dB. Same oscillator trace at 100 BPM. Step curve bypass. Four external final 50 ms clips and resumed tails exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-vowel-release-example.zip SHA-256 3ed4fdff2063deb3b8fcad9084d7b971fe8944b8b3574db35f4b4112d5b69100",
+    "next": "Review vowel-test/compare.html blind and check transitions into the sustained vowel."
+  },
   "singingRegisterRelease": {
     "branch": "develop",
     "verifiedSource": "36656c413bc67272c338cd276db596e3cd126e81",
