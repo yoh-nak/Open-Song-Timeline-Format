@@ -2,6 +2,32 @@
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/source-separation/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/source-separation/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/source-separation/README.md)
 
+<a id="planar"></a>
+
+## ソフトやプラグインへの組み込み · 2026.12.21-rc.4
+
+選択したクリップをホストのワーカースレッドで [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) に渡します。タイムライン上の先頭フレーム、左右別のfloat配列（モノラルは1本）、2出力分の書き込み先を指定します。HPSSではガイドをNULLにし、pitch-combではクリップ先頭からの相対位置で音を指定します。2出力の役割は能力照会で確認できます。楽器別分離は未対応です。
+
+開始時と各ブロックの処理後に進捗が通知されます。最終ブロックを含め、コールバックが0以外を返すとキャンセルできます。呼び出し中はバッファを占有し、戻り値が0のときだけ両トラックを反映してください。2出力全体を一時保持するため、長尺では既存のブロックAPIを利用できます。旧版にはこの関数がありません。
+
+~~~c
+ostf_separation_planes_v1 pcm = {
+    {left, right}, {{harmonicL, harmonicR}, {percussiveL, percussiveR}}, frames
+};
+ostf_separation_result_v1 result;
+int status = ostf_separation_planar_v1(
+    OSTF_SEPARATION_COMPONENTS, "hpss", NULL, 0, origin, frames, 2, rate,
+    4096, &pcm, NULL, NULL, &result);
+~~~
+
+[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → outputs[role][channel]
+
+選択範囲と編集時点を記録し、入力を固定します。処理終了後に必要な役割名をコピーしてからモジュールを解放します。編集側で元音声の変更を確認し、変更があれば結果を破棄します。変更がなければ result.input_start に2トラックを一緒に配置します。サンプルは特定のDAWやプラグイン形式に依存しない動的モジュールです。
+
+入力は−1〜1の有限値、ブロックは1〜65536フレームです。各出力は入力や他の出力と重ならない領域に、入力フレーム数以上を確保します。戻り値は1が引数不正、2がメモリ不足、3がキャンセル、4が入出力エラー、5が未対応です。失敗時の accepted_frames は全長でも破棄対象です。
+
+## クリップ全体のHPSS
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/source-separation/README.md)
 
 

@@ -2,6 +2,32 @@
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/source-separation/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/source-separation/README.md) [![Español](../../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/source-separation/README.md)
 
+<a id="planar"></a>
+
+## Integración de clips sin conexión · 2026.12.21-rc.4
+
+Ejecute [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) en un hilo de trabajo. Indique el primer fotograma del clip, uno o dos planos float y dos grupos de destinos. HPSS usa una guía nula y pitch-comb usa notas relativas al clip. Consulte los dos roles. La separación por instrumentos no está disponible.
+
+El progreso se comunica al inicio y tras cada bloque. Un valor distinto de cero cancela incluso al final. Reserve los búferes hasta el retorno y publique ambas pistas solo con estado 0. La operación guarda dos salidas completas en memoria. Para sesiones largas use la API por bloques. Las versiones anteriores carecen de este símbolo.
+
+~~~c
+ostf_separation_planes_v1 pcm = {
+    {left, right}, {{harmonicL, harmonicR}, {percussiveL, percussiveR}}, frames
+};
+ostf_separation_result_v1 result;
+int status = ostf_separation_planar_v1(
+    OSTF_SEPARATION_COMPONENTS, "hpss", NULL, 0, origin, frames, 2, rate,
+    4096, &pcm, NULL, NULL, &result);
+~~~
+
+[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → outputs[role][channel]
+
+Conserve la selección y su revisión. Copie los roles antes de descargar el módulo. Si la fuente cambió, descarte el resultado. Inserte ambas pistas juntas en result.input_start. Se usa un módulo nativo sin depender de un formato de plug-in.
+
+Use planos de salida separados de al menos frames muestras, entrada finita entre −1 y 1 y bloques de 1 a 65536 fotogramas. Códigos de error 1 argumentos, 2 memoria, 3 cancelación, 4 E/S y 5 método no disponible. Descarte todo lo procesado incluso si accepted_frames alcanza el total.
+
+## HPSS del clip completo
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/source-separation/README.md)
 
 

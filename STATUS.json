@@ -1,4 +1,11 @@
 {
+  "planarSeparation": {
+    "version": "2026.12.21-rc.4",
+    "branch": "develop",
+    "scope": "sdk/source-separation/include/ostf_separation.h and src/planar.cpp. Offline planar C ABI with private staging. No TypeScript, Python or format changes.",
+    "checks": "Windows x64 LLVM-MinGW Clang 23.1.6 Release shared and static, hpss, ostf_hpss_installed and ostf_planar_module passed. Mono/stereo 24017 frames, HPSS and pitch-comb, rollback at zero, 4093 and final frame, invalid PCM, capacity and overlap.",
+    "next": "Check candidate archive and independent installed consumer. No DAW or VST3 test."
+  },
   "singingStoredHost": {
     "branch": "develop",
     "verifiedSource": "1445a93feb1c0c1a4c412b271385cca32fcdc867",

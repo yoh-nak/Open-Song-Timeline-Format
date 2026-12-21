@@ -2,6 +2,32 @@
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/source-separation/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/source-separation/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/source-separation/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](README.md)
 
+<a id="planar"></a>
+
+## 离线片段集成 · 2026.12.21-rc.4
+
+在宿主的工作线程中调用 [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h)。传入片段在时间线上的首帧、一个或两个独立的 float 声道数组和两组输出缓冲区。HPSS 的引导参数为空，pitch-comb 按相对片段起点的音符位置处理。可查询两个输出的角色。暂不支持按乐器分离。
+
+开始时和每块处理后会报告进度。回调返回非零值即可取消，包括最后一块。调用期间独占缓冲区，仅在返回 0 时写入两条音轨。此方法暂存两份完整输出，长音频可使用原有的分块接口。旧版本不含此符号。
+
+~~~c
+ostf_separation_planes_v1 pcm = {
+    {left, right}, {{harmonicL, harmonicR}, {percussiveL, percussiveR}}, frames
+};
+ostf_separation_result_v1 result;
+int status = ostf_separation_planar_v1(
+    OSTF_SEPARATION_COMPONENTS, "hpss", NULL, 0, origin, frames, 2, rate,
+    4096, &pcm, NULL, NULL, &result);
+~~~
+
+[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → outputs[role][channel]
+
+固定所选音频并记录编辑版本。复制输出角色名称后再卸载模块。若源音频已变更则丢弃结果，否则在 result.input_start 同时插入两条音轨。示例使用独立动态模块，不依赖特定插件格式。
+
+输入必须是 −1 到 1 之间的有限值，每块 1 到 65536 帧。每个输出至少容纳全部帧，缓冲区不得重叠。错误码 1 表示参数无效，2 表示内存不足，3 表示取消，4 表示输入输出错误，5 表示方法不可用。即使 accepted_frames 等于总帧数，失败时也要丢弃全部结果。
+
+## 整段音频的 HPSS
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/source-separation/README.md)
 
 

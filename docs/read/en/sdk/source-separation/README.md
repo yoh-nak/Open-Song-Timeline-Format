@@ -2,6 +2,32 @@
 
 [![English](../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/source-separation/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/source-separation/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/source-separation/README.md)
 
+<a id="planar"></a>
+
+## Offline clip integration · 2026.12.21-rc.4
+
+Run [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) on a host worker for a selected clip. Pass the clip's first timeline frame, one or two contiguous float planes and two sets of destination planes. Select HPSS with a null guide or pitch-comb with clip-relative notes. The method descriptor supplies the two roles. Instrument stems remain unavailable.
+
+The progress callback runs at zero and after each staged block. Return nonzero to cancel, including at the last block. Publish both tracks only after status 0. Keep the buffers private and valid throughout. This offline route stages both full outputs in memory. For long sessions use the existing block callbacks. Older binaries lack this symbol.
+
+~~~c
+ostf_separation_planes_v1 pcm = {
+    {left, right}, {{harmonicL, harmonicR}, {percussiveL, percussiveR}}, frames
+};
+ostf_separation_result_v1 result;
+int status = ostf_separation_planar_v1(
+    OSTF_SEPARATION_COMPONENTS, "hpss", NULL, 0, origin, frames, 2, rate,
+    4096, &pcm, NULL, NULL, &result);
+~~~
+
+[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → outputs[role][channel]
+
+Capture a stable selection and its edit revision. Keep the module loaded until the worker returns and you have copied any borrowed role strings. On the editor thread, reject stale results if the source changed. Insert both tracks together at result.input_start. The example loads a native module, with no DAW or plug-in format dependency.
+
+Use disjoint output planes with capacity ≥ frames. Provide 1–65536 frames per block and finite input in [−1, 1]. Status 1 means invalid input, 2 allocation failure, 3 cancellation, 4 I/O failure and 5 unsupported method. On failure accepted_frames counts discarded work, even when it equals the clip length.
+
+## Whole-clip HPSS
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../sdk/source-separation/README.md)
 
 

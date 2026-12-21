@@ -78,6 +78,35 @@ int ostf_separation_run_pitch_v1(const ostf_pitch_span_v1 *guide, size_t count,
                                  unsigned sample_rate_hz, size_t block_frames, void *user,
                                  ostf_hpss_read_v1 read_pcm, ostf_separation_write_v1 write_pcm,
                                  ostf_hpss_cancel_v1 cancel, ostf_separation_result_v1 *result);
+
+// Offline worker bridge for host-owned, contiguous planar float PCM.
+// Supply one input and two output planes per active channel. Output indices
+// are [role][channel] in query order. Each input has frames samples, each
+// output has at least output_capacity_frames samples. No output may overlap
+// another output or the input. Keep all buffers and descriptors stable and
+// exclusive until return. Inactive channel slots are ignored.
+typedef struct {
+    const float *input[2];
+    float *outputs[2][2];
+    size_t output_capacity_frames;
+} ostf_separation_planes_v1;
+
+// Called on the calling thread at zero and after each staged block. Nonzero
+// cancels, even at total. Do not throw or read staged output from a callback.
+typedef int (*ostf_separation_progress_v1)(void *user, uint64_t staged, uint64_t total);
+
+// HPSS requires NULL/0 guide. Pitch-comb requires a nonempty guide. The
+// caller owns the worker thread. Outputs remain untouched on any failure,
+// including late cancellation. accepted_frames counts staged frames only.
+// Requires scratch for both complete outputs. Use the callback APIs for
+// bounded-memory processing. Never call from a real-time audio callback.
+int ostf_separation_planar_v1(const char *capability, const char *method,
+                              const ostf_pitch_span_v1 *guide, size_t count,
+                              uint64_t input_start, size_t frames, unsigned channels,
+                              unsigned sample_rate_hz, size_t block_frames,
+                              const ostf_separation_planes_v1 *planes, void *user,
+                              ostf_separation_progress_v1 progress, ostf_separation_result_v1 *result);
+
 #ifdef __cplusplus
 }
 #endif

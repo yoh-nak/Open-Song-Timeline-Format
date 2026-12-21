@@ -4,7 +4,7 @@ project(OSTFSeparation LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-add_library(ostf_separation src/hpss.cpp src/separation.cpp src/pitch.cpp)
+add_library(ostf_separation src/hpss.cpp src/separation.cpp src/pitch.cpp src/planar.cpp)
 add_library(OSTFSeparation::ostf_separation ALIAS ostf_separation)
 target_include_directories(ostf_separation PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
