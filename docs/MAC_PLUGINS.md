@@ -7,7 +7,7 @@
 <a id="ja"></a>
 ## 日本語
 
-同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴案を選択トラックのNoteInstrument.vst3で鳴らし、2音のPCMと途中停止後の無音を確認しました。48 kHz、480 PPQ、120 BPM固定のオフライン試験です。実DAWとスピーカー出力は未検証です。
+同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴案を選択トラックのNoteInstrument.vst3で鳴らし、2音のPCMと途中停止後の無音を確認しました。選択範囲の途中でテンポを変え、44.1・48・96 kHzでフレームを直接指定した場合と全サンプルが一致しました。オフライン試験です。実DAWとスピーカー出力は未検証です。
 
 4つのバンドルはUniversal 2です。Apple Siliconのネイティブ実行とRosetta経由のx86_64実行で確認しました。Intel Mac実機は未検証です。
 
@@ -18,7 +18,7 @@ macOSで参照ホストがバンドルを読み込み、ゲインを変更して
 <a id="en"></a>
 ## English
 
-Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition drove NoteInstrument.vst3 on the selected track. The offline host checked two tones and silence following early stop at 48 kHz, 480 PPQ and fixed 120 BPM. No external DAW or speaker test.
+Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition drove NoteInstrument.vst3 on the selected track. The offline host checked two tones and silence following early stop at 44.1, 48 and 96 kHz. With tempo changes inside the selection, every sample matched direct frame scheduling. No external DAW or speaker test.
 
 All four Universal 2 bundles ran on Apple Silicon natively and as x86_64 under Rosetta. Physical Intel Macs remain untested.
 
@@ -27,7 +27,7 @@ The macOS reference hosts load bundles, check gain against audio, reject a stale
 <a id="es"></a>
 ## Español
 
-Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. ToolsGain envió dos notas a NoteInstrument.vst3 en la pista seleccionada. Se verificaron el PCM y el silencio tras la parada anticipada a 48 kHz, 480 PPQ y 120 BPM constantes. Prueba sin conexión, sin DAW externo ni altavoces.
+Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. ToolsGain envió dos notas a NoteInstrument.vst3 en la pista seleccionada. Se verificaron el PCM y el silencio tras la parada anticipada a 44,1, 48 y 96 kHz. Con cambios de tempo dentro de la selección, cada muestra coincidió con la programación directa por fotogramas de audio. Prueba sin conexión, sin DAW externo ni altavoces.
 
 Los cuatro paquetes Universal 2 se ejecutaron en Apple Silicon de forma nativa y como x86_64 mediante Rosetta. No se probó un Mac Intel físico.
 
@@ -36,7 +36,7 @@ Los hosts de referencia de macOS cargan los paquetes, comparan la ganancia con e
 <a id="zh"></a>
 ## 简体中文
 
-在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听提案通过所选音轨的 NoteInstrument.vst3 发声。离线验证了两个音的 PCM 和提前停止后的静音。测试固定为 48 kHz、480 PPQ 和 120 BPM，未测试外部 DAW 或扬声器。
+在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听提案通过所选音轨的 NoteInstrument.vst3 发声。离线验证了两个音的 PCM 和提前停止后的静音。在选区内更改速度后，44.1、48 和 96 kHz 的输出与直接指定采样帧的结果逐样本一致。未测试外部 DAW 或扬声器。
 
 四个 Universal 2 插件包均通过了 Apple Silicon 原生运行和 Rosetta 下的 x86_64 运行测试。尚未在 Intel Mac 实机上验证。
 
@@ -77,7 +77,7 @@ Keep each .vst3 or .clap directory intact. The test opens the bundles by path an
 
 [Measured run](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50727529954/job/156533669474) · [Host clock and routing](../examples/sdk/tool-session/instrument.py) · [VST3 processor](../sdk/cpp/tests/macos/audition.hpp) · [Acceptance](../examples/sdk/tool-session/vst3_consumer.py)
 
-The MIDI command below runs both audio tests. The host maps the selected melody track to a dedicated NoteInstrument.vst3 instance. Source Ticks [240, 720) begin at preview frame 0. At 48 kHz and 120 BPM, each of the 480 ticks per quarter note spans 50 frames. Output is planar float32 stereo. The reference sine patch sends the same signal to both channels.
+The MIDI command below includes the original 48 kHz constant-tempo tests. The host maps the selected melody track to a dedicated NoteInstrument.vst3 instance. Source Ticks [240, 720) begin at preview frame 0. At 48 kHz and 120 BPM, each of the 480 ticks per quarter note spans 50 frames. Output is planar float32 stereo. The reference sine patch sends the same signal to both channels.
 
 ```text
 Preview frame    0              12000          24000   24480
@@ -86,6 +86,30 @@ Measured Hz      | 329.630       | 493.897       | tail  | silence
 ```
 
 Frequency estimates use positive zero crossings in the interior of each gate. All 24,512 frames matched with blocks of 257 and 480 frames. A separate test disconnects at frame 4,097 of a longer preview, cancels the second attack and releases the active voice. The final 32 frames of the 512-frame release block and 90 further blocks were silent. Score bytes and Undo history stayed unchanged. The pipe is an offline test harness. It does not measure real-time latency.
+
+<a id="tempo-audition"></a>
+## Tempo changes · 2026-12-21
+
+[Measured Mac run](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50737136923/job/156563810877) · [Clock tests](../examples/sdk/tool-session/test_clock.py) · [Instrument host](../examples/sdk/tool-session/instrument.py)
+
+The preview starts at Source Tick 240 of a 480 PPQ score. The host maps each note edge with `read_core_source_frame_positions`, subtracts the exact frame position at Tick 240 and rounds once to the nearest even frame on ties. Notes ending and starting on one edge share its frame. Note Off precedes Note On. A gate shorter than one frame after rounding is rejected if both edges coincide.
+
+```text
+Source Tick    0        240      360      480      600      720
+BPM            123.5    120       60       90      120
+Preview                 | MIDI 64         | MIDI 71         |
+Time                    0                 3/8 s             2/3 s
+```
+
+| Rate | Second attack | Final Note Off | Release frames | Frames compared |
+|---|---:|---:|---:|---:|
+| 44.1 kHz | 16,538 | 29,400 | 441 | 29,873 |
+| 48 kHz | 18,000 | 32,000 | 480 | 32,512 |
+| 96 kHz | 36,000 | 64,000 | 960 | 64,992 |
+
+The 257-frame render matched the same processor driven at independently calculated boundaries with blocks of up to 512 frames. The comparison includes the release and 32 silent frames. Stopping immediately before the second attack canceled that note at all three rates. The host requires an explicit tempo map starting at Tick 0. It uses Source Ticks without repeat expansion.
+
+Use `InstrumentHost("melody", instrument_command, rate=44100)` to select a rate. The default is 48000. The native probe accepts `--audition [44100|48000|96000]`. Run the clock tests from the repository root with `PYTHONPATH=sdk/python/src python3 examples/sdk/tool-session/test_clock.py -v`.
 
 ## Native acceptance · 2026-12-21
 

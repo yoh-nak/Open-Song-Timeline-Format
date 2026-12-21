@@ -6,7 +6,7 @@
 <a id="ja"></a>
 ## 日本語
 
-同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴案を選択トラックのNoteInstrument.vst3で鳴らし、2音のPCMと途中停止後の無音を確認しました。48 kHz、480 PPQ、120 BPM固定のオフライン試験です。実DAWとスピーカー出力は未検証です。
+同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴案を選択トラックのNoteInstrument.vst3で鳴らし、2音のPCMと途中停止後の無音を確認しました。選択範囲の途中でテンポを変え、44.1・48・96 kHzでフレームを直接指定した場合と全サンプルが一致しました。オフライン試験です。実DAWとスピーカー出力は未検証です。
 
 **VST3としての発見**　ホストが検索する場所に対応OS・CPU用のバンドルを置きます。ホストがモジュールをロードし、ファクトリーから対象クラスを列挙して、IComponentを生成できることが前提です。通常のVST3一覧への表示だけでは、OSTF Toolsの対応は分かりません。
 
@@ -19,7 +19,7 @@
 <a id="en"></a>
 ## English
 
-Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition drove NoteInstrument.vst3 on the selected track. The offline host checked two tones and silence following early stop at 48 kHz, 480 PPQ and fixed 120 BPM. No external DAW or speaker test.
+Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition drove NoteInstrument.vst3 on the selected track. The offline host checked two tones and silence following early stop at 44.1, 48 and 96 kHz. With tempo changes inside the selection, every sample matched direct frame scheduling. No external DAW or speaker test.
 
 A VST3 scan needs a compatible bundle in a scanned location, successful module loading, factory enumeration and component creation. Query the live component for discovery and validate its descriptor. To run, recheck the same instance for proposal support, shared revision, operation, target and all required host features.
 
@@ -28,7 +28,7 @@ Audition requires separate start, stop and selected-track instrument output capa
 <a id="es"></a>
 ## Español
 
-Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. ToolsGain envió dos notas a NoteInstrument.vst3 en la pista seleccionada. Se verificaron el PCM y el silencio tras la parada anticipada a 48 kHz, 480 PPQ y 120 BPM constantes. Prueba sin conexión, sin DAW externo ni altavoces.
+Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. ToolsGain envió dos notas a NoteInstrument.vst3 en la pista seleccionada. Se verificaron el PCM y el silencio tras la parada anticipada a 44,1, 48 y 96 kHz. Con cambios de tempo dentro de la selección, cada muestra coincidió con la programación directa por fotogramas de audio. Prueba sin conexión, sin DAW externo ni altavoces.
 
 Para descubrir un VST3, el host debe encontrar un paquete compatible, cargar el módulo, enumerar las clases y crear el componente. Consulta la interfaz de descubrimiento y valida el descriptor de la instancia. Para ejecutar, comprueba en esa instancia la interfaz de propuestas, la revisión, la operación, el destino y las capacidades requeridas.
 
@@ -37,7 +37,7 @@ La escucha exige inicio, parada y salida al instrumento de la pista seleccionada
 <a id="zh"></a>
 ## 简体中文
 
-在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听提案通过所选音轨的 NoteInstrument.vst3 发声。离线验证了两个音的 PCM 和提前停止后的静音。测试固定为 48 kHz、480 PPQ 和 120 BPM，未测试外部 DAW 或扬声器。
+在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听提案通过所选音轨的 NoteInstrument.vst3 发声。离线验证了两个音的 PCM 和提前停止后的静音。在选区内更改速度后，44.1、48 和 96 kHz 的输出与直接指定采样帧的结果逐样本一致。未测试外部 DAW 或扬声器。
 
 VST3 宿主需要在扫描路径中找到兼容的插件包，加载模块，枚举类并创建组件。查询实际组件的发现接口并验证描述信息。执行时还需确认同一实例的提案接口、共同版本、操作、目标和宿主能力。
 
@@ -81,4 +81,4 @@ python examples/sdk/tool-session/consumer.py
 python examples/sdk/tool-session/replay.py DIRECTORY_WITH_WHEEL_AND_TGZ
 ```
 
-[Isolated replay](replay.py) checks the [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json) and copies the two installed runtime dependencies at lockfile versions. The isolated package replay uses the JS transport. The [Mac VST3 run](../../../docs/MAC_PLUGINS.md) uses the same acceptance cases through the existing proposal IID and adds a malformed-request check. Memory records instrument callbacks. SQLite exercises edit-only persistence, a competing writer, rollback and reopening. The [Mac instrument host](instrument.py) converts selection-relative ticks to frames and sends note events to a second VST3 process. The [native acceptance](vst3_consumer.py) measures stereo PCM. No DAW, hardware output or complete profile certification is claimed. Core 6.0.0 input is bounded to 262,144 bytes. Editing reserializes the JSON and excludes Clip Choices, dynamic selection, generation and extensions. Keep the original for Undo. These are optional example IDs with no SDK export, ABI or schema change.
+[Isolated replay](replay.py) checks the [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json) and copies the two installed runtime dependencies at lockfile versions. The isolated package replay uses the JS transport. The [Mac VST3 run](../../../docs/MAC_PLUGINS.md) uses the same acceptance cases through the existing proposal IID and adds a malformed-request check. Memory records instrument callbacks. SQLite exercises edit-only persistence, a competing writer, rollback and reopening. The [Mac instrument host](instrument.py) uses the [tempo map and exact selection origin](../../../docs/MAC_PLUGINS.md#tempo-audition) to convert selection-relative ticks to frames and sends note events to a second VST3 process. The [native acceptance](vst3_consumer.py) measures stereo PCM. No DAW, hardware output or complete profile certification is claimed. Core 6.0.0 input is bounded to 262,144 bytes. Editing reserializes the JSON and excludes Clip Choices, dynamic selection, generation and extensions. Keep the original for Undo. These are optional example IDs with no SDK export, ABI or schema change.

@@ -1,4 +1,13 @@
 {
+  "macTempoAudition": {
+    "branch": "develop",
+    "verifiedCommit": "3ccd14c09e3011a7cee46bc0de32dbcc80d692d9",
+    "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50737136923/job/156563810877",
+    "scope": "Tools revision 1 audition-midi-v1. examples/sdk/tool-session/instrument.py and sdk/cpp/tests/macos/audition.hpp use the existing SDK tempo map and 44.1/48/96 kHz. No SDK export or schema change.",
+    "checks": "Windows and macOS clock tests 4 each. Mac arm64 and Rosetta 15 native cases each. PCM identical to direct scheduling over 29873, 32512 and 64992 frames. Early stop at the second attack, exact score and history preserved. VST3 pair and VST3/CLAP checkpoint replay passed.",
+    "limits": "Offline reference host, Source Ticks only. No device playback, external DAW or physical Intel Mac.",
+    "next": "Exercise a selected instrument through a device playback callback. Repeat PYTHONPATH=sdk/python/src python3 examples/sdk/tool-session/vst3_consumer.py BUILD."
+  },
   "planarSeparation": {
     "version": "2026.12.21-rc.4",
     "branch": "develop",
@@ -99,7 +108,7 @@
     "scope": "Tools revision 1 example.org/audition-midi-v1. examples/sdk/tool-session/instrument.py and sdk/cpp/tests/macos/audition.hpp. No public SDK change.",
     "checks": "macOS 15 arm64 and Rosetta x86_64 each passed 14 tests. 329.630 and 493.897 Hz, identical stereo PCM at 257 and 480 frames per block. Stop at 4097 frames, 480-frame release, no later attack. Score and history unchanged.",
     "limits": "Offline reference instrument at 48 kHz, 480 PPQ, fixed 120 BPM. No DAW or device playback.",
-    "next": "Use the tempo map for selections spanning a change. Run PYTHONPATH=sdk/python/src python3 examples/sdk/tool-session/vst3_consumer.py BUILD."
+    "next": "Completed by macTempoAudition. Run PYTHONPATH=sdk/python/src python3 examples/sdk/tool-session/vst3_consumer.py BUILD."
   },
   "singingNativeHost": {
     "branch": "develop",
