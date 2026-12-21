@@ -1,4 +1,13 @@
 {
+  "singingDuetFader": {
+    "branch": "develop",
+    "verifiedSource": "045aab9d446a626f4c198390237216ea610231e1",
+    "scope": "examples/sdk/offline-singing/duet_fader.py, check_duet_fader.py, duet-fader.md. Optional reference postprocess only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, 10 notes across two casts, 20 held-out windows +1.30 to +2.38 dB lead over lower, post-calibration +/-3 dB errors below 0.002 dB, one-frame gate mismatch rejected.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-duet-fader-example.zip SHA-256 731e3b55db2d1a031f9e052dd07b4d4bf6637231b8a05029c004ddc841cbc711",
+    "next": "Compare vowel band energy and consonant audibility around overlapping entrances."
+  },
   "singingVowelLevel": {
     "branch": "develop",
     "verifiedSource": "b386520d94d19c7e28c9a41ccfb1771df81cfb36",

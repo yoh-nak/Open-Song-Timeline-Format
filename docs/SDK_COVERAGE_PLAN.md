@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 045aab9d4 · [Duet balance](../examples/sdk/offline-singing/duet-fader.md#en) Windows, two casts, ten shared gates, 20 held-out windows, CPython 3.12.14. Listening pending.
+
 2026-12-22 · b386520d9 · [Vowel level](../examples/sdk/offline-singing/duet-vowel-gain.md#en) Windows, 20 vowels, 208 pitch samples, four processed stem matches, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 4222997d5 · [Sustain preview](../examples/sdk/offline-singing/sustain-preview.md#en) Windows, two singers, 208 pitch samples, four partial matches, Node 24.19.0, CPython 3.12.14. Listening pending.
