@@ -1,0 +1,53 @@
+{
+  "unit": "source-separation",
+  "version": "2026.12.21-rc.2",
+  "sourceCommit": "16089fd2b9fa22d575475240dd7e526d7c739731",
+  "file": "source-separation-2026.12.21-rc.2-16089fd2b9fa.zip",
+  "sha256": "bfc56f527ae830827bb87c6de50a2f1e50b49ae429156deb7d4eee26c33ab8bf",
+  "byteLength": 65467,
+  "target": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2",
+  "channel": "preview",
+  "scope": "Optional --refine-harmonics in the Python standard library example, partial-consensus/2. Unchanged C ABI, default and steady-phase/3. No SDK dependencies or SDK compatibility claims.",
+  "environment": "Windows x64, LLVM-MinGW Clang 23.1.6, CMake 4.5.1 Ninja shared Release, installed C consumer ostf_hpss_example and Python 3.12.14",
+  "space": {
+    "output": 55091200,
+    "temp": 55091200,
+    "estimatedBuild": 16777216,
+    "beforeStage": 51249152,
+    "beforeReplay": 51179520,
+    "estimatedStage": 217002
+  },
+  "commands": [
+    "python tools/release_units.py source-separation 2026.12.21-rc.2 --commit 16089fd2b9fa22d575475240dd7e526d7c739731",
+    "ctest --test-dir build-client -V",
+    "python tests/check_competing.py LIBRARY --takes TAKES_DIRECTORY",
+    "python tests/check_partials.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_decay.py LIBRARY",
+    "python tests/check_nearby.py",
+    "python tests/check_refinement.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_pitch.py LIBRARY --voices WAV_DIRECTORY",
+    "python tests/check_result.py LIBRARY",
+    "python tests/check_quality.py LIBRARY"
+  ],
+  "limits": "Short or unresolved competitors can still bias the decision. Four additional recordings are takes from one singer. No continuous pitch tracking, instrument identification, DAW, listening panel, Linux, macOS or static build qualification for this candidate.",
+  "status": "verified-awaiting-owner-approval",
+  "checks": [
+    "Two identical archives. Verified 42 entries, 41 member hashes, SOURCE.json, installed FEATURES.tsv and four localized module guides.",
+    "Clean shared build and installed C host passed. HPSS 2880037 stereo frames over 44 blocks, peak error 2.98023224e-8. Guided 96017 frames over three partitions, peak error 1.49011612e-8. CLI, rollback, HPSS quality, pitch, refinement, decay and nearby reports passed.",
+    "Loaded both result.py and partials.py from the published rc.1 ZIP for the control. False changes fell from 16 to zero across 32 synthetic cases. Initial 1.75-bin guard also suppressed useful changes in three VocalSet cases. A two-bin guard reproduced all 36 VocalSet rows.",
+    "Four hash-checked takes from vocobox Human Voice Dataset, MIT. 4 reference guides unchanged. Relative to uncorrected guides, 7 of 8 detuned cases improved, one unchanged. Mean target error -7.35 to -13.85 dB. Backing leakage increased up to 0.54 dB."
+  ],
+  "waveformProbe": {
+    "recipe": "For the 16 nonzero offsets in tests/competing-rc1.json, generate target and neighbor separately as in check_competing.py. Compare 220 * 2**(roundedCents/1200) to 220 Hz via result.process on PCM16 mixtures and isolated neighbors. Arithmetic mean of ratio_db(target output minus target, target) and ratio_db(neighbor output in target, neighbor). Replayed on both installed DLLs.",
+    "meanTargetErrorDb": [
+      8.2602,
+      -4.0114
+    ],
+    "meanNeighborIntoTargetDb": [
+      -0.0996,
+      -12.0003
+    ]
+  },
+  "reclaimedBytes": 1348925,
+  "cleanup": "artifacts/partials-rc2/verified/{lib,client}: 59 files, 1348925 logical bytes to zero. Archives, sources, install and results retained. Free space after cleanup 46956544 bytes."
+}
