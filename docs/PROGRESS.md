@@ -1,4 +1,8 @@
 # 開発引き継ぎ記録
+### 2026-12-21 · develop · 2dd55a29b · 短い弾き音と母音
+
+[実測と比較手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python。52件の内部試験。弾き音52 msで母音長50〜100 msの9条件に対する主旋律の冒頭RMSの幅は2.131→0.183 dB。母音長38・52・65・100 msの各前後1フレームの幅は最大0.0011 dB未満。短い「Mira」二声の4分割、休符9931フレーム、状態とミックス一致。全体と抜粋各2組未聴。C空き0でEを使用。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_short_tap_opening.py tap-opening NEW_DIR` の試験を後続休符なしの短い連続音節に拡張する。
+
 
 ### 2026-12-21 - develop - b7508cb04 - Vocal edge study
 

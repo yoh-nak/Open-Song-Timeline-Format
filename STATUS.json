@@ -1,4 +1,12 @@
 {
+  "singingShortTapOpening": {
+    "branch": "develop",
+    "verifiedSource": "2dd55a29b99d469482f2a8d2b6c2a591c7739628",
+    "scope": "examples/sdk/offline-singing/continuous.py --short-tap-opening and check_short_tap_opening.py, optional offline-singing/0.2 example",
+    "verified": "Windows Python. 52 internal probes. Lead onset spread 2.131 to 0.183 dB across nine vowel gates. Two-voice short Mira score, 4-piece resume, silence, checkpoints, mix and pitch correlation checked.",
+    "limits": "Two full and two focus pairs unrated. No live or external DAW tests. E staging because C had zero free bytes.",
+    "next": "Probe rapid adjacent syllables without the following rest."
+  },
   "onsetAttack": {
     "branch": "develop",
     "verifiedSource": "3e8518501dff9f8d20f7aeccc7cac7d79ae83cb5",
