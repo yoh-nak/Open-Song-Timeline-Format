@@ -1,0 +1,310 @@
+{
+  "sessionSha256": "829220dfe2547aba109fb96c9ef13ea4da469831de96aade10921f0dd2b8badf",
+  "clips": 32,
+  "results": {
+    "f1": {
+      "rangeFrames": [
+        66150,
+        73878
+      ],
+      "frames": 521379,
+      "meanHz": 262.51,
+      "up": {
+        "frames": 521379,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            184,
+            163
+          ],
+          [
+            178,
+            162
+          ]
+        ],
+        "meanAbsCents": 0.0535,
+        "errorsCents": [
+          -0.0851,
+          0.0663,
+          0.0543,
+          0.0082
+        ]
+      },
+      "down": {
+        "frames": 521379,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            184,
+            163
+          ],
+          [
+            178,
+            162
+          ]
+        ],
+        "meanAbsCents": 0.3248,
+        "errorsCents": [
+          0.1106,
+          -0.6612,
+          -0.345,
+          -0.1824
+        ]
+      },
+      "ramp": {
+        "frames": 521379,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            184,
+            163
+          ],
+          [
+            178,
+            162
+          ]
+        ]
+      }
+    },
+    "f2": {
+      "rangeFrames": [
+        264600,
+        272328
+      ],
+      "frames": 527971,
+      "meanHz": 525.04,
+      "up": {
+        "frames": 527971,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            763,
+            800
+          ],
+          [
+            770,
+            816
+          ]
+        ],
+        "meanAbsCents": 0.1171,
+        "errorsCents": [
+          -0.2017,
+          -0.113,
+          -0.1192,
+          0.0343
+        ]
+      },
+      "down": {
+        "frames": 527971,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            763,
+            800
+          ],
+          [
+            724,
+            774
+          ]
+        ],
+        "meanAbsCents": 0.1637,
+        "errorsCents": [
+          0.144,
+          0.0451,
+          -0.3724,
+          -0.0935
+        ]
+      },
+      "ramp": {
+        "frames": 527971,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            763,
+            800
+          ],
+          [
+            724,
+            774
+          ]
+        ]
+      }
+    },
+    "m1": {
+      "rangeFrames": [
+        88200,
+        95928
+      ],
+      "frames": 448812,
+      "meanHz": 127.69,
+      "up": {
+        "frames": 448812,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            77,
+            68
+          ],
+          [
+            77,
+            68
+          ]
+        ],
+        "meanAbsCents": 0.2447,
+        "errorsCents": [
+          0.3189,
+          0.3391,
+          -0.1472,
+          -0.1738
+        ]
+      },
+      "down": {
+        "frames": 448812,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            77,
+            68
+          ],
+          [
+            77,
+            68
+          ]
+        ],
+        "meanAbsCents": 0.9176,
+        "errorsCents": [
+          -0.3688,
+          2.6889,
+          0.1521,
+          -0.4606
+        ]
+      },
+      "ramp": {
+        "frames": 448812,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            77,
+            68
+          ],
+          [
+            77,
+            68
+          ]
+        ]
+      }
+    },
+    "m2": {
+      "rangeFrames": [
+        44100,
+        51828
+      ],
+      "frames": 380115,
+      "meanHz": 124.52,
+      "up": {
+        "frames": 380115,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            219,
+            213
+          ],
+          [
+            219,
+            213
+          ]
+        ],
+        "meanAbsCents": 0.4302,
+        "errorsCents": [
+          1.3259,
+          0.0259,
+          -0.3085,
+          -0.0607
+        ]
+      },
+      "down": {
+        "frames": 380115,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            219,
+            213
+          ],
+          [
+            219,
+            213
+          ]
+        ],
+        "meanAbsCents": 0.2296,
+        "errorsCents": [
+          0.0864,
+          0.139,
+          0.3085,
+          0.3845
+        ]
+      },
+      "ramp": {
+        "frames": 380115,
+        "exteriorEqual": true,
+        "seamDeltaPCM16": [
+          0,
+          0
+        ],
+        "edgePeakStepsPCM16": [
+          [
+            219,
+            213
+          ],
+          [
+            219,
+            213
+          ]
+        ]
+      }
+    }
+  }
+}

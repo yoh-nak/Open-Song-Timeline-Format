@@ -78,19 +78,23 @@ def prepare(directory):
                 if group == folder:
                     for key, data in audio.items():
                         clips[task + "/" + key] = excerpt(data, start, end)
-    manifest = dict(format="pitch-audition/1", renders=bindings, tasks=TASKS,
+    return session_digest(bindings, clips, TASKS), clips
+
+
+def session_digest(bindings, clips, tasks):
+    manifest = dict(format="pitch-audition/1", renders=bindings, tasks=tasks,
                     variants=VARIANTS, ratings=RATINGS,
                     clips={k: _sha(v) for k, v in clips.items()})
     digest = _sha(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode())
-    return digest, clips
+    return digest
 
 
-def check(raw, digest):
+def check(raw, digest, tasks=TASKS):
     report = _json(raw)
     _require(isinstance(report, dict) and set(report) == {"format", "sessionSha256", "answers"}
              and report["format"] == "pitch-ratings/1" and report["sessionSha256"] == digest,
              "unbound or stale ratings")
-    expected = {row[0] + "/" + key for row in TASKS for key in VARIANTS}
+    expected = {row[0] + "/" + key for row in tasks for key in VARIANTS}
     answers = report["answers"]
     _require(isinstance(answers, dict) and set(answers) == expected and
              all(isinstance(v, str) and v in RATINGS for v in answers.values()), "invalid ratings")
@@ -99,10 +103,10 @@ def check(raw, digest):
                 review=sorted(k for k, v in answers.items() if v != "ok"))
 
 
-def page(digest, clips):
+def page(digest, clips, tasks=TASKS):
     credits = _json(_document(EXAMPLES / "pitch_listen.json"))["credits"]
     data = {key: base64.b64encode(value).decode("ascii") for key, value in clips.items()}
-    state = dict(sessionSha256=digest, tasks=TASKS, variants=VARIANTS, ratings=RATINGS, audio=data)
+    state = dict(sessionSha256=digest, tasks=tasks, variants=VARIANTS, ratings=RATINGS, audio=data)
     template = Path(__file__).with_suffix(".html").read_text("utf8")
     return template.replace("@CREDITS@", html.escape(credits)).replace(
         "@STATE@", json.dumps(state).replace("<", "\\u003c"))
