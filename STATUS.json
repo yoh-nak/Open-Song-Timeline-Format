@@ -1,4 +1,13 @@
 {
+  "singingLocalDeess": {
+    "branch": "develop",
+    "verifiedSource": "f9619290641195c1d947febf830ed034bd530bf6",
+    "scope": "examples/sdk/offline-singing/paired_mix.py --local, check_paired_s.py, check_local_deess.py, local-deess.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Four casts, shared friction design. 48 windows of 20 ms, 4-10 kHz relative to strongest stem at mix gain +1.867 to +3.351 dB before, +0.340 to +1.437 dB after. Unchanged outside overlaps. Partial and full identical. 6 kHz amplitude 108..269, largest output peak step 40 to 1.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-local-deess-example.zip SHA-256 8765e25f3ba340cab682fc00525be03017e4385d1648939a6ff3514f8f4f6a0c",
+    "next": "Run paired_mix.py --local with independent friction generators."
+  },
   "singingPairedS": {
     "branch": "develop",
     "verifiedSource": "92c16af82892795e2645aba116e0a6ae5dc1364c",

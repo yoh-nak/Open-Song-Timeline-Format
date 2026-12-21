@@ -177,3 +177,4 @@ offline-singing/0.2 connected s	Reference example	parallel_vowels.py --connected
 offline-singing/0.2 connected mix	Reference example	connected_mix.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 casts, 20 releases, 5 invalid inputs rejected	check_connected_mix.py
 offline-singing/0.2 staggered voices	Reference example	connected_mix.py --voice-ends CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 casts, 2 backing pitch resumes, rests and distinct ends	check_staggered_si.py
 offline-singing/0.2 paired s	Reference example	paired_mix.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 casts, 48 spectral windows, unchanged outside overlaps	check_paired_s.py
+offline-singing/0.2 local deess	Reference example	paired_mix.py --local CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	4 casts, 48 spectral windows, level and phase sweeps	check_local_deess.py

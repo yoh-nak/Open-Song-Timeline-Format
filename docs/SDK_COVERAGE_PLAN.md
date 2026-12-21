@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · f96192906 · [Level-dependent sibilant control](../examples/sdk/offline-singing/local-deess.md#en) Windows, 4 casts, 48 spectral windows, 6 kHz peak step 40 to 1, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 92c16af82 · [Overlapping consonants](../examples/sdk/offline-singing/paired-s.md#en) Windows, 4 casts, 48 spectral windows, 2 backing pitch resumes, CPython 3.12.14. Listening pending.
 
 2026-12-22 · eecd7a555 · [Staggered voices](../examples/sdk/offline-singing/staggered-si.md#en) Windows, 4 casts, two independent ends, 2 backing pitch resumes, CPython 3.12.14. Listening pending.
