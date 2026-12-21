@@ -1,4 +1,13 @@
 {
+  "singingLeadingAudio": {
+    "branch": "develop",
+    "verifiedSource": "14e2984420aa85b65a8c4e595184243f9e61972c",
+    "scope": "examples/sdk/offline-singing/checkpoint_excerpt.py and checkpoint_batch.py, check_leading_audio.py, leading-audio.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 40 batch and 16 single excerpts aligned at the pickup. Lead consonant precedes lower voice by 3000 frames. Delayed fixture with empty event context matched 2999 PCM frames.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-leading-audio-example.zip SHA-256 41de07a863293d1b3e72320d343803d911d119b2b330664ed71bb21ee8d0cadf",
+    "next": "Check engine rejection of empty contexts and fallback to verified audio."
+  },
   "singingBatchContext": {
     "branch": "develop",
     "verifiedSource": "534b5d03db08b1a315bd343174137b391fbec89f",

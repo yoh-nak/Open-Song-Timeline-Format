@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 14e298442 · [Leading audio](../examples/sdk/offline-singing/leading-audio.md#en) Windows CPython 3.12.14, two voices, 57 verified selections and two profiles. Listening pending.
+
 2026-12-22 · 534b5d03d · [Sharing render contexts](../examples/sdk/offline-singing/batch-context.md#en) Windows CPython 3.12.14, two voices, 54 verified selections and two profiles. Listening pending.
 
 2026-12-22 · c30b57f47 · [Batch PCM across rests](../examples/sdk/offline-singing/batch-pcm.md#en) Windows CPython 3.12.14, two voices, 28 verified selections and two profiles. Listening pending.
