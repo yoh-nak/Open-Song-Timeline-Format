@@ -1452,6 +1452,15 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysSchedulerWindows": {
+    "branch": "develop",
+    "base": "00e3bb8da7a4e67fd02754c9d552d75155855ee6",
+    "source": "instrument-dsp-v0.26.0-rc.1",
+    "unit": "examples/sdk/keys-recovery/clock_recovery.cpp --scheduler, switch_trace.cpp and scheduler.py",
+    "checks": "Windows 11 x64, 48 kHz, 6142240 stereo source frames matched across eight silent WASAPI runs. Six of 12604 480-frame refills exceeded 10 ms, two normal. MSVC builds and 44 tests passed.",
+    "limits": "StartTrace denied (5). Only render windows measured. Synthetic switch correlation, no actual CPU/wait split, audible output or DAW certification.",
+    "next": "Run switch_trace.exe with system logger access and verify the paired trace using scheduler.py traced.tsv switches.tsv."
+  },
   "keysRenderCycles": {
     "branch": "develop",
     "base": "2417669c4780e2380f8070edfe5819704c05f53c",

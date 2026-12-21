@@ -87,7 +87,7 @@ static int drain(IAudioClient* client, IAudioClock* stream, UINT64 endTicks, Pla
 enum class Refill { off, normal, delayed, startup, startupDelayed,
                     waitFirst, fillFirst, waitLate, fillLate,
                     wait480, fill480, wait960, fill960, release, releaseDelayed,
-                    handoff, handoffDelayed, cycles, cyclesDelayed };
+                    handoff, handoffDelayed, cycles, cyclesDelayed, scheduler, schedulerDelayed };
 
 static bool threadTime(UINT64& ticks) {
     FILETIME created,exited,kernel,user;
@@ -176,10 +176,14 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         UINT64 before,after;
         UINT32 padding;
     };
-    const bool renderCycles=mode==Refill::cycles || mode==Refill::cyclesDelayed;
+    const bool scheduler=mode==Refill::scheduler || mode==Refill::schedulerDelayed;
+    struct Window { LARGE_INTEGER begin,end; };
+    LARGE_INTEGER qpcRate{};
+    if (scheduler) CHECK(QueryPerformanceFrequency(&qpcRate) && qpcRate.QuadPart>0);
+    const bool renderCycles=scheduler || mode==Refill::cycles || mode==Refill::cyclesDelayed;
     const bool handoff=renderCycles || mode==Refill::handoff || mode==Refill::handoffDelayed;
     const bool control=mode==Refill::releaseDelayed || mode==Refill::handoffDelayed ||
-                       mode==Refill::cyclesDelayed;
+                       mode==Refill::cyclesDelayed || mode==Refill::schedulerDelayed;
     const bool probe=handoff || mode==Refill::release || control;
     bool blocked=false;
     const auto resume=player.position();
@@ -188,12 +192,14 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
     // A shorter packet cadence than this explicit trace limit fails before writing.
     const auto slots=std::min<std::size_t>(length-resume,65536);
     std::vector<Packet> packets(slots);
+    std::vector<Window> windows(scheduler ? slots : 0);
     std::vector<Transfer> transfers(handoff ? slots : 0);
     std::size_t used=0;
     long long waitNs=0,sleepNs=0;
     Time previous{},firstRelease{},checked{};
     auto submit=[&](UINT32 queued,UINT32 delay) {
         UINT64 c0=0,c1=0;
+        if (scheduler) CHECK(used<windows.size() && QueryPerformanceCounter(&windows[used].begin));
         if (profile || renderCycles) CHECK(QueryThreadCycleTime(GetCurrentThread(),&c0));
         const auto start=Clock::now();
         const auto at=player.position();
@@ -206,6 +212,7 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
         }
         if (handoff) transfers[used].dsp=elapsed(start,Clock::now());
         if (renderCycles) CHECK(QueryThreadCycleTime(GetCurrentThread(),&c1) && c1>=c0);
+        if (scheduler) CHECK(QueryPerformanceCounter(&windows[used].end));
         UINT32 remaining=0;
         long long renderNs=0;
         if (probe && used) {
@@ -394,6 +401,8 @@ static int continuous(T& player, const std::vector<float>& reference, IAudioClie
                      <<'\t'<<frequency<<'\t'<<t.before<<'\t'<<t.after<<'\t'<<t.padding;
         }
         if (renderCycles) std::cout<<'\t'<<p.cycles;
+        if (scheduler) std::cout<<'\t'<<GetCurrentThreadId()<<'\t'<<qpcRate.QuadPart
+                                <<'\t'<<windows[i].begin.QuadPart<<'\t'<<windows[i].end.QuadPart;
         if (profile)
             std::cout<<'\t'<<p.waitNs<<'\t'<<p.sleepNs<<'\t'<<p.gapNs<<'\t'<<p.cycles
                      <<'\t'<<(i ? 0 : runNs)<<'\t'<<(i ? 0 : cpu1-cpu0);
@@ -554,7 +563,8 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
                            IID_PPV_ARGS(&devices))==S_OK);
     CHECK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint)==S_OK);
     if (refillPeriods<0) {
-        const bool renderCycles=refillPeriods==-4;
+        const bool scheduler=refillPeriods==-6;
+        const bool renderCycles=scheduler || refillPeriods==-4;
         const bool sustained=refillPeriods==-3 || renderCycles;
         const bool handoff=refillPeriods!=-1;
         if (sustained) CHECK(extendFixture(prepared,events,reference)==0);
@@ -564,9 +574,10 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
             std::cout<<"\tdsp_ns\tget_ns\tcopy_ns\trelease_ns\tfrequency\tbefore_ticks"
                        "\tafter_ticks\tafter_padding";
         if (renderCycles) std::cout<<"\tdsp_cycles";
+        if (scheduler) std::cout<<"\ttid\tqpc_hz\tbegin_qpc\tend_qpc";
         std::cout<<'\n';
-        const auto normal=renderCycles ? Refill::cycles : handoff ? Refill::handoff : Refill::release;
-        const auto delayed=renderCycles ? Refill::cyclesDelayed :
+        const auto normal=scheduler ? Refill::scheduler : renderCycles ? Refill::cycles : handoff ? Refill::handoff : Refill::release;
+        const auto delayed=scheduler ? Refill::schedulerDelayed : renderCycles ? Refill::cyclesDelayed :
                            handoff ? Refill::handoffDelayed : Refill::releaseDelayed;
         for (int round=0;round<(sustained ? 2 : 3);++round)
             for (int q=0;q<2;++q)
@@ -643,12 +654,16 @@ static int run(bool timing, bool compare, int refillPeriods, bool profile, bool 
     return 0;
 }
 
+#ifdef KEYS_SWITCH_TRACE
+int keysMain(int argc,char** argv) {
+#else
 int main(int argc,char** argv) {
+#endif
     const bool compare=argc==2 && std::string(argv[1])=="--compare";
     const std::string option=argc==2 ? argv[1] : "";
     const bool profile=option=="--profile" || option=="--profile-wide";
     const bool observe=option=="--observe" || option=="--observe-wide";
-    const int periods=option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
+    const int periods=option=="--scheduler" ? -6 : option=="--focus" ? -5 : option=="--render-cycles" ? -4 :
                       option=="--sustained" ? -3 :
                       option=="--handoff" ? -2 : option=="--release-probe" ? -1 :
                       option=="--refill" || option=="--profile" || option=="--observe" ? 3 :

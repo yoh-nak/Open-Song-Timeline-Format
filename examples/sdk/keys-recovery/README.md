@@ -656,3 +656,43 @@ Block counts, timing and cycles cover 480-frame blocks only. Queue observations 
 **Español** · Se alternaron nueve estados durante 225 rondas. La copia y la comparación estéreo exacta se hicieron fuera de la medición. Las 2025 síntesis quedaron dentro de 10 ms. La mediana de la razón respecto a los ocho vecinos fue 1.013. Coincidieron 6137920 fotogramas de origen en ocho pruebas silenciosas. El fotograma 475120 tardó 130.1–137.4 µs. La cola se agotó en 648880 y 727600. En 742000 quedaron 480 fotogramas de control. Los tres retrasos quedaron por debajo del p99 de ciclos de su grupo. Se excluyen la transferencia y la pausa de 35 ms. No se determina el tiempo de CPU, la espera del sistema, los cortes audibles ni la compatibilidad con un DAW.
 
 **简体中文** · 轮换九个状态，共 225 轮。复制和双声道逐样本核对均在计时之外。2025 次渲染均未超过 10 毫秒。目标与周围八段周期数中位数之比的中位数为 1.013。八次静音试验共 6137920 个立体声源帧完全一致。第 475120 帧耗时 130.1–137.4 微秒。正常播放在 648880 和 727600 处队列耗尽，对照在 742000 处还剩 480 帧。三次超时的周期数均低于各组 p99。计数不包括传输和 35 毫秒对照等待。无法据此确定 CPU 执行时间、系统等待、可听中断或 DAW 兼容性。
+
+<a id="scheduler"></a>
+## Keys render windows and scheduler switches
+
+[Measured windows](scheduler.tsv) · [Optional ETW consumer](switch_trace.cpp) · [Analysis](scheduler.py) · [Tests](test_scheduler.py) · [Cycle measurements](#render-cycles)
+
+Use the preceding Windows build with the same saved state and MIDI. In a fresh build folder, copy switch_trace.cpp alongside clock_recovery.cpp and set SRC to the absolute example source directory. Use cmd.exe with MSVC x64. The second pair of commands requires permission to start a system logger. Run in a separate empty output location with the fixture files, or use a new build folder for each capture. Only analyze a successful capture.
+
+```bat
+clock_recovery.exe --scheduler > scheduler.tsv && python -B "%SRC%\scheduler.py" scheduler.tsv
+cl /nologo /EHsc /std:c++17 /W4 /O2 /DKEYS_SWITCH_TRACE clock_recovery.cpp switch_trace.cpp /Fe:switch_trace.exe
+switch_trace.exe > traced.tsv && python -B "%SRC%\scheduler.py" traced.tsv switches.tsv
+```
+
+```mermaid
+flowchart LR
+ A[QPC begin] --> B[Thread cycles and DSP elapsed]
+ B --> C[QPC end]
+ C --> D[Control pause and buffer transfer]
+ E[Same thread CSwitch out and in] --> F[Sum off-CPU ticks inside window]
+ A --> F
+ C --> F
+```
+
+Windows 11 x64 · instrument-dsp-v0.26.0-rc.1 · 48 kHz stereo · 480-frame refills only, excluding prefill. DSP elapsed time in µs, threshold strictly above 10 ms. The outer QPC window includes cycle probes. ETW was unavailable in this run.
+
+|Queue frames|Mode|Blocks|Median|p99|Max|Late|
+|---:|---|---:|---:|---:|---:|---:|
+|1440|Normal|3175|139.8|1246.8|35762.7|1|
+|2880|Normal|3145|141.6|782.8|29646.0|1|
+|1440|Blocked|3173|142.7|853.9|12627.5|1|
+|2880|Blocked|3111|135.7|1707.1|44141.5|3|
+
+**日本語**　8 回の無音再生で転送元の 6142240 ステレオフレームが 127 フレーム単位の基準と完全一致しました。通常時は曲位置 304720 で残量が 960 から 0、675280 で 2400 から 960 に低下しました。対照の 35 ms 待機と転送は計測外です。専用の ETW セッションが切り替えを受信し、描画スレッドの記録だけを保存する設計です。今回は StartTrace がエラー 5 で拒否され、実測できたのは描画区間までです。切り替えの集計は合成データで検証しました。実行割当時間には割り込みが含まれ得ます。非実行時間には実行可能なまま待った時間も含みます。可聴音切れや DAW 適合は未確認です。
+
+**English** · Eight silent runs matched 6142240 stereo source frames. At 304720 the normal queue emptied. At 675280 it retained 960 frames. Transfer and the 35 ms pause are outside timing. The optional system logger filters switches to this thread before storage. StartTrace returned access denied (5). Only synthetic switches were tested. Scheduled time can include interrupts and off-CPU time includes ready delays. Audible output and DAW support remain unverified.
+
+**Español** · Ocho pruebas silenciosas reprodujeron exactamente 6142240 fotogramas estéreo de origen. La cola normal se agotó en 304720 y conservó 960 fotogramas en 675280. Se excluyen la transferencia y la pausa de 35 ms. El registro opcional guarda solo los cambios del hilo de síntesis. StartTrace denegó el acceso (5). La correlación solo se probó con datos sintéticos. El tiempo asignado puede incluir interrupciones y el tiempo fuera de CPU incluye esperas en la cola de ejecución. No se verificaron la salida audible ni los DAW.
+
+**简体中文** · 八次静音试验中，6142240 个立体声源帧全部一致。正常播放在 304720 处队列耗尽，在 675280 处还剩 960 帧。计时不含传输和 35 毫秒暂停。可选记录器仅保存渲染线程的切换记录。StartTrace 拒绝访问（错误 5），仅用合成数据验证了关联计算。调度时间可能包含中断，未运行时间也包含就绪等待。未验证可听输出或 DAW 兼容性。

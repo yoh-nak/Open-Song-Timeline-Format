@@ -10,8 +10,10 @@ FIELDS = timing.FIELDS + ["dsp_ns", *STAGES, "frequency", "before_ticks",
                           "after_ticks", "after_padding"]
 
 
-def load(path, *, sustained=False, cycles=False):
+def load(path, *, sustained=False, cycles=False, scheduler=False):
     fields = FIELDS + ["dsp_cycles"] if cycles else FIELDS
+    if scheduler:
+        fields = FIELDS + ["dsp_cycles", "tid", "qpc_hz", "begin_qpc", "end_qpc"]
     rows = timing.load(path, fields, sustained=sustained)
     for i, p in enumerate(rows, 1):
         if any(p[k] < 0 for k in fields if k != "mode"):

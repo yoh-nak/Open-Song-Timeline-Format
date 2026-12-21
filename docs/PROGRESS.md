@@ -19487,3 +19487,7 @@ Portable DSP rc.5の例5df30934aで44.1/48 kHzのPing Pong Delayを8周再生。
 develop、instrument-dsp-v0.26.0-rc.1、Windows 11 x64、48 kHz。曲位置 475120 と前後 8 区間を各 225 回描画し、480 フレームの全試行で 10 ms 以内。無音 WASAPI 8 回では転送元 6137920 ステレオフレームが完全一致。通常試験で別の 2 区間が 82.8966 / 20.6272 ms に達し残量 0、対照の 1 区間も 37.4256 ms。いずれもスレッドのサイクル数は条件別 p99 以下。短時間の --handoff と 41 テストも通過。可聴出力、他社 DAW、OS 待ち時間の内訳は未確認。examples/sdk/keys-recovery で python -B render_cycles.py を実行して再集計できる。次はスレッド ID と高分解能カウンターをスケジューラー記録と照合する。
 
 Portable DSP rc.5の例accc1008bでPing Pong Delayの入力ゲインを折り返し前後で連続変更。44.1/48 kHzで自動変更420地点と従来128地点が一致。20件通過。
+
+### 2026-12-21 · [Keys の描画時刻とスレッド切り替え](../examples/sdk/keys-recovery/README.md#scheduler)
+
+develop、instrument-dsp-v0.26.0-rc.1。Windows 11 x64、48 kHz の無音再生 8 回で左右 6142240 フレームが一致。480 フレームの補充 12604 件で 10 ms 超は通常 2 件、対照 4 件。MSVC で両構成をビルドし 44 テスト通過。StartTrace がアクセス拒否 (5) のため実行・待機の内訳は未測定。次は計測権限のある環境で switch_trace.exe > traced.tsv を実行し、同一試行の switches.tsv と照合する。
