@@ -25,11 +25,15 @@ center |Δ pitch|   0.01–0.42 cents vs MIDI, unchanged
 
 ## ja
 
+[高音の補正](support-si.md#ja)
+
 [声部を入れ替える例](swap-si.md#ja)と同じ2通りで、スペイン語の /si/ を短く歌わせます。各フォルダーで音量を合わせた2本を比較してください。10 ms以下の /s/ は補正を見送り、12.5 msまで徐々に強めます。摩擦音は同じ子音の中から取り出し、弱い母音では重ねる量を減らします。変化は試聴用ミックスに限ります。
 
 表は声部ごとの値です。母音中央の自己相関で測った音程で、出だしの音程は未評価です。100800フレームから再合成したコーラスと全体合成が両方で一致しました。高音の弱さは残っています。共通コードを使う参照実装での測定で、聴感、各言語の明瞭度、他社製品、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[High notes](support-si.md#en)
 
 Use both [voice assignments](swap-si.md#en) with brief Spanish /si/. Compare the matched files within each folder. Skip /s/ up to 10 ms and fade in correction up to 12.5 ms. Only the monitor borrows friction from within that consonant, adding less for weak vowels.
 
@@ -37,11 +41,15 @@ The table measures individual stems. Autocorrelation estimates pitch at the vowe
 
 ## es
 
+[Agudos](support-si.md#es)
+
 Pruebe ambas [asignaciones](swap-si.md#es) con /si/ breve en español. Compare los archivos igualados de cada carpeta. Se omite la corrección hasta 10 ms de /s/ y aumenta gradualmente hasta 12,5 ms. Solo la mezcla de escucha reutiliza fricción de la misma consonante, con menor aporte en vocales débiles.
 
 La tabla mide cada voz por separado. La autocorrelación estima el tono solo en el centro de la vocal. Ambas reanudaciones en el cuadro 100800 coincidieron con la síntesis completa. Los agudos siguen débiles. Los procesos comparten código. Sin evaluar escucha, inteligibilidad por idioma, terceros, DAW ni tiempo real.
 
 ## zh
+
+[高音补偿](support-si.md#zh)
 
 使用两种[声部分配](swap-si.md#zh)合成短西班牙语 /si/。在各目录内比较音量匹配的文件。/s/ 不超过10毫秒时跳过处理，随后逐渐增强至12.5毫秒。仅在监听混音中取同一辅音内的摩擦音，元音较弱时减少叠加量。
 
