@@ -1,4 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 - c93f49f69 - [Optional C99 pitch smoothing](../tools/pitch_edge_study.md#smooth-native) - Windows x64 Node 24.22.3, 156/156 WAV hashes matched Python, four changed. External study only. Listening and real DAW checks pending.
 2026-12-21 · a890d663c · [C++ offline duet](../examples/sdk/offline-singing/hybrid-duet.md#en) Windows x64, CPython 3.12.14, 13 cases passed. Per-voice exact regeneration or verified stored playback. No SDK ABI change.
 
 2026-12-21 · c08c1ff63 · [Vocal edge smoothing](../tools/pitch_edge_study.md#smooth) · Windows x64 Python 3.12.14 external trial, 156 replays, 4 retained ends met limits and 308 unchanged. Listen for clicks and timbre changes next. No DAW, listening or SDK adoption claim.
