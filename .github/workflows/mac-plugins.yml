@@ -64,7 +64,9 @@ jobs:
       - name: Negotiate MIDI audition and take adoption on the loaded VST3 instance
         env:
           PYTHONPATH: sdk/python/src
-        run: python3 examples/sdk/tool-session/vst3_consumer.py "$RUNNER_TEMP/mac-plugins/test"
+        run: |
+          python3 examples/sdk/tool-session/test_clock.py -v
+          python3 examples/sdk/tool-session/vst3_consumer.py "$RUNNER_TEMP/mac-plugins/test"
       - name: Exercise Intel slices when translation is available
         env:
           PYTHONPATH: sdk/python/src

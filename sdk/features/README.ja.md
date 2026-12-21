@@ -98,7 +98,7 @@
 
 ✓ は参照試験あり、× はTools対象外です。保存された aax はデバイスの形式名です。[対象範囲](../../docs/DEVELOPMENT_PLAN.ja.md) · [ネイティブ試験](../../docs/SDK_COVERAGE_PLAN.md) · [ホストの検証手順](../../docs/SDK_ADOPTION.md)
 
-[Macの参照ホストでゲイン変更・逆操作・状態復元を検証。Apple SiliconとRosettaでの結果](../../docs/MAC_PLUGINS.md#ja) 48 kHzのVST3試聴で2音と途中停止後の無音を確認。オフライン参照ホストのみ。
+[Macの参照ホストでゲイン変更・逆操作・状態復元を検証。Apple SiliconとRosettaでの結果](../../docs/MAC_PLUGINS.md#ja) 48 kHzのVST3試聴で2音と途中停止後の無音を確認。オフライン参照ホストのみ。 可変テンポと3レートのPCM検証待ち。
 
 <a id="engines"></a>
 ## 6. エンジン・外部依存関係一覧

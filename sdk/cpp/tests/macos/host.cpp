@@ -70,7 +70,7 @@ bool midiSession(Vst::IComponent& component, const std::string& description) {
     return false;
 }
 
-bool probe(IPluginFactory& factory, bool instrument, bool midi, bool audition) {
+bool probe(IPluginFactory& factory, bool instrument, bool midi, int auditionRate) {
     const auto count = factory.countClasses();
     if (count != (instrument ? 1 : 2)) return false;
     int tools = 0, gains = 0;
@@ -99,8 +99,8 @@ bool probe(IPluginFactory& factory, bool instrument, bool midi, bool audition) {
                  proposal == R"({"clipId":"clip1","startTick":120})";
             std::cerr << description << '\n' << proposal << '\n';
         } else if (result == kNoInterface && stage == draft::DiscoveryStage::queryInterface) {
-            if (audition) {
-                ok = audition::run(*c);
+            if (auditionRate) {
+                ok = audition::run(*c, auditionRate);
             } else if (instrument) {
                 auto notes = parameter_probe::query<Vst::INoteExpressionController>(
                     *c, INLINE_UID_OF(Vst::INoteExpressionController));
@@ -136,8 +136,15 @@ bool probe(IPluginFactory& factory, bool instrument, bool midi, bool audition) {
 }
 
 int main(int argc, char** argv) {
-    const bool audition = argc == 3 && std::strcmp(argv[2], "--audition") == 0;
-    const bool instrument = audition || (argc == 3 && std::strcmp(argv[2], "--instrument") == 0);
+    int auditionRate = 0;
+    if ((argc == 3 || argc == 4) && std::strcmp(argv[2], "--audition") == 0) {
+        const std::string_view rate = argc == 4 ? argv[3] : "48000";
+        if (rate == "44100") auditionRate = 44100;
+        else if (rate == "48000") auditionRate = 48000;
+        else if (rate == "96000") auditionRate = 96000;
+        else return 1;
+    }
+    const bool instrument = auditionRate != 0 || (argc == 3 && std::strcmp(argv[2], "--instrument") == 0);
     const bool parameterSession = argc == 4 && std::strcmp(argv[2], "--fixture") == 0 &&
                                   std::strcmp(argv[3], "--parameter-session") == 0;
     const bool midi = argc == 3 && std::strcmp(argv[2], "--midi-session") == 0;
@@ -156,7 +163,7 @@ int main(int argc, char** argv) {
         auto get = reinterpret_cast<Factory>(CFBundleGetFunctionPointerForName(bundle, CFSTR("GetPluginFactory")));
         if (enter && leave && get && enter(bundle)) {
             if (auto factory = get()) {
-                ok = probe(*factory, instrument, midi, audition);
+                ok = probe(*factory, instrument, midi, auditionRate);
                 factory->release();
             }
             ok = leave() && ok;

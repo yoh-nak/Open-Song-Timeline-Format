@@ -54,6 +54,51 @@ class NativeAcceptance(consumer.Acceptance):
         self.tool = NativeTool(self)
         self.session = Session(self.host, self.tool)
 
+    def test_tempo_map_audio(self):
+        # Ticks 240..480 last 1/8 + 1/4 s, 480..720 last 1/6 + 1/8 s.
+        # A fractional pre-roll must not change rounding inside the selection.
+        score = json.loads(consumer.ORIGINAL)
+        score["timeline"]["tempoChanges"] = [
+            dict(at=t, bpm=b) for t, b in [(0, 123.5), (240, 120), (360, 60), (480, 90), (600, 120)]]
+        for rate, split, end in ((44100, 16538, 29400), (48000, 18000, 32000), (96000, 36000, 64000)):
+            with self.subTest(rate=rate):
+                host = InstrumentHost("melody", instrument_command, rate)
+                self.addCleanup(host.close)
+                host.scope = replace(consumer.TRACK, start=240, end=720)
+                host.now = replace(host.now, score=json.dumps(score).encode())
+                base = host.snapshot()
+                session = Session(host, self.tool)
+                self.addCleanup(session.disconnect)
+                plan = session.prepare(LISTEN, host.scope)
+                session.apply(plan)
+                self.assertEqual([e[0] for e in host.pending], [0, split, split, end])
+                audio = host.render(end + host.tail + 32, 257)
+                session.stop()
+                self.assertTrue(any(audio[end:end+host.tail]))
+                self.assertFalse(any(audio[end+host.tail:]))
+
+                # Drive the processor directly at the independent frame boundaries.
+                reference = []
+                for length, events in ((split, [(0, 1, 64, 90)]),
+                                       (end-split, [(0, 1, 64, 0), (0, 2, 71, 84)]),
+                                       (host.tail+32, [(0, 2, 71, 0)])):
+                    while length:
+                        size = min(512, length)
+                        reference.extend(host.block(size, events))
+                        length -= size
+                        events = []
+                self.assertTrue(audio == reference, "tempo-mapped PCM differs from direct frame input")
+                session.apply(plan)
+                self.assertTrue(any(host.render(split)))
+                session.stop()
+                self.assertTrue(any(host.release[:host.tail]))
+                self.assertFalse(any(host.release[host.tail:]))
+                self.assertFalse(any(host.block(512, [])))
+                self.assertEqual(host.snapshot(), base)
+                self.assertFalse(host.history)
+                print(f"{rate} Hz: direct PCM matched {len(audio)} frames, switch {split}, end {end}, "
+                      f"stop tail {host.tail}", flush=True)
+
     def test_track_audio(self):
         host = InstrumentHost("melody", instrument_command)
         self.addCleanup(host.close)

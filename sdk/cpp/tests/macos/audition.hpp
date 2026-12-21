@@ -10,8 +10,8 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 constexpr int32 maxFrames = 512;
 
-inline bool render(IAudioProcessor& processor) {
-    std::cout << "ready 48000 " << maxFrames << ' ' << processor.getTailSamples() << std::endl;
+inline bool render(IAudioProcessor& processor, int rate) {
+    std::cout << "ready " << rate << ' ' << maxFrames << ' ' << processor.getTailSamples() << std::endl;
     int32 frames, count;
     while (std::cin >> frames >> count) {
         if (!frames && !count) return true;
@@ -56,9 +56,9 @@ inline bool render(IAudioProcessor& processor) {
     return false;
 }
 
-inline bool run(IComponent& device) {
+inline bool run(IComponent& device, int rate) {
     auto processor = parameter_probe::query<IAudioProcessor>(device, INLINE_UID_OF(IAudioProcessor));
-    ProcessSetup setup{kOffline, kSample32, maxFrames, 48000};
+    ProcessSetup setup{kOffline, kSample32, maxFrames, static_cast<double>(rate)};
     SpeakerArrangement stereo = SpeakerArr::kStereo;
     if (!processor || processor->setBusArrangements(nullptr, 0, &stereo, 1) != kResultOk ||
         processor->setupProcessing(setup) != kResultOk ||
@@ -67,7 +67,7 @@ inline bool run(IComponent& device) {
         device.setActive(true) != kResultOk) return false;
     bool ok = processor->setProcessing(true) == kResultOk;
     if (ok) {
-        ok = render(*processor);
+        ok = render(*processor, rate);
         ok = processor->setProcessing(false) == kResultOk && ok;
     }
     return device.setActive(false) == kResultOk && ok;

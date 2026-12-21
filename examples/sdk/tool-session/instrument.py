@@ -1,24 +1,52 @@
 # SPDX-License-Identifier: MIT
 """Offline stereo audition for the reference host's selected melodic track."""
-import json
+from fractions import Fraction
 import struct
 import subprocess
 
 from consumer import Memory
+from ostf_sdk import read_core_source_frame_positions
+from session import LIMIT
+
+
+def scheduled_events(score, scope, notes, rate):
+    """Measure from the exact selection origin. Round each shared edge only once."""
+    edges = {scope.start}
+    gates = []
+    for key, note in enumerate(notes, 1):
+        start = scope.start + note["start"]
+        end = start + note["duration"]
+        if not scope.start <= start < end <= scope.end:
+            raise ValueError("gate outside selection")
+        edges.update((start, end))
+        gates.append((start, end, key, note["pitch"], note["velocity"]))
+    positions = read_core_source_frame_positions(score, sorted(edges), rate, LIMIT, 100000)
+    exact = {p.source_tick: Fraction(int(p.numerator), int(p.denominator)) for p in positions}
+    frames = {tick: round(position - exact[scope.start]) for tick, position in exact.items()}
+    events = []
+    for start, end, key, pitch, velocity in gates:
+        if frames[start] == frames[end]:
+            raise ValueError("note collapses at the selected sample rate")
+        events.extend([(frames[start], key, pitch, velocity), (frames[end], key, pitch, 0)])
+    return sorted(events, key=lambda e: (e[0], bool(e[3]), e[1]))
 
 
 class InstrumentHost(Memory):
-    def __init__(self, track, command):
+    def __init__(self, track, command, rate=48000):
         super().__init__()
+        if type(rate) is not int or rate not in (44100, 48000, 96000):
+            raise ValueError("unsupported audition rate")
         self.track = track
-        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.rate = rate
+        self.tail = rate // 100
+        self.process = subprocess.Popen([*command, str(rate)], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.voice = None
         self.pending = []
         self.active = {}
         self.release = []
         try:
-            if self.process.stdout.readline(128).split() != [b"ready", b"48000", b"512", b"480"]:
-                raise RuntimeError("expected the 48 kHz reference instrument with a 480-frame tail")
+            if self.process.stdout.readline(128) != f"ready {rate} 512 {self.tail}\n".encode():
+                raise RuntimeError("instrument clock, block size or release mismatch")
         except Exception:
             self.close()
             raise
@@ -32,9 +60,7 @@ class InstrumentHost(Memory):
             raise ValueError("instrument unavailable")
         if base != self.snapshot() or scope != self.selection():
             raise ValueError("stale audition")
-        score = json.loads(base.score)
-        if score["ppq"] != 480 or score["timeline"]["tempoChanges"] != [{"at": 0, "bpm": 120}]:
-            raise ValueError("reference clock requires 480 PPQ and fixed 120 BPM")
+        self.source, self.selection_at_start = base.score, scope
         self.cursor = 0
         self.release = []
         self.voice = object()
@@ -43,14 +69,7 @@ class InstrumentHost(Memory):
     def output(self, token, track, notes):
         if token is None or token is not self.voice or track != self.track or self.pending or self.cursor:
             raise ValueError("wrong instrument or voice")
-        # Relative Source Ticks. At 120 BPM, 480 PPQ and 48 kHz each tick is 50 frames.
-        events = []
-        for note_id, note in enumerate(notes, 1):
-            start = note["start"] * 50
-            end = start + note["duration"] * 50
-            events.extend([(start, note_id, note["pitch"], note["velocity"]),
-                           (end, note_id, note["pitch"], 0)])
-        self.pending = sorted(events, key=lambda e: (e[0], bool(e[3]), e[1]))
+        self.pending = scheduled_events(self.source, self.selection_at_start, notes, self.rate)
 
     def block(self, frames, events):
         if not 1 <= frames <= 512 or len(events) > 128:
@@ -91,6 +110,8 @@ class InstrumentHost(Memory):
         self.pending.clear()
         offs = [(0, key, pitch, 0) for key, pitch in self.active.items()]
         self.release = self.block(512, offs)
+        while len(self.release) < self.tail + 32:
+            self.release.extend(self.block(512, []))
         self.active.clear()
         self.voice = None
 
