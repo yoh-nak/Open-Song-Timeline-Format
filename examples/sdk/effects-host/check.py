@@ -286,10 +286,11 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
-def check_ping_both(rows, seek=False, change=False):
+def check_ping_both(rows, seek=False, change=False, reverse=False):
     """Sum past sends with their feedback products and today's output mix."""
+    change = change or reverse
     seek = seek or change
-    count = 22 if change else 18 if seek else 36
+    count = 25 if reverse else 22 if change else 18 if seek else 36
     if len(rows) != 2*count:
         raise ValueError("Incomplete simultaneous automation trace")
     for i, row in enumerate(rows):
@@ -305,6 +306,10 @@ def check_ping_both(rows, seek=False, change=False):
                 targets = (sw-1, sw, sw+31, sw+32, sw+63, sw+64, hz+3*lag, hz+4*lag,
                            drop-1, drop, drop+31, drop+32, drop+63, drop+64, back, back+31,
                            back+63, 3*hz, sw+32, 0, 257, 5*hz-1)
+                if reverse:
+                    targets = (sw-1, sw, sw+31, sw+32, sw+33, sw+47, sw+48, sw+49, sw+110,
+                               sw+111, sw+112, hz+4*lag, drop-1, drop, drop+15, drop+16,
+                               drop+17, drop+78, drop+79, drop+80, sw+32, drop+16, 0, 257, 5*hz-1)
             index = i % count
             at = targets[index]
             start = targets[index-1]+257 if index else 0
@@ -341,6 +346,13 @@ def check_ping_both(rows, seek=False, change=False):
             return levels
 
         def long_mix(t):
+            if reverse:
+                # Closed-form slopes from the last reached weights, independent of SDK events.
+                def steps(start, limit):
+                    return min(limit, max(0, t-start+1))
+                return (steps(sw, 32)/64 - steps(sw+32, 16)/128
+                        + 5*steps(sw+48, 64)/512 - steps(drop, 16)/64
+                        + steps(drop+16, 64)/256)
             if t < drop:
                 fraction = (t-(hz+2*lag)+33)/64
             elif t < back:
@@ -558,6 +570,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-time-reverse":
+        print(check_ping_both(read_trace(sys.argv[2]), reverse=True), "reversed crossfade seeks verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-time-seek":
         print(check_ping_both(read_trace(sys.argv[2]), change=True), "delay time seeks verified")
         sys.exit(0)

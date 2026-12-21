@@ -842,28 +842,30 @@ void listen_loop(bool automate,bool redirect=false) {
 
 enum class Automation { fixed, mix, feedback, both };
 
-// Independent control lanes. The demo schedules use non-overlapping linear
-// ramps within a lane. Events in the other lane may coincide or overlap.
+// A new event takes over from the last sample of the interrupted ramp.
 struct ControlLane {
     GainSmoother gain;
     std::vector<GainRampEvent> events;
     std::array<float,1025> values{};
+    float initial=.5f;
 
     float reference(unsigned frame) const {
-        float value=.5f;
-        for (auto e:events) {
+        float value=initial;
+        for (size_t i=0;i<events.size();++i) {
+            const auto& e=events[i];
             if (frame<e.frame_offset) break;
-            const auto steps=frame-e.frame_offset+1;
-            if (steps<e.ramp_frames)
-                return value+(e.linear_gain-value)*float(steps)/float(e.ramp_frames);
-            value=e.linear_gain;
+            auto steps=frame-e.frame_offset+1;
+            if (i+1<events.size())
+                steps=std::min(steps,events[i+1].frame_offset-e.frame_offset);
+            if (steps>=e.ramp_frames) value=e.linear_gain;
+            else value+=(e.linear_gain-value)*float(steps)/float(e.ramp_frames);
         }
         return value;
     }
     const float* render(unsigned first,unsigned n) {
         if (events.empty()) return nullptr;
-        GainRampEvent local[4]{};
-        REQUIRE(events.size()<=4 && n<=values.size());
+        GainRampEvent local[5]{};
+        REQUIRE(events.size()<=5 && n<=values.size());
         unsigned count=0;
         for (auto event:events) {
             if (event.frame_offset<first || event.frame_offset>=first+n) continue;
@@ -878,35 +880,39 @@ struct ControlLane {
 };
 
 // Keep both feedback histories warm. Crossfade only their audible outputs.
+enum class TimeMode { fixed, switchTime, reverseFade };
+
 struct TimePair {
     FeedbackDelay shortLine,longLine;
-    unsigned rate{},lag{};
-    bool change{};
-    bool prepare(unsigned hz,unsigned frames,bool enabled) {
-        rate=hz;
-        lag=frames;
-        change=enabled;
-        return shortLine.prepare(hz,lag) && (!change || longLine.prepare(hz,2*lag));
+    ControlLane mix;
+    bool prepare(unsigned hz,unsigned lag,TimeMode mode) {
+        const unsigned sw=hz+2*lag-32, drop=2*hz+lag-64;
+        mix.initial=0.f;
+        mix.events.clear();
+        if (mode==TimeMode::switchTime)
+            mix.events={{sw,1.f,64},{drop,0.f,64},{3*hz-64,1.f,64}};
+        if (mode==TimeMode::reverseFade)
+            mix.events={{sw,1.f,64},{sw+32,0.f,64},{sw+48,1.f,64},
+                        {drop,0.f,64},{drop+16,1.f,64}};
+        return shortLine.prepare(hz,lag) && (mix.events.empty() || longLine.prepare(hz,2*lag));
     }
     void reset() {
         shortLine.reset();
-        if (change) longLine.reset();
-    }
-    float blend(unsigned frame) const {
-        auto ramp=[frame](unsigned start) {
-            return frame<start ? 0.f : std::min(64u,frame-start+1)/64.f;
-        };
-        return ramp(rate+2*lag-32)-ramp(2*rate+lag-64)+ramp(3*rate-64);
+        if (!mix.events.empty()) {
+            longLine.reset();
+            REQUIRE(mix.gain.reset(mix.initial));
+        }
     }
     bool render(unsigned pos,float* audio,unsigned n,const float* wet,const float* amount) {
-        if (!change) return shortLine.process<true>(audio,n,wet,amount);
+        if (mix.events.empty()) return shortLine.process<true>(audio,n,wet,amount);
         std::array<float,2050> other;
         if (n>other.size()/2) return false;
+        const auto* weights=mix.render(pos,n);
         std::copy_n(audio,2*n,other.data());
         if (!shortLine.process<true>(audio,n,wet,amount) ||
             !longLine.process<true>(other.data(),n,wet,amount)) return false;
         for (unsigned i=0;i<n;++i) {
-            const float x=blend(pos+i);
+            const float x=weights[i];
             for (unsigned j=2*i;j<2*i+2;++j) audio[j]=(1-x)*audio[j]+x*other[j];
         }
         return true;
@@ -915,7 +921,7 @@ struct TimePair {
 
 // Stopped transport only. Retain the source and both event lists across seeks.
 void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector<float>& expected,
-                   ControlLane& balance,ControlLane& feedback,bool change) {
+                   ControlLane& balance,ControlLane& feedback,TimeMode change) {
     const unsigned lag=(hz+4)/8, length=5*hz;
     const unsigned down=hz-64, reveal=hz+2*lag-64, drop=2*hz+lag-64, back=3*hz-64;
     TimePair delay;
@@ -945,7 +951,10 @@ void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector
         return true;
     };
     const unsigned sw=hz+2*lag-32;
-    const std::vector<unsigned> targets=change ? std::vector<unsigned>{
+    const std::vector<unsigned> targets=change==TimeMode::reverseFade ? std::vector<unsigned>{
+        sw-1,sw,sw+31,sw+32,sw+33,sw+47,sw+48,sw+49,sw+110,sw+111,sw+112,
+        hz+4*lag,drop-1,drop,drop+15,drop+16,drop+17,drop+78,drop+79,drop+80,
+        sw+32,drop+16,0u,257u,length-1} : change==TimeMode::switchTime ? std::vector<unsigned>{
         sw-1,sw,sw+31,sw+32,sw+63,sw+64,hz+3*lag,hz+4*lag,
         drop-1,drop,drop+31,drop+32,drop+63,drop+64,back,back+31,back+63,3*hz,
         sw+32,0u,257u,length-1} : std::vector<unsigned>{down,down+31,hz,hz+lag,reveal+31,hz+2*lag,hz+3*lag,
@@ -968,14 +977,14 @@ void seek_controls(unsigned hz,const std::vector<float>& input,const std::vector
         REQUIRE(same_reading(reading,oracle.read_live().value()));
         REQUIRE(same_reading(meter.read().value(),oracle.read().value()));
         REQUIRE(meter.read_range().range_lu==oracle.read_range().range_lu);
-        if (change) std::printf("%.9g,",delay.blend(target));
+        if (change!=TimeMode::fixed) std::printf("%.9g,",delay.mix.values[0]);
         std::printf("%u,%u,%u,%u,%u,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%u\n",hz,from,target,
                     target<from ? target : target-from,n,balance.values[0],feedback.values[0],
                     resumed[0],resumed[1],resumed[2*n-2],resumed[2*n-1],reading.frames);
     }
 }
 
-std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode,bool seek=false,bool change=false) {
+std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bool report,Automation mode,bool seek=false,TimeMode change=TimeMode::fixed) {
     const unsigned lag=(hz+4)/8, length=5*hz;
     REQUIRE(input.size()==2*length);
     ControlLane balance,feedback;
@@ -1001,10 +1010,10 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
     }
     TimePair delay;
     REQUIRE(delay.prepare(hz,lag,change));
-    if (change) {
+    if (change!=TimeMode::fixed) {
         std::fill(send.begin(),send.end(),0.f);
         for (unsigned i=0;i<length;++i) {
-            const float wet=balance.reference(i), amount=feedback.reference(i), x=delay.blend(i);
+            const float wet=balance.reference(i), amount=feedback.reference(i), x=delay.mix.reference(i);
             for (unsigned ch=0;ch<2;++ch) {
                 const unsigned j=2*i+ch;
                 const float echo=i>=2*lag ? send[(j-4*lag)^1u] : 0.f;
@@ -1059,14 +1068,19 @@ std::vector<float> control_replay(unsigned hz,const std::vector<float>& input,bo
     return output;
 }
 
-void check_both(unsigned hz,bool seek=false,bool change=false) {
+void check_both(unsigned hz,bool seek=false,TimeMode change=TimeMode::fixed) {
     const unsigned lag=(hz+4)/8;
     std::vector<float> input(10*hz);
     input[2*hz]=.5f;
     for (unsigned i=2*hz-64;i<3*hz;++i) input[2*i+1]=-.25f;
     const auto out=control_replay(hz,input,!seek,Automation::both,seek,change);
     REQUIRE(out[2*hz]==.5f && out[2*(hz+lag)+1]==0.f);
-    if (change) {
+    if (change==TimeMode::reverseFade) {
+        REQUIRE(out[2*(hz+2*lag)]==.375f*65/128 && out[2*(hz+2*lag)+1]==.5f*63/128);
+        REQUIRE(out[2*(hz+4*lag)]==.375f);
+        return;
+    }
+    if (change!=TimeMode::fixed) {
         REQUIRE(out[2*(hz+2*lag)]==.375f*31/64 && out[2*(hz+2*lag)+1]==.5f*33/64);
         REQUIRE(out[2*(hz+3*lag)+1]==0.f && out[2*(hz+4*lag)]==.375f);
         return;
@@ -1356,10 +1370,12 @@ int main(int argc,char** argv) try {
     if (std::string_view(argv[1])=="--stages") { stages(false); return 0; }
     if (std::string_view(argv[1])=="--meter-cost") { stages(true); return 0; }
     if (std::string_view(argv[1])=="--listen-both") { listen(true,Automation::both); return 0; }
-    if (std::string_view(argv[1])=="--ping-time-seek") {
+    const auto option=std::string_view(argv[1]);
+    if (option=="--ping-time-seek" || option=="--ping-time-reverse") {
+        const auto mode=option=="--ping-time-seek" ? TimeMode::switchTime : TimeMode::reverseFade;
         std::puts("long_mix,hz,from,target,replayed,frames,wet,feedback,left,right,last_left,last_right,meter_end");
-        check_both(44100,true,true);
-        check_both(48000,true,true);
+        check_both(44100,true,mode);
+        check_both(48000,true,mode);
         return 0;
     }
     if (std::string_view(argv[1])=="--ping-both-seek") {

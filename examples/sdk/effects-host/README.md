@@ -55,6 +55,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 --ping-time-seek は短い反復と長い反復を切り替える停止中のシーク例です。短い間隔 L はサンプルレートを8で割って四捨五入したフレーム数、長い間隔は 2L です。両方のフィードバックを常に独立して処理し、出力だけを64フレームで直線的に混ぜます。long_mix は長い方の比率です。途中で巻き戻しても両方の履歴を先頭から復元します。任意の長さへの連続変化や実DAWでの期限は未検証です。
 
+--ping-time-reverse はエコーの間隔を切り替える途中で操作を戻す例です。長い方へ32フレーム進め、短い方へ16フレーム戻し、再び長い方へ切り替えます。GainSmoother は直前の混合比から新しい目標へ64フレームで進み、イベントのフレームで最初の1ステップを適用します。両方の反復音を保持し、停止中のシークで履歴を再構築します。音声の逆再生は行いません。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -105,6 +107,8 @@ In automated.wav from --both, follow the right note at 1 s. Wet falls to 0% as f
 Run --ping-both-seek with transport stopped. Keep five seconds of PCM and both event lists. Advance silently from the cursor or, for a backward seek, reset the delay, both ramps and meter and replay from zero. Stop before the target. Compare up to 257 stereo frames starting there and meter history with uninterrupted playback. Backward work grows with target time. DAW deadlines are untested.
 
 --ping-time-seek switches between two fixed echo spacings with playback stopped for seeks. L is the sample rate divided by eight, rounded half up to whole frames. Keep independent feedback histories for L and 2L, including the inaudible path. Crossfade only the outputs linearly over 64 frames. long_mix is the share of 2L. Rewind rebuilds both histories from zero. Continuous delay sweeps and DAW deadlines are untested.
+
+--ping-time-reverse changes direction mid-fade. Move toward the longer echo for 32 frames, toward the shorter one for 16, then back toward the longer one. GainSmoother starts each 64-frame ramp from the previous sample’s mix and takes its first step on the event frame. Both echoes keep running. Stopped seeks rebuild their histories. Audio plays forward throughout.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -157,6 +161,8 @@ Con el transporte detenido, --ping-both-seek conserva cinco segundos de PCM y am
 
 --ping-time-seek cambia entre dos intervalos y realiza los saltos con la reproducción detenida. L es la frecuencia de muestreo dividida entre ocho y redondeada al entero más próximo, con empates hacia arriba. Mantiene historiales independientes para L y 2L y mezcla solo las salidas durante 64 cuadros de forma lineal. long_mix indica la proporción de 2L. Al retroceder reconstruye ambos historiales desde cero. Sin pruebas de barrido continuo ni de plazos en un DAW.
 
+--ping-time-reverse cambia de dirección durante la transición. Avanza hacia el eco largo durante 32 cuadros, vuelve hacia el corto durante 16 y retoma el largo. GainSmoother inicia cada rampa de 64 cuadros desde la mezcla anterior y aplica el primer paso en el cuadro del evento. Conserva ambos ecos y reconstruye su historial al saltar con la reproducción detenida. El audio siempre se reproduce hacia delante.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -207,6 +213,17 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 停止播放后运行 --ping-both-seek，保留五秒 PCM 和两组事件。前进时从当前位置静默处理，后退时重置延迟、两条渐变曲线和电平表，从零开始处理到目标帧之前。将从目标帧开始的最多 257 帧立体声及电平表历史与连续播放比较。后退的计算量随目标位置增加。未验证实际 DAW 的处理时限。
 
 --ping-time-seek 在两种固定延迟间切换，跳转时停止播放。L 为采样率除以八再四舍五入得到的帧数。持续独立处理 L 和 2L 的反馈，只将输出做 64 帧线性交叉淡化。long_mix 为 2L 的比例。后退时从头重建两条路径的历史。未测试连续扫动延迟时间或实际 DAW 的处理时限。
+
+--ping-time-reverse 在交叉淡化途中改变方向。先向长延迟过渡 32 帧，再向短延迟返回 16 帧，然后再次转向长延迟。GainSmoother 从上一帧的混合比例开始新的 64 帧渐变，在事件帧应用第一步。两条路径持续运行，停止播放后跳转时重建历史。音频始终正向播放。
+
+[ping-time-reverse.csv](ping-time-reverse.csv) · 25 × 2 · 44.1/48 kHz
+
+| 48 kHz · target | long_mix | L channel | R channel | meter end |
+|---|---:|---:|---:|---:|
+| 59999 | 0.5 | 0 | 0 | 60256 |
+| 60000 | 0.4921875 | 0.190429688 | 0.24609375 | 60257 |
+| 60015 | 0.375 | 0 | 0 | 60272 |
+| 60016 | 0.384765625 | 0 | 0 | 60273 |
 
 [ping-time-seek.csv](ping-time-seek.csv) · 22 × 2 · 44.1/48 kHz · L = 5513 / 6000
 
@@ -473,5 +490,8 @@ python -B check.py --ping-both-seek ping-both-seek.csv
 ./host.exe --ping-time-seek > new-ping-time-seek.csv
 python -B check.py --ping-time-seek new-ping-time-seek.csv
 python -B check.py --ping-time-seek ping-time-seek.csv
+./host.exe --ping-time-reverse > new-ping-time-reverse.csv
+python -B check.py --ping-time-reverse new-ping-time-reverse.csv
+python -B check.py --ping-time-reverse ping-time-reverse.csv
 python -B test_check.py
 ```
