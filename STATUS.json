@@ -1,4 +1,13 @@
 {
+  "singingQuickLight": {
+    "branch": "develop",
+    "verifiedSource": "efcecbe14a867e73837ccfc23ec5a2e6e0b768f9",
+    "scope": "examples/sdk/offline-singing/continuous.py --quick-light, check_quick_light.py, quick-light.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Peak oscillator step 700 to 0.647 cents at 100 BPM. Extended second dip 8.16 dB. Twelve resumes exact, both voices rendered again after tempo edit and matched fresh stems and mix. Frame limits 1919/1920 and 2399/2400, v1 rejected shorter state.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-quick-light-example.zip SHA-256 9d7462cd37bc8ac11017901cb3466e3c513e0a7a740021e606126e32795f14c2",
+    "next": "Review quick-test/compare.html blind and inspect short outgoing vowel dips."
+  },
   "singingBriefLight": {
     "branch": "develop",
     "verifiedSource": "324a4da2ffbd7f8132b9b11e807680424be8d1f1",

@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · efcecbe14 · [Tempo changes inside short vowels](../examples/sdk/offline-singing/quick-light.md#en) Windows CPython 3.12.14, two voices, 12 resumes and two profiles. Listening pending.
+
 2026-12-22 · 324a4da2f · [Short consecutive reattacks](../examples/sdk/offline-singing/brief-light.md#en) Windows CPython 3.12.14, two voices, six resumes and two profiles. Listening pending.
 
 2026-12-22 · 0d686d476 · [Light syllable reattack](../examples/sdk/offline-singing/light-reattack.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
