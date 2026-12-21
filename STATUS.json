@@ -1,4 +1,13 @@
 {
+  "singingSweepFall": {
+    "branch": "develop",
+    "verifiedSource": "fdd59c0f3b785529d323d44cd9366123041be605",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level=adaptive, check_sweep_fall.py, sweep-fall.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to A3 before /o/. Maximum 10 ms RMS rise at 100 and 90 BPM, Extended 3.08 to 2.05 and 3.18 to 1.93 dB, Compact 4.73 to 2.52 and 4.63 to 2.28 dB. Monotone window bounds and constant PCM checked. Oscillator trace unchanged over 82 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sweep-fall-example.zip SHA-256 5a44f5f556afb5d7954d53dd679fcf5a20508e6bf031f315b866c369bf194532",
+    "next": "Review fall-test/compare.html blind and compare repeated downward intervals with rests."
+  },
   "singingSweepBridge": {
     "branch": "develop",
     "verifiedSource": "debd0f49ed00a01ad730cef039b50021a023a698",

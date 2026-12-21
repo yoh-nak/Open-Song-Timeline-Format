@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · fdd59c0f3 · [Descending octave vowel level](../examples/sdk/offline-singing/sweep-fall.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
+
 2026-12-22 · debd0f49e · [Rising octave vowel level](../examples/sdk/offline-singing/sweep-bridge.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
 
 2026-12-22 · 391fff3d7 · [Vowel level on rising fifths](../examples/sdk/offline-singing/sweep-support.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
