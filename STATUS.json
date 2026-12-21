@@ -1,4 +1,11 @@
 {
+  "pitchEdgeReplay": {
+    "branch": "develop",
+    "verifiedCommit": "58ac54237e550621350f6c5e04a63839f467c5bc",
+    "scope": "Internal pitch-edge-replay/1. tools/pitch_edge_study.py and tools/pitch_edge_replay.cjs. No SDK, ABI or pitch-render-v1 change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four boundary tests, two replay tests. Twelve repeat exports identical and twelve Node WAVs matched Python full and selection hashes. Eleven refusals plus export overwrite rejection. No real DAW, second machine, C ABI or listening test.",
+    "next": "node tools/pitch_edge_replay.cjs artifacts/pitch-listen-v1/f2_long_straight_a.wav artifacts/pitch-edge-replay-v2/f2-up.json 3dbec224ca78781279d43deee731eedecb029da27d6eeac9756d0fb4a36f7e89"
+  },
   "singingExternalHost": {
     "branch": "develop",
     "verifiedSource": "31665939747f8cb1e08dae78b237177097b0ff2d",

@@ -1,4 +1,9 @@
 # 開発引き継ぎ記録
+
+### 2026-12-21 · develop · 58ac54237 · 試作したピッチ境界処理を別ホストで再現
+
+[手順と範囲](../tools/pitch_edge_study.md#pitch-edge-replay1) Windows x64 Python 3.12.14 で4人分の編集記録12件を2度出力し全バイト一致。Node 24.22.3 で原音から再計算し両端の係数、選択PCM、WAV全体、区間外、時間長が一致。f2/up は開始1/16、終了3/16。ほか11件は境界調整なし。境界4試験、再現2試験（拒否11件を含む）合格。既存の出力フォルダーも保護。実DAW、別マシン、聴感は未確認。次は `python -B tools/test_pitch_edge_replay.py takes saved node` を別環境で実行。
+
 ### 2026-12-21 · develop · 316659397 · 外部ホストからの歌声合成
 
 [接続契約と実行例](../examples/sdk/offline-singing/singing-host.md#ja) Windows、Node.js 24.19.0、Python 3.12.14、SDKソース1.1.27。singing-host/1 試案。外部ホストが声部ごとに関数を登録し、Pythonの母音合成とNode.jsの時刻確認信号で二声を生成。子音21000、ノート24000、テンポ変更36000、末端60960フレーム。直接出力と遅延除去後の全PCM、混合、6区間の読み出し、未対応音素・古い計画・破損応答の拒否を確認。C空き不足でEにローカルキットを作成。展開後の手順例と検査を実行しWAV・計画とも同一。実DAW、ネイティブABI、実時間、聴感は未検証。次は `node examples/sdk/offline-singing/check_singing_host.mjs python NEW_OUTPUT` と独立したネイティブホストの照合。
