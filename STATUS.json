@@ -1,4 +1,13 @@
 {
+  "singingOverlappingEnvelope": {
+    "branch": "develop",
+    "verifiedSource": "ef5fea14b2f892d2dcdafc5e7eb49f89fa9aaa42",
+    "scope": "examples/sdk/offline-singing/envelope_si.py, bend_si.py, check_envelope_si.py, contour-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 48 Spanish si turns. Mean absolute deviation in independent RMS windows 1.393% to 0.872%, pitch 5.746 to 5.683 cents, phase 1.050 to 0.917 degrees. Peak pitch deviation increased from 21.88 to 22.14 cents. No gain-only polarity changes. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-contour-si-example.zip SHA-256 8e22a883ae6a5fe09d323706a064ff896c00ad6aeda99b9cd31ef66a51a6471a",
+    "next": "Test onset correction on connected vowels outside the si fixture."
+  },
   "singingVowelEnvelope": {
     "branch": "develop",
     "verifiedSource": "dd8501f8c772d7170aaf6a694c0f68826dd61152",
