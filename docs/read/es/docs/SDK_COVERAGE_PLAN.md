@@ -33,6 +33,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Localizar notas en reproducción](../../../../sdk/multi-rests/README.md#playhead) · Identifique el compás, el pentagrama y el fragmento de cada nota ligada que suena en una voz. 0.20.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Consultar notas repetidas](../../../../sdk/multi-rests/README.md#phrase-visits) · Localice cada aparición de las notas de una voz en la reproducción mediante los identificadores de nota y de visita. 0.18.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Transportar una frase](../../../../sdk/multi-rests/README.md#transpose-phrase) · Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)

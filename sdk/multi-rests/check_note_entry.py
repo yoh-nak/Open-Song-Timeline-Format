@@ -9,7 +9,7 @@ from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
                         stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move,
                         stage_phrase_delete, stage_phrase_stretch, stage_phrase_transpose,
-                        inspect_phrase_visits, stage_phrase_quantize)
+                        inspect_phrase_visits, inspect_playhead, stage_phrase_quantize)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -684,6 +684,31 @@ def check():
              voice_id="voice", source_start_tick=1440, source_end_tick_exclusive=3840,
              plan_id="notation-repeat", performance_start_tick=0, performance_end_tick_exclusive=15360,
              max_checks=100000))
+    def cursor(tick, voice="voice", data=marked_loop):
+        return inspect_playhead(data, read(data), voice_id=voice, plan_id="notation-repeat",
+                                performance_tick=tick, max_checks=100000)
+
+    for index, offset in enumerate((0, 3840)):
+        assert cursor(offset + 1439) == [] and cursor(offset + 3840) == []
+        for tick, bar, fragment in [(1440, 0, 0), (1919, 0, 0), (1920, 1, 1), (3839, 1, 1)]:
+            rows = cursor(tick + offset)
+            assert len(rows) == 4
+            assert {r["noteId"]: r["pitch"] for r in rows} == dict(c=60, e=64, g=67, seventh=71)
+            for r in rows:
+                assert r["visitId"] == f"visit:{index}" and r["sourceTick"] == tick
+                assert r["performanceTick"] == tick + offset and r["measureId"] == f"bar:{bar}"
+                assert r["eventId"] == f"event:{r['noteId']}:{fragment}"
+                assert r["staffId"] and r["voiceId"] == "voice"
+        assert [r["noteId"] for r in cursor(1440 + offset, "lower-voice")] == ["bass"]
+        assert cursor(1920 + offset, "lower-voice") == []
+    assert [r["noteId"] for r in cursor(13440)] == ["next"]
+    assert sorted(r["pitch"] for r in cursor(5760, data=moved_loop.after)) == [62, 66, 69, 73]
+    assert cursor(15360) == []
+    for bad in (-1, False, 1.5, 2**53-1):
+        rejected("INVALID_PERFORMANCE_TICKS", lambda: cursor(bad))
+    rejected("STALE_SOURCE", lambda: inspect_playhead(moved_loop.after, read(marked_loop),
+             voice_id="voice", plan_id="notation-repeat", performance_tick=5760, max_checks=100000))
+    print("Playhead: both visits, tied chord, barline, bass release, silence and transpose passed.")
     print("Phrase visits: marked tied chord, two passes, window overlap, bass and inverse passed.")
     print("Phrase transpose: both voices, tied written pitches, marks, range limits and inverse passed.")
     print("Phrase stretch: exact expansion, compression, fixed origin, six ties, regroup and undo passed.")

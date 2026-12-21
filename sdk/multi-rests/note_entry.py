@@ -3,7 +3,7 @@ import json
 
 import ostf_sdk as sdk
 from edit_rests import RestEdit, _checked, _grouped_ticks, _regroup_changes, stage_rests, stage_reveal
-from multi_rests import inspect_rests, require
+from multi_rests import inspect_rests, quarter, require
 
 
 def _lines(doc):
@@ -356,6 +356,45 @@ def _phrase_selection(source, report, voice_id, source_start_tick, source_end_ti
     members = _complete_attacks(lines[track], left, right)
     _check_playback_edges(rows, left, right)
     return checked, n, lines, track, members
+
+
+def inspect_playhead(source: bytes, report: dict, *, voice_id: str, plan_id: str,
+                     performance_tick: int, max_checks: int) -> list[dict]:
+    """Locate sounding written fragments at one performance tick, without editing the score."""
+    require(type(performance_tick) is int and 0 <= performance_tick < 2**53 - 1,
+            "INVALID_PERFORMANCE_TICKS")
+    checked, notation, lines, track = _selected_voice(source, report, voice_id)
+    doc_track = json.loads(source)["tracks"][track]
+    visits = sdk.read_core_visit_note_window(source, plan_id, performance_tick, performance_tick + 1,
+                                             len(source), max_checks)
+    attacks = {a.id: a for a in lines[track]}
+    bars = {m["measureId"]: m for m in checked["measures"]}
+    fragments = {}
+    for event in notation["events"]:
+        if event["voiceId"] == voice_id and event["kind"] == "note" and "grace" not in event:
+            fragments.setdefault(event["id"].rsplit(":", 1)[0], []).append(event)
+    result = []
+    for hit in visits:
+        note = hit.note
+        if (note.track_id, note.clip_id) != (doc_track["id"], doc_track["clips"][0]["id"]):
+            continue
+        attack = attacks.get(note.id)
+        require(attack is not None and (note.start_tick, note.end_tick, note.pitch) ==
+                (attack.start_tick, attack.end_tick_exclusive, attack.pitch), "PLAYBACK_MISMATCH")
+        tick = note.start_tick + performance_tick - hit.performance_start_tick
+        matches = []
+        for event in fragments.get("event:" + note.id, []):
+            bar = bars[event["measureId"]]
+            start = bar["startTick"] + quarter(event["offsetQuarter"]) * checked["ppq"]
+            end = start + quarter(event["durationQuarter"]) * checked["ppq"]
+            if start <= tick < end:
+                matches.append(event)
+        require(len(matches) == 1, "AMBIGUOUS_WRITTEN_NOTE" if matches else "MISSING_WRITTEN_NOTE")
+        event = matches[0]
+        result.append(dict(visitId=hit.visit_id, performanceTick=performance_tick, sourceTick=tick,
+                           voiceId=voice_id, staffId=event["staffId"], measureId=event["measureId"],
+                           noteId=note.id, eventId=event["id"], pitch=note.pitch))
+    return result
 
 
 def inspect_phrase_visits(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,

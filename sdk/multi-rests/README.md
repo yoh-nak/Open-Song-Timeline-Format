@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.19.0-rc.1
+# OSTF multi-rests 0.20.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[再生位置から音符を探す](#playhead) · 再生中の声部で、タイのどの音符を強調表示するかを小節・譜表・イベント ID から判断できます。 0.20.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [反復時の発音位置を確認](#phrase-visits) · 選択した声部の音符が演奏順のどこで鳴るかを、元の音符 ID と再生 Tick で確認できます。 0.18.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -50,6 +52,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Locate sounding notes](#playhead) · Find the measure, staff and current tied fragment for each sounding note in a voice. 0.20.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Inspect repeated notes](#phrase-visits) · Find the playback positions of a written selection by voice, retaining note IDs and visit IDs. 0.18.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Transpose a phrase](#transpose-phrase) · Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -93,6 +97,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Localizar notas en reproducción](#playhead) · Identifique el compás, el pentagrama y el fragmento de cada nota ligada que suena en una voz. 0.20.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Consultar notas repetidas](#phrase-visits) · Localice cada aparición de las notas de una voz en la reproducción mediante los identificadores de nota y de visita. 0.18.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Transportar una frase](#transpose-phrase) · Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -135,6 +141,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[定位正在演奏的音符](#playhead) · 按播放位置查找指定声部的音符所在的小节、谱表和延音线连接的当前音符。 0.20.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [检查反复演奏位置](#phrase-visits) · 按声部查看选中音符在演奏顺序中的位置，保留原音符 ID 和访问 ID。 0.18.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -1019,3 +1027,50 @@ assert edit.undo(edit.after) == source
 ```
 
 Expected onset / 開始位置 / Inicio esperado / 预期起点: 960 ticks. Verified with the SDK 1.1.27 Python wheel. This reference produces a standalone candidate for a supported Core score. / 対応する単体Coreの候補を作る参照例です。 / Ejemplo de candidato Core autónomo. / 此示例生成独立 Core 候选。
+
+<a id="playhead"></a>
+## Locate sounding notes · 0.20.0-rc.1
+
+`note_entry.inspect_playhead(source: bytes, report: dict, *, voice_id: str, plan_id: str, performance_tick: int, max_checks: int) -> list[dict]`
+
+Read-only Python example for a notation editor. Use a fresh report at Source Tick origin 0 and an explicit
+orderedFinite plan. Supply one nonnegative integer Performance Tick below 2^53 − 1. The SDK check
+budget applies to read_core_visit_note_window. Each active written note returns visitId, performanceTick,
+sourceTick, voiceId, staffId, measureId, noteId, eventId and pitch. Intervals exclude their end.
+Silence returns []. Grace notes are excluded. This resolves score gates, without modelling audio tails.
+For a written selection over a time window, keep using [inspect_phrase_visits](#phrase-visits).
+No SDK export or schema change.
+
+2回目の演奏で小節線に達すると、同じ音符 ID のまま強調する記譜イベントが切り替わります。
+On the second pass, the highlighted event switches at the barline while the Core note ID stays fixed.
+
+~~~text
+Performance Tick    Source Tick     Measure    Note    Event
+5759                1919            bar:0      c       event:c:0
+5760                1920            bar:1      c       event:c:1
+7680                3840            (silent)
+~~~
+
+~~~py
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import inspect_playhead
+notes = [sdk.CoreNotePlacement(k, 1440, 3840, p)
+         for k, p in zip(("c", "e", "g", "seventh"), (60, 64, 67, 71))]
+base = sdk.stage_notation_melody(6, notes, allow_chords=True).copy_bytes()
+src = sdk.stage_notation_repeats(base, [(0, 2, 2)]).copy_bytes()
+report = inspect_rests(src, origin_tick=0)
+def locate(tick):
+    return inspect_playhead(src, report, voice_id="voice", plan_id="notation-repeat",
+                            performance_tick=tick, max_checks=100000)
+for tick, fragment in [(5759, 0), (5760, 1)]:
+    hits = locate(tick)
+    assert len(hits) == 4
+    row = next(h for h in hits if h["noteId"] == "c")
+    assert row["eventId"] == f"event:c:{fragment}" and row["sourceTick"] == tick - 3840
+assert locate(7680) == []
+~~~
+
+STALE_SOURCE, UNKNOWN_VOICE and INVALID_PERFORMANCE_TICKS reject invalid requests.
+PLAYBACK_MISMATCH, MISSING_WRITTEN_NOTE or AMBIGUOUS_WRITTEN_NOTE prevent an uncertain highlight.
+SDK errors for unsupported scores, plans and budgets propagate. See [tests](check_note_entry.py).
