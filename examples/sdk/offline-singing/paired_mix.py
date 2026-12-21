@@ -63,12 +63,23 @@ def centered(values,radius):
         yield (total[b]-total[a])/(b-a)
 
 
-def reduce_local(x,y,mix):
+def friction_band(samples):
+    """Symmetric Hann-windowed 4–10 kHz bandpass at 48 kHz."""
+    def low(f,i):
+        return 2*f/48000 if not i else math.sin(math.tau*f*i/48000)/(math.pi*i)
+    taps=[(low(10000,i)-low(4000,i))*(.5+.5*math.cos(math.pi*i/16))
+          for i in range(-16,17)]
+    return [sum(c*v for c,v in zip(taps,samples[i-16:i+17]))
+            for i in range(16,len(samples)-16)]
+
+
+def reduce_local(x,y,mix,*,focused=False):
     """Follow short changes in reinforcement. Return peak applied coefficient."""
     n=len(mix)
     if n<=576:
         return 0.
-    u,v=high(x),high(y)
+    detector=friction_band if focused else high
+    u,v=detector(x),detector(y)
     powers=[centered([t*t for t in band],192)
             for band in (u,v,[a+b for a,b in zip(u,v)])]
     depth=[]
@@ -76,20 +87,23 @@ def reduce_local(x,y,mix):
         strong=max(left,right)
         gain=smooth((math.sqrt(max(0.,strong))-64)/64)
         depth.append(gain*min(.45,1-math.sqrt(strong/both)) if both>strong else 0.)
-    ramp=min(384,(n-16)//3)
+    margin=16 if focused else 8
+    ramp=min(384,(n-2*margin)//3)
     length=smooth((n-576)/576)
     peak=0.
-    for i,(h,amount) in enumerate(zip(high(mix),centered(depth,96)),8):
-        cut=amount*length*smooth(min(i-8,n-9-i)/ramp)
+    for i,(h,amount) in enumerate(zip(detector(mix),centered(depth,96)),margin):
+        cut=amount*length*smooth(min(i-margin,n-margin-1-i)/ramp)
         peak=max(peak,cut)
         mix[i]=max(-32768,min(32767,round(mix[i]-cut*h)))
     return peak
 
 
-def pair(lead,backing,*,local=False):
+def pair(lead,backing,*,local=False,focused=False):
     info,_,before=combine(lead,backing,voice_ends=True)
     origin=info["pcm"]["startFrame"]
-    if local:
+    if focused:
+        info["sibilantDetector"]="focus-4-10k-v1"
+    elif local:
         info["sibilantDetector"]="local-peak-v1"
     after=before.copy()
     info["sibilantOverlaps"]=[]
@@ -99,7 +113,7 @@ def pair(lead,backing,*,local=False):
             raise ValueError("invalid /s/ range")
         x,y=(struct.unpack_from(f"<{end-start}h",stem[1],2*start) for stem in (lead,backing))
         part=before[start:end]
-        amount=reduce_local(x,y,part) if local else reduce_pair(x,y,part)
+        amount=reduce_local(x,y,part,focused=focused) if local or focused else reduce_pair(x,y,part)
         after[start:end]=part
         info["sibilantOverlaps"].append(dict(startFrame=a,endFrame=b,amount=amount))
     return info,before,after
