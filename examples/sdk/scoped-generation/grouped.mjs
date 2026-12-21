@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {appendValidatedArrayMembers} from "../../../sdk/typescript/dist/json.js";
 import {inspectEditionCore, readCoreNoteWindow} from "../../../sdk/typescript/dist/validation.js";
 
-export function groupedPart(bytes, role, req, until, spans, roots, provider, limit, selectedIndices) {
+export function groupedPart(bytes, role, req, until, spans, roots, provider, limit, selectedIndices, gates) {
   const score = JSON.parse(Buffer.from(bytes));
   assert.equal(score.version, "6.0.0");
   for (const key of ["clipChoices", "takeGroups", "generation", "extensions"]) assert(!(key in score));
@@ -46,16 +46,21 @@ export function groupedPart(bytes, role, req, until, spans, roots, provider, lim
     values = indices.slice(0, spans.length).map((index, i) => groupTriads[i][index]);
   }
   const notes = spans.map(([offset, duration], i) => {
+    if (gates) {
+      if (gates[i] === null) return null;
+      [offset,duration] = gates[i];
+    }
     const id = req.id + ".note." + (i+1);
     assert(!ids.has(id));
     const note = {id, start:at-clip.start+offset, duration};
     if (role === "rhythm") {
-      note.duration = Math.max(1, Math.floor(score.ppq / 4));
+      if (!gates) note.duration = Math.max(1, Math.floor(score.ppq / 4));
       note.soundSlotId = values[i];
     } else note.pitch = values[i];
     note.velocity = req.velocity;
     return note;
-  });
+  }).filter(Boolean);
+  if (!notes.length) return {bytes,notes};
   const output = appendValidatedArrayMembers(bytes, ["tracks",ti,"clips",ci,"notes"], notes, limit);
   inspectEditionCore(output);
   return {bytes:output.copyBytes(), notes};

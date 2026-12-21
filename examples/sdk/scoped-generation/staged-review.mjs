@@ -87,6 +87,29 @@ function windows(bars, chords, role) {
   });
 }
 
+function timedWindows(gates, grid, chords, role) {
+  assert(gates && typeof gates === "object" && !Array.isArray(gates));
+  keys(gates,grid.map(w => String(w.start)));
+  return grid.map(({start,spans}) => {
+    const row = gates[start];
+    assert(Array.isArray(row) && row.length === spans.length);
+    const stop = spans.reduce((total,[,width]) => total+width,0);
+    let last = 0;
+    return row.map((gate,i) => {
+      if (gate === null) return null;
+      assert(Array.isArray(gate) && gate.length === 2 && gate.every(tick));
+      const [delay,length] = gate, [offset,width] = spans[i];
+      const at = offset+delay;
+      assert(delay < width && length > 0 && at >= last && at+length <= stop,"invalid gate");
+      if (role !== "rhythm") {
+        assert(chords.some(c => c.start <= start+at && end(c) >= start+at+length),"chord boundary");
+      }
+      last = at+length;
+      return [at,length];
+    });
+  });
+}
+
 function selectedRecord(records, id, stage, parents, upstream, q, material, grid) {
   assert.match(id, /^[0-9a-f]{64}$/);
   const raw = records[id];
@@ -104,8 +127,12 @@ function selectedRecord(records, id, stage, parents, upstream, q, material, grid
   }
   const input = {stage, parents, upstream, context:q, material, provider, settings};
   if (grid) input.windows = grid;
-  assert.deepEqual(envelope, {revision:1,operation:"example.org/staged-arrangement-v1",target:"core-selection",input});
-  return record.payload;
+  const timed = Object.hasOwn(settings,"gates");
+  assert(!timed || grid);
+  const operation = timed ? "example.org/staged-arrangement-v2" : "example.org/staged-arrangement-v1";
+  assert.deepEqual(envelope, {revision:1,operation,target:"core-selection",input});
+  if (!grid) return record.payload;
+  return {rows:record.payload, timing:timed ? timedWindows(settings.gates,grid,upstream.harmony,stage) : []};
 }
 
 function checkStructure(score, q, layout, bars) {
@@ -198,7 +225,7 @@ function replay(bytes, q, selected, records) {
     const targets = new Set(bars.map(b => binding.clips[b.at]));
     const clips = track.clips.filter(c => targets.has(c.id));
     const grid = windows(bars,harmony,role);
-    const rows = selectedRecord(records,selected[role],role,parents,{structure,harmony},q,{...material,clips},grid);
+    const {rows,timing} = selectedRecord(records,selected[role],role,parents,{structure,harmony},q,{...material,clips},grid);
     assert(Array.isArray(rows) && rows.length === bars.length);
     for (const [i,{at,stop}] of bars.entries()) {
       const row = rows[i], spans = grid[i].spans;
@@ -232,7 +259,7 @@ function replay(bytes, q, selected, records) {
         }
         req.rootPitch = (role === "melody" ? 60 : 36)+roots[0];
       }
-      const result = groupedPart(bytes,role,req,stop,spans,roots,null,limit,row.indices);
+      const result = groupedPart(bytes,role,req,stop,spans,roots,null,limit,row.indices,timing[i]);
       bytes = result.bytes;
       for (const note of result.notes) {
         const start = clip.start + note.start;

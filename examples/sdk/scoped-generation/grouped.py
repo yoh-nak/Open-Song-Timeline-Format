@@ -33,7 +33,7 @@ def check_meter_map(score, stop):
         raise ValueError("invalid timeline")
 
 
-def grouped_part(source, score, req, role, until, spans, roots, provider, limit, *, indices=None):
+def grouped_part(source, score, req, role, until, spans, roots, provider, limit, *, indices=None, gates=None):
     if (_inspect_edition_core(ByteSequence.capture(source, limit)).version != "6.0.0"
             or any(k in score for k in ("clipChoices", "takeGroups", "generation", "extensions"))):
         raise ValueError("unsupported score dependencies")
@@ -66,13 +66,19 @@ def grouped_part(source, score, req, role, until, spans, roots, provider, limit,
             choices = [0, 2, 0]
     notes = []
     for i, (offset, length) in enumerate(spans):
+        if gates is not None:
+            if gates[i] is None:
+                continue
+            offset, length = gates[i]
         note = dict(id=ids[i], start=at-origin+offset, duration=length)
         if role == "rhythm":
-            note.update(soundSlotId=slots[i % 2 if indices is None else indices[i]], duration=max(1, score["ppq"] // 4))
+            note.update(soundSlotId=slots[i % 2 if indices is None else indices[i]], duration=length if gates is not None else max(1, score["ppq"] // 4))
         else:
             note.update(pitch=triads[i][choices[i]])
         note["velocity"] = req.velocity
         notes.append(note)
+    if not notes:
+        return source, None
     output = _append_validated_array_members(source, ("tracks", ti, "clips", ci, "notes"), notes, limit)
     _inspect_edition_core(output)
     return output.copy_bytes(), notes[-1].get("pitch")

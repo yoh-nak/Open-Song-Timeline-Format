@@ -322,3 +322,37 @@ Pass these optional settings to the existing Python Arrangement.offer after sele
 | rhythm | `{"seed":1,"pattern":"backbeat-v1"}` | Kick on the first pulse, then alternate snare and hat. The pulse follows the meter or explicit odd-meter groups. |
 
 The melody uses the nearest available triad tone to an unambiguous adjoining note at the selection edges. The following note takes precedence over the requested ending. Internal section entries use the previous generated pitch. The fixed register and triads limit available pitches. Unsupported patterns, extra pattern settings and invalid indices raise ValueError. The seed controls bar velocity and breaks variation ties. Pattern names and settings travel with the selected records. Replay uses retained performance choices.
+
+<a id="timed-parts"></a>
+## Rests and offbeats · example.org/staged-arrangement-v2
+
+日本語　4小節のモチーフを使い、音の位置と長さだけを変えます。最初の小節では2拍目の音を半拍遅らせ、3拍目を越えて保持します。3拍目には新しい音を置きません。3パートの発音数は50から43に変わりました。音高とベロシティは残した音ごとに同じです。
+
+English · Change only the timing of the four-bar motif. Delay the second attack by half a beat, sustain it across beat three and skip the third attack. The three parts move from 50 attacks to 43. Retained notes keep their pitches and velocities.
+
+Español · Cambia solo la posición y duración de las notas del motivo de cuatro compases. Retrasa medio tiempo el segundo ataque, mantenlo durante parte del tercer tiempo y omite el tercer ataque. Las tres partes pasan de 50 ataques a 43. Las notas conservadas mantienen altura y velocidad.
+
+简体中文　仅改变四小节动机的起音位置和时长。第二拍延后半拍起音，持续到第三拍内，第三拍不再起音。三个声部的起音总数从 50 变为 43。保留音符的音高和力度不变。
+
+```text
+480 PPQ · first bar · offsets in ticks
+Beat             1          2          3          4
+Window           0          480        960        1440
+Straight         0–480      480–960    960–1440   1440–1920
+Offbeat          0–360      720–1320   ·          1440–1800
+```
+
+[Demo](rhythm_demo.py) · [Python](staged.py) · [JavaScript](staged-review.mjs) · [Tests](test_rhythm_demo.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/rhythm_demo.py OUT
+npm --prefix sdk/typescript run build
+python examples/sdk/scoped-generation/test_rhythm_demo.py
+```
+
+Use an empty directory for straight.ostf and offbeat.ostf. Both scores start the selection at Source Tick 1920. The first melody bar uses `"1920":[[0,360],[240,600],null,[0,360]]` inside settings.gates.
+
+- Provide every selected bar keyed by absolute Source Tick. Each entry matches one request window. Pitched windows split at chord changes, drum windows follow the meter. The pair contains integer delay from the window start and positive gate length in ticks. Null suppresses an attack without cutting a sustained note. A completely silent bar is allowed.
+- The attack starts inside its own window. A gate may span later windows within the bar but must end before or at the next attack. Pitched gates cannot cross a chord change. Invalid timing raises ValueError or a receiver assertion. Retained IDs use the original window index. Indices still cover silent slots. Timing is applied after pitch choice.
+- The host supplies timing for either local or provider choices. Part requests with gates require v2 on Tools revision 1. Omit gates to retain v1. Structure and harmony stay on v1. No automatic downgrade, SDK export, schema change or new package. The checkout example uses SDK 1.1.27.

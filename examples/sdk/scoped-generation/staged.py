@@ -13,8 +13,9 @@ from grouped import check_meter_map, grouped_part
 from scoped import LIMIT, PARTS, PITCH, bars, encode, end, require, single
 
 OP = "example.org/staged-arrangement-v1"
-CAPS = dict(revisions=[1], operations=[dict(operation=OP, target="core-selection",
-                                         requiredHostFeatures=["edit-transaction"])])
+TIMED = "example.org/staged-arrangement-v2"
+CAPS = dict(revisions=[1], operations=[dict(operation=op, target="core-selection",
+                                         requiredHostFeatures=["edit-transaction"]) for op in (OP, TIMED)])
 LOCAL = {"id": "local", "version": "1", "sdk": "1.1.27"}
 
 
@@ -58,6 +59,38 @@ def grid_for(chords, at, stop, grid, role):
         root = chord["root"]
         roots.append((PITCH[root["step"]] + root["alter"]) % 12)
     return spans, roots
+
+
+def timed_windows(settings, windows, chords, stage):
+    """Map each slot to a bar-local (onset, gate) or a rest without moving the grid."""
+    require(stage in PARTS, "gates require a part")
+    gates = settings["gates"]
+    require(isinstance(gates, dict) and set(gates) == {str(w["start"]) for w in windows},
+            "one gate list per selected bar")
+    result = []
+    for window in windows:
+        at, spans = window["start"], window["spans"]
+        row = gates[str(at)]
+        require(isinstance(row, list) and len(row) == len(spans), "one gate per window")
+        stop = sum(length for _, length in spans)
+        prior_end, events = 0, []
+        for (offset, width), gate in zip(spans, row):
+            if gate is None:
+                events.append(None)
+                continue
+            require(isinstance(gate, list) and len(gate) == 2 and all(type(x) is int for x in gate),
+                    "expected integer delay and duration")
+            delay, duration = gate
+            start = offset + delay
+            require(0 <= delay < width and duration > 0 and prior_end <= start and start+duration <= stop,
+                    "gate outside bar or overlapping")
+            if stage != "rhythm":
+                require(any(c["start"] <= at+start and end(c) >= at+start+duration for c in chords),
+                        "gate crosses chord change")
+            events.append((start, duration))
+            prior_end = start + duration
+        result.append(events)
+    return result
 
 
 class Arrangement:
@@ -126,8 +159,13 @@ class Arrangement:
             for at, stop, grid in self._bars:
                 spans, _ = grid_for(request["upstream"]["harmony"], at, stop, grid, stage)
                 request["windows"].append(dict(start=at, spans=spans))
+        op = OP
+        if "gates" in settings:
+            require(stage in PARTS, "gates require a part")
+            timed_windows(settings, request["windows"], request["upstream"]["harmony"], stage)
+            op = TIMED
         return encode_draft_tool_proposal_request(self._host, CAPS, "core-selection",
-                                                  ["edit-transaction"], OP, encode(request))
+                                                  ["edit-transaction"], op, encode(request))
 
     def offer(self, stage, settings, *, provider=None, generate=None):
         """generate(wire: bytes) returns a JSON-compatible stage payload. No transport is implicit."""
@@ -174,7 +212,8 @@ class Arrangement:
             require(stage in PARTS, "patterns require a performance stage")
             chords = self._payload("harmony")
             windows = [(at, stop, *grid_for(chords, at, stop, grid, stage)) for at, stop, grid in self._bars]
-            return perform(stage, settings, self._payload("structure"), self._score, chords, windows)
+            recipe = {k:v for k,v in settings.items() if k != "gates"}
+            return perform(stage, recipe, self._payload("structure"), self._score, chords, windows)
         if stage == "structure":
             layouts = q["template"]["layouts"]
             return layouts[seed % len(layouts)]
@@ -294,9 +333,13 @@ class Arrangement:
             changes.append(dict(path="/harmony/chords", start=q["start"], end=q["end"]))
         for role in q["parts"]:
             binding = layout["roles"][role]
-            rows = self._payload(role)
+            record = self.candidate(self._chosen[role])
+            rows = record["payload"]
+            request = record["request"]["input"]
+            timing = (timed_windows(request["settings"], request["windows"], chords, role)
+                      if record["request"]["operation"] == TIMED else [None]*len(self._bars))
             require(isinstance(rows, list) and len(rows) == len(self._bars), "part length")
-            for row, (at, stop, grid) in zip(rows, self._bars):
+            for row, (at, stop, grid), gates in zip(rows, self._bars, timing, strict=True):
                 spans, roots = grid_for(chords, at, stop, grid, role)
                 require(isinstance(row, dict) and set(row) == {"start", "velocity", "indices"} and type(row["start"]) is int
                         and row["start"] == at and type(row["velocity"]) is int and 1 <= row["velocity"] <= 127
@@ -324,7 +367,7 @@ class Arrangement:
                     cls = sdk.MelodyGenerationRequest if role == "melody" else sdk.BassGenerationRequest
                     req = cls(*args, (60 if role == "melody" else 36) + roots[0], row["velocity"])
                 work, _ = grouped_part(work, json.loads(work), req, role, stop, spans, roots,
-                                       None, LIMIT, indices=row["indices"])
+                                       None, LIMIT, indices=row["indices"], gates=gates)
                 changes.append(dict(role=role, track=track["id"], clip=clip_id, start=at, end=stop))
         require(not replacements, "unused replacement permissions")
         return dict(score=work, resultSha256=digest(work), revision=revision, baseSha256=q["sha256"],
