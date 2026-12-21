@@ -1,4 +1,13 @@
 {
+  "singingWeightedFocus": {
+    "branch": "develop",
+    "verifiedSource": "6c96b5b967092b18b1ea65ce5ee905732bc2b72e",
+    "scope": "examples/sdk/offline-singing/weighted_s.py, focus_s.py, check_weighted_s.py, weighted-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 full and resumed renders matched. Of 48 mixes, 24 earlier or simultaneous and 10 quiet cases retained original PCM. Four intermediate gains, ten full cuts of 6 dB. At -9 dB backing, measured mixed contrast increased 0.193 to 0.723 dB vs fixed at 35-45 ms. Fixed regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-weighted-s-example.zip SHA-256 12d1a9a8dea4ab30a117ce31c033828b003e5925c81db89c57e3f2414450dd38",
+    "next": "Check repeated adjacent syllables and changing backing levels for audible pumping."
+  },
   "singingStaggeredFocus": {
     "branch": "develop",
     "verifiedSource": "bc83784c0badf01783048d0bbe0e0641ab963588",
