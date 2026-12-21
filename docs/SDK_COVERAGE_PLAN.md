@@ -1261,6 +1261,8 @@ The audio-analysis example measures emerging peaks on base detections and weak p
 
 The audio-analysis example compares short transient contrast and rise at proposed onsets and flux peaks without moving events.
 
+The audio-analysis example compares attack timing against constant shifts, reporting both rematched starts and original pair errors.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

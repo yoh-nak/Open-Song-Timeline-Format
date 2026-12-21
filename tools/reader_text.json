@@ -1,4 +1,22 @@
 {
+  "ピアノの別区間で10 msの時刻補正を検証し、同音再発音の一致が失われる場合を集計する。": {
+    "en": "Check the 10 ms piano timing shift on separate passages and report losses for repeated starts.",
+    "ja": "ピアノの別区間で10 msの時刻補正を検証し、同音再発音の一致が失われる場合を集計する。",
+    "es": "Verificar el retraso de 10 ms en otros pasajes de piano y contar las repeticiones que pierden su coincidencia.",
+    "zh": "在其他钢琴片段中验证延后 10 ms 的效果，并统计失去匹配的同音再发音。"
+  },
+  "The audio-analysis example compares attack timing against constant shifts, reporting both rematched starts and original pair errors.": {
+    "en": "The audio-analysis example compares attack timing against constant shifts, reporting both rematched starts and original pair errors.",
+    "ja": "audio-analysisの参照例で立ち上がり時刻と一律の時刻補正を比較し、再照合した一致数と元の対応を固定した誤差を返す。",
+    "es": "El ejemplo audio-analysis compara ataques con desplazamientos fijos e informa nuevas coincidencias y errores de los pares originales.",
+    "zh": "audio-analysis 示例比较估计起音与固定偏移，报告重新匹配的数量和原始配对的误差。"
+  },
+  "audio-analysisの関連試験10件がWindowsで通過した。MusicNetのピアノ13録音で立ち上がり補正により20 ms以内の一致が376件から420件に増えた。10 ms遅らせると437件だが元の688組中296組で誤差が増え、既定の処理を維持した。": {
+    "en": "Ten Windows audio-analysis tests passed. Across 13 MusicNet piano takes estimated attacks raised 20 ms matches from 376 to 420. A 10 ms shift reached 437 but worsened 296 of 688 original pairs. Defaults are unchanged.",
+    "ja": "audio-analysisの関連試験10件がWindowsで通過した。MusicNetのピアノ13録音で立ち上がり補正により20 ms以内の一致が376件から420件に増えた。10 ms遅らせると437件だが元の688組中296組で誤差が増え、既定の処理を維持した。",
+    "es": "Pasaron diez pruebas de audio-analysis en Windows. En 13 tomas de piano de MusicNet los ataques estimados elevaron los aciertos a 20 ms de 376 a 420. Retrasar 10 ms dio 437 pero empeoró 296 de 688 pares originales. Se mantienen los valores predeterminados.",
+    "zh": "Windows 上的 10 项 audio-analysis 测试通过。13 段 MusicNet 钢琴录音的估计起音使 20 ms 内的匹配从 376 增至 420。延后 10 ms 达到 437，但原有 688 对中有 296 对误差增大。默认处理不变。"
+  },
   "Portable DSP rc.5の例5df30934aで44.1/48 kHzのPing Pong Delayを8周再生。16条件で展開済みの波形とメーター履歴が一致し、Pythonで128地点を検算。19件通過。": {
     "en": "Portable DSP rc.5 host 5df30934a retained ping-pong echoes over eight passes at 44.1/48 kHz. Expanded audio and meter history matched in 16 cases. Python checked 128 returns. Nineteen tests passed.",
     "ja": "Portable DSP rc.5の例5df30934aで44.1/48 kHzのPing Pong Delayを8周再生。16条件で展開済みの波形とメーター履歴が一致し、Pythonで128地点を検算。19件通過。",

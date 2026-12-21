@@ -36,7 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
-Compare attack timing against annotated piano starts across the interval from the proposed frame to the flux peak.
+Check the 10 ms piano timing shift on separate passages and report losses for repeated starts.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>
 ### Audio Analysis delivery order and evidence

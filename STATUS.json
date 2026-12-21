@@ -1,4 +1,12 @@
 {
+  "onsetAttack": {
+    "branch": "develop",
+    "verifiedSource": "3e8518501dff9f8d20f7aeccc7cac7d79ae83cb5",
+    "scope": "examples/sdk/audio-analysis/onset_attack.py, onset_growth.py, attack.md, test_onset_attack.py. Offline onset-attack/1 only.",
+    "verified": "Windows x64 Python 3.12.14. Ten tests passed including attack and burst replays. Both CLI modes and links checked. Same 835 detections on 13 piano takes. Matches at 20 ms for original, midpoint, peak and estimated attack were 376, 437, 438 and 420.",
+    "limits": "Reused passages. No SDK change, voice, listening, DAW or realtime verification.",
+    "next": "Check midpoint on separate intervals. Set OSTF_GROWTH_MUSICNET to the 13 pairs and run python -m unittest test_onset_attack test_onset_burst in examples/sdk/audio-analysis."
+  },
   "portableDspPingLoop": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "5df30934af8ccce29c8a28aae2f922dd77aa6578",
