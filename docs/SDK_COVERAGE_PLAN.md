@@ -1,4 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
+
+2026-12-21 - b7508cb04 - [Vocal edge study](../tools/pitch_edge_study.md#en) Internal comparison only. Existing SDK, ABI and pitch-render-v1 unchanged. No real DAW or listener evidence.
+
 2026-12-21 · b111bf6c8 · [Connected tap opening](../examples/sdk/offline-singing/short-lyrics.md#en) optional offline-singing/0.2 reference example. Requires --tap-smooth. Checkpoint suffix +tap-opening/1 stores two extra bytes for tap length, lookahead increases by 2832 frames at 48 kHz. Rebuild checkpoints for this engine. No SDK API, default or protocol change.
 
 

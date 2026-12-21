@@ -1,4 +1,9 @@
 # 開発引き継ぎ記録
+
+### 2026-12-21 - develop - b7508cb04 - Vocal edge study
+
+[Results and replay](../tools/pitch_edge_study.md#ja) Windows x64 Python 3.12.14, 4 tests. Only f2/up changed in 12 comparisons. Peak steps over 10 ms fell from 770/816 to 757/794. Peaks over 25 ms remained 829/875. 32 interior errors unchanged to four decimals. No listening or host qualification. Next: python -B tools/pitch_edge_study.py takes --preview compare.html and listen at both joins. Workspace volume full. Removed two completed test binaries artifacts/pitch-native-v1/check.exe and pitch_pcm.exe (2899456 logical bytes to zero). Original recordings and release assets retained.
+
 ### 2026-12-21 · develop · b111bf6c8 · 弾き音後の母音
 
 [測定と再現手順](../examples/sdk/offline-singing/short-lyrics.md#ja) Windows Python。2声の6境界で主旋律「Mira」の /a/ の冒頭と安定部の差が2.51→0.82 dB、下声「arena」の /e/ が0.95→0.80 dB。残り4か所は不変。両変更箇所の4分割一致、旧能力拒否と二声ミックスを確認。全体と抜粋各2組未聴。C容量不足で音声はE。次は `PYTHONPATH=sdk/python/src python examples/sdk/offline-singing/check_tap_opening.py high-mi NEW_DIR` の入力で短い弾き音と母音の長さを変えて検証する。
