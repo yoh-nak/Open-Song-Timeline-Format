@@ -27,13 +27,15 @@ def score(depth=400,*,english=False):
     return encode(data)
 
 
-def save(root,name,profile,enabled,prior=None,*,english=False):
-    raw=score(english=english)
+def save(root,name,profile,enabled,prior=None,*,english=False,depth=400,relative=False):
+    raw=score(depth,english=english)
     lead=_requests(raw)[0]
     cmd,_=line_route(lead,profile)
     cmd+=["--mid-vowel-balance","--mid-vowel-curve","--mid-vowel-step"]
     if enabled:
         cmd.append("--open-vowel-balance" if english else "--open-mid-balance")
+    if relative:
+        cmd.append("--open-relative")
     policy=mapping(cmd)[1] if profile=="compact" else None
     return run(raw,root/name,FULL,routes={"voice.lead":cmd},strict=True,
                mix=True,ipa_map=policy,reuse=prior)
@@ -61,7 +63,7 @@ def compare(folder):
     assert after["phonemes"][-1]["symbol"]=="ɛ"
 
 
-def listen(root,*,english=False):
+def listen(root,*,english=False,profiles=None):
     import secrets
     from blind_phrase import blind
     from blind_turn import page
@@ -69,7 +71,7 @@ def listen(root,*,english=False):
     from check_blind_turn import check_page
     cases=[("compact-wide","lead"),("extended","lead")]
     if english:
-        cases=[(profile,part) for profile in ("extended","compact-wide","compact")
+        cases=[(profile,part) for profile in (profiles or ("extended","compact-wide","compact"))
                for part in ("lead","duet")]
     output=root/"comparison"
     output.mkdir()
@@ -90,8 +92,8 @@ def listen(root,*,english=False):
     check_page(output,cases,frames=frames)
 
 
-def verify(root,*,english=False):
-    raw=score(english=english)
+def verify(root,*,english=False,depth=400,profiles=None):
+    raw=score(depth,english=english)
     assert (root/"mixed-step.ostf").read_bytes()==raw
     source=json.loads(encode(_requests(raw)[0]))  # Compare the JSON wire representation.
     cmd,_=line_route(source,"compact")
@@ -139,7 +141,7 @@ def verify(root,*,english=False):
             assert (base64.b64decode(out["audio"])[2*skip:2*(skip+b-a)]
                     ==pcm[2*(a-origin):2*(b-origin)])
         print(profile,"timing, lower voice and four excerpts exact",flush=True)
-    listen(root,english=english)
+    listen(root,english=english,profiles=profiles)
 
 
 if __name__=="__main__":

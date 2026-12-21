@@ -4292,6 +4292,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 mid_gain = _mid_vowel_balance(source, 440*2**((note["midi"]-69)/12), stop-start)
             elif caps.get("midVowelCurve") and stop-start > .100*RATE:
                 track_mid = True
+                relative_mid = open_vowel and caps.get("openRelative")
+                if relative_mid:
+                    # Reserve headroom for large boosts. Use the note's
+                    # authored points only, never another phone's audio.
+                    peak = max((_mid_vowel_balance(
+                        source, 440*2**((note["midi"]-69+p["value"]/100)/12), stop-start)
+                        for p in curve["points"] if start <= p["frame"] < stop), default=0.)
+                    anchor_weight = _ease((1.5-peak)/1.5)
                 step_balance = caps.get("midVowelStep") and curve["interpolation"] == "step"
                 if step_balance:
                     step_fast = step_slow = step_mean = step_mix = 0.
@@ -5757,6 +5765,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     # Crossfade from fixed balance over the second semitone.
                     follow = _ease((abs(cents-mid_initial)-100.)/100.)
                     mid_target = mid_anchor + follow*(mid_target-mid_anchor)
+                    if relative_mid and mid_anchor < 0.:
+                        # A constant negative offset changes the transfer slope
+                        # of the output limiter even on a stable vowel. Keep
+                        # only the excursion from the starting attenuation.
+                        offset = mid_target-mid_anchor
+                        offset *= _ease((abs(offset)-.20)/.30)
+                        mid_target = min(3.,mid_anchor+offset-anchor_weight*min(0.,mid_anchor))
+                        if frame == start:
+                            mid_gain = mid_target
                 mid_gain += mid_alpha*(mid_target-mid_gain)
             if glide and stop - glide <= frame < stop:
                 # Smoothstep in cents, ending at the next pitch with zero slope.
@@ -7896,6 +7913,8 @@ if __name__ == "__main__":
                         help="ease early voiced peaks on aspirated vowel entries")
     parser.add_argument("--open-mid-balance", action="store_true",
                         help="use the singer's native /ɛ/ resonances for mid-vowel balance")
+    parser.add_argument("--open-relative", action="store_true",
+                        help="anchor curved open vowel balance to the initial attenuation")
     parser.add_argument("--open-vowel-balance", action="store_true",
                         help="use the singer's /ɑ/ and /a/ resonances for mid-vowel balance")
     parser.add_argument("--mid-vowel-step", action="store_true",
@@ -8145,6 +8164,8 @@ if __name__ == "__main__":
         parser.error("--rest-entry-level requires --rest-entry")
     if args.open_mid_balance and not args.mid_vowel_balance:
         parser.error("--open-mid-balance requires --mid-vowel-balance")
+    if args.open_relative and not (args.open_vowel_balance and args.mid_vowel_curve):
+        parser.error("--open-relative requires --open-vowel-balance and --mid-vowel-curve")
     if args.open_vowel_balance and not args.mid_vowel_balance:
         parser.error("--open-vowel-balance requires --mid-vowel-balance")
     if args.mid_vowel_step and not args.mid_vowel_curve:
@@ -8892,6 +8913,9 @@ if __name__ == "__main__":
     if args.open_mid_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openmidbalance/1",
                     openMidBalance=True)
+    if args.open_relative:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openrelative/1",
+                    openRelative=True)
     if args.open_vowel_balance:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openvowelbalance/1",
                     openVowelBalance=True)
