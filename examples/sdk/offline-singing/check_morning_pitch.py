@@ -11,9 +11,9 @@ from morning_arc import contour
 from morning_pitch import glide, previous_by_voice, render, rms, song
 
 
-def estimate(x, center, mid):
-    # Normalized autocorrelation on 30 ms near the expected pitch.
-    w = x[center-720:center+720]
+def estimate(x, center, mid, *, half=720):
+    # Normalized autocorrelation on 30 ms by default near the expected pitch.
+    w = x[center-half:center+half]
     expected = 48000/(440*2**((mid-69)/12))
 
     def corr(k):
