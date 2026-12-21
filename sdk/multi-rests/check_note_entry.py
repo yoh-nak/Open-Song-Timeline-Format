@@ -8,7 +8,8 @@ from edit_rests import stage_reveal_ticks
 from note_entry import (stage_note_entry, stage_note_delete, stage_note_change,
                         stage_chord_change, stage_chord_add, stage_chord_delete, stage_chord_transpose,
                         stage_chord_revoice, stage_note_move, stage_note_copy, stage_phrase_copy, stage_phrase_move,
-                        stage_phrase_delete, stage_phrase_stretch, stage_phrase_transpose)
+                        stage_phrase_delete, stage_phrase_stretch, stage_phrase_transpose,
+                        inspect_phrase_visits)
 
 
 def enter(source, start, end, voice="lower-voice", key="inserted"):
@@ -621,6 +622,41 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: transpose(repeated.after, 1, 0, 7680))
     rejected("STALE_SOURCE", lambda: stage_phrase_transpose(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800, semitones=2))
+    def visits(data, start=0, end=15360, voice="voice", left=1440, right=3840):
+        return inspect_phrase_visits(data, read(data), voice_id=voice, source_start_tick=left,
+                                     source_end_tick_exclusive=right, plan_id="notation-repeat",
+                                     performance_start_tick=start, performance_end_tick_exclusive=end,
+                                     max_checks=100000)
+
+    marked_loop = sdk.stage_notation_marks(fourth.after, [("e", "p")], []).copy_bytes()
+    moved_loop = transpose(marked_loop, 2, 1440, 3840)
+    for data, steps in [(marked_loop, 0), (moved_loop.after, 2)]:
+        hits = visits(data)
+        assert len(hits) == 8
+        assert {(h.visit_id, h.performance_start_tick, h.performance_end_tick, h.note.id,
+                 h.note.pitch, h.note.start_tick, h.note.end_tick) for h in hits} == {
+            (f"visit:{i}", tick, tick + 2400, key, pitch + steps, 1440, 3840)
+            for i, tick in enumerate((1440, 5280))
+            for key, pitch in zip(("c", "e", "g", "seventh"), (60, 64, 67, 71))}
+        assert visits(data, 3840, 5280) == []
+        assert visits(data, 5281, 5282) == [h for h in hits if h.visit_id == "visit:1"]
+        assert [h.note.pitch for h in visits(data, voice="lower-voice")] == [48, 48]
+        assert [h.performance_start_tick for h in visits(data, left=9600, right=10080)] == [13440]
+    before_loop, after_loop = map(json.loads, (marked_loop, moved_loop.after))
+    assert after_loop["performancePlans"] == before_loop["performancePlans"]
+    for key in ("marks", "spans"):
+        assert before_loop["notation"][key] and after_loop["notation"][key] == before_loop["notation"][key]
+    assert transpose(moved_loop.after, -2, 1440, 3840).after == marked_loop
+    assert moved_loop.undo(moved_loop.after) == marked_loop
+    rejected("INVALID_PERFORMANCE_TICKS", lambda: visits(marked_loop, 3, 3))
+    rejected("INVALID_PERFORMANCE_TICKS", lambda: visits(marked_loop, False))
+    rejected("PARTIAL_NOTE", lambda: visits(marked_loop, left=1920))
+    rejected("PLAYBACK_BOUNDARY", lambda: visits(marked_loop, right=9600))
+    rejected("STALE_SOURCE", lambda: inspect_phrase_visits(moved_loop.after, read(marked_loop),
+             voice_id="voice", source_start_tick=1440, source_end_tick_exclusive=3840,
+             plan_id="notation-repeat", performance_start_tick=0, performance_end_tick_exclusive=15360,
+             max_checks=100000))
+    print("Phrase visits: marked tied chord, two passes, window overlap, bass and inverse passed.")
     print("Phrase transpose: both voices, tied written pitches, marks, range limits and inverse passed.")
     print("Phrase stretch: exact expansion, compression, fixed origin, six ties, regroup and undo passed.")
     print("Phrase delete: four ties, preserved bass, half-open range, regroup and exact restoration passed.")

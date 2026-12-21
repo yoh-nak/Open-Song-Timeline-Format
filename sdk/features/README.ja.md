@@ -28,6 +28,7 @@
 | フレーズ削除 | 1声部の和音と後続音をまとめて削除し、後続の小節や他声部の位置を保ちます。空いた小節は指定範囲で複小節休符にまとめられます。 | [stage_phrase_delete](../multi-rests/README.md#delete-phrase) | [状況](#delete) |
 | フレーズの伸縮 | 選択範囲の始点を固定し、音の長さと間隔を同じ比率で伸縮します。整数 Tick に収まらない場合は変更しません。 | [stage_phrase_stretch](../multi-rests/README.md#stretch-phrase) | [状況](#stretch) |
 | フレーズの移調 | 指定した声部の和音と後続音を半音単位でまとめて移調します。タイ、強弱記号、他声部と調号を保ちます。 | [stage_phrase_transpose](../multi-rests/README.md#transpose-phrase) | [状況](#transpose) |
+| 反復時の発音位置を確認 | 選択した声部の音符が演奏順のどこで鳴るかを、元の音符 ID と再生 Tick で確認できます。 0.18.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27) | [inspect_phrase_visits](../multi-rests/README.md#phrase-visits) · [check_note_entry.py](../multi-rests/check_note_entry.py) |
 | Keys DSP | 保存した音源の状態とMIDIから音声を再現し、再生が遅れた箇所を比較します。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) | [状況](#keys) |
 | Portable DSP | 録音の音量や音色を調整し、残響を加えます。 | [DSP](#dsp) · [WASAPI](../../examples/sdk/effects-host/README.md) | [DSP](#dsp-status) · [Delay](#delay) |
 | 歌声合成 | 歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) | [IPA](#ipa) · [Host](#singing) |

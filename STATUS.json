@@ -26075,5 +26075,24 @@
     "editionAndFileVersions": "docs/OVERVIEW.md#edition-and-file-versions",
     "chooseSdkByApplication": "docs/OVERVIEW.md#choose-sdk",
     "translatedApiAndGuideFigures": 114
+  },
+  "multiRestPhraseVisits18": {
+    "branch": "develop",
+    "unit": "sdk/multi-rests",
+    "version": "0.18.0-rc.1",
+    "scope": "note_entry.py inspect_phrase_visits, D6-113 preview. No SDK export or schema change.",
+    "preflight": {
+      "outputFree": 11776000,
+      "tempFree": 11776000,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check_note_entry.py with published wheel 1.1.27: marked chord at 1440 and 5280, before and after transpose",
+      "check_edits.py",
+      "check.py"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. One voice, explicit finite plan. No DAW or renderer. No publication.",
+    "cleanup": "artifacts/release-units/multi-rests-0.13 through 0.17 temporary verification extractions only, 70 files matching retained ZIPs, 1003641 logical bytes to 0.",
+    "next": "python tools/release_units.py multi-rests 0.18.0-rc.1"
   }
 }

@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.17.0-rc.1
+# OSTF multi-rests 0.18.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[反復時の発音位置を確認](#phrase-visits) · 選択した声部の音符が演奏順のどこで鳴るかを、元の音符 ID と再生 Tick で確認できます。 0.18.0-rc.1 · 候補。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [フレーズの移調](#transpose-phrase) · 指定した声部の和音と後続音を半音単位でまとめて移調します。タイ、強弱記号、他声部と調号を保ちます。 [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公開プレビュー。1パート内の1声部限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -48,6 +50,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Inspect repeated notes](#phrase-visits) · Find the playback positions of a written selection by voice, retaining note IDs and visit IDs. 0.18.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Transpose a phrase](#transpose-phrase) · Shift chords and later notes by whole semitones in one voice. Keep ties, dynamics, other voices and the key signature. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Stretch a phrase](#stretch-phrase) · Scale durations and spacing around the fixed selection start. Reject fractional ticks. 0.16.0-rc.1 · Candidate. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -89,6 +93,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Consultar notas repetidas](#phrase-visits) · Localice cada aparición de las notas de una voz en la reproducción mediante los identificadores de nota y de visita. 0.18.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
+
 [Transportar una frase](#transpose-phrase) · Transporte los acordes y las notas siguientes de una voz por semitonos. Conserve las ligaduras de prolongación, los matices, las demás voces y la armadura. [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [Estirar o comprimir una frase](#stretch-phrase) · Ajuste las duraciones y los intervalos de tiempo sin mover el inicio de la selección. Se rechazan los ticks fraccionarios. 0.16.0-rc.1 · Candidato. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -129,6 +135,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[检查反复演奏位置](#phrase-visits) · 按声部查看选中音符在演奏顺序中的位置，保留原音符 ID 和访问 ID。 0.18.0-rc.1 · 候选版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
 [乐句移调](#transpose-phrase) · 以半音为单位移动单个声部的和弦和后续音符，保留延音线、力度记号、其他声部和调号。 [0.17.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.17.0-rc.1) · 公开预览版。仅限一个分谱内的一个声部。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
 
@@ -946,3 +954,45 @@ empty or clipped selections (EMPTY_SELECTION, PARTIAL_NOTE), repeat or visit edg
 non-integer or zero steps (INVALID_SEMITONES, UNCHANGED_NOTE) and any pitch outside 0–127 (INVALID_PITCH).
 A mismatched Core pitch (PLAYBACK_MISMATCH), missing written note (MISSING_WRITTEN_NOTE) or other
 score change (UNRELATED_CHANGE) aborts the whole edit. See [tests](check_note_entry.py).
+
+<a id="phrase-visits"></a>
+## Inspect repeated notes · 0.18.0-rc.1
+
+`note_entry.inspect_phrase_visits(source: bytes, report: dict, *, voice_id: str, source_start_tick: int, source_end_tick_exclusive: int, plan_id: str, performance_start_tick: int, performance_end_tick_exclusive: int, max_checks: int) -> list[sdk.CoreVisitNote]`
+
+Read-only Python reference example. Use a fresh report with Source Tick origin 0.
+Select complete written attacks in one voice, then query a half-open performance window in
+an explicit orderedFinite plan. Both ranges use integer ticks and exclude the right edge.
+An overlapping gate retains its full start and end. No hits returns an empty list.
+The SDK check budget applies to read_core_visit_note_window. No new SDK export or schema change.
+
+楽譜上の四和音は1つです。2回目の途中を指定しても、発音開始は 5280 Tick として返ります。
+The same written chord sounds twice. A window inside the second pass returns the original onset at 5280.
+
+~~~text
+                 start    end (exclusive)    pitches
+Source            1440    3840               60 64 67 71
+visit:0           1440    3840               60 64 67 71
+visit:1           5280    7680               60 64 67 71
+~~~
+
+~~~py
+import ostf_sdk as sdk
+from multi_rests import inspect_rests
+from note_entry import inspect_phrase_visits
+notes = [sdk.CoreNotePlacement(k, 1440, 3840, p)
+         for k, p in zip(("c", "e", "g", "seventh"), (60, 64, 67, 71))]
+base = sdk.stage_notation_melody(6, notes, allow_chords=True).copy_bytes()
+src = sdk.stage_notation_repeats(base, [(0, 2, 2)]).copy_bytes()
+hits = inspect_phrase_visits(src, inspect_rests(src, origin_tick=0), voice_id="voice",
+    source_start_tick=1440, source_end_tick_exclusive=3840, plan_id="notation-repeat",
+    performance_start_tick=5281, performance_end_tick_exclusive=5282, max_checks=100000)
+assert sorted(h.note.pitch for h in hits) == [60, 64, 67, 71]
+assert all(h.visit_id == "visit:1" and h.performance_start_tick == 5280 for h in hits)
+~~~
+
+STALE_SOURCE, UNKNOWN_VOICE, INVALID_TICKS, EMPTY_SELECTION, PARTIAL_NOTE and PLAYBACK_BOUNDARY
+follow the [phrase selection rules](#transpose-phrase). Invalid performance windows raise
+INVALID_PERFORMANCE_TICKS. Inconsistent Core attacks raise PLAYBACK_MISMATCH. SDK errors for
+unsupported plans, invalid arguments and exhausted budgets propagate. A written edit affects
+all visits, even when the query shows only one. See [tests](check_note_entry.py).

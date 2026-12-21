@@ -358,6 +358,30 @@ def _phrase_selection(source, report, voice_id, source_start_tick, source_end_ti
     return checked, n, lines, track, members
 
 
+def inspect_phrase_visits(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
+                          source_end_tick_exclusive: int, plan_id: str, performance_start_tick: int,
+                          performance_end_tick_exclusive: int, max_checks: int) -> list[sdk.CoreVisitNote]:
+    """Read the selected voice's complete attacks overlapping a performance window."""
+    _, _, _, track, members = _phrase_selection(
+        source, report, voice_id, source_start_tick, source_end_tick_exclusive)
+    require(type(performance_start_tick) is int and type(performance_end_tick_exclusive) is int
+            and 0 <= performance_start_tick < performance_end_tick_exclusive, "INVALID_PERFORMANCE_TICKS")
+    doc_track = json.loads(source)["tracks"][track]
+    track_id, clip_id = doc_track["id"], doc_track["clips"][0]["id"]
+    visits = sdk.read_core_visit_note_window(source, plan_id, performance_start_tick,
+                                             performance_end_tick_exclusive, len(source), max_checks)
+    result = []
+    for visit in visits:
+        note = visit.note
+        if (note.track_id, note.clip_id) != (track_id, clip_id) or note.id not in members:
+            continue
+        attack = members[note.id]
+        require((note.start_tick, note.end_tick, note.pitch) ==
+                (attack.start_tick, attack.end_tick_exclusive, attack.pitch), "PLAYBACK_MISMATCH")
+        result.append(visit)
+    return result
+
+
 def stage_phrase_transpose(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
                            source_end_tick_exclusive: int, semitones: int) -> RestEdit:
     """Transpose complete attacks in one voice, retaining written timing and ties."""
