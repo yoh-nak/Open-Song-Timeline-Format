@@ -15,8 +15,15 @@ function read(name,digest) {
 }
 const plan=JSON.parse(read('plan.json',pin));
 const {startFrame,frameCount,rateHz,channels,format}=plan.pcm;
-requireMatch(plan.format==='paired-velocity/1' && startFrame===28800 && frameCount===162480 &&
+const partial=plan.format==='paired-velocity-range/1';
+const parent=partial ? JSON.parse(read('parent.json',plan.sha256['parent.json'])) : plan;
+const origin=parent.pcm.startFrame, limit=origin+parent.pcm.frameCount;
+requireMatch(parent.format==='paired-velocity/1' && origin===28800 && limit===191280 &&
+             parent.pcm.rateHz===48000 && parent.pcm.channels===1 && parent.pcm.format==='s16le' &&
              rateHz===48000 && channels===1 && format==='s16le','unsupported layout');
+requireMatch(Number.isSafeInteger(startFrame) && Number.isSafeInteger(frameCount) &&
+             startFrame>=origin && frameCount>0 && startFrame+frameCount<=limit &&
+             (!partial || plan.mode===mode),'invalid interval or mode');
 const asset=name=>read(name,plan.sha256[name]);
 const size=frameCount*2;
 const header=Buffer.alloc(44);
@@ -36,6 +43,7 @@ function frame(tick) {
   return n;
 }
 function replay() {
+  requireMatch(plan.sha256['edited.ostf']===parent.sha256['edited.ostf'],'wrong score binding');
   const song=JSON.parse(asset('edited.ostf'));
   const [first,next,...extra]=song.timeline.tempoChanges;
   requireMatch(song.ppq===960 && first.at===0 && first.bpm===100 && next.at===3360 &&
@@ -45,7 +53,7 @@ function replay() {
   requireMatch(clip.id==='clip.lead' && perf.voiceId==='voice.lead','wrong voice');
   const base=asset('base.pcm'), lead=asset('lead.pcm');
   requireMatch(base.length===size && lead.length===size,'wrong PCM length');
-  const rows=plan.rows;
+  const rows=parent.rows;
   const ids=new Set();
   requireMatch(rows.length>=2 && rows.length===clip.notes.filter(n=>n.velocity!==undefined).length,
                'incomplete edits');
@@ -58,7 +66,7 @@ function replay() {
       n.start===p.start && p.duration<=n.duration && n.velocity===row.velocity &&
       Number.isInteger(n.velocity) && n.velocity>=1 && n.velocity<96 &&
       row.gainDb===(n.velocity-96)/8 && a===frame(clip.start+p.start) &&
-      b===frame(clip.start+p.start+p.duration) && a>=startFrame && b<=startFrame+frameCount &&
+      b===frame(clip.start+p.start+p.duration) && a>=origin && b<=limit &&
       b-a>=1440 && (!prev || prev.endFrame<=a) &&
       row.joinedFrom===(prev?.endFrame===a ? prev.noteId : undefined),'invalid envelope');
     ids.add(n.id);
@@ -66,7 +74,9 @@ function replay() {
   const smooth=t=>t*t*(3-2*t);
   for (const [i,row] of rows.entries()) {
     const prev=rows[i-1], next=rows[i+1];
-    for (let f=row.startFrame; f<row.endFrame; ++f) {
+    // Keep the original gate and its neighbours even for a one-frame slice.
+    const stop=Math.min(row.endFrame,startFrame+frameCount);
+    for (let f=Math.max(row.startFrame,startFrame); f<stop; ++f) {
       const left=f-row.startFrame, right=row.endFrame-1-f;
       let db=row.gainDb*smooth(Math.min(1,left/480,right/480));
       if (left<480 && row.joinedFrom!==undefined)

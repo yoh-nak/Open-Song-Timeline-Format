@@ -29,11 +29,15 @@ PCM = roundEven(base + (roundEven(lead × 10^(dB/20)) − lead) / 2)
 
 ## ja
 
+[区間](slice-velocity.md#ja)
+
 [連続した弱音の例](legato-velocity.md#ja)専用です。出力先には新しい名前を指定します。受け側に渡すのは Node.js のスクリプト、計画ファイル、信頼できる経路で伝えた計画のハッシュ、選んだ経路の素材です。ハッシュ単独では配布者を認証できません。stored は保存音声を照合して取り出します。replay は強弱適用前のミックスと主旋律から強弱を再計算します。歌声の再合成やOSTFPの新仕様は含みません。
 
 同じWindows環境の別フォルダーで2通りの割り当てを検証しました。両経路でWAV全体が一致しました。素材の欠落や変更、時刻、接続元、減衰量の不一致は拒否しました。聴感、他OS、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Range](slice-velocity.md#en)
 
 For the [joined soft vowels fixture](legato-velocity.md#en) only. Choose fresh output names. Send the Node.js script, plan, trusted plan hash and assets for the chosen mode. A hash alone does not authenticate a publisher. Stored mode verifies and copies audio. Replay recalculates gain from the pre-velocity mix and lead. This example neither synthesizes voices nor extends OSTFP.
 
@@ -41,11 +45,15 @@ Two assignments in separate folders on one Windows host yielded byte-identical W
 
 ## es
 
+[Tramo](slice-velocity.md#es)
+
 Solo para el [ejemplo de vocales suaves](legato-velocity.md#es). Use destinos nuevos. Envíe el script de Node.js, el plan, su resumen por un canal de confianza y los materiales del modo elegido. El resumen por sí solo no autentica al distribuidor. Stored verifica y copia el audio. Replay recalcula la ganancia con la mezcla y la voz principal previas al ajuste. No sintetiza voces ni amplía OSTFP.
 
 Dos asignaciones en carpetas separadas del mismo equipo Windows produjeron WAV idénticos en ambos modos. Se rechazaron materiales ausentes o alterados y discrepancias de tiempo, enlace o ganancia. Sin evaluar escucha, otros sistemas, DAW ni tiempo real.
 
 ## zh
+
+[区间](slice-velocity.md#zh)
 
 仅适用于[弱音连接示例](legato-velocity.md#zh)。请使用新的输出名称。传给接收方 Node.js 脚本、计划文件、通过可信渠道发送的计划哈希和所选模式的素材。仅凭哈希无法认证发布者。stored 核对并复制音频。replay 根据力度处理前的混音和主旋律重新计算增益。本例不重新合成人声，也不扩展 OSTFP。
 
