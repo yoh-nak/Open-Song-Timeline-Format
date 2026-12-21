@@ -29,11 +29,15 @@ frame    voice    singer     wideband          low pass
 
 ## ja
 
+[母音の響きの比較](parallel.md#ja)
+
 [歌手を交換した例](cast-ranges.md#ja)の試聴用コピーに、約48ミリ秒の音程移行を3か所追加します。別音節の母音が連続し、各200ミリ秒以上、音程差が1〜3半音で、両音に既存カーブがない場合が対象です。元の指定、先行子音、休符は維持します。受信例では2音目以降も pitchCurves の at をクリップ先頭から数えるよう修正しました。
 
 差分合成4本と全体合成が一致し、独立受信側で3区間を再合成しました。表は境界前後の2時点の推定音程差です。下声の上昇は母音変化の影響で測定法による差が大きく、連続性は未確定です。聴感、言語別の明瞭度、実機DAW、リアルタイムは未評価です。
 
 ## en
+
+[Parallel vowel filters](parallel.md#en)
 
 The [two casts](cast-ranges.md#en) use a preview copy with three roughly 48 ms approaches. Adjacent vowels in distinct units must each last at least 200 ms, differ by 1–3 semitones and have no authored curve on either note. Existing curves, pickups and rests remain intact. The receiver now counts pitchCurves at from the clip start even for later notes.
 
@@ -41,11 +45,15 @@ Four partial WAVs matched full renders. The independent receiver regenerated thr
 
 ## es
 
+[Filtros vocálicos](parallel.md#es)
+
 Las [dos combinaciones](cast-ranges.md#es) usan una copia con tres transiciones de unos 48 ms. Se requieren vocales contiguas de unidades distintas de al menos 200 ms cada una, separadas por 1–3 semitonos y sin curvas en ambas notas. Se conservan curvas, anticipaciones y silencios. El receptor mide at desde el inicio del clip también en notas posteriores.
 
 Cuatro WAV parciales coincidieron con la síntesis completa. El receptor independiente regeneró tres intervalos. La tabla compara dos estimaciones de F0 por transición. El ascenso inferior depende mucho del estimador durante el cambio de vocal. Quedan sin verificar la continuidad, la escucha, la inteligibilidad por idioma, DAW y tiempo real.
 
 ## zh
+
+[元音滤波器](parallel.md#zh)
 
 [两组歌手](cast-ranges.md#zh)使用试听副本，在三处加入约48毫秒的音高过渡。相邻元音须来自不同单元，各至少200毫秒，相差1至3个半音，两个音符均无已有曲线。保留原曲线、先行辅音和休止。接收端对后续音符也从片段起点计算 at。
 
