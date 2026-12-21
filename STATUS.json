@@ -1,4 +1,13 @@
 {
+  "singingShortConsonantSupport": {
+    "branch": "develop",
+    "verifiedSource": "f6acb6d538801d96fde9b0a42849f3aaf4eef00b",
+    "scope": "examples/sdk/offline-singing/short_s.py, chain_s.py, check_short_s.py, short-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM, 24 mixes. 12 corrected 6.25 or 12.5 ms consonants measured 3 dB below per-syllable processing within 0.001 dB. Samples changed outside consonants vs joined before normalization fell from 11106 to zero. Peak boost 2.970 dB. Silence and s16 probes passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-short-s-example.zip SHA-256 26b39f5fb2c549da34c17021311d2f59d143355fd13457491df7bf1de49df9e0",
+    "next": "Compare consonant energy and spectral balance at additional pitches and vowel transitions."
+  },
   "singingChainSupport": {
     "branch": "develop",
     "verifiedSource": "c5375d3f6e659515cb08746fab94cc1a2d0ae86d",

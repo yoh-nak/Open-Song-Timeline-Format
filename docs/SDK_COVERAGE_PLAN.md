@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · f6acb6d53 · [Short consonant support](../examples/sdk/offline-singing/short-s.md#en) Windows, two assignments, 24 mixes, 6.25 and 12.5 ms, exact full PCM, CPython 3.12.14. Listening pending.
+
 2026-12-22 · c5375d3f6 · [Three-syllable mix support](../examples/sdk/offline-singing/chain-s.md#en) Windows, two assignments, 24 mixes, 12 corrected transitions, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 8b8399c75 · [Connected syllable attenuation](../examples/sdk/offline-singing/joined-s.md#en) Windows, two assignments, 24 mixes, 12 rest controls, exact full PCM, CPython 3.12.14. Listening pending.
