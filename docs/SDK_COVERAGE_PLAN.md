@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · a856c0b84 · [Onset phase](../examples/sdk/offline-singing/phase-si.md#en) Windows, two vowel seeks, 264 internal phase probes, 24 controls, 4 ms exceptions, CPython 3.12.14. Listening pending.
+
 2026-12-22 · 5d53744c3 · [Low vowel periods](../examples/sdk/offline-singing/cycle-si.md#en) Windows, two vowel seeks, 192 isolated gates, 4 ms exceptions, CPython 3.12.14. Listening pending.
 
 2026-12-22 · bf9973386 · [Vowel attack](../examples/sdk/offline-singing/ease-si.md#en) Windows, two vowel seeks, 164 isolated gates, low-note exceptions, CPython 3.12.14. Listening pending.

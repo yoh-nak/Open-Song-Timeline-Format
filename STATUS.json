@@ -1,4 +1,13 @@
 {
+  "singingPhaseSi": {
+    "branch": "develop",
+    "verifiedSource": "a856c0b848341abbe58515a5b16889b2086a1e01",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --phase-si, check_phase_si.py, check_phase_levels.py, repeat_si_phase.py, check_cycle_si.py, phase-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 264 internal phase probes, mean onset SD 1.837 to 0.919 dB at 4 ms and 1.179 to 0.587 dB for first period, worst adjacent rise regression 0.409 dB. 24 MIDI 60 controls identical. Two external pitch edits and vowel seeks matched full, cycle regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-phase-si-example.zip SHA-256 00dde666fed76d70bd2d16fc95be85788fbae3d5d0d7b8b5e55c570ac48b3cfe",
+    "next": "Check onset variation in connected phrases with changing vowel context and natural incoming state."
+  },
   "singingCycleSi": {
     "branch": "develop",
     "verifiedSource": "5d53744c3d55735e148c755e95590e20b424da18",
