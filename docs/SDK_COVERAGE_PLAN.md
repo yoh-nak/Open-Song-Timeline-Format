@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+[SDK feature reference](../sdk/features/README.md) · [SDK機能一覧](../sdk/features/README.ja.md) · [Español](../sdk/features/README.es.md) · [简体中文](../sdk/features/README.zh.md) · 2026-12-21. The seven tables separate SDK exports, native libraries, reference hosts and offline examples. Studio integration remains unverified.
+
 2026-12-21 · 58ac54237 · [Pitch edge replay](../tools/pitch_edge_study.md#pitch-edge-replay1) · Internal Python to Node replay of 12 saved edits, canonical mono PCM16 at 44.1 kHz. No SDK, ABI or pitch-render-v1 changes. 既存の境界処理の図と測定条件を維持。実DAW・聴感未確認。
 
 2026-12-21 · 316659397 · [External singing host](../examples/sdk/offline-singing/singing-host.md#en) singing-host/1 draft, example JSONL worker and Node.js host callbacks. Strict inspect/render, bound request IDs, aligned PCM and block reads. No SDK export, published standard, engine protocol or native ABI change. Missing-engine OSTFP fallback integration remains separate.
