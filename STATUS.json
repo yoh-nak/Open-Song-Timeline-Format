@@ -1,4 +1,18 @@
 {
+  "savedArrangementSession": {
+    "branch": "develop",
+    "verifiedCommit": "5dba6b8f3f1979456eecbf6d0f37ca2b08331476",
+    "scope": "examples/sdk/scoped-generation/saved-arrangement.mjs and saved-session.mjs, staged-session/1 host storage outside OSTFP. SDK 1.1.27 checkout example only.",
+    "environment": "Windows, CPython 3.12.14, Node.js 24.19.0",
+    "checks": [
+      "npm --prefix sdk/typescript run build",
+      "python -m unittest discover -s examples/sdk/scoped-generation -p test_*.py (27 passed, including five test_saved_session.py cases)",
+      "Four catalog editions and new example links checked"
+    ],
+    "evidence": "Fresh processes restored choices, settings, B score and exact pre-Apply bytes after Undo. Competing processes saved one choice. Missing receipts and damaged data rejected. Triggered receipt failure rolled back.",
+    "limits": "One Apply and Undo per key. Trusted host database. No DAW, power-loss, remote AI, full SDK suite or new distribution.",
+    "next": "Run python examples/sdk/scoped-generation/test_saved_session.py with PYTHONPATH=sdk/python/src and test a second arrangement round on the saved revision."
+  },
   "scoreEighthPairs": {
     "branch": "develop",
     "engine": "staff-grid 0.4",
