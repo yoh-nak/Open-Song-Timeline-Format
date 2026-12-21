@@ -85,8 +85,8 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 |---|---|---|---|---|---|---|
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Two instances of one product |
 | CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with VST3 |
-| VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Untested |
-| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with AUv3 |
+| VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Two VST3 instances and pairing with CLAP |
+| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with VST3 or AUv3 |
 | AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Save / reopen | Paired with CLAP |
 | AUv2 | — | — | — | — | — | — |
 | AAX | × | × | × | × | × | × |

@@ -6,6 +6,8 @@
 <a id="ja"></a>
 ## 日本語
 
+同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴・テイク採用ではMIDI出力要求までを確認し、実音源への接続は未検証です。
+
 **VST3としての発見**　ホストが検索する場所に対応OS・CPU用のバンドルを置きます。ホストがモジュールをロードし、ファクトリーから対象クラスを列挙して、IComponentを生成できることが前提です。通常のVST3一覧への表示だけでは、OSTF Toolsの対応は分かりません。
 
 **OSTF Toolsとしての発見と実行**　制御スレッドで実インスタンスの発見IIDを照会し、記述子を読み取ります。名前やメーカー名で判定しません。実行には同じインスタンスの共通提案IID、合意した改訂・操作・対象、ホストが選択範囲で提供できる必須能力が必要です。挿入時と適用前に再照会します。
@@ -17,6 +19,8 @@
 <a id="en"></a>
 ## English
 
+Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition and take adoption checked MIDI requests without an actual instrument route.
+
 A VST3 scan needs a compatible bundle in a scanned location, successful module loading, factory enumeration and component creation. Query the live component for discovery and validate its descriptor. To run, recheck the same instance for proposal support, shared revision, operation, target and all required host features.
 
 Audition requires separate start, stop and selected-track instrument output capabilities. It leaves the score and history unchanged. Editing adds a third take and its own output, switches the saved Comp and flags together, and preserves both originals. A changed project, revision, score, selection or lost capability blocks Apply. One Undo restores the original bytes.
@@ -24,12 +28,16 @@ Audition requires separate start, stop and selected-track instrument output capa
 <a id="es"></a>
 ## Español
 
+Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. La escucha y la selección de tomas de ToolsGain comprobaron solicitudes MIDI sin conectar un instrumento real.
+
 Para descubrir un VST3, el host debe encontrar un paquete compatible, cargar el módulo, enumerar las clases y crear el componente. Consulta la interfaz de descubrimiento y valida el descriptor de la instancia. Para ejecutar, comprueba en esa instancia la interfaz de propuestas, la revisión, la operación, el destino y las capacidades requeridas.
 
 La escucha exige inicio, parada y salida al instrumento de la pista seleccionada. No cambia la canción ni el historial. La edición conserva las dos tomas y añade otra con su propia salida. La selección de Comp y los estados de reproducción cambian juntos. Si cambian el proyecto, la revisión, el contenido, la selección o las capacidades necesarias, se rechaza la operación. Deshacer recupera los bytes originales.
 
 <a id="zh"></a>
 ## 简体中文
+
+在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听与录音版本选用测试验证了 MIDI 输出请求，未连接实际乐器。
 
 VST3 宿主需要在扫描路径中找到兼容的插件包，加载模块，枚举类并创建组件。查询实际组件的发现接口并验证描述信息。执行时还需确认同一实例的提案接口、共同版本、操作、目标和宿主能力。
 
@@ -73,4 +81,4 @@ python examples/sdk/tool-session/consumer.py
 python examples/sdk/tool-session/replay.py DIRECTORY_WITH_WHEEL_AND_TGZ
 ```
 
-[Isolated replay](replay.py) checks the [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json) and copies the two installed runtime dependencies at lockfile versions. The example uses the JS process transport in place of native loading. Memory records instrument callbacks. SQLite exercises edit-only persistence, a competing writer, rollback and reopening. No native DAW, actual audio, VST3 build of these operations or complete profile certification is claimed. Core 6.0.0 input is bounded to 262,144 bytes. Editing reserializes the JSON and excludes Clip Choices, dynamic selection, generation and extensions. Keep the original for Undo. These are optional example IDs with no SDK export, ABI or schema change.
+[Isolated replay](replay.py) checks the [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json) and copies the two installed runtime dependencies at lockfile versions. The isolated package replay uses the JS transport. The [Mac VST3 run](../../../docs/MAC_PLUGINS.md) uses the same acceptance cases through the existing proposal IID and adds a malformed-request check. Memory records instrument callbacks. SQLite exercises edit-only persistence, a competing writer, rollback and reopening. No native DAW, audible MIDI preview or complete profile certification is claimed. Core 6.0.0 input is bounded to 262,144 bytes. Editing reserializes the JSON and excludes Clip Choices, dynamic selection, generation and extensions. Keep the original for Undo. These are optional example IDs with no SDK export, ABI or schema change.

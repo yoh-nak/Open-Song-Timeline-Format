@@ -1,4 +1,14 @@
 {
+  "macToolInstances": {
+    "branch": "develop",
+    "verifiedCommit": "04b2f4d372cd0ff53d38c9699b304c7a7e2c198e",
+    "run": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50719873300/job/156509382684",
+    "scope": "sdk/cpp/tests/macos + examples/sdk/tool-session/vst3_consumer.py + examples/sdk/tools-editing/check_mac_checkpoints.py. Optional Tools revision 1. Core 6.0.0, OSTFP 2.0.",
+    "checks": "macOS 15 arm64 and Rosetta x86_64, simultaneous VST3 controller/PCM/state isolation and 12 MIDI tests each. arm64 VST3 pair and VST3/CLAP OSTFP save, restart, stale rejection, Undo and device binding replay. Windows JS consumer 11 tests.",
+    "limits": "No physical Intel Mac, real DAW or instrument sound in the MIDI test. Development signatures only.",
+    "cleanup": "Removed 53370341 logical bytes of duplicate SDK 1.1.27 source ZIP after SHA-256 comparison. Original retained in integrated release assets.",
+    "next": "Connect the selected-track MIDI callback to a native instrument and measure PCM onset and stop. Run python3 examples/sdk/tool-session/vst3_consumer.py BUILD with PYTHONPATH=sdk/python/src."
+  },
   "studioIntegrationReport": {
     "branch": "develop",
     "verifiedSource": "43b1e9e9512994314a2475f07b752c4b591e8f23",

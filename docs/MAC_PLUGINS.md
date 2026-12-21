@@ -7,32 +7,40 @@
 <a id="ja"></a>
 ## 日本語
 
+同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴・テイク採用ではMIDI出力要求までを確認し、実音源への接続は未検証です。
+
 4つのバンドルはUniversal 2です。Apple Siliconのネイティブ実行とRosetta経由のx86_64実行で確認しました。Intel Mac実機は未検証です。
 
 macOSで参照ホストがバンドルを読み込み、ゲインを変更して出力を検査します。古い値を前提にした変更を拒否し、逆操作で元の状態バイトに戻します。別プロセスでは編集済み状態を読み込んで出力を再検査します。VST3の一般プラグインとOSTF Tools対応クラスは別々に判定します。CLAPのテストは標準のパラメーター・状態拡張を使います。
 
-バンドルは開発用のアドホック署名です。実DAWのスキャン、DAWのUndo履歴、任意の市販製品、プリセット一覧、複数インスタンスの同時使用はこの試験の範囲外です。
+バンドルは開発用のアドホック署名です。実DAWのスキャン、DAWのUndo履歴、任意の市販製品、プリセット一覧はこの試験の範囲外です。
 
 <a id="en"></a>
 ## English
 
+Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition and take adoption checked MIDI requests without an actual instrument route.
+
 All four Universal 2 bundles ran on Apple Silicon natively and as x86_64 under Rosetta. Physical Intel Macs remain untested.
 
-The macOS reference hosts load bundles, check gain against audio, reject a stale edit, reverse the edit to the original state bytes and recall the edited state in a fresh process. The VST3 host distinguishes an OSTF Tools class from an ordinary device. CLAP uses its parameter and state extensions. Local ad hoc signatures are for development. DAW scanning and history, commercial products, preset lists and simultaneous instances remain untested here.
+The macOS reference hosts load bundles, check gain against audio, reject a stale edit, reverse the edit to the original state bytes and recall the edited state in a fresh process. The VST3 host distinguishes an OSTF Tools class from an ordinary device. CLAP uses its parameter and state extensions. Local ad hoc signatures are for development. DAW scanning and history, commercial products, and preset lists remain untested here.
 
 <a id="es"></a>
 ## Español
 
+Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. La escucha y la selección de tomas de ToolsGain comprobaron solicitudes MIDI sin conectar un instrumento real.
+
 Los cuatro paquetes Universal 2 se ejecutaron en Apple Silicon de forma nativa y como x86_64 mediante Rosetta. No se probó un Mac Intel físico.
 
-Los hosts de referencia de macOS cargan los paquetes, comparan la ganancia con el audio, rechazan cambios obsoletos y recuperan los bytes originales al deshacer. Otro proceso restaura el estado editado. El host VST3 distingue la clase OSTF Tools del dispositivo normal. CLAP usa sus extensiones de parámetros y estado. La firma ad hoc es local. No se probaron el escaneo ni el historial de un DAW, los productos comerciales, la lista de preajustes ni las instancias simultáneas.
+Los hosts de referencia de macOS cargan los paquetes, comparan la ganancia con el audio, rechazan cambios obsoletos y recuperan los bytes originales al deshacer. Otro proceso restaura el estado editado. El host VST3 distingue la clase OSTF Tools del dispositivo normal. CLAP usa sus extensiones de parámetros y estado. La firma ad hoc es local. No se probaron el escaneo ni el historial de un DAW, los productos comerciales, ni la lista de preajustes.
 
 <a id="zh"></a>
 ## 简体中文
 
+在同一进程中同时运行两个 VST3 实例，验证编辑和撤销时参数、PCM 和状态互不影响。另行保存并重新打开两个 VST3 以及 VST3 与 CLAP 组合的 OSTFP，核对两路音频与设备绑定。ToolsGain 的试听与录音版本选用测试验证了 MIDI 输出请求，未连接实际乐器。
+
 四个 Universal 2 插件包均通过了 Apple Silicon 原生运行和 Rosetta 下的 x86_64 运行测试。尚未在 Intel Mac 实机上验证。
 
-macOS 参考宿主加载插件包，核对增益与音频输出，拒绝基于旧值的修改，撤销后恢复原始状态字节，并在新进程中恢复编辑后的状态。VST3 宿主区分 OSTF Tools 类和普通设备。CLAP 使用参数与状态扩展。临时签名仅供本地开发。此测试未覆盖实际 DAW 的扫描与撤销历史、商业插件、预设列表或多实例同时运行。
+macOS 参考宿主加载插件包，核对增益与音频输出，拒绝基于旧值的修改，撤销后恢复原始状态字节，并在新进程中恢复编辑后的状态。VST3 宿主区分 OSTF Tools 类和普通设备。CLAP 使用参数与状态扩展。临时签名仅供本地开发。此测试未覆盖实际 DAW 的扫描与撤销历史、商业插件或预设列表。
 
 ## macOS 15 · Reference hosts
 
@@ -62,4 +70,26 @@ ctest --test-dir "$work/test" -R '^mac_plugins$' --no-tests=error -V
 ls "$work/test/plugins"
 ```
 
-Keep each .vst3 or .clap directory intact. The test opens the bundles by path and leaves system plug-in folders untouched. These four examples do not implement the separate MIDI audition and take-adoption operations.
+Keep each .vst3 or .clap directory intact. The test opens the bundles by path and leaves system plug-in folders untouched. ToolsGain.vst3 implements the two optional [MIDI operations](../examples/sdk/tool-session/README.md). The other bundles are separate audio fixtures.
+
+## Native acceptance · 2026-12-21
+
+[CI log](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50719873300/job/156509382684) · [MIDI receiver](../examples/sdk/tool-session/vst3_consumer.py) · [OSTFP replay](../examples/sdk/tools-editing/check_mac_checkpoints.py)
+
+```text
+Same process     Start    Edit A    Edit B    Undo B    Undo A
+VST3 A             35%       25%       25%       25%       35%
+VST3 B             35%       35%       75%       35%       35%
+```
+
+Run from the tested checkout after the build above. Each checkpoint run needs a fresh output directory. The checkpoint adapter opens a probe process per device. The C++ test separately exercises shared process memory. The MIDI consumer keeps the same component for discovery and proposal delivery during each test.
+
+```sh
+export PYTHONPATH="$PWD/sdk/python/src"
+python3 examples/sdk/tools-editing/check_mac_checkpoints.py "$work/test" "$work/checkpoints" "$(git rev-parse HEAD)"
+python3 examples/sdk/tool-session/vst3_consumer.py "$work/test"
+# On Apple Silicon with Rosetta
+python3 examples/sdk/tool-session/vst3_consumer.py "$work/test" --intel
+```
+
+The VST3 pair and MIDI cases ran natively and through Rosetta. The OSTFP checkpoint runs used arm64. The VST3 Tool uses Foundation JSON on the control thread. The host still authorizes edits and owns the selected instrument route and undo history.
