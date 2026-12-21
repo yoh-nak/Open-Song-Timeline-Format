@@ -194,3 +194,4 @@ offline-singing/0.2 adaptive si	Reference example	adaptive_si.py CLI, no SDK exp
 offline-singing/0.2 settled si	Reference example	settle_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	18 of 20 onsets processed, 60 pitch probes, full PCM match	check_settle_si.py
 offline-singing/0.2 bent si	Reference example	bend_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	12 pitch bends, 108 pitch probes, full PCM match	check_bend_si.py
 offline-singing/0.2 pitch turns	Reference example	turn_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	16 pitch turns, 144 pitch probes, full PCM match	check_turn_si.py
+offline-singing/0.2 early turns	Reference example	turn_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	32 pitch turns, 288 pitch probes, full PCM match	check_turn_si.py

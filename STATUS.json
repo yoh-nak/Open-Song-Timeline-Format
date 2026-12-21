@@ -1,4 +1,13 @@
 {
+  "singingEarlyTurns": {
+    "branch": "develop",
+    "verifiedSource": "ea9bf2023e49489d21ae4c47846348c2a4c4dc6d",
+    "scope": "examples/sdk/offline-singing/turn_si.py, bend_si.py, check_turn_si.py, early-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 32 Spanish si turns at 12.5 and 25 ms. Early center differences 9.43 to 8.60 cents, 48 of 144 worse, window spans peak. Cubic sampling reduced isolated sine errors at 1, 4 and 8 kHz. Early linear vs cubic peak delta 6 s16 units. Full and resumed PCM identical. Linear bend regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-early-si-example.zip SHA-256 0ff94f67e7d3574ef3fe79965700352d76c96700dad84f3b0e2dca39c7bb336d",
+    "next": "Compare phase residuals against a variable pitch reference across turns."
+  },
   "singingPitchTurns": {
     "branch": "develop",
     "verifiedSource": "8382941db25465509daa6f45ed6ec6e9969c77a2",
