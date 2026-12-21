@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-21 · 37dac9450 · [Vowel after a rest](../examples/sdk/offline-singing/rest-air-span.md#en) Windows CPython 3.12.14, two voices, 40 excerpts and two vowels. Listening pending.
+
 2026-12-21 · 937a66398 · [Vowel before silence](../examples/sdk/offline-singing/vowel-rest-edge.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
 
 2026-12-21 · b03501db8 · [High vowel recovery](../examples/sdk/offline-singing/high-mid-recovery.md#en) Windows CPython 3.12.14, two voices, 8 resumes and two vowels. Listening pending.

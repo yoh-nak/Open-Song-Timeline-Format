@@ -1,4 +1,13 @@
 {
+  "singingRestAirSpan": {
+    "branch": "develop",
+    "verifiedSource": "37dac945054ab1766620da0aee6a8127055d4412",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-air-span, check_rest_air_span.py, rest-air-span.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 100 ms rest, first 10 ms correlation .809-.844 to .959-.961. 725 ms legacy PCM identical. 40 excerpts exact. Full lead and reused lower matched fresh WAVs. +rest-entry/2 checkpoints.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-air-span-example.zip SHA-256 516df4f78f631b3dbaae3fff24913dacb15a1e6e494df748882d2cce27d33f11",
+    "next": "Review air/e/compare.html and air/o/compare.html blind and compare consonant-led reentries."
+  },
   "singingVowelRestEdge": {
     "branch": "develop",
     "verifiedSource": "937a66398384e262a9eef2bc410ce56b30298553",
