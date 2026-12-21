@@ -43,6 +43,8 @@ Ping Pong Delay の試聴ではヘッドホンで最初の音を追ってくだ�
 
 --automation の試聴では2周目の最初の音に注目します。原音は1周目の25%に下がり、前の周の反復音はそのまま返ります。dry.wav はゲイン適用後、reset.wav は折り返しでディレイだけを消す対照、carry.wav は履歴を保つ版です。各周の中点でゲインを1に戻し、末尾4096フレーム手前から8192フレームかけて0.25へ下げます。--ping-automation の境界試験では64フレームの変化を前後32フレームずつに分けます。最初の変化はイベント位置からです。反復音には入力時のゲインが反映され、次の周のゲインはかけ直しません。
 
+--redirect の carry.wav と --automation の carry.wav を1.125秒から聴き比べます。新しい試聴例では2周目以降、折り返しでフェードを中断し、直前のゲイン0.625から2048フレームで1に戻します。反復音は前の入力レベルを保ちます。--ping-redirect のオフライン試験は折り返しから0、1、31フレーム後に64フレームの下降を中断し、16フレームで1に戻します。イベント位置が最初の1ステップです。4周分の左右の音とメーター履歴を照合し、最後に4周期の余韻を収録します。
+
 <a id="en"></a>
 ## Gain and loudness playback probe
 
@@ -81,6 +83,8 @@ Follow the first note of Ping Pong Delay on headphones. Dry stays left. The echo
 Compare reset.wav and carry.wav just after 1, 2 and 3 seconds. Four passes of a one-second phrase end with one second of tail. Only the source wraps over [begin, end). Carry preserves alternating echoes and meter history. Reset clears the delay at each wrap as a control. --ping-loop places an impulse on the last selected frame, runs eight passes and captures four more delay periods. Compare audio and meter history with the expanded reference. Python sums overlapping taps at the first return of each impulse. Offline only, without a source crossfade.
 
 With --automation, listen for the first note on pass two at 25% amplitude while the previous echo continues. dry.wav includes input gain. reset.wav clears only the delay at each wrap and carry.wav preserves it. Restore unity at each midpoint. Start an 8192-frame fade to 0.25 with 4096 frames left. The --ping-automation test uses 32 frames on each side of the wrap, starting on the event frame. Each echo retains its original input gain.
+
+Compare carry.wav from --redirect and --automation at 1.125 s. From pass two the new audition interrupts the fade at each wrap and rises from the previous gain of 0.625 to unity in 2048 frames. Echoes keep their original input levels. The offline --ping-redirect test interrupts a 64-frame fade at offsets 0, 1 and 31 from the wrap. A 16-frame rise takes its first step on the event frame. Check stereo audio and meter history across four passes plus four delay periods of tail.
 
 <a id="es"></a>
 ## Prueba de ganancia y sonoridad
@@ -121,6 +125,8 @@ Compare reset.wav y carry.wav justo después de 1, 2 y 3 segundos. La frase de u
 
 Con --automation la primera nota de la segunda vuelta suena al 25 % mientras continúa el eco anterior. dry.wav incluye la ganancia. reset.wav borra solo el retardo al volver y carry.wav lo conserva. A mitad de cada vuelta se vuelve a 1. A 4096 cuadros del final comienza una bajada de 8192 cuadros hasta 0,25. --ping-automation usa 32 cuadros a cada lado del límite, desde el cuadro del evento. Cada eco conserva su ganancia original.
 
+Compare carry.wav de --redirect y --automation desde 1,125 s. A partir de la segunda vuelta, el nuevo ejemplo interrumpe la bajada en el límite y vuelve de 0,625 a 1 en 2048 cuadros. Los ecos conservan su nivel original. --ping-redirect interrumpe una bajada de 64 cuadros a 0, 1 y 31 cuadros del límite. La subida de 16 cuadros empieza en el evento. Se comparan estéreo e historial durante cuatro vueltas y cuatro periodos de cola sin conexión.
+
 <a id="zh"></a>
 ## 增益与响度播放测试
 
@@ -159,6 +165,15 @@ Windows x64，Clang 23.1.6，WASAPI 共享模式 48 kHz。设备仅收到静音�
 比较 reset.wav 和 carry.wav 在第 1、2、3 秒刚过时的效果。一秒乐句重复四次，末尾保留一秒尾音。仅原声在 [begin, end) 循环。carry 保留交替回声与表头历史，reset 在折返时清空延迟。--ping-loop 在选区末帧放置脉冲，播放八遍并保留四个延迟周期。将波形与表头历史同展开的参考结果比较。Python 在每次首次回声处叠加所有重合回声。仅限离线，不对原声交叉淡化。
 
 使用 --automation 试听第二遍的首音，振幅降至 25%，上一遍的回声继续。dry.wav 已应用输入增益，reset.wav 仅在折返时清空延迟，carry.wav 保留历史。每遍中点恢复增益 1，在末尾前 4096 帧开始用 8192 帧降至 0.25。--ping-automation 测试在折返前后各用 32 帧，从事件帧开始变化。回声保留原输入增益。
+
+从 1.125 秒开始比较 --redirect 与 --automation 的 carry.wav。新示例从第二遍开始在折返处中断渐弱，从前一帧的增益 0.625 用 2048 帧恢复到 1，已有回声保留原输入电平。--ping-redirect 离线测试在折返后第 0、1、31 帧中断 64 帧渐弱，从事件帧开始用 16 帧恢复到 1。核对四遍立体声音频和表头历史，末尾保留四个延迟周期。
+
+[ping-redirect.csv](ping-redirect.csv) · 44.1/48 kHz · 2 channels × 3 offsets × 3 wraps × 7 positions × 2 rates
+
+    44.1 kHz · 5514 frames · left input 0.5 · event at first wrap
+    frame           5513        5514          5515        5529
+    dry L           0.3125      0.32421875    0.3359375   0.5
+    echo R          0.25        0.25          0.25        0.25
 
 [ping-automation.csv](ping-automation.csv) · 44.1/48 kHz · 2 channels × 3 lengths × 7 wraps × 5 positions × 2 rates
 
@@ -354,5 +369,9 @@ python -B listen.py ./host.exe loop-listen --loop
 python -B check.py --ping-automation new-ping-automation.csv
 python -B check.py --ping-automation ping-automation.csv
 python -B listen.py ./host.exe automated-listen --automation
+./host.exe --ping-redirect > new-ping-redirect.csv
+python -B check.py --ping-redirect new-ping-redirect.csv
+python -B check.py --ping-redirect ping-redirect.csv
+python -B listen.py ./host.exe redirect-listen --redirect
 python -B test_check.py
 ```

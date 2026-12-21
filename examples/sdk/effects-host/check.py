@@ -286,6 +286,44 @@ def validate_trace(path, rows, delayed=False, *, repeat=False, advance=False, fe
                 dsp_over_packet=late, service_over_period=service_late, service_over_padding=low)
 
 
+def check_ping_redirect(rows):
+    """Reconstruct gain frame by frame, then sum taps at their original levels."""
+    if len(rows) != 252:
+        raise ValueError("Incomplete redirect schedule")
+    for i, row in enumerate(rows):
+        hz = (44100, 48000)[i//126]
+        side = i//63 % 2
+        offset = (0, 1, 31)[i//21 % 3]
+        wrap = i//7 % 3+1
+        lag = (hz+4)//8
+        span = lag+1
+        at = wrap*span+offset+(-1, 0, 1, 14, 15, 16, lag)[i%7]
+        fields = ("hz", "side", "offset", "wrap", "at")
+        if tuple(int(row[k]) for k in fields) != (hz, side, offset, wrap, at):
+            raise ValueError(f"Wrong redirect position at row {i+1}")
+        if i%21 == 0:
+            dry = []
+            level, delta, remaining = .5, 0., 0
+            for frame in range(4*span):
+                f = frame % span
+                if f == span-32:
+                    delta, remaining = (.125-level)/64, 64
+                elif frame >= span and f == offset:
+                    delta, remaining = (.5-level)/16, 16
+                if remaining:
+                    level += delta
+                    remaining -= 1
+                dry.append(level)
+            dry.extend([0.]*lag)
+        levels = [0., 0.]
+        for tap, onset in enumerate(range(at, -1, -lag)):
+            levels[side ^ (tap%2)] += dry[onset]*.5**max(1, tap)
+        for key, expected in zip(("dry", "left", "right"), (dry[at], *levels)):
+            if not math.isclose(float(row[key]), expected, rel_tol=0, abs_tol=1e-9):
+                raise ValueError(f"Wrong {key} at row {i+1}")
+    return len(rows)
+
+
 def check_ping_automation(rows):
     """Reconstruct every overlapping tap from the gain at its original onset."""
     if len(rows) != 420:
@@ -375,6 +413,9 @@ def check_ping_seek(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--ping-redirect":
+        print(check_ping_redirect(read_trace(sys.argv[2])), "redirect positions verified")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--ping-automation":
         print(check_ping_automation(read_trace(sys.argv[2])), "automated positions verified")
         sys.exit(0)
