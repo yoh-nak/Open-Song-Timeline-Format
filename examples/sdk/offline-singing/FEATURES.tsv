@@ -169,3 +169,4 @@ offline-singing/0.2 vowel level	Reference example	duet_vowel_gain.py CLI, no SDK
 offline-singing/0.2 duet fader	Reference example	duet_fader.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	10 matched gates, 20 independent windows, preserved post-fader dynamics	check_duet_fader.py
 offline-singing/0.2 duet si	Reference example	duet_si.py CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	two casts, one friction source, 6-10 kHz before /i/	check_duet_si.py
 offline-singing/0.2 engine si	Reference example	parallel_vowels.py --soft-si CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 pitch resumes, 2 full timing edits, 28 WAV pitch probes	check_engine_si.py
+offline-singing/0.2 joined si	Reference example	parallel_vowels.py --join-si CLI, no SDK export	Windows x64	CPython 3.12.14, no DAW	2 pitch resumes, 2 vowel seeks, 28 WAV pitch probes	check_join_si.py

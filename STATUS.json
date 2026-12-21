@@ -1,4 +1,13 @@
 {
+  "singingJoinSi": {
+    "branch": "develop",
+    "verifiedSource": "72989b0f323dca7726fde2eda9d6bedd38da76e9",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --join-si, check_join_si.py, join-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. UTF-8 stdin. Two pitch resumes and two fresh process vowel seeks matched full renders. Six unchanged controls. 1 ms boundary RMS 254 to 844 and 221 to 854. 28 WAV probes max 0.04 cents.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-join-si-example.zip SHA-256 32b472bd82e59770f7d23ada304d6655e96c0086bede1b4c239319cf23be569e",
+    "next": "Check short-window level jumps in the first voiced cycles across additional pitches."
+  },
   "singingEngineSi": {
     "branch": "develop",
     "verifiedSource": "2140a71fecce1985e352646a53b17f67a689b262",
