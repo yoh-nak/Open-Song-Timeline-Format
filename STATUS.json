@@ -26286,6 +26286,8 @@
     "scope": "Optional integer strength_percent (0–100) for stage_phrase_quantize. The default yields the previous candidate bytes.",
     "verification": "Windows x64, published Python wheel 1.1.27: check_note_entry.py, check_edits.py, check.py and the two README quantize examples passed. Checked a chord moving from 480 to 240 and a note moving from 3840 to 4080 at 50%, unchanged duration and IDs, other voice, exact Undo and Redo, and invalid strength.",
     "limits": "Supported single Core voice. Native DAW and audio unverified. Standalone reference example, SDK export and schema unaffected.",
-    "next": "Verify the standalone candidate ZIP in a clean directory with the published Python wheel. For further quantize work, evaluate swing-grid behavior and unsupported notation subdivisions."
+    "verifiedCommit": "739b5e61059d592d37e0ac94b9ff90688385ba79",
+    "receipt": "docs/releases/receipts/multi-rests-v0.21.0-rc.1.json",
+    "next": "Retain the verified candidate pending exact publication approval. Evaluate swing-grid quantize with explicit grid boundaries."
   }
 }
