@@ -144,6 +144,22 @@ def vocal(source, track, channel, duration, report):
     return chunk(data, stop - last)
 
 
+def channel_identity(track):
+    """Compare saved notes on the song clock, ignoring only clip partitioning."""
+    notes = []
+    end = 0
+    for clip in track["clips"]:
+        if set(clip) != {"id", "start", "duration", "notes"}:
+            raise ValueError("channel restoration requires plain imported clips")
+        start = clip["start"]
+        end = max(end, start + clip["duration"])
+        for note in clip["notes"]:
+            notes.append(dict(note, start=start + note["start"]))
+    # vocal() still verifies clip bounds, monophony and lyric references.
+    return ({key: value for key, value in track.items() if key != "clips"},
+            end, sorted(notes, key=lambda n: n["start"]))
+
+
 def resolve_channels(tracks, report, channel_map, channel_source):
     ids = [track["id"] for track in tracks]
     if len(set(ids)) != len(ids):
@@ -153,9 +169,9 @@ def resolve_channels(tracks, report, channel_map, channel_source):
             raise ValueError("choose either a channel source or explicit channels")
         original, donor = convert(channel_source, extend=True)
         # Imported IDs are local to a song. Match the actual vocal tracks too.
-        expected = {t["id"]: t for t in json.loads(original)["tracks"]}
-        if donor["ppq"] != report["ppq"] or expected != {t["id"]: t for t in tracks}:
-            raise ValueError("channel source requires matching PPQ and unchanged tracks by ID")
+        expected = {t["id"]: channel_identity(t) for t in json.loads(original)["tracks"]}
+        if donor["ppq"] != report["ppq"] or expected != {t["id"]: channel_identity(t) for t in tracks}:
+            raise ValueError("channel source requires matching PPQ, track IDs, absolute notes and track ends")
         channel_map = donor["channelMap"]
         report["channelSourceSha256"] = donor["sourceSha256"]
         report["channelMode"] = "source"

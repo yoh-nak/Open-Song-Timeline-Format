@@ -87,7 +87,7 @@
 | 機能 | 対応版・検証範囲・制限 | 根拠 |
 |---|---|---|
 | <a id="singing"></a>singing-host/1 | 試験用ソースのみ。 受信用キットは展開後に再ビルド済み。 Windows x64で2声・ミックス・6区間の一致を確認。実DAWと実時間は未検証。 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
-| <a id="midi"></a>MIDI · SMF 1 | 元MIDIのPPQと拍子列が一致する場合に24・12・36クロックのクリック間隔を復元。トラックIDごとに1～16を重複なく指定。並べ替え後も元MIDIから3番・16番を復元。重ならない2クリップを書出レポートで復元。MIDI単体では各声部1クリップ。Windows Python 3.12.14の試験で各4096件を個別に確認。DAW未検証。 | [Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py) |
+| <a id="midi"></a>MIDI · SMF 1 | クリップ分割・声部の並べ替え・歌詞編集後に3番と16番を復元。音符や終端が異なる7件を拒否。元MIDIのPPQと拍子列が一致する場合に24・12・36クロックのクリック間隔を復元。トラックIDごとに1～16を重複なく指定。並べ替え後も元MIDIから3番・16番を復元。重ならない2クリップを書出レポートで復元。MIDI単体では各声部1クリップ。Windows Python 3.12.14の試験で各4096件を個別に確認。DAW未検証。 | [Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py) |
 
 #### 音源分離・解析
 

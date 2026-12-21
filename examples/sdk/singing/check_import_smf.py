@@ -300,6 +300,46 @@ assert events(flat, ["t1"]) == events(rebuilt, ["t1"]) == [
     (240, 720, 60, "あ", False), (840, 960, 62, "a", False)]
 assert export(rebuilt)[0] == split_midi
 
+# Import a duet with two identically named parts on 3 and 16. Split the
+# first part without moving either note, then restore from the export report.
+partitioned = json.loads(pair_core)
+lead = partitioned["tracks"][0]
+left, right = lead["clips"][0]["notes"]
+lead["clips"] = [
+    dict(id="verse.b", start=720, duration=360, notes=[dict(right, start=0)]),
+    dict(id="verse.a", start=120, duration=600, notes=[dict(left, start=120)]),
+]
+partition_midi, partition_report = export(json.dumps(partitioned).encode(), channel_source=pair)
+assert partition_midi == pair
+partition_core, _ = convert(pair, clip_report=json.dumps(partition_report).encode())
+assert export(partition_core, channel_source=pair)[0] == pair
+parts = json.loads(partition_core)
+parts["tracks"].reverse()
+parts["lyrics"]["units"][0]["text"] = "お"
+parts["lyrics"]["phrases"][0]["text"] = "おa"
+parts_bytes = json.dumps(parts).encode()
+parts_midi, parts_report = export(parts_bytes, channel_source=pair)
+assert parts_report["channelMap"] == {"t2": 16, "t1": 3}
+assert parts_midi == duet(high, part.replace("あ".encode(), "お".encode()))
+assert export(rebuilt, channel_source=split_midi)[0] == split_midi
+stale = [
+    lambda c: c[0]["notes"][0].update(start=119),
+    lambda c: c[1]["notes"][0].update(pitch=64),
+    lambda c: c[1]["notes"][0].update(velocity=66),
+    lambda c: c[0]["notes"][0].update(duration=479),
+    lambda c: c[1].update(duration=359),
+    lambda c: c[0]["notes"][0].update(id="other"),
+    lambda c: c[1].update(start=719),
+]
+for change_clip in stale:
+    changed_parts = json.loads(parts_bytes)
+    change_clip(changed_parts["tracks"][1]["clips"])
+    try:
+        export(json.dumps(changed_parts).encode(), channel_source=pair)
+    except (ValueError, SdkError):
+        continue
+    raise AssertionError("stale channel source accepted")
+
 bad_layouts = [json.dumps(export_report).encode(), b"{}", b'{"ppq":480,"ppq":480}']
 for index, fields in [(0, dict(start=True)), (0, dict(duration=599)), (0, dict(notes=2)),
                       (1, dict(start=710)), (1, dict(duration=269)), (1, dict(notes=0))]:
@@ -390,6 +430,11 @@ with tempfile.TemporaryDirectory() as folder:
     layout_path.write_bytes(split_layout)
     subprocess.run(restore_cmd, check=True)
     assert (restored_path / "candidate.ostf").read_bytes() == rebuilt
+    duet_score.write_bytes(parts_bytes)
+    restored_duet = Path(folder) / "restored-duet"
+    subprocess.run([*route_cmd[:-1], str(restored_duet), "--channels-from", str(duet_path)], check=True)
+    assert (restored_duet / "voices.mid").read_bytes() == parts_midi
+print("Split channels: 3/16 restored, swapped lyric edit, CLI, 7 stale cases rejected")
 print("Clips: independent bytes, local offsets, rests, CLI, 9 report and 5 export rejections")
 print("Channels: 3/16, reordered, lyric edit, explicit 1/16,", len(channel_errors), "rejections + 3 CLI")
 print("Clicks: 24/12/36, edits, fixed 1/36/255, CLI,", len(invalid_clicks), "export rejections")
