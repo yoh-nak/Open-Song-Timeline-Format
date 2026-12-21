@@ -11,7 +11,7 @@ from paired_s import paired
 HERE=Path(__file__).resolve().parent
 
 
-def render(root):
+def render(root,*,reverse=False):
     root.mkdir()
     source=paired()
     prior=json.loads(source)
@@ -21,6 +21,8 @@ def render(root):
     (root/"prior.ostf").write_bytes(initial)
     lead=[sys.executable,str(HERE/"parallel_vowels.py"),"--singer","extended","--connected-s"]
     lower=[sys.executable,str(HERE/"continuous.py"),"--singer","compact"]
+    if reverse:
+        lead,lower=lower,lead
     for label,score,reuse in (("base",initial,None),("edit",source,root/"base"),("full",source,None)):
         reports=run(score,root/label,lead,routes={"voice.lower":lower},strict=True,
                     mix=True,voice_ends=True,reuse=reuse,ipa_map=(HERE/"compact.json").read_bytes())

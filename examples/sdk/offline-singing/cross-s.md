@@ -26,11 +26,15 @@ mix.wav  [28800,191280)   placement.json  focus-4-10k-v1
 
 ## ja
 
+[母音の入り](swap-si.md#ja)
+
 新しい出力先を指定します。主旋律とコーラスを別プロセスで合成し、日本語の母音の近似を edit/1.report.json に残します。スペイン語の /s/ が重なる部分で、[従来の局所補正](local-deess.md#ja)と、検出と減衰をともに4〜10 kHzに絞る33タップ対称フィルターを比較できます。表は音量合わせ前の測定値です。重なり外のPCMは補正前と同じです。
 
 共通コードを使う参照実装2本の1組で確認しました。聴感、各言語の明瞭度、他社製エンジン、実機DAW、リアルタイム動作は未評価です。
 
 ## en
+
+[Vowel entry](swap-si.md#en)
 
 Choose a fresh output directory. Separate processes render lead and backing. See edit/1.report.json for the Japanese vowel approximation. Compare [local control](local-deess.md#en) with a symmetric 33-tap filter targeting 4–10 kHz for detection and attenuation during overlapping Spanish /s/. Values precede listening normalization. Samples outside the intersections stay identical.
 
@@ -38,11 +42,15 @@ One pair of reference implementations shares code. Listening, intelligibility pe
 
 ## es
 
+[Inicio vocal](swap-si.md#es)
+
 Use una carpeta nueva. Dos procesos sintetizan las voces. La aproximación vocálica japonesa figura en edit/1.report.json. Compare el [control local](local-deess.md#es) con un filtro simétrico de 33 coeficientes que detecta y atenúa entre 4 y 10 kHz durante los cruces de /s/ en español. Las medidas preceden al ajuste de volumen. Fuera de los cruces las muestras coinciden.
 
 Solo se probó una pareja de implementaciones de referencia con código compartido. Sin evaluar escucha, inteligibilidad por idioma, motores externos de terceros, DAW ni tiempo real.
 
 ## zh
+
+[元音起音](swap-si.md#zh)
 
 指定新的输出目录。两个进程分别合成主唱与和声。日语元音近似记录在 edit/1.report.json。西班牙语 /s/ 重叠时可对比[局部控制](local-deess.md#zh)与33抽头对称滤波器，后者在4至10 kHz内检测并衰减。表内数值在试听音量匹配前测量，重叠区外采样不变。
 
