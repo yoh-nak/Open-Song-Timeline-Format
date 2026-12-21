@@ -1,4 +1,18 @@
 {
+  "scoreHeaderRecognition": {
+    "branch": "develop",
+    "base": "1c8f40e3d",
+    "engine": "staff-grid 0.3",
+    "profile": "ostf.score-recognition/0.2",
+    "source": "examples/sdk/score-recognition/header_marks.py",
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_header.py",
+      "python -B examples/sdk/score-recognition/check_review.py"
+    ],
+    "result": "Windows CLI, three original rendered pages 9 to 0 issues after review, 5 header variants at 2 scales. Existing 8/2/0 replay unchanged.",
+    "limits": "Reference only, one engraving, synthetic scans. No general OMR or release.",
+    "next": "Check other engravings and damaged signatures with independent inputs."
+  },
   "macInstrumentAudition": {
     "branch": "develop",
     "verifiedCommit": "4e094c1e97da643a539f9f3dfc2b351929e5befc",

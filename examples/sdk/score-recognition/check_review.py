@@ -30,7 +30,7 @@ def check(kind, name):
     req = review.request(src.read_bytes(), kind, 2)
     observed = capture(src.read_bytes(), kind)
     observed_report, data = review.review(req,bridge.dump(observed).encode())
-    assert data is None and len(observed_report["diagnostics"]) == 10
+    assert data is None and len(observed_report["diagnostics"]) == 9
     assert example(kind) == (raw, fixes)
     first, data = review.review(req, raw)
     assert first == review.review(req, raw)[0]

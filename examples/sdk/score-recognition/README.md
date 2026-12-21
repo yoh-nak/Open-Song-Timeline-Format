@@ -100,3 +100,34 @@ python ../../../sdk/score-recognition/review.py stage study-scan.png scan-png 2 
 2                             measure  voice                 blocked / 保留
 0                                                            ready / 候補可
 ~~~
+
+## Header recognition
+
+[Reader](header_marks.py) · [Reference masks](header-patterns.json) · [Reproduce](check_header.py)
+
+Run from this folder with the versions listed above. The reader still uses the 0.2 review contract. Existing seeded cases remain unchanged.
+
+~~~sh
+python -B check_header.py
+python -B check_review.py
+python replay.py electronic-pdf study.pdf > observed.json
+python ../../../sdk/score-recognition/review.py inspect study.pdf electronic-pdf 2 observed.json
+~~~
+
+| Page / 入力 | Meter / 拍子 | Pattern similarity / 一致度 | Remaining checks / 要確認 |
+|---|---|---:|---:|
+| study.pdf | 4/4 | 1.000 | 9 |
+| scan.pdf | 4/4 | 0.940 | 9 |
+| study-scan.png | 4/4 | 0.842 | 9 |
+
+**日本語**　五線の間隔を基準に、拍子の上下の数字と調号欄を別々に照合します。欄がほぼ白い場合は調号なしを候補に留め、確認を求めます。3/4や調号付きでは出力を保留します。対象は付属の書体・配置のみです。
+
+**English** · Relative to the staff, compare the two digits separately and inspect the key area. Nearly blank ink still requires confirmation. A 3/4 meter or one sharp or flat blocks staging. Only the supplied engraving is covered.
+
+**Español** · Se comparan las dos cifras por separado y se revisa la armadura. Un espacio casi vacío requiere confirmación. Un compás de 3/4 o una armadura con un sostenido o bemol bloquean la salida. Solo se probó este diseño.
+
+**简体中文** · 按五线间距分别比对拍号的上下数字与调号区域。近乎空白时须确认无调号。3/4 拍或带一个升降号的调号会阻止输出。仅验证了示例版式。
+
+The reference masks come from patterns() in check_header.py using Poppler 26.11.0. The test changes only the header of the CC0 study, leaving the four-beat body deliberately unchanged. At widths 1280 and 1920 it checks 3/4 with one sharp, 4/4 with one flat, 2/4 with a damaged mark, a missing lower digit and 4/3. The 1920 variants also supply the templates. These are regression checks, not independent accuracy measurements. Font substitution can change template bytes.
+
+The example engine staff-grid 0.3 samples 10 points per staff space on each axis, masks horizontal rules and compares binary ink by Dice similarity. A match needs 0.75 and a lead of 0.12. The weaker digit sets meter confidence. Zero or one dark sample in the key area yields "0" at 0.65, below the review threshold. Hosts must still inspect measure, voice, beam and repeat per bar. Confirming the nine original study decisions yields the same reviewed Core hash as above. The previous eight-issue replay injects its own header readings.

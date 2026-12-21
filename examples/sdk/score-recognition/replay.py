@@ -8,6 +8,7 @@ import sys
 from PIL import Image
 from staff import bridge, read_page
 import review
+from header_marks import detect
 
 HERE = Path(__file__).resolve().parent
 SOURCES = {"electronic-pdf": "study.pdf", "scan-png": "study-scan.png", "scan-pdf": "scan.pdf"}
@@ -32,7 +33,7 @@ def capture(source, kind):
             return dict(page=1, box=[0,0,1,1], confidence=0, choices=[])
         cells = [dict(id=f"m{i//4+1}b{i%4+1}", **missing()) for i in range(8)]
         marks = {key:missing() for key,_ in review.structure(2)}
-        return dict(request=req, engine="staff-grid", version="0.2", cells=cells, marks=marks)
+        return dict(request=req, engine="staff-grid", version="0.3", cells=cells, marks=marks)
     width, height = layout["width"], layout["height"]
     left, mid, end = layout["barlines"]
     space = layout["space"]
@@ -42,17 +43,18 @@ def capture(source, kind):
         return dict(page=1, box=[a/width, (y+top*space)/height, min(1,b/width),
                                  (y+bottom*space)/height], choices=options, confidence=confidence)
 
+    meter, key = detect(page, layout)
     marks = {
         "layout": mark(left,end,["single-system"],1),
-        "meter": mark(left+4.7*space,left+6.8*space,[],0),
-        "key": mark(left+3.6*space,left+4.8*space,[],0)
+        "meter": mark(left+4.7*space,left+6.8*space,*meter),
+        "key": mark(left+3.6*space,left+4.8*space,*key)
     }
     for bar,a,b in [(1,left,mid),(2,mid,end)]:
         marks[f"m{bar}.measure"] = mark(a,b,[],0)
         marks[f"m{bar}.voice"] = mark(a,b,[],0)
         marks[f"m{bar}.beam"] = mark(a,b,[],0,-1.5,1.5)
         marks[f"m{bar}.repeat"] = mark(b-space,b+space,[],0)
-    return dict(request=req, engine="staff-grid", version="0.2", cells=cells, marks=marks)
+    return dict(request=req, engine="staff-grid", version="0.3", cells=cells, marks=marks)
 
 
 def example(kind):

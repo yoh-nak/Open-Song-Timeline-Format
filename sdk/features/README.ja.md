@@ -37,6 +37,7 @@
 | 操作 | 成熟度 | 対応の境界 |
 |---|---|---|
 | [Core / OSTFP / Lite](../reference/README.ja.md) | 実装済み | 読み込み、範囲指定の編集、対応範囲の変換。採用前に欠落項目を確認します。 |
+| [楽譜認識](../../examples/sdk/score-recognition/README.md#header-recognition) | Experimental | WindowsのPython CLIで自作のPDF・画像3種を確認。拍子と調号の判別は付属の配置限定。実機スキャン・DAWは未検証。 |
 | MusicXML | 実装済み | 既存スコアへ冒頭テンポや反復を取り込む候補を作成。 |
 | Portable DSP / HPSS / pitch-comb | Preview | 導入版で使えるC ABIと機能IDを照会して選択。 |
 | WAV / IPA | Preview | 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 |
