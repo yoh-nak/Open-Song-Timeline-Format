@@ -28,7 +28,7 @@ def controls():
     assert reduce_pair(z,z,z)==0 and z==tone[:576]
 
 
-def check(root):
+def check(root,*,local=False):
     controls()
     takes={label:{s:previous_by_voice(root/s/label) for s in ("compact","extended")}
            for label in ("edit","full")}
@@ -37,13 +37,13 @@ def check(root):
         for lower in takes["edit"]:
             a=takes["edit"][lead]["voice.lead"]
             b=takes["edit"][lower]["voice.lower"]
-            info,x,y=pair(a,b)
-            assert (info,x,y)==pair(takes["full"][lead]["voice.lead"],takes["full"][lower]["voice.lower"])
+            info,x,y=pair(a,b,local=local)
+            assert (info,x,y)==pair(takes["full"][lead]["voice.lead"],takes["full"][lower]["voice.lower"],local=local)
             assert info["pcm"]["startFrame"]==28800 and len(x)==len(y)==162480
             assert [s["frameCount"] for s in info["stems"]]==[162480,157980]
             events=info["sibilantOverlaps"]
             assert [(p["startFrame"],p["endFrame"]) for p in events]==expected
-            dest=root/"paired"/(lead+"-"+lower)
+            dest=root/("local" if local else "paired")/(lead+"-"+lower)
             assert json.loads((dest/"placement.json").read_bytes())==info
             assert read(dest/"mix.wav")==y
             for label,data in (("before",x),("after",y)):

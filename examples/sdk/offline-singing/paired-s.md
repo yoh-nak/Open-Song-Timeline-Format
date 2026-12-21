@@ -29,11 +29,15 @@ before.wav / after.wav   RMS 2048 ± 0.1
 
 ## ja
 
+[子音の強さに追従する補正](local-deess.md#ja)
+
 [声部別の終端を保つミックス](staggered-si.md#ja)の後で、両声部のIPA /s/ が重なる部分だけを処理します。17タップの対称フィルターで高域を取り出し、単独声部より強まったときに緩やかに抑えます。12 ms以下、弱い音、打ち消し合う音は対象外です。元の声部と重なり外のPCMは保持します。試聴版のみファイル全体の実効値を揃えます。
 
 4配役×4区間の中央と前後5 msで20 msずつ計48窓を測定しました。比較基準は両声部をそれぞれ2で割ったときの強い方です。下声の音程編集では100800から再合成し、主旋律を再利用。全合成と一致しました。2シンガーは同じ摩擦音生成方式を使います。配置JSONは参照例専用です。聴感、言語別の明瞭度、実機DAW、リアルタイム動作は未検証です。
 
 ## en
+
+[Level-dependent sibilant control](local-deess.md#en)
 
 After the [independent-end mix](staggered-si.md#en), process only shared IPA /s/ intervals. A symmetric 17-tap filter isolates a high-frequency residual. Ease it when the sum exceeds the stronger individual component. Skip weak, cancelling and ≤12 ms pairs. Stems and PCM outside the intersections stay intact before whole-file RMS matching for audition.
 
@@ -41,11 +45,15 @@ Measure 20 ms at the midpoint and ±5 ms for four overlaps in four casts, 48 win
 
 ## es
 
+[Control de sibilancia según el nivel](local-deess.md#es)
+
 Después de la [mezcla con finales independientes](staggered-si.md#es), se procesan solo los intervalos comunes de /s/ IPA. Un filtro simétrico de 17 coeficientes separa los agudos y los reduce si la suma supera al componente individual más fuerte. Se omiten pares débiles, con cancelación o de hasta 12 ms. Se conservan las pistas y el PCM exterior antes de igualar el RMS global para la escucha.
 
 Se midieron 48 ventanas de 20 ms en el centro y a ±5 ms de cuatro solapamientos en cuatro repartos. La referencia es la banda más fuerte con cada pista a media ganancia. La segunda voz se reanudó en 100800 reutilizando la principal y coincidió con la síntesis completa. Ambas voces comparten el diseño de fricción. El JSON de posición solo sirve para el ejemplo. Sin evaluar escucha, inteligibilidad por idioma, DAW real ni tiempo real.
 
 ## zh
+
+[随音量变化的齿音控制](local-deess.md#zh)
 
 在[独立终点混音](staggered-si.md#zh)后仅处理两声部IPA /s/ 重叠区间。用17抽头对称滤波器分离高频，叠加后超过较强单独分量时平滑衰减。跳过微弱、相消及不超过12毫秒的重叠。保留原声部及重叠区外PCM，仅试听版按整个文件匹配RMS。
 

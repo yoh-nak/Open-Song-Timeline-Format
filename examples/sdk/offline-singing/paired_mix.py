@@ -24,16 +24,17 @@ def overlaps(j,k):
             other=next(lower,None)
 
 
+def high(samples):
+    kernel=[math.comb(16,i)/65536 for i in range(17)]
+    return [samples[i]-sum(c*v for c,v in zip(kernel,samples[i-8:i+9]))
+            for i in range(8,len(samples)-8)]
+
+
 def reduce_pair(x,y,mix):
     """Apply a single smoothed high-band cut per intersection, no added delay."""
     n=len(mix)
     if n<=576:
         return 0.
-    # Symmetric 17-tap binomial low pass. The residual is the detector band.
-    kernel=[math.comb(16,i)/65536 for i in range(17)]
-    def high(samples):
-        return [samples[i]-sum(c*v for c,v in zip(kernel,samples[i-8:i+9]))
-                for i in range(8,n-8)]
     u,v=high(x),high(y)
     strongest=max(sum(t*t for t in u),sum(t*t for t in v))
     combined=sum((a+b)**2 for a,b in zip(u,v))
@@ -48,9 +49,48 @@ def reduce_pair(x,y,mix):
     return amount
 
 
-def pair(lead,backing):
+def smooth(t):
+    t=max(0.,min(1.,t))
+    return t*t*(3-2*t)
+
+
+def centered(values,radius):
+    total=[0.]
+    for value in values:
+        total.append(total[-1]+value)
+    for i in range(len(values)):
+        a,b=max(0,i-radius),min(i+radius+1,len(values))
+        yield (total[b]-total[a])/(b-a)
+
+
+def reduce_local(x,y,mix):
+    """Follow short changes in reinforcement. Return peak applied coefficient."""
+    n=len(mix)
+    if n<=576:
+        return 0.
+    u,v=high(x),high(y)
+    powers=[centered([t*t for t in band],192)
+            for band in (u,v,[a+b for a,b in zip(u,v)])]
+    depth=[]
+    for left,right,both in zip(*powers):
+        strong=max(left,right)
+        gain=smooth((math.sqrt(max(0.,strong))-64)/64)
+        depth.append(gain*min(.45,1-math.sqrt(strong/both)) if both>strong else 0.)
+    ramp=min(384,(n-16)//3)
+    length=smooth((n-576)/576)
+    peak=0.
+    for i,(h,amount) in enumerate(zip(high(mix),centered(depth,96)),8):
+        cut=amount*length*smooth(min(i-8,n-9-i)/ramp)
+        peak=max(peak,cut)
+        mix[i]=max(-32768,min(32767,round(mix[i]-cut*h)))
+    return peak
+
+
+def pair(lead,backing,*,local=False):
     info,_,before=combine(lead,backing,voice_ends=True)
     origin=info["pcm"]["startFrame"]
+    if local:
+        info["sibilantDetector"]="local-peak-v1"
     after=before.copy()
     info["sibilantOverlaps"]=[]
     for a,b in overlaps(lead[0],backing[0]):
@@ -59,18 +99,18 @@ def pair(lead,backing):
             raise ValueError("invalid /s/ range")
         x,y=(struct.unpack_from(f"<{end-start}h",stem[1],2*start) for stem in (lead,backing))
         part=before[start:end]
-        amount=reduce_pair(x,y,part)
+        amount=reduce_local(x,y,part) if local else reduce_pair(x,y,part)
         after[start:end]=part
         info["sibilantOverlaps"].append(dict(startFrame=a,endFrame=b,amount=amount))
     return info,before,after
 
 
-def audition(root):
+def audition(root,*,local=False):
     takes={s:previous_by_voice(root/s/"edit") for s in ("compact","extended")}
     for lead,a in takes.items():
         for lower,b in takes.items():
-            info,x,y=pair(a["voice.lead"],b["voice.lower"])
-            folder=root/"paired"/(lead+"-"+lower)
+            info,x,y=pair(a["voice.lead"],b["voice.lower"],local=local)
+            folder=root/("local" if local else "paired")/(lead+"-"+lower)
             folder.mkdir(parents=True,exist_ok=True)
             save(folder/"mix.wav",y)
             (folder/"placement.json").write_text(json.dumps(info,indent=2)+"\n",encoding="utf8")
@@ -80,4 +120,9 @@ def audition(root):
 
 
 if __name__=="__main__":
-    audition(Path(sys.argv[1]))
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("root",type=Path)
+    parser.add_argument("--local",action="store_true")
+    args=parser.parse_args()
+    audition(args.root,local=args.local)
