@@ -1094,13 +1094,16 @@ def _lift_linked_i(audio, start, length):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(gain*weight/20)))
 
 
-def _bridge_tap(audio, start, length, body, support):
+def _bridge_tap(audio, start, length, body, support, *, brief=False):
     """Check the approach against the preceding vowel, even after a resume."""
     ms = RATE//1000
-    weight = _ease((length-8*ms)/(8*ms))*_ease((60*ms-length)/(20*ms))
+    # A short approach may have fewer than eight milliseconds of open
+    # cycles. Stay inside this phone even when restarting at its boundary.
+    rise = _ease((length-4*ms)/(6*ms)) if brief else _ease((length-8*ms)/(8*ms))
+    weight = rise*_ease((60*ms-length)/(20*ms))
     if not (0 < support <= 1 and math.isfinite(body) and body >= 100**2 and weight):
         return
-    width = 8*ms
+    width = min(length,8*ms)
     x = struct.unpack_from(f"<{length+6*ms}h", audio, 2*start)
     # The last open cycles may already be loud at the tap's first frame.
     power = sum(v*v for v in x[length-width:length])/width
@@ -1108,8 +1111,13 @@ def _bridge_tap(audio, start, length, body, support):
     if excess <= 0:
         return
     cut = support*weight*min(3., excess)*_ease(excess)
+    ramp = min(length, 12*ms)
+    if brief:
+        # Reach the measured attenuation before contact. Rejoin the
+        # original ramp continuously by 16 ms of open voicing.
+        ramp *= .45+.55*_ease((length-10*ms)/(6*ms))
     for i, value in enumerate(x):
-        shape = _ease(min(i/min(length, 12*ms), (len(x)-1-i)/(6*ms)))
+        shape = _ease(min(i/ramp, (len(x)-1-i)/(6*ms)))
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(-cut*shape/20)))
 
 
@@ -6474,7 +6482,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _ease_tap_rise(audio, start-origin, contact_start-start)
             if (tap_bridge and target and following.get("namespace") is None
                     and following["resolvedNoteId"] not in curves):
-                _bridge_tap(audio, start-origin, contact_start-start, *history[body_index:body_index+2])
+                _bridge_tap(audio, start-origin, contact_start-start, *history[body_index:body_index+2],
+                            brief=caps.get("briefTapBridge",False))
         if ((tap_from or isolated_tap) and caps.get("tapRelease") and target
                 and event.get("namespace") is None and curve is None):
             pending_tap = (stop, stop-start, isolated_tap)
@@ -7444,6 +7453,8 @@ if __name__ == "__main__":
     tap_mode = parser.add_mutually_exclusive_group()
     parser.add_argument("--tap-ending", action="store_true",
                         help="start the final tap decrescendo on its vowel")
+    parser.add_argument("--brief-tap-bridge", action="store_true",
+                        help="control pre-contact peaks on short voiced taps")
     parser.add_argument("--tap-bridge", action="store_true",
                         help="compare a voiced tap with the preceding vowel across a checkpoint")
     parser.add_argument("--tap-approach", action="store_true",
@@ -7919,6 +7930,8 @@ if __name__ == "__main__":
         parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
     if args.tap_ending and not (args.tap_approach and args.phrase_dynamics):
         parser.error("--tap-ending requires --tap-approach and --phrase-dynamics")
+    if args.brief_tap_bridge and not args.tap_bridge:
+        parser.error("--brief-tap-bridge requires --tap-bridge")
     if args.tap_bridge and not args.tap_approach:
         parser.error("--tap-bridge requires --tap-approach")
     if args.tap_arrival and not args.tap_smooth:
@@ -9244,6 +9257,8 @@ if __name__ == "__main__":
         caps = dict(caps,engineId=caps["engineId"]+"-sientry/2",sIEntry=True,
                     vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
                     timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
+    if args.brief_tap_bridge:
+        caps = dict(caps,engineId=caps["engineId"]+"-brieftapbridge/1",briefTapBridge=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")
