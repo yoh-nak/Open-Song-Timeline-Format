@@ -1,4 +1,13 @@
 {
+  "singingNucleusVibrato": {
+    "branch": "develop",
+    "verifiedSource": "8fa20f69f0a7f008a6b93a21319a1fe188954423",
+    "scope": "examples/sdk/offline-singing/continuous.py --nucleus-vibrato, check_nucleus_vibrato.py, nucleus-vibrato.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 90.01 vs 90 BPM, 28797 vs 28800 frames, matching PCM pitch probes within 0.015 cent. 500 ms graded case. Both legacy 600 ms stems identical. 12 exact excerpts. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-nucleus-vibrato-example.zip SHA-256 bad62289f25cbe73071aa2831df46d83f4e0eff930d3a574d2534e02ef63e8b2",
+    "next": "Review nucleus/focus/compare.html blind and check transitions at full-note durations."
+  },
   "singingTapFallDecay": {
     "branch": "develop",
     "verifiedSource": "53f552f8f72e7d3d02214e3edd23dea7b832822a",
