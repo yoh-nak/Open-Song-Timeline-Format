@@ -28,11 +28,15 @@ ticks    ms     frames    count    previous → upper
 
 ## ja
 
+[青い朝](blue-morning.md#ja)
+
 [最高域の補正](upper-s.md#ja)を300〜1,200フレームに拡張。実測は300、600、900、1,200フレーム。範囲外では補正を見送る。異なる長さの比較入力はエラー。空の出力先を新規作成する。32-16/reverse/0 で長い子音から短い子音への変化を比較できる。
 
 旧版 d85215089 で再計算した24ミックスと前半が一致。6.25 msは従来どおりで、6ミックスの9か所が変化。音量合わせ前の区間外と両端のPCMを保持。8組で途中再開と全体合成が一致。共通コードの2声例。自然さ、明瞭さ、言語全般、実機DAW、リアルタイムは未評価。
 
 ## en
+
+[Blue morning](blue-morning.md#en)
 
 Extend [upper-band processing](upper-s.md#en) to 300–1,200 frames. Tested at 300, 600, 900 and 1,200 frames. Skip other lengths outside the range and reject unequal input lengths. Use fresh directories. Compare long then short consonants in 32-16/reverse/0.
 
@@ -40,11 +44,15 @@ All 24 first takes matched recalculation with d85215089. The 6.25 ms behavior st
 
 ## es
 
+[Mañana azul](blue-morning.md#es)
+
 Se amplía el [ajuste de la banda superior](upper-s.md#es) a 300–1.200 muestras. Se probaron 300, 600, 900 y 1.200. Se omiten duraciones fuera del intervalo y se rechazan entradas de distinta longitud. Use carpetas nuevas. Compare la consonante larga seguida de la corta en 32-16/reverse/0.
 
 Las 24 primeras tomas coincidieron con el cálculo de d85215089. Se mantuvo el comportamiento de 6,25 ms. Cambiaron nueve consonantes en seis mezclas. Se conservaron extremos y muestras exteriores antes de normalizar. Ocho pares parciales coincidieron con los completos. Dos voces con código común. Sin evaluar naturalidad, inteligibilidad, cobertura lingüística general, DAW ni tiempo real.
 
 ## zh
+
+[蓝色清晨](blue-morning.md#zh)
 
 将[最高频段处理](upper-s.md#zh)扩展至 300–1,200 帧。实测 300、600、900、1,200 帧。超出范围时跳过，输入长度不一致时报错。使用新目录。在 32-16/reverse/0 中比较先长后短的辅音。
 
