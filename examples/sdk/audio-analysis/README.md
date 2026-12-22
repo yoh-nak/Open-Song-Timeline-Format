@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[False positives / 誤検出の内訳 / Falsos positivos / 误检分类](string-audit.md)
+
 [Skipping weak peaks / 弱い候補の見送り / Omitir picos débiles / 跳过弱峰](string-gate.md)
 
 [String spacing / 弦楽器の発音間隔 / Intervalos de cuerda / 弦乐起音间隔](string-spacing.md)

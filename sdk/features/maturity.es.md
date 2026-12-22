@@ -144,7 +144,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Extracción guiada por tono](analysis.es.md#attacks) | Vista previa | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
 | [Separación con canales independientes](../source-separation/FEATURES.tsv) | Vista previa | El proceso nativo sin conexión usa un búfer por canal y almacena el resultado completo. |
 | [Anfitrión de separación por bloques](analysis.es.md#separation-blocks) | Ejemplo de referencia | Anfitrión Python sin conexión, mono y estéreo a 8 kHz. Sin garantía de tiempo real. |
-| [Análisis de ataques](analysis.es.md#analysis) | Experimental | Análisis mono sin conexión y selección opcional de ataques. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Análisis de ataques](analysis.es.md#analysis) | Experimental | Análisis mono sin conexión, filtrado de picos débiles y clasificación de falsos positivos. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Separación por instrumento](../source-separation/README.md) | Sin soporte | No hay métodos aprobados para instrument-stems. |
 
 <a id="area-tools"></a>

@@ -144,7 +144,7 @@
 | [音高指定の抽出](analysis.ja.md#attacks) | プレビュー | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
 | [チャンネル別バッファでの分離](../source-separation/FEATURES.tsv) | プレビュー | ネイティブのオフライン処理でチャンネル別バッファを使い、結果全体を一時保持します。 |
 | [分離処理のホスト連携](analysis.ja.md#separation-blocks) | 参照例 | Pythonのオフライン参照ホストで8 kHzのモノ・ステレオを確認。実時間保証はありません。 |
-| [発音時刻の解析](analysis.ja.md#analysis) | 実験段階 | モノラル録音の発音時刻をオフラインで解析し、追加候補を選別。スコアへの自動適用なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [発音時刻の解析](analysis.ja.md#analysis) | 実験段階 | モノラル音声のオフライン発音解析、弱い候補の選別と誤検出の分類。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [楽器別ステム分離](../source-separation/README.md) | 未対応 | instrument-stemsに適格な方式は登録されていません。 |
 
 <a id="area-tools"></a>

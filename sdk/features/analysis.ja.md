@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64・Python 3.12.14・44.1 kHzモノのオフライン解析。ピアノ13録音26区間、独奏4楽器8録音16区間。弦4録音20区間で10 ms前倒し、再発音24件、4方式・3間隔を比較。onset-string-gate/1で別24区間の追加見送りを検証。自動適用なし。DAW未検証。 | [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [ピークの間隔](../../examples/sdk/audio-analysis/string-spacing.md) · [弱い候補の見送り](../../examples/sdk/audio-analysis/string-gate.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64 · Python 3.12.14 · 44.1 kHz オフライン・モノ. ピアノ13録音26区間、4楽器8録音16区間。弦4録音20区間で−10 ms、再発音24件、順位4種、間隔3種。別24区間の高さ条件で誤検出が61件増加（20 ms判定）。44件は発音から50 ms超の持続音内。DAW未検証、自動編集なし。 | [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [ピークの間隔](../../examples/sdk/audio-analysis/string-spacing.md) · [弱い候補の見送り](../../examples/sdk/audio-analysis/string-gate.md) · [誤検出の内訳](../../examples/sdk/audio-analysis/string-audit.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb

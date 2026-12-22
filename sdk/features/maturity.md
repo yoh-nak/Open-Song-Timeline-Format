@@ -144,7 +144,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Pitch-guided extraction](analysis.md#attacks) | Preview | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
 | [Planar clip separation](../source-separation/FEATURES.tsv) | Preview | Native offline processing uses separate channel buffers and stages the entire result. |
 | [Block-based separation host](analysis.md#separation-blocks) | Reference example | Python offline host for mono and stereo at 8 kHz. No real-time guarantee. |
-| [Onset analysis](analysis.md#analysis) | Experimental | Offline mono onset analysis and optional candidate filtering. No automatic score edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Onset analysis](analysis.md#analysis) | Experimental | Offline mono onset analysis, weak peak filtering and false positive attribution. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Instrument stems](../source-separation/README.md) | Unsupported | No qualified method is registered for instrument-stems. |
 
 <a id="area-tools"></a>
