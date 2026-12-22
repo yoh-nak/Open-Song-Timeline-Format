@@ -5,7 +5,7 @@
   "file": "instrument-dsp-0.28.0-rc.3-a6369567eb9f.zip",
   "sha256": "3edae075cc528cf107a1400d90785e70ebefc526cda952a57ee7d1ab2af1a5ee",
   "byteLength": 148007,
-  "status": "verified-awaiting-approval",
+  "status": "published-verified",
   "channel": "preview",
   "freeBytesBeforeStage": 14696083456,
   "estimatedStagingBytes": 427696,
@@ -41,8 +41,74 @@
       2
     ]
   ],
-  "limits": "Wall time includes scheduling. No device, DAW, deadline, absolute tuning or GM/GM2 claim. No publication.",
+  "limits": "Wall time includes scheduling. No device, DAW, deadline, absolute tuning or GM/GM2 claim.",
   "legacyWavSha256": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3",
   "automationWavSha256": "4cca63a6ab91ef18d3bdedba7eeebb04810faf12e38962c85d2e7bc6988d1077",
-  "bendWavSha256": "d62bf075052c4b870d23f7895d112f28ebd09150f58847889ce56d2333936e31"
+  "bendWavSha256": "d62bf075052c4b870d23f7895d112f28ebd09150f58847889ce56d2333936e31",
+  "tag": "instrument-dsp-v0.28.0-rc.3",
+  "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.3",
+  "download": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.3/instrument-dsp-0.28.0-rc.3-a6369567eb9f.zip",
+  "releaseId": 492519974,
+  "approvalEvidenceCommit": "a722c9bc7eb3ae627e592eb4df93e61f553ee9a7",
+  "publicVerification": {
+    "date": "2026-12-22",
+    "archive": "Public download, 148007 bytes, approved SHA-256, 63 entries, 62 checksums and source commit matched.",
+    "commands": [
+      "Invoke-WebRequest -Uri <download> -OutFile <file>",
+      "In an empty VS 2022 x64 build directory, set SRC to the extracted plugin folder",
+      "call \"%SRC%/build.cmd\"",
+      "host.exe --mmcss",
+      "python -X utf8 -B \"%SRC%/listen.py\"",
+      "python -X utf8 -B \"%SRC%/automation.py\"",
+      "python -X utf8 -B \"%SRC%/bend.py\""
+    ],
+    "audio": "10 exact partitions in both C11 runs. Python 3.12.14 ctypes: four engines, 32/44.1/48/96 kHz, isolation, exact partitions, reset, ramps and tails passed. MIDI 69 max relative error in cents by rate: 0.26210/0.20380/0.10866/0.06526. All three WAV hashes matched.",
+    "timing": "48 kHz, 32 voices, 4096 calls per row. Values are frames, median/p99/max elapsed microseconds, late count. No endpoint or DAW.",
+    "normal": [
+      [
+        64,
+        48.2,
+        254,
+        4483.7,
+        17
+      ],
+      [
+        128,
+        97.1,
+        3390.9,
+        13191.9,
+        47
+      ],
+      [
+        480,
+        380.3,
+        12262,
+        98916.2,
+        59
+      ]
+    ],
+    "mmcssAudio": [
+      [
+        64,
+        48.1,
+        95.9,
+        172.4,
+        0
+      ],
+      [
+        128,
+        94.6,
+        148.6,
+        2214.5,
+        0
+      ],
+      [
+        480,
+        350.9,
+        2398.4,
+        2512.6,
+        0
+      ]
+    ]
+  }
 }
