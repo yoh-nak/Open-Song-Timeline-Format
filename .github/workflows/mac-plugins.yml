@@ -8,6 +8,8 @@ on:
       - 'sdk/cpp/include/ostf/tools_vst3_draft.hpp'
       - 'sdk/portable-dsp/**'
       - 'examples/sdk/tools-editing/check_mac_checkpoints.py'
+      - 'examples/sdk/tools-editing/plugin_parameter_host.py'
+      - 'examples/sdk/tools-editing/check_live_replacement.py'
       - 'examples/sdk/tool-session/**'
   workflow_dispatch:
 
@@ -55,6 +57,13 @@ jobs:
           done
       - name: Discover, edit, undo and restore in a new process
         run: ctest --test-dir "$RUNNER_TEMP/mac-plugins/test" -R '^mac_plugins$' --no-tests=error -V
+      - name: Replace live CLAP and VST3 workers while preserving the sibling
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          build="$RUNNER_TEMP/mac-plugins/test"
+          python3 examples/sdk/tools-editing/check_live_replacement.py clap "$build/clap/portable_dsp_clap_test" "$build/plugins/PortableGain.clap"
+          python3 examples/sdk/tools-editing/check_live_replacement.py vst3 "$build/ostf_mac_host" "$build/plugins/ToolsGain.vst3"
       - name: Check simultaneous CLAP instances in one process
         run: '"$RUNNER_TEMP/mac-plugins/test/clap/portable_dsp_clap_test" "$RUNNER_TEMP/mac-plugins/test/plugins/PortableGain.clap" --gain-pair'
       - name: Save and replay VST3, CLAP and mixed pairs with per-device OSTFP checks

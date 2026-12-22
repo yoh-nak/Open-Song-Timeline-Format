@@ -180,6 +180,36 @@ The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OST
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
 
+<a id="live-replacement"></a>
+### Live VST3 and CLAP replacement
+
+`ReferencePluginSession.replace_live_instance(instance_id, expected_backend, replacement, *, expected_revision)`
+runs on the trusted host control thread. Pass the current slot ID, exact backend object,
+a separate prepared backend and the last observed project revision. Only a
+`replaced` result transfers routing and returns the new revision. The host owns
+both lifetimes. Close the retired backend after success. On refusal keep the
+current backend and refresh the catalog before retrying. Use a new client grant
+for the replacement. This example excludes persistent layouts, Project Sync,
+global mix transactions and real-time callbacks.
+
+| Project revision | Reference host observation |
+| --- | --- |
+| 1 → 2 | Edit lead gain and preview a second change. |
+| 2 → 3 | Replace with identical state. Existing clients lose only lead access. Even a fresh client cannot apply the old proposal or undo the old edit. |
+| 3 → 7 | Edit and undo backing, then lead. Both native states and PCM outputs match their own baselines. |
+
+- 日本語　ホストが同じスロットの機器を差し替えると、旧接続からはその機器だけが消えます。再許可後も旧提案とUndoは使えません。保存や同期を伴わない参照ホストで両方の音声と状態の復元を確認します。
+- Español　Al sustituir un efecto, los clientes pierden acceso solo a esa ranura. Un permiso nuevo tampoco permite reutilizar la propuesta ni deshacer el cambio anterior. Se comprueban ambos estados y señales sin persistencia ni sincronización.
+- 简体中文　替换效果器后，原连接仅失去该槽位的访问权。重新授权也不能应用旧提案或撤销旧编辑。参考宿主在无持久化和同步的会话中验证两路音频及状态恢复。
+
+Run each fixture from the repository root with its matching probe executable and module.
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_live_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_live_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
 <a id="clap-pair"></a>
 ### CLAP · Two instances on one channel
 

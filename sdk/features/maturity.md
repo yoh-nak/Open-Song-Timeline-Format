@@ -193,7 +193,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 |---|---|---|
 | [Tools negotiation · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **Stable contract** | Highest common revision, eligible operations in tool order or null. [API](../typescript/README.md#tools-negotiation) |
 | [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **Stable contract** | Highest common revision, eligible operations in tool order or None. [API](../python/README.md#tools-negotiation) |
-| [Tools discovery and execution](hosts.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Discovery, proposal transport, host execution and undo are experimental in reference hosts. |
+| [Tools discovery and execution](hosts.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Windows reference host verified VST3/CLAP replacement. Previous grants, proposals and Undo cannot affect the new instance. |
 | [Tool edit approval](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **Host responsibility** | The host reviews and authorizes edits after negotiation. |
 | [VST3 host](hosts.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Windows and macOS reference hosts tested two instances of the same product. |
 | [CLAP host](compatibility.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows and macOS verified two gain instances, stereo isolation, Undo, OSTFP recall and pairing with VST3. Reference hosts only. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |

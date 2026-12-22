@@ -3,26 +3,26 @@
     "en": {
       "name": "OSTF Tools",
       "purpose": "Discover a tool, negotiate a revision and ask the host to confirm or undo an edit.",
-      "status": "Stable capability negotiation in Python and TypeScript/JS. Python wheel verified on Windows and Ubuntu. Discovery, transport, execution and Undo remain experimental.",
-      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+      "status": "Stable capability negotiation in Python and TypeScript/JS. Python wheel verified on Windows and Ubuntu. Discovery, transport, execution and Undo remain experimental. Windows reference host verified VST3/CLAP replacement. Previous grants, proposals and Undo cannot affect the new instance.",
+      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement)"
     },
     "ja": {
       "name": "OSTF Tools",
       "purpose": "ツールを検出し、共通の版を選び、ホスト側で編集提案の確認や取り消しを行います。",
-      "status": "PythonとTypeScript・JavaScriptの機能交渉は安定範囲。Windows・UbuntuでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。",
-      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+      "status": "PythonとTypeScript・JavaScriptの機能交渉は安定範囲。Windows・UbuntuでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。 Windows参照ホストでVST3・CLAPの差し替えを検証。以前の権限、提案、Undoは新しい機器に適用できません。",
+      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement)"
     },
     "es": {
       "name": "OSTF Tools",
       "purpose": "Descubre herramientas, negocia una revisión y confirma o deshaz cambios en el anfitrión.",
-      "status": "Negociación estable en Python y TypeScript/JS. Wheel de Python probado en Windows y Ubuntu. Descubrimiento, transporte, ejecución y deshacer siguen en fase experimental.",
-      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+      "status": "Negociación estable en Python y TypeScript/JS. Wheel de Python probado en Windows y Ubuntu. Descubrimiento, transporte, ejecución y deshacer siguen en fase experimental. En Windows se verificó el reemplazo de VST3/CLAP en el anfitrión de referencia. Se invalidan permisos, propuestas y deshacer anteriores.",
+      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement)"
     },
     "zh": {
       "name": "OSTF Tools",
       "purpose": "发现工具、协商版本，由宿主确认或撤销编辑。",
-      "status": "Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。",
-      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
+      "status": "Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。 已在 Windows 参考宿主验证 VST3/CLAP 替换。原有权限、提案和撤销均不能用于新实例。",
+      "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement)"
     }
   },
   "mac-playback": {

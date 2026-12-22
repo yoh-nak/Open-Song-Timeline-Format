@@ -193,7 +193,7 @@
 |---|---|---|
 | [Tools 协商（TypeScript / JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation) |
-| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | 参考宿主的发现、提案传输、执行及撤销仍处于实验阶段。 |
+| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | 已在 Windows 参考宿主验证 VST3/CLAP 替换。原有权限、提案和撤销均不能用于新实例。 |
 | [Tools 编辑审批](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **宿主负责** | 协商后由宿主审核并授权编辑。 |
 | [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **实验阶段** | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 |
 | [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |

@@ -193,7 +193,7 @@
 |---|---|---|
 | [Tools機能交渉（TypeScript・JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **安定保証** | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを保証。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **安定保証** | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを保証。 [API](../python/README.md#tools-negotiation) |
-| [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **実験段階** | 参照ホストでの発見、提案の転送、実行とUndoは実験段階です。 |
+| [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **実験段階** | Windows参照ホストでVST3・CLAPの差し替えを検証。以前の権限、提案、Undoは新しい機器に適用できません。 |
 | [Toolsの編集承認](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **ホスト担当** | 機能交渉後の編集内容の確認と実行許可はホストが担当します。 |
 | [VST3ホスト](hosts.ja.md#mac-playback)<a id="scope-hosts"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 |
 | [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |

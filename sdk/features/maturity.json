@@ -1580,19 +1580,19 @@
     "target": "hosts{lang}.md#tools-status",
     "en": [
       "Tools discovery and execution",
-      "Discovery, proposal transport, host execution and undo are experimental in reference hosts."
+      "Windows reference host verified VST3/CLAP replacement. Previous grants, proposals and Undo cannot affect the new instance."
     ],
     "ja": [
       "Toolsの発見・実行",
-      "参照ホストでの発見、提案の転送、実行とUndoは実験段階です。"
+      "Windows参照ホストでVST3・CLAPの差し替えを検証。以前の権限、提案、Undoは新しい機器に適用できません。"
     ],
     "es": [
       "Detección y ejecución de Tools",
-      "Detección, transferencia de propuestas, ejecución y deshacer en anfitriones de referencia siguen en fase experimental."
+      "En Windows se verificó el reemplazo de VST3/CLAP en el anfitrión de referencia. Se invalidan permisos, propuestas y deshacer anteriores."
     ],
     "zh": [
       "Tools 发现与执行",
-      "参考宿主的发现、提案传输、执行及撤销仍处于实验阶段。"
+      "已在 Windows 参考宿主验证 VST3/CLAP 替换。原有权限、提案和撤销均不能用于新实例。"
     ]
   },
   "tools-approval": {

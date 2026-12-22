@@ -193,7 +193,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Negociación Tools · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **Contrato estable** | Mayor revisión común, operaciones compatibles en orden o null. [API](../typescript/README.md#tools-negotiation) |
 | [Negociación Tools · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **Contrato estable** | Mayor revisión común, operaciones compatibles en orden o None. [API](../python/README.md#tools-negotiation) |
-| [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Detección, transferencia de propuestas, ejecución y deshacer en anfitriones de referencia siguen en fase experimental. |
+| [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | En Windows se verificó el reemplazo de VST3/CLAP en el anfitrión de referencia. Se invalidan permisos, propuestas y deshacer anteriores. |
 | [Autorización de cambios de Tools](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **Responsabilidad del anfitrión** | El anfitrión revisa y autoriza los cambios tras la negociación. |
 | [Anfitrión VST3](hosts.es.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. |
 | [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows y macOS verificaron dos instancias, estéreo, deshacer, OSTFP y uso con VST3 en anfitriones de referencia. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
