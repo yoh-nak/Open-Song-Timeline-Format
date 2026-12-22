@@ -88,7 +88,7 @@ def vocal(source, track, channel, duration, report):
     clips = track["clips"]
     if not clips or not 1 <= sum(len(c["notes"]) for c in clips) <= 2048:
         raise ValueError("expected 1–2048 notes per vocal track")
-    bounds, layout = {}, []
+    bounds, layout, releases = {}, [], {}
     stop = 0
     for clip in sorted(clips, key=lambda c: c["start"]):
         start, length = clip["start"], clip["duration"]
@@ -98,6 +98,14 @@ def vocal(source, track, channel, duration, report):
             raise ValueError("expected nonempty, nonoverlapping clips without vocal overrides")
         stop = start + length
         bounds[clip["id"]] = (start, stop)
+        # The lyric window exposes attack velocity only. Join release data by ID,
+        # since clip storage order need not match the playback order.
+        for event in clip["notes"]:
+            if "releaseVelocity" in event:
+                value = event["releaseVelocity"]
+                if type(value) is not int or not 0 <= value <= 127:
+                    raise ValueError(f"invalid releaseVelocity for {event['id']}")
+                releases[event["id"]] = value
         layout.append(dict(start=start, duration=length, notes=len(clip["notes"])))
     window = read_core_lyric_window(source, track["id"], 0, duration, CORE_LIMIT, 2000000)
     notes = sorted(window.notes, key=lambda n: n.start_tick)
@@ -136,7 +144,12 @@ def vocal(source, track, channel, duration, report):
         if note.velocity is None:
             report["defaultVelocityNotes"].append(note.id)
         data += bytes([144 + channel, note.pitch, note.velocity or 88])
-        data += vlq(note.end_tick - note.start_tick) + bytes([128 + channel, note.pitch, 0])
+        data += vlq(note.end_tick - note.start_tick)
+        if note.id in releases:
+            data += bytes([128 + channel, note.pitch, releases[note.id]])
+        else:
+            data += bytes([144 + channel, note.pitch, 0])
+            report["implicitNoteOffNotes"].append(note.id)
         if len(data) > LIMIT:
             raise ValueError("SMF exceeds 1 MiB")
         last = note.end_tick
@@ -145,7 +158,7 @@ def vocal(source, track, channel, duration, report):
 
 
 def channel_identity(track):
-    """Compare saved notes on the song clock, ignoring only clip partitioning."""
+    """Compare note identity and timing independently of clip splits and release edits."""
     notes = []
     end = 0
     for clip in track["clips"]:
@@ -154,7 +167,10 @@ def channel_identity(track):
         start = clip["start"]
         end = max(end, start + clip["duration"])
         for note in clip["notes"]:
-            notes.append(dict(note, start=start + note["start"]))
+            saved = dict(note, start=start + note["start"])
+            # Older imports omitted releaseVelocity even for explicit zero.
+            saved.pop("releaseVelocity", None)
+            notes.append(saved)
     # vocal() still verifies clip bounds, monophony and lyric references.
     return ({key: value for key, value in track.items() if key != "clips"},
             end, sorted(notes, key=lambda n: n["start"]))
@@ -201,7 +217,7 @@ def export(source, *, click_source=None, clocks_per_click=None, channel_map=None
             or type(duration) is not int or not 1 <= duration < 2**53 or not 1 <= len(tracks) <= 8):
         raise ValueError("expected Core 6.0.0, SMF PPQ, explicit duration and 1–8 vocal tracks")
     report = dict(sourceSha256=hashlib.sha256(source).hexdigest(), ppq=ppq, tempoMap=[], tracks=[],
-                  defaultVelocity=88, defaultVelocityNotes=[], extendMissingLyrics=False,
+                  defaultVelocity=88, defaultVelocityNotes=[], implicitNoteOffNotes=[], extendMissingLyrics=False,
                   omitted=["original IDs", "clip boundaries in standalone MIDI", "phonetics", "timbre", "expression", "port routing",
                            "harmony", "sections", "other score data"])
     data = bytearray(struct.pack(">4sIHHH", b"MThd", 6, 1, len(tracks) + 1, ppq))

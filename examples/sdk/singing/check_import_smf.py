@@ -42,7 +42,7 @@ assert events(candidate, ["t1"]) == [(240, 720, 60, "あ", False), (720, 960, 62
 extended = fixture(part.replace(bytes.fromhex("ff05016100"), b""))
 assert events(convert(extended, True)[0], ["t1"])[1] == (720, 960, 62, "あ", True)
 bad = [extended, source + b"x", source[:12] + b"\x80" + source[13:],
-       source.replace(b"\x82\x3c", b"\x82\x3d"), source.replace(b"\x82\x3c", b"\x92\x3c"),
+       source.replace(b"\x82\x3c", b"\x82\x3d"), source.replace(b"\x82\x3c", b"\x83\x3c"),
        source.replace(b"\xe3", b"\xfe"), fixture(part[:5] + b"\x80"*4 + part[5:]),
        source.replace(b"\xff\x51", b"\xff\x52"), source.replace(b"\x92\x3c\x50", b"\x92\x3c\0")]
 # Meter first, 120 BPM, then 80 BPM inside the first note, then a fractional
@@ -61,6 +61,26 @@ expected_part = bytes.fromhex("00 ff0301 41 8170 ff0503 e38182 00 903c50 8360 80
 assert written == fixture(expected_part, initial + slow + change + last + bytes.fromhex("835f ff2f00"))
 assert convert(written)[0] == result
 assert not export_report["defaultVelocityNotes"]
+assert not export_report["implicitNoteOffNotes"] and not timing["implicitNoteOffNotes"]
+# Hand-coded Note Off and Note On zero. Neither changes attack velocity.
+for level in range(128):
+    release_input = mapped.replace(bytes.fromhex("823c00"), bytes([0x82, 60, level]))
+    release_core, info = convert(release_input)
+    release_notes = json.loads(release_core)["tracks"][0]["clips"][0]["notes"]
+    assert [(n["velocity"], n["releaseVelocity"]) for n in release_notes] == [(80, level), (64, 0)]
+    reencoded, details = export(release_core)
+    assert reencoded == written.replace(bytes.fromhex("803c00"), bytes([0x80, 60, level]))
+    assert not info["implicitNoteOffNotes"] and not details["implicitNoteOffNotes"]
+implicit_midi = mapped.replace(bytes.fromhex("823c00"), bytes.fromhex("923c00"))
+implicit_core, implicit_info = convert(implicit_midi)
+implicit_notes = json.loads(implicit_core)["tracks"][0]["clips"][0]["notes"]
+assert "releaseVelocity" not in implicit_notes[0] and implicit_notes[1]["releaseVelocity"] == 0
+implicit_out, implicit_report = export(implicit_core, channel_source=mapped)
+assert implicit_report["implicitNoteOffNotes"] == implicit_info["implicitNoteOffNotes"] == ["n.t1.0"]
+assert convert(implicit_out)[0] == implicit_core
+assert implicit_out == export(result, channel_source=mapped)[0].replace(bytes.fromhex("823c00"), bytes.fromhex("923c00"))
+for invalid in ("823c80", "923c01", "933c00", "923d00"):
+    bad.append(mapped.replace(bytes.fromhex("823c00"), bytes.fromhex(invalid)))
 assert [t["rounded"] for t in export_report["tempoMap"]] == [False, False, True, False]
 legato = convert(extended, True)[0]
 legato_midi, legato_report = export(legato)
@@ -258,6 +278,8 @@ rows = events(restored, ["t1", "t2", "t3"])
 assert len(rows) == 24 and rows == events(original, tracks)
 direct, direct_report = export(original)
 assert len(direct_report["defaultVelocityNotes"]) == 24
+assert len(direct_report["implicitNoteOffNotes"]) == 24
+assert len(convert(direct)[1]["implicitNoteOffNotes"]) == 24
 assert events(convert(direct)[0], ["t1", "t2", "t3"]) == rows
 
 # A separate Core-authored case exceeds the preview's duration and pitch limits.
@@ -305,6 +327,8 @@ edits = [
     lambda s: s["lyrics"]["alignments"].pop(),
     lambda s: s["lyrics"]["alignments"][0]["noteIds"].append("n.t1.1"),
 ]
+for invalid_level in (-1, 128, True, 1.5, None):
+    edits.append(lambda s, v=invalid_level: s["tracks"][0]["clips"][0]["notes"][0].update(releaseVelocity=v))
 for edit in edits:
     reject_edit(edit)
 
@@ -332,6 +356,13 @@ assert [(c["start"], c["duration"], c["notes"][0]["start"]) for c in rebuilt_cli
 assert events(flat, ["t1"]) == events(rebuilt, ["t1"]) == [
     (240, 720, 60, "あ", False), (840, 960, 62, "a", False)]
 assert export(rebuilt)[0] == split_midi
+release_split = json.loads(split_bytes)
+later, early = release_split["tracks"][0]["clips"]
+later["notes"][0]["releaseVelocity"] = 127
+early["notes"][0]["releaseVelocity"] = 1
+split_out, layout = export(json.dumps(release_split).encode())
+rejoined = convert(split_out, clip_report=json.dumps(layout).encode())[0]
+assert [c["notes"][0]["releaseVelocity"] for c in json.loads(rejoined)["tracks"][0]["clips"]] == [1, 127]
 
 # Import a duet with two identically named parts on 3 and 16. Split the
 # first part without moving either note, then restore from the export report.
@@ -478,6 +509,14 @@ with tempfile.TemporaryDirectory() as folder:
     restored_duet = Path(folder) / "restored-duet"
     subprocess.run([*route_cmd[:-1], str(restored_duet), "--channels-from", str(duet_path)], check=True)
     assert (restored_duet / "voices.mid").read_bytes() == parts_midi
+    release_path = Path(folder) / "release.mid"
+    release_path.write_bytes(implicit_midi.replace(bytes.fromhex("823e00"), bytes.fromhex("823e7f")))
+    incoming, outgoing = Path(folder) / "release-in", Path(folder) / "release-out"
+    subprocess.run([*cmd[:2], str(release_path), str(incoming)], check=True)
+    subprocess.run([*export_cmd[:2], str(incoming / "candidate.ostf"), str(outgoing),
+                    "--channels-from", str(release_path)], check=True)
+    assert (outgoing / "voices.mid").read_bytes() == release_path.read_bytes()
+print("Release: 0-127, implicit Note On zero, split clips, CLI bytes OK")
 print("Shared channel 3: independent bytes, 239/240/241 in both orders, 4 refusals + 2 CLI")
 print("Split channels: 3/16 restored, swapped lyric edit, CLI, 7 stale cases rejected")
 print("Clips: independent bytes, local offsets, rests, CLI, 9 report and 5 export rejections")

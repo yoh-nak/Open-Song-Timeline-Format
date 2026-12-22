@@ -1656,12 +1656,12 @@
   },
   "singingSmfImport": {
     "branch": "develop",
-    "base": "570c492c720536611b198ca14367be40cc397d19",
+    "base": "13a6b5d4b2e45d1da3f61aaa741882d9f9403f7f",
     "unit": "examples/sdk/singing/import_smf.py",
     "export": "examples/sdk/singing/export_smf.py",
-    "scope": "singing-smf/0.9 reference CLIs, disjoint clips restored with matching export report, channels by order, ID or matched MIDI, optional sharing with same-pitch checks, fixed or matching source click intervals, 1-4096 events each for meter and tempo, SMF 1 and Core 6.0.0 in both directions",
-    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos and 4096 meters separately, simultaneous changes, 24/12/36 clocks after lyric and pitch edits, channels 3/16 after clip splits, reorder and lyric edits, two clips at 120 and 810 ticks, 115 MIDI, 9 clip report and 59 export rejections plus 5 channel CLI rejections, shared channel 3 at ticks 239/240/241 in both orders",
-    "remaining": "No native project adapters, external host or full schema checks. Next cover note-off velocity. Reclaimed 6442276 bytes of old build objects. Verified on a separate checkout. Reclaimed 63605288 bytes from obsolete Git temporary files.",
+    "scope": "singing-smf/0.10 reference CLIs, explicit release velocity or implicit Note On zero, disjoint clips restored with matching export report, channels by order, ID or matched MIDI, optional sharing with same-pitch checks, fixed or matching source click intervals, 1-4096 events each for meter and tempo, SMF 1 and Core 6.0.0 in both directions",
+    "checked": "Windows Python 3.12.14, 24 events, independent bytes, 4096 tempos and 4096 meters separately, simultaneous changes, 24/12/36 clocks after lyric and pitch edits, channels 3/16 after clip splits, reorder and lyric edits, two clips at 120 and 810 ticks, 128 release velocities and omission, 119 MIDI, 9 clip report and 64 export rejections plus 5 channel CLI rejections, shared channel 3 at ticks 239/240/241 in both orders",
+    "remaining": "No native project adapters, external host or full schema checks. Next cover SMF running status. Reclaimed 6442276 bytes of old build objects. Verified on a separate checkout. Reclaimed 63605288 bytes from obsolete Git temporary files.",
     "next": "PYTHONPATH=sdk/python/src python examples/sdk/singing/check_import_smf.py"
   },
   "multiRestPhraseMove14": {
