@@ -1,4 +1,11 @@
 {
+  "pitchCurveSlide": {
+    "branch": "develop",
+    "verifiedSource": "ac3fb70d9cfd224df7f8d709c8f25b66a087f31c",
+    "scope": "tools/pitch_trim_curve.py --slide and tools/test_pitch_trim_curve.py. Offline pitch-curve-v1 preview. No SDK or ABI change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four VocalSet takes, 48 matching moved WAVs and receipts, 60 trim and extension regressions. Synthetic unvoiced protection and stale curve refusal. No DAW or listening acceptance.",
+    "next": "python -B tools/test_pitch_trim_curve.py takes offsets --node node then audition the 50 ms slide example."
+  },
   "onsetStringHarmonics": {
     "branch": "develop",
     "verifiedSource": "058de6a5f9215861d68a0ae4225b01c71138e374",
