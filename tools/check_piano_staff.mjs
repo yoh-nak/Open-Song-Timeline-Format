@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [npm, python, site] = process.argv.slice(2);
-const { stagePianoScore, stageNotationSpelling, stageNotationGraceNotes, openProject, packageScore } =
+const { stagePianoScore, stageNotationBeams, stageNotationSpelling, stageNotationGraceNotes, openProject, packageScore } =
   await import(pathToFileURL(resolve(npm, "dist/core-entry.js")).href);
 const folder = new URL("../examples/sdk/notation-melody/", import.meta.url);
 const script = fileURLToPath(new URL("move_staff.py", folder));
@@ -114,4 +114,39 @@ run(initial,"upper",["cancel","--event-id",rest.id],"NOT_NOTE");
 run(decorated,"upper",["--event-id","event:inner:c:999"],"UNKNOWN_EVENT");
 run(decorated,"upper",["--event-id","grace:tail","--event-id","grace:tail"],"INVALID_SELECTION");
 run(decorated,"home",["--event-id","grace:tail"],"STALE_SOURCE",hash(original));
-console.log("PASS piano staff selection: grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 9 rejections");
+// Four sixteenths per beat. Keep an independent split in beat two and
+// two adjacent cuts in the bass, including a pair of isolated sixteenths.
+const sixteenths = (prefix,pitch) => Array.from({length:8},(_,i) =>
+  ({id:prefix+i,startTick:i*120,endTickExclusive:(i+1)*120,pitch:pitch+i}));
+const rightRun = sixteenths("r:",60);
+rightRun.push({...rightRun[2],id:"chord:upper",pitch:76});
+const leftRun = sixteenths("l:",40);
+const otherCuts = ["event:r:6:0","event:l:1:0","event:l:2:0"];
+function beamed(cross, cuts) {
+  const piano = stagePianoScore(1,rightRun,leftRun,cross,undefined,true).copyBytes();
+  return Buffer.from(stageNotationBeams(piano,cuts).copyBytes());
+}
+const separate = beamed([],otherCuts);
+const crossed = run(separate,"lower",["r:1","r:2"]);
+assert.deepEqual(crossed,beamed(["r:1","r:2"],otherCuts));
+const chordCut = ["--event-id","event:chord:upper:0"];
+const split = run(crossed,"split",chordCut);
+assert.deepEqual(split,beamed(["r:1","r:2"],[...otherCuts,"event:r:2:0"]));
+const primary = bytes => JSON.parse(bytes).notation.spans.filter(s=>s.beamLevel===1).map(s=>s.eventIds);
+assert.deepEqual(primary(split).slice(0,2),[
+  ["event:r:0:0","event:r:1:0"],["event:r:2:0","event:chord:upper:0","event:r:3:0"]]);
+assert.deepEqual(JSON.parse(split).tracks,JSON.parse(separate).tracks);
+assert.deepEqual(events(split),events(crossed));
+assert.deepEqual(run(split,"join",["--event-id","event:r:2:0"]),crossed);
+assert.deepEqual(run(split,"home",["r:1","r:2"]),beamed([],[...otherCuts,"event:r:2:0"]));
+assert.deepEqual(run(split,"join",["--event-id","event:l:1:0"]),
+  beamed(["r:1","r:2"],["event:r:2:0","event:r:6:0","event:l:2:0"]));
+run(split,"split",chordCut,"ALREADY_SPLIT");
+run(crossed,"join",chordCut,"ALREADY_JOINED");
+run(split,"join",["--event-id","event:r:4:0"],"NOT_BEAM_BOUNDARY");
+run(split,"join",chordCut,"STALE_SOURCE",hash(crossed));
+run(split,"join",["r:2"],"INVALID_SELECTION");
+run(split,"join",["--event-id","missing"],"UNKNOWN_EVENT");
+const beamArchive = (await packageScore(split,limits,"beam-study","Cross-staff beams")).original.copyBytes();
+assert.deepEqual(Buffer.from((await openProject(beamArchive,limits)).score.original.copyBytes()),split);
+console.log("PASS piano staff selection: local beam split/join, grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 15 rejections");

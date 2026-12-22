@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Notation / MusicXML](#xml-status) · [Move piano notes between staves](#piano-staff) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
+[Notation / MusicXML](#xml-status) · [Piano staff and beam editing](#piano-staff) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
 
 Machine-assisted text.
 
@@ -20,13 +20,13 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 | Experimental · Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. An off-beat note can become two or three tied notes within one measure. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
 
 <a id="piano-staff"></a>
-## Move piano notes between staves
+## Piano staff and beam editing
 
-Select playback notes, tied segments or graces. Move the entire principal with its graces and retain playback timing.
+Move notes and graces or split and rejoin a beam before one chord. Preserve other cuts and playback.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python selection by note or event ID. TypeScript verified ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python example. TypeScript verified cross-staff beams, ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Score recognition

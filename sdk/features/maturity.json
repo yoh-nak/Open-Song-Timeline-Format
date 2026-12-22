@@ -341,7 +341,7 @@
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
       "MusicXML interchange",
-      "Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. An off-beat note can become two or three tied notes within one measure. No lyric extensions or repeats."
+      "Python CLI. 1–8 aligned parts, ≤2 voices each. Tested two verses, syllables, language tags, tied attacks and off-beat splits into 2–3 tied notes per bar. No lyric extensions or repeats."
     ],
     "ja": [
       "MusicXML相互変換",
@@ -349,7 +349,7 @@
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python. De 1 a 8 partes y hasta dos voces por parte. Dos estrofas, sílabas, idiomas y ataques ligados verificados. Se comprobó la división de una nota en dos o tres notas ligadas dentro del compás. Sin prolongaciones de letra ni repeticiones."
+      "CLI Python. 1–8 partes, hasta 2 voces por parte. Probados dos versos, sílabas, idiomas, ataques ligados y división en 2–3 notas ligadas en un compás. Sin prolongaciones de letra ni repeticiones."
     ],
     "zh": [
       "MusicXML 双向转换",
@@ -487,20 +487,20 @@
     "level": "example",
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
-      "Move piano notes between staves",
-      "Python selection by note or event ID. TypeScript verified ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
+      "Piano staff and beam editing",
+      "Python example. TypeScript verified cross-staff beams, ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
-      "ピアノ譜の譜表移動",
-      "Python参照例。TypeScriptでタイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "ピアノ譜の譜表移動と連桁編集",
+      "Python参照例。TypeScriptで譜表をまたぐ連桁、タイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
-      "Mover notas entre pentagramas",
-      "Ejemplo Python. TypeScript verificó ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Pentagramas y barras de piano",
+      "Ejemplo Python. TypeScript verificó barras entre pentagramas, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
-      "钢琴谱跨谱表移动",
-      "Python 示例。TypeScript 验证了延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "钢琴谱跨谱表移动与符杠编辑",
+      "Python 示例。TypeScript 验证了跨谱表符杠、延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {

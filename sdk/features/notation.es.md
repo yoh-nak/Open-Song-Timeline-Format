@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Notación y MusicXML](#xml-status) · [Mover notas entre pentagramas](#piano-staff) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
+[Notación y MusicXML](#xml-status) · [Pentagramas y barras de piano](#piano-staff) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
 
 Texto con asistencia automática.
 
@@ -20,13 +20,13 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 | Experimental · CLI Python. De 1 a 8 partes y hasta dos voces por parte. Dos estrofas, sílabas, idiomas y ataques ligados verificados. Se comprobó la división de una nota en dos o tres notas ligadas dentro del compás. Sin prolongaciones de letra ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
 
 <a id="piano-staff"></a>
-## Mover notas entre pentagramas
+## Pentagramas y barras de piano
 
-Seleccione notas, segmentos ligados o adornos. Mueva la nota principal con sus adornos sin cambiar la reproducción.
+Mueva notas y adornos o separe y una la barra antes de un acorde. Se conservan los demás cortes y la reproducción.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo Python. TypeScript verificó ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Ejemplo Python. TypeScript verificó barras entre pentagramas, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras

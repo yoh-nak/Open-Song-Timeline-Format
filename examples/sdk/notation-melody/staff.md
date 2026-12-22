@@ -80,3 +80,43 @@ Edit errors produce JSON on stderr, exit 2 and no candidate. SDK diagnostics may
  This helper accepts exact SDK piano outputs, not arbitrary score documents or archive input.
 
 Windows x64, CPython 3.12.14 and Node 24.19.0. SDK 1.1.27 and development source. The TypeScript check reopens each candidate, checks both hands, ties and timing, and packages and reopens one OSTFP. No DAW or renderer was tested.
+
+## Edit one beam boundary · 連桁を1か所だけ編集
+
+`edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> bytes`
+
+Select one written note. Split or rejoin the primary beam immediately before its onset. Any chord member selects the same boundary. Other cuts, staff choices and playback remain in place. Secondary beams and hooks follow the SDK grouping rules. The helper reconstructs cuts from visible primary membership, including adjacent isolated notes. It cannot distinguish an ungrouped score from one where all beams were broken.
+
+記譜イベントを1つ選び、その音の直前で連桁を分割（split）または再接続（join）します。和音のどの音を選んでも区切る位置は同じです。別の拍や声部の区切り、表示する譜表、再生位置を保ちます。第2連桁と部分連桁は SDK が組み直します。連桁の指定がない状態とすべての連桁を切った状態は区別できません。どちらも、指定した箇所以外の音はつなぎません。
+
+Seleccione una nota escrita para separar o unir la barra antes de su ataque. Cualquier nota del acorde selecciona el mismo límite. Se conservan los demás cortes, los pentagramas y la reproducción. El SDK recalcula las barras secundarias.
+
+选择一个记谱音符，在其起点之前拆分或重新连接符杠。和弦中各音对应同一边界。保留其他分组、谱表位置及播放时间。SDK 会重新计算次级符杠。
+
+~~~text
+python move_staff.py split|join --event-id EVENT_ID --sha256 HEX
+
+Source Tick     0    120    240    360
+Staff           U     L      L      U
+Before          0=====1======2======3
+split                        ↑
+After           0=====1      2======3
+~~~
+
+~~~python
+from hashlib import sha256
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score, stage_notation_beams
+from move_staff import edit_beam
+
+hand = [CoreNotePlacement(f"r:{i}", i*120, (i+1)*120, 60+i) for i in range(4)]
+piano = stage_piano_score(1, hand, [], ["r:1", "r:2"], dotted=True).copy_bytes()
+before = stage_notation_beams(piano).copy_bytes()
+event = "event:r:2:0"
+after = edit_beam(before, sha256(before).hexdigest(), event, "split")
+assert after != before
+assert edit_beam(after, sha256(after).hexdigest(), event, "join") == before
+~~~
+
+Only interior boundaries in the same automatic SDK beam group are eligible. A beat boundary, rest, grace or first onset returns `NOT_BEAM_BOUNDARY`. A redundant request returns `ALREADY_SPLIT` or `ALREADY_JOINED`. Use the new candidate's hash after each edit. Refer to events by ID, since beam span IDs may be renumbered.
+
+自動連桁の同一グループ内だけが対象です。拍をまたぐ接続、休符、装飾音、グループ先頭の指定は拒否します。編集後は候補のハッシュを再計算してください。連桁の ID は振り直される場合があるため、音符のイベント ID を使用します。
