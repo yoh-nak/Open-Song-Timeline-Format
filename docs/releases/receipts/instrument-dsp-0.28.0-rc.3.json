@@ -1,0 +1,48 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.28.0-rc.3",
+  "sourceCommit": "a6369567eb9f4942012ad071bde52792c3dc90c9",
+  "file": "instrument-dsp-0.28.0-rc.3-a6369567eb9f.zip",
+  "sha256": "3edae075cc528cf107a1400d90785e70ebefc526cda952a57ee7d1ab2af1a5ee",
+  "byteLength": 148007,
+  "status": "verified-awaiting-approval",
+  "channel": "preview",
+  "freeBytesBeforeStage": 14696083456,
+  "estimatedStagingBytes": 427696,
+  "platform": "Windows 11 x64 MSVC 2022 17.14.45 /O2 Python 3.12.14",
+  "scope": "Independent C11 DLL source. No OSTF TypeScript or Python SDK dependency. Same event layout. Pitch Bend requires rc.3.",
+  "reproduce": "python tools/release_units.py instrument-dsp 0.28.0-rc.3 --commit a6369567eb9f4942012ad071bde52792c3dc90c9",
+  "checks": [
+    "Two identical ZIPs, 63 entries, manifest and source commit verified",
+    "Empty VS x64 directory, extracted plugin/build.cmd, Python plugin/listen.py, automation.py and bend.py",
+    "10 exact C11 partitions. Four engines, five widths vs 4096, channel isolation, reset, delay wrap, three WAVs identical. MIDI 69 maximum absolute error in relative cents at 32000/44100/48000/96000 Hz: 0.26210/0.20380/0.10866/0.06526. Tolerance 2 cents."
+  ],
+  "timing": "48 kHz 32 voices. Frames, median/p99/max elapsed microseconds, late per 4096. Source run with and without MMCSS in plugin/README.md.",
+  "cleanNormal": [
+    [
+      64,
+      46.3,
+      191.1,
+      3135.7,
+      13
+    ],
+    [
+      128,
+      93.2,
+      691.5,
+      8660.7,
+      13
+    ],
+    [
+      480,
+      348.4,
+      3267,
+      13946.5,
+      2
+    ]
+  ],
+  "limits": "Wall time includes scheduling. No device, DAW, deadline, absolute tuning or GM/GM2 claim. No publication.",
+  "legacyWavSha256": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3",
+  "automationWavSha256": "4cca63a6ab91ef18d3bdedba7eeebb04810faf12e38962c85d2e7bc6988d1077",
+  "bendWavSha256": "d62bf075052c4b870d23f7895d112f28ebd09150f58847889ce56d2333936e31"
+}
