@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_xml
 from ._musicxml_export import _export_musicxml, _export_part
+from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
 from ._notation_melody import _LIMIT, stage_notation_melody, stage_piano_score
 from ._note_staging import CoreNotePlacement
@@ -28,7 +29,7 @@ def _number(value):
 def _signature(element, depth=0):
     _require(depth <= 12 and not (element.tail or "").strip(), "Unexpected XML nesting or mixed content.")
     text = element.text or ""
-    if element.tag not in ("work-title", "part-name"):
+    if element.tag not in ("work-title", "part-name", "text"):
         text = text.strip()
     return (element.tag, element.attrib, text, [_signature(child, depth + 1) for child in element])
 
@@ -85,6 +86,9 @@ def _normalize(root):
             value, remainder = divmod(_number(item.findtext("duration")) * 480, scale)
             _require(not remainder and 0 < value <= 2880, "Duration is outside the 480 PPQ measure grid.")
             duration.text = str(value)
+            for lyric in item.findall("lyric"):
+                if "number" not in lyric.attrib:
+                    lyric.set("number", "1")
             if item.tag == "note" and item.find("voice") is None:
                 index = list(item).index(duration) + 1 + len(item.findall("tie"))
                 voice = ET.Element("voice")
@@ -93,7 +97,7 @@ def _normalize(root):
     return part, definition.findtext("part-name")
 
 
-def _read_notes(part, piano):
+def _read_notes(part, piano, lines):
     voices = [[], []]
     pending = {}
     cross = []
@@ -152,6 +156,7 @@ def _read_notes(part, piano):
                 name = f"xml{hand + 1}.{len(voices[hand])}"
                 row = [name, onset, end, pitch]
                 voices[hand].append(row)
+                read_lines(item, name, lines)
                 if piano and item.findtext("staff") != str(hand + 1):
                     cross.append(name)
             if item.find("tie[@type='start']") is not None:
@@ -178,8 +183,12 @@ def _import_part(root, data, normalized=False):
     bpm = sound.get("tempo", "") if sound is not None else ""
     _require(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?", bpm) and 0 < Decimal(bpm) <= 1000,
              "Expected an opening playback tempo in (0, 1000] with up to six decimal places.")
-    staged = _read_notes(part, piano)
+    lines = []
+    staged = _read_notes(part, piano, lines)
     score = json.loads(staged.copy_bytes())
+    if lines:
+        score["notation"]["lyrics"] = lines
+        score["lyrics"] = vocal_data(score, lines)
     score["song"]["title"] = root.findtext("work/work-title")
     score["notation"]["parts"][0]["name"] = name
     # Insert the validated decimal token without a binary floating-point round trip.

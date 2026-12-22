@@ -98,10 +98,10 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 | Feature or scope | Status | Current support and evidence |
 |---|---|---|
-| [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats. |
+| [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. No lyric extensions or repeats. |
 | [MusicXML 4.0 · import](notation.md#xml-status)<a id="scope-musicxml"></a> | **Stable contract** | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
 | [Compressed MXL input](../SCOPE.json)<a id="scope-mxl"></a> | **Unsupported** | The importer accepts uncompressed MusicXML only. |
-| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-xml-export"></a> | **Limited support** | 1–8 aligned SDK parts, 1–2 voices per part. No general notation export. |
+| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-xml-export"></a> | **Limited support** | 1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics. |
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Preview** | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **Stable contract** | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
 | [Extended notation](../../examples/sdk/notation-melody/voices.md#voices)<a id="scope-notation-options"></a> | **Stable contract** | One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases. |

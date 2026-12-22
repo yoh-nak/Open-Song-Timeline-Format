@@ -41,7 +41,7 @@
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | ¹ 歌声のPython実行例。各声部は単音。発音・離鍵ベロシティを個別に保持。テンポ・拍子変更とランニングステータスを双方向に変換。 チャンネル共有は明示指定が必要です。別声部で同じ音高が重なる場合や終了と開始が同じTickの場合は共有書出を拒否します。 発音・声質は対象外。 MIDI単体では各声部1クリップです。対応する書き出しレポートがあれば、重ならないクリップを復元できます。 [状況](singing.ja.md#midi) |
 | [SVP / VSQX / VPR / USTX](../../examples/sdk/note-exchange.md#guide.ja) | 音符・歌詞 | 音符・歌詞 | Core | Core | 実験段階 · PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
 | [DAWproject](../../examples/sdk/note-exchange.md#guide.ja) | 音符・ベロシティ | 音符・ベロシティ | Core | Core | 実験段階 · Pythonで固定4/4・各トラック1クリップの24音とベロシティを往復。両XMLのXSD適合を確認。音声・プラグインは対象外です。 |
-| [MusicXML 4.0](notation.ja.md#xml-status) | .musicxml | .musicxml | Core / OSTFP※ | Core → MusicXML | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · SDKの対応形式で小節位置がそろった1〜8パート、各1〜2声。任意の楽譜の書出は未対応です。 ※ OSTFPは反復の取込のみ。 |
+| [MusicXML 4.0](notation.ja.md#xml-status) | .musicxml | .musicxml | Core / OSTFP※ | Core → MusicXML | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · 小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。 ※ OSTFPは反復の取込のみ。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | オフライン処理例。レートとチャンネル数は処理ごとに確認。 |
 
 <a id="hosts"></a>

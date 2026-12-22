@@ -341,19 +341,19 @@
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
       "MusicXML interchange",
-      "Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats."
+      "Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. No lyric extensions or repeats."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。"
+      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。歌詞の伸長線と反復は未対応です。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones."
+      "CLI Python. De 1 a 8 partes y hasta dos voces por parte. Dos estrofas, sílabas, idiomas y ataques ligados verificados. Sin prolongaciones de letra ni repeticiones."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Python CLI 支持 1 至 8 个对齐的乐部，每个乐部最多两个声部。已验证长笛与钢琴合奏及 8 乐部的连音组、延音线和变拍号。不含歌词和反复。"
+      "Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。不含歌词延长线及反复。"
     ]
   },
   "musicxml": {
@@ -404,19 +404,19 @@
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "1–8 aligned SDK parts, 1–2 voices per part. No general notation export."
+      "1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "SDKの対応形式で小節位置がそろった1〜8パート、各1〜2声。任意の楽譜の書出は未対応です。"
+      "小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "De 1 a 8 partes del SDK alineadas, con una o dos voces por parte. Sin exportación general."
+      "De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "可导出 SDK 中小节对齐的 1 至 8 个乐部，每个乐部 1 至 2 个声部。暂不支持通用乐谱导出。"
+      "1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。"
     ]
   },
   "layout": {

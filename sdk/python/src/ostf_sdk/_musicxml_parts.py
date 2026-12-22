@@ -9,8 +9,9 @@ from ._json import parse_json
 from ._notation_melody import _LIMIT
 
 _MAX_PARTS = 8
-_COLLECTIONS = ("parts", "staves", "voices", "measures", "events", "spans", "attributeChanges")
-_IDS = {"id", "partId", "staffId", "defaultStaffId", "voiceId", "measureId", "eventId", "eventIds", "chordGroup"}
+_COLLECTIONS = ("parts", "staves", "voices", "measures", "events", "spans", "attributeChanges", "lyrics")
+_IDS = {"id", "partId", "staffId", "defaultStaffId", "voiceId", "measureId", "eventId", "eventIds", "chordGroup",
+        "documentId", "phraseId", "trackId", "noteIds", "unitIds"}
 
 
 def _check(ok):
@@ -46,9 +47,12 @@ def _encode(score):
 def _combine(scores):
     _check(2 <= len(scores) <= _MAX_PARTS)
     combined = dict(scores[0], tracks=[], notation={"profileVersion": "1.0.0", "id": "notation"})
+    combined["lyrics"] = {}
     for index, score in enumerate(scores):
         _check(score["timeline"] == combined["timeline"] and score["song"] == combined["song"])
         prefix = f"p{index + 1}:"
+        for field, rows in score["lyrics"].items():
+            combined["lyrics"].setdefault(field, []).extend(_bind(rows, prefix))
         notation = score["notation"]
         _check(len(notation["parts"]) == 1)
         for field in _COLLECTIONS:
@@ -86,10 +90,13 @@ def _split_scores(data):
             local = {"profileVersion": "1.0.0", "id": "notation"}
             for field in _COLLECTIONS:
                 rows = select(notation.get(field, []))
-                if rows or field != "attributeChanges":
+                if rows or field not in ("attributeChanges", "lyrics"):
                     local[field] = rows
             local["parts"][0]["order"] = 0
-            parts.append(dict(score, tracks=select(score["tracks"]), notation=local))
+            lyrics = {k: select(rows) for k, rows in score["lyrics"].items()}
+            if not lyrics.get("voices"):
+                lyrics.pop("voices", None)
+            parts.append(dict(score, tracks=select(score["tracks"]), notation=local, lyrics=lyrics))
         # Detect stray objects, unknown collections, reordered lanes and changed
         # part order before the per-part authoring validator checks each score.
         _check(_encode(_combine(parts)) == _encode(score))
