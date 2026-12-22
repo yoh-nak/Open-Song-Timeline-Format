@@ -2207,8 +2207,8 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   assert.equal(origins.scope, "pcm-audit-package-origins");
   assert.deepEqual(origins.packageIdentity, await auditProject.original.identify());
   assert.deepEqual(origins.packageIdentity, persistedAudit.packageIdentity);
-  const verifyFromPackage = (audit, externalResources, budget = 65536) =>
-    verifyPackagedPcmAudit(audit, encode(profile), 16384, claim.id, 0, auditProject, reportDescriptor.path, 65536,
+  const verifyFromPackage = (audit, externalResources, budget = 65536, project = auditProject) =>
+    verifyPackagedPcmAudit(audit, encode(profile), 16384, claim.id, 0, project, reportDescriptor.path, 65536,
       65536, budget, { externalResources });
   const unified = await verifyFromPackage(persistedAudit, externalScopeBytes);
   assert.equal(unified.scope, "pcm-audit-package-evidence");
@@ -2280,6 +2280,12 @@ test("Implementation Profile evidence preserves the exact report and distinguish
   const repackedOrigins = await verifyPackagedPcmAuditOrigins(unpinnedAudit, repackedAuditProject, reportDescriptor.path, 65536);
   assert.deepEqual(repackedOrigins.resources, origins.resources);
   assert.equal("packageIdentity" in repackedOrigins, false);
+  const repackedEvidence = await verifyFromPackage(unpinnedAudit, externalScopeBytes, 65536, repackedAuditProject);
+  assert.deepEqual(repackedEvidence.origins, repackedOrigins);
+  assert.deepEqual(repackedEvidence.verifiedResources, unified.verifiedResources);
+  assert.equal(Object.hasOwn(repackedEvidence, "computedValue"), false);
+  await assert.rejects(verifyFromPackage(persistedAudit, externalScopeBytes, 65536, repackedAuditProject),
+    errorCode("SDK.STALE_ARTIFACT"));
   await assert.rejects(verifyPackagedPcmAuditOrigins(persistedAudit, repackedAuditProject, reportDescriptor.path, 65536),
     error => errorCode("SDK.STALE_ARTIFACT")(error) && error.message === "Package bytes differ from the audit identity.");
   assert.deepEqual(origins.resources.filter(row => row.status === "bound").map(row => row.resourceId), [mixed.localResourceId]);

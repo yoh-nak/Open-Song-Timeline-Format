@@ -7,6 +7,6 @@ Generation validation	SDK public API	validateGenerationCandidate; no native ABI	
 Plugin state	SDK public API	replaceOstfpPluginState; no native ABI	Windows x64	SDK 1.1.27 installed archive replay for VST3, CLAP and AU; native restore separate	Stable	package.json
 DSP rendering	SDK public API	renderPortableDspSerial; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	package.json
 Tools negotiation	SDK public API	negotiateDraftTool via root and /tools; no native ABI	Windows 2022, Ubuntu 24.04 (Node 22.13.1); Windows Node 24.19.0	Packed strict TypeScript consumer, 2048 combinations; published 1.1.27 replay on Windows; no DAW certification	Stable	README.md#tools-negotiation
-PCM evidence	SDK public API	verifyPackagedPcmAudit; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	package.json
+PCM evidence	SDK public API	verifyPackagedPcmAudit; no native ABI	Windows x64	SDK 1.1.27 installed audit and CLI replay; no listening assessment	Stable	package.json
 Multi-measure rest suggestions	SDK public API	readNotationMultiMeasureRests optional boolean v1, no native ABI	Windows	SDK tests only, no DAW	Preview	dist/notation-melody.js
 Native restore assessment	SDK public API	assessOstfpNativeRestore; no native ABI	Windows, Ubuntu, macOS targets; verify per release	Preflight only, no plug-in instantiation	Preview	dist/ostfp-native-restore.js

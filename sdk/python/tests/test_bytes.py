@@ -2703,8 +2703,8 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(origins["packageIdentity"], audit_project.original.identify())
         self.assertEqual(origins["packageIdentity"].as_dict(), persisted["packageIdentity"])
 
-        def verify_from_package(audit, external, byte_limit=65536):
-            return verify_packaged_pcm_audit(audit, json.dumps(profile).encode(), 16384, claim["id"], 0, audit_project,
+        def verify_from_package(audit, external, byte_limit=65536, package=audit_project):
+            return verify_packaged_pcm_audit(audit, json.dumps(profile).encode(), 16384, claim["id"], 0, package,
                 pcm_descriptor["path"], 65536, 65536, byte_limit, external_resources=external)
 
         unified = verify_from_package(persisted, external_scope_bytes)
@@ -2803,6 +2803,13 @@ class ByteContractTests(unittest.TestCase):
         repacked_origins = verify_packaged_pcm_audit_origins(unpinned, repacked_project, pcm_descriptor["path"], 65536)
         self.assertEqual(repacked_origins["resources"], origins["resources"])
         self.assertNotIn("packageIdentity", repacked_origins)
+        repacked_evidence = verify_from_package(unpinned, external_scope_bytes, package=repacked_project)
+        self.assertEqual(repacked_evidence["origins"], repacked_origins)
+        self.assertEqual(repacked_evidence["verifiedResources"], unified["verifiedResources"])
+        self.assertNotIn("computedValue", repacked_evidence)
+        with self.assertRaises(SdkError) as stale_repack:
+            verify_from_package(persisted, external_scope_bytes, package=repacked_project)
+        self.assertEqual(stale_repack.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
         with self.assertRaises(SdkError) as changed_package:
             verify_packaged_pcm_audit_origins(persisted, repacked_project, pcm_descriptor["path"], 65536)
         self.assertEqual(changed_package.exception.diagnostic.code, "SDK.STALE_ARTIFACT")

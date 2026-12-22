@@ -27616,5 +27616,13 @@
     "verification": "Windows x64 with SHA-256-verified public npm and Python packages. VST3, CLAP and AU candidates reopened; each changed only the state member, its Production metadata and Manifest. All unrelated member bytes and bindings remained exact, unchanged state returned the original ZIP, and stale identity, wrong plug-in ID, empty bytes, missing device, shared state and AAX write were refused.",
     "limits": "Stored opaque state bytes only; this run did not load the data into a live plug-in.",
     "next": "Keep the expanded replay in installed SDK distribution CI and verify native restore separately."
+  },
+  "packagedPcmAuditStable": {
+    "branch": "develop",
+    "status": "stable-packaged-pcm-audit",
+    "sourceBaseline": "sdk-v1.1.27",
+    "verification": "Windows x64: verified public npm and Python package SHA-256, then ran both focused Implementation Profile tests including packaged audit CLI checks. Bound and supplied evidence matched; missing or changed resources and budget overrun were refused. Added whole-verifier coverage for an equivalent repack without a package pin and rejection of that same repack with a pin.",
+    "limits": "Audit evidence verification only. This contract does not recalculate audio similarity or judge listening quality.",
+    "next": "Retain the pinned and unpinned packaged audit regressions for future SDK distributions."
   }
 }

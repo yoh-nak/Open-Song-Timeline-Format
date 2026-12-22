@@ -192,6 +192,19 @@
     "report": "OSTF-Lite-Conversion-Report 1.0.0 with member paths and archive identity",
     "examples": ["examples/sdk/lite-projection/result.mjs", "examples/sdk/lite-projection/result.py"]
   },
+  "packagedPcmAudit": {
+    "status": "stable",
+    "implementationBaseline": "sdk-v1.1.27",
+    "typescript": "verifyPackagedPcmAudit",
+    "python": "verify_packaged_pcm_audit",
+    "auditVersion": 1,
+    "resultScope": "pcm-audit-package-evidence",
+    "input": "A saved PCM audit record, the implementation profile and selected evidence, an inspected OSTFP and its report member, caller-supplied bytes for unbound resources, and byte limits.",
+    "verification": "Verify report identity, selected resource set, complete artifact bytes, and package or external origin. If a package identity is present, require the exact archive bytes. Without the pin, a repack with equivalent verified bindings and resources is eligible.",
+    "compatibility": "Preserve the public signatures, result scope, verified identities, evidence scope, origins, and documented stale, missing-resource and limit diagnostics. Legacy records without evidenceScope use the explicit options supplied by the caller.",
+    "limits": "Saved evidence verification leaves PCM recomputation, audio playback and perceived quality outside the result.",
+    "evidence": "The SDK 1.1.27 published npm/wheel replay passed the shared Implementation Profile evidence tests including the packaged CLI and the pinned/unpinned repack regression on Windows x64."
+  },
   "pcmRecordingComparison": {
     "capability": "wave-pcm-comparison",
     "reportVersion": "1.0.0",

@@ -70,7 +70,7 @@
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window) | 稳定范围 | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [插件状态存储](../typescript/FEATURES.tsv) | 稳定范围 | 稳定支持替换并重新读取 OSTFP 内本地绑定的 VST3、CLAP 或 AU 状态。实际插件恢复和播放使用独立契约。 |
 | [原生恢复评估](../python/src/ostf_sdk/FEATURES.tsv) | 预览版 | TypeScript 和 Python 检查恢复条件，不加载插件。 |
-| [PCM 核验](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 核验包内 PCM 记录，不评估听感。 |
+| [PCM 核验](../typescript/FEATURES.tsv) | 稳定范围 | TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。 |
 
 <a id="area-notation"></a>
 ## 记谱与编辑

@@ -70,7 +70,7 @@
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window) | 安定範囲 | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [プラグイン状態の保存](../typescript/FEATURES.tsv) | 安定範囲 | OSTFP内でローカルに紐付けられたVST3・CLAP・AUの状態を差し替え、再読込できます。実プラグインでの状態復元・再生は別の契約です。 |
 | [ネイティブ環境の復元可否判定](../python/src/ostf_sdk/FEATURES.tsv) | プレビュー | TypeScript・Pythonで復元条件を調べます。プラグインのロードは行いません。 |
-| [PCM照合](../typescript/FEATURES.tsv) | 限定対応 | TypeScript・Pythonでパッケージ内のPCM記録を検証します。聴感品質は判定しません。 |
+| [PCM照合](../typescript/FEATURES.tsv) | 安定範囲 | TypeScript・JavaScript・Pythonで、保存済みの照合記録、素材の同一性、OSTFP内外の参照元を確認できます。 |
 
 <a id="area-notation"></a>
 ## 記譜・楽譜編集

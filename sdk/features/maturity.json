@@ -169,23 +169,23 @@
   },
   "pcm": {
     "area": "files",
-    "level": "scoped",
+    "level": "stable",
     "target": "../typescript/FEATURES.tsv",
     "en": [
       "PCM audit",
-      "TypeScript and Python verify packaged PCM evidence. Listening quality is outside this check."
+      "TypeScript, JavaScript and Python verify the saved report, complete resource identities and package or external resource origins."
     ],
     "ja": [
       "PCM照合",
-      "TypeScript・Pythonでパッケージ内のPCM記録を検証します。聴感品質は判定しません。"
+      "TypeScript・JavaScript・Pythonで、保存済みの照合記録、素材の同一性、OSTFP内外の参照元を確認できます。"
     ],
     "es": [
       "Verificación de PCM",
-      "TypeScript y Python verifican datos PCM del paquete sin evaluar calidad perceptiva."
+      "TypeScript, JavaScript y Python verifican el informe guardado, la identidad íntegra de los recursos y su origen dentro o fuera del paquete."
     ],
     "zh": [
       "PCM 核验",
-      "TypeScript 和 Python 核验包内 PCM 记录，不评估听感。"
+      "TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。"
     ]
   },
   "musicxml": {
