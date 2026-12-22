@@ -1,12 +1,13 @@
 """Connect a live reference parameter adapter to one OSTFP checkpoint and Project Sync."""
 
+from dataclasses import dataclass
 from functools import partial
 from uuid import uuid4
 from sqlite3 import Error as SqliteError
 
-from native_plugin_state_package import NativeState, fixture_binding, read_bound_states
+from native_plugin_state_package import LIMITS, NativeState, fixture_binding, read_bound_states
 from native_state_checkpoint import PROJECT, _prepare, _stage, _undo, require
-from ostf_sdk import ProjectSyncHost, SdkError
+from ostf_sdk import ProjectSyncHost, SdkError, inspect_edition_ostfp
 from plugin_parameter_host import ReferencePluginSession
 
 
@@ -20,7 +21,41 @@ def open_saved_plugin_session(project_id, natives, store, capture_views, allows_
     return _open_session(project_id, natives, store, capture_views, allows_instance, allows_parameter, bindings)
 
 
+@dataclass(frozen=True)
+class UnavailableEffect:
+    instance_id: str
+    channel_id: str
+    device_id: str
+    format: str
+    plugin_id: str
+    state_asset_id: str
+    state_sha256: str
+    on_unavailable: str | None
+
+
+def _unavailable_effects(data, missing):
+    if not missing:
+        return ()
+    package = inspect_edition_ostfp(data, LIMITS)
+    reports = []
+    for key, binding in missing.items():
+        slot = next((item for item in package.inspect_production_device_chain(binding.channel_id)
+                     if item.device_id == binding.device_id), None)
+        if (slot is None or slot.role != "effect" or not slot.enabled or slot.bypass or slot.plugin is None
+                or slot.state is None or slot.state.status != "bound" or slot.state_bytes is None):
+            raise ValueError("unavailable effect requires an active saved device with bound state")
+        reports.append(UnavailableEffect(key, binding.channel_id, slot.device_id, slot.plugin["format"],
+                                         slot.plugin["pluginId"], slot.state.asset_id,
+                                         slot.state_bytes.identify().sha256, slot.on_unavailable))
+    return tuple(reports)
+
+
 class _SavedSession(ReferencePluginSession):
+    @property
+    def unavailable_effects(self):
+        """Host-only report. No parameter grant or equivalent DSP is implied."""
+        return self._unavailable if not self._closed else ()
+
     def replace_saved_instance(self, instance_id, expected_native, replacement, *, expected_revision):
         """Reopen one saved device under new session-wide grants. Caller owns worker lifetimes."""
         with self._state.lock as outermost:
@@ -29,7 +64,7 @@ class _SavedSession(ReferencePluginSession):
             natives, bindings, store, sync, capture_views, offset = self._saved
             require(type(expected_revision) is int and expected_revision == self._state.revision
                     and sync.project_revision == expected_revision, "stale session revision")
-            require(instance_id in natives and natives[instance_id] is expected_native,
+            require(instance_id in bindings and natives.get(instance_id) is expected_native,
                     "stale native device")
             require(all(replacement is not native for native in natives.values())
                     and callable(getattr(replacement, "compare_and_set", None))
@@ -37,7 +72,11 @@ class _SavedSession(ReferencePluginSession):
             checkpoint = store.read(PROJECT)
             require(checkpoint is not None and int(checkpoint.revision) == expected_revision + offset,
                     "stale saved checkpoint")
-            states = read_bound_states(checkpoint.bytes.copy_bytes(), bindings)
+            archive = checkpoint.bytes.copy_bytes()
+            states = read_bound_states(archive, bindings)
+            missing = {key: bindings[key] for key in bindings if key not in natives}
+            require(_unavailable_effects(archive, missing) == self._unavailable,
+                    "unavailable device binding changed")
             require(all(not self._instances[key][1]._backend.requires_reopen
                         and native.capture_state() == states[key].data for key, native in natives.items()),
                     "live device differs from saved checkpoint")
@@ -48,7 +87,7 @@ class _SavedSession(ReferencePluginSession):
 
             # The sibling worker remains attached. Never restore or roll it back during handoff.
             next_session = _open_session(
-                f"native-checkpoint-{uuid4().hex}", {**natives, instance_id: replacement},
+                f"native-checkpoint-{uuid4().hex}", {**dict.fromkeys(bindings), **natives, instance_id: replacement},
                 store, capture_views, self._allows_instance, self._allows_parameter, bindings,
                 handoff=(instance_id, checkpoint, still_current))
             self._invalidate_session()
@@ -59,11 +98,17 @@ class _SavedSession(ReferencePluginSession):
 def _open_session(project_id, natives, store, capture_views, allows_instance, allows_parameter, bindings,
                   *, handoff=None):
     natives = dict(natives)
+    if bindings is None and any(native is None for native in natives.values()):
+        raise ValueError("missing workers require explicit saved device bindings")
     bindings = ({key: fixture_binding(native.format) for key, native in natives.items()}
                 if bindings is None else dict(bindings))
     require(natives and bindings.keys() == natives.keys()
             and len({binding.device_id for binding in bindings.values()}) == len(natives),
             "each live instance needs a distinct saved device binding")
+    missing = {key: binding for key, binding in bindings.items() if natives[key] is None}
+    natives = {key: native for key, native in natives.items() if native is not None}
+    require(len({id(native) for native in natives.values()}) == len(natives),
+            "each loaded device needs its own worker")
     checkpoint = store.read(PROJECT)
     require(checkpoint is not None, "no saved multi-device checkpoint to open")
     if handoff:
@@ -71,7 +116,11 @@ def _open_session(project_id, natives, store, capture_views, allows_instance, al
         require(_matches_checkpoint(checkpoint, expected), "saved checkpoint changed before handoff")
     archive = checkpoint.bytes.copy_bytes()
 
+    unavailable = _unavailable_effects(archive, missing)
+
     def saved_states(data):
+        if _unavailable_effects(data, missing) != unavailable:
+            raise ValueError("unavailable effect changed, reopen the saved project")
         states = read_bound_states(data, bindings)
         if any((states[key].format, states[key].plugin_id) != (native.format, native.plugin_id)
                for key, native in natives.items()):
@@ -104,6 +153,7 @@ def _open_session(project_id, natives, store, capture_views, allows_instance, al
             reconcile_checkpoint=partial(_reconcile_devices, store, sync, int(checkpoint.revision) - sync.project_revision,
                                          natives, backends, saved_states, project_views),
         )
+        session._unavailable = unavailable
         session._saved = natives, bindings, store, sync, capture_views, int(checkpoint.revision) - sync.project_revision
         if handoff:
             session._instances[target][1]._validate_backend_catalog()

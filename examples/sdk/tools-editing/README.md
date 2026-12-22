@@ -180,6 +180,50 @@ The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OST
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
 
+<a id="missing-effects"></a>
+### Open OSTFP with unavailable effects
+
+When a worker cannot be loaded, pass `None` for that instance and provide explicit
+`DeviceBinding` entries for every slot. Inspect `session.unavailable_effects` on the
+trusted host control thread. Each immutable report identifies the instance, channel,
+device, format, product, saved state asset and SHA-256, and the file's actual
+`on_unavailable` preference. Report missing DSP to the user. No fallback sound is
+rendered. Missing devices receive no parameter grants or fabricated gain values.
+The project view retains the original data. Invalid or inactive bindings raise an exception
+when opening the project. Reopen if a missing device's binding changes externally.
+
+```python
+session, sync = open_saved_plugin_session(
+    project_id, {"lead": None, "backing": backing}, store, views,
+    allows_instance, allows_parameter, bindings=bindings)
+for effect in session.unavailable_effects:
+    print("DSP unavailable", effect.device_id, effect.plugin_id, effect.on_unavailable)
+session, sync = session.replace_saved_instance(
+    "lead", None, loaded_worker, expected_revision=sync.project_revision)
+```
+
+| Windows reference run | Available controls | Saved revision |
+| --- | --- | --- |
+| Lead missing, edit backing, undo and edit again | Backing | 1 → 4 |
+| Reopen without either worker | None | 4 |
+| Reject a wrong product ID, then restore lead | Lead | 4 |
+| Restore backing and renew all grants | Both | 4 |
+
+Each successful [replacement](#saved-replacement) requires fresh grants.
+Only active effects with bound state are covered. The reference test injects missing
+workers and exercises all three saved preferences with both native formats.
+It compares each device's state and stereo PCM after recovery.
+
+- 日本語　読み込めない機器は保存状態と指定を保持し、ホストが利用不可と報告します。他の機器は編集可能です。復旧のたびに接続を再許可します。代替音声は生成しません。
+- Español　El anfitrión informa de cada efecto ausente y conserva su estado y preferencia. Permite editar los demás y renueva los permisos tras cada recuperación. No genera audio sustitutivo.
+- 简体中文　宿主报告缺失的效果器并保留其状态和偏好。其他设备仍可编辑。每次恢复后均需重新授权，不生成替代音频。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_unavailable_effects.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_unavailable_effects.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
 <a id="saved-replacement"></a>
 ### Replacing one worker in a saved OSTFP session
 

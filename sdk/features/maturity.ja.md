@@ -195,10 +195,10 @@
 |---|---|---|
 | [Tools機能交渉（TypeScript・JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **安定保証** | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを保証。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **安定保証** | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを保証。 [API](../python/README.md#tools-negotiation) |
-| [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **実験段階** | Windows参照ホストでVST3・CLAPの差し替えとOSTFP再起動を検証。旧接続の権限、提案、Undoは引き継ぎません。 |
+| [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **実験段階** | Windows参照ホストでVST3・CLAPの差し替え、旧権限の失効、未接続時の他機器の編集と保存状態の復旧を検証。 |
 | [Toolsの編集承認](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **ホスト担当** | 機能交渉後の編集内容の確認と実行許可はホストが担当します。 |
-| [VST3ホスト](hosts.ja.md#mac-playback)<a id="scope-hosts"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 Windowsで保存済み機器の差し替えを検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) |
-| [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 Windowsで保存済み機器の差し替えを検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) |
+| [VST3ホスト](hosts.ja.md#mac-playback)<a id="scope-hosts"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 Windowsで差し替えと未接続機器の復旧を検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects) |
+| [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 Windowsで差し替えと未接続機器の復旧を検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects) |
 | [AUv3ホスト](compatibility.ja.md#hosts)<a id="scope-au"></a> | **実験段階** | macOSの参照ホストでCLAPとの併用を確認しました。 |
 | [AUv2ホスト](compatibility.ja.md#hosts)<a id="scope-auv2"></a> | **未検証** | AUv2のロードや状態復元の検証記録はありません。AUv3の結果は適用できません。 |
 | [AAXアダプター](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **対象外** | Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。 |

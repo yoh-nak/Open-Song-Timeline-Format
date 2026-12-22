@@ -299,6 +299,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 2026-12-21 · 1a9c423fc · [Native pitch edge study](../tools/pitch_edge_study.md#edge-native) · Windows x64, the same 12 saved vocal edits matched Python via Node alone, the installed rc.8 C ABI client plus C99 edges, and C++17 plus C99 edges. No SDK surface or renderer change. 境界処理はSDK外の比較試験で、実DAWと聴感は未確認。
 
+[Unavailable effects](../examples/sdk/tools-editing/README.md#missing-effects) · Windows x64 VST3 and CLAP reference workers retained each of the three onUnavailable preferences. Sibling edits and Undo, restart with both workers absent, identity rejection and staged recovery verified. The host reports unavailable DSP and does not synthesize fallback sound.
+
 [Saved replacement](../examples/sdk/tools-editing/README.md#saved-replacement) · Windows x64 reference VST3 and CLAP workers verified reloading one device on a shared channel. Fresh session grants, refusal across concurrent save, both workers restarted, exact OSTFP Undo, state and stereo PCM. Same product and binding only.
 
 [Live replacement](../examples/sdk/tools-editing/README.md#live-replacement) · Windows x64 VST3 and CLAP reference workers verified that a replacement with identical state requires fresh access. Old proposals, receipts and Undo cannot target it. The sibling remains editable. No saved layouts, Project Sync or external DAW coverage.
