@@ -3,25 +3,25 @@
     "en": {
       "name": "Notation / MusicXML",
       "purpose": "Inspect score layout and preview an initial tempo or repeats before staging an edit.",
-      "status": "Experimental · Python CLI, Core 6.0 ↔ MusicXML 4.0. One part, one staff or piano grand staff. Re-export is checked before saving. No lyrics, repeats or multi-part conversion. Windows x64 · Python 3.12.14 · XSD + round trip",
+      "status": "Experimental · Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en)"
     },
     "ja": {
       "name": "楽譜編集・MusicXML",
       "purpose": "楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。",
-      "status": "実験段階 · 開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。 Windows x64 · Python 3.12.14 · XSD + 往復",
+      "status": "実験段階 · Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja)"
     },
     "es": {
       "name": "Notación y MusicXML",
       "purpose": "Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa.",
-      "status": "Experimental · CLI Python, Core 6.0 ↔ MusicXML 4.0. Una parte con uno o dos pentagramas de piano. Verifica la reexportación. Sin letra, repeticiones ni varias partes. Windows x64 · Python 3.12.14 · XSD + ida y vuelta",
+      "status": "Experimental · CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es)"
     },
     "zh": {
       "name": "乐谱编辑与 MusicXML",
       "purpose": "检查乐谱布局，预览起始速度或反复记号后生成候选修改。",
-      "status": "实验阶段 · 开发版 Python CLI 支持 Core 6.0 与 MusicXML 4.0 双向转换。单声部谱表或钢琴双谱表，保存前核对重新导出结果。不含歌词、反复及多乐部。 Windows x64 · Python 3.12.14 · XSD + 往返",
+      "status": "实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个乐部最多两个声部。已验证长笛与钢琴合奏及 8 乐部的连音组、延音线和变拍号。不含歌词和反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh)"
     }
   },

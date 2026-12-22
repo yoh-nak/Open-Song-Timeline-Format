@@ -97,10 +97,10 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función o alcance | Estado | Soporte actual y pruebas |
 |---|---|---|
-| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python, Core 6.0 ↔ MusicXML 4.0. Una parte con uno o dos pentagramas de piano. Verifica la reexportación. Sin letra, repeticiones ni varias partes. |
+| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones. |
 | [MusicXML 4.0 · importación](notation.es.md#xml-status)<a id="scope-musicxml"></a> | **Contrato estable** | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **Sin soporte** | El importador solo acepta MusicXML sin comprimir. |
-| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | Una parte de melodía o piano del SDK con hasta dos voces. Sin exportación general. |
+| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | De 1 a 8 partes del SDK alineadas, con una o dos voces por parte. Sin exportación general. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Vista previa** | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **Contrato estable** | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
 | [Notación ampliada](../../examples/sdk/notation-melody/voices.md#voices.es)<a id="scope-notation-options"></a> | **Contrato estable** | Un pentagrama, hasta dos voces y ocho notas por acorde. Cambios de compás, anacrusa, puntillos, tresillos y quintillos. TypeScript y Python, Windows x64, 72 casos. |

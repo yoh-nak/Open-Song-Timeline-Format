@@ -41,7 +41,7 @@
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，分别保留起音和离键力度，双向支持速度、拍号变化及运行状态（running status）。 共享通道需显式启用。不同声部的同音高音符若重叠或首尾处于同一 Tick，则拒绝共享导出。 不含发音及音色。 单独使用 MIDI 时每声部一个片段。配合导出报告可恢复互不重叠的片段。 [状态](singing.zh.md#midi) |
 | [SVP / VSQX / VPR / USTX](../../examples/sdk/note-exchange.md#guide.zh) | 音符与歌词 | 音符与歌词 | Core | Core | 实验阶段 · Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
 | [DAWproject](../../examples/sdk/note-exchange.md#guide.zh) | 音符与力度 | 音符与力度 | Core | Core | 实验阶段 · Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。 |
-| [MusicXML 4.0](notation.zh.md#xml-status) | .musicxml | .musicxml | Core / OSTFP※ | Core → MusicXML | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · SDK 创建的单谱表或钢琴双谱表，最多两个声部。不支持通用乐谱导出。 ※ OSTFP 仅导入反复。 |
+| [MusicXML 4.0](notation.zh.md#xml-status) | .musicxml | .musicxml | Core / OSTFP※ | Core → MusicXML | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · 可导出 SDK 中小节对齐的 1 至 8 个乐部，每个乐部 1 至 2 个声部。暂不支持通用乐谱导出。 ※ OSTFP 仅导入反复。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | 离线效果示例。按效果检查采样率和声道限制。 |
 
 <a id="hosts"></a>

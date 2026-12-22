@@ -97,10 +97,10 @@
 
 | 機能・判定範囲 | 判定 | 現在の対応内容と根拠 |
 |---|---|---|
-| [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-musicxml-roundtrip"></a> | **実験段階** | 開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。 |
+| [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-musicxml-roundtrip"></a> | **実験段階** | Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。 |
 | [MusicXML 4.0・部分取込](notation.ja.md#xml-status)<a id="scope-musicxml"></a> | **安定保証** | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
 | [圧縮MXLの読込](../SCOPE.json)<a id="scope-mxl"></a> | **未対応** | 圧縮ファイルを直接読み込む経路はありません。 |
-| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **限定対応** | SDK作成の1段譜またはピアノ2段譜、最大2声。汎用の楽譜書出は未対応です。 |
+| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **限定対応** | SDKの対応形式で小節位置がそろった1〜8パート、各1〜2声。任意の楽譜の書出は未対応です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **プレビュー** | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **安定保証** | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
 | [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **安定保証** | 1譜表に最大2声部、和音は各声部8音まで。拍子変更、弱起、付点、3連符・5連符を含む72例をWindows x64のTypeScriptとPythonで確認。 |

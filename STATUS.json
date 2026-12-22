@@ -27921,10 +27921,10 @@
   "musicXmlScoreInterchange": {
     "branch": "develop",
     "scope": "MusicXML interchange experimental, export limited. Existing score tempo and mapped repeat contracts remain stable.",
-    "implementation": "sdk/python/src/ostf_sdk/_musicxml_import.py and _musicxml_export.py, Python CLI, develop only",
-    "verification": "Windows x64 CPython 3.12.14 local wheel, lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 10 tests in sdk/python/tests/test_musicxml_export.py passed, including the 136 gate grid and independent piano input. Installed import, export and reimport returned identical Core bytes for piano-input.musicxml.",
-    "limitations": "One part, up to two voices. Strict normalized tree comparison. No lyrics, repeat reconstruction, MXL or external editor verification.",
-    "next": "Check independently exported multi-part files and measure unsupported notation before expanding the mapping."
+    "implementation": "sdk/python/src/ostf_sdk/_musicxml_import.py, _musicxml_parts.py and _musicxml_export.py. Python CLI, develop only.",
+    "verification": "Windows x64 CPython 3.12.14 isolated wheel, lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 12 tests in sdk/python/tests/test_musicxml_export.py passed. Flute and piano at 12 and 4 divisions per quarter returned identical Core bytes after reimport. Eight parts retained ties, tuplets and meter changes. Nine parts and damaged references were rejected.",
+    "limitations": "1–8 aligned parts, 1–2 voices each. Strict normalized tree comparison. No lyrics, repeat reconstruction, MXL or external editor verification.",
+    "next": "Check independently authored multi-part notation and add scoped lyric alignment support."
   },
   "notationVoicesStability": {
     "branch": "develop",

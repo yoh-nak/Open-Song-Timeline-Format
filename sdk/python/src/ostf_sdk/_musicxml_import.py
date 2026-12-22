@@ -1,5 +1,6 @@
 """Rebuild a bounded standalone Core score and check its MusicXML projection."""
 
+from copy import deepcopy
 from decimal import Decimal
 from hashlib import sha256
 import json
@@ -8,7 +9,8 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_xml
-from ._musicxml_export import _export_musicxml
+from ._musicxml_export import _export_musicxml, _export_part
+from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
 from ._notation_melody import _LIMIT, stage_notation_melody, stage_piano_score
 from ._note_staging import CoreNotePlacement
 
@@ -165,12 +167,11 @@ def _read_notes(part, piano):
     return stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
 
 
-def _import_musicxml(data):
-    try:
-        root = read_xml(bytes(data))
-    except MusicXmlTempoError as error:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", str(error)) from None
-    part, name = _normalize(root)
+def _import_part(root, data, normalized=False):
+    if normalized:
+        part, name = root.find("part"), root.findtext("part-list/score-part/part-name")
+    else:
+        part, name = _normalize(root)
     expected = _signature(root)
     piano = part.findtext("measure/attributes/staves") == "2"
     sound = part.find("measure/direction/sound")
@@ -184,10 +185,64 @@ def _import_musicxml(data):
     # Insert the validated decimal token without a binary floating-point round trip.
     result = json.dumps(score, separators=(",", ":")).replace('"bpm":120', '"bpm":' + bpm, 1).encode()
     _require(len(result) <= _LIMIT, "Reconstructed score exceeds 1 MiB.")
-    reopened, _ = _export_musicxml(result)
+    reopened, _ = _export_part(result)
     _require(expected == _signature(ET.fromstring(reopened)),
              "MusicXML contains notation or structure the SDK cannot reproduce. No output written.")
     return result, {"reportVersion": 1, "operation": "import-musicxml", "musicXmlVersion": "4.0",
                     "measures": len(part), "voices": len(score["tracks"]), "staves": 2 if piano else 1,
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(result).hexdigest(),
                     "regenerated": ["IDs", "480 PPQ", "SDK clip layout"], "projectionChecked": True}
+
+
+def _documents(root):
+    """Isolate parts without dropping unrecognized project-level XML."""
+    _signature(root)
+    parts = root.findall("part")
+    definitions = root.find("part-list")
+    _check(2 <= len(parts) <= _MAX_PARTS and definitions is not None and len(definitions) == len(parts))
+    _check(not definitions.attrib and not (definitions.text or "").strip())
+    work = root.find("work")
+    _check(list(root) == ([work] if work is not None else []) + [definitions, *parts])
+    ids = set()
+    for index, (part, definition) in enumerate(zip(parts, definitions)):
+        key = part.get("id")
+        _check(key and key not in ids and definition.tag == "score-part" and definition.get("id") == key)
+        ids.add(key)
+        single = ET.Element(root.tag, root.attrib)
+        single.text = root.text
+        if work is not None:
+            single.append(work)
+        ET.SubElement(single, "part-list").append(definition)
+        single.append(part)
+        if index:
+            opening = part.find("measure")
+            _check(opening is not None)
+            if opening.find("direction") is None and opening.find("sound") is None:
+                opening.insert(1, deepcopy(tempo))
+        _normalize(single)
+        if not index:
+            work = single.find("work")
+            tempo = single.find("part/measure/direction")
+            _check(tempo is not None)
+        yield single
+
+
+def _import_musicxml(data):
+    try:
+        root = read_xml(bytes(data))
+    except MusicXmlTempoError as error:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", str(error)) from None
+    if len(root.findall("part")) <= 1:
+        return _import_part(root, data)
+    documents = list(_documents(root))
+    results = [_import_part(doc, data, normalized=True) for doc in documents]
+    output = _join_scores([raw for raw, _ in results])
+    xml, _ = _export_musicxml(output)
+    reopened = list(_documents(ET.fromstring(xml)))
+    _require([_signature(doc) for doc in documents] == [_signature(doc) for doc in reopened],
+             "The combined score cannot reproduce all normalized MusicXML parts.")
+    report = results[0][1].copy()
+    report.update(parts=len(results), outputSha256=sha256(output).hexdigest(),
+                  voices=sum(info["voices"] for _, info in results),
+                  staves=sum(info["staves"] for _, info in results))
+    return output, report
