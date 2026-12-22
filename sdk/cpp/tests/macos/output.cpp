@@ -5,6 +5,7 @@
 #include <atomic>
 #include <chrono>
 #include <thread>
+#include <memory>
 #include <poll.h>
 #include <unistd.h>
 #include <vector>
@@ -24,6 +25,10 @@ struct Preview {
     std::vector<float> capture;
     std::atomic<int> status{0}, progress{0}, stopRequested{0};
     int stoppedAt = -1, end = 0, releaseFrames = 0;
+
+    int cut = -1;
+    std::unique_ptr<Preview> following;
+    Preview* playing = this; // Only the head owns the callback cursor.
 
     // Callback thread only. Reconstruct active IDs from the consumed prefix.
     // Preserve the schedule until every corresponding note-off has been built.
@@ -82,6 +87,28 @@ struct Preview {
         return true;
     }
 
+    // The controller supplies a stop frame before each plan, -1 for the final plan.
+    // Allocate and validate the whole sequence before opening the output.
+    bool prepareChain(int rate) {
+        int countPlans;
+        if (!(std::cin >> countPlans) || countPlans < 2 || countPlans > 8) return false;
+        int total = 0;
+        auto* plan = this;
+        for (int i = 0; i < countPlans; ++i) {
+            if (!(std::cin >> plan->cut) || !plan->prepare(rate)) return false;
+            if (i + 1 < countPlans) {
+                const int tail = rate / 100 + 32;
+                if (plan->cut <= 0 || plan->cut > plan->frames - tail) return false;
+                plan->end = plan->cut + tail;
+                plan->following.reset(new Preview{processor, mute});
+            } else if (plan->cut != -1) return false;
+            total += plan->end;
+            if (total > 10 * rate) return false;
+            plan = plan->following.get();
+        }
+        return true;
+    }
+
     bool process(float* left, float* right, int size) {
         const int begin = next;
         while (next < count && schedule[next].sampleOffset < cursor + size) {
@@ -129,18 +156,21 @@ OSStatus pull(void* context, AudioUnitRenderActionFlags*, const AudioTimeStamp*,
     }
     if (p.status.load() != 0) return noErr;
     ++p.calls;
-    for (int offset = 0; offset < static_cast<int>(n) && p.cursor < p.end;) {
-        // Cancellation can shorten the last block below 512 frames (441 + 32 at 44.1 kHz).
-        if (p.stoppedAt < 0 && p.stopRequested.load()) p.cancel();
-        const int size = std::min({block, static_cast<int>(n) - offset, p.end - p.cursor});
-        if (!p.process(output[0] + offset, output[1] + offset, size)) {
+    for (int offset = 0; offset < static_cast<int>(n) && p.playing;) {
+        auto& voice = *p.playing;
+        if (voice.stoppedAt < 0 && (voice.cursor == voice.cut || voice.stopRequested.load()))
+            voice.cancel();
+        const int limit = voice.cursor < voice.cut ? voice.cut : voice.end;
+        const int size = std::min({block, static_cast<int>(n) - offset, limit - voice.cursor});
+        if (!voice.process(output[0] + offset, output[1] + offset, size)) {
             for (auto channel : output) std::fill_n(channel, n, 0.f);
             p.status.store(-1);
             return kAudio_ParamError;
         }
         offset += size;
+        if (voice.cursor == voice.end) p.playing = voice.following.get();
     }
-    if (p.cursor == p.end) p.status.store(1);
+    if (!p.playing) p.status.store(1);
     return noErr;
 }
 
@@ -155,11 +185,12 @@ struct Unit {
 };
 
 bool run(IAudioProcessor& processor, int rate, std::string_view mode, bool* restart = nullptr) {
-    const bool hardware = mode != "--pull" && mode != "--pull-stop";
+    const bool chain = mode == "--pull-chain" || mode == "--device-chain" || mode == "--play-chain";
+    const bool hardware = mode != "--pull" && mode != "--pull-stop" && mode != "--pull-chain";
     const bool control = mode == "--device-control" || mode == "--play-control";
-    const bool muted = mode == "--device-check" || mode == "--device-control";
+    const bool muted = mode == "--device-chain" || mode == "--device-check" || mode == "--device-control";
     Preview p{processor, muted};
-    if (!p.prepare(rate)) return false;
+    if (!(chain ? p.prepareChain(rate) : p.prepare(rate))) return false;
     // The fixture has a 10 ms release. Drain it before reopening the output.
     if (restart) p.releaseFrames = rate / 100 + 32;
     if (hardware) {
@@ -230,7 +261,9 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode, bool* rest
         constexpr UInt32 slice = 769;
         float left[slice], right[slice];
         struct Stereo { UInt32 count; AudioBuffer channels[2]; };
-        for (int start = 0; start < p.end; start += slice) {
+        auto* expected = &p;
+        int index = 0;
+        for (int start = 0; !p.status.load() && start < rate * 10; start += slice) {
             if (mode == "--pull-stop" && start == 5 * slice) p.stopRequested.store(1);
             Stereo data{2, {{1, sizeof(left), left}, {1, sizeof(right), right}}};
             AudioUnitRenderActionFlags flags = 0;
@@ -238,13 +271,22 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode, bool* rest
             if (AudioUnitRender(unit.handle, &flags, &stamp, 0, slice,
                                 reinterpret_cast<AudioBufferList*>(&data)) != noErr) return false;
             for (UInt32 i = 0; i < slice; ++i) {
-                const int at = start + i;
-                if (left[i] != (at < p.frames ? p.capture[at] : 0.f) ||
-                    right[i] != (at < p.frames ? p.capture[at+p.frames] : 0.f)) return false;
+                if (left[i] != (expected ? expected->capture[index] : 0.f) ||
+                    right[i] != (expected ? expected->capture[index + expected->frames] : 0.f)) return false;
+                if (expected && ++index == expected->end) {
+                    expected = expected->following.get();
+                    index = 0;
+                }
             }
         }
     }
-    if (p.status.load() != 1 || !p.calls || p.next != p.count) return false;
+    if (p.status.load() != 1 || !p.calls) return false;
+    int total = 0;
+    for (auto* plan = &p; plan; plan = plan->following.get()) {
+        if (plan->next != plan->count || plan->cursor != plan->end ||
+            (chain && plan->cut != plan->stoppedAt)) return false;
+        total += plan->end;
+    }
     if (restart) {
         if (p.stoppedAt < 0 || p.end - p.stoppedAt != p.releaseFrames) return false;
         *restart = true;
@@ -253,9 +295,12 @@ bool run(IAudioProcessor& processor, int rate, std::string_view mode, bool* rest
         std::cout << p.stoppedAt << '\n';
         std::cerr << mode << " stop frame " << p.stoppedAt << '\n';
     }
-    std::cerr << mode << " " << rate << " Hz " << p.end << " frames " << p.calls << " callbacks\n";
-    for (int ch = 0; ch < 2; ++ch)
-        std::cout.write(reinterpret_cast<const char*>(p.capture.data() + ch * p.frames), p.end * sizeof(float));
+    std::cerr << mode << " " << rate << " Hz " << total << " frames " << p.calls << " callbacks\n";
+    for (int ch = 0; ch < 2; ++ch) {
+        for (auto* plan = &p; plan; plan = plan->following.get())
+            std::cout.write(reinterpret_cast<const char*>(plan->capture.data() + ch * plan->frames),
+                            plan->end * sizeof(float));
+    }
     return bool(std::cout);
 }
 } // namespace

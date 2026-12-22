@@ -77,6 +77,57 @@ class NativeAcceptance(consumer.Acceptance):
     def test_device_disconnect(self):
         self.compare_callback(48000, "--device-control", disconnect=True)
 
+    def test_chain_generic(self):
+        for rate in (44100, 48000, 96000):
+            with self.subTest(rate=rate):
+                self.check_chain(rate, "--pull-chain")
+
+    def test_chain_output(self):
+        self.check_chain(48000, "--play-chain" if play_chain else "--device-chain")
+
+    def check_chain(self, rate, mode):
+        # Stop once in the first note and once in the second. The last range finishes.
+        plans = [(240, 720, 4097), (0, 960, rate // 2 + 147), (0, 480, -1)]
+        request = [str(len(plans))]
+        expected = []
+        for start, end, cut in plans:
+            host = InstrumentHost("melody", instrument_command, rate)
+            self.addCleanup(host.close)
+            host.scope = replace(consumer.TRACK, start=start, end=end)
+            original = host.snapshot()
+            session = Session(host, self.tool)
+            self.addCleanup(session.disconnect)
+            session.apply(session.prepare(LISTEN, host.scope))
+            events = list(host.pending)
+            frames = events[-1][0] + host.tail + 32
+            request.append(f"{cut} {frames} {len(events)}")
+            request.extend("%d %d %d %d" % event for event in events)
+            rendered = host.render(frames if cut < 0 else cut, 257)
+            session.stop()
+            if cut > 0:
+                self.assertTrue(any(host.release[:host.tail]))
+                rendered.extend(host.release[:host.tail + 32])
+            self.assertTrue(any(rendered) and not any(rendered[-32:]))
+            expected.extend(rendered)
+            self.assertEqual(original, host.snapshot())
+            self.assertFalse(host.history)
+        result = subprocess.run([*instrument_command[:-1], mode, str(rate)],
+                                input=("\n".join(request) + "\n").encode(),
+                                stdout=subprocess.PIPE, check=True, timeout=25)
+        if mode == "--device-chain" and result.stdout == b"unavailable\n":
+            self.skipTest("no Core Audio default output device")
+        self.assertTrue(result.stdout == struct.pack(f"<{len(expected)}f", *expected) * 2,
+                        "continuous output differs from three independently rendered ranges")
+
+    def test_invalid_chain(self):
+        plan = b"1024 2\n0 1 60 90\n500 1 60 0\n"
+        for request in (b"9\n", b"2\n513 " + plan, b"2\n100 " + plan + b"10 " + plan,
+                        b"2\n100 " + plan + b"-1 1024 2\n0 1 60 90\n500 2 60 0\n"):
+            result = subprocess.run([*instrument_command[:-1], "--pull-chain", "48000"],
+                                    input=request, stdout=subprocess.PIPE, timeout=10)
+            self.assertEqual(result.returncode, 4)
+            self.assertEqual(result.stdout, b"")
+
     def test_replay_generic(self):
         for rate in (44100, 48000, 96000):
             with self.subTest(rate=rate):
@@ -284,12 +335,15 @@ class NativeAcceptance(consumer.Acceptance):
 
 if __name__ == "__main__":
     root = Path(sys.argv[1]).resolve()
+    play_chain = sys.argv[2:] == ["--play-chain"]
     play_stop = sys.argv[2:] == ["--play-stop"]
     play = sys.argv[2:] == ["--play"]
     prefix = ["arch", "-x86_64"] if sys.argv[2:] == ["--intel"] else []
     command = [*prefix, root / "ostf_mac_host", root / "plugins/ToolsGain.vst3", "--midi-session"]
     instrument_command = [*prefix, root / "ostf_mac_host", root / "plugins/NoteInstrument.vst3", "--audition"]
     selected = ["NativeAcceptance.test_default_output"] if play else []
+    if play_chain:
+        selected = ["NativeAcceptance.test_chain_output"]
     if play_stop:
         selected = ["NativeAcceptance.test_device_stop"]
     unittest.main(argv=sys.argv[:1] + selected, verbosity=2)

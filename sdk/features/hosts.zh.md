@@ -26,4 +26,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Core Audio 参考宿主。复用音源与新实例双声道 PCM 一致。44.1/48/96 kHz 验证变速与离线停止。48 kHz 静音输出下停止及断开后保留尾音并静音。未测试外部 DAW 和扬声器。 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) |
+| Core Audio 参考宿主。复用音源与新实例双声道 PCM 一致。44.1/48/96 kHz 验证变速与离线停止。48 kHz 静音输出下停止及断开后保留尾音并静音。未测试外部 DAW 和扬声器。 连续输出待验证。 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) |
