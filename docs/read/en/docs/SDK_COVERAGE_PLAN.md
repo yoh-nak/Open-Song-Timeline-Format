@@ -1105,6 +1105,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-string-ranks/1 example compared 130 of 154 window pairs. Three of seven shifts above 50 cents reversed peak ranks on one recording. Four stayed within one bin.
+
 The offline onset-string-boundary/1 example retained 39 candidates with shared harmonic orders when masking 142 frames across the boundary and 35 after shifting windows. All three modes kept the same 58 complete peak sets.
 
 The offline onset-string-windows/1 example retained 32 complete sets of dominant peaks and recovered 27 of 45 with a 60 Hz floor and a longer fallback window. This measures coverage only.

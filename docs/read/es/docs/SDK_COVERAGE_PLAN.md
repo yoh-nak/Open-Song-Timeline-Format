@@ -1105,6 +1105,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+El ejemplo sin conexión onset-string-ranks/1 comparó 130 de 154 pares. Tres de siete cambios superiores a 50 cents invirtieron el orden en una toma. Cuatro quedaron en la misma celda o la contigua.
+
 El ejemplo sin conexión onset-string-boundary/1 conservó 39 casos de orden común al silenciar 142 muestras y 35 al desplazar ventanas. Los tres métodos conservaron los mismos 58 conjuntos completos.
 
 El ejemplo sin conexión onset-string-windows/1 conservó 32 conjuntos completos y recuperó 27 de 45 con un mínimo de 60 Hz y una ventana larga de respaldo. Solo mide cobertura.

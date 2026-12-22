@@ -1,4 +1,16 @@
 {
+  "音高と音量を独立に変えた合成音で、ピークの順位逆転と音高変化を区別できる範囲を検証する。": {
+    "en": "Test peak rank reversals with synthetic tones that vary level independently of pitch.",
+    "ja": "音高と音量を独立に変えた合成音で、ピークの順位逆転と音高変化を区別できる範囲を検証する。",
+    "es": "Evaluar inversiones de picos con tonos sintéticos variando el nivel y el tono de forma independiente.",
+    "zh": "用独立改变音高和电平的合成音验证频谱峰排名反转。"
+  },
+  "The offline onset-string-ranks/1 example compared 130 of 154 window pairs. Three of seven shifts above 50 cents reversed peak ranks on one recording. Four stayed within one bin.": {
+    "en": "The offline onset-string-ranks/1 example compared 130 of 154 window pairs. Three of seven shifts above 50 cents reversed peak ranks on one recording. Four stayed within one bin.",
+    "ja": "オフライン例 onset-string-ranks/1 で154組中130組の窓を比較した。50セント超の7組中3組は同じ録音でピーク順位が逆転し、4組は同じか隣の周波数区画に留まった。",
+    "es": "El ejemplo sin conexión onset-string-ranks/1 comparó 130 de 154 pares. Tres de siete cambios superiores a 50 cents invirtieron el orden en una toma. Cuatro quedaron en la misma celda o la contigua.",
+    "zh": "离线示例 onset-string-ranks/1 比较了154对窗口中的130对。变化超过50音分的7对中，3对在同一录音中排名反转，4对位于相同或相邻频格。"
+  },
   "窓の移動で主ピークが50セントを超えて変化した7窓について、競合するスペクトルピークを調べる。": {
     "en": "Inspect competing spectral peaks in the seven shifted windows above 50 cents.",
     "ja": "窓の移動で主ピークが50セントを超えて変化した7窓について、競合するスペクトルピークを調べる。",

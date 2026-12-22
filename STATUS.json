@@ -1,4 +1,12 @@
 {
+  "onsetStringRanks": {
+    "branch": "develop",
+    "verifiedSource": "b6f7a8d07e5a732b9cf19760ef298b546fcf16d2",
+    "scope": "examples/sdk/audio-analysis/onset_string_ranks.py, string-ranks.md, test_onset_string_ranks.py. Offline onset-string-ranks/1.",
+    "verified": "Windows x64 Python 3.12.14, 24 mono 44100 Hz excerpts. 21 onset tests and five catalog tests passed. 154 pairs checked against previous boundary report. 130 comparable, 24 unpaired. Three rank reversals on take 2217.",
+    "limits": "Four recordings from the previous audit. No automatic veto, F0 claim, DAW test or release.",
+    "next": "Test synthetic amplitude and frequency changes independently. Reproduce with python onset_string_ranks.py MUSICNET_DIR audit.json ranks.json"
+  },
   "scoreMixedDownward": {
     "branch": "develop",
     "base": "a11465824",
