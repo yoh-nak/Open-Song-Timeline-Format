@@ -1,4 +1,5 @@
 // Reference handoff after singingHost.render. No engine lookup in the receiver.
+import {isDeepStrictEqual} from "node:util";
 import {createHash} from "node:crypto";
 import {mkdirSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
@@ -30,7 +31,11 @@ function validatedStems(plan,output,encode) {
         engineId!==job.capabilities.engineId || pcm.startFrame!==job.pcm.startFrame ||
         pcm.frameCount!==job.pcm.frameCount+job.capabilities.timing.tailFrames)
       throw Error("unsupported PCM");
-    return encode(stem,i,{voiceId,engineId,requestId,diagnostics:stem.diagnostics,...(stem.update ? {update:stem.update} : {})});
+    const voiceSelection=stem.voiceSelection;
+    if (!isDeepStrictEqual(voiceSelection,job.capabilities.voiceSelection))
+      throw Error("voice-selection-mismatch");
+    return encode(stem,i,{voiceId,engineId,requestId,diagnostics:stem.diagnostics,
+      ...(voiceSelection ? {voiceSelection:structuredClone(voiceSelection)} : {}),...(stem.update ? {update:stem.update} : {})});
   });
 }
 

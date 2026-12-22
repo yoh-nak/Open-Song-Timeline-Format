@@ -1,0 +1,24 @@
+[
+  {
+    "voiceId": "voice.lead",
+    "fontFile": "alto.ipa.json",
+    "selection": {
+      "singerId": "demo.alto",
+      "singerVersion": "1",
+      "fontId": "vowels.alto",
+      "fontVersion": "1",
+      "fontSha256": "4c3242de12726b7c49a5bb20753e88e2d433bf56f7063b7d23bde2f9053229e7"
+    }
+  },
+  {
+    "voiceId": "voice.lower",
+    "fontFile": "light.ipa.json",
+    "selection": {
+      "singerId": "demo.light",
+      "singerVersion": "1",
+      "fontId": "vowels.light",
+      "fontVersion": "1",
+      "fontSha256": "6d19b90911a1898ddb493d0738a75aecb744e85316a26c4df4ceee5b6991e9b9"
+    }
+  }
+]
