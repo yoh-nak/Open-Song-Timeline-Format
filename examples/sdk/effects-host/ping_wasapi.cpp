@@ -53,7 +53,7 @@ struct Fixture {
         planar(split),packet(slice),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
         if (dense_seconds) {
-            CHECK(planar && packet);
+            CHECK(packet);
             automation.resize(capacity);
         }
         ping_insert* handle=nullptr;
@@ -110,7 +110,9 @@ struct Fixture {
             }
         } else {
             std::copy_n(source.data()+2*pos,2*n,dst);
-            if (ping_process(insert.get(),dst,n,2*n,local,count)) return false;
+            const auto rc=packet ? ping_process_packet(insert.get(),dst,n,2*n,local,count)
+                                 : ping_process(insert.get(),dst,n,2*n,local,count);
+            if (rc) return false;
         }
         std::copy_n(dst,2*n,rendered.data()+2*pos);
         pos+=n;
@@ -218,8 +220,8 @@ struct Transport {
     }
 };
 
-void dense_offline(unsigned hz) {
-    Fixture f(hz,1025,true,true,2);
+void dense_offline(unsigned hz,bool planar) {
+    Fixture f(hz,1025,planar,true,2);
     constexpr unsigned widths[]={1,16,17,32,63,64,65,127,480,1025};
     float buffer[2050];
     Transport transport;
@@ -404,18 +406,19 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
-        for (unsigned hz:{44100u,48000u}) { short_offline(hz); dense_offline(hz); }
+        for (unsigned hz:{44100u,48000u}) { short_offline(hz); dense_offline(hz,true); dense_offline(hz,false); }
         for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) offline(hz,planar);
         return 0;
     }
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
-    const bool dense=argc==2 && std::string_view(argv[1])=="--wasapi-dense";
+    const bool interleaved=argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense";
+    const bool dense=interleaved || (argc==2 && std::string_view(argv[1])=="--wasapi-dense");
     const bool restart=argc==2 && std::string_view(argv[1])=="--wasapi-restart";
     const bool packet=restart || dense || (argc==2 && std::string_view(argv[1])=="--wasapi-packet");
     const bool mmcss=packet || small || (argc==2 && std::string_view(argv[1])=="--wasapi-planar-mmcss");
-    const bool planar=mmcss || (argc==2 && std::string_view(argv[1])=="--wasapi-planar");
-    CHECK(argc==2 && (planar || std::string_view(argv[1])=="--wasapi"));
+    const bool planar=(mmcss && !interleaved) || (argc==2 && std::string_view(argv[1])=="--wasapi-planar");
+    CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
     device(planar,mmcss,small,minimum,packet,dense,restart);

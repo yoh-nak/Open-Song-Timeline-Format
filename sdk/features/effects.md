@@ -35,7 +35,7 @@ Vary the dry/wet mix while echoes alternate between channels.
 
 | Current support | Usage and evidence |
 |---|---|
-| rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, 30 s, 810000 wet events across 3000 packets. No overruns observed. Prior misses without MMCSS. No DAW guarantee. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek) |
+| rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, planar and interleaved each 30 s, 810000 wet events across 3000 packets. No overruns observed. Prior misses without MMCSS. No DAW guarantee. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [LR CSV](../../examples/sdk/effects-host/ping-interleaved.csv) · [Seek](#seek) |
 
 <a id="feedback"></a>
 ## Feedback

@@ -7,7 +7,9 @@
 <a id="ja"></a>
 ## 日本語
 
-ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の7関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
+左右交互のFloat32なら ping_process_packet に同じ入出力バッファを渡します。samples は frames の2倍です。左右別と同じ上限・イベント規則で、ホスト側の分割は不要です。末尾の不正な入力でも処理前に拒否します。
+
+ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の8関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
 
 停止中のシークには ping_seek_stopped を使います。使用中と予備の2個を同じレート・最大長で事前に作り、音声コールバックを止めてから呼びます。0以上length未満の移動先と、保存した左右の入力、先頭から移動先の直前までのWet変更を絶対フレームの昇順で渡します。履歴の欠落は自動検出できません。成功時だけホストの位置を移し、移動先のイベントは再開パケットの位置0で渡します。失敗時は元の処理位置で継続できます。予備側の状態は破棄可能です。復元時間は移動先までの長さに比例します。
 
@@ -22,7 +24,9 @@ Windows x64のWASAPI共有出力で試験ストリームだけを消音し、処
 <a id="en"></a>
 ## English
 
-Insert the example on a stereo track for alternating echoes with zero dry latency. These seven local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
+For interleaved Float32, call ping_process_packet in place with samples equal to twice frames. It uses the planar packet limits and event rules, splits internally and rejects invalid trailing input before processing.
+
+Insert the example on a stereo track for alternating echoes with zero dry latency. These eight local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
 
 For ping_seek_stopped prepare a second instance with the same rate and maximum. Stop callbacks and supply retained stereo input, a destination in [0,length) and all wet events in [0,target) in increasing absolute frames. Missing events cannot be inferred. Advance the host cursor only on success. Submit an event at the destination at offset zero in the resumed packet. On failure continue at the old processing cursor. The spare is scratch. Work grows with the replayed prefix.
 
@@ -37,7 +41,9 @@ Windows x64 shared WASAPI muted only this stream and submitted processed buffers
 <a id="es"></a>
 ## Español
 
-Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las siete funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
+Para Float32 intercalado, use ping_process_packet en el mismo búfer con dos muestras por trama. Se aplican los límites y eventos del paquete planar. La división es interna y se rechazan datos finales inválidos antes de procesar.
+
+Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las ocho funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
 
 Para ping_seek_stopped prepare otra instancia con la misma frecuencia y máximo. Detenga las llamadas de audio y entregue la entrada estéreo, un destino en [0,length) y todos los eventos de [0,target) en cuadros absolutos crecientes. No se detectan omisiones. Mueva el cursor solo si hay éxito. Aplique el evento de destino en la posición cero del paquete reanudado. Si falla, continúe desde el cursor anterior. La reserva es temporal. El coste crece con el prefijo.
 
@@ -52,7 +58,9 @@ En Windows x64 se enviaron búferes procesados por WASAPI compartido con solo es
 <a id="zh"></a>
 ## 简体中文
 
-将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。七个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
+交错 Float32 请用 ping_process_packet 原地处理，samples 为 frames 的两倍。沿用分平面包的上限和事件规则，内部自动分块，在处理前拒绝末尾无效输入。
+
+将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。八个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
 
 调用 ping_seek_stopped 前，按相同采样率和最大帧数准备备用实例并停止回调。传入保留的立体声输入、[0,length) 内的目标帧以及 [0,target) 内全部湿声事件，按绝对帧递增排列。无法自动识别遗漏事件。仅成功后移动主机游标。目标帧事件在恢复包的偏移零处提交。失败时从原处理位置继续。备用状态可丢弃，耗时随重放长度增加。
 
@@ -72,6 +80,8 @@ int32_t ping_process(ping_insert *s, float *audio, size_t frames, size_t samples
                      const portable_dsp_c_gain_event *events, size_t count);
 int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
                             float *const *outputs, size_t frames, size_t channels,
+                            const portable_dsp_c_gain_event *events, size_t count);
+int32_t ping_process_packet(ping_insert *s, float *audio, size_t frames, size_t samples,
                             const portable_dsp_c_gain_event *events, size_t count);
 int32_t ping_process_planar_packet(ping_insert *s, const float *const *inputs,
                                    float *const *outputs, size_t frames, size_t channels,
@@ -109,6 +119,8 @@ ctest --test-dir build --output-on-failure
 ./build/ping_wasapi.exe --wasapi-64-min > minimum.csv
 python -B check_packets.py default.csv minimum.csv
 ./build/ping_wasapi.exe --wasapi-dense > dense.csv
+./build/ping_wasapi.exe --wasapi-interleaved-dense > interleaved.csv
+python check_dense.py interleaved.csv
 python -B check_dense.py dense.csv
 ./build/ping_wasapi.exe --wasapi-restart > restart.csv
 python -B check_restart.py restart.csv
@@ -144,6 +156,8 @@ python -B audit_insert.py "$env:DSP_SOURCE"
 | Packets | Peak DSP µs | Max gap µs | Min estimated margin µs | Overruns / empty / late |
 |---:|---:|---:|---:|---:|
 | 3000 | 232.0 | 10956.7 | 19765.5 | 0 / 0 / 0 |
+
+[Interleaved Float32 · 48 kHz · MMCSS Audio · 30 s](ping-interleaved.csv) · 3,000 × 480 frames · 810,000 events · peak DSP 281.6 µs · max gap 10,926.6 µs · min margin 19,713.9 µs · 0 / 0 / 0. Separate runs, no DAW deadline guarantee.
 
 --wasapi-dense は32フレームごとにランプを途中で切り替え、続く16フレームでは毎回即時変更します。消音した30秒の全サンプルを独立計算と比較します。処理時間はイベント生成と出力コピーを含むパケット単位です。単一ブロック関数は従来どおり16件までです。
 
@@ -184,4 +198,4 @@ Both host layouts now require the rc.5 gain smoother and delay **planar** symbol
 | Clang -O2 | 482 | 240–960 | 145.5 | 2003.9 | 0 / 0 / 0 |
 | CMake Release | 488 | 240–480 | 552.7 | 556.8 | 0 / 0 / 0 |
 
-DSP includes fixture input and output copies. Service spans GetBuffer through ReleaseBuffer. Compare DSP with frames / Hz and service with nonzero queued frames / Hz at entry. Empty queues are counted separately. Startup silence and stopped replay are outside these intervals. The Clang -O2 IR check follows direct calls from all three processing entry points across the example and rc.5 source, rejects unknown calls and tests allocation, wait and indirect-call negatives. This static check covers neither the loaded DLL at runtime nor OS scheduling.
+DSP includes fixture input and output copies. Service spans GetBuffer through ReleaseBuffer. Compare DSP with frames / Hz and service with nonzero queued frames / Hz at entry. Empty queues are counted separately. Startup silence and stopped replay are outside these intervals. The Clang -O2 IR check follows direct calls from all four processing entry points across the example and rc.5 source, rejects unknown calls and tests allocation, wait and indirect-call negatives. This static check covers neither the loaded DLL at runtime nor OS scheduling.
