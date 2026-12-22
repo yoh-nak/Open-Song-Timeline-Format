@@ -13,9 +13,9 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **17** · 有限支持 **5** · 预览版 **17** · 实验阶段 **14** · 参考示例 **8**
+**实现与提供情况**  稳定保证 **18** · 有限支持 **5** · 预览版 **17** · 实验阶段 **14** · 参考示例 **8**
 
-**规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **3** ([压缩 MXL 读取](#scope-mxl) / [MusicXML 导出](#scope-xml-export) / [按乐器分轨](#scope-stems))
+**规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
 **验证与保证限制**  未验证 **7** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [实时歌声合成](#scope-singing-host-verification) / [AUv2 宿主](#scope-auv2)) · 无保证 **3** ([Rust · 二进制兼容性](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
@@ -97,7 +97,7 @@
 |---|---|---|
 | [MusicXML 4.0 · 部分导入](notation.zh.md#xml-status)<a id="scope-musicxml"></a> | **稳定保证** | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [压缩 MXL 读取](../SCOPE.json)<a id="scope-mxl"></a> | **暂不支持** | 导入接口仅接受未压缩的 MusicXML。 |
-| [MusicXML 导出](../SCOPE.json)<a id="scope-xml-export"></a> | **暂不支持** | 不支持完整乐谱导出或往返转换。 |
+| [MusicXML 4.0 · 旋律导出](notation.zh.md#xml-status)<a id="scope-xml-export"></a> | **稳定保证** | 开发版 Python 命令行可将 SDK 创建的旋律导出为单谱表，最多两个声部，支持和弦、延音线、连音组和拍号变化。 |
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **预览版** | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **稳定保证** | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **有限支持** | 和弦、多声部、可选拍号、附点和连音为已实现扩展，兼容保证有限。 |

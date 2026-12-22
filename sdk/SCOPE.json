@@ -192,7 +192,17 @@
         "distributionEvidence": "installedMusicXmlRepeatCases"
       }
     },
-    "unsupported": ["general MusicXML conversion", "compressed MXL", "MusicXML export"],
+    "export": {
+      "status": "stable",
+      "distribution": "develop only, Python CLI",
+      "command": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
+      "input": "Core 6.0.0 SDK melody profile, one staff, 1-2 voices, 480 PPQ, 1-64 measures, up to 1 MiB",
+      "output": "UTF-8 MusicXML 4.0 score-partwise",
+      "compatibility": "Preserve command, version 1 report fields, no-overwrite behavior, pitches, gates, voices, supported notation, initial tempo and meters. Reject unrepresented score content.",
+      "verification": "sdk/python/tests/test_musicxml_export.py",
+      "guide": "examples/sdk/musicxml-playback/export.md"
+    },
+    "unsupported": ["general MusicXML conversion", "compressed MXL", "full notation round trip"],
     "example": "examples/sdk/musicxml-playback/README.md"
   },
   "coreToLiteConversionResult": {

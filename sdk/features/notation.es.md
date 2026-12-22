@@ -17,7 +17,7 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Importación estable · MusicXML 4.0 · Tempo inicial en Core y una repetición finita con mapa de compases en Core u OSTFP. Sin MXL ni exportación. Windows x64 · 13 casos del SDK 1.1.27 y 10 pruebas de tempo en desarrollo con TypeScript y Python. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) |
+| Importa tempo inicial y repeticiones. Python exporta melodías del SDK en un pentagrama. Sin MXL ni ida y vuelta completa. Windows x64 · TypeScript/Python 13 + 10 · Python CLI (develop) · MusicXML 4.0 XSD × 143 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras

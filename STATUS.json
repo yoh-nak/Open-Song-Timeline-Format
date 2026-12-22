@@ -27828,5 +27828,13 @@
     "verification": "Windows x64 expanded the relocated Package C acceptance against SHA-verified public SDK Python wheel and npm assets. Covered per-operation reason pairs, matched retained-audio IDs and unassessed relationship, omission before asset recovery, stale archive and damaged package. Published native CI was checked on Windows, Linux and macOS; expanded assertions ran locally on Windows.",
     "limits": "Opening preflight and saved references. Companion semantics, retained-audio subjects, decoding and real-time execution remain host checks.",
     "next": "Replay the expanded assertions in subsequent native-candidate CI."
+  },
+  "musicXmlMelodyExport": {
+    "branch": "develop",
+    "implementation": "sdk/python/src/ostf_sdk/_musicxml_export.py via ostf-convert export-musicxml",
+    "contract": "sdk/SCOPE.json#musicXmlConversion.export",
+    "evidence": "sdk/python/tests/test_musicxml_export.py, Windows x64 CPython 3.12.14 local wheel. Six tests passed with lxml 6.1.1 and W3C v4.0 schema. 143 exports checked for schema, note gates and opening tempo. Installed CLI reproduced examples/sdk/musicxml-playback/melody-export.musicxml exactly.",
+    "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
+    "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   }
 }

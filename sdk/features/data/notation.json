@@ -3,26 +3,26 @@
     "en": {
       "name": "Notation / MusicXML",
       "purpose": "Inspect score layout and preview an initial tempo or repeats before staging an edit.",
-      "status": "Stable import · MusicXML 4.0 · Initial tempo into Core and one mapped finite repeat into Core or OSTFP. No MXL or export. Windows x64 · 13 SDK 1.1.27 replays and 10 develop tempo checks in TypeScript and Python.",
-      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en)"
+      "status": "Initial tempo and mapped repeat import. Python exports single-staff SDK melodies. No MXL or full round trip. Windows x64 · TypeScript/Python 13 + 10 · Python CLI (develop) · MusicXML 4.0 XSD × 143",
+      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en)"
     },
     "ja": {
       "name": "楽譜編集・MusicXML",
       "purpose": "楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。",
-      "status": "安定範囲 · MusicXML 4.0 · 冒頭テンポはCoreへ、小節対応表を使う有限反復1組はCoreまたはOSTFPへ取り込みます。MXL・書出は対象外です。 Windows x64のTypeScript・PythonでSDK 1.1.27との比較13件、開発版のテンポ検証10件を確認。",
-      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja)"
+      "status": "冒頭テンポ・反復を取込。PythonでSDK作成の1段譜を書出。MXL・楽譜全体の往復は対象外です。 Windows x64 · TypeScript/Python 13 + 10 · Python CLI (develop) · MusicXML 4.0 XSD × 143",
+      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja)"
     },
     "es": {
       "name": "Notación y MusicXML",
       "purpose": "Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa.",
-      "status": "Importación estable · MusicXML 4.0 · Tempo inicial en Core y una repetición finita con mapa de compases en Core u OSTFP. Sin MXL ni exportación. Windows x64 · 13 casos del SDK 1.1.27 y 10 pruebas de tempo en desarrollo con TypeScript y Python.",
-      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es)"
+      "status": "Importa tempo inicial y repeticiones. Python exporta melodías del SDK en un pentagrama. Sin MXL ni ida y vuelta completa. Windows x64 · TypeScript/Python 13 + 10 · Python CLI (develop) · MusicXML 4.0 XSD × 143",
+      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es)"
     },
     "zh": {
       "name": "乐谱编辑与 MusicXML",
       "purpose": "检查乐谱布局，预览起始速度或反复记号后生成候选修改。",
-      "status": "稳定范围 · MusicXML 4.0 · 将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。 Windows x64 的 TypeScript 和 Python 已核对 SDK 1.1.27 的 13 个案例及开发版的 10 个速度案例。",
-      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh)"
+      "status": "导入起始速度和反复。Python 可导出 SDK 创建的单谱表旋律。不含 MXL 和完整往返。 Windows x64 · TypeScript/Python 13 + 10 · Python CLI (develop) · MusicXML 4.0 XSD × 143",
+      "links": "[Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh)"
     }
   },
   "recognition": {

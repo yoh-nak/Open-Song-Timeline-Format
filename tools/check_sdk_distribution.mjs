@@ -181,6 +181,10 @@ console.log(run(process.execPath, [join(root, "tools", "check_installed_musicxml
   installed, python, pythonTarget, work]));
 console.log(run(process.execPath, [join(root, "tools", "check_musicxml_tempo_range.mjs"),
   installed, python, pythonTarget]));
+run(python, ["-I", "-c",
+  "import runpy, sys; sys.path.insert(0, sys.argv[1]); sys.argv = sys.argv[2:]; runpy.run_path(sys.argv[0], run_name='__main__')",
+  pythonTarget, join(root, "sdk", "python", "tests", "test_musicxml_export.py")]);
+console.log("PASS installed Python MusicXML export and note gate replay");
 console.log(run(process.execPath, [join(root, "tools", "check_notation_melody.mjs"),
   installed, python, pythonTarget]));
 console.log(run(process.execPath, [join(root, "tools", "check_serial_dsp.mjs"),

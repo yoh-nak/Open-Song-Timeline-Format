@@ -13,9 +13,9 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **17** · 限定対応 **5** · プレビュー **17** · 実験段階 **14** · 参照例 **8**
+**実装・提供状況**  安定保証 **18** · 限定対応 **5** · プレビュー **17** · 実験段階 **14** · 参照例 **8**
 
-**計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **3** ([圧縮MXLの読込](#scope-mxl) / [MusicXML書出](#scope-xml-export) / [楽器別ステム分離](#scope-stems))
+**計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
 **検証・保証の制限**  未検証 **7** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の実時間動作](#scope-singing-host-verification) / [AUv2ホスト](#scope-auv2)) · 保証なし **3** ([Rust・バイナリ互換性](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
@@ -97,7 +97,7 @@
 |---|---|---|
 | [MusicXML 4.0・部分取込](notation.ja.md#xml-status)<a id="scope-musicxml"></a> | **安定保証** | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
 | [圧縮MXLの読込](../SCOPE.json)<a id="scope-mxl"></a> | **未対応** | 圧縮ファイルを直接読み込む経路はありません。 |
-| [MusicXML書出](../SCOPE.json)<a id="scope-xml-export"></a> | **未対応** | スコア全体のMusicXML書出と往復変換には未対応です。 |
+| [MusicXML 4.0・メロディー書出](notation.ja.md#xml-status)<a id="scope-xml-export"></a> | **安定保証** | 開発版のPython CLIでSDK作成のメロディーを1段譜・最大2声で書き出します。和音、タイ、連符、拍子変更に対応します。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **プレビュー** | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **安定保証** | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
 | [和音・複声部などの記譜](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **限定対応** | 和音、複声部、拍子指定、付点音符、連符は実装済みの拡張です。単旋律と同じ互換保証はありません。 |

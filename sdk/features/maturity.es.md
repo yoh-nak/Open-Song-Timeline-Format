@@ -13,9 +13,9 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **17** · Soporte limitado **5** · Vista previa **17** · Experimental **14** · Ejemplo de referencia **8**
+**Implementación**  Contrato estable **18** · Soporte limitado **5** · Vista previa **17** · Experimental **14** · Ejemplo de referencia **8**
 
-**Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **3** ([Lectura de MXL comprimido](#scope-mxl) / [Exportación MusicXML](#scope-xml-export) / [Separación por instrumento](#scope-stems))
+**Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
 **Pruebas y garantías**  Sin verificar **7** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Síntesis vocal en tiempo real](#scope-singing-host-verification) / [Anfitrión AUv2](#scope-auv2)) · Sin garantía **3** ([Rust · compatibilidad binaria](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
@@ -97,7 +97,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [MusicXML 4.0 · importación](notation.es.md#xml-status)<a id="scope-musicxml"></a> | **Contrato estable** | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **Sin soporte** | El importador solo acepta MusicXML sin comprimir. |
-| [Exportación MusicXML](../SCOPE.json)<a id="scope-xml-export"></a> | **Sin soporte** | No hay exportación general ni conversión completa de ida y vuelta. |
+| [MusicXML 4.0 · exportar melodía](notation.es.md#xml-status)<a id="scope-xml-export"></a> | **Contrato estable** | CLI de Python en desarrollo. Exporta melodías del SDK en un pentagrama con hasta dos voces, acordes, ligaduras de prolongación, grupos especiales y cambios de compás. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Vista previa** | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **Contrato estable** | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
 | [Notación ampliada](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **Soporte limitado** | Acordes, voces adicionales, compases opcionales, puntillos y grupos irregulares tienen soporte limitado. |

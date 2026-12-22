@@ -866,6 +866,15 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 
 `convertOstfpToLiteResult` and `convert_ostfp_to_lite_result` apply the same outcome contract to a project archive. Pass the archive bytes, archive limits, the dispensable wrapper project ID, output byte and event limits and artifact locations. Without a wrapper ID the strict operation checks that the project identity can be retained. Authorizing Song omissions requires the wrapper ID. Refusal entries carry a member path and JSON pointer. The source identity refers to the entire original archive. [JavaScript example](../examples/sdk/lite-projection/result.mjs) · [Python example](../examples/sdk/lite-projection/result.py)
 
+<a id="export-musicxml"></a>
+## Export a melody to MusicXML
+
+`ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml` (develop Python CLI). Use this to open an SDK melody in a notation editor. [Example and migration notes](../examples/sdk/musicxml-playback/export.md)
+
+The stable command accepts the Core 6.0.0 single-staff melody profile in SDK field order, up to 1 MiB, 1–64 measures, 480 PPQ, 1–2 voices, MIDI pitches 12–127. Keep the SDK layout and notation bindings. A custom nonblank title (up to 256 characters, no controls) and a single initial BPM in (0, 1000] with up to six decimal places are accepted. Notes, chords, ties, dots, rests, beat-local triplets and quintuplets, pickups and meter changes follow the SDK melody grid. The command creates a metronome mark and sound tempo. Internal IDs and JSON formatting are not exchanged.
+
+Exit 0 writes a new UTF-8 MusicXML 4.0 file and a JSON report with `reportVersion` 1, `operation`, `musicXmlVersion`, `measures`, `voices`, `sourceSha256`, `outputSha256`. Exit 1 reports invalid input, `SDK.RESOURCE_LIMIT`, `SDK.UNSUPPORTED_FORMAT`, `CLI.IO` or `CLI.OUTPUT_EXISTS` without replacing existing files. Exit 2 means incorrect arguments. Existing commands are unchanged. This command is absent from the published 1.1.27 packages.
+
 ## Import an opening tempo from MusicXML
 
 [Stable import contract and migration](../examples/sdk/musicxml-playback/stable-import.md). Development checks the selected quarter-note BPM and every saved playback tempo before staging. Values must be numeric and in (0, 1000]. A selected tempo above the maximum raises `tempo-out-of-range`. A missing, nonnumeric or out-of-range saved BPM raises `invalid-tempo-map`.

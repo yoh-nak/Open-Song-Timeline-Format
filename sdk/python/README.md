@@ -32,6 +32,8 @@ profile = json.loads(describe_capabilities())
 print(SDK_VERSION, [offer["id"] for offer in profile["offers"]])
 ```
 
+Use `ostf-convert export-musicxml melody.ostf melody.musicxml` to create a new MusicXML 4.0 file from a supported single-staff SDK melody. [Example and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/export.md)
+
 Use `ostf-validate --auto-core song.ostf` to validate a standalone score. The JSON report identifies the executed checks. The SDK also provides `ostf-convert` and `ostf-lite`. Each operation has its own supported inputs, budgets and diagnostics. [API reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/sdk/API_REFERENCE.md) · [Examples](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop/examples/sdk)
 
 ### Lite変換

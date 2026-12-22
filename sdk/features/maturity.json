@@ -316,23 +316,23 @@
   },
   "xml-export": {
     "area": "notation",
-    "level": "unavailable",
-    "target": "../SCOPE.json",
+    "level": "stable",
+    "target": "notation{lang}.md#xml-status",
     "en": [
-      "MusicXML export",
-      "There is no general score export or full round trip."
+      "MusicXML 4.0 · melody export",
+      "Python CLI on develop. Write one staff with up to two voices from SDK melody scores, including chords, ties, tuplets and meter changes."
     ],
     "ja": [
-      "MusicXML書出",
-      "スコア全体のMusicXML書出と往復変換には未対応です。"
+      "MusicXML 4.0・メロディー書出",
+      "開発版のPython CLIでSDK作成のメロディーを1段譜・最大2声で書き出します。和音、タイ、連符、拍子変更に対応します。"
     ],
     "es": [
-      "Exportación MusicXML",
-      "No hay exportación general ni conversión completa de ida y vuelta."
+      "MusicXML 4.0 · exportar melodía",
+      "CLI de Python en desarrollo. Exporta melodías del SDK en un pentagrama con hasta dos voces, acordes, ligaduras de prolongación, grupos especiales y cambios de compás."
     ],
     "zh": [
-      "MusicXML 导出",
-      "不支持完整乐谱导出或往返转换。"
+      "MusicXML 4.0 · 旋律导出",
+      "开发版 Python 命令行可将 SDK 创建的旋律导出为单谱表，最多两个声部，支持和弦、延音线、连音组和拍号变化。"
     ]
   },
   "layout": {

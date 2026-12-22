@@ -13,9 +13,9 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **17** · Limited support **5** · Preview **17** · Experimental **14** · Reference example **8**
+**Implementation**  Stable contract **18** · Limited support **5** · Preview **17** · Experimental **14** · Reference example **8**
 
-**Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **3** ([Compressed MXL input](#scope-mxl) / [MusicXML export](#scope-xml-export) / [Instrument stems](#scope-stems))
+**Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
 **Evidence and guarantees**  Unverified **7** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Live vocal synthesis](#scope-singing-host-verification) / [AUv2 host](#scope-auv2)) · No guarantee **3** ([Rust · binary compatibility](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
@@ -97,7 +97,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 |---|---|---|
 | [MusicXML 4.0 · import](notation.md#xml-status)<a id="scope-musicxml"></a> | **Stable contract** | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
 | [Compressed MXL input](../SCOPE.json)<a id="scope-mxl"></a> | **Unsupported** | The importer accepts uncompressed MusicXML only. |
-| [MusicXML export](../SCOPE.json)<a id="scope-xml-export"></a> | **Unsupported** | There is no general score export or full round trip. |
+| [MusicXML 4.0 · melody export](notation.md#xml-status)<a id="scope-xml-export"></a> | **Stable contract** | Python CLI on develop. Write one staff with up to two voices from SDK melody scores, including chords, ties, tuplets and meter changes. |
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Preview** | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **Stable contract** | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
 | [Extended notation](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **Limited support** | Chords, extra voices, optional meters, dotted notes and tuplets are implemented extensions with narrower guarantees. |
