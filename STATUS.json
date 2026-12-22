@@ -1,4 +1,13 @@
 {
+  "portableDspStoppedSeek": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "22acf6d9e6b45a3f4a24f8dab2aa789b7af9b7ad",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Three CTests, five Python trace checks. Offline 44.1/48 kHz. Muted WASAPI MMCSS Audio 48 kHz, eight starts, 195 packets, 90091 stereo frames, 50668 events, one rejected seek retained cursor and PCM. No observed overruns or empty queues. Peak stopped preparation 1559.2 us and processing 98.3 us. Static processing audit 9 definitions, 3 negative controls. Catalog tests passed on regenerated output. Final catalog check flags only unrelated pitch and score pages in four languages, left unchanged.",
+    "limits": "C99 reference host only. Stopped replay requires two instances and complete retained PCM and events. Positions refer to submitted frames. No audible, gapless or DAW deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then exercise cancelled replay and bounded work for long timelines."
+  },
   "pitchTrimCurve": {
     "branch": "develop",
     "verifiedSource": "b991f9fe217f7d902d2bf35dae3cca3ac9e04907",
