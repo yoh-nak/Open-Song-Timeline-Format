@@ -26,7 +26,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 0.27.0-rc.1 · C ABI 1，Windows 11 x64。C11 宿主在 48 kHz 离线输出 432000 个立体声帧，全部一致。静音 WASAPI 每块 480 帧，300 块中 1 次超时。未验证 DAW。 | [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| 0.27.0-rc.1 · C ABI 1，Windows 11 x64，48 kHz。C11 宿主将 1–4096 帧分成每段最多 512 帧。864000 个立体声帧一致。静音 WASAPI 480 帧超时 1/1794，960 帧超时 0/897。未验证 DAW。 | [C11 host](../../examples/sdk/keys-c-host/README.md#zh) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay

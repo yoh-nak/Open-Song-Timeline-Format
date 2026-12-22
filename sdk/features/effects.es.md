@@ -26,7 +26,7 @@ Toque dos partes desde C con el estado guardado y posiciones MIDI relativas al b
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| 0.27.0-rc.1 · C ABI 1, Windows 11 x64. El host C11 reprodujo exactamente 432000 fotogramas estéreo a 48 kHz sin conexión. WASAPI silencioso de 480 fotogramas, un retraso en 300 bloques. Sin validar en DAW. | [C ABI 1](../instrument-dsp/c-api/README.md#es) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| 0.27.0-rc.1 · C ABI 1, Windows 11 x64, 48 kHz. El host C11 divide 1–4096 fotogramas en tramos de hasta 512. Coincidieron 864000 fotogramas estéreo. Excesos en WASAPI silencioso de 480 y 960 fotogramas, 1/1794 y 0/897. Sin validar en DAW. | [C11 host](../../examples/sdk/keys-c-host/README.md#es) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#es) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
