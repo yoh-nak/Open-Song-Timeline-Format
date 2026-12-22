@@ -1,4 +1,13 @@
 {
+  "portableDspShortPackets": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "eb1da01754eee2eeed59f9a497cffd1cea7493f0",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Three CTests, two Python packet checks. Offline 44.1/48 kHz. Muted WASAPI MMCSS Audio 48 kHz, 488 C99 split packets plus 7800 timed host slices up to 64 frames, no observed overruns or empty queues. Minimum estimated positive-padding margin 11952.1 us. Clang -O2 static audit 9 definitions, 3 negative controls. Four-language catalog checks and 3 tests passed.",
+    "limits": "Reference host only. Fixed feedback, planar stereo. Shared engine minimum and default both 480 frames. No native 64-frame device trial. Static call audit does not instrument the loaded DLL. No real DAW, audible output, drain or hard deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then stress sustained packet splitting with dense automation and record service gaps."
+  },
   "portableDspPlanarInsert": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "26ec773e77061514e65d2a731b6d23253278c464",
