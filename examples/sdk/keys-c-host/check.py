@@ -14,16 +14,19 @@ def load(path):
     groups = {}
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, delimiter="\t")
-        if next(reader, None) != FIELDS:
+        fields = next(reader, None)
+        paired = fields == FIELDS + ["interval", "mmcss"]
+        if not paired and fields != FIELDS:
             raise ValueError("bad header")
-        for width in (480, 960):
-            group = groups[width] = []
+        for key in ((1440, 2880) if paired else (480, 960)):
+            width = 480 if paired else key
+            group = groups[key] = []
             available = 0
             for at in range(0, 864000, width):
                 raw = next(reader, [])
-                if len(raw) != len(FIELDS):
+                if len(raw) != len(fields):
                     raise ValueError("incomplete capture")
-                p = dict(zip(FIELDS, map(int, raw)))
+                p = dict(zip(fields, map(int, raw)))
                 if p["at"] != at or p["width"] != width or min(p.values()) < 0:
                     raise ValueError("bad position or negative value")
                 if not p["hz"] or (group and (p["hz"], p["capacity"]) !=
@@ -33,6 +36,14 @@ def load(path):
                 if p["events"] != sum(local <= t < local+width for t in PHRASE):
                     raise ValueError("wrong event count")
                 cap = p["capacity"]
+                if paired:
+                    if p["mmcss"] not in (0, 1) or (at or key==2880) and p["mmcss"] != groups[1440][0]["mmcss"]:
+                        raise ValueError("mixed scheduling modes")
+                    if cap != key:
+                        raise ValueError("unexpected capacity")
+                    minimum = p["wait"] + p["dsp"] + p["transfer"]
+                    if (not at and p["interval"]) or (at and p["interval"] < minimum):
+                        raise ValueError("invalid submission interval")
                 if not p["remaining"] <= p["queued"] <= min(available, cap-width):
                     raise ValueError("impossible queue")
                 if at+width <= cap and (p["queued"] != at or p["remaining"] != at or p["wait"]):
@@ -45,14 +56,22 @@ def load(path):
 
 
 def report(groups):
-    for width, packets in groups.items():
+    for packets in groups.values():
+        width = packets[0]["width"]
         rows = [p for p in packets if p["at"]+width > p["capacity"]]
         if not rows:
             raise ValueError("no live refills")
         hz = rows[0]["hz"]
-        print(width, "live", len(rows), "empty at entry", sum(not p["queued"] for p in rows),
+        print(width, "capacity", rows[0]["capacity"], "live", len(rows), "empty at entry", sum(not p["queued"] for p in rows),
               "drained", sum(p["queued"] > 0 and not p["remaining"] for p in rows))
-        for key in ("dsp", "wait", "transfer", "cycles"):
+        metrics = ["dsp", "wait", "transfer", "cycles"]
+        if "interval" in rows[0]:
+            metrics.append("interval")
+            print("entry empty positions", [p["at"] for p in rows if not p["queued"]])
+            print("wait above block duration", sum(p["wait"]*48000 > hz*width for p in rows))
+            print("submission gap above block duration",
+                  sum(p["interval"]*48000 > hz*width for p in rows))
+        for key in metrics:
             v = sorted(p[key] for p in rows)
             scale = 1 if key == "cycles" else 1e6/hz
             print(key, "median/p99/max", [round(x*scale, 3)

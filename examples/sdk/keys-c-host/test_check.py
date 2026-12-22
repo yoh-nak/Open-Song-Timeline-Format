@@ -28,3 +28,23 @@ class TraceTests(unittest.TestCase):
             path.write_text("\n".join(lines[:-1]))
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 load(path)
+
+    def test_queue_pair(self):
+        for mode, filename in ((0, "queues.tsv"), (1, "audio.tsv"), (1, "audio2.tsv")):
+            groups = load(ROOT / filename)
+            for capacity in (1440, 2880):
+                rows = groups[capacity]
+                self.assertEqual(len(rows), 1800)
+                self.assertEqual(sum(p["events"] for p in rows), 240)
+                self.assertEqual({p["mmcss"] for p in rows}, {mode})
+
+    def test_bad_pair(self):
+        lines = (ROOT / "queues.tsv").read_text().splitlines()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.tsv"
+            for key, value in (("interval", "0"), ("mmcss", "1"), ("capacity", "2880")):
+                row = lines[4].split("\t")
+                row[lines[0].split("\t").index(key)] = value
+                path.write_text("\n".join([*lines[:4], "\t".join(row), *lines[5:]]))
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    load(path)

@@ -7,6 +7,7 @@
 #ifdef _WIN32
 #define COBJMACROS
 #include <windows.h>
+#include <avrt.h>
 #include <mmdeviceapi.h>
 #include <audioclient.h>
 #include <ks.h>
@@ -93,20 +94,21 @@ static int control(void) {
 #ifdef _WIN32
 #define HR(x) do { HRESULT hr_=(x); if (FAILED(hr_)) { \
     fprintf(stderr,"line %d HRESULT %08lx\n",__LINE__,(unsigned long)hr_); goto cleanup; } } while (0)
-static int live(unsigned width) {
+static int live(unsigned width, unsigned queue_ms, int compare_queues) {
     IMMDeviceEnumerator *devices=NULL;
     IMMDevice *device=NULL;
     IAudioClient *client=NULL;
     IAudioRenderClient *sink=NULL;
     WAVEFORMATEX *fmt=NULL;
-    HANDLE ready=NULL;
+    HANDLE ready=NULL,task=NULL;
+    DWORD task_index=0;
     UINT32 capacity=0,queued=0;
     int result=1,started=0;
     unsigned blocks=0;
     LARGE_INTEGER hz,begin,end;
-    struct Sample { unsigned queued,remaining,events; LONGLONG wait,dsp,transfer; ULONG64 cycles; };
+    struct Sample { unsigned queued,remaining,events; LONGLONG wait,dsp,transfer,interval; ULONG64 cycles; };
     static struct Sample trace[frames/480];
-    LONGLONG waited=0;
+    LONGLONG waited=0,previous=0;
     /* C has no __uuidof. These are the interface IDs in the Windows SDK. */
     GUID enumeratorClass,enumeratorId,clientId,sinkId;
     HR(CLSIDFromString(L"{BCDE0395-E52F-467C-8E3D-C4579291692E}",&enumeratorClass));
@@ -124,14 +126,22 @@ static int live(unsigned width) {
         fputs("requires 48 kHz stereo float32\n",stderr); goto cleanup;
     }
     HR(IAudioClient_Initialize(client,AUDCLNT_SHAREMODE_SHARED,AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
-                                600000,0,fmt,NULL));
+                                10000LL*queue_ms,0,fmt,NULL));
     HR(IAudioClient_GetBufferSize(client,&capacity));
     ready=CreateEventW(NULL,FALSE,FALSE,NULL);
     if (!ready || capacity<width || !QueryPerformanceFrequency(&hz)) goto cleanup;
     HR(IAudioClient_SetEventHandle(client,ready));
     HR(IAudioClient_GetService(client,&sinkId,(void**)&sink));
+    if (compare_queues && capacity!=48*queue_ms) {
+        fputs("endpoint did not grant requested queue size\n",stderr);
+        goto cleanup;
+    }
     if (player_start(&player,keys,512,score,240)) goto cleanup;
     memset(actual,0,sizeof actual);
+    if (compare_queues==2) {
+        task=AvSetMmThreadCharacteristicsW(L"Audio",&task_index);
+        if (!task) { fprintf(stderr,"MMCSS Audio failed: %lu\n",GetLastError()); goto cleanup; }
+    }
     const ULONGLONG deadline=GetTickCount64()+60000;
     while (player.position<frames) {
         if (GetTickCount64()>deadline) goto cleanup;
@@ -165,7 +175,9 @@ static int live(unsigned width) {
         HR(IAudioRenderClient_ReleaseBuffer(sink,width,AUDCLNT_BUFFERFLAGS_SILENT));
         QueryPerformanceCounter(&submitted);
         trace[blocks++]=(struct Sample){queued,remaining,player.next-next,waited,
-            end.QuadPart-begin.QuadPart,submitted.QuadPart-acquired.QuadPart,c1-c0};
+            end.QuadPart-begin.QuadPart,submitted.QuadPart-acquired.QuadPart,
+            previous ? submitted.QuadPart-previous : 0,c1-c0};
+        previous=submitted.QuadPart;
         waited=0;
     }
     if (!started || blocks!=frames/width) goto cleanup;
@@ -177,17 +189,24 @@ static int live(unsigned width) {
     if (queued) goto cleanup;
     HR(IAudioClient_Stop(client));
     started=0;
+    if (task) {
+        if (!AvRevertMmThreadCharacteristics(task)) goto cleanup;
+        task=NULL;
+    }
     if (ostf_keys_stop(keys)) goto cleanup;
     if (compare()) goto cleanup;
     for (unsigned i=0;i<blocks;i++) {
         struct Sample *p=&trace[i];
-        printf("%u\t%u\t%u\t%u\t%u\t%u\t%lld\t%lld\t%lld\t%lld\t%llu\n",
+        printf("%u\t%u\t%u\t%u\t%u\t%u\t%lld\t%lld\t%lld\t%lld\t%llu",
             width,capacity,i*width,p->events,p->queued,p->remaining,hz.QuadPart,
             p->wait,p->dsp,p->transfer,p->cycles);
+        if (compare_queues) printf("\t%lld\t%d",p->interval,compare_queues==2);
+        putchar('\n');
     }
     result=0;
 cleanup:
     if (started) IAudioClient_Stop(client);
+    if (task) AvRevertMmThreadCharacteristics(task);
     if (sink) IAudioRenderClient_Release(sink);
     if (client) IAudioClient_Release(client);
     if (ready) CloseHandle(ready);
@@ -205,10 +224,15 @@ int main(int argc,char **argv) {
     else if (!result) {
         result=1;
 #ifdef _WIN32
-        if (argc==2 && !strcmp(argv[1],"--wasapi") &&
+        int queues=0;
+        if (argc==2 && !strcmp(argv[1],"--compare-queues")) queues=1;
+        if (argc==2 && !strcmp(argv[1],"--compare-queues-mmcss")) queues=2;
+        if (argc==2 && (queues || !strcmp(argv[1],"--wasapi")) &&
                 SUCCEEDED(CoInitializeEx(NULL,COINIT_MULTITHREADED))) {
-            puts("width\tcapacity\tat\tevents\tqueued\tremaining\thz\twait\tdsp\ttransfer\tcycles");
-            result=live(480) || live(960);
+            printf("width\tcapacity\tat\tevents\tqueued\tremaining\thz\twait\tdsp\ttransfer\tcycles");
+            puts(queues ? "\tinterval\tmmcss" : "");
+            result=queues ? (live(480,30,queues) || live(480,60,queues))
+                          : (live(480,60,0) || live(960,60,0));
             CoUninitialize();
         }
 #endif

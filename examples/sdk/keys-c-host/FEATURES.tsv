@@ -1,3 +1,4 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
 Keys C11 variable host buffers	Reference example	C ABI 1 consumer, static player_start and player_render	Windows 11 x64 MSVC 2022	48 kHz, offline 1 to 4096 frames, 864000 stereo frames exact	Restart after partial failure, no new export	keys_render.h
 Keys continuous playback	Reference example	C ABI 1 DLL import	Windows 11 x64 MSVC 2022	Silent WASAPI 480 and 960 frames, queue 2880, 18 seconds each	1/1794 and 0/897 late, no audible qualification	sustained.tsv
+Keys queue comparison	Reference example	C ABI 1 published 0.27.0 DLL, optional MMCSS Audio	Windows 11 x64 MSVC 2022	Silent WASAPI 48 kHz 480 frames, 1440 and 2880 queue, 18 s each, normal once and Audio twice	Normal 4 late and 9 empty observations, Audio 0 and 0 across 7182 refills, no DAW or deadline guarantee	README.md#queues

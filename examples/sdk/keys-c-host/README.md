@@ -35,7 +35,7 @@ flowchart LR
 
 ## Build and run
 
-Use the Windows x64 MSVC 2022 developer prompt. Set EX to this example folder. Work in a fresh copy of the Keys 0.27.0-rc.1 C integration kit containing include/ostf_keys.h, lib/ostf_keys.lib, bin/ostf_keys.dll, keys.state, keys.events and original.f32. Alternatively build the DLL with sdk/instrument-dsp/c-api/build.cmd and run sdk/instrument-dsp/save_host.cpp in the same build folder. Only the host example and C interface are required at compile time.
+Use the Windows x64 MSVC 2022 developer prompt. Set EX to this example folder. Work in a fresh copy of the Keys 0.27.0 C integration kit containing include/ostf_keys.h, lib/ostf_keys.lib, bin/ostf_keys.dll, keys.state, keys.events and original.f32. Alternatively build the DLL with sdk/instrument-dsp/c-api/build.cmd and run sdk/instrument-dsp/save_host.cpp in the same build folder. Only the host example and C interface are required at compile time.
 
 ```bat
 call "%EX%\build.cmd"
@@ -70,3 +70,34 @@ At frame 376320 the 480-frame render took 34.6078 ms and padding fell from 2400 
 Español · Un bloque de 480 superó 10 ms. Ninguno de 960 superó 20 ms. No se observó una cola vacía antes ni después de sintetizar. La espera incluye el ritmo normal. No se verificaron la salida audible ni el retraso del sistema.
 
 简体中文 · 480 帧有一次超过 10 毫秒，960 帧无一次超过 20 毫秒。渲染前后均未观测到空队列。等待包括正常的通知间隔，不能确定调度延迟或实际出声情况。
+
+<a id="queues"></a>
+## WASAPI · MMCSS Audio
+
+日本語 · 公開版 0.27.0 の DLL を使い、同じ 240 イベントを各 18 秒再生します。比較モードでは 30 ms、60 ms の順に測ります。MMCSS はホストの再生スレッドだけを Audio に登録し、停止時に解除します。登録失敗や容量の不一致はエラーです。通常待機を含む通知待ちと描画経過時間を分けました。CPU 実行時間や OS の遅延だけを示す値ではありません。無音試験のため聴感上の音切れは未確認です。
+
+English · The published 0.27.0 DLL renders the same 240 events for 18 seconds per queue, 30 then 60 ms. The optional host setting registers only the playback thread with MMCSS Audio until stop. Registration failure or unexpected capacity fails the run. Notification waits include normal pacing. Render wall time and thread cycles cannot isolate CPU time or scheduler delay. Silent output cannot verify audible continuity.
+
+Español · La DLL publicada 0.27.0 reproduce 240 eventos durante 18 segundos por cola, primero 30 y luego 60 ms. La opción MMCSS Audio registra solo el hilo de reproducción hasta la parada. Un fallo de registro o una capacidad distinta interrumpe la prueba. La espera incluye el ritmo normal. El tiempo transcurrido y los ciclos no aíslan el tiempo de CPU ni el retraso del sistema. La salida silenciosa no verifica la continuidad audible.
+
+简体中文 · 使用已发布的 0.27.0 DLL，按 30、60 毫秒的顺序分别播放相同的 240 个事件，每次 18 秒。可选的 MMCSS Audio 只注册播放线程，停止时注销。注册失败或容量不符时退出。通知等待包含正常节拍。渲染耗时和周期数无法分离 CPU 时间和调度延迟。静音测试不能验证可听的连续性。
+
+Run in the build directory with cmd.exe after build.cmd. Use a fresh output file per run.
+
+```bat
+bin\sustain.exe --compare-queues > normal.tsv && python -B "%EX%\check.py" normal.tsv
+bin\sustain.exe --compare-queues-mmcss > scheduled.tsv && python -B "%EX%\check.py" scheduled.tsv
+```
+
+Windows 11 x64 · MSVC 2022 · 48 kHz stereo · 480 frames · same saved phrase with variable polyphony · silent shared endpoint. Each run matched 864000 stereo frames against the 127-frame control in a post-playback comparison. Prefill excluded. Times in µs, median / nearest-rank p99 / maximum. Late counts render time over 10000 µs. Empty counts distinguish zero padding on entry from positive padding falling to zero during rendering.
+
+|Trace|Queue ms|Refills|Render µs|Notification wait µs|Late|Empty entry / drained|
+|---|---:|---:|---|---|---:|---|
+|[queues.tsv](queues.tsv)|30|1797|152.4 / 1286.7 / 7014.6|9830.3 / 16345.2 / 51708.5|0|6 / 0|
+|[queues.tsv](queues.tsv)|60|1794|165.15 / 4451.5 / 32482.5|9827.25 / 23633.8 / 137094.4|4|2 / 1|
+|[audio.tsv](audio.tsv)|30|1797|142.8 / 691.2 / 888.3|9846.3 / 9995.9 / 10772|0|0 / 0|
+|[audio.tsv](audio.tsv)|60|1794|130.9 / 572.7 / 1288.5|9852.7 / 9988.8 / 10788.1|0|0 / 0|
+|[audio2.tsv](audio2.tsv)|30|1797|143.1 / 572 / 969.6|9843.9 / 10037.6 / 10798.7|0|0 / 0|
+|[audio2.tsv](audio2.tsv)|60|1794|127.2 / 257.5 / 440.9|9857.55 / 9995.7 / 10784.8|0|0 / 0|
+
+The interval column measures QPC ticks between completed submissions, zero on the first row. A gap over one period alone does not establish starvation. The normal trace was labeled mmcss=0 after capture. Both Audio traces recorded mmcss=1 during capture. These sequential runs do not control background load or establish causality. The scheduling choice belongs to the host. The DLL and the slice diagram above are unchanged.
