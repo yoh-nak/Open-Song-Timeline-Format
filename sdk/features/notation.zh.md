@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个乐部最多两个声部。已验证长笛与钢琴合奏及 8 乐部的连音组、延音线和变拍号。不含歌词和反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 实验阶段 · Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。不含歌词延长线及反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) |
 
 <a id="piano-staff"></a>
 ## 钢琴谱跨谱表移动

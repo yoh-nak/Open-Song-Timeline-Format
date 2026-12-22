@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。歌詞の伸長線と反復は未対応です。
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.ja) · SVP・VSQX・VPR・USTX・DAWprojectとの試験的な相互変換。Pythonで3声24音を往復確認。各製品での読込は未検証です。
 

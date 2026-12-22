@@ -110,6 +110,66 @@ class MusicXmlExport(unittest.TestCase):
             self.assertEqual(score["timeline"]["tempoChanges"], [{"at": 0, "bpm": 90}])
             self.assertEqual(score["song"]["title"], "Flute")
 
+    def test_choir_lyrics(self):
+        from ostf_sdk import validate_core_vocal_references, read_core_lyric_window
+        fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/choir-input.musicxml"
+        xml = fixture.read_bytes()
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        data = self.import_cli(xml)
+        validate_core_vocal_references(data, len(data))
+        score = json.loads(data)
+        written = score["notation"]["lyrics"]
+        self.assertEqual([r["verse"] for r in written], ["1", "2", "1", "2", "1"])
+        self.assertEqual(written[0]["name"], "日本語")
+        self.assertEqual(written[0]["placement"], "below")
+        self.assertEqual(written[1]["components"][0],
+                         dict(kind="text", text="morn", syllabic="begin", language="en"))
+        lyrics = score["lyrics"]
+        self.assertEqual([p["text"] for p in lyrics["phrases"]], ["あさ", "morning", "光 & 風"])
+        self.assertEqual([v["trackId"] for v in lyrics["voices"]], ["p1:melody", "p1:melody", "p2:melody"])
+        window = read_core_lyric_window(data, "p2:melody", 0, 1440, len(data), 2000000)
+        self.assertEqual(window.unit_text[window.alignments[0].unit_ids[0]], "光 & 風")
+        self.assertEqual(window.alignments[0].note_ids, ("p2:xml1.0",))
+        replay = self.export_ensemble(data)
+        self.assertEqual(self.import_cli(replay), data)
+        self.assertEqual(len(ET.fromstring(replay).findall(".//lyric")), 5)
+        for old, new in [(b'number="2"', b'number="1"'), (b'</text>', b'</text><extend/>'),
+                         (b'>morn<', b'> <'), (b'<lyric>', b'<lyric color="#FF0000">')]:
+            self.assertIn(old, xml)
+            self.import_cli(xml.replace(old, new, 1), "SDK.")
+        for old, new in [(b'"text":"morn"', b'"text":"noon"'),
+                         (b'"noteIds":["p2:xml1.0"]', b'"noteIds":["p1:xml1.0"]'),
+                         (b'"eventId":"p2:event:xml1.0:0"', b'"eventId":"p1:event:xml1.0:0"')]:
+            self.assertIn(old, data)
+            self.run_cli(data.replace(old, new, 1), "SDK.")
+            self.assertFalse(self.target.exists())
+
+    def test_core_only_lyric(self):
+        score = json.loads(melody(1, [Note("a", 0, 480, 60)]))
+        score["lyrics"] = dict(documents=[dict(id="d")], phrases=[dict(id="p", documentId="d", text="海")],
+                               voices=[dict(id="v", trackId="melody", documentId="d")],
+                               units=[dict(id="u", phraseId="p", text="海")],
+                               alignments=[dict(id="a1", voiceId="v", unitIds=["u"], noteIds=["a"])])
+        xml = self.run_cli(json.dumps(score).encode())
+        self.assertEqual(ET.fromstring(xml).findtext(".//lyric/text"), "海")
+        score["lyrics"]["units"][0]["pronunciation"] = "うみ"
+        self.run_cli(json.dumps(score).encode(), "SDK.UNSUPPORTED_FORMAT")
+        self.assertFalse(self.target.exists())
+
+    def test_tied_lyric(self):
+        xml = self.run_cli(melody(2, [Note("n", 1440, 2400, 60)]))
+        root = ET.fromstring(xml)
+        first, second = root.findall(".//note[pitch]")
+        ET.SubElement(ET.SubElement(first, "lyric"), "text").text = "  la & <a> "
+        data = self.import_cli(ET.tostring(root))
+        self.assertEqual(len(json.loads(data)["lyrics"]["units"]), 1)
+        replay = ET.fromstring(self.run_cli(data))
+        self.assertEqual([t.text for t in replay.findall(".//lyric/text")], ["  la & <a> "])
+        ET.SubElement(ET.SubElement(second, "lyric"), "text").text = "again"
+        self.import_cli(ET.tostring(root), "SDK.")
+
     def test_ensemble(self):
         fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/ensemble-input.musicxml"
         xml = fixture.read_bytes()
