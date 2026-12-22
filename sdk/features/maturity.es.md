@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **18** · Soporte limitado **5** · Vista previa **17** · Experimental **14** · Ejemplo de referencia **8**
+**Implementación**  Contrato estable **18** · Soporte limitado **5** · Vista previa **17** · Experimental **19** · Ejemplo de referencia **8**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -86,6 +86,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Intervalos de notas Lite](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **Contrato estable** | TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0. |
 | [Estado de complementos en OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **Contrato estable** | Sustituye y vuelve a leer un estado local VST3, CLAP o AU con vínculo exclusivo. |
 | [Comprobación previa de restauración](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **Contrato estable** | Comprueba archivo, dispositivo, motor y estado. Devuelve blocked o requires-check y los motivos. |
+| [Intercambio de notas DAWproject](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-dawproject"></a> | **Experimental** | Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos. |
 | [Aplicación del estado del complemento](../SCOPE.json)<a id="scope-restore-host"></a> | **Responsabilidad del anfitrión** | El anfitrión carga el complemento, aplica el estado y verifica la lectura o reproducción. La comprobación previa no confirma el éxito. |
 | [Verificación de PCM](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **Contrato estable** | TypeScript, JavaScript y Python verifican el informe guardado, la identidad íntegra de los recursos y su origen dentro o fuera del paquete. |
 | [Auditoría PCM y calidad perceptiva](../SCOPE.json)<a id="scope-pcm-quality"></a> | **Fuera de alcance** | La comprobación de pruebas guardadas no califica el sonido ni recalcula PCM. |
@@ -165,6 +166,10 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Síntesis vocal en tiempo real](singing.es.md#singing)<a id="scope-singing-host-verification"></a> | **Sin verificar** | Sin pruebas del anfitrión en DAW o en tiempo real. |
 | [Reproducción vocal híbrida](singing.es.md#hybrid)<a id="scope-hybrid"></a> | **Experimental** | C++17 y CPython en Windows alternan audio guardado y síntesis sin conexión por voz. |
 | [Intercambio de pistas vocales](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **Ejemplo de referencia** | Node y C# intercambian dos voces sintetizadas en Windows. Solo se verificaron bloques sin conexión. |
+| [Intercambio vocal · SVP](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-svp"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
+| [Intercambio vocal · VSQX](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-vsqx"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida. |
+| [Intercambio vocal · VPR](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-vpr"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen. |
+| [Intercambio vocal · USTX](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-ustx"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
 | [Intercambio MIDI vocal](singing.es.md#midi)<a id="scope-vocal-midi"></a> | **Ejemplo de referencia** | Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre. |
 
 <a id="area-analysis"></a>

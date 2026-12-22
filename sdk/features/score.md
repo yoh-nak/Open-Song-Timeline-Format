@@ -17,7 +17,7 @@ Inspect notes and controller events in a tick range. Keep the original project b
 
 | Current support | Usage and evidence |
 |---|---|
-| Implemented · Read, scoped edits and supported projections. Review losses before accepting. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
+| Implemented · Read, scoped edits and supported projections. Review losses before accepting. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject note exchange](../../examples/sdk/note-exchange.md#guide) |
 
 <a id="arrangement"></a>
 ## Staged arrangement

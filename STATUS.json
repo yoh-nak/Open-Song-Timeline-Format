@@ -27844,5 +27844,12 @@
     "evidence": "sdk/python/tests/test_musicxml_export.py, Windows x64 CPython 3.12.14 local wheel. Six tests passed with lxml 6.1.1 and W3C v4.0 schema. 143 exports checked for schema, note gates and opening tempo. Installed CLI reproduced examples/sdk/musicxml-playback/melody-export.musicxml exactly.",
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
+  },
+  "experimentalNoteExchange": {
+    "branch": "develop",
+    "scope": "examples/sdk/note_exchange.py, experimental standalone Core 6.0.0 note exchange, no SDK API",
+    "verification": "Windows x64 CPython 3.12.14. examples/sdk/check_note_exchange.py passed 3 tracks, 24 notes, 96 BPM, 4/4 via SVP, VSQX, VPR and USTX (optional LibreSVIP 2.9.3) and DAWproject 1.0. Project and MetaData passed upstream XSD checks. Eight existing Visit tests passed.",
+    "limits": "Trusted inputs only. VSQX language setting needed, VPR names regenerated. No editor, rendering, tuning or audio restore verification.",
+    "next": "Compare independently authored projects and editor playback against the note and lyric reports."
   }
 }

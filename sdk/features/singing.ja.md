@@ -53,4 +53,4 @@ Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows Python 3.12.14で3バイト省略と不正7件の拒否を確認。離鍵全128値と未指定、テンポ・拍子各4096件、3・16番、2クリップ、クリック24・12・36を往復。共有時に同音の開始240に対し終了239は許可、240・241は拒否。逆順も一致。DAW未検証。 | [Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#ja) |
+| Windows Python 3.12.14で3バイト省略と不正7件の拒否を確認。離鍵全128値と未指定、テンポ・拍子各4096件、3・16番、2クリップ、クリック24・12・36を往復。共有時に同音の開始240に対し終了239は許可、240・241は拒否。逆順も一致。DAW未検証。 | [Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#ja) · [歌声プロジェクト相互変換](../../examples/sdk/note-exchange.md#guide.ja) |

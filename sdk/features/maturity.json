@@ -209,6 +209,27 @@
       "核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。"
     ]
   },
+  "exchange-dawproject": {
+    "area": "files",
+    "level": "experimental",
+    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "en": [
+      "DAWproject note exchange",
+      "Python, constant 4/4, one beat clip per track. 24 notes and velocities reopened. Both XML files passed XSD. No audio or plug-ins."
+    ],
+    "ja": [
+      "DAWproject相互変換",
+      "Pythonで固定4/4・各トラック1クリップの24音とベロシティを往復。両XMLのXSD適合を確認。音声・プラグインは対象外です。"
+    ],
+    "es": [
+      "Intercambio de notas DAWproject",
+      "Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos."
+    ],
+    "zh": [
+      "DAWproject 音符双向转换",
+      "Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。"
+    ]
+  },
   "restore-host": {
     "area": "files",
     "level": "host",
@@ -1236,6 +1257,90 @@
     "zh": [
       "歌声分轨交换",
       "Windows 上 Node 与 C# 交换两个合成声部，仅验证离线音频块。"
+    ]
+  },
+  "exchange-svp": {
+    "area": "voice",
+    "level": "experimental",
+    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "en": [
+      "Vocal project exchange · SVP",
+      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification."
+    ],
+    "ja": [
+      "歌声プロジェクト相互変換 · SVP",
+      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。"
+    ],
+    "es": [
+      "Intercambio vocal · SVP",
+      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación."
+    ],
+    "zh": [
+      "歌声工程双向转换 · SVP",
+      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。"
+    ]
+  },
+  "exchange-vsqx": {
+    "area": "voice",
+    "level": "experimental",
+    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "en": [
+      "Vocal project exchange · VSQX",
+      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Specify output language to avoid lyric changes."
+    ],
+    "ja": [
+      "歌声プロジェクト相互変換 · VSQX",
+      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 歌詞の変化を防ぐため出力言語を指定。"
+    ],
+    "es": [
+      "Intercambio vocal · VSQX",
+      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida."
+    ],
+    "zh": [
+      "歌声工程双向转换 · VSQX",
+      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 需指定输出语言。"
+    ]
+  },
+  "exchange-vpr": {
+    "area": "voice",
+    "level": "experimental",
+    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "en": [
+      "Vocal project exchange · VPR",
+      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Blank track names are regenerated."
+    ],
+    "ja": [
+      "歌声プロジェクト相互変換 · VPR",
+      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 空のトラック名は再生成。"
+    ],
+    "es": [
+      "Intercambio vocal · VPR",
+      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen."
+    ],
+    "zh": [
+      "歌声工程双向转换 · VPR",
+      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 空轨名会重新生成。"
+    ]
+  },
+  "exchange-ustx": {
+    "area": "voice",
+    "level": "experimental",
+    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "en": [
+      "Vocal project exchange · USTX",
+      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification."
+    ],
+    "ja": [
+      "歌声プロジェクト相互変換 · USTX",
+      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。"
+    ],
+    "es": [
+      "Intercambio vocal · USTX",
+      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación."
+    ],
+    "zh": [
+      "歌声工程双向转换 · USTX",
+      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。"
     ]
   },
   "vocal-midi": {

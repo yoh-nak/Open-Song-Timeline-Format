@@ -183,9 +183,9 @@ def preview(source, plan_id, *, isolate_overlaps=False):
     return result
 
 
-def write_bundle(review):
+def write_bundle(review, *, visit=True):
     root = Element("Project", version="1.0")
-    SubElement(root, "Application", name="OSTF SDK Visit handoff example", version=SDK_VERSION)
+    SubElement(root, "Application", name="OSTF SDK Visit handoff example" if visit else "OSTF note exchange", version=SDK_VERSION)
     transport = SubElement(root, "Transport")
     SubElement(transport, "Tempo", unit="bpm", value=str(review["tempo"]))
     numerator, denominator = review["meter"]
@@ -208,7 +208,8 @@ def write_bundle(review):
                        channel=str(review["midiChannel"]), key=str(note["pitch"]), vel=str(note["velocity"] / 127))
     metadata = Element("MetaData")
     SubElement(metadata, "Title").text = review["title"]
-    SubElement(metadata, "Comment").text = "Resolved MIDI notes from a finite OSTF performance. Keep the source OSTFP."
+    if visit:
+        SubElement(metadata, "Comment").text = "Resolved MIDI notes from a finite OSTF performance. Keep the source OSTFP."
     output = BytesIO()
     with ZipFile(output, "w") as bundle:
         for name, element in [("project.xml", root), ("metadata.xml", metadata)]:

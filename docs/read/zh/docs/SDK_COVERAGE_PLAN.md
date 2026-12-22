@@ -3,6 +3,8 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](SDK_COVERAGE_PLAN.md)
 
+[OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.zh) · 与 SVP、VSQX、VPR、USTX 和 DAWproject 的实验性双向转换。Python 示例已往返验证 3 轨 24 个音符，未在实际编辑器中验证。
+
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64 独立 C 宿主加载动态模块，验证共享库和静态库的单声道及立体声 HPSS、pitch-comb、进度与取消。仅限离线处理，未测试实际 DAW 或 VST3。
 
 [separation-host/1](../../../../examples/sdk/separation-host/README.md#zh) · Windows x64 上使用 rc.4 的 C++17 离线示例。编辑、撤销、重新执行或重新打开后丢弃过期结果。复制整个片段，未测试实际 DAW。

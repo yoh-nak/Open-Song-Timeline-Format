@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **18** · 有限支持 **5** · 预览版 **17** · 实验阶段 **14** · 参考示例 **8**
+**实现与提供情况**  稳定保证 **18** · 有限支持 **5** · 预览版 **17** · 实验阶段 **19** · 参考示例 **8**
 
 **规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -86,6 +86,7 @@
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [OSTFP 插件状态](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **稳定保证** | 替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。 |
 | [恢复预检](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **稳定保证** | 核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。 |
+| [DAWproject 音符双向转换](../../examples/sdk/note-exchange.md#guide.zh)<a id="scope-exchange-dawproject"></a> | **实验阶段** | Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。 |
 | [插件状态应用与回放](../SCOPE.json)<a id="scope-restore-host"></a> | **宿主负责** | 宿主加载插件、应用状态并检查回读或回放，预检无法确认恢复成功。 |
 | [PCM 核验](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。 |
 | [PCM 审核与听感](../SCOPE.json)<a id="scope-pcm-quality"></a> | **范围之外** | 核查已存证据的契约不包括听感评分或重新计算 PCM。 |
@@ -165,6 +166,10 @@
 | [实时歌声合成](singing.zh.md#singing)<a id="scope-singing-host-verification"></a> | **未验证** | 离线参考宿主未验证实际 DAW 接入和实时运行。 |
 | [混合歌声回放](singing.zh.md#hybrid)<a id="scope-hybrid"></a> | **实验阶段** | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |
 | [歌声分轨交换](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **参考示例** | Windows 上 Node 与 C# 交换两个合成声部，仅验证离线音频块。 |
+| [歌声工程双向转换 · SVP](../../examples/sdk/note-exchange.md#guide.zh)<a id="scope-exchange-svp"></a> | **实验阶段** | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
+| [歌声工程双向转换 · VSQX](../../examples/sdk/note-exchange.md#guide.zh)<a id="scope-exchange-vsqx"></a> | **实验阶段** | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 需指定输出语言。 |
+| [歌声工程双向转换 · VPR](../../examples/sdk/note-exchange.md#guide.zh)<a id="scope-exchange-vpr"></a> | **实验阶段** | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 空轨名会重新生成。 |
+| [歌声工程双向转换 · USTX](../../examples/sdk/note-exchange.md#guide.zh)<a id="scope-exchange-ustx"></a> | **实验阶段** | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
 | [歌声 MIDI 交换](singing.zh.md#midi)<a id="scope-vocal-midi"></a> | **参考示例** | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
 
 <a id="area-analysis"></a>

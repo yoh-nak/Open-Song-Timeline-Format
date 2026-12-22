@@ -4,25 +4,25 @@
       "name": "MIDI / OSTF",
       "purpose": "Inspect notes and controller events in a tick range. Keep the original project bytes for comparison.",
       "status": "Implemented · Read, scoped edits and supported projections. Review losses before accepting.",
-      "links": "[MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+      "links": "[MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject note exchange](../../examples/sdk/note-exchange.md#guide)"
     },
     "ja": {
       "name": "MIDI / OSTF",
       "purpose": "指定したTick範囲のノートやMIDI操作を調べ、比較用に元のプロジェクトを保持します。",
       "status": "実装済み · 読み込み、範囲指定の編集、対応範囲の変換。採用前に欠落項目を確認します。",
-      "links": "[MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+      "links": "[MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject相互変換](../../examples/sdk/note-exchange.md#guide.ja)"
     },
     "es": {
       "name": "MIDI / OSTF",
       "purpose": "Consulta notas y eventos MIDI por ticks y conserva los bytes originales del proyecto.",
       "status": "Implementado · Lectura, cambios acotados y conversiones parciales. Revisa las pérdidas.",
-      "links": "[MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+      "links": "[MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [Intercambio de notas DAWproject](../../examples/sdk/note-exchange.md#guide.es)"
     },
     "zh": {
       "name": "MIDI / OSTF",
       "purpose": "按 tick 范围查看音符及 MIDI 事件，并保留工程原始字节。",
       "status": "已实现 · 读取、限定范围编辑及受支持的转换，采用前检查损失。",
-      "links": "[MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h)"
+      "links": "[MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject 音符双向转换](../../examples/sdk/note-exchange.md#guide.zh)"
     }
   },
   "arrangement": {

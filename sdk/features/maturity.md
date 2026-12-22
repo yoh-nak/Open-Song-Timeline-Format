@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **18** · Limited support **5** · Preview **17** · Experimental **14** · Reference example **8**
+**Implementation**  Stable contract **18** · Limited support **5** · Preview **17** · Experimental **19** · Reference example **8**
 
 **Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -86,6 +86,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Lite note windows](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **Stable contract** | TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window. |
 | [Plug-in state in OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **Stable contract** | Replace and reopen one exclusively bound local VST3, CLAP or AU state. |
 | [Restore preflight](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **Stable contract** | Checks archive, device, renderer and state. Returns blocked or requires-check with findings. |
+| [DAWproject note exchange](../../examples/sdk/note-exchange.md#guide)<a id="scope-exchange-dawproject"></a> | **Experimental** | Python, constant 4/4, one beat clip per track. 24 notes and velocities reopened. Both XML files passed XSD. No audio or plug-ins. |
 | [Applying plug-in state](../SCOPE.json)<a id="scope-restore-host"></a> | **Host responsibility** | The host loads the plug-in, applies state and checks readback or playback. Preflight alone cannot confirm success. |
 | [PCM audit](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **Stable contract** | TypeScript, JavaScript and Python verify the saved report, complete resource identities and package or external resource origins. |
 | [PCM audit · perceived quality](../SCOPE.json)<a id="scope-pcm-quality"></a> | **Out of scope** | The saved evidence check does not rate the sound or recompute the PCM. |
@@ -165,6 +166,10 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Live vocal synthesis](singing.md#singing)<a id="scope-singing-host-verification"></a> | **Unverified** | The offline host has no verified DAW or real-time performance result. |
 | [Hybrid vocal playback](singing.md#hybrid)<a id="scope-hybrid"></a> | **Experimental** | Windows C++17 and CPython switch each voice between saved audio and offline synthesis. |
 | [Vocal stem exchange](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **Reference example** | Node and C# exchange two synthesized voices on Windows. Offline block checks only. |
+| [Vocal project exchange · SVP](../../examples/sdk/note-exchange.md#guide)<a id="scope-exchange-svp"></a> | **Experimental** | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. |
+| [Vocal project exchange · VSQX](../../examples/sdk/note-exchange.md#guide)<a id="scope-exchange-vsqx"></a> | **Experimental** | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Specify output language to avoid lyric changes. |
+| [Vocal project exchange · VPR](../../examples/sdk/note-exchange.md#guide)<a id="scope-exchange-vpr"></a> | **Experimental** | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Blank track names are regenerated. |
+| [Vocal project exchange · USTX](../../examples/sdk/note-exchange.md#guide)<a id="scope-exchange-ustx"></a> | **Experimental** | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. |
 | [Vocal MIDI exchange](singing.md#midi)<a id="scope-vocal-midi"></a> | **Reference example** | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
 
 <a id="area-analysis"></a>

@@ -53,4 +53,4 @@ Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解�
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows Python 3.12.14 验证省略 3 个状态字节，拒绝 7 个无效输入。离键力度 128 值和未指定、速度及拍号各 4096 项、通道 3/16、两个片段和 24/12/36 脉冲均往返。共享同音高时，后音在 240 开始，前音结束于 239 时通过，240、241 时拒绝。逆序一致。未测试 DAW。 | [Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#zh) |
+| Windows Python 3.12.14 验证省略 3 个状态字节，拒绝 7 个无效输入。离键力度 128 值和未指定、速度及拍号各 4096 项、通道 3/16、两个片段和 24/12/36 脉冲均往返。共享同音高时，后音在 240 开始，前音结束于 239 时通过，240、241 时拒绝。逆序一致。未测试 DAW。 | [Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#zh) · [歌声工程双向转换](../../examples/sdk/note-exchange.md#guide.zh) |

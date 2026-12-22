@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **18** · 限定対応 **5** · プレビュー **17** · 実験段階 **14** · 参照例 **8**
+**実装・提供状況**  安定保証 **18** · 限定対応 **5** · プレビュー **17** · 実験段階 **19** · 参照例 **8**
 
 **計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -86,6 +86,7 @@
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **安定保証** | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **安定保証** | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |
 | [復元前の条件確認](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **安定保証** | 原本・デバイス・レンダラー・保存状態を照合し、blocked または requires-check とその理由を返します。 |
+| [DAWproject相互変換](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-exchange-dawproject"></a> | **実験段階** | Pythonで固定4/4・各トラック1クリップの24音とベロシティを往復。両XMLのXSD適合を確認。音声・プラグインは対象外です。 |
 | [実機での状態復元・再生](../SCOPE.json)<a id="scope-restore-host"></a> | **ホスト担当** | ホストがプラグインをロードし、状態を適用して再読込や再生を確認します。事前検査だけでは復元の成否は分かりません。 |
 | [PCM照合](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **安定保証** | TypeScript・JavaScript・Pythonで、保存済みの照合記録、素材の同一性、OSTFP内外の参照元を確認できます。 |
 | [PCM照合と聴感品質](../SCOPE.json)<a id="scope-pcm-quality"></a> | **対象外** | 保存済みの証拠を照合する契約に、音質の評価やPCMの再計算は含みません。 |
@@ -165,6 +166,10 @@
 | [歌声合成の実時間動作](singing.ja.md#singing)<a id="scope-singing-host-verification"></a> | **未検証** | オフライン参照ホストの実DAW接続と実時間動作は未検証です。 |
 | [声部別の再合成・保存音声再生](singing.ja.md#hybrid)<a id="scope-hybrid"></a> | **実験段階** | WindowsのC++17とCPythonで声部ごとに保存音声とオフライン合成を切り替えます。 |
 | [歌声の声部別音声受け渡し](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **参照例** | WindowsのNodeとC#で合成した2声部を受け渡し、オフラインでブロック一致を確認しました。 |
+| [歌声プロジェクト相互変換 · SVP](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-exchange-svp"></a> | **実験段階** | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
+| [歌声プロジェクト相互変換 · VSQX](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-exchange-vsqx"></a> | **実験段階** | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 歌詞の変化を防ぐため出力言語を指定。 |
+| [歌声プロジェクト相互変換 · VPR](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-exchange-vpr"></a> | **実験段階** | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 空のトラック名は再生成。 |
+| [歌声プロジェクト相互変換 · USTX](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-exchange-ustx"></a> | **実験段階** | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
 | [歌声MIDI連携](singing.ja.md#midi)<a id="scope-vocal-midi"></a> | **参照例** | 単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。 |
 
 <a id="area-analysis"></a>

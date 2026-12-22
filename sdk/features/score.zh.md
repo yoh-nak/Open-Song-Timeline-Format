@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 已实现 · 读取、限定范围编辑及受支持的转换，采用前检查损失。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) |
+| 已实现 · 读取、限定范围编辑及受支持的转换，采用前检查损失。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject 音符双向转换](../../examples/sdk/note-exchange.md#guide.zh) |
 
 <a id="arrangement"></a>
 ## 分阶段编曲

@@ -53,4 +53,4 @@ Exchange monophonic vocal parts with tempo and meter changes. Restore non-overla
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows Python 3.12.14 · 3 status bytes omitted, 7 invalid cases rejected. All 128 release velocities and omission, 4096 events per map, channels 3/16, two clips, clicks 24/12/36. Shared pitch 60 at tick 240 accepted end 239, rejected 240/241 in both orders. No DAW test. | [Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#en) |
+| Windows Python 3.12.14 · 3 status bytes omitted, 7 invalid cases rejected. All 128 release velocities and omission, 4096 events per map, channels 3/16, two clips, clicks 24/12/36. Shared pitch 60 at tick 240 accepted end 239, rejected 240/241 in both orders. No DAW test. | [Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#en) · [Vocal project exchange](../../examples/sdk/note-exchange.md#guide) |

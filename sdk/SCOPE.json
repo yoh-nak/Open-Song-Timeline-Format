@@ -158,6 +158,17 @@
     "scope": "Raw bounded offline graph and resource checks before supplying PCM, using the same planner as serial rendering. Input layout and resource limits are reported separately from per-sample and real-time observations.",
     "evidence": "examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight"
   },
+  "experimentalNoteExchange": {
+    "status": "experimental",
+    "distribution": "Python reference example only, no SDK API or bundled plugins",
+    "entry": "examples/sdk/note_exchange.py",
+    "verification": "examples/sdk/check_note_exchange.py",
+    "guide": "examples/sdk/note-exchange.md",
+    "directions": "Standalone Core 6.0.0 to and from each format, explicit projection consent",
+    "singing": "SVP, VSQX, VPR, USTX via optional LibreSVIP 2.9.3, one lyric per monophonic note",
+    "dawproject": "1.0 note-only beat clips, one per track, MIDI velocity",
+    "limits": "Trusted input, 480 PPQ exact grid, fixed 4/4 and tempo, no audio, tuning, plugins or host guarantees"
+  },
   "musicXmlConversion": {
     "status": "stable",
     "implementationBaseline": "sdk-v1.1.27",
