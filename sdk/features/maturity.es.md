@@ -79,7 +79,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Intercambio MusicXML](notation.es.md#xml-status) | Alcance estable | Tempo inicial en Core y una repetición finita con mapa de compases en Core u OSTFP. Sin MXL ni exportación. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv) | Vista previa | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
-| [Notación de melodías](../typescript/FEATURES.tsv) | Soporte limitado | TypeScript y Python preparan una propuesta de melodía para revisión. |
+| [Notación de melodías](../../examples/sdk/notation-melody/stable.md#melody.es) | Alcance estable | Una voz en 4/4 con rejilla de corcheas. Crear, sustituir y reabrir con ligaduras y silencios. TypeScript y Python, Windows x64, 159 casos. Opciones con alcance limitado. |
 | [Agrupación métrica](../grouped-meter/FEATURES.tsv) | Vista previa | Python y JavaScript calculan grupos métricos. Probado en consola de Windows. |
 | [Silencios de varios compases](../multi-rests/FEATURES.tsv) | Vista previa | Silencios agrupados. Apertura y división por tick de reproducción con visitas fijas en una parte. |
 | [Sugerencias de silencios múltiples](../typescript/FEATURES.tsv) | Vista previa | Opción v1 en TypeScript y Python. Las sugerencias conservan la partitura. |

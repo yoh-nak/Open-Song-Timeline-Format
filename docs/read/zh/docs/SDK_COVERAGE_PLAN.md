@@ -4013,3 +4013,5 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 [循环增益](../../../../examples/sdk/effects-host/README.md#zh)仅改变输入，保留之前回声的原始增益。仅供离线比较。
 
 [中断增益渐变](../../../../examples/sdk/effects-host/README.md#zh)从前一帧增益开始并保留已有回声。仅供离线比较。
+
+[旋律记谱](../../../../examples/sdk/notation-melody/stable.md#melody.zh) · 4/4 拍、八分音符网格的单声部旋律。可创建、替换和重新打开，含延音线与休止符。Windows x64 上的 TypeScript 和 Python 已验证 159 例。附加选项仍为有限支持。

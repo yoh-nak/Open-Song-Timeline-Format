@@ -847,5 +847,19 @@
     "OSTFP 1.4.0 with Core 5.4.0 to exact existing Core 5.4.0 bytes, with omitted member paths"
   ],
   "releaseEvidence": "../STATUS.json#/liteProjectionDevelopment",
-  "releaseReady": false
+  "releaseReady": false,
+  "notationMelody": {
+    "status": "stable",
+    "operations": [
+      "stageNotationMelody",
+      "stage_notation_melody"
+    ],
+    "scope": "One voice, default 4/4, PPQ 480, eighth grid, 1-64 bars, 0-512 nonoverlapping notes. Create or replace the entire list in exact output of this subset.",
+    "guarantees": "Input preservation, deterministic OSTF bytes, note IDs, pitches, gates, rests, ties and documented diagnostics. Explicit adoption by caller.",
+    "exclusions": "Optional notation parameters, arbitrary OSTF editing and layout.",
+    "baseline": "1.1.27",
+    "contract": "examples/sdk/notation-melody/stable.md",
+    "verification": "Windows x64, Node 24.19.0 and CPython 3.12.14. Published SDK 1.1.27 npm and wheel and develop source passed 159 cases each. No DAW or renderer.",
+    "check": "tools/check_notation_melody.mjs"
+  }
 }

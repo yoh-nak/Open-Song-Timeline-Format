@@ -232,23 +232,23 @@
   },
   "melody": {
     "area": "notation",
-    "level": "scoped",
-    "target": "../typescript/FEATURES.tsv",
+    "level": "stable",
+    "target": "../../examples/sdk/notation-melody/stable.md#melody{lang}",
     "en": [
       "Melody notation",
-      "TypeScript and Python stage a melody for review before adoption."
+      "One voice in 4/4 on an eighth-note grid. Create, replace and reopen with ties and rests. TypeScript and Python, Windows x64, 159 cases. Optional features remain scoped."
     ],
     "ja": [
       "旋律の記譜",
-      "TypeScript・Pythonで旋律の記譜案を作り、採用前に確認できます。"
+      "4/4拍子・8分音符単位の単旋律を作成・差し替え・再読込。タイと休符を含む159例をWindows x64のTypeScriptとPythonで確認。和音や複声部などのオプションは限定範囲。"
     ],
     "es": [
       "Notación de melodías",
-      "TypeScript y Python preparan una propuesta de melodía para revisión."
+      "Una voz en 4/4 con rejilla de corcheas. Crear, sustituir y reabrir con ligaduras y silencios. TypeScript y Python, Windows x64, 159 casos. Opciones con alcance limitado."
     ],
     "zh": [
       "旋律记谱",
-      "TypeScript 和 Python 生成旋律记谱候选，供采纳前审核。"
+      "4/4 拍、八分音符网格的单声部旋律。可创建、替换和重新打开，含延音线与休止符。Windows x64 上的 TypeScript 和 Python 已验证 159 例。附加选项仍为有限支持。"
     ]
   },
   "meter": {

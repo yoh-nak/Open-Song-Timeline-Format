@@ -27735,5 +27735,13 @@
     "verification": "Windows x64 Node 24.19.0 and Python 3.12.14. Published npm and wheel hashes matched the receipt. 13 replay outcomes matched develop. TypeScript compiled, 10 cross-language tempo cases, 22 Python tempo tests and 25 Python repeat tests passed.",
     "limits": "New playback BPM checks are develop only. No MXL, export, full notation round trip or host certification.",
     "next": "Replay tools/check_musicxml_tempo_range.mjs against the next installed SDK candidate."
+  },
+  "notationMelodyStability": {
+    "branch": "develop",
+    "contract": "examples/sdk/notation-melody/stable.md",
+    "check": "tools/check_notation_melody.mjs",
+    "verified": "Windows x64, Node 24.19.0 and CPython 3.12.14. Published SDK 1.1.27 npm and wheel and develop source passed 159 cases each. No DAW or renderer.",
+    "limits": "No new package or public signature. Optional features remain scoped. Full SDK distribution suite not run.",
+    "next": "Run tools/check_sdk_distribution.mjs for the next SDK package candidate."
   }
 }

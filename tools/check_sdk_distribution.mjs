@@ -181,6 +181,8 @@ console.log(run(process.execPath, [join(root, "tools", "check_installed_musicxml
   installed, python, pythonTarget, work]));
 console.log(run(process.execPath, [join(root, "tools", "check_musicxml_tempo_range.mjs"),
   installed, python, pythonTarget]));
+console.log(run(process.execPath, [join(root, "tools", "check_notation_melody.mjs"),
+  installed, python, pythonTarget]));
 const liteProjectionDir = join(npmTarget, "lite-projection");
 await cp(join(clipExamples, "lite-projection"), liteProjectionDir, { recursive: true });
 run(process.execPath, [compiler, "--strict", "--noEmit", "--module", "NodeNext", "--target", "ES2022",

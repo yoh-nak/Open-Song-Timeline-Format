@@ -79,7 +79,7 @@
 |---|---|---|
 | [MusicXML連携](notation.ja.md#xml-status) | 安定範囲 | 冒頭テンポはCoreへ、小節対応表を使う有限反復1組はCoreまたはOSTFPへ取り込みます。MXL・書出は対象外です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv) | プレビュー | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
-| [旋律の記譜](../typescript/FEATURES.tsv) | 限定対応 | TypeScript・Pythonで旋律の記譜案を作り、採用前に確認できます。 |
+| [旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja) | 安定範囲 | 4/4拍子・8分音符単位の単旋律を作成・差し替え・再読込。タイと休符を含む159例をWindows x64のTypeScriptとPythonで確認。和音や複声部などのオプションは限定範囲。 |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv) | プレビュー | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |
 | [複小節休符](../multi-rests/FEATURES.tsv) | プレビュー | 複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。 |
 | [複小節休符の候補表示](../typescript/FEATURES.tsv) | プレビュー | TypeScript・Pythonの任意指定で候補を読み取ります。スコアは変更しません。 |

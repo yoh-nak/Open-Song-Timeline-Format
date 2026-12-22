@@ -79,7 +79,7 @@
 |---|---|---|
 | [MusicXML 交换](notation.zh.md#xml-status) | 稳定范围 | 将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。 |
 | [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
-| [旋律记谱](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 生成旋律记谱候选，供采纳前审核。 |
+| [旋律记谱](../../examples/sdk/notation-melody/stable.md#melody.zh) | 稳定范围 | 4/4 拍、八分音符网格的单声部旋律。可创建、替换和重新打开，含延音线与休止符。Windows x64 上的 TypeScript 和 Python 已验证 159 例。附加选项仍为有限支持。 |
 | [节拍分组](../grouped-meter/FEATURES.tsv) | 预览版 | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
 | [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
 | [多小节休止建议](../typescript/FEATURES.tsv) | 预览版 | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |

@@ -4562,3 +4562,5 @@ Windows 11 x64, instrument-dsp 0.27.0-rc.1 C ABI 1. The reference host slices va
 ### [Keys 0.27.0 stable scope](../sdk/instrument-dsp/c-api/STABILITY.md)
 
 Windows x64 C ABI 1 preserves the six calls, block and MIDI semantics, error values and KeysState 1 restoration for the existing identity. Prior C executables passed with the rebuilt DLL. No main SDK exports changed. Two empty observations in silent WASAPI preclude a continuity guarantee. Device timing, C++ object layout and DAW integration are outside this contract.
+
+[Melody notation](../examples/sdk/notation-melody/stable.md#melody) · One voice in 4/4 on an eighth-note grid. Create, replace and reopen with ties and rests. TypeScript and Python, Windows x64, 159 cases. Optional features remain scoped.

@@ -79,7 +79,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 |---|---|---|
 | [MusicXML exchange](notation.md#xml-status) | Stable scope | Initial tempo into Core and one mapped finite repeat into Core or OSTFP. No MXL or export. |
 | [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |
-| [Melody notation](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python stage a melody for review before adoption. |
+| [Melody notation](../../examples/sdk/notation-melody/stable.md#melody) | Stable scope | One voice in 4/4 on an eighth-note grid. Create, replace and reopen with ties and rests. TypeScript and Python, Windows x64, 159 cases. Optional features remain scoped. |
 | [Grouped meter](../grouped-meter/FEATURES.tsv) | Preview | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |
 | [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Grouped display and editing. Reveal or split by Performance Tick with fixed visits in one part. |
 | [Rest grouping suggestions](../typescript/FEATURES.tsv) | Preview | Optional v1 flag in TypeScript and Python. Suggestions leave the score unchanged. |
