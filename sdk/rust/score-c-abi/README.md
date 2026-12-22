@@ -10,7 +10,20 @@ The [C header](ostf_rust_score.h) defines two exports, the ABI query and the tit
 
 [Rust compiler ABI and separate Package C contract](../README.md#package-c-binary-boundary) · [Rust Reference](https://doc.rust-lang.org/reference/items/functions.html#extern-function-qualifier)
 
-## Build and verify
+## Verify across Rust compiler versions
+
+In a Windows x64 Visual Studio developer shell, install the pinned toolchains and run the same test used by CI.
+
+```powershell
+rustup toolchain install 1.85.1 1.86.0 --profile minimal
+python -B -X utf8 check_toolchains.py
+```
+
+The test builds both the client and the DLL with each compiler, then runs each client against both DLLs. Direct `.rlib` reuse is checked separately and is expected to produce `E0514` in both directions. [GitHub Actions workflow](../../../.github/workflows/rust-score-c-abi.yml)
+
+**日本語**　Rust 1.85.1と1.86.0でクライアントとDLLを作り、4通りを同じテストで確認します。Rustの `.rlib` を別のコンパイラー版から直接使用する場合は、両方向で `E0514` が返ります。
+
+## Build and verify with one compiler
 
 In a Visual Studio x64 developer shell with Rust 1.85.1, run these commands from this directory:
 
@@ -23,4 +36,4 @@ rustc --edition 2021 check.rs -o check.exe
 .\check.exe ../../../examples/6.0/a-path-into-the-chorus.ostf title.txt baseline.dll update.dll
 ```
 
-The test compares the full title, a short buffer, malformed input, the byte limit and overlapping buffers. Both builds use the same compiler version with different optimization levels. The example validates the exchange boundary on Windows x64. The crate’s native ABI, another OS and a different compiler version have separate compatibility requirements.
+The test compares the full title, a short buffer, malformed input, the byte limit and overlapping buffers. Both builds use the same compiler version with different optimization levels. This single-compiler check complements the two-toolchain matrix. The exchange boundary is verified on Windows x64. Other targets and compiler versions are outside this test.

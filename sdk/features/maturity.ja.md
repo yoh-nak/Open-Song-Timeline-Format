@@ -82,8 +82,8 @@
 | [OSTFP読込（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **安定保証** | C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。 |
 | [Rust・OSTFP読込](../rust/README.md)<a id="scope-rust"></a> | **安定保証** | 対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。 |
 | [Rust・バイナリ互換性（Package C経由）](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **安定保証** | Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。 |
-| [Rustクレート・コンパイラーABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **保証なし** | クレートはソース互換を保証します。バイナリ互換が必要な場合はPackage Cを使います。 |
-| [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **参照例** | Windows x64で、同じRust実行ファイルが、同じC ABIを持つ2つのRust製DLLから曲名を取得できました。 |
+| [Rustクレート・コンパイラーABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **保証なし** | Rust 1.85.1と1.86.0は相手の .rlib を拒否します。クレートを同じ版で再ビルドするか、検証済みのDLLのC ABIを使います。 |
+| [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **参照例** | Windows x64でRust 1.85.1と1.86.0の実行ファイルが、両バージョンのDLLをC ABI経由で読み込めます。 |
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **安定保証** | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **安定保証** | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **安定保証** | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |

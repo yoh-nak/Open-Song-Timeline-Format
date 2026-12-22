@@ -131,19 +131,19 @@
     "target": "../rust/README.md#package-c-binary-boundary",
     "en": [
       "Rust crate · compiler ABI",
-      "The crate contract is source-level. Use the separate Package C path for binary compatibility."
+      "Rust 1.85.1 and 1.86.0 reject each other's .rlib metadata. Rebuild Rust crates together or use the tested DLL C ABI."
     ],
     "ja": [
       "Rustクレート・コンパイラーABI",
-      "クレートはソース互換を保証します。バイナリ互換が必要な場合はPackage Cを使います。"
+      "Rust 1.85.1と1.86.0は相手の .rlib を拒否します。クレートを同じ版で再ビルドするか、検証済みのDLLのC ABIを使います。"
     ],
     "es": [
       "Crate de Rust · ABI del compilador",
-      "El contrato del crate es de código fuente. Para compatibilidad binaria, usa Package C."
+      "Rust 1.85.1 y 1.86.0 rechazan el .rlib de la otra versión. Recompila con la misma versión o usa la ABI de C de la DLL."
     ],
     "zh": [
       "Rust crate · 编译器 ABI",
-      "crate 契约覆盖源码兼容。需要二进制兼容时使用 Package C。"
+      "Rust 1.85.1 和 1.86.0 会拒绝对方的 .rlib。用相同版本重新编译，或使用已验证的 DLL C ABI。"
     ]
   },
   "rust-score-c-abi": {
@@ -152,19 +152,19 @@
     "target": "../rust/score-c-abi/README.md",
     "en": [
       "Rust-built library · replaceable Score reader",
-      "One Windows x64 Rust executable loaded two Rust-built DLLs through the same versioned C interface."
+      "Windows x64 consumers built with Rust 1.85.1 and 1.86.0 each loaded DLLs built with both versions through the C ABI."
     ],
     "ja": [
       "Rust製ライブラリ・差し替え可能なスコア読込",
-      "Windows x64で、同じRust実行ファイルが、同じC ABIを持つ2つのRust製DLLから曲名を取得できました。"
+      "Windows x64でRust 1.85.1と1.86.0の実行ファイルが、両バージョンのDLLをC ABI経由で読み込めます。"
     ],
     "es": [
       "Biblioteca Rust · lector de partitura intercambiable",
-      "El mismo ejecutable Rust para Windows x64 leyó dos DLL de Rust mediante la misma interfaz C."
+      "En Windows x64, los consumidores de Rust 1.85.1 y 1.86.0 cargan DLL de ambas versiones mediante la ABI de C."
     ],
     "zh": [
       "Rust 库 · 可替换的乐曲读取器",
-      "同一个 Windows x64 Rust 可执行文件通过相同的 C 接口使用两个 Rust DLL 读取乐曲标题。"
+      "在 Windows x64 上，Rust 1.85.1 与 1.86.0 构建的客户端都能通过 C ABI 加载这两个版本构建的 DLL。"
     ]
   },
   "lite": {

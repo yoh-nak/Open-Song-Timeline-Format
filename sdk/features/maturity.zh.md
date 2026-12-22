@@ -82,8 +82,8 @@
 | [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **稳定保证** | C++17 只读源码契约适用于支持的 ZIP32 版本组合及 ASCII 路径。 |
 | [Rust · OSTFP 读取](../rust/README.md)<a id="scope-rust"></a> | **稳定保证** | 仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。 |
 | [Rust · 通过 Package C 实现二进制兼容](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **稳定保证** | Windows x64 上，同一个 Rust 可执行文件可以使用不同的兼容 Package C ABI 1 DLL 预检 OSTFP。 |
-| [Rust crate · 编译器 ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **无保证** | crate 契约覆盖源码兼容。需要二进制兼容时使用 Package C。 |
-| [Rust 库 · 可替换的乐曲读取器](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **参考示例** | 同一个 Windows x64 Rust 可执行文件通过相同的 C 接口使用两个 Rust DLL 读取乐曲标题。 |
+| [Rust crate · 编译器 ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **无保证** | Rust 1.85.1 和 1.86.0 会拒绝对方的 .rlib。用相同版本重新编译，或使用已验证的 DLL C ABI。 |
+| [Rust 库 · 可替换的乐曲读取器](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **参考示例** | 在 Windows x64 上，Rust 1.85.1 与 1.86.0 构建的客户端都能通过 C ABI 加载这两个版本构建的 DLL。 |
 | [OSTF Lite](../reference/README.zh.md#lite-stable-scope)<a id="scope-lite"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [OSTFP 插件状态](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **稳定保证** | 替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。 |

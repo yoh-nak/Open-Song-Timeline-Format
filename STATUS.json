@@ -28039,5 +28039,13 @@
     "verification": "Windows x64 Rust 1.85.1 with warnings rejected. The same Rust consumer read the Japanese title from default and opt-level=2 DLL builds; size query, short buffer canary, malformed input, byte budget, and input/output overlap passed. The previous Package C replay passed after the loader was shared.",
     "limits": "Standalone Core title over a v1 C interface. Native Rust compiler ABI, other toolchains and platforms were not verified.",
     "next": "Add CI replay with distinct compiler versions and compare one fixed consumer against both producer builds."
+  },
+  "rustScoreCrossToolchainAbi": {
+    "branch": "develop",
+    "status": "rust-score-c-abi-cross-toolchain-windows-verified",
+    "verification": "Windows x64 MSVC, Rust 1.85.1 (4eb161250) and 1.86.0 (05f9846f8). Both fixed executables loaded both DLLs and passed Unicode title, size query, short buffer, malformed input, byte budget and overlap; direct cross-version .rlib metadata was refused in both directions with E0514.",
+    "workflow": ".github/workflows/rust-score-c-abi.yml",
+    "limits": "Standalone Core title over the C ABI. No native Rust compiler ABI guarantee; other targets and versions remain unverified.",
+    "next": "Check the hosted Windows replay and retain the explicit toolchain matrix."
   }
 }
