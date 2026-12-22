@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. No lyric extensions or repeats.
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide) · Experimental exchange with SVP, VSQX, VPR, USTX and DAWproject. The Python example reopened 24 notes across three tracks. No editor verification.
 
