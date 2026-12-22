@@ -153,7 +153,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | Función | Madurez | Alcance y límites |
 |---|---|---|
 | [Tools · TypeScript / JavaScript](../typescript/FEATURES.tsv) | Alcance estable | TypeScript/JS · Revisión común más alta, operaciones aptas en orden o null. La ejecución en el anfitrión es independiente. [API](../typescript/README.md#tools-negotiation) |
-| [Negociación de Tools · Python](../python/src/ostf_sdk/FEATURES.tsv) | Soporte limitado | negotiate_draft_tool es una extensión limitada. La garantía de TypeScript no se aplica. |
+| [Negociación de Tools · Python](../python/src/ostf_sdk/FEATURES.tsv) | Alcance estable | Revisión común más alta, operaciones aptas en orden o None. No implica autorización ni ejecución. [API](../python/README.md#tools-negotiation) |
 | [Anfitrión VST3](hosts.es.md#mac-playback) | Experimental | Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. |
 | [Anfitrión CLAP](compatibility.es.md#hosts) | Experimental | Anfitriones de referencia en Windows y macOS con restauración y uso junto a VST3. |
 | [Anfitrión AUv3](compatibility.es.md#hosts) | Experimental | Anfitrión de referencia en macOS junto con CLAP. Sin pruebas registradas de AUv2. |

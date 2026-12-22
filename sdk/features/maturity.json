@@ -1030,23 +1030,23 @@
   },
   "python-tools": {
     "area": "tools",
-    "level": "scoped",
+    "level": "stable",
     "target": "../python/src/ostf_sdk/FEATURES.tsv",
     "en": [
       "Tools negotiation · Python",
-      "Python exposes negotiate_draft_tool as a scoped extension. The TypeScript guarantee is language-specific."
+      "Highest shared revision, eligible operations in tool order or None. No execution or authorization. [API](../python/README.md#tools-negotiation)"
     ],
     "ja": [
       "Tools機能交渉（Python）",
-      "negotiate_draft_tool は限定対応の拡張です。TypeScriptの互換保証は適用されません。"
+      "共通の最高版、対象と必須機能による操作の絞り込み、返却順、不成立時のNoneを保証。実行や編集の承認は対象外です。 [API](../python/README.md#tools-negotiation)"
     ],
     "es": [
       "Negociación de Tools · Python",
-      "negotiate_draft_tool es una extensión limitada. La garantía de TypeScript no se aplica."
+      "Revisión común más alta, operaciones aptas en orden o None. No implica autorización ni ejecución. [API](../python/README.md#tools-negotiation)"
     ],
     "zh": [
       "Tools 协商（Python）",
-      "negotiate_draft_tool 属于有限支持的扩展，不适用 TypeScript 保证。"
+      "保证最高共同版本、按目标和必需能力筛选、返回顺序及协商失败时的 None。不包含授权和执行。 [API](../python/README.md#tools-negotiation)"
     ]
   },
   "hosts": {

@@ -88,18 +88,29 @@ def negotiate_draft_tool(
     host: ToolCapabilities, tool: ToolCapabilities, target: str, features: Collection[str],
 ) -> ToolAgreement | None:
     """Select the highest shared revision and eligible operations in declaration order."""
-    tool_revisions = {value for value in tool["revisions"] if type(value) in (int, float)}
-    common = [
-        int(value) for value in host["revisions"]
-        if type(value) in (int, float) and 0 < value <= MAX_SAFE_INTEGER
-        and value == int(value) and value in tool_revisions
-    ]
+    # A single string would perform substring membership ("stop" in "nonstop").
+    if not isinstance(target, str) or not target or isinstance(features, (str, bytes, bytearray)):
+        return None
+
+    def revisions(values: Sequence[int]) -> set[int]:
+        # Reject bool even though True compares equal to revision 1.
+        return {int(n) for n in values if type(n) in (int, float)
+                and 0 < n <= MAX_SAFE_INTEGER and n == int(n)}
+
+    common = revisions(host["revisions"]) & revisions(tool["revisions"])
     if not common:
         return None
-    supported = {row["operation"] for row in host["operations"] if row["target"] == target}
-    operations = list(dict.fromkeys(
-        row["operation"] for row in tool["operations"]
-        if row["target"] == target and row["operation"] in supported
-        and all(feature in features for feature in row["requiredHostFeatures"])
-    ))
-    return {"revision": max(common), "operations": operations} if operations else None
+    supported = {row["operation"] for row in host["operations"]
+                 if row["target"] == target and isinstance(row["operation"], str) and row["operation"]}
+    available = {name for name in features if isinstance(name, str) and name}
+    eligible: dict[str, None] = {}
+    for row in tool["operations"]:
+        name = row["operation"]
+        if (row["target"] != target or not isinstance(name, str)
+                or name not in supported or name in eligible):
+            continue
+        required = row.get("requiredHostFeatures")
+        if (isinstance(required, Sequence) and not isinstance(required, (str, bytes, bytearray))
+                and all(isinstance(feature, str) and feature in available for feature in required)):
+            eligible[name] = None
+    return {"revision": max(common), "operations": list(eligible)} if eligible else None

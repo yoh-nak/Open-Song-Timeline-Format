@@ -50,3 +50,27 @@ At the repository root run `python tools/bootstrap_baseline.py`, then `python -m
 The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the included notices.
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
+
+<a id="tools-negotiation"></a>
+## Stable Tools negotiation · SDK 1.x
+
+`negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str, features: Collection[str]) -> ToolAgreement | None`
+
+The same function is available from `ostf_sdk` and `ostf_sdk.tools`. Both imports, keyword names and selection semantics are covered by the SDK 1.x Python contract. Existing callers keep the draft name.
+
+```python
+from ostf_sdk.tools import negotiate_draft_tool
+
+target = "track-range"
+row = dict(operation="listen", target=target, requiredHostFeatures=[])
+host = dict(revisions=[1, 2], operations=[row])
+tool = dict(revisions=[2, 3], operations=[dict(row, requiredHostFeatures=["start", "stop", "track-output"])])
+features = {"start", "stop", "track-output"}
+assert negotiate_draft_tool(host, tool, target, features) == {"revision": 2, "operations": ["listen"]}
+features.remove("stop")
+assert negotiate_draft_tool(host, tool, target, features) is None
+```
+
+Pass decoded declarations with nonempty names. Use the highest shared positive integer up to 2**53 - 1. Booleans do not qualify. All rows apply to every advertised revision. Host rows identify supported operation and target pairs. For the exact target, each tool row requires every listed feature. Alternative rows qualify independently. Each operation appears once in first eligible tool order. No common revision or eligible operation returns `None`. Results are fresh dictionaries with independent mutable lists.
+
+For a single available feature pass `{"stop"}` or `["stop"]`. A bare string or bytes now returns `None` to prevent substring matches. Malformed requirement lists cannot grant an operation. Use an empty list for no requirements. Validate wire declarations before negotiating. Recheck after host or selection changes. Discovery, proposal transport, authorization, execution and Undo have separate contracts.

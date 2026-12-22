@@ -17,7 +17,7 @@ Descubre herramientas, negocia una revisión y confirma o deshaz cambios en el a
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Negociación estable en TypeScript/JS con capacidades decodificadas. Paquete probado en Windows y Ubuntu. Descubrimiento, envío, ejecución y deshacer siguen en fase experimental. | [API](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| Negociación estable en Python y TypeScript/JS. Wheel de Python probado en Windows. Descubrimiento, transporte, ejecución y deshacer siguen en fase experimental. | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3
