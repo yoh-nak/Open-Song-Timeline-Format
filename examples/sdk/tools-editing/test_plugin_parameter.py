@@ -78,6 +78,25 @@ class LiveReplacementTest(unittest.TestCase):
         self.assertEqual(self.client.read_catalog("backing")["projectRevision"], 2)
         self.assertEqual((self.old.value, self.new.value), (35, 35))
 
+    def test_invalid_catalog_never_replaces_working_device(self):
+        self.new.controls["catalogRevision"] = False
+        self.assertEqual(self.swap(), {"status": "unavailable"})
+        self.assertEqual(self.client.apply_change("lead", self.source)["revision"], 2)
+        self.assertEqual((self.old.value, self.new.value), (25, 35))
+
+    def test_edit_during_candidate_snapshot_cancels_replacement(self):
+        snapshot = self.new.snapshot
+
+        def concurrent_edit():
+            self.assertEqual(self.client.apply_change("lead", self.source)["revision"], 2)
+            return snapshot()
+
+        self.new.snapshot = concurrent_edit
+        self.assertEqual(self.swap(), {"status": "stale"})
+        self.assertEqual((self.old.value, self.new.value), (25, 35))
+        self.assertEqual(self.client.undo_change("lead")["revision"], 3)
+        self.assertEqual(self.old.value, 35)
+
     def test_no_reentry_from_native_write(self):
         def callback():
             self.assertEqual(self.swap(), {"status": "busy"})
