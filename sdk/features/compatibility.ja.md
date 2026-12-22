@@ -19,7 +19,7 @@
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope) | 安定範囲 | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [MusicXML連携](notation.ja.md#xml-status) | 限定対応 | 既存スコアの冒頭テンポと反復に対応。楽譜全体の往復変換は未確認です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv) | プレビュー | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
-| [複小節休符](../multi-rests/FEATURES.tsv) | プレビュー | 対象小節をまとめた表示と編集に対応。スコアや声部の条件を確認してください。 |
+| [複小節休符](../multi-rests/FEATURES.tsv) | プレビュー | 複小節休符の表示・編集。再生位置からの部分解除は1パートの固定演奏順に対応。 |
 | [フレーズ編集](notation.ja.md#delete) | 参照例 | 選択声部を編集するPython例。例のZIP公開とSDKの安定保証は別です。 |
 | [楽譜認識](notation.ja.md#recognition) | 実験段階 | PDF・PNGからスコア候補を生成。実機スキャンやDAW連携は未検証です。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [編曲生成](score.ja.md#arrangement) | 実験段階 | 参照ホストで候補の比較と取り消しを検証。外部AIや実DAWとの接続は未検証です。 |

@@ -39,6 +39,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
+[Mostrar el compás en reproducción](../../../../sdk/multi-rests/README.md#reveal-playhead) · Abra el compás actual de un silencio guardado. Los tramos de dos o más compases siguen agrupados. 0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [Seguir un silencio de varios compases](../../../../sdk/multi-rests/README.md#rest-playhead) · Localice el compás actual dentro de un silencio guardado a partir del tick de reproducción. [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · Versión preliminar pública. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [Localizar notas en reproducción](../../../../sdk/multi-rests/README.md#playhead) · Identifique el compás, el pentagrama y el fragmento de cada nota ligada que suena en una voz. [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)

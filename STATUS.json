@@ -27536,5 +27536,25 @@
     "verification": "Published native-candidate jobs passed on Windows x64, Ubuntu x86_64 and macOS arm64. Windows installed C++ reference executable matched title and versions for current stored, current Deflate and legacy OSTFP. Three existing Windows Rust binary fixtures repeated stored archive retention and refusal, Deflate and baseline reads, and exact Manifest member verification. The current reader runtime sources match the published tag for these paths.",
     "limits": "C++ and Rust source compatibility only. Full project semantics, editing and audio remain separate.",
     "next": "Evaluate companion semantics and state restoration independently with installed hosts."
+  },
+  "multiRestReveal23": {
+    "branch": "develop",
+    "unit": "sdk/multi-rests",
+    "version": "0.23.0-rc.1",
+    "scope": "edit_rests.py stage_reveal_playhead and revealPlayhead for saved D6-113 groups. No SDK export or schema change.",
+    "preflight": {
+      "outputFree": 21339947008,
+      "tempFree": 21339947008,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check_edits.py: second pass, partial reveal and cursor update, full document comparison excluding group spans, undo/redo, CLI",
+      "check.py: OSTF and MusicXML round trips",
+      "check_note_entry.py with SDK 1.1.27"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. One part, fixed visits. All visits share one written edit. No DAW or renderer. No publication.",
+    "verifiedCommit": "f0ce48ce3888962027caf54d9766b92b0223f801",
+    "receipt": "docs/releases/receipts/multi-rests-v0.23.0-rc.1.json",
+    "next": "Await separate approval before publication"
   }
 }

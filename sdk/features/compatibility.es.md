@@ -19,7 +19,7 @@
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope) | Alcance estable | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
 | [Intercambio MusicXML](notation.es.md#xml-status) | Soporte limitado | Tempo inicial y repeticiones en una partitura existente. Sin verificar la ida y vuelta completa. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv) | Vista previa | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
-| [Silencios de varios compases](../multi-rests/FEATURES.tsv) | Vista previa | Visualización y edición limitada de compases agrupados según partitura y voz. |
+| [Silencios de varios compases](../multi-rests/FEATURES.tsv) | Vista previa | Visualización y edición de silencios agrupados. La apertura por tick de reproducción admite visitas fijas en una parte. |
 | [Edición de frases](notation.es.md#delete) | Ejemplo de referencia | Ejemplos Python para una voz. Publicar el ZIP no amplía la garantía del SDK. |
 | [Reconocimiento de partituras](notation.es.md#recognition) | Experimental | Candidatos a partir de PDF y PNG. Sin verificar escáner ni DAW. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [Generación de arreglos](score.es.md#arrangement) | Experimental | Comparación y deshacer en anfitrión de referencia. Sin verificar IA externa ni DAW. |

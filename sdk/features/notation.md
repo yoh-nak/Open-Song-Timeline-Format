@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Compatibility tables](compatibility.md)
 
-[Notation / MusicXML](#xml-status) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead)
+[Notation / MusicXML](#xml-status) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead)
 
 Machine-assisted text.
 
@@ -99,3 +99,12 @@ Locate the current bar within a saved rest group by Performance Tick.
 | Current support | Usage and evidence |
 |---|---|
 | 0.22.0-rc.1 · Public preview. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14) | [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · [inspect_rest_playhead](../multi-rests/README.md#rest-playhead) · [check.py](../multi-rests/check.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.22.0-rc.1.json) |
+
+<a id="reveal-playhead"></a>
+## Reveal the playing measure
+
+Open the playing bar in a saved multi-measure rest. Keep remaining runs of two or more grouped.
+
+| Current support | Usage and evidence |
+|---|---|
+| 0.23.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json) |

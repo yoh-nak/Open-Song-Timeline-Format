@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [兼容性表](compatibility.zh.md)
 
-[乐谱编辑与 MusicXML](#xml-status) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead)
+[乐谱编辑与 MusicXML](#xml-status) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead)
 
 本文使用机器辅助编写。
 
@@ -99,3 +99,12 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | 0.22.0-rc.1 · 公开预览版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · [inspect_rest_playhead](../multi-rests/README.md#rest-playhead) · [check.py](../multi-rests/check.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.22.0-rc.1.json) |
+
+<a id="reveal-playhead"></a>
+## 展开当前演奏的小节
+
+从多小节休止符中展开正在演奏的小节，保留前后连续两个或更多小节的分组。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| 0.23.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json) |

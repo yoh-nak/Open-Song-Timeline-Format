@@ -6,7 +6,7 @@ import json
 import re
 import sys
 
-from multi_rests import CODE, LEGACY, LIMIT, inspect_rests, require, unique
+from multi_rests import CODE, LEGACY, LIMIT, _rest_at_tick, inspect_rests, integer, require, unique
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +114,19 @@ def _checked(source, report):
 def stage_reveal(source: bytes, report: dict, measure_ids: list[str]) -> RestEdit:
     """Expose selected written bars and keep each remaining run of two or more."""
     _, report = _checked(source, report)
+    return _reveal_checked(source, report, measure_ids)
+
+
+def stage_reveal_playhead(source: bytes, report: dict, *, plan_id: str,
+                          performance_tick: int) -> RestEdit:
+    """Expose the written bar under the playhead on every visit to that bar."""
+    doc, checked = _checked(source, report)
+    hit = _rest_at_tick(doc, checked, plan_id, integer(performance_tick))
+    require(hit is not None, "NO_GROUP_AT_PLAYHEAD")
+    return _reveal_checked(source, checked, [hit["measureId"]])
+
+
+def _reveal_checked(source, report, measure_ids):
     require(isinstance(measure_ids, list) and measure_ids and
             all(isinstance(key, str) for key in measure_ids), "INVALID_SELECTION")
     selected = set(measure_ids)
@@ -257,7 +270,13 @@ if __name__ == "__main__":
         request = json.loads(raw, object_pairs_hook=unique)
         require(isinstance(request, dict) and "report" in request, "INVALID_REQUEST")
         source = sys.stdin.buffer.read(LIMIT+1)
-        if "revealTicks" in request:
+        if "revealPlayhead" in request:
+            point = request["revealPlayhead"]
+            require(set(request) == {"report", "revealPlayhead"} and isinstance(point, dict)
+                    and set(point) == {"planId", "performanceTick"}, "INVALID_REQUEST")
+            edit = stage_reveal_playhead(source, request["report"], plan_id=point["planId"],
+                                         performance_tick=point["performanceTick"])
+        elif "revealTicks" in request:
             ticks = request["revealTicks"]
             require(set(request) == {"report", "revealTicks"} and isinstance(ticks, list)
                     and len(ticks) == 2, "INVALID_REQUEST")

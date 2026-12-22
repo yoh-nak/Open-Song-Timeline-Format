@@ -19,7 +19,7 @@
 | [OSTF Lite](../reference/README.zh.md#lite-stable-scope) | 稳定范围 | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [MusicXML 交换](notation.zh.md#xml-status) | 有限支持 | 支持现有乐曲的初始速度和反复，未确认完整乐谱往返。 |
 | [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
-| [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 支持有条件的多小节合并显示与编辑，需检查乐曲及声部限制。 |
+| [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 显示和编辑多小节休止符。按演奏位置展开小节仅支持一个分谱及固定演奏顺序。 |
 | [乐句编辑](notation.zh.md#delete) | 参考示例 | 用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。 |
 | [乐谱识别](notation.zh.md#recognition) | 实验阶段 | 从 PDF、PNG 生成候选乐曲，未验证扫描仪及 DAW。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [编曲生成](score.zh.md#arrangement) | 实验阶段 | 已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。 |

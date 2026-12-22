@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.22.0-rc.1
+# OSTF multi-rests 0.23.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[再生中の小節を開く](#reveal-playhead) · 複小節休符から再生中の小節を開き、前後で2小節以上続く休みをまとめ直します。 0.23.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [複小節休符の再生位置](#rest-playhead) · 演奏順の Tick から、保存済みの複小節休符の何小節目にいるかを取得します。 [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · 公開プレビュー。1パート、固定の演奏順に限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
@@ -54,6 +56,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Reveal the playing measure](#reveal-playhead) · Open the playing bar in a saved multi-measure rest. Keep remaining runs of two or more grouped. 0.23.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [Follow a multi-measure rest](#rest-playhead) · Locate the current bar within a saved rest group by Performance Tick. [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · Public preview. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [Locate sounding notes](#playhead) · Find the measure, staff and current tied fragment for each sounding note in a voice. [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · Public preview. One voice in one part. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -101,6 +105,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Mostrar el compás en reproducción](#reveal-playhead) · Abra el compás actual de un silencio guardado. Los tramos de dos o más compases siguen agrupados. 0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [Seguir un silencio de varios compases](#rest-playhead) · Localice el compás actual dentro de un silencio guardado a partir del tick de reproducción. [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · Versión preliminar pública. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [Localizar notas en reproducción](#playhead) · Identifique el compás, el pentagrama y el fragmento de cada nota ligada que suena en una voz. [0.20.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.20.0-rc.1) · Versión preliminar pública. Una voz de una parte. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14, SDK 1.1.27)
@@ -147,6 +153,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[展开当前演奏的小节](#reveal-playhead) · 从多小节休止符中展开正在演奏的小节，保留前后连续两个或更多小节的分组。 0.23.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [跟踪多小节休止符](#rest-playhead) · 根据演奏 Tick 确定当前位于已保存的多小节休止符中的第几小节。 [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · 公开预览版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
@@ -1141,3 +1149,46 @@ assert locate(16800) is None
 Invalid ticks raise INVALID_INTEGER. An absent or ambiguous plan raises UNKNOWN_PLAN.
 UNSUPPORTED_PLAN, UNSUPPORTED_VISIT and VISIT_OUT_OF_RANGE reject unsupported routing or
 invalid spans, even in later visits. Existing inspect_rests validation applies. See [tests](check.py).
+
+<a id="reveal-playhead"></a>
+## Reveal the playing measure · 0.23.0-rc.1
+
+`edit_rests.stage_reveal_playhead(source: bytes, report: dict, *, plan_id: str, performance_tick: int) -> RestEdit`
+
+Standalone Python 3.11+ example. Use a fresh D6-113 report and an integer Performance Tick
+in a fixed orderedFinite plan. The [rest cursor](#rest-playhead) identifies the written measure.
+The edit opens it on **all visits**. A single remaining bar is displayed normally.
+The source and its playback order stay intact. Use edit.after for the candidate and refresh
+the report before the next edit. Existing Source Tick calls are unchanged. No file migration is required
+for native preview groups.
+
+3小節休みの先頭を開くと、残る2小節はまとまったままです。反復の2回目から開いた小節は1回目にも反映されます。
+Opening the first bar leaves two grouped bars. Opening a repeated bar on its second pass also changes the first pass.
+
+~~~text
+Performance Tick    18240     19680     21120
+Written measure     bar:8     bar:9     bar:10
+Before              [       3 bars          ]
+After               single    [   2 bars    ]
+~~~
+
+~~~python
+from pathlib import Path
+from multi_rests import inspect_rests, inspect_rest_playhead
+from edit_rests import stage_reveal_playhead
+src = Path("preview.ostf").read_bytes()
+report = inspect_rests(src, origin_tick=0)
+edit = stage_reveal_playhead(src, report, plan_id="notation-repeat", performance_tick=18240)
+hit = inspect_rest_playhead(edit.after, origin_tick=0, plan_id="notation-repeat", performance_tick=19680)
+assert (hit["measureNumberInRest"], hit["measureCount"], hit["sourceTick"]) == (1, 2, 12960)
+assert edit.undo(edit.after) == src and edit.redo(src) == edit.after
+~~~
+
+For the JSON CLI, put `"revealPlayhead": {"planId": "notation-repeat", "performanceTick": 18240}`
+beside `"report"` in request.json. Run `python edit_rests.py request.json < preview.ostf > opened.ostf`
+in a shell with binary redirection. A failed request exits with code 2 and produces no score bytes.
+
+NO_GROUP_AT_PLAYHEAD covers ungrouped bars, unsaved candidates and the plan end. Invalid ticks,
+unknown plans and unsupported visits follow the reader errors. STALE_SOURCE and STALE_REPORT
+reject outdated input. PREVIEW_REQUIRED and MIGRATE_LEGACY_FIRST prevent implicit conversions.
+Do not combine revealPlayhead with another action (INVALID_REQUEST). See [tests](check_edits.py).

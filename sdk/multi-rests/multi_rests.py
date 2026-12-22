@@ -226,7 +226,12 @@ def inspect_rest_playhead(source: bytes, *, origin_tick: int, plan_id: str,
     """Resolve a fixed playback tick to a saved multi-measure rest, without expanding it."""
     integer(performance_tick)
     report = inspect_rests(source, origin_tick=origin_tick)
-    plans = [p for p in json.loads(source).get("performancePlans", []) if p.get("id") == plan_id]
+    return _rest_at_tick(json.loads(source), report, plan_id, performance_tick)
+
+
+def _rest_at_tick(doc, report, plan_id, performance_tick):
+    origin_tick = report["measures"][0]["startTick"]
+    plans = [p for p in doc.get("performancePlans", []) if p.get("id") == plan_id]
     require(isinstance(plan_id, str) and plan_id and len(plans) == 1, "UNKNOWN_PLAN")
     plan = plans[0]
     visits = plan.get("visits")
