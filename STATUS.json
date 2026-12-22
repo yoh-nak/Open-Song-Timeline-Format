@@ -1,4 +1,77 @@
 {
+  "scoreMixedDownward": {
+    "branch": "develop",
+    "base": "a11465824",
+    "engine": "staff-grid 0.13",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py",
+      "examples/sdk/score-recognition/check_mixed.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 60 Core matches, 333 blocked checks. F sharp 4 and E5 at 480/720 ticks. Review 0.5 unchanged.",
+    "limits": "CC0 two-bar study at discrete offsets. No physical scanner, DAW or release.",
+    "next": "Check competing flag directions and vertically duplicated rests."
+  },
+  "scoreMixedFlagWidths": {
+    "branch": "develop",
+    "base": "afdc58c8a",
+    "engine": "staff-grid 0.12",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 30 matches and 153 blocked checks including duplicate rests and damaged following hooks. Core attacks 480/720. Review 0.5 unchanged.",
+    "limits": "Study grid and upward flags only. No physical scanner, DAW or release.",
+    "next": "Check vertical rest drift and downward flags."
+  },
+  "scoreMixedEighths": {
+    "branch": "develop",
+    "base": "5f4620e56",
+    "engine": "staff-grid 0.11",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 6 readings, attacks at 480 and 720, 24 damaged inputs blocked. Reversed edits invalidated approval.",
+    "limits": "Study grid and upward flags only. No physical scanner, DAW or release.",
+    "next": "Test more flag shapes and independent rest spacing."
+  },
   "singingVoiceBinding": {
     "branch": "develop",
     "verifiedSource": "1b724bbd9a911197ec3f666ad77903476936325e",

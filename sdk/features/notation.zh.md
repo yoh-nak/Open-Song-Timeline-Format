@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI 验证了 4/4 示例。PDF 与两种模拟扫描的二分及全休止符结果一致，拦截 15 个异常输入。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#long-rests) |
+| Experimental · Windows Python CLI，staff-grid 0.13。PDF 和模拟扫描中验证上行符干 F♯4、下行符干 E5 与三种休止符高度。60 例一致，拦截 333 例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
 
 <a id="delete"></a>
 ## 删除乐句

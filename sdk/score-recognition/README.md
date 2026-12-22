@@ -89,3 +89,13 @@ For one aligned half rest or a full bar of silence in 4/4, pass --long-rests bef
 A choice or correction for a half rest starting at beat 3 is {"kind":"longRest","value":"half","startBeat":3}. Repeat it in both covered cells. A half starts at beat 1 or 3. A whole starts at beat 1 and repeats {"kind":"longRest","value":"whole","startBeat":1} in all four cells. Beat numbers are one-based within the measure. Use the same source box for cells referring to the same glyph. Never infer these choices from empty cells.
 
 The host reviews all covered IDs. A conflicting resolved value yields event.rest-conflict at its beat. Unresolved choices keep their original diagnostics. Invalid start beats, types and shapes are rejected. To split a whole into halves replace all four cells and approve the new review, even if the Core bytes remain identical. Rows still advance one quarter each. Core stores the silent time and track duration. Keep the review to recover the written rest grouping. No new Core fields or package exports.
+
+## Mixed eighths 0.5
+
+Use --mixed-eighths before each replay.py or review.py operation for ostf.score-recognition/0.5. This profile includes 0.4 and adds one mixed beat. Older requests retain their shape. Regenerate the request, observations, corrections and approval when changing profiles.
+
+~~~json
+{"kind":"mixedEighths","notes":[{"kind":"rest"},{"kind":"note","step":"F","octave":4,"accidental":"none"}]}
+~~~
+
+A choice or complete beat correction must contain exactly one note and one rest in written order. The beam mark must not assign a beamed pair to that beat. Both halves share the source box and confidence. The two candidate rows carry sourceId and durationTick 240 at PPQ 480. The sounding Core note keeps the suffix .1 or .2 of its actual slot. Only notes update accidental state. Reversing the order changes the attack by 240 ticks and invalidates the previous review. Keep the report for written rests and spelling. [Example](../../examples/sdk/score-recognition/README.md#mixed-eighths).

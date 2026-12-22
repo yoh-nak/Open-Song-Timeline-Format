@@ -162,6 +162,67 @@ Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
 
 Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads and upward stems. No general duration detection, real scan or DAW was tested.
 
+### Mixed eighths
+
+[Reader](mixed.py) · [CC0 variation generator and test](check_mixed.py) · [Review contract](../../../sdk/score-recognition/README.md#mixed-eighths-05)
+
+![Beat two with the note first above and rest first below. 第2拍の上段は音符が先、下段は休符が先。](mixed.png)
+
+Run in this folder with the dependencies above. The example generates two PDFs in memory and renders each as a simulated PNG scan and an image-only PDF. The CLI example reads the second variation.
+
+~~~sh
+python -B check_mixed.py
+python -B -c "from check_mixed import page, Path; Path('rest-first.pdf').write_bytes(page(True))"
+python replay.py --mixed-eighths electronic-pdf rest-first.pdf > mixed.json
+python ../../../sdk/score-recognition/review.py --mixed-eighths inspect rest-first.pdf electronic-pdf 2 mixed.json
+~~~
+
+| Beat 2 / 第2拍 | Core ID | MIDI | Sounding ticks / 発音区間 |
+|---|---|---:|---|
+| Note then rest / 音符が先 | m1b2.1 | 66 | [480, 720) |
+| Rest then note / 休符が先 | m1b2.2 | 66 | [720, 960) |
+
+**日本語**　8分音符の旗と8分休符の丸い部分・斜線を照合します。休符が先なら、先行するシャープを保ったままファの発音が半拍遅れます。順番を訂正した場合は再承認が必要です。
+
+**English** · The note flag and both strokes of the rest must agree. The rest delays the F sharp by half a beat when placed first. Changing the order requires a new approval.
+
+**Español** · Se comprueban el corchete y el silencio de corchea. Si el silencio va primero, el fa sostenido empieza medio pulso después. Cambiar el orden exige una nueva aprobación.
+
+**简体中文** · 核对八分音符的符尾和八分休止符的形状。休止符在前时，升 F 晚半拍发声。调换顺序后须重新确认。
+
+Staff-grid 0.13 · Windows Python CLI · electronic PDF, simulated scan PDF and PNG. Run `python check_mixed.py` to regenerate the CC0 variants in memory. The figure above shows the unchanged beat order and Core timing. The two halves still share a box. The original upward F♯4 cases below are supplemented by the E5 and shifted-rest checks that follow. No physical scanner or DAW.
+
+| Rest shift in staff spaces | Horizontal flag scale | Core matches | Blocked checks |
+| --- | --- | ---: | ---: |
+| 0 | 1 | 6 | 30 |
+| −0.5 or +0.5 | 0.8 or 1.2 | 24 | 120 |
+| +0.5, rest first, next quarter rest damaged | 1.2 | 0 | 3 |
+
+**日本語**　休符の位置と符尾の幅を変えても発音位置は同じです。休符の重複や記号の欠損は保留します。幅広い符尾の直後でも、次の四分休符の下端が欠けていれば第3拍を要確認とします。
+
+**English** · Missing flag, dot, slash, entire rest or duplicate rests block the beat. A verified wide flag can touch the next search window. Recheck only a centered quarter rest with its hook intact and no competing head.
+
+**Español** · Desplazar el silencio o variar el ancho del corchete conserva el inicio. Los símbolos incompletos o duplicados requieren revisión. Si falta el gancho del silencio siguiente se señala el tercer pulso.
+
+**简体中文** · 移动休止符或改变符尾宽度不会改变起音。标记缺失或休止符重复时须复核。若下一拍四分休止符缺少弯钩，则标记第三拍。
+
+#### Mixed eighths with downward stems
+
+![第2拍の上寄りの八分休符と下向き符幹のE5 / Raised eighth rest before E5 with a downward stem on beat two](mixed-down.png)
+
+**日本語**　図の第2拍は休符が先で、E5は720〜960 tickです。休符を五線間隔の半分だけ上下に移しても発音位置は変わりません。符幹や符尾の欠落は位置付きで保留します。対象は付属の2小節です。
+
+**English** · Render `page(True, down=True, dy=5)` from `check_mixed.py` at 1280 pixels with Poppler to reproduce this figure. E5 sounds at ticks [720, 960) after the raised rest. The new checks use nominal flag width and horizontal spacing. They add 30 matches and 180 blocked cases, including missing stems. The combined run covers 60 matches and 333 blocks.
+
+**Español** · El silencio elevado precede a mi5 con plica hacia abajo. El inicio sigue en 720 ticks al desplazar el silencio medio espacio hacia arriba o abajo. Si falta la plica o el corchete se pide revisión.
+
+**简体中文** · 图中上移的八分休止符之后是符干向下的 E5。休止符上下移动半个线间距，起音仍在第 720 tick。缺少符干或符尾时返回位置供复核。
+
+| Note and stem | Rest shift in staff spaces | Core matches | Blocked checks |
+| --- | --- | ---: | ---: |
+| E5 ↓ | −0.5, 0, +0.5 | 18 | 108 |
+| F♯4 ↑ | −0.5, +0.5 | 12 | 72 |
+
 ### Long rests
 
 [Original CC0 variation](long-rests.pdf) · [Reader](long_rests.py) · [Checks and fixture generator](check_long_rests.py) · [Review 0.4](../../../sdk/score-recognition/README.md#long-rests-04)
