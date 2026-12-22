@@ -195,10 +195,10 @@
 |---|---|---|
 | [Tools 协商（TypeScript / JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation) |
-| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | 已在 Windows 参考宿主验证 VST3/CLAP 替换。原有权限、提案和撤销均不能用于新实例。 |
+| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | Windows 参考宿主已验证 VST3/CLAP 在线替换和 OSTFP 重启。原有权限、提案和撤销不转移。 |
 | [Tools 编辑审批](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **宿主负责** | 协商后由宿主审核并授权编辑。 |
-| [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **实验阶段** | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 Windows 已验证替换。 [VST3](../../examples/sdk/tools-editing/README.md#live-replacement) |
-| [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 Windows 已验证替换。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **实验阶段** | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 Windows 已验证保存后的替换。 [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) |
+| [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 Windows 已验证保存后的替换。 [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) |
 | [AUv3 宿主](compatibility.zh.md#hosts)<a id="scope-au"></a> | **实验阶段** | macOS 参考宿主已验证 AUv3 与 CLAP 共用。 |
 | [AUv2 宿主](compatibility.zh.md#hosts)<a id="scope-auv2"></a> | **未验证** | 尚无 AUv2 加载或恢复记录，AUv3 的结果不适用于 AUv2。 |
 | [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **范围之外** | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |

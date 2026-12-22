@@ -215,6 +215,10 @@ class ReferenceParameterHost:
             catalog = self._typed_catalog(scope[0])
             return catalog if self._typed_scope(caller_scope) is scope else None
 
+    def _validate_backend_catalog(self):
+        catalog = self._typed_catalog(lambda *_: True)
+        parse_draft_tool_parameter_catalog(json.dumps(catalog, allow_nan=False).encode())
+
     def _typed_catalog(self, allows):
         snapshot = self._catalog(allows)
         parameters = []
@@ -511,8 +515,7 @@ class ReferencePluginSession:
                         or getattr(replacement, "requires_reopen", False)):
                     return {"status": "unavailable"}
                 candidate = self._build_instance(instance_id, replacement)
-                catalog = candidate[1]._typed_catalog(lambda *_: True)
-                parse_draft_tool_parameter_catalog(json.dumps(catalog, allow_nan=False).encode())
+                candidate[1]._validate_backend_catalog()
             except (OSError, RuntimeError, ValueError, KeyError, AttributeError, TypeError):
                 return {"status": "unavailable"}
 
