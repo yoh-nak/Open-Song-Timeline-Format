@@ -1,4 +1,13 @@
 {
+  "portableDspDensePackets": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "dd55cee82179f2e08ffc72954bd467ee8eb883d7",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Three CTests and four Python trace tests. Offline 44.1/48 kHz. Muted WASAPI MMCSS Audio 48 kHz for 30 s, 3000 packets of 480 frames, 810000 wet events, all stereo samples matched. Peak DSP 232 us, max service gap 10956.7 us, minimum estimated queue margin 19765.5 us. No observed overruns or empty queues. Clang -O2 static audit 9 definitions, 3 negative controls. Four-language catalog checks and 3 tests passed.",
+    "limits": "Reference host only. Fixed feedback, planar stereo. Shared engine minimum and default both 480 frames. No native 64-frame device trial. Static call audit does not instrument the loaded DLL. No real DAW, audible output, drain or hard deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then exercise transport discontinuities and restart with dense automation on the device."
+  },
   "portableDspShortPackets": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "eb1da01754eee2eeed59f9a497cffd1cea7493f0",
