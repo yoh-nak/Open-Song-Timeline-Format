@@ -5,7 +5,7 @@
   "file": "instrument-dsp-0.28.0-rc.1-0650a2b472f1.zip",
   "sha256": "e01cff458e3d69acae312c79e65adc092c6904a4df426a87f2d4968d7e8baa15",
   "byteLength": 140396,
-  "status": "verified-awaiting-approval",
+  "status": "published-verified",
   "channel": "preview",
   "freeBytesBeforeStage": 15936057344,
   "estimatedStagingBytes": 409010,
@@ -20,5 +20,69 @@
   "wavSha256": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3",
   "cleanNormalTiming": "4096 calls each. Width, median/p99/max elapsed us, late count: 64 30.7/264.1/9747.4 13, 128 61.4/872.4/12471.7 27, 480 232.2/6774/48787.8 16.",
   "sourceTiming": "sdk/instrument-dsp/plugin/README.md",
-  "limits": "Elapsed includes scheduling. No deadline claim, device, DAW or GM/GM2 set. No plug-in format wrapper. No publication."
+  "limits": "Elapsed includes scheduling. No deadline claim, device, DAW or GM/GM2 set. No plug-in format wrapper.",
+  "tag": "instrument-dsp-v0.28.0-rc.1",
+  "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.1",
+  "download": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.1/instrument-dsp-0.28.0-rc.1-0650a2b472f1.zip",
+  "releaseId": 492315242,
+  "approvalEvidenceCommit": "3e5eef4613e871ab9f51c1580851ddbdbd04d825",
+  "publicVerification": {
+    "date": "2026-12-22",
+    "archive": "Downloaded without credentials. 140396 bytes, approved SHA-256, 61 entries, all 60 member hashes and source commit matched.",
+    "commands": [
+      "Invoke-WebRequest -Uri <download> -OutFile <file>",
+      "In an empty VS 2022 x64 build directory, set SRC to the extracted plugin folder",
+      "call \"%SRC%/build.cmd\"",
+      "host.exe --mmcss",
+      "python -X utf8 -B \"%SRC%/listen.py\""
+    ],
+    "audio": "10 exact partitions in both C11 runs. Python 3.12.14 ctypes, 576000 stereo frames, WAV SHA-256 matched wavSha256.",
+    "timing": "48 kHz, 32 voices, 4096 calls per row. Values are frames, median/p99/max elapsed microseconds, late count. No device or DAW.",
+    "normal": [
+      [
+        64,
+        30.7,
+        171.5,
+        6814.6,
+        13
+      ],
+      [
+        128,
+        60.7,
+        589.5,
+        8532.9,
+        22
+      ],
+      [
+        480,
+        231,
+        3516.1,
+        18917.9,
+        3
+      ]
+    ],
+    "mmcssAudio": [
+      [
+        64,
+        30.3,
+        43.8,
+        58.4,
+        0
+      ],
+      [
+        128,
+        60.9,
+        88.3,
+        1422.5,
+        0
+      ],
+      [
+        480,
+        231.1,
+        392.6,
+        2321.4,
+        0
+      ]
+    ]
+  }
 }

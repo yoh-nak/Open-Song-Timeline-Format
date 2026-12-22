@@ -1,5 +1,7 @@
 {
   "pluginSynth": {
+    "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.1",
+    "publicCheck": "ZIP and WAV verified. Normal 38/12288 late, MMCSS Audio 0/12288. No DAW test.",
     "branch": "codex/keys-c-abi",
     "base": "5a0cb9f0c",
     "unit": "sdk/instrument-dsp/plugin 0.28.0-rc.1, separate C11 DLL preview",
