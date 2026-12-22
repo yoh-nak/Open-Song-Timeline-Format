@@ -6,6 +6,8 @@
 <a id="ja"></a>
 ## 日本語
 
+[Python](../../../sdk/python/README.md#tools-negotiation) · 試聴を提示するには、開始、停止、トラック音源への出力がすべて必要です。停止機能がなければ `None` が返ります。機能名が1つでも `{"stop"}` のように集合で渡します。
+
 [TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · 選択範囲の試聴には開始・停止・音源出力の3機能が必要です。停止がなければ試聴を提示しません。合意しても編集は実行されません。
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · 同じ音源と出力を開いたまま3区間を連続試聴し、独立再生と左右PCMが一致しました。最大8区間、合計10秒までを事前に指定します。
@@ -25,6 +27,8 @@
 <a id="en"></a>
 ## English
 
+[Python](../../../sdk/python/README.md#tools-negotiation) · Audition requires start, stop and track output. Missing stop yields `None`. Pass even a single feature as a collection such as `{"stop"}`.
+
 [TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · The sample offers audition only with start, stop and track output. Removing stop hides audition. Agreement does not apply an edit.
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · Three scheduled ranges on one instrument and one open output matched independent stereo renders. Queue up to eight ranges totalling ten seconds.
@@ -39,6 +43,8 @@ Audition requires separate start, stop and selected-track instrument output capa
 
 <a id="es"></a>
 ## Español
+
+[Python](../../../sdk/python/README.md#tools-negotiation) · La escucha requiere inicio, parada y salida de pista. Si falta la parada, se devuelve `None`. Pase incluso una sola función como colección, por ejemplo `{"stop"}`.
 
 [TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · La escucha requiere inicio, parada y salida de pista. Si falta la parada, no se ofrece la escucha. El acuerdo no aplica cambios.
 
@@ -55,6 +61,8 @@ La escucha exige inicio, parada y salida al instrumento de la pista seleccionada
 <a id="zh"></a>
 ## 简体中文
 
+[Python](../../../sdk/python/README.md#tools-negotiation) · 试听需要开始、停止和轨道输出。缺少停止能力时返回 `None`。即使只有一个能力，也请传入 `{"stop"}` 这样的集合。
+
 [TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · 试听需要开始、停止和轨道输出。缺少停止能力时不提供试听。协商成功不会执行编辑。
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · 保持同一音源和输出开启，连续试听三个区间，双声道 PCM 与独立渲染一致。可预设最多八个区间，总长不超过十秒。
@@ -70,6 +78,20 @@ VST3 宿主需要在扫描路径中找到兼容的插件包，加载模块，枚
 [自動停止の試聴 · Audible stop demo · Parada automática · 自动停止](../../../docs/MAC_PLUGINS.md#live-stop) · `--play-stop`
 
 [停止後の再試聴 · Replay after stop · Reanudar la escucha · 停止后再次试听](../../../docs/MAC_PLUGINS.md#replay) · `test_replay_generic`, `test_replay_default`
+
+<a id="python-negotiation"></a>
+## Python · Stable negotiation
+
+[Wheel consumer](negotiation.py) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50974372098) · [Python API](../../../sdk/python/README.md#tools-negotiation)
+
+The [same selection table](#negotiation) applies to Python with `None` for no agreement. The isolated consumer checks both imports, keyword arguments and 2,048 combinations. It clears the returned operation list and negotiates again to check independence. This example uses decoded declarations. Host execution and edit approval require separate checks.
+
+```sh
+python tools/check_python_tool_negotiation.py
+python tools/check_python_tool_negotiation.py --baseline ostf_sdk_development-1.1.27-py3-none-any.whl
+```
+
+The first command builds a wheel from the checkout. The optional second command checks the supplied wheel against the published receipt before installation. Each uses a new temporary virtual environment.
 
 <a id="negotiation"></a>
 ## TypeScript · Stable negotiation

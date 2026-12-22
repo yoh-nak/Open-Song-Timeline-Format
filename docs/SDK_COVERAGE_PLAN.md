@@ -560,6 +560,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 <!-- measured-log:begin -->
 
+[Stable Python Tools negotiation](../sdk/python/README.md#tools-negotiation) · The [isolated wheel consumer](../examples/sdk/tool-session/README.md#python-negotiation) passed 2,048 cases on Windows and Ubuntu. The published 1.1.27 wheel also passed on Windows. Both imports return independent results. Host execution remains separate.
+
 [Stable TypeScript and JavaScript Tools negotiation](../sdk/typescript/README.md#tools-negotiation) · The [strict packed consumer](../examples/sdk/tool-session/README.md#negotiation) passed 2,048 cases each on Windows and Ubuntu. The published 1.1.27 baseline also passed on Windows. Discovery and DAW execution remain separate.
 
 [Tools audition and take adoption](../examples/sdk/tool-session/README.md#en) · Optional revision 1 examples use existing SDK 1.1.27 negotiation and Core reads. Memory and SQLite verified the same saved Comp switch and exact Undo. The new MIDI diagram illustrates playback eligibility. Native VST3 and actual DAW audio remain open.

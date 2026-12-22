@@ -153,7 +153,7 @@
 | 功能 | 成熟度 | 适用范围与限制 |
 |---|---|---|
 | [Tools · TypeScript / JavaScript](../typescript/FEATURES.tsv) | 稳定范围 | TypeScript/JS 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。宿主执行另行约定。 [API](../typescript/README.md#tools-negotiation) |
-| [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv) | 有限支持 | negotiate_draft_tool 属于有限支持的扩展，不适用 TypeScript 保证。 |
+| [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv) | 稳定范围 | 保证最高共同版本、按目标和必需能力筛选、返回顺序及协商失败时的 None。不包含授权和执行。 [API](../python/README.md#tools-negotiation) |
 | [VST3 宿主](hosts.zh.md#mac-playback) | 实验阶段 | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 |
 | [CLAP 宿主](compatibility.zh.md#hosts) | 实验阶段 | Windows 和 macOS 参考宿主验证了状态恢复及与 VST3 共用。 |
 | [AUv3 宿主](compatibility.zh.md#hosts) | 实验阶段 | macOS 参考宿主已验证与 CLAP 共用，AUv2 暂无验证记录。 |

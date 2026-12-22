@@ -487,6 +487,22 @@ class ToolNegotiationTest(unittest.TestCase):
             write_draft_core_scale_additions(written.output.copy_bytes(), identity, 100000, 480, 960, source)
         self.assertEqual(error.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
 
+    def test_negotiation_never_grants_substrings_or_malformed_requirements(self):
+        from ostf_sdk.tools import encode_draft_tool_proposal_request
+        row = {"operation": "listen", "target": "track", "requiredHostFeatures": ["stop"]}
+        host = {"revisions": [1], "operations": [dict(row, requiredHostFeatures=[])]}
+        tool = {"revisions": [1], "operations": [row]}
+        for features in ("nonstop", "stop", b"stop", ["nonstop"]):
+            self.assertIsNone(negotiate_draft_tool(host, tool, "track", features))
+            with self.assertRaises(SdkError) as error:
+                encode_draft_tool_proposal_request(host, tool, "track", features, "listen", b"{}")
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+        for bad in ("stop", "", b"", None, [""], [None], {}):
+            invalid = dict(tool, operations=[dict(row, requiredHostFeatures=bad)])
+            self.assertIsNone(negotiate_draft_tool(host, invalid, "track", ["", *"stop", "stop"]))
+        self.assertIsNone(negotiate_draft_tool(host, dict(tool, revisions=[True]), "track", ["stop"]))
+        self.assertIsNone(negotiate_draft_tool(dict(host, revisions=[True]), tool, "track", ["stop"]))
+
     def test_shared_vectors(self):
         path = Path(__file__).resolve().parents[2] / "fixtures" / "tool-negotiation-cases.json"
         fixture = json.loads(path.read_text(encoding="utf-8"))

@@ -99,8 +99,28 @@
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
       "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
-      "toolsAndPlugins": "Except for typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
+      "toolsAndPlugins": "Except for pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
+  },
+  "pythonToolNegotiation": {
+    "status": "stable-scope",
+    "language": "Python",
+    "entryPoints": [
+      "ostf_sdk",
+      "ostf_sdk.tools"
+    ],
+    "function": "negotiate_draft_tool",
+    "inputs": "Decoded ToolCapabilities, exact nonempty target, collection of available feature names. All operations apply to all advertised revisions.",
+    "guarantees": [
+      "Highest common positive safe integer revision, excluding booleans",
+      "Matching host operation and target, all tool row requirements met",
+      "Unique operation IDs in first eligible tool declaration order",
+      "Fresh dict and list on success, None on no agreement"
+    ],
+    "compatibility": "Maintain both import paths, keyword signature, result types and selection semantics for SDK 1.x. Separate from the original SDK 1.0 nine operations.",
+    "excludes": "Discovery, proposal payloads, authorization, execution, Undo and DAW compatibility.",
+    "consumer": "examples/sdk/tool-session/negotiation.py",
+    "check": "tools/check_python_tool_negotiation.py"
   },
   "typescriptToolNegotiation": {
     "status": "stable-scope",

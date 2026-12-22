@@ -153,7 +153,7 @@
 | 機能 | 成熟度 | 適用範囲と制限 |
 |---|---|---|
 | [Tools · TypeScript / JavaScript](../typescript/FEATURES.tsv) | 安定範囲 | TypeScript・JavaScriptで共通の最高版、対象・必須機能による操作の絞り込み、返却順と不成立時のnullを保証。ホストでの実行は別契約です。 [API](../typescript/README.md#tools-negotiation) |
-| [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv) | 限定対応 | negotiate_draft_tool は限定対応の拡張です。TypeScriptの互換保証は適用されません。 |
+| [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv) | 安定範囲 | 共通の最高版、対象と必須機能による操作の絞り込み、返却順、不成立時のNoneを保証。実行や編集の承認は対象外です。 [API](../python/README.md#tools-negotiation) |
 | [VST3ホスト](hosts.ja.md#mac-playback) | 実験段階 | Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 |
 | [CLAPホスト](compatibility.ja.md#hosts) | 実験段階 | Windows・macOSの参照ホストで状態復元とVST3との併用を確認。 |
 | [AUv3ホスト](compatibility.ja.md#hosts) | 実験段階 | macOSの参照ホストでCLAPとの併用を確認。AUv2の検証記録はありません。 |

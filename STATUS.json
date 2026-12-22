@@ -1354,6 +1354,15 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "pythonToolNegotiation": {
+    "branch": "develop",
+    "verifiedCommit": "8ab2ebeaed17a388461b2ec77c9085bea868feb0",
+    "scope": "Python SDK 1.x negotiate_draft_tool at ostf_sdk and ostf_sdk.tools. sdk/python/src/ostf_sdk/_tool_negotiation.py and sdk/SCOPE.json (pythonToolNegotiation). No signature change.",
+    "evidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50974372098",
+    "verified": "CPython 3.12 wheel consumer on Windows 2022 and Ubuntu 24.04, 2048 combinations each. Windows 3.12.14 also passed 13 regression tests, the README sample and a receipt-checked published SDK 1.1.27 wheel replay. Four catalog tests passed. Verified host and maturity pages in four languages. Unrelated score and pitch pages differ from generator output.",
+    "limits": "macOS queued at recording. Decoded capability negotiation only. No DAW, discovery or proposal transport certification. No published asset changed.",
+    "next": "Run python tools/check_python_tool_negotiation.py for the next wheel candidate."
+  },
   "typescriptToolNegotiation": {
     "branch": "develop",
     "verifiedCommit": "ca6dd186309ebd3df84c915f952a2712ff71dff0",

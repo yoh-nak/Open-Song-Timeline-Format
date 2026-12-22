@@ -153,7 +153,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | Feature | Maturity | Scope and limits |
 |---|---|---|
 | [Tools · TypeScript / JavaScript](../typescript/FEATURES.tsv) | Stable scope | TypeScript/JS · Highest shared revision, eligible operations in tool order or null. Host execution remains separate. [API](../typescript/README.md#tools-negotiation) |
-| [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv) | Limited support | Python exposes negotiate_draft_tool as a scoped extension. The TypeScript guarantee is language-specific. |
+| [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv) | Stable scope | Highest shared revision, eligible operations in tool order or None. No execution or authorization. [API](../python/README.md#tools-negotiation) |
 | [VST3 host](hosts.md#mac-playback) | Experimental | Windows and macOS reference hosts tested two instances of the same product. |
 | [CLAP host](compatibility.md#hosts) | Experimental | Windows and macOS reference hosts test state recall and use alongside VST3. |
 | [AUv3 host](compatibility.md#hosts) | Experimental | macOS reference host with CLAP. AUv2 has no recorded verification. |
