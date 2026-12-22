@@ -1,4 +1,31 @@
 {
+  "networkCollaborationRoadmap": {
+    "date": "2026-12-22",
+    "branch": "develop",
+    "status": "Development direction only. No format, public API, maturity or distribution change.",
+    "verifiedSource": "7cb00801a117c3363b9eb5e51e506ac2b2341418",
+    "sdk": "TypeScript and Python 1.1.27, source checkout",
+    "evidence": [
+      "spec/6.0/CONFORMANCE_AND_VERSIONING.md (Distributed Session host boundary)",
+      "sdk/API_REFERENCE.md (SDK Contract coverage and baseline session history)",
+      "tools/check_installed_session_checkpoint.mjs",
+      "examples/sdk/workshop/exchange-pair.py"
+    ],
+    "verified": "Windows local regression only. With PYTHONPATH=sdk/python/src, python -m unittest discover -s sdk/python/tests -p test_bytes.py -k checkpoint -k session -k blob -k efficient passed 6 tests. In sdk/typescript, npm run build and Node.js 24.19.0 node --test --test-name-pattern='checkpoint|fixed 0.7|blob|Efficient Exchange' tests/bytes.test.mjs passed 6 tests. Covers proposal authoring, checkpoint integrity, SQLite receipts and blob ranges/assembly. Installed cross-language scripts were reviewed, not rerun.",
+    "decision": "Start with asynchronous take review under a single project authority. Reuse Efficient Exchange 1.0.0 with closed 5.4 snapshots. Keep networking, authentication, authorization and durable atomic project writes in a reference host outside SDK Core. Use bounded HTTP request/reply on loopback first. Avoid a persistent connection requirement for recovery.",
+    "firstScenario": "Two contributors propose different bass takes from S0. The host checks permissions and the pinned inventory, fetches only missing bytes and atomically stores S1, Undo data and a receipt. Drop the reply after commit. Restart, reauthenticate, query by transaction identity and recover the same receipt. A retry must not create a second edit. A competing S0 commit must leave S1 intact and allow the author to compare again.",
+    "acceptance": [
+      "Run independent Python and Node.js processes with both sender roles. Compare project bytes, receipt, revision, Undo count and untouched assets before and after restart.",
+      "Reject revoked access, mismatched project or participant, changed content under the same identity, stale replies and incomplete or corrupt ranges. Never infer success from timeout or absence. Bound requests, bytes and retries.",
+      "Repeat on two machines over authenticated HTTPS with delay, loss, duplication and reordering. Record transport, latency and recovery separately from local evidence."
+    ],
+    "later": [
+      "Add resumable notifications with a snapshot fallback. Keep Distributed Session 0.7 lifecycle history separate from the project revision and storage revision. Establish an independent 0.8 event application matrix for Core 6.0.0 before claiming parity.",
+      "Measure clock uncertainty, drift and Visit alignment before synchronized playback. Evaluate live audio latency and jitter separately. Automatic musical merges and low-latency ensemble playing are outside the first scope."
+    ],
+    "notRun": "No network, authentication, two-device playback or external DAW test in this review.",
+    "next": "Inspect git grep -n EfficientCommitHost -- sdk/typescript/tests sdk/python/tests and build a two-client loopback reference under examples/sdk using the existing transaction fixtures. Start with a lost commit reply and a read-only receipt lookup."
+  },
   "singingNativeStems": {
     "branch": "develop",
     "verifiedSource": "a055168aa86d0da7605b7e11eeb533c26b60e7a8",
