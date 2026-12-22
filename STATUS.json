@@ -1,4 +1,13 @@
 {
+  "interleavedCompressor": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "2be29522feaa800ad7a1b796da1997601dab7d85",
+    "source": "examples/sdk/effects-host/duck_insert.c",
+    "contract": "examples/sdk/effects-host/DUCK.md",
+    "verified": "Windows x64 LLVM-MinGW 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. C-only tests 2/2 and host tests 3/3. Layout transitions matched planar at 44.1/48 kHz for self/mono/stereo keys. Source audit 21 definitions, 3 negatives. Muted WASAPI MMCSS Audio 48 kHz mono key 30 s, 810000 curve events, exact PCM, peak 335 us, no observed misses. Effects catalog rows and duck links verified in four languages.",
+    "limits": "Embedding example only, no DAW certification. Extra 16 bytes per maximum frame. Full catalog check blocked by existing musicxml-roundtrip scope lengths.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/duck-lr.csv"
+  },
   "pitchRelativeSpan": {
     "branch": "develop",
     "verifiedSource": "a9ae98516576bc211f598084e002dd4aea104426",
