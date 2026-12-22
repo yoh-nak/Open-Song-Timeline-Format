@@ -31,13 +31,8 @@
       <attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>
       <note><rest/><duration>1</duration><type>quarter</type></note>
       <note>
-        <pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><tie type="start"/><type>quarter</type>
-        <notations><tied type="start"/></notations>
+        <pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><type>half</type>
         <lyric><syllabic>single</syllabic><text xml:lang="ja">光 &amp; 風</text></lyric>
-      </note>
-      <note>
-        <pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><tie type="stop"/><type>quarter</type>
-        <notations><tied type="stop"/></notations>
       </note>
     </measure>
   </part>
