@@ -1283,6 +1283,15 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "typescriptToolNegotiation": {
+    "branch": "develop",
+    "verifiedCommit": "ca6dd186309ebd3df84c915f952a2712ff71dff0",
+    "scope": "SDK 1.x TypeScript/JS negotiateDraftTool at root and /tools. sdk/typescript/src/tool-negotiation.ts, sdk/SCOPE.json#typescriptToolNegotiation. Existing Draft spelling and signature retained.",
+    "evidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50958763943",
+    "verified": "Node 22.13.1 on Windows 2022 and Ubuntu 24.04. Strict external npm consumer passed 2048 combinations per platform. Windows Node 24.19.0 build, 15 negotiation file tests and 2048-case replay of the receipt-checked 1.1.27 tarball. Three catalog tests passed. Unrelated index, score and pitch pages regenerated only in an isolated check.",
+    "limits": "macOS job queued at recording. Decoded capabilities only. No DAW or transport certification. No change to the Tools draft, Python guarantee or published assets.",
+    "next": "Run python tools/check_tool_negotiation.py after npm run build --prefix sdk/typescript for each candidate."
+  },
   "macCoreAudioChain": {
     "branch": "develop",
     "verifiedCommit": "bca83b8f04942c9935192f044e71eab0652fbd6a",

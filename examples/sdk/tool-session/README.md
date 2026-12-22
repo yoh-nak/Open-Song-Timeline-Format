@@ -6,6 +6,8 @@
 <a id="ja"></a>
 ## 日本語
 
+[TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · 選択範囲の試聴には開始・停止・音源出力の3機能が必要です。停止がなければ試聴を提示しません。合意しても編集は実行されません。
+
 [Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · 同じ音源と出力を開いたまま3区間を連続試聴し、独立再生と左右PCMが一致しました。最大8区間、合計10秒までを事前に指定します。
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3の可変テンポ試聴とオフライン途中停止を44.1・48・96 kHzで確認。既定出力は48 kHzで消音前の左右PCMが一致。48 kHzの消音出力で、停止指示と切断の両方で余韻の後に無音になり、次の音が鳴らないことを確認。 停止後に同じVST3音源で別の範囲を試聴し、新規音源の左右PCMと完全一致。 実DAWとスピーカーは未検証。
@@ -23,6 +25,8 @@
 <a id="en"></a>
 ## English
 
+[TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · The sample offers audition only with start, stop and track output. Removing stop hides audition. Agreement does not apply an edit.
+
 [Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · Three scheduled ranges on one instrument and one open output matched independent stereo renders. Queue up to eight ranges totalling ten seconds.
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. Stop and disconnect released the voice and cancelled the next note on the muted 48 kHz output. After stopping, the same VST3 processor played a different selection with identical stereo PCM to a fresh instance. External DAWs and speakers remain untested.
@@ -35,6 +39,8 @@ Audition requires separate start, stop and selected-track instrument output capa
 
 <a id="es"></a>
 ## Español
+
+[TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · La escucha requiere inicio, parada y salida de pista. Si falta la parada, no se ofrece la escucha. El acuerdo no aplica cambios.
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · Tres intervalos con el mismo instrumento y la misma salida abierta coincidieron con reproducciones estéreo independientes. Se programan hasta ocho intervalos con un máximo total de diez segundos.
 
@@ -49,6 +55,8 @@ La escucha exige inicio, parada y salida al instrumento de la pista seleccionada
 <a id="zh"></a>
 ## 简体中文
 
+[TypeScript / JavaScript](../../../sdk/typescript/README.md#tools-negotiation) · 试听需要开始、停止和轨道输出。缺少停止能力时不提供试听。协商成功不会执行编辑。
+
 [Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · 保持同一音源和输出开启，连续试听三个区间，双声道 PCM 与独立渲染一致。可预设最多八个区间，总长不超过十秒。
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。在 48 kHz 静音输出下，停止和断开连接均保留了尾音，并取消了下一个音符。 停止后用同一 VST3 音源试听另一区间，双声道 PCM 与新实例完全一致。 尚未验证外部 DAW 和扬声器。
@@ -62,6 +70,26 @@ VST3 宿主需要在扫描路径中找到兼容的插件包，加载模块，枚
 [自動停止の試聴 · Audible stop demo · Parada automática · 自动停止](../../../docs/MAC_PLUGINS.md#live-stop) · `--play-stop`
 
 [停止後の再試聴 · Replay after stop · Reanudar la escucha · 停止后再次试听](../../../docs/MAC_PLUGINS.md#replay) · `test_replay_generic`, `test_replay_default`
+
+<a id="negotiation"></a>
+## TypeScript · Stable negotiation
+
+[Strict consumer](negotiation.mts) · [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50958763943) · [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json)
+
+| Host at the selected range | Tool offers | Agreement |
+| --- | --- | --- |
+| 1, 2 · start, stop, track-output | 2, 3 · listen | 2 · listen |
+| 1, 2 · start, track-output | 2, 3 · listen | null |
+| 1 · start, stop, track-output | 2, 3 · listen | null |
+
+The example names are fixture IDs. The matrix covers 8 host revision sets × 8 tool revision sets × 32 combinations of five features. Run from the checkout with Node 22 or later, npm and Python 3. Both SDK paths are imported from a temporary installation. The optional last command verifies the baseline hash before installation.
+
+```sh
+npm ci --prefix sdk/typescript --ignore-scripts
+npm run build --prefix sdk/typescript
+python tools/check_tool_negotiation.py
+python tools/check_tool_negotiation.py --baseline ostf-sdk-development-1.1.27.tgz
+```
 
 ## Optional draft contract · revision 1
 

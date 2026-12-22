@@ -555,6 +555,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 <!-- measured-log:begin -->
 
+[Stable TypeScript and JavaScript Tools negotiation](../sdk/typescript/README.md#tools-negotiation) · The [strict packed consumer](../examples/sdk/tool-session/README.md#negotiation) passed 2,048 cases each on Windows and Ubuntu. The published 1.1.27 baseline also passed on Windows. Discovery and DAW execution remain separate.
+
 [Tools audition and take adoption](../examples/sdk/tool-session/README.md#en) · Optional revision 1 examples use existing SDK 1.1.27 negotiation and Core reads. Memory and SQLite verified the same saved Comp switch and exact Undo. The new MIDI diagram illustrates playback eligibility. Native VST3 and actual DAW audio remain open.
 
 [Reveal the playing measure](../sdk/multi-rests/README.md#reveal-playhead) · Open the playing bar in a saved multi-measure rest. Keep remaining runs of two or more grouped. 0.23.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)

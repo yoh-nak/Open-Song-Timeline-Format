@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| TypeScript・JavaScriptの機能交渉は安定範囲。Windowsでnpmパッケージを検証。発見、提案の転送、ホストでの実行とUndoは実験段階です。 | [API](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| TypeScript・JavaScriptの機能交渉は安定範囲。Windows・Ubuntuでnpmパッケージを検証。発見、提案の転送、ホストでの実行とUndoは実験段階です。 | [API](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3
