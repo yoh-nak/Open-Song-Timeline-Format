@@ -1,0 +1,24 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.28.0-rc.1",
+  "sourceCommit": "0650a2b472f15ec3f6a0b9924d38cc06b8e5cfbe",
+  "file": "instrument-dsp-0.28.0-rc.1-0650a2b472f1.zip",
+  "sha256": "e01cff458e3d69acae312c79e65adc092c6904a4df426a87f2d4968d7e8baa15",
+  "byteLength": 140396,
+  "status": "verified-awaiting-approval",
+  "channel": "preview",
+  "freeBytesBeforeStage": 15936057344,
+  "estimatedStagingBytes": 409010,
+  "platform": "Windows 11 x64 MSVC 2022 17.14.45 /O2 Python 3.12.14",
+  "scope": "Separate preview DLL, C11 and Python ctypes consumers, independent of OSTF TypeScript and Python SDK packages.",
+  "reproduce": "python tools/release_units.py instrument-dsp 0.28.0-rc.1 --commit 0650a2b472f15ec3f6a0b9924d38cc06b8e5cfbe",
+  "checks": [
+    "Two identical archives, 61 members, manifest and source commit verified",
+    "Empty build directory, x64 developer prompt, plugin/build.cmd and python plugin/listen.py from extracted archive",
+    "Ten exact partitions. 48 kHz 32 voices 16 channels. 576000 stereo frames, WAV identical to source run."
+  ],
+  "wavSha256": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3",
+  "cleanNormalTiming": "4096 calls each. Width, median/p99/max elapsed us, late count: 64 30.7/264.1/9747.4 13, 128 61.4/872.4/12471.7 27, 480 232.2/6774/48787.8 16.",
+  "sourceTiming": "sdk/instrument-dsp/plugin/README.md",
+  "limits": "Elapsed includes scheduling. No deadline claim, device, DAW or GM/GM2 set. No plug-in format wrapper. No publication."
+}
