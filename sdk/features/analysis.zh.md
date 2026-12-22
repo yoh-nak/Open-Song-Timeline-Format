@@ -53,4 +53,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64、rc.4、Python 3.12.14。8 kHz 分块处理，12 次 WAV 对比和 8 次回滚。两种方法均在 48 kHz 下放置并恢复 70,037 帧。三组六轨的重叠部分逐样本一致，损坏的音轨组被拒绝。仅限相同采样率，不涉及 DAW 或 OSTFP。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) |
+| Windows x64 rc.4 Python 3.12.14。8 kHz 下12次 WAV 比较、8次回滚。两种方法均恢复48 kHz 的70,037帧，三组重叠一致，拒绝损坏文件。增益与静音混合的立体声 float32 WAV 以257和4093帧分块，全70,140帧一致。失败无输出。单采样率，不含 DAW 或 OSTFP。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) · [separation-host/7](../../examples/sdk/separation-host/README.md#remix) |
