@@ -165,7 +165,9 @@ function selectedRecord(records, id, stage, parents, upstream, q, material, grid
   if (grid) input.windows = grid;
   const timed = Object.hasOwn(settings,"gates");
   assert(!timed || grid);
-  const operation = divided ? "example.org/staged-arrangement-v3" : timed ? "example.org/staged-arrangement-v2" : "example.org/staged-arrangement-v1";
+  const infill = grid && Object.hasOwn(upstream.structure.roles[stage],"keepNoteIds");
+  if (infill) assert(timed && grid.length === 1 && stage !== "rhythm" && q.harmony === "reuse");
+  const operation = infill ? "example.org/staged-arrangement-v4" : divided ? "example.org/staged-arrangement-v3" : timed ? "example.org/staged-arrangement-v2" : "example.org/staged-arrangement-v1";
   assert.deepEqual(envelope, {revision:1,operation,target:"core-selection",input});
   if (!grid) return record.payload;
   return {grid,rows:record.payload, timing:timed ? timedWindows(settings.gates,grid,upstream.harmony,stage) : []};
@@ -273,7 +275,13 @@ function replay(bytes, q, selected, records) {
       assert(Array.isArray(row.indices) && row.indices.length === spans.length &&
         row.indices.every(x => tick(x) && x < 3));
       const clip = one(clips,binding.clips[at]);
-      if (clip.notes.length) {
+      const infill = Object.hasOwn(binding,"keepNoteIds");
+      if (infill) {
+        assert(!replace.has(clip.id) && clip.notes.length > 0 && clip.notes.length <= 64);
+        assert.deepEqual(binding.keepNoteIds,clip.notes.map(n => n.id));
+        assert.equal(new Set(binding.keepNoteIds).size,clip.notes.length);
+        assert(timing[i].some(Boolean));
+      } else if (clip.notes.length) {
         assert(replace.has(clip.id) && clip.notes.length <= 64);
         assert.deepEqual(replace.get(clip.id),clip.notes.map(n => n.id));
         replace.delete(clip.id);
@@ -299,7 +307,7 @@ function replay(bytes, q, selected, records) {
         req.rootPitch = (role === "melody" ? 60 : 36)+roots[0];
       }
       const result = groupedPart(bytes,role,req,stop,spans,roots,null,limit,row.indices,timing[i],
-        role !== "rhythm" && timing.length === 1);
+        role !== "rhythm" && timing.length === 1, infill);
       bytes = result.bytes;
       for (const note of result.notes) {
         const start = clip.start + note.start;

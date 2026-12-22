@@ -435,3 +435,32 @@ python examples/sdk/scoped-generation/inset_demo.py
 ```
 
 For one selected bar, `Arrangement.offer_groove` intersects melody and bass gates with the free interval. A covered attack becomes a rest. If nothing fits, generation raises ValueError. Other clips stay read-only, including disabled notes. Interior notes in other clips and partial replacement of a target clip remain unsupported. The receiver independently checks v2 gates against the source. Older receivers may reject the edit. No new SDK export. Machine-assisted text.
+
+<a id="infill"></a>
+
+## 同一クリップの音符を残して生成
+
+対象クリップの既存音符をすべて残します。6/8の例では3840～4200ティックのラを保持し、どちらの案も3600から始まります。最後の音は4320または4200から始まり、4560で終わります。
+
+```text
+Tick     3600    3840        4200    4320    4560
+A        [72----)[69--------)        [65----)
+B        [72----)[69--------)[65------------)
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/inset_demo.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/staged-review.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_groove.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/inset_demo.py --infill
+```
+
+保持する全音符のIDをクリップ内の順に指定します。置換との併用はできません。各発音予定の中で最も長い空き区間を使い、同じ長さなら早い方を選びます。音符の配列には末尾に追記し、演奏順は開始位置で決まります。
+
+Set `template.layouts[0].roles.melody.keepNoteIds = ["anchor"]` in the selected layout. Supply all 1–64 existing note IDs in clip order, omit that clip from `replace`, and use `harmony="reuse"`. Call `offer_groove` for one melody or bass bar. Each planned gate keeps its longest free interval, earliest on ties. An occupied gate becomes a rest. No available attack, stale IDs, conflicting permissions or overlap fail with ValueError. The receiver checks the retained notes independently. New notes append in storage order. Use start ticks for playback.
+
+Tools revision 1 requires `example.org/staged-arrangement-v4` for this option. A missing capability raises SdkError. Omit the field for v1–v3. SDK 1.1.27 reference hosts only. Machine-assisted text.
+
+もう一つの例では、4200ティックでFからGに変わる小節の2音を保持します。新しい音は [3600,3840) と [4200,4380) に入ります。
+
+`python examples/sdk/scoped-generation/test_groove.py GrooveTests.test_two_retained_notes_and_chord_change`

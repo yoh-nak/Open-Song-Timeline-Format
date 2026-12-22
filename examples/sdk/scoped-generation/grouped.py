@@ -53,19 +53,30 @@ def free_window(track, target, at, until):
     return left, right
 
 
-def grouped_part(source, score, req, role, until, spans, roots, provider, limit, *, indices=None, gates=None, reserve_edges=False):
+def grouped_part(source, score, req, role, until, spans, roots, provider, limit, *, indices=None, gates=None, reserve_edges=False, infill=False):
     if (_inspect_edition_core(ByteSequence.capture(source, limit)).version != "6.0.0"
             or any(k in score for k in ("clipChoices", "takeGroups", "generation", "extensions"))):
         raise ValueError("unsupported score dependencies")
     part = role.capitalize()
     at = req.start_tick
     left, right = at, until
+    if infill and not reserve_edges:
+        raise ValueError('infill requires timed pitched gates')
     if reserve_edges:
         track = next(t for t in score["tracks"] if t["id"] == req.track_id)
         left, right = free_window(track, req.clip_id, at, until)
         if any(g and not (left <= at+g[0] and at+g[0]+g[1] <= right) for g in gates):
             raise ValueError("gate overlaps sustained note")
-    ti, ci, origin, ids, _ = _validate_selection(source, score, req, left, right, limit, part, len(spans))
+    # The caller has checked protected gates. Validate all other clips and the
+    # original byte stream as usual, then check IDs against the retained notes too.
+    selection = score
+    if infill:
+        target = next(c for c in track["clips"] if c["id"] == req.clip_id)
+        clips = [dict(c, notes=[]) if c is target else c for c in track["clips"]]
+        selection = dict(score, tracks=[dict(t, clips=clips) if t is track else t for t in score["tracks"]])
+    ti, ci, origin, ids, _ = _validate_selection(source, selection, req, left, right, limit, part, len(spans))
+    if infill and any(n["id"] in ids for n in target["notes"]):
+        raise ValueError("generated note ID already exists")
     if origin > at or origin + score["tracks"][ti]["clips"][ci]["duration"] < until:
         raise ValueError("target clip must span the bar")
     if role == "rhythm":

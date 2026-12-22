@@ -435,3 +435,30 @@ python examples/sdk/scoped-generation/inset_demo.py
 ```
 
 For one selected bar, `Arrangement.offer_groove` intersects melody and bass gates with the free interval. A covered attack becomes a rest. If nothing fits, generation raises ValueError. Other clips stay read-only, including disabled notes. Interior notes in other clips and partial replacement of a target clip remain unsupported. The receiver independently checks v2 gates against the source. Older receivers may reject the edit. No new SDK export. Machine-assisted text.
+
+<a id="infill"></a>
+
+## Rellenar los silencios
+
+Se conservan todas las notas del clip. En 6/8 se mantiene el la entre 3840 y 4200. Ambas frases empiezan en 3600. La última nota empieza en 4320 o 4200 y termina en 4560.
+
+```text
+Tick     3600    3840        4200    4320    4560
+A        [72----)[69--------)        [65----)
+B        [72----)[69--------)[65------------)
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/inset_demo.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/staged-review.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_groove.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/inset_demo.py --infill
+```
+
+Set `template.layouts[0].roles.melody.keepNoteIds = ["anchor"]` in the selected layout. Supply all 1–64 existing note IDs in clip order, omit that clip from `replace`, and use `harmony="reuse"`. Call `offer_groove` for one melody or bass bar. Each planned gate keeps its longest free interval, earliest on ties. An occupied gate becomes a rest. No available attack, stale IDs, conflicting permissions or overlap fail with ValueError. The receiver checks the retained notes independently. New notes append in storage order. Use start ticks for playback.
+
+Tools revision 1 requires `example.org/staged-arrangement-v4` for this option. A missing capability raises SdkError. Omit the field for v1–v3. SDK 1.1.27 reference hosts only. Machine-assisted text.
+
+El segundo caso conserva dos notas al pasar de fa a sol en el tick 4200. Las nuevas notas ocupan [3600,3840) y [4200,4380).
+
+`python examples/sdk/scoped-generation/test_groove.py GrooveTests.test_two_retained_notes_and_chord_change`

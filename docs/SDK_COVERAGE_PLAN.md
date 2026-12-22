@@ -562,6 +562,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [Offline pitch session](../sdk/portable-dsp/README.md#pitch-session-v1) · Separate source-bound analysis, integer-cent curves and render receipts. Two reference hosts reopened six identical WAVs with one engine. Listening acceptance remains open. Existing frame diagrams apply because all positions use the original PCM clock. [Measurements](../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
 
+[Retained notes](../examples/sdk/scoped-generation/README.md#infill) adds staged-arrangement-v4 for a single timed melody or bass bar with reused chords. Python and Node replay a 6/8 melody around an unchanged note, reject a one-tick overlap and undo. Both hosts preserve two melody notes at an F to G change. Python also checks a bass rest and a full clip.
+
 [Held notes](../examples/sdk/scoped-generation/README.md#held-edges) reserves both edges of one timed pitched bar for notes in separate clips. The 6/8 melody replay covers exact contact, one-tick rejection and Undo.
 
 [Inside a verse](../examples/sdk/scoped-generation/README.md#inset) covers whole bars within one existing section under reused harmony. Python and Node replay the selected melody and drums, retain the neighboring 3/4 and 4/4 bars and undo the 6/8 edit. Replacement requires a fully authorized target clip.

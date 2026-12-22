@@ -42,8 +42,20 @@ def held_inputs():
     return source, q
 
 
-def example(held=False):
-    source, q = held_inputs() if held else inputs()
+def infill_inputs():
+    source, q = held_inputs()
+    score = json.loads(source)
+    clip = score["tracks"][0]["clips"][1]
+    clip["notes"] = [dict(id="anchor", start=720, duration=360, pitch=69, velocity=92)]
+    q["template"]["layouts"][0]["roles"]["melody"]["keepNoteIds"] = ["anchor"]
+    q["replace"] = {}
+    source = encode(score)
+    q["sha256"] = digest(source)
+    return source, q
+
+
+def example(held=False, infill=False):
+    source, q = infill_inputs() if infill else held_inputs() if held else inputs()
     session = Arrangement(source, q)
     select(session, "structure")
     select(session, "harmony")
@@ -57,7 +69,8 @@ def example(held=False):
 
 
 if __name__ == "__main__":
-    for name, result in example(held=True)[-1].items():
+    import sys
+    for name, result in example(held=True, infill="--infill" in sys.argv)[-1].items():
         lead, _, drums = json.loads(result["score"])["tracks"]
         print(name, [(n["start"] + lead["clips"][1]["start"], n["duration"], n["pitch"])
                      for n in lead["clips"][1]["notes"]], len(drums["clips"][1]["notes"]))

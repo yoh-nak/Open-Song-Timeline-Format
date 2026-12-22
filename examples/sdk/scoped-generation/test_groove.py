@@ -6,11 +6,11 @@ import json
 import subprocess
 import unittest
 
-from inset_demo import example as inset, held_inputs, inputs as inset_inputs
+from inset_demo import example as inset, held_inputs, infill_inputs, inputs as inset_inputs
 from groove import subdivision
 from groove_demo import example
 from scoped import encode, sdk
-from staged import Arrangement, CAPS, DRUM_GRID, digest
+from staged import INFILL, fit_gap, Arrangement, CAPS, DRUM_GRID, digest
 from test_staged import USE, inputs, select
 
 
@@ -107,6 +107,110 @@ class GrooveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "overlaps sustained"):
             session.preflight(source, q["revision"], USE)
 
+    def test_infill(self):
+        case = inset(infill=True)
+        source, q, session, results = case
+        self.assertEqual(results, inset(infill=True)[-1])
+        for name, result in results.items():
+            before, after = json.loads(source), json.loads(result["score"])
+            clip = after["tracks"][0]["clips"][1]
+            self.assertEqual(clip["notes"][0], before["tracks"][0]["clips"][1]["notes"][0])
+            self.assertEqual([(clip["start"]+n["start"], n["duration"]) for n in clip["notes"][1:]],
+                             [(3600,240), (4320,240) if name == "a" else (4200,360)])
+            del clip["notes"][1:]
+            after["tracks"][2] = before["tracks"][2]
+            self.assertEqual(before, after)
+        self.check_receiver(case, infill=True)
+        item = session.candidate(results["b"]["selected"]["melody"])
+        self.assertEqual(item["request"]["operation"], INFILL)
+        settings = item["request"]["input"]["settings"]
+        provider = dict(id="fixture", version="1")
+        offered = session.offer("melody", settings, provider=provider, generate=lambda _: item["payload"])
+        session.choose(offered["id"])
+        self.assertEqual(session.preflight(source, q["revision"], USE)["score"], results["b"]["score"])
+        settings["gates"]["3360"][0][1] += 1
+        session.choose(session.offer("melody", settings)["id"])
+        with self.assertRaisesRegex(ValueError, "overlaps retained"):
+            session.preflight(source, q["revision"], USE)
+
+    def test_two_retained_notes_and_chord_change(self):
+        source, q = infill_inputs()
+        score = json.loads(source)
+        clip = score["tracks"][0]["clips"][1]
+        clip["notes"].append(dict(id="anchor2", start=1260, duration=60, pitch=67))
+        role = q["template"]["layouts"][0]["roles"]["melody"]
+        role["keepNoteIds"].append("anchor2")
+        chords = score["harmony"]["chords"]
+        chords[-1]["duration"] = 2280
+        chords.append(dict(id="g2", label="G", root=dict(step="G", alter=0),
+                           intervals=[0,4,7], start=4200, duration=2520))
+        source = encode(score)
+        q["sha256"] = digest(source)
+        session = Arrangement(source,q)
+        select(session,"structure")
+        select(session,"harmony")
+        results = {}
+        for name, seed in (("a",1), ("b",2)):
+            for part in q["parts"]:
+                session.choose(session.offer_groove(part,seed)["id"])
+            results[name] = session.preflight(source,q["revision"],USE)
+            out = json.loads(results[name]["score"])
+            self.assertEqual(out["harmony"], score["harmony"])
+            notes = out["tracks"][0]["clips"][1]["notes"]
+            self.assertEqual(notes[:2], clip["notes"])
+            self.assertEqual([(clip["start"]+n["start"], n["duration"]) for n in notes[2:]],
+                             [(3600,240), (4200,180)])
+            self.assertIn(notes[2]["pitch"] % 12, (5,9,0))
+            self.assertIn(notes[3]["pitch"] % 12, (7,11,2))
+        self.check_receiver((source,q,session,results), infill=True)
+
+    def test_bass_infill(self):
+        source, q = infill_inputs()
+        score = json.loads(source)
+        q["parts"] = ["bass"]
+        track = score["tracks"][1]
+        clip = track["clips"][1]
+        clip["notes"] = [dict(id="pedal", start=240, duration=720, pitch=41)]
+        q["template"]["layouts"][0]["roles"] = {
+            "bass": dict(track=track["id"], clips={"3360":clip["id"]}, keepNoteIds=["pedal"])}
+        for length in (720,1440):
+            clip["notes"][0]["duration"] = length
+            source = encode(score)
+            q["sha256"] = digest(source)
+            session = Arrangement(source,q)
+            select(session,"structure")
+            select(session,"harmony")
+            if length == 1440:
+                with self.assertRaisesRegex(ValueError,"no playable attacks"):
+                    session.offer_groove("bass", 1)
+                continue
+            session.choose(session.offer_groove("bass", 1)["id"])
+            out = session.preflight(source,q["revision"],USE)
+            notes = json.loads(out["score"])["tracks"][1]["clips"][1]["notes"]
+            self.assertEqual(notes[0], clip["notes"][0])
+            self.assertEqual(len(notes),2)
+            self.assertEqual(clip["start"]+notes[1]["start"],4080)
+
+    def test_infill_contract(self):
+        self.assertEqual(fit_gap(0, 100, [(20,40),(30,80)]), (0,20))
+        self.assertEqual(fit_gap(0, 100, [(10,20),(30,40)]), (40,100))
+        self.assertEqual(fit_gap(0, 100, [(-10,120)]), (0,0))
+        for problem in ("stale", "replace", "legacy"):
+            source, q = infill_inputs()
+            role = q["template"]["layouts"][0]["roles"]["melody"]
+            host = CAPS
+            if problem == "replace":
+                q["replace"][role["clips"]["3360"]] = ["anchor"]
+            elif problem == "stale":
+                role["keepNoteIds"] = ["other"]
+            else:
+                host = dict(revisions=[1], operations=[o for o in CAPS["operations"] if o["operation"] != INFILL])
+            session = Arrangement(source, q, host)
+            select(session,"structure")
+            select(session,"harmony")
+            with self.subTest(problem=problem), self.assertRaises(sdk.SdkError if problem=="legacy" else ValueError):
+                session.offer_groove("melody", 1)
+
     def test_no_free_window(self):
         source, q = held_inputs()
         score = json.loads(source)
@@ -139,7 +243,7 @@ class GrooveTests(unittest.TestCase):
             with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, "section scope|unapproved replacement"):
                 session.preflight(source, q["revision"], USE)
 
-    def check_receiver(self, case, held=False):
+    def check_receiver(self, case, held=False, infill=False):
         source,q,session,results = case
         left, right = results
         choices = {k: v["selected"].copy() for k, v in results.items()}
@@ -160,10 +264,12 @@ class GrooveTests(unittest.TestCase):
             self.assertEqual(applied["sha256"],diff["right"])
             restored = json.loads(subprocess.check_output(command+["ok","undo",USE,"2"]))
             self.assertEqual(restored["score"],saved["score"])
-            role = "melody" if held else "rhythm"
+            role = "melody" if held or infill else "rhythm"
             item = json.loads(records[choices[right][role]])
             request = item["request"]["input"]
-            if held:
+            if infill:
+                request["settings"]["gates"]["3360"][0][1] += 1
+            elif held:
                 request["settings"]["gates"]["3360"][1][1] += 1
             elif q["start"] > q["template"]["layouts"][0]["sections"][0]["start"]:
                 request["windows"][0]["start"] -= 1
@@ -176,7 +282,9 @@ class GrooveTests(unittest.TestCase):
             rejected = subprocess.run(command+["broken",*compare],capture_output=True)
             self.assertNotEqual(rejected.returncode,0)
             self.assertIn(b"AssertionError",rejected.stderr)
-            if held:
+            if infill:
+                self.assertIn(b"gate overlaps retained note", rejected.stderr)
+            elif held:
                 self.assertIn(b"gate overlaps sustained note", rejected.stderr)
 
 
