@@ -23,6 +23,8 @@
 
 [separation-host/7](../../../../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. Mezcla estéreo WAV float32 sin conexión con nivel y silencio por pista. Coincidieron los 70 140 fotogramas con bloques de 257 y 4093. Un fallo de lectura no dejó salida.
 
+[separation-host/8](../../../../examples/sdk/separation-host/README.md#controls) · Windows x64 rc.4, Python 3.12.14. Nivel y silencio recuperados tras mover y reabrir. Ambos WAV con y sin silencio coincidieron en 70 120 fotogramas. Lectores antiguos sin /2.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.

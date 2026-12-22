@@ -11,6 +11,26 @@ from track_import import require, unique
 from track_session import checksum, open_session, save_session
 
 FORMAT = "separation-host-set/1"
+MIX_FORMAT = "separation-host-set/2"
+
+
+def check_gain(value):
+    require(type(value) in (int, float) and 0 <= value <= 3.4028234663852886e38,
+            "Expected nonnegative finite float32 gain")
+
+
+@dataclass(frozen=True)
+class Control:
+    gain: float = 1.0
+    muted: bool = False
+
+    def __post_init__(self):
+        check_gain(self.gain)
+        require(type(self.muted) is bool, "Expected boolean mute")
+
+    @property
+    def level(self):
+        return 0.0 if self.muted else self.gain
 
 
 def check_range(start, frames):
@@ -50,6 +70,7 @@ class TrackSet:
         require(type(rate) is int and 0 < rate < 2**32, "Invalid clock")
         self._rate = rate
         self._pairs = {}
+        self._controls = {}
 
     @property
     def rate(self):
@@ -63,6 +84,17 @@ class TrackSet:
         for _, pair in self._pairs.values():
             pair.close()
         self._pairs.clear()
+        self._controls.clear()
+
+    def control(self, clip_id, role):
+        key = clip_id, role
+        require(key in self._controls, "Unknown track")
+        return self._controls[key]
+
+    def set_control(self, clip_id, role, **changes):
+        require(changes and changes.keys() <= {"gain", "muted"}, "Invalid control fields")
+        updated = replace(self.control(clip_id, role), **changes)
+        self._controls[clip_id, role] = updated
 
     def add(self, clip_id, folder, start):
         require(isinstance(clip_id, str) and clip_id.strip() and clip_id not in self._pairs,
@@ -77,6 +109,8 @@ class TrackSet:
                              (first.role, second.role), checksum(pair.snapshot.manifest),
                              pair.snapshot.guide_hash)
             self._pairs[clip_id] = item, pair
+            for role in item.roles:
+                self._controls[clip_id, role] = Control()
             return item
         except BaseException:
             pair.close()
@@ -106,14 +140,19 @@ class TrackSet:
         require(self._pairs, "No pairs")
         if os.path.lexists(destination):
             raise FileExistsError(destination)
-        index = dict(format=FORMAT, rate=self.rate, clips=[])
+        custom = any(c != Control() for c in self._controls.values())
+        index = dict(format=MIX_FORMAT if custom else FORMAT, rate=self.rate, clips=[])
         with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".track-set-") as temp:
             stage = Path(temp) / "set"
             stage.mkdir()
             for i, (item, pair) in enumerate(self._pairs.values()):
                 # Neither host IDs nor manifest fields are interpreted as paths.
                 save_session(pair, stage / f"pair-{i}")
-                index["clips"].append(item.record())
+                row = item.record()
+                if custom:
+                    row["controls"] = {role: vars(self.control(item.clip_id, role))
+                                       for role in item.roles}
+                index["clips"].append(row)
             (stage / "set.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf8")
             if os.path.lexists(destination):
                 raise FileExistsError(destination)
@@ -125,14 +164,25 @@ class TrackSet:
         require(path.is_file() and not path.is_symlink(), "Missing or linked index")
         doc = json.loads(path.read_bytes(), object_pairs_hook=unique)
         require(isinstance(doc, dict) and set(doc) == {"format", "rate", "clips"}
-                and doc["format"] == FORMAT and isinstance(doc["clips"], list)
+                and doc["format"] in (FORMAT, MIX_FORMAT) and isinstance(doc["clips"], list)
                 and doc["clips"], "Invalid set index")
         candidate = cls(doc["rate"])
+        custom = doc["format"] == MIX_FORMAT
+        fields = {"id", "start", "result_sha256", "guide_sha256"}
+        if custom:
+            fields.add("controls")
         try:
             for i, row in enumerate(doc["clips"]):
-                require(isinstance(row, dict) and set(row) ==
-                        {"id", "start", "result_sha256", "guide_sha256"}, "Invalid clip")
+                require(isinstance(row, dict) and set(row) == fields, "Invalid clip")
                 item = candidate.add(row["id"], folder / f"pair-{i}", row["start"])
+                if custom:
+                    controls = row.pop("controls")
+                    require(isinstance(controls, dict) and set(controls) == set(item.roles),
+                            "Missing or unknown output")
+                    for role, values in controls.items():
+                        require(isinstance(values, dict) and set(values) == {"gain", "muted"},
+                                "Invalid saved control")
+                        candidate.set_control(item.clip_id, role, **values)
                 require(item.record() == row, "Session binding mismatch")
             return candidate
         except BaseException:
@@ -149,6 +199,12 @@ if __name__ == "__main__":
     build.add_argument("--clip", nargs=3, metavar=("ID", "FRAME", "SESSION"),
                        action="append", required=True)
     commands.add_parser("open").add_argument("folder", type=Path)
+    edit = commands.add_parser("edit")
+    edit.add_argument("folder", type=Path)
+    edit.add_argument("destination", type=Path)
+    edit.add_argument("--gain", nargs=3, action="append", default=[], metavar=("ID", "ROLE", "LEVEL"))
+    for flag in ("--mute", "--unmute"):
+        edit.add_argument(flag, nargs=2, action="append", default=[], metavar=("ID", "ROLE"))
     args = parser.parse_args()
     timeline = TrackSet(args.rate) if args.action == "save" else TrackSet.open(args.folder)
     try:
@@ -156,6 +212,15 @@ if __name__ == "__main__":
             for name, start, source in args.clip:
                 timeline.add(name, Path(source), int(start))
             timeline.save(args.folder)
+        elif args.action == "edit":
+            for name, role, gain in args.gain:
+                timeline.set_control(name, role, gain=float(gain))
+            for name, role in args.mute:
+                timeline.set_control(name, role, muted=True)
+            for name, role in args.unmute:
+                require([name, role] not in args.mute, "Conflicting mute settings")
+                timeline.set_control(name, role, muted=False)
+            timeline.save(args.destination)
         for clip in timeline.placements:
             print(clip.clip_id, clip.start, clip.frames, clip.channels, *clip.roles)
     finally:

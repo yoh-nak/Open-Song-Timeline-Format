@@ -1779,7 +1779,8 @@
     "trackSet": "separation-host/6, examples/sdk/separation-host/track_set.py. Offline multi-pair host with stable IDs, distinct placement and source origins, intersecting reads and self-contained folders. No SDK or format change.",
     "trackSetChecks": "Windows x64 Python 3.12.14 with installed rc.4, check_track_set.py. Verified two generated sources, three placements, six tracks at 48 kHz, exact 4093-frame windows, adjacent boundaries, relocation, ID, rate, binding, overflow and failure cases.",
     "remix": "separation-host/7, examples/sdk/separation-host/remix.py and check_remix.py. Windows x64 Python 3.12.14 installed rc.4, synthetic HPSS mono and guided stereo at 48 kHz. Per-role gain, mute, exact float32 stereo WAV over 70140 frames at blocks 257 and 4093, CLI, no overwrite and read failure cleanup. Reference only, requires hard links.",
-    "next": "Exercise saving and restoring mix controls across placement edits. No real-time or DAW integration verified."
+    "savedControls": "separation-host/8, examples/sdk/separation-host/track_set.py, remix.py and check_controls.py. Windows x64 Python 3.12.14 installed rc.4. Read /1, save /2 with per-output gain and mute. Two placements of synthetic 48 kHz mono HPSS, 70120 frames byte-identical to explicit mixes after move, relocation and unmute. Invalid controls rejected. Old hosts cannot read /2.",
+    "next": "Exercise undo and redo for grouped mix edits. No real-time or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",
