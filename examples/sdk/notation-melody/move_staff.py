@@ -1,10 +1,10 @@
-"""Stage a display-staff edit in an exact SDK piano score. No in-place writes."""
+"""Stage a display-staff or beam edit in an exact SDK piano score. No in-place writes."""
 import argparse
 import hashlib
 import json
 import sys
 
-from ostf_sdk.core import CoreNotePlacement, SdkError, stage_piano_score
+from ostf_sdk.core import CoreNotePlacement, SdkError, stage_notation_beams, stage_piano_score
 
 LIMIT = 1024 * 1024
 
@@ -13,16 +13,11 @@ class StaffEditError(ValueError):
     pass
 
 
-def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str) -> bytes:
-    """Return candidate bytes for selected playback IDs, preserving other staff choices."""
+def _review_piano(source, expected_sha256):
     if not isinstance(source, bytes) or len(source) > LIMIT:
         raise StaffEditError("INVALID_SOURCE")
     if hashlib.sha256(source).hexdigest() != expected_sha256:
         raise StaffEditError("STALE_SOURCE")
-    if (target not in ("upper", "lower", "home") or not isinstance(note_ids, list)
-            or not 1 <= len(note_ids) <= 1024 or not all(isinstance(i, str) for i in note_ids)
-            or len(set(note_ids)) != len(note_ids)):
-        raise StaffEditError("INVALID_SELECTION")
     try:
         doc = json.loads(source)
         notation = doc["notation"]
@@ -42,9 +37,83 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
         raise
     except (SdkError, KeyError, IndexError, TypeError, ValueError, RecursionError, OverflowError):
         raise StaffEditError("UNSUPPORTED_SOURCE") from None
+    return notation, hands, home, crossed
+
+
+def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> bytes:
+    """Change one primary beam boundary before a written attack, preserving other cuts."""
+    notation, _, _, _ = _review_piano(source, expected_sha256)
+    if action not in ("split", "join") or not isinstance(event_id, str):
+        raise StaffEditError("INVALID_SELECTION")
+    events = {e["id"]: e for e in notation["events"]}
+    if event_id not in events:
+        raise StaffEditError("UNKNOWN_EVENT")
+    # Default groups delimit legal adjacent attacks. Even two isolated notes
+    # have a cut between them if they belong to the same default group.
+    automatic = json.loads(stage_notation_beams(source).copy_bytes())["notation"]
+    membership = {key: span["id"] for span in notation["spans"]
+                  if span["kind"] == "beam" and span["beamLevel"] == 1
+                  for key in span["eventIds"]}
+    cuts = set()
+    boundary = None
+    for span in automatic["spans"]:
+        if span["kind"] != "beam" or span["beamLevel"] != 1:
+            continue
+        previous = current = chord = None
+        for key in span["eventIds"]:
+            group = events[key].get("chordGroup")
+            if group is None or group != chord:
+                previous, current, chord = current, key, group
+                if previous is not None and (current not in membership
+                                             or membership[current] != membership.get(previous)):
+                    cuts.add(current)
+            if key == event_id and previous is not None:
+                boundary = current
+    if boundary is None:
+        raise StaffEditError("NOT_BEAM_BOUNDARY")
+    if action == "split":
+        if boundary in cuts:
+            raise StaffEditError("ALREADY_SPLIT")
+        cuts.add(boundary)
+    else:
+        if boundary not in cuts:
+            raise StaffEditError("ALREADY_JOINED")
+        cuts.remove(boundary)
+    return stage_notation_beams(source, sorted(cuts)).copy_bytes()
+
+
+def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str,
+               *, event_ids: list[str] | None = None) -> bytes:
+    """Move complete playback notes selected directly or through written events."""
+    notation, hands, home, crossed = _review_piano(source, expected_sha256)
+    count = len(notation["measures"])
+    if event_ids is None:
+        event_ids = []
+    if (target not in ("upper", "lower", "home")
+            or not isinstance(note_ids, list) or not isinstance(event_ids, list)
+            or not 1 <= len(note_ids) + len(event_ids) <= 1024
+            or any(not all(isinstance(i, str) for i in ids) or len(set(ids)) != len(ids)
+                   for ids in (note_ids, event_ids))):
+        raise StaffEditError("INVALID_SELECTION")
     if not set(note_ids) <= home.keys():
         raise StaffEditError("UNKNOWN_NOTE")
-    for key in note_ids:
+    selected = set(note_ids)
+    if event_ids:
+        # Resolve only in the exact, reviewed score. After-graces can point at
+        # the final tied segment. Playback IDs may themselves contain colons.
+        events = {e["id"]: e for e in notation["events"]}
+        for event_id in event_ids:
+            event = events.get(event_id)
+            if event is None:
+                raise StaffEditError("UNKNOWN_EVENT")
+            if event["kind"] != "note":
+                raise StaffEditError("NOT_NOTE")
+            anchor = event["grace"]["anchorEventId"] if "grace" in event else event_id
+            principal = anchor.removeprefix("event:").rsplit(":", 1)[0]
+            if principal not in home or anchor not in events:
+                raise StaffEditError("UNSUPPORTED_SOURCE")
+            selected.add(principal)
+    for key in selected:
         if target == "home" or home[key] == ("staff" if target == "upper" else "bass"):
             crossed.discard(key)
         else:
@@ -54,12 +123,20 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["upper", "lower", "home"])
-    parser.add_argument("ids", nargs="+")
+    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join"])
+    parser.add_argument("ids", nargs="*")
+    parser.add_argument("--event-id", action="append", default=[],
+                        help="Written note or grace event ID. Repeat for a selection.")
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()
     try:
-        candidate = move_staff(sys.stdin.buffer.read(LIMIT + 1), args.sha256, args.ids, args.target)
+        source = sys.stdin.buffer.read(LIMIT + 1)
+        if args.target in ("split", "join"):
+            if args.ids or len(args.event_id) != 1:
+                raise StaffEditError("INVALID_SELECTION")
+            candidate = edit_beam(source, args.sha256, args.event_id[0], args.target)
+        else:
+            candidate = move_staff(source, args.sha256, args.ids, args.target, event_ids=args.event_id)
     except (StaffEditError, SdkError) as error:
         code = error.diagnostic.code if isinstance(error, SdkError) else str(error)
         print(json.dumps({"error": code}), file=sys.stderr)

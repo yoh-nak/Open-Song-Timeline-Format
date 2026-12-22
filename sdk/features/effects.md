@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Seek](#seek)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Seek](#seek) · [Stereo compressor](#duck)
 
 Machine-assisted text.
 
@@ -26,7 +26,7 @@ Play a two-part keyboard from a C host with block-relative MIDI and saved state.
 
 | Current support | Usage and evidence |
 |---|---|
-| Keys 0.27.0 stable Windows x64 ABI 1 and KeysState 1. Separate synth preview 0.28.0-rc.2 adds CC72/74 on 4 engines. 32/44.1/48/96 kHz exact. 48 kHz 32 voices, public ZIP normal 91 late, MMCSS 0 per 12288. No GM/GM2 set, DAW or deadline guarantee. | [0.28.0-rc.2 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.2/instrument-dsp-0.28.0-rc.2-c822440286e0.zip) · [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.1/instrument-dsp-0.28.0-rc.1-0650a2b472f1.zip) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#en) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#en) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#en) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#en) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| Keys 0.27.0 stable Windows x64 ABI 1 and KeysState 1. Separate 0.28.0-rc.4 CLAP preview, MIDI 1.0 and stereo. Windows x64 probe 1 at 48 kHz matched 576000 PCM16 frames. Validator 0.4.1 passed 19, skipped 25. No state, GM/GM2, DAW or deadline guarantee. | [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [0.28.0-rc.3 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.3/instrument-dsp-0.28.0-rc.3-a6369567eb9f.zip) · [0.28.0-rc.3 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.3.json) · [0.28.0-rc.4 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.4.json) · [CLAP](../instrument-dsp/plugin/CLAP.md) · [Pitch Bend](../instrument-dsp/plugin/README.md#bend) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#en) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#en) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#en) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#en) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
@@ -63,3 +63,12 @@ Resume an automated delay at another position.
 | Current support | Usage and evidence |
 |---|---|
 | rc.5 · Windows x64 · offline 44.1/48 kHz, PCM and meter matched at 36 dual ramps, 44 delay changes and 50 reversals. C99 muted WASAPI 48 kHz, 8 starts including failed seek recovery. Stopped replay requires retained input and events. No DAW guarantee. | [C99](../../examples/sdk/effects-host/C-INSERT.md#en) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) |
+
+<a id="duck"></a>
+## Stereo compressor
+
+Duck music under a voice or blend compressed and dry audio.
+
+| Current support | Usage and evidence |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · Planar and interleaved stereo. Offline 44.1/48 kHz, self/mono/stereo key. Muted WASAPI 48 kHz, mono key, 810000 events in 30 s per layout, no misses. No DAW guarantee. | [C99](../../examples/sdk/effects-host/DUCK.md#en) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |

@@ -11,14 +11,16 @@ import sys
 
 from ostf_sdk import EfficientCommitHost, EfficientTransactionStore
 from ostf_sdk import SdkError
-from transfer import MAX_BODY, Transfer, inventory
+from transfer import MAX_BODY, MAX_RANGE_BODY, inventory
+from staging import Staging
 
 SCOPE = "project-efficient/review"
 MAX_STATE = 100000
 
 
 def open_review(db, base, approvals):
-    stages = {}
+    staging = Staging(db, base, approvals)
+    stages = staging.active
     db.execute("CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY CHECK(id=1), "
                "project BLOB, checkpoint BLOB, revision INTEGER, undo BLOB)")
     host = EfficientCommitHost(inventory(base), 2)
@@ -48,9 +50,13 @@ def open_review(db, base, approvals):
                                (result, state))
                 else:
                     db.execute("UPDATE review SET checkpoint=?", (state,))
+            if apply and receipt.outcome != "unknown":
+                staging.clear(actor)
+        if apply and receipt.outcome != "unknown":
+            stages.pop(actor, None)
         return asdict(receipt)
 
-    return stages, process
+    return staging, process
 
 
 def serve(path, interrupt):
@@ -59,7 +65,12 @@ def serve(path, interrupt):
     config = json.loads(sys.stdin.readline())
     base = b64decode(config["base"], validate=True)
     approvals = config["approvals"]
-    stages, process = open_review(db, base, approvals)
+    staging, process = open_review(db, base, approvals)
+    # Optional trusted test setting. Limit only this SQLite connection.
+    if "extra_pages" in config:
+        pages = db.execute("PRAGMA page_count").fetchone()[0] + int(config["extra_pages"])
+        db.execute(f"PRAGMA max_page_count={pages}")
+    stages = staging.active
     grants = {actor: secrets.token_hex(32) for actor in approvals}
 
     class Handler(BaseHTTPRequestHandler):
@@ -80,25 +91,25 @@ def serve(path, interrupt):
                 return self.send_error(404)
             action = self.path[len(route):]
             apply = self.command == "POST"
+            limit = MAX_BODY
+            if action.startswith("/ranges/") and actor in stages and stages[actor].large:
+                limit = MAX_RANGE_BODY
             lengths = self.headers.get_all("Content-Length", [] if apply else ["0"])
             if ("Transfer-Encoding" in self.headers or len(lengths) != 1
-                    or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 5
-                    or int(lengths[0]) > MAX_BODY or (not apply and lengths[0] != "0")):
+                    or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 6
+                    or int(lengths[0]) > limit or (not apply and lengths[0] != "0")):
                 return self.send_error(400)
             data = self.rfile.read(int(lengths[0]))
             if len(data) != int(lengths[0]):
                 return self.send_error(400)
             try:
                 if action == "/offer" and apply:
-                    stage = Transfer(base, grant, data)
-                    stages[actor] = stage
+                    stage = staging.offer(actor, data)
                     response = {"requests": stage.requests, **stage.status()}
                 elif action == "/offer" and actor in stages:
                     response = stages[actor].status()
                 elif action.startswith("/ranges/") and apply and actor in stages:
-                    stage = stages[actor]
-                    stage.receive(int(action.removeprefix("/ranges/")), data)
-                    response = stage.status()
+                    response = staging.receive(actor, int(action.removeprefix("/ranges/")), data)
                 elif not action:
                     if apply and sha256(data).hexdigest() != grant["envelope"]:
                         return self.send_error(409)
@@ -107,6 +118,8 @@ def serve(path, interrupt):
                         os._exit(42)  # Test fault after SQLite commit and before any response.
                 else:
                     return self.send_error(404)
+            except sqlite3.Error as exc:
+                return self.send_error(507 if getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL else 503)
             except (SdkError, ValueError, RecursionError):
                 return self.send_error(409)
             body = json.dumps(response).encode()

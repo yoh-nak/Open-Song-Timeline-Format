@@ -105,6 +105,9 @@ def project(source, exchange, expected, *, inspect_only, previous=None):
                   pcm=report["outputPcm"], diagnostics=report["diagnostics"],
                   audio=raw)
              for (key,_),(job,report,raw) in zip(jobs,results,strict=True)]
+    for stem,(job,_,_) in zip(stems,results,strict=True):
+        if "voiceSelection" in job["capabilities"]:
+            stem["voiceSelection"] = job["capabilities"]["voiceSelection"]
     if previous is not None:
         for stem,(job,report,_) in zip(stems,results,strict=True):
             state = dict(job=job, points=report.get("checkpoints"), digest=report["renderSha256"])

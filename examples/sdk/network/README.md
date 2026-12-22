@@ -6,7 +6,7 @@ Machine-assisted text · 機械翻訳支援 · Traducción asistida · 机器辅
 ```powershell
 # Repository root, Python 3.12 and Node.js 24 on PATH
 $env:PYTHONPATH = "sdk/python/src"
-python examples/sdk/network/test_recovery.py -v
+python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v
 ```
 
 ```text
@@ -23,22 +23,76 @@ POST identical bytes ────► applied                     revision 1
 POST competing S0 ───────► not-applied / stale-base    revision 1
 ```
 
+## [60 s WAV](test_long_take.py) · 48 kHz · PCM16 · 2,880,000 frames
+
+```text
+Python → SQLite file    44 WAV ranges + Manifest + Score = 46
+    507 during upload → GET /offer → resume missing ranges
+    ready → stop → restart → 507 on commit → unknown, still ready
+    restart → commit → applied → identical retry → revision 1
+```
+
+**English** · The Windows loopback test sends a 5,760,044-byte synthetic WAV. SQLite page limits simulate a full store. After HTTP 507, restore capacity and query the receipt. If unknown, read the missing indices with GET /offer. A ready proposal can retry the same commit. SQLite stores the replies on disk. The final SDK check still loads the complete project in memory.
+
+**日本語** · WindowsのループバックHTTPで5,760,044バイトの合成WAVを送ります。試験ではSQLiteのページ数を制限します。HTTP 507を受けたら容量を確保して確定結果を照会し、結果が不明なら `GET /offer` で不足区間を取得します。準備済みなら同じ確定要求を再送できます。区間の応答はSQLiteファイルに保存します。最終検査ではプロジェクト全体をメモリに読み込みます。
+
+**Español** · La prueba HTTP local de Windows usa un WAV sintético de 5 760 044 bytes y limita las páginas de SQLite. Tras un 507, recupera espacio y consulta el recibo. Si el resultado se desconoce, GET /offer indica los rangos pendientes. Si está listo, repite la misma confirmación. SQLite guarda las respuestas en disco. La validación final carga el proyecto completo en memoria.
+
+**简体中文** · Windows 本机 HTTP 测试传输 5,760,044 字节的合成 WAV，并限制 SQLite 页数。收到 507 后先恢复容量并查询回执。若结果未知，用 GET /offer 查询缺失分段。若已就绪，重发相同的提交请求。分段响应保存于 SQLite 文件，最终校验仍将整个工程读入内存。
+
+| Target WAV / 対象WAV / WAV de destino / 目标 WAV | Ranges / 区間数 / Rangos / 分段数 | Bytes per range / 区間 / Rango / 每段 | HTTP body / 本文 / Cuerpo / 请求正文 |
+|---|---:|---:|---:|
+| ≤ 64 KiB | ≤ 32 | ≤ 2,048 | ≤ 30,000 B |
+| > 64 KiB | ≤ 256 | ≤ 131,072 | ≤ 180,000 B (POST /ranges/{index}) |
+
+OSTFP ZIP32 ≤ 32 MiB · Expanded / 展開後 / Descomprimido / 解压后 ≤ 32 MiB · ≤ 10 members
+POST /offer + POST commit ≤ 30,000 B each
+
+## WAV · 48 kHz · PCM16 · 9,600 frames
+
+```text
+                 S0                              S1
+backing.wav      110 Hz  ─── local reuse ──────► 110 Hz     0 B sent
+take.wav         220 Hz  ─── replacement ──────► 330 Hz    19,244 B
+manifest.json + score.ostf                                 1,736 B
+Python → SQLite  [1,3,5,7,9,11] → stop
+Node.js → GET /offer → [0,2,4,6,8,10] → ready → commit → stop → GET receipt
+```
+
+[WAV](wav_fixture.py) · [SQLite](staging.py) · [HTTP](test_wav_resume.py)
+
 <a id="en"></a>
+### Resume a replacement recording
+
+The host requests the entire changed WAV and two updated documents in 12 ranges of up to 2,048 bytes. The 20,980 bytes exclude envelopes and retries. The 200 ms synthetic recording is a bound resource. No clip playback is exercised. On restart, use a fresh grant and check the receipt first. If unknown, GET /offer lists missing indices. POST the same offer again to recover request details. Invalid saved data or revoked access discards staging. A missing stage requires a new offer.
+
 ## Recover a title edit
 
 Two tests alternate the first client. Both start from the same fixed 5.4 project. The Python host prechecks two exact proposals, Evening and Morning. It commits one, exits before replying and restarts with fresh grants. Read the receipt before retrying. A missing receipt means `unknown`. The previous project is saved for Undo. The example does not execute Undo.
 
 <a id="ja"></a>
+### 別テイクの転送を再開する
+
+伴奏はそのまま使い、差し替えるWAV全体と更新した2文書を最大2,048バイトずつ12区間に分けて送ります。通信の付加情報と再送を除く合計は20,980バイトです。200ミリ秒の合成音をスコアの素材として登録し、クリップの再生は行いません。再起動後は新しい権限で確定結果を照会します。結果が不明なら `GET /offer` で不足区間を確認し、同じ案の再提出で要求の詳細を取得できます。保存内容の破損や権限の失効で途中記録を破棄した場合は、改めて提案を送ります。
+
 ## 曲名変更の結果を確認する
 
 2件の試験でPythonとNode.jsの送信順を入れ替えます。Pythonホストは固定5.4の同じプロジェクトから作った「Evening」「Morning」の2案を事前に照合します。片方を保存した直後、応答前に終了します。再起動後に新しい権限で受領記録を照会してから再送します。記録がなければ結果は `unknown` です。Undo用の元データを保存し、取り消し操作自体は実行しません。
 
 <a id="es"></a>
+### Reanudar la transferencia de una toma
+
+Se conserva el acompañamiento. El WAV completo de reemplazo y dos documentos suman 20 980 bytes en 12 rangos de hasta 2048 bytes, sin mensajes ni reintentos. El tono sintético de 200 ms se vincula sin reproducirlo. Tras reiniciar, consulta el recibo con una autorización nueva. Si se desconoce el resultado, GET /offer devuelve los índices pendientes. Reenvía la propuesta para obtener los detalles. Se descartan datos dañados o sin permiso.
+
 ## Recuperar un cambio de título
 
 Las dos pruebas alternan el primer cliente. El anfitrión Python verifica dos propuestas exactas, Evening y Morning, del mismo proyecto 5.4. Guarda una y se cierra antes de responder. Tras reiniciarlo, usa una autorización nueva para consultar el recibo antes de reenviar. Si falta, el resultado es `unknown`. Se conserva el original sin ejecutar Deshacer.
 
 <a id="zh"></a>
+### 恢复替换录音的传输
+
+保留伴奏，传输完整的替换 WAV 和两个更新文档，共 20,980 字节，分为 12 段，每段最多 2,048 字节，不含封装和重试。200 毫秒的合成音仅绑定为素材，未测试播放。重启后用新授权查询回执。若结果未知，GET /offer 返回缺失分段。重新提交同一提案可获取请求详情。已损坏或已撤权的暂存数据会被丢弃。
+
 ## 恢复曲名修改结果
 
 两项测试交换 Python 和 Node.js 的发送顺序。Python 宿主预先核对同一 5.4 工程的两个提案 Evening 和 Morning，保存其中一个后在响应前退出。重启后使用新授权先查询回执再重发。缺少回执时结果为 `unknown`。保存原工程供撤销使用，未执行撤销操作。
@@ -51,18 +105,19 @@ Las dos pruebas alternan el primer cliente. El anfitrión Python verifica dos pr
 | Request | Result |
 |---|---|
 | POST /offer · JSON array of Base64 proposal envelope and Base64 BoundInventory | 200 · requests, pending indices and ready flag |
-| GET /offer | 200 · pending indices and ready flag while staged |
+| GET /offer | 200 · pending indices and ready flag while staged, 404 if absent |
 | POST /ranges/{index} · blobChunk bytes | 200 · verified progress |
 | GET | 200 · applied / not-applied / unknown |
 | POST · exact preapproved propose bytes, up to 30,000 bytes | 200 · receipt |
+| SQLite capacity reached | 507 · check the receipt and pending ranges after freeing storage |
 | Invalid framing / expired grant / wrong scope / incomplete or conflicting data | 400 / 403 / 404 / 409 |
 
-The routes and response JSON are local host conventions. The host derives a fixed commit key for each approved transaction. The Node.js client uses fetch. Only S0 and approved identities reach the host at launch. Python constructs the messages for both clients. The host requests four ranges of up to 256 bytes each for the changed Manifest and Score. Evening needs 843 bytes and Morning 841, excluding protocol overhead. The unchanged mimetype is reused. Staging is volatile. After a restart, query the receipt and resubmit the offer if still unknown. Recheck all ranges after a whole-member mismatch. The example limits each offer to 32 ranges and each HTTP request body to 30,000 bytes. No generic upload, remote login or TLS. Keep the host on loopback. Next verify authenticated HTTPS on two devices with loss and delay, then measure clock drift and Visit alignment separately.
+The routes and response JSON are local host conventions. The host derives a fixed commit key for each approved transaction. The Node.js client uses fetch. Only S0 and approved identities reach the host at launch. Python constructs the messages for both clients. The host requests four ranges of up to 256 bytes each for the changed Manifest and Score. Evening needs 843 bytes and Morning 841, excluding protocol overhead. The unchanged mimetype is reused. SQLite retains verified ranges until a terminal decision. Recheck all ranges after a whole-member mismatch. The title example limits each offer to 32 ranges and each HTTP request body to 30,000 bytes. No generic upload, remote login or TLS. Keep the host on loopback. Next verify authenticated HTTPS on two devices with loss and delay, then measure clock drift and Visit alignment separately.
 
-本例の経路と応答JSONはホスト固有です。Node.jsはfetchで送信します。起動時に渡すのは元のプロジェクトと承認済みの識別情報だけです。両クライアントのメッセージはPythonで作成します。変更されたManifestとスコアを最大256バイトずつ4区間で転送し、mimetypeは再利用します。通信の付加情報を除くとEveningは843バイト、Morningは841バイトです。全体が一致しなければ全区間を再取得します。転送途中のデータはメモリ上にあり、再起動後は受領記録を照会し、結果が不明なら同じ案を再提出します。1案につき最大32区間、HTTP要求本文は最大30,000バイトです。ループバック専用で、任意ファイルの送信、外部ログイン、TLSは対象外です。次は別端末間の認証付きHTTPSで欠落・遅延を検証し、時計のずれとVisitの一致を別途測定します。
+本例の経路と応答JSONはホスト固有です。Node.jsはfetchで送信します。起動時に渡すのは元のプロジェクトと承認済みの識別情報だけです。両クライアントのメッセージはPythonで作成します。変更されたManifestとスコアを最大256バイトずつ4区間で転送し、mimetypeは再利用します。通信の付加情報を除くとEveningは843バイト、Morningは841バイトです。全体が一致しなければ全区間を再取得します。SQLiteで採否決定まで受信済み区間を保持します。曲名変更は1案につき最大32区間、HTTP要求本文は最大30,000バイトです。ループバック専用で、任意ファイルの送信、外部ログイン、TLSは対象外です。次は別端末間の認証付きHTTPSで欠落・遅延を検証し、時計のずれとVisitの一致を別途測定します。
 
-Las rutas y el JSON son locales. Node.js usa fetch. El anfitrión recibe al inicio solo S0 y las identidades aprobadas. Python prepara los mensajes. Se reutiliza mimetype y se transfieren cuatro rangos de hasta 256 bytes de Manifest y Score (843 o 841 bytes sin cabeceras ni envoltorios). Si falla la verificación global, repite todos los rangos. Tras reiniciar se pierde la preparación. Consulta el recibo antes de reenviar. Máximo 32 rangos por propuesta y 30 000 bytes por solicitud. Solo bucle local, sin carga libre, acceso remoto ni TLS. Se probará HTTPS autenticado entre equipos con pérdidas y retrasos. La deriva del reloj y la alineación de Visit se medirán aparte.
+Las rutas y el JSON son locales. Node.js usa fetch. El anfitrión recibe al inicio solo S0 y las identidades aprobadas. Python prepara los mensajes. Se reutiliza mimetype y se transfieren cuatro rangos de hasta 256 bytes de Manifest y Score (843 o 841 bytes sin cabeceras ni envoltorios). Si falla la verificación global, repite todos los rangos. SQLite guarda los rangos hasta la decisión final. Consulta el recibo antes de reenviar. Para títulos, máximo 32 rangos por propuesta y 30 000 bytes por solicitud. Solo bucle local, sin carga libre, acceso remoto ni TLS. Se probará HTTPS autenticado entre equipos con pérdidas y retrasos. La deriva del reloj y la alineación de Visit se medirán aparte.
 
-路由和响应 JSON 为宿主约定。Node.js 使用 fetch。宿主启动时仅收到 S0 和已批准的标识。Python 构造两端消息。复用 mimetype，仅传输 Manifest 与乐曲的四段数据，每段最多 256 字节，净数据为 843 或 841 字节。整体校验失败后重传全部分段。重启会丢失暂存内容，先查回执再提交。每项提案最多 32 段，每次请求正文最多 30,000 字节。仅限本机回环，不支持任意上传、远程登录或 TLS。下一步在两台设备上验证认证 HTTPS 下的丢失和延迟，另行测量时钟漂移与 Visit 对齐。
+路由和响应 JSON 为宿主约定。Node.js 使用 fetch。宿主启动时仅收到 S0 和已批准的标识。Python 构造两端消息。复用 mimetype，仅传输 Manifest 与乐曲的四段数据，每段最多 256 字节，净数据为 843 或 841 字节。整体校验失败后重传全部分段。SQLite 将暂存数据保留至最终决定。曲名修改提案最多 32 段，每次请求正文最多 30,000 字节。仅限本机回环，不支持任意上传、远程登录或 TLS。下一步在两台设备上验证认证 HTTPS 下的丢失和延迟，另行测量时钟漂移与 Visit 对齐。
 
 [Host](host.py) · [Transfer](transfer.py) · [Fixture](fixtures.py) · [Node.js](client.mjs) · [Tests](test_recovery.py)

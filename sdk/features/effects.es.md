@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Salto de posición](#seek)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Salto de posición](#seek) · [Compresor estéreo](#duck)
 
 Texto con asistencia automática.
 
@@ -26,7 +26,7 @@ Toque dos partes desde C con el estado guardado y posiciones MIDI relativas al b
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Keys 0.27.0 estable en Windows x64, ABI 1 y KeysState 1. Sintetizador aparte 0.28.0-rc.2 en pruebas, CC72/74 en 4 motores. Audio idéntico a 32/44,1/48/96 kHz. A 48 kHz y 32 voces, 91 retrasos normales en el ZIP público y 0 con MMCSS de 12288. Sin banco GM/GM2 ni garantía DAW o de plazos. | [0.28.0-rc.2 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.2/instrument-dsp-0.28.0-rc.2-c822440286e0.zip) · [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.1/instrument-dsp-0.28.0-rc.1-0650a2b472f1.zip) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#es) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#es) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#es) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#es) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| Keys 0.27.0 estable en Windows x64, ABI 1 y KeysState 1. Avance CLAP 0.28.0-rc.4 con MIDI 1.0 y estéreo. En Windows x64 a 48 kHz coincidieron 576000 fotogramas PCM16. Validador 0.4.1 con 19 pruebas superadas y 25 omitidas. Sin estado, GM/GM2 ni garantía DAW o de plazos. | [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [0.28.0-rc.3 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.3/instrument-dsp-0.28.0-rc.3-a6369567eb9f.zip) · [0.28.0-rc.3 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.3.json) · [0.28.0-rc.4 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.4.json) · [CLAP](../instrument-dsp/plugin/CLAP.md) · [Pitch Bend](../instrument-dsp/plugin/README.md#bend) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#es) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#es) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#es) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#es) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
@@ -63,3 +63,12 @@ Reanuda el retardo automatizado en otra posición.
 | Estado actual | Uso y pruebas |
 |---|---|
 | rc.5 · Windows x64, 44.1/48 kHz sin conexión, audio y medidor coincidentes en 36 rampas dobles, 44 cambios y 50 inversiones. C99 WASAPI silenciado 48 kHz, 8 inicios con recuperación tras fallo. Requiere entrada y eventos guardados y transporte detenido. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/C-INSERT.md#es) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |
+
+<a id="duck"></a>
+## Compresor estéreo
+
+Atenuar música con la voz o mezclar señal comprimida y directa.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · Estéreo planar e intercalado. 44.1/48 kHz, detector interno, mono y estéreo. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos en 30 s por formato sin excesos. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |

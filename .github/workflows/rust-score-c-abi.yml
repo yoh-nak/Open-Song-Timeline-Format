@@ -1,0 +1,31 @@
+name: Rust Score C ABI
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - '.github/workflows/rust-score-c-abi.yml'
+      - 'sdk/rust/**'
+      - 'examples/sdk/package-c-rust/windows_dll.rs'
+      - 'examples/6.0/a-path-into-the-chorus.ostf'
+  pull_request:
+    paths:
+      - '.github/workflows/rust-score-c-abi.yml'
+      - 'sdk/rust/**'
+      - 'examples/sdk/package-c-rust/windows_dll.rs'
+      - 'examples/6.0/a-path-into-the-chorus.ostf'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchains
+        run: rustup toolchain install 1.85.1 1.86.0 --profile minimal
+      - name: Replay both compiler directions
+        run: python -B -X utf8 sdk/rust/score-c-abi/check_toolchains.py

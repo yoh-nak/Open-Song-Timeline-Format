@@ -17,7 +17,7 @@ Fetch only missing project bytes.
 
 | Current support | Usage and evidence |
 |---|---|
-| Efficient Exchange 1.0.0. Windows loopback HTTP example sends missing Manifest and Score ranges, checks duplicate and reversed delivery and rejects corrupt data. No audio transfer. | [Guide](../../docs/guides/en/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
+| Efficient Exchange 1.0.0. Windows loopback HTTP example replaces a 60 s synthetic WAV in 46 ranges including Score and Manifest. SQLite stores ranges. Final checks load the whole project. | [Guide](../../docs/guides/en/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
 
 <a id="exchange-review"></a>
 ## Edit proposals and conflicts
@@ -35,7 +35,7 @@ Check whether an edit was saved after losing the reply.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project. | [HTTP](../../examples/sdk/network/README.md) |
+| Windows loopback HTTP. Python resumes after SQLite fills during upload or commit. A retry produces one revision. Python and Node.js also recover short edits. No TLS or DAW. | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 history

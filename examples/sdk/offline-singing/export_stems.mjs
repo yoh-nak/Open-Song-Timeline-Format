@@ -1,9 +1,17 @@
 // Reference handoff after singingHost.render. No engine lookup in the receiver.
+import {isDeepStrictEqual} from "node:util";
 import {createHash} from "node:crypto";
 import {mkdirSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 
 export function exportStems(plan, output, directory) {
+  const {sourceSha256,planId} = plan;
+  const packets=validatedStems(plan,output,(stem,i,metadata)=>
+    packet(sourceSha256,planId,i,stem.pcm,stem.audio,metadata));
+  return publish(directory,packets,{sourceSha256,planId});
+}
+
+function validatedStems(plan,output,encode) {
   const {sourceSha256,planId} = plan;
   const digest = x => typeof x==="string" && /^[a-f0-9]{64}$/.test(x);
   if (!plan.ready || !digest(sourceSha256) || !digest(planId) ||
@@ -11,19 +19,24 @@ export function exportStems(plan, output, directory) {
       !plan.voices.length || output.stems.length!==plan.voices.length)
     throw Error("stale render");
   const ids = new Set();
-  const packets = plan.voices.map(({job},i)=>{
+  return plan.voices.map(({job},i)=>{
     const voiceId = job.voice.id;
     const stem = output.stems.find(s=>s.voiceId===voiceId);
     if (!stem || ids.has(voiceId) || job.sourceSha256!==sourceSha256 ||
         !job.requestId || stem.requestId!==job.requestId) throw Error("wrong voice binding");
     ids.add(voiceId);
     const {pcm,audio,requestId,engineId} = stem;
-    if (engineId!==job.capabilities.engineId || pcm.startFrame!==job.pcm.startFrame ||
+    if (pcm.rateHz!==48000 || pcm.channels!==1 || pcm.format!=="s16le" ||
+        !Buffer.isBuffer(audio) || audio.length!==2*pcm.frameCount ||
+        engineId!==job.capabilities.engineId || pcm.startFrame!==job.pcm.startFrame ||
         pcm.frameCount!==job.pcm.frameCount+job.capabilities.timing.tailFrames)
       throw Error("unsupported PCM");
-    return packet(sourceSha256,planId,i,pcm,audio,{voiceId,engineId,requestId,diagnostics:stem.diagnostics,...(stem.update ? {update:stem.update} : {})});
+    const voiceSelection=stem.voiceSelection;
+    if (!isDeepStrictEqual(voiceSelection,job.capabilities.voiceSelection))
+      throw Error("voice-selection-mismatch");
+    return encode(stem,i,{voiceId,engineId,requestId,diagnostics:stem.diagnostics,
+      ...(voiceSelection ? {voiceSelection:structuredClone(voiceSelection)} : {}),...(stem.update ? {update:stem.update} : {})});
   });
-  return publish(directory,packets,{sourceSha256,planId});
 }
 
 function packet(sourceSha256,planId,i,pcm,audio,metadata) {
@@ -48,7 +61,7 @@ function packet(sourceSha256,planId,i,pcm,audio,metadata) {
 function publish(directory,packets,bindings) {
   mkdirSync(directory);
   const manifest = {profile:"singing-stems/1",...bindings,stems:packets.map(p=>p.entry)};
-  for (const {entry,data} of packets) writeFileSync(join(directory,entry.file),data,{flag:"wx"});
+  for (const {entry,data} of packets) if (data) writeFileSync(join(directory,entry.file),data,{flag:"wx"});
   writeFileSync(join(directory,"stems.json"),JSON.stringify(manifest,null,2),{flag:"wx"});
   return manifest;
 }
@@ -77,4 +90,50 @@ export async function exportProjectStems(bytes, pin, cast, directory, {
     });
   });
   return publish(directory,packets,{sourceSha256,planId,packageSha256,dependencies,policy});
+}
+
+// Offline only. Keep one instance per host timeline. Stage audio off the playback thread.
+export function createStemSession(host) {
+  let revision=0, committed=0, previous;
+  async function stage(score,directory) {
+    const current=++revision;
+    const source=Buffer.from(score);
+    const plan=await host.inspect(source);
+    if (current!==revision) throw Error("superseded edit");
+    const next=await host.refresh(source,plan,previous);
+    if (current!==revision) throw Error("superseded edit");
+    const {planId,sourceSha256}=plan;
+    const packets=validatedStems(plan,next,(stem,i,metadata)=>{
+      const {update,pcm,audio,voiceId}=stem;
+      const prior=previous?.stems.find(s=>s.voiceId===voiceId);
+      const entry={...metadata,targetPcm:pcm,pcmSha256:createHash("sha256").update(audio).digest("hex")};
+      if (update?.mode==="full") return packet(sourceSha256,planId,i,pcm,audio,entry);
+      if (!prior || prior.requestId!==update?.previousRequestId ||
+          prior.pcm.startFrame!==pcm.startFrame || prior.audio.length!==audio.length ||
+          prior.engineId!==stem.engineId) throw Error("wrong edit base");
+      if (update.mode==="reused") {
+        if (!audio.equals(prior.audio)) throw Error("changed reused audio");
+        return {entry};
+      }
+      if (update.mode!=="partial" || update.replacedFrames?.length!==2)
+        throw Error("invalid edit mode");
+      const [start,end]=update.replacedFrames;
+      const a=2*(start-pcm.startFrame), b=2*(end-pcm.startFrame);
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+          a<0 || b<=a || b>audio.length ||
+          !audio.subarray(0,a).equals(prior.audio.subarray(0,a)) ||
+          !audio.subarray(b).equals(prior.audio.subarray(b))) throw Error("invalid edit interval");
+      return packet(sourceSha256,planId,i,{...pcm,startFrame:start,frameCount:end-start},
+                    audio.subarray(a,b),entry);
+    });
+    const manifest=publish(directory,packets,{profile:"singing-stem-edit/1",
+      sourceSha256,planId,revision:current,baseRevision:committed,basePlanId:previous?.planId ?? null});
+    // Call synchronously only after every packet has been verified and staged.
+    return {manifest:structuredClone(manifest),commit() {
+      if (current!==revision || committed===current) throw Error("superseded edit");
+      previous=next;
+      committed=current;
+    }};
+  }
+  return {stage};
 }

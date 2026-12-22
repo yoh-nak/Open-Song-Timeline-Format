@@ -1,4 +1,6 @@
-# Instrument DSP 0.28.0-rc.2 · C11 synth preview
+# Instrument DSP 0.28.0-rc.4 · C11 synth preview
+
+[Windows x64 CLAP](CLAP.md) · [Module](instrument.cpp) · [Independent host](clap_host.cpp)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
@@ -31,6 +33,38 @@ flowchart LR
  C --> D[Shared voice pool 1..32]
  D --> E[Planar float L and R]
 ```
+
+<a id="bend"></a>
+## MIDI Pitch Bend · 0.28.0-rc.3
+
+[Pitch test and WAV demo](bend.py) · [C11 host](host.c) · [Event](synth.h)
+
+日本語 · 演奏中にチャンネル別に上下2半音まで音程を変えられます。中央は8192です。ベンドは指定フレームから5 msで変化し、ブロックをまたいで続きます。撥弦では弦の振動を残して遅延時間を変えます。旧版はこのメッセージを拒否します。
+
+English · Bend held and new notes by up to two semitones either way per channel. Center is 8192. The 5 ms ramp starts at the event frame and spans calls. Strings change delay while retaining vibration. Earlier DLLs reject the message.
+
+Español · Cada canal permite variar las notas activas y nuevas hasta dos semitonos en ambos sentidos. El centro es 8192. La transición de 5 ms empieza en el fotograma indicado y continúa entre bloques. La cuerda conserva la vibración al cambiar el retardo. Las DLL anteriores rechazan el mensaje.
+
+简体中文 · 各通道的持续音和新音均可上下弯音两个半音，中心值为 8192。从事件帧开始用 5 毫秒过渡，可跨块延续。拨弦模型调整延迟时保留振动。旧版 DLL 拒绝此消息。
+
+```c
+/* Channel 2, held note, two events in a 512-frame callback. */
+synth_event wheel[] = {{16,0xe1,127,127,0}, {320,0xe1,0,64,0}};
+int result = ostf_synth_process(s,left,right,512,wheel,2);
+```
+
+Status 0xE0 through 0xEF selects channel 1 through 16. Value = a + 128 × b, both bytes 0–127. For values below 8192 divide the signed displacement by 8192, otherwise by 8191. Multiply by 200 for target cents. A linear frequency-ratio ramp takes ceil(rate/200) frames, including silent frames. The first step affects phase advance on the event frame. Retargeting uses the current ratio. Reset returns to center. Malformed data yields SYN_MIDI. Keep wheel messages out of blocks sent to rc.2 or earlier. No range negotiation or per-note expression.
+
+Run `python "%EX%\bend.py"` beside the built DLL. The 12-second bend.wav plays a rise and a fall on saw, FM, table and string in turn. Relative pitch is measured at MIDI 69 against the same unbent voice. A normalized autocorrelation over 2048 frames starting at 100 ms uses parabolic interpolation. The acceptance limit is 2 cents for wheel values 0, 4096, 8193, 12288 and 16383. This does not certify absolute tuning. The string retains its original center tuning. Large bends change the delay read speed, so the transient may differ from a steady oscillator.
+
+|Rate Hz|Maximum relative error in cents|
+|---:|---:|
+|32000|0.26210|
+|44100|0.20380|
+|48000|0.10866|
+|96000|0.06526|
+
+The 4096-frame control matched widths 1, 63, 128, 257 and 512 exactly. Tests cover retargeting, return to center, channel isolation, reset, delay wrap and reuse. Both rc.2 demo WAVs matched byte for byte without bends.
 
 <a id="automation"></a>
 ## CC74 / CC72 · 0.28.0-rc.2
@@ -88,21 +122,21 @@ int first_block(ostf_synth *s, float *left, float *right) {
 - ostf_synth_create(rate, voices) returns an owned handle or NULL. Integer 32000–96000 Hz, 1–32 voices. Release via ostf_synth_destroy(s) off the audio thread. One caller at a time. No KeysState import or change to Keys ABI 1.
 - ostf_synth_patch(s, bank, program, engine, table) installs or replaces one of 128 slots when no voices are active. Bank = 128 × MSB + LSB, program 0–127. Slot zero initially maps 0/0 to saw. SYN_TABLE copies 1024 normalized samples, other engines require NULL. Reset before editing. SYN_FULL means no free slot.
 - ostf_synth_process(s, left, right, frames, events, count) overwrites 1–4096 nonoverlapping aligned float frames per channel. Leave mix headroom. No limiter. Separate readable event storage, 0–256 events sorted by zero-based frame within the block. Equal offsets retain order. Set reserved and the unused Program Change byte to zero. NULL events only at zero count. No allocation, file I/O or locking in processing.
-- MIDI 1.0 channels 1–16. Note On/Off, velocity zero, CC0/32 latched until Program Change, CC7/10/11, CC64, CC72/74, CC120/123. Existing notes keep their patch. Repeated notes release oldest held first. Steal oldest releasing voice then oldest active. Stolen notes have no persistent ID. Instant gain/pan changes and stealing can click. No pitch bend, SysEx, drum mapping or GM reset. Filter unsupported messages in the wrapper.
+- MIDI 1.0 channels 1–16. Note On/Off, velocity zero, CC0/32 latched until Program Change, CC7/10/11, CC64, CC72/74, CC120/123. Existing notes keep their patch. Repeated notes release oldest held first. Steal oldest releasing voice then oldest active. Stolen notes have no persistent ID. Instant gain/pan changes and stealing can click. Pitch bend is fixed at ±2 semitones. No SysEx, drum mapping or GM reset. Filter unsupported messages in the wrapper.
 - SYN_OK is zero. SYN_ARGUMENT covers invalid setup or buffers. Invalid output geometry is untouched. Valid outputs with invalid event storage, SYN_MIDI (unsupported or malformed message) or SYN_UNMAPPED (unknown program) are silenced without advancing state. Call ostf_synth_reset(s) at transport discontinuities to clear voices, pedals and channel state while retaining patches.
-- PolyBLEP saw with variable low-pass, sine phase modulation at 2:1, linear cyclic interpolation and Karplus–Strong with integer delay. High notes may alias and string tuning is approximate. Preview symbols and sound may change.
+- PolyBLEP saw with variable low-pass, sine phase modulation at 2:1, linear cyclic interpolation and Karplus–Strong with fractional delay during bends. High notes may alias and string tuning is approximate. Preview symbols and sound may change.
 
-## Windows 11 x64 · MSVC 2022 17.14.45 /O2 · 48 kHz
+## C11 rc.3 benchmark · Windows 11 x64 · MSVC 2022 17.14.45 /O2 · 48 kHz
 
-Independent C11 DLL consumer. QPC elapsed microseconds for 4096 back-to-back calls per row. 32 notes on 16 channels, eight per engine, retriggered every 64 calls. Other calls send CC74 at offset zero and CC72 on the last frame on all channels. Nearest-rank p99. Late means elapsed over frames / 48000 seconds. No endpoint, CPU-time attribution or DAW test.
+Independent C11 DLL consumer. QPC elapsed microseconds for 4096 back-to-back calls per row. 32 notes on 16 channels, eight per engine, retriggered every 64 calls. Other calls send CC74 at offset zero, a pitch wheel message halfway through and CC72 on the last frame on all channels. Nearest-rank p99. Late means elapsed over frames / 48000 seconds. No endpoint, CPU-time attribution or DAW test.
 
 |Thread|Frames|Median µs|p99 µs|Max µs|Late|
 |---|---:|---:|---:|---:|---:|
-|Normal|64|42.0|258.9|12016.0|19|
-|Normal|128|82.9|1648.7|46078.7|29|
-|Normal|480|322.6|4023.1|22245.7|5|
-|MMCSS Audio|64|41.5|84.8|178.6|0|
-|MMCSS Audio|128|83.5|119.7|2151.8|0|
-|MMCSS Audio|480|313.0|497.5|2372.1|0|
+|Normal|64|46.4|211.7|8812.7|18|
+|Normal|128|93.6|408.6|6214.3|17|
+|Normal|480|352.75|5517.2|28933.6|9|
+|MMCSS Audio|64|47.1|70.4|96.4|0|
+|MMCSS Audio|128|93.3|137.5|2125.0|0|
+|MMCSS Audio|480|347.4|2365.2|2468.0|0|
 
 One run per row. Background load varied. Ten power-of-two block sizes 1–512 matched the 4096-frame control exactly. Tests cover pedal, release, panic, invalid blocks, program rejection and nonzero engine output. Python ctypes rendered 576000 stereo frames in 128-frame blocks. The earlier Keys timing evidence applies only to Keys.

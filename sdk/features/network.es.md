@@ -17,7 +17,7 @@ Descarga solo los bytes que faltan.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio. | [Guía](../../docs/guides/es/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
+| Efficient Exchange 1.0.0. HTTP local en Windows reemplaza un WAV sintético de 60 s en 46 rangos con Score y Manifest. SQLite guarda rangos. La revisión final carga todo el proyecto. | [Guía](../../docs/guides/es/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
 
 <a id="exchange-review"></a>
 ## Propuestas y conflictos
@@ -35,7 +35,7 @@ Comprueba si se guardó un cambio tras perder la respuesta.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original. | [HTTP](../../examples/sdk/network/README.md) |
+| HTTP local en Windows. Python reanuda al recuperar espacio en SQLite durante el envío o la confirmación. Una revisión tras reintentar. Node.js probó cambios cortos. Sin TLS ni DAW. | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
 
 <a id="session-history"></a>
 ## Historial de Distributed Session 0.7

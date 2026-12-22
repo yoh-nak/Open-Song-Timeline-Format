@@ -5,6 +5,7 @@
 #include <audioclient.h>
 #include <avrt.h>
 #include "ping_insert.h"
+#include "duck_insert.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -43,18 +44,30 @@ struct Fixture {
     // The endpoint is interleaved. Only this host boundary packs planar output.
     bool planar,packet,bypass_test;
     std::vector<float> left,right,out_l,out_r;
+    std::unique_ptr<duck_insert,decltype(&duck_destroy)> duck{nullptr,duck_destroy};
+    std::vector<float> key;
+    std::vector<portable_dsp_c_compressor_curve_event> curves;
     Change changes[2];
     std::vector<Change> automation;
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
         planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
         if (dense_seconds) {
             CHECK(packet);
             automation.resize(capacity);
+        }
+        if (ducking) {
+            CHECK(dense_seconds && !toggle);
+            duck_insert* compressor=nullptr;
+            const portable_dsp_c_compressor_settings settings{0,1,0,0,0,0};
+            CHECK(!duck_create(hz,capacity,&settings,.5f,&compressor));
+            duck.reset(compressor);
+            key.resize(length);
+            curves.resize(capacity);
         }
         ping_insert* handle=nullptr;
         CHECK(!ping_create(hz,packet ? 64u : capacity,&handle));
@@ -74,6 +87,17 @@ struct Fixture {
                 const unsigned phase=i%32;
                 wet=phase<8 ? .5f+(phase+1)/32.f :
                     phase<16 ? .75f-(phase-7)/16.f : (phase-15)/32.f;
+            }
+            if (ducking) {
+                key[i]=(i/97)%2 ? 0.f : 1.f;
+                // A unity key 12.0412 dB over threshold at 2:1 halves
+                // amplitude. The parallel mix then returns 75% of dry.
+                const unsigned phase=i%32;
+                const bool compress=phase<8 || (phase>=16 && !(phase%2));
+                const float gain=compress && key[i] ? .75f : 1.f;
+                expected[2*i]=gain*left[i];
+                expected[2*i+1]=gain*right[i];
+                continue;
             }
             if (toggle) {
                 const unsigned phase=i%512;
@@ -117,10 +141,17 @@ struct Fixture {
             local[count++]=ev;
         }
         last_count=count;
+        if (duck) for (unsigned j=0;j<count;++j) {
+            const auto at=local[j].frame_offset;
+            const bool on=((pos+at)%32)!=8 && !((pos+at)%2);
+            curves[j]={at,on ? -12.041199826559248 : 0.,on ? 2. : 1.};
+        }
         if (planar) {
             const float* inputs[]={left.data()+pos,right.data()+pos};
             float* outputs[]={out_l.data(),out_r.data()};
-            const auto rc=packet ? ping_process_planar_packet(insert.get(),inputs,outputs,n,2,local,count)
+            const float* detector[]={duck ? key.data()+pos : nullptr};
+            const auto rc=duck ? duck_process(duck.get(),inputs,outputs,n,detector,1,curves.data(),count)
+                                 : packet ? ping_process_planar_packet(insert.get(),inputs,outputs,n,2,local,count)
                                  : ping_process_planar(insert.get(),inputs,outputs,n,2,local,count);
             if (rc) return false;
             for (unsigned i=0;i<n;++i) {
@@ -129,7 +160,9 @@ struct Fixture {
             }
         } else {
             std::copy_n(source.data()+2*pos,2*n,dst);
-            const auto rc=packet ? ping_process_packet(insert.get(),dst,n,2*n,local,count)
+            const auto rc=duck ? duck_process_interleaved(duck.get(),dst,n,2*n,key.data()+pos,1,n,
+                                                            curves.data(),count)
+                                 : packet ? ping_process_packet(insert.get(),dst,n,2*n,local,count)
                                  : ping_process(insert.get(),dst,n,2*n,local,count);
             if (rc) return false;
         }
@@ -139,6 +172,7 @@ struct Fixture {
     }
     void seek(unsigned target,unsigned capacity) {
         CHECK(target<length && !ping_reset(insert.get()));
+        if (duck) CHECK(!duck_reset(duck.get()));
         pos=0;
         std::vector<float> scratch(2*capacity);
         while (pos<target) CHECK(process(scratch.data(),std::min(capacity,target-pos)));
@@ -277,7 +311,7 @@ void short_offline(unsigned hz) {
     }
 }
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -317,7 +351,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking);
     Transport transport;
     if (restart) transport.prepare(f);
     // One frame per packet is the worst case. Never grow storage during playback.
@@ -425,6 +459,15 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
+        for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,1025,planar,true,2,false,true);
+            float block[2050];
+            for (unsigned start:{0u,271u,hz+13,0u}) {
+                f.seek(start,1025);
+                while (f.pos<f.length) CHECK(f.process(block,std::min(509u,f.length-f.pos)));
+                CHECK(f.rendered==f.expected);
+            }
+        }
         for (unsigned hz:{44100u,48000u}) { short_offline(hz); dense_offline(hz,true); dense_offline(hz,false); }
         for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) {
             Fixture f(hz,1025,planar,true,2,true);
@@ -440,9 +483,11 @@ int main(int argc,char** argv) try {
     }
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
-    const bool interleaved=argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense";
+    const bool duck_lr=argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr";
+    const bool interleaved=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense");
     const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
-    const bool dense=toggle || interleaved || (argc==2 && std::string_view(argv[1])=="--wasapi-dense");
+    const bool ducking=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-duck");
+    const bool dense=ducking || toggle || interleaved || (argc==2 && std::string_view(argv[1])=="--wasapi-dense");
     const bool restart=argc==2 && std::string_view(argv[1])=="--wasapi-restart";
     const bool packet=restart || dense || (argc==2 && std::string_view(argv[1])=="--wasapi-packet");
     const bool mmcss=packet || small || (argc==2 && std::string_view(argv[1])=="--wasapi-planar-mmcss");
@@ -450,7 +495,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

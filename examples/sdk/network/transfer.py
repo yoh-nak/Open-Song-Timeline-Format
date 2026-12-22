@@ -1,19 +1,22 @@
-"""Bounded staging for one approved, score-only 5.4 proposal."""
+"""Bounded staging for one approved, 5.4 proposal."""
 from base64 import b64decode
 from hashlib import sha256
 from io import BytesIO
 import json
 from zipfile import ZipFile, ZipInfo
 
-from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, assemble_efficient_blob,
+from ostf_sdk import (ByteSequence, OstfpLimits, assemble_efficient_blob,
                       check_efficient_proposal_resources, inspect_bound_inventory,
                       inspect_efficient_proposal, make_musical_snapshot_inventory,
                       restore_efficient_blob_chunk)
 
-LIMITS = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=10)
+LIMITS = OstfpLimits(max_archive_bytes=32 << 20, max_expanded_bytes=32 << 20, max_members=10)
 MAX_BODY = 30000
 CHUNK = 256
-MAX_PARTS = 32
+WAV_CHUNK = 2048
+LARGE_CHUNK = 128 * 1024
+MAX_RANGE_BODY = 180000
+MAX_PARTS = 256
 PATHS = ("mimetype", "manifest.json", "score.ostf")
 
 
@@ -36,9 +39,27 @@ class Transfer:
         if sha256(raw).hexdigest() != approval["envelope"]:
             raise ValueError("Unapproved proposal")
         self.target = inspect_bound_inventory(record, MAX_BODY, 10000)
-        if tuple(m.path for m in self.target.members) != PATHS:
-            raise ValueError("Expected a score-only snapshot")
-        self.inventories = [inventory(base), self.target]
+        initial = inventory(base)
+        paths = tuple(m.path for m in self.target.members)
+        if paths != tuple(m.path for m in initial.members) or paths[:3] != PATHS:
+            raise ValueError("Only replacements in an existing snapshot are supported")
+        audio = self.target.members[3:]
+        if audio:
+            if any(m.media_type != "audio/wav" or not m.path.endswith(".wav")
+                   for m in (*initial.members[3:], *audio)):
+                raise ValueError("Only WAV attachments are supported")
+            if sum(a.sha256 != b.sha256 for a, b in zip(initial.members[3:], audio)) != 1:
+                raise ValueError("Expected one changed WAV")
+        self.chunk_size = WAV_CHUNK if audio else CHUNK
+        self.large = any(m.byte_length > WAV_CHUNK * 32 for m in audio)
+        if self.large:
+            self.chunk_size = LARGE_CHUNK
+        expanded = sum(m.byte_length for m in self.target.members)
+        # finish() emits stored ZIP32 with no extra fields, comments or descriptors.
+        headers = 22 + sum(30 + 46 + 2 * len(path.encode("utf-8")) for path in paths)
+        if expanded > LIMITS.max_expanded_bytes or expanded + headers > LIMITS.max_archive_bytes:
+            raise ValueError("Replacement exceeds project limits")
+        self.inventories = [initial, self.target]
         self.proposal = inspect_efficient_proposal(raw, MAX_BODY, 10000, 10000, self.inventories)
         if (self.proposal.transaction_id != approval["tx"]
                 or self.proposal.proposal_identity.sha256 != approval["digest"]
@@ -53,17 +74,18 @@ class Transfer:
         self.requests = []
         self.chunks = {}
         self.ready = None
+        part_limit = MAX_PARTS if self.large else 32
         for blob in self.missing:
-            if not 0 < blob.byte_length <= CHUNK * MAX_PARTS:
+            if not 0 < blob.byte_length <= self.chunk_size * part_limit:
                 raise ValueError("Unsupported member length")
-            for offset in range(0, blob.byte_length, CHUNK):
-                if len(self.requests) >= MAX_PARTS:
+            for offset in range(0, blob.byte_length, self.chunk_size):
+                if len(self.requests) >= part_limit:
                     raise ValueError("Transfer too large")
                 self.requests.append({
                     "protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0",
                     "operation": "blobRequest", "messageId": f"part.{len(self.requests)}",
                     "payload": {"blob": blob.as_dict(), "offset": offset,
-                                "byteLength": min(CHUNK, blob.byte_length - offset)}})
+                                "byteLength": min(self.chunk_size, blob.byte_length - offset)}})
         if not self.requests:
             self.finish()
 
@@ -71,29 +93,42 @@ class Transfer:
         return check_efficient_proposal_resources(self.proposal.original.copy_bytes(), MAX_BODY,
                                                  10000, 10000, self.inventories, self.blobs, LIMITS)
 
-    def receive(self, index, body):
+    def inspect(self, index, body):
         if not 0 <= index < len(self.requests):
             raise ValueError("Unknown range")
         request = json.dumps(self.requests[index]).encode()
-        chunk = restore_efficient_blob_chunk(request, body, MAX_BODY, CHUNK)
-        if index in self.chunks and self.chunks[index].chunk.copy_bytes() != chunk.chunk.copy_bytes():
-            raise ValueError("Conflicting retry")
-        self.chunks[index] = chunk
-        if len(self.chunks) == len(self.requests) and not self.ready:
-            try:
-                self.finish()
-            except (ValueError, SdkError):
-                # Individually valid ranges may still fail the whole-member digest.
-                # No individual part can be trusted after that failure.
-                self.chunks.clear()
-                for blob in self.missing:
-                    self.blobs.pop(blob.sha256, None)
-                raise
+        limit = MAX_RANGE_BODY if self.large else MAX_BODY
+        return restore_efficient_blob_chunk(request, body, limit, self.chunk_size)
 
-    def finish(self):
+    def record(self, index, chunk):
+        if index in self.chunks and self.chunks[index] != chunk.chunk_sha256:
+            raise ValueError("Conflicting retry")
+        # SQLite owns the bytes. Keep only a digest per verified range here.
+        self.chunks[index] = chunk.chunk_sha256
+
+    def finish(self, read=None):
         for blob in self.missing:
-            parts = [part for part in self.chunks.values() if part.blob == blob]
-            self.blobs[blob.sha256] = assemble_efficient_blob(blob, parts, CHUNK * MAX_PARTS, MAX_PARTS)
+            indices = [i for i, req in enumerate(self.requests)
+                       if req["payload"]["blob"] == blob.as_dict()]
+            if self.large:
+                # Requests are generated in ascending offset order. Materialize a member
+                # only once complete, for the existing whole-project SDK checks.
+                output = BytesIO()
+                digest = sha256()
+                for index in indices:
+                    piece = read(index)
+                    if (piece.offset != output.tell() or piece.blob != blob
+                            or piece.chunk_sha256 != self.chunks[index]):
+                        raise ValueError("Unexpected stored range")
+                    data = piece.chunk.copy_bytes()
+                    digest.update(data)
+                    output.write(data)
+                if output.tell() != blob.byte_length or digest.hexdigest() != blob.sha256:
+                    raise ValueError("Member identity mismatch")
+                self.blobs[blob.sha256] = ByteSequence.capture(output.getvalue(), LIMITS.max_expanded_bytes)
+            else:
+                parts = [read(i) for i in indices]
+                self.blobs[blob.sha256] = assemble_efficient_blob(blob, parts, self.chunk_size * 32, 32)
         checked = self.check()
         if checked.state != "local-checks-passed":
             raise ValueError("Incomplete edit")

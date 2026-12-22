@@ -343,3 +343,110 @@ Internal pitch-handoff/1 JSON stores analysis and curve as exact UTF-8 strings a
 | CLI example | f2 hold, 50 ms earlier, 6126-byte edit.json, preview and apply exact |
 
 JA　同一PC内の試験。実DAW・聴感・別OSは未検証。　EN　One machine, no DAW, listening or cross-OS test.　ES　Un equipo, sin DAW, escucha ni pruebas entre sistemas.　ZH　仅在同一台电脑测试，未验证实际 DAW、听感或跨系统兼容性。
+
+<a id="revise-span"></a>
+## Revise one voiced span · 有声区間の再編集 · Editar un tramo sonoro · 重编一个有声区间
+
+[Python CLI](pitch_revise_span.py) · [Test](test_pitch_revise_span.py) · [Handoff](#handoff) · [Takes](pitch_edge_study.md#offsets)
+
+```text
+python -B tools/pitch_revise_span.py SOURCE.wav EDIT.json TRUSTED_SHA256 START END CENTS NEW_FOLDER [--node NODE]
+python -B tools/test_pitch_revise_span.py takes --node node
+```
+
+```python
+# Run from the repository root with fresh output paths, with the f2 take in takes/.
+import json, subprocess, sys
+from pathlib import Path
+
+def run(*cmd):
+    return json.loads(subprocess.check_output([sys.executable, "-B", *cmd]))
+
+source = "takes/f2_long_straight_a.wav"
+handoff = "tools/pitch_handoff.py"
+regions = [[264600, 268244, "mono"], [268244, 268684, "mono"], [268684, 272328, "mono"]]
+info = run("sdk/portable-dsp/examples/c-api/pitch_session.py", "analyze",
+           source, "analysis.json", json.dumps(regions))
+curve = dict(format="pitch-curve-v1", analysisSha256=info["analysisSha256"],
+             points=[[264600, 100], [272328, 100]])
+with Path("curve.json").open("x", encoding="utf8") as stream:
+    json.dump(curve, stream)
+old = run(handoff, "preview", source, "analysis.json", "curve.json", "before")
+new = run("tools/pitch_revise_span.py", source, "before/edit.json", old["handoffSha256"],
+          "264600", "268244", "-200", "after")
+assert new["changed"] and new["previousHandoffSha256"] == old["handoffSha256"]
+# After reviewing after/preview.wav, apply using the new trusted digest.
+assert run(handoff, "apply", source, "after/edit.json", new["handoffSha256"],
+           "applied.wav") == new["receipt"]
+```
+
+| f2 · 44100 Hz · source frames [start, end) | Previous | Revised |
+|---|---|---|
+| 264600–268244 | +100 cents | −200 cents |
+| 268244–268684 | undetected | original PCM |
+| 268684–272328 | +100 cents | previous PCM |
+
+- JA　前の記録の spans から有声区間を1つ選び、元音声に対する移調量を整数セントで置き換えます。区間内の従来のカーブは定数になります。外側は以前のレンダーとバイト単位で照合します。未検出・無声音は原音のままです。別名のプレビューを確認後、新しい照合値で適用します。元に戻すには以前の記録と照合値を使います。検出区間は音符の独立性を保証しません。
+- EN　Select one complete voiced interval from spans. Replace its internal curve with a constant integer-cent shift relative to the original. Compare all exterior bytes against the prior render. Unvoiced and undetected audio stays dry. Review the new preview and apply with the new digest. Retain the previous record and digest for undo. A voiced span does not establish note isolation.
+- ES　Elija un tramo sonoro completo de spans y sustituya su curva por un desplazamiento constante en cents enteros respecto al original. Se comparan los bytes exteriores con el renderizado anterior. Se conserva el original en las partes sordas y sin detección. Revise y aplique con el nuevo resumen. Guarde el registro y el resumen anteriores para deshacer. Un tramo sonoro no garantiza una nota aislada.
+- ZH　从 spans 中选择一个完整的有声区间，以相对原音的固定整数音分替换区间内的曲线。逐字节核对区间外与上次渲染一致。清音和未检出部分保留原音。试听后用新摘要应用，保留旧记录和旧摘要以便撤销。有声区间不保证音符隔离。
+
+| CLI result | Meaning |
+|---|---|
+| previousHandoffSha256, handoffSha256 | Prior and new edit identities |
+| revisedFrames, cents, changed | Source bounds, replacement shift, WAV bytes differ from previous render |
+| expected-one-voiced-span | Reject partial ranges, multiple spans and protected material |
+| invalid-cents, too-many-points | Integer −600…600, maximum 256 curve points including guards |
+| fractional-guard | Old curve at start−1 or end cannot be represented exactly in integer cents. No rounding |
+| outside-span-changed | Reject exterior drift before creating the preview folder |
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · 2026-12-22 · 10 matching previews and applications · zero delay and tail
+
+| Measurement | Result |
+|---|---|
+| 4 VocalSet sustains, two revisions per file, one central 2208-frame window per edit | −200 cents vs original, mean absolute error 0.492 cents, maximum 1.353 cents |
+| Controlled 16 kHz signal, first span | 5 Hz vibrato, measured depth 28.36 → 28.51 cents |
+| Controlled noise and silence | 3200 unvoiced + 3200 undetected frames unchanged |
+| Seams | First difference across every span boundary matched original PCM16 |
+
+- JA　実歌唱の中央440フレームは測定窓より短く区切ったため未検出です。自然な子音を検出した結果ではありません。接続点の測定のみで、実DAW・聴感未確認。レンダー処理は従来のままです。
+- EN　The middle 440 vocal frames were deliberately shorter than one analysis window. Natural consonant detection was not tested. Seam checks cover the joins only. No DAW or listening test. Existing boundary figures apply to the unchanged renderer.
+- ES　Los 440 fotogramas centrales se dejaron por debajo del tamaño de la ventana. No se evaluaron consonantes naturales. Solo se midieron las uniones. Sin DAW ni escucha. El renderizador no cambió.
+- ZH　实唱中间的 440 帧被刻意划为短于分析窗的区间。未验证自然辅音检测。边界仅测接点，未验证实际 DAW 或听感。渲染器未变。
+
+<a id="relative-span"></a>
+## Shift a curve · カーブの相対移調 · Transponer una curva · 曲线相对移调
+
+[CLI](pitch_revise_span.py) · [Tests](test_pitch_revise_span.py) · [Prepare f2](#revise-span)
+
+```text
+python -B tools/pitch_revise_span.py SOURCE.wav EDIT.json TRUSTED_SHA256 START END CENTS NEW_FOLDER --relative [--node NODE]
+```
+
+```python
+undefined```
+
+| f2 source frame | Previous cents | −200 | +200 |
+|---|---:|---:|---:|
+| 264600 | −50 | −250 | 150 |
+| 266400 | 50 | −150 | 250 |
+| 270528 | 50 | −150 | 250 |
+| 272328 (exclusive) | 0 | −200 | 200 |
+
+- JA　単一の有声区間で --relative を指定すると、元の各編集点の位置と点間の音程差を保って整数セント分を加えます。指定しない場合は従来どおり定数に置き換えます。再レンダーの入力は元WAVです。内部の終了境界では直前のサンプルまでを移調し、次の区間を保護します。音声の始端・終端には従来の境界処理が適用されます。
+- EN　Use --relative to add integer cents throughout one voiced span while retaining control positions and interval differences. Omit it for constant replacement. Always render from the original WAV. At an internal end the last shifted frame is end−1. Existing boundary fades still apply.
+- ES　Con --relative se suman cents enteros a un tramo sonoro conservando posiciones e intervalos. Si se omite se mantiene el reemplazo constante. Se renderiza desde el WAV original. En un límite interior el último fotograma transpuesto es end−1. Se mantienen las transiciones.
+- ZH　指定 --relative 时，对一个有声区间整体加上整数音分，保留控制点位置及点间音程差。省略时仍按固定音程替换。始终从原始 WAV 渲染。内部结束边界只移调到 end−1，沿用原有边界淡化处理。
+
+| Result | Meaning |
+|---|---|
+| relative = true | cents is the signed increment. The returned handoff contains ordinary absolute pitch-curve-v1 points. |
+| invalid-cents / shift-out-of-range | The increment and every resulting value must each be within ±600 cents. No clipping. |
+| fractional-guard / too-many-points | Reject inexact integer boundaries or more than 256 points including guards. Use the earlier handoff to undo. |
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet sustains × ±200 cents · 8/8 matching WAVs and receipts · 8/8 exact inverse renders.
+
+- JA　中央の平坦な2208フレームを各1窓測定し、前のレンダーからの移調量の絶対誤差は平均0.186、最大0.308セントでした。傾斜部は制御点の一致を確認しました。合成音で無声音・未検出部・隣の有声音を保持。実DAWと聴感は未確認です。
+- EN　One central 2208-frame window per flat plateau gave mean/max absolute shift errors of 0.186/0.308 cents versus the previous render. Slopes were checked by control points. Controlled audio preserved unvoiced, undetected and neighboring voiced samples. No DAW or listening test.
+- ES　Una ventana central de 2208 fotogramas por tramo plano dio errores absolutos medio y máximo de 0,186 y 0,308 cents respecto al renderizado anterior. Se verificaron los puntos de las pendientes. La prueba sintética conservó los tramos sordos, no detectados y sonoros vecinos. Sin DAW ni escucha.
+- ZH　每段平坦部分中央测量一个 2208 帧窗口，相对前次渲染的移调绝对误差平均 0.186 音分，最大 0.308 音分。斜坡核对控制点。合成音测试保留了清音、未检出段及相邻有声段。未验证实际 DAW 或听感。

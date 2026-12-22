@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| PythonとTypeScript・JavaScriptの機能交渉は安定範囲。Windows・UbuntuでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。 Windows参照ホストでVST3・CLAPの差し替えを検証。以前の権限、提案、Undoは新しい機器に適用できません。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) |
+| PythonとTypeScript・JavaScriptの機能交渉は安定範囲。Windows・UbuntuでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。 Windows参照ホストでVST3・CLAPの差し替え、旧権限の失効、未接続時の他機器の編集と保存状態の復旧を検証。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [復旧](../../examples/sdk/tools-editing/README.md#missing-effects) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

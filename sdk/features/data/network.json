@@ -3,26 +3,26 @@
     "en": {
       "name": "Project range transfer",
       "purpose": "Fetch only missing project bytes.",
-      "status": "Efficient Exchange 1.0.0. Windows loopback HTTP example sends missing Manifest and Score ranges, checks duplicate and reversed delivery and rejects corrupt data. No audio transfer.",
-      "links": "[Guide](../../docs/guides/en/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
+      "status": "Efficient Exchange 1.0.0. Windows loopback HTTP example replaces a 60 s synthetic WAV in 46 ranges including Score and Manifest. SQLite stores ranges. Final checks load the whole project.",
+      "links": "[Guide](../../docs/guides/en/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     },
     "ja": {
       "name": "プロジェクトの分割転送",
       "purpose": "不足している区間だけを取り寄せます。",
-      "status": "Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。",
-      "links": "[ガイド](../../docs/guides/ja/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
+      "status": "Efficient Exchange 1.0.0。WindowsのループバックHTTPで60秒の合成WAVを差し替え。スコアとManifestを含む46区間をSQLiteに保存。最終検査はプロジェクト全体をメモリに読み込みます。",
+      "links": "[ガイド](../../docs/guides/ja/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     },
     "es": {
       "name": "Transferencia por rangos",
       "purpose": "Descarga solo los bytes que faltan.",
-      "status": "Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio.",
-      "links": "[Guía](../../docs/guides/es/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
+      "status": "Efficient Exchange 1.0.0. HTTP local en Windows reemplaza un WAV sintético de 60 s en 46 rangos con Score y Manifest. SQLite guarda rangos. La revisión final carga todo el proyecto.",
+      "links": "[Guía](../../docs/guides/es/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     },
     "zh": {
       "name": "工程分段传输",
       "purpose": "仅获取缺失的工程字节。",
-      "status": "Efficient Exchange 1.0.0。Windows 本机 HTTP 示例仅发送 Manifest 和乐曲所缺分段，支持乱序和重复，拒绝损坏的数据。未验证音频传输。",
-      "links": "[指南](../../docs/guides/zh/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
+      "status": "Efficient Exchange 1.0.0。Windows 本机 HTTP 替换 60 秒合成 WAV，含乐曲和 Manifest 共 46 段，存入 SQLite。最终校验将整个工程读入内存。",
+      "links": "[指南](../../docs/guides/zh/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     }
   },
   "exchange-review": {
@@ -55,26 +55,26 @@
     "en": {
       "name": "Recover an edit after disconnect",
       "purpose": "Check whether an edit was saved after losing the reply.",
-      "status": "Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project.",
-      "links": "[HTTP](../../examples/sdk/network/README.md)"
+      "status": "Windows loopback HTTP. Python resumes after SQLite fills during upload or commit. A retry produces one revision. Python and Node.js also recover short edits. No TLS or DAW.",
+      "links": "[HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     },
     "ja": {
       "name": "切断後の編集結果の照会",
       "purpose": "応答が途切れた編集が保存されたかを確認します。",
-      "status": "WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。",
-      "links": "[HTTP](../../examples/sdk/network/README.md)"
+      "status": "WindowsのループバックHTTPで、転送中・確定時のSQLite容量不足からPythonで復旧。再送後も改訂は1回。短い編集はNode.jsでも確認。TLS・DAWは未検証。",
+      "links": "[HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     },
     "es": {
       "name": "Recuperar el resultado tras un corte",
       "purpose": "Comprueba si se guardó un cambio tras perder la respuesta.",
-      "status": "HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original.",
-      "links": "[HTTP](../../examples/sdk/network/README.md)"
+      "status": "HTTP local en Windows. Python reanuda al recuperar espacio en SQLite durante el envío o la confirmación. Una revisión tras reintentar. Node.js probó cambios cortos. Sin TLS ni DAW.",
+      "links": "[HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     },
     "zh": {
       "name": "断线后查询编辑结果",
       "purpose": "在响应丢失后确认编辑是否已保存。",
-      "status": "Windows 本机 HTTP。Python 宿主重启后，Python 和 Node.js 客户端可查询曲名变更结果。SQLite 保留一次修订和原工程。",
-      "links": "[HTTP](../../examples/sdk/network/README.md)"
+      "status": "Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 TLS 或 DAW。",
+      "links": "[HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py)"
     }
   },
   "session-history": {

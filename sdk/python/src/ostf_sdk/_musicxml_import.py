@@ -10,8 +10,9 @@ from xml.etree import ElementTree as ET
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_xml
 from ._musicxml_export import _export_musicxml, _export_part
+from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
-from ._notation_melody import _LIMIT, stage_notation_melody, stage_piano_score
+from ._notation_melody import _LIMIT, _VALUES, stage_notation_melody, stage_piano_score
 from ._note_staging import CoreNotePlacement
 
 
@@ -28,7 +29,7 @@ def _number(value):
 def _signature(element, depth=0):
     _require(depth <= 12 and not (element.tail or "").strip(), "Unexpected XML nesting or mixed content.")
     text = element.text or ""
-    if element.tag not in ("work-title", "part-name"):
+    if element.tag not in ("work-title", "part-name", "text"):
         text = text.strip()
     return (element.tag, element.attrib, text, [_signature(child, depth + 1) for child in element])
 
@@ -85,6 +86,9 @@ def _normalize(root):
             value, remainder = divmod(_number(item.findtext("duration")) * 480, scale)
             _require(not remainder and 0 < value <= 2880, "Duration is outside the 480 PPQ measure grid.")
             duration.text = str(value)
+            for lyric in item.findall("lyric"):
+                if "number" not in lyric.attrib:
+                    lyric.set("number", "1")
             if item.tag == "note" and item.find("voice") is None:
                 index = list(item).index(duration) + 1 + len(item.findall("tie"))
                 voice = ET.Element("voice")
@@ -93,7 +97,7 @@ def _normalize(root):
     return part, definition.findtext("part-name")
 
 
-def _read_notes(part, piano):
+def _read_notes(part, piano, lines):
     voices = [[], []]
     pending = {}
     cross = []
@@ -152,6 +156,7 @@ def _read_notes(part, piano):
                 name = f"xml{hand + 1}.{len(voices[hand])}"
                 row = [name, onset, end, pitch]
                 voices[hand].append(row)
+                read_lines(item, name, lines)
                 if piano and item.findtext("staff") != str(hand + 1):
                     cross.append(name)
             if item.find("tie[@type='start']") is not None:
@@ -167,31 +172,84 @@ def _read_notes(part, piano):
     return stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
 
 
+def _expand_ties(part, replay):
+    """Expand only plain source attacks to the SDK's within-bar spelling for comparison."""
+    types = dict(_VALUES)
+    count = 0
+    for bar, written in zip(part, replay):
+        expanded = []
+        for index, note in enumerate(bar):
+            pos = len(expanded)
+            if (note.tag != "note" or pos >= len(written) or written[pos].find("tie[@type='start']") is None
+                    or note.find("pitch") is None or any(note.find(tag) is not None for tag in
+                        ("tie", "notations", "dot", "time-modification", "chord"))
+                    or index + 1 < len(bar) and bar[index + 1].find("chord") is not None):
+                expanded.append(note)
+                continue
+            remaining = int(note.findtext("duration"))
+            _require(remaining in types and note.findtext("type") == types[remaining],
+                     "Written value does not match the unsplit duration.")
+            # Only use the generated lengths. All pitch, voice, staff, stem and
+            # attack text come from the input and still face the full tree check.
+            first = True
+            while remaining:
+                _require(len(expanded) < len(written), "Tie would cross a bar.")
+                target = written[len(expanded)]
+                length = _number(target.findtext("duration"))
+                _require(target.tag == "note" and length in types and length <= remaining,
+                         "Invalid tie subdivision.")
+                remaining -= length
+                piece = deepcopy(note)
+                piece.find("duration").text = str(length)
+                piece.find("type").text = types[length]
+                if not first:
+                    for lyric in piece.findall("lyric"):
+                        piece.remove(lyric)
+                kinds = ([] if first else ["stop"]) + (["start"] if remaining else [])
+                marking = ET.Element("notations")
+                for offset, kind in enumerate(kinds, list(piece).index(piece.find("duration")) + 1):
+                    piece.insert(offset, ET.Element("tie", type=kind))
+                    ET.SubElement(marking, "tied", type=kind)
+                piece.insert(len(piece) - len(piece.findall("lyric")), marking)
+                expanded.append(piece)
+                first = False
+            count += 1
+        bar[:] = expanded
+    return count
+
+
 def _import_part(root, data, normalized=False):
     if normalized:
         part, name = root.find("part"), root.findtext("part-list/score-part/part-name")
     else:
         part, name = _normalize(root)
-    expected = _signature(root)
+    _signature(root)  # Reject mixed content before any spelling changes.
     piano = part.findtext("measure/attributes/staves") == "2"
     sound = part.find("measure/direction/sound")
     bpm = sound.get("tempo", "") if sound is not None else ""
     _require(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?", bpm) and 0 < Decimal(bpm) <= 1000,
              "Expected an opening playback tempo in (0, 1000] with up to six decimal places.")
-    staged = _read_notes(part, piano)
+    lines = []
+    staged = _read_notes(part, piano, lines)
     score = json.loads(staged.copy_bytes())
+    if lines:
+        score["notation"]["lyrics"] = lines
+        score["lyrics"] = vocal_data(score, lines)
     score["song"]["title"] = root.findtext("work/work-title")
     score["notation"]["parts"][0]["name"] = name
     # Insert the validated decimal token without a binary floating-point round trip.
     result = json.dumps(score, separators=(",", ":")).replace('"bpm":120', '"bpm":' + bpm, 1).encode()
     _require(len(result) <= _LIMIT, "Reconstructed score exceeds 1 MiB.")
     reopened, _ = _export_part(result)
-    _require(expected == _signature(ET.fromstring(reopened)),
+    replay = ET.fromstring(reopened)
+    splits = _expand_ties(part, replay.find("part"))
+    _require(_signature(root) == _signature(replay),
              "MusicXML contains notation or structure the SDK cannot reproduce. No output written.")
     return result, {"reportVersion": 1, "operation": "import-musicxml", "musicXmlVersion": "4.0",
                     "measures": len(part), "voices": len(score["tracks"]), "staves": 2 if piano else 1,
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(result).hexdigest(),
-                    "regenerated": ["IDs", "480 PPQ", "SDK clip layout"], "projectionChecked": True}
+                    "regenerated": ["IDs", "480 PPQ", "SDK clip layout"], "projectionChecked": True,
+                    "splitNoteCount": splits}
 
 
 def _documents(root):
@@ -244,5 +302,6 @@ def _import_musicxml(data):
     report = results[0][1].copy()
     report.update(parts=len(results), outputSha256=sha256(output).hexdigest(),
                   voices=sum(info["voices"] for _, info in results),
+                  splitNoteCount=sum(info["splitNoteCount"] for _, info in results),
                   staves=sum(info["staves"] for _, info in results))
     return output, report

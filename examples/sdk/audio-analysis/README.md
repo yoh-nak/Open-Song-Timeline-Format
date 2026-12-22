@@ -2,6 +2,10 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Spectral peak ranks / スペクトルピークの順位 / Orden de picos / 频谱峰排名](string-ranks.md)
+
+[Window boundaries / 解析窓の境界 / Límites de ventana / 窗口边界](string-boundary.md)
+
 [Window comparison / 解析窓の比較 / Comparación de ventanas / 分析窗比较](string-windows.md)
 
 [Harmonic changes / 倍音の変化 / Cambios armónicos / 谐波变化](string-harmonics.md)

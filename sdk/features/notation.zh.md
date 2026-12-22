@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[乐谱编辑与 MusicXML](#xml-status) · [钢琴谱跨谱表移动](#piano-staff) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead) · [在当前小节前拆分休止符](#split-playhead)
+[乐谱编辑与 MusicXML](#xml-status) · [钢琴谱跨谱表移动与符杠编辑](#piano-staff) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead) · [在当前小节前拆分休止符](#split-playhead)
 
 本文使用机器辅助编写。
 
@@ -17,16 +17,16 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个乐部最多两个声部。已验证长笛与钢琴合奏及 8 乐部的连音组、延音线和变拍号。不含歌词和反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 实验阶段 · Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) |
 
 <a id="piano-staff"></a>
-## 钢琴谱跨谱表移动
+## 钢琴谱跨谱表移动与符杠编辑
 
-将选中的音符和延音片段移到另一谱表，保留声部与播放位置。
+将音符与倚音一起移动，或在和弦前拆分和重连符杠。保留其他分组和播放位置。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python 示例。TypeScript 验证了跨谱表符杠、延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## 乐谱识别
@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI 验证了 4/4 示例。PDF 与两种模拟扫描的二分及全休止符结果一致，拦截 15 个异常输入。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#long-rests) |
+| Experimental · Windows Python CLI，staff-grid 0.13。PDF 和模拟扫描中验证上行符干 F♯4、下行符干 E5 与三种休止符高度。60 例一致，拦截 333 例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
 
 <a id="delete"></a>
 ## 删除乐句

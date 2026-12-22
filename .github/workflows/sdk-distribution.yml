@@ -864,7 +864,11 @@ jobs:
             $vst3Probe $vst3Module $clapProbe $clapModule
           python $checker --verify-evidence $directTrace --require-saved-ostfp --require-device-bindings --source-commit $env:GITHUB_SHA
           python examples/sdk/tools-editing/check_live_replacement.py clap $clapProbe $clapModule
+          python examples/sdk/tools-editing/check_saved_replacement.py clap $clapProbe $clapModule
+          python examples/sdk/tools-editing/check_unavailable_effects.py clap $clapProbe $clapModule
           python examples/sdk/tools-editing/check_live_replacement.py vst3 $vst3Probe $vst3Module
+          python examples/sdk/tools-editing/check_saved_replacement.py vst3 $vst3Probe $vst3Module
+          python examples/sdk/tools-editing/check_unavailable_effects.py vst3 $vst3Probe $vst3Module
           & $clapProbe $clapModule --gain-pair
           $clapPairTrace = "$work/windows-clap-pair-checkpoint.json"
           $clapPairExports = "$work/clap-pair-exports"

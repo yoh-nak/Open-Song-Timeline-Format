@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [再生位置の移動](#seek)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [再生位置の移動](#seek) · [ステレオコンプレッサー](#duck)
 
 機械支援で作成した資料です。
 
@@ -26,7 +26,7 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Keys 0.27.0はWindows x64のABI 1とKeysState 1が安定。別DLLの試作版0.28.0-rc.2は4音源の明るさと余韻をCC74・72で制御。4レートで一致。48 kHz・32音で各12288回中、公開版は通常91回、MMCSS 0回超過。GM・GM2音色なし。DAW・期限保証外。 | [0.28.0-rc.2 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.2/instrument-dsp-0.28.0-rc.2-c822440286e0.zip) · [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.1/instrument-dsp-0.28.0-rc.1-0650a2b472f1.zip) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#ja) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#ja) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#ja) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| Keys 0.27.0はWindows x64のABI 1とKeysState 1が安定。別音源のCLAP試作版0.28.0-rc.4はMIDI 1.0入力・ステレオ出力。Windows x64、48 kHzで576000フレーム一致。検証19件合格、25件スキップ。状態保存・GM/GM2なし。DAW・期限未検証。 | [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [0.28.0-rc.3 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.3/instrument-dsp-0.28.0-rc.3-a6369567eb9f.zip) · [0.28.0-rc.3 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.3.json) · [0.28.0-rc.4 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.4.json) · [CLAP](../instrument-dsp/plugin/CLAP.md) · [Pitch Bend](../instrument-dsp/plugin/README.md#bend) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#ja) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#ja) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#ja) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
@@ -63,3 +63,12 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | rc.5 · Windows x64、44.1/48 kHzオフラインで同時変更36、時間変更44、反転50地点の波形とメーターが一致。C99消音WASAPI 48 kHzで失敗時の継続を含む8区間を確認。停止中の復元には入力とイベント履歴が必要。実DAW未検証。 | [C99](../../examples/sdk/effects-host/C-INSERT.md#ja) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) |
+
+<a id="duck"></a>
+## ステレオコンプレッサー
+
+ボーカルに合わせて伴奏を下げたり、圧縮音を原音に混ぜたりします。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互のステレオ。44.1/48 kHzで自己・モノ・ステレオ検出を確認。消音WASAPI 48 kHz、モノ検出で各形式30秒・81万件の変更、超過なし。実DAW未検証。 | [C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |

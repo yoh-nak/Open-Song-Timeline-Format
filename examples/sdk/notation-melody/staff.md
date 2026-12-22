@@ -5,22 +5,22 @@
 <a id="staff"></a>
 ## Move selected notes
 
-Use playback IDs from the reviewed score. Send one or more notes to the upper or lower staff, or return each to its own voice's default staff with `home`. Every tied segment follows its note. Other crossings remain in place. Review the candidate before adoption and retain the input bytes for undo.
+Use playback IDs or written event IDs from the reviewed score. Selecting a grace note or any tied segment moves the entire principal note with all its graces. Send one or more notes to the upper or lower staff, or return each to its own voice's default staff with `home`. Every tied segment follows its note. Other crossings remain in place. Review the candidate before adoption and retain the input bytes for undo.
 
 <a id="staff.ja"></a>
 ## 選択音を別の譜表に移す
 
-確認したスコアの再生用音符 ID を指定します。移動先は上段（upper）、下段（lower）、各声部の元の譜表（home）です。タイで結んだ音符は全区間が移動します。選択外の音符は現在の譜表に残ります。元に戻す操作には編集前のバイト列を保存し、候補を確認してから採用します。
+確認したスコアの再生用音符 ID または記譜イベント ID を指定します。前打音・後打音やタイの途中を選ぶと、主音とそれに付く装飾音をまとめて移せます。移動先は上段（upper）、下段（lower）、各声部の元の譜表（home）です。タイで結んだ音符は全区間が移動します。選択外の音符は現在の譜表に残ります。元に戻す操作には編集前のバイト列を保存し、候補を確認してから採用します。
 
 <a id="staff.es"></a>
 ## Mover notas seleccionadas
 
-Use los identificadores de reproducción de la partitura revisada. Elija el pentagrama superior, inferior o el de origen de cada voz con `home`. Se mueven todos los segmentos ligados de la nota. El resto conserva su pentagrama. Revise el resultado y guarde los bytes originales para deshacer.
+Use identificadores de reproducción o de eventos escritos. Al seleccionar una nota de adorno o un segmento ligado, se mueve la nota principal con todos sus adornos. Elija el pentagrama superior, inferior o el de origen de cada voz con `home`. Se mueven todos los segmentos ligados de la nota. El resto conserva su pentagrama. Revise el resultado y guarde los bytes originales para deshacer.
 
 <a id="staff.zh"></a>
 ## 将选中的音符移至另一谱表
 
-使用已检查乐谱的播放音符 ID。选择上谱表、下谱表，或用 `home` 返回各声部的原谱表。延音线连接的所有片段一起移动。未选音符保留在当前谱表。采用前请检查结果，并保存原始字节以便撤销。
+使用已检查乐谱的播放音符 ID 或记谱事件 ID。选择倚音或延音线的任一段时，主音及其所有倚音将一起移动。选择上谱表、下谱表，或用 `home` 返回各声部的原谱表。延音线连接的所有片段一起移动。未选音符保留在当前谱表。采用前请检查结果，并保存原始字节以便撤销。
 
 Machine-assisted translations · 翻訳支援あり · Traducción asistida · 机器辅助翻译
 
@@ -44,12 +44,21 @@ source = Path("piano.ostf").read_bytes()
 revision = sha256(source).hexdigest()
 candidate = move_staff(source, revision, ["r7"], "lower")
 assert move_staff(candidate, sha256(candidate).hexdigest(), ["r7"], "home") == source
+
+from ostf_sdk.core import stage_notation_grace_notes
+decorated = stage_notation_grace_notes(source, [
+    ("tail", "inner:c", "after", 61, "32nd", False)
+]).copy_bytes()
+revision = sha256(decorated).hexdigest()
+moved = move_staff(decorated, revision, [], "home", event_ids=["grace:tail"])
+assert moved == move_staff(decorated, revision, [], "home", event_ids=["event:inner:c:1"])
+assert moved == move_staff(decorated, revision, ["inner:c"], "home")
 ~~~
 
-`move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str) -> bytes` is a reference helper. The CLI reads binary OSTF from stdin and writes only candidate bytes to stdout.
+`move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str, *, event_ids: list[str] | None = None) -> bytes` is a reference helper. The CLI reads binary OSTF from stdin and writes only candidate bytes to stdout.
 
 ~~~text
-python move_staff.py upper|lower|home ID [ID ...] --sha256 HEX
+python move_staff.py upper|lower|home [ID ...] [--event-id EVENT_ID]... --sha256 HEX
 ~~~
 
 | Error / 診断 | Condition |
@@ -57,7 +66,12 @@ python move_staff.py upper|lower|home ID [ID ...] --sha256 HEX
 | INVALID_SOURCE / UNSUPPORTED_SOURCE | Over 1 MiB, malformed or not exactly reproducible by the piano writer |
 | NOT_PIANO | Requires two staves and two tracks |
 | STALE_SOURCE | Reviewed SHA-256 differs |
-| INVALID_SELECTION / UNKNOWN_NOTE | Empty, repeated, over 1024 IDs, invalid target or missing note |
+| INVALID_SELECTION / UNKNOWN_NOTE | Empty, repeated, over 1024 IDs total, invalid target or missing playback note |
+| UNKNOWN_EVENT / NOT_NOTE | Unknown written event or rest. The entire selection is rejected. |
+
+Distinct IDs resolving to one principal are applied once. Pass an empty playback list for event-only selection. Use complete IDs from the current score. The event ID of the after-grace in this example is `grace:tail`. It points at `event:inner:c:1`, the last segment of `inner:c`.
+
+記譜イベントだけで選択する場合は再生用 ID の一覧を空にします。異なる ID が同じ主音を指す場合、移動は1回です。休符や不明な ID が混ざると選択全体を拒否します。
 
 Edit errors produce JSON on stderr, exit 2 and no candidate. SDK diagnostics may also be returned. An unchanged destination is idempotent. Voice membership determines playback. With an explicit C major key, moving the first C sharp down makes the next upper C sharp require a sharp and the lower C natural require a natural. The plain fixture without an explicit key retains written pitches without adding accidental symbols.
 
@@ -66,3 +80,43 @@ Edit errors produce JSON on stderr, exit 2 and no candidate. SDK diagnostics may
  This helper accepts exact SDK piano outputs, not arbitrary score documents or archive input.
 
 Windows x64, CPython 3.12.14 and Node 24.19.0. SDK 1.1.27 and development source. The TypeScript check reopens each candidate, checks both hands, ties and timing, and packages and reopens one OSTFP. No DAW or renderer was tested.
+
+## Edit one beam boundary · 連桁を1か所だけ編集
+
+`edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> bytes`
+
+Select one written note. Split or rejoin the primary beam immediately before its onset. Any chord member selects the same boundary. Other cuts, staff choices and playback remain in place. Secondary beams and hooks follow the SDK grouping rules. The helper reconstructs cuts from visible primary membership, including adjacent isolated notes. It cannot distinguish an ungrouped score from one where all beams were broken.
+
+記譜イベントを1つ選び、その音の直前で連桁を分割（split）または再接続（join）します。和音のどの音を選んでも区切る位置は同じです。別の拍や声部の区切り、表示する譜表、再生位置を保ちます。第2連桁と部分連桁は SDK が組み直します。連桁の指定がない状態とすべての連桁を切った状態は区別できません。どちらも、指定した箇所以外の音はつなぎません。
+
+Seleccione una nota escrita para separar o unir la barra antes de su ataque. Cualquier nota del acorde selecciona el mismo límite. Se conservan los demás cortes, los pentagramas y la reproducción. El SDK recalcula las barras secundarias.
+
+选择一个记谱音符，在其起点之前拆分或重新连接符杠。和弦中各音对应同一边界。保留其他分组、谱表位置及播放时间。SDK 会重新计算次级符杠。
+
+~~~text
+python move_staff.py split|join --event-id EVENT_ID --sha256 HEX
+
+Source Tick     0    120    240    360
+Staff           U     L      L      U
+Before          0=====1======2======3
+split                        ↑
+After           0=====1      2======3
+~~~
+
+~~~python
+from hashlib import sha256
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score, stage_notation_beams
+from move_staff import edit_beam
+
+hand = [CoreNotePlacement(f"r:{i}", i*120, (i+1)*120, 60+i) for i in range(4)]
+piano = stage_piano_score(1, hand, [], ["r:1", "r:2"], dotted=True).copy_bytes()
+before = stage_notation_beams(piano).copy_bytes()
+event = "event:r:2:0"
+after = edit_beam(before, sha256(before).hexdigest(), event, "split")
+assert after != before
+assert edit_beam(after, sha256(after).hexdigest(), event, "join") == before
+~~~
+
+Only interior boundaries in the same automatic SDK beam group are eligible. A beat boundary, rest, grace or first onset returns `NOT_BEAM_BOUNDARY`. A redundant request returns `ALREADY_SPLIT` or `ALREADY_JOINED`. Use the new candidate's hash after each edit. Refer to events by ID, since beam span IDs may be renumbered.
+
+自動連桁の同一グループ内だけが対象です。拍をまたぐ接続、休符、装飾音、グループ先頭の指定は拒否します。編集後は候補のハッシュを再計算してください。連桁の ID は振り直される場合があるため、音符のイベント ID を使用します。

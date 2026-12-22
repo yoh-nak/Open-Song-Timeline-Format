@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。小節内の単音をタイで2〜3音に分ける例も検証済みです。歌詞の伸長線と反復は未対応です。
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.ja) · SVP・VSQX・VPR・USTX・DAWprojectとの試験的な相互変換。Pythonで3声24音を往復確認。各製品での読込は未検証です。
 
@@ -22,6 +22,10 @@
 [separation-host/6](../../../../examples/sdk/separation-host/README.md#set) · Windows x64、rc.4、Python 3.12.14。8 kHzの分割処理、WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを配置・復元。3組6トラックの重なりを全サンプル照合し、破損した組を拒否。同一レートのみ。実DAW・OSTFPは対象外。
 
 [separation-host/7](../../../../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. 各トラックの音量とミュートを反映し、オフラインでステレオfloat32 WAVを出力。257と4093フレームの分割で全70,140フレームが一致。読み出し失敗時は出力なし。
+
+[separation-host/8](../../../../examples/sdk/separation-host/README.md#controls) · Windows x64 rc.4, Python 3.12.14. 移動と保存後に音量とミュートを復元。ミュート時と解除時のWAVが各70,120フレーム一致。旧版は /2 非対応。
+
+[separation-host/9](../../../../examples/sdk/separation-host/README.md#history) · Windows x64 rc.4, Python 3.12.14. 3出力を一括編集。Undo・Redo各70,116フレーム一致。不正な編集後も再実行可能。履歴はメモリー内128回。
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1102,6 +1106,10 @@ audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、�
 audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。
 
 audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。
+
+オフライン例 onset-string-ranks/1 で154組中130組の窓を比較した。50セント超の7組中3組は同じ録音でピーク順位が逆転し、4組は同じか隣の周波数区画に留まった。
+
+オフライン例 onset-string-boundary/1 で境界を越える142フレームをゼロにすると共通の倍音次数がある39件を維持し、窓を移すと35件になった。全方式で同じ58件の主ピークが揃った。
 
 オフライン例 onset-string-windows/1 では下限60 Hzで短い窓を優先し、不足時に長い窓を使うと、主ピークが揃う32件を維持し、未取得45件中27件を補えた。取得率のみの比較。
 

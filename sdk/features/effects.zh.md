@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [播放定位](#seek)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [播放定位](#seek) · [立体声压缩器](#duck)
 
 本文使用机器辅助编写。
 
@@ -26,7 +26,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Keys 0.27.0 的 Windows x64 ABI 1 和 KeysState 1 稳定。独立预览版 0.28.0-rc.2 用 CC74、72 控制四种音源的亮度和释音。四种采样率一致。48 kHz、32 声部各 12288 次，公开版普通模式超时 91 次，MMCSS 为零。无 GM/GM2 音色库，不保证 DAW 或期限。 | [0.28.0-rc.2 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.2/instrument-dsp-0.28.0-rc.2-c822440286e0.zip) · [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.1/instrument-dsp-0.28.0-rc.1-0650a2b472f1.zip) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#zh) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#zh) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#zh) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| Keys 0.27.0 的 Windows x64 ABI 1 和 KeysState 1 稳定。独立 CLAP 预览版 0.28.0-rc.4 支持 MIDI 1.0 输入和立体声输出。Windows x64、48 kHz 下 576000 帧一致。验证通过 19 项，跳过 25 项。不含状态保存或 GM/GM2，未验证 DAW 和期限。 | [0.28.0-rc.2 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json) · [0.28.0-rc.3 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.3/instrument-dsp-0.28.0-rc.3-a6369567eb9f.zip) · [0.28.0-rc.3 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.3.json) · [0.28.0-rc.4 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.4.json) · [CLAP](../instrument-dsp/plugin/CLAP.md) · [Pitch Bend](../instrument-dsp/plugin/README.md#bend) · [CC72/74](../instrument-dsp/plugin/README.md#automation) · [0.28.0-rc.1 SHA-256](../../docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json) · [Synth C11](../instrument-dsp/plugin/README.md#zh) · [ABI 1](../instrument-dsp/c-api/STABILITY.md#zh) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [MMCSS Audio (48 kHz, 480 frames)](../../examples/sdk/keys-c-host/README.md#queues) · [C11 host](../../examples/sdk/keys-c-host/README.md#zh) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
@@ -63,3 +63,12 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | rc.5 · Windows x64，离线 44.1/48 kHz，36 处双渐变、44 处延迟切换和 50 处反向渐变的波形与电平表一致。C99 静音 WASAPI 48 kHz 验证 8 段启动，含跳转失败后的继续。停止后恢复需保留输入和事件。未验证 DAW。 | [C99](../../examples/sdk/effects-host/C-INSERT.md#zh) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) |
+
+<a id="duck"></a>
+## 立体声压缩器
+
+根据人声降低伴奏音量，或混合压缩声与干声。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错立体声。44.1/48 kHz 验证自身、单声道和立体声检测。静音 WASAPI 48 kHz，单声道检测，两种格式各 30 秒、81 万次更新，未超时。未验证 DAW。 | [C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |

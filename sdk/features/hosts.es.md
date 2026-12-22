@@ -17,7 +17,7 @@ Descubre herramientas, negocia una revisión y confirma o deshaz cambios en el a
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Negociación estable en Python y TypeScript/JS. Wheel de Python probado en Windows y Ubuntu. Descubrimiento, transporte, ejecución y deshacer siguen en fase experimental. En Windows se verificó el reemplazo de VST3/CLAP en el anfitrión de referencia. Se invalidan permisos, propuestas y deshacer anteriores. | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) |
+| Negociación estable en Python y TypeScript/JS. Wheel de Python probado en Windows y Ubuntu. Descubrimiento, transporte, ejecución y deshacer siguen en fase experimental. En Windows se probaron sustitución VST3/CLAP, revocación de permisos, edición sin un efecto y recuperación en hosts de referencia. | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [Recuperación](../../examples/sdk/tools-editing/README.md#missing-effects) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

@@ -4,7 +4,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#if defined(_WIN32) && defined(OSTF_SYNTH_BUILD)
+#if defined(OSTF_SYNTH_STATIC)
+#define SYN_API
+#elif defined(_WIN32) && defined(OSTF_SYNTH_BUILD)
 #define SYN_API __declspec(dllexport)
 #elif defined(_WIN32)
 #define SYN_API __declspec(dllimport)
@@ -25,7 +27,9 @@ SYN_API int ostf_synth_patch(ostf_synth *s, uint32_t bank, uint32_t program,
 /* Serialize all calls. Reset retains patches. Events are relative to this block.
    Since 0.28.0-rc.2, CC74 brightness and CC72 release accept 0..127 per
    channel, default 64. Ramps start on the event frame and last ceil(rate/200)
-   frames. Reset restores both defaults. No change to the event layout. */
+   frames. Reset restores both defaults. Since rc.3, status 0xEn
+   uses a=LSB and b=MSB for pitch bend (0..16383, center 8192, +/-2 semitones).
+   Same ramp length. Reset centers all channels. Event layout unchanged. */
 SYN_API void ostf_synth_reset(ostf_synth *s);
 SYN_API int ostf_synth_process(ostf_synth *s, float *left, float *right,
     uint32_t frames, const synth_event *events, uint32_t count);

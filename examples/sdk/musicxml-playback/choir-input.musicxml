@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>朝の歌</work-title></work>
+  <part-list>
+    <score-part id="High"><part-name>Soprano</part-name></score-part>
+    <score-part id="Low"><part-name>Alto</part-name></score-part>
+  </part-list>
+  <part id="High">
+    <measure number="1">
+      <attributes>
+        <divisions>4</divisions>
+        <time><beats>3</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <sound tempo="96"/>
+      <note>
+        <pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>quarter</type>
+        <lyric number="1" name="日本語" placement="below"><text xml:lang="ja">あ</text></lyric>
+        <lyric number="2"><syllabic>begin</syllabic><text xml:lang="en">morn</text></lyric>
+      </note>
+      <note>
+        <pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><type>quarter</type>
+        <lyric number="1"><text xml:lang="ja">さ</text></lyric>
+        <lyric number="2"><syllabic>end</syllabic><text xml:lang="en">ing</text></lyric>
+      </note>
+      <note><rest/><duration>4</duration><type>quarter</type></note>
+    </measure>
+  </part>
+  <part id="Low">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+      <note><rest/><duration>1</duration><type>quarter</type></note>
+      <note>
+        <pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><type>half</type>
+        <lyric><syllabic>single</syllabic><text xml:lang="ja">光 &amp; 風</text></lyric>
+      </note>
+    </measure>
+  </part>
+</score-partwise>

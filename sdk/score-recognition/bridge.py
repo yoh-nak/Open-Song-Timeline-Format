@@ -96,7 +96,7 @@ def _convert(bars, result_bytes, result, pending, corrections, validate_choice=c
             raise ValueError("unresolved " + key)
         else:
             event = options[0]
-        group = event["notes"] if event["kind"] == "eighthPair" else [event]
+        group = event["notes"] if event["kind"] in ("eighthPair","mixedEighths") else [event]
         duration = 480 // len(group)
         for index, event in enumerate(group):
             start = i * 480 + index * duration

@@ -25,7 +25,7 @@ TOPICS = {
 REGISTER = {
     "score": "core-status arrangement",
     "notation": "xml-status piano-staff recognition delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
-    "effects": "dsp-status keys delay feedback both seek",
+    "effects": "dsp-status keys delay feedback both seek duck",
     "singing": "ipa singing hybrid audition-duet midi",
     "pitch": "pitch audition offsets smoothing audio-editing",
     "analysis": "analysis attacks separation separation-host separation-blocks",
