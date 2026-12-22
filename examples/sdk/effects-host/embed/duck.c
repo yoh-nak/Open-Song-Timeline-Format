@@ -5,7 +5,61 @@
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"duck test line %d\n",__LINE__); return 1; } } while (0)
 
+// Compare with a continuous planar reference across both layout switches.
+static int compare_layouts(unsigned hz, size_t channels) {
+    duck_insert *ref=NULL, *fx=NULL;
+    portable_dsp_c_compressor_settings cfg={-9,3,4,11,73,1};
+    CHECK(!duck_create(hz,128,&cfg,.875f,&ref));
+    CHECK(!duck_create(hz,128,&cfg,.875f,&fx));
+    CHECK(!duck_set_mix(ref,.25f) && !duck_set_mix(fx,.25f));
+    float l[128],r[128],kl[128],kr[128],audio[256],key[256],before[256];
+    float a[128],b[128];
+    for (size_t i=0;i<128;++i) {
+        l[i]=audio[2*i]=(float)(i%13)/16;
+        r[i]=audio[2*i+1]=-(float)(i%7)/8;
+        kl[i]=i<31 ? .125f : .5f;
+        kr[i]=i<53 ? 1.f : 0;
+        if (channels) key[i*channels]=kl[i];
+        if (channels==2) key[2*i+1]=kr[i];
+    }
+    const float *in[]={l,r}, *side[]={kl,kr};
+    float *out[]={a,b};
+    portable_dsp_c_compressor_curve_event ev[]={{9,-18,4},{76,-6,2}};
+    CHECK(!duck_process(ref,in,out,128,channels ? side : NULL,channels,ev,2));
+    float *begin[]={l,r};
+    CHECK(!duck_process(fx,in,begin,9,channels ? side : NULL,channels,NULL,0));
+    for (size_t i=0;i<9;++i) CHECK(l[i]==a[i] && r[i]==b[i]);
+    float *lr=audio+18;
+    float *det=channels ? key+9*channels : NULL;
+    ev[0].frame_offset=0;
+    ev[1].frame_offset=67;
+    memcpy(before,audio,sizeof audio);
+    CHECK(!duck_process_interleaved(fx,NULL,0,0,NULL,0,0,NULL,0));
+    CHECK(duck_process_interleaved(fx,lr,68,135,det,channels,68*channels,ev,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(duck_process_interleaved(fx,lr,68,136,det,channels,68*channels+1,ev,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(duck_process_interleaved(fx,lr,68,136,lr+135,1,68,ev,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(duck_process_interleaved(fx,lr,68,136,lr-1,1,68,ev,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    if (channels) {
+        float saved=det[68*channels-1];
+        det[68*channels-1]=NAN;
+        CHECK(duck_process_interleaved(fx,lr,68,136,det,channels,68*channels,ev,2)==PORTABLE_DSP_C_NUMERIC_ERROR);
+        det[68*channels-1]=saved;
+    }
+    CHECK(!memcmp(before,audio,sizeof audio));
+    CHECK(!duck_process_interleaved(fx,lr,68,136,det,channels,68*channels,ev,2));
+    for (size_t i=9;i<77;++i) CHECK(audio[2*i]==a[i] && audio[2*i+1]==b[i]);
+    CHECK(!memcmp(audio+154,before+154,102*sizeof(float)));
+    const float *rest[]={l+77,r+77}, *end_key[]={kl+77,kr+77};
+    float *end[]={l+77,r+77};
+    CHECK(!duck_process(fx,rest,end,51,channels ? end_key : NULL,channels,NULL,0));
+    for (size_t i=77;i<128;++i) CHECK(l[i]==a[i] && r[i]==b[i]);
+    duck_destroy(fx);
+    duck_destroy(ref);
+    return 0;
+}
+
 static int check(unsigned hz) {
+    for (size_t c=0;c<=2;++c) CHECK(!compare_layouts(hz,c));
     duck_insert *s = NULL;
     portable_dsp_c_compressor_settings cfg = {0,2,0,0,0,0};
     CHECK(!duck_create(hz,128,&cfg,1,&s));

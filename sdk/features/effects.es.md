@@ -71,4 +71,4 @@ Atenuar música con la voz o mezclar señal comprimida y directa.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos en 30 s sin excesos. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/DUCK.md#es) · [CSV](../../examples/sdk/effects-host/duck.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · Estéreo planar e intercalado. 44.1/48 kHz, detector interno, mono y estéreo. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos en 30 s por formato sin excesos. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |

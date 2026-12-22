@@ -71,4 +71,4 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、モノ検出で30秒間に81万件の変更、超過なし。実DAW未検証。 | [C99](../../examples/sdk/effects-host/DUCK.md#ja) · [CSV](../../examples/sdk/effects-host/duck.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互のステレオ。44.1/48 kHzで自己・モノ・ステレオ検出を確認。消音WASAPI 48 kHz、モノ検出で各形式30秒・81万件の変更、超過なし。実DAW未検証。 | [C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |
