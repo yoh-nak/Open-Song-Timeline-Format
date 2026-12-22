@@ -5,7 +5,7 @@
   "file": "instrument-dsp-0.28.0-rc.5-ee0f5b76bc19.zip",
   "sha256": "8f0dda6a20eefc6f3f58d5a3ac22bc736ec2bd33010d68a7935ab908d3f8ad0e",
   "byteLength": 165640,
-  "status": "verified-awaiting-approval",
+  "status": "published-verified",
   "channel": "preview",
   "freeBytesBeforeStage": 13686521856,
   "estimatedStagingBytes": 472531,
@@ -20,11 +20,31 @@
     "Nine bad records and two I/O errors, independent identity and version checks. Stubs for apply and verify errors. Earlier d6467d5ad build failed overlapping recall. Revised two-bank snapshot passed 10 x 256 overlapping load/save pairs on each of source and clean ZIP builds.",
     "clap-validator 0.4.1 validate OSTFSynth.clap: 21 passed, 0 failed, 0 warnings, 23 skipped."
   ],
-  "limits": "No DAW, physical endpoint, deadline or GM/GM2 claim. Saves settings only. No publication.",
+  "limits": "No DAW, physical endpoint, deadline or GM/GM2 claim. Saves settings only.",
   "fixtureHashes": {
     "setup.bin": "49cccbfcef1926c0555a7a55e060fa3cd7afcd09313fd5559db70be94c9acba6",
     "recall.events": "f23d69cf8765320dfea6f68cc8180d466b8ca9519621deb04f845763aa80e4a5",
     "recall.f32": "9a8ba2d477b0ae91a4206feab45aac8273bb4e15921b13773d5bdc0c3b7559be",
     "clap-demo.wav": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3"
+  },
+  "tag": "instrument-dsp-v0.28.0-rc.5",
+  "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.5",
+  "download": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.5/instrument-dsp-0.28.0-rc.5-ee0f5b76bc19.zip",
+  "releaseId": 492780238,
+  "approvalEvidenceCommit": "87b32281bdf6ddcdbf90825be6e2d0b912ceff66",
+  "publicVerification": {
+    "date": "2026-12-22",
+    "archive": "Public download, 165640 bytes, approved SHA-256, 70 entries, 69 checksums and source commit matched.",
+    "commands": [
+      "Invoke-WebRequest -Uri <download> -OutFile <file>",
+      "Empty VS 2022 x64 build directory, SRC points to extracted plugin folder, CLAP_SDK points to CLAP 1.2.7",
+      "call \"%SRC%/clap-build.cmd\"",
+      "call \"%SRC%/clap-test.cmd\"",
+      "clap-validator validate OSTFSynth.clap",
+      "python -X utf8 -B \"%SRC%/recall.py\" (10 runs)"
+    ],
+    "audio": "Instrument probe 1: 576000 stereo frames, 100 MIDI events, stop/resume, reset, overflow. Python ctypes Recall reader 1 restored 16 channels at 48 kHz, 8192 exact stereo frames. All four fixture hashes matched.",
+    "state": "9 invalid records and 2 stream failures rejected. 10 x 256 overlapping load/save pairs passed.",
+    "validator": "clap-validator 0.4.1: 21 passed, 0 failed, 0 warnings, 23 skipped. No DAW, physical endpoint or timing test."
   }
 }
