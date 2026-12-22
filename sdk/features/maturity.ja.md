@@ -13,11 +13,11 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **18** · 限定対応 **5** · プレビュー **17** · 実験段階 **20** · 参照例 **8**
+**実装・提供状況**  安定保証 **19** · 限定対応 **5** · プレビュー **17** · 実験段階 **20** · 参照例 **8**
 
 **計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  未検証 **7** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の実時間動作](#scope-singing-host-verification) / [AUv2ホスト](#scope-auv2)) · 保証なし **3** ([Rust・バイナリ互換性](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  未検証 **7** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の実時間動作](#scope-singing-host-verification) / [AUv2ホスト](#scope-auv2)) · 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  ホスト担当 **4** · 対象外 **2** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax))
 
@@ -81,7 +81,8 @@
 | [Package C・詳細レポート](../SCOPE.json)<a id="scope-package-report"></a> | **安定保証** | ABI 1で操作ごとの可否、照合済み外部素材、確認できた代替音声の参照を返します。実際の再生は別途確認します。 |
 | [OSTFP読込（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **安定保証** | C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。 |
 | [Rust・OSTFP読込](../rust/README.md)<a id="scope-rust"></a> | **安定保証** | 対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。 |
-| [Rust・バイナリ互換性](../FEATURES.tsv)<a id="scope-rust-abi"></a> | **保証なし** | Rustのソース互換契約は、ビルド済みバイナリ間のABI互換を保証しません。 |
+| [Rust・バイナリ互換性（Package C経由）](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **安定保証** | Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。 |
+| [Rustクレート・コンパイラーABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **保証なし** | クレートはソース互換を保証します。バイナリ互換が必要な場合はPackage Cを使います。 |
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **安定保証** | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **安定保証** | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **安定保証** | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |

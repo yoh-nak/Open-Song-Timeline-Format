@@ -629,6 +629,21 @@
     "evidence": "../docs/releases/receipts/SDK-1.1.27.json",
     "verification": "Installed and relocated C consumer in SDK 1.1.27 native-candidate CI on Windows x64, Ubuntu x86_64 and macOS arm64. Replayed missing, mismatched, recovered, stale and damaged input and output-buffer controls on Windows."
   },
+  "rustPackageCBinaryCompatibility": {
+    "status": "stable-package-c-abi-path",
+    "abiVersion": 1,
+    "platform": "Windows x64",
+    "baseline": "sdk-v1.1.27",
+    "requiredExports": [
+      "ostf_package_c_abi_version",
+      "ostf_package_check_archive_sha256_v1",
+      "ostf_package_preflight_reviewed_opening_v1"
+    ],
+    "example": "../examples/sdk/package-c-rust/README.md",
+    "scope": "One compiled Rust client can load compatible Package C ABI 1 DLLs and receive the bounded OSTFP reviewed-opening report. Reuses the limits, asset spans and caller-owned output rules of packageCStableReading and packageCOpeningReportStable.",
+    "limits": "Rust crate and compiler ABI remain source-level contracts. Early development binaries can lack required exports. Other operating systems were not replayed for the Rust DLL consumer.",
+    "verification": "Rust 1.85.1 MSVC, same executable against an SDK 1.1.27 DLL and an independent develop build. Missing asset, supplied asset recovery, stale pin before asset I/O, ABI 2 and absent SDK export."
+  },
   "packageCOpeningReportStable": {
     "status": "stable",
     "abiVersion": 1,

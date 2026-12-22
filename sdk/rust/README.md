@@ -16,6 +16,12 @@ Use `inspect_ostfp_stored_zip` or pass a host raw-Deflate inflater to `inspect_o
 
 Read the title and track names of an OSTF score for a Rust song catalog.
 
+<a id="package-c-binary-boundary"></a>
+
+## Use a compatible Package C DLL from a Rust executable
+
+The Rust source contract covers recompiling a Rust application. For Windows x64 applications that need to swap a compatible OSTFP reader DLL while keeping the Rust executable fixed, use the versioned Package C ABI 1. The independent example checks the version and required exports before requesting a reviewed-opening report. [Rust consumer and replay](../../examples/sdk/package-c-rust/README.md)
+
 ## Use the crate from a separate application
 
 Build a local Cargo archive from the repository root. The Cargo archive is for local use.
