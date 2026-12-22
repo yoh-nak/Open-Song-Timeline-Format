@@ -8,6 +8,16 @@
 
 从音乐任务或编程语言开始选择 API。每个条目都说明适用场景、可得到的结果和调用方式。全景图展示各项操作对应的 OSTF 领域。 [OSTF 全景图](../../docs/OVERVIEW.zh.md)
 
+<a id="lite-stable-scope"></a>
+
+## OSTF Lite 的稳定范围
+
+SDK 1.0 契约覆盖 TypeScript、JavaScript 和 Python 中从 Lite 1.0.0 到 Core 5.4.0 的展开，以及约定范围内从 Core 和 OSTFP 到 Lite 的转换。内容标识为 Lite 的旧 `.ostfl.json` 文件也能展开，同时保留原始字节。迁移至 Core 6.0 是独立步骤。
+
+保存前请检查结果。`complete` 提供无省略的候选，`partial` 提供仅包含已授权省略的候选，`rejected` 提供无候选的报告。每个 SDK 的报告可用于核对其实际输出字节。
+
+[展开契约](../API_REFERENCE.md#lite-expansion) · [Core 转换结果](../API_REFERENCE.md#core-to-lite-result) · [OSTFP 转换结果](../API_REFERENCE.md#ostfp-to-lite-result)
+
 ## 按编程语言查找
 
 | 编程语言 | 收录范围 |

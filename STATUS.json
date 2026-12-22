@@ -27424,5 +27424,13 @@
     "verification": "Published SDK 1.1.27 native-candidate CI passed on Windows x64, Ubuntu x86_64 and macOS arm64. Local Windows replay with the published npm and Python assets matched C ABI 1 recovered, missing, mismatch, stale and damaged cases with no-write controls. Legacy 1.4.0/5.4.0 overview and original SHA-256 matched.",
     "pending": "C++ and Rust public interface stability; full edition and playback remain separate.",
     "next": "Evaluate C++ and Rust public reader compatibility separately with old installed clients."
+  },
+  "liteStableConversionCatalog": {
+    "branch": "develop",
+    "status": "existing-sdk-1.0-stable-scope-published-in-feature-catalog",
+    "scope": "bounded-lite-conversion in sdk/SCOPE.json; no runtime or format changes",
+    "verification": "Windows x64 replay against the hashed public SDK 1.1.27 npm and Python archives passed all seven outcomes with source/output artifact identities and omission parity. four-bars.ostfl and the 5.4 baseline 01-song.ostfl.json expanded to equivalent Core 5.4.0 while retaining original bytes in both bindings. SDK 1.1.27 distribution CI passed on Windows, Ubuntu and macOS.",
+    "evidence": "docs/releases/receipts/SDK-1.1.27.json",
+    "next": "Keep unsupported Score-to-Lite losses and additional Lite features separately classified."
   }
 }

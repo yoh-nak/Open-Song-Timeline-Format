@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+OSTF Lite conversion	SDK public API	convertLiteToCore, convertCoreToLiteResult, convertOstfpToLiteResult; Python equivalents	Windows x64, Ubuntu x86_64, macOS arm64	SDK 1.1.27 installed conversion replay; no DAW certification	Stable	API_REFERENCE.md
 Package reader	Native SDK	Package C ABI 1 stable bounded OSTFP reading; see packageCStableReading in SCOPE.json	Windows x64, Ubuntu x86_64, macOS arm64	SDK 1.1.27 installed/relocated C consumer: archive identity, external assets and verified Score overview; full project operations separate	Stable	cpp/include/ostf/package_c.h
 Package reader C++ and Rust	Native SDK	C++ headers and Rust crate	Per SDK verification report	Independent reader fixtures; preview language interfaces	Preview	cpp/README.md
 Rust reader	Native SDK	Rust source API; no stable ABI	Per SDK verification report	Read-only consumer; no DAW certification	Preview	rust/src/lib.rs
