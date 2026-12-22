@@ -107,4 +107,4 @@ Abra el compás actual de un silencio guardado. Los tramos de dos o más compase
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| 0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) |
+| 0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json) |

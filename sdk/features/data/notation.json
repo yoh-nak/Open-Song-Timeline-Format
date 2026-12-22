@@ -264,25 +264,25 @@
       "name": "再生中の小節を開く",
       "purpose": "複小節休符から再生中の小節を開き、前後で2小節以上続く休みをまとめ直します。",
       "status": "0.23.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)",
-      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json)"
     },
     "en": {
       "name": "Reveal the playing measure",
       "purpose": "Open the playing bar in a saved multi-measure rest. Keep remaining runs of two or more grouped.",
       "status": "0.23.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)",
-      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json)"
     },
     "es": {
       "name": "Mostrar el compás en reproducción",
       "purpose": "Abra el compás actual de un silencio guardado. Los tramos de dos o más compases siguen agrupados.",
       "status": "0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)",
-      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json)"
     },
     "zh": {
       "name": "展开当前演奏的小节",
       "purpose": "从多小节休止符中展开正在演奏的小节，保留前后连续两个或更多小节的分组。",
       "status": "0.23.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)",
-      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+      "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json)"
     }
   }
 }

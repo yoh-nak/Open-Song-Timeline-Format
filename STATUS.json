@@ -27545,6 +27545,8 @@
       "check_note_entry.py with SDK 1.1.27"
     ],
     "limits": "Windows x64 CPython 3.12.14. One part, fixed visits. All visits share one written edit. No DAW or renderer. No publication.",
-    "next": "python tools/release_units.py multi-rests 0.23.0-rc.1"
+    "verifiedCommit": "f0ce48ce3888962027caf54d9766b92b0223f801",
+    "receipt": "docs/releases/receipts/multi-rests-v0.23.0-rc.1.json",
+    "next": "Await separate approval before publication"
   }
 }
