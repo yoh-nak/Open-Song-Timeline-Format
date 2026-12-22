@@ -195,7 +195,7 @@
 | [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | 参考宿主的发现、提案传输、执行及撤销仍处于实验阶段。 |
 | [Tools 编辑审批](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **宿主负责** | 协商后由宿主审核并授权编辑。 |
 | [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **实验阶段** | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 |
-| [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 和 macOS 参考宿主验证了状态恢复及与 VST3 共用。 |
+| [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 参考宿主验证同一 CLAP 效果器两实例的双声道隔离、撤销与 OSTFP 恢复。macOS 双实例待验证。两个平台均可与 VST3 并用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
 | [AUv3 宿主](compatibility.zh.md#hosts)<a id="scope-au"></a> | **实验阶段** | macOS 参考宿主已验证 AUv3 与 CLAP 共用。 |
 | [AUv2 宿主](compatibility.zh.md#hosts)<a id="scope-auv2"></a> | **未验证** | 尚无 AUv2 加载或恢复记录，AUv3 的结果不适用于 AUv2。 |
 | [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **范围之外** | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |

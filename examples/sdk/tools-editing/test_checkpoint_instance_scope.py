@@ -8,7 +8,7 @@ import unittest
 
 from check_parameter_checkpoint import (
     BOTH_LOWERED, DEVICES, FIXTURE_PCM, LEAD_LOWERED, ORIGINAL, REOPEN_STAGES, applied, check,
-    check_direct_checkpoint_bindings, check_exported_device_isolation, check_reopen_same_checkpoint, file_identity, frame, observation,
+    check_discovery, check_direct_checkpoint_bindings, check_exported_device_isolation, check_reopen_same_checkpoint, file_identity, frame, observation,
     read_catalog_requests, run, with_session_discovery,
 )
 from native_plugin_state_package import DeviceBinding, NativeState, build_package
@@ -16,6 +16,27 @@ from ostf_sdk import SdkError
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
+    def test_pair_requires_same_product_format_and_channel_with_distinct_slots(self):
+        def verify(first, second):
+            replies = [{"instances": [first, second]}, {"catalog": first}, {"catalog": second}]
+            return check_discovery(replies, DEVICES, None, require_device_bindings=True,
+                                   require_instance_scope=True, pair_format="clap")
+
+        lead, backing = [
+            dict(instanceId=role, plugin=dict(format="clap", pluginId="gain"),
+                 savedDevice=dict(channelId="shared", deviceId=role)) for role in DEVICES
+        ]
+        self.assertEqual(len(verify(lead, backing)), 2)
+        for wrong in (dict(plugin=dict(format="clap", pluginId="different")),
+                      dict(plugin=dict(format="vst3", pluginId="gain")),
+                      dict(savedDevice=dict(channelId="other", deviceId="backing")),
+                      dict(savedDevice=lead["savedDevice"])):
+            with self.subTest(wrong=wrong), self.assertRaises(AssertionError):
+                verify(lead, {**backing, **wrong})
+        with self.assertRaises(AssertionError):
+            verify(dict(lead, plugin=dict(format="vst3", pluginId="gain")),
+                   dict(backing, plugin=dict(format="vst3", pluginId="gain")))
+
     def test_exported_device_states_isolate_both_edits(self):
         bindings = tuple(DeviceBinding("shared-channel", f"{role}-effect") for role in DEVICES)
         listing = {"instances": [

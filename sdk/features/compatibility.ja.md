@@ -52,7 +52,7 @@
 | 形式 | 検出 | ロード | 値の取得 | 変更 | プリセット・状態 | 複数インスタンス |
 |---|---|---|---|---|---|---|
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | 同一製品2台 |
-| CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | VST3と併用 |
+| CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | 同一製品2台・VST3と併用 |
 | VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | 同一製品2台・CLAPと併用 |
 | CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | VST3・AUv3と併用 |
 | AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | CLAPと併用 |

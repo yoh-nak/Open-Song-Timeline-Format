@@ -863,6 +863,14 @@ jobs:
             --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py --direct-ostfp `
             $vst3Probe $vst3Module $clapProbe $clapModule
           python $checker --verify-evidence $directTrace --require-saved-ostfp --require-device-bindings --source-commit $env:GITHUB_SHA
+          & $clapProbe $clapModule --gain-pair
+          $clapPairTrace = "$work/windows-clap-pair-checkpoint.json"
+          $clapPairExports = "$work/clap-pair-exports"
+          python $checker --clap-pair-fixture --require-saved-ostfp --require-device-bindings --require-instance-scope `
+            --require-device-isolation --artifacts $clapPairExports --evidence $clapPairTrace `
+            --host-build 'Windows shared-channel CLAP pair' --source-commit $env:GITHUB_SHA `
+            --identify clap-probe $clapProbe --identify clap-module $clapModule `
+            --host-adapter python examples/sdk/tools-editing/clap_pair_checkpoint_adapter.py $clapProbe $clapModule
           $pairTrace = "$work/windows-vst3-pair-checkpoint.json"
           $pairExports = "$work/vst3-pair-exports"
           python $checker --vst3-pair-fixture --require-saved-ostfp --require-device-bindings --require-instance-scope `
@@ -889,6 +897,8 @@ jobs:
             ${{ runner.temp }}/portable-dsp-validator/exports
             ${{ runner.temp }}/portable-dsp-validator/windows-vst3-pair-checkpoint.json
             ${{ runner.temp }}/portable-dsp-validator/vst3-pair-exports
+            ${{ runner.temp }}/portable-dsp-validator/windows-clap-pair-checkpoint.json
+            ${{ runner.temp }}/portable-dsp-validator/clap-pair-exports
             ${{ runner.temp }}/portable-dsp-validator/shared-sidechain
             ${{ runner.temp }}/portable-dsp-validator/vst3-archive-receiver
           if-no-files-found: error
@@ -1429,6 +1439,10 @@ jobs:
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-direct-ostfp.json" \
             --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
+          python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-clap-pair-checkpoint.json" \
+            --expect-fixture clap-pair --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --artifacts "$evidence/windows-tools-checkpoint/clap-pair-exports" --require-device-isolation \
+            --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-vst3-pair-checkpoint.json" \
             --expect-fixture vst3-pair --require-saved-ostfp --require-device-bindings --require-instance-scope \
             --artifacts "$evidence/windows-tools-checkpoint/vst3-pair-exports" --require-device-isolation \

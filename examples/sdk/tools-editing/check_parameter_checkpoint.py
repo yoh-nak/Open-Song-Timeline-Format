@@ -44,6 +44,9 @@ FIXTURE_PCM = {
     "vst3-clap": (VST3_CLAP_ORIGINAL, VST3_CLAP_LEAD_LOWERED, VST3_CLAP_BOTH_LOWERED),
     "vst3-pair": tuple({"lead": state["lead"], "backing": state["backing"][:1]}
                        for state in (VST3_CLAP_ORIGINAL, VST3_CLAP_LEAD_LOWERED, VST3_CLAP_BOTH_LOWERED)),
+    "clap-pair": tuple({"lead": [state["lead"][0], [-sample for sample in state["lead"][0]]],
+                        "backing": state["backing"]}
+                       for state in (VST3_CLAP_ORIGINAL, VST3_CLAP_LEAD_LOWERED, VST3_CLAP_BOTH_LOWERED)),
     "au-clap": (AU_CLAP_ORIGINAL, AU_CLAP_LEAD_LOWERED, AU_CLAP_BOTH_LOWERED),
 }
 
@@ -255,7 +258,8 @@ def check_direct_checkpoint_bindings(checkpoint, row, instance_ids, *, phase=Non
     return identities
 
 
-def check_discovery(replies, instance_ids, previous, *, require_device_bindings, require_instance_scope):
+def check_discovery(replies, instance_ids, previous, *, require_device_bindings, require_instance_scope,
+                    pair_format=None):
     entries = {}
     for entry in replies[0]["instances"]:
         instance_id = entry["instanceId"]
@@ -283,6 +287,12 @@ def check_discovery(replies, instance_ids, previous, *, require_device_bindings,
     if require_device_bindings or saved_ids:
         assert len(saved_ids) == len(instance_ids), "missing saved device binding"
     assert len(saved_ids) == len(set(saved_ids)), "fixture instances alias the same saved device"
+    if pair_format:
+        products = {identity for identity, _ in identities.values()}
+        assert len(identities) == 2 and len(products) == 1 and next(iter(products))[0] == pair_format, \
+            "expected two instances of one product in the requested format"
+        if saved_ids:
+            assert len({binding[0] for _, binding in identities.values()}) == 1, "expected one shared channel"
     if previous is not None:
         for instance_id, (identity, binding) in identities.items():
             old_identity, old_binding = previous[instance_id]
@@ -292,7 +302,8 @@ def check_discovery(replies, instance_ids, previous, *, require_device_bindings,
 
 
 def with_session_discovery(replay, instance_ids, *, require_device_bindings, require_instance_scope,
-                           discover_before_initial_edit=False):
+                           discover_before_initial_edit=False, fixture=None):
+    pair_format = {"clap-pair": "clap", "vst3-pair": "vst3"}.get(fixture)
     identities = None
 
     def discover_session(stage, requests):
@@ -306,13 +317,13 @@ def with_session_discovery(replay, instance_ids, *, require_device_bindings, req
         if not tail:
             replies, pcm = replay(stage, prefix)
             identities = check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings,
-                                         require_instance_scope=require_instance_scope)
+                                         require_instance_scope=require_instance_scope, pair_format=pair_format)
             return replies[1:], pcm
 
         def checked_next(replies):
             # Validate the reopened target before the first receipt or edit request.
             check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings,
-                                         require_instance_scope=require_instance_scope)
+                                         require_instance_scope=require_instance_scope, pair_format=pair_format)
             first = tail[0]
             return first(replies[1:]) if callable(first) else first
 
@@ -535,7 +546,7 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
 
     scoped_replay = with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
                                            require_instance_scope=require_instance_scope,
-                                           discover_before_initial_edit=fixture != "javascript")
+                                           discover_before_initial_edit=fixture != "javascript", fixture=fixture)
     selected_ids = check(scoped_replay, fixture, instance_ids, gain_ids, independent_openings=fixture != "javascript")
     if fixture != "javascript":
         check_reopen_same_checkpoint(scoped_replay, fixture, instance_ids, selected_ids, discover_before_retry=True)
@@ -618,7 +629,7 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
 
     main_replay = (with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
                                           require_instance_scope=require_instance_scope,
-                                          discover_before_initial_edit=version >= 6)
+                                          discover_before_initial_edit=version >= 6, fixture=fixture)
                    if version >= 2 else replay)
     selected_ids = check(main_replay, fixture, instance_ids, gain_ids, independent_openings=version >= 3)
     if version >= 4:
@@ -645,6 +656,8 @@ if __name__ == "__main__":
                               help="Use measured mono VST3 and stereo CLAP with fresh Project Sync sessions")
     fixture_args.add_argument("--vst3-pair-fixture", dest="fixture", action="store_const", const="vst3-pair",
                               help="Use two mono VST3 gains with fresh Project Sync sessions")
+    fixture_args.add_argument("--clap-pair-fixture", dest="fixture", action="store_const", const="clap-pair",
+                              help="Use two stereo CLAP gains on one channel with fresh Project Sync sessions")
     fixture_args.add_argument("--au-clap-fixture", dest="fixture", action="store_const", const="au-clap",
                               help="Use mono AUv3 and stereo CLAP with fresh Project Sync sessions")
     parser.set_defaults(fixture="javascript")

@@ -18,6 +18,7 @@
 #include <filesystem>
 #include <fstream>
 #include <future>
+#include <functional>
 #include <iomanip>
 #include <initializer_list>
 #include <iostream>
@@ -381,8 +382,18 @@ bool restore_automation_seek(const clap_plugin_t* plugin, int64_t& start) {
     return state->load(plugin, &input);
 }
 
+// Borrowed for the duration of a synchronous host operation only.
+struct GainAccess {
+    const clap_plugin_t* plugin;
+    std::function<std::optional<gain_session::Reading>()> read;
+    std::function<std::optional<gain_session::Reading>(double)> set;
+    std::function<std::string()> capture;
+    std::function<bool(const std::string&)> restore;
+};
+using GainOperation = std::function<bool(const GainAccess&)>;
+
 bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params, GainSession mode,
-                        const ParameterNotices& notices) {
+                        const ParameterNotices& notices, const GainOperation& operation) {
     const bool signal_switch = mode == GainSession::signal_switch;
     const bool level_choice = mode == GainSession::level_choice;
     clap_param_info_t info{};
@@ -472,6 +483,7 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
         const clap_istream_t input{&bytes, read_state};
         return state->load(plugin, &input);
     };
+    if (operation) return operation({plugin, read, set, capture, restore});
     const auto read_info = [&]() -> std::string {
         clap_param_info_t current{};
         if (!params.get_info(plugin, 0, &current) || current.id != info.id || current.name[0] == '\0') return {};
@@ -493,7 +505,8 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
     return true;
 }
 
-bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
+bool test_plugin(const clap_plugin_entry_t& entry, GainSession session,
+                 const GainOperation& operation = {}) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -511,7 +524,7 @@ bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
             if (params) {
                 if (session == GainSession::automation || seek) passed = check_automation_sequence(plugin, *params, start);
-                else if (session != GainSession::off) passed = check_gain_session(plugin, *params, session, notices);
+                else if (session != GainSession::off) passed = check_gain_session(plugin, *params, session, notices, operation);
                 else passed = check_audio(plugin, *params);
             }
             plugin->stop_processing(plugin);
@@ -521,6 +534,33 @@ bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
     if (passed && session == GainSession::off) passed = check_state(*factory, host, plugin, 'G', check_loaded_audio);
     plugin->destroy(plugin);
     return passed;
+}
+
+bool check_gain_pair(const clap_plugin_entry_t& entry) {
+    const auto matches = [](const GainAccess& device, double percent, const std::string& state) {
+        const auto block = device.read();
+        const auto gain = static_cast<float>(percent / 100);
+        return !state.empty() && device.capture() == state && block && block->percent == percent &&
+               block->channels == 2 && block->left == std::array<float, 4>{gain, -gain/2, gain/4, 0} &&
+               block->right == std::array<float, 4>{-gain, gain/2, -gain/4, 0};
+    };
+    return test_plugin(entry, GainSession::gain, [&](const GainAccess& lead) {
+        if (!lead.set(75)) return false;
+        const auto original = lead.capture();
+        const bool passed = test_plugin(entry, GainSession::gain, [&](const GainAccess& backing) {
+            if (lead.plugin == backing.plugin || !matches(backing, 100, backing.capture()) ||
+                !backing.set(50)) return false;
+            const auto other = backing.capture();
+            if (other == original || !matches(lead, 75, original) || !lead.set(25)) return false;
+            const auto lowered = lead.capture();
+            if (lowered == original || !matches(backing, 50, other) || !backing.set(25) ||
+                !matches(lead, 25, lowered) || !matches(backing, 25, lowered)) return false;
+            return backing.restore(other) && matches(backing, 50, other) && matches(lead, 25, lowered) &&
+                   lead.restore(original) && matches(lead, 75, original) && matches(backing, 50, other);
+        });
+        // The surviving instance must also work after its sibling is destroyed.
+        return passed && matches(lead, 75, original);
+    });
 }
 
 struct LatencyProbe {
@@ -4106,6 +4146,7 @@ int main(int argc, char** argv) {
     const bool level_choice = argc == 3 && std::strcmp(argv[2], "--choice-session") == 0;
     const bool automation = argc == 3 && std::strcmp(argv[2], "--automation-session") == 0;
     const bool automation_seek = argc == 3 && std::strcmp(argv[2], "--automation-seek") == 0;
+    const bool gain_pair = argc == 3 && std::strcmp(argv[2], "--gain-pair") == 0;
     const auto session = signal_switch ? GainSession::signal_switch : level_choice ? GainSession::level_choice :
         automation_seek ? GainSession::automation_seek : automation ? GainSession::automation :
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain :
@@ -4179,7 +4220,7 @@ int main(int argc, char** argv) {
     if (argc != 2 && !gain_offline_file && !gain_state_file && !limiter && !planar_chain_transport && !planar_chain && !basic_graph && !basic_graph_observed && !basic_graph_saved && !dense_gain && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
         !native_adoption && !native_score && !native_observed && !timing && !bend_timing && !volume_timing && !instrument_save && !instrument_recall &&
         !native_save && !native_recall && !mpe && !ump && !fallback && !isolated_gain_observed &&
-        session == GainSession::off) return 1;
+        !gain_pair && session == GainSession::off) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
     if (!library) return 2;
@@ -4242,6 +4283,10 @@ int main(int argc, char** argv) {
         });
         else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_rate, benchmark_frames,
                                                          sidechain_automated, sidechain_observed ? argv[1] : nullptr, sidechain_denormals);
+        else if (gain_pair) {
+            passed = check_gain_pair(*entry);
+            if (passed) std::puts("CLAP pair: independent stereo PCM, state, undo and sibling teardown");
+        }
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

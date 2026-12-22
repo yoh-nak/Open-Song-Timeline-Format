@@ -172,6 +172,7 @@ if(BUILD_TESTING)
         target_link_options(portable_dsp_clap_test PRIVATE -static)
     endif()
     add_test(NAME portable_dsp_clap_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap>)
+    add_test(NAME portable_dsp_clap_gain_pair COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap> --gain-pair)
     set_tests_properties(portable_dsp_clap_host PROPERTIES TIMEOUT 30)
     add_test(NAME portable_dsp_clap_planar_chain_host
         COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap> --planar-chain)
