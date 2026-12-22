@@ -1,4 +1,13 @@
 {
+  "singingNativeStems": {
+    "branch": "develop",
+    "verifiedSource": "a055168aa86d0da7605b7e11eeb533c26b60e7a8",
+    "scope": "examples/sdk/offline-singing/export_stems.mjs, SingingStem.cs, check_native_stems.mjs, native-stems.md. singing-stems/1 example.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Node 24.19.0 and .NET Framework x64. Two subprocess engines, 166 exact blocks per voice, 120 to 60 BPM, 3000 frames pre-onset, 256 frames latency compensated, tail and seek checks. Rejected stale plans, shifted starts, wrong hashes and truncated data.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-native-stems-example.zip SHA-256 76afd95d27785126c5871163aedb8d162c8308f137b4c5dc5540e2b3fddc62cf",
+    "next": "Exercise the same reader with verified stored renders from singing_project.mjs."
+  },
   "portableDspStoppedSeek": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "22acf6d9e6b45a3f4a24f8dab2aa789b7af9b7ad",

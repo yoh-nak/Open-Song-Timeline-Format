@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · a055168aa · [C# singing stem transfer](../examples/sdk/offline-singing/native-stems.md#en) Windows, Node 24.19.0 to .NET Framework, 166 blocks per voice. No DAW or real-time test.
+
 2026-12-22 - b991f9fe2 - [Pitch curve trim](../tools/audio_editing.md#trim-curve) - Windows x64 Python preview and Node, 12 exact WAVs across four vocals. Fractional endpoints require opt-in rounding. Listening and DAW checks pending.
 
 ## Stable native OSTFP reading
