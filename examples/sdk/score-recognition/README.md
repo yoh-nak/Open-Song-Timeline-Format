@@ -190,7 +190,21 @@ python ../../../sdk/score-recognition/review.py --mixed-eighths inspect rest-fir
 
 **简体中文** · 核对八分音符的符尾和八分休止符的形状。休止符在前时，升 F 晚半拍发声。调换顺序后须重新确认。
 
-Staff-grid 0.11 reference example, Windows Python CLI. Six readings matched their respective Core references. Removing the flag, the rest dot, the slash or the entire rest blocked 24 readings. The image reader assumes the study’s spacing, upward flag, and low note range. It does not recognize arbitrary subdivisions or independently locate each half. No physical scanner or DAW test.
+Staff-grid 0.12 · Windows Python CLI · electronic PDF, simulated scan PDF and PNG. Run `python check_mixed.py` to regenerate the CC0 variants in memory. The figure above shows the unchanged beat order and Core timing. The two halves still share a box. Only the study grid, low notes and upward flags were tested. No physical scanner or DAW.
+
+| Rest shift in staff spaces | Horizontal flag scale | Core matches | Blocked checks |
+| --- | --- | ---: | ---: |
+| 0 | 1 | 6 | 30 |
+| −0.5 or +0.5 | 0.8 or 1.2 | 24 | 120 |
+| +0.5, rest first, next quarter rest damaged | 1.2 | 0 | 3 |
+
+**日本語**　休符の位置と符尾の幅を変えても発音位置は同じです。休符の重複や記号の欠損は保留します。幅広い符尾の直後でも、次の四分休符の下端が欠けていれば第3拍を要確認とします。
+
+**English** · Missing flag, dot, slash, entire rest or duplicate rests block the beat. A verified wide flag can touch the next search window. Recheck only a centered quarter rest with its hook intact and no competing head.
+
+**Español** · Desplazar el silencio o variar el ancho del corchete conserva el inicio. Los símbolos incompletos o duplicados requieren revisión. Si falta el gancho del silencio siguiente se señala el tercer pulso.
+
+**简体中文** · 移动休止符或改变符尾宽度不会改变起音。标记缺失或休止符重复时须复核。若下一拍四分休止符缺少弯钩，则标记第三拍。
 
 ### Long rests
 

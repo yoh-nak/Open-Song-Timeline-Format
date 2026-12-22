@@ -8,7 +8,7 @@ from check_rest import HERE, Canvas, PdfReader, PdfWriter, sources, capture, bri
 from ostf_sdk.core import read_core_note_window
 
 
-def page(rest_first=False,damage=None):
+def page(rest_first=False,damage=None, shift=0, scale=1):
     buf = BytesIO()
     c = Canvas(buf,pagesize=(640,160),invariant=1)
     c.setFillGray(1)
@@ -23,13 +23,18 @@ def page(rest_first=False,damage=None):
     c.line(x+5.5,65,x+5.5,94)
     if damage!="flag":
         c.setLineWidth(2.6)
-        c.bezier(x+5.5,94,x+8,92,x+16,89,x+12,81)
-    if damage not in ("dot","blank"):
-        c.circle(r-2.6,86.4,2.3,fill=1,stroke=0)
-    if damage not in ("slash","blank"):
-        c.setLineWidth(1.7)
-        c.bezier(r-2.5,85,r,84,r+3,87,r+4,88.5)
-        c.line(r+4,88.5,r-3,71)
+        stem = x+5.5
+        c.bezier(stem,94,stem+2.5*scale,92,stem+10.5*scale,89,stem+6.5*scale,81)
+    for r in ([r-6,r+6] if damage=="two" else [r+shift]):
+        if damage not in ("dot","blank"):
+            c.circle(r-2.6,86.4,2.3,fill=1,stroke=0)
+        if damage not in ("slash","blank"):
+            c.setLineWidth(1.7)
+            c.bezier(r-2.5,85,r,84,r+3,87,r+4,88.5)
+            c.line(r+4,88.5,r-3,71)
+    if damage == "hook":
+        c.setFillGray(1)
+        c.rect(248,74,16,4,fill=1,stroke=0)
     c.save()
     p = PdfReader(HERE/"study.pdf").pages[0]
     p.merge_page(PdfReader(buf).pages[0])
@@ -47,8 +52,13 @@ def check():
         edits = {"key":"0","m1.measure":"complete","m2.measure":"complete",
                  "m1.voice":"single","m2.voice":"single","m1.beam":"none",
                  "m2.beam":"none","m1.repeat":"none","m2.repeat":"none"}
-        for damage in (None,"flag","dot","slash","blank"):
-            for source,kind in sources(page(rest_first,damage)):
+        variants = [(0,1),(-5,.8),(5,.8),(-5,1.2),(5,1.2)]
+        cases = [(dx,width,fault) for dx,width in variants
+                 for fault in (None,"flag","dot","slash","blank","two")]
+        if rest_first:
+            cases.append((5,1.2,"hook"))
+        for shift,scale,damage in cases:
+            for source,kind in sources(page(rest_first,damage,shift,scale)):
                 result = capture(source,kind,mixed=True)
                 req = result["request"]
                 raw = bridge.dump(result).encode()
@@ -56,6 +66,11 @@ def check():
                 fixes = dict(resultSha256=first["resultSha256"],edits=edits)
                 report,data = review.review(req,raw,fixes)
                 beat = result["cells"][1]
+                if damage == "hook":
+                    assert beat["choices"] and not data
+                    assert any(d["id"]=="m1b3" and d["box"]==result["cells"][2]["box"]
+                               for d in report["diagnostics"])
+                    continue
                 if damage:
                     assert not data and not beat["choices"], (rest_first,damage,kind,beat)
                     assert any(d["id"]=="m1b2" and d["box"]==beat["box"] for d in report["diagnostics"])
@@ -94,7 +109,7 @@ def check():
                         stale = subprocess.run([*cli,"stage",*args,approval],capture_output=True)
                         assert stale.returncode and not stale.stdout
                 print(kind,start,report["candidate"]["candidateSha256"],flush=True)
-    print("6 mixed beats and 24 blocked readings")
+    print("30 mixed beats and 153 blocked readings")
 
 
 if __name__=="__main__":

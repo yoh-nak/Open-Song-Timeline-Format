@@ -35,7 +35,7 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Experimental · WindowsのPython CLIで8分音符・8分休符の前後を検証。電子PDFと模擬スキャンの6件で発音位置が一致、欠損24件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
+| Experimental · Windows Python CLI、staff-grid 0.12。電子PDFと模擬スキャンで休符位置と符尾幅を変更。30件一致、欠損・重複153件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
 
 <a id="delete"></a>
 ## フレーズ削除

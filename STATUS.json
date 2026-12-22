@@ -1,4 +1,28 @@
 {
+  "scoreMixedFlagWidths": {
+    "branch": "develop",
+    "base": "afdc58c8a",
+    "engine": "staff-grid 0.12",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 30 matches and 153 blocked checks including duplicate rests and damaged following hooks. Core attacks 480/720. Review 0.5 unchanged.",
+    "limits": "Study grid and upward flags only. No physical scanner, DAW or release.",
+    "next": "Check vertical rest drift and downward flags."
+  },
   "scoreMixedEighths": {
     "branch": "develop",
     "base": "5f4620e56",
