@@ -135,12 +135,18 @@ def vocal(reader, index, lyrics, extend):
         duration = reader.vlq()
         if pitch > 127 or not 1 <= velocity <= 127 or not duration:
             raise ValueError("invalid note-on or duration")
-        reader.expect(bytes([128 + channel, pitch, 0]))
+        status, key_off, release = reader.take(3)
+        if key_off != pitch or not (status == 128 + channel and release <= 127
+                                    or status == 144 + channel and release == 0):
+            raise ValueError(f"invalid note ending at tick {tick + duration}")
         if len(notes) >= 2048:
             raise ValueError("more than 2048 notes in one track")
         suffix = f"{key}.{len(notes)}"
         note = "n." + suffix
-        notes.append(dict(id=note, pitch=pitch, velocity=velocity, start=tick, duration=duration))
+        event = dict(id=note, pitch=pitch, velocity=velocity, start=tick, duration=duration)
+        if status == 128 + channel:
+            event["releaseVelocity"] = release
+        notes.append(event)
         if text is not None:
             words.append(text)
             unit = "u." + suffix
@@ -274,6 +280,8 @@ def convert(source, extend=False, *, clip_report=None):
                   omitted=["channel routing", "metronome settings in standalone Core"],
                   unavailable=["phonetics", "timbre", "original alignment IDs"])
     report.update(shared_channel_info(tracks, channels))
+    report["implicitNoteOffNotes"] = [n["id"] for t in tracks for c in t["clips"]
+                                      for n in c["notes"] if "releaseVelocity" not in n]
     report["clipMode"] = "single" if clip_report is None else "report"
     if clip_report is not None:
         report["clipReportSha256"] = hashlib.sha256(clip_report).hexdigest()

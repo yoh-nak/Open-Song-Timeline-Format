@@ -53,4 +53,4 @@ Intercambia voces monofónicas con cambios de tempo y compás. Recupera clips se
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows Python 3.12.14 · 4096 eventos por tipo. Canales 3 y 16 y dos clips recuperados, siete discrepancias rechazadas. PPQ y compás coincidentes recuperan 24/12/36 pulsos por clic. Solo MIDI da un clip por voz. Sin DAW. Canal 3 compartido, misma altura en 240. Fin en 239 aceptado, 240 y 241 rechazados en ambos órdenes. | [Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#es) |
+| Windows Python 3.12.14 · Ida y vuelta de los 128 valores de liberación y su omisión. 4096 eventos por mapa. Canales 3/16, dos clips y pulsos 24/12/36 recuperados. Misma altura en 240, fin en 239 aceptado y 240/241 rechazados en ambos órdenes. Sin DAW. | [Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#es) |
