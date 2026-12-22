@@ -68,7 +68,7 @@
 | [OSTFP読込（Rust）](../rust/README.md) | 安定範囲 | 対応パッケージの読込専用ソース契約です。バイナリABIの保証はありません。 |
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope) | 安定範囲 | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window) | 安定範囲 | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
-| [プラグイン状態の保存](../typescript/FEATURES.tsv) | 限定対応 | TypeScript・PythonでOSTFP内の保存状態を差し替えます。ホストでの再生は別途確認が必要です。 |
+| [プラグイン状態の保存](../typescript/FEATURES.tsv) | 安定範囲 | OSTFP内でローカルに紐付けられたVST3・CLAP・AUの状態を差し替え、再読込できます。実プラグインでの状態復元・再生は別の契約です。 |
 | [ネイティブ環境の復元可否判定](../python/src/ostf_sdk/FEATURES.tsv) | プレビュー | TypeScript・Pythonで復元条件を調べます。プラグインのロードは行いません。 |
 | [PCM照合](../typescript/FEATURES.tsv) | 限定対応 | TypeScript・Pythonでパッケージ内のPCM記録を検証します。聴感品質は判定しません。 |
 

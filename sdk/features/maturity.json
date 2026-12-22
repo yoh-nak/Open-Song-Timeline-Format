@@ -127,23 +127,23 @@
   },
   "plugin-state": {
     "area": "files",
-    "level": "scoped",
+    "level": "stable",
     "target": "../typescript/FEATURES.tsv",
     "en": [
       "Packaged plug-in state",
-      "TypeScript and Python replace stored state. Host playback requires separate checks."
+      "Stable replacement and reopening of one locally bound VST3, CLAP or AU state in OSTFP. Native restoration and playback are separate."
     ],
     "ja": [
       "プラグイン状態の保存",
-      "TypeScript・PythonでOSTFP内の保存状態を差し替えます。ホストでの再生は別途確認が必要です。"
+      "OSTFP内でローカルに紐付けられたVST3・CLAP・AUの状態を差し替え、再読込できます。実プラグインでの状態復元・再生は別の契約です。"
     ],
     "es": [
       "Estado del complemento en OSTFP",
-      "TypeScript y Python sustituyen el estado guardado. Hay que verificar la reproducción en el anfitrión."
+      "Sustitución y reapertura estables de un estado VST3, CLAP o AU vinculado localmente en OSTFP. La restauración y reproducción son independientes."
     ],
     "zh": [
       "插件状态存储",
-      "TypeScript 和 Python 可替换包内状态，宿主播放需另行验证。"
+      "稳定支持替换并重新读取 OSTFP 内本地绑定的 VST3、CLAP 或 AU 状态。实际插件恢复和播放使用独立契约。"
     ]
   },
   "restore": {

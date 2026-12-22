@@ -431,6 +431,8 @@ JavaScript and Python reopen the package and check the state bytes for each devi
 
 ### Replace one saved device state
 
+The installed SDK regression covers VST3, CLAP and AU archive writes with opaque fixture bytes. It checks different-length replacements, exact no-op ZIPs, member and binding preservation, stale and mismatched requests, missing devices, and refusal of a shared state. The host replay below exercises native application separately. [Installed archive regression](check_opaque_plugin_state.py)
+
 The same replay captures a second VST3 state at 62.5%. Each SDK stages the replacement against the original ZIP identity and the exact saved plug-in ID. Both SDKs produce identical ZIP bytes. In fresh instances, VST3 restores 62.5% and CLAP still restores 25%. The Score, unrelated WAV and CLAP state member remain byte-identical.
 
 Reusing the old ZIP identity, or supplying another plug-in ID, is refused. An unchanged state returns the exact ZIP. A different byte length is staged as opaque data and its declarations are updated. The host commits the candidate and owns Undo. [API contract](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)

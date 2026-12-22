@@ -1770,11 +1770,13 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 
 ## Replace saved plug-in state
 
+Stable OSTFP state storage contract for TypeScript, JavaScript and Python. A host can stage the bytes of one preset edit, reopen the candidate and retain the prior archive for Undo. Native state application and playback have their own checks. [SDK scope](SCOPE.json)
+
 `replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved channel and device IDs, a format of `vst3`, `clap` or `au`, the exact stored plug-in ID, and nonempty native state bytes captured by the host.
 
 The writer stages an OSTFP 2.0.0 with a single Production companion. The device must have an exclusive local `pluginState` binding with a declared digest and length. The writer updates the state member, both digest and length declarations, and the Manifest's Production digest. It reopens the result. Other member bytes and binding descriptors are preserved. Identical input state returns the original ZIP bytes.
 
-A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Archive replay and native reference example](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
 An existing AAX device remains readable as saved Production data. Its format declaration and bound state bytes survive an edit to a different supported device in the same package. AAX state replacement through this API returns SDK.INVALID_ARGUMENT. [Preservation check](../examples/sdk/tools-editing/check_opaque_plugin_state.py)
 

@@ -258,6 +258,22 @@
     "omittableSongFields": ["subtitle", "description", "languages"],
     "identity": "Whole original archive and completed Lite output; losses use the actual score member path."
   },
+  "pluginStateReplacement": {
+    "status": "stable",
+    "implementationBaseline": "sdk-v1.1.27",
+    "typescript": "replaceOstfpPluginState",
+    "python": "replace_ostfp_plugin_state",
+    "input": "Bounded OSTFP 2.0.0/Core 6.0.0 with one Production companion and an exclusive local pluginState binding. Supply exact archive identity, channel, device, plug-in format and ID, and nonempty state bytes.",
+    "formats": [
+      "vst3",
+      "clap",
+      "au"
+    ],
+    "result": "A reopenable staged candidate with updated state, lengths and digests, and unchanged unrelated member bytes and binding descriptors. Identical state returns the exact original archive.",
+    "compatibility": "Keep public signatures, input ownership, exact unchanged-state output, documented refusal codes and staged result semantics. Existing opaque device bytes survive a supported peer edit.",
+    "limits": "External or shared state, history and opaque dependencies are outside the write scope. Hosts own capture, native restore, playback, commit and Undo.",
+    "verification": "examples/sdk/tools-editing/check_opaque_plugin_state.py and .mjs, installed public npm and wheel replay on Windows x64."
+  },
   "liteNoteWindow": {
     "status": "stable",
     "implementationBaseline": "sdk-v1.1.27",

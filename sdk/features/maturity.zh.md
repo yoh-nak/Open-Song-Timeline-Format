@@ -68,7 +68,7 @@
 | [OSTFP 读取（Rust）](../rust/README.md) | 稳定范围 | 仅保证支持范围内的只读源码接口，无稳定二进制 ABI。 |
 | [OSTF Lite](../reference/README.zh.md#lite-stable-scope) | 稳定范围 | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window) | 稳定范围 | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
-| [插件状态存储](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 可替换包内状态，宿主播放需另行验证。 |
+| [插件状态存储](../typescript/FEATURES.tsv) | 稳定范围 | 稳定支持替换并重新读取 OSTFP 内本地绑定的 VST3、CLAP 或 AU 状态。实际插件恢复和播放使用独立契约。 |
 | [原生恢复评估](../python/src/ostf_sdk/FEATURES.tsv) | 预览版 | TypeScript 和 Python 检查恢复条件，不加载插件。 |
 | [PCM 核验](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 核验包内 PCM 记录，不评估听感。 |
 
