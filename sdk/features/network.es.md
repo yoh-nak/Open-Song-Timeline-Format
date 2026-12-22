@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
+[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Reanudar una edición con TLS mutuo](#network-mtls) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
 
 Texto con asistencia automática.
 
@@ -35,7 +35,16 @@ Comprueba si se guardó un cambio tras perder la respuesta.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| HTTP local en Windows. Python reanuda al recuperar espacio en SQLite durante el envío o la confirmación. Una revisión tras reintentar. Node.js probó cambios cortos. Sin TLS ni DAW. | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+| HTTP local en Windows. Python reanuda al recuperar espacio en SQLite durante el envío o la confirmación. Una revisión tras reintentar. Node.js probó cambios cortos. Sin DAW. | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+
+<a id="network-mtls"></a>
+## Reanudar una edición con TLS mutuo
+
+Continúa el envío de un WAV tras sustituir el certificado del participante.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| HTTPS local en Windows, TLS 1.3. Python y Node.js reanudan un WAV de 200 ms tras rotar certificados y recuperan el recibo. Se rechazan certificados y permisos anteriores al reiniciar. | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
 
 <a id="session-history"></a>
 ## Historial de Distributed Session 0.7

@@ -1,0 +1,2 @@
+# Ephemeral X.509 test fixtures only. Apache-2.0 OR BSD-3-Clause
+cryptography==50.0.2

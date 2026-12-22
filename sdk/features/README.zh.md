@@ -21,7 +21,7 @@
 | [音高与音频编辑](pitch.zh.md) | <a id="pitch"></a>[音高编辑](pitch.zh.md#pitch) · <a id="audition"></a>[试听对比](pitch.zh.md#audition) · <a id="offsets"></a>[编辑位置对比](pitch.zh.md#offsets) · <a id="smoothing"></a>[C99 平滑](pitch.zh.md#smoothing) · <a id="audio-editing"></a>[Audio Editing](pitch.zh.md#audio-editing) |
 | [音频分析与分离](analysis.zh.md) | <a id="analysis"></a>[起音分析](analysis.zh.md#analysis) · <a id="attacks"></a>[pitch-comb](analysis.zh.md#attacks) · <a id="separation"></a>[HPSS / pitch-comb](analysis.zh.md#separation) · <a id="separation-host"></a>[separation-host/1](analysis.zh.md#separation-host) · <a id="separation-blocks"></a>[separation-host/2](analysis.zh.md#separation-blocks) |
 | [Tools 与宿主](hosts.zh.md) | <a id="tools-status"></a>[OSTF Tools](hosts.zh.md#tools-status) · <a id="mac-playback"></a>[macOS · VST3](hosts.zh.md#mac-playback) |
-| [网络协作](network.zh.md) | <a id="exchange-ranges"></a>[工程分段传输](network.zh.md#exchange-ranges) · <a id="exchange-review"></a>[编辑提案与冲突](network.zh.md#exchange-review) · <a id="network-recovery"></a>[断线后查询编辑结果](network.zh.md#network-recovery) · <a id="session-history"></a>[Distributed Session 0.7 历史恢复](network.zh.md#session-history) · <a id="session-read"></a>[Distributed Session 0.8 读取](network.zh.md#session-read) |
+| [网络协作](network.zh.md) | <a id="exchange-ranges"></a>[工程分段传输](network.zh.md#exchange-ranges) · <a id="exchange-review"></a>[编辑提案与冲突](network.zh.md#exchange-review) · <a id="network-recovery"></a>[断线后查询编辑结果](network.zh.md#network-recovery) · <a id="network-mtls"></a>[使用双向 TLS 恢复编辑](network.zh.md#network-mtls) · <a id="session-history"></a>[Distributed Session 0.7 历史恢复](network.zh.md#session-history) · <a id="session-read"></a>[Distributed Session 0.8 读取](network.zh.md#session-read) |
 
 ## 兼容性表
 

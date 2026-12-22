@@ -2,7 +2,7 @@
 from base64 import b64decode
 from hashlib import sha256
 from dataclasses import asdict
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
 import os
 import secrets
@@ -13,6 +13,7 @@ from ostf_sdk import EfficientCommitHost, EfficientTransactionStore
 from ostf_sdk import SdkError
 from transfer import MAX_BODY, MAX_RANGE_BODY, inventory
 from staging import Staging
+from transport import ReviewServer, server_context
 
 SCOPE = "project-efficient/review"
 MAX_STATE = 100000
@@ -60,11 +61,14 @@ def open_review(db, base, approvals):
 
 
 def serve(path, interrupt):
-    db = sqlite3.connect(path)
     # Trusted launch channel supplies only S0 and approved identities, never S1.
     config = json.loads(sys.stdin.readline())
     base = b64decode(config["base"], validate=True)
     approvals = config["approvals"]
+    # Reject an invalid TLS configuration before touching saved work.
+    context = server_context(config["tls"], approvals) if "tls" in config else None
+    pins = config["tls"]["participants"] if context else {}
+    db = sqlite3.connect(path)
     staging, process = open_review(db, base, approvals)
     # Optional trusted test setting. Limit only this SQLite connection.
     if "extra_pages" in config:
@@ -83,7 +87,7 @@ def serve(path, interrupt):
             headers = self.headers.get_all("Authorization", [])
             actor = next((name for name, token in grants.items()
                           if headers == ["Bearer " + token]), None)
-            if not actor:
+            if not actor or not self.server.allows(self.connection, actor):
                 return self.send_error(403)
             grant = approvals[actor]
             route = f"/review/project-efficient/{actor}/{grant['tx']}/{grant['digest']}"
@@ -132,7 +136,7 @@ def serve(path, interrupt):
 
         do_GET = do_POST = handle_review
 
-    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+    with ReviewServer(Handler, context, pins) as server:
         print(json.dumps([server.server_port, grants]), flush=True)
         server.serve_forever()
 

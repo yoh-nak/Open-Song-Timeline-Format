@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **19** · 限定対応 **5** · プレビュー **17** · 実験段階 **20** · 参照例 **10**
+**実装・提供状況**  安定保証 **19** · 限定対応 **5** · プレビュー **17** · 実験段階 **20** · 参照例 **11**
 
 **計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -58,7 +58,7 @@
 | [トラックのフリーズ](../reference/python/archive.md#stage_draft_track_freeze) | 部分対応 | 草案APIで検証済みの音声と元の素材を保存。 | トラックの音声生成、再生元の切替 |
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | 部分対応 | 直列DSPでPCMを生成。WAV保存はオフライン例で確認。 | 全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](../../examples/sdk/offline-singing/native-stems.md) | 参照例 | NodeとC#の例で合成歌声2パートを個別に受け渡し。 | 任意のトラック・バス選択と一括書出 |
-| [ネットワークと共同制作](network.ja.md#network-recovery) | 参照例 | WAVの差し替えを中断した区間から再開し、保存結果を照会します。 | 端末間の通信、本人確認、権限管理 |
+| [ネットワークと共同制作](network.ja.md#network-recovery) | 参照例 | WAVの差し替えを中断した区間から再開し、保存結果を照会します。 | 利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。 |
 
 <a id="details"></a>
 ## 機能別の成熟度と根拠
@@ -210,9 +210,10 @@
 |---|---|---|
 | [プロジェクトの分割転送](network.ja.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **限定対応** | Efficient Exchange 1.0.0。WindowsのループバックHTTPで60秒の合成WAVを差し替え。スコアとManifestを含む46区間をSQLiteに保存。最終検査はプロジェクト全体をメモリに読み込みます。 |
 | [編集案の作成と競合判定](network.ja.md#exchange-review)<a id="scope-exchange-review"></a> | **限定対応** | 固定5.4の依存関係が閉じた音楽スナップショットに限定。ホストが編集範囲を承認し、プロジェクトと受領記録を一括保存します。 |
-| [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **参照例** | WindowsのループバックHTTPで、転送中・確定時のSQLite容量不足からPythonで復旧。再送後も改訂は1回。短い編集はNode.jsでも確認。TLS・DAWは未検証。 |
+| [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **参照例** | WindowsのループバックHTTPで、転送中・確定時のSQLite容量不足からPythonで復旧。再送後も改訂は1回。短い編集はNode.jsでも確認。DAWは未検証。 |
 | [Distributed Session 0.7の履歴復旧](network.ja.md#session-history)<a id="scope-session-history"></a> | **限定対応** | 信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。 |
 | [Distributed Session 0.8の読込](network.ja.md#session-read)<a id="scope-session-read"></a> | **限定対応** | Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。 |
-| [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **ホスト担当** | 参照例は承認済みの1案に一時的な権限を付与。端末間の認証・失効管理・TLSはホストの担当です。 |
+| [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **ホスト担当** | 利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。 |
 | [別端末間の共同編集](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **計画段階** | 次は認証付きHTTPSで遅延・欠落・再送時の受領記録を別端末間で照合します。 |
 | [複数端末の同期再生](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **計画段階** | 端末間の時計のずれとVisitの一致を測定する計画です。遠隔合奏の遅延は保証していません。 |
+| [相互TLSによる編集再開](network.ja.md#network-mtls)<a id="scope-network-mtls"></a> | **参照例** | WindowsのループバックHTTPSでTLS 1.3を使用。証明書を更新し、PythonからNode.jsへ200ミリ秒のWAV転送を引き継ぎ、確定結果を復旧。再起動後は旧証明書と旧許可を拒否。 |

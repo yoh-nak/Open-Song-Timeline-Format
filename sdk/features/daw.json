@@ -581,22 +581,22 @@
     "en": [
       "Network collaboration",
       "Resume an interrupted WAV replacement and recover the saved result.",
-      "Authentication, remote transport and access policy"
+      "Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities."
     ],
     "ja": [
       "ネットワークと共同制作",
       "WAVの差し替えを中断した区間から再開し、保存結果を照会します。",
-      "端末間の通信、本人確認、権限管理"
+      "利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。"
     ],
     "es": [
       "Colaboración en red",
       "Reanuda el envío de un WAV y consulta el resultado guardado.",
-      "Autenticación, transporte remoto y permisos"
+      "El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos."
     ],
     "zh": [
       "网络协作",
       "续传替换的 WAV 并查询保存结果。",
-      "身份认证、跨设备传输和授权"
+      "宿主负责注册、证书签发、运行时吊销和跨设备信任策略。"
     ]
   }
 }

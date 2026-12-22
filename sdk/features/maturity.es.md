@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **10**
+**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **11**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -58,7 +58,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
-| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Reanuda el envío de un WAV y consulta el resultado guardado. | Autenticación, transporte remoto y permisos |
+| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Reanuda el envío de un WAV y consulta el resultado guardado. | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
 
 <a id="details"></a>
 ## Madurez y pruebas por función
@@ -210,9 +210,10 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Transferencia por rangos](network.es.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Soporte limitado** | Efficient Exchange 1.0.0. HTTP local en Windows reemplaza un WAV sintético de 60 s en 46 rangos con Score y Manifest. SQLite guarda rangos. La revisión final carga todo el proyecto. |
 | [Propuestas y conflictos](network.es.md#exchange-review)<a id="scope-exchange-review"></a> | **Soporte limitado** | Solo instantáneas musicales cerradas de 5.4. El anfitrión autoriza los cambios y guarda el proyecto y el recibo juntos. |
-| [Recuperar el resultado tras un corte](network.es.md#network-recovery)<a id="scope-network-recovery"></a> | **Ejemplo de referencia** | HTTP local en Windows. Python reanuda al recuperar espacio en SQLite durante el envío o la confirmación. Una revisión tras reintentar. Node.js probó cambios cortos. Sin TLS ni DAW. |
+| [Recuperar el resultado tras un corte](network.es.md#network-recovery)<a id="scope-network-recovery"></a> | **Ejemplo de referencia** | HTTP local en Windows. Python reanuda al recuperar espacio en SQLite durante el envío o la confirmación. Una revisión tras reintentar. Node.js probó cambios cortos. Sin DAW. |
 | [Historial de Distributed Session 0.7](network.es.md#session-history)<a id="scope-session-history"></a> | **Soporte limitado** | Recupera eventos, pistas asignadas y posición a partir de una instantánea fiable. La revisión de SQLite se separa del estado musical. |
 | [Lectura de Distributed Session 0.8](network.es.md#session-read)<a id="scope-session-read"></a> | **Soporte limitado** | El lector de Core 6.0.0 valida funciones y vínculos de instantáneas y eventos. Falta la aplicación completa de eventos. |
-| [Acceso de participantes](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Responsabilidad del anfitrión** | El ejemplo otorga acceso temporal a una propuesta. El anfitrión gestiona autenticación, revocación y TLS entre equipos. |
+| [Acceso de participantes](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Responsabilidad del anfitrión** | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
 | [Colaboración entre dos equipos](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **Previsto** | Se prevé comprobar recibos por HTTPS autenticado con retrasos, pérdidas y reintentos. |
 | [Reproducción sincronizada](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **Previsto** | Se medirán la deriva del reloj y la alineación de Visit entre equipos. Sin garantía de latencia para tocar en directo. |
+| [Reanudar una edición con TLS mutuo](network.es.md#network-mtls)<a id="scope-network-mtls"></a> | **Ejemplo de referencia** | HTTPS local en Windows, TLS 1.3. Python y Node.js reanudan un WAV de 200 ms tras rotar certificados y recuperan el recibo. Se rechazan certificados y permisos anteriores al reiniciar. |

@@ -1,7 +1,7 @@
 """Exercise both client roles with a real HTTP disconnect and host restart."""
 from base64 import b64decode, b64encode
 from contextlib import contextmanager
-from http.client import HTTPConnection, RemoteDisconnected
+from http.client import HTTPConnection, HTTPSConnection, RemoteDisconnected
 from io import BytesIO
 import json
 from zipfile import ZipFile
@@ -14,6 +14,7 @@ import unittest
 
 from hashlib import sha256
 from fixtures import approved_edits
+from transport import client_context
 from ostf_sdk import read_blob_range
 from transfer import CHUNK, MAX_BODY, local_members
 
@@ -21,11 +22,13 @@ HERE = Path(__file__).resolve().parent
 
 
 @contextmanager
-def running(path, base, edits, interrupt=False, *, extra_pages=None):
+def running(path, base, edits, interrupt=False, *, extra_pages=None, tls=None):
     approvals = {name: {"tx": p.transaction_id, "digest": p.proposal_identity.sha256,
                         "envelope": sha256(p.original.copy_bytes()).hexdigest()}
                  for name, (p, _, _) in edits.items()}
     config = {"base": b64encode(base).decode(), "approvals": approvals}
+    if tls is not None:
+        config["tls"] = tls
     if extra_pages is not None:
         config["extra_pages"] = extra_pages
     args = [sys.executable, str(HERE / "host.py"), path]
@@ -42,14 +45,17 @@ def running(path, base, edits, interrupt=False, *, extra_pages=None):
             child.wait(timeout=10)
 
 
-def request(port, route, token, body=None, node=False):
+def request(port, route, token, body=None, node=False, *, tls=None):
     if node:
         data = dict(port=port, route=route, token=token,
                     body=None if body is None else b64encode(body).decode())
+        if tls is not None:
+            data["tls"] = tls
         output = subprocess.check_output(["node", str(HERE / "client.mjs")],
                                          input=json.dumps(data).encode(), timeout=10)
         return json.loads(output)
-    conn = HTTPConnection("127.0.0.1", port, timeout=30)
+    conn = (HTTPSConnection("127.0.0.1", port, timeout=30, context=client_context(tls))
+            if tls is not None else HTTPConnection("127.0.0.1", port, timeout=30))
     try:
         conn.request("GET" if body is None else "POST", route, body,
                      {"Authorization": "Bearer " + token})

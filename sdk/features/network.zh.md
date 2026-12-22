@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
+[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [使用双向 TLS 恢复编辑](#network-mtls) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
 
 本文使用机器辅助编写。
 
@@ -35,7 +35,16 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 TLS 或 DAW。 | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+| Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 DAW。 | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+
+<a id="network-mtls"></a>
+## 使用双向 TLS 恢复编辑
+
+更换参与者证书后继续上传 WAV。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。 | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 历史恢复

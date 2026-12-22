@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
+[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [相互TLSによる編集再開](#network-mtls) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
 
 機械支援で作成した資料です。
 
@@ -35,7 +35,16 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| WindowsのループバックHTTPで、転送中・確定時のSQLite容量不足からPythonで復旧。再送後も改訂は1回。短い編集はNode.jsでも確認。TLS・DAWは未検証。 | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+| WindowsのループバックHTTPで、転送中・確定時のSQLite容量不足からPythonで復旧。再送後も改訂は1回。短い編集はNode.jsでも確認。DAWは未検証。 | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+
+<a id="network-mtls"></a>
+## 相互TLSによる編集再開
+
+参加者の証明書を更新してWAVの転送を再開します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| WindowsのループバックHTTPSでTLS 1.3を使用。証明書を更新し、PythonからNode.jsへ200ミリ秒のWAV転送を引き継ぎ、確定結果を復旧。再起動後は旧証明書と旧許可を拒否。 | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7の履歴復旧

@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
+[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Resume an edit with mutual TLS](#network-mtls) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
 
 Machine-assisted text.
 
@@ -35,7 +35,16 @@ Check whether an edit was saved after losing the reply.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows loopback HTTP. Python resumes after SQLite fills during upload or commit. A retry produces one revision. Python and Node.js also recover short edits. No TLS or DAW. | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+| Windows loopback HTTP. Python resumes after SQLite fills during upload or commit. A retry produces one revision. Python and Node.js also recover short edits. No DAW. | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
+
+<a id="network-mtls"></a>
+## Resume an edit with mutual TLS
+
+Continue a WAV upload after replacing a participant certificate.
+
+| Current support | Usage and evidence |
+|---|---|
+| Windows loopback HTTPS, TLS 1.3. Python and Node.js resume a 200 ms WAV after certificate rotation and recover a lost receipt. Old certificates and grants are rejected on restart. | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 history

@@ -332,7 +332,7 @@
   "networkCollaborationRoadmap": {
     "date": "2026-12-22",
     "branch": "develop",
-    "status": "Windows loopback HTTP reference verified for title edits and WAV replacements through a 60-second synthetic take, including SQLite capacity recovery. SDK Core unchanged.",
+    "status": "Windows HTTP and mutual TLS 1.3 loopback reference examples. SDK Core unchanged.",
     "verifiedSource": "7cb00801a117c3363b9eb5e51e506ac2b2341418",
     "sdk": "TypeScript and Python 1.1.27, source checkout",
     "evidence": [
@@ -353,16 +353,17 @@
       "Add resumable notifications with a snapshot fallback. Keep Distributed Session 0.7 lifecycle history separate from the project revision and storage revision. Establish an independent 0.8 event application matrix for Core 6.0.0 before claiming parity.",
       "Measure clock uncertainty, drift and Visit alignment before synchronized playback. Evaluate live audio latency and jitter separately. Automatic musical merges and low-latency ensemble playing are outside the first scope."
     ],
-    "notRun": "No physical disk exhaustion, two-device HTTPS, real login, DAW or playback. Final validation still uses the whole project in memory. 32 MiB archive and expanded limits. No package release.",
-    "next": "Add authenticated HTTPS transport tests with independent clients, including reconnect and revoked access, before two-device measurements.",
+    "notRun": "Two devices, live revocation, user enrollment, playback, external DAW and long recordings over TLS. No SDK package release.",
+    "next": "Test the authenticated transport under delayed, dropped and replayed replies. Keep two-device certification separate from loopback.",
     "localReference": {
       "source": "examples/sdk/network/",
       "command": "PYTHONPATH=sdk/python/src python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v",
-      "evidence": "Windows Python 3.12.14 host, Python and Node.js 24.19.0 clients, two sender orders. Committed before forced exit. Fresh grant, receipt lookup, exact retry, stale-base rejection, original Undo bytes, unchanged revision, revoked and cross-scope grants, wrong content and size checked. Node uses fetch only.",
+      "evidence": "Windows Python 3.12.14 host, Python and Node.js 24.19.0 clients, two sender orders. Committed before forced exit. Fresh grant, receipt lookup, exact retry, stale-base rejection, original Undo bytes, unchanged revision, revoked and cross-scope grants, wrong content and size checked. Node uses fetch for HTTP and node:https for TLS.",
       "catalog": "sdk/features/maturity.ja.md#area-network",
       "transfer": "examples/sdk/network/transfer.py and test_recovery.py. Two passing sender orders. Manifest and Score only, 4 ranges (843 or 841 bytes). Tested swapped inventory, wrong range, bad chunk digest, incomplete commit, reverse and duplicate delivery, pending lookup and whole-member failure with valid chunk digest.",
       "wav": "examples/sdk/network/{transfer.py,staging.py,wav_fixture.py,test_wav_resume.py,host.py}. Five HTTP tests passed including two title regressions. Synthetic 48 kHz mono PCM16, 9600 frames. 19244 WAV bytes plus 1736 Score and Manifest bytes. Python delivered six ranges, Node.js the remaining six after restart. Exact project, backing and Undo bytes, receipt replay, invalid stored range and revoked access checked.",
-      "longTake": "examples/sdk/network/{transfer.py,staging.py,host.py,wav_fixture.py,test_long_take.py}. Seven tests passed. Python sent 5760044 WAV bytes (48 kHz mono PCM16) plus Score and Manifest in 46 ranges. SQLite page limits caused HTTP 507 during staging and publication. After restart, only missing ranges were sent, ready survived termination and replay produced one revision with exact result and Undo bytes. Checked exact stored ZIP and expanded boundaries and one byte below."
+      "longTake": "examples/sdk/network/{transfer.py,staging.py,host.py,wav_fixture.py,test_long_take.py}. Seven tests passed. Python sent 5760044 WAV bytes (48 kHz mono PCM16) plus Score and Manifest in 46 ranges. SQLite page limits caused HTTP 507 during staging and publication. After restart, only missing ranges were sent, ready survived termination and replay produced one revision with exact result and Undo bytes. Checked exact stored ZIP and expanded boundaries and one byte below.",
+      "mtls": "examples/sdk/network/{transport.py,host.py,client.mjs,test_mtls.py,tls_fixture.py,requirements-mtls.txt}. Python 3.12.14, OpenSSL 3.5.8, Node.js 24.19.0, cryptography 50.0.2 test fixtures only. 11 network tests passed including four TLS cases. Certificate rotation at host restart, 6+6 range transfer of a 200 ms synthetic WAV, receipt after forced exit, exact retry. Wrong host, untrusted issuer, missing or wrong-purpose client certificate, duplicate pin, other participant, replaced certificate and stale grant refused."
     }
   },
   "singingNativeStems": {

@@ -1,4 +1,4 @@
-# HTTP edit recovery · Efficient Exchange 1.0.0
+# HTTP and HTTPS edit recovery · Efficient Exchange 1.0.0
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh)
 Machine-assisted text · 機械翻訳支援 · Traducción asistida · 机器辅助翻译
@@ -6,8 +6,39 @@ Machine-assisted text · 機械翻訳支援 · Traducción asistida · 机器辅
 ```powershell
 # Repository root, Python 3.12 and Node.js 24 on PATH
 $env:PYTHONPATH = "sdk/python/src"
+# Test certificates only, in a disposable Python environment
+python -m pip install -r examples/sdk/network/requirements-mtls.txt
 python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v
 ```
+
+<a id="mtls"></a>
+## HTTPS · TLS 1.3 · 127.0.0.1
+
+[Transport](transport.py) · [Node.js](client.mjs) · [Test](test_mtls.py) · [X.509](tls_fixture.py) · [Test dependency](requirements-mtls.txt)
+
+```powershell
+python examples/sdk/network/test_mtls.py -v
+```
+
+```text
+Python  + cert A + grant 1 → POST /offer → 6/12 ranges → host stops
+Node.js + cert A + grant 2 → 403
+Node.js + cert B + grant 2 → GET /offer → 6 remaining → commit → reply lost
+Python  + cert B + grant 3 → GET receipt → applied
+Node.js + cert B + grant 3 → same commit → revision 1
+```
+
+**English** · Set `tls` in trusted host startup JSON to `{ca, cert, key, participants}`. The first three values are PEM file paths. Map each participant to a distinct lowercase SHA-256 digest of their DER certificate. Clients use their own `{ca, cert, key}`. The host checks a trusted chain, the participant certificate and a fresh edit grant. A host restart activates a replacement allowlist. The 200 ms WAV test uses a temporary CA and leaves system trust untouched. This checks certificate possession. User enrollment, live revocation and cross-device operation remain open.
+
+**日本語** · ホストの起動設定で `tls` に `{ca, cert, key, participants}` を指定します。先頭3項目はPEMファイルのパスです。参加者ごとにDER証明書のSHA-256を小文字の16進数で1つずつ割り当てます。クライアントは自分の `{ca, cert, key}` を使います。ホストは証明書の信頼関係、参加者との対応、編集許可を確認します。許可リストの更新は再起動時に反映します。200ミリ秒のWAV試験では一時的な認証局を使い、OSの信頼設定は変更しません。検証したのは証明書に対応する秘密鍵の所持です。利用者登録、稼働中の失効処理、端末間通信は未検証です。
+
+**Español** · Configura `tls` con rutas PEM `{ca, cert, key}` y un mapa `participants` que asigne a cada participante la huella SHA-256 hexadecimal en minúsculas de su certificado DER. Cada cliente usa sus propios archivos. El anfitrión valida la cadena, la identidad y el permiso de edición. Los permisos nuevos se cargan al reiniciar. La prueba del WAV de 200 ms usa una CA temporal sin cambiar la confianza del sistema. No se probaron altas, revocación en vivo ni equipos separados.
+
+**简体中文** · 在宿主启动配置的 `tls` 中设置 PEM 路径 `{ca, cert, key}`，并通过 `participants` 为每名参与者指定唯一的 DER 证书 SHA-256 小写十六进制指纹。客户端使用自己的证书和密钥。宿主检查信任链、参与者绑定及编辑许可，重启后更新许可名单。200 毫秒 WAV 测试使用临时 CA，不修改系统信任设置。未验证用户注册、运行时吊销或跨设备通信。
+
+Python ssl + Node.js https · [X.509 test fixture documentation](https://cryptography.io/en/latest/x509/tutorial/) · cryptography 50.0.2 (Apache-2.0 OR BSD-3-Clause, tests only)
+
+## HTTP · 127.0.0.1
 
 ```text
 Python or Node.js        127.0.0.1 HTTP               SQLite
@@ -112,12 +143,12 @@ Las dos pruebas alternan el primer cliente. El anfitrión Python verifica dos pr
 | SQLite capacity reached | 507 · check the receipt and pending ranges after freeing storage |
 | Invalid framing / expired grant / wrong scope / incomplete or conflicting data | 400 / 403 / 404 / 409 |
 
-The routes and response JSON are local host conventions. The host derives a fixed commit key for each approved transaction. The Node.js client uses fetch. Only S0 and approved identities reach the host at launch. Python constructs the messages for both clients. The host requests four ranges of up to 256 bytes each for the changed Manifest and Score. Evening needs 843 bytes and Morning 841, excluding protocol overhead. The unchanged mimetype is reused. SQLite retains verified ranges until a terminal decision. Recheck all ranges after a whole-member mismatch. The title example limits each offer to 32 ranges and each HTTP request body to 30,000 bytes. No generic upload, remote login or TLS. Keep the host on loopback. Next verify authenticated HTTPS on two devices with loss and delay, then measure clock drift and Visit alignment separately.
+The routes and response JSON are local host conventions. The host derives a fixed commit key for each approved transaction. The Node.js client uses fetch. Only S0 and approved identities reach the host at launch. Python constructs the messages for both clients. The host requests four ranges of up to 256 bytes each for the changed Manifest and Score. Evening needs 843 bytes and Morning 841, excluding protocol overhead. The unchanged mimetype is reused. SQLite retains verified ranges until a terminal decision. Recheck all ranges after a whole-member mismatch. The title example limits each offer to 32 ranges and each HTTP request body to 30,000 bytes. The plain HTTP mode has no TLS or remote login. Keep the host on loopback. Next verify authenticated HTTPS on two devices with loss and delay, then measure clock drift and Visit alignment separately.
 
-本例の経路と応答JSONはホスト固有です。Node.jsはfetchで送信します。起動時に渡すのは元のプロジェクトと承認済みの識別情報だけです。両クライアントのメッセージはPythonで作成します。変更されたManifestとスコアを最大256バイトずつ4区間で転送し、mimetypeは再利用します。通信の付加情報を除くとEveningは843バイト、Morningは841バイトです。全体が一致しなければ全区間を再取得します。SQLiteで採否決定まで受信済み区間を保持します。曲名変更は1案につき最大32区間、HTTP要求本文は最大30,000バイトです。ループバック専用で、任意ファイルの送信、外部ログイン、TLSは対象外です。次は別端末間の認証付きHTTPSで欠落・遅延を検証し、時計のずれとVisitの一致を別途測定します。
+本例の経路と応答JSONはホスト固有です。Node.jsはfetchで送信します。起動時に渡すのは元のプロジェクトと承認済みの識別情報だけです。両クライアントのメッセージはPythonで作成します。変更されたManifestとスコアを最大256バイトずつ4区間で転送し、mimetypeは再利用します。通信の付加情報を除くとEveningは843バイト、Morningは841バイトです。全体が一致しなければ全区間を再取得します。SQLiteで採否決定まで受信済み区間を保持します。曲名変更は1案につき最大32区間、HTTP要求本文は最大30,000バイトです。平文HTTPモードはループバック専用で、外部ログインやTLSを使用しません。次は別端末間の認証付きHTTPSで欠落・遅延を検証し、時計のずれとVisitの一致を別途測定します。
 
-Las rutas y el JSON son locales. Node.js usa fetch. El anfitrión recibe al inicio solo S0 y las identidades aprobadas. Python prepara los mensajes. Se reutiliza mimetype y se transfieren cuatro rangos de hasta 256 bytes de Manifest y Score (843 o 841 bytes sin cabeceras ni envoltorios). Si falla la verificación global, repite todos los rangos. SQLite guarda los rangos hasta la decisión final. Consulta el recibo antes de reenviar. Para títulos, máximo 32 rangos por propuesta y 30 000 bytes por solicitud. Solo bucle local, sin carga libre, acceso remoto ni TLS. Se probará HTTPS autenticado entre equipos con pérdidas y retrasos. La deriva del reloj y la alineación de Visit se medirán aparte.
+Las rutas y el JSON son locales. Node.js usa fetch. El anfitrión recibe al inicio solo S0 y las identidades aprobadas. Python prepara los mensajes. Se reutiliza mimetype y se transfieren cuatro rangos de hasta 256 bytes de Manifest y Score (843 o 841 bytes sin cabeceras ni envoltorios). Si falla la verificación global, repite todos los rangos. SQLite guarda los rangos hasta la decisión final. Consulta el recibo antes de reenviar. Para títulos, máximo 32 rangos por propuesta y 30 000 bytes por solicitud. El modo HTTP sin cifrar solo usa el bucle local. Se probará HTTPS autenticado entre equipos con pérdidas y retrasos. La deriva del reloj y la alineación de Visit se medirán aparte.
 
-路由和响应 JSON 为宿主约定。Node.js 使用 fetch。宿主启动时仅收到 S0 和已批准的标识。Python 构造两端消息。复用 mimetype，仅传输 Manifest 与乐曲的四段数据，每段最多 256 字节，净数据为 843 或 841 字节。整体校验失败后重传全部分段。SQLite 将暂存数据保留至最终决定。曲名修改提案最多 32 段，每次请求正文最多 30,000 字节。仅限本机回环，不支持任意上传、远程登录或 TLS。下一步在两台设备上验证认证 HTTPS 下的丢失和延迟，另行测量时钟漂移与 Visit 对齐。
+路由和响应 JSON 为宿主约定。Node.js 使用 fetch。宿主启动时仅收到 S0 和已批准的标识。Python 构造两端消息。复用 mimetype，仅传输 Manifest 与乐曲的四段数据，每段最多 256 字节，净数据为 843 或 841 字节。整体校验失败后重传全部分段。SQLite 将暂存数据保留至最终决定。曲名修改提案最多 32 段，每次请求正文最多 30,000 字节。明文 HTTP 模式仅限本机回环。下一步在两台设备上验证认证 HTTPS 下的丢失和延迟，另行测量时钟漂移与 Visit 对齐。
 
 [Host](host.py) · [Transfer](transfer.py) · [Fixture](fixtures.py) · [Node.js](client.mjs) · [Tests](test_recovery.py)

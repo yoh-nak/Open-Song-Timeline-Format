@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **10**
+**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **11**
 
 **规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -58,7 +58,7 @@
 | [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | 部分支持 | 草案接口保存已验证的渲染音频并保留源素材。 | 轨道渲染与播放源切换 |
 | [混缩与 WAV 导出](compatibility.zh.md#formats) | 部分支持 | 串联 DSP 生成 PCM，离线示例展示 WAV 写入。 | 渲染全部音轨、混合总线、处理尾音并编码 |
 | [分轨导出](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Node 和 C# 示例可交换两个合成歌声分轨。 | 选择任意轨道或总线并批量导出 |
-| [网络协作](network.zh.md#network-recovery) | 参考示例 | 续传替换的 WAV 并查询保存结果。 | 身份认证、跨设备传输和授权 |
+| [网络协作](network.zh.md#network-recovery) | 参考示例 | 续传替换的 WAV 并查询保存结果。 | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
 
 <a id="details"></a>
 ## 功能成熟度与依据
@@ -210,9 +210,10 @@
 |---|---|---|
 | [工程分段传输](network.zh.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **有限支持** | Efficient Exchange 1.0.0。Windows 本机 HTTP 替换 60 秒合成 WAV，含乐曲和 Manifest 共 46 段，存入 SQLite。最终校验将整个工程读入内存。 |
 | [编辑提案与冲突](network.zh.md#exchange-review)<a id="scope-exchange-review"></a> | **有限支持** | 仅限依赖完整的 5.4 音乐快照。宿主审批编辑范围并同时保存工程和回执。 |
-| [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **参考示例** | Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 TLS 或 DAW。 |
+| [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **参考示例** | Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 DAW。 |
 | [Distributed Session 0.7 历史恢复](network.zh.md#session-history)<a id="scope-session-history"></a> | **有限支持** | 从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。 |
 | [Distributed Session 0.8 读取](network.zh.md#session-read)<a id="scope-session-read"></a> | **有限支持** | Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。 |
-| [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **宿主负责** | 示例仅临时授权一项已批准的编辑。跨设备认证、撤权和 TLS 由宿主负责。 |
+| [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **宿主负责** | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
 | [跨设备协作](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **规划中** | 计划通过经认证的 HTTPS 在延迟、丢失和重试条件下核对回执。 |
 | [多设备同步播放](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **规划中** | 计划测量设备间时钟漂移和 Visit 对齐情况。尚无法保证远程合奏延迟。 |
+| [使用双向 TLS 恢复编辑](network.zh.md#network-mtls)<a id="scope-network-mtls"></a> | **参考示例** | Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。 |
