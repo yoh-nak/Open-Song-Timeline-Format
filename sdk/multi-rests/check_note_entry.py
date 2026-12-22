@@ -583,10 +583,10 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: stretch(repeated.after, 7680, 480, 960))
     rejected("STALE_SOURCE", lambda: stage_phrase_stretch(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800, target_end_tick_exclusive=9600))
-    def quantize(data, grid, left=0, right=4800, *, strength=100):
+    def quantize(data, grid, left=0, right=4800, *, strength=100, swing=50):
         return stage_phrase_quantize(data, read(data), voice_id="voice", source_start_tick=left,
                                      source_end_tick_exclusive=right, grid_ticks=grid,
-                                     strength_percent=strength)
+                                     strength_percent=strength, swing_percent=swing)
 
     quantized = quantize(phrase, 960)
     edited = json.loads(quantized.after)
@@ -624,6 +624,30 @@ def check():
     rejected("PLAYBACK_BOUNDARY", lambda: quantize(repeated.after, 960, right=7680))
     rejected("STALE_SOURCE", lambda: stage_phrase_quantize(phrase, read(raw), voice_id="voice",
              source_start_tick=0, source_end_tick_exclusive=4800, grid_ticks=960))
+
+    swing_source = sdk.stage_notation_melody(4, [
+        sdk.CoreNotePlacement("c", 960, 1200, 60),
+        sdk.CoreNotePlacement("e", 960, 1200, 64),
+        sdk.CoreNotePlacement("next", 1920, 2160, 65),
+        sdk.CoreNotePlacement("offbeat", 2880, 3120, 67),
+    ], allow_chords=True).copy_bytes()
+    for strength, expected in ((100, [1440, 1440, 1920, 3360]), (50, [1200, 1200, 1920, 3120])):
+        swung = quantize(swing_source, 960, strength=strength, swing=75)
+        assert json.loads(swung.after)["tracks"][0]["clips"][0]["notes"] == [
+            dict(id=key, start=tick, duration=240, pitch=pitch)
+            for key, tick, pitch in zip(("c", "e", "next", "offbeat"), expected, (60, 64, 65, 67))]
+        assert swung.undo(swung.after) == swing_source and swung.redo(swing_source) == swung.after
+    tie_swing = sdk.stage_notation_melody(4, [sdk.CoreNotePlacement("tie", 1680, 1920, 60)]).copy_bytes()
+    assert json.loads(quantize(tie_swing, 960, swing=75).after)["tracks"][0]["clips"][0]["notes"][0]["start"] == 1920
+    crowded = sdk.stage_notation_melody(4, [
+        sdk.CoreNotePlacement("one", 960, 1200, 60),
+        sdk.CoreNotePlacement("two", 1440, 1680, 62),
+    ]).copy_bytes()
+    rejected("NOTE_OVERLAP", lambda: quantize(crowded, 960, swing=75))
+    rejected("OUTSIDE_SELECTION", lambda: quantize(swing_source, 960, right=1440, swing=75))
+    rejected("INVALID_SWING", lambda: quantize(swing_source, 1, swing=75))
+    for invalid in (True, 49, 76, 66.7):
+        rejected("INVALID_SWING", lambda: quantize(swing_source, 960, swing=invalid))
 
     def transpose(data, steps, left=0, right=4800, voice="voice"):
         return stage_phrase_transpose(data, read(data), voice_id=voice, source_start_tick=left,
@@ -737,7 +761,7 @@ def check():
     print("Phrase visits: marked tied chord, two passes, window overlap, bass and inverse passed.")
     print("Phrase transpose: both voices, tied written pitches, marks, range limits and inverse passed.")
     print("Phrase stretch: exact expansion, compression, fixed origin, six ties, regroup and undo passed.")
-    print("Phrase quantize: grid midpoint, chord duration, other voice, exact undo/redo and refusals passed.")
+    print("Phrase quantize: straight/swing targets, chord duration, other voice, exact undo/redo and refusals passed.")
     print("Phrase delete: four ties, preserved bass, half-open range, regroup and exact restoration passed.")
     print("Phrase move: overlap, stable IDs, four ties, second voice, regroup, inverse and undo passed.")
     print("Phrase copy: relative timing, fresh IDs, independent ties, silent gaps and exact undo passed.")

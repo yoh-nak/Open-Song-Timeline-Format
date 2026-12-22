@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Notación y MusicXML](#xml-status) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead)
+[Notación y MusicXML](#xml-status) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead)
 
 Texto con asistencia automática.
 
@@ -72,6 +72,15 @@ Acerca los inicios de la voz seleccionada a la cuadrícula y conserva parte de s
 | Estado actual | Uso y pruebas |
 |---|---|
 | Ejemplo verificado · Windows x64 · Core autónomo. DAW y audio sin verificar. · ZIP candidato verificado | [strength_percent](../multi-rests/README.md#phrase-quantize-strength) · [ZIP candidato verificado](../../docs/releases/receipts/multi-rests-v0.21.0-rc.1.json) |
+
+<a id="swing-quantize"></a>
+## Cuantización con swing
+
+Retrasa el contratiempo de cada par y conserva la duración.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Ejemplo para Core compatible. Rechaza posiciones ajenas a la cuadrícula de notación. | [swing_percent](../multi-rests/README.md#phrase-quantize-swing) |
 
 <a id="visits"></a>
 ## Consultar notas repetidas

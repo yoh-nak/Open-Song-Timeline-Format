@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Compatibility tables](compatibility.md)
 
-[Notation / MusicXML](#xml-status) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead)
+[Notation / MusicXML](#xml-status) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead)
 
 Machine-assisted text.
 
@@ -72,6 +72,15 @@ Move the selected voice partway to the grid while keeping its timing variation.
 | Current support | Usage and evidence |
 |---|---|
 | Verified reference example · Windows x64 · standalone Core; DAW and audio unverified. · Candidate ZIP verified | [strength_percent](../multi-rests/README.md#phrase-quantize-strength) · [Candidate ZIP verified](../../docs/releases/receipts/multi-rests-v0.21.0-rc.1.json) |
+
+<a id="swing-quantize"></a>
+## Swing quantize
+
+Move alternating offbeats on a two-step grid while keeping note lengths.
+
+| Current support | Usage and evidence |
+|---|---|
+| Reference example for supported Core notation. Rejects positions outside the score grid. | [swing_percent](../multi-rests/README.md#phrase-quantize-swing) |
 
 <a id="visits"></a>
 ## Inspect repeated notes

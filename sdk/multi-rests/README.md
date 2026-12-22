@@ -1064,6 +1064,33 @@ assert json.loads(partial.after)["tracks"][0]["clips"][0]["notes"][0]["start"] =
 assert partial.undo(partial.after) == source
 ```
 
+<a id="phrase-quantize-swing"></a>
+### Swing quantize · スウィング付きクオンタイズ · Cuantización con swing · 摇摆量化
+
+- **日本語**　`swing_percent` は連続する2グリッドの中で裏拍を置く位置です。整数の50〜75を指定し、既定の50では等間隔です。75では裏拍をペアの4分の3に移し、表拍の位置は保ちます。位置は最寄りのTickに丸め、同距離なら後ろを採ります。補正強度はその後に適用します。元スコアの記譜グリッドで表現できない候補は拒否します。
+- **English**　Set `swing_percent` to an integer from 50 to 75. It places the offbeat within each two-step grid pair. The default 50 is straight. At 75 the offbeat is three quarters into the pair and the pair boundaries stay fixed. Round to the nearest tick and choose the later tick on ties. Strength blends toward that grid. The supported notation grid must represent the resulting notes.
+- **Español**　`swing_percent` coloca el contratiempo en cada par de pasos. Acepta enteros de 50 a 75. El valor 50 mantiene la cuadrícula recta y 75 sitúa el contratiempo a tres cuartos del par. Se elige el tick posterior en caso de empate. La intensidad se aplica después. La cuadrícula de notación debe poder representar las notas.
+- **简体中文**　`swing_percent` 指定每对网格步的反拍位置，接受 50 到 75 的整数。默认 50 为等距，75 将反拍移到每对步长的四分之三处。等距时取较晚的 tick，再应用量化强度。记谱网格必须能表示所得音符。
+
+```python
+import json
+from ostf_sdk import CoreNotePlacement, stage_notation_melody
+from multi_rests import inspect_rests
+from note_entry import stage_phrase_quantize
+
+source = stage_notation_melody(2, [CoreNotePlacement("a", 960, 1200, 60)]).copy_bytes()
+edit = stage_phrase_quantize(
+    source, inspect_rests(source, origin_tick=0), voice_id="voice",
+    source_start_tick=0, source_end_tick_exclusive=1920, grid_ticks=960,
+    swing_percent=75,
+)
+note = json.loads(edit.after)["tracks"][0]["clips"][0]["notes"][0]
+assert (note["start"], note["duration"]) == (1440, 240)
+assert edit.undo(edit.after) == source
+```
+
+The selection, overlap and repeat safeguards apply to the final candidate. Out-of-range values or a rounded offbeat that coincides with the next pair give `INVALID_SWING`. / 選択範囲・重複・反復の検査も適用します。指定値が範囲外か、裏拍が丸めで次のペアの先頭と重なる場合は `INVALID_SWING` です。
+
 <a id="playhead"></a>
 ## Locate sounding notes · 0.20.0-rc.1
 

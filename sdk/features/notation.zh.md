@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [兼容性表](compatibility.zh.md)
 
-[乐谱编辑与 MusicXML](#xml-status) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead)
+[乐谱编辑与 MusicXML](#xml-status) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead)
 
 本文使用机器辅助编写。
 
@@ -72,6 +72,15 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | 已验证参考示例 · Windows x64 · 独立 Core。未验证 DAW 和音频。 · 候选 ZIP 已验证 | [strength_percent](../multi-rests/README.md#phrase-quantize-strength) · [候选 ZIP 已验证](../../docs/releases/receipts/multi-rests-v0.21.0-rc.1.json) |
+
+<a id="swing-quantize"></a>
+## 摇摆量化
+
+推迟每对网格步的反拍并保留音长。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| 适用于受支持的 Core 乐曲示例。拒绝记谱网格无法表示的位置。 | [swing_percent](../multi-rests/README.md#phrase-quantize-swing) |
 
 <a id="visits"></a>
 ## 检查反复演奏位置

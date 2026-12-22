@@ -490,10 +490,14 @@ def stage_phrase_stretch(source: bytes, report: dict, *, voice_id: str, source_s
 
 def stage_phrase_quantize(source: bytes, report: dict, *, voice_id: str, source_start_tick: int,
                           source_end_tick_exclusive: int, grid_ticks: int,
-                          strength_percent: int = 100) -> RestEdit:
-    """Move complete onsets toward a zero-anchored Source Tick grid, keeping durations."""
+                          strength_percent: int = 100, swing_percent: int = 50) -> RestEdit:
+    """Move complete onsets toward a zero-anchored straight or swing grid."""
     require(type(grid_ticks) is int and grid_ticks > 0, "INVALID_GRID")
     require(type(strength_percent) is int and 0 <= strength_percent <= 100, "INVALID_STRENGTH")
+    require(type(swing_percent) is int and 50 <= swing_percent <= 75, "INVALID_SWING")
+    pair_ticks = 2 * grid_ticks
+    offbeat = (pair_ticks * swing_percent + 50) // 100
+    require(offbeat < pair_ticks, "INVALID_SWING")
     checked, n, lines, track, members = _phrase_selection(
         source, report, voice_id, source_start_tick, source_end_tick_exclusive)
     prior, placed = [], []
@@ -503,8 +507,9 @@ def stage_phrase_quantize(source: bytes, report: dict, *, voice_id: str, source_
         start, end = note.start_tick, note.end_tick_exclusive
         position = start
         if note.id in members:
-            quotient, remainder = divmod(start, grid_ticks)
-            target = (quotient + (2 * remainder >= grid_ticks)) * grid_ticks
+            pair_start = start - start % pair_ticks
+            grid_points = (pair_start, pair_start + offbeat, pair_start + pair_ticks)
+            target = min(grid_points, key=lambda tick: (abs(start - tick), -tick))
             blended = start * (100 - strength_percent) + target * strength_percent
             position = (blended + 50) // 100
             require(source_start_tick <= position and position + end - start <= source_end_tick_exclusive,

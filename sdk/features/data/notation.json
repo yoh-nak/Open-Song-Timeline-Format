@@ -181,6 +181,32 @@
       "links": "[strength_percent](../multi-rests/README.md#phrase-quantize-strength) · [候选 ZIP 已验证](../../docs/releases/receipts/multi-rests-v0.21.0-rc.1.json)"
     }
   },
+  "swing-quantize": {
+    "en": {
+      "name": "Swing quantize",
+      "purpose": "Move alternating offbeats on a two-step grid while keeping note lengths.",
+      "status": "Reference example for supported Core notation. Rejects positions outside the score grid.",
+      "links": "[swing_percent](../multi-rests/README.md#phrase-quantize-swing)"
+    },
+    "ja": {
+      "name": "スウィング付きクオンタイズ",
+      "purpose": "2ステップごとの裏拍を遅らせ、音の長さを保ちます。",
+      "status": "対応するCoreスコアの参照例。記譜グリッドで表現できない位置は拒否します。",
+      "links": "[swing_percent](../multi-rests/README.md#phrase-quantize-swing)"
+    },
+    "es": {
+      "name": "Cuantización con swing",
+      "purpose": "Retrasa el contratiempo de cada par y conserva la duración.",
+      "status": "Ejemplo para Core compatible. Rechaza posiciones ajenas a la cuadrícula de notación.",
+      "links": "[swing_percent](../multi-rests/README.md#phrase-quantize-swing)"
+    },
+    "zh": {
+      "name": "摇摆量化",
+      "purpose": "推迟每对网格步的反拍并保留音长。",
+      "status": "适用于受支持的 Core 乐曲示例。拒绝记谱网格无法表示的位置。",
+      "links": "[swing_percent](../multi-rests/README.md#phrase-quantize-swing)"
+    }
+  },
   "visits": {
     "en": {
       "name": "Inspect repeated notes",

@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [対応表](compatibility.ja.md)
 
-[楽譜編集・MusicXML](#xml-status) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead)
+[楽譜編集・MusicXML](#xml-status) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead)
 
 機械支援で作成した資料です。
 
@@ -72,6 +72,15 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | 検証済み参照例 · Windows x64 · 単体Core。実DAW・音声は未検証。 · 候補ZIP検証済み | [strength_percent](../multi-rests/README.md#phrase-quantize-strength) · [候補ZIP検証済み](../../docs/releases/receipts/multi-rests-v0.21.0-rc.1.json) |
+
+<a id="swing-quantize"></a>
+## スウィング付きクオンタイズ
+
+2ステップごとの裏拍を遅らせ、音の長さを保ちます。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| 対応するCoreスコアの参照例。記譜グリッドで表現できない位置は拒否します。 | [swing_percent](../multi-rests/README.md#phrase-quantize-swing) |
 
 <a id="visits"></a>
 ## 反復時の発音位置を確認
