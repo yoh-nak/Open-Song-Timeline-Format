@@ -22,11 +22,11 @@
 <a id="piano-staff"></a>
 ## 钢琴谱跨谱表移动
 
-将选中的音符和延音片段移到另一谱表，保留声部与播放位置。
+选择播放音符、延音片段或倚音，将主音及其倚音一起移至另一谱表，保留播放位置。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python 示例。TypeScript 验证了延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## 乐谱识别

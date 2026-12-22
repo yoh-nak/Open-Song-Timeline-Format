@@ -488,19 +488,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Move piano notes between staves",
-      "Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop"
+      "Python selection by note or event ID. TypeScript verified ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動",
-      "Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。TypeScriptでタイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Mover notas entre pentagramas",
-      "Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. TypeScript verificó ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动",
-      "Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。TypeScript 验证了延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {

@@ -22,11 +22,11 @@
 <a id="piano-staff"></a>
 ## ピアノ譜の譜表移動
 
-声部と再生位置を保ち、選択した音とタイでつながる音符をまとめて別の譜表へ移します。
+再生用音符、タイの途中、前打音・後打音から主音を指定し、再生位置を保って装飾音ごと別の譜表に移します。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python参照例。TypeScriptでタイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## 楽譜認識

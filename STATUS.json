@@ -27997,10 +27997,10 @@
     "branch": "develop",
     "example": "examples/sdk/notation-melody/move_staff.py",
     "check": "tools/check_piano_staff.mjs",
-    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0. SDK 1.1.27 and development. Selected chord member, retained crossings, ties, exact return, OSTFP reopen and five refusals.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0. SDK 1.1.27 and development. Selected chord member, retained crossings, ties, exact return, OSTFP reopen and nine refusals. Written event selection includes after-graces on a tied chord member, multiple before-graces, deduplication and exact reverse.",
     "limits": "Reference example for exact SDK piano output. No DAW, renderer or new package.",
     "accidentals": "Explicit C major recalculates sharp and natural. Default spelling retains written pitches.",
-    "next": "Verify cross-staff edits with grace-note anchors."
+    "next": "Verify staff selection with independently beamed groups."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

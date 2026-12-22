@@ -340,26 +340,26 @@
   "piano-staff": {
     "en": {
       "name": "Move piano notes between staves",
-      "purpose": "Move selected notes and tied segments while retaining voice and playback timing.",
-      "status": "Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop",
+      "purpose": "Select playback notes, tied segments or graces. Move the entire principal with its graces and retain playback timing.",
+      "status": "Python selection by note or event ID. TypeScript verified ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop",
       "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs)"
     },
     "ja": {
       "name": "ピアノ譜の譜表移動",
-      "purpose": "声部と再生位置を保ち、選択した音とタイでつながる音符をまとめて別の譜表へ移します。",
-      "status": "Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop",
+      "purpose": "再生用音符、タイの途中、前打音・後打音から主音を指定し、再生位置を保って装飾音ごと別の譜表に移します。",
+      "status": "Python参照例。TypeScriptでタイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop",
       "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs)"
     },
     "es": {
       "name": "Mover notas entre pentagramas",
-      "purpose": "Mueva notas y sus segmentos ligados sin cambiar la voz ni los tiempos de reproducción.",
-      "status": "Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop",
+      "purpose": "Seleccione notas, segmentos ligados o adornos. Mueva la nota principal con sus adornos sin cambiar la reproducción.",
+      "status": "Ejemplo Python. TypeScript verificó ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop",
       "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs)"
     },
     "zh": {
       "name": "钢琴谱跨谱表移动",
-      "purpose": "将选中的音符和延音片段移到另一谱表，保留声部与播放位置。",
-      "status": "Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop",
+      "purpose": "选择播放音符、延音片段或倚音，将主音及其倚音一起移至另一谱表，保留播放位置。",
+      "status": "Python 示例。TypeScript 验证了延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop",
       "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs)"
     }
   }

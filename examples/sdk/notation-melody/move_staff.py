@@ -13,15 +13,20 @@ class StaffEditError(ValueError):
     pass
 
 
-def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str) -> bytes:
-    """Return candidate bytes for selected playback IDs, preserving other staff choices."""
+def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str,
+               *, event_ids: list[str] | None = None) -> bytes:
+    """Move complete playback notes selected directly or through written events."""
     if not isinstance(source, bytes) or len(source) > LIMIT:
         raise StaffEditError("INVALID_SOURCE")
     if hashlib.sha256(source).hexdigest() != expected_sha256:
         raise StaffEditError("STALE_SOURCE")
-    if (target not in ("upper", "lower", "home") or not isinstance(note_ids, list)
-            or not 1 <= len(note_ids) <= 1024 or not all(isinstance(i, str) for i in note_ids)
-            or len(set(note_ids)) != len(note_ids)):
+    if event_ids is None:
+        event_ids = []
+    if (target not in ("upper", "lower", "home")
+            or not isinstance(note_ids, list) or not isinstance(event_ids, list)
+            or not 1 <= len(note_ids) + len(event_ids) <= 1024
+            or any(not all(isinstance(i, str) for i in ids) or len(set(ids)) != len(ids)
+                   for ids in (note_ids, event_ids))):
         raise StaffEditError("INVALID_SELECTION")
     try:
         doc = json.loads(source)
@@ -44,7 +49,23 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
         raise StaffEditError("UNSUPPORTED_SOURCE") from None
     if not set(note_ids) <= home.keys():
         raise StaffEditError("UNKNOWN_NOTE")
-    for key in note_ids:
+    selected = set(note_ids)
+    if event_ids:
+        # Resolve only in the exact, reviewed score. After-graces can point at
+        # the final tied segment. Playback IDs may themselves contain colons.
+        events = {e["id"]: e for e in notation["events"]}
+        for event_id in event_ids:
+            event = events.get(event_id)
+            if event is None:
+                raise StaffEditError("UNKNOWN_EVENT")
+            if event["kind"] != "note":
+                raise StaffEditError("NOT_NOTE")
+            anchor = event["grace"]["anchorEventId"] if "grace" in event else event_id
+            principal = anchor.removeprefix("event:").rsplit(":", 1)[0]
+            if principal not in home or anchor not in events:
+                raise StaffEditError("UNSUPPORTED_SOURCE")
+            selected.add(principal)
+    for key in selected:
         if target == "home" or home[key] == ("staff" if target == "upper" else "bass"):
             crossed.discard(key)
         else:
@@ -55,11 +76,14 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=["upper", "lower", "home"])
-    parser.add_argument("ids", nargs="+")
+    parser.add_argument("ids", nargs="*")
+    parser.add_argument("--event-id", action="append", default=[],
+                        help="Written note or grace event ID. Repeat for a selection.")
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()
     try:
-        candidate = move_staff(sys.stdin.buffer.read(LIMIT + 1), args.sha256, args.ids, args.target)
+        candidate = move_staff(sys.stdin.buffer.read(LIMIT + 1), args.sha256, args.ids, args.target,
+                               event_ids=args.event_id)
     except (StaffEditError, SdkError) as error:
         code = error.diagnostic.code if isinstance(error, SdkError) else str(error)
         print(json.dumps({"error": code}), file=sys.stderr)

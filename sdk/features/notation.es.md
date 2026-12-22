@@ -22,11 +22,11 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 <a id="piano-staff"></a>
 ## Mover notas entre pentagramas
 
-Mueva notas y sus segmentos ligados sin cambiar la voz ni los tiempos de reproducción.
+Seleccione notas, segmentos ligados o adornos. Mueva la nota principal con sus adornos sin cambiar la reproducción.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Ejemplo Python. TypeScript verificó ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras

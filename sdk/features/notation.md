@@ -22,11 +22,11 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 <a id="piano-staff"></a>
 ## Move piano notes between staves
 
-Move selected notes and tied segments while retaining voice and playback timing.
+Select playback notes, tied segments or graces. Move the entire principal with its graces and retain playback timing.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python selection by note or event ID. TypeScript verified ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Score recognition
