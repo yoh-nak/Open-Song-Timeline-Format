@@ -107,25 +107,25 @@
     "en": {
       "name": "MIDI · SMF 1",
       "purpose": "Exchange monophonic vocal parts with tempo and meter changes. Restore non-overlapping clips with the matching export report.",
-      "status": "Windows Python 3.12.14 · All 128 release velocities and omission round-tripped. 4096 events per map. Restored channels 3/16, two clips and clicks 24/12/36. Shared pitch 60 starting at tick 240 accepted end 239, rejected 240/241 in both orders. No DAW test.",
+      "status": "Windows Python 3.12.14 · 3 status bytes omitted, 7 invalid cases rejected. All 128 release velocities and omission, 4096 events per map, channels 3/16, two clips, clicks 24/12/36. Shared pitch 60 at tick 240 accepted end 239, rejected 240/241 in both orders. No DAW test.",
       "links": "[Windows Python 3.12.14 tests](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#en)"
     },
     "ja": {
       "name": "MIDI · SMF 1",
       "purpose": "テンポや拍子の変化を含む単音の歌声パートを受け渡し、対応する書き出しレポートから複数クリップを復元します。",
-      "status": "Windows Python 3.12.14で離鍵ベロシティ全128値と未指定を往復。テンポ・拍子各4096件、3・16番の復元、2クリップ、クリック間隔24・12・36を確認。3番共有で同音の開始240に対し終了239は許可、240・241は拒否。逆順も確認。DAW未検証。",
+      "status": "Windows Python 3.12.14で3バイト省略と不正7件の拒否を確認。離鍵全128値と未指定、テンポ・拍子各4096件、3・16番、2クリップ、クリック24・12・36を往復。共有時に同音の開始240に対し終了239は許可、240・241は拒否。逆順も一致。DAW未検証。",
       "links": "[Windows Python 3.12.14の試験](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#ja)"
     },
     "es": {
       "name": "MIDI · SMF 1",
       "purpose": "Intercambia voces monofónicas con cambios de tempo y compás. Recupera clips separados con el informe de exportación.",
-      "status": "Windows Python 3.12.14 · Ida y vuelta de los 128 valores de liberación y su omisión. 4096 eventos por mapa. Canales 3/16, dos clips y pulsos 24/12/36 recuperados. Misma altura en 240, fin en 239 aceptado y 240/241 rechazados en ambos órdenes. Sin DAW.",
+      "status": "Windows Python 3.12.14 · 3 bytes de estado omitidos, 7 casos rechazados. 128 valores de liberación y omisión, 4096 eventos por mapa, canales 3/16, dos clips y pulsos 24/12/36. Para la misma altura en 240 se aceptó el fin en 239 y se rechazaron 240/241 en ambos órdenes. Sin DAW.",
       "links": "[Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#es)"
     },
     "zh": {
       "name": "MIDI · SMF 1",
       "purpose": "交换带速度和拍号变化的单音声部，用匹配的导出报告恢复不重叠的片段。",
-      "status": "Windows Python 3.12.14 验证了全部 128 个离键力度值和未指定状态的往返。速度和拍号各 4096 项。恢复通道 3、16、两个片段及 24/12/36 脉冲间隔。同音高后音从 240 开始，前音结束于 239 时通过，240、241 时拒绝。逆序一致。未测试 DAW。",
+      "status": "Windows Python 3.12.14 验证省略 3 个状态字节，拒绝 7 个无效输入。离键力度 128 值和未指定、速度及拍号各 4096 项、通道 3/16、两个片段和 24/12/36 脉冲均往返。共享同音高时，后音在 240 开始，前音结束于 239 时通过，240、241 时拒绝。逆序一致。未测试 DAW。",
       "links": "[Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#zh)"
     }
   }

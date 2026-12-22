@@ -10,12 +10,15 @@ python examples/sdk/singing/check_import_smf.py
 python examples/sdk/singing/export_smf.py examples/sdk/singing/voices.ostf export-out
 python examples/sdk/singing/import_smf.py export-out/voices.mid import-out --clip-report export-out/report.json
 python examples/sdk/singing/export_smf.py import-out/candidate.ostf second-out --clicks-from import-out/source.mid --channels-from import-out/source.mid
+python examples/sdk/singing/export_smf.py import-out/candidate.ostf compact-out --running-status
 python examples/sdk/singing/export_smf.py import-out/candidate.ostf fixed-out --clocks-per-click 36 --channel t1=3 --channel t2=16 --channel t3=1
 python examples/sdk/singing/export_smf.py import-out/candidate.ostf shared-out --channel t1=3 --channel t2=16 --channel t3=3 --allow-shared-channels
 ```
 
 <a id="ja"></a>
 ## 日本語
+
+0.11では、同じステータスが続くときにステータスバイトを省略したMIDIも自動で読み込みます。書出は従来どおり毎回明記します。省略するには `--running-status` を指定してください。歌詞の直後と各トラックの先頭では必ず明記します。実際に省略したバイト数は両方向とも `report.json` の `omittedStatusBytes` で確認できます。
 
 0.10では、離鍵の強さを `releaseVelocity`（0～127）に保存します。0は明示値です。未指定ならベロシティ0のNote Onで音を止め、再取込でも未指定のままです。0.9以前に取り込んだスコアに値がなければ、元のMIDIから再取込すると明示値を回収できます。離鍵の強さだけを編集しても元チャンネルを復元できます。
 
@@ -38,6 +41,8 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf shared-out -
 <a id="en"></a>
 ## English
 
+Version 0.11 reads running status automatically. Export still writes explicit status by default. Use `--running-status` to omit repeated note status bytes. Each track starts fresh and a lyric cancels the previous status. Both reports count omissions in `omittedStatusBytes`.
+
 Version 0.10 stores release velocity in `releaseVelocity` (0–127). Explicit zero is preserved. An omitted field uses Note On with velocity zero to end the note and stays absent on reimport. To recover explicit values missing from older imports, reimport the original MIDI. Release-only edits still allow channel restoration.
 
 Pass the export `report.json` to `--clip-report` to restore clip positions and lengths after checking the MIDI SHA-256 and note bounds. IDs are regenerated. Without it each part becomes one clip. In the example below the note at song tick 840 returns to local tick 30 in clip 2. After restoring multiple clips, use `--channels-from` to recover the source channels.
@@ -59,6 +64,8 @@ Use `--extend-missing-lyrics` only when an unlabelled note continues the previou
 <a id="es"></a>
 ## Español
 
+La versión 0.11 lee automáticamente el running status. La exportación mantiene los bytes de estado explícitos por defecto. Use `--running-status` para omitir los repetidos. Cada pista empieza sin estado previo y cada evento de letra lo cancela. Ambos informes cuentan los bytes omitidos en `omittedStatusBytes`.
+
 La versión 0.10 conserva la velocidad de liberación en `releaseVelocity` (0–127), incluido el cero explícito. Si falta, la nota termina con Note On de velocidad cero y el campo sigue ausente al reimportar. Para recuperar valores omitidos por versiones anteriores, vuelva a importar el MIDI original. Cambiar solo la liberación permite restaurar los canales.
 
 Indique el `report.json` de exportación con `--clip-report` para recuperar posiciones y duraciones tras verificar el SHA-256 del MIDI y los límites de las notas. Se generan nuevos ID. Sin informe se crea un clip por voz. En el ejemplo, la nota del tick 840 vuelve al tick local 30 del segundo clip. Tras recuperar varios clips, restaure los canales con `--channels-from`.
@@ -79,6 +86,8 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 
 <a id="zh"></a>
 ## 简体中文
+
+0.11 版自动读取运行状态（running status）。导出默认保留所有状态字节。用 `--running-status` 省略重复的音符状态字节。每条轨道从头开始，歌词事件会清除之前的状态。导入和导出报告的 `omittedStatusBytes` 记录省略的字节数。
 
 0.10 版以 `releaseVelocity` 保存离键力度（0–127），保留明确指定的 0。若未指定，则以力度为 0 的 Note On 结束音符，重新导入后仍省略该字段。旧版导入时遗漏的值可通过重新导入原始 MIDI 恢复。仅修改离键力度仍可恢复通道。
 
@@ -132,6 +141,12 @@ Note On     End event   Core releaseVelocity
 92 3C 50    92 3C 00    (omitted)
 ```
 
+```text
+Channel 3 · Pitch 0 → 60 · 128 ticks between notes
+Explicit    92 00 7F  81 70 92 00 00  81 00 92 3C 41  78 82 3C 7F
+Running     92 00 7F  81 70    00 00  81 00    3C 41  78 82 3C 7F
+```
+
 ### SMF 1 · 1 MiB · PPQ 1–32767
 
 - Track 0 · Tick 0 · FF 51 (≤1000 BPM) + FF 58 (1–64 / 1, 2, 4, 8, 16, 32 · 1–255, 8), either order → 0–4095 additional events of each type, strictly increasing within each type before score end → FF 2F
@@ -143,4 +158,4 @@ Note On     End event   Core releaseVelocity
 - Export · Core ≤32 MiB, explicit duration, delta ticks < 2²⁸. `tempoMap[]` records `at`, `sourceBpm`, `microsecondsPerQuarter` (nearest integer, ties to even), and `rounded`. Rates outside 60000–16777215 after rounding fail. Only consecutive notes may share a lyric alignment.
 - Tracks 1–8 · FF 03 (UTF-8, tick 0) → (FF 05 UTF-8 + simultaneous 9n → (8n 0–127 or 9n 0)) × 1–2048 → FF 2F
 - `implicitNoteOffNotes` · Both reports list note IDs whose ending uses Note On with velocity zero. The audio preview in `preview.py` remains separate and writes explicit zero on Note Off.
-- One channel per track, explicit status bytes, positive gates, no other events. No channel routing or metronome settings in Core. The preview exporter uses velocity 88 and omits trailing silence.
+- One channel per track, explicit or running note status, positive gates, no other events. No channel routing or metronome settings in Core. The preview exporter uses velocity 88 and omits trailing silence.
