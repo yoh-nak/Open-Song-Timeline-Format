@@ -22,11 +22,11 @@ Ajusta el nivel y el timbre o añade reverberación a una grabación.
 <a id="keys"></a>
 ## Keys DSP
 
-Recrea audio a partir del estado guardado y MIDI para comparar la reproducción tras un retraso.
+Toque dos partes desde C con el estado guardado y posiciones MIDI relativas al bloque.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| 0.26.0-rc.1 · Windows 11 x64, 48 kHz, 480 fotogramas. Recuperación normal hasta 8192 fotogramas y hasta 32768 con reproducción detenida, conservando el estado si falla. Coincidieron las 24 recargas WASAPI silenciosas. Ocho recuperaciones superaron 10 ms. Salida audible y DAW sin verificar. | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| 0.27.0-rc.1 · C ABI 1, Windows 11 x64. El host C11 reprodujo exactamente 432000 fotogramas estéreo a 48 kHz sin conexión. WASAPI silencioso de 480 fotogramas, un retraso en 300 bloques. Sin validar en DAW. | [C ABI 1](../instrument-dsp/c-api/README.md#es) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay

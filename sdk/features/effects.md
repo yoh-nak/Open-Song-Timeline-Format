@@ -22,11 +22,11 @@ Adjust level and tone or add reverb to a recording.
 <a id="keys"></a>
 ## Keys DSP
 
-Recreate audio from saved instrument state and MIDI to compare playback after a delay.
+Play a two-part keyboard from a C host with block-relative MIDI and saved state.
 
 | Current support | Usage and evidence |
 |---|---|
-| 0.26.0-rc.1 · Windows 11 x64, 48 kHz, 480 frames. Normal recovery up to 8192 frames. With playback stopped, replay up to 32768 frames and retain the original player on failure. All 24 silent WASAPI refills matched. Eight recoveries exceeded 10 ms. Audible output and DAWs unverified. | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| 0.27.0-rc.1 · C ABI 1, Windows 11 x64. C11 host matched 432000 offline stereo frames at 48 kHz. Silent WASAPI, 480 frames, one deadline miss in 300 blocks. No DAW guarantee. | [C ABI 1](../instrument-dsp/c-api/README.md#en) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay

@@ -22,11 +22,11 @@
 <a id="keys"></a>
 ## Keys DSP
 
-根据保存的音源状态和 MIDI 重建音频，比较播放延迟处的声音。
+从 C 宿主传入保存状态和块内 MIDI 事件，演奏双声部键盘音源。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 0.26.0-rc.1 · Windows 11 x64，48 kHz，480 帧。常规恢复最多 8192 帧，停止播放后最多 32768 帧，失败时保留原始状态。24 次静音 WASAPI 填充源帧均一致。恢复有 8 次超过 10 毫秒。未验证实际出声和 DAW 兼容性。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| 0.27.0-rc.1 · C ABI 1，Windows 11 x64。C11 宿主在 48 kHz 离线输出 432000 个立体声帧，全部一致。静音 WASAPI 每块 480 帧，300 块中 1 次超时。未验证 DAW。 | [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay

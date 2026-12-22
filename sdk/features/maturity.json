@@ -204,19 +204,19 @@
     "target": "effects{lang}.md#keys",
     "en": [
       "Keys instruments",
-      "Candidate build with playback recovery tests. Real-time deadlines are not guaranteed."
+      "C ABI candidate tested with a C11 host and silent WASAPI. Deadlines unguaranteed."
     ],
     "ja": [
       "Keys鍵盤音源",
-      "候補版で再生復帰を検証。実時間の処理期限は保証されません。"
+      "C ABI候補版をC11ホストと無音WASAPIで検証。処理期限の保証はありません。"
     ],
     "es": [
       "Instrumentos Keys",
-      "Candidato con pruebas de recuperación. Sin garantía de plazos en tiempo real."
+      "C ABI candidata probada con C11 y WASAPI silencioso. Sin garantía de plazos."
     ],
     "zh": [
       "Keys 键盘音源",
-      "候选版已测试播放恢复，不保证实时处理期限。"
+      "已用 C11 宿主和静音 WASAPI 验证 C ABI 候选版。不保证实时期限。"
     ]
   },
   "pitch": {

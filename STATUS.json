@@ -3123,6 +3123,14 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysCBlockAbi": {
+    "branch": "codex/keys-c-abi",
+    "base": "0e0273dd6b3a2152c1749bb36fbbf52f90d175ee",
+    "unit": "sdk/instrument-dsp/c-api/ostf_keys.h and ostf_keys.cpp, source candidate 0.27.0-rc.1, C ABI 1",
+    "checks": "Windows 11 x64 MSVC 2022, C11 DLL import and export match, 44.1 kHz contract tests, 432000 exact stereo frames at 48 kHz. Two silent WASAPI runs of 150 blocks at 480 frames.",
+    "limits": "One 331.7933 ms render interval and one empty queue observation. No third-party DAW, audible output or real-time qualification.",
+    "next": "Repeat the isolated C consumer under sustained load and measure scheduling separately."
+  },
   "keysStoppedLongGap": {
     "branch": "develop",
     "base": "c0d8f3b7ec33bf8ecd2cbc164f22b950fabbefef",

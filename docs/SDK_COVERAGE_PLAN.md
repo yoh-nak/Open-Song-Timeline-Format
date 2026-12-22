@@ -4519,3 +4519,7 @@ Windows 11 x64, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. Three co
 ### [Keys stopped long-gap recovery](../examples/sdk/keys-recovery/README.md#long-gap)
 
 Windows 11 x64 reference host, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. The suspended control thread replays up to four bounded chunks on a private player. Ten offline cases and rollback checks passed. All 24 silent WASAPI trials matched the saved stereo source. Eight recoveries exceeded 10 ms. The SDK and running refill limit remain unchanged.
+
+### [Keys C ABI 1](../sdk/instrument-dsp/c-api/README.md)
+
+Independent source candidate 0.27.0-rc.1, existing KeysState identity 0.26.0-rc.1. Six exported C functions, stereo planar output, block-relative MIDI. MSVC 2022 Windows 11 x64 isolated C11 host. Offline exact replay and two silent WASAPI runs passed sample comparison. One of 300 480-frame submissions exceeded 10 ms. External DAWs and other platforms remain unverified.

@@ -23,7 +23,7 @@
 | [楽譜認識](notation.ja.md#recognition) | 実験段階 | PDF・PNGからスコア候補を生成。実機スキャンやDAW連携は未検証です。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [編曲生成](score.ja.md#arrangement) | 実験段階 | 参照ホストで候補の比較と取り消しを検証。外部AIや実DAWとの接続は未検証です。 |
 | [Portable DSPエフェクト](effects.ja.md#dsp-status) | プレビュー | 導入版で利用可能な機能を照会します。オフライン処理とC ABIのブロック処理では契約が異なります。 |
-| [Keys鍵盤音源](effects.ja.md#keys) | 候補版 | 候補版で再生復帰を検証。実時間の処理期限は保証されません。 |
+| [Keys鍵盤音源](effects.ja.md#keys) | 候補版 | C ABI候補版をC11ホストと無音WASAPIで検証。処理期限の保証はありません。 |
 | [オフライン音程処理](../portable-dsp/FEATURES.tsv) | プレビュー | C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。 |
 | [音声編集](pitch.ja.md#audio-editing) | 実験段階 | 区間選択や境界の確認は試作段階。ワープ処理は計画段階です。 |
 | [内蔵歌声合成](singing.ja.md#ipa) | プレビュー | 限定したIPA音素と一定テンポで、最長60秒のWAVを生成します。 |

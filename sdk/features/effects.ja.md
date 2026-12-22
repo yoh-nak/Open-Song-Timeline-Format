@@ -22,11 +22,11 @@
 <a id="keys"></a>
 ## Keys DSP
 
-保存した音源の状態とMIDIから音声を再現し、再生が遅れた箇所を比較します。
+Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵盤音源を鳴らします。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 0.26.0-rc.1 · Windows 11 x64、48 kHz、480フレーム。通常の復帰は8192フレームまで。停止中は最大32768フレームを処理し、途中で失敗した場合は元の音源を保持。無音WASAPIで24回すべての再充填元が一致。復帰だけで10 ms超は8回。出音とDAW適合は未確認。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| 0.27.0-rc.1 · C ABI 1、Windows 11 x64。C11ホストで48 kHzのオフライン出力432000ステレオフレームが一致。無音WASAPIは480フレーム×300回中1回が期限超過。DAW適合は未確認。 | [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
