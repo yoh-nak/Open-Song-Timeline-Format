@@ -7,6 +7,15 @@
     "limits": "No endpoint or DAW test, no deadline guarantee, no GM/GM2 sound set or KeysState migration.",
     "next": "Verify transport and automation in a streaming consumer with controlled contention."
   },
+  "singingProjectStems": {
+    "branch": "develop",
+    "verifiedSource": "3464c2ad2b3ae94a858936b1c1502a4f694b5c24",
+    "scope": "examples/sdk/offline-singing/export_stems.mjs, stored_stems.mjs, check_project_stems.mjs, project-stems.md. singing-transfer/2 to singing-stems/1 example.",
+    "verified": "Windows x64 Node 24.19.0 and .NET Framework x64, TypeScript and Python SDK 1.1.27. Receiver without Python on PATH or engine files. Stored full and range, reversed cast. CPython 3.12.14 strict and mixed resynthesis [88400,112800) resumed at 87491. Exact PCM, rejection of unapproved IPA, bad pin, wrong version under strict policy and invalid intervals. Existing 166 blocks per voice passed.",
+    "limitations": "Two-voice fixture only. No external model resolver, DAW, real time or listening test.",
+    "candidate": "Local source overlay OSTF-project-stems-example.zip SHA-256 f42399fc3c78afb7bbca88b480277ae29639a5d2cc548fc16e6b47229cb417f1",
+    "next": "Test cached stem invalidation when the project or singer changes in check_project_stems.mjs."
+  },
   "serialDspStability": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "bc5f2513aca5eb52270d7dee3a518286492fc1a5",
