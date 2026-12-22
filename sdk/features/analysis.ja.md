@@ -49,8 +49,8 @@
 <a id="separation-blocks"></a>
 ## separation-host/2
 
-長尺音源を分割処理し、2トラックを元の位置に配置して保存・復元します。
+長尺音源を分割処理し、複数の分離ペアを配置・保存・復元します。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64、rc.4、Python 3.12.14。8 kHzでモノラル180秒・ステレオ90秒を分割処理。WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームをモノラル・ステレオで配置、移動、復元、再保存しWAVが一致。元録音を含む1組のみ。実DAW・OSTFPは対象外。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) |
+| Windows x64、rc.4、Python 3.12.14。8 kHzの分割処理、WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを配置・復元。3組6トラックの重なりを全サンプル照合し、破損した組を拒否。同一レートのみ。実DAW・OSTFPは対象外。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) |

@@ -408,3 +408,82 @@ escribe un proyecto de DAW ni OSTFP.
 用 save 保存到新目录，移动时请保留整个目录。目录中包含原始录音、两条音轨和可选的
 音高引导文件。open 验证文件后才返回会话。验证成功前保留当前会话，用完后调用 close。
 此示例仅保存一对音轨，不写入实际 DAW 工程或 OSTFP。
+
+<a id="set"></a>
+## Multiple placements · separation-host/6
+
+[track_set.py](track_set.py) · [check_track_set.py](check_track_set.py) · [Single pair](#session)
+
+Use two saved sessions at the same rate. The CLI takes an ID, an absolute
+start frame and a session directory for each clip. The example below assumes
+48 kHz. Only the test command needs the installed rc.4 library.
+
+~~~sh
+python examples/sdk/separation-host/track_set.py save song-set --rate 48000 --clip A 0 components-session --clip B 10000 notes-session
+python examples/sdk/separation-host/track_set.py open song-set
+python examples/sdk/separation-host/check_track_set.py LIBRARY
+~~~
+
+~~~python
+from pathlib import Path
+from track_set import TrackSet
+song = TrackSet.open(Path("song-set"))
+try:
+    song.move("B", 12000)
+    blocks = song.read(11000, 4096)
+    song.save(Path("song-revision"))
+finally:
+    song.close()
+~~~
+
+Each placement keeps its original source frame and an independent current
+position. move shifts both roles together. read(start, frames) returns only
+intersections with the half-open window, in placement order then role order.
+Block.offset counts frames from the window start. Block.pcm contains interleaved
+floats with the shared file gain undone. Gaps return no samples. Mix and pan
+in the host. Keep operations serialized outside the audio callback.
+
+Measured fixture, relative to frame 18,014,398,509,482,021 at 48 kHz.
+The ranges include the left boundary and exclude the right one.
+
+~~~text
+A       mono HPSS         [     0,  70037)
+B       stereo pitch-comb [ 10000,  80037)
+A-copy  mono HPSS         [ 70046, 140083)
+~~~
+
+The Windows x64 test compared every sample in 4,093-frame windows against
+the original pairs, moved the saved folder and checked rejection of a damaged
+second pair. The separation-host-set/1 directory holds set.json and numbered
+single-pair sessions. IDs never select filesystem paths. Each placement stores
+its own source and both WAVs, even for repeated audio. Keep exclusive access
+to a new destination. Open a replacement before closing the current set.
+A failed open leaves the current set untouched. No resampling, real-time
+playback, native DAW project or OSTFP writing is included.
+
+### 日本語
+
+同じサンプルレートの保存済みセッションを、クリップID、配置フレーム、フォルダーの順に
+指定します。move で2出力を一緒に移動しても分離時の開始位置は変わりません。図は
+48 kHzで検証した3組の相対位置です。終了フレームは区間に含みません。read は指定区間と
+重なる部分だけを返します。offset は読み出し区間の先頭からのフレーム数、pcm は
+チャンネル交互の浮動小数点サンプルです。ミックスはホスト側で行います。
+
+各配置に元音源と2出力が含まれ、同じ音源を複数回配置すると保存容量も増えます。
+保存先は新規フォルダーを指定してください。新しいセットを開けた後で古いセットを
+閉じます。自動リサンプリング、実DAW、OSTFPへの書き込みは対象外です。
+
+### Español
+
+Use sesiones con la misma frecuencia de muestreo. Cada ID identifica un par.
+move desplaza ambas pistas sin cambiar el origen. read devuelve las intersecciones
+sin mezclarlas. offset se mide en fotogramas desde el inicio de la ventana.
+Cada carpeta nueva guarda las fuentes y ambas pistas por posición. Abra el nuevo
+conjunto antes de cerrar el anterior. No se escribe un proyecto DAW ni OSTFP.
+
+### 简体中文
+
+各组必须使用相同采样率。每个片段 ID 对应两条音轨。move 同时移动两条音轨并保留原始
+起点。read 只返回与指定区间重叠的部分，不混音。offset 是相对读取窗口起点的帧数。
+每次放置都保存源音频及两路输出。请使用新目录，成功打开新集合后再关闭旧集合。
+不写入实际 DAW 工程或 OSTFP。

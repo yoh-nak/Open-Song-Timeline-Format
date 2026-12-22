@@ -49,8 +49,8 @@ Discard stale separation output after an edit or reopen.
 <a id="separation-blocks"></a>
 ## separation-host/2
 
-Separate long recordings in blocks and save or reopen both tracks at their original position.
+Separate in blocks and place, save and reopen multiple track pairs.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 rc.4, Python 3.12.14. 8 kHz blocks, 180 s mono and 90 s stereo. 12 WAV comparisons and 8 rollback cases. Both methods placed and reopened 70,037 frames at 48 kHz in mono and stereo after relocation. Exact WAV resave. One pair per folder including the source. No DAW or OSTFP. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) |
+| Windows x64 rc.4, Python 3.12.14. 8 kHz mono/stereo blocks, 12 WAV comparisons and 8 rollback cases. Both methods placed and reopened 70,037 frames at 48 kHz. Three placements, six tracks, exact overlapping reads and rejection of a damaged pair. One rate, no DAW or OSTFP. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) |

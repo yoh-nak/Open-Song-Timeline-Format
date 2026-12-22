@@ -49,8 +49,8 @@ Descarta resultados obsoletos al editar o reabrir.
 <a id="separation-blocks"></a>
 ## separation-host/2
 
-Separa grabaciones por bloques y guarda o recupera ambas pistas en su posición original.
+Separa por bloques y coloca, guarda y recupera varios pares de pistas.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64, rc.4, Python 3.12.14. Bloques a 8 kHz, 180 s mono y 90 s estéreo. 12 comparaciones WAV y 8 descartes. Ambos métodos colocaron y reabrieron 70 037 fotogramas a 48 kHz en mono y estéreo. WAV idénticos tras mover y guardar. Un par con su fuente, sin DAW ni OSTFP. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) |
+| Windows x64, rc.4, Python 3.12.14. Bloques a 8 kHz, 12 comparaciones WAV y 8 descartes. Ambos métodos recuperaron 70 037 fotogramas a 48 kHz. Tres pares y seis pistas, lectura exacta en solapamientos y rechazo de un par dañado. Una frecuencia, sin DAW ni OSTFP. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) |

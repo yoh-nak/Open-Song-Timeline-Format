@@ -106,27 +106,27 @@
   "separation-blocks": {
     "en": {
       "name": "separation-host/2",
-      "purpose": "Separate long recordings in blocks and save or reopen both tracks at their original position.",
-      "status": "Windows x64 rc.4, Python 3.12.14. 8 kHz blocks, 180 s mono and 90 s stereo. 12 WAV comparisons and 8 rollback cases. Both methods placed and reopened 70,037 frames at 48 kHz in mono and stereo after relocation. Exact WAV resave. One pair per folder including the source. No DAW or OSTFP.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session)"
+      "purpose": "Separate in blocks and place, save and reopen multiple track pairs.",
+      "status": "Windows x64 rc.4, Python 3.12.14. 8 kHz mono/stereo blocks, 12 WAV comparisons and 8 rollback cases. Both methods placed and reopened 70,037 frames at 48 kHz. Three placements, six tracks, exact overlapping reads and rejection of a damaged pair. One rate, no DAW or OSTFP.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set)"
     },
     "ja": {
       "name": "separation-host/2",
-      "purpose": "長尺音源を分割処理し、2トラックを元の位置に配置して保存・復元します。",
-      "status": "Windows x64、rc.4、Python 3.12.14。8 kHzでモノラル180秒・ステレオ90秒を分割処理。WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームをモノラル・ステレオで配置、移動、復元、再保存しWAVが一致。元録音を含む1組のみ。実DAW・OSTFPは対象外。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session)"
+      "purpose": "長尺音源を分割処理し、複数の分離ペアを配置・保存・復元します。",
+      "status": "Windows x64、rc.4、Python 3.12.14。8 kHzの分割処理、WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを配置・復元。3組6トラックの重なりを全サンプル照合し、破損した組を拒否。同一レートのみ。実DAW・OSTFPは対象外。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set)"
     },
     "es": {
       "name": "separation-host/2",
-      "purpose": "Separa grabaciones por bloques y guarda o recupera ambas pistas en su posición original.",
-      "status": "Windows x64, rc.4, Python 3.12.14. Bloques a 8 kHz, 180 s mono y 90 s estéreo. 12 comparaciones WAV y 8 descartes. Ambos métodos colocaron y reabrieron 70 037 fotogramas a 48 kHz en mono y estéreo. WAV idénticos tras mover y guardar. Un par con su fuente, sin DAW ni OSTFP.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session)"
+      "purpose": "Separa por bloques y coloca, guarda y recupera varios pares de pistas.",
+      "status": "Windows x64, rc.4, Python 3.12.14. Bloques a 8 kHz, 12 comparaciones WAV y 8 descartes. Ambos métodos recuperaron 70 037 fotogramas a 48 kHz. Tres pares y seis pistas, lectura exacta en solapamientos y rechazo de un par dañado. Una frecuencia, sin DAW ni OSTFP.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set)"
     },
     "zh": {
       "name": "separation-host/2",
-      "purpose": "分块处理长录音，保存两条音轨并恢复到原始位置。",
-      "status": "Windows x64、rc.4、Python 3.12.14。8 kHz 分块测试单声道 180 秒和立体声 90 秒。12 次 WAV 对比、8 次回滚。两种方法在 48 kHz 下放置 70,037 帧，单声道和立体声移动、重开和再保存后 WAV 字节一致。仅一对音轨及原始录音，不涉及 DAW 或 OSTFP。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session)"
+      "purpose": "分块处理长录音，放置、保存和恢复多组分离音轨。",
+      "status": "Windows x64、rc.4、Python 3.12.14。8 kHz 分块处理，12 次 WAV 对比和 8 次回滚。两种方法均在 48 kHz 下放置并恢复 70,037 帧。三组六轨的重叠部分逐样本一致，损坏的音轨组被拒绝。仅限相同采样率，不涉及 DAW 或 OSTFP。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set)"
     }
   }
 }
