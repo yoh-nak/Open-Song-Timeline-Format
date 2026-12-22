@@ -106,23 +106,23 @@
   },
   "lite-window": {
     "area": "files",
-    "level": "scoped",
-    "target": "../python/src/ostf_sdk/FEATURES.tsv",
+    "level": "stable",
+    "target": "../API_REFERENCE.md#read-a-lite-note-window",
     "en": [
       "Lite note windows",
-      "Python reads notes in a selected interval. The Lite conversion guarantee covers a different API."
+      "TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window."
     ],
     "ja": [
       "Liteの音符範囲参照",
-      "Pythonで指定区間の音符を参照します。Lite変換の保証はこのAPIには及びません。"
+      "TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。"
     ],
     "es": [
       "Intervalos de notas Lite",
-      "Python consulta notas de un intervalo. La garantía de conversión no cubre esta API."
+      "TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0."
     ],
     "zh": [
       "Lite 音符区间",
-      "Python 可读取指定区间的音符，Lite 转换保证不涵盖此接口。"
+      "TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。"
     ]
   },
   "plugin-state": {

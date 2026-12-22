@@ -24,7 +24,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Lectura OSTFP · C++](../cpp/README.md#ostfp-stable-reading) | Alcance estable | Compatibilidad de código para validar y leer partituras dentro del perfil admitido. |
 | [Lectura OSTFP · Rust](../rust/README.md) | Alcance estable | Contrato de código de solo lectura para paquetes compatibles. Sin ABI binaria estable. |
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope) | Alcance estable | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
-| [Intervalos de notas Lite](../python/src/ostf_sdk/FEATURES.tsv) | Soporte limitado | Python consulta notas de un intervalo. La garantía de conversión no cubre esta API. |
+| [Intervalos de notas Lite](../API_REFERENCE.md#read-a-lite-note-window) | Alcance estable | TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0. |
 | [Estado del complemento en OSTFP](../typescript/FEATURES.tsv) | Soporte limitado | TypeScript y Python sustituyen el estado guardado. Hay que verificar la reproducción en el anfitrión. |
 | [Evaluación de restauración nativa](../python/src/ostf_sdk/FEATURES.tsv) | Vista previa | TypeScript y Python evalúan condiciones sin cargar el complemento. |
 | [Verificación de PCM](../typescript/FEATURES.tsv) | Soporte limitado | TypeScript y Python verifican datos PCM del paquete sin evaluar calidad perceptiva. |

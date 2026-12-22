@@ -259,6 +259,11 @@
     "identity": "Whole original archive and completed Lite output; losses use the actual score member path."
   },
   "liteNoteWindow": {
+    "status": "stable",
+    "implementationBaseline": "sdk-v1.1.27",
+    "compatibility": "Preserve the signatures, result fields, full half-open gates, authored order, optional velocity and documented diagnostic codes. The full input is validated even for an empty window. IDs are local to an expansion.",
+    "featureId": "org.ostf.sdk.lite-note-window.v1",
+    "verification": "tools/check_lite_note_window.mjs and tools/check_lite_note_window.py; public Python and npm artifacts replayed on Windows x64.",
     "typescript": "readLiteNoteWindow", "python": "read_lite_note_window",
     "input": "Standalone OSTF-Lite 1.0.0", "clock": "source-ticks", "ppq": 960,
     "selection": "Notes whose full gates intersect [startTick, endTick), in authored order",

@@ -24,7 +24,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [OSTFP reader · C++](../cpp/README.md#ostfp-stable-reading) | Stable scope | Source compatibility for validation and score reading within the supported package profile. |
 | [OSTFP reader · Rust](../rust/README.md) | Stable scope | Read-only source contract for supported packages. No stable binary ABI. |
 | [OSTF Lite](../reference/README.md#lite-stable-scope) | Stable scope | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
-| [Lite note windows](../python/src/ostf_sdk/FEATURES.tsv) | Limited support | Python reads notes in a selected interval. The Lite conversion guarantee covers a different API. |
+| [Lite note windows](../API_REFERENCE.md#read-a-lite-note-window) | Stable scope | TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window. |
 | [Packaged plug-in state](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python replace stored state. Host playback requires separate checks. |
 | [Native restore assessment](../python/src/ostf_sdk/FEATURES.tsv) | Preview | TypeScript and Python assess restore conditions. The check does not load a plug-in. |
 | [PCM audit](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python verify packaged PCM evidence. Listening quality is outside this check. |

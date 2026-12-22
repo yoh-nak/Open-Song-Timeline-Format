@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Lite note window	SDK public API	readLiteNoteWindow; no native ABI	Windows x64	SDK 1.1.27 public package replay; 19 cases; no DAW certification	Stable	package.json
 Score and project I/O	SDK public API	TypeScript openProject, packageScore; no native ABI	Windows, Ubuntu, macOS release matrix required	Package consumers only; no DAW certification	Stable only for the nine SDK 1.0 operations	package.json
 Lite conversion	SDK public API	convertLiteToCore, convertCoreToLiteResult, convertOstfpToLiteResult	Windows x64, Ubuntu x86_64, macOS arm64	SDK 1.1.27 installed conversion replay; no DAW certification	Stable	package.json
 Notation	SDK public API	stageNotationMelody; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	package.json
