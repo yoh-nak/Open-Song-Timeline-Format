@@ -70,6 +70,7 @@
     "checks": "Windows 11 x64 MSVC 2022, 48 kHz 32 voices 16 channels, 10 exact partitions. 64/128/480 frames normal 9/1/1 late and MMCSS Audio 0/0/0 of 4096 each. Python ctypes rendered 576000 frames.",
     "limits": "No endpoint or DAW test, no deadline guarantee, no GM/GM2 sound set or KeysState migration.",
     "receipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json",
+    "automationReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json",
     "automation": "sdk/instrument-dsp/plugin 0.28.0-rc.2, CC72/74. Four rates x four engines x five widths exact. rc.1 WAV unchanged. Windows x64, 48 kHz 32 voices normal 53 late, MMCSS 0 per 12288. No endpoint test.",
     "next": "Test parameter automation under controlled streaming load."
   },
