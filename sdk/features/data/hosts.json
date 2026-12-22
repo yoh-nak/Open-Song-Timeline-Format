@@ -29,25 +29,25 @@
     "en": {
       "name": "macOS · VST3",
       "purpose": "Audition a selection, stop and replay another range with the same instrument.",
-      "status": "Core Audio · Apple Silicon / Rosetta reference hosts. Stereo matched a fresh instance. Tempo and offline stop at 44.1/48/96 kHz. Muted 48 kHz output: stop and disconnect preserved the tail, then silence. No external DAW or speaker test.",
+      "status": "Core Audio · Apple Silicon / Rosetta. Three ranges on one output matched fresh VST3 instances at 44.1/48/96 kHz (pulls) and 48 kHz (muted device). Tempo changes, stop, release and disconnect verified. Up to 8 preplanned ranges in 10 s. No external DAW or speaker test.",
       "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en)"
     },
     "ja": {
       "name": "macOS · VST3",
       "purpose": "区間を試聴して停止し、同じ音源で別の区間を再生します。",
-      "status": "Core Audio参照ホスト。同一音源の再試聴で新規音源と左右PCMが一致。44.1・48・96 kHzで可変テンポと途中停止を確認。48 kHz消音出力では停止・切断後に余韻を残して無音。実DAW・スピーカー未検証。",
+      "status": "Core Audio参照ホスト（Apple Silicon・Rosetta）。出力を開いたまま3区間を試聴し、新規音源と左右PCMが一致。手動取得は44.1・48・96 kHz、消音した既定出力は48 kHz。変速・停止・余韻・切断も確認。事前指定の最大8区間、計10秒。実DAW・スピーカー未検証。",
       "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Macの参照ホストでゲイン変更・逆操作・状態復元を検証。Apple SiliconとRosettaでの結果](../../docs/MAC_PLUGINS.md#ja)"
     },
     "es": {
       "name": "macOS · VST3",
       "purpose": "Escucha un fragmento y reproduce otro con el mismo instrumento tras detenerlo.",
-      "status": "Core Audio. El estéreo coincide con una instancia nueva. Tempo y parada sin conexión a 44,1/48/96 kHz. Salida silenciada a 48 kHz: parada y desconexión respetan la cola y el silencio. Sin DAW externo ni altavoces.",
+      "status": "Core Audio en Apple Silicon y Rosetta. Tres intervalos en una sola salida coincidieron con instancias nuevas a 44,1/48/96 kHz (lectura manual) y 48 kHz (dispositivo silenciado). Tempo, parada, cola y desconexión verificados. Hasta 8 intervalos previstos en 10 s. Sin DAW externo ni altavoces.",
       "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es)"
     },
     "zh": {
       "name": "macOS · VST3",
       "purpose": "停止试听后用同一音源播放另一区间。",
-      "status": "Core Audio 参考宿主。复用音源与新实例双声道 PCM 一致。44.1/48/96 kHz 验证变速与离线停止。48 kHz 静音输出下停止及断开后保留尾音并静音。未测试外部 DAW 和扬声器。",
+      "status": "Core Audio 参考宿主（Apple Silicon 和 Rosetta）。保持输出开启，连续试听三个区间，双声道 PCM 与新实例一致。手动拉取为 44.1/48/96 kHz，静音默认输出为 48 kHz。已验证变速、停止、尾音和断开。预设最多 8 个区间，共 10 秒。未测试外部 DAW 或扬声器。",
       "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh)"
     }
   }

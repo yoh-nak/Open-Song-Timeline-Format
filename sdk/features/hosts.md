@@ -26,4 +26,4 @@ Audition a selection, stop and replay another range with the same instrument.
 
 | Current support | Usage and evidence |
 |---|---|
-| Core Audio · Apple Silicon / Rosetta reference hosts. Stereo matched a fresh instance. Tempo and offline stop at 44.1/48/96 kHz. Muted 48 kHz output: stop and disconnect preserved the tail, then silence. No external DAW or speaker test. Continuous output pending verification. | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) |
+| Core Audio · Apple Silicon / Rosetta. Three ranges on one output matched fresh VST3 instances at 44.1/48/96 kHz (pulls) and 48 kHz (muted device). Tempo changes, stop, release and disconnect verified. Up to 8 preplanned ranges in 10 s. No external DAW or speaker test. | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) |

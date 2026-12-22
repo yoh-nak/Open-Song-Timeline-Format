@@ -1223,6 +1223,15 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "macCoreAudioChain": {
+    "branch": "develop",
+    "verifiedCommit": "bca83b8f04942c9935192f044e71eab0652fbd6a",
+    "scope": "Tools revision 1 Mac reference host sdk/cpp/tests/macos/host.cpp and output.cpp, examples/sdk/tool-session/vst3_consumer.py. No SDK ABI or distribution change.",
+    "evidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50943395719",
+    "verified": "macOS 15 arm64 and Rosetta, 26 tests each. Three ranges, one open output, stereo PCM matched independent instances at 44.1/48/96 kHz (pulls) and 48 kHz (muted device, 53780 frames). Four invalid sequences rejected.",
+    "limits": "Preplanned 2-8 ranges, total 10 seconds. No external DAW, latency or speaker test.",
+    "next": "Test interactive queue replacement during playback. Audible demo in docs/MAC_PLUGINS.md#continuous-output."
+  },
   "macCoreAudioReplay": {
     "branch": "develop",
     "verifiedCommit": "4eeebfc0dec1087b44802bedce89c0d63825dd2f",
