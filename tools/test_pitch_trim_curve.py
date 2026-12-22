@@ -78,7 +78,31 @@ class Trim(unittest.TestCase):
         self.assertEqual(_sha(data), case["sha256"])
         return json.loads(data)
 
+    def test_extension_limits(self):
+        from pitch_trim_curve import extend_points
+        regions = [[10, 20, "mono"], [20, 25, "unvoiced"], [25, 30, "mono"]]
+        points = [[10, -13], [19, 45], [30, 75]]
+        for mode, left, right in (("hold", -13, 75), ("to-zero", 0, 0)):
+            result, expanded = extend_points(points, regions, 0, 40, mode)
+            self.assertEqual(result, [[0, left], *points, [40, right]])
+            self.assertEqual(expanded, [[0, 20, "mono"], [20, 25, "unvoiced"], [25, 40, "mono"]])
+        self.assertEqual(regions[0][0], 10)
+        self.assertEqual(regions[-1][1], 30)
+        for a, b in ((11, 35), (0, 29), (10, 30), (-1, 30)):
+            with self.assertRaisesRegex(ValueError, "longer-range"):
+                extend_points(points, regions, a, b, "hold")
+        with self.assertRaisesRegex(ValueError, "non-mono-edge"):
+            extend_points([[10, 0], [20, 0]], [[10, 20, "unvoiced"]], 10, 21, "hold")
+        with self.assertRaisesRegex(ValueError, "too-many-points"):
+            extend_points([[i, 0] for i in range(256)], [[0, 255, "mono"]], 0, 256, "hold")
+
     def test_vocals(self):
+        self.check_vocals(0, -220, None)
+        for policy in ("hold", "to-zero"):
+            self.check_vocals(0, 220, policy)
+            self.check_vocals(-220, 0, policy)
+
+    def check_vocals(self, left, right, policy):
         index = (args.offsets / "index.json").read_bytes()
         self.assertEqual(_sha(index), INDEX)
         rows = json.loads(index)["ranges"]
@@ -88,19 +112,27 @@ class Trim(unittest.TestCase):
                 continue
             source = args.takes / (row["name"] + "_long_straight_a.wav")
             raw = source.read_bytes()
-            a, b = row["start"], row["end"]-220
-            ref = next(r for r in rows if r["name"] == row["name"] and r["offset"] == [0, -220])
+            a, b = row["start"]+left, row["end"]+right
+            ref = next(r for r in rows if r["name"] == row["name"] and r["offset"] == [left, right])
             for case, check in zip(row["edits"], ref["edits"], strict=True):
                 prior = self.record(case)
                 old, curve = prior["analysis"].encode(), prior["curve"].encode()
                 inputs = source, old, curve, _sha(curve), a, b
                 ramp = case["key"] == "ramp"
-                if ramp:
+                if ramp and not policy:
                     with self.assertRaisesRegex(ValueError, "fractional-endpoint"):
                         trim(*inputs)
-                analysis, data, result = trim(*inputs, round_cents=ramp)
+                analysis, data, result = trim(*inputs, round_cents=ramp and not policy, extend=policy)
                 self.assertEqual(analysis, self.record(check)["analysis"].encode())
-                if ramp:
+                if policy:
+                    prior_points = json.loads(curve)["points"]
+                    extra = [a, prior_points[0][1]] if left else [b, prior_points[-1][1]]
+                    if policy == "to-zero":
+                        extra[1] = 0
+                    expected = [extra, *prior_points] if left else [*prior_points, extra]
+                    self.assertEqual(result["points"], expected)
+                    self.assertEqual(result["extension"], policy)
+                elif ramp:
                     self.assertEqual(result["points"][1], json.loads(curve)["points"][1])
                     self.assertEqual(result["points"][-1], [b, 6])
                 with tempfile.TemporaryDirectory() as folder:
@@ -110,7 +142,7 @@ class Trim(unittest.TestCase):
                         save(target, analysis, data)
                     info, edit = target/"analysis.json", target/"curve.json"
                     py = _session(source, info, curve=edit, destination=target/"py.wav")
-                    if not ramp:
+                    if not ramp and policy != "to-zero":
                         self.assertEqual(py["wavSha256"], self.record(check)["baselineSha256"])
                     command = [args.node, Path(__file__).resolve().parents[1] /
                                "sdk/portable-dsp/examples/c-api/pitch_render.cjs",
@@ -123,7 +155,7 @@ class Trim(unittest.TestCase):
                     self.assertTrue(raw[:44+2*a] == output[:44+2*a] and raw[44+2*b:] == output[44+2*b:])
                     self.assertEqual((node["latencyFrames"], node["tailFrames"]), (0, 0))
                     count += 1
-            print(row["name"], count, result["endpointErrorCents"], flush=True)
+            print(row["name"], policy, left, right, count, flush=True)
         self.assertEqual(count, 12)
 
 

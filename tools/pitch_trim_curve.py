@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Preview or save a shorter source-frame pitch selection without stretching its curve."""
+"""Preview or save a trimmed or extended pitch selection without stretching its curve."""
 import argparse
 from fractions import Fraction
 import json
@@ -11,11 +11,15 @@ from pitch_reselect import reselect
 from pitch_session import _document, _frames, _json, _require, _runs, _sha, _validate_regions
 
 
-def clip_points(points, bounds, start, end, round_cents):
+def validate_points(points, bounds):
     _require(isinstance(points, list) and 2 <= len(points) <= 256
              and all(_frames(p) and -600 <= p[1] <= 600 for p in points)
              and (points[0][0], points[-1][0]) == bounds
              and all(p[0] < q[0] for p, q in zip(points, points[1:])), "invalid-points")
+
+
+def clip_points(points, bounds, start, end, round_cents):
+    validate_points(points, bounds)
     _require(_frames([start, end]) and bounds[0] <= start < end <= bounds[1]
              and (start, end) != bounds, "expected-shorter-range")
 
@@ -32,7 +36,27 @@ def clip_points(points, bounds, start, end, round_cents):
     return [[start, round(left)], *inner, [end, round(right)]], [str(e) for e in errors]
 
 
-def trim(source, previous, curve, trusted, start, end, round_cents=False):
+def extend_points(points, regions, start, end, mode):
+    """Only extend a declared mono edge. Never move or discard an old control point."""
+    a, b = regions[0][0], regions[-1][1]
+    _require(mode in ("hold", "to-zero"), "invalid-extension")
+    _require(_frames([start, end]) and 0 <= start <= a < b <= end
+             and (start, end) != (a, b), "expected-longer-range")
+    _require(len(points) + (start < a) + (end > b) <= 256, "too-many-points")
+    expanded = [r.copy() for r in regions]
+    result = list(points)
+    if start < a:
+        _require(regions[0][2] == "mono", "non-mono-edge")
+        expanded[0][0] = start
+        result.insert(0, [start, points[0][1] if mode == "hold" else 0])
+    if end > b:
+        _require(regions[-1][2] == "mono", "non-mono-edge")
+        expanded[-1][1] = end
+        result.append([end, points[-1][1] if mode == "hold" else 0])
+    return result, expanded
+
+
+def trim(source, previous, curve, trusted, start, end, round_cents=False, *, extend=None):
     _require(_sha(curve) == trusted, "untrusted-curve")
     edit = _json(curve)
     _require(isinstance(edit, dict) and set(edit) == {"format", "analysisSha256", "points"}
@@ -42,12 +66,18 @@ def trim(source, previous, curve, trusted, start, end, round_cents=False):
     regions = old["regions"]
     _validate_regions(regions, old["source"]["sampleRateHz"], old["source"]["frames"])
     bounds = regions[0][0], regions[-1][1]
-    points, errors = clip_points(edit["points"], bounds, start, end, round_cents)
-    kept = [[max(a, start), min(b, end), kind] for a, b, kind in regions if a < end and start < b]
+    if extend is None:
+        points, errors = clip_points(edit["points"], bounds, start, end, round_cents)
+        kept = [[max(a, start), min(b, end), kind] for a, b, kind in regions if a < end and start < b]
+    else:
+        _require(not round_cents, "incompatible-options")
+        validate_points(edit["points"], bounds)
+        points, kept = extend_points(edit["points"], regions, start, end, extend)
+        errors = ["0", "0"]
     analysis, report = reselect(source, previous, edit["analysisSha256"], kept)
     voiced = [(a, b) for a, b, kind in report["spans"] if kind == "voiced"]
     _require(voiced, "no-voiced-audio")
-    # A shorter window grid must not make previously protected samples editable.
+    # A changed window grid must not make previously protected samples editable.
     for a, b, kind, _ in _runs(old):
         if kind != "voiced":
             _require(not any(i < b and a < j for i, j in voiced), "newly-voiced")
@@ -55,6 +85,8 @@ def trim(source, previous, curve, trusted, start, end, round_cents=False):
     data = (json.dumps(updated, indent=2) + "\n").encode()
     report.update(previousCurveSha256=trusted, curveSha256=_sha(data),
                   points=points, endpointErrorCents=errors)
+    if extend is not None:
+        report["extension"] = extend
     return analysis, data, report
 
 
@@ -73,12 +105,14 @@ if __name__ == "__main__":
     parser.add_argument("trusted", help="curveSha256 from the prior trusted render receipt")
     parser.add_argument("start", type=int)
     parser.add_argument("end", type=int)
-    parser.add_argument("--round-cents", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--round-cents", action="store_true")
+    mode.add_argument("--extend", choices=("hold", "to-zero"), help="added audio must be monophonic")
     parser.add_argument("--save", type=Path, help="new folder, omit for preview")
     args = parser.parse_args()
     try:
         analysis, curve, report = trim(args.source, _document(args.analysis), _document(args.curve),
-                                       args.trusted, args.start, args.end, args.round_cents)
+                                       args.trusted, args.start, args.end, args.round_cents, extend=args.extend)
         if args.save:
             save(args.save, analysis, curve)
         print(json.dumps(report))

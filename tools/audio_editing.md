@@ -179,3 +179,65 @@ run(host + ["render", wav, "shorter/analysis.json", "shorter/curve.json", "short
 - ZH　使用可信旧渲染记录的 curveSha256。缩短半开区间并保留内部点的原帧和音高。端点为小数时默认拒绝，指定 --round-cents 才取最近整数，中点取偶数。误差为保存值减插值，影响相邻线段斜率。先预览计划，用 --save 将分析和曲线写入新目录，再从原音渲染。拒绝将先前未检出部分改为有声。
 
 Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet sustains × 3 curves · mono PCM16 44100 Hz · 220 frames removed at end · 12/12 WAVs and receipts identical between hosts · zero latency and tail · no DAW or listening evidence. Existing boundary figures still apply because rendering is unchanged.
+
+<a id="extend-curve"></a>
+## Extend a pitch curve · ピッチカーブの延長 · Ampliar la curva · 延长音高曲线
+
+[Python CLI](pitch_trim_curve.py) · [Test](test_pitch_trim_curve.py) · [Prepare original session](#trim-curve)
+
+```python
+# Continue the trim example using the original session and its trusted receipt.
+for mode in ("hold", "to-zero"):
+    extend = [sys.executable, "-B", "tools/pitch_trim_curve.py", wav, "original.json",
+              "original.curve.json", receipt["curveSha256"], "262395", "272328",
+              "--extend", mode]
+    plan = run(extend)
+    assert plan["points"][1:] == curve["points"]
+    assert plan["points"][0] == [262395, -100 if mode == "hold" else 0]
+    assert run(extend + ["--save", mode]) == plan
+    run(host + ["render", wav, mode+"/analysis.json", mode+"/curve.json", mode+".wav"])
+```
+
+| Source frame (44.1 kHz) | hold (cents) | to-zero (cents) |
+|---:|---:|---:|
+| 262395 | −100 | 0 |
+| 264600 | −100 | −100 |
+| 268464 | +100 | +100 |
+| 272328 | 0 | 0 |
+
+- JA　前の例に続けて、開始を50 ms早めます。追加部分も単音と確認した場合だけ --extend を指定します。hold は端の音程差を保ち、to-zero は新しい端で差が0になるよう直線補間します。終了側や両側の延長も可能です。元の点はすべて保持しますが、解析窓と処理境界が変わるため、元の区間内の波形も変わり得ます。spans を確認してから --save で別に保存します。
+- EN　Continue the preceding example to start 50 ms earlier. Use --extend only for confirmed mono material with a single pitch. Extend either or both ends. hold continues the endpoint shift. to-zero interpolates linearly to zero cents at the new boundary. All old points stay fixed. Changed analysis windows and processing boundaries can change PCM inside the old range. Review spans before --save.
+- ES　Continúe el ejemplo anterior adelantando el inicio 50 ms. Use --extend solo con audio mono de una sola voz. Puede ampliar uno o ambos extremos. hold conserva el desplazamiento y to-zero interpola hasta cero en el nuevo límite. Los puntos originales no se mueven. Las nuevas ventanas y transiciones pueden alterar el audio interior. Revise spans antes de --save.
+- ZH　接上例，将起点提前 50 ms。仅在确认新增部分为单声道单音时使用 --extend。可延长一端或两端。hold 保持原端点音程差，to-zero 线性过渡到新端点的零音程差。原控制点保持不变，分析窗及处理边界变化可能影响原区间内的波形。保存前检查 spans。
+
+| Refusal | 条件 · Condition · Condición · 条件 |
+|---|---|
+| expected-longer-range | 元区間を含み、少なくとも片端を延長する必要あり · Must strictly contain old range · Debe ampliar el intervalo sin recortarlo · 必须包含原区间并至少延长一端 |
+| non-mono-edge | 無声音端 · Declared unvoiced edge · Extremo sordo · 清音端点 |
+| too-many-points | 256点超 · Over 256 points · Más de 256 puntos · 超过256点 |
+| newly-voiced | 保護区間が有声に変化 · Protected samples become voiced · Muestras protegidas pasan a sonoras · 受保护样本变为有声 |
+| range-too-long | 2秒超 · Over two seconds · Más de dos segundos · 超过2秒 |
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet sustains × 3 curves × 2 policies × 2 ends (220 frames) · 48/48 matching WAVs and receipts · 12/12 trim regressions · zero latency and tail · exterior PCM exact.
+
+```python
+import math, struct, sys, wave
+sys.path.insert(0, "sdk/portable-dsp/examples/c-api")
+from portable_dsp_analysis import analyze_pcm_window
+
+def pitch(path):
+    with wave.open(path, "rb") as wav:
+        wav.setpos(262395)
+        samples = struct.unpack("<2205h", wav.readframes(2205))
+    result = analyze_pcm_window([v/32768 for v in samples], sample_rate_hz=44100, start_frame=262395)
+    return result["pitchHz"]
+
+base = pitch("original-edit.wav")
+for name in ("hold.wav", "to-zero.wav"):
+    print(name, round(1200*math.log2(pitch(name)/base), 2))
+```
+
+- JA　f2の追加50 msを1窓で測定。hold は−99.68セント、to-zero は−39.40セント。後者は変化中の区間の推定値で、端点の誤差ではありません。両方とも元の範囲に戻すと元の編集WAVと一致。実DAWと聴感は未確認。
+- EN　One 50 ms f2 window gave −99.68 cents for hold and −39.40 for to-zero. The latter estimates a changing pitch across the window, not endpoint error. Both trims back reproduced the previous edit WAV. No DAW or listening evidence.
+- ES　Una ventana de 50 ms de f2 dio −99,68 cents para hold y −39,40 para to-zero. La segunda cifra estima el tono variable de la ventana. No mide el error del extremo. Ambos recortes recuperaron el WAV editado. Sin DAW ni escucha.
+- ZH　f2 新增的 50 ms 单窗测量为 hold −99.68 音分、to-zero −39.40 音分。后者是变化区间的估计值，不代表端点误差。两种方式裁回原范围后均重现原编辑 WAV。未验证实际 DAW 或听感。
