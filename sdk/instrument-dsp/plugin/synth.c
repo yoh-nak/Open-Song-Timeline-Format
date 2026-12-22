@@ -1,0 +1,219 @@
+#define OSTF_SYNTH_BUILD
+#include "synth.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { SLOTS=128, SIZE=1024, DELAY=12288, VOICES=32 };
+typedef struct {
+    unsigned bank, program, engine;
+    float wave[SIZE];
+} patch;
+typedef struct {
+    unsigned bank, slot, pedal, volume, pan, expression;
+} part;
+typedef struct {
+    unsigned active, channel, key, slot, down, releasing;
+    unsigned pos, length, seed, fill;
+    uint64_t age;
+    float phase, step, level, velocity, filter, last;
+} voice;
+struct ostf_synth {
+    unsigned rate, limit, used;
+    uint64_t clock;
+    part parts[16];
+    patch patches[SLOTS];
+    voice v[VOICES];
+    float step[128], sine[SIZE], delay[VOICES][DELAY];
+};
+
+void ostf_synth_reset(ostf_synth *s) {
+    if (!s) return;
+    memset(s->v,0,sizeof s->v);
+    s->clock=0;
+    for (unsigned c=0;c<16;c++) s->parts[c]=(part){0,0,0,100,64,127};
+}
+
+ostf_synth *ostf_synth_create(uint32_t rate, uint32_t voices) {
+    if (rate<32000 || rate>96000 || !voices || voices>VOICES) return NULL;
+    ostf_synth *s=calloc(1,sizeof *s);
+    if (!s) return NULL;
+    s->limit=voices;
+    s->rate=rate;
+    s->used=1;
+    for (int i=0;i<128;i++) s->step[i]=(float)(440.*exp2((i-69)/12.)/rate);
+    for (unsigned i=0;i<SIZE;i++) s->sine[i]=(float)sin(6.283185307179586*i/SIZE);
+    ostf_synth_reset(s);
+    return s;
+}
+
+void ostf_synth_destroy(ostf_synth *s) { free(s); }
+
+static unsigned find_slot(const ostf_synth *s, unsigned bank, unsigned program) {
+    for (unsigned i=0;i<s->used;i++)
+        if (s->patches[i].bank==bank && s->patches[i].program==program) return i;
+    return s->used;
+}
+
+int ostf_synth_patch(ostf_synth *s, uint32_t bank, uint32_t program,
+                     uint32_t engine, const float *table) {
+    if (!s || bank>16383 || program>127 || engine>SYN_STRING ||
+        (engine==SYN_TABLE)!=(table!=NULL)) return SYN_ARGUMENT;
+    for (unsigned j=0;j<s->limit;j++) if (s->v[j].active) return SYN_ARGUMENT;
+    if (table) for (unsigned j=0;j<SIZE;j++)
+        if (!(table[j]>=-1 && table[j]<=1)) return SYN_ARGUMENT;
+    unsigned i=find_slot(s,bank,program);
+    if (i==SLOTS) return SYN_FULL;
+    patch *p=&s->patches[i];
+    p->bank=bank;
+    p->program=program;
+    p->engine=engine;
+    if (table) memcpy(p->wave,table,sizeof p->wave);
+    if (i==s->used) s->used++;
+    return SYN_OK;
+}
+
+/* Preflight and render use identical bank and program transitions. */
+static int select_patch(const ostf_synth *s, part *p, synth_event e) {
+    if ((e.status>>4)==12) {
+        unsigned i=find_slot(s,p->bank,e.a);
+        if (i==s->used) return SYN_UNMAPPED;
+        p->slot=i;
+    } else if (e.a==0) p->bank=(p->bank&127u)|(e.b<<7);
+    else p->bank=(p->bank&16256u)|e.b;
+    return SYN_OK;
+}
+
+static void dispatch(ostf_synth *s, synth_event e) {
+    unsigned c=e.status&15, op=e.status>>4;
+    part *p=&s->parts[c];
+    if (op==12 || (op==11 && (e.a==0 || e.a==32))) {
+        select_patch(s,p,e);
+        return;
+    }
+    if (op==9 && e.b) {
+        voice *v=s->v;
+        for (unsigned i=0;i<s->limit;i++) {
+            voice *q=&s->v[i];
+            if (!q->active) { v=q; break; }
+            if (q->releasing>v->releasing ||
+                (q->releasing==v->releasing && q->age<v->age)) v=q;
+        }
+        *v=(voice){0};
+        v->active=v->down=1;
+        v->age=++s->clock;
+        v->slot=p->slot;
+        v->channel=c;
+        v->key=e.a;
+        v->velocity=e.b/127.f;
+        v->step=s->step[e.a];
+        unsigned n=(unsigned)(1.f/v->step);
+        v->length=n>DELAY ? DELAY : n;
+        v->seed=(unsigned)v->age*1664525u+1013904223u;
+        return;
+    }
+    if (op==11) {
+        if (e.a==7) p->volume=e.b;
+        if (e.a==10) p->pan=e.b;
+        if (e.a==11) p->expression=e.b;
+        if (e.a==64) p->pedal=e.b>=64;
+    }
+    voice *oldest=NULL;
+    for (unsigned i=0;i<s->limit;i++) {
+        voice *v=&s->v[i];
+        if (!v->active || v->channel!=c) continue;
+        if (op!=11) {
+            if (v->down && v->key==e.a && (!oldest || v->age<oldest->age)) oldest=v;
+        } else {
+            if (e.a==120) v->active=0;
+            if (e.a==123) v->down=0;
+            if (!p->pedal && !v->down) v->releasing=1;
+        }
+    }
+    if (oldest) { oldest->down=0; oldest->releasing=!p->pedal; }
+}
+
+static float lookup(const float *wave,float phase) {
+    float x=(phase-floorf(phase))*SIZE;
+    unsigned i=(unsigned)x;
+    return wave[i&1023]+(wave[(i+1)&1023]-wave[i&1023])*(x-i);
+}
+
+static float sample(ostf_synth *s,unsigned i) {
+    voice *v=&s->v[i];
+    const patch *p=&s->patches[v->slot];
+    float t=v->phase,d=v->step,x;
+    v->phase+=d;
+    if (v->phase>=1) v->phase-=1;
+    switch (p->engine) {
+    case SYN_SAW:
+        x=2*t-1;
+        if (t<d) { float u=1-t/d; x+=u*u; }
+        else if (t>1-d) { float u=1+(t-1)/d; x-=u*u; }
+        v->filter+=0.28f*(x-v->filter);
+        x=v->filter;
+        break;
+    case SYN_FM:
+        x=lookup(s->sine,t+0.32f*v->velocity*lookup(s->sine,2*t));
+        break;
+    case SYN_TABLE:
+        x=lookup(p->wave,t);
+        break;
+    default:
+        /* Excite one delay cell per frame, never clear a full line on note-on. */
+        if (v->fill<v->length) {
+            v->seed=v->seed*1664525u+1013904223u;
+            x=(v->seed>>8)*(1.f/8388608.f)-1;
+            v->fill++;
+        } else {
+            float a=s->delay[i][v->pos];
+            x=0.498f*(a+v->last);
+            v->last=a;
+            if (fabsf(x)<1e-18f) x=0;
+        }
+        s->delay[i][v->pos]=x;
+        if (++v->pos==v->length) v->pos=0;
+    }
+    if (v->releasing) {
+        v->level-=25.f/s->rate;
+        if (v->level<=0) { v->active=0; return 0; }
+    } else if (v->level<1) {
+        v->level+=500.f/s->rate;
+        if (v->level>1) v->level=1;
+    }
+    return x*v->level*v->velocity;
+}
+
+int ostf_synth_process(ostf_synth *s,float *l,float *r,uint32_t n,
+                       const synth_event *events,uint32_t count) {
+    if (!s || !l || !r || !n || n>4096 || (uintptr_t)l%4 || (uintptr_t)r%4 ||
+        ((uintptr_t)l>(uintptr_t)r ? (uintptr_t)l-(uintptr_t)r : (uintptr_t)r-(uintptr_t)l)<n*sizeof(float))
+        return SYN_ARGUMENT;
+    memset(l,0,n*sizeof(float));
+    memset(r,0,n*sizeof(float));
+    if (count>256 || (count && (!events || (uintptr_t)events%4))) return SYN_ARGUMENT;
+    part preview[16];
+    memcpy(preview,s->parts,sizeof preview);
+    for (unsigned k=0;k<count;k++) {
+        synth_event e=events[k];
+        unsigned op=e.status>>4;
+        if (e.frame>=n || (k && e.frame<events[k-1].frame) || e.reserved ||
+            e.a>127 || e.b>127 || (op!=8 && op!=9 && op!=11 && op!=12) ||
+            (op==12 && e.b)) return SYN_MIDI;
+        if (op==11 && e.a!=0 && e.a!=32 && e.a!=7 && e.a!=10 && e.a!=11 &&
+            e.a!=64 && e.a!=120 && e.a!=123) return SYN_MIDI;
+        if (op==12 || (op==11 && (e.a==0 || e.a==32)))
+            if (select_patch(s,&preview[e.status&15],e)) return SYN_UNMAPPED;
+    }
+    unsigned k=0;
+    for (unsigned j=0;j<n;j++) {
+        while (k<count && events[k].frame==j) dispatch(s,events[k++]);
+        for (unsigned i=0;i<s->limit;i++) if (s->v[i].active) {
+            const part *p=&s->parts[s->v[i].channel];
+            float x=sample(s,i)*(p->volume*p->expression)*(0.16f/(127*127));
+            l[j]+=x*(127-p->pan)/127.f;
+            r[j]+=x*p->pan/127.f;
+        }
+    }
+    return SYN_OK;
+}
