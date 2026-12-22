@@ -1,4 +1,11 @@
 {
+  "pitchCurveExtension": {
+    "branch": "develop",
+    "verifiedSource": "e26d412cc6925160ed29c5a4f382cc500685cf48",
+    "scope": "tools/pitch_trim_curve.py and tools/test_pitch_trim_curve.py. Internal offline pitch-curve-v1 preview. No SDK or ABI change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four tests and tutorial. Four VocalSet sustains, 48 matching extended WAVs and receipts plus 12 trim checks. Two 50 ms extensions returned to the original edit WAV on trimming. No DAW or listening acceptance.",
+    "next": "python -B tools/test_pitch_trim_curve.py takes offsets --node node then audition the hold and to-zero examples."
+  },
   "onsetStringAudit": {
     "branch": "develop",
     "verifiedSource": "0a85152722fa0c91ca34c60a5c8f922929d8e805",
