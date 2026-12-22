@@ -26,7 +26,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 0.27.0 · Windows x64 的 C ABI 1 和 KeysState 1 恢复提供兼容保证。旧 C11 宿主可用。3072 种采样率与块长组合音频一致。静音 WASAPI 观察到两次空队列。不保证实时期限或 DAW 适配。 | [ABI 1](../instrument-dsp/c-api/STABILITY.md#zh) · [Tests](../instrument-dsp/c-api/verify.cmd) · [C11 host](../../examples/sdk/keys-c-host/README.md#zh) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| 0.27.0 · Windows x64 的 C ABI 1 和 KeysState 1 恢复提供兼容保证。旧 C11 宿主可用。3072 种采样率与块长组合音频一致。静音 WASAPI 观察到两次空队列。不保证实时期限或 DAW 适配。 | [ABI 1](../instrument-dsp/c-api/STABILITY.md#zh) · [Tests](../instrument-dsp/c-api/verify.cmd) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [C11 host](../../examples/sdk/keys-c-host/README.md#zh) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay

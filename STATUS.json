@@ -3209,7 +3209,8 @@
     "unit": "sdk/instrument-dsp/c-api, Keys 0.27.0, stable Windows x64 C ABI 1 and KeysState 1 restore",
     "checks": "MSVC 2022, 3072 exact partitions, previous C binaries 432000 and 864000 frames, independent consumer 144000 frames, eight state rejections. See c-api/STABILITY.md.",
     "limits": "No C++ binary guarantee, no DAW or real-time guarantee. Silent WASAPI 48 kHz 480 frames had two empty observations.",
-    "next": "Run c-api/verify.cmd and c-api/verify_abi.py from the clean source archive before requesting publication."
+    "receipt": "docs/releases/receipts/keys-0.27.0.json",
+    "next": "Await owner approval for the verified instrument-dsp 0.27.0 source ZIP."
   },
   "keysCContinuousHost": {
     "branch": "codex/keys-c-abi",

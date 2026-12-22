@@ -1,0 +1,24 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.27.0",
+  "channel": "stable",
+  "status": "verified-awaiting-approval",
+  "sourceCommit": "f71bd176fd63fc144f81c499412bb4d8c1a609ae",
+  "file": "instrument-dsp-0.27.0-f71bd176fd63.zip",
+  "bytes": 128230,
+  "sha256": "07d6b23793a6076a435acb4d2f662e9a76abf06001fed6237e2e3e9eb88a6c21",
+  "estimatedBytes": 125829120,
+  "freeBytesBeforeBuild": 21340168192,
+  "reproduce": "python tools/release_units.py instrument-dsp 0.27.0 --commit f71bd176fd63fc144f81c499412bb4d8c1a609ae",
+  "archive": "Two identical ZIPs, 55 members checked. Clean extraction and separate build directory.",
+  "platform": "Windows 11 x64 build 22621, MSVC 2022 /O2",
+  "scope": "C ABI 1 block rendering and KeysState 1 restore. Standalone C/C++ source with no TypeScript or Python SDK dependency.",
+  "checks": [
+    "c-api/verify.cmd, state_tests and DSP tests passed",
+    "3072 exact block partitions (1..512 frames at 32000, 44100, 48000, 88200, 96000, 192000 Hz)",
+    "c-api/verify_abi.py independent ctypes consumer, six exports, eight rejection cases, 144000 exact stereo frames",
+    "0.27.0-rc.1 C11 host and sustained playback binaries, 432000 and 864000 exact stereo frames"
+  ],
+  "liveEvidence": "sdk/instrument-dsp/c-api/stable-live.txt",
+  "limits": "Silent WASAPI observed two empty buffers. No real-time deadline, DAW, C++ binary compatibility or GM/GM2 claim. No publication."
+}
