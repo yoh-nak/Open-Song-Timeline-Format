@@ -1,4 +1,16 @@
 {
+  "長い解析窓が発音候補をまたぐ場合と前後を分ける場合で、主ピークと倍音の取得率を比較する。": {
+    "en": "Compare long windows that cross the candidate with windows confined to each side.",
+    "ja": "長い解析窓が発音候補をまたぐ場合と前後を分ける場合で、主ピークと倍音の取得率を比較する。",
+    "es": "Comparar ventanas largas que cruzan el candidato con ventanas separadas a cada lado.",
+    "zh": "比较跨越起音候选的长窗与前后分开的长窗。"
+  },
+  "The offline onset-string-windows/1 example retained 32 complete sets of dominant peaks and recovered 27 of 45 with a 60 Hz floor and a longer fallback window. This measures coverage only.": {
+    "en": "The offline onset-string-windows/1 example retained 32 complete sets of dominant peaks and recovered 27 of 45 with a 60 Hz floor and a longer fallback window. This measures coverage only.",
+    "ja": "オフライン例 onset-string-windows/1 では下限60 Hzで短い窓を優先し、不足時に長い窓を使うと、主ピークが揃う32件を維持し、未取得45件中27件を補えた。取得率のみの比較。",
+    "es": "El ejemplo sin conexión onset-string-windows/1 conservó 32 conjuntos completos y recuperó 27 de 45 con un mínimo de 60 Hz y una ventana larga de respaldo. Solo mide cobertura.",
+    "zh": "离线示例 onset-string-windows/1 使用60 Hz下限，短窗不足时选用长窗，保留32个完整主峰组并补齐45个中的27个。仅比较覆盖率。"
+  },
   "主ピークを取得できなかった弦楽器の弱い候補45件で周波数範囲と解析窓の長さの影響を比較する。": {
     "en": "Compare frequency limits and window lengths for the 45 weak string candidates missing dominant peaks.",
     "ja": "主ピークを取得できなかった弦楽器の弱い候補45件で周波数範囲と解析窓の長さの影響を比較する。",

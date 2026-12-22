@@ -36,7 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
-Compare frequency limits and window lengths for the 45 weak string candidates missing dominant peaks.
+Compare long windows that cross the candidate with windows confined to each side.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>
 ### Audio Analysis delivery order and evidence

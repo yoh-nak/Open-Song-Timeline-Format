@@ -1101,6 +1101,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+El ejemplo sin conexión onset-string-windows/1 conservó 32 conjuntos completos y recuperó 27 de 45 con un mínimo de 60 Hz y una ventana larga de respaldo. Solo mide cobertura.
+
 En el ejemplo sin conexión onset-string-harmonics/1, 45 de 77 candidatos no tenían picos dominantes completos y otros 12 carecían de orden armónico común. Dos de los tres casos continuos coincidieron con ataques. No se aplicó veto.
 
 El ejemplo sin conexión onset-string-audit/1 evaluó 24 tramos mono de cuerda. A 20 ms, 44 de los 61 falsos positivos adicionales estaban en notas sostenidas a más de 50 ms del inicio evaluado más cercano. Sin edición automática.

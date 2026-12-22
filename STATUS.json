@@ -1,4 +1,12 @@
 {
+  "onsetStringWindows": {
+    "branch": "develop",
+    "verifiedSource": "fe48381e34396db0d54fb6a4f1f32617ad5911f3",
+    "scope": "examples/sdk/audio-analysis/onset_string_windows.py, string-windows.md, test_onset_string_windows.py. Offline onset-string-windows/1.",
+    "verified": "Windows x64 Python 3.12.14, 24 mono 44100 Hz excerpts. 23 onset tests and five catalog tests passed. Baseline identical to previous report. 59 of 77 complete sets with fallback, 31 with shared orders.",
+    "limits": "Four recordings from the previous audit. No automatic veto, F0 claim, DAW test or release.",
+    "next": "Compare long windows with and without crossing the candidate. Reproduce with python onset_string_windows.py MUSICNET_DIR audit.json windows.json"
+  },
   "stagedHeldEdges": {
     "branch": "develop",
     "verifiedCommit": "bb12293484e6344ae2e5473c86bb0a14f80864e0",

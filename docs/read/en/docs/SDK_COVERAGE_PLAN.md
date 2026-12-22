@@ -1101,6 +1101,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-string-windows/1 example retained 32 complete sets of dominant peaks and recovered 27 of 45 with a 60 Hz floor and a longer fallback window. This measures coverage only.
+
 The offline onset-string-harmonics/1 example found incomplete dominant peaks for 45 of 77 additions and no shared harmonic order for 12 more. Two of three continuous candidates matched annotated starts. No veto was applied.
 
 The offline onset-string-audit/1 example traced 44 of 61 extra false positives at 20 ms to sustained notes over 50 ms from a scored start in 24 mono string excerpts. No automatic edits.
