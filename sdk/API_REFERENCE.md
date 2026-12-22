@@ -2210,6 +2210,8 @@ Write a piano grand staff with one voice per hand. Supply both complete note lis
 
 [`stagePianoScore`](../examples/sdk/notation-melody/piano.mjs) · [`stage_piano_score`](../examples/sdk/notation-melody/piano.py)
 
+[Move selected piano notes](../examples/sdk/notation-melody/staff.md) with a reviewed score hash. Python reference example, no new SDK export.
+
 ~~~javascript
 const score = stagePianoScore(2, right, left, ["inner:c"], source).copyBytes();
 ~~~

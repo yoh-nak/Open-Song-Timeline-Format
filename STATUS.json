@@ -27942,5 +27942,14 @@
     "verification": "Rust 1.85.1 -D warnings and MSVC x64. The same executable passed missing, recovered and stale with DLL SHA-256 cb6a1041c61b40a2aad2e1d09a37a961bc7f0f1246da795ad4b433771813d2cf and abe90a27ed35875871ed0cefdd46ec56d7c6e68385c4e8eb90151bfd6607bf05. A version-only ABI 2 DLL and an early ABI 1 build missing an export were refused.",
     "limits": "Reviewed OSTFP opening through the Package C DLL. Rust crate ABI, Linux and macOS consumers are outside this Windows replay.",
     "next": "Add a packaged Windows consumer CI replay and expand OS coverage using the same C boundary."
+  },
+  "pianoStaffSelection": {
+    "branch": "develop",
+    "example": "examples/sdk/notation-melody/move_staff.py",
+    "check": "tools/check_piano_staff.mjs",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0. SDK 1.1.27 and development. Selected chord member, retained crossings, ties, exact return, OSTFP reopen and five refusals.",
+    "limits": "Reference example for exact SDK piano output. No DAW, renderer or new package.",
+    "accidentals": "Explicit C major recalculates sharp and natural. Default spelling retains written pitches.",
+    "next": "Verify cross-staff edits with grace-note anchors."
   }
 }

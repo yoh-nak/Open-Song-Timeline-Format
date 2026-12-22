@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **8**
+**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **9**
 
 **规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -104,6 +104,7 @@
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **预览版** | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **稳定保证** | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../../examples/sdk/notation-melody/voices.md#voices.zh)<a id="scope-notation-options"></a> | **稳定保证** | 单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。 |
+| [钢琴谱跨谱表移动](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **参考示例** | Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop |
 | [节拍分组](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **预览版** | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
 | [多小节休止符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **预览版** | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
 | [多小节休止建议](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **预览版** | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |

@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **19** · Limited support **5** · Preview **17** · Experimental **20** · Reference example **8**
+**Implementation**  Stable contract **19** · Limited support **5** · Preview **17** · Experimental **20** · Reference example **9**
 
 **Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -104,6 +104,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Preview** | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **Stable contract** | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
 | [Extended notation](../../examples/sdk/notation-melody/voices.md#voices)<a id="scope-notation-options"></a> | **Stable contract** | One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases. |
+| [Move piano notes between staves](../../examples/sdk/notation-melody/staff.md#staff)<a id="scope-piano-staff"></a> | **Reference example** | Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop |
 | [Grouped meter](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **Preview** | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |
 | [Multi-measure rests](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **Preview** | Grouped display and editing. Reveal or split by Performance Tick with fixed visits in one part. |
 | [Rest grouping suggestions](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **Preview** | Optional v1 flag in TypeScript and Python. Suggestions leave the score unchanged. |

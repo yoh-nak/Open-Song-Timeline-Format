@@ -461,6 +461,27 @@
       "单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。"
     ]
   },
+  "piano-staff": {
+    "area": "notation",
+    "level": "example",
+    "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
+    "en": [
+      "Move piano notes between staves",
+      "Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop"
+    ],
+    "ja": [
+      "ピアノ譜の譜表移動",
+      "Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+    ],
+    "es": [
+      "Mover notas entre pentagramas",
+      "Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+    ],
+    "zh": [
+      "钢琴谱跨谱表移动",
+      "Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+    ]
+  },
   "meter": {
     "area": "notation",
     "level": "preview",
