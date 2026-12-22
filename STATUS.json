@@ -28183,8 +28183,11 @@
   },
   "rustScorePosixLibraryReplay": {
     "branch": "develop",
-    "status": "windows-local-verified-posix-hosted-pending",
-    "verification": "Windows x64 Rust 1.85.1/1.86.0 local matrix. Added POSIX loader for the standalone Score C ABI consumer and hosted Linux and macOS jobs.",
-    "next": "Verify the Linux and macOS jobs and update the four language catalogs with platform observations."
+    "status": "rust-score-c-abi-windows-linux-verified-macos-pending",
+    "verifiedCommit": "11bd67873dc2fbc58b01d54c3776bc4e1b19049c",
+    "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51048173785",
+    "verification": "The Windows x64 and Ubuntu x64 jobs each passed the full Rust 1.85.1/1.86.0 client and producer matrix and the native .rlib refusal controls. Windows also passed the local replay. The macOS arm64 job is still queued.",
+    "limits": "Versioned C ABI for standalone Core title. Native compiler ABI and other toolchains or architectures are separate.",
+    "next": "Verify the macOS arm64 job before extending the platform evidence."
   }
 }

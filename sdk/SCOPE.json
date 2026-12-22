@@ -630,7 +630,7 @@
     "verification": "Installed and relocated C consumer in SDK 1.1.27 native-candidate CI on Windows x64, Ubuntu x86_64 and macOS arm64. Replayed missing, mismatched, recovered, stale and damaged input and output-buffer controls on Windows."
   },
   "rustScoreCAbiReference": {
-    "status": "preview-reference-windows-x64-verified",
+    "status": "preview-reference-windows-linux-verified",
     "purpose": "Read the title of a standalone Core score using a Rust-produced replacement library.",
     "abiVersion": 1,
     "exports": [
@@ -639,8 +639,9 @@
     ],
     "header": "rust/score-c-abi/ostf_rust_score.h",
     "limits": "Trusted DLL, bounded Core inspection, fixed-width C arguments and caller-owned bytes. No Rust types or ownership cross the boundary. The Rust compiler ABI remains outside the compatibility scope.",
-    "evidence": "Windows x64 MSVC: Rust 1.85.1 and 1.86.0 consumers each loaded both producer DLLs, with Unicode and buffer refusal checks. Direct cross-version .rlib use was refused in both directions (E0514).",
-    "verification": "rust/score-c-abi/check_toolchains.py; automated workflow .github/workflows/rust-score-c-abi.yml"
+    "evidence": "Rust 1.85.1 and 1.86.0 consumers each loaded both producer builds on Windows x64 and Linux x64. Unicode and buffer refusal checks passed. Direct cross-version .rlib use was refused in both directions (E0514).",
+    "verification": "rust/score-c-abi/check_toolchains.py; automated workflow .github/workflows/rust-score-c-abi.yml",
+    "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51048173785"
   },
   "rustPackageCBinaryCompatibility": {
     "status": "stable-package-c-abi-path",

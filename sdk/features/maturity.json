@@ -152,19 +152,19 @@
     "target": "../rust/score-c-abi/README.md",
     "en": [
       "Rust-built library · replaceable Score reader",
-      "Windows x64 consumers built with Rust 1.85.1 and 1.86.0 each loaded DLLs built with both versions through the C ABI."
+      "Rust 1.85.1 and 1.86.0 clients exchanged shared libraries through the C ABI on Windows x64 and Linux x64."
     ],
     "ja": [
       "Rust製ライブラリ・差し替え可能なスコア読込",
-      "Windows x64でRust 1.85.1と1.86.0の実行ファイルが、両バージョンのDLLをC ABI経由で読み込めます。"
+      "Windows x64とLinux x64で共有ライブラリのC ABI互換を確認しました。macOS arm64は検証待ちです。"
     ],
     "es": [
       "Biblioteca Rust · lector de partitura intercambiable",
-      "En Windows x64, los consumidores de Rust 1.85.1 y 1.86.0 cargan DLL de ambas versiones mediante la ABI de C."
+      "Rust 1.85.1 y 1.86.0 intercambian bibliotecas mediante la ABI de C en Windows x64 y Linux x64."
     ],
     "zh": [
       "Rust 库 · 可替换的乐曲读取器",
-      "在 Windows x64 上，Rust 1.85.1 与 1.86.0 构建的客户端都能通过 C ABI 加载这两个版本构建的 DLL。"
+      "Rust 1.85.1 与 1.86.0 在 Windows x64 和 Linux x64 上通过 C ABI 互换共享库。"
     ]
   },
   "lite": {
