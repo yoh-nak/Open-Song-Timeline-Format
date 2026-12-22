@@ -1,4 +1,13 @@
 {
+  "stagedHeldEdges": {
+    "branch": "develop",
+    "verifiedCommit": "bb12293484e6344ae2e5473c86bb0a14f80864e0",
+    "source": "examples/sdk/scoped-generation/{grouped.py,grouped.mjs,patterns.py,staged.py,staged-review.mjs,inset_demo.py,test_groove.py}",
+    "scope": "SDK 1.1.27 reference hosts. One timed melody or bass bar can reserve both edges for sustained notes in separate clips.",
+    "verified": "Windows CPython 3.12.14, Node 24.19.0. TypeScript build, 47 scoped tests. Melody in 6/8 with [3600,4560) free, one-tick overlaps rejected. Compared two proposals, applied one and verified Undo. Four catalog languages.",
+    "limits": "Reference hosts only. No DAW, live AI or listening check. No partial replacement in the target clip or internal obstacles. No independent package.",
+    "next": "Add cross-host fixtures for single-edge bass sustains. Run python examples/sdk/scoped-generation/test_groove.py with sdk/python/src on PYTHONPATH."
+  },
   "singingHostRefresh": {
     "branch": "develop",
     "verifiedSource": "e11b5a4298ec392c0896adcc62d1805e639a8d84",
