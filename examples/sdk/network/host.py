@@ -1,4 +1,6 @@
 """Loopback only. Each capability is tied to one host-approved proposal."""
+from base64 import b64decode
+from hashlib import sha256
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
@@ -8,38 +10,38 @@ import sqlite3
 import sys
 
 from ostf_sdk import EfficientCommitHost, EfficientTransactionStore
-from fixtures import MAX_BODY, approved_edits
+from ostf_sdk import SdkError
+from transfer import MAX_BODY, Transfer, inventory
 
 SCOPE = "project-efficient/review"
 MAX_STATE = 100000
 
 
-def open_review(db):
-    base, edits = approved_edits()
-    inventories = {base: edits["alice"][0].base_inventory}
-    inventories.update({result: p.result_inventory for p, _, result in edits.values()})
+def open_review(db, base, approvals):
+    stages = {}
     db.execute("CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY CHECK(id=1), "
                "project BLOB, checkpoint BLOB, revision INTEGER, undo BLOB)")
-    host = EfficientCommitHost(inventories[base], 2)
+    host = EfficientCommitHost(inventory(base), 2)
     initial = host.checkpoint(EfficientTransactionStore(2, SCOPE), MAX_STATE)
     db.execute("INSERT OR IGNORE INTO review VALUES (1,?,?,0,NULL)", (base, initial.copy_bytes()))
     db.commit()
 
     def process(actor, apply):
-        proposal, checked, result = edits[actor]
-        identity = proposal.proposal_identity
-        tx = proposal.transaction_id
+        tx = approvals[actor]["tx"]
         key = "commit-" + tx
         with db:
             db.execute("BEGIN IMMEDIATE" if apply else "BEGIN")
             project, saved = db.execute("SELECT project, checkpoint FROM review").fetchone()
-            host, store = EfficientCommitHost.restore(saved, MAX_STATE, 2, 2, SCOPE, inventories[project])
-            receipt = host.recover(tx, identity.sha256, key)
+            host, store = EfficientCommitHost.restore(saved, MAX_STATE, 2, 2, SCOPE, inventory(project))
+            receipt = host.recover(tx, approvals[actor]["digest"], key)
             if apply and receipt.outcome == "unknown":
+                if actor not in stages or not stages[actor].ready:
+                    raise ValueError("Not ready")
+                proposal, checked, result = stages[actor].ready
                 store.retain(proposal, checked)
-                store.accept(tx, identity)
+                store.accept(tx, proposal.proposal_identity)
                 receipt = host.commit(store, proposal, key, lambda current, target:
-                                      project == base and target == inventories[result])
+                                      project == base and target.inventory_identity == inventory(result).inventory_identity)
                 state = host.checkpoint(store, MAX_STATE).copy_bytes()
                 if receipt.outcome == "applied":
                     db.execute("UPDATE review SET undo=project, project=?, revision=revision+1, checkpoint=?",
@@ -48,13 +50,17 @@ def open_review(db):
                     db.execute("UPDATE review SET checkpoint=?", (state,))
         return asdict(receipt)
 
-    return edits, process
+    return stages, process
 
 
 def serve(path, interrupt):
     db = sqlite3.connect(path)
-    edits, process = open_review(db)
-    grants = {actor: secrets.token_hex(32) for actor in edits}
+    # Trusted launch channel supplies only S0 and approved identities, never S1.
+    config = json.loads(sys.stdin.readline())
+    base = b64decode(config["base"], validate=True)
+    approvals = config["approvals"]
+    stages, process = open_review(db, base, approvals)
+    grants = {actor: secrets.token_hex(32) for actor in approvals}
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 4
@@ -68,22 +74,42 @@ def serve(path, interrupt):
                           if headers == ["Bearer " + token]), None)
             if not actor:
                 return self.send_error(403)
-            proposal = edits[actor][0]
-            route = f"/review/{proposal.base_inventory.project_id}/{actor}/{proposal.transaction_id}/{proposal.proposal_identity.sha256}"
-            if self.path != route:
+            grant = approvals[actor]
+            route = f"/review/project-efficient/{actor}/{grant['tx']}/{grant['digest']}"
+            if self.path != route and not self.path.startswith(route + "/"):
                 return self.send_error(404)
+            action = self.path[len(route):]
             apply = self.command == "POST"
-            expected = proposal.original.copy_bytes() if apply else b""
-            lengths = self.headers.get_all("Content-Length", [])
-            if ("Transfer-Encoding" in self.headers or len(expected) > MAX_BODY
-                    or (lengths != [str(len(expected))] and (apply or lengths))):
+            lengths = self.headers.get_all("Content-Length", [] if apply else ["0"])
+            if ("Transfer-Encoding" in self.headers or len(lengths) != 1
+                    or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 5
+                    or int(lengths[0]) > MAX_BODY or (not apply and lengths[0] != "0")):
                 return self.send_error(400)
-            if self.rfile.read(len(expected)) != expected:
+            data = self.rfile.read(int(lengths[0]))
+            if len(data) != int(lengths[0]):
+                return self.send_error(400)
+            try:
+                if action == "/offer" and apply:
+                    stage = Transfer(base, grant, data)
+                    stages[actor] = stage
+                    response = {"requests": stage.requests, **stage.status()}
+                elif action == "/offer" and actor in stages:
+                    response = stages[actor].status()
+                elif action.startswith("/ranges/") and apply and actor in stages:
+                    stage = stages[actor]
+                    stage.receive(int(action.removeprefix("/ranges/")), data)
+                    response = stage.status()
+                elif not action:
+                    if apply and sha256(data).hexdigest() != grant["envelope"]:
+                        return self.send_error(409)
+                    response = process(actor, apply)
+                    if interrupt and apply and response["outcome"] == "applied":
+                        os._exit(42)  # Test fault after SQLite commit and before any response.
+                else:
+                    return self.send_error(404)
+            except (SdkError, ValueError, RecursionError):
                 return self.send_error(409)
-            receipt = process(actor, apply)
-            if interrupt and apply and receipt["outcome"] == "applied":
-                os._exit(42)  # Test fault after SQLite commit and before any response.
-            body = json.dumps(receipt).encode()
+            body = json.dumps(response).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")

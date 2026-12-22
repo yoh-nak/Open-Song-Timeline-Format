@@ -580,22 +580,22 @@
     "evidence": "network-recovery",
     "en": [
       "Network collaboration",
-      "Check whether an edit was saved after losing the reply.",
+      "Transfer missing project ranges and recover the receipt after restart.",
       "Authentication, remote transport and access policy"
     ],
     "ja": [
       "ネットワークと共同制作",
-      "応答が途切れた編集が保存されたかを確認します。",
+      "不足区間を転送し、ホスト再起動後に編集結果を照会します。",
       "端末間の通信、本人確認、権限管理"
     ],
     "es": [
       "Colaboración en red",
-      "Comprueba si se guardó un cambio tras perder la respuesta.",
+      "Transfiere rangos faltantes y recupera el recibo al reiniciar.",
       "Autenticación, transporte remoto y permisos"
     ],
     "zh": [
       "网络协作",
-      "在响应丢失后确认编辑是否已保存。",
+      "传输缺失分段，重启后查询编辑回执。",
       "身份认证、跨设备传输和授权"
     ]
   }

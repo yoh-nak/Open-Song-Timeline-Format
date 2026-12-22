@@ -1706,19 +1706,19 @@
     "target": "network{lang}.md#exchange-ranges",
     "en": [
       "Project range transfer",
-      "Efficient Exchange 1.0.0 verifies ranges and assembled bytes. Python and Node.js used local pipes. The host supplies storage and access control."
+      "Efficient Exchange 1.0.0. Windows loopback HTTP example sends missing Manifest and Score ranges, checks duplicate and reversed delivery and rejects corrupt data. No audio transfer."
     ],
     "ja": [
       "プロジェクトの分割転送",
-      "Efficient Exchange 1.0.0で受信区間と復元後のバイト列を照合。PythonとNode.js間はローカルパイプで確認。保存先とアクセス制御はホストが担当します。"
+      "Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。"
     ],
     "es": [
       "Transferencia por rangos",
-      "Efficient Exchange 1.0.0 verifica rangos y bytes finales. Python y Node.js usan canales locales. El anfitrión gestiona almacenamiento y permisos."
+      "Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio."
     ],
     "zh": [
       "工程分段传输",
-      "Efficient Exchange 1.0.0 校验分段和合并后的字节。Python 与 Node.js 之间使用本地管道。宿主管理存储和权限。"
+      "Efficient Exchange 1.0.0。Windows 本机 HTTP 示例仅发送 Manifest 和乐曲所缺分段，支持乱序和重复，拒绝损坏的数据。未验证音频传输。"
     ]
   },
   "exchange-review": {
