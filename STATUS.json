@@ -105,6 +105,7 @@
     "receipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.1.json",
     "automationPublishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.2",
     "automationPublicCheck": "Both WAV hashes verified. Normal 91/12288 late, MMCSS Audio 0/12288. No device or DAW test.",
+    "pitchBend": "sdk/instrument-dsp/plugin 0.28.0-rc.3, branch codex/keys-c-abi, base ca51fd267. Four rates, four engines, MIDI 69 max relative error 0.2621 cents. Both rc.2 WAVs exact. Windows x64 MSVC 2022, 48 kHz 32 voices, normal 44 late and MMCSS 0 per 12288. No device or DAW test.",
     "automationReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.2.json",
     "automation": "sdk/instrument-dsp/plugin 0.28.0-rc.2, CC72/74. Four rates x four engines x five widths exact. rc.1 WAV unchanged. Windows x64, 48 kHz 32 voices normal 53 late, MMCSS 0 per 12288. No endpoint test.",
     "next": "Test parameter automation under controlled streaming load."

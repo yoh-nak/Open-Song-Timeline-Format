@@ -1,6 +1,6 @@
 # Instrument DSP · Keys 0.27.0
 
-[0.28.0-rc.2 · Plugin synth preview · CC72/74 · C11 / 16 MIDI channels / saw, FM, wavetable, plucked string](plugin/README.md)
+[0.28.0-rc.3 · Plugin synth preview · Pitch Bend · CC72/74 · C11 / 16 MIDI channels / saw, FM, wavetable, plucked string](plugin/README.md)
 
 [C ABI 1 · Windows DLL / C11 ホスト](c-api/README.md) · [ostf_keys.h](c-api/ostf_keys.h) · [host.c](c-api/host.c)
 
