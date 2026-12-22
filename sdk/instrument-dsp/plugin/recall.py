@@ -150,7 +150,9 @@ def overlap(api, plugin, state, defaults, data):
             for i in range(256):
                 expected = (defaults, data)[i%2]
                 assert load(state, plugin, expected)
-                assert save(state, plugin) == expected
+                actual = save(state, plugin)
+                assert actual is not None, ('save failed', i)
+                assert actual == expected, ('wrong snapshot', i, actual.hex())
         finally:
             done.set()
         assert future.result() > 1

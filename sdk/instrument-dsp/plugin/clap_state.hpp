@@ -20,19 +20,29 @@ inline Setup defaults() {
 // All accesses are sequentially consistent, including individual payload bytes.
 static_assert(std::atomic<uint64_t>::is_always_lock_free && std::atomic<uint8_t>::is_always_lock_free);
 struct Snapshot {
-    std::atomic<uint64_t> sequence{0}, generation{0};
-    std::atomic<uint8_t> bytes[96]{};
+    // Publish only after the inactive bank is complete. A preempted writer
+    // never makes the last committed bank unreadable. Atomic bytes also
+    // protect a slow reader if the writer laps it and reuses its bank.
+    struct Bank {
+        std::atomic<uint64_t> id{0};
+        std::atomic<uint8_t> bytes[96]{};
+    } banks[2];
+    std::atomic<uint64_t> sequence{0};
+    uint64_t generation() const {
+        return banks[sequence.load()&1].id.load();
+    }
     void publish(const Setup &a,uint64_t id) {
-        ++sequence;
-        for (unsigned i=0;i<a.size();++i) bytes[i]=a[i];
-        generation=id;
-        ++sequence;
+        auto next=sequence.load()+1;
+        Bank &bank=banks[next&1];
+        for (unsigned i=0;i<a.size();++i) bank.bytes[i]=a[i];
+        bank.id=id;
+        sequence.store(next);
     }
     bool read(Setup &a,uint64_t &id) const {
         auto before=sequence.load();
-        if (before&1) return false;
-        for (unsigned i=0;i<a.size();++i) a[i]=bytes[i];
-        id=generation.load();
+        const Bank &bank=banks[before&1];
+        for (unsigned i=0;i<a.size();++i) a[i]=bank.bytes[i];
+        id=bank.id.load();
         return before==sequence.load();
     }
 };
@@ -45,7 +55,7 @@ struct Exchange {
         completed.publish(current,0);
     }
     bool accept() {
-        if (requested.generation.load()==applied) return false;
+        if (requested.generation()==applied) return false;
         Setup next;
         uint64_t id;
         if (!requested.read(next,id)) return false;
@@ -58,7 +68,7 @@ struct Exchange {
         for (unsigned tries=0;tries<64;++tries) {
             uint64_t id;
             if (completed.read(result,id))
-                return id==requested.generation.load() || requested.read(result,id);
+                return id==requested.generation() || requested.read(result,id);
         }
         return false;
     }
@@ -110,7 +120,7 @@ inline bool load(Exchange &x,const clap_istream_t *in) {
     for (unsigned i=0;i<a.size();++i)
         if (a[i]>(i%6==0 ? 3 : 127)) return false;
     if (encode(a)!=w) return false; // includes identity, revision and checksum
-    x.requested.publish(a,x.requested.generation.load()+1);
+    x.requested.publish(a,x.requested.generation()+1);
     return true;
 }
 } // namespace recall
