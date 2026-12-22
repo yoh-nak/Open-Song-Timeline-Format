@@ -28180,5 +28180,11 @@
     "workflow": ".github/workflows/rust-score-c-abi.yml",
     "limits": "Standalone Core title over the C ABI. No native Rust compiler ABI guarantee; other targets and versions remain unverified.",
     "next": "Retain the verified Windows matrix. Expand platforms and compiler versions as separate checks."
+  },
+  "rustScorePosixLibraryReplay": {
+    "branch": "develop",
+    "status": "windows-local-verified-posix-hosted-pending",
+    "verification": "Windows x64 Rust 1.85.1/1.86.0 local matrix. Added POSIX loader for the standalone Score C ABI consumer and hosted Linux and macOS jobs.",
+    "next": "Verify the Linux and macOS jobs and update the four language catalogs with platform observations."
   }
 }

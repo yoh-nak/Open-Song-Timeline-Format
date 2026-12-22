@@ -20,12 +20,26 @@ permissions:
   contents: read
 
 jobs:
-  windows-x64:
-    runs-on: windows-2022
+  toolchains:
+    name: "${{ matrix.label }}"
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64
+            runner: windows-2022
+            python: python
+          - label: Linux x64
+            runner: ubuntu-24.04
+            python: python3
+          - label: macOS arm64
+            runner: macos-15
+            python: python3
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Rust toolchains
         run: rustup toolchain install 1.85.1 1.86.0 --profile minimal
       - name: Replay both compiler directions
-        run: python -B -X utf8 sdk/rust/score-c-abi/check_toolchains.py
+        run: ${{ matrix.python }} -B -X utf8 sdk/rust/score-c-abi/check_toolchains.py

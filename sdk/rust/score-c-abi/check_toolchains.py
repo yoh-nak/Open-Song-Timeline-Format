@@ -1,15 +1,21 @@
-"""Build two Rust DLLs and verify the C boundary in both compiler directions."""
+"""Build two Rust shared libraries and verify the C boundary in both compiler directions."""
 
 import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[3]
 SCORE = ROOT / "examples/6.0/a-path-into-the-chorus.ostf"
 VERSIONS = ("1.85.1", "1.86.0")
+LIBRARY_NAMES = {
+    "win32": "ostf_rust_score.dll",
+    "linux": "libostf_rust_score.so",
+    "darwin": "libostf_rust_score.dylib",
+}
 
 
 def run(*args, **kwargs):
@@ -38,6 +44,8 @@ def main():
         parser.add_argument(f"--sysroot-{key}", type=Path, help=f"explicit Rust {version} standard library root")
     parser.add_argument("--temp-root", type=Path)
     args = parser.parse_args()
+    if sys.platform not in LIBRARY_NAMES:
+        parser.error("The replay supports Windows, Linux and macOS.")
     commands = {version: compiler(args, version) for version in VERSIONS}
     source = Path(__file__).resolve().parent
     with tempfile.TemporaryDirectory(prefix="rust-score-toolchains-", dir=args.temp_root) as directory:
@@ -55,17 +63,17 @@ def main():
             folder = work / version
             folder.mkdir()
             rlib = folder / "libostf_sdk_development.rlib"
-            dll = folder / "ostf_rust_score.dll"
-            consumer = folder / "check.exe"
+            library = folder / LIBRARY_NAMES[sys.platform]
+            consumer = folder / ("check.exe" if sys.platform == "win32" else "check")
             run(*cmd, "--crate-name", "ostf_sdk_development", "--crate-type", "rlib",
                 ROOT / "sdk/rust/src/lib.rs", "-o", rlib)
             run(*cmd, "--crate-name", "ostf_rust_score", "--crate-type", "cdylib",
-                "--extern", f"ostf_sdk_development={rlib}", source / "lib.rs", "-o", dll)
+                "--extern", f"ostf_sdk_development={rlib}", source / "lib.rs", "-o", library)
             run(*cmd, source / "check.rs", "-o", consumer)
-            outputs[version] = (consumer, dll)
+            outputs[version] = (consumer, library)
             native_libraries[version] = rlib
 
-        libraries = [dll for _, dll in outputs.values()]
+        libraries = [library for _, library in outputs.values()]
         for version, (consumer, _) in outputs.items():
             print(f"Rust {version} consumer against both producer versions", flush=True)
             run(consumer, fixture, title, *libraries)

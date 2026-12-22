@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: MIT
-//! Independent Windows x64 consumer. Build once and pass two DLL paths.
+//! Independent consumer. Build once and pass two shared library paths.
 
+#[cfg(target_os = "windows")]
 #[path = "../../../examples/sdk/package-c-rust/windows_dll.rs"]
-mod windows_dll;
+mod loader;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "posix_library.rs"]
+mod loader;
 
 use std::{env, error::Error, fs, mem, path::Path, ptr};
-use windows_dll::Library;
+use loader::Library;
 
 type AbiVersion = unsafe extern "C" fn() -> u32;
 type Title = unsafe extern "C" fn(*const u8, u64, u64, *mut u8, u64, *mut u64) -> i32;
@@ -54,9 +58,9 @@ fn check(library: &Path, score: &[u8], title: &[u8]) -> Result<(), Box<dyn Error
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     let [score, title, baseline, update] = args.as_slice() else {
-        return Err("usage: check SCORE TITLE_FILE BASELINE_DLL UPDATE_DLL".into());
+        return Err("usage: check SCORE TITLE_FILE BASELINE_LIBRARY UPDATE_LIBRARY".into());
     };
-    assert_ne!(fs::read(baseline)?, fs::read(update)?, "build two distinct DLLs");
+    assert_ne!(fs::read(baseline)?, fs::read(update)?, "build two distinct shared libraries");
     let score = fs::read(score)?;
     let title = fs::read(title)?;
     assert!(!title.is_empty());
