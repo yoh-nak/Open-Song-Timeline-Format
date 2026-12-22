@@ -99,8 +99,28 @@
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
       "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
-      "toolsAndPlugins": "OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
+      "toolsAndPlugins": "Except for typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
+  },
+  "typescriptToolNegotiation": {
+    "status": "stable-scope",
+    "language": "TypeScript and JavaScript",
+    "entryPoints": [
+      "ostf-sdk-development",
+      "ostf-sdk-development/tools"
+    ],
+    "function": "negotiateDraftTool",
+    "inputs": "Decoded ToolCapabilities, exact target and available feature set. Both declarations apply to every listed revision.",
+    "guarantees": [
+      "Highest common positive safe integer revision",
+      "Matching host operation and target, all tool row requirements met",
+      "Unique operation IDs in first eligible tool declaration order",
+      "Frozen result and operation array or null when no agreement"
+    ],
+    "compatibility": "Preserve both imports, signature, selection and refusal semantics for SDK 1.x. Separate from the original nine SDK 1.0 operations.",
+    "excludes": "Wire and native discovery, proposal payloads, authorization, execution, Undo and DAW compatibility.",
+    "consumer": "examples/sdk/tool-session/negotiation.mts",
+    "check": "tools/check_tool_negotiation.py"
   },
   "portableDspCompressorPreflight": {
     "status": "develop-preview",

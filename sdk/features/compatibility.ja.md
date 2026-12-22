@@ -34,7 +34,7 @@
 | [音高指定の抽出](analysis.ja.md#attacks) | プレビュー | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
 | [発音時刻の解析](analysis.ja.md#analysis) | 実験段階 | モノラル録音の発音時刻をオフラインで解析し、追加候補を選別。スコアへの自動適用なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [楽器別ステム分離](../source-separation/README.md) | 未対応 | instrument-stemsに適格な方式は登録されていません。 |
-| [OSTF Tools機能交渉](../typescript/FEATURES.tsv) | 限定対応 | 草案の契約を扱うSDK拡張です。使える機能はホストと契約版に依存します。 [Tools](../../examples/sdk/tool-session/README.md) |
+| [OSTF Tools機能交渉](../typescript/FEATURES.tsv) | 安定範囲 | TypeScript・JavaScriptで共通の最高版、対象・必須機能による操作の絞り込み、返却順と不成立時のnullを保証。ホストでの実行は別契約です。 [API](../typescript/README.md#tools-negotiation) |
 | [プラグインホスト連携](hosts.ja.md#mac-playback) | 実験段階 | 参照ホストで形式・環境を限定して検証。詳細はホスト対応表を参照してください。 |
 | [AAXアダプター](../../docs/DEVELOPMENT_PLAN.ja.md) | 対象外 | Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。 |
 

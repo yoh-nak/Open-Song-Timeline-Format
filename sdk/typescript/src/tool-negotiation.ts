@@ -87,16 +87,37 @@ export function parseDraftToolDescription(source: Uint8Array): ToolCapabilities 
 export function negotiateDraftTool(
   host: ToolCapabilities, tool: ToolCapabilities, target: string, features: ReadonlySet<string>,
 ) {
-  const common = host.revisions.filter(revision =>
-    Number.isSafeInteger(revision) && revision > 0 && tool.revisions.includes(revision));
-  if (!common.length) return null;
-  const operations = tool.operations.filter(operation =>
-    operation.target === target &&
-    host.operations.some(supported => supported.target === target && supported.operation === operation.operation) &&
-    operation.requiredHostFeatures.every(feature => features.has(feature)));
-  if (!operations.length) return null;
-  return Object.freeze({
-    revision: common.reduce((highest, revision) => Math.max(highest, revision), 0),
-    operations: Object.freeze([...new Set(operations.map(operation => operation.operation))]),
-  });
+  // Index both intersections once. Agreement order follows the first eligible tool row.
+  if (typeof target !== "string" || !target) return null;
+  const revisions = new Set(tool.revisions);
+  let revision = 0;
+  for (const candidate of host.revisions) {
+    if (Number.isSafeInteger(candidate) && candidate > revision && revisions.has(candidate)) {
+      revision = candidate;
+    }
+  }
+  if (!revision) return null;
+
+  const supported = new Set<string>();
+  for (const row of host.operations) {
+    if (row.target === target && typeof row.operation === "string" && row.operation) {
+      supported.add(row.operation);
+    }
+  }
+  const operations = new Set<string>();
+  for (const row of tool.operations) {
+    if (row.target !== target || !supported.has(row.operation) || operations.has(row.operation)) continue;
+    // Iteration also sees holes in a JS array. A missing requirement must not grant access.
+    if (!Array.isArray(row.requiredHostFeatures)) continue;
+    let eligible = true;
+    for (const feature of row.requiredHostFeatures) {
+      if (typeof feature !== "string" || !feature || !features.has(feature)) {
+        eligible = false;
+        break;
+      }
+    }
+    if (eligible) operations.add(row.operation);
+  }
+  if (!operations.size) return null;
+  return Object.freeze({ revision, operations: Object.freeze([...operations]) });
 }

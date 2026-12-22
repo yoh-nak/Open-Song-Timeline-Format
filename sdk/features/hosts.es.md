@@ -17,7 +17,7 @@ Descubre herramientas, negocia una revisión y confirma o deshaz cambios en el a
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Los contratos opcionales y el análisis sin conexión tienen requisitos distintos. | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| Negociación estable en TypeScript/JS con capacidades decodificadas. Paquete probado en Windows. Descubrimiento, envío, ejecución y deshacer siguen en fase experimental. | [API](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

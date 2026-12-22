@@ -17,7 +17,7 @@ Discover a tool, negotiate a revision and ask the host to confirm or undo an edi
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Optional host contracts and offline analysis examples have separate requirements. | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| Stable TypeScript/JS negotiation for decoded capabilities. Windows packed consumer verified. Discovery, proposal transport, host execution and Undo remain experimental. | [API](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

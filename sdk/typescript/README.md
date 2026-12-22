@@ -10,6 +10,31 @@
 
 The Node.js SDK **1.1.27** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
+<a id="tools-negotiation"></a>
+## Stable Tools negotiation · SDK 1.x
+
+`negotiateDraftTool(host: ToolCapabilities, tool: ToolCapabilities, target: string, features: ReadonlySet<string>): Readonly<{ revision: number; operations: readonly string[] }> | null`
+
+Both the package root and `ostf-sdk-development/tools` export the same function. Existing callers keep the Draft spelling. This development contract preserves both imports, the signature and the behavior below across SDK 1.x. It does not change past releases.
+
+```js
+import { negotiateDraftTool } from "ostf-sdk-development/tools";
+const target = "track-range";
+const row = { operation: "listen", target, requiredHostFeatures: [] };
+const host = { revisions: [1, 2], operations: [row] };
+const tool = { revisions: [2, 3], operations: [
+  { ...row, requiredHostFeatures: ["start", "stop", "track-output"] }
+] };
+const available = new Set(["start", "stop", "track-output"]);
+negotiateDraftTool(host, tool, target, available); // { revision: 2, operations: ["listen"] }
+available.delete("stop");
+negotiateDraftTool(host, tool, target, available); // null
+```
+
+Use decoded declarations with nonempty identifiers. Each list of operations applies to every revision advertised by its owner. Host rows list supported operation/target pairs. The feature set provides the current host capabilities. Each tool row requires every listed feature. Strings match exactly. The highest shared positive safe integer wins. The first eligible occurrence of each operation determines order. Alternative rows may qualify independently. Empty intersections return null. Inputs are unchanged and both the result and its list are frozen.
+
+A sparse or empty feature identifier in a tool requirement can no longer grant access. Use an empty array only for an operation requiring no features. Validate wire data before negotiation. Refresh capabilities when selection or host state changes. Agreement provides no discovery, edit authorization, execution or Undo guarantee.
+
 To display repeated bars in performance order, call `readCoreVisitNoteWindow`. Each result keeps its source note and the gate heard on that pass. [Worked example](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11/examples/sdk/visit-note-window) A track can now explicitly rest on just one pass. [Per-track example](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#visit-parts)
 
 ## Install and inspect the local package

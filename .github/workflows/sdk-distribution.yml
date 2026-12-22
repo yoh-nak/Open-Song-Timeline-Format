@@ -57,6 +57,8 @@ jobs:
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
+      - name: Check stable TypeScript Tools negotiation against the packed SDK
+        run: python tools/check_tool_negotiation.py
       - name: Compare Python and JavaScript Editing Profile transactions over draft framed stdio
         run: python examples/sdk/tools-editing/test_draft_stdio.py -v
       - name: Compare OSTFP asset recovery and edit-scope decisions before contacting a Tool

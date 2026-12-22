@@ -34,7 +34,7 @@
 | [Pitch-guided extraction](analysis.md#attacks) | Preview | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
 | [Onset analysis](analysis.md#analysis) | Experimental | Offline mono onset analysis and optional candidate filtering. No automatic score edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Instrument stems](../source-separation/README.md) | Unsupported | No qualified method is registered for instrument-stems. |
-| [OSTF Tools negotiation](../typescript/FEATURES.tsv) | Limited support | SDK extension for draft contracts. Available functions depend on the host and revision. [Tools](../../examples/sdk/tool-session/README.md) |
+| [OSTF Tools negotiation](../typescript/FEATURES.tsv) | Stable scope | TypeScript/JS · Highest shared revision, eligible operations in tool order or null. Host execution remains separate. [API](../typescript/README.md#tools-negotiation) |
 | [Plug-in hosting](hosts.md#mac-playback) | Experimental | Reference hosts cover selected formats and platforms. See the host table for details. |
 | [AAX adapter](../../docs/DEVELOPMENT_PLAN.ja.md) | Out of scope | Outside the Tools adapter scope. A saved format identifier can still be present. |
 

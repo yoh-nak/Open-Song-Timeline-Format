@@ -1017,6 +1017,8 @@ On the Node.js 22.x line, the default invocation of this optional adapter requir
 
 ### Optional OSTF Tools discovery draft
 
+The [stable TypeScript negotiation contract](typescript/README.md#tools-negotiation) covers the pure selection function at both import paths. Keep the existing Draft spelling. Discovery, transport and execution retain their own maturity.
+
 `draftVst3ToolDiscoveryId` / `DRAFT_VST3_TOOL_DISCOVERY_ID` identifies the experimental discovery interface. `negotiateDraftTool` / `negotiate_draft_tool` accepts decoded capability declarations and returns the highest shared revision with unique usable operation IDs, or `null` / `None` when either intersection is empty. The adapter supplies the decoded declaration after interface discovery. Native VST3 discovery requires further implementation. [Tools draft](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 
 TypeScript's `DraftVelocityHost` is a single-Take in-memory transaction reference. Call `select(noteIds)`, then `stage(selection, changes)` with `{noteId, before, after}` values. Use `null` for an unspecified original velocity. Call `commit(transaction)` to apply the complete batch, `discard(transaction)` to abandon it, or `undo()` to restore the last committed state. The host owns the handles and rejects stale revisions. Durable storage, project file writes and native plug-in integration require a host adapter.

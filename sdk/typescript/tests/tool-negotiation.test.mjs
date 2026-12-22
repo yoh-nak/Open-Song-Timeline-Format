@@ -209,6 +209,25 @@ test("OSTF Tools negotiation matches cross-SDK vectors", () => {
   }
 });
 
+test("stable negotiation orders eligible alternatives, rejects holes and snapshots results", () => {
+  const op = (operation, requiredHostFeatures = []) =>
+    ({ operation, target: "track", requiredHostFeatures });
+  const host = { revisions: [2, 1, 0, 2 ** 53], operations: [op("a"), op("b"), op("c"), op("")] };
+  const tool = { revisions: [1, 2, 2 ** 53], operations: [
+    op("a", ["missing"]), op("b"), op("a", ["output"]), op("b"), op("c", Array(1)), op(""),
+  ] };
+  const features = new Set(["output"]);
+  const result = negotiateDraftTool(host, tool, "track", features);
+  assert.deepEqual(result, { revision: 2, operations: ["b", "a"] });
+  assert.throws(() => tools.encodeDraftToolProposalRequest(host, tool, "track", features, "c", Buffer.from("0")),
+    error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+  features.clear();
+  tool.operations.length = 0;
+  assert.deepEqual(result.operations, ["b", "a"]);
+  assert.throws(() => result.operations.push("c"), TypeError);
+  assert.equal(negotiateDraftTool(host, tool, "track", features), null);
+});
+
 test("OSTF Tools description rejects malformed wire data", () => {
   for (const [input, code] of [
     ['{"revisions":[true],"operations":[]}', "SDK.INVALID_STRUCTURE"],

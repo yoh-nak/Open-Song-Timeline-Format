@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · 可选宿主协议和离线分析示例的要求不同。 | [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| TypeScript/JS 对已解码能力的协商属于稳定范围。已在 Windows 验证 npm 包。发现、提案传输、宿主执行及撤销仍为实验功能。 | [API](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

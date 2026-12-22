@@ -34,7 +34,7 @@
 | [Extracción guiada por tono](analysis.es.md#attacks) | Vista previa | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
 | [Análisis de ataques](analysis.es.md#analysis) | Experimental | Análisis mono sin conexión y selección opcional de ataques. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Separación por instrumento](../source-separation/README.md) | Sin soporte | No hay métodos aprobados para instrument-stems. |
-| [Negociación de OSTF Tools](../typescript/FEATURES.tsv) | Soporte limitado | Extensión del SDK para borradores. Depende del anfitrión y de la revisión. [Tools](../../examples/sdk/tool-session/README.md) |
+| [Negociación de OSTF Tools](../typescript/FEATURES.tsv) | Alcance estable | TypeScript/JS · Revisión común más alta, operaciones aptas en orden o null. La ejecución en el anfitrión es independiente. [API](../typescript/README.md#tools-negotiation) |
 | [Integración de complementos](hosts.es.md#mac-playback) | Experimental | Anfitriones de referencia en formatos y sistemas concretos. Consulta la tabla de anfitriones. |
 | [Adaptador AAX](../../docs/DEVELOPMENT_PLAN.ja.md) | Fuera de alcance | Fuera del alcance de Tools. Puede conservarse el identificador de formato. |
 
