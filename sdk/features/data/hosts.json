@@ -3,25 +3,25 @@
     "en": {
       "name": "OSTF Tools",
       "purpose": "Discover a tool, negotiate a revision and ask the host to confirm or undo an edit.",
-      "status": "Stable capability negotiation in Python and TypeScript/JS. Python wheel verified on Windows. Discovery, transport, execution and Undo remain experimental.",
+      "status": "Stable capability negotiation in Python and TypeScript/JS. Python wheel verified on Windows and Ubuntu. Discovery, transport, execution and Undo remain experimental.",
       "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
     },
     "ja": {
       "name": "OSTF Tools",
       "purpose": "ツールを検出し、共通の版を選び、ホスト側で編集提案の確認や取り消しを行います。",
-      "status": "PythonとTypeScript・JavaScriptの機能交渉は安定範囲。WindowsでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。",
+      "status": "PythonとTypeScript・JavaScriptの機能交渉は安定範囲。Windows・UbuntuでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。",
       "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
     },
     "es": {
       "name": "OSTF Tools",
       "purpose": "Descubre herramientas, negocia una revisión y confirma o deshaz cambios en el anfitrión.",
-      "status": "Negociación estable en Python y TypeScript/JS. Wheel de Python probado en Windows. Descubrimiento, transporte, ejecución y deshacer siguen en fase experimental.",
+      "status": "Negociación estable en Python y TypeScript/JS. Wheel de Python probado en Windows y Ubuntu. Descubrimiento, transporte, ejecución y deshacer siguen en fase experimental.",
       "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
     },
     "zh": {
       "name": "OSTF Tools",
       "purpose": "发现工具、协商版本，由宿主确认或撤销编辑。",
-      "status": "Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。",
+      "status": "Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。",
       "links": "[Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md)"
     }
   },

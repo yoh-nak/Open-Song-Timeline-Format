@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| PythonとTypeScript・JavaScriptの機能交渉は安定範囲。WindowsでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| PythonとTypeScript・JavaScriptの機能交渉は安定範囲。Windows・UbuntuでPythonのwheelを検証。発見、転送、ホストでの実行とUndoは実験段階です。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

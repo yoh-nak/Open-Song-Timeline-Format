@@ -7,7 +7,7 @@ Notation	SDK public API	stage_notation_melody; no native ABI	Windows, Ubuntu, ma
 Generation validation	SDK public API	validate_generation_candidate; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	__init__.py
 Plugin state	SDK public API	replace_ostfp_plugin_state; no native ABI	Windows x64	SDK 1.1.27 installed archive replay for VST3, CLAP and AU; native restore separate	Stable	__init__.py
 DSP rendering	SDK public API	render_portable_dsp_serial; no native ABI	Windows, Ubuntu, macOS targets; verify per release	No external host certification	Scoped extension; see API index	__init__.py
-Tools negotiation	SDK public API	negotiate_draft_tool via ostf_sdk and ostf_sdk.tools; no native ABI	Windows x64 CPython 3.12.14	Isolated wheel and published 1.1.27 replay, 2048 cases each; no DAW certification	Stable	tools.py
+Tools negotiation	SDK public API	negotiate_draft_tool via ostf_sdk and ostf_sdk.tools; no native ABI	Windows 2022, Ubuntu 24.04 (CPython 3.12)	Isolated wheel, 2048 cases per OS; published 1.1.27 replay on Windows; no DAW certification	Stable	tools.py
 PCM evidence	SDK public API	verify_packaged_pcm_audit; no native ABI	Windows x64	SDK 1.1.27 installed audit and CLI replay; no listening assessment	Stable	__init__.py
 Singing preview	Reference implementation	No public API; internal _singing	Windows	Offline PCM example only	Experimental	_singing.py
 Multi-measure rest suggestions	SDK public API	read_notation_multi_measure_rests optional boolean v1, no native ABI	Windows	SDK tests only, no DAW	Preview	_notation_melody.py

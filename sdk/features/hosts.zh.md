@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3
