@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <mmdeviceapi.h>
 #include <audioclient.h>
+#include <avrt.h>
 #include "ping_insert.h"
 #include <algorithm>
 #include <chrono>
@@ -29,11 +30,15 @@ using Change=portable_dsp_c_gain_event;
 struct Fixture {
     unsigned hz,lag,length,pos=0;
     std::vector<float> source,expected,rendered;
+    // The endpoint is interleaved. Only this host boundary packs planar output.
+    bool planar;
+    std::vector<float> left,right,out_l,out_r;
     Change changes[2];
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity) : hz(rate),lag((hz+4)/8),length(2*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split) : hz(rate),lag((hz+4)/8),length(2*hz),
         source(2*length),expected(2*length),rendered(2*length),
+        planar(split),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
         ping_insert* handle=nullptr;
         CHECK(!ping_create(hz,capacity,&handle));
@@ -44,6 +49,8 @@ struct Fixture {
                 source[2*i]=i==0 ? .5f : (int(i%31)-15)/256.f;
                 source[2*i+1]=(int(i%17)-8)/128.f;
             }
+            left[i]=source[2*i];
+            right[i]=source[2*i+1];
             auto ramp=[i](unsigned start) { return i<start ? 0.f : std::min(64u,i-start+1)/64.f; };
             float wet=.5f+.5f*ramp(lag-32)-.75f*ramp(hz-16);
             for (unsigned j=2*i;j<2*i+2;++j) {
@@ -62,8 +69,18 @@ struct Fixture {
             ev.frame_offset-=pos;
             local[count++]=ev;
         }
-        std::copy_n(source.data()+2*pos,2*n,dst);
-        if (ping_process(insert.get(),dst,n,2*n,local,count)) return false;
+        if (planar) {
+            const float* inputs[]={left.data()+pos,right.data()+pos};
+            float* outputs[]={out_l.data(),out_r.data()};
+            if (ping_process_planar(insert.get(),inputs,outputs,n,2,local,count)) return false;
+            for (unsigned i=0;i<n;++i) {
+                dst[2*i]=out_l[i];
+                dst[2*i+1]=out_r[i];
+            }
+        } else {
+            std::copy_n(source.data()+2*pos,2*n,dst);
+            if (ping_process(insert.get(),dst,n,2*n,local,count)) return false;
+        }
         std::copy_n(dst,2*n,rendered.data()+2*pos);
         pos+=n;
         return true;
@@ -75,8 +92,8 @@ struct Fixture {
         while (pos<target) CHECK(process(scratch.data(),std::min(capacity,target-pos)));
     }
 };
-void offline(unsigned hz) {
-    Fixture f(hz,1025);
+void offline(unsigned hz,bool planar) {
+    Fixture f(hz,1025,planar);
     constexpr unsigned sizes[]={1,7,64,127,256,511,1025};
     float block[2050];
     for (unsigned start:{0u,hz,f.lag,0u}) {
@@ -95,10 +112,28 @@ void offline(unsigned hz) {
             CHECK(f.process(block,std::min(f.length-f.pos,sizes[k%7])));
         CHECK(f.rendered==f.expected);
     }
-    std::printf("offline hz=%u lag=%u variable=ok invalid=ok reset=ok seek=ok\n",hz,f.lag);
+    std::printf("offline planar=%d hz=%u lag=%u variable=ok invalid=ok reset=ok seek=ok\n",int(planar),hz,f.lag);
 }
 
-void device() {
+// Registration applies only to the servicing thread, never to the device.
+struct AudioTask {
+    HANDLE handle=nullptr;
+    explicit AudioTask(bool enable) {
+        if (enable) {
+            DWORD index=0;
+            handle=AvSetMmThreadCharacteristicsW(L"Audio",&index);
+            CHECK(handle);
+        }
+    }
+    void finish() {
+        if (handle) {
+            CHECK(AvRevertMmThreadCharacteristics(handle));
+            handle=nullptr;
+        }
+    }
+    ~AudioTask() { if (handle) AvRevertMmThreadCharacteristics(handle); }
+};
+void device(bool planar,bool mmcss) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -126,7 +161,7 @@ void device() {
     HR(client->GetService(IID_PPV_ARGS(&volume.p)));
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
-    Fixture f(hz,capacity);
+    Fixture f(hz,capacity,planar);
     std::puts("hz,capacity,start,frames,calls,min_n,max_n,peak_dsp_us,peak_service_us,block_overruns,empty_queue,padding_overruns");
     for (unsigned start:{0u,hz,f.lag}) {
         f.seek(start,capacity);
@@ -135,6 +170,7 @@ void device() {
         HR(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
         unsigned calls=0,lo=capacity,hi=0,over=0,empty=0,late=0;
         double peak=0,service=0;
+        AudioTask task(mmcss);
         HR(client->Start());
         while (f.pos<f.length) {
             CHECK(WaitForSingleObject(ready.h,2000)==WAIT_OBJECT_0);
@@ -162,6 +198,7 @@ void device() {
             ++calls;
         }
         HR(client->Stop());
+        task.finish();
         HR(client->Reset());
         CHECK(f.rendered==f.expected);
         std::printf("%u,%u,%u,%u,%u,%u,%u,%.3f,%.3f,%u,%u,%u\n",hz,capacity,start,
@@ -170,11 +207,16 @@ void device() {
 }
 }
 int main(int argc,char** argv) try {
-    if (argc==1) { offline(44100); offline(48000); return 0; }
-    CHECK(argc==2 && std::string_view(argv[1])=="--wasapi");
+    if (argc==1) {
+        for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) offline(hz,planar);
+        return 0;
+    }
+    const bool mmcss=argc==2 && std::string_view(argv[1])=="--wasapi-planar-mmcss";
+    const bool planar=mmcss || (argc==2 && std::string_view(argv[1])=="--wasapi-planar");
+    CHECK(argc==2 && (planar || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device();
+    device(planar,mmcss);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

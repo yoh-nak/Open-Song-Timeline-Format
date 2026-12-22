@@ -35,7 +35,7 @@ Vary the dry/wet mix while echoes alternate between channels.
 
 | Current support | Usage and evidence |
 |---|---|
-| rc.5 C ABI 1 · Windows x64 stereo. Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 970 calls, wet ramps and stopped seeks. Fixed 50% feedback. No DAW timing guarantee. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) |
+| rc.5 C ABI 1 · Windows x64 stereo, offline 44.1/48 kHz. Muted WASAPI 48 kHz, 485 interleaved calls. Planar overruns / empty queues 1/13 in 940 calls, 0/0 in 976 with MMCSS Audio. Fixed 50% feedback. No DAW timing guarantee. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) |
 
 <a id="feedback"></a>
 ## Feedback

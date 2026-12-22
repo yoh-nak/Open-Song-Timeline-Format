@@ -17,6 +17,12 @@ void ping_destroy(ping_insert *s);
    stop processing until reset. Invalid arguments leave audio and state intact. */
 int32_t ping_process(ping_insert *s, float *audio, size_t frames, size_t samples,
                      const portable_dsp_c_gain_event *events, size_t count);
+/* Two planes, each with frames floats. Each output may replace its own
+   input exactly. No other output overlap. Keep pointer arrays separate
+   from audio. Layout may change between blocks without resetting history. */
+int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
+                            float *const *outputs, size_t frames, size_t channels,
+                            const portable_dsp_c_gain_event *events, size_t count);
 #ifdef __cplusplus
 }
 #endif

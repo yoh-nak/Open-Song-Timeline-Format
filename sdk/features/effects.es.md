@@ -35,7 +35,7 @@ Cambia la mezcla entre señal original y ecos alternos.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| rc.5 ABI C 1 · Windows x64 estéreo. Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, 970 llamadas, rampas y saltos en pausa. Realimentación fija al 50%. Sin garantía de plazos en DAW. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |
+| rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, 485 llamadas intercaladas. Por planos, excesos y colas vacías 1/13 en 940 llamadas y 0/0 en 976 con MMCSS Audio. Realimentación al 50%. Sin garantía en DAW. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) |
 
 <a id="feedback"></a>
 ## Feedback

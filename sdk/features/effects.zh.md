@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| rc.5 C ABI 1 · Windows x64 立体声。离线 44.1/48 kHz。静音 WASAPI 48 kHz，970 次调用，验证湿声渐变和停止后跳转。反馈固定为 50%。未验证 DAW 时限。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) |
+| rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，交错 485 次。分声道 940 次中超时 1 次、空队列 13 次。MMCSS Audio 注册后 976 次两项均为零。反馈固定 50%。未验证 DAW。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) |
 
 <a id="feedback"></a>
 ## Feedback

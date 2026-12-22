@@ -35,7 +35,7 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| rc.5 C ABI 1 · Windows x64ステレオ。オフライン44.1/48 kHz。消音WASAPI 48 kHzで970回、Wet変更と停止中のシークを検証。フィードバック50%固定。実DAWの期限は未検証。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) |
+| rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHzで交互配置485回。Planarは940回中超過1回、キューの空き13回。MMCSS Audio登録時976回は両方0回。フィードバック50%固定。実DAW未検証。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) |
 
 <a id="feedback"></a>
 ## Feedback

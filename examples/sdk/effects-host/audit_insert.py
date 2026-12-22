@@ -12,7 +12,7 @@ def inspect(units):
     for ir in units:
         for name, body in re.findall(r"^define [^@\n]*@([^(]+)\([^\n]*\{(.*?)^\}", ir, re.M | re.S):
             bodies.setdefault(name, set()).add(body)
-    pending = ["ping_process"]
+    pending = ["ping_process", "ping_process_planar"]
     visited = set()
     while pending:
         name = pending.pop()
@@ -31,7 +31,7 @@ def inspect(units):
                                     r"umul\.with\.overflow|uadd\.with\.overflow|umin|umax|smin|smax|fmuladd|fma|fabs|assume|experimental\.noalias\.scope\.decl)"
                                     r"(?:\.[a-z0-9]+)*", target):
                     pending.append(target)
-    required = {"portable_dsp_c_gain_smoother_process", "portable_dsp_c_delay_process"}
+    required = {"portable_dsp_c_gain_smoother_process_planar", "portable_dsp_c_delay_process_planar"}
     if not required <= visited:
         raise ValueError("Missing ABI paths")
     return visited
@@ -58,7 +58,7 @@ def main(sdk):
         except ValueError:
             continue
         raise ValueError(f"Missed injected call {call}")
-    print("ping_process direct-call audit passed", len(visited), "definitions, 3 negative controls")
+    print("Both insert paths direct-call audit passed", len(visited), "definitions, 3 negative controls")
 
 
 if __name__ == "__main__":

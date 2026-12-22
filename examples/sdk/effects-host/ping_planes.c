@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: MIT
+#include "ping_insert.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); exit(1); } } while (0)
+
+static void reject_bad_planes(ping_insert *s) {
+    float buf[20] = {.5f, .25f, .125f, .75f};
+    float before[20];
+    memcpy(before, buf, sizeof buf);
+    const float *in[] = {buf, buf+4};
+    float *out[] = {buf+8, buf+12};
+    const int32_t bad = PORTABLE_DSP_C_INVALID_ARGUMENT;
+    CHECK(!ping_process_planar(s, NULL, NULL, 0, 2, NULL, 0));
+    CHECK(ping_process_planar(s, NULL, NULL, 0, 1, NULL, 0) == bad);
+    CHECK(ping_process_planar(s, in, out, 1026, 2, NULL, 0) == bad);
+    CHECK(ping_process_planar(s, NULL, out, 4, 2, NULL, 0) == bad);
+    CHECK(ping_process_planar(s, in, NULL, 4, 2, NULL, 0) == bad);
+    const portable_dsp_c_gain_event ev = {4, 1, 64};
+    CHECK(ping_process_planar(s, in, out, 4, 2, &ev, 1) == bad);
+    float *invalid[] = {NULL, buf+1, buf+4, buf+7, buf+12, buf+15};
+    for (size_t i=0; i<sizeof invalid/sizeof *invalid; ++i) {
+        out[0] = invalid[i];
+        CHECK(ping_process_planar(s, in, out, 4, 2, NULL, 0) == bad);
+    }
+    out[0] = buf+8;
+    buf[7] = NAN;
+    CHECK(ping_process_planar(s, in, out, 4, 2, NULL, 0) == bad);
+    buf[7] = 0.f;
+    CHECK(!memcmp(before, buf, sizeof buf));
+}
+
+static void compare(unsigned hz) {
+    ping_insert *ref = NULL, *mixed = NULL;
+    CHECK(!ping_create(hz, 1025, &ref) && !ping_create(hz, 1025, &mixed));
+    const size_t widths[] = {1, 7, 64, 127, 256, 511, 1025};
+    for (unsigned pass=0; pass<2; ++pass) {
+        if (pass) CHECK(!ping_reset(ref) && !ping_reset(mixed));
+        for (unsigned k=0; k<140; ++k) {
+            const size_t n = widths[k%7];
+            float a[1025], b[1025], c[1027], d[1027], packed[2050], copy[2050];
+            for (size_t i=0; i<n; ++i) {
+                packed[2*i] = a[i] = (float)((int)((i+k)%31)-15)/32.f;
+                packed[2*i+1] = b[i] = (float)((int)((i+2*k)%17)-8)/16.f;
+            }
+            memcpy(copy, packed, 2*n*sizeof(float));
+            const portable_dsp_c_gain_event ev = {n-1, (k%2) ? .25f : 1.f, 64};
+            CHECK(!ping_process(ref, packed, n, 2*n, &ev, 1));
+            if (k%7 == 1) reject_bad_planes(mixed);
+            if (k%5 == 0) {
+                CHECK(!ping_process(mixed, copy, n, 2*n, &ev, 1));
+                CHECK(!memcmp(copy, packed, 2*n*sizeof(float)));
+                continue;
+            }
+            const float *in[] = {a, b};
+            float *out[] = {k&1 ? a : c+1, k&2 ? b : d+1};
+            c[0] = d[0] = c[n+1] = d[n+1] = 9.f;
+            CHECK(!ping_process_planar(mixed, in, out, n, 2, &ev, 1));
+            CHECK(c[0]==9.f && c[n+1]==9.f && d[0]==9.f && d[n+1]==9.f);
+            for (size_t i=0; i<n; ++i) {
+                CHECK(out[0][i]==packed[2*i] && out[1][i]==packed[2*i+1]);
+                if (out[0]!=a) CHECK(a[i]==copy[2*i]);
+                if (out[1]!=b) CHECK(b[i]==copy[2*i+1]);
+            }
+        }
+    }
+    ping_destroy(ref);
+    ping_destroy(mixed);
+}
+
+int main(void) {
+    compare(44100);
+    compare(48000);
+    return 0;
+}
