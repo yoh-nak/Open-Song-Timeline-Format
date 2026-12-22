@@ -49,8 +49,8 @@
 <a id="separation-blocks"></a>
 ## separation-host/2
 
-分块处理长录音，并将保存的两条音轨放在相同位置。
+分块处理长录音，保存两条音轨并恢复到原始位置。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64、rc.4、Python 3.12.14。8 kHz 分块测试单声道 180 秒和立体声 90 秒。12 次 WAV 对比、8 次回滚。两种方法均在临时时间线上放置 48 kHz 的 70,037 帧单声道和立体声音频。未验证实际 DAW。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) |
+| Windows x64、rc.4、Python 3.12.14。8 kHz 分块测试单声道 180 秒和立体声 90 秒。12 次 WAV 对比、8 次回滚。两种方法在 48 kHz 下放置 70,037 帧，单声道和立体声移动、重开和再保存后 WAV 字节一致。仅一对音轨及原始录音，不涉及 DAW 或 OSTFP。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) |

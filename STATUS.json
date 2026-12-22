@@ -1506,7 +1506,9 @@
     "wavChecks": "Windows x64 Python 3.12.14 check_wav_host.py --takes: matched whole-clip WAV bytes or SHA-256 in 4 generated 48 kHz renders and 8 renders of 4 pinned 44.1 kHz singing takes. Eight rollback cases. Peak generated reconstruction error 3.141e-5 after PCM16.",
     "trackImport": "separation-host/4. examples/sdk/separation-host/track_import.py loads the two separation-host/3 PCM16 outputs into private snapshots at the independently supplied position. Repository example only.",
     "importChecks": "Windows x64 Python 3.12.14, installed rc.4. check_track_import.py exercised HPSS and pitch-comb, mono and stereo, 70037 generated frames at 48 kHz from frame 18014398509482021. Checked every frame, stale selection, wrong guide, missing integrity, clock and role errors, replacement with updated hash, cancellation and rollback.",
-    "next": "Test persistence and reopen of committed track pairs. No real DAW, VST3 or native project import verified."
+    "sessionHost": "separation-host/5, examples/sdk/separation-host/track_session.py. Saves a single committed pair with verified source, guide and result snapshots. No SDK export or OSTF format change.",
+    "sessionChecks": "Windows x64 Python 3.12.14, check_track_session.py with installed rc.4. HPSS and pitch-comb mono and stereo, 70037 frames at 48 kHz. Moved originals, relocated session, exact file and sample comparisons, resave, rejected damage and failed second-track write.",
+    "next": "Exercise more than one independently placed pair in a host session. No OSTFP or DAW project persistence verified."
   },
   "singingStoredHost": {
     "branch": "develop",
