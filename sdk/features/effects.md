@@ -71,4 +71,4 @@ Duck music under a voice or blend compressed and dry audio.
 
 | Current support | Usage and evidence |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, mono key, 810000 events in 30 s, no misses. No DAW guarantee. | [C99](../../examples/sdk/effects-host/DUCK.md#en) · [CSV](../../examples/sdk/effects-host/duck.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · Planar and interleaved stereo. Offline 44.1/48 kHz, self/mono/stereo key. Muted WASAPI 48 kHz, mono key, 810000 events in 30 s per layout, no misses. No DAW guarantee. | [C99](../../examples/sdk/effects-host/DUCK.md#en) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |

@@ -29,7 +29,8 @@ int32_t duck_create(unsigned hz, size_t maximum,
     int32_t rc = portable_dsp_c_compressor_create_with_curve(
         hz, maximum, 2, maximum, settings, &s->compressor);
     if (rc) { free(s); return rc; }
-    s->wet[0] = calloc(2*maximum, sizeof(float));
+    // Two wet, two program and two optional key planes, all in one allocation.
+    s->wet[0] = calloc(6*maximum, sizeof(float));
     if (!s->wet[0]) { duck_destroy(s); return PORTABLE_DSP_C_OUT_OF_MEMORY; }
     s->wet[1] = s->wet[0]+maximum;
     s->maximum = maximum;
@@ -95,6 +96,42 @@ int32_t duck_process(duck_insert *s, const float *const *in, float *const *out,
             const float dry = in[c][i];
             out[c][i] = mix == 0 ? dry : (float)((1-mix)*dry + mix*s->wet[c][i]);
         }
+    }
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t duck_process_interleaved(duck_insert *s, float *audio, size_t frames, size_t samples,
+                                 const float *key, size_t key_channels, size_t key_samples,
+                                 const portable_dsp_c_compressor_curve_event *events, size_t count) {
+    if (!s || frames > s->maximum || samples != 2*frames || key_channels > 2 ||
+        key_samples != frames*key_channels || (!key != !key_channels) ||
+        count > frames || (count && !events) || (frames && !audio))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (!frames) return PORTABLE_DSP_C_OK;
+    if (key) {
+        // Mono keys can be shorter than the stereo destination.
+        const uintptr_t a = (uintptr_t)audio, k = (uintptr_t)key;
+        if (a <= k ? k-a < samples*sizeof(float) : a-k < key_samples*sizeof(float))
+            return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    float *left = s->wet[0]+2*s->maximum, *right = left+s->maximum;
+    float *kl = right+s->maximum, *kr = kl+s->maximum;
+    for (size_t i=0; i<frames; ++i) {
+        left[i] = audio[2*i];
+        right[i] = audio[2*i+1];
+        if (key_channels == 2) {
+            kl[i] = key[2*i];
+            kr[i] = key[2*i+1];
+        }
+    }
+    const float *in[] = {left,right};
+    float *out[] = {left,right};
+    const float *detector[] = {key_channels == 1 ? key : kl,kr};
+    const int32_t rc = duck_process(s,in,out,frames,key ? detector : NULL,key_channels,events,count);
+    if (rc) return rc;
+    for (size_t i=0; i<frames; ++i) {
+        audio[2*i] = left[i];
+        audio[2*i+1] = right[i];
     }
     return PORTABLE_DSP_C_OK;
 }

@@ -24,6 +24,13 @@ int32_t duck_set_mix(duck_insert *s, float mix);
 int32_t duck_process(duck_insert *s, const float *const *in, float *const *out,
                      size_t frames, const float *const *key, size_t key_channels,
                      const portable_dsp_c_compressor_curve_event *events, size_t count);
+/* In-place LRLR stereo, samples = 2*frames. Use NULL/0/0 for self,
+   or a disjoint mono or LRLR key with key_samples = frames*key_channels.
+   Same event, error and state contract as duck_process. Switch layouts
+   between blocks without resetting the envelope or mix ramp. */
+int32_t duck_process_interleaved(duck_insert *s, float *audio, size_t frames, size_t samples,
+                                 const float *key, size_t key_channels, size_t key_samples,
+                                 const portable_dsp_c_compressor_curve_event *events, size_t count);
 #ifdef __cplusplus
 }
 #endif

@@ -61,7 +61,7 @@ struct Fixture {
             automation.resize(capacity);
         }
         if (ducking) {
-            CHECK(planar && dense_seconds && !toggle);
+            CHECK(dense_seconds && !toggle);
             duck_insert* compressor=nullptr;
             const portable_dsp_c_compressor_settings settings{0,1,0,0,0,0};
             CHECK(!duck_create(hz,capacity,&settings,.5f,&compressor));
@@ -141,15 +141,15 @@ struct Fixture {
             local[count++]=ev;
         }
         last_count=count;
+        if (duck) for (unsigned j=0;j<count;++j) {
+            const auto at=local[j].frame_offset;
+            const bool on=((pos+at)%32)!=8 && !((pos+at)%2);
+            curves[j]={at,on ? -12.041199826559248 : 0.,on ? 2. : 1.};
+        }
         if (planar) {
             const float* inputs[]={left.data()+pos,right.data()+pos};
             float* outputs[]={out_l.data(),out_r.data()};
             const float* detector[]={duck ? key.data()+pos : nullptr};
-            if (duck) for (unsigned j=0;j<count;++j) {
-                const auto at=local[j].frame_offset;
-                const bool on=((pos+at)%32)!=8 && !((pos+at)%2);
-                curves[j]={at,on ? -12.041199826559248 : 0.,on ? 2. : 1.};
-            }
             const auto rc=duck ? duck_process(duck.get(),inputs,outputs,n,detector,1,curves.data(),count)
                                  : packet ? ping_process_planar_packet(insert.get(),inputs,outputs,n,2,local,count)
                                  : ping_process_planar(insert.get(),inputs,outputs,n,2,local,count);
@@ -160,7 +160,9 @@ struct Fixture {
             }
         } else {
             std::copy_n(source.data()+2*pos,2*n,dst);
-            const auto rc=packet ? ping_process_packet(insert.get(),dst,n,2*n,local,count)
+            const auto rc=duck ? duck_process_interleaved(duck.get(),dst,n,2*n,key.data()+pos,1,n,
+                                                            curves.data(),count)
+                                 : packet ? ping_process_packet(insert.get(),dst,n,2*n,local,count)
                                  : ping_process(insert.get(),dst,n,2*n,local,count);
             if (rc) return false;
         }
@@ -457,8 +459,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
-        for (unsigned hz:{44100u,48000u}) {
-            Fixture f(hz,1025,true,true,2,false,true);
+        for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,1025,planar,true,2,false,true);
             float block[2050];
             for (unsigned start:{0u,271u,hz+13,0u}) {
                 f.seek(start,1025);
@@ -481,9 +483,10 @@ int main(int argc,char** argv) try {
     }
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
-    const bool interleaved=argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense";
+    const bool duck_lr=argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr";
+    const bool interleaved=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense");
     const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
-    const bool ducking=argc==2 && std::string_view(argv[1])=="--wasapi-duck";
+    const bool ducking=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-duck");
     const bool dense=ducking || toggle || interleaved || (argc==2 && std::string_view(argv[1])=="--wasapi-dense");
     const bool restart=argc==2 && std::string_view(argv[1])=="--wasapi-restart";
     const bool packet=restart || dense || (argc==2 && std::string_view(argv[1])=="--wasapi-packet");
