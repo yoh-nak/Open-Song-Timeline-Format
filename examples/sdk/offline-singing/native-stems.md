@@ -41,6 +41,8 @@ stems.json → stems[].file + sha256 (whole packet, lower-case hex)
 
 ## ja
 
+[IPA → OSTFP → C#](voice-archive.md#ja)
+
 [シンガーと声フォントの指定](voice-binding.md#ja)
 
 [Node → C# · singing-stem-edit/1](stem-session.md#ja)
@@ -54,6 +56,8 @@ DAWの別トラックに各声部を取り込む実装例。新規ディレク�
 Read は曲頭基準のフレームから float[] の指定範囲を上書きし、範囲外を無音にして重なったフレーム数を返す。換算はサンプル値 ÷ 32768。下声の256フレームの遅延は補正済み。二声各166ブロックで全サンプルが一致。子音先行、テンポ変更、シーク、末尾、破損を試験。参考実装であり、実機DAW、プラグイン形式、リアルタイム性能、聴感は未検証。
 
 ## en
+
+[IPA → OSTFP → C#](voice-archive.md#en)
 
 [Select singer and voice font](voice-binding.md#en)
 
@@ -69,6 +73,8 @@ Read overwrites the requested float[] slice at an absolute song frame, zeroes ga
 
 ## es
 
+[IPA → OSTFP → C#](voice-archive.md#es)
+
 [Elegir cantante y voz](voice-binding.md#es)
 
 [Node → C# · singing-stem-edit/1](stem-session.md#es)
@@ -82,6 +88,8 @@ Importe una pista por voz en una carpeta nueva. Elija sourceSha256, planId, voic
 Read sobrescribe el segmento de float[] desde un frame absoluto, rellena huecos con silencio, divide las muestras por 32768 y devuelve los frames solapados. Ya se descontaron 256 frames de latencia de la voz grave. Coincidieron todas las muestras en 166 bloques por voz con anticipación, cambio de tempo, saltos y colas. Se probó corrupción. Ejemplo sin evaluar DAW, formatos de plugin, tiempo real ni escucha.
 
 ## zh
+
+[IPA → OSTFP → C#](voice-archive.md#zh)
 
 [选择歌手和音色](voice-binding.md#zh)
 

@@ -34,6 +34,8 @@ voice.lower      demo.light     demo.alto          24000         24000
 
 ## ja
 
+[IPA → OSTFP → C#](voice-archive.md#ja)
+
 DAWの配役画面やプラグインから、スコアとは別にホスト設定を渡す。voiceId はスコアの声部、singerId は歌い手、fontId は声の素材を識別する。ファイルは信頼できる設定の場所を基準に解決する。IDと版は英数字と . _ - の1〜80文字。fontSha256 は登録時に確認したファイル全体の小文字16進SHA-256。スコアからパスや実行コマンドを受け取らない。
 
 例の声フォントは64 KiB以下のUTF-8 JSON。format と4つのID・版、vowelsHz を持つ。母音ごとに昇順の共鳴周波数を整数Hzで3個（150〜5500）。a i u e o は必須、ɯ ɑ y ɛ は任意。s はエンジン側で合成する。別の音源を使う場合は bindVoice でホスト側の関数を登録し、第3引数の指定を音源の選択に使う。能力応答の voiceSelection は指定と完全一致させる。選択が変わるたびに能力を再確認する。
@@ -41,6 +43,8 @@ DAWの配役画面やプラグインから、スコアとは別にホスト設�
 CLI は新規ディレクトリに声部別のPCMと stems.json を出力。標準出力のJSONにも voiceSelection を含む。失敗時は終了値1と標準エラーのJSONを確認。素材不足・版違い・未対応IPAを自動代替しない。未対応音素は声部とイベント別に返す。手入力の日本語・英語・スペイン語・中国語・フランス語の「す ah sí 雨 est」で下声だけを変更し、C#で全サンプルを照合。公開規格の変更はない。汎用音源バンクの読み込み、実機DAW、リアルタイム、発音の自然さは未検証。
 
 ## en
+
+[IPA → OSTFP → C#](voice-archive.md#en)
 
 Provide trusted host assignments separately from the score. voiceId selects a part, singerId a performer and fontId an asset. Resolve files relative to the host configuration. IDs and versions use 1–80 ASCII letters, digits or . _ -. Pin the complete file at registration with lowercase hex SHA-256. Never take paths or commands from the score.
 
@@ -50,6 +54,8 @@ Use a new directory. CLI stdout and stems.json report each voiceSelection alongs
 
 ## es
 
+[IPA → OSTFP → C#](voice-archive.md#es)
+
 El host asigna por separado voiceId (parte), singerId (cantante) y fontId (material). Resuelva archivos desde la configuración de confianza. Use 1–80 letras ASCII, dígitos o . _ - para identificadores y versiones. Fije el SHA-256 hexadecimal en minúsculas del archivo completo al registrarlo. No tome rutas ni comandos de la canción.
 
 El ejemplo usa JSON UTF-8 de hasta 64 KiB con format, cuatro campos de identidad y versión y vowelsHz. Tres resonancias enteras ascendentes por vocal, 150–5500 Hz. Se requieren a i u e o, se admiten ɯ ɑ y ɛ y el motor aporta s. Con otro motor registre una función mediante bindVoice, seleccione con su tercer argumento y devuelva voiceSelection exacto en las capacidades. Repita la inspección al cambiar la voz.
@@ -57,6 +63,8 @@ El ejemplo usa JSON UTF-8 de hasta 64 KiB con format, cuatro campos de identidad
 Use una carpeta nueva. La salida JSON y stems.json incluyen voiceSelection. Código 1 y JSON en stderr si falta material, hay discrepancias o IPA incompatible. Se indican eventos por voz. Se probaron ja/en/es/zh/fr manuales en una frase, cambiando solo la voz grave y cotejando las muestras en C#. Sin validar otros bancos, DAW, tiempo real ni calidad de pronunciación.
 
 ## zh
+
+[IPA → OSTFP → C#](voice-archive.md#zh)
 
 由宿主单独指定声部 voiceId、歌手 singerId 和音色素材 fontId。相对路径以可信宿主配置为基准。标识和版本使用 1–80 个 ASCII 字母、数字或 . _ -。注册时固定整个文件的小写十六进制 SHA-256。不要从歌曲读取命令或路径。
 

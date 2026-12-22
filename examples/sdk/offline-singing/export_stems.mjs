@@ -137,3 +137,15 @@ export function createStemSession(host) {
   }
   return {stage};
 }
+
+export async function exportVoiceArchive(bytes,pin,assignments,directory,{routes=[],...options}={}) {
+  const {openVoiceArchive}=await import("./voice_archive.mjs");
+  const archive=await openVoiceArchive(bytes,pin,assignments);
+  const {sourceSha256,packageSha256,engine}=archive.inspect();
+  const {pcm,stems}=await archive.render(routes,options);
+  const planId=createHash("sha256").update(JSON.stringify([
+    "ipa-voice-transfer/1",packageSha256,stems.map(s=>s.requestId),pcm.startFrame,pcm.frameCount
+  ])).digest("hex");
+  const packets=stems.map(({audio,...meta},i)=>packet(sourceSha256,planId,i,pcm,audio,meta));
+  return publish(directory,packets,{sourceSha256,planId,packageSha256,engine});
+}
