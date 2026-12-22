@@ -8,6 +8,19 @@
 <a id="capabilities"></a>
 [DAW 功能覆盖范围](#daw) · [功能成熟度与依据](#details)
 
+<a id="status"></a>
+## 开发状态概览
+
+同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
+
+**实现与提供情况**  稳定保证 **16** · 有限支持 **1** ([扩展记谱](#scope-notation-options)) · 预览版 **18** · 实验阶段 **14** · 参考示例 **7**
+
+**规划与缺口**  规划中 **1** ([音频时间变形渲染](#scope-warp-render)) · 暂不支持 **3** ([压缩 MXL 读取](#scope-mxl) / [MusicXML 导出](#scope-xml-export) / [按乐器分轨](#scope-stems))
+
+**验证与保证限制**  未验证 **7** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [实时歌声合成](#scope-singing-host-verification) / [AUv2 宿主](#scope-auv2)) · 无保证 **3** ([Rust · 二进制兼容性](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+
+**职责与范围**  宿主负责 **3** ([插件状态应用与回放](#scope-restore-host) / [候选采纳](#scope-adoption) / [Tools 编辑审批](#scope-tools-approval)) · 范围之外 **2** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax))
+
 <a id="daw"></a>
 ## DAW 功能覆盖范围
 
@@ -28,17 +41,17 @@
 | [钢琴卷帘](../reference/python/score.md#read_core_note_window) | 部分支持 | 读取区间内重叠音符的音高和完整起止时间。 | 网格绘制、拖动编辑与试听 |
 | [MIDI 文件交换](singing.zh.md#midi) | 参考示例 | Python 示例可读写单音歌声声部的 SMF 1。 | 通用复音导入与轨道映射 |
 | [量化与摇摆](notation.zh.md#swing-quantize) | 参考示例 | 单声部示例可调强度，受记谱网格限制。 | 多轨选择与预览 |
-| [速度与拍号图](notation.zh.md#xml-status) | 部分支持 | 导入 MusicXML 初始速度，SMF 示例可交换变速和拍号变化。 | 速度曲线、同步与节拍器 |
+| [速度与拍号图](notation.zh.md#xml-status) | 部分支持 | MusicXML 4.0 初始速度导入有稳定保证，SMF 速度和拍号变化通过示例交换。 | 速度曲线、同步与节拍器 |
 | [音频片段编辑](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | 部分支持 | 生成已绑定区域的移动与裁剪候选，保留 WAV 原件。 | 波形显示、交叉淡化与确认 |
 | [多遍录音选段](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | 部分支持 | 为一次反复选择录音或静音，保留其他选择。 | 分层录制、试听与拼接 |
-| [音频时间伸缩与变形](pitch.zh.md#audio-editing) | 宿主为主 | 支持分析窗口，未确认通用变速渲染器。 | 变形标记与时间伸缩引擎 |
+| [音频时间伸缩与变形](pitch.zh.md#audio-editing) | 宿主为主 | 区间分析处于实验阶段，时间变形渲染仍在规划。 | 变形标记与时间伸缩引擎 |
 | [离线单声道移调](../portable-dsp/FEATURES.tsv) | 直接支持 | 通过音高 ABI 渲染单声道 PCM16。 | 选择区间并提供音高数据 |
 | [撤销与重做](score.zh.md#arrangement) | 参考示例 | SQLite 示例可在重启后恢复编曲历史。 | 跨编辑器的统一历史管理 |
 | [键盘音源合成](effects.zh.md#keys) | 直接支持 | Windows x64 的 Keys ABI 1 可生成音频块并恢复状态。 | MIDI 调度与设备时限管理 |
 | [采样器与鼓垫](../FEATURES.tsv) | 宿主为主 | 可读取包内素材，未确认通用采样器。 | 键域、力度分层与发声分配 |
 | [通道混音台](effects.zh.md#dsp-status) | 部分支持 | 分块增益处理与平滑音量变化。 | 轨道求和、声像法则、独奏与静音 |
 | [总线、发送与侧链](../reference/python/audio.md#render_portable_dsp_serial) | 部分支持 | 串联压缩器支持外部检测信号。 | 总线路由、返回与延迟补偿 |
-| [串联插入效果](../../examples/sdk/serial-dsp/stable.md#serial.zh) | 直接支持 | 对采样率和通道数匹配的 PCM 应用支持的效果链。 | 指定处理顺序并提供缓冲区 |
+| [串联插入效果](../../examples/sdk/serial-dsp/stable.md#serial.zh) | 直接支持 | 保证从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声效果链。 | 指定处理顺序并提供缓冲区 |
 | [参数自动化](../reference/python/archive.md#insert_ostfp_device_automation_point) | 部分支持 | 按 OSTFP 源时间刻度编辑设备阶梯控制点。 | 录制操作、曲线插值与回放调度 |
 | [第三方插件](compatibility.zh.md#hosts) | 参考示例 | 参考宿主已验证部分 VST3、CLAP 和 AUv3 配置。 | 扫描、故障隔离与逐个兼容验证 |
 | [响度与频谱测量](../portable-dsp/FEATURES.tsv) | 直接支持 | C++17 仪表分析输入样本。 | 指定测量点并绘制仪表 |
@@ -53,108 +66,129 @@
 
 [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 与宿主](#area-tools)
 
-- 稳定范围指有兼容性保证的契约。有限支持指已实现但有使用条件的扩展功能。
-- 预览版的接口可能变化。候选版是供评估的待发布软件包。实验阶段指原型。参考示例仅涵盖示例中的用法。
-- 暂不支持表示没有符合条件的实现。范围之外表示明确排除的功能。表中的“—”表示暂无验证记录。
+- 稳定保证仅适用于所列输入和接口。有限支持表示已实现的扩展，预览版可能变更，候选版供评估。
+- 实验阶段指原型，参考示例仅涵盖示例流程。规划中表示有明确计划，暂不支持表示没有符合条件的实现。
+- 未验证表示缺乏验证记录。无保证表示即使已有测量结果也不承诺时限等特性。宿主职责和明确排除的范围不计入待开发任务。
 
 <a id="area-files"></a>
 ## 乐谱与工程
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [乐曲与工程读写](../SCOPE.json) | 稳定范围 | TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。 |
-| [OSTFP 原生读取（Package C）](../FEATURES.tsv) | 稳定范围 | ABI 1 支持验证原始文件、核对外部素材和读取经验证的乐曲概要。完整工程操作使用各自的契约。 |
-| [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading) | 稳定范围 | 保证支持范围内的 OSTFP 验证与乐谱读取源码兼容。 |
-| [OSTFP 读取（Rust）](../rust/README.md) | 稳定范围 | 仅保证支持范围内的只读源码接口，无稳定二进制 ABI。 |
-| [OSTF Lite](../reference/README.zh.md#lite-stable-scope) | 稳定范围 | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
-| [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window) | 稳定范围 | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
-| [插件状态存储](../typescript/FEATURES.tsv) | 稳定范围 | 稳定支持替换并重新读取 OSTFP 内本地绑定的 VST3、CLAP 或 AU 状态。实际插件恢复和播放使用独立契约。 |
-| [原生恢复评估](../python/src/ostf_sdk/FEATURES.tsv) | 稳定范围 | 在恢复前核对归档、设备、渲染器和保存状态。应用状态与验证运行结果由宿主负责。 |
-| [PCM 核验](../typescript/FEATURES.tsv) | 稳定范围 | TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。 |
+| [乐曲与工程读写](../SCOPE.json)<a id="scope-score-io"></a> | **稳定保证** | TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。 |
+| [Package C · 读取预检](../FEATURES.tsv)<a id="scope-native-package"></a> | **稳定保证** | ABI 1 核验原始文件和指定素材，返回经验证的乐谱摘要。 |
+| [Package C · 扩展报告](../SCOPE.json)<a id="scope-package-report"></a> | **预览版** | 读取报告中的操作状态及保留音频详情可能变化。 |
+| [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **稳定保证** | C++17 只读源码契约适用于支持的 ZIP32 版本组合及 ASCII 路径。 |
+| [Rust · OSTFP 读取](../rust/README.md)<a id="scope-rust"></a> | **稳定保证** | 仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。 |
+| [Rust · 二进制兼容性](../FEATURES.tsv)<a id="scope-rust-abi"></a> | **无保证** | Rust 源码契约不保证编译后二进制之间的 ABI 兼容。 |
+| [OSTF Lite](../reference/README.zh.md#lite-stable-scope)<a id="scope-lite"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
+| [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
+| [OSTFP 插件状态](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **稳定保证** | 替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。 |
+| [恢复预检](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **稳定保证** | 核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。 |
+| [插件状态应用与回放](../SCOPE.json)<a id="scope-restore-host"></a> | **宿主负责** | 宿主加载插件、应用状态并检查回读或回放，预检无法确认恢复成功。 |
+| [PCM 核验](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。 |
+| [PCM 审核与听感](../SCOPE.json)<a id="scope-pcm-quality"></a> | **范围之外** | 核查已存证据的契约不包括听感评分或重新计算 PCM。 |
 
 <a id="area-notation"></a>
 ## 记谱与编辑
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [MusicXML 交换](notation.zh.md#xml-status) | 稳定范围 | 将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。 |
-| [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
-| [旋律记谱](../../examples/sdk/notation-melody/stable.md#melody.zh) | 稳定范围 | 4/4 拍、八分音符网格的单声部旋律。可创建、替换和重新打开，含延音线与休止符。Windows x64 上的 TypeScript 和 Python 已验证 159 例。附加选项仍为有限支持。 |
-| [节拍分组](../grouped-meter/FEATURES.tsv) | 预览版 | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
-| [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
-| [多小节休止建议](../typescript/FEATURES.tsv) | 预览版 | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
-| [音符与和弦编辑](../FEATURES.tsv) | 参考示例 | Python 示例可编辑支持的 Core 乐谱中的音符及和弦组成音。 |
-| [乐句编辑](notation.zh.md#delete) | 参考示例 | 用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。 |
-| [节奏量化](notation.zh.md#swing-quantize) | 参考示例 | 单声部可调力度与摇摆，位置须能用记谱网格表示。 |
-| [演奏顺序与音符跟踪](notation.zh.md#playhead) | 参考示例 | 将反复段落的播放位置映射到单声部音符，未验证 DAW 显示。 |
-| [乐谱识别](notation.zh.md#recognition) | 实验阶段 | 从 PDF、PNG 生成候选乐曲，未验证扫描仪及 DAW。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| [MusicXML 4.0 · 部分导入](notation.zh.md#xml-status)<a id="scope-musicxml"></a> | **稳定保证** | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
+| [压缩 MXL 读取](../SCOPE.json)<a id="scope-mxl"></a> | **暂不支持** | 导入接口仅接受未压缩的 MusicXML。 |
+| [MusicXML 导出](../SCOPE.json)<a id="scope-xml-export"></a> | **暂不支持** | 不支持完整乐谱导出或往返转换。 |
+| [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **预览版** | 提供单谱表和小节坐标，不保证整谱排版。 |
+| [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **稳定保证** | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
+| [扩展记谱](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **有限支持** | 和弦、多声部、可选拍号、附点和连音为已实现扩展，兼容保证有限。 |
+| [节拍分组](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **预览版** | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
+| [多小节休止符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **预览版** | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
+| [多小节休止建议](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **预览版** | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
+| [音符与和弦编辑](../FEATURES.tsv)<a id="scope-chords"></a> | **参考示例** | Python 示例可编辑支持的 Core 乐谱中的音符及和弦组成音。 |
+| [乐句编辑](notation.zh.md#delete)<a id="scope-phrase"></a> | **参考示例** | 用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。 |
+| [节奏量化](notation.zh.md#swing-quantize)<a id="scope-quantize"></a> | **参考示例** | 单声部可调力度与摇摆，位置须能用记谱网格表示。 |
+| [演奏顺序与音符跟踪](notation.zh.md#playhead)<a id="scope-playback"></a> | **参考示例** | 将反复段落的播放位置映射到单声部音符。 |
+| [DAW 播放定位显示](notation.zh.md#playhead)<a id="scope-playback-verification"></a> | **未验证** | 尚无在实际 DAW 中显示对应音符的验证记录。 |
+| [乐谱识别](notation.zh.md#recognition)<a id="scope-recognition"></a> | **实验阶段** | 从 PDF 和 PNG 生成乐谱候选，保留未识别项供审核。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| [扫描仪与 DAW 接入](notation.zh.md#recognition)<a id="scope-recognition-verification"></a> | **未验证** | 使用随附文件和模拟扫描测试，尚未验证实际扫描仪及 DAW 接入。 |
 
 <a id="area-arrangement"></a>
 ## 编曲与生成
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [生成候选验证](../../examples/sdk/generation-validation/README.md#validation.zh) | 稳定范围 | Python 和 TypeScript 保证已检查候选的七类诊断的顺序、严重程度和证据引用。是否采纳由宿主决定。 |
-| [编曲生成](score.zh.md#arrangement) | 实验阶段 | 已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。 |
-| [节奏伴奏生成](../../examples/sdk/scoped-generation/README.md#groove) | 实验阶段 | 参考宿主已验证鼓点位置和撤销，未做 DAW 或听感测试。 |
+| [生成候选诊断](../../examples/sdk/generation-validation/README.md#validation.zh)<a id="scope-validation"></a> | **稳定保证** | Python 和 TypeScript 保证已检查候选的七类诊断顺序、严重程度和证据引用。 |
+| [候选采纳](../../examples/sdk/generation-validation/README.md#validation.zh)<a id="scope-adoption"></a> | **宿主负责** | 宿主根据诊断结果决定是否采纳候选。 |
+| [编曲生成](score.zh.md#arrangement)<a id="scope-arrangement"></a> | **实验阶段** | 参考宿主已验证编曲候选比较、批量应用和撤销。 |
+| [外部 AI 与 DAW 编曲接入](score.zh.md#arrangement)<a id="scope-arrangement-verification"></a> | **未验证** | 未验证外部 AI 实际连接及 DAW 内运行。 |
+| [节奏伴奏生成](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **实验阶段** | 两个参考宿主已验证含 6/8 拍小节的鼓点位置与撤销。 |
+| [伴奏的 DAW 回放与听感](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **未验证** | 生成的伴奏尚未进行 DAW 回放和听感评估。 |
 
 <a id="area-sound"></a>
 ## 音源与 DSP
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [Keys 键盘音源](effects.zh.md#keys) | 稳定范围 | Windows (x64) 的 C ABI 1、分块渲染和 KeysState 1 恢复。不保证实时期限。 |
-| [正弦波音源](../portable-dsp/FEATURES.tsv) | 预览版 | C++17 单音及多声部，已在 Windows 验证软件合成。 |
-| [串联 DSP 渲染](../../examples/sdk/serial-dsp/stable.md#serial.zh) | 稳定范围 | TypeScript 和 Python 从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声。在 Windows x64 上验证 SDK 1.1.27 和开发版，各 50 例。不含原生 ABI 和实时宿主。 |
-| [Portable DSP 分块处理](effects.zh.md#dsp-status) | 预览版 | 查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。 |
-| [滤波与均衡](compatibility.zh.md#dsp) | 预览版 | 处理音频块前需准备滤波器系数。 |
-| [动态处理](compatibility.zh.md#dsp) | 预览版 | 联动压缩支持单声道或立体声侧链，通道限制因效果而异。 |
-| [立体声延迟](effects.zh.md#delay) | 预览版 | 左右交替延迟可调混合比与反馈量，已在 44.1 和 48 kHz 离线验证。 |
-| [离线混响](../portable-dsp/FEATURES.tsv) | 预览版 | 支持 Hall、Room、Plate 和反向混响，前三类 C ABI 方案限 48 kHz。 |
-| [响度与频谱](../portable-dsp/FEATURES.tsv) | 预览版 | C++17 也支持立体声分析，播放与离线测量范围不同。 |
+| [Keys · 分块合成](effects.zh.md#keys)<a id="scope-keys"></a> | **稳定保证** | Keys 0.27.0 在 Windows x64 保证 C ABI 1、分块渲染和 KeysState 1 恢复。 |
+| [Keys · 实时处理时限](effects.zh.md#keys)<a id="scope-keys-deadline"></a> | **无保证** | 静音 WASAPI 测试中观察到两次队列空置，另一组 MMCSS Audio 测试在 7182 次补充中为零，结果取决于宿主。 |
+| [正弦波音源](../portable-dsp/FEATURES.tsv)<a id="scope-sine"></a> | **预览版** | C++17 单音及多声部，已在 Windows 验证软件合成。 |
+| [离线串联 DSP](../../examples/sdk/serial-dsp/stable.md#serial.zh)<a id="scope-serial"></a> | **稳定保证** | TypeScript 和 Python 从初始状态处理 Portable DSP 1.0.0 单声道或立体声。Windows x64 上 SDK 1.1.27 与开发版各验证 50 例。 |
+| [Portable DSP · 原生 C ABI](../portable-dsp/FEATURES.tsv)<a id="scope-native-dsp"></a> | **预览版** | 需单独构建 C ABI 1，并在已安装库中逐项查询效果支持情况。 |
+| [DSP · 实时播放时限](../../examples/sdk/effects-host/FEATURES.tsv)<a id="scope-dsp-realtime"></a> | **无保证** | Windows WASAPI 参考测试出现输出队列空置，需在目标设备和缓冲长度下验证。 |
+| [Portable DSP 分块处理](effects.zh.md#dsp-status)<a id="scope-dsp"></a> | **预览版** | 查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。 |
+| [滤波与均衡](compatibility.zh.md#dsp)<a id="scope-filters"></a> | **预览版** | 处理音频块前需准备滤波器系数。 |
+| [动态处理](compatibility.zh.md#dsp)<a id="scope-dynamics"></a> | **预览版** | 联动压缩支持单声道或立体声侧链，通道限制因效果而异。 |
+| [立体声延迟](effects.zh.md#delay)<a id="scope-delay"></a> | **预览版** | 左右交替延迟可调混合比与反馈量，已在 44.1 和 48 kHz 离线验证。 |
+| [离线混响](../portable-dsp/FEATURES.tsv)<a id="scope-reverb"></a> | **预览版** | 支持 Hall、Room、Plate 和反向混响，前三类 C ABI 方案限 48 kHz。 |
+| [响度与频谱](../portable-dsp/FEATURES.tsv)<a id="scope-meters"></a> | **预览版** | C++17 也支持立体声分析，播放与离线测量范围不同。 |
 
 <a id="area-pitch"></a>
 ## 音高与音频编辑
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [离线音高处理](../portable-dsp/FEATURES.tsv) | 预览版 | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
-| [音频编辑](pitch.zh.md#audio-editing) | 实验阶段 | 选区与边界检查处于原型阶段，时间变形渲染尚在规划中。 |
-| [音高曲线编辑](pitch.zh.md#audio-editing) | 实验阶段 | Python 与 Node 的 12 个 WAV 片段一致，非整数端点需指定取整方式。 |
-| [音高对比试听](pitch.zh.md#audition) | 实验阶段 | 仅验证浏览器静音播放和模拟回答，无听众评分。 |
+| [离线音高处理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **预览版** | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
+| [音频区间编辑](pitch.zh.md#audio-editing)<a id="scope-audio-editing"></a> | **实验阶段** | Python 原型检查分析窗口和边界，52 个区间的 156 个 WAV 一致。 |
+| [音频时间变形渲染](pitch.zh.md#audio-editing)<a id="scope-warp-render"></a> | **规划中** | 时间变形渲染仍在规划，选择分析区间不会改变录音长度。 |
+| [音高曲线裁剪与延长](pitch.zh.md#audio-editing)<a id="scope-curve"></a> | **实验阶段** | Python 与 Node 在 12 个指定端点取整的裁剪和 48 个单音延长样本中得到一致的 WAV。 |
+| [音高对比试听](pitch.zh.md#audition)<a id="scope-audition"></a> | **实验阶段** | 已验证浏览器静音播放和模拟回答。 |
+| [音高编辑听感评估](pitch.zh.md#audition)<a id="scope-audition-verification"></a> | **未验证** | 暂无听众音质评价记录。 |
 
 <a id="area-voice"></a>
 ## 歌声合成
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [IPA 歌声 WAV 试听](singing.zh.md#ipa) | 预览版 | 使用部分 IPA 音素及固定速度生成最长 60 秒的 WAV。 |
-| [Python 内部歌声引擎](../python/src/ostf_sdk/FEATURES.tsv) | 实验阶段 | Windows 离线 PCM 内部实现，无公开 Python 接口。 |
-| [外部歌声引擎](singing.zh.md#singing) | 实验阶段 | 离线参考流程，合成需要 CPython，未验证实时运行。 |
-| [混合歌声回放](singing.zh.md#hybrid) | 实验阶段 | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |
-| [歌声分轨交换](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Windows 上 Node 与 C# 交换两个合成声部，仅验证离线音频块。 |
-| [歌声 MIDI 交换](singing.zh.md#midi) | 参考示例 | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
+| [IPA 歌声 WAV 试听](singing.zh.md#ipa)<a id="scope-singing"></a> | **预览版** | 使用部分 IPA 音素及固定速度生成最长 60 秒的 WAV。 |
+| [Python 内部歌声引擎](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **实验阶段** | Windows 离线 PCM 内部实现，无公开 Python 接口。 |
+| [外部歌声引擎](singing.zh.md#singing)<a id="scope-singing-host"></a> | **实验阶段** | 离线参考流程，合成需要 CPython。 |
+| [实时歌声合成](singing.zh.md#singing)<a id="scope-singing-host-verification"></a> | **未验证** | 离线参考宿主未验证实际 DAW 接入和实时运行。 |
+| [混合歌声回放](singing.zh.md#hybrid)<a id="scope-hybrid"></a> | **实验阶段** | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |
+| [歌声分轨交换](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **参考示例** | Windows 上 Node 与 C# 交换两个合成声部，仅验证离线音频块。 |
+| [歌声 MIDI 交换](singing.zh.md#midi)<a id="scope-vocal-midi"></a> | **参考示例** | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
 
 <a id="area-analysis"></a>
 ## 分析与分离
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [谐波与打击成分分离](analysis.zh.md#separation) | 预览版 | HPSS 离线估计两种成分，不能据此识别乐器。 |
-| [音高引导提取](analysis.zh.md#attacks) | 预览版 | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
-| [分平面音频分离](../source-separation/FEATURES.tsv) | 预览版 | 原生离线处理按通道使用缓冲区，需暂存完整结果。 |
-| [分块分离宿主](analysis.zh.md#separation-blocks) | 参考示例 | Python 离线参考宿主已验证 8 kHz 单声道与立体声，无实时保证。 |
-| [起音分析](analysis.zh.md#analysis) | 实验阶段 | 离线单声道起音分析、弱峰筛选与误检分类。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
-| [按乐器分轨](../source-separation/README.md) | 暂不支持 | instrument-stems 暂无合格方法。 |
+| [谐波与打击成分分离](analysis.zh.md#separation)<a id="scope-hpss"></a> | **预览版** | HPSS 离线估计两种成分，不能据此识别乐器。 |
+| [音高引导提取](analysis.zh.md#attacks)<a id="scope-guided"></a> | **预览版** | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
+| [分平面音频分离](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **预览版** | 原生离线处理按通道使用缓冲区，需暂存完整结果。 |
+| [分块分离与会话恢复](analysis.zh.md#separation-blocks)<a id="scope-separation-host"></a> | **参考示例** | Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。 |
+| [起音分析](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **实验阶段** | 离线单声道起音分析、弱峰筛选与误检分类。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [按乐器分轨](../source-separation/README.md)<a id="scope-stems"></a> | **暂不支持** | instrument-stems 暂无合格方法。 |
 
 <a id="area-tools"></a>
 ## Tools 与宿主
 
-| 功能 | 成熟度 | 适用范围与限制 |
+| 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [Tools · TypeScript / JavaScript](../typescript/FEATURES.tsv) | 稳定范围 | TypeScript/JS 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。宿主执行另行约定。 [API](../typescript/README.md#tools-negotiation) |
-| [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv) | 稳定范围 | 保证最高共同版本、按目标和必需能力筛选、返回顺序及协商失败时的 None。不包含授权和执行。 [API](../python/README.md#tools-negotiation) |
-| [VST3 宿主](hosts.zh.md#mac-playback) | 实验阶段 | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 |
-| [CLAP 宿主](compatibility.zh.md#hosts) | 实验阶段 | Windows 和 macOS 参考宿主验证了状态恢复及与 VST3 共用。 |
-| [AUv3 宿主](compatibility.zh.md#hosts) | 实验阶段 | macOS 参考宿主已验证与 CLAP 共用，AUv2 暂无验证记录。 |
-| [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md) | 范围之外 | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |
+| [Tools 协商（TypeScript / JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation) |
+| [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation) |
+| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | 参考宿主的发现、提案传输、执行及撤销仍处于实验阶段。 |
+| [Tools 编辑审批](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **宿主负责** | 协商后由宿主审核并授权编辑。 |
+| [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **实验阶段** | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 |
+| [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 和 macOS 参考宿主验证了状态恢复及与 VST3 共用。 |
+| [AUv3 宿主](compatibility.zh.md#hosts)<a id="scope-au"></a> | **实验阶段** | macOS 参考宿主已验证 AUv3 与 CLAP 共用。 |
+| [AUv2 宿主](compatibility.zh.md#hosts)<a id="scope-auv2"></a> | **未验证** | 尚无 AUv2 加载或恢复记录，AUv3 的结果不适用于 AUv2。 |
+| [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **范围之外** | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |

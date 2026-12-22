@@ -41,10 +41,14 @@ class CatalogTests(unittest.TestCase):
             for kind in catalog.COVERAGE.values():
                 label = kind[catalog.LANGS.index(lang)]
                 self.assertIn(f"{label} **{coverage.count(label)}**", overview)
+            for key, names in catalog.LEVELS.items():
+                count = sum(row["level"] == key for row in rows.values())
+                if count:
+                    self.assertIn(f"{names[catalog.LANGS.index(lang)]} **{count}**", overview)
             lines = detail.splitlines()
             self.assertIn(f"]({page.name})", pages[catalog.edition(catalog.INDEX, lang)])
             self.assertEqual(sum(line.startswith("## ") for line in lines), len(catalog.AREAS) + 1)
-            labels = [line.split("|")[2].strip() for line in lines if line.startswith("| [")]
+            labels = [line.split("|")[2].strip().strip("*") for line in lines if line.startswith("| [")]
             self.assertEqual(labels, [catalog.LEVELS[r["level"]][catalog.LANGS.index(lang)]
                                       for area in catalog.AREAS for r in rows.values() if r["area"] == area])
         with tempfile.TemporaryDirectory() as tmp:
@@ -52,6 +56,17 @@ class CatalogTests(unittest.TestCase):
             rows["lite"]["level"] = "unknown"
             path.write_text(json.dumps(rows), encoding="utf8")
             with patch.object(catalog, "MATURITY", path), self.assertRaises(ValueError):
+                dict(catalog.render(catalog.load_records(), "ja"))
+
+    def test_separate_contracts_from_gaps(self):
+        levels = [level for _, group in catalog.STATUS_GROUPS for level in group]
+        self.assertCountEqual(levels, catalog.LEVELS.keys())
+        rows = json.loads(catalog.MATURITY.read_text("utf8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "maturity.json"
+            rows["musicxml"]["ja"][1] += "書き出しは対象外です。"
+            path.write_text(json.dumps(rows), encoding="utf8")
+            with patch.object(catalog, "MATURITY", path), self.assertRaisesRegex(ValueError, "Separate stable"):
                 dict(catalog.render(catalog.load_records(), "ja"))
 
     def test_daw_rejects_unknown_evidence_and_coverage(self):

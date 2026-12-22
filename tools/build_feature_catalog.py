@@ -157,7 +157,11 @@ AREAS = {
 }
 MATURITY = ROOT / BASE / "maturity.json"
 LEVELS = {
-    "stable": ("Stable scope", "安定範囲", "Alcance estable", "稳定范围"),
+    "stable": ("Stable contract", "安定保証", "Contrato estable", "稳定保证"),
+    "planned": ("Planned", "計画段階", "Previsto", "规划中"),
+    "unverified": ("Unverified", "未検証", "Sin verificar", "未验证"),
+    "unguaranteed": ("No guarantee", "保証なし", "Sin garantía", "无保证"),
+    "host": ("Host responsibility", "ホスト担当", "Responsabilidad del anfitrión", "宿主负责"),
     "scoped": ("Limited support", "限定対応", "Soporte limitado", "有限支持"),
     "preview": ("Preview", "プレビュー", "Vista previa", "预览版"),
     "candidate": ("Release candidate", "候補版", "Versión candidata", "候选版"),
@@ -168,23 +172,59 @@ LEVELS = {
 }
 
 GUIDE = {
-    "en": ("Maturity by feature", "Feature | Maturity | Scope and limits",
-           "Stable scope covers guaranteed contracts. Limited support covers implemented extensions with specific limits.",
-           "Preview interfaces may change. A release candidate is packaged for evaluation. Experimental features are prototypes. A reference example covers only the sample.",
-           "Unsupported means no qualifying implementation. Out of scope means deliberately excluded. A dash (—) means no evidence is recorded."),
-    "ja": ("機能別の成熟度", "機能 | 成熟度 | 適用範囲と制限",
-           "安定範囲は互換性を保証する契約、限定対応は条件を絞って実装した拡張機能です。",
-           "プレビューは仕様変更の可能性がある機能、候補版は配布に向けて評価中のパッケージです。実験段階は試作、参照例はサンプル内で使える範囲を示します。",
-           "未対応は条件を満たす実装がない機能、対象外は対応範囲に含めない機能です。表の「—」は確認記録がないことを示します。"),
-    "es": ("Madurez por función", "Función | Madurez | Alcance y límites",
-           "El alcance estable cubre contratos garantizados. El soporte limitado cubre extensiones implementadas con restricciones.",
-           "La vista previa puede cambiar. La versión candidata se distribuye para evaluación. Experimental indica un prototipo. El ejemplo de referencia solo cubre la muestra.",
-           "Sin soporte indica que falta una implementación apta. Fuera de alcance indica una exclusión expresa. Una raya (—) indica que faltan datos."),
-    "zh": ("各功能的成熟度", "功能 | 成熟度 | 适用范围与限制",
-           "稳定范围指有兼容性保证的契约。有限支持指已实现但有使用条件的扩展功能。",
-           "预览版的接口可能变化。候选版是供评估的待发布软件包。实验阶段指原型。参考示例仅涵盖示例中的用法。",
-           "暂不支持表示没有符合条件的实现。范围之外表示明确排除的功能。表中的“—”表示暂无验证记录。"),
+    "en": ("Maturity by feature", "Feature or scope | Status | Current support and evidence",
+           "Stable contracts apply only to the stated interfaces and inputs. Limited support covers implemented extensions. A preview may change. A candidate is packaged for evaluation.",
+           "Experimental means prototype. An example covers the sample workflow. Planned means explicitly documented work. Unsupported means no qualifying implementation.",
+           "Unverified means evidence is missing. No guarantee means a property such as timing is not promised, even when measured. Host responsibilities and explicit exclusions are separate from development work."),
+    "ja": ("機能別の成熟度", "機能・判定範囲 | 判定 | 現在の対応内容と根拠",
+           "安定保証は記載した入力とインターフェースの互換性に限ります。限定対応は実装済みの拡張、プレビューは変更の可能性がある機能、候補版は評価用の配布物です。",
+           "実験段階は試作、参照例はサンプルで確認した範囲です。計画段階は計画が明記されたもの、未対応は条件を満たす実装がないものです。",
+           "未検証は確認記録がない状態です。保証なしは、測定結果があっても処理期限などを約束していない状態です。ホスト担当と仕様上の対象外は開発の残件に含めません。"),
+    "es": ("Madurez por función", "Función o alcance | Estado | Soporte actual y pruebas",
+           "El contrato estable solo cubre las interfaces y entradas indicadas. El soporte limitado corresponde a extensiones implementadas. La vista previa puede cambiar. Una versión candidata se prepara para evaluación.",
+           "Experimental indica un prototipo. El ejemplo cubre el flujo mostrado. Previsto requiere un plan explícito. Sin soporte indica que falta una implementación apta.",
+           "Sin verificar indica falta de pruebas. Sin garantía indica que una propiedad como el plazo no se garantiza incluso si se midió. Las tareas del anfitrión y las exclusiones no se cuentan como trabajo pendiente."),
+    "zh": ("各功能的成熟度", "功能与范围 | 状态 | 当前支持情况与依据",
+           "稳定保证仅适用于所列输入和接口。有限支持表示已实现的扩展，预览版可能变更，候选版供评估。",
+           "实验阶段指原型，参考示例仅涵盖示例流程。规划中表示有明确计划，暂不支持表示没有符合条件的实现。",
+           "未验证表示缺乏验证记录。无保证表示即使已有测量结果也不承诺时限等特性。宿主职责和明确排除的范围不计入待开发任务。"),
 }
+
+STATUS_GROUPS = (
+    (("Implementation", "実装・提供状況", "Implementación", "实现与提供情况"),
+     ("stable", "scoped", "preview", "candidate", "experimental", "example")),
+    (("Plans and gaps", "計画・未対応", "Planes y carencias", "规划与缺口"),
+     ("planned", "unavailable")),
+    (("Evidence and guarantees", "検証・保証の制限", "Pruebas y garantías", "验证与保证限制"),
+     ("unverified", "unguaranteed")),
+    (("Responsibility and scope", "役割・仕様の境界", "Responsabilidad y alcance", "职责与范围"),
+     ("host", "excluded")),
+)
+
+
+def status_overview(rows, lang):
+    i = LANGS.index(lang)
+    title = ("Status overview", "開発状況の一覧", "Resumen de estado", "开发状态概览")[i]
+    intro = ("Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.",
+             "同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。",
+             "Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.",
+             "同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。")[i]
+    lines = [anchor("status"), "## " + title, "", intro, ""]
+    for group, levels in STATUS_GROUPS:
+        entries = []
+        for level in levels:
+            matches = [key for key, r in rows.items() if r["level"] == level]
+            if not matches:
+                continue
+            label = f"{LEVELS[level][i]} **{len(matches)}**"
+            if len(matches) <= 3 or level == "unverified":
+                links = [f'[{rows[key][lang][0]}](#scope-{key})' for key in matches]
+                label += " (" + " / ".join(links) + ")"
+            entries.append(label)
+        if entries:
+            lines.append(f"**{group[i]}**  " + " · ".join(entries))
+            lines.append("")
+    return lines
 
 
 DAW = ROOT / BASE / "daw.json"
@@ -244,7 +284,7 @@ def daw_section(lang, features):
         entries.append(f"| [{name}]({target}) | {COVERAGE[kind][i]} | {sdk} | {host} |")
     total = (f"{len(rows)} tasks", f"全{len(rows)}項目", f"{len(rows)} funciones", f"共 {len(rows)} 项")[i]
     summary = f"**{total}** · " + " · ".join(f"{COVERAGE[k][i]} **{n}**" for k, n in counts.items())
-    return [f"[{title}](#daw) · [{detail}](#details)", "",
+    return [f"[{title}](#daw) · [{detail}](#details)", "", *status_overview(features, lang),
             anchor("daw"), "## " + title, "", summary, "", scope, "", guide, "", note, "",
             f"| {header} |", "|---|---|---|---|", *entries, "",
             anchor("details"), "## " + detail, ""]
@@ -277,9 +317,15 @@ def maturity_section(lang, home, ref, note):
         if (name in names or not all(s.strip() and not re.search(r"[|\r\n]", s)
                                      for s in (name, scope, target)) or LOG.search(scope) or len(scope) > 200):
             raise ValueError(f"Invalid feature in {lang}: {key}")
+        if row["level"] == "stable" and re.search(
+                r"対象外|保証外|未対応|未検証|保証しません|未保証|不保证|不支持|未验证|范围之外|"
+                r"\b(?:excluded|unsupported|unverified|out of scope|no guarantee|sin soporte|sin garantía|fuera de alcance)\b",
+                scope, re.I):
+            raise ValueError(f"Separate stable scope and limitations: {key}/{lang}")
         names.add(name)
         level = LEVELS[row["level"]][LANGS.index(lang)]
-        groups[row["area"]].append(f"| [{name}]({target}) | {level} | {scope} |")
+        ref = anchor("scope-" + key)
+        groups[row["area"]].append(f"| [{name}]({target}){ref} | **{level}** | {scope} |")
     for key, entries in groups.items():
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")

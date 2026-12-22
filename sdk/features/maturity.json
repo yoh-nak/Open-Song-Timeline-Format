@@ -25,20 +25,41 @@
     "level": "stable",
     "target": "../FEATURES.tsv",
     "en": [
-      "Native OSTFP reading (Package C)",
-      "ABI 1 covers archive verification, external asset preflight and verified Score overview. Full project operations have separate contracts."
+      "Package C · preflight",
+      "ABI 1 verifies the archive, checks supplied assets and returns a verified score overview."
     ],
     "ja": [
-      "OSTFPネイティブ読込（Package C）",
-      "ABI 1で原本・素材の照合と検証済みスコア概要の取得を保証します。プロジェクト全体の操作には別の契約があります。"
+      "Package C・読込前検査",
+      "ABI 1で原本と指定素材を照合し、検証済みのスコア概要を取得できます。"
     ],
     "es": [
-      "Lectura nativa de OSTFP (Package C)",
-      "ABI 1 cubre la identidad del archivo, los recursos externos y el resumen verificado de la partitura. Las operaciones completas tienen contratos propios."
+      "Package C · comprobación previa",
+      "La ABI 1 verifica el archivo y los recursos aportados y devuelve un resumen validado."
     ],
     "zh": [
-      "OSTFP 原生读取（Package C）",
-      "ABI 1 支持验证原始文件、核对外部素材和读取经验证的乐曲概要。完整工程操作使用各自的契约。"
+      "Package C · 读取预检",
+      "ABI 1 核验原始文件和指定素材，返回经验证的乐谱摘要。"
+    ]
+  },
+  "package-report": {
+    "area": "files",
+    "level": "preview",
+    "target": "../SCOPE.json",
+    "en": [
+      "Package C · extended report",
+      "Operation status and retained audio details in opening reports may change."
+    ],
+    "ja": [
+      "Package C・詳細レポート",
+      "読込前レポートに含まれる個別操作の可否や保持音声の詳細は変更される可能性があります。"
+    ],
+    "es": [
+      "Package C · informe ampliado",
+      "El estado de operaciones y los detalles del audio conservado en el informe pueden cambiar."
+    ],
+    "zh": [
+      "Package C · 扩展报告",
+      "读取报告中的操作状态及保留音频详情可能变化。"
     ]
   },
   "native-package-languages": {
@@ -47,19 +68,19 @@
     "target": "../cpp/README.md#ostfp-stable-reading",
     "en": [
       "OSTFP reader · C++",
-      "Source compatibility for validation and score reading within the supported package profile."
+      "C++17 read-only source contract for supported ZIP32 edition pairs and ASCII paths."
     ],
     "ja": [
       "OSTFP読込（C++）",
-      "対応するOSTFPの検証とスコア読込についてソース互換性を保証します。"
+      "C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。"
     ],
     "es": [
       "Lectura OSTFP · C++",
-      "Compatibilidad de código para validar y leer partituras dentro del perfil admitido."
+      "Contrato de lectura C++17 para pares ZIP32 compatibles y rutas ASCII."
     ],
     "zh": [
       "OSTFP 读取（C++）",
-      "保证支持范围内的 OSTFP 验证与乐谱读取源码兼容。"
+      "C++17 只读源码契约适用于支持的 ZIP32 版本组合及 ASCII 路径。"
     ]
   },
   "rust": {
@@ -67,20 +88,41 @@
     "level": "stable",
     "target": "../rust/README.md",
     "en": [
-      "OSTFP reader · Rust",
-      "Read-only source contract for supported packages. No stable binary ABI."
+      "Rust · OSTFP reader",
+      "Read-only source contract for ZIP32 packages with supported version pairs and ASCII paths."
     ],
     "ja": [
-      "OSTFP読込（Rust）",
-      "対応パッケージの読込専用ソース契約です。バイナリABIの保証はありません。"
+      "Rust・OSTFP読込",
+      "対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。"
     ],
     "es": [
-      "Lectura OSTFP · Rust",
-      "Contrato de código de solo lectura para paquetes compatibles. Sin ABI binaria estable."
+      "Rust · lectura OSTFP",
+      "Contrato de código de solo lectura para pares de versiones admitidos en ZIP32 con rutas ASCII."
     ],
     "zh": [
-      "OSTFP 读取（Rust）",
-      "仅保证支持范围内的只读源码接口，无稳定二进制 ABI。"
+      "Rust · OSTFP 读取",
+      "仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。"
+    ]
+  },
+  "rust-abi": {
+    "area": "files",
+    "level": "unguaranteed",
+    "target": "../FEATURES.tsv",
+    "en": [
+      "Rust · binary compatibility",
+      "The Rust source contract gives no binary ABI guarantee."
+    ],
+    "ja": [
+      "Rust・バイナリ互換性",
+      "Rustのソース互換契約は、ビルド済みバイナリ間のABI互換を保証しません。"
+    ],
+    "es": [
+      "Rust · compatibilidad binaria",
+      "El contrato de código Rust no garantiza la ABI entre binarios."
+    ],
+    "zh": [
+      "Rust · 二进制兼容性",
+      "Rust 源码契约不保证编译后二进制之间的 ABI 兼容。"
     ]
   },
   "lite": {
@@ -130,20 +172,20 @@
     "level": "stable",
     "target": "../typescript/FEATURES.tsv",
     "en": [
-      "Packaged plug-in state",
-      "Stable replacement and reopening of one locally bound VST3, CLAP or AU state in OSTFP. Native restoration and playback are separate."
+      "Plug-in state in OSTFP",
+      "Replace and reopen one exclusively bound local VST3, CLAP or AU state."
     ],
     "ja": [
-      "プラグイン状態の保存",
-      "OSTFP内でローカルに紐付けられたVST3・CLAP・AUの状態を差し替え、再読込できます。実プラグインでの状態復元・再生は別の契約です。"
+      "OSTFP内のプラグイン状態",
+      "単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。"
     ],
     "es": [
-      "Estado del complemento en OSTFP",
-      "Sustitución y reapertura estables de un estado VST3, CLAP o AU vinculado localmente en OSTFP. La restauración y reproducción son independientes."
+      "Estado de complementos en OSTFP",
+      "Sustituye y vuelve a leer un estado local VST3, CLAP o AU con vínculo exclusivo."
     ],
     "zh": [
-      "插件状态存储",
-      "稳定支持替换并重新读取 OSTFP 内本地绑定的 VST3、CLAP 或 AU 状态。实际插件恢复和播放使用独立契约。"
+      "OSTFP 插件状态",
+      "替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。"
     ]
   },
   "restore": {
@@ -151,20 +193,41 @@
     "level": "stable",
     "target": "../python/src/ostf_sdk/FEATURES.tsv",
     "en": [
-      "Native restore assessment",
-      "Check archive, device, renderer identity and saved state before native restoration. The host applies and verifies the state."
+      "Restore preflight",
+      "Checks archive, device, renderer and state. Returns blocked or requires-check with findings."
     ],
     "ja": [
-      "ネイティブ環境の復元可否判定",
-      "原本、デバイス、レンダラー、保存状態を照合し、拒否理由や次に必要な確認を返します。状態の適用と動作確認はホストが行います。"
+      "復元前の条件確認",
+      "原本・デバイス・レンダラー・保存状態を照合し、blocked または requires-check とその理由を返します。"
     ],
     "es": [
-      "Evaluación de restauración nativa",
-      "Comprueba el archivo, el dispositivo, el motor y el estado guardado antes de restaurar. El anfitrión aplica y verifica el estado."
+      "Comprobación previa de restauración",
+      "Comprueba archivo, dispositivo, motor y estado. Devuelve blocked o requires-check y los motivos."
     ],
     "zh": [
-      "原生恢复评估",
-      "在恢复前核对归档、设备、渲染器和保存状态。应用状态与验证运行结果由宿主负责。"
+      "恢复预检",
+      "核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。"
+    ]
+  },
+  "restore-host": {
+    "area": "files",
+    "level": "host",
+    "target": "../SCOPE.json",
+    "en": [
+      "Applying plug-in state",
+      "The host loads the plug-in, applies state and checks readback or playback. Preflight alone cannot confirm success."
+    ],
+    "ja": [
+      "実機での状態復元・再生",
+      "ホストがプラグインをロードし、状態を適用して再読込や再生を確認します。事前検査だけでは復元の成否は分かりません。"
+    ],
+    "es": [
+      "Aplicación del estado del complemento",
+      "El anfitrión carga el complemento, aplica el estado y verifica la lectura o reproducción. La comprobación previa no confirma el éxito."
+    ],
+    "zh": [
+      "插件状态应用与回放",
+      "宿主加载插件、应用状态并检查回读或回放，预检无法确认恢复成功。"
     ]
   },
   "pcm": {
@@ -188,25 +251,88 @@
       "TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。"
     ]
   },
+  "pcm-quality": {
+    "area": "files",
+    "level": "excluded",
+    "target": "../SCOPE.json",
+    "en": [
+      "PCM audit · perceived quality",
+      "The saved evidence check does not rate the sound or recompute the PCM."
+    ],
+    "ja": [
+      "PCM照合と聴感品質",
+      "保存済みの証拠を照合する契約に、音質の評価やPCMの再計算は含みません。"
+    ],
+    "es": [
+      "Auditoría PCM y calidad perceptiva",
+      "La comprobación de pruebas guardadas no califica el sonido ni recalcula PCM."
+    ],
+    "zh": [
+      "PCM 审核与听感",
+      "核查已存证据的契约不包括听感评分或重新计算 PCM。"
+    ]
+  },
   "musicxml": {
     "area": "notation",
     "level": "stable",
     "target": "notation{lang}.md#xml-status",
     "en": [
-      "MusicXML exchange",
-      "Initial tempo into Core and one mapped finite repeat into Core or OSTFP. No MXL or export."
+      "MusicXML 4.0 · import",
+      "Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP."
     ],
     "ja": [
-      "MusicXML連携",
-      "冒頭テンポはCoreへ、小節対応表を使う有限反復1組はCoreまたはOSTFPへ取り込みます。MXL・書出は対象外です。"
+      "MusicXML 4.0・部分取込",
+      "非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。"
     ],
     "es": [
-      "Intercambio MusicXML",
-      "Tempo inicial en Core y una repetición finita con mapa de compases en Core u OSTFP. Sin MXL ni exportación."
+      "MusicXML 4.0 · importación",
+      "Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP."
     ],
     "zh": [
-      "MusicXML 交换",
-      "将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。"
+      "MusicXML 4.0 · 部分导入",
+      "从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。"
+    ]
+  },
+  "mxl": {
+    "area": "notation",
+    "level": "unavailable",
+    "target": "../SCOPE.json",
+    "en": [
+      "Compressed MXL input",
+      "The importer accepts uncompressed MusicXML only."
+    ],
+    "ja": [
+      "圧縮MXLの読込",
+      "圧縮ファイルを直接読み込む経路はありません。"
+    ],
+    "es": [
+      "Lectura de MXL comprimido",
+      "El importador solo acepta MusicXML sin comprimir."
+    ],
+    "zh": [
+      "压缩 MXL 读取",
+      "导入接口仅接受未压缩的 MusicXML。"
+    ]
+  },
+  "xml-export": {
+    "area": "notation",
+    "level": "unavailable",
+    "target": "../SCOPE.json",
+    "en": [
+      "MusicXML export",
+      "There is no general score export or full round trip."
+    ],
+    "ja": [
+      "MusicXML書出",
+      "スコア全体のMusicXML書出と往復変換には未対応です。"
+    ],
+    "es": [
+      "Exportación MusicXML",
+      "No hay exportación general ni conversión completa de ida y vuelta."
+    ],
+    "zh": [
+      "MusicXML 导出",
+      "不支持完整乐谱导出或往返转换。"
     ]
   },
   "layout": {
@@ -235,20 +361,41 @@
     "level": "stable",
     "target": "../../examples/sdk/notation-melody/stable.md#melody{lang}",
     "en": [
-      "Melody notation",
-      "One voice in 4/4 on an eighth-note grid. Create, replace and reopen with ties and rests. TypeScript and Python, Windows x64, 159 cases. Optional features remain scoped."
+      "Single-voice notation",
+      "TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases."
     ],
     "ja": [
-      "旋律の記譜",
-      "4/4拍子・8分音符単位の単旋律を作成・差し替え・再読込。タイと休符を含む159例をWindows x64のTypeScriptとPythonで確認。和音や複声部などのオプションは限定範囲。"
+      "単旋律の記譜",
+      "TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。"
     ],
     "es": [
-      "Notación de melodías",
-      "Una voz en 4/4 con rejilla de corcheas. Crear, sustituir y reabrir con ligaduras y silencios. TypeScript y Python, Windows x64, 159 casos. Opciones con alcance limitado."
+      "Notación de una voz",
+      "TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64."
     ],
     "zh": [
-      "旋律记谱",
-      "4/4 拍、八分音符网格的单声部旋律。可创建、替换和重新打开，含延音线与休止符。Windows x64 上的 TypeScript 和 Python 已验证 159 例。附加选项仍为有限支持。"
+      "单声部记谱",
+      "TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。"
+    ]
+  },
+  "notation-options": {
+    "area": "notation",
+    "level": "scoped",
+    "target": "../typescript/FEATURES.tsv",
+    "en": [
+      "Extended notation",
+      "Chords, extra voices, optional meters, dotted notes and tuplets are implemented extensions with narrower guarantees."
+    ],
+    "ja": [
+      "和音・複声部などの記譜",
+      "和音、複声部、拍子指定、付点音符、連符は実装済みの拡張です。単旋律と同じ互換保証はありません。"
+    ],
+    "es": [
+      "Notación ampliada",
+      "Acordes, voces adicionales, compases opcionales, puntillos y grupos irregulares tienen soporte limitado."
+    ],
+    "zh": [
+      "扩展记谱",
+      "和弦、多声部、可选拍号、附点和连音为已实现扩展，兼容保证有限。"
     ]
   },
   "meter": {
@@ -383,19 +530,40 @@
     "target": "notation{lang}.md#playhead",
     "en": [
       "Score playback tracking",
-      "Map repeated passages to sounding notes in one voice. No DAW display test."
+      "Map repeated passages to sounding notes in one voice."
     ],
     "ja": [
       "演奏順と音符の追跡",
-      "反復を含む演奏位置を1声部の音符に対応付けます。DAWでの表示は未検証です。"
+      "反復を含む演奏位置を1声部の音符に対応付けます。"
     ],
     "es": [
       "Seguimiento de la reproducción",
-      "Relaciona repeticiones con notas de una voz. Sin prueba visual en DAW."
+      "Relaciona repeticiones con notas de una voz."
     ],
     "zh": [
       "演奏顺序与音符跟踪",
-      "将反复段落的播放位置映射到单声部音符，未验证 DAW 显示。"
+      "将反复段落的播放位置映射到单声部音符。"
+    ]
+  },
+  "playback-verification": {
+    "area": "notation",
+    "level": "unverified",
+    "target": "notation{lang}.md#playhead",
+    "en": [
+      "DAW playhead display",
+      "No DAW display test for the reference note mapping."
+    ],
+    "ja": [
+      "DAWでの音符追跡表示",
+      "音符との対応付けを実際のDAW画面で確認した記録はありません。"
+    ],
+    "es": [
+      "Seguimiento visual en DAW",
+      "No se verificó el seguimiento de notas en la pantalla de una DAW."
+    ],
+    "zh": [
+      "DAW 播放定位显示",
+      "尚无在实际 DAW 中显示对应音符的验证记录。"
     ]
   },
   "recognition": {
@@ -404,19 +572,40 @@
     "target": "notation{lang}.md#recognition",
     "en": [
       "Score recognition",
-      "PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "PDF and PNG fixtures produce candidate scores. Unread items are held for review. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
     ],
     "ja": [
       "楽譜認識",
-      "PDF・PNGからスコア候補を生成。実機スキャンやDAW連携は未検証です。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "PDF・PNGからスコア候補を作成し、認識できない箇所を保留します。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
     ],
     "es": [
       "Reconocimiento de partituras",
-      "Candidatos a partir de PDF y PNG. Sin verificar escáner ni DAW. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "Los PDF y PNG producen propuestas y dejan pendientes los elementos ilegibles. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
     ],
     "zh": [
       "乐谱识别",
-      "从 PDF、PNG 生成候选乐曲，未验证扫描仪及 DAW。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "从 PDF 和 PNG 生成乐谱候选，保留未识别项供审核。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+    ]
+  },
+  "recognition-verification": {
+    "area": "notation",
+    "level": "unverified",
+    "target": "notation{lang}.md#recognition",
+    "en": [
+      "Scanner and DAW integration",
+      "Tests used supplied files and simulated scans. Physical scanners and DAW integration remain unverified."
+    ],
+    "ja": [
+      "実機スキャン・DAW連携",
+      "付属ファイルと模擬スキャンで確認。実機スキャナーとDAWの接続は未検証です。"
+    ],
+    "es": [
+      "Escáner y conexión a DAW",
+      "Se usaron archivos y escaneos simulados. Faltan pruebas con escáner real y DAW."
+    ],
+    "zh": [
+      "扫描仪与 DAW 接入",
+      "使用随附文件和模拟扫描测试，尚未验证实际扫描仪及 DAW 接入。"
     ]
   },
   "validation": {
@@ -424,20 +613,41 @@
     "level": "stable",
     "target": "../../examples/sdk/generation-validation/README.md#validation{lang}",
     "en": [
-      "Generation candidate validation",
-      "Python and TypeScript guarantee the order, severity and evidence references of seven local diagnostics for inspected candidates. Adoption remains with the host."
+      "Generation candidate diagnostics",
+      "Python and TypeScript preserve the order, severity and evidence references of seven diagnostics on inspected candidates."
     ],
     "ja": [
-      "生成候補の検証",
-      "Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を保証します。採用の判断はホストが行います。"
+      "生成候補の診断",
+      "Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を保証します。"
     ],
     "es": [
-      "Validación de propuestas generadas",
-      "Python y TypeScript garantizan el orden, la gravedad y las referencias de siete diagnósticos de propuestas inspeccionadas. El anfitrión decide si las aplica."
+      "Diagnósticos de candidatos",
+      "Python y TypeScript conservan el orden, la gravedad y las referencias de siete diagnósticos de candidatos inspeccionados."
     ],
     "zh": [
-      "生成候选验证",
-      "Python 和 TypeScript 保证已检查候选的七类诊断的顺序、严重程度和证据引用。是否采纳由宿主决定。"
+      "生成候选诊断",
+      "Python 和 TypeScript 保证已检查候选的七类诊断顺序、严重程度和证据引用。"
+    ]
+  },
+  "adoption": {
+    "area": "arrangement",
+    "level": "host",
+    "target": "../../examples/sdk/generation-validation/README.md#validation{lang}",
+    "en": [
+      "Candidate adoption",
+      "The host decides whether to apply a candidate after reviewing diagnostics."
+    ],
+    "ja": [
+      "生成候補の採用判断",
+      "診断結果を基に候補を採用するかはホストが決めます。"
+    ],
+    "es": [
+      "Aceptación de candidatos",
+      "El anfitrión decide si aplica la propuesta tras revisar los diagnósticos."
+    ],
+    "zh": [
+      "候选采纳",
+      "宿主根据诊断结果决定是否采纳候选。"
     ]
   },
   "arrangement": {
@@ -446,19 +656,40 @@
     "target": "score{lang}.md#arrangement",
     "en": [
       "Arrangement generation",
-      "Compare and undo candidates in a reference host. External AI and DAW use unverified."
+      "Reference hosts compare candidates and support batch apply and undo."
     ],
     "ja": [
       "編曲生成",
-      "参照ホストで候補の比較と取り消しを検証。外部AIや実DAWとの接続は未検証です。"
+      "参照ホストで編曲候補の比較、一括適用、Undoを確認しました。"
     ],
     "es": [
       "Generación de arreglos",
-      "Comparación y deshacer en anfitrión de referencia. Sin verificar IA externa ni DAW."
+      "Los anfitriones comparan propuestas y permiten aplicar en lote y deshacer."
     ],
     "zh": [
       "编曲生成",
-      "已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。"
+      "参考宿主已验证编曲候选比较、批量应用和撤销。"
+    ]
+  },
+  "arrangement-verification": {
+    "area": "arrangement",
+    "level": "unverified",
+    "target": "score{lang}.md#arrangement",
+    "en": [
+      "Live AI and DAW connection",
+      "Local tests do not establish live provider or DAW behavior."
+    ],
+    "ja": [
+      "外部AI・実DAWへの編曲接続",
+      "外部AIへの実接続と実際のDAW内での動作は未検証です。"
+    ],
+    "es": [
+      "Conexión a IA externa y DAW",
+      "Faltan pruebas con un proveedor real y una DAW."
+    ],
+    "zh": [
+      "外部 AI 与 DAW 编曲接入",
+      "未验证外部 AI 实际连接及 DAW 内运行。"
     ]
   },
   "groove": {
@@ -467,19 +698,40 @@
     "target": "../../examples/sdk/scoped-generation/README.md#groove",
     "en": [
       "Rhythm accompaniment",
-      "The reference receiver checks drum timing and supports undo. No DAW or listening test."
+      "Both reference hosts checked drum timing and undo, including a 6/8 bar."
     ],
     "ja": [
       "リズム伴奏生成",
-      "参照ホストで拍子に応じたドラムの発音位置とUndoを確認。実DAW・聴感は未検証です。"
+      "両参照ホストで6/8拍子の小節を含むドラムの発音位置とUndoを確認。"
     ],
     "es": [
       "Acompañamiento rítmico",
-      "El receptor comprueba ataques de batería y permite deshacer. Sin DAW ni prueba auditiva."
+      "Ambos anfitriones verificaron ataques y deshacer con un compás de 6/8."
     ],
     "zh": [
       "节奏伴奏生成",
-      "参考宿主已验证鼓点位置和撤销，未做 DAW 或听感测试。"
+      "两个参考宿主已验证含 6/8 拍小节的鼓点位置与撤销。"
+    ]
+  },
+  "groove-verification": {
+    "area": "arrangement",
+    "level": "unverified",
+    "target": "../../examples/sdk/scoped-generation/README.md#groove",
+    "en": [
+      "Accompaniment in a DAW",
+      "No DAW playback or listening evaluation for the generated groove."
+    ],
+    "ja": [
+      "伴奏のDAW再生・聴感評価",
+      "生成した伴奏の実DAWでの再生や聴感は未評価です。"
+    ],
+    "es": [
+      "Escucha del acompañamiento en DAW",
+      "Sin pruebas de reproducción en DAW ni de escucha."
+    ],
+    "zh": [
+      "伴奏的 DAW 回放与听感",
+      "生成的伴奏尚未进行 DAW 回放和听感评估。"
     ]
   },
   "keys": {
@@ -487,20 +739,41 @@
     "level": "stable",
     "target": "effects{lang}.md#keys",
     "en": [
-      "Keys instruments",
-      "Windows (x64) C ABI 1, block rendering and KeysState 1 restore. Real-time deadlines excluded."
+      "Keys · block synthesis",
+      "Keys 0.27.0 on Windows x64 covers C ABI 1, block rendering and KeysState 1 restore."
     ],
     "ja": [
-      "Keys鍵盤音源",
-      "Windows (x64)のC ABI 1、ブロック描画、KeysState 1復元。実時間の処理期限は保証外です。"
+      "Keys・ブロック音声合成",
+      "Keys 0.27.0のWindows x64でC ABI 1、ブロック描画、KeysState 1復元を保証します。"
     ],
     "es": [
-      "Instrumentos Keys",
-      "Windows (x64), C ABI 1, bloques y restauración KeysState 1. Se excluyen los plazos en tiempo real."
+      "Keys · síntesis por bloques",
+      "Keys 0.27.0 en Windows x64 cubre ABI C 1, renderizado por bloques y restauración de KeysState 1."
     ],
     "zh": [
-      "Keys 键盘音源",
-      "Windows (x64) 的 C ABI 1、分块渲染和 KeysState 1 恢复。不保证实时期限。"
+      "Keys · 分块合成",
+      "Keys 0.27.0 在 Windows x64 保证 C ABI 1、分块渲染和 KeysState 1 恢复。"
+    ]
+  },
+  "keys-deadline": {
+    "area": "sound",
+    "level": "unguaranteed",
+    "target": "effects{lang}.md#keys",
+    "en": [
+      "Keys · real-time deadlines",
+      "Silent WASAPI trials saw two empty queues. A separate MMCSS Audio run saw none in 7,182 refills. Results depend on the host."
+    ],
+    "ja": [
+      "Keys・実時間の処理期限",
+      "無音WASAPI試験で残量ゼロを2回観測。別のMMCSS Audio試験では7,182回の補充で0回でした。ホスト条件で変わります。"
+    ],
+    "es": [
+      "Keys · plazos en tiempo real",
+      "WASAPI en silencio registró dos colas vacías. En otra prueba MMCSS Audio hubo cero en 7182 recargas. Depende del anfitrión."
+    ],
+    "zh": [
+      "Keys · 实时处理时限",
+      "静音 WASAPI 测试中观察到两次队列空置，另一组 MMCSS Audio 测试在 7182 次补充中为零，结果取决于宿主。"
     ]
   },
   "sine": {
@@ -529,20 +802,62 @@
     "level": "stable",
     "target": "../../examples/sdk/serial-dsp/stable.md#serial{lang}",
     "en": [
-      "Serial DSP rendering",
-      "TypeScript and Python · Portable DSP 1.0.0 from reset, mono/stereo offline. Windows x64, SDK 1.1.27 and development builds, 50 cases each. Native ABI and real-time hosts excluded."
+      "Offline serial DSP",
+      "TypeScript and Python process Portable DSP 1.0.0 mono or stereo from reset. 50 cases each on SDK 1.1.27 and development builds, Windows x64."
     ],
     "ja": [
-      "DSPの直列処理",
-      "TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオでオフライン処理。Windows x64でSDK 1.1.27と開発版を各50例で確認。ネイティブABIと実時間ホストは対象外。"
+      "オフライン直列DSP",
+      "TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオ処理。Windows x64でSDK 1.1.27と開発版を各50例確認。"
     ],
     "es": [
-      "DSP en serie",
-      "TypeScript y Python · Portable DSP 1.0.0 desde cero, mono o estéreo sin conexión. Windows x64, 50 casos por versión en SDK 1.1.27 y desarrollo. Se excluyen la ABI nativa y el tiempo real."
+      "DSP en serie sin conexión",
+      "TypeScript y Python, Portable DSP 1.0.0 mono o estéreo desde el estado inicial. 50 casos por versión en SDK 1.1.27 y desarrollo, Windows x64."
     ],
     "zh": [
-      "串联 DSP 渲染",
-      "TypeScript 和 Python 从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声。在 Windows x64 上验证 SDK 1.1.27 和开发版，各 50 例。不含原生 ABI 和实时宿主。"
+      "离线串联 DSP",
+      "TypeScript 和 Python 从初始状态处理 Portable DSP 1.0.0 单声道或立体声。Windows x64 上 SDK 1.1.27 与开发版各验证 50 例。"
+    ]
+  },
+  "native-dsp": {
+    "area": "sound",
+    "level": "preview",
+    "target": "../portable-dsp/FEATURES.tsv",
+    "en": [
+      "Portable DSP · C ABI",
+      "Optional C ABI 1 build. Query individual effect capabilities in the installed library."
+    ],
+    "ja": [
+      "Portable DSP・ネイティブC ABI",
+      "C ABI 1は別途ビルドし、導入したライブラリでエフェクトごとの対応を照会します。"
+    ],
+    "es": [
+      "Portable DSP · ABI de C",
+      "Compilación opcional de ABI C 1. Consulta cada efecto en la biblioteca instalada."
+    ],
+    "zh": [
+      "Portable DSP · 原生 C ABI",
+      "需单独构建 C ABI 1，并在已安装库中逐项查询效果支持情况。"
+    ]
+  },
+  "dsp-realtime": {
+    "area": "sound",
+    "level": "unguaranteed",
+    "target": "../../examples/sdk/effects-host/FEATURES.tsv",
+    "en": [
+      "DSP · real-time playback",
+      "Windows WASAPI reference runs observed an empty output queue. Measure the target device and buffer size."
+    ],
+    "ja": [
+      "DSP・実時間再生の処理期限",
+      "WindowsのWASAPI参照試験で出力キューが空になる事象を観測。利用する機器とバッファ長での確認が必要です。"
+    ],
+    "es": [
+      "DSP · reproducción en tiempo real",
+      "Se observó una cola vacía en WASAPI para Windows. Mide el equipo y el búfer de destino."
+    ],
+    "zh": [
+      "DSP · 实时播放时限",
+      "Windows WASAPI 参考测试出现输出队列空置，需在目标设备和缓冲长度下验证。"
     ]
   },
   "dsp": {
@@ -697,20 +1012,41 @@
     "level": "experimental",
     "target": "pitch{lang}.md#audio-editing",
     "en": [
-      "Audio editing",
-      "Prototype for range selection and boundary checks. Warp rendering is planned."
+      "Audio range editing",
+      "Python prototype checks analysis windows and boundaries. 156 WAVs matched over 52 ranges."
     ],
     "ja": [
-      "音声編集",
-      "区間選択や境界の確認は試作段階。ワープ処理は計画段階です。"
+      "音声区間の編集",
+      "Python試作で解析区間と境界を確認。52区間でWAV 156件が一致しました。"
     ],
     "es": [
-      "Edición de audio",
-      "Prototipo de selección y revisión de límites. Renderizado con deformación previsto."
+      "Edición de intervalos de audio",
+      "Prototipo Python para ventanas y límites. Coincidieron 156 WAV en 52 intervalos."
     ],
     "zh": [
-      "音频编辑",
-      "选区与边界检查处于原型阶段，时间变形渲染尚在规划中。"
+      "音频区间编辑",
+      "Python 原型检查分析窗口和边界，52 个区间的 156 个 WAV 一致。"
+    ]
+  },
+  "warp-render": {
+    "area": "pitch",
+    "level": "planned",
+    "target": "pitch{lang}.md#audio-editing",
+    "en": [
+      "Audio warp rendering",
+      "Time-warp rendering is planned. Window selection does not change the duration of a recording."
+    ],
+    "ja": [
+      "音声のワープ処理",
+      "時間伸縮を伴う音声生成は計画段階です。解析区間の選択だけでは録音の長さは変わりません。"
+    ],
+    "es": [
+      "Renderizado de deformación temporal",
+      "Se prevé modificar la duración del audio. Elegir la ventana de análisis conserva la duración."
+    ],
+    "zh": [
+      "音频时间变形渲染",
+      "时间变形渲染仍在规划，选择分析区间不会改变录音长度。"
     ]
   },
   "curve": {
@@ -718,20 +1054,20 @@
     "level": "experimental",
     "target": "pitch{lang}.md#audio-editing",
     "en": [
-      "Pitch curve editing",
-      "Python and Node agree on 12 WAV excerpts. Fractional endpoints need a rounding choice."
+      "Pitch curve trim and extension",
+      "Python and Node matched 12 excerpt WAVs with explicit endpoint rounding and 48 mono extension WAVs."
     ],
     "ja": [
-      "音程カーブの編集",
-      "PythonとNodeで切り出したWAVが12件一致。端点が小数の場合は丸め方の指定が必要です。"
+      "音程カーブの切り出し・延長",
+      "Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。"
     ],
     "es": [
-      "Edición de curvas de tono",
-      "Python y Node coinciden en 12 extractos WAV. Los extremos fraccionarios requieren redondeo explícito."
+      "Recorte y extensión de curvas de tono",
+      "Python y Node coincidieron en 12 recortes WAV con redondeo explícito y 48 extensiones monofónicas."
     ],
     "zh": [
-      "音高曲线编辑",
-      "Python 与 Node 的 12 个 WAV 片段一致，非整数端点需指定取整方式。"
+      "音高曲线裁剪与延长",
+      "Python 与 Node 在 12 个指定端点取整的裁剪和 48 个单音延长样本中得到一致的 WAV。"
     ]
   },
   "audition": {
@@ -740,19 +1076,40 @@
     "target": "pitch{lang}.md#audition",
     "en": [
       "Pitch audition",
-      "Muted browser playback and mock responses only. No listener ratings."
+      "Muted browser playback and simulated responses tested."
     ],
     "ja": [
       "音程の聴き比べ",
-      "ブラウザーの消音再生と模擬回答のみ確認。聴取者の評価はありません。"
+      "ブラウザーの消音再生と模擬回答を確認しました。"
     ],
     "es": [
       "Escucha comparativa de tono",
-      "Solo reproducción silenciada y respuestas simuladas. Sin valoración auditiva."
+      "Se probaron reproducción silenciada y respuestas simuladas."
     ],
     "zh": [
       "音高对比试听",
-      "仅验证浏览器静音播放和模拟回答，无听众评分。"
+      "已验证浏览器静音播放和模拟回答。"
+    ]
+  },
+  "audition-verification": {
+    "area": "pitch",
+    "level": "unverified",
+    "target": "pitch{lang}.md#audition",
+    "en": [
+      "Pitch listening assessment",
+      "No human listener ratings are recorded."
+    ],
+    "ja": [
+      "音程編集の聴感評価",
+      "聴取者による音質評価の記録はありません。"
+    ],
+    "es": [
+      "Evaluación auditiva de tono",
+      "No constan evaluaciones de oyentes."
+    ],
+    "zh": [
+      "音高编辑听感评估",
+      "暂无听众音质评价记录。"
     ]
   },
   "singing": {
@@ -803,19 +1160,40 @@
     "target": "singing{lang}.md#singing",
     "en": [
       "External singing engines",
-      "Offline reference workflow. CPython is required for synthesis. No real-time verification."
+      "Offline reference setup. Synthesis requires CPython."
     ],
     "ja": [
       "外部歌声エンジン連携",
-      "オフラインの参照構成です。合成にはCPythonが必要で、実時間動作は未検証です。"
+      "オフラインの参照構成です。合成にはCPythonが必要です。"
     ],
     "es": [
       "Motores de canto externos",
-      "Flujo de referencia sin conexión. Requiere CPython para sintetizar. Sin pruebas en tiempo real."
+      "Flujo de referencia sin conexión. La síntesis requiere CPython."
     ],
     "zh": [
       "外部歌声引擎",
-      "离线参考流程，合成需要 CPython，未验证实时运行。"
+      "离线参考流程，合成需要 CPython。"
+    ]
+  },
+  "singing-host-verification": {
+    "area": "voice",
+    "level": "unverified",
+    "target": "singing{lang}.md#singing",
+    "en": [
+      "Live vocal synthesis",
+      "The offline host has no verified DAW or real-time performance result."
+    ],
+    "ja": [
+      "歌声合成の実時間動作",
+      "オフライン参照ホストの実DAW接続と実時間動作は未検証です。"
+    ],
+    "es": [
+      "Síntesis vocal en tiempo real",
+      "Sin pruebas del anfitrión en DAW o en tiempo real."
+    ],
+    "zh": [
+      "实时歌声合成",
+      "离线参考宿主未验证实际 DAW 接入和实时运行。"
     ]
   },
   "hybrid": {
@@ -949,20 +1327,20 @@
     "level": "example",
     "target": "analysis{lang}.md#separation-blocks",
     "en": [
-      "Block-based separation host",
-      "Python offline host for mono and stereo at 8 kHz. No real-time guarantee."
+      "Block separation and session recall",
+      "Python host tested 8 kHz blocks and 48 kHz mono/stereo relocation and reopening with exact WAV resave for both methods. One source pair per folder."
     ],
     "ja": [
-      "分離処理のホスト連携",
-      "Pythonのオフライン参照ホストで8 kHzのモノ・ステレオを確認。実時間保証はありません。"
+      "分割処理と分離結果の再読込",
+      "Python参照ホストで8 kHzの分割処理を確認。48 kHzのモノ・ステレオで両方式の結果を移動・再読込し、再保存したWAVが一致。 元録音を含む1組に限定。"
     ],
     "es": [
-      "Anfitrión de separación por bloques",
-      "Anfitrión Python sin conexión, mono y estéreo a 8 kHz. Sin garantía de tiempo real."
+      "Separación por bloques y reapertura",
+      "Anfitrión Python con bloques a 8 kHz. A 48 kHz, ambos métodos conservaron el WAV al mover, reabrir y guardar en mono y estéreo. Un par por carpeta."
     ],
     "zh": [
-      "分块分离宿主",
-      "Python 离线参考宿主已验证 8 kHz 单声道与立体声，无实时保证。"
+      "分块分离与会话恢复",
+      "Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。"
     ]
   },
   "onsets": {
@@ -1012,20 +1390,20 @@
     "level": "stable",
     "target": "../typescript/FEATURES.tsv",
     "en": [
-      "Tools · TypeScript / JavaScript",
-      "TypeScript/JS · Highest shared revision, eligible operations in tool order or null. Host execution remains separate. [API](../typescript/README.md#tools-negotiation)"
+      "Tools negotiation · TypeScript / JS",
+      "Highest common revision, eligible operations in tool order or null. [API](../typescript/README.md#tools-negotiation)"
     ],
     "ja": [
-      "Tools · TypeScript / JavaScript",
-      "TypeScript・JavaScriptで共通の最高版、対象・必須機能による操作の絞り込み、返却順と不成立時のnullを保証。ホストでの実行は別契約です。 [API](../typescript/README.md#tools-negotiation)"
+      "Tools機能交渉（TypeScript・JS）",
+      "共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを保証。 [API](../typescript/README.md#tools-negotiation)"
     ],
     "es": [
-      "Tools · TypeScript / JavaScript",
-      "TypeScript/JS · Revisión común más alta, operaciones aptas en orden o null. La ejecución en el anfitrión es independiente. [API](../typescript/README.md#tools-negotiation)"
+      "Negociación Tools · TypeScript / JS",
+      "Mayor revisión común, operaciones compatibles en orden o null. [API](../typescript/README.md#tools-negotiation)"
     ],
     "zh": [
-      "Tools · TypeScript / JavaScript",
-      "TypeScript/JS 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。宿主执行另行约定。 [API](../typescript/README.md#tools-negotiation)"
+      "Tools 协商（TypeScript / JS）",
+      "保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation)"
     ]
   },
   "python-tools": {
@@ -1034,19 +1412,61 @@
     "target": "../python/src/ostf_sdk/FEATURES.tsv",
     "en": [
       "Tools negotiation · Python",
-      "Highest shared revision, eligible operations in tool order or None. No execution or authorization. [API](../python/README.md#tools-negotiation)"
+      "Highest common revision, eligible operations in tool order or None. [API](../python/README.md#tools-negotiation)"
     ],
     "ja": [
       "Tools機能交渉（Python）",
-      "共通の最高版、対象と必須機能による操作の絞り込み、返却順、不成立時のNoneを保証。実行や編集の承認は対象外です。 [API](../python/README.md#tools-negotiation)"
+      "共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを保証。 [API](../python/README.md#tools-negotiation)"
     ],
     "es": [
-      "Negociación de Tools · Python",
-      "Revisión común más alta, operaciones aptas en orden o None. No implica autorización ni ejecución. [API](../python/README.md#tools-negotiation)"
+      "Negociación Tools · Python",
+      "Mayor revisión común, operaciones compatibles en orden o None. [API](../python/README.md#tools-negotiation)"
     ],
     "zh": [
       "Tools 协商（Python）",
-      "保证最高共同版本、按目标和必需能力筛选、返回顺序及协商失败时的 None。不包含授权和执行。 [API](../python/README.md#tools-negotiation)"
+      "保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation)"
+    ]
+  },
+  "tools-runtime": {
+    "area": "tools",
+    "level": "experimental",
+    "target": "hosts{lang}.md#tools-status",
+    "en": [
+      "Tools discovery and execution",
+      "Discovery, proposal transport, host execution and undo are experimental in reference hosts."
+    ],
+    "ja": [
+      "Toolsの発見・実行",
+      "参照ホストでの発見、提案の転送、実行とUndoは実験段階です。"
+    ],
+    "es": [
+      "Detección y ejecución de Tools",
+      "Detección, transferencia de propuestas, ejecución y deshacer en anfitriones de referencia siguen en fase experimental."
+    ],
+    "zh": [
+      "Tools 发现与执行",
+      "参考宿主的发现、提案传输、执行及撤销仍处于实验阶段。"
+    ]
+  },
+  "tools-approval": {
+    "area": "tools",
+    "level": "host",
+    "target": "../../examples/sdk/tools-editing/README.md",
+    "en": [
+      "Tool edit approval",
+      "The host reviews and authorizes edits after negotiation."
+    ],
+    "ja": [
+      "Toolsの編集承認",
+      "機能交渉後の編集内容の確認と実行許可はホストが担当します。"
+    ],
+    "es": [
+      "Autorización de cambios de Tools",
+      "El anfitrión revisa y autoriza los cambios tras la negociación."
+    ],
+    "zh": [
+      "Tools 编辑审批",
+      "协商后由宿主审核并授权编辑。"
     ]
   },
   "hosts": {
@@ -1097,19 +1517,40 @@
     "target": "compatibility{lang}.md#hosts",
     "en": [
       "AUv3 host",
-      "macOS reference host with CLAP. AUv2 has no recorded verification."
+      "The macOS reference host tested AUv3 alongside CLAP."
     ],
     "ja": [
       "AUv3ホスト",
-      "macOSの参照ホストでCLAPとの併用を確認。AUv2の検証記録はありません。"
+      "macOSの参照ホストでCLAPとの併用を確認しました。"
     ],
     "es": [
       "Anfitrión AUv3",
-      "Anfitrión de referencia en macOS junto con CLAP. Sin pruebas registradas de AUv2."
+      "El anfitrión de macOS probó AUv3 junto con CLAP."
     ],
     "zh": [
       "AUv3 宿主",
-      "macOS 参考宿主已验证与 CLAP 共用，AUv2 暂无验证记录。"
+      "macOS 参考宿主已验证 AUv3 与 CLAP 共用。"
+    ]
+  },
+  "auv2": {
+    "area": "tools",
+    "level": "unverified",
+    "target": "compatibility{lang}.md#hosts",
+    "en": [
+      "AUv2 host",
+      "No recorded AUv2 loading or state recall test. AUv3 results cover only AUv3."
+    ],
+    "ja": [
+      "AUv2ホスト",
+      "AUv2のロードや状態復元の検証記録はありません。AUv3の結果は適用できません。"
+    ],
+    "es": [
+      "Anfitrión AUv2",
+      "No constan pruebas de carga o restauración de AUv2. Los resultados de AUv3 solo cubren AUv3."
+    ],
+    "zh": [
+      "AUv2 宿主",
+      "尚无 AUv2 加载或恢复记录，AUv3 的结果不适用于 AUv2。"
     ]
   },
   "aax": {

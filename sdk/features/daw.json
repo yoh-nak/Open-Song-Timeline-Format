@@ -172,22 +172,22 @@
     "evidence": "musicxml",
     "en": [
       "Tempo and meter maps",
-      "Import initial MusicXML tempo. The SMF example carries tempo and meter changes.",
+      "MusicXML 4.0 initial tempo import is stable. SMF tempo and meter changes use an example.",
       "Tempo curves, clock sync and metronome"
     ],
     "ja": [
       "テンポ・拍子マップ",
-      "MusicXMLの冒頭テンポを取込。SMF例ではテンポ・拍子変更を交換。",
+      "MusicXML 4.0の冒頭テンポ取込は安定保証。SMFのテンポ・拍子変更は参照例で交換。",
       "テンポ曲線、同期、メトロノーム"
     ],
     "es": [
       "Mapas de tempo y compás",
-      "Importa tempo inicial de MusicXML. El ejemplo SMF intercambia cambios de tempo y compás.",
+      "Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo.",
       "Curvas, sincronización y metrónomo"
     ],
     "zh": [
       "速度与拍号图",
-      "导入 MusicXML 初始速度，SMF 示例可交换变速和拍号变化。",
+      "MusicXML 4.0 初始速度导入有稳定保证，SMF 速度和拍号变化通过示例交换。",
       "速度曲线、同步与节拍器"
     ]
   },
@@ -244,22 +244,22 @@
     "evidence": "audio-editing",
     "en": [
       "Time stretching and warp",
-      "Analysis windows are available. No general warp renderer verified.",
+      "Window analysis is experimental. Warp rendering is planned.",
       "Warp markers and time-stretch engine"
     ],
     "ja": [
       "録音のタイムストレッチ・ワープ",
-      "解析区間は確認可能。録音全体のワープ処理は未確認。",
+      "解析区間の確認は試作段階。音声のワープ処理は計画段階です。",
       "ワープマーカー、伸縮エンジン"
     ],
     "es": [
       "Estiramiento y ajuste temporal",
-      "Hay ventanas de análisis. No se verificó un motor de ajuste general.",
+      "El análisis de ventanas es experimental. El ajuste temporal está previsto.",
       "Marcadores y motor de estiramiento"
     ],
     "zh": [
       "音频时间伸缩与变形",
-      "支持分析窗口，未确认通用变速渲染器。",
+      "区间分析处于实验阶段，时间变形渲染仍在规划。",
       "变形标记与时间伸缩引擎"
     ]
   },
@@ -412,22 +412,22 @@
     "evidence": "serial",
     "en": [
       "Serial insert effects",
-      "Render supported DSP chains from matched PCM input.",
+      "Stable for offline Portable DSP 1.0.0 mono and stereo chains from reset.",
       "Choose the chain and supply buffers"
     ],
     "ja": [
       "直列インサート処理",
-      "レート・チャンネル数の合うPCMに対応エフェクトを直列適用。",
+      "Portable DSP 1.0.0の初期状態からのモノ・ステレオ直列処理をオフラインで保証。",
       "処理順の指定とバッファ供給"
     ],
     "es": [
       "Efectos de inserción en serie",
-      "Procesa PCM compatible con una cadena de efectos admitidos.",
+      "Garantía para cadenas mono y estéreo sin conexión desde el estado inicial de Portable DSP 1.0.0.",
       "Elegir la cadena y aportar búferes"
     ],
     "zh": [
       "串联插入效果",
-      "对采样率和通道数匹配的 PCM 应用支持的效果链。",
+      "保证从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声效果链。",
       "指定处理顺序并提供缓冲区"
     ]
   },

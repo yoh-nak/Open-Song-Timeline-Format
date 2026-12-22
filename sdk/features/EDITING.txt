@@ -20,6 +20,15 @@ Update level, evidence target and all four scopes in maturity.json by feature ID
 Keep one row per feature across operations, tests and versions. Use area for grouping. Regenerate maturity*.md. Only edit the compatibility
 tables in compatibility*.md directly. Do not append test logs.
 
+安定保証の行には互換性を約束した範囲だけを書く。周辺機能の判定が異なる場合は
+隣のIDに分ける。planned は明記された計画、unverified は証拠不足、unguaranteed は
+保証のない特性、host はホストの責任、excluded は明示された対象外に限る。
+未検証や保証なしを未実装と推定しない。根拠を更新し、同じIDで判定を見直す。
+
+Keep each stable row within its compatibility contract. Use adjacent IDs for distinct scopes.
+Separate documented plans, missing evidence, absent guarantees, host duties and explicit
+exclusions. Missing verification alone does not establish missing implementation.
+
 DAWの対応範囲は daw.json の既存IDで更新する。coverage は作業の提供範囲を表し、
 成熟度とは独立して判定する。evidence には maturity.json のIDか根拠資料への相対リンクを指定する。
 各言語の配列は機能名、SDKの範囲、ホストの役割の順。件数は自動集計する。
