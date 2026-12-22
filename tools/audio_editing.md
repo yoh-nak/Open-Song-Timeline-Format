@@ -130,3 +130,52 @@ Windows x64 · Python 3.12.14 · Node 24.22.3 · VocalSet · mono PCM16 · 44100
 - EN　The example reuses 11 windows and measures one. Node rejected the old curve and matched the baseline WAV with the new curve. A 16 kHz synthetic test preserved unvoiced and undetected samples. No listening, DAW or distribution change.
 - ES　El ejemplo reutiliza 11 ventanas y mide una. Node rechazó la curva anterior y reprodujo el WAV de referencia con la nueva. Una prueba sintética a 16 kHz conservó los tramos sordos y sin detección. Sin escucha, DAW ni cambios en la distribución.
 - ZH　示例复用 11 窗并测量 1 窗。Node 拒绝旧曲线，新曲线结果与基准 WAV 一致。16 kHz 合成音的清音和未检出段保持不变。未试听或验证实际 DAW，发行包不变。
+
+<a id="trim-curve"></a>
+## Trim a pitch curve · ピッチカーブの切り出し · Recortar la curva · 裁剪音高曲线
+
+[Python CLI](pitch_trim_curve.py) · [Test](test_pitch_trim_curve.py) · [Input session](../sdk/portable-dsp/README.md#pitch-session-v1) · [Vocal fixtures](pitch_edge_study.md#offsets)
+
+```sh
+python -B tools/test_pitch_trim_curve.py takes offsets --node node
+```
+
+```python
+# From the repository root, with the four VocalSet takes in takes/.
+import json, subprocess, sys
+from pathlib import Path
+
+wav = "takes/f2_long_straight_a.wav"
+host = [sys.executable, "-B", "sdk/portable-dsp/examples/c-api/pitch_session.py"]
+def run(cmd):
+    return json.loads(subprocess.check_output(cmd))
+
+prior = run(host + ["analyze", wav, "original.json", json.dumps([[264600, 272328, "mono"]])])
+curve = dict(format="pitch-curve-v1", analysisSha256=prior["analysisSha256"],
+             points=[[264600, -100], [268464, 100], [272328, 0]])
+with Path("original.curve.json").open("x", encoding="utf8") as f:
+    json.dump(curve, f)
+receipt = run(host + ["render", wav, "original.json", "original.curve.json", "original-edit.wav"])
+cmd = [sys.executable, "-B", "tools/pitch_trim_curve.py", wav, "original.json",
+       "original.curve.json", receipt["curveSha256"], "264600", "272108", "--round-cents"]
+preview = run(cmd)
+assert preview["points"] == [[264600, -100], [268464, 100], [272108, 6]]
+assert preview["endpointErrorCents"] == ["0", "148/483"]
+saved = run(cmd + ["--save", "shorter"])
+assert saved == preview
+run(host + ["render", wav, "shorter/analysis.json", "shorter/curve.json", "shorter.wav"])
+```
+
+| Source frame | Original cents | Trimmed cents |
+|---:|---:|---:|
+| 264600 | −100 | −100 |
+| 268464 | +100 | +100 |
+| 272108 | +2750/483 | +6 |
+| 272328 | 0 | — |
+
+- JA　元の半開区間を短縮し、残る点の絶対フレームと音程を保ちます。元のレンダー記録の curveSha256 を使用します。端点が整数セントでなければ拒否し、--round-cents 指定時のみ最も近い整数に丸めます。同距離なら偶数を選び、保存値から補間値を引いた誤差を表示します。端点の丸めは隣の点までの傾きにも影響します。既定は計画の確認のみ。--save で新規フォルダに解析とカーブを保存し、試聴用WAVは元音声から別途生成します。以前の未検出部分が有声になる場合は拒否します。
+- EN　Use curveSha256 from the trusted prior render. Shorten the half-open range while preserving interior source frames and cents. Reject fractional endpoints unless --round-cents requests nearest integer, ties to even. Error is saved minus interpolated cents. Rounding affects the adjacent slope. Preview the plan first. Use --save for a new analysis and curve directory, then render separately from the original. Refuse newly voiced samples.
+- ES　Use curveSha256 del renderizado previo fiable. Acorte el intervalo semiabierto conservando los puntos interiores. Los extremos fraccionarios requieren --round-cents, al entero más cercano con empate al par. El error es el valor guardado menos el interpolado y cambia la pendiente adyacente. Revise el plan y use --save para crear una carpeta con el análisis y la curva. Renderice desde el original. Se rechazan muestras recién clasificadas como sonoras.
+- ZH　使用可信旧渲染记录的 curveSha256。缩短半开区间并保留内部点的原帧和音高。端点为小数时默认拒绝，指定 --round-cents 才取最近整数，中点取偶数。误差为保存值减插值，影响相邻线段斜率。先预览计划，用 --save 将分析和曲线写入新目录，再从原音渲染。拒绝将先前未检出部分改为有声。
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet sustains × 3 curves · mono PCM16 44100 Hz · 220 frames removed at end · 12/12 WAVs and receipts identical between hosts · zero latency and tail · no DAW or listening evidence. Existing boundary figures still apply because rendering is unchanged.

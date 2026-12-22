@@ -54,3 +54,4 @@
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | Python試作で44窓と12窓を照合、12件再現。ワープ処理は計画段階。 Windows x64 Python試作で52区間、156件のWAVが一致。Nodeは1件。 | [Audio Editing](../../tools/audio_editing.md#ja) · [区間再指定](../../tools/audio_editing.md#reselect) |
+| Windows x64 Python試作とNodeでWAV全12件一致。端点の丸めは明示指定。実DAW・聴感未確認。 | [カーブの切り出し](../../tools/audio_editing.md#trim-curve) |

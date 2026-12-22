@@ -54,3 +54,4 @@ Inspect analysis windows before editing audio.
 | Current support | Usage and evidence |
 |---|---|
 | Python preview, 44 + 12 measurements checked, 12 replays. Warp rendering planned. Windows x64 Python preview, 52 ranges, 156 exact WAVs. Node checked one. | [Audio Editing](../../tools/audio_editing.md#en) · [Reselect](../../tools/audio_editing.md#reselect) |
+| Windows x64 Python preview + Node, 12 matching WAVs. Fractional endpoints require explicit rounding. No DAW or listening test. | [Trim curve](../../tools/audio_editing.md#trim-curve) |
