@@ -33,13 +33,41 @@ def check_meter_map(score, stop):
         raise ValueError("invalid timeline")
 
 
-def grouped_part(source, score, req, role, until, spans, roots, provider, limit, *, indices=None, gates=None):
+def free_window(track, target, at, until):
+    """Reserve both edges for authored notes in other clips, including disabled notes."""
+    left, right = at, until
+    for clip in track["clips"]:
+        if clip["id"] == target:
+            continue
+        for note in clip["notes"]:
+            start = clip["start"] + note["start"]
+            stop = start + note["duration"]
+            if at <= start and stop <= until:
+                raise ValueError("interior note in another clip")
+            if start < at < stop:
+                left = max(left, stop)
+            if start < until < stop:
+                right = min(right, start)
+    if left >= right:
+        raise ValueError("no room between sustained notes")
+    return left, right
+
+
+def grouped_part(source, score, req, role, until, spans, roots, provider, limit, *, indices=None, gates=None, reserve_edges=False):
     if (_inspect_edition_core(ByteSequence.capture(source, limit)).version != "6.0.0"
             or any(k in score for k in ("clipChoices", "takeGroups", "generation", "extensions"))):
         raise ValueError("unsupported score dependencies")
     part = role.capitalize()
     at = req.start_tick
-    ti, ci, origin, ids, _ = _validate_selection(source, score, req, at, until, limit, part, len(spans))
+    left, right = at, until
+    if reserve_edges:
+        track = next(t for t in score["tracks"] if t["id"] == req.track_id)
+        left, right = free_window(track, req.clip_id, at, until)
+        if any(g and not (left <= at+g[0] and at+g[0]+g[1] <= right) for g in gates):
+            raise ValueError("gate overlaps sustained note")
+    ti, ci, origin, ids, _ = _validate_selection(source, score, req, left, right, limit, part, len(spans))
+    if origin > at or origin + score["tracks"][ti]["clips"][ci]["duration"] < until:
+        raise ValueError("target clip must span the bar")
     if role == "rhythm":
         track = score["tracks"][ti]
         slots = [req.kick_slot_id, req.snare_slot_id, req.hat_slot_id]

@@ -6,7 +6,7 @@ import json
 import subprocess
 import unittest
 
-from inset_demo import example as inset, inputs as inset_inputs
+from inset_demo import example as inset, held_inputs, inputs as inset_inputs
 from groove import subdivision
 from groove_demo import example
 from scoped import encode, sdk
@@ -87,6 +87,40 @@ class GrooveTests(unittest.TestCase):
             self.assertEqual(before, after)
         self.check_receiver((source, q, session, results))
 
+    def test_held_edges(self):
+        case = inset(held=True)
+        source, q, session, results = case
+        self.assertEqual(results, inset(held=True)[-1])
+        for name, result in results.items():
+            before, after = json.loads(source), json.loads(result["score"])
+            clip = after["tracks"][0]["clips"][1]
+            expected = [(3600,390,72), (4320,240,65) if name == "a" else (4080,480,65)]
+            self.assertEqual([(clip["start"]+n["start"], n["duration"], n["pitch"])
+                              for n in clip["notes"]], expected)
+            for i in (0,2):
+                after["tracks"][i]["clips"][1]["notes"] = before["tracks"][i]["clips"][1]["notes"]
+            self.assertEqual(after, before)
+        self.check_receiver(case, held=True)
+        settings = session.candidate(results["b"]["selected"]["melody"])["request"]["input"]["settings"]
+        settings["gates"]["3360"][0][0] -= 1
+        session.choose(session.offer("melody", settings)["id"])
+        with self.assertRaisesRegex(ValueError, "overlaps sustained"):
+            session.preflight(source, q["revision"], USE)
+
+    def test_no_free_window(self):
+        source, q = held_inputs()
+        score = json.loads(source)
+        left = score["tracks"][0]["clips"][0]
+        left["duration"] += 960
+        left["notes"][0]["duration"] += 960
+        source = encode(score)
+        q["sha256"] = digest(source)
+        session = Arrangement(source, q)
+        select(session, "structure")
+        select(session, "harmony")
+        with self.assertRaisesRegex(ValueError, "no room"):
+            session.offer_groove("melody", 1)
+
     def test_inset_guards(self):
         for problem in ("permission", "section", "crossing"):
             source, q = inset_inputs()
@@ -105,10 +139,10 @@ class GrooveTests(unittest.TestCase):
             with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, "section scope|unapproved replacement"):
                 session.preflight(source, q["revision"], USE)
 
-    def check_receiver(self, case):
+    def check_receiver(self, case, held=False):
         source,q,session,results = case
         left, right = results
-        choices = {k:v["selected"] for k,v in results.items()}
+        choices = {k: v["selected"].copy() for k, v in results.items()}
         records = {cid:session.export_record(cid).decode("ascii") for ids in choices.values() for cid in ids.values()}
         with TemporaryDirectory() as folder:
             command = ["node",Path(__file__).with_name("saved-session.mjs"),Path(folder)/"demo.db"]
@@ -126,19 +160,24 @@ class GrooveTests(unittest.TestCase):
             self.assertEqual(applied["sha256"],diff["right"])
             restored = json.loads(subprocess.check_output(command+["ok","undo",USE,"2"]))
             self.assertEqual(restored["score"],saved["score"])
-            item = json.loads(records[choices[right]["rhythm"]])
+            role = "melody" if held else "rhythm"
+            item = json.loads(records[choices[right][role]])
             request = item["request"]["input"]
-            if q["start"] > q["template"]["layouts"][0]["sections"][0]["start"]:
+            if held:
+                request["settings"]["gates"]["3360"][1][1] += 1
+            elif q["start"] > q["template"]["layouts"][0]["sections"][0]["start"]:
                 request["windows"][0]["start"] -= 1
             else:
                 request["settings"]["drumGrid"]["fill"] = False
             raw = encode(item)
             records[digest(raw)] = raw.decode("ascii")
-            choices[right]["rhythm"] = digest(raw)
+            choices[right][role] = digest(raw)
             save("broken")
             rejected = subprocess.run(command+["broken",*compare],capture_output=True)
             self.assertNotEqual(rejected.returncode,0)
             self.assertIn(b"AssertionError",rejected.stderr)
+            if held:
+                self.assertIn(b"gate overlaps sustained note", rejected.stderr)
 
 
 if __name__ == "__main__":

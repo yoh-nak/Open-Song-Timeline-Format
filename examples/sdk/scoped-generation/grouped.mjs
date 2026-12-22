@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {appendValidatedArrayMembers} from "../../../sdk/typescript/dist/json.js";
 import {inspectEditionCore, readCoreNoteWindow} from "../../../sdk/typescript/dist/validation.js";
 
-export function groupedPart(bytes, role, req, until, spans, roots, provider, limit, selectedIndices, gates) {
+export function groupedPart(bytes, role, req, until, spans, roots, provider, limit, selectedIndices, gates, reserveEdges = false) {
   const score = JSON.parse(Buffer.from(bytes));
   assert.equal(score.version, "6.0.0");
   for (const key of ["clipChoices", "takeGroups", "generation", "extensions"]) assert(!(key in score));
@@ -16,12 +16,22 @@ export function groupedPart(bytes, role, req, until, spans, roots, provider, lim
   assert(track.enabled !== false && clip.enabled !== false && !clip.notes.length);
   assert(clip.start <= at && clip.start + clip.duration >= until);
   readCoreNoteWindow(bytes, at, at, limit, bytes.length, track.id);
+  let left = at, right = until;
   const ids = new Set();
   for (const t of score.tracks) for (const c of t.clips) for (const n of c.notes) {
     const start = c.start + n.start;
-    assert(t !== track || start >= until || start + n.duration <= at);
+    if (t === track && start < until && start + n.duration > at) {
+      assert(reserveEdges && (start < at || start + n.duration > until));
+      if (start < at) left = Math.max(left,start+n.duration);
+      if (start+n.duration > until) right = Math.min(right,start);
+      for (const gate of gates) {
+        if (gate) assert(at+gate[0] >= start+n.duration || at+gate[0]+gate[1] <= start,
+                         "gate overlaps sustained note");
+      }
+    }
     ids.add(n.id);
   }
+  assert(left < right, "no room between sustained notes");
   let values;
   if (role === "rhythm") {
     const slots = [req.kickSlotId, req.snareSlotId, req.hatSlotId];

@@ -10,7 +10,7 @@ from ostf_sdk._validation import _inspect_edition_core
 from ostf_sdk.tools import encode_draft_tool_proposal_request
 from patterns import perform
 from groove import plan, subdivision
-from grouped import check_meter_map, grouped_part
+from grouped import check_meter_map, free_window, grouped_part
 from scoped import LIMIT, PARTS, PITCH, bars, encode, end, require, single
 
 OP = "example.org/staged-arrangement-v1"
@@ -183,6 +183,18 @@ class Arrangement:
         windows = [(a,b,p,grid_for(chords,a,b,p,role)[0]) for a,b,p in self._bars]
         groove = dict(swing=swing, fill=fill)
         gates = plan(role, windows, self._q["meters"], layout["sections"], chords, seed, groove)
+        if role != "rhythm" and len(windows) == 1:
+            at, stop, _, spans = windows[0]
+            binding = layout["roles"][role]
+            track = single((t for t in self._score["tracks"] if t["id"] == binding["track"]), "track")
+            left, right = free_window(track, binding["clips"][str(at)], at, stop)
+            row = gates[str(at)]
+            for i, ((offset, _), (delay, length)) in enumerate(zip(spans, row, strict=True)):
+                start = at + offset + delay
+                onset = max(start, left)
+                release = min(start + length, right)
+                row[i] = [onset-at-offset, release-onset] if onset < release else None
+            require(any(row), "no playable attacks between sustained notes")
         settings = dict(seed=seed, gates=gates)
         if role == "rhythm":
             settings["drumGrid"] = groove
@@ -406,7 +418,8 @@ class Arrangement:
                     cls = sdk.MelodyGenerationRequest if role == "melody" else sdk.BassGenerationRequest
                     req = cls(*args, (60 if role == "melody" else 36) + roots[0], row["velocity"])
                 work, _ = grouped_part(work, json.loads(work), req, role, stop, spans, roots,
-                                       None, LIMIT, indices=row["indices"], gates=gates)
+                                       None, LIMIT, indices=row["indices"], gates=gates,
+                                       reserve_edges=role != "rhythm" and gates is not None and len(self._bars) == 1)
                 changes.append(dict(role=role, track=track["id"], clip=clip_id, start=at, end=stop))
         require(not replacements, "unused replacement permissions")
         return dict(score=work, resultSha256=digest(work), revision=revision, baseSha256=q["sha256"],

@@ -412,3 +412,26 @@ python examples/sdk/scoped-generation/inset_demo.py
 ```
 
 SDK 1.1.27 checkout example. The selected clips must be empty or fully replaceable. A note crossing the selection boundary in a target clip, missing permission or altered section fails preflight. Existing whole-section proposals keep their wire format. Machine-assisted text.
+
+<a id="held-edges"></a>
+
+## 持続音の保持
+
+6/8の小節の両端をまたぐ別クリップの音符を残し、空いている区間 [3600,4560) だけを使います。前の音が終わる位置で次の音を鳴らせます。1ティックでも重なる案は適用前に拒否します。
+
+```text
+6/8        3360   3600        3990    4080     4320   4560    4800
+MIDI 71  ---------)
+A                 [72---------)                [65----)
+B                 [72---------)       [65-------------)
+MIDI 66                                                [---------
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/inset_demo.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/grouped.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_groove.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/inset_demo.py
+```
+
+For one selected bar, `Arrangement.offer_groove` intersects melody and bass gates with the free interval. A covered attack becomes a rest. If nothing fits, generation raises ValueError. Other clips stay read-only, including disabled notes. Interior notes in other clips and partial replacement of a target clip remain unsupported. The receiver independently checks v2 gates against the source. Older receivers may reject the edit. No new SDK export. Machine-assisted text.

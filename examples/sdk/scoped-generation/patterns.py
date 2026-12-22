@@ -8,7 +8,8 @@ def adjacent(track, edge, left):
         return None
     pitches = [n["pitch"] for c in track["clips"] if c.get("enabled") is not False
                for n in c["notes"] if n.get("enabled") is not False
-               and c["start"] + (end(n) if left else n["start"]) == edge]
+               and (c["start"] + (end(n) if left else n["start"]) == edge
+                    or c["start"] + n["start"] < edge < c["start"] + end(n))]
     return pitches[0] if len(pitches) == 1 else None
 
 

@@ -298,7 +298,8 @@ function replay(bytes, q, selected, records) {
         }
         req.rootPitch = (role === "melody" ? 60 : 36)+roots[0];
       }
-      const result = groupedPart(bytes,role,req,stop,spans,roots,null,limit,row.indices,timing[i]);
+      const result = groupedPart(bytes,role,req,stop,spans,roots,null,limit,row.indices,timing[i],
+        role !== "rhythm" && timing.length === 1);
       bytes = result.bytes;
       for (const note of result.notes) {
         const start = clip.start + note.start;
