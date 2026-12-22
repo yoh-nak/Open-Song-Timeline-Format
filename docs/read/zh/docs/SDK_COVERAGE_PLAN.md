@@ -17,6 +17,8 @@
 
 [separation-host/6](../../../../examples/sdk/separation-host/README.md#set) · Windows x64、rc.4、Python 3.12.14。8 kHz 分块处理，12 次 WAV 对比和 8 次回滚。两种方法均在 48 kHz 下放置并恢复 70,037 帧。三组六轨的重叠部分逐样本一致，损坏的音轨组被拒绝。仅限相同采样率，不涉及 DAW 或 OSTFP。
 
+[separation-host/7](../../../../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. 可逐轨调节增益和静音，离线导出立体声 float32 WAV。以 257 和 4093 帧分块，全部 70,140 帧一致。读取失败时不留下输出。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。

@@ -53,4 +53,4 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64、rc.4、Python 3.12.14。8 kHzの分割処理、WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを配置・復元。3組6トラックの重なりを全サンプル照合し、破損した組を拒否。同一レートのみ。実DAW・OSTFPは対象外。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) |
+| Windows x64 rc.4 Python 3.12.14。8 kHzでWAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを復元。3組の重なりと破損拒否を確認。音量・ミュート付きステレオfloat32 WAVは257と4093分割幅で全70,140フレーム一致。失敗時は出力なし。単一レート、DAW・OSTFP対象外。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) · [separation-host/7](../../examples/sdk/separation-host/README.md#remix) |

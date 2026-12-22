@@ -1510,7 +1510,8 @@
     "sessionChecks": "Windows x64 Python 3.12.14, check_track_session.py with installed rc.4. HPSS and pitch-comb mono and stereo, 70037 frames at 48 kHz. Moved originals, relocated session, exact file and sample comparisons, resave, rejected damage and failed second-track write.",
     "trackSet": "separation-host/6, examples/sdk/separation-host/track_set.py. Offline multi-pair host with stable IDs, distinct placement and source origins, intersecting reads and self-contained folders. No SDK or format change.",
     "trackSetChecks": "Windows x64 Python 3.12.14 with installed rc.4, check_track_set.py. Verified two generated sources, three placements, six tracks at 48 kHz, exact 4093-frame windows, adjacent boundaries, relocation, ID, rate, binding, overflow and failure cases.",
-    "next": "Exercise per-role gain and mute with offline mix export. No sample-rate conversion, real-time host, DAW or OSTFP editing verified."
+    "remix": "separation-host/7, examples/sdk/separation-host/remix.py and check_remix.py. Windows x64 Python 3.12.14 installed rc.4, synthetic HPSS mono and guided stereo at 48 kHz. Per-role gain, mute, exact float32 stereo WAV over 70140 frames at blocks 257 and 4093, CLI, no overwrite and read failure cleanup. Reference only, requires hard links.",
+    "next": "Exercise saving and restoring mix controls across placement edits. No real-time or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",
