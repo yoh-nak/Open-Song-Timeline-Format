@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，交错 485 次。分声道 940 次中超时 1 次、空队列 13 次。MMCSS Audio 注册后 976 次两项均为零。反馈固定 50%。未验证 DAW。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) |
+| rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，488 个 C99 包和 7800 个最多 64 帧的分声道块。设备周期 480 帧。普通调度曾超时。未验证 DAW。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [64 CSV](../../examples/sdk/effects-host/ping-64.csv) |
 
 <a id="feedback"></a>
 ## Feedback

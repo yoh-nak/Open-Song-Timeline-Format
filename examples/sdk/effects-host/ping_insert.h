@@ -23,6 +23,11 @@ int32_t ping_process(ping_insert *s, float *audio, size_t frames, size_t samples
 int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
                             float *const *outputs, size_t frames, size_t channels,
                             const portable_dsp_c_gain_event *events, size_t count);
+/* Host packet up to 65536 frames, at most 16 ordered packet-relative events.
+   Split at the prepared maximum after validating the entire packet. */
+int32_t ping_process_planar_packet(ping_insert *s, const float *const *inputs,
+                                   float *const *outputs, size_t frames, size_t channels,
+                                   const portable_dsp_c_gain_event *events, size_t count);
 #ifdef __cplusplus
 }
 #endif

@@ -71,7 +71,40 @@ static void compare(unsigned hz) {
     ping_destroy(mixed);
 }
 
+static void packets(unsigned hz, size_t limit) {
+    ping_insert *ref=NULL, *small=NULL;
+    CHECK(!ping_create(hz, 1025, &ref) && !ping_create(hz, limit, &small));
+    float l[1025], r[1025], a[1025], b[1025];
+    const float *in[]={l,r};
+    float *out[]={a,b}, *same[]={l,r};
+    const portable_dsp_c_gain_event ev[]={{0,1,64},{63,.5f,64},{64,0,64},{65,1,64},
+                                         {127,.75f,0},{128,.5f,128},{1024,0,64}};
+    for (unsigned k=0; k<16; ++k) {
+        for (size_t i=0; i<1025; ++i) {
+            l[i]=(float)((int)(i%19)-9)/16.f;
+            r[i]=(float)((int)(i%17)-8)/16.f;
+            a[i]=b[i]=3.f;
+        }
+        portable_dsp_c_gain_event bad[]={{0,1,1},{1025,0,1}};
+        CHECK(ping_process_planar_packet(small,in,out,1025,2,bad,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        const float last=r[1024];
+        r[1024]=NAN;
+        CHECK(ping_process_planar_packet(small,in,out,1025,2,ev,7)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        r[1024]=last;
+        for (size_t i=0;i<1025;++i) CHECK(a[i]==3.f && b[i]==3.f);
+        CHECK(!ping_process_planar(ref,in,out,1025,2,ev,7));
+        CHECK(!ping_process_planar_packet(small,in,same,1025,2,ev,7));
+        CHECK(!memcmp(l,a,sizeof l) && !memcmp(r,b,sizeof r));
+    }
+    ping_destroy(ref);
+    ping_destroy(small);
+}
+
 int main(void) {
+    packets(44100,1);
+    packets(44100,64);
+    packets(48000,64);
+    packets(48000,127);
     compare(44100);
     compare(48000);
     return 0;

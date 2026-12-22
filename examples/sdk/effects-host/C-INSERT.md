@@ -7,7 +7,9 @@
 <a id="ja"></a>
 ## 日本語
 
-ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の5関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
+ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の6関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
+
+ホストの要求が準備した最大長を超えるときは、ping_process_planar_packet に左右別のバッファをまとめて渡します。最大65,536フレーム、パケット全体でWetイベント16件までです。パケット先頭からの位置を指定すると、全体を検査してから分割し、各ブロックの位置に換算します。--wasapi-packet はこのC99関数を使います。--wasapi-64 と --wasapi-64-min は計測用にホスト側で分割し、各呼び出しを記録します。今回の共有周期は標準も最短も480フレームで、64フレームは内部の上限です。
 
 左右別のFloat32バッファには ping_process_planar を使います。入力と出力は各2本で、各出力は同じ側の入力と完全に同一か、他の全領域から独立させます。ポインター配列と音声は分離してください。0フレームでは配列を省略できます。形式を切り替えても反復音とランプが続きます。WASAPIに渡す直前に左右を交互に並べます。--wasapi-planar-mmcss は再生中だけ処理スレッドをMMCSSのAudioに登録します。通常時は940回中1回の時間超過、キューの空き13回を観測しました。登録時の976回では両方とも0回でした。短時間の観測で、因果関係や期限の保証はありません。
 
@@ -18,7 +20,9 @@ Windows x64のWASAPI共有出力で試験ストリームだけを消音し、処
 <a id="en"></a>
 ## English
 
-Insert the example on a stereo track for alternating echoes with zero dry latency. These five local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
+Insert the example on a stereo track for alternating echoes with zero dry latency. These six local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
+
+When a host request exceeds the prepared maximum, pass both planes to ping_process_planar_packet. It validates the entire packet before slicing and rebases up to 16 packet-relative wet events across at most 65536 frames. --wasapi-packet uses this C99 function. The two timing modes split in the host to measure individual calls. Both default and minimum shared periods were 480 frames. The 64-frame limit applies inside the host.
 
 For separate Float32 planes use ping_process_planar with two inputs and two outputs. Each output must exactly replace its own input or be disjoint from every other plane. Keep pointer arrays separate. Zero frames allow null arrays. Layout changes retain both ramps and echoes. Pack channels only at the WASAPI boundary. --wasapi-planar-mmcss registers the servicing thread with MMCSS Audio only during playback. Default scheduling had one overrun and 13 empty queues in 940 calls. Both were zero in 976 registered calls. Short runs do not establish causation or guarantee deadlines.
 
@@ -29,7 +33,9 @@ Windows x64 shared WASAPI muted only this stream and submitted processed buffers
 <a id="es"></a>
 ## Español
 
-Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las cinco funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
+Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las seis funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
+
+Si el anfitrión solicita más cuadros de los preparados, pase ambos planos a ping_process_planar_packet. Valida todo el paquete antes de dividirlo y reajusta hasta 16 eventos relativos al paquete de hasta 65536 cuadros. --wasapi-packet usa esta función C99. Los dos modos de medición dividen en el anfitrión para cronometrar cada llamada. Los períodos compartidos normal y mínimo fueron de 480 cuadros. El límite de 64 es interno.
 
 Para planos Float32 use ping_process_planar con dos entradas y dos salidas. Cada salida puede sustituir exactamente su entrada o quedar separada de todos los planos. Separe las matrices de punteros. Con cero cuadros se admiten matrices nulas. Cambiar de formato conserva rampas y ecos. WASAPI recibe canales intercalados. --wasapi-planar-mmcss registra el hilo en MMCSS Audio solo durante la reproducción. Sin registro hubo un exceso y 13 colas vacías en 940 llamadas. Con registro ambos fueron cero en 976 llamadas. Sin garantía temporal ni causal.
 
@@ -40,7 +46,9 @@ En Windows x64 se enviaron búferes procesados por WASAPI compartido con solo es
 <a id="zh"></a>
 ## 简体中文
 
-将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。五个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
+将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。六个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
+
+主机请求超过准备上限时，将两个声道交给 ping_process_planar_packet。先验证整个包，再按上限分块并换算事件位置。每包最多 65536 帧、16 个相对包起点的湿声事件。--wasapi-packet 调用该 C99 函数。两个计时模式由主机分块以测量每次调用。本次共享设备默认和最短周期均为 480 帧，64 帧是内部上限。
 
 左右声道独立时使用 ping_process_planar，输入和输出各两路 Float32。每路输出只能与本路输入完全相同或与其他所有平面分离。指针数组与音频分开。零帧可传空数组。切换布局保留渐变和回声。仅在提交 WASAPI 时交错排列。--wasapi-planar-mmcss 只在播放时将处理线程注册到 MMCSS Audio。普通模式 940 次中超时 1 次，空队列 13 次。注册后 976 次中两项均为零。短时观察不证明因果关系或保证时限。
 
@@ -57,6 +65,9 @@ int32_t ping_process(ping_insert *s, float *audio, size_t frames, size_t samples
 int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
                             float *const *outputs, size_t frames, size_t channels,
                             const portable_dsp_c_gain_event *events, size_t count);
+int32_t ping_process_planar_packet(ping_insert *s, const float *const *inputs,
+                                   float *const *outputs, size_t frames, size_t channels,
+                                   const portable_dsp_c_gain_event *events, size_t count);
 int32_t ping_reset(ping_insert *s);
 void ping_destroy(ping_insert *s);
 ```
@@ -65,7 +76,8 @@ void ping_destroy(ping_insert *s);
 |---|---|
 | hz / maximum | 44100 or 48000 Hz / 1…65536 frames |
 | channels (planar) | 2, including empty blocks. Each plane holds at least frames samples. |
-| frames / samples | 0…maximum / 2 × frames |
+| frames (packet) | 0…65536, events relative to packet start, 16 total |
+| frames / samples (single block) | 0…maximum / 2 × frames |
 | count | 0…min(16, frames), strictly increasing offsets in [0, frames) |
 | ramp_frames | 0 = immediate, otherwise linear across blocks |
 | status | PORTABLE_DSP_C_OK = 0, PORTABLE_DSP_C_INVALID_ARGUMENT = 1, other errors propagate |
@@ -81,8 +93,25 @@ ctest --test-dir build --output-on-failure
 ./build/ping_wasapi.exe --wasapi
 ./build/ping_wasapi.exe --wasapi-planar
 ./build/ping_wasapi.exe --wasapi-planar-mmcss
+./build/ping_wasapi.exe --wasapi-packet
+./build/ping_wasapi.exe --wasapi-64 > default.csv
+./build/ping_wasapi.exe --wasapi-64-min > minimum.csv
+python -B check_packets.py default.csv minimum.csv
+python -B test_packets.py
 python -B audit_insert.py "$env:DSP_SOURCE"
 ```
+
+### 64 frames · MMCSS Audio · Windows x64 · 48 kHz
+
+[Host C99](ping_planes.c) · [WASAPI](ping_wasapi.cpp) · [Trace checker](check_packets.py)
+
+| Path | WASAPI packets | DSP slices timed | Peak µs | Minimum estimated queue margin µs | Overruns / empty / late |
+|---|---:|---:|---:|---:|---:|
+| [C99 packet](ping-packet.csv) | 488 | — | 39.8 per packet | — | 0 / 0 / 0 |
+| [Default shared](ping-64.csv) | 488 | 3900 | 22.4 per slice | 19889.2 | 0 / 0 / 0 |
+| [Minimum requested](ping-64-min.csv) | 488 | 3900 | 39.8 per slice | 11952.1 | 0 / 0 / 0 |
+
+480 frames → 7 × 64 + 32. Packet sizes observed were 240 and 480 frames. Both timing paths use ping_process_planar directly with the same timeline and independent PCM reference. The minimum mode requests the minimum reported by IAudioClient3 and fails explicitly if unavailable. In the trace, requested=0 selects legacy shared initialization. The queue capacities were 1440 and 1056 frames respectively. Margin estimates use nonempty padding at entry divided by sample rate minus service time. gap_ns measures elapsed time from previous release to the next buffer request, including scheduling and padding checks. The first gap starts at stream start. Timing records are stored in preallocated memory until stop. These are short muted trials.
 
 [Planar C99 checks](ping_planes.c) · [WASAPI measurements](ping-layouts.csv) · Windows x64 · 48 kHz · CMake Release
 
@@ -103,4 +132,4 @@ Both host layouts now require the rc.5 gain smoother and delay **planar** symbol
 | Clang -O2 | 482 | 240–960 | 145.5 | 2003.9 | 0 / 0 / 0 |
 | CMake Release | 488 | 240–480 | 552.7 | 556.8 | 0 / 0 / 0 |
 
-DSP includes fixture input and output copies. Service spans GetBuffer through ReleaseBuffer. Compare DSP with frames / Hz and service with nonzero queued frames / Hz at entry. Empty queues are counted separately. Startup silence and stopped replay are outside these intervals. The Clang -O2 IR check follows direct calls from ping_process and ping_process_planar across the example and rc.5 source, rejects unknown calls and tests allocation, wait and indirect-call negatives. This static check covers neither the loaded DLL at runtime nor OS scheduling.
+DSP includes fixture input and output copies. Service spans GetBuffer through ReleaseBuffer. Compare DSP with frames / Hz and service with nonzero queued frames / Hz at entry. Empty queues are counted separately. Startup silence and stopped replay are outside these intervals. The Clang -O2 IR check follows direct calls from all three processing entry points across the example and rc.5 source, rejects unknown calls and tests allocation, wait and indirect-call negatives. This static check covers neither the loaded DLL at runtime nor OS scheduling.

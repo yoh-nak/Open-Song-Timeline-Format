@@ -55,26 +55,26 @@
     "en": {
       "name": "Ping Pong Delay",
       "purpose": "Vary the dry/wet mix while echoes alternate between channels.",
-      "status": "rc.5 C ABI 1 · Windows x64 stereo, offline 44.1/48 kHz. Muted WASAPI 48 kHz, 485 interleaved calls. Planar overruns / empty queues 1/13 in 940 calls, 0/0 in 976 with MMCSS Audio. Fixed 50% feedback. No DAW timing guarantee.",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv)"
+      "status": "rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, 488 C99 packets and 7800 timed planar slices up to 64 frames. Device period 480 frames. Earlier default scheduling had misses. No DAW guarantee.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [64 CSV](../../examples/sdk/effects-host/ping-64.csv)"
     },
     "ja": {
       "name": "Ping Pong Delay",
       "purpose": "左右交互に鳴る反復音と原音の混合比を変えます。",
-      "status": "rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHzで交互配置485回。Planarは940回中超過1回、キューの空き13回。MMCSS Audio登録時976回は両方0回。フィードバック50%固定。実DAW未検証。",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv)"
+      "status": "rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHz、MMCSS AudioでC99パケット488回と最大64フレームのPlanar分割7800回を測定。機器周期480フレーム。通常優先度では超過実績あり。実DAW未検証。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [64 CSV](../../examples/sdk/effects-host/ping-64.csv)"
     },
     "es": {
       "name": "Ping Pong Delay",
       "purpose": "Cambia la mezcla entre señal original y ecos alternos.",
-      "status": "rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, 485 llamadas intercaladas. Por planos, excesos y colas vacías 1/13 en 940 llamadas y 0/0 en 976 con MMCSS Audio. Realimentación al 50%. Sin garantía en DAW.",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv)"
+      "status": "rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado 48 kHz con MMCSS Audio, 488 paquetes C99 y 7800 bloques medidos de hasta 64 cuadros. Período de 480 cuadros. Hubo excesos sin MMCSS. Sin garantía en DAW.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [64 CSV](../../examples/sdk/effects-host/ping-64.csv)"
     },
     "zh": {
       "name": "Ping Pong Delay",
       "purpose": "调整原声与左右交替回声的混合比例。",
-      "status": "rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，交错 485 次。分声道 940 次中超时 1 次、空队列 13 次。MMCSS Audio 注册后 976 次两项均为零。反馈固定 50%。未验证 DAW。",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv)"
+      "status": "rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，488 个 C99 包和 7800 个最多 64 帧的分声道块。设备周期 480 帧。普通调度曾超时。未验证 DAW。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [64 CSV](../../examples/sdk/effects-host/ping-64.csv)"
     }
   },
   "feedback": {

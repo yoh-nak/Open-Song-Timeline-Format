@@ -31,17 +31,17 @@ struct Fixture {
     unsigned hz,lag,length,pos=0;
     std::vector<float> source,expected,rendered;
     // The endpoint is interleaved. Only this host boundary packs planar output.
-    bool planar;
+    bool planar,packet;
     std::vector<float> left,right,out_l,out_r;
     Change changes[2];
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split) : hz(rate),lag((hz+4)/8),length(2*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false) : hz(rate),lag((hz+4)/8),length(2*hz),
         source(2*length),expected(2*length),rendered(2*length),
-        planar(split),left(length),right(length),out_l(capacity),out_r(capacity),
+        planar(split),packet(slice),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
         ping_insert* handle=nullptr;
-        CHECK(!ping_create(hz,capacity,&handle));
+        CHECK(!ping_create(hz,packet ? 64u : capacity,&handle));
         insert.reset(handle);
         std::vector<float> send(2*length);
         for (unsigned i=0;i<length;++i) {
@@ -72,7 +72,9 @@ struct Fixture {
         if (planar) {
             const float* inputs[]={left.data()+pos,right.data()+pos};
             float* outputs[]={out_l.data(),out_r.data()};
-            if (ping_process_planar(insert.get(),inputs,outputs,n,2,local,count)) return false;
+            const auto rc=packet ? ping_process_planar_packet(insert.get(),inputs,outputs,n,2,local,count)
+                                 : ping_process_planar(insert.get(),inputs,outputs,n,2,local,count);
+            if (rc) return false;
             for (unsigned i=0;i<n;++i) {
                 dst[2*i]=out_l[i];
                 dst[2*i+1]=out_r[i];
@@ -133,7 +135,54 @@ struct AudioTask {
     }
     ~AudioTask() { if (handle) AvRevertMmThreadCharacteristics(handle); }
 };
-void device(bool planar,bool mmcss) {
+struct Block {
+    unsigned pos,n;
+    long long elapsed;
+};
+struct Packet {
+    unsigned first,n,padding;
+    long long gap,service;
+};
+long long ns(Clock::duration d) {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(d).count();
+}
+
+// Always rebase automation on the DSP cursor, including the final short slice.
+bool render_packet(Fixture& f,float* dst,unsigned n,Block* trace,unsigned& used) noexcept {
+    while (n) {
+        const unsigned size=std::min(n,64u), pos=f.pos;
+        const auto before=Clock::now();
+        if (!f.process(dst,size)) return false;
+        trace[used++]={pos,size,ns(Clock::now()-before)};
+        dst+=2*size;
+        n-=size;
+    }
+    return true;
+}
+
+void short_offline(unsigned hz) {
+    Fixture f(hz,64,true);
+    std::vector<Block> trace(f.length);
+    constexpr unsigned sizes[]={1,63,64,65,127,240,480,1025,1440};
+    float buffer[2880];
+    for (unsigned start:{0u,hz,f.lag}) {
+        f.seek(start,64);
+        unsigned used=0;
+        for (unsigned k=0;f.pos<f.length;++k) {
+            const auto n=std::min(sizes[k%9],f.length-f.pos);
+            CHECK(render_packet(f,buffer,n,trace.data(),used));
+        }
+        CHECK(f.rendered==f.expected);
+        unsigned at=start;
+        for (unsigned i=0;i<used;++i) {
+            CHECK(trace[i].pos==at && trace[i].n && trace[i].n<=64);
+            at+=trace[i].n;
+        }
+        CHECK(at==f.length);
+    }
+}
+
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -152,8 +201,19 @@ void device(bool planar,bool mmcss) {
     WAVEFORMATEX stereo{WAVE_FORMAT_IEEE_FLOAT,2,hz,8*hz,8,32,0};
     REFERENCE_TIME period=0;
     HR(client->GetDevicePeriod(&period,nullptr));
-    HR(client->Initialize(AUDCLNT_SHAREMODE_SHARED,AUDCLNT_STREAMFLAGS_EVENTCALLBACK |
-        AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM,3*period,0,&stereo,nullptr));
+    UINT32 requested=0;
+    if (minimum) {
+        Com<IAudioClient3> low;
+        HR(client->QueryInterface(IID_PPV_ARGS(&low.p)));
+        UINT32 normal=0,step=0,maximum=0;
+        HR(low->GetSharedModeEnginePeriod(&stereo,&normal,&step,&requested,&maximum));
+        CHECK(requested && requested<=normal);
+        std::fprintf(stderr,"engine default=%u min=%u max=%u step=%u\n",normal,requested,maximum,step);
+        HR(low->InitializeSharedAudioStream(AUDCLNT_STREAMFLAGS_EVENTCALLBACK,requested,&stereo,nullptr));
+    } else {
+        HR(client->Initialize(AUDCLNT_SHAREMODE_SHARED,AUDCLNT_STREAMFLAGS_EVENTCALLBACK |
+            AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM,3*period,0,&stereo,nullptr));
+    }
     UINT32 capacity=0;
     HR(client->GetBufferSize(&capacity));
     HR(client->SetEventHandle(ready.h));
@@ -161,10 +221,16 @@ void device(bool planar,bool mmcss) {
     HR(client->GetService(IID_PPV_ARGS(&volume.p)));
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
-    Fixture f(hz,capacity,planar);
-    std::puts("hz,capacity,start,frames,calls,min_n,max_n,peak_dsp_us,peak_service_us,block_overruns,empty_queue,padding_overruns");
+    const unsigned limit=small ? 64 : capacity;
+    Fixture f(hz,limit,planar,packet);
+    // One frame per packet is the worst case. Never grow storage during playback.
+    std::vector<Block> blocks(small ? f.length : 0);
+    std::vector<Packet> packets(small ? f.length : 0);
+    if (small) std::puts("hz,requested,capacity,start,packet,frames,padding,gap_ns,service_ns,pos,n,dsp_ns");
+    else std::puts("hz,capacity,start,frames,calls,min_n,max_n,peak_dsp_us,peak_service_us,block_overruns,empty_queue,padding_overruns");
     for (unsigned start:{0u,hz,f.lag}) {
-        f.seek(start,capacity);
+        f.seek(start,limit);
+        unsigned used=0;
         BYTE* data=nullptr;
         HR(sink->GetBuffer(capacity,&data));
         HR(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
@@ -172,6 +238,7 @@ void device(bool planar,bool mmcss) {
         double peak=0,service=0;
         AudioTask task(mmcss);
         HR(client->Start());
+        auto previous=Clock::now();
         while (f.pos<f.length) {
             CHECK(WaitForSingleObject(ready.h,2000)==WAIT_OBJECT_0);
             UINT32 padding=0;
@@ -182,11 +249,16 @@ void device(bool planar,bool mmcss) {
             const auto begin=Clock::now();
             HR(sink->GetBuffer(n,&data));
             const auto before=Clock::now();
-            const bool ok=f.process(reinterpret_cast<float*>(data),n);
+            const auto first=used;
+            auto* dst=reinterpret_cast<float*>(data);
+            const bool ok=small ? render_packet(f,dst,n,blocks.data(),used) : f.process(dst,n);
             const auto after=Clock::now();
             HR(sink->ReleaseBuffer(n,ok ? 0 : AUDCLNT_BUFFERFLAGS_SILENT));
+            const auto released=Clock::now();
+            if (small) packets[calls]={first,n,padding,ns(begin-previous),ns(released-begin)};
+            previous=released;
             const double us=std::chrono::duration<double,std::micro>(after-before).count();
-            const double total=std::chrono::duration<double,std::micro>(Clock::now()-begin).count();
+            const double total=std::chrono::duration<double,std::micro>(released-begin).count();
             CHECK(ok);
             peak=std::max(peak,us);
             service=std::max(service,total);
@@ -201,6 +273,18 @@ void device(bool planar,bool mmcss) {
         task.finish();
         HR(client->Reset());
         CHECK(f.rendered==f.expected);
+        if (small) {
+            for (unsigned k=0;k<calls;++k) {
+                const auto& p=packets[k];
+                const unsigned end=k+1<calls ? packets[k+1].first : used;
+                for (unsigned j=p.first;j<end;++j) {
+                    const auto& b=blocks[j];
+                    std::printf("%u,%u,%u,%u,%u,%u,%u,%lld,%lld,%u,%u,%lld\n",
+                                hz,requested,capacity,start,k,p.n,p.padding,p.gap,p.service,b.pos,b.n,b.elapsed);
+                }
+            }
+            continue;
+        }
         std::printf("%u,%u,%u,%u,%u,%u,%u,%.3f,%.3f,%u,%u,%u\n",hz,capacity,start,
                     f.length-start,calls,lo,hi,peak,service,over,empty,late);
     }
@@ -208,15 +292,19 @@ void device(bool planar,bool mmcss) {
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
+        for (unsigned hz:{44100u,48000u}) short_offline(hz);
         for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) offline(hz,planar);
         return 0;
     }
-    const bool mmcss=argc==2 && std::string_view(argv[1])=="--wasapi-planar-mmcss";
+    const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
+    const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
+    const bool packet=argc==2 && std::string_view(argv[1])=="--wasapi-packet";
+    const bool mmcss=packet || small || (argc==2 && std::string_view(argv[1])=="--wasapi-planar-mmcss");
     const bool planar=mmcss || (argc==2 && std::string_view(argv[1])=="--wasapi-planar");
     CHECK(argc==2 && (planar || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss);
+    device(planar,mmcss,small,minimum,packet);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

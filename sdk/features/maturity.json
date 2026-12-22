@@ -204,19 +204,19 @@
     "target": "effects{lang}.md#dsp-status",
     "en": [
       "Portable DSP effects",
-      "Query the installed library. Stereo C ABI inserts support planar and interleaved blocks separately from offline effects."
+      "Query the installed library. The stereo C ABI example supports planar packet splitting and interleaved blocks. Offline effects have separate contracts."
     ],
     "ja": [
       "Portable DSPエフェクト",
-      "導入版の機能を照会します。ステレオC ABI例は左右別と交互配置のブロックに対応し、オフライン処理と契約が異なります。"
+      "導入版の機能を照会します。ステレオC ABI例は左右別のパケット分割と交互配置に対応します。オフライン処理は別契約です。"
     ],
     "es": [
       "Efectos Portable DSP",
-      "Consulta la biblioteca instalada. El ejemplo estéreo admite bloques por planos e intercalados con la ABI C, con un contrato distinto al procesamiento sin conexión."
+      "Consulta la biblioteca instalada. El ejemplo estéreo de la ABI C admite división de paquetes por planos y bloques intercalados. El procesamiento sin conexión tiene otro contrato."
     ],
     "zh": [
       "Portable DSP 效果",
-      "查询已安装库。立体声 C ABI 示例支持分声道和交错音频块，与离线处理的约定不同。"
+      "查询已安装库。立体声 C ABI 示例支持分声道包拆分与交错块。离线处理另有约定。"
     ]
   },
   "keys": {

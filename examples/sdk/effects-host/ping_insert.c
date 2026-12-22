@@ -108,10 +108,10 @@ static int overlaps(const float *a, const float *b, size_t frames) {
     return (x > y ? x-y : y-x) < frames*sizeof(float);
 }
 
-int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
+int32_t ping_process_planar_packet(ping_insert *s, const float *const *inputs,
                             float *const *outputs, size_t frames, size_t channels,
                             const portable_dsp_c_gain_event *events, size_t count) {
-    if (!s || channels != 2 || frames > s->maximum)
+    if (!s || channels != 2 || frames > 65536)
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     if (!frames) return ping_process(s, NULL, 0, 0, events, count);
     if (!inputs || !outputs || !inputs[0] || !inputs[1] || !outputs[0] || !outputs[1] ||
@@ -122,5 +122,40 @@ int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
             (outputs[c] != inputs[c] && overlaps(outputs[c], inputs[c], frames)))
             return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
-    return process(s, inputs[0], inputs[1], outputs[0], outputs[1], 1, frames, events, count);
+    if (frames <= s->maximum)
+        return process(s, inputs[0], inputs[1], outputs[0], outputs[1], 1, frames, events, count);
+    // Validate even the last slice before the first slice can advance history.
+    if (count > max_events || count > frames || (count && !events))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    portable_dsp_c_gain_event local[max_events];
+    for (size_t i=0; i<count; ++i) {
+        local[i] = events[i];
+        if (local[i].frame_offset >= frames ||
+            (i && local[i-1].frame_offset >= local[i].frame_offset) ||
+            !(local[i].linear_gain >= 0.f && local[i].linear_gain <= 1.f))
+            return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    for (size_t c=0; c<2; ++c)
+        for (size_t i=0; i<frames; ++i)
+            if (!(inputs[c][i] >= -1.f && inputs[c][i] <= 1.f))
+                return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    size_t next = 0;
+    for (size_t pos=0; pos<frames; ) {
+        const size_t n = frames-pos < s->maximum ? frames-pos : s->maximum;
+        const size_t first = next;
+        while (next<count && local[next].frame_offset < pos+n)
+            local[next++].frame_offset -= pos;
+        int32_t rc = process(s, inputs[0]+pos, inputs[1]+pos, outputs[0]+pos, outputs[1]+pos,
+                             1, n, local+first, next-first);
+        if (rc) return rc;
+        pos += n;
+    }
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
+                            float *const *outputs, size_t frames, size_t channels,
+                            const portable_dsp_c_gain_event *events, size_t count) {
+    if (!s || frames > s->maximum) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return ping_process_planar_packet(s, inputs, outputs, frames, channels, events, count);
 }

@@ -23,7 +23,7 @@
 | [Edición de frases](notation.es.md#delete) | Ejemplo de referencia | Ejemplos Python para una voz. Publicar el ZIP no amplía la garantía del SDK. |
 | [Reconocimiento de partituras](notation.es.md#recognition) | Experimental | Candidatos a partir de PDF y PNG. Sin verificar escáner ni DAW. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [Generación de arreglos](score.es.md#arrangement) | Experimental | Comparación y deshacer en anfitrión de referencia. Sin verificar IA externa ni DAW. |
-| [Efectos Portable DSP](effects.es.md#dsp-status) | Vista previa | Consulta la biblioteca instalada. El ejemplo estéreo admite bloques por planos e intercalados con la ABI C, con un contrato distinto al procesamiento sin conexión. |
+| [Efectos Portable DSP](effects.es.md#dsp-status) | Vista previa | Consulta la biblioteca instalada. El ejemplo estéreo de la ABI C admite división de paquetes por planos y bloques intercalados. El procesamiento sin conexión tiene otro contrato. |
 | [Instrumentos Keys](effects.es.md#keys) | Versión candidata | C ABI candidata probada con C11 y WASAPI silencioso. Sin garantía de plazos. |
 | [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv) | Vista previa | Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes. |
 | [Edición de audio](pitch.es.md#audio-editing) | Experimental | Prototipo de selección y revisión de límites. Renderizado con deformación previsto. |
