@@ -58,7 +58,7 @@
 | [トラックのフリーズ](../reference/python/archive.md#stage_draft_track_freeze) | 部分対応 | 草案APIで検証済みの音声と元の素材を保存。 | トラックの音声生成、再生元の切替 |
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | 部分対応 | 直列DSPでPCMを生成。WAV保存はオフライン例で確認。 | 全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](../../examples/sdk/offline-singing/native-stems.md) | 参照例 | NodeとC#の例で合成歌声2パートを個別に受け渡し。 | 任意のトラック・バス選択と一括書出 |
-| [ネットワークと共同制作](network.ja.md#network-recovery) | 参照例 | 不足区間を転送し、ホスト再起動後に編集結果を照会します。 | 端末間の通信、本人確認、権限管理 |
+| [ネットワークと共同制作](network.ja.md#network-recovery) | 参照例 | WAVの差し替えを中断した区間から再開し、保存結果を照会します。 | 端末間の通信、本人確認、権限管理 |
 
 <a id="details"></a>
 ## 機能別の成熟度と根拠
@@ -207,9 +207,9 @@
 
 | 機能・判定範囲 | 判定 | 現在の対応内容と根拠 |
 |---|---|---|
-| [プロジェクトの分割転送](network.ja.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **限定対応** | Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。 |
+| [プロジェクトの分割転送](network.ja.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **限定対応** | Efficient Exchange 1.0.0。WindowsのループバックHTTPで200ミリ秒の合成音を検証。伴奏を再利用し、WAV全体とスコア・Manifestを転送。再起動後は12区間のうち残り6区間を送信。 |
 | [編集案の作成と競合判定](network.ja.md#exchange-review)<a id="scope-exchange-review"></a> | **限定対応** | 固定5.4の依存関係が閉じた音楽スナップショットに限定。ホストが編集範囲を承認し、プロジェクトと受領記録を一括保存します。 |
-| [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **参照例** | WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。 |
+| [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **参照例** | WindowsのループバックHTTPでPythonホストとPython・Node.jsクライアントを検証。SQLiteから受信区間と確定結果を復旧。記録の破損・参加権限の失効時は再開を拒否。TLS・DAWは未検証。 |
 | [Distributed Session 0.7の履歴復旧](network.ja.md#session-history)<a id="scope-session-history"></a> | **限定対応** | 信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。 |
 | [Distributed Session 0.8の読込](network.ja.md#session-read)<a id="scope-session-read"></a> | **限定対応** | Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。 |
 | [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **ホスト担当** | 参照例は承認済みの1案に一時的な権限を付与。端末間の認証・失効管理・TLSはホストの担当です。 |

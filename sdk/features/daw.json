@@ -580,22 +580,22 @@
     "evidence": "network-recovery",
     "en": [
       "Network collaboration",
-      "Transfer missing project ranges and recover the receipt after restart.",
+      "Resume an interrupted WAV replacement and recover the saved result.",
       "Authentication, remote transport and access policy"
     ],
     "ja": [
       "ネットワークと共同制作",
-      "不足区間を転送し、ホスト再起動後に編集結果を照会します。",
+      "WAVの差し替えを中断した区間から再開し、保存結果を照会します。",
       "端末間の通信、本人確認、権限管理"
     ],
     "es": [
       "Colaboración en red",
-      "Transfiere rangos faltantes y recupera el recibo al reiniciar.",
+      "Reanuda el envío de un WAV y consulta el resultado guardado.",
       "Autenticación, transporte remoto y permisos"
     ],
     "zh": [
       "网络协作",
-      "传输缺失分段，重启后查询编辑回执。",
+      "续传替换的 WAV 并查询保存结果。",
       "身份认证、跨设备传输和授权"
     ]
   }

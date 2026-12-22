@@ -11,14 +11,16 @@ import sys
 
 from ostf_sdk import EfficientCommitHost, EfficientTransactionStore
 from ostf_sdk import SdkError
-from transfer import MAX_BODY, Transfer, inventory
+from transfer import MAX_BODY, inventory
+from staging import Staging
 
 SCOPE = "project-efficient/review"
 MAX_STATE = 100000
 
 
 def open_review(db, base, approvals):
-    stages = {}
+    staging = Staging(db, base, approvals)
+    stages = staging.active
     db.execute("CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY CHECK(id=1), "
                "project BLOB, checkpoint BLOB, revision INTEGER, undo BLOB)")
     host = EfficientCommitHost(inventory(base), 2)
@@ -48,9 +50,13 @@ def open_review(db, base, approvals):
                                (result, state))
                 else:
                     db.execute("UPDATE review SET checkpoint=?", (state,))
+            if apply and receipt.outcome != "unknown":
+                staging.clear(actor)
+        if apply and receipt.outcome != "unknown":
+            stages.pop(actor, None)
         return asdict(receipt)
 
-    return stages, process
+    return staging, process
 
 
 def serve(path, interrupt):
@@ -59,7 +65,8 @@ def serve(path, interrupt):
     config = json.loads(sys.stdin.readline())
     base = b64decode(config["base"], validate=True)
     approvals = config["approvals"]
-    stages, process = open_review(db, base, approvals)
+    staging, process = open_review(db, base, approvals)
+    stages = staging.active
     grants = {actor: secrets.token_hex(32) for actor in approvals}
 
     class Handler(BaseHTTPRequestHandler):
@@ -90,15 +97,12 @@ def serve(path, interrupt):
                 return self.send_error(400)
             try:
                 if action == "/offer" and apply:
-                    stage = Transfer(base, grant, data)
-                    stages[actor] = stage
+                    stage = staging.offer(actor, data)
                     response = {"requests": stage.requests, **stage.status()}
                 elif action == "/offer" and actor in stages:
                     response = stages[actor].status()
                 elif action.startswith("/ranges/") and apply and actor in stages:
-                    stage = stages[actor]
-                    stage.receive(int(action.removeprefix("/ranges/")), data)
-                    response = stage.status()
+                    response = staging.receive(actor, int(action.removeprefix("/ranges/")), data)
                 elif not action:
                     if apply and sha256(data).hexdigest() != grant["envelope"]:
                         return self.send_error(409)
@@ -107,6 +111,8 @@ def serve(path, interrupt):
                         os._exit(42)  # Test fault after SQLite commit and before any response.
                 else:
                     return self.send_error(404)
+            except sqlite3.Error:
+                return self.send_error(503)
             except (SdkError, ValueError, RecursionError):
                 return self.send_error(409)
             body = json.dumps(response).encode()

@@ -58,7 +58,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
-| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Transfiere rangos faltantes y recupera el recibo al reiniciar. | Autenticación, transporte remoto y permisos |
+| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Reanuda el envío de un WAV y consulta el resultado guardado. | Autenticación, transporte remoto y permisos |
 
 <a id="details"></a>
 ## Madurez y pruebas por función
@@ -207,9 +207,9 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función o alcance | Estado | Soporte actual y pruebas |
 |---|---|---|
-| [Transferencia por rangos](network.es.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Soporte limitado** | Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio. |
+| [Transferencia por rangos](network.es.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Soporte limitado** | Efficient Exchange 1.0.0. HTTP local en Windows reemplaza un WAV de 200 ms, Score y Manifest. Reutiliza el acompañamiento y reanuda 6 de 12 rangos tras reiniciar. Audio sintético. |
 | [Propuestas y conflictos](network.es.md#exchange-review)<a id="scope-exchange-review"></a> | **Soporte limitado** | Solo instantáneas musicales cerradas de 5.4. El anfitrión autoriza los cambios y guarda el proyecto y el recibo juntos. |
-| [Recuperar el resultado tras un corte](network.es.md#network-recovery)<a id="scope-network-recovery"></a> | **Ejemplo de referencia** | HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original. |
+| [Recuperar el resultado tras un corte](network.es.md#network-recovery)<a id="scope-network-recovery"></a> | **Ejemplo de referencia** | HTTP local en Windows con anfitrión Python y clientes Python y Node.js. SQLite recupera rangos y recibos. Rechaza datos dañados y accesos revocados. Sin probar TLS ni DAW. |
 | [Historial de Distributed Session 0.7](network.es.md#session-history)<a id="scope-session-history"></a> | **Soporte limitado** | Recupera eventos, pistas asignadas y posición a partir de una instantánea fiable. La revisión de SQLite se separa del estado musical. |
 | [Lectura de Distributed Session 0.8](network.es.md#session-read)<a id="scope-session-read"></a> | **Soporte limitado** | El lector de Core 6.0.0 valida funciones y vínculos de instantáneas y eventos. Falta la aplicación completa de eventos. |
 | [Acceso de participantes](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Responsabilidad del anfitrión** | El ejemplo otorga acceso temporal a una propuesta. El anfitrión gestiona autenticación, revocación y TLS entre equipos. |

@@ -58,7 +58,7 @@ Counts cover the selected tasks only. They measure neither development effort no
 | [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | Partial | Draft API packages a verified render and preserves the source. | Render the track and switch playback sources |
 | [Mixdown and WAV export](compatibility.md#formats) | Partial | Serial DSP produces PCM. WAV writing is shown in offline examples. | Render all tracks, mix buses, handle tails and encode |
 | [Stem export](../../examples/sdk/offline-singing/native-stems.md) | Example | Node and C# example exchanges two synthesized vocal stems. | Select and batch-render arbitrary tracks or buses |
-| [Network collaboration](network.md#network-recovery) | Example | Transfer missing project ranges and recover the receipt after restart. | Authentication, remote transport and access policy |
+| [Network collaboration](network.md#network-recovery) | Example | Resume an interrupted WAV replacement and recover the saved result. | Authentication, remote transport and access policy |
 
 <a id="details"></a>
 ## Feature maturity and evidence
@@ -207,9 +207,9 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 | Feature or scope | Status | Current support and evidence |
 |---|---|---|
-| [Project range transfer](network.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Limited support** | Efficient Exchange 1.0.0. Windows loopback HTTP example sends missing Manifest and Score ranges, checks duplicate and reversed delivery and rejects corrupt data. No audio transfer. |
+| [Project range transfer](network.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Limited support** | Efficient Exchange 1.0.0. Windows loopback HTTP example replaces one complete WAV plus Score and Manifest, reuses backing audio and resumes 6 of 12 ranges after restart. Synthetic 200 ms audio. |
 | [Edit proposals and conflicts](network.md#exchange-review)<a id="scope-exchange-review"></a> | **Limited support** | Closed 5.4 musical snapshots only. The host approves each scope and commits the project and receipt together. |
-| [Recover an edit after disconnect](network.md#network-recovery)<a id="scope-network-recovery"></a> | **Reference example** | Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project. |
+| [Recover an edit after disconnect](network.md#network-recovery)<a id="scope-network-recovery"></a> | **Reference example** | Windows loopback HTTP, Python host and Python or Node.js clients. SQLite restores verified ranges and receipts. Corrupt staging and revoked participants cannot resume. No TLS or DAW. |
 | [Distributed Session 0.7 history](network.md#session-history)<a id="scope-session-history"></a> | **Limited support** | Replay verified events, track assignments and position from a trusted snapshot. SQLite storage revisions are separate from performance state. |
 | [Distributed Session 0.8 reading](network.md#session-read)<a id="scope-session-read"></a> | **Limited support** | Core 6.0.0 reader checks document roles and bindings for snapshots and events. Full event application remains open. |
 | [Participant access](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Host responsibility** | The example grants temporary access to one approved edit. Authentication, revocation and TLS between devices belong to the host. |
