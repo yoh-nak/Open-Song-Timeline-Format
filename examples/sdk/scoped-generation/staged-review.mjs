@@ -87,6 +87,37 @@ function windows(bars, chords, role) {
   });
 }
 
+function drumWindows(grid, q, sections, recipe) {
+  keys(recipe, ["swing","fill"]);
+  const {swing,fill} = recipe;
+  assert(Number.isInteger(swing) && swing >= 50 && swing <= 75 && typeof fill === "boolean");
+  return grid.map(({start,spans}) => {
+    const {numerator:n,denominator:d} = q.meters.findLast(m => m.at <= start);
+    const total = spans.reduce((sum,[,width]) => sum+width,0);
+    const ending = fill && sections.some(s => end(s) === start+total);
+    const result = [];
+    for (const [offset,width] of spans) {
+      const simple = d === 4 && (n === 3 || n === 4);
+      const count = simple ? 2 : width*n/total;
+      assert(count === 2 || count === 3);
+      let left = offset;
+      for (let j=1; j<=count; j++) {
+        const right = offset + Math.floor(simple && j===1 ? width*swing/100 : width*j/count);
+        if (ending && offset+width === total) {
+          const mid = Math.floor((left+right)/2);
+          assert(mid > left);
+          result.push([left,mid-left]);
+          left = mid;
+        }
+        assert(right > left);
+        result.push([left,right-left]);
+        left = right;
+      }
+    }
+    return {start,spans:result};
+  });
+}
+
 function timedWindows(gates, grid, chords, role) {
   assert(gates && typeof gates === "object" && !Array.isArray(gates));
   keys(gates,grid.map(w => String(w.start)));
@@ -126,13 +157,18 @@ function selectedRecord(records, id, stage, parents, upstream, q, material, grid
       provider.allowedUses.includes(q.use), "use denied");
   }
   const input = {stage, parents, upstream, context:q, material, provider, settings};
+  const divided = Object.hasOwn(settings,"drumGrid");
+  if (divided) {
+    assert(stage === "rhythm" && Object.hasOwn(settings,"gates"));
+    grid = drumWindows(grid,q,upstream.structure.sections,settings.drumGrid);
+  }
   if (grid) input.windows = grid;
   const timed = Object.hasOwn(settings,"gates");
   assert(!timed || grid);
-  const operation = timed ? "example.org/staged-arrangement-v2" : "example.org/staged-arrangement-v1";
+  const operation = divided ? "example.org/staged-arrangement-v3" : timed ? "example.org/staged-arrangement-v2" : "example.org/staged-arrangement-v1";
   assert.deepEqual(envelope, {revision:1,operation,target:"core-selection",input});
   if (!grid) return record.payload;
-  return {rows:record.payload, timing:timed ? timedWindows(settings.gates,grid,upstream.harmony,stage) : []};
+  return {grid,rows:record.payload, timing:timed ? timedWindows(settings.gates,grid,upstream.harmony,stage) : []};
 }
 
 function checkStructure(score, q, layout, bars) {
@@ -224,8 +260,8 @@ function replay(bytes, q, selected, records) {
     const binding = structure.roles[role], track = one(score.tracks,binding.track);
     const targets = new Set(bars.map(b => binding.clips[b.at]));
     const clips = track.clips.filter(c => targets.has(c.id));
-    const grid = windows(bars,harmony,role);
-    const {rows,timing} = selectedRecord(records,selected[role],role,parents,{structure,harmony},q,{...material,clips},grid);
+    const pulses = windows(bars,harmony,role);
+    const {rows,timing,grid} = selectedRecord(records,selected[role],role,parents,{structure,harmony},q,{...material,clips},pulses);
     assert(Array.isArray(rows) && rows.length === bars.length);
     for (const [i,{at,stop}] of bars.entries()) {
       const row = rows[i], spans = grid[i].spans;

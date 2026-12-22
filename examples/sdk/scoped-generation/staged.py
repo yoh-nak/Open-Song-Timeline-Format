@@ -9,13 +9,15 @@ from ostf_sdk._json import _append_validated_array_members, _remove_validated_ar
 from ostf_sdk._validation import _inspect_edition_core
 from ostf_sdk.tools import encode_draft_tool_proposal_request
 from patterns import perform
+from groove import plan, subdivision
 from grouped import check_meter_map, grouped_part
 from scoped import LIMIT, PARTS, PITCH, bars, encode, end, require, single
 
 OP = "example.org/staged-arrangement-v1"
 TIMED = "example.org/staged-arrangement-v2"
+DRUM_GRID = "example.org/staged-arrangement-v3"
 CAPS = dict(revisions=[1], operations=[dict(operation=op, target="core-selection",
-                                         requiredHostFeatures=["edit-transaction"]) for op in (OP, TIMED)])
+                                         requiredHostFeatures=["edit-transaction"]) for op in (OP, TIMED, DRUM_GRID)])
 LOCAL = {"id": "local", "version": "1", "sdk": "1.1.27"}
 
 
@@ -137,6 +139,7 @@ class Arrangement:
 
     def _request(self, stage, settings, provider):
         parents = self._parents(stage)
+        require("drumGrid" not in settings or stage == "rhythm", "rhythm required")
         require(type(settings["seed"]) is int and 0 <= settings["seed"] < 2**32, "seed")
         require(isinstance(provider, dict) and all(isinstance(provider.get(k), str) and provider[k]
                 for k in ("id", "version")), "provider identity required")
@@ -158,14 +161,35 @@ class Arrangement:
             request["windows"] = []
             for at, stop, grid in self._bars:
                 spans, _ = grid_for(request["upstream"]["harmony"], at, stop, grid, stage)
+                if "drumGrid" in settings:
+                    require(stage == "rhythm" and "gates" in settings, "drum grid requires timed rhythm")
+                    steps = subdivision(at, grid, self._q["meters"], layout["sections"], settings["drumGrid"])
+                    spans = [(pos, width) for pos, width, _ in steps]
                 request["windows"].append(dict(start=at, spans=spans))
         op = OP
         if "gates" in settings:
             require(stage in PARTS, "gates require a part")
             timed_windows(settings, request["windows"], request["upstream"]["harmony"], stage)
-            op = TIMED
+            op = DRUM_GRID if "drumGrid" in settings else TIMED
         return encode_draft_tool_proposal_request(self._host, CAPS, "core-selection",
                                                   ["edit-transaction"], op, encode(request))
+
+    def offer_groove(self, role, seed, *, swing=50, fill=True):
+        """Offer one meter-aware part after structure and harmony selection."""
+        require(role in PARTS and type(seed) is int and 0 <= seed < 2**32, "part and seed required")
+        require(type(fill) is bool, "boolean fill required")
+        self._parents(role)
+        layout, chords = self._payload("structure"), self._payload("harmony")
+        windows = [(a,b,p,grid_for(chords,a,b,p,role)[0]) for a,b,p in self._bars]
+        groove = dict(swing=swing, fill=fill)
+        gates = plan(role, windows, self._q["meters"], layout["sections"], chords, seed, groove)
+        settings = dict(seed=seed, gates=gates)
+        if role == "rhythm":
+            settings["drumGrid"] = groove
+        else:
+            settings.update(pattern="motif-v1" if role == "melody" else "root-approach-v1",
+                            timingRecipe=dict(version=1, swing=swing))
+        return self.offer(role, settings)
 
     def offer(self, stage, settings, *, provider=None, generate=None):
         """generate(wire: bytes) returns a JSON-compatible stage payload. No transport is implicit."""
@@ -208,11 +232,19 @@ class Arrangement:
 
     def _local(self, stage, settings):
         q, seed = self._q, settings["seed"]
+        if "drumGrid" in settings:
+            require(set(settings) == {"seed", "gates", "drumGrid"}, "unknown drum settings")
+            sections = self._payload("structure")["sections"]
+            rows = []
+            for i,(at,stop,pulse) in enumerate(self._bars):
+                steps = subdivision(at, pulse, q["meters"], sections, settings["drumGrid"])
+                rows.append(dict(start=at, velocity=80+(seed+i)%24, indices=[slot for _,_,slot in steps]))
+            return rows
         if "pattern" in settings:
             require(stage in PARTS, "patterns require a performance stage")
             chords = self._payload("harmony")
             windows = [(at, stop, *grid_for(chords, at, stop, grid, stage)) for at, stop, grid in self._bars]
-            recipe = {k:v for k,v in settings.items() if k != "gates"}
+            recipe = {k:v for k,v in settings.items() if k not in ("gates", "timingRecipe")}
             return perform(stage, recipe, self._payload("structure"), self._score, chords, windows)
         if stage == "structure":
             layouts = q["template"]["layouts"]
@@ -337,10 +369,13 @@ class Arrangement:
             rows = record["payload"]
             request = record["request"]["input"]
             timing = (timed_windows(request["settings"], request["windows"], chords, role)
-                      if record["request"]["operation"] == TIMED else [None]*len(self._bars))
+                      if record["request"]["operation"] in (TIMED, DRUM_GRID) else [None]*len(self._bars))
             require(isinstance(rows, list) and len(rows) == len(self._bars), "part length")
             for row, (at, stop, grid), gates in zip(rows, self._bars, timing, strict=True):
                 spans, roots = grid_for(chords, at, stop, grid, role)
+                if record["request"]["operation"] == DRUM_GRID:
+                    steps = subdivision(at, grid, q["meters"], layout["sections"], request["settings"]["drumGrid"])
+                    spans = [(pos, width) for pos, width, _ in steps]
                 require(isinstance(row, dict) and set(row) == {"start", "velocity", "indices"} and type(row["start"]) is int
                         and row["start"] == at and type(row["velocity"]) is int and 1 <= row["velocity"] <= 127
                         and isinstance(row["indices"], list) and len(row["indices"]) == len(spans)

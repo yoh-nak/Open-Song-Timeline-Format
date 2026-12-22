@@ -363,3 +363,28 @@ Use an empty directory for straight.ostf and offbeat.ostf. Both scores start the
 - Provide every selected bar keyed by absolute Source Tick. Each entry matches one request window. Pitched windows split at chord changes, drum windows follow the meter. The pair contains integer delay from the window start and positive gate length in ticks. Null suppresses an attack without cutting a sustained note. A completely silent bar is allowed.
 - The attack starts inside its own window. A gate may span later windows within the bar but must end before or at the next attack. Pitched gates cannot cross a chord change. Invalid timing raises ValueError or a receiver assertion. Retained IDs use the original window index. Indices still cover silent slots. Timing is applied after pitch choice.
 - The host supplies timing for either local or provider choices. Part requests with gates require v2 on Tools revision 1. Omit gates to retain v1. Structure and harmony stay on v1. No automatic downgrade, SDK export, schema change or new package. The checkout example uses SDK 1.1.27.
+
+<a id="groove"></a>
+
+## 按拍号生成演奏候选
+
+先选定曲式和和弦进行，再分别为旋律、贝斯和鼓生成候选。以480 PPQ为例，后半拍从240移到288 tick。只在所选段落的最后一拍加入鼓花。 四小节的鼓声从32次增加到36次。接收端核对细分位置后，整批应用所选方案并验证撤销。
+
+```text
+480 PPQ       1       &       2       &       3       &       4
+50%           0      240     480     720     960    1200    1440  1680
+60% + fill    0      288     480     768     960    1248    1440  1584  1728  1824
+```
+
+[Demo](../../../../../../examples/sdk/scoped-generation/groove_demo.py) · [Python](../../../../../../examples/sdk/scoped-generation/groove.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/staged-review.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_groove.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+npm --prefix sdk/typescript run build
+python examples/sdk/scoped-generation/groove_demo.py EMPTY_DIRECTORY
+python examples/sdk/scoped-generation/test_groove.py
+```
+
+`Arrangement.offer_groove(role, seed, *, swing=50, fill=True) -> dict` returns a detached candidate. Call `session.choose(item["id"])` before preflight. Use an enabled `melody`, `bass` or `rhythm` role, an unsigned 32-bit seed, integer swing 50–75 and boolean fill. Invalid settings or insufficient tick resolution raise ValueError. Swing affects 3/4 and 4/4. The 6/8 pulses retain three subdivisions. Explicit groups determine accents in 5/4 and 7/8. Fill affects drums only. Pitched gates respect chord boundaries.
+
+For SDK 1.1.27 checkout examples, pitched parts retain v2 gates. Subdivided drums require `example.org/staged-arrangement-v3` on Tools revision 1 with `settings.drumGrid` and resolved gates. A missing capability raises SdkError. Existing v1/v2 proposals keep their timing. No new SDK export. Machine-assisted text.
