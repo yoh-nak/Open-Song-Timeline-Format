@@ -1,4 +1,24 @@
 {
+  "scoreQuarterRest": {
+    "branch": "develop",
+    "base": "7fad8db78",
+    "engine": "staff-grid 0.9",
+    "source": "examples/sdk/score-recognition/staff.py",
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py",
+      "python -B examples/sdk/score-recognition/check_staff.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_header.py",
+      "python tools/build_feature_catalog.py"
+    ],
+    "evidence": "Windows Python CLI, study beat 3: 6 displaced quarter rests, 18 unread with location. Original Core bytes after explicit repairs. Narrowed sampling after neighboring eighth stems caused rejection. Catalog 40 pages, four languages.",
+    "limits": "CC0 study only, electronic PDF and simulated scans, no physical scanner, DAW or release.",
+    "next": "Check other rest lengths and nonuniform layouts with independent engravings."
+  },
   "networkCollaborationRoadmap": {
     "date": "2026-12-22",
     "branch": "develop",

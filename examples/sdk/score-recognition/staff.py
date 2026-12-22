@@ -49,6 +49,27 @@ def first_head(ink):
     return (0 if abs(shift) <= .1 else shift), step
 
 
+def quarter_rest(ink):
+    """Fit one horizontal offset to the zigzag and hook, away from staff ink."""
+    # (height above bottom rule, horizontal center) in staff spaces.
+    profile = ((3.45,-.27),(3.25,-.12),(2.75,.27),(2.55,.38),
+               (2.30,.11),(1.75,-.08),(.75,-.43),(.55,-.23))
+    # Exclude the outer columns where the preceding eighth stem can land.
+    offsets = []
+    for height, center in profile:
+        hits = [x for x in range(-33,34) if ink(x/20,height)]
+        if not 5 <= len(hits) <= 14 or hits[-1]-hits[0]+1 != len(hits):
+            return None
+        offsets.append((hits[0]+hits[-1])/40-center)
+    shift = sum(offsets)/len(offsets)
+    if abs(shift) > 1.2 or any(abs(value-shift) > .15 for value in offsets):
+        return None
+    # The hook widens just below the lower bend.
+    if not all(ink(shift+x,1.55) for x in (-.4,-.2,0,.1)):
+        return None
+    return 0 if abs(shift) <= .1 else shift
+
+
 def read_page(page):
     layout = locate(page, 2)
     width, height = layout["width"], layout["height"]
@@ -68,8 +89,11 @@ def read_page(page):
             return 0 <= col < width and 0 <= row < height and pixels[row*width+col] < 155
 
         head = first_head(sample)
+        rest = quarter_rest(sample) if head is None else None
         if head is not None:
             origin += head[0]*unit
+        elif rest is not None:
+            origin += rest*unit
         layout["beatCenters"].append(origin)
         box = [(origin-2.6*unit)/width, (bottom-5.6*unit)/height,
                (origin+1.2*unit)/width, (bottom+1.5*unit)/height]
@@ -98,8 +122,7 @@ def read_page(page):
             choices.append(dict(kind="note", step="EFGABCDEF"[step],
                                 octave=4 + (step+2)//7, accidental=sign))
         # Competing heads must not fall through to the rest template.
-        if head is None and all(any(ink(d/10, y) for d in range(-5, 6))
-                               for y in (3.3, 2.6, 1.7, 1.3, .7)):
+        if rest is not None:
             choices.append(dict(kind="rest"))
         cells.append(dict(id=f"m{i//4+1}b{i%4+1}", page=1, box=box,
                           choices=choices, confidence=int(len(choices) == 1)))
