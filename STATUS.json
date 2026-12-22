@@ -1,4 +1,13 @@
 {
+  "stagedRetainedNotes": {
+    "branch": "develop",
+    "verifiedCommit": "dd827cb34e73f1ef1884bcc5e7cff35046ea9fc3",
+    "source": "examples/sdk/scoped-generation/{grouped.py,grouped.mjs,staged.py,staged-review.mjs,inset_demo.py,test_groove.py}",
+    "scope": "SDK 1.1.27 reference hosts, Tools revision 1 staged-arrangement-v4. Explicit keepNoteIds for one timed melody or bass bar with reused harmony. Append around all existing notes.",
+    "verified": "Windows CPython 3.12.14, Node 24.19.0. TypeScript build, 51 scoped tests on isolated 3fecf3165 plus patch. 6/8 melody with two retained notes across F to G, sustained edges, comparison and byte-exact Undo, one-tick overlap rejected. Python bass and provider fixture.",
+    "limits": "No subset replacement, public SDK export, live provider, DAW or listening check. Checkout example only.",
+    "next": "Exercise multi-bar retention across chord changes. Run python examples/sdk/scoped-generation/inset_demo.py --infill with sdk/python/src on PYTHONPATH."
+  },
   "interleavedCompressor": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "2be29522feaa800ad7a1b796da1997601dab7d85",
