@@ -41,6 +41,8 @@ stems.json → stems[].file + sha256 (whole packet, lower-case hex)
 
 ## ja
 
+[refresh → C#](refresh-host.md#ja)
+
 [OSTFP → C#](project-stems.md#ja)
 
 DAWの別トラックに各声部を取り込む実装例。新規ディレクトリを指定する。ホストは信頼できる戻り値の sourceSha256、planId、voiceId、requestId で声部を選び、対応する sha256 を保持する。外部から渡されたファイルと同梱のハッシュだけでは真正性を確認できない。engineId と diagnostics も保存する。読み込みと照合は再生処理の外で行う。古い計画、開始位置、長さ、形式、ハッシュの不一致は拒否する。
@@ -48,6 +50,8 @@ DAWの別トラックに各声部を取り込む実装例。新規ディレク�
 Read は曲頭基準のフレームから float[] の指定範囲を上書きし、範囲外を無音にして重なったフレーム数を返す。換算はサンプル値 ÷ 32768。下声の256フレームの遅延は補正済み。二声各166ブロックで全サンプルが一致。子音先行、テンポ変更、シーク、末尾、破損を試験。参考実装であり、実機DAW、プラグイン形式、リアルタイム性能、聴感は未検証。
 
 ## en
+
+[refresh → C#](refresh-host.md#en)
 
 [OSTFP → C#](project-stems.md#en)
 
@@ -57,6 +61,8 @@ Read overwrites the requested float[] slice at an absolute song frame, zeroes ga
 
 ## es
 
+[refresh → C#](refresh-host.md#es)
+
 [OSTFP → C#](project-stems.md#es)
 
 Importe una pista por voz en una carpeta nueva. Elija sourceSha256, planId, voiceId y requestId en el resultado de confianza y conserve su sha256. Un hash adjunto a un archivo no fiable no autentica el archivo. Se conservan engineId y diagnostics. Cargue y verifique fuera de la reproducción. Se rechazan planes antiguos y discrepancias de inicio, longitud, formato o hash.
@@ -64,6 +70,8 @@ Importe una pista por voz en una carpeta nueva. Elija sourceSha256, planId, voic
 Read sobrescribe el segmento de float[] desde un frame absoluto, rellena huecos con silencio, divide las muestras por 32768 y devuelve los frames solapados. Ya se descontaron 256 frames de latencia de la voz grave. Coincidieron todas las muestras en 166 bloques por voz con anticipación, cambio de tempo, saltos y colas. Se probó corrupción. Ejemplo sin evaluar DAW, formatos de plugin, tiempo real ni escucha.
 
 ## zh
+
+[refresh → C#](refresh-host.md#zh)
 
 [OSTFP → C#](project-stems.md#zh)
 

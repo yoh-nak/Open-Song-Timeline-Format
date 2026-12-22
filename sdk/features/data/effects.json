@@ -55,26 +55,26 @@
     "en": {
       "name": "Ping Pong Delay",
       "purpose": "Vary the dry/wet mix while echoes alternate between channels.",
-      "status": "rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, 30 s, 810000 wet events across 3000 packets. No overruns observed. Prior misses without MMCSS. No DAW guarantee.",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
+      "status": "rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, planar and interleaved each 30 s, 810000 wet events across 3000 packets. No overruns observed. Prior misses without MMCSS. No DAW guarantee.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [LR CSV](../../examples/sdk/effects-host/ping-interleaved.csv) · [Seek](#seek)"
     },
     "ja": {
       "name": "Ping Pong Delay",
       "purpose": "左右交互に鳴る反復音と原音の混合比を変えます。",
-      "status": "rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHz、MMCSS Audioで30秒、3000パケットにWet変更81万件。超過0回。通常優先度で過去に超過あり。実DAW未検証。",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
+      "status": "rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHz、MMCSS Audioで左右別・左右交互を各30秒、各3000パケットにWet変更81万件。超過0回。通常優先度で過去に超過あり。実DAW未検証。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [LR CSV](../../examples/sdk/effects-host/ping-interleaved.csv) · [Seek](#seek)"
     },
     "es": {
       "name": "Ping Pong Delay",
       "purpose": "Cambia la mezcla entre señal original y ecos alternos.",
-      "status": "rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW.",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
+      "status": "rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s por formato planar e intercalado, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [LR CSV](../../examples/sdk/effects-host/ping-interleaved.csv) · [Seek](#seek)"
     },
     "zh": {
       "name": "Ping Pong Delay",
       "purpose": "调整原声与左右交替回声的混合比例。",
-      "status": "rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，30 秒内 3000 包共 81 万次湿声变化，未超时。普通调度曾超时。未验证 DAW。",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
+      "status": "rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，分平面和交错各 30 秒，每次 3000 包共 81 万次湿声变化，未超时。普通调度曾超时。未验证 DAW。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [LR CSV](../../examples/sdk/effects-host/ping-interleaved.csv) · [Seek](#seek)"
     }
   },
   "feedback": {

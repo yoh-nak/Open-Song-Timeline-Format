@@ -36,7 +36,9 @@ function unpack(item) {
 
 export function singingHost(python, routes) {
   const engines = new Map(routes);
-  function exchange(score, plan) {
+  // The caller may edit or discard its buffers. Cache immutable wire strings only.
+  const snapshots = new WeakMap();
+  function exchange(score, plan, previous) {
     const data = Buffer.from(score);
     const sourceSha256 = createHash("sha256").update(data).digest("hex");
     const rendering = plan !== undefined;
@@ -96,17 +98,28 @@ export function singingHost(python, routes) {
             throw Error("invalid host result");
           if (rendering) {
             if (msg.planId !== planId) throw Error("stale-plan");
-            final = {...unpack(msg), stems:msg.stems.map(unpack)};
+            const snapshot = previous && msg.stems.map(({state,audio})=>{
+              if (typeof state!=="string") throw Error("missing render state");
+              return {state,audio};
+            });
+            final = {...unpack(msg), stems:msg.stems.map(({state,...stem})=>unpack(stem))};
+            if (snapshot) snapshots.set(final,snapshot);
           } else final = msg;
           child.stdin.end();
         } catch (error) { fail(error); }
       });
-      try { send({kind:rendering ? "render" : "inspect",score:data.toString("base64"),planId}); }
+      try { send({kind:previous ? "refresh" : rendering ? "render" : "inspect",previous,score:data.toString("base64"),planId}); }
       catch (error) { fail(error); }
     });
   }
   return {inspect:score => exchange(score), render:(score,plan) =>
-    plan ? exchange(score,plan) : Promise.reject(Error("plan required"))};
+    plan ? exchange(score,plan) : Promise.reject(Error("plan required")),
+    refresh(score,plan,prior) {
+      if (!plan) return Promise.reject(Error("plan required"));
+      const previous = prior===undefined ? [] : snapshots.get(prior);
+      if (!previous) return Promise.reject(Error("unknown render snapshot"));
+      return exchange(score,plan,previous);
+    }};
 }
 
 // Fill a host-owned mono block on the absolute timeline, including out-of-range silence.

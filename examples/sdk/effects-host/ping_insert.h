@@ -26,6 +26,9 @@ int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
 /* Host packet up to 65536 frames, at most one wet event per frame.
    Keep ordered packet-relative events separate from audio. Split before
    event 17 or at the prepared maximum after validating the entire packet. */
+/* Interleaved in place, samples == 2*frames. Same packet rules as planar. */
+int32_t ping_process_packet(ping_insert *s, float *audio, size_t frames, size_t samples,
+                            const portable_dsp_c_gain_event *events, size_t count);
 int32_t ping_process_planar_packet(ping_insert *s, const float *const *inputs,
                                    float *const *outputs, size_t frames, size_t channels,
                                    const portable_dsp_c_gain_event *events, size_t count);

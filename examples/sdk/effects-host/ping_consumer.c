@@ -15,6 +15,27 @@ int main(void) {
     for (size_t i = 0; i < 17; ++i)
         events[i] = (portable_dsp_c_gain_event){i, (float)(i % 2), 0};
     for (size_t j = 0; j < 64; ++j) block[j] = .5f;
+    // Reject late errors before committing any slice or moving the ramp.
+    CHECK(!ping_process_packet(s, NULL, 0, 0, NULL, 0));
+    CHECK(ping_process_packet(s, block, 32, 63, events, 17) == PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(ping_process_packet(s, block, 65537, 131074, NULL, 0) == PORTABLE_DSP_C_INVALID_ARGUMENT);
+    events[16].frame_offset = 15;
+    CHECK(ping_process_packet(s, block, 32, 64, events, 17) == PORTABLE_DSP_C_INVALID_ARGUMENT);
+    events[16].frame_offset = 16;
+    block[63] = NAN;
+    CHECK(ping_process_packet(s, block, 32, 64, events, 17) == PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(isnan(block[63]));
+    block[63] = .5f;
+    for (size_t i = 0; i < 64; ++i) CHECK(block[i] == .5f);
+    CHECK(!ping_process_packet(s, block, 1, 2, NULL, 0));
+    CHECK(block[0] == .25f && block[1] == .25f);
+    CHECK(!ping_reset(s));
+    block[0] = block[1] = .5f;
+    CHECK(!ping_process_packet(s, block, 32, 64, events, 17));
+    for (size_t i = 0; i < 32; ++i)
+        CHECK(block[2*i] == (i < 16 && i % 2 ? 0.f : .5f) && block[2*i+1] == block[2*i]);
+    CHECK(!ping_reset(s));
+    for (size_t j = 0; j < 64; ++j) block[j] = .5f;
     CHECK(ping_process(s, block, 32, 64, events, 17) == PORTABLE_DSP_C_INVALID_ARGUMENT);
     block[63] = NAN;
     CHECK(ping_process(s, block, 32, 64, events, 16) == PORTABLE_DSP_C_INVALID_ARGUMENT);

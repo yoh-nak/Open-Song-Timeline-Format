@@ -1,4 +1,22 @@
 {
+  "singingHostRefresh": {
+    "branch": "develop",
+    "verifiedSource": "e11b5a4298ec392c0896adcc62d1805e639a8d84",
+    "scope": "examples/sdk/offline-singing/singing_bridge.py, singing_host.mjs, export_stems.mjs, check_refresh_host.mjs, check_refresh_cast.mjs, refresh-host.md. Optional singing-host/1 refresh.",
+    "verified": "Windows x64 Node 24.19.0 and .NET Framework x64, CPython 3.12.14 Python SDK 1.1.27. Repeated score zero render calls, lower note edit one, shared lyric and IPA edit two. Resumed 156000, replaced [202560,252480). Full on tempo change, changed singer full on lower only. C# patched PCM matched cold. Existing host and native checks passed.",
+    "limitations": "Two-voice fixture only. No external model resolver, DAW, real time or listening test.",
+    "candidate": "Local source overlay OSTF-refresh-host-example.zip SHA-256 3312759a964db884dfdd7e419936673f0ef39bbc3596476e755a3e50e800e80b",
+    "next": "Check out-of-order completion and rollback of host edits in check_refresh_host.mjs."
+  },
+  "interleavedDelayHost": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "10a24e5118af44c61f83b06725cd5abbb4037520",
+    "source": "examples/sdk/effects-host/ping_insert.c",
+    "contract": "examples/sdk/effects-host/C-INSERT.md",
+    "verified": "Portable DSP 2026.12.20-rc.5 C ABI 1, Windows x64, CTest 3/3 at 44.1/48 kHz, static direct-call audit with 3 negative controls. Muted interleaved WASAPI MMCSS Audio 48 kHz, 30 s, 3000 packets, 810000 events, exact PCM, peak 281.6 us, no block or padding overruns or empty queues.",
+    "limits": "Reference C99 host only. No SDK export, DAW certification or deadline guarantee.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/ping-interleaved.csv"
+  },
   "pitchCurveSlide": {
     "branch": "develop",
     "verifiedSource": "ac3fb70d9cfd224df7f8d709c8f25b66a087f31c",

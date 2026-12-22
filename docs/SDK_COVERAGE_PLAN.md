@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · e11b5a429 · [Partial singing updates to C#](../examples/sdk/offline-singing/refresh-host.md#en) Windows x64, two voices, checkpoint resume and exact track replacement, no DAW or real-time test.
+
 2026-12-22 - ac3fb70d9 - [Pitch selection slide](../tools/audio_editing.md#slide-curve) - Windows x64 Python preview and Node, 48 matching WAVs on four vocals. Overlapping equal-length ranges only. DAW and listening checks pending.
 2026-12-22 · 3464c2ad2 · [OSTFP to C#](../examples/sdk/offline-singing/project-stems.md#en) Windows x64, stored and mixed playback, strict two-voice range, no DAW or real-time test.
 
