@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **19** · Limited support **5** · Preview **17** · Experimental **20** · Reference example **9**
+**Implementation**  Stable contract **19** · Limited support **5** · Preview **17** · Experimental **20** · Reference example **10**
 
 **Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -83,6 +83,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Rust · OSTFP reader](../rust/README.md)<a id="scope-rust"></a> | **Stable contract** | Read-only source contract for ZIP32 packages with supported version pairs and ASCII paths. |
 | [Rust · binary compatibility via Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **Stable contract** | Windows x64 OSTFP preflight with a compatible Package C ABI 1 DLL. The executable can remain fixed across DLL changes. |
 | [Rust crate · compiler ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **No guarantee** | The crate contract is source-level. Use the separate Package C path for binary compatibility. |
+| [Rust-built library · replaceable Score reader](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **Reference example** | One Windows x64 Rust executable loaded two Rust-built DLLs through the same versioned C interface. |
 | [OSTF Lite](../reference/README.md#lite-stable-scope)<a id="scope-lite"></a> | **Stable contract** | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
 | [Lite note windows](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **Stable contract** | TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window. |
 | [Plug-in state in OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **Stable contract** | Replace and reopen one exclusively bound local VST3, CLAP or AU state. |

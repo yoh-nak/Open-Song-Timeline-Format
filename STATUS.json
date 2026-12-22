@@ -27983,5 +27983,12 @@
     "limits": "Reference example for exact SDK piano output. No DAW, renderer or new package.",
     "accidentals": "Explicit C major recalculates sharp and natural. Default spelling retains written pitches.",
     "next": "Verify cross-staff edits with grace-note anchors."
+  },
+  "rustProducedScoreAbiReference": {
+    "branch": "develop",
+    "status": "rust-produced-score-dll-reference-verified",
+    "verification": "Windows x64 Rust 1.85.1 with warnings rejected. The same Rust consumer read the Japanese title from default and opt-level=2 DLL builds; size query, short buffer canary, malformed input, byte budget, and input/output overlap passed. The previous Package C replay passed after the loader was shared.",
+    "limits": "Standalone Core title over a v1 C interface. Native Rust compiler ABI, other toolchains and platforms were not verified.",
+    "next": "Add CI replay with distinct compiler versions and compare one fixed consumer against both producer builds."
   }
 }
