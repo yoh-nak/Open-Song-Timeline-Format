@@ -1,4 +1,6 @@
-# Keys C ABI 1 · source candidate 0.27.0-rc.1
+# Keys C ABI 1 · 0.27.0
+
+[Stable scope and migration](STABILITY.md) · [Compatibility tests](verify.cmd)
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
@@ -82,9 +84,11 @@ This one-shot example requires 480 writable floats per channel. For continuous p
 - `int32_t ostf_keys_process(ostf_keys *keys, float *left, float *right, uint32_t frames, const ostf_keys_event *events, uint32_t count)` replaces planar float32 output, 1 through configured maximum. Process larger buffers in slices and rebase offsets. One caller per handle. Caller owns non-overlapping channels and event storage. No file I/O, locks or dynamic allocation in the wrapper callback. Up to 64 events. NULL events only with count zero. The 8-byte event holds uint32 frame, uint8 track and three MIDI bytes. Offsets are in [0,frames). Order is frame, track, then input order. Send boundary events in the next block. Note on/off, pitch bend and supported CC messages use explicit status and two 7-bit data bytes. See [controller handling](../shared_keys.hpp). No program change, running status, SysEx, GM or GM2 in this ABI.
 - `void ostf_keys_destroy(ostf_keys *keys)` releases the instance in the DLL. NULL is safe. Never free it in the host.
 
-All status functions return OSTF_KEYS_OK (0) on success. ARGUMENT (1) covers null arguments, inconsistent state pointer/length and overlapping channels. RATE (2), STATE (3), ID (4), VERSION (5), APPLY (6), VERIFY (7), MEMORY (8) identify preparation failures. STOPPED (9) and EVENTS (11) silence valid channels without advancing. EVENTS includes channel mismatch, invalid track, offset, unsupported MIDI, note rejection and excess count. BLOCK (10) rejects invalid lengths. ARGUMENT and BLOCK leave output untouched. INTERNAL (12) contains unexpected creation failures. MISSING (13) is reserved for missing installed identity, unreachable with this built-in engine. The host must detect DLL loading failures itself.
+All status functions return OSTF_KEYS_OK (0) on success. ARGUMENT (1) covers null arguments, inconsistent state pointer/length and overlapping or misaligned channels. RATE (2), STATE (3), ID (4), VERSION (5), APPLY (6), VERIFY (7), MEMORY (8) identify preparation failures. STOPPED (9) and EVENTS (11) silence valid channels without advancing. EVENTS includes misaligned event storage, channel mismatch, invalid track, offset, unsupported MIDI, note rejection and excess count. BLOCK (10) rejects invalid lengths. ARGUMENT and BLOCK leave output untouched. INTERNAL (12) contains unexpected creation failures. MISSING (13) is reserved for missing installed identity, unreachable with this built-in engine. The host must detect DLL loading failures itself.
 
 ## Evidence
+
+The following runs are the 0.27.0-rc.1 baseline. See [0.27.0 results](STABILITY.md#acceptance-and-change-policy) for the new DLL.
 
 MSVC /O2. At 44.1 kHz and 128 frames the C tests check isolated handles, rejected late MIDI with no state advance, guards, stop/reset and the 64-event limit. At 48 kHz, three tracks, two parts and 20 events, each of 1, 63, 127, 480, 512 and alternating frame counts matched 72000 stereo frames from the separate 512-frame writer exactly (absolute error 0). The sampled fixture includes pedal, bend and note changes. No assumption of universal plug-in equivalence.
 

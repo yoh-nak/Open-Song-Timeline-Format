@@ -26,7 +26,7 @@ Play a two-part keyboard from a C host with block-relative MIDI and saved state.
 
 | Current support | Usage and evidence |
 |---|---|
-| 0.27.0-rc.1 · C ABI 1, Windows 11 x64, 48 kHz. C11 host splits 1–4096 frames into calls up to 512. Exact 864000-frame stereo replay. Silent WASAPI over budget at 480 frames 1/1794, at 960 frames 0/897. No DAW guarantee. | [C11 host](../../examples/sdk/keys-c-host/README.md#en) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#en) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| 0.27.0 · Stable Windows x64 C ABI 1 and KeysState 1 restore. Old C11 host compatible. Exact replay for 3072 rate and block combinations. Two empty observations in silent WASAPI. No DAW or deadline guarantee. | [ABI 1](../instrument-dsp/c-api/STABILITY.md#en) · [Tests](../instrument-dsp/c-api/verify.cmd) · [C11 host](../../examples/sdk/keys-c-host/README.md#en) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#en) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay

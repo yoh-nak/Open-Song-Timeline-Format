@@ -1,8 +1,8 @@
-# Keys 0.27.0-rc.1 · 2パートの鍵盤音源を鳴らす
+# Keys 0.27.0 · 2パートの鍵盤音源を鳴らす
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
 
-[C ABI 1 · DLLをビルドしてCからステレオブロックを処理する](c-api/README.md#ja) · [ostf_keys_process](c-api/ostf_keys.h)
+[Windows x64 の安定範囲と移行手順](c-api/STABILITY.md#ja) · [C ABI 1 · DLLをビルドしてCからステレオブロックを処理する](c-api/README.md#ja) · [ostf_keys_process](c-api/ostf_keys.h)
 
 Machine-assisted · [日本語 API](README.md) · [C++17](demo.cpp) · [MIT](LICENSE)
 
