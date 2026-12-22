@@ -99,16 +99,19 @@ function planPlayback(changes: Row[], exact: ReturnType<typeof scopedDecimalRead
   const [numerator, denominator = "1"] = selected.split("/");
   const desired = [BigInt(numerator!), BigInt(denominator)] as const;
   const bpmDecimal = exactBpm(desired);
+  if (desired[0] > 1000n * desired[1]) {
+    fail("tempo-out-of-range", "Core playback tempo cannot exceed 1000 BPM.");
+  }
   if (changes.some(row => !row || typeof row !== "object" || !Number.isInteger(row.at) || Number(row.at) < 0)) {
     fail("invalid-tempo-map", "Existing tempo events need nonnegative integer source ticks.");
+  }
+  if (changes.some(row => typeof row.bpm !== "number" || !(row.bpm > 0 && row.bpm <= 1000))) {
+    fail("invalid-tempo-map", "Each saved playback tempo must be above 0 and at most 1000 BPM.");
   }
   const origin = changes.map((row, index) => ({ row, index })).filter(({ row }) => row.at === 0);
   if (origin.length > 1) fail("playback-conflict", "The score already has multiple tempo changes at tick 0.");
   const first = origin[0];
   if (first) {
-    if (typeof first.row.bpm !== "number" || first.row.bpm <= 0) {
-      fail("invalid-tempo-map", "The saved tempo at tick 0 needs a positive numeric BPM.");
-    }
     if (!equalRatio(exact.ratio(["timeline", "tempoChanges", first.index, "bpm"]), desired)) {
       fail("playback-conflict", "The saved tempo at tick 0 differs from the MusicXML playback value.");
     }

@@ -39,7 +39,7 @@ Read and write refer to the named data. Import and export refer to moving it bet
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | Score + assets | OSTFP | Use the SDK to save. C preflight only reports readiness. |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | Chords, melody and sections. Review omissions when reducing Core. |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core events / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | [.mid¹](../../examples/sdk/singing/import-smf.md#en) | ¹ Python singing example. Monophonic parts, attack and release velocities. Tempo, meter and optional running status. Opt-in sharing requires a tick gap between equal pitches across parts. No phonetics or timbre. No direct SVP, VSQ/VSQX, VPR or UST/USTX conversion. MIDI alone yields one clip per part. With the paired export report, restore disjoint clips. [Status](singing.md#midi) |
-| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | Tempo / repeats | — | Core / OSTFP | — | Preview, then stage supported repeats. Full notation round trip unverified. |
+| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | Tempo / repeats | — | Core / OSTFP | — | [Stable import](notation.md#xml-status) · Initial tempo into Core and one mapped finite repeat into Core or OSTFP. No MXL or export. |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Offline effects example. Check rate and channel limits per effect. |
 
 <a id="hosts"></a>

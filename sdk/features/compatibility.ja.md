@@ -39,7 +39,7 @@
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | スコア・素材 | OSTFP | 保存にはSDKを使用。Cの事前確認は可否を報告します。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | コード進行、メロディー、セクション。Coreから縮小するときは省略を確認。 |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | ¹ 歌声のPython実行例。各声部は単音。発音・離鍵ベロシティを個別に保持。テンポ・拍子変更とランニングステータスを双方向に変換。 チャンネル共有は明示指定が必要です。別声部で同じ音高が重なる場合や終了と開始が同じTickの場合は共有書出を拒否します。 発音・声質は対象外。 SVP・VSQ/VSQX・VPR・UST/USTXの直接入出力は未実装です。 MIDI単体では各声部1クリップです。対応する書き出しレポートがあれば、重ならないクリップを復元できます。 [状況](singing.ja.md#midi) |
-| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | テンポ・反復 | — | Core / OSTFP | — | 反復を確認後に候補を作成。楽譜全体の往復は未確認。 |
+| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | テンポ・反復 | — | Core / OSTFP | — | [安定範囲](notation.ja.md#xml-status) · 冒頭テンポはCoreへ、小節対応表を使う有限反復1組はCoreまたはOSTFPへ取り込みます。MXL・書出は対象外です。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | オフライン処理例。レートとチャンネル数は処理ごとに確認。 |
 
 <a id="hosts"></a>

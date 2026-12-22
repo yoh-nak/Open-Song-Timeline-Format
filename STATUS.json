@@ -27727,5 +27727,13 @@
     "publicPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.25.0-rc.1",
     "verification": "Public ZIP matched. Standalone checks and 16 measure boundary cases passed.",
     "next": "Extend split verification to unequal group lengths."
+  },
+  "musicXmlStableImport": {
+    "branch": "develop",
+    "baseline": "sdk-v1.1.27",
+    "scope": "sdk/SCOPE.json#musicXmlConversion",
+    "verification": "Windows x64 Node 24.19.0 and Python 3.12.14. Published npm and wheel hashes matched the receipt. 13 replay outcomes matched develop. TypeScript compiled, 10 cross-language tempo cases, 22 Python tempo tests and 25 Python repeat tests passed.",
+    "limits": "New playback BPM checks are develop only. No MXL, export, full notation round trip or host certification.",
+    "next": "Replay tools/check_musicxml_tempo_range.mjs against the next installed SDK candidate."
   }
 }

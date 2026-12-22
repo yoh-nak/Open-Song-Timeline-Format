@@ -77,7 +77,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 | Feature | Maturity | Scope and limits |
 |---|---|---|
-| [MusicXML exchange](notation.md#xml-status) | Limited support | Initial tempo and repeats for an existing score. Full notation round trips are unverified. |
+| [MusicXML exchange](notation.md#xml-status) | Stable scope | Initial tempo into Core and one mapped finite repeat into Core or OSTFP. No MXL or export. |
 | [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Melody notation](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python stage a melody for review before adoption. |
 | [Grouped meter](../grouped-meter/FEATURES.tsv) | Preview | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |

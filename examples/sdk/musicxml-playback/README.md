@@ -1,5 +1,7 @@
 # MusicXML notation and playback fixture
 
+[Import compatibility · 取込の互換性 · Compatibilidad de importación · 导入兼容性](stable-import.md)
+
 [![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/examples/sdk/musicxml-playback/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/examples/sdk/musicxml-playback/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/examples/sdk/musicxml-playback/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/examples/sdk/musicxml-playback/README.md)
 
 [English guide](../../../docs/guides/en/score.md#exchange-notation-control) · [日本語ガイド](../../../docs/guides/ja/score.md#exchange-notation-control) · [Guía en español](../../../docs/guides/es/score.md#exchange-notation-control) · [简体中文指南](../../../docs/guides/zh/score.md#exchange-notation-control)

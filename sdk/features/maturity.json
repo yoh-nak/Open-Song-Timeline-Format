@@ -190,23 +190,23 @@
   },
   "musicxml": {
     "area": "notation",
-    "level": "scoped",
+    "level": "stable",
     "target": "notation{lang}.md#xml-status",
     "en": [
       "MusicXML exchange",
-      "Initial tempo and repeats for an existing score. Full notation round trips are unverified."
+      "Initial tempo into Core and one mapped finite repeat into Core or OSTFP. No MXL or export."
     ],
     "ja": [
       "MusicXML連携",
-      "既存スコアの冒頭テンポと反復に対応。楽譜全体の往復変換は未確認です。"
+      "冒頭テンポはCoreへ、小節対応表を使う有限反復1組はCoreまたはOSTFPへ取り込みます。MXL・書出は対象外です。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Tempo inicial y repeticiones en una partitura existente. Sin verificar la ida y vuelta completa."
+      "Tempo inicial en Core y una repetición finita con mapa de compases en Core u OSTFP. Sin MXL ni exportación."
     ],
     "zh": [
       "MusicXML 交换",
-      "支持现有乐曲的初始速度和反复，未确认完整乐谱往返。"
+      "将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。"
     ]
   },
   "layout": {

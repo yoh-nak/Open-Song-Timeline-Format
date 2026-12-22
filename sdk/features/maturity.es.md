@@ -77,7 +77,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función | Madurez | Alcance y límites |
 |---|---|---|
-| [Intercambio MusicXML](notation.es.md#xml-status) | Soporte limitado | Tempo inicial y repeticiones en una partitura existente. Sin verificar la ida y vuelta completa. |
+| [Intercambio MusicXML](notation.es.md#xml-status) | Alcance estable | Tempo inicial en Core y una repetición finita con mapa de compases en Core u OSTFP. Sin MXL ni exportación. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv) | Vista previa | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de melodías](../typescript/FEATURES.tsv) | Soporte limitado | TypeScript y Python preparan una propuesta de melodía para revisión. |
 | [Agrupación métrica](../grouped-meter/FEATURES.tsv) | Vista previa | Python y JavaScript calculan grupos métricos. Probado en consola de Windows. |

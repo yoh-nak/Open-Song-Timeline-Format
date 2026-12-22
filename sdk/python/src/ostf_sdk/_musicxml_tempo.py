@@ -67,17 +67,18 @@ def is_json_integer(value):
 
 def plan_playback(core, source):
     bpm = exact_bpm(source["selectedQuarterBpm"])
+    if bpm > 1000:
+        raise TempoError("tempo-out-of-range", "Core playback tempo cannot exceed 1000 BPM.")
     changes = core["timeline"]["tempoChanges"]
     if any(type(change) is not dict or not is_json_integer(change.get("at")) or change["at"] < 0 for change in changes):
         raise TempoError("invalid-tempo-map", "Existing tempo events need nonnegative integer source ticks.")
+    if any(type(change.get("bpm")) not in (Decimal, int) or not 0 < change["bpm"] <= 1000 for change in changes):
+        raise TempoError("invalid-tempo-map", "Each saved playback tempo must be above 0 and at most 1000 BPM.")
     origin = [change for change in changes if change["at"] == 0]
     if len(origin) > 1:
         raise TempoError("playback-conflict", "The score already has multiple tempo changes at tick 0.")
     if origin:
-        existing = origin[0].get("bpm")
-        if type(existing) not in (Decimal, int) or existing <= 0:
-            raise TempoError("invalid-tempo-map", "The saved tempo at tick 0 needs a positive numeric BPM.")
-        if existing != bpm:
+        if origin[0]["bpm"] != bpm:
             raise TempoError("playback-conflict", "The saved tempo at tick 0 differs from the MusicXML playback value.")
     return {"action": "reuse" if origin else "insert", "at": 0, "bpmDecimal": format(bpm, "f")}
 

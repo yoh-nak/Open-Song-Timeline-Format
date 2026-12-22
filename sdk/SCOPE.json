@@ -159,7 +159,10 @@
     "evidence": "examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight"
   },
   "musicXmlConversion": {
-    "status": "develop",
+    "status": "stable",
+    "implementationBaseline": "sdk-v1.1.27",
+    "compatibility": "Preserve preview and stage signatures, result fields, input identity checks, omission policy, documented diagnostics and candidate semantics for supported inputs. Development rejects out-of-range Core playback tempos.",
+    "verification": "Windows x64 TypeScript and Python. tools/check_installed_musicxml.mjs pins 13 published outcomes. tools/check_musicxml_tempo_range.mjs covers 10 development cases.",
     "firstReleasedSdkVersion": "0.13.0",
     "group": "conversion",
     "input": "Uncompressed MusicXML 4.0",
@@ -182,7 +185,7 @@
       "ostfpRepeat": {
         "destination": "Bounded OSTFP 2.0 with an explicit measure map and optional native PCM WAVE review",
         "typescript": ["previewMusicXmlOstfpRepeat", "stageMusicXmlOstfpRepeat"],
-        "typescriptStatus": "develop",
+        "typescriptStatus": "verified-sdk-v1.1.27",
         "typescriptScope": "Score-only, static Production routing, or explicit native PCM WAVE recording review (mono/stereo)",
         "python": ["preview_musicxml_ostfp_repeat", "stage_musicxml_ostfp_repeat"],
         "implementationProfileFeatureId": null,
