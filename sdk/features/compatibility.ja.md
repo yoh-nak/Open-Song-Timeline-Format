@@ -54,7 +54,7 @@
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | 同一製品2台 |
 | CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | 同一製品2台・VST3と併用 |
 | VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | 同一製品2台・CLAPと併用 |
-| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | VST3・AUv3と併用 |
+| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | 同一製品2台・VST3またはAUv3と併用 |
 | AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存・再読込 | CLAPと併用 |
 | AUv2 | — | — | — | — | — | — |
 | AAX | × | × | × | × | × | × |

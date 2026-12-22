@@ -54,7 +54,7 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Dos del mismo producto |
 | CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Dos instancias del mismo producto y uso con VST3 |
 | VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Dos instancias y uso con CLAP |
-| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Con VST3 o AUv3 |
+| CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Dos instancias del mismo producto y uso con VST3 o AUv3 |
 | AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | Guardar y reabrir | Junto con CLAP |
 | AUv2 | — | — | — | — | — | — |
 | AAX | × | × | × | × | × | × |

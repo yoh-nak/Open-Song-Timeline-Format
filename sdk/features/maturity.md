@@ -195,7 +195,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Tools discovery and execution](hosts.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Discovery, proposal transport, host execution and undo are experimental in reference hosts. |
 | [Tool edit approval](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **Host responsibility** | The host reviews and authorizes edits after negotiation. |
 | [VST3 host](hosts.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Windows and macOS reference hosts tested two instances of the same product. |
-| [CLAP host](compatibility.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows verified two gains, stereo isolation, Undo and OSTFP recall. Mac pair pending. Both also pair with VST3. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [CLAP host](compatibility.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows and macOS verified two gain instances, stereo isolation, Undo, OSTFP recall and pairing with VST3. Reference hosts only. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
 | [AUv3 host](compatibility.md#hosts)<a id="scope-au"></a> | **Experimental** | The macOS reference host tested AUv3 alongside CLAP. |
 | [AUv2 host](compatibility.md#hosts)<a id="scope-auv2"></a> | **Unverified** | No recorded AUv2 loading or state recall test. AUv3 results cover only AUv3. |
 | [AAX adapter](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **Out of scope** | Outside the Tools adapter scope. A saved format identifier can still be present. |

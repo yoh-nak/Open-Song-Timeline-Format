@@ -183,6 +183,10 @@ The macOS same-product AUv3 trial uses the same eight-file check with two instan
 <a id="clap-pair"></a>
 ### CLAP · Two instances on one channel
 
+[macOS 15 verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616050) · [Windows workflow](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616241) · [Source](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/49cea713cdf3694324d4dffdf06a24982a3f07fc)
+
+The Windows x64 local run also passed with `--direct-ostfp` before the probe path. Each Windows run independently replayed eight saved OSTFP observations. The two checks use separate worker processes for persistence and one native process for shared-module isolation.
+
 同じゲインエフェクトを2台使い、片方の変更とUndoがもう片方の音声と保存状態に影響しないことを調べます。実DAWと市販プラグインは未検証です。
 
 Use two instances of the same gain effect. One process tests stereo samples and state after edits, inverse edits and sibling destruction. The OSTFP adapter uses two isolated worker processes. It checks two device IDs on one shared Production channel across restart. External DAWs and commercial plug-ins remain untested.

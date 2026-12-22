@@ -1437,6 +1437,15 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "clapPairHost": {
+    "branch": "develop",
+    "verifiedCommit": "49cea713cdf3694324d4dffdf06a24982a3f07fc",
+    "scope": "Reference CLAP pair, checkpoint v6. sdk/portable-dsp/examples/clap/host_test.cpp and examples/sdk/tools-editing/clap_pair_checkpoint_adapter.py, check_parameter_checkpoint.py. No SDK ABI or distribution change.",
+    "evidence": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616050",
+    "verified": "Windows x64 LLVM-MinGW 23.1.6 and macOS 15 arm64. Simultaneous CLAP gain pair in one process and isolated-worker shared-channel OSTFP restart, stereo PCM, state isolation and Undo. Windows direct OSTFP replay, VST3 pair regression, 8 instance-scope, 4 direct publication and 5 catalog tests.",
+    "limits": "Reference modules only. No third-party DAW or arbitrary plug-in coverage. Unrelated pitch pages differ from the catalog generator.",
+    "next": "Exercise dynamic removal and rebinding while the other instance remains active. Reproduce with examples/sdk/tools-editing/README.md#clap-pair."
+  },
   "pythonToolNegotiation": {
     "branch": "develop",
     "verifiedCommit": "8ab2ebeaed17a388461b2ec77c9085bea868feb0",

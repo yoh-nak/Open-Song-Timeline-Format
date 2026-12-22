@@ -195,7 +195,7 @@
 | [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **実験段階** | 参照ホストでの発見、提案の転送、実行とUndoは実験段階です。 |
 | [Toolsの編集承認](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **ホスト担当** | 機能交渉後の編集内容の確認と実行許可はホストが担当します。 |
 | [VST3ホスト](hosts.ja.md#mac-playback)<a id="scope-hosts"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 |
-| [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **実験段階** | Windows参照ホストで同一CLAPエフェクト2台の左右PCM・Undo・OSTFP再読込を検証。Macの2台試験は確認中。両OSでVST3と併用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
 | [AUv3ホスト](compatibility.ja.md#hosts)<a id="scope-au"></a> | **実験段階** | macOSの参照ホストでCLAPとの併用を確認しました。 |
 | [AUv2ホスト](compatibility.ja.md#hosts)<a id="scope-auv2"></a> | **未検証** | AUv2のロードや状態復元の検証記録はありません。AUv3の結果は適用できません。 |
 | [AAXアダプター](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **対象外** | Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。 |

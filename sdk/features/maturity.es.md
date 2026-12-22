@@ -195,7 +195,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Detección, transferencia de propuestas, ejecución y deshacer en anfitriones de referencia siguen en fase experimental. |
 | [Autorización de cambios de Tools](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **Responsabilidad del anfitrión** | El anfitrión revisa y autoriza los cambios tras la negociación. |
 | [Anfitrión VST3](hosts.es.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. |
-| [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows verificó dos instancias, estéreo, deshacer y OSTFP. Par en Mac pendiente. Ambos admiten VST3. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows y macOS verificaron dos instancias, estéreo, deshacer, OSTFP y uso con VST3 en anfitriones de referencia. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
 | [Anfitrión AUv3](compatibility.es.md#hosts)<a id="scope-au"></a> | **Experimental** | El anfitrión de macOS probó AUv3 junto con CLAP. |
 | [Anfitrión AUv2](compatibility.es.md#hosts)<a id="scope-auv2"></a> | **Sin verificar** | No constan pruebas de carga o restauración de AUv2. Los resultados de AUv3 solo cubren AUv3. |
 | [Adaptador AAX](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **Fuera de alcance** | Fuera del alcance de Tools. Puede conservarse el identificador de formato. |

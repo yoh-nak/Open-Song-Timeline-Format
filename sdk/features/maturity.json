@@ -1622,19 +1622,19 @@
     "target": "compatibility{lang}.md#hosts",
     "en": [
       "CLAP host",
-      "Windows verified two gains, stereo isolation, Undo and OSTFP recall. Mac pair pending. Both also pair with VST3. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows and macOS verified two gain instances, stereo isolation, Undo, OSTFP recall and pairing with VST3. Reference hosts only. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ],
     "ja": [
       "CLAPホスト",
-      "Windows参照ホストで同一CLAPエフェクト2台の左右PCM・Undo・OSTFP再読込を検証。Macの2台試験は確認中。両OSでVST3と併用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ],
     "es": [
       "Anfitrión CLAP",
-      "Windows verificó dos instancias, estéreo, deshacer y OSTFP. Par en Mac pendiente. Ambos admiten VST3. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows y macOS verificaron dos instancias, estéreo, deshacer, OSTFP y uso con VST3 en anfitriones de referencia. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ],
     "zh": [
       "CLAP 宿主",
-      "Windows 参考宿主验证同一 CLAP 效果器两实例的双声道隔离、撤销与 OSTFP 恢复。macOS 双实例待验证。两个平台均可与 VST3 并用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ]
   },
   "au": {
