@@ -55,26 +55,26 @@
     "en": {
       "name": "Ping Pong Delay",
       "purpose": "Vary the dry/wet mix while echoes alternate between channels.",
-      "status": "rc.5 · Offline stereo example on Windows x64, 44.1/48 kHz. Dry/Wet ramps preserve feedback. No DAW timing guarantee.",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en)"
+      "status": "rc.5 C ABI 1 · Windows x64 stereo. Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 970 calls, wet ramps and stopped seeks. Fixed 50% feedback. No DAW timing guarantee.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en)"
     },
     "ja": {
       "name": "Ping Pong Delay",
       "purpose": "左右交互に鳴る反復音と原音の混合比を変えます。",
-      "status": "rc.5 · Windows x64のステレオ実装例。44.1/48 kHzでDry/Wet変更中の反復音をオフライン検証。実DAWの処理期限は未検証。",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja)"
+      "status": "rc.5 C ABI 1 · Windows x64ステレオ。オフライン44.1/48 kHz。消音WASAPI 48 kHzで970回、Wet変更と停止中のシークを検証。フィードバック50%固定。実DAWの期限は未検証。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja)"
     },
     "es": {
       "name": "Ping Pong Delay",
       "purpose": "Cambia la mezcla entre señal original y ecos alternos.",
-      "status": "rc.5 · Ejemplo estéreo sin conexión en Windows x64 a 44,1/48 kHz. Dry/Wet conserva la realimentación. Sin garantía de plazos en DAW.",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es)"
+      "status": "rc.5 ABI C 1 · Windows x64 estéreo. Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, 970 llamadas, rampas y saltos en pausa. Realimentación fija al 50%. Sin garantía de plazos en DAW.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es)"
     },
     "zh": {
       "name": "Ping Pong Delay",
       "purpose": "调整原声与左右交替回声的混合比例。",
-      "status": "rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh)"
+      "status": "rc.5 C ABI 1 · Windows x64 立体声。离线 44.1/48 kHz。静音 WASAPI 48 kHz，970 次调用，验证湿声渐变和停止后跳转。反馈固定为 50%。未验证 DAW 时限。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh)"
     }
   },
   "feedback": {

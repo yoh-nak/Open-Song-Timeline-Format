@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。 | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) |
+| rc.5 C ABI 1 · Windows x64 立体声。离线 44.1/48 kHz。静音 WASAPI 48 kHz，970 次调用，验证湿声渐变和停止后跳转。反馈固定为 50%。未验证 DAW 时限。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) |
 
 <a id="feedback"></a>
 ## Feedback

@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: MIT
+"""Conservative direct-call check for the pinned Clang build, not a timing proof."""
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+
+def inspect(units):
+    bodies = {}
+    for ir in units:
+        for name, body in re.findall(r"^define [^@\n]*@([^(]+)\([^\n]*\{(.*?)^\}", ir, re.M | re.S):
+            bodies.setdefault(name, set()).add(body)
+    pending = ["ping_process"]
+    visited = set()
+    while pending:
+        name = pending.pop()
+        if name in visited:
+            continue
+        visited.add(name)
+        if name not in bodies:
+            raise ValueError(f"Unaudited call {name}")
+        for line in "\n".join(bodies[name]).splitlines():
+            if re.search(r"\b(call|invoke|callbr)\s", line):
+                callee = re.search(r'@([^ (]+)\(', line)
+                if not callee:
+                    raise ValueError(f"Unresolved call {line}")
+                target = callee[1]
+                if not re.fullmatch(r"llvm\.(?:lifetime\.(?:start|end)|memcpy|memset|memmove|is\.fpclass|"
+                                    r"umul\.with\.overflow|uadd\.with\.overflow|umin|umax|smin|smax|fmuladd|fma|fabs|assume|experimental\.noalias\.scope\.decl)"
+                                    r"(?:\.[a-z0-9]+)*", target):
+                    pending.append(target)
+    required = {"portable_dsp_c_gain_smoother_process", "portable_dsp_c_delay_process"}
+    if not required <= visited:
+        raise ValueError("Missing ABI paths")
+    return visited
+
+
+def main(sdk):
+    units = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for src in [Path(__file__).with_name("ping_insert.c"),
+                    *(sdk/"src"/name for name in ("c_api.cpp", "gain.cpp", "delay.cpp"))]:
+            out = Path(tmp)/"unit.ll"
+            cmd = ["clang", "-std=c99"] if src.suffix == ".c" else [
+                "clang++", "-std=c++17", "-DPORTABLE_DSP_C_BUILDING_LIBRARY"]
+            subprocess.run([*cmd, "-O2", "-S", "-emit-llvm", "-I", sdk/"include", src, "-o", out],
+                           check=True)
+            units.append(out.read_text(encoding="utf-8"))
+    visited = inspect(units)
+    for call in ("@malloc(i64 4)", "@WaitForSingleObject(ptr null, i32 1)", "%indirect()"):
+        probe = units + ["define void @probe() {\n  call void " + call + "\n}\n"]
+        probe[0] = re.sub(r"(^define [^@\n]*@ping_process\([^\n]*\{)", r"\1\n  call void @probe()",
+                          probe[0], count=1, flags=re.M)
+        try:
+            inspect(probe)
+        except ValueError:
+            continue
+        raise ValueError(f"Missed injected call {call}")
+    print("ping_process direct-call audit passed", len(visited), "definitions, 3 negative controls")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

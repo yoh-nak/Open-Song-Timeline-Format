@@ -35,7 +35,7 @@ Cambia la mezcla entre señal original y ecos alternos.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| rc.5 · Ejemplo estéreo sin conexión en Windows x64 a 44,1/48 kHz. Dry/Wet conserva la realimentación. Sin garantía de plazos en DAW. | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |
+| rc.5 ABI C 1 · Windows x64 estéreo. Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, 970 llamadas, rampas y saltos en pausa. Realimentación fija al 50%. Sin garantía de plazos en DAW. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |
 
 <a id="feedback"></a>
 ## Feedback

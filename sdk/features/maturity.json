@@ -184,19 +184,19 @@
     "target": "effects{lang}.md#dsp-status",
     "en": [
       "Portable DSP effects",
-      "Check the installed library for supported effects. Offline and block processing differ."
+      "Query the installed library. Offline effects and C ABI block processing have different contracts."
     ],
     "ja": [
       "Portable DSPエフェクト",
-      "利用可能な処理は導入版で照会します。オフラインとブロック処理で範囲が異なります。"
+      "導入版で利用可能な機能を照会します。オフライン処理とC ABIのブロック処理では契約が異なります。"
     ],
     "es": [
       "Efectos Portable DSP",
-      "Consulta los efectos instalados. El alcance por bloques y sin conexión difiere."
+      "Consulta la biblioteca instalada. El procesamiento sin conexión y por bloques con la ABI C tienen contratos distintos."
     ],
     "zh": [
       "Portable DSP 效果",
-      "查询已安装库的效果。离线与分块处理范围不同。"
+      "请查询已安装库。离线处理和 C ABI 分块处理的约定不同。"
     ]
   },
   "keys": {

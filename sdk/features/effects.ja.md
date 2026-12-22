@@ -35,7 +35,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| rc.5 · Windows x64のステレオ実装例。44.1/48 kHzでDry/Wet変更中の反復音をオフライン検証。実DAWの処理期限は未検証。 | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) |
+| rc.5 C ABI 1 · Windows x64ステレオ。オフライン44.1/48 kHz。消音WASAPI 48 kHzで970回、Wet変更と停止中のシークを検証。フィードバック50%固定。実DAWの期限は未検証。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) |
 
 <a id="feedback"></a>
 ## Feedback

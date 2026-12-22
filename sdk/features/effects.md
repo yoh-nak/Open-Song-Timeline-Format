@@ -35,7 +35,7 @@ Vary the dry/wet mix while echoes alternate between channels.
 
 | Current support | Usage and evidence |
 |---|---|
-| rc.5 · Offline stereo example on Windows x64, 44.1/48 kHz. Dry/Wet ramps preserve feedback. No DAW timing guarantee. | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) |
+| rc.5 C ABI 1 · Windows x64 stereo. Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 970 calls, wet ramps and stopped seeks. Fixed 50% feedback. No DAW timing guarantee. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) |
 
 <a id="feedback"></a>
 ## Feedback

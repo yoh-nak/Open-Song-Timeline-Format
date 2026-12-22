@@ -22,7 +22,7 @@
 | [乐句编辑](notation.zh.md#delete) | 参考示例 | 用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。 |
 | [乐谱识别](notation.zh.md#recognition) | 实验阶段 | 从 PDF、PNG 生成候选乐曲，未验证扫描仪及 DAW。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [编曲生成](score.zh.md#arrangement) | 实验阶段 | 已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。 |
-| [Portable DSP 效果](effects.zh.md#dsp-status) | 预览版 | 查询已安装库的效果。离线与分块处理范围不同。 |
+| [Portable DSP 效果](effects.zh.md#dsp-status) | 预览版 | 请查询已安装库。离线处理和 C ABI 分块处理的约定不同。 |
 | [Keys 键盘音源](effects.zh.md#keys) | 候选版 | 候选版已测试播放恢复，不保证实时处理期限。 |
 | [离线音高处理](../portable-dsp/FEATURES.tsv) | 预览版 | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
 | [音频编辑](pitch.zh.md#audio-editing) | 实验阶段 | 选区与边界检查处于原型阶段，时间变形渲染尚在规划中。 |

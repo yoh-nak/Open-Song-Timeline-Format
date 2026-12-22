@@ -22,7 +22,7 @@
 | [Phrase editing](notation.md#delete) | Reference example | Python examples for a selected voice. A published example ZIP does not extend SDK guarantees. |
 | [Score recognition](notation.md#recognition) | Experimental | PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [Arrangement generation](score.md#arrangement) | Experimental | Compare and undo candidates in a reference host. External AI and DAW use unverified. |
-| [Portable DSP effects](effects.md#dsp-status) | Preview | Check the installed library for supported effects. Offline and block processing differ. |
+| [Portable DSP effects](effects.md#dsp-status) | Preview | Query the installed library. Offline effects and C ABI block processing have different contracts. |
 | [Keys instruments](effects.md#keys) | Release candidate | Candidate build with playback recovery tests. Real-time deadlines are not guaranteed. |
 | [Offline pitch processing](../portable-dsp/FEATURES.tsv) | Preview | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
 | [Audio editing](pitch.md#audio-editing) | Experimental | Prototype for range selection and boundary checks. Warp rendering is planned. |
