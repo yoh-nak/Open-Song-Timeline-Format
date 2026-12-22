@@ -94,7 +94,7 @@
 
 | 功能 | 成熟度 | 适用范围与限制 |
 |---|---|---|
-| [生成候选验证](../python/src/ostf_sdk/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 在采纳前核验候选，检查本身无需生成引擎。 |
+| [生成候选验证](../../examples/sdk/generation-validation/README.md#validation.zh) | 稳定范围 | Python 和 TypeScript 保证已检查候选的七类诊断的顺序、严重程度和证据引用。是否采纳由宿主决定。 |
 | [编曲生成](score.zh.md#arrangement) | 实验阶段 | 已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。 |
 | [节奏伴奏生成](../../examples/sdk/scoped-generation/README.md#groove) | 实验阶段 | 参考宿主已验证鼓点位置和撤销，未做 DAW 或听感测试。 |
 

@@ -94,7 +94,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función | Madurez | Alcance y límites |
 |---|---|---|
-| [Validación de propuestas generadas](../python/src/ostf_sdk/FEATURES.tsv) | Soporte limitado | TypeScript y Python validan propuestas antes de aceptarlas. La comprobación no requiere generador. |
+| [Validación de propuestas generadas](../../examples/sdk/generation-validation/README.md#validation.es) | Alcance estable | Python y TypeScript garantizan el orden, la gravedad y las referencias de siete diagnósticos de propuestas inspeccionadas. El anfitrión decide si las aplica. |
 | [Generación de arreglos](score.es.md#arrangement) | Experimental | Comparación y deshacer en anfitrión de referencia. Sin verificar IA externa ni DAW. |
 | [Acompañamiento rítmico](../../examples/sdk/scoped-generation/README.md#groove) | Experimental | El receptor comprueba ataques de batería y permite deshacer. Sin DAW ni prueba auditiva. |
 

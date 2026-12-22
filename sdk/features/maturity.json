@@ -421,23 +421,23 @@
   },
   "validation": {
     "area": "arrangement",
-    "level": "scoped",
-    "target": "../python/src/ostf_sdk/FEATURES.tsv",
+    "level": "stable",
+    "target": "../../examples/sdk/generation-validation/README.md#validation{lang}",
     "en": [
       "Generation candidate validation",
-      "TypeScript and Python validate candidates before adoption. No generator is required for this check."
+      "Python and TypeScript guarantee the order, severity and evidence references of seven local diagnostics for inspected candidates. Adoption remains with the host."
     ],
     "ja": [
       "生成候補の検証",
-      "TypeScript・Pythonで採用前の候補を検証します。検証自体に生成エンジンは不要です。"
+      "Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を保証します。採用の判断はホストが行います。"
     ],
     "es": [
       "Validación de propuestas generadas",
-      "TypeScript y Python validan propuestas antes de aceptarlas. La comprobación no requiere generador."
+      "Python y TypeScript garantizan el orden, la gravedad y las referencias de siete diagnósticos de propuestas inspeccionadas. El anfitrión decide si las aplica."
     ],
     "zh": [
       "生成候选验证",
-      "TypeScript 和 Python 在采纳前核验候选，检查本身无需生成引擎。"
+      "Python 和 TypeScript 保证已检查候选的七类诊断的顺序、严重程度和证据引用。是否采纳由宿主决定。"
     ]
   },
   "arrangement": {

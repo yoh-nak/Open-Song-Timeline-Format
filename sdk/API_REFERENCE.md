@@ -1114,7 +1114,7 @@ Audio dependency evidence also compares declared Source, Render input, Render Sc
 
 Supported Score and Audio dependency links are traversed in both directions. Visited identifiers and owning operation IDs are retained per output throughout traversal, so cross-profile cycles terminate and findings keep the source edge.
 
-`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` returns local diagnostics from the inspected candidate. They include missing required outputs, context projection issues, resource bindings, output selection and coverage findings, and unresolved dependencies. Evidence indices address the corresponding stored findings. A diagnostic-free result is scoped to these checks and grants no adoption.
+`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` returns local diagnostics from the inspected candidate. They include missing required outputs, context projection issues, resource bindings, output selection and coverage findings, and unresolved dependencies. The [stable diagnostic contract](../examples/sdk/generation-validation/README.md#validation) fixes code, severity, owner, order and zero-based evidence references. Evidence indices address the corresponding stored findings. A diagnostic-free result is scoped to these checks and grants no adoption.
 
 `inspectGenerationSubmission` / `inspect_generation_submission` correlates a submission response to its inspected Submit. `inspectGenerationJobState` / `inspect_generation_job_state` compares a complete state with the retained current snapshot, returning advanced, stale or replayed and preserving bytes. Candidate artifact corroboration and historical sequence conflict tracking remain pending.
 

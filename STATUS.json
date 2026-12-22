@@ -1,4 +1,13 @@
 {
+  "stableCandidateDiagnostics": {
+    "branch": "develop",
+    "verifiedCommit": "f194241595dfb575082375bf7852e529c3d5aed9",
+    "source": "examples/sdk/generation-validation/{README.md,cases.json,check.py,check.mjs}, sdk/python/tests/test_generation_exchange.py, sdk/typescript/tests/generation-exchange.test.mjs",
+    "scope": "Generation Exchange 1.1.0. Stable mapping of inspected binding evidence to seven ordered diagnostic categories in validate_generation_candidate and validateGenerationCandidate. Existing SDK 1.0 baseline unchanged.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, sdk-v1.1.27 source (3c0c143b745afa5e3158a67bd0100c90a3409611) and develop. Original candidate, four malformed or stale publications, 16 shared evidence cases. TypeScript builds and generation exchange suites, four catalog languages.",
+    "limits": "No adoption, full schema or engine guarantee. No installed package, DAW or other OS tested in this check. No SDK release.",
+    "next": "Run python examples/sdk/generation-validation/check.py and node --test examples/sdk/generation-validation/check.mjs against the next release build."
+  },
   "pitchCurveExtension": {
     "branch": "develop",
     "verifiedSource": "e26d412cc6925160ed29c5a4f382cc500685cf48",

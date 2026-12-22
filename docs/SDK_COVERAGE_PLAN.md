@@ -3178,6 +3178,8 @@ The optional timing probe compares the installed DSP directly with the CLAP modu
 
 ## AI connection for OSTF clients
 
+The [candidate validation contract](../examples/sdk/generation-validation/README.md#validation) stabilizes seven local diagnostic categories for inspected Generation Exchange 1.1.0 evidence. Cross-language replay covers source tag sdk-v1.1.27 and develop. Inspection completeness, adoption and generator behavior remain separate.
+
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
 
 The JavaScript reference transport also carries status and cancellation. It rechecks the grant at the synchronous SQLite write boundary, and verifies that only a worker update confirms a requested cancellation. This milestone adds integration evidence for the existing public SDK calls. [Reference transport sequence](../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)
