@@ -1,4 +1,13 @@
 {
+  "embeddedStereoCompressor": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "23fad432ec1edb47b35ce85cc5ef6979fb53d1c8",
+    "source": "examples/sdk/effects-host/duck_insert.c",
+    "contract": "examples/sdk/effects-host/DUCK.md",
+    "verified": "Windows x64 LLVM-MinGW 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. C-only consumer tests 2/2 and standalone 3/3 including 44.1/48 kHz. Source audit 20 definitions, 3 negative controls. Muted WASAPI MMCSS Audio 48 kHz 30 s, mono key 50% parallel mix, 810000 automation events, exact PCM, peak 293.1 us, zero observed misses.",
+    "limits": "Source integration example only. Stereo planar Float32. No DAW deadline guarantee or runtime math library audit.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/duck.csv"
+  },
   "pitchSpanRevision": {
     "branch": "develop",
     "verifiedSource": "aa067ed5ad7775a7f62810f63fdae51fc0709e44",
